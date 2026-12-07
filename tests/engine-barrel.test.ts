@@ -10,6 +10,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const EXPECTED: readonly string[] = [
+  // Additive 1.407 (plan 399): display type checks.
+  'DISPLAY_MIN_FONT_SIZE', 'SHARED_EDGE_TOLERANCE_PX', 'INK_MISALIGNED_MIN_RATIO', 'OVERSHOOT_RATIO', 'DEFAULT_CAP_HEIGHT_RATIO', 'INK_ALIGNMENT_MAX_FINDINGS',
+  'PAIR_GAP_MIN_GLYPHS', 'PAIR_GAP_MAX_GLYPHS', 'PAIR_GAP_SCANLINES', 'PAIR_GAP_TIGHT_RATIO', 'PAIR_GAP_LOOSE_RATIO',
+  'SMALL_SIZE_LONG_SIDE', 'SMALL_SIZE_MIN_CONTRAST', 'SMALL_SIZE_MIN_STROKE_PX', 'SMALL_SIZE_INK_SHARE',
+  'inkEdges', 'edgeIsRound', 'pairGaps', 'gapFindings', 'inkAlignmentFindings', 'reduceRgba', 'smallSizeLegibility', 'strokeThickness',
+  'InkEdge', 'InkEdges', 'GlyphOutline', 'PairGap', 'PairGapOptions', 'PairGapFinding', 'SharedEdge', 'InkAlignmentLayer', 'InkAlignmentFinding',
+  'RgbaImage', 'SmallSizeBox', 'SmallSizeOptions', 'SmallSizeLegibility',
   'proposeColourRoles', 'colourRoleSpecs', 'proposeFontsFromTokens', 'proposeTokenMode',
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',

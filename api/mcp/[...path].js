@@ -6705,7 +6705,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.406.0";
+    ENGINE_VERSION = "1.407.0";
   }
 });
 
@@ -8098,7 +8098,7 @@ function oklchSlice(opts) {
   }
   const encode = opts.encode ?? "srgb";
   const ceiling = ceilingGrid(ENCODE_GAMUT[encode]);
-  const across = (i, span) => (i + 0.5) / span;
+  const across = (i, span2) => (i + 0.5) / span2;
   for (let y = 0; y < height; y++) {
     const v = 1 - across(y, height);
     for (let x = 0; x < width; x++) {
@@ -10446,8 +10446,8 @@ function solveLightnessForApca(hue, chroma, targetLc, bgHex, opts = {}) {
     return { L: bL, v: bV };
   };
   const coarse = argmax(0, 1, N2);
-  const span = 1 / N2;
-  const fine = argmax(Math.max(0, coarse.L - span), Math.min(1, coarse.L + span), 64);
+  const span2 = 1 / N2;
+  const fine = argmax(Math.max(0, coarse.L - span2), Math.min(1, coarse.L + span2), 64);
   const peak = fine.v >= coarse.v ? fine : coarse;
   const maxContrast = peak.v;
   const TOL = 1e-3;
@@ -10919,14 +10919,14 @@ function validateChartSpec(spec) {
       continue;
     }
     const fields2 = fieldsByDataset.get(series.dataset) ?? /* @__PURE__ */ new Set();
-    for (const [channel5, encoding] of Object.entries(series.channels ?? {})) {
+    for (const [channel6, encoding] of Object.entries(series.channels ?? {})) {
       if (encoding && !fields2.has(encoding.field))
         finding2(
           findings,
           "chart.channel.field",
           "error",
-          `Channel \u201C${channel5}\u201D references missing field \u201C${encoding.field}\u201D.`,
-          `series.${si}.channels.${channel5}`
+          `Channel \u201C${channel6}\u201D references missing field \u201C${encoding.field}\u201D.`,
+          `series.${si}.channels.${channel6}`
         );
     }
     if ((series.mark === "bar3d" || series.mark === "line3d" || series.mark === "ribbon3d" || series.mark === "scatter3d" || series.mark === "surface3d" || series.mark === "mesh3d" || series.mark === "volume3d") && !series.channels.z) {
@@ -16830,7 +16830,7 @@ function writeDesignText(document2, box4, property4, value2) {
     const source = String(value2 ?? "");
     if (source === story.source) return true;
     if (source.length > 64e3 || source.includes("\uFFFC")) throw new Error("The supplied template text exceeds its supported source limits.");
-    const first = story.paragraphs[0], span = story.spans.find((span2) => span2.start === 0), breaks = [];
+    const first = story.paragraphs[0], span2 = story.spans.find((span3) => span3.start === 0), breaks = [];
     for (const match of source.matchAll(/\r\n|[\r\n\v\f\u0085\u2028\u2029]/g)) breaks.push({ start: match.index, length: match[0].length, kind: match[0] === "\u2028" ? "soft" : "paragraph" });
     let start = 0, index2 = 0;
     const paragraphs2 = [], used = /* @__PURE__ */ new Set([first.id]);
@@ -16851,7 +16851,7 @@ function writeDesignText(document2, box4, property4, value2) {
     story.breaks = breaks;
     story.paragraphs = paragraphs2;
     story.inlines = [];
-    story.spans = source && span ? [{ ...span, start: 0, end: source.length }] : [];
+    story.spans = source && span2 ? [{ ...span2, start: 0, end: source.length }] : [];
     story.revision++;
     return true;
   }
@@ -16878,10 +16878,10 @@ function writeDesignText(document2, box4, property4, value2) {
       const axes = { ...namedAxes(story.defaultStyle), ...namedAxes(paragraph.style), ...paragraph.paragraph?.character?.axes };
       if (axes.wght !== void 0) paragraph.paragraph = { ...paragraph.paragraph, character: { ...paragraph.paragraph?.character, axes: { ...paragraph.paragraph?.character?.axes, wght: Number(chosen) } } };
     }
-    for (const span of story.spans) if ({ ...namedAxes(span.style), ...span.character?.axes }.wght !== void 0) span.character = { ...span.character, axes: { ...span.character?.axes, wght: Number(chosen) } };
+    for (const span2 of story.spans) if ({ ...namedAxes(span2.style), ...span2.character?.axes }.wght !== void 0) span2.character = { ...span2.character, axes: { ...span2.character?.axes, wght: Number(chosen) } };
   }
   story.paragraphs = story.paragraphs.map((paragraph) => ({ ...paragraph, paragraph: { ...paragraph.paragraph, character: { ...paragraph.paragraph?.character, ...patch } } }));
-  story.spans = story.spans.map((span) => ({ ...span, character: { ...span.character, ...patch } }));
+  story.spans = story.spans.map((span2) => ({ ...span2, character: { ...span2.character, ...patch } }));
   story.revision++;
   return true;
 }
@@ -40928,7 +40928,7 @@ function staticSvgAttribute(name, value2, tag3, authoredPaint = false) {
       if (parsed) return /^#[a-f0-9]{6}$/i.test(value2) ? value2.toLowerCase() : formatColor(parsed);
     }
     const rgb3 = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(value2);
-    if (rgb3?.slice(1).every((channel5) => Number(channel5) <= 255)) return `#${rgb3.slice(1).map((channel5) => Number(channel5).toString(16).padStart(2, "0")).join("")}`;
+    if (rgb3?.slice(1).every((channel6) => Number(channel6) <= 255)) return `#${rgb3.slice(1).map((channel6) => Number(channel6).toString(16).padStart(2, "0")).join("")}`;
     if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(value2)) return value2.toLowerCase();
     const named = NAMED_COLORS[value2.toLowerCase()];
     if (named !== void 0) return `#${named.toString(16).padStart(6, "0")}`;
@@ -45649,7 +45649,7 @@ function requiresEmojiBidiLayout(text14) {
 }
 function textHoldsEmoji(text14) {
   try {
-    return segmentEmojiText(text14).some((span) => span.kind !== "text");
+    return segmentEmojiText(text14).some((span2) => span2.kind !== "text");
   } catch {
     return true;
   }
@@ -45836,12 +45836,12 @@ function checkStory(story, styles, fonts, frames) {
     checkParagraph(paragraph.paragraph, fonts);
   }
   let spanEnd = 0;
-  for (const span of story.spans) {
-    assertTextRange(story.source, span, boundaries);
-    if (span.start < spanEnd || span.start === span.end) error("span-order", "Text spans must be nonempty, ordered and nonoverlapping.");
-    spanEnd = span.end;
-    checkStyleRef(styles, span.style, "character");
-    checkCharacter(span.character, fonts);
+  for (const span2 of story.spans) {
+    assertTextRange(story.source, span2, boundaries);
+    if (span2.start < spanEnd || span2.start === span2.end) error("span-order", "Text spans must be nonempty, ordered and nonoverlapping.");
+    spanEnd = span2.end;
+    checkStyleRef(styles, span2.style, "character");
+    checkCharacter(span2.character, fonts);
   }
   unique(story.inlines, (inline) => inline.id, "inline object");
   const offsets2 = /* @__PURE__ */ new Set();
@@ -45974,8 +45974,8 @@ function textStyleResolver(doc) {
       if (story.spans[middle].end <= offset) low = middle + 1;
       else high = middle - 1;
     }
-    const candidate = story.spans[low], span = candidate && candidate.start <= offset ? candidate : void 0;
-    if (span) result = mergeTextCharacter(mergeTextCharacter(result, named(span.style).character), span.character);
+    const candidate = story.spans[low], span2 = candidate && candidate.start <= offset ? candidate : void 0;
+    if (span2) result = mergeTextCharacter(mergeTextCharacter(result, named(span2.style).character), span2.character);
     return { size: 16, color: "#000000", tracking: 0, baselineShift: 0, ...result };
   }
   return { named, paragraph, character };
@@ -46036,21 +46036,21 @@ function replaceStoryRange(story, range, insertion, options2) {
     return { ...structuredClone(inherited5), ...bounds, id: id5, ...imported ? { style: void 0, paragraph: structuredClone(imported.paragraph) } : {} };
   });
   const candidates2 = [];
-  for (const span of story.spans) if (span.start < start) candidates2.push({ ...span, end: Math.min(start, span.end) });
+  for (const span2 of story.spans) if (span2.start < start) candidates2.push({ ...span2, end: Math.min(start, span2.end) });
   const inherited4 = options2.typing ?? (() => {
     const at2 = start === end ? Math.max(current.start, start - 1) : start;
-    const span = story.spans.find((item2) => item2.start <= at2 && item2.end > at2);
-    return span ? spanStyle(span) : {};
+    const span2 = story.spans.find((item2) => item2.start <= at2 && item2.end > at2);
+    return span2 ? spanStyle(span2) : {};
   })();
   const insertedSpans = insertion.spans ?? (insertion.source ? [{ start: 0, end: insertion.source.length, ...inherited4 }] : []);
   let previousEnd = 0;
-  for (const span of insertedSpans) {
-    assertTextRange(insertion.source, span);
-    if (span.start < previousEnd || span.start === span.end) throw new TextSourceError("span-order", "Inserted text spans must be ordered and nonoverlapping.");
-    previousEnd = span.end;
-    candidates2.push({ ...span, start: span.start + start, end: span.end + start });
+  for (const span2 of insertedSpans) {
+    assertTextRange(insertion.source, span2);
+    if (span2.start < previousEnd || span2.start === span2.end) throw new TextSourceError("span-order", "Inserted text spans must be ordered and nonoverlapping.");
+    previousEnd = span2.end;
+    candidates2.push({ ...span2, start: span2.start + start, end: span2.end + start });
   }
-  for (const span of story.spans) if (span.end > end) candidates2.push({ ...span, start: Math.max(end, span.start) + delta, end: span.end + delta });
+  for (const span2 of story.spans) if (span2.end > end) candidates2.push({ ...span2, start: Math.max(end, span2.start) + delta, end: span2.end + delta });
   const inlines = story.inlines.filter((item2) => item2.offset < start || item2.offset >= end).map((item2) => ({ ...item2, offset: item2.offset >= end ? item2.offset + delta : item2.offset }));
   inlines.push(...(insertion.inlines ?? []).map((item2) => ({ ...structuredClone(item2), offset: item2.offset + start })));
   inlines.sort((a, b) => a.offset - b.offset);
@@ -46080,7 +46080,7 @@ function patchStyle(style, patch) {
 function formatStoryRange(story, range, patch) {
   assertTextRange(story.source, range);
   if (range.start === range.end) return story;
-  const boundaries = /* @__PURE__ */ new Set([0, story.source.length, range.start, range.end, ...story.spans.flatMap((span) => [span.start, span.end])]);
+  const boundaries = /* @__PURE__ */ new Set([0, story.source.length, range.start, range.end, ...story.spans.flatMap((span2) => [span2.start, span2.end])]);
   const points = [...boundaries].sort((a, b) => a - b), spans = [];
   let index2 = 0;
   for (let i = 1; i < points.length; i++) {
@@ -46202,7 +46202,7 @@ function readCached(link) {
 }
 function offsets(story, paragraph) {
   const points = /* @__PURE__ */ new Set([paragraph.start]);
-  for (const span of story.spans) for (const at2 of [span.start, span.end]) if (at2 > paragraph.start && at2 < paragraph.end) points.add(at2);
+  for (const span2 of story.spans) for (const at2 of [span2.start, span2.end]) if (at2 > paragraph.start && at2 < paragraph.end) points.add(at2);
   return [...points].sort((a, b) => a - b);
 }
 function paragraphSlants(resolver, story, paragraph) {
@@ -46211,7 +46211,7 @@ function paragraphSlants(resolver, story, paragraph) {
 function editedLocally(resolver, story, paragraph, cached2) {
   const t = cached2.typography, faces2 = new Set(facesOf2(cached2.faces[textTypographyFaceKey(t.fontFamily, t.fontWeight)]));
   if (resolver.paragraph(story, paragraph).lineHeight !== t.lineHeight) return true;
-  const runs2 = offsets(story, paragraph).map((at2) => ({ value: resolver.character(story, paragraph, at2), named: resolver.named(story.spans.find((span) => span.start <= at2 && span.end > at2)?.style).character }));
+  const runs2 = offsets(story, paragraph).map((at2) => ({ value: resolver.character(story, paragraph, at2), named: resolver.named(story.spans.find((span2) => span2.start <= at2 && span2.end > at2)?.style).character }));
   const shown = [["size", (value2) => value2.size === t.fontSize], ["weight", (value2) => (value2.weight ?? 400) === t.fontWeight], ["tracking", (value2) => (value2.tracking ?? 0) === t.letterSpacing], ["font", (value2) => !!value2.font && faces2.has(value2.font)]];
   return shown.some(([key2, test]) => {
     const linked = runs2.filter((run4) => run4.named[key2] === void 0);
@@ -46220,12 +46220,12 @@ function editedLocally(resolver, story, paragraph, cached2) {
 }
 function mapSpans(story, ranges2) {
   const pieces = [];
-  for (const span of story.spans) {
-    const cuts = [.../* @__PURE__ */ new Set([span.start, span.end, ...ranges2.flatMap((range) => [range.start, range.end]).filter((at2) => at2 > span.start && at2 < span.end)])].sort((a, b) => a - b);
+  for (const span2 of story.spans) {
+    const cuts = [.../* @__PURE__ */ new Set([span2.start, span2.end, ...ranges2.flatMap((range) => [range.start, range.end]).filter((at2) => at2 > span2.start && at2 < span2.end)])].sort((a, b) => a - b);
     for (let i = 1; i < cuts.length; i++) {
-      const piece = { ...structuredClone(span), start: cuts[i - 1], end: cuts[i] }, range = ranges2.find((range2) => piece.start >= range2.start && piece.end <= range2.end);
+      const piece = { ...structuredClone(span2), start: cuts[i - 1], end: cuts[i] }, range = ranges2.find((range2) => piece.start >= range2.start && piece.end <= range2.end);
       if (range) {
-        const character = range.map(piece.character ?? {}, span);
+        const character = range.map(piece.character ?? {}, span2);
         if (Object.keys(character).length) piece.character = character;
         else delete piece.character;
       }
@@ -47019,16 +47019,16 @@ function ttmlToCues(source, parse2, opts = {}) {
     return out;
   };
   const tidy4 = (s, preserve) => preserve ? s.replace(/^\n+|\n+$/g, "") : s.split("\n").map((l) => l.replace(/^ +| +$/g, "")).join("\n").replace(/^\n+|\n+$/g, "");
-  const emit = (span, raw, preserve) => {
+  const emit = (span2, raw, preserve) => {
     const text14 = tidy4(raw, preserve);
     if (!text14) return;
-    if (!Number.isFinite(span.end)) {
+    if (!Number.isFinite(span2.end)) {
       note2("no-end", "A paragraph with no end time was skipped.");
       return;
     }
     if (text14.length > TTML_LIMITS.maxCueChars) throw new CaptionFormatError("A caption in the TTML file is too long.");
     if (cues.length >= TTML_LIMITS.maxCues) throw new CaptionFormatError("The TTML file holds too many captions.");
-    cues.push({ start: span.begin, end: span.end, text: text14 });
+    cues.push({ start: span2.begin, end: span2.end, text: text14 });
   };
   const walk4 = (el, parent, preserve) => {
     const isP = el.localName === "p";
@@ -47037,23 +47037,23 @@ function ttmlToCues(source, parse2, opts = {}) {
     const tc = attr(el, "timeContainer");
     if (tc === "seq") note2("seq", "A sequential time container was read as a parallel one.", true);
     if (el.localName !== "tt" && el.localName !== "body" && el.localName !== "div" && !isP) return;
-    const span = el.localName === "tt" ? parent : interval(el, parent, isP ? "paragraph" : "section");
-    if (!span) return;
+    const span2 = el.localName === "tt" ? parent : interval(el, parent, isP ? "paragraph" : "section");
+    if (!span2) return;
     const keep2 = el.getAttribute("xml:space") === "preserve" ? true : el.getAttribute("xml:space") === "default" ? false : preserve;
     if (isP) {
       const timed = [];
       const own5 = textOf11(el, keep2, timed);
       if (timed.length) note2("timed-spans", "Timed spans inside a paragraph were read as separate captions.", true);
-      if (!timed.length || own5.trim()) emit(span, own5, keep2);
+      if (!timed.length || own5.trim()) emit(span2, own5, keep2);
       for (const sp of timed) {
-        const s = interval(sp, span, "span");
+        const s = interval(sp, span2, "span");
         if (!s) continue;
         const inner = [];
         emit(s, textOf11(sp, keep2, inner), keep2);
       }
       return;
     }
-    for (const child2 of Array.from(el.children)) walk4(child2, span, keep2);
+    for (const child2 of Array.from(el.children)) walk4(child2, span2, keep2);
   };
   walk4(root3, { begin: 0, end: Infinity }, false);
   return { cues: cues.sort((a, b) => a.start - b.start), issues };
@@ -47168,7 +47168,7 @@ function sccToCues(text14, opts = {}) {
   let hidden5 = newGrid();
   let open3 = null;
   let mode3 = "none";
-  let channel5 = 1;
+  let channel6 = 1;
   let row = ROWS - 1;
   let col = 0;
   let prev = null;
@@ -47184,7 +47184,7 @@ function sccToCues(text14, opts = {}) {
     if (cues.length > SCC_LIMITS.maxCues) throw new CaptionFormatError("The SCC file holds too many captions.");
   };
   const put = (ch) => {
-    if (mode3 !== "popon" || channel5 !== 1) return;
+    if (mode3 !== "popon" || channel6 !== 1) return;
     if (col >= COLS) col = COLS - 1;
     hidden5[row][col] = ch;
     col++;
@@ -47219,7 +47219,7 @@ function sccToCues(text14, opts = {}) {
           continue;
         }
         prev = { frame, b1, b2 };
-        channel5 = b1 & 8 ? 2 : 1;
+        channel6 = b1 & 8 ? 2 : 1;
         b1 &= ~8;
         if (b2 >= 64) {
           const rows3 = PAC_ROWS.get(b1);
@@ -47237,15 +47237,15 @@ function sccToCues(text14, opts = {}) {
           put(SPECIAL[b2 - 48]);
         } else if ((b1 === 18 || b1 === 19) && b2 < 64) {
           const ch = (b1 === 18 ? EXTENDED_12 : EXTENDED_13)[b2 - 32];
-          if (ch && mode3 === "popon" && channel5 === 1) {
+          if (ch && mode3 === "popon" && channel6 === 1) {
             if (col > 0) col--;
             put(ch);
           }
         } else if (b1 === 23 && b2 >= 33 && b2 <= 35) {
           col = Math.min(COLS - 1, col + (b2 - 32));
         } else if ((b1 === 20 || b1 === 21) && b2 <= 47) {
-          if (channel5 !== 1) {
-            note2("channel", `A caption on channel ${channel5} at ${clock(frame)} was skipped. Only channel 1 is read.`, true);
+          if (channel6 !== 1) {
+            note2("channel", `A caption on channel ${channel6} at ${clock(frame)} was skipped. Only channel 1 is read.`, true);
           } else if (b2 === MISC.RCL) mode3 = "popon";
           else if (b2 === MISC.RU2 || b2 === MISC.RU3 || b2 === MISC.RU4) {
             mode3 = "other";
@@ -47281,7 +47281,7 @@ function sccToCues(text14, opts = {}) {
           if (b < 32) continue;
           put(BASIC_SUBSTITUTES.get(b) ?? String.fromCharCode(b));
         }
-        if (mode3 === "none" && channel5 === 1) {
+        if (mode3 === "none" && channel6 === 1) {
           note2("no-mode", `Caption text at ${clock(frame)} came before any pop-on command and was skipped.`, true);
         }
       }
@@ -47623,28 +47623,28 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
     if (previous2?.kind === "text") previous2.text += value2;
     else segments.push({ kind: "text", text: value2 });
   };
-  for (const span of segmentEmojiText(text14)) {
-    if (span.kind === "text") {
-      pushText(span.text);
+  for (const span2 of segmentEmojiText(text14)) {
+    if (span2.kind === "text") {
+      pushText(span2.text);
       continue;
     }
-    if (span.kind === "unsupported") {
-      segments.push({ kind: "unresolved", text: span.text, reason: "unsupported-sequence" });
+    if (span2.kind === "unsupported") {
+      segments.push({ kind: "unresolved", text: span2.text, reason: "unsupported-sequence" });
       continue;
     }
-    const resolution2 = resolveEmoji({ kind: "unicode", text: span.text }, style ?? null, packs);
+    const resolution2 = resolveEmoji({ kind: "unicode", text: span2.text }, style ?? null, packs);
     if (resolution2.status === "text") {
       pushText(resolution2.text);
       continue;
     }
     if (resolution2.status === "unresolved") {
-      segments.push({ kind: "unresolved", text: span.text, reason: resolution2.issue.code });
+      segments.push({ kind: "unresolved", text: span2.text, reason: resolution2.issue.code });
       continue;
     }
     const value2 = resolution2.value;
     const record67 = await artworkFor(value2, treatment, packs, io, cache5);
     if ("reason" in record67) {
-      segments.push({ kind: "unresolved", text: span.text, label: value2.glyph.label, reason: record67.reason });
+      segments.push({ kind: "unresolved", text: span2.text, label: value2.glyph.label, reason: record67.reason });
       continue;
     }
     const key2 = cacheKey(value2.pack, value2.meaning, treatment);
@@ -47654,10 +47654,10 @@ async function prepareEmojiText(text14, style, packs, io, options2 = {}) {
       used.set(key2, source);
       census.push(source);
     }
-    source.occurrences.push({ start: span.start, end: span.end });
+    source.occurrences.push({ start: span2.start, end: span2.end });
     segments.push({
       kind: "emoji",
-      text: span.text,
+      text: span2.text,
       key: record67.key,
       label: record67.label,
       markup: emojiSvgMarkup(record67.svg, `${prefix}-${placement2++}`),
@@ -48697,7 +48697,7 @@ async function applyEmojiToSvgText(root3, style, packs, io, text14, options2 = {
     } catch {
       continue;
     }
-    if (!spans.some((span) => span.kind !== "text")) continue;
+    if (!spans.some((span2) => span2.kind !== "text")) continue;
     const group = source.ownerDocument.createElementNS(NS, "g");
     group.setAttribute("data-lolly-emoji-svg", "1");
     group.setAttribute("role", "img");
@@ -48823,11 +48823,11 @@ async function applyEmojiToSvgText(root3, style, packs, io, text14, options2 = {
     } catch (error2) {
       const fallback = source.ownerDocument.createElementNS(NS, "text");
       for (const attr7 of Array.from(source.attributes)) if (!["id", "transform"].includes(attr7.name)) fallback.setAttribute(attr7.name, attr7.value);
-      fallback.textContent = spans.map((span) => span.kind === "text" ? span.text : "\u25A1").join("");
+      fallback.textContent = spans.map((span2) => span2.kind === "text" ? span2.text : "\u25A1").join("");
       markup = "";
       group.appendChild(fallback);
       group.setAttribute("data-emoji-layout-issue", error2 instanceof Error ? error2.message : "Unsupported SVG text layout.");
-      result.unresolved += spans.filter((span) => span.kind !== "text").length;
+      result.unresolved += spans.filter((span2) => span2.kind !== "text").length;
     }
     if (markup) group.innerHTML = markup;
     const defs = source.ownerDocument.createElementNS(NS, "defs");
@@ -50424,9 +50424,9 @@ function scanSegmentChildren(bytes2, start, end) {
   }
   return { elements, firstCluster: null };
 }
-function voidElement(span) {
+function voidElement(span2) {
   for (let w = 1; w <= 8; w++) {
-    const payload = span - 1 - w;
+    const payload = span2 - 1 - w;
     if (payload < 0) continue;
     const size = writeVint(payload, w);
     if (size) return concat(new Uint8Array([VOID]), size, new Uint8Array(payload));
@@ -67065,9 +67065,9 @@ function clearTimes(rep, b, k) {
   const p = k.off + k.hdr;
   const v = b[p];
   if (v !== 0 && v !== 1) return null;
-  const span = v === 1 ? 16 : 8;
-  if (k.end - p < 4 + span) stripRefusal("An MP4 header box is cut short.");
-  if (!anyNonZero(b, p + 4, p + 4 + span)) return null;
+  const span2 = v === 1 ? 16 : 8;
+  if (k.end - p < 4 + span2) stripRefusal("An MP4 header box is cut short.");
+  if (!anyNonZero(b, p + 4, p + 4 + span2)) return null;
   if (!rep.timesShown) {
     const created = v === 1 ? readBe32(b, p + 4) * 2 ** 32 + readBe32(b, p + 8) : readBe32(b, p + 4);
     const modified = v === 1 ? readBe32(b, p + 12) * 2 ** 32 + readBe32(b, p + 16) : readBe32(b, p + 8);
@@ -67076,7 +67076,7 @@ function clearTimes(rep, b, k) {
   }
   addRemoval(rep, "creation and modification times");
   const out = b.slice(k.off, k.end);
-  out.fill(0, k.hdr + 4, k.hdr + 4 + span);
+  out.fill(0, k.hdr + 4, k.hdr + 4 + span2);
   return out;
 }
 function rebuildMovieBox(rep, b, box4, depth) {
@@ -68466,10 +68466,10 @@ function fitRuns(spanLengths, pattern, opts) {
   for (const L of spans) {
     if (!(L > EPS2)) continue;
     if (out.length >= budget3) break;
-    const span = planSpan(L, pat, cycle, minScale, maxScale, budget3 - out.length);
-    appendRuns(out, span.runs);
-    covered += span.covered;
-    if (span.covered < L - EPS2) break;
+    const span2 = planSpan(L, pat, cycle, minScale, maxScale, budget3 - out.length);
+    appendRuns(out, span2.runs);
+    covered += span2.covered;
+    if (span2.covered < L - EPS2) break;
   }
   const rest2 = total - covered;
   if (rest2 > EPS2) {
@@ -70370,8 +70370,8 @@ function booleanPath(a, b, op, opts = {}) {
   if (!A.length || !B.length) return withEmptyOperand(A, B, op);
   const boxA = pathBounds(A), boxB = pathBounds(B);
   if (!boxA || !boxB) return withEmptyOperand(A, B, op);
-  const span = Math.max(boxA.x1 - boxA.x0, boxA.y1 - boxA.y0, boxB.x1 - boxB.x0, boxB.y1 - boxB.y0, 1);
-  const weld = Math.max(tol, JOIN_EPS) * span;
+  const span2 = Math.max(boxA.x1 - boxA.x0, boxA.y1 - boxA.y0, boxB.x1 - boxB.x0, boxB.y1 - boxB.y0, 1);
+  const weld = Math.max(tol, JOIN_EPS) * span2;
   const near2 = weld * 0.01;
   if (boxA.x1 + weld < boxB.x0 || boxB.x1 + weld < boxA.x0 || boxA.y1 + weld < boxB.y0 || boxB.y1 + weld < boxA.y0) return disjointResult(A, B, op);
   const idxA = buildIndex(A), idxB = buildIndex(B);
@@ -70442,8 +70442,8 @@ function selfUnionChecked(p, opts = {}) {
   const idx = buildIndex(path);
   const box4 = idx.box;
   if (!box4 || !idx.curves.length) return [];
-  const span = Math.max(box4.x1 - box4.x0, box4.y1 - box4.y0, 1);
-  const weld = Math.max(tol, JOIN_EPS) * span;
+  const span2 = Math.max(box4.x1 - box4.x0, box4.y1 - box4.y0, 1);
+  const weld = Math.max(tol, JOIN_EPS) * span2;
   const near2 = weld * 0.01;
   if (idx.curves.length > MAX_CURVES) return null;
   const budget3 = newBudget();
@@ -70490,8 +70490,8 @@ function windingNumber(p, x, y) {
   const idx = buildIndex(normalise(p));
   const box4 = idx.box;
   if (!box4 || !idx.curves.length) return 0;
-  const span = Math.max(box4.x1 - box4.x0, box4.y1 - box4.y0, 1);
-  const near2 = Math.max(EPS3, JOIN_EPS) * span * 0.01;
+  const span2 = Math.max(box4.x1 - box4.x0, box4.y1 - box4.y0, 1);
+  const near2 = Math.max(EPS3, JOIN_EPS) * span2 * 0.01;
   const budget3 = newBudget();
   let last = 0;
   for (const d2 of RAY_DIRS) {
@@ -71090,10 +71090,10 @@ function walkLoops(edges, weld) {
   const out = [];
   const nearestStart = (x, y, radius) => {
     const cx2 = Math.round(x / cell2), cy3 = Math.round(y / cell2);
-    const span = Math.ceil(radius / cell2) + 1;
+    const span2 = Math.ceil(radius / cell2) + 1;
     let best = -1, bestD = radius;
-    for (let ox = -span; ox <= span; ox++) {
-      for (let oy = -span; oy <= span; oy++) {
+    for (let ox = -span2; ox <= span2; ox++) {
+      for (let oy = -span2; oy <= span2; oy++) {
         for (const i of buckets.get(`${cx2 + ox},${cy3 + oy}`) ?? []) {
           if (used[i]) continue;
           const e = edges[i];
@@ -71474,11 +71474,11 @@ function mod2pi(th) {
   const s = th * (0.5 / Math.PI);
   return 2 * Math.PI * (s - Math.round(s));
 }
-function endpointSample(src, t, dir, span) {
+function endpointSample(src, t, dir, span2) {
   const s = src.sample(t);
   let tx = s.dx, ty = s.dy;
   const len2 = hypot(tx, ty);
-  let step = span * 1e-7;
+  let step = span2 * 1e-7;
   if (len2 > 1e-12) {
     const probe = src.sample(clamp016(t + dir * step));
     const pl = hypot(probe.dx, probe.dy);
@@ -71508,9 +71508,9 @@ function clamp016(t) {
   return t < 0 ? 0 : t > 1 ? 1 : t;
 }
 function frameFor(src, t0, t1) {
-  const span = Math.abs(t1 - t0);
-  const start = endpointSample(src, t0, 1, span);
-  const end = endpointSample(src, t1, -1, span);
+  const span2 = Math.abs(t1 - t0);
+  const start = endpointSample(src, t0, 1, span2);
+  const end = endpointSample(src, t1, -1, span2);
   const dx = end.x - start.x, dy = end.y - start.y;
   const chord2 = dx * dx + dy * dy;
   if (!(chord2 > 0) || !Number.isFinite(chord2)) return null;
@@ -71857,9 +71857,9 @@ function fitAdaptive(src, t0, t1, tol, b) {
   const pending6 = [{ a: t0, z: t1, depth: 0 }];
   while (pending6.length) {
     const { a, z, depth } = pending6.pop();
-    const span = Math.abs(z - a);
-    const start = endpointSample(src, a, 1, span);
-    const end = endpointSample(src, z, -1, span);
+    const span2 = Math.abs(z - a);
+    const start = endpointSample(src, a, 1, span2);
+    const end = endpointSample(src, z, -1, span2);
     if ((end.x - start.x) ** 2 + (end.y - start.y) ** 2 <= tol * tol) {
       const line2 = tryFitLine(src, a, z, tol, start.x, start.y, end.x, end.y);
       if (line2) {
@@ -73017,8 +73017,8 @@ function segClothoid(ax, ay, bx, by, psiA, psiB) {
   const alpha = mod2pi2(psiA - phi);
   const beta = mod2pi2(psiB - phi);
   const { b, c } = solveClosing(alpha, beta);
-  const span = intCosSin(alpha, b, c, 0, 1);
-  const scale = chord / (hypot(span.x, span.y) || 1e-12);
+  const span2 = intCosSin(alpha, b, c, 0, 1);
+  const scale = chord / (hypot(span2.x, span2.y) || 1e-12);
   return { alpha, b, c, scale, kEntry: b / scale, kExit: (b + 2 * c) / scale };
 }
 function partition(nodes, closed2) {
@@ -73172,8 +73172,8 @@ function segToCubics(ax, ay, bx, by, psiA, psiB) {
   const beta = mod2pi2(psiB - phi);
   const { b, c } = solveClosing(alpha, beta);
   const cosP = cos(phi), sinP = sin(phi);
-  const span = intCosSin(alpha, b, c, 0, 1);
-  const scale = chord / (hypot(span.x, span.y) || 1e-12);
+  const span2 = intCosSin(alpha, b, c, 0, 1);
+  const scale = chord / (hypot(span2.x, span2.y) || 1e-12);
   const pos = (u) => {
     const d = intCosSin(alpha, b, c, 0, u);
     const sx = scale * d.x, sy = scale * d.y;
@@ -77729,18 +77729,18 @@ function parseInline(source) {
   let s = withoutSentinels(source).replace(/\\\*/g, PARK_STAR).replace(/\\_/g, PARK_UNDERSCORE);
   s = s.replace(ATTR_RUN, (whole, attrs, inner) => {
     if (!validAttrs(attrs)) return whole;
-    const span2 = {};
+    const span3 = {};
     for (const tok of attrs.trim().split(/\s+/)) {
       const sc = parseDesignRunScale(tok);
-      if (HEX_TOKEN.test(tok)) span2.color = tok;
-      else if (WEIGHT_TOKEN.test(tok)) span2.weight = Number(tok.slice(1));
-      else if (sc !== null) span2.scale = sc;
-      else if (tok === "sup" || tok === "sub") span2.shift = tok;
-      else if (tok === "mono" || tok === "sans") span2.font = tok;
-      else if (tok === "u") span2.underline = true;
-      else if (tok === "s") span2.strike = true;
+      if (HEX_TOKEN.test(tok)) span3.color = tok;
+      else if (WEIGHT_TOKEN.test(tok)) span3.weight = Number(tok.slice(1));
+      else if (sc !== null) span3.scale = sc;
+      else if (tok === "sup" || tok === "sub") span3.shift = tok;
+      else if (tok === "mono" || tok === "sans") span3.font = tok;
+      else if (tok === "u") span3.underline = true;
+      else if (tok === "s") span3.strike = true;
     }
-    spans.push(span2);
+    spans.push(span3);
     return `${S_OPEN}${String.fromCharCode(57600 + spans.length - 1)}${inner}${S_CLOSE}`;
   });
   s = s.replace(/\*\*([^*]+)\*\*/g, `${B_OPEN}$1${B_CLOSE}`);
@@ -77749,7 +77749,7 @@ function parseInline(source) {
   const runs2 = [];
   let bold = 0;
   let italic = 0;
-  let span;
+  let span2;
   let spanItalic = 0;
   let text14 = "";
   const flush = () => {
@@ -77757,14 +77757,14 @@ function parseInline(source) {
     const run4 = { text: text14.split(PARK_STAR).join("*").split(PARK_UNDERSCORE).join("_") };
     if (bold > 0) run4.bold = true;
     if (italic > 0) run4.italic = true;
-    if (span?.underline) run4.underline = true;
-    if (span?.strike) run4.strike = true;
-    if (span?.color) run4.color = span.color;
-    if (span?.weight !== void 0) run4.weight = span.weight;
-    if (span?.font) run4.font = span.font;
-    if (span?.scale !== void 0) run4.scale = span.scale;
-    if (span?.shift) run4.shift = span.shift;
-    if (span?.font && italic > 0 && italic <= spanItalic) run4.fontInsideItalic = true;
+    if (span2?.underline) run4.underline = true;
+    if (span2?.strike) run4.strike = true;
+    if (span2?.color) run4.color = span2.color;
+    if (span2?.weight !== void 0) run4.weight = span2.weight;
+    if (span2?.font) run4.font = span2.font;
+    if (span2?.scale !== void 0) run4.scale = span2.scale;
+    if (span2?.shift) run4.shift = span2.shift;
+    if (span2?.font && italic > 0 && italic <= spanItalic) run4.fontInsideItalic = true;
     const last = runs2[runs2.length - 1];
     if (last && JSON.stringify({ ...last, text: "" }) === JSON.stringify({ ...run4, text: "" })) last.text += run4.text;
     else runs2.push(run4);
@@ -77779,10 +77779,10 @@ function parseInline(source) {
       else if (ch === I_OPEN) italic += 1;
       else if (ch === I_CLOSE) italic = Math.max(0, italic - 1);
       else if (ch === S_OPEN) {
-        span = spans[s.charCodeAt(i + 1) - 57600];
+        span2 = spans[s.charCodeAt(i + 1) - 57600];
         spanItalic = italic;
         i += 1;
-      } else span = void 0;
+      } else span2 = void 0;
       continue;
     }
     text14 += ch;
@@ -84000,12 +84000,12 @@ function parseKfSpring(tok) {
   if (m2[4] === void 0) return { spring, window: null };
   const T = num6(m2[4]), a = num6(m2[5]), b = num6(m2[6]);
   if (T === null || a === null || b === null) return null;
-  const span = limit(T, "window");
-  if (!(span >= 1)) return null;
-  const from = quant(clampTo(a, 0, span), KF_SPRING_LIMITS.window[2]);
-  const to = quant(clampTo(b, 0, span), KF_SPRING_LIMITS.window[2]);
+  const span2 = limit(T, "window");
+  if (!(span2 >= 1)) return null;
+  const from = quant(clampTo(a, 0, span2), KF_SPRING_LIMITS.window[2]);
+  const to = quant(clampTo(b, 0, span2), KF_SPRING_LIMITS.window[2]);
   if (!(to > from)) return null;
-  return { spring, window: { span, from, to } };
+  return { spring, window: { span: span2, from, to } };
 }
 function kfSpringPresetName(sp) {
   if (!sp) return "";
@@ -84095,14 +84095,14 @@ function subdivideKfSpring(ease, lambda, spanMs) {
     from: 0,
     to: 0
   };
-  const span = Math.max(1, win.span);
+  const span2 = Math.max(1, win.span);
   const from = ease.window ? win.from : 0;
-  const to = ease.window ? win.to : span;
+  const to = ease.window ? win.to : span2;
   const q = KF_SPRING_LIMITS.window[2];
   const cut = quant(from + (to - from) * lambda, q);
-  const a = landed(spring, span, from), c = landed(spring, span, cut), b = landed(spring, span, to);
-  const left = Math.abs(c - a) < SUBDIVIDE_EPS || !(cut > from) ? null : kfSpringToken(spring, { span, from, to: cut });
-  const right = Math.abs(b - c) < SUBDIVIDE_EPS || !(to > cut) ? null : kfSpringToken(spring, { span, from: cut, to });
+  const a = landed(spring, span2, from), c = landed(spring, span2, cut), b = landed(spring, span2, to);
+  const left = Math.abs(c - a) < SUBDIVIDE_EPS || !(cut > from) ? null : kfSpringToken(spring, { span: span2, from, to: cut });
+  const right = Math.abs(b - c) < SUBDIVIDE_EPS || !(to > cut) ? null : kfSpringToken(spring, { span: span2, from: cut, to });
   return { left, right };
 }
 function kfSpringCss(ease, spanMs) {
@@ -84625,13 +84625,13 @@ function sampleChannel(track, ks, ch, t) {
   const b = track[ks[lo + 1]];
   const av = a.v[ch];
   const bv = b.v[ch];
-  const span = b.t - a.t;
-  if (!(span > 0)) return bv;
-  const u = (t - a.t) / span;
+  const span2 = b.t - a.t;
+  if (!(span2 > 0)) return bv;
+  const u = (t - a.t) / span2;
   if ((ch === "x" || ch === "y") && a.ease !== KF_HOLD_EASE) {
     const seg7 = curvedSegment(track, ks[lo], ks[lo + 1]);
     if (seg7) {
-      const p = kfEaseAt(a.ease, u, span);
+      const p = kfEaseAt(a.ease, u, span2);
       const v2 = pathPoint(seg7, p)[ch === "x" ? 0 : 1];
       if ((p < 0 || p > 1) && kfEaseIsSpring(a.ease)) {
         const [lo2, hi2] = KF_CLAMPS[ch];
@@ -84641,7 +84641,7 @@ function sampleChannel(track, ks, ch, t) {
     }
   }
   const ease = ch === "o" ? a.ease === KF_HOLD_EASE ? KF_HOLD_EASE : KF_LINEAR_EASE : a.ease;
-  const e = kfEaseAt(ease, u, span);
+  const e = kfEaseAt(ease, u, span2);
   const v = av + (bv - av) * e;
   if ((e < 0 || e > 1) && kfEaseIsSpring(ease)) {
     const [lo2, hi2] = KF_CLAMPS[ch];
@@ -87567,9 +87567,9 @@ function lnGamma(x) {
   for (let i = 0; i < 8; i++) a += c[i] / (x + i + 1);
   return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
 }
-function channelP(rgba2, channel5, n7) {
+function channelP(rgba2, channel6, n7) {
   const h = new Float64Array(256);
-  for (let i = 0; i < n7; i++) h[rgba2[i * 4 + channel5]]++;
+  for (let i = 0; i < n7; i++) h[rgba2[i * 4 + channel6]]++;
   let chi2 = 0, k = 0;
   for (let v = 0; v < 256; v += 2) {
     const e = (h[v] + h[v + 1]) / 2;
@@ -89336,8 +89336,8 @@ function pdfObjects(b, bin, f, budget3) {
     const nextAt = next2 ? next2.index : bin.length;
     const endobj = endobjAt(bodyAt);
     const spanEnd = Math.min(endobj < 0 ? bodyAt + PDF_DICT_MAX : endobj, nextAt);
-    const span = bin.slice(bodyAt, spanEnd);
-    const kw = /stream(?:\r\n|\r|\n)/.exec(span);
+    const span2 = bin.slice(bodyAt, spanEnd);
+    const kw = /stream(?:\r\n|\r|\n)/.exec(span2);
     const streamKw = kw ? bodyAt + kw.index : -1;
     const dictEnd = streamKw >= 0 ? streamKw : spanEnd;
     const dict = bin.slice(bodyAt, Math.min(dictEnd, bodyAt + PDF_DICT_MAX));
@@ -92414,11 +92414,11 @@ function analysePcm(channels, sampleRate, opts = {}) {
   const window2 = clamp(opts.window ?? duration - start, 0, duration - start);
   const s0 = Math.floor(start * sampleRate);
   const s1 = Math.min(total, Math.max(s0 + 1, Math.floor((start + window2) * sampleRate)));
-  const span = s1 - s0;
+  const span2 = s1 - s0;
   const mono = downmix(channels, s0, s1);
   const left = channels[0];
   const right = channels[1] ?? channels[0];
-  const count5 = Math.max(1, Math.round(span / sampleRate * fps));
+  const count5 = Math.max(1, Math.round(span2 / sampleRate * fps));
   const frames = {
     count: count5,
     bands,
@@ -92447,7 +92447,7 @@ function analysePcm(channels, sampleRate, opts = {}) {
   const midEnd = Math.min(half, Math.max(bassEnd + 1, Math.round(MID_HZ / binHz)));
   const edges = logBandEdges(bands, half);
   for (let f = 0; f < count5; f++) {
-    const centre = s0 + Math.round((f + 0.5) / count5 * span);
+    const centre = s0 + Math.round((f + 0.5) / count5 * span2);
     frames.t[f] = (centre - s0) / sampleRate;
     let sum = 0;
     let pk = 0;
@@ -92519,7 +92519,7 @@ function analysePcm(channels, sampleRate, opts = {}) {
     sampleRate,
     channels: channels.length,
     start: s0 / sampleRate,
-    window: span / sampleRate,
+    window: span2 / sampleRate,
     fps,
     peaks,
     frames,
@@ -93166,19 +93166,19 @@ function cleanAudioPreview(result) {
   };
 }
 function resamplePcm(channels, fromRate, toRate = LOUDNESS_RATE) {
-  if (fromRate === toRate) return channels.map((channel5) => Float32Array.from(channel5));
+  if (fromRate === toRate) return channels.map((channel6) => Float32Array.from(channel6));
   if (!(fromRate > 0) || !(toRate > 0)) throw new Error("audio clean: invalid sample rate");
   const inputLength = channels[0]?.length ?? 0;
   const outputLength = Math.max(0, Math.round(inputLength * toRate / fromRate));
-  return channels.map((channel5) => {
+  return channels.map((channel6) => {
     const out = new Float32Array(outputLength);
-    if (!channel5.length || !outputLength) return out;
+    if (!channel6.length || !outputLength) return out;
     for (let i = 0; i < outputLength; i++) {
       const at2 = i * fromRate / toRate;
-      const left = Math.min(channel5.length - 1, Math.floor(at2));
-      const right = Math.min(channel5.length - 1, left + 1);
+      const left = Math.min(channel6.length - 1, Math.floor(at2));
+      const right = Math.min(channel6.length - 1, left + 1);
       const mix2 = at2 - left;
-      out[i] = channel5[left] * (1 - mix2) + channel5[right] * mix2;
+      out[i] = channel6[left] * (1 - mix2) + channel6[right] * mix2;
     }
     return out;
   });
@@ -93186,14 +93186,14 @@ function resamplePcm(channels, fromRate, toRate = LOUDNESS_RATE) {
 function trimBounds(channels, threshold) {
   const length2 = channels[0]?.length ?? 0;
   let from = 0;
-  while (from < length2 && channels.every((channel5) => Math.abs(channel5[from] ?? 0) <= threshold)) from++;
+  while (from < length2 && channels.every((channel6) => Math.abs(channel6[from] ?? 0) <= threshold)) from++;
   let to = length2;
-  while (to > from && channels.every((channel5) => Math.abs(channel5[to - 1] ?? 0) <= threshold)) to--;
+  while (to > from && channels.every((channel6) => Math.abs(channel6[to - 1] ?? 0) <= threshold)) to--;
   return [from, to];
 }
 function peakDb(channels) {
   let peak = 0;
-  for (const channel5 of channels) for (const sample of channel5) peak = Math.max(peak, Math.abs(sample));
+  for (const channel6 of channels) for (const sample of channel6) peak = Math.max(peak, Math.abs(sample));
   return peak > 0 ? 20 * Math.log10(peak) : -Infinity;
 }
 function cleanAudioPcm(input, sampleRate, opts = {}) {
@@ -93201,16 +93201,16 @@ function cleanAudioPcm(input, sampleRate, opts = {}) {
     throw new Error(`audio clean: expected ${LOUDNESS_RATE} Hz PCM; got ${sampleRate}`);
   }
   if (!input.length || !input[0]?.length) throw new Error("audio clean: decoded audio is empty");
-  const length2 = Math.min(...input.map((channel5) => channel5.length));
-  const original = input.slice(0, 2).map((channel5) => Float32Array.from(channel5.subarray(0, length2)));
+  const length2 = Math.min(...input.map((channel6) => channel6.length));
+  const original = input.slice(0, 2).map((channel6) => Float32Array.from(channel6.subarray(0, length2)));
   const durationBefore = length2 / sampleRate;
   const loudnessBefore = integratedLoudness(original, sampleRate);
   const operations = [];
   let channels = original;
   if (opts.repaired?.length) {
-    channels = opts.repaired.slice(0, 2).map((channel5) => {
+    channels = opts.repaired.slice(0, 2).map((channel6) => {
       const out = new Float32Array(length2);
-      out.set(channel5.subarray(0, length2));
+      out.set(channel6.subarray(0, length2));
       return out;
     });
     for (const label6 of opts.repairOperations ?? []) operations.push(label6);
@@ -93219,10 +93219,10 @@ function cleanAudioPcm(input, sampleRate, opts = {}) {
   if (denoise !== "off") {
     if (!opts.enhanced?.length) throw new Error("audio clean: the requested speech denoiser is unavailable in this shell");
     const amount = denoise === "strong" ? 1 : 0.55;
-    channels = channels.map((channel5, c) => {
+    channels = channels.map((channel6, c) => {
       const enhanced = opts.enhanced[c] ?? opts.enhanced[0];
-      const out = new Float32Array(channel5.length);
-      for (let i = 0; i < out.length; i++) out[i] = channel5[i] * (1 - amount) + (enhanced[i] ?? 0) * amount;
+      const out = new Float32Array(channel6.length);
+      for (let i = 0; i < out.length; i++) out[i] = channel6[i] * (1 - amount) + (enhanced[i] ?? 0) * amount;
       return out;
     });
     operations.push(`${denoise === "strong" ? "Strong" : "Light"} voice cleanup`);
@@ -93237,7 +93237,7 @@ function cleanAudioPcm(input, sampleRate, opts = {}) {
     trimmedSamples = channels[0].length - (to - from);
     trimStartSamples = from;
     trimEndSamples = channels[0].length - to;
-    channels = channels.map((channel5) => Float32Array.from(channel5.subarray(from, to)));
+    channels = channels.map((channel6) => Float32Array.from(channel6.subarray(from, to)));
     operations.push(`Trimmed ${(trimmedSamples / sampleRate).toFixed(2)} seconds of edge silence`);
   }
   const target2 = opts.normalize === "off" || opts.normalize == null ? null : Number(opts.normalize);
@@ -93245,9 +93245,9 @@ function cleanAudioPcm(input, sampleRate, opts = {}) {
     const measured = integratedLoudness(channels, sampleRate);
     if (measured != null) {
       const gain = normalizeGain(measured, target2);
-      channels = channels.map((channel5) => {
-        const out = new Float32Array(channel5.length);
-        for (let i = 0; i < out.length; i++) out[i] = channel5[i] * gain;
+      channels = channels.map((channel6) => {
+        const out = new Float32Array(channel6.length);
+        for (let i = 0; i < out.length; i++) out[i] = channel6[i] * gain;
         return out;
       });
       operations.push(`Normalised to ${target2} LUFS`);
@@ -93925,14 +93925,14 @@ function inspectHiddenUnicode(text14) {
   let index2 = 0, flag = 0;
   for (const char of text14) {
     const point3 = char.codePointAt(0), before = previous(text14, index2), after = next(text14, index2 + char.length);
-    const span = { index: index2, length: char.length };
+    const span2 = { index: index2, length: char.length };
     while (flagRanges[flag] && flagRanges[flag].index + flagRanges[flag].length <= index2) flag++;
     const inFlag = flagRanges[flag] && index2 >= flagRanges[flag].index;
     if (point3 >= 917504 && point3 <= 917631) {
-      if (!inFlag) result.tags.push(span);
+      if (!inFlag) result.tags.push(span2);
     } else if (point3 >= 65024 && point3 <= 65039 || point3 >= 917760 && point3 <= 917999) {
       const emoji = point3 <= 65039 && (lookupEmojiSequence(before + char) || lookupEmojiSequence(before + char + after));
-      if (!HAN.test(before) && !emoji) result.variations.push(span);
+      if (!HAN.test(before) && !emoji) result.variations.push(span2);
     } else if (point3 === 8204 || point3 === 8205) {
       let base = before, start = index2 - before.length;
       while (/^[\ufe0e\ufe0f\u{1f3fb}-\u{1f3ff}]$/u.test(base)) {
@@ -93940,16 +93940,16 @@ function inspectHiddenUnicode(text14) {
         start -= base.length;
       }
       const emoji = point3 === 8205 && PICTOGRAPHIC.test(base) && PICTOGRAPHIC.test(after);
-      if (!emoji && !(SHAPING.test(before) && SHAPING.test(after))) result.invisible.push(span);
+      if (!emoji && !(SHAPING.test(before) && SHAPING.test(after))) result.invisible.push(span2);
     } else if (point3 === 173) {
-      if (!new RegExp("\\p{L}", "u").test(before) || !new RegExp("\\p{L}", "u").test(after)) result.invisible.push(span);
+      if (!new RegExp("\\p{L}", "u").test(before) || !new RegExp("\\p{L}", "u").test(after)) result.invisible.push(span2);
     } else if (point3 === 847) {
-      if (!MARK.test(before) || !MARK.test(after)) result.invisible.push(span);
+      if (!MARK.test(before) || !MARK.test(after)) result.invisible.push(span2);
     } else if (point3 >= 6155 && point3 <= 6159) {
-      if (!new RegExp("\\p{Script=Mongolian}", "u").test(before)) result.invisible.push(span);
+      if (!new RegExp("\\p{Script=Mongolian}", "u").test(before)) result.invisible.push(span2);
     } else if (point3 === 4447 || point3 === 4448 || point3 === 12644 || point3 === 65440) {
-      if (!new RegExp("\\p{Script=Hangul}", "u").test(before) && !new RegExp("\\p{Script=Hangul}", "u").test(after)) result.invisible.push(span);
-    } else if (point3 === 8203 || point3 === 8288 || point3 === 65279 && index2 !== 0 || point3 === 8293 || point3 >= 65520 && point3 <= 65528 || point3 >= 64976 && point3 <= 65007 || (point3 & 65535) >= 65534 || point3 >= 917632 && point3 <= 917759) result.invisible.push(span);
+      if (!new RegExp("\\p{Script=Hangul}", "u").test(before) && !new RegExp("\\p{Script=Hangul}", "u").test(after)) result.invisible.push(span2);
+    } else if (point3 === 8203 || point3 === 8288 || point3 === 65279 && index2 !== 0 || point3 === 8293 || point3 >= 65520 && point3 <= 65528 || point3 >= 64976 && point3 <= 65007 || (point3 & 65535) >= 65534 || point3 >= 917632 && point3 <= 917759) result.invisible.push(span2);
     index2 += char.length;
   }
   return result;
@@ -94255,9 +94255,9 @@ function buildHeatmap(text14, findings, words4) {
 function sandwichFinding(map, totalWords) {
   if (!map || map.cells.length < 6 || totalWords < 200) return void 0;
   const heats = map.cells.map((c) => c.heat).sort((a, b) => a - b);
-  const median10 = heats[Math.floor(heats.length / 2)];
-  if (median10 > 0.12) return void 0;
-  const hot = Math.max(0.35, median10 * 3);
+  const median11 = heats[Math.floor(heats.length / 2)];
+  if (median11 > 0.12) return void 0;
+  const hot = Math.max(0.35, median11 * 3);
   let bestStart = -1;
   let bestLen = 0;
   let runStart = -1;
@@ -94909,9 +94909,9 @@ function humanizeText(input) {
   if (spans.length) {
     const parts = [];
     let cursor = 0;
-    for (const span of spans) {
-      parts.push(text14.slice(cursor, span.index));
-      cursor = span.index + span.length;
+    for (const span2 of spans) {
+      parts.push(text14.slice(cursor, span2.index));
+      cursor = span2.index + span2.length;
     }
     parts.push(text14.slice(cursor));
     text14 = parts.join("");
@@ -96256,7 +96256,7 @@ function notesToSmfFile(notes, options2 = {}) {
   for (const name of order) {
     const vs = spec.get(name);
     const percussion = vs?.percussion ?? false;
-    const channel5 = percussion ? 9 : voiceChannel(melodic++);
+    const channel6 = percussion ? 9 : voiceChannel(melodic++);
     const program = percussion ? null : vs?.program !== void 0 ? vs.program : gmProgramFor(name);
     if (program != null && (!Number.isInteger(program) || program < 0 || program > 127)) throw new SmfError("invalid-value", "program must be 0 to 127", 0);
     const abs = [];
@@ -96269,15 +96269,15 @@ function notesToSmfFile(notes, options2 = {}) {
       const bent = Math.abs(off) > 0.01;
       if (bent) {
         const v = bend(off);
-        abs.push({ tick: start, order: 2, ev: { kind: "channel", type: "pitchBend", channel: channel5, data1: v & 127, data2: v >> 7 } });
-        abs.push({ tick: start + dur, order: 1, ev: { kind: "channel", type: "pitchBend", channel: channel5, data1: 0, data2: 64 } });
+        abs.push({ tick: start, order: 2, ev: { kind: "channel", type: "pitchBend", channel: channel6, data1: v & 127, data2: v >> 7 } });
+        abs.push({ tick: start + dur, order: 1, ev: { kind: "channel", type: "pitchBend", channel: channel6, data1: 0, data2: 64 } });
       }
-      abs.push({ tick: start, order: 3, ev: { kind: "channel", type: "noteOn", channel: channel5, data1: rounded, data2: vel } });
-      abs.push({ tick: start + dur, order: 0, ev: { kind: "channel", type: "noteOff", channel: channel5, data1: rounded, data2: 64 } });
+      abs.push({ tick: start, order: 3, ev: { kind: "channel", type: "noteOn", channel: channel6, data1: rounded, data2: vel } });
+      abs.push({ tick: start + dur, order: 0, ev: { kind: "channel", type: "noteOff", channel: channel6, data1: rounded, data2: 64 } });
     }
     abs.sort((a, b) => a.tick - b.tick || a.order - b.order);
     const events = [smfTextEvent(3, name)];
-    if (program !== null && program !== void 0) events.push({ kind: "channel", type: "programChange", channel: channel5, data1: program, delta: 0 });
+    if (program !== null && program !== void 0) events.push({ kind: "channel", type: "programChange", channel: channel6, data1: program, delta: 0 });
     let last = 0;
     for (const a of abs) {
       events.push({ ...a.ev, delta: a.tick - last });
@@ -99862,7 +99862,7 @@ function designFlowItemsFromTable(doc, table) {
 function spanOf(item2, pointer3) {
   if (!record25(item2)) return { item: item2, columns: 1, rows: 1 };
   const rest2 = {};
-  const span = { columns: 1, rows: 1 };
+  const span2 = { columns: 1, rows: 1 };
   for (const [key2, value2] of Object.entries(item2)) {
     if (!SPANS.includes(key2)) {
       rest2[key2] = value2;
@@ -99870,37 +99870,37 @@ function spanOf(item2, pointer3) {
     }
     const n7 = typeof value2 === "number" ? value2 : typeof value2 === "string" && value2.trim() ? Number(value2) : Number.NaN;
     if (!Number.isInteger(n7) || n7 < 1 || n7 > MAX_TRACKS) throw new Error(`${pointer3}/${key2}: expected a whole number from 1 to ${MAX_TRACKS}.`);
-    span[key2 === "layoutColumnSpan" ? "columns" : "rows"] = n7;
+    span2[key2 === "layoutColumnSpan" ? "columns" : "rows"] = n7;
   }
-  return { item: rest2, ...span };
+  return { item: rest2, ...span2 };
 }
 function placeItems(spans, columns, rows3) {
   const placed2 = [];
   let page3 = 0;
   let taken = /* @__PURE__ */ new Set();
   let cursor = 0;
-  const fits = (at2, span) => {
+  const fits = (at2, span2) => {
     const row = Math.floor(at2 / columns), column = at2 % columns;
-    if (column + span.columns > columns || row + span.rows > rows3) return false;
-    for (let y = row; y < row + span.rows; y++) for (let x = column; x < column + span.columns; x++) if (taken.has(y * columns + x)) return false;
+    if (column + span2.columns > columns || row + span2.rows > rows3) return false;
+    for (let y = row; y < row + span2.rows; y++) for (let x = column; x < column + span2.columns; x++) if (taken.has(y * columns + x)) return false;
     return true;
   };
-  const first = (span) => {
-    for (let at2 = cursor; at2 < columns * rows3; at2++) if (fits(at2, span)) return at2;
+  const first = (span2) => {
+    for (let at2 = cursor; at2 < columns * rows3; at2++) if (fits(at2, span2)) return at2;
     return -1;
   };
-  spans.forEach((span, item2) => {
-    let at2 = first(span);
+  spans.forEach((span2, item2) => {
+    let at2 = first(span2);
     if (at2 < 0) {
       page3 += 1;
       taken = /* @__PURE__ */ new Set();
       cursor = 0;
-      at2 = first(span);
+      at2 = first(span2);
     }
     const row = Math.floor(at2 / columns), column = at2 % columns;
-    for (let y = row; y < row + span.rows; y++) for (let x = column; x < column + span.columns; x++) taken.add(y * columns + x);
+    for (let y = row; y < row + span2.rows; y++) for (let x = column; x < column + span2.columns; x++) taken.add(y * columns + x);
     while (taken.has(cursor)) cursor++;
-    placed2.push({ item: item2, page: page3, row, column, rows: span.rows, columns: span.columns });
+    placed2.push({ item: item2, page: page3, row, column, rows: span2.rows, columns: span2.columns });
   });
   return placed2;
 }
@@ -100011,10 +100011,10 @@ async function stageDesignFlow(doc, size, opts, stagePage2) {
     return refuse4("flow.room", `The grid has ${round4(innerW)} by ${round4(innerH)}px inside its padding, less than one cell of ${round4(cellW)} by ${round4(cellH)}px.`);
   if (columns > MAX_TRACKS || rows3 > MAX_TRACKS || columns * rows3 > MAX_CELLS)
     throw new Error(`${flow.pointer}/minCell: at this size a page would hold ${columns} by ${rows3} cells, more than a grid lays out (${MAX_TRACKS} a side, ${MAX_CELLS} in all).`);
-  const wide = spans.findIndex((span) => span.columns > columns || span.rows > rows3);
+  const wide = spans.findIndex((span2) => span2.columns > columns || span2.rows > rows3);
   if (wide >= 0) {
-    const span = spans[wide];
-    return refuse4("flow.room", `Item ${wide + 1} spans ${count(span.columns, "column")} and ${count(span.rows, "row")}; at this size a page holds ${count(columns, "column")} and ${count(rows3, "row")}.`);
+    const span2 = spans[wide];
+    return refuse4("flow.room", `Item ${wide + 1} spans ${count(span2.columns, "column")} and ${count(span2.rows, "row")}; at this size a page holds ${count(columns, "column")} and ${count(rows3, "row")}.`);
   }
   const placed2 = placeItems(spans, columns, rows3);
   const pages = (placed2.at(-1)?.page ?? 0) + 1;
@@ -104532,9 +104532,9 @@ function tcXml(slot) {
     const attr7 = slot.kind === "hmerge" ? ' hMerge="1"' : slot.kind === "vmerge" ? ' vMerge="1"' : ' hMerge="1" vMerge="1"';
     return `<a:tc${attr7}>${EMPTY_TXBODY}<a:tcPr/></a:tc>`;
   }
-  const span = slot.gridSpan > 1 ? ` gridSpan="${slot.gridSpan}"` : "";
+  const span2 = slot.gridSpan > 1 ? ` gridSpan="${slot.gridSpan}"` : "";
   const rspan = slot.rowSpan > 1 ? ` rowSpan="${slot.rowSpan}"` : "";
-  return `<a:tc${span}${rspan}>${cellTxBody(slot.cell)}${tcPrXml(slot.cell)}</a:tc>`;
+  return `<a:tc${span2}${rspan}>${cellTxBody(slot.cell)}${tcPrXml(slot.cell)}</a:tc>`;
 }
 function tableXml(t, id5) {
   const rawCols = Array.isArray(t.cols) && t.cols.length ? t.cols : [t.cx];
@@ -109217,7 +109217,7 @@ function readTable(tbl, ctx, depth) {
       }
       ctx.cellCount++;
       const tcPr = firstChildByLocal2(tc, "tcPr");
-      const span = Math.max(1, Math.min(MAX_TABLE_COLS4, toInt2(valOf(firstChildByLocal2(tcPr, "gridSpan")), 1)));
+      const span2 = Math.max(1, Math.min(MAX_TABLE_COLS4, toInt2(valOf(firstChildByLocal2(tcPr, "gridSpan")), 1)));
       const vMerge = firstChildByLocal2(tcPr, "vMerge");
       const vMergeVal = vMerge ? (valOf(vMerge) || "continue").toLowerCase() : null;
       if (vMerge && vMergeVal !== "restart") {
@@ -109226,18 +109226,18 @@ function readTable(tbl, ctx, depth) {
           open3.rowspan = (open3.rowspan ?? 1) + 1;
           spans = true;
         }
-        col += span;
+        col += span2;
         continue;
       }
       const cell2 = { inlines: cellInlines(tc, ctx, depth, images) };
-      if (span > 1) {
-        cell2.colspan = span;
+      if (span2 > 1) {
+        cell2.colspan = span2;
         spans = true;
       }
       cells.push(cell2);
       if (vMergeVal === "restart") openMerge.set(col, cell2);
       else openMerge.delete(col);
-      col += span;
+      col += span2;
     }
     if (!cells.length) continue;
     if (firstRow === null) firstRow = cells;
@@ -109931,9 +109931,9 @@ function parseSealRecords(bytes2) {
   if (!spans) return [];
   let prevSigStart = -1;
   let prevSigEnd = -1;
-  for (const span of spans) {
+  for (const span2 of spans) {
     try {
-      const rec2 = span.raw;
+      const rec2 = span2.raw;
       const sigSpan = findSigValueSpan(rec2);
       if (!sigSpan) continue;
       let interior = rec2;
@@ -109962,7 +109962,7 @@ function parseSealRecords(bytes2) {
       const sRaw = get4("s");
       if (sealVer === void 0 || !domain || !kaRaw || sRaw === void 0) continue;
       if (kaRaw !== "rsa" && kaRaw !== "ec") {
-        out.push(makeStub(span, sigSpan, sealVer, domain, kaRaw, get4, `unsupported key algorithm '${kaRaw}' (SEAL defines rsa and ec)`));
+        out.push(makeStub(span2, sigSpan, sealVer, domain, kaRaw, get4, `unsupported key algorithm '${kaRaw}' (SEAL defines rsa and ec)`));
         continue;
       }
       const digestAlgRaw = (get4("da") || "sha256").toLowerCase();
@@ -109974,8 +109974,8 @@ function parseSealRecords(bytes2) {
       const dateMatch = /^(date[0-9]*)[:]?(.*)$/.exec(sfRaw);
       const dateScheme = dateMatch && /^date/.test(sfRaw) && dateMatch[1] !== void 0 && dateMatch[2] !== void 0 ? dateMatch[1] : null;
       const sigFormat = dateScheme ? dateMatch[2] || "base64" : sfRaw;
-      const sigValueStart = span.start + sigSpan.valStart;
-      const sigValueEnd = span.start + sigSpan.valEnd;
+      const sigValueStart = span2.start + sigSpan.valStart;
+      const sigValueEnd = span2.start + sigSpan.valEnd;
       const rawValue = rec2.slice(sigSpan.valStart, sigSpan.valEnd);
       let timestamp = null;
       let encoded2 = rawValue;
@@ -110032,8 +110032,8 @@ function parseSealRecords(bytes2) {
         keyVersion,
         id: id5,
         inlineKey,
-        recordStart: span.start,
-        recordEnd: span.end,
+        recordStart: span2.start,
+        recordEnd: span2.end,
         sigValueStart,
         sigValueEnd,
         parseError
@@ -110045,7 +110045,7 @@ function parseSealRecords(bytes2) {
   }
   return out;
 }
-function makeStub(span, sigSpan, sealVer, domain, ka, get4, parseError) {
+function makeStub(span2, sigSpan, sealVer, domain, ka, get4, parseError) {
   return {
     version: Number.parseInt(sealVer, 10) || 1,
     domain,
@@ -110062,10 +110062,10 @@ function makeStub(span, sigSpan, sealVer, domain, ka, get4, parseError) {
     keyVersion: get4("kv") ?? "1",
     id: get4("id") ?? null,
     inlineKey: null,
-    recordStart: span.start,
-    recordEnd: span.end,
-    sigValueStart: span.start + sigSpan.valStart,
-    sigValueEnd: span.start + sigSpan.valEnd,
+    recordStart: span2.start,
+    recordEnd: span2.end,
+    sigValueStart: span2.start + sigSpan.valStart,
+    sigValueEnd: span2.start + sigSpan.valEnd,
     parseError
   };
 }
@@ -115356,15 +115356,15 @@ function tableXml2(header, rows3, ctx) {
     };
     for (const cell2 of row) {
       emitContinuations();
-      const span = clampSpan(cell2.colspan);
+      const span2 = clampSpan(cell2.colspan);
       const rowspan = clampSpan(cell2.rowspan);
       const runs2 = inlinesXml(cell2.inlines ?? [], ctx, NO_MARKS, false, false, 0);
       const pPr = header && r5 === 0 ? '<w:pStyle w:val="TableHeader"/>' : "";
-      const tcPr = (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") + (rowspan > 1 ? '<w:vMerge w:val="restart"/>' : "");
+      const tcPr = (span2 > 1 ? `<w:gridSpan w:val="${span2}"/>` : "") + (rowspan > 1 ? '<w:vMerge w:val="restart"/>' : "");
       cells += `<w:tc>${tcPr ? `<w:tcPr>${tcPr}</w:tcPr>` : ""}${runs2 || pPr ? paraXml2(pPr, runs2) : "<w:p/>"}</w:tc>`;
-      if (rowspan > 1) pending6.set(col, { span, left: rowspan - 1 });
+      if (rowspan > 1) pending6.set(col, { span: span2, left: rowspan - 1 });
       else pending6.delete(col);
-      col += span;
+      col += span2;
     }
     emitContinuations();
     if (col > cols) cols = col;
@@ -117690,8 +117690,8 @@ function parseToUnicode(cmap) {
       const lo = parseInt(rm8[1], 16), hi = parseInt(rm8[2], 16);
       const baseHex = rm8[3];
       const base = parseInt(baseHex, 16);
-      const span = Math.min(hi - lo, PDF_MAP_MAX_BF_RANGE - 1);
-      for (let k = 0; k <= span; k++) {
+      const span2 = Math.min(hi - lo, PDF_MAP_MAX_BF_RANGE - 1);
+      for (let k = 0; k <= span2; k++) {
         map.set(lo + k, String.fromCharCode(base + k & 65535));
       }
     }
@@ -119246,12 +119246,12 @@ function readRegion(items2, depth, sweep) {
       flush();
       let base = 0;
       for (const col of r5.cols) {
-        let span = 1;
+        let span2 = 1;
         for (const f of readRegion(col, depth + 1, sweep)) {
           flows.push({ items: f.items, column: base + f.column });
-          span = Math.max(span, f.column + 1);
+          span2 = Math.max(span2, f.column + 1);
         }
-        base += span;
+        base += span2;
       }
     }
     if (read[read.length - 1].cols) done = j;
@@ -121812,14 +121812,14 @@ var init_heal = __esm({
 
 // engine/src/guided-matte.ts
 function boxMean(src, width, height, radius) {
-  const span = radius * 2 + 1;
+  const span2 = radius * 2 + 1;
   const pass = new Float32Array(width * height);
   for (let y = 0; y < height; y++) {
     const row = y * width;
     let sum = 0;
     for (let x = -radius; x <= radius; x++) sum += src[row + Math.min(width - 1, Math.max(0, x))];
     for (let x = 0; x < width; x++) {
-      pass[row + x] = sum / span;
+      pass[row + x] = sum / span2;
       sum -= src[row + Math.min(width - 1, Math.max(0, x - radius))];
       sum += src[row + Math.min(width - 1, Math.max(0, x + radius + 1))];
     }
@@ -121829,7 +121829,7 @@ function boxMean(src, width, height, radius) {
     let sum = 0;
     for (let y = -radius; y <= radius; y++) sum += pass[Math.min(height - 1, Math.max(0, y)) * width + x];
     for (let y = 0; y < height; y++) {
-      out[y * width + x] = sum / span;
+      out[y * width + x] = sum / span2;
       sum -= pass[Math.min(height - 1, Math.max(0, y - radius)) * width + x];
       sum += pass[Math.min(height - 1, Math.max(0, y + radius + 1)) * width + x];
     }
@@ -122441,8 +122441,8 @@ function evalChannel(curve, t) {
     if (t === a.t) return a.v;
     if (t === b.t) return b.v;
     if (t > a.t && t < b.t) {
-      const span = b.t - a.t;
-      const f = span <= 0 ? 0 : (t - a.t) / span;
+      const span2 = b.t - a.t;
+      const f = span2 <= 0 ? 0 : (t - a.t) / span2;
       return a.v + (b.v - a.v) * f;
     }
   }
@@ -124348,9 +124348,9 @@ function vectorColourUses(object5) {
   const sy = items2.viewBox.h > 0 ? object5.box.h / items2.viewBox.h : 1;
   const byKey = /* @__PURE__ */ new Map();
   const seriesIndex = /* @__PURE__ */ new Map();
-  const add4 = (channel5, hex4, weight) => {
+  const add4 = (channel6, hex4, weight) => {
     let useId;
-    if (channel5 === "series") {
+    if (channel6 === "series") {
       let n7 = seriesIndex.get(hex4);
       if (n7 === void 0) {
         n7 = seriesIndex.size + 1;
@@ -124358,15 +124358,15 @@ function vectorColourUses(object5) {
       }
       useId = `${object5.id}:series:${n7}`;
     } else {
-      useId = `${object5.id}:${channel5}:${hex4.slice(1)}`;
+      useId = `${object5.id}:${channel6}:${hex4.slice(1)}`;
     }
     const hit = byKey.get(useId);
     if (hit) {
       hit.weight += weight;
       return;
     }
-    const use = { useId, hex: hex4, channel: channel5, weight };
-    if (channel5 === "series") use.distinctionSet = object5.id;
+    const use = { useId, hex: hex4, channel: channel6, weight };
+    if (channel6 === "series") use.distinctionSet = object5.id;
     byKey.set(useId, use);
   };
   for (const item2 of items2.items) {
@@ -124555,9 +124555,9 @@ function roundBox(box4) {
 function columnWidth(grid) {
   return (1 - 2 * grid.marginX - (grid.columns - 1) * grid.gutterX) / grid.columns;
 }
-function columnSpan(grid, span) {
+function columnSpan(grid, span2) {
   const cw = columnWidth(grid);
-  const [start, count5] = span;
+  const [start, count5] = span2;
   return { x: grid.marginX + start * (cw + grid.gutterX), w: count5 * cw + (count5 - 1) * grid.gutterX };
 }
 function contentBand(grid, shift) {
@@ -124569,9 +124569,9 @@ function contentBand(grid, shift) {
   if (shift === "no-title") return { y: grid.titleY, h: end - grid.titleY };
   return { y: grid.contentY, h: grid.contentH };
 }
-function rowSpan(grid, band, rows3, span) {
+function rowSpan(grid, band, rows3, span2) {
   const rh = (band.h - (rows3 - 1) * grid.gutterY) / rows3;
-  const [start, count5] = span;
+  const [start, count5] = span2;
   return { y: band.y + start * (rh + grid.gutterY), h: count5 * rh + (count5 - 1) * grid.gutterY };
 }
 function bandBox(grid, band) {
@@ -126932,9 +126932,9 @@ function matchKnownLogo(object5, stats, known3) {
   }
   return best;
 }
-function useIdFor(objectId, channel5, hex4, shared, index2) {
-  if (channel5 === "series") return `${objectId}:series:${index2 ?? 0}`;
-  return shared ? `${objectId}:${channel5}:${hex4.slice(1).toLowerCase()}` : `${objectId}:${channel5}`;
+function useIdFor(objectId, channel6, hex4, shared, index2) {
+  if (channel6 === "series") return `${objectId}:series:${index2 ?? 0}`;
+  return shared ? `${objectId}:${channel6}:${hex4.slice(1).toLowerCase()}` : `${objectId}:${channel6}`;
 }
 function addUse(uses, use) {
   const suffix2 = use.hex.replace("#", "").toLowerCase();
@@ -130339,12 +130339,12 @@ function paintOver(top, under) {
   if (!t) return under;
   const u = under ? hexAlpha(under) : null;
   if (t.alpha >= 1 || !u) return t.hex;
-  const channel5 = (i) => {
+  const channel6 = (i) => {
     const a = Number.parseInt(t.hex.slice(1 + i * 2, 3 + i * 2), 16);
     const b = Number.parseInt(u.hex.slice(1 + i * 2, 3 + i * 2), 16);
     return Math.round(a * t.alpha + b * (1 - t.alpha));
   };
-  return `#${[0, 1, 2].map((i) => channel5(i).toString(16).padStart(2, "0")).join("")}`;
+  return `#${[0, 1, 2].map((i) => channel6(i).toString(16).padStart(2, "0")).join("")}`;
 }
 function groundUnder(master, archetype, box4, resolve9) {
   let ground = colourOf2(archetype.background?.hex, archetype.background?.tokenPath, resolve9);
@@ -130432,10 +130432,10 @@ function planSlots(master, from, to, layers, opts) {
       const n7 = members.length;
       const gutter = Math.round(master.size.width * SHARED_GUTTER_SHARE);
       const across = box4.w >= box4.h;
-      const span = across ? box4.w : box4.h;
+      const span2 = across ? box4.w : box4.h;
       members.forEach((index2, k) => {
-        const start = Math.round(k * (span + gutter) / n7);
-        const end = Math.round((k + 1) * (span + gutter) / n7) - gutter;
+        const start = Math.round(k * (span2 + gutter) / n7);
+        const end = Math.round((k + 1) * (span2 + gutter) / n7) - gutter;
         const cell2 = across ? { x: box4.x + start, y: box4.y, w: Math.max(1, end - start), h: box4.h } : { x: box4.x, y: box4.y + start, w: box4.w, h: Math.max(1, end - start) };
         cellOf3.set(index2, cell2);
         if (k > 0) {
@@ -130535,8 +130535,8 @@ function masterBoxToPx(master, box4) {
   return place(box4, master, 0, 0);
 }
 function pxToMasterFraction(master, px3, axis) {
-  const span = axis === "x" ? master.size.width : master.size.height;
-  return span > 0 ? ROUND(px3 / span) : 0;
+  const span2 = axis === "x" ? master.size.width : master.size.height;
+  return span2 > 0 ? ROUND(px3 / span2) : 0;
 }
 function masterAtSize(master, size) {
   const w = Math.round(Number(size?.width));
@@ -131317,8 +131317,8 @@ function encodable(subs, box4) {
     return false;
   }
 }
-function decimalsFor(span) {
-  return Math.max(2, Math.min(6, Math.ceil(Math.log10(Math.max(span, 1) / ROW_PRECISION_PX))));
+function decimalsFor(span2) {
+  return Math.max(2, Math.min(6, Math.ceil(Math.log10(Math.max(span2, 1) / ROW_PRECISION_PX))));
 }
 function authoredNodes(subs, ox, oy, sx, sy, w, h) {
   const qx = 10 ** decimalsFor(w);
@@ -133069,11 +133069,11 @@ function composite(top, under) {
   if (!/^[0-9a-f]{6}$/.test(u)) return `#${t.slice(0, 6)}`;
   if (t.length !== 8) return `#${t.slice(0, 6)}`;
   const alpha = Number.parseInt(t.slice(6, 8), 16) / 255;
-  const channel5 = (at2) => {
+  const channel6 = (at2) => {
     const value2 = Math.round(Number.parseInt(t.slice(at2, at2 + 2), 16) * alpha + Number.parseInt(u.slice(at2, at2 + 2), 16) * (1 - alpha));
     return value2.toString(16).padStart(2, "0");
   };
-  return `#${channel5(0)}${channel5(2)}${channel5(4)}`;
+  return `#${channel6(0)}${channel6(2)}${channel6(4)}`;
 }
 function groundsUnder(rows3, index2) {
   const frame = rows3[0];
@@ -136382,31 +136382,31 @@ async function measureCore(spec, shaper, draw) {
         throw err;
       }
     }
-    spans.forEach((span, i) => {
+    spans.forEach((span2, i) => {
       const last = i === spans.length - 1;
-      const z = trimHanging(drawn3, span.start, span.end);
-      const w = span.width;
+      const z = trimHanging(drawn3, span2.start, span2.end);
+      const w = span2.width;
       const slack = s.available - w;
       if (w > s.available + 0.5) overWide = true;
-      const brk = last ? p === paragraphs2.length - 1 ? "end" : "forced" : span.anywhere ? "anywhere" : HANGING.test(drawn3[span.end - 1] ?? "") ? "space" : "opportunity";
+      const brk = last ? p === paragraphs2.length - 1 ? "end" : "forced" : span2.anywhere ? "anywhere" : HANGING.test(drawn3[span2.end - 1] ?? "") ? "space" : "opportunity";
       let fallback = false;
-      for (let k = span.start; k < span.end && !fallback; k++) fallback = missingAt.has(k);
-      const dictionary3 = DICTIONARY_SCRIPT.test(drawn3.slice(span.start, span.end));
+      for (let k = span2.start; k < span2.end && !fallback; k++) fallback = missingAt.has(k);
+      const dictionary3 = DICTIONARY_SCRIPT.test(drawn3.slice(span2.start, span2.end));
       if (dictionary3) dictionaryLines++;
-      const nearEdge = brk !== "anywhere" && slack < margin || span.miss !== void 0 && span.miss < margin || span.fragile === true || fallback || dictionary3;
+      const nearEdge = brk !== "anywhere" && slack < margin || span2.miss !== void 0 && span2.miss < margin || span2.fragile === true || fallback || dictionary3;
       lines.push({
         index: lines.length,
         paragraph: p,
-        text: drawn3.slice(span.start, span.end),
-        start: span.start,
-        end: span.end,
+        text: drawn3.slice(span2.start, span2.end),
+        start: span2.start,
+        end: span2.end,
         width: round25(w),
         slack: round25(slack),
         break: brk,
         nearEdge
       });
       const faces2 = /* @__PURE__ */ new Map([[faceKey(base), base]]);
-      for (let k = span.start; k < z; k++) faces2.set(faceKey(faceAt[k]), faceAt[k]);
+      for (let k = span2.start; k < z; k++) faces2.set(faceKey(faceAt[k]), faceAt[k]);
       lineFaces.push([...faces2.values()]);
       if (draw) {
         let x = 0;
@@ -136423,8 +136423,8 @@ async function measureCore(spec, shaper, draw) {
           }
           return out;
         };
-        const runs2 = place2(span.start, z);
-        pendingRuns.push({ width: round25(w), runs: runs2, hanging: place2(z, span.end) });
+        const runs2 = place2(span2.start, z);
+        pendingRuns.push({ width: round25(w), runs: runs2, hanging: place2(z, span2.end) });
       }
     });
   }
@@ -136976,16 +136976,16 @@ function kfLookVars(pose3, opts = {}) {
   if (stroke) out[KF_LOOK_VARS.stroke] = stroke;
   if (typeof pose3.lw === "number") out[KF_LOOK_VARS.width] = `${n42(Math.max(0, pose3.lw))}px`;
   if (typeof pose3.cr === "number") out[KF_LOOK_VARS.radius] = `${n42(Math.max(0, pose3.cr))}px`;
-  const span = kfTrimSpan(pose3);
-  if (span) {
-    const len2 = span.to - span.from;
-    if (span.from <= 0 && len2 >= 1) {
+  const span2 = kfTrimSpan(pose3);
+  if (span2) {
+    const len2 = span2.to - span2.from;
+    if (span2.from <= 0 && len2 >= 1) {
       out[KF_LOOK_VARS.trim] = "none";
       out[KF_LOOK_VARS.trimOffset] = "0";
       out[KF_LOOK_VARS.trimOn] = "1";
     } else {
       out[KF_LOOK_VARS.trim] = `${n42(len2)} 2`;
-      out[KF_LOOK_VARS.trimOffset] = n42(-span.from);
+      out[KF_LOOK_VARS.trimOffset] = n42(-span2.from);
       out[KF_LOOK_VARS.trimOn] = len2 > 1e-6 ? "1" : "0";
     }
   }
@@ -137738,8 +137738,8 @@ function admitDesignLottieRow(box4) {
 }
 function lottieResolvedPaint(rgba2) {
   if (rgba2 === null) return null;
-  if (rgba2.length !== 4 || rgba2.some((channel5) => !Number.isFinite(channel5) || channel5 < 0 || channel5 > 1)) throw new Error("The Lottie compatibility reading needs resolved sRGB paint.");
-  return { kind: "color", color: `#${rgba2.slice(0, 3).map((channel5) => Math.round(channel5 * 255).toString(16).padStart(2, "0")).join("")}`, opacity: rgba2[3] };
+  if (rgba2.length !== 4 || rgba2.some((channel6) => !Number.isFinite(channel6) || channel6 < 0 || channel6 > 1)) throw new Error("The Lottie compatibility reading needs resolved sRGB paint.");
+  return { kind: "color", color: `#${rgba2.slice(0, 3).map((channel6) => Math.round(channel6 * 255).toString(16).padStart(2, "0")).join("")}`, opacity: rgba2[3] };
 }
 function compileLottieCompatRow(row, offset, supplied) {
   if (!supplied) throw new Error("The Lottie compatibility reading needs resolved paints.");
@@ -138659,9 +138659,9 @@ function wordsSvg(op, words4, opts) {
         const ink2 = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
         const underline = words4.underlines?.[li]?.[ri];
         const under = (own5) => {
-          if (underline) for (const span of underline.spans) {
-            const paint2 = span.ink ?? ink2;
-            if (span.width > 0 && span.ink === void 0 === own5) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x + span.x)}" y="${round26(box4.y + line2.baseline + underline.y)}" width="${round26(span.width)}" height="${round26(underline.height)}"${inkPaint(paint2)}/>`;
+          if (underline) for (const span2 of underline.spans) {
+            const paint2 = span2.ink ?? ink2;
+            if (span2.width > 0 && span2.ink === void 0 === own5) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x + span2.x)}" y="${round26(box4.y + line2.baseline + underline.y)}" width="${round26(span2.width)}" height="${round26(underline.height)}"${inkPaint(paint2)}/>`;
           }
         };
         under(true);
@@ -138937,9 +138937,9 @@ function pointMarkerPath(cx2, cy3, radius, shape) {
   ].join(" ");
 }
 function sectorPath(cx2, cy3, rOuter, rInner, a0, a1) {
-  const span = Math.max(1e-3, Math.min(Math.PI * 2 - 5e-4, a1 - a0));
-  const end = a0 + span;
-  const large = span > Math.PI ? 1 : 0;
+  const span2 = Math.max(1e-3, Math.min(Math.PI * 2 - 5e-4, a1 - a0));
+  const end = a0 + span2;
+  const large = span2 > Math.PI ? 1 : 0;
   const ox0 = cx2 + rOuter * Math.cos(a0);
   const oy0 = cy3 + rOuter * Math.sin(a0);
   const ox1 = cx2 + rOuter * Math.cos(end);
@@ -139533,7 +139533,7 @@ function designDrawFindings(row, opts = {}) {
   if (opts.semantics !== "preview" && rowStr2(row, "text") && !set("textStory") && !set("textFrame")) {
     if (designFlag(row, "fitText")) found.push("fit-text");
     if (rowStr2(row, "textDirection") === "rtl" || RIGHT_TO_LEFT_SCRIPT.test(rowStr2(row, "text"))) found.push("text-direction");
-    if (segmentEmojiText(rowStr2(row, "text")).some((span) => span.kind === "emoji")) found.push("text-emoji");
+    if (segmentEmojiText(rowStr2(row, "text")).some((span2) => span2.kind === "emoji")) found.push("text-emoji");
     if (DICTIONARY_SCRIPT.test(rowStr2(row, "text"))) found.push("text-dictionary");
   }
   if (NON_STATIC.has(kind)) found.push("non-static-kind");
@@ -139675,7 +139675,7 @@ function designRowInstants(timeline, atSeconds) {
       const s = startS(row);
       if (rowStr2(row, "lane") !== "seq" || rowStr2(row, "kind") === "frame") return s;
       let removed = 0;
-      for (const span2 of spans) if (span2.s < s - 1e-6) removed += span2.d;
+      for (const span3 of spans) if (span3.s < s - 1e-6) removed += span3.d;
       return Math.max(0, s - removed);
     };
   };
@@ -139687,14 +139687,14 @@ function designRowInstants(timeline, atSeconds) {
   const seqMs = bounded3.length ? Math.round(Math.max(...bounded3.map((row) => (stagePlayed(row) + durS(row)) * 1e3))) : playing.length ? 5e3 : 0;
   const t = atSeconds * 1e3;
   const transitionMs = (row, key2) => Math.round(clampTime(timeNumber(row[key2]) ?? 400, 100, 3e3));
-  const span = (row) => {
+  const span2 = (row) => {
     const start = Math.round(playedS(row) * 1e3);
     const d = durS(row);
     const dur = d === null ? null : Math.round(d * 1e3);
     return { start, dur, end: dur !== null ? start + dur : Math.max(start, seqMs > 0 ? seqMs : start) };
   };
   const tail = /* @__PURE__ */ new Map();
-  const clips2 = stage.filter((row) => !ignored(row) && timed(row) && (rowStr2(row, "lane") === "seq" || rowStr2(row, "kind") === "frame") && span(row).dur !== null).map((row, index2) => ({ row, index: index2, ...span(row) })).sort((a, b) => a.start - b.start || a.index - b.index);
+  const clips2 = stage.filter((row) => !ignored(row) && timed(row) && (rowStr2(row, "lane") === "seq" || rowStr2(row, "kind") === "frame") && span2(row).dur !== null).map((row, index2) => ({ row, index: index2, ...span2(row) })).sort((a, b) => a.start - b.start || a.index - b.index);
   for (let i = 0; i + 1 < clips2.length; i++) {
     const a = clips2[i], b = clips2[i + 1];
     if (rowStr2(a.row, "exit") !== "fade" || rowStr2(b.row, "enter") !== "fade" || Math.abs(a.end - b.start) > 1) continue;
@@ -139703,7 +139703,7 @@ function designRowInstants(timeline, atSeconds) {
   return (row) => {
     if (!timed(row)) return "shown";
     if (ignored(row)) return "off";
-    const { start, dur, end } = span(row);
+    const { start, dur, end } = span2(row);
     const throughout = dur === null && !(seqMs > 0);
     if (!throughout && (t < start || t >= end)) return t >= end && t < end + (tail.get(row) ?? 0) ? "moving" : "off";
     const split = SPLIT_TIERS.has(rowStr2(row, "split")) && rowStr2(row, "kind") !== "frame";
@@ -142778,8 +142778,8 @@ function photoLookToneTable(stops) {
 function segment2(labs, stops, k, L) {
   const a = labs[k], b = labs[k + 1];
   const p0 = stops[k].pos, p1 = stops[k + 1].pos;
-  const span = p1 - p0;
-  let u = span > 0 ? (L - p0) / span : 1;
+  const span2 = p1 - p0;
+  let u = span2 > 0 ? (L - p0) / span2 : 1;
   if (u < 0) u = 0;
   else if (u > 1) u = 1;
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -144069,8 +144069,8 @@ function inspectPrivateText(text14, rules = [], field3) {
 }
 function replacePrivateSpans(text14, edits) {
   let result = text14;
-  for (const { span, replacement } of [...edits].sort((a, b) => b.span.start - a.span.start)) {
-    result = result.slice(0, span.start) + (span.encoding === "url" ? encodeURIComponent(replacement) : replacement) + result.slice(span.end);
+  for (const { span: span2, replacement } of [...edits].sort((a, b) => b.span.start - a.span.start)) {
+    result = result.slice(0, span2.start) + (span2.encoding === "url" ? encodeURIComponent(replacement) : replacement) + result.slice(span2.end);
   }
   return result;
 }
@@ -144881,21 +144881,21 @@ async function scan(sources, rules, options2 = {}) {
           doc.scope.status = "partial";
           doc.scope.limitations.push("The finding limit was reached.");
         }
-        for (const span of found.spans) {
+        for (const span2 of found.spans) {
           if (inspection.findings.length >= PREPARE_MAX_FINDINGS) {
             doc.scope.status = "partial";
             break;
           }
-          const key2 = `editable:${span.value}`;
+          const key2 = `editable:${span2.value}`;
           let group = groups.get(key2);
           if (!group) {
-            group = { id: `g${groups.size}`, value: span.value, replacement: `[${span.category.toUpperCase()}_${groups.size + 1}]`, category: span.category, count: 0 };
+            group = { id: `g${groups.size}`, value: span2.value, replacement: `[${span2.category.toUpperCase()}_${groups.size + 1}]`, category: span2.category, count: 0 };
             groups.set(key2, group);
           }
           group.count++;
-          const finding4 = { id: `f${inspection.findings.length}`, scopeId: unit2.scopeId, groupId: group.id, rule: span.rule, category: span.category, label: span.label, uncertain: span.uncertain, location: unit2.location, value: span.value, line: unit2.line + unit2.text.slice(0, span.start).split("\n").length - 1 };
+          const finding4 = { id: `f${inspection.findings.length}`, scopeId: unit2.scopeId, groupId: group.id, rule: span2.rule, category: span2.category, label: span2.label, uncertain: span2.uncertain, location: unit2.location, value: span2.value, line: unit2.line + unit2.text.slice(0, span2.start).split("\n").length - 1 };
           inspection.findings.push(finding4);
-          spans.set(finding4.id, { unit: unit2, span });
+          spans.set(finding4.id, { unit: unit2, span: span2 });
         }
       }
     }
@@ -147243,15 +147243,15 @@ ${signals.findings.map((f) => f.label).join("\n")}`;
       const values = /* @__PURE__ */ new Map();
       out = replacePrivateSpans(
         text14,
-        report4.spans.map((span) => {
-          let alias = values.get(span.value);
+        report4.spans.map((span2) => {
+          let alias = values.get(span2.value);
           if (!alias) {
             alias = `[PRIVATE_${values.size + 1}]`;
             while (text14.includes(alias)) alias = `[${alias}]`;
-            values.set(span.value, alias);
-            map[alias] = span.value;
+            values.set(span2.value, alias);
+            map[alias] = span2.value;
           }
-          return { span, replacement: alias };
+          return { span: span2, replacement: alias };
         })
       );
       details = { aliases: map, findings: report4.spans };
@@ -148555,13 +148555,13 @@ function studioCameraPose(scene, time2, clipSeconds) {
   for (let leg = 0; leg < keys2.length - 1; leg++) {
     const a = keys2[leg], b = keys2[leg + 1];
     if (phase >= a.at && phase <= b.at) {
-      const span = b.at - a.at;
+      const span2 = b.at - a.at;
       return mix(
         keys2,
         leg,
-        span > 0 ? (phase - a.at) / span : 1,
+        span2 > 0 ? (phase - a.at) / span2 : 1,
         motion.ease,
-        span * scene.motion.seconds * 1e3
+        span2 * scene.motion.seconds * 1e3
       );
     }
   }
@@ -149175,10 +149175,10 @@ function studioObjectPose(scene, time2, clipSeconds) {
   }
   if (kind === "spinland") {
     const from = 0.3;
-    const span = 1 - from;
-    const lands = BOUNCE_LANDINGS.map((stage) => from + span * stage);
+    const span2 = 1 - from;
+    const lands = BOUNCE_LANDINGS.map((stage) => from + span2 * stage);
     const height = travel(3, amount);
-    pose3.lift = q < from ? height * smoothstep3(q / from) : height * (1 - bounceOut((q - from) / span));
+    pose3.lift = q < from ? height * smoothstep3(q / from) : height * (1 - bounceOut((q - from) / span2));
     pose3.spin = 2 * Math.PI * clamp0114(q / lands[0]);
     squash2(
       pose3,
@@ -152830,8 +152830,8 @@ function designWritingScore(boxes2, opts = {}) {
   const findings = [...report4.findings].sort(byStrength);
   const signals = findings.slice(0, FINDING_LIMIT).map((f) => {
     const layerIds = [];
-    for (const span of f.spans ?? []) {
-      const id5 = segmentAt(read.segments, span.index)?.layerId;
+    for (const span2 of f.spans ?? []) {
+      const id5 = segmentAt(read.segments, span2.index)?.layerId;
       if (id5 && !layerIds.includes(id5)) layerIds.push(id5);
     }
     return { kind: f.kind, tier: f.tier, label: f.label, ...f.detail ? { detail: f.detail } : {}, heat: f.heat, weight: Math.round(f.weight * 1e3) / 1e3, layerIds };
@@ -152841,11 +152841,11 @@ function designWritingScore(boxes2, opts = {}) {
   const seen = /* @__PURE__ */ new Set();
   for (const f of findings) {
     if (f.kind === "ai-span") continue;
-    for (const span of f.spans ?? []) {
+    for (const span2 of f.spans ?? []) {
       if (phrases.length >= maxPhrases) break;
-      const seg7 = segmentAt(read.segments, span.index);
+      const seg7 = segmentAt(read.segments, span2.index);
       if (!seg7) continue;
-      const phrase = visiblePhrase(read.text.slice(span.index, Math.min(span.index + span.length, seg7.index + seg7.length)));
+      const phrase = visiblePhrase(read.text.slice(span2.index, Math.min(span2.index + span2.length, seg7.index + seg7.length)));
       const key2 = `${seg7.layerId}\0${phrase.toLowerCase()}`;
       if (!phrase || seen.has(key2)) continue;
       seen.add(key2);
@@ -153539,7 +153539,7 @@ function forensicTextFindings(page3) {
       confidenceBasis: "heuristic",
       contribution: excluded ? "context-excluded" : f.tier === "artifact" ? "specific-artifact" : "weak-clue",
       alternatives: ["Human writing, quotations and templates can contain this pattern."],
-      locations: spans.length ? spans.map((span) => ({ page: page3.id, span })) : [{ page: page3.id }],
+      locations: spans.length ? spans.map((span2) => ({ page: page3.id, span: span2 })) : [{ page: page3.id }],
       measurements: { weight: f.weight }
     };
   });
@@ -153733,16 +153733,16 @@ async function forensicReport(bytes2, pages, coverage, models = [], additional =
       };
       for (const f of forensicNumberingFindings(whole)) {
         f.locations = f.locations.flatMap((location4) => {
-          const span = location4.span;
+          const span2 = location4.span;
           let offset = 0;
           for (const page3 of pages) {
-            if (span.index >= offset && span.index < offset + page3.text.length)
+            if (span2.index >= offset && span2.index < offset + page3.text.length)
               return [
                 {
                   page: page3.id,
                   span: {
-                    index: span.index - offset,
-                    length: Math.min(span.length, offset + page3.text.length - span.index)
+                    index: span2.index - offset,
+                    length: Math.min(span2.length, offset + page3.text.length - span2.index)
                   }
                 }
               ];
@@ -153971,7 +153971,7 @@ function codePart(value2) {
   return /^[a-z0-9]/.test(part) ? part : `x-${part || "unknown"}`;
 }
 function mountedFindingMessage(finding4) {
-  const { name, reason: reason2, ratio, minimum, family } = finding4.evidence;
+  const { name, reason: reason2, ratio, minimum, family, other, px: px3, pair, spacing } = finding4.evidence;
   switch (finding4.id) {
     case "design.text.overflow":
       return `Text in \u201C${name}\u201D is clipped at the current size.`;
@@ -153983,6 +153983,12 @@ function mountedFindingMessage(finding4) {
       return `\u201C${name}\u201D has ${ratio ?? ""}:1 contrast; this text needs at least ${minimum ?? ""}:1.`;
     case "design.font.unembeddable":
       return `Font coverage could not be verified for \u201C${name}\u201D in ${family ?? ""}. Add or choose a font that covers this text before exporting; a system fallback can change on another device.`;
+    case "design.type.ink-misaligned":
+      return `${name} and ${other ?? ""} share a box edge but their letters do not line up (${px3 ?? ""} px). Align by ink?`;
+    case "design.type.pair-gap":
+      return spacing === "loose" ? `${name}: "${pair ?? ""}" sits further apart than the rest of the line.` : `${name}: "${pair ?? ""}" sits closer than the rest of the line.`;
+    case "design.type.small-size":
+      return `${name} is hard to read at thumbnail size.`;
     default:
       return finding4.message;
   }
@@ -154245,6 +154251,300 @@ var init_design_check = __esm({
       image: "image"
     };
     WRITING_SCORE_CODE = "verify.writing-score";
+  }
+});
+
+// engine/src/display-type.ts
+function readPath2(d) {
+  if (!d) return [];
+  try {
+    return pathFromSubPaths(parseSvgPath(d));
+  } catch {
+    return [];
+  }
+}
+function boundsOf3(path) {
+  let edges = null;
+  for (const contour of path) {
+    for (const curve of contour.curves) {
+      const box4 = boundsCubic(curve);
+      if (![box4.x0, box4.y0, box4.x1, box4.y1].every(Number.isFinite)) continue;
+      edges = edges ? {
+        left: Math.min(edges.left, box4.x0),
+        right: Math.max(edges.right, box4.x1),
+        top: Math.min(edges.top, box4.y0),
+        bottom: Math.max(edges.bottom, box4.y1)
+      } : { left: box4.x0, right: box4.x1, top: box4.y0, bottom: box4.y1 };
+    }
+  }
+  return edges;
+}
+function inkEdges(d) {
+  return boundsOf3(readPath2(d));
+}
+function edgeIsRound(d, edge) {
+  const path = readPath2(d);
+  const bounds = boundsOf3(path);
+  if (!bounds) return false;
+  const horizontal = edge === "top" || edge === "bottom";
+  const extreme = bounds[edge];
+  const depth = horizontal ? bounds.bottom - bounds.top : bounds.right - bounds.left;
+  const cross = horizontal ? bounds.right - bounds.left : bounds.bottom - bounds.top;
+  const band = Math.max(depth * EDGE_BAND_RATIO, 1e-6);
+  let flat = 0;
+  const lineOnEdge = (x0, y0, x1, y1) => {
+    const a = horizontal ? y0 : x0;
+    const b = horizontal ? y1 : x1;
+    if (Math.abs(a - extreme) > band || Math.abs(b - extreme) > band) return;
+    flat += Math.abs(horizontal ? x1 - x0 : y1 - y0);
+  };
+  for (const contour of path) {
+    for (const curve of contour.curves) {
+      if (isLineCubic(curve, 1e-6)) lineOnEdge(curve[0], curve[1], curve[6], curve[7]);
+    }
+    const first = contour.curves[0];
+    const last = contour.curves[contour.curves.length - 1];
+    if (first && last) lineOnEdge(last[6], last[7], first[0], first[1]);
+  }
+  return flat < Math.max(cross * FLAT_EDGE_MIN_RATIO, 1e-6);
+}
+function flatten3(path) {
+  const out = [];
+  for (const contour of path) {
+    const points = [];
+    for (const curve of contour.curves) {
+      const piece = flattenCubic(curve, FLATTEN_TOLERANCE);
+      for (let i = points.length ? 1 : 0; i < piece.length; i++) points.push(piece[i]);
+    }
+    if (points.length >= 2) out.push(points);
+  }
+  return out;
+}
+function span(polylines, y) {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const points of polylines) {
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i];
+      const b = points[(i + 1) % points.length];
+      if (a.y === b.y) continue;
+      if (y < Math.min(a.y, b.y) || y > Math.max(a.y, b.y)) continue;
+      const x = a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x);
+      if (x < min) min = x;
+      if (x > max) max = x;
+    }
+  }
+  return min <= max ? { min, max } : null;
+}
+function comparable(text14) {
+  return SPACED_SCRIPTS.test(text14) && HAS_LETTER_OR_DIGIT.test(text14);
+}
+function pairGaps(glyphs2, options2 = {}) {
+  const scanlines = Math.max(PAIR_GAP_SCANLINES, Math.floor(options2.scanlines ?? PAIR_GAP_SCANLINES));
+  const list4 = glyphs2.slice(0, PAIR_GAP_MAX_GLYPHS);
+  const read = list4.map((glyph) => {
+    if (!comparable(glyph.text)) return null;
+    const path = readPath2(glyph.d);
+    const bounds = boundsOf3(path);
+    return bounds ? { bounds, polylines: flatten3(path) } : null;
+  });
+  const gaps = [];
+  for (let index2 = 0; index2 + 1 < list4.length; index2++) {
+    const a = read[index2];
+    const b = read[index2 + 1];
+    if (!a || !b) continue;
+    const top = Math.max(a.bounds.top, b.bounds.top);
+    const bottom = Math.min(a.bounds.bottom, b.bounds.bottom);
+    if (!(bottom > top)) continue;
+    let gap2 = Infinity;
+    for (let line2 = 0; line2 < scanlines; line2++) {
+      const y = top + (line2 + 0.5) / scanlines * (bottom - top);
+      const left = span(a.polylines, y);
+      const right = span(b.polylines, y);
+      if (!left || !right) continue;
+      gap2 = Math.min(gap2, right.min - left.max);
+    }
+    if (Number.isFinite(gap2)) gaps.push({ index: index2, left: list4[index2].text, right: list4[index2 + 1].text, gap: gap2 });
+  }
+  return gaps;
+}
+function median6(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+function gapFindings(gaps) {
+  if (gaps.length < PAIR_GAP_MIN_GLYPHS - 1) return [];
+  const middle = median6(gaps.map((entry2) => entry2.gap));
+  if (!(middle > 0)) return [];
+  const findings = [];
+  for (const entry2 of gaps) {
+    const spacing = entry2.gap < middle * PAIR_GAP_TIGHT_RATIO ? "tight" : entry2.gap > middle * PAIR_GAP_LOOSE_RATIO ? "loose" : null;
+    if (spacing) findings.push({ index: entry2.index, pair: entry2.left + entry2.right, spacing, gap: entry2.gap, median: middle });
+  }
+  return findings;
+}
+function inkAlignmentFindings(layers) {
+  const display = layers.filter((layer) => layer.fontSize >= DISPLAY_MIN_FONT_SIZE);
+  const findings = [];
+  for (let i = 0; i < display.length; i++) {
+    for (let j = i + 1; j < display.length; j++) {
+      const a = display[i];
+      const b = display[j];
+      const limit3 = Math.max(a.fontSize, b.fontSize) * INK_MISALIGNED_MIN_RATIO;
+      let worst = null;
+      for (const edge of SHARED_EDGES) {
+        const boxA = a.box[edge];
+        const boxB = b.box[edge];
+        const inkA = a.ink[edge];
+        const inkB = b.ink[edge];
+        if (![boxA, boxB, inkA, inkB].every((value2) => typeof value2 === "number" && Number.isFinite(value2))) continue;
+        if (Math.abs(boxA - boxB) > SHARED_EDGE_TOLERANCE_PX) continue;
+        const roundA = a.round?.[edge] === true;
+        const roundB = b.round?.[edge] === true;
+        let difference = Math.abs(inkA - inkB);
+        if (roundA !== roundB) {
+          const round14 = roundA ? a : b;
+          const reach2 = OUTWARD[edge] * (roundA ? inkA - inkB : inkB - inkA);
+          const expected = (round14.capHeight ?? round14.fontSize * DEFAULT_CAP_HEIGHT_RATIO) * OVERSHOOT_RATIO;
+          difference = Math.abs(reach2 - expected);
+        }
+        if (difference > limit3 && (!worst || difference > worst.difference)) {
+          worst = { a: { id: a.id, name: a.name }, b: { id: b.id, name: b.name }, edge, difference };
+        }
+      }
+      if (worst) findings.push(worst);
+    }
+  }
+  return findings.sort((x, y) => y.difference - x.difference).slice(0, INK_ALIGNMENT_MAX_FINDINGS);
+}
+function reduceRgba(image, longSide = SMALL_SIZE_LONG_SIDE) {
+  const { width, height, data } = image;
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) return null;
+  if (data.length < width * height * 4 || !(longSide >= 1)) return null;
+  const scale = longSide / Math.max(width, height);
+  if (scale >= 1) return image;
+  const outWidth = Math.max(1, Math.round(width * scale));
+  const outHeight = Math.max(1, Math.round(height * scale));
+  const out = new Uint8ClampedArray(outWidth * outHeight * 4);
+  const stepX = width / outWidth;
+  const stepY = height / outHeight;
+  for (let oy = 0; oy < outHeight; oy++) {
+    const y0 = oy * stepY;
+    const y1 = Math.min(height, y0 + stepY);
+    for (let ox = 0; ox < outWidth; ox++) {
+      const x0 = ox * stepX;
+      const x1 = Math.min(width, x0 + stepX);
+      let r5 = 0, g2 = 0, b = 0, alpha = 0, area2 = 0;
+      for (let sy = Math.floor(y0); sy < y1; sy++) {
+        const rowWeight = Math.min(y1, sy + 1) - Math.max(y0, sy);
+        if (rowWeight <= 0) continue;
+        for (let sx = Math.floor(x0); sx < x1; sx++) {
+          const weight = rowWeight * (Math.min(x1, sx + 1) - Math.max(x0, sx));
+          if (weight <= 0) continue;
+          const at2 = (sy * width + sx) * 4;
+          const a = data[at2 + 3] / 255 * weight;
+          r5 += data[at2] * a;
+          g2 += data[at2 + 1] * a;
+          b += data[at2 + 2] * a;
+          alpha += a;
+          area2 += weight;
+        }
+      }
+      const to = (oy * outWidth + ox) * 4;
+      if (alpha > 0) {
+        out[to] = Math.round(r5 / alpha);
+        out[to + 1] = Math.round(g2 / alpha);
+        out[to + 2] = Math.round(b / alpha);
+      }
+      out[to + 3] = area2 > 0 ? Math.round(alpha / area2 * 255) : 0;
+    }
+  }
+  return { width: outWidth, height: outHeight, data: out };
+}
+function channel4(value2) {
+  const s = value2 / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+function smallSizeLegibility(image, box4, options2 = {}) {
+  const reduced = reduceRgba(image, options2.longSide ?? SMALL_SIZE_LONG_SIDE);
+  if (!reduced) return null;
+  const scale = reduced.width / image.width;
+  const x0 = Math.max(0, Math.floor(box4.x * scale));
+  const y0 = Math.max(0, Math.floor(box4.y * scale));
+  const x1 = Math.min(reduced.width, Math.ceil((box4.x + box4.width) * scale));
+  const y1 = Math.min(reduced.height, Math.ceil((box4.y + box4.height) * scale));
+  if (!(x1 > x0) || !(y1 > y0)) return null;
+  const luminances = [];
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const at2 = (y * reduced.width + x) * 4;
+      const alpha = reduced.data[at2 + 3] / 255;
+      const over = (value2) => value2 * alpha + 255 * (1 - alpha);
+      luminances.push(
+        0.2126 * channel4(over(reduced.data[at2])) + 0.7152 * channel4(over(reduced.data[at2 + 1])) + 0.0722 * channel4(over(reduced.data[at2 + 2]))
+      );
+    }
+  }
+  luminances.sort((a, b) => a - b);
+  const count5 = Math.max(1, Math.round(luminances.length * SMALL_SIZE_INK_SHARE));
+  let dark = 0;
+  let light = 0;
+  for (let i = 0; i < count5; i++) {
+    dark += luminances[i];
+    light += luminances[luminances.length - 1 - i];
+  }
+  const ratio = (light / count5 + 0.05) / (dark / count5 + 0.05);
+  const stroke = typeof options2.stroke === "number" && Number.isFinite(options2.stroke) && options2.stroke > 0 ? options2.stroke * scale : null;
+  const contrastLow = ratio < SMALL_SIZE_MIN_CONTRAST;
+  const strokeThin = stroke !== null && stroke < SMALL_SIZE_MIN_STROKE_PX;
+  return { ratio, stroke, contrastLow, strokeThin, legible: !contrastLow && !strokeThin };
+}
+function strokeThickness(d) {
+  let area2 = 0;
+  let perimeter = 0;
+  for (const points of flatten3(readPath2(d))) {
+    let signed = 0;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i];
+      const b = points[(i + 1) % points.length];
+      signed += a.x * b.y - b.x * a.y;
+      perimeter += Math.sqrt((b.x - a.x) ** 2 + (b.y - a.y) ** 2);
+    }
+    area2 += signed / 2;
+  }
+  const ink = Math.abs(area2);
+  return perimeter > 0 && ink > 0 ? 2 * ink / perimeter : null;
+}
+var DISPLAY_MIN_FONT_SIZE, SHARED_EDGE_TOLERANCE_PX, INK_MISALIGNED_MIN_RATIO, OVERSHOOT_RATIO, DEFAULT_CAP_HEIGHT_RATIO, INK_ALIGNMENT_MAX_FINDINGS, PAIR_GAP_MIN_GLYPHS, PAIR_GAP_MAX_GLYPHS, PAIR_GAP_SCANLINES, PAIR_GAP_TIGHT_RATIO, PAIR_GAP_LOOSE_RATIO, SMALL_SIZE_LONG_SIDE, SMALL_SIZE_MIN_CONTRAST, SMALL_SIZE_MIN_STROKE_PX, SMALL_SIZE_INK_SHARE, FLATTEN_TOLERANCE, EDGE_BAND_RATIO, FLAT_EDGE_MIN_RATIO, SPACED_SCRIPTS, HAS_LETTER_OR_DIGIT, SHARED_EDGES, OUTWARD;
+var init_display_type = __esm({
+  "engine/src/display-type.ts"() {
+    "use strict";
+    init_bezier();
+    init_path();
+    init_svg_path();
+    DISPLAY_MIN_FONT_SIZE = 48;
+    SHARED_EDGE_TOLERANCE_PX = 0.5;
+    INK_MISALIGNED_MIN_RATIO = 0.015;
+    OVERSHOOT_RATIO = 0.02;
+    DEFAULT_CAP_HEIGHT_RATIO = 0.7;
+    INK_ALIGNMENT_MAX_FINDINGS = 6;
+    PAIR_GAP_MIN_GLYPHS = 3;
+    PAIR_GAP_MAX_GLYPHS = 200;
+    PAIR_GAP_SCANLINES = 24;
+    PAIR_GAP_TIGHT_RATIO = 0.55;
+    PAIR_GAP_LOOSE_RATIO = 1.8;
+    SMALL_SIZE_LONG_SIDE = 160;
+    SMALL_SIZE_MIN_CONTRAST = 3;
+    SMALL_SIZE_MIN_STROKE_PX = 1;
+    SMALL_SIZE_INK_SHARE = 0.1;
+    FLATTEN_TOLERANCE = 0.05;
+    EDGE_BAND_RATIO = 5e-3;
+    FLAT_EDGE_MIN_RATIO = 0.04;
+    SPACED_SCRIPTS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\p{M}]+$/u;
+    HAS_LETTER_OR_DIGIT = /[\p{L}\p{Nd}]/u;
+    SHARED_EDGES = ["left", "right", "top", "baseline"];
+    OUTWARD = { left: -1, right: 1, top: -1, baseline: 1 };
   }
 });
 
@@ -154596,8 +154896,8 @@ function matchOwn(s, board, work) {
   const exact0 = s.text.split(" ");
   if (piecedFromLines(exact0, board.exactWords, board.exactWordLines.get(exact0[0]) ?? [], work)) return { state: "carried" };
   if (occurrences.length) return { state: "edited", result: readsAt(board, s, occurrences) };
-  const span = s.words.length ? inOrderOnBoard(s.words, board.lineWords, board.lines, board.wordLines.get(s.words[0]) ?? [], work) : null;
-  if (span) return { state: "edited", result: span };
+  const span2 = s.words.length ? inOrderOnBoard(s.words, board.lineWords, board.lines, board.wordLines.get(s.words[0]) ?? [], work) : null;
+  if (span2) return { state: "edited", result: span2 };
   const best = mostSimilarLine(s.words, board, work);
   if (!best) return null;
   const start = board.lineStarts[best.line];
@@ -155089,8 +155389,8 @@ function sliceTextDocument(doc, story, range) {
   const points = [.../* @__PURE__ */ new Set([range.start, range.end, ...story.paragraphs.flatMap((item2) => [item2.start, item2.end]), ...story.spans.flatMap((item2) => [item2.start, item2.end])])].filter((at2) => at2 >= range.start && at2 <= range.end).sort((a, b) => a - b);
   result.spans = normalizeTextSpans(result.source, points.slice(0, -1).map((at2, index2) => {
     const paragraph = story.paragraphs.find((item2) => item2.start <= at2 && item2.end >= at2) ?? story.paragraphs.at(-1);
-    const span = story.spans.find((item2) => item2.start <= at2 && item2.end > at2);
-    return { start: at2 - range.start, end: points[index2 + 1] - range.start, character: resolve9.character(story, paragraph, at2), ...span?.noBreak ? { noBreak: true } : {}, ...span?.literal ? { literal: true } : {} };
+    const span2 = story.spans.find((item2) => item2.start <= at2 && item2.end > at2);
+    return { start: at2 - range.start, end: points[index2 + 1] - range.start, character: resolve9.character(story, paragraph, at2), ...span2?.noBreak ? { noBreak: true } : {}, ...span2?.literal ? { literal: true } : {} };
   }));
   result.inlines = story.inlines.filter((item2) => item2.offset >= range.start && item2.offset < range.end).map((item2) => ({ ...structuredClone(item2), offset: item2.offset - range.start }));
   const used = /* @__PURE__ */ new Set();
@@ -155127,7 +155427,7 @@ function importTextFragment(doc, input, inlineId) {
   return { document: { ...doc, fonts: [...fonts.values()] }, insertion: {
     source: story.source,
     breaks: story.breaks,
-    spans: story.spans.map((span) => ({ ...span, character: rehome(span.character) })),
+    spans: story.spans.map((span2) => ({ ...span2, character: rehome(span2.character) })),
     paragraphs: story.paragraphs.map((paragraph) => ({ start: paragraph.start, paragraph: { ...paragraph.paragraph, character: rehome(paragraph.paragraph?.character) } })),
     inlines: story.inlines.map((inline) => ({ ...inline, id: inlineId() }))
   } };
@@ -155886,7 +156186,7 @@ async function composeParagraphLines(story, range, prepared3, width) {
     offsets2.delete(segmentStart);
     const candidates2 = [{ at: segmentStart, hyphen: false, hyphenWidth: 0 }];
     for (const [at2, hyphen] of [...offsets2].sort((a, b) => a[0] - b[0])) {
-      if (!boundaries.has(at2) || at2 !== ending.end && story.spans.some((span) => span.noBreak && span.start < at2 && span.end > at2)) continue;
+      if (!boundaries.has(at2) || at2 !== ending.end && story.spans.some((span2) => span2.noBreak && span2.start < at2 && span2.end > at2)) continue;
       candidates2.push({ at: at2, hyphen, hyphenWidth: hyphen ? (await readHyphen(at2)).shape.advance : 0 });
     }
     const trimmedEnd = candidates2.map((candidate) => {
@@ -156235,9 +156535,9 @@ function scaleTextStory(textDocument2, id5, factor, allDistances = true) {
     }
     return result;
   }
-  const next2 = { ...story, paragraphs: story.paragraphs.map((paragraph) => ({ ...paragraph, paragraph: settings(resolver.paragraph(story, paragraph)) })), spans: story.spans.map((span) => {
-    const paragraph = story.paragraphs.find((paragraph2) => paragraph2.start <= span.start && paragraph2.end >= span.start) ?? story.paragraphs.at(-1);
-    return { ...span, character: scaleCharacter(resolver.character(story, paragraph, span.start), factor) };
+  const next2 = { ...story, paragraphs: story.paragraphs.map((paragraph) => ({ ...paragraph, paragraph: settings(resolver.paragraph(story, paragraph)) })), spans: story.spans.map((span2) => {
+    const paragraph = story.paragraphs.find((paragraph2) => paragraph2.start <= span2.start && paragraph2.end >= span2.start) ?? story.paragraphs.at(-1);
+    return { ...span2, character: scaleCharacter(resolver.character(story, paragraph, span2.start), factor) };
   }), inlines: story.inlines.map((inline) => ({ ...inline, width: inline.width * factor, ascent: inline.ascent * factor, descent: inline.descent * factor })) };
   return { ...textDocument2, stories: textDocument2.stories.map((story2) => story2.id === id5 ? next2 : story2) };
 }
@@ -156675,7 +156975,7 @@ async function composeText(request3, services, cache5) {
   }
   const shrink = frames[0].shrink;
   if (shrink && (result.overset || result.diagnostics.some((notice) => notice.code === "line-width"))) {
-    const resolver = textStyleResolver(doc), sizes = story.paragraphs.flatMap((paragraph) => [paragraph.start, ...story.spans.flatMap((span) => [span.start, span.end]).filter((at2) => at2 >= paragraph.start && at2 < paragraph.end)].map((at2) => resolver.character(story, paragraph, at2).size ?? 16)), minimum = shrink.minSize / Math.min(...sizes);
+    const resolver = textStyleResolver(doc), sizes = story.paragraphs.flatMap((paragraph) => [paragraph.start, ...story.spans.flatMap((span2) => [span2.start, span2.end]).filter((at2) => at2 >= paragraph.start && at2 < paragraph.end)].map((at2) => resolver.character(story, paragraph, at2).size ?? 16)), minimum = shrink.minSize / Math.min(...sizes);
     if (minimum < 1) {
       const trial = async (factor) => composeText({ ...request3, document: scaleTextStory(doc, story.id, factor, false), frames: frames.map(({ shrink: _shrink, ...frame }) => frame), artwork: request3.artwork?.map((item2) => ({ ...item2, width: item2.width * factor, ...item2.inkWidth === void 0 ? {} : { inkWidth: item2.inkWidth * factor }, ascent: item2.ascent * factor, descent: item2.descent * factor })) }, services);
       const fits = (layout2) => !layout2.overset && !layout2.diagnostics.some((notice) => notice.code === "line-width");
@@ -156745,7 +157045,7 @@ function defineTextStyle(textDocument2, definition) {
       changed = true;
     }
   }
-  return parseTextDocument({ ...textDocument2, styles: old ? textDocument2.styles.map((style) => style.id === definition.id ? definition : style) : [...textDocument2.styles, definition], stories: textDocument2.stories.map((story) => affected.has(story.defaultStyle ?? "") || story.paragraphs.some((paragraph) => affected.has(paragraph.style ?? "")) || story.spans.some((span) => affected.has(span.style ?? "")) ? { ...story, revision: story.revision + 1 } : story) });
+  return parseTextDocument({ ...textDocument2, styles: old ? textDocument2.styles.map((style) => style.id === definition.id ? definition : style) : [...textDocument2.styles, definition], stories: textDocument2.stories.map((story) => affected.has(story.defaultStyle ?? "") || story.paragraphs.some((paragraph) => affected.has(paragraph.style ?? "")) || story.spans.some((span2) => affected.has(span2.style ?? "")) ? { ...story, revision: story.revision + 1 } : story) });
 }
 function nextParagraphStyle(textDocument2, before, after, at2) {
   const previous2 = before.paragraphs.find((paragraph) => paragraph.start <= at2 && paragraph.end >= at2), style = textDocument2.styles.find((style2) => style2.id === (previous2?.style ?? before.defaultStyle));
@@ -156807,7 +157107,7 @@ function linkTextFrames(snapshot, sourceId, targetId, join42, fresh) {
     merged = replaceStoryRange(source, { start: source.source.length, end: source.source.length }, {
       source: separator2 + insertion.source,
       breaks: [...sourceBreaks(separator2), ...(insertion.breaks ?? []).map((item2) => ({ ...item2, start: item2.start + separator2.length }))],
-      spans: insertion.spans?.map((span) => ({ ...span, start: span.start + separator2.length, end: span.end + separator2.length })),
+      spans: insertion.spans?.map((span2) => ({ ...span2, start: span2.start + separator2.length, end: span2.end + separator2.length })),
       paragraphs: insertion.paragraphs?.map((paragraph) => ({ ...paragraph, start: paragraph.start + separator2.length })),
       inlines: insertion.inlines?.map((inline) => ({ ...inline, offset: inline.offset + separator2.length }))
     }, { paragraphId: fresh }).story;
@@ -156926,7 +157226,7 @@ var init_text_thread_commands = __esm({
 function previewTextCleanup(story, range, language, options2) {
   assertTextRange(story.source, range);
   const edits = [], source = story.source.slice(range.start, range.end), boundaries = textBoundaries(story.source);
-  const protectedRanges = [...story.spans.filter((span) => span.literal), ...[...story.source.matchAll(/(?:https?:\/\/|www\.)[^\s]+|`[^`\n]+`/gu)].map((match) => ({ start: match.index, end: match.index + match[0].length }))];
+  const protectedRanges = [...story.spans.filter((span2) => span2.literal), ...[...story.source.matchAll(/(?:https?:\/\/|www\.)[^\s]+|`[^`\n]+`/gu)].map((match) => ({ start: match.index, end: match.index + match[0].length }))];
   const add4 = (start, end, after, kind) => {
     start += range.start;
     end += range.start;
@@ -157486,13 +157786,13 @@ function inside(inner, outer) {
   const iy = overlap1(inner.y, inner.y + inner.h, outer.y, outer.y + outer.h);
   return area(inner) > 0 ? ix * iy / area(inner) : 0;
 }
-function median6(xs) {
+function median7(xs) {
   const s = [...xs].sort((a, b) => a - b);
   const m2 = Math.floor(s.length / 2);
   return s.length % 2 ? s[m2] ?? 0 : ((s[m2 - 1] ?? 0) + (s[m2] ?? 0)) / 2;
 }
 function relSpread(xs) {
-  const med = median6(xs);
+  const med = median7(xs);
   return med > 0 ? (Math.max(...xs) - Math.min(...xs)) / med : 1;
 }
 function union3(a, b) {
@@ -157749,8 +158049,8 @@ function rowRead(fullRow, rules) {
   if (!isPic && Math.max(...widths) > MAX_COLUMN_WIDTH) return null;
   const last = row[row.length - 1];
   const first = row[0];
-  const span = last.box.x + last.box.w - first.box.x;
-  if (span < MIN_SPAN2) return null;
+  const span2 = last.box.x + last.box.w - first.box.x;
+  if (span2 < MIN_SPAN2) return null;
   const wSpread = relSpread(widths);
   const ySpread = Math.max(...row.map((u) => cy(u.box))) - Math.min(...row.map((u) => cy(u.box)));
   const gaps = [];
@@ -157774,7 +158074,7 @@ function rowRead(fullRow, rules) {
     widthSpread: pct(wSpread),
     rowSpread: pct(ySpread),
     gapSpread: pct(gapRange),
-    span: pct(span),
+    span: pct(span2),
     connectors: connectors.length
   };
   const unitIds = row.map((u) => u.id);
@@ -157853,7 +158153,7 @@ function gridRead(units2) {
   if (rows3.length < 2 || cols.length < 2) return null;
   const inGrid = pool.filter((u) => rows3.some((r5) => r5.includes(u)) && cols.some((c) => c.includes(u)));
   const R2 = rows3.length;
-  const C = Math.round(median6(rows3.map((r5) => r5.length)));
+  const C = Math.round(median7(rows3.map((r5) => r5.length)));
   if (inGrid.length < 4 || inGrid.length < 0.75 * R2 * C) return null;
   const pics = inGrid.filter((u) => u.kind === "pic").length;
   const isPic = pics >= 0.75 * inGrid.length;
@@ -158049,7 +158349,7 @@ function tableRead(cells, body) {
   const pts = cells.map((c) => c.maxPt).filter((n7) => n7 > 0).sort((a, b) => a - b);
   if (pts.length >= 4 && (pts[pts.length - 1] ?? 0) > TABLE_PT_RATIO * (pts[Math.floor(pts.length / 2)] ?? 0)) return null;
   const counts = rows3.map((r5) => r5.length);
-  const regular = counts.filter((n7) => n7 === Math.round(median6(counts))).length / rows3.length;
+  const regular = counts.filter((n7) => n7 === Math.round(median7(counts))).length / rows3.length;
   const confidence = r26(0.4 * clamp0116(fill2) + 0.4 * regular + 0.2);
   return {
     read: "table",
@@ -161693,7 +161993,7 @@ function rgbOfHex(hex4) {
 function round33(n7) {
   return Math.round(n7 * 1e3) / 1e3;
 }
-function median7(values) {
+function median8(values) {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const mid3 = sorted.length >> 1;
@@ -161769,7 +162069,7 @@ function fitSurface(points) {
     }
     coef = next2;
     const res = points.map((p) => surfaceResidual(coef, p));
-    const cut = Math.max(12, 2.5 * median7(res));
+    const cut = Math.max(12, 2.5 * median8(res));
     kept2 = points.filter((_, i) => (res[i] ?? 0) <= cut);
   }
   return { coef, residuals: points.map((p) => surfaceResidual(coef, p)) };
@@ -162110,7 +162410,7 @@ function rowsOf2(parts) {
   for (const part of sorted) {
     if (current.length > 0) {
       const cy3 = current.reduce((s, p) => s + p.cy, 0) / current.length;
-      const h = median7(current.map((p) => p.h));
+      const h = median8(current.map((p) => p.h));
       if (Math.abs(part.cy - cy3) <= 0.5 * Math.max(part.h, h)) {
         current.push(part);
         continue;
@@ -162257,7 +162557,7 @@ function runPass(pass, page3, maxCandidates) {
     const area2 = Math.max(1, box4.w * box4.h);
     const inkShare = ink / area2;
     const heights = parts.map((p) => p.box.h);
-    const lineHeight = median7(heights);
+    const lineHeight = median8(heights);
     const { rows: rows3, inRow } = rowsOf2(parts.map((p) => ({ cy: p.box.y + p.box.h / 2, h: p.box.h })));
     let kind;
     let reason2;
@@ -162894,7 +163194,7 @@ function textBoundsOf(image, box4, ground, threshold) {
       cols[x - x0] = (cols[x - x0] ?? 0) + 1;
     }
   }
-  const span = (counts) => {
+  const span2 = (counts) => {
     let most = 0;
     for (const c of counts) most = Math.max(most, c);
     if (most === 0) return null;
@@ -162908,8 +163208,8 @@ function textBoundsOf(image, box4, ground, threshold) {
     });
     return first < 0 ? null : [first, last];
   };
-  const down = span(rows3);
-  const across = span(cols);
+  const down = span2(rows3);
+  const across = span2(cols);
   if (!down || !across) return null;
   return { x: x0 + across[0], y: y0 + down[0], w: across[1] - across[0] + 1, h: down[1] - down[0] + 1 };
 }
@@ -162938,7 +163238,7 @@ function lineGroundOf(image, box4) {
         values[2]?.push(c[2]);
       }
     }
-    return [median7(values[0] ?? []), median7(values[1] ?? []), median7(values[2] ?? [])];
+    return [median8(values[0] ?? []), median8(values[1] ?? []), median8(values[2] ?? [])];
   });
   return { step, colours: colours2 };
 }
@@ -163066,19 +163366,19 @@ function inkAbove(image, area2, under, lineHeight, threshold, maxLines) {
   const rows3 = Math.ceil(image.height / step);
   const rgb3 = new Float32Array(cols * rows3 * 3);
   const stride = Math.max(1, Math.floor(step / ICON_CELL_LINES));
-  const channel5 = [[], [], []];
+  const channel6 = [[], [], []];
   for (let cy3 = Math.floor(y0 / step); cy3 <= Math.floor((y1 - 1) / step); cy3++) {
     for (let cx2 = Math.floor(x0 / step); cx2 <= Math.floor((x1 - 1) / step); cx2++) {
-      for (const list4 of channel5) list4.length = 0;
+      for (const list4 of channel6) list4.length = 0;
       for (let y = cy3 * step; y < Math.min(image.height, (cy3 + 1) * step); y += stride) {
         for (let x = cx2 * step; x < Math.min(image.width, (cx2 + 1) * step); x += stride) {
           const i = (y * image.width + x) * 4;
-          channel5[0]?.push(image.data[i] ?? 0);
-          channel5[1]?.push(image.data[i + 1] ?? 0);
-          channel5[2]?.push(image.data[i + 2] ?? 0);
+          channel6[0]?.push(image.data[i] ?? 0);
+          channel6[1]?.push(image.data[i + 1] ?? 0);
+          channel6[2]?.push(image.data[i + 2] ?? 0);
         }
       }
-      rgb3.set([median7(channel5[0] ?? []), median7(channel5[1] ?? []), median7(channel5[2] ?? [])], (cy3 * cols + cx2) * 3);
+      rgb3.set([median8(channel6[0] ?? []), median8(channel6[1] ?? []), median8(channel6[2] ?? [])], (cy3 * cols + cx2) * 3);
     }
   }
   const ground = { cols, rows: rows3, step, rgb: rgb3 };
@@ -163210,9 +163510,9 @@ function channelsApart(a, b) {
 function fitPieces(pieces, advances) {
   const m2 = pieces.length;
   const n7 = advances.length;
-  const span = (pieces[m2 - 1]?.b ?? 0) - (pieces[0]?.a ?? 0) + 1;
+  const span2 = (pieces[m2 - 1]?.b ?? 0) - (pieces[0]?.a ?? 0) + 1;
   const total = advances.reduce((sum, v) => sum + v, 0) || 1;
-  const scale = span / total;
+  const scale = span2 / total;
   const prefix = [0];
   for (const v of advances) prefix.push((prefix[prefix.length - 1] ?? 0) + v);
   const cost = Array.from({ length: m2 + 1 }, () => new Array(n7 + 1).fill(Number.POSITIVE_INFINITY));
@@ -163820,7 +164120,7 @@ var init_slide_regions = __esm({
 });
 
 // engine/src/ocr-typeset.ts
-function median8(values) {
+function median9(values) {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const mid3 = sorted.length >> 1;
@@ -164057,7 +164357,7 @@ function assembleLines(input, opts) {
       glyphSet: glyphSetOf(raw),
       // Each fragment's box fits its own glyphs, so each gives its own estimate and
       // the line takes their median.
-      sizePx: estimates.length ? Math.round(median8(estimates) * 100) / 100 : null
+      sizePx: estimates.length ? Math.round(median9(estimates) * 100) / 100 : null
     });
   }
   return lines.sort((a, b) => a.index - b.index);
@@ -164141,7 +164441,7 @@ function typesetOcrLines(input, opts = {}) {
     const line2 = lines[i];
     if (line2) ordered.push({ line: line2, lead: leadingGlyph(line2.raw) });
   }
-  const medianH = Math.max(1, median8(lines.map((l) => l.box.h)));
+  const medianH = Math.max(1, median9(lines.map((l) => l.box.h)));
   const pitches = [];
   for (let i = 1; i < ordered.length; i++) {
     const a = ordered[i - 1]?.line;
@@ -164279,14 +164579,14 @@ function typesetOcrLines(input, opts = {}) {
   });
   const paraSize = paras.map((p) => {
     const sizes2 = p.items.map((w) => w.line.sizePx).filter((s) => s !== null);
-    return sizes2.length ? Math.round(median8(sizes2) * 100) / 100 : null;
+    return sizes2.length ? Math.round(median9(sizes2) * 100) / 100 : null;
   });
   const titleShare = opts.titleShare ?? DEFAULT_TITLE_SHARE;
   const titleRatio = opts.titleRatio ?? DEFAULT_TITLE_RATIO;
   const out = paras.map((para, i) => {
     const size = paraSize[i] ?? null;
     const rest2 = paraSize.filter((s, j) => j !== i && s !== null);
-    const restMedian = rest2.length ? median8(rest2) : null;
+    const restMedian = rest2.length ? median9(rest2) : null;
     const roleEvidence = {};
     let role = "body";
     if (size !== null && opts.pageHeight && opts.pageHeight > 0) {
@@ -164331,7 +164631,7 @@ function typesetOcrLines(input, opts = {}) {
     columns: Math.max(1, roots2.length),
     size: {
       basis: "estimate",
-      sizePx: sizes.length ? Math.round(median8(sizes) * 100) / 100 : null,
+      sizePx: sizes.length ? Math.round(median9(sizes) * 100) / 100 : null,
       samples: sizes.length,
       pitchPx: pitch === null ? null : Math.round(pitch * 100) / 100,
       capHeight: cap
@@ -165403,11 +165703,11 @@ function forensicChunkSpans(text14, minWords = FORENSIC_CHUNK_MIN_WORDS, cap = F
 }
 async function forensicChunkScores(text14, score2, cancelled = () => false) {
   const out = [];
-  for (const span of forensicChunkSpans(text14)) {
+  for (const span2 of forensicChunkSpans(text14)) {
     if (cancelled()) break;
-    const raw = await score2(text14.slice(span.index, span.index + span.length));
+    const raw = await score2(text14.slice(span2.index, span2.index + span2.length));
     if (typeof raw === "number" && Number.isFinite(raw))
-      out.push({ ...span, rawScore: Math.min(1, Math.max(0, raw)) });
+      out.push({ ...span2, rawScore: Math.min(1, Math.max(0, raw)) });
   }
   return out;
 }
@@ -165431,14 +165731,14 @@ function forensicHeat(report4, pageId) {
     }
     const spans = here.flatMap((l) => l.span ? [l.span] : []);
     if (!spans.length && !here.some((l) => l.box)) wholePage.push(signal);
-    for (const span of spans)
+    for (const span2 of spans)
       for (const segment3 of segments) {
-        if (segment3.index >= span.index + span.length) break;
-        if (!overlaps3(segment3, span)) continue;
+        if (segment3.index >= span2.index + span2.length) break;
+        if (!overlaps3(segment3, span2)) continue;
         const prior = segment3.signals.find((s) => s.finding === f.id);
         const clipped = {
-          index: Math.max(span.index, segment3.index),
-          length: Math.min(span.index + span.length, segment3.index + segment3.length) - Math.max(span.index, segment3.index)
+          index: Math.max(span2.index, segment3.index),
+          length: Math.min(span2.index + span2.length, segment3.index + segment3.length) - Math.max(span2.index, segment3.index)
         };
         if (prior) prior.spans.push(clipped);
         else segment3.signals.push({ ...signal, spans: [clipped] });
@@ -168083,8 +168383,8 @@ function textAttrs(...bags) {
 }
 function tintHex(hex4, tint) {
   if (tint === void 0 || tint >= 100 || !/^#[0-9a-f]{6}$/i.test(hex4)) return hex4;
-  const t = Math.max(0, tint) / 100, channel5 = (i) => Math.round(255 - (255 - parseInt(hex4.slice(i, i + 2), 16)) * t);
-  return "#" + [1, 3, 5].map((i) => channel5(i).toString(16).padStart(2, "0")).join("");
+  const t = Math.max(0, tint) / 100, channel6 = (i) => Math.round(255 - (255 - parseInt(hex4.slice(i, i + 2), 16)) * t);
+  return "#" + [1, 3, 5].map((i) => channel6(i).toString(16).padStart(2, "0")).join("");
 }
 function numericAttr(v, min, max) {
   return finite8(v ?? void 0, min, max);
@@ -169186,14 +169486,14 @@ function svgPath2(d) {
 function tileRepeats(picture, natural) {
   const t = pictureTile(picture, natural), a = picture.area, r5 = t.rect;
   if (!(r5.w > 0) || !(r5.h > 0)) return [];
-  const span = (from, size, lo, hi, repeat) => {
+  const span2 = (from, size, lo, hi, repeat) => {
     if (!repeat) return from + size > lo && from < hi ? [from] : [];
     const out = [];
     const first = from - Math.ceil((from - lo) / size) * size;
     for (let at2 = first; at2 < hi && out.length <= PDF_MAX_TILE_REPEATS; at2 += size) out.push(at2);
     return out;
   };
-  const xs = span(r5.x, r5.w, a.x, a.x + a.w, t.repeatX), ys = span(r5.y, r5.h, a.y, a.y + a.h, t.repeatY);
+  const xs = span2(r5.x, r5.w, a.x, a.x + a.w, t.repeatX), ys = span2(r5.y, r5.h, a.y, a.y + a.h, t.repeatY);
   if (xs.length * ys.length > PDF_MAX_TILE_REPEATS) return new Array(PDF_MAX_TILE_REPEATS + 1).fill(r5);
   return ys.flatMap((y) => xs.map((x) => ({ x, y, w: r5.w, h: r5.h })));
 }
@@ -172602,6 +172902,7 @@ __export(src_exports, {
   DECK_COMPILE_VERSION: () => DECK_COMPILE_VERSION,
   DECK_RENOVATE_VERSION: () => DECK_RENOVATE_VERSION,
   DEFAULT_CAMERA: () => DEFAULT_CAMERA,
+  DEFAULT_CAP_HEIGHT_RATIO: () => DEFAULT_CAP_HEIGHT_RATIO,
   DEFAULT_CMYK_CONDITION: () => DEFAULT_CMYK_CONDITION,
   DEFAULT_COLOUR_VOCABULARY: () => DEFAULT_COLOUR_VOCABULARY,
   DEFAULT_DESIGN_PAGE: () => DEFAULT_DESIGN_PAGE,
@@ -172629,6 +172930,7 @@ __export(src_exports, {
   DETECT_THRESHOLD: () => DETECT_THRESHOLD,
   DEVICE_SEPARATION: () => DEVICE_SEPARATION,
   DIGITAL_SOURCE_TYPE: () => DIGITAL_SOURCE_TYPE,
+  DISPLAY_MIN_FONT_SIZE: () => DISPLAY_MIN_FONT_SIZE,
   DOCUMENT_API_VERSION: () => DOCUMENT_API_VERSION,
   DOCUMENT_PATH_CHARS: () => DOCUMENT_PATH_CHARS,
   DOF_K: () => DOF_K,
@@ -172700,6 +173002,8 @@ __export(src_exports, {
   IMPRINT_CONTAINER_FORMATS: () => IMPRINT_CONTAINER_FORMATS,
   IMPRINT_FORMATS: () => IMPRINT_FORMATS,
   IMSC11_TEXT_PROFILE: () => IMSC11_TEXT_PROFILE,
+  INK_ALIGNMENT_MAX_FINDINGS: () => INK_ALIGNMENT_MAX_FINDINGS,
+  INK_MISALIGNED_MIN_RATIO: () => INK_MISALIGNED_MIN_RATIO,
   INPUT_NOTICES_KEY: () => INPUT_NOTICES_KEY,
   INPUT_NOTICE_TEXT_MAX: () => INPUT_NOTICE_TEXT_MAX,
   INPUT_NOTICE_TONES: () => INPUT_NOTICE_TONES,
@@ -172807,10 +173111,16 @@ __export(src_exports, {
   NO_GAMUT_SOURCE: () => NO_GAMUT_SOURCE,
   ON_DARK_SUFFIX: () => ON_DARK_SUFFIX,
   OUTPUT_LICENCE_CHOICES: () => OUTPUT_LICENCE_CHOICES,
+  OVERSHOOT_RATIO: () => OVERSHOOT_RATIO,
   OWNER_PUBLISHED: () => OWNER_PUBLISHED,
   P3_SOURCE: () => P3_SOURCE,
   PACK_PARAM: () => PACK_PARAM,
   PAGED_FORMATS: () => PAGED_FORMATS,
+  PAIR_GAP_LOOSE_RATIO: () => PAIR_GAP_LOOSE_RATIO,
+  PAIR_GAP_MAX_GLYPHS: () => PAIR_GAP_MAX_GLYPHS,
+  PAIR_GAP_MIN_GLYPHS: () => PAIR_GAP_MIN_GLYPHS,
+  PAIR_GAP_SCANLINES: () => PAIR_GAP_SCANLINES,
+  PAIR_GAP_TIGHT_RATIO: () => PAIR_GAP_TIGHT_RATIO,
   PAUSE_DEFAULT_S: () => PAUSE_DEFAULT_S,
   PDFX_VERSION: () => PDFX_VERSION,
   PDF_ACCESSIBILITY_RULES: () => PDF_ACCESSIBILITY_RULES,
@@ -172935,8 +173245,13 @@ __export(src_exports, {
   SEPARATING_FORMATS: () => SEPARATING_FORMATS,
   SESSION_FORMAT_VERSION: () => SESSION_FORMAT_VERSION,
   SESSION_READER_VERSION: () => SESSION_READER_VERSION,
+  SHARED_EDGE_TOLERANCE_PX: () => SHARED_EDGE_TOLERANCE_PX,
   SHIPPED_DESIGN_SYSTEM_ID: () => SHIPPED_DESIGN_SYSTEM_ID,
   SLOW_SPEED: () => SLOW_SPEED,
+  SMALL_SIZE_INK_SHARE: () => SMALL_SIZE_INK_SHARE,
+  SMALL_SIZE_LONG_SIDE: () => SMALL_SIZE_LONG_SIDE,
+  SMALL_SIZE_MIN_CONTRAST: () => SMALL_SIZE_MIN_CONTRAST,
+  SMALL_SIZE_MIN_STROKE_PX: () => SMALL_SIZE_MIN_STROKE_PX,
   SMF_LIMITS: () => SMF_LIMITS,
   SMF_MAX_VLQ: () => SMF_MAX_VLQ,
   SPOT_PLATE_FORMATS: () => SPOT_PLATE_FORMATS,
@@ -173569,6 +173884,7 @@ __export(src_exports, {
   edgeBorderPt: () => edgeBorderPt,
   edgeEndRect: () => edgeEndRect,
   edgeHeadInset: () => edgeHeadInset,
+  edgeIsRound: () => edgeIsRound,
   edgeNested: () => edgeNested,
   edgeWaypoints: () => edgeWaypoints,
   editDistance: () => editDistance,
@@ -173719,6 +174035,7 @@ __export(src_exports, {
   gamutTier: () => gamutTier,
   gamutTierProbe: () => gamutTierProbe,
   gamutWithin: () => gamutWithin,
+  gapFindings: () => gapFindings,
   gatherHostSeeds: () => gatherHostSeeds,
   gaussianShadowBands: () => gaussianShadowBands,
   gaussianShadowRings: () => gaussianShadowRings,
@@ -173806,9 +174123,11 @@ __export(src_exports, {
   inflateBytes: () => inflateBytes,
   inflateRaw: () => inflateRaw,
   injectSvgMeta: () => injectSvgMeta,
+  inkAlignmentFindings: () => inkAlignmentFindings,
   inkBounds: () => inkBounds,
   inkColourOf: () => inkColourOf,
   inkCoverage: () => inkCoverage,
+  inkEdges: () => inkEdges,
   inkMaskOf: () => inkMaskOf,
   inpaintTelea: () => inpaintTelea,
   insertAvifExif: () => insertAvifExif,
@@ -174097,6 +174416,7 @@ __export(src_exports, {
   package: () => packageDocument,
   packageDocument: () => packageDocument,
   packageRender: () => packageRender,
+  pairGaps: () => pairGaps,
   paletteAse: () => paletteAse,
   paletteCssClasses: () => paletteCssClasses,
   paletteCssVariables: () => paletteCssVariables,
@@ -174391,6 +174711,7 @@ __export(src_exports, {
   recordApprovalInCredential: () => recordApprovalInCredential,
   recordedPermission: () => recordedPermission,
   redistribution: () => redistribution,
+  reduceRgba: () => reduceRgba,
   refineMatte: () => refineMatte,
   refitAuthoredFrame: () => refitAuthoredFrame,
   reframeSvg: () => reframeSvg,
@@ -174594,6 +174915,7 @@ __export(src_exports, {
   slotOrdinalOf: () => slotOrdinalOf,
   slugifyDesignSystemId: () => slugifyDesignSystemId,
   slugifyVersion: () => slugifyVersion,
+  smallSizeLegibility: () => smallSizeLegibility,
   smfEndOfTrack: () => smfEndOfTrack,
   smfKeySignature: () => smfKeySignature,
   smfKeySignatureEvent: () => smfKeySignatureEvent,
@@ -174642,6 +174964,7 @@ __export(src_exports, {
   stripMetadata: () => stripMetadata,
   stripVersionIndex: () => stripVersionIndex,
   strokeFields: () => strokeFields,
+  strokeThickness: () => strokeThickness,
   strokeToPath: () => strokeToPath,
   structureName: () => structureName,
   structureOf: () => structureOf,
@@ -175207,6 +175530,7 @@ var init_src2 = __esm({
     init_design_house_rules();
     init_creation_feedback();
     init_design_check();
+    init_display_type();
     init_check_fidelity();
     init_check_fidelity();
     init_design_text_measure();
@@ -177055,9 +177379,9 @@ function deckCoverSrcRect(row, box4, pixels3) {
   }
   if (zoom > 1) {
     const narrow2 = (lo, hi, f) => {
-      const span = 1 - lo - hi;
+      const span2 = 1 - lo - hi;
       const start = f * (1 - 1 / zoom);
-      return [lo + start * span, hi + (1 - start - 1 / zoom) * span];
+      return [lo + start * span2, hi + (1 - start - 1 / zoom) * span2];
     };
     [l, r5] = narrow2(l, r5, fx);
     [t, b] = narrow2(t, b, fy);
@@ -177220,11 +177544,11 @@ function bindingsFor(archetype) {
   return out;
 }
 function slotLuminance(hex4) {
-  const channel5 = (at2) => {
+  const channel6 = (at2) => {
     const c = Number.parseInt(hex4.slice(at2, at2 + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
-  return 0.2126 * channel5(0) + 0.7152 * channel5(2) + 0.0722 * channel5(4);
+  return 0.2126 * channel6(0) + 0.7152 * channel6(2) + 0.0722 * channel6(4);
 }
 function themeSlotFills(filled2, candidates2) {
   const out = {};
@@ -179286,10 +179610,10 @@ function sampledFunction(walk4, work, o, d0, d1) {
   };
 }
 function rampOf(fn, comps, t0, t1) {
-  const span = t1 - t0 || 1;
+  const span2 = t1 - t0 || 1;
   const out = [];
   for (let i = 0; i <= RAMP_STEPS2; i++) {
-    const hex4 = colourAt(fn, comps, t0 + span * i / RAMP_STEPS2);
+    const hex4 = colourAt(fn, comps, t0 + span2 * i / RAMP_STEPS2);
     if (!hex4) return null;
     out.push(hex4);
   }
@@ -181715,10 +182039,10 @@ function snapSizes(block) {
   const sizes = block.paragraphs.map((p) => p.sizePx).filter((n7) => n7 !== null && n7 > 0).sort((a, b) => a - b);
   if (sizes.length < 2) return block;
   const mid3 = sizes.length >> 1;
-  const median10 = sizes.length % 2 ? sizes[mid3] ?? 0 : ((sizes[mid3 - 1] ?? 0) + (sizes[mid3] ?? 0)) / 2;
+  const median11 = sizes.length % 2 ? sizes[mid3] ?? 0 : ((sizes[mid3 - 1] ?? 0) + (sizes[mid3] ?? 0)) / 2;
   return {
     ...block,
-    paragraphs: block.paragraphs.map((p) => p.sizePx !== null && Math.abs(p.sizePx - median10) <= SIZE_SNAP * median10 ? { ...p, sizePx: median10 } : p)
+    paragraphs: block.paragraphs.map((p) => p.sizePx !== null && Math.abs(p.sizePx - median11) <= SIZE_SNAP * median11 ? { ...p, sizePx: median11 } : p)
   };
 }
 function ruleBarriers(rules, panels, reach2) {
@@ -182517,7 +182841,7 @@ function clipRead(n7) {
   }
   return { visible: box4, cut, exact };
 }
-function median9(xs) {
+function median10(xs) {
   const s = [...xs].sort((a, b) => a - b);
   const m2 = s.length >> 1;
   return s.length % 2 ? s[m2] : (s[m2 - 1] + s[m2]) / 2;
@@ -182525,7 +182849,7 @@ function median9(xs) {
 function columnCuts(all) {
   if (all.length < MIN_COLUMN_LINES2 * 2) return [];
   const sizeOf3 = (o) => (o.text?.paras[0]?.runs[0]?.sizePt ?? 12) * PX_PER_PT;
-  const body = median9(all.map(sizeOf3));
+  const body = median10(all.map(sizeOf3));
   const found = cutsAmong(all, body);
   if (found.length) return found;
   const unheaded = all.filter((o) => sizeOf3(o) <= body * HEADING_SIZES);
@@ -182552,7 +182876,7 @@ function cutsAmong(texts, body) {
     const left = Math.min(...col.map((o) => o.box.x));
     const width = Math.max(...col.map((o) => o.box.x + o.box.w)) - left;
     if (width <= 0 || width <= widest2) return false;
-    return median9(col.map((o) => o.box.w / width)) >= MIN_COLUMN_FILL2;
+    return median10(col.map((o) => o.box.w / width)) >= MIN_COLUMN_FILL2;
   });
   return believable ? xs : [];
 }
@@ -183455,8 +183779,8 @@ function fillCoverage(cov, w, h, edges, evenOdd, clipL, clipR) {
     }
   }
 }
-function glyphRunFrame(items2, run4, span) {
-  const box4 = span ? { x: span.x, y: run4.box.y, w: span.w, h: run4.box.h } : run4.box;
+function glyphRunFrame(items2, run4, span2) {
+  const box4 = span2 ? { x: span2.x, y: run4.box.y, w: span2.w, h: run4.box.h } : run4.box;
   let scale = FRAME_INK_HEIGHT / Math.max(box4.h, 1e-6);
   if (box4.w * scale + 2 * FRAME_PAD > FRAME_MAX_WIDTH) scale = (FRAME_MAX_WIDTH - 2 * FRAME_PAD) / Math.max(box4.w, 1e-6);
   const w = Math.max(1, Math.ceil(box4.w * scale + 2 * FRAME_PAD));
@@ -185002,9 +185326,9 @@ function envelope(bytes2) {
   if (!Array.isArray(meta.layers) || meta.layers.length > 1024 || !Number.isSafeInteger(meta.width * meta.height) || meta.width < 1 || meta.height < 1) throw new Error("The PSD adapter returned invalid dimensions.");
   return { meta, payload: bytes2.subarray(4 + length2) };
 }
-function spanBytes(payload, span) {
-  if (!Number.isSafeInteger(span.offset) || !Number.isSafeInteger(span.length) || span.offset < 0 || span.length < 0 || span.offset + span.length > payload.length) throw new Error("The PSD adapter returned an invalid data span.");
-  return payload.subarray(span.offset, span.offset + span.length);
+function spanBytes(payload, span2) {
+  if (!Number.isSafeInteger(span2.offset) || !Number.isSafeInteger(span2.length) || span2.offset < 0 || span2.length < 0 || span2.offset + span2.length > payload.length) throw new Error("The PSD adapter returned an invalid data span.");
+  return payload.subarray(span2.offset, span2.offset + span2.length);
 }
 async function createPsdKernel(wasm) {
   const { instance } = await WebAssembly.instantiate(wasm, {});
@@ -189526,12 +189850,12 @@ var init_asset_bytes = __esm({
 });
 
 // packages/node-shell/src/contrast-sample.ts
-function channel4(n7) {
+function channel5(n7) {
   const s = n7 / 255;
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 }
 function luminance3(r5, g2, b) {
-  return 0.2126 * channel4(r5) + 0.7152 * channel4(g2) + 0.0722 * channel4(b);
+  return 0.2126 * channel5(r5) + 0.7152 * channel5(g2) + 0.0722 * channel5(b);
 }
 function judgeSampledContrast(pixels3, colours2, minimum) {
   const lums = [];
@@ -193895,10 +194219,10 @@ function chromiumLaunchArgs(graphics = "software", platform = process.platform) 
   ];
 }
 function chromiumLaunchOptions(graphics = "software", env = process.env, platform = process.platform) {
-  const channel5 = env.LOLLY_BROWSER_CHANNEL;
+  const channel6 = env.LOLLY_BROWSER_CHANNEL;
   const executablePath = env.LOLLY_BROWSER_PATH;
   return {
-    ...channel5 ? { channel: channel5 } : {},
+    ...channel6 ? { channel: channel6 } : {},
     ...executablePath ? { executablePath } : {},
     args: chromiumLaunchArgs(graphics, platform)
   };
@@ -195363,7 +195687,7 @@ function readDeepExr(bytes2) {
     at2 += 16;
   }
   if (at2 !== channelList.start + channelList.size - 1 || bytes2[at2] !== 0) throw new Error("Invalid OpenEXR channel terminator.");
-  if (![0, 1, 2].every((c) => channels.some((channel5) => channel5.component === c))) throw new Error("OpenEXR needs RGB channels.");
+  if (![0, 1, 2].every((c) => channels.some((channel6) => channel6.component === c))) throw new Error("OpenEXR needs RGB channels.");
   let space = "srgb-linear";
   const chroma = attrs.get("chromaticities");
   if (chroma) {
@@ -195378,7 +195702,7 @@ function readDeepExr(bytes2) {
   if (table + count5 * 8 > bytes2.length) throw new Error("Truncated OpenEXR offset table.");
   const rgba2 = new Float32Array(width * height * 4);
   for (let i = 3; i < rgba2.length; i += 4) rgba2[i] = 1;
-  const seen = /* @__PURE__ */ new Set(), rowBytes = channels.reduce((n7, channel5) => n7 + channel5.bytes * width, 0);
+  const seen = /* @__PURE__ */ new Set(), rowBytes = channels.reduce((n7, channel6) => n7 + channel6.bytes * width, 0);
   for (let chunk7 = 0; chunk7 < count5; chunk7++) {
     const offset = Number(v.getBigUint64(table + chunk7 * 8, true));
     if (!Number.isSafeInteger(offset) || offset < table + count5 * 8 || offset + 8 > bytes2.length) throw new Error("Invalid OpenEXR chunk offset.");
@@ -195397,9 +195721,9 @@ function readDeepExr(bytes2) {
     if (raw.length !== expected) throw new Error("OpenEXR block length mismatch.");
     const rv = new DataView(raw.buffer, raw.byteOffset, raw.length);
     let pos = 0;
-    for (let row = 0; row < rows3; row++) for (const channel5 of channels) for (let x = 0; x < width; x++) {
-      rgba2[((y + row) * width + x) * 4 + channel5.component] = channel5.type === 1 ? halfToFloat(rv.getUint16(pos, true)) : channel5.type === 2 ? rv.getFloat32(pos, true) : rv.getUint32(pos, true);
-      pos += channel5.bytes;
+    for (let row = 0; row < rows3; row++) for (const channel6 of channels) for (let x = 0; x < width; x++) {
+      rgba2[((y + row) * width + x) * 4 + channel6.component] = channel6.type === 1 ? halfToFloat(rv.getUint16(pos, true)) : channel6.type === 2 ? rv.getFloat32(pos, true) : rv.getUint32(pos, true);
+      pos += channel6.bytes;
     }
   }
   for (let i = 0; i < rgba2.length; i += 4) {
@@ -197611,9 +197935,9 @@ function readStop(attrs) {
   const hex4 = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec((attr7("stop-color") ?? "#000000").trim())?.[1];
   if (!hex4 || !Number.isFinite(offset)) return null;
   const full = hex4.length === 3 ? hex4.split("").map((c) => c + c).join("") : hex4;
-  const channel5 = (i) => parseInt(full.slice(i * 2, i * 2 + 2), 16);
-  const opacity = Number(attr7("stop-opacity") ?? "1") * (full.length === 8 ? channel5(3) / 255 : 1);
-  return Number.isFinite(opacity) ? { offset, rgb: [channel5(0), channel5(1), channel5(2)], opacity: Math.max(0, Math.min(1, opacity)) } : null;
+  const channel6 = (i) => parseInt(full.slice(i * 2, i * 2 + 2), 16);
+  const opacity = Number(attr7("stop-opacity") ?? "1") * (full.length === 8 ? channel6(3) / 255 : 1);
+  return Number.isFinite(opacity) ? { offset, rgb: [channel6(0), channel6(1), channel6(2)], opacity: Math.max(0, Math.min(1, opacity)) } : null;
 }
 function premultipliedGradients(svg) {
   let reason2 = null;
@@ -201811,7 +202135,7 @@ function passiveForensicSvg(source, parse2 = (source2) => new DOMParser().parseF
     const text14 = el.textContent?.trim() ?? "";
     const spans = [...el.querySelectorAll("tspan")];
     if (spans.some(
-      (span) => span.hasAttribute("x") || span.hasAttribute("y") || span.hasAttribute("dx") || span.hasAttribute("dy")
+      (span2) => span2.hasAttribute("x") || span2.hasAttribute("y") || span2.hasAttribute("dx") || span2.hasAttribute("dy")
     )) {
       partial = true;
       continue;
@@ -202582,6 +202906,10 @@ async function renderFamily(input, opts, lookup4, layers, name, ds) {
   const notes = [
     `Checked ${plural8(Number(checked2.overflow) || 0, "text layer")} for clipping, ${Number(checked2.contrast) || 0} for contrast and ${Number(checked2.fonts) || 0} for font coverage.`
   ];
+  if (["inkAlignment", "pairGaps", "smallSize"].some((key2) => typeof checked2[key2] === "number"))
+    notes.push(
+      `Display type: measured the letters of ${plural8(Number(checked2.inkAlignment) || 0, "large text layer")} for alignment, compared letter gaps in ${plural8(Number(checked2.pairGaps) || 0, "line")} and ${Number(checked2.smallSize) ? "read the title at thumbnail size" : "did not read the title at thumbnail size"}.`
+    );
   if (session.tokenSelection && opts.theme) notes.push(`The editor was opened in the ${opts.theme} theme.`);
   if (session.designSystem !== void 0) notes.push(`The page resolved linked colours in the ${ds?.origin === "file" ? "--file" : "terminal"} design system this check uses.`);
   if (value2.settled === false) notes.push("The canvas had not settled when the checks ran, so layers still painting may be missing.");
@@ -205248,7 +205576,7 @@ function parseColor2(input) {
   const c = parseColorToSrgb8(input);
   return c ? [c[0], c[1], c[2]] : null;
 }
-function flatten3(rgb3, alpha, bg) {
+function flatten4(rgb3, alpha, bg) {
   if (alpha >= 0.999) return rgb3;
   return [
     Math.round(rgb3[0] * alpha + bg[0] * (1 - alpha)),
@@ -205605,8 +205933,8 @@ async function svgDomToIr(svgEl, ctx = {}) {
     let fillRgb = fillOp >= 0.01 ? parseColor2(fillStr) : null;
     let strokeRgb = strkOp >= 0.01 ? parseColor2(strokeStr) : null;
     if (!fillRgb && !strokeRgb) return;
-    if (fillRgb) fillRgb = flatten3(fillRgb, fillOp, bg);
-    if (strokeRgb) strokeRgb = flatten3(strokeRgb, strkOp, bg);
+    if (fillRgb) fillRgb = flatten4(fillRgb, fillOp, bg);
+    if (strokeRgb) strokeRgb = flatten4(strokeRgb, strkOp, bg);
     const nonScaling = prop2(el, style, "vector-effect", inherited4) === "non-scaling-stroke";
     const strokeMul = (nonScaling ? 1 : gAvg) * rAvg;
     const strokeWidth = parseFloat(prop2(el, style, "stroke-width", inherited4) ?? "1") * strokeMul;
@@ -205625,7 +205953,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
       }));
       const scale = gAvg * rAvg;
       for (const ring2 of rings) {
-        const col = flatten3(shadow.rgb, ring2.alpha, bg);
+        const col = flatten4(shadow.rgb, ring2.alpha, bg);
         if (ring2.inner === null) {
           prims.push({ type: "path", subpaths: shifted, fill: rgbObj(col), stroke: null, fillRule: "nonzero" });
           continue;
@@ -205644,7 +205972,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
         prims.push({
           type: "path",
           subpaths: shifted,
-          fill: rgbObj(flatten3(shadow.rgb, shadow.alpha, bg)),
+          fill: rgbObj(flatten4(shadow.rgb, shadow.alpha, bg)),
           stroke: null,
           fillRule: "nonzero"
         });
@@ -205704,7 +206032,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
     const opacity = m2.elemOpacity * parseFloat(prop2(el, style, "fill-opacity", null) ?? prop2(el, style, "opacity", null) ?? "1");
     let rgb3 = opacity >= 0.01 ? parseColor2(fillStr) : null;
     if (!rgb3) return;
-    rgb3 = flatten3(rgb3, opacity, bg);
+    rgb3 = flatten4(rgb3, opacity, bg);
     const ink = rgb3;
     const cs = getComputedStyle2 ? safeComputed(getComputedStyle2, el) : null;
     const family = prop2(el, style, "font-family", null) ?? cs?.fontFamily ?? "";
@@ -205818,7 +206146,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
     const strokeOpacity = m2.elemOpacity * parseFloat(prop2(el, style, "stroke-opacity", null) ?? prop2(el, style, "opacity", null) ?? "1");
     let stroke = null;
     if (strokeRgb && strokeOpacity >= 0.01) {
-      const flatStroke = flatten3(strokeRgb, strokeOpacity, bg);
+      const flatStroke = flatten4(strokeRgb, strokeOpacity, bg);
       const nonScaling = prop2(el, style, "vector-effect", null) === "non-scaling-stroke";
       const strokeMul = (nonScaling ? 1 : m2.gAvg) * m2.rAvg;
       const strokeWidth = parseFloat(prop2(el, style, "stroke-width", null) ?? cs?.strokeWidth ?? "1") * strokeMul;
@@ -208199,12 +208527,12 @@ function activateMask(raw, count5, activation) {
     if (v < min) min = v;
     if (v > max) max = v;
   }
-  const span = max - min;
-  if (!(span > 1e-6)) {
+  const span2 = max - min;
+  if (!(span2 > 1e-6)) {
     out.fill(0);
     return out;
   }
-  for (let i = 0; i < count5; i++) out[i] = (raw[i] - min) / span;
+  for (let i = 0; i < count5; i++) out[i] = (raw[i] - min) / span2;
   return out;
 }
 function unpadMask(maskEdge, plan) {
@@ -212348,13 +212676,13 @@ async function browserTierAvailable(env = process.env) {
 async function getBrowser2() {
   if (!browserPromise2) {
     browserPromise2 = (async () => {
-      const channel5 = process.env.LOLLY_BROWSER_CHANNEL;
+      const channel6 = process.env.LOLLY_BROWSER_CHANNEL;
       const executablePath = process.env.LOLLY_BROWSER_PATH;
       pinBrowsersPath();
       const { chromium } = await import("playwright-core");
       try {
         return await chromium.launch({
-          ...channel5 ? { channel: channel5 } : {},
+          ...channel6 ? { channel: channel6 } : {},
           ...executablePath ? { executablePath } : {},
           // Rendering-intent pins, mirrored from packages/node-shell/src/browsers.ts
           // (see the full comment there): host-profile-independent sRGB colour and
@@ -217894,12 +218222,12 @@ function rgbToHex2(rgb3) {
   return "#" + hex26(rgb3[0]) + hex26(rgb3[1]) + hex26(rgb3[2]);
 }
 function rampSamples(fn, comps, t0, t1, N2 = 16) {
-  const span = t1 - t0 || 1;
+  const span2 = t1 - t0 || 1;
   const out = [];
   for (let i = 0; i <= N2; i++) {
     let vals;
     try {
-      vals = fn(t0 + span * i / N2);
+      vals = fn(t0 + span2 * i / N2);
     } catch {
       return null;
     }
