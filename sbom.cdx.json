@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:fd0566bc-554e-4c3a-8288-ca20a14aef04",
+  "serialNumber": "urn:uuid:f17de630-4ec2-4d3d-8f4e-83d522da4e8a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T07:21:00.956Z",
+    "timestamp": "2026-12-07T11:47:28.273Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -27504,6 +27504,26 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40tauri-apps/cli@2.13.0",
+      "name": "@tauri-apps/cli",
+      "version": "2.13.0",
+      "purl": "pkg:npm/%40tauri-apps/cli@2.13.0",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3613d4536e019cf7e87e17cf94f08914f1d51bdb15abb07857dcc60915c51215c578d9cbb63c271d20e8891dc85e8254ba6b0a77fabab0d2ec32bfebafcf0605"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/%40tauri-apps/plugin-dialog@2.8.4",
       "name": "@tauri-apps/plugin-dialog",
       "version": "2.8.4",
@@ -36260,6 +36280,26 @@
         {
           "alg": "SHA-512",
           "content": "2f33a7de1f6b1bfd2f84b757ad5e3227840503d784a2a0a5f98c7e90625deda07dc3a9df3605472926302cf6541ebcf86466beb7e9178d5f62b6f7070cb428b8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/vite@8.4.1",
+      "name": "vite",
+      "version": "8.4.1",
+      "purl": "pkg:npm/vite@8.4.1",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d9b97c9f7f8690a04a41047c0990beb7edcdbe358204d87d4b40db7eeee1afbf898de83bd6371993bb8a17a9a8f066578c8c2cf8d97a8e1bc07c750edf6d15b9"
         }
       ],
       "properties": [
