@@ -66,6 +66,7 @@ import { pureRotationDeg, buildCmykPaletteMap, applyTextTransform, drawSvgPathTo
 import { initPdfDocFeatures, paintDesignGroupPage, paintPdfElementWithCompositing, recordPdfHiddenText, hasInlinePdfText, withPdfMarkedContent } from './export-group-compositing.ts';
 import type { BrandPaletteEntry } from './export-pdf-vector.ts';
 import { applyPdfX } from './export-pdfx.ts';
+import { noteFinishPlates, writeArtworkFinish } from './export-finish.ts';
 import { printGeometryForSize, provenanceLabels, setPageBoxes, drawPrintMarks, finishPdfX as finishSharedPdfX, encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
 import type { LabelsRecord, PdfFinishSettings } from '@lolly-tools/node-shell/pdf-finishing';
 export { encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
@@ -3441,7 +3442,8 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   const rgbBlob = await renderArtworkPdf(node, opts, geo);
   const rgbBytes = new Uint8Array(await rgbBlob.arrayBuffer());
 
-  const { PDFDocument, PDFName, PDFNumber, PDFDict } = await import('pdf-lib') as any;
+  const pdfLib = await import('pdf-lib') as any;
+  const { PDFDocument, PDFName, PDFNumber, PDFDict } = pdfLib;
   const pdfDoc = await PDFDocument.load(rgbBytes);
   const m = opts.meta;
   const creator = m?.software || 'Lolly';
@@ -3466,6 +3468,7 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   const usedKeys = new Set<string>();   // brand palette keys actually hit during substitution
   const usedSpots = new Set<string>();  // spot names actually referenced by a content stream
   const usedGs = new Set<string>();     // overprint/knockout ExtGStates actually emitted
+  let paletteFinishNote: string[] = []; // "Name (kind)" for each palette finish plate written
   const changedForms: any[] = [];       // form XObjects (transparency groups) the swap rewrote
 
   for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
@@ -3543,15 +3546,11 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
     // opens Lolly reads the Info dict, not our export panel. Written here rather
     // than at the earlier setKeywords() because the exact used-spot set is only
     // known after the substitution pass.
-    const finishNote = [...paletteMap.values()]
+    paletteFinishNote = [...paletteMap.values()]
       .map(h => h.spot)
       .filter(s => s?.finish && usedSpots.has(s.name))
       .map(s => `${s!.name} (${s!.finish})`);
-    if (finishNote.length) {
-      const msg = `Finish plates emitted as overprinting named /Separation plates (100% K process fallback): ${[...new Set(finishNote)].join('; ')}`;
-      pdfDoc.setKeywords([...kw, msg]);
-      pdfxLog('info', `pdf: ${msg}`);
-    }
+    noteFinishPlates(pdfDoc, kw, paletteFinishNote, pdfxLog);
   }
 
   // Overprint / knockout graphics states referenced by the substituted content: wire
@@ -3588,6 +3587,11 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
       for (const [name, ref] of from.entries()) if (!to.get(name)) to.set(name, ref);
     }
   }
+
+  // A finish plate worked out from the artwork (opt-in, `_finish`). Written after the
+  // colour swap, so the swap never reads its content stream, and before the marks,
+  // so the marks stay the last thing on the page. No finish asked for runs none of this.
+  if (opts.finish) await writeArtworkFinish({ pdfDoc, pdfLib, finish: opts.finish, geo, rgbBytes, kw, paletteNotes: paletteFinishNote, log: pdfxLog });
 
   // Print finishing in DeviceCMYK, drawn after the colour swap so registration
   // marks land on every plate (1 1 1 1) and aren't re-mapped by the RGB→CMYK pass.

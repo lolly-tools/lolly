@@ -5,10 +5,10 @@
  * no feature module has to import the orchestrator file. The export actions bar under a mounted tool.
  */
 import { c2paDefaultOn } from '../../lib/c2pa-policy.ts';
-import { C2PA_FORMATS, PRINT_MARK_FORMATS, SEPARATING_FORMATS } from '@lolly/engine';
+import { C2PA_FORMATS, PRINT_MARK_FORMATS, SEPARATING_FORMATS, normalizeArtworkFinish } from '@lolly/engine';
 import { fmtLabel } from '../../lib/export-format-info.ts';
 export { FMT_LABEL, fmtLabel, keepFormat, CMYK_TIFF_OK, TIFF_OK } from '../../lib/export-format-info.ts';
-import type { Profile } from '@lolly-tools/core/host-v1';
+import type { ArtworkFinish, Profile } from '@lolly-tools/core/host-v1';
 import { isAudioFormat as isAudioFmt } from '../../lib/audio-encode.ts';
 import { marksToCsv } from '../../lib/print-marks-csv.ts';
 import type { ExportExperience, PrintMarks } from '../tool.ts';
@@ -125,6 +125,20 @@ export const isPressFmt = (f: string | undefined): boolean => SEPARATING_FORMATS
 // formats show, and the bridge ignores the option everywhere else.
 export const spotsAsProcessChecked = (el: Element | null | undefined): boolean =>
   Boolean(el?.querySelector<HTMLInputElement>('[data-action="cmyk-spots-process"]')?.checked);
+
+// The Finish card (engine 1.407): the plate a Print PDF adds for foil, spot UV, emboss,
+// deboss or soft touch. Read from the controls whether or not the card is on screen,
+// like the box above. None, or a set of values that does not read as a finish, is null.
+export const readFinish = (el: Element | null | undefined): ArtworkFinish | null => {
+  const kind = el?.querySelector<HTMLSelectElement>('[data-action="finish-kind"]')?.value;
+  if (!kind) return null;
+  return normalizeArtworkFinish({
+    kind,
+    from: el?.querySelector<HTMLSelectElement>('[data-action="finish-from"]')?.value || 'whole',
+    threshold: el?.querySelector<HTMLInputElement>('[data-action="finish-threshold"]')?.value,
+    color: el?.querySelector<HTMLElement>('[data-finish-colour]')?.dataset.value,
+  });
+};
 
 // Read the Print marks card from an export-panel element `el` (empty when off).
 export const printEnabled = (el: Element | null | undefined): boolean =>
