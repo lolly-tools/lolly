@@ -436,6 +436,140 @@ function findScrollableAncestor(start: Element | null, doc: Document): HTMLEleme
   return win;
 }
 
+/**
+ * Decode an 8-way HID Hat Switch axis value ([-1..+1] in 2/7 increments, > 1.05
+ * when neutral/released) into a cardinal direction. Required for Bluetooth HID
+ * controllers such as Nintendo Switch Pro Controller / 8BitDo (057e:2009) when
+ * Chrome exposes raw HID report 0x3F (`mapping === ""`) instead of buttons[12..15].
+ */
+export function decodeHatSwitchAxis(value: number): NavDir | null {
+  if (!Number.isFinite(value) || Math.abs(value) > 1.05) return null;
+  const step = Math.round(((value + 1) * 7) / 2);
+  switch (step) {
+    case 0:
+    case 7:
+      return 'up';
+    case 1:
+    case 2:
+      return 'right';
+    case 3:
+    case 4:
+      return 'down';
+    case 5:
+    case 6:
+      return 'left';
+    default:
+      return null;
+  }
+}
+
+/** True for Nintendo Switch Pro Controller / Joy-Con / 8BitDo Switch-mode gamepads. */
+export function isNintendoGamepadLayout(pad: Pick<Gamepad, 'id'>): boolean {
+  return /\b(057e|2009|2006|2007|Pro Controller|Joy-Con|Nintendo)\b/i.test(pad.id ?? '');
+}
+
+export interface GamepadRoleButtons {
+  confirm: number;
+  back: number;
+  search: number;
+  options: number;
+}
+
+/**
+ * Map physical engraved A / B / X / Y roles so pressing engraved A on a Switch
+ * Pro Controller (button 1) confirms and engraved B (button 0) goes back, while
+ * Xbox / DualSense / standard controllers keep 0=Confirm, 1=Back, 2=Search, 3=Options.
+ */
+export function resolveGamepadRoleButtons(pad: Pick<Gamepad, 'id'>): GamepadRoleButtons {
+  if (isNintendoGamepadLayout(pad)) {
+    return { confirm: 1, back: 0, search: 3, options: 2 };
+  }
+  return { confirm: 0, back: 1, search: 2, options: 3 };
+}
+
+export interface ResolvedGamepadAxes {
+  dpad: NavDir | null;
+  lx: number;
+  ly: number;
+  rx: number;
+  ry: number;
+}
+
+function clampAnalogStickAxis(v: number | undefined): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 1.05) return 0;
+  return v;
+}
+
+/**
+ * Resolve D-pad (buttons[12..15] or raw HID Hat Switch on axes[9] / axes[0] / axes[4])
+ * and Left/Right analog stick axes without ever mistaking a resting Hat Switch
+ * (+1.28571) for an analog stick deflection.
+ */
+export function resolveGamepadSticksAndDpad(
+  pad: Pick<Gamepad, 'axes' | 'buttons' | 'mapping' | 'index'>,
+  hatAxisByPad?: Map<number, number>,
+): ResolvedGamepadAxes {
+  const b = pad.buttons ?? [];
+  const axes = pad.axes ?? [];
+  const isStandard = pad.mapping === 'standard';
+
+  if (isStandard) {
+    let dpad: NavDir | null = null;
+    if (b[12]?.pressed) dpad = 'up';
+    else if (b[13]?.pressed) dpad = 'down';
+    else if (b[14]?.pressed) dpad = 'left';
+    else if (b[15]?.pressed) dpad = 'right';
+    return {
+      dpad,
+      lx: clampAnalogStickAxis(axes[0]),
+      ly: clampAnalogStickAxis(axes[1]),
+      rx: clampAnalogStickAxis(axes[2]),
+      ry: clampAnalogStickAxis(axes[3]),
+    };
+  }
+
+  // Detect HID Hat Switch slot on unmapped Bluetooth HID controllers:
+  //  - axes[0] when Report 0x3F places Usage 0x39 Hat Switch ahead of X, Y, Rx, Ry
+  //  - axes[4] when compact 5-axis HID places Hat Switch after X, Y, Rx, Ry
+  //  - axes[9] in Chromium's 10-slot sparse HID mapping
+  let hatIdx = hatAxisByPad?.get(pad.index);
+  for (const candidate of [9, 0, 4]) {
+    const v = axes[candidate];
+    if (typeof v === 'number' && Math.abs(v) > 1.05) {
+      hatIdx = candidate;
+      hatAxisByPad?.set(pad.index, candidate);
+      break;
+    }
+  }
+  if (hatIdx === undefined && axes.length >= 10) {
+    hatIdx = 9;
+    hatAxisByPad?.set(pad.index, 9);
+  }
+
+  const hatDir = hatIdx !== undefined && hatIdx < axes.length
+    ? decodeHatSwitchAxis(axes[hatIdx] ?? Number.NaN)
+    : null;
+
+  if (hatIdx === 0) {
+    return {
+      dpad: hatDir,
+      lx: clampAnalogStickAxis(axes[1]),
+      ly: clampAnalogStickAxis(axes[2]),
+      rx: clampAnalogStickAxis(axes[3]),
+      ry: clampAnalogStickAxis(axes[4]),
+    };
+  }
+
+  const ryIdx = axes.length >= 6 && hatIdx === 9 ? 5 : 3;
+  return {
+    dpad: hatDir,
+    lx: clampAnalogStickAxis(axes[0]),
+    ly: clampAnalogStickAxis(axes[1]),
+    rx: clampAnalogStickAxis(axes[2]),
+    ry: clampAnalogStickAxis(axes[ryIdx]),
+  };
+}
+
 export function initGamepadFocus(): void {
   if (booted || typeof window === 'undefined' || typeof document === 'undefined') return;
   booted = true;
@@ -863,6 +997,7 @@ export function initGamepadFocus(): void {
   // ── Zero-Idle-CPU Gamepad Poll Loop ────────────────────────────────────────
 
   const prevButtons = new Map<number, boolean[]>();
+  const hatAxisByPad = new Map<number, number>();
   const repeatState: RepeatDirState = { dir: null, nextAt: 0, steps: 0 };
   let stickLatchedDir: NavDir | null = null;
 
@@ -876,15 +1011,32 @@ export function initGamepadFocus(): void {
     }
   };
 
-  const readDirectionalInput = (pad: Gamepad): NavDir | null => {
-    const b = pad.buttons;
-    if (b[12]?.pressed) return 'up';
-    if (b[13]?.pressed) return 'down';
-    if (b[14]?.pressed) return 'left';
-    if (b[15]?.pressed) return 'right';
+  const focusInitialTargetIfNeeded = (): void => {
+    const active = isHtmlEl(document.activeElement) ? document.activeElement : null;
+    if (
+      active &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      !active.classList.contains('app-view') &&
+      !active.classList.contains('skip-link')
+    ) {
+      return;
+    }
+    const targets = collectSpatialTargets(document, null);
+    if (targets.length === 0) return;
+    const inView = targets.find(el => {
+      const r = resolveFocusFrameElement(el).getBoundingClientRect();
+      return r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight;
+    });
+    const first = inView ?? targets[0]!;
+    first.focus({ preventScroll: true });
+  };
 
-    const ax = pad.axes[0] ?? 0;
-    const ay = pad.axes[1] ?? 0;
+  const readDirectionalInput = (resolved: ResolvedGamepadAxes): NavDir | null => {
+    if (resolved.dpad) return resolved.dpad;
+
+    const ax = resolved.lx;
+    const ay = resolved.ly;
     const mag = Math.hypot(ax, ay);
     const threshold = stickLatchedDir ? STICK_RELEASE : STICK_ACTIVATE;
     if (mag < threshold) {
@@ -904,6 +1056,7 @@ export function initGamepadFocus(): void {
     modality = 'gamepad';
     document.documentElement.dataset.gamepadActive = '1';
     if (!wasActive) {
+      focusInitialTargetIfNeeded();
       showHud(lockedControl ? 'locked' : 'default', false);
       scheduleReticleSync(false);
     }
@@ -927,17 +1080,20 @@ export function initGamepadFocus(): void {
       const justPressed = (idx: number): boolean => Boolean(curr[idx] && !prev[idx]);
       prevButtons.set(pad.index, curr);
 
+      const roles = resolveGamepadRoleButtons(pad);
+      const resolved = resolveGamepadSticksAndDpad(pad, hatAxisByPad);
+
       // Face & shoulder edge-triggered actions
-      if (justPressed(0)) {
+      if (justPressed(roles.confirm)) {
         activateGamepadModality();
         activateFocused(pad);
-      } else if (justPressed(1)) {
+      } else if (justPressed(roles.back)) {
         activateGamepadModality();
         handleBack(pad);
-      } else if (justPressed(2)) {
+      } else if (justPressed(roles.search)) {
         activateGamepadModality();
         handleQuickSearchOrExport(pad);
-      } else if (justPressed(3)) {
+      } else if (justPressed(roles.options)) {
         activateGamepadModality();
         handleContextOrViewOptions(pad);
       } else if (justPressed(4) || justPressed(5)) {
@@ -977,7 +1133,7 @@ export function initGamepadFocus(): void {
       }
 
       // Directional D-pad / Left Stick with arcade auto-repeat
-      const dir = readDirectionalInput(pad);
+      const dir = readDirectionalInput(resolved);
       if (dir) {
         activateGamepadModality();
         if (repeatState.dir !== dir) {
@@ -1009,11 +1165,12 @@ export function initGamepadFocus(): void {
         repeatState.steps = 0;
       }
 
-      // Right Stick (axes 2, 3) + Analog Triggers (buttons 6, 7) smooth panel/page scrolling
-      const rx = pad.axes[2] ?? 0;
-      const ry = pad.axes[3] ?? 0;
-      const lt = pad.buttons[6]?.value ?? 0;
-      const rt = pad.buttons[7]?.value ?? 0;
+      // Right Stick + Analog Triggers (buttons 6, 7 when standard) smooth panel/page scrolling
+      const rx = resolved.rx;
+      const ry = resolved.ry;
+      const isStd = pad.mapping === 'standard';
+      const lt = isStd ? (pad.buttons[6]?.value ?? 0) : 0;
+      const rt = isStd ? (pad.buttons[7]?.value ?? 0) : 0;
       const triggerScroll = (rt > 0.15 ? rt : 0) - (lt > 0.15 ? lt : 0);
       const scrollY = (Math.abs(ry) > SCROLL_DEADZONE ? ry * 18 : 0) + triggerScroll * 22;
       const scrollX = Math.abs(rx) > SCROLL_DEADZONE ? rx * 16 : 0;
@@ -1052,6 +1209,7 @@ export function initGamepadFocus(): void {
         pollRaf = 0;
       }
       prevButtons.clear();
+      hatAxisByPad.clear();
       releaseLock(true);
       delete document.documentElement.dataset.gamepadActive;
       hideHud();
@@ -1069,6 +1227,7 @@ export function initGamepadFocus(): void {
 
   // Sync immediately if boot was triggered by a Tab/Arrow press or an already-connected controller.
   if (hasConnectedGamepad()) {
+    activateGamepadModality();
     ensurePolling();
   }
   if (isHtmlEl(document.activeElement) && safeMatchesFocusVisible(document.activeElement)) {
