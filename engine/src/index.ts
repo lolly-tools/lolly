@@ -170,6 +170,9 @@ export {
   FINISH_MASK_CMYK, buildCmykPaletteMap, cmykKey, paletteHasFinish,
 } from './cmyk-palette.ts';
 export type { BrandPaletteEntry, CmykPaletteOptions, PaletteHit, PaletteSpotHit } from './cmyk-palette.ts';
+export { ARTWORK_FINISH_KINDS, ARTWORK_FINISH_SOURCES, ARTWORK_FINISH_DEFAULT_THRESHOLD } from './artwork-finish.ts';
+export { parseArtworkFinish, normalizeArtworkFinish, serializeArtworkFinish, artworkFinishInkName, artworkFinishMask } from './artwork-finish.ts';
+export type { ArtworkFinishMask } from './artwork-finish.ts';
 export { iccSeparation, separationLattice, DEVICE_SEPARATION, NEUTRAL_EPSILON } from './cmyk-separation.ts';
 export type { CmykSeparation, SeparateRgb } from './cmyk-separation.ts';
 export {

@@ -141,7 +141,7 @@ function serveDist(): Promise<Served> {
 
 // Reserved params we set ourselves on the export URL. Cleared from the inbound query
 // first so the export dims/format/password win over anything the saved session encoded.
-const EXPORT_URL_RESERVED = ['_keepinlinedc2pa', 'format', 'export', 'copy', 'width', 'w', 'height', 'h', 'unit', 'dpi', 'password', 'bleed', 'marks', 'imprint', 'durable', 'profile', 'c2pa', 'preview', 'options', 'fps', 'seconds', 'wait', 'codec', 'vq', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', '_spots', '_text'];
+const EXPORT_URL_RESERVED = ['_keepinlinedc2pa', 'format', 'export', 'copy', 'width', 'w', 'height', 'h', 'unit', 'dpi', 'password', 'bleed', 'marks', 'imprint', 'durable', 'profile', 'c2pa', 'preview', 'options', 'fps', 'seconds', 'wait', 'codec', 'vq', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', '_spots', '_finish', '_text'];
 
 export function exportUrl(base: string, toolId: string, query: string, fmt: string, dims: RenderDims): string {
   const p = new URLSearchParams(query);
@@ -176,6 +176,8 @@ export function exportUrl(base: string, toolId: string, query: string, fmt: stri
   if (dims.pressProfile) p.set('profile', dims.pressProfile);    // URL 'profile' = CMYK press condition
   // Spot inks as process for the CMYK formats: opt-in, so only the request travels.
   if (dims.spotsAsProcess) p.set('_spots', 'process');
+  // A finish plate from the artwork, for the Print PDF: opt-in, so only the request travels.
+  if (dims.finish) p.set('_finish', dims.finish);
   // Vector text mode (`--text=outline` / `--text=live`, plan 383): forwarded as `_text`
   // so both tiers honour the caller's choice for SVG, PDF, PDF (CMYK) and EMF.
   if (dims.text) p.set('_text', dims.text);
@@ -389,6 +391,9 @@ export interface RenderDims extends ProductionBrowserOptions {
   /** Print every declared spot ink as its process build in the CMYK formats, forwarded
    *  as `_spots=process`. Absent or false writes nothing, so the spot plates stay. */
   spotsAsProcess?: boolean;
+  /** A finish plate worked out from the artwork, as its `_finish` value (for example
+   *  `foil:dark:50`). The caller checks the value first. Absent writes nothing. */
+  finish?: string;
   /** Vector text mode (`outline` or `live`), forwarded as `_text=` (plan 383).
    *  Absent keeps each format's default (outline for SVG, embed for PDF, live for EMF). */
   text?: 'outline' | 'live';

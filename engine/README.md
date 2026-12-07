@@ -131,6 +131,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `apng.ts` | APNG packer - pure, DOM-free, platform-agnostic. | yes | `tests/apng.test.ts` | – |
 | `app-surface.ts` | A small, DOM-free description of an exportable Lolly application surface. | yes | `tests/app-surface.test.ts` | – |
 | `appstream.ts` |  | yes | `tests/appstream.test.ts` | – |
+| `artwork-finish.ts` | A finish plate worked out from the artwork itself. | yes | `tests/artwork-finish.test.ts` | – |
 | `asset-modifiers.ts` | Asset reference syntax, without icon rendering or photo processing dependencies. | yes | none | – |
 | `asset-provider.ts` | Pure grammar for logical asset references. | yes | `tests/asset-provider.test.ts` | – |
 | `asset-rendition.ts` | Rendition selection by pixel coverage (plan 387 M9). | yes | `tests/asset-rendition.test.ts` | – |
