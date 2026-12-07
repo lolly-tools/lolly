@@ -3,7 +3,9 @@
  * What a person sees when they open a tool that has moved into another one: a line
  * at the head of the tool's controls saying where the work now lives, with a link
  * that opens this document there (lib/tool-successors.ts carries what can be
- * carried). The retired tool keeps working, so the line only informs.
+ * carried). A tool that moved into a view built into the app (lib/tool-retired-views.ts)
+ * links to the view with nothing carried, because a view starts from a file. The
+ * retired tool keeps working, so the line only informs.
  *
  * Drawn on the page, not in the notifications list: a person who followed an old
  * link needs to see this before they start work, and the list is two presses away.

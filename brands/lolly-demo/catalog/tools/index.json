@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-07T11:05:50.757Z",
+  "generatedAt": "2026-12-07T13:10:16.465Z",
   "tools": [
     {
       "id": "3d",
@@ -3535,10 +3535,12 @@
       "id": "convert-image",
       "name": "Convert Image",
       "description": "Turn HEIC, TIFF or any photo into WebP, JPEG or PNG - on your device.",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "status": "community",
       "category": "utility",
       "privacy": "on-device",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "image",
         "convert",
@@ -6259,10 +6261,12 @@
       "id": "font-convert",
       "name": "Convert Font",
       "description": "Convert a font between TrueType, OpenType and WOFF - on your device.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "status": "official",
       "category": "utility",
       "privacy": "on-device",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "font",
         "ttf",

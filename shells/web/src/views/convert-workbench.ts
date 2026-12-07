@@ -4,10 +4,12 @@ import { isJxl } from '../../../../engine/src/jxl.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { allocateFileName, type FileOperationReportV1 } from '@lolly-tools/core/file-v1';
 import { imageDimensions, sniffAnimatedRaster, storeZip } from '@lolly/engine';
-import { DEFAULT_IMAGE_OPTIONS, conversionFindings, resizedDimensions, type ImageConversionOptions } from '../lib/file-conversion.ts';
+import { DEFAULT_IMAGE_OPTIONS, resizedDimensions } from '../lib/file-conversion.ts';
+import { MAX_SUBSET_CHARACTERS, canCarryDetails, convertFindings, fontDetails, subsetMode, subsetStatus, type ConvertOptions } from '../lib/convert-options.ts';
+import type { FontInspectionV1 } from '@lolly-tools/core/host-v1';
 import { fmtBytes } from '../lib/format.ts';
 import { escape as escapeHtml } from '../utils.ts';
-import { t } from '../i18n.ts';
+import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { requestSaveAsNext, saveFilePickerSupported } from '../bridge/export-save-picker.ts';
 import type { Target } from './convert.ts';
@@ -25,6 +27,8 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
   const first = sources[0]!;
   const imageSource = sources.every(s => ['raster', 'svg', 'svgz'].includes(s.kind));
   const dataSource = sources.length === 1 && DATA_SOURCE_KINDS.includes(first.kind);
+  const fontSource = sources.length === 1 && ['ttf', 'otf', 'woff'].includes(first.kind);
+  const rasterSource = sources.every(s => s.kind === 'raster');
   const targets = first.targets.filter(target => sources.every(s => s.targets.some(t => t.id === target.id)));
   const urls = new Set<string>();
   let active = true, running = false;
@@ -47,7 +51,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
   const sourcePreview = imageSource && first.kind !== 'svgz'
     ? `<img src="${urlFor(first.file)}" alt="${t('Original file preview')}">`
     : `<span class="convert-file-icon" aria-hidden="true">${escapeHtml(first.kind.toUpperCase())}</span>`;
-  const defaultTarget = targets.find(t => t.id === initialTarget) ?? (imageSource ? targets.find(t => t.id === 'png') ?? targets[0]! : targets[0]!);
+  const defaultTarget = targets.find(t => t.id === initialTarget) ?? (imageSource ? targets.find(t => t.id === 'png') ?? targets[0]! : targets.find(t => t.id !== first.kind) ?? targets[0]!);
   root.innerHTML = `
     <div class="convert-workbench">
       <section class="convert-source" aria-label="${t('Original file')}">
@@ -55,6 +59,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
         <p class="convert-eyebrow">${t('Original · unchanged')}</p>
         <h2 class="convert-name">${escapeHtml(first.file.name)}</h2>
         <p class="convert-facts">${fmtBytes(first.file.size)}${dimensions ? ` · ${dimensions.w} × ${dimensions.h} px` : ''}${sources.length > 1 ? ` · ${sources.length} ${t('files selected')}` : ''}</p>
+        ${fontSource ? '<dl class="convert-font-details" data-font-details hidden></dl>' : ''}
         ${sources.length > 1 ? `<details class="convert-file-list"><summary>${t('See selected files')}</summary><ul>${sources.map(s => `<li>${escapeHtml(s.file.name)} <span>${fmtBytes(s.file.size)}</span></li>`).join('')}</ul></details>` : ''}
       </section>
       <section class="convert-settings" aria-label="${t('Conversion settings')}">
@@ -73,7 +78,17 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
             <label class="convert-field">${t('Target file size (KB)')}<input data-target-bytes type="number" min="0" max="131072" step="1" value="0"><small>${t('0 means no target. Quality may be lowered to fit; unreachable targets fail without changing your original.')}</small></label>
             <label class="convert-field" data-background-field>${t('Transparency background')}<input data-background type="color" value="#ffffff"><small>${t('Used for JPEG only. Other image formats keep transparency where supported.')}</small></label>
           </div>
-        </details>` : ''}
+        </details>
+        ${rasterSource ? `<label class="convert-check"><input data-keep-details type="checkbox" checked>${t('Keep photo details')}</label>
+        <label class="convert-check"><input data-keep-location type="checkbox">${t('Keep location')}</label>` : ''}` : ''}
+        ${fontSource && host.fonts ? `<label class="convert-field">${t('Glyphs')}<select data-subset>
+          <option value="all">${t('Keep every glyph')}</option>
+          <option value="latin">${t('Basic Latin (A to Z, digits, punctuation)')}</option>
+          <option value="western">${t('Western European')}</option>
+          <option value="text">${t('Only the characters I type')}</option>
+        </select></label>
+        <label class="convert-field" data-characters-field hidden>${t('Characters to keep')}<textarea data-characters rows="3" maxlength="${MAX_SUBSET_CHARACTERS}"></textarea></label>
+        <p class="convert-notes" data-subset-note></p>` : ''}
         <div class="convert-notes" data-notes></div>
         <div class="convert-actions"><button class="btn btn--primary" type="button" data-convert>${sources.length > 1 ? t('Convert files') : t('Create copy')}</button><button class="btn" type="button" data-stop hidden>${t('Cancel operation')}</button></div>
         <p class="convert-status" role="status" aria-live="polite" data-status>${t('On this device. Your original files are never overwritten.')}</p>
@@ -90,6 +105,19 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
       if (active) root.querySelector<HTMLImageElement>('.convert-preview img')!.src = urlFor(blob);
     }).catch(error => { if (active) root.querySelector<HTMLElement>('[data-status]')!.textContent = String(error); });
   }
+  // A photo the browser cannot show (HEIC outside Safari) is drawn by the shared decoder.
+  const previewImage = imageSource ? root.querySelector<HTMLImageElement>('.convert-preview img') : null;
+  previewImage?.addEventListener('error', () => {
+    void import('../bridge/image-resize.ts').then(m => m.decodeImageBitmap(first.file)).then(async bitmap => {
+      const scale = Math.min(1, 560 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (active && blob) previewImage.src = urlFor(blob);
+    }).catch(() => { /* No preview: the conversion reports any decode error. */ });
+  }, { once: true });
   const format = root.querySelector<HTMLSelectElement>('[data-format]')!;
   const edge = root.querySelector<HTMLInputElement>('[data-edge]');
   const quality = root.querySelector<HTMLInputElement>('[data-quality]');
@@ -99,9 +127,21 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
   const stopButton = root.querySelector<HTMLButtonElement>('[data-stop]')!;
   const outputList = root.querySelector<HTMLElement>('[data-outputs]')!;
   const zipButton = root.querySelector<HTMLButtonElement>('[data-zip]')!;
+  const keepDetails = root.querySelector<HTMLInputElement>('[data-keep-details]');
+  const keepLocation = root.querySelector<HTMLInputElement>('[data-keep-location]');
+  const subset = root.querySelector<HTMLSelectElement>('[data-subset]');
+  const characters = root.querySelector<HTMLTextAreaElement>('[data-characters]');
   const setStatus = (value: string): void => { if (active) status.textContent = value; };
+  // What the font's own tables state, read once from the whole file. `undefined` while reading.
+  let fontInfo: FontInspectionV1 | null | undefined;
+  const fontOptions = (): Record<string, string | number | boolean> => subset && subsetMode(subset.value) !== 'all'
+    ? { subset: subset.value, ...(subset.value === 'text' ? { characters: (characters?.value ?? '').slice(0, MAX_SUBSET_CHARACTERS) } : {}) }
+    : {};
+  const detailOptions = (): Record<string, string | number | boolean> => keepDetails
+    ? { keepDetails: keepDetails.checked, keepLocation: keepDetails.checked && keepLocation?.checked === true }
+    : {};
   const showNotes = (): void => {
-    root.querySelector<HTMLElement>('[data-notes]')!.innerHTML = conversionFindings(isJxl(first.bytes) ? 'jxl' : first.kind, format.value, data?.read() ?? {}).map(f => `<p>${escapeHtml(t(f.message))}</p>`).join('');
+    root.querySelector<HTMLElement>('[data-notes]')!.innerHTML = convertFindings(isJxl(first.bytes) ? 'jxl' : first.kind, format.value, data?.read() ?? { ...detailOptions(), ...fontOptions() }).map(f => `<p>${escapeHtml(t(f.message))}</p>`).join('');
     const lossy = ['jpeg', 'webp', 'avif', 'jxl'].includes(format.value);
     // Exact-byte JPEG paths and the SVG viewBox fit never resize or compress.
     const fixedSize = ['jxl-recompress', 'jpeg-original', 'svg-fit'].includes(format.value);
@@ -112,6 +152,21 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     const note = root.querySelector<HTMLElement>('[data-quality-note]');
     if (note) note.textContent = lossy ? t('Higher keeps more detail. File size depends on the image.') : t('This format does not use the quality slider.');
     if (background) background.disabled = format.value !== 'jpeg';
+    // Details carry into PNG, JPEG and WebP; location travels only with them.
+    const carries = !isJxl(first.bytes) && canCarryDetails(first.kind, format.value);
+    if (keepDetails) keepDetails.disabled = !carries;
+    if (keepLocation) keepLocation.disabled = !carries || !keepDetails?.checked;
+    if (fontSource) {
+      const mode = subsetMode(subset?.value);
+      const charactersField = root.querySelector<HTMLElement>('[data-characters-field]');
+      if (charactersField) charactersField.hidden = mode !== 'text';
+      const state = mode === 'all'
+        ? { ok: format.value !== first.kind, text: format.value === first.kind ? 'Choose the glyphs to keep, or another format.' : '' }
+        : fontInfo === undefined ? { ok: false, text: 'Reading the font…' } : subsetStatus(fontInfo, mode, characters?.value);
+      const note = root.querySelector<HTMLElement>('[data-subset-note]');
+      if (note) note.textContent = state.text ? t(state.text) : '';
+      if (!running) button.disabled = !state.ok;
+    }
     root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(b => {
       const id = b.dataset.preset;
       const presetEdge = id === 'webp' ? 1920 : id === 'jpeg' ? 2400 : 0;
@@ -122,6 +177,24 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
   // The reading choices change the loss report, so the notes follow them too.
   const data = dataSource ? wireDataOptions(root, first, () => showNotes()) : null;
   format.addEventListener('change', showNotes);
+  for (const control of [keepDetails, keepLocation, subset]) control?.addEventListener('change', showNotes);
+  characters?.addEventListener('input', showNotes);
+  if (fontSource && host.fonts) {
+    void first.file.arrayBuffer().then(buffer => host.fonts!.inspect(new Uint8Array(buffer))).then(info => { fontInfo = info; }, () => { fontInfo = null; }).then(() => {
+      if (!active) return;
+      const list = root.querySelector<HTMLElement>('[data-font-details]');
+      if (list && fontInfo) {
+        list.replaceChildren(...fontDetails(fontInfo).map(row => {
+          const pair = document.createElement('div'), label = document.createElement('dt'), value = document.createElement('dd');
+          label.textContent = tRaw(row.label); value.textContent = row.value;
+          pair.append(label, value);
+          return pair;
+        }));
+        list.hidden = false;
+      }
+      showNotes();
+    });
+  }
   quality?.addEventListener('input', () => { root.querySelector('[data-quality-value]')!.textContent = `${quality.value}%`; showNotes(); });
   edge?.addEventListener('input', showNotes);
   root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(preset => { preset.addEventListener('click', () => {
@@ -170,7 +243,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
   button.addEventListener('click', async () => {
     if (running) return;
     if (reports.length + sources.length > 200) { setStatus(t('This report has reached 200 operations. Download it, then choose files again to start a new report.')); return; }
-    const options: ImageConversionOptions = { ...DEFAULT_IMAGE_OPTIONS, maxEdge: Number(edge?.value || 0), quality: Number(quality?.value || 92) / 100, background: background?.value || '#ffffff', targetBytes: Number(root.querySelector<HTMLInputElement>('[data-target-bytes]')?.value || 0) * 1024 };
+    const options: ConvertOptions = { ...DEFAULT_IMAGE_OPTIONS, ...detailOptions(), ...fontOptions(), maxEdge: Number(edge?.value || 0), quality: Number(quality?.value || 92) / 100, background: background?.value || '#ffffff', targetBytes: Number(root.querySelector<HTMLInputElement>('[data-target-bytes]')?.value || 0) * 1024 };
     try { resizedDimensions(1, 1, options.maxEdge); } catch (e) { setStatus((e as Error).message); return; }
     // Keep prior results: a failed experiment must not discard a successful copy.
     const reserved = new Set(completed.map(item => item.name.normalize('NFC').toLowerCase()));
@@ -187,7 +260,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
       const store = await localFileOperations();
       // Persist ALL selected members before hashing, reserving or encoding any file.
       const batch = await store.batches.create(sources.map(source => ({ file: source.file,
-        outputName: allocateFileName(`${source.file.name.replace(/\.[^.]+$/, '') || 'converted'}.${data?.zip() ? 'zip' : target.ext}`, reserved),
+        outputName: allocateFileName(`${source.file.name.replace(/\.[^.]+$/, '') || 'converted'}${options.subset ? '-subset' : ''}.${data?.zip() ? 'zip' : target.ext}`, reserved),
       })), request);
       heartbeat = setInterval(() => { void store.batches.heartbeat(batch.id).catch(() => {}); }, 30_000);
       for (let i = 0; i < sources.length; i++) {

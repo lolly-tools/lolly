@@ -7,6 +7,8 @@
 export const RETIRED_INTO_VIEW: Record<string, { route: string; name: string }> = {
   claim: { route: '#/verify', name: 'Verify' },
   'strip-data': { route: '#/verify', name: 'Verify' },
+  'convert-image': { route: '#/convert', name: 'Convert' },
+  'font-convert': { route: '#/convert', name: 'Convert' },
 };
 
 /** The view a bare open of `id` goes to, or null when the tool itself should open. */

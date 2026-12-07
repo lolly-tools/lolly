@@ -157,15 +157,14 @@ export function formatPageList(catalog: FmtCatalog): Array<{ token: string; slug
  * tool, listed here and nowhere else so the mapping stays reviewable.
  */
 export const FORMAT_TOOL_HINTS: Record<string, string> = {
-  // The image converter reads and writes these, so a format page for one of them
-  // can open straight into it (convert-image is a real community tool).
-  HEIC: '#/tool/convert-image',
-  AVIF: '#/tool/convert-image',
-  TIFF: '#/tool/convert-image',
-  // Fonts have their own on-device converter.
-  WOFF: '#/tool/font-convert',
-  TTF: '#/tool/font-convert',
-  OTF: '#/tool/font-convert',
+  // The Convert view reads these photo formats and swaps these font containers, so
+  // a format page for one of them opens the view.
+  HEIC: '#/convert',
+  AVIF: '#/convert',
+  TIFF: '#/convert',
+  WOFF: '#/convert',
+  TTF: '#/convert',
+  OTF: '#/convert',
   // The PDF utilities.
   PDF: '#/tool/pages',
   // A course package comes out of a Design deck's export panel and nowhere else.
@@ -318,19 +317,19 @@ const CONVERT_IMAGE_IN = new Set(['HEIC', 'JPG', 'PNG', 'WEBP', 'AVIF', 'TIFF'])
 /** The font converter's tokens. */
 const FONT_TOKENS = new Set(['TTF', 'OTF', 'WOFF']);
 
+/** True for an image pair the Convert view carries photo details across. */
+const isImagePair = (inToken: string, outToken: string): boolean => CONVERT_IMAGE_IN.has(inToken) && !!CONVERT_IMAGE_OUT[outToken];
+/** True for a font container pair. */
+const isFontPair = (inToken: string, outToken: string): boolean => FONT_TOKENS.has(inToken) && FONT_TOKENS.has(outToken);
+
 /**
- * The app hash a convert page's "do it now" link opens. Image pairs the
- * convert-image tool actually handles open straight into it with the output
- * preselected; font pairs open the font converter. Everything else opens
- * Assets, because Lolly has no single tool for that crossing and inventing a
- * convert surface that does not exist would be a false promise.
+ * The app hash a convert page's "do it now" link opens. The image and font pairs
+ * the Convert view handles open the view, where the reader drops the file and picks
+ * the output. Everything else opens Assets, because promising a crossing the view
+ * does not make would be false.
  */
 export function convertAppHash(inToken: string, outToken: string): string {
-  if (CONVERT_IMAGE_IN.has(inToken) && CONVERT_IMAGE_OUT[outToken]) {
-    return `#/tool/convert-image?format=${CONVERT_IMAGE_OUT[outToken]}`;
-  }
-  if (FONT_TOKENS.has(inToken) && FONT_TOKENS.has(outToken)) return '#/tool/font-convert';
-  return '#/a';
+  return isImagePair(inToken, outToken) || isFontPair(inToken, outToken) ? '#/convert' : '#/a';
 }
 
 /** The rendered model for one convert side-door page. */
@@ -364,11 +363,10 @@ export interface ConvertPageModel {
   carryKind: 'converter' | 'font' | 'none';
 }
 
-/** The carry story for a pair, keyed off the tool the page's link opens. */
+/** The carry story for a pair, by what the Convert view does with that pair. */
 function carryKindFor(inToken: string, outToken: string): ConvertPageModel['carryKind'] {
-  const hash = convertAppHash(inToken, outToken);
-  if (hash.startsWith('#/tool/convert-image')) return 'converter';
-  if (hash === '#/tool/font-convert') return 'font';
+  if (isImagePair(inToken, outToken)) return 'converter';
+  if (isFontPair(inToken, outToken)) return 'font';
   return 'none';
 }
 

@@ -1,4 +1,5 @@
 import { canvasBlockBooleanValue } from '../../lib/canvas-block-input.ts';
+import { RETIRED_INTO_VIEW } from '../../lib/tool-retired-views.ts';
 import { RESULT_CONTEXT_PARAMS } from '../../lib/tool-url-state.ts';
 import { getDesignPublication, restoreDesignPublication } from '../../lib/design-tool-publication.ts';
 import { getRebrandHandoff, restoreRebrandHandoff, REBRAND_HANDOFF_MARKER } from '../../lib/rebrand/design-handoff.ts';
@@ -43,7 +44,6 @@ import { mountBackPill } from '../../components/back-pill.ts';
 import { unwireHelpTips, wireHelpTips } from '../../components/help-tip.ts';
 import { autoOpenToolGuide, showToolGuide } from '../../components/tool-guide.ts';
 import { toolGuideRows } from '../../lib/tool-guides.ts';
-import { RETIRED_INTO_VIEW } from '../../lib/tool-retired-views.ts';
 import { zipBulkFiles } from '../../lib/bulk-files.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { readScene } from '../present-production/scene.ts';
