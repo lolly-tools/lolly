@@ -8,11 +8,15 @@ import { JSDOM } from 'jsdom';
 import {
   collectSpatialTargets,
   cycleActiveTabs,
+  decodeHatSwitchAxis,
   isInsideSacredStage,
+  isNintendoGamepadLayout,
   isValueLockableControl,
   pickNearestSpatialTarget,
   resolveActiveNavigationScope,
   resolveFocusFrameElement,
+  resolveGamepadRoleButtons,
+  resolveGamepadSticksAndDpad,
   stepLockedControl,
 } from './gamepad-focus.ts';
 
@@ -188,5 +192,46 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.match(RETICLE_CSS, /\.pro-export-canvas,\s*\.me-canvas,\s*\.me-scale/);
     assert.match(RETICLE_CSS, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
     assert.match(RETICLE_CSS, /html\[data-a11y-motion="reduce"\]/);
+  });
+
+  it('decodes Bluetooth Switch Pro Controller / 8BitDo raw HID report 0x3F Hat Switch and engraved A/B buttons', () => {
+    assert.equal(decodeHatSwitchAxis(1.285714), null);
+    assert.equal(decodeHatSwitchAxis(-1.0), 'up');
+    assert.equal(decodeHatSwitchAxis(-3 / 7), 'right');
+    assert.equal(decodeHatSwitchAxis(1 / 7), 'down');
+    assert.equal(decodeHatSwitchAxis(5 / 7), 'left');
+
+    const proId = 'Pro Controller (Vendor: 057e Product: 2009)';
+    assert.equal(isNintendoGamepadLayout({ id: proId }), true);
+    assert.deepEqual(resolveGamepadRoleButtons({ id: proId }), {
+      confirm: 1,
+      back: 0,
+      search: 3,
+      options: 2,
+    });
+    assert.deepEqual(resolveGamepadRoleButtons({ id: 'Xbox Wireless Controller (STANDARD GAMEPAD)' }), {
+      confirm: 0,
+      back: 1,
+      search: 2,
+      options: 3,
+    });
+
+    const hatMap = new Map<number, number>();
+    // Frame 1 at rest: Report 0x3F places Hat Switch at axes[0] = +1.285714 ahead of LX, LY, RX, RY.
+    const atRest = resolveGamepadSticksAndDpad(
+      { index: 0, mapping: '' as GamepadMappingType, buttons: [], axes: [1.285714, 0, 0, 0, 0] },
+      hatMap,
+    );
+    assert.equal(atRest.dpad, null);
+    assert.equal(atRest.lx, 0);
+    assert.equal(atRest.ly, 0);
+
+    // Frame 2 pressing D-pad Down (+1/7) on axes[0] and tilting Left Stick X (+0.8) on axes[1]:
+    const pressedDown = resolveGamepadSticksAndDpad(
+      { index: 0, mapping: '' as GamepadMappingType, buttons: [], axes: [1 / 7, 0.8, 0, 0, 0] },
+      hatMap,
+    );
+    assert.equal(pressedDown.dpad, 'down');
+    assert.equal(pressedDown.lx, 0.8);
   });
 });
