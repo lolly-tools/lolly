@@ -29,6 +29,7 @@ import type { ColorSwatchOption } from '../../components/color-field.ts';
 import type { DocumentThemeController, DocumentThemeGroup } from '../../lib/document-theme.ts';
 import type { ThemeChoices } from '../../components/theme-choices.ts';
 import { colourFieldOptions } from '../../lib/colour-role-swatches.ts';
+import { t } from '../../i18n.ts';
 import { sourceTokenUsage, toolTokenUsage, type ToolSources } from '../../lib/theme-relevance.ts';
 
 export interface ThemeSectionOpts {
@@ -68,6 +69,7 @@ export function mountThemeSection(opts: ThemeSectionOpts): ThemeSection {
   const hostedNode = inputs && body ? body.ownerDocument.createElement('div') : null;
   if (hostedNode) hostedNode.className = 'theme-choices-hosted';
   let control: ThemeChoices | null = null;
+  let compareBtn: HTMLButtonElement | null = null;
   let loading: Promise<void> | null = null;
   let destroyed = false;
   let shownOnce = false;
@@ -75,9 +77,39 @@ export function mountThemeSection(opts: ThemeSectionOpts): ThemeSection {
   const load = opts.load ?? (() => import('../../components/theme-choices.ts'));
   const inSlot = (): boolean => !!hostedNode?.parentElement && hostedNode.parentElement !== body;
 
+  const syncCompareButton = (): void => {
+    if (destroyed || !body) return;
+    const canCompare = !!control && controller.groups().some((g) => g.options.length > 1);
+    if (!canCompare) {
+      compareBtn?.remove();
+      compareBtn = null;
+      return;
+    }
+    const targetParent = hostedNode ?? body;
+    if (!compareBtn) {
+      compareBtn = body.ownerDocument.createElement('button');
+      compareBtn.type = 'button';
+      compareBtn.className = 'btn btn--ghost btn--sm';
+      compareBtn.dataset.themeCompareOpen = '';
+      compareBtn.textContent = t('Compare looks');
+      compareBtn.addEventListener('click', () => {
+        void import('../../components/theme-compare-sheet.ts').then((m) => {
+          m.openThemeCompareSheet(controller, {
+            trigger: compareBtn,
+            doc: body.ownerDocument,
+          });
+        });
+      });
+    }
+    if (compareBtn.parentElement !== targetParent) {
+      targetParent.append(compareBtn);
+    }
+  };
+
   const show = (next: boolean): void => {
     wanted = next;
     if (!section) return;
+    syncCompareButton();
     if (hostedNode) hostedNode.hidden = inSlot() && !next;
     const extra = opts.extraVisible?.() === true;
     if (inSlot()) { section.hidden = !extra; return; }
@@ -128,6 +160,8 @@ export function mountThemeSection(opts: ThemeSectionOpts): ThemeSection {
       watcher?.disconnect();
       control?.destroy();
       control = null;
+      compareBtn?.remove();
+      compareBtn = null;
       hostedNode?.remove();
     },
   };

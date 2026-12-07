@@ -69,7 +69,9 @@
 @import './parts/notfound.css'     layer(chrome);
 @import './parts/overrides.css'    layer(overrides); /* cross-cutting overrides (top-right FAB/profile cluster) */
 @import './parts/iframe-mode.css'  layer(overrides); /* ?iframe: a framed tool draws its output only (lib/iframe-mode.ts) */
+@import './parts/native-view-tabs.css' layer(overrides); /* macOS 26+ and iOS 26+: yields visual painting of main view tabs to the real Apple Liquid Glass controls while preserving layout slots. Gated on html[data-native-view-tabs] */
 @import './parts/native-titlebar.css'; /* macOS desktop app: the web top row shares the band with the window buttons. UNLAYERED, because the Design bar's sheet is unlayered and a layered rule can never beat it. Gated on html[data-native-titlebar], absent everywhere else */
+@import './parts/focus-reticle.css' layer(a11y); /* animated focus rings, gliding reticle & gamepad HUD (lib/gamepad-focus.ts) - before a11y.css so High Contrast wins */
 @import './parts/a11y.css'         layer(a11y);
 @import './parts/rtl.css'          layer(a11y); /* RTL correctness rules (Arabic) - accessibility layer, wins over views */
 @import './parts/perf-ui.css'      layer(perf); /* First layer wins for !important. Gated on html[data-perf-ui]: absent by default ⇒ no-op. */

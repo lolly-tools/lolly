@@ -1460,6 +1460,11 @@ async function boot(): Promise<void> {
     if (document.documentElement.dataset.nativeTitlebar === 'mac') {
       void import('./lib/native-titlebar.ts').then(m => m.initNativeTitlebar());
     }
+    // Native Apple Liquid Glass main view tabs (macOS 26+ and iOS 26+).
+    // A no-op unless the shell stamped html[data-native-view-tabs="mac" | "ios"].
+    if (document.documentElement.dataset.nativeViewTabs) {
+      void import('./lib/native-view-tabs.ts').then(m => m.initNativeViewTabs());
+    }
     // The desktop integration poll loop (lolly:// links, double-clicked .lolly
     // files, tray/search activations) is installed further down, after the first
     // navigate has resolved - see the drop-router block there.
@@ -1494,6 +1499,29 @@ async function boot(): Promise<void> {
   // last line is `render(jobsSnapshot())` - so a job somehow started first is picked
   // up by the mount rather than missed by it.
   onWindowLoad(() => { void welcomeSettled().then(() => import('./lib/job-toast.ts')).then(m => m.mountJobToast()); });
+
+  // Gliding focus reticle & W3C Gamepad spatial driver (lib/gamepad-focus.ts).
+  // Deferred off the boot bundle until the first navigation key or controller connection.
+  {
+    let focusDriverLoaded = false;
+    const loadFocusDriver = (): void => {
+      if (focusDriverLoaded) return;
+      focusDriverLoaded = true;
+      window.removeEventListener('gamepadconnected', loadFocusDriver);
+      window.removeEventListener('keydown', onFirstNavKey, true);
+      void import('./lib/gamepad-focus.ts').then(m => m.initGamepadFocus());
+    };
+    const onFirstNavKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
+    };
+    window.addEventListener('gamepadconnected', loadFocusDriver);
+    window.addEventListener('keydown', onFirstNavKey, true);
+    onWindowLoad(() => {
+      try {
+        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
+      } catch { /* Gamepad API blocked by permissions policy */ }
+    });
+  }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
   // an install puts an icon on the device while precaching only the shell, so a

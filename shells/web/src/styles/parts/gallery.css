@@ -382,6 +382,26 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     backdrop-filter: none;
     pointer-events: none;
   }
+  .gallery-footer::before {
+    content: '';
+    position: absolute;
+    inset: -14px 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to top, hsl(var(--background) / 0.76) 18%, hsl(var(--background) / 0));
+  }
+  html[data-a11y-contrast="high"] .gallery-footer::before {
+    display: none;
+  }
+  html[data-ui-depth="flat"] .gallery-footer::before {
+    display: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .gallery-footer::before {
+      background: hsl(var(--background) / 0.94);
+      inset: -4px 0 0;
+    }
+  }
   .gallery-footer > * {
     pointer-events: auto;
   }
@@ -425,6 +445,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer-views .view-toggle-label {
     display: block;
     max-width: 100%;
+    max-height: 1.4em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -432,7 +453,7 @@ footer.gallery-footer .gallery-footer-views { display: none; }
     font-weight: 600;
     line-height: 1.15;
     opacity: 1;
-    transition: opacity var(--ui-motion-fast, var(--ui-motion-press));
+    transition: opacity var(--dur-1) var(--ease-out), max-height var(--dur-2) var(--ease-out);
   }
 
   .gallery-footer .gallery-search-wrap {
@@ -481,7 +502,8 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer.is-search-open .gallery-footer-views .view-toggle-label,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views .view-toggle-label {
     opacity: 0;
-    display: none;
+    max-height: 0;
+    pointer-events: none;
   }
   .gallery-footer.is-search-open .gallery-footer-views .view-toggle-opt,
   .gallery-footer:has(.gallery-search-wrap:focus-within) .gallery-footer-views .view-toggle-opt {
@@ -1861,19 +1883,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   .gallery:not(.has-featured) .yours-shelf { margin-top: calc(4.4rem + var(--safe-top)); }
 }
 
-/* Concise single-sentence Utilities lead (plan 397 M7) and first-minute starter card (M6). */
-.utilities-lead {
-  margin: var(--sp-5) var(--sp-7) 0;
-  font-size: var(--fs-md);
-  color: var(--ui-color-text-muted);
-  line-height: 1.45;
-}
-.gallery:not(.has-featured) .utilities-lead { margin-top: 6.4rem; }
-@media (max-width: 640px) {
-  .gallery:not(.has-featured) .utilities-lead { margin-top: calc(4.4rem + var(--safe-top)); }
-}
-.gallery:not(.has-featured) .utilities-lead ~ .tool-masonry { padding-top: var(--sp-5); }
-
+/* First-minute starter card (plan 397 M6). */
 .first-minute-card {
   margin: var(--sp-6) calc(var(--sp-7) + var(--safe-right)) 0 calc(var(--sp-7) + var(--safe-left));
 }

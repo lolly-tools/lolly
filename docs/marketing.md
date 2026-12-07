@@ -7,9 +7,9 @@ You need a social card, a certificate and a profile badge today. Lolly makes the
 - **Routine files, self-serve.** Link cards, countdowns, certificates, work avatars, QR codes and [quote cards](/t/quote-card) with a speaker's picture, name and role.
 - **Nothing to buy for one picture.** Lolly needs no subscription and no per-seat licence for the person who needs one tile.
 
-## One file per row
+## From one row to a full Content Matrix
 
-Paste or import a spreadsheet in [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) and get one finished file per row, in the formats and sizes you set.
+Paste or import a spreadsheet in [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) and get one finished file per row, in the formats and sizes you set. When a campaign spans several social sizes, languages, QR codes and scheduled post dates, follow **[Content Matrix and Campaign Factory](/info/content-factory.html)** to connect Google Sheets or Airtable, pivot thumbnails in **Matrix**, triage **Exceptions** only, and schedule posts on the **Calendar**.
 
 ![Lolly Batch export settings: file name, default format, units, DPI and the number of rows to render](/info/shots/use-batch-toolbar.svg)
 

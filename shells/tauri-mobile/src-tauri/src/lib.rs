@@ -4,6 +4,7 @@ mod atomic_write;
 #[path = "../../../tauri-shared/tauri-embedded-assets.rs"]
 mod embedded_assets;
 mod page_scroll;
+mod native_view_tabs;
 mod remote_fetch;
 mod site_fetch;
 mod surfaces;
@@ -254,6 +255,7 @@ pub fn run() {
             site_fetch::site_fetch,
             remote_fetch::remote_fetch,
             page_scroll::page_scroll_settle,
+            native_view_tabs::mobile_sync_view_tabs,
             mobile_poll_events,
             mobile_take_open_file,
             surfaces::mobile_surfaces_get_state,
@@ -268,9 +270,11 @@ pub fn run() {
             #[cfg(feature = "webgpu-probe")]
             webgpu_qualification::setup(app)?;
             for config in windows.iter().filter(|window| window.create) {
-                tauri::WebviewWindowBuilder::from_config(app, config)?
-                    .on_web_resource_request(embedded_assets::correct)
-                    .build()?;
+                let builder = tauri::WebviewWindowBuilder::from_config(app, config)?
+                    .on_web_resource_request(embedded_assets::correct);
+                #[cfg(target_os = "ios")]
+                let builder = builder.initialization_script(native_view_tabs::VIEW_TABS_FLAG);
+                builder.build()?;
             }
             // Leftovers of an interrupted save. setup() returns before the page can
             // invoke a command, so this still runs before its first state read.
