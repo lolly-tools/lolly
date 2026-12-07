@@ -1808,6 +1808,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/valid-actions.ts': 4,
   // Static unavailable state with a registry icon and a fixed translation.
   'views/valid-preview.ts': 1,
+  'views/valid-pdf-a11y.ts': 1,  // 2026-12-07: the PDF accessibility rows. Every value read from the file (where, notes, names) goes through escape() in pdfA11yBodyHtml.
   // AI Instructions uses only the close icon authored by docs/build.ts; text uses textContent.
   'lib/agent-copy.ts': 1,
   // Passive extraction parses bounded uploaded HTML in a detached template, never mounted.

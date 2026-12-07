@@ -32,16 +32,17 @@ test('each view a tool retired into is a route the app answers', () => {
   for (const { route } of Object.values(RETIRED_INTO_VIEW)) {
     const segment = route.replace(/^#\//, '');
     assert.match(route, /^#\/[a-z-]+$/);
-    assert.ok(main.includes(`if (parts[0] === '${segment}')`), `${route} is routed`);
+    assert.ok(main.includes(`if (parts[0] === '${segment}'`), `${route} is routed`);
   }
 });
 
 test('only a bare open goes to the view; an open with a query still opens the tool', () => {
   const main = read('shells/web/src/main.ts');
-  assert.match(main, /const retiredIntoView = \(id: string, query: string \| undefined\)[^\n]*\n\s*!query && Object\.hasOwn\(RETIRED_INTO_VIEW, id\) \? RETIRED_INTO_VIEW\[id\] : undefined;/);
+  const views = read('shells/web/src/lib/tool-retired-views.ts');
+  assert.match(views, /if \(query\) return null;\n\s*return Object\.hasOwn\(RETIRED_INTO_VIEW, id\) \? RETIRED_INTO_VIEW\[id\]!\.route : null;/);
   // Both spellings of a tool address ask: the hash route and the /t/<id> path.
-  assert.match(main, /const view = retiredIntoView\(parts\[1\], query\);\n\s*if \(view\) \{ history\.replaceState\(history\.state, '', view\.route\); return parseRoute\(\); \}/);
-  assert.match(main, /const view = retiredIntoView\(pathParts\[1\]!, window\.location\.search\.slice\(1\)\);\n\s*if \(view\) \{ history\.replaceState\(history\.state, '', `\/\$\{view\.route\}`\); return parseRoute\(\); \}/);
+  assert.match(main, /const intoView = retiredViewRoute\(parts\[1\], query\);\n\s*if \(intoView\) return retiredViewRedirect\(intoView\);/);
+  assert.match(main, /const intoView = retiredViewRoute\(pathParts\[1\]!, window\.location\.search\.slice\(1\)\);\n\s*if \(intoView\) return retiredViewRedirect\(`\/\$\{intoView\}`\);/);
 });
 
 test('the Convert view has a card in the Utilities tab', () => {
@@ -52,5 +53,5 @@ test('the Convert view has a card in the Utilities tab', () => {
 test('a retired tool opened with values says where the work now lives', () => {
   const setup = read('shells/web/src/views/tool/setup.ts');
   assert.match(setup, /RETIRED_INTO_VIEW\[toolId\]/);
-  assert.match(setup, /viewRoute: successorView\?\.route/);
+  assert.match(setup, /view: \{ route: intoView\.route \}/);
 });

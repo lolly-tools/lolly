@@ -16,6 +16,7 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
  */
 
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
+import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
@@ -96,7 +97,6 @@ import { STARTUP_PENDING_ATTRIBUTE } from './lib/startup-motion.ts';
 import { takeViewInput } from './lib/view-input.ts';
 import { createLateGate } from './lib/late-gate.ts';
 import { handOverBootSet } from './lib/sw-boot-set.ts';
-import { RETIRED_INTO_VIEW } from './lib/tool-retired-views.ts';
 
 // The collab + nearby wiring, installed once the critical load is done rather than at
 // module scope. All five are REGISTRATIONS - a Share-dialog row, the opener that row
@@ -2395,13 +2395,11 @@ function rebrandDeckRedirect(url: string): Route {
   return { name: 'rebrand', params: 'mode=keep' };
 }
 
-/**
- * A bare open of a tool that moved into a view (lib/tool-retired-views.ts) opens the
- * view. The address is replaced, so Back does not return to the retired one. Any
- * query opens the tool.
- */
-const retiredIntoView = (id: string, query: string | undefined): { route: string; name: string } | undefined =>
-  !query && Object.hasOwn(RETIRED_INTO_VIEW, id) ? RETIRED_INTO_VIEW[id] : undefined;
+/** A tool that retired into a view (lib/tool-retired-views.ts): replace the address and read the route again. */
+function retiredViewRedirect(url: string): Route {
+  history.replaceState(history.state, '', url);
+  return parseRoute();
+}
 
 function parseRoute(): Route {
   const hash = window.location.hash.slice(1);
@@ -2411,8 +2409,8 @@ function parseRoute(): Route {
     const parts = (path ?? '').split('/').filter(Boolean);
     if (parts[0] === 'tool' && parts[1]) {
       if (isBareRebrandDeck(parts[1], query)) return rebrandDeckRedirect('#/rebrand?mode=keep');
-      const view = retiredIntoView(parts[1], query);
-      if (view) { history.replaceState(history.state, '', view.route); return parseRoute(); }
+      const intoView = retiredViewRoute(parts[1], query);
+      if (intoView) return retiredViewRedirect(intoView);
       return { name: 'tool', toolId: canonToolId(parts[1]), params: retiredToolParams(parts[1], query || '') };
     }
     // #/design mirrors the /design vanity path (plan 171): before this, the hash
@@ -2525,8 +2523,8 @@ function parseRoute(): Route {
   // back to /t/<id>; this branch is what re-mounts on client-side popstate to it.
   if (pathParts.length === 2 && pathParts[0] === 't') {
     if (isBareRebrandDeck(pathParts[1]!, window.location.search.slice(1))) return rebrandDeckRedirect('/#/rebrand?mode=keep');
-    const view = retiredIntoView(pathParts[1]!, window.location.search.slice(1));
-    if (view) { history.replaceState(history.state, '', `/${view.route}`); return parseRoute(); }
+    const intoView = retiredViewRoute(pathParts[1]!, window.location.search.slice(1));
+    if (intoView) return retiredViewRedirect(`/${intoView}`);
     return { name: 'tool', toolId: canonToolId(pathParts[1]!), params: retiredToolParams(pathParts[1]!, window.location.search.slice(1)) };
   }
   // /p (Projects root) and /p/<folderId> deep links → redirect into the canonical

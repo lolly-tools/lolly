@@ -18,11 +18,11 @@ export function mountRetiredToolNotice(opts: {
   body: HTMLElement;
   toolId: string;
   name: string;
-  /** The tool the work moved into. Leave out when it moved into a view. */
+  /** The tool the work moved into. Left out when it moved into a view. */
   successorId?: string;
   successorName: string;
-  /** The view the work moved into, as a route such as `#/convert`. */
-  viewRoute?: string;
+  /** The view the work moved into. A view takes no values, so the link carries none. */
+  view?: { route: string };
   /** The document's values now, read when the person asks to move. */
   values(): Record<string, unknown>;
   open(href: string): void;
@@ -38,10 +38,9 @@ export function mountRetiredToolNotice(opts: {
   const go = doc.createElement('button');
   go.type = 'button';
   go.className = 'tool-notice-link';
-  const { successorId, viewRoute } = opts;
-  if (!successorId && !viewRoute) throw new Error('A retired tool notice needs a successor tool or a view.');
-  go.textContent = successorId ? tRaw('Open in {successor}', { successor: opts.successorName }) : tRaw('Open {successor}', { successor: opts.successorName });
-  go.addEventListener('click', () => opts.open(successorId ? successorHref(opts.toolId, successorId, opts.values()) : viewRoute!));
+  const view = opts.view;
+  go.textContent = view ? tRaw('Open {successor}', { successor: opts.successorName }) : tRaw('Open in {successor}', { successor: opts.successorName });
+  go.addEventListener('click', () => opts.open(view ? view.route : successorHref(opts.toolId, opts.successorId ?? '', opts.values())));
   text.append(' ', go);
   el.append(text);
   opts.body.prepend(el);

@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Tools whose work moved into a view built into the app. The tool keeps its id and
- * keeps opening with values (a share link, the CLI and saved projects carry them), so:
- * a bare open of the tool goes to the view (main.ts), and an open with values shows a
- * line saying where the work now lives (views/tool-retired-notice.ts). `name` is the
- * view's English name; the notice translates the sentence around that name.
+ * Tools that retired into a view of the app. A tool id is a permanent contract, so
+ * each of these still loads with its values (a share link, the CLI, MCP). A bare
+ * open, with no query, is a person looking for the tool, so it opens the view.
  */
 export const RETIRED_INTO_VIEW: Record<string, { route: string; name: string }> = {
+  claim: { route: '#/verify', name: 'Verify' },
+  'strip-data': { route: '#/verify', name: 'Verify' },
   'convert-image': { route: '#/convert', name: 'Convert' },
   'font-convert': { route: '#/convert', name: 'Convert' },
 };
+
+/** The view a bare open of `id` goes to, or null when the tool itself should open. */
+export function retiredViewRoute(id: string, query: string | undefined): string | null {
+  if (query) return null;
+  return Object.hasOwn(RETIRED_INTO_VIEW, id) ? RETIRED_INTO_VIEW[id]!.route : null;
+}

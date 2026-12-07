@@ -1410,7 +1410,7 @@
   "shells/web/src/views/valid-text.ts": 5,
   "shells/web/src/views/valid-verdict.test.ts": 3,
   "shells/web/src/views/valid-verdict.ts": 8,
-  "shells/web/src/views/valid.ts": 34,
+  "shells/web/src/views/valid.ts": 32,
   "shells/web/src/views/vector-ops.test.ts": 4,
   "shells/web/src/views/vector-ops.ts": 7,
   "shells/web/src/views/video-edit-inline.test.ts": 3,
