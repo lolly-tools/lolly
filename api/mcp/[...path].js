@@ -90390,7 +90390,7 @@ function check(c, row) {
     evidence: { property: row.property, basis: row.basis }
   });
 }
-function sizePair(c, props, expected, actual, basis, tolerance, describe4, id5, skip) {
+function sizePair(c, props, expected, actual, basis, tolerance, describe5, id5, skip) {
   let differs = false;
   for (let i = 0; i < 2; i++) {
     const want = expected?.[i];
@@ -90412,7 +90412,7 @@ function sizePair(c, props, expected, actual, basis, tolerance, describe4, id5, 
     c.findings.push({
       id: id5,
       severity: "warn",
-      message: describe4([actual[0].value, actual[1].value], expected),
+      message: describe5([actual[0].value, actual[1].value], expected),
       evidence: { actualWidth: actual[0].value, actualHeight: actual[1].value, expectedWidth: Math.round(expected[0] * 100) / 100, expectedHeight: Math.round(expected[1] * 100) / 100, basis }
     });
   }
@@ -140103,13 +140103,13 @@ function needsNaturalSize(picture) {
   const anchor = (p) => p === 0 || p === 50 || p === 100;
   return picture.fit === "none" || picture.fit === "scale-down" || !anchor(picture.x) || !anchor(picture.y);
 }
-async function describeDesignDrawPictures(page3, describe4) {
+async function describeDesignDrawPictures(page3, describe5) {
   const settle2 = async (op) => {
     const picture = op.picture;
     if (!picture) return true;
     let info;
     try {
-      info = await describe4(picture.ref);
+      info = await describe5(picture.ref);
     } catch {
       info = null;
     }
@@ -186515,18 +186515,199 @@ var init_pack_fonts = __esm({
   }
 });
 
+// packages/node-shell/src/font-faces.ts
+function parseFontFamilies(css2) {
+  const out = [];
+  let cur = "";
+  let quote2 = "";
+  for (const ch of String(css2 ?? "")) {
+    if (quote2) {
+      if (ch === quote2) quote2 = "";
+      else cur += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote2 = ch;
+    } else if (ch === ",") {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean);
+}
+function parseUnicodeRange(spec) {
+  const out = [];
+  for (const raw of String(spec ?? "").split(",")) {
+    const t = raw.trim();
+    if (!/^u\+/i.test(t)) continue;
+    const body = t.slice(2);
+    if (body.includes("?")) {
+      const lo2 = parseInt(body.replace(/\?/g, "0"), 16);
+      const hi2 = parseInt(body.replace(/\?/g, "F"), 16);
+      if (Number.isFinite(lo2) && Number.isFinite(hi2)) out.push([lo2, hi2]);
+      continue;
+    }
+    const [a, b] = body.split("-");
+    const lo = parseInt(a ?? "", 16);
+    const hi = b == null ? lo : parseInt(b, 16);
+    if (Number.isFinite(lo) && Number.isFinite(hi)) out.push([lo, hi]);
+  }
+  return out;
+}
+function coverageCount(ranges2, text14) {
+  let n7 = 0;
+  for (const ch of text14) {
+    if (/\s/.test(ch)) continue;
+    const cp = ch.codePointAt(0);
+    if (!ranges2.length || ranges2.some(([lo, hi]) => cp >= lo && cp <= hi)) n7++;
+  }
+  return n7;
+}
+function pickFaces(faces2, style, text14) {
+  const italic = style.fontStyle === "italic" || style.fontStyle === "oblique";
+  const weight = parseInt(style.fontWeight ?? "", 10) || 400;
+  const slantOk = faces2.filter((f) => f.style === "italic" === italic);
+  if (!slantOk.length) return [];
+  const variable = slantOk.filter((f) => weightRange(f.weight));
+  let candidates2;
+  if (variable.length) {
+    candidates2 = variable.map((f) => {
+      const [lo, hi] = weightRange(f.weight);
+      return { face: f, variations: [`wght=${Math.min(hi, Math.max(lo, weight))}`] };
+    });
+  } else {
+    const nearest3 = slantOk.reduce((a, b) => Math.abs(parseInt(b.weight, 10) - weight) < Math.abs(parseInt(a.weight, 10) - weight) ? b : a);
+    candidates2 = slantOk.filter((f) => f.weight === nearest3.weight).map((face) => ({ face }));
+  }
+  return candidates2.map((c) => ({ ...c, n: coverageCount(parseUnicodeRange(c.face.unicodeRange), text14) })).filter((c) => c.n > 0).sort((a, b) => b.n - a.n).map(({ n: _n, ...c }) => c);
+}
+function parseFontFaceCss(css2, baseUrl) {
+  const out = [];
+  const text14 = css2.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const m2 of text14.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+    const body = m2[1];
+    const prop4 = (name) => {
+      const r5 = new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]*)`, "i").exec(body);
+      return r5 ? r5[1].trim() : "";
+    };
+    const family = prop4("font-family").replace(/^["']|["']$/g, "").trim();
+    if (!family) continue;
+    const urls = [];
+    for (const u of prop4("src").matchAll(/url\(\s*(["']?)([^)"']+)\1\s*\)/g)) {
+      try {
+        urls.push(new URL(u[2].trim(), baseUrl).href);
+      } catch {
+      }
+    }
+    if (!urls.length) continue;
+    out.push({
+      family,
+      urls,
+      weight: normaliseWeight(prop4("font-weight") || "400"),
+      style: (prop4("font-style") || "normal").split(/\s+/)[0].toLowerCase(),
+      unicodeRange: prop4("unicode-range")
+    });
+  }
+  return out;
+}
+function normaliseWeight(weight) {
+  const w = weight.trim().toLowerCase();
+  if (w === "normal") return "400";
+  if (w === "bold") return "700";
+  const parts = w.split(/\s+/).map((p) => p === "normal" ? "400" : p === "bold" ? "700" : p);
+  return parts.length === 2 && parts[0] === parts[1] ? parts[0] : parts.join(" ");
+}
+var weightRange;
+var init_font_faces = __esm({
+  "packages/node-shell/src/font-faces.ts"() {
+    "use strict";
+    weightRange = (weight) => {
+      const parts = weight.trim().split(/\s+/).map(Number);
+      return parts.length === 2 && parts.every(Number.isFinite) ? [parts[0], parts[1]] : null;
+    };
+  }
+});
+
+// packages/node-shell/src/text-report-facts.ts
+function rememberTextFaces(result, used) {
+  faces.set(result, [...used].sort((a, b) => a - b));
+  return result;
+}
+function shapedTextFaces(result) {
+  return faces.get(result) ?? [0];
+}
+var faces;
+var init_text_report_facts = __esm({
+  "packages/node-shell/src/text-report-facts.ts"() {
+    "use strict";
+    faces = /* @__PURE__ */ new WeakMap();
+  }
+});
+
+// packages/node-shell/src/text-report-emission.ts
+var text_report_emission_exports = {};
+__export(text_report_emission_exports, {
+  fontStandInOf: () => fontStandInOf,
+  recordTextEmission: () => recordTextEmission,
+  reportWithStandIns: () => reportWithStandIns
+});
+function fontStandInOf(font) {
+  return font && "standIn" in font && typeof font.standIn === "string" ? font.standIn : void 0;
+}
+function recordTextEmission(sink, stack, how, font, shaped) {
+  if (!sink) return;
+  const asked = parseFontFamilies(stack)[0] ?? "sans-serif";
+  const resolved2 = font?.face?.family ?? asked;
+  const drawnBy = how === "live" ? void 0 : font?.standIn;
+  const primary = drawnBy ?? resolved2;
+  const standIn = !!drawnBy && resolved2.toLowerCase() === asked.toLowerCase();
+  const indices = shaped ? shapedTextFaces(shaped) : [0];
+  const used = /* @__PURE__ */ new Map();
+  for (const index2 of indices) {
+    const drawn3 = index2 === 0 ? primary : font?.fallbacks?.[index2 - 1]?.face?.family ?? primary;
+    if (!used.has(drawn3)) used.set(drawn3, index2);
+  }
+  for (const [drawn3, index2] of used) {
+    if (standIn && index2 === 0) {
+      sink.add({ asked, drawn: drawn3, how });
+      continue;
+    }
+    const different = asked.toLowerCase() !== drawn3.toLowerCase();
+    const why = different ? font?.reportWhy ?? (index2 > 0 && (standIn || primary.toLowerCase() === asked.toLowerCase()) ? "no-glyph" : "no-file") : font?.reportWhy;
+    sink.add({ asked, drawn: drawn3, how: different ? "stand-in" : how, ...why ? { why } : {} });
+  }
+}
+async function reportWithStandIns(report4, text14) {
+  if (!text14?.fontUrl) return report4;
+  const found = /* @__PURE__ */ new Map();
+  for (const f of report4.faces) {
+    const key2 = f.asked.toLowerCase();
+    if (f.how === "stand-in" || key2 !== f.drawn.toLowerCase() || found.has(key2)) continue;
+    const font = await text14.fontUrl(f.asked) ?? await text14.fontUrl(f.asked, { italic: true });
+    found.set(key2, fontStandInOf(font) ?? "");
+  }
+  return [...found.values()].some(Boolean) ? textReportWithStandIns(report4, (family) => found.get(family.toLowerCase()) || void 0) : report4;
+}
+var init_text_report_emission = __esm({
+  "packages/node-shell/src/text-report-emission.ts"() {
+    "use strict";
+    init_src2();
+    init_font_faces();
+    init_text_report_facts();
+  }
+});
+
 // services/mcp/src/schema.ts
 var schema_exports = {};
 __export(schema_exports, {
   fileInputId: () => fileInputId,
   toolInputSchema: () => toolInputSchema
 });
-function describe(i) {
+function describe2(i) {
   const s = [i.label, i.help].filter(Boolean).join(" - ");
   return s || void 0;
 }
 function withMeta(schema2, item2, extraDesc) {
-  const base = describe(item2);
+  const base = describe2(item2);
   const desc = [base, extraDesc].filter(Boolean).join(" ");
   if (desc) schema2["description"] = desc;
   if (item2.default !== void 0) schema2["default"] = item2.default;
@@ -186539,7 +186720,7 @@ function numberField(f) {
   if (f.max !== void 0) number11["maximum"] = f.max;
   const s = declaredDefault === "" ? { anyOf: [number11, { const: "" }] } : number11;
   if (declaredDefault !== void 0) s["default"] = declaredDefault;
-  const desc = describe(f);
+  const desc = describe2(f);
   if (desc) s["description"] = desc;
   return s;
 }
@@ -186552,14 +186733,14 @@ function blockFieldSchema(f) {
       return {
         ...declaredDefault === "" ? { anyOf: [{ type: "boolean" }, { const: "" }] } : { type: "boolean" },
         ...declaredDefault !== void 0 ? { default: declaredDefault } : {},
-        ...describe(f) ? { description: describe(f) } : {}
+        ...describe2(f) ? { description: describe2(f) } : {}
       };
     case "select": {
       const values = (f.options ?? []).map((o) => o.value);
-      return { type: "string", ...values.length ? { enum: values } : {}, ...declaredDefault !== void 0 ? { default: declaredDefault } : {}, ...describe(f) ? { description: describe(f) } : {} };
+      return { type: "string", ...values.length ? { enum: values } : {}, ...declaredDefault !== void 0 ? { default: declaredDefault } : {}, ...describe2(f) ? { description: describe2(f) } : {} };
     }
     default:
-      return { type: "string", ...declaredDefault !== void 0 ? { default: declaredDefault } : {}, ...describe(f) ? { description: describe(f) } : {} };
+      return { type: "string", ...declaredDefault !== void 0 ? { default: declaredDefault } : {}, ...describe2(f) ? { description: describe2(f) } : {} };
   }
 }
 function schemaForInput(item2) {
@@ -189039,6 +189220,371 @@ var init_canvas = __esm({
   }
 });
 
+// packages/node-shell/src/text-bidi.ts
+function isAscii(text14) {
+  for (let i = 0; i < text14.length; i++) if (text14.charCodeAt(i) > 127) return false;
+  return true;
+}
+function hasRtlText(text14) {
+  if (isAscii(text14)) return false;
+  for (const char of text14) if (RTL_CLASSES.has(textBidiClass(char.codePointAt(0)))) return true;
+  return false;
+}
+function firstStrongDirection(text14) {
+  if (isAscii(text14)) return "ltr";
+  for (const char of text14) {
+    const cls = textBidiClass(char.codePointAt(0));
+    if (cls === "R" || cls === "AL") return "rtl";
+    if (cls === "L") return "ltr";
+  }
+  return "ltr";
+}
+function scriptsOf(text14) {
+  const out = /* @__PURE__ */ new Set();
+  for (const char of text14) {
+    const script = textScript(char.codePointAt(0));
+    if (script !== "Zyyy" && script !== "Zinh" && script !== "Zzzz") out.add(script);
+  }
+  return [...out];
+}
+function mixesComplexScript(text14) {
+  if (isAscii(text14)) return false;
+  const scripts = textScriptRuns(text14).map((run4) => run4.script).filter((script) => script !== "Zyyy" && script !== "Zinh" && script !== "Zzzz");
+  return scripts.length > 1 && scripts.some((script) => !SIMPLE_SCRIPTS.has(script));
+}
+function orderedRuns(text14, direction2) {
+  if (direction2 !== "rtl" && !hasRtlText(text14) && !mixesComplexScript(text14)) return null;
+  try {
+    const paragraph = analyzeTextBidi(text14, direction2 ?? "auto");
+    const scripts = textScriptRuns(text14);
+    const out = [];
+    for (const level2 of reorderTextRuns(textLineLevels(paragraph, { start: 0, end: text14.length }))) {
+      const rtl = level2.level % 2 === 1;
+      const parts = scripts.filter((run4) => run4.start < level2.end && run4.end > level2.start).map((run4) => ({ start: Math.max(run4.start, level2.start), end: Math.min(run4.end, level2.end), rtl, script: run4.script }));
+      out.push(...rtl ? parts.reverse() : parts);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+function shapingSegments(text14, direction2, faces2) {
+  const ordered = orderedRuns(text14, direction2);
+  if (!ordered) {
+    let at2 = 0;
+    return faces2(text14).map((seg7) => {
+      const start = at2;
+      at2 += seg7.text.length;
+      return { ...seg7, start };
+    });
+  }
+  const out = [];
+  for (const run4 of ordered) {
+    let at2 = run4.start;
+    const parts = faces2(text14.slice(run4.start, run4.end)).map((seg7) => {
+      const start = at2;
+      at2 += seg7.text.length;
+      return { ...seg7, start, rtl: run4.rtl, script: run4.script };
+    });
+    out.push(...run4.rtl ? parts.reverse() : parts);
+  }
+  return out;
+}
+var RTL_CLASSES, SIMPLE_SCRIPTS;
+var init_text_bidi = __esm({
+  "packages/node-shell/src/text-bidi.ts"() {
+    "use strict";
+    init_text_unicode();
+    RTL_CLASSES = /* @__PURE__ */ new Set(["R", "AL", "RLE", "RLO", "RLI"]);
+    SIMPLE_SCRIPTS = /* @__PURE__ */ new Set(["Latn", "Grek", "Cyrl", "Armn", "Geor", "Ethi", "Cher", "Cans", "Copt", "Ogam", "Runr", "Yiii", "Hani", "Hira", "Kana", "Hang", "Bopo", "Zyyy", "Zinh", "Zzzz"]);
+  }
+});
+
+// packages/node-shell/src/fallback-fonts.ts
+function fromBase64(text14) {
+  const ALPHABET2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const clean2 = text14.replace(/=+$/, "");
+  if (/[^A-Za-z0-9+/]/.test(clean2)) return null;
+  const out = new Uint8Array(Math.floor(clean2.length * 6 / 8));
+  let acc = 0, bits = 0, at2 = 0;
+  for (const ch of clean2) {
+    acc = acc << 6 | ALPHABET2.indexOf(ch);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out[at2++] = acc >> bits & 255;
+    }
+  }
+  return out;
+}
+function ideographsOf(meta) {
+  const raw = meta.ideographs;
+  if (raw?.range !== "U+4E00-9FFF" || typeof raw.bits !== "string") return void 0;
+  const bits = fromBase64(raw.bits);
+  return bits && bits.length * 8 >= IDEOGRAPHS_TO - IDEOGRAPHS_FROM + 1 ? bits : void 0;
+}
+function fallbackPacksFrom(entries) {
+  const out = [];
+  for (const raw of entries) {
+    const entry2 = raw;
+    const meta = entry2?.meta?.fallbackFont;
+    const format = entry2?.formats?.[0];
+    if (!meta || typeof entry2.id !== "string" || typeof entry2.version !== "string" || typeof format?.url !== "string") continue;
+    const { family, label: label6, scripts, style, weight, claims, covers: covers4, han } = meta;
+    if (typeof family !== "string" || typeof label6 !== "string" || !Array.isArray(scripts) || typeof claims !== "string" || typeof covers4 !== "string") continue;
+    const ideographs = ideographsOf(meta);
+    if (han !== void 0 && (typeof han !== "string" || !HAN_FORMS.includes(han) || !ideographs)) continue;
+    out.push({
+      id: entry2.id,
+      version: entry2.version,
+      family,
+      label: label6,
+      scripts: scripts.filter((s) => typeof s === "string"),
+      style: style === "italic" ? "italic" : "normal",
+      weight: typeof weight === "string" ? weight : "400",
+      claims,
+      covers: covers4,
+      url: format.url,
+      format: typeof format.format === "string" ? format.format : "woff2",
+      ...typeof format.checksum === "string" ? { checksum: format.checksum } : {},
+      ...typeof format.size === "number" ? { size: format.size } : {},
+      ...typeof han === "string" ? { han } : {},
+      ...ideographs ? { ideographs } : {}
+    });
+  }
+  return out;
+}
+function drawn2(cluster2) {
+  const out = [];
+  for (const ch of cluster2) {
+    const cp = ch.codePointAt(0);
+    if (!isQuiet(cp)) out.push(cp);
+  }
+  return out;
+}
+function clusters(text14) {
+  try {
+    return emojiGraphemes(text14).map(({ text: t, start }) => ({ text: t, start }));
+  } catch {
+    const out = [];
+    let at2 = 0;
+    for (const ch of text14) {
+      out.push({ text: ch, start: at2 });
+      at2 += ch.length;
+    }
+    return out;
+  }
+}
+function uncoveredClusters(text14, faces2) {
+  let anyMissing = false;
+  for (const ch of text14) {
+    const cp = ch.codePointAt(0);
+    if (!isQuiet(cp) && !faces2.some((f) => f.has(cp))) {
+      anyMissing = true;
+      break;
+    }
+  }
+  const out = [];
+  const pending6 = [];
+  for (const c of clusters(text14)) {
+    const cps = drawn2(c.text);
+    if (!cps.length) continue;
+    if (!anyMissing && cps.length === 1) continue;
+    if (!faces2.some((f) => coversAll(f, cps))) pending6.push(c);
+  }
+  if (!pending6.length) return out;
+  const runs2 = textScriptRuns(text14);
+  for (const c of pending6) {
+    const run4 = runs2.find((r5) => c.start >= r5.start && c.start < r5.end);
+    out.push({ ...c, script: run4?.script ?? "Zyyy" });
+  }
+  return out;
+}
+function ranges(spec) {
+  let hit = rangesOf.get(spec);
+  if (!hit) {
+    hit = parseUnicodeRange(spec);
+    rangesOf.set(spec, hit);
+  }
+  return hit;
+}
+function mapsPoint(pack, list4, cp) {
+  if (pack.ideographs && cp >= IDEOGRAPHS_FROM && cp <= IDEOGRAPHS_TO) {
+    const i = cp - IDEOGRAPHS_FROM;
+    return (pack.ideographs[i >> 3] >> (i & 7) & 1) === 1;
+  }
+  return inRanges(list4, cp);
+}
+function packCovers(pack, cps) {
+  const list4 = ranges(pack.covers);
+  return cps.every((cp) => mapsPoint(pack, list4, cp));
+}
+function hanFormOfLang(lang) {
+  if (!lang) return null;
+  const [primary, ...rest2] = lang.trim().toLowerCase().replace(/_/g, "-").split("-");
+  if (primary === "ja") return "ja";
+  if (primary === "ko") return "ko";
+  if (primary !== "zh" && primary !== "cmn" && primary !== "yue") return null;
+  if (rest2.includes("hant")) return "zh-Hant";
+  if (rest2.includes("hans")) return "zh-Hans";
+  if (primary === "yue" || rest2.some((r5) => r5 === "tw" || r5 === "hk" || r5 === "mo" || r5 === "yue")) return "zh-Hant";
+  return "zh-Hans";
+}
+function hanEvidence(text14, packs) {
+  const out = { first: null, kana: false, hangul: false, traditional: false, simplified: false };
+  const sc = packs.find((p) => p.han === "zh-Hans");
+  const tc = packs.find((p) => p.han === "zh-Hant");
+  for (const ch of text14) {
+    const cp = ch.codePointAt(0);
+    if (cp < 4352) continue;
+    if (KANA.test(ch)) {
+      out.kana = true;
+      out.first ??= "ja";
+    } else if (HANGUL.test(ch)) {
+      out.hangul = true;
+      out.first ??= "ko";
+    } else if (sc && tc && HAN2.test(ch)) {
+      const s = packCovers(sc, [cp]), t = packCovers(tc, [cp]);
+      if (t && !s) out.traditional = true;
+      else if (s && !t) out.simplified = true;
+    }
+  }
+  return out;
+}
+function hanForms(ctx, packs) {
+  const run4 = hanEvidence(ctx?.text ?? "", packs);
+  const doc = ctx?.document;
+  const traditional = run4.traditional && !run4.simplified || !run4.simplified && Boolean(doc?.traditional) && !doc?.simplified;
+  const first = hanFormOfLang(ctx?.lang) ?? run4.first ?? (doc && doc.kana !== doc.hangul ? doc.kana ? "ja" : "ko" : null) ?? (traditional ? "zh-Hant" : "zh-Hans");
+  const forms = [first];
+  const letters3 = run4.first === "ko" ? ["ko", "ja"] : ["ja", "ko"];
+  for (const form of letters3) if (form !== first && (form === "ja" ? run4.kana : run4.hangul)) forms.push(form);
+  return forms;
+}
+function runLang(el) {
+  for (let e = el; e; e = e.parentElement) {
+    if (e === e.ownerDocument?.documentElement) return null;
+    const lang = e.getAttribute("lang") ?? e.getAttributeNS?.("http://www.w3.org/XML/1998/namespace", "lang") ?? null;
+    if (lang !== null) return lang;
+  }
+  return null;
+}
+function choosePacks(found, packs, italic, han = ["zh-Hans"]) {
+  const chosen = [];
+  const unfilled = [];
+  const styled = (list4) => {
+    if (!italic) return list4.filter((p) => p.style === "normal");
+    const out = [];
+    for (const p of list4) {
+      if (p.style === "italic") {
+        out.push(p);
+        continue;
+      }
+      const twin = list4.some((q) => q.style === "italic" && q.scripts.join() === p.scripts.join());
+      if (!twin) out.push(p);
+    }
+    return out;
+  };
+  const usable = styled(packs);
+  const plain = usable.filter((p) => !p.han);
+  const [primary, ...others] = han.map((form) => usable.find((p) => p.han === form)).filter((p) => Boolean(p));
+  const withPrimary = primary ? [...plain, primary] : plain;
+  const lacking = primary ? found.filter((c) => CJK_SCRIPTS.has(c.script) && drawn2(c.text).some((cp) => HAN2.test(String.fromCodePoint(cp))) && !packCovers(primary, drawn2(c.text))) : [];
+  const secondary = others.filter((p) => !lacking.some((c) => packCovers(p, drawn2(c.text))));
+  for (const c of found) {
+    const cps = drawn2(c.text);
+    const cjk = CJK_SCRIPTS.has(c.script);
+    const candidates2 = cjk ? withPrimary : plain;
+    const own5 = candidates2.filter((p) => p.scripts.includes(c.script) && packCovers(p, cps));
+    let pack = own5[0] ?? candidates2.find((p) => packCovers(p, cps));
+    if (!pack && cjk && !cps.some((cp) => HAN2.test(String.fromCodePoint(cp)))) pack = secondary.find((p) => packCovers(p, cps));
+    if (!pack) {
+      unfilled.push(c);
+      continue;
+    }
+    if (!chosen.includes(pack)) chosen.push(pack);
+  }
+  const later = (p) => others.includes(p);
+  return { packs: [...chosen.filter((p) => !later(p)), ...chosen.filter(later)], unfilled };
+}
+function fillSegments(text14, chain2) {
+  const segs = [];
+  let cur = 0;
+  for (const c of clusters(text14)) {
+    const cps = drawn2(c.text);
+    if (cps.length) {
+      let at2 = chain2.findIndex((f) => coversAll(f.unicodes, cps));
+      if (at2 === -1) at2 = chain2.findIndex((f) => f.unicodes.has(cps[0]));
+      if (at2 !== -1) cur = at2;
+    } else {
+      const spaces = [...c.text].map((ch) => ch.codePointAt(0)).filter((cp) => SPACE3.test(String.fromCodePoint(cp)));
+      if (spaces.length) {
+        const at2 = chain2.findIndex((f) => coversAll(f.unicodes, spaces));
+        if (at2 !== -1) cur = at2;
+      }
+    }
+    const last = segs[segs.length - 1];
+    if (last && last.face === cur) last.text += c.text;
+    else segs.push({ text: c.text, face: cur });
+  }
+  return segs;
+}
+function fillNotice(uses) {
+  const seen = /* @__PURE__ */ new Set();
+  const list4 = uses.filter((u) => {
+    const key2 = `${u.label}\0${u.family}`;
+    if (seen.has(key2)) return false;
+    seen.add(key2);
+    return true;
+  });
+  if (!list4.length) return null;
+  const clause = (u, first) => {
+    if (u.label === "Latin") return first ? `Some Latin letters are drawn with ${u.family}` : `some Latin letters with ${u.family}`;
+    return first ? `${u.label} text is drawn with ${u.family}` : `${u.label} text with ${u.family}`;
+  };
+  const parts = list4.map((u, i) => clause(u, i === 0));
+  const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return `${joined}, because this design system's fonts do not have those letters.`;
+}
+function packVariations(pack, weight) {
+  const [lo, hi] = pack.weight.split(/\s+/).map(Number);
+  const w = Number.isFinite(weight) && weight > 0 ? weight : 400;
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [`wght=${w}`];
+  return [`wght=${Math.min(hi, Math.max(lo, w))}`];
+}
+var HAN_FORMS, IDEOGRAPHS_FROM, IDEOGRAPHS_TO, QUIET, SPACE3, isQuiet, coversAll, rangesOf, inRanges, CJK_SCRIPTS, KANA, HANGUL, HAN2;
+var init_fallback_fonts = __esm({
+  "packages/node-shell/src/fallback-fonts.ts"() {
+    "use strict";
+    init_emoji_segment();
+    init_text_unicode();
+    init_font_faces();
+    HAN_FORMS = ["zh-Hans", "zh-Hant", "ja", "ko"];
+    IDEOGRAPHS_FROM = 19968;
+    IDEOGRAPHS_TO = 40959;
+    QUIET = /^[\p{Cc}\p{Z}\p{Default_Ignorable_Code_Point}]$/u;
+    SPACE3 = new RegExp("^\\p{Zs}$", "u");
+    isQuiet = (cp) => QUIET.test(String.fromCodePoint(cp));
+    coversAll = (cover, cps) => cps.every((cp) => cover.has(cp));
+    rangesOf = /* @__PURE__ */ new Map();
+    inRanges = (list4, cp) => {
+      let lo = 0, hi = list4.length - 1;
+      while (lo <= hi) {
+        const mid3 = lo + hi >> 1;
+        const [a, b] = list4[mid3];
+        if (cp < a) hi = mid3 - 1;
+        else if (cp > b) lo = mid3 + 1;
+        else return true;
+      }
+      return false;
+    };
+    CJK_SCRIPTS = /* @__PURE__ */ new Set(["Hani", "Hira", "Kana", "Hang", "Bopo"]);
+    KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}]$/u;
+    HANGUL = new RegExp("^\\p{Script=Hangul}$", "u");
+    HAN2 = new RegExp("^\\p{Script=Han}$", "u");
+  }
+});
+
 // packages/node-shell/src/export-route.ts
 var export_route_exports = {};
 __export(export_route_exports, {
@@ -190220,10 +190766,10 @@ var init_pdf_active_content = __esm({
 // packages/node-shell/src/rebrand-project-store.ts
 import { mkdir as mkdir2, readFile as readFile8, readdir, rename as rename2, rm, stat, writeFile as writeFile2 } from "node:fs/promises";
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { dirname as dirname5, join as join13 } from "node:path";
+import { dirname as dirname5, join as join14 } from "node:path";
 async function writeAtomic(fs, path, data) {
   const dir = dirname5(path);
-  const temp = join13(dir, `${TEMP_PREFIX}${randomUUID2()}`);
+  const temp = join14(dir, `${TEMP_PREFIX}${randomUUID2()}`);
   await fs.mkdir(dir, { recursive: true });
   try {
     await fs.writeFile(temp, data);
@@ -190281,7 +190827,7 @@ __export(content_inventory_exports, {
 });
 import { createHash as createHash10 } from "node:crypto";
 import { readFile as readFile9, stat as stat2 } from "node:fs/promises";
-import { join as join14 } from "node:path";
+import { join as join15 } from "node:path";
 async function inventoryXmlParser() {
   if (parser) return parser;
   let JSDOM2;
@@ -190441,7 +190987,7 @@ async function readContentInventory(input) {
     const drawn3 = await drawThumbnails(source, media, warnings2, input.signal);
     thumbnails = drawn3.map((thumb, position) => {
       if (!thumb) return void 0;
-      const path = join14(input.mediaDir, mediaFileName(sha256Hex4(thumb.bytes), "image/png"));
+      const path = join15(input.mediaDir, mediaFileName(sha256Hex4(thumb.bytes), "image/png"));
       planned.push({ ref: `thumbnail/${position + 1}`, path, bytes: thumb.bytes });
       return { file: path, width: thumb.width, height: thumb.height };
     });
@@ -190456,7 +191002,7 @@ async function readContentInventory(input) {
       entry2.height = size.height;
     }
     if (input.mediaDir) {
-      const path = join14(input.mediaDir, mediaFileName(sha2563, item2.mime));
+      const path = join15(input.mediaDir, mediaFileName(sha2563, item2.mime));
       entry2.file = path;
       planned.push({ ref: ref2, path, bytes: item2.bytes });
     }
@@ -190568,7 +191114,7 @@ __export(design_lolly_exports, {
 });
 import { createHash as createHash11 } from "node:crypto";
 import { readdir as readdir2, readFile as readFile10 } from "node:fs/promises";
-import { join as join15 } from "node:path";
+import { join as join16 } from "node:path";
 function mediaHashPrefixOfKey(key2) {
   if (/^(https?|data|blob):/i.test(key2)) return null;
   const m2 = HASH_KEY_RE.exec(key2);
@@ -190705,7 +191251,7 @@ async function folderIndex(dir) {
   const out = /* @__PURE__ */ new Map();
   for (const name of names.sort()) {
     const m2 = /^([0-9a-f]{64})\.[A-Za-z0-9]+$/.exec(name);
-    if (m2 && !out.has(m2[1])) out.set(m2[1], join15(dir, name));
+    if (m2 && !out.has(m2[1])) out.set(m2[1], join16(dir, name));
   }
   return out;
 }
@@ -191405,8 +191951,8 @@ var jxl_exports = {};
 __export(jxl_exports, {
   runJxl: () => runJxl
 });
-import { existsSync as existsSync11 } from "node:fs";
-import { join as join16, dirname as dirname6 } from "node:path";
+import { existsSync as existsSync12 } from "node:fs";
+import { join as join17, dirname as dirname6 } from "node:path";
 import { fileURLToPath as fileURLToPath7 } from "node:url";
 import { Worker as Worker3 } from "node:worker_threads";
 function runJxl(request3, signal) {
@@ -191429,11 +191975,11 @@ function runJxl(request3, signal) {
 }
 function workerPath() {
   const adjacent = fileURLToPath7(new URL("../wasm/jxl/vendor/worker.mjs", import.meta.url));
-  if (existsSync11(adjacent)) return adjacent;
+  if (existsSync12(adjacent)) return adjacent;
   let dir = dirname6(fileURLToPath7(import.meta.url));
   for (; ; ) {
-    const candidate = join16(dir, "packages/node-shell/wasm/jxl/vendor/worker.mjs");
-    if (existsSync11(candidate)) return candidate;
+    const candidate = join17(dir, "packages/node-shell/wasm/jxl/vendor/worker.mjs");
+    if (existsSync12(candidate)) return candidate;
     const parent = dirname6(dir);
     if (parent === dir) break;
     dir = parent;
@@ -192475,552 +193021,6 @@ var init_pdf2 = __esm({
   }
 });
 
-// packages/node-shell/src/font-faces.ts
-function parseFontFamilies(css2) {
-  const out = [];
-  let cur = "";
-  let quote2 = "";
-  for (const ch of String(css2 ?? "")) {
-    if (quote2) {
-      if (ch === quote2) quote2 = "";
-      else cur += ch;
-    } else if (ch === '"' || ch === "'") {
-      quote2 = ch;
-    } else if (ch === ",") {
-      out.push(cur.trim());
-      cur = "";
-    } else cur += ch;
-  }
-  out.push(cur.trim());
-  return out.filter(Boolean);
-}
-function parseUnicodeRange(spec) {
-  const out = [];
-  for (const raw of String(spec ?? "").split(",")) {
-    const t = raw.trim();
-    if (!/^u\+/i.test(t)) continue;
-    const body = t.slice(2);
-    if (body.includes("?")) {
-      const lo2 = parseInt(body.replace(/\?/g, "0"), 16);
-      const hi2 = parseInt(body.replace(/\?/g, "F"), 16);
-      if (Number.isFinite(lo2) && Number.isFinite(hi2)) out.push([lo2, hi2]);
-      continue;
-    }
-    const [a, b] = body.split("-");
-    const lo = parseInt(a ?? "", 16);
-    const hi = b == null ? lo : parseInt(b, 16);
-    if (Number.isFinite(lo) && Number.isFinite(hi)) out.push([lo, hi]);
-  }
-  return out;
-}
-function coverageCount(ranges2, text14) {
-  let n7 = 0;
-  for (const ch of text14) {
-    if (/\s/.test(ch)) continue;
-    const cp = ch.codePointAt(0);
-    if (!ranges2.length || ranges2.some(([lo, hi]) => cp >= lo && cp <= hi)) n7++;
-  }
-  return n7;
-}
-function pickFaces(faces2, style, text14) {
-  const italic = style.fontStyle === "italic" || style.fontStyle === "oblique";
-  const weight = parseInt(style.fontWeight ?? "", 10) || 400;
-  const slantOk = faces2.filter((f) => f.style === "italic" === italic);
-  if (!slantOk.length) return [];
-  const variable = slantOk.filter((f) => weightRange(f.weight));
-  let candidates2;
-  if (variable.length) {
-    candidates2 = variable.map((f) => {
-      const [lo, hi] = weightRange(f.weight);
-      return { face: f, variations: [`wght=${Math.min(hi, Math.max(lo, weight))}`] };
-    });
-  } else {
-    const nearest3 = slantOk.reduce((a, b) => Math.abs(parseInt(b.weight, 10) - weight) < Math.abs(parseInt(a.weight, 10) - weight) ? b : a);
-    candidates2 = slantOk.filter((f) => f.weight === nearest3.weight).map((face) => ({ face }));
-  }
-  return candidates2.map((c) => ({ ...c, n: coverageCount(parseUnicodeRange(c.face.unicodeRange), text14) })).filter((c) => c.n > 0).sort((a, b) => b.n - a.n).map(({ n: _n, ...c }) => c);
-}
-function parseFontFaceCss(css2, baseUrl) {
-  const out = [];
-  const text14 = css2.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const m2 of text14.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
-    const body = m2[1];
-    const prop4 = (name) => {
-      const r5 = new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]*)`, "i").exec(body);
-      return r5 ? r5[1].trim() : "";
-    };
-    const family = prop4("font-family").replace(/^["']|["']$/g, "").trim();
-    if (!family) continue;
-    const urls = [];
-    for (const u of prop4("src").matchAll(/url\(\s*(["']?)([^)"']+)\1\s*\)/g)) {
-      try {
-        urls.push(new URL(u[2].trim(), baseUrl).href);
-      } catch {
-      }
-    }
-    if (!urls.length) continue;
-    out.push({
-      family,
-      urls,
-      weight: normaliseWeight(prop4("font-weight") || "400"),
-      style: (prop4("font-style") || "normal").split(/\s+/)[0].toLowerCase(),
-      unicodeRange: prop4("unicode-range")
-    });
-  }
-  return out;
-}
-function normaliseWeight(weight) {
-  const w = weight.trim().toLowerCase();
-  if (w === "normal") return "400";
-  if (w === "bold") return "700";
-  const parts = w.split(/\s+/).map((p) => p === "normal" ? "400" : p === "bold" ? "700" : p);
-  return parts.length === 2 && parts[0] === parts[1] ? parts[0] : parts.join(" ");
-}
-var weightRange;
-var init_font_faces = __esm({
-  "packages/node-shell/src/font-faces.ts"() {
-    "use strict";
-    weightRange = (weight) => {
-      const parts = weight.trim().split(/\s+/).map(Number);
-      return parts.length === 2 && parts.every(Number.isFinite) ? [parts[0], parts[1]] : null;
-    };
-  }
-});
-
-// packages/node-shell/src/text-report-facts.ts
-function rememberTextFaces(result, used) {
-  faces.set(result, [...used].sort((a, b) => a - b));
-  return result;
-}
-function shapedTextFaces(result) {
-  return faces.get(result) ?? [0];
-}
-var faces;
-var init_text_report_facts = __esm({
-  "packages/node-shell/src/text-report-facts.ts"() {
-    "use strict";
-    faces = /* @__PURE__ */ new WeakMap();
-  }
-});
-
-// packages/node-shell/src/text-report-emission.ts
-var text_report_emission_exports = {};
-__export(text_report_emission_exports, {
-  fontStandInOf: () => fontStandInOf,
-  recordTextEmission: () => recordTextEmission,
-  reportWithStandIns: () => reportWithStandIns
-});
-function fontStandInOf(font) {
-  return font && "standIn" in font && typeof font.standIn === "string" ? font.standIn : void 0;
-}
-function recordTextEmission(sink, stack, how, font, shaped) {
-  if (!sink) return;
-  const asked = parseFontFamilies(stack)[0] ?? "sans-serif";
-  const resolved2 = font?.face?.family ?? asked;
-  const drawnBy = how === "live" ? void 0 : font?.standIn;
-  const primary = drawnBy ?? resolved2;
-  const standIn = !!drawnBy && resolved2.toLowerCase() === asked.toLowerCase();
-  const indices = shaped ? shapedTextFaces(shaped) : [0];
-  const used = /* @__PURE__ */ new Map();
-  for (const index2 of indices) {
-    const drawn3 = index2 === 0 ? primary : font?.fallbacks?.[index2 - 1]?.face?.family ?? primary;
-    if (!used.has(drawn3)) used.set(drawn3, index2);
-  }
-  for (const [drawn3, index2] of used) {
-    if (standIn && index2 === 0) {
-      sink.add({ asked, drawn: drawn3, how });
-      continue;
-    }
-    const different = asked.toLowerCase() !== drawn3.toLowerCase();
-    const why = different ? font?.reportWhy ?? (index2 > 0 && (standIn || primary.toLowerCase() === asked.toLowerCase()) ? "no-glyph" : "no-file") : font?.reportWhy;
-    sink.add({ asked, drawn: drawn3, how: different ? "stand-in" : how, ...why ? { why } : {} });
-  }
-}
-async function reportWithStandIns(report4, text14) {
-  if (!text14?.fontUrl) return report4;
-  const found = /* @__PURE__ */ new Map();
-  for (const f of report4.faces) {
-    const key2 = f.asked.toLowerCase();
-    if (f.how === "stand-in" || key2 !== f.drawn.toLowerCase() || found.has(key2)) continue;
-    const font = await text14.fontUrl(f.asked) ?? await text14.fontUrl(f.asked, { italic: true });
-    found.set(key2, fontStandInOf(font) ?? "");
-  }
-  return [...found.values()].some(Boolean) ? textReportWithStandIns(report4, (family) => found.get(family.toLowerCase()) || void 0) : report4;
-}
-var init_text_report_emission = __esm({
-  "packages/node-shell/src/text-report-emission.ts"() {
-    "use strict";
-    init_src2();
-    init_font_faces();
-    init_text_report_facts();
-  }
-});
-
-// packages/node-shell/src/text-bidi.ts
-function isAscii(text14) {
-  for (let i = 0; i < text14.length; i++) if (text14.charCodeAt(i) > 127) return false;
-  return true;
-}
-function hasRtlText(text14) {
-  if (isAscii(text14)) return false;
-  for (const char of text14) if (RTL_CLASSES.has(textBidiClass(char.codePointAt(0)))) return true;
-  return false;
-}
-function firstStrongDirection(text14) {
-  if (isAscii(text14)) return "ltr";
-  for (const char of text14) {
-    const cls = textBidiClass(char.codePointAt(0));
-    if (cls === "R" || cls === "AL") return "rtl";
-    if (cls === "L") return "ltr";
-  }
-  return "ltr";
-}
-function scriptsOf(text14) {
-  const out = /* @__PURE__ */ new Set();
-  for (const char of text14) {
-    const script = textScript(char.codePointAt(0));
-    if (script !== "Zyyy" && script !== "Zinh" && script !== "Zzzz") out.add(script);
-  }
-  return [...out];
-}
-function mixesComplexScript(text14) {
-  if (isAscii(text14)) return false;
-  const scripts = textScriptRuns(text14).map((run4) => run4.script).filter((script) => script !== "Zyyy" && script !== "Zinh" && script !== "Zzzz");
-  return scripts.length > 1 && scripts.some((script) => !SIMPLE_SCRIPTS.has(script));
-}
-function orderedRuns(text14, direction2) {
-  if (direction2 !== "rtl" && !hasRtlText(text14) && !mixesComplexScript(text14)) return null;
-  try {
-    const paragraph = analyzeTextBidi(text14, direction2 ?? "auto");
-    const scripts = textScriptRuns(text14);
-    const out = [];
-    for (const level2 of reorderTextRuns(textLineLevels(paragraph, { start: 0, end: text14.length }))) {
-      const rtl = level2.level % 2 === 1;
-      const parts = scripts.filter((run4) => run4.start < level2.end && run4.end > level2.start).map((run4) => ({ start: Math.max(run4.start, level2.start), end: Math.min(run4.end, level2.end), rtl, script: run4.script }));
-      out.push(...rtl ? parts.reverse() : parts);
-    }
-    return out;
-  } catch {
-    return null;
-  }
-}
-function shapingSegments(text14, direction2, faces2) {
-  const ordered = orderedRuns(text14, direction2);
-  if (!ordered) {
-    let at2 = 0;
-    return faces2(text14).map((seg7) => {
-      const start = at2;
-      at2 += seg7.text.length;
-      return { ...seg7, start };
-    });
-  }
-  const out = [];
-  for (const run4 of ordered) {
-    let at2 = run4.start;
-    const parts = faces2(text14.slice(run4.start, run4.end)).map((seg7) => {
-      const start = at2;
-      at2 += seg7.text.length;
-      return { ...seg7, start, rtl: run4.rtl, script: run4.script };
-    });
-    out.push(...run4.rtl ? parts.reverse() : parts);
-  }
-  return out;
-}
-var RTL_CLASSES, SIMPLE_SCRIPTS;
-var init_text_bidi = __esm({
-  "packages/node-shell/src/text-bidi.ts"() {
-    "use strict";
-    init_text_unicode();
-    RTL_CLASSES = /* @__PURE__ */ new Set(["R", "AL", "RLE", "RLO", "RLI"]);
-    SIMPLE_SCRIPTS = /* @__PURE__ */ new Set(["Latn", "Grek", "Cyrl", "Armn", "Geor", "Ethi", "Cher", "Cans", "Copt", "Ogam", "Runr", "Yiii", "Hani", "Hira", "Kana", "Hang", "Bopo", "Zyyy", "Zinh", "Zzzz"]);
-  }
-});
-
-// packages/node-shell/src/fallback-fonts.ts
-function fromBase64(text14) {
-  const ALPHABET2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const clean2 = text14.replace(/=+$/, "");
-  if (/[^A-Za-z0-9+/]/.test(clean2)) return null;
-  const out = new Uint8Array(Math.floor(clean2.length * 6 / 8));
-  let acc = 0, bits = 0, at2 = 0;
-  for (const ch of clean2) {
-    acc = acc << 6 | ALPHABET2.indexOf(ch);
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      out[at2++] = acc >> bits & 255;
-    }
-  }
-  return out;
-}
-function ideographsOf(meta) {
-  const raw = meta.ideographs;
-  if (raw?.range !== "U+4E00-9FFF" || typeof raw.bits !== "string") return void 0;
-  const bits = fromBase64(raw.bits);
-  return bits && bits.length * 8 >= IDEOGRAPHS_TO - IDEOGRAPHS_FROM + 1 ? bits : void 0;
-}
-function fallbackPacksFrom(entries) {
-  const out = [];
-  for (const raw of entries) {
-    const entry2 = raw;
-    const meta = entry2?.meta?.fallbackFont;
-    const format = entry2?.formats?.[0];
-    if (!meta || typeof entry2.id !== "string" || typeof entry2.version !== "string" || typeof format?.url !== "string") continue;
-    const { family, label: label6, scripts, style, weight, claims, covers: covers4, han } = meta;
-    if (typeof family !== "string" || typeof label6 !== "string" || !Array.isArray(scripts) || typeof claims !== "string" || typeof covers4 !== "string") continue;
-    const ideographs = ideographsOf(meta);
-    if (han !== void 0 && (typeof han !== "string" || !HAN_FORMS.includes(han) || !ideographs)) continue;
-    out.push({
-      id: entry2.id,
-      version: entry2.version,
-      family,
-      label: label6,
-      scripts: scripts.filter((s) => typeof s === "string"),
-      style: style === "italic" ? "italic" : "normal",
-      weight: typeof weight === "string" ? weight : "400",
-      claims,
-      covers: covers4,
-      url: format.url,
-      format: typeof format.format === "string" ? format.format : "woff2",
-      ...typeof format.checksum === "string" ? { checksum: format.checksum } : {},
-      ...typeof format.size === "number" ? { size: format.size } : {},
-      ...typeof han === "string" ? { han } : {},
-      ...ideographs ? { ideographs } : {}
-    });
-  }
-  return out;
-}
-function drawn2(cluster2) {
-  const out = [];
-  for (const ch of cluster2) {
-    const cp = ch.codePointAt(0);
-    if (!isQuiet(cp)) out.push(cp);
-  }
-  return out;
-}
-function clusters(text14) {
-  try {
-    return emojiGraphemes(text14).map(({ text: t, start }) => ({ text: t, start }));
-  } catch {
-    const out = [];
-    let at2 = 0;
-    for (const ch of text14) {
-      out.push({ text: ch, start: at2 });
-      at2 += ch.length;
-    }
-    return out;
-  }
-}
-function uncoveredClusters(text14, faces2) {
-  let anyMissing = false;
-  for (const ch of text14) {
-    const cp = ch.codePointAt(0);
-    if (!isQuiet(cp) && !faces2.some((f) => f.has(cp))) {
-      anyMissing = true;
-      break;
-    }
-  }
-  const out = [];
-  const pending6 = [];
-  for (const c of clusters(text14)) {
-    const cps = drawn2(c.text);
-    if (!cps.length) continue;
-    if (!anyMissing && cps.length === 1) continue;
-    if (!faces2.some((f) => coversAll(f, cps))) pending6.push(c);
-  }
-  if (!pending6.length) return out;
-  const runs2 = textScriptRuns(text14);
-  for (const c of pending6) {
-    const run4 = runs2.find((r5) => c.start >= r5.start && c.start < r5.end);
-    out.push({ ...c, script: run4?.script ?? "Zyyy" });
-  }
-  return out;
-}
-function ranges(spec) {
-  let hit = rangesOf.get(spec);
-  if (!hit) {
-    hit = parseUnicodeRange(spec);
-    rangesOf.set(spec, hit);
-  }
-  return hit;
-}
-function mapsPoint(pack, list4, cp) {
-  if (pack.ideographs && cp >= IDEOGRAPHS_FROM && cp <= IDEOGRAPHS_TO) {
-    const i = cp - IDEOGRAPHS_FROM;
-    return (pack.ideographs[i >> 3] >> (i & 7) & 1) === 1;
-  }
-  return inRanges(list4, cp);
-}
-function packCovers(pack, cps) {
-  const list4 = ranges(pack.covers);
-  return cps.every((cp) => mapsPoint(pack, list4, cp));
-}
-function hanFormOfLang(lang) {
-  if (!lang) return null;
-  const [primary, ...rest2] = lang.trim().toLowerCase().replace(/_/g, "-").split("-");
-  if (primary === "ja") return "ja";
-  if (primary === "ko") return "ko";
-  if (primary !== "zh" && primary !== "cmn" && primary !== "yue") return null;
-  if (rest2.includes("hant")) return "zh-Hant";
-  if (rest2.includes("hans")) return "zh-Hans";
-  if (primary === "yue" || rest2.some((r5) => r5 === "tw" || r5 === "hk" || r5 === "mo" || r5 === "yue")) return "zh-Hant";
-  return "zh-Hans";
-}
-function hanEvidence(text14, packs) {
-  const out = { first: null, kana: false, hangul: false, traditional: false, simplified: false };
-  const sc = packs.find((p) => p.han === "zh-Hans");
-  const tc = packs.find((p) => p.han === "zh-Hant");
-  for (const ch of text14) {
-    const cp = ch.codePointAt(0);
-    if (cp < 4352) continue;
-    if (KANA.test(ch)) {
-      out.kana = true;
-      out.first ??= "ja";
-    } else if (HANGUL.test(ch)) {
-      out.hangul = true;
-      out.first ??= "ko";
-    } else if (sc && tc && HAN2.test(ch)) {
-      const s = packCovers(sc, [cp]), t = packCovers(tc, [cp]);
-      if (t && !s) out.traditional = true;
-      else if (s && !t) out.simplified = true;
-    }
-  }
-  return out;
-}
-function hanForms(ctx, packs) {
-  const run4 = hanEvidence(ctx?.text ?? "", packs);
-  const doc = ctx?.document;
-  const traditional = run4.traditional && !run4.simplified || !run4.simplified && Boolean(doc?.traditional) && !doc?.simplified;
-  const first = hanFormOfLang(ctx?.lang) ?? run4.first ?? (doc && doc.kana !== doc.hangul ? doc.kana ? "ja" : "ko" : null) ?? (traditional ? "zh-Hant" : "zh-Hans");
-  const forms = [first];
-  const letters3 = run4.first === "ko" ? ["ko", "ja"] : ["ja", "ko"];
-  for (const form of letters3) if (form !== first && (form === "ja" ? run4.kana : run4.hangul)) forms.push(form);
-  return forms;
-}
-function runLang(el) {
-  for (let e = el; e; e = e.parentElement) {
-    if (e === e.ownerDocument?.documentElement) return null;
-    const lang = e.getAttribute("lang") ?? e.getAttributeNS?.("http://www.w3.org/XML/1998/namespace", "lang") ?? null;
-    if (lang !== null) return lang;
-  }
-  return null;
-}
-function choosePacks(found, packs, italic, han = ["zh-Hans"]) {
-  const chosen = [];
-  const unfilled = [];
-  const styled = (list4) => {
-    if (!italic) return list4.filter((p) => p.style === "normal");
-    const out = [];
-    for (const p of list4) {
-      if (p.style === "italic") {
-        out.push(p);
-        continue;
-      }
-      const twin = list4.some((q) => q.style === "italic" && q.scripts.join() === p.scripts.join());
-      if (!twin) out.push(p);
-    }
-    return out;
-  };
-  const usable = styled(packs);
-  const plain = usable.filter((p) => !p.han);
-  const [primary, ...others] = han.map((form) => usable.find((p) => p.han === form)).filter((p) => Boolean(p));
-  const withPrimary = primary ? [...plain, primary] : plain;
-  const lacking = primary ? found.filter((c) => CJK_SCRIPTS.has(c.script) && drawn2(c.text).some((cp) => HAN2.test(String.fromCodePoint(cp))) && !packCovers(primary, drawn2(c.text))) : [];
-  const secondary = others.filter((p) => !lacking.some((c) => packCovers(p, drawn2(c.text))));
-  for (const c of found) {
-    const cps = drawn2(c.text);
-    const cjk = CJK_SCRIPTS.has(c.script);
-    const candidates2 = cjk ? withPrimary : plain;
-    const own5 = candidates2.filter((p) => p.scripts.includes(c.script) && packCovers(p, cps));
-    let pack = own5[0] ?? candidates2.find((p) => packCovers(p, cps));
-    if (!pack && cjk && !cps.some((cp) => HAN2.test(String.fromCodePoint(cp)))) pack = secondary.find((p) => packCovers(p, cps));
-    if (!pack) {
-      unfilled.push(c);
-      continue;
-    }
-    if (!chosen.includes(pack)) chosen.push(pack);
-  }
-  const later = (p) => others.includes(p);
-  return { packs: [...chosen.filter((p) => !later(p)), ...chosen.filter(later)], unfilled };
-}
-function fillSegments(text14, chain2) {
-  const segs = [];
-  let cur = 0;
-  for (const c of clusters(text14)) {
-    const cps = drawn2(c.text);
-    if (cps.length) {
-      let at2 = chain2.findIndex((f) => coversAll(f.unicodes, cps));
-      if (at2 === -1) at2 = chain2.findIndex((f) => f.unicodes.has(cps[0]));
-      if (at2 !== -1) cur = at2;
-    } else {
-      const spaces = [...c.text].map((ch) => ch.codePointAt(0)).filter((cp) => SPACE3.test(String.fromCodePoint(cp)));
-      if (spaces.length) {
-        const at2 = chain2.findIndex((f) => coversAll(f.unicodes, spaces));
-        if (at2 !== -1) cur = at2;
-      }
-    }
-    const last = segs[segs.length - 1];
-    if (last && last.face === cur) last.text += c.text;
-    else segs.push({ text: c.text, face: cur });
-  }
-  return segs;
-}
-function fillNotice(uses) {
-  const seen = /* @__PURE__ */ new Set();
-  const list4 = uses.filter((u) => {
-    const key2 = `${u.label}\0${u.family}`;
-    if (seen.has(key2)) return false;
-    seen.add(key2);
-    return true;
-  });
-  if (!list4.length) return null;
-  const clause = (u, first) => {
-    if (u.label === "Latin") return first ? `Some Latin letters are drawn with ${u.family}` : `some Latin letters with ${u.family}`;
-    return first ? `${u.label} text is drawn with ${u.family}` : `${u.label} text with ${u.family}`;
-  };
-  const parts = list4.map((u, i) => clause(u, i === 0));
-  const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-  return `${joined}, because this design system's fonts do not have those letters.`;
-}
-function packVariations(pack, weight) {
-  const [lo, hi] = pack.weight.split(/\s+/).map(Number);
-  const w = Number.isFinite(weight) && weight > 0 ? weight : 400;
-  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return [`wght=${w}`];
-  return [`wght=${Math.min(hi, Math.max(lo, w))}`];
-}
-var HAN_FORMS, IDEOGRAPHS_FROM, IDEOGRAPHS_TO, QUIET, SPACE3, isQuiet, coversAll, rangesOf, inRanges, CJK_SCRIPTS, KANA, HANGUL, HAN2;
-var init_fallback_fonts = __esm({
-  "packages/node-shell/src/fallback-fonts.ts"() {
-    "use strict";
-    init_emoji_segment();
-    init_text_unicode();
-    init_font_faces();
-    HAN_FORMS = ["zh-Hans", "zh-Hant", "ja", "ko"];
-    IDEOGRAPHS_FROM = 19968;
-    IDEOGRAPHS_TO = 40959;
-    QUIET = /^[\p{Cc}\p{Z}\p{Default_Ignorable_Code_Point}]$/u;
-    SPACE3 = new RegExp("^\\p{Zs}$", "u");
-    isQuiet = (cp) => QUIET.test(String.fromCodePoint(cp));
-    coversAll = (cover, cps) => cps.every((cp) => cover.has(cp));
-    rangesOf = /* @__PURE__ */ new Map();
-    inRanges = (list4, cp) => {
-      let lo = 0, hi = list4.length - 1;
-      while (lo <= hi) {
-        const mid3 = lo + hi >> 1;
-        const [a, b] = list4[mid3];
-        if (cp < a) hi = mid3 - 1;
-        else if (cp > b) lo = mid3 + 1;
-        else return true;
-      }
-      return false;
-    };
-    CJK_SCRIPTS = /* @__PURE__ */ new Set(["Hani", "Hira", "Kana", "Hang", "Bopo"]);
-    KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}]$/u;
-    HANGUL = new RegExp("^\\p{Script=Hangul}$", "u");
-    HAN2 = new RegExp("^\\p{Script=Han}$", "u");
-  }
-});
-
 // engine/src/text-composition-cache.ts
 function createTextCompositionCache() {
   const entries = /* @__PURE__ */ new Map();
@@ -193165,17 +193165,17 @@ function textOutlinePixels(glyph, x, y, scale) {
     path += command;
     for (let i = 0; i + 1 < points.length; i += 2) {
       if (i) path += " ";
-      path += `${round10((points[i] + x) * scale)},${round10(-(points[i + 1] + y) * scale)}`;
+      path += `${round11((points[i] + x) * scale)},${round11(-(points[i + 1] + y) * scale)}`;
     }
   }
   return path;
 }
-var compiled2, round10;
+var compiled2, round11;
 var init_text_outline = __esm({
   "packages/node-shell/src/text-outline.ts"() {
     "use strict";
     compiled2 = /* @__PURE__ */ new WeakMap();
-    round10 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round11 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -193291,7 +193291,7 @@ function shapeTextRun(hb, font, options2) {
   const clusters2 = logical.map((piece, index2) => {
     const end = logical[index2 + 1]?.start ?? text14.length;
     const stops = boundaries.slice(boundaryIndex2.get(piece.start), boundaryIndex2.get(end) + 1);
-    const advance = round11(piece.advance), x = round11(piece.x);
+    const advance = round13(piece.advance), x = round13(piece.x);
     let interior = [];
     if (piece.glyphs.length === 1 && stops.length > 2) {
       const glyph = piece.glyphs[0];
@@ -193306,7 +193306,7 @@ function shapeTextRun(hb, font, options2) {
       x,
       advance,
       d: piece.d,
-      carets: stops.map((offset, i) => ({ offset: start + offset, x: round11(x + positions[i]) }))
+      carets: stops.map((offset, i) => ({ offset: start + offset, x: round13(x + positions[i]) }))
     };
   });
   const extents = font.hExtents();
@@ -193319,15 +193319,15 @@ function shapeTextRun(hb, font, options2) {
     language,
     font: structuredClone(identity2),
     size,
-    advance: round11(pen),
-    ascent: round11(extents.ascender * scale),
-    descent: round11(-extents.descender * scale),
-    lineGap: round11(extents.lineGap * scale),
+    advance: round13(pen),
+    ascent: round13(extents.ascender * scale),
+    descent: round13(-extents.descender * scale),
+    lineGap: round13(extents.lineGap * scale),
     clusters: clusters2,
     missing: logical.flatMap((piece, i) => piece.missing ? [{ start: start + piece.start, end: start + (logical[i + 1]?.start ?? text14.length) }] : [])
   };
 }
-var glyphs, round11;
+var glyphs, round13;
 var init_text_shape = __esm({
   "packages/node-shell/src/text-shape.ts"() {
     "use strict";
@@ -193335,7 +193335,7 @@ var init_text_shape = __esm({
     init_text_outline();
     init_text_glyphs();
     glyphs = createGlyphCache();
-    round11 = (n7) => Math.round(n7 * 1e4) / 1e4;
+    round13 = (n7) => Math.round(n7 * 1e4) / 1e4;
   }
 });
 
@@ -193495,8 +193495,8 @@ __export(text_exports, {
   nodeStrikeMetrics: () => nodeStrikeMetrics
 });
 import { readFile as readFile12, readdir as readdir3 } from "node:fs/promises";
-import { existsSync as existsSync12 } from "node:fs";
-import { join as join18 } from "node:path";
+import { existsSync as existsSync13 } from "node:fs";
+import { join as join19 } from "node:path";
 import { fileURLToPath as fileURLToPath8 } from "node:url";
 async function loadHarfBuzz() {
   if (!_hb) _hb = await import("harfbuzzjs");
@@ -193521,12 +193521,12 @@ async function loadFontBytes(fontUrl, repoRoot2) {
     filePath = fileURLToPath8(fontUrl);
   } else if (fontUrl.startsWith("/")) {
     const roots2 = rootsFor3(repoRoot2);
-    filePath = (roots2 ? contentUrlFile(fontUrl, roots2) : null) ?? join18(repoRoot2, fontUrl.slice(1));
-    if (!existsSync12(filePath) && fontUrl.startsWith("/fonts/")) {
-      filePath = join18(repoRoot2, "shells", "web", "public", fontUrl.slice(1));
+    filePath = (roots2 ? contentUrlFile(fontUrl, roots2) : null) ?? join19(repoRoot2, fontUrl.slice(1));
+    if (!existsSync13(filePath) && fontUrl.startsWith("/fonts/")) {
+      filePath = join19(repoRoot2, "shells", "web", "public", fontUrl.slice(1));
     }
   } else {
-    filePath = join18(repoRoot2, fontUrl);
+    filePath = join19(repoRoot2, fontUrl);
   }
   return new Uint8Array(await readFile12(filePath));
 }
@@ -193619,7 +193619,7 @@ function fontDirs2(root3) {
   const roots2 = rootsFor3(root3);
   const dirs = [];
   if (roots2) dirs.push({ abs: catalogFile("fonts/ttf", roots2), url: "/catalog/fonts/ttf/" });
-  dirs.push({ abs: join18(root3, "shells", "web", "public", "fonts"), url: "/fonts/" });
+  dirs.push({ abs: join19(root3, "shells", "web", "public", "fonts"), url: "/fonts/" });
   return dirs;
 }
 function parseFontStem(stem2) {
@@ -193647,7 +193647,7 @@ function scanDiskFaces(repoRoot2) {
       const faces2 = [];
       for (const dir of fontDirs2(repoRoot2)) {
         const abs = dir.abs;
-        if (!existsSync12(abs)) continue;
+        if (!existsSync13(abs)) continue;
         let names;
         try {
           names = await readdir3(abs);
@@ -193868,20 +193868,20 @@ var init_text3 = __esm({
 });
 
 // packages/node-shell/src/browsers.ts
-import { join as join21 } from "node:path";
-import { existsSync as existsSync14 } from "node:fs";
+import { join as join22 } from "node:path";
+import { existsSync as existsSync15 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
 function playwrightUserCacheDir(env = process.env, platform = process.platform, home = homedir3()) {
-  if (platform === "darwin") return join21(home, "Library", "Caches", "ms-playwright");
-  if (platform === "win32") return join21(env.LOCALAPPDATA || join21(home, "AppData", "Local"), "ms-playwright");
-  return join21(env.XDG_CACHE_HOME || join21(home, ".cache"), "ms-playwright");
+  if (platform === "darwin") return join22(home, "Library", "Caches", "ms-playwright");
+  if (platform === "win32") return join22(env.LOCALAPPDATA || join22(home, "AppData", "Local"), "ms-playwright");
+  return join22(env.XDG_CACHE_HOME || join22(home, ".cache"), "ms-playwright");
 }
 function resolveBrowsersDir() {
   if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (existsSync14(INSTALL_BROWSERS_DIR)) return INSTALL_BROWSERS_DIR;
-  if (existsSync14(SIBLING_BROWSERS_DIR)) return SIBLING_BROWSERS_DIR;
+  if (existsSync15(INSTALL_BROWSERS_DIR)) return INSTALL_BROWSERS_DIR;
+  if (existsSync15(SIBLING_BROWSERS_DIR)) return SIBLING_BROWSERS_DIR;
   const userCache = playwrightUserCacheDir();
-  if (existsSync14(userCache)) return userCache;
+  if (existsSync15(userCache)) return userCache;
   return INSTALL_BROWSERS_DIR;
 }
 function chromiumLaunchArgs(graphics = "software", platform = process.platform) {
@@ -193931,7 +193931,7 @@ async function getBrowser({ graphics = "software" } = {}) {
 }
 function browserInstalled() {
   if (process.env.LOLLY_BROWSER_CHANNEL || process.env.LOLLY_BROWSER_PATH) return true;
-  return existsSync14(resolveBrowsersDir());
+  return existsSync15(resolveBrowsersDir());
 }
 var INSTALL_BROWSERS_DIR, SIBLING_BROWSERS_DIR, BrowserError, browserPromise;
 var init_browsers = __esm({
@@ -193940,8 +193940,8 @@ var init_browsers = __esm({
     init_repo_root();
     init_webgpu_launch();
     init_canvas_launch();
-    INSTALL_BROWSERS_DIR = join21(repoRoot(), ".browsers");
-    SIBLING_BROWSERS_DIR = join21(repoRoot(), "services", "mcp", ".browsers");
+    INSTALL_BROWSERS_DIR = join22(repoRoot(), ".browsers");
+    SIBLING_BROWSERS_DIR = join22(repoRoot(), "services", "mcp", ".browsers");
     BrowserError = class extends Error {
       code;
       constructor(message2, code) {
@@ -194553,12 +194553,12 @@ __export(pdf_a11y_node_exports, {
   loadPdfA11yKernel: () => loadPdfA11yKernel
 });
 import { readFile as readFile16 } from "node:fs/promises";
-import { join as join22 } from "node:path";
+import { join as join23 } from "node:path";
 async function loadPdfA11yKernel() {
   if (pending4 && (await pending4.catch(() => void 0))?.retired) pending4 = void 0;
   pending4 ??= readFile16(new URL("../wasm/pdf-a11y/pdf-a11y.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile16(join22(repoRoot(), "packages/node-shell/wasm/pdf-a11y/pdf-a11y.wasm"));
+    return readFile16(join23(repoRoot(), "packages/node-shell/wasm/pdf-a11y/pdf-a11y.wasm"));
   }).then((bytes2) => createPdfA11yKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending4 = void 0;
     throw error2;
@@ -194926,7 +194926,7 @@ function inkToRgb(hex4, fallback) {
   const n7 = parseInt(m2[1], 16);
   return [(n7 >> 16 & 255) / 255, (n7 >> 8 & 255) / 255, (n7 & 255) / 255];
 }
-function describe2(findings) {
+function describe3(findings) {
   const kinds2 = new Set(findings.map((f) => f.kind));
   const pages = [...new Set(findings.map((f) => f.page).filter((p) => p > 0))].sort((a, b) => a - b);
   const where = pages.length ? ` on page${pages.length > 1 ? "s" : ""} ${pages.slice(0, 5).join(", ")}${pages.length > 5 ? " and more" : ""}` : "";
@@ -194945,7 +194945,7 @@ async function redactKeepText(kernel, bytes2, opts) {
     ...label6 ? { label: label6, labelColor: inkToRgb(opts.labelColor, [1, 1, 1]) } : {}
   });
   const findings = await checkKeepTextOutput(run4.bytes, bars, fill2);
-  if (findings.length) throw new PdfKeepTextError("refused", describe2(findings));
+  if (findings.length) throw new PdfKeepTextError("refused", describe3(findings));
   const doc = await loadPdfDocument(run4.bytes);
   return { bytes: run4.bytes, pages: doc.getPageCount(), summary: run4.summary };
 }
@@ -199670,7 +199670,7 @@ async function resolveSigningIdentity(input = {}) {
   for (let i = 1; i < parsed.length; i++) {
     if (!await signedBy(parsed[i - 1], parsed[i])) {
       throw new SigningIdentityError(
-        `The certificate chain in ${certSource} does not link: certificate ${i + 1} (${describe3(parsed[i])}) did not issue certificate ${i} (${describe3(parsed[i - 1])}). A chain is ordered leaf first, then each issuer in turn. Concatenate them in that order.`,
+        `The certificate chain in ${certSource} does not link: certificate ${i + 1} (${describe4(parsed[i])}) did not issue certificate ${i} (${describe4(parsed[i - 1])}). A chain is ordered leaf first, then each issuer in turn. Concatenate them in that order.`,
         "SIGN_CHAIN_ORDER"
       );
     }
@@ -199685,7 +199685,7 @@ async function resolveSigningIdentity(input = {}) {
   const last = parsed[parsed.length - 1];
   if (!last.selfSigned) {
     warnings2.push(
-      `the chain in ${certSource} stops at ${describe3(last)}, which is not self-signed, so its issuing root is not included. That verifies only for a recipient who pins exactly that issuer. Append the issuing certificates if you want the chain to reach a root on its own.`
+      `the chain in ${certSource} stops at ${describe4(last)}, which is not self-signed, so its issuing root is not included. That verifies only for a recipient who pins exactly that issuer. Append the issuing certificates if you want the chain to reach a root on its own.`
     );
   }
   return {
@@ -199701,7 +199701,7 @@ async function resolveSigningIdentity(input = {}) {
     warnings: warnings2
   };
 }
-function describe3(c) {
+function describe4(c) {
   return c.subject.commonName || c.subject.organization || "an unnamed certificate";
 }
 function sameBytes4(a, b) {
@@ -204219,6 +204219,111 @@ init_layout_kernel_node();
 init_pack_fonts();
 init_design_brief2();
 
+// packages/node-shell/src/missing-fonts.ts
+init_text_report_emission();
+var DEFAULT_MISSING_FONT_POLICY = "fail";
+function parseMissingFontPolicy(value2) {
+  if (value2 === void 0 || value2 === null) return DEFAULT_MISSING_FONT_POLICY;
+  const v = String(value2).trim().toLowerCase();
+  if (!v) return DEFAULT_MISSING_FONT_POLICY;
+  return v === "fail" || v === "fallback" ? v : null;
+}
+var GENERIC_FAMILY3 = /^(?:serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[\w-]+|-apple-system|blinkmacsystemfont|inherit|initial|unset|revert|revert-layer)$/i;
+function isGenericFontFamily(family) {
+  const name = String(family ?? "").trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+  return !name || name.startsWith("var(") || GENERIC_FAMILY3.test(name);
+}
+function missingFonts(...reports) {
+  const out = /* @__PURE__ */ new Map();
+  for (const report4 of reports) {
+    for (const face of report4?.faces ?? []) {
+      if (face.why !== "no-file" || isGenericFontFamily(face.asked)) continue;
+      const key2 = face.asked.trim().toLowerCase();
+      let entry2 = out.get(key2);
+      if (!entry2) {
+        entry2 = { family: face.asked.trim(), drawnBy: [], how: [], runs: 0 };
+        out.set(key2, entry2);
+      }
+      entry2.runs += face.runs;
+      if (!entry2.how.includes(face.how)) entry2.how.push(face.how);
+      const drawn3 = face.drawn.trim();
+      if (face.how !== "live" && face.how !== "pictured" && drawn3 && drawn3.toLowerCase() !== key2 && !entry2.drawnBy.includes(drawn3)) entry2.drawnBy.push(drawn3);
+    }
+  }
+  return [...out.values()];
+}
+var sameFamily = (value2, key2) => typeof value2 === "string" && value2.split(",")[0].trim().replace(/^(['"])(.*)\1$/, "$2").trim().toLowerCase() === key2;
+function fontLocations(model2, family) {
+  const key2 = family.trim().toLowerCase();
+  const out = [];
+  for (const item2 of model2 ?? []) {
+    if (sameFamily(item2.value, key2)) out.push(`input "${item2.id}"`);
+    if (!Array.isArray(item2.value)) continue;
+    const layers = [];
+    item2.value.forEach((row, index2) => {
+      if (!row || typeof row !== "object") return;
+      const r5 = row;
+      if (!sameFamily(r5.font, key2) && !sameFamily(r5.fontFamily, key2)) return;
+      layers.push(typeof r5.id === "string" && r5.id ? r5.id : String(index2 + 1));
+    });
+    if (layers.length) out.push(`${item2.id === "boxes" ? "layer" : `${item2.id} row`}${layers.length === 1 ? "" : "s"} ${layers.map((l) => `"${l}"`).join(", ")}`);
+  }
+  return out;
+}
+function describe(missing, where) {
+  const one = (m2) => {
+    const at2 = where?.(m2.family) ?? [];
+    return `"${m2.family}"${at2.length ? ` (${at2.join("; ")})` : ""}`;
+  };
+  const parts = missing.map(one);
+  return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+}
+function drawnWords(missing, liveWords) {
+  const drawn3 = [...new Set(missing.flatMap((m2) => m2.drawnBy))];
+  const live2 = missing.some((m2) => m2.how.includes("live"));
+  const pictured2 = missing.some((m2) => m2.how.includes("pictured"));
+  const said = [];
+  if (drawn3.length) said.push(`drawn in ${drawn3.join(", ")}`);
+  if (live2) said.push(liveWords ?? "kept as live text, which each reader's machine draws in its own fonts");
+  if (pictured2) said.push("drawn as a picture of the browser's own text");
+  return said.length ? said.join("; ") : "drawn in another face";
+}
+var PICTURE_LIVE_WORDS = "drawn by the renderer in a face of that name if it has one, or in another face";
+function missingFontFailure(missing, opts) {
+  const plural10 = missing.length > 1;
+  return `${describe(missing, opts.where)} ${plural10 ? "have" : "has"} no font file here, so nothing was written. Add the font file to the design system or the catalog, or pick a font this design system has. To draw ${plural10 ? "those lines" : "the lines"} in another face instead, ${opts.fallbackHint}.`;
+}
+function missingFontWarning(missing, opts = {}) {
+  const plural10 = missing.length > 1;
+  const runs2 = missing.reduce((n7, m2) => n7 + m2.runs, 0);
+  return `${describe(missing, opts.where)} ${plural10 ? "have" : "has"} no font file here. ${runs2} ${runs2 === 1 ? "line was" : "lines were"} ${drawnWords(missing, opts.liveWords)}.`;
+}
+function designLayerFamily(token2, fonts) {
+  const t = typeof token2 === "string" ? token2.trim() : "";
+  if (t === "sans" || t === "") return fonts.brand;
+  if (t === "display") return fonts.display || fonts.brand;
+  if (t === "mono") return fonts.mono || fonts.brand;
+  return t.replace(/[^\w -]/g, "").trim() || fonts.brand;
+}
+async function probeDesignLayerFonts(rows3, fonts, fontUrl, report4) {
+  if (!Array.isArray(rows3)) return;
+  for (const row of rows3) {
+    if (!row || typeof row !== "object") continue;
+    const r5 = row;
+    if (r5.kind !== "text" || r5.textStory || r5.hidden === true || !String(r5.text ?? "").trim()) continue;
+    const family = designLayerFamily(r5.font, fonts);
+    if (isGenericFontFamily(family)) continue;
+    const weight = Number(r5.weight);
+    const font = (Number.isFinite(weight) && weight > 0 ? await fontUrl(family, { weight, italic: false }) : null) ?? await fontUrl(family, { weight: 400, italic: false });
+    if (font) {
+      const standIn = fontStandInOf(font);
+      recordTextEmission(report4, family, "outlined", { face: { family }, ...standIn ? { standIn } : {} });
+    } else {
+      recordTextEmission(report4, family, "live", { reportWhy: "no-file" });
+    }
+  }
+}
+
 // packages/node-shell/src/brand-skills.ts
 init_src2();
 init_asset_rights();
@@ -204778,6 +204883,289 @@ init_raster3();
 init_resvg_admission();
 init_canvas();
 
+// shells/cli/src/svg-outline.ts
+init_text_report_emission();
+init_text_svg();
+init_text_bidi();
+
+// packages/node-shell/src/fallback-fonts-node.ts
+init_content_roots();
+init_fallback_fonts();
+import { existsSync as existsSync11, readFileSync as readFileSync8 } from "node:fs";
+import { join as join13 } from "node:path";
+var listed = /* @__PURE__ */ new Map();
+function diskFallbackPacks(roots2 = contentRoots()) {
+  const key2 = roots2.assetRoots.map((r5) => r5.dir).join("\0");
+  const hit = listed.get(key2);
+  if (hit) return hit;
+  const entries = [];
+  for (const shared of roots2.assetRoots) {
+    const path = join13(shared.dir, "index.json");
+    if (!existsSync11(path)) continue;
+    try {
+      entries.push(...JSON.parse(readFileSync8(path, "utf8")).assets ?? []);
+    } catch {
+    }
+  }
+  const packs = fallbackPacksFrom(entries).filter((p) => contentUrlFile(p.url, roots2));
+  listed.set(key2, packs);
+  return packs;
+}
+var hanEvidenceOf = /* @__PURE__ */ new WeakMap();
+async function nodeFillChain(characters, chain2, later, text14, opts) {
+  if (new RegExp("^\\p{ASCII}*$", "u").test(text14)) return null;
+  const cover = async (url) => new Set(await characters(url).catch(() => []));
+  const urls = chain2.map((f) => f.fontUrl);
+  const sets = await Promise.all(urls.map(cover));
+  let found = uncoveredClusters(text14, sets);
+  if (!found.length) return null;
+  const add4 = [];
+  for (const face of later) {
+    if (!found.length) break;
+    if (urls.includes(face.fontUrl)) continue;
+    urls.push(face.fontUrl);
+    add4.push({ ...face, fill: true });
+    sets.push(await cover(face.fontUrl));
+    found = uncoveredClusters(text14, sets);
+  }
+  const uses = [];
+  if (found.length) {
+    const packs = diskFallbackPacks(opts.roots);
+    const doc = opts.place?.document;
+    let evidence = null;
+    if (doc) {
+      evidence = hanEvidenceOf.get(doc) ?? hanEvidence(doc.textContent ?? "", packs);
+      hanEvidenceOf.set(doc, evidence);
+    }
+    const han = hanForms({ lang: runLang(opts.place?.at), text: text14, document: evidence }, packs);
+    for (const pack of choosePacks(found, packs, opts.italic, han).packs) {
+      add4.push({ face: { family: pack.family }, fontUrl: pack.url, variations: packVariations(pack, opts.weight), fill: true });
+      uses.push({ label: pack.label, family: pack.family });
+    }
+  }
+  return add4.length ? { fallbacks: add4, uses } : null;
+}
+
+// shells/cli/src/svg-outline.ts
+var DROP_ON_PATH = /* @__PURE__ */ new Set([
+  "x",
+  "y",
+  "dx",
+  "dy",
+  "text-anchor",
+  "font-family",
+  "font-weight",
+  "font-style",
+  "font-size",
+  "font-stretch",
+  "font-variant",
+  "letter-spacing",
+  "word-spacing",
+  "xml:space",
+  "dominant-baseline",
+  "alignment-baseline",
+  "textLength",
+  "lengthAdjust",
+  "direction",
+  "transform"
+  // re-composed with the glyph translate below
+]);
+function prop2(el, name, getComputed) {
+  for (let cur = el; cur; cur = cur.parentElement) {
+    const attr7 = cur.getAttribute(name);
+    if (attr7) return attr7;
+    const inline = cur.getAttribute("style");
+    if (inline) {
+      const m2 = new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`, "i").exec(inline);
+      if (m2) return m2[1].trim();
+    }
+    if (cur.tagName?.toLowerCase() === "svg") break;
+  }
+  const cs = getComputed?.(el) ?? null;
+  if (!cs) return null;
+  const camel = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  const v = cs[camel];
+  return typeof v === "string" && v ? v : null;
+}
+function textDirection(el, raw, getComputed) {
+  const stated = prop2(el, "direction", getComputed)?.trim().toLowerCase();
+  if (stated === "rtl") return "rtl";
+  const dir = el.closest?.("[dir]")?.getAttribute("dir")?.trim().toLowerCase();
+  if (dir === "rtl") return "rtl";
+  if (dir === "auto") return firstStrongDirection(raw);
+  return "ltr";
+}
+function coord2(v) {
+  if (!v) return 0;
+  const n7 = parseFloat(String(v).trim());
+  return Number.isFinite(n7) ? n7 : 0;
+}
+function familyStack(css2) {
+  if (!css2) return [];
+  return css2.split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+}
+function numericWeight(v) {
+  const s = String(v ?? "400").trim().toLowerCase();
+  if (s === "bold") return 700;
+  if (s === "normal") return 400;
+  if (s === "lighter") return 300;
+  if (s === "bolder") return 700;
+  const n7 = parseInt(s, 10);
+  return Number.isFinite(n7) ? Math.min(900, Math.max(100, n7)) : 400;
+}
+function letterSpacingPx2(v, fontSize) {
+  if (!v) return 0;
+  const s = v.trim();
+  if (/^normal$/i.test(s)) return 0;
+  const n7 = parseFloat(s);
+  if (!Number.isFinite(n7)) return 0;
+  if (/em$/i.test(s)) return n7 * fontSize;
+  return n7;
+}
+function unplaceableReason(el) {
+  if (el.children.length) return "the run contains tspan/textPath children";
+  for (const a of ["dominant-baseline", "alignment-baseline"]) {
+    const v = el.getAttribute(a);
+    if (v && !/^(auto|alphabetic)$/i.test(v)) return `${a}="${v}" shifts the baseline`;
+  }
+  if (el.getAttribute("textLength")) return "textLength stretches the run";
+  return null;
+}
+async function firstFont(text14, families2, weight, italic) {
+  let font = null;
+  const named = families2.filter((family) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family));
+  let at2 = 0;
+  for (; at2 < named.length; at2++) {
+    font = await text14.fontUrl?.(named[at2], { weight, italic }) ?? null;
+    if (font) break;
+  }
+  return { font, named, at: at2 };
+}
+async function probeSvgFonts(svg, host, opts) {
+  const text14 = host.text;
+  if (!text14?.fontUrl) return;
+  const getComputed = opts.getComputedStyle ?? null;
+  for (const el of Array.from(svg.querySelectorAll("text"))) {
+    if (!(el.textContent ?? "").trim()) continue;
+    const asked = prop2(el, "font-family", getComputed) ?? "";
+    const families2 = familyStack(asked);
+    const weight = numericWeight(prop2(el, "font-weight", getComputed));
+    const italic = /italic|oblique/i.test(prop2(el, "font-style", getComputed) ?? "");
+    const { font, named, at: at2 } = await firstFont(text14, families2, weight, italic);
+    if (font) {
+      const standIn = fontStandInOf(font);
+      recordTextEmission(opts.textReport, asked, "outlined", { face: { family: named[at2] }, ...standIn ? { standIn } : {} });
+    } else if (families2[0] && !isGenericFontFamily(families2[0])) {
+      recordTextEmission(opts.textReport, asked, "live", { reportWhy: "no-file" });
+    }
+  }
+}
+async function outlineSvgText(svg, host, opts = {}) {
+  const result = { outlined: 0, fallbacks: [], filled: [] };
+  const text14 = host.text;
+  const doc = svg.ownerDocument;
+  if (!text14 || !doc) {
+    return result;
+  }
+  const getComputed = opts.getComputedStyle ?? null;
+  const runs2 = Array.from(svg.querySelectorAll("text"));
+  for (const el of runs2) {
+    const raw = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (!raw) continue;
+    const asked = prop2(el, "font-family", getComputed) ?? "";
+    const kept2 = () => recordTextEmission(opts.textReport, asked, "live");
+    if (opts.liveOnly) {
+      kept2();
+      continue;
+    }
+    const direction2 = textDirection(el, raw, getComputed);
+    const rtl = direction2 === "rtl";
+    if (rtl) el.setAttribute("direction", "rtl");
+    const blocked2 = unplaceableReason(el);
+    if (blocked2) {
+      kept2();
+      result.fallbacks.push({ text: raw, reason: blocked2 });
+      continue;
+    }
+    const fontSize = parseFloat(prop2(el, "font-size", getComputed) ?? "16") || 16;
+    const families2 = familyStack(prop2(el, "font-family", getComputed));
+    const weight = numericWeight(prop2(el, "font-weight", getComputed));
+    const italic = /italic|oblique/i.test(prop2(el, "font-style", getComputed) ?? "");
+    const { font, named, at: at2 } = await firstFont(text14, families2, weight, italic);
+    if (!font) {
+      const first = families2[0];
+      const missing = first && !isGenericFontFamily(first) ? first : void 0;
+      if (missing) recordTextEmission(opts.textReport, asked, "live", { reportWhy: "no-file" });
+      else kept2();
+      result.fallbacks.push({ text: raw, reason: `no font file for "${families2.join(", ") || "the inherited family"}"`, ...missing ? { family: missing } : {} });
+      continue;
+    }
+    const faceByUrl = /* @__PURE__ */ new Map([[font.url, named[at2]]]);
+    let fill2 = null;
+    if (text14.characters && !new RegExp("^\\p{ASCII}*$", "u").test(raw)) {
+      const later = [];
+      for (const family of named.slice(at2 + 1)) {
+        const f = await text14.fontUrl?.(family, { weight, italic }) ?? null;
+        if (f) {
+          faceByUrl.set(f.url, family);
+          later.push({ face: { family }, fontUrl: f.url, ...f.variations ? { variations: f.variations } : {} });
+        }
+      }
+      const place2 = { at: el, document: doc.body ?? doc.documentElement };
+      fill2 = await nodeFillChain((url) => text14.characters(url), [{ fontUrl: font.url, ...font.variations ? { variations: font.variations } : {} }], later, raw, { weight, italic, place: place2 });
+    }
+    let shaped = null;
+    try {
+      shaped = await text14.toPath({
+        text: raw,
+        fontUrl: font.url,
+        fontSize,
+        letterSpacing: letterSpacingPx2(prop2(el, "letter-spacing", getComputed), fontSize),
+        ...font.variations ? { variations: font.variations } : {},
+        ...fill2 ? { fallbackFonts: fill2.fallbacks } : {},
+        ...rtl || hasRtlText(raw) ? { direction: direction2 } : {}
+      });
+    } catch (e) {
+      kept2();
+      result.fallbacks.push({ text: raw, reason: `shaping failed - ${e.message}` });
+      continue;
+    }
+    if (!shaped?.d) {
+      kept2();
+      result.fallbacks.push({ text: raw, reason: "the font produced no glyph outlines" });
+      continue;
+    }
+    if (shaped.notdef) {
+      kept2();
+      result.fallbacks.push({ text: raw, reason: `the font has no glyph for ${shaped.notdef} character${shaped.notdef === 1 ? "" : "s"} in this run` });
+      continue;
+    }
+    const anchor = physicalTextAnchor(prop2(el, "text-anchor", getComputed), direction2);
+    const x = coord2(el.getAttribute("x")) + coord2(el.getAttribute("dx"));
+    const y = coord2(el.getAttribute("y")) + coord2(el.getAttribute("dy"));
+    const adv = shaped.advanceWidth || 0;
+    const tx = anchor === "middle" ? x - adv / 2 : anchor === "end" ? x - adv : x;
+    const path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", shaped.d);
+    for (const attr7 of Array.from(el.attributes)) {
+      if (!DROP_ON_PATH.has(attr7.name)) path.setAttribute(attr7.name, attr7.value);
+    }
+    const own5 = el.getAttribute("transform");
+    path.setAttribute("transform", `${own5 ? own5 + " " : ""}translate(${round10(tx)} ${round10(y)})`);
+    el.replaceWith(path);
+    result.outlined++;
+    const standIn = fontStandInOf(font);
+    recordTextEmission(opts.textReport, asked, "outlined", {
+      face: { family: named[at2] },
+      ...standIn ? { standIn } : {},
+      fallbacks: fill2?.fallbacks.map((f) => ({ face: { family: f.face?.family ?? faceByUrl.get(f.fontUrl) ?? named[at2] } }))
+    }, shaped);
+    if (fill2) result.filled.push(...fill2.uses);
+  }
+  return result;
+}
+var round10 = (n7) => Math.round(n7 * 100) / 100;
+
 // packages/node-shell/src/c2pa-opts.ts
 init_src2();
 init_inputs();
@@ -205144,7 +205532,7 @@ init_src2();
 init_repo_root();
 import { readFile as readFile11 } from "node:fs/promises";
 import { createHash as createHash12 } from "node:crypto";
-import { join as join17 } from "node:path";
+import { join as join18 } from "node:path";
 
 // packages/node-shell/src/press-separation.ts
 init_src2();
@@ -205165,7 +205553,7 @@ var bundled;
 function bundledPressSeparation() {
   bundled ??= readFile11(new URL(`../icc/${BUNDLED_PRESS_PROFILE.file}`, import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile11(join17(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
+    return readFile11(join18(repoRoot(), "packages/node-shell/icc", BUNDLED_PRESS_PROFILE.file));
   }).then((bytes2) => {
     if (createHash12("sha256").update(bytes2).digest("hex") !== BUNDLED_PRESS_PROFILE.sha256) return null;
     const profile2 = parseIccProfile(new Uint8Array(bytes2));
@@ -205267,7 +205655,7 @@ function parseStyleAttr(el) {
   }
   return out;
 }
-function prop2(el, style, name, inherited4) {
+function prop3(el, style, name, inherited4) {
   return style[name] ?? el.getAttribute?.(name) ?? inherited4?.[name];
 }
 function len(v, total = 0) {
@@ -205522,12 +205910,12 @@ async function svgDomToIr(svgEl, ctx = {}) {
     if (tag3 === "g" || tag3 === "a" || tag3 === "svg") {
       const style2 = parseStyleAttr(el);
       const inh = {
-        fill: prop2(el, style2, "fill", inherited4),
-        stroke: prop2(el, style2, "stroke", inherited4),
-        "fill-opacity": prop2(el, style2, "fill-opacity", inherited4),
-        "stroke-opacity": prop2(el, style2, "stroke-opacity", inherited4),
-        "fill-rule": prop2(el, style2, "fill-rule", inherited4),
-        "stroke-width": prop2(el, style2, "stroke-width", inherited4),
+        fill: prop3(el, style2, "fill", inherited4),
+        stroke: prop3(el, style2, "stroke", inherited4),
+        "fill-opacity": prop3(el, style2, "fill-opacity", inherited4),
+        "stroke-opacity": prop3(el, style2, "stroke-opacity", inherited4),
+        "fill-rule": prop3(el, style2, "fill-rule", inherited4),
+        "stroke-width": prop3(el, style2, "stroke-width", inherited4),
         opacity: void 0
         // group opacity does not inherit as a property; applied per-leaf
       };
@@ -205535,25 +205923,25 @@ async function svgDomToIr(svgEl, ctx = {}) {
       return;
     }
     const style = parseStyleAttr(el);
-    const elemOpacity = parseFloat(prop2(el, style, "opacity", null) ?? "1");
+    const elemOpacity = parseFloat(prop3(el, style, "opacity", null) ?? "1");
     if (elemOpacity < 0.01) return;
     let d = "";
     let forceStrokeOnly = false;
     if (tag3 === "path") d = el.getAttribute("d") || "";
     else if (tag3 === "rect") d = rectPath2(
-      len(prop2(el, style, "x"), vbW),
-      len(prop2(el, style, "y"), vbH),
-      len(prop2(el, style, "width"), vbW),
-      len(prop2(el, style, "height"), vbH),
-      len(prop2(el, style, "rx")),
-      len(prop2(el, style, "ry") ?? prop2(el, style, "rx"))
+      len(prop3(el, style, "x"), vbW),
+      len(prop3(el, style, "y"), vbH),
+      len(prop3(el, style, "width"), vbW),
+      len(prop3(el, style, "height"), vbH),
+      len(prop3(el, style, "rx")),
+      len(prop3(el, style, "ry") ?? prop3(el, style, "rx"))
     );
-    else if (tag3 === "circle") d = circlePath(len(prop2(el, style, "cx"), vbW), len(prop2(el, style, "cy"), vbH), len(prop2(el, style, "r"), vbW));
-    else if (tag3 === "ellipse") d = ellipsePath2(len(prop2(el, style, "cx"), vbW), len(prop2(el, style, "cy"), vbH), len(prop2(el, style, "rx"), vbW), len(prop2(el, style, "ry"), vbH));
+    else if (tag3 === "circle") d = circlePath(len(prop3(el, style, "cx"), vbW), len(prop3(el, style, "cy"), vbH), len(prop3(el, style, "r"), vbW));
+    else if (tag3 === "ellipse") d = ellipsePath2(len(prop3(el, style, "cx"), vbW), len(prop3(el, style, "cy"), vbH), len(prop3(el, style, "rx"), vbW), len(prop3(el, style, "ry"), vbH));
     else if (tag3 === "polygon") d = pointsPath(el.getAttribute("points"), true);
     else if (tag3 === "polyline") d = pointsPath(el.getAttribute("points"), false);
     else if (tag3 === "line") {
-      d = `M${len(prop2(el, style, "x1"), vbW)},${len(prop2(el, style, "y1"), vbH)} L${len(prop2(el, style, "x2"), vbW)},${len(prop2(el, style, "y2"), vbH)}`;
+      d = `M${len(prop3(el, style, "x1"), vbW)},${len(prop3(el, style, "y1"), vbH)} L${len(prop3(el, style, "x2"), vbW)},${len(prop3(el, style, "y2"), vbH)}`;
       forceStrokeOnly = true;
     } else if (tag3 === "text") {
       await emitText(el, style, { mapPt, gAvg, rAvg, elemOpacity, et });
@@ -205573,11 +205961,11 @@ async function svgDomToIr(svgEl, ctx = {}) {
         warn2("image could not be rasterised for this format (skipped)");
         return;
       }
-      const { x: bx, y: by } = mapPt(len(prop2(el, style, "x"), vbW), len(prop2(el, style, "y"), vbH));
-      const bw = len(prop2(el, style, "width"), vbW) * sxLen * regX;
-      const bh = len(prop2(el, style, "height"), vbH) * syLen * regY;
+      const { x: bx, y: by } = mapPt(len(prop3(el, style, "x"), vbW), len(prop3(el, style, "y"), vbH));
+      const bw = len(prop3(el, style, "width"), vbW) * sxLen * regX;
+      const bh = len(prop3(el, style, "height"), vbH) * syLen * regY;
       if (bw < 0.5 || bh < 0.5) return;
-      const par = (prop2(el, style, "preserveAspectRatio") || "xMidYMid meet").trim();
+      const par = (prop3(el, style, "preserveAspectRatio") || "xMidYMid meet").trim();
       let x = bx, y = by, w = bw, h = bh;
       if (!/^none/i.test(par) && dec.w > 0 && dec.h > 0) {
         const scale = Math.min(bw / dec.w, bh / dec.h);
@@ -205598,18 +205986,18 @@ async function svgDomToIr(svgEl, ctx = {}) {
       return;
     }
     if (!d.trim()) return;
-    const fillStr = forceStrokeOnly ? "none" : prop2(el, style, "fill", inherited4) ?? "black";
-    const strokeStr = prop2(el, style, "stroke", inherited4) ?? "none";
-    const fillOp = elemOpacity * parseFloat(prop2(el, style, "fill-opacity", inherited4) ?? "1");
-    const strkOp = elemOpacity * parseFloat(prop2(el, style, "stroke-opacity", inherited4) ?? "1");
+    const fillStr = forceStrokeOnly ? "none" : prop3(el, style, "fill", inherited4) ?? "black";
+    const strokeStr = prop3(el, style, "stroke", inherited4) ?? "none";
+    const fillOp = elemOpacity * parseFloat(prop3(el, style, "fill-opacity", inherited4) ?? "1");
+    const strkOp = elemOpacity * parseFloat(prop3(el, style, "stroke-opacity", inherited4) ?? "1");
     let fillRgb = fillOp >= 0.01 ? parseColor2(fillStr) : null;
     let strokeRgb = strkOp >= 0.01 ? parseColor2(strokeStr) : null;
     if (!fillRgb && !strokeRgb) return;
     if (fillRgb) fillRgb = flatten3(fillRgb, fillOp, bg);
     if (strokeRgb) strokeRgb = flatten3(strokeRgb, strkOp, bg);
-    const nonScaling = prop2(el, style, "vector-effect", inherited4) === "non-scaling-stroke";
+    const nonScaling = prop3(el, style, "vector-effect", inherited4) === "non-scaling-stroke";
     const strokeMul = (nonScaling ? 1 : gAvg) * rAvg;
-    const strokeWidth = parseFloat(prop2(el, style, "stroke-width", inherited4) ?? "1") * strokeMul;
+    const strokeWidth = parseFloat(prop3(el, style, "stroke-width", inherited4) ?? "1") * strokeMul;
     const subpaths = parseSvgPath(d).map((sub) => ({
       closed: sub.closed,
       segments: sub.segments.map((seg7) => mapSeg(seg7, mapPt))
@@ -205655,16 +206043,16 @@ async function svgDomToIr(svgEl, ctx = {}) {
       subpaths,
       fill: fillRgb ? rgbObj(fillRgb) : null,
       stroke: strokeRgb ? { ...rgbObj(strokeRgb), width: Math.max(1, strokeWidth) } : null,
-      fillRule: prop2(el, style, "fill-rule", inherited4) === "evenodd" ? "evenodd" : "nonzero"
+      fillRule: prop3(el, style, "fill-rule", inherited4) === "evenodd" ? "evenodd" : "nonzero"
     });
   }
   function liveTextPrim(el, style, m2, r5) {
-    const strokeStr = prop2(el, style, "stroke", null);
+    const strokeStr = prop3(el, style, "stroke", null);
     if (strokeStr && parseColor2(strokeStr)) return null;
     if (letterSpacingPx(r5.letterSpacingCss)) return null;
-    const feats = prop2(el, style, "font-feature-settings", null) ?? r5.cs?.fontFeatureSettings;
+    const feats = prop3(el, style, "font-feature-settings", null) ?? r5.cs?.fontFeatureSettings;
     if (feats && feats !== "normal") return null;
-    const domBase = (prop2(el, style, "dominant-baseline", null) ?? r5.cs?.dominantBaseline ?? "").trim();
+    const domBase = (prop3(el, style, "dominant-baseline", null) ?? r5.cs?.dominantBaseline ?? "").trim();
     let baseline;
     if (domBase === "text-before-edge" || domBase === "hanging") baseline = "top";
     else if (!domBase || domBase === "auto" || domBase === "alphabetic") baseline = "alphabetic";
@@ -205680,8 +206068,8 @@ async function svgDomToIr(svgEl, ctx = {}) {
     if (!face) warn2(`live text run "${r5.raw.slice(0, 24)}" has no resolvable font-family - the reader's default font will render it`);
     const wRaw = r5.weight.trim().toLowerCase();
     const weightNum = wRaw === "bold" ? 700 : Number.isFinite(parseFloat(wRaw)) ? Math.round(parseFloat(wRaw)) : 400;
-    const { x, y } = m2.mapPt(len(prop2(el, style, "x"), vbW), len(prop2(el, style, "y"), vbH));
-    const anchor = physicalTextAnchor(prop2(el, style, "text-anchor", null) ?? r5.cs?.textAnchor, prop2(el, style, "direction", null) ?? r5.cs?.direction);
+    const { x, y } = m2.mapPt(len(prop3(el, style, "x"), vbW), len(prop3(el, style, "y"), vbH));
+    const anchor = physicalTextAnchor(prop3(el, style, "text-anchor", null) ?? r5.cs?.textAnchor, prop3(el, style, "direction", null) ?? r5.cs?.direction);
     return {
       type: "text",
       x,
@@ -205700,19 +206088,19 @@ async function svgDomToIr(svgEl, ctx = {}) {
   async function emitText(el, style, m2) {
     const raw = (el.textContent ?? "").replace(/\s+/g, " ").trim();
     if (!raw) return;
-    const fillStr = prop2(el, style, "fill", null) ?? "#000000";
-    const opacity = m2.elemOpacity * parseFloat(prop2(el, style, "fill-opacity", null) ?? prop2(el, style, "opacity", null) ?? "1");
+    const fillStr = prop3(el, style, "fill", null) ?? "#000000";
+    const opacity = m2.elemOpacity * parseFloat(prop3(el, style, "fill-opacity", null) ?? prop3(el, style, "opacity", null) ?? "1");
     let rgb3 = opacity >= 0.01 ? parseColor2(fillStr) : null;
     if (!rgb3) return;
     rgb3 = flatten3(rgb3, opacity, bg);
     const ink = rgb3;
     const cs = getComputedStyle2 ? safeComputed(getComputedStyle2, el) : null;
-    const family = prop2(el, style, "font-family", null) ?? cs?.fontFamily ?? "";
-    const weight = String(prop2(el, style, "font-weight", null) ?? cs?.fontWeight ?? "400");
-    const italic = (prop2(el, style, "font-style", null) ?? cs?.fontStyle) === "italic";
-    const fontSize = parseFloat(prop2(el, style, "font-size", null) ?? cs?.fontSize ?? "16");
-    const letterSpacingCss = prop2(el, style, "letter-spacing", null) ?? cs?.letterSpacing;
-    const direction2 = prop2(el, style, "direction", null) ?? cs?.direction;
+    const family = prop3(el, style, "font-family", null) ?? cs?.fontFamily ?? "";
+    const weight = String(prop3(el, style, "font-weight", null) ?? cs?.fontWeight ?? "400");
+    const italic = (prop3(el, style, "font-style", null) ?? cs?.fontStyle) === "italic";
+    const fontSize = parseFloat(prop3(el, style, "font-size", null) ?? cs?.fontSize ?? "16");
+    const letterSpacingCss = prop3(el, style, "letter-spacing", null) ?? cs?.letterSpacing;
+    const direction2 = prop3(el, style, "direction", null) ?? cs?.direction;
     const rtl = direction2 === "rtl";
     const ordered = rtl || hasRtlText(raw);
     const keepLive = () => {
@@ -205751,9 +206139,9 @@ async function svgDomToIr(svgEl, ctx = {}) {
         scale: 300 / 96 * Math.max(sx * regX, sy * regY)
       });
       if (!pic || !(pic.pxW > 0) || !(pic.pxH > 0)) throw new Error(`${which} The text renderer could not draw them as a picture. Export SVG or PDF.`);
-      const x2 = len(prop2(el, style, "x"), vbW);
-      const y2 = len(prop2(el, style, "y"), vbH);
-      const anchor2 = physicalTextAnchor(prop2(el, style, "text-anchor", null) ?? cs?.textAnchor, direction2);
+      const x2 = len(prop3(el, style, "x"), vbW);
+      const y2 = len(prop3(el, style, "y"), vbH);
+      const anchor2 = physicalTextAnchor(prop3(el, style, "text-anchor", null) ?? cs?.textAnchor, direction2);
       const start = anchor2 === "middle" ? x2 - pic.advance / 2 : anchor2 === "end" ? x2 - pic.advance : x2;
       const a = m2.mapPt(start + pic.left, y2 + pic.top);
       const b = m2.mapPt(start + pic.left + pic.width, y2 + pic.top + pic.height);
@@ -205786,7 +206174,7 @@ async function svgDomToIr(svgEl, ctx = {}) {
       );
     }
     const letterSpacing = letterSpacingPx(letterSpacingCss);
-    const features = featureSettingsToHb(prop2(el, style, "font-feature-settings", null) ?? cs?.fontFeatureSettings);
+    const features = featureSettingsToHb(prop3(el, style, "font-feature-settings", null) ?? cs?.fontFeatureSettings);
     let result;
     try {
       result = await textApi.toPath({ text: raw, fontUrl, fontSize, features, letterSpacing, variations: vf.variations, fallbackFonts: vf.fallbacks, ...ordered ? { direction: rtl ? "rtl" : "ltr" } : {} });
@@ -205800,9 +206188,9 @@ async function svgDomToIr(svgEl, ctx = {}) {
       return;
     }
     if (!result?.d) return;
-    const x = len(prop2(el, style, "x"), vbW);
-    const y = len(prop2(el, style, "y"), vbH);
-    const anchor = physicalTextAnchor(prop2(el, style, "text-anchor", null) ?? cs?.textAnchor, direction2);
+    const x = len(prop3(el, style, "x"), vbW);
+    const y = len(prop3(el, style, "y"), vbH);
+    const anchor = physicalTextAnchor(prop3(el, style, "text-anchor", null) ?? cs?.textAnchor, direction2);
     const adv = result.advanceWidth || 0;
     const xAdj = anchor === "middle" ? x - adv / 2 : anchor === "end" ? x - adv : x;
     const place2 = (gx, gy) => m2.mapPt(xAdj + gx, y + gy);
@@ -205813,15 +206201,15 @@ async function svgDomToIr(svgEl, ctx = {}) {
     }));
     if (!subpaths.length) return;
     recordTextEmission(ctx.textReport, family, "outlined", vf, result);
-    const strokeStr = prop2(el, style, "stroke", null);
+    const strokeStr = prop3(el, style, "stroke", null);
     const strokeRgb = strokeStr ? parseColor2(strokeStr) : null;
-    const strokeOpacity = m2.elemOpacity * parseFloat(prop2(el, style, "stroke-opacity", null) ?? prop2(el, style, "opacity", null) ?? "1");
+    const strokeOpacity = m2.elemOpacity * parseFloat(prop3(el, style, "stroke-opacity", null) ?? prop3(el, style, "opacity", null) ?? "1");
     let stroke = null;
     if (strokeRgb && strokeOpacity >= 0.01) {
       const flatStroke = flatten3(strokeRgb, strokeOpacity, bg);
-      const nonScaling = prop2(el, style, "vector-effect", null) === "non-scaling-stroke";
+      const nonScaling = prop3(el, style, "vector-effect", null) === "non-scaling-stroke";
       const strokeMul = (nonScaling ? 1 : m2.gAvg) * m2.rAvg;
-      const strokeWidth = parseFloat(prop2(el, style, "stroke-width", null) ?? cs?.strokeWidth ?? "1") * strokeMul;
+      const strokeWidth = parseFloat(prop3(el, style, "stroke-width", null) ?? cs?.strokeWidth ?? "1") * strokeMul;
       stroke = flatStroke ? { ...rgbObj(flatStroke), width: Math.max(1, strokeWidth) } : null;
     }
     prims.push({ type: "path", subpaths, fill: rgbObj(rgb3), stroke, fillRule: "nonzero" });
@@ -205976,12 +206364,12 @@ init_src2();
 init_content_roots();
 import { readFile as readFile14 } from "node:fs/promises";
 import { fileURLToPath as fileURLToPath10 } from "node:url";
-import { isAbsolute, join as join20 } from "node:path";
+import { isAbsolute, join as join21 } from "node:path";
 
 // packages/node-shell/src/audio-dsp-node.ts
 init_repo_root();
 import { readFile as readFile13 } from "node:fs/promises";
-import { join as join19 } from "node:path";
+import { join as join20 } from "node:path";
 
 // packages/node-shell/src/audio-dsp.ts
 var OP_METER_OPEN = 1;
@@ -206150,7 +206538,7 @@ var pending3;
 function loadAudioDspKernel() {
   pending3 ??= readFile13(new URL("../wasm/audio-dsp/audio-dsp.wasm", import.meta.url)).catch((error2) => {
     if (error2.code !== "ENOENT") throw error2;
-    return readFile13(join19(repoRoot(), "packages/node-shell/wasm/audio-dsp/audio-dsp.wasm"));
+    return readFile13(join20(repoRoot(), "packages/node-shell/wasm/audio-dsp/audio-dsp.wasm"));
   }).then((bytes2) => createAudioDspKernel(new Uint8Array(bytes2))).catch((error2) => {
     pending3 = void 0;
     throw error2;
@@ -206160,7 +206548,7 @@ function loadAudioDspKernel() {
 
 // packages/node-shell/src/rondo.ts
 import { Worker as Worker4 } from "node:worker_threads";
-import { existsSync as existsSync13 } from "node:fs";
+import { existsSync as existsSync14 } from "node:fs";
 import { fileURLToPath as fileURLToPath9 } from "node:url";
 import { createHash as createHash13 } from "node:crypto";
 
@@ -206323,7 +206711,7 @@ async function acquire(caps, waitMs) {
 function workerUrl2() {
   const candidates2 = [new URL("./rondo-worker.ts", import.meta.url), new URL("./_rondo-worker.js", import.meta.url)];
   for (const url of candidates2) {
-    if (url.protocol === "file:" && existsSync13(fileURLToPath9(url))) return url;
+    if (url.protocol === "file:" && existsSync14(fileURLToPath9(url))) return url;
   }
   throw new RondoAudioError("The song renderer is missing from this installation, so the song was not rendered.", "rondo.vm.unavailable");
 }
@@ -206574,7 +206962,7 @@ async function bytesOf2(src, repoRoot2, readSource3) {
   if (url.startsWith("file:")) return new Uint8Array(await readFile14(fileURLToPath10(url)));
   const roots2 = url.startsWith("/") ? rootsFor4(repoRoot2) : void 0;
   const content2 = roots2 ? contentUrlFile(url, roots2) : null;
-  const path = content2 ?? (isAbsolute(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join20(repoRoot2, url.replace(/^\//, "")));
+  const path = content2 ?? (isAbsolute(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join21(repoRoot2, url.replace(/^\//, "")));
   return new Uint8Array(await readFile14(path));
 }
 async function songOf(src, repoRoot2, readSource3) {
@@ -208947,10 +209335,10 @@ init_resvg_admission();
 // packages/node-shell/src/speech.ts
 init_session();
 init_src2();
-import { readFileSync as readFileSync8 } from "node:fs";
+import { readFileSync as readFileSync9 } from "node:fs";
 import { readFile as readFile17 } from "node:fs/promises";
 import { createRequire as createRequire6 } from "node:module";
-import { isAbsolute as isAbsolute2, join as join23 } from "node:path";
+import { isAbsolute as isAbsolute2, join as join24 } from "node:path";
 import { fileURLToPath as fileURLToPath11 } from "node:url";
 
 // packages/node-shell/src/tts-blend.ts
@@ -209116,10 +209504,10 @@ var FAMILY_DIR = {
   whisper: WHISPER_MODEL_ID
 };
 function modelFilePath(modelsDir, family, rel) {
-  return join23(modelsDir, FAMILY_DIR[family], rel);
+  return join24(modelsDir, FAMILY_DIR[family], rel);
 }
 function missingModelFiles(modelsDir, family, only) {
-  return missingPinnedFiles(join23(modelsDir, FAMILY_DIR[family]), SPEECH_MODEL_FILES[family], only);
+  return missingPinnedFiles(join24(modelsDir, FAMILY_DIR[family]), SPEECH_MODEL_FILES[family], only);
 }
 function mb(bytes2) {
   return `${(bytes2 / (1024 * 1024)).toFixed(1)} MB`;
@@ -209130,7 +209518,7 @@ function missingModelError(family, modelsDir, missing, consentBytes) {
   const head2 = bySize.slice(0, 3).join(", ");
   const more = bySize.length > 3 ? `, and ${bySize.length - 3} more` : "";
   const err = new Error(
-    `speech: the ${family} model is not on this machine - missing ${head2}${more} under ${join23(modelsDir, FAMILY_DIR[family])}. It is a one-time ${mb(consentBytes)} (${consentBytes} bytes) download: run  lolly models fetch ${family}`
+    `speech: the ${family} model is not on this machine - missing ${head2}${more} under ${join24(modelsDir, FAMILY_DIR[family])}. It is a one-time ${mb(consentBytes)} (${consentBytes} bytes) download: run  lolly models fetch ${family}`
   );
   return Object.assign(err, { modelMissing: family, kind: "MODEL_NOT_STAGED" });
 }
@@ -209205,7 +209593,7 @@ function voiceMatrix(modelsDir, voice) {
   const held2 = voiceMatrices.get(key2);
   if (held2) return held2;
   const path = modelFilePath(modelsDir, "kokoro", `voices/${voice}.bin`);
-  const raw = readFileSync8(path);
+  const raw = readFileSync9(path);
   const data = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
   if (data.byteLength !== KOKORO_VOICE_BYTES) {
     throw new Error(
@@ -209252,7 +209640,7 @@ async function bytesOf3(src, root3) {
     return new Uint8Array(await res.arrayBuffer());
   }
   if (url.startsWith("file:")) return new Uint8Array(await readFile17(fileURLToPath11(url)));
-  const path = isAbsolute2(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join23(root3, url.replace(/^\//, ""));
+  const path = isAbsolute2(url) && !url.startsWith("/catalog/") && !url.startsWith("/community/") ? url : join24(root3, url.replace(/^\//, ""));
   return new Uint8Array(await readFile17(path));
 }
 function resampleMono(pcm, from, to) {
@@ -209638,17 +210026,17 @@ init_fs_token();
 init_session_record();
 init_session_preview();
 import { mkdir as mkdir3, readdir as readdir4, readFile as readFile19, rm as rm2, writeFile as writeFile3, rename as rename3, stat as stat3 } from "node:fs/promises";
-import { join as join24 } from "node:path";
+import { join as join25 } from "node:path";
 import { randomUUID as randomUUID3 } from "node:crypto";
 var SESSION_SUBDIR = "saved-state";
 function sessionPicturePath(stateDir2, ref2) {
-  return join24(sessionsDir(stateDir2), "previews", `${ref2.key}.${previewFileExt(ref2.type)}`);
+  return join25(sessionsDir(stateDir2), "previews", `${ref2.key}.${previewFileExt(ref2.type)}`);
 }
 function sessionsDir(stateDir2) {
-  return join24(stateDir2, SESSION_SUBDIR);
+  return join25(stateDir2, SESSION_SUBDIR);
 }
 function sessionFilePath(stateDir2, slot) {
-  return join24(sessionsDir(stateDir2), `${encodeFsToken(slot)}.json`);
+  return join25(sessionsDir(stateDir2), `${encodeFsToken(slot)}.json`);
 }
 async function readSessionRecord(stateDir2, slot) {
   try {
@@ -209659,7 +210047,7 @@ async function readSessionRecord(stateDir2, slot) {
     return null;
   }
 }
-var linkFile = (stateDir2, workKey) => join24(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
+var linkFile = (stateDir2, workKey) => join25(sessionsDir(stateDir2), "previews", previewLinkName(workKey));
 async function withFoundPicture(stateDir2, record67) {
   if (!mayHaveLostPicture(record67)) return record67;
   try {
@@ -209675,7 +210063,7 @@ async function writeLink(stateDir2, slot, data, ref2) {
     const prior = await readFile19(path, "utf8").catch(() => null);
     const text14 = withPreviewLink(prior, slot, ref2);
     if (prior === text14) return;
-    await mkdir3(join24(sessionsDir(stateDir2), "previews"), { recursive: true });
+    await mkdir3(join25(sessionsDir(stateDir2), "previews"), { recursive: true });
     const temp = `${path}.${randomUUID3()}.tmp`;
     try {
       await writeFile3(temp, text14, { mode: 384, flag: "wx" });
@@ -209790,265 +210178,6 @@ function normalise5(raw) {
 
 // shells/cli/src/bridge.ts
 init_design_systems();
-
-// shells/cli/src/svg-outline.ts
-init_text_report_emission();
-init_text_svg();
-init_text_bidi();
-
-// packages/node-shell/src/fallback-fonts-node.ts
-init_content_roots();
-init_fallback_fonts();
-import { existsSync as existsSync15, readFileSync as readFileSync9 } from "node:fs";
-import { join as join25 } from "node:path";
-var listed = /* @__PURE__ */ new Map();
-function diskFallbackPacks(roots2 = contentRoots()) {
-  const key2 = roots2.assetRoots.map((r5) => r5.dir).join("\0");
-  const hit = listed.get(key2);
-  if (hit) return hit;
-  const entries = [];
-  for (const shared of roots2.assetRoots) {
-    const path = join25(shared.dir, "index.json");
-    if (!existsSync15(path)) continue;
-    try {
-      entries.push(...JSON.parse(readFileSync9(path, "utf8")).assets ?? []);
-    } catch {
-    }
-  }
-  const packs = fallbackPacksFrom(entries).filter((p) => contentUrlFile(p.url, roots2));
-  listed.set(key2, packs);
-  return packs;
-}
-var hanEvidenceOf = /* @__PURE__ */ new WeakMap();
-async function nodeFillChain(characters, chain2, later, text14, opts) {
-  if (new RegExp("^\\p{ASCII}*$", "u").test(text14)) return null;
-  const cover = async (url) => new Set(await characters(url).catch(() => []));
-  const urls = chain2.map((f) => f.fontUrl);
-  const sets = await Promise.all(urls.map(cover));
-  let found = uncoveredClusters(text14, sets);
-  if (!found.length) return null;
-  const add4 = [];
-  for (const face of later) {
-    if (!found.length) break;
-    if (urls.includes(face.fontUrl)) continue;
-    urls.push(face.fontUrl);
-    add4.push({ ...face, fill: true });
-    sets.push(await cover(face.fontUrl));
-    found = uncoveredClusters(text14, sets);
-  }
-  const uses = [];
-  if (found.length) {
-    const packs = diskFallbackPacks(opts.roots);
-    const doc = opts.place?.document;
-    let evidence = null;
-    if (doc) {
-      evidence = hanEvidenceOf.get(doc) ?? hanEvidence(doc.textContent ?? "", packs);
-      hanEvidenceOf.set(doc, evidence);
-    }
-    const han = hanForms({ lang: runLang(opts.place?.at), text: text14, document: evidence }, packs);
-    for (const pack of choosePacks(found, packs, opts.italic, han).packs) {
-      add4.push({ face: { family: pack.family }, fontUrl: pack.url, variations: packVariations(pack, opts.weight), fill: true });
-      uses.push({ label: pack.label, family: pack.family });
-    }
-  }
-  return add4.length ? { fallbacks: add4, uses } : null;
-}
-
-// shells/cli/src/svg-outline.ts
-var DROP_ON_PATH = /* @__PURE__ */ new Set([
-  "x",
-  "y",
-  "dx",
-  "dy",
-  "text-anchor",
-  "font-family",
-  "font-weight",
-  "font-style",
-  "font-size",
-  "font-stretch",
-  "font-variant",
-  "letter-spacing",
-  "word-spacing",
-  "xml:space",
-  "dominant-baseline",
-  "alignment-baseline",
-  "textLength",
-  "lengthAdjust",
-  "direction",
-  "transform"
-  // re-composed with the glyph translate below
-]);
-function prop3(el, name, getComputed) {
-  for (let cur = el; cur; cur = cur.parentElement) {
-    const attr7 = cur.getAttribute(name);
-    if (attr7) return attr7;
-    const inline = cur.getAttribute("style");
-    if (inline) {
-      const m2 = new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`, "i").exec(inline);
-      if (m2) return m2[1].trim();
-    }
-    if (cur.tagName?.toLowerCase() === "svg") break;
-  }
-  const cs = getComputed?.(el) ?? null;
-  if (!cs) return null;
-  const camel = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-  const v = cs[camel];
-  return typeof v === "string" && v ? v : null;
-}
-function textDirection(el, raw, getComputed) {
-  const stated = prop3(el, "direction", getComputed)?.trim().toLowerCase();
-  if (stated === "rtl") return "rtl";
-  const dir = el.closest?.("[dir]")?.getAttribute("dir")?.trim().toLowerCase();
-  if (dir === "rtl") return "rtl";
-  if (dir === "auto") return firstStrongDirection(raw);
-  return "ltr";
-}
-function coord2(v) {
-  if (!v) return 0;
-  const n7 = parseFloat(String(v).trim());
-  return Number.isFinite(n7) ? n7 : 0;
-}
-function familyStack(css2) {
-  if (!css2) return [];
-  return css2.split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
-}
-function numericWeight(v) {
-  const s = String(v ?? "400").trim().toLowerCase();
-  if (s === "bold") return 700;
-  if (s === "normal") return 400;
-  if (s === "lighter") return 300;
-  if (s === "bolder") return 700;
-  const n7 = parseInt(s, 10);
-  return Number.isFinite(n7) ? Math.min(900, Math.max(100, n7)) : 400;
-}
-function letterSpacingPx2(v, fontSize) {
-  if (!v) return 0;
-  const s = v.trim();
-  if (/^normal$/i.test(s)) return 0;
-  const n7 = parseFloat(s);
-  if (!Number.isFinite(n7)) return 0;
-  if (/em$/i.test(s)) return n7 * fontSize;
-  return n7;
-}
-function unplaceableReason(el) {
-  if (el.children.length) return "the run contains tspan/textPath children";
-  for (const a of ["dominant-baseline", "alignment-baseline"]) {
-    const v = el.getAttribute(a);
-    if (v && !/^(auto|alphabetic)$/i.test(v)) return `${a}="${v}" shifts the baseline`;
-  }
-  if (el.getAttribute("textLength")) return "textLength stretches the run";
-  return null;
-}
-async function outlineSvgText(svg, host, opts = {}) {
-  const result = { outlined: 0, fallbacks: [], filled: [] };
-  const text14 = host.text;
-  const doc = svg.ownerDocument;
-  if (!text14 || !doc) {
-    return result;
-  }
-  const getComputed = opts.getComputedStyle ?? null;
-  const runs2 = Array.from(svg.querySelectorAll("text"));
-  for (const el of runs2) {
-    const raw = (el.textContent ?? "").replace(/\s+/g, " ").trim();
-    if (!raw) continue;
-    const asked = prop3(el, "font-family", getComputed) ?? "";
-    const kept2 = () => recordTextEmission(opts.textReport, asked, "live");
-    if (opts.liveOnly) {
-      kept2();
-      continue;
-    }
-    const direction2 = textDirection(el, raw, getComputed);
-    const rtl = direction2 === "rtl";
-    if (rtl) el.setAttribute("direction", "rtl");
-    const blocked2 = unplaceableReason(el);
-    if (blocked2) {
-      kept2();
-      result.fallbacks.push({ text: raw, reason: blocked2 });
-      continue;
-    }
-    const fontSize = parseFloat(prop3(el, "font-size", getComputed) ?? "16") || 16;
-    const families2 = familyStack(prop3(el, "font-family", getComputed));
-    const weight = numericWeight(prop3(el, "font-weight", getComputed));
-    const italic = /italic|oblique/i.test(prop3(el, "font-style", getComputed) ?? "");
-    let font = null;
-    const named = families2.filter((family) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family));
-    let at2 = 0;
-    for (; at2 < named.length; at2++) {
-      font = await text14.fontUrl?.(named[at2], { weight, italic }) ?? null;
-      if (font) break;
-    }
-    if (!font) {
-      kept2();
-      result.fallbacks.push({ text: raw, reason: `no font file for "${families2.join(", ") || "the inherited family"}"` });
-      continue;
-    }
-    const faceByUrl = /* @__PURE__ */ new Map([[font.url, named[at2]]]);
-    let fill2 = null;
-    if (text14.characters && !new RegExp("^\\p{ASCII}*$", "u").test(raw)) {
-      const later = [];
-      for (const family of named.slice(at2 + 1)) {
-        const f = await text14.fontUrl?.(family, { weight, italic }) ?? null;
-        if (f) {
-          faceByUrl.set(f.url, family);
-          later.push({ face: { family }, fontUrl: f.url, ...f.variations ? { variations: f.variations } : {} });
-        }
-      }
-      const place2 = { at: el, document: doc.body ?? doc.documentElement };
-      fill2 = await nodeFillChain((url) => text14.characters(url), [{ fontUrl: font.url, ...font.variations ? { variations: font.variations } : {} }], later, raw, { weight, italic, place: place2 });
-    }
-    let shaped = null;
-    try {
-      shaped = await text14.toPath({
-        text: raw,
-        fontUrl: font.url,
-        fontSize,
-        letterSpacing: letterSpacingPx2(prop3(el, "letter-spacing", getComputed), fontSize),
-        ...font.variations ? { variations: font.variations } : {},
-        ...fill2 ? { fallbackFonts: fill2.fallbacks } : {},
-        ...rtl || hasRtlText(raw) ? { direction: direction2 } : {}
-      });
-    } catch (e) {
-      kept2();
-      result.fallbacks.push({ text: raw, reason: `shaping failed - ${e.message}` });
-      continue;
-    }
-    if (!shaped?.d) {
-      kept2();
-      result.fallbacks.push({ text: raw, reason: "the font produced no glyph outlines" });
-      continue;
-    }
-    if (shaped.notdef) {
-      kept2();
-      result.fallbacks.push({ text: raw, reason: `the font has no glyph for ${shaped.notdef} character${shaped.notdef === 1 ? "" : "s"} in this run` });
-      continue;
-    }
-    const anchor = physicalTextAnchor(prop3(el, "text-anchor", getComputed), direction2);
-    const x = coord2(el.getAttribute("x")) + coord2(el.getAttribute("dx"));
-    const y = coord2(el.getAttribute("y")) + coord2(el.getAttribute("dy"));
-    const adv = shaped.advanceWidth || 0;
-    const tx = anchor === "middle" ? x - adv / 2 : anchor === "end" ? x - adv : x;
-    const path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", shaped.d);
-    for (const attr7 of Array.from(el.attributes)) {
-      if (!DROP_ON_PATH.has(attr7.name)) path.setAttribute(attr7.name, attr7.value);
-    }
-    const own5 = el.getAttribute("transform");
-    path.setAttribute("transform", `${own5 ? own5 + " " : ""}translate(${round13(tx)} ${round13(y)})`);
-    el.replaceWith(path);
-    result.outlined++;
-    const standIn = fontStandInOf(font);
-    recordTextEmission(opts.textReport, asked, "outlined", {
-      face: { family: named[at2] },
-      ...standIn ? { standIn } : {},
-      fallbacks: fill2?.fallbacks.map((f) => ({ face: { family: f.face?.family ?? faceByUrl.get(f.fontUrl) ?? named[at2] } }))
-    }, shaped);
-    if (fill2) result.filled.push(...fill2.uses);
-  }
-  return result;
-}
-var round13 = (n7) => Math.round(n7 * 100) / 100;
-
-// shells/cli/src/bridge.ts
 init_fallback_fonts();
 init_text_report_emission();
 
@@ -210807,7 +210936,8 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
   }
   host.export = {
     async render(node, format, opts = {}) {
-      const textReport = ["svg", "pdf", "pdf-cmyk", "emf"].includes(format) ? createTextReport(format === "emf" ? opts.text === "outline" ? "outline" : "live" : opts.text === "live" ? "live" : "outline") : void 0;
+      const geometryText = ["eps", "eps-cmyk", "dxf", "wmf"].includes(format);
+      const textReport = ["svg", "pdf", "pdf-cmyk", "emf"].includes(format) || geometryText ? createTextReport(geometryText ? "outline" : format === "emf" ? opts.text === "outline" ? "outline" : "live" : opts.text === "live" ? "live" : "outline") : void 0;
       const reportText = () => {
         if (textReport) opts.onTextReport?.(textReport.report());
       };
@@ -210829,8 +210959,9 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
         if (earlyStop(early, { accept: opts.allowBrowserFree, thorough })) throw new ResvgRefusedError(early, format2);
         let fallbackFaces = false;
         {
+          const rasterReport = textReport ?? createTextReport("outline");
           const res = await outlineSvgText(svg, host, {
-            textReport,
+            textReport: rasterReport,
             liveOnly: opts.text === "live",
             getComputedStyle: w.getComputedStyle ? (el) => {
               try {
@@ -210840,6 +210971,7 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
               }
             } : null
           });
+          if (!textReport) opts.onTextReport?.(rasterReport.report());
           for (const f of res.fallbacks) opts.onTextFallback?.(f);
           const filled2 = fillNotice(res.filled);
           if (filled2) {
@@ -211018,8 +211150,9 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
       if (format === "eps" || format === "eps-cmyk") {
         const svg = rootSvgOf(node);
         if (!svg) throw new Error("EPS export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)");
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: "EPS", uncoveredText: "picture" });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: "EPS", uncoveredText: "picture", textReport });
         reportFill();
+        reportText();
         const separate = format === "eps-cmyk" ? (await pressSeparationFor(opts.colorProfile)).separate : void 0;
         const text14 = emitEps(ir, {
           width: opts.width,
@@ -211035,16 +211168,18 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
       if (format === "dxf") {
         const svg = rootSvgOf(node);
         if (!svg) throw new Error("DXF export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)");
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: "DXF", uncoveredText: "refuse" });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: "DXF", uncoveredText: "refuse", textReport });
         reportFill();
+        reportText();
         const { text: text14 } = emitDxf(ir, { width: opts.width, height: opts.height, unit: opts.unit, dpi: opts.dpi });
         return new Blob([text14], { type: "image/vnd.dxf" });
       }
       if (format === "wmf") {
         const svg = rootSvgOf(node);
         if (!svg) throw new Error("WMF export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)");
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: "WMF", uncoveredText: "picture" });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: "WMF", uncoveredText: "picture", textReport });
         reportFill();
+        reportText();
         const bytes2 = emitWmf(ir, { width: opts.width, height: opts.height, unit: opts.unit, dpi: opts.dpi });
         return new Blob([bytes2], { type: "application/x-msmetafile" });
       }
@@ -211936,6 +212071,9 @@ function designRecordText(record67) {
 var AUDIO_BEARING = /* @__PURE__ */ new Set(["mp4", "webm", "mov", "wav", "mp3", "m4a", "opus", "aac", "ogg", "flac"]);
 var RenderError = class extends Error {
 };
+var MissingFontCheck = class extends RenderError {
+  code = "MISSING_FONT";
+};
 function normFormat(f) {
   const x = String(f ?? "").toLowerCase();
   return x === "jpeg" ? "jpg" : x;
@@ -212129,6 +212267,30 @@ async function emojiCensus(toolId, values, fmt6, profile2, emoji, tokenSelection
       rights: runtime.rights({ delivery: { format: fmt6, canCarryCredential: C2PA_FORMATS.includes(fmt6) } })
     };
   }, tokenSelection ? { tokenSelection } : {});
+}
+async function probeFonts(toolId, values, profile2, emoji, tokenSelection, canvasSize) {
+  try {
+    return await withHost(profile2, async (dom, host) => {
+      const report4 = createTextReport("outline");
+      const { runtime, canvas } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize);
+      const w = dom.window;
+      await probeSvgFonts(canvas, host, { textReport: report4, getComputedStyle: w.getComputedStyle ? (el) => {
+        try {
+          return w.getComputedStyle(el);
+        } catch {
+          return null;
+        }
+      } : null });
+      const fontUrl = host.text?.fontUrl;
+      if (toolId === "design" && fontUrl) {
+        const rows3 = runtime.getModel().find((input) => input.id === "boxes")?.value;
+        await probeDesignLayerFonts(rows3, await resolveDesignLayoutFonts(host.tokens), (family, o) => fontUrl(family, o), report4);
+      }
+      return report4.report();
+    }, tokenSelection ? { tokenSelection } : {});
+  } catch {
+    return null;
+  }
 }
 var emojiSetsHeld = null;
 function emojiSets() {
@@ -212650,10 +212812,29 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
   let drawn3 = null;
   let evaluation = null;
   let recorded2 = null;
+  const fontReports = [];
+  const fontMessage = {
+    fallbackHint: 'pass missingFont: "fallback"',
+    where: (family) => fontLocations(Object.entries(values).map(([id5, value2]) => ({ id: id5, value: value2 })), family),
+    ...["svg", "pdf", "pdf-cmyk", "emf", "eps", "eps-cmyk", "dxf", "wmf", "html"].includes(exportFmt) ? {} : { liveWords: PICTURE_LIVE_WORDS }
+  };
+  const failOnMissingFont = (reports) => {
+    if (o.missingFont !== "fail") return;
+    const missing = missingFonts(...reports);
+    if (missing.length) throw new MissingFontCheck(missingFontFailure(missing, fontMessage));
+  };
+  const toBrowser = async () => {
+    if (o.missingFont && !fontReports.length && !["svg", "pdf", "pdf-cmyk", "emf"].includes(exportFmt)) {
+      const probed = await probeFonts(toolId, values, profile2, emoji, st.tokenSelection, canvasSize);
+      if (probed) fontReports.push(probed);
+      failOnMissingFont(fontReports);
+    }
+    return renderTierB(toolId, q, exportFmt, merged, warnings2);
+  };
   const floatScene = needsFloatScene(toolId, values.editingRange, exportFmt, merged.hdr);
   if (floatScene && o.noBrowser) throw new RenderError("HDR Design composition requires the browser render tier.");
   if (sampled || st.motionBlur || st.sequenceRange) {
-    out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), mime: mimeForFormat2(deliveredFormat), tier: "B" };
+    out = { ...await toBrowser(), mime: mimeForFormat2(deliveredFormat), tier: "B" };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
       const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication, st.member);
@@ -212662,14 +212843,16 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
       evaluation = r5.rights;
       recorded2 = r5.meta;
       warnings2.push(...r5.warnings);
+      failOnMissingFont([r5.textReport]);
       out = { bytes: r5.bytes, mime: r5.mime, tier: "A", productionInputs: r5.productionInputs, ...r5.textReport ? { textReport: r5.textReport } : {} };
     } catch (e) {
+      if (e instanceof MissingFontCheck) throw e;
       if (o.noBrowser) throw e;
       warnings2.push(`Browser-free path unavailable (${e.message}); trying the browser tier.`);
       placed2 = [];
       drawn3 = null;
       evaluation = null;
-      out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), tier: "B" };
+      out = { ...await toBrowser(), tier: "B" };
     }
   } else if (exportFmt === "png" && formats.includes("svg") && !floatScene && values.editingRange !== "hdr") {
     try {
@@ -212682,6 +212865,8 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
         ...both ? { svg: { width: requested.width, height: requested.height } } : {},
         admit: { ...px3 ? { width: px3 } : {}, ...pxBoth ? { height: pxBoth } : {} }
       }, st.communication, st.member);
+      if (svg.textReport) fontReports.push(svg.textReport);
+      failOnMissingFont(fontReports);
       placed2 = svg.ingredients;
       evaluation = svg.rights;
       recorded2 = svg.meta;
@@ -212694,19 +212879,25 @@ async function renderCandidateBytes(toolId, query2, o = {}) {
       const finished2 = await finishTierAPng(png.png, { ...merged.unit ? { unit: merged.unit } : {}, ...merged.dpi ? { dpi: merged.dpi } : {} }, { meta: svg.meta, colorProfile: merged.colorProfile ?? null });
       out = { bytes: finished2, mime: "image/png", tier: "A(resvg)", productionInputs: svg.productionInputs };
     } catch (e) {
+      if (e instanceof MissingFontCheck) throw e;
       if (o.noBrowser) {
         throw e instanceof RenderError ? e : new RenderError(`SVG\u2192PNG render failed: ${e.message}`);
       }
       warnings2.push(`SVG\u2192PNG fast path unavailable (${e.message}); trying the browser tier.`);
       placed2 = [];
       evaluation = null;
-      out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), tier: "B" };
+      out = { ...await toBrowser(), tier: "B" };
     }
   } else {
     if (o.noBrowser) {
       throw new RenderError(`Format "${fmt6}" needs the browser render tier, which is not available for this request.`);
     }
-    out = { ...await renderTierB(toolId, q, exportFmt, merged, warnings2), tier: "B" };
+    out = { ...await toBrowser(), tier: "B" };
+  }
+  failOnMissingFont([...fontReports, out.textReport]);
+  if (o.missingFont === "fallback") {
+    const missing = missingFonts(...fontReports, out.textReport);
+    if (missing.length) warnings2.push(missingFontWarning(missing, fontMessage));
   }
   if (out.tier.startsWith("B")) {
     try {
@@ -224679,6 +224870,11 @@ var TOOL_DEFS = [
         ...EMOJI_ARGS,
         transparentBg: { type: "boolean", description: "Remove the background fill (alpha formats)." },
         convertPaths: { type: "boolean", description: "Outline text to vector paths in SVG/PDF (default on)." },
+        missingFont: {
+          type: "string",
+          enum: ["fail", "fallback"],
+          description: 'What a named font family with no font file on this server does. "fail" (the default) returns no file and an error that gives the family and the input or layer that asks for it. "fallback" draws those lines in another face and adds a warning that gives the family. Generic families (sans-serif, serif, monospace, system-ui) and the faces the design system has never fail.'
+        },
         background: { type: "string", description: "Override background colour." },
         member: { type: "string", description: "Brand member id from the design system members record (applies its colourway selection, member-bound words and ?member=auto marks)." },
         colorProfile: { type: "string", description: "srgb | none | a CMYK press condition (e.g. 'fogra39')." },
@@ -225326,6 +225522,8 @@ ${links.renderUrl ?? "(unavailable)"}${check2}`);
         if ("error" in guided) return errorResult2(guided.error);
         const intended = await intentRenderSettings(args, toolId);
         if (intended && "error" in intended) return errorResult2(JSON.stringify(intended.error));
+        const missingFont = parseMissingFontPolicy(args.missingFont);
+        if (!missingFont) return errorResult2(`missingFont takes "fail" or "fallback", not ${JSON.stringify(args.missingFont)}.`);
         const opts = {
           production: args.production,
           productionRepair: args.productionRepair,
@@ -225339,6 +225537,7 @@ ${links.renderUrl ?? "(unavailable)"}${check2}`);
           colorProfile: args.colorProfile,
           transparentBg: args.transparentBg,
           convertPaths: args.convertPaths,
+          missingFont,
           password: renderPassword(args),
           c2pa: c2paSetting(args.c2pa),
           ...args.c2pa !== void 0 && args.c2pa !== null ? { c2paAsked: true } : {},

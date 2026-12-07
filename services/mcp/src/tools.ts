@@ -14,6 +14,7 @@ import { applyAuthoredLayerOperations, applyAuthoredLayerPatches, createDesignLa
 import { loadLayoutKernel } from '@lolly-tools/node-shell/layout-kernel-node';
 import { declaredRunFontFamilies, readNodeFontTable } from '@lolly-tools/node-shell/pack-fonts';
 import { readProfileBriefCatalog, readProfileTokenDocument } from '@lolly-tools/node-shell/design-brief';
+import { parseMissingFontPolicy } from '@lolly-tools/node-shell/missing-fonts';
 import { listProfileBrandSkills, readProfileBrandSkill } from '@lolly-tools/node-shell/brand-skills';
 import { inspectDesignV1 } from '@lolly-tools/core';
 import type { DesignRow } from '../../../engine/src/design-layer-ops.ts';
@@ -439,6 +440,12 @@ export const TOOL_DEFS: McpToolDef[] = [
         ...EMOJI_ARGS,
         transparentBg: { type: 'boolean', description: 'Remove the background fill (alpha formats).' },
         convertPaths: { type: 'boolean', description: 'Outline text to vector paths in SVG/PDF (default on).' },
+        missingFont: {
+          type: 'string',
+          enum: ['fail', 'fallback'],
+          description: 'What a named font family with no font file on this server does. "fail" (the default) returns no file and an error that gives the family and the input or layer that asks for it. '
+            + '"fallback" draws those lines in another face and adds a warning that gives the family. Generic families (sans-serif, serif, monospace, system-ui) and the faces the design system has never fail.',
+        },
         background: { type: 'string', description: 'Override background colour.' },
         member: { type: 'string', description: 'Brand member id from the design system members record (applies its colourway selection, member-bound words and ?member=auto marks).' },
         colorProfile: { type: 'string', description: "srgb | none | a CMYK press condition (e.g. 'fogra39')." },
@@ -1240,6 +1247,8 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
         // is refused with a stable code, and the server works out the record itself.
         const intended = await intentRenderSettings(args, toolId);
         if (intended && 'error' in intended) return errorResult(JSON.stringify(intended.error));
+        const missingFont = parseMissingFontPolicy(args.missingFont);
+        if (!missingFont) return errorResult(`missingFont takes "fail" or "fallback", not ${JSON.stringify(args.missingFont)}.`);
         const opts: RenderOpts = {
           production: args.production, productionRepair: args.productionRepair, productionReference: readProductionReference(args.productionReference),
           format: args.format as string | undefined,
@@ -1251,6 +1260,7 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
           colorProfile: args.colorProfile as string | undefined,
           transparentBg: args.transparentBg as boolean | undefined,
           convertPaths: args.convertPaths as boolean | undefined,
+          missingFont,
           password: renderPassword(args),
           c2pa: c2paSetting(args.c2pa),
           ...(args.c2pa !== undefined && args.c2pa !== null ? { c2paAsked: true } : {}),
