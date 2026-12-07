@@ -7,14 +7,25 @@
  * already return.
  *
  * Browser-free: the check runs before the browser tier, so nothing here needs Chromium.
+ * A render that passes the check goes on to that tier, so the tier is pointed at a
+ * loopback shell and a browser binary that does not exist: it fails at once, and the
+ * file never builds the web shell or opens a browser that would keep the process alive.
  */
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildInputModel, serializeUrlState } from '@lolly/engine';
 import { dispatch } from '../src/server.ts';
-import { MissingFontCheck, RenderError, render } from '../src/render.ts';
+import { MissingFontCheck, RenderError, closeBrowser, closeWebShell, render } from '../src/render.ts';
 import { loadToolCached } from '../src/catalog.ts';
 import type { JsonRpcResponse } from '../src/protocol.ts';
+
+process.env.LOLLY_WEB_BASE = 'http://127.0.0.1:9';
+process.env.LOLLY_BROWSER_PATH = '/nonexistent/lolly-missing-font-test-browser';
+delete process.env.LOLLY_BROWSER_CHANNEL;
+after(async () => {
+  await closeBrowser();
+  await closeWebShell();
+});
 
 /** A one-page Design document whose title layer asks for a family no catalog has. */
 async function designQuery(font: string): Promise<string> {
