@@ -38,6 +38,7 @@ import { looksLikeDocxFile, DOCX_MIME } from '../lib/office-text.ts';
 import { contextCardsHtml, journeyEvidenceLabel } from './valid-context.ts';
 import { readVerifyMetadata } from './valid-read-metadata.ts';
 import { renderMetadata } from './valid-metadata.ts';
+import { pdfA11yPanelHtml, wirePdfA11y } from './valid-pdf-a11y.ts';
 import { vendorMark } from './valid-vendors.ts';
 import { checkingHtml, updateVerifyProgress } from './valid-progress.ts';
 import { configuredVerifyOptions } from './valid-verification.ts';
@@ -47,7 +48,7 @@ import { wireTextHandoffs } from '../lib/text-handoff.ts';
 // Aliased (not `icon`) - this file has function parameters named `icon` (fact(),
 // the change-history `section` builder) that would otherwise shadow the import.
 import { icon as glyph, type IconName } from '../lib/icons.ts';
-import { t, tRaw, tn } from '../i18n.ts';
+import { t, tRaw, tn, tnRaw } from '../i18n.ts';
 import { inputsDigestHtml, seedValuesFromDigest } from './valid-made-from.ts';
 import { recordPanelsHtml } from './valid-record.ts';
 // The WP-F async-job foundation: the watermark work is heavy and long, so it runs
@@ -1550,7 +1551,7 @@ function renderReportBody(fileName: string, report: VerifyReport, meta: FileMeta
           ${factsBlock}
         </div>
       </details>` : '';
-  const panelsBlock = `<div class="valid-panels">${recordPanelsHtml(report)}${madeFromBlock}${scriptBlock}${sourcesBlock}${summaryBlock}${checksBlock}${renderMetadata(meta, fileIndex)}</div>`;
+  const panelsBlock = `<div class="valid-panels">${recordPanelsHtml(report)}${madeFromBlock}${scriptBlock}${sourcesBlock}${summaryBlock}${checksBlock}${renderMetadata(meta, fileIndex)}${report.format === 'pdf' ? pdfA11yPanelHtml(fileIndex) : ''}</div>`;
   // When there's no C2PA credential, lead the hero with the strongest positive
   // signal (made on this device / Lolly Imprint) as a green pill, rather than a
   // bare grey "No Content Credentials" - the actual C2PA absence stays in the sub.
@@ -1652,7 +1653,7 @@ function renderReportBody(fileName: string, report: VerifyReport, meta: FileMeta
 // OWN Content Credential - author, copyright, licence - which is layered ON TOP of
 // whatever the file already carries (the existing chain is preserved as ingredients,
 // never replaced; see host.c2pa.sign + collectIngredients). This is the same signing
-// path the Embed, Imprint & Track tool uses; hosting it here means "inspect the
+// path the Claim tool used (views/valid-claim-sign.ts); hosting it here means "inspect the
 // credentials, then claim the file" is one surface. The signed file downloads and
 // the panel re-verifies in place so the viewer immediately sees their claim on the chain.
 
@@ -1675,43 +1676,8 @@ export function stripCreditNoteHtml(fileIndex: string, format: string, sources: 
       <button type="button" class="btn valid-source-act" data-clean-copy="${escape(fileIndex)}" data-clean-format="${escape(format)}" data-clean-package="1">${t('Clean file with separate credits')}</button>`;
 }
 
-/**
- * The `dc:rights` line one claim writes: the copyright notice the claimant typed
- * and the licence they chose, in that order, and nothing else.
- *
- * Three distinct outcomes, which is the whole point of the chooser above. No
- * public licence declared writes no licence line at all; All rights reserved
- * writes that notice; a public licence writes its name and deed URL. The profile
- * is never a source of either field, so nobody is given a licence or an ownership
- * claim they did not make (plan 253, section 9.3).
- */
-export function claimRights(copyright: string, licence: string): string {
-  return [copyright, licence].map((s) => String(s || '').trim()).filter(Boolean).join(' · ');
-}
-
-/** The engine format key + MIME + whether it takes the pixel Imprint, for a verify
- *  format string / filename - the claimable set (what host.c2pa.sign can carry a
- *  credential in). Null → the file can't be credentialed, so no claim panel. Mirrors
- *  the embed tool's _formatKey so both surfaces agree on what is claimable. */
-function claimFormatFor(format: string | null | undefined, fileName: string): { key: string; mime: string; raster: boolean } | null {
-  const f = String(format || '').toLowerCase();
-  const ext = (fileName.split('.').pop() || '').toLowerCase();
-  const is = (k: string, e?: string): boolean => f === k || (!!e && ext === e);
-  if (is('jpg', 'jpg') || is('jpeg', 'jpeg') || f === 'jpeg') return { key: 'jpg', mime: 'image/jpeg', raster: true };
-  if (is('png', 'png')) return { key: 'png', mime: 'image/png', raster: true };
-  if (is('webp', 'webp')) return { key: 'webp', mime: 'image/webp', raster: true };
-  if (is('avif', 'avif')) return { key: 'avif', mime: 'image/avif', raster: false };
-  if (is('tiff', 'tiff') || ext === 'tif') return { key: 'tiff', mime: 'image/tiff', raster: false };
-  if (is('gif', 'gif')) return { key: 'gif', mime: 'image/gif', raster: false };
-  if (is('svg', 'svg')) return { key: 'svg', mime: 'image/svg+xml', raster: false };
-  if (is('pdf', 'pdf')) return { key: 'pdf', mime: 'application/pdf', raster: false };
-  if (f === 'mp4' || ext === 'mp4' || ext === 'mov' || ext === 'm4v') return { key: 'mp4', mime: 'video/mp4', raster: false };
-  if (is('webm', 'webm')) return { key: 'webm', mime: 'video/webm', raster: false };
-  if (ext === 'm4a' || f === 'm4a') return { key: 'm4a', mime: 'audio/mp4', raster: false };
-  if (f === 'mp3' || ext === 'mp3') return { key: 'mp3', mime: 'audio/mpeg', raster: false };
-  if (f === 'wav' || ext === 'wav') return { key: 'wav', mime: 'audio/wav', raster: false };
-  return null;
-}
+export { claimRights } from './valid-claim-sign.ts';
+import { CLAIM_BATCH_ZIP, claimBatchZip, claimFormatFor, signClaim, signClaimBatch, type ClaimDetails } from './valid-claim-sign.ts';
 
 /** The per-file "Add your credentials" action card. Fields start blank; the
  *  author/contact are filled from the opted-in profile after mount (prefillClaim,
@@ -1755,6 +1721,10 @@ function claimPanelHtml(fileIndex: number, format: string | null | undefined, fi
             <input type="text" class="valid-claim-input" data-claim-copyright="${fileIndex}" placeholder="© 2026 ${escape(t('Your Name'))}">
           </label>
           <label class="valid-claim-field">
+            <span>${t('Title')} <span class="valid-claim-hint">${t('optional')}</span></span>
+            <input type="text" class="valid-claim-input" data-claim-title="${fileIndex}">
+          </label>
+          <label class="valid-claim-field">
             <span>${t('Claiming as')}</span>
             <select class="field-select valid-claim-select" data-claim-basis="${fileIndex}">${basisOpts}</select>
           </label>
@@ -1766,6 +1736,7 @@ function claimPanelHtml(fileIndex: number, format: string | null | undefined, fi
           ${durableRow}
           <div class="valid-claim-actions">
             <button type="button" class="btn valid-claim-sign" data-claim-sign="${fileIndex}">${t('Sign & download')}</button>
+            <button type="button" class="btn valid-claim-sign" data-claim-sign-all="${fileIndex}" hidden></button>
             <span class="valid-claim-status" data-claim-status="${fileIndex}" aria-live="polite"></span>
           </div>
           <p class="valid-claim-foot">${t('Signed on your device with your Lolly identity (or a self-signed key). Nothing is uploaded.')}</p>
@@ -2577,6 +2548,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
   // rather than holding every batch's bytes in memory between renders.
   let activeFiles: File[] = [];
   mountForensicVerify(viewEl, reportEl, host, () => activeFiles);
+  wirePdfA11y(reportEl, host, (i) => activeFiles[i]);
   mountProductionVerify(viewEl, () => activeFiles, host);
   // Each report's scalar-input digest, same indexing - what a [data-recreate]
   // click (the "Recreate with these settings" CTA) seeds the tool link from.
@@ -3000,6 +2972,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
   let claimProfile: { firstname?: string; lastname?: string; email?: string; useDetails?: boolean } | null = null;
   let claimProfileLoaded = false;
   async function prefillClaim(root: HTMLElement = reportEl): Promise<void> {
+    offerClaimBatch();
     try {
       if (!claimProfileLoaded) {
         claimProfile = (await host.profile?.get?.()) as typeof claimProfile ?? null;
@@ -3098,7 +3071,67 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
 
   // Sign a fresh Content Credential into one file, PRESERVING any existing chain as
   // ingredients (host.c2pa.sign appends the new claim as the active manifest on top - 
-  // the exact path the Embed tool uses). Raster essence also gets the pixel Imprint.
+  // the path the Claim tool used). Raster essence also gets the pixel Imprint.
+  /** What the person typed and chose in one credentials panel. */
+  function claimDetails(panel: HTMLElement): ClaimDetails {
+    const val = (name: string): string => (panel.querySelector<HTMLInputElement>(`[data-claim-${name}]`)?.value ?? '').trim();
+    return {
+      author: val('author'), contact: val('contact'), copyright: val('copyright'), title: val('title'),
+      licence: panel.querySelector<HTMLSelectElement>('[data-claim-licence]')?.value ?? '',
+      basis: panel.querySelector<HTMLSelectElement>('[data-claim-basis]')?.value ?? '',
+      durable: !!panel.querySelector<HTMLInputElement>('[data-claim-durable]')?.checked,
+    };
+  }
+
+  /** With several files open that can carry a credential, each panel also offers to sign them all. */
+  function offerClaimBatch(): void {
+    const all = reportEl.querySelectorAll<HTMLButtonElement>('[data-claim-sign-all]');
+    all.forEach((el) => {
+      el.hidden = all.length < 2;
+      el.textContent = t('Sign all {n} as a zip', { n: all.length });
+    });
+  }
+
+  // Sign every open file that can carry a credential with this panel's details, through
+  // the same signClaim the single button uses, and deliver one zip. A file that fails
+  // is listed by name and left out. The durable mark is this panel's own choice, so a
+  // panel with no such box (a PDF, a video) adds none.
+  async function claimSignAll(btn: HTMLButtonElement): Promise<void> {
+    const panel = btn.closest<HTMLElement>('[data-claim-panel]');
+    if (!panel) return;
+    const statusEl = panel.querySelector<HTMLElement>('[data-claim-status]');
+    const setStatus = (msg: string, cls = ''): void => { if (statusEl) { statusEl.textContent = msg; statusEl.className = `valid-claim-status ${cls}`; } };
+    const panels = [...reportEl.querySelectorAll<HTMLElement>('[data-claim-panel]')];
+    const files = panels.flatMap((el) => {
+      const file = activeFiles[Number(el.dataset.claimPanel)];
+      return file ? [{
+        name: file.name,
+        format: { key: el.dataset.claimKey ?? '', mime: el.dataset.claimMime || 'application/octet-stream', raster: el.dataset.claimRaster === '1' },
+        bytes: async (): Promise<Uint8Array> => {
+          if (file.size > MAX_VERIFY_BYTES) throw new Error(t('File is too large to sign here.'));
+          return new Uint8Array(await file.arrayBuffer());
+        },
+      }] : [];
+    });
+    btn.disabled = true;
+    setStatus(t('Signing…'), 'is-busy');
+    try {
+      if (!host.c2pa?.sign) throw new Error(t('Signing isn’t available in this app.'));
+      const { entries, failures } = await signClaimBatch(host, files, claimDetails(panel));
+      const missed = failures.map((f) => `${f.name} (${tRaw(f.reason)})`).join('; ');
+      if (!entries.length) throw new Error(tRaw('No file was signed: {files}', { files: missed }));
+      await host.export.file(new Blob([claimBatchZip(entries) as BlobPart], { type: 'application/zip' }), { filename: CLAIM_BATCH_ZIP });
+      playSfx('sign');
+      const done = tnRaw('Signed 1 file and requested one zip.', 'Signed {n} files and requested one zip.', { n: entries.length });
+      setStatus(failures.length ? `${done} ${tRaw('Not signed: {files}', { files: missed })}` : done, failures.length ? 'is-err' : '');
+    } catch (err) {
+      setStatus((err as Error)?.message || t('Couldn’t add credentials - try again.'), 'is-err');
+      host.log('warn', 'valid: claim batch sign failed', { error: String((err as Error)?.message || err) });
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function claimSign(btn: HTMLButtonElement): Promise<void> {
     const i = Number(btn.dataset.claimSign);
     const file = activeFiles[i];
@@ -3106,11 +3139,6 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
     if (!file || !panel) return;
     const statusEl = panel.querySelector<HTMLElement>('[data-claim-status]');
     const setStatus = (msg: string, cls = ''): void => { if (statusEl) { statusEl.textContent = msg; statusEl.className = `valid-claim-status ${cls}`; } };
-    const val = (name: string): string => (panel.querySelector<HTMLInputElement>(`[data-claim-${name}]`)?.value ?? '').trim();
-    const author = val('author'), contact = val('contact'), copyright = val('copyright');
-    const licence = panel.querySelector<HTMLSelectElement>('[data-claim-licence]')?.value ?? '';
-    const basis = panel.querySelector<HTMLSelectElement>('[data-claim-basis]')?.value ?? '';
-    const durable = !!panel.querySelector<HTMLInputElement>('[data-claim-durable]')?.checked;
     const key = panel.dataset.claimKey ?? '';
     const mime = panel.dataset.claimMime || 'application/octet-stream';
     const raster = panel.dataset.claimRaster === '1';
@@ -3120,32 +3148,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       if (!host.c2pa?.sign) throw new Error(t('Signing isn’t available in this app.'));
       if (file.size > MAX_VERIFY_BYTES) throw new Error(t('File is too large to sign here.'));
       const bytes = new Uint8Array(await file.arrayBuffer());
-      // Read the EXISTING chain BEFORE any pixel rewrite - the imprint re-encode drops
-      // the embedded manifest, so reading after would orphan it.
-      let ingredients: unknown[] = [];
-      try { ingredients = (await host.c2pa.readIngredients?.(bytes)) ?? []; } catch { ingredients = []; }
-      let stamped: Uint8Array<ArrayBufferLike> = bytes;
-      let imprinted = false;
-      if (raster && host.export?.imprint) {
-        try {
-          const marked = await host.export.imprint(bytes, key, { durable });
-          if (marked && marked.length && marked !== bytes) { stamped = marked; imprinted = true; }
-        } catch { /* imprint is best-effort - sign the un-imprinted bytes */ }
-      }
-      // "Email or site for licensing" - an @-token becomes the author email, a
-      // dotted non-@ token the contact site; both land in the manifest's creator
-      // entry and come back as /verify's Produced-by/Contact facts.
-      const contactTokens = contact.split(/[\s·,;]+/).filter(Boolean);
-      const email = contactTokens.find((s) => s.includes('@')) ?? '';
-      const site = contactTokens.find((s) => !s.includes('@') && s.includes('.')) ?? '';
-      const rights = claimRights(copyright, licence);
-      const sentence = CLAIM_BASIS.find((b) => b.value === basis)?.sentence;
-      const opts: Parameters<NonNullable<HostV1['c2pa']>['sign']>[2] = { action: 'imported', imprinted } as Record<string, unknown>;
-      if (author) (opts as Record<string, unknown>).author = { name: author, ...(email ? { email } : {}), ...(site ? { url: site } : {}) };
-      if (rights) (opts as Record<string, unknown>).rights = rights;
-      if (sentence) (opts as Record<string, unknown>).description = sentence;
-      if (ingredients.length) (opts as Record<string, unknown>).ingredients = ingredients;
-      const signed = await host.c2pa.sign(stamped, key, opts);
+      const signed = await signClaim(host, bytes, { key, mime, raster }, claimDetails(panel));
       await host.export.file(new Blob([signed as BlobPart], { type: mime }), { filename: file.name });
       activeFiles[i] = new File([signed as BlobPart], file.name, { type: mime });
       playSfx('sign');
@@ -3393,6 +3396,8 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
     if (keep) void keepInCatalog(keep);
     const claim = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim-sign]');
     if (claim) { void claimSign(claim); }
+    const claimAll = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim-sign-all]');
+    if (claimAll) { void claimSignAll(claimAll); }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-clean-copy]');
     if (btn) downloadCleanCopy(btn);
     const rec = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-recreate]');
