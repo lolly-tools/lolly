@@ -43,6 +43,9 @@ const UNLAYERED_EXEMPT = new Set([
   'styles/fonts.css',
   'styles/tokens.css',
   'styles/parts/native-titlebar.css',
+  // Read verbatim by the static /info site, which has no layers. The app only loads it
+  // through styles/parts/docs-credential-app.css, which imports it into the views layer.
+  'styles/parts/docs-credential.css',
 ]);
 
 test('index.html states the same layer order as app.css', () => {

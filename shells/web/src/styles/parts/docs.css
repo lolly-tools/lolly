@@ -281,11 +281,7 @@
 [data-theme="dark"] .docs-content .shot--dual .shot-cred--alt,
 [data-theme="brand"] .docs-content .shot--dual .shot-cred--alt { display: flex; }
 
-/* Inline Content-Credentials puck below screenshots, revealed on hover/focus-within. */
-.docs-content .shot-cred, .docs-landing .shot-cred {
-  display: flex; align-items: center; justify-content: center; gap: 0.35rem;
-  margin-top: 0.35rem; font-size: calc(0.75rem * var(--a11y-fs, 1)); color: var(--muted);
-}
+/* The credential mark on a screenshot is docs-credential.css's, shared with /info. */
 
 /* "Try it in the app" deep link under a screenshot - points at a real app route. */
 .docs-content .shot-try {
