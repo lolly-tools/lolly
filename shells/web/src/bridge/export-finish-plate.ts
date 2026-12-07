@@ -13,6 +13,12 @@
  * The caller hands in the pdf-lib module it already loaded.
  */
 
+// Types only, so pdf-lib stays a lazy runtime import in the caller.
+import type { PDFDict, PDFDocument } from 'pdf-lib';
+
+/** The pdf-lib module itself, as the lazy import hands it over. */
+export type PdfLib = typeof import('pdf-lib');
+
 /** A box on the page in PDF points, origin at the bottom left. */
 export interface PlateRect { x: number; y: number; w: number; h: number }
 
@@ -49,7 +55,7 @@ const num = (n: number): string => {
   return s === '-0' ? '0' : s;
 };
 
-function freeName(dict: any, PDFName: any, base: string): string {
+function freeName(dict: PDFDict, PDFName: PdfLib['PDFName'], base: string): string {
   if (!dict.get(PDFName.of(base))) return base;
   for (let i = 2; ; i++) {
     const name = `${base}_${i}`;
@@ -66,7 +72,7 @@ function freeName(dict: any, PDFName: any, base: string): string {
  * the finish applies, so the image carries `/Decode [1 0]`, which turns a 1 bit
  * into the painted value.
  */
-export function appendFinishPlate(pdfDoc: any, pdfLib: any, opts: FinishPlateOpts, pageIndex = 0): FinishPlateNames {
+export function appendFinishPlate(pdfDoc: PDFDocument, pdfLib: PdfLib, opts: FinishPlateOpts, pageIndex = 0): FinishPlateNames {
   const { PDFName, PDFDict } = pdfLib;
   const ctx = pdfDoc.context;
   const page = pdfDoc.getPage(pageIndex);
@@ -76,7 +82,7 @@ export function appendFinishPlate(pdfDoc: any, pdfLib: any, opts: FinishPlateOpt
 
   const resources = page.node.Resources() || ctx.obj({});
   page.node.set(PDFName.of('Resources'), resources);
-  const sub = (key: string): any => {
+  const sub = (key: string): PDFDict => {
     const d = resources.lookupMaybe(PDFName.of(key), PDFDict) || ctx.obj({});
     resources.set(PDFName.of(key), d);
     return d;
