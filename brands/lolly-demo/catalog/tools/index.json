@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-06T19:04:09.017Z",
+  "generatedAt": "2026-12-07T11:05:50.757Z",
   "tools": [
     {
       "id": "3d",
@@ -2655,12 +2655,14 @@
       "id": "claim",
       "name": "Claim",
       "description": "Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device.",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "status": "official",
       "category": "utility",
       "requires": [
         "c2pa"
       ],
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "provenance",
         "copyright",
@@ -11960,10 +11962,12 @@
       "id": "strip-data",
       "name": "Strip Hidden Data",
       "description": "Remove metadata from images, audio and PDFs, and selected DOCX properties, and inspect other Office hidden content, on your device.",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "status": "official",
       "category": "utility",
       "privacy": "on-device",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "privacy",
         "exif",

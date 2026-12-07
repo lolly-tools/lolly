@@ -16,8 +16,11 @@ export function mountRetiredToolNotice(opts: {
   body: HTMLElement;
   toolId: string;
   name: string;
-  successorId: string;
+  /** The tool the work moved into. Left out when it moved into a view. */
+  successorId?: string;
   successorName: string;
+  /** The view the work moved into. A view takes no values, so the link carries none. */
+  view?: { route: string };
   /** The document's values now, read when the person asks to move. */
   values(): Record<string, unknown>;
   open(href: string): void;
@@ -33,8 +36,9 @@ export function mountRetiredToolNotice(opts: {
   const go = doc.createElement('button');
   go.type = 'button';
   go.className = 'tool-notice-link';
-  go.textContent = tRaw('Open in {successor}', { successor: opts.successorName });
-  go.addEventListener('click', () => opts.open(successorHref(opts.toolId, opts.successorId, opts.values())));
+  const view = opts.view;
+  go.textContent = view ? tRaw('Open {successor}', { successor: opts.successorName }) : tRaw('Open in {successor}', { successor: opts.successorName });
+  go.addEventListener('click', () => opts.open(view ? view.route : successorHref(opts.toolId, opts.successorId ?? '', opts.values())));
   text.append(' ', go);
   el.append(text);
   opts.body.prepend(el);
