@@ -3338,7 +3338,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
     const claim = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim-sign]');
     if (claim) { void claimSign(claim); }
     const claimAll = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-claim-sign-all]');
-    if (claimAll) { void claimSignAll(claimAll, { host, reportEl, fileAt: (i) => activeFiles[i], maxBytes: MAX_VERIFY_BYTES }); }
+    if (claimAll) { void claimSignAll(claimAll, { host, reportEl, fileAt: (i) => activeFiles[i], maxBytes: MAX_VERIFY_BYTES, deliver: (zip, filename) => host.export.file(zip, { filename }) }); }
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-clean-copy]');
     if (btn) downloadCleanCopy(btn);
     const rec = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-recreate]');

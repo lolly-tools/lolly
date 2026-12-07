@@ -35,6 +35,8 @@ export interface ClaimBatchDeps {
   /** The open file behind panel `i`. */
   fileAt: (i: number) => File | undefined;
   maxBytes: number;
+  /** Hand the finished zip to the person. Verify owns the delivery call. */
+  deliver: (zip: Blob, filename: string) => Promise<unknown>;
 }
 
 /**
@@ -44,7 +46,7 @@ export interface ClaimBatchDeps {
  * adds none.
  */
 export async function claimSignAll(btn: HTMLButtonElement, deps: ClaimBatchDeps): Promise<void> {
-  const { host, reportEl, fileAt, maxBytes } = deps;
+  const { host, reportEl, fileAt, maxBytes, deliver } = deps;
   const panel = btn.closest<HTMLElement>('[data-claim-panel]');
   if (!panel) return;
   const statusEl = panel.querySelector<HTMLElement>('[data-claim-status]');
@@ -68,7 +70,7 @@ export async function claimSignAll(btn: HTMLButtonElement, deps: ClaimBatchDeps)
     const { entries, failures } = await signClaimBatch(host, files, claimDetails(panel));
     const missed = failures.map((f) => `${f.name} (${tRaw(f.reason)})`).join('; ');
     if (!entries.length) throw new Error(tRaw('No file was signed: {files}', { files: missed }));
-    await host.export.file(new Blob([claimBatchZip(entries) as BlobPart], { type: 'application/zip' }), { filename: CLAIM_BATCH_ZIP });
+    await deliver(new Blob([claimBatchZip(entries) as BlobPart], { type: 'application/zip' }), CLAIM_BATCH_ZIP);
     playSfx('sign');
     const done = tRaw('Files signed: {n}. One zip was requested.', { n: entries.length });
     setStatus(failures.length ? `${done} ${tRaw('Not signed: {files}', { files: missed })}` : done, failures.length ? 'is-err' : '');
