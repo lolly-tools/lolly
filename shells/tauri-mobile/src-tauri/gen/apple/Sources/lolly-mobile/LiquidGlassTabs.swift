@@ -364,6 +364,12 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         self.overlayView = LollyLiquidGlassOverlayView(frame: frame)
         self.searchController = UISearchController(searchResultsController: nil)
 
+        let transparentBar = UINavigationBarAppearance()
+        transparentBar.configureWithTransparentBackground()
+        transparentBar.backgroundEffect = nil
+        transparentBar.backgroundColor = .clear
+        transparentBar.shadowColor = .clear
+
         let searchRootVC = UIViewController()
         let clearView = LollyPassThroughContentView()
         clearView.backgroundColor = .clear
@@ -371,10 +377,18 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         searchRootVC.view = clearView
         searchRootVC.navigationItem.searchController = searchController
         searchRootVC.navigationItem.preferredSearchBarPlacement = .integrated
+        searchRootVC.navigationItem.standardAppearance = transparentBar
+        searchRootVC.navigationItem.scrollEdgeAppearance = transparentBar
+        searchRootVC.navigationItem.compactAppearance = transparentBar
+        searchRootVC.navigationItem.compactScrollEdgeAppearance = transparentBar
 
         let nav = UINavigationController(rootViewController: searchRootVC)
         nav.view.backgroundColor = .clear
         nav.view.isOpaque = false
+        nav.navigationBar.standardAppearance = transparentBar
+        nav.navigationBar.scrollEdgeAppearance = transparentBar
+        nav.navigationBar.compactAppearance = transparentBar
+        nav.navigationBar.compactScrollEdgeAppearance = transparentBar
         // Hide the top navigation bar chrome while keeping navigationItem.searchController
         // integrated into UITabBarController's bottom Liquid Glass bar.
         nav.navigationBar.alpha = 0
@@ -423,9 +437,33 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             if let parentVC = parentVC {
                 tabBarController.didMove(toParent: parentVC)
             }
+            updateSearchTopGuardMask()
         } else if overlayView.frame != hostView.bounds {
             overlayView.frame = hostView.bounds
+            updateSearchTopGuardMask()
         }
+    }
+
+    /// Prevent UIKit's UINavigationController / UISearchController transition container
+    /// from ever flashing a transient glass pocket at the top of the screen when
+    /// UISearchTab activates or dismisses on bottom-bar iPhone layouts.
+    private func updateSearchTopGuardMask() {
+        let bounds = overlayView.bounds
+        guard currentPlacement == .bottom, bounds.width > 0, bounds.height > 320 else {
+            overlayView.layer.mask = nil
+            return
+        }
+        let topCut = min(180.0, bounds.height * 0.24)
+        let allowedRect = CGRect(
+            x: 0,
+            y: topCut,
+            width: bounds.width,
+            height: max(0, bounds.height - topCut)
+        )
+        let maskLayer = (overlayView.layer.mask as? CAShapeLayer) ?? CAShapeLayer()
+        maskLayer.frame = bounds
+        maskLayer.path = CGPath(rect: allowedRect, transform: nil)
+        overlayView.layer.mask = maskLayer
     }
 
     private static func findViewController(for view: UIView) -> UIViewController? {
@@ -450,6 +488,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
 
     func apply(state: LollyNativeViewTabsState) {
         currentPlacement = state.placement
+        updateSearchTopGuardMask()
 
         guard state.visible, !state.tabs.isEmpty else {
             dismissNativeSearchIfActive(clearWebQuery: false)
@@ -485,11 +524,18 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         searchController.searchBar.tintColor = accentColor
         searchController.searchBar.searchTextField.tintColor = accentColor
 
+        overlayView.isHidden = false
+        if tabBarController.isTabBarHidden {
+            tabBarController.setTabBarHidden(false, animated: false)
+        }
+
         let wantSearchTab = state.searchVisible ?? true
         let incomingKeys = state.tabs.map(\.key)
+        var didRebuildTabs = false
 
         if incomingKeys != orderedKeys || wantSearchTab != hasSearchTabMounted {
             rebuildTabs(items: state.tabs, includeSearch: wantSearchTab)
+            didRebuildTabs = true
         } else {
             for item in state.tabs {
                 if let tab = browseTabsByKey[item.key], tab.title != item.label {
@@ -514,7 +560,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             }
         }
 
-        let inNativeSearch = (tabBarController.selectedTab is UISearchTab) || searchController.isActive
+        let inNativeSearch = wantSearchTab && ((tabBarController.selectedTab is UISearchTab) || searchController.isActive)
         if let activeKey = state.active, let targetTab = browseTabsByKey[activeKey] {
             if inNativeSearch {
                 // Keep the user in the active Liquid Glass search field while filtering
@@ -532,10 +578,10 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             }
         }
 
-        if tabBarController.isTabBarHidden {
-            tabBarController.setTabBarHidden(false, animated: false)
+        if didRebuildTabs {
+            tabBarController.view.setNeedsLayout()
+            tabBarController.view.layoutIfNeeded()
         }
-        overlayView.isHidden = false
     }
 
     private func rebuildTabs(items: [LollyTabItem], includeSearch: Bool) {
@@ -621,14 +667,8 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         guard !isApplyingFromWeb else { return }
 
         if selectedTab is UISearchTab {
-            // Ensure the integrated Liquid Glass search field focuses smoothly.
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self,
-                      self.tabBarController.selectedTab is UISearchTab else { return }
-                if !self.searchController.searchBar.searchTextField.isFirstResponder {
-                    self.searchController.searchBar.becomeFirstResponder()
-                }
-            }
+            // sTab.automaticallyActivatesSearch = true handles the bottom-bar-to-keyboard
+            // Liquid Glass morph natively without triggering a competing responder pass.
             return
         }
 

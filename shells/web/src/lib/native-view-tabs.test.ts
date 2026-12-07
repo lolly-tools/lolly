@@ -213,6 +213,13 @@ test('iOS Design tool compact layout drives native Liquid Glass mobile tabs and 
   const footer = document.querySelector<HTMLElement>('footer.gallery-footer')!;
   footer.hidden = true;
 
+  const layout = document.createElement('div');
+  layout.className = 'tool-layout';
+  layout.innerHTML = `
+    <div class="export-overlay">
+      <div class="export-popup is-floating" role="dialog" aria-modal="true"></div>
+    </div>
+  `;
   const stage = document.createElement('div');
   stage.className = 'tool-stage';
   stage.dataset.designLayout = 'compact';
@@ -225,9 +232,12 @@ test('iOS Design tool compact layout drives native Liquid Glass mobile tabs and 
       <button type="button" class="design-text-done" data-design-tab="design_done" hidden><span>Done</span></button>
     </div>
   `;
-  document.body.appendChild(stage);
+  layout.appendChild(stage);
+  document.body.appendChild(layout);
   const actionsEl = stage.querySelector<HTMLElement>('.design-compact-actions')!;
+  const exportPopup = layout.querySelector<HTMLElement>('.export-popup')!;
   stubRect(actionsEl, { left: 0, top: 784, width: 390, height: 60 });
+  stubRect(exportPopup, { left: 0, top: 600, width: 390, height: 300 });
 
   const inspectBtn = actionsEl.querySelector<HTMLButtonElement>('[data-design-tab="design_inspect"]')!;
   const addBtn = actionsEl.querySelector<HTMLButtonElement>('[data-design-tab="design_add"]')!;
@@ -269,13 +279,19 @@ test('iOS Design tool compact layout drives native Liquid Glass mobile tabs and 
     const collapsed = computeNativeViewTabsState(document, window);
     assert.equal(collapsed?.state.active, 'design_canvas');
 
+    // Opening the mobile Export sheet (.tool-layout.export-open) hides native tabs behind the sheet.
+    layout.classList.add('export-open');
+    const exportOpen = computeNativeViewTabsState(document, window);
+    assert.equal(exportOpen?.state.visible, false);
+    layout.classList.remove('export-open');
+
     // Entering text editing shows the HTML Done button above the keyboard and hides native tabs.
     stage.classList.add('is-text-editing');
     doneBtn.hidden = false;
     const textEditing = computeNativeViewTabsState(document, window);
     assert.equal(textEditing?.state.visible, false);
   } finally {
-    stage.remove();
+    layout.remove();
     footer.hidden = false;
     delete document.documentElement.dataset.nativeViewTabs;
   }

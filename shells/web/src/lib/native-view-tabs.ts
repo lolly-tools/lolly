@@ -295,21 +295,47 @@ function rectsOverlap(a: NativeViewTabSlot, b: DOMRect): boolean {
   );
 }
 
+function isOverlayElementOpen(el: HTMLElement, win: Window | null): boolean {
+  if (el.hasAttribute('hidden')) return false;
+  // Tool export sheets (.export-popup.is-floating) keep aria-modal="true" in the DOM
+  // while parked offscreen inside a closed .export-overlay; they are only open when
+  // their enclosing .tool-layout carries .export-open.
+  if (el.classList.contains('export-popup') || el.closest('.export-overlay')) {
+    const layout = el.closest('.tool-layout');
+    if (!layout?.classList.contains('export-open')) return false;
+  }
+  const style = win?.getComputedStyle?.(el);
+  if (style) {
+    if (
+      style.display === 'none' ||
+      style.visibility === 'hidden' ||
+      Number.parseFloat(style.opacity || '1') === 0
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** True when a modal dialog or an overlapping floating menu sits over the tab slot. */
-export function isSlotOccluded(doc: Document, slot: NativeViewTabSlot | null): boolean {
+export function isSlotOccluded(
+  doc: Document,
+  slot: NativeViewTabSlot | null,
+  win: Window | null = doc.defaultView,
+): boolean {
   if (doc.querySelector('dialog[open]:not(.view-loading)')) return true;
   if (doc.querySelector('.spotlight-backdrop:not([hidden]), .spotlight-panel--modal:not([hidden])')) {
     return true;
   }
   for (const modal of doc.querySelectorAll<HTMLElement>('[aria-modal="true"]')) {
-    if (!modal.hasAttribute('hidden')) return true;
+    if (isOverlayElementOpen(modal, win)) return true;
   }
   if (!slot) return false;
   const popovers = doc.querySelectorAll<HTMLElement>(
     '.profile-menu, .body-popover, .workspace-team-popover-host, .spotlight-overlay:not([hidden]), .export-popup:not([hidden]), .color-popover:not([hidden])',
   );
   for (const pop of popovers) {
-    if (pop.hasAttribute('hidden')) continue;
+    if (!isOverlayElementOpen(pop, win)) continue;
     const rect = pop.getBoundingClientRect();
     if (rectsOverlap(slot, rect)) return true;
   }
