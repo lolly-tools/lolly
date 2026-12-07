@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "font-convert",
-  "toolVersion": "1.1.1",
-  "toolVersionRange": "1.1.1",
+  "toolVersion": "1.1.2",
+  "toolVersionRange": "1.1.2",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,7 +10,7 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "2579004765c4c454ef099b4ccbff37aaab17bd1cf86f132769b7dce943bb3504",
+      "sha256": "ae77de1cefed8d3c87746521b59586017caf67232079854419e57e1db32c5ded",
       "bytes": 1638
     },
     "reference/inputs.json": {

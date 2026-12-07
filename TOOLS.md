@@ -3,7 +3,7 @@
 Every tool in the gallery, in alphabetical order. [Open Lolly](https://lolly.tools) to use one, or go back to the [README](README.md).
 
 <!-- tools-table:start -->
-The Lolly Start (blank brand) catalog ships **77 tools** today - 57 listed in the gallery, plus 20 unlisted tools (3D, Asset Export, Backdrop, Battlecards, Brief, Calendar, Compress, Email, Flow Chart, Link Card, Meeting Planner, Pricing, Sales Quote, Scan, Scorecard, Sign, Synth, Theme swap, Voice Recorder, Week). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
+The Lolly Start (blank brand) catalog ships **77 tools** today - 55 listed in the gallery, plus 22 unlisted tools (3D, Asset Export, Backdrop, Battlecards, Brief, Calendar, Compress, Convert Font, Convert Image, Email, Flow Chart, Link Card, Meeting Planner, Pricing, Sales Quote, Scan, Scorecard, Sign, Synth, Theme swap, Voice Recorder, Week). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
 
 | Tool | What it makes |
 |---|---|
@@ -21,8 +21,6 @@ The Lolly Start (blank brand) catalog ships **77 tools** today - 57 listed in th
 | Claim | Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device. |
 | Clean | Clean a voice recording, trim edge silence and set its loudness on your device. |
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
-| Convert Font | Convert a font between TrueType, OpenType and WOFF - on your device. |
-| Convert Image | Turn HEIC, TIFF or any photo into WebP, JPEG or PNG - on your device. |
 | Countdown | A focused countdown with a live progress ring. Click to pause. |
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |

@@ -65,3 +65,26 @@ test('Scan says it is part of QR Code and opens scan mode on the same source', (
   assert.deepEqual(Object.fromEntries(new URLSearchParams(opened[0]!.split('?')[1])), { mode: 'scan', source: 'paste', scanText: 'https://example.com' });
   off();
 });
+
+test('a tool that moved into a view links to the view and carries nothing', () => {
+  const body = dom.window.document.querySelector('.sidebar-body') as HTMLElement;
+  const opened: string[] = [];
+  const off = mountRetiredToolNotice({
+    body, toolId: 'convert-image', name: 'Convert Image', successorName: 'Convert', viewRoute: '#/convert',
+    values: () => ({ target: 'png', quality: 70 }),
+    open: (href) => opened.push(href),
+  });
+  const line = body.firstElementChild as HTMLElement;
+  assert.match(line.textContent ?? '', /Convert Image is now part of Convert\./);
+  const go = line.querySelector('button') as HTMLButtonElement;
+  assert.equal(go.textContent, 'Open Convert');
+  go.click();
+  assert.deepEqual(opened, ['#/convert']);
+  off();
+});
+
+test('a notice with neither a successor tool nor a view is refused', () => {
+  const body = dom.window.document.querySelector('.sidebar-body') as HTMLElement;
+  assert.throws(() => mountRetiredToolNotice({ body, toolId: 'x', name: 'X', successorName: 'Y', values: () => ({}), open: () => {} }), /successor tool or a view/);
+  assert.equal(body.querySelector('#retired-tool-notice'), null);
+});
