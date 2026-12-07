@@ -297,9 +297,9 @@ function rectsOverlap(a: NativeViewTabSlot, b: DOMRect): boolean {
 
 function isOverlayElementOpen(el: HTMLElement, win: Window | null): boolean {
   if (el.hasAttribute('hidden')) return false;
-  // Tool export sheets (.export-popup.is-floating) keep aria-modal="true" in the DOM
-  // while parked offscreen inside a closed .export-overlay; they are only open when
-  // their enclosing .tool-layout carries .export-open.
+  // Tool export sheets (.export-popup.is-floating) keep their aria-modal attribute in
+  // the DOM while parked offscreen inside a closed .export-overlay; they are only open
+  // when their enclosing .tool-layout carries .export-open.
   if (el.classList.contains('export-popup') || el.closest('.export-overlay')) {
     const layout = el.closest('.tool-layout');
     if (!layout?.classList.contains('export-open')) return false;
