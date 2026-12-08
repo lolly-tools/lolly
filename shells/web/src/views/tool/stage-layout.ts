@@ -1410,6 +1410,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
       : null;
 
     placeActions();
+    applyModality();
     // ?options share-links land with the export panel already open (no focus grab).
     if (showExportPanel) openExport({ focus: false });
     // A change of layout restyles the sheet from one look to the other, and its fade

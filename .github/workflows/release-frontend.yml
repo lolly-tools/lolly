@@ -52,13 +52,13 @@ on:
         required: false
         type: string
         default: ''
-      # The content profile the frontend is built from. The packaged apps keep the
-      # neutral lolly-start pack; lolly.tools passes lolly-demo, from
-      # scripts/data/ship-targets.json.
+      # The content profile the frontend is built from. Every packaged desktop
+      # and mobile app and lolly.tools ship lolly-demo by default (from
+      # scripts/data/ship-targets.json).
       profile:
         required: false
         type: string
-        default: lolly-start
+        default: lolly-demo
     # The release key is an environment secret of release-catalog-signing and the
     # preview key is an environment secret of preview-catalog-signing. GitHub only
     # hands an environment secret to a called workflow when the caller passes it by

@@ -851,8 +851,12 @@
    Costs nothing at render/paint time: the dim is CSS state toggled by focus, not
    recomputed per frame, and stays off the live-camera onFrame path entirely. */
 
-/* Land a canvas-targeted row just clear of the sidebar's top edge (block:'start'). */
-.input-row, .block-item { scroll-margin-block: 16px; }
+/* Land a targeted or controller-focused row clear of the sticky .sidebar-header. */
+.input-row, .block-item { scroll-margin-top: 88px; scroll-margin-bottom: 16px; }
+.sidebar :is(.input-section-summary, .field-input, .field-select, .custom-slider, .badge-select-opt, .option-picker-trigger, .color-trigger, .vec-num) {
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: 16px;
+}
 
 /* One-shot "you are here" ping on arrival. Inset box-shadow so the sidebar's
    clipped right edge can't crop it and the row's own background is undisturbed;

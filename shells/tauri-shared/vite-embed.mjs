@@ -13,10 +13,9 @@
  *   'neutral' - the community/app-store build: one public SEED profile's
  *               toolset (community plus that brand's tools, resolved by name,
  *               independently of whichever profile is active here) plus a
- *               lean catalog seed. Each shell chooses its seed (`seedProfile`):
- *               the desktop app ships lolly-demo, whose index lists the blank
- *               starter as a companion design system so a new person can
- *               switch to it; the mobile app ships lolly-start. The seed is
+ *               lean catalog seed. Both the desktop and mobile apps ship
+ *               lolly-demo, whose index lists the blank starter as a companion
+ *               design system so a new person can switch to it. The seed is
  *               the
  *               generated tool index, the asset index filtered to the entries
  *               whose bytes ride along, and those bytes - plus the tool
@@ -108,7 +107,7 @@ export const SEED_PROFILES = ['lolly-start', 'lolly-demo'];
  *  resolver applies the profile's pack order, its exclusions and the overlay
  *  (`extends`) union, so the neutral embed no longer has to refuse an overlay
  *  tool - it composes one the same way dist and the CLI do. */
-function neutralRoots(seedProfile = 'lolly-start') {
+function neutralRoots(seedProfile = 'lolly-demo') {
   if (!SEED_PROFILES.includes(seedProfile)) {
     throw new Error(`seedProfile must be one of ${SEED_PROFILES.join(', ')}, got '${seedProfile}'`);
   }

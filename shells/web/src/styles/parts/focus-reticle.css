@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* ── Animated focus rings, gliding reticle, and game controller HUD ────────────
+/* ── Animated focus rings, gliding reticle, controller HUD, and OSK ────────────
    Makes keyboard and game-controller focus unmistakable across app chrome while
    leaving every render and export stage untouched (#tool-canvas, #tool-content,
    .tool-canvas, .pro-export-canvas, .me-canvas, .me-scale).
@@ -10,11 +10,11 @@
       or view with its own custom focus treatment (such as rebrand-strip's 5px
       offset or programmatic tabindex="-1" regions) naturally wins, and High
       Contrast in @layer a11y overrides all of them.
-   2. Whole-card framing, floating gliding reticle, and controller HUD (@layer chrome):
-      frames composite browse tiles (.gtile, .folder-tile, .cat-tile, .ftile,
-      .published-card) cleanly around the whole card, and drives one fixed
-      .lolly-focus-reticle overlay (lib/gamepad-focus.ts) with matched radius,
-      four breathing corner brackets, press compression, and value-lock glow. */
+   2. Whole-card framing, floating gliding reticle, controller HUD, and gamepad
+      On-Screen Keyboard (@layer chrome): frames composite browse tiles (.gtile,
+      .folder-tile, .cat-tile, .ftile, .published-card) cleanly around the whole
+      card, drives one fixed .lolly-focus-reticle overlay (lib/gamepad-focus.ts),
+      and presents a compact glass keyboard HUD (lib/gamepad-osk.ts). */
 
 @layer base {
   @keyframes lolly-focus-snap {
@@ -44,6 +44,11 @@
       opacity: .98;
       transform: scale(1.024);
     }
+  }
+
+  @keyframes lolly-osk-caret-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: .18; }
   }
 
   /* Whole-card focus framing for browse tiles when their primary stretched link or
@@ -110,7 +115,7 @@
     border-radius: var(--reticle-r);
     transform: translate3d(var(--reticle-x), var(--reticle-y), 0);
     pointer-events: none;
-    z-index: var(--z-top);
+    z-index: calc(var(--z-top) + 6);
     opacity: 0;
     outline: none;
     transition:
@@ -176,7 +181,7 @@
     opacity: 1;
   }
 
-  /* Value-adjust lock (editing a slider or select with D-pad / Left Stick). */
+  /* Value-adjust lock (editing a slider, select, or OSK field with D-pad / Left Stick). */
   .lolly-focus-reticle.is-locked {
     outline-color: var(--ui-color-action-primary);
     outline-width: 3px;
@@ -206,7 +211,7 @@
     position: fixed;
     inset-inline-end: calc(var(--sp-5) + var(--safe-right));
     bottom: calc(var(--sp-5) + var(--safe-bottom) + var(--vv-bottom, 0px));
-    z-index: var(--z-toast);
+    z-index: calc(var(--z-top) + 6);
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
@@ -272,11 +277,222 @@
     font-weight: 700;
   }
 
+  /* ── Gamepad On-Screen Keyboard (lib/gamepad-osk.ts) ───────────────────────── */
+  .lolly-gamepad-osk {
+    --osk-cols: 10;
+    --osk-bottom-offset: 0px;
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--sp-4) + var(--safe-bottom) + var(--vv-bottom, 0px) + var(--osk-bottom-offset));
+    z-index: calc(var(--z-top) + 6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    width: min(500px, calc(100vw - 20px));
+    padding: var(--sp-3);
+    border-radius: var(--ui-radius-card);
+    background: hsl(var(--popover) / .92);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    color: var(--ui-color-text-default);
+    box-shadow: var(--ui-edge-default), var(--ui-elevation-overlay);
+    transform: translate3d(-50%, 0, 0);
+    user-select: none;
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .lolly-gamepad-osk[hidden] {
+    display: none;
+  }
+
+  .lolly-gamepad-osk:has(.lolly-gamepad-osk__grid[data-layer="numpad"]) {
+    width: min(296px, calc(100vw - 20px));
+  }
+
+  .lolly-gamepad-osk.is-top {
+    top: calc(var(--chrome-top) + var(--sp-2));
+    bottom: auto;
+  }
+
+  .lolly-gamepad-osk__head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--ui-radius-control);
+    background: hsl(var(--background) / .78);
+    box-shadow: var(--ui-edge-faint);
+    min-width: 0;
+  }
+
+  .lolly-gamepad-osk__label {
+    flex: 0 0 auto;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: var(--ui-type-tracking-label);
+    text-transform: uppercase;
+    color: var(--ui-color-text-muted);
+  }
+
+  .lolly-gamepad-osk__preview {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: calc(18px * var(--a11y-fs));
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: pre;
+    font-family: var(--ui-type-mono-family);
+    font-size: var(--fs-md);
+    line-height: 1.3;
+    color: var(--ui-color-text-default);
+  }
+
+  .lolly-gamepad-osk__ln {
+    color: var(--ui-color-text-muted);
+    font-size: var(--fs-xs);
+    flex: 0 0 auto;
+  }
+
+  .lolly-gamepad-osk__caret {
+    display: inline-block;
+    width: 2px;
+    height: calc(14px * var(--a11y-fs));
+    margin-inline: 1px;
+    border-radius: 1px;
+    background: var(--ui-color-action-primary);
+    flex: 0 0 auto;
+    animation: lolly-osk-caret-blink 1.05s steps(1, end) infinite;
+  }
+
+  .lolly-gamepad-osk__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--osk-cols), minmax(0, 1fr));
+    gap: var(--sp-1);
+  }
+
+  .lolly-gamepad-osk__key {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(34px * var(--a11y-fs));
+    padding: 0 var(--sp-2);
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: hsl(var(--card) / .9);
+    color: var(--ui-color-text-default);
+    box-shadow: var(--ui-edge-default);
+    font-family: var(--ui-type-ui-family);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-instant) var(--ease-out),
+      color var(--dur-instant) var(--ease-out),
+      transform var(--dur-instant) var(--ease-out),
+      box-shadow var(--dur-instant) var(--ease-out);
+  }
+
+  .lolly-gamepad-osk__key.is-muted {
+    background: hsl(var(--muted) / .76);
+    color: var(--ui-color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .lolly-gamepad-osk__key.is-active {
+    background: hsl(var(--primary) / .18);
+    color: hsl(var(--primary-text));
+    box-shadow: var(--ui-effect-selected);
+  }
+
+  .lolly-gamepad-osk__key.is-accent {
+    background: var(--ui-color-action-primary);
+    color: var(--ui-color-action-on-primary);
+    box-shadow: none;
+  }
+
+  .lolly-gamepad-osk__key.is-highlighted {
+    outline: 2.5px solid var(--ui-color-focus-ring);
+    outline-offset: 1px;
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+    transform: translateY(-1px);
+    z-index: 1;
+  }
+
+  .lolly-gamepad-osk__key.is-accent.is-highlighted {
+    background: var(--ui-color-action-primary);
+    color: var(--ui-color-action-on-primary);
+    outline-color: var(--ui-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .lolly-gamepad-osk__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2) var(--sp-3);
+    padding-top: var(--sp-1);
+    font-size: var(--fs-2xs);
+    color: var(--ui-color-text-muted);
+  }
+
+  .lolly-gamepad-osk__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    white-space: nowrap;
+  }
+
+  .lolly-gamepad-osk__cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(18px * var(--a11y-fs));
+    height: calc(18px * var(--a11y-fs));
+    padding-inline: var(--sp-1);
+    border-radius: var(--radius-round);
+    background: hsl(var(--muted));
+    color: var(--ui-color-text-default);
+    box-shadow: var(--ui-edge-default);
+    font-family: var(--ui-type-mono-family);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .lolly-gamepad-hud,
+    .lolly-gamepad-osk {
+      background: hsl(var(--popover));
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  html[data-a11y-contrast="high"] .lolly-gamepad-hud,
+  html[data-a11y-contrast="high"] .lolly-gamepad-osk {
+    background: hsl(var(--popover));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   /* ── Reduced motion & Performance UI compliance ────────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     .lolly-focus-reticle,
     .lolly-focus-reticle__corners,
-    .lolly-gamepad-hud {
+    .lolly-gamepad-hud,
+    .lolly-gamepad-osk,
+    .lolly-gamepad-osk__key,
+    .lolly-gamepad-osk__caret {
       transition: none;
       animation: none;
     }
@@ -284,12 +500,16 @@
 
   html[data-a11y-motion="reduce"] .lolly-focus-reticle,
   html[data-a11y-motion="reduce"] .lolly-focus-reticle__corners,
-  html[data-a11y-motion="reduce"] .lolly-gamepad-hud {
+  html[data-a11y-motion="reduce"] .lolly-gamepad-hud,
+  html[data-a11y-motion="reduce"] .lolly-gamepad-osk,
+  html[data-a11y-motion="reduce"] .lolly-gamepad-osk__key,
+  html[data-a11y-motion="reduce"] .lolly-gamepad-osk__caret {
     transition: none;
     animation: none;
   }
 
-  html[data-perf-ui] .lolly-focus-reticle__corners {
+  html[data-perf-ui] .lolly-focus-reticle__corners,
+  html[data-perf-ui] .lolly-gamepad-osk__caret {
     animation-play-state: paused;
   }
 }
