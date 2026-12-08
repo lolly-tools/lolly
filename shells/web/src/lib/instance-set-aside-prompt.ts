@@ -16,7 +16,7 @@
  * again as the way back. In a browser nothing opens.
  */
 import { noteInstanceCatalogSetAside } from '../catalog/integrity.ts';
-import { isTauriShell } from './instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from './instance-choice.ts';
 import { suspendedInstanceBase } from './instance.ts';
 import { welcomeSettled } from './welcome-gate.ts';
 
@@ -69,6 +69,7 @@ const DEFAULTS: SetAsideDeps = {
  * this call opened has closed, or at once when it opened none.
  */
 export function offerSetAsideInstance(base: string, log: Log, overrides: Partial<SetAsideDeps> = {}): Promise<void> {
+  if (isIosAppStoreShell()) return Promise.resolve();
   const deps = { ...DEFAULTS, ...overrides };
   if (!deps.apps()) { deps.note(base); return Promise.resolve(); }
   let open = false;

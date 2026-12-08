@@ -18,7 +18,7 @@ import { getMetrics } from '../metrics.ts';
 import { CATEGORY_FLAGS, COLOURWAY_ASSET_TREATMENTS_FLAG, CONNECTOR_FLAGS, SHARE_LINK_FLAGS, JELLY_FLAG, LEARNING_FLAG, PERFORMANCE_UI_FLAG, PERF_HUD_FLAG, PREFLIGHT_FLAG, PRIVATE_COLLAB_FLAG, STRIP_UPLOAD_META_FLAG, WOBBLY_FLAG, WOBBLY_MESH_FLAG, isFlagOn } from '../feature-flags.ts';
 import { ensureJelly } from '../lib/jelly.ts';
 import { getInstanceBase } from '../lib/instance.ts';
-import { isTauriShell } from '../lib/instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from '../lib/instance-choice.ts';
 import { orgAdminHref, orgMemberSignedIn, orgProfileAccount, signOutEverywhereFromSettings, signOutOfInstance } from '../org/index.ts';
 import type { UserFontsHost } from '../user-fonts.ts';
 import { updaterGlobal } from './profile-updates.ts';
@@ -126,7 +126,7 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   // cross-origin traffic through tauri-plugin-http and serves no CSP, so it works
   // there. Offering a control that cannot work is worse than not offering it, so
   // the browser shows the current source read-only and says where to go instead.
-  const canChangeInstance = isTauriShell(); pv.canChangeInstance = canChangeInstance;
+  const canChangeInstance = isTauriShell() && !isIosAppStoreShell(); pv.canChangeInstance = canChangeInstance;
   // Does this shell carry a self-updater? Probed, never assumed from isTauriShell
   // (plans/202 principle 5): the desktop shell installs window.__lollyUpdater from
   // bridge-overrides/updater.ts, the mobile shell updates through its app store and

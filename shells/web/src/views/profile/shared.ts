@@ -8,7 +8,7 @@
  */
 import type { AssetRef, AssetsAPI, HostV1, Profile, ProfileAPI } from '@lolly-tools/core/host-v1';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
-import { isTauriShell } from '../../lib/instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from '../../lib/instance-choice.ts';
 import { t } from '../../i18n.ts';
 import type { ModalHandle } from '../../components/modal.ts';
 import { showImportDialog as showSharedImportDialog, type ImportDialogOpts } from '../../components/import-dialog.ts';
@@ -198,9 +198,13 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
 
 /** Match navigation and search to the sections available in this shell. */
 export function visibleProfileSections(hasWorkspace = false): ReadonlyArray<ProfileNavSection> {
+  const ios = isIosAppStoreShell();
   return NAV_SECTIONS
-    .filter(s => s.id !== 'hotfolder-section' || isTauriShell())
-    .map(s => (hasWorkspace && s.id === 'instance-section' ? { ...s, label: 'Workspace' } : s));
+    .filter(s => (s.id !== 'hotfolder-section' || (isTauriShell() && !ios)) && (s.id !== 'instance-section' || !ios))
+    .map(s => {
+      if (ios && s.id === 'feature-flags-section') return { ...s, label: 'Interface preferences' };
+      return hasWorkspace && s.id === 'instance-section' ? { ...s, label: 'Workspace' } : s;
+    });
 }
 
 // One collapsed card header: the section title and a short right-aligned value
