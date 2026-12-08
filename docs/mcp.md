@@ -135,6 +135,26 @@ Lolly's software uses the [Mozilla Public License 2.0](https://www.mozilla.org/e
 Installing the plugin grants no account-wide access. Keep invitations private. Document data passes through the connector and invitation relay to your agent provider; see the [privacy policy](/info/privacy.html). Report setup problems through [Lolly's issue tracker](https://github.com/lolly-tools/lolly/issues), and leave private invitations and document content out of public reports.
 :::
 
+### Open WebUI
+
+[Open WebUI](https://docs.openwebui.com/) is a self-hosted chat front end for local and hosted models, and SUSE AI includes Open WebUI. An administrator adds Lolly once, and every model with tool calling can then make files with Lolly.
+
+Open WebUI connects to an MCP server over Streamable HTTP, which is what Lolly's endpoints speak. As an administrator, open **Settings > Integrations**, find **Connectors** under **Tools**, press **+** and choose **MCP**. Leave **Type** as **MCP (Streamable HTTP)**, set the URL to `https://lolly.tools/api/mcp` and set **Auth** to **None**. For the full endpoint or your own server, choose **Bearer** and put the access token in **Key**. Then save. [Open WebUI's MCP page](https://docs.openwebui.com/features/extensibility/mcp) has the current labels and the OAuth options.
+
+A model needs dependable tool calling to use Lolly well. A small local model may list the tools and then fill a tool's inputs badly; ask for one file at a time and name the tool.
+
+::: details An Open WebUI without MCP support, or a client that reads OpenAPI
+[mcpo](https://github.com/open-webui/mcpo) stands in front of an MCP server and serves each tool as an OpenAPI route. Run mcpo beside Open WebUI:
+
+```bash
+uvx mcpo --port 8000 --server-type "streamable-http" -- https://lolly.tools/api/mcp
+```
+
+Then add `http://localhost:8000` under **Connectors** with the type **OpenAPI**. From inside a container, use `http://host.docker.internal:8000`. `http://localhost:8000/docs` lists the routes mcpo made from Lolly's tools. Add `--api-key` when anyone else can reach the port, and pass a token for the full endpoint with `--header '{"Authorization": "Bearer <token>"}'`.
+:::
+
+Lolly's own `/openapi.json` describes the render routes of a Lolly instance, which is a different surface: a client that reads OpenAPI can call those without MCP. See [hot-link render URLs](#hot-link-render-urls).
+
 ### On your own machine
 
 From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-five tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
