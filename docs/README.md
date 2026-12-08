@@ -76,6 +76,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Music generator | [music-generator.md](music-generator.md) |
 | Generated music | [generated-music.md](generated-music.md) |
 | Working together | [collaborate.md](collaborate.md) |
+| Collaborating with agents | [collaborating-with-agents.md](collaborating-with-agents.md) |
 | Shared project assets | [project-asset-transfers.md](project-asset-transfers.md) |
 | Utilities | [utilities.md](utilities.md) |
 | Export a file | [exporting.md](exporting.md) |

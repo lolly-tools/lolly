@@ -14,7 +14,7 @@ The agent lists the tools, reads one tool's inputs, renders the tool and returns
 
 Each server draws with its content profile's design system. The public server on lolly.tools uses Lolly Demo. Read the `lolly://design-context` resource to see which design system a server uses, with its colours, type, logos and house rules.
 
-[AI agents](/info/ai-agents.html) compares this server with the other ways an agent can drive Lolly.
+[AI agents](/info/ai-agents.html) compares this server with the other ways an agent can drive Lolly, and [Collaborating with agents](/info/collaborating-with-agents.html) covers everyday creator workflows across phones, browsers, local models, chat apps and Lolly Work.
 
 <!--i:eti-globe-->
 ## Choose an endpoint

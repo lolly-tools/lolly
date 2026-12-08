@@ -967,6 +967,21 @@
       "group": "Collaborate and export"
     },
     {
+      "slug": "collaborating-with-agents",
+      "title": "Collaborating with agents",
+      "src": "collaborating-with-agents.md",
+      "description": "Use AI models and agents you already own on your phone, browser or computer to draft copy, fill charts, lift cutouts and co-edit designs while Lolly holds your brand rules steady.",
+      "section": "create",
+      "path": "create/collaborating-with-agents",
+      "icon": "sparkle",
+      "aliases": [],
+      "secondarySections": [
+        "build"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Collaborate and export"
+    },
+    {
       "slug": "project-asset-transfers",
       "title": "Shared project assets",
       "src": "project-asset-transfers.md",

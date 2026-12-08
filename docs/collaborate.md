@@ -257,7 +257,7 @@ In a **work collab**, everyone edits a session held by the organisation's instan
 
 **Your edits go to the organisation's server** and are saved to its shared session. Wait for **Saved to work** before you leave. **View only** means you can follow the session but not change anything. Your organisation manages access to the shared copy and how long it is kept.
 
-**An AI agent can join too**, when you are a member and your organisation's instance offers agent invitations. **Invite agent** in **Collaboration settings** on the pill adds one. The agent appears in the roster tagged **AI agent**, with **Pause agent** (then **Resume agent**) and **Disconnect agent**. [Invite an agent to a document](/info/work-document-agents.html) explains what an agent may do.
+**An AI agent can join too**, when you are a member and your organisation's instance offers agent invitations. **Invite agent** in **Collaboration settings** on the pill adds one. The agent appears in the roster tagged **AI agent**, with **Pause agent** (then **Resume agent**) and **Disconnect agent**. [Collaborating with agents](/info/collaborating-with-agents.html) walks through creator and team workflows, and [Invite an agent to a document](/info/work-document-agents.html) explains each invitation scope and permission rule.
 
 If **Team projects** is missing, or a shared session opens without the collab pill, ask whoever runs your organisation's Lolly whether the feature and your access are turned on. Operators set up an instance from [Run your own server](/info/work-self-host.html).
 
@@ -310,4 +310,4 @@ Deleting the document deletes all its versions. An older instance without saved 
 
 ---
 
-**Related:** [Using Lolly](/info/using.html) for the tool, the canvas and saving sessions. [Sync your devices](/info/sync.html) for keeping one person's devices in step. [Privacy](/info/privacy.html) for what is stored and where.
+**Related:** [Collaborating with agents](/info/collaborating-with-agents.html) for working alongside AI models and assistants across phones, browsers, desktop tools and Lolly Work. [Using Lolly](/info/using.html) for the tool, the canvas and saving sessions. [Sync your devices](/info/sync.html) for keeping one person's devices in step. [Privacy](/info/privacy.html) for what is stored and where.
