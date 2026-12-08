@@ -1,0 +1,356 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* ─── Personal Launcher: Group Cards, Spring-Loaded Folder Popover & Carry HUD ─── */
+
+@layer views {
+
+.gtile--group {
+  cursor: pointer;
+  position: relative;
+  border-radius: var(--ui-radius-card);
+  transition: box-shadow var(--ui-motion-feedback), background var(--ui-motion-feedback);
+}
+
+.gtile--group:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 3px;
+}
+
+.launcher-group-well {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: var(--sp-4);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-liquid-glass-bg);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  box-shadow: var(--ui-effect-liquid-glass);
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+}
+
+.tool-masonry--utility .gtile--group .launcher-group-well {
+  aspect-ratio: 16 / 10;
+}
+
+.launcher-group-mosaic {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--sp-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.launcher-group-cell {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-liquid-glass-icon-bg);
+  box-shadow: var(--ui-effect-liquid-glass-icon);
+  color: var(--ui-color-text-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.launcher-group-cell--empty {
+  opacity: 0.36;
+  box-shadow: var(--ui-edge-faint);
+}
+
+.launcher-group-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.launcher-group-cell--icon svg {
+  width: 54%;
+  height: 54%;
+  max-width: 36px;
+  max-height: 36px;
+  display: block;
+  opacity: 0.85;
+}
+
+.launcher-group-monogram {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--ui-color-text-muted);
+  text-transform: uppercase;
+}
+
+.launcher-group-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+  min-width: 0;
+}
+
+.launcher-group-emoji {
+  flex: none;
+  font-size: var(--fs-lg);
+  line-height: 1;
+}
+
+.launcher-group-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--ui-color-text-default);
+}
+
+.launcher-group-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(22px * var(--a11y-fs, 1));
+  height: calc(20px * var(--a11y-fs, 1));
+  padding: 0 var(--sp-3);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ─── Drag & Drop / Center-Dwell Grouping States ─── */
+
+.is-launcher-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gtile.is-launcher-drag-source {
+  opacity: 0.38;
+  transition: opacity var(--ui-motion-feedback);
+}
+
+.gtile.is-launcher-drop-group {
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-selection-surface);
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.42), var(--ui-effect-liquid-glass);
+  transform: scale(1.025);
+  transition: transform var(--ui-motion-feedback) var(--ui-motion-standard), box-shadow var(--ui-motion-feedback);
+}
+
+.gtile.is-launcher-carrying {
+  border-radius: var(--ui-radius-card);
+  box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--ui-elevation-floating);
+}
+
+.launcher-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-top);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 240px;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-liquid-glass-bg);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Spring-Loaded Folder Popover ─── */
+
+.launcher-folder-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-top) - 2);
+  background: hsl(var(--background) / 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+}
+
+.launcher-folder-popover {
+  width: min(760px, calc(100vw - 2rem));
+  max-height: min(82vh, 720px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: var(--sp-6);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface-overlay);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-overlay), var(--ui-edge-default);
+  overflow: hidden;
+}
+
+.launcher-folder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.launcher-folder-title-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: calc(38px * var(--a11y-fs, 1));
+  padding: 0 var(--sp-4);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-control);
+  background: transparent;
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  transition: border-color var(--ui-motion-feedback), background var(--ui-motion-feedback);
+}
+
+.launcher-folder-title-input:hover {
+  background: var(--ui-color-surface-muted);
+}
+
+.launcher-folder-title-input:focus {
+  outline: none;
+  border-color: var(--ui-color-selection-border);
+  background: var(--ui-color-surface-canvas);
+  box-shadow: var(--ui-effect-focus-halo);
+}
+
+.launcher-folder-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: none;
+}
+
+.launcher-folder-ungroup,
+.launcher-folder-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(34px * var(--a11y-fs, 1));
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback);
+}
+
+.launcher-folder-close {
+  width: calc(34px * var(--a11y-fs, 1));
+  padding: 0;
+}
+
+.launcher-folder-ungroup:hover,
+.launcher-folder-close:hover {
+  background: var(--ui-color-surface-muted);
+}
+
+.launcher-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
+  gap: var(--sp-5);
+  overflow-y: auto;
+  padding: var(--sp-2);
+  min-height: 0;
+}
+
+/* ─── Spatial Carry Mode Bottom HUD ─── */
+
+.launcher-carry-hud {
+  position: fixed;
+  inset-inline: var(--sp-5);
+  bottom: calc(var(--safe-bottom) + 4.4rem);
+  z-index: calc(var(--z-top) - 1);
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-liquid-glass-bg);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  box-shadow: var(--ui-effect-liquid-glass);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-sm);
+}
+
+.launcher-carry-title {
+  font-weight: 650;
+}
+
+.launcher-carry-sep {
+  color: var(--ui-color-text-muted);
+}
+
+.launcher-carry-hint {
+  color: var(--ui-color-text-muted);
+}
+
+.launcher-carry-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--sp-3);
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--ui-motion-feedback);
+}
+
+.launcher-carry-btn:hover {
+  background: var(--ui-color-surface-muted);
+}
+
+/* ─── Reduced Motion ─── */
+
+@media (prefers-reduced-motion: reduce) {
+  .gtile.is-launcher-drop-group {
+    transform: none;
+    transition: none;
+  }
+}
+
+html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
+  transform: none;
+  transition: none;
+}
+
+}
