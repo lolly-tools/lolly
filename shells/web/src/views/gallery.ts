@@ -453,7 +453,7 @@ function galleryEmptyHtml(loadFailed: boolean): string {
       ` : `
         <div class="gallery-empty" role="status">
           <p class="gallery-empty-title">${t('It looks like there are no tools available.')}</p>
-          <p class="gallery-empty-hint">${tRaw('Try turning on categories in {link}.', { link: `<a href="#/profile?focus=feature-flags">${t('your feature flags')}</a>` })}</p>
+          <p class="gallery-empty-hint">${tRaw('Try turning on categories in {link}.', { link: `<a href="#/profile?focus=feature-flags">${t('your additional options')}</a>` })}</p>
         </div>
       `;
 }

@@ -23,6 +23,7 @@ import {
   resolveOverlayHost,
   stepLockedControl,
   triggerContextOrViewOptions,
+  triggerQuickSelect,
 } from './gamepad-focus.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -141,7 +142,7 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.deepEqual(targets, ['tab-tools', 'tab-util', 'g1-name', 'g2-name']);
 
     const fromG1 = collectSpatialTargets(doc, doc.getElementById('g1-name')).map(el => el.id);
-    assert.deepEqual(fromG1, ['tab-tools', 'tab-util', 'g1-check', 'g1-name', 'g2-name']);
+    assert.deepEqual(fromG1, ['tab-tools', 'tab-util', 'g1-name', 'g2-name']);
 
     doc.documentElement.dataset.nativeViewTabs = 'mac';
     const nativeTargets = collectSpatialTargets(doc, null).map(el => el.id);
@@ -628,5 +629,93 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     doc.getElementById('copen')!.focus();
     assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
     assert.equal(menuClicks, 1, 'pressing Y on a card with .tile-menu-btn triggers its menu button');
+  });
+
+  it('reaches roving-tabindex Projects session tiles, skips circle select on D-pad, and quick-selects via R3', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <div class="projects-grid">
+        <div class="folder-tile folder-tile--folder" id="proj-folder" data-ref="f1" data-kind="folder">
+          <button type="button" class="tile-check" id="f1-check" data-select="f1" tabindex="0">Check</button>
+          <a class="tile-primary" id="f1-prim" href="#/p/f1" tabindex="0">Campaigns</a>
+          <button type="button" class="tile-menu-btn" id="f1-menu" data-menu="f1" tabindex="0">Menu</button>
+        </div>
+        <div class="folder-tile" id="proj-sess-1" data-ref="poster:1" data-kind="session">
+          <button type="button" class="tile-check" id="s1-check" data-select="poster:1" tabindex="-1">Check</button>
+          <a class="tile-primary" id="s1-prim" href="#/tool/poster?slot=poster:1" tabindex="-1">Spring Poster</a>
+          <button type="button" class="tile-menu-btn" id="s1-menu" data-menu="poster:1" tabindex="-1">Menu</button>
+        </div>
+        <div class="folder-tile" id="proj-sess-2" data-ref="qr-code:2" data-kind="session">
+          <button type="button" class="tile-check" id="s2-check" data-select="qr-code:2" tabindex="-1">Check</button>
+          <a class="tile-primary" id="s2-prim" href="#/tool/qr-code?slot=qr-code:2" tabindex="-1">Event QR</a>
+          <button type="button" class="tile-menu-btn" id="s2-menu" data-menu="qr-code:2" tabindex="-1">Menu</button>
+        </div>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('proj-folder')!, 20, 100, 180, 180);
+    mockRect(doc.getElementById('f1-prim')!, 20, 100, 180, 180);
+    mockRect(doc.getElementById('f1-check')!, 26, 106, 24, 24);
+    mockRect(doc.getElementById('f1-menu')!, 170, 106, 24, 24);
+
+    mockRect(doc.getElementById('proj-sess-1')!, 220, 100, 180, 180);
+    mockRect(doc.getElementById('s1-prim')!, 220, 100, 180, 180);
+    mockRect(doc.getElementById('s1-check')!, 226, 106, 24, 24);
+    mockRect(doc.getElementById('s1-menu')!, 370, 106, 24, 24);
+
+    mockRect(doc.getElementById('proj-sess-2')!, 420, 100, 180, 180);
+    mockRect(doc.getElementById('s2-prim')!, 420, 100, 180, 180);
+    mockRect(doc.getElementById('s2-check')!, 426, 106, 24, 24);
+    mockRect(doc.getElementById('s2-menu')!, 570, 106, 24, 24);
+
+    // Every Projects folder and individual session tile is reachable even with roving tabindex="-1",
+    // while .tile-check and .tile-menu-btn are skipped even on the currently focused card.
+    const targets = collectSpatialTargets(doc, doc.getElementById('f1-prim')).map(el => el.id);
+    assert.deepEqual(targets, ['f1-prim', 's1-prim', 's2-prim']);
+
+    let selectedClicks = 0;
+    doc.getElementById('s1-check')!.addEventListener('click', () => { selectedClicks++; });
+    doc.getElementById('s1-prim')!.focus();
+    assert.equal(triggerQuickSelect(doc, win), true);
+    assert.equal(selectedClicks, 1, 'R3 quick-select toggles .tile-check on the focused Projects session tile');
+  });
+
+  it('frames Templates chooser cards cleanly, skips .tmpl-chooser-tile-menu on D-pad, and opens it on Y', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <dialog open class="modal-overlay tmpl-chooser-dialog" id="tmpl-dlg">
+        <div class="tmpl-chooser-panel">
+          <div class="tmpl-chooser-body">
+            <div class="tmpl-chooser-grid">
+              <div class="tmpl-chooser-tile" id="tmpl-blank" data-template-id="__blank__" data-menu-ref="start:blank" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-blank-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Blank canvas</span>
+              </div>
+              <div class="tmpl-chooser-tile" id="tmpl-speaker" data-template-id="speaker-quote" data-menu-ref="tmpl:design:speaker-quote" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-speaker-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Speaker quote</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('tmpl-dlg')!, 0, 0, 1200, 800);
+    mockRect(doc.getElementById('tmpl-blank')!, 80, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-blank-menu')!, 264, 148, 28, 28);
+    mockRect(doc.getElementById('tmpl-speaker')!, 320, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-speaker-menu')!, 504, 148, 28, 28);
+
+    const targets = collectSpatialTargets(doc, doc.getElementById('tmpl-speaker')).map(el => el.id);
+    assert.deepEqual(targets, ['tmpl-blank', 'tmpl-speaker'], 'D-pad skips .tmpl-chooser-tile-menu buttons');
+
+    let menuClicks = 0;
+    doc.getElementById('tmpl-speaker-menu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('tmpl-speaker')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a focused template card opens its 3-dots menu');
   });
 });

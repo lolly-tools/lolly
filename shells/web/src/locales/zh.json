@@ -11893,5 +11893,8 @@
   "Save to Projects": "保存到项目",
   "Save to Projects…": "保存到项目…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "批量编辑适用于 {min}–{max} 个已保存会话。在“项目”中长按一个会话开始选择，点按更多会话，然后选择“一起编辑”。",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "批量编辑适用于 {min}–{max} 个已保存会话 - 当前为 {count} 个。在“项目”中选择会话（Cmd/Ctrl+点击），然后选择“一起编辑”。"
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "批量编辑适用于 {min}–{max} 个已保存会话 - 当前为 {count} 个。在“项目”中选择会话（Cmd/Ctrl+点击），然后选择“一起编辑”。",
+  "Additional options": "其他选项",
+  "Turned off in Additional options: {names}": "已在其他选项中关闭：{names}",
+  "your additional options": "你的其他选项"
 }
