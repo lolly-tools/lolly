@@ -283,6 +283,10 @@ const INLINE_GLYPH_ALLOWED: Record<string, number> = {
   // template; the path data is drawn only after passing the schema's pattern again.
   // 2026-11-17.
   'lib/option-picker.ts': 1,
+  // Two-colour primary/secondary utility icon renderer (lib/utility-icons.ts): one
+  // <svg> wrapper template splitting paths into .util-icon-base and .util-icon-accent
+  // while leaving lib/icons.ts byte-identical for the embedded Rondocode bundle.
+  'lib/utility-icons.ts': 1,
   'views/free-canvas-fields.ts': 1,
   'views/multi-edit.ts': 1,
   'views/personalize-nudge.ts': 1,

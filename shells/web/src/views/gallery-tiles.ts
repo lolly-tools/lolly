@@ -16,6 +16,7 @@
 import { escape as escapeHtml } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
+import { utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
 import { toolSupport } from '../capabilities.ts';
 import { resolveExamples } from '../components/featured-row.ts';
 import { coverFormats, displayFormatOf } from '../lib/featured-render.ts';
@@ -153,7 +154,7 @@ export function viewCardMarkup(v: UtilityView): string {
       ${selectDot(viewFavKey(v.id), v.name)}
       <div class="gtile-body gtile-body--link">
         <div class="gtile-cap">
-          <span class="tool-card-icon" aria-hidden="true">${icon(v.icon, { size: 24 })}</span>
+          <span class="tool-card-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>
           <span class="gtile-meta">
             ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - v.href comes from the hardcoded utilityViews() table ('#/verify', '#/unpack', '#/lab', '#/data', '#/script') */ ''}
             <a class="gtile-name" href="${escapeHtml(v.href)}" data-describedby="${escapeHtml(cellsId(ref))}">${escapeHtml(v.name)}</a>
@@ -192,8 +193,11 @@ export function cardMarkup(
 
   // A tool with no icon in the index still needs something in Card's thumbnail slot;
   // Grid hides this stand-in (styles/parts/browse-layout.css) and draws what it always drew.
-  const iconSvg = tool.icon
-    ? `<span class="tool-card-icon" aria-hidden="true">${tool.icon}</span>`
+  const resolvedIcon = (utilityLayout || tool.category === 'utility')
+    ? utilityToolIcon(tool.id, tool.icon)
+    : tool.icon;
+  const iconSvg = resolvedIcon
+    ? `<span class="tool-card-icon" aria-hidden="true">${resolvedIcon}</span>`
     : `<span class="tool-card-icon tool-card-icon--fallback" aria-hidden="true">${FALLBACK_ICON}</span>`;
   // A url-source injected tool opens preconfigured (its URL-mode query); every other
   // tool opens blank. escapeHtml() the query for the attribute (its & becomes &amp;).
