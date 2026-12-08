@@ -265,7 +265,7 @@ export function renderShell(pv: ProfileViewCtx): void {
       </details>
 
       <details class="profile-card profile-collapse section-card" id="feature-flags-section"${pv.rows.startOpen('feature-flags-section')}>
-        ${summaryRow('feature-flags-section', isIosAppStoreShell() ? t('Interface preferences') : t('Feature flags'), pv.summaries.flagsSummary())}
+        ${summaryRow('feature-flags-section', t('Additional options'), pv.summaries.flagsSummary())}
         <div class="profile-collapse-body section-card-body">
           <p class="storage-hint-text feature-hint-text">${t('Self-governance, autonomy, choice. Enable or disable parts of the app here')}</p>
           <ul class="feature-flags" id="feature-flags">${pv.rows.flagListHtml()}

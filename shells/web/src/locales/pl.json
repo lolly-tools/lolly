@@ -12028,5 +12028,8 @@
   "Save to Projects": "Zapisz w Projektach",
   "Save to Projects…": "Zapisz w Projektach…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Edycja zbiorcza działa dla {min}–{max} zapisanych sesji. W Projektach naciśnij i przytrzymaj sesję, aby zaznaczyć, stuknij kolejne sesje, a następnie wybierz „Edytuj razem”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Edycja zbiorcza działa dla {min}–{max} zapisanych sesji - wybrano {count}. W Projektach zaznacz sesje (Cmd/Ctrl-kliknięcie), a następnie wybierz „Edytuj razem”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Edycja zbiorcza działa dla {min}–{max} zapisanych sesji - wybrano {count}. W Projektach zaznacz sesje (Cmd/Ctrl-kliknięcie), a następnie wybierz „Edytuj razem”.",
+  "Additional options": "Dodatkowe opcje",
+  "Turned off in Additional options: {names}": "Wyłączone w Dodatkowych opcjach: {names}",
+  "your additional options": "twoje dodatkowe opcje"
 }

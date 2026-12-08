@@ -11983,5 +11983,8 @@
   "Save to Projects": "Guardar en Proyectos",
   "Save to Projects…": "Guardar en Proyectos…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "La edición múltiple funciona con {min}–{max} sesiones guardadas. En Proyectos, mantén pulsada una sesión para seleccionarla, toca más sesiones y elige “Editar juntas”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "La edición múltiple funciona con {min}–{max} sesiones guardadas (hay {count}). En Proyectos, selecciona las sesiones (Cmd/Ctrl-clic) y elige “Editar juntas”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "La edición múltiple funciona con {min}–{max} sesiones guardadas (hay {count}). En Proyectos, selecciona las sesiones (Cmd/Ctrl-clic) y elige “Editar juntas”.",
+  "Additional options": "Opciones adicionales",
+  "Turned off in Additional options: {names}": "Desactivado en Opciones adicionales: {names}",
+  "your additional options": "tus opciones adicionales"
 }
