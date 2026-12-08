@@ -105,10 +105,10 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1824,
+      "lines": 1822,
       "largestFunctionLines": 1654,
       "importFanIn": 1,
-      "importFanOut": 80,
+      "importFanOut": 79,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {

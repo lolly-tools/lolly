@@ -277,7 +277,6 @@ function dimText(tool: GalleryTool | undefined): string {
 // Shared, /pro-free batch-slot helpers (finding #13) - the gallery still takes
 // zero dependency on the removable /pro folder.
 import { isBatchSlot } from '../lib/batch-slots.ts';
-import { yoursShelfTools, yoursShelfHtml } from './yours-shelf.ts';
 import { captureNeutralPinned, settleForCapture } from '../lib/capture-neutral.ts';
 import { wireArrowNav } from '../lib/arrow-nav.ts';
 import { appPathname } from '../lib/any-site.ts';
@@ -548,12 +547,10 @@ function whenIdle(fn: () => void): void {
   else setTimeout(fn, 200);
 }
 
-/** The home shelves under the featured strip: the mount the workspace's published
- *  templates fill later (fillPublishedShelf), then the person's own tools. The Utilities
- *  view shows neither. */
-function homeShelvesHtml(only: GalleryMountOpts['only'], yours: Parameters<typeof yoursShelfTools>): string {
-  return only ? '' : `<div class="published-mount"></div>
-        ${yoursShelfHtml(yoursShelfTools(...yours))}`;
+/** The home shelf under the featured strip: the mount the workspace's published
+ *  templates fill later (fillPublishedShelf). The Utilities view omits this mount. */
+function homeShelvesHtml(only: GalleryMountOpts['only']): string {
+  return only ? '' : '<div class="published-mount"></div>';
 }
 
 export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts: GalleryMountOpts = {}): Promise<void> {
@@ -919,7 +916,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
         ${renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: index.tools.filter(t => !hidden.has(t.category)), hiddenTools, capabilities: host.capabilities, darkTheme: currentTheme() !== 'light', gtpl })}
-        ${homeShelvesHtml(opts.only, [[...new Set(sortedSaved.filter(e => !isBatchSlot(e.slot)).map(e => e.toolId))], favourites, toolById, hiddenTools])}
+        ${homeShelvesHtml(opts.only)}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>
         <div class="tool-masonry${opts.only === 'utility' ? ' tool-masonry--utility' : ''}"${cardSizeAttr(cardSize)}${layoutAttr(browseLayout)}${densityAttr(browseDensity)}></div>
       `}
