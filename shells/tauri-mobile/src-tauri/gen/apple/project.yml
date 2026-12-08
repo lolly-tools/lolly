@@ -66,14 +66,9 @@ targets:
         NSMicrophoneUsageDescription: "Lolly uses the microphone for its voice and video recording tools. Everything stays on your device."
         NSSpeechRecognitionUsageDescription: "Lolly uses on-device speech recognition for captions and voice tools when you grant permission. Audio never leaves your device."
         NSPhotoLibraryAddUsageDescription: "Lolly saves finished exports to your photo library only when you choose to."
-        # DEV BUILDS ONLY reach a dev server over the LAN (`tauri ios dev` loads the
-        # frontend from the Mac at http://<lan-ip>:5174). iOS gates any local-network
-        # access behind this permission, and on iOS 14+ the prompt never appears -
-        # and the app never shows in Settings > Privacy & Security > Local Network -
-        # UNLESS this usage string is declared. A shipped (TestFlight/App Store) build
-        # embeds the frontend and never touches the LAN, so the permission is never
-        # triggered there; the key is inert in production.
-        NSLocalNetworkUsageDescription: "Development builds of Lolly load their interface from a local development server on your network. Shipped builds never use your local network."
+        # Nearby discovery and direct peer collaboration over the local Wi-Fi network
+        # trigger the iOS 14+ Local Network permission prompt when the person opts in.
+        NSLocalNetworkUsageDescription: "Lolly uses your local network only when you choose to discover and collaborate directly with a nearby Lolly device on the same Wi-Fi network."
         # plans/146: the Neurospicy player keeps streaming web radio while the app is
         # backgrounded/locked (podcast-style). iOS only lets the WKWebView's <audio>
         # element sound in the background when this mode is declared AND the app's audio

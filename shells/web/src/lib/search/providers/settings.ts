@@ -28,6 +28,7 @@ import { fold, scoreHaystack } from '../match.ts';
 import type { SearchField } from '../match.ts';
 import { t } from '../../../i18n.ts';
 import { icon } from '../../icons.ts';
+import { isIosAppStoreShell } from '../../native-shell.ts';
 import { visibleProfileSections } from '../../../views/profile/shared.ts';
 import { DASH_SECTIONS, dashHref } from '../../dashboard-registry.ts';
 import {
@@ -96,7 +97,7 @@ function buildItems(): SettingsItem[] {
     items.push({
       icon: icon('flask', { size: 16 }),
       title: t(f.label),
-      subtitle: t('Feature flags'),
+      subtitle: isIosAppStoreShell() ? t('Interface preferences') : t('Feature flags'),
       href: '#/settings?focus=feature-flags-section',
       fields: fieldsOf([t(f.label), f.label], f.pill ? [t(f.pill), f.pill] : []),
     });
