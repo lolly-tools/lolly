@@ -265,7 +265,7 @@ export function render(cat: CatCtx): void {
   cat.tiles.syncCatalogViewOpts();
   cat.tileSelect?.syncRoving();
   cat.uploadToolbarDispose?.();
-  const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-tts');
+  const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-strip, .cat-uploads-tts');
   cat.uploadToolbarDispose = uploadActions ? mountActionToolbar(uploadActions) : undefined;
   if (cat.firstPaint) { armViewEnter(viewEl, '.cat-assets, .cat-group--ref'); cat.firstPaint = false; }
 }
@@ -398,7 +398,7 @@ export function renderBody(cat: CatCtx): void {
   cat.tiles.syncCatalogViewOpts();
   cat.tileSelect?.syncRoving();
   cat.uploadToolbarDispose?.();
-  const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-tts');
+  const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-strip, .cat-uploads-tts');
   cat.uploadToolbarDispose = uploadActions ? mountActionToolbar(uploadActions) : undefined;
 }
 // Repaint the shared-library section alone when a shared load changed nothing else, so

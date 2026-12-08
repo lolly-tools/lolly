@@ -65,7 +65,7 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
       </span>
     </label>${opts.allowUrl ? `
     <div class="updz-url">
-      <button type="button" class="updz-url-toggle btn btn--ghost btn--sm" aria-expanded="false">${icon('link', { size: 14 })}<span>${t('Add from URL…')}</span></button>
+      <button type="button" class="updz-url-toggle btn btn--ghost btn--sm" aria-expanded="false" aria-label="${escape(t('Add from URL…'))}" title="${escape(t('Add from URL…'))}">${icon('link', { size: 16 })}<span class="btn-label">${t('Add from URL…')}</span></button>
       <form class="updz-url-form" hidden>
         <input type="url" class="updz-url-input field-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${escape(t('Paste an image URL or a Lolly link'))}" aria-label="${escape(t('Image or Lolly link'))}">
         <button type="submit" class="updz-url-go btn btn--primary btn--sm">${t('Add')}</button>

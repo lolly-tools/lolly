@@ -22,32 +22,9 @@
 .catalog-body { max-width: none; }
 .cat-load-more { margin-block: var(--sp-4); }
 .cat-page-count { color: var(--ui-color-text-muted); font-size: var(--ui-type-help); }
-.cat-uploads-tts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
 .catalog .cat-uploads-toolbar {
-  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3);
   margin-bottom: var(--sp-5);
-}
-.catalog .cat-uploads-toolbar [data-dropzone-mount],
-.catalog .cat-uploads-toolbar .updz-url,
-.catalog .cat-uploads-toolbar .cat-uploads-tts { display: contents; }
-.catalog .cat-uploads-toolbar .updz,
-.catalog .cat-uploads-toolbar .updz.updz--empty {
-  display: inline-flex; flex-direction: row; align-items: center; justify-content: center;
-  width: auto; min-height: var(--chrome-h, 36px); margin: 0; padding: 6px 12px; gap: var(--sp-2);
-  border: 1px solid transparent; border-radius: var(--ui-radius-control, var(--radius));
-  background: var(--ui-color-action-primary, hsl(var(--primary)));
-  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
-  font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
-}
-.catalog .cat-uploads-toolbar .updz:hover { filter: brightness(1.06); }
-.catalog .cat-uploads-toolbar .updz-icon { color: inherit; }
-.catalog .cat-uploads-toolbar .updz-icon svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); }
-.catalog .cat-uploads-toolbar .updz-copy { flex-direction: row; gap: var(--sp-2); }
-.catalog .cat-uploads-toolbar .updz-text { font-size: inherit; font-weight: inherit; color: inherit; }
-.catalog .cat-uploads-toolbar .updz-url-toggle { min-height: var(--chrome-h, 36px); margin: 0; }
-.catalog .cat-uploads-toolbar .updz-url-form:not([hidden]),
-.catalog .cat-uploads-toolbar .updz-url-error:not([hidden]) {
-  flex: 1 0 100%; order: 10; max-width: 480px; text-align: start; margin-top: var(--sp-2);
 }
 .catalog .cat-uploads-toolbar .cat-uploads-bar { margin-inline-start: auto; margin-bottom: 0; }
 .catalog.is-dragover,
@@ -183,10 +160,6 @@
 /* Uploads section - the "Select all / Deselect all" control leads the section BODY (right-
    aligned above the grid), so it folds away with the grid when the section is collapsed
    instead of lingering on the always-visible header row (which read as confusing). */
-/* "Script audio" beside the uploads drop area (opens views/script-audio.ts). */
-.cat-uploads-tts { margin: .5rem 0 .7rem; }
-.cat-uploads-tts .btn { display: inline-flex; align-items: center; gap: var(--sp-3); }
-.cat-uploads-tts .btn svg { display: block; }
 /* The Trash button's count (plan 277 P3): a quiet number, not a badge. */
 .cat-uploads-trash-count { color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
 
