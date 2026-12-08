@@ -20,15 +20,44 @@
 }
 .pro-header {
   display: flex; align-items: center; gap: .75rem; flex: none;
-  min-height: 76px; padding: .75rem 1rem;
+  min-height: 54px; padding: .5rem 1rem;
   /* The rows reach the screen edge; their controls stand inside a side the system holds. */
   padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));
   border-bottom: 1px solid hsl(var(--border));
 }
 .pro-header .pro-back { flex: none; position: static; margin: 0; }
-.pro-heading { flex: 1; min-width: 0; }
+.pro-heading { position: relative; flex: none; min-width: 0; }
+.pro-heading-row { display: inline-flex; align-items: center; gap: .35rem; }
 .pro-heading h1 { margin: 0; font-size: calc(1.15rem * var(--a11y-fs)); font-weight: 650; }
 .pro-heading p { margin: .2rem 0 0; color: hsl(var(--muted-foreground)); font-size: calc(.8rem * var(--a11y-fs)); }
+.pro-header-spacer { flex: 1; min-width: .25rem; }
+.pro-lens-cluster { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.pro-exceptions-chip { display: inline-flex; align-items: center; gap: .3rem; }
+.pro-exceptions-chip[aria-pressed="true"] {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  box-shadow: var(--ui-elevation-control);
+}
+.pro-add-split { display: inline-flex; align-items: center; gap: .2rem; }
+.pro-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2rem;
+  padding: .05rem .35rem;
+  border-radius: var(--radius-pill);
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  font-size: var(--fs-2xs);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.pro-pill-badge[hidden] { display: none; }
+.pro-pill-badge--warn {
+  background: hsl(var(--destructive) / .16);
+  color: hsl(var(--destructive-text));
+}
 .pro-header .lang-fab { position: static; flex: none; }
 .pro-toolbar, .pro-table-tools {
   flex: none; display: flex; align-items: center; gap: .6rem;
@@ -48,11 +77,17 @@
 .pro-wrap[data-has-rows="false"] :is([data-export-csv], #pro-tosheet, #pro-common-inputs):is(:hover, :focus-visible) {
   opacity: 1;
 }
+.pro-wrap[data-has-rows="false"] :is(.pro-grid-footer, .pro-columns) {
+  opacity: 0.58;
+}
 .pro-selection-bar {
   display: flex; align-items: center; flex-wrap: wrap; gap: .65rem;
   margin: 0 1rem .6rem; padding: .5rem .65rem; min-height: 42px;
   background: hsl(var(--muted) / .45); border-radius: var(--ui-radius-panel);
   font-size: calc(.78rem * var(--a11y-fs));
+}
+.pro-selection-bar:not(.has-selection):not(.has-cell-selection):not(.has-undo) {
+  display: none;
 }
 .pro-selection-bar.has-selection { background: hsl(var(--primary) / .1); }
 .pro-selection-bar [data-selection-count] { font-weight: 600; }
@@ -148,6 +183,7 @@
    sizes to content (--sm); the DPI input is a short right-aligned box with a
    static "dpi" suffix. */
 .pro-dpi-field { gap: .3rem; }
+.pro-dpi-field[hidden] { display: none; }
 .pro-dpi-field input { width: 4.2rem; text-align: right; }
 .pro-dpi-field input:disabled { opacity: .45; }
 .pro-dpi-suffix { font-size: calc(.72rem * var(--a11y-fs)); color: hsl(var(--muted-foreground)); }
@@ -214,11 +250,13 @@
 .pro-grid tbody td:hover::after { background: hsl(var(--primary) / .18); }
 /* Column width: a strip along each header cell's right edge. Sits just inside
    the edge (right:0) so the header's overflow:hidden doesn't clip the handle. */
-.pro-grid thead th[data-col]::after {
+.pro-grid thead th[data-col]::after,
+.pro-col-resizer {
   content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 7px;
-  cursor: col-resize; z-index: 7;
+  cursor: col-resize; z-index: 9;
 }
-.pro-grid thead th[data-col]:hover::after { background: hsl(var(--primary) / .18); }
+.pro-grid thead th[data-col]:hover::after,
+.pro-col-resizer:hover { background: hsl(var(--primary) / .18); }
 /* Lock the cursor + suppress selection while dragging. */
 body.pro-row-resizing, body.pro-row-resizing * { cursor: row-resize !important; user-select: none !important; }
 body.pro-col-resizing, body.pro-col-resizing * { cursor: col-resize !important; user-select: none !important; }
@@ -236,7 +274,7 @@ body.pro-col-resizing, body.pro-col-resizing * { cursor: col-resize !important; 
   position: sticky;
   top: 0;
   background: hsl(var(--card));
-  z-index: 2;
+  z-index: 7;
   font-weight: 600;
   white-space: normal; /* headings may wrap so a column can be narrower than its title */
   vertical-align: bottom;
@@ -283,24 +321,27 @@ body.pro-col-resizing, body.pro-col-resizing * { cursor: col-resize !important; 
 .pro-col-drag, .pro-cell-drag {
   width: 2em; min-width: 2em; max-width: 2em;
   padding: 0; text-align: center; vertical-align: middle;
-  position: sticky; left: 68px; background: hsl(var(--card)); z-index: 1;
+  position: sticky; left: 68px; background: hsl(var(--card)); z-index: 6;
 }
-.pro-grid thead .pro-col-drag { z-index: 3; }
+.pro-grid thead .pro-col-drag { z-index: 8; }
 
 /* min-width:0 so the template column can be dragged narrow like any other (the
    header truncates with an ellipsis); its default width keeps it comfortable.
    Sits to the right of the 2em drag gutter, hence the sticky offset. */
-.pro-col-template, .pro-cell-template { min-width: 0; position: sticky; left: calc(68px + 2em); background: hsl(var(--card)); z-index: 1; }
-.pro-grid thead .pro-col-template { z-index: 3; }
+.pro-col-template, .pro-cell-template {
+  min-width: 0; position: sticky; left: calc(68px + 2em); background: hsl(var(--card)); z-index: 6;
+  border-right: 2px solid hsl(var(--border));
+}
+.pro-grid thead .pro-col-template { z-index: 8; }
 
 /* The remove-row column stays pinned to the right edge, mirroring the sticky
    template column on the left - its border-left is the separator the scrolling
    cells slide under (their own border-right scrolls away). */
 .pro-col-actions, .pro-cell-actions {
-  position: sticky; right: 0; background: hsl(var(--card)); z-index: 1;
+  position: sticky; right: 0; background: hsl(var(--card)); z-index: 6;
   border-left: 1px solid hsl(var(--border));
 }
-.pro-grid thead .pro-col-actions { z-index: 3; }
+.pro-grid thead .pro-col-actions { z-index: 8; }
 
 /* Zero spacing: every editable control fills its whole cell, so the entire cell
    area is the hit target. The cell's own borders provide the grid lines; the
@@ -870,9 +911,9 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 .pro-blk-add { margin-top: .7rem; width: 100%; }
 .pro-col-select, .pro-cell-select {
   width: 68px; min-width: 68px; max-width: 68px; position: sticky; left: 0;
-  background: hsl(var(--card)); z-index: 2; text-align: center;
+  background: hsl(var(--card)); z-index: 6; text-align: center;
 }
-.pro-grid th.pro-col-select { text-align: center; z-index: 4; }
+.pro-grid th.pro-col-select { text-align: center; z-index: 8; }
 .pro-row-check { display: flex; align-items: center; justify-content: center; gap: .45rem; cursor: pointer; min-height: 42px; padding: .3rem; }
 .pro-row-check span { color: hsl(var(--muted-foreground)); font-size: calc(.7rem * var(--a11y-fs)); font-variant-numeric: tabular-nums; min-width: 1.3rem; }
 .pro-grid tbody tr.is-selected > td { background-color: color-mix(in oklab, hsl(var(--primary)) 9%, hsl(var(--card))); }
@@ -898,6 +939,8 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 .pro-hide-col:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
 .pro-hide-col:focus-visible { outline: 2px solid hsl(var(--ring)); }
 @media (max-width: 720px) {
+  .pro-header { flex-wrap: wrap; }
+  .pro-lens-cluster { order: 10; flex-basis: 100%; overflow-x: auto; flex-wrap: nowrap; }
   .pro-cell-template { position: relative; left: auto; z-index: 0; }
   .pro-col-template { left: auto; }
 }
@@ -929,6 +972,102 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 .pro-grid td.cell-range-bottom.cell-range-left::before { border-bottom-left-radius: 4px; }
 .pro-grid td.cell-range-bottom.cell-range-right::before { border-bottom-right-radius: 4px; }
 .pro-grid td:not(.pro-cell--editing) .pro-control { cursor: cell; }
+
+/* ── Large-volume filter bar, page-size selector & compact row density ── */
+.pro-filter-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: 0 calc(1rem + var(--safe-right)) .45rem calc(1rem + var(--safe-left));
+}
+.pro-filter-bar[hidden] { display: none; }
+.pro-filter-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 12rem;
+  max-width: 18rem;
+  flex: 0 1 15rem;
+}
+.pro-filter-search-icon {
+  position: absolute;
+  left: .5rem;
+  width: 14px;
+  height: 14px;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+.pro-filter-search {
+  width: 100%;
+  padding-inline-start: 1.75rem;
+  padding-inline-end: 1.65rem;
+}
+.pro-filter-search-clear {
+  position: absolute;
+  right: .2rem;
+}
+.pro-filter-search-clear[hidden] { display: none; }
+.pro-filter-pills,
+.pro-density-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: hsl(var(--muted) / .55);
+}
+.pro-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+.pro-filter-pills .btn[aria-pressed="true"],
+.pro-density-seg .btn[aria-pressed="true"] {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  box-shadow: var(--ui-elevation-control);
+}
+.pro-filter-summary {
+  font-size: var(--fs-xs);
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+.pro-pagesize-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: var(--fs-xs);
+  color: hsl(var(--muted-foreground));
+}
+.pro-wrap[data-pro-density="compact"] .pro-grid {
+  font-size: var(--fs-xs);
+}
+.pro-wrap[data-pro-density="compact"] .pro-grid th {
+  padding: .25rem .45rem;
+}
+.pro-wrap[data-pro-density="compact"] .pro-cell .pro-control:not([type="checkbox"]),
+.pro-wrap[data-pro-density="compact"] .pro-cell-template .pro-template-select {
+  padding: .22rem .45rem;
+  min-height: 1.65rem;
+}
+.pro-wrap[data-pro-density="compact"] .pro-cell input[type="checkbox"].pro-control {
+  margin: .22rem auto;
+}
+.pro-wrap[data-pro-density="compact"] .pro-row-check {
+  min-height: 1.65rem;
+  padding: .12rem .25rem;
+}
+.pro-wrap[data-pro-density="compact"] .pro-cell--absent,
+.pro-wrap[data-pro-density="compact"] .pro-cell--readonly {
+  padding: .22rem .45rem;
+}
+.kit-title-wrap {
+  position: relative;
+}
+
 @media (max-width: 720px) {
   .pro-format-picker .fmt-pop { position: fixed; inset: 1rem; width: auto; max-height: none; z-index: 50; }
   .pro-format-picker .fmt-pop-head { display: flex; justify-content: space-between; align-items: center; }

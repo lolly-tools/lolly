@@ -613,6 +613,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
   const gridHost = root.querySelector<HTMLElement>('#pro-grid-host');
   const selectionBar = root.querySelector<HTMLElement>('.pro-selection-bar');
   const lensButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-pro-lens]')];
+  const exceptionsBadge = root.querySelector<HTMLElement>('[data-pro-exceptions-count]');
   const importBomBtn = root.querySelector<HTMLButtonElement>('#pro-import-bom');
   const bomFileInput = root.querySelector<HTMLInputElement>('#pro-bom-file');
 
@@ -621,6 +622,30 @@ export function mountFactoryLenses<R extends LensRowShape>(
   let colAxis: MatrixAxisField = 'locale';
   let disposed = false;
   let paintGeneration = 0;
+
+  function applyExceptionsBadgeCount(n: number): void {
+    if (!exceptionsBadge) return;
+    exceptionsBadge.hidden = n <= 0;
+    exceptionsBadge.textContent = n > 0 ? String(n) : '';
+  }
+
+  function syncQuickExceptionsBadge(): void {
+    if (!exceptionsBadge) return;
+    let flagged = 0;
+    state.rows.forEach((row, idx) => {
+      if (!row.toolId) return;
+      const meta = extractRowMeta(row, idx, { format: state.format, unit: state.unit });
+      const sched = scheduleIssuesForMeta(meta, row.values ?? {});
+      const missingReq = (row.manifest?.inputs ?? []).some((inp) => {
+        const req = (inp as { required?: boolean }).required === true || (row.toolId === 'qr-code' && inp.id === 'url');
+        if (!req) return false;
+        const val = Object.hasOwn(row.values, inp.id) ? row.values[inp.id] : inp.default;
+        return val === null || val === undefined || (typeof val === 'string' && !val.trim());
+      });
+      if (sched.length > 0 || missingReq) flagged++;
+    });
+    applyExceptionsBadgeCount(flagged);
+  }
 
   const connector = mountTabularConnectorPanel(root, state, {
     newRow: deps.newRow,
@@ -725,6 +750,60 @@ export function mountFactoryLenses<R extends LensRowShape>(
     return bar;
   }
 
+  function applyAxisValueToRow(row: R, axis: MatrixAxisField, val: string): void {
+    if (!val || val === '(unassigned)' || val === 'auto') return;
+    if (axis === 'tool') row.toolId = val;
+    else if (axis === 'format') row.format = val.toLowerCase();
+    else if (axis === 'locale') row.values.locale = val === 'default' ? '' : val;
+    else if (axis === 'channel') row.values.channel = val === 'general' ? '' : val;
+    else if (axis === 'size') {
+      const m = /^(\d+)x(\d+)\s*([a-z]+)?$/i.exec(val);
+      if (m) {
+        row.outWidth = Number(m[1]);
+        row.outHeight = Number(m[2]);
+        if (m[3]) row.unit = m[3].toLowerCase();
+      }
+    }
+  }
+
+  async function addMatrixDeliverable(rk: string, ck: string, templateRow?: R): Promise<void> {
+    if (state.running) return;
+    const baseRow = templateRow ?? state.rows.find((r) => Boolean(r.toolId));
+    const next = deps.newRow();
+    next.toolId = baseRow?.toolId ?? 'card';
+    next.manifest = baseRow?.manifest ?? (await deps.loadManifest(next.toolId));
+    next.format = baseRow?.format ?? state.format;
+    next.unit = baseRow?.unit ?? state.unit;
+    next.outWidth = baseRow?.outWidth;
+    next.outHeight = baseRow?.outHeight;
+    next.values = {};
+    for (const inp of next.manifest?.inputs ?? []) {
+      if (inp.default !== undefined) next.values[inp.id] = structuredClone(inp.default);
+    }
+    applyAxisValueToRow(next, rowAxis, rk);
+    applyAxisValueToRow(next, colAxis, ck);
+    state.rows.push(next);
+    syncProHasRows(root, state.rows);
+    deps.onRowsReplaced();
+    await renderLens();
+  }
+
+  function makeMatrixAddButton(rk: string, ck: string, seedRow?: R): HTMLButtonElement {
+    const addBtn = doc.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn btn--ghost btn--sm pro-matrix-add';
+    addBtn.dataset.act = 'add-matrix-item';
+    const label = `Add deliverable (${rk} / ${ck})`;
+    addBtn.title = label;
+    addBtn.setAttribute('aria-label', label);
+    addBtn.textContent = '+';
+    addBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void addMatrixDeliverable(rk, ck, seedRow);
+    });
+    return addBtn;
+  }
+
   function renderMatrixPanel(panel: HTMLElement): void {
     const header = doc.createElement('div');
     header.className = 'pro-lens-header';
@@ -749,6 +828,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       return;
     }
 
+    const rowByUid = new Map(state.rows.map((r) => [r.uid, r]));
     const scroll = doc.createElement('div');
     scroll.className = 'pro-matrix-scroll';
     const table = doc.createElement('table');
@@ -777,17 +857,53 @@ export function mountFactoryLenses<R extends LensRowShape>(
         const td = doc.createElement('td');
         const cell = pivot.cells.get(`${rk}\u0000${ck}`);
         if (!cell) {
-          td.textContent = '-';
+          const emptyCell = doc.createElement('div');
+          emptyCell.className = 'pro-matrix-empty-cell';
+          const dash = doc.createElement('span');
+          dash.className = 'pro-matrix-empty-dash';
+          dash.textContent = '-';
+          emptyCell.append(dash, makeMatrixAddButton(rk, ck));
+          td.append(emptyCell);
         } else {
+          const firstRow = rowByUid.get(cell.rows[0]!.uid);
           const cellCoord = `${rk}/${ck}/${cell.rows[0]!.uid}`;
           const box = doc.createElement('div');
           box.className = 'pro-matrix-cell';
           box.dataset.cellCoord = cellCoord;
+
           const cellTop = doc.createElement('div');
           cellTop.className = 'pro-matrix-cell-top';
-          const count = doc.createElement('span');
-          count.className = 'pro-matrix-count';
-          count.textContent = `${cell.rows.length} deliverable${cell.rows.length === 1 ? '' : 's'}`;
+
+          const itemsWrap = doc.createElement('div');
+          itemsWrap.className = 'pro-matrix-items';
+          const shownRows = cell.rows.slice(0, 2);
+          for (const itemMeta of shownRows) {
+            const rawRow = rowByUid.get(itemMeta.uid);
+            const itemIssues = scheduleIssuesForMeta(itemMeta, rawRow?.values ?? {});
+            const chip = doc.createElement('button');
+            chip.type = 'button';
+            chip.className = 'pro-matrix-item-chip';
+            chip.title = `${itemMeta.title} (${itemMeta.tool} · ${itemMeta.format.toUpperCase()} · ${itemMeta.size})${itemIssues[0] ? ` - ${itemIssues[0].message}` : ''}`;
+            const dot = doc.createElement('span');
+            dot.className = `pro-matrix-dot ${itemIssues.length > 0 ? 'pro-matrix-dot--warn' : 'pro-matrix-dot--ok'}`;
+            dot.setAttribute('aria-hidden', 'true');
+            const labelSpan = doc.createElement('span');
+            labelSpan.className = 'pro-matrix-item-label';
+            labelSpan.textContent = itemMeta.title;
+            chip.append(dot, labelSpan);
+            chip.addEventListener('click', () => focusSheetRow(itemMeta.uid));
+            itemsWrap.append(chip);
+          }
+          if (cell.rows.length > 2) {
+            const more = doc.createElement('span');
+            more.className = 'pro-matrix-more';
+            more.textContent = `+${cell.rows.length - 2} more`;
+            more.title = cell.rows.slice(2).map((r) => r.title).join(', ');
+            itemsWrap.append(more);
+          }
+
+          const cellActions = doc.createElement('div');
+          cellActions.className = 'pro-matrix-cell-acts';
           const askBtn = doc.createElement('button');
           askBtn.type = 'button';
           askBtn.className = 'btn btn--ghost btn--sm pro-matrix-cell-comment';
@@ -806,7 +922,9 @@ export function mountFactoryLenses<R extends LensRowShape>(
               draftWorkRef: { kind: 'cell', id: cellCoord, label: `${rk} · ${ck}`, routeHash: '#/pro' },
             });
           });
-          cellTop.append(count, askBtn);
+          cellActions.append(makeMatrixAddButton(rk, ck, firstRow), askBtn);
+          cellTop.append(itemsWrap, cellActions);
+
           const meta = doc.createElement('span');
           meta.className = 'pro-matrix-meta';
           const formats = [...new Set(cell.rows.map((r) => r.format.toUpperCase()))].join(', ');
@@ -838,6 +956,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       marks: state.marks,
     });
     if (disposed || gen !== paintGeneration) return;
+    applyExceptionsBadgeCount(entries.length);
 
     if (totalActive === 0) {
       const empty = doc.createElement('div');
@@ -1076,11 +1195,13 @@ export function mountFactoryLenses<R extends LensRowShape>(
   bomFileInput?.addEventListener('change', onBomFileChange);
 
   syncProHasRows(root, state.rows);
+  syncQuickExceptionsBadge();
   syncVisibility();
 
   return {
     refresh() {
       syncProHasRows(root, state.rows);
+      syncQuickExceptionsBadge();
       if (currentLens !== 'sheet') void renderLens();
     },
     setLens,

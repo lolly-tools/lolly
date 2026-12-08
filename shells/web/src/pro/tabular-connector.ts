@@ -40,6 +40,8 @@ import {
 import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { t } from '../i18n.ts';
+import { closeButton } from '../lib/close-button.ts';
+import { iconNode } from '../lib/icon-node.ts';
 import { providerFetch } from '../lib/provider-auth.ts';
 import type { LensRowShape } from './factory-lenses.ts';
 
@@ -281,7 +283,42 @@ async function buildBatchRowsFromSnapshot<R extends LensRowShape>(
 
 function createTabularPanelControls(doc: Document) {
   const panel = doc.createElement('div');
-  panel.className = 'pro-source-panel';
+  panel.className = 'pro-source-panel pro-connector';
+
+  const headRow = doc.createElement('div');
+  headRow.className = 'pro-connector-head';
+  const titleWrap = doc.createElement('div');
+  titleWrap.className = 'pro-connector-title help-tip-host';
+  const titleEl = doc.createElement('strong');
+  titleEl.textContent = t('Connect sheet or Airtable');
+  const tipBtn = doc.createElement('button');
+  tipBtn.type = 'button';
+  tipBtn.className = 'help-tip-btn';
+  tipBtn.setAttribute('aria-label', t('More info'));
+  tipBtn.setAttribute('aria-expanded', 'false');
+  tipBtn.setAttribute('aria-controls', 'pro-connector-helptip');
+  const infoGlyph = iconNode('info', doc);
+  if (infoGlyph) tipBtn.append(infoGlyph);
+  else tipBtn.textContent = 'i';
+  const tipPop = doc.createElement('span');
+  tipPop.className = 'help-tip-pop';
+  tipPop.id = 'pro-connector-helptip';
+  tipPop.hidden = true;
+  tipPop.textContent = t(
+    'Fetch rows from Google Sheets, Airtable, Excel (.xlsx) tabs, or CSV. Lolly computes a SHA-256 snapshot digest, previews row diffs on reload, and can write status or URLs back to your sheet.',
+  );
+  const tipDismiss = closeButton(
+    { size: 'sm', inherit: true, label: '', className: 'help-tip-close', attrs: { tabindex: -1, 'aria-hidden': 'true' } },
+    doc,
+  );
+  tipPop.append(tipDismiss);
+  titleWrap.append(titleEl, tipBtn, tipPop);
+
+  const panelCloseBtn = closeButton(
+    { size: 'sm', label: t('Close'), className: 'pro-connector-close', attrs: { 'data-source-close': '1' } },
+    doc,
+  );
+  headRow.append(titleWrap, panelCloseBtn);
 
   const kindWrap = doc.createElement('label');
   kindWrap.className = 'pro-source-field';
@@ -339,8 +376,16 @@ function createTabularPanelControls(doc: Document) {
     kindWrap, sheetsId.wrap, sheetsRange.wrap, sheetsApiKey.wrap, sheetsToken.wrap,
     airtableBase.wrap, airtableTable.wrap, airtableView.wrap, airtableFormula.wrap, airtableToken.wrap,
     xlsxFile.wrap, xlsxSheetWrap, csvFile.wrap, csvText.wrap,
-    keyCol.wrap, statusWbCol.wrap, urlWbCol.wrap, defaultTool.wrap,
   );
+
+  const advancedDetails = doc.createElement('details');
+  advancedDetails.className = 'pro-connector-advanced';
+  const advancedSummary = doc.createElement('summary');
+  advancedSummary.textContent = t('Column mapping & writeback');
+  const advancedGrid = doc.createElement('div');
+  advancedGrid.className = 'pro-source-grid pro-connector-advanced-grid';
+  advancedGrid.append(keyCol.wrap, statusWbCol.wrap, urlWbCol.wrap, defaultTool.wrap);
+  advancedDetails.append(advancedSummary, advancedGrid);
 
   const actionsRow = doc.createElement('div');
   actionsRow.className = 'pro-source-actions';
@@ -367,9 +412,9 @@ function createTabularPanelControls(doc: Document) {
   diffEl.dataset.snapshotDiff = '1';
   diffEl.hidden = true;
 
-  panel.append(fieldsRow, actionsRow, diffEl);
+  panel.append(headRow, fieldsRow, advancedDetails, actionsRow, diffEl);
   return {
-    panel, kindSelect, sheetsId, sheetsRange, sheetsApiKey, sheetsToken,
+    panel, panelCloseBtn, advancedDetails, kindSelect, sheetsId, sheetsRange, sheetsApiKey, sheetsToken,
     airtableBase, airtableTable, airtableView, airtableFormula, airtableToken,
     xlsxFile, xlsxSheetWrap, xlsxSheetSelect, csvFile, csvText,
     keyCol, statusWbCol, urlWbCol, defaultTool, loadBtn, writebackBtn, shaEl, diffEl,
@@ -578,6 +623,10 @@ export function mountTabularConnectorPanel<R extends LensRowShape>(
 
   const onTriggerClick = (): void => toggleOpen();
   triggerBtn?.addEventListener('click', onTriggerClick);
+  ui.panelCloseBtn.addEventListener('click', () => {
+    toggleOpen(false);
+    triggerBtn?.focus();
+  });
   ui.kindSelect.addEventListener('change', syncKindFields);
   ui.statusWbCol.control.addEventListener('input', syncKindFields);
   ui.urlWbCol.control.addEventListener('input', syncKindFields);
