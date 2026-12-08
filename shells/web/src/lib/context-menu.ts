@@ -128,6 +128,8 @@ export interface TileContextMenuOptions {
   onAction(act: string, target: ContextMenuTarget | null, kind: 'single' | 'bulk' | 'background'): void;
   /** Popover class. The default pairs the shared skin with fixed positioning. */
   className?: string;
+  /** Optional host container override; defaults to any enclosing `<dialog>` or `document.body`. */
+  container?: HTMLElement;
   /**
    * 'sheet' opens the menu as a bottom sheet when the device has a coarse pointer and
    * the menu was not asked for with a mouse. Default 'popover', which never changes.
@@ -248,7 +250,12 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
     }
     el.addEventListener('click', onMenuClick);
     return pending.quiet ? el : el.querySelector<HTMLElement>('[data-act]');
-  }, { className: opts.className ?? 'folder-menu ctx-menu', position: placeMenu, menuNavigation: true });
+  }, {
+    className: opts.className ?? 'folder-menu ctx-menu',
+    container: () => opts.container ?? opts.host.closest<HTMLElement>('dialog') ?? document.body,
+    position: placeMenu,
+    menuNavigation: true,
+  });
 
   /** Labels the sheet: its own head, or the bulk body's count line when there is none. */
   function labelSheet(el: HTMLElement, head: ContextMenuSheetHead | null, id: string): void {

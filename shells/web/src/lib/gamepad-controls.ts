@@ -8,10 +8,10 @@ export type NavDir = 'up' | 'down' | 'left' | 'right';
 
 /** Corner selection dots and overflow buttons skipped by D-pad (reached via R3 or Y menu). */
 export const CARD_CHROME_SKIP_SELECTOR =
-  '.tile-check, .cat-check, [data-select], [data-swatch-select], .tile-menu-btn, .ftile-menu, [data-tile-menu], .app-history-menu';
+  '.tile-check, .cat-check, [data-select], [data-swatch-select], .tile-menu-btn, .ftile-menu, .tmpl-chooser-tile-menu, [data-tile-menu], .app-history-menu';
 
 export const CARD_MENU_BUTTON_SELECTOR =
-  '.tile-menu-btn, .ftile-menu, [data-tile-menu], .app-history-menu';
+  '.tile-menu-btn, .ftile-menu, .tmpl-chooser-tile-menu, [data-tile-menu], .app-history-menu';
 
 function isHtmlEl(el: unknown): el is HTMLElement {
   return Boolean(el && typeof el === 'object' && (el as Node).nodeType === 1);

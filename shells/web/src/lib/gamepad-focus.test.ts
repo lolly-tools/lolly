@@ -680,4 +680,42 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.equal(triggerQuickSelect(doc, win), true);
     assert.equal(selectedClicks, 1, 'R3 quick-select toggles .tile-check on the focused Projects session tile');
   });
+
+  it('frames Templates chooser cards cleanly, skips .tmpl-chooser-tile-menu on D-pad, and opens it on Y', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <dialog open class="modal-overlay tmpl-chooser-dialog" id="tmpl-dlg">
+        <div class="tmpl-chooser-panel">
+          <div class="tmpl-chooser-body">
+            <div class="tmpl-chooser-grid">
+              <div class="tmpl-chooser-tile" id="tmpl-blank" data-template-id="__blank__" data-menu-ref="start:blank" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-blank-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Blank canvas</span>
+              </div>
+              <div class="tmpl-chooser-tile" id="tmpl-speaker" data-template-id="speaker-quote" data-menu-ref="tmpl:design:speaker-quote" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-speaker-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Speaker quote</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('tmpl-dlg')!, 0, 0, 1200, 800);
+    mockRect(doc.getElementById('tmpl-blank')!, 80, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-blank-menu')!, 264, 148, 28, 28);
+    mockRect(doc.getElementById('tmpl-speaker')!, 320, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-speaker-menu')!, 504, 148, 28, 28);
+
+    const targets = collectSpatialTargets(doc, doc.getElementById('tmpl-speaker')).map(el => el.id);
+    assert.deepEqual(targets, ['tmpl-blank', 'tmpl-speaker'], 'D-pad skips .tmpl-chooser-tile-menu buttons');
+
+    let menuClicks = 0;
+    doc.getElementById('tmpl-speaker-menu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('tmpl-speaker')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a focused template card opens its 3-dots menu');
+  });
 });

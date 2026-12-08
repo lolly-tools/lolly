@@ -124,13 +124,14 @@ const COMPOSITE_CARDS: ReadonlyArray<{ card: string; primary: string }> = [
   { card: '.cat-tile', primary: '.cat-tile-open' },
   { card: '.ftile', primary: '.ftile-link' },
   { card: '.published-card', primary: '.published-card-use' },
+  { card: '.tmpl-chooser-tile', primary: '.tmpl-chooser-tile' },
   { card: '.app-history-row', primary: '.app-history-open, a[href], button:not(.tile-check):not(.app-history-menu)' },
 ];
 
 function resolveCompositePrimary(cardEl: HTMLElement, win: Window): HTMLElement | null {
   for (const { card, primary } of COMPOSITE_CARDS) {
     if (!cardEl.matches(card)) continue;
-    const prim = cardEl.querySelector<HTMLElement>(primary);
+    const prim = cardEl.matches(primary) ? cardEl : cardEl.querySelector<HTMLElement>(primary);
     if (prim && isBoxVisible(prim, win)) return prim;
   }
   return null;
@@ -147,7 +148,7 @@ export function triggerContextOrViewOptions(
 ): 'card-action' | 'card-contextmenu' | 'view-options' | null {
   const active = isHtmlEl(doc.activeElement) ? doc.activeElement : null;
   if (active) {
-    const card = active.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile, .app-history-row');
+    const card = active.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile, .tmpl-chooser-tile, .app-history-row');
     if (card) {
       const cardAction = card.querySelector<HTMLElement>(CARD_MENU_BUTTON_SELECTOR);
       if (cardAction && !cardAction.hidden && win.getComputedStyle(cardAction).display !== 'none') {
@@ -481,7 +482,7 @@ export function collectSpatialTargets(doc: Document, currentFocused: Element | n
         if (isBoxVisible(el, win)) out.push(el);
       } else if (!seenCards.has(cardEl)) {
         seenCards.add(cardEl);
-        const prim = cardEl.querySelector<HTMLElement>(primary);
+        const prim = cardEl.matches(primary) ? cardEl : cardEl.querySelector<HTMLElement>(primary);
         const chosen = prim && isBoxVisible(prim, win)
           ? prim
           : isBoxVisible(el, win)
@@ -980,7 +981,7 @@ export function initGamepadFocus(): void {
     let active = rawActive;
     if (active && !targets.includes(active)) {
       const enclosingCard = active.closest<HTMLElement>(
-        '.gtile, .folder-tile, .cat-tile, .ftile, .published-card, .app-history-row',
+        '.gtile, .folder-tile, .cat-tile, .ftile, .published-card, .tmpl-chooser-tile, .app-history-row',
       );
       const cardPrim = enclosingCard ? resolveCompositePrimary(enclosingCard, window) : null;
       if (cardPrim && targets.includes(cardPrim)) active = cardPrim;
@@ -1090,7 +1091,7 @@ export function initGamepadFocus(): void {
     'focusin',
     (e: FocusEvent) => {
       if (modality === 'gamepad' && isHtmlEl(e.target) && e.target.matches(CARD_MENU_BUTTON_SELECTOR)) {
-        const card = e.target.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile, .app-history-row');
+        const card = e.target.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile, .tmpl-chooser-tile, .app-history-row');
         const prim = card ? resolveCompositePrimary(card, window) : null;
         if (prim && prim !== e.target) {
           prim.focus({ preventScroll: true });
