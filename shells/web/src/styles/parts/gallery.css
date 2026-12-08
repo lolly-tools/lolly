@@ -713,6 +713,7 @@ stroke-width:.81;
   color: hsl(35 80% 40%);
   border: 1px solid hsl(40 70% 50% / 0.3);
 }
+.tool-masonry .badge-community { display: none; }
 
 .badge-desktop {
   background: hsl(var(--muted) / 0.9);
@@ -1131,7 +1132,7 @@ html[data-a11y-previews="hidden"] .gallery .ftile-iconfill svg { max-width: 52px
    utilities keep the dot at the bottom of their icon-and-caption card. */
 .gtile { container-type: inline-size; }
 .gtile .tile-check { top: calc(75cqw - var(--object-check-size) - 6px); }
-.gtile--utility .tile-check { inset-inline-end: var(--sp-4); inset-inline-start: auto; top: var(--sp-4); }
+.gtile--utility .tile-check { inset-inline-start: var(--sp-4); inset-inline-end: auto; top: var(--sp-4); }
 /* Hidden previews collapse the hero, so use the caption's lower-left corner. */
 html[data-a11y-previews="hidden"] .gtile .tile-check { top: auto; bottom: 6px; }
 /* Long-press opens the context menu on touch - suppress the OS link preview /
@@ -1893,6 +1894,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.tool-masonry .gtile-sub { display: none; }
 .gtile-cap .badge { position: static; }   /* badge sits inline here, not pinned */
 /* Curated starting points (plans/142): a document glyph and the count (or the "Start
    with" name) at the end of the caption line. Opening the tool fresh presents the

@@ -40,7 +40,7 @@ import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, 
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
-import { compareGalleryTools, matchesGalleryFilter, syncUtilityViewCards } from './gallery-filter.ts';
+import { compareGalleryTools, galleryPillsHtml, gallerySortKeys, matchesGalleryFilter, readGallerySort, syncUtilityViewCards, type GallerySortKey } from './gallery-filter.ts';
 import { getPackMeta } from '../lib/pack-store.ts';
 import { pinTool, unpinTool, pinnedToolIds, pinnedRenderLayouts } from '../lib/offline-pins.ts';
 import { getInjectedTools } from '../lib/injected-tools.ts';
@@ -65,9 +65,9 @@ import { renderFeaturedVariant, coverFormats, displayFormatOf } from '../lib/fea
 import { currentTheme } from '../theme.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { wireStripMenu } from './gallery-strip-menu.ts';
-import { applyCardSize, cardSizeAttr, cardSizeHtml, favouritesViewSection, readCardSize, sortSection, syncSortDir, viewOptionsButtonHtml, viewOptionsSection, wireCardSize } from '../components/view-options.ts';
+import { applyCardSize, cardSizeAttr, cardSizeHtml, favouritesViewSection, readCardSize, readFavStripOn, sortSection, syncSortDir, viewOptionsButtonHtml, viewOptionsSection, wireCardSize, writeFavStripOn } from '../components/view-options.ts';
 import { wireDisclosure } from '../components/body-popover.ts';
-import { applyDensity, applyLayout, densityAttr, densityHtml, layoutAttr, layoutSection, readDensity, readLayout, syncDescriptions, wireDensityControl, wireLayoutControl, type BrowseLayout } from '../components/browse-layout.ts';
+import { applyDensity, applyLayout, densityAttr, densityHtml, layoutAttr, layoutControlHtml, readDensity, readLayout, syncDescriptions, wireDensityControl, wireLayoutControl, type BrowseLayout } from '../components/browse-layout.ts';
 import type { FeaturedEntry, FeaturedManifest, FeaturedVariant, FeaturedRowHandle, FeaturedViewMode } from '../components/featured-row.ts';
 import { loadFavourites, saveFavourites } from '../lib/favourites.ts';
 import { resolveFirstRunToolIds, resolveFirstRunUtilityEntries } from '../lib/org-first-experience.ts';
@@ -155,8 +155,7 @@ export interface GalleryTool {
 // Sort options for the gallery masonry. 'category' groups tools by
 // their catalog category (offline utilities last, see categoryRank); 'recent' (the default)
 // surfaces the most recently-added tools first - the featured content the hero leads with.
-type SortKey = 'recent' | 'az' | 'za' | 'format' | 'category';
-const SORT_KEYS: readonly SortKey[] = ['recent', 'az', 'za', 'format', 'category'];
+type SortKey = GallerySortKey;
 const SORT_LABELS: Record<SortKey, string> = {
   recent: 'Recently updated',
   az: 'Name (A–Z)',
@@ -173,7 +172,6 @@ const FEATURED_VIEW_STORAGE = 'lolly-featured-view';
 // Sort DIRECTION, orthogonal to the key: 'desc' is each label's natural order
 // (Recently updated = newest first, A→Z, …); 'asc' reverses it so the last
 // results show first. Persisted alongside the sort key.
-type SortDir = 'desc' | 'asc';
 const SORT_DIR_STORAGE = 'lolly-gallery-sort-dir';
 // Fixed leads for the default browse order ('recent' sort, which every fresh
 // install starts on) - lib/lead-tools.ts, shared with the native app menus.
@@ -889,11 +887,13 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const cardSizeView = opts.only ? 'utilities' : 'tools', cardSize = readCardSize(cardSizeView);
   let browseLayout = readLayout(cardSizeView, opts.params, GALLERY_LAYOUTS);
   const browseDensity = readDensity(cardSizeView);
+  let favStripOn = readFavStripOn(cardSizeView);
+  const sortOptions = gallerySortKeys(opts.only === 'utility');
   // Render shell. The pill bar + masonry are filled by render(); the footer
   // (Pro link, search, info link) is left exactly as before.
   viewEl.classList.add('has-masonry');
   viewEl.innerHTML = `
-    <div class="gallery${featuredEntries.length ? ' has-featured' : ''}">
+    <div class="gallery${featuredEntries.length && browseLayout === 'grid' && favStripOn ? ' has-featured' : ''}">
       <h1 class="visually-hidden">${opts.only ? t('Lolly - utilities') : t('Lolly - tools gallery')}</h1>
       ${viewTopbarHtml({
         active: opts.only ? 'utilities' : 'tools',
@@ -902,9 +902,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
           ${sortedSaved.length && !opts.only ? `<button type="button" class="history-fab" title="${escape(t('Saved sessions'))}" aria-label="${escape(t('Saved sessions ({n})', { n: sortedSaved.length }))}">${HISTORY_ICON}<span class="history-fab-count" aria-hidden="true">${sortedSaved.length}</span></button>` : ''}`,
         popover: visibleCats.length ? `
           <div class="filter-popover view-options" id="filter-popover" role="group" aria-label="${escape(t('View options'))}" hidden>
-            ${featuredEntries.length ? favouritesViewSection(featuredView) : ''}
-            ${layoutSection('gallery-layout', browseLayout, GALLERY_LAYOUTS, cardSizeHtml(cardSize) + densityHtml('gallery-density', browseDensity))}
-            ${sortSection('gallery-sort', SORT_KEYS.map(k => ({ id: k, label: t(SORT_LABELS[k]) })), 'recent', false)}
+            ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn, hidden: browseLayout !== 'grid' }) : ''}
+            ${viewOptionsSection(t('Layout'), layoutControlHtml('gallery-layout', browseLayout) + cardSizeHtml(cardSize, browseLayout === 'list') + densityHtml('gallery-density', browseDensity))}
+            ${sortSection('gallery-sort', sortOptions.map(k => ({ id: k, label: t(SORT_LABELS[k]) })), 'recent', false)}
             ${viewOptionsSection(t('Filter'), `<div class="filter-pop-pills" aria-label="${escape(t('Filter tools by category'))}"></div>`)}
           </div>` : '',
         profile: { firstname: profile.firstname },
@@ -1118,7 +1118,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   function mountFeatured(entries: FeaturedEntry[]): void {
     if (!featuredMount) return;
     featuredHandle?.destroy();
-    const shown = browseLayout === 'grid' ? entries : [];
+    const shown = browseLayout === 'grid' && favStripOn ? entries : [];
     if (!shown.length) featuredMount.replaceChildren();   // destroy() leaves the markup for a re-mount to rewrite
     featuredHandle = shown.length
       // The 'gallery' favourites strip is STATIC now (Andy 2026-08-10): no marquee drift,
@@ -1164,6 +1164,11 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       // Each mode has its own character: Cover Flow = cool & futuristic, Gallery = refined.
       playSfx(featuredView === 'coverflow' ? 'coverflow' : 'gallery');
     }
+  });
+  viewEl.querySelector<HTMLInputElement>('#filter-popover [data-favstrip-toggle]')?.addEventListener('change', (e) => {
+    favStripOn = (e.target as HTMLInputElement).checked;
+    writeFavStripOn(cardSizeView, favStripOn);
+    refreshFeatured();
   });
   // Landing state only: the strip is noise above a searched/filtered grid. It is KEPT
   // (collapsed to icon + text via .hide-previews) when previews are off - it doesn't
@@ -1264,21 +1269,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // The query folded + tokenized ONCE per change (mount + each debounced
   // keystroke), not per tile - matchesQuery runs over every tile per applyView.
   let queryTokens = tokenize(initialQuery);
-  let sortKey: SortKey = 'recent';   // global sort default; persisted like the theme
-  try {
-    const saved = localStorage.getItem(SORT_KEY_STORAGE);
-    if (saved && (SORT_KEYS as readonly string[]).includes(saved)) sortKey = saved as SortKey;
-  } catch { /* storage off */ }
-  const urlSort = routeParams.get('sort');
-  if (urlSort && (SORT_KEYS as readonly string[]).includes(urlSort)) sortKey = urlSort as SortKey;
-  let sortDir: SortDir = 'desc';   // 'asc' reverses whatever key is active (last results first)
-  try {
-    const savedDir = localStorage.getItem(SORT_DIR_STORAGE);
-    if (savedDir === 'asc' || savedDir === 'desc') sortDir = savedDir;
-  } catch { /* storage off */ }
+  let { sortKey, sortDir } = readGallerySort(routeParams, opts.only === 'utility', SORT_KEY_STORAGE, SORT_DIR_STORAGE);
   const syncBrowseUrl = (): void => updateRouteParams({ q: query || null, cat: activeCat, sort: sortKey, dir: sortDir });
-  const urlDir = routeParams.get('dir');
-  if (urlDir === 'asc' || urlDir === 'desc') sortDir = urlDir;
   // Entrance reveal runs the cascade once, on the cold mount - not when returning
   // from a tool (cards are already known) nor on filter/search re-renders (those
   // show instantly). Tracked here so render() can decide and disconnect cleanly.
@@ -1449,21 +1441,12 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   function renderPills(): void {
     if (!pillbar) return;
-    // `hidden` already excludes 'utility' in the main gallery and everything
-    // else in the Utilities view, so it's the one membership test needed.
-    const total = index.tools.filter(t => !hidden.has(t.category ?? 'other') && !hiddenTools.has(t.id)).length;
-    const allActive = activeCat === 'all' && !query;
-    let html = `<button class="gallery-pill${allActive ? ' active' : ''}" data-cat="all" type="button" aria-pressed="${allActive}">${t('All')}<span class="ct">${total}</span></button>`;
-    // Favourites - the starred collection. Always shown (even at 0) so it's discoverable;
-    // clicking into an empty one explains how to add.
-    const favActive = activeCat === FAV_CAT && !query;
-    html += `<button class="gallery-pill gallery-pill--fav${favActive ? ' active' : ''}" data-cat="${FAV_CAT}" type="button" aria-pressed="${favActive}"><span class="pill-star" aria-hidden="true">★</span>${t('Favourites')}<span class="ct">${favCount()}</span></button>`;
-    for (const cat of visibleCats) {
-      const n = grouped[cat]!.filter(t => !hiddenTools.has(t.id)).length;
-      const active = activeCat === cat && !query;
-      html += `<button class="gallery-pill${active ? ' active' : ''}" data-cat="${escape(cat)}" type="button" aria-pressed="${active}">${escape(t(catLabel(cat)))}<span class="ct">${n}</span></button>`;
-    }
-    pillbar.innerHTML = html;
+    const total = index.tools.filter(t => !hidden.has(t.category ?? 'other') && !hiddenTools.has(t.id)).length
+      + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => !hiddenTools.has(viewFavKey(v.id))).length : 0);
+    const categories = (opts.only === 'utility' ? [] : visibleCats).map(id => ({
+      id, label: catLabel(id), count: grouped[id]!.filter(t => !hiddenTools.has(t.id)).length,
+    }));
+    pillbar.innerHTML = galleryPillsHtml({ activeCat, favCat: FAV_CAT, query, total, favCount: favCount(), categories });
   }
 
   // toolId → its live tile node, rebuilt only on a full render() (rare). applyView()

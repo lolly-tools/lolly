@@ -57,7 +57,7 @@ import { actionsOps } from './assets/actions.ts';
 import type { AssetPreviewOptions, CatCtx } from './assets/context.ts';
 import { projectsOps } from './assets/projects.ts';
 import { remoteOps } from './assets/remote.ts';
-import { sourcesOps } from './assets/sources.ts';
+import { readSourcesOpenPref, sourcesOps } from './assets/sources.ts';
 import { tilesOps } from './assets/tiles.ts';
 import { thumbsOps } from './assets/thumbs.ts';
 import { filtersOps } from './assets/filters.ts';
@@ -69,7 +69,7 @@ import { userAssetsOps } from './assets/user-assets.ts';
 import { bulkOps } from './assets/bulk.ts';
 import { downloadsOps } from './assets/downloads.ts';
 import { wiringOps } from './assets/wiring.ts';
-import { readCardSize } from '../components/view-options.ts';
+import { readCardSize, readFavStripOn } from '../components/view-options.ts';
 
 
 // Type only - the trim module itself is a lazy chunk, loaded when the action is used.
@@ -98,8 +98,9 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const cat = {} as CatCtx;
   cat.preview = preview;
   cat.sourceSelection = new URLSearchParams(params).get('sourceNode') || 'all';
-  cat.sourcesOpen = cat.sourceSelection !== 'all' || window.innerWidth >= 1280 || (window.innerWidth > 700 && !!getSessionSource());
-  cat.sourcesToggled = false;
+  const savedSourcesOpen = readSourcesOpenPref();
+  cat.sourcesToggled = savedSourcesOpen !== null;
+  cat.sourcesOpen = cat.sourceSelection !== 'all' || (savedSourcesOpen ?? (window.innerWidth > 700 && !!getSessionSource()));
   cat.sourceExpanded = new Set(); cat.sourceStatuses = []; cat.sourceCanManage = false; cat.sources = sourcesOps(cat);
   cat.actions = actionsOps(cat);
   cat.actionsPopover = null;
@@ -288,7 +289,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const FAV_VIEW_KEY = 'lolly-catalog-fav-view'; cat.FAV_VIEW_KEY = FAV_VIEW_KEY;
   const FAV_STRIP_KEY = 'lolly-catalog-fav-strip'; cat.FAV_STRIP_KEY = FAV_STRIP_KEY;
   cat.favView = 'coverflow';
-  cat.favStripOn = true;
+  cat.favStripOn = readFavStripOn('catalog');
   cat.featuredHandle = null;   // the mounted favourites strip, if any
   cat.lottieThumbs = null;   // on-screen-gated lottie grid autoplayer
   cat.audioThumbs = null;    // on-screen-gated waveform upgrader
@@ -322,7 +323,6 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   try {
     const v = localStorage.getItem(FAV_VIEW_KEY);
     if (v === 'coverflow' || v === 'gallery') cat.favView = v;
-    if (localStorage.getItem(FAV_STRIP_KEY) === 'off') cat.favStripOn = false;
   } catch { /* storage off */ }
 
   // Section fold state persists across reloads (like the fav-strip prefs above).

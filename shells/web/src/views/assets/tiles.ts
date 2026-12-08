@@ -34,10 +34,12 @@ import { familyFromTokenValue, listUserFonts } from '../../user-fonts.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { PhotoTreatment } from '../../../../../engine/src/photo-treatment.ts';
 import type { IconTheme } from '../../../../../engine/src/icon-theme.ts';
-import { CHEVRON, HEADSHOT_ID, downloadName, gridAdmits, iconThemeForGround, isThemable, readAssetGround } from './shared.ts';
+import { CAT_ICONS, CHEVRON, HEADSHOT_ID, downloadName, gridAdmits, iconThemeForGround, isThemable, readAssetGround, setCatToggle } from './shared.ts';
 import type { CatFont } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import { providerGroups } from '../assets-provider.ts';
+import { matchesType as matchesTypeRule, type TypeFilter } from '../assets-filter.ts';
+import { getSessionSource } from '../../lib/session-source.ts';
 
 export const setOverrides = (cat: CatCtx, v: Record<string, string>) => { cat.overrides = v; cat.searchHaystack = null; };
 // ── multi-select gestures (marquee + Shift-range) ───────────────────────────
@@ -266,18 +268,69 @@ export async function reload(cat: CatCtx): Promise<void> {
 // The shared .gallery-topbar shell (component-audit rec 11) - the view-toggle + the
 // language FAB + profile pill are unified in view-topbar.ts; only the "view options"
 // button (`right`) and its popover are catalog's own.
+export function catalogHasActiveOptions(cat: CatCtx): boolean {
+  return cat.typeFilter !== 'all'
+    || cat.catSort !== 'modified'
+    || cat.catSortRev
+    || cat.allSystems
+    || cat.showHidden
+    || (Boolean(cat.sourceSelection) && cat.sourceSelection !== 'all');
+}
+
+export function syncCatalogViewOpts(cat: CatCtx): void {
+  const { collapsed, viewEl } = cat;
+  if (!viewEl) return;
+  viewEl.querySelector<HTMLElement>('.cat-viewopts-btn')?.classList.toggle('has-active', catalogHasActiveOptions(cat));
+  const filterBox = viewEl.querySelector<HTMLElement>('[data-cat-viewopts-filter]');
+  if (!filterBox) return;
+  const showTypes = cat.allAssets.length > 0 || Boolean(cat.remote?.browser.supported);
+  filterBox.querySelector<HTMLElement>('.cat-typefilter')?.toggleAttribute('hidden', !showTypes);
+  for (const btn of filterBox.querySelectorAll<HTMLElement>('[data-typefilter]')) {
+    const key = (btn.dataset.typefilter || 'all') as TypeFilter;
+    const hasBucket = key === 'all' || cat.allAssets.some(a => matchesTypeRule(a, key));
+    btn.hidden = !hasBucket;
+    const on = cat.typeFilter === key;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  const allSys = filterBox.querySelector<HTMLElement>('.cat-allsystems');
+  if (allSys) {
+    allSys.hidden = !cat.scope;
+    allSys.classList.toggle('is-on', cat.allSystems);
+    allSys.setAttribute('aria-pressed', String(cat.allSystems));
+  }
+  const hasExternalSources = cat.sourceStatuses.length > 0 || Boolean(getSessionSource()) || cat.remote?.browser.supported === true || cat.sourceSelection !== 'all' || cat.sourcesOpen;
+  const srcBtn = filterBox.querySelector<HTMLElement>('[data-browse-sources]');
+  if (srcBtn) {
+    srcBtn.hidden = !hasExternalSources;
+    srcBtn.classList.toggle('is-on', cat.sourcesOpen);
+    srcBtn.setAttribute('aria-expanded', String(cat.sourcesOpen));
+  }
+  const groups = [...viewEl.querySelectorAll<HTMLElement>('.catalog-body .cat-group')];
+  const anyExpanded = groups.length ? groups.some(g => !g.classList.contains('is-collapsed')) : cat.ALL_SECTION_KEYS.some(k => !collapsed.has(k));
+  const collapseBtn = filterBox.querySelector<HTMLElement>('.cat-collapse-all');
+  if (collapseBtn) {
+    collapseBtn.hidden = Boolean(cat.query) || cat.allAssets.length === 0;
+    setCatToggle(collapseBtn, anyExpanded ? CAT_ICONS.collapse : CAT_ICONS.expand, anyExpanded ? t('Collapse all') : t('Expand all'));
+  }
+  const hiddenCount = cat.allAssets.filter(a => cat.hiddenSet.has(assetBaseId(a.id))).length;
+  const hiddenBtn = filterBox.querySelector<HTMLElement>('[data-show-hidden]');
+  if (hiddenBtn) {
+    hiddenBtn.hidden = hiddenCount === 0 || Boolean(cat.query);
+    hiddenBtn.classList.toggle('is-on', cat.showHidden);
+    hiddenBtn.setAttribute('aria-pressed', String(cat.showHidden));
+    setCatToggle(hiddenBtn, cat.showHidden ? CAT_ICONS.eyeOff : CAT_ICONS.eye, cat.showHidden ? t('Hide hidden') : t('Show hidden ({n})', { n: hiddenCount }));
+  }
+}
+
 export function catalogTopbarHtml(cat: CatCtx): string {
   const history = `<a class="history-fab" href="#/history" aria-label="${escapeText(t('History'))}" title="${escapeText(t('History'))}">${icon('history')}</a>`;
   return viewTopbarHtml({
     active: 'catalog',
-    right: `${viewOptionsButtonHtml('cat-viewopts-btn', { expanded: cat.viewOptsOpen })}${history}`,
+    right: `${viewOptionsButtonHtml('cat-viewopts-btn', { expanded: cat.viewOptsOpen, hasActive: catalogHasActiveOptions(cat) })}${history}`,
     popover: `
         <div class="cat-viewopts filter-popover view-options" role="group" aria-label="${escapeText(t('View options'))}"${cat.viewOptsOpen ? '' : ' hidden'}>
-          ${favouritesViewSection(cat.favView, `
-          <label class="filter-pop-check">
-            <input type="checkbox" class="cat-favstrip-toggle field-check"${cat.favStripOn ? ' checked' : ''}>
-            <span>${t('Show favourites strip')}</span>
-          </label>`)}
+          ${favouritesViewSection(cat.favView, { show: cat.favStripOn, hidden: cat.catLayout !== 'grid', toggleClass: 'cat-favstrip-toggle' })}
           ${viewOptionsSection(t('Layout'), layoutControlHtml('catalog-layout', cat.catLayout, 'data-catlayout') + cardSizeHtml(cat.cardSize, cat.catLayout === 'list') + densityHtml('catalog-density', cat.catDensity).replaceAll('data-density-mode', 'data-catdensity'))}
           ${sortSection('catalog-sort', [
             { id: 'default', label: t('Default') },
@@ -287,6 +340,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
             { id: 'size', label: t('Size') },
             { id: 'type', label: t('Type') },
           ], cat.catSort, cat.catSortRev)}
+          <div class="filter-pop-sort" data-cat-viewopts-filter><p class="filter-pop-head">${escapeText(t('Filter'))}</p>${cat.filters.catalogFilterHtml()}</div>
         </div>`,
     profile: { firstname: cat.profile?.firstname, headshotUrl: cat.headshotUrl },
   });
@@ -330,6 +384,8 @@ export function tilesOps(cat: CatCtx) {
     syncSectionUrl: bindOp(cat, syncSectionUrl),
     computeBrandFonts: bindOp(cat, computeBrandFonts),
     reload: bindOp(cat, reload),
+    catalogHasActiveOptions: bindOp(cat, catalogHasActiveOptions),
+    syncCatalogViewOpts: bindOp(cat, syncCatalogViewOpts),
     catalogTopbarHtml: bindOp(cat, catalogTopbarHtml),
     groupSection: bindOp(cat, groupSection),
     sectionHtml: bindOp(cat, sectionHtml),

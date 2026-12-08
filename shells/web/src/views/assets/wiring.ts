@@ -15,7 +15,7 @@ import type { FeaturedViewMode } from '../../components/featured-row.ts';
 import { mountViewTopbar } from '../../components/view-topbar.ts';
 import { clearSearchBar, setSearchBarQuery } from '../../components/search-bar.ts';
 import { applyLayout, applyDensity, parseLayout, writeLayout, writeDensity, syncLayoutControls } from '../../components/browse-layout.ts';
-import { applyCardSize, syncSortDir, wireCardSize } from '../../components/view-options.ts';
+import { applyCardSize, syncSortDir, wireCardSize, writeFavStripOn } from '../../components/view-options.ts';
 import { wireDisclosure } from '../../components/body-popover.ts';
 import { playSfx } from '../../lib/sfx.ts';
 import type { PickerHost } from '../picker.ts';
@@ -325,49 +325,11 @@ export function wire(cat: CatCtx): void {
       if (collapse) collapsed.add(key); else collapsed.delete(key);
       cat.tiles.persistCollapsed();
       cat.tiles.syncSectionUrl();
+      cat.tiles.syncCatalogViewOpts();
       // A folded group's tiles are built the first time it opens (tiles.groupSection).
       if (!collapse && cat.sections.expandDeferred(sec)) cat.sections.afterTilesAdded();
       // Expanding → cascade the category's tiles in with a soft shuffle (like the gallery).
       if (!collapse) staggerReveal([...sec.querySelectorAll('.cat-tile')]);
-      return;
-    }
-
-    // Collapse-all / Expand-all - fold or unfold every section in place (no re-render,
-    // so scroll is kept). Checked BEFORE .cat-showhidden since it reuses that button
-    // style. If anything is open we collapse all; once all are folded we expand all.
-    // Dark ground: flip the checkerboard behind every asset. Checked before
-    // .cat-showhidden, whose button style it shares.
-    if (target.closest('.cat-ground')) {
-      writeAssetGround(readAssetGround() === 'dark' ? 'light' : 'dark');
-      syncAssetGround(cat);
-      return;
-    }
-    const collapseAll = target.closest<HTMLElement>('.cat-collapse-all');
-    if (collapseAll) {
-      const groups = [...body.querySelectorAll<HTMLElement>('.cat-group')];
-      const anyOpen = groups.some(g => !g.classList.contains('is-collapsed'));
-      for (const g of groups) {
-        g.classList.toggle('is-collapsed', anyOpen);
-        g.querySelector('.cat-group-head')?.setAttribute('aria-expanded', String(!anyOpen));
-        const key = g.dataset.group;
-        if (key) { if (anyOpen) collapsed.add(key); else collapsed.delete(key); }
-      }
-      if (!anyOpen && groups.map(g => cat.sections.expandDeferred(g)).some(Boolean)) cat.sections.afterTilesAdded();
-      cat.tiles.persistCollapsed();
-      cat.tiles.syncSectionUrl();
-      // Just collapsed everything → the next action (and icon) is "Expand all", and vice
-      // versa. Swap glyph + label together so the icon survives (setCatToggle, not textContent).
-      setCatToggle(collapseAll, anyOpen ? CAT_ICONS.expand : CAT_ICONS.collapse, anyOpen ? t('Expand all') : t('Collapse all'));
-      return;
-    }
-
-    // Filetype filter (sticky toolbar) - narrow the grid to image / vector / motion.
-    // Body-only re-render keeps the footer search + its focus; the toolbar (rebuilt with
-    // it) reflects the new pressed state.
-    const typeBtn = target.closest<HTMLElement>('[data-typefilter]');
-    if (typeBtn) {
-      const next = (typeBtn.dataset.typefilter || 'all') as TypeFilter;
-      if (next !== cat.typeFilter) { cat.typeFilter = next; updateRouteParams({ type: next }); cat.sections.renderBody(); }
       return;
     }
 
@@ -383,18 +345,35 @@ export function wire(cat: CatCtx): void {
       return;
     }
 
-    if (target.closest('.cat-allsystems')) {
-      cat.allSystems = !cat.allSystems;
-      updateRouteParams({ systems: cat.allSystems ? 'all' : null });
-      void cat.tiles.reload().then(() => { if (cat.mounted) cat.sections.rerender(); });
-      return;
-    }
-
-    if (target.closest('.cat-showhidden')) { cat.showHidden = !cat.showHidden; updateRouteParams({ hidden: cat.showHidden ? '' : null }); cat.sections.rerender(); return; }
-
     // A swatch card opens that swatch's details, like any other asset card.
     const swatchCard = target.closest<HTMLElement>('[data-swatch-open]');
     if (swatchCard) { cat.swatches.openSwatch(Number(swatchCard.dataset.swatchOpen)); return; }
+  });
+
+  // ── Uploads drop area (whole section delegates file drops to .updz) ─────────
+  body.addEventListener('dragover', (e) => {
+    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
+    if (!group || !e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    group.classList.add('is-dragover');
+  });
+  body.addEventListener('dragleave', (e) => {
+    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
+    if (!group) return;
+    if (!(e.relatedTarget instanceof Node && group.contains(e.relatedTarget))) group.classList.remove('is-dragover');
+  });
+  body.addEventListener('drop', (e) => {
+    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
+    if (!group || !e.dataTransfer?.files.length) return;
+    group.classList.remove('is-dragover');
+    if ((e.target as Element | null)?.closest('.updz')) return;
+    e.preventDefault();
+    const zone = group.querySelector<HTMLElement>('.updz');
+    if (!zone) return;
+    const forwarded = new Event('drop', { bubbles: false, cancelable: true });
+    Object.defineProperty(forwarded, 'dataTransfer', { value: e.dataTransfer });
+    zone.dispatchEvent(forwarded);
   });
 
   // ── Uploads drop area ────────────────────────────────────────────────────────
@@ -446,18 +425,23 @@ export function wire(cat: CatCtx): void {
   if (voPop) wireCardSize(voPop, 'catalog', step => { cat.cardSize = step; applyCardSize(viewEl.querySelector('.catalog'), step); });
   // Gallery ↔ Cover Flow: switch the live strip in place (no full re-render).
   viewEl.querySelector('.catalog')?.addEventListener('click', (e) => {
-  const { FAV_VIEW_KEY, SORT_PREF_KEY } = cat;
-    const layoutSeg = (e.target as HTMLElement).closest<HTMLElement>('[data-catlayout]');
+    const { FAV_VIEW_KEY, SORT_PREF_KEY } = cat;
+    const target = e.target as HTMLElement;
+    const layoutSeg = target.closest<HTMLElement>('[data-catlayout]');
     if (layoutSeg) {
       const next = parseLayout(layoutSeg.dataset.catlayout);
-      if (!next) return;
-      if (next === cat.catLayout) return;
+      if (!next || next === cat.catLayout) return;
       cat.catLayout = next;
       writeLayout('catalog', next); updateRouteParams({ layout: next === 'grid' ? null : next });
       applyLayout(viewEl.querySelector('.catalog'), next); syncLayoutControls(viewEl, next, 'data-catlayout');
+      if (next === 'grid') {
+        cat.sections.refreshFavStrip();
+      } else {
+        cat.featuredHandle?.destroy(); cat.featuredHandle = null; viewEl.querySelector('.cat-fav-strip')?.remove();
+      }
       return;
     }
-    const densitySeg = (e.target as HTMLElement).closest<HTMLElement>('[data-catdensity]');
+    const densitySeg = target.closest<HTMLElement>('[data-catdensity]');
     if (densitySeg) {
       const next = densitySeg.dataset.catdensity === 'compact' ? 'compact' : 'comfortable';
       if (next === cat.catDensity) return;
@@ -466,15 +450,53 @@ export function wire(cat: CatCtx): void {
       for (const button of viewEl.querySelectorAll('[data-catdensity]')) button.setAttribute('aria-pressed', String(button.getAttribute('data-catdensity') === next));
       return;
     }
-    // Direction toggle: reverses whichever sort is active, every section in place.
-    if ((e.target as HTMLElement).closest('.view-options-dir')) {
+    if (target.closest('.view-options-dir')) {
       cat.catSortRev = !cat.catSortRev; updateRouteParams({ rev: cat.catSortRev ? '1' : '0' });
       try { localStorage.setItem(`${SORT_PREF_KEY}-rev`, cat.catSortRev ? '1' : '0'); } catch { /* storage off */ }
       syncSortDir(voPop?.querySelector<HTMLElement>('.view-options-dir') ?? null, cat.catSortRev);
       cat.sections.rerender();
       return;
     }
-    const seg = (e.target as HTMLElement).closest<HTMLElement>('[data-be-seg="featured-view"] [data-view]');
+    if (target.closest('.cat-ground')) {
+      writeAssetGround(readAssetGround() === 'dark' ? 'light' : 'dark');
+      syncAssetGround(cat);
+      return;
+    }
+    const collapseAll = target.closest<HTMLElement>('.cat-collapse-all');
+    if (collapseAll) {
+      const groups = [...body.querySelectorAll<HTMLElement>('.cat-group')];
+      const anyOpen = groups.some(g => !g.classList.contains('is-collapsed'));
+      for (const g of groups) {
+        g.classList.toggle('is-collapsed', anyOpen);
+        g.querySelector('.cat-group-head')?.setAttribute('aria-expanded', String(!anyOpen));
+        const key = g.dataset.group;
+        if (key) { if (anyOpen) collapsed.add(key); else collapsed.delete(key); }
+      }
+      if (!anyOpen && groups.map(g => cat.sections.expandDeferred(g)).some(Boolean)) cat.sections.afterTilesAdded();
+      cat.tiles.persistCollapsed();
+      cat.tiles.syncSectionUrl();
+      setCatToggle(collapseAll, anyOpen ? CAT_ICONS.expand : CAT_ICONS.collapse, anyOpen ? t('Expand all') : t('Collapse all'));
+      return;
+    }
+    const typeBtn = target.closest<HTMLElement>('[data-typefilter]');
+    if (typeBtn) {
+      const next = (typeBtn.dataset.typefilter || 'all') as TypeFilter;
+      if (next !== cat.typeFilter) { cat.typeFilter = next; updateRouteParams({ type: next }); cat.sections.renderBody(); }
+      return;
+    }
+    if (target.closest('.cat-allsystems')) {
+      cat.allSystems = !cat.allSystems;
+      updateRouteParams({ systems: cat.allSystems ? 'all' : null });
+      void cat.tiles.reload().then(() => { if (cat.mounted) cat.sections.rerender(); });
+      return;
+    }
+    if (target.closest('[data-show-hidden]')) {
+      cat.showHidden = !cat.showHidden;
+      updateRouteParams({ hidden: cat.showHidden ? '' : null });
+      cat.sections.rerender();
+      return;
+    }
+    const seg = target.closest<HTMLElement>('[data-be-seg="featured-view"] [data-view]');
     if (!seg) return;
     const next: FeaturedViewMode = seg.dataset.view === 'coverflow' ? 'coverflow' : 'gallery';
     const changed = next !== cat.favView;
@@ -483,8 +505,6 @@ export function wire(cat: CatCtx): void {
     try { localStorage.setItem(FAV_VIEW_KEY, cat.favView); } catch { /* storage off */ }
     voPop?.querySelectorAll<HTMLElement>('[data-be-seg="featured-view"] [data-view]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.view === cat.favView)); });
     cat.featuredHandle?.setViewMode(cat.favView);
-    // Same cue as the main gallery's Gallery|Cover Flow switch (gallery.ts) - Cover Flow is
-    // cool & futuristic, Gallery is refined.
     if (changed) playSfx(cat.favView === 'coverflow' ? 'coverflow' : 'gallery');
   });
   // Sort key (plans/132 WP-A): re-orders every section in place.
@@ -501,14 +521,13 @@ export function wire(cat: CatCtx): void {
   });
   // Show / hide the favourites strip - mount or tear down in place (no full re-render,
   // so the open popover isn't disturbed).
-  voPop?.querySelector<HTMLInputElement>('.cat-favstrip-toggle')?.addEventListener('change', (e) => {
-  const { FAV_STRIP_KEY } = cat;
+  voPop?.querySelector<HTMLInputElement>('[data-favstrip-toggle], .cat-favstrip-toggle')?.addEventListener('change', (e) => {
     cat.favStripOn = (e.target as HTMLInputElement).checked;
     updateRouteParams({ favourites: cat.favStripOn ? '1' : '0' });
-    try { localStorage.setItem(FAV_STRIP_KEY, cat.favStripOn ? 'on' : 'off'); } catch { /* storage off */ }
+    writeFavStripOn('catalog', cat.favStripOn);
     const assets = viewEl.querySelector<HTMLElement>('.cat-assets');
     let mount = viewEl.querySelector<HTMLElement>('.cat-fav-strip');
-    if (cat.favStripOn) {
+    if (cat.favStripOn && cat.catLayout === 'grid') {
       if (!mount && assets && (cat.filters.favItems().length || cat.filters.favSwatches().length)) {
         mount = document.createElement('div'); mount.className = 'cat-fav-strip';
         assets.insertBefore(mount, assets.firstChild);

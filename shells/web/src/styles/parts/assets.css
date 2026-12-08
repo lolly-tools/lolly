@@ -23,6 +23,54 @@
 .cat-load-more { margin-block: var(--sp-4); }
 .cat-page-count { color: var(--ui-color-text-muted); font-size: var(--ui-type-help); }
 .cat-uploads-tts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
+.catalog .cat-uploads-toolbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+.catalog .cat-uploads-toolbar [data-dropzone-mount],
+.catalog .cat-uploads-toolbar .updz-url,
+.catalog .cat-uploads-toolbar .cat-uploads-tts { display: contents; }
+.catalog .cat-uploads-toolbar .updz,
+.catalog .cat-uploads-toolbar .updz.updz--empty {
+  display: inline-flex; flex-direction: row; align-items: center; justify-content: center;
+  width: auto; min-height: var(--chrome-h, 36px); margin: 0; padding: 6px 12px; gap: var(--sp-2);
+  border: 1px solid transparent; border-radius: var(--ui-radius-control, var(--radius));
+  background: var(--ui-color-action-primary, hsl(var(--primary)));
+  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
+  font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
+}
+.catalog .cat-uploads-toolbar .updz:hover { filter: brightness(1.06); }
+.catalog .cat-uploads-toolbar .updz-icon { color: inherit; }
+.catalog .cat-uploads-toolbar .updz-icon svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); }
+.catalog .cat-uploads-toolbar .updz-copy { flex-direction: row; gap: var(--sp-2); }
+.catalog .cat-uploads-toolbar .updz-text { font-size: inherit; font-weight: inherit; color: inherit; }
+.catalog .cat-uploads-toolbar .updz-url-toggle { min-height: var(--chrome-h, 36px); margin: 0; }
+.catalog .cat-uploads-toolbar .updz-url-form:not([hidden]),
+.catalog .cat-uploads-toolbar .updz-url-error:not([hidden]) {
+  flex: 1 0 100%; order: 10; max-width: 480px; text-align: start; margin-top: var(--sp-2);
+}
+.catalog .cat-uploads-toolbar .cat-uploads-bar { margin-inline-start: auto; margin-bottom: 0; }
+.catalog .cat-group--uploads.is-dragover {
+  outline: 2px solid hsl(var(--primary)); outline-offset: 6px;
+  border-radius: var(--radius); background: hsl(var(--primary) / .05);
+}
+.cat-viewopts [hidden] { display: none; }
+.cat-viewopts .cat-typefilter { display: flex; flex-wrap: wrap; gap: var(--sp-2); background: none; padding: 0; }
+.cat-viewopts .cat-typefilter-opt {
+  border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) * 1.5);
+  padding: 6px 11px; font-size: var(--fs-sm); background: hsl(var(--background));
+}
+.cat-viewopts .cat-typefilter-opt.is-on {
+  background: var(--ui-color-action-primary, hsl(var(--primary)));
+  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
+  border-color: hsl(var(--primary));
+}
+.cat-viewopts .cat-typefilter-opt .cat-btn-label,
+.cat-viewopts .cat-showhidden .cat-btn-label { display: inline; }
+.cat-viewopts-toggles { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.cat-viewopts-toggles:empty { display: none; }
+.cat-viewopts .cat-showhidden { border: 1px solid hsl(var(--border)); font-size: var(--fs-sm); padding: 6px 10px; }
+.cat-viewopts .cat-showhidden.is-on { border-color: hsl(var(--primary)); background: hsl(var(--primary) / .12); color: hsl(var(--foreground)); }
 
 .cat-provider-browser { margin: var(--sp-6) 0; padding: var(--sp-5); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); }
 .cat-provider-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
@@ -101,12 +149,12 @@
 .cat-src--lib  { background: hsl(var(--muted) / .8); color: hsl(var(--muted-foreground)); }
 /* The caption's quieter pieces: a tile's format (or file count) and a provider note. */
 .catalog .cat-tile-sub :is(.cat-tile-fmt, .cat-tile-note) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-xs); color: var(--ui-color-text-muted); }
-/* Grid lets the picture and the name speak. "Catalogue" is where most assets come from,
-   so it says nothing a tile needs, and the format is in Card, List and the details
-   sheet. "Yours", "Shared project", a provider note and the Gen AI pill stay. A caption
-   left with nothing to show drops its line. */
-.catalog:not([data-browse-layout]) .cat-tile-sub :is(.cat-src--lib, .cat-tile-fmt) { display: none; }
-.catalog:not([data-browse-layout]) .cat-tile-sub:not(:has(> :not(.cat-src--lib, .cat-tile-fmt))) { display: none; }
+/* Grid and Card let the picture and the 1-line name speak: filetype, size, renditions note
+   and source ownership live in List columns and in the Asset Details modal. Only an active
+   search match chip (or AI disclosure pill) renders on the sub-line; when empty it folds. */
+.catalog .cat-tile-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.catalog:not([data-browse-layout="list"]) .cat-tile-sub :is(.cat-src, .cat-tile-fmt, .cat-tile-note) { display: none; }
+.catalog:not([data-browse-layout="list"]) .cat-tile-sub:not(:has(> :not(.cat-src, .cat-tile-fmt, .cat-tile-note))) { display: none; }
 /* The Origins row: state line, then (own assets) the declare control + one
    quiet line of why. Buttons are ordinary .btn chips; the pressed one reads
    as chosen without colour doing the whole job. */

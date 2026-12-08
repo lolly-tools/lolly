@@ -16,12 +16,14 @@
 .projects-kindfilter {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   border: 1px solid hsl(var(--border) / 0.7);
   border-radius: var(--ui-radius-pill);
   background: hsl(var(--muted) / 0.5);
 }
+.projects-viewmenu .projects-kindfilter { display: flex; border-radius: var(--radius); }
 .projects-kindfilter-opt {
   display: inline-flex;
   align-items: center;
@@ -449,12 +451,6 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
 
 }
 .projects-featured .featured-viewport { border-radius: inherit; }
-/* Preview-strip view switcher - the shared .view-seg (Gallery | Cover Flow), centred just
-   below the ribbon. Pulled up under the ribbon's own bottom gap so the two read as a unit.
-   width:fit-content keeps it a compact segmented control (its .view-seg-btn children are
-   flex:1, which would otherwise stretch across the full-width row). */
-.projects-featured-switch { width: fit-content; max-width: 100%; margin: -10px auto 18px; }
-.projects-featured-switch .view-seg-btn { white-space: nowrap; }
 @media (max-width: 640px) {
   .projects-featured { margin-bottom: 16px; }
 }
@@ -654,8 +650,12 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
    .projects-list block above). The header is the SAME grid: an empty chip cell,
    the Name cell, then one clickable column per .tile-col. */
 .tile-cols { display: none; }
-/* Row badges duplicate the columns in list mode - the columns win. */
+/* Row badges duplicate the columns in list mode - the columns win. Technical spec pills
+   (format, dimensions, byte size) stay out of Grid and Card so cards stay calm; workflow,
+   batch, approval and member badges stay visible, and Get info + List keep full specs. */
 .projects-list .tile-badges, .projects-list .tile-sub { display: none; }
+.projects-grid:not(.projects-list) :is(.tile-badge--fmt, .tile-badge--dim, .tile-badge--size) { display: none; }
+.projects-grid:not(.projects-list) .tile-badges:not(:has(> :not(.tile-badge--fmt, .tile-badge--dim, .tile-badge--size))) { display: none; }
 .projects-listhead {
   display: grid; grid-template-columns: var(--list-chip) minmax(0, 1fr) var(--list-cols);
   align-items: center; column-gap: 14px;

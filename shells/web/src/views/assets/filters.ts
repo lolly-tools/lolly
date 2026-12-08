@@ -11,7 +11,7 @@ import { assetListHead } from './layout.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { buildSearchHaystack, favItems as favItemsRule, matchesQuery as matchesQueryRule, matchesType as matchesTypeRule, sortAssets, visibleAssets as visibleAssetsRule } from '../assets-filter.ts';
 import type { TypeFilter } from '../assets-filter.ts';
-import { t, tRaw, tn } from '../../i18n.ts';
+import { t, tRaw } from '../../i18n.ts';
 import { LIB_GROUPS, categoryLabel, libCategory } from '../../lib/asset-category.ts';
 import { assetBaseId } from '../../lib/asset-favourites.ts';
 import { isModuleFormat } from '../../lib/mod-render.ts';
@@ -25,6 +25,7 @@ import type { PaletteEntry } from '../../palette.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { ASSET_PAGE_SIZE, CAT_ICONS, CHEVRON, TYPE_FILTERS, emojiPackMeta, groundSwitchHtml, isThemable, showMoreHtml } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
+import { getSessionSource } from '../../lib/session-source.ts';
 import { matchesAssetSource } from '../../lib/asset-source-tree.ts';
 import { providerBrowserHtml, providerGroups } from '../assets-provider.ts';
 import { actionButtonContent } from '../../components/action-button.ts';
@@ -80,42 +81,51 @@ export const favItems = (cat: CatCtx): AssetRef[] => favItemsRule(visibleAssets(
 // asset id, so every asset-only consumer of the set ignores them.
 export const swatchFavKey = (_cat: CatCtx, label: string): string => `swatch:${label}`;
 export const favSwatches = (cat: CatCtx): PaletteEntry[] => cat.palette.filter(c => cat.favSet.has(swatchFavKey(cat, c.label)));
+export function catalogFilterHtml(cat: CatCtx): string {
+  const { collapsed, viewEl } = cat;
+  const hiddenItems = cat.allAssets.filter(a => cat.hiddenSet.has(assetBaseId(a.id)));
+  const showTypes = cat.allAssets.length > 0 || Boolean(cat.remote?.browser.supported);
+  const filterSeg = `<div class="cat-typefilter" role="group" aria-label="${escapeText(t('Filter by file type'))}"${showTypes ? '' : ' hidden'}>${TYPE_FILTERS.map(f => {
+    const hasBucket = f.key === 'all' || cat.allAssets.some(a => matchesTypeRule(a, f.key as TypeFilter));
+    return `<button type="button" class="cat-typefilter-opt${cat.typeFilter === f.key ? ' is-on' : ''}" data-typefilter="${f.key}"${f.sfx ? ` data-sfx="${f.sfx}"` : ''} aria-pressed="${cat.typeFilter === f.key}" aria-label="${escapeText(t(f.label))}" title="${escapeText(t(f.label))}"${hasBucket ? '' : ' hidden'}>${f.icon}<span class="cat-btn-label">${t(f.label)}</span></button>`;
+  }).join('')}</div>`;
+  const groups = viewEl ? [...viewEl.querySelectorAll<HTMLElement>('.catalog-body .cat-group')] : [];
+  const anyExpanded = groups.length
+    ? groups.some(g => !g.classList.contains('is-collapsed'))
+    : cat.ALL_SECTION_KEYS.some(k => !collapsed.has(k));
+  const collapseLabel = anyExpanded ? t('Collapse all') : t('Expand all');
+  const showHiddenLabel = cat.showHidden ? t('Hide hidden') : t('Show hidden ({n})', { n: hiddenItems.length });
+  const allSystemsLabel = t('All design systems');
+  const sourcesLabel = t('Sources');
+  const hasExternalSources = cat.sourceStatuses.length > 0 || Boolean(getSessionSource()) || cat.remote?.browser.supported === true || cat.sourceSelection !== 'all' || cat.sourcesOpen;
+  const toggles = [
+    groundSwitchHtml(),
+    `<button type="button" class="cat-showhidden cat-allsystems${cat.allSystems ? ' is-on' : ''}" aria-pressed="${cat.allSystems}" aria-label="${escapeText(allSystemsLabel)}" title="${escapeText(allSystemsLabel)}"${cat.scope ? '' : ' hidden'}>${icon('layersStack', { size: 15 })}<span class="cat-btn-label">${allSystemsLabel}</span></button>`,
+    `<button type="button" class="cat-showhidden cat-sources-btn${cat.sourcesOpen ? ' is-on' : ''}" data-browse-sources aria-expanded="${cat.sourcesOpen}" aria-label="${escapeText(sourcesLabel)}" title="${escapeText(sourcesLabel)}"${hasExternalSources ? '' : ' hidden'}>${icon('folder', { size: 15 })}<span class="cat-btn-label">${escapeText(sourcesLabel)}</span></button>`,
+    `<button type="button" class="cat-showhidden cat-collapse-all" aria-label="${escapeText(collapseLabel)}" title="${escapeText(collapseLabel)}"${!cat.query && cat.allAssets.length > 0 ? '' : ' hidden'}>${anyExpanded ? CAT_ICONS.collapse : CAT_ICONS.expand}<span class="cat-btn-label">${collapseLabel}</span></button>`,
+    `<button type="button" class="cat-showhidden${cat.showHidden ? ' is-on' : ''}" data-show-hidden aria-pressed="${cat.showHidden}" aria-label="${escapeText(showHiddenLabel)}" title="${escapeText(showHiddenLabel)}"${hiddenItems.length && !cat.query ? '' : ' hidden'}>${cat.showHidden ? CAT_ICONS.eyeOff : CAT_ICONS.eye}<span class="cat-btn-label">${showHiddenLabel}</span></button>`,
+  ].join('');
+  return `${filterSeg}<div class="cat-viewopts-toggles">${toggles}</div>`;
+}
+
 // The "Your uploads" section - a standard `.cat-group` that is ALWAYS rendered in the
-// browse view (even with zero uploads): its body leads with a drop area, so adding files
-// to the library is a first-class affordance in the grid itself, not just inside the picker.
-// The "Select all / Deselect all" control lives INSIDE the collapsible body (not the
-// header) so it folds away with the grid when the section is collapsed - a bulk-select
-// toggle over a hidden grid just reads as confusing (and it's dropped entirely at 0 items).
+// browse view (even with zero uploads): its body leads with one compact authoring toolbar,
+// and the whole section accepts dropped files.
 export function uploadsSectionHtml(cat: CatCtx, items: AssetRef[]): string {
   const { collapsed, host, selected } = cat;
   const key = 'your-uploads';
   const isCollapsed = collapsed.has(key) && !cat.query;
   const allSel = items.length > 0 && items.every(a => selected.has(a.id));
-  // Your own raster uploads get the same photo-treatment strip the library photo
-  // groups do - pick a greyscale/duotone wash and the whole uploads grid recolours
-  // in place (retreatGroup keys off tile type, not source, so it just works).
   const treatable = cat.photoTreatments.length > 0 && items.some(a => a.type === 'raster');
   const colourRow = treatable
     ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colour')}</span>${cat.thumbs.treatmentSwatchRow(cat.catPhotoTreatment)}</div>`
     : '';
-  // Drag files in or click to browse - the shared upload dropzone component
-  // (lib/upload-dropzone.ts, extracted from this view so #/start can mount it too)
-  // mounts into this placeholder on the first paint; every later paint's placeholder
-  // is replaced by that same mounted element, so its file input is never swapped out
-  // (mountDropzone(), called from render()/renderBody()). data-empty grows the zone
-  // into the roomier column layout when the zone is the whole section (no uploads yet).
   const dropzone = `<div data-dropzone-mount${items.length ? '' : ' data-empty'}></div>`;
-  // The authoring row beside the drop area. "Script audio" (type a script,
-  // generate speech on-device via the optional host.speech bridge, v1.96) is
-  // feature-detected - absent bridge, absent button. "Paste text" (type or
-  // paste text/Markdown, stored as a first-class text asset through the same
-  // ingest path a dropped .md takes) needs no bridge, so it always renders.
-  // The Trash sits beside them, always (plan 277 P3): a deleted upload goes
-  // there, and the button says whether anything is waiting.
   const trashLabel = cat.trashCount ? tRaw('Open Trash, {n} items', { n: cat.trashCount }) : t('Open Trash, empty');
-  const scriptAudio = `<div class="cat-uploads-tts">${host.speech?.isAvailable()
-      ? `<button type="button" class="btn btn--labelled" data-script-audio>${actionButtonContent(t('Script audio'), 'mic')}</button>` : ''
-    }<button type="button" class="btn btn--labelled" data-paste-text>${actionButtonContent(t('Paste text'), 'filePlus')}</button><button type="button" class="btn btn--labelled cat-uploads-trash" data-open-trash aria-label="${escapeText(trashLabel)}">${actionButtonContent(t('Trash'), 'trash')}${cat.trashCount ? ` <span class="cat-uploads-trash-count">${cat.trashCount}</span>` : ''}</button></div>`;
+  const actions = `<div class="cat-uploads-tts"><button type="button" class="btn btn--labelled" data-paste-text>${actionButtonContent(t('Paste text'), 'filePlus')}</button>${
+    host.speech?.isAvailable() ? `<button type="button" class="btn btn--labelled" data-script-audio>${actionButtonContent(t('Script audio'), 'mic')}</button>` : ''
+  }<button type="button" class="btn btn--labelled cat-uploads-trash" data-open-trash aria-label="${escapeText(trashLabel)}">${actionButtonContent(t('Trash'), 'trash')}${cat.trashCount ? ` <span class="cat-uploads-trash-count">${cat.trashCount}</span>` : ''}</button></div>`;
+  const selectBar = items.length ? `<div class="cat-uploads-bar"><button type="button" class="cat-uploads-selectall" data-selectall aria-pressed="${allSel}">${allSel ? t('Deselect all') : t('Select all')}</button><span class="cat-storage-chip" data-storage-chip hidden></span></div>` : '';
   return `<section class="cat-group cat-group--uploads${isCollapsed ? ' is-collapsed' : ''}" data-group="${key}">
       <button type="button" class="cat-group-head" data-cat-toggle="${key}" aria-expanded="${!isCollapsed}">
         <span class="cat-group-chevron">${CHEVRON}</span>
@@ -124,27 +134,17 @@ export function uploadsSectionHtml(cat: CatCtx, items: AssetRef[]): string {
         ${items.length ? `<span class="cat-group-count">${items.length}</span>` : ''}
       </button>
       <div class="cat-group-body">
-        ${dropzone}
-        ${scriptAudio}
-        ${items.length ? `<div class="cat-uploads-bar"><button type="button" class="cat-uploads-selectall" data-selectall aria-pressed="${allSel}">${allSel ? t('Deselect all') : t('Select all')}</button><span class="cat-storage-chip" data-storage-chip hidden></span></div>` : ''}
+        <div class="cat-uploads-toolbar">${dropzone}${actions}${selectBar}</div>
         ${colourRow}
         ${items.length ? assetGridHtml(cat, key, items) : ''}
       </div>
     </section>`;
 }
 export function assetsSectionHtml(cat: CatCtx): string {
-  const { collapsed } = cat;
   const hiddenItems = cat.allAssets.filter(a => cat.hiddenSet.has(assetBaseId(a.id)));
-  // A delete can empty the active filter's bucket - its toolbar button would vanish
-  // (shownFilters below only offers non-empty buckets) while the filter kept hiding
-  // every asset with no visible control explaining why. Fall back to All instead.
   if ((!cat.remote || cat.remote.browser.supported === false) && typeBucketEmpty(cat)) cat.typeFilter = 'all';
-  // Filter by search first; the count + category buckets both read the matched set.
   const visible = visibleAssets(cat).filter(cat.filters.matchesQuery).filter(cat.filters.matchesType).filter(cat.filters.playableHere);
 
-  // A total sync failure (nothing loaded) reads distinctly from a genuinely empty
-  // catalogue - a "couldn't load" message with a Retry that re-runs the load (wired in
-  // wire()). Uploads loading while the catalog query failed fall through to the grid.
   if (cat.loadFailed && cat.allAssets.length === 0) {
     return `<div class="cat-empty" role="alert">
         <p>${t("Couldn't load the catalogue. Check your connection, then retry.")}</p>
@@ -152,34 +152,17 @@ export function assetsSectionHtml(cat: CatCtx): string {
       </div>`;
   }
 
-  const sourcesLabel = t('Sources');
-  const sourcesBtnHtml = `<button type="button" class="cat-showhidden cat-sources-btn${cat.sourcesOpen ? ' is-on' : ''}" data-browse-sources aria-expanded="${cat.sourcesOpen}" aria-label="${escapeText(sourcesLabel)}" title="${escapeText(sourcesLabel)}">${icon('folder', { size: 15 })}<span class="cat-btn-label">${escapeText(sourcesLabel)}</span></button>`;
-  if (cat.allAssets.length === 0 && cat.remote?.browser.supported) return `<div class="cat-toolbar">${sourcesBtnHtml}</div>${uploadsSectionHtml(cat, [])}`;
+  if (cat.allAssets.length === 0 && cat.remote?.browser.supported) return uploadsSectionHtml(cat, []);
   if (cat.allAssets.length === 0) {
-    // A genuinely empty library still leads with the uploads section - its drop area
-    // is exactly what a brand-new profile needs first.
-    return `<div class="cat-toolbar">${sourcesBtnHtml}</div>${uploadsSectionHtml(cat, [])}<p class="cat-empty" role="status">${t("No catalogue assets found. Once the catalogue syncs they'll appear here - or drop your own images in above.")}</p>`;
+    return `${uploadsSectionHtml(cat, [])}<p class="cat-empty" role="status">${t("No catalogue assets found. Once the catalogue syncs they'll appear here - or drop your own images in above.")}</p>`;
   }
 
-  // Favourites are presented as a cinematic strip (mounted after render, see
-  // mountFavStrip) - a placeholder goes here when the strip is enabled and non-empty.
-  // Favourited items still appear in their category group below (the strip is a
-  // shortcut, matching the picker's favourites-plus-groups behaviour). Hidden while
-  // searching so the results grid is the whole focus.
-  const showStrip = cat.favStripOn && !cat.query && (favItems(cat).length > 0 || favSwatches(cat).length > 0);
-
-  // The user's OWN uploads lead the grid (right after the favourites strip): pulled out
-  // of the category groups into one "Your uploads" section they manage in one place.
-  // Catalog assets keep their category bucketing below.
+  const showStrip = cat.favStripOn && cat.catLayout === 'grid' && !cat.query && (favItems(cat).length > 0 || favSwatches(cat).length > 0);
   const userItems = sortAssets(visible.filter(a => a.source === 'user'), cat.catSort, cat.catSortRev);
-  // The emoji sets get their own section rather than a category bucket: a set is
-  // chosen on its licence, its coverage and how its artwork looks, which is a
-  // different question from where a picture belongs in the library.
   const isPack = (a: AssetRef): boolean => a.source !== 'user' && !!emojiPackMeta(a);
   const packItems = sortAssets(visible.filter(isPack), cat.catSort, cat.catSortRev);
   const catalogItems = visible.filter(a => a.source !== 'user' && !isPack(a));
 
-  // Bucket the catalog assets by (override-aware) category, in LIB_GROUPS order.
   const buckets = new Map<string, AssetRef[]>();
   for (const a of catalogItems.filter(a => !a.meta?.provider)) {
     const k = libCategory(a, cat.overrides);
@@ -187,9 +170,6 @@ export function assetsSectionHtml(cat: CatCtx): string {
   }
 
   const parts: string[] = [];
-  // Always present while browsing (the drop area is its point, even at 0 uploads);
-  // during a search it only appears when it holds matching tiles, so the results
-  // grid stays the whole focus.
   const showUploads = userItems.length > 0 || !cat.query;
   if (showUploads) parts.push(uploadsSectionHtml(cat, userItems));
   const connectedGroups = providerGroups(catalogItems);
@@ -198,18 +178,13 @@ export function assetsSectionHtml(cat: CatCtx): string {
     parts.push(cat.tiles.groupSection(group.key, `${group.source} · ${group.label}`, items.length,
       () => assetGridHtml(cat, group.key, items)));
   }
-  const groundSwitch = groundSwitchHtml();
   for (const g of LIB_GROUPS) {
     const items = buckets.get(g.key) && sortAssets(buckets.get(g.key)!, cat.catSort, cat.catSortRev);
     if (!items?.length) continue;
-    // A category of themable icons gets the same colour swatches as the download/details
-    // views - pick one and the whole grid recolours (see the .cat-dl-theme handler in wire).
-    // A raster/bitmap category (photos, campaign, headshots) instead gets a photo-treatment
-    // strip - the bitmap sibling - that washes the whole grid in place. Mutually exclusive.
     const themableGroup = cat.iconThemes.length > 0 && items.some(isThemable);
     const treatableGroup = !themableGroup && cat.photoTreatments.length > 0 && items.some(a => a.type === 'raster');
     const colourRow = themableGroup
-      ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colours')}</span><div class="cat-group-colours-row">${cat.thumbs.iconSwatchRow(cat.catIconTheme)}${groundSwitch}</div></div>`
+      ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colours')}</span><div class="cat-group-colours-row">${cat.thumbs.iconSwatchRow(cat.catIconTheme)}</div></div>`
       : treatableGroup
         ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colour')}</span>${cat.thumbs.treatmentSwatchRow(cat.catPhotoTreatment)}</div>`
         : '';
@@ -218,17 +193,10 @@ export function assetsSectionHtml(cat: CatCtx): string {
   if (packItems.length) {
     parts.push(cat.tiles.groupSection('emoji-sets', categoryLabel('emoji-sets'), packItems.length, () => assetGridHtml(cat, 'emoji-sets', packItems)));
   }
-  // Hidden assets never match a search (they're not in `visible`); keep them under a
-  // dedicated group only in the normal (non-search) view.
   if (cat.showHidden && !cat.query && hiddenItems.length) {
     parts.push(cat.tiles.groupSection('hidden', 'Hidden', hiddenItems.length, () => assetGridHtml(cat, 'hidden', sortAssets(hiddenItems, cat.catSort, cat.catSortRev))));
   }
 
-  // No asset matched the active filters → a clear empty line instead of a bare toolbar.
-  // Guarded on the search AND the type filter, so choosing a filter (e.g. Motion) that
-  // matches nothing explains the empty grid rather than showing a bare "0 assets".
-  // Keyed off the matched-asset count, not parts.length: the always-there uploads
-  // section (drop area) doesn't count as a match.
   if (!visible.length && (cat.query || cat.typeFilter !== 'all')) {
     const typeLabel = cat.typeFilter === 'all' ? '' : t((TYPE_FILTERS.find(f => f.key === cat.typeFilter)?.label ?? '')).toLowerCase();
     const msg = cat.query && typeLabel
@@ -236,66 +204,14 @@ export function assetsSectionHtml(cat: CatCtx): string {
       : cat.query
         ? t('No assets match “{query}”.', { query: cat.query })
         : t('No {type} assets to show.', { type: typeLabel });
-    // A "clear search" button when a query is active (mirrors projects.ts) - routed to
-    // the shell bar's clearSearchBar() via the body's delegated [data-search-clear] handler in wire().
     const clearBtn = cat.query ? ` <button type="button" class="projects-linkbtn" data-search-clear>${t('Clear search')}</button>` : '';
     parts.push(`<p class="cat-empty" role="status">${msg}${clearBtn}</p>`);
   }
 
-  // Label the Collapse/Expand-all toggle for the state it will actually be in: with folds
-  // now defaulting to closed, "Expand all" is the honest first-load label. Mirror the set
-  // of sections the body will render (asset groups here + Swatches/Fonts from bodyHtml).
-  const renderedKeys = [
-    ...(showUploads ? ['your-uploads'] : []),
-    ...LIB_GROUPS.filter(g => buckets.get(g.key)?.length).map(g => g.key),
-    ...connectedGroups.map(group => group.key),
-    ...(packItems.length ? ['emoji-sets'] : []),
-    ...(cat.showHidden && hiddenItems.length ? ['hidden'] : []),
-    'swatches', 'fonts',
-  ];
-  const anyExpanded = renderedKeys.some(k => !collapsed.has(k));
-  // The toolbar is a floating pill that sticks to the top as you scroll past the header,
-  // so the filetype filter + Expand/Collapse-all + Hide-hidden are always reachable. The
-  // filter (image/vector/motion) stays available even during a search, so you can narrow
-  // results by type; the collapse + hide-hidden toggles are section-management, so they're
-  // dropped while searching (there are no folds to manage in a flat results grid).
-  // Only offer a bucket the catalogue actually has assets for - e.g. a brand with no
-  // video/Lottie/audio assets never sees an always-empty Motion or Audio button.
-  const shownFilters = TYPE_FILTERS.filter(f => f.key === 'all' || cat.allAssets.some(a => matchesTypeRule(a, f.key as TypeFilter)));
-  const filterSeg = `
-      <div class="cat-typefilter" role="group" aria-label="${escapeText(t('Filter by file type'))}">
-        ${shownFilters.map(f => `<button type="button" class="cat-typefilter-opt${cat.typeFilter === f.key ? ' is-on' : ''}" data-typefilter="${f.key}"${f.sfx ? ` data-sfx="${f.sfx}"` : ''} aria-pressed="${cat.typeFilter === f.key}" aria-label="${escapeText(t(f.label))}" title="${escapeText(t(f.label))}">${f.icon}<span class="cat-btn-label">${t(f.label)}</span></button>`).join('')}
-      </div>`;
-  const collapseLabel = anyExpanded ? t('Collapse all') : t('Expand all');
-  const showHiddenLabel = cat.showHidden ? t('Hide hidden') : t('Show hidden ({n})', { n: hiddenItems.length });
-  // A catalog holding two design systems lists the active one's material. This is the one
-  // plain way to see everything, and it stays reachable while searching. A catalog with
-  // one system has no scope, so the toolbar has no extra button.
-  const allSystemsLabel = t('All design systems');
-  // Reserve the counter's width for the widest string it can ever show, so switching filters
-  // (which only ever shrink the number) never re-widths the centred toolbar pill and shifts the
-  // filter buttons. Floor the digit count at 4 - a few thousand assets - so the reservation
-  // doesn't track the current total and a low filtered number can't narrow it; size the suffix
-  // for the mode (" assets" normally, " assets found" while searching, where the trailing
-  // buttons drop but the type pills still centre off this width). +1ch of slack keeps min-width
-  // clear of the text so the span is a true fixed width, not sitting on the content boundary.
-  const countCh = Math.max(String(visibleAssets(cat).length).length, 4) + (cat.query ? 14 : 8);
-  const toolbar = `
-      <div class="cat-toolbar">
-        ${sourcesBtnHtml}
-        ${filterSeg}
-        <span class="cat-count" style="min-width:${countCh}ch">${cat.query
-          ? (tn('1 asset found', '{n} assets found', { n: visible.length }))
-          : (tn('1 asset', '{n} assets', { n: visible.length }))}</span>
-        ${cat.scope ? `<button type="button" class="cat-showhidden cat-allsystems${cat.allSystems ? ' is-on' : ''}" aria-pressed="${cat.allSystems}" aria-label="${escapeText(allSystemsLabel)}" title="${escapeText(allSystemsLabel)}">${icon('layersStack', { size: 15 })}<span class="cat-btn-label">${allSystemsLabel}</span></button>` : ''}
-        ${groundSwitchHtml()}
-        ${cat.query ? '' : `<button type="button" class="cat-showhidden cat-collapse-all" aria-label="${escapeText(collapseLabel)}" title="${escapeText(collapseLabel)}">${anyExpanded ? CAT_ICONS.collapse : CAT_ICONS.expand}<span class="cat-btn-label">${collapseLabel}</span></button>`}
-        ${hiddenItems.length && !cat.query ? `<button type="button" class="cat-showhidden${cat.showHidden ? ' is-on' : ''}" aria-pressed="${cat.showHidden}" aria-label="${escapeText(showHiddenLabel)}" title="${escapeText(showHiddenLabel)}">${cat.showHidden ? CAT_ICONS.eyeOff : CAT_ICONS.eye}<span class="cat-btn-label">${showHiddenLabel}</span></button>` : ''}
-      </div>`;
   return `
       <section class="cat-assets">
         ${showStrip ? '<div class="cat-fav-strip"></div>' : ''}
-        ${providerBrowserHtml(visibleAssets(cat), cat.query)}${toolbar}${parts.join('')}
+        ${providerBrowserHtml(visibleAssets(cat), cat.query)}${parts.join('')}
       </section>`;
 }
 // Mount (or re-mount) the favourites strip into its placeholder using the shared
@@ -338,6 +254,7 @@ export function filtersOps(cat: CatCtx) {
     favItems: bindOp(cat, favItems),
     swatchFavKey: bindOp(cat, swatchFavKey),
     favSwatches: bindOp(cat, favSwatches),
+    catalogFilterHtml: bindOp(cat, catalogFilterHtml),
     uploadsSectionHtml: bindOp(cat, uploadsSectionHtml),
     assetsSectionHtml: bindOp(cat, assetsSectionHtml),
     swatchStripArt: bindOp(cat, swatchStripArt),

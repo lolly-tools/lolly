@@ -106,7 +106,7 @@ export function mountFavStrip(cat: CatCtx): void {
 // handler. No-op while the strip is off or a search is active (it isn't shown then).
 export function refreshFavStrip(cat: CatCtx): void {
   const { viewEl } = cat;
-  if (!cat.favStripOn || cat.query) return;
+  if (!cat.favStripOn || cat.catLayout !== 'grid' || cat.query) return;
   const assets = viewEl.querySelector<HTMLElement>('.cat-assets');
   if (!assets) return;
   let mount = viewEl.querySelector<HTMLElement>('.cat-fav-strip');
@@ -262,6 +262,7 @@ export function render(cat: CatCtx): void {
   mountDropzone(cat);
   fillStorageChip(cat);
   fitToolbar(cat);
+  cat.tiles.syncCatalogViewOpts();
   cat.tileSelect?.syncRoving();
   cat.uploadToolbarDispose?.();
   const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-tts');
@@ -360,6 +361,7 @@ export function mountDropzone(cat: CatCtx): void {
   } else {
     mount = cat.dropzoneMount = placeholder;
     cat.dropzoneDispose = mountUploadDropzone(mount, host as unknown as PickerHost, {
+      compact: true,
       allowUrl: true,
       onAdded: async () => { if (!cat.mounted) return; await cat.tiles.reload(); if (cat.mounted) rerender(cat); },
     });
@@ -393,6 +395,7 @@ export function renderBody(cat: CatCtx): void {
   mountDropzone(cat);
   fillStorageChip(cat);
   fitToolbar(cat);
+  cat.tiles.syncCatalogViewOpts();
   cat.tileSelect?.syncRoving();
   cat.uploadToolbarDispose?.();
   const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-tts');

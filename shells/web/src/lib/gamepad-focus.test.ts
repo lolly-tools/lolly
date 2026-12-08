@@ -22,6 +22,7 @@ import {
   resolveGamepadSticksAndDpad,
   resolveOverlayHost,
   stepLockedControl,
+  triggerContextOrViewOptions,
 } from './gamepad-focus.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -580,5 +581,52 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     );
     assert.equal(pressedDown.dpad, 'down');
     assert.equal(pressedDown.lx, 0.8);
+  });
+
+  it('Y-button opens View Options across Assets/Projects/Tools and opens card context menu on Tools/Utilities tiles', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" class="filter-fab cat-viewopts-btn" id="vo-btn">View options</button>
+      <button type="button" id="outside-btn">Outside</button>
+      <article class="gtile" id="gcard">
+        <a class="gtile-name" id="glink" href="#/tool/qr-code">QR Code</a>
+        <a class="gtile-tpl" id="gtpl" href="#/tool/qr-code?template=">4 templates</a>
+      </article>
+      <div class="cat-tile" id="ccard">
+        <button type="button" class="tile-menu-btn cat-tile-menu" id="cmenu">Actions</button>
+        <button type="button" class="cat-tile-open" id="copen">Open</button>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    for (const id of ['vo-btn', 'outside-btn', 'gcard', 'glink', 'gtpl', 'ccard', 'cmenu', 'copen']) {
+      mockRect(doc.getElementById(id)!, 40, 80, 200, 140);
+    }
+
+    let voClicks = 0;
+    doc.getElementById('vo-btn')!.addEventListener('click', () => { voClicks++; });
+    doc.getElementById('outside-btn')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'view-options');
+    assert.equal(voClicks, 1, 'pressing Y outside cards opens View Options via .filter-fab');
+
+    let tplClicks = 0;
+    doc.getElementById('gtpl')!.addEventListener('click', (e) => { e.preventDefault(); tplClicks++; });
+    let ctxEvent: MouseEvent | null = null;
+    doc.getElementById('gcard')!.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      ctxEvent = e;
+    });
+    doc.getElementById('glink')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-contextmenu');
+    assert.equal(tplClicks, 0, 'pressing Y on a gallery card never hijacks .gtile-tpl');
+    assert.ok(ctxEvent, 'dispatches contextmenu event on the gallery card');
+    assert.equal((ctxEvent as MouseEvent).clientX, 140);
+    assert.equal((ctxEvent as MouseEvent).clientY, 150);
+
+    let menuClicks = 0;
+    doc.getElementById('cmenu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('copen')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a card with .tile-menu-btn triggers its menu button');
   });
 });

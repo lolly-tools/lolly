@@ -159,6 +159,7 @@ export function layoutControlHtml(group: string, value: BrowseLayout, attr = 'da
 export function syncLayoutControls(root: Element, mode: BrowseLayout, attr = 'data-layout-mode'): void {
   syncSeg(root, mode, attr);
   root.querySelector('.view-options-size')?.toggleAttribute('hidden', mode === 'list');
+  root.querySelector('[data-be-seg="featured-view"]')?.closest('.filter-pop-sort')?.toggleAttribute('hidden', mode !== 'grid');
 }
 
 /** The density segment, Comfortable | Compact, for the Layout section. `hidden` is for
