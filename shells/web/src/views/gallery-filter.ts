@@ -1,7 +1,104 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { Profile } from '@lolly-tools/core/host-v1';
+import { announce } from '../a11y.ts';
+import { mountModal } from '../components/modal.ts';
+import { t } from '../i18n.ts';
+import { icon } from '../lib/icons.ts';
+import { loadLauncherLayout, type LauncherProfileHost, type LauncherSurface } from '../lib/launcher-store.ts';
+import { MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
+import { planCopies } from '../lib/plan-copies.ts';
 import { fold, scoreHaystack, type SearchField } from '../lib/search/match.ts';
 import { escape as escapeHtml } from '../utils.ts';
-import { t } from '../i18n.ts';
+import { createGalleryLauncher, type GalleryLauncherController, type GalleryLauncherOptions } from './gallery-launcher.ts';
+
+export type { GalleryLauncherController };
+
+export function hasSavedLauncherOrder(profile: Profile | null | undefined, surface: LauncherSurface): boolean {
+  const layout = loadLauncherLayout(profile, surface);
+  return Boolean(layout && (layout.order.length > 0 || layout.groups.length > 0));
+}
+
+export function mountGalleryLauncher(
+  profile: Profile | null | undefined,
+  surface: LauncherSurface,
+  opts: Omit<GalleryLauncherOptions, 'surface' | 'initialLayout'> & { host: LauncherProfileHost },
+): GalleryLauncherController {
+  return createGalleryLauncher({
+    ...opts,
+    surface,
+    initialLayout: loadLauncherLayout(profile, surface),
+  });
+}
+
+export function openGalleryCopiesDialog(
+  ids: readonly string[],
+  nameOf: (id: string) => string,
+  saveSlot: (slot: string, data: Record<string, unknown>) => Promise<void>,
+): void {
+  if (ids.length < 2) return;
+  const sheetIcon = icon('table');
+  const editIcon = icon('pen');
+  const rows = ids.map(id => `
+      <li class="copies-row">
+        <span class="copies-name">${escapeHtml(nameOf(id))}</span>
+        <input class="field-input copies-count" type="number" inputmode="numeric" min="1" max="99" value="1"
+          data-copy-id="${escapeHtml(id)}" aria-label="${t('Copies of {name}', { name: nameOf(id) })}">
+      </li>`).join('');
+  const content = `
+      <h2 class="modal-title" id="copies-title">${escapeHtml(t('Make copies'))}</h2>
+      <p class="modal-msg">${escapeHtml(t('Pick how many of each to start with. You can add more later.'))}</p>
+      <ul class="copies-list">${rows}</ul>
+      <p class="copies-total" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-act="cancel"><span>${escapeHtml(t('Cancel'))}</span></button>
+        <button type="button" class="btn" data-dest="batch">${sheetIcon}<span>${escapeHtml(t('Edit as sheet'))}</span></button>
+        <button type="button" class="btn modal-primary" data-dest="multi">${editIcon}<span>${escapeHtml(t('Edit together'))}</span></button>
+      </div>`;
+  const modal = mountModal(content, {
+    className: 'modal copies-dialog',
+    ariaLabel: t('Make copies'),
+    initialFocus: (el) => el.querySelector<HTMLElement>('.copies-count'),
+  });
+  const countInputs = (): HTMLInputElement[] => [...modal.el.querySelectorAll<HTMLInputElement>('.copies-count')];
+  const counts = (): Array<{ id: string; n: number }> =>
+    countInputs().map(inp => ({ id: inp.dataset.copyId!, n: Math.max(1, Math.min(99, Math.floor(Number(inp.value) || 1))) }));
+  const total = (): number => counts().reduce((s, c) => s + c.n, 0);
+  const together = modal.el.querySelector<HTMLButtonElement>('[data-dest="multi"]')!;
+  const totalLine = modal.el.querySelector<HTMLElement>('.copies-total')!;
+  const refresh = (): void => {
+    const n = total();
+    totalLine.textContent = t('{n} copies in total', { n });
+    together.disabled = n > MULTI_EDIT_MAX;
+    together.title = n > MULTI_EDIT_MAX ? t('Up to {n} for editing together - use a sheet for more', { n: MULTI_EDIT_MAX }) : '';
+  };
+  refresh();
+  let busy = false;
+  modal.el.addEventListener('input', (e) => { if ((e.target as HTMLElement).classList?.contains('copies-count')) refresh(); });
+  modal.el.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-dest]');
+    if (!el) return;
+    if (el.dataset.act === 'cancel') { modal.close(); return; }
+    const dest = el.dataset.dest === 'multi' ? 'multi' : 'batch';
+    if (busy) return;
+    busy = true;
+    for (const b of modal.el.querySelectorAll<HTMLButtonElement>('button')) b.disabled = true;
+    void (async () => {
+      try {
+        const plan = planCopies(counts(), nameOf, Date.now());
+        for (const p of plan) await saveSlot(p.slot, { __toolId: p.toolId, __label: p.label });
+        announce(t('{n} copies added to your projects', { n: plan.length }));
+        modal.close();
+        window.location.hash = `#/${dest}?s=${plan.map(p => encodeURIComponent(p.slot)).join(',')}`;
+      } catch (err) {
+        console.error('Make copies failed:', err);
+        announce(t('Couldn’t make the copies'), { assertive: true });
+        busy = false;
+        for (const b of modal.el.querySelectorAll<HTMLButtonElement>('button')) b.disabled = false;
+        refresh();
+      }
+    })();
+  });
+}
 
 export function galleryPillsHtml(opts: {
   activeCat: string;
@@ -44,11 +141,11 @@ export function matchesGalleryFilter(tool: { id: string; category?: string }, op
   return options.category === 'all' || tool.category === options.category;
 }
 
-export type GallerySortKey = 'recent' | 'az' | 'za' | 'format' | 'category';
+export type GallerySortKey = 'custom' | 'recent' | 'az' | 'za' | 'format' | 'category';
 export type GallerySortDir = 'desc' | 'asc';
 
 export function gallerySortKeys(onlyUtilities: boolean): readonly GallerySortKey[] {
-  return onlyUtilities ? ['recent', 'az', 'format'] : ['recent', 'az', 'format', 'category'];
+  return onlyUtilities ? ['custom', 'recent', 'az', 'format'] : ['custom', 'recent', 'az', 'format', 'category'];
 }
 
 /**
@@ -59,6 +156,7 @@ export function normalizeGallerySort(
   rawKey: string | null | undefined,
   rawDir: string | null | undefined,
   onlyUtilities: boolean,
+  defaultKey: GallerySortKey = 'recent',
 ): { sortKey: GallerySortKey; sortDir: GallerySortDir; migrated: boolean } {
   const dir: GallerySortDir = rawDir === 'asc' || rawDir === 'desc' ? rawDir : 'desc';
   if (rawKey === 'za' || rawKey === 'name-desc') {
@@ -68,7 +166,7 @@ export function normalizeGallerySort(
   if (rawKey && (allowed as readonly string[]).includes(rawKey)) {
     return { sortKey: rawKey as GallerySortKey, sortDir: dir, migrated: false };
   }
-  return { sortKey: 'recent', sortDir: dir, migrated: rawKey === 'category' && onlyUtilities };
+  return { sortKey: defaultKey, sortDir: dir, migrated: rawKey === 'category' && onlyUtilities };
 }
 
 export function readGallerySort(
@@ -76,12 +174,15 @@ export function readGallerySort(
   onlyUtilities: boolean,
   keyStorage: string,
   dirStorage: string,
+  hasCustomLauncher = false,
 ): { sortKey: GallerySortKey; sortDir: GallerySortDir } {
-  let sortKey: GallerySortKey = 'recent';
+  const defaultKey: GallerySortKey = hasCustomLauncher ? 'custom' : 'recent';
+  let sortKey: GallerySortKey = defaultKey;
   let sortDir: GallerySortDir = 'desc';
   try {
-    const norm = normalizeGallerySort(localStorage.getItem(keyStorage), localStorage.getItem(dirStorage), onlyUtilities);
-    sortKey = norm.sortKey;
+    const storedKey = localStorage.getItem(keyStorage);
+    const norm = normalizeGallerySort(storedKey, localStorage.getItem(dirStorage), onlyUtilities, defaultKey);
+    sortKey = !storedKey && hasCustomLauncher ? 'custom' : norm.sortKey;
     sortDir = norm.sortDir;
     if (norm.migrated) {
       localStorage.setItem(keyStorage, sortKey);
@@ -89,7 +190,7 @@ export function readGallerySort(
     }
   } catch { /* storage off */ }
   if (routeParams.has('sort') || routeParams.has('dir')) {
-    const urlNorm = normalizeGallerySort(routeParams.get('sort') ?? sortKey, routeParams.get('dir') ?? sortDir, onlyUtilities);
+    const urlNorm = normalizeGallerySort(routeParams.get('sort') ?? sortKey, routeParams.get('dir') ?? sortDir, onlyUtilities, defaultKey);
     sortKey = urlNorm.sortKey;
     sortDir = urlNorm.sortDir;
   }
@@ -136,6 +237,7 @@ export function compareGalleryTools<T extends SortableGalleryTool>(
     switch (options.sortKey) {
       case 'az': return byName(a, b);
       case 'za': return byName(b, a);
+      case 'custom':
       case 'recent': {
         const pa = isPackOwnedTool(a, options.packToolIds);
         const pb = isPackOwnedTool(b, options.packToolIds);

@@ -87,11 +87,13 @@ test('explicit sorts and category filters are unaffected by pack-first default o
 });
 
 test('normalizeGallerySort migrates legacy za/name-desc to az+asc and omits category in Utilities view', () => {
-  assert.deepEqual(gallerySortKeys(false), ['recent', 'az', 'format', 'category']);
-  assert.deepEqual(gallerySortKeys(true), ['recent', 'az', 'format']);
+  assert.deepEqual(gallerySortKeys(false), ['custom', 'recent', 'az', 'format', 'category']);
+  assert.deepEqual(gallerySortKeys(true), ['custom', 'recent', 'az', 'format']);
   assert.deepEqual(normalizeGallerySort('za', null, false), { sortKey: 'az', sortDir: 'asc', migrated: true });
   assert.deepEqual(normalizeGallerySort('name-desc', 'desc', false), { sortKey: 'az', sortDir: 'asc', migrated: true });
   assert.deepEqual(normalizeGallerySort('category', 'desc', true), { sortKey: 'recent', sortDir: 'desc', migrated: true });
+  assert.deepEqual(normalizeGallerySort('custom', 'desc', false), { sortKey: 'custom', sortDir: 'desc', migrated: false });
+  assert.deepEqual(normalizeGallerySort(null, null, true, 'custom'), { sortKey: 'custom', sortDir: 'desc', migrated: false });
   const html = galleryPillsHtml({ activeCat: 'all', favCat: '__fav__', query: '', total: 20, favCount: 3, categories: [] });
   assert.match(html, /data-cat="all"[\s\S]*?>All<span class="ct">20<\/span>/);
   assert.doesNotMatch(html, /data-cat="utility"/);

@@ -40,7 +40,7 @@ import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, 
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
-import { compareGalleryTools, galleryPillsHtml, gallerySortKeys, matchesGalleryFilter, readGallerySort, syncUtilityViewCards, type GallerySortKey } from './gallery-filter.ts';
+import { compareGalleryTools, galleryPillsHtml, gallerySortKeys, hasSavedLauncherOrder, matchesGalleryFilter, mountGalleryLauncher, openGalleryCopiesDialog, readGallerySort, syncUtilityViewCards, type GalleryLauncherController, type GallerySortKey } from './gallery-filter.ts';
 import { getPackMeta } from '../lib/pack-store.ts';
 import { pinTool, unpinTool, pinnedToolIds, pinnedRenderLayouts } from '../lib/offline-pins.ts';
 import { getInjectedTools } from '../lib/injected-tools.ts';
@@ -75,8 +75,6 @@ import { loadHiddenTools, saveHiddenTools } from '../lib/hidden-tools.ts';
 import { startJob } from '../lib/jobs.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
 import { mountModal } from '../components/modal.ts';
-import { planCopies } from '../lib/plan-copies.ts';
-import { MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import type { PickerHost } from './picker.ts';
 import { announce } from '../a11y.ts';
 import { playSfx, playGalleryAah, cancelArrivalAah } from '../lib/sfx.ts';
@@ -157,6 +155,7 @@ export interface GalleryTool {
 // surfaces the most recently-added tools first - the featured content the hero leads with.
 type SortKey = GallerySortKey;
 const SORT_LABELS: Record<SortKey, string> = {
+  custom: 'Personal order',
   recent: 'Recently updated',
   az: 'Name (A–Z)',
   za: 'Name (Z–A)',
@@ -303,8 +302,6 @@ const DOWNLOAD_ICON = icon('download');
 // the dialog's two destinations reuse Projects' Edit-together (pen) / Edit-as-sheet
 // (Batch's table) marks so the vocabulary reads the same across views.
 const COPIES_ICON = icon('layersStack');
-const EDIT_ICON = icon('pen');
-const SHEET_ICON = icon('table');
 // Sentinel category id for the starred-favourites filter (not a real catalog category).
 const FAV_CAT = 'favourites';
 
@@ -888,6 +885,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   let browseLayout = readLayout(cardSizeView, opts.params, GALLERY_LAYOUTS);
   const browseDensity = readDensity(cardSizeView);
   let favStripOn = readFavStripOn(cardSizeView);
+  const launcherSurface = opts.only === 'utility' ? 'utilities' : 'tools';
+  const hasInitialLauncher = hasSavedLauncherOrder(profile, launcherSurface);
   const sortOptions = gallerySortKeys(opts.only === 'utility');
   // Render shell. The pill bar + masonry are filled by render(); the footer
   // (Pro link, search, info link) is left exactly as before.
@@ -904,7 +903,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
           <div class="filter-popover view-options" id="filter-popover" role="group" aria-label="${escape(t('View options'))}" hidden>
             ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn, hidden: browseLayout !== 'grid' }) : ''}
             ${viewOptionsSection(t('Layout'), layoutControlHtml('gallery-layout', browseLayout) + cardSizeHtml(cardSize, browseLayout === 'list') + densityHtml('gallery-density', browseDensity))}
-            ${sortSection('gallery-sort', sortOptions.map(k => ({ id: k, label: t(SORT_LABELS[k]) })), 'recent', false)}
+            ${sortSection('gallery-sort', sortOptions.map(k => ({ id: k, label: t(SORT_LABELS[k]) })), hasInitialLauncher ? 'custom' : 'recent', false)}
             ${viewOptionsSection(t('Filter'), `<div class="filter-pop-pills" aria-label="${escape(t('Filter tools by category'))}"></div>`)}
           </div>` : '',
         profile: { firstname: profile.firstname },
@@ -1074,6 +1073,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // same-origin; a right-click landing in that sliver just no-ops that once. ctxMod backs
   // tileMenuHtml/bulkMenuHtml's menuItemHtml, which only run via the callbacks below.
   let ctxMod: typeof import('../lib/context-menu.ts') | null = null;
+  let ctxMenuRef: { close(): void } | null = null;
   void import('../lib/context-menu.ts').then((m) => {
     // Boot mounts the gallery twice in quick succession (the first paint, then the
     // catalog-sync remount). A first mount torn down before this chunk arrived used to
@@ -1085,13 +1085,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     ctxMod = m;
     const ctxMenu = m.wireTileContextMenu({
       host: viewEl,
-      tileSelector: '.gtile[data-select-ref]',
-      refOf: (el) => el.dataset.selectRef ?? null,
-      isBulkTarget: (ref) => selected.size > 1 && selected.has(ref),
+      tileSelector: '.gtile[data-select-ref], .gtile[data-launcher-group]',
+      refOf: (el) => el.dataset.launcherGroup ? `group:${el.dataset.launcherGroup}` : (el.dataset.selectRef ?? null),
+      isBulkTarget: (ref) => !ref.startsWith('group:') && selected.size > 1 && selected.has(ref),
       singleHtml: (tgt) => tileMenuHtml(tgt.ref),
       bulkHtml: () => bulkMenuHtml(),
       onAction: (act, tgt) => { void onMenuAction(act, tgt?.ref ?? null); },
     });
+    ctxMenuRef = ctxMenu;
     cleanups.push(() => ctxMenu.destroy());
     // The favourites strip's own tile menu: Open / Unfavourite / Share (gallery-strip-menu.ts).
     if (!featuredMount) return;
@@ -1269,7 +1270,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // The query folded + tokenized ONCE per change (mount + each debounced
   // keystroke), not per tile - matchesQuery runs over every tile per applyView.
   let queryTokens = tokenize(initialQuery);
-  let { sortKey, sortDir } = readGallerySort(routeParams, opts.only === 'utility', SORT_KEY_STORAGE, SORT_DIR_STORAGE);
+  let { sortKey, sortDir } = readGallerySort(routeParams, opts.only === 'utility', SORT_KEY_STORAGE, SORT_DIR_STORAGE, hasInitialLauncher);
   const syncBrowseUrl = (): void => updateRouteParams({ q: query || null, cat: activeCat, sort: sortKey, dir: sortDir });
   // Entrance reveal runs the cascade once, on the cold mount - not when returning
   // from a tool (cards are already known) nor on filter/search re-renders (those
@@ -1475,6 +1476,45 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     allTools.filter(t => hiddenTools.has(t.id)).length
     + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => hiddenTools.has(viewFavKey(v.id))).length : 0);
 
+  const defaultRecentTools = (): GalleryTool[] =>
+    [...allTools]
+      .filter(t => opts.only === 'utility' || t.category !== 'utility')
+      .sort((a, b) => compareGalleryTools(a, b, { sortKey: 'recent', sortDir: 'desc', leadRank, orderById, categoryRank, primaryFmt, packToolIds }));
+  const availableLauncherRefs = (): string[] =>
+    opts.only === 'utility'
+      ? [...utilityViews(speechOk).map(v => viewFavKey(v.id)), ...defaultRecentTools().map(t => t.id)]
+      : defaultRecentTools().map(t => t.id);
+  const canUseLauncherGrid = (): boolean =>
+    browseLayout === 'grid' && !query.trim() && activeCat === 'all' && !showHiddenTools;
+  let launcher: GalleryLauncherController | null = null;
+  let wasLauncherView = false;
+  const isLauncherGestureEnabled = (): boolean =>
+    Boolean(launcher && canUseLauncherGrid() && (sortKey === 'custom' || (!launcher.hasPersonalOrder() && sortKey === 'recent' && sortDir === 'desc')));
+  const isLauncherLayoutActive = (): boolean =>
+    Boolean(launcher?.hasPersonalOrder() && canUseLauncherGrid() && sortKey === 'custom');
+  if (masonry) {
+    launcher = mountGalleryLauncher(profile, launcherSurface, {
+      gridEl: masonry,
+      portalRoot: viewEl.querySelector<HTMLElement>('.gallery') ?? viewEl,
+      host,
+      getAvailableRefs: availableLauncherRefs,
+      getHiddenRefs: () => hiddenTools,
+      isEnabled: isLauncherGestureEnabled,
+      onDragMove: () => ctxMenuRef?.close(),
+      onLayoutChange: () => {
+        if (sortKey !== 'custom') {
+          sortKey = 'custom';
+          const sel = viewEl.querySelector<HTMLSelectElement>('.gallery-sort');
+          if (sel) sel.value = 'custom';
+        }
+        wasLauncherView = true;
+        filterFab?.classList.toggle('has-active', activeCat !== 'all');
+      },
+      t: (s) => t(s),
+    });
+    cleanups.push(() => launcher?.destroy());
+  }
+
   // FULL rebuild: re-stringify EVERY tile in the stable set. Costly (re-inlines base64
   // session thumbs, re-hydrates example <img>s, recreates observers), so it runs only
   // on mount and when the underlying tool SET changes (a saved session deleted). Search
@@ -1508,6 +1548,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       const id = el.dataset.toolId;
       if (id) tileById.set(id, el);
     }
+    launcher?.harvest();
     wireCards(masonry);
     // Order + hide-show the fresh tiles BEFORE measuring geometry for the reveal
     // cascade, so the wave reads in final on-screen order.
@@ -1546,31 +1587,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   function applyView(): void {
     if (!masonry) return;
     renderPills();
-    // Dot on the filter trigger whenever a non-default category OR non-default sort
-    // is in effect, so the collapsed control still signals "a view choice is active".
-    filterFab?.classList.toggle('has-active', activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc');
-    // Show the hero row only in the default landing state - a search or category
-    // filter makes it noise above the results. Toggle the mount + pause its motion.
+    const nonDefaultSort = sortKey === 'custom' ? false : (sortKey !== 'recent' || sortDir !== 'desc');
+    filterFab?.classList.toggle('has-active', activeCat !== 'all' || nonDefaultSort);
     updateFeaturedVisibility();
-    // Reorder: append the tiles in sorted order (moves live nodes, no re-render) - 
-    // hidden tools trail the visible set so a reveal reads as "the hidden ones, at
-    // the end" - then keep the empty-state + Show-hidden nodes last.
-    const orderKey = `${sortKey}:${sortDir}`;
-    if (orderKey !== sortedOrderKey) {
-      orderedTools = [...allTools].sort(sortCompare);
-      sortedOrderKey = orderKey;
-      tileOrderDirty = true;
-    }
-    if (tileOrderDirty) {
-      for (const t of orderedTools) { if (hiddenTools.has(t.id)) continue; const el = tileById.get(t.id); if (el) masonry.append(el); }
-      for (const t of orderedTools) { if (!hiddenTools.has(t.id)) continue; const el = tileById.get(t.id); if (el) masonry.append(el); }
-      masonry.append(noResults);
-      masonry.append(hiddenBox);
-      tileOrderDirty = false;
-    }
-    // Hide-show: filtered-out tiles get .is-filtered (display:none); count the shown.
-    // A hidden tool only ever shows while the reveal is on, and then dimmed
-    // (.is-hidden-tool) - search and the Favourites pill skip it otherwise.
+
     let shown = 0;
     for (const t of allTools) {
       const el = tileById.get(t.id);
@@ -1581,14 +1601,40 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       el.classList.toggle('is-hidden-tool', isHidden);
       if (match) shown++;
     }
-    // The view tiles aren't in `allTools`, so match them on their own text. Without
-    // this a search for "qr" would leave Colour Lab sitting above zero results.
-    // The Favourites pill applies to them too (their star writes a view: key into
-    // the same favourites list); other category pills leave them showing, as ever.
     if (opts.only === 'utility') {
       shown += syncUtilityViewCards(masonry, utilityViews(speechOk), { query, queryTokens, activeCat, favCat: FAV_CAT, favourites, hiddenTools, showHiddenTools, viewFavKey });
     }
-    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc');
+
+    if (isLauncherLayoutActive() && launcher) {
+      shown = launcher.sync({ availableRefs: availableLauncherRefs(), hiddenRefs: hiddenTools }).length;
+      wasLauncherView = true;
+      tileOrderDirty = true;
+    } else {
+      if (wasLauncherView && launcher) {
+        launcher.restoreFlatDom();
+        wasLauncherView = false;
+        tileOrderDirty = true;
+      }
+      const orderKey = `${sortKey}:${sortDir}`;
+      if (orderKey !== sortedOrderKey) {
+        orderedTools = [...allTools].sort(sortCompare);
+        sortedOrderKey = orderKey;
+        tileOrderDirty = true;
+      }
+      if (tileOrderDirty) {
+        if (opts.only === 'utility') {
+          const views = [...utilityViews(speechOk)];
+          if (sortKey === 'az') views.sort((a, b) => (sortDir === 'asc' ? -1 : 1) * a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+          for (const v of views) { const el = masonry.querySelector<HTMLElement>(`[data-view-card="${v.id}"]`); if (el) masonry.append(el); }
+        }
+        for (const t of orderedTools) { if (hiddenTools.has(t.id)) continue; const el = tileById.get(t.id); if (el) masonry.append(el); }
+        for (const t of orderedTools) { if (!hiddenTools.has(t.id)) continue; const el = tileById.get(t.id); if (el) masonry.append(el); }
+        masonry.append(noResults);
+        masonry.append(hiddenBox);
+        tileOrderDirty = false;
+      }
+    }
+    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort);
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).
     const nHidden = hiddenInScope();
@@ -1686,7 +1732,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   if (filterPop) wireCardSize(filterPop, cardSizeView, step => applyCardSize(viewEl.querySelector('.tool-masonry'), step));
   if (filterPop) {
-    wireLayoutControl(viewEl.querySelector<HTMLElement>('.gallery')!, { view: cardSizeView, current: browseLayout, onChange: (mode) => { browseLayout = mode; applyLayout(masonry, mode); refreshFeatured(); syncFirstMinuteVisibility(viewEl, mode !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || sortKey !== 'recent' || sortDir !== 'desc'); } });
+    wireLayoutControl(viewEl.querySelector<HTMLElement>('.gallery')!, { view: cardSizeView, current: browseLayout, onChange: (mode) => { browseLayout = mode; applyLayout(masonry, mode); refreshFeatured(); if (wasLauncherView || isLauncherLayoutActive()) applyView(); else syncFirstMinuteVisibility(viewEl, mode !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || (sortKey !== 'custom' && (sortKey !== 'recent' || sortDir !== 'desc'))); } });
     wireDensityControl(filterPop, { view: cardSizeView, current: browseDensity, onChange: (density) => applyDensity(masonry, density) });
   }
 
@@ -1906,78 +1952,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     window.location.hash = `#/p?tools=${ids.map(encodeURIComponent).join(',')}`;
   }
 
-  // multi-edit's cap - the only ceiling here. "Edit as sheet" (Batch) has none,
-  // which is exactly the reassurance the dialog leans on: pick a few now, add more later.
-  const MAX_TOGETHER = MULTI_EDIT_MAX;
-
-  /** "Make copies…" - list the selected tools, let the user choose how many fresh
-   *  copies of EACH to start with (native number fields, default 1), then open them
-   *  side by side (multi-edit, ≤8) or as rows in the Batch grid (no limit). The
-   *  copies are ordinary saved sessions seeded from each tool's defaults, so
-   *  "you can add more later" is literally true - they land in Projects. */
   function openCopiesDialog(ids: string[]): void {
-    if (ids.length < 2) return;
-    const nameOf = (id: string): string => toolById.get(id)?.name ?? id;
-    const rows = ids.map(id => `
-      <li class="copies-row">
-        <span class="copies-name">${escape(nameOf(id))}</span>
-        <input class="field-input copies-count" type="number" inputmode="numeric" min="1" max="99" value="1"
-          data-copy-id="${escape(id)}" aria-label="${t('Copies of {name}', { name: nameOf(id) })}">
-      </li>`).join('');
-    const content = `
-      <h2 class="modal-title" id="copies-title">${escape(t('Make copies'))}</h2>
-      <p class="modal-msg">${escape(t('Pick how many of each to start with. You can add more later.'))}</p>
-      <ul class="copies-list">${rows}</ul>
-      <p class="copies-total" aria-live="polite"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn" data-act="cancel"><span>${escape(t('Cancel'))}</span></button>
-        <button type="button" class="btn" data-dest="batch">${SHEET_ICON}<span>${escape(t('Edit as sheet'))}</span></button>
-        <button type="button" class="btn modal-primary" data-dest="multi">${EDIT_ICON}<span>${escape(t('Edit together'))}</span></button>
-      </div>`;
-    const modal = mountModal(content, {
-      className: 'modal copies-dialog',
-      ariaLabel: t('Make copies'),
-      initialFocus: (el) => el.querySelector<HTMLElement>('.copies-count'),
-    });
-    const countInputs = (): HTMLInputElement[] => [...modal.el.querySelectorAll<HTMLInputElement>('.copies-count')];
-    const counts = (): Array<{ id: string; n: number }> =>
-      countInputs().map(inp => ({ id: inp.dataset.copyId!, n: Math.max(1, Math.min(99, Math.floor(Number(inp.value) || 1))) }));
-    const total = (): number => counts().reduce((s, c) => s + c.n, 0);
-    const together = modal.el.querySelector<HTMLButtonElement>('[data-dest="multi"]')!;
-    const totalLine = modal.el.querySelector<HTMLElement>('.copies-total')!;
-    const refresh = (): void => {
-      const n = total();
-      totalLine.textContent = t('{n} copies in total', { n });
-      together.disabled = n > MAX_TOGETHER;
-      together.title = n > MAX_TOGETHER ? t('Up to {n} for editing together - use a sheet for more', { n: MAX_TOGETHER }) : '';
-    };
-    refresh();
-    let busy = false;
-    modal.el.addEventListener('input', (e) => { if ((e.target as HTMLElement).classList?.contains('copies-count')) refresh(); });
-    modal.el.addEventListener('click', (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-dest]');
-      if (!el) return;
-      if (el.dataset.act === 'cancel') { modal.close(); return; }
-      const dest = el.dataset.dest === 'multi' ? 'multi' : 'batch';
-      if (busy) return;
-      busy = true;
-      for (const b of modal.el.querySelectorAll<HTMLButtonElement>('button')) b.disabled = true;
-      void (async () => {
-        try {
-          const plan = planCopies(counts(), nameOf, Date.now());
-          for (const p of plan) await host.state.save(p.slot, { __toolId: p.toolId, __label: p.label }, null);
-          announce(t('{n} copies added to your projects', { n: plan.length }));
-          modal.close();
-          window.location.hash = `#/${dest}?s=${plan.map(p => encodeURIComponent(p.slot)).join(',')}`;
-        } catch (err) {
-          console.error('Make copies failed:', err);
-          announce(t('Couldn’t make the copies'), { assertive: true });
-          busy = false;
-          for (const b of modal.el.querySelectorAll<HTMLButtonElement>('button')) b.disabled = false;
-          refresh();   // restore the together-cap disable the reset above cleared
-        }
-      })();
-    });
+    openGalleryCopiesDialog(ids, (id) => toolById.get(id)?.name ?? id, (slot, data) => host.state.save(slot, data, null));
   }
 
   /** Copy the canonical link for one tile: /t/<id> for a tool (the crawler-visible
@@ -2030,6 +2006,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   /** The per-tile context menu rows (right-click / long-press). */
   function tileMenuHtml(ref: string): string {
     const menuItemHtml = ctxMod!.menuItemHtml;   // set: only reached via the lazy ctx-menu callbacks
+    const launcherRows = launcher && isLauncherGestureEnabled()
+      ? launcher.buildLauncherMenuItems(ref).map(m => menuItemHtml(m.id, m.iconHtml, m.label)).join('')
+      : '';
+    if (ref.startsWith('group:')) return launcherRows;
     const fav = favourites.has(ref);
     const hiddenNow = hiddenTools.has(ref);
     const selRow = menuItemHtml('select', CHECK_ICON, selected.has(ref) ? t('Deselect') : t('Select'));
@@ -2039,6 +2019,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       return [
         menuItemHtml('open', OPEN_ICON, t('Open')), selRow,
         menuItemHtml('fav', STAR_ICON, fav ? t('Remove from favourites') : t('Add to favourites')),
+        launcherRows,
         menuItemHtml('copylink', LINK_ICON, t('Copy link')),
         menuItemHtml('info', INFO_ICON, t('About')),
         menuItemHtml('hide', EYE_ICON, hiddenNow ? t('Unhide') : t('Hide')),
@@ -2054,6 +2035,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       unavailable ? '' : menuItemHtml('open', OPEN_ICON, t('Open')), selRow,
       menuItemHtml('fav', STAR_ICON, fav ? t('Remove from favourites') : t('Add to favourites')),
       unavailable ? '' : menuItemHtml('pin', DOWNLOAD_ICON, pinnedTools.has(ref) ? t('Remove from offline') : t('Available offline')),
+      launcherRows,
       n > 0 ? menuItemHtml('history', HISTORY_ICON, tn('1 saved session', '{n} saved sessions', { n })) : '',
       collabStart ? menuItemHtml('collab', USERS_ICON, t('Start a collab')) : '',
       menuItemHtml('copylink', LINK_ICON, t('Copy link')),
@@ -2079,6 +2061,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   /** Context-menu dispatch - `ref` null means the bulk menu. */
   async function onMenuAction(act: string, ref: string | null): Promise<void> {
     if (ref === null) { await handleBulk(act); return; }
+    if (act.startsWith('launcher:') && launcher?.handleMenuAction(act, ref)) return;
     if (act === 'open') {
       if (isViewRef(ref)) { const v = viewByRef(ref); if (v) window.location.hash = v.href; }
       else {

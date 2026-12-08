@@ -693,34 +693,42 @@ export async function readLauncherLayout(
   return normalizeLauncherLayout(profile?.[profileFieldFor(surface)]);
 }
 
+const launcherWriteChains = new WeakMap<LauncherProfileHost, Promise<unknown>>();
+
 /**
  * Normalize and persist `layout` onto `profile.toolLauncher` or `profile.utilityLauncher`
- * via `host.profile.set(profile)` (participating in `bridge/profile.ts` three-way rebase).
+ * via `host.profile.set(profile)` (participating in `bridge/profile.ts` three-way rebase),
+ * serialized per host so rapid create-then-rename gestures never race out of order.
  */
-export async function writeLauncherLayout(
+export function writeLauncherLayout(
   host: LauncherProfileHost,
   surface: LauncherSurface,
   layout: ToolLauncherLayoutV1 | undefined,
 ): Promise<ToolLauncherLayoutV1> {
   const norm = normalizeLauncherLayout(layout);
-  const profile = await host.profile.get();
-  const field = profileFieldFor(surface);
-  if (norm.order.length === 0 && norm.groups.length === 0) {
-    delete profile[field];
-  } else {
-    profile[field] = norm;
-  }
-  try {
-    await host.profile.set?.(profile);
-  } catch {
-    /* storage off or quota exceeded */
-  }
-  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-    try {
-      window.dispatchEvent(new CustomEvent('lolly:launcher-changed', { detail: { surface } }));
-    } catch {
-      /* non-DOM test host */
+  const prev = launcherWriteChains.get(host) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(async () => {
+    const profile = await host.profile.get();
+    const field = profileFieldFor(surface);
+    if (norm.order.length === 0 && norm.groups.length === 0) {
+      delete profile[field];
+    } else {
+      profile[field] = norm;
     }
-  }
-  return norm;
+    try {
+      await host.profile.set?.(profile);
+    } catch {
+      /* storage off or quota exceeded */
+    }
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      try {
+        window.dispatchEvent(new CustomEvent('lolly:launcher-changed', { detail: { surface, layout: norm } }));
+      } catch {
+        /* non-DOM test host */
+      }
+    }
+    return norm;
+  });
+  launcherWriteChains.set(host, next);
+  return next;
 }

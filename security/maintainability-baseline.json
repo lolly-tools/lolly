@@ -84,10 +84,10 @@
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
-      "lines": 1597,
+      "lines": 1598,
       "largestFunctionLines": 2000,
       "importFanIn": 1,
-      "importFanOut": 35,
+      "importFanOut": 36,
       "typeEscapes": 0
     },
     "shells/web/src/views/design-navigator.ts": {
@@ -105,10 +105,10 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1809,
-      "largestFunctionLines": 1639,
+      "lines": 1811,
+      "largestFunctionLines": 1625,
       "importFanIn": 1,
-      "importFanOut": 79,
+      "importFanOut": 77,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
@@ -143,7 +143,7 @@
       "lines": 2789,
       "largestFunctionLines": 2029,
       "importFanIn": 9,
-      "importFanOut": 49,
+      "importFanOut": 50,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
