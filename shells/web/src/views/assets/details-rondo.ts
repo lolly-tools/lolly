@@ -118,6 +118,10 @@ export async function wireRondo(dt: DetailsCtx, audioEl: HTMLAudioElement, note:
     if (!current()) { URL.revokeObjectURL(url); return; }
     audioEl.dataset.wavBlob = url;
     audioEl.src = url;
+    if (audioEl.dataset.pendingPlay === '1') {
+      delete audioEl.dataset.pendingPlay;
+      void audioEl.play().catch(() => {});
+    }
     // A song that did not state its language was read by upstream's sniff; say which.
     if (langEl && src.lang === 'auto') langEl.textContent = tRaw('{language}, detected', { language: languageLabel(render.lang) });
     if (status) {

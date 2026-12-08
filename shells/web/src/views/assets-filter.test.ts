@@ -57,6 +57,11 @@ test('each bucket admits exactly its own types', () => {
   // A brand skill reads as text (lib/text-kinds.ts), so the Text filter shows it (plan 323).
   assert.equal(matchesType(A('a', { type: 'skill' }), 'text'), true);
   assert.equal(typeBucket({ type: 'skill' }), 'text');
+  // An emoji set is a JSON bundle (`type: 'data'`) carrying `meta.emoji` SVG glyphs, so it filters under Vector rather than Text.
+  const emojiPack = A('community/emoji/twemoji/color', { type: 'data', format: 'json', meta: { emoji: { id: 'twemoji' } } });
+  assert.equal(matchesType(emojiPack, 'vector'), true);
+  assert.equal(matchesType(emojiPack, 'text'), false);
+  assert.equal(typeBucket(emojiPack), 'vector');
   assert.equal(matchesType(A('a', { type: 'audio' }), 'motion'), false);
 });
 

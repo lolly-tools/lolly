@@ -1,22 +1,50 @@
 // SPDX-License-Identifier: MPL-2.0
-/** A catalog preview of every glyph in one set, including custom symbols. */
-import type { ClipboardAPI, EmojiAPI } from '@lolly-tools/core/host-v1';
-import type { EmojiPackPinV1 } from '@lolly-tools/core/emoji-v1';
+/** A catalog preview of every glyph in one set, including brand styling and SVG download. */
+import type { ClipboardAPI, EmojiAPI, ExportAPI, TokensAPI } from '@lolly-tools/core/host-v1';
+import type { EmojiPackPinV1, EmojiPaletteEntryV1 } from '@lolly-tools/core/emoji-v1';
+import { expandEmojiHex } from '../../../../engine/src/emoji-treatment.ts';
 import { applyEmojiCategories, filterEmojiSet, loadEmojiSet } from '../lib/emoji-set.ts';
-import type { EmojiSetArt, EmojiSetArtwork, EmojiSetEntry } from '../lib/emoji-set.ts';
+import type { EmojiRenderStyle, EmojiSetArt, EmojiSetArtwork, EmojiSetEntry } from '../lib/emoji-set.ts';
 import { EMOJI_CATEGORY_IDS, EMOJI_CATEGORY_LABELS, emojiCategoryIndex, emojiCategoryValue } from '../lib/emoji-categories.ts';
+import { zipAsync } from '../lib/zip.ts';
 import { tRaw as t } from '../i18n.ts';
 import './emoji-set-browser.css';
+
+export interface EmojiSetBrowserSwatch {
+  id: string;
+  label: string;
+  hex: string;
+  group?: string;
+}
+
+export interface EmojiSetBrowserOptions {
+  packName?: string;
+  license?: string;
+  attribution?: string;
+  palette?: readonly EmojiSetBrowserSwatch[];
+}
 
 interface BrowserHost {
   emoji?: EmojiAPI;
   clipboard: Pick<ClipboardAPI, 'writeText'>;
+  tokens?: Pick<TokensAPI, 'colors'>;
+  export?: Pick<ExportAPI, 'download'>;
 }
+
+const FALLBACK_SWATCHES: readonly EmojiSetBrowserSwatch[] = [
+  { id: 'brand-pine', label: 'Pine', hex: '#0c322c' },
+  { id: 'brand-mint', label: 'Mint', hex: '#30ba78' },
+  { id: 'brand-coral', label: 'Coral', hex: '#fe7c3f' },
+  { id: 'brand-blue', label: 'Blue', hex: '#2453ff' },
+  { id: 'brand-violet', label: 'Violet', hex: '#7c3aed' },
+  { id: 'brand-amber', label: 'Amber', hex: '#d97706' },
+  { id: 'brand-ink', label: 'Ink', hex: '#111827' },
+];
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = text;
+  if (className) el.className = className;
+  if (text) el.textContent = text;
   return el;
 }
 
@@ -40,18 +68,61 @@ function parseInlineSvg(markup: string): SVGElement | null {
   } catch { return null; }
 }
 
-function button(text: string): HTMLButtonElement {
-  const el = element('button', 'btn', text);
+function button(text: string, className = 'btn'): HTMLButtonElement {
+  const el = element('button', className, text);
   el.type = 'button';
   return el;
+}
+
+function slugPart(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'emoji';
+}
+
+function normalizeSwatches(raw: readonly EmojiSetBrowserSwatch[]): {
+  brandPalette: EmojiPaletteEntryV1[];
+  chips: EmojiSetBrowserSwatch[];
+} {
+  const normalized: EmojiSetBrowserSwatch[] = [];
+  for (const item of raw) {
+    const hex = expandEmojiHex(item.hex);
+    if (!hex) continue;
+    normalized.push({ id: item.id || hex, label: item.label || hex, hex, group: item.group });
+  }
+  const source = normalized.length ? normalized : FALLBACK_SWATCHES.map(item => ({ ...item }));
+  const nonSpectrum = source.filter(item => item.group !== 'spectrum');
+  const brandSource = nonSpectrum.length ? nonSpectrum : source;
+  const brandPalette: EmojiPaletteEntryV1[] = brandSource.map((item, idx) => ({
+    id: `${idx}-${item.id}`,
+    hex: item.hex,
+  }));
+
+  // Pick a compact, distinct swatch row: named brand colours and mid-ramp steps first.
+  const core = brandSource.filter(item => !item.group && !/\s[1-46-9]$/.test(item.label));
+  const candidates = [...core, ...brandSource, ...source];
+  const seenHex = new Set<string>();
+  const chips: EmojiSetBrowserSwatch[] = [];
+  for (const item of candidates) {
+    if (seenHex.has(item.hex)) continue;
+    seenHex.add(item.hex);
+    chips.push(item);
+    if (chips.length >= 8) break;
+  }
+  return { brandPalette, chips };
 }
 
 class EmojiSetBrowser {
   readonly root = element('section', 'emoji-set-browser');
   readonly search = element('input');
+  readonly selectToggle = button(t('Select'), 'btn emoji-set-select-btn');
   readonly filter = element('select');
   readonly categories = element('optgroup');
   readonly count = element('p', 'emoji-set-count');
+  readonly styleBar = element('div', 'emoji-set-style-bar');
+  readonly modeGroup = element('div', 'emoji-style-modes');
+  readonly influenceWrap = element('label', 'emoji-style-influence');
+  readonly influenceInput = element('input');
+  readonly influenceOut = element('output');
+  readonly swatchesWrap = element('div', 'emoji-style-swatches');
   readonly grid = element('div', 'emoji-set-grid');
   readonly empty = element('p', 'emoji-set-empty');
   readonly detail = element('div', 'emoji-set-detail');
@@ -59,12 +130,25 @@ class EmojiSetBrowser {
   readonly label = element('strong');
   readonly code = element('code');
   readonly copy = button(t('Copy emoji'));
+  readonly downloadSvg = button(t('Download SVG'), 'btn btn--primary emoji-set-download-btn');
+  readonly copySvg = button(t('Copy SVG'));
+  readonly clearPicked = button(t('Clear'));
   readonly message = element('span', 'emoji-set-message');
   readonly ready: Promise<void>;
+
   private host: BrowserHost;
   private pin: EmojiPackPinV1;
+  private opts: EmojiSetBrowserOptions;
   private stopped = false;
   private set: EmojiSetArtwork | null = null;
+  private singleInkSet = false;
+  private styleMode: 'original' | 'brand' | 'mono' = 'original';
+  private strengthPct = 65;
+  private monoHex: string | null = null;
+  private brandPalette: EmojiPaletteEntryV1[] = [];
+  private swatchChips: EmojiSetBrowserSwatch[] = [];
+  private selectMode = false;
+  private picked = new Map<string, EmojiSetEntry>();
   private selected: EmojiSetEntry | null = null;
   private selectedButton: HTMLButtonElement | null = null;
   private focused: HTMLButtonElement | null = null;
@@ -72,32 +156,68 @@ class EmojiSetBrowser {
   private cells = new Map<HTMLButtonElement, EmojiSetEntry>();
   private pending = new Set<HTMLButtonElement>();
   private drawing = false;
+  private styleGeneration = 0;
+  private influenceTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(container: HTMLElement, host: BrowserHost, pin: EmojiPackPinV1) {
+  constructor(container: HTMLElement, host: BrowserHost, pin: EmojiPackPinV1, opts: EmojiSetBrowserOptions = {}) {
     this.host = host;
     this.pin = pin;
+    this.opts = opts;
+    const initialPalette = normalizeSwatches(opts.palette ?? []);
+    this.brandPalette = initialPalette.brandPalette;
+    this.swatchChips = initialPalette.chips;
     this.build();
     container.replaceChildren(this.root);
     this.ready = this.load();
+    if (!opts.palette?.length && host.tokens?.colors) {
+      void this.loadBrandTokens();
+    }
+  }
+
+  private async loadBrandTokens(): Promise<void> {
+    try {
+      const colors = await this.host.tokens?.colors();
+      if (this.stopped || !colors?.length) return;
+      const mapped: EmojiSetBrowserSwatch[] = colors.map(swatch => ({
+        id: swatch.ref,
+        label: swatch.name ?? swatch.ref,
+        hex: swatch.value,
+      }));
+      const next = normalizeSwatches(mapped);
+      this.brandPalette = next.brandPalette;
+      this.swatchChips = next.chips;
+      this.rebuildSwatchControls();
+      if (this.styleMode === 'brand') this.refreshStyle();
+    } catch {
+      /* starter fallback swatches remain ready */
+    }
   }
 
   private build(): void {
     this.root.setAttribute('aria-label', t('Browse emoji set'));
-    const heading = element('h3', '', t('Browse the full set'));
+
     this.search.type = 'search';
     this.search.placeholder = t('Search by name, emoji or code');
     this.search.setAttribute('aria-label', t('Search emoji set'));
     this.search.autocomplete = 'off';
     this.search.addEventListener('input', () => this.render());
+
+    this.selectToggle.dataset.emojiSelectMode = '';
+    this.selectToggle.setAttribute('aria-pressed', 'false');
+    this.selectToggle.addEventListener('click', () => this.toggleSelectMode());
+
+    const topRow = element('div', 'emoji-set-top-row');
+    topRow.append(this.search, this.selectToggle);
+
     this.filter.setAttribute('aria-label', t('Show'));
-    // Two ways to narrow the same list, so one control with two labelled groups
-    // rather than two: what KIND of glyph, and which Unicode CATEGORY - the same
-    // nine the text selector wears as tabs. The category group is built here and
-    // stays disabled until its dataset has loaded (loadCategories below), so the
-    // control never offers a filter it cannot yet answer.
     const kinds = element('optgroup');
     kinds.label = t('Glyph type');
-    for (const [value, label] of [['all', t('All glyphs')], ['emoji', t('Emoji without skin tones')], ['tones', t('Skin tones')], ['custom', t('Custom symbols')]]) {
+    for (const [value, label] of [
+      ['all', t('All glyphs')],
+      ['emoji', t('Emoji without skin tones')],
+      ['tones', t('Skin tones')],
+      ['custom', t('Custom symbols')],
+    ]) {
       const option = element('option', '', label);
       option.value = value!;
       kinds.append(option);
@@ -111,22 +231,25 @@ class EmojiSetBrowser {
     }
     this.filter.append(kinds, this.categories);
     this.filter.addEventListener('change', () => this.render());
-    const sizeLabel = element('label', 'emoji-set-size', t('Size'));
-    const size = element('input');
-    size.type = 'range'; size.min = '44'; size.max = '88'; size.value = '556';
-    size.addEventListener('input', () => this.root.style.setProperty('--emoji-set-cell', `${size.value}px`));
-    sizeLabel.append(size);
-    const controls = element('div', 'emoji-set-controls');
-    controls.append(this.filter, sizeLabel);
-    const header = element('div', 'emoji-set-header');
+
     this.count.setAttribute('role', 'status');
-    header.append(heading, this.search, controls, this.count);
+    const controls = element('div', 'emoji-set-controls');
+    controls.append(this.filter, this.count);
+
+    this.buildStyleBar();
+
+    const header = element('div', 'emoji-set-header');
+    header.append(topRow, controls, this.styleBar);
+
     this.grid.setAttribute('role', 'group');
     this.grid.setAttribute('aria-label', t('Glyphs'));
     this.grid.addEventListener('keydown', event => this.navigate(event));
     this.grid.addEventListener('click', event => {
       const cell = (event.target as Element).closest<HTMLButtonElement>('button');
-      if (cell && this.cells.has(cell)) this.select(cell);
+      if (!cell || !this.cells.has(cell)) return;
+      const additive = this.selectMode || event.shiftKey || event.metaKey || event.ctrlKey;
+      if (additive) this.togglePick(cell);
+      this.select(cell);
     });
     this.grid.addEventListener('focusin', event => {
       const cell = event.target as HTMLButtonElement;
@@ -136,25 +259,257 @@ class EmojiSetBrowser {
       this.focused = cell;
       this.queue(cell);
     });
+
     // Arrow keys and touch browsing belong to this surface, not asset paging.
     this.root.addEventListener('keydown', event => {
       if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') event.stopPropagation();
     });
     this.root.addEventListener('touchstart', event => event.stopPropagation(), { passive: true });
     this.empty.setAttribute('role', 'status');
+
+    const metaLine = element('div', 'emoji-set-meta-line');
+    metaLine.append(this.label, this.code);
+
+    this.downloadSvg.dataset.emojiDownload = '';
+    this.copySvg.dataset.emojiCopySvg = '';
+    this.clearPicked.dataset.emojiClearPicked = '';
+    this.clearPicked.hidden = true;
+
+    // Keep `this.copy` as the first button inside `.emoji-set-info`.
     const info = element('div', 'emoji-set-info');
-    info.append(this.label, this.code, this.copy, this.message);
+    info.append(metaLine, this.copy, this.downloadSvg, this.copySvg, this.clearPicked, this.message);
     this.message.setAttribute('role', 'status');
+
     this.copy.addEventListener('click', () => { void this.copySelected(); });
+    this.downloadSvg.addEventListener('click', () => { void this.downloadSelectedSvgs(); });
+    this.copySvg.addEventListener('click', () => { void this.copySelectedSvg(); });
+    this.clearPicked.addEventListener('click', () => this.clearSelection());
+
     this.detail.append(this.large, info);
     this.detail.hidden = true;
+
     const scroll = element('div', 'emoji-set-scroll');
     scroll.append(this.grid, this.empty);
     this.root.append(header, scroll, this.detail);
+
     if (typeof IntersectionObserver !== 'undefined') {
       this.observer = new IntersectionObserver(entries => {
         for (const entry of entries) if (entry.isIntersecting) this.queue(entry.target as HTMLButtonElement);
       }, { root: scroll, rootMargin: '120px' });
+    }
+  }
+
+  private buildStyleBar(): void {
+    this.modeGroup.setAttribute('role', 'group');
+    this.modeGroup.setAttribute('aria-label', t('Colour style'));
+    for (const [mode, text] of [
+      ['original', t('Original')],
+      ['brand', t('Brand')],
+      ['mono', t('Mono')],
+    ] as const) {
+      const btn = element('button', 'emoji-style-mode-btn', text);
+      btn.type = 'button';
+      btn.dataset.styleMode = mode;
+      btn.setAttribute('aria-pressed', String(mode === this.styleMode));
+      btn.addEventListener('click', () => this.setStyleMode(mode));
+      this.modeGroup.append(btn);
+    }
+
+    const infText = element('span', '', t('Brand influence'));
+    this.influenceInput.type = 'range';
+    this.influenceInput.min = '0';
+    this.influenceInput.max = '100';
+    this.influenceInput.step = '5';
+    this.influenceInput.value = String(this.strengthPct);
+    this.influenceInput.dataset.brandInfluence = '';
+    this.influenceInput.setAttribute('aria-label', t('Brand influence'));
+    this.influenceOut.textContent = `${this.strengthPct}%`;
+    this.influenceInput.addEventListener('input', () => {
+      this.strengthPct = Number(this.influenceInput.value) || 0;
+      this.influenceOut.textContent = `${this.strengthPct}%`;
+      if (this.influenceTimer) clearTimeout(this.influenceTimer);
+      this.influenceTimer = setTimeout(() => {
+        this.influenceTimer = null;
+        this.refreshStyle();
+      }, 45);
+    });
+    this.influenceWrap.append(infText, this.influenceInput, this.influenceOut);
+    this.influenceWrap.hidden = true;
+
+    this.swatchesWrap.setAttribute('role', 'group');
+    this.swatchesWrap.setAttribute('aria-label', t('Mono colour'));
+    this.swatchesWrap.hidden = true;
+    this.rebuildSwatchControls();
+
+    this.styleBar.append(this.modeGroup, this.influenceWrap, this.swatchesWrap);
+  }
+
+  private rebuildSwatchControls(): void {
+    this.swatchesWrap.replaceChildren();
+    if (this.singleInkSet) {
+      const caption = element('span', 'emoji-swatch-label', t('Colour'));
+      const autoBtn = element('button', 'emoji-swatch-auto', t('Auto'));
+      autoBtn.type = 'button';
+      autoBtn.dataset.monoHex = '';
+      autoBtn.setAttribute('aria-pressed', String(this.monoHex === null));
+      autoBtn.addEventListener('click', () => this.setMonoHex(null));
+      this.swatchesWrap.append(caption, autoBtn);
+    }
+    const chipHexes = new Set<string>();
+    for (const chip of this.swatchChips) {
+      chipHexes.add(chip.hex);
+      const dot = element('button', 'emoji-swatch-dot');
+      dot.type = 'button';
+      dot.dataset.monoHex = chip.hex;
+      dot.style.setProperty('--swatch', chip.hex);
+      dot.title = `${chip.label} (${chip.hex})`;
+      dot.setAttribute('aria-label', `${chip.label} ${chip.hex}`);
+      dot.setAttribute('aria-pressed', String(this.monoHex === chip.hex));
+      dot.addEventListener('click', () => this.setMonoHex(chip.hex));
+      this.swatchesWrap.append(dot);
+    }
+    const customWrap = element('label', 'emoji-swatch-custom');
+    customWrap.title = t('Custom colour');
+    const customActive = Boolean(this.monoHex && !chipHexes.has(this.monoHex));
+    customWrap.dataset.active = String(customActive);
+    const colorInput = element('input');
+    colorInput.type = 'color';
+    colorInput.dataset.monoCustom = '';
+    colorInput.setAttribute('aria-label', t('Custom colour'));
+    colorInput.value = this.monoHex ?? this.swatchChips[0]?.hex ?? '#0c322c';
+    colorInput.addEventListener('input', () => {
+      const hex = expandEmojiHex(colorInput.value);
+      if (hex) this.setMonoHex(hex);
+    });
+    customWrap.append(colorInput);
+    this.swatchesWrap.append(customWrap);
+  }
+
+  private applySetMode(singleInk: boolean): void {
+    if (this.stopped) return;
+    this.singleInkSet = singleInk;
+    if (singleInk) {
+      this.modeGroup.hidden = true;
+      this.influenceWrap.hidden = true;
+      this.swatchesWrap.hidden = false;
+      this.styleMode = this.monoHex ? 'mono' : 'original';
+      this.rebuildSwatchControls();
+    } else {
+      this.modeGroup.hidden = false;
+      this.syncStyleBarVisibility();
+    }
+  }
+
+  private setStyleMode(mode: 'original' | 'brand' | 'mono'): void {
+    if (this.styleMode === mode) return;
+    this.styleMode = mode;
+    if (mode === 'mono' && !this.monoHex) {
+      this.monoHex = this.swatchChips[0]?.hex ?? '#0c322c';
+    }
+    for (const btn of this.modeGroup.querySelectorAll<HTMLButtonElement>('[data-style-mode]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.styleMode === mode));
+    }
+    this.syncStyleBarVisibility();
+    this.rebuildSwatchControls();
+    this.refreshStyle();
+  }
+
+  private setMonoHex(hex: string | null): void {
+    this.monoHex = hex;
+    if (this.singleInkSet) {
+      this.styleMode = hex ? 'mono' : 'original';
+    } else {
+      this.styleMode = 'mono';
+    }
+    this.rebuildSwatchControls();
+    this.refreshStyle();
+  }
+
+  private syncStyleBarVisibility(): void {
+    if (this.singleInkSet) {
+      this.modeGroup.hidden = true;
+      this.influenceWrap.hidden = true;
+      this.swatchesWrap.hidden = false;
+      return;
+    }
+    this.influenceWrap.hidden = this.styleMode !== 'brand';
+    this.swatchesWrap.hidden = this.styleMode !== 'mono';
+  }
+
+  private currentStyle(): EmojiRenderStyle {
+    if (this.singleInkSet) {
+      return this.monoHex ? { mode: 'mono', monoHex: this.monoHex } : { mode: 'original' };
+    }
+    if (this.styleMode === 'brand') {
+      return {
+        mode: 'brand',
+        strengthBps: Math.round(this.strengthPct * 100),
+        palette: this.brandPalette,
+      };
+    }
+    if (this.styleMode === 'mono') {
+      return { mode: 'mono', monoHex: this.monoHex ?? this.swatchChips[0]?.hex ?? '#0c322c' };
+    }
+    return { mode: 'original' };
+  }
+
+  private refreshStyle(): void {
+    if (!this.set || this.stopped) return;
+    this.styleGeneration++;
+    const gen = this.styleGeneration;
+    this.pending.clear();
+    for (const cell of this.cells.keys()) {
+      const wasDrawn = Boolean(cell.dataset.drawn);
+      delete cell.dataset.drawn;
+      if (wasDrawn) this.queue(cell);
+      else this.observer?.observe(cell);
+    }
+    if (this.selected) {
+      const active = this.selected;
+      void this.set.art(active, this.currentStyle()).then(art => {
+        if (!this.stopped && this.styleGeneration === gen && this.selected === active) {
+          this.paint(this.large, art);
+        }
+      });
+    }
+  }
+
+  private toggleSelectMode(): void {
+    this.selectMode = !this.selectMode;
+    this.selectToggle.setAttribute('aria-pressed', String(this.selectMode));
+    this.selectToggle.classList.toggle('btn--primary', this.selectMode);
+    this.syncSelectionUi();
+  }
+
+  private togglePick(cell: HTMLButtonElement): void {
+    const entry = this.cells.get(cell);
+    if (!entry) return;
+    if (this.picked.has(entry.key)) {
+      this.picked.delete(entry.key);
+      delete cell.dataset.picked;
+    } else {
+      this.picked.set(entry.key, entry);
+      cell.dataset.picked = 'true';
+    }
+    this.syncSelectionUi();
+  }
+
+  private clearSelection(): void {
+    this.picked.clear();
+    for (const cell of this.cells.keys()) delete cell.dataset.picked;
+    this.syncSelectionUi();
+  }
+
+  private syncSelectionUi(): void {
+    const count = this.picked.size;
+    this.selectToggle.textContent = count > 0
+      ? t('Select ({n})', { n: String(count) })
+      : this.selectMode ? t('Done') : t('Select');
+    this.clearPicked.hidden = count === 0;
+    if (count > 1) {
+      this.downloadSvg.textContent = t('Download {n} SVGs', { n: String(count) });
+    } else {
+      this.downloadSvg.textContent = t('Download SVG');
     }
   }
 
@@ -171,6 +526,9 @@ class EmojiSetBrowser {
         option.hidden = option.value !== 'all' && !set.entries.some(entry => entry.kind === option.value);
       }
       this.render();
+      void set.isSingleInkSet().then(single => {
+        if (!this.stopped && this.set === set) this.applySetMode(single);
+      });
       void this.loadCategories(set);
     } catch {
       if (this.stopped) return;
@@ -182,13 +540,6 @@ class EmojiSetBrowser {
     }
   }
 
-  /**
-   * Bring the category filter in once its dataset resolves. Deliberately AFTER the
-   * first render and never awaited by it: the list is complete and searchable
-   * without categories, and half a megabyte of emoji data must not stand between a
-   * person and the set they opened. Each category is offered only where the set
-   * actually has glyphs in it, and the current selection is left alone.
-   */
   private async loadCategories(set: EmojiSetArtwork): Promise<void> {
     const lookup = await emojiCategoryIndex();
     if (this.stopped || this.set !== set || !lookup.size) return;
@@ -215,6 +566,7 @@ class EmojiSetBrowser {
       cell.setAttribute('aria-label', entry.glyph.label);
       cell.title = entry.glyph.label;
       cell.setAttribute('aria-pressed', String(entry === this.selected));
+      if (this.picked.has(entry.key)) cell.dataset.picked = 'true';
       cell.tabIndex = -1;
       cell.dataset.key = entry.key;
       if (entry === this.selected) this.selectedButton = cell;
@@ -233,9 +585,10 @@ class EmojiSetBrowser {
     }
     if (!this.selectedButton) {
       this.selected = null;
-      this.detail.hidden = true;
+      this.detail.hidden = this.picked.size === 0;
       if (this.focused) this.select(this.focused);
     }
+    this.syncSelectionUi();
   }
 
   private queue(cell: HTMLButtonElement): void {
@@ -250,37 +603,23 @@ class EmojiSetBrowser {
     this.drawing = true;
     try {
       while (this.pending.size && !this.stopped) {
+        const gen = this.styleGeneration;
+        const style = this.currentStyle();
         const batch = [...this.pending].slice(0, 8);
         await Promise.all(batch.map(async cell => {
           this.pending.delete(cell);
           const entry = this.cells.get(cell);
           if (!entry) return;
-          const art = await this.set!.art(entry);
-          if (this.stopped || !this.cells.has(cell)) return;
+          const art = await this.set!.art(entry, style);
+          if (this.stopped || this.styleGeneration !== gen || !this.cells.has(cell)) return;
           this.paint(cell, art);
           cell.dataset.drawn = 'true';
         }));
-        // Give scrolling and typing a turn between artwork batches.
         if (this.pending.size) await new Promise(resolve => setTimeout(resolve, 0));
       }
     } finally { this.drawing = false; }
   }
 
-  /**
-   * Draw one prepared glyph.
-   *
-   * Single-ink artwork goes in INLINE, because that is the only way its
-   * `currentColor` paints can see the surrounding text colour - an `<svg>` behind
-   * an `<img>` is its own document and inherits nothing, so a monochrome set drew
-   * black on black in a dark theme and needed a filled plate to be visible at all.
-   * Inline, the glyph simply follows the theme and stays legible on either side of
-   * a switch. Everything else stays an `<img>`: colour artwork has its own palette,
-   * and the separate document is worth keeping where it buys something.
-   *
-   * The markup is parsed as XML, never assigned as HTML: it comes from the engine's
-   * admitted subset, and going through the XML parser keeps that the only thing
-   * this can ever build.
-   */
   private paint(target: HTMLElement, art: EmojiSetArt | null): void {
     const inline = art?.ink ? parseInlineSvg(art.ink) : null;
     target.classList.toggle('is-ink', !!inline);
@@ -311,9 +650,10 @@ class EmojiSetBrowser {
     this.large.replaceChildren();
     this.large.setAttribute('role', 'img');
     this.large.setAttribute('aria-label', entry.glyph.label);
+    const gen = this.styleGeneration;
     this.queue(cell);
-    void this.set.art(entry).then(art => {
-      if (!this.stopped && this.selected === entry) this.paint(this.large, art);
+    void this.set.art(entry, this.currentStyle()).then(art => {
+      if (!this.stopped && this.styleGeneration === gen && this.selected === entry) this.paint(this.large, art);
     });
   }
 
@@ -325,6 +665,91 @@ class EmojiSetBrowser {
       if (!this.stopped && this.selected === entry) this.message.textContent = t('Copied');
     } catch {
       if (!this.stopped && this.selected === entry) this.message.textContent = t('Could not copy. Try again.');
+    }
+  }
+
+  private async copySelectedSvg(): Promise<void> {
+    const entry = this.selected;
+    if (!entry || !this.set) return;
+    try {
+      const markup = await this.set.svgMarkup(entry, this.currentStyle());
+      if (!markup) throw new Error('SVG unavailable');
+      await this.host.clipboard.writeText(markup);
+      if (!this.stopped && this.selected === entry) this.message.textContent = t('Copied SVG');
+    } catch {
+      if (!this.stopped && this.selected === entry) this.message.textContent = t('Could not copy. Try again.');
+    }
+  }
+
+  private async deliverDownload(blob: Blob, filename: string): Promise<void> {
+    if (this.host.export?.download) {
+      await this.host.export.download(blob, filename);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = element('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  private async downloadSelectedSvgs(): Promise<void> {
+    if (!this.set) return;
+    const targets = this.picked.size > 0
+      ? [...this.picked.values()]
+      : this.selected ? [this.selected] : [];
+    if (!targets.length) return;
+    const style = this.currentStyle();
+    const packSlug = slugPart(this.opts.packName || this.pin.id.split('/').slice(-2).join('-'));
+    this.downloadSvg.disabled = true;
+    try {
+      if (targets.length === 1) {
+        const entry = targets[0]!;
+        const markup = await this.set.svgMarkup(entry, style);
+        if (!markup) throw new Error('SVG unavailable');
+        const filename = `${packSlug}-${slugPart(entry.glyph.label || entry.key)}.svg`;
+        await this.deliverDownload(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }), filename);
+        if (!this.stopped) this.message.textContent = t('Downloaded SVG');
+        return;
+      }
+      const files: Record<string, Uint8Array> = {};
+      const encoder = new TextEncoder();
+      const usedNames = new Set<string>();
+      for (const entry of targets) {
+        const markup = await this.set.svgMarkup(entry, style);
+        if (!markup) continue;
+        const base = `${slugPart(entry.glyph.label)}-${slugPart(entry.key)}`;
+        let candidate = `${base}.svg`;
+        let suffix = 2;
+        while (usedNames.has(candidate)) {
+          candidate = `${base}-${suffix++}.svg`;
+        }
+        usedNames.add(candidate);
+        files[candidate] = encoder.encode(markup);
+      }
+      const noticeLines = [
+        this.opts.packName ? `Emoji set: ${this.opts.packName} (${this.pin.pin.version})` : `Emoji set: ${this.pin.id} (${this.pin.pin.version})`,
+        this.opts.license ? `Licence: ${this.opts.license}` : '',
+        this.opts.attribution ? `Attribution: ${this.opts.attribution}` : '',
+        style.mode === 'brand'
+          ? `Style: Brand influence (${this.strengthPct}%)`
+          : style.mode === 'mono' && style.monoHex
+            ? `Style: Mono (${style.monoHex})`
+            : 'Style: Original',
+        `Exported glyphs: ${Object.keys(files).length}`,
+      ].filter(Boolean);
+      files['ATTRIBUTION.txt'] = encoder.encode(`${noticeLines.join('\n')}\n`);
+      const archive = await zipAsync(files);
+      const filename = `${packSlug}-${targets.length}-svgs.zip`;
+      await this.deliverDownload(new Blob([archive], { type: 'application/zip' }), filename);
+      if (!this.stopped) this.message.textContent = t('Downloaded {n} SVGs', { n: String(targets.length) });
+    } catch {
+      if (!this.stopped) this.message.textContent = t('Download failed. Try again.');
+    } finally {
+      if (!this.stopped) this.downloadSvg.disabled = false;
     }
   }
 
@@ -347,14 +772,24 @@ class EmojiSetBrowser {
 
   destroy(): void {
     this.stopped = true;
+    if (this.influenceTimer) {
+      clearTimeout(this.influenceTimer);
+      this.influenceTimer = null;
+    }
     this.observer?.disconnect();
     this.pending.clear();
     this.cells.clear();
+    this.picked.clear();
     this.set?.destroy();
     this.root.remove();
   }
 }
 
-export function mountEmojiSetBrowser(container: HTMLElement, host: BrowserHost, pin: EmojiPackPinV1): { ready: Promise<void>; destroy(): void } {
-  return new EmojiSetBrowser(container, host, pin);
+export function mountEmojiSetBrowser(
+  container: HTMLElement,
+  host: BrowserHost,
+  pin: EmojiPackPinV1,
+  opts?: EmojiSetBrowserOptions,
+): { ready: Promise<void>; destroy(): void } {
+  return new EmojiSetBrowser(container, host, pin, opts);
 }

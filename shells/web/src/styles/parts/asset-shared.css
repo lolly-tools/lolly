@@ -311,7 +311,7 @@ button.cat-download { font: inherit; cursor: pointer; }
    art can be examined at size. */
 .cat-details {
   border: none; border-radius: calc(var(--radius) * 1.4); padding: 0;
-  width: min(560px, calc(100vw - 32px)); max-height: 92vh; overflow: auto;
+  width: min(560px, calc(100vw - 32px)); max-height: 92dvh; overflow: auto;
   background: hsl(var(--card)); color: hsl(var(--foreground));
   box-shadow: 0 1.5rem 4rem #0007;
 }

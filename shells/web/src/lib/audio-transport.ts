@@ -27,6 +27,7 @@
 import { snapToGrid, seekKeyTarget } from '@lolly-tools/audio-dock/seek-grid';
 import type { DockPositionText, DockSeekGrid } from '@lolly-tools/audio-dock';
 import { icon } from './icons.ts';
+import { unlockAudioMeterContext } from './audio-meter.ts';
 import { escape } from '../utils.ts';
 
 // The registry already had all four - see lib/icons.ts. Rendering through `icon()` rather
@@ -50,6 +51,8 @@ export function formatTime(seconds: number): string {
  * still plays, pauses and sets the volume.
  */
 export interface TransportSource {
+  /** Synchronously build or resume any Web Audio graph inside the user's play click gesture. */
+  prime?(): void;
   /** Seconds into the track and its length; null while it is not known yet. */
   position(): { seconds: number; duration: number } | null;
   seek(seconds: number): void;
@@ -160,8 +163,10 @@ export function wireAudioTransport(
   };
 
   const paint = (): void => {
-    const playing = !audioEl.paused && !audioEl.ended;
+    const queued = audioEl.dataset.pendingPlay === '1';
+    const playing = queued || (!audioEl.paused && !audioEl.ended);
     playBtn.innerHTML = playing ? PAUSE : PLAY;
+    playBtn.toggleAttribute('aria-busy', queued);
     const label = playing ? l.pause : l.play;
     playBtn.title = label;
     playBtn.setAttribute('aria-label', label);
@@ -263,10 +268,26 @@ export function wireAudioTransport(
   };
 
   const onPlayBtn = (): void => {
+    if (audioEl.dataset.pendingPlay === '1') {
+      delete audioEl.dataset.pendingPlay;
+      paint();
+      return;
+    }
     // A rejected play() is ordinary (autoplay policy, an unplayable source) and must not
     // throw into the click handler - repaint so the button reflects reality either way.
-    if (audioEl.paused || audioEl.ended) void audioEl.play().then(paint, paint);
-    else { audioEl.pause(); paint(); }
+    if (audioEl.paused || audioEl.ended) {
+      source?.prime?.();
+      if (!source) unlockAudioMeterContext();
+      if (!source && !audioEl.currentSrc && !audioEl.src && !audioEl.srcObject) {
+        audioEl.dataset.pendingPlay = '1';
+        paint();
+        return;
+      }
+      void audioEl.play().then(paint, paint);
+    } else {
+      audioEl.pause();
+      paint();
+    }
   };
   const onMuteBtn = (): void => { audioEl.muted = !audioEl.muted; paint(); };
   const onVol = (): void => {
