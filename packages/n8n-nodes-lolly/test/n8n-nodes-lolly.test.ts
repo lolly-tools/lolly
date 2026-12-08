@@ -235,7 +235,7 @@ test('LollyApi credential metadata and package manifest follow n8n v1 rules', ()
   const pkgRaw: unknown = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8'));
   assert.ok(isPlainRecord(pkgRaw));
   assert.equal(pkgRaw.name, 'n8n-nodes-lolly');
-  assert.equal(pkgRaw.version, '1.2.5');
+  assert.equal(pkgRaw.version, '1.2.6');
   assert.equal(pkgRaw.license, 'MPL-2.0');
   assert.equal(pkgRaw.dependencies, undefined, 'must declare zero runtime dependencies');
   assert.ok(isPlainRecord(pkgRaw.peerDependencies));
