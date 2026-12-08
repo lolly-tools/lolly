@@ -368,7 +368,7 @@
     border-radius: 1px;
     background: var(--ui-color-action-primary);
     flex: 0 0 auto;
-    animation: lolly-osk-caret-blink 1.05s steps(1, end) infinite;
+    animation: lolly-osk-caret-blink calc(var(--dur-4) * 2.5) steps(1, end) infinite;
   }
 
   .lolly-gamepad-osk__grid {
