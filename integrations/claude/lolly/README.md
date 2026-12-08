@@ -11,9 +11,13 @@ Gives Claude Code the Lolly skill and a connection to the open Lolly MCP server.
 ## Install
 
 ```
-/plugin marketplace add lolly-tools/lolly
+/plugin marketplace add lolly-tools/claude-plugins
 /plugin install lolly@lolly
 ```
+
+The list of plugins is its own small repository,
+[lolly-tools/claude-plugins](https://github.com/lolly-tools/claude-plugins), so
+Claude fetches this folder and nothing else.
 
 Then ask: "Use Lolly to make a QR code for https://example.com as an SVG."
 

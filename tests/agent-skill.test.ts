@@ -53,9 +53,9 @@ test('the Claude plugin carries the release number and the open endpoint', () =>
   assert.equal(plugin.version, read('services/mcp/package.json').version, 'the plugin carries the Lolly release number');
   assert.equal(read('integrations/claude/lolly/.mcp.json').mcpServers.lolly.url, 'https://lolly.tools/api/mcp');
   assert.ok(existsSync(resolve(ROOT, 'integrations/claude/lolly/skills/lolly/SKILL.md')), 'the plugin holds its copy of the skill');
-  const market = read('.claude-plugin/marketplace.json');
-  assert.deepEqual(market.plugins.map((entry: { name: string }) => entry.name), ['lolly', 'lolly-work']);
-  assert.equal(market.plugins[0].source, './integrations/claude/lolly');
+  // The list of plugins is its own repository (lolly-tools/claude-plugins), so that
+  // adding the marketplace never clones this one.
+  assert.ok(!existsSync(resolve(ROOT, '.claude-plugin/marketplace.json')), 'the marketplace file lives in lolly-tools/claude-plugins');
 });
 
 test('surfaces.md names every MCP tool the server registers', () => {
