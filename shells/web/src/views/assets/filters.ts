@@ -152,11 +152,13 @@ export function assetsSectionHtml(cat: CatCtx): string {
       </div>`;
   }
 
-  if (cat.allAssets.length === 0 && cat.remote?.browser.supported) return uploadsSectionHtml(cat, []);
+  const sourcesLabel = t('Sources');
+  const sourcesBtnHtml = `<button type="button" class="cat-showhidden cat-sources-btn${cat.sourcesOpen ? ' is-on' : ''}" data-browse-sources aria-expanded="${cat.sourcesOpen}" aria-label="${escapeText(sourcesLabel)}" title="${escapeText(sourcesLabel)}">${icon('folder', { size: 15 })}<span class="cat-btn-label">${escapeText(sourcesLabel)}</span></button>`;
+  if (cat.allAssets.length === 0 && cat.remote?.browser.supported) return `<div class="cat-toolbar">${sourcesBtnHtml}</div>${uploadsSectionHtml(cat, [])}`;
   if (cat.allAssets.length === 0) {
     // A genuinely empty library still leads with the uploads section - its drop area
     // is exactly what a brand-new profile needs first.
-    return uploadsSectionHtml(cat, []) + `<p class="cat-empty" role="status">${t("No catalogue assets found. Once the catalogue syncs they'll appear here - or drop your own images in above.")}</p>`;
+    return `<div class="cat-toolbar">${sourcesBtnHtml}</div>${uploadsSectionHtml(cat, [])}<p class="cat-empty" role="status">${t("No catalogue assets found. Once the catalogue syncs they'll appear here - or drop your own images in above.")}</p>`;
   }
 
   // Favourites are presented as a cinematic strip (mounted after render, see
@@ -278,10 +280,9 @@ export function assetsSectionHtml(cat: CatCtx): string {
   // buttons drop but the type pills still centre off this width). +1ch of slack keeps min-width
   // clear of the text so the span is a true fixed width, not sitting on the content boundary.
   const countCh = Math.max(String(visibleAssets(cat).length).length, 4) + (cat.query ? 14 : 8);
-  const sourcesLabel = t('Sources');
   const toolbar = `
       <div class="cat-toolbar">
-        <button type="button" class="cat-showhidden cat-sources-btn${cat.sourcesOpen ? ' is-on' : ''}" data-browse-sources aria-expanded="${cat.sourcesOpen}" aria-label="${escapeText(sourcesLabel)}" title="${escapeText(sourcesLabel)}">${icon('folder', { size: 15 })}<span class="cat-btn-label">${escapeText(sourcesLabel)}</span></button>
+        ${sourcesBtnHtml}
         ${filterSeg}
         <span class="cat-count" style="min-width:${countCh}ch">${cat.query
           ? (tn('1 asset found', '{n} assets found', { n: visible.length }))

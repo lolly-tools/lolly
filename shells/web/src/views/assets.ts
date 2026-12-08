@@ -98,7 +98,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const cat = {} as CatCtx;
   cat.preview = preview;
   cat.sourceSelection = new URLSearchParams(params).get('sourceNode') || 'all';
-  cat.sourcesOpen = cat.sourceSelection !== 'all' || (window.innerWidth > 700 && !!getSessionSource());
+  cat.sourcesOpen = cat.sourceSelection !== 'all' || window.innerWidth >= 1280 || (window.innerWidth > 700 && !!getSessionSource());
   cat.sourcesToggled = false;
   cat.sourceExpanded = new Set(); cat.sourceStatuses = []; cat.sourceCanManage = false; cat.sources = sourcesOps(cat);
   cat.actions = actionsOps(cat);

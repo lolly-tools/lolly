@@ -104,7 +104,7 @@ export function projectsOps(cat: CatCtx) {
     const selection = projectSourceSelection(cat.sourceSelection)!, project = projects.find(row => row.id === selection.project), refs = visible();
     page = Math.min(page, Math.max(0, Math.ceil(refs.length / 100) - 1));
     const heading = [project?.name ?? t('Shared projects'), ...teamFolderPath(folders, selection.folder || null).map(folder => folder.name)].join(' / ');
-    const statusText = loading ? t('Loading…') : error || (!selection.project ? tn('1 shared project', '{count} shared projects', { count: projects.length }) : tn('1 file in this folder', '{count} files in this folder', { count: refs.length }));
+    const statusText = loading ? t('Loading…') : error || (!selection.project ? tn('1 item', '{n} items', { n: projects.length }) : tn('1 file in this folder', '{count} files in this folder', { count: refs.length }));
     const filteredProjects = !selection.project ? projects.filter(p => !cat.query || p.name.toLowerCase().includes(cat.query)) : [];
     const rootGrid = !selection.project && !loading
       ? `<div class="cat-grid">${filteredProjects.map(p => `<button type="button" class="cat-project-card" data-project-pick="${esc(p.id)}"><span class="cat-project-card-icon">${icon('folderUsers')}</span><span class="cat-project-card-name">${esc(p.name)}</span></button>`).join('')}</div>`

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Shared Projects use the same tile selection, action bar and context menu as personal Projects. */
 import { icon } from '../lib/icons.ts';
+import { closeButton } from '../lib/close-button.ts';
 import { actionButton } from '../components/action-button.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
@@ -71,7 +72,7 @@ export function mountTeamProjectActions(o: Options): () => void {
   const download = control('Download', 'download'); download.dataset.bulk = 'download';
   const move = control('Move to folder', 'move'); move.dataset.bulk = 'move';
   const remove = control('Delete', 'trash'); remove.dataset.bulk = 'delete'; remove.classList.add('projects-bulk-danger');
-  const clear = control('Clear selection', 'close'); clear.className = 'projects-bulkbar-clear'; clear.setAttribute('aria-label', tRaw('Clear selection'));
+  const clear = closeButton({ size: 'sm', className: 'projects-bulkbar-clear', label: tRaw('Clear selection'), attrs: { 'data-bulk': 'clear' } });
   actions.append(copyLocal, duplicate, download, move, remove); bar.append(count, actions, clear); o.content.append(bar);
   const canDownloadItem = (id: string) => kind(id) === 'team-file' || (kind(id) === 'team-session' && !!o.canDownload);
   const paint = () => {

@@ -51,7 +51,6 @@ const CONTROLLER_ICON = icon('gamepad', { size: 16 });
 
 interface DsMenuCacheEntry {
   label?: string;
-  locked?: boolean;
 }
 
 const dsMenuCache = new WeakMap<object, DsMenuCacheEntry>();
@@ -84,6 +83,13 @@ function shouldShowControllerMenuRow(): boolean {
 // no-index-signature pattern) plus switchLang's - the Language row hands the
 // host to lang-menu's switchLang. Every caller passes a full HostV1 anyway.
 type ProfileMenuHost = SetThemeHost & LangSwitchHost;
+
+function hasActivityHistoryApi(h: object): boolean {
+  const state: unknown = Reflect.get(h, 'state');
+  if (!state || typeof state !== 'object') return false;
+  const history: unknown = Reflect.get(state, 'history');
+  return !!history && typeof history === 'object' && Boolean(Reflect.get(history, 'activity'));
+}
 
 // The Sound/Neurospicy switch + the avatar headshot need a real assets API. The main
 // views pass a full HostV1, but the two chrome slices (color-lab, /start) pass narrowed
@@ -120,14 +126,9 @@ export function attachProfileMenu(
   let detachAccount: (() => void) | null = null;
   void configureNotifications();
   const dsCache = readCachedDs(host);
-  const tokensApi = (host as unknown as {
-    tokens?: { active?(): Promise<{ label: string } | null>; isLocked?(): Promise<boolean> };
-  }).tokens;
+  const tokensApi = (host as unknown as { tokens?: { active?(): Promise<{ label: string } | null> } }).tokens;
   if (dsCache.label === undefined) {
     void tokensApi?.active?.().then((a) => { if (a?.label) dsCache.label = a.label; }).catch(() => {});
-  }
-  if (dsCache.locked === undefined) {
-    void tokensApi?.isLocked?.().then((locked) => { dsCache.locked = locked; }).catch(() => {});
   }
   const onDsChanged = (ev: Event) => {
     const label = (ev as CustomEvent<{ label?: string }>).detail?.label;
@@ -150,11 +151,8 @@ export function attachProfileMenu(
   const popover = mountBodyPopover(trigger, (el, pop) => {
     const theme = currentTheme();
     const themeLocked = isThemeLockedByOrg();
-    const hasActivityHistory = Boolean(
-      (host as unknown as { state?: { history?: { activity?: unknown } } }).state?.history?.activity,
-    );
+    const hasActivityHistory = hasActivityHistoryApi(host);
     const cachedLabel = dsCache.label ?? '';
-    const hideBrandSetup = dsCache.locked === true;
     const showController = shouldShowControllerMenuRow();
     // nosemgrep: lolly-href-escape-is-not-scheme-validation - literal docsAppHref('index') route
     const docsHref = escape(docsAppHref('index'));
@@ -187,10 +185,6 @@ export function attachProfileMenu(
       <button type="button" class="profile-menu-item" role="menuitem" data-act="design-system" aria-haspopup="menu" aria-expanded="false">
         <span>${t('Design system')}</span><span class="profile-menu-count" data-ds-label${cachedLabel ? '' : ' hidden'}>${escape(cachedLabel)}</span>
       </button>
-      ${hideBrandSetup ? '' : `<a class="profile-menu-item" role="menuitem" href="#/start" data-act="brand">
-        <span>${t('Design System Setup')}</span>
-        ${CHEVRON}
-      </a>`}
       <div class="profile-menu-sep" role="separator"></div>
       <a class="profile-menu-item" role="menuitem" href="#/verify" data-act="verify" data-sfx="verify">
         <span>${t('Verify')}</span>
@@ -285,7 +279,7 @@ export function attachProfileMenu(
     // label updates in place after a quick switch.
     const systemButton = el.querySelector<HTMLButtonElement>('[data-act="design-system"]')!;
     const switchHost = host as SwitchHost;
-    if (switchHost.designSystems) detachDesignSystem = attachDesignSystemMenu(systemButton, switchHost);
+    if (switchHost.designSystems) detachDesignSystem = attachDesignSystemMenu(systemButton, switchHost, { onNavigate: () => pop.close(false) });
     else systemButton.disabled = true;
     void tokensApi?.active?.()
       .then(a => {
@@ -295,13 +289,6 @@ export function attachProfileMenu(
         if (slot) { slot.textContent = a.label; slot.hidden = false; }
       })
       .catch(() => { /* The picker reports registry availability separately. */ });
-    el.querySelector('[data-act="brand"]')?.addEventListener('click', () => pop.close());
-    // A workspace that locks its design system has nothing to set up here; the row
-    // read as an invitation to change what the organisation owns (plan 320 J11).
-    void tokensApi?.isLocked?.().then(locked => {
-      dsCache.locked = locked;
-      if (locked) el.querySelector('[data-act="brand"]')?.remove();
-    }, () => { /* the row stays */ });
     el.querySelector('[data-act="verify"]')?.addEventListener('click', () => pop.close());
     el.querySelector('[data-act="docs"]')?.addEventListener('click', () => pop.close());
     el.querySelector('[data-act="controller"]')?.addEventListener('click', () => {

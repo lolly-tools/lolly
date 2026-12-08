@@ -17,7 +17,11 @@ import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
 import '../styles/parts/design-system-menu.css';
 
-export function attachDesignSystemMenu(trigger: HTMLElement, host: SwitchHost): () => void {
+export function attachDesignSystemMenu(
+  trigger: HTMLElement,
+  host: SwitchHost,
+  opts: { onNavigate?: () => void } = {},
+): () => void {
   let generation = 0;
   let switching = false;
   let colourway: { destroy(): void } | null = null;
@@ -50,19 +54,27 @@ export function attachDesignSystemMenu(trigger: HTMLElement, host: SwitchHost): 
     const alive = () => current === generation && el.isConnected;
     void (async () => {
       try {
-        const [records, active] = await Promise.all([host.designSystems.visible(), host.designSystems.activeId()]);
+        const lockCheck = (host.tokens as { isLocked?(): Promise<boolean> } | undefined)?.isLocked?.().catch(() => false) ?? Promise.resolve(false);
+        const [records, active, locked] = await Promise.all([host.designSystems.visible(), host.designSystems.activeId(), lockCheck]);
         if (!alive()) return;
-        el.innerHTML = records.map(record => `<button type="button" class="profile-menu-item" role="menuitemradio" aria-checked="${record.id === active}" data-system="${esc(record.id)}"><span>${esc(record.label)}</span>${record.id === active ? icon('check', { size: 18 }) : ''}</button>${record.id === active ? '<div class="design-system-menu-colourway" data-system-colourway hidden></div>' : ''}`).join('') + '<p role="status" data-system-status hidden></p>';
+        const setupHtml = locked ? '' : `<div class="profile-menu-sep" role="separator"></div><a class="profile-menu-item" role="menuitem" href="#/start" data-act="brand"><span>${esc(t('Design System Setup'))}</span>${icon('chevronRight', { size: 15 })}</a>`;
+        el.innerHTML = records.map(record => `<button type="button" class="profile-menu-item" role="menuitemradio" aria-checked="${record.id === active}" data-system="${esc(record.id)}"><span>${esc(record.label)}</span>${record.id === active ? icon('check', { size: 18 }) : ''}</button>${record.id === active ? '<div class="design-system-menu-colourway" data-system-colourway hidden></div>' : ''}`).join('') + setupHtml + '<p role="status" data-system-status hidden></p>';
         const slot = el.querySelector<HTMLElement>('[data-system-colourway]');
         // Best effort: the list of systems works without the colourway row.
         if (slot) void mountColourway(slot, alive).catch(() => { slot.hidden = true; });
+        const menuItems = [...el.querySelectorAll<HTMLElement>('[data-system], [data-act="brand"]')];
         const items = [...el.querySelectorAll<HTMLButtonElement>('[data-system]')];
         const selected = items.find(item => item.dataset.system === active) ?? items[0];
-        const rove = (item: HTMLButtonElement) => {
-          items.forEach(button => { button.tabIndex = button === item ? 0 : -1; });
+        const rove = (item: HTMLElement) => {
+          menuItems.forEach(node => { node.tabIndex = node === item ? 0 : -1; });
           item.focus();
         };
         if (selected) rove(selected);
+        el.querySelector<HTMLAnchorElement>('[data-act="brand"]')?.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          pop.close(false);
+          opts.onNavigate?.();
+        });
         el.addEventListener('click', async event => {
           const button = (event.target as Element).closest<HTMLButtonElement>('[data-system]');
           if (!button || switching) return;
