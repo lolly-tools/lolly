@@ -5,7 +5,7 @@
  *
  *   - the generated tables are current: scripts/gen-agent-skill.ts --check exits 0,
  *     so the tool table and every input table match the public catalog and the
- *     manifests, and the .claude mirror matches the source;
+ *     manifests, and the .claude mirror and the Claude plugin's copy match the source;
  *   - surfaces.md names every MCP tool the server registers (TOOL_DEFS +
  *     PRIVATE_FILE_TOOLS), so an agent reading only the skill cannot miss one -
  *     in particular the validate-before-render tools the plan called out as drift;
@@ -44,6 +44,18 @@ test('generated tables and the .claude mirror are current', () => {
     cwd: ROOT,
     stdio: 'pipe',
   });
+});
+
+test('the Claude plugin carries the release number and the open endpoint', () => {
+  const read = (p: string) => JSON.parse(readFileSync(resolve(ROOT, p), 'utf-8'));
+  const plugin = read('integrations/claude/lolly/.claude-plugin/plugin.json');
+  assert.equal(plugin.name, 'lolly');
+  assert.equal(plugin.version, read('services/mcp/package.json').version, 'the plugin carries the Lolly release number');
+  assert.equal(read('integrations/claude/lolly/.mcp.json').mcpServers.lolly.url, 'https://lolly.tools/api/mcp');
+  assert.ok(existsSync(resolve(ROOT, 'integrations/claude/lolly/skills/lolly/SKILL.md')), 'the plugin holds its copy of the skill');
+  // The list of plugins is its own repository (lolly-tools/claude-plugins), so that
+  // adding the marketplace never clones this one.
+  assert.ok(!existsSync(resolve(ROOT, '.claude-plugin/marketplace.json')), 'the marketplace file lives in lolly-tools/claude-plugins');
 });
 
 test('surfaces.md names every MCP tool the server registers', () => {

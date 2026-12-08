@@ -3,7 +3,7 @@
 /**
  * Generate the data-derived tables inside the `skills/lolly/` agent skill, then
  * mirror the whole skill to `.claude/skills/lolly/` so Claude Code loads it from
- * any checkout.
+ * any checkout, and to the Claude plugin at `integrations/claude/lolly/`.
  *
  * The tables are built from the PUBLIC catalog and the public tool manifests, on
  * purpose: `brands/lolly-start/catalog/tools/index.json` (not `catalogFile()`,
@@ -42,6 +42,7 @@ import { diagramBlocks, sharedBlocks, workflowBlocks, type DiagramManifest } fro
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const skillDir = resolve(repoRoot, 'skills', 'lolly');
 const mirrorDir = resolve(repoRoot, '.claude', 'skills', 'lolly');
+const pluginSkillDir = resolve(repoRoot, 'integrations', 'claude', 'lolly', 'skills', 'lolly');
 const publicCatalog = resolve(repoRoot, 'brands', 'lolly-start', 'catalog', 'tools', 'index.json');
 const communityDir = resolve(repoRoot, 'community');
 
@@ -243,29 +244,39 @@ for (const [rel, blocks] of Object.entries(edits)) {
   }
 }
 
-// 2) Mirror skills/lolly → .claude/skills/lolly, byte-for-byte.
+// 2) Mirror skills/lolly, byte-for-byte, to .claude/skills/lolly (so Claude Code
+//    loads the skill from any checkout) and to the Claude plugin's own folder
+//    (integrations/claude/lolly). The plugin leaves out evals/, which only this
+//    repository's tests read.
 const sourceFiles = walk(skillDir).sort();
-for (const rel of sourceFiles) {
-  const src = readFileSync(resolve(skillDir, rel), 'utf-8');
-  const dstPath = resolve(mirrorDir, rel);
-  const dst = existsSync(dstPath) ? readFileSync(dstPath, 'utf-8') : null;
-  if (dst !== src) {
-    drift = true;
-    report.push(`  mirror out of date: .claude/skills/lolly/${rel}`);
-    if (!check) {
-      mkdirSync(resolve(dstPath, '..'), { recursive: true });
-      writeFileSync(dstPath, src, 'utf-8');
+const mirrors = [
+  { dir: mirrorDir, files: sourceFiles },
+  { dir: pluginSkillDir, files: sourceFiles.filter((rel) => !rel.startsWith('evals/')) },
+];
+for (const mirror of mirrors) {
+  const label = relative(repoRoot, mirror.dir);
+  for (const rel of mirror.files) {
+    const src = readFileSync(resolve(skillDir, rel), 'utf-8');
+    const dstPath = resolve(mirror.dir, rel);
+    const dst = existsSync(dstPath) ? readFileSync(dstPath, 'utf-8') : null;
+    if (dst !== src) {
+      drift = true;
+      report.push(`  mirror out of date: ${label}/${rel}`);
+      if (!check) {
+        mkdirSync(resolve(dstPath, '..'), { recursive: true });
+        writeFileSync(dstPath, src, 'utf-8');
+      }
     }
   }
-}
-// Remove any mirror file whose source is gone.
-if (existsSync(mirrorDir)) {
-  const sourceSet = new Set(sourceFiles);
-  for (const rel of walk(mirrorDir)) {
-    if (!sourceSet.has(rel)) {
-      drift = true;
-      report.push(`  stale mirror file: .claude/skills/lolly/${rel}`);
-      if (!check) rmSync(resolve(mirrorDir, rel));
+  // Remove any mirror file whose source is gone.
+  if (existsSync(mirror.dir)) {
+    const sourceSet = new Set(mirror.files);
+    for (const rel of walk(mirror.dir)) {
+      if (!sourceSet.has(rel)) {
+        drift = true;
+        report.push(`  stale mirror file: ${label}/${rel}`);
+        if (!check) rmSync(resolve(mirror.dir, rel));
+      }
     }
   }
 }
