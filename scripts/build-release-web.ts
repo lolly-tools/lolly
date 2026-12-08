@@ -197,15 +197,15 @@ export async function main(): Promise<void> {
   if (parsed.platform && process.env.LOLLY_RELEASE_PLATFORM && process.env.LOLLY_RELEASE_PLATFORM !== parsed.platform) {
     throw new Error(`Release refused: --platform=${parsed.platform} disagrees with LOLLY_RELEASE_PLATFORM=${process.env.LOLLY_RELEASE_PLATFORM}.`);
   }
-  const baseEnv: NodeJS.ProcessEnv = parsed.platform ? { ...process.env, LOLLY_RELEASE_PLATFORM: parsed.platform } : process.env;
-  if (isQualificationBuild(baseEnv)) { qualificationMain(target, baseEnv); return; }
-  const scope = releaseGateScope(target, baseEnv);
-  assertWebGpuReleaseAllowed(ROOT, scope);
-  const phase = baseEnv.LOLLY_RELEASE_FRONTEND_PHASE ?? 'combined';
+  if (parsed.platform) process.env.LOLLY_RELEASE_PLATFORM = parsed.platform;
+  if (isQualificationBuild(process.env)) { qualificationMain(target, process.env); return; }
+  assertWebGpuReleaseAllowed(ROOT, releaseGateScope(target));
+  const scope = releaseGateScope(target);
+  const phase = process.env.LOLLY_RELEASE_FRONTEND_PHASE ?? 'combined';
   if (!['combined', 'build', 'verified-artifact'].includes(phase)) throw new Error('Unknown release frontend phase.');
-  validateReleaseEnvironment(baseEnv, phase === 'combined');
+  validateReleaseEnvironment(process.env, phase === 'combined');
   const env: NodeJS.ProcessEnv = {
-    ...baseEnv,
+    ...process.env,
     LOLLY_RELEASE_BUILD: '1',
     VITE_CATALOG_TRUST_MODE: 'verified',
     ...(scope === 'ios' ? { LOLLY_RELEASE_PLATFORM: 'ios', VITE_LOLLY_IOS_APP_STORE: '1' } : {}),
