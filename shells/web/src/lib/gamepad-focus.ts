@@ -85,6 +85,7 @@ const FLOATING_POPOVER_SELECTOR = [
   '.canvas-input-popover:not([hidden])',
   '.filter-popover:not([hidden])',
   '.spotlight-panel:not([hidden])',
+  '.launcher-folder-popover:not([hidden])',
   '.ctx-sheet:not([hidden])',
   '.color-picker-field:not(.color-field--inline) .color-popover:not([hidden])',
   '[role="menu"]:not([hidden]):not(.cat-edit-menu)',
@@ -1526,6 +1527,55 @@ export function initGamepadFocus(): void {
             repeatState.nextAt = now + (repeatState.steps > 5 ? REPEAT_FAST_MS : REPEAT_STEP_MS);
             osk.move(oskDir);
             pulseGamepadHaptic(pad, false);
+          }
+        } else if (repeatState.dir !== null) {
+          repeatState.dir = null;
+          repeatState.steps = 0;
+        }
+        continue;
+      }
+
+      // Launcher Carry Mode HUD intercept: D-pad moves carried slot, A drops, X groups, B cancels
+      const carryHud = document.querySelector<HTMLElement>('.launcher-carry-hud');
+      if (carryHud) {
+        if (justPressed(roles.confirm)) {
+          activateGamepadModality();
+          carryHud.querySelector<HTMLElement>('[data-carry-act="drop"]')?.click();
+          playSfx('select');
+          pulseGamepadHaptic(pad, true);
+          scheduleReticleSync(false);
+        } else if (justPressed(roles.back)) {
+          activateGamepadModality();
+          carryHud.querySelector<HTMLElement>('[data-carry-act="cancel"]')?.click();
+          playSfx('toggle');
+          pulseGamepadHaptic(pad, false);
+          scheduleReticleSync(false);
+        } else if (justPressed(roles.search)) {
+          activateGamepadModality();
+          carryHud.querySelector<HTMLElement>('[data-carry-act="group"]')?.click();
+          playSfx('select');
+          pulseGamepadHaptic(pad, true);
+          scheduleReticleSync(false);
+        }
+        const carryDir = readDirectionalInput(resolved);
+        if (carryDir) {
+          activateGamepadModality();
+          const stepCarry = (): void => {
+            const keyMap: Record<NavDir, string> = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: keyMap[carryDir], bubbles: true, cancelable: true }));
+            playSfx('navigate');
+            pulseGamepadHaptic(pad, false);
+            scheduleReticleSync(false);
+          };
+          if (repeatState.dir !== carryDir) {
+            repeatState.dir = carryDir;
+            repeatState.steps = 1;
+            repeatState.nextAt = now + REPEAT_INITIAL_MS;
+            stepCarry();
+          } else if (now >= repeatState.nextAt) {
+            repeatState.steps++;
+            repeatState.nextAt = now + (repeatState.steps > 5 ? REPEAT_FAST_MS : REPEAT_STEP_MS);
+            stepCarry();
           }
         } else if (repeatState.dir !== null) {
           repeatState.dir = null;
