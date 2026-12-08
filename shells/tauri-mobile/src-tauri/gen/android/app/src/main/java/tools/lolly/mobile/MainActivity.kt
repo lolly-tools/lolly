@@ -78,6 +78,7 @@ class MainActivity : TauriActivity() {
     // files it can prove live under our own export root - nothing else.
     webView.addJavascriptInterface(ShareBridge(), "LollyShare")
     webView.addJavascriptInterface(SurfacesBridge(), "LollySurfaces")
+    webView.addJavascriptInterface(LollyOsAiBridge(applicationContext), "LollyOsAi")
     // Pinch zoom for the whole app (WCAG 1.4.4, Resize text). Android's WebView pinches
     // only with its built-in zoom on, which wry leaves off; its on-screen +/- buttons
     // stay hidden. The canvas surfaces that pinch on their own set touch-action, so the
@@ -110,9 +111,28 @@ class MainActivity : TauriActivity() {
         @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
       }
     }
-    // Files only in v1 (EXTRA_TEXT-only shares ignored); content:// only - a file:// Uri
-    // from another app could point into our own private storage.
-    if (uri == null || uri.scheme != "content") return
+    // Provider-backed content:// streams take the file slot; text/plain shares
+    // carrying a lolly:// or https://lolly.tools link route to the deep-link slot.
+    // Raw file:// Uris from external apps are refused so nothing can point inside
+    // our private app storage.
+    if (uri == null) {
+      if (action == Intent.ACTION_SEND) {
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim() ?: return
+        val extracted = Regex("(?:lolly://|https://(?:www\\.)?lolly\\.tools/)[^\\s\"'<>\\\\]+")
+          .find(sharedText)
+          ?.value
+          ?: return
+        if (extracted.length <= MAX_LINK_CHARS) {
+          pendingLink = extracted
+          val wv = webView ?: return
+          runOnUiThread {
+            wv.evaluateJavascript("window.dispatchEvent(new Event('lolly-deep-link'))", null)
+          }
+        }
+      }
+      return
+    }
+    if (uri.scheme != "content") return
     stashInboundFile(uri, intent.type)
   }
 

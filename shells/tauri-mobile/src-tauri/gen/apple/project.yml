@@ -64,6 +64,7 @@ targets:
         # camera/mic access without the usage strings.
         NSCameraUsageDescription: "Lolly uses the camera for its photo, filter and recording tools. Everything stays on your device."
         NSMicrophoneUsageDescription: "Lolly uses the microphone for its voice and video recording tools. Everything stays on your device."
+        NSSpeechRecognitionUsageDescription: "Lolly uses on-device speech recognition for captions and voice tools when you grant permission. Audio never leaves your device."
         NSPhotoLibraryAddUsageDescription: "Lolly saves finished exports to your photo library only when you choose to."
         # DEV BUILDS ONLY reach a dev server over the LAN (`tauri ios dev` loads the
         # frontend from the Mac at http://<lan-ip>:5174). iOS gates any local-network
@@ -159,6 +160,13 @@ targets:
       # setup links frameworks explicitly (auto-linking is off), so AVAudioSession needs
       # AVFoundation named here or the link fails with undefined _AVAudioSession symbols.
       - sdk: AVFoundation.framework
+      - sdk: CoreImage.framework
+      - sdk: CoreVideo.framework
+      - sdk: ImageIO.framework
+      - sdk: Speech.framework
+      - sdk: Vision.framework
+      - sdk: FoundationModels.framework
+        weak: true
       - sdk: WidgetKit.framework
       - sdk: AppIntents.framework
       - target: LollyWidgets

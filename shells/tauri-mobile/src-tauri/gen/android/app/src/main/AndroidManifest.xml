@@ -36,6 +36,16 @@
                 <data android:host="lolly.tools" />
                 <data android:pathPrefix="/t/" />
                 <data android:path="/design" />
+                <data android:path="/batch" />
+                <data android:path="/verify" />
+                <data android:path="/valid" />
+                <data android:path="/start" />
+                <data android:path="/lab" />
+            </intent-filter>
+            <!-- Assistant and digital-assistant contextual launch intent filter. -->
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <!-- lolly:// (plans/174): the app's own routes under a scheme, for a link
                  from another app, a shortcut or a QR code that names a tool directly. No
@@ -53,6 +63,11 @@
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/tab-separated-values" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/vnd.lolly+zip" />
