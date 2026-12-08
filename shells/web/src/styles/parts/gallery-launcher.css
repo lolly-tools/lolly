@@ -31,8 +31,37 @@
   overflow: hidden;
 }
 
-.tool-masonry--utility .gtile--group .launcher-group-well {
-  aspect-ratio: 16 / 10;
+.tool-masonry--utility:not([data-browse-layout]) .gtile--group {
+  background: transparent;
+  box-shadow: none;
+  padding: var(--sp-4) var(--sp-3);
+}
+
+.tool-masonry--utility:not([data-browse-layout]) .gtile--group:hover {
+  box-shadow: none;
+}
+
+.tool-masonry--utility:not([data-browse-layout]) .gtile--group:is(:focus-visible, .is-selected) {
+  background: var(--ui-color-selection-surface);
+  box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover);
+}
+
+.tool-masonry--utility:not([data-browse-layout]) .gtile--group .launcher-group-well {
+  width: clamp(68px, 44cqi, 102px);
+  height: clamp(68px, 44cqi, 102px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: var(--sp-3);
+  border-radius: clamp(16px, 10.5cqi, 24px);
+}
+
+.tool-masonry--utility:not([data-browse-layout]) .gtile--group .launcher-group-cap {
+  justify-content: center;
+  padding-top: var(--sp-4);
+}
+
+.tool-masonry--utility:not([data-browse-layout]) .gtile--group .launcher-group-title {
+  flex: 0 1 auto;
 }
 
 .launcher-group-mosaic {

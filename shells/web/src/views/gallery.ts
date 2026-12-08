@@ -11,10 +11,8 @@
  * single-select filter pills, so any mix of flags just reflows the grid.
  *
  * Cards carry no per-card action buttons: every tile action (favourite, keep
- * offline, About, saved sessions, hide, copy link) lives in the right-click /
- * long-press context menu and in the selection toolbar (select a tile via its
- * bottom-left dot). The About dialog and the history dialog are those actions'
- * modals.
+ * offline, About, saved sessions, hide, copy link) lives in the context menu
+ * and in the selection toolbar.
  */
 
 import { routeParams as currentRouteParams, updateRouteParams } from '../lib/url-state.ts';
@@ -26,6 +24,7 @@ import { noteSessionOpen } from '../lib/open-intent.ts';
 import { t, tRaw, tn } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { icon } from '../lib/icons.ts';
+import { utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
 import { claimSearchBar, clearSearchBar, setSearchBarValue } from '../components/search-bar.ts';
 import { fold, tokenize, type SearchField } from '../lib/search/match.ts';
 import { toolSupport, capabilityLabel } from '../capabilities.ts';
@@ -778,7 +777,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     const iconHero = t.category === 'utility';
     const featured = t.featured ?? { blurb: t.description };
     return {
-      id: t.id, name: t.name, icon: t.icon, version: t.version, galleryPreview: !iconHero,
+      id: t.id, name: t.name, icon: iconHero ? utilityToolIcon(t.id, t.icon) : t.icon, version: t.version, galleryPreview: !iconHero,
       formats: coverFormats(t), status: t.status,
       examples: iconHero ? undefined : t.examples,
       // `featured.variants` is the pre-`examples` alias resolveExamples() still
@@ -803,7 +802,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       hiddenTools,
       (ref, order) => {
         const v = viewByRef(ref);
-        return v ? { id: ref, name: v.name, icon: icon(v.icon), href: v.href, featured: { blurb: v.description, order } } : null;
+        return v ? { id: ref, name: v.name, icon: utilityViewIcon(v.id, v.icon), href: v.href, featured: { blurb: v.description, order } } : null;
       },
       (t, order) => { const e = toFeaturedEntry(t); return { ...e, featured: { ...e.featured, order } }; },
     );
@@ -834,7 +833,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (opts.only === 'utility') {
       for (const v of utilityViews(speechOk)) {
         if (favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))) {
-          out.push({ id: viewFavKey(v.id), name: v.name, icon: icon(v.icon), href: v.href, featured: { blurb: v.description } });
+          out.push({ id: viewFavKey(v.id), name: v.name, icon: utilityViewIcon(v.id, v.icon), href: v.href, featured: { blurb: v.description } });
         }
       }
     }
@@ -2280,7 +2279,7 @@ function showViewInfoDialog(v: UtilityView): void {
   const content = `
     <div class="meta-dialog-body">
       <header class="meta-dialog-head">
-        <span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${icon(v.icon, { size: 24 })}</span>
+        <span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>
         <div>
           <h2 id="tool-info-title">${escape(v.name)}</h2>
           <p class="meta-dialog-sub">${escape(t('Utility'))} · ${escape(t('Built into the app'))}</p>
@@ -2434,7 +2433,7 @@ function showInfoDialog(tool: GalleryTool | undefined, host: GalleryHost, darkTh
   const content = `
     <div class="meta-dialog-body">
       <header class="meta-dialog-head">
-        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.icon}</span>` : ''}
+        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.category === 'utility' ? (utilityToolIcon(tool.id, tool.icon) ?? tool.icon) : tool.icon}</span>` : ''}
         <div>
           <h2 id="tool-info-title">${escape(tool.name)}</h2>
           <p class="meta-dialog-sub">${escape(t(catLabel(tool.category)))} · ${escape(t(statusLabel(tool.status) || ''))}</p>
@@ -2674,7 +2673,7 @@ function showHistoryDialog(tool: GalleryTool | undefined, entries: SavedEntry[],
   const content = `
     <div class="meta-dialog-body">
       <header class="meta-dialog-head">
-        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.icon}</span>` : ''}
+        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.category === 'utility' ? (utilityToolIcon(tool.id, tool.icon) ?? tool.icon) : tool.icon}</span>` : ''}
         <div>
           <h2 id="tool-history-title">${escape(tool.name)}</h2>
           <p class="meta-dialog-sub history-count">${countText(entries.length)}</p>
