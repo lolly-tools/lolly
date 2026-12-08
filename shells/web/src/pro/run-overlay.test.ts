@@ -21,9 +21,10 @@ import { JSDOM } from 'jsdom';
 const dom = new JSDOM('<!doctype html><html><body><div id="mount"></div></body></html>', {
   url: 'http://localhost/#/batch',
 });
-globalThis.window = dom.window as unknown as typeof globalThis.window;
-globalThis.document = dom.window.document;
-globalThis.HTMLElement = dom.window.HTMLElement;
+const globals: Record<string, unknown> = globalThis;
+globals.window = dom.window;
+globals.document = dom.window.document;
+globals.HTMLElement = dom.window.HTMLElement;
 
 const { runBatchWithProgress, isBatchRunActive } = await import('./run-overlay.ts');
 const { collectUnmade } = await import('./manifest.ts');
@@ -38,9 +39,9 @@ const rows = [
 const SRC = [1, 2, 3, 4];   // planBatch's mapping back to the grid
 
 const freshMount = (): HTMLElement => {
-  const el = dom.window.document.getElementById('mount')!;
+  const el = globalThis.document.getElementById('mount')!;
   el.innerHTML = '';
-  return el as unknown as HTMLElement;
+  return el;
 };
 
 const host = { log: () => {}, export: { download: () => {} } } as never;
@@ -125,4 +126,20 @@ test('a run with no mount still runs - the job toast is the surface, not a view'
   assert.equal(jobsSnapshot().find(j => j.id === job.id)!.progress!.done, 4);
   job.finish();
   assert.equal(isBatchRunActive(), false);
+});
+
+test('failed row entries expose clickable data-jump-row buttons that invoke onJumpToRow with the 1-based source row', async () => {
+  const mount = freshMount();
+  const jumped: number[] = [];
+  await runBatchWithProgress(host, rows, {
+    mount,
+    zipBaseName: 'batch',
+    srcIndex: SRC,
+    onJumpToRow: (rowNum) => jumped.push(rowNum),
+  });
+  const jumpButtons = [...mount.querySelectorAll<HTMLButtonElement>('[data-jump-row]')];
+  assert.equal(jumpButtons.length, 4);
+  assert.deepEqual(jumpButtons.map((b) => b.dataset.jumpRow), ['2', '3', '4', '5']);
+  jumpButtons[1]!.click();
+  assert.deepEqual(jumped, [3]);
 });

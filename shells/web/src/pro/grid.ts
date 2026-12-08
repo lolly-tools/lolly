@@ -69,7 +69,10 @@ interface GridCtx {
   unit?: Unit;
   dpi?: number;
   rowOffset?: number;
+  sourceIndices?: readonly number[];
   totalRows?: number;
+  unfilteredTotal?: number;
+  pageSize?: number;
   page?: number;
   pages?: number;
   collapsed?: Set<string>;
@@ -135,6 +138,7 @@ function headerCell(col: Column, widths: Record<string, number> | undefined): st
       ${action}
       <button type="button" class="pro-hide-col" data-collapse-col="${esc(col.key)}" aria-label="${esc(tRaw('Hide {name} column', { name: col.label }))}" title="${esc(tRaw('Hide {name} column', { name: col.label }))}">${icon('eyeOff')}</button>
     </div>
+    <span class="pro-col-resizer" data-col-resizer="${esc(col.key)}" aria-hidden="true"></span>
   </th>`;
 }
 
@@ -145,6 +149,7 @@ function exportHeaderCell(col: ExportCol, widths: Record<string, number> | undef
       <span class="pro-col-label">${esc(col.label)}</span>
       <button type="button" class="pro-hide-col" data-collapse-col="${esc(col.key)}" aria-label="${esc(tRaw('Hide {name} column', { name: col.label }))}" title="${esc(tRaw('Hide {name} column', { name: col.label }))}">${icon('eyeOff')}</button>
     </div>
+    <span class="pro-col-resizer" data-col-resizer="${esc(col.key)}" aria-hidden="true"></span>
   </th>`;
 }
 
@@ -164,7 +169,7 @@ function addRowsHtml(rows: GridRow[]): string {
   const fillDisabled = !(hasSource && hasEmpty);
   return `<div class="pro-addrow">
     <button type="button" class="btn btn--sm" data-add-rows="1" title="Add one row (⌘/Ctrl+Enter)">${t('Add row')}</button>
-    <button type="button" class="btn btn--sm" data-add-rows="5" title="Add five rows">${t('Add 5 rows')}</button>
+    <button type="button" class="btn btn--sm" data-add-rows="10" title="Add ten rows">${t('+10 rows')}</button>
     <button type="button" class="btn btn--sm pro-fill-last" data-fill-last${fillDisabled ? ' disabled' : ''}
       title="Copy the last row that has a template into every empty row below">${t('Fill empty rows')}</button>
   </div>`;
@@ -239,7 +244,12 @@ function dataCell(col: Column, row: GridRow, ctx: GridCtx): string {
     const hooks = `data-cell data-row="${esc(row.uid)}" data-col="${esc(col.key)}"`;
     // A token-linked value shows its resolved scalar; the cell carries the link (pro/token-links.ts).
     const link = isTokenValue(value) ? aliasPath(value.ref) ?? value.ref : null;
-    const cellAttrs = link ? `class="pro-cell pro-cell--linked" title="${esc(tRaw('Linked to design token {path}', { path: link }))}"` : 'class="pro-cell"';
+    const textPreview = !link && typeof value === 'string' && value.length > 0 ? value : '';
+    const cellAttrs = link
+      ? `class="pro-cell pro-cell--linked" title="${esc(tRaw('Linked to design token {path}', { path: link }))}"`
+      : textPreview
+        ? `class="pro-cell" title="${esc(textPreview)}"`
+        : 'class="pro-cell"';
     // The column label is the control's accessible name - the <th> above it is
     // visual context only. `boxed: false` keeps the cell's bare-control look
     // (pro.css strips border/background so the cell's own lines are the grid).
@@ -293,7 +303,7 @@ export function bodyRow(row: GridRow, columns: Column[], ctx: GridCtx, index = 0
     <span class="pro-template-format">${fmtSelect}</span>
     <button type="button" class="pro-template-select pro-template-trigger${fmtSelect ? ' has-fmt' : ''}" data-template-trigger data-row="${uid}"
       title="${tool ? `${esc(tool.name)} - click or press Enter to change` : 'Choose a template'}">
-      <span class="pro-template-name${tool ? '' : ' is-placeholder'}">${esc(tool?.name ?? 'Search templates…')}</span>
+      <span class="pro-template-name${tool ? '' : ' is-placeholder'}">${esc(tool?.name ?? t('Choose template…'))}</span>
     </button>
     <span class="pro-template-actions">${eyeBtn}</span>
   </td>`;
@@ -392,21 +402,30 @@ export function renderGridHtml(state: GridState, columns: Column[], ctx: GridCtx
   const head = `<thead><tr>
     <th class="pro-col-select" scope="col"><input type="checkbox" class="field-check" data-select-page aria-label="${t('Select all rows on this page')}"></th>
     <th class="pro-col-drag" aria-label="${t('Reorder rows')}"></th>
-    <th class="pro-col-template" data-col="__template" style="${widthStyle('__template', widths)}">Template</th>
+    <th class="pro-col-template" data-col="__template" style="${widthStyle('__template', widths)}">Template<span class="pro-col-resizer" data-col-resizer="__template" aria-hidden="true"></span></th>
     ${exportHead}
     ${columns.map(c => headerCell(c, widths)).join('') || '<th aria-hidden="true"></th>'}
     <th class="pro-col-actions"></th>
   </tr></thead>`;
 
-  const body = `<tbody>${state.rows.map((r, index) => bodyRow(r, columns, ctx, (ctx.rowOffset ?? 0) + index)).join('')}</tbody>`;
+  const body = `<tbody>${state.rows.map((r, index) => bodyRow(r, columns, ctx, ctx.sourceIndices?.[index] ?? ((ctx.rowOffset ?? 0) + index))).join('')}</tbody>`;
 
-  const emptyHint = !state.rows.some(row => row.toolId)
+  const emptyHint = !state.rows.some(row => row.toolId) && (ctx.unfilteredTotal ?? ctx.totalRows ?? state.rows.length) <= 1
     ? `<div class="pro-empty-hint"><span class="pro-empty-hint-icon">${icon('table')}</span><div><strong>${t('Start with a template or a CSV')}</strong><p>${t('Choose a template in the first row, then duplicate it or paste data from your spreadsheet. Select rows to edit or export them together.')}</p></div></div>`
     : '';
   const total = ctx.totalRows ?? state.rows.length;
+  const unfilteredTotal = ctx.unfilteredTotal ?? total;
+  const pageSize = ctx.pageSize ?? 50;
   const page = ctx.page ?? 0;
   const pages = ctx.pages ?? 1;
-  const pagination = `<div class="pro-grid-footer"><span>${total ? tRaw('Rows {from} to {to} of {total}', { from: (ctx.rowOffset ?? 0) + 1, to: (ctx.rowOffset ?? 0) + state.rows.length, total }) : t('No rows')}</span><div class="pro-pagination"${pages === 1 ? ' hidden' : ''}><button type="button" class="btn btn--sm" data-batch-page="previous"${page === 0 ? ' disabled' : ''}>${t('Previous')}</button><span>${tRaw('Page {page} of {pages}', { page: page + 1, pages })}</span><button type="button" class="btn btn--sm" data-batch-page="next"${page + 1 === pages ? ' disabled' : ''}>${t('Next')}</button></div></div>`;
+  const showPageSize = unfilteredTotal > 50;
+  const pageSizeHtml = showPageSize
+    ? `<label class="pro-pagesize-label">${t('Per page')} <select class="field-select field-select--auto field-select--sm" data-batch-page-size aria-label="${esc(t('Rows per page'))}">${[50, 100, 250].map(sz => `<option value="${sz}"${sz === pageSize ? ' selected' : ''}>${sz}</option>`).join('')}</select></label>`
+    : '';
+  const pageNavHtml = pages > 1
+    ? `<button type="button" class="btn btn--sm" data-batch-page="previous"${page === 0 ? ' disabled' : ''}>${t('Previous')}</button><span>${tRaw('Page {page} of {pages}', { page: page + 1, pages })}</span><button type="button" class="btn btn--sm" data-batch-page="next"${page + 1 === pages ? ' disabled' : ''}>${t('Next')}</button>`
+    : '';
+  const pagination = `<div class="pro-grid-footer"><span>${total ? tRaw('Rows {from} to {to} of {total}', { from: (ctx.rowOffset ?? 0) + 1, to: (ctx.rowOffset ?? 0) + state.rows.length, total }) : t('No rows')}</span><div class="pro-pagination"${!showPageSize && pages === 1 ? ' hidden' : ''}>${pageSizeHtml}${pageNavHtml}</div></div>`;
 
   const queued = state.rows.filter(r => r.toolId).length;
   return `<div class="pro-grid-scroll"><table class="pro-grid" style="min-width:${330 + EXPORT_COLS.filter(c => !collapsed.has(c.key)).reduce((width, c) => width + (widths[c.key] ?? COL_DEFAULTS[c.key] ?? DEFAULT_COL_W), 0) + columns.reduce((width, c) => width + (widths[c.key] ?? 150), 0)}px" role="grid" aria-label="${t('Batch rows')}" aria-multiselectable="true" aria-rowcount="${total + 1}">${head}${body}</table>${addRowsHtml(state.rows)}</div>${pagination}${columnsBarHtml(columns, hidden, queued, collapsedExport)}${emptyHint}`;

@@ -128,6 +128,8 @@ interface RunBatchProgressOpts<F = unknown> {
   marks?: string;
   onRendered?: () => void;
   onBatchRendered?: (files: BatchFile[]) => void;
+  /** Jump to a 1-based source row in the sheet when the user clicks a failed row log button. */
+  onJumpToRow?: (sourceRowNumber: number) => void;
   announce?: (msg: string) => void;
   /** AES-256 lock applied to any pdf/pdf-cmyk outputs in the batch. */
   strongPassword?: string;
@@ -237,7 +239,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     profile, bleed, marks, srcIndex, notes, retryOf, skippedFindings, runFindings,
     noteText = defaultNoteText as (note: F) => string,
     noteTone = defaultNoteTone as (note: F) => 'info' | 'warn',
-    onRendered, onBatchRendered, announce, strongPassword, zipLock, combinePdf = false,
+    onRendered, onBatchRendered, onJumpToRow, announce, strongPassword, zipLock, combinePdf = false,
   } = opts;
   // The batch slot. A caller whose job already covers row assembly and preflight hands
   // its handle in and keeps ownership of the terminal state; a bare call (the Retry
@@ -321,6 +323,14 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   const chartMount = mount.querySelector<HTMLElement>('.pro-timechart-mount')!;
   const logEl = mount.querySelector<HTMLElement>('.pro-log')!;
   const cancelBtn = mount.querySelector<HTMLButtonElement>('#pro-cancel')!;
+  if (onJumpToRow) {
+    logEl.addEventListener('click', (ev) => {
+      const jumpBtn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-jump-row]');
+      if (!jumpBtn) return;
+      const rowNum = Number(jumpBtn.dataset.jumpRow);
+      if (Number.isFinite(rowNum) && rowNum >= 1) onJumpToRow(rowNum);
+    });
+  }
   if (skipNote) logEl.insertAdjacentHTML('beforeend', skipNote);
   const draw = (head: string) => { headEl.innerHTML = head; };
   const appendLog = (li: string) => logEl.insertAdjacentHTML('beforeend', li);
@@ -421,6 +431,12 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         <span class="pro-tc-val">${esc(fmtDuration(t.ms))}</span>
       </li>`;
     }).join('');
+    if ( sorted.length > 8 ) {
+      return `<details class="pro-timechart pro-timechart-details">
+        <summary class="pro-tc-head">Per-row render times (${sorted.length})<span class="pro-tc-sub">${esc(fmtDuration(totalMs))} total</span></summary>
+        <ol class="pro-tc-list">${rows}</ol>
+      </details>`;
+    }
     return `<div class="pro-timechart">
       <div class="pro-tc-head">Render times<span class="pro-tc-sub">${sorted.length} asset${sorted.length === 1 ? '' : 's'} · ${esc(fmtDuration(totalMs))} total</span></div>
       <ol class="pro-tc-list">${rows}</ol>
@@ -462,6 +478,18 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     // with nothing running.
     if (isCancelled()) { onRendered?.(); return settle({ files: [], results: [], cancelled: true }); }
 
+    const renderStartedAt = performance.now();
+    const formatEtaSuffix = (completed: number): string => {
+      if (total < 5 || completed < 2 || completed >= total) return '';
+      const elapsedMs = Math.max(1, performance.now() - renderStartedAt);
+      const avgMs = elapsedMs / completed;
+      const remSec = Math.max(1, Math.round(((total - completed) * avgMs) / 1000));
+      const etaLabel = remSec < 60
+        ? `~${remSec}s left`
+        : `~${Math.floor(remSec / 60)}m ${remSec % 60}s left`;
+      return ` <span class="pro-progress-eta">${esc(etaLabel)}</span>`;
+    };
+
     const { files, results } = await runBatch<F>(rows, host, {
       // Combine-as-one renders rows UNLOCKED: an R6-locked member can't be
       // page-copied. The merged document (or a fallback's members) is locked below.
@@ -469,7 +497,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       profile, bleed, marks, notes,
       isCancelled,
       onProgress: (p) => {
-        if (p.status === 'rendering') { draw(`<strong>Rendering ${done + 1} / ${total}…</strong>`); return; }
+        if (p.status === 'rendering') { draw(`<strong>Rendering ${done + 1} / ${total}…</strong>${formatEtaSuffix(done)}`); return; }
         // A cancel renders NOTHING - counting it as done over-reported "Rendered n / total"
         // by one and over-filled the bar on every cancelled run.
         if (p.status === 'cancelled') { appendLog(`<li class="pro-log-skip">Cancelled</li>`); draw(`<strong>Rendered ${done} / ${total}</strong>`); return; }
@@ -487,10 +515,14 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         // the zip manifest.
         else if (p.status === 'error') {
           const first = linesOf(p.notes)[0];
-          appendLog(`<li class="pro-log-err">✕ row ${srcRow(p.index)} ${esc(rowLabel(p.row))}: ${esc(p.error)}${first ? ` - ${esc(first)}` : ''} <span class="pro-log-queue">[queued ${p.index + 1}/${p.total}]</span></li>`);
+          const rowNum = srcRow(p.index);
+          const rowLead = onJumpToRow
+            ? `<button type="button" class="pro-log-jump" data-jump-row="${rowNum}">✕ row ${rowNum}</button>`
+            : `✕ row ${rowNum}`;
+          appendLog(`<li class="pro-log-err">${rowLead} ${esc(rowLabel(p.row))}: ${esc(p.error)}${first ? ` - ${esc(first)}` : ''} <span class="pro-log-queue">[queued ${p.index + 1}/${p.total}]</span></li>`);
         }
         done++;
-        draw(`<strong>Rendered ${done} / ${total}</strong>`);
+        draw(`<strong>Rendered ${done} / ${total}</strong>${formatEtaSuffix(done)}`);
         // Advance the progress bar (a real fill, not just the head text count).
         const pct = total ? Math.round((done / total) * 100) : 0;
         barFill.style.width = `${pct}%`;
