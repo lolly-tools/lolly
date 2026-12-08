@@ -43,7 +43,7 @@
 
 .tool-masonry--utility:not([data-browse-layout]) .gtile--group:is(:focus-visible, .is-selected) {
   background: var(--ui-color-selection-surface);
-  box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover);
+  box-shadow: var(--ui-effect-selection-ring), var(--ui-elevation-card);
 }
 
 .tool-masonry--utility:not([data-browse-layout]) .gtile--group .launcher-group-well {

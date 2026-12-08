@@ -2061,11 +2061,11 @@ svg.util-icon .util-icon-base-fill { fill: var(--util-icon-base); stroke: none; 
 }
 :is(.tool-masonry:not([data-browse-layout]), .launcher-folder-grid) .gtile--utility:is(.is-selected, [aria-selected="true"]) {
   background: var(--ui-color-selection-surface);
-  box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover);
+  box-shadow: var(--ui-effect-selection-ring), var(--ui-elevation-card);
 }
 :is(.tool-masonry:not([data-browse-layout]), .launcher-folder-grid) .gtile--utility:not(.is-selected, [aria-selected="true"]):has(a.gtile-name:focus-visible) {
   background: var(--ui-color-surface-muted);
-  box-shadow: var(--object-shadow-hover);
+  box-shadow: var(--ui-elevation-card);
 }
 .gtile--utility .gtile-body {
   display: flex;

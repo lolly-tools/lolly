@@ -58,16 +58,17 @@ test('every utility view renders a two-colour primary and secondary SVG', () => 
   assert.doesNotMatch(fallback, /class="util-icon"/, 'unmapped view falls back to standard icon registry');
 });
 
+const MOCK_SVG = '<svg width="24" height="24"><circle cx="12" cy="12" r="6"/></svg>';
+
 test('every utility tool renders a two-colour branded SVG while leaving non-mapped tools untouched', () => {
   for (const id of UTILITY_TOOL_IDS) {
-    const svg = utilityToolIcon(id, '<svg viewBox="0 0 24 24"></svg>')!;
+    const svg = utilityToolIcon(id, MOCK_SVG)!;
     assert.ok(svg, `${id} returns SVG markup`);
     assert.match(svg, /class="util-icon"/, `${id} carries .util-icon`);
     assert.match(svg, /<g class="util-icon-base">.+<\/g>/, `${id} has primary base paths`);
     assert.match(svg, /<g class="util-icon-accent">.+<\/g>/, `${id} has secondary accent paths`);
   }
-  const passthrough = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>';
-  assert.equal(utilityToolIcon('custom-sideloaded-utility', passthrough), passthrough);
+  assert.equal(utilityToolIcon('custom-sideloaded-utility', MOCK_SVG), MOCK_SVG);
   assert.equal(utilityToolIcon('custom-sideloaded-utility', undefined), undefined);
 });
 
