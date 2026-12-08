@@ -388,6 +388,21 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* iPhone and iPad paint a grey flash over whatever a tap lands on. Folds, rows, links and
+   anything that announces it can expand already answer a tap with their own motion, so the
+   flash only adds a second, unrelated signal. */
+summary,
+a,
+label,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[aria-expanded],
+[aria-controls],
+[tabindex] {
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Quick, springy press state. Transform-only so it composites on the GPU and
    can't reflow the layout. */
 .color-trigger:active,

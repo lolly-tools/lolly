@@ -58,6 +58,7 @@
  * Run its tests:  node --import ./tests/css-stub.mjs --test shells/web/src/views/design-navigator.test.ts
  */
 import { mergeLayerOrder, mountLayerGroups } from './design-layer-groups.ts';
+import { fallAway, settleClose } from '../lib/panel-exit.ts';
 import { oncePerFrame, ownWrites } from './design-column-sync.ts';
 import type { Box, BoxFieldConfig } from './free-canvas-math.ts';
 import { framesAreSequenced, num, renumberFrameOrder } from './free-canvas-math.ts';
@@ -2006,7 +2007,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     if (want === open) return;
     open = want;
     closeMenu();
-    applyOpenState();
+    // Beside the canvas, a column that closes falls away like the sheets do.
+    if (!open && el.parentElement?.classList.contains('tool-stage')
+      && (el.parentElement as HTMLElement).dataset.designLayout === 'compact') fallAway(el);
+    settleClose(el, open, applyOpenState);
     listSig = '\u0000';
     render();
     opts.onOpenChange?.(open);

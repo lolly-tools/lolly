@@ -1,4 +1,5 @@
 import { closeButton } from '../lib/close-button.ts';
+import { settleClose } from '../lib/panel-exit.ts';
 import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { segHtml as panelSegHtml, syncSeg, wireSeg } from '../lib/seg.ts';
 import { webSectionRows } from './design-web-section.ts';
@@ -2543,8 +2544,11 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   // ── open / close ────────────────────────────────────────────────────────────
 
   function paintOpen(): void {
-    el.classList.toggle('is-closed', !open);
-    el.hidden = !open;
+    // Inside the phone panel the contents stay until the panel has finished shrinking.
+    settleClose(el, open, () => {
+      el.classList.toggle('is-closed', !open);
+      el.hidden = !open;
+    });
     // Always 0. Reported once, and only on a change, so a host that pushes column widths
     // hears "this one reserves nothing" instead of nothing at all.
     if (lastWidth !== 0) { lastWidth = 0; opts.onWidthChange?.(0); }
