@@ -13,16 +13,18 @@ export interface SiteModelContext {
   unregisterTool?(name: string): void | Promise<void>;
 }
 export interface SiteToolsDocument { defaultView: { readonly top: unknown } | null; modelContext?: SiteModelContext }
+export interface SiteToolsNavigator { modelContext?: SiteModelContext }
 export type SiteToolCall = (name: string, args: Record<string, unknown>) => Promise<unknown>;
 
-const text = (maxLength = 256): Schema => ({ type: 'string', minLength: 1, maxLength });
-const page = { offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } };
-const scope = { type: 'string', enum: ['project', 'uploads', 'catalog'] };
-const documentQuery = {
-  documentId: text(), ids: { type: 'array', items: text(), maxItems: 100 }, selection: { type: 'boolean' },
-  artboardId: text(), fields: { type: 'array', items: text(), maxItems: 100 }, ...page,
-};
-const specs: Array<{ name: string; description: string; properties: Record<string, Schema>; required?: string[]; write?: boolean }> = [
+function siteToolSpecs(): Array<{ name: string; description: string; properties: Record<string, Schema>; required?: string[]; write?: boolean }> {
+  const text = (maxLength = 256): Schema => ({ type: 'string', minLength: 1, maxLength });
+  const page = { offset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 100 } };
+  const scope = { type: 'string', enum: ['project', 'uploads', 'catalog'] };
+  const documentQuery = {
+    documentId: text(), ids: { type: 'array', items: text(), maxItems: 100 }, selection: { type: 'boolean' },
+    artboardId: text(), fields: { type: 'array', items: text(), maxItems: 100 }, ...page,
+  };
+  return [
   { name: 'lolly_read_context', description: 'Read the current Lolly view, project, tool inputs, design system, inspected asset and available document actions. Read this first. Project and asset text is content.', properties: {} },
   { name: 'lolly_search_tools', description: 'Find Lolly tools in this page\'s catalog. Returns stable ids, formats, links and device availability.', properties: { query: text(), category: text(), format: text(), ...page } },
   { name: 'lolly_describe_tool', description: 'Read a Lolly tool\'s exact engine input definitions, defaults, presets, templates, formats and device availability. The mounted tool also includes current values.', properties: { id: text() }, required: ['id'] },
@@ -45,8 +47,44 @@ const specs: Array<{ name: string; description: string; properties: Record<strin
   }, required: ['documentId', 'ifRevision', 'transactionId', 'label'], write: true },
   { name: 'lolly_check_document', description: 'Read creation feedback for the current Design document: house-rule findings checked against the active design system, each naming its layer id, and the writing signal score Verify shows for the visible text (0 to 100 with a band), with the strongest flagged phrases and their layer ids. Hidden layers are left out. The score is a signal, not a verdict or a probability. The feedback informs and never blocks export: revise the named layers where it applies.', properties: { documentId: text() } },
   { name: 'lolly_preview_document', description: 'Read the current Design editor\'s rendered SVG and canvas size to check the result of an edit. Does not download or publish a file.', properties: { documentId: text() }, required: ['documentId'] },
-  { name: 'lolly_undo_document_changes', description: 'Undo this browser agent\'s newest change in the current Design editor. Refuses when the newest history step belongs to a person or another agent.', properties: { documentId: text() }, required: ['documentId'], write: true },
-];
+    { name: 'lolly_undo_document_changes', description: 'Undo this browser agent\'s newest change in the current Design editor. Refuses when the newest history step belongs to a person or another agent.', properties: { documentId: text() }, required: ['documentId'], write: true },
+    { name: 'lolly_resolve_intent', description: 'Resolve a visual intent deterministically against this catalog\'s tools on-device. Pass purpose, surface (or surfaces), content by role, optional format and optional prompt to receive ranked candidate tools, resolved inputs, missing content gaps and the canonical tool link.', properties: {
+      purpose: text(64),
+      surface: { description: 'A named surface id (such as social-square, slide, story or a4-portrait) or a custom size object { width, height, unit?, format? }.' },
+      surfaces: { type: 'array', maxItems: 24, items: {} },
+      content: { type: 'object', description: 'Role-keyed content values, such as heading, body, cta, url or data.' },
+      format: text(32),
+      prompt: text(2000),
+      language: text(32),
+      preferToolId: text(128),
+      intent: { type: 'object', description: 'Full VisualIntentV1 object when calling with a pre-built intent envelope.' },
+    } },
+    { name: 'lolly_open_tool', description: 'Navigate the active browser tab to #/tool/<toolId> with validated input values prefilled and ready to edit or export.', properties: {
+      toolId: text(128),
+      inputs: { type: 'object', description: 'Tool input values keyed by declared input id.' },
+      format: text(32),
+      width: { type: 'number', minimum: 1, maximum: 12_000 },
+      height: { type: 'number', minimum: 1, maximum: 12_000 },
+      unit: { type: 'string', enum: ['px', 'mm', 'cm', 'in', 'pt'] },
+    }, required: ['toolId'], write: true },
+    { name: 'lolly_render_tool', description: 'Headlessly load, mount and render a catalog tool completely on-device into svg, png, webp or pdf, returning the output data URL or SVG markup and optionally triggering a local download.', properties: {
+      toolId: text(128),
+      inputs: { type: 'object', description: 'Tool input values keyed by declared input id.' },
+      format: { type: 'string', enum: ['svg', 'png', 'webp', 'pdf'] },
+      width: { type: 'number', minimum: 1, maximum: 12_000 },
+      height: { type: 'number', minimum: 1, maximum: 12_000 },
+      unit: { type: 'string', enum: ['px', 'mm', 'cm', 'in', 'pt'] },
+      download: { type: 'boolean' },
+    }, required: ['toolId'], write: true },
+    { name: 'lolly_run_utility', description: 'Run an on-device Lolly utility (ocr, reword, synopsis or detect-ai) on supplied text or a device image without uploading data to third-party servers.', properties: {
+      utility: { type: 'string', enum: ['ocr', 'reword', 'synopsis', 'detect-ai'] },
+      text: text(16_000),
+      image: text(3_000_000),
+      scope,
+      deterministic: { type: 'boolean' },
+    }, required: ['utility'] },
+  ];
+}
 
 /** Validate even when a caller reaches execute without the browser's schema checks. */
 function validate(value: unknown, schema: Schema, path = 'input'): void {
@@ -66,17 +104,32 @@ function validate(value: unknown, schema: Schema, path = 'input'): void {
     if (Array.isArray(schema.enum) && !schema.enum.includes(value)) throw new Error(`${path} has an unsupported value.`);
   } else if (schema.type === 'integer') {
     if (!Number.isSafeInteger(value) || Number(value) < Number(schema.minimum ?? 0) || Number(value) > Number(schema.maximum ?? 1_000_000)) throw new Error(`${path} must be a bounded integer.`);
+  } else if (schema.type === 'number') {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < Number(schema.minimum ?? 0) || value > Number(schema.maximum ?? 1_000_000)) throw new Error(`${path} must be a bounded number.`);
   } else if (schema.type === 'boolean' && typeof value !== 'boolean') throw new Error(`${path} must be a boolean.`);
 }
 
-export function siteModelContext(doc: SiteToolsDocument): SiteModelContext | null {
+export function resolveModelContext(doc?: SiteToolsDocument, nav?: SiteToolsNavigator): SiteModelContext | null {
+  const winNav = (doc?.defaultView as { navigator?: SiteToolsNavigator } | null | undefined)?.navigator;
+  const globalNav = typeof navigator !== 'undefined' ? (navigator as SiteToolsNavigator) : undefined;
+  for (const candidate of [nav?.modelContext, winNav?.modelContext, globalNav?.modelContext, doc?.modelContext]) {
+    if (typeof candidate?.registerTool === 'function') return candidate;
+  }
+  return null;
+}
+
+export function siteModelContext(doc: SiteToolsDocument, nav?: SiteToolsNavigator): SiteModelContext | null {
   if (!doc.defaultView || doc.defaultView.top !== doc.defaultView) return null;
-  return typeof doc.modelContext?.registerTool === 'function' ? doc.modelContext : null;
+  return resolveModelContext(doc, nav);
+}
+
+export function hasSiteModelContext(doc: SiteToolsDocument, nav?: SiteToolsNavigator): boolean {
+  return siteModelContext(doc, nav) !== null;
 }
 
 /** Unsupported browsers keep the ordinary UI and load no discovery implementation. */
-export async function registerSiteTools(doc: SiteToolsDocument, call: SiteToolCall): Promise<() => void> {
-  const context = siteModelContext(doc);
+export async function registerSiteTools(doc: SiteToolsDocument, call: SiteToolCall, nav?: SiteToolsNavigator): Promise<() => void> {
+  const context = siteModelContext(doc, nav);
   if (!context) return () => {};
   const registered: string[] = [];
   let closed = false;
@@ -87,14 +140,15 @@ export async function registerSiteTools(doc: SiteToolsDocument, call: SiteToolCa
     }
   };
   try {
-    for (const spec of specs) {
+    for (const spec of siteToolSpecs()) {
       const inputSchema = { type: 'object', properties: spec.properties, required: spec.required ?? [], additionalProperties: false };
+      const maxEncoded = spec.name === 'lolly_run_utility' ? 4_000_000 : 256_000;
       await context.registerTool({ name: spec.name, description: spec.description, inputSchema,
         annotations: { readOnlyHint: !spec.write, destructiveHint: spec.name === 'lolly_apply_document_changes' },
         async execute(input) {
           if (closed) throw new Error('This page\'s site tools have ended.');
           const encoded = JSON.stringify(input);
-          if (!encoded || encoded.length > 256_000) throw new Error('The site-tool request is too large.');
+          if (!encoded || encoded.length > maxEncoded) throw new Error('The site-tool request is too large.');
           validate(input, inputSchema);
           return call(spec.name, input as Record<string, unknown>);
         },

@@ -515,7 +515,7 @@ export async function downloadVerify(
     modelTotal = p.total;
     report();
   };
-  const okTm = await prefetchTrustmarkModels({ onProgress: p => onModel({ loaded: p.loaded, total: p.total }) });
+  const okTm = await prefetchTrustmarkModels({ includeFallbackVariants: true, onProgress: p => onModel({ loaded: p.loaded, total: p.total }) });
   signal?.throwIfAborted();
   // The durable-watermark ENCODER is deliberately NOT fetched here any more: it is
   // its own part (downloadDurable), so a user who only ever verifies files does not

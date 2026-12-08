@@ -30,6 +30,7 @@ import {
 import {
   activateMask, composeCutout, finishMatteAlpha, packNchwNormalized, planLetterbox, type LetterboxPlan,
 } from '@lolly-tools/node-shell/ml/matte-math';
+import { tryOsFastMatteFrame } from './os-ai-fastpath.ts';
 
 type OrtModule = typeof import('onnxruntime-web');
 type InferenceSession = Awaited<ReturnType<OrtModule['InferenceSession']['create']>>;
@@ -258,6 +259,13 @@ export function postprocessMatte(rawMask: ArrayLike<number>, pre: MattePre): Mat
  *  heavyweight - see shells/tauri-desktop/bridge-overrides/matte.ts. */
 export async function runMatte(frame: MatteFrame, opts: MatteOpts, ctx: MatteRunCtx): Promise<MatteFrame> {
   ctx.checkAbort();
+  if (!(opts as { deterministic?: boolean }).deterministic) {
+    const fast = await tryOsFastMatteFrame(frame, opts);
+    if (fast) {
+      ctx.onProgress?.({ phase: 'inference', fraction: 1 });
+      return fast;
+    }
+  }
   // A saved project or a `?model=` link can still name a RETIRED model (the roster
   // narrows; ids do not). Resolving before the lookup is what turns that into a
   // slightly-different matte plus a console line, instead of a TypeError on

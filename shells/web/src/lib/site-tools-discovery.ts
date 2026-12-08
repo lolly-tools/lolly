@@ -12,6 +12,7 @@ import { siteToolSources } from './site-tools-context.ts';
 import { readSiteProject, type SiteProject } from './site-tools-projects.ts';
 import { siteAsset, siteCatalogAssets, siteData, siteInputs, siteMatches, sitePage } from './site-tools-data.ts';
 import { registerSiteTools, type SiteToolCall } from './site-tools.ts';
+import { executeSiteActionTool, SITE_ACTION_TOOL_NAMES } from './site-tools-actions.ts';
 import { siteCreationFeedback, withApplyFeedback } from './site-tools-feedback.ts';
 
 const documentMethods: Record<string, string> = {
@@ -44,7 +45,9 @@ export function createSiteToolCall(host: HostV1): SiteToolCall {
       const assets = await siteCatalogAssets(host); current(); return { assets };
     };
     let result: unknown;
-    if (documentMethods[name]) {
+    if (SITE_ACTION_TOOL_NAMES.has(name)) {
+      result = await executeSiteActionTool(name, sources.tool?.host ?? host, args, current);
+    } else if (documentMethods[name]) {
       if (!sources.editor) throw new Error('Open a Design document to use document actions.');
       // An applied change answers with creation feedback for the layers it touched: guidance, never a refusal.
       const applying = name === 'lolly_apply_document_changes';
@@ -113,8 +116,8 @@ export function createSiteToolCall(host: HostV1): SiteToolCall {
       } else throw new Error('Unknown Lolly site tool.');
     }
     current();
-    // SVG previews and document rows use the live protocol's own bounded response contract.
-    return documentMethods[name] ? result : siteData(result);
+    // SVG previews, on-device tool renders and document rows use their own bounded response contract.
+    return documentMethods[name] || name === 'lolly_render_tool' ? result : siteData(result);
   };
 }
 

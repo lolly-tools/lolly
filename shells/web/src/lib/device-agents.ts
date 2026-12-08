@@ -42,7 +42,8 @@ export interface DeviceAgent {
 }
 
 /** Who receives a request for each engine that can run, for the first-use notice. */
-export const ENGINE_VENDORS: Readonly<Record<string, string>> = { claude: 'Anthropic', codex: 'OpenAI' };
+export const ENGINE_VENDORS: Readonly<Record<string, string>> = { claude: 'Anthropic', codex: 'OpenAI', gemini: 'Google' };
+export const LOCAL_MODEL_IDS: ReadonlySet<string> = new Set(['ollama', 'lm-studio-server']);
 
 const KINDS: readonly DeviceAgentKind[] = ['cli', 'app', 'local-model'];
 const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.slice(0, max) : '');
@@ -63,8 +64,8 @@ export function parseDetected(value: unknown): DeviceAgent[] {
       label: text(row.label, 80) || id,
       path: text(row.path, 1024),
       version: typeof row.version === 'string' ? row.version.slice(0, 40) : null,
-      // Only a CLI with a vendor on record can run, whatever the app said.
-      runnable: row.runnable === true && kind === 'cli' && Object.hasOwn(ENGINE_VENDORS, id),
+      // Only a CLI with a vendor on record or an allowlisted loopback model server can run.
+      runnable: row.runnable === true && ((kind === 'cli' && Object.hasOwn(ENGINE_VENDORS, id)) || (kind === 'local-model' && LOCAL_MODEL_IDS.has(id))),
       ...(typeof row.note === 'string' ? { note: row.note.slice(0, 32) } : {}),
       ...(Array.isArray(row.models) ? { models: row.models.filter((m): m is string => typeof m === 'string').slice(0, 50).map(m => m.slice(0, 80)) } : {}),
     });

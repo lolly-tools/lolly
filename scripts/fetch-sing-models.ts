@@ -34,11 +34,12 @@
  *
  * Usage:
  *   node scripts/fetch-sing-models.ts
+ *   node scripts/fetch-sing-models.ts --allow-unverified-provenance
  *   node scripts/fetch-sing-models.ts --refresh-pins
  */
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -138,10 +139,61 @@ wav2vec2/vocab.json
 `;
 
 const sha256File = (path: string): Promise<string> =>
-  new Promise((resolve, reject) => {
+  new Promise((resolveHash, reject) => {
     const h = createHash('sha256');
-    createReadStream(path).on('data', (c) => h.update(c)).on('error', reject).on('end', () => resolve(h.digest('hex')));
+    createReadStream(path).on('data', (c) => h.update(c)).on('error', reject).on('end', () => resolveHash(h.digest('hex')));
   });
+
+export const SING_PROVENANCE_GATE_CODE = 'sing.provenance-gated' as const;
+export const SING_UNLICENSED_WEIGHTS_GATED = true;
+export const SING_UNVERIFIED_PROVENANCE_FILES: readonly string[] = Object.freeze([
+  'rondocode/vec-768.onnx',
+  'rondocode/gen_barbara.onnx',
+  'rondocode/gen_kizuna.onnx',
+  'rondocode/gen_rise.onnx',
+]);
+const GATED_SET = new Set(SING_UNVERIFIED_PROVENANCE_FILES);
+
+export const SING_PERMISSIVE_REPLACEMENTS: readonly string[] = Object.freeze([
+  'Apache-2.0 or MIT speech encoder weights (such as fairseq HuBERT base or an Apache-2.0 clean-room encoder) in place of rondocode/vec-768.onnx.',
+  'Permissively licensed voice checkpoints under Apache-2.0, MIT or CC-BY-4.0, or Supertonic-3 voice styles under OpenRAIL-M, in place of rondocode/gen_barbara.onnx, rondocode/gen_kizuna.onnx and rondocode/gen_rise.onnx.',
+]);
+
+export interface SingFetchGateDiagnostic {
+  readonly code: typeof SING_PROVENANCE_GATE_CODE;
+  readonly file: string;
+  readonly message: string;
+  readonly replacements: readonly string[];
+}
+
+export interface SingFetchPlan {
+  readonly allowUnverifiedProvenance: boolean;
+  readonly refreshPins: boolean;
+  readonly staged: ReadonlyArray<[string, string]>;
+  readonly gated: readonly SingFetchGateDiagnostic[];
+}
+
+export function planSingModelFetch(argv: readonly string[]): SingFetchPlan {
+  const allowUnverifiedProvenance = argv.includes('--allow-unverified-provenance');
+  const refreshPins = argv.includes('--refresh-pins');
+  const staged: Array<[string, string]> = [];
+  const gated: SingFetchGateDiagnostic[] = [];
+  for (const [rel, url] of FILES) {
+    if (SING_UNLICENSED_WEIGHTS_GATED && !allowUnverifiedProvenance && GATED_SET.has(rel)) {
+      gated.push({
+        code: SING_PROVENANCE_GATE_CODE,
+        file: rel,
+        message:
+          `[${SING_PROVENANCE_GATE_CODE}] Skipping "${rel}": upstream states no licence and no training provenance. ` +
+          'Pass --allow-unverified-provenance only for isolated local research, or substitute permissive Apache-2.0 / MIT / OpenRAIL-M weights.',
+        replacements: SING_PERMISSIVE_REPLACEMENTS,
+      });
+    } else {
+      staged.push([rel, url]);
+    }
+  }
+  return { allowUnverifiedProvenance, refreshPins, staged, gated };
+}
 
 async function fetchTo(url: string, dest: string): Promise<string> {
   const res = await fetch(url, { redirect: 'follow' });
@@ -155,34 +207,47 @@ async function fetchTo(url: string, dest: string): Promise<string> {
   return h.digest('hex');
 }
 
-const refresh = process.argv.includes('--refresh-pins');
-const printed: string[] = [];
-let failed = 0;
-for (const [rel, url] of FILES) {
-  const dest = join(OUT, rel);
-  const pin = PINS[rel];
-  if (!refresh && pin && existsSync(dest) && (await sha256File(dest)) === pin) {
-    console.log(`ok (cached) ${rel}`);
-    continue;
+async function main(argv: readonly string[]): Promise<void> {
+  const plan = planSingModelFetch(argv);
+  if (plan.gated.length > 0) {
+    for (const diag of plan.gated) {
+      console.warn(diag.message);
+    }
+    console.warn(`Permissive replacement guidance:\n  - ${SING_PERMISSIVE_REPLACEMENTS.join('\n  - ')}`);
   }
-  process.stdout.write(`fetch ${rel} ... `);
-  try {
-    const got = await fetchTo(url, dest);
-    if (!refresh && !pin) throw new Error(`no pin for ${rel}; run with --refresh-pins after checking the source`);
-    if (!refresh && got !== pin) throw new Error(`hash mismatch for ${rel}: got ${got}, pinned ${pin}`);
-    renameSync(`${dest}.part`, dest);
-    console.log('ok');
-    printed.push(`  '${rel}': '${got}',`);
-  } catch (e) {
-    rmSync(`${dest}.part`, { force: true });
-    console.log('FAILED');
-    console.error(`  ${e instanceof Error ? e.message : String(e)}`);
-    failed++;
+  const printed: string[] = [];
+  let failed = 0;
+  for (const [rel, url] of plan.staged) {
+    const dest = join(OUT, rel);
+    const pin = PINS[rel];
+    if (!plan.refreshPins && pin && existsSync(dest) && (await sha256File(dest)) === pin) {
+      console.log(`ok (cached) ${rel}`);
+      continue;
+    }
+    process.stdout.write(`fetch ${rel} ... `);
+    try {
+      const got = await fetchTo(url, dest);
+      if (!plan.refreshPins && !pin) throw new Error(`no pin for ${rel}; run with --refresh-pins after checking the source`);
+      if (!plan.refreshPins && got !== pin) throw new Error(`hash mismatch for ${rel}: got ${got}, pinned ${pin}`);
+      renameSync(`${dest}.part`, dest);
+      console.log('ok');
+      printed.push(`  '${rel}': '${got}',`);
+    } catch (e) {
+      rmSync(`${dest}.part`, { force: true });
+      console.log('FAILED');
+      console.error(`  ${e instanceof Error ? e.message : String(e)}`);
+      failed++;
+    }
+  }
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, 'CREDITS.txt'), CREDITS);
+  if (plan.refreshPins) console.log(`\nPINS:\n${printed.join('\n')}`);
+  if (failed) {
+    console.error(`${failed} file(s) failed; nothing unverified was kept. Re-run to resume.`);
+    process.exit(1);
   }
 }
-writeFileSync(join(OUT, 'CREDITS.txt'), CREDITS);
-if (refresh) console.log(`\nPINS:\n${printed.join('\n')}`);
-if (failed) {
-  console.error(`${failed} file(s) failed; nothing unverified was kept. Re-run to resume.`);
-  process.exit(1);
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  void main(process.argv.slice(2));
 }
