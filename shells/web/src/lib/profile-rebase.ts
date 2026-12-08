@@ -37,6 +37,13 @@
  * with `current` and `next`.
  */
 
+import {
+  normalizeLauncherLayout,
+  type LauncherGroupV1,
+  type LauncherSlotV1,
+  type ToolLauncherLayoutV1,
+} from './launcher-store.ts';
+
 type Rec = Record<string, unknown>;
 
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -194,10 +201,188 @@ function mergeList(base: unknown, current: unknown, next: unknown, keyOf: KeyOf,
 const mergeFolder: Conflict = (base, current, next) =>
   mergeRecord(base, current, next, key => (key === 'items' ? (b, c, n) => mergeList(b, c, n, byRef, takeWriter) : takeWriter));
 
+const LAUNCHER_FIELDS: readonly string[] = ['toolLauncher', 'utilityLauncher'];
+
+const byLauncherSlot: KeyOf = (v) => {
+  if (!isRec(v)) return null;
+  if (v.kind === 'item' && typeof v.ref === 'string' && v.ref.trim()) return `item:${v.ref.trim()}`;
+  if (v.kind === 'group' && typeof v.id === 'string' && v.id.trim()) return `group:${v.id.trim()}`;
+  return null;
+};
+
+type LauncherPlacement = `group:${string}` | 'top';
+
+function launcherPlacements(layout: ToolLauncherLayoutV1): Map<string, LauncherPlacement> {
+  const out = new Map<string, LauncherPlacement>();
+  for (const g of layout.groups) {
+    for (const ref of g.items) {
+      if (!out.has(ref)) out.set(ref, `group:${g.id}`);
+    }
+  }
+  for (const slot of layout.order) {
+    if (slot.kind === 'item' && !out.has(slot.ref)) out.set(slot.ref, 'top');
+  }
+  return out;
+}
+
+const mergeLauncherGroup: Conflict = (base, current, next) =>
+  mergeRecord(base, current, next, (key) =>
+    key === 'items' ? (b, c, n) => mergeList(b, c, n, byValue, takeWriter) : takeWriter,
+  );
+
+/**
+ * Combine two concurrent edits to a launcher layout (`toolLauncher` or `utilityLauncher`)
+ * while enforcing single-membership across all groups and top-level slots.
+ */
+const mergeLauncher: Conflict = (base, current, next) => {
+  if (!isRec(current) || !isRec(next)) return next;
+  const b = normalizeLauncherLayout(base);
+  const c = normalizeLauncherLayout(current);
+  const n = normalizeLauncherLayout(next);
+
+  const mergedGroupsRaw = listOf(
+    pick(b.groups, c.groups, n.groups, (gb, gc, gn) =>
+      mergeList(gb, gc, gn, byId, mergeLauncherGroup),
+    ),
+  );
+  const mergedOrderRaw = listOf(
+    pick(b.order, c.order, n.order, (ob, oc, on) =>
+      mergeList(ob, oc, on, byLauncherSlot, takeWriter),
+    ),
+  );
+
+  const inBase = launcherPlacements(b);
+  const inCurrent = launcherPlacements(c);
+  const inNext = launcherPlacements(n);
+  const multiInBase = new Set(b.groups.filter((g) => g.items.length >= 2).map((g) => g.id));
+
+  const candidateGroups: LauncherGroupV1[] = [];
+  const liveGroupIds = new Set<string>();
+  for (const raw of mergedGroupsRaw) {
+    if (!isRec(raw) || typeof raw.id !== 'string' || !raw.id.trim() || liveGroupIds.has(raw.id)) {
+      continue;
+    }
+    const id = raw.id.trim();
+    liveGroupIds.add(id);
+    const items = listOf(raw.items).filter(
+      (x): x is string => typeof x === 'string' && x.trim().length > 0,
+    );
+    const group: LauncherGroupV1 = {
+      id,
+      name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : 'Folder',
+      items,
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '1970-01-01T00:00:00.000Z',
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '1970-01-01T00:00:00.000Z',
+    };
+    if (typeof raw.color === 'string' && raw.color.trim()) group.color = raw.color.trim();
+    if (typeof raw.emoji === 'string' && raw.emoji.trim()) group.emoji = raw.emoji.trim();
+    candidateGroups.push(group);
+  }
+
+  const allRefs = new Set<string>([...inCurrent.keys(), ...inNext.keys()]);
+  for (const g of candidateGroups) for (const ref of g.items) allRefs.add(ref);
+  for (const s of mergedOrderRaw) {
+    if (isRec(s) && s.kind === 'item' && typeof s.ref === 'string' && s.ref.trim()) {
+      allRefs.add(s.ref.trim());
+    }
+  }
+
+  const winner = new Map<string, LauncherPlacement>();
+  for (const ref of allRefs) {
+    const pBase = inBase.get(ref) ?? null;
+    const pCur = inCurrent.get(ref) ?? null;
+    const pNxt = inNext.get(ref) ?? null;
+    const chosen = pNxt !== pBase ? pNxt : pCur;
+    if (chosen === null) continue;
+    if (chosen.startsWith('group:')) {
+      const gid = chosen.slice(6);
+      winner.set(ref, liveGroupIds.has(gid) ? chosen : 'top');
+    } else {
+      winner.set(ref, 'top');
+    }
+  }
+
+  const dissolvedToRefs = new Map<string, string[]>();
+  const survivingGroups: LauncherGroupV1[] = [];
+  for (const g of candidateGroups) {
+    const targetTag: LauncherPlacement = `group:${g.id}`;
+    const seen = new Set<string>();
+    const items: string[] = [];
+    for (const ref of g.items) {
+      if (winner.get(ref) === targetTag && !seen.has(ref)) {
+        seen.add(ref);
+        items.push(ref);
+      }
+    }
+    for (const [ref, place] of winner) {
+      if (place === targetTag && !seen.has(ref)) {
+        seen.add(ref);
+        items.push(ref);
+      }
+    }
+    if (items.length === 0) {
+      dissolvedToRefs.set(g.id, []);
+      continue;
+    }
+    if (items.length === 1 && multiInBase.has(g.id)) {
+      const lone = items[0]!;
+      dissolvedToRefs.set(g.id, [lone]);
+      winner.set(lone, 'top');
+      continue;
+    }
+    survivingGroups.push({ ...g, items });
+  }
+
+  const survivingGroupIds = new Set(survivingGroups.map((g) => g.id));
+  const order: LauncherSlotV1[] = [];
+  const emittedTopRefs = new Set<string>();
+  const emittedGroups = new Set<string>();
+
+  for (const s of mergedOrderRaw) {
+    if (!isRec(s)) continue;
+    if (s.kind === 'group' && typeof s.id === 'string') {
+      const id = s.id.trim();
+      if (dissolvedToRefs.has(id)) {
+        for (const ref of dissolvedToRefs.get(id) ?? []) {
+          if (winner.get(ref) === 'top' && !emittedTopRefs.has(ref)) {
+            emittedTopRefs.add(ref);
+            order.push({ kind: 'item', ref });
+          }
+        }
+      } else if (survivingGroupIds.has(id) && !emittedGroups.has(id)) {
+        emittedGroups.add(id);
+        order.push({ kind: 'group', id });
+      }
+    } else if (s.kind === 'item' && typeof s.ref === 'string') {
+      const ref = s.ref.trim();
+      if (winner.get(ref) === 'top' && !emittedTopRefs.has(ref)) {
+        emittedTopRefs.add(ref);
+        order.push({ kind: 'item', ref });
+      }
+    }
+  }
+
+  for (const [ref, place] of winner) {
+    if (place === 'top' && !emittedTopRefs.has(ref)) {
+      emittedTopRefs.add(ref);
+      order.push({ kind: 'item', ref });
+    }
+  }
+  for (const g of survivingGroups) {
+    if (!emittedGroups.has(g.id)) {
+      emittedGroups.add(g.id);
+      order.push({ kind: 'group', id: g.id });
+    }
+  }
+
+  return normalizeLauncherLayout({ order, groups: survivingGroups });
+};
+
 /** How a top-level field that both sides changed is combined. */
 function fieldConflict(key: string): Conflict {
   if (key === 'trash') return (b, c, n) => mergeList(b, c, n, byTrashEvent, takeWriter);
   if (key === 'folders') return (b, c, n) => mergeList(b, c, n, byId, mergeFolder);
+  if (LAUNCHER_FIELDS.includes(key)) return mergeLauncher;
   if (ID_LIST_FIELDS.includes(key)) return (b, c, n) => mergeList(b, c, n, byValue, takeWriter);
   if (RECORD_LIST_FIELDS.includes(key)) return (b, c, n) => mergeList(b, c, n, byId, takeWriter);
   if (MAP_FIELDS.includes(key)) return (b, c, n) => mergeRecord(b, c, n, () => takeWriter);
