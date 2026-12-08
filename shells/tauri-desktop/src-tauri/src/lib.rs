@@ -30,6 +30,7 @@ mod reword;
 mod remote_fetch;
 mod root_export;
 mod site_fetch;
+mod spotlight;
 
 /// Native entry (called from `main.rs`, and the mobile entry point). Reads argv
 /// and dispatches to either the GUI or a headless CLI render.
@@ -161,6 +162,9 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             updates::updater_arm,
             updates::updater_finish,
             menu::set_menu_data,
+            // System Spotlight (plans/321 M3): the page lists what a person can open.
+            spotlight::spotlight_index,
+            spotlight::spotlight_clear,
             // The macOS unified title bar's drag and double-click (plans/321 M1):
             // one verb the page may ask for, instead of a window permission.
             native_frame::desktop_titlebar,
@@ -246,6 +250,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             // The Dock icon's menu (plans/321 M1). Its rows arrive with the
             // frontend's first set_menu_data push.
             native_frame::install_dock_menu(&handle);
+            spotlight::install(&handle);
             updates::install_native_quit_guard(&handle);
             if !search_provider {
                 hid_gamepad::start(&handle);

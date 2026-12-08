@@ -181,6 +181,16 @@ pub fn deliver_open_file(app: &AppHandle, path: PathBuf) {
     events.push_path("openFile", path);
 }
 
+/// Open one of the app's own hash routes in the main window: a chosen system
+/// search result (src/spotlight.rs). The page checks the route again.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub fn navigate(app: &AppHandle, route: String) {
+    if let Some(events) = app.try_state::<DesktopEvents>() {
+        events.push("navigate", route);
+    }
+    focus_main(app);
+}
+
 pub fn focus_main(app: &AppHandle) {
     ensure_tray(app);
     if let Some(win) = app.webview_windows().values().next() {

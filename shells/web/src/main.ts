@@ -1454,6 +1454,10 @@ async function boot(): Promise<void> {
   if ('__TAURI_INTERNALS__' in window) {
     void import('./lib/app-menu.ts').then(m =>
       m.initAppMenu(host as unknown as Parameters<typeof m.initAppMenu>[0]));
+    // The system search (macOS Spotlight): tools, saved documents and folders
+    // by name. A shell without the command rejects the call, which is swallowed.
+    void import('./lib/system-search.ts').then(m =>
+      m.initSystemSearch(host as unknown as Parameters<typeof m.initSystemSearch>[0]));
     // macOS unified title bar: the top band moves the window (plans/321 M1).
     // A no-op unless the shell stamped html[data-native-titlebar="mac"].
     if (document.documentElement.dataset.nativeTitlebar === 'mac') {
