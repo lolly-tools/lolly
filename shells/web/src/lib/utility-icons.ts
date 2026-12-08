@@ -11,7 +11,14 @@
  * Both custom properties resolve dynamically from the active theme, colourway,
  * design system, and high-contrast mode in gallery.css.
  */
-import { icon, twoToneIcon, type IconName, type IconOpts, type TwoToneSpec } from './icons.ts';
+import { icon, type IconName, type IconOpts } from './icons.ts';
+
+interface TwoToneSpec {
+  readonly base: readonly string[];
+  readonly accent: readonly string[];
+  /** Draw the accent group first so a base corner or rim sits cleanly over the join. */
+  readonly accentBehind?: boolean;
+}
 
 const VIEW_SPECS: Readonly<Record<string, TwoToneSpec>> = {
   music: {
@@ -266,14 +273,23 @@ const TOOL_SPECS: Readonly<Record<string, TwoToneSpec>> = {
   },
 };
 
+function renderTwoToneSvg(spec: TwoToneSpec, opts?: Pick<IconOpts, 'size' | 'className'>): string {
+  const sizeAttr = opts?.size ? ` width="${opts.size}" height="${opts.size}"` : '';
+  const cls = opts?.className ? `util-icon ${opts.className}` : 'util-icon';
+  const baseGroup = `<g class="util-icon-base">${spec.base.join('')}</g>`;
+  const accentGroup = `<g class="util-icon-accent">${spec.accent.join('')}</g>`;
+  const inner = spec.accentBehind ? `${accentGroup}${baseGroup}` : `${baseGroup}${accentGroup}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg"${sizeAttr} viewBox="0 0 24 24" class="${cls}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+
 /** Render a two-colour branded SVG for a utility view card, falling back to `icon(fallback)`. */
 export function utilityViewIcon(viewId: string, fallback: IconName, opts?: IconOpts): string {
   const spec = Object.hasOwn(VIEW_SPECS, viewId) ? VIEW_SPECS[viewId] : undefined;
-  return spec ? twoToneIcon(spec, opts) : icon(fallback, opts);
+  return spec ? renderTwoToneSvg(spec, opts) : icon(fallback, opts);
 }
 
 /** Render a two-colour branded SVG for a utility tool when mapped, or its raw `iconSvg`. */
 export function utilityToolIcon(toolId: string, iconSvg: string | undefined, opts?: Pick<IconOpts, 'size' | 'className'>): string | undefined {
   const spec = Object.hasOwn(TOOL_SPECS, toolId) ? TOOL_SPECS[toolId] : undefined;
-  return spec ? twoToneIcon(spec, opts) : iconSvg;
+  return spec ? renderTwoToneSvg(spec, opts) : iconSvg;
 }

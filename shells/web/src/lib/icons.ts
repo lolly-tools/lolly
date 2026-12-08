@@ -480,14 +480,14 @@ export function hasIcon(name: string): name is IconName {
   return Object.hasOwn(PATHS, name);
 }
 
-export interface TwoToneSpec {
-  readonly base: readonly string[];
-  readonly accent: readonly string[];
-  /** Draw the accent group first so a base corner or rim sits cleanly over the join. */
-  readonly accentBehind?: boolean;
-}
-
-function wrapSvg(inner: string, opts: IconOpts = {}): string {
+/**
+ * Build a 24×24 `<svg>` string for a registered glyph. Returns `''` for an
+ * unregistered name (callers that need a fallback glyph should check
+ * `hasIcon()` first, or use `??`/`||` against another `icon()` call).
+ */
+export function icon(name: IconName, opts: IconOpts = {}): string {
+  const paths = PATHS[name];
+  if (!paths) return '';
   const { size, className, strokeWidth = 2, filled = false } = opts;
   const attrs = [
     'viewBox="0 0 24 24"',
@@ -505,25 +505,5 @@ function wrapSvg(inner: string, opts: IconOpts = {}): string {
     className ? `class="${className}"` : '',
     'aria-hidden="true"',
   ].filter(Boolean).join(' ');
-  return `<svg ${attrs}>${inner}</svg>`;
-}
-
-/**
- * Build a 24×24 `<svg>` string for a registered glyph. Returns `''` for an
- * unregistered name (callers that need a fallback glyph should check
- * `hasIcon()` first, or use `??`/`||` against another `icon()` call).
- */
-export function icon(name: IconName, opts: IconOpts = {}): string {
-  const paths = PATHS[name];
-  if (!paths) return '';
-  return wrapSvg(paths, opts);
-}
-
-/** Build a two-colour 24×24 `<svg>` string partitioned into `.util-icon-base` and `.util-icon-accent`. */
-export function twoToneIcon(spec: TwoToneSpec, opts: Pick<IconOpts, 'size' | 'className' | 'strokeWidth'> = {}): string {
-  const baseGroup = `<g class="util-icon-base">${spec.base.join('')}</g>`;
-  const accentGroup = `<g class="util-icon-accent">${spec.accent.join('')}</g>`;
-  const inner = spec.accentBehind ? `${accentGroup}${baseGroup}` : `${baseGroup}${accentGroup}`;
-  const className = opts.className ? `util-icon ${opts.className}` : 'util-icon';
-  return wrapSvg(inner, { size: opts.size, className, strokeWidth: opts.strokeWidth ?? 1.75 });
+  return `<svg ${attrs}>${paths}</svg>`;
 }
