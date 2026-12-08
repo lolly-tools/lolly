@@ -34,7 +34,8 @@ import { tokenize } from '../lib/search/match.ts';
 import { buildFolderHaystack, matchesHaystack } from '../lib/search/projects-source.ts';
 import { mountInviteLinkControl } from '../components/invite-link-control.ts';
 import { projectInviteLinks } from './project-invite-links.ts';
-import { showProjectInviteLink } from './project-sharing.ts';
+import { showProjectInviteLink, canManageSharedProject, convertSharedProjectToLocalWithConfirm, deleteSharedProjectWithConfirm } from './project-sharing.ts';
+import type { FolderHost } from '../folders.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
 import { openNewFileDialog } from '../lib/project-text-file.ts';
 import { mountProjectAgentsPanel } from './project-agents-panel.ts';
@@ -182,6 +183,17 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
       if (!current()) return;
       if (got.ok) void load(); else notice.textContent = tRaw('Could not rename this project. Refresh and try again.');
     })(); }, false, 'pen'));
+    if (canManageSharedProject(projectRole)) {
+      actions.append(button(tRaw('Convert to local only'), () => { void (async () => {
+        const res = await convertSharedProjectToLocalWithConfirm(opts.host as HostV1 & FolderHost, project, () => current() && my === ticket);
+        if (!current()) return;
+        if (res.ok) window.location.hash = res.folderId ? `#/p/${encodeURIComponent(res.folderId)}` : '#/p';
+      })(); }, false, 'download'));
+      actions.append(button(tRaw('Delete project'), () => { void (async () => {
+        const ok = await deleteSharedProjectWithConfirm(opts.host as HostV1 & FolderHost, project, () => current() && my === ticket);
+        if (ok && current()) window.location.hash = '#/p';
+      })(); }, false, 'trash'));
+    }
     actions.append(button(tRaw('Refresh'), () => { void load(); }, false, 'refresh')); head.append(actions);
     const tabs = node('nav', undefined, 'team-project-tabs'); tabs.setAttribute('aria-label', tRaw('Shared project'));
     const addTab = (label: string, tab: string) => {
