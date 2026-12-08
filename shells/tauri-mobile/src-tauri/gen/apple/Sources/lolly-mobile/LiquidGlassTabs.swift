@@ -1479,6 +1479,7 @@ private func lockViewportZoom(on webView: WKWebView) {
 
 @MainActor
 private func ensureCoordinator(for webView: WKWebView) -> LollyLiquidGlassCoordinator? {
+    LollyOsAiBridge.shared.attach(to: webView)
     lockViewportZoom(on: webView)
     guard let host = webView.superview else { return nil }
     if let existing = globalCoordinator {

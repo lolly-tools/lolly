@@ -6,7 +6,9 @@ import {
   detectOsAiCapabilities,
   probeTauriOsAiCapabilities,
   resetOsAiFastpathCacheForTest,
+  tryOsFastIntent,
   tryOsFastMatte,
+  tryOsFastMatteFrame,
   tryOsFastOcr,
   tryOsFastReword,
   tryOsFastRouteIntent,
@@ -233,4 +235,123 @@ test('Tauri os_ai_capabilities probe caches capabilities and managed AI policy b
   g.__LOLLY_OS_AI__ = { reword: async () => ['Allowed'] };
   aiPolicy.apply({ version: 1, enabled: true, capabilities: ['speech'], maxAgeSeconds: 60 });
   assert.equal(await tryOsFastReword('Blocked by policy'), null);
+});
+
+test('Tauri IPC fallback invokes os_ai_reword, os_ai_summarize, os_ai_route_intent, os_ai_ocr and os_ai_matte on macOS', async () => {
+  const invoked: Array<{ cmd: string; args: Record<string, unknown> | undefined }> = [];
+  const alphaMask = Buffer.from([255, 0]).toString('base64');
+  const pngOut = Buffer.from([137, 80, 78, 71]).toString('base64');
+
+  g.__TAURI_INTERNALS__ = {
+    invoke: async (cmd: string, args?: Record<string, unknown>) => {
+      invoked.push({ cmd, args });
+      switch (cmd) {
+        case 'os_ai_capabilities':
+          return { platform: 'apple', reword: true, summarize: true, routeIntent: true, matte: true, ocr: true };
+        case 'os_ai_reword':
+          return [`Mac rewrite (${String(args?.count)}): ${String(args?.text)}`];
+        case 'os_ai_summarize':
+          return `Mac summary: ${String(args?.text)}`;
+        case 'os_ai_route_intent':
+          return JSON.stringify({ purpose: 'present', surface: 'deck-16x9' });
+        case 'os_ai_ocr':
+          return {
+            text: 'macOS Vision OCR',
+            lang: 'en',
+            lines: [
+              {
+                text: 'macOS Vision OCR',
+                confidence: 0.98,
+                box: { x: 12, y: 18, width: 140, height: 24 },
+              },
+            ],
+          };
+        case 'os_ai_matte':
+          return typeof args?.width === 'number' ? alphaMask : pngOut;
+        default:
+          return null;
+      }
+    },
+  };
+
+  // Auto-probes os_ai_capabilities once on the first fast-path call when not pre-probed.
+  assert.deepEqual(await tryOsFastReword('Polish headline', { count: 2 }), ['Mac rewrite (2): Polish headline']);
+  assert.deepEqual(await tryOsFastReword('Long briefing note', { task: 'summarize' }), [
+    'Mac summary: Long briefing note',
+  ]);
+  assert.deepEqual(await tryOsFastRouteIntent('Build a keynote deck', { type: 'object' }), {
+    purpose: 'present',
+    surface: 'deck-16x9',
+  });
+  assert.deepEqual(await tryOsFastIntent('Build a keynote deck', { type: 'object' }), {
+    purpose: 'present',
+    surface: 'deck-16x9',
+  });
+
+  const frame = { width: 2, height: 1, data: new Uint8ClampedArray([12, 34, 56, 255, 90, 80, 70, 255]) };
+  const ocr = await tryOsFastOcr(frame, { singleLine: true, lang: 'en-US' });
+  assert.equal(ocr?.text, 'macOS Vision OCR');
+  assert.deepEqual(ocr?.lines[0]?.box, { x: 12, y: 18, w: 140, h: 24 });
+
+  const matteFrame = await tryOsFastMatteFrame(frame, { maxEdge: 1024 });
+  assert.ok(matteFrame);
+  assert.deepEqual([...matteFrame.data], [12, 34, 56, 255, 90, 80, 70, 0]);
+
+  const matteBytes = await tryOsFastMatte(new Uint8Array([1, 2, 3, 4]));
+  assert.ok(matteBytes instanceof Uint8Array);
+  assert.deepEqual([...matteBytes], [137, 80, 78, 71]);
+
+  // Capabilities probe ran only once across all fast-path calls.
+  assert.equal(invoked.filter((entry) => entry.cmd === 'os_ai_capabilities').length, 1);
+
+  // Deterministic bypass skips Tauri IPC completely.
+  const countBeforeDet = invoked.length;
+  assert.equal(await tryOsFastReword('Polish headline', { deterministic: true }), null);
+  assert.equal(await tryOsFastRouteIntent('Deck', { type: 'object' }, { deterministic: true }), null);
+  assert.equal(await tryOsFastOcr(frame, { deterministic: true }), null);
+  assert.equal(await tryOsFastMatte(frame, { deterministic: true }), null);
+  assert.equal(invoked.length, countBeforeDet);
+
+  // Managed AI policy blocks disallowed Tauri commands before IPC runs.
+  aiPolicy.apply({ version: 1, enabled: true, capabilities: ['ocr'], maxAgeSeconds: 60 });
+  const countBeforePolicy = invoked.length;
+  assert.equal(await tryOsFastReword('Blocked rewrite'), null);
+  assert.equal(await tryOsFastRouteIntent('Blocked intent', { type: 'object' }), null);
+  assert.equal(await tryOsFastMatte(frame), null);
+  assert.equal(invoked.length, countBeforePolicy);
+  assert.equal((await tryOsFastOcr(frame))?.text, 'macOS Vision OCR');
+});
+
+test('Tauri IPC error fallback and non-Apple platform stubs degrade cleanly without throwing', async () => {
+  let calls = 0;
+  g.__TAURI_INTERNALS__ = {
+    invoke: async (cmd: string) => {
+      calls++;
+      if (cmd === 'os_ai_capabilities') {
+        return { platform: 'apple', reword: true, summarize: true, routeIntent: true, matte: true, ocr: true };
+      }
+      throw new Error(`native failure in ${cmd}`);
+    },
+  };
+
+  assert.equal(await tryOsFastReword('Graceful fallback'), null);
+  assert.equal(await tryOsFastReword('Graceful summary', { task: 'summarize' }), null);
+  assert.equal(await tryOsFastRouteIntent('Graceful route', { type: 'object' }), null);
+  assert.equal(await tryOsFastOcr(new Uint8Array([9, 8, 7])), null);
+  assert.equal(await tryOsFastMatte(new Uint8Array([9, 8, 7])), null);
+  assert.equal(calls, 6);
+
+  // Linux/Windows desktop stub returning platform: 'none' never invokes os_ai_* commands.
+  resetOsAiFastpathCacheForTest();
+  const nonMacCalls: string[] = [];
+  g.__TAURI_INTERNALS__ = {
+    invoke: async (cmd: string) => {
+      nonMacCalls.push(cmd);
+      return { platform: 'none', reword: false, summarize: false, routeIntent: false, matte: false, ocr: false };
+    },
+  };
+  assert.equal(await tryOsFastOcr(new Uint8Array([1, 2, 3])), null);
+  assert.equal(await tryOsFastMatte(new Uint8Array([1, 2, 3])), null);
+  assert.deepEqual(nonMacCalls, ['os_ai_capabilities']);
+  assert.equal(detectOsAiCapabilities().platform, 'none');
 });

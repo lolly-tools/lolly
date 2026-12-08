@@ -45,7 +45,7 @@ export interface OsFastRewordOpts extends OsFastOpts {
   tone?: 'as-is' | 'more-formal' | 'more-casual';
 }
 
-export type OsFastOcrOpts = OcrOpts & OsFastOpts;
+export type OsFastOcrOpts = OcrOpts & OsFastOpts & { lang?: string };
 export type OsFastMatteOpts = MatteOpts & OsFastOpts;
 export type OsImageInput = Uint8Array | Uint8ClampedArray | ArrayBuffer | OcrFrame | MatteFrame;
 
@@ -64,7 +64,7 @@ export interface AndroidOsAiBridge {
   reword?(text: string, count?: number): Promise<string | string[] | null> | string | string[] | null;
   summarize?(text: string): Promise<string | string[] | null> | string | string[] | null;
   routeIntent?(prompt: string, schemaJson: string): Promise<string | Record<string, unknown> | null> | string | Record<string, unknown> | null;
-  ocr?(imageBase64OrBytes: string | Uint8Array): Promise<unknown> | unknown;
+  ocr?(imageBase64OrBytes: string | Uint8Array, width?: number, height?: number): Promise<unknown> | unknown;
   matte?(imageBase64OrBytes: string | Uint8Array, width?: number, height?: number): Promise<unknown> | unknown;
 }
 
@@ -133,16 +133,22 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const globals = (): OsAiGlobals => globalThis as typeof globalThis & OsAiGlobals;
 
 let cachedTauriCaps: OsAiCapabilities | null = null;
+let pendingTauriProbe: Promise<OsAiCapabilities | null> | null = null;
+let tauriProbeAttempted = false;
 
 /** Optional async Tauri probe (`os_ai_capabilities`), cached once settled for sync callers. */
 export async function probeTauriOsAiCapabilities(): Promise<OsAiCapabilities | null> {
   const tauri = globals().__TAURI_INTERNALS__;
   if (!tauri || typeof tauri.invoke !== 'function') return null;
+  tauriProbeAttempted = true;
   try {
     const raw = await tauri.invoke('os_ai_capabilities');
     if (!isRecord(raw)) return null;
     const platform: OsAiPlatform =
-      raw.platform === 'apple' || raw.platform === 'android-aicore' || raw.platform === 'chrome-builtin'
+      raw.platform === 'apple' ||
+      raw.platform === 'android-aicore' ||
+      raw.platform === 'chrome-builtin' ||
+      raw.platform === 'none'
         ? raw.platform
         : 'apple';
     const resolved: OsAiCapabilities = {
@@ -160,8 +166,26 @@ export async function probeTauriOsAiCapabilities(): Promise<OsAiCapabilities | n
   }
 }
 
+async function resolveTauriOsAi(): Promise<{ tauri: TauriInternals; caps: OsAiCapabilities } | null> {
+  const tauri = globals().__TAURI_INTERNALS__;
+  if (typeof tauri?.invoke !== 'function') return null;
+  let caps = cachedTauriCaps;
+  if (!caps && !tauriProbeAttempted) {
+    if (!pendingTauriProbe) {
+      pendingTauriProbe = probeTauriOsAiCapabilities().finally(() => {
+        pendingTauriProbe = null;
+      });
+    }
+    caps = await pendingTauriProbe;
+  }
+  if (caps?.platform !== 'apple') return null;
+  return { tauri, caps };
+}
+
 export function resetOsAiFastpathCacheForTest(): void {
   cachedTauriCaps = null;
+  pendingTauriProbe = null;
+  tauriProbeAttempted = false;
 }
 
 function readAndroidCaps(bridge: AndroidOsAiBridge): Partial<Omit<OsAiCapabilities, 'platform'>> | null {
@@ -360,8 +384,18 @@ function normalizeOcrResult(raw: unknown): OcrResult | null {
       ? {
           x: typeof entry.box.x === 'number' ? entry.box.x : 0,
           y: typeof entry.box.y === 'number' ? entry.box.y : 0,
-          w: typeof entry.box.w === 'number' ? entry.box.w : 0,
-          h: typeof entry.box.h === 'number' ? entry.box.h : 0,
+          w:
+            typeof entry.box.w === 'number'
+              ? entry.box.w
+              : typeof entry.box.width === 'number'
+                ? entry.box.width
+                : 0,
+          h:
+            typeof entry.box.h === 'number'
+              ? entry.box.h
+              : typeof entry.box.height === 'number'
+                ? entry.box.height
+                : 0,
         }
       : { x: 0, y: 0, w: 0, h: 0 };
     const confidence = typeof entry.confidence === 'number' ? entry.confidence : 1;
@@ -429,6 +463,9 @@ function normalizeMatteResult(raw: unknown, sourceFrame: MatteFrame | null): Mat
         return { width: w, height: h, data: new Uint8ClampedArray(decoded) };
       }
     }
+    if (Array.isArray(value.data) && value.data.length === w * h * 4) {
+      return { width: w, height: h, data: Uint8ClampedArray.from(value.data.map((n) => (typeof n === 'number' ? n : 0))) };
+    }
   }
   return null;
 }
@@ -467,6 +504,28 @@ export async function tryOsFastReword(text: string, opts: OsFastRewordOpts = {})
       if (list) return list;
     } catch {
       // Fall through cleanly on any bridge error.
+    }
+  }
+
+  const desktop = await resolveTauriOsAi();
+  if (desktop) {
+    try {
+      const raw = wantSummarize
+        ? desktop.caps.summarize
+          ? await desktop.tauri.invoke('os_ai_summarize', { text })
+          : null
+        : desktop.caps.reword
+          ? await desktop.tauri.invoke('os_ai_reword', {
+              text,
+              count,
+              system: REWORD_SYSTEM_PROMPT,
+              tone: opts.tone ?? 'as-is',
+            })
+          : null;
+      const list = normalizeStringList(raw);
+      if (list) return list;
+    } catch {
+      // Fall through cleanly on any Tauri IPC error.
     }
   }
 
@@ -555,6 +614,18 @@ export async function tryOsFastRouteIntent(
     }
   }
 
+  const desktop = await resolveTauriOsAi();
+  if (desktop?.caps.routeIntent) {
+    try {
+      const parsed = parseJsonObjectText(
+        await desktop.tauri.invoke('os_ai_route_intent', { prompt, schemaJson }),
+      );
+      if (parsed) return parsed;
+    } catch {
+      // Fall through cleanly.
+    }
+  }
+
   const chrome = chromeApis();
   if (await isChromeApiImmediatelyReady(chrome.languageModel)) {
     let session: ChromeLanguageModelSession | null = null;
@@ -575,7 +646,9 @@ export async function tryOsFastRouteIntent(
   return null;
 }
 
-/** Fast-path OCR through Apple Vision (`window.__LOLLY_OS_AI__`) or Android ML Kit Text Recognition v2 (`window.LollyOsAi`). */
+export const tryOsFastIntent = tryOsFastRouteIntent;
+
+/** Fast-path OCR through Apple Vision (`window.__LOLLY_OS_AI__` or Tauri) or Android ML Kit Text Recognition v2 (`window.LollyOsAi`). */
 export async function tryOsFastOcr(imageInput: OsImageInput, opts: OsFastOcrOpts = {}): Promise<OcrResult | null> {
   if (opts.deterministic === true || opts.signal?.aborted) return null;
   if (!aiAllowed('ocr')) return null;
@@ -584,7 +657,7 @@ export async function tryOsFastOcr(imageInput: OsImageInput, opts: OsFastOcrOpts
   if (typeof g.__LOLLY_OS_AI__?.ocr === 'function') {
     try {
       const payload = isFrameInput(imageInput) ? imageInput : toUint8Bytes(imageInput);
-      const res = normalizeOcrResult(await g.__LOLLY_OS_AI__.ocr(payload, { singleLine: opts.singleLine }));
+      const res = normalizeOcrResult(await g.__LOLLY_OS_AI__.ocr(payload, { lang: opts.lang, singleLine: opts.singleLine }));
       if (res) return res;
     } catch {
       // Fall through to ONNX worker.
@@ -593,8 +666,28 @@ export async function tryOsFastOcr(imageInput: OsImageInput, opts: OsFastOcrOpts
 
   if (typeof g.LollyOsAi?.ocr === 'function') {
     try {
-      const bytes = toUint8Bytes(imageInput);
-      const res = normalizeOcrResult(await g.LollyOsAi.ocr(bytesToBase64(bytes)));
+      const frame = isFrameInput(imageInput) ? imageInput : null;
+      const b64 = bytesToBase64(toUint8Bytes(imageInput));
+      const raw = frame ? await g.LollyOsAi.ocr(b64, frame.width, frame.height) : await g.LollyOsAi.ocr(b64);
+      const res = normalizeOcrResult(raw);
+      if (res) return res;
+    } catch {
+      // Fall through to ONNX worker.
+    }
+  }
+
+  const desktop = await resolveTauriOsAi();
+  if (desktop?.caps.ocr) {
+    try {
+      const frame = isFrameInput(imageInput) ? imageInput : null;
+      const raw = await desktop.tauri.invoke('os_ai_ocr', {
+        imageBase64: bytesToBase64(toUint8Bytes(imageInput)),
+        width: frame ? frame.width : null,
+        height: frame ? frame.height : null,
+        lang: opts.lang ?? null,
+        singleLine: opts.singleLine ?? false,
+      });
+      const res = normalizeOcrResult(raw);
       if (res) return res;
     } catch {
       // Fall through to ONNX worker.
@@ -634,6 +727,22 @@ export async function tryOsFastMatte(
         await g.LollyOsAi.matte(bytesToBase64(bytes), sourceFrame?.width, sourceFrame?.height),
         sourceFrame,
       );
+      if (res) return res;
+    } catch {
+      // Fall through to ONNX worker.
+    }
+  }
+
+  const desktop = await resolveTauriOsAi();
+  if (desktop?.caps.matte) {
+    try {
+      const raw = await desktop.tauri.invoke('os_ai_matte', {
+        imageBase64: bytesToBase64(toUint8Bytes(imageInput)),
+        width: sourceFrame ? sourceFrame.width : null,
+        height: sourceFrame ? sourceFrame.height : null,
+        maxEdge: opts.maxEdge ?? null,
+      });
+      const res = normalizeMatteResult(raw, sourceFrame);
       if (res) return res;
     } catch {
       // Fall through to ONNX worker.
