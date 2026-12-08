@@ -197,8 +197,10 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
 ];
 
 /** Match navigation and search to the sections available in this shell. */
-export function visibleProfileSections(): ReadonlyArray<ProfileNavSection> {
-  return NAV_SECTIONS.filter(s => s.id !== 'hotfolder-section' || isTauriShell());
+export function visibleProfileSections(hasWorkspace = false): ReadonlyArray<ProfileNavSection> {
+  return NAV_SECTIONS
+    .filter(s => s.id !== 'hotfolder-section' || isTauriShell())
+    .map(s => (hasWorkspace && s.id === 'instance-section' ? { ...s, label: 'Workspace' } : s));
 }
 
 // One collapsed card header: the section title and a short right-aligned value

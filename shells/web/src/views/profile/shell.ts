@@ -51,7 +51,7 @@ export function renderShell(pv: ProfileViewCtx): void {
           <input type="search" id="profile-nav-search" class="field-input profile-nav-search-input" placeholder="${escapeText(t('Search settings'))}" aria-label="${escapeText(t('Search settings'))}" autocomplete="off" spellcheck="false">
         </div>
         <ul class="profile-nav-list" role="list">
-          ${visibleProfileSections().map(s => `<li><button type="button" class="profile-nav-item" data-nav="${s.id}">${icon(s.icon, { size: 16, className: 'profile-nav-ic' })}<span class="profile-nav-text">${escapeText(t(s.label))}</span></button></li>`).join('')}
+          ${visibleProfileSections(Boolean(workspace)).map(s => `<li><button type="button" class="profile-nav-item" data-nav="${s.id}">${icon(s.icon, { size: 16, className: 'profile-nav-ic' })}<span class="profile-nav-text">${escapeText(t(s.label))}</span></button></li>`).join('')}
         </ul>
         <p class="profile-nav-empty" id="profile-nav-empty" hidden>${t('No settings match')}</p>
       </aside>
@@ -274,7 +274,7 @@ export function renderShell(pv: ProfileViewCtx): void {
       </details>
 
       <details class="profile-card profile-collapse section-card" id="instance-section"${pv.rows.startOpen('instance-section')}>
-        ${summaryRow('instance-section', t('Lolly instance'), instanceBase ? escapeText(instanceBase) : workspace ? escapeText(workspace) : t('Bundled'))}
+        ${summaryRow('instance-section', workspace ? t('Workspace') : t('Lolly instance'), instanceBase ? escapeText(instanceBase) : workspace ? escapeText(workspace) : t('Bundled'))}
         <div class="profile-collapse-body section-card-body">
         <p class="profile-appearance-sub">${t('Where this install gets its tools and catalogue from.')}</p>
         <div class="store-manage--row">
@@ -284,7 +284,7 @@ export function renderShell(pv: ProfileViewCtx): void {
           <span class="profile-instance-actions">
             ${/* nosemgrep: lolly-href-escape-is-not-scheme-validation - orgAdminHref() returns the '/admin' literal or null; no control-plane value reaches it */ ''}
             <button type="button" class="btn" id="instance-design-systems">${t('Design-system source')}</button>
-            ${adminHref ? `<a class="btn" id="instance-console-link" href="${escapeText(adminHref)}">${t('Instance console')}</a>` : ''}
+            ${adminHref ? `<a class="btn" id="instance-console-link" href="${escapeText(adminHref)}">${workspace ? t('Workspace admin') : t('Instance console')}</a>` : ''}
             ${/* A browser cannot repoint this address at another deployment, but it can
                   open the workspace's own address. That is the door now that the welcome
                   no longer offers one (plan 320 D1). Not shown on a workspace: there the

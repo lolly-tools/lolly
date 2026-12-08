@@ -13,6 +13,42 @@
   /* The row sits just under the top bar, beside a status column the system may hold on a side. */
   padding-left: var(--safe-left); padding-right: var(--safe-right);
 }
+.projects-kindfilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: var(--ui-radius-pill);
+  background: hsl(var(--muted) / 0.5);
+}
+.projects-kindfilter-opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-1), color var(--dur-1);
+}
+.projects-kindfilter-opt:hover {
+  color: hsl(var(--foreground));
+}
+.projects-kindfilter-opt.is-on {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-kindfilter-opt { transition: none; }
+}
+html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .projects-batch-btn {
   font-weight: 500;
 }
@@ -491,9 +527,11 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
    Floating, bottom-centre, above content but below the fixed view-toggle (99999).
    Shown by JS (syncBulkBar toggles [hidden]) whenever the selection is non-empty. */
 .projects-bulkbar {
-  /* Sits ABOVE the fixed footer bar (search + nav links), and spans the full viewport width
-     (inset a little) so every action fits on one row instead of wrapping into a pill. */
-  position: fixed; left: 12px; right: 12px; bottom: calc(4.5rem + var(--safe-bottom) + var(--vv-bottom, 0px)); z-index: 9000;
+  /* Sits ABOVE the fixed footer bar (search + nav links), centered to its content on desktop
+     and capped to the viewport width so short selections never stretch across the screen. */
+  position: fixed; left: 50%; right: auto; transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box;
+  bottom: calc(4.5rem + var(--safe-bottom) + var(--vv-bottom, 0px)); z-index: 9000;
   display: flex; align-items: center; gap: 12px;
   padding: 8px 10px 8px 16px; border: 1px solid hsl(var(--border));
   border-radius: var(--radius-pill); background: hsl(var(--card)); box-shadow: 0 12px 32px hsl(0 0% 0% / 0.28);
@@ -519,7 +557,7 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
 @media (max-width: 560px) {
   /* Phones: a full-width ICON-ONLY row above the two-row footer (lifted to clear it). Labels
      are clipped (kept for assistive tech), so all the actions fit without wrapping. */
-  .projects-bulkbar { flex-direction: row; align-items: center; border-radius: var(--radius-pill); bottom: calc(7rem + var(--safe-bottom) + var(--vv-bottom, 0px)); padding: 8px 10px; gap: 8px; }
+  .projects-bulkbar { left: 12px; right: 12px; width: auto; max-width: none; transform: none; flex-direction: row; align-items: center; border-radius: var(--radius-pill); bottom: calc(7rem + var(--safe-bottom) + var(--vv-bottom, 0px)); padding: 8px 10px; gap: 8px; }
   .projects-bulkbar-clear { position: static; }
   .projects-bulkbar-count { font-size: calc(11.5px * var(--a11y-fs)); }
   .projects-bulkbar-actions { flex: 1 1 auto; justify-content: space-around; gap: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

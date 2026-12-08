@@ -18,7 +18,9 @@ use serde::{Deserialize, Serialize};
 use tauri::{Runtime, WebviewWindow};
 
 const MAX_TABS: usize = 6;
+const MAX_ACTIONS: usize = 8;
 const MAX_LABEL_CHARS: usize = 64;
+const MAX_BADGE_CHARS: usize = 16;
 const MAX_SEARCH_CHARS: usize = 256;
 
 #[cfg(target_os = "ios")]
@@ -76,6 +78,33 @@ pub struct ViewTabColors {
     pub surface: [f64; 3],
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TopActionKey {
+    Search,
+    Sort,
+    History,
+    Workspace,
+    Threads,
+    Profile,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TopActionItem {
+    pub key: TopActionKey,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub badge: Option<String>,
+    #[serde(default)]
+    pub dot: bool,
+    #[serde(default)]
+    pub expanded: bool,
+    pub slot: ViewTabSlot,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NativeViewTabsState {
@@ -101,6 +130,8 @@ pub struct NativeViewTabsState {
     pub search_placeholder: String,
     #[serde(default)]
     pub search_query: String,
+    #[serde(default)]
+    pub actions: Vec<TopActionItem>,
 }
 
 /// Initialization script injected on iOS/iPadOS before page scripts run.
@@ -168,6 +199,30 @@ pub fn sanitize_state(mut state: NativeViewTabsState) -> NativeViewTabsState {
     if state.tabs.is_empty() {
         state.visible = false;
     }
+    state.actions.retain(|act| {
+        act.slot.x.is_finite()
+            && act.slot.y.is_finite()
+            && act.slot.width.is_finite()
+            && act.slot.height.is_finite()
+            && act.slot.width > 0.0
+            && act.slot.height > 0.0
+    });
+    state.actions.truncate(MAX_ACTIONS);
+    for act in &mut state.actions {
+        if act.label.chars().count() > MAX_LABEL_CHARS {
+            act.label = act.label.chars().take(MAX_LABEL_CHARS).collect();
+        }
+        if let Some(title) = &mut act.title {
+            if title.chars().count() > MAX_LABEL_CHARS {
+                *title = title.chars().take(MAX_LABEL_CHARS).collect();
+            }
+        }
+        if let Some(badge) = &mut act.badge {
+            if badge.chars().count() > MAX_BADGE_CHARS {
+                *badge = badge.chars().take(MAX_BADGE_CHARS).collect();
+            }
+        }
+    }
     state
 }
 
@@ -221,10 +276,42 @@ mod tests {
                 width: f64::NAN,
                 height: 48.0,
             }),
+            actions: vec![
+                TopActionItem {
+                    key: TopActionKey::Sort,
+                    label: "View options".into(),
+                    title: None,
+                    badge: None,
+                    dot: true,
+                    expanded: false,
+                    slot: ViewTabSlot {
+                        x: 300.0,
+                        y: 12.0,
+                        width: 40.0,
+                        height: 40.0,
+                    },
+                },
+                TopActionItem {
+                    key: TopActionKey::Profile,
+                    label: "Invalid".into(),
+                    title: None,
+                    badge: None,
+                    dot: false,
+                    expanded: false,
+                    slot: ViewTabSlot {
+                        x: 0.0,
+                        y: 0.0,
+                        width: 0.0,
+                        height: 40.0,
+                    },
+                },
+            ],
         };
         let clean = sanitize_state(raw);
         assert!(!clean.visible);
         assert!(clean.slot.is_none());
+        assert_eq!(clean.actions.len(), 1);
+        assert_eq!(clean.actions[0].key, TopActionKey::Sort);
         assert_eq!(clean.tabs[0].label.len(), MAX_LABEL_CHARS);
         assert_eq!(clean.search_placeholder.len(), MAX_LABEL_CHARS);
         assert_eq!(clean.search_query.len(), MAX_SEARCH_CHARS);
@@ -272,6 +359,7 @@ mod tests {
                 width: 390.0,
                 height: 60.0,
             }),
+            actions: Vec::new(),
         };
         let json = serde_json::to_string(&sanitize_state(state)).expect("json");
         assert!(json.contains("\"active\":\"design_inspect\""));

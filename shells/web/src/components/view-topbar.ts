@@ -25,9 +25,10 @@
  *   reconciling.
  */
 import { escape } from '../utils.ts';
-import { t, LANG_ICON_SVG } from '../i18n.ts';
+import { t } from '../i18n.ts';
 import { viewToggle, syncViewToggleIndicator, type ViewToggleKey } from './view-toggle.ts';
 import { searchFabHtml } from './search-bar.ts';
+import { icon } from '../lib/icons.ts';
 import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
@@ -53,7 +54,7 @@ export interface ViewTopbarHtmlOpts {
 }
 
 /** The `.gallery-topbar` shell: view-toggle + top-right cluster (right-slot
- *  buttons, language FAB, profile pill, then the view's own popover). */
+ *  buttons, synchronous workspace placeholder, profile pill, then the view's own popover). */
 export function viewTopbarHtml(opts: ViewTopbarHtmlOpts): string {
   const { active, right = '', popover = '', profile } = opts;
   const hasAvatar = !!profile.headshotUrl;
@@ -63,7 +64,7 @@ export function viewTopbarHtml(opts: ViewTopbarHtmlOpts): string {
       <div class="gallery-topright">
         ${searchFabHtml()}
         ${right}
-        <button type="button" class="lang-fab" aria-label="${escape(t('Language'))}" aria-haspopup="menu" aria-expanded="false" title="${escape(t('Language'))}">${LANG_ICON_SVG}</button>
+        <div class="workspace-pill" data-idle="1" data-workspace-placeholder="1" aria-hidden="true"><span class="workspace-pill-btn">${icon('users')}</span></div>
         <a href="#/settings" class="profile-link${hasAvatar ? ' has-avatar' : ''}" aria-label="${escape(t('Open settings'))}" aria-haspopup="menu" aria-expanded="false">${hasAvatar ? `<img class="profile-link-avatar" src="${escape(profile.headshotUrl!)}" alt="">` : ''}<span class="profile-link-mark" aria-hidden="true">${LOLLY_MARK_SVG}</span>${profile.firstname ? `<span class="profile-link-name">${escape(profile.firstname)}</span>` : ''}</a>
         ${popover}
       </div>
@@ -92,15 +93,20 @@ export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountVi
   // what is deferred is only the popover body. Worth 1.9 KB gz off first paint: this is
   // the topbar's only boot importer of it (plans/155 WP-3).
   void import('./profile-menu.ts').then(m => m.attachProfileMenu(viewEl.querySelector<HTMLElement>('.profile-link'), host, opts.profileMenu));
-  // The language menu's dropdown logic (components/lang-menu.ts) is lazy-loaded OFF the boot
-  // path - the fab is inline markup above, and the menu is a click gesture. Fire-and-forget
-  // at mount so it wires within ~ms (a fab click in that sliver just no-ops once). This is
-  // the ONLY boot importer of lang-menu; the lazy views keep their own static import.
-  void import('./lang-menu.ts').then((m) => m.attachLangMenu(viewEl.querySelector<HTMLElement>('.lang-fab'), host));
   const topRight = viewEl.querySelector<HTMLElement>('.gallery-topright');
   if (topRight) {
+    if (topbar && typeof ResizeObserver === 'function') {
+      const updateWidth = (): void => {
+        if (!topbar.isConnected || !topRight.isConnected) { ro.disconnect(); return; }
+        const w = Math.ceil(topRight.getBoundingClientRect().width);
+        if (w > 0) topbar.style.setProperty('--topright-w', `${w}px`);
+      };
+      const ro = new ResizeObserver(updateWidth);
+      ro.observe(topRight);
+      updateWidth();
+    }
     void import('./workspace-pill.ts').then((m) => {
-      if (topRight.isConnected) m.mountWorkspacePill(topRight, host, { beforeSelector: '.lang-fab' });
+      if (topRight.isConnected) m.mountWorkspacePill(topRight, host, { beforeSelector: '.profile-link' });
     }).catch(() => {});
   }
 

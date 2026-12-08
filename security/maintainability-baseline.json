@@ -31,7 +31,7 @@
       "lines": 3565,
       "largestFunctionLines": 619,
       "importFanIn": 26,
-      "importFanOut": 84,
+      "importFanOut": 85,
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {
@@ -105,7 +105,7 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1821,
+      "lines": 1824,
       "largestFunctionLines": 1654,
       "importFanIn": 1,
       "importFanOut": 80,
@@ -133,8 +133,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 2001,
-      "largestFunctionLines": 2647,
+      "lines": 1990,
+      "largestFunctionLines": 2630,
       "importFanIn": 1,
       "importFanOut": 64,
       "typeEscapes": 8

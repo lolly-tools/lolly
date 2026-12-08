@@ -80,7 +80,7 @@ import { announce } from '../a11y.ts';
 import { mountActionToolbar, actionButtonContent } from '../components/action-button.ts';
 import { listCreateBtns as createButtonsHtml, emptyFolderHtml, projectLearningActionsHtml, projectBackgroundMenu } from './projects-create.ts';
 import { applyProjectsLayout, projectLayoutAttrs } from './projects-layout.ts';
-import { FEATURED_VIEW_STORAGE, liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView } from './projects-view-options.ts';
+import { FEATURED_VIEW_STORAGE, liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView, resolveProjectsRootFilter, sortProjectFolders, sortProjectSessions, type ProjectsRootKindFilter } from './projects-view-options.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
 import { shareProjectFavourite, shareProjectSession } from './projects-sharing.ts';
 import { downloadOriginals, downloadProject, type ProjectDownloadHost, type ProjectDownloadView } from './projects-download.ts';
@@ -292,6 +292,7 @@ export async function mountProjects(
   let viewMode: ViewMode = 'preview';  // 'preview' (tile grid) | 'list'
   let sortBy: SortBy = 'modified';   // display preference - see the SortBy type note
   let sortRev = false;               // list-header second click reverses (plans/133 WP-2)
+  let rootKindFilter: ProjectsRootKindFilter = 'all';
   // The results-mode query (trimmed). Non-empty ONLY via the ?q= URL param - the
   // spotlight's explicit "See all in Projects →" handoff (plans/99 section 2a): typing in the
   // bottom bar feeds the overlay and NEVER reshapes this view, so the user's items
@@ -414,20 +415,8 @@ export async function mountProjects(
     return (f?.items ?? []).filter(i => i.type === 'session').map(i => entryMap.get(i.ref)).filter(Boolean) as Entry[];
   }
 
-  // Sort helpers honouring the view-options menu. 'modified' is the default (recent first).
-  function sortFolders(arr: readonly Folder[]): Folder[] {
-    const a = [...arr];
-    if (sortBy === 'name') a.sort((x, y) => x.name.localeCompare(y.name));
-    else if (sortBy === 'added') a.sort((x, y) => +new Date(y.createdAt || 0) - +new Date(x.createdAt || 0));
-    else if (sortBy === 'modified') a.sort((x, y) => +new Date(y.updatedAt || y.createdAt || 0) - +new Date(x.updatedAt || x.createdAt || 0));
-    else if (sortBy === 'size') a.sort((x, y) => tileItemCount(y) - tileItemCount(x));
-    // 'tool' has no meaning for folders → keep stored order.
-    if (sortRev) a.reverse();
-    // Starred folders PIN first (plans/133 WP-1) - a stable second pass, so the
-    // chosen sort still orders within the starred and unstarred bands.
-    a.sort((x, y) => Number(favourites.has(y.id)) - Number(favourites.has(x.id)));
-    return a;
-  }
+  const sortFolders = (arr: readonly Folder[]): Folder[] =>
+    sortProjectFolders(arr, sortBy, sortRev, favourites, tileItemCount);
   // Tile / header count = every renderable file (session or image) in a folder's WHOLE
   // subtree - exactly what "Render folder" would output - so "N items" matches the number
   // of files you'd get even when they live in sub-folders. Sub-folders are containers, not
@@ -488,26 +477,8 @@ export async function mountProjects(
    *  order is never invisible. Rendered only in list mode. */
   const listHeadHtml = (): string => projectListHead(sortBy, sortRev);
 
-  const sessionTitle = (e: Entry): string => (e.label || e.filename || toolName(e.toolId) || '').toLowerCase();
-  // A session's creation time for the "Date added" sort: the stored createdAt when the
-  // row has one, else the timestamp minted into the slot (`<toolId>:<Date.now()>` - 
-  // batch `__batch__:` and font-asset pseudo-slots carry none), else last-saved.
-  const sessionAdded = (e: Entry): number => {
-    if (e.createdAt) return +new Date(e.createdAt);
-    const m = /:(\d{12,})$/.exec(e.slot);
-    if (m) return Number(m[1]);
-    return +new Date(e.updatedAt || 0);
-  };
-  function sortSessions(arr: Entry[]): Entry[] {
-    const a = [...arr];
-    if (sortBy === 'name') a.sort((x, y) => sessionTitle(x).localeCompare(sessionTitle(y)));
-    else if (sortBy === 'tool') a.sort((x, y) => (toolName(x.toolId) || '').localeCompare(toolName(y.toolId) || '') || sessionTitle(x).localeCompare(sessionTitle(y)));
-    else if (sortBy === 'added') a.sort((x, y) => sessionAdded(y) - sessionAdded(x));
-    else if (sortBy === 'size') a.sort((x, y) => (sizes[y.slot] || 0) - (sizes[x.slot] || 0));
-    else a.sort((x, y) => +new Date(y.updatedAt || 0) - +new Date(x.updatedAt || 0)); // modified
-    if (sortRev) a.reverse();
-    return a;
-  }
+  const sortSessions = (arr: Entry[]): Entry[] =>
+    sortProjectSessions(arr, sortBy, sortRev, toolName, sizes);
 
   // ── search (within the current scope's whole subtree) ───────────────────────
   // Haystacks + matching live in lib/search/projects-source.ts, shared verbatim with
@@ -619,23 +590,24 @@ export async function mountProjects(
     // folders still pin first in the sort either way. List mode carries no create
     // tiles on the grid - the toolbar above it is where its actions are.
     const list = viewMode === 'list';
+    const rf = resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace: !!getSessionSource(), nothingSaved, hasFolders: topFolders.length > 0, hasLoose: loose.length > 0 });
     return shell(t('Projects'), 'projects', `
       ${/* The root toolbar (plans/245): the same create buttons a folder header carries,
             both view modes. Batch waits for the first project (plans/163 F14). */ ''}
-      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
-      ${sharedProjectsHtml()}
-      ${favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}
-      ${invite}
-      <div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
+      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}${rf.barHtml}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
+      ${rf.showShared ? sharedProjectsHtml() : ''}
+      ${rf.active === 'all' && favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}
+      ${rf.active === 'all' ? invite : rf.emptyHtml}
+      ${rf.showLocalGrid ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
         ${listHeadHtml()}
-        ${folderTiles}${/* "My library" names the loose block when folders sit above
+        ${rf.showFolders ? folderTiles : ''}${/* "My library" names the loose block when folders sit above
           it (plans/170 keeping-model): the save dialog files here by that name,
           so the place answers to it. Grid mode only - the list table has its own
           header row - and pointless when the grid IS only the library. */ ''}
-        ${!list && loose.length && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
-        ${looseTiles}${blueprintTile()}${templatesRootTile()}${trashTile}
-      </div>
-      ${recentExports.length ? recentExportsRailHtml(recentExports, recentsCollapsed) : ''}`);
+        ${rf.active === 'all' && !list && loose.length && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
+        ${rf.showSessions ? looseTiles : ''}${rf.active === 'all' ? `${blueprintTile()}${templatesRootTile()}${trashTile}` : ''}
+      </div>` : ''}
+      ${rf.active === 'all' && recentExports.length ? recentExportsRailHtml(recentExports, recentsCollapsed) : ''}`);
   }
 
 
@@ -1077,7 +1049,7 @@ export async function mountProjects(
       // opened the menu), so it must not also flip the selection. Middle-click
       // never reaches here (auxclick), so the cover's href opens a new tab as-is.
       const toggleKey = e.metaKey || (e.ctrlKey && !IS_APPLE);
-      const modTile = (toggleKey || e.shiftKey) ? t.closest<HTMLElement>('.folder-tile[data-ref][data-kind]') : null;
+      const modTile = (!sharedFolder && (toggleKey || e.shiftKey)) ? t.closest<HTMLElement>('.folder-tile[data-ref][data-kind]') : null;
       if (modTile && !modTile.classList.contains('folder-tile--create')) {
         e.preventDefault(); e.stopPropagation();
         const ref = modTile.dataset.ref!, kind = modTile.dataset.kind as SelectKind;
@@ -1086,8 +1058,15 @@ export async function mountProjects(
       }
 
       // Bulk-action bar
-      const bulk = t.closest<HTMLElement>('[data-bulk]');
+      const bulk = !sharedFolder ? t.closest<HTMLElement>('[data-bulk]') : null;
       if (bulk) { e.preventDefault(); e.stopPropagation(); handleBulk(bulk.dataset.bulk!); return; }
+
+      const filterBtn = t.closest<HTMLElement>('[data-projects-filter]');
+      if (filterBtn) {
+        const next = filterBtn.dataset.projectsFilter as ProjectsRootKindFilter;
+        if (next && next !== rootKindFilter) { rootKindFilter = next; render(); }
+        return;
+      }
 
       // Trash tile opens the trash browser (plans/133 WP-4).
       const sharedTile = t.closest<HTMLElement>('[data-open-team-project]');
@@ -1104,6 +1083,7 @@ export async function mountProjects(
         else { sortBy = key; sortRev = false; }
         try { localStorage.setItem('lolly:projectsSort', sortBy); } catch { /* ignore */ }
         saveViewPrefs();
+        if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
         render();
         return;
       }
@@ -1920,9 +1900,11 @@ export async function mountProjects(
     closeMenu();
     const current = (): HTMLElement => viewEl.querySelector<HTMLElement>('.projects-viewopts') ?? btn;
     const repaint = (): void => {
+      saveViewPrefs();
+      if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
       const open = viewPopover;
       viewPopover = null;
-      saveViewPrefs(); render();
+      render();
       viewPopover = open;
       current().setAttribute('aria-expanded', 'true');
     };
@@ -2859,6 +2841,7 @@ export async function mountProjects(
       if (!q && window.location.hash.includes('q=')) { exitSearch(); return; }
       query = q;
       searchCache = null;
+      if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
       render();
     },
     onClear: exitSearch,

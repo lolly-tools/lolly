@@ -556,6 +556,7 @@ export function assetTile(cat: CatCtx, ref: AssetRef): string {
   return `
       <div class="cat-tile${fav ? ' is-fav' : ''}${hidden ? ' is-hidden-asset' : ''}${sel ? ' is-selected' : ''}" data-id="${escapeText(ref.id)}" draggable="true">
         <button type="button" class="cat-check" data-select="${escapeText(ref.id)}" aria-pressed="${sel}" aria-label="${escapeText(tRaw('Select {name}', { name }))}" title="${escapeText(t('Select'))}">${CHECK_ICON}</button>
+        <button type="button" class="tile-menu-btn cat-tile-menu" data-tile-menu="${escapeText(ref.id)}" aria-haspopup="menu" aria-label="${escapeText(tRaw('Actions for {name}', { name }))}" title="${escapeText(t('More actions'))}">${icon('menu')}</button>
         <button type="button" class="cat-tile-open" data-open="${escapeText(ref.id)}" data-describedby="${escapeText(assetDetailsId(ref))}"${cat.catLayout === 'grid' ? '' : ` aria-describedby="${escapeText(assetDetailsId(ref))}"`} aria-label="${escapeText(tRaw('View {name} details', { name }))}">
           <span class="cat-tile-fig">${thumbHtml(cat, ref, true)}</span>
           <span class="cat-tile-cap">

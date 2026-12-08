@@ -7,9 +7,93 @@ import { playSfx } from '../lib/sfx.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { perfUiOn } from '../feature-flags.ts';
 import { t } from '../i18n.ts';
+import { escape as escapeHtml } from '../utils.ts';
+import type { Folder } from '../folders.ts';
 
 export type ProjectsViewMode = 'preview' | 'card' | 'list';
 export type ProjectsSort = 'name' | 'added' | 'modified' | 'size' | 'tool';
+export type ProjectsRootKindFilter = 'all' | 'folders' | 'sessions' | 'shared';
+
+export function sortProjectFolders(
+  arr: readonly Folder[],
+  sortBy: ProjectsSort,
+  sortRev: boolean,
+  favourites: ReadonlySet<string>,
+  countOf: (f: Folder) => number,
+): Folder[] {
+  const a = [...arr];
+  if (sortBy === 'name') a.sort((x, y) => x.name.localeCompare(y.name));
+  else if (sortBy === 'added') a.sort((x, y) => +new Date(y.createdAt || 0) - +new Date(x.createdAt || 0));
+  else if (sortBy === 'modified') a.sort((x, y) => +new Date(y.updatedAt || y.createdAt || 0) - +new Date(x.updatedAt || x.createdAt || 0));
+  else if (sortBy === 'size') a.sort((x, y) => countOf(y) - countOf(x));
+  if (sortRev) a.reverse();
+  a.sort((x, y) => Number(favourites.has(y.id)) - Number(favourites.has(x.id)));
+  return a;
+}
+
+export function sortProjectSessions<T extends { slot: string; toolId: string; label?: string | null; filename?: string | null; createdAt?: string | null; updatedAt?: string | null }>(
+  arr: readonly T[],
+  sortBy: ProjectsSort,
+  sortRev: boolean,
+  toolName: (id: string) => string,
+  sizes: Readonly<Record<string, number>>,
+): T[] {
+  const titleOf = (e: T): string => (e.label || e.filename || toolName(e.toolId) || '').toLowerCase();
+  const addedOf = (e: T): number => {
+    if (e.createdAt) return +new Date(e.createdAt);
+    const m = /:(\d{12,})$/.exec(e.slot);
+    return m ? Number(m[1]) : +new Date(e.updatedAt || 0);
+  };
+  const a = [...arr];
+  if (sortBy === 'name') a.sort((x, y) => titleOf(x).localeCompare(titleOf(y)));
+  else if (sortBy === 'tool') a.sort((x, y) => (toolName(x.toolId) || '').localeCompare(toolName(y.toolId) || '') || titleOf(x).localeCompare(titleOf(y)));
+  else if (sortBy === 'added') a.sort((x, y) => addedOf(y) - addedOf(x));
+  else if (sortBy === 'size') a.sort((x, y) => (sizes[y.slot] || 0) - (sizes[x.slot] || 0));
+  else a.sort((x, y) => +new Date(y.updatedAt || 0) - +new Date(x.updatedAt || 0));
+  if (sortRev) a.reverse();
+  return a;
+}
+
+export function resolveProjectsRootFilter(opts: {
+  filter: ProjectsRootKindFilter;
+  hasWorkspace: boolean;
+  nothingSaved: boolean;
+  hasFolders: boolean;
+  hasLoose: boolean;
+}): {
+  active: ProjectsRootKindFilter;
+  barHtml: string;
+  emptyHtml: string;
+  showShared: boolean;
+  showFolders: boolean;
+  showSessions: boolean;
+  showLocalGrid: boolean;
+} {
+  const active: ProjectsRootKindFilter = (!opts.hasWorkspace && opts.filter === 'shared') ? 'all' : opts.filter;
+  const pills: Array<{ key: ProjectsRootKindFilter; label: string }> = [
+    { key: 'all', label: t('All') },
+    { key: 'folders', label: t('Folders') },
+    { key: 'sessions', label: t('Sessions') },
+    ...(opts.hasWorkspace ? [{ key: 'shared' as const, label: t('Shared') }] : []),
+  ];
+  const barHtml = (!opts.nothingSaved || opts.hasWorkspace)
+    ? `<div class="projects-kindfilter" role="group" aria-label="${escapeHtml(t('Filter projects'))}">${pills.map(p => `<button type="button" class="projects-kindfilter-opt${active === p.key ? ' is-on' : ''}" data-projects-filter="${p.key}" aria-pressed="${active === p.key}">${escapeHtml(p.label)}</button>`).join('')}</div>`
+    : '';
+  const emptyHtml = active === 'folders' && !opts.hasFolders
+    ? `<p class="projects-empty" role="status">${t('No folders yet.')}</p>`
+    : active === 'sessions' && !opts.hasLoose
+      ? `<p class="projects-empty" role="status">${t('No uncategorised sessions.')}</p>`
+      : '';
+  return {
+    active,
+    barHtml,
+    emptyHtml,
+    showShared: active === 'all' || active === 'shared',
+    showFolders: active === 'all' || active === 'folders',
+    showSessions: active === 'all' || active === 'sessions',
+    showLocalGrid: active !== 'shared',
+  };
+}
 
 interface ProjectViewPrefs { view: ProjectsViewMode; sort: ProjectsSort; reversed: boolean }
 const isSort = (value: unknown): value is ProjectsSort => ['name', 'tool', 'added', 'modified', 'size'].includes(String(value));

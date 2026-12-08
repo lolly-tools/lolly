@@ -210,6 +210,31 @@ export function wire(cat: CatCtx): void {
       return;
     }
 
+    const menuBtn = target.closest<HTMLElement>('[data-tile-menu]');
+    if (menuBtn) {
+      const id = menuBtn.dataset.tileMenu!;
+      const tile = menuBtn.closest<HTMLElement>('.cat-tile');
+      const r = menuBtn.getBoundingClientRect();
+      if (cat.selected.size > 1 && cat.selected.has(id)) cat.tileMenu.openBulkAt(r.right, r.bottom);
+      else cat.tileMenu.openAt(r.right, r.bottom, { ref: id, tile }, menuBtn);
+      return;
+    }
+
+    const sortBtn = target.closest<HTMLElement>('[data-catsort]');
+    if (sortBtn) {
+      const key = sortBtn.dataset.catsort as CatSort;
+      if (!cat.CAT_SORTS.includes(key)) return;
+      if (cat.catSort === key) cat.catSortRev = !cat.catSortRev;
+      else { cat.catSort = key; cat.catSortRev = false; }
+      updateRouteParams({ sort: cat.catSort, rev: cat.catSortRev ? '1' : '0' });
+      try {
+        localStorage.setItem(cat.SORT_PREF_KEY, cat.catSort);
+        localStorage.setItem(`${cat.SORT_PREF_KEY}-rev`, cat.catSortRev ? '1' : '0');
+      } catch { /* storage off */ }
+      cat.sections.rerender();
+      return;
+    }
+
     const selectAll = target.closest<HTMLElement>('[data-selectall]');
     if (selectAll) { cat.bulk.selectAllUploads(); return; }
 
@@ -272,7 +297,14 @@ export function wire(cat: CatCtx): void {
 
     const openBtn = target.closest<HTMLElement>('[data-open]');
     if (openBtn) {
-      const ref = cat.assetById.get(openBtn.dataset.open!);
+      const id = openBtn.dataset.open!;
+      const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+      if (e.shiftKey || e.metaKey || (!isApple && e.ctrlKey)) {
+        e.preventDefault();
+        tileSelect.onDotClick(id, e.shiftKey, () => cat.bulk.toggleSelect(id));
+        return;
+      }
+      const ref = cat.assetById.get(id);
       // Carry the category grid's colour choice into the details modal - an icon opens on
       // its category theme, a photo on its category treatment (openDetails picks the one
       // that applies to the asset's type; passing both is harmless).
@@ -405,7 +437,10 @@ export function wire(cat: CatCtx): void {
   // outside-pointerdown dismissal, Escape, focus restore) - shared in
   // components/body-popover.ts. `onToggle` keeps the render-time `viewOptsOpen` flag
   // in sync so a re-render of the topbar reproduces the popover's current state.
-  const voDisclosure = wireDisclosure(voBtn, voPop, { onToggle: (open) => { cat.viewOptsOpen = open; } });
+  const voDisclosure = wireDisclosure(voBtn, voPop, {
+    backdrop: viewEl.querySelector<HTMLElement>('.filter-backdrop'),
+    onToggle: (open) => { cat.viewOptsOpen = open; },
+  });
   cat.closeViewOpts = () => voDisclosure.close();
   // Card size: the grid reflows live while the slider moves; no re-render.
   if (voPop) wireCardSize(voPop, 'catalog', step => { cat.cardSize = step; applyCardSize(viewEl.querySelector('.catalog'), step); });

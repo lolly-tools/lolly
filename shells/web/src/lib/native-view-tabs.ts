@@ -40,6 +40,13 @@ export type DesignMobileTabKey =
   | 'design_inspect'
   | 'design_more';
 export type NativeTabKey = ViewToggleKey | DesignMobileTabKey;
+export type NativeTopActionKey =
+  | 'search'
+  | 'sort'
+  | 'history'
+  | 'workspace'
+  | 'threads'
+  | 'profile';
 
 export interface NativeViewTabItem {
   key: NativeTabKey;
@@ -52,6 +59,16 @@ export interface NativeViewTabSlot {
   y: number;
   width: number;
   height: number;
+}
+
+export interface NativeTopActionItem {
+  key: NativeTopActionKey;
+  label: string;
+  title?: string;
+  badge?: string;
+  dot?: boolean;
+  expanded?: boolean;
+  slot: NativeViewTabSlot;
 }
 
 export interface NativeViewTabColors {
@@ -79,12 +96,14 @@ export interface NativeViewTabsState {
   searchVisible: boolean;
   searchPlaceholder: string;
   searchQuery: string;
+  actions?: NativeTopActionItem[];
 }
 
 export interface NativeTabsGlobal {
   select: (key: string) => void;
   search: (query: string) => void;
   openSearch: () => void;
+  triggerAction: (key: string) => void;
   sync: () => void;
 }
 
@@ -131,6 +150,19 @@ function isValidKey(raw: string | undefined | null): raw is ViewToggleKey {
 
 function isDesignTabKey(raw: string | undefined | null): raw is DesignMobileTabKey {
   return !!raw && DESIGN_TAB_KEYS.has(raw as DesignMobileTabKey);
+}
+
+const TOP_ACTION_KEYS = new Set<NativeTopActionKey>([
+  'search',
+  'sort',
+  'history',
+  'workspace',
+  'threads',
+  'profile',
+]);
+
+function isTopActionKey(raw: string | undefined | null): raw is NativeTopActionKey {
+  return !!raw && TOP_ACTION_KEYS.has(raw as NativeTopActionKey);
 }
 
 function roundMetric(n: number): number {
@@ -332,7 +364,7 @@ export function isSlotOccluded(
   }
   if (!slot) return false;
   const popovers = doc.querySelectorAll<HTMLElement>(
-    '.profile-menu, .body-popover, .workspace-team-popover-host, .spotlight-overlay:not([hidden]), .export-popup:not([hidden]), .color-popover:not([hidden])',
+    '.profile-menu, .body-popover, .workspace-team-popover-host, .spotlight-overlay:not([hidden]), .export-popup:not([hidden]), .color-popover:not([hidden]), .filter-popover:not([hidden]), .filter-backdrop:not([hidden]), .view-options:not([hidden]), .lang-menu, .design-system-menu',
   );
   for (const pop of popovers) {
     if (!isOverlayElementOpen(pop, win)) continue;
@@ -478,6 +510,173 @@ function isNarrowViewport(win: Window): boolean {
   return typeof win.innerWidth === 'number' && win.innerWidth > 0 && win.innerWidth <= 640;
 }
 
+function isElementDisplayed(el: HTMLElement | null, win: Window | null): el is HTMLElement {
+  if (!el || el.hidden || el.hasAttribute('hidden')) return false;
+  const style = win?.getComputedStyle?.(el);
+  if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+  return true;
+}
+
+function findTopRightCluster(doc: Document): HTMLElement | null {
+  const viewRoot = doc.getElementById('view') ?? doc.body;
+  return (
+    viewRoot?.querySelector<HTMLElement>('.gallery-topbar .gallery-topright') ??
+    viewRoot?.querySelector<HTMLElement>('.gallery-topright') ??
+    doc.querySelector<HTMLElement>('.gallery-topright')
+  );
+}
+
+function findTopActionElement(
+  cluster: HTMLElement | null,
+  key: NativeTopActionKey,
+): HTMLElement | null {
+  if (!cluster) return null;
+  switch (key) {
+    case 'search':
+      return cluster.querySelector<HTMLElement>('[data-spotlight-open], .search-fab');
+    case 'sort':
+      return cluster.querySelector<HTMLElement>('.filter-fab');
+    case 'history':
+      return cluster.querySelector<HTMLElement>('.history-fab');
+    case 'workspace':
+      return cluster.querySelector<HTMLElement>(
+        '.workspace-pill:not([hidden]) [data-workspace-trigger]:not([hidden]), .workspace-pill[data-workspace-placeholder="1"] .workspace-pill-btn',
+      );
+    case 'threads':
+      return cluster.querySelector<HTMLElement>(
+        '.workspace-pill:not([hidden]) [data-workspace-threads]:not([hidden])',
+      );
+    case 'profile':
+      return cluster.querySelector<HTMLElement>('.profile-link, .profile-fab');
+  }
+}
+
+function readTopActions(
+  doc: Document,
+  win: Window,
+  platform: NativeViewTabsPlatform,
+): { actions: NativeTopActionItem[]; coveredEls: HTMLElement[] } {
+  const cluster = findTopRightCluster(doc);
+  if (!cluster || !isElementDisplayed(cluster, win)) {
+    return { actions: [], coveredEls: [] };
+  }
+  const actions: NativeTopActionItem[] = [];
+  const coveredEls: HTMLElement[] = [];
+  const ordered: NativeTopActionKey[] = [
+    'search',
+    'sort',
+    'history',
+    'workspace',
+    'threads',
+    'profile',
+  ];
+
+  for (const key of ordered) {
+    const el = findTopActionElement(cluster, key);
+    if (!isElementDisplayed(el, win)) continue;
+    // On iPad / regular width iOS, UISearchTab inside UITabBarController already owns search.
+    if (
+      key === 'search' &&
+      platform === 'ios' &&
+      !isNarrowViewport(win) &&
+      el.closest('.gallery-topbar')
+    ) {
+      continue;
+    }
+    if (key === 'workspace' || key === 'threads') {
+      const pill = el.closest<HTMLElement>('.workspace-pill');
+      if (pill && !isElementDisplayed(pill, win)) continue;
+      // Active multi-peer coloured avatar stacks render richer in WebKit CSS Liquid Glass.
+      if (pill && pill.dataset.idle !== '1' && pill.querySelector('.workspace-pill-avatars')) {
+        continue;
+      }
+    }
+    if (key === 'profile') {
+      const avatarImg = el.querySelector<HTMLImageElement>('.profile-link-avatar, .profile-fab-avatar');
+      const src = avatarImg?.getAttribute('src') ?? '';
+      // Keep custom photo headshots visible in WebKit CSS Liquid Glass.
+      if (el.classList.contains('has-avatar') && avatarImg && (src.startsWith('blob:') || src.startsWith('http'))) {
+        continue;
+      }
+    }
+
+    const slot = toSlot(el.getBoundingClientRect());
+    if (!slot || isSlotOccluded(doc, slot, win)) continue;
+
+    const label =
+      el.getAttribute('aria-label')?.trim() ||
+      el.getAttribute('title')?.trim() ||
+      t(key[0]!.toUpperCase() + key.slice(1));
+    const expanded = el.getAttribute('aria-expanded') === 'true';
+    let title: string | undefined;
+    let badge: string | undefined;
+    let dot: boolean | undefined;
+
+    if (key === 'sort' && el.classList.contains('has-active')) {
+      dot = true;
+    } else if (key === 'history') {
+      const countEl = el.querySelector<HTMLElement>('.history-fab-count');
+      if (isElementDisplayed(countEl, win)) {
+        const txt = countEl.textContent?.trim();
+        if (txt) badge = txt;
+      }
+    } else if (key === 'threads') {
+      const unreadEl = el.querySelector<HTMLElement>('.workspace-pill-unread');
+      if (isElementDisplayed(unreadEl, win)) dot = true;
+    } else if (key === 'profile') {
+      const nameEl = el.querySelector<HTMLElement>('.profile-link-name');
+      if (isElementDisplayed(nameEl, win)) {
+        const nameSlot = toSlot(nameEl.getBoundingClientRect());
+        const txt = nameEl.textContent?.trim();
+        if (txt && (nameSlot || slot.width > slot.height + 12)) title = txt;
+      }
+      const notifEl = el.querySelector<HTMLElement>('.notification-badge');
+      if (isElementDisplayed(notifEl, win)) {
+        const txt = notifEl.textContent?.trim();
+        if (txt && txt !== '0') badge = txt;
+      }
+    }
+
+    actions.push({
+      key,
+      label,
+      ...(title ? { title } : {}),
+      ...(badge ? { badge } : {}),
+      ...(dot ? { dot } : {}),
+      ...(expanded ? { expanded } : {}),
+      slot,
+    });
+    const coverTarget =
+      key === 'workspace' && el.closest<HTMLElement>('.workspace-pill[data-idle="1"]')
+        ? el.closest<HTMLElement>('.workspace-pill')!
+        : el;
+    coveredEls.push(coverTarget);
+  }
+
+  return { actions, coveredEls };
+}
+
+/** Trigger a top-right action button from a native AppKit or UIKit Liquid Glass capsule. */
+export function triggerNativeTopAction(
+  key: string,
+  doc: Document = document,
+  win: Window = window,
+): boolean {
+  if (!isTopActionKey(key)) return false;
+  const cluster = findTopRightCluster(doc);
+  const el = findTopActionElement(cluster, key);
+  if (el && !el.hasAttribute('disabled')) {
+    el.click();
+    return true;
+  }
+  if (key === 'search') {
+    openSpotlightModal();
+    return true;
+  }
+  void win;
+  return false;
+}
+
 export function readPlatform(doc: Document): NativeViewTabsPlatform | null {
   const attr = doc.documentElement.dataset.nativeViewTabs;
   if (attr === 'mac' || attr === 'ios') return attr;
@@ -493,6 +692,7 @@ export function computeNativeViewTabsState(
   state: NativeViewTabsState;
   activeNav: HTMLElement | null;
   hideFooterSearch: boolean;
+  coveredActions: HTMLElement[];
 } | null {
   const platform = readPlatform(doc);
   if (!platform) return null;
@@ -515,6 +715,7 @@ export function computeNativeViewTabsState(
         platform,
         activeNav: visible ? designMobile.actionsEl : null,
         hideFooterSearch: false,
+        coveredActions: [],
         state: {
           visible,
           placement: 'bottom',
@@ -529,10 +730,13 @@ export function computeNativeViewTabsState(
           searchVisible: false,
           searchPlaceholder: '',
           searchQuery: '',
+          actions: [],
         },
       };
     }
   }
+
+  const { actions, coveredEls } = readTopActions(doc, win, platform);
 
   if (narrow) {
     const footer = doc.querySelector<HTMLElement>('footer.gallery-footer');
@@ -552,12 +756,13 @@ export function computeNativeViewTabsState(
         ? toSlot(footerNav?.getBoundingClientRect())
         : null;
     const { tabs, active } = readTabsFromNav(footerNav);
-    const visible = !!slot && tabs.length > 0 && !isSlotOccluded(doc, slot);
+    const visible = !!slot && tabs.length > 0 && !isSlotOccluded(doc, slot, win);
     const iosOwnsSearch = platform === 'ios' && visible && !!searchWrap;
     return {
       platform,
       activeNav: visible ? footerNav : null,
       hideFooterSearch: iosOwnsSearch,
+      coveredActions: coveredEls,
       state: {
         visible,
         placement: 'bottom',
@@ -572,6 +777,7 @@ export function computeNativeViewTabsState(
         searchVisible: iosOwnsSearch,
         searchPlaceholder,
         searchQuery,
+        actions,
       },
     };
   }
@@ -581,12 +787,13 @@ export function computeNativeViewTabsState(
   const topNav = wrap?.querySelector<HTMLElement>('.view-toggle') ?? null;
   const slot = wrap ? toSlot(wrap.getBoundingClientRect()) : null;
   const { tabs, active } = readTabsFromNav(topNav);
-  const visible = !!slot && tabs.length > 0 && !isSlotOccluded(doc, slot);
-  const compactIconsOnly = !!slot && slot.width <= 360;
+  const visible = !!slot && tabs.length > 0 && !isSlotOccluded(doc, slot, win);
+  const compactIconsOnly = !!slot && slot.width <= 380;
   return {
     platform,
     activeNav: visible ? topNav : null,
     hideFooterSearch: false,
+    coveredActions: coveredEls,
     state: {
       visible,
       placement: 'top',
@@ -601,6 +808,7 @@ export function computeNativeViewTabsState(
       searchVisible: platform === 'ios' && visible,
       searchPlaceholder,
       searchQuery,
+      actions,
     },
   };
 }
@@ -609,6 +817,7 @@ function syncInertControls(
   doc: Document,
   hiddenByNative: HTMLElement | null,
   hideFooterSearch: boolean,
+  coveredActions: readonly HTMLElement[] = [],
 ): void {
   const all = doc.querySelectorAll<HTMLElement>(
     '.gallery-topbar .view-toggle, footer.gallery-footer .gallery-footer-views, .design-compact-actions',
@@ -622,6 +831,18 @@ function syncInertControls(
   if (searchWrap) {
     if (hideFooterSearch) searchWrap.setAttribute('inert', '');
     else searchWrap.removeAttribute('inert');
+  }
+  const coveredSet = new Set(coveredActions);
+  for (const prev of doc.querySelectorAll<HTMLElement>('[data-native-action-covered]')) {
+    if (!coveredSet.has(prev)) delete prev.dataset.nativeActionCovered;
+  }
+  for (const el of coveredActions) {
+    el.dataset.nativeActionCovered = '1';
+  }
+  if (coveredActions.length > 0) {
+    doc.documentElement.dataset.nativeTopActions = '1';
+  } else {
+    delete doc.documentElement.dataset.nativeTopActions;
   }
 }
 
@@ -706,7 +927,12 @@ export function initNativeViewTabs(): () => void {
     rafPending = false;
     const computed = computeNativeViewTabsState(document, window);
     if (!computed) return;
-    syncInertControls(document, computed.activeNav, computed.hideFooterSearch);
+    syncInertControls(
+      document,
+      computed.activeNav,
+      computed.hideFooterSearch,
+      computed.coveredActions,
+    );
     const json = JSON.stringify(computed.state);
     if (json === lastSentJson) return;
     lastSentJson = json;
@@ -738,6 +964,10 @@ export function initNativeViewTabs(): () => void {
       openSpotlightModal();
       schedule();
     },
+    triggerAction(key: string): void {
+      triggerNativeTopAction(key, document, window);
+      schedule();
+    },
     sync: schedule,
   };
 
@@ -767,6 +997,7 @@ export function initNativeViewTabs(): () => void {
         'class',
         'aria-current',
         'aria-pressed',
+        'aria-expanded',
         'aria-modal',
         'placeholder',
         'data-design-layout',
@@ -801,6 +1032,6 @@ export function initNativeViewTabs(): () => void {
     window.removeEventListener('focusout', schedule);
     document.removeEventListener('input', schedule);
     window.visualViewport?.removeEventListener('resize', schedule);
-    syncInertControls(document, null, false);
+    syncInertControls(document, null, false, []);
   };
 }

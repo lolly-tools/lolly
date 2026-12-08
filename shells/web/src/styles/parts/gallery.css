@@ -752,7 +752,7 @@ stroke-width:.81;
   height: var(--chrome-h);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--ui-radius-pill);
   cursor: pointer;
 }
 /* hover + open (aria-expanded) tint is centralised with the rest of the top-right
@@ -2420,17 +2420,22 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
     object-position: left center;
   }
   html[data-edge-dock] .gallery-topbar.has-brand-logo .view-toggle-wrap {
-    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 120px) + .75em);
+    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 140px) + .75em);
     left: var(--brand-logo-end);
-    width: calc(100% - var(--dock-w, 0px) - var(--brand-logo-end) - 19em * var(--a11y-fs, 1));
+    width: calc(100% - var(--dock-w, 0px) - var(--brand-logo-end) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    container-type: inline-size;
   }
 }
-@media (min-width: 641px) and (max-width: 900px) {
+@media (min-width: 641px) and (max-width: 960px) {
   .gallery-topbar.has-brand-logo .mobile-brand-logo-img { max-width: 132px; }
+}
+@media (min-width: 641px) and (max-width: 1240px) {
   .gallery-topbar.has-brand-logo .view-toggle-wrap {
-    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 120px) + .75em);
+    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 140px) + .75em);
     left: var(--brand-logo-end);
-    width: calc(100% - var(--brand-logo-end) - 19em * var(--a11y-fs, 1));
+    width: calc(100% - var(--dock-w, 0px) - var(--brand-logo-end) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    transform: none;
+    justify-content: center;
     container-type: inline-size;
   }
 }

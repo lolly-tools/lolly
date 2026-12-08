@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Shared Projects use the same tile selection, action bar and context menu as personal Projects. */
 import { icon } from '../lib/icons.ts';
+import { closeButton } from '../lib/close-button.ts';
 import { actionButton } from '../components/action-button.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
 import { wireTileSelect } from '../lib/tile-select.ts';
+import { wireEscapeClearsSelection } from '../lib/bulk-bar.ts';
 import { mountModal } from '../components/modal.ts';
 import { confirmDialog, promptDialog } from '../components/confirm-dialog.ts';
 import { tRaw, tnRaw } from '../i18n.ts';
@@ -64,10 +66,15 @@ export function mountTeamProjectActions(o: Options): () => void {
   const clipRows = () => organize ? menuItemHtml('cut', icon('scissors'), tRaw('Cut')) + menuItemHtml('copy-item', icon('duplicate'), tRaw('Copy')) : '';
   const bar = node('div', 'projects-bulkbar'); bar.hidden = true; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', tRaw('Selection actions'));
   const count = node('span', 'projects-bulkbar-count'); count.setAttribute('aria-live', 'polite');
-  const actions = node('div', 'projects-bulkbar-actions'), move = control('Move to folder', 'move'), remove = control('Delete', 'trash');
-  move.dataset.bulk = 'move'; remove.dataset.bulk = 'delete'; remove.classList.add('projects-bulk-danger');
-  const clear = control('Clear selection', 'close'); clear.className = 'projects-bulkbar-clear'; clear.setAttribute('aria-label', tRaw('Clear selection'));
-  actions.append(move, remove); bar.append(count, actions, clear); o.content.append(bar);
+  const actions = node('div', 'projects-bulkbar-actions');
+  const copyLocal = control('Copy to my projects', 'duplicate'); copyLocal.dataset.bulk = 'copy-local';
+  const duplicate = control('Duplicate', 'duplicate'); duplicate.dataset.bulk = 'duplicate';
+  const download = control('Download', 'download'); download.dataset.bulk = 'download';
+  const move = control('Move to folder', 'move'); move.dataset.bulk = 'move';
+  const remove = control('Delete', 'trash'); remove.dataset.bulk = 'delete'; remove.classList.add('projects-bulk-danger');
+  const clear = closeButton({ size: 'sm', className: 'projects-bulkbar-clear', label: tRaw('Clear selection'), attrs: { 'data-bulk': 'clear' } });
+  actions.append(copyLocal, duplicate, download, move, remove); bar.append(count, actions, clear); o.content.append(bar);
+  const canDownloadItem = (id: string) => kind(id) === 'team-file' || (kind(id) === 'team-session' && !!o.canDownload);
   const paint = () => {
     for (const tile of tiles()) {
       const on = selected.has(tile.dataset.ref!); tile.classList.toggle('is-selected', on);
@@ -75,10 +82,13 @@ export function mountTeamProjectActions(o: Options): () => void {
     }
     bar.hidden = selected.size === 0; o.content.classList.toggle('has-selection', !!selected.size);
     count.textContent = tnRaw('{n} selected', '{n} selected', { n: selected.size });
+    copyLocal.hidden = ![...selected].some(id => kind(id) === 'team-session');
+    duplicate.hidden = !organize;
+    download.hidden = ![...selected].some(canDownloadItem);
     move.hidden = !organize; remove.hidden = ![...selected].every(canDelete);
     const cut = teamClipboard(o.projectId);
     for (const tile of tiles()) tile.classList.toggle('is-cut', cut?.mode === 'cut' && cut.items.some(item => item.ref === tile.dataset.ref));
-    move.disabled = remove.disabled = clear.disabled = busy;
+    copyLocal.disabled = duplicate.disabled = download.disabled = move.disabled = remove.disabled = clear.disabled = busy;
   };
   const setRefs = (refs: Set<string>) => { if (busy) return; selected.clear(); for (const id of refs) if (tileFor(id)) selected.add(id); paint(); };
   const selection = wireTileSelect({ host: o.grid, tiles, refOf: tile => tile.dataset.ref!, current: () => new Set(selected), setRefs,
@@ -116,8 +126,9 @@ export function mountTeamProjectActions(o: Options): () => void {
     + (canDelete(id) ? menuItemHtml('delete', icon('trash'), tRaw('Delete'), { danger: true }) : '');
   const menu = wireTileContextMenu({ host: o.grid, tileSelector: '.folder-tile[data-ref]', refOf: tile => tile.dataset.ref || null,
     singleHtml: target => rows(target.ref), isBulkTarget: id => selected.size > 1 && selected.has(id),
-    bulkHtml: () => (organize ? menuItemHtml('move', icon('move'), tRaw('Move to folder')) : '') + clipRows()
-      + ([...selected].every(id => kind(id) === 'team-session') ? menuItemHtml('copy-local', icon('duplicate'), tRaw('Copy to my projects')) : '')
+    bulkHtml: () => (organize ? menuItemHtml('move', icon('move'), tRaw('Move to folder')) + menuItemHtml('duplicate', icon('duplicate'), tRaw('Duplicate')) : '') + clipRows()
+      + ([...selected].some(id => kind(id) === 'team-session') ? menuItemHtml('copy-local', icon('duplicate'), tRaw('Copy to my projects')) : '')
+      + ([...selected].some(canDownloadItem) ? menuItemHtml('download', icon('download'), tRaw('Download')) : '')
       + ([...selected].every(canDelete) ? menuItemHtml('delete', icon('trash'), tRaw('Delete'), { danger: true }) : ''),
     backgroundHtml: () => (o.createFile ? menuItemHtml('new-file', icon('filePlus'), tRaw('New file')) : '')
       + (o.createFolder ? menuItemHtml('new-folder', icon('folderPlus'), tRaw('New folder')) : '')
@@ -132,6 +143,27 @@ export function mountTeamProjectActions(o: Options): () => void {
     className: 'folder-menu projects-menu', presentation: 'sheet', head: target => ({ name: target ? name(target.ref) : tnRaw('{n} selected', '{n} selected', { n: selected.size }) }),
   });
   if (organize) wireDrags();
+  const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  o.grid.addEventListener('click', event => {
+    const target = event.target as HTMLElement | null;
+    if (!target || target.closest('.tile-check, .tile-menu-btn')) return;
+    const toggleKey = event.metaKey || (!isApple && event.ctrlKey);
+    if (!toggleKey && !event.shiftKey) return;
+    const tile = target.closest<HTMLElement>('.folder-tile[data-ref]');
+    if (!tile) return;
+    event.preventDefault(); event.stopPropagation();
+    const id = tile.dataset.ref!;
+    selection.onDotClick(id, event.shiftKey && !toggleKey, () => {
+      const next = new Set(selected); if (next.has(id)) next.delete(id); else next.add(id); setRefs(next);
+    });
+  }, { capture: true, signal: abort.signal });
+  const unwireEscape = wireEscapeClearsSelection({
+    active: () => o.current() && selected.size > 0,
+    clear: () => setRefs(new Set()),
+  });
+  copyLocal.addEventListener('click', () => { void run('copy-local', [...selected]); }, { signal: abort.signal });
+  duplicate.addEventListener('click', () => { void run('duplicate', [...selected]); }, { signal: abort.signal });
+  download.addEventListener('click', () => { void run('download', [...selected]); }, { signal: abort.signal });
   move.addEventListener('click', () => { void run('move', [...selected]); }, { signal: abort.signal });
   remove.addEventListener('click', () => { void run('delete', [...selected]); }, { signal: abort.signal });
   clear.addEventListener('click', () => setRefs(new Set()), { signal: abort.signal });
@@ -178,7 +210,11 @@ export function mountTeamProjectActions(o: Options): () => void {
       for (const id of refs) {
         if (!o.current()) break;
         if (action === 'duplicate') { await o.duplicate(id, kind(id) || '', { folderId: home(id) }); changed = true; continue; }
-        if (kind(id) === 'team-session') { if (await o.sessionAction(action === 'delete' ? 'delete-confirmed' : action, id, tileFor(id) ?? null)) changed = true; continue; }
+        if (kind(id) === 'team-session') {
+          const sessionAct = action === 'delete' ? 'delete-confirmed' : action === 'download' ? (o.canDownload ? 'download-lolly' : '') : action;
+          if (sessionAct && await o.sessionAction(sessionAct, id, tileFor(id) ?? null)) changed = true;
+          continue;
+        }
         if (kind(id) === 'team-folder') {
           if (action === 'delete') { await deleteTeamFolder(o.projectId, id); changed = true; }
           else if (action === 'rename' && o.canWrite) {
@@ -320,5 +356,5 @@ export function mountTeamProjectActions(o: Options): () => void {
       finally { busy = false; save.disabled = cancel.disabled = false; if (o.current()) paint(); }
     });
   }
-  return () => { abort.abort(); menu.destroy(); selection.destroy(); bar.remove(); o.content.classList.remove('has-selection'); };
+  return () => { unwireEscape(); abort.abort(); menu.destroy(); selection.destroy(); bar.remove(); o.content.classList.remove('has-selection'); };
 }
