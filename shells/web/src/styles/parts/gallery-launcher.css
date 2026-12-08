@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* ─── Personal Launcher: Group Cards, Spring-Loaded Folder Popover & Carry HUD ─── */
 
+@layer views {
+
 .gtile--group {
   cursor: pointer;
   position: relative;
@@ -349,4 +351,6 @@
 html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
   transform: none;
   transition: none;
+}
+
 }
