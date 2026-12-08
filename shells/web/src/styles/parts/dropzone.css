@@ -65,36 +65,6 @@
   .updz:not(.updz--empty) .updz-hint { display: none; }
 }
 
-/* Inside the Assets uploads toolbar, "Add files" is a regular primary button rather than
-   a drop zone (the whole Assets view accepts dropped files). Override .updz inside the
-   same `views` cascade layer so the dashed border never wins over `chrome`. */
-.catalog .cat-uploads-toolbar .updz,
-.catalog .cat-uploads-toolbar .updz.updz--empty {
-  display: inline-flex; flex-direction: row; align-items: center; justify-content: center;
-  width: auto; min-height: var(--chrome-h, 36px); margin: 0; padding: 6px 12px; gap: var(--sp-2);
-  border: 1px solid transparent; border-radius: var(--ui-radius-control, var(--radius));
-  filter: none;
-  background: var(--ui-color-action-primary, hsl(var(--primary)));
-  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
-  font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
-}
-:where(html[data-a11y-contrast="high"]) .catalog .cat-uploads-toolbar .updz {
-  border-color: currentColor;
-}
-@media (prefers-contrast: more) {
-  .catalog .cat-uploads-toolbar .updz { border-color: currentColor; }
-}
-.catalog .cat-uploads-toolbar .updz:hover,
-.catalog .cat-uploads-toolbar .updz:focus-within {
-  border-color: transparent;
-  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
-  filter: brightness(1.06);
-}
-.catalog .cat-uploads-toolbar .updz.is-dragover {
-  background: var(--ui-color-action-primary, hsl(var(--primary)));
-  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
-}
-
 /* ── Trim-to-content offer (lib/design-system/trim-offer.ts) ── plan 97 section 7.3. Lives in
    this sheet because it belongs to the same moment as the zone above: a user file is
    becoming an asset, and every surface that ingests one (the dropzone, the Logos room,
@@ -174,5 +144,78 @@
 .updz-url-error { margin: 0; color: var(--ui-color-status-danger); font-size: var(--fs-xs, 12px); text-align: center; }
 @media (pointer: coarse) {
   .updz-url-input, .updz-url-go, .updz-url-toggle { min-height: 44px; }
+}
+
+/* ── Unified "Your uploads" action strip in Assets (#/a) ──
+   Placed after .updz and .updz-url in the same `views` layer so "Add files", "Add from URL",
+   "Paste text", "Script audio" and "Trash" share one container, one height, one icon size,
+   and one single high-contrast foreground colour on the primary button. */
+.catalog .cat-uploads-strip {
+  display: inline-flex; align-items: center; flex-wrap: wrap;
+  padding: 3px; gap: 2px; max-width: 100%; box-sizing: border-box;
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: calc(var(--ui-radius-panel) + 3px);
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 93%, var(--ui-color-surface-muted));
+  box-shadow: var(--ui-effect-bevel), var(--ui-elevation-control);
+}
+.catalog .cat-uploads-strip [data-dropzone-mount],
+.catalog .cat-uploads-strip .updz-url,
+.catalog .cat-uploads-strip .cat-uploads-tts {
+  display: contents;
+  margin: 0;
+}
+.catalog .cat-uploads-strip :is(.updz, .updz.updz--empty, .updz-url-toggle, .cat-uploads-tts .btn) {
+  display: inline-flex; flex-direction: row; align-items: center; justify-content: center;
+  width: auto; min-height: calc(var(--ui-size-target) - 8px);
+  margin: 0; padding: 6px 13px; gap: var(--sp-2);
+  border: 1px solid transparent; border-radius: var(--ui-radius-panel);
+  box-shadow: none; filter: none;
+  font: inherit; font-size: var(--ui-type-body); font-weight: 550; line-height: 1.2;
+  white-space: nowrap; cursor: pointer; box-sizing: border-box;
+}
+.catalog .cat-uploads-strip :is(.updz-icon, .updz-icon svg, .updz-url-toggle svg, .cat-uploads-tts .btn svg) {
+  color: currentColor; flex: none; display: block;
+}
+.catalog .cat-uploads-strip :is(.updz-icon svg, .updz-url-toggle svg, .cat-uploads-tts .btn svg) {
+  width: var(--ui-size-icon-md); height: var(--ui-size-icon-md);
+}
+.catalog .cat-uploads-strip :is(.updz, .updz.updz--empty) {
+  background: var(--ui-color-action-primary);
+  color: var(--ui-color-action-on-primary);
+  font-weight: 600;
+}
+.catalog .cat-uploads-strip .updz-copy {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 0;
+}
+.catalog .cat-uploads-strip .updz-text {
+  font: inherit; color: inherit;
+}
+.catalog .cat-uploads-strip :is(.updz:hover, .updz:focus-within, .updz.is-dragover) {
+  background: color-mix(in oklab, var(--ui-color-action-primary) 90%, var(--ui-color-action-on-primary));
+  color: var(--ui-color-action-on-primary);
+  border-color: transparent;
+}
+.catalog .cat-uploads-strip .updz:focus-within {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(html[data-a11y-contrast="high"]) .catalog .cat-uploads-strip .updz {
+  border-color: currentColor;
+}
+@media (prefers-contrast: more) {
+  .catalog .cat-uploads-strip .updz { border-color: currentColor; }
+}
+.catalog .cat-uploads-strip :is(.updz-url-toggle, .cat-uploads-tts .btn) {
+  background: transparent;
+  color: var(--ui-color-text-default);
+}
+.catalog .cat-uploads-strip :is(.updz-url-toggle:hover, .updz-url-toggle[aria-expanded="true"], .cat-uploads-tts .btn:hover) {
+  background: var(--ui-color-surface-canvas);
+  color: var(--ui-color-text-default);
+  border-color: var(--ui-color-border-default);
+}
+.catalog .cat-uploads-strip :is(.updz-url-form:not([hidden]), .updz-url-error:not([hidden])) {
+  flex: 1 0 100%; order: 10; width: 100%; max-width: none;
+  margin: 2px 0 0; padding: var(--sp-2); text-align: start; box-sizing: border-box;
 }
 }

@@ -134,7 +134,7 @@ export function uploadsSectionHtml(cat: CatCtx, items: AssetRef[]): string {
         ${items.length ? `<span class="cat-group-count">${items.length}</span>` : ''}
       </button>
       <div class="cat-group-body">
-        <div class="cat-uploads-toolbar">${dropzone}${actions}${selectBar}</div>
+        <div class="cat-uploads-toolbar"><div class="cat-uploads-strip" role="group" aria-label="${escapeText(t('Your uploads'))}">${dropzone}${actions}</div>${selectBar}</div>
         ${colourRow}
         ${items.length ? assetGridHtml(cat, key, items) : ''}
       </div>
