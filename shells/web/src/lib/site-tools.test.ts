@@ -3,11 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import { readDeepPng } from '../../../../engine/src/deep-png.ts';
+import { buildInputModel, updateInput, type InputNoticeMap, type InputValue } from '../../../../engine/src/inputs.ts';
+import type { LoadedTool } from '../../../../engine/src/loader.ts';
+import { packPng } from '../../../../engine/src/png.ts';
+import { AiPolicyError, aiPolicy } from './ai-policy.ts';
+import { resetOsAiFastpathCacheForTest } from './os-ai-fastpath.ts';
 import {
   hasSiteModelContext, registerSiteTools, resolveModelContext,
   type SiteModelContext, type SiteToolDefinition, type SiteToolsDocument,
 } from './site-tools.ts';
-import { clearSiteToolSources, publishSiteEditor, publishSiteInspection, siteToolSources } from './site-tools-context.ts';
+import { clearSiteToolSources, publishSiteEditor, publishSiteInspection, publishSiteTool, siteToolSources } from './site-tools-context.ts';
 import { siteAsset, siteData, sitePage } from './site-tools-data.ts';
 
 function fixture() {
@@ -267,6 +273,368 @@ test('lolly_resolve_intent and lolly_open_tool resolve catalog intents and navig
       window: prevWin,
       document: prevDoc,
       location: prevLoc,
+      localStorage: prevStorage,
+      sessionStorage: prevSession,
+    });
+  }
+});
+
+function stubSiteHost(overrides: Partial<HostV1> = {}): HostV1 {
+  return {
+    version: '1',
+    shell: 'web',
+    profile: { get: async () => ({}), subscribe: () => () => {} },
+    assets: {
+      get: async () => { throw new Error('unused'); },
+      query: async () => [],
+      pick: async () => null,
+      isAvailable: async () => false,
+    },
+    state: {
+      save: async () => {},
+      load: async () => null,
+      delete: async () => {},
+      list: async () => [],
+    },
+    clipboard: {
+      writeText: async () => {},
+      writeImage: async () => ({ method: 'clipboard' }),
+    },
+    export: {
+      render: async () => new Blob(),
+      download: async () => {},
+      file: async () => {},
+      imprint: async (bytes) => bytes,
+    },
+    log: () => {},
+    capabilities: [],
+    ...overrides,
+  };
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
+  return btoa(binary);
+}
+
+test('lolly_set_tool_inputs updates a mounted tool live in place without reloading the hash and returns notices', async () => {
+  const dom = new JSDOM('', { url: 'https://lolly.test/#/tool/qr-code?url=https%3A%2F%2Fsuse.com' });
+  const prevWin = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevLoc = globalThis.location;
+  const prevStorage = globalThis.localStorage;
+  const prevSession = globalThis.sessionStorage;
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    location: dom.window.location,
+    localStorage: dom.window.localStorage,
+    sessionStorage: dom.window.sessionStorage,
+  });
+  try {
+    const { doc, tools } = fixture();
+    const disposeReg = await registerSiteTools(doc, async () => null);
+    assert.deepEqual(tools.get('lolly_set_tool_inputs')!.annotations, { readOnlyHint: false, destructiveHint: false });
+    assert.deepEqual(tools.get('lolly_read_ai_capabilities')!.annotations, { readOnlyHint: true, destructiveHint: false });
+    disposeReg();
+
+    clearSiteToolSources({ name: 'tool' });
+    const host = stubSiteHost();
+    const { createSiteToolCall } = await import('./site-tools-discovery.ts');
+    const call = createSiteToolCall(host);
+
+    await assert.rejects(
+      call('lolly_set_tool_inputs', { inputs: { url: 'https://lolly.tools' } }),
+      /Open a tool in this tab first/,
+    );
+
+    const qrTool: LoadedTool = {
+      trustClass: 'builtin-verified',
+      manifest: {
+        id: 'qr-code',
+        name: 'QR Code',
+        version: '1.4.0',
+        engineVersion: '>=1.0.0',
+        status: 'community',
+        description: 'Generate a QR code',
+        inputs: [
+          { id: 'url', type: 'text', label: 'URL', default: 'https://suse.com', maxLength: 500 },
+          { id: 'caption', type: 'text', label: 'Caption', default: 'Scan me', maxLength: 60 },
+        ],
+        render: { width: 800, height: 800, formats: ['svg', 'png'] },
+      },
+      template: '<svg/>',
+      styles: null,
+      hooksSource: null,
+      hooksUrl: null,
+      textTemplates: {},
+      textTemplateErrors: {},
+    };
+    let model = buildInputModel(qrTool.manifest);
+    let notices: InputNoticeMap = {};
+    let readOnly = false;
+    const initialHash = dom.window.location.hash;
+
+    const unpublish = publishSiteTool({
+      tool: qrTool,
+      host,
+      model: () => model,
+      setInput: async (id: string, value: InputValue) => {
+        model = updateInput(model, id, value);
+        const currentUrl = String(model.find((item) => item.id === 'url')?.value ?? '');
+        notices = currentUrl.length > 40
+          ? { url: { tone: 'info', text: 'Long link increases QR density.' } }
+          : {};
+      },
+      notices: () => notices,
+      slot: () => 'draft-qr',
+      folder: () => null,
+      readOnly: () => readOnly,
+      current: () => true,
+    });
+
+    try {
+      const updated = await call('lolly_set_tool_inputs', {
+        inputs: {
+          url: 'https://lolly.tools/docs/collaborating-with-agents',
+          caption: 'Try WebMCP live',
+          extraUnknown: 'skipped',
+        },
+      }) as {
+        ok: boolean;
+        toolId: string;
+        inPlace: boolean;
+        appliedInputs: Record<string, string>;
+        ignoredInputs: string[];
+        values: Record<string, string>;
+        notices: Record<string, { tone: string; text: string }>;
+      };
+      assert.equal(updated.ok, true);
+      assert.equal(updated.toolId, 'qr-code');
+      assert.equal(updated.inPlace, true);
+      assert.equal(dom.window.location.hash, initialHash, 'live input updates never force a destructive hash reload');
+      assert.deepEqual(updated.appliedInputs, {
+        url: 'https://lolly.tools/docs/collaborating-with-agents',
+        caption: 'Try WebMCP live',
+      });
+      assert.deepEqual(updated.ignoredInputs, ['extraUnknown']);
+      assert.equal(updated.values.caption, 'Try WebMCP live');
+      assert.deepEqual(updated.notices, {
+        url: { tone: 'info', text: 'Long link increases QR density.' },
+      });
+
+      await assert.rejects(
+        call('lolly_set_tool_inputs', { toolId: 'social-card', inputs: { caption: 'Wrong tool' } }),
+        /currently has "qr-code" mounted, not "social-card"/,
+      );
+
+      readOnly = true;
+      await assert.rejects(
+        call('lolly_set_tool_inputs', { toolId: 'qr-code', inputs: { caption: 'Blocked' } }),
+        /read-only/,
+      );
+    } finally {
+      unpublish();
+    }
+  } finally {
+    Object.assign(globalThis, {
+      window: prevWin,
+      document: prevDoc,
+      location: prevLoc,
+      localStorage: prevStorage,
+      sessionStorage: prevSession,
+    });
+  }
+});
+
+test('lolly_read_ai_capabilities reports zero-byte built-in AI, WebGPU, workspace policy and permitted utilities', async () => {
+  const dom = new JSDOM('', { url: 'https://lolly.test/' });
+  const prevWin = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevNav = globalThis.navigator;
+  const prevStorage = globalThis.localStorage;
+  const prevSession = globalThis.sessionStorage;
+  const globals = globalThis as typeof globalThis & { __LOLLY_OS_AI__?: unknown };
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    localStorage: dom.window.localStorage,
+    sessionStorage: dom.window.sessionStorage,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+  Object.defineProperty(dom.window.navigator, 'gpu', { value: { requestAdapter: async () => ({}) }, configurable: true });
+  globals.__LOLLY_OS_AI__ = {
+    capabilities: { reword: true, summarize: true, routeIntent: false, matte: true, ocr: true },
+  };
+  resetOsAiFastpathCacheForTest();
+  aiPolicy.setManaged(false);
+  try {
+    clearSiteToolSources({ name: 'gallery' });
+    const { createSiteToolCall } = await import('./site-tools-discovery.ts');
+    const call = createSiteToolCall(stubSiteHost());
+
+    const caps = await call('lolly_read_ai_capabilities', {}) as {
+      ok: boolean;
+      onDevice: boolean;
+      webgpu: boolean;
+      wasm: boolean;
+      builtInAi: { platform: string; available: boolean; downloadBytes: number; capabilities: Record<string, boolean> };
+      policy: Record<string, boolean>;
+      utilities: Record<string, { permitted: boolean; builtInFastPath?: boolean }>;
+      permittedUtilities: string[];
+    };
+    assert.equal(caps.ok, true);
+    assert.equal(caps.onDevice, true);
+    assert.equal(caps.webgpu, true);
+    assert.equal(caps.wasm, true);
+    assert.equal(caps.builtInAi.platform, 'apple');
+    assert.equal(caps.builtInAi.available, true);
+    assert.equal(caps.builtInAi.downloadBytes, 0);
+    assert.equal(caps.builtInAi.capabilities.matte, true);
+    assert.equal(caps.builtInAi.capabilities.ocr, true);
+    assert.equal(caps.utilities.matte!.builtInFastPath, true);
+    assert.deepEqual(caps.permittedUtilities.sort(), ['detect-ai', 'matte', 'ocr', 'reword', 'synopsis']);
+
+    aiPolicy.apply({ version: 1, enabled: true, capabilities: ['ocr'], maxAgeSeconds: 60 });
+    const restricted = await call('lolly_read_ai_capabilities', {}) as {
+      policy: Record<string, boolean>;
+      utilities: Record<string, { permitted: boolean; builtInFastPath?: boolean }>;
+      permittedUtilities: string[];
+    };
+    assert.equal(restricted.policy.ocr, true);
+    assert.equal(restricted.policy.matte, false);
+    assert.equal(restricted.policy.reword, false);
+    assert.equal(restricted.utilities.ocr!.permitted, true);
+    assert.equal(restricted.utilities.matte!.permitted, false);
+    assert.equal(restricted.utilities.matte!.builtInFastPath, false);
+    assert.deepEqual(restricted.permittedUtilities.sort(), ['detect-ai', 'ocr']);
+  } finally {
+    delete globals.__LOLLY_OS_AI__;
+    resetOsAiFastpathCacheForTest();
+    aiPolicy.setManaged(false);
+    Object.defineProperty(globalThis, 'navigator', { value: prevNav, configurable: true });
+    Object.assign(globalThis, {
+      window: prevWin,
+      document: prevDoc,
+      localStorage: prevStorage,
+      sessionStorage: prevSession,
+    });
+  }
+});
+
+test('lolly_run_utility supports on-device matte cutouts for base64 and scoped assets while enforcing AI policy', async () => {
+  const dom = new JSDOM('', { url: 'https://lolly.test/' });
+  const prevWin = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevStorage = globalThis.localStorage;
+  const prevSession = globalThis.sessionStorage;
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    localStorage: dom.window.localStorage,
+    sessionStorage: dom.window.sessionStorage,
+  });
+  aiPolicy.setManaged(false);
+  try {
+    clearSiteToolSources({ name: 'gallery' });
+    // Build a 2x2 opaque RGBA PNG completely in memory.
+    const rgba = new Uint8ClampedArray([
+      240, 40, 40, 255,   20, 200, 60, 255,
+      30, 80, 220, 255,   250, 250, 250, 255,
+    ]);
+    const inputPng = packPng(rgba, { width: 2, height: 2, channels: 4, depth: 8 });
+    const dataUrl = `data:image/png;base64,${bytesToBase64(inputPng)}`;
+
+    const host = stubSiteHost({
+      assets: {
+        get: async () => { throw new Error('unused'); },
+        query: async () => [],
+        pick: async () => null,
+        isAvailable: async () => true,
+        bytes: async (id: string) => {
+          assert.equal(id, 'user/product');
+          return inputPng;
+        },
+        ...({
+          _listUserAssets: async () => [
+            { source: 'user' as const, id: 'user/product', type: 'raster' as const, format: 'png', url: 'blob:product' },
+          ],
+        }),
+      },
+      matte: {
+        isAvailable: () => true,
+        backend: () => 'wasm',
+        models: () => [],
+        modelBytes: () => 0,
+        cached: async () => true,
+        canRun: async () => ({ ok: true }),
+        run: async (frame) => {
+          const out = new Uint8ClampedArray(frame.data);
+          // Zero alpha on the bottom-right background pixel.
+          out[15] = 0;
+          return { width: frame.width, height: frame.height, data: out };
+        },
+      },
+    });
+
+    const { createSiteToolCall } = await import('./site-tools-discovery.ts');
+    const call = createSiteToolCall(host);
+
+    const fromDataUrl = await call('lolly_run_utility', {
+      utility: 'matte',
+      image: dataUrl,
+    }) as {
+      ok: boolean;
+      utility: string;
+      onDevice: boolean;
+      provider: string;
+      width: number;
+      height: number;
+      mimeType: string;
+      byteLength: number;
+      dataUrl: string;
+    };
+    assert.equal(fromDataUrl.ok, true);
+    assert.equal(fromDataUrl.utility, 'matte');
+    assert.equal(fromDataUrl.onDevice, true);
+    assert.equal(fromDataUrl.provider, 'local-onnx');
+    assert.equal(fromDataUrl.width, 2);
+    assert.equal(fromDataUrl.height, 2);
+    assert.equal(fromDataUrl.mimeType, 'image/png');
+    assert.match(fromDataUrl.dataUrl, /^data:image\/png;base64,/);
+    const comma = fromDataUrl.dataUrl.indexOf(',');
+    const outBytes = Uint8Array.from(atob(fromDataUrl.dataUrl.slice(comma + 1)), (c) => c.charCodeAt(0));
+    const decodedOut = readDeepPng(outBytes);
+    assert.ok(decodedOut);
+    assert.equal(decodedOut.width, 2);
+    assert.equal(decodedOut.height, 2);
+    assert.equal(decodedOut.data[15], 0, 'cutout alpha channel is preserved in the returned PNG');
+
+    const fromScopedAsset = await call('lolly_run_utility', {
+      utility: 'matte',
+      image: 'user/product',
+      scope: 'uploads',
+    }) as { ok: boolean; width: number; height: number; dataUrl: string };
+    assert.equal(fromScopedAsset.ok, true);
+    assert.equal(fromScopedAsset.width, 2);
+    assert.match(fromScopedAsset.dataUrl, /^data:image\/png;base64,/);
+
+    await assert.rejects(
+      call('lolly_run_utility', { utility: 'matte', image: 'https://example.com/photo.png' }),
+      /base64 data:image/,
+    );
+
+    aiPolicy.apply({ version: 1, enabled: true, capabilities: ['ocr'], maxAgeSeconds: 60 });
+    await assert.rejects(
+      call('lolly_run_utility', { utility: 'matte', image: dataUrl }),
+      AiPolicyError,
+    );
+  } finally {
+    aiPolicy.setManaged(false);
+    Object.assign(globalThis, {
+      window: prevWin,
+      document: prevDoc,
       localStorage: prevStorage,
       sessionStorage: prevSession,
     });

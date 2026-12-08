@@ -153,3 +153,52 @@ test('the menu offers Ask an agent on the desktop only, and reads policy and det
   assert.match(session, /askAgentShown: \(\) => aiAllowed\('agents'\) && !askAgentNothingFound/);
   assert.match(session, /permitted: \(\) => aiAllowed\('agents'\)/, 'Allow AI control sits under the same policy');
 });
+
+test('local model servers and installed CLIs render in labelled groups, remember preference and show setup guidance when absent', async () => {
+  const ollama = {
+    id: 'ollama',
+    kind: 'local-model',
+    label: 'Ollama',
+    path: 'http://127.0.0.1:11434',
+    version: '0.6.1',
+    runnable: true,
+    models: ['qwen2.5-coder:7b'],
+  };
+  openAgentAsk({ viewEl: view(), invoke: app([CLAUDE, ollama]).invoke, editor: async () => editor });
+  await tick();
+
+  const headings = [...panel()!.querySelectorAll('.agent-ask-group-heading')].map(n => n.textContent);
+  assert.deepEqual(headings, [
+    'Local model servers (no account required)',
+    'Installed agent CLIs',
+  ]);
+  assert.equal(panel()!.querySelector<HTMLElement>('.agent-ask-setup')!.hidden, true);
+
+  const ollamaRadio = panel()!.querySelector<HTMLInputElement>('input[value="ollama"]')!;
+  ollamaRadio.checked = true;
+  ollamaRadio.dispatchEvent(new dom.window.Event('change'));
+  assert.match(panel()!.querySelector('.agent-ask-notice')!.textContent ?? '', /no account required/);
+  assert.match(panel()!.querySelector('.agent-ask-notice')!.textContent ?? '', /qwen2\.5-coder:7b/);
+
+  for (const closeBtn of document.querySelectorAll<HTMLButtonElement>('.script-audio-close')) closeBtn.click();
+
+  // Re-opening restores Ollama as the remembered choice.
+  openAgentAsk({ viewEl: view(), invoke: app([CLAUDE, ollama]).invoke, editor: async () => editor });
+  await tick();
+  assert.equal(panel()!.querySelector<HTMLInputElement>('input[value="ollama"]')!.checked, true);
+
+  for (const closeBtn of document.querySelectorAll<HTMLButtonElement>('.script-audio-close')) closeBtn.click();
+
+  // When no runnable local server or CLI is present yet, setup guidance explains Ollama/LM Studio and official Lolly plugins.
+  openAgentAsk({
+    viewEl: view(),
+    invoke: app([{ id: 'lm-studio-server', kind: 'local-model', label: 'LM Studio', path: 'http://127.0.0.1:1234', version: null, runnable: false, note: 'no-models', models: [] }]).invoke,
+    editor: async () => editor,
+  });
+  await tick();
+  const setup = panel()!.querySelector<HTMLElement>('.agent-ask-setup')!;
+  assert.equal(setup.hidden, false);
+  assert.match(setup.textContent ?? '', /127\.0\.0\.1:11434/);
+  assert.match(setup.textContent ?? '', /127\.0\.0\.1:1234/);
+  assert.match(setup.textContent ?? '', /official Lolly plugin/);
+});

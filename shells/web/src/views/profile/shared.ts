@@ -186,7 +186,7 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
   { id: 'trusted-sites-section', icon: 'shieldCheck', label: 'Trusted sites', keywords: 'trusted sites domains allow block web pages iframe embed sandbox fetch inline network privacy organisation policy' },
   { id: 'renders-section', icon: 'image', label: 'Your renders', keywords: 'renders downloads library save copy export tag auto-save' },
   { id: 'storage-section', icon: 'package', label: 'Storage', keywords: 'storage data space sessions images clear export delete' },
-  { id: 'offline-section', icon: 'download', label: 'Available offline', keywords: 'offline download pwa install cache' },
+  { id: 'offline-section', icon: 'download', label: 'Available offline', keywords: 'offline download pwa install cache built-in device ai npu 0 mb apple intelligence aicore webgpu' },
   // The rail and search omit this alongside its form outside Tauri.
   { id: 'hotfolder-section', icon: 'download', label: 'Hot folder', keywords: 'hot folder watch auto import ingest desktop drop directory' },
   { id: 'activity-section', icon: 'history', label: 'Your activity', keywords: 'activity usage metrics stats history recent' },
