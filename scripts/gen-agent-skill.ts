@@ -42,7 +42,21 @@ import { diagramBlocks, sharedBlocks, workflowBlocks, type DiagramManifest } fro
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const skillDir = resolve(repoRoot, 'skills', 'lolly');
 const mirrorDir = resolve(repoRoot, '.claude', 'skills', 'lolly');
-const pluginSkillDir = resolve(repoRoot, 'integrations', 'claude', 'lolly', 'skills', 'lolly');
+const integrationSkillDirs = [
+  resolve(repoRoot, 'integrations', 'claude', 'lolly', 'skills', 'lolly'),
+  resolve(repoRoot, 'integrations', 'gemini', 'lolly', 'skills', 'lolly'),
+  resolve(repoRoot, 'integrations', 'codex', 'lolly', 'skills', 'lolly'),
+  resolve(repoRoot, 'integrations', 'copilot', 'lolly', 'skills', 'lolly'),
+];
+const versionedManifests = [
+  resolve(repoRoot, 'services', 'mcp', 'server.json'),
+  resolve(repoRoot, 'integrations', 'chatgpt', '.codex-plugin', 'plugin.json'),
+  resolve(repoRoot, 'integrations', 'claude', 'lolly', '.claude-plugin', 'plugin.json'),
+  resolve(repoRoot, 'integrations', 'gemini', 'lolly', 'gemini-extension.json'),
+  resolve(repoRoot, 'integrations', 'codex', 'lolly', 'plugin.json'),
+  resolve(repoRoot, 'integrations', 'copilot', 'lolly', 'manifest.json'),
+];
+const mcpPackageJson = resolve(repoRoot, 'services', 'mcp', 'package.json');
 const publicCatalog = resolve(repoRoot, 'brands', 'lolly-start', 'catalog', 'tools', 'index.json');
 const communityDir = resolve(repoRoot, 'community');
 
@@ -245,13 +259,14 @@ for (const [rel, blocks] of Object.entries(edits)) {
 }
 
 // 2) Mirror skills/lolly, byte-for-byte, to .claude/skills/lolly (so Claude Code
-//    loads the skill from any checkout) and to the Claude plugin's own folder
-//    (integrations/claude/lolly). The plugin leaves out evals/, which only this
-//    repository's tests read.
+//    loads the skill from any checkout) and to every packaged integration folder
+//    (claude, gemini, codex, copilot). Packaged integrations leave out evals/,
+//    which only this repository's tests read.
 const sourceFiles = walk(skillDir).sort();
+const packagedSkillFiles = sourceFiles.filter((rel) => !rel.startsWith('evals/'));
 const mirrors = [
   { dir: mirrorDir, files: sourceFiles },
-  { dir: pluginSkillDir, files: sourceFiles.filter((rel) => !rel.startsWith('evals/')) },
+  ...integrationSkillDirs.map((dir) => ({ dir, files: packagedSkillFiles })),
 ];
 for (const mirror of mirrors) {
   const label = relative(repoRoot, mirror.dir);
@@ -277,6 +292,33 @@ for (const mirror of mirrors) {
         report.push(`  stale mirror file: ${label}/${rel}`);
         if (!check) rmSync(resolve(mirror.dir, rel));
       }
+    }
+  }
+}
+
+// 3) Sync the release version from services/mcp/package.json into every
+//    integration manifest and services/mcp/server.json.
+const releaseVersion = readJson<{ version: string }>(mcpPackageJson).version;
+if (!releaseVersion || typeof releaseVersion !== 'string') {
+  throw new Error('gen-agent-skill: services/mcp/package.json has no version string');
+}
+for (const manifestPath of versionedManifests) {
+  const label = relative(repoRoot, manifestPath);
+  if (!existsSync(manifestPath)) {
+    throw new Error(`gen-agent-skill: missing versioned manifest ${label}`);
+  }
+  const raw = readFileSync(manifestPath, 'utf-8');
+  const parsed = JSON.parse(raw) as { version?: string };
+  if (parsed.version !== releaseVersion) {
+    drift = true;
+    report.push(`  version out of date: ${label} (${parsed.version ?? 'missing'} != ${releaseVersion})`);
+    if (!check) {
+      const next = raw.replace(/^(\s*"version"\s*:\s*")([^"]*)(")/m, `$1${releaseVersion}$3`);
+      const verified = JSON.parse(next) as { version?: string };
+      if (verified.version !== releaseVersion) {
+        throw new Error(`gen-agent-skill: could not update top-level version field in ${label}`);
+      }
+      writeFileSync(manifestPath, next, 'utf-8');
     }
   }
 }

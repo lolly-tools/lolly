@@ -14,8 +14,26 @@ export interface MotionExportSettings {
 }
 
 export const MOTION_EXPORT_ARGS = {
-  motionBlur: { type: 'object', properties: { samples: { type: 'integer', enum: [1, 4, 8, 16] }, shutterAngle: { type: 'number', minimum: 0, maximum: 360 } }, required: ['samples', 'shutterAngle'], additionalProperties: false, description: 'Temporal exposure for deterministic Sequence exports. Off when absent. SDR sRGB only.' },
-  sequenceRange: { type: 'object', properties: { from: { type: 'number', minimum: 0 }, to: { type: 'number', maximum: 3600 } }, required: ['from', 'to'], additionalProperties: false, description: 'Temporary authored in/out seconds for a movie preview, including the full mix. Saved markers are unchanged.' },
+  motionBlur: {
+    type: 'object',
+    properties: {
+      samples: { type: 'integer', enum: [1, 4, 8, 16], description: 'Sub-frame samples blended per output frame.' },
+      shutterAngle: { type: 'number', minimum: 0, maximum: 360, description: 'Virtual camera shutter angle in degrees, from 0 to 360.' },
+    },
+    required: ['samples', 'shutterAngle'],
+    additionalProperties: false,
+    description: 'Temporal exposure for deterministic Sequence exports. Off when absent. SDR sRGB only.',
+  },
+  sequenceRange: {
+    type: 'object',
+    properties: {
+      from: { type: 'number', minimum: 0, description: 'Start time in seconds on the authored timeline.' },
+      to: { type: 'number', maximum: 3600, description: 'End time in seconds on the authored timeline.' },
+    },
+    required: ['from', 'to'],
+    additionalProperties: false,
+    description: 'Temporary authored in/out seconds for a movie preview, including the full mix. Saved markers are unchanged.',
+  },
   sampleTimes: { type: 'array', minItems: 1, maxItems: 64, items: { type: 'number', minimum: 0, maximum: 3600 }, description: 'Exact authored timeline seconds for still export, strictly increasing and before the timeline end. One time returns one still; several return a ZIP or paged PDF. Cannot combine with cuts.' },
   fps: { type: 'integer', minimum: 1, maximum: 120, description: 'Movie frames per second. Overrides the project rate without changing playback speed.' },
   seconds: { type: 'number', minimum: 0.5, maximum: 3600, description: 'Requested movie length in seconds. Omit to use the composition duration.' },

@@ -133,8 +133,51 @@ export const BOM_OUTPUT_SCHEMA: Schema = {
   oneOf: [{ $ref: '#/$defs/bomSuccess' }, errorOut(BOM_TOOL_CODES)],
 };
 
+function describeBomRoot(root: Schema): Schema {
+  const rawProps = root.properties;
+  if (!rawProps || typeof rawProps !== 'object' || Array.isArray(rawProps)) return root;
+  const top: Record<string, string> = {
+    schema: 'Schema identifier, always "lolly/campaign-bom-v1".',
+    version: 'Campaign BOM document revision integer (1 or greater).',
+    id: 'Stable slug or identifier for this campaign BOM.',
+    name: 'Human-readable campaign title used in reports and calendar feeds.',
+    description: 'Optional summary of the campaign purpose and deliverables.',
+    communication: 'Optional design-system communication kind applied to deliverables.',
+    designSystem: 'Optional design-system identifier and revision pin recorded in release packets.',
+    dataSource: 'Optional remote tabular data source descriptor embedded in the BOM.',
+    fields: 'Campaign input field declarations expanded across rows and matrix variants.',
+    steps: 'Ordered ingredient and deliverable tool steps in the campaign.',
+    matrix: 'Optional variant axes (such as channels, sizes or locales) crossed with rows.',
+    schedule: 'Optional publication dates and rights windows for deliverables.',
+    patches: 'Optional per-cell overrides keyed by cell coordinate.',
+  };
+  const dsSub: Record<string, string> = {
+    id: 'Expected design-system identifier.',
+    revision: 'Expected design-system revision string.',
+  };
+  const props: Record<string, Schema> = {};
+  for (const [key, value] of Object.entries(rawProps)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const entry = value as Schema;
+    if (key === 'designSystem' && entry.properties && typeof entry.properties === 'object' && !Array.isArray(entry.properties)) {
+      const subProps: Record<string, Schema> = {};
+      for (const [sk, sv] of Object.entries(entry.properties)) {
+        if (sv && typeof sv === 'object' && !Array.isArray(sv)) {
+          subProps[sk] = { ...(sv as Schema), ...(dsSub[sk] ? { description: dsSub[sk] } : {}) };
+        }
+      }
+      props[key] = { ...entry, description: top[key], properties: subProps };
+    } else {
+      props[key] = { ...entry, ...(top[key] ? { description: top[key] } : {}) };
+    }
+  }
+  return { ...root, properties: props };
+}
+
 export const BOM_TOOL_DEF = {
   name: 'lolly_bom',
+  title: 'Run campaign bill of materials',
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   description:
     'Plan, export a schedule calendar for, or execute a multi-step Campaign Bill of Materials (`lolly/campaign-bom-v1`). ' +
     'Mode `preview` (default) expands the variant matrix across optional `rows` or a remote `dataSource` (`google-sheets` or `airtable`), computes `snapshotDiff` against `previousSnapshot`, deduplicates upstream ingredient steps, and checks schedule/rights windows without rendering. ' +
@@ -149,7 +192,7 @@ export const BOM_TOOL_DEF = {
         description: 'Operation mode: `preview` (default, dry-run plan and preflight), `ics` (RFC-5545 schedule feed), or `run` (bounded multi-step render + release packets).',
       },
       bom: {
-        ...contract.root,
+        ...describeBomRoot(contract.root),
         description: 'Campaign Bill of Materials (`lolly/campaign-bom-v1`): fields, upstream ingredient steps, deliverable steps, variant matrix, and schedule.',
       },
       rows: {
@@ -172,9 +215,9 @@ export const BOM_TOOL_DEF = {
         type: 'object',
         description: 'Ephemeral remote connector credentials for this call only (never stored or echoed in output).',
         properties: {
-          googleApiKey: { type: 'string' },
-          googleAccessToken: { type: 'string' },
-          airtableToken: { type: 'string' },
+          googleApiKey: { type: 'string', description: 'Google Sheets API key for reading public sheets.' },
+          googleAccessToken: { type: 'string', description: 'OAuth bearer token for private Google Sheets read or writeback.' },
+          airtableToken: { type: 'string', description: 'Airtable personal access token for base read or writeback.' },
         },
         additionalProperties: false,
       },
