@@ -5,7 +5,7 @@
  * Both are written by hand and both went stale once already, so this holds each
  * to the release number and to the server the package points at.
  *
- * Run directly: node --test tests/agent-listings.test.ts
+ * Run directly: node --test services/mcp/test/agent-listings.test.ts
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -10,4 +10,4 @@ This directory contains the Codex-format package for OpenAI's universal plugin d
 
 Directory submission requires a verified publishing identity, the domain challenge issued by the portal, a successful tool scan, five positive and three negative test cases run through the installed plugin, a public video walkthrough, and the publisher's policy attestations. The package is a draft until those requirements are met. Add review materials to `extensions.com.openai.review` in the manifest when the installed-plugin evaluation and recording are complete. Do not claim publication before the portal approves and publishes the plugin.
 
-The version follows the Lolly release. `tests/agent-listings.test.ts` fails when the version is behind or a review case names a tool the endpoint does not offer.
+The version follows the Lolly release. `services/mcp/test/agent-listings.test.ts` fails when the version is behind or a review case names a tool the endpoint does not offer.
