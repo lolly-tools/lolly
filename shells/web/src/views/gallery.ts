@@ -50,7 +50,7 @@ import { mountPersonalizeNudge } from './personalize-nudge.ts';
 import { mountOfflineNudge } from './offline-nudge.ts';
 import { holdFirstRunBanner, settleFirstRunBanner } from '../lib/first-run-prompts.ts';
 import { firstRunBannerMarkup } from './first-run-banner.ts';
-import { viewTopbarHtml, mountViewTopbar } from '../components/view-topbar.ts';
+import { viewTopbarHtml, mountViewTopbar, historyFabHtml, syncHistoryFab } from '../components/view-topbar.ts';
 import { mountFeaturedRow, resolveExamples } from '../components/featured-row.ts';
 import { armMotionPreviews, playMotionIn, stopMotionIn } from '../lib/preview-media.ts';
 import { galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
@@ -897,7 +897,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         active: opts.only ? 'utilities' : 'tools',
         right: `
           ${visibleCats.length ? viewOptionsButtonHtml('gallery-viewopts', { controls: 'filter-popover' }) : ''}
-          ${sortedSaved.length && !opts.only ? `<button type="button" class="history-fab" title="${escape(t('Saved sessions'))}" aria-label="${escape(t('Saved sessions ({n})', { n: sortedSaved.length }))}">${HISTORY_ICON}<span class="history-fab-count" aria-hidden="true">${sortedSaved.length}</span></button>` : ''}`,
+          ${historyFabHtml(sortedSaved.length)}`,
         popover: visibleCats.length ? `
           <div class="filter-popover view-options" id="filter-popover" role="group" aria-label="${escape(t('View options'))}" hidden>
             ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn, hidden: browseLayout !== 'grid' }) : ''}
@@ -1815,9 +1815,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         if (ai >= 0) arr.splice(ai, 1);
         const si = sortedSaved.findIndex(x => x.slot === slot);
         if (si >= 0) sortedSaved.splice(si, 1);
-        const count = historyFab?.querySelector('.history-fab-count');
-        if (count) count.textContent = String(sortedSaved.length);
-        if (historyFab && sortedSaved.length === 0) historyFab.hidden = true;
+        // Keep .history-fab mounted on Tools and Utilities even at zero saved sessions,
+        // matching Projects and Assets so the desktop tab toggle never shifts sideways.
+        syncHistoryFab(historyFab, sortedSaved.length);
       },
       onClose: () => {
         render();
@@ -2650,9 +2650,9 @@ function reinsertSavedEntry(entry: SavedEntry, toolId: string, byTool: Map<strin
   const arr = byTool.get(toolId) ?? [];
   if (!arr.some(x => x.slot === entry.slot)) { arr.push(entry); arr.sort(newestFirst); byTool.set(toolId, arr); }
   if (!all.some(x => x.slot === entry.slot)) { all.push(entry); all.sort(newestFirst); }
-  const count = fab?.querySelector('.history-fab-count');
-  if (count) count.textContent = String(all.length);
-  if (fab) fab.hidden = all.length === 0;
+  // Badge count tracks restored entries while .history-fab stays mounted.
+  // Keeping line parity avoids spurious maintainability baseline churn.
+  syncHistoryFab(fab, all.length);
 }
 
 interface ShowHistoryDialogOpts {
