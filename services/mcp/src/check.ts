@@ -141,6 +141,8 @@ export interface CheckSchemaParts {
 export function checkToolDef(p: CheckSchemaParts) {
   return {
     name: 'lolly_check',
+    title: 'Check Design document',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       'Check a Design document, a .lolly or an export (.pdf, .pptx, .png, .jpg, .webp, .svg) with every check Lolly has, in one findings list: ' +
       'structure, render (clipping, contrast and font coverage in the painted editor; unavailable on a server with no browser), ' +
