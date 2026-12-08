@@ -10,7 +10,7 @@ A read-only check of the v4 asset list on 8 December 2026 confirmed both availab
 <!--i:eti-checklist-->
 ## Onboarding
 
-Choose the sections and groups for one production task, then [connect the source](README.md#connect-a-source-in-four-steps). Before enabling access, follow the [tenant check](tenant-check.md) with a multi-attachment asset and a file with a known expiry.
+Connect Brandfolder to Lolly Work with a Brandfolder ID and API key. Choose the sections and groups for one production task, then [connect the source](README.md#connect-a-source-in-four-steps). Before enabling access, follow the [tenant check](tenant-check.md) with a multi-attachment asset and a file with a known expiry.
 
 <!--i:eti-clipboard-->
 ## What you need from Brandfolder
@@ -51,13 +51,15 @@ lw providers credential acme-bf     # prompts; never argv, never shell history
 
 <!--i:eti-shield-check-->
 ## Verify
+
+To verify the Brandfolder connection, run a preview. Look for `health ok - brandfolder` and a sample of files from the first page.
+
 ```bash
 lw providers preview  --kind brandfolder --options '{"brandfolderId":"…"}'   # dry run, nothing stored
-# health ok - brandfolder, then a mapped sample
 lw providers health acme-bf
 ```
 
-A successful preview reports `health ok - brandfolder` and lists files from the first page. If the sample is empty, check the exposure exclusion count and any listing error before changing approval settings. A 401 or 403 from Brandfolder calls for checking the key and its access to this library.
+If the sample is empty, check the exposure exclusion count and any listing error before changing approval settings. A 401 or 403 from Brandfolder calls for checking the key and its access to this library.
 
 <!--i:eti-info-->
 ## Notes / limits

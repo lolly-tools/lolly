@@ -274,7 +274,6 @@
   "scripts/audit-vector-render.ts": 2,
   "scripts/build-animated-previews.ts": 4,
   "scripts/build-app-icons.ts": 1,
-  "scripts/build-ask-vectors.ts": 1,
   "scripts/build-brand-tokens.ts": 1,
   "scripts/build-catalog-all.ts": 2,
   "scripts/build-catalog-index.ts": 5,

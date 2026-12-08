@@ -68,11 +68,9 @@ lw providers sync acme-s3
 lw providers enable acme-s3       # owner-only
 ```
 
-::: note Who can do each step
-Creating, syncing and deleting a source needs `catalog.provider.manage`. Setting a credential
-and enabling a source need `catalog.provider.credential`, which owners hold. An admin can
-prepare and sync a source, then hand the credential and the enable to an owner.
-:::
+### Who can enable an asset source?
+
+An owner can set the credential and enable the source (`catalog.provider.credential`). An admin can create the source, sync it and check the sample (`catalog.provider.manage`).
 
 The [`lw` CLI page](../cli.md#catalog-providers) lists every `lw providers` command.
 

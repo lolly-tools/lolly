@@ -77,6 +77,9 @@ test('release orchestration exposes catalog material only to the signing subproc
   }
   const record = `import{appendFileSync}from'node:fs';appendFileSync('children.jsonl',JSON.stringify({name:process.argv[1],catalog:process.env.LOLLY_CATALOG_SIGNING_KEY??null,native:process.env.APPLE_API_KEY_PATH??null,pin:process.env.VITE_CATALOG_PUBLIC_KEY_JWK??null})+'\\n');`;
   for (const name of ['sign-catalog.ts', 'build-catalog-renditions.ts', 'verify-release-catalog.ts', 'build-delivery.ts']) writeFileSync(join(root, 'scripts', name), record);
+  const askTest = 'shells/web/src/lib/ask/vectors-staleness.test.ts';
+  mkdirSync(join(root, 'shells/web/src/lib/ask'), { recursive: true });
+  writeFileSync(join(root, askTest), record + "if(process.env.LOLLY_ASK_INFO_DIR!=='shells/web/dist/info')throw Error('Expected the built docs directory');");
   writeFileSync(join(root, 'bin', 'pnpm'), '#!' + process.execPath + '\n' + record, { mode: 0o755 });
   const result = spawnSync(process.execPath, [join(root, 'scripts/build-release-web.ts'), 'web'], {
     cwd: root, encoding: 'utf8', env: { PATH: join(root, 'bin') + ':' + process.env.PATH,
@@ -84,6 +87,7 @@ test('release orchestration exposes catalog material only to the signing subproc
   });
   assert.equal(result.status, 0, result.stderr);
   const records = readFileSync(join(root, 'children.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  assert.ok(records.some(child => child.name.endsWith(askTest)));
   assert.equal(records.filter(child => child.name.endsWith('/sign-catalog.ts')).length, 2);
   for (const child of records) {
     assert.equal(child.catalog, child.name.endsWith('/sign-catalog.ts') ? 'sample-catalog' : null);
