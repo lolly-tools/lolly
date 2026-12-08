@@ -18,7 +18,7 @@ Press **Ctrl-Space** and type two letters. Lolly shows the tools, saved work, as
 <!--i:eti-search-->
 ## Open search
 
-The field is in the middle of the bar at the foot of the window. **Open** and **Settings** are on one side. The **Verify** shortcut to Lolly Verify and **Docs** are on the other. Press **Ctrl-Space** on any screen that shows the bar, or click the field.
+On desktop or iPad, choose **Search** or press **Ctrl-K** (**Cmd-K** on Mac). On a phone, tap the search field at the foot of a browse screen. Type at least two characters for matches.
 
 <!--
 SHOT NOTE (srch-footer-closed): the bar `footerNav()` writes is
@@ -43,12 +43,12 @@ Batch moved out of this bar to the Projects top bar.
 - Lolly Design System Setup and Ask Lolly, which has its own question field
 :::
 
-Where the bar steps aside, **Ctrl-Space** does nothing. Outside the app, the installed apps answer `lolly://` links from a launcher, a Shortcut or a terminal. On Linux, the GNOME Shell search provider and KRunner list Lolly's tools by name. See [The lolly:// scheme](/info/url-app-links.html#the-lolly-scheme).
+The keyboard shortcut also opens Spotlight inside a tool. Outside the app, the installed apps answer `lolly://` links from a launcher, a Shortcut or a terminal. On Linux, the GNOME Shell search provider and KRunner list Lolly's tools by name. See [The lolly:// scheme](/info/url-app-links.html#the-lolly-scheme).
 
 <!--i:eti-grid-->
 ## What it finds
 
-Matches are sorted into groups, always in the same order:
+Results are grouped by kind. The current view’s group comes first.
 
 | Group | What it matches | Try typing |
 |---|---|---|
@@ -83,7 +83,7 @@ Every result is a link you can bookmark or paste. A tool opens at `#/tool/<id>`,
 
 - Search reads names, labels and tags, never contents.
 - Results only navigate. Nothing in the panel deletes, renames or changes a setting.
-- Search keeps no history and shows nothing before you type. Below two characters the panel stays closed.
+- The Spotlight window offers shortcuts before you type. On a phone, the results above the search bar appear after two characters.
 - Matching is by exact substring. Typos are not corrected.
 - Search runs on your device, from data already there, except for **Docs**. The first search fetches this site's search index, the same file the site's own search uses. What you type is never part of that request. Offline, the Docs group is missing.
 
