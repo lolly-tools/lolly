@@ -28,6 +28,7 @@ import { isTauriShell } from '../../lib/instance-choice.ts';
 import { announce } from '../../a11y.ts';
 import { applyBrandVars } from '../../brand-vars.ts';
 import { createDocumentThemeController, syncThemesRoute, themedHost } from '../../lib/document-theme.ts';
+import { createThemeComparePreviewer } from '../../lib/theme-compare-preview.ts';
 import { refreshSwatches, setSwatches } from '../../components/color-field.ts';
 import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage } from './theme-section.ts';
 import { currentPiece, partnerKitOffer, setCurrentPiece } from '../../lib/partner-kit-state.ts';
@@ -664,6 +665,14 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     usage: toolTokenUsage(tview.tool, runtime.getModel()),
     markDirty: () => { tview.session.markUserDirty(); tview.session.syncUrl(); },
     refresh: (themed) => refreshThemeSwatches(themed, viewEl, { setSwatches, refreshSwatches }),
+    previewSelection: createThemeComparePreviewer({
+      host: tview.host,
+      manifest: tview.tool.manifest,
+      runtime,
+      canvas: () => tview.canvasEl ?? tview.contentEl ?? null,
+      stage: () => tview.stageEl ?? null,
+      actions: () => tview.actionsEl ?? null,
+    }),
   }); tview.documentTheme = documentTheme;
   const stopUsage = trackToolTokenUsage(documentTheme, tview.tool, runtime);
   // A workspace template that keeps its colourway and mode offers neither, with no
