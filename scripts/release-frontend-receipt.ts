@@ -101,9 +101,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (verifyOnly) {
       const source = process.env.LOLLY_RELEASE_SOURCE ?? checkoutSource(root);
       if (!/^[a-f0-9]{40}$/.test(source) || !TARGETS.includes(target)) throw new Error();
-      verifyFrontendReceipt(resolve(directory), source, target, process.env.LOLLY_PROFILE ?? 'lolly-start', process.env.VITE_CATALOG_PUBLIC_KEY_JWK ?? '');
+      verifyFrontendReceipt(resolve(directory), source, target, process.env.LOLLY_PROFILE ?? 'lolly-demo', process.env.VITE_CATALOG_PUBLIC_KEY_JWK ?? '');
     } else {
-      writeFrontendReceipt(resolve(directory), checkoutSource(root), target, process.env.LOLLY_PROFILE ?? 'lolly-start',
+      writeFrontendReceipt(resolve(directory), checkoutSource(root), target, process.env.LOLLY_PROFILE ?? 'lolly-demo',
         process.env.LOLLY_CATALOG_SIGNING_KEY ?? '', process.env.VITE_CATALOG_PUBLIC_KEY_JWK ?? '');
     }
   } catch {

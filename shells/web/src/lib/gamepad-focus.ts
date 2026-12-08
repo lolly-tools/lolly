@@ -9,17 +9,21 @@
  *  - Floating gliding focus reticle (.lolly-focus-reticle): tracks keyboard and
  *    controller focus across chrome controls, delegating stretched card links
  *    (.gtile-name, .tile-primary, .cat-tile-open, .ftile-link, .published-card-use)
- *    to their enclosing card box so the entire tile lights up cleanly.
+ *    and composite sidebar rows (.input-row--checkbox, .vec-field, .num-field,
+ *    closed details.input-section) to their visual container box, and adopting
+ *    overlays into any open Top-Layer modal <dialog>.
  *  - 2D spatial navigation (D-pad, Left Stick, and Alt+Arrow): interval-overlap
  *    column/row scoring so wide banners, toolbars, masonry cards and sidebars
  *    connect naturally without zig-zagging across secondary card badges.
  *  - Value-adjust lock: pressing A (South) on a slider ([role="slider"],
  *    input[type="range"]) or <select> locks D-pad / Left Stick to step values
  *    (with LB/RB 10x fast-stepping on sliders) until A or B releases the lock.
+ *  - On-screen keyboard (lib/gamepad-osk.ts): pressing A on an editable text or
+ *    number input, textarea or Jelly input opens a compact floating HUD keyboard.
  *  - Console shortcuts:
- *      A (0)         Activate / Confirm (or toggle value lock on sliders & selects)
- *      B (1)         Release lock / Close menu or modal / Navigate back
- *      X (2)         Focus or open Search (or primary Export inside a tool)
+ *      A (0)         Activate / Confirm (toggle value lock on sliders/selects, open OSK on text inputs)
+ *      B (1)         Close OSK / Release lock / Close menu or modal / Navigate back
+ *      X (2)         Focus or open Search with OSK (or primary Export inside a tool)
  *      Y (3)         Open View options or active tile context menu
  *      LB / RB (4/5) Cycle active modal tabs, view tabstrip, or main browse views
  *      LT / RT (6/7) Smooth page scroll up / down
@@ -35,6 +39,7 @@
 
 import { t } from '../i18n.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
+import { createGamepadOsk, isGamepadOskTarget } from './gamepad-osk.ts';
 import { playSfx } from './sfx.ts';
 import { isTypingTarget } from './typing-target.ts';
 import {
@@ -51,18 +56,38 @@ const SACRED_STAGE_SELECTOR =
   '#tool-canvas-outer, #tool-canvas, #tool-content, .tool-canvas, .pro-export-canvas, .me-canvas, .me-scale';
 
 const FOCUSABLE_SELECTOR = [
-  'a[href]',
+  'a[href]:not([tabindex="-1"])',
   'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'summary',
-  '[role="tab"]:not([aria-disabled="true"])',
-  '[role="menuitem"]:not([aria-disabled="true"])',
-  '[role="option"]:not([aria-disabled="true"])',
-  '[role="slider"]:not([aria-disabled="true"])',
-  '[role="switch"]:not([aria-disabled="true"])',
+  'input:not([disabled]):not([type="hidden"]):not([tabindex="-1"])',
+  'select:not([disabled]):not([tabindex="-1"])',
+  'textarea:not([disabled]):not([tabindex="-1"])',
+  'summary:not([tabindex="-1"])',
+  'jelly-button:not([disabled]):not([tabindex="-1"])',
+  'jelly-icon-button:not([disabled]):not([tabindex="-1"])',
+  'jelly-input:not([disabled]):not([tabindex="-1"])',
+  'jelly-textarea:not([disabled]):not([tabindex="-1"])',
+  'jelly-switch:not([disabled]):not([tabindex="-1"])',
+  'jelly-checkbox:not([disabled]):not([tabindex="-1"])',
+  '[role="radio"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="tab"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="menuitemcheckbox"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="menuitemradio"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="option"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="slider"]:not([disabled]):not([aria-disabled="true"])',
+  '[role="switch"]:not([disabled]):not([aria-disabled="true"])',
   '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
+const FLOATING_POPOVER_SELECTOR = [
+  '[data-body-popover]:not([hidden])',
+  '.body-popover:not([hidden])',
+  '.canvas-input-popover:not([hidden])',
+  '.filter-popover:not([hidden])',
+  '.spotlight-panel:not([hidden])',
+  '.ctx-sheet:not([hidden])',
+  '.color-picker-field:not(.color-field--inline) .color-popover:not([hidden])',
+  '[role="menu"]:not([hidden]):not(.cat-edit-menu)',
 ].join(', ');
 
 /** Composite browse cards whose primary activator represents the whole tile. */
@@ -94,15 +119,45 @@ function isDialogEl(el: unknown): el is HTMLDialogElement {
   return Boolean(isHtmlEl(el) && el.tagName === 'DIALOG');
 }
 
+function escapeAttrValue(val: string): string {
+  return typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+    ? CSS.escape(val)
+    : val.replace(/["\\]/g, '\\$&');
+}
+
 /**
  * Resolve the visual box the focus reticle should frame for a focused control.
  * Stretched card links frame their whole card; upgraded `.field-range` inputs
- * frame their paired `.custom-slider`.
+ * frame their paired `.custom-slider`; sidebar checkboxes, vector cells, num-fields
+ * and closed sections frame their visual container.
  */
 export function resolveFocusFrameElement(el: HTMLElement): HTMLElement {
   if (el.classList.contains('field-range')) {
     const next = el.nextElementSibling;
     if (isHtmlEl(next) && next.classList.contains('custom-slider')) return next;
+  }
+  if (el.classList.contains('field-check')) {
+    const checkRow = el.closest<HTMLElement>('label.input-row--pill, label.input-row--checkbox');
+    if (checkRow) return checkRow;
+  }
+  if (el.classList.contains('vec-num')) {
+    const vecField = el.closest<HTMLElement>('.vec-field');
+    if (vecField) return vecField;
+  }
+  if (el.classList.contains('num-field-in')) {
+    const numField = el.closest<HTMLElement>('.num-field');
+    if (numField) return numField;
+  }
+  if (el.classList.contains('input-section-summary')) {
+    const parent = el.parentElement;
+    if (
+      isHtmlEl(parent) &&
+      parent.tagName === 'DETAILS' &&
+      parent.classList.contains('input-section') &&
+      !(parent as HTMLDetailsElement).open
+    ) {
+      return parent;
+    }
   }
   for (const { card, primary } of COMPOSITE_CARDS) {
     if (el.matches(primary)) {
@@ -111,6 +166,15 @@ export function resolveFocusFrameElement(el: HTMLElement): HTMLElement {
     }
   }
   return el;
+}
+
+/** Compute the focus reticle corner radius for `frame`, giving `.custom-slider` an `8px` fallback when unstyled/0px. */
+export function resolveFocusFrameRadius(frame: HTMLElement, win: Window = frame.ownerDocument.defaultView ?? window): string {
+  const computed = win.getComputedStyle(frame).borderRadius;
+  if ((!computed || computed === '0px' || computed === '0') && frame.classList.contains('custom-slider')) {
+    return '8px';
+  }
+  return computed || '10px';
 }
 
 /**
@@ -180,9 +244,39 @@ export function pickNearestSpatialTarget<T>(
   return best;
 }
 
+function hasVisibleStyle(st: CSSStyleDeclaration): boolean {
+  return (
+    st.display !== 'none' &&
+    st.visibility !== 'hidden' &&
+    parseFloat(st.opacity) !== 0 &&
+    st.pointerEvents !== 'none'
+  );
+}
+
+function isInsideClosedDetailsBody(el: HTMLElement): boolean {
+  let cur: HTMLElement | null = el;
+  while (cur) {
+    const details: HTMLDetailsElement | null =
+      cur.parentElement?.closest<HTMLDetailsElement>('details') ?? null;
+    if (!details) break;
+    if (!details.open) {
+      const directSummary = [...details.children].find(c => c.tagName === 'SUMMARY');
+      if (!directSummary?.contains(cur)) return true;
+    }
+    cur = details;
+  }
+  return false;
+}
+
 function isBoxVisible(el: HTMLElement, win: Window): boolean {
-  if (el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"], dialog:not([open])')) return false;
+  if (
+    el.hidden ||
+    el.closest('[hidden], [inert], [aria-hidden="true"], dialog:not([open]), [data-gamepad-osk]')
+  ) {
+    return false;
+  }
   if (el.getAttribute('aria-disabled') === 'true') return false;
+  if (isInsideClosedDetailsBody(el)) return false;
   // When native AppKit / UIKit Liquid Glass renders the main view tabs, skip the
   // visually yielded HTML .view-toggle anchors in D-pad spatial sweeps (LB / RB
   // bumpers still cycle them directly).
@@ -198,25 +292,81 @@ function isBoxVisible(el: HTMLElement, win: Window): boolean {
   return true;
 }
 
+function isActiveModalElement(el: HTMLElement, win: Window): boolean {
+  if (el.hidden || el.closest('[hidden], [inert], .cl-stage')) return false;
+  if (el.dataset.closing === '1') return false;
+  if (el.getAttribute('aria-hidden') === 'true') return false;
+  if (el.getAttribute('aria-modal') === 'false') return false;
+
+  if (isDialogEl(el) && !el.open && !el.hasAttribute('open')) return false;
+
+  if (
+    el.classList.contains('export-popup') ||
+    el.classList.contains('export-overlay') ||
+    el.closest('.export-overlay')
+  ) {
+    const layout = el.closest('.tool-layout');
+    if (!layout?.classList.contains('export-open') || el.getAttribute('aria-modal') !== 'true') {
+      return false;
+    }
+  }
+
+  const r = el.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return false;
+  return hasVisibleStyle(win.getComputedStyle(el));
+}
+
+function isVisibleFloatingPopover(el: HTMLElement, win: Window): boolean {
+  if (
+    el.hidden ||
+    el.closest('[hidden], [inert], .cl-stage, .cat-edit-menu, dialog:not([open]), [data-gamepad-osk]')
+  ) {
+    return false;
+  }
+  if (el.dataset.closing === '1' || el.getAttribute('aria-hidden') === 'true') return false;
+  const r = el.getBoundingClientRect();
+  if (r.width < 4 || r.height < 4) return false;
+  return hasVisibleStyle(win.getComputedStyle(el));
+}
+
+/** Find the topmost open `<dialog>` (or `doc.body` when none is open) to host Top-Layer overlays. */
+export function resolveOverlayHost(doc: Document): HTMLElement {
+  const win = doc.defaultView ?? window;
+  const openDialogs = [...doc.querySelectorAll<HTMLDialogElement>('dialog[open]:not(.view-loading)')].filter(
+    dlg => isActiveModalElement(dlg, win),
+  );
+  return openDialogs.length > 0 ? openDialogs[openDialogs.length - 1]! : doc.body;
+}
+
+/** Re-parent floating controller overlays into the topmost open `<dialog>` and back to `document.body` when closed. */
+export function adoptOverlaysIntoTopLayer(doc: Document, overlays: ReadonlyArray<HTMLElement>): HTMLElement {
+  const host = resolveOverlayHost(doc);
+  for (const overlay of overlays) {
+    if (overlay.parentElement !== host) {
+      host.appendChild(overlay);
+    }
+  }
+  return host;
+}
+
 /** Find the topmost modal or open floating popover/menu that should trap spatial navigation. */
 export function resolveActiveNavigationScope(doc: Document): ParentNode {
   const win = doc.defaultView ?? window;
   const dialogs = [...doc.querySelectorAll<HTMLElement>('dialog[open]:not(.view-loading), [aria-modal="true"]')].filter(
-    el => !el.hidden && el.getBoundingClientRect().width > 0,
+    el => isActiveModalElement(el, win),
   );
-  if (dialogs.length > 0) return dialogs[dialogs.length - 1]!;
+  const topModal = dialogs[dialogs.length - 1] ?? null;
+  if (topModal) {
+    const innerPopovers = [...topModal.querySelectorAll<HTMLElement>(FLOATING_POPOVER_SELECTOR)].filter(
+      el => isVisibleFloatingPopover(el, win),
+    );
+    if (innerPopovers.length > 0) return innerPopovers[innerPopovers.length - 1]!;
+    return topModal;
+  }
 
-  const popovers = [
-    ...doc.querySelectorAll<HTMLElement>(
-      '.body-popover:not([hidden]), [role="menu"]:not([hidden]), [role="listbox"]:not([hidden]), .filter-popover:not([hidden]), .spotlight-panel:not([hidden]), .ctx-sheet:not([hidden])',
-    ),
-  ].filter(el => {
-    if (el.hidden || el.closest('[hidden], [inert]')) return false;
-    const r = el.getBoundingClientRect();
-    if (r.width < 4 || r.height < 4) return false;
-    const st = win.getComputedStyle(el);
-    return st.display !== 'none' && st.visibility !== 'hidden';
-  });
+  const popovers = [...doc.querySelectorAll<HTMLElement>(FLOATING_POPOVER_SELECTOR)].filter(
+    el => isVisibleFloatingPopover(el, win),
+  );
   if (popovers.length > 0) return popovers[popovers.length - 1]!;
 
   return doc.body;
@@ -236,6 +386,7 @@ export function collectSpatialTargets(doc: Document, currentFocused: Element | n
 
   for (const el of raw) {
     if (el.classList.contains('skip-link') || el.classList.contains('app-view')) continue;
+    if (el.closest('[data-gamepad-osk]')) continue;
     if (isInsideSacredStage(el)) continue;
     // Skip hidden native range input when paired with custom-slider next sibling.
     if (
@@ -333,13 +484,13 @@ export function stepLockedControl(el: HTMLElement, dir: NavDir, fast = false): b
 export function cycleActiveTabs(doc: Document, delta: -1 | 1): HTMLElement | null {
   const win = doc.defaultView ?? window;
   const dialogs = [...doc.querySelectorAll<HTMLElement>('dialog[open]:not(.view-loading), [aria-modal="true"]')].filter(
-    d => !d.hidden && d.getBoundingClientRect().width > 0,
+    d => isActiveModalElement(d, win),
   );
   const topDialog = dialogs[dialogs.length - 1] ?? null;
 
   const findVisibleRoleTabs = (root: ParentNode): HTMLElement[] =>
     [...root.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled]):not([aria-disabled="true"])')].filter(
-      tab => !tab.closest('.view-toggle') && !tab.hidden && !tab.closest('[hidden], [inert]') && tab.getBoundingClientRect().width > 0,
+      tab => !tab.closest('.view-toggle') && isBoxVisible(tab, win),
     );
 
   let tabs: HTMLElement[] = [];
@@ -350,7 +501,7 @@ export function cycleActiveTabs(doc: Document, delta: -1 | 1): HTMLElement | nul
     // Main browse view tabs (.view-toggle in topbar or mobile footer), including
     // when native Liquid Glass tabs own the visual paint.
     const viewToggle = [...doc.querySelectorAll<HTMLElement>('.view-toggle')].find(vt => {
-      if (vt.hidden || vt.closest('[hidden], [inert]')) return false;
+      if (vt.hidden || vt.closest('[hidden], [inert], .cl-stage')) return false;
       const r = vt.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && win.getComputedStyle(vt).display !== 'none';
     });
@@ -441,6 +592,25 @@ function findScrollableAncestor(start: Element | null, doc: Document): HTMLEleme
     cur = cur.parentElement;
   }
   return win;
+}
+
+function scrollControlClearOfStickyHeader(frame: HTMLElement): void {
+  frame.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  const sidebar = frame.closest<HTMLElement>('.sidebar');
+  if (!sidebar) return;
+  const header = sidebar.querySelector<HTMLElement>('.sidebar-header');
+  if (!header || header.contains(frame)) return;
+  const hr = header.getBoundingClientRect();
+  const fr = frame.getBoundingClientRect();
+  if (hr.height > 0 && fr.top < hr.bottom + 8) {
+    const scroller = findScrollableAncestor(frame, frame.ownerDocument);
+    const delta = hr.bottom + 8 - fr.top;
+    if (isHtmlEl(scroller) && scroller.scrollTop > 0) {
+      scroller.scrollTop = Math.max(0, scroller.scrollTop - delta);
+    } else if (sidebar.scrollTop > 0) {
+      sidebar.scrollTop = Math.max(0, sidebar.scrollTop - delta);
+    }
+  }
 }
 
 /**
@@ -607,6 +777,23 @@ export function initGamepadFocus(): void {
   hud.hidden = true;
   document.body.appendChild(hud);
 
+  const osk = createGamepadOsk({
+    doc: document,
+    onEdit: () => scheduleReticleSync(true),
+    onClose: () => {
+      if (document.documentElement.dataset.gamepadActive === '1' && hudPinned) {
+        showHud(lockedControl ? 'locked' : 'default', true);
+      }
+      scheduleReticleSync(false);
+    },
+  });
+
+  const syncTopLayerHost = (): HTMLElement => {
+    const host = adoptOverlaysIntoTopLayer(document, [reticle, hud]);
+    osk.setHost(host);
+    return host;
+  };
+
   const renderHud = (mode: 'default' | 'locked'): void => {
     const dot = document.createElement('span');
     dot.className = 'lolly-gamepad-hud__dot';
@@ -639,13 +826,18 @@ export function initGamepadFocus(): void {
   };
 
   const showHud = (mode: 'default' | 'locked' = lockedControl ? 'locked' : 'default', sticky = false): void => {
+    if (osk.isOpen()) {
+      hud.classList.remove('is-visible');
+      hud.hidden = true;
+      return;
+    }
     if (hudTimer) {
       window.clearTimeout(hudTimer);
       hudTimer = 0;
     }
+    syncTopLayerHost();
     renderHud(mode);
     hud.hidden = false;
-    // Allow layout before transition class flips on.
     requestAnimationFrame(() => hud.classList.add('is-visible'));
     if (!sticky && !hudPinned && mode !== 'locked') {
       hudTimer = window.setTimeout(() => {
@@ -665,6 +857,18 @@ export function initGamepadFocus(): void {
     }
     hud.classList.remove('is-visible');
     hud.hidden = true;
+  };
+
+  const openOskForField = (field: HTMLElement): boolean => {
+    syncTopLayerHost();
+    if (!osk.open(field)) return false;
+    if (hudTimer) {
+      window.clearTimeout(hudTimer);
+      hudTimer = 0;
+    }
+    hud.classList.remove('is-visible');
+    hud.hidden = true;
+    return true;
   };
 
   const resizeObserver = typeof ResizeObserver !== 'undefined'
@@ -690,9 +894,48 @@ export function initGamepadFocus(): void {
     }
   };
 
+  const reconcileLockedControl = (active: Element | null = document.activeElement): HTMLElement | null => {
+    if (!lockedControl) return null;
+    if (lockedControl.isConnected && lockedControl === active) return lockedControl;
+    if (!lockedControl.isConnected) {
+      const lockId = lockedControl.dataset.inputId;
+      if (
+        isHtmlEl(active) &&
+        lockId &&
+        active.dataset.inputId === lockId &&
+        isValueLockableControl(active)
+      ) {
+        lockedControl = active;
+        return lockedControl;
+      }
+      if (lockId) {
+        const replacement = resolveActiveNavigationScope(document).querySelector<HTMLElement>(
+          `[data-input-id="${escapeAttrValue(lockId)}"]`,
+        );
+        if (replacement && isValueLockableControl(replacement)) {
+          replacement.focus({ preventScroll: true });
+          lockedControl = replacement;
+          return lockedControl;
+        }
+      }
+    }
+    if (lockedControl !== active) {
+      releaseLock(true);
+    }
+    return lockedControl;
+  };
+
   const syncReticleNow = (instant: boolean): void => {
     syncRaf = 0;
+    const host = syncTopLayerHost();
     const active = document.activeElement;
+    if (osk.isOpen()) {
+      const oskTarget = osk.getTarget();
+      if (oskTarget && !oskTarget.isConnected && !osk.rebindIfReplaced(active)) {
+        osk.close({ commitChange: false, restoreFocus: false });
+      }
+    }
+
     if (
       !isHtmlEl(active) ||
       active === document.body ||
@@ -702,14 +945,12 @@ export function initGamepadFocus(): void {
       isInsideSacredStage(active) ||
       active.closest('.doc-tt-holder .ProseMirror')
     ) {
-      releaseLock(true);
-      hideReticle();
+      reconcileLockedControl(active);
+      if (!lockedControl) hideReticle();
       return;
     }
 
-    if (lockedControl && lockedControl !== active) {
-      releaseLock(true);
-    }
+    reconcileLockedControl(active);
 
     const shouldShow = modality === 'gamepad' || (modality === 'keyboard' && safeMatchesFocusVisible(active));
     if (!shouldShow) {
@@ -724,7 +965,6 @@ export function initGamepadFocus(): void {
     }
 
     const rect = frame.getBoundingClientRect();
-    // Hide if scrolled completely outside the viewport.
     if (
       rect.bottom <= 0 ||
       rect.top >= window.innerHeight ||
@@ -735,7 +975,18 @@ export function initGamepadFocus(): void {
       return;
     }
 
-    const computedRadius = window.getComputedStyle(frame).borderRadius || '10px';
+    let offsetX = 0;
+    let offsetY = 0;
+    if (host !== document.body) {
+      const hostStyle = window.getComputedStyle(host);
+      if (hostStyle.transform !== 'none' || hostStyle.contain.includes('paint') || hostStyle.contain.includes('layout')) {
+        const hr = host.getBoundingClientRect();
+        offsetX = hr.left;
+        offsetY = hr.top;
+      }
+    }
+
+    const computedRadius = resolveFocusFrameRadius(frame, window);
     const firstShow = !reticleVisible;
     const useInstant = firstShow || instant || prefersReducedMotion();
 
@@ -747,13 +998,13 @@ export function initGamepadFocus(): void {
     trackedControl = active;
 
     reticle.classList.toggle('is-instant', useInstant);
-    reticle.style.setProperty('--reticle-x', `${rect.left.toFixed(1)}px`);
-    reticle.style.setProperty('--reticle-y', `${rect.top.toFixed(1)}px`);
+    reticle.style.setProperty('--reticle-x', `${(rect.left - offsetX).toFixed(1)}px`);
+    reticle.style.setProperty('--reticle-y', `${(rect.top - offsetY).toFixed(1)}px`);
     reticle.style.setProperty('--reticle-w', `${rect.width.toFixed(1)}px`);
     reticle.style.setProperty('--reticle-h', `${rect.height.toFixed(1)}px`);
     reticle.style.setProperty('--reticle-r', computedRadius);
     reticle.classList.add('is-visible');
-    reticle.classList.toggle('is-locked', lockedControl === active);
+    reticle.classList.toggle('is-locked', lockedControl === active || osk.getTarget() === active);
     reticleVisible = true;
     document.documentElement.dataset.focusReticle = 'active';
 
@@ -784,14 +1035,13 @@ export function initGamepadFocus(): void {
     if (targets.length === 0) return false;
 
     if (!active || active === document.body || active === document.documentElement || !targets.includes(active)) {
-      // Pick the first target in reading order within the viewport, else the first target.
       const inView = targets.find(el => {
         const r = resolveFocusFrameElement(el).getBoundingClientRect();
         return r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight;
       });
       const first = inView ?? targets[0]!;
       first.focus({ preventScroll: true });
-      resolveFocusFrameElement(first).scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      scrollControlClearOfStickyHeader(resolveFocusFrameElement(first));
       syncReticleNow(false);
       playSfx('tick');
       pulseGamepadHaptic(pad, false);
@@ -810,7 +1060,7 @@ export function initGamepadFocus(): void {
     }
 
     next.focus({ preventScroll: true });
-    resolveFocusFrameElement(next).scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    scrollControlClearOfStickyHeader(resolveFocusFrameElement(next));
     syncReticleNow(false);
     playSfx('tick');
     pulseGamepadHaptic(pad, false);
@@ -821,7 +1071,13 @@ export function initGamepadFocus(): void {
 
   window.addEventListener(
     'pointerdown',
-    () => {
+    (e: PointerEvent) => {
+      if (isHtmlEl(e.target) && e.target.closest('[data-gamepad-osk]')) {
+        return;
+      }
+      if (osk.isOpen()) {
+        osk.close({ commitChange: true, restoreFocus: false });
+      }
       modality = 'pointer';
       releaseLock(true);
       if (document.documentElement.dataset.gamepadActive) {
@@ -837,6 +1093,16 @@ export function initGamepadFocus(): void {
     'keydown',
     (e: KeyboardEvent) => {
       if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+      if (osk.isOpen()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          osk.close({ commitChange: true, restoreFocus: true });
+          scheduleReticleSync(false);
+          return;
+        }
+        osk.close({ commitChange: false, restoreFocus: false });
+      }
       modality = 'keyboard';
 
       // Universal Alt + Arrow 2D spatial jump across chrome controls when not editing text.
@@ -872,15 +1138,69 @@ export function initGamepadFocus(): void {
   document.addEventListener(
     'focusout',
     () => {
-      // Defer one microtask/frame so the incoming activeElement settles first.
       scheduleReticleSync(false);
     },
     true,
   );
-  window.addEventListener('scroll', () => { if (reticleVisible) syncReticleNow(true); }, { capture: true, passive: true });
-  window.addEventListener('resize', () => { if (reticleVisible) scheduleReticleSync(true); }, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (reticleVisible) syncReticleNow(true);
+      if (osk.isOpen()) osk.reposition();
+    },
+    { capture: true, passive: true },
+  );
+  window.addEventListener(
+    'resize',
+    () => {
+      if (reticleVisible) scheduleReticleSync(true);
+      if (osk.isOpen()) osk.reposition();
+    },
+    { passive: true },
+  );
 
   // ── Gamepad Actions ────────────────────────────────────────────────────────
+
+  const recoverFocusAfterDetach = (
+    beforeRect: DOMRect,
+    recoverId: string | undefined,
+  ): void => {
+    const nowActive = document.activeElement;
+    if (
+      isHtmlEl(nowActive) &&
+      nowActive !== document.body &&
+      nowActive !== document.documentElement &&
+      nowActive.isConnected
+    ) {
+      return;
+    }
+    const scope = resolveActiveNavigationScope(document);
+    if (recoverId) {
+      const escaped = escapeAttrValue(recoverId);
+      const byId =
+        scope.querySelector<HTMLElement>(`[data-input-id="${escaped}"]`) ??
+        scope.querySelector<HTMLElement>(`[data-toggle-id="${escaped}"]`);
+      if (byId && isBoxVisible(resolveFocusFrameElement(byId), window)) {
+        byId.focus({ preventScroll: true });
+        return;
+      }
+    }
+    const targets = collectSpatialTargets(document, null);
+    if (targets.length === 0) return;
+    const bCx = (beforeRect.left + beforeRect.right) / 2;
+    const bCy = (beforeRect.top + beforeRect.bottom) / 2;
+    let nearest = targets[0]!;
+    let bestDist = Infinity;
+    for (const cand of targets) {
+      const r = resolveFocusFrameElement(cand).getBoundingClientRect();
+      const d = Math.hypot((r.left + r.right) / 2 - bCx, (r.top + r.bottom) / 2 - bCy);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = cand;
+      }
+    }
+    nearest.focus({ preventScroll: true });
+  };
 
   const activateFocused = (pad: Gamepad): void => {
     const active = isHtmlEl(document.activeElement) ? document.activeElement : null;
@@ -904,29 +1224,46 @@ export function initGamepadFocus(): void {
       return;
     }
 
+    if (isGamepadOskTarget(active)) {
+      triggerPressPulse();
+      pulseGamepadHaptic(pad, true);
+      playSfx('select');
+      openOskForField(active);
+      syncReticleNow(false);
+      return;
+    }
+
+    const beforeRect = resolveFocusFrameElement(active).getBoundingClientRect();
+    const recoverId =
+      active.dataset.inputId ??
+      active.closest<HTMLElement>('[data-badge-select]')?.dataset.badgeSelect ??
+      active.dataset.toggleId;
+
     triggerPressPulse();
     pulseGamepadHaptic(pad, true);
     playSfx('select');
     active.click();
-    if (isInputEl(active) && (active.type === 'text' || active.type === 'search' || active.type === 'url')) {
-      active.focus();
+    if (!active.isConnected) {
+      recoverFocusAfterDetach(beforeRect, recoverId);
     }
+    syncTopLayerHost();
     scheduleReticleSync(false);
   };
 
   const handleBack = (pad: Gamepad): void => {
     pulseGamepadHaptic(pad, true);
+    if (osk.isOpen()) {
+      osk.close({ commitChange: true, restoreFocus: true });
+      playSfx('navigate');
+      syncReticleNow(false);
+      return;
+    }
     if (lockedControl) {
       releaseLock(false);
       playSfx('toggle');
       return;
     }
     const active = document.activeElement;
-    if (isHtmlEl(active) && isTypingTarget()) {
-      active.blur();
-      hideReticle();
-      return;
-    }
     // Check if an overlay, popover, menu or modal dialog is open; send Escape first.
     const scope = resolveActiveNavigationScope(document);
     if (scope !== document.body) {
@@ -939,7 +1276,13 @@ export function initGamepadFocus(): void {
         else scope.close();
       }
       playSfx('navigate');
+      syncTopLayerHost();
       scheduleReticleSync(false);
+      return;
+    }
+    if (isHtmlEl(active) && isTypingTarget()) {
+      active.blur();
+      hideReticle();
       return;
     }
     // In a sub-view (tool, settings, batch, etc.), click a visible back pill if mounted.
@@ -953,19 +1296,33 @@ export function initGamepadFocus(): void {
 
   const handleQuickSearchOrExport = (pad: Gamepad): void => {
     pulseGamepadHaptic(pad, true);
-    const search = document.querySelector<HTMLElement>(
+    const scope = resolveActiveNavigationScope(document);
+    const search = scope.querySelector<HTMLElement>(
       '.gallery-search, .cat-search, .proj-search, .asset-picker-search, .pro-tpl-search, input[type="search"]',
     );
     if (search && isBoxVisible(search, window)) {
       search.focus();
       playSfx('select');
+      if (isGamepadOskTarget(search)) {
+        openOskForField(search);
+      }
       syncReticleNow(false);
       return;
     }
-    const searchBtn = document.querySelector<HTMLElement>('.gallery-footer-search-btn, [data-action="search"], [data-action="export"]');
+    const searchBtn = document.querySelector<HTMLElement>(
+      '.gallery-footer-search-btn, [data-action="search"], #render-fab, [data-action="export"]',
+    );
     if (searchBtn && isBoxVisible(searchBtn, window)) {
       playSfx('select');
       searchBtn.click();
+      setTimeout(() => {
+        const revealedSearch = document.querySelector<HTMLElement>('.gallery-search, input[type="search"]');
+        if (revealedSearch && isBoxVisible(revealedSearch, window) && isGamepadOskTarget(revealedSearch)) {
+          revealedSearch.focus();
+          openOskForField(revealedSearch);
+          syncReticleNow(false);
+        }
+      }, 40);
       scheduleReticleSync(false);
     }
   };
@@ -1094,6 +1451,65 @@ export function initGamepadFocus(): void {
       const roles = resolveGamepadRoleButtons(pad);
       const resolved = resolveGamepadSticksAndDpad(pad, hatAxisByPad);
 
+      if (osk.isOpen()) {
+        const oskTarget = osk.getTarget();
+        if (!oskTarget || (!oskTarget.isConnected && !osk.rebindIfReplaced(document.activeElement))) {
+          osk.close({ commitChange: false, restoreFocus: false });
+        }
+      }
+
+      if (osk.isOpen()) {
+        if (justPressed(roles.confirm)) {
+          activateGamepadModality();
+          osk.pressHighlighted();
+          pulseGamepadHaptic(pad, false);
+        } else if (justPressed(roles.back)) {
+          activateGamepadModality();
+          handleBack(pad);
+        } else if (justPressed(roles.search)) {
+          activateGamepadModality();
+          if (osk.backspace()) pulseGamepadHaptic(pad, false);
+        } else if (justPressed(roles.options)) {
+          activateGamepadModality();
+          if (osk.insertSpaceOrDecimal()) pulseGamepadHaptic(pad, false);
+        } else if (justPressed(4) || justPressed(5)) {
+          activateGamepadModality();
+          if (osk.moveCaret(justPressed(4) ? -1 : 1)) pulseGamepadHaptic(pad, false);
+        } else if (justPressed(9)) {
+          activateGamepadModality();
+          osk.close({ commitChange: true, restoreFocus: true });
+          playSfx('select');
+          pulseGamepadHaptic(pad, true);
+          syncReticleNow(false);
+        } else if (justPressed(10)) {
+          activateGamepadModality();
+          osk.toggleShift();
+          playSfx('toggle');
+          pulseGamepadHaptic(pad, false);
+        }
+
+        const oskDir = readDirectionalInput(resolved);
+        if (oskDir) {
+          activateGamepadModality();
+          if (repeatState.dir !== oskDir) {
+            repeatState.dir = oskDir;
+            repeatState.steps = 1;
+            repeatState.nextAt = now + REPEAT_INITIAL_MS;
+            osk.move(oskDir);
+            pulseGamepadHaptic(pad, false);
+          } else if (now >= repeatState.nextAt) {
+            repeatState.steps++;
+            repeatState.nextAt = now + (repeatState.steps > 5 ? REPEAT_FAST_MS : REPEAT_STEP_MS);
+            osk.move(oskDir);
+            pulseGamepadHaptic(pad, false);
+          }
+        } else if (repeatState.dir !== null) {
+          repeatState.dir = null;
+          repeatState.steps = 0;
+        }
+        continue;
+      }
+
       // Face & shoulder edge-triggered actions
       if (justPressed(roles.confirm)) {
         activateGamepadModality();
@@ -1110,8 +1526,9 @@ export function initGamepadFocus(): void {
       } else if (justPressed(4) || justPressed(5)) {
         activateGamepadModality();
         const delta: -1 | 1 = justPressed(4) ? -1 : 1;
-        if (lockedControl) {
-          if (stepLockedControl(lockedControl, delta < 0 ? 'left' : 'right', true)) {
+        const activeLock = reconcileLockedControl();
+        if (activeLock) {
+          if (stepLockedControl(activeLock, delta < 0 ? 'left' : 'right', true)) {
             playSfx('slider');
             pulseGamepadHaptic(pad, false);
           }
@@ -1136,7 +1553,7 @@ export function initGamepadFocus(): void {
         const targets = collectSpatialTargets(document, null);
         if (targets[0]) {
           targets[0].focus({ preventScroll: true });
-          resolveFocusFrameElement(targets[0]).scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+          scrollControlClearOfStickyHeader(resolveFocusFrameElement(targets[0]));
           syncReticleNow(false);
           playSfx('navigate');
           pulseGamepadHaptic(pad, false);
@@ -1147,12 +1564,13 @@ export function initGamepadFocus(): void {
       const dir = readDirectionalInput(resolved);
       if (dir) {
         activateGamepadModality();
+        const activeLock = reconcileLockedControl();
         if (repeatState.dir !== dir) {
           repeatState.dir = dir;
           repeatState.steps = 1;
           repeatState.nextAt = now + REPEAT_INITIAL_MS;
-          if (lockedControl) {
-            if (stepLockedControl(lockedControl, dir, false)) {
+          if (activeLock) {
+            if (stepLockedControl(activeLock, dir, false)) {
               playSfx('slider');
               pulseGamepadHaptic(pad, false);
             }
@@ -1162,8 +1580,8 @@ export function initGamepadFocus(): void {
         } else if (now >= repeatState.nextAt) {
           repeatState.steps++;
           repeatState.nextAt = now + (repeatState.steps > 5 ? REPEAT_FAST_MS : REPEAT_STEP_MS);
-          if (lockedControl) {
-            if (stepLockedControl(lockedControl, dir, false)) {
+          if (activeLock) {
+            if (stepLockedControl(activeLock, dir, false)) {
               playSfx('slider');
               pulseGamepadHaptic(pad, false);
             }
@@ -1216,6 +1634,9 @@ export function initGamepadFocus(): void {
       }
       prevButtons.clear();
       hatAxisByPad.clear();
+      if (osk.isOpen()) {
+        osk.close({ commitChange: true, restoreFocus: false });
+      }
       releaseLock(true);
       delete document.documentElement.dataset.gamepadActive;
       hideHud();

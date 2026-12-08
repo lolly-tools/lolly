@@ -529,7 +529,7 @@ export function renderInputs(
   let rowModel = panelModel.filter((i) => !attachedTo(i));
 
   const active = document.activeElement as HTMLElement | null;
-  const focusId = active?.dataset?.inputId;
+  const focusId = active?.dataset?.inputId ?? active?.closest<HTMLElement>('[data-badge-select]')?.dataset.badgeSelect ?? active?.dataset?.toggleId;
   const blockFocusId = active?.dataset?.fieldId;
   // Vector number fields can't use data-input-id (that's the container) or
   // data-field-id (the blocks handler claims those), so restore them by
@@ -893,7 +893,7 @@ export function renderInputs(
   syncCollapseAllPills();
 
   if (focusId) {
-    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"]`);
+    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"], [data-toggle-id="${CSS.escape(focusId)}"]`);
     if (restored) {
       restored.focus();
       if (selStart != null && restored.setSelectionRange) {

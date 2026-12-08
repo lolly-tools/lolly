@@ -188,7 +188,7 @@ export async function main(): Promise<void> {
     const { checkoutSource, verifyFrontendReceipt, verifySignedSourceCatalog } = await import('./release-frontend-receipt.ts');
     await verifySignedSourceCatalog(env.VITE_CATALOG_PUBLIC_KEY_JWK!);
     const directory = target === 'web' ? 'shells/web/dist' : `${TAURI_DIR[target]}/dist`;
-    verifyFrontendReceipt(resolve(ROOT, directory), checkoutSource(ROOT), target, env.LOLLY_PROFILE ?? 'lolly-start', env.VITE_CATALOG_PUBLIC_KEY_JWK!);
+    verifyFrontendReceipt(resolve(ROOT, directory), checkoutSource(ROOT), target, env.LOLLY_PROFILE ?? 'lolly-demo', env.VITE_CATALOG_PUBLIC_KEY_JWK!);
     run(process.execPath, ['scripts/verify-release-catalog.ts', '--root', directory], build);
     return;
   }

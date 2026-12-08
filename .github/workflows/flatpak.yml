@@ -121,14 +121,14 @@ jobs:
       # that. Neutral drops catalog/previews and og/ (plans/131 WP-A), giving a gallery
       # where every tile renders itself on first load. Every released artifact has been
       # a profile build, so a neutral one is quietly not the same package.
-      # lolly-start is the public blank brand and safe to embed; suse is not, and
+      # lolly-demo is the public demo brand and safe to embed; suse is not, and
       # nothing here selects it.
       - name: Download signed source catalog
         if: needs.frontend.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-source-catalog-tauri-desktop
-          path: brands/lolly-start/catalog/tools
+          path: brands/lolly-demo/catalog/tools
 
       - name: Download signed frontend
         if: needs.frontend.result == 'success'
@@ -139,7 +139,7 @@ jobs:
 
       - name: Build desktop .deb
         env:
-          LOLLY_PROFILE: lolly-start
+          LOLLY_PROFILE: lolly-demo
           LOLLY_EMBED_CATALOG: profile
           VITE_CATALOG_PUBLIC_KEY_JWK: ${{ vars.VITE_CATALOG_PUBLIC_KEY_JWK }}
         working-directory: shells/tauri-desktop
