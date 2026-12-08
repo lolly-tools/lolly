@@ -23,7 +23,8 @@ import type { TauriInvoke } from '../lib/nearby-boot.ts';
 import type { LiveEditor, LiveSession } from '../lib/live-agent.ts';
 import { AiPolicyError } from '../lib/ai-policy.ts';
 import {
-  AGENT_LIMITS, allowEngine, detectDeviceAgents, engineAllowed, ENGINE_VENDORS, runDeviceAgent,
+  AGENT_LIMITS, allowEngine, choosePreferredAgent, detectDeviceAgents, engineAllowed, ENGINE_VENDORS,
+  groupRunnableAgents, preferredModelForAgent, runDeviceAgent, setPreferredDeviceAgent,
   type DeviceAgent, type DeviceRunPhase, type DeviceRunResult,
 } from '../lib/device-agents.ts';
 
@@ -38,10 +39,18 @@ export interface AgentAskHost {
 
 /** Why a found agent cannot be asked, in the person's words. */
 export function agentNote(agent: DeviceAgent): string {
-  if (agent.kind === 'app') return t('Installed app. Lolly cannot send requests to apps.');
+  if (agent.kind === 'app') {
+    if (agent.id === 'ollama-app') {
+      return t('Installed app. Start Ollama and pull a local model such as qwen2.5-coder to run locally on 127.0.0.1:11434 with no account.');
+    }
+    if (agent.id === 'lm-studio') {
+      return t('Installed app. Load a model in LM Studio and start the local server on 127.0.0.1:1234 to run locally with no account.');
+    }
+    return t('Installed app. Lolly cannot send requests to apps.');
+  }
   if (agent.kind === 'local-model') {
     return agent.note === 'no-models'
-      ? t('Running on this device, with no model loaded yet.')
+      ? t('Running on loopback with no model loaded yet. Pull or load a local model, then reopen this panel.')
       : t('Running on this device. Lolly does not use local models for this yet.');
   }
   switch (agent.note) {
@@ -78,6 +87,10 @@ function phaseText(phase: DeviceRunPhase, agent: string): string {
 }
 
 const versioned = (agent: DeviceAgent): string => (agent.version ? `${agent.label} ${agent.version}` : agent.label);
+const choiceDetail = (agent: DeviceAgent): string => {
+  const model = preferredModelForAgent(agent);
+  return model ? `${agent.path} · ${model}` : agent.path;
+};
 
 export function openAgentAsk(host: AgentAskHost): void {
   const d = dialog(t('Ask an agent'));
@@ -97,6 +110,11 @@ export function openAgentAsk(host: AgentAskHost): void {
   request.placeholder = t('For example: shorten the headline and make it bold');
   const others = el('details', 'agent-ask-others');
   others.append(el('summary', undefined, t('Also on this device')));
+  const setup = el('div', 'agent-ask-setup');
+  setup.append(
+    el('p', 'agent-connect-note', t('To run locally with no account: start Ollama (127.0.0.1:11434) with a local model such as ollama run qwen2.5-coder, or load a model in LM Studio and start the local server (127.0.0.1:1234), then reopen this panel.')),
+    el('p', 'agent-connect-note', t('To use a terminal or editor agent: install Claude Code, Codex or Gemini CLI and sign in, or add an official Lolly plugin in your editor.')),
+  );
   const progress = el('p', 'agent-connect-note agent-ask-progress');
   const elapsed = el('span', 'agent-ask-elapsed');
   elapsed.setAttribute('aria-hidden', 'true');
@@ -104,8 +122,8 @@ export function openAgentAsk(host: AgentAskHost): void {
   const stop = button(t('Stop'));
   const close = button(t('Close'));
   const ask = button(t('Ask'), true);
-  for (const node of [list, notice, label, request, others, progress, detail, stop, ask]) node.hidden = true;
-  d.body.append(list, notice, label, request, progress, detail, others);
+  for (const node of [list, notice, label, request, others, setup, progress, detail, stop, ask]) node.hidden = true;
+  d.body.append(list, notice, label, request, progress, detail, others, setup);
   d.actions.append(close, stop, ask);
   close.addEventListener('click', d.close);
 
@@ -133,8 +151,10 @@ export function openAgentAsk(host: AgentAskHost): void {
     if (!chosen) return;
     const agent = chosen.label;
     if (chosen.kind === 'local-model') {
+      const model = preferredModelForAgent(chosen);
       notice.append(
-        el('p', undefined, tRaw('Your request and this document stay on this computer and go to {agent} on loopback.', { agent })),
+        el('p', undefined, tRaw('Your request and this document stay on this computer and go to {agent} on loopback, with no account required.', { agent })),
+        ...(model ? [el('p', undefined, tRaw('Active local model: {model}.', { model }))] : []),
         el('p', undefined, t('The model runs with no tools: it cannot read your files, run commands or browse the web.')),
       );
     } else {
@@ -162,23 +182,34 @@ export function openAgentAsk(host: AgentAskHost): void {
 
   const renderList = (): void => {
     const runnable = agents.filter(a => a.runnable);
+    const { localModels, clis } = groupRunnableAgents(agents);
     list.replaceChildren();
     list.hidden = !runnable.length;
     label.hidden = !runnable.length;
     request.hidden = !runnable.length;
-    for (const agent of runnable) {
-      const row = el('label', 'field-toggle agent-ask-choice');
-      const radio = el('input', 'field-radio');
-      radio.type = 'radio';
-      radio.name = 'agent-ask-engine';
-      radio.value = agent.id;
-      radio.checked = agent === chosen;
-      radio.addEventListener('change', () => { chosen = agent; renderNotice(); });
-      const name = el('span', 'agent-ask-name', versioned(agent));
-      const path = el('span', 'agent-ask-path', agent.path);
-      row.append(radio, name, path);
-      list.append(row);
-    }
+    const appendGroup = (headingText: string, group: readonly DeviceAgent[]): void => {
+      if (!group.length) return;
+      list.append(el('p', 'script-audio-label agent-ask-group-heading', headingText));
+      for (const agent of group) {
+        const row = el('label', 'field-toggle agent-ask-choice');
+        const radio = el('input', 'field-radio');
+        radio.type = 'radio';
+        radio.name = 'agent-ask-engine';
+        radio.value = agent.id;
+        radio.checked = agent === chosen;
+        radio.addEventListener('change', () => {
+          chosen = agent;
+          setPreferredDeviceAgent(agent.id, preferredModelForAgent(agent) ?? undefined);
+          renderNotice();
+        });
+        const name = el('span', 'agent-ask-name', versioned(agent));
+        const path = el('span', 'agent-ask-path', choiceDetail(agent));
+        row.append(radio, name, path);
+        list.append(row);
+      }
+    };
+    appendGroup(t('Local model servers (no account required)'), localModels);
+    appendGroup(t('Installed agent CLIs'), clis);
     const rest = agents.filter(a => !a.runnable);
     others.hidden = !rest.length;
     for (const node of [...others.children].slice(1)) node.remove();
@@ -188,6 +219,7 @@ export function openAgentAsk(host: AgentAskHost): void {
       others.append(row);
     }
     others.open = !runnable.length;
+    setup.hidden = runnable.length > 0;
   };
 
   const finish = (result: DeviceRunResult, agent: DeviceAgent): void => {
@@ -214,6 +246,7 @@ export function openAgentAsk(host: AgentAskHost): void {
     const agent = chosen;
     const words = request.value.trim();
     if (!agent || !words || running || !engineAllowed(agent.id)) return;
+    setPreferredDeviceAgent(agent.id, preferredModelForAgent(agent) ?? undefined);
     const controller = new AbortController();
     running = controller;
     dropPill();
@@ -258,7 +291,7 @@ export function openAgentAsk(host: AgentAskHost): void {
   detectDeviceAgents(host.invoke).then((rows) => {
     agents = rows;
     const runnable = rows.filter(a => a.runnable);
-    chosen = runnable[0] ?? null;
+    chosen = choosePreferredAgent(rows);
     renderList();
     renderNotice();
     if (!rows.length) {

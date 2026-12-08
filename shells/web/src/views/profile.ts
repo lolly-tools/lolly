@@ -33,6 +33,7 @@ import { chromeOps } from './profile/chrome.ts';
 import { headshotOps } from './profile/headshot.ts';
 import { storageOps } from './profile/storage.ts';
 import { offlineOps } from './profile/offline.ts';
+import { deviceAiOps } from './profile/device-ai.ts';
 import { connectionsOps } from './profile/connections.ts';
 import { identityOps } from './profile/identity.ts';
 export { NAV_SECTIONS } from './profile/shared.ts';
@@ -70,6 +71,7 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   pv.headshot = headshotOps(pv);
   pv.storage = storageOps(pv);
   pv.offline = offlineOps(pv);
+  pv.deviceAi = deviceAiOps(pv);
   pv.connections = connectionsOps(pv);
   pv.identity = identityOps(pv);
   pv.viewEl = viewEl;

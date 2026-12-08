@@ -116,8 +116,8 @@ export function createSiteToolCall(host: HostV1): SiteToolCall {
       } else throw new Error('Unknown Lolly site tool.');
     }
     current();
-    // SVG previews, on-device tool renders and document rows use their own bounded response contract.
-    return documentMethods[name] || name === 'lolly_render_tool' ? result : siteData(result);
+    // SVG previews, on-device tool renders, matte cutout PNGs and document rows use their own bounded response contract.
+    return documentMethods[name] || name === 'lolly_render_tool' || (name === 'lolly_run_utility' && args.utility === 'matte') ? result : siteData(result);
   };
 }
 

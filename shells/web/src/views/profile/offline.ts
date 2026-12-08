@@ -65,12 +65,13 @@ export async function loadOffline(pv: ProfileViewCtx) {
   // fetches + the already-synced asset index + IDB reads), all best-effort.
   // precache.json is read fresh on every open, so a deploy made during the session
   // shows as an update and a read that failed earlier is tried again.
-  const [precache, infoManifest, catSummary, parts, persist] = await Promise.all([
+  const [precache, infoManifest, catSummary, parts, persist, deviceAiHtml] = await Promise.all([
     fetchPrecacheManifest(),
     fetchInfoManifest(),
     catalogDownloadSummary(),
     partRecords().catch(() => ({} as PartState)),
     persistenceState(),
+    pv.deviceAi.renderDeviceAiGroup(),
   ]);
   // The model rows read one source (lib/model-parts.ts): the build's precache
   // groups where it has them, the committed model listing where it does not, so a
@@ -189,6 +190,7 @@ export async function loadOffline(pv: ProfileViewCtx) {
         <span class="odl-progress-text" aria-live="polite"></span>
       </div>
       <div class="odl-groups">
+      ${deviceAiHtml}
       ${partGroupHtml('content', t('App, catalogue and guides'), CONTENT_PARTS)}
       ${partGroupHtml('models', t('AI models'), MODEL_PART_IDS)}
       <details class="profile-group" data-odl-group="tools">
@@ -786,7 +788,7 @@ export async function loadOffline(pv: ProfileViewCtx) {
   // as THIS view lives and picks up a run that started in a previous mount.
   // Fires on change only (the lib/jobs.ts subscribe contract), so the current
   // line is read once below. _cleanup unsubscribes; it never aborts.
-  pv.aiPolicyUnsub = aiPolicy.subscribe(syncSweepSize);
+  pv.aiPolicyUnsub = aiPolicy.subscribe(() => { syncSweepSize(); pv.deviceAi.syncDeviceAi(); });
   pv.offlineRunUnsub = subscribeOfflineRun({
     onProgress: line => showProgress(line),
     onEnd: () => { void (async () => {
