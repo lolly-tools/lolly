@@ -65,6 +65,36 @@
   .updz:not(.updz--empty) .updz-hint { display: none; }
 }
 
+/* Inside the Assets uploads toolbar, "Add files" is a regular primary button rather than
+   a drop zone (the whole Assets view accepts dropped files). Override .updz inside the
+   same `views` cascade layer so the dashed border never wins over `chrome`. */
+.catalog .cat-uploads-toolbar .updz,
+.catalog .cat-uploads-toolbar .updz.updz--empty {
+  display: inline-flex; flex-direction: row; align-items: center; justify-content: center;
+  width: auto; min-height: var(--chrome-h, 36px); margin: 0; padding: 6px 12px; gap: var(--sp-2);
+  border: 1px solid transparent; border-radius: var(--ui-radius-control, var(--radius));
+  filter: none;
+  background: var(--ui-color-action-primary, hsl(var(--primary)));
+  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
+  font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
+}
+:where(html[data-a11y-contrast="high"]) .catalog .cat-uploads-toolbar .updz {
+  border-color: currentColor;
+}
+@media (prefers-contrast: more) {
+  .catalog .cat-uploads-toolbar .updz { border-color: currentColor; }
+}
+.catalog .cat-uploads-toolbar .updz:hover,
+.catalog .cat-uploads-toolbar .updz:focus-within {
+  border-color: transparent;
+  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
+  filter: brightness(1.06);
+}
+.catalog .cat-uploads-toolbar .updz.is-dragover {
+  background: var(--ui-color-action-primary, hsl(var(--primary)));
+  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
+}
+
 /* ── Trim-to-content offer (lib/design-system/trim-offer.ts) ── plan 97 section 7.3. Lives in
    this sheet because it belongs to the same moment as the zone above: a user file is
    becoming an asset, and every surface that ingests one (the dropzone, the Logos room,

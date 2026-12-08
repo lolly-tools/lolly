@@ -50,9 +50,10 @@
   flex: 1 0 100%; order: 10; max-width: 480px; text-align: start; margin-top: var(--sp-2);
 }
 .catalog .cat-uploads-toolbar .cat-uploads-bar { margin-inline-start: auto; margin-bottom: 0; }
+.catalog.is-dragover,
 .catalog .cat-group--uploads.is-dragover {
-  outline: 2px solid hsl(var(--primary)); outline-offset: 6px;
-  border-radius: var(--radius); background: hsl(var(--primary) / .05);
+  outline: 2px solid hsl(var(--primary)); outline-offset: -4px;
+  border-radius: var(--radius); background: hsl(var(--primary) / .04);
 }
 .cat-viewopts [hidden] { display: none; }
 .cat-viewopts .cat-typefilter { display: flex; flex-wrap: wrap; gap: var(--sp-2); background: none; padding: 0; }

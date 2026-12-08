@@ -9,14 +9,84 @@ import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
 import { icon } from '../lib/icons.ts';
 import { mountBodyPopover, type BodyPopoverHandle } from '../components/body-popover.ts';
 import { mountInviteLinkControl } from '../components/invite-link-control.ts';
-import { promptDialog } from '../components/confirm-dialog.ts';
+import { confirmDialog, promptDialog } from '../components/confirm-dialog.ts';
 import { copyText } from '../lib/copy-text.ts';
 import { announce } from '../a11y.ts';
 import { tRaw } from '../i18n.ts';
 import { orgConfig } from './index.ts';
 import { invitePolicy, isManagerPlus } from './team-access.ts';
 import { projectInviteLinks } from './project-invite-links.ts';
-import { renameTeamProject, teamProjectLinkUrl } from './project-members.ts';
+import { archiveTeamProject, renameTeamProject, teamProjectLinkUrl } from './project-members.ts';
+import type { TeamRole } from '../lib/session-source.ts';
+
+/** True when the signed-in user may archive, restore or convert this shared project. */
+export function canManageSharedProject(myRole?: TeamRole): boolean {
+  return isManagerPlus(myRole) || orgConfig()?.can?.['project.manage'] === true;
+}
+
+/** Warn and archive a shared project on the connected server, unlinking local shortcuts. */
+export async function deleteSharedProjectWithConfirm(
+  app: (HostV1 & FolderHost) | undefined,
+  project: Pick<TeamProjectRef, 'id' | 'name'>,
+  current: () => boolean,
+): Promise<boolean> {
+  const workspace = getSessionSource()?.label || tRaw('the connected server');
+  const accepted = await confirmDialog({
+    title: tRaw('Delete shared project'),
+    message: tRaw('Remove "{name}" from {workspace}? Teammates will no longer see it in active shared projects. Project managers can restore it from Show archived.', { name: project.name, workspace }),
+    confirmLabel: tRaw('Delete shared project'),
+    danger: true,
+  });
+  if (!accepted || !current()) return false;
+  const got = await archiveTeamProject(project.id);
+  if (!current()) return false;
+  if (!got.ok) {
+    announce(tRaw('Could not delete this shared project. Refresh and try again.'), { assertive: true });
+    return false;
+  }
+  if (app) {
+    const { createFolderStore } = await import('../folders.ts');
+    await createFolderStore(app).clearSharedBinding(getInstanceBase() || location.origin, project.id);
+  }
+  announce(tRaw('Deleted shared project "{name}".', { name: project.name }));
+  return true;
+}
+
+/** Warn, copy every session/folder/file onto this device, verify 0 failures, and archive the remote project. */
+export async function convertSharedProjectToLocalWithConfirm(
+  app: HostV1 & FolderHost,
+  project: Pick<TeamProjectRef, 'id' | 'name'>,
+  current: () => boolean,
+): Promise<{ ok: true; folderId: string | null } | { ok: false }> {
+  const workspace = getSessionSource()?.label || tRaw('the connected server');
+  const accepted = await confirmDialog({
+    title: tRaw('Convert to local only'),
+    message: tRaw('Copy every session, file and folder in "{name}" onto this device, then remove the shared project from {workspace}. Teammates will lose access to the shared copy, and future edits will stay on this device only.', { name: project.name, workspace }),
+    confirmLabel: tRaw('Convert to local only'),
+    danger: true,
+  });
+  if (!accepted || !current()) return { ok: false };
+  announce(tRaw('Converting "{name}" to a local folder…', { name: project.name }));
+  try {
+    const { convertTeamProjectToLocalOnly } = await import('./team-local-copy.ts');
+    const result = await convertTeamProjectToLocalOnly(app as Parameters<typeof convertTeamProjectToLocalOnly>[0], project);
+    if (!current()) return { ok: false };
+    if (!result.ok) {
+      announce(
+        result.reason === 'incomplete'
+          ? tRaw('Some items in "{name}" could not be copied locally ({failed} failed), so the shared project was kept unchanged.', { name: project.name, failed: result.failed })
+          : tRaw('Copied "{name}" locally, but could not remove the shared project from {workspace}. Try again.', { name: project.name, workspace }),
+        { assertive: true },
+      );
+      return { ok: false };
+    }
+    announce(tRaw('"{name}" is now stored on this device only.', { name: project.name }));
+    return { ok: true, folderId: result.folderId };
+  } catch {
+    if (current()) announce(tRaw('Could not convert this shared project. The shared copy has not changed.'), { assertive: true });
+    return { ok: false };
+  }
+}
 
 /** A small standard popover keeps the invitation role beside its copy action. */
 export function showProjectInviteLink(anchor: HTMLElement, projectId: string, current: () => boolean, sessionId?: string): BodyPopoverHandle {
@@ -44,16 +114,19 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
   const menu = wireTileContextMenu({ host, tileSelector: '.folder-tile[data-kind="team-project"]', refOf: tile => tile.dataset.ref ?? null,
     singleHtml: target => {
       const project = find(target.ref); if (!project) return '';
+      const canManage = canManageSharedProject(project.myRole);
       return menuItemHtml('open', icon('folder'), tRaw('Open'))
         + (isManagerPlus(project.myRole) ? menuItemHtml('share', icon('users'), tRaw('Share')) + menuItemHtml('invite', icon('link'), tRaw('Copy invite link')) : '')
         + menuItemHtml('copy', icon('link'), tRaw('Copy project link'))
         + (localCopies.has(project.id) ? menuItemHtml('local', icon('folder'), tRaw('Open local copy')) : '')
         + (app ? menuItemHtml('copy-local', icon('duplicate'), tRaw('Copy to my projects')) + menuItemHtml('shortcut', icon('folder'), tRaw('Add to a folder…')) : '')
+        + (app && canManage ? menuItemHtml('convert-local', icon('download'), tRaw('Convert to local only…')) : '')
         + (shortcuts.has(project.id) ? menuItemHtml('unshortcut', icon('close'), tRaw('Remove shortcut')) : '')
         + (getSessionSource()?.setProjectListing && project.via !== 'owner'
           ? (isOwnProject(project) ? menuItemHtml('mine-remove', icon('close'), tRaw('Remove from my projects')) : menuItemHtml('mine-add', icon('check'), tRaw('Add to my projects')))
           : '')
-        + (isManagerPlus(project.myRole) ? menuItemHtml('rename', icon('pen'), tRaw('Rename folder')) : '');
+        + (isManagerPlus(project.myRole) ? menuItemHtml('rename', icon('pen'), tRaw('Rename folder')) : '')
+        + (canManage ? menuItemHtml('delete-shared', icon('trash'), tRaw('Delete shared project…'), { danger: true }) : '');
     },
     onAction: (action, target) => { if (target) void act(action, target.ref, target.tile); },
     className: 'folder-menu projects-menu', presentation: 'sheet', head: target => ({ name: find(target?.ref ?? '')?.name || tRaw('Shared project') }),
@@ -118,6 +191,16 @@ export function mountSharedProjectMenus(host: HTMLElement, projects: readonly Te
       } catch {
         if (current()) announce(tRaw('Could not copy this project. Try again.'));
       }
+      return;
+    }
+    if (action === 'convert-local' && app && canManageSharedProject(project.myRole)) {
+      const converted = await convertSharedProjectToLocalWithConfirm(app, project, current);
+      if (converted.ok && current()) refresh();
+      return;
+    }
+    if (action === 'delete-shared' && canManageSharedProject(project.myRole)) {
+      const deleted = await deleteSharedProjectWithConfirm(app, project, current);
+      if (deleted && current()) refresh();
       return;
     }
     if (action !== 'rename' || !isManagerPlus(project.myRole)) return;

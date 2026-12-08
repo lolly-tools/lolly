@@ -350,26 +350,28 @@ export function wire(cat: CatCtx): void {
     if (swatchCard) { cat.swatches.openSwatch(Number(swatchCard.dataset.swatchOpen)); return; }
   });
 
-  // ── Uploads drop area (whole section delegates file drops to .updz) ─────────
-  body.addEventListener('dragover', (e) => {
-    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
-    if (!group || !e.dataTransfer?.types.includes('Files')) return;
+  // ── Whole-view file drop (anywhere on Assets delegates file drops to .updz) ──
+  const catalogEl = () => viewEl.querySelector<HTMLElement>('.catalog') ?? body;
+  viewEl.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
-    group.classList.add('is-dragover');
+    catalogEl().classList.add('is-dragover');
   });
-  body.addEventListener('dragleave', (e) => {
-    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
-    if (!group) return;
-    if (!(e.relatedTarget instanceof Node && group.contains(e.relatedTarget))) group.classList.remove('is-dragover');
+  viewEl.addEventListener('dragleave', (e) => {
+    if (!(e.relatedTarget && viewEl.contains(e.relatedTarget as Node))) {
+      catalogEl().classList.remove('is-dragover');
+    }
   });
-  body.addEventListener('drop', (e) => {
-    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
-    if (!group || !e.dataTransfer?.files.length) return;
-    group.classList.remove('is-dragover');
+  viewEl.addEventListener('drop', (e) => {
+    catalogEl().classList.remove('is-dragover');
+    if (!e.dataTransfer?.files.length) return;
     if ((e.target as Element | null)?.closest('.updz')) return;
     e.preventDefault();
-    const zone = group.querySelector<HTMLElement>('.updz');
+    collapsed.delete('uploads');
+    const group = viewEl.querySelector<HTMLElement>('.cat-group--uploads');
+    if (group?.classList.contains('is-collapsed')) group.querySelector<HTMLElement>('[data-cat-toggle]')?.click();
+    const zone = viewEl.querySelector<HTMLElement>('.updz') ?? cat.dropzoneMount?.querySelector<HTMLElement>('.updz');
     if (!zone) return;
     const forwarded = new Event('drop', { bubbles: false, cancelable: true });
     Object.defineProperty(forwarded, 'dataTransfer', { value: e.dataTransfer });
