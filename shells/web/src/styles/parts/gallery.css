@@ -1836,52 +1836,7 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
 }
 /* The shelf already cleared the topbar, so what follows it sits one step below
    it instead of clearing the bar a second time. */
-.gallery:not(.has-featured) .published-mount:has(.published-shelf) ~ .yours-shelf { margin-top: var(--sp-7); }
 .gallery:not(.has-featured) .published-mount:has(.published-shelf) ~ .tool-masonry { padding-top: var(--sp-7); }
-
-/* ── "Yours" shelf - the resident's own tools above the grid (plans/170 WP-2).
-   Favourites + recents as quiet icon-and-name chips; renders only once three
-   distinct tools have saved sessions (views/yours-shelf.ts owns the rules).
-   Icon + text by construction, so the hidePreviews a11y pref needs no rule. ── */
-.yours-shelf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4);
-  margin: var(--sp-7) var(--sp-7) 0;
-}
-.yours-shelf-label {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: hsl(var(--muted-foreground));
-  margin-right: var(--sp-4);
-}
-.yours-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: var(--sp-3) var(--sp-6);
-  border:0;
-  box-shadow: var(--shadow-1);
-  border-radius: var(--radius-pill);
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
-  font-size: var(--fs-md);
-  font-weight: 600;
-  text-decoration: none;
-  transition: border-color var(--dur-1), background var(--dur-1);
-}
-.yours-chip:hover, .yours-chip:focus-visible { border-color: hsl(var(--primary) / 0.55); background: hsl(var(--muted) / 0.5); }
-.yours-chip-icon { display: inline-flex; color: hsl(var(--muted-foreground)); }
-.yours-chip-icon svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); }
-/* On the rare resident gallery with no featured strip, the shelf leads the page
-   and must clear the fixed topbar itself, the same clearance the masonry takes. */
-.gallery:not(.has-featured) .yours-shelf { margin-top: 6.4rem; }
-@media (max-width: 640px) {
-  .gallery:not(.has-featured) .yours-shelf { margin-top: calc(4.4rem + var(--safe-top)); }
-}
 
 /* First-minute starter card (plan 397 M6). */
 .first-minute-card {
@@ -2381,9 +2336,23 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
    clearing macOS --titlebar-inset and pushing .view-toggle-wrap right in narrow
    desktop (641-900px) and edge-dock bands so the pill never collides with the mark. */
 .mobile-brand-logo { display: none; }
+.mobile-brand-logo-img {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-1) ease, filter var(--dur-1) ease;
+}
+.mobile-brand-logo-img--contrast { opacity: 0; }
+.mobile-brand-logo.is-contrast-swapped .mobile-brand-logo-img--base { opacity: 0; }
+.mobile-brand-logo.is-contrast-swapped .mobile-brand-logo-img--contrast { opacity: 1; }
+.mobile-brand-logo.is-smart-inverted .mobile-brand-logo-img--base {
+  filter: invert(1) hue-rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-brand-logo-img { transition: none; }
+}
+html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
 @media (max-width: 640px) {
   .gallery-topbar > .mobile-brand-logo {
-    display: flex;
+    display: grid;
     align-items: center;
     order: 0;
     flex: 0 1 auto;
@@ -2402,7 +2371,7 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
 }
 @media (min-width: 641px) {
   .gallery-topbar > .mobile-brand-logo {
-    display: flex;
+    display: grid;
     align-items: center;
     position: fixed;
     top: var(--chrome-top);

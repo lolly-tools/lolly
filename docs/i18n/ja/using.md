@@ -227,7 +227,6 @@ Assetsの**Swatches**パネルには、ブランドの色が表示されます�
 
 - <!--i:star--> **使うものをお気に入りにする。** カードを右クリックし、**Add to favourites**を選びます。ツールが大きなタイルになり、グリッド上のストリップに表示されます。ストリップについては[お気に入り](/info/favourites.html)をご覧ください。
 - <!--i:eyeoff--> **使わないツールを隠す。** カードを右クリックするか複数選択し、**Hide tool**を選びます。ツールはグリッドから消え、グリッドで入力しても見つからなくなります。ツールがグリッドからなくなり、グリッドで入力した内容にも一致しなくなります。末尾のグレーの**Show hidden tools (N)**タイルを使うと、隠したツールが薄く再表示され、各メニューに**Unhide tool**が現れます。非表示にしても変わるのは自分のグリッドだけで、リンクやブックマークからは引き続き開けます。
-- <!--i:clock--> **自分のツールを先頭に。** 3種類のツールで作品を保存すると、グリッドの上に**Yours**のチップ行が表示され、お気に入りと最近のツールが先頭に並びます。
 - <!--i:sliders--> **好みの配置にする。** **View options**で、レイアウト(**Grid**、**Card**、**List**)、カードのサイズと密度、並べ替え順、カテゴリーフィルターを設定します。
 
 ![隠したツールを再表示したToolsグリッドの末尾: 薄く表示されたWordmarkカードと、再表示に使った隣のグレーのタイル。タイルの表示はHide hidden toolsに変わっている](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
