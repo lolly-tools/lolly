@@ -47,7 +47,7 @@ test("'jelly' surfaces the Jelly flag by name", async () => {
   const flagHit = hits.find((h) => h.title === 'Jelly effects');
   assert.ok(flagHit, 'the individual flag is a hit');
   assert.equal(flagHit!.href, '#/settings?focus=feature-flags-section');
-  assert.equal(flagHit!.subtitle, 'Feature flags');
+  assert.equal(flagHit!.subtitle, 'Additional options');
 });
 
 test("'sign out' lands on the instance card, where a member's Sign out is", async () => {

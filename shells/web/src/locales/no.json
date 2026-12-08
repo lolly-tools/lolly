@@ -11938,5 +11938,8 @@
   "Save to Projects": "Lagre i Prosjekter",
   "Save to Projects…": "Lagre i Prosjekter…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Flerredigering fungerer på {min}–{max} lagrede økter. I Prosjekter trykker og holder du på en økt for å velge, trykker på flere økter og velger «Rediger sammen».",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Flerredigering fungerer på {min}–{max} lagrede økter - fikk {count}. I Prosjekter velger du øktene (Cmd/Ctrl-klikk) og velger «Rediger sammen»."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Flerredigering fungerer på {min}–{max} lagrede økter - fikk {count}. I Prosjekter velger du øktene (Cmd/Ctrl-klikk) og velger «Rediger sammen».",
+  "Additional options": "Flere alternativer",
+  "Turned off in Additional options: {names}": "Slått av i Flere alternativer: {names}",
+  "your additional options": "dine flere alternativer"
 }

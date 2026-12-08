@@ -301,7 +301,7 @@ test('iOS App Store UI and governance hygiene: no remote instance sheet, clean p
   const desktopSections = visibleProfileSections();
   assert.ok(desktopSections.some((s) => s.id === 'instance-section'));
   assert.ok(desktopSections.some((s) => s.id === 'hotfolder-section'));
-  assert.equal(desktopSections.find((s) => s.id === 'feature-flags-section')?.label, 'Feature flags');
+  assert.equal(desktopSections.find((s) => s.id === 'feature-flags-section')?.label, 'Additional options');
 
   // iOS ignores remote governance, hides instance + hotfolder sections, renames heading, and suppresses instance sheet.
   _setIosAppStoreForTests(true);
@@ -314,7 +314,7 @@ test('iOS App Store UI and governance hygiene: no remote instance sheet, clean p
   const iosSections = visibleProfileSections();
   assert.equal(iosSections.some((s) => s.id === 'instance-section'), false);
   assert.equal(iosSections.some((s) => s.id === 'hotfolder-section'), false);
-  assert.equal(iosSections.find((s) => s.id === 'feature-flags-section')?.label, 'Interface preferences');
+  assert.equal(iosSections.find((s) => s.id === 'feature-flags-section')?.label, 'Additional options');
 
   await openInstanceSheet({ log() {} });
   assert.equal(dom.window.document.querySelector('.instance-sheet'), null, 'instance sheet never mounts on iOS');

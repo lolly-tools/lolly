@@ -11893,5 +11893,8 @@
   "Save to Projects": "Simpan ke Proyek",
   "Save to Projects…": "Simpan ke Proyek…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Multi-edit bekerja pada {min}–{max} sesi tersimpan. Di Proyek, tekan dan tahan sesi untuk memilih, ketuk sesi lainnya, lalu pilih “Edit bersama”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Multi-edit bekerja pada {min}–{max} sesi tersimpan - terpilih {count}. Di Proyek, pilih sesi (Cmd/Ctrl-klik), lalu pilih “Edit bersama”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Multi-edit bekerja pada {min}–{max} sesi tersimpan - terpilih {count}. Di Proyek, pilih sesi (Cmd/Ctrl-klik), lalu pilih “Edit bersama”.",
+  "Additional options": "Opsi tambahan",
+  "Turned off in Additional options: {names}": "Dinonaktifkan di Opsi tambahan: {names}",
+  "your additional options": "opsi tambahan Anda"
 }

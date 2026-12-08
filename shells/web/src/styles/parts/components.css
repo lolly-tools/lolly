@@ -161,7 +161,7 @@
    `.folder-menu` skin, pinned to the viewport point the popover was opened at.
    Same fixed-positioning delta `.projects-menu` applies over the page-relative
    base .folder-menu (which the projects view-options popover still uses). */
-.ctx-menu { position: fixed; }
+.ctx-menu { position: fixed; z-index: calc(var(--z-top) + 5); }
 
 .cat-grid {
   display: grid; gap: .6rem;

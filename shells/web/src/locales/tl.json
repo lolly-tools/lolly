@@ -11938,5 +11938,8 @@
   "Save to Projects": "I-save sa Mga Proyekto",
   "Save to Projects…": "I-save sa Mga Proyekto…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Gumagana ang multi-edit sa {min}–{max} na naka-save na session. Sa Mga Proyekto, pindutin nang matagal ang isang session para pumili, mag-tap pa ng mga session, pagkatapos ay piliin ang “I-edit nang sabay”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Gumagana ang multi-edit sa {min}–{max} na naka-save na session - nakuha ay {count}. Sa Mga Proyekto, piliin ang mga session (Cmd/Ctrl-click), pagkatapos ay piliin ang “I-edit nang sabay”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Gumagana ang multi-edit sa {min}–{max} na naka-save na session - nakuha ay {count}. Sa Mga Proyekto, piliin ang mga session (Cmd/Ctrl-click), pagkatapos ay piliin ang “I-edit nang sabay”.",
+  "Additional options": "Karagdagang opsyon",
+  "Turned off in Additional options: {names}": "Naka-off sa Karagdagang opsyon: {names}",
+  "your additional options": "ang iyong mga karagdagang opsyon"
 }
