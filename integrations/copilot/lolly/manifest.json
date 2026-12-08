@@ -1,7 +1,7 @@
 {
   "name": "lolly",
   "displayName": "Lolly",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Make on-brand graphics, charts, slides, diagrams and documents with Lolly in VS Code Copilot, GitHub Copilot Coding Agent and Cursor.",
   "homepage": "https://lolly.tools",
   "repository": "https://github.com/lolly-tools/lolly",
