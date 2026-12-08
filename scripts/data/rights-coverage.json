@@ -651,6 +651,14 @@
       "note": "The web shell draws the render; the service re-establishes only the emoji census for the rights answer. Every other source the page drew is unrecorded."
     },
     {
+      "id": "delivery.site-tool-render",
+      "kind": "delivery",
+      "title": "WebMCP site tool render (lolly_render_tool)",
+      "status": "not-assessed",
+      "code": ["shells/web/src/lib/site-tools-actions.ts"],
+      "note": "Renders a catalog tool on the device through renderRowToBlob and returns the bytes inline to the page's model context caller, or saves them through host.export.download when download is requested. Stampable formats carry the credential the runtime wrote, with no rights receipt in the action response."
+    },
+    {
       "id": "delivery.mcp-render-get",
       "kind": "delivery",
       "title": "Public GET render for embed URLs (/tool/<id>.<ext>)",
