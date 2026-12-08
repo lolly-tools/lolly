@@ -1,7 +1,7 @@
 {
   "name": "lolly",
-  "version": "0.1.2",
-  "description": "Collaborate with your team in the Lolly document you invite your agent into. Find layers, create slide alternatives, place text and images in frames, and check the live result.",
+  "version": "1.2.5",
+  "description": "Collaborate with your team in the Lolly document you invite your agent into. Read and change a tool's inputs, find and edit layers, create slide alternatives, place text and images in frames, and check the live result.",
   "author": {
     "name": "Andy Fitzsimon",
     "url": "https://lolly.tools"
@@ -13,17 +13,20 @@
     "design",
     "collaboration",
     "slides",
-    "artboards"
+    "artboards",
+    "charts",
+    "brand"
   ],
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Lolly",
     "shortDescription": "Design together with your team",
-    "longDescription": "Collaborate on graphic designs and presentation slides in an open Lolly Design document. Invite your agent to join alongside your team, find and edit layers, create artboard alternatives, place text and images in frames, and preview its work. You choose read or edit access and can pause or disconnect the agent. The connection on lolly.tools accepts invitations from public HTTPS Lolly instances on any domain, including lolly.ing.",
+    "longDescription": "Collaborate in the Lolly tool someone has open. Invite your agent from Share to join alongside your team. In any tool, the agent reads the inputs and changes the ones you may change. In Lolly Design, the agent also finds and edits layers, creates artboard alternatives, places text and images in frames and previews its work. You choose read or edit access and can pause or disconnect the agent. Each change is one step in your history. The connection on lolly.tools accepts invitations from public HTTPS Lolly instances on any domain, including lolly.ing.",
     "developerName": "Andy Fitzsimon",
     "category": "Creativity",
     "capabilities": [
-      "Read an invited design",
+      "Read an invited document",
+      "Change a tool's inputs",
       "Find layers",
       "Edit layers",
       "Create artboard alternatives",
@@ -36,7 +39,8 @@
     "defaultPrompt": [
       "Join my Lolly document using this invitation.",
       "Create an alternative to this slide in my invited document.",
-      "Add a headline and image to this frame."
+      "Add a headline and image to this frame.",
+      "Change the title and colours in the tool I have open."
     ],
     "composerIcon": "./assets/icon.png",
     "composerIconDark": "./assets/icon.png",
@@ -46,7 +50,7 @@
   "extensions": {
     "com.openai": {
       "publication": {
-        "release_notes": "Initial document-scoped design collaborator. Supports invitations from public HTTPS Lolly instances, live context and layer search, artboard alternatives, text and image placement, atomic edits with revision checks and retry receipts, visual previews, scoped undo, and disconnection. Empty optional search filters are treated as omitted. Editing and undo tools declare that they can remove document content."
+        "release_notes": "Version numbers now follow the Lolly release. An invitation works in any Lolly tool: the agent reads the tool's inputs and changes the ones the person may change, as one history step. Lolly Design keeps layer search, artboard alternatives, text and image placement, atomic edits with revision checks and retry receipts, visual previews, scoped undo and disconnection. Editing and undo tools declare that they can remove document content."
       },
       "review": {
         "test_cases": {
