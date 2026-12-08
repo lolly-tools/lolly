@@ -65,17 +65,24 @@ const output = (patches: unknown[] = [], operations: unknown[] = [], label = 'Sh
 test('the app\'s detection rows are read defensively', () => {
   const rows = parseDetected([
     { id: 'claude', kind: 'cli', label: 'Claude Code', path: '/p', version: '1.0.0', runnable: true },
-    { id: 'gemini', kind: 'cli', label: 'Gemini CLI', path: '/g', version: null, runnable: true, note: 'detect-only' },
+    { id: 'gemini', kind: 'cli', label: 'Gemini CLI', path: '/g', version: '0.18.0', runnable: true },
+    { id: 'copilot', kind: 'cli', label: 'GitHub Copilot CLI', path: '/c', version: null, runnable: true, note: 'detect-only' },
     { id: 'vscode', kind: 'app', label: 'Visual Studio Code', path: '/Applications/Visual Studio Code.app', version: '1', runnable: true },
     { id: 'x', kind: 'daemon', label: 'Nope', path: '/', runnable: true },
-    { id: 'ollama', kind: 'local-model', label: 'Ollama', path: 'http://127.0.0.1:11434', version: '0.1', runnable: false, models: ['a', 7, 'b'] },
+    { id: 'ollama', kind: 'local-model', label: 'Ollama', path: 'http://127.0.0.1:11434', version: '0.1', runnable: true, models: ['a', 7, 'b'] },
+    { id: 'lm-studio-server', kind: 'local-model', label: 'LM Studio', path: 'http://127.0.0.1:1234', version: null, runnable: false, note: 'no-models', models: [] },
+    { id: 'unlisted-local', kind: 'local-model', label: 'Other', path: 'http://127.0.0.1:9999', version: null, runnable: true, models: ['m'] },
     'garbage',
   ]);
-  assert.deepEqual(rows.map(r => r.id), ['claude', 'gemini', 'vscode', 'ollama']);
+  assert.deepEqual(rows.map(r => r.id), ['claude', 'gemini', 'copilot', 'vscode', 'ollama', 'lm-studio-server', 'unlisted-local']);
   assert.equal(rows[0]!.runnable, true);
-  assert.equal(rows[1]!.runnable, false, 'only a CLI with a vendor on record can run');
-  assert.equal(rows[2]!.runnable, false, 'an app never runs');
-  assert.deepEqual(rows[3]!.models, ['a', 'b']);
+  assert.equal(rows[1]!.runnable, true, 'Gemini CLI has a vendor on record and runs');
+  assert.equal(rows[2]!.runnable, false, 'only a CLI with a vendor on record can run');
+  assert.equal(rows[3]!.runnable, false, 'an app never runs');
+  assert.equal(rows[4]!.runnable, true, 'allowlisted local loopback model servers can run');
+  assert.deepEqual(rows[4]!.models, ['a', 'b']);
+  assert.equal(rows[5]!.runnable, false, 'a local server with runnable false stays non-runnable');
+  assert.equal(rows[6]!.runnable, false, 'an unknown local-model id never runs');
   assert.deepEqual(parseDetected({ not: 'a list' }), []);
 });
 

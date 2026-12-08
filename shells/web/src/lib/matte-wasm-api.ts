@@ -26,6 +26,7 @@ import type {
 } from '@lolly-tools/core/host-v1';
 import { matteModelsFor, MATTE_MODEL_BYTES } from './matte-models.ts';
 import type { MatteWorkerReply, MatteWorkerRequest } from './matte-worker.ts';
+import { detectOsAiCapabilities, tryOsFastMatteFrame } from './os-ai-fastpath.ts';
 
 interface Pending {
   settle: (r: MatteWorkerReply) => void;
@@ -120,29 +121,38 @@ export function createWasmMatteAPI(): MatteAPI {
     run(frame: MatteFrame, opts?: MatteOpts): Promise<MatteFrame> {
       const signal = opts?.signal;
       if (signal?.aborted) return Promise.reject(abortError());
-      const w = ensureWorker();
-      const reqId = ++seq;
-      return new Promise<MatteFrame>((resolve, reject) => {
-        const onAbort = (): void => {
-          if (!pending.has(reqId)) return;
-          w.postMessage({ id: reqId, type: 'abort' } satisfies MatteWorkerRequest);
-        };
-        signal?.addEventListener('abort', onAbort, { once: true });
-        pending.set(reqId, {
-          settle: (r) => {
-            signal?.removeEventListener('abort', onAbort);
-            if (signal?.aborted || r.aborted) reject(abortError());
-            else if (r.error || !r.frame) reject(new Error(r.error ?? 'matte failed'));
-            else resolve(r.frame);
-          },
-          onProgress: (p) => { if (!signal?.aborted) opts?.onProgress?.(p); },
+      const runOnWorker = (): Promise<MatteFrame> => {
+        const w = ensureWorker();
+        const reqId = ++seq;
+        return new Promise<MatteFrame>((resolve, reject) => {
+          const onAbort = (): void => {
+            if (!pending.has(reqId)) return;
+            w.postMessage({ id: reqId, type: 'abort' } satisfies MatteWorkerRequest);
+          };
+          signal?.addEventListener('abort', onAbort, { once: true });
+          pending.set(reqId, {
+            settle: (r) => {
+              signal?.removeEventListener('abort', onAbort);
+              if (signal?.aborted || r.aborted) reject(abortError());
+              else if (r.error || !r.frame) reject(new Error(r.error ?? 'matte failed'));
+              else resolve(r.frame);
+            },
+            onProgress: (p) => { if (!signal?.aborted) opts?.onProgress?.(p); },
+          });
+          // Transfer the source pixels - the caller's frame is consumed by the run.
+          w.postMessage(
+            { id: reqId, type: 'run', frame, opts: serializeOpts(opts) } satisfies MatteWorkerRequest,
+            [frame.data.buffer],
+          );
         });
-        // Transfer the source pixels - the caller's frame is consumed by the run.
-        w.postMessage(
-          { id: reqId, type: 'run', frame, opts: serializeOpts(opts) } satisfies MatteWorkerRequest,
-          [frame.data.buffer],
-        );
-      });
+      };
+      if (!(opts as { deterministic?: boolean } | undefined)?.deterministic && detectOsAiCapabilities().matte) {
+        return tryOsFastMatteFrame(frame, opts).then((fast) => {
+          if (signal?.aborted) throw abortError();
+          return fast ?? runOnWorker();
+        });
+      }
+      return runOnWorker();
     },
   };
 }

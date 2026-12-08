@@ -27,6 +27,7 @@ import {
 import {
   connectedComponentBoxes, ctcGreedyDecode, detSize, orderBoxesReadingOrder, packNchw, recWidthFor, unclipBox,
 } from '@lolly-tools/node-shell/ml/ocr-math';
+import { tryOsFastOcr } from './os-ai-fastpath.ts';
 
 const dbg = createDebugLogger({ tag: 'ocr', storageKey: 'lolly:ocr:debug', globalFlag: '__OCR_DEBUG__' });
 
@@ -176,6 +177,10 @@ export function canRunOcr(src: { width: number; height: number }): OcrFeasibilit
  * frame as one line. Cooperatively abortable between stages.
  */
 export async function runOcr(frame: OcrFrame, opts: OcrOpts = {}, ctx: OcrRunCtx = {}): Promise<OcrResult> {
+  if (!(opts as { deterministic?: boolean }).deterministic) {
+    const fast = await tryOsFastOcr(frame, opts);
+    if (fast) return fast;
+  }
   const id = opts.model ?? OCR_DEFAULT_MODEL;
   const { det, rec, charset, spec } = await load(id, ctx.onProgress);
   ctx.checkAbort?.();

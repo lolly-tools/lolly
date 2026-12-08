@@ -39,7 +39,11 @@ export interface AgentAskHost {
 /** Why a found agent cannot be asked, in the person's words. */
 export function agentNote(agent: DeviceAgent): string {
   if (agent.kind === 'app') return t('Installed app. Lolly cannot send requests to apps.');
-  if (agent.kind === 'local-model') return t('Running on this device. Lolly does not use local models for this yet.');
+  if (agent.kind === 'local-model') {
+    return agent.note === 'no-models'
+      ? t('Running on this device, with no model loaded yet.')
+      : t('Running on this device. Lolly does not use local models for this yet.');
+  }
   switch (agent.note) {
     case 'update': return t('Found, but this version is too old. Update it to use it here.');
     case 'batch-shim': return t('Found as a script Lolly does not start. Install the native version to use it here.');
@@ -128,12 +132,19 @@ export function openAgentAsk(host: AgentAskHost): void {
     notice.hidden = !chosen;
     if (!chosen) return;
     const agent = chosen.label;
-    const vendor = ENGINE_VENDORS[chosen.id] ?? agent;
-    notice.append(
-      el('p', undefined, tRaw('Your request and this document go to {vendor} through {agent}, under the account {agent} is signed in with.', { vendor, agent })),
-      el('p', undefined, tRaw('Your plan with {vendor} pays for each request.', { vendor })),
-      el('p', undefined, t('The agent runs with no tools: it cannot read your files, run commands or browse the web.')),
-    );
+    if (chosen.kind === 'local-model') {
+      notice.append(
+        el('p', undefined, tRaw('Your request and this document stay on this computer and go to {agent} on loopback.', { agent })),
+        el('p', undefined, t('The model runs with no tools: it cannot read your files, run commands or browse the web.')),
+      );
+    } else {
+      const vendor = ENGINE_VENDORS[chosen.id] ?? agent;
+      notice.append(
+        el('p', undefined, tRaw('Your request and this document go to {vendor} through {agent}, under the account {agent} is signed in with.', { vendor, agent })),
+        el('p', undefined, tRaw('Your plan with {vendor} pays for each request.', { vendor })),
+        el('p', undefined, t('The agent runs with no tools: it cannot read your files, run commands or browse the web.')),
+      );
+    }
     if (!engineAllowed(chosen.id)) {
       allow.textContent = tRaw('Allow {agent}', { agent });
       notice.append(allow);

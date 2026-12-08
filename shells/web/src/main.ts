@@ -14,10 +14,10 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
  *   3. Route between gallery / tool / profile / saved views.
  *   4. Hand the engine runtime a mounted node to render into.
  */
-
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
 import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
+import { hasSiteModelContext } from './lib/site-tools.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
 import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';
@@ -2032,7 +2032,7 @@ async function boot(): Promise<void> {
   });
   void orgDecided.then(decided => {
     if (decided?.gate) return;
-    if (window.top === window && typeof (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext?.registerTool === 'function') {
+    if (hasSiteModelContext(document)) {
       void import('./lib/site-tools-discovery.ts').then(module => module.installSiteTools(host)).catch(error => console.warn('[lolly:site-tools]', error));
     }
     const revision = decided?.config?.branding?.revision;

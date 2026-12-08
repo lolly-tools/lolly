@@ -2,7 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { registerSiteTools, type SiteToolDefinition, type SiteToolsDocument } from './site-tools.ts';
+import type { HostV1 } from '@lolly-tools/core/host-v1';
+import {
+  hasSiteModelContext, registerSiteTools, resolveModelContext,
+  type SiteModelContext, type SiteToolDefinition, type SiteToolsDocument,
+} from './site-tools.ts';
 import { clearSiteToolSources, publishSiteEditor, publishSiteInspection, siteToolSources } from './site-tools-context.ts';
 import { siteAsset, siteData, sitePage } from './site-tools-data.ts';
 
@@ -89,4 +93,182 @@ test('metadata responses are paged and cannot carry binary or inline file conten
   const data = siteData({ bytes: new Uint8Array([1, 2]), preview: 'data:image/png;base64,private', text: 'a'.repeat(100_000) }) as Record<string, unknown>;
   assert.equal(data.bytes, '[file on device]'); assert.equal(data.preview, '[file on device]');
   assert.ok(JSON.stringify(data).length < 5000);
+});
+
+test('navigator.modelContext is preferred over document.modelContext while keeping document fallback and top-frame isolation', async () => {
+  const dom = new JSDOM('', { url: 'https://lolly.test/' });
+  const doc: SiteToolsDocument = dom.window.document;
+  const navTools = new Map<string, SiteToolDefinition>();
+  const docTools = new Map<string, SiteToolDefinition>();
+  const navContext: SiteModelContext = {
+    registerTool(tool) { navTools.set(tool.name, tool); },
+    unregisterTool(name) { navTools.delete(name); },
+  };
+  const docContext: SiteModelContext = {
+    registerTool(tool) { docTools.set(tool.name, tool); },
+    unregisterTool(name) { docTools.delete(name); },
+  };
+  Object.defineProperty(dom.window.navigator, 'modelContext', { value: navContext, configurable: true });
+  doc.modelContext = docContext;
+
+  assert.equal(resolveModelContext(doc), navContext);
+  assert.equal(hasSiteModelContext(doc), true);
+  const dispose = await registerSiteTools(doc, async (name) => ({ tool: name }));
+  assert.ok(navTools.has('lolly_resolve_intent'));
+  assert.ok(navTools.has('lolly_open_tool'));
+  assert.ok(navTools.has('lolly_render_tool'));
+  assert.ok(navTools.has('lolly_run_utility'));
+  assert.equal(docTools.size, 0, 'navigator.modelContext takes precedence over document.modelContext');
+  dispose();
+  assert.equal(navTools.size, 0);
+
+  // Removing navigator.modelContext falls back cleanly to document.modelContext.
+  Reflect.deleteProperty(dom.window.navigator, 'modelContext');
+  assert.equal(resolveModelContext(doc), docContext);
+  const disposeDoc = await registerSiteTools(doc, async () => null);
+  assert.ok(docTools.has('lolly_open_tool'));
+  disposeDoc();
+  assert.equal(docTools.size, 0);
+
+  // An iframe must never register tools even when navigator.modelContext is present.
+  const framed: SiteToolsDocument = { defaultView: { top: {} } };
+  assert.equal(hasSiteModelContext(framed, { modelContext: navContext }), false);
+});
+
+test('lolly_resolve_intent and lolly_open_tool resolve catalog intents and navigate to canonical prefilled tool links', async () => {
+  const dom = new JSDOM('', { url: 'https://lolly.test/#/' });
+  const prevWin = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevLoc = globalThis.location;
+  const prevStorage = globalThis.localStorage;
+  const prevSession = globalThis.sessionStorage;
+  Object.assign(globalThis, {
+    window: dom.window,
+    document: dom.window.document,
+    location: dom.window.location,
+    localStorage: dom.window.localStorage,
+    sessionStorage: dom.window.sessionStorage,
+  });
+  try {
+    Reflect.set(dom.window, '__toolIndex', {
+      tools: [
+        {
+          id: 'social-card',
+          name: 'Social Card',
+          version: '1.2.0',
+          inputs: [
+            { id: 'headline', type: 'text', label: 'Headline', default: 'Default headline', maxLength: 80 },
+            { id: 'cta', type: 'text', label: 'Call to action', default: 'Learn more', maxLength: 40 },
+            { id: 'theme', type: 'select', label: 'Theme', default: 'light', options: [{ value: 'light' }, { value: 'dark' }] },
+          ],
+          render: { width: 1080, height: 1080, formats: ['png', 'svg', 'webp'] },
+          intents: [
+            {
+              purpose: 'promote',
+              needs: ['heading'],
+              roles: { heading: 'headline', cta: 'cta' },
+              surfaces: { 'social-square': {} },
+            },
+          ],
+        },
+      ],
+    });
+    clearSiteToolSources({ name: 'gallery' });
+    const { createSiteToolCall } = await import('./site-tools-discovery.ts');
+    const stubHost: HostV1 = {
+      version: '1',
+      shell: 'web',
+      profile: {
+        get: async () => ({}),
+        subscribe: () => () => {},
+      },
+      assets: {
+        get: async () => { throw new Error('unused'); },
+        query: async () => [],
+        pick: async () => null,
+        isAvailable: async () => false,
+      },
+      state: {
+        save: async () => {},
+        load: async () => null,
+        delete: async () => {},
+        list: async () => [],
+      },
+      clipboard: {
+        writeText: async () => {},
+        writeImage: async () => ({ method: 'clipboard' }),
+      },
+      export: {
+        render: async () => new Blob(),
+        download: async () => {},
+        file: async () => {},
+        imprint: async (bytes) => bytes,
+      },
+      log: () => {},
+      capabilities: [],
+    };
+    const call = createSiteToolCall(stubHost);
+
+    const resolved = await call('lolly_resolve_intent', {
+      purpose: 'promote',
+      surface: 'social-square',
+      content: { heading: 'Launch day', cta: 'Try Lolly' },
+      format: 'png',
+    }) as {
+      ok: boolean;
+      outcome: string;
+      href: string;
+      toolUrl: string;
+      surfaces: Array<{ chosen: { toolId: string; inputs: Record<string, string>; gaps: unknown[] }; candidates: Array<{ toolId: string }> }>;
+    };
+    assert.equal(resolved.ok, true);
+    assert.equal(resolved.outcome, 'ready');
+    assert.equal(resolved.surfaces[0]!.chosen.toolId, 'social-card');
+    assert.deepEqual(resolved.surfaces[0]!.chosen.inputs, { cta: 'Try Lolly', headline: 'Launch day' });
+    assert.equal(resolved.surfaces[0]!.chosen.gaps.length, 0);
+    assert.equal(resolved.surfaces[0]!.candidates[0]!.toolId, 'social-card');
+    assert.match(resolved.href, /^#\/tool\/social-card\?/);
+    assert.match(resolved.href, /headline=Launch\+day/);
+    assert.match(resolved.toolUrl, /^https:\/\/lolly\.tools\/t\/social-card\?/);
+
+    const missingGap = await call('lolly_resolve_intent', {
+      purpose: 'promote',
+      surface: 'social-square',
+      content: {},
+    }) as { outcome: string; surfaces: Array<{ chosen: { gaps: Array<{ role: string }> } }> };
+    assert.equal(missingGap.outcome, 'needs-content');
+    assert.equal(missingGap.surfaces[0]!.chosen.gaps[0]!.role, 'heading');
+
+    const opened = await call('lolly_open_tool', {
+      toolId: 'social-card',
+      inputs: { headline: 'Ship faster', theme: 'dark', unknownField: 'ignored' },
+      format: 'webp',
+    }) as { ok: boolean; toolId: string; href: string; appliedInputs: Record<string, unknown>; ignoredInputs: string[] };
+    assert.equal(opened.ok, true);
+    assert.equal(opened.toolId, 'social-card');
+    assert.deepEqual(opened.appliedInputs, { headline: 'Ship faster', theme: 'dark' });
+    assert.deepEqual(opened.ignoredInputs, ['unknownField']);
+    assert.equal(dom.window.location.hash, opened.href);
+    assert.match(opened.href, /headline=Ship\+faster/);
+    assert.match(opened.href, /theme=dark/);
+    assert.match(opened.href, /format=webp/);
+
+    const utilityRes = await call('lolly_run_utility', {
+      utility: 'detect-ai',
+      text: 'Quarterly revenue grew 14 percent across European renewals.',
+      deterministic: true,
+    }) as { ok: boolean; utility: string; onDevice: boolean; band: string };
+    assert.equal(utilityRes.ok, true);
+    assert.equal(utilityRes.utility, 'detect-ai');
+    assert.equal(utilityRes.onDevice, true);
+    assert.equal(typeof utilityRes.band, 'string');
+  } finally {
+    Object.assign(globalThis, {
+      window: prevWin,
+      document: prevDoc,
+      location: prevLoc,
+      localStorage: prevStorage,
+      sessionStorage: prevSession,
+    });
+  }
 });
