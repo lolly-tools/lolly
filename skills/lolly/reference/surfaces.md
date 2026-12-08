@@ -336,15 +336,34 @@ launches the CLI with `shell: false`, so inputs are data, never shell source.
 
 ## lolly-work API
 
-lolly-work is the hosted control plane. Its own docs (`docs/api.md`,
-`docs/renders.md` in the `lolly-work` repo) are canonical; the shape an agent needs:
+lolly-work is the server an organisation hosts for Lolly: sign-in, policy, the
+catalog, projects, durable renders, approvals, delivery and the audit
+trail. Its own docs (`docs/automation-api.md`, `docs/renders.md`,
+`docs/document-agents.md` and `docs/api.md` in the `lolly-work` repo) are
+canonical, and the `lolly-work` plugin for Claude carries a skill of its own. The
+shape an agent needs:
 
-- A versioned REST API under `/api/v1` with document verbs, links and sessions.
-- **Renders and render-batches run as async jobs**: submit, receive a job id, poll
-  or await completion. Batching amortises setup across many renders.
+- A versioned REST API under `/api/v1` with renders, batches, document verbs,
+  links and sessions, reached with a service token (`lwt_…`) that an owner mints
+  with scopes.
+- **An organisation MCP endpoint at `/api/v1/mcp`** for the same token:
+  `list_tools`, `describe_tool`, `validate`, `resolve_intent`, `render_tool`,
+  `get_render`, `get_render_output`, `submit_batch`, `search_assets`,
+  `request_approval` and `deliver_render`, plus the `lolly-work://me` and
+  `lolly-work://brand` resources. Its tool names carry no `lolly_` prefix: this
+  is a different server from the one above.
+- **A workspace MCP endpoint at `/api/workspace/mcp`** for a connection key from
+  **Invite agent**: the agent acts for one person in one document, one project
+  or their account, until the invitation expires.
+- **Renders and render-batches run as durable jobs**: submit, receive an id,
+  poll or name a callback. A batch takes up to 200 rows, each with its own state.
 - **Idempotency keys** make a retried submission safe: the same key returns the
   same job rather than creating a second.
+- **Policy applies to every call.** `describe_tool` leaves out hidden inputs and
+  shows locked ones as read-only. A refusal (`TOKEN_SCOPE`, `INPUT_LOCKED`,
+  `HUMAN_APPROVAL_REQUIRED`) is the organisation's answer: report the code.
 - Stable error codes, so a client branches on the code, not the message.
 
 Prefer the public render route or the CLI for one-off bytes; reach for lolly-work
-when you need durable jobs, batching at scale and idempotent retries.
+when the organisation's design system and policy must apply, or when you need
+durable jobs, batching at scale and idempotent retries.

@@ -1,0 +1,17 @@
+{
+  "name": "lolly",
+  "displayName": "Lolly",
+  "version": "1.2.5",
+  "description": "Make on-brand files with Lolly: images, charts, posters, decks, diagrams, QR codes, print PDFs and motion, drawn from a design system. Adds the Lolly skill and connects the open Lolly MCP server, which needs no account.",
+  "author": {
+    "name": "Andy Fitzsimon",
+    "url": "https://lolly.tools"
+  },
+  "homepage": "https://lolly.tools",
+  "repository": "https://github.com/lolly-tools/lolly",
+  "license": "MPL-2.0",
+  "privacyPolicyUrl": "https://lolly.tools/info/trust/privacy.html",
+  "supportUrl": "https://github.com/lolly-tools/lolly/issues",
+  "documentationUrl": "https://lolly.tools/info/build/mcp.html",
+  "keywords": ["lolly", "design", "brand", "charts", "slides", "diagrams", "svg", "pdf", "mcp"]
+}
