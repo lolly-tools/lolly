@@ -61,7 +61,7 @@ import { bulkBarHtml as buildBulkBar, syncBulkBar as syncSharedBulkBar, wireEsca
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
 import { playProjectsAah, cancelArrivalAah } from '../lib/sfx.ts';
 import { mountFeaturedRow } from '../components/featured-row.ts';
-import type { FeaturedEntry, FeaturedRowHandle, FeaturedViewMode } from '../components/featured-row.ts';
+import type { FeaturedEntry, FeaturedRowHandle } from '../components/featured-row.ts';
 import { viewTopbarHtml, mountViewTopbar } from '../components/view-topbar.ts';
 import { projectListHead } from '../components/project-listhead.ts';
 import { projectsTopRight } from './projects-topbar.ts';
@@ -80,7 +80,7 @@ import { announce } from '../a11y.ts';
 import { mountActionToolbar, actionButtonContent } from '../components/action-button.ts';
 import { listCreateBtns as createButtonsHtml, emptyFolderHtml, projectLearningActionsHtml, projectBackgroundMenu } from './projects-create.ts';
 import { applyProjectsLayout, projectLayoutAttrs } from './projects-layout.ts';
-import { FEATURED_VIEW_STORAGE, liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView, resolveProjectsRootFilter, sortProjectFolders, sortProjectSessions, type ProjectsRootKindFilter } from './projects-view-options.ts';
+import { liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView, resolveProjectsRootFilter, sessionSpecInfo, sortProjectFolders, sortProjectSessions, type ProjectsRootKindFilter } from './projects-view-options.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
 import { shareProjectFavourite, shareProjectSession } from './projects-sharing.ts';
 import { downloadOriginals, downloadProject, type ProjectDownloadHost, type ProjectDownloadView } from './projects-download.ts';
@@ -594,7 +594,7 @@ export async function mountProjects(
     return shell(t('Projects'), 'projects', `
       ${/* The root toolbar (plans/245): the same create buttons a folder header carries,
             both view modes. Batch waits for the first project (plans/163 F14). */ ''}
-      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}${rf.barHtml}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
+      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
       ${rf.showShared ? sharedProjectsHtml() : ''}
       ${rf.active === 'all' && favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}
       ${rf.active === 'all' ? invite : rf.emptyHtml}
@@ -708,16 +708,6 @@ export async function mountProjects(
     // "Move to" rail. Empty mount now; wire() hydrates it with the shared Featured strip
     // (drift · Cover Flow · mobile grip) once the DOM exists - see mountUncatRibbon().
     const ribbon = isUncat && sessions.length ? `<div class="projects-featured" data-uncat-ribbon></div>` : '';
-    // Preview-strip view switcher, BELOW the ribbon - the SAME `.view-seg` segmented control
-    // the catalog uses for its favourites strip (Gallery drift | Cover Flow), so the two match
-    // instead of this being buried as menu items. Shares the FEATURED_VIEW_STORAGE pref.
-    const stripFview = readFeaturedView();
-    const stripSwitch = isUncat && sessions.length
-      ? `<div class="view-seg projects-featured-switch" role="group" aria-label="${escape(t('Preview strip view mode'))}">
-          <button type="button" class="view-seg-btn" data-fview="gallery" aria-pressed="${stripFview === 'gallery'}">${t('Gallery')}</button>
-          <button type="button" class="view-seg-btn" data-fview="coverflow" aria-pressed="${stripFview === 'coverflow'}">${t('Cover Flow')}</button>
-        </div>`
-      : '';
 
     // No create tiles inside a folder (Andy, 2026-08-22): the New folder / New
     // asset buttons live in the HEADER in both view modes (listCreateBtns below),
@@ -772,7 +762,7 @@ export async function mountProjects(
       ? `<div class="${gridClass}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>${listHeadHtml()}${tiles}</div>`
       : emptyFolderHtml(isUncat);
 
-    return shell(title, 'projects', `${ribbon}${stripSwitch}${rail}${header}${body}`, { inFolder: true });
+    return shell(title, 'projects', `${ribbon}${rail}${header}${body}`, { inFolder: true });
   }
 
   // The flat results grid for the active query - matching folders first, then sessions,
@@ -837,11 +827,12 @@ export async function mountProjects(
     // projects--searching marks the URL-entered results mode (plans/99 section 2a) - it can
     // never flip mid-view from typing, since live keystrokes go to the spotlight
     // overlay and only ?q= at mount (or exitSearch) changes `query`.
+    const hasActiveOpts = sortBy !== 'modified' || sortRev || (folderId == null && !sharedFolder && rootKindFilter !== 'all');
     return `
       <div class="projects${inFolder ? ' projects--folder' : ''}${query ? ' projects--searching' : ''}">
         ${viewTopbarHtml({
           active,
-          right: projectsTopRight(folderId && folderId !== UNCAT && folderId !== TEMPLATES ? folderId : null),
+          right: projectsTopRight(folderId && folderId !== UNCAT && folderId !== TEMPLATES ? folderId : null, hasActiveOpts),
           // No view-specific class on the cluster: the old `.projects-topright` marker
           // this markup used to carry had no CSS rule and no selector anywhere in the
           // repo, so it went out with the hand-rolled copy.
@@ -1012,19 +1003,6 @@ export async function mountProjects(
       // is deduped and would never re-mount - same reason the ?q= exit works in place.
       const tclr = t.closest<HTMLElement>('[data-tools-clear]');
       if (tclr) { e.preventDefault(); exitToolsFilter(); return; }
-
-      // Preview-strip view switcher (the .view-seg below the Uncategorised ribbon). Live-
-      // switch the strip via its handle (no full re-render) and persist the shared pref so the
-      // choice carries to the gallery hero + next mount - matching the catalog's switch.
-      const fviewBtn = t.closest<HTMLElement>('[data-fview]');
-      if (fviewBtn) {
-        const mode = fviewBtn.dataset.fview as FeaturedViewMode;
-        try { localStorage.setItem(FEATURED_VIEW_STORAGE, mode); } catch { /* storage off */ }
-        featuredHandle?.setViewMode(mode);
-        root.querySelectorAll<HTMLElement>('.projects-featured-switch [data-fview]')
-          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fview === mode)));
-        return;
-      }
 
       // Per-tile overflow menu (check before the open-folder primary it sits inside)
       const menuBtn = t.closest<HTMLElement>('[data-menu]');
@@ -1681,8 +1659,11 @@ export async function mountProjects(
       if (!e) return;
       title = e.label || e.filename || toolName(e.toolId) || ref;
       const owner = ownerByRef.get(ref);
+      const spec = !isBatchSlot(ref) ? sessionSpecInfo(toolById.get(e.toolId)) : { format: '', dimensions: '' };
       rows.push(
         ['kind', t('Kind'), isBatchSlot(ref) ? t('Batch session') : tRaw('{tool} session', { tool: toolName(e.toolId) || e.toolId || '' })],
+        ['format', t('Format'), spec.format],
+        ['dimensions', t('Dimensions'), spec.dimensions],
         ['where', t('Where'), owner ? folderPath(folders, owner.id).map(f => f.name).join(' / ') : t('Top level')],
         ['fileSize', t('Size'), sizes[ref] ? fmtBytes(sizes[ref]!) : ''],
         ['added', t('Added'), fmtIso(e.createdAt)],
@@ -1909,13 +1890,19 @@ export async function mountProjects(
       current().setAttribute('aria-expanded', 'true');
     };
     const remember = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
+    const atRoot = folderId == null && !sharedFolder;
+    const hasTop = childFolders(folders, null).length > 0, hasLoose = uncategorised().length > 0;
+    const filterHtml = atRoot && !query && !toolsFilter.length ? resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace: !!getSessionSource(), nothingSaved: !hasTop && !hasLoose, hasFolders: hasTop, hasLoose }).barHtml : '';
     viewPopover = mountProjectsViewOptions(liveAnchor(current), {
-      view: viewMode, sort: sortBy, reversed: sortRev, atRoot: folderId == null && !sharedFolder, shared: sharedFolder,
+      view: viewMode, sort: sortBy, reversed: sortRev, atRoot, shared: sharedFolder,
       favView: featuredHandle ? readFeaturedView() : null,
+      filterHtml,
       onView: value => { viewMode = value; saveViewPrefs(); applyProjectsLayout(viewEl, value); },
       onSort: value => { sortBy = value; remember('lolly:projectsSort', value); repaint(); },
       onReverse: value => { sortRev = value; repaint(); },
       onFavView: value => switchFavouritesView(value, featuredHandle),
+      onFavStrip: () => applyProjectsLayout(viewEl, viewMode),
+      onRootFilter: value => { if (value !== rootKindFilter) { rootKindFilter = value; repaint(); } },
     });
     viewPopover.open();
   }

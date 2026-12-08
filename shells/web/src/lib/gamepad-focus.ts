@@ -99,6 +99,43 @@ const COMPOSITE_CARDS: ReadonlyArray<{ card: string; primary: string }> = [
   { card: '.published-card', primary: '.published-card-use' },
 ];
 
+/**
+ * Gamepad Y-button action: when focus rests inside a browse card, open its tile context
+ * menu (via `.tile-menu-btn` / `.ftile-menu` if present, else a `contextmenu` event at
+ * the card's center); otherwise open the current view's View Options menu.
+ */
+export function triggerContextOrViewOptions(
+  doc: Document,
+  win: Window,
+): 'card-action' | 'card-contextmenu' | 'view-options' | null {
+  const active = isHtmlEl(doc.activeElement) ? doc.activeElement : null;
+  if (active) {
+    const card = active.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile');
+    if (card) {
+      const cardAction = card.querySelector<HTMLElement>('.tile-menu-btn, .ftile-menu');
+      if (cardAction && !cardAction.hidden && win.getComputedStyle(cardAction).display !== 'none') {
+        cardAction.click();
+        return 'card-action';
+      }
+      const rect = card.getBoundingClientRect();
+      const Ev = (win as Window & { MouseEvent?: typeof MouseEvent }).MouseEvent ?? MouseEvent;
+      card.dispatchEvent(new Ev('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }));
+      return 'card-contextmenu';
+    }
+  }
+  const viewOpts = doc.querySelector<HTMLElement>('.filter-fab, .view-options-btn, #gallery-viewopts, [aria-controls="filter-popover"]');
+  if (viewOpts && isBoxVisible(viewOpts, win)) {
+    viewOpts.click();
+    return 'view-options';
+  }
+  return null;
+}
+
 export function isInsideSacredStage(el: Element | null): boolean {
   return Boolean(el?.closest(SACRED_STAGE_SELECTOR));
 }
@@ -1329,21 +1366,8 @@ export function initGamepadFocus(): void {
 
   const handleContextOrViewOptions = (pad: Gamepad): void => {
     pulseGamepadHaptic(pad, true);
-    const active = isHtmlEl(document.activeElement) ? document.activeElement : null;
-    if (active) {
-      const card = active.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile');
-      const cardAction = card?.querySelector<HTMLElement>('.tile-menu-btn, .ftile-menu, .gtile-tpl:not([hidden])');
-      if (cardAction && !cardAction.hidden) {
-        playSfx('toggle');
-        cardAction.click();
-        scheduleReticleSync(false);
-        return;
-      }
-    }
-    const viewOpts = document.querySelector<HTMLElement>('#gallery-viewopts, .view-options-btn, [aria-controls="filter-popover"]');
-    if (viewOpts && isBoxVisible(viewOpts, window)) {
+    if (triggerContextOrViewOptions(document, window)) {
       playSfx('toggle');
-      viewOpts.click();
       scheduleReticleSync(false);
     }
   };

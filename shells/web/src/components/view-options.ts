@@ -31,10 +31,11 @@ const SORT_DIR_ICON = icon('sortDir');
 
 /** The top-bar button. `extraClass` is the view's own hook for its click wiring;
  *  `expanded` is for a view that re-renders its top bar while the menu is open. */
-export function viewOptionsButtonHtml(extraClass: string, o: { popup?: 'true' | 'dialog'; controls?: string; expanded?: boolean } = {}): string {
+export function viewOptionsButtonHtml(extraClass: string, o: { popup?: 'true' | 'dialog'; controls?: string; expanded?: boolean; hasActive?: boolean } = {}): string {
   const label = escapeHtml(t('View options'));
   const controls = o.controls ? ` aria-controls="${escapeHtml(o.controls)}"` : '';
-  return `<button type="button" class="filter-fab ${escapeHtml(extraClass)}" aria-label="${label}" title="${label}" aria-haspopup="${o.popup ?? 'true'}" aria-expanded="${o.expanded === true}"${controls}>${OPTIONS_ICON}</button>`;
+  const cls = ['filter-fab', 'view-options-btn', escapeHtml(extraClass), o.hasActive ? 'has-active' : ''].filter(Boolean).join(' ');
+  return `<button type="button" class="${cls}" aria-label="${label}" title="${label}" aria-haspopup="${o.popup ?? 'true'}" aria-expanded="${o.expanded === true}"${controls}>${OPTIONS_ICON}</button>`;
 }
 
 /** One headed section. `forId` makes the heading a <label> for a single control. */
@@ -45,13 +46,50 @@ export function viewOptionsSection(head: string, body: string, forId = ''): stri
   return `<div class="filter-pop-sort">${heading}${body}</div>`;
 }
 
-/** Favourites: how the favourites strip above the view is drawn. The segment's group
- *  hook is `data-be-seg="featured-view"` and each button carries `data-view`. */
-export function favouritesViewSection(current: FeaturedViewMode, extra = ''): string {
-  return viewOptionsSection(t('Favourites'), segHtml('featured-view', [
+export interface FavouritesSectionOpts {
+  show?: boolean;
+  hidden?: boolean;
+  toggleClass?: string;
+  extra?: string;
+}
+
+/** Favourites: how the favourites strip above the view is drawn, plus whether it shows.
+ *  The segment's group hook is `data-be-seg="featured-view"` (`data-view` per button),
+ *  and the visibility checkbox carries `data-favstrip-toggle`. */
+export function favouritesViewSection(current: FeaturedViewMode, opts: string | FavouritesSectionOpts = {}): string {
+  const cfg: FavouritesSectionOpts = typeof opts === 'string' ? { extra: opts } : opts;
+  const show = cfg.show ?? true;
+  const cls = [cfg.toggleClass ? escapeHtml(cfg.toggleClass) : '', 'favstrip-toggle', 'field-check'].filter(Boolean).join(' ');
+  const toggle = `<label class="filter-pop-check">`
+    + `<input type="checkbox" class="${cls}" data-favstrip-toggle${show ? ' checked' : ''}>`
+    + `<span>${escapeHtml(t('Show favourites strip'))}</span></label>`;
+  const body = segHtml('featured-view', [
     { id: 'gallery', label: t('Gallery') },
     { id: 'coverflow', label: t('Cover Flow') },
-  ], current, t('Featured view'), { attr: 'data-view' }) + extra);
+  ], current, t('Featured view'), { attr: 'data-view' }) + toggle + (cfg.extra ?? '');
+  return `<div class="filter-pop-sort"${cfg.hidden ? ' hidden' : ''}><p class="filter-pop-head">${escapeHtml(t('Favourites'))}</p>${body}</div>`;
+}
+
+const favStripKey = (view: CardSizeView): string => view === 'catalog' ? 'lolly-catalog-fav-strip' : `lolly-fav-strip-${view}`;
+
+/** Whether `view`'s favourites strip is shown. Neutral captures always show the strip. */
+export function readFavStripOn(view: CardSizeView): boolean {
+  if (captureNeutralPinned()) return true;
+  try {
+    return localStorage.getItem(favStripKey(view)) !== 'off';
+  } catch { /* storage off */ }
+  return true;
+}
+
+export function writeFavStripOn(view: CardSizeView, on: boolean): void {
+  try {
+    if (on) {
+      if (view === 'catalog') localStorage.setItem(favStripKey(view), 'on');
+      else localStorage.removeItem(favStripKey(view));
+    } else {
+      localStorage.setItem(favStripKey(view), 'off');
+    }
+  } catch { /* storage off */ }
 }
 
 /** Sort by: a select of keys and a toggle that reverses the order. `reversed` is the

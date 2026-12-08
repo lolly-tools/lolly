@@ -1,5 +1,26 @@
 // SPDX-License-Identifier: MPL-2.0
 import { fold, scoreHaystack, type SearchField } from '../lib/search/match.ts';
+import { escape as escapeHtml } from '../utils.ts';
+import { t } from '../i18n.ts';
+
+export function galleryPillsHtml(opts: {
+  activeCat: string;
+  favCat: string;
+  query: string;
+  total: number;
+  favCount: number;
+  categories: readonly { id: string; label: string; count: number }[];
+}): string {
+  const allActive = opts.activeCat === 'all' && !opts.query;
+  const favActive = opts.activeCat === opts.favCat && !opts.query;
+  let html = `<button class="gallery-pill${allActive ? ' active' : ''}" data-cat="all" type="button" aria-pressed="${allActive}">${t('All')}<span class="ct">${opts.total}</span></button>`;
+  html += `<button class="gallery-pill gallery-pill--fav${favActive ? ' active' : ''}" data-cat="${opts.favCat}" type="button" aria-pressed="${favActive}"><span class="pill-star" aria-hidden="true">★</span>${t('Favourites')}<span class="ct">${opts.favCount}</span></button>`;
+  for (const cat of opts.categories) {
+    const active = opts.activeCat === cat.id && !opts.query;
+    html += `<button class="gallery-pill${active ? ' active' : ''}" data-cat="${escapeHtml(cat.id)}" type="button" aria-pressed="${active}">${escapeHtml(t(cat.label))}<span class="ct">${cat.count}</span></button>`;
+  }
+  return html;
+}
 
 /**
  * The gallery's search and category predicate, without the sort. One policy for every
@@ -25,6 +46,55 @@ export function matchesGalleryFilter(tool: { id: string; category?: string }, op
 
 export type GallerySortKey = 'recent' | 'az' | 'za' | 'format' | 'category';
 export type GallerySortDir = 'desc' | 'asc';
+
+export function gallerySortKeys(onlyUtilities: boolean): readonly GallerySortKey[] {
+  return onlyUtilities ? ['recent', 'az', 'format'] : ['recent', 'az', 'format', 'category'];
+}
+
+/**
+ * Normalize stored or URL gallery sort preferences. Migrates legacy `za` / `name-desc`
+ * to `az` with reversed direction (`asc`), and drops `category` in Utilities-only view.
+ */
+export function normalizeGallerySort(
+  rawKey: string | null | undefined,
+  rawDir: string | null | undefined,
+  onlyUtilities: boolean,
+): { sortKey: GallerySortKey; sortDir: GallerySortDir; migrated: boolean } {
+  const dir: GallerySortDir = rawDir === 'asc' || rawDir === 'desc' ? rawDir : 'desc';
+  if (rawKey === 'za' || rawKey === 'name-desc') {
+    return { sortKey: 'az', sortDir: rawDir === 'asc' ? 'desc' : 'asc', migrated: true };
+  }
+  const allowed = gallerySortKeys(onlyUtilities);
+  if (rawKey && (allowed as readonly string[]).includes(rawKey)) {
+    return { sortKey: rawKey as GallerySortKey, sortDir: dir, migrated: false };
+  }
+  return { sortKey: 'recent', sortDir: dir, migrated: rawKey === 'category' && onlyUtilities };
+}
+
+export function readGallerySort(
+  routeParams: URLSearchParams,
+  onlyUtilities: boolean,
+  keyStorage: string,
+  dirStorage: string,
+): { sortKey: GallerySortKey; sortDir: GallerySortDir } {
+  let sortKey: GallerySortKey = 'recent';
+  let sortDir: GallerySortDir = 'desc';
+  try {
+    const norm = normalizeGallerySort(localStorage.getItem(keyStorage), localStorage.getItem(dirStorage), onlyUtilities);
+    sortKey = norm.sortKey;
+    sortDir = norm.sortDir;
+    if (norm.migrated) {
+      localStorage.setItem(keyStorage, sortKey);
+      localStorage.setItem(dirStorage, sortDir);
+    }
+  } catch { /* storage off */ }
+  if (routeParams.has('sort') || routeParams.has('dir')) {
+    const urlNorm = normalizeGallerySort(routeParams.get('sort') ?? sortKey, routeParams.get('dir') ?? sortDir, onlyUtilities);
+    sortKey = urlNorm.sortKey;
+    sortDir = urlNorm.sortDir;
+  }
+  return { sortKey, sortDir };
+}
 
 export interface SortableGalleryTool {
   id: string;

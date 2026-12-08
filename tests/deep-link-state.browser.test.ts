@@ -72,7 +72,9 @@ test('live Gallery and Assets filters agree with reload and browser history', { 
     await page.locator('[data-cat-toggle]').first().click();
     let params = new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
     assert.equal(params.get('q'), 'logo'); assert.equal(params.get('type'), 'vector'); assert.ok(params.has('section'));
+    await page.locator('.cat-viewopts-btn').click();
     await page.locator('[data-typefilter="all"]').click();
+    await page.keyboard.press('Escape');
     await (await browseSearch(page)).fill('font');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => new URLSearchParams(location.hash.split('?')[1]).get('q') === 'font');
