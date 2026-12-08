@@ -40,6 +40,10 @@ interface OskKeySpec {
   active?: boolean;
 }
 
+interface JellyTextElement extends HTMLElement {
+  value: string;
+}
+
 const EDITABLE_INPUT_TYPES = new Set([
   '',
   'text',
@@ -482,7 +486,7 @@ export function createGamepadOsk(opts: GamepadOskOptions = {}): GamepadOskContro
       }
       if (inner) inner.value = normalized;
       if (el.tagName === 'JELLY-INPUT') {
-        (el as unknown as { value: string }).value = normalized;
+        (el as JellyTextElement).value = normalized;
         el.setAttribute('value', normalized);
       } else {
         (el as HTMLInputElement).value = normalized;
@@ -496,7 +500,7 @@ export function createGamepadOsk(opts: GamepadOskOptions = {}): GamepadOskContro
       inner.value = nextValue;
     }
     if (el.tagName === 'JELLY-INPUT' || el.tagName === 'JELLY-TEXTAREA') {
-      (el as unknown as { value: string }).value = nextValue;
+      (el as JellyTextElement).value = nextValue;
       el.setAttribute('value', nextValue);
     } else if ('value' in el) {
       (el as HTMLInputElement | HTMLTextAreaElement).value = nextValue;

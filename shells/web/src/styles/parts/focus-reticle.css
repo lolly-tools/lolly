@@ -365,7 +365,7 @@
     width: 2px;
     height: calc(14px * var(--a11y-fs));
     margin-inline: 1px;
-    border-radius: 1px;
+    border-radius: var(--radius-round);
     background: var(--ui-color-action-primary);
     flex: 0 0 auto;
     animation: lolly-osk-caret-blink calc(var(--dur-4) * 2.5) steps(1, end) infinite;
