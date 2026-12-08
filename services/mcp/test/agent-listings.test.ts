@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGENT_TOOLS } from '../services/mcp/src/agent-connector.ts';
+import { AGENT_TOOLS } from '../src/agent-connector.ts';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const json = (p: string) => JSON.parse(readFileSync(resolve(ROOT, p), 'utf-8'));
 const release = json('services/mcp/package.json').version as string;
 
@@ -30,7 +30,7 @@ test('the ChatGPT plugin carries the release number and the invitation endpoint'
 
 test('every tool a ChatGPT review case names is one the invitation endpoint offers', () => {
   const review = json('integrations/chatgpt/.codex-plugin/plugin.json').extensions['com.openai'].review;
-  const offered = new Set(AGENT_TOOLS.map(tool => tool.name));
+  const offered = new Set<string>(AGENT_TOOLS.map(tool => tool.name));
   const positive = review.test_cases.positive as ReviewCase[];
   const negative = review.test_cases.negative as ReviewCase[];
   // The directory asks for five cases that should work and three that should not.
