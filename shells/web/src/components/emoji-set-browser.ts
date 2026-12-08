@@ -710,8 +710,14 @@ class EmojiSetBrowser {
         const entry = targets[0]!;
         const markup = await this.set.svgMarkup(entry, style);
         if (!markup) throw new Error('SVG unavailable');
+        const creditParts = [
+          this.opts.packName ? `${this.opts.packName} (${this.pin.pin.version})` : '',
+          this.opts.license ? `Licence: ${this.opts.license}` : '',
+          this.opts.attribution ?? '',
+        ].filter(Boolean).map(part => part.replace(/--+/g, '-'));
+        const creditHeader = creditParts.length ? `<!-- ${creditParts.join(' | ')} -->\n` : '';
         const filename = `${packSlug}-${slugPart(entry.glyph.label || entry.key)}.svg`;
-        await this.deliverDownload(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }), filename);
+        await this.deliverDownload(new Blob([creditHeader + markup], { type: 'image/svg+xml;charset=utf-8' }), filename);
         if (!this.stopped) this.message.textContent = t('Downloaded SVG');
         return;
       }

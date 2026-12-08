@@ -301,7 +301,8 @@ test('brand influence, mono colour swatches, and single or multi-select SVG zip 
     await until(() => downloads.length === 1);
     assert.match(downloads[0]!.filename, /^twemoji-color-.*\.svg$/);
     const brandSvg = new TextDecoder().decode(downloads[0]!.bytes);
-    assert.match(brandSvg, /^<svg/);
+    assert.match(brandSvg, /CC-BY-4\.0/);
+    assert.match(brandSvg, /<svg/);
     assert.ok(brandSvg.includes('#30ba78') || brandSvg.includes('#0c322c'), 'brand palette hex baked into exported SVG');
 
     // Multi-select two glyphs and download a batch ZIP archive.
