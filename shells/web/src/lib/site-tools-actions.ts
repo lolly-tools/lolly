@@ -328,7 +328,8 @@ export async function executeRenderTool(host: HostV1, args: Record<string, unkno
     ? new TextDecoder('utf-8').decode(bytes)
     : `data:${actualMime};base64,${bytesToBase64(bytes)}`;
   let downloaded = false;
-  if (args.download === true) {
+  const { download } = args;
+  if (download === true) {
     const stem = deriveExportFilename(manifest, built.appliedInputs) || manifest.id;
     await host.export.download(rendered.blob, `${stem}.${actualFormat}`);
     downloaded = true;
