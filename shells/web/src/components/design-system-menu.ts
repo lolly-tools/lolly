@@ -35,7 +35,12 @@ export function attachDesignSystemMenu(trigger: HTMLElement, host: SwitchHost): 
       host,
       // Light draws the light look; Dark and Brand draw the dark one, as the chrome does.
       look: () => (currentTheme() === 'light' ? 'light' : 'dark'),
-      repaint: () => applyChromeBrandVars(host),
+      repaint: async () => {
+        await applyChromeBrandVars(host);
+        const { bustLivePalette } = await import('../lib/live-palette.ts');
+        bustLivePalette(host);
+        window.dispatchEvent(new CustomEvent('lolly:design-system-changed'));
+      },
       onVisible: visible => { slot.hidden = !visible; },
     });
   };

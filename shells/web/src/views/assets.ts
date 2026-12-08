@@ -42,7 +42,7 @@ import { LIB_GROUPS } from '../lib/asset-category.ts';
 import { assetBaseId } from '../lib/asset-favourites.ts';
 import { icon } from '../lib/icons.ts';
 import { wireTileSelect } from '../lib/tile-select.ts';
-import { wireArrowNav } from '../lib/arrow-nav.ts';
+import { getSessionSource } from '../lib/session-source.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
 import { wireEscapeClearsSelection } from '../lib/bulk-bar.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
@@ -98,7 +98,9 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const cat = {} as CatCtx;
   cat.preview = preview;
   cat.sourceSelection = new URLSearchParams(params).get('sourceNode') || 'all';
-  cat.sourcesOpen = window.innerWidth > 700; cat.sourceExpanded = new Set(); cat.sourceStatuses = []; cat.sourceCanManage = false; cat.sources = sourcesOps(cat);
+  cat.sourcesOpen = cat.sourceSelection !== 'all' || (window.innerWidth > 700 && !!getSessionSource());
+  cat.sourcesToggled = false;
+  cat.sourceExpanded = new Set(); cat.sourceStatuses = []; cat.sourceCanManage = false; cat.sources = sourcesOps(cat);
   cat.actions = actionsOps(cat);
   cat.actionsPopover = null;
   cat.tiles = tilesOps(cat);
@@ -228,7 +230,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     // STICKY pill floating over the grid, so its padding and flex gaps read as empty canvas
     // while actually sitting on top of the cards - a press there is aiming at the toolbar.
     noStart: '.cat-tile, button, a, input, label, textarea, select, dialog, .cat-bulkbar, .cat-swatchbar, '
-      + '.cat-toolbar, .cat-fav-strip, .featured, .gallery-topbar, .gallery-footer, .updz, '
+      + '.cat-toolbar, .cat-fav-strip, .featured, .gallery-topbar, .gallery-footer, .filter-backdrop, .updz, '
       + '[data-dropzone-mount], .cat-dl-section, .cat-uploads-bar',
     // The Swatches section runs its own gestures over its own selection (swatch-set.ts).
     owns: (el) => !el.closest(SWATCH_SECTION),
@@ -477,17 +479,26 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     },
   }); cat.releaseSearch = releaseSearch;
   viewEl.addEventListener('dragstart', cat.wiring.onTileDragStart);
-  // Arrow keys walk every asset tile once one has focus (lib/arrow-nav.ts). The
-  // multi-select above only covers your own uploads, so this is what reaches the
-  // catalogue's tiles.
-  const unwireArrows = wireArrowNav(viewEl, { items: '.cat-tile', primary: '.cat-tile-open' });
   // The ground behind the assets follows the app's light or dark scheme until the Dark
   // ground switch says otherwise, so a theme change while the view is open moves it too.
   const groundObserver = new MutationObserver(() => cat.wiring.syncAssetGround());
   groundObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  let dsReloadSeq = 0;
+  const onDesignSystemChanged = () => {
+    if (!cat.mounted) return;
+    const seq = ++dsReloadSeq;
+    cat.iconSvgCache.clear();
+    viewEl.querySelector('#lolly-pt-defs')?.remove();
+    void cat.tiles.reload().then(() => {
+      if (cat.mounted && seq === dsReloadSeq) cat.sections.rerender();
+    });
+  };
+  window.addEventListener('lolly:design-system-changed', onDesignSystemChanged);
+
   (viewEl as ViewElement)._cleanup = () => {
-    unwireArrows(); groundObserver.disconnect(); cat.uploadToolbarDispose?.();
+    window.removeEventListener('lolly:design-system-changed', onDesignSystemChanged);
+    groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();
     cat.actionsPopover?.close();
     viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart);
@@ -513,6 +524,8 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     cat.textThumbs = null;
     cat.motionThumbs?.destroy();
     cat.motionThumbs = null;
+    cat.pdfThumbs?.destroy();
+    cat.pdfThumbs = null;
     // …and stop drawing emoji specimens: a pack that finishes loading after the
     // view is gone must not paint into a grid nobody is looking at.
     cat.emojiSpecimens?.destroy();

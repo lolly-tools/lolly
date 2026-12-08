@@ -13,6 +13,42 @@
   /* The row sits just under the top bar, beside a status column the system may hold on a side. */
   padding-left: var(--safe-left); padding-right: var(--safe-right);
 }
+.projects-kindfilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: var(--ui-radius-pill);
+  background: hsl(var(--muted) / 0.5);
+}
+.projects-kindfilter-opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-1), color var(--dur-1);
+}
+.projects-kindfilter-opt:hover {
+  color: hsl(var(--foreground));
+}
+.projects-kindfilter-opt.is-on {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: var(--shadow-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-kindfilter-opt { transition: none; }
+}
+html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .projects-batch-btn {
   font-weight: 500;
 }

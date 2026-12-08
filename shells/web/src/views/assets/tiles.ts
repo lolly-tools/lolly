@@ -16,8 +16,8 @@ import { t } from '../../i18n.ts';
 import { isTauriShell } from '../../lib/instance-choice.ts';
 import { announce } from '../../a11y.ts';
 import { viewTopbarHtml } from '../../components/view-topbar.ts';
-import { layoutSection, densityHtml } from '../../components/browse-layout.ts';
-import { cardSizeHtml, favouritesViewSection, sortSection, viewOptionsButtonHtml } from '../../components/view-options.ts';
+import { layoutControlHtml, densityHtml } from '../../components/browse-layout.ts';
+import { cardSizeHtml, favouritesViewSection, sortSection, viewOptionsButtonHtml, viewOptionsSection } from '../../components/view-options.ts';
 import { loadAssetCategories } from '../../lib/asset-category.ts';
 import { assetBaseId, loadFavouriteAssets, loadHiddenAssets } from '../../lib/asset-favourites.ts';
 import { icon } from '../../lib/icons.ts';
@@ -267,9 +267,10 @@ export async function reload(cat: CatCtx): Promise<void> {
 // language FAB + profile pill are unified in view-topbar.ts; only the "view options"
 // button (`right`) and its popover are catalog's own.
 export function catalogTopbarHtml(cat: CatCtx): string {
+  const history = `<a class="history-fab" href="#/history" aria-label="${escapeText(t('History'))}" title="${escapeText(t('History'))}">${icon('history')}</a>`;
   return viewTopbarHtml({
     active: 'catalog',
-    right: viewOptionsButtonHtml('cat-viewopts-btn', { expanded: cat.viewOptsOpen }),
+    right: `${viewOptionsButtonHtml('cat-viewopts-btn', { expanded: cat.viewOptsOpen })}${history}`,
     popover: `
         <div class="cat-viewopts filter-popover view-options" role="group" aria-label="${escapeText(t('View options'))}"${cat.viewOptsOpen ? '' : ' hidden'}>
           ${favouritesViewSection(cat.favView, `
@@ -277,7 +278,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
             <input type="checkbox" class="cat-favstrip-toggle field-check"${cat.favStripOn ? ' checked' : ''}>
             <span>${t('Show favourites strip')}</span>
           </label>`)}
-          ${layoutSection('catalog-layout', cat.catLayout, undefined, densityHtml('catalog-density', cat.catDensity) + cardSizeHtml(cat.cardSize, cat.catLayout === 'list')).replaceAll('data-layout-mode', 'data-catlayout').replaceAll('data-density-mode', 'data-catdensity')}
+          ${viewOptionsSection(t('Layout'), layoutControlHtml('catalog-layout', cat.catLayout, 'data-catlayout') + cardSizeHtml(cat.cardSize, cat.catLayout === 'list') + densityHtml('catalog-density', cat.catDensity).replaceAll('data-density-mode', 'data-catdensity'))}
           ${sortSection('catalog-sort', [
             { id: 'default', label: t('Default') },
             { id: 'name', label: t('Name') },
@@ -317,7 +318,7 @@ export function groupSection(cat: CatCtx, key: string, label: string, count: num
 }
 // Asset groups wrap their tiles in the responsive .cat-grid.
 export const sectionHtml = (cat: CatCtx, key: string, label: string, count: number, tilesHtml: string): string =>
-  groupSection(cat, key, label, count, `<div class="cat-grid">${assetListHead()}${tilesHtml}</div>`);
+  groupSection(cat, key, label, count, `<div class="cat-grid">${assetListHead(cat.catSort, cat.catSortRev)}${tilesHtml}</div>`);
 export function tilesOps(cat: CatCtx) {
   return {
     setOverrides: bindOp(cat, setOverrides),

@@ -292,6 +292,8 @@ export async function mountProjects(
   let viewMode: ViewMode = 'preview';  // 'preview' (tile grid) | 'list'
   let sortBy: SortBy = 'modified';   // display preference - see the SortBy type note
   let sortRev = false;               // list-header second click reverses (plans/133 WP-2)
+  type RootKindFilter = 'all' | 'folders' | 'sessions' | 'shared';
+  let rootKindFilter: RootKindFilter = 'all';
   // The results-mode query (trimmed). Non-empty ONLY via the ?q= URL param - the
   // spotlight's explicit "See all in Projects →" handoff (plans/99 section 2a): typing in the
   // bottom bar feeds the overlay and NEVER reshapes this view, so the user's items
@@ -619,23 +621,43 @@ export async function mountProjects(
     // folders still pin first in the sort either way. List mode carries no create
     // tiles on the grid - the toolbar above it is where its actions are.
     const list = viewMode === 'list';
+    const hasWorkspace = !!getSessionSource();
+    const activeRootFilter: RootKindFilter = (!hasWorkspace && rootKindFilter === 'shared') ? 'all' : rootKindFilter;
+    const filterPills: Array<{ key: RootKindFilter; label: string }> = [
+      { key: 'all', label: t('All') },
+      { key: 'folders', label: t('Folders') },
+      { key: 'sessions', label: t('Sessions') },
+      ...(hasWorkspace ? [{ key: 'shared' as const, label: t('Shared') }] : []),
+    ];
+    const filterBar = (!nothingSaved || hasWorkspace)
+      ? `<div class="projects-kindfilter" role="group" aria-label="${escape(t('Filter projects'))}">${filterPills.map(p => `<button type="button" class="projects-kindfilter-opt${activeRootFilter === p.key ? ' is-on' : ''}" data-projects-filter="${p.key}" aria-pressed="${activeRootFilter === p.key}">${escape(p.label)}</button>`).join('')}</div>`
+      : '';
+    const showShared = activeRootFilter === 'all' || activeRootFilter === 'shared';
+    const showFolders = activeRootFilter === 'all' || activeRootFilter === 'folders';
+    const showSessions = activeRootFilter === 'all' || activeRootFilter === 'sessions';
+    const showLocalGrid = activeRootFilter !== 'shared';
+    const filteredEmpty = activeRootFilter === 'folders' && !topFolders.length
+      ? `<p class="projects-empty" role="status">${t('No folders yet.')}</p>`
+      : activeRootFilter === 'sessions' && !loose.length
+        ? `<p class="projects-empty" role="status">${t('No uncategorised sessions.')}</p>`
+        : '';
     return shell(t('Projects'), 'projects', `
       ${/* The root toolbar (plans/245): the same create buttons a folder header carries,
             both view modes. Batch waits for the first project (plans/163 F14). */ ''}
-      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
-      ${sharedProjectsHtml()}
-      ${favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}
-      ${invite}
-      <div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
+      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}${filterBar}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
+      ${showShared ? sharedProjectsHtml() : ''}
+      ${activeRootFilter === 'all' && favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}
+      ${activeRootFilter === 'all' ? invite : filteredEmpty}
+      ${showLocalGrid ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
         ${listHeadHtml()}
-        ${folderTiles}${/* "My library" names the loose block when folders sit above
+        ${showFolders ? folderTiles : ''}${/* "My library" names the loose block when folders sit above
           it (plans/170 keeping-model): the save dialog files here by that name,
           so the place answers to it. Grid mode only - the list table has its own
           header row - and pointless when the grid IS only the library. */ ''}
-        ${!list && loose.length && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
-        ${looseTiles}${blueprintTile()}${templatesRootTile()}${trashTile}
-      </div>
-      ${recentExports.length ? recentExportsRailHtml(recentExports, recentsCollapsed) : ''}`);
+        ${activeRootFilter === 'all' && !list && loose.length && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
+        ${showSessions ? looseTiles : ''}${activeRootFilter === 'all' ? `${blueprintTile()}${templatesRootTile()}${trashTile}` : ''}
+      </div>` : ''}
+      ${activeRootFilter === 'all' && recentExports.length ? recentExportsRailHtml(recentExports, recentsCollapsed) : ''}`);
   }
 
 
@@ -1077,7 +1099,7 @@ export async function mountProjects(
       // opened the menu), so it must not also flip the selection. Middle-click
       // never reaches here (auxclick), so the cover's href opens a new tab as-is.
       const toggleKey = e.metaKey || (e.ctrlKey && !IS_APPLE);
-      const modTile = (toggleKey || e.shiftKey) ? t.closest<HTMLElement>('.folder-tile[data-ref][data-kind]') : null;
+      const modTile = (!sharedFolder && (toggleKey || e.shiftKey)) ? t.closest<HTMLElement>('.folder-tile[data-ref][data-kind]') : null;
       if (modTile && !modTile.classList.contains('folder-tile--create')) {
         e.preventDefault(); e.stopPropagation();
         const ref = modTile.dataset.ref!, kind = modTile.dataset.kind as SelectKind;
@@ -1086,8 +1108,18 @@ export async function mountProjects(
       }
 
       // Bulk-action bar
-      const bulk = t.closest<HTMLElement>('[data-bulk]');
+      const bulk = !sharedFolder ? t.closest<HTMLElement>('[data-bulk]') : null;
       if (bulk) { e.preventDefault(); e.stopPropagation(); handleBulk(bulk.dataset.bulk!); return; }
+
+      const filterBtn = t.closest<HTMLElement>('[data-projects-filter]');
+      if (filterBtn) {
+        const next = filterBtn.dataset.projectsFilter as RootKindFilter;
+        if (next && next !== rootKindFilter) {
+          rootKindFilter = next;
+          render();
+        }
+        return;
+      }
 
       // Trash tile opens the trash browser (plans/133 WP-4).
       const sharedTile = t.closest<HTMLElement>('[data-open-team-project]');
@@ -1104,6 +1136,7 @@ export async function mountProjects(
         else { sortBy = key; sortRev = false; }
         try { localStorage.setItem('lolly:projectsSort', sortBy); } catch { /* ignore */ }
         saveViewPrefs();
+        if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
         render();
         return;
       }
@@ -1920,9 +1953,11 @@ export async function mountProjects(
     closeMenu();
     const current = (): HTMLElement => viewEl.querySelector<HTMLElement>('.projects-viewopts') ?? btn;
     const repaint = (): void => {
+      saveViewPrefs();
+      if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
       const open = viewPopover;
       viewPopover = null;
-      saveViewPrefs(); render();
+      render();
       viewPopover = open;
       current().setAttribute('aria-expanded', 'true');
     };
@@ -1930,7 +1965,12 @@ export async function mountProjects(
     viewPopover = mountProjectsViewOptions(liveAnchor(current), {
       view: viewMode, sort: sortBy, reversed: sortRev, atRoot: folderId == null && !sharedFolder, shared: sharedFolder,
       favView: featuredHandle ? readFeaturedView() : null,
-      onView: value => { viewMode = value; saveViewPrefs(); applyProjectsLayout(viewEl, value); },
+      onView: value => {
+        viewMode = value;
+        saveViewPrefs();
+        if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
+        applyProjectsLayout(viewEl, value);
+      },
       onSort: value => { sortBy = value; remember('lolly:projectsSort', value); repaint(); },
       onReverse: value => { sortRev = value; repaint(); },
       onFavView: value => switchFavouritesView(value, featuredHandle),
@@ -2859,6 +2899,7 @@ export async function mountProjects(
       if (!q && window.location.hash.includes('q=')) { exitSearch(); return; }
       query = q;
       searchCache = null;
+      if (sharedFolder && shared.updateView({ query, list: viewMode === 'list', layout: () => viewMode, head: () => listHeadHtml(), sort: sortBy, reversed: sortRev })) return;
       render();
     },
     onClear: exitSearch,

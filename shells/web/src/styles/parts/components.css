@@ -293,10 +293,8 @@
   cursor: pointer;
   z-index: 9;
 
-  box-shadow: inset 0 -.1em 1em 1px hsl(var(--primary) / 0.22), 0 .1em .3em #0002;
-
   /* Sized off the shared top-row geometry (tokens.css) rather than its own
-     padding box, so the pill is exactly as tall as the .lang-fab / .profile-link
+     padding box, so the pill is exactly as tall as the .profile-link
      cluster opposite it. A 1px transparent border matches the one those carry
      (dropped to transparent in overrides.css) so the two ends of the row have
      identical outer boxes and nothing reflows. */
@@ -304,12 +302,13 @@
   box-sizing: border-box;
   border: 1px solid transparent;
   padding: 0 16px;
-  border-radius: calc(var(--radius)*1.5);           /* pill */
+  border-radius: var(--ui-radius-pill);
   text-decoration: none;
 }
-.tools-home:hover {
-  background-color: hsl(var(--primary) / 0.16);
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.34);
+.tools-home:hover,
+.tools-home:focus-visible {
+  background: var(--ui-liquid-glass-lens);
+  box-shadow: var(--ui-effect-liquid-glass-lens);
 }
 
 /* The leading arrow. backPillHtml() renders a stroked Lucide glyph so the pill
@@ -356,7 +355,7 @@
     line-height: 1;
     border: 1px solid transparent;
     padding: 0 10px 0 3em;
-    border-radius: calc(var(--radius)*1.5);
+    border-radius: var(--ui-radius-pill);
   }
 
 /* The top-right chrome cluster's shared "glowing glass, no border" treatment for

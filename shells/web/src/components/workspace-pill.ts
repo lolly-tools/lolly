@@ -42,12 +42,16 @@ const CSS = `
   box-sizing: border-box;
   height: var(--chrome-h, 2.5rem);
   padding: 2px 4px;
-  border-radius: var(--radius-pill);
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card) / 0.9);
-  color: hsl(var(--foreground));
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  background: var(--ui-liquid-glass-bg);
+  box-shadow: var(--ui-effect-liquid-glass);
+  color: inherit;
   font-size: var(--fs-xs);
   line-height: 1;
+  transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
 }
 .workspace-pill[hidden] {
   display: none;
@@ -55,6 +59,8 @@ const CSS = `
 .workspace-pill[data-idle="1"] {
   padding: 0;
   border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   background: transparent;
   box-shadow: none;
 }
@@ -63,7 +69,6 @@ const CSS = `
   top: calc(var(--chrome-top, 8px) + var(--vv-top, 0px));
   inset-inline-end: calc(var(--chrome-inset, 16px) + var(--vv-right, 0px) + var(--collab-pill-offset, 0px));
   z-index: var(--z-chrome, 20);
-  box-shadow: var(--ui-elevation-control);
 }
 .workspace-pill-btn {
   position: relative;
@@ -74,36 +79,43 @@ const CSS = `
   min-width: calc(var(--chrome-h, 2.5rem) - 6px);
   height: calc(var(--chrome-h, 2.5rem) - 6px);
   padding: 0 6px;
-  border: none;
-  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
   background: transparent;
-  color: hsl(var(--muted-foreground));
+  color: inherit;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
+  transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback), color var(--ui-motion-feedback);
 }
 .workspace-pill[data-idle="1"] .workspace-pill-btn {
   width: var(--chrome-h, 2.5rem);
   height: var(--chrome-h, 2.5rem);
   padding: 0;
-  border-radius: var(--radius-round);
+  border-radius: var(--ui-radius-pill);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  background: var(--ui-liquid-glass-bg);
+  box-shadow: var(--ui-effect-liquid-glass);
 }
 .workspace-pill-btn[hidden] {
   display: none;
 }
-.workspace-pill-btn:hover {
-  background: hsl(var(--accent));
-  color: hsl(var(--foreground));
+.workspace-pill-btn:hover,
+.workspace-pill-btn:focus-visible,
+.workspace-pill-btn[aria-expanded="true"] {
+  background: var(--ui-liquid-glass-lens);
+  box-shadow: var(--ui-effect-liquid-glass-lens);
+  color: var(--ui-color-text-default);
 }
 .workspace-pill-btn:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 .workspace-pill-btn svg {
-  width: var(--ui-size-icon-md, 16px);
-  height: var(--ui-size-icon-md, 16px);
+  width: calc(18px * var(--a11y-fs, 1));
+  height: calc(18px * var(--a11y-fs, 1));
   flex: none;
 }
 .workspace-pill-avatars {
@@ -174,9 +186,19 @@ const CSS = `
 }
 .workspace-team-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.workspace-team-head-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.workspace-team-gear {
+  flex: none;
+  padding: 4px 6px;
 }
 .workspace-team-title {
   margin: 0;
@@ -261,6 +283,7 @@ const CSS = `
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 4px;
 }
 @media (max-width: 640px) {
@@ -395,6 +418,8 @@ export function renderTeamAgentsBody(doc: Document, host: Pick<HostV1, 'log'> | 
 
   const head = doc.createElement('div');
   head.className = 'workspace-team-head';
+  const headMeta = doc.createElement('div');
+  headMeta.className = 'workspace-team-head-meta';
   const title = doc.createElement('h3');
   title.className = 'workspace-team-title';
   title.textContent = snapshot.workspaceName || tRaw('Workspace');
@@ -403,7 +428,19 @@ export function renderTeamAgentsBody(doc: Document, host: Pick<HostV1, 'log'> | 
   sub.textContent = snapshot.connected
     ? tRaw('{n} active', { n: snapshot.peers.length + 1 })
     : tRaw('Local mode');
-  head.append(title, sub);
+  headMeta.append(title, sub);
+  head.append(headMeta);
+
+  const settingsBtn = doc.createElement('a');
+  settingsBtn.href = '#/settings?focus=instance-section';
+  settingsBtn.className = 'btn btn--sm btn--ghost workspace-team-gear';
+  settingsBtn.dataset.act = 'workspace-settings';
+  settingsBtn.title = tRaw('Workspace settings');
+  settingsBtn.setAttribute('aria-label', settingsBtn.title);
+  const gearIc = iconNode('sliders', doc);
+  if (gearIc) settingsBtn.append(gearIc);
+  settingsBtn.addEventListener('click', () => { onDismiss(); });
+  head.append(settingsBtn);
   wrap.append(head);
 
   if (snapshot.peers.length > 0) {
@@ -420,6 +457,11 @@ export function renderTeamAgentsBody(doc: Document, host: Pick<HostV1, 'log'> | 
     wrap.append(empty);
   }
 
+  const hash = typeof window !== 'undefined' ? window.location.hash : '';
+  const inProjectOrSession =
+    hash.startsWith('#/team/') ||
+    (hash.startsWith('#/p?') && new URLSearchParams(hash.slice('#/p?'.length)).has('team'));
+
   const footer = doc.createElement('div');
   footer.className = 'workspace-team-footer';
   if (snapshot.canSaveLocalToShared && provider?.openInvitePeople) {
@@ -429,13 +471,20 @@ export function renderTeamAgentsBody(doc: Document, host: Pick<HostV1, 'log'> | 
     });
     saveInvite.dataset.act = 'save-and-invite';
     footer.append(saveInvite);
-  } else if (provider?.openInvitePeople) {
+  } else if (inProjectOrSession && provider?.openInvitePeople) {
     const inviteBtn = makeActionBtn(doc, tRaw('Invite'), 'users', 'btn btn--sm btn--primary', () => {
       onDismiss();
       provider.openInvitePeople?.();
     });
     inviteBtn.dataset.act = 'invite-people';
     footer.append(inviteBtn);
+  } else if (provider?.openInvitePeople) {
+    const sharedBtn = makeActionBtn(doc, tRaw('Shared projects'), 'folderUsers', 'btn btn--sm btn--primary', () => {
+      onDismiss();
+      provider.openInvitePeople?.();
+    });
+    sharedBtn.dataset.act = 'shared-projects';
+    footer.append(sharedBtn);
   } else if (!snapshot.connected) {
     const connectBtn = makeActionBtn(doc, tRaw('Connect workspace'), 'link', 'btn btn--sm btn--primary', () => {
       onDismiss();
@@ -482,7 +531,6 @@ export function mountWorkspacePill(
 ): WorkspacePillHandle | null {
   if (!container) return null;
   const existing = container.querySelector<HTMLElement>(':scope > .workspace-pill');
-  if (existing) existing.remove();
 
   const doc = container.ownerDocument;
   injectStyleOnce(STYLE_ID, CSS, doc);
@@ -513,9 +561,14 @@ export function mountWorkspacePill(
   threadsBtn.addEventListener('click', () => { openUnifiedThreadsDrawer(); });
 
   root.append(primaryBtn, threadsBtn);
-  const beforeEl = opts.beforeSelector ? container.querySelector(opts.beforeSelector) : null;
-  if (beforeEl) container.insertBefore(root, beforeEl);
-  else container.append(root);
+  if (existing) {
+    container.insertBefore(root, existing);
+    existing.remove();
+  } else {
+    const beforeEl = opts.beforeSelector ? container.querySelector(opts.beforeSelector) : null;
+    if (beforeEl) container.insertBefore(root, beforeEl);
+    else container.append(root);
+  }
 
   let popover: BodyPopoverHandle | null = null;
   const isPhone = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;

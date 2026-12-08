@@ -34,7 +34,7 @@ export function assetGridHtml(cat: CatCtx, group: string, items: AssetRef[]): st
   const scope = encodeURIComponent(JSON.stringify([group, cat.query, cat.typeFilter, cat.sourceSelection, cat.catSort, cat.catSortRev]));
   const shown = Math.min(items.length, cat.assetPageSizes.get(scope) ?? ASSET_PAGE_SIZE);
   if (shown < items.length) cat.assetPageItems.set(scope, items);
-  return `<div class="cat-grid">${assetListHead()}${items.slice(0, shown).map(cat.thumbs.assetTile).join('')}</div>${showMoreHtml(scope, shown, items.length)}`;
+  return `<div class="cat-grid">${assetListHead(cat.catSort, cat.catSortRev)}${items.slice(0, shown).map(cat.thumbs.assetTile).join('')}</div>${showMoreHtml(scope, shown, items.length)}`;
 }
 
 
@@ -278,8 +278,10 @@ export function assetsSectionHtml(cat: CatCtx): string {
   // buttons drop but the type pills still centre off this width). +1ch of slack keeps min-width
   // clear of the text so the span is a true fixed width, not sitting on the content boundary.
   const countCh = Math.max(String(visibleAssets(cat).length).length, 4) + (cat.query ? 14 : 8);
+  const sourcesLabel = t('Sources');
   const toolbar = `
       <div class="cat-toolbar">
+        <button type="button" class="cat-showhidden cat-sources-btn${cat.sourcesOpen ? ' is-on' : ''}" data-browse-sources aria-expanded="${cat.sourcesOpen}" aria-label="${escapeText(sourcesLabel)}" title="${escapeText(sourcesLabel)}">${icon('folder', { size: 15 })}<span class="cat-btn-label">${escapeText(sourcesLabel)}</span></button>
         ${filterSeg}
         <span class="cat-count" style="min-width:${countCh}ch">${cat.query
           ? (tn('1 asset found', '{n} assets found', { n: visible.length }))

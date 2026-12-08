@@ -20,7 +20,7 @@ import { armViewEnter } from '../../view-enter.ts';
 import { assetBaseId } from '../../lib/asset-favourites.ts';
 import { mountUploadDropzone } from '../../lib/upload-dropzone.ts';
 import { fitLabels } from '../../lib/fit-labels.ts';
-import { actionButtonContent, mountActionToolbar } from '../../components/action-button.ts';
+import { mountActionToolbar } from '../../components/action-button.ts';
 import { bulkBarHtml as buildBulkBar } from '../../lib/bulk-bar.ts';
 import { mountAudioThumbs } from '../picker.ts';
 import type { PickerHost } from '../picker.ts';
@@ -158,7 +158,6 @@ export function swatchesSectionHtml(cat: CatCtx): string {
       `<button type="button" class="cat-download" data-swatch-dl="${d.fmt}" data-sfx="whoosh">${DOWNLOAD_ICON}<span>${escapeText(t(d.label))}</span></button>`).join('')}</div>`;
   const body = `
       ${downloads}
-      <p class="cat-panel-desc">${t('The brand palette. Click any swatch for every notation, its print values and its place in colour space, or select swatches to copy or download just those. A <span class="plat-chip-flag is-static">CMYK</span> or <span class="plat-chip-flag is-static">SPOT</span> flag marks a locked ink value used directly in CMYK PDF exports.')}</p>
       ${brand.length ? `<h3 class="cat-panel-subhead">${t('Brand')}</h3>${grid(brand)}` : ''}
       ${spectrum.length ? `<h3 class="cat-panel-subhead">${t('Spectrum')}</h3>${grid(spectrum)}` : ''}
       ${ramps.map(block).join('')}
@@ -222,7 +221,6 @@ export function fontsSectionHtml(cat: CatCtx): string {
   // Show the licence line only when a bundled (downloadable) face is present.
   const anyBundled = cat.catFonts.some(f => f.downloads.length);
   const body = `
-      <p class="cat-panel-desc">${t('The fonts your brand carries - available to every tool canvas and the app UI. Add more in Design System Setup.')}</p>
       <div class="plat-font-grid cat-font-grid">${cards}</div>
       ${anyBundled ? `<p class="cat-panel-foot">${tRaw('Bundled faces licensed under the {link}.', { link: `<a href="${FONT_LICENSE.href}" target="_blank" rel="noopener">${escapeText(FONT_LICENSE.label)}</a>` })}</p>` : ''}`;
   return cat.tiles.groupSection('fonts', 'Fonts', cat.catFonts.length, body);
@@ -244,8 +242,8 @@ export function render(cat: CatCtx): void {
   viewEl.innerHTML = `
       <div class="catalog"${cardSizeAttr(cat.cardSize)}${layoutAttr(cat.catLayout)}${densityAttr(cat.catDensity)}${groundFlipped() ? ' data-ground-flipped' : ''}>
         ${cat.tiles.catalogTopbarHtml()}
+        <div class="filter-backdrop"${cat.viewOptsOpen ? '' : ' hidden'}></div>
         <h1 class="visually-hidden">${t('Assets')}</h1>
-        <button type="button" class="btn btn--labelled btn--ghost" data-browse-sources>${actionButtonContent(t('Sources'), 'folder')}</button>
         <div class="catalog-workspace"><div class="asset-sources-column"><aside class="asset-sources" aria-label="${t('Sources')}"></aside></div><div class="catalog-body">${bodyHtml(cat)}</div></div>
         ${bulkBarHtml(cat)}
         ${cat.swatchSet.barHtml()}
@@ -262,7 +260,9 @@ export function render(cat: CatCtx): void {
   mountPdfThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
   mountDropzone(cat);
+  fillStorageChip(cat);
   fitToolbar(cat);
+  cat.tileSelect?.syncRoving();
   cat.uploadToolbarDispose?.();
   const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-tts');
   cat.uploadToolbarDispose = uploadActions ? mountActionToolbar(uploadActions) : undefined;
@@ -393,6 +393,7 @@ export function renderBody(cat: CatCtx): void {
   mountDropzone(cat);
   fillStorageChip(cat);
   fitToolbar(cat);
+  cat.tileSelect?.syncRoving();
   cat.uploadToolbarDispose?.();
   const uploadActions = viewEl.querySelector<HTMLElement>('.cat-uploads-tts');
   cat.uploadToolbarDispose = uploadActions ? mountActionToolbar(uploadActions) : undefined;
@@ -568,6 +569,7 @@ export function afterTilesAdded(cat: CatCtx): void {
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
+  cat.tileSelect?.syncRoving();
 }
 // Show more: append the next page to that grid in place. Nothing already drawn is
 // rebuilt, so scroll, focus, selection and playing previews all stay as they were.

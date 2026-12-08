@@ -1132,4 +1132,66 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
   align-items: center;
   gap: var(--sp-2);
 }
+.org-linked-signins,
+.org-account-agents {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid hsl(var(--border));
+}
+.org-linked-signins-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.org-linked-signins-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.org-linked-signins-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.org-account-agents-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.org-account-agents-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.org-account-agents-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.org-account-agents-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.org-settings-row-info {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+.org-settings-row-detail {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.org-settings-status[hidden] {
+  display: none;
+}
+.org-settings-status.is-error {
+  color: hsl(var(--destructive-text));
+}
 }

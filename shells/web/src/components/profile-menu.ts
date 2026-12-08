@@ -43,10 +43,42 @@ import { hasConnectedWebHidGamepad, isWebHidGamepadSupported, requestWebHidGamep
 // The chevron every navigation row wears (was hand-copied per row).
 const CHEVRON = icon('chevronRight', { size: 15 });
 const OPEN_ICON = icon('upload', { size: 16 });
+const HISTORY_ICON = icon('history', { size: 16 });
 const VERIFY_ICON = icon('shieldCheck', { size: 16 });
 const DOCS_ICON = icon('help', { size: 16 });
 const SETTINGS_ICON = icon('sliders', { size: 16 });
 const CONTROLLER_ICON = icon('gamepad', { size: 16 });
+
+interface DsMenuCacheEntry {
+  label?: string;
+  locked?: boolean;
+}
+
+const dsMenuCache = new WeakMap<object, DsMenuCacheEntry>();
+
+function readCachedDs(host: object): DsMenuCacheEntry {
+  let entry = dsMenuCache.get(host);
+  if (!entry) {
+    entry = {};
+    dsMenuCache.set(host, entry);
+  }
+  return entry;
+}
+
+function shouldShowControllerMenuRow(): boolean {
+  if (!isWebHidGamepadSupported()) return false;
+  if (hasConnectedWebHidGamepad()) return true;
+  if (typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function') {
+    try {
+      if ([...(navigator.getGamepads() ?? [])].some(Boolean)) return true;
+    } catch { /* ignore */ }
+  }
+  if (typeof location !== 'undefined') {
+    const h = location.hash;
+    if (h.startsWith('#/settings') || h.startsWith('#/profile')) return true;
+  }
+  return false;
+}
 
 // setTheme's weak profile slice (see folders.ts FolderProfile for the same
 // no-index-signature pattern) plus switchLang's - the Language row hands the
@@ -87,6 +119,22 @@ export function attachProfileMenu(
   let detachDesignSystem: (() => void) | null = null;
   let detachAccount: (() => void) | null = null;
   void configureNotifications();
+  const dsCache = readCachedDs(host);
+  const tokensApi = (host as unknown as {
+    tokens?: { active?(): Promise<{ label: string } | null>; isLocked?(): Promise<boolean> };
+  }).tokens;
+  if (dsCache.label === undefined) {
+    void tokensApi?.active?.().then((a) => { if (a?.label) dsCache.label = a.label; }).catch(() => {});
+  }
+  if (dsCache.locked === undefined) {
+    void tokensApi?.isLocked?.().then((locked) => { dsCache.locked = locked; }).catch(() => {});
+  }
+  const onDsChanged = (ev: Event) => {
+    const label = (ev as CustomEvent<{ label?: string }>).detail?.label;
+    if (typeof label === 'string' && label) dsCache.label = label;
+    else void tokensApi?.active?.().then((a) => { if (a?.label) dsCache.label = a.label; }).catch(() => {});
+  };
+  if (typeof window !== 'undefined') window.addEventListener('lolly:design-system-changed', onDsChanged);
   const originalLabel = trigger.getAttribute('aria-label');
   const badge = document.createElement('span'); badge.className = 'notification-badge btn--primary'; badge.setAttribute('aria-hidden', 'true');
   trigger.append(badge);
@@ -102,6 +150,12 @@ export function attachProfileMenu(
   const popover = mountBodyPopover(trigger, (el, pop) => {
     const theme = currentTheme();
     const themeLocked = isThemeLockedByOrg();
+    const hasActivityHistory = Boolean(
+      (host as unknown as { state?: { history?: { activity?: unknown } } }).state?.history?.activity,
+    );
+    const cachedLabel = dsCache.label ?? '';
+    const hideBrandSetup = dsCache.locked === true;
+    const showController = shouldShowControllerMenuRow();
     // nosemgrep: lolly-href-escape-is-not-scheme-validation - literal docsAppHref('index') route
     const docsHref = escape(docsAppHref('index'));
     el.innerHTML = `
@@ -122,18 +176,21 @@ export function attachProfileMenu(
       </button>
       ${savedCount ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="history">
         <span>${t('Saved sessions')}</span><span class="profile-menu-count">${savedCount}</span>
-      </button>` : ''}
+      </button>` : hasActivityHistory ? `<a class="profile-menu-item" role="menuitem" href="#/history" data-act="history-link">
+        <span>${t('History')}</span>
+        ${HISTORY_ICON}
+      </a>` : ''}
       <div class="profile-menu-sep" role="separator"></div>
       <button type="button" class="profile-menu-item" role="menuitem" data-act="lang" aria-haspopup="menu" aria-expanded="false">
         <span>${t('Language')}</span><span class="profile-menu-count">${escape(LANG_META[currentLang()].nativeName)}</span>
       </button>
       <button type="button" class="profile-menu-item" role="menuitem" data-act="design-system" aria-haspopup="menu" aria-expanded="false">
-        <span>${t('Design system')}</span><span class="profile-menu-count" data-ds-label></span>
+        <span>${t('Design system')}</span><span class="profile-menu-count" data-ds-label${cachedLabel ? '' : ' hidden'}>${escape(cachedLabel)}</span>
       </button>
-      <a class="profile-menu-item" role="menuitem" href="#/start" data-act="brand">
+      ${hideBrandSetup ? '' : `<a class="profile-menu-item" role="menuitem" href="#/start" data-act="brand">
         <span>${t('Design System Setup')}</span>
         ${CHEVRON}
-      </a>
+      </a>`}
       <div class="profile-menu-sep" role="separator"></div>
       <a class="profile-menu-item" role="menuitem" href="#/verify" data-act="verify" data-sfx="verify">
         <span>${t('Verify')}</span>
@@ -143,7 +200,7 @@ export function attachProfileMenu(
         <span>${t('Docs')}</span>
         ${DOCS_ICON}
       </a>
-      ${isWebHidGamepadSupported() ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="controller" title="${escape(t('Pair a Bluetooth game controller in Chrome'))}">
+      ${showController ? `<button type="button" class="profile-menu-item" role="menuitem" data-act="controller" title="${escape(t('Pair a Bluetooth game controller in Chrome'))}">
         <span>${hasConnectedWebHidGamepad() ? t('Controller connected') : t('Connect controller…')}</span>
         ${CONTROLLER_ICON}
       </button>` : ''}
@@ -216,6 +273,7 @@ export function attachProfileMenu(
       pop.close();
       onHistory?.();
     });
+    el.querySelector('[data-act="history-link"]')?.addEventListener('click', () => pop.close());
     const home = el.querySelector<HTMLAnchorElement>('[data-act="home"]');
     home?.setAttribute('href', homeHref());
     home?.addEventListener('click', e => {
@@ -229,14 +287,19 @@ export function attachProfileMenu(
     const switchHost = host as SwitchHost;
     if (switchHost.designSystems) detachDesignSystem = attachDesignSystemMenu(systemButton, switchHost);
     else systemButton.disabled = true;
-    void (host as unknown as { tokens?: { active?(): Promise<{ label: string } | null> } }).tokens?.active?.()
-      .then(a => { const slot = el.querySelector<HTMLElement>('[data-ds-label]'); if (slot && a) slot.textContent = a.label; })
+    void tokensApi?.active?.()
+      .then(a => {
+        if (!a?.label) return;
+        dsCache.label = a.label;
+        const slot = el.querySelector<HTMLElement>('[data-ds-label]');
+        if (slot) { slot.textContent = a.label; slot.hidden = false; }
+      })
       .catch(() => { /* The picker reports registry availability separately. */ });
     el.querySelector('[data-act="brand"]')?.addEventListener('click', () => pop.close());
     // A workspace that locks its design system has nothing to set up here; the row
     // read as an invitation to change what the organisation owns (plan 320 J11).
-    const lockable = (host as { tokens?: { isLocked?(): Promise<boolean> } }).tokens;
-    void lockable?.isLocked?.().then(locked => {
+    void tokensApi?.isLocked?.().then(locked => {
+      dsCache.locked = locked;
       if (locked) el.querySelector('[data-act="brand"]')?.remove();
     }, () => { /* the row stays */ });
     el.querySelector('[data-act="verify"]')?.addEventListener('click', () => pop.close());
@@ -293,6 +356,7 @@ export function attachProfileMenu(
   const detach = () => {
     if (navigationTimer) clearTimeout(navigationTimer);
     NAV_EVENTS.forEach(event => { window.removeEventListener(event, afterNavigation); });
+    if (typeof window !== 'undefined') window.removeEventListener('lolly:design-system-changed', onDsChanged);
     offNotifications(); badge.remove();
     if (originalLabel === null) trigger.removeAttribute('aria-label'); else trigger.setAttribute('aria-label', originalLabel);
     popover.close(); trigger.removeEventListener('click', onClick);

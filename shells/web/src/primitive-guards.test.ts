@@ -2179,7 +2179,8 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 242 to 241: the shared progress bar lost its outline (Andy, 2026-11-14).
     // 241 to 240: Cover Flow's Open control wears the chrome's bevel and elevation.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 284,
+    // 284 to 280: top-bar FABs, profile pill and tools-home pill use --ui-effect-liquid-glass.
+    pin: 280,
     count: (t) => [...t.matchAll(/box-shadow:\s*([^;}]+)/g)]
       .map(m => m[1]!.trim())
       .filter(v => v !== 'none' && !/var\(--(?:ui-(?:edge|elevation|effect)|shadow|edge|ring-focus|bevel)/.test(v)).length,

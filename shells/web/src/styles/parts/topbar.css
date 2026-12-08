@@ -40,8 +40,9 @@
     order: 1; margin-left: auto; gap: 8px; /* pushed to the right edge */
   }
 
-  /* Fold the standalone history button + "Profile" wordmark into the avatar menu. */
-  .gallery-topbar .history-fab { display: none; }
+  /* Fold the standalone history button, idle workspace placeholder + "Profile" wordmark on phones. */
+  .gallery-topbar .history-fab,
+  .gallery-topbar .workspace-pill[data-idle="1"] { display: none; }
   .gallery-topbar .profile-link-name { display: none; }
   .gallery-topbar .profile-link {
     position: static; top: auto; right: auto;
@@ -88,48 +89,39 @@
    (The 10px gaps inside the cluster don't grow, so this slightly OVER-reserves at
    large factors - the safe direction: the pill narrows, it never runs under the
    buttons.) */
-@media (min-width: 641px) and (max-width: 900px) {
-  .gallery-topbar .view-toggle-wrap {
-    left: .75em;
-    /* 19em = the cluster's footprint: filter + history + lang + profile pill. */
-    width: calc(100% - .75em - 19em * var(--a11y-fs, 1));
-    transform: none;      /* bounded box now, so the translateX(-50%) centring goes */
-    justify-content: center;
+@media (min-width: 1241px) {
+  html:not([data-edge-dock]) .gallery-topbar .view-toggle-wrap {
+    min-width: 440px;
   }
-  .gallery-topbar .view-toggle-opt { padding: 6px ; }
 }
 
-/* ── Edge dock up (html[data-edge-dock], lib/edge-dock.ts): bound the pill ────────
-   Same collision as the in-between band, reached from the other side: the viewport
-   is wide enough, but the docked column (up to 560px) takes the inline-end of it and
-   the cluster steps inward by --dock-w with it. A media query cannot see the dock,
-   so this keys off the attribute the dock sets while it has a column. The box is the
-   band's - left-anchored, the cluster's 19em reserve taken off the REMAINING width -
-   so the pill centres between the viewport's left edge and the cluster rather than on
-   the content (a symmetric reserve was tried first and left nothing to centre in once
-   the remaining width fell under ~620px: the gallery's pill ran under the filter
-   button on a 800px window with a 250px dock). The box is a container, and when it
-   gets too tight for four labelled tabs the tabs tighten and then drop to icons, the
-   same two steps the ≤640px bar already takes. Width, not the inset, scales on
-   --a11y-fs for the reason the band above spells out. Only a dock at its 50%-of-
-   viewport maximum on a ~640px window still has the icon pill overflow the box. */
+@media (min-width: 641px) and (max-width: 1240px) {
+  .gallery-topbar .view-toggle-wrap {
+    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
+    width: calc(100% - var(--dock-w, 0px) - max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    transform: none;
+    justify-content: center;
+    container-type: inline-size;
+  }
+}
+
 @media (min-width: 641px) {
   html[data-edge-dock] .gallery-topbar .view-toggle-wrap {
-    left: .75em;
-    width: calc(100% - var(--dock-w, 0px) - .75em - 19em * var(--a11y-fs, 1));
+    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
+    width: calc(100% - var(--dock-w, 0px) - max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
     transform: none;
     justify-content: center;
     container-type: inline-size;
   }
   /* Selectors carry the .gallery-topbar prefix so they out-specify the base
-     .view-toggle-opt padding in projects.css, as the band rule above does. */
+     .view-toggle-opt padding in projects.css. */
   @container (max-width: 480px) {
-    .gallery-topbar .view-toggle-opt { padding: 6px; }
+    .gallery-topbar .view-toggle-opt { padding: 6px 8px; }
   }
-  @container (max-width: 360px) {
+  @container (max-width: 380px) {
     .gallery-topbar .view-toggle-label { display: none; }
     .gallery-topbar .view-toggle-ic { margin-inline-end: 0; }
-    .gallery-topbar .view-toggle-opt { padding: 8px 8px 8px 12px; }
+    .gallery-topbar .view-toggle-opt { padding: 8px 10px; }
   }
 }
 
@@ -210,6 +202,7 @@
   font-size: var(--fs-xs); font-weight: 700; line-height: 1;
   color: var(--ui-color-action-on-primary); background: var(--ui-color-action-primary); border-radius: var(--ui-radius-panel);
 }
+.profile-menu-count[hidden] { display: none; }
 /* box shape (utilities.css) stays as-is; background/color/backdrop-filter/
    transition come from the shared .btn--glass alias (buttons.css), which loads
    after utilities.css so it wins the cascade without needing an edit there. */
@@ -256,12 +249,12 @@
   height: var(--chrome-h);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--ui-radius-pill);
   cursor: pointer;
 }
 /* Same one-knob rule as .history-fab/.filter-fab - an unlabelled mark inside a box
    that already scales. */
-.lang-fab svg { width: calc(24px * var(--a11y-fs)); height: calc(24px * var(--a11y-fs));  }
+.lang-fab svg { width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
 /* hover + open (aria-expanded) tint centralised with the top-right cluster in
    overrides.css (@layer overrides - the tools-home glass treatment). */
 
@@ -277,7 +270,8 @@
 .home-fab,
 .theme-fab,
 .search-fab,
-.profile-fab {   /* the profile quick link + mobile menu trigger (profile-menu.ts mountProfileFab) */
+.profile-fab,
+.workspace-pill[data-workspace-placeholder="1"] .workspace-pill-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -288,13 +282,28 @@
   height: var(--chrome-h);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--ui-radius-pill);
   cursor: pointer;
+}
+.workspace-pill[data-workspace-placeholder="1"] {
+  display: inline-flex;
+  align-items: center;
+}
+.workspace-pill[data-workspace-placeholder="1"] .workspace-pill-btn {
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  background: var(--ui-liquid-glass-bg);
+  box-shadow: var(--ui-effect-liquid-glass);
+  color: inherit;
 }
 .home-fab svg,
 .theme-fab svg,
-.profile-fab svg { width: calc(20px * var(--a11y-fs)); height: calc(20px * var(--a11y-fs)); }
-.search-fab svg { width: var(--fs-lg); height: var(--fs-lg); }
+.search-fab svg,
+.profile-fab svg,
+.workspace-pill[data-workspace-placeholder="1"] .workspace-pill-btn svg {
+  width: calc(18px * var(--a11y-fs));
+  height: calc(18px * var(--a11y-fs));
+}
 /* A real headshot fills the square in place of the mark (profile-menu.ts
    paintProfileMark), mirroring the pill's .profile-link-avatar. */
 .profile-fab .profile-fab-avatar { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }

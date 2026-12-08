@@ -186,7 +186,8 @@
    featured hero bleeds flush to the very top of the viewport (the floating view-toggle +
    profile pills, which have their own backdrop, sit over it); the negative side margins
    full-bleed it past the .catalog side gutters. Keep -top in step with .catalog padding-top. */
-.cat-fav-strip { margin: -52px -20px 1.2rem; }
+.cat-fav-strip { margin: 0.5rem 0 1.2rem; }
+.catalog:is([data-browse-layout="card"], [data-browse-layout="list"]) .cat-fav-strip { display: none; }
 
 
 /* ── Asset details modal ──
@@ -861,8 +862,7 @@
 @media (max-width: 640px) {
   /* Touch: no hover, so keep the star always visible. */
   .cat-star { opacity: 1; }
-  /* Match the mobile .catalog padding-top so the featured hero still bleeds to the top. */
-  .cat-fav-strip { margin: calc(-4.2rem - var(--safe-top)) -12px 1.2rem; }
+  .cat-fav-strip { margin: 0.35rem 0 1rem; }
 }
 
 /* The heat-bar minimap: one cell per rolling window, start of the text to its end.
@@ -925,7 +925,8 @@
    150px on a phone, 140px compact) scaled by the step. Compact keeps its spacing. */
 .catalog[data-card-size] { --cat-card-min: 200px; }
 @media (max-width: 640px) { .catalog[data-card-size] { --cat-card-min: 150px; } }
-.catalog.cat-density-compact[data-card-size] { --cat-card-min: 140px; }
+.catalog.cat-density-compact[data-card-size],
+.catalog[data-browse-density="compact"][data-card-size] { --cat-card-min: 140px; }
 .catalog[data-card-size] .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--cat-card-min) * var(--card-scale))), 1fr)); }
 /* List rows: the same tiles reflowed - thumb chip, name, sub inline. */
 .catalog.cat-layout-list .cat-grid { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -983,7 +984,107 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
 
 /* All asset layouts share the same mounted tiles, paging and selection. */
 .catalog .cat-tile-details, .catalog .cat-listhead { display: none; }
-.catalog[data-browse-density="compact"]:not([data-browse-layout]) .cat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--grid-gap-tight); }
+.catalog[data-browse-density="compact"]:not([data-browse-layout]) .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(140px * var(--card-scale, 1))), 1fr)); gap: var(--grid-gap-tight); }
+
+/* Tile 3-dot context menu button, clickable List sort headers, and shared project root cards. */
+.catalog .cat-tile-menu {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: var(--ui-radius-pill);
+  background: hsl(var(--background) / 0.82);
+  color: hsl(var(--foreground));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-1), background var(--dur-1);
+}
+.catalog .cat-tile-menu svg { width: 15px; height: 15px; }
+.catalog .cat-tile:is(:hover, :focus-within) .cat-tile-menu,
+.catalog .cat-tile-menu[aria-expanded="true"] { opacity: 1; }
+.catalog .cat-tile-menu:hover { background: hsl(var(--background)); }
+@media (hover: none) {
+  .catalog .cat-tile-menu { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog .cat-tile-menu { transition: none; }
+}
+html[data-a11y-motion="reduce"] .catalog .cat-tile-menu { transition: none; }
+.catalog[data-browse-layout="card"] .cat-tile-menu {
+  inset-block-start: 50%;
+  inset-inline-end: var(--sp-2);
+  transform: translateY(-50%);
+}
+.catalog[data-browse-layout="list"] .cat-tile-menu {
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--sp-3) + 28px);
+  transform: translateY(-50%);
+}
+
+.catalog[data-browse-layout="list"] .cat-listhead-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+}
+.catalog[data-browse-layout="list"] .cat-listhead-btn:hover,
+.catalog[data-browse-layout="list"] .cat-listhead-btn.is-active {
+  color: hsl(var(--foreground));
+}
+.catalog[data-browse-layout="list"] .cat-listhead-dir {
+  font-size: 0.9em;
+  color: hsl(var(--primary-text));
+}
+
+.catalog .cat-project-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-1), border-color var(--dur-1);
+}
+.catalog .cat-project-card:hover,
+.catalog .cat-project-card:focus-visible {
+  background: hsl(var(--muted) / 0.55);
+  border-color: hsl(var(--primary) / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog .cat-project-card { transition: none; }
+}
+html[data-a11y-motion="reduce"] .catalog .cat-project-card { transition: none; }
+.catalog .cat-project-card-icon {
+  display: inline-flex;
+  color: var(--ui-color-text-accent);
+  flex-shrink: 0;
+}
+.catalog .cat-project-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .catalog[data-browse-layout="card"] .cat-grid,
 .catalog[data-browse-layout="card"][data-card-size] .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--browse-card-min)), 1fr)); gap: var(--grid-gap-tight); }
 .catalog[data-browse-layout="card"] .cat-tile { container-type: normal; contain-intrinsic-size: auto var(--browse-card-est); }
