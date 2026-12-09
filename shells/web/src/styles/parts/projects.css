@@ -124,16 +124,16 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   z-index: 1;
   display: inline-flex; align-items: center;
   padding: var(--sp-3) var(--sp-6); border-radius: calc(var(--ui-radius-control)*1.5); font-size: var(--ui-type-body); font-weight: 500; line-height: 1.4;
-  color: var(--ui-color-text-muted); text-decoration: none; transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
+  color: var(--view-tab-ink, var(--ui-color-text-muted)); text-decoration: none; transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
 }
 /* Each tab holds an icon + a label. BOTH show on desktop (Andy, 2026-08-20 -
    the tabs must be identifiable by glyph on every form factor); under 640px
    topbar.css hides the label and the toggle shrinks to the icons alone.
    Inactive tabs mute their glyph so the active one reads at a glance (the
    a11y ask, same date) - opacity, not colour, so it works over any brand. */
-.view-toggle-ic { display: inline-flex; align-items: center; margin-inline-end: 4px; opacity: 1;    color: hsl(var(--accent-foreground) / .45);  }
-.view-toggle-opt:hover .view-toggle-ic { opacity: 1; color:var(--ui-color-text-accent);}
-.view-toggle-opt.is-active .view-toggle-ic{color:var(--ui-color-text-default); }
+.view-toggle-ic { display: inline-flex; align-items: center; margin-inline-end: 4px; opacity: 1;    color: var(--view-tab-ink, hsl(var(--accent-foreground) / .45));  }
+.view-toggle-opt:hover .view-toggle-ic { opacity: 1; color: var(--view-tab-ink, var(--ui-color-text-accent));}
+.view-toggle-opt.is-active .view-toggle-ic{color: var(--view-tab-ink, var(--ui-color-text-default)); }
 
 /* Second cue riding the same states: a lighter stroke on inactive glyphs, the
    authored weight on the active one (stroke-width in viewBox units - these are
@@ -153,14 +153,29 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
    so a fixed 18px would mean largeText does nothing at all for getting around the
    app on a phone. */
 .view-toggle-ic svg { display: block; width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
-.view-toggle-opt:hover { color: var(--ui-color-text-accent); }
+.view-toggle-opt:hover { color: var(--view-tab-ink, var(--ui-color-text-accent)); }
 
 .view-toggle-opt.is-active {
-  background: var(--ui-liquid-glass-lens); color: var(--ui-color-text-default); box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
+  background: var(--ui-liquid-glass-lens); color: var(--view-tab-ink, var(--ui-color-text-default)); box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
 }
 .view-toggle[data-pill-ready] .view-toggle-opt.is-active {
   background: transparent;
   box-shadow: none;
+}
+/* A light surface can pass under one tab while its neighbours still sit on dark glass. */
+@media not (prefers-reduced-transparency: reduce) {
+  :root:where([data-theme="dark"], [data-theme="brand"]) {
+    --view-tab-ink-on-light: color-mix(in srgb, black 90%, hsl(var(--primary)));
+  }
+  html[data-ui-depth="flat"] {
+    --view-tab-ink-on-light: initial;
+  }
+  html[data-a11y-contrast="high"] {
+    --view-tab-ink-on-light: initial;
+  }
+}
+.gallery-topbar .view-toggle-opt[data-light-backdrop] {
+  --view-tab-ink: var(--view-tab-ink-on-light);
 }
 /* Jelly effects mode (lib/jelly.ts): ONE persistent <jelly-segmented> pill,
    mounted at body level by syncJellyNavToggle (view-toggle.ts) so it lives
