@@ -7,10 +7,8 @@
  * that index's own order, so a runtime cosine hit maps back to a record by
  * position alone.
  *
- * ANDY-RUN ONLY, and NETWORK-FREE once scripts/fetch-embed-model.ts has staged
- * the model. Nothing in `pnpm install`, the build chain or CI calls this file:
- * the two artifacts it writes are committed, which is the whole point. CI and
- * Vercel never load a model, and Tier 0 (lexical) answers do not need one either.
+ * Generation runs offline after scripts/fetch-embed-model.ts stages the model.
+ * Commit the two outputs together. CI checks them without loading the model.
  *
  * Usage:
  *   node scripts/fetch-embed-model.ts     # once, needs network, ~23 MB
@@ -29,7 +27,7 @@
  * function the runtime and the drift test use, so nothing here can quietly
  * disagree with what the app extracts. A record that cannot be aligned (its page
  * has no twin, e.g. the generated formats/* pages and the landing page) falls
- * back to the record's own 200-char `x` snippet, so index positions stay dense
+ * back to the record's own `x` snippet, so index positions stay dense
  * and a vector row always means record i.
  *
  * The string handed to the model is the page title, the heading and that section
@@ -74,9 +72,12 @@
 
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { alignPage, type AlignableRecord } from '../shells/web/src/lib/ask/chunks.ts';
+import type { DocsRecord } from '../shells/web/src/lib/search/docs-rank.ts';
+import { resolveSectionTexts } from '../shells/web/src/lib/ask/chunks.ts';
+
+export { resolveSectionTexts };
 
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const INFO_DIR = join(ROOT, 'shells/web/public/info');
@@ -103,9 +104,6 @@ const FORMAT_VERSION = 1;
 const MAGIC = 'LOLLYVEC';
 const HEADER_BYTES = 24;
 
-/** One /info search-index record, as docs/build.ts indexSections writes it. */
-interface DocsRecord extends AlignableRecord { p: string; t: string; h: string; a: string; x: string; i?: string }
-
 const sha256Hex = (s: string): string => createHash('sha256').update(s, 'utf8').digest('hex');
 
 /** The staleness key. See the header for the exact definition. */
@@ -116,47 +114,6 @@ export function corpusHashOf(sectionTexts: readonly string[]): string {
 /** The position key. See the header for the exact definition. */
 export function recordsHashOf(index: readonly { p: string; a: string }[]): string {
   return sha256Hex(JSON.stringify(index.map((r) => [r.p, r.a])));
-}
-
-/**
- * Resolve every index record to its section text, in index order.
- *
- * Records are grouped by page slug (a page's records are contiguous today, but
- * grouping by slug does not depend on that), aligned as a page via alignPage,
- * then scattered back to their original positions. `readTwin` returns the twin's
- * markdown or null when the page has no twin.
- *
- * `alignedOut`, when given, is filled with one flag per record: true where the
- * text came from a real aligned section, false where it is the snippet fallback.
- * It exists only for this script's progress line and is safe to omit.
- *
- * shells/web/src/lib/ask/vectors-staleness.test.ts carries a copy of this walk.
- * It cannot import this module: the test lives under shells/web, whose tsconfig
- * project does not include scripts/, so it has to typecheck on its own.
- * Change one, change the other.
- */
-export function resolveSectionTexts(
-  index: readonly DocsRecord[],
-  readTwin: (slug: string) => string | null,
-  alignedOut?: boolean[],
-): string[] {
-  const byPage = new Map<string, { rec: DocsRecord; at: number }[]>();
-  index.forEach((rec, at) => {
-    const list = byPage.get(rec.p) ?? [];
-    list.push({ rec, at });
-    byPage.set(rec.p, list);
-  });
-
-  const texts: string[] = new Array<string>(index.length).fill('');
-  for (const [slug, list] of byPage) {
-    const md = readTwin(slug);
-    const aligned = md === null ? list.map(() => null) : alignPage(md, list.map((e) => e.rec));
-    list.forEach((entry, k) => {
-      texts[entry.at] = (aligned[k] ?? entry.rec.x ?? '').trim();
-      if (alignedOut) alignedOut[entry.at] = aligned[k] !== null;
-    });
-  }
-  return texts;
 }
 
 /** The string the model sees for one record: page title, heading, section text. */
@@ -184,7 +141,7 @@ function bail(lines: string[]): never {
   process.exit(1);
 }
 
-async function loadExtractor(): Promise<Extractor> {
+export async function loadExtractor(): Promise<Extractor> {
   if (!existsSync(join(MODEL_DIR, 'onnx', 'model_quantized.onnx'))) {
     bail([
       `the embedding model is not staged (${MODEL_DIR}).`,
@@ -264,7 +221,7 @@ async function main(): Promise<void> {
   const alignedCount = alignedFlags.filter(Boolean).length;
   process.stdout.write(
     `Corpus: ${index.length} records over ${new Set(index.map((r) => r.p)).size} pages ` +
-    `(${alignedCount} aligned to a full section, ${index.length - alignedCount} on the 200-char snippet).\n`,
+    `(${alignedCount} aligned to a full section, ${index.length - alignedCount} using the search snippet).\n`,
   );
 
   const corpusHash = corpusHashOf(sectionTexts);
@@ -305,6 +262,7 @@ async function main(): Promise<void> {
     dtype: 'q8',
     corpusHash,
     recordsHash,
+    binSha256: createHash('sha256').update(bin).digest('hex'),
     builtAt: new Date().toISOString(),
   };
   writeFileSync(OUT_JSON, `${JSON.stringify(meta, null, 2)}\n`, 'utf-8');
@@ -320,7 +278,7 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((err) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((err) => {
   console.error(`\nbuild-ask-vectors failed: ${(err as Error).message}`);
   process.exit(1);
 });

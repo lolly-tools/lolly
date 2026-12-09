@@ -216,6 +216,8 @@ export const LANES: Lane[] = [
     { name: 'Tests that read the docs', cmd: 'node scripts/fast-lane-tests.ts docs' },
     { name: 'Docs nav completeness', cmd: 'pnpm run check:docs-nav' },
     { name: 'Build the /info site', cmd: 'pnpm run build:info' },
+    { name: 'Ask vector alignment', cmd: 'LOLLY_ASK_INFO_DIR=shells/web/public/info node --test shells/web/src/lib/ask/vectors-staleness.test.ts', ci: 'node --test shells/web/src/lib/ask/vectors-staleness.test.ts' },
+    { name: 'Ask section ranks and answer passages', cmd: 'pnpm run check:ask-answers' },
     { name: 'Docs wording gate (sources and built pages)', cmd: 'node scripts/check-docs-vernacular.ts' },
   ] },
   { id: 'web-checks', workflow: 'fast-lanes.yml', job: 'web-checks', title: 'web lane checks', paths: FAST_LANE_PATHS, steps: [

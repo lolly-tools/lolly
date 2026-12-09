@@ -36,6 +36,11 @@ test('nested layout boundaries and intro records match the indexed section', () 
   assert.equal(renderDocSection(html, { ...rec, a: 'missing' }), null);
 });
 
+test('the final answer stops at page furniture', () => {
+  const html = '<main class="docs-content"><h2 id="examples">Examples</h2><p>Use a preview.</p><div class="docs-work-scope">Edition notice</div><details class="doc-section-moves">Old bookmarks</details></main>';
+  assert.equal(parse(renderDocSection(html, rec)!).body.textContent, 'Use a preview.');
+});
+
 test('audio and video keep local captions and posters with deliberate playback', () => {
   const doc = parse(renderDocSection(page('<video src="/info/media/demo.mp4" poster="/info/media/demo.jpg" autoplay loop><track kind="captions" src="/info/media/demo.vtt" srclang="en" default></video><audio src="/info/media/demo.opus" autoplay></audio>'), rec)!);
   for (const media of doc.querySelectorAll('audio, video')) {
