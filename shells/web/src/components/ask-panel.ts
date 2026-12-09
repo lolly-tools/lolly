@@ -153,16 +153,16 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
       <div class="ask-transcript" data-transcript aria-live="polite"></div>
       <div class="ask-agent"><button type="button" class="btn btn-link ask-agent-open" data-agent-open>${icon('aiSpark', { size: 16 })}<span>${t('Invite agent')}</span></button></div>
       <form class="ask-composer" data-composer>
-        <input type="text" class="field-input ask-input" data-input autocomplete="off"
+        <textarea rows="2" class="field-input ask-input" data-input autocomplete="off"
           aria-label="${esc(t('Your question'))}"
-          placeholder="${esc(t('How do I export a transparent PNG?'))}">
+          placeholder="${esc(t('How do I export a transparent PNG?'))}"></textarea>
         <button type="submit" class="ask-send" data-send>
           <span class="ask-send-mark" aria-hidden="true">${LOLLY_MARK_SVG}</span>
           <span class="ask-send-label">${t('Ask')}</span>
         </button>
       </form>`);
   const transcriptEl = root.querySelector<HTMLElement>('[data-transcript]')!;
-  const inputEl = root.querySelector<HTMLInputElement>('[data-input]')!;
+  const inputEl = root.querySelector<HTMLTextAreaElement>('[data-input]')!;
   const formEl = root.querySelector<HTMLFormElement>('[data-composer]')!;
   const owned = [transcriptEl, root.querySelector<HTMLElement>('.ask-agent')!, formEl];
 
@@ -311,7 +311,11 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     });
     for (const content of transcriptEl.querySelectorAll('.ask-section-content')) resize?.observe(content);
     wireExpanders();
-    transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    const latest = transcriptEl.querySelector('.ask-turn-user:nth-last-child(2)');
+    if (latest) {
+      const inset = parseFloat(window.getComputedStyle(transcriptEl).paddingTop) || 0;
+      transcriptEl.scrollTop += latest.getBoundingClientRect().top - transcriptEl.getBoundingClientRect().top - inset;
+    }
   };
   render();
 
@@ -333,9 +337,15 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
   };
   if (askSession().length) void offerConsent();
 
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    formEl.requestSubmit();
+  });
   formEl.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = inputEl.value;
+    if (busy || q.trim().length < MIN_LEN) return;
     inputEl.value = '';
     void ask(q);
   });

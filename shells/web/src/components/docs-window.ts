@@ -43,6 +43,7 @@ import {
 import { getHostRef } from '../lib/host-ref.ts';
 import { icon } from '../lib/icons.ts';
 import { safeHref } from '../utils.ts';
+import { mountModal, type ModalHandle } from './modal.ts';
 import type { AskPanel } from './ask-panel.ts';
 
 export const DOCS_WINDOW_STORAGE_KEY = 'lolly:docsWindow';
@@ -131,6 +132,7 @@ function setGlyph(el: HTMLElement, glyph: string): void {
 }
 
 let docWin: DockWindow | null = null;
+let readerDialog: ModalHandle<void> | null = null;
 let tocEl: HTMLElement | null = null;
 let backBtn: HTMLButtonElement | null = null;
 let fwdBtn: HTMLButtonElement | null = null;
@@ -156,7 +158,9 @@ function syncReaderChrome(): void {
   if (!docWin) return;
   const asking = currentTarget()?.kind === 'ask';
   docWin.el.classList.toggle('is-ask', asking);
-  docWin.el.setAttribute('aria-label', asking ? t('Ask Lolly') : tRaw('Documentation'));
+  const label = asking ? t('Ask Lolly') : tRaw('Documentation');
+  docWin.el.setAttribute('aria-label', label);
+  readerDialog?.el.setAttribute('aria-label', label);
   // A conversation has no address to share.
   if (copyBtn) copyBtn.hidden = asking;
   if (backBtn) backBtn.disabled = historyIndex <= 0;
@@ -169,6 +173,7 @@ function leaveAsk(): void {
 }
 
 function onReaderClosed(): void {
+  readerDialog?.close(undefined, { immediate: true });
   loadSeq++;
   leaveAsk();
   readingCleanup?.();
@@ -275,6 +280,7 @@ async function showAsk(seq: number, seed?: string): Promise<void> {
   let mounted: AskPanel;
   try {
     const mod = await docsWindowSeams.loadAskPanel();
+    if (!isDocsWindowOpen() || seq !== loadSeq) return;
     mounted = await mod.mountAskPanel(pane, getHostRef(), { seed });
   } catch {
     if (isDocsWindowOpen() && seq === loadSeq) renderStatus(tRaw('Could not open this. Please try again.'));
@@ -392,7 +398,13 @@ function ensureWindow(): DockWindow {
     closeLabel: () => t('Close documentation'),
     isMobile: () => docsWindowSeams.isMobile(),
     onMobileCollapse: expandToFullRoute,
-    onChrome: () => syncReaderChrome(),
+    onChrome: (mode) => {
+      if (mode === 'edge' && readerDialog) {
+        readerDialog.close(undefined, { immediate: true });
+        docWin?.head.querySelector<HTMLButtonElement>('[data-docs-act="dock"]')?.focus();
+      }
+      syncReaderChrome();
+    },
     onClosed: onReaderClosed,
   });
 
@@ -532,7 +544,20 @@ export function openAskWindow(question?: string): boolean {
   const q = question?.trim() || undefined;
   const showing = isDocsWindowOpen() && currentTarget()?.kind === 'ask' && askPanel;
   pushTarget(ASK_TARGET);
-  ensureWindow().reveal();
+  const frame = ensureWindow();
+  if (!readerDialog && !(frame.isOpen() && frame.mode() === 'edge')) {
+    readerDialog = mountModal('', {
+      className: 'ask-reader-dialog',
+      ariaLabel: t('Ask Lolly'),
+      swipeToDismiss: false,
+      onClose: () => {
+        const host = readerDialog?.el;
+        readerDialog = null;
+        if (host && frame.el.parentElement === host) frame.close();
+      },
+    });
+  }
+  frame.reveal(readerDialog?.el);
   if (showing) {
     if (q) showing.ask(q);
     else showing.focus();
