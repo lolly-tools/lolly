@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:50e313ab-3cdf-4012-86d6-70f85c00796c",
+  "serialNumber": "urn:uuid:20411faa-c0d2-4cd9-8ef0-48b96285c807",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T15:49:44.817Z",
+    "timestamp": "2026-12-09T10:37:53.009Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -11986,22 +11986,22 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/plist@1.10.4",
+      "bom-ref": "pkg:cargo/plist@1.10.5",
       "name": "plist",
-      "version": "1.10.4",
-      "purl": "pkg:cargo/plist@1.10.4",
+      "version": "1.10.5",
+      "purl": "pkg:cargo/plist@1.10.5",
       "scope": "required",
       "licenses": [
         {
           "license": {
-            "id": "MIT"
+            "name": "unknown"
           }
         }
       ],
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d86a77b7d9cdebd9643c180c158748db7d894b24a3935ed4b5843e698ae086eb"
+          "content": "cb7a42747bbcc4374e6922a15040dccacf720e4ce48a77e668f7116b9aa19a0a"
         }
       ],
       "properties": [
