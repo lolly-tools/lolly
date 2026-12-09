@@ -52,8 +52,9 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
       const clip = { x: Math.ceil(bounds.x), y: Math.ceil(bounds.y), width: Math.floor(bounds.width) - 1, height: Math.floor(bounds.height) - 1 };
       const corners = async () => {
         const image = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer();
-        return [[0, 0], [clip.width - 1, 0], [0, clip.height - 1], [clip.width - 1, clip.height - 1]]
-          .flatMap(([x, y]) => [...image.subarray((y * clip.width + x) * 3, (y * clip.width + x + 1) * 3)]);
+        const lastRow = (clip.height - 1) * clip.width;
+        const offsets = [0, clip.width - 1, lastRow, lastRow + clip.width - 1];
+        return offsets.flatMap(pixel => [...image.subarray(pixel * 3, pixel * 3 + 3)]);
       };
       const before = await corners();
       assert.deepEqual(await pixel(), [64, 96, 128]);
