@@ -343,8 +343,8 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
   max-width: 88%;
   padding: .42em 1.1em;
   border-radius: var(--radius-pill);
-  background: hsl(var(--card) / .8);
-  box-shadow: 0 1px 2px #00000012, inset 0 0 0 1px hsl(var(--border) / .5);
+  background: transparent;
+  box-shadow: none;
   color: hsl(var(--foreground));
   font-size: calc(clamp(15px, 2.1vh, 21px) * var(--a11y-fs));
   font-weight: 700;
@@ -588,16 +588,12 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
   --cf-cover-h: calc(min(calc(var(--ftile-h) - 6rem), 360px) * var(--a11y-fs));
   --cf-grip-h: 0px;             /* .featured-grip is display:none until the mobile block */
 }
-/* Covers read as floating cards here (the flush-strip framing is a Gallery-mode thing).
-   Sized shorter than the strip so they float uncut; the whole fan sits back in shade
-   (dimmed + a soft resting shadow) so the upright, fully-lit centre cover reads as the
-   selected one on light and dark alike - no hard ring needed. */
+/* Dim the side covers so the upright centre cover reads as selected. */
 .featured--coverflow .ftile-link {
   height: var(--cf-cover-h);
   border-radius: calc(var(--radius) * 1.5);
-  box-shadow: inset 0 1px .5px #fff1, inset 0 1px .5rem #fff1, 0 0.6rem 10px -0.6rem #0003;
+  box-shadow: none;
   filter: brightness(0.85);
-
 }
 /* The covers here are much smaller than the Gallery-mode filmstrip tiles, so the strip's
    generous art padding (tuned for the big hero tiles) eats a small cover alive. Pull the
@@ -606,11 +602,9 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
 .featured--coverflow .ftile-img {
   padding: clamp(6px, 1.4vh, 16px) clamp(6px, 1.4vw, 16px) var(--art-floor);
 }
-/* The picked cover is lit and lifted forward - a deeper, softer shadow does the "this is
-   selected" job the old outline did, but reads as real elevation rather than a border. */
 .featured--coverflow .ftile.is-centred .ftile-link {
   filter: none;
-  box-shadow:inset 0 0 1.5px  var(--ui-color-surface-raised), 0 .2rem 1rem -0.3rem color-mix(in oklab, var(--ui-color-selection-border) 50%, transparent);
+  box-shadow: none;
   /* Opaque. The picked cover is the nearest card, so it hides the covers behind it. As a
      30% veil its neighbours showed through both sides as blurred shapes beside its own
      picture. The colour is what that veil gave over the bare page, so the card keeps its
