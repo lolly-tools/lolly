@@ -84,3 +84,9 @@ html[data-native-view-tabs="ios"] .tool-stage[data-design-layout="compact"]:not(
   opacity: 0;
   pointer-events: none;
 }
+
+/* Hold the outgoing pixels through mount, then show the finished view at once. */
+html[data-native-view-tabs="mac"][data-native-browse-swap]::view-transition-old(root),
+html[data-native-view-tabs="mac"][data-native-browse-swap]::view-transition-new(root) {
+  animation-duration: 0s;
+}
