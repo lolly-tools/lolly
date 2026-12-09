@@ -5,7 +5,7 @@ description: "Operate the Lolly Claim tool (claim) using its declared inputs and
 
 # Claim
 
-Tool ID: `claim`. Tool version: `2.0.2`. Engine range: `^1.104.0`.
+Tool ID: `claim`. Tool version: `2.0.3`. Engine range: `^1.104.0`.
 
 Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device.
 

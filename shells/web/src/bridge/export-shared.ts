@@ -93,6 +93,9 @@ export interface ExportOpts {
    *  v1.324, `_spots=process`). A declared finish keeps its own plate. Unset keeps the
    *  named spot plates, so the default output is unchanged. */
   spotsAsProcess?: boolean;
+  /** A finish plate worked out from the artwork, for the Print PDF only (HostV1
+   *  v1.407, `_finish`). Unset writes no plate, so the default output is unchanged. */
+  finish?: import('@lolly-tools/core/host-v1').ArtworkFinish;
   thumbnail?: boolean;
   audio?: ExportAudio;
   /** Normalize the whole exported mix to a target integrated loudness, LKFS

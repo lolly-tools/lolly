@@ -71,8 +71,8 @@
       "convertedBy": "hi-im-vijay (rondocode-sing)",
       "converterLicence": "none-stated",
       "acceptRequired": true,
-      "note": "Supertone's OpenRAIL-M licence has use-based restrictions that bind anyone using the weights; its LICENSE.txt travels with the files. The rondocode-sing repository states no licence and no provenance for the phoneme, ContentVec and voice-generator files, and the two int8 Supertonic builds were made by rondocode's author. Hosting them was a deliberate choice made with that known.",
-      "offerLine": "Supertonic-3 is under OpenRAIL-M; the voices’ source states no licence."
+      "note": "Supertone's OpenRAIL-M licence has use-based restrictions that bind anyone using the weights; its LICENSE.txt travels with the files. The wav2vec2 vocabulary is under Apache-2.0. The rondocode-sing repository states no licence and no provenance for ContentVec (vec-768.onnx) and the three voice-generator checkpoints (gen_barbara.onnx, gen_kizuna.onnx, gen_rise.onnx), so those four checkpoints are gated by default (sing.provenance-gated) pending Apache-2.0, MIT or OpenRAIL-M replacements.",
+      "offerLine": "Supertonic-3 is under OpenRAIL-M and wav2vec2 is under Apache-2.0; the four unverified voice checkpoints whose source states no licence are gated by default."
     },
     "trustmark": {
       "licence": "MIT",

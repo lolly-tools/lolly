@@ -154,7 +154,7 @@
     },
     "singleInstance": {
       "type": "boolean",
-      "description": "The tool assumes it is the ONLY instance on the page - its template/hooks park a mutable handle on `window` and dispose the PREVIOUS instance when a new one mounts, and/or it holds a WebGL context (capped ~16 per tab), so N live copies cannot coexist. Set true for the WebGL / window-global tools (3D viewers, spatial-photo, synth, live viz). Multi-edit renders such a tool's cells as sequential still previews (rendered through the export path, so async loads land) instead of N live instances that would dispose each other; the single-tool view, URL mode and CLI are unaffected. Default false: an ordinary tool runs live in every multi-edit cell."
+      "description": "The tool assumes it is the ONLY instance on the page - its template/hooks park a mutable handle on `window` and dispose the PREVIOUS instance when a new one mounts, and/or it holds a WebGL context (capped ~16 per tab), so N live copies cannot coexist. Set true for the WebGL / window-global tools (3D viewers, flythrough, synth, live viz). Multi-edit renders such a tool's cells as sequential still previews (rendered through the export path, so async loads land) instead of N live instances that would dispose each other; the single-tool view, URL mode and CLI are unaffected. Default false: an ordinary tool runs live in every multi-edit cell."
     },
     "privacy": {
       "type": "string",

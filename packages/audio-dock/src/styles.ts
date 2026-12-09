@@ -85,9 +85,10 @@ export const DOCK_CSS = `
    space that GROWS to fill a tall window, then the music controls ANCHORED to the BOTTOM.
    In the default (auto-height) dock there is no slack, so the viz-space collapses to 0 and
    the controls sit directly under the header - no dangling empty area either way. */
-.audio-dock-face { position: relative; display: flex; flex-direction: column; }
+.audio-dock-face { position: relative; display: flex; flex-direction: column; pointer-events: none; }
+.audio-dock-mini, .audio-dock-head, .audio-dock-narrblock, .audio-dock-musicblock { pointer-events: auto; }
 .audio-dock-main { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-.audio-dock-vizspace { flex: 1 1 auto; min-height: 0; position: relative; }   /* the free/viz region (grows); positions the centred brand mark */
+.audio-dock-vizspace { flex: 1 1 auto; min-height: 0; position: relative; pointer-events: none; }   /* the free/viz region (grows); measured to place the centred brand mark */
 /* Windowed / fullscreen: the face fills the window height so the flex slack lands in the
    viz-space and the music controls pin to the bottom edge. */
 .audio-dock[data-windowed] .audio-dock-face,
@@ -480,21 +481,30 @@ html[data-a11y-contrast="high"] .audio-dock input[type="range"]::-moz-range-trac
 
 /* ── Brand silhouette over the viz (plans/147) ── the brand's MONO-REVERSE logo, painted
    under mix-blend-mode:difference so it reads over any preset colour while the effects
-   still play THROUGH it. No z-index → it sits above the canvas/scrim but BELOW the controls
-   face (opaque panels occlude it), so it fills the open viz area without covering controls.
-   Only for the music player (--dock-brandmark set by host.viz.brandMark), and only when the
-   viz is the star (fullscreen / immersive). Tap it to fade it away (data-brandmark-off). */
+   still play THROUGH it. Lives in a sibling stage outside .audio-dock-face so WebKit's
+   overflow-y:auto scroll layer never isolates the blend from the visualiser canvas, and
+   keeps z-index:auto so opaque control panels in .audio-dock-face naturally occlude it.
+   Tap it to fade it away (data-brandmark-off). */
+.audio-dock-brandmark-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--brandmark-top, 0px);
+  height: var(--brandmark-h, 100%);
+  pointer-events: none;
+}
 .audio-dock-brandmark {
   position: absolute; inset: 0; margin: auto;
-  /* ~1/3 of the AVAILABLE AREA (plans/147, Andy). A square box sized as a % of the dock:
+  /* ~1/3 of the AVAILABLE AREA (plans/147, Andy). A square box sized as a % of the stage:
      with background-size:contain, a WIDE horizontal logo fits to the box WIDTH (≈1/3 of the
      viz width) and a tall/square one to the box HEIGHT (≈1/3 of the viz height) - so each
-     orientation reads big without a per-orientation rule. Scales with the dock, so it's ⅓
-     of the fullscreen viewport or ⅓ of a resized draggable window alike. */
+     orientation reads big without a per-orientation rule. Scales with the dock, so it's 1/3
+     of the fullscreen viewport or 1/3 of a resized draggable window alike. */
   width: 34%; height: 34%;
   background: var(--dock-brandmark, none) center / contain no-repeat;
   background-color: transparent; border: 0; padding: 0; cursor: pointer;
-  mix-blend-mode: exclusion;
+  pointer-events: auto;
+  mix-blend-mode: difference;
   opacity: 1; transition: opacity .3s ease;
   display: none;
 }

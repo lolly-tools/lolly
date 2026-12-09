@@ -142,6 +142,8 @@ const MODE_ARGS: Record<ComposeModeV1, ReadonlySet<string>> = {
 
 export const COMPOSE_TOOL_DEF = {
   name: 'lolly_compose',
+  title: 'Compose slides from master',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     'Lay slides out from this design system\'s slide master: name an archetype per slide and its slot text (or `from` an inventory object), ' +
     'and get a Design document with the master\'s furniture, margins and bindings, ready for lolly_package and lolly_check. ' +

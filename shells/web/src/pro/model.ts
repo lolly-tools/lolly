@@ -249,6 +249,16 @@ export function cellInput(column: Column, row: BatchRow): InputSpec | null {
   return rowInputs(row).find(input => input.id === column.key) ?? null;
 }
 
+export function rowFieldRequired(toolId: string, input: Pick<InputSpec, 'id' | 'required'>): boolean {
+  return input.required === true || (toolId === 'qr-code' && input.id === 'url');
+}
+
+export function missingRowField(row: { toolId: string; values: Record<string, unknown> }, input: Pick<InputSpec, 'id' | 'required' | 'default'>): boolean {
+  if (!rowFieldRequired(row.toolId, input)) return false;
+  const value = Object.hasOwn(row.values, input.id) ? row.values[input.id] : input.default;
+  return value == null || (typeof value === 'string' && !value.trim()) || (Array.isArray(value) && !value.length);
+}
+
 /** Whether a specific cell can be edited inline (vs. read-only default). */
 export function isCellEditable(column: Column, row: BatchRow, { assetPicker = false }: CellOpts = {}): boolean {
   const input = cellInput(column, row);

@@ -13,6 +13,8 @@ Pick a tool and fill it in, or lay a page out freely on the Lolly Design canvas.
 - **[Using Lolly](/info/using.html)** - the canvas, the controls, saving, Projects and phone use.
 - **[Lolly Design](/info/design.html)** - the free canvas, for layouts no template covers: a poster, a deck, a motion piece.
 - **[Templates](/info/templates.html)** - start from a saved layout instead of a blank tool.
+- **[Content Matrix and Campaign Factory](/info/content-factory.html)** - scale one campaign table across channels, sizes, languages and colourways, review exceptions only, and schedule on the Content Calendar.
+- **[Lolly Batch and Lolly Multi-edit](/info/batch.html)** - render a spreadsheet of rows or edit up to eight saved designs side by side.
 - **[Text in Lolly Design](/info/text-composition.html)** - headings, flowing text and type that fits its box.
 - **[Lolly Chart](/info/chart.html)** - a pasted table drawn as a vector chart, a statistical plot, a 3-D scene or a cinematic flight.
 - **[Lolly 3D Studio](/info/3d-studio.html)** - SVG artwork and 3D models arranged, lit and rendered as one scene.
@@ -65,9 +67,10 @@ Record a clean take with a count-in and a level meter, or put yourself in front 
 <!--i:eti-users-->
 ## Collaborate
 
-Two people on two devices edit one design live, with no account and no server in the middle.
+Two people on two devices edit one design live, with no account and no server in the middle, or invite an AI assistant to draft and revise alongside you.
 
 - **[Working together](/info/collaborate.html)** - private collabs between devices, and work collabs through your organisation's Lolly Work.
+- **[Collaborating with agents](/info/collaborating-with-agents.html)** - use models and assistants you already own on your phone, browser, laptop or Lolly Work workspace while Lolly holds your design system steady.
 - **[Using Lolly](/info/using.html#sharing-your-work)** - a share link that carries the whole state, or one `.lolly` file.
 - **[Use Lolly at your organisation](/info/organisation.html)** - sign-in, team projects and managed settings, when your organisation runs Lolly Work.
 

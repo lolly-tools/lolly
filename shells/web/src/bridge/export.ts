@@ -36,12 +36,13 @@ import { subtreePaintsNothing } from './export-pdf-leaf.ts';
 import { canvasPicture, imageDims, imageForPdf } from './export-pdf-picture.ts';
 import { pageFitRegion } from './export-page-fit.ts';
 import { keepRootFrame, liveOrigin, type Origin } from './export-origin.ts';
-import { videoMimeCandidates, AUDIO_FRAME_HEADROOM, videoBitrate, videoFramePlan, bppForQuality, codecAdjustedBitrate, LIVE_BITS_PER_PIXEL } from './video-mime.ts';
+import { videoMimeCandidates, AUDIO_FRAME_HEADROOM, videoBitrate, codecAdjustedBitrate, LIVE_BITS_PER_PIXEL } from './video-mime.ts';
 import { bedDuckEnvelope, scheduleGainEvents } from './audio-envelope.ts';
 import type { ExportAudioMixIn } from './audio-envelope.ts';
+import { planVideoCapture } from './export-video-stream.ts';
 import { encodeMuxWebCodecs } from './video-encode-core.ts';
 import type { EncodeAudio, EncodePick } from './video-encode-core.ts';
-import { pickWebCodecsVideo, is10bitHdrCodec, pickWebCodecsAudio, HDR_VF_COLORSPACE } from './video-shared.ts';
+import { pickWebCodecsAudio, HDR_VF_COLORSPACE } from './video-shared.ts';
 import type { AudioPick } from './video-shared.ts';
 import { supportsWorkerVideoEncode, encodeVideoInWorker } from './video-encode.ts';
 import { canRecord } from './format-support.ts';
@@ -66,6 +67,7 @@ import { pureRotationDeg, buildCmykPaletteMap, applyTextTransform, drawSvgPathTo
 import { initPdfDocFeatures, paintDesignGroupPage, paintPdfElementWithCompositing, recordPdfHiddenText, hasInlinePdfText, withPdfMarkedContent } from './export-group-compositing.ts';
 import type { BrandPaletteEntry } from './export-pdf-vector.ts';
 import { applyPdfX } from './export-pdfx.ts';
+import { noteFinishPlates, writeArtworkFinish } from './export-finish.ts';
 import { printGeometryForSize, provenanceLabels, setPageBoxes, drawPrintMarks, finishPdfX as finishSharedPdfX, encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
 import type { LabelsRecord, PdfFinishSettings } from '@lolly-tools/node-shell/pdf-finishing';
 export { encryptPdfStrong } from '@lolly-tools/node-shell/pdf-finishing';
@@ -3441,7 +3443,8 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   const rgbBlob = await renderArtworkPdf(node, opts, geo);
   const rgbBytes = new Uint8Array(await rgbBlob.arrayBuffer());
 
-  const { PDFDocument, PDFName, PDFNumber, PDFDict } = await import('pdf-lib') as any;
+  const pdfLib = await import('pdf-lib') as any;
+  const { PDFDocument, PDFName, PDFNumber, PDFDict } = pdfLib;
   const pdfDoc = await PDFDocument.load(rgbBytes);
   const m = opts.meta;
   const creator = m?.software || 'Lolly';
@@ -3466,6 +3469,7 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
   const usedKeys = new Set<string>();   // brand palette keys actually hit during substitution
   const usedSpots = new Set<string>();  // spot names actually referenced by a content stream
   const usedGs = new Set<string>();     // overprint/knockout ExtGStates actually emitted
+  let paletteFinishNote: string[] = []; // "Name (kind)" for each palette finish plate written
   const changedForms: any[] = [];       // form XObjects (transparency groups) the swap rewrote
 
   for (const [, obj] of pdfDoc.context.enumerateIndirectObjects()) {
@@ -3543,15 +3547,11 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
     // opens Lolly reads the Info dict, not our export panel. Written here rather
     // than at the earlier setKeywords() because the exact used-spot set is only
     // known after the substitution pass.
-    const finishNote = [...paletteMap.values()]
+    paletteFinishNote = [...paletteMap.values()]
       .map(h => h.spot)
       .filter(s => s?.finish && usedSpots.has(s.name))
       .map(s => `${s!.name} (${s!.finish})`);
-    if (finishNote.length) {
-      const msg = `Finish plates emitted as overprinting named /Separation plates (100% K process fallback): ${[...new Set(finishNote)].join('; ')}`;
-      pdfDoc.setKeywords([...kw, msg]);
-      pdfxLog('info', `pdf: ${msg}`);
-    }
+    noteFinishPlates(pdfDoc, kw, paletteFinishNote, pdfxLog);
   }
 
   // Overprint / knockout graphics states referenced by the substituted content: wire
@@ -3588,6 +3588,11 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
       for (const [name, ref] of from.entries()) if (!to.get(name)) to.set(name, ref);
     }
   }
+
+  // A finish plate worked out from the artwork (opt-in, `_finish`). Written after the
+  // colour swap, so the swap never reads its content stream, and before the marks,
+  // so the marks stay the last thing on the page. No finish asked for runs none of this.
+  if (opts.finish) await writeArtworkFinish({ pdfDoc, pdfLib, finish: opts.finish, geo, rgbBytes, kw, paletteNotes: paletteFinishNote, log: pdfxLog });
 
   // Print finishing in DeviceCMYK, drawn after the colour swap so registration
   // marks land on every plate (1 1 1 1) and aren't re-mapped by the RGB→CMYK pass.
@@ -4565,31 +4570,6 @@ export const renderVideo = holdingPage(async (page: PageHold, node: Element, opt
     return recordStream(captureEl.captureStream(canvasFps), { durationMs, mimeType, audio, meta: opts.meta, width: captureEl.width, height: captureEl.height, fps: canvasFps });
   }
 
-  const reqFps     = opts.fps ?? 24;
-  const durationMs = (opts.duration ?? 5) * 1000;
-
-  // Phase 1 buffers every frame as an ImageBitmap before replay, so the frame count
-  // is the memory ceiling. It is resolved by videoFramePlan (video-mime.ts) rather
-  // than clamped in place: clamping in place normalised the frames against the
-  // SHORTENED count while the tool still mapped that fraction onto its full analysed
-  // span, so a 90 s narration exported as a 25 s video with its captions running 3x
-  // fast against a bed that stopped a third of the way in. The plan keeps length,
-  // frame rate and frame count in one place, raises the ceiling when there is audio
-  // to stay in step with, and lowers the frame rate before it ever drops the tail.
-  const plan       = videoFramePlan(durationMs / 1000, reqFps, maxVideoFrames(!!opts.audio?.url));
-  const fps        = plan.fps;
-  const frameMs    = 1000 / fps;
-  const frameCount = plan.frameCount;
-  if (fps !== reqFps) {
-    _host?.log?.('warn', `Video frame rate lowered to ${fps}fps to keep the whole ${(durationMs / 1000).toFixed(1)}s clip inside the frame buffer.`);
-    // ...and report it where a person will actually see it (host.log is console-only).
-    _exportNotice(`Exported at ${fps} fps (lowered from ${reqFps} to fit this length).`);
-  }
-  if (plan.truncated) {
-    const msg = `Video truncated to ${plan.clipSec.toFixed(1)}s of the requested ${(durationMs / 1000).toFixed(1)}s. The export is the start of the clip and stays in step with its audio.`;
-    _host?.log?.('warn', msg);
-    _exportNotice(msg);   // ClipPlan.truncated's contract: surface it visibly.
-  }
 
   // Phase 1: render all frames sequentially through the shared FrameSource.
   // Animation advances in real time between frames, so each captures a unique
@@ -4615,16 +4595,16 @@ export const renderVideo = holdingPage(async (page: PageHold, node: Element, opt
   // across machines (exactly like the stills HDR path). hdrActive additionally requires
   // the codec ladder to have landed a real 10-bit HDR codec, so a browser that cannot
   // encode one silently gets today's SDR bytes.
-  const baseBitrate = videoBitrate(targetW, targetH, fps, bppForQuality(opts.videoQuality ?? 'balanced'));
-  const hdrDesired = opts.hdr === true;
-  const pick = await pickWebCodecsVideo(preferred, targetW, targetH, fps, baseBitrate, opts.videoCodec, hdrDesired);
-  const hdrActive = hdrDesired && !!pick && is10bitHdrCodec(pick.codec);
-  // WP-2 Phase 2: prefer a TRUE 10-bit I420P10 source over Phase 1's 8-bit-sourced
-  // PQ RGBA when the runtime can build an I420P10 VideoFrame. Same brand boost + PQ
-  // math, but 10-bit through the encode, so the shadows the PQ transfer packs codes
-  // into stop banding. Falls back to Phase 1 (RGBA) where I420P10 isn't constructible.
-  const deep10 = hdrActive && supportsI420P10Frame();
-
+  const bed = opts.audio;
+  const { plan, streamingMux, pick, hdrActive, deep10, baseBitrate } = await planVideoCapture(
+    opts, preferred, targetW, targetH, maxVideoFrames(!!bed?.url),
+    (clipSec, rate) => renderMusicBed(bed!.url, clipSec, rate, {
+      fadeIn: bed!.fadeIn, fadeOut: bed!.fadeOut, volume: bed!.volume, start: bed!.start, clipSec,
+    }, bed!.mix),
+    supportsI420P10Frame, softSubs, msg => _host?.log?.('warn', msg), _exportNotice,
+  ).catch(err => { audio?.stop(); page.resume = source.dispose({ holdAnimations: true }); throw err; });
+  const { fps, frameCount } = plan;
+  const frameMs = 1000 / fps;
   const frames: Array<ImageBitmap | { data: BufferSource }> = [];
   try {
     for (let i = 0; i < frameCount; i++) {
@@ -4632,6 +4612,7 @@ export const renderVideo = holdingPage(async (page: PageHold, node: Element, opt
       // absolute seconds instead of guessing the span from its own metadata - the
       // guess is what let the caption clock disagree with the muxed audio.
       const cv = await source.frame(i / frameCount, plan.clipSec);
+      let captured: HTMLCanvasElement | { data: BufferSource } = cv;
       if (deep10) {
         // Phase 2 (true 10-bit): 8-bit sRGB canvas -> linear DeepFrame -> brand-
         // boosted rec2020-linear view -> full-precision PQ -> I420P10 YUV. Same boost
@@ -4641,23 +4622,30 @@ export const renderVideo = holdingPage(async (page: PageHold, node: Element, opt
         const c = cv.getContext('2d', { willReadFrequently: true });
         const id = c!.getImageData(0, 0, cv.width, cv.height);
         const view = hdrViewTransform(fromU8Srgb(id.data, cv.width, cv.height), { targets: hdrTargets(opts), ...hdrTune(opts) });
-        frames.push({ data: pqToI420P10(pqEncodeFrame(view)).data as BufferSource });
+        captured = { data: pqToI420P10(pqEncodeFrame(view)).data as BufferSource };
       } else if (hdrActive) {
         // Phase 1 fallback: PQ-transform the frame in place (engine hdrBoostToPQ via the
         // shared stills helper - same targets/tune), 8-bit-sourced PQ into an RGBA buffer.
         hdrCanvas(cv, opts);
         const c = cv.getContext('2d', { willReadFrequently: true });
-        frames.push({ data: c!.getImageData(0, 0, cv.width, cv.height).data });
-      } else {
-        frames.push(await createImageBitmap(cv));
+        captured = { data: c!.getImageData(0, 0, cv.width, cv.height).data };
       }
+      if (streamingMux) await streamingMux.frame(captured, i);
+      else frames.push('data' in captured ? captured : await createImageBitmap(cv));
       // Progress for a slow N-frame render (no-op when no listener is wired).
       opts.onProgress?.(i + 1, frameCount);
       // Cancel leaves by the same door a capture failure does: the catch stops the
       // audio track, the finally disposes the frame source.
       opts.signal?.throwIfAborted();
     }
+    if (streamingMux) {
+      const blob = await streamingMux.finalize();
+      audio?.stop();
+      return await withVideoMeta(blob, blob.type, opts.meta);
+    }
   } catch (err) {
+    await streamingMux?.abort();
+    for (const frame of frames) if (frame instanceof ImageBitmap) frame.close();
     audio?.stop();
     throw err;
   } finally {

@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -568,14 +560,6 @@
     {
       "id": "snippet::name",
       "text": "Snippet"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "Rumsligt foto"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Lägg in ett foto och flytta en kamera genom det: djupet läses av på din enhet, så en platt bild blir en scen med verklig parallax, atmosfär och fokus."
     },
     {
       "id": "stationery::name",

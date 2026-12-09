@@ -72,3 +72,28 @@ test('every non-default step has its CSS, and the grids only change when the att
   assert.match(css('assets.css'), /\.catalog\[data-card-size\] \.cat-grid \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, calc\(var\(--cat-card-min\) \* var\(--card-scale\)\)\), 1fr\)\); \}/);
   assert.match(css('projects.css'), /\.projects-grid\[data-card-size\]:not\(\.projects-list\) \{ grid-template-columns: repeat\(auto-fill, calc\(180px \* var\(--card-scale\)\)\); \}/);
 });
+
+test('viewOptionsButtonHtml stamps view-options-btn and optional has-active, and favouritesViewSection renders unified strip toggle', () => {
+  const host = document.createElement('div');
+  host.innerHTML = VO.viewOptionsButtonHtml('cat-viewopts-btn', { hasActive: true, expanded: true });
+  const btn = host.querySelector<HTMLButtonElement>('button')!;
+  assert.equal(btn.classList.contains('filter-fab'), true);
+  assert.equal(btn.classList.contains('view-options-btn'), true);
+  assert.equal(btn.classList.contains('cat-viewopts-btn'), true);
+  assert.equal(btn.classList.contains('has-active'), true);
+
+  host.innerHTML = VO.favouritesViewSection('coverflow', { show: false, hidden: true, toggleClass: 'cat-favstrip-toggle' });
+  const sec = host.querySelector<HTMLElement>('.filter-pop-sort')!;
+  assert.equal(sec.hidden, true);
+  const check = sec.querySelector<HTMLInputElement>('[data-favstrip-toggle]')!;
+  assert.equal(check.checked, false);
+  assert.equal(check.classList.contains('cat-favstrip-toggle'), true);
+
+  localStorage.clear();
+  assert.equal(VO.readFavStripOn('tools'), true);
+  VO.writeFavStripOn('tools', false);
+  assert.equal(VO.readFavStripOn('tools'), false);
+  assert.equal(VO.readFavStripOn('utilities'), true);
+  VO.writeFavStripOn('tools', true);
+  assert.equal(VO.readFavStripOn('tools'), true);
+});

@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -568,14 +560,6 @@
     {
       "id": "snippet::name",
       "text": "Snippet"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "Prostorová fotka"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Vlož jednu fotku a projeď jí kamerou: hloubka se počítá přímo v zařízení, takže se z ploché fotky stane scéna se skutečnou paralaxou, atmosférou a zaostřením."
     },
     {
       "id": "stationery::name",

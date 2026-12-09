@@ -10,9 +10,9 @@
     "lastname": "Herrera",
     "awardtopic": "The 2026 Innovation Award",
     "awarddate": "2026-05-09",
-    "presenter": "Ingrid Sorensen",
-    "presenterTitle": "Chair of the Jury",
-    "company": "Northwind Institute",
+    "presenter": "",
+    "presenterTitle": "",
+    "company": "",
     "brandLogo": true,
     "serial": "",
     "style": "modern",
@@ -55,5 +55,6 @@
       },
       "kind": "retired"
     }
-  ]
+  ],
+  "galleryCover": true
 }

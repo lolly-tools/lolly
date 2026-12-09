@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-lolly",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Official Lolly n8n nodes for Campaign Bill of Materials, Variant Matrix triage, RFC-5545 schedules, Lolly Work durable renders, governed deliveries, and signed webhooks.",
   "license": "MPL-2.0",
   "type": "module",

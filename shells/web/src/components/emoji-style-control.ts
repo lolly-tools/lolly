@@ -34,6 +34,8 @@ import { mountEmojiCredits } from './emoji-credits.ts';
 import { mountEmojiPackCreate } from './emoji-pack-create.ts';
 import { mountEmojiPackImport, mountEmojiPackExport } from './emoji-pack-import.ts';
 import { mountEmojiFallbacks } from './emoji-fallbacks.ts';
+import { mountVisualEmojiSetPicker } from './emoji-set-visual-picker.ts';
+import { readEmojiSetSpecimens, type EmojiSpecimenAssetHost } from '../lib/emoji-specimen.ts';
 import { helpTip, wireHelpTips, unwireHelpTips, linkHelpDescriptions } from './help-tip.ts';
 
 /** The five characters the specimen row shows. Kept as escapes so this file carries no literal emoji. */
@@ -93,6 +95,8 @@ export interface EmojiStyleControlOpts {
    *  same listing) passes them so one mount makes one catalog query, and so the
    *  control is usable the moment it is on screen rather than a tick later. */
   sets?: readonly EmojiSetInfoV1[];
+  /** Baked three-character specimens per `id@version` for the visual picker in Settings. */
+  setSpecimens?: ReadonlyMap<string, Readonly<Record<string, string>>>;
   palette?: readonly EmojiPaletteEntry[];
   /** The tighter density the design inspector column uses: an inline label beside
    *  a small select, rather than an eyebrow stacked over a full-size one. */
@@ -162,7 +166,10 @@ function setLabel(info: EmojiSetInfoV1): string {
 export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleControlOpts): EmojiStyleControl {
   let value = opts.value;
   let sets: readonly EmojiSetInfoV1[] = opts.sets ?? [];
+  let setSpecimens: ReadonlyMap<string, Readonly<Record<string, string>>> = opts.setSpecimens ?? new Map();
   let palette: readonly EmojiPaletteEntry[] = opts.palette ?? [];
+  let pickerOpen = false;
+  let destroyVisualPicker: (() => void) | null = null;
   let destroyed = false;
   // Bumped on every render, so a specimen that arrives after the next choice is dropped.
   let gen = 0;
@@ -183,6 +190,7 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
   function focusKey(): string | null {
     const active = document.activeElement as HTMLElement | null;
     if (!active || !el.contains(active)) return null;
+    if (active.hasAttribute('data-emoji-set-trigger') || active.hasAttribute('data-emoji-set-option')) return '[data-emoji-set-trigger]';
     if (active.hasAttribute('data-emoji-set')) return '[data-emoji-set]';
     if (active.hasAttribute('data-emoji-protect')) return '[data-emoji-protect]';
     const fx = active.getAttribute('data-emoji-fx');
@@ -241,13 +249,15 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
   }
   function render(focus?: string): void {
     if (destroyed) return;
+    destroyVisualPicker?.();
+    destroyVisualPicker = null;
     rememberDisclosures();
     const mine = ++gen;
     const keyboard = focus ?? focusKey();
     const setKey = setKeyOf(value);
     const fxId = fxIdOf(value);
     const protect = protectOf(value);
-    const absent = setKey && !sets.some(info => `${info.pin.id}@${info.pin.pin.version}` === setKey);
+    const absent = Boolean(setKey && !sets.some(info => `${info.pin.id}@${info.pin.pin.version}` === setKey));
     const options = [
       ...(absent ? [`<option value="${escapeText(setKey)}" selected>${escapeText(setKey)} (${t('Unavailable')})</option>`] : []),
       `<option value=""${setKey ? '' : ' selected'}>${escapeText(t('Choose an emoji set'))}</option>`,
@@ -296,10 +306,12 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
     const shareAlikeNote = adaptation
       ? `<div class="help-tip-host emoji-style-adaptation" data-emoji-sa-note><span>${t('Artwork licence')}</span>${adaptation.button}${adaptation.pop}</div>`
       : '';
+    const visualSetPicker = opts.mode === 'preference';
     el.innerHTML = `
       <div class="${rowClass} help-tip-host">
         <span class="field-label fc-row-help-label"><span>${t('Emoji set')}</span>${setHelp.button}</span>
-        <select class="${selectClass}" data-emoji-set aria-label="${escapeText(t('Emoji set'))}">${options}</select>
+        <select class="${selectClass}${visualSetPicker ? ' emoji-set-native-sync' : ''}" data-emoji-set aria-label="${escapeText(t('Emoji set'))}"${visualSetPicker ? ' hidden tabindex="-1" aria-hidden="true"' : ''}>${options}</select>
+        ${visualSetPicker ? '<div class="emoji-set-visual-slot" data-emoji-set-visual-slot></div>' : ''}
         ${setHelp.pop}
       </div>
       ${specimenRow}
@@ -313,6 +325,26 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
       ` : ''}
       ${opts.host.emoji?.install ? `<span class="help-tip-host emoji-style-import-label" data-emoji-import-help><span>${t('Import emoji set')}</span>${importHelp.button}${importHelp.pop}</span>` : ''}
     `;
+    if (visualSetPicker) {
+      const slot = el.querySelector<HTMLElement>('[data-emoji-set-visual-slot]');
+      if (slot) {
+        destroyVisualPicker = mountVisualEmojiSetPicker(slot, {
+          host: opts.host,
+          sets,
+          selectedKey: setKey,
+          absent,
+          open: pickerOpen,
+          specimens: setSpecimens,
+          licenceLabel: licenceName,
+          isCurrent: () => !destroyed && mine === gen,
+          onToggle: (nextOpen) => { pickerOpen = nextOpen; },
+          onPick: (nextKey) => {
+            pickerOpen = false;
+            emit(nextKey, fxIdOf(value), protectOf(value), '[data-emoji-set-trigger]');
+          },
+        });
+      }
+    }
     if (opts.mode === 'document' && isStyle(value)) {
       mountEmojiFallbacks(el, value, sets, next => { value = next; opts.onChange(next); render(); });
     }
@@ -433,15 +465,25 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
   // honest answer: there are no sets on this device. A caller that already read
   // both skips this entirely.
   if (!opts.sets) void (async () => {
-    const [listed, colours] = await Promise.all([
+    const [listed, colours, loadedSpecimens] = await Promise.all([
       opts.host.emoji ? opts.host.emoji.sets().catch(() => [] as EmojiSetInfoV1[]) : Promise.resolve([] as EmojiSetInfoV1[]),
       opts.mode === 'document' && opts.host.tokens
         ? opts.host.tokens.colors().catch(() => []).then(list => list.map(swatch => ({ id: swatch.ref, hex: swatch.value })))
         : Promise.resolve([] as EmojiPaletteEntry[]),
+      opts.mode === 'preference' && !opts.setSpecimens
+        ? readEmojiSetSpecimens(opts.host as EmojiSpecimenAssetHost)
+        : Promise.resolve(null),
     ]);
     if (destroyed) return;
     sets = listed;
     palette = colours;
+    if (loadedSpecimens) setSpecimens = loadedSpecimens;
+    render();
+  })();
+  else if (opts.mode === 'preference' && !opts.setSpecimens) void (async () => {
+    const loadedSpecimens = await readEmojiSetSpecimens(opts.host as EmojiSpecimenAssetHost);
+    if (destroyed || !loadedSpecimens.size) return;
+    setSpecimens = loadedSpecimens;
     render();
   })();
 
@@ -453,6 +495,8 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
     destroy(): void {
       rememberDisclosures();
       destroyed = true;
+      destroyVisualPicker?.();
+      destroyVisualPicker = null;
       unwireHelpTips(el);
       el.removeEventListener('change', onInput);
       el.removeEventListener('click', onClick);

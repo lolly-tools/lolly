@@ -1,0 +1,20 @@
+{
+  "id": "brand-starter",
+  "name": "Quick evaluation",
+  "category": "Brand",
+  "description": "Three headline criteria with clear progress bars.",
+  "galleryCover": true,
+  "values": {
+    "heading": "Platform evaluation",
+    "subheading": "",
+    "overall": true,
+    "criteria": {
+      "columns": ["Criterion", "Score", "Evidence"],
+      "rows": [
+        ["Open standards", "0.9", "Full vector, print and motion support."],
+        ["Team adoption", "0.8", "Ready from browser, desktop and CLI."],
+        ["Governance", "0.85", "Content Credentials built in."]
+      ]
+    }
+  }
+}

@@ -62,6 +62,13 @@
   .convert-field select, .convert-field input[type="number"] { width: 100%; min-height: 44px; padding: 8px 12px; color: hsl(var(--foreground)); background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: var(--radius-sm); font: inherit; }
   .convert-field input[type="range"] { width: 100%; min-height: 28px; accent-color: hsl(var(--primary)); }
   .convert-field input[type="color"] { width: 64px; height: 44px; }
+  .convert-field textarea { width: 100%; min-height: 88px; padding: 8px 12px; color: hsl(var(--foreground)); background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: var(--radius-sm); font: inherit; resize: vertical; }
+  .convert-check { display: flex; align-items: center; gap: 10px; min-height: 28px; margin: 12px 0; font-size: var(--fs-md); font-weight: 500; }
+  .convert-check input { width: 18px; height: 18px; accent-color: hsl(var(--primary)); }
+  .convert-font-details { margin: 16px 0 0; font-size: var(--fs-sm); line-height: 1.5; }
+  .convert-font-details div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+  .convert-font-details dt { color: hsl(var(--muted-foreground)); }
+  .convert-font-details dd { margin: 0; overflow-wrap: anywhere; }
   .convert-field small { color: hsl(var(--muted-foreground)); font-size: var(--fs-sm); line-height: 1.5; font-weight: 400; }
   .convert-advanced { border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); padding: 14px 0; margin: 18px 0; }
   .convert-view summary { cursor: pointer; min-height: 28px; font-size: var(--fs-md); line-height: 1.6; }

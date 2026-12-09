@@ -210,3 +210,28 @@ test('one theme still shows the strip; a port with no context shows only the The
     assert.ok(bare.themeRow());
   } finally { bare.destroy(); }
 });
+
+test('tapping a theme option in a scrolled inspector keeps scrollTop across delayed theme and audit repaints', async () => {
+  const theme = themePort();
+  const h = mount(theme.port);
+  const scroll = h.el.querySelector<HTMLElement>('.fc-insp-scroll')!;
+  theme.hooks.changed = () => {
+    setTimeout(() => { h.sync(); }, 25);
+  };
+  // Simulate iOS WebKit resetting scrollTop whenever innerHTML shrinks content mid-rebuild.
+  const rawDesc = Object.getOwnPropertyDescriptor(dom.window.Element.prototype, 'innerHTML')!;
+  Object.defineProperty(scroll, 'innerHTML', {
+    configurable: true,
+    get() { return rawDesc.get!.call(this); },
+    set(v: string) { rawDesc.set!.call(this, v); scroll.scrollTop = 0; },
+  });
+  try {
+    scroll.scrollTop = 172;
+    const darkBtn = [...h.themeRow()!.querySelectorAll<HTMLButtonElement>('.fc-seg-btn')][1]!;
+    darkBtn.click();
+    assert.equal(document.activeElement, document.body);
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(scroll.scrollTop, 172, 'scrollTop survives both delayed theme repaint and mounted audit repaint');
+    assert.equal(h.strip()!.dataset.tokenContextScope, 'document');
+  } finally { h.destroy(); }
+});

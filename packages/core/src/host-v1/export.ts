@@ -176,6 +176,26 @@ export type ExportFormat =
   | 'ogg'
   | 'flac';
 
+
+/** Which print finish an artwork-derived plate is for (v1.407). */
+export type ArtworkFinishKind = 'foil' | 'spot-uv' | 'emboss' | 'deboss' | 'soft-touch';
+
+/** Which part of the artwork an artwork-derived finish plate covers (v1.407). */
+export type ArtworkFinishSource = 'whole' | 'light' | 'dark' | 'colour';
+
+/**
+ * A finish plate derived from the rendered artwork (v1.407). `from` picks the
+ * pixels: the whole artwork, its light areas, its dark areas or one colour.
+ * `threshold` is 0..100: a lightness for `light` and `dark`, a colour distance
+ * for `colour`. `color` is a `#rrggbb` value, read only when `from` is `colour`.
+ */
+export interface ArtworkFinish {
+  kind: ArtworkFinishKind;
+  from: ArtworkFinishSource;
+  threshold: number;
+  color?: string;
+}
+
 /** The faces actually emitted by one vector export. */
 export interface ExportTextReport {
   textReport: 1;
@@ -296,6 +316,16 @@ export interface ExportOpts {
    * carries are the only trace.
    */
   spotsAsProcess?: boolean;
+
+  /**
+   * A finish plate worked out from the rendered artwork, for the Print PDF.
+   * The artwork prints unchanged and the plate goes on top as an overprinting
+   * named /Separation with a 100% K process alternate, the same plate a
+   * design-system swatch declared as a finish gets. Optional/additive (v1.407):
+   * pdf-cmyk only, and every other format ignores the option. Unset writes nothing,
+   * so existing output is unchanged. The `_finish` URL param carries the request.
+   */
+  finish?: ArtworkFinish;
 
   /**
    * Hint: this export is a low-fidelity thumbnail/preview, not the deliverable.

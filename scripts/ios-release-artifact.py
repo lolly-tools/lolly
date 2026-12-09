@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_BYTES = 2 * 1024**3
 MAX_FILES = 100000
 ARCHIVE = "Lolly.xcarchive"
-CLI_VERSION = "2.12.1"
+CLI_VERSION = "2.12.6"
+APPROVED_PROFILES = ("lolly-start", "lolly-demo")
 APP_GROUP = "group.tools.lolly.mobile"
 APPROVED_ENTITLEMENTS = {"com.apple.security.application-groups": [APP_GROUP]}
 APPROVED_EXTENSIONS = {
@@ -224,16 +225,24 @@ def inspect_archive(archive, expected):
     }
 
 
+def active_release_profile():
+    profile = os.environ.get("LOLLY_PROFILE") or "lolly-start"
+    require(profile in APPROVED_PROFILES, "An approved release profile is required.")
+    return profile
+
+
 def validate_receipt(receipt, args):
+    expected_profile = active_release_profile()
     require(receipt.get("kind") == "lolly-ios-unsigned-archive" and receipt.get("version") == 1, "The archive receipt is invalid.")
     require(re.fullmatch(r"[a-f0-9]{40}", args.source) and receipt.get("source") == args.source, "The archive source differs.")
     require(re.fullmatch(r"[0-9]+", args.run_id) and re.fullmatch(r"[0-9]+", args.run_attempt) and receipt.get("runId") == args.run_id and receipt.get("runAttempt") == args.run_attempt, "The archive workflow run differs.")
-    require(receipt.get("target") == "tauri-mobile" and receipt.get("profile") == "lolly-start" and receipt.get("tauriCli") == CLI_VERSION, "The archive target, profile or CLI differs.")
+    require(receipt.get("target") == "tauri-mobile" and receipt.get("profile") == expected_profile and receipt.get("tauriCli") == CLI_VERSION, "The archive target, profile or CLI differs.")
     require(receipt.get("application") == public_configuration(), "The archive application configuration differs.")
 
 
 def prepare(args):
     require(not any(value for key, value in os.environ.items() if re.search(r"^(IOS_DIST_|IOS_(?:[A-Z]+_)?APP_STORE_PROFILE$|ASC_|APPLE_API_|TAURI_SIGNING_|LOLLY_CATALOG_SIGNING_KEY$)", key)), "Compilation must not receive release credentials.")
+    expected_profile = active_release_profile()
     cli = json.loads((ROOT / "shells/tauri-mobile/node_modules/@tauri-apps/cli/package.json").read_text())
     require(cli["version"] == CLI_VERSION, "The installed Tauri CLI differs from the qualified version.")
     expected = public_configuration()
@@ -251,7 +260,7 @@ def prepare(args):
     with tarfile.open(archive_tar, "w") as output:
         output.add(args.archive, arcname=ARCHIVE)
     receipt = {"kind": "lolly-ios-unsigned-archive", "version": 1, "source": args.source,
-               "runId": args.run_id, "runAttempt": args.run_attempt, "target": "tauri-mobile", "profile": "lolly-start",
+               "runId": args.run_id, "runAttempt": args.run_attempt, "target": "tauri-mobile", "profile": expected_profile,
                "tauriCli": CLI_VERSION, "application": expected, "contents": contents,
                "archiveSha256": file_digest(archive_tar), "frontendReceiptSha256": file_digest(args.frontend / "release-frontend.sig.json"),
                "xcode": run(["/usr/bin/xcodebuild", "-version"], True).decode().strip()}

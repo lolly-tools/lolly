@@ -105,14 +105,14 @@ export interface MountedDesignFindingInput {
   id: string;
   severity: 'warn' | 'info' | 'error';
   path: string;
-  evidence: { name: string; reason?: string; ratio?: string; minimum?: string; family?: string };
+  evidence: { name: string; reason?: string; ratio?: string; minimum?: string; family?: string; other?: string; edge?: string; px?: string; pair?: string; spacing?: string; stroke?: string };
   message: string;
   layerId: string;
 }
 
 /** The English text the app shows for a mounted-audit finding (design-audit-copy.ts). */
 export function mountedFindingMessage(finding: MountedDesignFindingInput): string {
-  const { name, reason, ratio, minimum, family } = finding.evidence;
+  const { name, reason, ratio, minimum, family, other, px, pair, spacing } = finding.evidence;
   switch (finding.id) {
     case 'design.text.overflow':
       return `Text in “${name}” is clipped at the current size.`;
@@ -127,6 +127,14 @@ export function mountedFindingMessage(finding: MountedDesignFindingInput): strin
       return `“${name}” has ${ratio ?? ''}:1 contrast; this text needs at least ${minimum ?? ''}:1.`;
     case 'design.font.unembeddable':
       return `Font coverage could not be verified for “${name}” in ${family ?? ''}. Add or choose a font that covers this text before exporting; a system fallback can change on another device.`;
+    case 'design.type.ink-misaligned':
+      return `“${name}” and “${other ?? ''}” share a box edge but their letters do not line up (${px ?? ''} px).`;
+    case 'design.type.pair-gap':
+      return spacing === 'loose'
+        ? `In “${name}”, “${pair ?? ''}” sits further apart than the rest of the line.`
+        : `In “${name}”, “${pair ?? ''}” sits closer together than the rest of the line.`;
+    case 'design.type.small-size':
+      return `“${name}” is hard to read at thumbnail size.`;
     default:
       return finding.message;
   }

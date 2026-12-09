@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareGalleryTools, isPackOwnedTool, matchesGalleryFilter, type SortableGalleryTool } from './gallery-filter.ts';
+import { compareGalleryTools, galleryPillsHtml, gallerySortKeys, isPackOwnedTool, matchesGalleryFilter, normalizeGallerySort, type SortableGalleryTool } from './gallery-filter.ts';
 
 interface FixtureTool extends SortableGalleryTool {
   fmt?: string;
@@ -84,4 +84,17 @@ test('explicit sorts and category filters are unaffected by pack-first default o
   assert.deepEqual(visible.map(t => t.id), ['alpha-community']);
   assert.equal(isPackOwnedTool(tools[0]!), true);
   assert.equal(isPackOwnedTool(tools[1]!), false);
+});
+
+test('normalizeGallerySort migrates legacy za/name-desc to az+asc and omits category in Utilities view', () => {
+  assert.deepEqual(gallerySortKeys(false), ['custom', 'recent', 'az', 'format', 'category']);
+  assert.deepEqual(gallerySortKeys(true), ['custom', 'recent', 'az', 'format']);
+  assert.deepEqual(normalizeGallerySort('za', null, false), { sortKey: 'az', sortDir: 'asc', migrated: true });
+  assert.deepEqual(normalizeGallerySort('name-desc', 'desc', false), { sortKey: 'az', sortDir: 'asc', migrated: true });
+  assert.deepEqual(normalizeGallerySort('category', 'desc', true), { sortKey: 'recent', sortDir: 'desc', migrated: true });
+  assert.deepEqual(normalizeGallerySort('custom', 'desc', false), { sortKey: 'custom', sortDir: 'desc', migrated: false });
+  assert.deepEqual(normalizeGallerySort(null, null, true, 'custom'), { sortKey: 'custom', sortDir: 'desc', migrated: false });
+  const html = galleryPillsHtml({ activeCat: 'all', favCat: '__fav__', query: '', total: 20, favCount: 3, categories: [] });
+  assert.match(html, /data-cat="all"[\s\S]*?>All<span class="ct">20<\/span>/);
+  assert.doesNotMatch(html, /data-cat="utility"/);
 });

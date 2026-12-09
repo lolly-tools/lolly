@@ -80,9 +80,12 @@ test('pro/index.ts seeds the grid from seedToolId without clobbering an opened s
   // …and it fills the first EMPTY row, appending one only when there is none.
   assert.match(PRO, /state\.rows\.find\(r => !r\.toolId\)/,
     'seedTool must reuse the first empty row before appending one');
-  // A seeded grid must not also pop the empty-row template search over the top.
-  assert.match(PRO, /if \(!seededTool && !opts\.seedRefs\?\.length && !opts\.sessionSlot\) openFirstTemplateSearch\(\)/,
-    'the template search is the fallback only when nothing was deep-linked');
+  // Neither a seeded grid nor cold arrival auto-pops openFirstTemplateSearch() at mount;
+  // cold arrival focuses the inline Choose template cell only when nothing was deep-linked.
+  assert.doesNotMatch(PRO, /openFirstTemplateSearch\(\)/,
+    'mount must not auto-pop openFirstTemplateSearch() on seeded or cold arrival');
+  assert.match(PRO, /if \(!seededTool && !opts\.seedRefs\?\.length && !opts\.sessionSlot\) focusFirstTemplateCell\(\)/,
+    'cold arrival focuses the first template cell only when nothing was deep-linked');
 });
 
 test('the gate matches what /batch will actually admit', () => {

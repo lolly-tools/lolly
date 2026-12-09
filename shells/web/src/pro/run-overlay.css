@@ -85,6 +85,31 @@
 /* ── Progress shell (shared with the docked #pro-progress; see pro.css) ── */
 .pro-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
 .pro-progress-msg { color: hsl(var(--muted-foreground)); font-size: calc(0.9rem * var(--a11y-fs)); margin: 0; }
+.pro-progress-eta { margin-left: 0.45rem; font-size: var(--fs-xs); font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
+.pro-log-jump {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid hsl(var(--destructive) / 0.35);
+  border-radius: var(--radius-xs);
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive-text));
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pro-log-jump:hover {
+  background: hsl(var(--destructive) / 0.18);
+  border-color: hsl(var(--destructive));
+}
+.pro-timechart-details > summary.pro-tc-head {
+  cursor: pointer;
+  user-select: none;
+}
+.pro-timechart-details[open] > summary.pro-tc-head {
+  margin-bottom: 0.55rem;
+}
+.pro-timechart-details:not([open]) > summary.pro-tc-head {
+  margin-bottom: 0.1rem;
+}
 
 /* ── Progress bar - a real fill that advances as items finish (complements the head count). */
 .pro-progress-track {

@@ -114,6 +114,8 @@ const FILE_ARG = {
 
 export const UNPACK_TOOL_DEF = {
   name: 'lolly_unpack',
+  title: 'Unpack brand document',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     `Take a PDF, PDF-compatible .ai, or SVG apart (${FILE_SIZE_NOTE}) into an unpack-report-v1 report: ` +
     'vector marks (returned as embedded image/svg+xml resources) with kind, fills and print colour sources, ' +

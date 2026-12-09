@@ -65,7 +65,10 @@ export function positionEditorPopover(menu: HTMLElement, anchor: HTMLElement, st
     : stage.getBoundingClientRect();
   const actions = anchor.closest('.design-compact-actions');
   const viewport = window.visualViewport;
-  const visibleTop = Math.max(sr.top, viewport?.offsetTop ?? 0);
+  const topbarBottom = actions
+    ? (stage.querySelector<HTMLElement>('.design-topbar')?.getBoundingClientRect().bottom ?? 0)
+    : 0;
+  const visibleTop = Math.max(sr.top, viewport?.offsetTop ?? 0, topbarBottom);
   const visibleBottom = Math.min(sr.top + sr.height, (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight));
   // The room ends at the phone layout's bottom bar wherever the menu was opened from, so
   // a menu from the top bar scrolls above the bar instead of running under the bar.

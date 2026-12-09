@@ -95,7 +95,10 @@ export function projectsDropHooks(o: ProjectsDropContext): DropChooserHooks {
 export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): () => void {
   holdEarlyDrops(viewEl);
   let router: Promise<typeof import('../lib/drop-router.ts')> | undefined;
+  let folderDropsAbort: AbortController | undefined;
   return () => {
+    folderDropsAbort?.abort();
+    folderDropsAbort = wireFolderTileFileDrops(viewEl, o);
     router ??= import('../lib/drop-router.ts');
     void router.then(({ attachDropRouter }) => {
       if (!o.mounted()) return;
@@ -105,4 +108,110 @@ export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): (
       } });
     });
   };
+}
+
+/**
+ * External OS files dropped directly onto a local folder tile, rail chip, breadcrumb or
+ * writable shared project tile file straight into that target folder without opening a
+ * modal chooser. `.lolly` files still bubble to attachDropRouter so its session intake runs.
+ */
+export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContext): AbortController {
+  const ac = new AbortController();
+  const { signal } = ac;
+  const isExternalFileDrag = (dt: DataTransfer | null | undefined): boolean =>
+    Boolean(dt?.types?.includes('Files') && !dt.types.some(type => type === 'application/x-lolly-local-items' || type.startsWith('text/lolly-')));
+
+  const ingestLocalFolderDrop = async (folderId: string | null, rawFiles: readonly File[]): Promise<void> => {
+    const [{ storeUserUpload }, { expandArchiveFiles, isIgnoredUploadName }] = await Promise.all([
+      import('./picker.ts'),
+      import('../lib/archive-ingest.ts'),
+    ]);
+    const files = (await expandArchiveFiles([...rawFiles])).filter(f => !isIgnoredUploadName(f.name));
+    let added = 0;
+    for (const file of files) {
+      try {
+        const stored = await storeUserUpload(o.host, file, { sourceHint: 'drop' });
+        if (folderId) await o.addToFolder(folderId, stored.id);
+        added++;
+      } catch (error) {
+        const message = (error as { code?: unknown }).code ? (error as Error).message : tRaw('Upload failed: {message}', { message: (error as Error).message });
+        announce(message, { assertive: true });
+      }
+    }
+    if (added) announce(added === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n: added }));
+    if (o.mounted()) await o.refresh();
+  };
+
+  const ingestSharedProjectDrop = async (projectId: string, folderId: string | null, rawFiles: readonly File[]): Promise<boolean> => {
+    if (!(await import('../org/index.ts')).orgConfig()?.sharing?.projectFiles) return false;
+    const [{ uploadTeamFile, teamFileMessage }, { moveTeamFolderItem }, { expandArchiveFiles, isIgnoredUploadName }] = await Promise.all([
+      import('../org/team-files.ts'),
+      import('../org/team-folders.ts'),
+      import('../lib/archive-ingest.ts'),
+    ]);
+    const files = (await expandArchiveFiles([...rawFiles])).filter(f => !isIgnoredUploadName(f.name));
+    let added = 0;
+    for (const file of files) {
+      try {
+        const stored = await uploadTeamFile(projectId, file, file.name);
+        if (folderId) await moveTeamFolderItem(projectId, folderId, 'file', stored.id);
+        added++;
+      } catch (error) {
+        announce(teamFileMessage(error, 'upload'), { assertive: true });
+      }
+    }
+    if (added) announce(added === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n: added }));
+    if (o.mounted()) await o.refresh();
+    return true;
+  };
+
+  for (const el of root.querySelectorAll<HTMLElement>('.folder-tile[data-kind="folder"][data-ref], [data-drop-folder], .projects-crumbs [data-open-folder-nav]')) {
+    const rawDest = el.dataset.ref ?? el.dataset.dropFolder ?? el.dataset.openFolderNav ?? '';
+    if (rawDest === '__templates__') continue;
+    const destId = rawDest === '' || rawDest === '__root__' || rawDest === '__uncategorised__' ? null : rawDest;
+    if (!destId && el.matches('.folder-tile')) continue;
+    el.addEventListener('dragover', (e) => {
+      if (!isExternalFileDrag(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      el.classList.add('is-drop');
+    }, { signal });
+    el.addEventListener('dragleave', (e) => {
+      if (!(e.relatedTarget && el.contains(e.relatedTarget as Node))) el.classList.remove('is-drop');
+    }, { signal });
+    el.addEventListener('drop', (e) => {
+      el.classList.remove('is-drop');
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (!isExternalFileDrag(e.dataTransfer) || !files.length || files.some(isLolly)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void ingestLocalFolderDrop(destId, files);
+    }, { signal });
+  }
+
+  for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile[data-kind="team-project"][data-team-writable="true"][data-ref]')) {
+    const projectId = tile.dataset.ref!;
+    const href = tile.querySelector<HTMLAnchorElement>('a.tile-primary')?.getAttribute('href') ?? '';
+    const subFolder = new URLSearchParams(href.split('?')[1] ?? '').get('folder') || null;
+    tile.addEventListener('dragover', (e) => {
+      if (!isExternalFileDrag(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      tile.classList.add('is-drop');
+    }, { signal });
+    tile.addEventListener('dragleave', (e) => {
+      if (!(e.relatedTarget && tile.contains(e.relatedTarget as Node))) tile.classList.remove('is-drop');
+    }, { signal });
+    tile.addEventListener('drop', (e) => {
+      tile.classList.remove('is-drop');
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (!isExternalFileDrag(e.dataTransfer) || !files.length || files.some(isLolly)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void ingestSharedProjectDrop(projectId, subFolder, files);
+    }, { signal });
+  }
+  return ac;
 }

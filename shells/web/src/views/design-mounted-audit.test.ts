@@ -54,7 +54,7 @@ function mounted(
 test('mounted Design audit passes a fitting, high-contrast, resolvable text run', async () => {
   const { canvas, report } = mounted();
   const audit = await auditMountedDesign(canvas, report, { resolveFont: async () => true });
-  assert.deepEqual(audit.checked, { overflow: 1, contrast: 1, fonts: 1 });
+  assert.deepEqual(audit.checked, { overflow: 1, contrast: 1, fonts: 1, inkAlignment: 0, pairGaps: 0, smallSize: 0 });
   assert.equal(audit.manualContrastReview, 0);
   assert.deepEqual(audit.findings, []);
 });

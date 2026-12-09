@@ -17,8 +17,6 @@
   "frame::name": "額縁",
   "signature::name": "署名",
   "signature::description": "指、スタイラス、マウスでサインするだけで、透明背景のきれいな署名が得られます - SVGまたはPNG形式。スキャナーも、紙を撮影する手間も必要ありません。",
-  "spatial-photo::name": "空間写真",
-  "spatial-photo::description": "1枚の写真を読み込むと、その中をカメラが移動していきます - 奥行きはデバイス上で解析されるので、平面の写真が本物のパララックス、空気感、フォーカスを持つ1つのシーンに変わります。",
   "stationery::name": "ステーショナリー",
   "synth::name": "シンセ",
   "icon::description": "ファビコンとアプリアイコンを作成します - マルチサイズの.ico、PNG、SVG、またはアプリキット一式を1つのZIPファイルとして書き出せます。",

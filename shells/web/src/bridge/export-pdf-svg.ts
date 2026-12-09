@@ -28,7 +28,7 @@
  *   weight, so a keyword such as bold counts. A group's bounds take in the text the
  *   PDF actually sets, which its own font can make wider than the browser's box.
  *
- * What stays a picture (scanSvg): an SVG holding a filter, a mask, a pattern, a
+ * What stays a picture (scanSvg): an SVG holding a filter, a mask, an unsupported pattern, a
  * textPath, a foreignObject, text in a clip path or a gradient that spreads by reflect
  * or repeat. An element with a CSS filter, a CSS mask, a basic-shape clip-path, a
  * perspective transform or a plus-lighter or plus-darker blend does the same, as does
@@ -48,7 +48,7 @@ import { physicalTextAnchor } from './text-svg.ts';
 import { inlineSvgFromImg } from './export-svg-walker.ts';
 import { PDF_BLEND_MODES, type PdfDoc, type ShadingFill } from './export-pdf-doc.ts';
 import {
-  IDENT, emitSubpaths, firstLen, invert, isIdentity, len, lengthScale, mapBox, mul, parseCssTransform, shapeSubpaths,
+  IDENT, emitSubpaths, firstLen, invert, isIdentity, len, lengthScale, mapBox, mul, parseCssTransform, parseTransform, shapeSubpaths,
   subpathsBox, transformOf, translate, unionBox, viewBoxMatrix, viewBoxOf, type Box, type Mat, type SubPath, type Viewport,
 } from './export-pdf-svg-geom.ts';
 import { StyleScope, findById, parsePaint, resolveGradient, type Paint, type ShadingSpec } from './export-pdf-svg-style.ts';
@@ -81,7 +81,22 @@ const MARKABLE = new Set(['path', 'line', 'polyline', 'polygon']);
 const SKIP = new Set(['defs', 'clipPath', 'mask', 'linearGradient', 'radialGradient', 'symbol', 'pattern', 'filter',
   'title', 'desc', 'metadata', 'style', 'script', 'marker', 'view', 'foreignObject', 'animate', 'animateMotion', 'animateTransform', 'set']);
 /** Elements whose presence alone makes the SVG a picture. */
-const PICTURE_ONLY = 'filter, mask, pattern, textPath, foreignObject';
+const PICTURE_ONLY = 'filter, mask, textPath, foreignObject';
+
+function vectorTile(pattern: Element): boolean {
+  if (pattern.getAttribute('patternUnits') !== 'userSpaceOnUse' ||
+      (pattern.getAttribute('patternContentUnits') ?? 'userSpaceOnUse') !== 'userSpaceOnUse' ||
+      pattern.hasAttribute('viewBox') || pattern.hasAttribute('href') ||
+      pattern.hasAttributeNS('http://www.w3.org/1999/xlink', 'href') ||
+      !['width', 'height'].every(k => Number.isFinite(Number(pattern.getAttribute(k))) && Number(pattern.getAttribute(k)) > 0) ||
+      !['x', 'y'].every(k => Number.isFinite(Number(pattern.getAttribute(k))))) return false;
+  return [...pattern.children].every(child => {
+    if (!SHAPES.has(child.localName)) return false;
+    const style = getComputedStyle(child);
+    return ![style.fill, style.stroke, style.markerStart, style.markerMid, style.markerEnd].some(value => value?.includes('url(')) &&
+      ![...child.attributes].some(attr => attr.value.includes('%'));
+  });
+}
 
 /** What the painter needs to know about an SVG before drawing any part. */
 export interface SvgScan {
@@ -93,10 +108,9 @@ export interface SvgScan {
 
 /**
  * Look through the SVG, the root included, for what the painter cannot draw and for
- * blend modes. The check is by presence, as the previous painter's was, so a
- * definition nothing uses still counts.
+ * blend modes. Simple shape patterns can be emitted as PDF tiling patterns.
  */
-export function scanSvg(svgEl: Element): SvgScan {
+export function scanSvg(svgEl: Element, root = svgEl): SvgScan {
   const unsupported = svgEl.querySelector(PICTURE_ONLY);
   if (unsupported) return { reason: `<${unsupported.localName}>`, blends: false };
   for (const g of svgEl.querySelectorAll('linearGradient, radialGradient')) {
@@ -104,10 +118,20 @@ export function scanSvg(svgEl: Element): SvgScan {
     if (spread && spread !== 'pad') return { reason: `spreadMethod ${spread}`, blends: false };
   }
   if (svgEl.querySelector('clipPath text')) return { reason: 'text in a clip path', blends: false };
+  const pats = root.querySelectorAll('pattern');
   let blends = false;
   for (const el of [svgEl, ...svgEl.querySelectorAll('*')]) {
     if (el.namespaceURI !== SVG_NS) continue;
     const s = getComputedStyle(el);
+    if (pats.length) {
+      for (const prop of ['fill', 'stroke'] as const) {
+        const value = s[prop];
+        if (!value?.includes('url(')) continue;
+        const paint = parsePaint(value);
+        const ref = paint.kind === 'url' && findById(root, paint.id);
+        if (ref && ref.localName === 'pattern' && (prop !== 'fill' || !SHAPES.has(el.localName) || !vectorTile(ref))) return { reason: 'a pattern', blends };
+      }
+    }
     if (s.filter && s.filter !== 'none') return { reason: `a CSS filter (${s.filter})`, blends };
     const mask = s.maskImage || s.getPropertyValue('-webkit-mask-image') || 'none';
     if (mask !== 'none') return { reason: 'a CSS mask', blends };
@@ -125,6 +149,35 @@ export function scanSvg(svgEl: Element): SvgScan {
     }
   }
   return { reason: null, blends };
+}
+
+/** A filtered layer can be captured on its own when the other layers do not supply its backdrop. */
+function pictureLayers(root: Element, reason: string): Map<Element, string> | null {
+  if (!['<filter>', '<mask>', 'a pattern', 'a CSS mask'].includes(reason) && !reason.startsWith('a CSS filter')) return null;
+  if ([root, ...root.querySelectorAll('*')].some(el => getComputedStyle(el).mixBlendMode !== 'normal')) return null;
+  if (root.querySelector('use, marker, clipPath text, [spreadMethod]:not([spreadMethod="pad"]), [in^="Background"], [in2^="Background"]')) return null;
+  const style = getComputedStyle(root);
+  if (style.opacity !== '1' || style.filter !== 'none' || style.maskImage !== 'none' || style.clipPath !== 'none' || style.overflow === 'visible') return null;
+  const layers = [...root.children].filter(child => !SKIP.has(child.localName) || child.localName === 'foreignObject');
+  if (layers.length < 2) return null;
+  const pictures = new Map<Element, string>();
+  for (const child of layers) {
+    const scan = scanSvg(child, root);
+    if (child.localName === 'foreignObject' || scan.reason) pictures.set(child, scan.reason ?? 'foreignObject');
+  }
+  return pictures.size && pictures.size < layers.length ? pictures : null;
+}
+
+/** Keep defs, style and sibling positions so references and structural selectors still resolve. */
+function layerSvg(root: Element, layer: Element): Element {
+  const clone = root.cloneNode(true) as Element;
+  for (let i = 0; i < root.children.length; i++) {
+    const child = root.children[i]!;
+    if (child !== layer && (!SKIP.has(child.localName) || child.localName === 'foreignObject')) {
+      (clone.children[i] as SVGElement).style.setProperty('display', 'none', 'important');
+    }
+  }
+  return clone;
 }
 
 /**
@@ -189,6 +242,7 @@ interface Ctx {
   depth: number;
   /** Markers being drawn, so a marker that marks its own content stops there. */
   markers: Set<Element>;
+  tiles: Map<Element, string>;
   /** The shape whose markers are being drawn: what context-fill and context-stroke paint with. */
   context: Element | null;
   /** That shape's user space to page points and its viewport, for a gradient it lends. */
@@ -223,7 +277,8 @@ function note(ctx: Ctx, msg: string): void {
 export async function paintSvgToPdf(pdf: PdfDoc, svgEl: Element, region: Box, opts: SvgPaintOptions = {}, parentCtm: Mat = IDENT): Promise<void> {
   if (!(region.w > 0) || !(region.h > 0)) return;
   const scan = scanSvg(svgEl);
-  if (scan.reason && opts.rasterize) { await paintPicture(pdf, svgEl, region, opts, parentCtm, scan.reason); return; }
+  const layers = scan.reason && opts.rasterize ? pictureLayers(svgEl, scan.reason) : null;
+  if (scan.reason && opts.rasterize && !layers) { await paintPicture(pdf, svgEl, region, opts, parentCtm, scan.reason); return; }
   const scope = new StyleScope();
   const own = { w: (svgEl as SVGSVGElement).clientWidth || svgEl.getBoundingClientRect().width || region.w, h: (svgEl as SVGSVGElement).clientHeight || svgEl.getBoundingClientRect().height || region.h };
   const vb = viewBoxOf(svgEl) ?? { x: 0, y: 0, w: own.w, h: own.h };
@@ -234,7 +289,7 @@ export async function paintSvgToPdf(pdf: PdfDoc, svgEl: Element, region: Box, op
   const ctx: Ctx = {
     pdf, root: svgEl, scope, opts, vp: { w: vb.w, h: vb.h }, ctm: mul(parentCtm, m),
     hostScale: lengthScale(parentCtm) * (region.w / own.w),
-    groups: typeof pdf.beginGroup === 'function', walked: 0, depth: 0, markers: new Set(), context: null,
+    groups: typeof pdf.beginGroup === 'function', walked: 0, depth: 0, markers: new Set(), tiles: new Map(), context: null,
     contextCtm: null, contextVp: null, drawn: [],
   };
   // The walker fades an <img>, or an <svg> of a few shapes, by setting an alpha around
@@ -251,7 +306,18 @@ export async function paintSvgToPdf(pdf: PdfDoc, svgEl: Element, region: Box, op
     try {
       if (scope.raw(svgEl, 'overflow') !== 'visible') { pdf.rect(region.x, region.y, region.w, region.h, null); pdf.clip(); pdf.discardPath(); }
       setMatrix(pdf, m);
-      await drawChildren(svgEl, ctx, fold);
+      if (!layers) await drawChildren(svgEl, ctx, fold);
+      else {
+        for (const child of svgEl.children) {
+          const reason = layers.get(child);
+          if (!reason) { await visit(child, ctx, fold); continue; }
+          pdf.saveGraphicsState();
+          try {
+            setMatrix(pdf, invert(m)!);
+            await paintPicture(pdf, layerSvg(svgEl, child), region, opts, parentCtm, reason);
+          } finally { pdf.restoreGraphicsState(); }
+        }
+      }
     } finally { pdf.restoreGraphicsState(); }
   };
   if (!group) { await draw(outer); return; }
@@ -781,20 +847,39 @@ async function drawShape(el: Element, subs: SubPath[], ctx: Ctx, alpha: number):
   const named = s.get(el, 'paint-order').split(/\s+/).filter(p => passes.includes(p));
   const order = [...named, ...passes.filter(p => !named.includes(p))];
   for (const pass of order) {
-    if (pass === 'fill') fillShape(el, subs, ctx, alpha);
+    if (pass === 'fill') await fillShape(el, subs, ctx, alpha);
     else if (pass === 'stroke') strokeShape(el, subs, ctx, alpha);
     else if (MARKABLE.has(el.localName)) await drawMarkers(el, ctx, alpha);
   }
 }
 
-function fillShape(el: Element, subs: SubPath[], ctx: Ctx, alpha: number): void {
+async function fillShape(el: Element, subs: SubPath[], ctx: Ctx, alpha: number): Promise<void> {
   if (el.localName === 'line') return;
   const s = ctx.scope;
-  const paint = paintFor(el, 'fill', subs, ctx);
-  if (!paint) return;
   const evenOdd = s.get(el, 'fill-rule') === 'evenodd';
   const base = clamp01(s.num(el, 'fill-opacity', 1)) * alpha;
   const { pdf } = ctx;
+  const value = parsePaint(paintValue(el, 'fill', ctx));
+  const pattern = value.kind === 'url' && findById(ctx.root, value.id);
+  if (pattern && pattern.localName === 'pattern' && vectorTile(pattern)) {
+    const width = Number(pattern.getAttribute('width')), height = Number(pattern.getAttribute('height'));
+    let tile = ctx.tiles.get(pattern);
+    if (!tile) {
+      pdf.beginGroup();
+      try { await drawChildren(pattern, { ...ctx, ctm: IDENT, drawn: [] }, 1); }
+      finally { tile = pdf.endGroup([0, 0, width, height]); }
+      ctx.tiles.set(pattern, tile);
+    }
+    const m = mul(parseTransform(pattern.getAttribute('patternTransform')) ?? IDENT,
+      translate(Number(pattern.getAttribute('x')), Number(pattern.getAttribute('y'))));
+    withAlpha(ctx, base, () => {
+      emitSubpaths(pdf, subs);
+      pdf.fillTile(tile, width, height, new pdf.Matrix(m.a, m.b, m.c, m.d, m.e, m.f), evenOdd);
+    });
+    return;
+  }
+  const paint = paintFor(el, 'fill', subs, ctx);
+  if (!paint) return;
   withAlpha(ctx, base * paint.alpha, () => {
     const fill = 'rgb' in paint ? undefined : shadingFill(ctx, paint);
     if ('rgb' in paint) pdf.setFillColor(paint.rgb[0], paint.rgb[1], paint.rgb[2]);

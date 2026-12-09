@@ -141,7 +141,7 @@ function serveDist(): Promise<Served> {
 
 // Reserved params we set ourselves on the export URL. Cleared from the inbound query
 // first so the export dims/format/password win over anything the saved session encoded.
-const EXPORT_URL_RESERVED = ['_keepinlinedc2pa', 'format', 'export', 'copy', 'width', 'w', 'height', 'h', 'unit', 'dpi', 'password', 'bleed', 'marks', 'imprint', 'durable', 'profile', 'c2pa', 'preview', 'options', 'fps', 'seconds', 'wait', 'codec', 'vq', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', '_spots', '_text'];
+const EXPORT_URL_RESERVED = ['_keepinlinedc2pa', 'format', 'export', 'copy', 'width', 'w', 'height', 'h', 'unit', 'dpi', 'password', 'bleed', 'marks', 'imprint', 'durable', 'profile', 'c2pa', 'preview', 'options', 'fps', 'seconds', 'wait', 'codec', 'vq', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', '_spots', '_finish', '_text'];
 
 export function exportUrl(base: string, toolId: string, query: string, fmt: string, dims: RenderDims): string {
   const p = new URLSearchParams(query);
@@ -176,6 +176,8 @@ export function exportUrl(base: string, toolId: string, query: string, fmt: stri
   if (dims.pressProfile) p.set('profile', dims.pressProfile);    // URL 'profile' = CMYK press condition
   // Spot inks as process for the CMYK formats: opt-in, so only the request travels.
   if (dims.spotsAsProcess) p.set('_spots', 'process');
+  // A finish plate from the artwork, for the Print PDF: opt-in, so only the request travels.
+  if (dims.finish) p.set('_finish', dims.finish);
   // Vector text mode (`--text=outline` / `--text=live`, plan 383): forwarded as `_text`
   // so both tiers honour the caller's choice for SVG, PDF, PDF (CMYK) and EMF.
   if (dims.text) p.set('_text', dims.text);
@@ -389,6 +391,9 @@ export interface RenderDims extends ProductionBrowserOptions {
   /** Print every declared spot ink as its process build in the CMYK formats, forwarded
    *  as `_spots=process`. Absent or false writes nothing, so the spot plates stay. */
   spotsAsProcess?: boolean;
+  /** A finish plate worked out from the artwork, as its `_finish` value (for example
+   *  `foil:dark:50`). The caller checks the value first. Absent writes nothing. */
+  finish?: string;
   /** Vector text mode (`outline` or `live`), forwarded as `_text=` (plan 383).
    *  Absent keeps each format's default (outline for SVG, embed for PDF, live for EMF). */
   text?: 'outline' | 'live';
@@ -640,7 +645,7 @@ async function renderViaChromiumShell(
           const report = readTextReportMessage(message.text());
           if (report) dims.onTextReport?.(report);
           const line = sessionExportNote(message.type(), message.text());
-          if (line && (PICTURE_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
+          if (line && (QUALITY_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
         });
         waiting = await waitForExport(page, format);
         const downloadP = waiting.result;
@@ -1163,12 +1168,15 @@ async function exportOpenedSession(
  */
 export function sessionExportNote(type: string, text: string): string | null {
   if (type === 'info' && text.startsWith(FILL_NOTE)) return text.slice('[info] '.length, '[info] '.length + 2000).trimEnd();
-  if (type !== 'warning' || !(text.startsWith('[warn] pptx: ') || PICTURE_NOTES.some((note) => text.startsWith(note)))) return null;
+  if (type !== 'warning' || !(text.startsWith('[warn] pptx: ') || QUALITY_NOTES.some((note) => text.startsWith(note)))) return null;
   return text.slice('[warn] '.length, '[warn] '.length + 2000).trimEnd();
 }
 
-/** What a PDF, EMF, EPS or WMF tells the person when it drew text as pictures (export-pdf-text-picture.ts). */
-const PICTURE_NOTES = ['pdf', 'emf', 'eps', 'wmf'].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`);
+/** Warnings that describe a visible change to the exported file. */
+const QUALITY_NOTES = [
+  ...['pdf', 'emf', 'eps', 'wmf'].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`),
+  '[warn] Video frame rate lowered to ', '[warn] Video truncated to ',
+];
 
 /** What an export tells the person when fallback fonts drew some of its text (font-fill.ts). */
 const FILL_NOTE = '[info] fonts: ';

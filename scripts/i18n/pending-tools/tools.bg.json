@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -564,14 +556,6 @@
     {
       "id": "snippet::name",
       "text": "Кодов откъс"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "Пространствена снимка"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Пусни една снимка и премести камера през нея: дълбочината се изчислява на устройството ти, така че плоска снимка се превръща в сцена с истински паралакс, атмосфера и фокус."
     },
     {
       "id": "stationery::name",

@@ -108,9 +108,12 @@ export function startOrgWorkspaceSocial(opts: StartOrgWorkspaceSocialOptions): (
       );
     },
     openInvitePeople: (inviteOpts) => {
-      if (inviteOpts?.saveLocalFirst && typeof document !== 'undefined') {
-        const shareBtn = document.querySelector<HTMLElement>('[data-action="share"]');
-        if (shareBtn) { shareBtn.click(); return; }
+      if (typeof document !== 'undefined') {
+        const inTeamSession = typeof location !== 'undefined' && location.hash.startsWith('#/team/');
+        if (inviteOpts?.saveLocalFirst || inTeamSession) {
+          const shareBtn = document.querySelector<HTMLElement>('[data-action="share"]');
+          if (shareBtn) { shareBtn.click(); return; }
+        }
       }
       const projId = inviteOpts?.projectId ?? currentProjectIdFromHash();
       if (projId && typeof location !== 'undefined') {
@@ -118,7 +121,25 @@ export function startOrgWorkspaceSocial(opts: StartOrgWorkspaceSocialOptions): (
         return;
       }
       if (getSessionSource() && typeof location !== 'undefined') {
+        const focusSharedSection = (): boolean => {
+          if (typeof document === 'undefined') return false;
+          const sharedSec = document.querySelector<HTMLElement>('.projects-shared');
+          if (!sharedSec) return false;
+          sharedSec.scrollIntoView({ block: 'start' });
+          const firstAction = sharedSec.querySelector<HTMLElement>(
+            'a.tile-primary, [data-browse-team], [data-new-team-project], button',
+          );
+          firstAction?.focus({ preventScroll: true });
+          return true;
+        };
+        if (location.hash === '#/p' || location.hash.startsWith('#/p?')) {
+          if (!focusSharedSection()) {
+            document.querySelector<HTMLElement>('[data-new-team-project]')?.focus();
+          }
+          return;
+        }
         location.hash = '#/p';
+        setTimeout(() => { focusSharedSection(); }, 80);
       }
     },
     openAgentSheet: (agentOpts?: OpenAgentSheetOptions) => {

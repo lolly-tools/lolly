@@ -369,7 +369,9 @@ writeFileSync(
       homepage: 'https://lolly.tools/info/cli.html',
       bugs: 'https://github.com/lolly-tools/lolly/issues',
       type: 'module',
-      bin: { lolly: './bin/lolly.js', 'lolly-tui': './bin/lolly-tui.js' },
+      // No leading "./": npm 11 calls such a bin path invalid at publish and removes
+      // the entry, which would publish a package that installs no command.
+      bin: { lolly: 'bin/lolly.js', 'lolly-tui': 'bin/lolly-tui.js' },
       engines: { node: NODE_ENGINES },
       files: ['bin', 'dist', 'wasm', 'README.md', 'LICENSE'],
       dependencies,
