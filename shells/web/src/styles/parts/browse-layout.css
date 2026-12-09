@@ -246,7 +246,6 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-resume-link:hover { text-decoration: underline; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-resume-link:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-cap > .badge { display: none; }
 /* The starting-point chip keeps its place at the row's end, before "+ New". */

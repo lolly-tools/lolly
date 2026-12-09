@@ -560,6 +560,14 @@ export function mountFeaturedRow(
     flow.paint();
   }
   const coverScrollLeft = (el: HTMLElement): number => flow?.target(el) ?? 0;
+  let hoveredCover: HTMLElement | null = null;
+  function setHoveredCover(cover: HTMLElement | null): void {
+    if (cover === hoveredCover) return;
+    hoveredCover?.classList.remove('is-hovered');
+    cover?.classList.add('is-hovered');
+    hoveredCover = cover;
+  }
+
   const coverAtClientX = (x: number): HTMLElement | null => flow?.atClientX(x) ?? null;
   function writeCoverflow(): void {
     viewport.scrollLeft = cfMotion.position;
@@ -591,6 +599,7 @@ export function mountFeaturedRow(
     if (announce) announceArmed = true;
     clearTimeout(queueResumeT);
     if (!cfMoving) {
+      setHoveredCover(null);
       cfMoving = true;
       section.classList.add('is-moving');
     }
@@ -722,6 +731,7 @@ export function mountFeaturedRow(
       layoutCoverflow();
       return;
     }
+    setHoveredCover(null);
     flow?.destroy();
     flow = null;
     // Where the strip is within one set of tiles, so a re-measure keeps the view put.
@@ -879,6 +889,7 @@ export function mountFeaturedRow(
   // way the grab lights up the backdrop (see .is-grabbing). ──
   viewport.addEventListener('pointerdown', (e) => {
     if (dragging || !e.isPrimary) return;
+    setHoveredCover(null);
     if (e.pointerType !== 'touch' && e.button !== 0 && e.button !== 1) return;
     // A press on the ⋯ menu button or an example dot is neither a pan nor a tile open - 
     // leave it to its own click handling (the consumer's actions menu / the dot branch of
@@ -934,7 +945,15 @@ export function mountFeaturedRow(
   // is a default action of the mousedown on this native scroller - so cancel it here.
   viewport.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }, { signal });
 
+  viewport.addEventListener('pointerleave', () => setHoveredCover(null), { signal });
   viewport.addEventListener('pointermove', (e) => {
+    // A projected cover can yield the track as the event target. Match the click lookup.
+    if (coverflow && !dragging && !cfMoving && !e.buttons && e.pointerType !== 'touch') {
+      const cover = coverAtClientX(e.clientX);
+      const bounds = cover?.getBoundingClientRect();
+      setHoveredCover(bounds && e.clientX >= bounds.left && e.clientX < bounds.right
+        && e.clientY >= bounds.top && e.clientY < bounds.bottom ? cover : null);
+    }
     // Gallery touch never drags via JS (native scroller owns it), so `dragging` is
     // false and this returns. Mouse/pen (and Cover Flow touch): horizontal drag.
     if (!dragging || e.pointerId !== dragPointerId) return;
