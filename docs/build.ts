@@ -4,6 +4,7 @@
 // Run: node docs/build.ts            build the /info pages once
 //      node docs/build.ts --watch    rebuild on every change under docs/ (used by dev:web)
 // Output: shells/web/public/info/
+import { DOCS_FOOTER_MARKER } from '../shells/web/src/lib/ask/chunks.ts';
 import { movedSectionLinks } from './section-moves.ts';
 import { readRegistry } from './navigation.ts';
 import { expandVersionTokens, readVersionFacts } from './version-tokens.ts';
@@ -7266,11 +7267,12 @@ async function build() {
 
     for (const page of pages) {
       const srcPath = resolvePageSrc(page, lang);
+      const registered = DOCS_REGISTRY.pages.find(p => p.slug === page.slug);
+      const scope = registered ? workApplicability(registered) : '';
       let md: string;
       try {
         md = readFileSync(srcPath, 'utf-8');
-        const registered = DOCS_REGISTRY.pages.find(p => p.slug === page.slug);
-        if (registered) md = workApplicability(registered) + publicWorkMarkdown(md, registered, DOCS_REGISTRY);
+        if (registered) md = publicWorkMarkdown(md, registered, DOCS_REGISTRY);
       } catch {
         if (lang === 'en') console.warn(`⚠  Skipping ${page.slug}: ${srcPath} not found`);
         continue;
@@ -7290,7 +7292,8 @@ async function build() {
       }
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
       const moved = srcPath === resolvePageSrc(page, 'en') ? movedSectionLinks(page.slug, slug => localeHref(lang,slug)) : '';
-      const html    = doorizeLinks(wrapPage(lang, page, content + moved, ogSlugs, md));
+      const scopeNote = scope ? `<div class="docs-work-scope">${mdToHtml(scope)}</div>` : '';
+      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md));
       auditLinks(localeHref('en', page.slug), lang, html);
       const outFile = page.slug === 'index' ? 'index.html' : `${pathSlug(page.slug)}.html`;
       if (outFile.includes('/')) mkdirSync(dirname(resolve(localeOutDir, outFile)), { recursive: true });
@@ -7323,7 +7326,8 @@ async function build() {
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`
           : DOCS_LICENSE_MD;
-        const twin = `${doorizeLinks(twinBody).trimEnd()}\n\n---\n\n${licence}\n`;
+        const footer = [DOCS_FOOTER_MARKER, unwrapComponentFences(scope).trim(), '---', licence].filter(Boolean).join('\n\n');
+        const twin = `${doorizeLinks(twinBody).trimEnd()}\n\n${footer}\n`;
         // Written at the DOORED path beside its HTML (/info/<door>/<slug>.md):
         // the search index records carry the doored path and the in-app Ask
         // fetches `/info/<p>.md` from it (lib/ask/answer.ts), so a flat twin

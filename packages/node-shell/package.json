@@ -81,6 +81,7 @@
     "./text-report-emission": "./src/text-report-emission.ts",
     "./text-report-transport": "./src/text-report-transport.ts",
     "./text-report-facts": "./src/text-report-facts.ts",
+    "./missing-fonts": "./src/missing-fonts.ts",
     "./text": "./src/text.ts",
     "./text-glyphs": "./src/text-glyphs.ts",
     "./font-subset-wasm": "./src/font-subset-wasm.ts",

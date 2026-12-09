@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:6b2a72f8-8ea1-4674-8add-cf5cf34ddcba",
+  "serialNumber": "urn:uuid:cf09c552-926d-4b47-8343-27d41960fb4d",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-09T10:43:29.456Z",
+    "timestamp": "2026-12-09T12:11:58.404Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -21847,10 +21847,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus@6.5.0",
+      "bom-ref": "pkg:cargo/zbus@6.6.0",
       "name": "zbus",
-      "version": "6.5.0",
-      "purl": "pkg:cargo/zbus@6.5.0",
+      "version": "6.6.0",
+      "purl": "pkg:cargo/zbus@6.6.0",
       "scope": "required",
       "licenses": [
         {
@@ -21862,7 +21862,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9a7f9f5dd97fa527c1202ba1cb35d48e07f77d4de8542317c854f7aef22b0668"
+          "content": "1e0ea2f1a9da0558d47969ca08a4bb5397aa0a2d1e700e599c72f2064b2c0abe"
         }
       ],
       "properties": [
@@ -21901,10 +21901,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus_macros@6.5.0",
+      "bom-ref": "pkg:cargo/zbus_macros@6.6.0",
       "name": "zbus_macros",
-      "version": "6.5.0",
-      "purl": "pkg:cargo/zbus_macros@6.5.0",
+      "version": "6.6.0",
+      "purl": "pkg:cargo/zbus_macros@6.6.0",
       "scope": "required",
       "licenses": [
         {
@@ -21916,7 +21916,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2f5aa7f2c4ea81b7ccfb26bafefdb4d1a44dd9d4f82c8426173a3727311743e4"
+          "content": "f6101224e3a5ff01f23f19510837e30aae926060869781b79f7b230203420c26"
         }
       ],
       "properties": [
@@ -21955,10 +21955,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus_utils@6.1.0",
+      "bom-ref": "pkg:cargo/zbus_utils@6.2.0",
       "name": "zbus_utils",
-      "version": "6.1.0",
-      "purl": "pkg:cargo/zbus_utils@6.1.0",
+      "version": "6.2.0",
+      "purl": "pkg:cargo/zbus_utils@6.2.0",
       "scope": "required",
       "licenses": [
         {
@@ -21970,7 +21970,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "af55e52da295311b368c45bcae221f020e28e97a2420360170ce389218e76ec7"
+          "content": "7b180774785a9d3ae6695dbf0d0baac91eb4facef62f7be0007d3e3965d86fc6"
         }
       ],
       "properties": [
@@ -35881,33 +35881,6 @@
         {
           "alg": "SHA-512",
           "content": "322e24950d66adb5333513b207f72ed8ca9a1c82534eb4307181741b5696ebab2759a287a2c9fd9441dfc88f26c3f494491af9c90e5d131a930f7f8514887ab7"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/vite@8.3.8",
-      "name": "vite",
-      "version": "8.3.8",
-      "purl": "pkg:npm/vite@8.3.8",
-      "scope": "excluded",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "2f33a7de1f6b1bfd2f84b757ad5e3227840503d784a2a0a5f98c7e90625deda07dc3a9df3605472926302cf6541ebcf86466beb7e9178d5f62b6f7070cb428b8"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
         }
       ]
     },

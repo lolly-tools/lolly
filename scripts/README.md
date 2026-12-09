@@ -144,6 +144,8 @@ These drive tools in a real browser and export through the app's own render path
 
 ## Dev helpers, guards and audits
 
+After `pnpm run build:info`, run `pnpm run check:ask-answers` to see where Ask ranks the expected section for each question. The check also reads the answer in the HTML and the English Markdown linked from `llms.txt`. It uses the English and French indexes. For hybrid ranking, stage the pinned model with `node scripts/fetch-embed-model.ts` and run `pnpm run check:ask-answers --semantic`. If the English corpus changes, rebuild the committed vectors with `node scripts/build-ask-vectors.ts`.
+
 | Script | npm alias | Purpose | Flags |
 |---|---|---|---|
 | `ci-local.ts` | `ci:local` | Runs on this machine the gates CI runs for a pull request, in the workflow order. `--changed` runs only lanes the diff against `origin/main` touches (the fast-lane path filters, plus a local path narrowing for ci.yml jobs, and CI's own rule that a docs-and-tests change leaves out the heavy tier). `--changed` leaves out, and lists as skipped, every lane that runs `build:web` (it rewrites tracked files such as the brand OG images); `--with-build` runs them, and a plain run without `--changed` always does. `--list` prints the lanes and commands and runs nothing. `--only=ids`, `--skip=ids` and `--strict` narrow or tighten a run. Hosted-only lanes (aggregates, secrets, Tauri, instance shell) print as SKIPPED with a reason. A step that needs a tool this machine lacks (Chromium, a WebGPU adapter, ffmpeg, gitleaks) prints NOT RUN, and the lane never reads as passed. `tests/ci-local.test.ts` fails when the lane list drifts from the workflow files. | |

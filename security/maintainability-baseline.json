@@ -84,17 +84,17 @@
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
-      "lines": 1598,
-      "largestFunctionLines": 2000,
+      "lines": 1601,
+      "largestFunctionLines": 1997,
       "importFanIn": 1,
-      "importFanOut": 36,
+      "importFanOut": 37,
       "typeEscapes": 0
     },
     "shells/web/src/views/design-navigator.ts": {
-      "lines": 1520,
-      "largestFunctionLines": 1681,
+      "lines": 1523,
+      "largestFunctionLines": 1678,
       "importFanIn": 1,
-      "importFanOut": 13,
+      "importFanOut": 14,
       "typeEscapes": 0
     },
     "shells/web/src/views/free-canvas/gestures.ts": {
@@ -112,10 +112,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1802,
+      "lines": 1807,
       "largestFunctionLines": 1620,
       "importFanIn": 1,
-      "importFanOut": 77,
+      "importFanOut": 78,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {

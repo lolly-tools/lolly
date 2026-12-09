@@ -35,19 +35,29 @@ function cli(...args: string[]) {
 }
 
 const SENTENCE = /Absent has no font file in this design system\. 14 lines were drawn in Northwind\./;
+const FALLBACK_WARNING = /"Absent" has no font file here\. 14 lines were drawn in Northwind\./;
+const REFUSAL = /"Absent" has no font file here, so nothing was written\.[\s\S]*--missing-font=fallback/;
 
-test('a vector export says on standard error which face drew the words, and standard output is still the file', () => {
-  const r = cli('--export=svg');
+test('by default a face with no font file stops the render, names the family and writes no file', async () => {
+  const output = join(root, 'missing.svg');
+  const r = cli('--export=svg', `--output=${output}`);
+  assert.equal(r.status, 4, r.stderr);
+  assert.match(r.stderr, REFUSAL);
+  await assert.rejects(access(output));
+});
+
+test('with --missing-font=fallback a vector export says on standard error which face drew the words, and standard output is still the file', () => {
+  const r = cli('--missing-font=fallback', '--export=svg');
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, SENTENCE);
+  assert.match(r.stderr, FALLBACK_WARNING);
   assert.match(r.stdout, /<svg[\s\S]*<path/, 'standard output carries the exported file');
   assert.match(r.stdout.trimEnd(), /<\/svg>$/, 'and nothing after the file');
   assert.doesNotMatch(r.stdout, /font file/);
 });
 
-test('strict refuses a face with no font file, says why and writes no file', async () => {
+test('strict refuses a face with no font file under fallback too, says why and writes no file', async () => {
   const output = join(root, 'refused.svg');
-  const r = cli('--strict', '--export=svg', `--output=${output}`);
+  const r = cli('--missing-font=fallback', '--strict', '--export=svg', `--output=${output}`);
   assert.equal(r.status, 4, r.stderr);
   assert.match(r.stderr, SENTENCE);
   await assert.rejects(access(output));
@@ -57,9 +67,12 @@ test('EMF: live text is the reader\'s to draw and is not reported; outlined text
   const live = cli('--export=emf', '--text=live', `--output=${join(root, 'live.emf')}`);
   assert.equal(live.status, 0, live.stderr);
   assert.doesNotMatch(live.stderr, /font file/);
-  const outline = cli('--export=emf', '--text=outline', `--output=${join(root, 'outline.emf')}`);
+  const refused = cli('--export=emf', '--text=outline', `--output=${join(root, 'refused.emf')}`);
+  assert.equal(refused.status, 4, refused.stderr);
+  assert.match(refused.stderr, REFUSAL);
+  const outline = cli('--missing-font=fallback', '--export=emf', '--text=outline', `--output=${join(root, 'outline.emf')}`);
   assert.equal(outline.status, 0, outline.stderr);
-  assert.match(outline.stderr, SENTENCE);
+  assert.match(outline.stderr, FALLBACK_WARNING);
 });
 
 test('--json on a render is still refused: standard output is the file', () => {

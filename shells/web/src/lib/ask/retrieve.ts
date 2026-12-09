@@ -14,7 +14,7 @@
  */
 import { GROUP_CAP, searchProviders, type SearchGroupId, type SearchHit } from '../search/registry.ts';
 import { scoreHaystack } from '../search/match.ts';
-import { loadDocsIndex, type DocsRecord } from '../search/docs-index.ts';
+import { loadDocsIndex, type DocsRecord, type PreparedRecord } from '../search/docs-index.ts';
 import { cachedEmbedModel, embedAvailable, embedQuery } from './embed.ts';
 import { cosineTopK, loadVectors } from './vectors.ts';
 import { createDebugLogger } from '../ort.ts';
@@ -53,11 +53,10 @@ const STOPWORDS = new Set([
  * then by weight. This is the ONE place docs ranking lives; plans/103 M1 blends a
  * semantic score in here and nowhere else.
  */
-export async function retrieveDocsSections(tokens: readonly string[], limit: number, raw?: string): Promise<DocsSectionHit[]> {
-  if (!tokens.length) return [];
-  const content = tokens.filter((t) => !STOPWORDS.has(t));
-  const use = content.length ? content : tokens; // never strip a query to nothing
-  const entries = await loadDocsIndex();
+export function rankAskLexical(entries: readonly PreparedRecord[], tokens: readonly string[]) {
+  const words = tokens.map(token => token.replace(/^[¿¡"'“‘(]+|[?？!！。、.,:;”’"')]+$/gu, '')).filter(Boolean);
+  const content = words.filter((t) => !STOPWORDS.has(t));
+  const use = content.length ? content : words; // never strip a query to nothing
   const scored: Array<DocsSectionHit & { matched: number; i: number }> = [];
   for (let i = 0; i < entries.length; i++) {
     const { rec, fields } = entries[i]!;
@@ -71,6 +70,13 @@ export async function retrieveDocsSections(tokens: readonly string[], limit: num
   }
   // Coverage first (a section hitting more of the question wins), then weight.
   scored.sort((a, b) => b.matched - a.matched || b.score - a.score);
+  return scored;
+}
+
+export async function retrieveDocsSections(tokens: readonly string[], limit: number, raw?: string): Promise<DocsSectionHit[]> {
+  if (!tokens.length) return [];
+  const entries = await loadDocsIndex();
+  const scored = rankAskLexical(entries, tokens);
 
   // Tier 1 (plans/103 M1): blend in cosine similarity when the committed
   // vectors AND the consented embed model are both on-device. Any absence or
@@ -82,7 +88,7 @@ export async function retrieveDocsSections(tokens: readonly string[], limit: num
 }
 
 /** How deep each side of the hybrid union reaches (plans/103 section 5). */
-const HYBRID_TOP = 32;
+export const HYBRID_TOP = 32;
 
 /** Cosine top-32 of the raw question against the committed section vectors, as
  *  index → cosine. Null (lexical-only) when the model isn't consented/cached,
@@ -110,8 +116,7 @@ async function semanticTopK(raw: string, indexLength: number): Promise<Map<numbe
 /** Union of lexical top-32 and cosine top-32, scored
  *  `0.5 * lexNorm + 0.5 * (cos + 1) / 2` (plans/103 section 5). A side that
  *  didn't surface a candidate contributes 0 - absence of evidence, not a
- *  penalty. Lexical coverage stays the tiebreak so exact-term hits keep their
- *  edge among semantic ties. */
+ *  penalty. Lexical strength ranks term coverage first and field weight second. */
 export function blendHybrid(
   scored: ReadonlyArray<DocsSectionHit & { matched: number; i: number }>,
   sem: ReadonlyMap<number, number>,
@@ -119,9 +124,13 @@ export function blendHybrid(
   limit: number,
 ): DocsSectionHit[] {
   const lexTop = scored.slice(0, HYBRID_TOP);
-  const maxLex = lexTop[0]?.score || 1;
+  // Ask sorts by terms matched before field weight. Preserve that order in the
+  // blend even when a partial heading match has a larger raw score.
+  const fieldScale = 1 + Math.max(0, ...lexTop.map(hit => hit.score));
+  const lexicalWeight = (hit: (typeof lexTop)[number]) => hit.matched - 1 + hit.score / fieldScale;
+  const maxLex = Math.max(0, ...lexTop.map(lexicalWeight)) || 1;
   const byIndex = new Map<number, { rec: DocsRecord; lex: number; matched: number; cos: number | null }>();
-  for (const s of lexTop) byIndex.set(s.i, { rec: s.rec, lex: s.score, matched: s.matched, cos: null });
+  for (const s of lexTop) byIndex.set(s.i, { rec: s.rec, lex: lexicalWeight(s), matched: s.matched, cos: null });
   for (const [i, cos] of sem) {
     const row = byIndex.get(i);
     if (row) { row.cos = cos; continue; }
