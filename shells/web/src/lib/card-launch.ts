@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
-// Use the same poses for the card and the clear area around it.
+// Keep the cutout aligned with the spring.
 const poses = [
   { size: 1, y: 0, offset: 0, easing: 'ease-out' },
   { size: .964, y: 2, offset: .16, easing: 'cubic-bezier(.16,.8,.24,1)' },
@@ -18,7 +18,12 @@ function surroundFrames(rect: DOMRect, radius: number): Keyframe[] {
     const top = rect.top + rect.height * (1 - size) / 2 + y;
     const right = left + rect.width * size, bottom = top + rect.height * size;
     const r = Math.min(radius, rect.width / 2, rect.height / 2) * size;
-    const hole = `M ${left+r} ${top} H ${right-r} Q ${right} ${top} ${right} ${top+r} V ${bottom-r} Q ${right} ${bottom} ${right-r} ${bottom} H ${left+r} Q ${left} ${bottom} ${left} ${bottom-r} V ${top+r} Q ${left} ${top} ${left+r} ${top} Z`;
+    const hole = [
+      `M ${left + r} ${top} H ${right - r} Q ${right} ${top} ${right} ${top + r}`,
+      `V ${bottom - r} Q ${right} ${bottom} ${right - r} ${bottom}`,
+      `H ${left + r} Q ${left} ${bottom} ${left} ${bottom - r}`,
+      `V ${top + r} Q ${left} ${top} ${left + r} ${top} Z`,
+    ].join(' ');
     return { clipPath: `path(evenodd, "${outer}${hole}")`, offset, easing };
   });
 }
@@ -26,7 +31,7 @@ const timing: KeyframeAnimationOptions = { duration: 430, fill: 'forwards' };
 const calm = () => prefersReducedMotion() || document.documentElement.hasAttribute('data-perf-ui');
 let finishActive: (() => void) | undefined;
 
-function lift(card: HTMLElement, duration: number): () => void {
+export function liftCard(card: HTMLElement, duration = 700): () => void {
   finishActive?.();
   if (calm() || !card.animate) return () => {};
   const rect = card.getBoundingClientRect();
@@ -35,12 +40,15 @@ function lift(card: HTMLElement, duration: number): () => void {
   rim.className = 'card-launch-surround';
   rim.ariaHidden = 'true';
   const frames = surroundFrames(rect, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0);
-  document.body.append(rim);
+  (card.closest('dialog[open]') ?? document.body).append(rim);
   card.classList.add('is-launching');
   const motion = card.animate(spring, timing);
   rim.animate(frames, timing);
   rim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 125, fill: 'both' });
+  let finished = false;
   const finish = () => {
+    if (finished) return;
+    finished = true;
     clearTimeout(timer);
     motion.cancel();
     rim.remove();
@@ -82,7 +90,7 @@ export function takeCardLaunch(duration: number) {
   finishActive?.();
   if (!source?.card.isConnected || performance.now() - source.at > 2000 || source.path !== routePath(new URL(location.href))) return;
   const name = source.card.querySelector('.gtile-name, .ftile-name, .tile-title')?.textContent?.trim();
-  return { name, at: source.at, finish: lift(source.card, duration) };
+  return { name, at: source.at, finish: liftCard(source.card, duration) };
 }
 
 export function launchAssetCard(control: HTMLElement) {
@@ -90,7 +98,7 @@ export function launchAssetCard(control: HTMLElement) {
   const picture = control.querySelector<HTMLImageElement>('.cat-tile-fig img');
   const src = picture?.complete && picture.naturalWidth ? picture.currentSrc : '';
   const from = (picture ?? card).getBoundingClientRect();
-  const finish = lift(card, 700);
+  const finish = liftCard(card);
   return (preview: HTMLElement | null) => {
     finish();
     if (!preview || calm() || !preview.animate) return;
