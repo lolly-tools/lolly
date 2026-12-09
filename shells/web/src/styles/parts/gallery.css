@@ -887,7 +887,7 @@ stroke-width:.81;
 /* Card size (components/view-options.ts cardSizeHtml): the slider between a dense-grid
    and a large-grid glyph. The glyphs stay muted so the slider reads as the control. */
 .view-options-size { display: flex; align-items: center; gap: var(--sp-4); color: hsl(var(--muted-foreground)); }
-.view-options-size[hidden] { display: none; }
+.view-options-size[inert] { opacity: .5; }
 .filter-pop-sort[hidden] { display: none; }
 .view-options-size > svg { flex: none; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
 .view-options-size > .custom-slider, .view-options-size > .field-range { flex: 1 1 auto; min-width: 0; }

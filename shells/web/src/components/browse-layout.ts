@@ -18,8 +18,6 @@
  * arrival and never saved. A docs capture always draws Grid and Comfortable unless its
  * link asks for a layout, so captures do not move.
  *
- * Markup and wiring only. The view decides what a change means for its own extras
- * (the favourites strip shows only in Grid, for example) through `onChange`.
  */
 import { icon } from '../lib/icons.ts';
 import { t } from '../i18n.ts';
@@ -158,8 +156,7 @@ export function layoutControlHtml(group: string, value: BrowseLayout, attr = 'da
 /** Keep visible choices and an open options panel in agreement. */
 export function syncLayoutControls(root: Element, mode: BrowseLayout, attr = 'data-layout-mode'): void {
   syncSeg(root, mode, attr);
-  root.querySelector('.view-options-size')?.toggleAttribute('hidden', mode === 'list');
-  root.querySelector('[data-be-seg="featured-view"]')?.closest('.filter-pop-sort')?.toggleAttribute('hidden', mode !== 'grid');
+  root.querySelector('.view-options-size')?.toggleAttribute('inert', mode === 'list');
 }
 
 /** The density segment, Comfortable | Compact, for the Layout section. `hidden` is for
@@ -173,24 +170,17 @@ export function densityHtml(group: string, value: BrowseDensity, hidden = false)
 }
 
 /**
- * Wire the layout segment inside `panel`. A press updates the buttons, hides the
- * card-size slider in List (rows take their height from density) and the Favourites
- * section outside Grid (the strip draws only there), remembers the choice, writes
- * `layout=` into the address (omitted at Grid) and hands the mode to the view.
+ * Keep the controls in place as the layout changes. List uses density for row height.
+ * Remember the layout and reflect the choice in the address.
  */
 export function wireLayoutControl(panel: HTMLElement, o: { view: LayoutView; current: BrowseLayout; onChange(mode: BrowseLayout): void }): void {
   let current = o.current;
-  const sync = (): void => {
-    syncSeg(panel, current, 'data-layout-mode');
-    panel.querySelector('.view-options-size')?.toggleAttribute('hidden', current === 'list');
-    panel.querySelector('[data-be-seg="featured-view"]')?.closest('.filter-pop-sort')?.toggleAttribute('hidden', current !== 'grid');
-  };
-  sync();
+  syncLayoutControls(panel, current);
   panel.addEventListener('click', (event) => {
     const mode = parseLayout((event.target as Element | null)?.closest<HTMLElement>('[data-layout-mode]')?.dataset.layoutMode);
     if (!mode || mode === current) return;
     current = mode;
-    sync();
+    syncLayoutControls(panel, current);
     writeLayout(o.view, mode);
     // The picker is a modal with no address of its own. Projects drops its older
     // `view=` alias on the first change, so the address carries the layout under one name.

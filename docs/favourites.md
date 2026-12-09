@@ -12,7 +12,7 @@ never rides along in a profile export either.
 
 # Your favourites
 
-Put the tools you use most at the top of the gallery. Star a tool, or a utility card on Utilities, and a large tile for it appears in a strip above the grid.
+Put the tools you use most at the top of the gallery. Star a tool or utility to add it to the favourites strip.
 
 Until your first star, the strip shows a starter set: up to six featured tools on the Tools gallery, and Lolly Verify, Jump, Lolly Sandbox and Unpack on Utilities. Nothing is written to your profile for that set. Your first star replaces the starter set with your own list. If you later unstar everything, the strip goes away and the starter set does not come back.
 
@@ -57,12 +57,12 @@ The **★ Favourites** pill under **View options → Filter** shows the starred 
 <!--i:eti-images-->
 ## Gallery or Cover Flow
 
-In **View options**, under **Favourites**, choose how the strip looks:
+The strip stays above **Grid**, **Card** and **List**. In **View options**, turn **Show favourites strip** on or off, or choose how to browse:
 
-- **Gallery** - a slow filmstrip that drifts sideways and pauses when you touch the strip.
-- **Cover Flow** - the same tiles fanned out in 3-D, one centred and upright, the rest angled back. Drag or flick through them, then press **Open** on the centred one. A swipe glides to the cover it was thrown towards and stops in about a third of a second. A sideways trackpad swipe moves the covers as far as your fingers move. A sideways mouse wheel steps one cover per notch. The arrow keys, Home and End work too. On phones that support it, each cover passing the centre gives a light tick, never with Reduce motion on. When the fan stops, a screen reader announces the centred tool, such as "Chart, 2 of 6".
+- **Gallery** - a row of tiles you can scroll sideways.
+- **Cover Flow** - a fan of tiles. Swipe, drag or use the arrow keys to centre a tile, then press **Open**.
 
-A new install starts on Cover Flow at every screen width. Once you pick one yourself, Lolly remembers your choice. The fan works with touch and with a mouse. Lolly remembers the mode you pick.
+Lolly remembers your choice on this device.
 
 <!--
 No screenshot of the Featured-view switch itself, and not for the same reason

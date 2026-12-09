@@ -126,6 +126,10 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
           return w.__tiles.length;
         });
         await openOptions(page);
+        const stripTiles = page.locator('.featured-mount .ftile');
+        const stripCount = await stripTiles.count();
+        const favToggle = page.locator('#filter-popover [data-favstrip-toggle]');
+        const toggleVisible = await favToggle.isVisible();
         const flipStart = Date.now();
         await page.locator('#filter-popover [data-layout-mode="card"]').click();
         await page.locator('.tool-masonry[data-browse-layout="card"]').waitFor();
@@ -136,8 +140,8 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
           return now.length === w.__tiles.length && now.every(el => w.__tiles.includes(el));
         }), true, 'Card draws the same tile nodes; nothing re-rendered');
         assert.match(page.url(), /[?&]layout=card\b/);
-        assert.equal(await page.locator('.featured-mount .ftile').count(), 0, 'the favourites strip draws only in Grid');
-        assert.equal(await page.locator('#filter-popover [data-be-seg="featured-view"]').isVisible(), false);
+        assert.equal(await stripTiles.count(), stripCount, 'switching layout keeps the strip');
+        assert.equal(await favToggle.isVisible(), toggleVisible);
         assert.equal(await page.locator('#filter-popover [data-layout-mode="list"]').count(), 1, 'List is available alongside Grid and Card');
 
         // The requirement: column AND thumbnail grow at every step, for a look and for any icon tile.
@@ -176,7 +180,11 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         // A touch hold enters selection; its controls then become reachable.
         await selectBrowseTile(page, page.locator(look).first(), mobile);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'no horizontal overflow');
-        const dotHit = await page.locator(look).first().evaluate((tile) => {
+        // Check the thumbnail in the content area above the floating selection toolbar.
+        const selectedTile = page.locator(look).first();
+        await selectedTile.evaluate(tile => tile.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await selectedTile.locator('.tile-check').click({ trial: true });
+        const dotHit = await selectedTile.evaluate((tile) => {
           const dot = tile.querySelector<HTMLElement>('.tile-check')!;
           const thumb = tile.querySelector<HTMLElement>(':scope > .gcar')!.getBoundingClientRect();
           const r = dot.getBoundingClientRect();
@@ -185,7 +193,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         });
         assert.deepEqual(dotHit, { hit: true, inside: true }, 'the dot is hit-testable on the thumbnail corner');
 
-        // Back to Grid: the same nodes again, and the strip returns.
+        // Back to Grid with the same tiles.
         await openOptions(page);
         await page.locator('#filter-popover [data-layout-mode="grid"]').click();
         assert.equal(await page.locator('.tool-masonry').getAttribute('data-browse-layout'), null);
@@ -272,8 +280,7 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
   }
 });
 
-// The favourites strip draws in Grid only, so in Card the masonry leads the page directly
-// even when multiple tools have saved sessions (the retired "Yours" shelf never renders).
+// With the strip switched off, the first row clears the toolbar in Card.
 test('Tools Card: the retired Yours shelf stays absent even with saved sessions, and the first card row clears the top bar cleanly', { skip, timeout: 150_000 }, async () => {
   const browser = await getBrowser();
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
@@ -281,7 +288,7 @@ test('Tools Card: the retired Yours shelf stays absent even with saved sessions,
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce' });
     try {
       const page = await context.newPage();
-      await openGallery(page, '#/?layout=card');
+      await openGallery(page, '#/?layout=card', { 'lolly-fav-strip-tools': 'off' });
       await page.evaluate(async () => {
         const path = '/src/lib/host-ref.ts', host = (await import(path)).getHostRef();
         for (const id of ['design', 'chart', 'qr-code', 'gradient']) await host.state.save(`${id}:browse-layouts`, { __toolId: id, __label: id }, null);
