@@ -1,0 +1,28 @@
+{
+  "id": "brand-starter",
+  "name": "Directional sign",
+  "category": "Wayfinding",
+  "description": "Two clear directions set for across-the-room legibility.",
+  "galleryCover": true,
+  "values": {
+    "kind": "direction",
+    "size": "a3land",
+    "ground": "lead",
+    "heading": "",
+    "eventName": "",
+    "directions": [
+      {
+        "label": "Auditorium",
+        "arrow": "up-right",
+        "side": "right",
+        "color": ""
+      },
+      {
+        "label": "Exhibition",
+        "arrow": "left",
+        "side": "left",
+        "color": ""
+      }
+    ]
+  }
+}

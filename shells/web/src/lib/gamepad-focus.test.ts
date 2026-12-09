@@ -18,6 +18,7 @@ import {
   resolveActiveNavigationScope,
   resolveFocusFrameElement,
   resolveFocusFrameRadius,
+  resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
   resolveOverlayHost,
@@ -717,5 +718,63 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     doc.getElementById('tmpl-speaker')!.focus();
     assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
     assert.equal(menuClicks, 1, 'pressing Y on a focused template card opens its 3-dots menu');
+  });
+
+  it('resolves custom tooltips for icon-only buttons on game controller focus while keeping self-labelled buttons and cards quiet', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" class="history-fab" id="hist-btn" title="Saved sessions" aria-label="Saved sessions (4)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+        <span class="history-fab-count">4</span>
+      </button>
+      <button type="button" class="filter-fab" id="opts-btn" aria-label="View options">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/></svg>
+      </button>
+      <button type="button" class="modal-close" id="close-btn" aria-label="Close">×</button>
+      <button type="button" class="btn" id="mobile-collapsed-btn" title="Download SVG">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/></svg>
+        <span class="cat-btn-label" style="display:none">Download SVG</span>
+      </button>
+      <button type="button" class="btn" id="labelled-btn" title="Save your project">Save</button>
+      <article class="gtile" id="tool-card">
+        <a class="gtile-name" id="tool-link" href="#/tool/qr-code" aria-label="QR Code">QR Code</a>
+      </article>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('hist-btn')!, doc.getElementById('hist-btn')!, win),
+      'Saved sessions',
+      'icon button with numeric count badge resolves its tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('opts-btn')!, doc.getElementById('opts-btn')!, win),
+      'View options',
+      'icon-only button resolves aria-label tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('close-btn')!, doc.getElementById('close-btn')!, win),
+      'Close',
+      'symbol-only × close button resolves Close tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(
+        doc.getElementById('mobile-collapsed-btn')!,
+        doc.getElementById('mobile-collapsed-btn')!,
+        win,
+      ),
+      'Download SVG',
+      'button whose text span is hidden via display:none resolves its icon tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('labelled-btn')!, doc.getElementById('labelled-btn')!, win),
+      null,
+      'button with visible word label does not duplicate a tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('tool-link')!, doc.getElementById('tool-card')!, win),
+      null,
+      'composite browse cards do not show redundant icon tooltips',
+    );
   });
 });

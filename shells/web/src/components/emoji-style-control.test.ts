@@ -380,3 +380,48 @@ test('Inspector remounts retain disclosure state even before toggle events arriv
   assert.equal(root.querySelector<HTMLDetailsElement>('[data-emoji-import]')!.open, true);
   second.destroy(); root.remove();
 });
+
+test('preference mode renders a visual selector and selected value with three example characters', async () => {
+  const specimen = {
+    '1f600': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle id="cat_aaaaaaaa_0" cx="16" cy="16" r="14" fill="#ffcc4d"/></svg>',
+    '1f60d': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#f4900c"/></svg>',
+    '1f914': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ffd983"/></svg>',
+    '1f60e': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="10" width="24" height="8" fill="#292f33"/></svg>',
+    '2764-fe0f': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 28L4 16L16 4L28 16Z" fill="#dd2e44"/></svg>',
+  };
+  const host = {
+    ...fakeHost({ sets: [SET, SA_SET] }),
+    assets: {
+      query: async () => [
+        { meta: { emoji: { id: SET.pin.id, version: SET.pin.pin.version, checksum: SET.pin.checksum, specimenOf: SET.pin.checksum, specimen } } },
+        { meta: { emoji: { id: SA_SET.pin.id, version: SA_SET.pin.pin.version, checksum: SA_SET.pin.checksum, specimenOf: SA_SET.pin.checksum, specimen } } },
+      ],
+    },
+  } as unknown as HostV1;
+
+  const r = await rig({ mode: 'preference', host });
+  try {
+    const trigger = r.root.querySelector<HTMLButtonElement>('[data-emoji-set-trigger]')!;
+    assert.ok(trigger, 'visual trigger button mounts in preference mode');
+    assert.equal(trigger.querySelectorAll('.emoji-set-placeholder-dot').length, 3, 'unset trigger shows three placeholder slots');
+
+    trigger.click();
+    const listbox = r.root.querySelector<HTMLElement>('[data-emoji-set-listbox]')!;
+    assert.equal(listbox.hidden, false, 'clicking the trigger opens the visual set options');
+    const setOptions = [...listbox.querySelectorAll<HTMLButtonElement>('[data-emoji-set-option]')].filter((b) => b.dataset.emojiSetOption !== '');
+    assert.equal(setOptions.length, 2);
+    for (const opt of setOptions) {
+      assert.equal(opt.querySelectorAll('.lolly-emoji svg').length, 3, 'every set option shows three visual example characters');
+    }
+
+    setOptions[1]!.click();
+    assert.equal(r.root.querySelector<HTMLElement>('[data-emoji-set-listbox]')!.hidden, true, 'choosing a set closes the menu');
+    const chosenTrigger = r.root.querySelector<HTMLButtonElement>('[data-emoji-set-trigger]')!;
+    assert.equal(chosenTrigger.querySelectorAll('[data-emoji-selected-glyphs] .lolly-emoji svg').length, 3, 'selected value displays three visual example characters');
+    assert.ok(chosenTrigger.textContent!.includes('OpenMoji Color'), 'selected value names the chosen set');
+    const pref = r.emitted.at(-1) as EmojiPreferenceV1;
+    assert.equal(pref.pin.id, SA_SET.pin.id);
+  } finally {
+    r.destroy();
+  }
+});

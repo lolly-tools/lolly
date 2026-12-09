@@ -17,8 +17,6 @@
   "frame::name": "Rahmen",
   "signature::name": "Unterschrift",
   "signature::description": "Unterschreiben Sie mit dem Finger, einem Stift oder der Maus, und erhalten Sie eine saubere Unterschrift auf Transparenz - als SVG oder PNG, ohne Scanner, ohne Foto von einem Blatt Papier.",
-  "spatial-photo::name": "Raumfoto",
-  "spatial-photo::description": "Legen Sie ein Foto ab und bewegen Sie eine Kamera hindurch: Die Tiefe wird auf Ihrem Gerät ausgelesen, sodass aus einem flachen Bild eine Szene mit echter Parallaxe, Atmosphäre und Fokus wird.",
   "stationery::name": "Geschäftsausstattung",
   "synth::name": "Synth",
   "icon::description": "Favicon- und App-Icon-Generator - eine .ico-Datei mit mehreren Größen, PNG und SVG, oder das komplette App-Icon-Set als eine ZIP-Datei.",

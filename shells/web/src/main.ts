@@ -144,10 +144,10 @@ applyIframeModeAttr();
 if (!isIframeMode()) onWindowLoad(installCollabWiring);
 // ...and a framed tool on a Design slide passes a clicker's PageUp/PageDown to the deck.
 if (isIframeMode()) forwardDeckKeys();
-// Publish window.__lollyDepth, the seam the spatial-photo tool asks for a depth
-// map through (plans/160). Progressive enhancement in both directions: with no
-// seam the tool renders the flat photo, and with DEPTH_STAGED false the seam
-// resolves null rather than offering a download that cannot succeed.
+// Publish window.__lollyDepth, the on-device depth seam for canvas tools
+// (plans/160). Progressive enhancement in both directions: with no seam a tool
+// renders flat, and with DEPTH_STAGED false the seam resolves null rather than
+// offering a download that cannot succeed.
 installDepthSeam();
 setApprovalPdfPreview((blob) => import('./views/pdf-first-page.ts').then(m => m.pdfFirstPage(blob)));
 onWindowLoad(() => { void welcomeSettled().then(() => import('./lib/tooltips.ts')).then(m => m.mountTooltips()); });

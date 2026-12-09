@@ -1269,24 +1269,21 @@ html[data-a11y-previews="hidden"] .gtile .tile-check { top: auto; bottom: 6px; }
 }
 /* Base: the very muted ghost that always stands in for a missing/loading preview. */
 
-.gtile-iconfill-base {  color: var(--ui-color-surface-canvas); opacity: 0.5; transform: translatey(4px); filter: blur(6px);}
-/* Outline: the tool's icon as one solid line in a tint of the primary colour. A solid
-   line, never dashes: a dashed outline means a drop area in this app, and a card that
-   is still loading is not one. Waiting is shown by a slow change of opacity, the same
-   language as the strip's pending dots. Opacity is composited, so fifty waiting cards
-   cost no repaint (the walking dashes that stood here repainted every outline on
-   every frame, and had to be paused during the WebGPU check below for that reason). */
+.gtile-iconfill-base { color: var(--util-icon-base); opacity: 0.4; transform: none; filter: none; }
+/* Outline: solid waiting layer paired with the opaque dual-tone base icon. */
 .gtile-iconfill-trace {
-  color: hsl(var(--primary) / .3);
+  color: transparent;
+  opacity: 0;
   stroke-linecap: round;
   stroke-linejoin: round;
   animation: gtile-icon-wait 2.4s ease-in-out infinite;
 }
 .gtile-iconfill-trace svg :is(path, circle, rect, line, polyline, polygon, ellipse) {
   fill: transparent;
-  stroke-width: 3px;             /* the same 3px as the base outline under it */
+  stroke: transparent;
+  stroke-width: 3px;
 }
-@keyframes gtile-icon-wait { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes gtile-icon-wait { 0%, 100% { opacity: 0; } 50% { opacity: 0; } }
 /* Held still while the shell's WebGPU startup check runs (lib/startup-motion.ts), as
    every other ambient animation is. */
 html[data-webgpu-pending] .gtile-iconfill-trace { animation-play-state: paused; }
@@ -1315,7 +1312,7 @@ html[data-a11y-motion="reduce"] .gtile-iconfill-trace { animation: none; }
 .gtile-hero--preview.is-ready:not(.gtile-hero--icononly) .gtile-iconfill { display: none; }
 /* Preview failed for good: pin the icon-only hero visible (it never got the load-driven
    .is-ready reveal) and lift the muted ghost a touch so the fallback still reads. */
-.gtile-hero--icononly .gtile-iconfill-base { color: hsl(var(--muted-foreground) / .32); }
+.gtile-hero--icononly .gtile-iconfill-base { color: var(--util-icon-base); opacity: 0.4; }
 /* Performance UI renders no looks (views/gallery.ts queueCarousel). A card with a baked
    cover still shows that file; for every other card the icon IS the picture, and the
    soft ghost above would leave the box looking empty.
@@ -1645,7 +1642,7 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
    tool with no preview or examples reads as a real card. Column layout to give the
    icon presence. */
 .gtile-tile--iconled { position: relative; flex-direction: column; gap: var(--sp-4); padding: 20px 16px; }
-.gtile-tile-icon { display: flex; color: hsl(var(--muted-foreground) / .45); line-height: 0; }
+.gtile-tile-icon { display: flex; color: var(--util-icon-base); opacity: 0.4; line-height: 0; }
 .gtile-tile-icon svg { width: 40px; height: 40px; }
 .gtile-tile-txt { font-size: var(--fs-sm); line-height: 1.35; color: hsl(var(--muted-foreground) / .5);; font-weight: 400; font-style: italic; }
 /* A saved session whose preview failed to capture - still resumable, so it reads
@@ -1690,7 +1687,7 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
   -webkit-backdrop-filter: var(--ui-liquid-glass-icon-blur);
   backdrop-filter: var(--ui-liquid-glass-icon-blur);
   box-shadow: var(--ui-effect-liquid-glass-icon);
-  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
 .gtile-cap .tool-card-icon svg {
   width: calc(21px * var(--a11y-fs));
@@ -2022,8 +2019,62 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   --util-icon-base: var(--ui-color-text-default);
   --util-icon-accent: oklch(from var(--ui-color-action-primary) max(l, .62) clamp(c, c * 2, .16) h);
 }
-html[data-a11y-contrast="high"] {
+/* Per-tile & Cover Flow ordered design-system dual-tone pairings (stamped by lib/utility-icons.ts). */
+:is(.gtile, .launcher-group-cell, .ftile) {
+  --util-icon-base: var(--util-pair-base-light, var(--ui-color-text-default));
+  --util-icon-accent: var(--util-pair-accent-light, oklch(from var(--ui-color-action-primary) max(l, .62) clamp(c, c * 2, .16) h));
+}
+:is([data-theme="dark"], [data-theme="brand"]) :is(.gtile, .launcher-group-cell, .ftile) {
+  --util-icon-base: var(--util-pair-base-dark, var(--ui-color-text-default));
+  --util-icon-accent: var(--util-pair-accent-dark, oklch(from var(--ui-color-action-primary) max(l, .68) clamp(c, c * 2, .17) h));
+}
+/* Resting utility squircle background softly tinted with that utility's design-system hue. */
+.gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-plate-bg-light, var(--ui-liquid-glass-icon-bg));
+}
+:is([data-theme="dark"], [data-theme="brand"]) .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-plate-bg-dark, var(--ui-liquid-glass-icon-bg));
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+    background: var(--ui-liquid-glass-icon-bg);
+  }
+}
+html[data-ui-depth="flat"] .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--ui-liquid-glass-icon-bg);
+}
+html[data-a11y-contrast="high"] .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--ui-liquid-glass-icon-bg);
+}
+/* Selected utility icon & squircle inversion: mid-range saturated plate + crisp dual-tone foreground. */
+.gtile--utility:is(.is-selected, [aria-selected="true"]) {
+  --util-icon-base: var(--util-sel-base-light, var(--ui-color-surface-canvas));
+  --util-icon-accent: var(--util-sel-accent-light, oklch(from var(--ui-color-action-primary) .82 clamp(c, .08, .15) h));
+}
+.gtile--utility:is(.is-selected, [aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-sel-bg-light, var(--ui-color-action-primary));
+  color: var(--util-sel-base-light, var(--ui-color-surface-canvas));
+}
+:is([data-theme="dark"], [data-theme="brand"]) .gtile--utility:is(.is-selected, [aria-selected="true"]) {
+  --util-icon-base: var(--util-sel-base-dark, var(--ui-color-surface-canvas));
+  --util-icon-accent: var(--util-sel-accent-dark, oklch(from var(--ui-color-action-primary) .38 clamp(c, .08, .15) h));
+}
+:is([data-theme="dark"], [data-theme="brand"]) .gtile--utility:is(.is-selected, [aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-sel-bg-dark, var(--ui-color-text-default));
+  color: var(--util-sel-base-dark, var(--ui-color-surface-canvas));
+}
+html[data-a11y-contrast="high"],
+html[data-a11y-contrast="high"] :is(.gtile, .launcher-group-cell, .ftile) {
+  --util-icon-base: var(--ui-color-text-default);
   --util-icon-accent: var(--ui-color-text-accent);
+}
+html[data-a11y-contrast="high"] .gtile--utility:is(.is-selected, [aria-selected="true"]) {
+  --util-icon-base: var(--ui-color-surface-canvas);
+  --util-icon-accent: var(--ui-color-surface-canvas);
+}
+html[data-a11y-contrast="high"] .gtile--utility:is(.is-selected, [aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--ui-color-text-default);
+  color: var(--ui-color-surface-canvas);
 }
 svg.util-icon { opacity: 1; }
 svg.util-icon .util-icon-base { stroke: var(--util-icon-base); }

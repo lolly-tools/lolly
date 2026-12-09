@@ -8,9 +8,9 @@
     "sc_colorSource": "image",
     "sc_lineSize": 9,
     "sc_gapSize": 3,
-    "sc_fit": "contain",
+    "sc_fit": "cover",
     "sc_background": "",
-    "width": 1600,
+    "width": 1200,
     "height": 1200,
     "image": {
       "id": "lolly/demo/sample-photo"

@@ -17,8 +17,6 @@
   "frame::name": "Kader",
   "signature::name": "Handtekening",
   "signature::description": "Onderteken met een vinger, stylus of muis en krijg een strakke handtekening op een transparante achtergrond - SVG of PNG, zonder scanner en zonder foto van een velletje papier.",
-  "spatial-photo::name": "Spatial Photo",
-  "spatial-photo::description": "Sleep één foto naar binnen en beweeg er een camera doorheen: diepte wordt op je apparaat berekend, zodat een platte foto een scène wordt met echte parallax, sfeer en focus.",
   "stationery::name": "Drukwerkset",
   "synth::name": "Synth",
   "icon::description": "Favicon- en app-iconmaker - een .ico, PNG en SVG in meerdere formaten, of de hele app-iconenset als één zip-bestand.",

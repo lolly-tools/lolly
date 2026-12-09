@@ -2,7 +2,8 @@
   "id": "card-card-back",
   "name": "Business card back",
   "category": "Identity",
-  "description": "The reverse: lockup and tagline on the accent field.",
+  "description": "The reverse: lockup on the accent field.",
+  "galleryCover": true,
   "values": {
     "piece": "business-card-back",
     "firstname": "Nadia",
@@ -10,10 +11,10 @@
     "jobTitle": "Head of Design",
     "email": "nadia@example.com",
     "phone": "+44 20 7946 0142",
-    "company": "Northline Studio",
-    "url": "northline.studio",
+    "company": "",
+    "url": "example.com",
     "address": "12 Barrow Lane, Bristol BS1 4QD",
-    "tagline": "Design that keeps its promises.",
+    "tagline": "",
     "color": "{color.semantic.text}",
     "background": "{color.semantic.surface}",
     "accent": "{color.semantic.primary}"

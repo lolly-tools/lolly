@@ -57,10 +57,12 @@ export function editingHtml(dt: DetailsCtx): string {
     { act: 'humanize', label: t('Fix characters'), glyph: icon('wrench'), available: dt.isTextAsset && !dt.isSkillAsset },
     { act: 'copy-text', label: t('Copy text'), glyph: icon('duplicate'), available: dt.isTextAsset },
   ];
+  const visibleActions = actions.filter(a => a.available);
+  if (!visibleActions.some(a => !a.disabled) || emojiPackMeta(ref)) return '';
   return `<details class="cat-edit-toolbar">
     <summary class="btn cat-edit-heading" aria-haspopup="menu" aria-expanded="false">${PENCIL_ICON}<span>${t('Edit')}</span>${icon('chevronDown')}</summary>
     <div class="cat-edit-menu" role="menu" aria-label="${escapeText(t('Edit and transform'))}">
-      ${actions.filter(a => a.available).map(a => `<button type="button" role="menuitem" class="cat-edit-tool cat-act-${a.act}" data-act="${a.act}" aria-label="${escapeText(a.label)}" title="${escapeText(a.disabled ? t('No compatible tool is available') : a.label)}"${a.disabled ? ' disabled' : ''}${a.menu ? ' aria-haspopup="menu"' : ''}>
+      ${visibleActions.map(a => `<button type="button" role="menuitem" class="cat-edit-tool cat-act-${a.act}" data-act="${a.act}" aria-label="${escapeText(a.label)}" title="${escapeText(a.disabled ? t('No compatible tool is available') : a.label)}"${a.disabled ? ' disabled' : ''}${a.menu ? ' aria-haspopup="menu"' : ''}>
         <span class="cat-edit-glyph" aria-hidden="true">${a.glyph}</span><span class="cat-edit-label">${escapeText(a.label)}</span>${a.menu ? `<span class="cat-edit-arrow" aria-hidden="true">${CHEVRON_RIGHT}</span>` : ''}
       </button>`).join('')}
     </div>

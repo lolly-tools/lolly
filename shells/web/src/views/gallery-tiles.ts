@@ -16,7 +16,7 @@
 import { escape as escapeHtml } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
-import { utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
+import { twoToneSvgPlaceholder, utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
 import { toolSupport } from '../capabilities.ts';
 import { resolveExamples } from '../components/featured-row.ts';
 import { coverFormats, displayFormatOf } from '../lib/featured-render.ts';
@@ -60,16 +60,10 @@ export const fmtLabel = (f: string) => FMT_LABEL[f] ?? String(f).toUpperCase();
 // card's own surface shows instead).
 function iconBackdrop(icon: string | undefined): string {
   if (!icon) return '';
-  // Two stacked copies of the icon: a static muted BASE, and a TRACE on top in the
-  // theme's --secondary colour, whose stroke-dasharray breaks the outline into short
-  // dashes and whose animated stroke-dashoffset moves them along it - a "drawing"
-  // shimmer shown WHILE a preview is still loading. The gaps between the dashes are
-  // transparent, so the muted base shows through them. CSS stops the trace once art
-  // loads / on the permanent icon-only fallback / under reduced-motion (see
-  // .gtile-iconfill in gallery.css).
+  const twoTone = twoToneSvgPlaceholder(icon) ?? icon;
   return `<span class="gtile-iconfill" aria-hidden="true">`
-    + `<span class="gtile-iconfill-base">${icon}</span>`
-    + `<span class="gtile-iconfill-trace">${icon}</span>`
+    + `<span class="gtile-iconfill-base">${twoTone}</span>`
+    + `<span class="gtile-iconfill-trace">${twoTone}</span>`
     + `</span>`;
 }
 
@@ -195,7 +189,7 @@ export function cardMarkup(
   // Grid hides this stand-in (styles/parts/browse-layout.css) and draws what it always drew.
   const resolvedIcon = (utilityLayout || tool.category === 'utility')
     ? utilityToolIcon(tool.id, tool.icon)
-    : tool.icon;
+    : twoToneSvgPlaceholder(tool.icon);
   const iconSvg = resolvedIcon
     ? `<span class="tool-card-icon" aria-hidden="true">${resolvedIcon}</span>`
     : `<span class="tool-card-icon tool-card-icon--fallback" aria-hidden="true">${FALLBACK_ICON}</span>`;
@@ -305,7 +299,7 @@ export function cardMarkup(
     // a network fetch, so never broken) so the tile is a real, on-brand card rather
     // than a bare line of text. Decorative duplicate of the name link (tabindex/
     // aria-hidden so AT hears one link).
-    visual = `<a class="gtile-tile gtile-tile--iconled" href="${openHref}" data-new-tool="${escapeHtml(tool.id)}" tabindex="-1" aria-hidden="true">${tool.icon ? `<span class="gtile-tile-icon" aria-hidden="true">${tool.icon}</span>` : ''}${statusBadge}</a>`;
+    visual = `<a class="gtile-tile gtile-tile--iconled" href="${openHref}" data-new-tool="${escapeHtml(tool.id)}" tabindex="-1" aria-hidden="true">${resolvedIcon ? `<span class="gtile-tile-icon" aria-hidden="true">${resolvedIcon}</span>` : ''}${statusBadge}</a>`;
   }
 
   // Caption sub-line: when the resumable session was last opened or changed, and

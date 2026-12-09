@@ -464,6 +464,88 @@ export function createLauncherGroup(
 }
 
 /**
+ * Group two or more selected item refs into a single new launcher group anchored at the
+ * first item's position, preserving the supplied `itemRefs` order and dissolving any
+ * source group reduced to `<= 1` item.
+ */
+export function createLauncherGroupFromItems(
+  layout: ToolLauncherLayoutV1 | undefined,
+  availableRefs: readonly LauncherItemRef[],
+  itemRefs: readonly LauncherItemRef[],
+  opts?: CreateLauncherGroupOptions,
+): { layout: ToolLauncherLayoutV1; groupId: string | null } {
+  const uniqueRefs: LauncherItemRef[] = [];
+  const seen = new Set<LauncherItemRef>();
+  for (const raw of itemRefs) {
+    const ref = cleanRef(raw);
+    if (ref && !seen.has(ref)) {
+      seen.add(ref);
+      uniqueRefs.push(ref);
+    }
+  }
+  if (uniqueRefs.length < 2) {
+    return {
+      layout: normalizeLauncherLayout(seedLayoutWithAvailable(layout, availableRefs)),
+      groupId: null,
+    };
+  }
+
+  const seeded = seedLayoutWithAvailable(layout, [...availableRefs, ...uniqueRefs]);
+  const ts = cleanText(opts?.now) ?? new Date().toISOString();
+  const existingIds = new Set(seeded.groups.map((g) => g.id));
+  let id = cleanText(opts?.id) ?? newGroupId();
+  while (existingIds.has(id)) id = newGroupId();
+
+  const anchorRef = uniqueRefs[0]!;
+  const memberSet = new Set(uniqueRefs);
+  const touchedGroupIds = new Set<string>();
+  let order = [...seeded.order];
+  const groups = seeded.groups.map((g) => ({ ...g, items: [...g.items] }));
+
+  const anchorTopIdx = order.findIndex((s) => s.kind === 'item' && s.ref === anchorRef);
+  if (anchorTopIdx >= 0) {
+    order[anchorTopIdx] = { kind: 'group', id };
+  } else {
+    const anchorGroup = groups.find((g) => g.items.includes(anchorRef));
+    if (anchorGroup) {
+      const gIdx = order.findIndex((s) => s.kind === 'group' && s.id === anchorGroup.id);
+      if (gIdx >= 0) order.splice(gIdx + 1, 0, { kind: 'group', id });
+      else order.push({ kind: 'group', id });
+    } else {
+      order.push({ kind: 'group', id });
+    }
+  }
+
+  order = order.filter((s) => !(s.kind === 'item' && memberSet.has(s.ref)));
+  for (const g of groups) {
+    if (g.items.some((r) => memberSet.has(r))) {
+      g.items = g.items.filter((r) => !memberSet.has(r));
+      g.updatedAt = ts;
+      touchedGroupIds.add(g.id);
+    }
+  }
+
+  const newGroup: LauncherGroupV1 = {
+    id,
+    name: cleanText(opts?.name) ?? DEFAULT_GROUP_NAME,
+    items: uniqueRefs,
+    createdAt: ts,
+    updatedAt: ts,
+  };
+  const color = cleanText(opts?.color);
+  const emoji = cleanText(opts?.emoji);
+  if (color !== undefined) newGroup.color = color;
+  if (emoji !== undefined) newGroup.emoji = emoji;
+
+  groups.push(newGroup);
+  const settled = autoDissolveSingletonGroups(order, groups, touchedGroupIds);
+  return {
+    layout: normalizeLauncherLayout(settled),
+    groupId: id,
+  };
+}
+
+/**
  * Move `itemRef` into an existing launcher group at `insertIndex` (or appended at the
  * end when `insertIndex` is omitted). Dissolves any source group reduced to `<= 1` item.
  */

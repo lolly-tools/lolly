@@ -293,3 +293,388 @@ export function utilityToolIcon(toolId: string, iconSvg: string | undefined, opt
   const spec = Object.hasOwn(TOOL_SPECS, toolId) ? TOOL_SPECS[toolId] : undefined;
   return spec ? renderTwoToneSvg(spec, opts) : iconSvg;
 }
+
+// ── Per-utility ordered design-system dual-tone pairings ─────────────────────
+
+export interface UtilityDesignSwatch {
+  readonly value: string;
+  readonly path?: string;
+  readonly ref?: string;
+  readonly group?: string | null;
+}
+
+export interface UtilityDualTonePair {
+  readonly baseLight: string;
+  readonly accentLight: string;
+  readonly baseDark: string;
+  readonly accentDark: string;
+  readonly plateLight: string;
+  readonly plateDark: string;
+  readonly selBgLight: string;
+  readonly selBaseLight: string;
+  readonly selAccentLight: string;
+  readonly selBgDark: string;
+  readonly selBaseDark: string;
+  readonly selAccentDark: string;
+}
+
+export const UTILITY_PAIR_CSS_VARS = [
+  '--util-pair-base-light',
+  '--util-pair-accent-light',
+  '--util-pair-base-dark',
+  '--util-pair-accent-dark',
+  '--util-plate-bg-light',
+  '--util-plate-bg-dark',
+  '--util-sel-bg-light',
+  '--util-sel-base-light',
+  '--util-sel-accent-light',
+  '--util-sel-bg-dark',
+  '--util-sel-base-dark',
+  '--util-sel-accent-dark',
+] as const;
+
+interface OklchColor {
+  readonly l: number;
+  readonly c: number;
+  readonly h: number;
+}
+
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
+function srgbToLinear(c: number): number {
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function linearToSrgb(c: number): number {
+  return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+}
+
+function parseHexToOklch(raw: string): OklchColor | null {
+  let hex = raw.trim().toLowerCase();
+  if (/^#[0-9a-f]{3,4}$/.test(hex)) {
+    hex = `#${hex.slice(1, 4).split('').map((ch) => ch + ch).join('')}`;
+  } else if (/^#[0-9a-f]{8}$/.test(hex)) {
+    hex = hex.slice(0, 7);
+  }
+  if (!/^#[0-9a-f]{6}$/.test(hex)) return null;
+  const r = srgbToLinear(Number.parseInt(hex.slice(1, 3), 16) / 255);
+  const g = srgbToLinear(Number.parseInt(hex.slice(3, 5), 16) / 255);
+  const b = srgbToLinear(Number.parseInt(hex.slice(5, 7), 16) / 255);
+  const l_ = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m_ = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s_ = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const l = 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_;
+  const a = 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_;
+  const bk = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_;
+  const c = Math.hypot(a, bk);
+  const h = c < 1e-4 ? 0 : ((Math.atan2(bk, a) * 180) / Math.PI + 360) % 360;
+  return { l, c, h };
+}
+
+function oklchToLinearRgb(l: number, c: number, h: number): [number, number, number] {
+  const rad = (h * Math.PI) / 180;
+  const a = c * Math.cos(rad);
+  const b = c * Math.sin(rad);
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
+  const l3 = l_ * l_ * l_;
+  const m3 = m_ * m_ * m_;
+  const s3 = s_ * s_ * s_;
+  return [
+    4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+    -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+    -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
+  ];
+}
+
+function inSrgbGamut(rgb: [number, number, number]): boolean {
+  const eps = 1e-4;
+  return (
+    rgb[0] >= -eps && rgb[0] <= 1 + eps &&
+    rgb[1] >= -eps && rgb[1] <= 1 + eps &&
+    rgb[2] >= -eps && rgb[2] <= 1 + eps
+  );
+}
+
+function formatOklchHex(targetL: number, targetC: number, hue: number): string {
+  const l = clamp(targetL, 0.02, 0.99);
+  let c = Math.max(0, targetC);
+  let rgb = oklchToLinearRgb(l, c, hue);
+  if (!inSrgbGamut(rgb) && c > 0) {
+    let lo = 0;
+    let hi = c;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) * 0.5;
+      const test = oklchToLinearRgb(l, mid, hue);
+      if (inSrgbGamut(test)) lo = mid;
+      else hi = mid;
+    }
+    c = lo;
+    rgb = oklchToLinearRgb(l, c, hue);
+  }
+  const toByte = (lin: number): string =>
+    Math.round(clamp(linearToSrgb(clamp(lin, 0, 1)), 0, 1) * 255)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${toByte(rgb[0])}${toByte(rgb[1])}${toByte(rgb[2])}`;
+}
+
+function hueDistance(a: number, b: number): number {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+function buildPairFromHue(cSrc: number, hue: number, lightnessOffset = 0): UtilityDualTonePair {
+  if (cSrc < 0.02) {
+    const shift = clamp(lightnessOffset, -0.06, 0.06);
+    return {
+      baseLight: formatOklchHex(0.26 + shift, 0, 0),
+      accentLight: formatOklchHex(0.54 + shift, 0, 0),
+      baseDark: formatOklchHex(0.87 - shift, 0, 0),
+      accentDark: formatOklchHex(0.62 - shift, 0, 0),
+      plateLight: 'linear-gradient(155deg, #ffffffde 0%, #f1f1f1c4 100%)',
+      plateDark: 'linear-gradient(155deg, #ffffff1f 0%, #262626b8 100%)',
+      selBgLight: formatOklchHex(0.36, 0, 0),
+      selBaseLight: formatOklchHex(0.97, 0, 0),
+      selAccentLight: formatOklchHex(0.80, 0, 0),
+      selBgDark: formatOklchHex(0.78, 0, 0),
+      selBaseDark: formatOklchHex(0.20, 0, 0),
+      selAccentDark: formatOklchHex(0.42, 0, 0),
+    };
+  }
+  // Warm yellows (around OKLCH 70..108 deg) read muddy when pulled too dark, so
+  // lift their light-mode accent slightly to preserve golden luminosity.
+  const yellowLift = Math.max(0, 1 - hueDistance(hue, 88) / 28) * 0.06;
+  const shift = clamp(lightnessOffset, -0.04, 0.04);
+  const tintLightHex = formatOklchHex(0.92, clamp(cSrc * 0.58, 0.026, 0.056), hue);
+  const tintDarkHex = formatOklchHex(0.28, clamp(cSrc * 0.78, 0.036, 0.082), hue);
+  return {
+    baseLight: formatOklchHex(0.33 + shift, clamp(cSrc * 0.9, 0.065, 0.145), hue),
+    accentLight: formatOklchHex(0.58 + yellowLift + shift, clamp(cSrc * 1.18, 0.115, 0.195), hue),
+    baseDark: formatOklchHex(0.86 - shift, clamp(cSrc * 0.55, 0.045, 0.095), hue),
+    accentDark: formatOklchHex(0.67 - shift, clamp(cSrc * 1.18, 0.115, 0.195), hue),
+    plateLight: `linear-gradient(155deg, #ffffffdc 0%, ${tintLightHex}c8 100%)`,
+    plateDark: `linear-gradient(155deg, #ffffff1f 0%, ${tintDarkHex}bc 100%)`,
+    selBgLight: formatOklchHex(0.42, clamp(cSrc * 1.18, 0.09, 0.18), hue),
+    selBaseLight: formatOklchHex(0.97, clamp(cSrc * 0.18, 0.008, 0.024), hue),
+    selAccentLight: formatOklchHex(0.84, clamp(cSrc * 0.78, 0.06, 0.125), hue),
+    selBgDark: formatOklchHex(0.77, clamp(cSrc * 0.98, 0.072, 0.15), hue),
+    selBaseDark: formatOklchHex(0.20, clamp(cSrc * 0.55, 0.025, 0.065), hue),
+    selAccentDark: formatOklchHex(0.39, clamp(cSrc * 1.08, 0.085, 0.155), hue),
+  };
+}
+
+/**
+ * Derive an ordered sequence of per-utility dual-tone pairings from the active
+ * design system's colour tokens. Each pairing uses two distinct lightness steps
+ * of an ordered design-system colour (spectrum tokens first, then brand/palette
+ * tokens, deduplicated across adjacent tint steps of the same hue), plus
+ * light/dark selected-state foreground and plate inversion tokens.
+ */
+export function deriveUtilityDualTonePairings(
+  swatches: readonly UtilityDesignSwatch[],
+): UtilityDualTonePair[] {
+  const spectrum: OklchColor[] = [];
+  const palette: OklchColor[] = [];
+  const fallback: OklchColor[] = [];
+
+  for (const s of swatches) {
+    const ok = parseHexToOklch(s.value);
+    if (!ok) continue;
+    const key = (s.path ?? s.ref ?? '').toLowerCase();
+    if (/(?:^|[.{])(?:chrome)\./.test(key)) continue;
+    if (/(?:^|[.{])(?:spectrum|chart|categorical|data)\./.test(key)) {
+      spectrum.push(ok);
+    } else if (!/(?:^|[.{])(?:semantic|role)\./.test(key)) {
+      palette.push(ok);
+    } else {
+      fallback.push(ok);
+    }
+  }
+
+  const ordered = [...spectrum, ...palette, ...fallback];
+  const chromatic = ordered.filter(
+    (c) => c.c >= 0.032 && (c.c >= 0.06 || (c.l >= 0.14 && c.l <= 0.93)),
+  );
+
+  if (chromatic.length === 0) {
+    // Purely achromatic design system (e.g. lolly-start ink-and-paper): keep true
+    // neutral dual-tone pairs varied gently across lightness offsets.
+    return [-0.04, 0, 0.04, -0.02, 0.02].map((off) => buildPairFromHue(0, 0, off));
+  }
+
+  const distinct: OklchColor[] = [];
+  for (const cand of chromatic) {
+    if (distinct.every((d) => hueDistance(cand.h, d.h) >= 18)) {
+      distinct.push(cand);
+    }
+  }
+
+  if (distinct.length >= 4) {
+    return distinct.map((c) => buildPairFromHue(c.c, c.h));
+  }
+
+  // Minimal 1-3 hue brand: stay faithful to its authored hues while interleaving
+  // subtle tonal variants so neighbouring utilities remain visually distinct.
+  const expanded: UtilityDualTonePair[] = [];
+  for (const off of [0, 0.035, -0.035]) {
+    for (const c of distinct) {
+      expanded.push(buildPairFromHue(c.c, c.h, off));
+    }
+  }
+  return expanded;
+}
+
+export function applyUtilityDualTonePair(el: HTMLElement, pair: UtilityDualTonePair): void {
+  el.style.setProperty('--util-pair-base-light', pair.baseLight);
+  el.style.setProperty('--util-pair-accent-light', pair.accentLight);
+  el.style.setProperty('--util-pair-base-dark', pair.baseDark);
+  el.style.setProperty('--util-pair-accent-dark', pair.accentDark);
+  el.style.setProperty('--util-plate-bg-light', pair.plateLight);
+  el.style.setProperty('--util-plate-bg-dark', pair.plateDark);
+  el.style.setProperty('--util-sel-bg-light', pair.selBgLight);
+  el.style.setProperty('--util-sel-base-light', pair.selBaseLight);
+  el.style.setProperty('--util-sel-accent-light', pair.selAccentLight);
+  el.style.setProperty('--util-sel-bg-dark', pair.selBgDark);
+  el.style.setProperty('--util-sel-base-dark', pair.selBaseDark);
+  el.style.setProperty('--util-sel-accent-dark', pair.selAccentDark);
+}
+
+/**
+ * Upgrade a single-colour inline tool SVG into a two-tone `.util-icon` SVG
+ * (`<g class="util-icon-base">` + `<g class="util-icon-accent">`) for Cover Flow
+ * and featured placeholders. Leaves already-two-toned or complex gradient/def SVGs
+ * untouched.
+ */
+export function twoToneSvgPlaceholder(iconSvg: string | undefined): string | undefined {
+  if (!iconSvg || iconSvg.includes('util-icon')) return iconSvg;
+  const match = /^\s*(<svg\b[^>]*>)([\s\S]*?)(<\/svg>)\s*$/i.exec(iconSvg);
+  if (!match) return iconSvg;
+  let openTag = match[1]!;
+  const inner = match[2]!.trim();
+  const closeTag = match[3]!;
+  if (!inner || /<(?:defs|linearGradient|radialGradient|clipPath|mask|filter|style)\b/i.test(inner)) {
+    return iconSvg;
+  }
+
+  const shapeRe = /<(?:path|circle|rect|line|polyline|polygon|ellipse)\b[^>]*(?:\/>|><\/(?:path|circle|rect|line|polyline|polygon|ellipse)>)/gi;
+  const shapes = [...inner.matchAll(shapeRe)].map((m) => m[0]);
+  if (shapes.length === 0 || shapes.join('').replace(/\s+/g, '') !== inner.replace(/\s+/g, '')) {
+    return iconSvg;
+  }
+
+  let baseBody = '';
+  let accentBody = '';
+  if (shapes.length >= 2) {
+    const splitAt = Math.ceil(shapes.length / 2);
+    baseBody = shapes.slice(0, splitAt).join('');
+    accentBody = shapes.slice(splitAt).join('');
+  } else {
+    const single = shapes[0]!;
+    const dMatch = /\bd=(["'])([^"']+)\1/i.exec(single);
+    const subpaths = dMatch ? dMatch[2]!.trim().split(/(?=M)/).map((s) => s.trim()).filter(Boolean) : [];
+    if (dMatch && subpaths.length >= 2) {
+      const splitAt = Math.ceil(subpaths.length / 2);
+      const quote = dMatch[1]!;
+      const baseD = subpaths.slice(0, splitAt).join(' ');
+      const accentD = subpaths.slice(splitAt).join(' ');
+      baseBody = single.replace(dMatch[0], `d=${quote}${baseD}${quote}`);
+      accentBody = single.replace(dMatch[0], `d=${quote}${accentD}${quote}`);
+    } else {
+      accentBody = single;
+    }
+  }
+
+  if (/\bclass=(["'])([^"']*)\1/i.test(openTag)) {
+    openTag = openTag.replace(/\bclass=(["'])([^"']*)\1/i, (_all, q: string, cls: string) => `class=${q}${cls ? `${cls} ` : ''}util-icon${q}`);
+  } else {
+    openTag = openTag.replace(/<svg\b/i, '<svg class="util-icon"');
+  }
+
+  const baseGroup = baseBody ? `<g class="util-icon-base">${baseBody}</g>` : '';
+  const accentGroup = accentBody ? `<g class="util-icon-accent">${accentBody}</g>` : '';
+  return `${openTag}${baseGroup}${accentGroup}${closeTag}`;
+}
+
+export function copyUtilityDualToneVars(from: HTMLElement | undefined, to: HTMLElement): void {
+  if (!from) return;
+  for (const prop of UTILITY_PAIR_CSS_VARS) {
+    const val = from.style.getPropertyValue(prop);
+    if (val) to.style.setProperty(prop, val);
+  }
+}
+
+export interface UtilityDualToneController {
+  capture(masonry: ParentNode | null): void;
+  stamp(): void;
+  destroy(): void;
+}
+
+export function mountUtilityDualTones(
+  viewEl: ParentNode,
+  host: { tokens?: { colors?: () => Promise<readonly UtilityDesignSwatch[]> } } | null | undefined,
+  onUpdated?: () => void,
+): UtilityDualToneController {
+  let destroyed = false;
+  let pairs: UtilityDualTonePair[] = [];
+  let capturedTiles: HTMLElement[] = [];
+
+  const stamp = (): void => {
+    if (destroyed || pairs.length === 0) return;
+    const masonry = viewEl.querySelector<HTMLElement>('.tool-masonry');
+    const liveInGrid = masonry ? [...masonry.querySelectorAll<HTMLElement>('.gtile:not(.gtile--group)')] : [];
+    const seen = new Set<HTMLElement>(liveInGrid);
+    const orderedTiles = [...liveInGrid];
+    for (const tile of capturedTiles) {
+      if (!seen.has(tile)) {
+        seen.add(tile);
+        orderedTiles.push(tile);
+      }
+    }
+    const pairByRef = new Map<string, UtilityDualTonePair>();
+    for (let i = 0; i < orderedTiles.length; i++) {
+      const tile = orderedTiles[i]!;
+      const pair = pairs[i % pairs.length]!;
+      applyUtilityDualTonePair(tile, pair);
+      const ref = tile.dataset.selectRef || tile.dataset.toolId;
+      if (ref) pairByRef.set(ref, pair);
+    }
+    let featIdx = 0;
+    const featByRef = new Map<string, UtilityDualTonePair>();
+    for (const ftile of viewEl.querySelectorAll<HTMLElement>('.ftile[data-tool]')) {
+      const ref = ftile.dataset.tool ?? '';
+      let pair = pairByRef.get(ref) ?? featByRef.get(ref);
+      if (!pair) {
+        pair = pairs[featIdx % pairs.length]!;
+        if (ref) featByRef.set(ref, pair);
+        featIdx++;
+      }
+      applyUtilityDualTonePair(ftile, pair);
+    }
+  };
+
+  void (async () => {
+    try {
+      const swatches = (await host?.tokens?.colors?.()) ?? [];
+      if (destroyed) return;
+      pairs = deriveUtilityDualTonePairings(swatches);
+      stamp();
+      onUpdated?.();
+    } catch {
+      /* unbranded / offline token fallback */
+    }
+  })();
+
+  return {
+    capture(masonry: ParentNode | null): void {
+      if (!masonry) return;
+      capturedTiles = [...masonry.querySelectorAll<HTMLElement>('.gtile:not(.gtile--group)')];
+    },
+    stamp,
+    destroy(): void {
+      destroyed = true;
+      capturedTiles = [];
+    },
+  };
+}

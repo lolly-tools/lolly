@@ -123,7 +123,7 @@ The export panel's strong AES-256 tier also covers `pdf-cmyk`, print marks and a
 ::: details More on the motion settings
 `fps`, `seconds`, `wait`, `codec` and `vq` match controls in the export panel: the Frame rate select (24, 25, 30, 50 or 60 there; any whole number here), the Duration field, the Start after field, the Codec select and the Quality select, which sets the bitrate ladder. On the CLI, `--fps=60` and the rest go to the browser tier.
 
-**`seconds`** is carried as `durationUserSet`, so a tool whose hook would stretch the clip (the Audiogram runs to the end of its audio; a Sequence to its timeline) renders exactly this long. `duration` is an input id in several tools (3D, Lolly Flythrough, Spatial Photo), and a reserved name must collide with none, so the name is `seconds`. `vq` is short for the same reason: `quality` is an input of Convert Image.
+**`seconds`** is carried as `durationUserSet`, so a tool whose hook would stretch the clip (the Audiogram runs to the end of its audio; a Sequence to its timeline) renders exactly this long. `duration` is an input id in several tools (3D, Lolly Flythrough), and a reserved name must collide with none, so the name is `seconds`. `vq` is short for the same reason: `quality` is an input of Convert Image.
 
 **`codec`** left at Auto is AV1 on many machines. Pin `codec=h264` when the file has to play in every browser's `<video>` or on an older phone.
 

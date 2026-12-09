@@ -1,0 +1,50 @@
+{
+  "id": "brand-starter",
+  "name": "World globe",
+  "category": "Timezone",
+  "description": "A clean globe in your design system colours.",
+  "galleryCover": true,
+  "values": {
+    "heading": "",
+    "eyebrow": "",
+    "annotation": "",
+    "footer": "",
+    "timeMode": "now",
+    "eventTime": "",
+    "referenceZone": "",
+    "ambiguity": "earlier",
+    "eventMinutes": 60,
+    "clockStyle": "24",
+    "locations": [
+      {
+        "place": "London, GB",
+        "spread": false
+      }
+    ],
+    "composition": "map",
+    "mapFit": "fit",
+    "renderer": "vector",
+    "projection": "globe",
+    "unfold": 1,
+    "view": "10,22,0,1.02",
+    "fov": 38,
+    "tilt": 0,
+    "showGrid": true,
+    "showBorders": true,
+    "showNight": true,
+    "showLabels": false,
+    "showConnections": false,
+    "regionOpacity": 0.65,
+    "theme": "brand",
+    "accent": "{color.semantic.secondary}",
+    "background": "",
+    "ink": "",
+    "titleSize": 68,
+    "titleWeight": 500,
+    "labelSize": 16,
+    "mapScale": 1,
+    "motion": "still",
+    "duration": 12,
+    "tourHold": 0.35
+  }
+}
