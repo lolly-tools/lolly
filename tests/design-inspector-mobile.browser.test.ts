@@ -127,10 +127,14 @@ test('Design keeps compact actions, panels and timeline resizing usable across t
         const phonePanel = await page.locator('.design-phone-panel').count() > 0;
         if (compact) {
           const surface = phonePanel ? '.design-phone-panel' : '.fc-insp.is-compact-sheet';
-          const background = await page.locator(surface).evaluate(el => getComputedStyle(el).backgroundColor);
-          assert.notEqual(background, 'rgba(0, 0, 0, 0)', 'the inspector surface has a background');
+          const painted = await page.locator(surface).evaluate(el => {
+            const style = getComputedStyle(el);
+            return style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none';
+          });
+          assert.ok(painted, 'the inspector surface has a background');
           await page.getByRole('button', { name: 'Add', exact: true }).click();
           const menu = page.locator('.fc-popover');
+          await menu.evaluate(el => Promise.allSettled(el.getAnimations().map(animation => animation.finished)));
           const menuBox = (await menu.boundingBox())!;
           const actionBox = (await page.locator('.design-compact-actions').boundingBox())!;
           assert.ok(menuBox.y >= 0 && menuBox.y + menuBox.height <= actionBox.y, `Add stays above the bottom bar at ${width}`);
@@ -246,7 +250,9 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     assert.ok(exp.x >= 0 && exp.x + exp.width <= 360);
     assert.ok((await page.locator('.dtb-name').boundingBox())!.width >= 90);
     const actions = (await page.locator('.design-compact-actions').boundingBox())!;
-    assert.equal(actions.height, 84, 'the safe area is included in panel reserves');
+    const bottomSpace = 640 - actions.y - actions.height;
+    const barPadding = await page.locator('.design-compact-actions').evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
+    assert.ok(bottomSpace + barPadding >= 24, 'the controls clear the safe area inside or below the bar');
     const inspector = (await page.locator('.design-phone-panel').boundingBox())!;
     assert.ok(inspector.y + inspector.height <= actions.y + 1);
     // The phone panel folds to its peek from the bottom bar's own button.

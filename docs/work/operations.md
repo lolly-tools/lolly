@@ -163,8 +163,7 @@ was given in person. The same limit applies to an
 <!--i:eti-history-->
 ## Backup and restore
 
-The database has durable records and, with `blobs.driver: "pg"`, stored asset
-bytes. It is one part of a complete restore:
+Restore a Lolly Work backup into a separate, empty target. Recover the database, asset bytes, configuration and keys from the same recovery point. With `blobs.driver: "pg"`, asset bytes live in PostgreSQL. With S3, recover the referenced objects separately.
 
 | Recovery input | Keep and check |
 |---|---|
@@ -194,7 +193,7 @@ snapshot beside the backup too ([audit](audit.md)).
 
 **To restore:**
 
-1. Restore into a separate, empty target and check the database and asset bytes.
+1. Restore the database and asset bytes and verify their checksums.
 2. Apply the reviewed schema and release. Restore the configuration and keys, then
    mount the matching pack and web app.
 3. Keep identity callbacks and source access, or rebind them as a reviewed step.

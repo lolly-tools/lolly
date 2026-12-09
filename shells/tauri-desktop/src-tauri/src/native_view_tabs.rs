@@ -325,7 +325,6 @@ mod macos {
     }
 
     struct MountedBar {
-        glass_ptr: usize,
         seg_ptr: usize,
         keys: Vec<ViewTabKey>,
     }
@@ -1126,26 +1125,25 @@ mod macos {
             // Hide when the active route has no main view tabs, a modal is open, or no slot exists.
             let Some(slot) = state.slot.filter(|_| state.visible && !state.tabs.is_empty()) else {
                 if let Some(bar) = guard.as_ref() {
-                    let glass = bar.glass_ptr as *mut AnyObject;
-                    let _: () = msg_send![glass, setHidden: true];
+                    let seg = bar.seg_ptr as *mut AnyObject;
+                    let _: () = msg_send![seg, setHidden: true];
                 }
                 return;
             };
 
-            let (glass, seg) = if let Some(existing) = guard.as_ref() {
-                let g = existing.glass_ptr as *mut AnyObject;
+            let seg = if let Some(existing) = guard.as_ref() {
                 let s = existing.seg_ptr as *mut AnyObject;
                 // Re-attach if the window ever rebuilt its contentView.
-                let superview: *mut AnyObject = msg_send![g, superview];
+                let superview: *mut AnyObject = msg_send![s, superview];
                 if superview != content_view {
                     let _: () = msg_send![
                         content_view,
-                        addSubview: g,
+                        addSubview: s,
                         positioned: 1isize, // NSWindowAbove
                         relativeTo: std::ptr::null_mut::<AnyObject>()
                     ];
                 }
-                (g, s)
+                s
             } else {
                 let zero = Rect {
                     origin: Point { x: 0.0, y: 0.0 },
@@ -1154,19 +1152,6 @@ mod macos {
                         height: 36.0,
                     },
                 };
-                let g_alloc: *mut AnyObject = msg_send![glass_cls, alloc];
-                let g: *mut AnyObject = msg_send![g_alloc, initWithFrame: zero];
-                if g.is_null() {
-                    return;
-                }
-                // NSGlassEffectViewStyleRegular = 0
-                let _: () = msg_send![g, setStyle: 0isize];
-                let can_interactive: Bool =
-                    msg_send![g, respondsToSelector: sel!(setEffectIsInteractive:)];
-                if can_interactive.as_bool() {
-                    let _: () = msg_send![g, setEffectIsInteractive: true];
-                }
-
                 let s_alloc: *mut AnyObject = msg_send![seg_cls, alloc];
                 let s: *mut AnyObject = msg_send![s_alloc, initWithFrame: zero];
                 if s.is_null() {
@@ -1189,28 +1174,23 @@ mod macos {
                 let _: () = msg_send![s, setTarget: target];
                 let _: () = msg_send![s, setAction: sel!(lollySegmentChanged:)];
 
-                let _: () = msg_send![g, setContentView: s];
                 let _: () = msg_send![
                     content_view,
-                    addSubview: g,
+                    addSubview: s,
                     positioned: 1isize, // NSWindowAbove
                     relativeTo: std::ptr::null_mut::<AnyObject>()
                 ];
 
                 *guard = Some(MountedBar {
-                    glass_ptr: g as usize,
                     seg_ptr: s as usize,
                     keys: Vec::new(),
                 });
-                (g, s)
+                s
             };
 
-            apply_appearance(glass, state.dark);
+            apply_appearance(seg, state.dark);
 
-            // Apply live Lolly design-system colours to the active tab glyph/label
-            // and the AppKit Liquid Glass surface while preserving macOS 26's
-            // official Liquid Glass active segment lens (never override
-            // selectedSegmentBezelColor with a flat bezel).
+            // AppKit draws the selected tab. The brand supplies the glyph colour.
             if let (Some(colors), Some(color_cls)) = (state.colors, AnyClass::get(c"NSColor")) {
                 let clamp01 = |v: f64| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
                 let accent_color: *mut AnyObject = msg_send![
@@ -1227,28 +1207,8 @@ mod macos {
                         let _: () = msg_send![seg, setContentTintColor: accent_color];
                     }
                 }
-                let glass_alpha = if state.dark { 0.18 } else { 0.11 };
-                let glass_tint: *mut AnyObject = msg_send![
-                    color_cls,
-                    colorWithSRGBRed: clamp01(colors.surface[0]),
-                    green: clamp01(colors.surface[1]),
-                    blue: clamp01(colors.surface[2]),
-                    alpha: glass_alpha
-                ];
-                if !glass_tint.is_null() {
-                    let can_glass_tint: Bool =
-                        msg_send![glass, respondsToSelector: sel!(setTintColor:)];
-                    if can_glass_tint.as_bool() {
-                        let _: () = msg_send![glass, setTintColor: glass_tint];
-                    }
-                }
             }
 
-            // Clear style vs Regular style when reduced transparency is requested.
-            let style: isize = if state.reduced_transparency { 0 } else { 0 };
-            let _: () = msg_send![glass, setStyle: style];
-
-            // NSUserInterfaceLayoutDirectionLeftToRight = 0, RightToLeft = 1
             let dir: isize = if state.rtl { 1 } else { 0 };
             let _: () = msg_send![seg, setUserInterfaceLayoutDirection: dir];
 
@@ -1321,7 +1281,7 @@ mod macos {
                 fitting.height,
                 actions_min_x,
             ) else {
-                let _: () = msg_send![glass, setHidden: true];
+                let _: () = msg_send![seg, setHidden: true];
                 return;
             };
 
@@ -1332,16 +1292,7 @@ mod macos {
                     height: fh,
                 },
             };
-            let _: () = msg_send![glass, setFrame: frame];
-            let inner_seg = Rect {
-                origin: Point { x: 0.0, y: 0.0 },
-                size: Size {
-                    width: fw,
-                    height: fh,
-                },
-            };
-            let _: () = msg_send![seg, setFrame: inner_seg];
-            let _: () = msg_send![glass, setCornerRadius: fh * 0.5];
+            let _: () = msg_send![seg, setFrame: frame];
 
             // Keep the capsule centered during live window drag-resize frames:
             // NSViewMinXMargin (1) | NSViewMaxXMargin (4) plus vertical pin (8 or 32).
@@ -1349,8 +1300,8 @@ mod macos {
                 (Placement::Top, false) | (Placement::Bottom, true) => 8,  // NSViewMinYMargin
                 (Placement::Top, true) | (Placement::Bottom, false) => 32, // NSViewMaxYMargin
             };
-            let _: () = msg_send![glass, setAutoresizingMask: 1usize | 4usize | v_mask];
-            let _: () = msg_send![glass, setHidden: false];
+            let _: () = msg_send![seg, setAutoresizingMask: 1usize | 4usize | v_mask];
+            let _: () = msg_send![seg, setHidden: false];
         }
     }
 }

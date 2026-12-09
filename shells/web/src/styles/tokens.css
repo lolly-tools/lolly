@@ -73,7 +73,7 @@
      landscape) - the max-width:640px override below only covered phones.
      Desktop --safe-top is 0, so this computes byte-identically there. */
   --chrome-top: calc(0.5rem + var(--safe-top));    /* distance from the top of the viewport */
-  --chrome-inset: 2rem;    /* distance from the left/right edge */
+  --chrome-inset: 0rem;    /* distance from the left/right edge */
   /* The same distance, measured from a side the system has claimed. Some devices
      hold a vertical bar on one side edge for the whole session (the iPhone Duo's
      clock and status column; a notch in landscape), reported as a left or right

@@ -2188,7 +2188,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
     // 284 to 280: top-bar FABs, profile pill and tools-home pill use --ui-effect-liquid-glass.
     // 280 to 279: emoji-set-browser selected cell uses semantic border/wash without raw shadow literal.
-    pin: 279,
+    pin: 276,
     count: (t) => [...t.matchAll(/box-shadow:\s*([^;}]+)/g)]
       .map(m => m[1]!.trim())
       .filter(v => v !== 'none' && !/var\(--(?:ui-(?:edge|elevation|effect)|shadow|edge|ring-focus|bevel)/.test(v)).length,

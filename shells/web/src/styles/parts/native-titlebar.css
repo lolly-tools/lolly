@@ -53,3 +53,14 @@ html[data-native-titlebar="mac"] .ds-bar-exit {
     left: calc(var(--titlebar-inset) + var(--safe-left) + var(--vv-left, 0px));
   }
 }
+
+/* Keep the featured carousel below the draggable band, and the live toolbar
+   controls above it. A press on the strip reaches the window drag handler. */
+html[data-native-titlebar="mac"] #view:has(.gallery-topbar)::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--chrome-top) + var(--chrome-h));
+  z-index: calc(var(--z-chrome) - 1);
+  pointer-events: auto;
+}
