@@ -17,8 +17,6 @@
   "frame::name": "액자",
   "signature::name": "서명",
   "signature::description": "손가락, 스타일러스, 마우스로 서명하면 투명 배경 위에 깔끔한 서명이 만들어져요 - SVG나 PNG로, 스캐너도 종이 사진도 필요 없어요.",
-  "spatial-photo::name": "공간 사진",
-  "spatial-photo::description": "사진 한 장을 넣고 그 안에서 카메라를 움직여요. 깊이 정보를 기기에서 직접 읽어내서, 평면 사진이 진짜 원근감과 분위기, 초점이 살아있는 장면으로 바뀌어요.",
   "stationery::name": "인쇄물",
   "synth::name": "신스",
   "icon::description": "파비콘과 앱 아이콘을 만들어요 - 여러 크기가 담긴 .ico 파일과 PNG, SVG로 받거나, 전체 앱 아이콘 세트를 zip 파일 하나로 받을 수 있어요.",

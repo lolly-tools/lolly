@@ -623,7 +623,7 @@ export function mountUtilityDualTones(
   const stamp = (): void => {
     if (destroyed || pairs.length === 0) return;
     const masonry = viewEl.querySelector<HTMLElement>('.tool-masonry');
-    const liveInGrid = masonry ? [...masonry.querySelectorAll<HTMLElement>('.gtile--utility')] : [];
+    const liveInGrid = masonry ? [...masonry.querySelectorAll<HTMLElement>('.gtile:not(.gtile--group)')] : [];
     const seen = new Set<HTMLElement>(liveInGrid);
     const orderedTiles = [...liveInGrid];
     for (const tile of capturedTiles) {
@@ -669,7 +669,7 @@ export function mountUtilityDualTones(
   return {
     capture(masonry: ParentNode | null): void {
       if (!masonry) return;
-      capturedTiles = [...masonry.querySelectorAll<HTMLElement>('.gtile--utility')];
+      capturedTiles = [...masonry.querySelectorAll<HTMLElement>('.gtile:not(.gtile--group)')];
     },
     stamp,
     destroy(): void {

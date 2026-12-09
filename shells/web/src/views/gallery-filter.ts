@@ -10,7 +10,7 @@ import { MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import { planCopies } from '../lib/plan-copies.ts';
 import { fold, scoreHaystack, type SearchField } from '../lib/search/match.ts';
 import { playSfx } from '../lib/sfx.ts';
-import { utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
+import { twoToneSvgPlaceholder, utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
 import { escape as escapeHtml } from '../utils.ts';
 import { createGalleryLauncher, type GalleryLauncherController, type GalleryLauncherOptions, type LauncherItemMeta } from './gallery-launcher.ts';
 
@@ -55,7 +55,7 @@ export function resolveGalleryLauncherItemMeta(
     ?.trim();
   const iconHtml = opts.onlyUtility || tool.category === 'utility'
     ? utilityToolIcon(tool.id, tool.icon)
-    : tool.icon;
+    : twoToneSvgPlaceholder(tool.icon);
   return { name: tool.name, thumbUrl, iconHtml };
 }
 

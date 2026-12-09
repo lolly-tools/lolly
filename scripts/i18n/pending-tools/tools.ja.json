@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -564,14 +556,6 @@
     {
       "id": "snippet::name",
       "text": "スニペット"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "空間写真"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "1枚の写真を読み込むと、その中をカメラが移動していきます - 奥行きはデバイス上で解析されるので、平面の写真が本物のパララックス、空気感、フォーカスを持つ1つのシーンに変わります。"
     },
     {
       "id": "stationery::name",

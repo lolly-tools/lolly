@@ -17,8 +17,6 @@
   "frame::name": "Marco",
   "signature::name": "Firma",
   "signature::description": "Firma con el dedo, un lápiz óptico o el ratón, y obtén una firma limpia sobre transparencia - en SVG o PNG, sin escáner ni foto de un papel.",
-  "spatial-photo::name": "Foto espacial",
-  "spatial-photo::description": "Suelta una foto y mueve una cámara a través de ella: la profundidad se lee en tu dispositivo, así que una imagen plana se convierte en una escena con paralaje real, atmósfera y enfoque.",
   "stationery::name": "Papelería",
   "synth::name": "Synth",
   "icon::description": "Generador de favicons e iconos de app - un archivo .ico con varios tamaños, PNG y SVG, o todo el kit de la app en un solo zip.",

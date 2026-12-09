@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -564,14 +556,6 @@
     {
       "id": "snippet::name",
       "text": "程式碼片段"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "空間照片"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "拖放一張照片，讓鏡頭在其中移動：深度資訊會在你的裝置上讀取，讓一張平面照片變成具有真實視差、氛圍與對焦效果的場景。"
     },
     {
       "id": "stationery::name",

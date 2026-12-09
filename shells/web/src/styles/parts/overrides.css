@@ -231,6 +231,9 @@ body.is-scrubbing, body.is-scrubbing * {
 .featured--coverflow .ftile--icon .ftile-iconname {
   font-size: calc(clamp(14px, 1.7vw, 19px) * var(--a11y-fs));
 }
+.ftile:not(.ftile--icon) .ftile-iconfill svg {
+  opacity: 0.4;
+}
 @media (max-width: 640px) {
   .featured--coverflow,
   .utilities-view .featured--coverflow {
