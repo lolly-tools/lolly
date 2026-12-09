@@ -220,6 +220,22 @@ interface ActiveDragState {
   lift: ReturnType<typeof liftCard> | null;
 }
 
+function clearDragTimers(state: ActiveDragState): void {
+  if (state.holdTimer !== null) {
+    clearTimeout(state.holdTimer);
+    state.holdTimer = null;
+  }
+  if (state.dwellTimer !== null) {
+    clearTimeout(state.dwellTimer);
+    state.dwellTimer = null;
+  }
+  state.dwellTargetKey = null;
+  if (state.popoverExitTimer !== null) {
+    clearTimeout(state.popoverExitTimer);
+    state.popoverExitTimer = null;
+  }
+}
+
 interface CarryState {
   slot: LauncherSlotV1;
   inPopoverGroupId: string | null;
@@ -1289,25 +1305,14 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     for (const el of groupCardById.values()) el.classList.remove('is-launcher-drop-group');
   }
 
-  function clearDragTimers(state: ActiveDragState): void {
-    if (state.holdTimer !== null) {
-      clearTimeout(state.holdTimer);
-      state.holdTimer = null;
-    }
-    if (state.dwellTimer !== null) {
-      clearTimeout(state.dwellTimer);
-      state.dwellTimer = null;
-    }
-    state.dwellTargetKey = null;
-    if (state.popoverExitTimer !== null) {
-      clearTimeout(state.popoverExitTimer);
-      state.popoverExitTimer = null;
-    }
+  function keepHeldTouch(event: TouchEvent): void {
+    if (drag?.lifted && event.touches.length === 1 && event.cancelable) event.preventDefault();
   }
 
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
+    if (state.pointerType === 'touch') doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
     suppressNextClick = true;
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
@@ -1319,6 +1324,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   }
 
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
+    doc.removeEventListener('touchmove', keepHeldTouch);
     clearDragTimers(state);
     clearDropGroupHighlight();
     state.sourceEl.classList.remove('is-launcher-drag-source');
@@ -1428,7 +1434,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
         launcherSlotKey(state.sourceSlot),
         toIdx,
       );
-      moveCardSlots(slots.slice(Math.min(sourceIdx, toIdx), Math.max(sourceIdx, toIdx) + 1), () => sync());
+      const neighbours = slots.slice(Math.min(sourceIdx, toIdx), Math.max(sourceIdx, toIdx) + 1);
+      moveCardSlots(neighbours.filter(tile => tile !== state.sourceEl), () => sync());
       state.sourceEl.classList.add('is-launcher-drag-source');
     }
   }

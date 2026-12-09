@@ -111,7 +111,7 @@ test('personal launcher reorders tiles, groups into folders, persists across rel
 
       // 5. Utilities view (#/u) maintains its own independent personal launcher layout + Carry Mode + Ungroup.
       await page.goto(`${origin}/#/u`, { waitUntil: 'networkidle' });
-      const utilSlots = page.locator('.tool-masonry > .gtile:not(.is-filtered):not(.gtile--hiddenbox)');
+      const utilSlots = page.locator('#view .tool-masonry--utility > .gtile:not(.is-filtered):not(.gtile--hiddenbox)');
       await utilSlots.first().waitFor();
       assert.equal(await page.locator('.tool-masonry > .gtile--group').count(), 0, 'Utilities starts independent of Home folders');
 
