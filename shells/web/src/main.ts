@@ -1330,7 +1330,6 @@ function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGa
 }
 
 async function boot(): Promise<void> {
-  watchCardActivation();
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
@@ -1339,6 +1338,7 @@ async function boot(): Promise<void> {
   // 371). Start it now for a route that shows the gallery; navigate()'s own import
   // reuses this one. Not awaited, and still a lazy chunk: nothing joins the boot chunk.
   if (bootRoute.name === 'gallery' || bootRoute.name === 'utilities') void import('./views/gallery.ts').catch(() => {});
+  watchCardActivation();
   mountViewAsBanner(document, () => stopViewAs(instanceFetch));
   installToolByteVerification();
   // The tool view reads a tool's files without getTool(), so the element guard is set here too.

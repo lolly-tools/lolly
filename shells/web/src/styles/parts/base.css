@@ -272,12 +272,10 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
 
   .card-launch-surround {
     position: fixed;
-    z-index: calc(var(--z-top) + 1);
+    z-index: 20;
     pointer-events: none;
-    inset: 0;
-    background: rgb(18 18 18 / 12%);
-    -webkit-backdrop-filter: saturate(.82) brightness(.96);
-    backdrop-filter: saturate(.82) brightness(.96);
+    opacity: 0;
+    background: hsl(var(--background) / 16%);
   }
   .card-launch-thumb {
     position: absolute;

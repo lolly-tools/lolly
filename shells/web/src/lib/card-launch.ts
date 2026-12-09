@@ -11,11 +11,11 @@ const poses = [
 ];
 const spring = poses.map(({ size, y, offset, easing }) => ({ scale: String(size), translate: '0 ' + y + 'px', offset, easing }));
 
-function surroundFrames(rect: DOMRect, radius: number): Keyframe[] {
+function surroundFrames(rect: DOMRect, radius: number, xOrigin: number, yOrigin: number): Keyframe[] {
   const outer = 'M 0 0 H ' + innerWidth + ' V ' + innerHeight + ' H 0 Z ';
   return poses.map(({ size, y, offset, easing }) => {
-    const left = rect.left + rect.width * (1 - size) / 2;
-    const top = rect.top + rect.height * (1 - size) / 2 + y;
+    const left = rect.left - xOrigin + rect.width * (1 - size) / 2;
+    const top = rect.top - yOrigin + rect.height * (1 - size) / 2 + y;
     const right = left + rect.width * size, bottom = top + rect.height * size;
     const r = Math.min(radius, rect.width / 2, rect.height / 2) * size;
     const hole = [
@@ -39,12 +39,24 @@ export function liftCard(card: HTMLElement, duration = 700): () => void {
   const rim = document.createElement('div');
   rim.className = 'card-launch-surround';
   rim.ariaHidden = 'true';
-  const frames = surroundFrames(rect, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0);
-  (card.closest('dialog[open]') ?? document.body).append(rim);
+  const group = card.closest('.tool-masonry, .cat-grid, .projects-grid, .asset-picker-grid, .featured') ?? card.parentElement;
+  const bounds = group?.getBoundingClientRect() ?? rect;
+  const left = Math.max(0, bounds.left), top = Math.max(0, bounds.top);
+  Object.assign(rim.style, {
+    left: left + 'px', top: top + 'px',
+    width: Math.max(0, Math.min(innerWidth, bounds.right) - left) + 'px',
+    height: Math.max(0, Math.min(innerHeight, bounds.bottom) - top) + 'px',
+  });
+  const frames = surroundFrames(rect, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0, left, top);
+  // The tint leaves with its own view, including when the router holds the gallery.
+  (card.closest('dialog[open], .asset-picker-modal, #view') ?? document.body).append(rim);
   card.classList.add('is-launching');
   const motion = card.animate(spring, timing);
   rim.animate(frames, timing);
-  rim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 125, fill: 'both' });
+  rim.animate([
+    { opacity: 0, offset: 0 }, { opacity: 0, offset: .1, easing: 'ease-in-out' },
+    { opacity: 1, offset: .4 }, { opacity: 1, offset: .78, easing: 'ease-out' }, { opacity: 0 },
+  ], { duration, fill: 'both' });
   let finished = false;
   const finish = () => {
     if (finished) return;
