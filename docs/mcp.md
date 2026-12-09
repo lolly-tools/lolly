@@ -1,6 +1,6 @@
 # MCP Server
 
-Connect an AI assistant or an agent runtime to Lolly to make on-brand files: a QR code, a badge, a chart or a slide deck, as SVG, PNG, PDF and more. Every answer comes with a link that opens the result in Lolly for editing.
+Connect an AI assistant or an agent runtime to Lolly to make on-brand files: a QR code, a badge, a chart or a slide deck, as SVG, PNG, PDF and more. A render includes a link to open the result in Lolly.
 
 The quickest start needs no account. In Claude Code, run:
 
@@ -19,7 +19,7 @@ Each server draws with its content profile's design system. The public server on
 <!--i:eti-globe-->
 ## Choose an endpoint
 
-Every endpoint offers the same twenty-five tools. They differ in who can connect and which formats they make, because only some run a headless browser.
+The endpoint determines who can connect, which tools are available and which export formats it can render. Use `tools/list` to inspect a connection.
 
 | Endpoint | Who can connect | What it makes |
 |---|---|---|
@@ -60,12 +60,6 @@ Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp
     "lolly": { "type": "http", "url": "https://lolly.tools/api/mcp" }
   }
 }
-```
-
-In Claude Code, run:
-
-```bash
-claude mcp add --transport http lolly https://lolly.tools/api/mcp
 ```
 
 In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-five tools):

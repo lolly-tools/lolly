@@ -35,7 +35,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   const next = headings[index + 1];
   if (next) range.setEndBefore(next);
   const fragment = range.cloneContents();
-  for (const node of fragment.querySelectorAll('script, .docs-edition-bar, .listen-bar, .docs-strip-band, .md-section-icon, .diagram-actions, .shot-tryit')) node.remove();
+  for (const node of fragment.querySelectorAll('script, .docs-work-scope, .doc-section-moves, .docs-edition-bar, .listen-bar, .docs-strip-band, .md-section-icon, .diagram-actions, .shot-tryit')) node.remove();
   // Banked figures carry their own scoped styles, just as in the docs reader.
   // Other page styles and CSS network requests have no place in an answer.
   for (const style of fragment.querySelectorAll('style')) {

@@ -1,26 +1,6 @@
 # Install Lolly Work on Kubernetes
 
-You can try Lolly Work in one command, then install it for production with your own PostgreSQL,
-identity provider and recoverable asset storage. The chart targets any conformant
-cluster and is exercised on RKE2 and K3s.
-
-::: logos
-![Rancher](img/rancher-icon.svg) ![K3s](img/k3s-icon-color.svg) ![Helm](img/helm-icon-color.svg)
-:::
-
-SLES or openSUSE Leap, K3s or RKE2 with Rancher, SUSE BCI images and Application
-Collection dependencies are supported options. So are an existing cluster, an external
-database and another qualified container image. No particular cloud API or Application
-Collection subscription is required.
-
-**What you'll do**, in four steps:
-
-::: steps
-- <!--i:eti-flask--> **[Evaluate](#evaluate-on-a-cluster)** One install from the published chart: an in-memory store, sample people and the demo pack.
-- <!--i:eti-folder-move--> **[Move to production](#move-from-evaluation-to-production)** A separate release from fresh, reviewed values. Nothing is copied over.
-- <!--i:eti-package--> **[Install](#install-for-production)** Your PostgreSQL, identity provider, Secrets and a pinned image digest.
-- <!--i:eti-badge-check--> **[Check](#check-the-installation)** Pods, the migration Job, health, readiness and real sign-in.
-:::
+The Helm chart targets conformant Kubernetes clusters and is exercised on RKE2 and K3s. [Evaluate on a cluster](#evaluate-on-a-cluster) with sample users and in-memory storage, or [install for production](#install-for-production) with PostgreSQL, an identity provider and persistent asset storage. Use a separate release when moving from evaluation to production.
 
 <!--i:eti-checklist-->
 ## Before you start

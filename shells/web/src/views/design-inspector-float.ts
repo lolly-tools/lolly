@@ -2,6 +2,7 @@
 /** Dock/float ownership for Design's live Inspector panel. */
 
 import '../styles/parts/color-field.css';
+import { fallAway } from '../lib/panel-exit.ts';
 import { t } from '../i18n.ts';
 import { compactActionsHeight, compactDesignViewport, phoneDesignPanel } from '../lib/design-panel-layout.ts';
 import {
@@ -284,6 +285,7 @@ export function wireDesignInspectorFloat(
       return next;
     }
     if (!next && sheet) {
+      fallAway(panel);
       leaveSheet(); panel.remove(); notify(false, reason);
       if (reason === 'user' && sheetInvoker?.isConnected) sheetInvoker.focus({ preventScroll: true });
       return false;
