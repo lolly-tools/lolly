@@ -862,6 +862,10 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   dialog[data-closing]::backdrop { opacity: 0; }
 }
 
+html[data-a11y-motion="reduce"] :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open] {
+  transition: none;
+}
+
 dialog[data-sheet-dragging="1"],
 [data-sheet-dragging="1"] {
   transition: none !important;

@@ -147,21 +147,32 @@ test('a touch drag keeps the tool artwork under the finger and commits the drop'
     try {
       await page.goto(`${origin}/#/tools`, { waitUntil: 'networkidle' });
       const tiles = page.locator('.tool-masonry > .gtile[data-launcher-ref]:visible');
-      await tiles.first().evaluate(el => el.scrollIntoView({ block: 'center' }));
-      const first = await tiles.first().boundingBox(), second = await tiles.nth(1).boundingBox();
-      assert.ok(first && second);
-      const next = await tiles.nth(1).getAttribute('data-launcher-ref');
+      await tiles.first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const positions = await page.waitForFunction(() => {
+        const slots = [...document.querySelectorAll<HTMLElement>('.tool-masonry > .gtile[data-launcher-ref]')].filter(el => el.offsetHeight);
+        const [first, second] = slots;
+        if (!first || !second) return false;
+        const point = (el: HTMLElement, fraction: number) => {
+          const box = el.getBoundingClientRect();
+          return { x: box.left + box.width * fraction, y: box.top + box.height * .7 };
+        };
+        const from = point(first, .5), to = point(second, .9);
+        if (!first.contains(document.elementFromPoint(from.x, from.y)) || !second.contains(document.elementFromPoint(to.x, to.y))) return false;
+        return { from, to, next: second.dataset.launcherRef! };
+      });
+      const points = await positions.jsonValue();
+      assert.ok(points);
+      const { x, y } = points.from;
       const client = await page.context().newCDPSession(page);
-      const x = first.x + first.width / 2, y = first.y + first.height * .7;
       await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       const art = page.locator('.launcher-drag-ghost .launcher-group-cell');
-      await art.waitFor();
+      await page.waitForFunction(() => !!document.querySelector('.launcher-drag-ghost .launcher-group-cell'));
       await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 20, y }] });
       await client.send('Input.dispatchTouchEvent', { type: 'touchMove',
-        touchPoints: [{ x: second.x + second.width * .9, y: second.y + second.height * .7 }] });
+        touchPoints: [points.to] });
       await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await art.waitFor({ state: 'detached' });
-      assert.equal(await tiles.first().getAttribute('data-launcher-ref'), next);
+      assert.equal(await tiles.first().getAttribute('data-launcher-ref'), points.next);
     } finally { await page.close(); }
   } finally { await closeBrowser(); }
 });

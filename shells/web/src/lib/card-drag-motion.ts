@@ -78,6 +78,15 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   };
 }
 
+/** Leave stationary cards connected so their artwork and entrance animations keep their place. */
+export function syncCardOrder(grid: HTMLElement, cards: HTMLElement[]): void {
+  let next = grid.firstElementChild;
+  for (const card of cards) {
+    if (card !== next) grid.insertBefore(card, next);
+    next = card.nextElementSibling;
+  }
+}
+
 const shifts = new WeakMap<HTMLElement, Animation>();
 
 /** A moving neighbour still accepts a drop in its actual layout slot. */

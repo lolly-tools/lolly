@@ -16,7 +16,7 @@
  *   menu builders).
  */
 
-import { cardSlotRect, liftCard, moveCardSlots } from '../lib/card-drag-motion.ts';
+import { cardSlotRect, liftCard, moveCardSlots, syncCardOrder } from '../lib/card-drag-motion.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { icon } from '../lib/icons.ts';
 import { copyUtilityDualToneVars } from '../lib/utility-icons.ts';
@@ -619,7 +619,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     // Move existing tiles and group cards in-place without unmounting live nodes.
-    gridEl.append(...orderedNodes, ...trailingExtras);
+    syncCardOrder(gridEl, [...orderedNodes, ...trailingExtras]);
 
     // Clean up cached group cards for dissolved groups.
     const liveGroupIds = new Set(
@@ -1309,6 +1309,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (state.lifted || destroyed) return;
     state.lifted = true;
     suppressNextClick = true;
+    gridEl.classList.remove('reveal-armed');
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
 

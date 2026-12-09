@@ -105,8 +105,8 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery-launcher.ts": {
-      "lines": 1580,
-      "largestFunctionLines": 1548,
+      "lines": 1581,
+      "largestFunctionLines": 1549,
       "importFanIn": 1,
       "importFanOut": 5,
       "typeEscapes": 0
