@@ -162,6 +162,16 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   background: transparent;
   box-shadow: none;
 }
+/* A light surface can pass under one tab while its neighbours still sit on dark glass. */
+@media not (prefers-reduced-transparency: reduce) {
+  :root:is([data-theme="dark"], [data-theme="brand"]):not([data-ui-depth="flat"], [data-a11y-contrast="high"]) {
+    --view-tab-ink-on-light: color-mix(in srgb, black 90%, hsl(var(--primary)));
+    & .gallery-topbar .view-toggle-opt[data-light-backdrop],
+    & .gallery-topbar .view-toggle-opt[data-light-backdrop] .view-toggle-ic {
+      color: var(--view-tab-ink-on-light);
+    }
+  }
+}
 /* Jelly effects mode (lib/jelly.ts): ONE persistent <jelly-segmented> pill,
    mounted at body level by syncJellyNavToggle (view-toggle.ts) so it lives
    ABOVE the view-fade snapshot layer (z 100000) and never re-mounts on
