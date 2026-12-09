@@ -357,6 +357,9 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
   // Move (not clone) the live nodes - exact pixels, zero re-decode - leaving #view
   // empty for the incoming mount. Kept as DIRECT children of the overlay so the
   // scoping selectors (`.gallery-view .gallery {…}`) still match, just as under #view.
+  // Reparenting resets a strip's scrollLeft. Cover Flow places its visible covers
+  // around that offset, so the first scroll position can contain only hidden clones.
+  const strips = Array.from(view.querySelectorAll<HTMLElement>('.featured-viewport'), strip => ({ strip, left: strip.scrollLeft }));
   while (view.firstChild) overlay.appendChild(view.firstChild);
   document.body.appendChild(overlay);
   // Reproduce the window scroll: scrollTop moves the flow content (fixed chrome is
@@ -364,6 +367,7 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
   // not the top of a scrolled page. (The full-bleed tool view can't scroll the
   // window, so scrollY is 0 there - a harmless no-op.)
   overlay.scrollTop = scrollY;
+  for (const { strip, left } of strips) strip.scrollLeft = left;
   const snap: Snapshot = { overlay, source: options.source, scrollY, gone: [], owner: {} };
   active = snap;
   return handleFor(snap, snap.owner, false);
