@@ -601,6 +601,7 @@
     "sha1@0.10.6": "MIT OR Apache-2.0",
     "sha2@0.10.9": "MIT OR Apache-2.0",
     "sha2@0.11.1": "MIT OR Apache-2.0",
+    "sha2@0.11.3": "MIT OR Apache-2.0",
     "shlex@2.0.1": "MIT OR Apache-2.0",
     "signal-hook-registry@1.4.8": "MIT OR Apache-2.0",
     "signature@3.0.0": "Apache-2.0 OR MIT",

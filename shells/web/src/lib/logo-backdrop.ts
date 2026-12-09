@@ -534,6 +534,7 @@ export function sampleBackdropLuminance(
   rect: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
   excludeRoot: Element | null,
   baseLook: SurfaceLook = 'light',
+  fractions: readonly number[] = SAMPLE_X_FRACTIONS,
 ): number | null {
   if (rect.width <= 0 || rect.height <= 0) return null;
   if (typeof doc.elementsFromPoint !== 'function') return null;
@@ -547,7 +548,7 @@ export function sampleBackdropLuminance(
   let lumSum = 0;
   let count = 0;
 
-  for (const frac of SAMPLE_X_FRACTIONS) {
+  for (const frac of fractions) {
     const x = rect.left + rect.width * frac;
     if (win.innerWidth > 0 && (x < 0 || x > win.innerWidth)) continue;
     const stack = doc.elementsFromPoint(x, y);
