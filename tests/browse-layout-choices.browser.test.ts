@@ -29,7 +29,7 @@ async function chooseLayout(page: Page, view: BrowseView, mode: string): Promise
   const { panel, hook } = await openLayoutOptions(page, view);
   const control = panel.locator(`[${hook}="${mode}"]`);
   const positions = () => panel.locator('.filter-pop-head, .view-options-size').evaluateAll(els => {
-    const top = els[0].getBoundingClientRect().top;
+    const top = els[0]!.getBoundingClientRect().top;
     return els.map(el => Math.round(el.getBoundingClientRect().top - top));
   });
   const before = await positions();
