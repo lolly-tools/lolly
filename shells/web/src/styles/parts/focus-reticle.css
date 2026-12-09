@@ -212,7 +212,7 @@
     font-weight: 600;
     padding: 6px 11px;
     border-radius: var(--radius-pill);
-    border: 1px solid color-mix(in oklab, var(--ui-color-focus-ring) 45%, transparent);
+    border: 1px solid var(--ui-color-border-default);
     box-shadow: var(--ui-elevation-floating);
   }
   .lolly-gamepad-tip[hidden] {

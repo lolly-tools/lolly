@@ -166,6 +166,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   .launcher-carry-hud,
   .toast,
   .gp-hud,
+  .lolly-gamepad-hud,
   .lolly-tooltip
 ) {
   background: var(--ui-liquid-glass-bg);
