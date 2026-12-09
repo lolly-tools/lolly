@@ -90,3 +90,26 @@ test('page loads follow published redirects, cache successes and retry offline m
     assert.deepEqual(urls, ['/info/chart.html', '/info/chart.html', '/info/create/chart.html']);
   } finally { globalThis.fetch = original; }
 });
+
+test('a quoted figure keeps its imprint controls and signed file links', () => {
+  const html = renderDocSection(`
+    <main class="docs-content">
+      <figure class="shot"><img src="/info/shots/art.svg">
+        <span class="shot-cred">
+          <button class="shot-cred-btn" aria-label="Inspect">Inspect</button>
+          <span class="shot-cred-line">
+            <button class="shot-cred-copy" data-copy-src="/info/shots/art.svg">Copy</button>
+            <a href="/#/verify?src=%2Finfo%2Fshots%2Fart.svg">Verify</a>
+            <a href="/info/shots/art.svg" download>Download</a>
+          </span>
+        </span>
+      </figure>
+      <button>Other control</button>
+    </main>`, { p: 'art', a: '' });
+  const content = document.createElement('div');
+  content.innerHTML = html!;
+  assert.equal(content.querySelectorAll('button').length, 2);
+  assert.equal(content.querySelector('.shot-cred-btn')?.getAttribute('aria-label'), 'Inspect');
+  assert.equal(content.querySelector('a[download]')?.getAttribute('href'), '/info/shots/art.svg');
+  assert.equal(content.querySelector('a')?.getAttribute('href'), '#/verify?src=%2Finfo%2Fshots%2Fart.svg');
+});
