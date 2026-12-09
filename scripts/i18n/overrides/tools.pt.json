@@ -17,8 +17,6 @@
   "frame::name": "Moldura",
   "signature::name": "Assinatura",
   "signature::description": "Assine com o dedo, uma caneta stylus ou o mouse e obtenha uma assinatura limpa sobre fundo transparente - em SVG ou PNG, sem scanner e sem foto de um pedaço de papel.",
-  "spatial-photo::name": "Spatial Photo",
-  "spatial-photo::description": "Solte uma foto e mova uma câmera por dentro dela: a profundidade é lida no seu dispositivo, então uma imagem plana vira uma cena com paralaxe, atmosfera e foco reais.",
   "stationery::name": "Papelaria",
   "synth::name": "Synth",
   "icon::description": "Criador de favicon e ícone de aplicativo - um .ico multitamanho, PNG e SVG, ou o kit completo do aplicativo em um único zip.",

@@ -36,13 +36,18 @@ export interface GridNav {
   refresh(opts?: { restoreFocus?: boolean }): void;
   destroy(): void;
   focusActive(opts?: { edit?: boolean }): void;
+  editCell(td: HTMLElement, openPicker?: boolean): boolean;
+  getActive(): { rowUid: string | null | undefined; colKey: string | null | undefined };
 }
 
 export interface GridNavOptions {
+  onPreviewRow?: (rowUid: string) => void;
   /** Move the focused row up (-1) or down (+1) - the keyboard equivalent of the
    *  grip-drag reorder. The owner reorders its state and re-renders; refresh() then
    *  restores focus to the moved row (tracked by rowUid), so focus follows it. */
   onReorderRow?: (rowUid: string, dir: -1 | 1) => void;
+  /** Called when pressing Enter while editing on the bottom visible row; returns the new row's uid. */
+  onAppendRowFrom?: (rowUid: string, colKey?: string) => string | null;
 }
 
 export function createGridNav(container: HTMLElement, opts: GridNavOptions = {}): GridNav {
@@ -215,6 +220,12 @@ export function createGridNav(container: HTMLElement, opts: GridNavOptions = {})
     if (!td || !container.contains(td)) return;
     const editing = target !== td;
 
+    if (!editing && e.altKey && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && td.dataset.row && opts.onPreviewRow) {
+      e.preventDefault();
+      opts.onPreviewRow(td.dataset.row);
+      return;
+    }
+
     if (editing) {
       // Up/Down jump to the same input one row away, staying in edit mode - but
       // leave textareas alone so the caret can move between their lines.
@@ -233,9 +244,30 @@ export function createGridNav(container: HTMLElement, opts: GridNavOptions = {})
       // spreadsheet-style, so focus visibly steps right instead of just dropping
       // edit mode on the same cell.
       if (e.key === 'Tab') { moveFocus(0, e.shiftKey ? -1 : 1, { wrap: true }); e.preventDefault(); return; }
-      if (e.key === 'Enter') {
-        if ((target as HTMLElement).tagName === 'TEXTAREA') return; // newline in multiline fields
-        endEdit(td); e.preventDefault();
+      if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
+        const isTextarea = (target as HTMLElement).tagName === 'TEXTAREA';
+        if (isTextarea && (e.altKey || e.shiftKey)) return;
+        if (e.shiftKey) {
+          moveFocus(-1, 0);
+          e.preventDefault();
+          return;
+        }
+        const found = posOf(td);
+        if (found && found.r >= found.m.length - 1 && opts.onAppendRowFrom && active.rowUid) {
+          const col = active.colKey ?? undefined;
+          const nextUid = opts.onAppendRowFrom(active.rowUid, col);
+          if (nextUid) {
+            const nextTd = cellAt(nextUid, col);
+            if (nextTd) nextTd.focus();
+            else endEdit(td);
+          } else {
+            endEdit(td);
+          }
+        } else {
+          moveFocus(1, 0);
+        }
+        e.preventDefault();
+        return;
       }
       return;
     }
@@ -319,7 +351,13 @@ export function createGridNav(container: HTMLElement, opts: GridNavOptions = {})
     container.removeEventListener('dblclick', onDblClick);
   }
 
-  return { refresh, destroy, focusActive };
+  return {
+    refresh,
+    destroy,
+    focusActive,
+    editCell: (td: HTMLElement, openPicker = true) => beginEdit(td, { openPicker }),
+    getActive: () => ({ ...active }),
+  };
 }
 
 function isTextLike(c: HTMLElement | null): c is HTMLInputElement | HTMLTextAreaElement {

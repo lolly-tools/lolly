@@ -503,6 +503,8 @@ const PLAN_ARG = {
 
 export const REBRAND_TOOL_DEF = {
   name: 'lolly_rebrand',
+  title: 'Rebrand presentation deck',
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     `Renovate a deck (a .pptx, a PDF or a Photoshop .psd, up to ${mebibytes(MAX_TRANSFORM_INPUT_BYTES)}) into the design system this server is set up with, in four stages: ` +
     'capabilities says what this server can do and where the file goes, plan returns the review queue and an editable plan, ' +

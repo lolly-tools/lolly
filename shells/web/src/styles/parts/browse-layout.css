@@ -84,14 +84,10 @@
 
 /* ── Tools and Utilities (.tool-masonry, views/gallery-tiles.ts) ──────────── */
 
-/* The favourites strip draws in Grid only (plan 302 Q3), so outside Grid the "Yours"
-   shelf leads the page and clears the top bar itself (parts/gallery.css). The cards
-   then follow the shelf at its own spacing, not at the top-bar clearance a leading
-   grid reserves (6rem, 4.2rem on a phone). Grid always has the strip here, so this
-   never matches it. The shelf's clearance is a margin, which would collapse through
-   the view and start the page tint below it; a new formatting context keeps the tint
-   from the top, as on Utilities and Projects. */
-.gallery:not(.has-featured) .yours-shelf ~ .tool-masonry[data-browse-layout] { padding-block-start: var(--sp-7); }
+/* The favourites strip draws in Grid only (plan 302 Q3), so outside Grid any leading
+   shelf (published templates or the first-minute starter card) clears the top bar with a
+   top margin. A new formatting context keeps that margin inside the view so the page tint
+   starts from the top, as on Utilities and Projects. */
 .gallery:not(.has-featured):has(> .tool-masonry[data-browse-layout]) { display: flow-root; }
 
 /* The pieces only Card and List draw. Grid hides them: a Grid card is its picture and

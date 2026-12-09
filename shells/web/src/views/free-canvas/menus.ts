@@ -17,6 +17,7 @@ import { mountEditorPanel, placeAtPoint, placeEditorPanel, placePanelBeside, pos
 import { escape as escapeText } from '../../utils.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
+import { icon as uiIcon } from '../../lib/icons.ts';
 import { slideMasterMenuCopy } from './slide-masters.ts';
 import { attachRequiredLineAddItem } from '../design-required-line.ts';
 import { boolOf, type ImportMode, type PopGridItem, type PopItem } from './shared.ts';
@@ -217,9 +218,20 @@ function menuRow(fc: FcCtx, key: string): HTMLElement | null {
 
 export function spawnPopover(fc: FcCtx, anchor: HTMLElement, items: PopItem[]): void {
   const { stageEl } = fc;
+  const prevSheetEl = anchor.closest<HTMLElement>('.fc-popover--bottom-sheet');
+  const prevSheetTab = prevSheetEl?.dataset.designSheet ?? '';
+  const prevSheetTitle = prevSheetEl?.querySelector<HTMLElement>('.fc-sheet-title')?.textContent?.trim() ?? '';
+  const compactBtn = anchor.closest<HTMLElement>('.design-compact-actions [data-design-tab]');
+  const inCompactBar = Boolean(anchor.closest('.design-compact-actions') || prevSheetEl);
+  const isBottomSheet = stageEl.dataset.designLayout === 'compact' && inCompactBar;
+  const sheetTab = compactBtn?.dataset.designTab ?? prevSheetTab;
+
   fc.toolbox.closePopover();
   fc.popover = document.createElement('div');
-  fc.popover.className = 'fc-popover';
+  fc.popover.className = isBottomSheet ? 'fc-popover fc-popover--bottom-sheet' : 'fc-popover';
+  if (isBottomSheet && sheetTab) {
+    fc.popover.dataset.designSheet = sheetTab;
+  }
   // A MENU, and one the keyboard can actually use. The popover is appended to the
   // STAGE (it has to be, to position itself absolutely inside it), so it is after
   // every bar and rail control in DOM order: a Tab from the trigger walked the whole
@@ -227,9 +239,37 @@ export function spawnPopover(fc: FcCtx, anchor: HTMLElement, items: PopItem[]): 
   // Tab handing focus back to the trigger, is what closes that gap - the same
   // contract design-topbar's own menus keep.
   fc.popover.setAttribute('role', 'menu');
-  const named = anchor.getAttribute('aria-label');
+  const named =
+    anchor.getAttribute('aria-label') ||
+    compactBtn?.querySelector('span')?.textContent?.trim() ||
+    prevSheetTitle;
   if (named) fc.popover.setAttribute('aria-label', named);
-  fc.toolbox.fillPopover(fc.popover, flattenCoarseGrids(items));
+
+  if (isBottomSheet) {
+    const head = document.createElement('div');
+    head.className = 'fc-sheet-head';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'fc-sheet-title';
+    titleEl.textContent = named || (sheetTab === 'design_add' ? t('Add') : t('More'));
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'fc-sheet-close';
+    closeBtn.setAttribute('aria-label', t('Close'));
+    const Parser = document.defaultView?.DOMParser ?? (globalThis as { DOMParser?: typeof DOMParser }).DOMParser;
+    if (Parser) {
+      const svg = new Parser().parseFromString(uiIcon('chevronDown', { size: 18 }), 'image/svg+xml').documentElement;
+      if (svg?.tagName.toLowerCase() === 'svg') closeBtn.append(document.importNode(svg, true));
+    }
+    closeBtn.addEventListener('click', () => fc.toolbox.closePopover(true));
+    head.append(titleEl, closeBtn);
+
+    const gridBody = document.createElement('div');
+    gridBody.className = 'fc-sheet-grid';
+    fc.toolbox.fillPopover(gridBody, flattenCoarseGrids(items));
+    fc.popover.append(head, gridBody);
+  } else {
+    fc.toolbox.fillPopover(fc.popover, flattenCoarseGrids(items));
+  }
   fc.popover.addEventListener('pointerdown', (e) => e.stopPropagation());
   fc.popover.addEventListener('keydown', fc.menus.onPopoverKey);
   positionEditorPopover(fc.popover, anchor, stageEl);

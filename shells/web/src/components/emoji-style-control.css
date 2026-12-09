@@ -93,4 +93,221 @@
 .emoji-style-adaptation { display: flex; align-items: center; gap: var(--sp-2); }
 .emoji-style-import-label { display: flex; align-items: center; gap: var(--sp-2); }
 .emoji-style [role="status"]:empty { display: none; }
+
+/* Visual three-character default emoji set selector in /settings (preference mode). */
+.emoji-set-native-sync {
+  display: none !important;
+}
+.emoji-set-visual-slot,
+.emoji-set-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  width: 100%;
+}
+.emoji-set-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: var(--ui-color-text-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--dur-1, 140ms) ease, background-color var(--dur-1, 140ms) ease, box-shadow var(--dur-1, 140ms) ease;
+}
+.emoji-set-trigger:hover {
+  border-color: hsl(var(--ring) / .45);
+  background: hsl(var(--muted) / .35);
+}
+.emoji-set-trigger:focus-visible {
+  outline: none;
+  border-color: hsl(var(--ring));
+  box-shadow: var(--ui-effect-focus-halo);
+}
+.emoji-set-picker.is-open .emoji-set-trigger {
+  border-color: hsl(var(--ring) / .55);
+}
+.emoji-set-glyphs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  flex: none;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: hsl(var(--muted) / .6);
+  color: var(--ui-color-text-default);
+  line-height: 1;
+}
+.emoji-set-glyphs--selected {
+  font-size: calc(var(--fs-xl) * 1.75);
+  min-width: 7.25rem;
+  min-height: 2.65rem;
+}
+.emoji-set-glyphs--option {
+  font-size: calc(var(--fs-xl) * 1.6);
+  min-width: 6.75rem;
+  min-height: 2.45rem;
+}
+.emoji-set-placeholder-dot {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  border-radius: var(--radius-round);
+  border: 1px solid hsl(var(--muted-foreground) / .24);
+  background: hsl(var(--muted-foreground) / .1);
+}
+.emoji-set-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.emoji-set-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ui-color-text-default);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.emoji-set-meta {
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--ui-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.emoji-set-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ui-color-text-muted);
+  transition: transform var(--dur-1, 140ms) ease;
+}
+.emoji-set-caret svg {
+  width: 1rem;
+  height: 1rem;
+}
+.emoji-set-picker.is-open .emoji-set-caret {
+  transform: rotate(180deg);
+}
+.emoji-set-listbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: var(--ui-elevation-floating);
+}
+.emoji-set-listbox[hidden] {
+  display: none !important;
+}
+.emoji-set-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-2);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-color-text-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-1, 120ms) ease, border-color var(--dur-1, 120ms) ease;
+}
+.emoji-set-option:hover {
+  background: hsl(var(--muted) / .5);
+}
+.emoji-set-option:focus-visible {
+  outline: none;
+  border-color: hsl(var(--ring));
+  box-shadow: var(--ui-effect-focus-halo);
+}
+.emoji-set-option.is-selected {
+  background: hsl(var(--primary) / .08);
+  border-color: hsl(var(--primary) / .28);
+}
+.emoji-set-option.is-selected .emoji-set-glyphs {
+  background: hsl(var(--background) / .85);
+}
+.emoji-set-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+  color: var(--ui-color-text-accent, hsl(var(--primary)));
+}
+.emoji-set-check svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Collapsed/header summary preview on /settings (#emoji-pref-section). */
+[data-summary="emoji-pref-section"]:has(.profile-emoji-summary-glyphs) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+.profile-emoji-summary-glyphs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+  font-size: calc(var(--fs-lg) * 1.25);
+  line-height: 1;
+  color: var(--ui-color-text-default);
+}
+.profile-emoji-summary-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .emoji-set-trigger,
+  .emoji-set-option {
+    gap: var(--sp-2);
+  }
+  .emoji-set-glyphs--selected {
+    font-size: calc(var(--fs-xl) * 1.5);
+    min-width: 6.25rem;
+  }
+  .emoji-set-glyphs--option {
+    font-size: calc(var(--fs-xl) * 1.4);
+    min-width: 5.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emoji-set-caret,
+  .emoji-set-trigger,
+  .emoji-set-option {
+    transition: none;
+  }
+}
+html[data-a11y-motion="reduce"] .emoji-set-caret,
+html[data-a11y-motion="reduce"] .emoji-set-trigger,
+html[data-a11y-motion="reduce"] .emoji-set-option {
+  transition: none;
+}
 }

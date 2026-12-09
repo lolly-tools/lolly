@@ -72,7 +72,7 @@ No. Every sound is synthesised by Lolly's own code as the track plays: the drums
 
 ### What file types can I download?
 
-M4A (AAC), a small file that plays almost anywhere, and WAV, an uncompressed file for editing and mastering. Each file carries Content Credentials and states its licence and credit in its tags. To remove them, run the file through the [Lolly Strip Hidden Data](/t/strip-data) utility. Removing them does not remove the credit the licence asks for.
+M4A (AAC), a small file that plays almost anywhere, and WAV, an uncompressed file for editing and mastering. Each file carries Content Credentials and states its licence and credit in its tags. To remove them, drop the file into [Lolly Verify](/#/verify) and save a **Cleaned copy**. Removing them does not remove the credit the licence asks for.
 
 ### Can I make a longer track or a loop?
 

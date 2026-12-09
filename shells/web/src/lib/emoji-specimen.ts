@@ -56,6 +56,9 @@ const SPECIMEN_ARTWORK_STYLE = 'display:block;width:100%;height:100%';
 /** The five characters a specimen shows. Escapes, so this file carries no literal emoji. */
 export const EMOJI_SPECIMEN_TEXT = '\u{1F600}\u{1F60D}\u{1F914}\u{1F60E}\u2764\uFE0F';
 
+/** The three characters the settings set picker shows: face, sunglasses face and heart. */
+export const EMOJI_EXAMPLE_THREE_TEXT = '\u{1F600}\u{1F60E}\u2764\uFE0F';
+
 /** The id scope catalog chrome draws under - never `e`, which belongs to a canvas. */
 export const EMOJI_SPECIMEN_SCOPE_PREFIX = 'cat';
 
@@ -153,9 +156,11 @@ export async function emojiPackPass(host: EmojiSpecimenHost, pin: EmojiPackPinV1
  */
 export function specimenGlyphNode(markup: string): Node | null {
   if (typeof markup !== 'string' || !markup.startsWith('<svg')) return null;
+  const Parser = globalThis.DOMParser ?? document.defaultView?.DOMParser;
+  if (!Parser) return null;
   let root: Element | null = null;
   try {
-    const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+    const parsed = new Parser().parseFromString(markup, 'image/svg+xml');
     if (parsed.getElementsByTagName('parsererror').length) return null;
     root = parsed.documentElement;
   } catch { return null; }
@@ -312,4 +317,100 @@ export function mountEmojiSpecimens(
     else io.observe(el);
   }
   return { destroy: () => io.disconnect() };
+}
+
+const EXAMPLE_KEY_SLOTS: readonly (readonly string[])[] = [
+  ['1f600', '1f60d'],
+  ['1f60e', '1f914'],
+  ['2764-fe0f'],
+];
+
+let exampleScopeSeq = 0;
+
+/**
+ * Up to three representative glyph nodes from a baked specimen record, scoping
+ * internal `cat_` ids so multiple copies on one page never clash when a closed
+ * disclosure or menu hides an earlier copy.
+ */
+export function threeExampleGlyphNodes(
+  specimen: Readonly<Record<string, string>> | null | undefined,
+  limit = 3,
+): Node[] {
+  if (!specimen) return [];
+  const chosenKeys: string[] = [];
+  for (const candidates of EXAMPLE_KEY_SLOTS) {
+    if (chosenKeys.length >= limit) break;
+    const hit = candidates.find((k) => Object.hasOwn(specimen, k) && !chosenKeys.includes(k));
+    if (hit) chosenKeys.push(hit);
+  }
+  for (const key of Object.keys(specimen)) {
+    if (chosenKeys.length >= limit) break;
+    if (!chosenKeys.includes(key)) chosenKeys.push(key);
+  }
+  const uid = ++exampleScopeSeq;
+  const out: Node[] = [];
+  for (const key of chosenKeys) {
+    const raw = specimen[key];
+    if (typeof raw !== 'string') continue;
+    const scoped = raw.replace(/\bcat_([0-9a-f]{8})/g, `cat_u${uid}_$1`);
+    const node = specimenGlyphNode(scoped);
+    if (node) out.push(node);
+  }
+  return out;
+}
+
+export interface EmojiSpecimenAssetHost extends EmojiSpecimenHost {
+  assets?: {
+    query?(filter: { tags?: string[] }): Promise<readonly { meta?: unknown }[]>;
+  };
+}
+
+/**
+ * Baked `meta.emoji.specimen` records from the asset index, keyed by `id@version`,
+ * read without downloading any pack bundles.
+ */
+export async function readEmojiSetSpecimens(
+  host: EmojiSpecimenAssetHost,
+): Promise<Map<string, Record<string, string>>> {
+  const map = new Map<string, Record<string, string>>();
+  const refs = await host.assets?.query?.({ tags: ['emoji-pack'] }).catch(() => []) ?? [];
+  for (const ref of refs) {
+    const emoji = (ref?.meta as { emoji?: unknown } | undefined)?.emoji;
+    if (!emoji || typeof emoji !== 'object' || Array.isArray(emoji)) continue;
+    const meta = emoji as Record<string, unknown>;
+    if (typeof meta.id !== 'string' || typeof meta.version !== 'string') continue;
+    if (typeof meta.checksum !== 'string' || meta.specimenOf !== meta.checksum) continue;
+    const value = meta.specimen;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (!entries.length || entries.length > 16) continue;
+    const clean: Record<string, string> = {};
+    let ok = true;
+    for (const [k, markup] of entries) {
+      if (typeof markup !== 'string' || !markup.startsWith('<svg') || markup.length > 256 * 1024) {
+        ok = false;
+        break;
+      }
+      clean[k] = markup;
+    }
+    if (ok) map.set(`${meta.id}@${meta.version}`, clean);
+  }
+  return map;
+}
+
+/**
+ * Three example glyph nodes for one set: uses the baked catalog specimen when
+ * present, or draws three glyphs from a locally imported pack.
+ */
+export async function exampleGlyphNodesForSet(
+  host: EmojiSpecimenHost,
+  pin: EmojiPackPinV1,
+  specimen?: Readonly<Record<string, string>> | null,
+): Promise<Node[]> {
+  const baked = threeExampleGlyphNodes(specimen, 3);
+  if (baked.length) return baked;
+  const pass = await emojiPackPass(host, pin);
+  if (!pass) return [];
+  const drawn = await drawEmojiSpecimen(pass, `${emojiSpecimenScope(pin)}_u${++exampleScopeSeq}`, EMOJI_EXAMPLE_THREE_TEXT);
+  return drawn.slice(0, 3);
 }

@@ -49,24 +49,23 @@ body > svg:not([style]) {
 .search-fab,
 .profile-link {
   border-color: transparent;
-  box-shadow: inset 0 -.1em 1em 1px hsl(var(--primary) / 0.22), 0 .1em .3em #0002;
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+  background: var(--ui-liquid-glass-bg);
+  box-shadow: var(--ui-effect-liquid-glass);
 }
-.filter-fab:hover,
-.filter-fab[aria-expanded="true"],
-.history-fab:hover,
-.lang-fab:not(.lang-fab-sm):hover,
-.lang-fab:not(.lang-fab-sm)[aria-expanded="true"],
-.home-fab:hover,
-.home-fab:focus-visible,
-.theme-fab:hover,
-.theme-fab:focus-visible,
-.profile-fab:hover,
-.profile-fab:focus-visible,
-.search-fab:hover,
-.search-fab:focus-visible,
-.profile-link:hover {
-  background: hsl(var(--primary) / 0.16);
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.34);
+:is(
+  .filter-fab,
+  .history-fab,
+  .lang-fab:not(.lang-fab-sm),
+  .home-fab,
+  .theme-fab,
+  .profile-fab,
+  .search-fab,
+  .profile-link
+):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--ui-liquid-glass-lens);
+  box-shadow: var(--ui-effect-liquid-glass-lens);
 }
 
 /* ── Top-LEFT chrome island (components/back-pill.ts backHomeHtml) ────────────
@@ -211,4 +210,45 @@ body.is-scrubbing, body.is-scrubbing * {
   margin: -12px 0 0 -12px;
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 12l6-6v4h10V6l6 6-6 6v-4H7v4z' fill='%23000' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ── Unified Cover Flow card proportions across Tools and Utilities ───────────
+   Keep one shared cover width, height, and title scale across #/tools and #/u at
+   every viewport breakpoint so switching views never shrinks utility cards or
+   shifts the Cover Flow band. */
+.featured--coverflow,
+.utilities-view .featured--coverflow {
+  --cf-cover-w: min(86vw, calc(clamp(256px, 28vw, 332px) * var(--a11y-fs)));
+  --cf-cover-h: calc(clamp(284px, min(calc(var(--ftile-h) - 4.5rem), 340px), 340px) * var(--a11y-fs));
+}
+.featured--coverflow .ftile,
+.utilities-view .featured--coverflow .ftile {
+  width: var(--cf-cover-w);
+}
+.featured--coverflow .ftile--icon {
+  --fic-size: calc(clamp(112px, 18vh, 152px) * var(--a11y-fs));
+}
+.featured--coverflow .ftile--icon .ftile-iconname {
+  font-size: calc(clamp(14px, 1.7vw, 19px) * var(--a11y-fs));
+}
+.ftile:not(.ftile--icon) .ftile-iconfill svg {
+  opacity: 0.4;
+}
+@media (max-width: 640px) {
+  .featured--coverflow,
+  .utilities-view .featured--coverflow {
+    --cf-cover-w: min(86vw, calc(66vw * var(--a11y-fs)));
+    --cf-cover-h: calc(62vw * var(--a11y-fs));
+  }
+  .featured--coverflow .ftile,
+  .utilities-view .featured--coverflow .ftile {
+    width: var(--cf-cover-w);
+  }
+}
+@media (max-height: 500px) {
+  .featured--coverflow,
+  .utilities-view .featured--coverflow {
+    --cf-cover-w: min(46vw, 200px);
+    --cf-cover-h: 148px;
+  }
 }

@@ -25,7 +25,7 @@ export function createPreviewBackgroundToggle(preview: HTMLElement, options: { c
     const next = nextBackground === 'light' ? t('Light') : nextBackground === 'dark' ? t('Dark') : t('Checkerboard');
     button.setAttribute('aria-label', tRaw('Preview background: {current}. Switch to {next}', { current: label, next }));
     button.title = button.getAttribute('aria-label')!;
-    button.innerHTML = background === 'checkerboard' ? icon('grid', { size: 16 }) : THEME_ICONS[background];
+    button.innerHTML = background === 'checkerboard' ? icon('layers', { size: 16 }) : THEME_ICONS[background];
   };
   button.addEventListener('click', () => {
     background = backgrounds[(backgrounds.indexOf(background) + 1) % backgrounds.length]!;

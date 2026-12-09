@@ -5,7 +5,7 @@
  * `runDesignChecks` is what the export panel shows ("Before you export") and what
  * `window.lolly.document.check()` hands a headless caller (`lolly check`, through
  * the browser tier): the structure report, then the mounted audit (clipping,
- * contrast, font coverage) once fonts are ready. Both callers get the same result
+ * contrast, font coverage, display type) once fonts are ready. Both callers get the same result
  * from the same code, so the CLI and the app cannot disagree about a canvas.
  *
  * `checkDocumentSurface` is the page hook's body. It answers only for the Design
@@ -19,7 +19,7 @@
  */
 import { inspectDesignV1 } from '@lolly-tools/core';
 import type { DesignInspectionV1 } from '@lolly-tools/core';
-import { auditMountedDesign, type MountedDesignAudit, type MountedFontResolver } from './design-mounted-audit.ts';
+import { auditMountedDesign, type MountedDesignAudit, type MountedFontResolver, type MountedOutlineResolver, type MountedPixelReader } from './design-mounted-audit.ts';
 
 /** The page hook's answer format, read by packages/node-shell/src/check.ts. */
 export const DESIGN_CHECK_PAGE_FORMAT = 'lolly-design-check-page' as const;
@@ -27,6 +27,10 @@ export const DESIGN_CHECK_PAGE_FORMAT = 'lolly-design-check-page' as const;
 export interface DesignChecksOptions {
   /** Font coverage: true when the faces an export draws `text` with cover every character. */
   resolveFont?: MountedFontResolver;
+  /** Display type checks (design-type-audit.ts): glyph outlines of a rendered line. */
+  outlineText?: MountedOutlineResolver;
+  /** Display type checks: a picture of the painted canvas. */
+  readPixels?: MountedPixelReader;
   /** The canvas size for the structure report, when the caller knows the size. */
   width?: number;
   height?: number;
@@ -55,7 +59,11 @@ export async function runDesignChecks(
   } catch {
     /* the mounted geometry still answers */
   }
-  const mounted = await auditMountedDesign(canvasEl, structure, opts.resolveFont ? { resolveFont: opts.resolveFont } : {});
+  const mounted = await auditMountedDesign(canvasEl, structure, {
+    ...(opts.resolveFont ? { resolveFont: opts.resolveFont } : {}),
+    ...(opts.outlineText ? { outlineText: opts.outlineText } : {}),
+    ...(opts.readPixels ? { readPixels: opts.readPixels } : {}),
+  });
   return { structure, mounted };
 }
 
@@ -85,6 +93,8 @@ export interface DesignCheckSurfaceDeps {
   /** True while a paint is queued or a frame is waiting to be drawn. */
   paintPending: () => boolean;
   resolveFont?: DesignChecksOptions['resolveFont'];
+  outlineText?: DesignChecksOptions['outlineText'];
+  readPixels?: DesignChecksOptions['readPixels'];
   /** Longest wait for a settled canvas, in ms. */
   settleTimeoutMs?: number;
 }
@@ -127,6 +137,8 @@ export async function checkDocumentSurface(deps: DesignCheckSurfaceDeps): Promis
   const canvasEl = deps.canvasEl;
   const { structure, mounted } = await runDesignChecks(canvasEl, deps.boxes(), {
     ...(deps.resolveFont ? { resolveFont: deps.resolveFont } : {}),
+    ...(deps.outlineText ? { outlineText: deps.outlineText } : {}),
+    ...(deps.readPixels ? { readPixels: deps.readPixels } : {}),
   });
   const painted = new Set<string>();
   for (const el of canvasEl.querySelectorAll<HTMLElement>('.lolly-box[data-box-id]'))

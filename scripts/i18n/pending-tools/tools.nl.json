@@ -244,14 +244,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -572,14 +564,6 @@
     {
       "id": "snippet::name",
       "text": "Snippet"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Sleep één foto naar binnen en beweeg er een camera doorheen: diepte wordt op je apparaat berekend, zodat een platte foto een scène wordt met echte parallax, sfeer en focus."
     },
     {
       "id": "stationery::name",

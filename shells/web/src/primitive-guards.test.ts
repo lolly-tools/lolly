@@ -204,6 +204,10 @@ const PRIMARY_FILL_ALLOWED: Record<string, number> = {
   'styles/picker.css → .webcam-capture-actions .webcam-capture-shoot': 1, // webcam shoot button
   'styles/picker.css → .pdfpick-btn--primary': 1,                      // PDF page-picker primary button
   'styles/parts/docs.css → .docs-content .shot-tryit-open, .docs-content .shot-tryit-open:hover': 1, // M3 in-app docs "Try it in the app" navigate pill - brand action, restates the fill as a docs-scoped overlay
+  // The credential mark's sheet is read verbatim by the static /info site, where buttons.css
+  // never loads. Both rules mark a picture a model made; neither is an action button.
+  'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred--ai .shot-cred-btn': 1,
+  'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred-chip,[data-theme="brand"] .shot-cred-chip': 1,
 };
 
 test('R2 (rec 2): the primary-fill button recipe is declared once, in buttons.css', () => {
@@ -279,6 +283,10 @@ const INLINE_GLYPH_ALLOWED: Record<string, number> = {
   // template; the path data is drawn only after passing the schema's pattern again.
   // 2026-11-17.
   'lib/option-picker.ts': 1,
+  // Two-colour primary/secondary utility icon renderer (lib/utility-icons.ts): one
+  // <svg> wrapper template splitting paths into .util-icon-base and .util-icon-accent
+  // while leaving lib/icons.ts byte-identical for the embedded Rondocode bundle.
+  'lib/utility-icons.ts': 1,
   'views/free-canvas-fields.ts': 1,
   'views/multi-edit.ts': 1,
   'views/personalize-nudge.ts': 1,
@@ -1808,6 +1816,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/valid-actions.ts': 4,
   // Static unavailable state with a registry icon and a fixed translation.
   'views/valid-preview.ts': 1,
+  'views/valid-pdf-a11y.ts': 1,  // 2026-12-07: the PDF accessibility rows. Every value read from the file (where, notes, names) goes through escape() in pdfA11yBodyHtml.
   // AI Instructions uses only the close icon authored by docs/build.ts; text uses textContent.
   'lib/agent-copy.ts': 1,
   // Passive extraction parses bounded uploaded HTML in a detached template, never mounted.
@@ -1928,6 +1937,9 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // changes. Language names, the privacy text and its link go through escape(); the
   // rest is translated copy, the fixed icon registry and the module's own SVG.
   'components/welcome-hero.ts': 1,
+  // Trusted sites inserts a helpTip button and popover for each of two controls.
+  // helpTip escapes the translated descriptions and generates the icons and ids.
+  'views/profile/prefs.ts': 4,
 };
 
 test('R10: raw-HTML sinks are a pinned inventory, not a growing one', () => {
@@ -2126,12 +2138,13 @@ test('R14: _updateUserAssetMeta runs neither pin-preserver nor quota check, and 
 // foundation names. Below the pin means someone migrated more - good - and the
 // pin ratchets DOWN with the commit, so the debt can never quietly regrow.
 //
-// Exclusions mirror the migration's own scope: docs.css + docs-landing.css are
-// inlined into the static /info site where tokens.css never loads;
+// Exclusions mirror the migration's own scope: docs.css, docs-landing.css and
+// docs-credential.css are inlined into the static /info site where tokens.css never loads;
 // vendor-flatpickr.css is vendored; perf-ui.css strips effects wholesale;
 // tokens.css declares the tokens themselves.
 const R12_EXCLUDE = new Set([
   'styles/docs-landing.css', 'styles/parts/docs-landing.css', 'styles/parts/docs.css',
+  'styles/parts/docs-credential.css',
   'styles/vendor-flatpickr.css', 'styles/parts/perf-ui.css', 'styles/tokens.css',
 ]);
 // Covers styles/, components/, lib/, pro/, and views/ so lazy feature sheets are
@@ -2173,7 +2186,9 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 242 to 241: the shared progress bar lost its outline (Andy, 2026-11-14).
     // 241 to 240: Cover Flow's Open control wears the chrome's bevel and elevation.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 284,
+    // 284 to 280: top-bar FABs, profile pill and tools-home pill use --ui-effect-liquid-glass.
+    // 280 to 279: emoji-set-browser selected cell uses semantic border/wash without raw shadow literal.
+    pin: 279,
     count: (t) => [...t.matchAll(/box-shadow:\s*([^;}]+)/g)]
       .map(m => m[1]!.trim())
       .filter(v => v !== 'none' && !/var\(--(?:ui-(?:edge|elevation|effect)|shadow|edge|ring-focus|bevel)/.test(v)).length,
@@ -2224,7 +2239,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 385 to 384 (plan 393): the mobile bottom bar uses var(--fs-2xs) for its
     // view tab labels and retired the old 9px first-run footer label literal.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 487,
+    pin: 485,
     count: (t) => (t.match(/font-size:\s*calc\(\s*[\d.]+(?:px|rem)\s*\*\s*var\(--a11y-fs\)\s*\)/g) ?? []).length,
     fix: 'use var(--fs-2xs..xl) - the multiplier is inside the token, so the largeText contract holds by construction',
   },

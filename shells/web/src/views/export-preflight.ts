@@ -329,6 +329,9 @@ const METAPHOR_BY_ID: Record<string, IconName> = {
   'design.text.contrast-low': 'palette',
   'design.text.contrast-review': 'palette',
   'design.font.unembeddable': 'keyboard',
+  'design.type.ink-misaligned': 'resize',
+  'design.type.pair-gap': 'keyboard',
+  'design.type.small-size': 'eyeOff',
   'writing.score': 'transcript',
   'creation.hidden': 'eyeOff',
 };

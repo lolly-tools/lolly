@@ -1225,6 +1225,7 @@
 
 /* Whole-panel drop target ring (P6) - dashed = drop area, per the house rule. */
 .asset-picker-panel.is-dropping { outline: 2px dashed hsl(var(--primary)); outline-offset: -6px; }
+.asset-picker-embedded.is-dropping { outline: 2px solid hsl(var(--primary)); outline-offset: -4px; }
 
 /* Visible upload failure (P6). */
 .asset-picker-footer-error { font-size: var(--fs-sm); color: hsl(var(--destructive-text)); }

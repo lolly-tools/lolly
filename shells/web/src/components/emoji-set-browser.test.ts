@@ -4,16 +4,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { unzipSync } from 'fflate';
 import type { EmojiAPI } from '@lolly-tools/core/host-v1';
 import type { EmojiPackManifestV1, EmojiPackPinV1 } from '@lolly-tools/core/emoji-v1';
 import { applyEmojiCategories, filterEmojiSet, loadEmojiSet } from '../lib/emoji-set.ts';
 import { emojiCategoryValue } from '../lib/emoji-categories.ts';
 
-const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://lolly.tools/' });
-for (const key of ['window', 'document', 'DOMParser', 'HTMLElement', 'Element', 'Event', 'KeyboardEvent', 'localStorage']) {
+const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://lolly.tools/', pretendToBeVisual: true });
+for (const key of ['window', 'document', 'DOMParser', 'HTMLElement', 'Element', 'Node', 'Event', 'MouseEvent', 'FocusEvent', 'KeyboardEvent', 'localStorage']) {
   (globalThis as Record<string, unknown>)[key] = (dom.window as unknown as Record<string, unknown>)[key];
 }
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) =>
+  dom.window.setTimeout(() => cb(0), 0) as unknown as number) as typeof requestAnimationFrame;
+(dom.window as unknown as { CSS: { escape(s: string): string } }).CSS = {
+  escape: (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, (c) => `\\${c}`),
+};
+globalThis.CSS = (dom.window as unknown as { CSS: typeof globalThis.CSS }).CSS;
 
 class Observer {
   static latest: Observer;
@@ -249,4 +256,185 @@ test('a category narrows the same list the glyph kinds do, and a custom symbol i
   // The kind axis is untouched by any of that, and every glyph is still in 'all'.
   assert.equal(filterEmojiSet(entries, '', 'all').length, 3);
   assert.deepEqual(filterEmojiSet(entries, '', 'custom').map(e => e.key), ['test/logo']);
+});
+
+test('brand influence, mono colour swatches, and single or multi-select SVG zip downloads bake styling into exported SVGs', async () => {
+  const { api, pin } = pack();
+  const container = document.createElement('div');
+  document.body.append(container);
+  const downloads: { filename: string; bytes: Uint8Array; type: string }[] = [];
+  const browser = mountEmojiSetBrowser(
+    container,
+    {
+      emoji: api,
+      clipboard: { writeText: async () => {} },
+      export: {
+        download: async (blob, filename) => {
+          downloads.push({ filename, bytes: new Uint8Array(await blob.arrayBuffer()), type: blob.type });
+        },
+      },
+    },
+    pin,
+    {
+      packName: 'Twemoji Color',
+      license: 'CC-BY-4.0',
+      attribution: 'Twemoji graphics by Twitter, Inc.',
+      palette: [
+        { id: 'brand-mint', label: 'Mint', hex: '#30ba78' },
+        { id: 'brand-pine', label: 'Pine', hex: '#0c322c' },
+      ],
+    },
+  );
+  try {
+    await browser.ready;
+    const cells = () => [...container.querySelectorAll<HTMLButtonElement>('.emoji-set-cell')];
+    await until(() => !!cells()[0]!.querySelector('img'));
+    const originalSrc = cells()[0]!.querySelector('img')!.src;
+
+    // Switch to Brand mode and snap at 100% influence.
+    container.querySelector<HTMLButtonElement>('[data-style-mode="brand"]')!.click();
+    const slider = container.querySelector<HTMLInputElement>('[data-brand-influence]')!;
+    assert.equal(slider.closest<HTMLElement>('.emoji-style-influence')!.hidden, false);
+    slider.value = '100';
+    slider.dispatchEvent(new Event('input'));
+    await until(() => {
+      const img = cells()[0]!.querySelector('img');
+      return !!img && img.src !== originalSrc;
+    });
+
+    // Single SVG download reflects the active Brand treatment.
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 1);
+    assert.match(downloads[0]!.filename, /^twemoji-color-.*\.svg$/);
+    const brandSvg = new TextDecoder().decode(downloads[0]!.bytes);
+    assert.match(brandSvg, /CC-BY-4\.0/);
+    assert.match(brandSvg, /<svg/);
+    assert.ok(brandSvg.includes('#30ba78') || brandSvg.includes('#0c322c'), 'brand palette hex baked into exported SVG');
+
+    // Multi-select two glyphs and download a batch ZIP archive.
+    container.querySelector<HTMLButtonElement>('[data-emoji-select-mode]')!.click();
+    cells()[0]!.click();
+    cells()[2]!.click();
+    assert.match(container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.textContent!, /Download 2 SVGs/);
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 2);
+    assert.match(downloads[1]!.filename, /2-svgs\.zip$/);
+    const unzipped = unzipSync(downloads[1]!.bytes);
+    const names = Object.keys(unzipped).sort();
+    assert.equal(names.filter(name => name.endsWith('.svg')).length, 2);
+    assert.ok(names.includes('ATTRIBUTION.txt'));
+    const notice = new TextDecoder().decode(unzipped['ATTRIBUTION.txt']!);
+    assert.match(notice, /CC-BY-4\.0/);
+    assert.match(notice, /Brand influence \(100%\)/);
+  } finally {
+    browser.destroy();
+    container.remove();
+  }
+});
+
+test('single-ink sets expose direct colour swatches and recolour inline and downloaded SVGs', async () => {
+  const { api, pin } = monoPack();
+  const container = document.createElement('div');
+  document.body.append(container);
+  const downloads: string[] = [];
+  const browser = mountEmojiSetBrowser(
+    container,
+    {
+      emoji: api,
+      clipboard: { writeText: async () => {} },
+      export: {
+        download: async (blob) => { downloads.push(await blob.text()); },
+      },
+    },
+    pin,
+    { palette: [{ id: 'mint', label: 'Mint', hex: '#30ba78' }] },
+  );
+  try {
+    await browser.ready;
+    const cell = container.querySelector<HTMLButtonElement>('.emoji-set-cell')!;
+    await until(() => !!cell.querySelector('svg') && !container.querySelector<HTMLElement>('.emoji-style-swatches')!.hidden);
+    assert.equal(container.querySelector<HTMLElement>('.emoji-style-modes')!.hidden, true);
+    container.querySelector<HTMLButtonElement>('[data-mono-hex="#30ba78"]')!.click();
+    await until(() => cell.innerHTML.toLowerCase().includes('#30ba78'));
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 1);
+    assert.match(downloads[0]!, /#30ba78/i);
+  } finally {
+    browser.destroy();
+    container.remove();
+  }
+});
+
+test('custom mono colour opens the fine-tuning popover with eyedropper and sliders instead of an OS colour input', async () => {
+  const { api, pin } = pack();
+  const container = document.createElement('div');
+  document.body.append(container);
+  const downloads: string[] = [];
+  const win = window as unknown as { EyeDropper?: unknown };
+  const prevEyeDropper = win.EyeDropper;
+  win.EyeDropper = class {
+    async open() { return { sRGBHex: '#fe7c3f' }; }
+  };
+  const browser = mountEmojiSetBrowser(
+    container,
+    {
+      emoji: api,
+      clipboard: { writeText: async () => {} },
+      export: {
+        download: async (blob) => { downloads.push(await blob.text()); },
+      },
+    },
+    pin,
+    {
+      palette: [
+        { id: 'brand-mint', label: 'Mint', hex: '#30ba78' },
+        { id: 'brand-pine', label: 'Pine', hex: '#0c322c' },
+      ],
+    },
+  );
+  try {
+    await browser.ready;
+    const cells = () => [...container.querySelectorAll<HTMLButtonElement>('.emoji-set-cell')];
+    await until(() => !!cells()[0]!.querySelector('img'));
+
+    container.querySelector<HTMLButtonElement>('[data-style-mode="mono"]')!.click();
+    assert.equal(container.querySelector('input[type="color"][data-mono-custom]'), null, 'no bare OS colour input trigger');
+
+    const trigger = container.querySelector<HTMLButtonElement>('.emoji-swatch-custom [data-mono-custom]')!;
+    assert.ok(trigger, 'rainbow custom colour trigger uses shared colour field');
+    const popover = container.querySelector<HTMLElement>('.emoji-swatch-custom .color-popover')!;
+    assert.equal(popover.hidden, true);
+
+    trigger.click();
+    assert.equal(popover.hidden, false, 'clicking rainbow button opens shared colour popover');
+    assert.equal(popover.querySelector<HTMLElement>('[data-color-fine]')!.hidden, false, 'fine-tuning controls are pre-expanded');
+    assert.ok(popover.querySelector('[data-color-eyedropper]'), 'eyedropper button is present');
+    assert.ok(popover.querySelector('[data-mode="hsl"]'), 'HSL tab is present');
+    assert.ok(popover.querySelector('[data-mode="oklch"]'), 'OKLCH tab is present');
+
+    // Editing the value field live-recolours the emoji set while keeping the popover open.
+    const hexInput = popover.querySelector<HTMLInputElement>('[data-color-hex]')!;
+    hexInput.value = '#2453ff';
+    hexInput.dispatchEvent(new Event('input', { bubbles: true }));
+    assert.equal(popover.hidden, false, 'popover remains open during live colour fine-tuning');
+    assert.equal(container.querySelector<HTMLElement>('.emoji-swatch-custom')!.dataset.active, 'true');
+
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 1);
+    assert.doesNotMatch(downloads[0]!, /#ffcc4d/i, 'original yellow replaced by custom blue mono ramp');
+    assert.match(downloads[0]!, /#a4d1ff|#354a7c/i, 'custom blue #2453ff mono ramp baked into colour glyph');
+
+    // Clicking the eyedropper samples via Lolly's eyedropper path and recolours to the sampled orange ramp.
+    popover.querySelector<HTMLButtonElement>('[data-color-eyedropper]')!.click();
+    await until(() => popover.querySelector<HTMLInputElement>('[data-color-hex]')!.value.toLowerCase() === '#fe7c3f');
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 2);
+    assert.notEqual(downloads[1], downloads[0], 'eyedropper orange #fe7c3f replaces the blue ramp');
+    assert.doesNotMatch(downloads[1]!, /#a4d1ff/i);
+  } finally {
+    if (prevEyeDropper === undefined) delete win.EyeDropper;
+    else win.EyeDropper = prevEyeDropper;
+    browser.destroy();
+    container.remove();
+  }
 });

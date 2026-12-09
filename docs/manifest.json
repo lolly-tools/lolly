@@ -471,6 +471,19 @@
       "group": "Design and templates"
     },
     {
+      "slug": "content-factory",
+      "title": "Content Matrix and Campaign Factory",
+      "src": "content-factory.md",
+      "description": "A visual first-timer guide for content teams scaling one campaign table across channels, sizes, languages and colourways, reviewing exceptions only, and scheduling signed Release Packets.",
+      "section": "create",
+      "path": "create/content-factory",
+      "icon": "layers",
+      "aliases": [],
+      "secondarySections": ["build", "manage"],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Design and templates"
+    },
+    {
       "slug": "batch",
       "title": "Lolly Batch and Lolly Multi-edit",
       "src": "batch.md",
@@ -954,6 +967,21 @@
       "group": "Collaborate and export"
     },
     {
+      "slug": "collaborating-with-agents",
+      "title": "Collaborating with agents",
+      "src": "collaborating-with-agents.md",
+      "description": "Use AI models and agents you already own on your phone, browser or computer to draft copy, fill charts, lift cutouts and co-edit designs while Lolly holds your brand rules steady.",
+      "section": "create",
+      "path": "create/collaborating-with-agents",
+      "icon": "sparkle",
+      "aliases": [],
+      "secondarySections": [
+        "build"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Collaborate and export"
+    },
+    {
       "slug": "project-asset-transfers",
       "title": "Shared project assets",
       "src": "project-asset-transfers.md",
@@ -977,11 +1005,11 @@
       "icon": "wrench",
       "aliases": [],
       "tools": [
-        "strip-data#lolly-strip-hidden-data-and-redact",
-        "redact#lolly-strip-hidden-data-and-redact",
+        "strip-data#hidden-data-and-redact",
+        "redact#hidden-data-and-redact",
         "compress-pdf#pdf-pages",
-        "convert-image#convert-image-and-convert-font",
-        "font-convert#convert-image-and-convert-font",
+        "convert-image#convert",
+        "font-convert#convert",
         "text-helper#text",
         "pages#pdf-pages",
         "sign#pdf-pages",

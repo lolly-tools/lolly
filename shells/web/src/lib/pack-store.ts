@@ -40,6 +40,7 @@
  */
 
 import { openDB } from '../bridge/db.ts';
+import { isIosAppStoreShell } from './native-shell.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 
 /** The idb surface this module actually uses - narrow so the unit tests can
@@ -176,6 +177,11 @@ async function migrateLegacyIdb(backend: PackDb): Promise<boolean> {
 
 /** Load meta + the path set. Memoised, never throws - failure reads as "no pack". */
 export function initPackStore(): Promise<void> {
+  if (isIosAppStoreShell()) {
+    meta = null;
+    paths = null;
+    return Promise.resolve();
+  }
   initPromise ??= (async () => {
     try {
       const db = await getDb();
@@ -195,10 +201,12 @@ export function initPackStore(): Promise<void> {
 }
 
 export function packActive(): boolean {
+  if (isIosAppStoreShell()) return false;
   return meta !== null && paths !== null && paths.size > 0;
 }
 
 export function getPackMeta(): InstancePackMeta | null {
+  if (isIosAppStoreShell()) return null;
   return meta;
 }
 
@@ -261,6 +269,9 @@ export async function importInstancePackParts(
    *  will be loaded under - and a refused pack must never move the base. */
   beforeIngest?: (meta: { instance: string | null }) => void | Promise<void>,
 ): Promise<PackImportResult> {
+  if (isIosAppStoreShell()) {
+    throw new Error('Remote tool packs are disabled on iOS.');
+  }
   const packMeta = readPart(files, 'instance.json') as Omit<InstancePackMeta, 'loadedAt' | 'signature' | 'toolIds'> | null;
   if (!packMeta || packMeta.kind !== 'instance-pack') {
     throw new Error('Not an instance pack (no instance.json part).');

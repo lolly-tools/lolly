@@ -64,15 +64,11 @@ targets:
         # camera/mic access without the usage strings.
         NSCameraUsageDescription: "Lolly uses the camera for its photo, filter and recording tools. Everything stays on your device."
         NSMicrophoneUsageDescription: "Lolly uses the microphone for its voice and video recording tools. Everything stays on your device."
+        NSSpeechRecognitionUsageDescription: "Lolly uses on-device speech recognition for captions and voice tools when you grant permission. Audio never leaves your device."
         NSPhotoLibraryAddUsageDescription: "Lolly saves finished exports to your photo library only when you choose to."
-        # DEV BUILDS ONLY reach a dev server over the LAN (`tauri ios dev` loads the
-        # frontend from the Mac at http://<lan-ip>:5174). iOS gates any local-network
-        # access behind this permission, and on iOS 14+ the prompt never appears -
-        # and the app never shows in Settings > Privacy & Security > Local Network -
-        # UNLESS this usage string is declared. A shipped (TestFlight/App Store) build
-        # embeds the frontend and never touches the LAN, so the permission is never
-        # triggered there; the key is inert in production.
-        NSLocalNetworkUsageDescription: "Development builds of Lolly load their interface from a local development server on your network. Shipped builds never use your local network."
+        # Nearby discovery and direct peer collaboration over the local Wi-Fi network
+        # trigger the iOS 14+ Local Network permission prompt when the person opts in.
+        NSLocalNetworkUsageDescription: "Lolly uses your local network only when you choose to discover and collaborate directly with a nearby Lolly device on the same Wi-Fi network."
         # plans/146: the Neurospicy player keeps streaming web radio while the app is
         # backgrounded/locked (podcast-style). iOS only lets the WKWebView's <audio>
         # element sound in the background when this mode is declared AND the app's audio
@@ -159,6 +155,13 @@ targets:
       # setup links frameworks explicitly (auto-linking is off), so AVAudioSession needs
       # AVFoundation named here or the link fails with undefined _AVAudioSession symbols.
       - sdk: AVFoundation.framework
+      - sdk: CoreImage.framework
+      - sdk: CoreVideo.framework
+      - sdk: ImageIO.framework
+      - sdk: Speech.framework
+      - sdk: Vision.framework
+      - sdk: FoundationModels.framework
+        weak: true
       - sdk: WidgetKit.framework
       - sdk: AppIntents.framework
       - target: LollyWidgets
@@ -278,4 +281,20 @@ targets:
             BUILD_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PLIST")
             /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $SHORT_VER" "$EXT_PLIST"
             /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_VER" "$EXT_PLIST"
+          fi
+          MSG_XCASSETS="${SRCROOT}/../../../ios-extensions/LollyMessages/Assets.xcassets"
+          if [ -d "$MSG_XCASSETS" ] && [ -f "$EXT_PLIST" ]; then
+            PARTIAL="${DERIVED_FILE_DIR}/lolly-messages-icons-partial.plist"
+            mkdir -p "${DERIVED_FILE_DIR}"
+            xcrun actool --compile "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}" \
+              --platform "${PLATFORM_NAME:-iphoneos}" \
+              --minimum-deployment-target "${IPHONEOS_DEPLOYMENT_TARGET:-26.0}" \
+              --target-device iphone --target-device ipad \
+              --product-type com.apple.product-type.app-extension.messages \
+              --app-icon "iMessage App Icon" \
+              --output-partial-info-plist "$PARTIAL" \
+              "$MSG_XCASSETS" >/dev/null
+            /usr/libexec/PlistBuddy -c "Delete :CFBundleIcons" "$EXT_PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Delete :MSMessagesExtensionStoreIconName" "$EXT_PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Merge $PARTIAL" "$EXT_PLIST"
           fi

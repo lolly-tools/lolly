@@ -316,6 +316,7 @@ ${u}/#/tool/{id}?{input}={value}&{input}={value}&format={ext}&export
 ## Read next
 
 - Driving Lolly from an agent: ${twinUrl(o, 'ai-agents')}
+- Collaborating with agents (for creators and teams): ${twinUrl(o, 'collaborating-with-agents')}
 - The MCP server: ${twinUrl(o, 'mcp')}
 - URL mode, the whole parameter table: ${twinUrl(o, 'url-mode')}
 - The CLI: ${twinUrl(o, 'cli')}

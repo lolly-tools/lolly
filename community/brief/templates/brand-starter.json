@@ -1,0 +1,11 @@
+{
+  "id": "brand-starter",
+  "name": "One-page brief",
+  "category": "Brand",
+  "description": "A focused summary with three clear takeaways.",
+  "galleryCover": true,
+  "values": {
+    "subheading": "Brief",
+    "body": "**Platform rollout**\n\n- **Goal:** Unify brand templates across web, desktop and print.\n- **Timeline:** Pilot this month, full rollout next quarter.\n- **Next step:** Review starter templates with regional leads."
+  }
+}

@@ -22,6 +22,7 @@ import type { chromeOps } from './chrome.ts';
 import type { headshotOps } from './headshot.ts';
 import type { storageOps } from './storage.ts';
 import type { offlineOps } from './offline.ts';
+import type { deviceAiOps } from './device-ai.ts';
 import type { connectionsOps } from './connections.ts';
 import type { identityOps } from './identity.ts';
 import type { mountProfile } from '../profile.ts';
@@ -124,6 +125,7 @@ export interface ProfileViewCtx {
   headshot: ReturnType<typeof headshotOps>;
   storage: ReturnType<typeof storageOps>;
   offline: ReturnType<typeof offlineOps>;
+  deviceAi: ReturnType<typeof deviceAiOps>;
   connections: ReturnType<typeof connectionsOps>;
   identity: ReturnType<typeof identityOps>;
   /** The closure itself, for the moved code that re-enters it. */

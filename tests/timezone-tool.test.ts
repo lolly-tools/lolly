@@ -63,12 +63,12 @@ describe('Timezone tool', () => {
     const unknown = await run({ referenceZone: 'Nowhereville', locations: [{ place: 'London, GB' }] });
     assert.ok(unknown.data.error, 'a clock that is neither a city nor a zone is still reported');
   });
-  it('starts with six editable city examples and no duplicate dimensions or font controls', async () => {
+  it('starts with one clean city example, no title, and no duplicate dimensions or font controls', async () => {
     const runtime = await createRuntime(tool, baseHost());
     const state = JSON.parse(runtime.getHydratedText('{{{_state}}}'));
     const svg = runtime.getHydratedString('{{{_artwork}}}');
-    assert.deepEqual(state.places.map((p: any) => p.label), ['London', 'Nuremberg', 'Prague', 'Sofia', 'San Francisco', 'Noosa']);
-    assert.deepEqual(state.places.map((p: any) => p.timezone), ['Europe/London', 'Europe/Berlin', 'Europe/Prague', 'Europe/Sofia', 'America/Los_Angeles', 'Australia/Brisbane']);
+    assert.deepEqual(state.places.map((p: any) => p.label), ['London']);
+    assert.deepEqual(state.places.map((p: any) => p.timezone), ['Europe/London']);
     assert.ok(state.places.every((p: any) => !p.error));
     assert.equal(runtime.getModel().find(i => i.id === 'locations')?.control, 'table');
     for (const key of ['heading', 'eyebrow', 'annotation', 'footer', 'referenceZone'])

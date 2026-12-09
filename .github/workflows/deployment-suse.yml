@@ -129,7 +129,7 @@ jobs:
             *) echo 'Unsupported preparation scope' >&2; exit 1 ;;
           esac
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
           package-manager-cache: false
@@ -292,7 +292,7 @@ jobs:
             /.github/workflows/deployment-suse.yml
             /.github/workflows/release-frontend.yml
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
           package-manager-cache: false
@@ -375,7 +375,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           submodules: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
           package-manager-cache: false
@@ -456,7 +456,7 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^26.12.1'
           package-manager-cache: false
@@ -528,7 +528,7 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^26.12.1'
           package-manager-cache: false
@@ -714,7 +714,7 @@ jobs:
           version: 11.26.0
           run_install: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
           package-manager-cache: false
@@ -779,7 +779,7 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^26.12.1'
           package-manager-cache: false
@@ -913,7 +913,7 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^26.12.1'
           package-manager-cache: false
@@ -1081,7 +1081,7 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^26.12.1'
           package-manager-cache: false
@@ -1283,7 +1283,7 @@ jobs:
           version: 11.26.0
           run_install: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
           package-manager-cache: false
@@ -1340,7 +1340,7 @@ jobs:
       ARCHIVE_IMAGES: ${{ inputs.archive_images }}
       SOURCE_SHA: ${{ inputs.expected_source }}
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
       # Export successful image jobs from the exact completed source run.

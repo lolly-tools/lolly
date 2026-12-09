@@ -337,6 +337,7 @@ const PATHS = {
   // magnifying glass with a sign in the lens, not a bare +/− : a lone plus next to
   // the panel's other add affordances read as "add", not "zoom".
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  gamepad: '<rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4"/><path d="M8 10v4"/><path d="M15 13h.01"/><path d="M18 11h.01"/>',
   // Lucide `upload` - the tray-and-arrow every drop zone in the app wears.
   upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
   zoomIn: `${MAGNIFIER}<path d="M8 11h6"/><path d="M11 8v6"/>`,

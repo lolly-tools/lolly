@@ -18,6 +18,8 @@ import { rebaseImportedAssetPins } from '../lib/session-asset-versions.ts';
 import type { TeamSessionData } from '../lib/session-source.ts';
 import { hasMethods } from '../lib/util/guards.ts';
 import { fetchTeamSession, fetchTeamProjectSessions } from './session-source.ts';
+import { getInstanceBase } from '../lib/instance.ts';
+import { archiveTeamProject } from './project-members.ts';
 import { listTeamFolders } from './team-folders.ts';
 import { listTeamFiles, restoreTeamFile, restoreTeamFiles } from './team-files.ts';
 
@@ -128,13 +130,18 @@ export async function copyTeamSessionsToLocal(
 
 /**
  * Copy a whole shared project into a new local folder with the same name, keeping its
- * folders as local subfolders. Sessions outside any folder land at the top.
+ * folders as local subfolders and copying standalone project files when available.
+ * Sessions and files outside any folder land at the top.
  */
 export async function copyTeamProjectToLocal(
   host: CopyHost, project: { id: string; name: string }, parentId: string | null = null,
   onProgress?: (p: LocalCopyProgress) => void,
 ): Promise<LocalCopyResult> {
-  const [sessions, folders] = await Promise.all([fetchTeamProjectSessions(project.id), listTeamFolders(project.id).catch(() => [])]);
+  const [sessions, folders, filesData] = await Promise.all([
+    fetchTeamProjectSessions(project.id),
+    listTeamFolders(project.id).catch(() => []),
+    listTeamFiles(project.id).then(r => r.files.filter(f => f.ready), () => []),
+  ]);
   if (!sessions.ok) throw new Error('The shared project could not be read.');
   const store = createFolderStore(host);
   const root = await store.create(project.name, parentId);
@@ -152,13 +159,50 @@ export async function copyTeamProjectToLocal(
     return folder.id;
   };
   for (const f of folders) await ensure(f.id);
-  const home = new Map<string, string | null>();
-  for (const f of folders) for (const item of f.items) if (item.kind === 'session') home.set(item.ref, f.id);
-  let copied = 0, failed = 0;
-  for (const [i, session] of sessions.sessions.entries()) {
+  const sessionHome = new Map<string, string | null>();
+  const fileHome = new Map<string, string | null>();
+  for (const f of folders) {
+    for (const item of f.items) {
+      if (item.kind === 'session') sessionHome.set(item.ref, f.id);
+      else if (item.kind === 'file') fileHome.set(item.ref, f.id);
+    }
+  }
+  const total = sessions.sessions.length + filesData.length;
+  let copied = 0, failed = 0, done = 0;
+  for (const session of sessions.sessions) {
     const slot = await saveCopy(host, session.id);
-    if (slot) { await store.addItem(await ensure(home.get(session.id) ?? null), { type: 'session', ref: slot }); copied++; } else failed++;
-    onProgress?.({ done: i + 1, total: sessions.sessions.length });
+    if (slot) { await store.addItem(await ensure(sessionHome.get(session.id) ?? null), { type: 'session', ref: slot }); copied++; } else failed++;
+    onProgress?.({ done: ++done, total });
+  }
+  for (const file of filesData) {
+    try {
+      const localAssetId = await copyTeamFileToLocal(host, project.id, file.id);
+      await store.addItem(await ensure(fileHome.get(file.id) ?? null), { type: 'image', ref: localAssetId });
+      copied++;
+    } catch {
+      failed++;
+    }
+    onProgress?.({ done: ++done, total });
   }
   return { folderId: root.id, copied, failed };
+}
+
+export type ConvertToLocalResult =
+  | ({ ok: true } & LocalCopyResult)
+  | ({ ok: false; reason: 'incomplete' | 'server'; status?: number } & LocalCopyResult);
+
+/**
+ * Copy every session, folder and standalone project file from a shared project onto this
+ * device, then archive the shared project on the connected server only if 0 items failed.
+ */
+export async function convertTeamProjectToLocalOnly(
+  host: CopyHost, project: { id: string; name: string }, parentId: string | null = null,
+  onProgress?: (p: LocalCopyProgress) => void,
+): Promise<ConvertToLocalResult> {
+  const copied = await copyTeamProjectToLocal(host, project, parentId, onProgress);
+  if (copied.failed > 0) return { ok: false, reason: 'incomplete', ...copied };
+  const archived = await archiveTeamProject(project.id);
+  if (!archived.ok) return { ok: false, reason: 'server', status: archived.status, ...copied };
+  await createFolderStore(host).clearSharedBinding(getInstanceBase() || location.origin, project.id);
+  return { ok: true, ...copied };
 }

@@ -290,7 +290,9 @@ Animated tools export **MP4** and **WebM**. A shared `?format=` link that asks f
 
 **Quality** chooses Smaller file, Balanced or Best quality. **Advanced** opens **Codec**, **Frame rate**, **Rate mode** and **Hardware acceleration**. Where a tool has captions, **Captions** chooses an **Embedded track** or a **Sidecar .vtt + .srt** beside the video. A link carries the quality, codec, frame rate, duration and start delay as `vq`, `codec`, `fps`, `seconds` and `wait` ([URL parameters](/info/url-parameters.html)).
 
-Video exports keep their sound. A tool can lay a **music bed** under the clip: an audio asset looped or trimmed to the clip length, with fades, volume and ducking under the footage's own sound. The recording tools carry their live audio into the file.
+For long MP4 or WebM exports, Lolly streams frames at the selected rate when the browser can encode the requested tracks. If buffered recording lowers the rate or shortens the clip, the export reports the change.
+
+A tool can lay a **music bed** under the clip: an audio asset looped or trimmed to the clip length, with fades, volume and ducking under the footage's own sound. The recording tools carry their live audio into the file.
 
 A Lolly Design click deck can also export as a video. **Export slides as video** in the Present menu opens the export sheet on MP4. Each slide plays for its own dwell, or for the export sheet's Duration when it has none. The deck's slide transition plays between slides as a dissolve. The document does not change.
 
@@ -303,6 +305,8 @@ A Lolly Design click deck can also export as a video. **Export slides as video**
 ### Audio
 
 Some tools export sound on its own. **Lolly Audiogram** records a microphone take with a live level bar, or takes a clip you bring, and saves the sound as **MP3**, **WAV**, **M4A (AAC)** or **Opus**, encoded on your device. `wav`, `mp3`, `m4a` and `opus` are ordinary format ids, so an audio export is as shareable and scriptable as a PNG.
+
+Trimming an uncompressed WAV keeps its sample rate, channel layout and bit depth. With volume unchanged and fades off, the excerpt contains the original samples.
 
 The asset picker accepts many audio formats for a music bed, from MP3 and FLAC to MIDI and tracker modules; [Formats](/info/formats.html) lists them. A [Lolly Rondocode song](/info/rondocode.html) plays at the length its clip asks for.
 
@@ -342,6 +346,16 @@ The **Before you export** card and `lolly preflight` count the plates the file w
 The **Print TIFF** and **EPS (CMYK)** have no named plates, so they print every ink in process with or without the choice. For those two formats the card and `lolly preflight` count the four process plates and never a spot or finish plate. A finish goes into them as its black mask on the black plate, and the card reports that as an error.
 
 A link asks for the same file with `_spots=process`, the command line with `--spots=process`, the [MCP server](/info/mcp.html) with `spots: "process"` and the terminal app with its **Spot inks** row. Nothing about the choice goes into the file: only the inks change.
+
+### A finish from the artwork
+
+The **Finish** card adds a plate for foil, spot UV, emboss, deboss or soft touch to the **Print PDF**. Choose the finish, then where the finish goes: the whole artwork, its light areas, its dark areas or one colour. For light and dark areas, **Threshold** sets the lightness where the plate starts, from 0 (black) to 100 (white). For one colour, a higher threshold takes in more colours near the one you picked.
+
+The artwork prints unchanged. The plate is one more named separation that overprints the artwork, such as `Foil` or `Spot UV`, and the PDF's keywords list each plate. A printer who cannot use the plate sees solid black where the finish would go, never a colour that looks like part of the design. The plate is read from the finished artwork page, so the two match. With bleed on, the plate runs into the bleed as the artwork does. A part of the artwork that is see-through never takes the finish. When no part of the artwork matches, the file has no finish plate.
+
+The card is set to **None** by default and shows for the Print PDF only, because no other format has named plates. A design system can also declare a swatch as a finish; that plate follows the swatch's colour wherever the artwork uses the colour, and both kinds of plate can be in one file. The Finish Preview tool shows how a finish will look on a picture before you order the print.
+
+A link asks for the same plate with `_finish=`, for example `_finish=foil:dark:50`, and the command line with `--finish=foil:dark:50`. [Print-ready output](/info/url-export.html#print-ready-output) has the full form.
 
 ### HDR (bright colours)
 

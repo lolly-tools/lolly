@@ -13,6 +13,7 @@ interface CellSelectionOptions {
   reveal(row: string): void;
   selected(): void;
   writeText(text: string): Promise<void>;
+  editCell?(td: HTMLElement): void;
 }
 
 /** Cell rectangles are independent of the row checkboxes used by batch actions. */
@@ -28,14 +29,18 @@ export function mountCellSelection(root: HTMLElement, options: CellSelectionOpti
   const address = (td: HTMLElement): CellAddress => ({ row: td.dataset.row!, col: td.dataset.col! });
   const cell = (target: EventTarget | null) => target instanceof HTMLElement ? target.closest<HTMLElement>(CELL) : null;
   let dragging = false, suppressClick = false, frame = 0, x = 0, y = 0;
+  let editOnClickTd: HTMLElement | null = null;
   let active = true;
 
   function refresh(): void {
     if (!active) return;
     const rect = rectangle();
-    bar.classList.toggle('has-cell-selection', !!rect);
-    actions.hidden = !rect;
-    if (rect) count.textContent = tRaw('{rows} × {cols} cells selected', { rows: rect.rows.length, cols: rect.cols.length });
+    const multi = !!rect && (rect.rows.length > 1 || rect.cols.length > 1);
+    if (!dragging) {
+      bar.classList.toggle('has-cell-selection', multi);
+      actions.hidden = !multi;
+    }
+    if (multi && rect) count.textContent = tRaw('{rows} × {cols} cells selected', { rows: rect.rows.length, cols: rect.cols.length });
     const rows = new Set(rect?.rows), cols = new Set(rect?.cols);
     for (const td of grid.querySelectorAll<HTMLElement>(CELL)) {
       const selected = rows.has(td.dataset.row!) && cols.has(td.dataset.col!);
@@ -54,15 +59,35 @@ export function mountCellSelection(root: HTMLElement, options: CellSelectionOpti
   }
   function down(event: PointerEvent): void {
     const td = cell(event.target);
-    if (!td || event.button !== 0 || grid.inert || (event.target as HTMLElement).closest('.color-popover')) return;
-    if (event.clientY >= td.getBoundingClientRect().bottom - 6) return;
-    if (!event.shiftKey && document.activeElement === event.target && event.target !== td) return;
+    if (!td || event.button !== 0 || grid.inert || (event.target as HTMLElement).closest('.color-popover')) {
+      editOnClickTd = null;
+      return;
+    }
+    if (event.clientY >= td.getBoundingClientRect().bottom - 6) {
+      editOnClickTd = null;
+      return;
+    }
+    if (!event.shiftKey && document.activeElement === event.target && event.target !== td) {
+      editOnClickTd = null;
+      return;
+    }
+    const rectBefore = rectangle();
+    const wasSingle = !rectBefore || (rectBefore.rows.length <= 1 && rectBefore.cols.length <= 1);
+    const control = (event.target as HTMLElement).closest('button, select, input[type="checkbox"]');
+    editOnClickTd =
+      !event.shiftKey &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !control &&
+      wasSingle &&
+      document.activeElement === td
+        ? td
+        : null;
     if (!range.anchor && event.shiftKey) {
       const focused = grid.querySelector<HTMLElement>('.pro-cell--focused');
       if (focused) range.select(address(focused));
     }
     select(td, event.shiftKey);
-    const control = (event.target as HTMLElement).closest('button, select, input[type="checkbox"]');
     suppressClick = event.shiftKey || !control;
     if (suppressClick) { event.preventDefault(); td.focus(); }
     if (event.pointerType !== 'touch') { dragging = true; x = event.clientX; y = event.clientY; }
@@ -77,6 +102,7 @@ export function mountCellSelection(root: HTMLElement, options: CellSelectionOpti
     if (dx || dy) scroller.scrollBy(dx, dy);
     const td = cell(document.elementFromPoint(Math.max(box.left + 2, Math.min(box.right - 2, x)), Math.max(box.top + 36, Math.min(box.bottom - 2, y))));
     if (td && grid.contains(td) && (td.dataset.row !== range.end?.row || td.dataset.col !== range.end?.col)) {
+      editOnClickTd = null;
       range.select(address(td), true); suppressClick = true; refresh();
     }
     if (dx || dy) frame = requestAnimationFrame(extendAtPointer);
@@ -86,10 +112,24 @@ export function mountCellSelection(root: HTMLElement, options: CellSelectionOpti
     x = event.clientX; y = event.clientY;
     cancelAnimationFrame(frame); extendAtPointer();
   }
-  function up(): void { dragging = false; cancelAnimationFrame(frame); }
+  function up(): void {
+    const wasDragging = dragging;
+    dragging = false;
+    cancelAnimationFrame(frame);
+    if (wasDragging) refresh();
+  }
   function click(event: MouseEvent): void {
-    if (!cell(event.target) || !suppressClick) return;
-    suppressClick = false; event.preventDefault(); event.stopImmediatePropagation();
+    const td = cell(event.target);
+    if (!td || !suppressClick) {
+      editOnClickTd = null;
+      return;
+    }
+    suppressClick = false;
+    const targetToEdit = editOnClickTd === td ? td : null;
+    editOnClickTd = null;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (targetToEdit) options.editCell?.(targetToEdit);
   }
   function key(event: KeyboardEvent): void {
     const td = cell(event.target);
@@ -161,7 +201,7 @@ export function mountCellSelection(root: HTMLElement, options: CellSelectionOpti
   grid.addEventListener('keydown', key, true); grid.addEventListener('focusin', focusIn);
   grid.addEventListener('copy', copy); grid.addEventListener('paste', paste, true);
   copyButton.addEventListener('click', copyCells); clearButton.addEventListener('click', clear);
-  return { refresh, clear, multiple: () => { const rect = rectangle(); return !!rect && rect.rows.length * rect.cols.length > 1; }, destroy(): void {
+  return { refresh, clear, rectangle, multiple: () => { const rect = rectangle(); return !!rect && rect.rows.length * rect.cols.length > 1; }, destroy(): void {
     active = false; up(); grid.removeEventListener('pointerdown', down, true); grid.removeEventListener('click', click, true);
     document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
     grid.removeEventListener('keydown', key, true); grid.removeEventListener('focusin', focusIn);

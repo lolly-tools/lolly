@@ -312,8 +312,8 @@
           "bytes": 2224
         },
         "reference/inputs.json": {
-          "sha256": "b14bdeb7c9dae9540225cb4ee5bf147f466d2d5084bd7c62a932eaf0d6668043",
-          "bytes": 9626
+          "sha256": "ff955cd73d3f97614df159367ba208aed93324cdeadead9e5fcb5253190b5dd7",
+          "bytes": 9481
         },
         "reference/examples.json": {
           "sha256": "d6d200c7fe28dac2b035213c143d3f6745f08b5c01e105633122c2ba3c9e438c",
@@ -406,8 +406,8 @@
     {
       "version": 1,
       "toolId": "claim",
-      "toolVersion": "2.0.2",
-      "toolVersionRange": "2.0.2",
+      "toolVersion": "2.0.3",
+      "toolVersionRange": "2.0.3",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -415,7 +415,7 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "25252c9b816ab13d9afdc002d0d8e9379365db0049e9f9c2dc6af2b53256e0b8",
+          "sha256": "80a3652346bab0448912f760ae9c93ccba0dd76b7ae2795850a5409bfa14a175",
           "bytes": 1702
         },
         "reference/inputs.json": {
@@ -526,8 +526,8 @@
     {
       "version": 1,
       "toolId": "convert-image",
-      "toolVersion": "1.1.3",
-      "toolVersionRange": "1.1.3",
+      "toolVersion": "1.1.4",
+      "toolVersionRange": "1.1.4",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -535,7 +535,7 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "5ba692b338e9a351a7a1d2b21edf3cc1f3693096fd2b4624129f365f0a77e284",
+          "sha256": "af07dc1d45f5373c8097ca97476af61dd55cc3bada924d57a61ee1c7966d7988",
           "bytes": 1700
         },
         "reference/inputs.json": {
@@ -723,8 +723,8 @@
           "bytes": 2328
         },
         "reference/inputs.json": {
-          "sha256": "7f15572b58ce7247e532f2a1aba9400a045b41bd6089e6cceaa9c11988b8d662",
-          "bytes": 13108
+          "sha256": "829c8ffbffd422a29090e3da8e49aa1fd6a1b2c80f26a7f3353aea93cef455c1",
+          "bytes": 13088
         }
       },
       "path": "email/SKILL.md"
@@ -808,8 +808,8 @@
     {
       "version": 1,
       "toolId": "font-convert",
-      "toolVersion": "1.1.1",
-      "toolVersionRange": "1.1.1",
+      "toolVersion": "1.1.2",
+      "toolVersionRange": "1.1.2",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -817,7 +817,7 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "2579004765c4c454ef099b4ccbff37aaab17bd1cf86f132769b7dce943bb3504",
+          "sha256": "ae77de1cefed8d3c87746521b59586017caf67232079854419e57e1db32c5ded",
           "bytes": 1638
         },
         "reference/inputs.json": {
@@ -1527,28 +1527,6 @@
     },
     {
       "version": 1,
-      "toolId": "spatial-photo",
-      "toolVersion": "0.1.4",
-      "toolVersionRange": "0.1.4",
-      "skillRevision": "1",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "fb52fff3e8235b7f216604288fa751c1e895d01f4d8c0d389fd1b1655eda21c6",
-          "bytes": 1698
-        },
-        "reference/inputs.json": {
-          "sha256": "a1630a35d82de7e4c53af4a892f0c980f8e938ea8adbd2b2fb088cefb96c8e76",
-          "bytes": 3666
-        }
-      },
-      "path": "spatial-photo/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "stationery",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
@@ -1604,8 +1582,8 @@
     {
       "version": 1,
       "toolId": "strip-data",
-      "toolVersion": "1.5.2",
-      "toolVersionRange": "1.5.2",
+      "toolVersion": "1.5.3",
+      "toolVersionRange": "1.5.3",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -1613,7 +1591,7 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "a450b6e7b3420c094ed2ae6e76a91042fb314d1d3ae3bcc6c05aeaabc8f6b106",
+          "sha256": "d7bd89c9234db9119369dffe92967eb85c4b833411e7c847fb85344e7b5d289a",
           "bytes": 1701
         },
         "reference/inputs.json": {
@@ -1689,8 +1667,8 @@
           "bytes": 2619
         },
         "reference/inputs.json": {
-          "sha256": "f8fd8ca3ee167daffa06899f1ed06057b328aac414bf01bae32a3b931efc461c",
-          "bytes": 11124
+          "sha256": "9c71b41f4bc046424ef721ac28d5bb5e37bbf81ba14bbf9d14ce05e0793ee4d5",
+          "bytes": 10882
         },
         "reference/examples.json": {
           "sha256": "01cdf46ebe40b3dff1ac2a37d41f454baae813079e009ff419a9d727ca30f6ac",

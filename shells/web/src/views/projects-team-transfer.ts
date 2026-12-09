@@ -116,7 +116,9 @@ export function wireLocalTeamDrops(root: HTMLElement, deps: TeamTransferDeps): v
       if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
       tile.classList.add('is-drop');
     });
-    tile.addEventListener('dragleave', () => tile.classList.remove('is-drop'));
+    tile.addEventListener('dragleave', (event) => {
+      if (!(event.relatedTarget && tile.contains(event.relatedTarget as Node))) tile.classList.remove('is-drop');
+    });
     tile.addEventListener('drop', event => {
       tile.classList.remove('is-drop');
       if (!isLocalItemsDrag(event.dataTransfer?.types)) return;
@@ -125,6 +127,41 @@ export function wireLocalTeamDrops(root: HTMLElement, deps: TeamTransferDeps): v
       if (items.length && target) void moveLocalItemsToTeam(deps, items, target.project, target.folder);
     });
   }
+  // Dropping local items anywhere on the connected-server pane (outside a specific project tile)
+  // lets the user pick a destination project or create a new shared project on the spot.
+  const sharedPane = root.querySelector<HTMLElement>('.projects-shared');
+  if (sharedPane) {
+    sharedPane.addEventListener('dragover', event => {
+      if (!isLocalItemsDrag(event.dataTransfer?.types)) return;
+      if ((event.target as Element | null)?.closest('.folder-tile[data-kind="team-project"][data-team-writable="true"]')) return;
+      event.preventDefault(); event.stopPropagation();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      sharedPane.classList.add('is-drop');
+    });
+    sharedPane.addEventListener('dragleave', event => {
+      if (!(event.relatedTarget && sharedPane.contains(event.relatedTarget as Node))) sharedPane.classList.remove('is-drop');
+    });
+    sharedPane.addEventListener('drop', event => {
+      sharedPane.classList.remove('is-drop');
+      if (!isLocalItemsDrag(event.dataTransfer?.types)) return;
+      if ((event.target as Element | null)?.closest('.folder-tile[data-kind="team-project"][data-team-writable="true"]')) return;
+      event.preventDefault(); event.stopPropagation();
+      const items = localDragItems(event);
+      if (items.length) void promptMoveLocalItemsToTeam(deps, items);
+    });
+  }
+}
+
+/** Prompt for a shared project (or new shared project) and move the given local items to the connected server. */
+export async function promptMoveLocalItemsToTeam(deps: TeamTransferDeps, items: readonly LocalProjectItem[]): Promise<void> {
+  if (!items.length) return;
+  let suggested = '';
+  if (items.length === 1 && items[0]!.kind === 'folder') {
+    const folders = await deps.store.list().catch(() => []);
+    suggested = folders.find(f => f.id === items[0]!.ref)?.name ?? '';
+  }
+  const target = await chooseTeamDestination('Move', suggested);
+  if (target) await moveLocalItemsToTeam(deps, items, target.project, target.folder);
 }
 
 /** The "Shared project…" button for the Move to dialog's footer, or nothing when this

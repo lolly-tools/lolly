@@ -980,3 +980,57 @@ test('the Mini size shows how far through the track it is, and nothing for a liv
   assert.equal(radio.dock.el.getAttribute('data-seekable'), 'false', 'no scrub and no line for radio');
   radio.dock.destroy();
 });
+
+test('brand mark silhouette lives outside .audio-dock-face with mix-blend-mode:difference and tracks vizspace geometry', async () => {
+  const richViz = {
+    supported: () => true,
+    getAnalyser: () => null,
+    enabled: () => true,
+    setEnabled: () => {},
+    mount: () => {},
+    unmount: () => {},
+    resize: () => {},
+    presets: () => [{ id: 'a', name: 'Aurora' }],
+    currentPreset: () => 'a',
+    selectPreset: () => {},
+    brandMark: () => ({
+      horizontal: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"/>',
+      vertical: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 300"/>',
+    }),
+  };
+  const host = makeHost({ viz: richViz }, true);
+  const dock = createAudioDock({ host, capabilities: { music: true, viz: true }, mount: document.body });
+  const root = dock.el;
+  const face = root.querySelector<HTMLElement>('.audio-dock-face')!;
+  const stage = root.querySelector<HTMLElement>('.audio-dock-brandmark-stage')!;
+  const mark = root.querySelector<HTMLButtonElement>('[data-brandmark]')!;
+  const space = root.querySelector<HTMLElement>('[data-vizspace]')!;
+
+  assert.equal(stage.parentElement, root, 'brandmark stage is a direct child of .audio-dock');
+  assert.ok(!face.contains(mark), 'brandmark stays outside .audio-dock-face so WebKit overflow-y:auto never isolates its blend');
+  assert.match(DOCK_CSS, /\.audio-dock-brandmark\s*\{[^}]*mix-blend-mode:\s*difference;/, 'uses mix-blend-mode:difference');
+
+  root.getBoundingClientRect = () => ({ left: 10, top: 20, right: 410, bottom: 520, width: 400, height: 500, x: 10, y: 20, toJSON: () => ({}) });
+  space.getBoundingClientRect = () => ({ left: 10, top: 68, right: 410, bottom: 328, width: 400, height: 260, x: 10, y: 68, toJSON: () => ({}) });
+
+  await new Promise((r) => setTimeout(r, 0));
+  dock.setCollapse('expanded');
+
+  assert.ok(root.hasAttribute('data-has-brandmark'), 'brand mark resolved');
+  assert.ok(root.hasAttribute('data-brandmark-room'), 'vizspace has room for the brand mark');
+  assert.equal(root.style.getPropertyValue('--brandmark-top'), '48px', 'stage top tracks vizspace offset from root');
+  assert.equal(root.style.getPropertyValue('--brandmark-h'), '260px', 'stage height tracks vizspace height');
+  assert.ok(root.style.getPropertyValue('--dock-brandmark').includes('300 100'), 'wide vizspace picks horizontal silhouette');
+
+  // Tapping the silhouette toggles data-brandmark-off, while right-clicking over it still opens the viz menu.
+  mark.click();
+  assert.ok(root.hasAttribute('data-brandmark-off'), 'tap fades silhouette off');
+  mark.click();
+  assert.ok(!root.hasAttribute('data-brandmark-off'), 'second tap brings silhouette back');
+
+  const menu = root.querySelector<HTMLElement>('[data-vizmenu]')!;
+  mark.dispatchEvent(new dom.window.MouseEvent('contextmenu', { clientX: 200, clientY: 180, bubbles: true, cancelable: true }));
+  assert.equal(menu.hidden, false, 'right-click over the silhouette still opens the viz menu');
+
+  dock.destroy();
+});

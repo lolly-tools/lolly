@@ -227,7 +227,6 @@
 
 - <!--i:star--> **أضف ما تستخدمه إلى المفضلة.** انقر بطاقة بزر الفأرة الأيمن واختر **Add to favourites**. تظهر للأداة بطاقة كبيرة في شريط فوق الشبكة. يشرح [مفضلاتك](/info/favourites.html) هذا الشريط.
 - <!--i:eyeoff--> **أخف أداة لا تستخدمها أبدا.** انقر بطاقة بزر الفأرة الأيمن أو حدد عدة بطاقات، واختر **Hide tool**. تختفي من الشبكة ومن النتائج التي تجدها عند الكتابة فيها. تغادر الأداة الشبكة ولا تعود تظهر ضمن المطابقات عند الكتابة في الشبكة. تعرض بطاقة **Show hidden tools (N)** الرمادية في النهاية الأدوات المخفية مجددا، باهتة، ولكل منها **Unhide tool** في قائمتها. لا يغير الإخفاء إلا شبكتك: تظل الأداة تفتح من رابط أو إشارة مرجعية.
-- <!--i:clock--> **أدواتك أولا.** بمجرد حفظ عمل في ثلاث أدوات مختلفة، يظهر صف **Yours** من شرائح الخيارات فوق الشبكة، يبدأ بمفضلاتك وأدواتك الأخيرة.
 - <!--i:sliders--> **رتب العرض كما تريد.** يضبط **View options** التخطيط (**Grid** أو **Card** أو **List**) وحجم البطاقات وكثافتها وترتيب الفرز ومرشح الفئات.
 
 ![نهاية شبكة Tools بعد إظهار الأدوات المخفية: بطاقة Wordmark باهتة، وبجوارها البطاقة الرمادية التي أعادتها إلى العرض وتحمل الآن Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)

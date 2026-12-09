@@ -204,6 +204,17 @@
       "note": "Members use the same byte rule as Download original and are checked with the verifier for the announcement. The ZIP holds no credits index binding each name to its output hash and sources (plan 253, section 7.3)."
     },
     {
+      "id": "delivery.emoji-set-svg",
+      "kind": "delivery",
+      "title": "Emoji set browser single SVG and multi-select SVG ZIP download",
+      "status": "metadata-only",
+      "code": ["shells/web/src/components/emoji-set-browser.ts"],
+      "evidence": [
+        { "file": "shells/web/src/components/emoji-set-browser.test.ts", "test": "brand influence, mono colour swatches, and single or multi-select SVG zip downloads bake styling into exported SVGs" }
+      ],
+      "note": "Delivers admitted emoji artwork (with optional brand influence or mono recolouring) through host.export.download. Single SVG downloads prepend an XML attribution comment when the set declares a licence or attribution, and multi-glyph ZIP archives write an ATTRIBUTION.txt companion carrying the set name, licence and attribution notice; no Content Credential is stamped."
+    },
+    {
       "id": "delivery.send-targets",
       "kind": "delivery",
       "title": "Send to a connected destination",
@@ -649,6 +660,14 @@
       "status": "not-assessed",
       "code": ["services/mcp/src/render.ts", "packages/node-shell/src/browser-tier.ts"],
       "note": "The web shell draws the render; the service re-establishes only the emoji census for the rights answer. Every other source the page drew is unrecorded."
+    },
+    {
+      "id": "delivery.site-tool-render",
+      "kind": "delivery",
+      "title": "WebMCP site tool render (lolly_render_tool)",
+      "status": "not-assessed",
+      "code": ["shells/web/src/lib/site-tools-actions.ts"],
+      "note": "Renders a catalog tool on the device through renderRowToBlob and returns the bytes inline to the page's model context caller, or saves them through host.export.download when download is requested. Stampable formats carry the credential the runtime wrote, with no rights receipt in the action response."
     },
     {
       "id": "delivery.mcp-render-get",
