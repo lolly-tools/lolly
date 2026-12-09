@@ -180,7 +180,10 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         // A touch hold enters selection; its controls then become reachable.
         await selectBrowseTile(page, page.locator(look).first(), mobile);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'no horizontal overflow');
-        const dotHit = await page.locator(look).first().evaluate((tile) => {
+        // The selection menu closes over the tile. Wait until the checkbox accepts input.
+        const selectedTile = page.locator(look).first();
+        await selectedTile.locator('.tile-check').click({ trial: true });
+        const dotHit = await selectedTile.evaluate((tile) => {
           const dot = tile.querySelector<HTMLElement>('.tile-check')!;
           const thumb = tile.querySelector<HTMLElement>(':scope > .gcar')!.getBoundingClientRect();
           const r = dot.getBoundingClientRect();
@@ -189,7 +192,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         });
         assert.deepEqual(dotHit, { hit: true, inside: true }, 'the dot is hit-testable on the thumbnail corner');
 
-        // Back to Grid: the same nodes again, and the strip returns.
+        // Back to Grid with the same tiles.
         await openOptions(page);
         await page.locator('#filter-popover [data-layout-mode="grid"]').click();
         assert.equal(await page.locator('.tool-masonry').getAttribute('data-browse-layout'), null);
