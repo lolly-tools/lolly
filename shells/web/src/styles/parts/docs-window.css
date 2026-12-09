@@ -2,6 +2,35 @@
 /* Floating and edge-dockable Documentation Reader window (components/docs-window.ts). */
 
 @layer components {
+  .ask-reader-dialog {
+    box-sizing: border-box;
+    position: fixed;
+    inset: var(--vv-top, 0px) var(--vv-right, 0px) var(--vv-bottom, 0px) var(--vv-left, 0px);
+    margin: auto;
+    width: min(48rem, calc(100% - 2rem));
+    height: min(46rem, calc(100dvh - var(--vv-bottom, 0px) - var(--vv-top, 0px) - 2rem));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-panel);
+    background: var(--ui-color-surface-raised);
+    color: var(--ui-color-text-default);
+    box-shadow: var(--ui-elevation-floating);
+  }
+  .ask-reader-dialog::backdrop { background: hsl(0 0% 0% / .38); }
+  .ask-reader-dialog > .docs-win {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    box-shadow: none;
+  }
+  .ask-reader-dialog .docs-win-head { cursor: auto; padding-inline: var(--sp-6); }
+  .ask-reader-dialog .docs-win-title { font-size: var(--fs-xl); }
+  .ask-reader-dialog .docs-win-btn { width: 2.5rem; height: 2.5rem; }
+  .ask-reader-dialog .panel-grip { display: none; }
+
   .docs-win,
   .dock-win {
     display: flex;

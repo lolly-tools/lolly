@@ -35,3 +35,12 @@ test('special characters in the query are URL-encoded in the href', async () => 
   assert.equal(hits[0]!.href, `#/ask?q=${encodeURIComponent('a & b')}`);
   assert.ok(!hits[0]!.href.includes('&b'), 'a raw & would corrupt the query string');
 });
+
+
+test('the Ask row keeps the original wording of a Spotlight question', async () => {
+  const q = 'Où est le PDF ?';
+  const [hit] = await createAskProvider().search(tokenize(q), 5, q);
+  assert.ok(hit);
+  assert.ok(hit.title.includes(q));
+  assert.equal(hit.href, `#/ask?q=${encodeURIComponent(q)}`);
+});

@@ -186,7 +186,6 @@ const PRIMARY_FG = /(?:^|[;\s])color:\s*hsl\(var\(--primary-foreground\)\)/;
 // "markup-rename churn with real regression risk"; the policy is attrition, so each
 // stays until its view is rewritten. Keyed "file → selector", each permitted once.
 const PRIMARY_FILL_ALLOWED: Record<string, number> = {
-  'styles/parts/ask.css → .ask-q': 1,                                  // Ask user-question chat bubble (not a button)
   'pro/pro.css → .pro-fill-btn:hover': 1,                              // pro fill-tool hover state
   'styles/parts/gallery.css → .personalize-nudge-cta': 1,              // personalize nudge CTA
   'styles/parts/gallery.css → .gtile-continue': 1,                     // gallery tile continue pill

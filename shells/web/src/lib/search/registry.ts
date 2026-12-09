@@ -39,7 +39,7 @@ export interface SearchProvider {
   /** Tokens come pre-folded from lib/search tokenize(); return the top hits up
    *  to `limit`, best score first. Must never throw for an empty result - and
    *  a provider that CAN'T serve (data missing, fetch failed) returns []. */
-  search(tokens: readonly string[], limit: number): Promise<SearchHit[]>;
+  search(tokens: readonly string[], limit: number, rawQuery?: string): Promise<SearchHit[]>;
 }
 
 /** Fixed presentation order (plans/99 section 2a - no interleaved global ranking). The
