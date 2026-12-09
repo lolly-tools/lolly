@@ -274,7 +274,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
     position: fixed;
     z-index: 20;
     pointer-events: none;
-    opacity: 0;
+    opacity: .2;
     background: hsl(var(--background) / 16%);
   }
   .card-launch-thumb {
