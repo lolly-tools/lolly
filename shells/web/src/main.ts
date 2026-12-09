@@ -1504,7 +1504,7 @@ async function boot(): Promise<void> {
   // Also polls navigator.getGamepads() once every 1.2s while idle so Bluetooth HID
   // controllers (such as Switch Pro / 8BitDo on macOS Chrome) that populate a gamepad
   // slot without firing a fresh window gamepadconnected event are picked up at once.
-  {
+  if (!isIframeMode()) {
     let focusDriverLoaded = false;
     let bootPollTimer = 0;
     const stopBootWatchers = (): void => {

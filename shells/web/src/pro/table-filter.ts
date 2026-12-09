@@ -9,7 +9,7 @@
  */
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { BATCH_PAGE_SIZE } from './row-selection.ts';
-import { rowInputs } from './model.ts';
+import { rowInputs, missingRowField } from './model.ts';
 import { t, tRaw } from '../i18n.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { closeButton } from '../lib/close-button.ts';
@@ -50,13 +50,6 @@ export interface FilteredBatchView<R extends FilterableRow> {
   pageSize: BatchPageSize;
 }
 
-function isBlankRequiredValue(val: unknown): boolean {
-  if (val === null || val === undefined) return true;
-  if (typeof val === 'string') return val.trim().length === 0;
-  if (Array.isArray(val)) return val.length === 0;
-  return false;
-}
-
 export function evaluateRowAttention(
   row: FilterableRow,
   rowErrors?: ReadonlyMap<string, string>,
@@ -66,10 +59,7 @@ export function evaluateRowAttention(
   if (!row.toolId) return { needsAttention: true, reason: t('Missing template') };
 
   for (const inp of rowInputs(row)) {
-    const effective = Object.hasOwn(row.values, inp.id) ? row.values[inp.id] : inp.default;
-    const isReq = (inp as { required?: boolean }).required === true
-      || (row.toolId === 'qr-code' && inp.id === 'url');
-    if (isReq && isBlankRequiredValue(effective)) {
+    if (missingRowField(row, inp)) {
       return { needsAttention: true, reason: tRaw('Missing {field}', { field: inp.label ?? inp.id }) };
     }
   }
@@ -334,10 +324,28 @@ export function mountTableFilterBar(
   const compactBtn = makeDensityBtn('compact', t('Compact'));
   densityGroup.append(comfortableBtn, compactBtn);
 
-  bar.append(searchWrap, pillsGroup, countNote, spacer, densityGroup);
+  const toggle = doc.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'btn btn--sm pro-filter-toggle';
+  toggle.textContent = t('Filters');
+  toggle.setAttribute('aria-controls', 'pro-filter-options');
+  const options = doc.createElement('div');
+  options.className = 'pro-filter-options';
+  options.id = 'pro-filter-options';
+  const expand = (open: boolean): void => {
+    toggle.setAttribute('aria-expanded', String(open));
+    options.classList.toggle('is-open', open);
+  };
+  expand(false);
+  toggle.addEventListener('click', () => expand(!options.classList.contains('is-open')));
+  options.append(pillsGroup, spacer, densityGroup);
+  bar.append(searchWrap, toggle, options, countNote);
 
   const gridHost = root.querySelector<HTMLElement>('#pro-grid-host');
-  if (gridHost?.parentElement) {
+  const toolbar = root.querySelector('.pro-sheet-toolbar');
+  if (toolbar) {
+    toolbar.append(bar);
+  } else if (gridHost?.parentElement) {
     gridHost.parentElement.insertBefore(bar, gridHost);
   } else {
     root.append(bar);
@@ -422,6 +430,7 @@ export function mountTableFilterBar(
       pillAttention.badge.hidden = summary.attentionCount === 0;
       pillAttention.badge.textContent = summary.attentionCount > 0 ? String(summary.attentionCount) : '';
 
+      toggle.textContent = mode === 'attention' ? t('Needs attention') : mode === 'selected' ? t('Selected') : t('Filters');
       if (summary.isFiltered) {
         countNote.hidden = false;
         countNote.textContent = tRaw('Showing {shown} of {total} rows', {
