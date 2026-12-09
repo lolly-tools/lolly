@@ -180,8 +180,9 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         // A touch hold enters selection; its controls then become reachable.
         await selectBrowseTile(page, page.locator(look).first(), mobile);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'no horizontal overflow');
-        // The selection menu closes over the tile. Wait until the checkbox accepts input.
+        // Check the thumbnail in the content area above the floating selection toolbar.
         const selectedTile = page.locator(look).first();
+        await selectedTile.evaluate(tile => tile.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await selectedTile.locator('.tile-check').click({ trial: true });
         const dotHit = await selectedTile.evaluate((tile) => {
           const dot = tile.querySelector<HTMLElement>('.tile-check')!;
