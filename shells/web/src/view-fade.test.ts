@@ -29,7 +29,7 @@ globalThis.matchMedia = ((q: string) => ({
   onchange: null, dispatchEvent: () => false,
 })) as unknown as typeof globalThis.matchMedia;
 
-const { afterNextPaint, beginViewFade, reclaimViewFade, viewSettled, SETTLE_PENDING_ATTR, VIEW_FADE_GONE_CLASS, VIEW_FADE_HOLD_CLASS } = await import('./view-fade.ts');
+const { afterNextPaint, beginViewFade, navigateNativeTabs, reclaimViewFade, viewSettled, SETTLE_PENDING_ATTR, VIEW_FADE_GONE_CLASS, VIEW_FADE_HOLD_CLASS } = await import('./view-fade.ts');
 
 /** A fresh #view seeded with some content, detached overlays cleared. */
 function freshView(): HTMLElement {
@@ -272,4 +272,37 @@ test('commit tears the overlay down (safety-net timeout, since jsdom fires no tr
   // rAF (≈16ms) schedules the 1200ms safety net; wait past it, then assert removal.
   await new Promise((r) => setTimeout(r, 1400));
   assert.equal(document.querySelector('.view-fade'), null, 'overlay is reaped, never stranded over the live view');
+});
+
+test('Mac browse tabs hold one snapshot through mount and coalesce duplicate route events', async () => {
+  const root = document.documentElement;
+  root.dataset.nativeViewTabs = 'mac';
+  const view = freshView();
+  let snapshots = 0;
+  let mounts = 0;
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: () => Promise<void>) => {
+      snapshots++;
+      const done = Promise.resolve().then(update);
+      return { ready: done, finished: done, updateCallbackDone: done };
+    },
+  });
+  try {
+    const mount = async () => {
+      mounts++;
+      assert.equal(root.dataset.nativeBrowseSwap, '1');
+      assert.equal(beginViewFade(view), null);
+    };
+    await Promise.all([navigateNativeTabs('gallery', 'projects', mount), navigateNativeTabs('gallery', 'projects', mount)]);
+    assert.equal(mounts, 1);
+    assert.equal(snapshots, 1);
+    assert.equal(root.dataset.nativeBrowseSwap, undefined);
+    await navigateNativeTabs('projects', 'tool', async () => { mounts++; });
+    assert.equal(snapshots, 1);
+    assert.equal(mounts, 2);
+  } finally {
+    Reflect.deleteProperty(document, 'startViewTransition');
+    delete root.dataset.nativeViewTabs;
+  }
 });

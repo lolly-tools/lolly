@@ -954,6 +954,7 @@ export function initNativeViewTabs(): () => void {
 
   const flush = (): void => {
     rafPending = false;
+    if (document.documentElement.dataset.nativeBrowseSwap) return;
     const computed = computeNativeViewTabsState(document, window);
     if (!computed) return;
     syncInertControls(
@@ -1030,6 +1031,7 @@ export function initNativeViewTabs(): () => void {
         'aria-modal',
         'placeholder',
         'data-design-layout',
+        'data-native-browse-swap',
       ],
     });
   }
