@@ -169,7 +169,7 @@ test('the chosen card stays fully opaque before and during the held snapshot', {
     assert.deepEqual(r.pressed, { filter: 'none', opacity: '1' });
     const live = await page.evaluate(() => {
       const el = document.getElementById('live-pressed')!;
-      el.getAnimations().forEach(animation => animation.finish());
+      for (const animation of el.getAnimations()) animation.finish();
       return ['is-navigating', 'is-launching'].map(state => {
         el.classList.add(state);
         const style = getComputedStyle(el);
