@@ -300,6 +300,7 @@ test('choosing a template reveals its missing field and previews the edited row 
         await frame.locator('html[data-lolly-iframe] .tool-canvas svg').first().waitFor({ state: 'visible' });
         assert.equal(await frame.locator('#tool-sidebar').isVisible(), false);
         assert.equal(await frame.locator('#sheet-grip').isVisible(), false);
+        assert.equal(await frame.locator('.lolly-gamepad-hud').isVisible(), false);
         const src = await dialog.locator('iframe').getAttribute('src');
         assert.match(decodeURIComponent(src!), /example.org\/batch-preview/);
         assert.equal(context.pages().length, 1);
