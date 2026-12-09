@@ -76,6 +76,7 @@ jobs:
         run: |
           rustup update stable --no-self-update
           rustup target add aarch64-apple-ios
+          rustup component add llvm-tools
 
       - name: Install compiler dependencies
         run: |
