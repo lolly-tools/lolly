@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://instance.test/#/p' });
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, location: dom.window.location, Element: dom.window.Element, AbortController: dom.window.AbortController });
-const { projectsDropDoor, projectsDropHooks, sharedDropTarget } = await import('./projects-drop.ts');
+const { projectsDropDoor, projectsDropHooks, sharedDropTarget, wireFolderTileFileDrops } = await import('./projects-drop.ts');
 const { installDropHold, releaseEarlyDrops, viewLoading, viewReady } = await import('../lib/drop-early.ts');
 
 test('the shared project and folder come from the address', () => {
@@ -54,4 +54,34 @@ test('the drop door holds a file dropped once Projects has mounted, until the ro
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.deepEqual(routed, [[notes]], 'kept for the router');
   } finally { uninstall(); }
+});
+
+test('wireFolderTileFileDrops highlights folder tiles on external file drag and passes .lolly files through', () => {
+  const root = document.createElement('div');
+  root.innerHTML = `<div class="folder-tile" data-kind="folder" data-ref="fld_alpha"></div>`;
+  const tile = root.querySelector<HTMLElement>('.folder-tile')!;
+  const ac = wireFolderTileFileDrops(root, {
+    host: {} as never, folderTarget: () => null, addToFolder: async () => {}, refresh: async () => {}, mounted: () => true,
+  });
+  try {
+    const over = new dom.window.Event('dragover', { bubbles: true, cancelable: true });
+    Object.defineProperty(over, 'dataTransfer', { value: { types: ['Files'], dropEffect: 'none' } });
+    tile.dispatchEvent(over);
+    assert.equal(over.defaultPrevented, true);
+    assert.equal(tile.classList.contains('is-drop'), true);
+
+    const leave = new dom.window.Event('dragleave', { bubbles: true });
+    Object.defineProperty(leave, 'relatedTarget', { value: root });
+    tile.dispatchEvent(leave);
+    assert.equal(tile.classList.contains('is-drop'), false);
+
+    // A .lolly pack is NOT intercepted by the folder upload handler so attachDropRouter handles it.
+    const lollyFile = new dom.window.File(['x'], 'deck.lolly') as unknown as File;
+    const dropLolly = new dom.window.Event('drop', { bubbles: true, cancelable: true });
+    Object.defineProperty(dropLolly, 'dataTransfer', { value: { types: ['Files'], files: [lollyFile] } });
+    tile.dispatchEvent(dropLolly);
+    assert.equal(dropLolly.defaultPrevented, false);
+  } finally {
+    ac.abort();
+  }
 });

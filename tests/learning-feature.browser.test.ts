@@ -33,7 +33,7 @@ test('Training and courses starts off, gates Projects and deep links, and preser
     assert.equal(await page.locator('.learning-author').count(), 0);
     const before = await page.evaluate(async () => { const path = '/src/lib/host-ref.ts'; return (await import(path)).getHostRef().state.list(); });
     assert.equal(before.filter((entry: { slot: string }) => entry.slot.startsWith('__learning__:')).length, 0);
-    await page.getByRole('link', { name: 'Feature flags', exact: true }).click();
+    await page.getByRole('link', { name: 'Additional options', exact: true }).click();
     const toggle = page.locator('[data-flag="training-courses"]');
     await toggle.waitFor({ state: 'attached' }); assert.equal(await toggle.isChecked(), false);
     await page.locator('label[for="ff-training-courses"]').click();

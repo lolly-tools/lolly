@@ -1,4 +1,4 @@
-@layer components {
+@layer views {
 .asset-format-viewer { display:flex; flex-direction:column; width:100%; height:100%; min-height:20rem; min-width:0; color:var(--ui-color-text-default); background:var(--ui-color-surface-raised); }
 .asset-viewer-toolbar { display:flex; gap:var(--sp-2); flex-wrap:wrap; align-items:center; padding:var(--sp-3); border-bottom:1px solid var(--ui-color-border-default); flex:none; }
 .asset-viewer-field { display:flex; align-items:center; gap:var(--sp-2); font-size:var(--ui-type-caption); min-width:0; }
@@ -6,11 +6,13 @@
 .asset-viewer-field .field-select { width:auto; max-width:12rem; }
 .asset-viewer-status { padding:var(--sp-4); margin:0; font-size:var(--ui-type-body); overflow-wrap:anywhere; }
 .asset-viewer-fallback { object-fit:contain; width:100%; min-height:0; flex:1; }
-.cat-details.has-format-viewer .cat-details-preview { display:flex; flex-direction:column; overflow:hidden; }
-.cat-details.has-format-viewer .cat-details-nav { display:none; }
+.cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-details-preview { display:flex; flex-direction:column; overflow:hidden; }
+.cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-details-nav { display:none; }
 /* clip, not hidden: a sheet with hidden overflow is still a scroller, and an open inspector
    section gives this one overflow to scroll, which slides the header and Close out of view. */
-.cat-details.has-format-viewer { width:min(96vw,100rem); overflow:clip; }
+.cat-details:is(.has-format-viewer, .has-emoji-browser) { width:min(96vw,100rem); overflow:clip; }
+.cat-details.has-format-viewer .cat-stage-bar { pointer-events:none; justify-content:flex-end; background:none; padding:var(--sp-3); }
+.cat-details.has-format-viewer .cat-zoom-hud { pointer-events:auto; margin-inline:0; }
 .asset-viewer-details-toggle { display:none; }
 .asset-pdf-workspace { position:relative; flex:1; min-height:0; display:flex; }
 .asset-pdf-scroll { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; }
@@ -25,7 +27,7 @@
 .asset-pdf-outline { list-style:none; padding-inline-start:var(--sp-3); }
 .asset-pdf-outline button { text-align:start; width:100%; white-space:normal; }
 .asset-pdf-password { display:flex; gap:var(--sp-2); flex-wrap:wrap; align-items:center; padding:var(--sp-4); }
-.asset-font-content { overflow:auto; padding:var(--sp-4); flex:1; min-height:0; }
+.asset-font-content { overflow:auto; padding:var(--sp-4) var(--sp-4) calc(var(--sp-4) + 52px); flex:1; min-height:0; }
 .asset-font-sample { display:block; width:100%; min-height:6rem; resize:vertical; font-synthesis:none; line-height:1.4; overflow-wrap:anywhere; padding:var(--sp-3); }
 .asset-font-details { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:var(--sp-2) var(--sp-4); font-size:var(--ui-type-caption); }
 .asset-font-details dd { margin:0; overflow-wrap:anywhere; }
@@ -37,18 +39,18 @@
 .asset-font-glyph-code { font-size:var(--ui-type-caption); font-family:var(--ui-type-ui-family); }
 .asset-font-content [hidden] { display:none; }
 .project-asset-page .asset-format-viewer { height:75dvh; }
-@media(max-width:600px) { .asset-viewer-toolbar { padding:var(--sp-2); gap:var(--sp-1); } .asset-pdf-rail { position:absolute; inset:0 auto 0 0; width:10rem; z-index:4; background:var(--ui-color-surface-raised); } .cat-details.has-format-viewer { width:100%; } .asset-font-details { grid-template-columns:1fr; } }
+@media(max-width:600px) { .asset-viewer-toolbar { padding:var(--sp-2); gap:var(--sp-1); } .asset-pdf-rail { position:absolute; inset:0 auto 0 0; width:10rem; z-index:4; background:var(--ui-color-surface-raised); } .cat-details:is(.has-format-viewer, .has-emoji-browser) { width:100%; } .asset-font-details { grid-template-columns:1fr; } }
 @media(max-width:859px) {
   /* The viewer fills the screen under the dialog's header, and the whole inspector (name,
      Download, Details and the rest) takes the same space when the header's Details button
      is pressed. Both sit in the one grid row under the header, so the header covers neither. */
-  .cat-details.has-format-viewer { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; overflow:clip; }
-  .cat-details[open].has-format-viewer { display:grid; grid-template:auto minmax(0, 1fr) / minmax(0, 1fr); }
-  .cat-details.has-format-viewer > :is(.cat-details-preview, .cat-inspector) { grid-area:2 / 1; }
-  .cat-details.has-format-viewer .cat-details-preview { height:auto; max-height:none; min-height:0; padding:0 0 var(--safe-bottom); border-radius:0; }
-  .cat-details.has-format-viewer .cat-inspector { display:none; z-index:3; overflow:auto; overscroll-behavior:contain; padding-bottom:var(--safe-bottom); }
-  .cat-details.has-format-viewer.is-showing-details .cat-inspector { display:flex; }
-  .cat-details.has-format-viewer.is-showing-details .cat-details-preview { visibility:hidden; }
+  .cat-details:is(.has-format-viewer, .has-emoji-browser) { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; overflow:clip; }
+  .cat-details[open]:is(.has-format-viewer, .has-emoji-browser) { display:grid; grid-template:auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .cat-details:is(.has-format-viewer, .has-emoji-browser) > :is(.cat-details-preview, .cat-inspector) { grid-area:2 / 1; }
+  .cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-details-preview { height:auto; max-height:none; min-height:0; padding:0 0 var(--safe-bottom); border-radius:0; }
+  .cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-inspector { display:none; z-index:3; overflow:auto; overscroll-behavior:contain; padding-bottom:var(--safe-bottom); }
+  .cat-details:is(.has-format-viewer, .has-emoji-browser).is-showing-details .cat-inspector { display:flex; }
+  .cat-details:is(.has-format-viewer, .has-emoji-browser).is-showing-details .cat-details-preview { visibility:hidden; }
   .asset-viewer-details-toggle { display:inline-flex; margin-inline-start:auto; }
   .asset-viewer-details-toggle + .cat-details-close { margin-inline-start:0; }
 }

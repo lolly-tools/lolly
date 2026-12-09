@@ -178,7 +178,7 @@ The file also states its licence and the credit the licence asks for, in the rec
 
 After a download, the line under the track repeats what a reading of the written file found, the licence included.
 
-To share a file without the record, run the file through the [Lolly Strip Hidden Data](/t/strip-data) utility. [What a track records](/info/generated-music.html#what-a-track-records) lists everything each kind of file and saved tune keeps.
+To share a file without the record, drop the file into [Lolly Verify](/#/verify) and save a **Cleaned copy**. [What a track records](/info/generated-music.html#what-a-track-records) lists everything each kind of file and saved tune keeps.
 
 <!--i:eti-award-->
 ## Use your music

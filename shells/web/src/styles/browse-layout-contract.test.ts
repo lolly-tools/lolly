@@ -173,14 +173,13 @@ test('on a touch screen the Card dot is the List variant: smaller, a neutral rin
   assert.ok(!ALL.some(r => /tile-check::after/.test(r.selector)), 'the touch hit extension is left alone');
 });
 
-test('outside Grid the cards follow the "Yours" shelf, and the shelf clearance stays inside the view', () => {
-  const gap = ALL.find(r => r.selector === '.gallery:not(.has-featured) .yours-shelf ~ .tool-masonry[data-browse-layout]');
-  assert.ok(gap, 'the masonry drops its top-bar clearance under the shelf');
-  assert.match(gap!.body, /padding-block-start:\s*var\(--sp-\d\)/);
+test('outside Grid the view forms a flow-root so leading clearance stays inside the view, with no retired Yours shelf rule', () => {
+  assert.equal(ALL.some(r => /yours-shelf|yours-chip/.test(r.selector)), false, 'retired Yours shelf rules are absent');
   const root = ALL.find(r => r.selector === '.gallery:not(.has-featured):has(> .tool-masonry[data-browse-layout])');
-  assert.match(root?.body ?? '', /display:\s*flow-root/);
-  // Grid (no attribute) never matches either rule, so its captures do not move.
-  for (const r of [gap!, root!]) assert.match(r.selector, /\.tool-masonry\[data-browse-layout\]/);
+  assert.ok(root, 'non-Grid gallery without featured strip forms a formatting context');
+  assert.match(root!.body, /display:\s*flow-root/);
+  // Grid (no attribute) never matches this rule, so its captures do not move.
+  assert.match(root!.selector, /\.tool-masonry\[data-browse-layout\]/);
 });
 
 test('the quiet "+ New" is muted at rest and full on hover, focus and touch', () => {

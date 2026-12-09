@@ -28,6 +28,7 @@ import { isTauriShell } from '../../lib/instance-choice.ts';
 import { announce } from '../../a11y.ts';
 import { applyBrandVars } from '../../brand-vars.ts';
 import { createDocumentThemeController, syncThemesRoute, themedHost } from '../../lib/document-theme.ts';
+import { createThemeComparePreviewer } from '../../lib/theme-compare-preview.ts';
 import { refreshSwatches, setSwatches } from '../../components/color-field.ts';
 import { mountThemeSection, refreshThemeSwatches, trackToolTokenUsage } from './theme-section.ts';
 import { currentPiece, partnerKitOffer, setCurrentPiece } from '../../lib/partner-kit-state.ts';
@@ -664,6 +665,14 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     usage: toolTokenUsage(tview.tool, runtime.getModel()),
     markDirty: () => { tview.session.markUserDirty(); tview.session.syncUrl(); },
     refresh: (themed) => refreshThemeSwatches(themed, viewEl, { setSwatches, refreshSwatches }),
+    previewSelection: createThemeComparePreviewer({
+      host: tview.host,
+      manifest: tview.tool.manifest,
+      runtime,
+      canvas: () => tview.canvasEl ?? tview.contentEl ?? null,
+      stage: () => tview.stageEl ?? null,
+      actions: () => tview.actionsEl ?? null,
+    }),
   }); tview.documentTheme = documentTheme;
   const stopUsage = trackToolTokenUsage(documentTheme, tview.tool, runtime);
   // A workspace template that keeps its colourway and mode offers neither, with no
@@ -1128,7 +1137,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
   // grip on its bottom edge; the preview fills below. Dragging the grip down grows
   // the controls (grip tracks the finger), releasing snaps to peek/half/full, and
   // the preview re-fits to whatever space the panel leaves.
-  if (!hideSidebar && sheetGrip && sidebarEl) {
+  if (!hideSidebar && !isIframeMode() && sheetGrip && sidebarEl) {
     // The preview is a static backdrop the sheet slides over, so half/full snaps
     // leave it untouched. But collapsing to peek (grip dragged to the top) vacates
     // most of the screen - re-fit there so the canvas grows into the freed space.
@@ -1410,6 +1419,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
       : null;
 
     placeActions();
+    applyModality();
     // ?options share-links land with the export panel already open (no focus grab).
     if (showExportPanel) openExport({ focus: false });
     // A change of layout restyles the sheet from one look to the other, and its fade

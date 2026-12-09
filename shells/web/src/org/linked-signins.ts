@@ -54,23 +54,19 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, classN
 /** Fill `into` with the card. Resolves once the instance has answered. */
 export async function mountLinkedSignIns(into: HTMLElement, opts: { returnTo?: () => string } = {}): Promise<void> {
   const box = el('div', undefined, 'org-linked-signins');
-  box.style.cssText = 'margin-top:12px;padding-top:12px;border-top:1px solid hsl(var(--border))';
-  const heading = el('h3', tRaw('Linked sign-ins'));
-  heading.style.cssText = 'margin:0 0 4px;font-size:calc(14px * var(--a11y-fs));font-weight:650';
+  const heading = el('h3', tRaw('Linked sign-ins'), 'org-linked-signins-title');
   const hint = el('p', tRaw('Each of these signs you in to the same account on this instance.'), 'profile-appearance-sub');
-  const list = el('ul');
-  list.style.cssText = 'list-style:none;margin:0;padding:0';
-  const status = el('p', undefined, 'profile-appearance-sub');
+  const list = el('ul', undefined, 'org-linked-signins-list');
+  const status = el('p', undefined, 'profile-appearance-sub org-settings-status');
   status.setAttribute('role', 'status');
   status.hidden = true;
-  const linkRow = el('div');
-  linkRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px';
+  const linkRow = el('div', undefined, 'org-linked-signins-links');
   box.append(heading, hint, list, linkRow, status);
   into.append(box);
 
   const say = (msg: string, error: boolean): void => {
     status.textContent = msg;
-    status.style.color = error ? 'hsl(var(--destructive))' : '';
+    status.classList.toggle('is-error', error);
     status.hidden = false;
     announce(msg, { assertive: error });
   };
@@ -79,14 +75,12 @@ export async function mountLinkedSignIns(into: HTMLElement, opts: { returnTo?: (
   const row = (identity: LinkedIdentity): HTMLLIElement => {
     const li = el('li', undefined, 'store-manage--row');
     li.dataset.idp = identity.idp;
-    const who = el('div');
-    who.style.cssText = 'min-width:0;flex:1 1 12rem';
+    const who = el('div', undefined, 'org-settings-row-info');
     const name = el('span', identity.displayName, 'store-manage-name');
     who.append(name);
     const detail = identityDetail(identity);
     if (detail) {
-      const d = el('div', detail, 'profile-appearance-sub');
-      d.style.cssText = 'margin:2px 0 0;overflow-wrap:anywhere';
+      const d = el('div', detail, 'profile-appearance-sub org-settings-row-detail');
       who.append(d);
     }
     li.append(who);

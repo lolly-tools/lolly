@@ -139,6 +139,11 @@ test('viewers keep selection without drag, clipboard or move actions', () => {
     f.grid.querySelector<HTMLButtonElement>('.tile-menu-btn')!.click();
     for (const act of ['cut', 'copy-item', 'move', 'duplicate', 'rename']) assert.equal(f.act(act), null, act);
     f.bulk('s1'); assert.equal(f.grid.querySelectorAll('.is-selected').length, 1);
+    const clearBtn = document.querySelector<HTMLButtonElement>('.projects-bulkbar-clear')!;
+    assert.ok(clearBtn.classList.contains('close-btn'));
+    assert.ok(clearBtn.classList.contains('close-btn--sm'));
+    assert.equal(clearBtn.getAttribute('aria-label'), 'Clear selection');
+    assert.equal(clearBtn.textContent, '');
   } finally { f.cleanup(); }
 });
 

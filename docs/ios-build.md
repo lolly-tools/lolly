@@ -123,7 +123,7 @@ Icons are committed under `src-tauri/icons/` (including the `ios/` set) and in t
 pnpm run build:ios          # vite build, then tauri ios build
 ```
 
-The output is an `.ipa` under `src-tauri/gen/apple/build/`. The `vite build` step writes `dist/` first and embeds the content catalog there: a neutral seed from the `lolly-start` brand by default, or the selected profile's catalog with `LOLLY_EMBED_CATALOG=profile` (`shells/tauri-shared/vite-embed.mjs`). `tauri.conf.json` reads that folder as `frontendDist` (`../dist`).
+The output is an `.ipa` under `src-tauri/gen/apple/build/`. The `vite build` step writes `dist/` first and embeds the content catalog there: a neutral seed from the `lolly-demo` brand by default (with Lolly Starter bundled as a companion design system), or the selected profile's catalog with `LOLLY_EMBED_CATALOG=profile` (`shells/tauri-shared/vite-embed.mjs`). Every shipped mobile and desktop app uses `lolly-demo`. `tauri.conf.json` reads that folder as `frontendDist` (`../dist`).
 
 The Team ID is public build metadata. Set the approved team in `bundle.iOS.developmentTeam`, or with `APPLE_DEVELOPMENT_TEAM`, which takes precedence. Keep certificates, passwords and API private keys in local credential storage or the protected release environment, never in the source tree.
 

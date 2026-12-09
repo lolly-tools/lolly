@@ -65,3 +65,20 @@ test('Scan says it is part of QR Code and opens scan mode on the same source', (
   assert.deepEqual(Object.fromEntries(new URLSearchParams(opened[0]!.split('?')[1])), { mode: 'scan', source: 'paste', scanText: 'https://example.com' });
   off();
 });
+
+test('a tool that moved into a view opens the view and carries no values', () => {
+  const body = dom.window.document.querySelector('.sidebar-body') as HTMLElement;
+  const opened: string[] = [];
+  const off = mountRetiredToolNotice({
+    body, toolId: 'claim', name: 'Claim', successorName: 'Verify', view: { route: '#/verify' },
+    values: () => ({ creator: 'Ana', copyright: '© 2026 Ana' }),
+    open: (href) => opened.push(href),
+  });
+  const line = body.firstElementChild as HTMLElement;
+  assert.match(line.textContent ?? '', /Claim is now part of Verify\./);
+  const go = line.querySelector('button') as HTMLButtonElement;
+  assert.equal(go.textContent, 'Open Verify');
+  go.click();
+  assert.deepEqual(opened, ['#/verify']);
+  off();
+});

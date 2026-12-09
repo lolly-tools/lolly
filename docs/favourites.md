@@ -54,8 +54,6 @@ The **★ Favourites** pill under **View options → Filter** shows the starred 
 
 **One star, two lists.** The star on an **asset** ([Assets](/info/using.html#assets-your-library)) is a separate list: it pins that logo, image or colour to the top of every asset picker. Starring a tool never touches your pinned assets, and pinning an asset never adds a tool.
 
-**The other way back.** Once you have saved work in three different tools, a **Yours** row of chips above the grid leads with your favourites, then the tools you used most recently.
-
 <!--i:eti-images-->
 ## Gallery or Cover Flow
 

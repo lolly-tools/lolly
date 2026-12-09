@@ -36,9 +36,9 @@ test('debounce coalesces a burst into ONE render', async () => {
   let renders = 0;
   const p = createSinglePreviewer(fakeHost, { debounceMs: 10, render: async () => { renders++; return new dom.window.Blob(); } });
   const el = cell();
-  p.schedule('a', 'spatial-photo', { move: 1 }, el);
-  p.schedule('a', 'spatial-photo', { move: 2 }, el);
-  p.schedule('a', 'spatial-photo', { move: 3 }, el);
+  p.schedule('a', 'flythrough', { move: 1 }, el);
+  p.schedule('a', 'flythrough', { move: 2 }, el);
+  p.schedule('a', 'flythrough', { move: 3 }, el);
   await tick(40);
   assert.equal(renders, 1, 'three rapid schedules collapse to one render');
   assert.equal(el.querySelector('img.me-preview')?.getAttribute('src'), 'blob:mock/0');
@@ -62,10 +62,10 @@ test('renders never overlap - the chain serializes them', async () => {
 test('a fresh render swaps the <img> src and revokes the previous URL', async () => {
   const p = createSinglePreviewer(fakeHost, { debounceMs: 0, render: async () => new dom.window.Blob() });
   const el = cell();
-  p.schedule('a', 'spatial-photo', { move: 1 }, el);
+  p.schedule('a', 'flythrough', { move: 1 }, el);
   await tick(20);
   const first = el.querySelector('img.me-preview')!.getAttribute('src');
-  p.schedule('a', 'spatial-photo', { move: 2 }, el);
+  p.schedule('a', 'flythrough', { move: 2 }, el);
   await tick(20);
   const second = el.querySelector('img.me-preview')!.getAttribute('src');
   assert.notEqual(first, second, 'the src is replaced, not appended');
@@ -89,7 +89,7 @@ test('onReady fires once the still has loaded (retires the stored thumbnail)', a
   const p = createSinglePreviewer(fakeHost, { debounceMs: 0, render: async () => new dom.window.Blob() });
   const el = cell();
   let ready = 0;
-  p.schedule('a', 'spatial-photo', {}, el, () => { ready++; });
+  p.schedule('a', 'flythrough', {}, el, () => { ready++; });
   await tick(20);
   // jsdom doesn't fire <img> load for a blob: URL, so dispatch it to exercise the wiring.
   el.querySelector('img.me-preview')!.dispatchEvent(new dom.window.Event('load'));
@@ -101,7 +101,7 @@ test('lastUrl returns the current still URL (a live-cell freeze can fall back to
   const p = createSinglePreviewer(fakeHost, { debounceMs: 0, render: async () => new dom.window.Blob() });
   const el = cell();
   assert.equal(p.lastUrl('a'), null, 'no URL before the first render');
-  p.schedule('a', 'spatial-photo', {}, el);
+  p.schedule('a', 'flythrough', {}, el);
   await tick(20);
   assert.equal(p.lastUrl('a'), el.querySelector('img.me-preview')!.getAttribute('src'), 'lastUrl matches the on-screen still');
   p.dispose();
@@ -112,9 +112,9 @@ test('dispose cancels pending timers and revokes every outstanding URL', async (
   let renders = 0;
   const p = createSinglePreviewer(fakeHost, { debounceMs: 5, render: async () => { renders++; return new dom.window.Blob(); } });
   const el = cell();
-  p.schedule('a', 'spatial-photo', {}, el);   // will render
+  p.schedule('a', 'flythrough', {}, el);   // will render
   await tick(15);
-  p.schedule('a', 'spatial-photo', {}, el);   // queued, then cancelled by dispose
+  p.schedule('a', 'flythrough', {}, el);   // queued, then cancelled by dispose
   p.dispose();
   await tick(15);
   assert.equal(renders, 1, 'the debounced-but-undisposed render fired once; the post-dispose one did not');

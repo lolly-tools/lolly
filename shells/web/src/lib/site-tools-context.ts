@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
 import type { LoadedTool } from '../../../../engine/src/loader.ts';
-import type { InputModelItem } from '../../../../engine/src/inputs.ts';
+import type { InputModelItem, InputNoticeMap, InputValue } from '../../../../engine/src/inputs.ts';
 
 export interface SiteToolSource {
   tool: LoadedTool;
   host: HostV1;
   model(): InputModelItem[];
+  /** Update one declared input live in place on the mounted runtime. */
+  setInput?(id: string, value: InputValue): Promise<void> | void;
+  /** Read active input notices from the mounted runtime (`runtime.getNotices()`). */
+  notices?(): InputNoticeMap;
   /** The kind of communication the piece states, when it states one. */
   communication?(): string | undefined;
   slot(): string | undefined;

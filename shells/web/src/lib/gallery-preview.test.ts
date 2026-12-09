@@ -37,7 +37,7 @@ test('a curated cover leads without changing template order or losing its open t
 test('tools without a displayable export keep their icon card', () => {
   assert.deepEqual(galleryPreviewLooks({ id: 'record', formats: ['webm', 'mp4'] }), []);
   assert.deepEqual(galleryPreviewLooks({ id: 'deck-builder', formats: ['pptx'] }), []);
-  assert.deepEqual(galleryPreviewLooks({ id: 'spatial-photo', formats: ['png'], galleryArt: 'icon' }), []);
+  assert.deepEqual(galleryPreviewLooks({ id: 'flythrough', formats: ['png'], galleryArt: 'icon' }), []);
 });
 
 test('a tool with no still export that states render art draws a template as a PNG cover', () => {
@@ -46,7 +46,7 @@ test('a tool with no still export that states render art draws a template as a P
   assert.deepEqual(coverFormats(tool), ['png']);
   assert.deepEqual(tool.formats, ['webm', 'mp4'], 'the export list stays as it is');
   assert.deepEqual(coverFormats({ formats: ['svg', 'png'], galleryArt: 'render' }), ['svg', 'png'], 'a tool that exports a still draws in what it exports');
-  assert.deepEqual(galleryPreviewLooks({ id: 'spatial-photo', formats: ['png'], galleryArt: 'icon' }), []);
+  assert.deepEqual(galleryPreviewLooks({ id: 'flythrough', formats: ['png'], galleryArt: 'icon' }), []);
 });
 
 test('transparent template variants preserve their theme and exact open target', async () => {

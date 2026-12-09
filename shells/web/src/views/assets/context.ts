@@ -40,7 +40,7 @@ export interface CatCtx {
   remote?: ReturnType<typeof import('./remote.ts').remoteOps>;
   preview?: AssetPreviewOptions;
   detailsOpening?: boolean;
-  sourceSelection: string; sourcesOpen: boolean; sourceExpanded: Set<string>; sourceStatuses: CatalogSourceStatus[]; sourceCanManage: boolean; sourceDispose?: () => void; sourcePrefsKey?: string; sources: ReturnType<typeof sourcesOps>;
+  sourceSelection: string; sourcesOpen: boolean; sourcesToggled?: boolean; sourceExpanded: Set<string>; sourceStatuses: CatalogSourceStatus[]; sourceCanManage: boolean; sourceDispose?: () => void; sourcePrefsKey?: string; sources: ReturnType<typeof sourcesOps>;
 
   // ---- state (was: closure variables of mountCatalog) ----
   viewEl: HTMLElement;

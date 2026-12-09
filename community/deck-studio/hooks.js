@@ -85,7 +85,8 @@ async function readBrandTheme() {
       T.light = pick(['color.semantic.surface'], T.light);
       T.ink = pick(['color.semantic.text', 'color.semantic.primary'], T.ink);
       T.dark = T.ink;
-      T.onDark = pick(['color.semantic.on-primary', 'color.semantic.surface'], T.light);
+      var candOnDark = pick(['color.semantic.on-primary'], '');
+      T.onDark = (candOnDark && !bgIsDark(candOnDark)) ? candOnDark : ( !bgIsDark(T.light) ? T.light : '#ffffff' );
       T.green = T.accent;
       T.edge = pick(['color.semantic.edge'], T.ink);
       // Named brand hues; when absent, map directly to palette roles instead of blending (Plan 378 M6).

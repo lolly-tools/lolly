@@ -22,7 +22,8 @@ interface Seen { frames: number; widest: number; inFade: number; bare: number }
 
 /** Open Claim and wait until its sheet is mounted and its icon is drawn at its own size. */
 async function openClaim(page: Page): Promise<number> {
-  await page.goto(`${origin}/#/tool/claim`);
+  // A bare open of Claim goes to Verify now; an open that carries a value still runs the tool.
+  await page.goto(`${origin}/#/tool/claim?title=`);
   await page.waitForFunction((icon) => !!document.head.querySelector('style[data-lolly-scope]') && !!document.querySelector(icon), ICON, { timeout: 60_000 });
   if (await page.locator('.tmpl-chooser-panel').first().isVisible().catch(() => false)) await page.keyboard.press('Escape');
   await page.waitForTimeout(600);

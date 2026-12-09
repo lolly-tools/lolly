@@ -5,14 +5,15 @@
 //! re-serialized JSON value, so neither can become an argument of its own.
 
 use std::ffi::OsString;
+use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::Path;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::Value;
 
-use super::detect::{ClaudeFlags, CodexFlags, Plan, Runnable};
+use super::detect::{ClaudeFlags, CodexFlags, GeminiFlags, LocalEndpoint, Plan, Runnable};
 use super::process::{self, Ended, Limits};
 
 pub const MAX_PROMPT_BYTES: usize = 1024 * 1024;
@@ -131,6 +132,50 @@ pub fn codex_args(flags: &CodexFlags, schema_file: &Path, out_file: &Path) -> Ve
     args
 }
 
+const GEMINI_HEADLESS_INSTRUCTION: &str =
+    "Reply with one JSON object matching the output schema on standard input. Use no tools.";
+
+/// Gemini CLI: non-interactive headless prompt mode (`-p`), with the person's prompt
+/// and output schema delivered over stdin so user text never enters the argument array.
+pub fn gemini_args(flags: &GeminiFlags) -> Vec<OsString> {
+    let mut args = vec![OsString::from("-p"), OsString::from(GEMINI_HEADLESS_INSTRUCTION)];
+    if flags.output_format {
+        args.push("--output-format".into());
+        args.push("json".into());
+    }
+    args
+}
+
+pub fn gemini_stdin(prompt: &str, schema: &str) -> Vec<u8> {
+    format!("{prompt}\n\n<output_schema>\n{schema}\n</output_schema>\n").into_bytes()
+}
+
+/// Strictly validate that a local-model URL targets loopback HTTP with an explicit port.
+pub fn validate_loopback_url(raw: &str) -> Result<reqwest::Url, &'static str> {
+    let Ok(parsed) = reqwest::Url::parse(raw) else {
+        return Err("Invalid local model URL.");
+    };
+    if parsed.scheme() != "http" {
+        return Err("Local model requests must use plain loopback HTTP.");
+    }
+    if !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("Local model URLs cannot carry credentials.");
+    }
+    if parsed.port().unwrap_or(0) == 0 {
+        return Err("Local model URLs must specify an explicit port.");
+    }
+    let loopback = match parsed.host() {
+        Some(url::Host::Ipv4(ip)) => ip == Ipv4Addr::LOCALHOST,
+        Some(url::Host::Ipv6(ip)) => ip == Ipv6Addr::LOCALHOST,
+        Some(url::Host::Domain(domain)) => domain.eq_ignore_ascii_case("localhost"),
+        None => false,
+    };
+    if !loopback {
+        return Err("Local model requests are restricted to 127.0.0.1, ::1 or localhost.");
+    }
+    Ok(parsed)
+}
+
 /// Readable text from a CLI's output: control characters out, the last part kept
 /// (errors come last), at most `DETAIL_CHARS` characters.
 pub fn clean_detail(bytes: &[u8]) -> String {
@@ -185,6 +230,105 @@ pub fn parse_codex(last_message: &[u8]) -> Result<Value, (&'static str, String)>
     }
 }
 
+/// Extract a JSON object directly or from a fenced ```json ... ``` block.
+pub fn extract_json_object(text: &str) -> Option<Value> {
+    let trimmed = text.trim();
+    if let Ok(value) = serde_json::from_str::<Value>(trimmed) {
+        if value.is_object() {
+            return Some(value);
+        }
+    }
+    if let Some(fence_start) = trimmed.find("```") {
+        let after_ticks = &trimmed[fence_start + 3..];
+        let body_start = after_ticks.find('\n').map(|idx| idx + 1).unwrap_or(0);
+        let after_header = &after_ticks[body_start..];
+        if let Some(fence_end) = after_header.find("```") {
+            let candidate = after_header[..fence_end].trim();
+            if let Ok(value) = serde_json::from_str::<Value>(candidate) {
+                if value.is_object() {
+                    return Some(value);
+                }
+            }
+        }
+    }
+    if let (Some(first), Some(last)) = (trimmed.find('{'), trimmed.rfind('}')) {
+        if first < last {
+            if let Ok(value) = serde_json::from_str::<Value>(&trimmed[first..=last]) {
+                if value.is_object() {
+                    return Some(value);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Gemini CLI output: handles `--output-format json` (`{ "response": "...", "error": ... }`)
+/// as well as plain or fenced JSON object output.
+pub fn parse_gemini(stdout: &[u8]) -> Result<Value, (&'static str, String)> {
+    let text = String::from_utf8_lossy(stdout);
+    let envelope = serde_json::from_str::<Value>(text.trim()).ok().or_else(|| {
+        text.lines()
+            .rev()
+            .filter_map(|line| serde_json::from_str::<Value>(line.trim()).ok())
+            .find(Value::is_object)
+    });
+    if let Some(obj) = envelope {
+        if let Some(err) = obj.get("error") {
+            if !err.is_null() && err.as_bool() != Some(false) {
+                let words = err
+                    .get("message")
+                    .and_then(Value::as_str)
+                    .or_else(|| err.as_str())
+                    .unwrap_or("Gemini CLI reported an error.");
+                let detail = clean_detail(words.as_bytes());
+                return Err((classify(&detail), detail));
+            }
+        }
+        if let Some(response) = obj.get("response").and_then(Value::as_str) {
+            return extract_json_object(response)
+                .ok_or_else(|| ("bad-output", clean_detail(response.as_bytes())));
+        }
+        if obj.is_object() && obj.get("label").is_some() {
+            return Ok(obj);
+        }
+    }
+    extract_json_object(&text).ok_or_else(|| ("bad-output", clean_detail(stdout)))
+}
+
+/// Parse an Ollama (`/api/chat`) or OpenAI-compatible LM Studio (`/v1/chat/completions`) reply.
+pub fn parse_local_chat(body: &[u8]) -> Result<Value, (&'static str, String)> {
+    let Ok(envelope) = serde_json::from_slice::<Value>(body) else {
+        return Err(("bad-output", clean_detail(body)));
+    };
+    if let Some(err) = envelope.get("error") {
+        let words = err
+            .get("message")
+            .and_then(Value::as_str)
+            .or_else(|| err.as_str())
+            .unwrap_or("The local model server reported an error.");
+        let detail = clean_detail(words.as_bytes());
+        return Err(("failed", detail));
+    }
+    let content = envelope
+        .get("message")
+        .and_then(|m| m.get("content"))
+        .and_then(Value::as_str)
+        .or_else(|| {
+            envelope
+                .get("choices")
+                .and_then(Value::as_array)
+                .and_then(|c| c.first())
+                .and_then(|first| first.get("message"))
+                .and_then(|m| m.get("content"))
+                .and_then(Value::as_str)
+        });
+    match content {
+        Some(words) => extract_json_object(words).ok_or_else(|| ("bad-output", clean_detail(words.as_bytes()))),
+        None => Err(("bad-output", clean_detail(body))),
+    }
+}
+
 fn read_capped(path: &Path, cap: usize) -> Option<Vec<u8>> {
     let meta = std::fs::metadata(path).ok()?;
     if meta.len() as usize > cap {
@@ -205,20 +349,22 @@ pub fn execute(agent: &Runnable, prompt: String, schema: String, cancel: &Atomic
     };
     let schema_file = io.path().join("schema.json");
     let out_file = io.path().join("answer.json");
-    let args = match &agent.plan {
-        Plan::Claude(flags) => claude_args(flags, &schema),
+    let (args, stdin_bytes) = match &agent.plan {
+        Plan::Claude(flags) => (claude_args(flags, &schema), prompt.into_bytes()),
         Plan::Codex(flags) => {
             if std::fs::write(&schema_file, schema.as_bytes()).is_err() {
                 return Outcome::failed("spawn-failed", "Could not write the schema file.", started);
             }
-            codex_args(flags, &schema_file, &out_file)
+            (codex_args(flags, &schema_file, &out_file), prompt.into_bytes())
         }
+        Plan::Gemini(flags) => (gemini_args(flags), gemini_stdin(&prompt, &schema)),
+        Plan::Local(_) => return Outcome::failed("invalid-request", "Local endpoints run through execute_local.", started),
     };
     let mut cmd = process::command(&agent.exe, &agent.path_env);
     cmd.args(&args);
     cmd.current_dir(work.path());
     let limits = Limits { timeout: RUN_TIMEOUT, max_stdout: MAX_OUTPUT_BYTES, max_stderr: MAX_ERROR_BYTES };
-    let captured = match process::run(cmd, Some(prompt.into_bytes()), &limits, Some(cancel)) {
+    let captured = match process::run(cmd, Some(stdin_bytes), &limits, Some(cancel)) {
         Ok(captured) => captured,
         Err(error) => return Outcome::failed("spawn-failed", error.to_string(), started),
     };
@@ -230,6 +376,7 @@ pub fn execute(agent: &Runnable, prompt: String, schema: String, cancel: &Atomic
     };
     let parsed = match &agent.plan {
         Plan::Claude(_) => parse_claude(&captured.stdout),
+        Plan::Gemini(_) => parse_gemini(&captured.stdout),
         Plan::Codex(_) if code == Some(0) => match read_capped(&out_file, MAX_OUTPUT_BYTES) {
             Some(bytes) => parse_codex(&bytes),
             None => Err(("bad-output", clean_detail(&captured.stderr))),
@@ -240,6 +387,7 @@ pub fn execute(agent: &Runnable, prompt: String, schema: String, cancel: &Atomic
             let detail = clean_detail(&words);
             Err((classify(&detail), detail))
         }
+        Plan::Local(_) => Err(("failed", String::new())),
     };
     match parsed {
         Ok(output) => Outcome::done(output, started),
@@ -249,6 +397,118 @@ pub fn execute(agent: &Runnable, prompt: String, schema: String, cancel: &Atomic
             let detail = if words.is_empty() { detail } else { words };
             Outcome::failed(classify(&detail), detail, started)
         }
+        Err((reason, detail)) => Outcome::failed(reason, detail, started),
+    }
+}
+
+/// Execute a chat request against a strictly validated loopback model server (Ollama or LM Studio).
+pub async fn execute_local(
+    endpoint: &LocalEndpoint,
+    prompt: String,
+    schema: String,
+    cancel: &AtomicBool,
+    started: Instant,
+) -> Outcome {
+    let Ok(schema_value) = serde_json::from_str::<Value>(&schema) else {
+        return Outcome::failed("invalid-request", "The schema could not be parsed.", started);
+    };
+    let (raw_url, payload) = match endpoint {
+        LocalEndpoint::Ollama { port, model } => (
+            format!("http://127.0.0.1:{port}/api/chat"),
+            serde_json::json!({
+                "model": model,
+                "stream": false,
+                "format": schema_value,
+                "messages": [{ "role": "user", "content": prompt }],
+            }),
+        ),
+        LocalEndpoint::LmStudio { port, model } => (
+            format!("http://127.0.0.1:{port}/v1/chat/completions"),
+            serde_json::json!({
+                "model": model,
+                "stream": false,
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "lolly_agent_edits",
+                        "strict": true,
+                        "schema": schema_value,
+                    }
+                },
+                "messages": [{ "role": "user", "content": prompt }],
+            }),
+        ),
+    };
+    let url = match validate_loopback_url(&raw_url) {
+        Ok(valid) => valid,
+        Err(reason) => return Outcome::failed("invalid-request", reason, started),
+    };
+    let Ok(body_bytes) = serde_json::to_vec(&payload) else {
+        return Outcome::failed("invalid-request", "Could not encode local model request.", started);
+    };
+    let Ok(client) = reqwest::Client::builder()
+        .no_proxy()
+        .connect_timeout(Duration::from_secs(3))
+        .timeout(RUN_TIMEOUT)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+    else {
+        return Outcome::failed("spawn-failed", "Could not build loopback HTTP client.", started);
+    };
+
+    let request = client
+        .post(url)
+        .header(reqwest::header::CONTENT_TYPE, "application/json")
+        .body(body_bytes)
+        .send();
+
+    let mut task = tokio::spawn(request);
+    let mut response = loop {
+        if cancel.load(Ordering::SeqCst) {
+            task.abort();
+            return Outcome::failed("cancelled", "", started);
+        }
+        if task.is_finished() {
+            break match (&mut task).await {
+                Ok(Ok(resp)) => resp,
+                Ok(Err(err)) if err.is_timeout() => return Outcome::failed("timeout", "", started),
+                Ok(Err(err)) => return Outcome::failed("failed", err.to_string(), started),
+                Err(err) => return Outcome::failed("failed", err.to_string(), started),
+            };
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    };
+
+    let status = response.status();
+    let mut body = Vec::new();
+    loop {
+        if cancel.load(Ordering::SeqCst) {
+            return Outcome::failed("cancelled", "", started);
+        }
+        if started.elapsed() > RUN_TIMEOUT {
+            return Outcome::failed("timeout", "", started);
+        }
+        match tokio::time::timeout(Duration::from_millis(50), response.chunk()).await {
+            Err(_) => continue,
+            Ok(Ok(Some(chunk))) => {
+                if body.len() + chunk.len() > MAX_OUTPUT_BYTES {
+                    return Outcome::failed("too-large", "", started);
+                }
+                body.extend_from_slice(&chunk);
+            }
+            Ok(Ok(None)) => break,
+            Ok(Err(err)) if err.is_timeout() => return Outcome::failed("timeout", "", started),
+            Ok(Err(err)) => return Outcome::failed("failed", err.to_string(), started),
+        }
+    }
+
+    if !status.is_success() {
+        let detail = clean_detail(&body);
+        return Outcome::failed("failed", if detail.is_empty() { format!("HTTP {status}") } else { detail }, started);
+    }
+
+    match parse_local_chat(&body) {
+        Ok(output) => Outcome::done(output, started),
         Err((reason, detail)) => Outcome::failed(reason, detail, started),
     }
 }
@@ -327,6 +587,48 @@ mod tests {
         assert_eq!(parse_codex(b"{\"ok\":true}\n").unwrap()["ok"], true);
         assert_eq!(parse_codex(b"[1,2]").unwrap_err().0, "bad-output");
         assert_eq!(parse_codex(b"Sure! Here you go").unwrap_err().0, "bad-output");
+    }
+
+    #[test]
+    fn gemini_arguments_are_fixed_and_responses_parse_cleanly() {
+        let args = gemini_args(&GeminiFlags { output_format: true });
+        let text: Vec<String> = args.iter().map(|a| a.to_string_lossy().into_owned()).collect();
+        assert_eq!(text, ["-p", GEMINI_HEADLESS_INSTRUCTION, "--output-format", "json"]);
+        assert!(!text.iter().any(|a| a.contains("yolo") || a.contains("approval")));
+
+        let envelope = br#"{"response":"```json\n{\"label\":\"Updated\",\"patches\":[],\"operations\":[]}\n```","stats":{}}"#;
+        assert_eq!(parse_gemini(envelope).unwrap()["label"], "Updated");
+
+        let direct = br#"{"label":"Direct","patches":[],"operations":[]}"#;
+        assert_eq!(parse_gemini(direct).unwrap()["label"], "Direct");
+
+        let auth_err = br#"{"error":{"message":"401 Unauthorized: please sign in first"}}"#;
+        assert_eq!(parse_gemini(auth_err).unwrap_err().0, "not-signed-in");
+
+        assert_eq!(parse_gemini(b"not json").unwrap_err().0, "bad-output");
+    }
+
+    #[test]
+    fn loopback_urls_and_local_chat_envelopes_are_strictly_validated() {
+        assert!(validate_loopback_url("http://127.0.0.1:11434/api/chat").is_ok());
+        assert!(validate_loopback_url("http://localhost:1234/v1/chat/completions").is_ok());
+        assert!(validate_loopback_url("http://[::1]:11434/api/chat").is_ok());
+
+        assert!(validate_loopback_url("https://127.0.0.1:11434/api/chat").is_err());
+        assert!(validate_loopback_url("http://192.168.1.10:11434/api/chat").is_err());
+        assert!(validate_loopback_url("http://0.0.0.0:11434/api/chat").is_err());
+        assert!(validate_loopback_url("http://example.com:11434/api/chat").is_err());
+        assert!(validate_loopback_url("http://user:pass@127.0.0.1:11434/api/chat").is_err());
+        assert!(validate_loopback_url("http://127.0.0.1/api/chat").is_err());
+
+        let ollama_ok = br#"{"model":"llama3","message":{"role":"assistant","content":"{\"label\":\"Local\",\"patches\":[],\"operations\":[]}"},"done":true}"#;
+        assert_eq!(parse_local_chat(ollama_ok).unwrap()["label"], "Local");
+
+        let lm_ok = br#"{"choices":[{"message":{"role":"assistant","content":"```json\n{\"label\":\"Studio\",\"patches\":[],\"operations\":[]}\n```"}}]}"#;
+        assert_eq!(parse_local_chat(lm_ok).unwrap()["label"], "Studio");
+
+        let err_reply = br#"{"error":{"message":"model not loaded"}}"#;
+        assert_eq!(parse_local_chat(err_reply).unwrap_err().0, "failed");
     }
 
     #[test]

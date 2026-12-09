@@ -10,12 +10,19 @@
 
 import type { DesignInspectionV1, DesignLayerInspectionV1 } from '@lolly-tools/core/design-v1';
 import { renderedFontRuns } from '../bridge/font-coverage.ts';
+import { auditDisplayType } from './design-type-audit.ts';
+import type { DisplayTypeEvidence, DisplayTypeLayer, MountedOutlineResolver, MountedPixelReader } from './design-type-audit.ts';
+
+export type { MountedOutlineResolver, MountedPixelReader } from './design-type-audit.ts';
 
 export type MountedDesignFindingId =
   | 'design.text.overflow'
   | 'design.text.contrast-low'
   | 'design.text.contrast-review'
-  | 'design.font.unembeddable';
+  | 'design.font.unembeddable'
+  | 'design.type.ink-misaligned'
+  | 'design.type.pair-gap'
+  | 'design.type.small-size';
 
 export interface MountedDesignFinding {
   id: MountedDesignFindingId;
@@ -29,6 +36,13 @@ export interface MountedDesignFinding {
     ratio?: string;
     minimum?: string;
     family?: string;
+    /** The second layer of a display type finding about two layers. */
+    other?: DisplayTypeEvidence['other'];
+    edge?: DisplayTypeEvidence['edge'];
+    px?: string;
+    pair?: string;
+    spacing?: DisplayTypeEvidence['spacing'];
+    stroke?: string;
   };
   /** Stable English fallback for non-translating consumers and diagnostics. */
   message: string;
@@ -41,6 +55,12 @@ export interface MountedDesignAudit {
     overflow: number;
     contrast: number;
     fonts: number;
+    /** Display-size layers whose ink was measured against the others. */
+    inkAlignment: number;
+    /** Lines of display type whose letter gaps were compared. */
+    pairGaps: number;
+    /** 1 when the title was read at thumbnail size. */
+    smallSize: number;
   };
   manualContrastReview: number;
 }
@@ -65,6 +85,13 @@ export interface MountedDesignAuditOptions {
    * cover the run, the bundled fallback fonts included; absent means font readiness
    * is left unchecked. */
   resolveFont?: MountedFontResolver;
+  /** Glyph outlines of a rendered line, as an export draws them. Absent, the two
+   * outline checks (ink alignment and pair gaps) are skipped. */
+  outlineText?: MountedOutlineResolver;
+  /** A picture of the painted canvas. Absent, the small-size check is skipped. */
+  readPixels?: MountedPixelReader;
+  /** Test seam for the display type checks; the default reads the browser's line boxes. */
+  linesOf?: Parameters<typeof auditDisplayType>[2]['linesOf'];
   /** Test seam; the default is the browser's computed cascade. */
   styleOf?: (element: Element) => CSSStyleDeclaration;
   /** Obsolete audits stop between bounded batches and never publish partial findings. */
@@ -303,7 +330,9 @@ export async function auditMountedDesign(
     }
   };
   const findings: MountedDesignFinding[] = [];
-  const checked = { overflow: 0, contrast: 0, fonts: 0 };
+  const checked = { overflow: 0, contrast: 0, fonts: 0, inkAlignment: 0, pairGaps: 0, smallSize: 0 };
+  const typeLayers: DisplayTypeLayer[] = [];
+  const layerById = new Map<string, DesignLayerInspectionV1>();
   let manualContrastReview = 0;
   const elements = new Map<string, HTMLElement>();
   for (const element of canvas.querySelectorAll<HTMLElement>('.lolly-box[data-box-id]')) {
@@ -336,6 +365,8 @@ export async function auditMountedDesign(
     const text = box?.querySelector<HTMLElement>('.lolly-box-text');
     if (!box || !text) continue; // transient/not painted: do not manufacture a finding
     const name = labelOf(layer);
+    typeLayers.push({ id: layer.id, name, box, text, rotated: layer.bounds.rotation !== 0 });
+    layerById.set(layer.id, layer);
 
     if (box.clientWidth > 0 && box.clientHeight > 0) {
       checked.overflow++;
@@ -457,6 +488,34 @@ export async function auditMountedDesign(
       }));
     }
     checked.fonts = checkedLayers.size;
+  }
+
+  if (options.outlineText || options.readPixels) {
+    try {
+      const type = await auditDisplayType(canvas, typeLayers, {
+        ...(options.outlineText ? { outlineText: options.outlineText } : {}),
+        ...(options.readPixels ? { readPixels: options.readPixels } : {}),
+        ...(options.linesOf ? { linesOf: options.linesOf } : {}),
+        styleOf,
+        checkpoint,
+      });
+      Object.assign(checked, type.checked);
+      for (const finding of type.findings) {
+        const layer = layerById.get(finding.layerId);
+        if (!layer) continue;
+        findings.push({
+          id: finding.id,
+          severity: finding.severity,
+          path: pathOf(layer, finding.field),
+          evidence: finding.evidence,
+          message: finding.message,
+          layerId: finding.layerId,
+        });
+      }
+    } catch (error) {
+      // Advice only: a failure here must not lose the findings above.
+      if ((error as Error).name === 'AbortError') throw error;
+    }
   }
 
   current();

@@ -3,6 +3,7 @@ import './kit-panel.css';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
 import { fetchTemplateFile } from '../lib/template-source.ts';
+import { helpTip } from '../components/help-tip.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { escape as escapeHtml } from '../utils.ts';
@@ -71,15 +72,16 @@ export function mountKitPanel<R extends KitRow>(
       ? ['kitField', 'kitOverride', 'kitLink'].find(key => focused.dataset[key]) : undefined;
     const focusValue = focusKey && focused instanceof HTMLInputElement ? focused.dataset[focusKey] : undefined;
     const scrollTop = panel.scrollTop;
-    panel.innerHTML = `<div class="kit-heading"><div><h2>${escapeHtml(kit.definition.name)}</h2><p>${t('One brief for your poster, social card and QR code. Outputs follow the active brand.')}</p></div>
+    const tip = helpTip(
+      `${t('One brief for your poster, social card and QR code. Outputs follow the active brand.')} ${t('Dates are printed exactly as entered. Text shrinks to fit; preview before printing. Editing a linked field in the grid unlinks that field.')} ${isTauriShell() ? t('Save kit keeps the editable brief on this device. Share the downloaded files.') : t('Save kit keeps the editable brief in this browser. Share the downloaded files.')}`,
+    );
+    panel.innerHTML = `<div class="kit-heading"><div class="kit-title-wrap help-tip-host"><div class="pro-heading-row"><h2>${escapeHtml(kit.definition.name)}</h2>${tip.button}</div>${tip.pop}</div>
       <button type="button" class="btn btn--ghost btn--sm" data-kit-action="save">${t('Save kit…')}</button></div>
       <div class="kit-fields">${kit.definition.fields.map(f => {
         const value = kit.brief[f.id];
         if (f.type === 'asset') return `<div class="kit-field"><span>${escapeHtml(t(f.label))}</span><button type="button" class="btn btn--ghost" data-kit-logo="${f.id}" ${frozen ? 'disabled' : ''}>${value ? t('Change logo…') : t('Choose logo…')}</button>${value ? `<button type="button" class="btn btn--ghost btn--sm" data-kit-clear="${f.id}">${t('Remove logo')}</button>` : ''}</div>`;
         return `<label class="kit-field">${escapeHtml(t(f.label))}<input class="field-input" data-kit-field="${f.id}" type="${f.type === 'url' ? 'url' : 'text'}" value="${escapeHtml(typeof value === 'string' ? value : '')}" ${f.required ? 'required' : ''} ${frozen ? 'disabled' : ''}></label>`;
       }).join('')}</div>
-      <p class="kit-hint">${t('Dates are printed exactly as entered. Text shrinks to fit; preview before printing. Editing a linked field in the grid unlinks that field.')}</p>
-      <p class="kit-hint">${isTauriShell() ? t('Save kit keeps the editable brief on this device. Share the downloaded files.') : t('Save kit keeps the editable brief in this browser. Share the downloaded files.')}</p>
       <div class="kit-actions"><button type="button" class="btn btn--primary" data-kit-action="preview" ${frozen || messages.length ? 'disabled' : ''}>${busy ? t('Preparing previews…') : t('Preview all')}</button><button type="button" class="btn btn--ghost" data-kit-action="rows">${t('Show or hide batch rows')}</button></div>
       <p role="status" class="kit-status">${messages.map(escapeHtml).join(' ')} ${previews.size ? (fresh ? t('Previews are up to date.') : t('Details changed. Refresh the previews.')) : ''}</p>
       <div class="kit-outputs">${kit.definition.outputs.map(o => {

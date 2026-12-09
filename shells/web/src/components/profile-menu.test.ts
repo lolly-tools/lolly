@@ -98,15 +98,39 @@ test('click opens the menu with the consolidated rows', async () => {
   assert.equal(menu(), null, 'detach removes the popover');
 });
 
-// Plan 320 J11: in a workspace that locks its design system there is nothing to set up.
-test('Design System Setup is offered unless the design system is locked', async () => {
+// Plan 320 J11: Design System Setup lives inside the Design system submenu, and is omitted when locked.
+test('Design System Setup is offered inside the Design system submenu unless locked', async () => {
   for (const locked of [false, true]) {
-    const lockHost = { ...host, tokens: { isLocked: async () => locked } } as unknown as Parameters<typeof attachProfileMenu>[1];
+    const lockHost = {
+      ...host,
+      tokens: { isLocked: async () => locked },
+      designSystems: {
+        list: async () => [{ id: 'one', label: 'First system' }],
+        visible: async () => [{ id: 'one', label: 'First system' }],
+        activeId: async () => 'one',
+      },
+    } as unknown as Parameters<typeof attachProfileMenu>[1];
     const detach = attachProfileMenu(trigger(), lockHost);
-    trigger().dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
-    await tick(); await tick();
-    assert.equal(!!menu()!.querySelector('[data-act="brand"]'), !locked, locked ? 'hidden when locked' : 'offered when editable');
-    detach();
+    try {
+      trigger().dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+      await tick(); await tick();
+      assert.equal(menu()!.querySelector('[data-act="brand"]'), null, 'no top-level Design System Setup row');
+      menu()!.querySelector<HTMLButtonElement>('[data-act="design-system"]')!.click();
+      await tick(); await tick();
+      const child = document.querySelector<HTMLElement>('.design-system-menu')!;
+      assert.ok(child, 'design-system submenu opened');
+      const brandLink = child.querySelector<HTMLAnchorElement>('[data-act="brand"]');
+      assert.equal(!!brandLink, !locked, locked ? 'hidden when locked' : 'offered inside submenu when editable');
+      if (brandLink) {
+        assert.equal(brandLink.getAttribute('href'), '#/start');
+        brandLink.addEventListener('click', e => e.preventDefault());
+        brandLink.click();
+        assert.equal(document.querySelector('.design-system-menu'), null, 'clicking Design System Setup closes submenu');
+        assert.equal(menu(), null, 'clicking Design System Setup closes parent profile menu');
+      }
+    } finally {
+      detach();
+    }
   }
 });
 

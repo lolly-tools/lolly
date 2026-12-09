@@ -206,7 +206,7 @@ export async function mountConvert(viewEl: HTMLElement, host: HostV1, params = '
         <p>${t('Drop a file to get started, or a batch of images.')}</p>
         <button type="button" class="btn" data-pick>${t('Choose files…')}</button>
         <small>${t('Images, fonts, video, documents & data · up to 20 files · 128 MB per file')}</small>
-        <input type="file" hidden multiple data-file accept=".ttf,.otf,.woff,.woff2,.svg,.svgz,image/*,video/*,.mp4,.mov,.mkv,.webm,.pdf,.pptx,.docx,.xlsx,.csv,.tsv,.json">
+        <input type="file" hidden multiple data-file accept=".ttf,.otf,.woff,.woff2,.svg,.svgz,image/*,.heic,.heif,.tif,.tiff,video/*,.mp4,.mov,.mkv,.webm,.pdf,.pptx,.docx,.xlsx,.csv,.tsv,.json">
       </div>
       <div class="convert-result" data-result hidden></div>
       <section class="convert-result convert-history" data-history aria-label="${t('Recent file operations')}"></section>
@@ -274,7 +274,9 @@ export async function mountConvert(viewEl: HTMLElement, host: HostV1, params = '
         }
         if (files.length > 1 && !['raster', 'svg', 'svgz'].includes(kind)) throw new Error('Batch conversion currently supports images. Choose one font, video, document or data file at a time.');
         const legalFonts = fontConversionTargets(bytes);
-        const targets = (await targetsForSource(kind, bytes)).filter(target => target.id !== kind && (!['ttf', 'otf', 'woff'].includes(kind) || legalFonts.includes(target.id as 'ttf' | 'otf' | 'woff')));
+        // A font keeps its own format as a target where it can be subset: a smaller TTF is still a TTF.
+        const isFont = ['ttf', 'otf', 'woff'].includes(kind);
+        const targets = (await targetsForSource(kind, bytes)).filter(target => isFont ? legalFonts.includes(target.id as 'ttf' | 'otf' | 'woff') && (target.id !== kind || !!host.fonts) : target.id !== kind);
         if (!targets.length) throw new Error(`No on-device conversion is available for ${file.name} yet. The original has not been changed.`);
         sources.push({ bytes, file, kind, targets });
       }

@@ -105,7 +105,7 @@ export function remoteOps(cat: CatCtx) {
     if (!filters() || !confirmed()) return '';
     const { page, loading, error } = browser;
     const status = loading ? t('Loading shared assets…') : error ? t(error.message)
-      : page ? browser.mode === 'live' ? t('Live results are a limited candidate set. Use indexed browse for exact filters and counts.')
+      : page ? browser.mode === 'live' ? t('Live source matches')
         : t('{shown} records on this page · {total} indexed matches', { shown: browser.refs.length, total: page.total.toLocaleString() })
       : t('Shared assets');
     const partial = page && page.complete !== true ? `<p class="cat-remote-note">${t('The source listing may be incomplete. Counts describe indexed records, not the entire upstream library.')}</p>` : '';
@@ -116,23 +116,21 @@ export function remoteOps(cat: CatCtx) {
     const liveAllowed = !unsupportedQuery() && !!cat.query && cat.typeFilter === 'all' && !tag && !filters()?.taxonomyKind;
     return `<section class="cat-remote" data-shared-library aria-label="${t('Shared library')}" aria-busy="${loading}">
       <h2>${t('Shared library')}</h2>
-      <p data-shared-query>${browser.mode === 'live' ? t('Search mode: live sources') : t('Search mode: indexed library')}${cat.query ? ` · ${esc(t('Search'))}: ${esc(cat.query)}` : ''}</p>
-      ${browser.mode === 'indexed' ? `<p class="cat-remote-note">${t('Use the search bar to find names, descriptions, tags, organisation fields and saved text in the shared catalog.')}</p>` : ''}
-      <div class="cat-remote-controls"><label>${t('Type')} <select class="field-input" data-shared-type>${['all', ...Object.keys(TYPE_FILTER_TYPES)].map(type => `<option value="${type}"${type === cat.typeFilter ? ' selected' : ''}>${t(({ all: 'All types', image: 'Images', vector: 'Vectors', motion: 'Motion', '3d': '3D', lut: 'LUTs', audio: 'Audio', text: 'Text and data', font: 'Fonts' } as Record<string, string>)[type]!)}</option>`).join('')}</select></label><label>${t('Tag')} <select class="field-input" data-shared-tag><option value="">${t('All tags')}</option>${[...tags].map(([name, count]) => `<option value="${esc(name)}"${name === tag ? ' selected' : ''}>${esc(name)} (${count})</option>`).join('')}</select></label>
+      ${cat.query ? `<p class="cat-remote-note" data-shared-query>${esc(t('Search'))}: ${esc(cat.query)}${browser.mode === 'live' ? ` · ${t('live sources')}` : ''}</p>` : ''}
+      <div class="cat-remote-controls">${tags.size ? `<label>${t('Tag')} <select class="field-input" data-shared-tag><option value="">${t('All tags')}</option>${[...tags].map(([name, count]) => `<option value="${esc(name)}"${name === tag ? ' selected' : ''}>${esc(name)} (${count})</option>`).join('')}</select></label>` : ''}
       ${cat.query ? `<button type="button" class="btn btn--ghost" data-shared-action="clear-search">${t('Clear shared search')}</button>` : ''}
       <button type="button" class="btn btn--ghost" data-shared-action="refresh">${t('Refresh')}</button>
       <button type="button" class="btn btn--ghost" data-shared-action="live"${liveAllowed && !loading ? '' : ' disabled'} title="${t('Live search supports text and source only. Indexed browse supports exact filters.')}">${t('Search live sources')}</button>
       ${browser.mode === 'live' ? `<button type="button" class="btn" data-shared-action="refresh">${t('Indexed browse')}</button>` : ''}</div>
       <p role="${error ? 'alert' : 'status'}">${esc(status)}</p>
-      ${page?.facets.truncated && Object.values(page.facets.truncated).some(Boolean) ? `<p class="cat-remote-note">${t('Only the most frequent filter values are listed.')}</p>` : ''}
       ${error ? `<button type="button" class="btn" data-shared-action="refresh">${t('Retry')}</button>` : ''}
-      ${!loading && page ? `<div class="cat-grid">${assetListHead()}${browser.refs.filter(ref => !cat.hiddenSet.has(ref.id)).map(cat.thumbs.assetTile).join('')}</div>
+      ${!loading && page ? `<div class="cat-grid">${assetListHead(cat.catSort, cat.catSortRev)}${browser.refs.filter(ref => !cat.hiddenSet.has(ref.id)).map(cat.thumbs.assetTile).join('')}</div>
       ${browser.refs.length === 0 ? `<p>${t(page.complete === true ? 'No indexed assets match these filters.' : 'No results are available in the current listing.')}</p>` : ''}
       <div class="cat-remote-controls" aria-label="${t('Shared asset pages')}"><button type="button" class="btn" data-shared-action="previous"${browser.index > 0 && browser.mode === 'indexed' ? '' : ' disabled'}>${t('Previous page')}</button><span>${t('Page {page}', { page: browser.index + 1 })}</span><button type="button" class="btn" data-shared-action="next"${page.nextCursor ? '' : ' disabled'}>${t('Next page')}</button></div>` : ''}
       ${browser.refs.some(ref => cat.selected.has(ref.id) && cat.assetById.get(ref.id)?.version !== ref.version) ? `<p class="cat-remote-note">${t('A selected asset has changed. Clear and select it again to use the latest listing.')}</p>` : ''}
       ${[...cat.selected].some(id => shared(cat.assetById.get(id)) && !browser.refs.some(ref => ref.id === id)) ? `<p class="cat-remote-note">${t('Your selection includes assets on other pages. Clear the selection before choosing a different batch.')}</p>` : ''}
       ${/* The library's notes follow its records, so a phone shows the records first. */ ''}
-      ${partial}${notes}<p class="cat-remote-note">${t('Shared assets are ordered by name. Previews do not establish original availability. File access is checked when opened.')}</p>
+      ${partial}${notes}
     </section>`;
   };
   // Every paint of the section goes through here, so a later load knows what is on screen.
@@ -144,10 +142,6 @@ export function remoteOps(cat: CatCtx) {
   };
   const change = (event: Event) => {
     const target = event.target as HTMLSelectElement;
-    if (target.matches('[data-shared-type]')) {
-      if (target.value === 'all' || Object.hasOwn(TYPE_FILTER_TYPES, target.value)) cat.typeFilter = target.value as typeof cat.typeFilter;
-      updateRouteParams({ type: cat.typeFilter }); signature = ''; sync(); paint(); return;
-    }
     if (!target.matches('[data-shared-tag]')) return;
     tag = target.value; updateRouteParams({ tag: tag || null }); signature = ''; sync(); paint();
   };

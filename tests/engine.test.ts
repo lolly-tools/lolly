@@ -145,6 +145,23 @@ test('url-mode: profile is a reserved export param', () => {
   assert.equal(new URLSearchParams(qs).get('profile'), 'fogra51');
 });
 
+test('url-mode: _finish round-trips a finish plate request, never an input', () => {
+  const on = parseUrlState('heading=Hi&_finish=foil:dark:50', SAMPLE_MANIFEST);
+  assert.deepEqual(on.finish, { kind: 'foil', from: 'dark', threshold: 50 });
+  assert.equal((on.values as Record<string, unknown>)._finish, undefined);
+  // Absent, empty or unreadable is no finish: a typo never writes a plate.
+  for (const q of ['heading=Hi', 'heading=Hi&_finish=', 'heading=Hi&_finish=1', 'heading=Hi&_finish=gold', 'heading=Hi&_finish=foil:colour']) {
+    assert.equal(parseUrlState(q, SAMPLE_MANIFEST).finish, null, q);
+  }
+  const get = (opts: Parameters<typeof serializeUrlState>[1]) => new URLSearchParams(serializeUrlState([], opts)).get('_finish');
+  assert.equal(get({ finish: on.finish }), 'foil:dark:50');
+  assert.equal(get({ finish: 'SPOT-UV:colour:20:#FF8800' }), 'spot-uv:colour:20:ff8800');
+  assert.equal(get({ finish: { kind: 'emboss', from: 'whole', threshold: 12 } }), 'emboss');
+  // The default writes nothing, so every existing link keeps its bytes.
+  assert.equal(serializeUrlState([], { finish: null }), '');
+  assert.equal(serializeUrlState([], { finish: 'nonsense' }), '');
+});
+
 test('url-mode: _spots=process is an opt-in export choice, never an input', () => {
   const on = parseUrlState('heading=Hi&_spots=process', SAMPLE_MANIFEST);
   assert.equal(on.spots, 'process');
@@ -241,6 +258,8 @@ test('url-mode: RESERVED set matches the documented reserved-param list', () => 
     '_madewith',
     // Print declared spot inks as their process builds in the CMYK formats: `_spots=process`.
     '_spots',
+    // A finish plate for the Print PDF, worked out from the artwork: `_finish=foil:dark:50`.
+    '_finish',
     // The partner kit a piece carries as a guest (plans/82 M8): `_kit=<id>@<revision>`.
     '_kit',
     // Draw EMF text as vector outlines: `_text=outline`.

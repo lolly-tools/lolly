@@ -72,7 +72,7 @@ Read the references needed for the chosen tool and surface:
 | A purpose rather than a tool: you know what the piece has to do, not what draws the piece | `lolly_resolve_intent` (MCP) or `lolly intent <file>` (CLI) - see [Starting from a purpose](#starting-from-a-purpose) |
 | An editable link a human will keep tweaking | `lolly_build_url` (MCP) or `--share` (CLI) |
 | Renders inside a GitHub workflow | The render action (`args-json`, `rows`) |
-| Durable async jobs, batching, idempotent retries | The lolly-work API |
+| Durable async jobs, batching, idempotent retries, or an organisation's own policy and design system | A lolly-work instance: its API, or its MCP endpoint at `/api/v1/mcp` with a service token - see `reference/surfaces.md` |
 | A diagram: org chart, flowchart, layers, timeline, roadmap, cycle or matrix | `lolly run diagram-builder` (CLI) or `lolly_render` (MCP), never the public render route - see `reference/diagrams.md` |
 | A file transform (strip metadata, compress, redact) | `lolly_transform` / `lolly_redact` (MCP) or the utility on the CLI |
 | Renovating an old deck into the design system | `lolly_rebrand` (MCP) or `lolly rebrand plan\|compile\|inspect` (CLI) - see `reference/rebrand.md` |

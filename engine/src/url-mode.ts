@@ -61,6 +61,11 @@
  *                  declared finish (foil, emboss, varnish, die) is not an ink and
  *                  keeps its own plate. Absent, or any other value, keeps the spot
  *                  plates. Read into `spots`.
+ *   - `_finish` - a finish plate for the Print PDF, worked out from the rendered
+ *                  artwork: `<kind>[:<from>[:<threshold>[:<hex>]]]`, for example
+ *                  `_finish=foil:dark:50`. The artwork prints unchanged and the
+ *                  plate overprints. Absent, or a value that does not read, writes
+ *                  no plate. The grammar is in `artwork-finish.ts`. Read into `finish`.
  *   - `_comm` - the communication kind stated by this piece, an opaque id from
  *                  the design system. Kept in share links; absent means no kind.
  *   - `member` - the brand member stated by this piece (plan 391), an id from
@@ -282,6 +287,8 @@ import type { PrintMarksFlags } from './print-marks.ts';
 import type { AssetRef } from './bridge/host-v1.ts';
 import type { PartnerKitAttachmentV1 } from '@lolly-tools/core/partner-kit-v1';
 import { readPartnerKitAttachment } from './partner-kit-attachment.ts';
+import { parseArtworkFinish, serializeArtworkFinish } from './artwork-finish.ts';
+import type { ArtworkFinish } from './artwork-finish.ts';
 
 /** Content Credentials toggle parsed from the `c2pa` param. */
 export interface C2paSetting {
@@ -468,6 +475,9 @@ export interface UrlState {
    *  writes each ink as its process build; null ⇒ absent or any other value, which
    *  keeps the named spot plates. */
   spots?: SpotsSetting | null;
+  /** A finish plate for the Print PDF, worked out from the artwork (the `_finish`
+   *  param). null ⇒ absent or unreadable, which writes no plate. */
+  finish?: ArtworkFinish | null;
   /** The partner kit attached (the `_kit` param): the kit asset's id and the revision.
    *  null ⇒ absent or unreadable. Which kits a caller is served is not something
    *  url-mode can know, so a kit it is not served is the caller's to leave out. */
@@ -556,6 +566,9 @@ export interface SerializeUrlOpts {
   /** How the CMYK formats print spot inks (the `_spots` param). Only `process`
    *  writes the param; anything else keeps the default and writes nothing. */
   spots?: SpotsSetting | string | null;
+  /** A finish plate for the Print PDF (the `_finish` param), written when it reads
+   *  as a finish. A string is parsed first, so a bad one writes nothing. */
+  finish?: ArtworkFinish | string | null;
   /** The partner kit attached (the `_kit` param), written when it reads as an attachment. */
   partnerKit?: PartnerKitAttachmentV1 | null;
   /** The communication kind stated by this piece (`_comm`). */
@@ -579,7 +592,7 @@ export interface SerializeUrlOpts {
 // Param names that are NOT tool inputs (export/render controls). Exported so the
 // engine contract test can assert it stays in lock-step with the documented list
 // (the header comment above + docs/url-mode.md) and nothing drifts silently.
-export const RESERVED = new Set(['open', 'format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_text', '_kit', '_comm', 'member']);
+export const RESERVED = new Set(['open', 'format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_finish', '_text', '_kit', '_comm', 'member']);
 // NOTE on the presentation-mode kiosk flag: it was the unreserved `loop` until
 // 2026-08-28 (plan 171 executed the rename inside the id-break window). `loop` is a
 // live *input* id in several tools (deck-builder, 3d, flythrough, digi-ad,
@@ -911,6 +924,8 @@ export function parseUrlState(searchParams: string | URLSearchParams, manifest: 
     madeWith: parseMeta(params.get('_madewith')),
     // How the CMYK formats print spot inks (see header). Opt-in: only `process` counts.
     spots: parseSpots(params.get('_spots')),
+    // A finish plate from the artwork (see header). Opt-in: an unreadable value is no finish.
+    finish: parseArtworkFinish(params.get('_finish')),
     // The partner kit attached (see header). An id and a whole revision, else absent.
     partnerKit: parsePartnerKitParam(params.get('_kit')),
     communication: readCommunication(params.get('_comm')),
@@ -999,6 +1014,9 @@ export function serializeUrlState(model: UrlSerializableInput[], opts: Serialize
   if (opts.madeWith === false) params.set('_madewith', '0');
   // Opt-in, off by default: only the request to print spot inks in process travels.
   if (parseSpots(opts.spots ?? null)) params.set('_spots', 'process');
+  // Opt-in as well: a finish travels in its shortest form, and no finish writes nothing.
+  const finish = serializeArtworkFinish(typeof opts.finish === 'string' ? parseArtworkFinish(opts.finish) : opts.finish);
+  if (finish) params.set('_finish', finish);
   const communication = readCommunication(opts.communication);
   if (communication) params.set('_comm', communication);
   const member = readMember(opts.member);

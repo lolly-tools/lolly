@@ -1,0 +1,204 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * lib/logo-backdrop.ts: WCAG relative luminance, CSS color and gradient parsing,
+ * Porter-Duff top-down alpha compositing, [0.42, 0.58] hysteresis, image pixel
+ * thumbnail sampling (including tainted cross-origin safety and pointer-events:none
+ * nested card images), and topbar exclusion.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import {
+  HYSTERESIS_DARK_BELOW,
+  HYSTERESIS_LIGHT_ABOVE,
+  compositeLayers,
+  nextSurfaceLook,
+  parseCssColor,
+  parseGradientColor,
+  relativeLuminance,
+  sampleBackdropLuminance,
+  sampleImageElementAtPoint,
+} from './logo-backdrop.ts';
+
+function rectOf(left: number, top: number, width: number, height: number): DOMRect {
+  return {
+    x: left,
+    y: top,
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    toJSON() { return {}; },
+  };
+}
+
+test('relativeLuminance matches WCAG sRGB endpoints and dark-slate vs white surfaces', () => {
+  assert.equal(relativeLuminance(0, 0, 0), 0);
+  assert.ok(Math.abs(relativeLuminance(255, 255, 255) - 1) < 1e-6);
+  // #111827 (slate-900) is well below the 0.42 dark threshold.
+  assert.ok(relativeLuminance(0x11, 0x18, 0x27) < 0.03);
+  // #f8fafc (slate-50) is well above the 0.58 light threshold.
+  assert.ok(relativeLuminance(0xf8, 0xfa, 0xfc) > 0.92);
+});
+
+test('parseCssColor handles hex, rgb/rgba, hsl, oklch, oklab, color(srgb) and gradients', () => {
+  assert.equal(parseCssColor('transparent'), null);
+  assert.equal(parseCssColor('rgba(0, 0, 0, 0)'), null);
+  assert.deepEqual(parseCssColor('#112233'), { r: 0x11, g: 0x22, b: 0x33, a: 1 });
+  assert.deepEqual(parseCssColor('#fff'), { r: 255, g: 255, b: 255, a: 1 });
+  assert.deepEqual(parseCssColor('rgb(17 24 39 / 50%)'), { r: 17, g: 24, b: 39, a: 0.5 });
+  assert.deepEqual(parseCssColor('hsl(0 0% 100%)'), { r: 255, g: 255, b: 255, a: 1 });
+
+  const oklchDark = parseCssColor('oklch(0.18 0.02 250)');
+  assert.ok(oklchDark && relativeLuminance(oklchDark.r, oklchDark.g, oklchDark.b) < 0.05);
+
+  const oklchLight = parseCssColor('oklch(96% 0.01 120 / 0.8)');
+  assert.ok(oklchLight && relativeLuminance(oklchLight.r, oklchLight.g, oklchLight.b) > 0.85);
+  assert.ok(Math.abs((oklchLight?.a ?? 0) - 0.8) < 1e-6);
+
+  const srgb = parseCssColor('color(srgb 0.1 0.1 0.12 / 1)');
+  assert.ok(srgb && relativeLuminance(srgb.r, srgb.g, srgb.b) < 0.02);
+
+  const darkGrad = parseGradientColor('linear-gradient(180deg, #0b1220 0%, #111827 100%)');
+  assert.ok(darkGrad && relativeLuminance(darkGrad.r, darkGrad.g, darkGrad.b) < 0.03);
+});
+
+test('compositeLayers alpha-blends translucent overlays top-down over the base surface', () => {
+  // Opaque top layer wins outright.
+  assert.deepEqual(
+    compositeLayers([{ r: 17, g: 24, b: 39, a: 1 }], { r: 255, g: 255, b: 255 }),
+    { r: 17, g: 24, b: 39 },
+  );
+  // 80% black scrim over white produces a dark backdrop (luminance < 0.05).
+  const scrim = compositeLayers([{ r: 0, g: 0, b: 0, a: 0.8 }], { r: 255, g: 255, b: 255 });
+  assert.ok(relativeLuminance(scrim.r, scrim.g, scrim.b) < 0.05);
+  // 50% white over 100% black produces mid-grey (128, 128, 128).
+  assert.deepEqual(
+    compositeLayers([{ r: 255, g: 255, b: 255, a: 0.5 }, { r: 0, g: 0, b: 0, a: 1 }], { r: 255, g: 0, b: 0 }),
+    { r: 128, g: 128, b: 128 },
+  );
+});
+
+test('nextSurfaceLook enforces [0.42, 0.58] hysteresis without mid-tone flicker', () => {
+  assert.equal(HYSTERESIS_DARK_BELOW, 0.42);
+  assert.equal(HYSTERESIS_LIGHT_ABOVE, 0.58);
+
+  let state: 'light' | 'dark' = 'light';
+  // Mid-tone values inside [0.42, 0.58] never flip from light to dark.
+  for (const lum of [0.57, 0.5, 0.42]) {
+    state = nextSurfaceLook(state, lum);
+    assert.equal(state, 'light');
+  }
+  // Dropping below 0.42 switches to dark.
+  state = nextSurfaceLook(state, 0.41);
+  assert.equal(state, 'dark');
+  // Mid-tone values inside [0.42, 0.58] keep dark without flickering back.
+  for (const lum of [0.43, 0.5, 0.58]) {
+    state = nextSurfaceLook(state, lum);
+    assert.equal(state, 'dark');
+  }
+  // Rising above 0.58 switches back to light.
+  state = nextSurfaceLook(state, 0.59);
+  assert.equal(state, 'light');
+});
+
+test('sampleBackdropLuminance skips .gallery-topbar chrome and composites underlying surfaces', () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body style="background-color: rgb(255, 255, 255);">
+      <div class="gallery-topbar" style="background-color: rgb(255, 0, 0);">
+        <div class="mobile-brand-logo"><img class="mobile-brand-logo-img" alt="Lolly"></div>
+      </div>
+      <div id="hero-card" style="background-color: rgb(11, 18, 32);"></div>
+    </body></html>`,
+  );
+  const doc = dom.window.document;
+  const topbar = doc.querySelector<HTMLElement>('.gallery-topbar')!;
+  const logo = doc.querySelector<HTMLElement>('.mobile-brand-logo')!;
+  const card = doc.querySelector<HTMLElement>('#hero-card')!;
+
+  let activeHitElements: Element[] = [logo, topbar, card, doc.body, doc.documentElement];
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: () => activeHitElements,
+  });
+
+  const rect = rectOf(16, 12, 120, 30);
+  const darkLum = sampleBackdropLuminance(doc, rect, topbar, 'light');
+  assert.ok(darkLum !== null && darkLum < 0.03, `expected dark card luminance, got ${darkLum}`);
+
+  // Scroll past the dark card so only body remains beneath topbar.
+  activeHitElements = [logo, topbar, doc.body, doc.documentElement];
+  const lightLum = sampleBackdropLuminance(doc, rect, topbar, 'light');
+  assert.ok(lightLum !== null && lightLum > 0.95, `expected white page luminance, got ${lightLum}`);
+
+  // Zero-sized rect returns null cleanly.
+  assert.equal(sampleBackdropLuminance(doc, rectOf(0, 0, 0, 30), topbar, 'light'), null);
+});
+
+test('sampleImageElementAtPoint caches 16x16 pixels, handles pointer-events:none card images and tolerates tainted images', () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body style="background-color: rgb(255, 255, 255);">
+      <div class="gallery-topbar"></div>
+      <div class="cat-tile"><img id="cover" style="pointer-events: none;" src="/dark-cover.png"></div>
+    </body></html>`,
+  );
+  const doc = dom.window.document;
+  const topbar = doc.querySelector<HTMLElement>('.gallery-topbar')!;
+  const tile = doc.querySelector<HTMLElement>('.cat-tile')!;
+  const img = doc.querySelector<HTMLImageElement>('#cover')!;
+
+  tile.getBoundingClientRect = () => rectOf(0, 0, 300, 200);
+  img.getBoundingClientRect = () => rectOf(0, 0, 300, 200);
+  Object.defineProperty(img, 'complete', { configurable: true, value: true });
+  Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 300 });
+  Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 200 });
+
+  let drawCalls = 0;
+  let shouldTaint = false;
+  const origCreate = doc.createElement.bind(doc);
+  doc.createElement = ((tagName: string, options?: ElementCreationOptions): HTMLElement => {
+    const el = origCreate(tagName, options);
+    if (tagName.toLowerCase() === 'canvas') {
+      const fakeCtx = {
+        clearRect() {},
+        drawImage() { drawCalls += 1; },
+        getImageData(_x: number, _y: number, w: number, h: number) {
+          if (shouldTaint) throw new Error('SecurityError: tainted canvas');
+          const buf = new Uint8ClampedArray(w * h * 4);
+          for (let i = 0; i < buf.length; i += 4) {
+            buf[i] = 12;
+            buf[i + 1] = 16;
+            buf[i + 2] = 24;
+            buf[i + 3] = 255;
+          }
+          return { data: buf };
+        },
+      };
+      Object.defineProperty(el, 'getContext', { configurable: true, value: () => fakeCtx });
+    }
+    return el;
+  }) as typeof doc.createElement;
+
+  // Notice `img` is NOT in elementsFromPoint because `.cat-crop-img` has pointer-events: none;
+  // sampleBackdropLuminance still discovers it inside the hit `.cat-tile`.
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: () => [topbar, tile, doc.body, doc.documentElement],
+  });
+
+  const lum = sampleBackdropLuminance(doc, rectOf(16, 12, 120, 30), topbar, 'light');
+  assert.ok(lum !== null && lum < 0.02, `expected dark image pixel luminance, got ${lum}`);
+  assert.equal(drawCalls, 1, '16x16 thumbnail is rasterised once and reused across all 5 sample points');
+
+  // Tainted cross-origin image falls back gracefully without throwing.
+  const taintedImg = doc.createElement('img');
+  taintedImg.src = 'https://example.org/cross-origin.png';
+  taintedImg.getBoundingClientRect = () => rectOf(0, 0, 100, 100);
+  Object.defineProperty(taintedImg, 'complete', { configurable: true, value: true });
+  Object.defineProperty(taintedImg, 'naturalWidth', { configurable: true, value: 100 });
+  Object.defineProperty(taintedImg, 'naturalHeight', { configurable: true, value: 100 });
+  shouldTaint = true;
+  assert.equal(sampleImageElementAtPoint(taintedImg, 50, 50), null);
+});

@@ -284,9 +284,11 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Lolly uses the camera for its photo, filter and recording tools. Everything stays on your device.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Development builds of Lolly load their interface from a local development server on your network. Shipped builds never use your local network.</string>
+	<string>Lolly uses your local network only when you choose to discover and collaborate directly with a nearby Lolly device on the same Wi-Fi network.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Lolly uses the microphone for its voice and video recording tools. Everything stays on your device.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Lolly uses on-device speech recognition for captions and voice tools when you grant permission. Audio never leaves your device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Lolly saves finished exports to your photo library only when you choose to.</string>
 	<key>UIBackgroundModes</key>

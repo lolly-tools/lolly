@@ -11938,5 +11938,8 @@
   "Save to Projects": "Projelere kaydet",
   "Save to Projects…": "Projelere kaydet…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Çoklu düzenleme {min}–{max} kayıtlı oturumla çalışır. Projeler’de seçmek için bir oturuma basılı tutun, diğer oturumlara dokunun ve ardından “Birlikte düzenle”yi seçin.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Çoklu düzenleme {min}–{max} kayıtlı oturumla çalışır - {count} alındı. Projeler’de oturumları seçin (Cmd/Ctrl-tıklama), ardından “Birlikte düzenle”yi seçin."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Çoklu düzenleme {min}–{max} kayıtlı oturumla çalışır - {count} alındı. Projeler’de oturumları seçin (Cmd/Ctrl-tıklama), ardından “Birlikte düzenle”yi seçin.",
+  "Additional options": "Ek seçenekler",
+  "Turned off in Additional options: {names}": "Ek seçeneklerde kapatıldı: {names}",
+  "your additional options": "ek seçeneklerin"
 }

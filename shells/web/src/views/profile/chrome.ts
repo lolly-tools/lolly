@@ -12,7 +12,7 @@ import { attachLangMenu } from '../../components/lang-menu.ts';
 import { wireSoundSwitch } from '../../components/sound-toggle.ts';
 import { linkHelpDescriptions, wireHelpTips } from '../../components/help-tip.ts';
 import { syncCatalog } from '../../catalog/sync.ts';
-import { isTauriShell } from '../../lib/instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from '../../lib/instance-choice.ts';
 import { openInstanceSheet } from '../../components/instance-sheet.ts';
 import { closeConfirmDialogs, confirmDialog } from '../../components/confirm-dialog.ts';
 import { wireUpdatesRow } from '../profile-updates.ts';
@@ -177,7 +177,7 @@ export function wireUpdatesAndHotFolder(pv: ProfileViewCtx): void {
 
   // Hot folder (plans/174 #9) - desktop shells only; the boot module owns the
   // key and the invoke, this block is pure form wiring.
-  if (isTauriShell()) {
+  if (isTauriShell() && !isIosAppStoreShell()) {
     void import('../../lib/linux-desktop-boot.ts').then((hf) => {
       const pathEl = viewEl.querySelector<HTMLInputElement>('#hotfolder-path');
       const onBtn = viewEl.querySelector<HTMLButtonElement>('#hotfolder-enable');

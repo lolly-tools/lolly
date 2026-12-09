@@ -1,0 +1,608 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Backdrop luminance sampler and hysteresis state for `.mobile-brand-logo`.
+ *
+ * Samples five points across the floating topbar logo's bounding box, composites
+ * visible image pixels, canvas pixels, CSS backgrounds and gradient stops beneath
+ * the topbar chrome, and computes WCAG relative sRGB luminance in [0, 1].
+ */
+
+export type SurfaceLook = 'light' | 'dark';
+
+export interface Rgba {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+  readonly a: number;
+}
+
+export interface Rgb {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+}
+
+/** Switch from light-surface mark (dark ink) to dark-surface mark below this luminance. */
+export const HYSTERESIS_DARK_BELOW = 0.42;
+/** Switch from dark-surface mark (light ink) to light-surface mark above this luminance. */
+export const HYSTERESIS_LIGHT_ABOVE = 0.58;
+/** Five horizontal sample positions across the logo box, sampled along its vertical midline. */
+export const SAMPLE_X_FRACTIONS = [0.15, 0.35, 0.5, 0.65, 0.85] as const;
+
+const THUMB_SIZE = 16;
+const COLOR_CACHE_LIMIT = 256;
+const OPAQUE_CUTOFF_REMAINING = 0.05;
+
+const LIGHT_PAGE_FALLBACK: Rgb = { r: 248, g: 249, b: 250 };
+const DARK_PAGE_FALLBACK: Rgb = { r: 16, g: 18, b: 24 };
+
+const colorCache = new Map<string, Rgba | null>();
+const imgThumbCache = new WeakMap<HTMLImageElement, { src: string; data: Uint8ClampedArray } | 'tainted'>();
+const thumbCanvasCache = new WeakMap<Document, HTMLCanvasElement | null>();
+const pixelCanvasCache = new WeakMap<Document, HTMLCanvasElement | null>();
+
+function clampByte(n: number): number {
+  return Math.min(255, Math.max(0, Math.round(n)));
+}
+
+function clampUnit(n: number): number {
+  if (Number.isNaN(n)) return 0;
+  return Math.min(1, Math.max(0, n));
+}
+
+/** WCAG 2.x relative sRGB luminance in [0, 1] for 0-255 channels. */
+export function relativeLuminance(r: number, g: number, b: number): number {
+  const lin = (c255: number): number => {
+    const s = clampUnit(c255 / 255);
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** Advance the surface polarity with [0.42, 0.58] hysteresis to prevent mid-tone flicker. */
+export function nextSurfaceLook(current: SurfaceLook, luminance: number): SurfaceLook {
+  if (current === 'light' && luminance < HYSTERESIS_DARK_BELOW) return 'dark';
+  if (current === 'dark' && luminance > HYSTERESIS_LIGHT_ABOVE) return 'light';
+  return current;
+}
+
+function parseAlphaToken(raw: string | undefined): number {
+  if (!raw) return 1;
+  const trimmed = raw.trim();
+  if (trimmed.endsWith('%')) return clampUnit(Number.parseFloat(trimmed) / 100);
+  return clampUnit(Number.parseFloat(trimmed));
+}
+
+function parseChannel255(raw: string): number {
+  const trimmed = raw.trim();
+  if (trimmed.endsWith('%')) return clampByte((Number.parseFloat(trimmed) / 100) * 255);
+  return clampByte(Number.parseFloat(trimmed));
+}
+
+function parseHueDegrees(raw: string): number {
+  const trimmed = raw.trim().toLowerCase();
+  const num = Number.parseFloat(trimmed);
+  if (Number.isNaN(num)) return 0;
+  if (trimmed.endsWith('turn')) return num * 360;
+  if (trimmed.endsWith('rad')) return (num * 180) / Math.PI;
+  if (trimmed.endsWith('grad')) return num * 0.9;
+  return num;
+}
+
+function parseHexColor(hex: string): Rgba | null {
+  const h = hex.slice(1);
+  if (h.length === 3 || h.length === 4) {
+    const r = Number.parseInt(h[0]! + h[0]!, 16);
+    const g = Number.parseInt(h[1]! + h[1]!, 16);
+    const b = Number.parseInt(h[2]! + h[2]!, 16);
+    const a = h.length === 4 ? Number.parseInt(h[3]! + h[3]!, 16) / 255 : 1;
+    if ([r, g, b, a].some(Number.isNaN)) return null;
+    return { r, g, b, a };
+  }
+  if (h.length === 6 || h.length === 8) {
+    const r = Number.parseInt(h.slice(0, 2), 16);
+    const g = Number.parseInt(h.slice(2, 4), 16);
+    const b = Number.parseInt(h.slice(4, 6), 16);
+    const a = h.length === 8 ? Number.parseInt(h.slice(6, 8), 16) / 255 : 1;
+    if ([r, g, b, a].some(Number.isNaN)) return null;
+    return { r, g, b, a };
+  }
+  return null;
+}
+
+function splitFuncArgs(inside: string): { coords: string[]; alpha?: string } {
+  const slashIdx = inside.indexOf('/');
+  if (slashIdx >= 0) {
+    const left = inside.slice(0, slashIdx).trim();
+    const right = inside.slice(slashIdx + 1).trim();
+    return { coords: left.split(/[\s,]+/).filter(Boolean), alpha: right };
+  }
+  const parts = inside.includes(',')
+    ? inside.split(',').map((s) => s.trim()).filter(Boolean)
+    : inside.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 4) return { coords: parts.slice(0, 3), alpha: parts[3] };
+  return { coords: parts };
+}
+
+function linearToSrgbByte(c: number): number {
+  const clamped = clampUnit(c);
+  const encoded = clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055;
+  return clampByte(encoded * 255);
+}
+
+function oklabToRgba(L: number, aLab: number, bLab: number, alpha: number): Rgba {
+  const l_ = L + 0.3963377774 * aLab + 0.2158037573 * bLab;
+  const m_ = L - 0.1055613458 * aLab - 0.0638541728 * bLab;
+  const s_ = L - 0.0894841775 * aLab - 1.291485548 * bLab;
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+  const rLin = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
+  return {
+    r: linearToSrgbByte(rLin),
+    g: linearToSrgbByte(gLin),
+    b: linearToSrgbByte(bLin),
+    a: alpha,
+  };
+}
+
+function hslToRgba(hDeg: number, sPct: number, lPct: number, alpha: number): Rgba {
+  const h = (((hDeg % 360) + 360) % 360) / 360;
+  const s = clampUnit(sPct / 100);
+  const l = clampUnit(lPct / 100);
+  if (s === 0) {
+    const v = clampByte(l * 255);
+    return { r: v, g: v, b: v, a: alpha };
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (t: number): number => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  return {
+    r: clampByte(hue2rgb(h + 1 / 3) * 255),
+    g: clampByte(hue2rgb(h) * 255),
+    b: clampByte(hue2rgb(h - 1 / 3) * 255),
+    a: alpha,
+  };
+}
+
+function hasRealCanvas2d(doc: Document, canvas: HTMLCanvasElement): boolean {
+  const ua = doc.defaultView?.navigator?.userAgent ?? '';
+  if (ua.includes('jsdom') && !Object.hasOwn(canvas, 'getContext')) return false;
+  try {
+    return Boolean(canvas.getContext('2d', { willReadFrequently: true }));
+  } catch {
+    return false;
+  }
+}
+
+function getPixelCanvas(doc: Document): HTMLCanvasElement | null {
+  if (pixelCanvasCache.has(doc)) return pixelCanvasCache.get(doc) ?? null;
+  const canvas = doc.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const stored = hasRealCanvas2d(doc, canvas) ? canvas : null;
+  pixelCanvasCache.set(doc, stored);
+  return stored;
+}
+
+function getThumbCanvas(doc: Document): HTMLCanvasElement | null {
+  if (thumbCanvasCache.has(doc)) return thumbCanvasCache.get(doc) ?? null;
+  const canvas = doc.createElement('canvas');
+  canvas.width = THUMB_SIZE;
+  canvas.height = THUMB_SIZE;
+  const stored = hasRealCanvas2d(doc, canvas) ? canvas : null;
+  thumbCanvasCache.set(doc, stored);
+  return stored;
+}
+
+const NAMED_COLORS: Readonly<Record<string, Rgba>> = {
+  black: { r: 0, g: 0, b: 0, a: 1 },
+  white: { r: 255, g: 255, b: 255, a: 1 },
+};
+
+/** Parse a CSS color value (`#hex`, `rgb/a`, `hsl/a`, `oklch`, `oklab`, `color(...)`, named) into RGBA. */
+export function parseCssColor(raw: string, doc?: Document): Rgba | null {
+  const s = raw.trim().toLowerCase();
+  if (!s || s === 'transparent' || s === 'none' || s === 'initial' || s === 'inherit') return null;
+  const hit = colorCache.get(s);
+  if (hit !== undefined) return hit;
+
+  let parsed: Rgba | null = null;
+  if (s in NAMED_COLORS) {
+    parsed = NAMED_COLORS[s] ?? null;
+  } else if (s.startsWith('#')) {
+    parsed = parseHexColor(s);
+  } else if (s.startsWith('rgb(') || s.startsWith('rgba(')) {
+    const open = s.indexOf('(');
+    const close = s.lastIndexOf(')');
+    if (close > open) {
+      const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
+      if (coords.length >= 3) {
+        const a = parseAlphaToken(alpha);
+        parsed = a <= 0 ? null : {
+          r: parseChannel255(coords[0]!),
+          g: parseChannel255(coords[1]!),
+          b: parseChannel255(coords[2]!),
+          a,
+        };
+      }
+    }
+  } else if (s.startsWith('hsl(') || s.startsWith('hsla(')) {
+    const open = s.indexOf('(');
+    const close = s.lastIndexOf(')');
+    if (close > open) {
+      const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
+      if (coords.length >= 3) {
+        const a = parseAlphaToken(alpha);
+        parsed = a <= 0 ? null : hslToRgba(
+          parseHueDegrees(coords[0]!),
+          Number.parseFloat(coords[1]!),
+          Number.parseFloat(coords[2]!),
+          a,
+        );
+      }
+    }
+  } else if (s.startsWith('oklch(') || s.startsWith('oklab(')) {
+    const isLch = s.startsWith('oklch(');
+    const open = s.indexOf('(');
+    const close = s.lastIndexOf(')');
+    if (close > open) {
+      const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
+      if (coords.length >= 3 && !coords[0]!.includes('from')) {
+        const a = parseAlphaToken(alpha);
+        if (a > 0) {
+          const lRaw = coords[0]!;
+          const L = lRaw.endsWith('%') ? Number.parseFloat(lRaw) / 100 : Number.parseFloat(lRaw);
+          if (isLch) {
+            const cRaw = coords[1]!;
+            const C = cRaw.endsWith('%') ? (Number.parseFloat(cRaw) / 100) * 0.4 : Number.parseFloat(cRaw);
+            const hRad = (parseHueDegrees(coords[2]!) * Math.PI) / 180;
+            parsed = oklabToRgba(L, C * Math.cos(hRad), C * Math.sin(hRad), a);
+          } else {
+            const aRaw = coords[1]!;
+            const bRaw = coords[2]!;
+            const aLab = aRaw.endsWith('%') ? (Number.parseFloat(aRaw) / 100) * 0.4 : Number.parseFloat(aRaw);
+            const bLab = bRaw.endsWith('%') ? (Number.parseFloat(bRaw) / 100) * 0.4 : Number.parseFloat(bRaw);
+            parsed = oklabToRgba(L, aLab, bLab, a);
+          }
+        }
+      }
+    }
+  } else if (s.startsWith('color(')) {
+    const open = s.indexOf('(');
+    const close = s.lastIndexOf(')');
+    if (close > open) {
+      const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
+      if (coords.length >= 4 && (coords[0] === 'srgb' || coords[0] === 'display-p3')) {
+        const a = parseAlphaToken(alpha);
+        const chan = (tok: string): number => (
+          tok.endsWith('%') ? clampByte((Number.parseFloat(tok) / 100) * 255) : clampByte(Number.parseFloat(tok) * 255)
+        );
+        parsed = a <= 0 ? null : { r: chan(coords[1]!), g: chan(coords[2]!), b: chan(coords[3]!), a };
+      }
+    }
+  }
+
+  if (!parsed && doc && !s.startsWith('#') && !s.includes('(')) {
+    const canvas = getPixelCanvas(doc);
+    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    if (ctx) {
+      try {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = '#00000000';
+        ctx.fillStyle = s;
+        ctx.fillRect(0, 0, 1, 1);
+        const px = ctx.getImageData(0, 0, 1, 1).data;
+        const a = (px[3] ?? 0) / 255;
+        if (a > 0) parsed = { r: px[0] ?? 0, g: px[1] ?? 0, b: px[2] ?? 0, a };
+      } catch {
+        parsed = null;
+      }
+    }
+  }
+
+  if (colorCache.size >= COLOR_CACHE_LIMIT) colorCache.clear();
+  colorCache.set(s, parsed);
+  return parsed;
+}
+
+const GRADIENT_COLOR_TOKEN = /#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch|oklab|color)\([^()]+\)/gi;
+
+/** Average visible color stops from a CSS gradient `background-image`, or null when none parse. */
+export function parseGradientColor(bgImage: string, doc?: Document): Rgba | null {
+  if (!bgImage || bgImage === 'none' || !bgImage.includes('gradient(')) return null;
+  const matches = bgImage.match(GRADIENT_COLOR_TOKEN);
+  if (!matches || matches.length === 0) return null;
+  let rSum = 0;
+  let gSum = 0;
+  let bSum = 0;
+  let aSum = 0;
+  let count = 0;
+  for (const token of matches) {
+    const c = parseCssColor(token, doc);
+    if (!c) {
+      count += 1;
+      continue;
+    }
+    rSum += c.r * c.a;
+    gSum += c.g * c.a;
+    bSum += c.b * c.a;
+    aSum += c.a;
+    count += 1;
+  }
+  if (count === 0 || aSum <= 0) return null;
+  return {
+    r: clampByte(rSum / aSum),
+    g: clampByte(gSum / aSum),
+    b: clampByte(bSum / aSum),
+    a: clampUnit(aSum / count),
+  };
+}
+
+/** Top-down Porter-Duff `source-over` compositing of layers over an opaque page base. */
+export function compositeLayers(layers: readonly Rgba[], base: Rgb): Rgb {
+  let accR = 0;
+  let accG = 0;
+  let accB = 0;
+  let rem = 1;
+  for (const layer of layers) {
+    const a = clampUnit(layer.a);
+    if (a <= 0) continue;
+    const weight = rem * a;
+    accR += layer.r * weight;
+    accG += layer.g * weight;
+    accB += layer.b * weight;
+    rem *= 1 - a;
+    if (rem <= OPAQUE_CUTOFF_REMAINING) break;
+  }
+  return {
+    r: clampByte(accR + base.r * rem),
+    g: clampByte(accG + base.g * rem),
+    b: clampByte(accB + base.b * rem),
+  };
+}
+
+function isImageEl(el: Element): el is HTMLImageElement {
+  return el.tagName === 'IMG';
+}
+
+function isCanvasEl(el: Element): el is HTMLCanvasElement {
+  return el.tagName === 'CANVAS';
+}
+
+function mapObjectFitCoords(
+  x: number,
+  y: number,
+  rect: DOMRectReadOnly,
+  naturalW: number,
+  naturalH: number,
+  objectFit: string,
+): { u: number; v: number } | null {
+  if (rect.width <= 0 || rect.height <= 0 || naturalW <= 0 || naturalH <= 0) return null;
+  const relX = x - rect.left;
+  const relY = y - rect.top;
+  if (relX < 0 || relY < 0 || relX > rect.width || relY > rect.height) return null;
+
+  if (objectFit === 'cover' || objectFit === 'contain') {
+    const scale = objectFit === 'cover'
+      ? Math.max(rect.width / naturalW, rect.height / naturalH)
+      : Math.min(rect.width / naturalW, rect.height / naturalH);
+    const drawnW = naturalW * scale;
+    const drawnH = naturalH * scale;
+    const offsetX = (rect.width - drawnW) * 0.5;
+    const offsetY = (rect.height - drawnH) * 0.5;
+    const u = (relX - offsetX) / drawnW;
+    const v = (relY - offsetY) / drawnH;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+    return { u, v };
+  }
+  return { u: relX / rect.width, v: relY / rect.height };
+}
+
+/** Sample a loaded `<img>` at viewport coordinates `(x, y)` via a cached 16x16 offscreen thumbnail. */
+export function sampleImageElementAtPoint(
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  objectFit = 'fill',
+): Rgba | null {
+  if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return null;
+  const rect = img.getBoundingClientRect();
+  const uv = mapObjectFitCoords(x, y, rect, img.naturalWidth, img.naturalHeight, objectFit);
+  if (!uv) return null;
+
+  const srcKey = img.currentSrc || img.src || '';
+  let cached = imgThumbCache.get(img);
+  if (!cached || (cached !== 'tainted' && cached.src !== srcKey)) {
+    const canvas = getThumbCanvas(img.ownerDocument);
+    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    try {
+      ctx.clearRect(0, 0, THUMB_SIZE, THUMB_SIZE);
+      ctx.drawImage(img, 0, 0, THUMB_SIZE, THUMB_SIZE);
+      const data = new Uint8ClampedArray(ctx.getImageData(0, 0, THUMB_SIZE, THUMB_SIZE).data);
+      cached = { src: srcKey, data };
+    } catch {
+      cached = 'tainted';
+    }
+    imgThumbCache.set(img, cached);
+  }
+  if (cached === 'tainted') return null;
+
+  const px = Math.min(THUMB_SIZE - 1, Math.max(0, Math.floor(uv.u * THUMB_SIZE)));
+  const py = Math.min(THUMB_SIZE - 1, Math.max(0, Math.floor(uv.v * THUMB_SIZE)));
+  const offset = (py * THUMB_SIZE + px) * 4;
+  const a = (cached.data[offset + 3] ?? 0) / 255;
+  if (a <= 0) return null;
+  return {
+    r: cached.data[offset] ?? 0,
+    g: cached.data[offset + 1] ?? 0,
+    b: cached.data[offset + 2] ?? 0,
+    a,
+  };
+}
+
+function sampleCanvasElementAtPoint(
+  canvasEl: HTMLCanvasElement,
+  x: number,
+  y: number,
+  objectFit = 'fill',
+): Rgba | null {
+  if (canvasEl.width <= 0 || canvasEl.height <= 0) return null;
+  const rect = canvasEl.getBoundingClientRect();
+  const uv = mapObjectFitCoords(x, y, rect, canvasEl.width, canvasEl.height, objectFit);
+  if (!uv) return null;
+
+  const scratch = getPixelCanvas(canvasEl.ownerDocument);
+  const ctx = scratch?.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  const sx = Math.min(canvasEl.width - 1, Math.max(0, Math.floor(uv.u * canvasEl.width)));
+  const sy = Math.min(canvasEl.height - 1, Math.max(0, Math.floor(uv.v * canvasEl.height)));
+  try {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.drawImage(canvasEl, sx, sy, 1, 1, 0, 0, 1, 1);
+    const data = ctx.getImageData(0, 0, 1, 1).data;
+    const a = (data[3] ?? 0) / 255;
+    if (a <= 0) return null;
+    return { r: data[0] ?? 0, g: data[1] ?? 0, b: data[2] ?? 0, a };
+  } catch {
+    return null;
+  }
+}
+
+function resolvePageFallbackRgb(doc: Document, baseLook: SurfaceLook): Rgb {
+  const win = doc.defaultView;
+  const defaultBase = baseLook === 'dark' ? DARK_PAGE_FALLBACK : LIGHT_PAGE_FALLBACK;
+  if (!win) return defaultBase;
+  const layers: Rgba[] = [];
+  for (const root of [doc.body, doc.documentElement]) {
+    if (!root) continue;
+    const bg = parseCssColor(win.getComputedStyle(root).backgroundColor, doc);
+    if (bg) layers.push(bg);
+  }
+  return layers.length > 0 ? compositeLayers(layers, defaultBase) : defaultBase;
+}
+
+function sampleNestedPointerNoneMedia(
+  container: Element,
+  x: number,
+  y: number,
+  win: Window,
+  seenMedia: Set<Element>,
+): Rgba | null {
+  if (container.tagName === 'BODY' || container.tagName === 'HTML') return null;
+  const box = container.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0 || box.width > 960 || box.height > 960) return null;
+  const mediaList = container.querySelectorAll('img, canvas');
+  for (let i = mediaList.length - 1; i >= 0; i--) {
+    const media = mediaList[i]!;
+    if (seenMedia.has(media)) continue;
+    const style = win.getComputedStyle(media);
+    if (style.display === 'none' || style.visibility === 'hidden') continue;
+    const opacity = Number.parseFloat(style.opacity || '1');
+    if (opacity <= 0.05) continue;
+    const sample = isImageEl(media)
+      ? sampleImageElementAtPoint(media, x, y, style.objectFit || 'fill')
+      : isCanvasEl(media)
+        ? sampleCanvasElementAtPoint(media, x, y, style.objectFit || 'fill')
+        : null;
+    if (sample) {
+      seenMedia.add(media);
+      return { r: sample.r, g: sample.g, b: sample.b, a: sample.a * clampUnit(opacity) };
+    }
+  }
+  return null;
+}
+
+/**
+ * Sample five horizontal points across `rect`, skipping `excludeRoot` (the topbar)
+ * and hidden chrome overlays, and return the mean relative luminance in [0, 1],
+ * or null when sampling is unavailable (zero rect or missing `elementsFromPoint`).
+ */
+export function sampleBackdropLuminance(
+  doc: Document,
+  rect: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
+  excludeRoot: Element | null,
+  baseLook: SurfaceLook = 'light',
+): number | null {
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  if (typeof doc.elementsFromPoint !== 'function') return null;
+  const win = doc.defaultView;
+  if (!win) return null;
+
+  const baseRgb = resolvePageFallbackRgb(doc, baseLook);
+  const y = rect.top + rect.height * 0.5;
+  if (win.innerHeight > 0 && (y < 0 || y > win.innerHeight)) return null;
+
+  let lumSum = 0;
+  let count = 0;
+
+  for (const frac of SAMPLE_X_FRACTIONS) {
+    const x = rect.left + rect.width * frac;
+    if (win.innerWidth > 0 && (x < 0 || x > win.innerWidth)) continue;
+    const stack = doc.elementsFromPoint(x, y);
+    const seenMedia = new Set<Element>(stack.filter((el) => el.tagName === 'IMG' || el.tagName === 'CANVAS'));
+    const layers: Rgba[] = [];
+    let rem = 1;
+
+    for (const el of stack) {
+      if (excludeRoot && (el === excludeRoot || excludeRoot.contains(el))) continue;
+      const style = win.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const opacity = clampUnit(Number.parseFloat(style.opacity || '1'));
+      if (opacity <= 0.01) continue;
+
+      if (isImageEl(el)) {
+        const px = sampleImageElementAtPoint(el, x, y, style.objectFit || 'fill');
+        if (px) {
+          const eff = { r: px.r, g: px.g, b: px.b, a: px.a * opacity };
+          layers.push(eff);
+          rem *= 1 - eff.a;
+        }
+      } else if (isCanvasEl(el)) {
+        const px = sampleCanvasElementAtPoint(el, x, y, style.objectFit || 'fill');
+        if (px) {
+          const eff = { r: px.r, g: px.g, b: px.b, a: px.a * opacity };
+          layers.push(eff);
+          rem *= 1 - eff.a;
+        }
+      } else {
+        const nestedMedia = sampleNestedPointerNoneMedia(el, x, y, win, seenMedia);
+        if (nestedMedia) {
+          const eff = { r: nestedMedia.r, g: nestedMedia.g, b: nestedMedia.b, a: nestedMedia.a * opacity };
+          layers.push(eff);
+          rem *= 1 - eff.a;
+        }
+      }
+
+      if (rem <= OPAQUE_CUTOFF_REMAINING) break;
+
+      let bg = parseCssColor(style.backgroundColor, doc);
+      if (!bg && style.backgroundImage && style.backgroundImage !== 'none') {
+        bg = parseGradientColor(style.backgroundImage, doc);
+      }
+      if (bg) {
+        const eff = { r: bg.r, g: bg.g, b: bg.b, a: bg.a * opacity };
+        layers.push(eff);
+        rem *= 1 - eff.a;
+        if (rem <= OPAQUE_CUTOFF_REMAINING) break;
+      }
+    }
+
+    const rgb = compositeLayers(layers, baseRgb);
+    lumSum += relativeLuminance(rgb.r, rgb.g, rgb.b);
+    count += 1;
+  }
+
+  return count > 0 ? lumSum / count : null;
+}

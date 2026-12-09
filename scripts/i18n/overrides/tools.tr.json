@@ -17,8 +17,6 @@
   "frame::name": "Çerçeve",
   "signature::name": "İmza",
   "signature::description": "Parmağınla, kalemle ya da fareyle imzala, şeffaf zeminde temiz bir imza al - SVG ya da PNG, tarayıcı yok, kağıt fotoğrafı yok.",
-  "spatial-photo::name": "Mekânsal Fotoğraf",
-  "spatial-photo::description": "Tek bir fotoğraf bırak ve içinde bir kamera gezdir: derinlik cihazında okunur, böylece düz bir görüntü gerçek bir paralaks, atmosfer ve odakla bir sahneye dönüşür.",
   "stationery::name": "Kırtasiye",
   "synth::name": "Synth",
   "icon::description": "Favicon ve uygulama simgesi oluşturucu - çok boyutlu bir .ico, PNG ve SVG dosyası, ya da tüm uygulama setini tek bir zip içinde.",

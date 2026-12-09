@@ -11,6 +11,8 @@ import { isDurableFmt } from '../export-durable-card.ts';
 import { isC2paFmt, isHdrFmt, isImprintFmt } from './shared.ts';
 import { bindOp, type ActionsCtx } from './context.ts';
 import { standardPdfPasswordIsTypable } from '../../lib/export-password.ts';
+import { mountColorField } from '../../components/color-field.ts';
+import { t } from '../../i18n.ts';
 
 // Print marks card: reveal its body when enabled, and hide the open-password
 // card while it's on (marks/bleed route through pdf-lib, which can't encrypt).
@@ -73,7 +75,58 @@ export function refreshPrintUi(ta: ActionsCtx): void {
     videoOptions.hidden = empty;
   }
   refreshSpotsUi(ta);
+  refreshFinishUi(ta);
   refreshNotesHandoutUi(ta);
+}
+/**
+ * The Finish card (engine 1.407): shown for the Print PDF, the one format that can
+ * carry a named plate. Inside the card each control shows once the one before asks
+ * for it: Where after a finish is chosen, Threshold for a part of the artwork, and
+ * the colour for One colour.
+ */
+export function refreshFinishUi(ta: ActionsCtx): void {
+  const { el, formatEl, initialFmt } = ta;
+  const card = el?.querySelector<HTMLElement>('[data-finish-only]');
+  if (!card) return;
+  const fmt = formatEl?.value ?? initialFmt;
+  card.style.display = fmt === 'pdf-cmyk' ? 'flex' : 'none';
+  const kind = card.querySelector<HTMLSelectElement>('[data-action="finish-kind"]')?.value ?? '';
+  const from = card.querySelector<HTMLSelectElement>('[data-action="finish-from"]')?.value ?? 'whole';
+  const show = (sel: string, on: boolean): void => {
+    const node = card.querySelector<HTMLElement>(sel);
+    if (node) node.style.display = on ? '' : 'none';
+  };
+  show('[data-finish-where]', kind !== '');
+  show('[data-finish-threshold]', kind !== '' && from !== 'whole');
+  show('[data-finish-colour]', kind !== '' && from === 'colour');
+}
+/** A finish adds a plate, so the address follows the card. */
+export function wireFinish(ta: ActionsCtx): void {
+  const { el, onUrlSync } = ta;
+  const card = el?.querySelector<HTMLElement>('[data-finish-only]');
+  if (!card) return;
+  const changed = (): void => {
+    refreshFinishUi(ta);
+    onUrlSync?.('finish');
+  };
+  card.querySelector('[data-action="finish-kind"]')?.addEventListener('change', changed);
+  card.querySelector('[data-action="finish-from"]')?.addEventListener('change', changed);
+  card.querySelector('[data-action="finish-threshold"]')?.addEventListener('change', changed);
+  const colour = card.querySelector<HTMLElement>('[data-finish-colour]');
+  if (colour) {
+    mountColorField(colour, 'export-finish-colour', {
+      value: colour.dataset.value || '#000000',
+      float: true,
+      onChange: (hex) => {
+        // The plate matches an opaque colour, so alpha is dropped and transparent is ignored.
+        if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) return;
+        colour.dataset.value = hex.slice(0, 7).toLowerCase();
+        onUrlSync?.('finish');
+      },
+    });
+    colour.querySelector<HTMLElement>('.color-trigger')?.setAttribute('aria-label', t('Colour that takes the finish'));
+  }
+  refreshFinishUi(ta);
 }
 /**
  * "Print spot inks as process" (engine 1.324): shown for the Print PDF, the one
@@ -192,6 +245,8 @@ export function refreshOps(ta: ActionsCtx) {
     refreshC2paUi: bindOp(ta, refreshC2paUi),
     refreshSpotsUi: bindOp(ta, refreshSpotsUi),
     wireSpotsToggle: bindOp(ta, wireSpotsToggle),
+    refreshFinishUi: bindOp(ta, refreshFinishUi),
+    wireFinish: bindOp(ta, wireFinish),
     dimUnit: bindOp(ta, dimUnit),
   };
 }

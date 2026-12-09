@@ -3,7 +3,7 @@
 Every tool in the gallery, in alphabetical order. [Open Lolly](https://lolly.tools) to use one, or go back to the [README](README.md).
 
 <!-- tools-table:start -->
-The Lolly Start (blank brand) catalog ships **77 tools** today - 57 listed in the gallery, plus 20 unlisted tools (3D, Asset Export, Backdrop, Battlecards, Brief, Calendar, Compress, Email, Flow Chart, Link Card, Meeting Planner, Pricing, Sales Quote, Scan, Scorecard, Sign, Synth, Theme swap, Voice Recorder, Week). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
+The Lolly Start (blank brand) catalog ships **76 tools** today - 52 listed in the gallery, plus 24 unlisted tools (3D, Asset Export, Backdrop, Battlecards, Brief, Calendar, Claim, Compress, Convert Font, Convert Image, Email, Flow Chart, Link Card, Meeting Planner, Pricing, Sales Quote, Scan, Scorecard, Sign, Strip Hidden Data, Synth, Theme swap, Voice Recorder, Week). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
 
 | Tool | What it makes |
 |---|---|
@@ -18,11 +18,8 @@ The Lolly Start (blank brand) catalog ships **77 tools** today - 57 listed in th
 | Card Deck | Design a 54-card playing deck from your design system - illustrations, catalog icons, emoji or display type across eight styles, ready as a Print PDF with colour bars and cut lines, or animated as shuffling and dealing loops. |
 | Certificate | Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster from a CSV. |
 | Chart | Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system. |
-| Claim | Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device. |
 | Clean | Clean a voice recording, trim edge silence and set its loudness on your device. |
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
-| Convert Font | Convert a font between TrueType, OpenType and WOFF - on your device. |
-| Convert Image | Turn HEIC, TIFF or any photo into WebP, JPEG or PNG - on your device. |
 | Countdown | A focused countdown with a live progress ring. Click to pause. |
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |
@@ -53,10 +50,8 @@ The Lolly Start (blank brand) catalog ships **77 tools** today - 57 listed in th
 | Signage | Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready. |
 | Signature | Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper. |
 | Snippet | Present text in a desktop window, as a still image or a directed interaction with typing, selections, autocomplete and motion. |
-| Spatial Photo | Drop in one photo and move a camera through it: depth is read on your device. |
 | Stationery | Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF. |
 | Street Map | Clean vector street-block maps of any city. Works offline. |
-| Strip Hidden Data | Remove metadata from images, audio and PDFs, and selected DOCX properties, and inspect other Office hidden content, on your device. |
 | Text | Find, edit, understand and transform text. Browse brand characters and emoji, work with code and logs, or create ASCII lettering. |
 | Timezone | Turn places and timezones into artwork. Rotate a vector atlas or a WebGL globe, then export artwork, a camera tour or structured schedules. |
 | Trim | Cut, turn or shrink an audio or video clip, take a poster frame or contact sheet, mute it or extract its audio on your device. |

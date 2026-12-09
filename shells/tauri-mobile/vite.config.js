@@ -3,7 +3,7 @@ import { connectorDevPolicy } from '../../scripts/vite-connector-policy.mjs';
 import { resolve, dirname } from 'node:path';
 import { existsSync } from 'node:fs';
 import {
-  embedContentPlugins, injectModelsBase, resolveEmbedMode,
+  embedContentPlugins, injectModelsBase, isIosAppStoreBuild, resolveEmbedMode,
 } from '../tauri-shared/vite-embed.mjs';
 import { tauriCspMeta, TAURI_CSP } from '../tauri-shared/vite-csp.mjs';
 import { webGpuProductProbe } from '../tauri-shared/webgpu-product-probe.mjs';
@@ -39,11 +39,13 @@ function jsToTsFallback() {
 // ../tauri-shared/vite-embed.mjs, SHARED with the desktop shell so the two
 // configs cannot drift (the old hand-kept copy here still had the cpSync
 // dereference bug and embedded the ACTIVE profile whole). Mobile is the
-// app-store shell, so its default is 'neutral' - the blank-brand toolset +
-// a ~1 MB seed catalog, with brand content arriving from an instance or a
-// loaded .lolly pack. LOLLY_EMBED_CATALOG=profile overrides for an internal
-// brand-embedded build.
+// app-store shell, so its default is 'neutral' - the Lolly Demo toolset +
+// seed catalog (with Lolly Starter bundled as a companion design system), and
+// additional brand content arriving from an instance or a loaded .lolly pack.
+// LOLLY_EMBED_CATALOG=profile overrides for an internal brand-embedded build.
 const EMBED_CATALOG = resolveEmbedMode(process.env.LOLLY_EMBED_CATALOG, 'neutral');
+const SEED_PROFILE = 'lolly-demo';
+const IOS_APP_STORE = isIosAppStoreBuild();
 
 // Swap specific web-shell bridge modules for Tauri-native implementations.
 // Implemented as a resolveId plugin rather than resolve.alias because the bridge
@@ -115,7 +117,8 @@ export default defineConfig({
     ...embedContentPlugins({
       outDirDefault: resolve(__dirname, 'dist'),
       mode: EMBED_CATALOG,
-      seedProfile: 'lolly-start',
+      seedProfile: SEED_PROFILE,
+      iosAppStore: IOS_APP_STORE,
     }),
     // LAST: it scans the finished dist/, so it must run after embedContentPlugins'
     // pruneEmbeddedDownloads has removed dist/models/. Without it there is no
@@ -138,6 +141,7 @@ export default defineConfig({
   define: {
     'import.meta.env.VITE_CONNECTOR_ORIGINS': JSON.stringify(process.env.VITE_CONNECTOR_ORIGINS ?? ''),
     'import.meta.env.VITE_LOLLY_APP_SHELL': JSON.stringify('tauri-mobile'),
+    'import.meta.env.VITE_LOLLY_IOS_APP_STORE': JSON.stringify(IOS_APP_STORE ? '1' : ''),
   },
   // The dev server pre-bundles deps with esbuild, whose default target rejects
   // harfbuzzjs's top-level await (text-to-path WASM). Without this the dev server

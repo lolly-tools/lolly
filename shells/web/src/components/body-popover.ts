@@ -93,8 +93,8 @@ export interface BodyPopoverOptions {
   role?: string;
   ariaLabel?: string;
   /** Where the popover `<div>` is appended. Default `document.body`. Pass the host
-   *  `<dialog>` when opening this from inside one (see the module doc). */
-  container?: HTMLElement;
+   *  `<dialog>` (or a resolver returning it) when opening from inside one. */
+  container?: HTMLElement | (() => HTMLElement | null | undefined);
   /** Reposition the popover relative to the anchor; called on open and again on
    *  every window resize unless `onResize` is given. Default: right-aligned,
    *  dropped 8px below the anchor's bottom edge (matches the old profile-menu),
@@ -316,7 +316,8 @@ export function mountBodyPopover(
   opts: BodyPopoverOptions,
 ): BodyPopoverHandle {
   const position = opts.position ?? defaultPosition;
-  const container = opts.container ?? document.body;
+  const resolveContainer = (): HTMLElement =>
+    (typeof opts.container === 'function' ? opts.container() : opts.container) ?? document.body;
   const capture = opts.capture === true;
   let menu: HTMLDivElement | null = null;
   let exiting: { el: HTMLDivElement; finish: () => void } | null = null;
@@ -442,7 +443,7 @@ export function mountBodyPopover(
     el.setAttribute('role', opts.role ?? 'menu');
     if (opts.ariaLabel) el.setAttribute('aria-label', opts.ariaLabel);
     const initialFocus = render(el, handle);
-    container.appendChild(el);
+    resolveContainer().appendChild(el);
     if (opts.menuNavigation) releaseMenuNavigation = wireMenuNavigation(el, opts.menuNavigation === true ? {} : opts.menuNavigation);
     position(el, anchor);
     if (opts.trackSize && typeof ResizeObserver !== 'undefined') {

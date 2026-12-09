@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-06T19:04:09.017Z",
+  "generatedAt": "2026-12-09T01:21:04.731Z",
   "tools": [
     {
       "id": "3d",
@@ -1954,7 +1954,8 @@
           "id": "award",
           "name": "Award",
           "category": "Recognition",
-          "description": "An award or a thank-you, signed by whoever hands it over."
+          "description": "An award or a thank-you, signed by whoever hands it over.",
+          "galleryCover": true
         },
         {
           "id": "completion-certification",
@@ -2655,12 +2656,14 @@
       "id": "claim",
       "name": "Claim",
       "description": "Claim your name on any media - image, PDF, video or audio. Stamp your author, copyright and licence as Content Credentials, on your device.",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "status": "official",
       "category": "utility",
       "requires": [
         "c2pa"
       ],
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "provenance",
         "copyright",
@@ -3533,10 +3536,12 @@
       "id": "convert-image",
       "name": "Convert Image",
       "description": "Turn HEIC, TIFF or any photo into WebP, JPEG or PNG - on your device.",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "status": "community",
       "category": "utility",
       "privacy": "on-device",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "image",
         "convert",
@@ -6135,6 +6140,7 @@
       "width": 1280,
       "height": 720,
       "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 3 7.5 12 12l9-4.5L12 3z\"/><path d=\"m3 12.5 9 4.5 9-4.5\"/><path d=\"m3 17 9 4.5 9-4.5\"/></svg>",
       "anim": "/tools/flythrough/card.webm",
       "preview": "/catalog/previews/flythrough.svg",
       "templates": [
@@ -6142,7 +6148,7 @@
           "id": "brand-starter",
           "name": "Open in motion",
           "category": "Brand",
-          "description": "An editable brand code window lifted into a camera move.",
+          "description": "Brand chart bars lifted into 3D layers and camera depth.",
           "galleryCover": true
         }
       ],
@@ -6257,10 +6263,12 @@
       "id": "font-convert",
       "name": "Convert Font",
       "description": "Convert a font between TrueType, OpenType and WOFF - on your device.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "status": "official",
       "category": "utility",
       "privacy": "on-device",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "font",
         "ttf",
@@ -9078,7 +9086,7 @@
           "id": "brand-starter",
           "name": "Business cards",
           "category": "Brand",
-          "description": "Ten business cards on one A4 sheet, with crop marks ready for the guillotine.",
+          "description": "Four brand cards imposed on one sheet, with crop marks ready for trimming.",
           "galleryCover": true
         },
         {
@@ -11387,147 +11395,6 @@
       }
     },
     {
-      "id": "spatial-photo",
-      "name": "Spatial Photo",
-      "description": "Drop in one photo and move a camera through it: depth is read on your device.",
-      "version": "0.1.4",
-      "status": "experimental",
-      "category": "designer",
-      "galleryArt": "icon",
-      "tags": [
-        "photo",
-        "depth",
-        "parallax",
-        "3d",
-        "motion",
-        "loop",
-        "webgl"
-      ],
-      "added": "2026-08-26",
-      "formats": [
-        "png",
-        "jpg",
-        "webp",
-        "webm",
-        "mp4",
-        "gif",
-        "avif",
-        "tiff",
-        "webp-anim"
-      ],
-      "width": 1280,
-      "height": 720,
-      "exportable": true,
-      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"M2 13l3.5-3 3 2.5\"/><circle cx=\"11\" cy=\"8\" r=\"1.5\"/><path d=\"M19 8v10a2 2 0 0 1-2 2H7\"/><path d=\"M9 18l-2 2 2 2\"/></svg>",
-      "preview": "/catalog/previews/spatial-photo.webp",
-      "i18n": {
-        "ar": {
-          "name": "صورة مكانية",
-          "description": "أضف صورة واحدة وحرّك كاميرا عبرها: يُقرأ العمق على جهازك."
-        },
-        "bg": {
-          "name": "Пространствена снимка",
-          "description": "Пусни една снимка и премести камера през нея: дълбочината се изчислява на устройството ти."
-        },
-        "bn": {
-          "name": "স্প্যাশিয়াল ফটো",
-          "description": "একটি ছবি দিন এবং তার ভেতর দিয়ে ক্যামেরা ঘোরান: গভীরতা আপনার ডিভাইসে পড়া হয়।"
-        },
-        "cs": {
-          "name": "Spatial Photo",
-          "description": "Vlož jednu fotku a projeď jí kamerou: hloubka se počítá přímo v zařízení."
-        },
-        "de": {
-          "name": "Raumfoto",
-          "description": "Legen Sie ein Foto ab und bewegen Sie eine Kamera hindurch: Die Tiefe wird auf Ihrem Gerät ausgelesen."
-        },
-        "es": {
-          "name": "Foto espacial",
-          "description": "Suelta una foto y mueve una cámara a través de ella: la profundidad se lee en tu dispositivo."
-        },
-        "fr": {
-          "name": "Photo spatiale",
-          "description": "Dépose une photo et déplace une caméra à travers elle : la profondeur est analysée sur ton appareil."
-        },
-        "hi": {
-          "name": "स्पेशियल फ़ोटो",
-          "description": "एक फ़ोटो डालें और उसमें कैमरे को घुमाएँ: गहराई आपके डिवाइस पर पढ़ी जाती है।"
-        },
-        "id": {
-          "name": "Spatial Photo",
-          "description": "Masukkan satu foto dan gerakkan kamera melewatinya: kedalaman dibaca di perangkat Anda."
-        },
-        "it": {
-          "name": "Foto spaziale",
-          "description": "Carica una foto e muovi una telecamera al suo interno: la profondità viene letta sul tuo dispositivo."
-        },
-        "ja": {
-          "name": "空間写真",
-          "description": "1枚の写真を読み込むと、その中をカメラが移動していきます - 奥行きはデバイス上で解析されます。"
-        },
-        "ko": {
-          "name": "공간 사진",
-          "description": "사진 한 장을 넣고 그 안에서 카메라를 움직여요. 깊이 정보를 기기에서 직접 읽어내요."
-        },
-        "ms": {
-          "name": "Foto Spasial",
-          "description": "Masukkan satu foto dan gerakkan kamera menerusinya: kedalaman dibaca terus di peranti anda."
-        },
-        "nl": {
-          "name": "Spatial Photo",
-          "description": "Sleep één foto naar binnen en beweeg er een camera doorheen: diepte wordt op je apparaat berekend."
-        },
-        "no": {
-          "name": "Romlig foto",
-          "description": "Last inn ett bilde og beveg et kamera gjennom det: dybden leses av på enheten din."
-        },
-        "pl": {
-          "name": "Zdjęcie przestrzenne",
-          "description": "Wstaw jedno zdjęcie i przeprowadź przez nie kamerę: głębia jest odczytywana na Twoim urządzeniu."
-        },
-        "pt": {
-          "name": "Spatial Photo",
-          "description": "Solte uma foto e mova uma câmera por dentro dela: a profundidade é lida no seu dispositivo."
-        },
-        "ro": {
-          "name": "Fotografie Spațială",
-          "description": "Adaugă o fotografie și mișcă o cameră prin ea: adâncimea este citită direct pe dispozitivul tău."
-        },
-        "sv": {
-          "name": "Rumsligt foto",
-          "description": "Lägg in ett foto och flytta en kamera genom det: djupet läses av på din enhet."
-        },
-        "tl": {
-          "name": "Spatial Photo",
-          "description": "Mag-drop ng isang litrato at igalaw ang camera papasok dito: nababasa ang depth sa iyong device."
-        },
-        "tr": {
-          "name": "Mekânsal Fotoğraf",
-          "description": "Tek bir fotoğraf bırak ve içinde bir kamera gezdir: derinlik cihazında okunur."
-        },
-        "uk": {
-          "name": "Просторове фото",
-          "description": "Додайте одне фото й проведіть крізь нього камеру: глибина зчитується прямо на вашому пристрої."
-        },
-        "ur": {
-          "name": "Spatial Photo",
-          "description": "ایک تصویر شامل کریں اور اس کے اندر کیمرہ حرکت دیں: گہرائی آپ کے آلے پر پڑھی جاتی ہے۔"
-        },
-        "vi": {
-          "name": "Ảnh Không Gian",
-          "description": "Thêm một bức ảnh vào và di chuyển máy quay xuyên qua nó: độ sâu được đọc ngay trên thiết bị của bạn."
-        },
-        "zh-hant": {
-          "name": "Spatial Photo",
-          "description": "拖放一張照片，讓鏡頭在其中移動：深度資訊會在你的裝置上讀取。"
-        },
-        "zh": {
-          "name": "空间照片",
-          "description": "导入一张照片，让镜头在其中移动：景深在你的设备上读取。"
-        }
-      }
-    },
-    {
       "id": "stationery",
       "name": "Stationery",
       "description": "Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF.",
@@ -11605,7 +11472,8 @@
           "id": "card-card-back",
           "name": "Business card back",
           "category": "Identity",
-          "description": "The reverse: lockup and tagline on the accent field."
+          "description": "The reverse: lockup on the accent field.",
+          "galleryCover": true
         },
         {
           "id": "card",
@@ -11960,10 +11828,12 @@
       "id": "strip-data",
       "name": "Strip Hidden Data",
       "description": "Remove metadata from images, audio and PDFs, and selected DOCX properties, and inspect other Office hidden content, on your device.",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "status": "official",
       "category": "utility",
       "privacy": "on-device",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "privacy",
         "exif",
@@ -12792,6 +12662,13 @@
           "description": "A camera tour between labelled locations."
         },
         {
+          "id": "brand-starter",
+          "name": "World globe",
+          "category": "Timezone",
+          "description": "A clean globe in your design system colours.",
+          "galleryCover": true
+        },
+        {
           "id": "global-webinar",
           "name": "Global webinar",
           "category": "Timezone",
@@ -13423,6 +13300,15 @@
         "order": 16,
         "blurb": "Directional, notice, hours, room, aisle, price, promotion and safety signs"
       },
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Directional sign",
+          "category": "Wayfinding",
+          "description": "Two clear directions set for across-the-room legibility.",
+          "galleryCover": true
+        }
+      ],
       "i18n": {
         "ar": {
           "name": "لافتات التوجيه",
@@ -14279,7 +14165,16 @@
       "height": 1000,
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"2.5\" width=\"16\" height=\"19\" rx=\"2\"/><line x1=\"8\" y1=\"7\" x2=\"16\" y2=\"7\"/><line x1=\"8\" y1=\"11\" x2=\"11\" y2=\"11\"/><line x1=\"13\" y1=\"11\" x2=\"16\" y2=\"11\"/><line x1=\"8\" y1=\"14.5\" x2=\"11\" y2=\"14.5\"/><line x1=\"13\" y1=\"14.5\" x2=\"16\" y2=\"14.5\"/><line x1=\"8\" y1=\"18\" x2=\"13\" y2=\"18\"/></svg>",
-      "preview": "/catalog/previews/brief.svg"
+      "preview": "/catalog/previews/brief.svg",
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "One-page brief",
+          "category": "Brand",
+          "description": "A focused summary with three clear takeaways.",
+          "galleryCover": true
+        }
+      ]
     },
     {
       "id": "calendar-ics",
@@ -14467,7 +14362,16 @@
       "height": 1000,
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M3 6.5l9 6.5 9-6.5\"/></svg>",
-      "preview": "/catalog/previews/email.svg"
+      "preview": "/catalog/previews/email.svg",
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Quick note",
+          "category": "Brand",
+          "description": "A concise mail window mock-up.",
+          "galleryCover": true
+        }
+      ]
     },
     {
       "id": "pricing-table",
@@ -14982,7 +14886,16 @@
       "height": 1000,
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"21\" y2=\"18\"/><circle cx=\"15\" cy=\"6\" r=\"2\" fill=\"currentColor\"/><circle cx=\"9\" cy=\"12\" r=\"2\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"18\" r=\"2\" fill=\"currentColor\"/></svg>",
-      "preview": "/catalog/previews/scorecard.svg"
+      "preview": "/catalog/previews/scorecard.svg",
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Quick evaluation",
+          "category": "Brand",
+          "description": "Three headline criteria with clear progress bars.",
+          "galleryCover": true
+        }
+      ]
     },
     {
       "id": "week",
@@ -15100,6 +15013,15 @@
             "ground": "ink"
           }
         }
+      ],
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Title card",
+          "category": "Brand",
+          "description": "A clean headline and design system mark on the primary field.",
+          "galleryCover": true
+        }
       ]
     },
     {
@@ -15190,6 +15112,15 @@
             "targetRank": "A",
             "targetSuit": "spades"
           }
+        }
+      ],
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Studio spread",
+          "category": "Brand",
+          "description": "A tabletop spread of face and pip cards in your design system colours.",
+          "galleryCover": true
         }
       ]
     }
