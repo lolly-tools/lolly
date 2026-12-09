@@ -140,10 +140,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1988,
-      "largestFunctionLines": 2599,
+      "lines": 1984,
+      "largestFunctionLines": 2593,
       "importFanIn": 1,
-      "importFanOut": 65,
+      "importFanOut": 64,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
