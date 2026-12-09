@@ -4,7 +4,7 @@
   "serialNumber": "urn:uuid:03b52500-692f-4257-8084-3e8f2e8098e3",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-09T10:37:36.043Z",
+    "timestamp": "2026-12-09T11:00:46.218Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -9396,9 +9396,7 @@
       "scope": "required",
       "licenses": [
         {
-          "license": {
-            "name": "unknown"
-          }
+          "expression": "Apache-2.0 OR MIT"
         }
       ],
       "hashes": [
