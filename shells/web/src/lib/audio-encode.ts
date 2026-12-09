@@ -50,7 +50,7 @@
  */
 import type { MetadataTags } from 'mediabunny';
 import { concatBytes } from '../../../../engine/src/bytes.ts';
-import { packWav, type WavAudio, type WavSampleFormat } from '../../../../engine/src/wav.ts';
+import { editWav, readWavLayout, parseWav, packWav, type WavAudio, type WavSampleFormat } from '../../../../engine/src/wav.ts';
 import { audioChunkSchedule } from '../bridge/video-mime.ts';
 import { buildMediabunnyMux, opusTimestampFixer } from '../bridge/mediabunny-mux.ts';
 
@@ -617,10 +617,15 @@ export async function renderAudioExport(
   const bytes = await (req.fetchBytes ?? defaultFetchBytes)(url);
   // decodeAudioData detaches the buffer it is given, and the pass-through below hands
   // these very bytes back, so the decoder reads a copy.
-  const decoded = await (req.decode ?? decodeAudioBytes)(bytes.slice(0));
+  let wav = null;
+  if (format === 'wav' && sniffAudioFormat(bytes) === 'wav') {
+    try { wav = readWavLayout(bytes); }
+    catch { /* Compressed WAV may still have a platform decoder. */ }
+  }
+  const decoded = wav ? null : await (req.decode ?? decodeAudioBytes)(bytes.slice(0));
 
-  const sampleRate = decoded.sampleRate;
-  const totalFrames = decoded.channels[0]?.length ?? 0;
+  const sampleRate = wav?.sampleRate ?? decoded!.sampleRate;
+  const totalFrames = wav?.frames ?? decoded!.channels[0]?.length ?? 0;
   const start = Math.max(0, req.audio?.start ?? 0);
   let from = Math.min(Math.round(start * sampleRate), totalFrames);
   if (from >= totalFrames && totalFrames > 0) {
@@ -635,12 +640,20 @@ export async function renderAudioExport(
   const fadeOut = Math.max(0, req.audio?.fadeOut ?? 0);
   const untouched = from === 0 && to === totalFrames && volume === 1 && !fadeIn && !fadeOut;
 
-  if (untouched && !req.forceEncode && sniffAudioFormat(bytes) === format) {
+  const keepWavFormat = !req.sampleFormat || (req.sampleFormat === 'float32'
+    ? wav?.formatTag === 3 && wav.bitsPerSample === 32
+    : wav?.formatTag === 1 && wav.bitsPerSample === 16 && wav.validBits === 16);
+  if (untouched && !req.forceEncode && (format !== 'wav' || keepWavFormat) && sniffAudioFormat(bytes) === format) {
     // The user asked for the file they already have. Hand back the source bytes.
     return new Blob([bytes as BlobPart], { type: AUDIO_MIME[format] });
   }
 
-  const pcm = sliceWithEnvelope(decoded, from, to, { volume, fadeIn, fadeOut });
+  if (to <= from) throw new Error(NO_AUDIO_MSG);
+  if (wav && keepWavFormat) {
+    const gain = volume !== 1 || fadeIn || fadeOut ? audioGain(to - from, sampleRate, volume, fadeIn, fadeOut) : undefined;
+    return new Blob([editWav(wav, from, to, gain)], { type: AUDIO_MIME.wav });
+  }
+  const pcm = sliceWithEnvelope(decoded ?? parseWav(bytes), from, to, { volume, fadeIn, fadeOut });
   if (!(pcm.channels[0]?.length ?? 0)) throw new Error(NO_AUDIO_MSG);
   return await encodeAudio(format, pcm, encodeOpts, deps);
 }
@@ -654,20 +667,28 @@ export function sliceWithEnvelope(
   const n = Math.max(0, to - from);
   const rate = pcm.sampleRate;
   const volume = env.volume ?? 1;
-  const inFrames = Math.min(n, Math.round((env.fadeIn ?? 0) * rate));
-  const outFrames = Math.min(n, Math.round((env.fadeOut ?? 0) * rate));
+  const gain = audioGain(n, rate, volume, env.fadeIn ?? 0, env.fadeOut ?? 0);
   const channels = pcm.channels.slice(0, MAX_CHANNELS).map((plane) => {
     const out = new Float32Array(n);
     out.set(plane.subarray(from, from + n));
     for (let i = 0; i < n; i++) {
-      let g = volume;
-      if (inFrames > 0 && i < inFrames) g *= i / inFrames;
-      if (outFrames > 0 && i >= n - outFrames) g *= (n - i) / outFrames;
+      const g = gain(i);
       if (g !== 1) out[i] = out[i]! * g;
     }
     return out;
   });
   return { channels: channels.length ? channels : [new Float32Array(n)], sampleRate: rate };
+}
+
+function audioGain(n: number, rate: number, volume: number, fadeIn: number, fadeOut: number) {
+  const inFrames = Math.min(n, Math.round(fadeIn * rate));
+  const outFrames = Math.min(n, Math.round(fadeOut * rate));
+  return (i: number) => {
+    let g = volume;
+    if (inFrames > 0 && i < inFrames) g *= i / inFrames;
+    if (outFrames > 0 && i >= n - outFrames) g *= (n - i) / outFrames;
+    return g;
+  };
 }
 
 /** Container sniff on the leading bytes - enough to tell the six apart, so the

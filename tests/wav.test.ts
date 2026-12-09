@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { packWav, parseWav } from '../engine/src/wav.ts';
+import { editWav, readWavLayout, packWav, parseWav } from '../engine/src/wav.ts';
 
 /**
  * Build a WAV file byte-for-byte. `write` receives a DataView over the data chunk
@@ -467,4 +467,22 @@ test('C2PA + LIST/INFO chunks do not change a headless analyse by one bit', asyn
   const a = await audio.analyse(bare, { fps: 10 });
   const b = await audio.analyse(extended, { fps: 10 });
   assert.deepEqual(JSON.parse(JSON.stringify(b)), JSON.parse(JSON.stringify(a)), 'identical analysis through the extra chunks');
+});
+
+test('a native 24-bit stereo trim keeps both channels and the original format extension', () => {
+  const original = wav({ sampleRate: 96000, bits: 24, channels: 2, frames: 12, extensible: true,
+    write: view => { for (let i = 0; i < 72; i++) view.setUint8(i, i * 7); } });
+  const src = readWavLayout(original);
+  const trimmed = editWav(src, 3, 8);
+  const dst = readWavLayout(trimmed);
+  assert.equal(dst.sampleRate, 96000);
+  assert.deepEqual(trimmed.subarray(dst.fmtStart, dst.fmtStart + dst.fmtLen), original.subarray(src.fmtStart, src.fmtStart + src.fmtLen));
+  assert.deepEqual(trimmed.subarray(dst.dataStart), original.subarray(src.dataStart + 18, src.dataStart + 48));
+});
+
+test('float64 gain retains headroom and precision', () => {
+  const n = 2 + 2 ** -32;
+  const src = readWavLayout(wav({ tag: 3, bits: 64, frames: 1, write: v => v.setFloat64(0, n, true) }));
+  const dst = readWavLayout(editWav(src, 0, 1, () => 0.75));
+  assert.equal(dst.view.getFloat64(dst.dataStart, true), n * 0.75);
 });

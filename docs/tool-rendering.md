@@ -185,6 +185,7 @@ The SVG and PDF exporter reads each element's computed style and writes the elem
 | `background-clip: padding-box` | The background colour stays inside the border in SVG. |
 | `outline` | Not exported. Use `border`, or `box-shadow` spread, for a visible ring. |
 | `box-shadow` (outer and `inset`), `text-shadow`, `filter: drop-shadow()` | Kept: native SVG filters, or the shape redrawn; PDF bakes only a blurred shadow. |
+| An SVG pattern with `patternUnits="userSpaceOnUse"` and simple, solid-colour shapes | PDF repeats the vector tile. This includes the hatches and dots in Chart. |
 | `filter: blur()` | Kept in SVG. PDF rasterises the element. |
 | `opacity`, `mix-blend-mode` | Kept in SVG. Blend modes rasterise in PDF. |
 | `overflow: hidden`; `clip-path` with `circle()`, `ellipse()`, `inset()` or `polygon()` | Kept as a clip. `clip-path: url()` or `path()` rasterises. |
