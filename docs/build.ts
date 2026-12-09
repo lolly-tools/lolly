@@ -298,6 +298,7 @@ const pages: Page[] = [
   { slug: 'learning-integration', title: 'Learning integration', src: 'learning-integration.md', pathway: 'builders', canonicalPath: 'build/learning-integration', contentLicense: 'CC-BY-SA-4.0', description: 'For developers: course packages, website progress storage, the browser progress event, xAPI recovery and building course packages from the command line.' },
   { slug: 'training-delivery', title: 'Deliver and update a course', src: 'training-delivery.md', pathway: 'creators', canonicalPath: 'create/training-delivery', contentLicense: 'CC-BY-SA-4.0', description: 'Choose a course format for each LMS or website, publish and test the package, release new versions and fix the problems people meet most.' },
   { slug: 'templates', title: 'Templates', src: 'templates.md', pathway: 'creators', canonicalPath: 'create/templates', contentLicense: 'CC-BY-SA-4.0', description: 'Saved starting points for a tool: how to keep one, how to open a tool on it every time, and how yours sit beside the ones a tool ships with.' },
+  { slug: 'content-factory', title: 'Content Matrix and Campaign Factory', src: 'content-factory.md', pathway: 'creators', canonicalPath: 'create/content-factory', contentLicense: 'CC-BY-SA-4.0', description: 'A visual first-timer guide for content teams scaling one campaign table across channels, sizes, languages and colourways, reviewing exceptions only, and scheduling signed Release Packets.' },
   { slug: 'batch', title: 'Lolly Batch and Lolly Multi-edit', src: 'batch.md', pathway: 'creators', canonicalPath: 'create/batch', contentLicense: 'CC-BY-SA-4.0', description: 'Make many versions of one design from rows or a spreadsheet with Lolly Batch, or edit up to eight saved designs side by side with Lolly Multi-edit.' },
   { slug: 'brand-studio', title: 'Lolly Design System Setup', src: 'brand-studio.md', pathway: 'creators', canonicalPath: 'create/brand-studio', contentLicense: 'CC-BY-SA-4.0', description: 'Make the design system yours at #/start: logo, colours, type, tokens, files and usage rules, then export it, move it between devices.' },
   { slug: 'onboard-a-brand', title: 'From brand guidelines to a design system', src: 'onboard-a-brand.md', pathway: 'creators', canonicalPath: 'create/onboard-a-brand', contentLicense: 'CC-BY-SA-4.0', description: 'Take an organisation\'s marks, colours, typefaces and rules from its standards into a Lolly design system, and check the result on a real piece.' },
@@ -335,6 +336,7 @@ const pages: Page[] = [
   { slug: 'music-generator', title: 'Music generator', src: 'music-generator.md', pathway: 'creators', canonicalPath: 'create/music-generator', contentLicense: 'CC-BY-SA-4.0', description: 'Make a track in any of Lolly\'s genres: shuffle, choose instruments, set the tune and the mix, then download an M4A or WAV file that is free to use with credit.' },
   { slug: 'generated-music', title: 'Generated music', src: 'generated-music.md', pathway: 'creators', canonicalPath: 'create/generated-music', contentLicense: 'CC-BY-SA-4.0', description: 'How a seed becomes a tune, what stays the same on every device, how each genre\'s instruments are made and measured, and what a track records.' },
   { slug: 'collaborate', title: 'Working together', src: 'collaborate.md', pathway: 'creators', canonicalPath: 'create/collaborate', contentLicense: 'CC-BY-SA-4.0', description: 'Edit a tool session with someone else: a private collab between two devices with no account or server, or a work collab through your organisation\'s Lolly Work.' },
+  { slug: 'collaborating-with-agents', title: 'Collaborating with agents', src: 'collaborating-with-agents.md', pathway: 'creators', canonicalPath: 'create/collaborating-with-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Use AI models and agents you already own on your phone, browser or computer to draft copy, fill charts, lift cutouts and co-edit designs while Lolly holds your brand rules steady.' },
   { slug: 'project-asset-transfers', title: 'Shared project assets', src: 'project-asset-transfers.md', pathway: 'creators', canonicalPath: 'create/project-asset-transfers', contentLicense: 'CC-BY-SA-4.0', description: 'With Lolly Work, browse shared project folders, copy files between projects, offer originals to the organisation library and send files to connected services.' },
   { slug: 'utilities', title: 'Utilities', src: 'utilities.md', pathway: 'creators', canonicalPath: 'create/utilities', contentLicense: 'CC-BY-SA-4.0', description: 'Fix a file on your device: share it safely, compare two versions, change its format, get the words out or check a colour.' },
   { slug: 'exporting', title: 'Export a file', src: 'exporting.md', pathway: 'creators', canonicalPath: 'create/exporting', contentLicense: 'CC-BY-SA-4.0', description: 'Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once, and see what travels with each file.' },
@@ -737,6 +739,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'training-creators', label: 'Build a course' },
       { slug: 'training-delivery', label: 'Deliver and update a course' },
       { slug: 'templates', label: 'Templates' },
+      { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
       { slug: 'batch', label: 'Lolly Batch and Lolly Multi-edit' },
       { slug: '3d-studio', label: 'Lolly 3D Studio' },
       { slug: 'chart', label: 'Lolly Chart' },
@@ -771,6 +774,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'formats', label: 'Formats' },
       { slug: 'fallback-fonts', label: 'Fallback fonts' },
       { slug: 'collaborate', label: 'Working together' },
+      { slug: 'collaborating-with-agents', label: 'Collaborating with agents' },
       { slug: 'project-asset-transfers', label: 'Shared project assets' },
       { slug: 'exporting', label: 'Export a file' },
     ] },
@@ -875,6 +879,8 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'ios-build', label: 'Building for iOS' },
     ] },
     { label: 'Also in other sections', items: [
+      { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
+      { slug: 'collaborating-with-agents', label: 'Collaborating with agents' },
       { slug: 'work-renders', label: 'Render jobs and batches' },
     ] },
   ] },
@@ -939,6 +945,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     ] },
     { label: 'Also in other sections', items: [
       { slug: 'organisation', label: 'Use Lolly at your organisation' },
+      { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
       { slug: 'kinds-of-communication', label: 'One brand, several kinds of communication' },
       { slug: 'work-identity-providers', label: 'Sign-in provider recipes' },
       { slug: 'work-audit', label: 'Audit log' },
@@ -3517,6 +3524,8 @@ const INFO_OPAL_TOKENS = `:root,[data-theme="light"]{--background:0 0% 100%;--fo
 // APP_TOKENS above: the web shell imports this same file, and a comment stripped
 // here would be a comment missing there.
 const LANDING_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-landing.css'), 'utf-8');
+// The credential mark on a picture, shared with the in-app reader in the same way.
+const CREDENTIAL_CSS = readFileSync(resolve(repoRoot, 'shells/web/src/styles/parts/docs-credential.css'), 'utf-8');
 // The reading components' stylesheet (plan 277), shared verbatim with the in-app reader
 // like the landing's. Appended after every other docs rule, so at equal specificity the
 // component wins over the site's base pre/code/blockquote styles.
@@ -4284,126 +4293,7 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
   [data-theme="dark"] .shots-motion .shot:not(.shot--in)>img{box-shadow:inset 0 0 0 1px hsl(var(--border)), 0 28px 60px #00000073}
 }
 
-/* ── Credential mark ────────────────────────────────────────────────────────
-   A photo credit that can be checked. Every mark rests CLOSED: one imprint glyph on
-   the artwork's corner (or after a figure's caption). Hover, keyboard focus or a tap
-   opens a small card above the glyph that reads top to bottom: who signed the file
-   and when, what the file is, any AI disclosure, then the actions.
-
-   The reveal needs no JavaScript. Hover and :focus-within open the card, so a
-   keyboard that reaches the glyph opens it and the next Tab lands on its first link.
-   The script adds only what CSS cannot: tap to open, Escape and a click outside to
-   close, aria-expanded, and keeping the card on screen.
-
-   The card is a popover, absolutely positioned against the glyph, so a closed mark
-   takes exactly the glyph's room wherever it sits and nothing it holds can move the
-   glyph off its corner. Closed, the card is hidden (visibility as well as opacity):
-   its links leave the tab order and its text leaves the accessibility tree. The
-   script keeps the trigger's aria-expanded in step with whether the card shows,
-   however it opened. The trigger's label carries every fact. */
-.shot-cred{position:absolute;inset-block-end:.55rem;inset-inline-end:.7rem;z-index:2;display:flex}
-/* The mark that is open stacks above its neighbours, so its card is never under the
-   next screenshot's glyph or a figure below. */
-.shot-cred:hover,.shot-cred:focus-within,.shot-cred[data-open]{z-index:5}
-/* Quiet by COLOUR and size, never by transparency. This mark used to rest at
-   opacity:.34, which faded the glyph's strokes along with its puck - so the ripple
-   path dissolved into whatever the screenshot's own corner happened to be and, at
-   1.4rem, read as a smudge rather than a mark. A credential nobody can make out is
-   not discreet, it is decoration.
-
-   So: the puck stays opaque enough to GUARANTEE the glyph's contrast whatever sits
-   behind it (screenshot corners are unpredictable - a white card, a dark timeline, a
-   photo), and the glyph is muted against that puck instead of against the shot. Rest
-   is legible; hover only sharpens it. */
-/* Positioned and lifted above the card, so the card's hover bridge (below) never lies
-   over the glyph and takes the click meant for the glyph. */
-.shot-cred-btn{position:relative;z-index:1;display:grid;place-items:center;width:1.4rem;height:1.4rem;flex:none;padding:0;
-  border:0;border-radius:50%;cursor:pointer;color:var(--muted);background:hsl(var(--popover) / 0.9);
-  box-shadow:0 1px 3px #00000024;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  transition:color .2s ease,background .2s ease,box-shadow .2s ease}
-.shot-cred-btn svg{width:.9rem;height:.9rem;display:block}
-/* Approaching the shot at all sharpens it; it never shouts. */
-.shot:hover .shot-cred-btn,.showcase:hover .shot-cred-btn{color:var(--dark)}
-.shot-cred-btn:hover,.shot-cred-btn:focus-visible{color:var(--dark);background:hsl(var(--popover));box-shadow:0 2px 6px #0003}
-/* The card. Anchored to the glyph's inline-END edge with no inline-start inset, it
-   grows toward inline-start (left in LTR, right in RTL): the side a page never
-   scrolls to, so even a closed card that reaches past the window edge adds no
-   sideways scroll. width:max-content gives it its natural size rather than the
-   glyph's; the max-width keeps it compact and inside a phone's width. 22rem holds a
-   vector shot's usual file row (kind, three counts and the size) on one line, so the
-   size is not left alone on a line of its own.
-   SHOT_CRED_SCRIPT sets --cred-shift on open when the card would cross a window
-   edge; the independent translate property composes with the open/close transform. */
-.shot-cred-line{position:absolute;inset-block-end:calc(100% + .4rem);inset-inline-end:0;
-  display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;
-  box-sizing:border-box;width:max-content;max-width:min(22rem,calc(100vw - 2rem));
-  padding:.55rem .75rem .6rem;border-radius:.8rem;
-  font-size:.75rem;line-height:1.4;font-weight:400;letter-spacing:normal;text-align:start;white-space:normal;
-  color:hsl(var(--popover-foreground));background:hsl(var(--popover) / 0.96);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  box-shadow:0 6px 20px #00000024, inset 0 0 0 1px var(--border);
-  opacity:0;visibility:hidden;
-  transform:translateY(.25rem);translate:var(--cred-shift,0px) 0;
-  transition:opacity var(--dur-2) ease,transform var(--dur-2) ease,visibility 0s linear var(--dur-2)}
-/* The way from the glyph to the card stays inside the mark. A bridge spans the card's
-   full width from its edge down to the glyph's far edge (the .4rem gap plus the
-   1.4rem glyph), so a pointer that leaves the glyph sideways on a straight line to a
-   link is still on the mark. Hidden visibility, not pointer-events, is what makes a
-   closed card ignore the pointer, so for the .18s a closing card takes to fade a
-   pointer that reaches it opens it again. */
-.shot-cred-line::after{content:'';position:absolute;inset-inline:0;inset-block-start:100%;block-size:1.8rem}
-/* No room above (the fixed site bar would cover the card): the script opens it below. */
-.shot-cred[data-below] .shot-cred-line{inset-block-end:auto;inset-block-start:calc(100% + .4rem);transform:translateY(-.25rem)}
-.shot-cred[data-below] .shot-cred-line::after{inset-block-start:auto;inset-block-end:100%}
-.shot-cred:hover .shot-cred-line,.shot-cred:focus-within .shot-cred-line,
-.shot-cred[data-open] .shot-cred-line{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
-/* Escape, or a second tap on the glyph, closes the card even while the pointer or the
-   focus is still on the glyph, and reaching another mark closes this one the same way.
-   The script clears this when the reader moves on. */
-.shot-cred[data-shut]:not([data-open]) .shot-cred-line{opacity:0;visibility:hidden;pointer-events:none}
-/* Rows. Facts are plain text separated by a middot (CSS content with empty alt text,
-   so a screen reader does not read the dots out). The dot hangs in the space before
-   each fact; the fact list is pulled back by that space and the row clips its own
-   start edge, so the dot before the FIRST fact on each line, a wrapped line too, falls
-   outside the row and is cut off. No row ever starts with a stray dot, in either
-   writing direction. */
-.shot-cred-row{max-width:100%}
-.shot-cred-who,.shot-cred-what{overflow:hidden}
-.shot-cred-facts{display:flex;flex-wrap:wrap;align-items:baseline;margin-inline-start:-1em}
-.shot-cred-anat{display:contents}
-/* Each fact takes its own direction from its text, so "39 KB" or a filename reads the
-   right way round inside an RTL row while the row itself still runs right to left. */
-.shot-cred-fact{position:relative;padding-inline-start:1em;white-space:nowrap;unicode-bidi:plaintext}
-.shot-cred-fact::before{content:'·';content:'·' / '';position:absolute;inset-inline-start:0;inline-size:1em;text-align:center;color:var(--muted)}
-/* (a) Who and when: the seal in the theme's green, the signer in full ink. The seal is
-   parted from "signed by" by a real space in the markup, and the site-wide seal margin
-   is taken off: a margin follows the page's direction while the fact follows its own
-   text, so in an RTL page the gap ended up on the wrong side of the seal. The signer
-   comes from the file's manifest and can be any length, so it wraps (at any letter if
-   it has to) rather than being cut off by the row's clipped start edge. */
-.shot-cred-who,.shot-cred-model{color:var(--muted)}
-.shot-cred-name{color:hsl(var(--popover-foreground));font-weight:650}
-.shot-cred-sig .shot-cred-name{white-space:normal;overflow-wrap:anywhere}
-.shot-cred-line .shot-cred-sig .prov-seal{width:.95em;height:.95em;margin-inline:0;vertical-align:-.15em;color:hsl(var(--primary))}
-/* (b) What the file is. A filename wraps rather than truncating - it is evidence the
-   card is naming, so hiding its tail hides the point. */
-.shot-cred-file{font-family:'SUSE Mono','SF Mono',monospace;font-size:.6875rem;overflow-wrap:anywhere}
-.shot-cred-what{color:var(--muted);font-variant-numeric:tabular-nums}
-/* (c) The AI disclosure is the one filled chip on the card, so it is never a fact to
-   skim past. */
-.shot-cred-ai{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem}
-.shot-cred-chip{padding:.05em .55em;border-radius:999px;font-weight:700;
-  background:hsl(var(--band-dark));color:hsl(var(--on-band-dark))}
-/* (d) The actions, as small links. The colour is the theme's primary, not --green:
-   the landing's dark bands repoint --green at their bright accent, which would sink
-   on this light card. */
-/* The row gap clears a focus ring (2px plus its 2px offset) when the actions wrap. */
-.shot-cred-acts{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-block-start:.1rem}
-.shot-cred .shot-cred-do{font:inherit;font-weight:600;color:hsl(var(--primary));text-decoration:none;white-space:nowrap;border-radius:.3em}
-.shot-cred .shot-cred-do:hover{text-decoration:underline}
-.shot-cred .shot-cred-do:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px}
-/* The "try it" offer under a shot. In the FLOW and OUTSIDE the .shot wrapper, not in
+${CREDENTIAL_CSS}/* The "try it" offer under a shot. In the FLOW and OUTSIDE the .shot wrapper, not in
    the overlay: the credential is a mark on the artwork, this is a line of the page, and
    they must not compete. Outside matters structurally too - .shot-cred is anchored to
    the wrapper's bottom edge, so a link inside it pushes that edge down and the mark
@@ -4445,37 +4335,6 @@ html:not([data-theme="dark"]):not([data-theme="brand"]):not([data-a11y-contrast=
    whole point of the picture - so this hero's mark sits mid-height rather than in the bottom
    corner where it would cover the words it is arguing about. */
 .asset-cred[data-shot="/info/not-a-pipe.webp"] .shot-cred{inset-block-end:50%}
-/* "Copy signed source" is a BUTTON among two links (it does something to the reader's
-   machine rather than going somewhere), so it is stripped back to look like them -
-   the alternative, a link with a click handler, would lie to the keyboard and to the
-   status bar about where it goes. */
-button.shot-cred-copy{border:0;background:none;padding:0;cursor:pointer}
-.shot-cred-copy-label{pointer-events:none}
-/* An AI declaration is not a detail to be discovered - if a shot ever carries one,
-   its mark arrives already at full contrast and wearing the brand ring, so it reads
-   as a statement rather than as the same quiet glyph every other shot has. The ring
-   stands off the puck by a hairline of the card colour: in the light theme the puck
-   and --green are the same dark green, so a ring drawn straight onto the puck vanished
-   into it. With the words no longer showing at rest, the ring has to be seen. */
-.shot-cred--ai .shot-cred-btn{color:hsl(var(--on-band-dark));background:hsl(var(--band-dark));box-shadow:0 0 0 1.5px hsl(var(--popover)),0 0 0 3px var(--green)}
-/* Dark mode: same contract, inverted. The puck is near-opaque for the same reason -
-   a dark screenshot's corner is not reliably darker than the puck - and the glyph is
-   a muted grey against it, not a full-white one, so it stays quiet without becoming
-   the invisible stroke this used to be. Approached, it turns to the page's ink (white):
-   --pale is a dark surface in this theme, and a glyph in it vanished on hover. */
-[data-theme="dark"] .shot-cred-btn{color:#99a0a4;background:hsl(var(--popover) / 0.9);box-shadow:0 1px 3px #0006}
-[data-theme="dark"] .shot:hover .shot-cred-btn,[data-theme="dark"] .showcase:hover .shot-cred-btn{color:var(--text)}
-[data-theme="dark"] .shot-cred-btn:hover,[data-theme="dark"] .shot-cred-btn:focus-visible{color:var(--text);background:hsl(var(--popover));box-shadow:0 2px 6px #0008}
-/* The AI glyph keeps its ring in the dark theme too, and its puck is OPAQUE: the rule
-   above replaces every glyph's shadow at equal specificity, and a 40% green puck read at
-   about 1.5:1 on light artwork, quieter than a plain glyph. */
-[data-theme="dark"] .shot-cred--ai .shot-cred-btn{color:hsl(var(--primary-foreground));background:hsl(var(--primary));box-shadow:0 0 0 1.5px hsl(var(--popover)),0 0 0 3px var(--green)}
-/* On the dark and brand pages the card needs a deeper shadow to lift off the page, and
-   the AI chip turns to the bright primary so it still reads as filled. */
-[data-theme="dark"] .shot-cred-line,[data-theme="brand"] .shot-cred-line{box-shadow:0 6px 20px #0000008c, inset 0 0 0 1px var(--border)}
-[data-theme="dark"] .shot-cred-chip,[data-theme="brand"] .shot-cred-chip{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}
-@media(prefers-reduced-motion:reduce){.shot-cred-line{transition:none;transform:none}}
-html[data-a11y-motion="reduce"] .shot-cred-line{transition:none;transform:none}
 
 /* ── Theme twin: two committed files, one shown ────────────────────────────
    A "dark=1" recipe ships a second baseline captured with the app pinned dark, and
@@ -6182,10 +6041,10 @@ const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'quickstart', label: 'Product, organisation and vocabulary', slugs: ['index', 'content-sovereignty', 'suse-brandfolder', 'faq', 'organisation', 'glossary', 'work-status', 'about'] },
   { hub: 'quickstart', label: 'First steps', slugs: ['what-is-lolly', 'how-lolly-works', 'make-something', 'install', 'supported-environments'] },
   { hub: 'quickstart', label: 'The Lolly Demo brand', slugs: ['lolly-demo', 'lolly-demo-in-use'] },
-  { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'create-a-tool', 'training-creators', 'training-delivery', 'templates', 'batch', '3d-studio', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
+  { hub: 'creators', label: 'Design and templates', slugs: ['using', 'design', 'create-a-tool', 'training-creators', 'training-delivery', 'templates', 'content-factory', 'batch', '3d-studio', 'chart', 'design-import', 'design-layout', 'darkroom', 'rebrand', 'text-composition', 'utilities', 'email', 'extension'] },
   { hub: 'creators', label: 'Design systems', slugs: ['brand-studio', 'onboard-a-brand', 'brand-architectures', 'kinds-of-communication', 'colourways', 'partners', 'brand-page'] },
   { hub: 'creators', label: 'Find and keep your work', slugs: ['find-your-work', 'sync', 'search', 'dashboard', 'profile', 'ask', 'favourites'] },
-  { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'collaborate', 'project-asset-transfers', 'exporting'] },
+  { hub: 'creators', label: 'Collaborate and export', slugs: ['formats', 'fallback-fonts', 'collaborate', 'collaborating-with-agents', 'project-asset-transfers', 'exporting'] },
   { hub: 'creators', label: 'Motion and presenting', slugs: ['hdr-editing', 'sequence-editor', 'presenting', 'interactive-pages', 'agenda', 'animating', 'rondocode'] },
   { hub: 'creators', label: 'Music', slugs: ['background-music', 'music-generator', 'generated-music'] },
   { hub: 'creators', label: 'Team playbooks and comparisons', slugs: ['positioning', 'compare', 'compare-canva', 'compare-adobe', 'compare-figma', 'compare-render-apis', 'compare-converters', 'compare-penpot', 'compare-brand-portals', 'dam-production', 'sales', 'press', 'marketing', 'legal'] },
@@ -6333,6 +6192,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'learning-integration': 'convert',
   'training-delivery': 'upload',
   'templates': 'folder',
+  'content-factory': 'layers',
   'batch': 'layers',
   'brand-studio': 'palette',
   'onboard-a-brand': 'upload',
@@ -6370,6 +6230,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'music-generator': 'music',
   'generated-music': 'neurobeat',
   'collaborate': 'people',
+  'collaborating-with-agents': 'sparkle',
   'project-asset-transfers': 'folder',
   'utilities': 'wrench',
   'exporting': 'download',
@@ -6576,7 +6437,7 @@ function sidebarLinkHtml(lang: Lang, it: SideItem, activeHref: string, icon: boo
   // (the page whose whole subject is making things findable for everyone).
   // Only two - a third colour would flatten the signal back into
   // decoration. See docs/inclusive-design.md.
-  const hue = it.slug === 'ai-stance' || it.slug === 'ai-agents' ? ' is-ai'
+  const hue = it.slug === 'ai-stance' || it.slug === 'ai-agents' || it.slug === 'collaborating-with-agents' ? ' is-ai'
     : it.slug === 'inclusive-design' ? ' is-inclusive' : '';
   const glyph = icon ? SIDEBAR_ICON[it.slug] : undefined;
   const ic = glyph ? `<span class="sidebar-ic${hue}" aria-hidden="true">${docIcon(glyph)}</span>` : '';

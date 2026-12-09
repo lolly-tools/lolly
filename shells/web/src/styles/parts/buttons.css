@@ -246,6 +246,7 @@
 .btn--glass,
 .tools-home,                                      /* components.css - the shared back pill */
 .profile-link,                                    /* components.css - top-right profile pill */
+.profile-fab,                                     /* topbar.css - top-right profile FAB */
 .filter-fab,                                      /* gallery.css - sort/filter & view-options FAB */
 .history-fab,                                     /* utilities.css/topbar.css - saved-sessions FAB */
 .projects-back,                                   /* projects.css - folder breadcrumb back square */
@@ -257,8 +258,14 @@
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
   background: var(--ui-liquid-glass-bg);
-  box-shadow: var(--ui-effect-liquid-glass-icon);
+  box-shadow: var(--ui-effect-liquid-glass);
   text-shadow: 0 1px hsl(var(--secondary) / .5);
   color: inherit;   /* the parent's colour, not .btn's or the browser's button or link colour */
   transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
+}
+.btn--glass:hover:not(:disabled),
+.btn--glass:focus-visible,
+.btn--glass[aria-expanded="true"] {
+  background: var(--ui-liquid-glass-lens);
+  box-shadow: var(--ui-effect-liquid-glass-lens);
 }

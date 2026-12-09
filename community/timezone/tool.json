@@ -65,21 +65,6 @@
       "default": [
         {
           "place": "London, GB"
-        },
-        {
-          "place": "Nuremberg, DE"
-        },
-        {
-          "place": "Prague, CZ"
-        },
-        {
-          "place": "Sofia, BG"
-        },
-        {
-          "place": "San Francisco, US"
-        },
-        {
-          "place": "Noosa, AU"
         }
       ],
       "help": "Type a city or IANA timezone in the first column; press Enter for the next row. The other columns are optional: add a country code for an ambiguous city (London, GB), and move rows to set the tour route. Coordinates and a timezone override the lookup.",
@@ -423,7 +408,7 @@
       "id": "showConnections",
       "label": "Connections between places",
       "type": "boolean",
-      "default": true,
+      "default": false,
       "section": "Map detail"
     },
     {

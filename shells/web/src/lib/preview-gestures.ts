@@ -96,6 +96,39 @@ export function mountPreviewGestures(stage: HTMLElement, ops: PreviewGestures): 
   stage.addEventListener('dragstart', (e) => {
     if (ops.enabled() && !interactive(e.target)) e.preventDefault();
   }, { signal });
+  // Safari and macOS WebKit trackpads emit cumulative gesture* scale events rather than ctrl+wheel.
+  // Guard with contacts.size < 2 so touch screens never apply a second zoom pass beside pointers.
+  let gestureScale = 1;
+  let gestureActive = false;
+  stage.addEventListener('gesturestart', (e) => {
+    if (!ops.enabled() || interactive(e.target)) return;
+    e.preventDefault();
+    if (contacts.size >= 2) return;
+    const ge = e as Event & { scale?: number };
+    gestureScale = ge.scale && ge.scale > 0 ? ge.scale : 1;
+    gestureActive = true;
+  }, { passive: false, signal });
+  stage.addEventListener('gesturechange', (e) => {
+    if (!ops.enabled()) return;
+    e.preventDefault();
+    if (!gestureActive || contacts.size >= 2) return;
+    const ge = e as Event & { scale?: number; clientX?: number; clientY?: number };
+    const next = ge.scale && ge.scale > 0 ? ge.scale : gestureScale;
+    if (gestureScale > 0 && next > 0) {
+      const rect = stage.getBoundingClientRect();
+      const anchor = {
+        clientX: typeof ge.clientX === 'number' ? ge.clientX : rect.left + rect.width / 2,
+        clientY: typeof ge.clientY === 'number' ? ge.clientY : rect.top + rect.height / 2,
+      };
+      ops.pinch(next / gestureScale, anchor, 0, 0);
+    }
+    gestureScale = next;
+  }, { passive: false, signal });
+  stage.addEventListener('gestureend', (e) => {
+    if (gestureActive) e.preventDefault();
+    gestureActive = false;
+    gestureScale = 1;
+  }, { passive: false, signal });
   return { reset, destroy: () => { controller.abort(); reset(); } };
 }
 

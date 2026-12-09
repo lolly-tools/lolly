@@ -13,10 +13,9 @@
  *   'neutral' - the community/app-store build: one public SEED profile's
  *               toolset (community plus that brand's tools, resolved by name,
  *               independently of whichever profile is active here) plus a
- *               lean catalog seed. Each shell chooses its seed (`seedProfile`):
- *               the desktop app ships lolly-demo, whose index lists the blank
- *               starter as a companion design system so a new person can
- *               switch to it; the mobile app ships lolly-start. The seed is
+ *               lean catalog seed. Both the desktop and mobile apps ship
+ *               lolly-demo, whose index lists the blank starter as a companion
+ *               design system so a new person can switch to it. The seed is
  *               the
  *               generated tool index, the asset index filtered to the entries
  *               whose bytes ride along, and those bytes - plus the tool
@@ -78,6 +77,56 @@ export function resolveEmbedMode(value, fallback) {
   return mode;
 }
 
+/** True when packaging the iOS App Store build (direct Tauri iOS build or release frontend wrapper). */
+export function isIosAppStoreBuild(env = process.env) {
+  return env.LOLLY_RELEASE_PLATFORM === 'ios'
+    || env.TAURI_ENV_PLATFORM === 'ios'
+    || env.VITE_LOLLY_IOS_APP_STORE === '1';
+}
+
+/** Drop unlisted/retired tools from an iOS dist tree and its embedded tool indexes before signing. */
+export function pruneIosUnlistedTools(outDir) {
+  const unlistedIds = new Set();
+  const indexPath = join(outDir, 'catalog/tools/index.json');
+  let index = null;
+  if (existsSync(indexPath)) {
+    index = JSON.parse(readFileSync(indexPath, 'utf8'));
+    if (Array.isArray(index?.tools)) {
+      for (const entry of index.tools) {
+        if (entry?.listed === false && typeof entry.id === 'string') unlistedIds.add(entry.id);
+      }
+    }
+  }
+  const toolsDir = join(outDir, 'tools');
+  if (existsSync(toolsDir)) {
+    for (const entry of readdirSync(toolsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const manifestPath = join(toolsDir, entry.name, 'tool.json');
+      if (!existsSync(manifestPath)) continue;
+      try {
+        const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+        if (manifest?.listed === false) unlistedIds.add(entry.name);
+      } catch { /* assertDistState / validate-catalog owns malformed JSON checks */ }
+    }
+  }
+  if (!unlistedIds.size) return;
+  if (index && Array.isArray(index.tools)) {
+    index.tools = index.tools.filter((entry) => entry?.listed !== false && !unlistedIds.has(entry?.id));
+    writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
+  }
+  const slimPath = join(outDir, 'catalog/tools/index.slim.json');
+  if (existsSync(slimPath)) {
+    const slim = JSON.parse(readFileSync(slimPath, 'utf8'));
+    if (Array.isArray(slim?.tools)) {
+      slim.tools = slim.tools.filter((entry) => entry?.listed !== false && !unlistedIds.has(entry?.id));
+      writeFileSync(slimPath, JSON.stringify(slim) + '\n');
+    }
+  }
+  for (const id of unlistedIds) {
+    rmSync(join(toolsDir, id), { recursive: true, force: true });
+  }
+}
+
 // fs.cpSync's `dereference: true` does NOT resolve nested directory symlinks
 // (verified on Node v24.19.0: copying the tools/ symlink farm reproduces the
 // links) - which is how earlier dmgs embedded dist/tools/* as ABSOLUTE
@@ -108,7 +157,7 @@ export const SEED_PROFILES = ['lolly-start', 'lolly-demo'];
  *  resolver applies the profile's pack order, its exclusions and the overlay
  *  (`extends`) union, so the neutral embed no longer has to refuse an overlay
  *  tool - it composes one the same way dist and the CLI do. */
-function neutralRoots(seedProfile = 'lolly-start') {
+function neutralRoots(seedProfile = 'lolly-demo') {
   if (!SEED_PROFILES.includes(seedProfile)) {
     throw new Error(`seedProfile must be one of ${SEED_PROFILES.join(', ')}, got '${seedProfile}'`);
   }
@@ -164,7 +213,7 @@ function copyNeutralCatalog(roots, outDir) {
  * against the ACTIVE profile (the neutral mode is a build concern); in production
  * they are written into dist/ so the Tauri WebView can reach them offline.
  */
-export function bundleRepoDirs({ outDirDefault, mode, seedProfile }) {
+export function bundleRepoDirs({ outDirDefault, mode, seedProfile, iosAppStore = isIosAppStoreBuild() }) {
   return {
     name: 'bundle-repo-dirs',
     configureServer(server) {
@@ -196,18 +245,19 @@ export function bundleRepoDirs({ outDirDefault, mode, seedProfile }) {
         // The one copy the resolver keeps, shared with the web shell's build: a real
         // tools/ + catalog/ tree, because the WebView serves both over HTTP.
         materializeInto(outDir);
-        return;
+      } else {
+        // neutral: the seed brand's tool set + its seed catalog, asked for by profile
+        // name, so whichever brand is active here does not change the artifact.
+        const roots = neutralRoots(seedProfile);
+        for (const id of toolDirs(roots).keys()) copyToolTree(id, roots, outDir);
+        copyNeutralCatalog(roots, outDir);
+        // The docs narration was removed on 2026-10-08, but a public/info built
+        // before then can still hold its recordings (~30 MB of .opus) and playlist.
+        // Vite copies public/ whole, so prune them before they embed.
+        rmSync(join(outDir, 'info/audio'), { recursive: true, force: true });
+        rmSync(join(outDir, 'info/audio-index.json'), { force: true });
       }
-      // neutral: the seed brand's tool set + its seed catalog, asked for by profile
-      // name, so whichever brand is active here does not change the artifact.
-      const roots = neutralRoots(seedProfile);
-      for (const id of toolDirs(roots).keys()) copyToolTree(id, roots, outDir);
-      copyNeutralCatalog(roots, outDir);
-      // The docs narration was removed on 2026-10-08, but a public/info built
-      // before then can still hold its recordings (~30 MB of .opus) and playlist.
-      // Vite copies public/ whole, so prune them before they embed.
-      rmSync(join(outDir, 'info/audio'), { recursive: true, force: true });
-      rmSync(join(outDir, 'info/audio-index.json'), { force: true });
+      if (iosAppStore) pruneIosUnlistedTools(outDir);
     },
   };
 }
@@ -227,9 +277,10 @@ export function bundleRepoDirs({ outDirDefault, mode, seedProfile }) {
  * the public site, for other sites' link previews. An installed app serves no
  * link previews, so the cards were weight nothing read.
  */
-export function pruneEmbeddedDownloads({ outDirDefault }) {
+export function pruneEmbeddedDownloads({ outDirDefault, iosAppStore = isIosAppStoreBuild() }) {
   const RUNTIME_FETCHED = ['models'];
   const NEVER_READ_IN_APP = ['info/og'];
+  const IOS_INSTALLER_DOCS = ['info/install.html', 'info/install.md', 'info/start/install.html', 'info/start/install.md'];
   return {
     name: 'prune-embedded-downloads',
     writeBundle(options) {
@@ -237,13 +288,27 @@ export function pruneEmbeddedDownloads({ outDirDefault }) {
       for (const dir of [...RUNTIME_FETCHED, ...NEVER_READ_IN_APP]) {
         rmSync(resolve(outDir, dir), { recursive: true, force: true });
       }
+      if (iosAppStore) {
+        for (const rel of IOS_INSTALLER_DOCS) {
+          rmSync(resolve(outDir, rel), { force: true });
+        }
+        const infoDir = resolve(outDir, 'info');
+        if (existsSync(infoDir)) {
+          for (const entry of readdirSync(infoDir, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            for (const rel of ['install.html', 'install.md', 'start/install.html', 'start/install.md']) {
+              rmSync(join(infoDir, entry.name, rel), { force: true });
+            }
+          }
+        }
+      }
     },
   };
 }
 
 /** Fail the build unless dist/ is self-contained and shaped as the mode
  *  promises. */
-export function assertDistState({ outDirDefault, mode }) {
+export function assertDistState({ outDirDefault, mode, iosAppStore = isIosAppStoreBuild() }) {
   const findSymlinks = (dir, out = []) => {
     for (const entry of readdirSync(dir)) {
       const p = join(dir, entry);
@@ -279,6 +344,26 @@ export function assertDistState({ outDirDefault, mode }) {
       }
       mustNot('models', 'runtime-downloaded models must never embed (pruneEmbeddedDownloads)');
       mustNot('info/og', 'the docs link-preview cards must never embed (pruneEmbeddedDownloads)');
+      if (iosAppStore) {
+        mustNot('info/install.html', 'external binary installer download page must never embed on iOS');
+        mustNot('info/start/install.html', 'external binary installer download page must never embed on iOS');
+        const toolIndex = JSON.parse(readFileSync(join(outDir, 'catalog/tools/index.json'), 'utf8'));
+        if (Array.isArray(toolIndex?.tools)) {
+          const unlistedInIndex = toolIndex.tools.find((t) => t?.listed === false);
+          if (unlistedInIndex) {
+            throw new Error(`iOS dist catalog/tools/index.json lists unlisted tool ${unlistedInIndex.id}`);
+          }
+        }
+        for (const entry of readdirSync(join(outDir, 'tools'), { withFileTypes: true })) {
+          if (!entry.isDirectory()) continue;
+          const manifestPath = join(outDir, 'tools', entry.name, 'tool.json');
+          if (!existsSync(manifestPath)) continue;
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+          if (manifest?.listed === false) {
+            throw new Error(`iOS dist/tools/${entry.name} embeds an unlisted tool`);
+          }
+        }
+      }
       if (mode === 'neutral') {
         mustNot('catalog/og', 'the neutral seed carries no og cards');
         mustNot('catalog/assets/lolly/loops', 'excluded asset family (NEUTRAL_EXCLUDED_ASSET_PREFIXES)');

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { docsHref, t } from '../i18n.ts';
+import { isIosAppStoreShell, isTauriShell } from './native-shell.ts';
 import { isWebGpuFailure, isWebGpuMissing, webGpuFailureText, type WebGpuErrorCode } from './webgpu/device.ts';
 import { getFloatCluster } from './float-cluster.ts';
 import { APPROVED_FAUNA, hydrateFauna } from '../components/fauna-art.ts';
@@ -65,14 +66,17 @@ export function webGpuGate(error: Error & { code: WebGpuErrorCode }, reload: () 
     browsers.append(node('li', '', name));
   }
   const actions = node('div', 'webgpu-gate-actions');
-  const app = node('a', 'btn btn--primary webgpu-gate-btn', t('Get the desktop app'));
-  app.href = docsHref('install');
+  if (!isTauriShell() && !isIosAppStoreShell()) {
+    const app = node('a', 'btn btn--primary webgpu-gate-btn', t('Get the desktop app'));
+    app.href = docsHref('install');
+    actions.append(app);
+  }
   const why = node('a', 'btn btn--ghost webgpu-gate-btn', t('Read why'));
   why.href = docsHref('supported-environments');
   const again = node('button', 'btn btn--ghost webgpu-gate-btn', t('Reload'));
   again.type = 'button';
   again.addEventListener('click', reload);
-  actions.append(app, why, again);
+  actions.append(why, again);
   gate.append(fauna, title, lead, node('p', 'webgpu-gate-label', t('These work today:')), browsers, actions);
   return gate;
 }

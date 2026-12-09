@@ -40,6 +40,7 @@
 
 import { openDB } from '../bridge/db.ts';
 import { instancePath } from './instance.ts';
+import { isIosAppStoreShell } from './native-shell.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 
 /** The Cache Storage bucket sideloaded tool files live in. Mirrored by sw.js
@@ -179,22 +180,26 @@ async function writeMap(map: InstalledMap): Promise<void> {
 
 /** The installed tool ids (empty when none). */
 export async function installedToolIds(): Promise<Set<string>> {
+  if (isIosAppStoreShell()) return new Set();
   return new Set(Object.keys(await readMap()));
 }
 
 /** Whether a tool id is installed on this device. */
 export async function isToolInstalled(id: string): Promise<boolean> {
+  if (isIosAppStoreShell()) return false;
   const map = await readMap();
   return Object.hasOwn(map, id);
 }
 
 /** Every installed tool's metadata (for the listing + storage meter). */
 export async function installedToolMetas(): Promise<InstalledToolMeta[]> {
+  if (isIosAppStoreShell()) return [];
   return Object.values(await readMap());
 }
 
 /** One installed tool's metadata, or null. */
 export async function getInstalledTool(id: string, digest?: string): Promise<InstalledToolMeta | null> {
+  if (isIosAppStoreShell()) return null;
   if (digest) {
     const db = await openDB();
     const revisions = await db.get('profile', `${INSTALLED_KEY}:revisions`) as InstalledMap | undefined;
@@ -281,6 +286,9 @@ export function installTool(input: InstallToolInput): Promise<InstalledToolMeta>
   return next;
 }
 async function performInstall(input: InstallToolInput): Promise<InstalledToolMeta> {
+  if (isIosAppStoreShell()) {
+    throw new UnsupportedToolError('Installing custom tools is disabled on iOS.', 'ios-app-store');
+  }
   const id = input.manifest?.id;
   if (!id || !/^[a-z0-9][\w.-]*(?:\/[a-z0-9][\w.-]*)*$/i.test(id)) {
     throw new UnsupportedToolError(`Cannot install a tool with an invalid id: ${String(id)}`, 'bad-id');
@@ -355,6 +363,9 @@ export async function uninstallTool(id: string): Promise<void> {
  * `tool-not-found` the network fetchFile does, so an optional file degrades identically.
  */
 export function installedFetchFile(toolId: string, digest?: string): (path: string) => Promise<string> {
+  if (isIosAppStoreShell()) {
+    return async () => { throw new Error('tool-not-found'); };
+  }
   const selected = getInstalledTool(toolId, digest);
   return async (path: string) => {
     if (!('caches' in globalThis)) throw new Error('tool-not-found');

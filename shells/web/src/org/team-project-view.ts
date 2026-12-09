@@ -12,6 +12,7 @@ import type { ProjectsViewMode } from '../views/projects-view-options.ts';
 import { applyDensity, readDensity } from '../components/browse-layout.ts';
 import { applyCardSize, readCardSize } from '../components/view-options.ts';
 import { confirmDialog, promptDialog } from '../components/confirm-dialog.ts';
+import { mountModal } from '../components/modal.ts';
 import { duplicateProjectItem } from './team-project-duplicate.ts';
 import { mountTeamProjectActions } from './team-project-actions.ts';
 import { orgConfig } from './index.ts';
@@ -33,7 +34,8 @@ import { tokenize } from '../lib/search/match.ts';
 import { buildFolderHaystack, matchesHaystack } from '../lib/search/projects-source.ts';
 import { mountInviteLinkControl } from '../components/invite-link-control.ts';
 import { projectInviteLinks } from './project-invite-links.ts';
-import { showProjectInviteLink } from './project-sharing.ts';
+import { showProjectInviteLink, canManageSharedProject, convertSharedProjectToLocalWithConfirm, deleteSharedProjectWithConfirm } from './project-sharing.ts';
+import type { FolderHost } from '../folders.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
 import { openNewFileDialog } from '../lib/project-text-file.ts';
 import { mountProjectAgentsPanel } from './project-agents-panel.ts';
@@ -61,9 +63,29 @@ interface ProjectViewOptions {
   downloadSession?(sessionId: string, name: string, current: () => boolean): Promise<void>;
 }
 
-export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOptions): () => void {
+export interface TeamProjectViewUpdate {
+  query?: string;
+  list?: boolean;
+  layout?: () => ProjectsViewMode;
+  head?: () => string;
+  sort?: string;
+  reversed?: boolean;
+}
+
+export type TeamProjectViewHandle = (() => void) & {
+  updateView?: (next: TeamProjectViewUpdate) => boolean;
+};
+
+export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOptions): TeamProjectViewHandle {
   const source = getSessionSource(), abort = new AbortController();
   let disposed = false, ticket = 0, opening = false;
+  let currentQuery = opts.query ?? '';
+  let currentList = opts.list ?? false;
+  let currentLayout = opts.layout;
+  let currentHead = opts.head;
+  let currentSort = opts.sort ?? 'modified';
+  let currentReversed = opts.reversed ?? false;
+  let renderLoadedContents: (() => void) | undefined;
   let clearToolbar: (() => void) | undefined;
   let clearPreviews: (() => void) | undefined;
   let clearAssetPreview: (() => void) | undefined;
@@ -71,7 +93,7 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
   let clearAgents: (() => void) | undefined;
   let clearPresence: (() => void) | undefined;
   let clearInvite: (() => void) | undefined, invitation: BodyPopoverHandle | undefined;
-  let createFileAction: (() => void) | undefined, closeNewFile: (() => void) | undefined;
+  let createFileAction: (() => void) | undefined, closeNewFile: (() => void) | undefined, closeNewSession: (() => void) | undefined;
   let createFolderAction: (() => void) | undefined;
   container.addEventListener('lolly:team-file-create', () => createFileAction?.(), { signal: abort.signal });
   container.addEventListener('lolly:team-folder-create', () => createFolderAction?.(), { signal: abort.signal });
@@ -118,7 +140,7 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
   async function load(message?: string): Promise<void> {
     if (!source || !current()) return;
     const my = ++ticket;
-    createFolderAction = undefined; createFileAction = undefined; closeNewFile?.();
+    createFolderAction = undefined; createFileAction = undefined; renderLoadedContents = undefined; closeNewFile?.(); closeNewSession?.();
     clearToolbar?.(); clearToolbar = undefined;
     clearPreviews?.(); clearPreviews = undefined;
     clearAssetPreview?.(); clearAssetPreview = undefined;
@@ -161,6 +183,17 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
       if (!current()) return;
       if (got.ok) void load(); else notice.textContent = tRaw('Could not rename this project. Refresh and try again.');
     })(); }, false, 'pen'));
+    if (canManageSharedProject(projectRole)) {
+      actions.append(button(tRaw('Convert to local only'), () => { void (async () => {
+        const res = await convertSharedProjectToLocalWithConfirm(opts.host as HostV1 & FolderHost, project, () => current() && my === ticket);
+        if (!current()) return;
+        if (res.ok) window.location.hash = res.folderId ? `#/p/${encodeURIComponent(res.folderId)}` : '#/p';
+      })(); }, false, 'download'));
+      actions.append(button(tRaw('Delete project'), () => { void (async () => {
+        const ok = await deleteSharedProjectWithConfirm(opts.host as HostV1 & FolderHost, project, () => current() && my === ticket);
+        if (ok && current()) window.location.hash = '#/p';
+      })(); }, false, 'trash'));
+    }
     actions.append(button(tRaw('Refresh'), () => { void load(); }, false, 'refresh')); head.append(actions);
     const tabs = node('nav', undefined, 'team-project-tabs'); tabs.setAttribute('aria-label', tRaw('Shared project'));
     const addTab = (label: string, tab: string) => {
@@ -228,42 +261,12 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
       } else content.append(node('p', tRaw('This asset is unavailable. Return to the project or refresh to check your access.'), 'team-project-notice'));
       return;
     }
-    const tokens = tokenize(opts.query || '');
-    // A search reaches the open folder's whole subtree (the whole project at its top),
-    // as a local search does, and each result from elsewhere says where it lives.
-    const inScope = (home: string | null) => !folderId || home !== null && teamFolderPath(folders, home).some(f => f.id === folderId);
-    const homeOf = (kind: 'session' | 'file', ref: string) => teamItemFolder(folders, { kind, ref });
-    const belongs = (kind: 'session' | 'file', ref: string) => tokens.length ? inScope(homeOf(kind, ref)) : homeOf(kind, ref) === folderId;
-    const place = (home: string | null) => !tokens.length || home === folderId ? ''
-      : tRaw('In {place}', { place: home ? teamFolderPath(folders, home).map(f => f.name).join(' / ') : project.name });
-    const sessions = got.items.filter(session => belongs('session', session.id) && (!tokens.length || matchesHaystack(buildFolderHaystack(`${session.label || ''} ${opts.toolName(session.toolId)}`), tokens)));
-    sessions.sort((a, b) => (opts.reversed ? -1 : 1) * (opts.sort === 'name' ? (a.label || a.toolId).localeCompare(b.label || b.toolId) : opts.sort === 'tool' ? opts.toolName(a.toolId).localeCompare(opts.toolName(b.toolId)) : (b.updatedAt || '').localeCompare(a.updatedAt || '')));
-    const grid = node('div', undefined, `folder-grid projects-grid${opts.list ? ' projects-list' : ''}`);
-    const files = assets.files.filter(file => belongs('file', file.id) && (!tokens.length || matchesHaystack(buildFolderHaystack(file.name), tokens)));
-    const children = folders.filter(f => (tokens.length ? f.id !== folderId && inScope(f.id) : f.parentId === folderId) && (!tokens.length || matchesHaystack(buildFolderHaystack(f.name), tokens))).sort((a, b) => a.name.localeCompare(b.name));
-    grid.innerHTML = (opts.head?.() || '') + children.map(f => folderTile(f, { count: f.items.length + folders.filter(child => child.parentId === f.id).length, href: teamFolderHref(project.id, f.id), shared: { subfolder: true, subtitle: [tRaw('Shared folder'), place(f.parentId)].filter(Boolean).join(' · '), openLabel: tRaw('Open shared folder {name}', { name: f.name }) } })).join('') + sessions.map(session => {
-      const name = session.label || opts.toolName(session.toolId) || session.toolId;
-      return sessionTile({ slot: session.id, toolId: session.toolId, label: name, updatedAt: session.updatedAt }, {
-        toolName: opts.toolName(session.toolId), href: `#/team/${encodeURIComponent(session.id)}`,
-        shared: { subtitle: [opts.toolName(session.toolId), activityLabel(session), place(homeOf('session', session.id))].filter(Boolean).join(' · '), openLabel: tRaw('Open shared session {name}', { name }) },
-      });
-    }).join('') + teamAssetTiles(project.id, files, folderId, file => tokens.length ? { folderId: homeOf('file', file.id), label: place(homeOf('file', file.id)) } : null);
-    // In the apps a shared picture needs the session, which the web view does not hold.
-    hydrateInstanceImages(grid);
-    applyCardSize(grid, readCardSize('projects')); applyDensity(grid, readDensity('projects'));
-    const layout = opts.layout?.() ?? (opts.list ? 'list' : 'preview');
-    grid.classList.toggle('projects-list', layout === 'list');
-    if (layout !== 'preview') grid.dataset.browseLayout = layout;
-    clearActions = mountTeamProjectActions({ grid, content, projectId, projectName: project.name, folderId, folders, files, crumbs: breadcrumbs,
-      canWrite, canOrganize, canDownload: !!opts.downloadSession, canManage: isManagerPlus(projectRole), canDeleteSession: isManagerPlus(projectRole) && orgConfig()?.can?.['session.delete'] !== false,
-      current: () => current() && my === ticket, reload: message => { void load(message); },
-      duplicate: (id, kind, place) => duplicateProjectItem({ projectId, id, kind, folderId: place?.folderId !== undefined ? place.folderId : folderId, folders, writer: source?.write,
-        name: place?.name || grid.querySelector<HTMLElement>(`[data-ref="${CSS.escape(id)}"] .tile-title`)?.textContent || id, current: () => current() && my === ticket }),
-      createFile: createFileAction, createFolder: createFolderAction,
-      notice: message => { if (current() && my === ticket) notice.textContent = message; }, sessionAction,
-    });
+    const allSessions = got.items, allFiles = assets.files;
+    const resultsSlot = node('div', undefined, 'team-project-results');
+    content.append(resultsSlot);
+
     async function sessionAction(action: string, id: string, tile: HTMLElement | null): Promise<boolean | undefined> {
-      const session = sessions.find(s => s.id === id); if (!session || !current()) return;
+      const session = allSessions.find(s => s.id === id); if (!session || !current()) return;
       if (action === 'download-lolly' && opts.downloadSession) {
         notice.textContent = tRaw('Preparing the .lolly file…');
         await opts.downloadSession(id, session.label || opts.toolName(session.toolId) || session.toolId, () => current() && my === ticket);
@@ -282,44 +285,106 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
         if (!current() || !label?.trim()) return;
         const fresh = await fetchTeamSession(id); if (!current()) return;
         if (!fresh.ok || fresh.data.rev === undefined) { notice.textContent = teamOpenMessage(fresh.ok ? 0 : fresh.status); return; }
-        const got = await renameTeamSession(id, label.trim().slice(0, 200), fresh.data.rev, fresh.data.meta);
+        const gotRename = await renameTeamSession(id, label.trim().slice(0, 200), fresh.data.rev, fresh.data.meta);
         if (!current()) return;
-        if (got.ok) void load(); else notice.textContent = got.code === 'COLLAB_ACTIVE' ? tRaw('Close the live session before renaming it, then try again.') : tRaw('This session changed or your access changed. Refresh and try again.');
+        if (gotRename.ok) void load(); else notice.textContent = gotRename.code === 'COLLAB_ACTIVE' ? tRaw('Close the live session before renaming it, then try again.') : tRaw('This session changed or your access changed. Refresh and try again.');
       } else if ((action === 'delete' || action === 'delete-confirmed') && isManagerPlus(projectRole)) {
         const accepted = action === 'delete-confirmed' || await confirmDialog({ title: tRaw('Delete shared session?'), message: tRaw('Delete {name} for everyone in this project?', { name: session.label || opts.toolName(session.toolId) }), confirmLabel: tRaw('Delete') });
         if (!accepted || !current()) return;
-        const got = await deleteTeamSession(id); if (!current()) return;
-        if (action === 'delete-confirmed') { if (!got.ok) throw new Error(tRaw('Could not delete this session. Refresh and try again.')); return true; }
-        if (got.ok) void load(); else notice.textContent = tRaw('Could not delete this session. Refresh and try again.');
+        const gotDel = await deleteTeamSession(id); if (!current()) return;
+        if (action === 'delete-confirmed') { if (!gotDel.ok) throw new Error(tRaw('Could not delete this session. Refresh and try again.')); return true; }
+        if (gotDel.ok) void load(); else notice.textContent = tRaw('Could not delete this session. Refresh and try again.');
       }
     }
-    grid.addEventListener('click', event => {
-      const link = (event.target as Element).closest<HTMLElement>('[data-open-team-session]');
-      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault(); event.stopPropagation(); void open(link.dataset.openTeamSession!, notice);
-    }, { signal: abort.signal });
-    content.append(children.length || sessions.length || files.length ? grid : node('p', tokens.length ? tRaw('No shared folders, sessions or assets match your search.') : tRaw('No contents yet. Create a folder or session to start working together.'), 'team-project-empty'));
-    void import('./team-session-presence.ts').then(({ mountTeamSessionPresence }) => {
-      if (current() && my === ticket) clearPresence = mountTeamSessionPresence(grid, projectId, () => current() && my === ticket);
-    });
-    clearPreviews = hydrateSharedPreviews(grid, source!, opts.host, current);
+
+    const renderContents = (): void => {
+      if (!current() || my !== ticket) return;
+      clearActions?.(); clearActions = undefined;
+      clearPresence?.(); clearPresence = undefined;
+      clearPreviews?.(); clearPreviews = undefined;
+
+      const tokens = tokenize(currentQuery || '');
+      // A search reaches the open folder's whole subtree (the whole project at its top),
+      // as a local search does, and each result from elsewhere says where it lives.
+      const inScope = (home: string | null) => !folderId || home !== null && teamFolderPath(folders, home).some(f => f.id === folderId);
+      const homeOf = (kind: 'session' | 'file', ref: string) => teamItemFolder(folders, { kind, ref });
+      const belongs = (kind: 'session' | 'file', ref: string) => tokens.length ? inScope(homeOf(kind, ref)) : homeOf(kind, ref) === folderId;
+      const place = (home: string | null) => !tokens.length || home === folderId ? ''
+        : tRaw('In {place}', { place: home ? teamFolderPath(folders, home).map(f => f.name).join(' / ') : project.name });
+      const dir = currentReversed ? -1 : 1;
+      const sessions = allSessions.filter(session => belongs('session', session.id) && (!tokens.length || matchesHaystack(buildFolderHaystack(`${session.label || ''} ${opts.toolName(session.toolId)}`), tokens)));
+      sessions.sort((a, b) => dir * (currentSort === 'name' ? (a.label || a.toolId).localeCompare(b.label || b.toolId) : currentSort === 'tool' ? opts.toolName(a.toolId).localeCompare(opts.toolName(b.toolId)) : (b.updatedAt || '').localeCompare(a.updatedAt || '')));
+      const files = allFiles.filter(file => belongs('file', file.id) && (!tokens.length || matchesHaystack(buildFolderHaystack(file.name), tokens)));
+      files.sort((a, b) => dir * (currentSort === 'name' ? a.name.localeCompare(b.name) : currentSort === 'tool' ? a.contentType.localeCompare(b.contentType) : (b.createdAt || '').localeCompare(a.createdAt || '')));
+      const children = folders.filter(f => (tokens.length ? f.id !== folderId && inScope(f.id) : f.parentId === folderId) && (!tokens.length || matchesHaystack(buildFolderHaystack(f.name), tokens)))
+        .sort((a, b) => (currentSort === 'name' ? dir : 1) * a.name.localeCompare(b.name));
+
+      const layout = currentLayout?.() ?? (currentList ? 'list' : 'preview');
+      const grid = node('div', undefined, `folder-grid projects-grid${layout === 'list' ? ' projects-list' : ''}`);
+      grid.innerHTML = (currentHead?.() || '') + children.map(f => folderTile(f, { count: f.items.length + folders.filter(child => child.parentId === f.id).length, href: teamFolderHref(project.id, f.id), shared: { subfolder: true, subtitle: [tRaw('Shared folder'), place(f.parentId)].filter(Boolean).join(' · '), openLabel: tRaw('Open shared folder {name}', { name: f.name }) } })).join('') + sessions.map(session => {
+        const name = session.label || opts.toolName(session.toolId) || session.toolId;
+        return sessionTile({ slot: session.id, toolId: session.toolId, label: name, updatedAt: session.updatedAt }, {
+          toolName: opts.toolName(session.toolId), href: `#/team/${encodeURIComponent(session.id)}`,
+          shared: { subtitle: [opts.toolName(session.toolId), activityLabel(session), place(homeOf('session', session.id))].filter(Boolean).join(' · '), openLabel: tRaw('Open shared session {name}', { name }) },
+        });
+      }).join('') + teamAssetTiles(project.id, files, folderId, file => tokens.length ? { folderId: homeOf('file', file.id), label: place(homeOf('file', file.id)) } : null);
+      // In the apps a shared picture needs the session, which the web view does not hold.
+      hydrateInstanceImages(grid);
+      applyCardSize(grid, readCardSize('projects')); applyDensity(grid, readDensity('projects'));
+      if (layout !== 'preview') grid.dataset.browseLayout = layout;
+      clearActions = mountTeamProjectActions({ grid, content, projectId, projectName: project.name, folderId, folders, files, crumbs: breadcrumbs,
+        canWrite, canOrganize, canDownload: !!opts.downloadSession, canManage: isManagerPlus(projectRole), canDeleteSession: isManagerPlus(projectRole) && orgConfig()?.can?.['session.delete'] !== false,
+        current: () => current() && my === ticket, reload: msg => { void load(msg); },
+        duplicate: (id, kind, placeOpts) => duplicateProjectItem({ projectId, id, kind, folderId: placeOpts?.folderId !== undefined ? placeOpts.folderId : folderId, folders, writer: source?.write,
+          name: placeOpts?.name || grid.querySelector<HTMLElement>(`[data-ref="${CSS.escape(id)}"] .tile-title`)?.textContent || id, current: () => current() && my === ticket }),
+        createFile: createFileAction, createFolder: createFolderAction,
+        notice: msg => { if (current() && my === ticket) notice.textContent = msg; }, sessionAction,
+      });
+      grid.addEventListener('click', event => {
+        const link = (event.target as Element).closest<HTMLElement>('[data-open-team-session]');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault(); event.stopPropagation(); void open(link.dataset.openTeamSession!, notice);
+      }, { signal: abort.signal });
+      resultsSlot.replaceChildren(children.length || sessions.length || files.length ? grid : node('p', tokens.length ? tRaw('No shared folders, sessions or assets match your search.') : tRaw('No contents yet. Create a folder or session to start working together.'), 'team-project-empty'));
+      let activePresence = true;
+      const prevPresenceStop = () => { activePresence = false; };
+      clearPresence = prevPresenceStop;
+      void import('./team-session-presence.ts').then(({ mountTeamSessionPresence }) => {
+        if (activePresence && current() && my === ticket && grid.isConnected) {
+          const stopPresence = mountTeamSessionPresence(grid, projectId, () => activePresence && current() && my === ticket);
+          clearPresence = () => { activePresence = false; stopPresence(); };
+        }
+      });
+      clearPreviews = hydrateSharedPreviews(grid, source!, opts.host, current);
+    };
+
+    renderLoadedContents = renderContents;
+    renderContents();
 
     function showNewFolder(): void {
       if (!canWrite || !current() || my !== ticket) return;
-      const form = node('form', undefined, 'team-new-project'), label = node('label', tRaw('Folder name'));
-      const input = node('input', undefined, 'field-input'); input.required = true; input.maxLength = 200; input.setAttribute('aria-label', tRaw('New shared folder name')); label.append(input);
-      const status = node('p', undefined, 'team-project-notice'); status.setAttribute('role', 'status');
-      const create = node('button', tRaw('Create folder'), 'btn btn--primary'); create.type = 'submit';
-      const controls = node('div', undefined, 'modal-actions'); controls.append(button(tRaw('Cancel'), () => { void load(); }), create); form.append(label, status, controls);
-      content.replaceChildren(form); input.focus();
-      form.addEventListener('submit', async event => {
-        event.preventDefault(); if (create.disabled || !input.value.trim()) return; create.disabled = true;
-        try { await createTeamFolder(projectId, input.value.trim(), folderId); if (current()) void load(); }
-        catch (error) { if (current()) { status.textContent = String(error instanceof Error ? error.message : error); create.disabled = false; } }
-      }, { signal: abort.signal });
+      void (async () => {
+        const folderName = await promptDialog({
+          title: tRaw('New shared folder'),
+          message: tRaw('Folder name'),
+          placeholder: tRaw('Folder name'),
+          confirmLabel: tRaw('Create folder'),
+        });
+        if (!current() || my !== ticket || !folderName?.trim()) return;
+        try {
+          await createTeamFolder(projectId, folderName.trim(), folderId);
+          if (current()) void load();
+        } catch (error) {
+          if (current()) notice.textContent = String(error instanceof Error ? error.message : error);
+        }
+      })();
     }
 
     function showNewSession(): void {
+      closeNewSession?.();
+      const modal = mountModal('', { className: 'modal', ariaLabel: tRaw('New session') });
+      closeNewSession = () => modal.close();
+      const heading = node('h2', tRaw('New session'), 'modal-title');
       const form = node('form', undefined, 'team-new-project');
       const titleLabel = node('label', tRaw('Session name')), titleInput = node('input', undefined, 'field-input'); titleInput.required = true; titleInput.maxLength = 200; titleLabel.append(titleInput);
       const toolLabel = node('label', tRaw('Tool')), tool = node('select', undefined, 'field-select');
@@ -327,9 +392,12 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
       if ([...tool.options].some(o => o.value === 'design')) tool.value = 'design'; toolLabel.append(tool);
       const create = node('button', tRaw('Create session'), 'btn btn--primary'); create.type = 'submit';
       const status = node('p', undefined, 'team-project-notice'); status.setAttribute('role', 'status');
-      form.append(titleLabel, toolLabel, status, node('div', undefined, 'modal-actions'));
-      form.lastElementChild!.append(button(tRaw('Cancel'), () => { void load(); }), create);
-      content.replaceChildren(form); titleInput.focus();
+      const cancelBtn = node('button', tRaw('Cancel'), 'btn'); cancelBtn.type = 'button';
+      cancelBtn.addEventListener('click', () => modal.close());
+      const controls = node('div', undefined, 'modal-actions'); controls.append(cancelBtn, create);
+      form.append(titleLabel, toolLabel, status, controls);
+      modal.el.append(heading, form);
+      titleInput.focus();
       let savedId: string | undefined;
       form.addEventListener('submit', async event => {
         event.preventDefault(); if (create.disabled || !tool.value || !titleInput.value.trim()) return; create.disabled = true;
@@ -341,7 +409,8 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
             savedId = saved.id; titleInput.disabled = true; tool.disabled = true;
           }
           if (folderId) await moveTeamFolderItem(projectId, folderId, 'session', savedId);
-          if (current()) await open(savedId, status);
+          modal.close();
+          if (current()) await open(savedId, notice);
         } catch { if (current()) status.textContent = savedId ? tRaw('Your session is saved. Try again to move the session into this folder and open the document.') : tRaw('Could not create the session. Check your connection and try again.'); }
         finally { create.disabled = false; }
       }, { signal: abort.signal });
@@ -354,5 +423,17 @@ export function mountTeamProjectView(container: HTMLElement, opts: ProjectViewOp
       if (!got.ok && current()) notice.textContent = teamOpenMessage(got.status);
     } finally { opening = false; }
   }
-  return () => { closeNewFile?.(); disposed = true; ++ticket; clearToolbar?.(); clearPresence?.(); clearActions?.(); clearAgents?.(); clearAssetPreview?.(); clearPreviews?.(); clearInvite?.(); invitation?.close(); window.clearInterval(timer); abort.abort(); };
+  const teardown: TeamProjectViewHandle = () => { closeNewFile?.(); closeNewSession?.(); disposed = true; ++ticket; renderLoadedContents = undefined; clearToolbar?.(); clearPresence?.(); clearActions?.(); clearAgents?.(); clearAssetPreview?.(); clearPreviews?.(); clearInvite?.(); invitation?.close(); window.clearInterval(timer); abort.abort(); };
+  teardown.updateView = (next: TeamProjectViewUpdate): boolean => {
+    if (next.query !== undefined) currentQuery = next.query;
+    if (next.list !== undefined) currentList = next.list;
+    if (next.layout) currentLayout = next.layout;
+    if (next.head) currentHead = next.head;
+    if (next.sort !== undefined) currentSort = next.sort;
+    if (next.reversed !== undefined) currentReversed = next.reversed;
+    if (!current() || !renderLoadedContents) return false;
+    renderLoadedContents();
+    return true;
+  };
+  return teardown;
 }

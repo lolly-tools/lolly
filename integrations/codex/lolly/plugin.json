@@ -1,0 +1,23 @@
+{
+  "name": "lolly",
+  "displayName": "Lolly",
+  "version": "1.2.6",
+  "description": "Make on-brand graphics, charts, slides, diagrams and documents with Lolly from Codex CLI.",
+  "homepage": "https://lolly.tools",
+  "repository": "https://github.com/lolly-tools/lolly",
+  "license": "MPL-2.0",
+  "documentationUrl": "https://lolly.tools/info/build/mcp.html",
+  "configFile": "./codex-config.toml",
+  "contextFile": "./AGENTS.md",
+  "skillDir": "./skills/lolly",
+  "mcpServers": {
+    "lolly": {
+      "type": "http",
+      "url": "https://lolly.tools/api/mcp"
+    },
+    "lolly_agents": {
+      "type": "http",
+      "url": "https://lolly.tools/api/mcp/agents"
+    }
+  }
+}

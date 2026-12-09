@@ -443,6 +443,12 @@ export async function listArchivedProjects(): Promise<PeopleGot<ArchivedProject[
   return { ok: true, data: out };
 }
 
+/** Archive (delete from active lists) a shared project (`PATCH { archived: true }`), for its managers. */
+export async function archiveTeamProject(projectId: string): Promise<PeopleGot<null>> {
+  const res = await request('PATCH', base(projectId), { archived: true });
+  return res?.ok ? { ok: true, data: null } : res ? failureOf(res) : { ok: false, status: 0 };
+}
+
 /** Bring an archived project back (`PATCH { archived: false }`), for its managers. */
 export async function restoreTeamProject(projectId: string): Promise<PeopleGot<null>> {
   const res = await request('PATCH', base(projectId), { archived: false });

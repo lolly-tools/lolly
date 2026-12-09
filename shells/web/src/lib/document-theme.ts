@@ -196,6 +196,13 @@ export function sameThemeSelection(a: ThemeSelection | undefined, b: ThemeSelect
   return ka.length === kb.length && ka.every((key) => Object.hasOwn(b ?? {}, key) && a![key] === b![key]);
 }
 
+/** Canonical JSON key for a theme selection, independent of property insertion order. */
+export function canonicalThemeSelectionKey(selection: ThemeSelection): string {
+  const ordered: ThemeSelection = {};
+  for (const key of Object.keys(selection).sort()) ordered[key] = selection[key]!;
+  return JSON.stringify(ordered);
+}
+
 /** A host whose token reads are scoped to `selection`; the host itself without one. */
 export function themedHost(host: HostV1, selection: ThemeSelection | undefined): HostV1 {
   return selection && Object.keys(selection).length ? withTokenSelection(host, selection) : host;
@@ -324,6 +331,13 @@ export interface DocumentTokenContext {
   selection?: ThemeSelection;
 }
 
+/** Rendered offscreen thumbnail of the active document under a candidate theme selection. */
+export interface DocumentThemePreview {
+  blob: Blob;
+  format: string;
+  aspectRatio?: number;
+}
+
 /** What a surface that shows the theme choices is handed: the Design inspector's
  *  Document section and the tool sidebar's Design system section. */
 export interface DocumentThemePort {
@@ -340,6 +354,10 @@ export interface DocumentThemePort {
   inspect?(): Promise<void>;
   /** Drop the document's own choices so it follows the design system again. */
   follow?(): Promise<void>;
+  /** Canonical key for the full selection that choosing `option` in `group` produces. */
+  previewKey?(group: string, option: string): string | null;
+  /** Render an offscreen preview of the open document in the look `(group, option)` produces. */
+  preview?(group: string, option: string, signal?: AbortSignal): Promise<DocumentThemePreview | null>;
 }
 
 export interface DocumentThemeController extends DocumentThemePort {
@@ -372,6 +390,8 @@ export interface DocumentThemeControllerDeps extends Omit<ThemeSwitchDeps, 'pain
   tokenAxes?: ToolTokenAxes | null;
   /** What the tool reads when it mounts, until `setUsage` says otherwise. Absent offers every group. */
   usage?: ToolTokenUsage | null;
+  /** Offscreen preview renderer for Compare looks, given a resolved full selection. */
+  previewSelection?(selection: ThemeSelection, signal?: AbortSignal): Promise<DocumentThemePreview | null>;
 }
 
 /** The selection the document chose itself, or undefined while it follows the design system. */
@@ -459,6 +479,23 @@ export function createDocumentThemeController(deps: DocumentThemeControllerDeps)
     return run;
   };
 
+  const resolveChoiceSelection = (group: string, option: string): ThemeSelection | null => {
+    if (!doc) return null;
+    const current = groups();
+    if (!current.some((g) => g.id === group && g.options.some((o) => o.id === option))) return null;
+    // Every group with a choice stays explicit, offered or not: a group hidden
+    // because it changes nothing in this tool keeps the option it is on, so a
+    // dark document stays dark in the link and the session. A group the tool
+    // ignores stays on its canonical option, so the runtime has nothing to pin back.
+    const all = resolveTokenSelection(doc, deps.runtime.tokenSelection ? { selection: deps.runtime.tokenSelection } : {});
+    const choosable = all.groups.filter((g) => g.options.length > 1)
+      .map((g) => ({ id: g.id, active: all.choices[g.id] ?? g.canonical ?? g.options[0]!.id }));
+    const next = withThemeChoice(choosable, group, option);
+    for (const axis of ignoredTokenAxes(all.groups, deps.tokenAxes)) next[axis.group] = axis.canonical;
+    return next;
+  };
+
+  const previewSelection = deps.previewSelection;
   return {
     ready,
     refresh,
@@ -473,22 +510,23 @@ export function createDocumentThemeController(deps: DocumentThemeControllerDeps)
       return () => { listeners.delete(listener); };
     },
     choose(group, option) {
-      return enqueue(() => {
-        if (!doc) return null;
-        const current = groups();
-        if (!current.some((g) => g.id === group && g.options.some((o) => o.id === option))) return null;
-        // Every group with a choice stays explicit, offered or not: a group hidden
-        // because it changes nothing in this tool keeps the option it is on, so a
-        // dark document stays dark in the link and the session. A group the tool
-        // ignores stays on its canonical option, so the runtime has nothing to pin back.
-        const all = resolveTokenSelection(doc, deps.runtime.tokenSelection ? { selection: deps.runtime.tokenSelection } : {});
-        const choosable = all.groups.filter((g) => g.options.length > 1)
-          .map((g) => ({ id: g.id, active: all.choices[g.id] ?? g.canonical ?? g.options[0]!.id }));
-        const next = withThemeChoice(choosable, group, option);
-        for (const axis of ignoredTokenAxes(all.groups, deps.tokenAxes)) next[axis.group] = axis.canonical;
-        return next;
-      });
+      return enqueue(() => resolveChoiceSelection(group, option));
     },
+    ...(previewSelection
+      ? {
+          previewKey(group: string, option: string): string | null {
+            if (disposed) return null;
+            const selection = resolveChoiceSelection(group, option);
+            return selection ? canonicalThemeSelectionKey(selection) : null;
+          },
+          async preview(group: string, option: string, signal?: AbortSignal): Promise<DocumentThemePreview | null> {
+            if (disposed || signal?.aborted) return null;
+            const selection = resolveChoiceSelection(group, option);
+            if (!selection) return null;
+            return previewSelection(selection, signal);
+          },
+        }
+      : {}),
     context() {
       if (!snapshot) return null;
       const selection = ownSelection(deps.runtime);

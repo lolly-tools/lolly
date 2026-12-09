@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "convert-image",
-  "toolVersion": "1.1.3",
-  "toolVersionRange": "1.1.3",
+  "toolVersion": "1.1.4",
+  "toolVersionRange": "1.1.4",
   "skillRevision": "1",
   "origin": "generated",
   "references": [
@@ -10,7 +10,7 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "5ba692b338e9a351a7a1d2b21edf3cc1f3693096fd2b4624129f365f0a77e284",
+      "sha256": "af07dc1d45f5373c8097ca97476af61dd55cc3bada924d57a61ee1c7966d7988",
       "bytes": 1700
     },
     "reference/inputs.json": {

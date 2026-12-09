@@ -11893,5 +11893,8 @@
   "Save to Projects": "Lưu vào Dự án",
   "Save to Projects…": "Lưu vào Dự án…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Chỉnh sửa hàng loạt hoạt động với {min}–{max} phiên đã lưu. Trong Dự án, nhấn và giữ một phiên để chọn, chạm thêm các phiên khác, rồi chọn “Chỉnh sửa cùng nhau”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Chỉnh sửa hàng loạt hoạt động với {min}–{max} phiên đã lưu - hiện có {count}. Trong Dự án, chọn các phiên (Cmd/Ctrl-nhấp), rồi chọn “Chỉnh sửa cùng nhau”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Chỉnh sửa hàng loạt hoạt động với {min}–{max} phiên đã lưu - hiện có {count}. Trong Dự án, chọn các phiên (Cmd/Ctrl-nhấp), rồi chọn “Chỉnh sửa cùng nhau”.",
+  "Additional options": "Tùy chọn bổ sung",
+  "Turned off in Additional options: {names}": "Đã tắt trong Tùy chọn bổ sung: {names}",
+  "your additional options": "tùy chọn bổ sung của bạn"
 }

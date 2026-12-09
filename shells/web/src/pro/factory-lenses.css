@@ -31,6 +31,18 @@
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
+    animation: pro-lens-fade-in var(--dur-2) var(--ease-out) both;
+  }
+
+  @keyframes pro-lens-fade-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 3px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   .pro-lens-header {
@@ -67,18 +79,23 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--ui-radius-panel);
-    background: hsl(var(--card));
+    gap: var(--sp-2);
+    padding-block: var(--sp-5);
+    max-inline-size: 60ch;
     color: hsl(var(--muted-foreground));
     font-size: var(--fs-sm);
   }
 
-  .pro-lens-empty-copy {
+  .pro-lens-empty h2 {
     margin: 0;
+    color: hsl(var(--foreground));
+    font-size: var(--fs-xl);
+    line-height: 1.2;
   }
+
+  .pro-lens-empty p { margin: 0; }
+  .pro-lens-empty a { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: .18em; }
+  .pro-lens-empty :is(.pro-empty-starters, p + button) { margin-block-start: var(--sp-1); }
 
   .pro-empty-starters {
     display: flex;
@@ -122,19 +139,98 @@
 
   .pro-matrix-cell-top {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.35rem;
   }
 
-  .pro-matrix-cell-comment {
+  .pro-matrix-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .pro-matrix-item-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 14rem;
+    padding: 0.12rem 0.38rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-xs);
+    background: hsl(var(--muted) / 0.35);
+    color: hsl(var(--foreground));
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 550;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pro-matrix-item-chip:hover {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.08);
+  }
+
+  .pro-matrix-item-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .pro-matrix-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--radius-round);
+    background: hsl(var(--muted-foreground));
+  }
+
+  .pro-matrix-dot--ok {
+    background: hsl(var(--primary));
+  }
+
+  .pro-matrix-dot--warn {
+    background: hsl(var(--destructive));
+  }
+
+  .pro-matrix-more {
+    font-size: var(--fs-2xs);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .pro-matrix-cell-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+
+  .pro-matrix-empty-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    min-height: 1.75rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .pro-matrix-cell-comment,
+  .pro-matrix-add {
     opacity: 0;
     transition: opacity var(--ui-motion-feedback);
   }
 
   .pro-matrix-cell:hover .pro-matrix-cell-comment,
-  .pro-matrix-cell:focus-within .pro-matrix-cell-comment {
-    opacity: 0.85;
+  .pro-matrix-cell:focus-within .pro-matrix-cell-comment,
+  .pro-matrix-cell:hover .pro-matrix-add,
+  .pro-matrix-cell:focus-within .pro-matrix-add,
+  .pro-matrix-empty-cell:hover .pro-matrix-add,
+  .pro-matrix-empty-cell:focus-within .pro-matrix-add {
+    opacity: 0.9;
   }
 
   .pro-matrix-count {
@@ -611,8 +707,44 @@
     font-size: var(--fs-xs);
   }
 
+  .pro-connector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .pro-connector-title {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--fs-sm);
+  }
+
+  .pro-connector-advanced {
+    border-top: 1px solid hsl(var(--border));
+    padding-top: 0.45rem;
+    font-size: var(--fs-xs);
+  }
+
+  .pro-connector-advanced > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: hsl(var(--muted-foreground));
+    user-select: none;
+  }
+
+  .pro-connector-advanced-grid {
+    margin-top: 0.45rem;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .pro-lens-panel {
+      animation: none;
+    }
     .pro-matrix-cell-comment,
+    .pro-matrix-add,
     .pro-calendar-day,
     .pro-cal-card,
     .pro-cal-day-col,
@@ -621,7 +753,12 @@
     }
   }
 
+  html[data-a11y-motion="reduce"] .pro-lens-panel {
+    animation: none;
+  }
+
   html[data-a11y-motion="reduce"] .pro-matrix-cell-comment,
+  html[data-a11y-motion="reduce"] .pro-matrix-add,
   html[data-a11y-motion="reduce"] .pro-calendar-day,
   html[data-a11y-motion="reduce"] .pro-cal-card,
   html[data-a11y-motion="reduce"] .pro-cal-day-col,

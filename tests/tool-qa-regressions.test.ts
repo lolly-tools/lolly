@@ -77,34 +77,3 @@ test('Scan Copy waits for the clipboard and exposes rejection without false succ
   assert.equal(button.disabled, false);
   dom.window.close();
 });
-
-test('Spatial Photo only signals readiness after depth, and a cancelled read can be retried', async () => {
-  const template = (await fetchTool('spatial-photo/template.html')).replace('{{{_state}}}', JSON.stringify({ move: 'orbit', photoUrl: 'photo:test' }));
-  let calls = 0, painted = 0, ready = 0;
-  const dom = new JSDOM(`<div class="tool-canvas-outer">${template}</div>`, {
-    runScripts: 'dangerously', beforeParse(window) {
-      const w = window as unknown as Record<string, any>;
-      w.LollySpatial = { create: () => ({
-        setPhoto() {}, dispose() {}, renderLoopFrame() {},
-        setDepth(map: { data: Float32Array }, immediate: boolean) { assert.equal(immediate, true); assert.equal(map.data.length, 4); painted++; },
-      }) };
-      w.Image = class { onload?: () => void; set src(_value: string) { queueMicrotask(() => this.onload?.()); } };
-      w.__lollyDepth = { forImage: async () => ++calls === 1 ? null : { width: 2, height: 2, data: new Float32Array([0, 0.2, 0.8, 1]) } };
-      window.document.addEventListener('tool:ready', () => { ready++; });
-    },
-  });
-  await new Promise(resolve => setTimeout(resolve, 0));
-  const doc = dom.window.document;
-  assert.equal(ready, 0);
-  assert.match(doc.querySelector('[data-export-error]')!.getAttribute('data-export-error')!, /cancelled/);
-  const status = doc.querySelector('.sp-status')!;
-  assert.equal(status.parentElement!.className, 'tool-canvas-outer', 'status is outside the scaled artwork');
-  (status.querySelector('button') as HTMLButtonElement).click();
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(calls, 2);
-  assert.equal(painted, 1);
-  assert.equal(ready, 1);
-  assert.equal(doc.querySelector('[data-export-error]'), null);
-  assert.equal(doc.querySelector('.sp-status'), null);
-  dom.window.close();
-});

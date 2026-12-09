@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { isPhoneLayout } from '../lib/layout-posture.ts';
+import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { closeOptionPicker, drawsAsButtons, optionPickerHtml, wireOptionPicker } from '../lib/option-picker.ts';
 import { shareUrlState } from '../lib/share-privacy.ts';
 import { prepareInputPanel } from './tool-input-model.ts';
@@ -210,8 +211,7 @@ interface BlockDrag {
   over: number | null;
 }
 
-export const asStr = (v: InputValue | undefined): string | undefined =>
-  typeof v === 'string' ? v : undefined;
+export const asStr = (v: InputValue | undefined): string | undefined => typeof v === 'string' ? v : undefined;
 
 // Set to true while a custom slider is being dragged so renderInputs
 // doesn't rebuild the sidebar (killing pointer capture mid-drag).
@@ -497,6 +497,7 @@ export function renderInputs(
   onDirty?: (id: string) => void,
   toolId?: string
 ): void {
+  keepRebuildPlace(el, { resetScroll: !el.dataset.blocksDefaulted }, () => {
   const prepared = prepareInputPanel(el, runtime, model, host, toolId);
   ({ runtime, model, host } = prepared);
   const { policyFor, modelValues, panelModel } = prepared;
@@ -529,7 +530,7 @@ export function renderInputs(
   let rowModel = panelModel.filter((i) => !attachedTo(i));
 
   const active = document.activeElement as HTMLElement | null;
-  const focusId = active?.dataset?.inputId;
+  const focusId = active?.dataset?.inputId ?? active?.closest<HTMLElement>('[data-badge-select]')?.dataset.badgeSelect ?? active?.dataset?.toggleId;
   const blockFocusId = active?.dataset?.fieldId;
   // Vector number fields can't use data-input-id (that's the container) or
   // data-field-id (the blocks handler claims those), so restore them by
@@ -893,12 +894,10 @@ export function renderInputs(
   syncCollapseAllPills();
 
   if (focusId) {
-    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"]`);
+    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"], [data-toggle-id="${CSS.escape(focusId)}"]`);
     if (restored) {
-      restored.focus();
-      if (selStart != null && restored.setSelectionRange) {
-        restored.setSelectionRange(selStart, selEnd!);
-      }
+      restored.focus({ preventScroll: true });
+      if (selStart != null && restored.setSelectionRange) restored.setSelectionRange(selStart, selEnd!);
     }
   }
 
@@ -907,7 +906,7 @@ export function renderInputs(
       `[data-field-id="${CSS.escape(blockFocusId)}"]`
     );
     if (restored) {
-      restored.focus();
+      restored.focus({ preventScroll: true });
       if (selStart != null && restored.setSelectionRange) {
         restored.setSelectionRange(selStart, selEnd!);
       }
@@ -919,7 +918,7 @@ export function renderInputs(
     const restored = el.querySelector<HTMLElement>(
       `.vector-input[data-input-id="${CSS.escape(vid!)}"] .vec-num[data-vec-field="${CSS.escape(vfield!)}"]`
     );
-    restored?.focus(); // number inputs expose no caret to restore
+    restored?.focus({ preventScroll: true }); // number inputs expose no caret to restore
   }
 
   const coalescer = resetPanelCoalescer(el);
@@ -2517,6 +2516,7 @@ export function renderInputs(
   // the panel. A no-op unless the mounted tool registered a controller
   // (live-controls.ts) - /multi's fanRuntime never does.
   mountSlotExtras(el, runtime, host, toolId);
+  });
 }
 
 // Starting value for a freshly-added block field. An explicit `default` wins;

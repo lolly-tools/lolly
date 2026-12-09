@@ -103,10 +103,65 @@ export class PrivateFileResources {
     return { bytes: new Uint8Array(await file.arrayBuffer()), mime: entry.ref.facts.mime, name: entry.ref.facts.name };
   }
 }
+const FILE_ID_PROP = { type: 'string', description: 'Private file handle id returned by files_import or files_convert.' };
+const CONVERT_REQUEST_SCHEMA = {
+  ...fileOperationRequestSchemaV1,
+  description: 'Validated FileOperationRequestV1 conversion specification.',
+  properties: {
+    version: { ...fileOperationRequestSchemaV1.properties.version, description: 'File operation contract version, always 1.' },
+    operation: { ...fileOperationRequestSchemaV1.properties.operation, description: 'Operation kind, such as convert.' },
+    target: { ...fileOperationRequestSchemaV1.properties.target, description: 'Target format or operation slug, such as png, webp, csv, pdf-clean or pdf-optimize.' },
+    options: { ...fileOperationRequestSchemaV1.properties.options, description: 'Format-specific conversion options keyed by option name.' },
+  },
+};
+
 export const PRIVATE_FILE_TOOLS = [
-  { name: 'files_import', description: 'Import one private file (canonical base64, up to 4 MB). Later calls use its handle; bytes are never automatically echoed. Expires after one hour or process restart.', inputSchema: { type: 'object', required: ['name', 'base64'], properties: { name: { type: 'string' }, mime: { type: 'string' }, base64: { type: 'string' } } } },
-  { name: 'files_list', description: 'List only files imported or generated within this authenticated token/process scope.', inputSchema: { type: 'object', properties: {} } },
-  { name: 'files_download', description: 'Create a five-minute download link for one private handle. Fetch it using this same MCP bearer. Available on a single-process HTTP gateway only.', inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } }, additionalProperties: false } },
-  ...['convert', 'report', 'delete'].map(verb => ({ name: `files_${verb}`, description: verb === 'convert' ? 'Convert a private handle using FileOperationRequestV1: version 1, operation convert, target png/jpeg/webp/avif/csv/tsv/json/xlsx/woff/ttf/otf/pdf-clean/pdf-optimize, options object. Returns exact-byte receipts and a derived handle. Read bytes explicitly at lolly://files/{id}/content (up to 4 MB).' : `${verb === 'delete' ? 'Delete only this private file handle and its stored bytes' : 'Read the file facts and conversion receipt without loading bytes'}.`, inputSchema: { type: 'object', required: verb === 'convert' ? ['id', 'request'] : ['id'], properties: { id: { type: 'string' }, ...(verb === 'convert' ? { request: fileOperationRequestSchemaV1 } : {}) } } })),
+  {
+    name: 'files_import',
+    title: 'Import private file',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    description: 'Import one private file (canonical base64, up to 4 MB). Later calls use its handle; bytes are never automatically echoed. Expires after one hour or process restart.',
+    inputSchema: {
+      type: 'object',
+      required: ['name', 'base64'],
+      properties: {
+        name: { type: 'string', description: 'Original filename for the imported file, such as photo.png.' },
+        mime: { type: 'string', description: 'Optional MIME type for the imported file; defaults to application/octet-stream.' },
+        base64: { type: 'string', description: 'Canonical base64-encoded file bytes, up to 4 MB.' },
+      },
+    },
+  },
+  {
+    name: 'files_list',
+    title: 'List private files',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    description: 'List only files imported or generated within this authenticated token/process scope.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'files_download',
+    title: 'Create private download link',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    description: 'Create a five-minute download link for one private handle. Fetch it using this same MCP bearer. Available on a single-process HTTP gateway only.',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: FILE_ID_PROP }, additionalProperties: false },
+  },
+  ...(['convert', 'report', 'delete'] as const).map(verb => ({
+    name: `files_${verb}`,
+    title: verb === 'convert' ? 'Convert private file' : verb === 'delete' ? 'Delete private file' : 'Read private file report',
+    annotations: {
+      readOnlyHint: verb === 'report',
+      destructiveHint: verb === 'delete',
+      idempotentHint: verb !== 'convert',
+      openWorldHint: false,
+    },
+    description: verb === 'convert'
+      ? 'Convert a private handle using FileOperationRequestV1: version 1, operation convert, target png/jpeg/webp/avif/csv/tsv/json/xlsx/woff/ttf/otf/pdf-clean/pdf-optimize, options object. Returns exact-byte receipts and a derived handle. Read bytes explicitly at lolly://files/{id}/content (up to 4 MB).'
+      : `${verb === 'delete' ? 'Delete only this private file handle and its stored bytes' : 'Read the file facts and conversion receipt without loading bytes'}.`,
+    inputSchema: {
+      type: 'object',
+      required: verb === 'convert' ? ['id', 'request'] : ['id'],
+      properties: { id: FILE_ID_PROP, ...(verb === 'convert' ? { request: CONVERT_REQUEST_SCHEMA } : {}) },
+    },
+  })),
 ];
 export const privateFiles = new PrivateFileResources();

@@ -31,10 +31,14 @@ static CACHE: Mutex<Vec<Runnable>> = Mutex::new(Vec::new());
 static ACTIVE: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
 static DETECTING: Mutex<()> = Mutex::new(());
 
-/// The cached CLI for an id, only if the fixed list says it runs. The page names an
-/// agent; it can never name a path.
+/// The cached CLI or loopback model server for an id, only if the fixed list says it runs.
+/// The page names an agent; it can never name a path or an arbitrary URL.
 fn runnable(id: &str, cache: &[Runnable]) -> Option<Runnable> {
-    detect::CLIS.iter().find(|spec| spec.id == id && spec.runs)?;
+    let allowed = detect::CLIS.iter().any(|spec| spec.id == id && spec.runs)
+        || detect::LOCAL_IDS.contains(&id);
+    if !allowed {
+        return None;
+    }
     cache.iter().find(|agent| agent.id == id).cloned()
 }
 
@@ -56,8 +60,9 @@ pub async fn agents_detect() -> Result<Vec<Detected>, String> {
         rows.extend(detect::detect_apps());
         (rows, runnables)
     });
-    let models = detect::detect_local_models().await;
-    let (mut rows, runnables) = blocking.await.map_err(|e| e.to_string())?;
+    let (models, local_runnables) = detect::detect_local_models().await;
+    let (mut rows, mut runnables) = blocking.await.map_err(|e| e.to_string())?;
+    runnables.extend(local_runnables);
     if let Ok(mut cache) = CACHE.lock() {
         *cache = runnables;
     }
@@ -79,8 +84,8 @@ pub async fn agents_run(agent_id: String, prompt: String, schema: serde_json::Va
     let Some(agent) = cached else {
         return Ok(Outcome::failed("not-detected", "", started));
     };
-    // The file may have changed since detection; check it again before starting it.
-    if detect::unsafe_location(&agent.exe).is_some() {
+    // The file may have changed since detection; check it again before starting a CLI.
+    if !matches!(agent.plan, detect::Plan::Local(_)) && detect::unsafe_location(&agent.exe).is_some() {
         return Ok(Outcome::failed("not-detected", "", started));
     }
     let cancel = Arc::new(AtomicBool::new(false));
@@ -92,9 +97,13 @@ pub async fn agents_run(agent_id: String, prompt: String, schema: serde_json::Va
         *active = Some(cancel.clone());
     }
     let slot = Slot;
-    let outcome = tauri::async_runtime::spawn_blocking(move || run::execute(&agent, prompt, schema, &cancel, started))
-        .await
-        .map_err(|e| e.to_string());
+    let outcome = if let detect::Plan::Local(endpoint) = &agent.plan {
+        Ok(run::execute_local(endpoint, prompt, schema, &cancel, started).await)
+    } else {
+        tauri::async_runtime::spawn_blocking(move || run::execute(&agent, prompt, schema, &cancel, started))
+            .await
+            .map_err(|e| e.to_string())
+    };
     drop(slot);
     outcome
 }
@@ -123,10 +132,12 @@ mod tests {
 
     #[test]
     fn only_cached_runnable_ids_resolve() {
-        let cache = vec![cached("claude"), cached("gemini")];
+        let cache = vec![cached("claude"), cached("gemini"), cached("ollama"), cached("copilot")];
         assert_eq!(runnable("claude", &cache).map(|a| a.exe), Some(PathBuf::from("/opt/agent")));
+        assert_eq!(runnable("gemini", &cache).map(|a| a.exe), Some(PathBuf::from("/opt/agent")));
+        assert_eq!(runnable("ollama", &cache).map(|a| a.id), Some("ollama"));
         assert!(runnable("codex", &cache).is_none(), "not detected in this session");
-        assert!(runnable("gemini", &cache).is_none(), "detected, but has no run template");
+        assert!(runnable("copilot", &cache).is_none(), "detected, but has no run template");
         assert!(runnable("/bin/sh", &cache).is_none());
         assert!(runnable("../claude", &cache).is_none());
     }

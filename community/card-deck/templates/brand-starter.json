@@ -1,0 +1,14 @@
+{
+  "id": "brand-starter",
+  "name": "Studio spread",
+  "category": "Brand",
+  "description": "A tabletop spread of face and pip cards in your design system colours.",
+  "galleryCover": true,
+  "values": {
+    "layoutMode": "table-spread",
+    "theme": "swiss",
+    "artMode": "illustrations",
+    "suitPalette": "brand-duo",
+    "brandLogo": true
+  }
+}

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 /** File conversion codecs shared by the workbench and library entry points. */
-import { sfntKind, convertFontContainer, imageDimensions, sniffAnimatedRaster, parseDimension, toCssPx, gzip, gunzip, sniffContainer, encodeBmp, packTiff, joinPageText, storeZip } from '@lolly/engine';
+import { sfntKind, convertFontContainer, carryImageMetadata, imageDimensions, sniffAnimatedRaster, parseDimension, toCssPx, gzip, gunzip, sniffContainer, encodeBmp, packTiff, joinPageText, storeZip } from '@lolly/engine';
 import { DEFAULT_IMAGE_OPTIONS, resizedDimensions, type ImageConversionOptions } from './file-conversion.ts';
 import { convertDataFile, readDataOptions } from '@lolly/engine';
 import { isJxl } from '../../../../engine/src/jxl.ts';
 import { encodeToTargetBytes } from '@lolly-tools/core/image-operation-v1';
 import { convertImageInWorker } from './image-convert-worker.ts';
+import { carriesDetails, carryLine, subsetMode, subsetText, type ConvertOptions } from './convert-options.ts';
 export interface Target { id: string; label: string; ext: string; mime: string; render?: boolean; }
 
 // The raster matrix the shell export bridge (host.export.render) produces from a
@@ -125,7 +126,7 @@ export function detectKind(bytes: Uint8Array, file: File): string {
   if (/<svg[\s>]/i.test(head) || /^\s*<\?xml/.test(head) || /\.svg$/i.test(file.name)) return 'svg';
   if (/\.csv$/i.test(file.name) || /^text\/csv/.test(file.type)) return 'csv';
   if (/\.json$/i.test(file.name) || (/^application\/json/.test(file.type) && /^\s*[[{]/.test(head))) return 'json';
-  if (/^image\//.test(file.type) || /\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(file.name)) return 'raster';
+  if (/^image\//.test(file.type) || /\.(png|jpe?g|webp|gif|avif|bmp|heic|heif|tiff?)$/i.test(file.name) || needsSharedDecoder(bytes)) return 'raster';
   if (/\.(txt|md|markdown)$/i.test(file.name)) return 'text';
   // A video for the AV column. The kind is a coarse gate; the real capability check is
   // probeVideo (mediabunny), which refuses anything the copy engines cannot read.
@@ -157,7 +158,19 @@ export async function convertSourceKind(file: File): Promise<{ bytes: Uint8Array
   return { bytes, kind };
 }
 
-export async function convert(bytes: Uint8Array, kind: string, target: Target, file: File, options = DEFAULT_IMAGE_OPTIONS, signal?: AbortSignal): Promise<Blob> {
+/** True for a HEIC, HEIF or TIFF source: the shared decoder reads these where the browser's own image element may not. */
+function needsSharedDecoder(bytes: Uint8Array): boolean {
+  if ((bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 0x2a && bytes[3] === 0) || (bytes[0] === 0x4d && bytes[1] === 0x4d && bytes[2] === 0 && bytes[3] === 0x2a)) return true;
+  if (bytes.length < 12 || String.fromCharCode(bytes[4]!, bytes[5]!, bytes[6]!, bytes[7]!) !== 'ftyp') return false;
+  return /^(hei|hev|mif1|msf1)/.test(String.fromCharCode(bytes[8]!, bytes[9]!, bytes[10]!, bytes[11]!));
+}
+
+/**
+ * Convert one file. `note` receives a line about what the conversion did beyond the
+ * format change (which photo details carried, how many characters a font subset kept),
+ * for the operation's report.
+ */
+export async function convert(bytes: Uint8Array, kind: string, target: Target, file: File, options: ConvertOptions = DEFAULT_IMAGE_OPTIONS, signal?: AbortSignal, note?: (line: string) => void): Promise<Blob> {
   signal?.throwIfAborted();
   if (['jxl-recompress', 'jpeg-original'].includes(target.id)) {
     if (options.maxEdge || options.targetBytes) throw new Error('Original JPEG preservation does not support resizing or a target file size.');
@@ -167,7 +180,16 @@ export async function convert(bytes: Uint8Array, kind: string, target: Target, f
   }
   // Fonts - a pure container swap (engine codecs), never a render.
   if (kind === 'ttf' || kind === 'otf' || kind === 'woff') {
-    return new Blob([convertFontContainer(bytes, target.id) as BlobPart], { type: target.mime });
+    const mode = subsetMode(options.subset);
+    if (mode === 'all') return new Blob([convertFontContainer(bytes, target.id) as BlobPart], { type: target.mime });
+    // The same verified subsetter host.fonts gives a tool: it refuses a font whose own
+    // flags forbid subsetting and checks the output. The subset is a TrueType sfnt,
+    // rewrapped for the target like any other font.
+    const { createWebFontsAPI } = await import('../bridge/fonts.ts');
+    const subset = await createWebFontsAPI().subset(bytes, { text: subsetText(mode, options.characters) });
+    signal?.throwIfAborted();
+    note?.(`The subset keeps ${subset.report.kept} of ${subset.report.characters} requested characters.`);
+    return new Blob([convertFontContainer(subset.bytes, target.id) as BlobPart], { type: target.mime });
   }
   // SVG⇄SVGZ - exact-byte gzip, no render (keeps the credential + outlined text intact).
   if (kind === 'svg' && target.id === 'svgz') return new Blob([gzip(bytes) as BlobPart], { type: target.mime });
@@ -256,25 +278,37 @@ export async function convert(bytes: Uint8Array, kind: string, target: Target, f
   // no reason to DOM-serialise them back through the tool-export path (dom-to-image
   // stalls on a detached node anyway) - this is faster and never hangs.
   if (target.render) {
-    if (sniffAnimatedRaster(bytes, { name: file.name, mime: file.type })) throw new Error('This is an animated image. Still-image conversion would lose its animation, so it has not been converted.');
-    if (kind === 'raster' && !isJxl(bytes) && ['png', 'jpeg', 'webp', 'avif'].includes(target.id) && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
-      const dimensions = imageDimensions(bytes, file.type);
-      if (dimensions) resizedDimensions(dimensions.w, dimensions.h, options.maxEdge);
-      return convertImageInWorker(file, target.mime, options, signal);
-    }
-    if (options.targetBytes && !['jxl', 'jxl-lossless'].includes(target.id)) throw new Error('Target-size optimization requires a still JPEG, PNG, WebP or AVIF input and an available background image encoder.');
-    const canvas = await sourceToCanvas(kind, bytes, file, options, target.id === 'jpeg', signal);
-    try {
-      if (target.id === 'jxl-lossless') {
-        const blob = await encodeFromCanvas(canvas, target, options.quality, signal);
-        if (options.targetBytes && blob.size > options.targetBytes) throw new Error('Lossless output exceeds the target size. Increase the target or reduce the dimensions.');
-        return blob;
-      }
-      return await encodeToTargetBytes(quality => encodeFromCanvas(canvas, target, quality, signal), options, signal);
-    }
-    finally { canvas.width = canvas.height = 1; }
+    const blob = await renderRaster(bytes, kind, target, file, options, signal);
+    if (!carriesDetails(kind, target.id, options)) return blob;
+    // The same carry host.images gives a tool: the source's descriptive details are
+    // rebuilt in the fresh file, location only when asked, and the report states both.
+    const { bytes: out, carried } = carryImageMetadata({ bytes, mime: file.type || undefined }, { bytes: new Uint8Array(await blob.arrayBuffer()), mime: blob.type }, { gps: options.keepLocation === true });
+    const line = carryLine(carried);
+    if (line) note?.(line);
+    return new Blob([out as BlobPart], { type: blob.type });
   }
   throw new Error('That conversion is not supported.');
+}
+
+/** Rasterise the source and encode the target format, with no metadata. */
+async function renderRaster(bytes: Uint8Array, kind: string, target: Target, file: File, options: ConvertOptions, signal?: AbortSignal): Promise<Blob> {
+  if (sniffAnimatedRaster(bytes, { name: file.name, mime: file.type })) throw new Error('This is an animated image. Still-image conversion would lose its animation, so it has not been converted.');
+  if (kind === 'raster' && !isJxl(bytes) && !needsSharedDecoder(bytes) && ['png', 'jpeg', 'webp', 'avif'].includes(target.id) && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+    const dimensions = imageDimensions(bytes, file.type);
+    if (dimensions) resizedDimensions(dimensions.w, dimensions.h, options.maxEdge);
+    return convertImageInWorker(file, target.mime, options, signal);
+  }
+  if (options.targetBytes && !['jxl', 'jxl-lossless'].includes(target.id)) throw new Error('Target-size optimization requires a still JPEG, PNG, WebP or AVIF input and an available background image encoder.');
+  const canvas = await sourceToCanvas(kind, bytes, file, options, target.id === 'jpeg', signal);
+  try {
+    if (target.id === 'jxl-lossless') {
+      const blob = await encodeFromCanvas(canvas, target, options.quality, signal);
+      if (options.targetBytes && blob.size > options.targetBytes) throw new Error('Lossless output exceeds the target size. Increase the target or reduce the dimensions.');
+      return blob;
+    }
+    return await encodeToTargetBytes(quality => encodeFromCanvas(canvas, target, quality, signal), options, signal);
+  }
+  finally { canvas.width = canvas.height = 1; }
 }
 
 // ── tabular data conversion (grid round-trip) ────────────────────────────────
@@ -307,6 +341,24 @@ async function sourceToCanvas(kind: string, bytes: Uint8Array, file: File, optio
   }
   let display = new Blob([raw as BlobPart], { type: mime });
   if (isJxl(raw)) display = (await (await import('../bridge/jxl.ts')).jxlDisplay(display, signal)).blob;
+  if (!isSvg && needsSharedDecoder(raw)) {
+    // The decoder host.images uses: the browser's own first, then the bundled HEIC one.
+    const { decodeImageBitmap } = await import('../bridge/image-resize.ts');
+    const bitmap = await decodeImageBitmap(display);
+    try {
+      signal?.throwIfAborted();
+      const canvas = document.createElement('canvas');
+      const size = resizedDimensions(bitmap.width, bitmap.height, options.maxEdge);
+      canvas.width = size.width;
+      canvas.height = size.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Could not get a canvas to render onto.');
+      ctx.imageSmoothingQuality = 'high';
+      if (flatten) { ctx.fillStyle = options.background; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    } finally { bitmap.close?.(); }
+  }
   const objUrl = URL.createObjectURL(display);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => {

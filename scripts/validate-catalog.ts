@@ -958,8 +958,6 @@ const RASTER_PREVIEW_CHANGES: Record<string, { drop: Record<string, string>; add
     add: {
       '3d-studio.webp':
         'The studio is a WebGL scene: lights, shadows and depth of field are rendered by three.js into a <canvas> and read back as pixels, the frame the shared 3d-studio.svg entry describes, encoded as WebP (19,872 B).',
-      'spatial-photo.webp':
-        'Spatial photo draws its stage with WebGL2 into a <canvas>, and with no photo picked it refuses to export, so the capture is a screenshot of the empty stage and its prompt (7,594 B).',
     },
   },
 };

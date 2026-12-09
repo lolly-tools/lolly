@@ -17,6 +17,7 @@ import type {
 } from '@lolly-tools/core/host-v1';
 import { ocrModelsFor, OCR_MODEL_BYTES } from './ocr-models.ts';
 import type { OcrWorkerReply, OcrWorkerRequest } from './ocr-worker.ts';
+import { detectOsAiCapabilities, tryOsFastOcr } from './os-ai-fastpath.ts';
 
 interface Pending {
   settle: (r: OcrWorkerReply) => void;
@@ -105,29 +106,38 @@ export function createWasmOcrAPI(): OcrAPI {
     run(frame: OcrFrame, opts?: OcrOpts): Promise<OcrResult> {
       const signal = opts?.signal;
       if (signal?.aborted) return Promise.reject(abortError());
-      const w = ensureWorker();
-      const reqId = ++seq;
-      return new Promise<OcrResult>((resolve, reject) => {
-        const onAbort = (): void => {
-          if (!pending.has(reqId)) return;
-          w.postMessage({ id: reqId, type: 'abort' } satisfies OcrWorkerRequest);
-        };
-        signal?.addEventListener('abort', onAbort, { once: true });
-        pending.set(reqId, {
-          settle: (r) => {
-            signal?.removeEventListener('abort', onAbort);
-            if (signal?.aborted || r.aborted) reject(abortError());
-            else if (r.error || !r.result) reject(new Error(r.error ?? 'The text could not be read.'));
-            else resolve(r.result);
-          },
-          onProgress: (p) => { if (!signal?.aborted) opts?.onProgress?.(p); },
+      const runOnWorker = (): Promise<OcrResult> => {
+        const w = ensureWorker();
+        const reqId = ++seq;
+        return new Promise<OcrResult>((resolve, reject) => {
+          const onAbort = (): void => {
+            if (!pending.has(reqId)) return;
+            w.postMessage({ id: reqId, type: 'abort' } satisfies OcrWorkerRequest);
+          };
+          signal?.addEventListener('abort', onAbort, { once: true });
+          pending.set(reqId, {
+            settle: (r) => {
+              signal?.removeEventListener('abort', onAbort);
+              if (signal?.aborted || r.aborted) reject(abortError());
+              else if (r.error || !r.result) reject(new Error(r.error ?? 'The text could not be read.'));
+              else resolve(r.result);
+            },
+            onProgress: (p) => { if (!signal?.aborted) opts?.onProgress?.(p); },
+          });
+          // Transfer the source pixels - the caller's frame is consumed by the run.
+          w.postMessage(
+            { id: reqId, type: 'run', frame, opts: serializeOpts(opts) } satisfies OcrWorkerRequest,
+            [frame.data.buffer],
+          );
         });
-        // Transfer the source pixels - the caller's frame is consumed by the run.
-        w.postMessage(
-          { id: reqId, type: 'run', frame, opts: serializeOpts(opts) } satisfies OcrWorkerRequest,
-          [frame.data.buffer],
-        );
-      });
+      };
+      if (!(opts as { deterministic?: boolean } | undefined)?.deterministic && detectOsAiCapabilities().ocr) {
+        return tryOsFastOcr(frame, opts).then((fast) => {
+          if (signal?.aborted) throw abortError();
+          return fast ?? runOnWorker();
+        });
+      }
+      return runOnWorker();
     },
   };
 }

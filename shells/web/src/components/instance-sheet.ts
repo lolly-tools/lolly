@@ -31,7 +31,7 @@ import { announce } from '../a11y.ts';
 import { historySettled } from '../lib/overlay-back.ts';
 import { flushAddressWrites } from '../lib/url-state.ts';
 import { mountModal } from './modal.ts';
-import { isTauriShell } from '../lib/instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from '../lib/instance-choice.ts';
 import { getInstanceBase, initInstanceBase, setInstanceBase, setInstanceCatalogKeyId, instanceFetch, suspendedInstanceBase } from '../lib/instance.ts';
 import type { CompanionHost } from '../lib/design-system/companions.ts';
 import { askInstanceKeyId, shortKeyId } from '../catalog/instance-key.ts';
@@ -113,6 +113,7 @@ type Step =
  * is still accepted only by "Use this instance".
  */
 export function openInstanceSheet(host: Pick<HostV1, 'log'>, opts: { start?: 'connect'; url?: string; check?: boolean } = {}): Promise<void> {
+  if (isIosAppStoreShell()) return Promise.resolve();
   const startAtConnect = opts.start === 'connect';
   return new Promise((resolve) => {
     let step: Step = startAtConnect ? { kind: 'connect', url: opts.url ?? '', probing: false } : { kind: 'choose' };

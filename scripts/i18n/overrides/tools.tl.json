@@ -17,8 +17,6 @@
   "frame::name": "Frame",
   "signature::name": "Pirma",
   "signature::description": "Pumirma gamit ang daliri, stylus o mouse at kumuha ng malinis na pirma sa transparent na background - SVG o PNG, walang scanner, walang litrato ng papel.",
-  "spatial-photo::name": "Spatial Photo",
-  "spatial-photo::description": "Mag-drop ng isang litrato at igalaw ang camera papasok dito: nababasa ang depth sa iyong device, kaya ang flat na larawan ay nagiging isang eksena na may tunay na parallax, atmosphere at focus.",
   "stationery::name": "Mga Stationery",
   "synth::name": "Synth",
   "icon::description": "Favicon at app-icon maker - isang multi-size na .ico, PNG at SVG, o ang buong app kit bilang isang zip.",

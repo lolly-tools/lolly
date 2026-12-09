@@ -238,17 +238,30 @@ test('a neutral build seeds only a public brand', async () => {
   assert.throws(() => plugin.writeBundle({}), /seedProfile must be one of lolly-start, lolly-demo, got 'suse'/);
 });
 
-test('the Mac app ships Lolly Demo and Lolly Starter; mobile keeps Lolly Start', () => {
+test('both desktop and mobile apps ship Lolly Demo with Lolly Starter as companion', () => {
   const desktop = readFileSync(new URL('../shells/tauri-desktop/vite.config.js', import.meta.url), 'utf8');
   assert.match(desktop, /const SEED_PROFILE = 'lolly-demo';/);
   assert.match(desktop, /seedProfile: SEED_PROFILE,/);
   const mobile = readFileSync(new URL('../shells/tauri-mobile/vite.config.js', import.meta.url), 'utf8');
-  assert.match(mobile, /seedProfile: 'lolly-start',/);
+  assert.match(mobile, /const SEED_PROFILE = 'lolly-demo';/);
+  assert.match(mobile, /seedProfile: SEED_PROFILE,/);
   // The companion that makes switching possible is declared by the seed brand itself.
   const demo = JSON.parse(readFileSync(new URL('../brands/lolly-demo/catalog/assets/index.json', import.meta.url), 'utf8')) as {
     companionDesignSystems?: Array<{ tokens: string; label: string }>;
   };
   assert.deepEqual(demo.companionDesignSystems, [{ tokens: 'lolly/tokens/brand', label: 'Lolly Starter' }]);
+});
+
+test('every desktop and mobile release workflow ships lolly-demo and never lolly-start', () => {
+  const reusable = readFileSync(new URL('../.github/workflows/release-frontend.yml', import.meta.url), 'utf8');
+  assert.match(reusable, /^ {6}profile:\n {8}required: false\n {8}type: string\n {8}default: lolly-demo$/m);
+  assert.doesNotMatch(reusable, /lolly-start/);
+  for (const workflow of ['ios-release.yml', 'desktop-extra.yml', 'linux-rpm.yml', 'flatpak.yml', 'linux-arm64.yml']) {
+    const source = readFileSync(new URL(`../.github/workflows/${workflow}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /lolly-start/, `${workflow} must not fall back to lolly-start`);
+    assert.match(source, /LOLLY_PROFILE:\s*lolly-demo/, `${workflow} must set LOLLY_PROFILE: lolly-demo`);
+    assert.match(source, /brands\/lolly-demo\/catalog\/tools/, `${workflow} must stage the lolly-demo signed source catalog`);
+  }
 });
 
 test('hosted Tauri workflows consume an independently signed frontend', () => {
