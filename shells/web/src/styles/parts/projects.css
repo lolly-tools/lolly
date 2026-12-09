@@ -489,6 +489,57 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
   border-color: hsl(var(--primary)); box-shadow: var(--ring-focus-strong); background: hsl(var(--primary) / 0.06);
 }
 
+/* The target keeps its hit area while the two covers tuck into a folder. */
+.projects .tile-figure { position: relative; }
+.projects:is(.is-dragging-session, .is-dragging-folder) .tile-primary > * { pointer-events: none; }
+.projects .is-group-drop .tile-figure > .tile-cover {
+  position: relative;
+  transform: translate(-22%, 5%) scale(.42);
+}
+.projects .tile-figure > .group-drop-cover {
+  position: absolute;
+  inset: 16% 3% 4%;
+  width: auto;
+  height: auto;
+  margin: 0;
+  pointer-events: none;
+}
+.group-drop-cover > :is(img, svg, .group-drop-empty) {
+  position: absolute;
+  left: 53%;
+  top: 16%;
+  width: 43%;
+  height: 63%;
+  object-fit: cover;
+}
+.group-drop-cover > .group-drop-empty { left: 4%; }
+.group-drop-cover svg { color: var(--ui-color-text-muted); padding: 4%; }
+.group-drop-empty svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-a11y-motion="reduce"], [data-perf-ui]) .projects {
+    .tile-figure > .tile-cover, [data-kind="folder"] .folder-cover {
+      transition: transform var(--dur-2) var(--ease-spring-gentle);
+    }
+    [data-kind="folder"].is-drop .folder-cover {
+      transform: translateY(-2px) scale(1.035);
+    }
+    .group-drop-cover > :is(img, svg) {
+      animation: project-member-settle var(--dur-3) var(--ease-spring-gentle);
+    }
+    .group-drop-cover, .is-just-grouped .folder-cover {
+      animation: project-folder-settle var(--dur-3) var(--ease-spring-snappy);
+    }
+  }
+}
+@keyframes project-member-settle {
+  from { transform: translate(12%, -6%) rotate(4deg); }
+  to { transform: none; }
+}
+@keyframes project-folder-settle {
+  from { transform: translateY(3%) scale(.94); }
+  to { transform: none; }
+}
+
 /* Inline name input (create / rename). */
 .projects-name-input {
   width: 100%; padding: 4px 6px; font-size: var(--fs-md); font-weight: 600;

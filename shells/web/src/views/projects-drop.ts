@@ -12,6 +12,24 @@ import { holdEarlyDrops } from '../lib/drop-early.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
+/** Local project tiles use the same move payload in the grid and list. */
+export function wireProjectDragSources(root: HTMLElement): void {
+  for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile:is([data-kind="session"], [data-kind="image"], [data-kind="folder"])')) {
+    const kind = tile.dataset.kind!;
+    tile.draggable = true;
+    tile.addEventListener('dragstart', event => {
+      event.dataTransfer!.setData('text/lolly-' + kind, tile.dataset.ref!);
+      event.dataTransfer!.effectAllowed = 'move';
+      tile.classList.add('is-dragging');
+      root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
+    });
+    tile.addEventListener('dragend', () => {
+      tile.classList.remove('is-dragging');
+      root.classList.remove('is-dragging-session', 'is-dragging-folder');
+    });
+  }
+}
+
 export interface ProjectsDropContext {
   host: PickerHost;
   /** The local folder on screen, or null at the top of Projects. */
