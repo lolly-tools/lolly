@@ -6,15 +6,17 @@
    available slot clear of window buttons, the top-right action cluster and
    the edge dock, while staying invisible and non-interactive behind the
    real AppKit or UIKit control. */
-html[data-native-view-tabs="mac"] .gallery-topbar .view-toggle,
-html[data-native-view-tabs="ios"] .gallery-topbar .view-toggle {
+html[data-native-view-tabs="mac"]:not([data-native-tabs-uncovered="1"]) .gallery-topbar .view-toggle,
+html[data-native-view-tabs="ios"]:not([data-native-tabs-uncovered="1"]) .gallery-topbar .view-toggle {
   opacity: 0;
   pointer-events: none;
 }
 
-/* Narrow macOS window (<= 640px): AppKit NSGlassEffectView hosts the 4 view
-   tabs only, yielding cleanly when the web search pill expands. */
-html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not(:has(.gallery-search-wrap:focus-within)) .gallery-footer-views {
+/* Native Apple Liquid Glass top-right action cluster (macOS 26+ and iOS 26+).
+   Keep covered HTML triggers in layout so popovers anchor to their exact boxes
+   while native NSGlassEffectView / UIGlassEffect capsules render and handle taps. */
+html[data-native-view-tabs="mac"][data-native-top-actions] .gallery-topright [data-native-action-covered="1"],
+html[data-native-view-tabs="ios"][data-native-top-actions] .gallery-topright [data-native-action-covered="1"] {
   opacity: 0;
   pointer-events: none;
 }
@@ -25,6 +27,32 @@ html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not
 @media (min-width: 641px) {
   html[data-native-view-tabs="ios"] .gallery-topbar [data-spotlight-open] {
     display: none;
+  }
+}
+
+/* Mid-narrow macOS windows and iPad portrait / split-screen widths (641px-1080px):
+   compact the profile pill to its circular avatar so .gallery-topright clears the
+   centered native Liquid Glass tab bar without crowding. */
+@media (min-width: 641px) and (max-width: 1080px) {
+  html[data-native-view-tabs="mac"] .gallery-topbar .profile-link-name,
+  html[data-native-view-tabs="ios"] .gallery-topbar .profile-link-name {
+    display: none;
+  }
+  html[data-native-view-tabs="mac"] .gallery-topbar .profile-link,
+  html[data-native-view-tabs="ios"] .gallery-topbar .profile-link {
+    width: var(--chrome-h);
+    min-width: var(--chrome-h);
+    height: var(--chrome-h);
+    padding: 0;
+    border-radius: var(--ui-radius-pill);
+    justify-content: center;
+  }
+  html[data-native-view-tabs="mac"] .gallery-topbar .profile-link-mark,
+  html[data-native-view-tabs="mac"] .gallery-topbar .profile-link-avatar,
+  html[data-native-view-tabs="ios"] .gallery-topbar .profile-link-mark,
+  html[data-native-view-tabs="ios"] .gallery-topbar .profile-link-avatar {
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -43,5 +71,15 @@ html[data-native-view-tabs="mac"] footer.gallery-footer:not(.is-search-open):not
 
   html[data-native-view-tabs="ios"] footer.gallery-footer .gallery-search-box {
     height: 62px;
+  }
+
+  /* Design tool mobile bottom bar on iOS: UIKit UITabBarController renders the
+     Apple native Liquid Glass bottom tab bar while keeping the 60px layout box
+     for --design-bar-h, .design-phone-panel sheets, and menu anchors. Yields
+     automatically during text editing or path drawing so the HTML Done bar can
+     float directly above the software keyboard. */
+  html[data-native-view-tabs="ios"] .tool-stage[data-design-layout="compact"]:not(.is-text-editing):not(.fc-lining):not(.fc-penning):not(.fc-penciling) .design-compact-actions {
+    opacity: 0;
+    pointer-events: none;
   }
 }

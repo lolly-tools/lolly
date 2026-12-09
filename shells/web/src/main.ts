@@ -14,10 +14,10 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
  *   3. Route between gallery / tool / profile / saved views.
  *   4. Hand the engine runtime a mounted node to render into.
  */
-
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
 import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
+import { hasSiteModelContext } from './lib/site-tools.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
 import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';
@@ -144,10 +144,10 @@ applyIframeModeAttr();
 if (!isIframeMode()) onWindowLoad(installCollabWiring);
 // ...and a framed tool on a Design slide passes a clicker's PageUp/PageDown to the deck.
 if (isIframeMode()) forwardDeckKeys();
-// Publish window.__lollyDepth, the seam the spatial-photo tool asks for a depth
-// map through (plans/160). Progressive enhancement in both directions: with no
-// seam the tool renders the flat photo, and with DEPTH_STAGED false the seam
-// resolves null rather than offering a download that cannot succeed.
+// Publish window.__lollyDepth, the on-device depth seam for canvas tools
+// (plans/160). Progressive enhancement in both directions: with no seam a tool
+// renders flat, and with DEPTH_STAGED false the seam resolves null rather than
+// offering a download that cannot succeed.
 installDepthSeam();
 setApprovalPdfPreview((blob) => import('./views/pdf-first-page.ts').then(m => m.pdfFirstPage(blob)));
 onWindowLoad(() => { void welcomeSettled().then(() => import('./lib/tooltips.ts')).then(m => m.mountTooltips()); });
@@ -1504,7 +1504,7 @@ async function boot(): Promise<void> {
   // Also polls navigator.getGamepads() once every 1.2s while idle so Bluetooth HID
   // controllers (such as Switch Pro / 8BitDo on macOS Chrome) that populate a gamepad
   // slot without firing a fresh window gamepadconnected event are picked up at once.
-  {
+  if (!isIframeMode()) {
     let focusDriverLoaded = false;
     let bootPollTimer = 0;
     const stopBootWatchers = (): void => {
@@ -1523,18 +1523,26 @@ async function boot(): Promise<void> {
     };
     const checkConnectedGamepad = (): void => {
       if (focusDriverLoaded || document.hidden) return;
-      try {
-        if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver();
-      } catch { /* Gamepad API blocked by permissions policy */ }
+      try { if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver(); } catch { /* blocked */ }
+    };
+    const checkWebHid = (): void => {
+      if (focusDriverLoaded) return;
+      void (navigator as Navigator & { hid?: { getDevices?(): Promise<unknown[]> } }).hid?.getDevices?.()
+        .then(d => { if (d?.length) loadFocusDriver(); }).catch(() => {});
     };
     const onFirstNavKey = (e: KeyboardEvent): void => {
       if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
     };
+    const onExternalHid = (f: unknown): void => {
+      loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.pushExternalHidGamepadFrame(f));
+    };
+    (window as Window & { __lollyPushHidGamepad?: (f: unknown) => void }).__lollyPushHidGamepad = onExternalHid;
+    import.meta.hot?.on('lolly:hid-gamepad', onExternalHid);
     window.addEventListener('gamepadconnected', loadFocusDriver);
     window.addEventListener('keydown', onFirstNavKey, true);
-    checkConnectedGamepad();
+    checkConnectedGamepad(); checkWebHid();
     bootPollTimer = window.setInterval(checkConnectedGamepad, 1200);
-    onWindowLoad(checkConnectedGamepad);
+    onWindowLoad(() => { checkConnectedGamepad(); checkWebHid(); });
   }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
@@ -2024,7 +2032,7 @@ async function boot(): Promise<void> {
   });
   void orgDecided.then(decided => {
     if (decided?.gate) return;
-    if (window.top === window && typeof (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext?.registerTool === 'function') {
+    if (hasSiteModelContext(document)) {
       void import('./lib/site-tools-discovery.ts').then(module => module.installSiteTools(host)).catch(error => console.warn('[lolly:site-tools]', error));
     }
     const revision = decided?.config?.branding?.revision;

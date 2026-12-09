@@ -6,22 +6,31 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import {
+  adoptOverlaysIntoTopLayer,
   collectSpatialTargets,
   cycleActiveTabs,
   decodeHatSwitchAxis,
+  initGamepadFocus,
   isInsideSacredStage,
   isNintendoGamepadLayout,
   isValueLockableControl,
   pickNearestSpatialTarget,
   resolveActiveNavigationScope,
   resolveFocusFrameElement,
+  resolveFocusFrameRadius,
+  resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
+  resolveOverlayHost,
   stepLockedControl,
+  triggerContextOrViewOptions,
+  triggerQuickSelect,
 } from './gamepad-focus.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RETICLE_CSS = readFileSync(join(HERE, '../styles/parts/focus-reticle.css'), 'utf8');
+const TOOL_INPUTS_TS = readFileSync(join(HERE, '../views/tool-inputs.ts'), 'utf8');
+const STAGE_LAYOUT_TS = readFileSync(join(HERE, '../views/tool/stage-layout.ts'), 'utf8');
 
 function box(left: number, top: number, width: number, height: number): DOMRect {
   return {
@@ -61,12 +70,10 @@ describe('gamepad-focus spatial scoring & card framing', () => {
 
     assert.equal(pickNearestSpatialTarget(c00, 'right', items.filter(i => i.item !== 'c00')), 'c01');
     assert.equal(pickNearestSpatialTarget(c00, 'down', items.filter(i => i.item !== 'c00')), 'c10');
-    // Interval overlap: c00 sits at x=[40..250], left of searchBar's centre (500),
-    // and underneath searchBar's span [40..960].
     assert.equal(pickNearestSpatialTarget(c00, 'up', items.filter(i => i.item !== 'c00')), 'search');
   });
 
-  it('frames the whole card for primary stretched activators and the sub-control for secondary actions', () => {
+  it('frames composite cards, sidebar checkboxes, vector cells, num-fields, closed details, and custom sliders', () => {
     const dom = new JSDOM(`<!doctype html><html><body>
       <article class="gtile" id="card1">
         <button type="button" class="tile-check" id="check1">Select</button>
@@ -80,6 +87,12 @@ describe('gamepad-focus spatial scoring & card framing', () => {
         <button type="button" class="tile-menu-btn" id="fmenu">Menu</button>
       </div>
       <input type="range" class="field-range" id="rng"><div class="custom-slider" id="cslider" role="slider" tabindex="0"></div>
+      <label class="input-row input-row--checkbox" id="chk-row"><input type="checkbox" class="field-check" id="chk-in"><span class="input-label">Legend</span></label>
+      <label class="input-row input-row--checkbox input-row--pill" id="pill-row"><input type="checkbox" class="field-check" id="pill-in"><span class="input-label">Grid</span></label>
+      <div class="vec-field" id="vf"><span class="vec-scrub">X</span><input type="number" class="vec-num" id="vn"></div>
+      <div class="num-field" id="nf"><span class="num-field-lbl">W</span><input type="text" class="num-field-in" id="nfi"></div>
+      <details class="input-section" id="sec-closed"><summary class="input-section-summary" id="sum-closed">Style</summary><div><input id="closed-in"></div></details>
+      <details class="input-section" id="sec-open" open><summary class="input-section-summary" id="sum-open">Data</summary><div><input id="open-in"></div></details>
     </body></html>`);
     const doc = dom.window.document;
 
@@ -89,6 +102,16 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.equal(resolveFocusFrameElement(doc.getElementById('fprim')!), doc.getElementById('fcard'));
     assert.equal(resolveFocusFrameElement(doc.getElementById('fmenu')!), doc.getElementById('fmenu'));
     assert.equal(resolveFocusFrameElement(doc.getElementById('rng')!), doc.getElementById('cslider'));
+    assert.equal(resolveFocusFrameElement(doc.getElementById('chk-in')!), doc.getElementById('chk-row'));
+    assert.equal(resolveFocusFrameElement(doc.getElementById('pill-in')!), doc.getElementById('pill-row'));
+    assert.equal(resolveFocusFrameElement(doc.getElementById('vn')!), doc.getElementById('vf'));
+    assert.equal(resolveFocusFrameElement(doc.getElementById('nfi')!), doc.getElementById('nf'));
+    assert.equal(resolveFocusFrameElement(doc.getElementById('sum-closed')!), doc.getElementById('sec-closed'));
+    assert.equal(resolveFocusFrameElement(doc.getElementById('sum-open')!), doc.getElementById('sum-open'));
+
+    const cslider = doc.getElementById('cslider')!;
+    cslider.style.borderRadius = '0px';
+    assert.equal(resolveFocusFrameRadius(cslider, dom.window as unknown as Window), '8px');
   });
 
   it('collapses other cards to their primary target, excludes sacred stages, and traps inside open modals', () => {
@@ -116,20 +139,16 @@ describe('gamepad-focus spatial scoring & card framing', () => {
 
     assert.equal(isInsideSacredStage(doc.getElementById('canvas-btn')), true);
 
-    // Outside any card: each .gtile contributes only its primary .gtile-name, and #tool-canvas is excluded.
     const targets = collectSpatialTargets(doc, null).map(el => el.id);
     assert.deepEqual(targets, ['tab-tools', 'tab-util', 'g1-name', 'g2-name']);
 
-    // Focused inside g1: g1 includes its own sub-controls while g2 stays collapsed to g2-name.
     const fromG1 = collectSpatialTargets(doc, doc.getElementById('g1-name')).map(el => el.id);
-    assert.deepEqual(fromG1, ['tab-tools', 'tab-util', 'g1-check', 'g1-name', 'g2-name']);
+    assert.deepEqual(fromG1, ['tab-tools', 'tab-util', 'g1-name', 'g2-name']);
 
-    // Native Liquid Glass view tabs active: D-pad spatial targets skip .view-toggle anchors.
     doc.documentElement.dataset.nativeViewTabs = 'mac';
     const nativeTargets = collectSpatialTargets(doc, null).map(el => el.id);
     assert.deepEqual(nativeTargets, ['g1-name', 'g2-name']);
 
-    // LB / RB bumper cycling still cycles the main .view-toggle tabs even under nativeViewTabs!
     let clickedUtil = false;
     doc.getElementById('tab-util')!.addEventListener('click', e => {
       e.preventDefault();
@@ -139,11 +158,344 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.equal(nextTab?.id, 'tab-util');
     assert.equal(clickedUtil, true);
 
-    // Opening a modal dialog keeps spatial scope inside the modal.
     const dlg = doc.getElementById('dlg') as HTMLDialogElement;
     dlg.setAttribute('open', '');
     assert.equal(resolveActiveNavigationScope(doc), dlg);
     assert.deepEqual(collectSpatialTargets(doc, null).map(el => el.id), ['dlg-ok']);
+  });
+
+  it('ignores closed .export-popup[aria-modal="true"] inside #/t/chart and traps only when .export-open is modal', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <div class="tool-layout" id="layout">
+        <aside class="sidebar">
+          <button type="button" id="chart-type" data-option-picker data-badge-select="type" data-input-id="type">Bar</button>
+          <div class="badge-select badge-select--segmented" role="radiogroup" data-badge-select="renderMode">
+            <button type="button" role="radio" id="rm-vec" tabindex="0" aria-checked="true" data-input-id="renderMode">Vector</button>
+            <button type="button" role="radio" id="rm-3d" tabindex="-1" aria-checked="false">3-D</button>
+          </div>
+          <textarea id="chart-csv" data-input-id="data">Month,Value</textarea>
+          <input type="file" class="file-native" id="hidden-file" tabindex="-1">
+          <details class="input-section" id="closed-sec">
+            <summary class="input-section-summary" id="closed-sum">More</summary>
+            <div class="input-section-body">
+              <input type="text" id="closed-field" value="hidden inside folded details">
+            </div>
+          </details>
+          <jelly-input id="jelly-title" data-input-id="title"></jelly-input>
+        </aside>
+        <div class="export-overlay" id="exp-ov">
+          <div class="export-popup" id="exp-pop" role="dialog" aria-modal="true">
+            <button type="button" id="exp-dl">Download</button>
+          </div>
+        </div>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const layout = doc.getElementById('layout')!;
+    const expPop = doc.getElementById('exp-pop')!;
+
+    for (const id of [
+      'chart-type',
+      'rm-vec',
+      'rm-3d',
+      'chart-csv',
+      'hidden-file',
+      'closed-sec',
+      'closed-sum',
+      'closed-field',
+      'jelly-title',
+      'exp-ov',
+      'exp-pop',
+      'exp-dl',
+    ]) {
+      mockRect(doc.getElementById(id)!, 16, 40, 220, 36);
+    }
+
+    // Even when markup carries aria-modal="true" on a closed .export-popup, scope stays on body!
+    assert.equal(resolveActiveNavigationScope(doc), doc.body);
+
+    // Closed <details> body input and tabindex="-1" file input are excluded, while roving
+    // segmented radio buttons (rm-3d) and <jelly-input> remain reachable!
+    const sidebarTargets = collectSpatialTargets(doc, null).map(el => el.id);
+    assert.ok(sidebarTargets.includes('chart-type'));
+    assert.ok(sidebarTargets.includes('rm-vec'));
+    assert.ok(sidebarTargets.includes('rm-3d'));
+    assert.ok(sidebarTargets.includes('chart-csv'));
+    assert.ok(sidebarTargets.includes('closed-sum'));
+    assert.ok(sidebarTargets.includes('jelly-title'));
+    assert.equal(sidebarTargets.includes('closed-field'), false, 'closed <details> body must be skipped');
+    assert.equal(sidebarTargets.includes('hidden-file'), false, 'tabindex="-1" native helper inputs must be skipped');
+
+    // Desktop open export sheet (non-modal: aria-modal="false"): does NOT trap sidebar inputs.
+    layout.classList.add('export-open');
+    expPop.setAttribute('aria-modal', 'false');
+    assert.equal(resolveActiveNavigationScope(doc), doc.body);
+
+    // Mobile open export sheet (modal: .export-open + aria-modal="true"): traps inside .export-popup.
+    expPop.setAttribute('aria-modal', 'true');
+    assert.equal(resolveActiveNavigationScope(doc), expPop);
+    assert.deepEqual(collectSpatialTargets(doc, null).map(el => el.id), ['exp-dl']);
+
+    // Also verify stage-layout.ts calls applyModality() at mount time and tool-inputs.ts preserves badge-select and toggle-id focusId.
+    assert.match(STAGE_LAYOUT_TS, /placeActions\(\);\s*applyModality\(\);/);
+    assert.match(TOOL_INPUTS_TS, /closest<HTMLElement>\('\[data-badge-select\]'\)\?\.dataset\.badgeSelect/);
+    assert.match(TOOL_INPUTS_TS, /active\?\.dataset\?\.toggleId/);
+
+    // Verify segmented badge rebuild focus restoration behavior against JSDOM:
+    // Focus sits on unselected rm-3d (no data-input-id); extract focusId with the exact chain,
+    // rebuild the radiogroup with rm-3d selected (data-input-id="renderMode"), and restore focus.
+    const rm3d = doc.getElementById('rm-3d')!;
+    rm3d.focus();
+    const active = doc.activeElement as HTMLElement | null;
+    const focusId =
+      active?.dataset?.inputId ??
+      active?.closest<HTMLElement>('[data-badge-select]')?.dataset.badgeSelect ??
+      active?.dataset?.toggleId;
+    assert.equal(focusId, 'renderMode');
+
+    const group = rm3d.closest<HTMLElement>('[data-badge-select]')!;
+    group.innerHTML = `
+      <button type="button" role="radio" id="rm-vec-2" tabindex="-1" aria-checked="false">Vector</button>
+      <button type="button" role="radio" id="rm-3d-2" tabindex="0" aria-checked="true" data-input-id="renderMode">3-D</button>
+    `;
+    const restored =
+      doc.querySelector<HTMLElement>(`[data-input-id="${focusId}"]`) ??
+      doc.querySelector<HTMLElement>(`[data-toggle-id="${focusId}"]`);
+    restored?.focus();
+    assert.equal(doc.activeElement?.id, 'rm-3d-2');
+  });
+
+  it('drives initGamepadFocus end-to-end: A opens OSK on input, X/Y/LB/RB/B edit & close, and value-lock rebinds across DOM rebuilds', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <input type="search" class="gallery-search" id="gsearch" value="">
+      <div id="sidebar-inputs">
+        <input type="text" id="chart-title" data-input-id="title" value="Q1">
+        <div class="custom-slider" role="slider" id="zoom-1" tabindex="0" data-input-id="zoom" aria-valuenow="50"></div>
+      </div>
+    </body></html>`, { pretendToBeVisual: true });
+
+    const prevWin = globalThis.window;
+    const prevDoc = globalThis.document;
+    const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const prevRaf = globalThis.requestAnimationFrame;
+    const prevCaf = globalThis.cancelAnimationFrame;
+
+    const rafQueue: FrameRequestCallback[] = [];
+    let mockPad: Gamepad | null = null;
+
+    const makePad = (pressedButtons: number[], dpad?: 'up' | 'down' | 'left' | 'right'): Gamepad => {
+      const btns = Array.from({ length: 16 }, (_, idx) => ({
+        pressed: pressedButtons.includes(idx),
+        touched: pressedButtons.includes(idx),
+        value: pressedButtons.includes(idx) ? 1 : 0,
+      }));
+      if (dpad === 'up') btns[12] = { pressed: true, touched: true, value: 1 };
+      if (dpad === 'down') btns[13] = { pressed: true, touched: true, value: 1 };
+      if (dpad === 'left') btns[14] = { pressed: true, touched: true, value: 1 };
+      if (dpad === 'right') btns[15] = { pressed: true, touched: true, value: 1 };
+      return {
+        id: 'Xbox Wireless Controller (STANDARD GAMEPAD)',
+        index: 0,
+        connected: true,
+        mapping: 'standard',
+        axes: [0, 0, 0, 0],
+        buttons: btns,
+        timestamp: 100,
+        hapticActuators: [],
+        vibrationActuator: null,
+      } as unknown as Gamepad;
+    };
+
+    const flushRaf = (now = 1000): void => {
+      const batch = rafQueue.splice(0, rafQueue.length);
+      for (const cb of batch) cb(now);
+    };
+
+    try {
+      (globalThis as unknown as { window: unknown }).window = dom.window;
+      (globalThis as unknown as { document: unknown }).document = dom.window.document;
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: {
+          ...dom.window.navigator,
+          getGamepads: () => [mockPad],
+        },
+      });
+      globalThis.requestAnimationFrame = (cb: FrameRequestCallback): number => {
+        rafQueue.push(cb);
+        return rafQueue.length;
+      };
+      globalThis.cancelAnimationFrame = (): void => {};
+
+      const doc = dom.window.document;
+      const gsearch = doc.getElementById('gsearch') as HTMLInputElement;
+      const title = doc.getElementById('chart-title') as HTMLInputElement;
+      const zoom1 = doc.getElementById('zoom-1')!;
+      mockRect(gsearch, 20, 20, 260, 36);
+      mockRect(title, 20, 80, 260, 36);
+      mockRect(zoom1, 20, 140, 260, 28);
+
+      mockPad = makePad([]);
+      initGamepadFocus();
+      flushRaf(100);
+
+      // Press X (button 2): focuses .gallery-search and opens the OSK!
+      mockPad = makePad([2]);
+      flushRaf(120);
+      mockPad = makePad([]);
+      flushRaf(140);
+
+      const oskEl = doc.querySelector<HTMLElement>('.lolly-gamepad-osk');
+      assert.ok(oskEl && !oskEl.hidden, 'pressing X on a view with .gallery-search opens the OSK');
+      assert.equal(doc.activeElement, gsearch);
+
+      // Press A (button 0) on highlighted 'q', Y (button 3) for Space, X (button 2) for Backspace, then B (button 1) to close!
+      mockPad = makePad([0]);
+      flushRaf(160);
+      mockPad = makePad([]);
+      flushRaf(180);
+      assert.equal(gsearch.value, 'q');
+
+      mockPad = makePad([3]);
+      flushRaf(200);
+      mockPad = makePad([]);
+      flushRaf(220);
+      assert.equal(gsearch.value, 'q ');
+
+      mockPad = makePad([2]);
+      flushRaf(240);
+      mockPad = makePad([]);
+      flushRaf(260);
+      assert.equal(gsearch.value, 'q');
+
+      let searchChanged = 0;
+      gsearch.addEventListener('change', () => searchChanged++);
+      mockPad = makePad([1]);
+      flushRaf(280);
+      mockPad = makePad([]);
+      flushRaf(300);
+      assert.equal(oskEl!.hidden, true, 'pressing B closes the OSK');
+      assert.equal(searchChanged, 1, 'closing the OSK commits a change event');
+      assert.equal(doc.activeElement, gsearch, 'closing the OSK keeps focus on the field');
+
+      // Focus zoom-1 slider, press A to enter value-adjust lock, rebuild zoom-1 -> zoom-2 with same data-input-id,
+      // and verify D-pad Right still steps the rebuilt slider without losing the lock!
+      zoom1.focus();
+      mockPad = makePad([0]);
+      flushRaf(320);
+      mockPad = makePad([]);
+      flushRaf(340);
+
+      const zoom2 = doc.createElement('div');
+      zoom2.className = 'custom-slider';
+      zoom2.id = 'zoom-2';
+      zoom2.tabIndex = 0;
+      zoom2.dataset.inputId = 'zoom';
+      zoom2.setAttribute('role', 'slider');
+      zoom2.setAttribute('aria-valuenow', '50');
+      mockRect(zoom2, 20, 140, 260, 28);
+      zoom2.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') zoom2.setAttribute('aria-valuenow', '55');
+      });
+      zoom1.replaceWith(zoom2);
+      zoom2.focus();
+
+      mockPad = makePad([], 'right');
+      flushRaf(360);
+      assert.equal(zoom2.getAttribute('aria-valuenow'), '55', 'value-adjust lock seamlessly rebinds across DOM rebuilds');
+    } finally {
+      (globalThis as unknown as { window: unknown }).window = prevWin;
+      (globalThis as unknown as { document: unknown }).document = prevDoc;
+      if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav);
+      globalThis.requestAnimationFrame = prevRaf;
+      globalThis.cancelAnimationFrame = prevCaf;
+    }
+  });
+
+  it('scopes floating [data-body-popover] option pickers while ignoring permanent inline listboxes and menus', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" id="main-btn">Sidebar Trigger</button>
+      <div class="fc-nav-list" role="listbox" id="inline-layers">
+        <button type="button" role="option" id="layer-1">Layer 1</button>
+      </div>
+      <div class="cat-edit-menu" role="menu" id="inline-cat-menu">
+        <button type="button" role="menuitem" id="cat-crop">Crop</button>
+      </div>
+      <div class="color-picker-field color-field--inline">
+        <div class="color-popover" id="inline-color-pop">
+          <button type="button" id="inline-swatch">Swatch</button>
+        </div>
+      </div>
+      <div class="cl-stage">
+        <div class="spotlight-panel" id="specimen-spotlight">
+          <button type="button" id="specimen-btn">Specimen</button>
+        </div>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    for (const el of doc.querySelectorAll<HTMLElement>('*')) {
+      mockRect(el, 20, 20, 180, 40);
+    }
+
+    // Inline listboxes, inline .cat-edit-menu, inline color pickers and .cl-stage specimens never trap scope.
+    assert.equal(resolveActiveNavigationScope(doc), doc.body);
+
+    // Mount a floating Chart option-picker via mountBodyPopover's [data-body-popover] stamp:
+    const picker = doc.createElement('div');
+    picker.className = 'option-picker-panel';
+    picker.dataset.bodyPopover = '';
+    picker.innerHTML = `
+      <div class="option-picker-list" role="listbox">
+        <div class="option-picker-tile is-on" role="option" id="opt-bar" tabindex="0">Bar</div>
+        <div class="option-picker-tile" role="option" id="opt-scatter" tabindex="-1">Scatter</div>
+      </div>
+    `;
+    doc.body.appendChild(picker);
+    for (const el of picker.querySelectorAll<HTMLElement>('*')) {
+      mockRect(el, 60, 60, 90, 48);
+    }
+    mockRect(picker, 50, 50, 420, 300);
+
+    assert.equal(resolveActiveNavigationScope(doc), picker);
+    assert.deepEqual(collectSpatialTargets(doc, null).map(el => el.id), ['opt-bar', 'opt-scatter']);
+  });
+
+  it('adopts reticle, HUD and OSK into Top-Layer <dialog open> and returns them to body on close', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <dialog id="modal-a"><button type="button" id="btn-a">A</button></dialog>
+      <dialog id="modal-b"><button type="button" id="btn-b">B</button></dialog>
+    </body></html>`);
+    const doc = dom.window.document;
+    const modalA = doc.getElementById('modal-a') as HTMLDialogElement;
+    const modalB = doc.getElementById('modal-b') as HTMLDialogElement;
+    mockRect(modalA, 40, 40, 400, 300);
+    mockRect(modalB, 60, 60, 360, 240);
+
+    const reticle = doc.createElement('div');
+    const hud = doc.createElement('div');
+    const osk = doc.createElement('div');
+    doc.body.append(reticle, hud, osk);
+
+    assert.equal(resolveOverlayHost(doc), doc.body);
+
+    modalA.setAttribute('open', '');
+    assert.equal(adoptOverlaysIntoTopLayer(doc, [reticle, hud, osk]), modalA);
+    assert.equal(reticle.parentElement, modalA);
+    assert.equal(osk.parentElement, modalA);
+
+    modalB.setAttribute('open', '');
+    assert.equal(adoptOverlaysIntoTopLayer(doc, [reticle, hud, osk]), modalB);
+    assert.equal(reticle.parentElement, modalB);
+
+    // A dialog playing its exit animation (dataset.closing = '1') releases overlays early.
+    modalB.dataset.closing = '1';
+    assert.equal(adoptOverlaysIntoTopLayer(doc, [reticle, hud, osk]), modalA);
+    assert.equal(reticle.parentElement, modalA);
+
+    modalA.removeAttribute('open');
+    modalB.removeAttribute('open');
+    assert.equal(adoptOverlaysIntoTopLayer(doc, [reticle, hud, osk]), doc.body);
+    assert.equal(reticle.parentElement, doc.body);
   });
 
   it('locks and steps range inputs, custom role=slider controls, and select elements', () => {
@@ -182,14 +534,14 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.equal(stepLockedControl(cslider, 'right', true), true);
     assert.equal(cslider.getAttribute('aria-valuenow'), '21');
 
-    // Select skips disabled option 'b' and moves to 'c'.
     assert.equal(stepLockedControl(sel, 'down', false), true);
     assert.equal(sel.value, 'c');
   });
 
-  it('focus-reticle.css protects sacred render stages and honours both reduced-motion switches', () => {
+  it('focus-reticle.css protects sacred render stages, sets top-layer z-index, and honours reduced-motion switches', () => {
     assert.match(RETICLE_CSS, /#tool-canvas-outer,\s*#tool-canvas,\s*#tool-content,\s*\.tool-canvas/);
     assert.match(RETICLE_CSS, /\.pro-export-canvas,\s*\.me-canvas,\s*\.me-scale/);
+    assert.match(RETICLE_CSS, /z-index:\s*calc\(var\(--z-top\)\s*\+\s*6\)/);
     assert.match(RETICLE_CSS, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
     assert.match(RETICLE_CSS, /html\[data-a11y-motion="reduce"\]/);
   });
@@ -217,7 +569,6 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     });
 
     const hatMap = new Map<number, number>();
-    // Frame 1 at rest: Report 0x3F places Hat Switch at axes[0] = +1.285714 ahead of LX, LY, RX, RY.
     const atRest = resolveGamepadSticksAndDpad(
       { index: 0, mapping: '' as GamepadMappingType, buttons: [], axes: [1.285714, 0, 0, 0, 0] },
       hatMap,
@@ -226,12 +577,204 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.equal(atRest.lx, 0);
     assert.equal(atRest.ly, 0);
 
-    // Frame 2 pressing D-pad Down (+1/7) on axes[0] and tilting Left Stick X (+0.8) on axes[1]:
     const pressedDown = resolveGamepadSticksAndDpad(
       { index: 0, mapping: '' as GamepadMappingType, buttons: [], axes: [1 / 7, 0.8, 0, 0, 0] },
       hatMap,
     );
     assert.equal(pressedDown.dpad, 'down');
     assert.equal(pressedDown.lx, 0.8);
+  });
+
+  it('Y-button opens View Options across Assets/Projects/Tools and opens card context menu on Tools/Utilities tiles', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" class="filter-fab cat-viewopts-btn" id="vo-btn">View options</button>
+      <button type="button" id="outside-btn">Outside</button>
+      <article class="gtile" id="gcard">
+        <a class="gtile-name" id="glink" href="#/tool/qr-code">QR Code</a>
+        <a class="gtile-tpl" id="gtpl" href="#/tool/qr-code?template=">4 templates</a>
+      </article>
+      <div class="cat-tile" id="ccard">
+        <button type="button" class="tile-menu-btn cat-tile-menu" id="cmenu">Actions</button>
+        <button type="button" class="cat-tile-open" id="copen">Open</button>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    for (const id of ['vo-btn', 'outside-btn', 'gcard', 'glink', 'gtpl', 'ccard', 'cmenu', 'copen']) {
+      mockRect(doc.getElementById(id)!, 40, 80, 200, 140);
+    }
+
+    let voClicks = 0;
+    doc.getElementById('vo-btn')!.addEventListener('click', () => { voClicks++; });
+    doc.getElementById('outside-btn')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'view-options');
+    assert.equal(voClicks, 1, 'pressing Y outside cards opens View Options via .filter-fab');
+
+    let tplClicks = 0;
+    doc.getElementById('gtpl')!.addEventListener('click', (e) => { e.preventDefault(); tplClicks++; });
+    let ctxEvent: MouseEvent | null = null;
+    doc.getElementById('gcard')!.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      ctxEvent = e;
+    });
+    doc.getElementById('glink')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-contextmenu');
+    assert.equal(tplClicks, 0, 'pressing Y on a gallery card never hijacks .gtile-tpl');
+    assert.ok(ctxEvent, 'dispatches contextmenu event on the gallery card');
+    assert.equal((ctxEvent as MouseEvent).clientX, 140);
+    assert.equal((ctxEvent as MouseEvent).clientY, 150);
+
+    let menuClicks = 0;
+    doc.getElementById('cmenu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('copen')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a card with .tile-menu-btn triggers its menu button');
+  });
+
+  it('reaches roving-tabindex Projects session tiles, skips circle select on D-pad, and quick-selects via R3', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <div class="projects-grid">
+        <div class="folder-tile folder-tile--folder" id="proj-folder" data-ref="f1" data-kind="folder">
+          <button type="button" class="tile-check" id="f1-check" data-select="f1" tabindex="0">Check</button>
+          <a class="tile-primary" id="f1-prim" href="#/p/f1" tabindex="0">Campaigns</a>
+          <button type="button" class="tile-menu-btn" id="f1-menu" data-menu="f1" tabindex="0">Menu</button>
+        </div>
+        <div class="folder-tile" id="proj-sess-1" data-ref="poster:1" data-kind="session">
+          <button type="button" class="tile-check" id="s1-check" data-select="poster:1" tabindex="-1">Check</button>
+          <a class="tile-primary" id="s1-prim" href="#/tool/poster?slot=poster:1" tabindex="-1">Spring Poster</a>
+          <button type="button" class="tile-menu-btn" id="s1-menu" data-menu="poster:1" tabindex="-1">Menu</button>
+        </div>
+        <div class="folder-tile" id="proj-sess-2" data-ref="qr-code:2" data-kind="session">
+          <button type="button" class="tile-check" id="s2-check" data-select="qr-code:2" tabindex="-1">Check</button>
+          <a class="tile-primary" id="s2-prim" href="#/tool/qr-code?slot=qr-code:2" tabindex="-1">Event QR</a>
+          <button type="button" class="tile-menu-btn" id="s2-menu" data-menu="qr-code:2" tabindex="-1">Menu</button>
+        </div>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('proj-folder')!, 20, 100, 180, 180);
+    mockRect(doc.getElementById('f1-prim')!, 20, 100, 180, 180);
+    mockRect(doc.getElementById('f1-check')!, 26, 106, 24, 24);
+    mockRect(doc.getElementById('f1-menu')!, 170, 106, 24, 24);
+
+    mockRect(doc.getElementById('proj-sess-1')!, 220, 100, 180, 180);
+    mockRect(doc.getElementById('s1-prim')!, 220, 100, 180, 180);
+    mockRect(doc.getElementById('s1-check')!, 226, 106, 24, 24);
+    mockRect(doc.getElementById('s1-menu')!, 370, 106, 24, 24);
+
+    mockRect(doc.getElementById('proj-sess-2')!, 420, 100, 180, 180);
+    mockRect(doc.getElementById('s2-prim')!, 420, 100, 180, 180);
+    mockRect(doc.getElementById('s2-check')!, 426, 106, 24, 24);
+    mockRect(doc.getElementById('s2-menu')!, 570, 106, 24, 24);
+
+    // Every Projects folder and individual session tile is reachable even with roving tabindex="-1",
+    // while .tile-check and .tile-menu-btn are skipped even on the currently focused card.
+    const targets = collectSpatialTargets(doc, doc.getElementById('f1-prim')).map(el => el.id);
+    assert.deepEqual(targets, ['f1-prim', 's1-prim', 's2-prim']);
+
+    let selectedClicks = 0;
+    doc.getElementById('s1-check')!.addEventListener('click', () => { selectedClicks++; });
+    doc.getElementById('s1-prim')!.focus();
+    assert.equal(triggerQuickSelect(doc, win), true);
+    assert.equal(selectedClicks, 1, 'R3 quick-select toggles .tile-check on the focused Projects session tile');
+  });
+
+  it('frames Templates chooser cards cleanly, skips .tmpl-chooser-tile-menu on D-pad, and opens it on Y', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <dialog open class="modal-overlay tmpl-chooser-dialog" id="tmpl-dlg">
+        <div class="tmpl-chooser-panel">
+          <div class="tmpl-chooser-body">
+            <div class="tmpl-chooser-grid">
+              <div class="tmpl-chooser-tile" id="tmpl-blank" data-template-id="__blank__" data-menu-ref="start:blank" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-blank-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Blank canvas</span>
+              </div>
+              <div class="tmpl-chooser-tile" id="tmpl-speaker" data-template-id="speaker-quote" data-menu-ref="tmpl:design:speaker-quote" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-speaker-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Speaker quote</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('tmpl-dlg')!, 0, 0, 1200, 800);
+    mockRect(doc.getElementById('tmpl-blank')!, 80, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-blank-menu')!, 264, 148, 28, 28);
+    mockRect(doc.getElementById('tmpl-speaker')!, 320, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-speaker-menu')!, 504, 148, 28, 28);
+
+    const targets = collectSpatialTargets(doc, doc.getElementById('tmpl-speaker')).map(el => el.id);
+    assert.deepEqual(targets, ['tmpl-blank', 'tmpl-speaker'], 'D-pad skips .tmpl-chooser-tile-menu buttons');
+
+    let menuClicks = 0;
+    doc.getElementById('tmpl-speaker-menu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('tmpl-speaker')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a focused template card opens its 3-dots menu');
+  });
+
+  it('resolves custom tooltips for icon-only buttons on game controller focus while keeping self-labelled buttons and cards quiet', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" class="history-fab" id="hist-btn" title="Saved sessions" aria-label="Saved sessions (4)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+        <span class="history-fab-count">4</span>
+      </button>
+      <button type="button" class="filter-fab" id="opts-btn" aria-label="View options">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/></svg>
+      </button>
+      <button type="button" class="modal-close" id="close-btn" aria-label="Close">×</button>
+      <button type="button" class="btn" id="mobile-collapsed-btn" title="Download SVG">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/></svg>
+        <span class="cat-btn-label" style="display:none">Download SVG</span>
+      </button>
+      <button type="button" class="btn" id="labelled-btn" title="Save your project">Save</button>
+      <article class="gtile" id="tool-card">
+        <a class="gtile-name" id="tool-link" href="#/tool/qr-code" aria-label="QR Code">QR Code</a>
+      </article>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('hist-btn')!, doc.getElementById('hist-btn')!, win),
+      'Saved sessions',
+      'icon button with numeric count badge resolves its tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('opts-btn')!, doc.getElementById('opts-btn')!, win),
+      'View options',
+      'icon-only button resolves aria-label tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('close-btn')!, doc.getElementById('close-btn')!, win),
+      'Close',
+      'symbol-only × close button resolves Close tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(
+        doc.getElementById('mobile-collapsed-btn')!,
+        doc.getElementById('mobile-collapsed-btn')!,
+        win,
+      ),
+      'Download SVG',
+      'button whose text span is hidden via display:none resolves its icon tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('labelled-btn')!, doc.getElementById('labelled-btn')!, win),
+      null,
+      'button with visible word label does not duplicate a tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('tool-link')!, doc.getElementById('tool-card')!, win),
+      null,
+      'composite browse cards do not show redundant icon tooltips',
+    );
   });
 });

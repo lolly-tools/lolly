@@ -67,4 +67,4 @@ Your question never leaves the device. Matching runs locally against files fetch
 
 ---
 
-**Related:** [Lolly Search](/info/search.html) for the bar that hands questions over. [Using Lolly](/info/using.html) for the rest of the app. [Lolly Settings](/info/dashboard.html#available-offline) for taking the documentation offline first.
+**Related:** [Lolly Search](/info/search.html) for the bar that hands questions over. [Collaborating with agents](/info/collaborating-with-agents.html) when you want a local or cloud assistant to draft copy, fill a tool or co-edit an open design rather than quote these guides. [Using Lolly](/info/using.html) for the rest of the app. [Lolly Settings](/info/dashboard.html#available-offline) for taking the documentation offline first.

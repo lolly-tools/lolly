@@ -80,6 +80,16 @@ export interface MeterHandle {
  */
 export type MeterTap = () => { analyser: AnalyserNode; context: BaseAudioContext } | null;
 
+/** Unlock the shared preview AudioContext synchronously inside a user tap gesture (required by iOS WebKit). */
+export function unlockAudioMeterContext(): void {
+  try {
+    const AC = window.AudioContext ?? (window as WinAudio).webkitAudioContext;
+    if (!AC) return;
+    previewCtx ??= new AC();
+    if (previewCtx.state === 'suspended') void previewCtx.resume().catch(() => { /* next gesture */ });
+  } catch { /* unsupported */ }
+}
+
 export function attachAudioMeter(canvas: HTMLCanvasElement, audioEl: HTMLAudioElement, tap?: MeterTap): MeterHandle {
   const c2d = canvas.getContext('2d');
   if (!c2d) return Object.assign(() => { /* nothing attached */ }, { analyser: () => null, context: () => null });

@@ -28,10 +28,10 @@
       "typeEscapes": 17
     },
     "shells/web/src/bridge/export.ts": {
-      "lines": 3565,
+      "lines": 3564,
       "largestFunctionLines": 619,
       "importFanIn": 26,
-      "importFanOut": 84,
+      "importFanOut": 86,
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {
@@ -84,10 +84,10 @@
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
-      "lines": 1597,
+      "lines": 1598,
       "largestFunctionLines": 2000,
       "importFanIn": 1,
-      "importFanOut": 35,
+      "importFanOut": 36,
       "typeEscapes": 0
     },
     "shells/web/src/views/design-navigator.ts": {
@@ -104,11 +104,18 @@
       "importFanOut": 12,
       "typeEscapes": 1
     },
-    "shells/web/src/views/gallery.ts": {
-      "lines": 1821,
-      "largestFunctionLines": 1654,
+    "shells/web/src/views/gallery-launcher.ts": {
+      "lines": 1581,
+      "largestFunctionLines": 1567,
       "importFanIn": 1,
-      "importFanOut": 80,
+      "importFanOut": 4,
+      "typeEscapes": 0
+    },
+    "shells/web/src/views/gallery.ts": {
+      "lines": 1802,
+      "largestFunctionLines": 1620,
+      "importFanIn": 1,
+      "importFanOut": 77,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
@@ -119,8 +126,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2352,
-      "largestFunctionLines": 2022,
+      "lines": 2340,
+      "largestFunctionLines": 1997,
       "importFanIn": 35,
       "importFanOut": 74,
       "typeEscapes": 3
@@ -133,8 +140,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 2001,
-      "largestFunctionLines": 2647,
+      "lines": 1992,
+      "largestFunctionLines": 2605,
       "importFanIn": 1,
       "importFanOut": 64,
       "typeEscapes": 8
@@ -143,7 +150,7 @@
       "lines": 2789,
       "largestFunctionLines": 2029,
       "importFanIn": 9,
-      "importFanOut": 49,
+      "importFanOut": 50,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
@@ -374,7 +381,7 @@
     "shells/web/src/pro/batch.ts": 1,
     "shells/web/src/pro/folder-export.ts": 3,
     "shells/web/src/pro/grid.ts": 3,
-    "shells/web/src/pro/index.ts": 38,
+    "shells/web/src/pro/index.ts": 35,
     "shells/web/src/pro/io.ts": 1,
     "shells/web/src/pro/preflight-rows.ts": 1,
     "shells/web/src/pro/run-overlay.ts": 1,

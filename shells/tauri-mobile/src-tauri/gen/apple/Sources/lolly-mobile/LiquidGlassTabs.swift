@@ -19,6 +19,7 @@
 //     palettes without replacing Apple's native Liquid Glass indicator material.
 
 import Foundation
+import GameController
 import UIKit
 import WebKit
 
@@ -27,6 +28,19 @@ private enum LollyTabKey: String, Decodable {
     case utilities
     case catalog
     case projects
+    case designCanvas = "design_canvas"
+    case designAdd = "design_add"
+    case designLayers = "design_layers"
+    case designInspect = "design_inspect"
+    case designMore = "design_more"
+
+    var isTransientDesignAction: Bool {
+        false
+    }
+
+    var isToggleableDesignSheet: Bool {
+        self == .designAdd || self == .designLayers || self == .designInspect || self == .designMore
+    }
 }
 
 private enum LollyTabPlacement: String, Decodable {
@@ -53,6 +67,25 @@ private struct LollyTabColors: Decodable, Equatable {
     let surface: [CGFloat]
 }
 
+private enum LollyTopActionKey: String, Decodable, Equatable {
+    case search
+    case sort
+    case history
+    case workspace
+    case threads
+    case profile
+}
+
+private struct LollyTopActionItem: Decodable, Equatable {
+    let key: LollyTopActionKey
+    let label: String
+    let title: String?
+    let badge: String?
+    let dot: Bool?
+    let expanded: Bool?
+    let slot: LollyTabSlot
+}
+
 private struct LollyNativeViewTabsState: Decodable, Equatable {
     let visible: Bool
     let placement: LollyTabPlacement
@@ -67,6 +100,7 @@ private struct LollyNativeViewTabsState: Decodable, Equatable {
     let searchVisible: Bool?
     let searchPlaceholder: String?
     let searchQuery: String?
+    let actions: [LollyTopActionItem]?
 }
 
 private func uiColor(from rgb: [CGFloat]?, fallback: UIColor, alpha: CGFloat = 1.0) -> UIColor {
@@ -210,11 +244,639 @@ private enum LollyTabIcons {
                 }
                 cg.closePath()
                 cg.strokePath()
+
+            case .designCanvas:
+                let frameRect = CGRect(x: 5.0 * scale, y: 5.0 * scale, width: 14.0 * scale, height: 14.0 * scale)
+                let framePath = UIBezierPath(roundedRect: frameRect, cornerRadius: 2.0 * scale)
+                framePath.lineWidth = lineW
+                framePath.stroke()
+                for ((x1, y1), (x2, y2)) in [
+                    ((2.5, 5.0), (5.0, 5.0)),
+                    ((5.0, 2.5), (5.0, 5.0)),
+                    ((19.0, 19.0), (21.5, 19.0)),
+                    ((19.0, 19.0), (19.0, 21.5)),
+                ] as [((CGFloat, CGFloat), (CGFloat, CGFloat))] {
+                    cg.move(to: p(x1, y1))
+                    cg.addLine(to: p(x2, y2))
+                }
+                cg.strokePath()
+
+            case .designAdd:
+                cg.move(to: p(5.0, 12.0))
+                cg.addLine(to: p(19.0, 12.0))
+                cg.move(to: p(12.0, 5.0))
+                cg.addLine(to: p(12.0, 19.0))
+                cg.strokePath()
+
+            case .designLayers:
+                let topDiamond: [(CGFloat, CGFloat)] = [
+                    (12.0, 2.8),
+                    (21.2, 7.2),
+                    (12.0, 11.6),
+                    (2.8, 7.2),
+                ]
+                cg.move(to: p(topDiamond[0].0, topDiamond[0].1))
+                for pt in topDiamond.dropFirst() {
+                    cg.addLine(to: p(pt.0, pt.1))
+                }
+                cg.closePath()
+                cg.strokePath()
+
+                for yOff in [12.6, 17.2] as [CGFloat] {
+                    cg.move(to: p(2.8, yOff))
+                    cg.addLine(to: p(12.0, yOff + 4.2))
+                    cg.addLine(to: p(21.2, yOff))
+                    cg.strokePath()
+                }
+
+            case .designInspect:
+                // Three vertical faders with horizontal caps (matching icons.ts `sliders`)
+                let faders: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+                    (4.0, 10.0, 14.0, 14.0),
+                    (12.0, 8.0, 12.0, 8.0),
+                    (20.0, 12.0, 16.0, 16.0),
+                ]
+                for (fx, topBreak, botBreak, capY) in faders {
+                    cg.move(to: p(fx, 3.0))
+                    cg.addLine(to: p(fx, topBreak))
+                    cg.move(to: p(fx, botBreak))
+                    cg.addLine(to: p(fx, 21.0))
+                    cg.move(to: p(fx - 2.4, capY))
+                    cg.addLine(to: p(fx + 2.4, capY))
+                }
+                cg.strokePath()
+
+            case .designMore:
+                cg.setFillColor(UIColor.black.cgColor)
+                let r = 1.65 * scale
+                for cx in [5.5, 12.0, 18.5] as [CGFloat] {
+                    cg.fillEllipse(in: CGRect(x: cx * scale - r, y: 12.0 * scale - r, width: r * 2.0, height: r * 2.0))
+                }
             }
         }.withRenderingMode(.alwaysTemplate)
 
         cache[cacheKey] = rendered
         return rendered
+    }
+}
+
+/// Crisp vector template icons for Lolly's top-right Liquid Glass action cluster.
+private enum LollyActionIcons {
+    private static var cache: [String: UIImage] = [:]
+
+    @MainActor
+    static func image(for key: LollyTopActionKey, pointSize: CGFloat = 18.0, strokeWeight: CGFloat = 1.9) -> UIImage {
+        let cacheKey = "act-\(key.rawValue)-\(Int(pointSize * 10))-\(Int(strokeWeight * 100))"
+        if let existing = cache[cacheKey] {
+            return existing
+        }
+        let size = CGSize(width: pointSize, height: pointSize)
+        let format = UIGraphicsImageRendererFormat.default()
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let rendered = renderer.image { ctx in
+            let cg = ctx.cgContext
+            let scale = pointSize / 24.0
+            let lineW = strokeWeight * scale
+            cg.setStrokeColor(UIColor.black.cgColor)
+            cg.setLineWidth(lineW)
+            cg.setLineCap(.round)
+            cg.setLineJoin(.round)
+
+            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                CGPoint(x: x * scale, y: y * scale)
+            }
+
+            switch key {
+            case .search:
+                let lens = CGRect(x: 4.0 * scale, y: 4.0 * scale, width: 14.0 * scale, height: 14.0 * scale)
+                cg.strokeEllipse(in: lens)
+                cg.move(to: p(16.2, 16.2))
+                cg.addLine(to: p(21.0, 21.0))
+                cg.strokePath()
+
+            case .sort:
+                for (x1, x2, y) in [(3.0, 21.0, 6.0), (7.0, 17.0, 12.0), (10.0, 14.0, 18.0)] as [(CGFloat, CGFloat, CGFloat)] {
+                    cg.move(to: p(x1, y))
+                    cg.addLine(to: p(x2, y))
+                }
+                cg.strokePath()
+
+            case .history:
+                let arc = UIBezierPath(
+                    arcCenter: p(12.0, 12.0),
+                    radius: 8.5 * scale,
+                    startAngle: -.pi * 0.78,
+                    endAngle: .pi * 1.08,
+                    clockwise: true
+                )
+                arc.lineWidth = lineW
+                arc.lineCapStyle = .round
+                arc.stroke()
+                cg.move(to: p(3.5, 4.5))
+                cg.addLine(to: p(3.5, 9.0))
+                cg.addLine(to: p(8.0, 9.0))
+                cg.move(to: p(12.0, 7.5))
+                cg.addLine(to: p(12.0, 12.0))
+                cg.addLine(to: p(15.5, 14.2))
+                cg.strokePath()
+
+            case .workspace:
+                cg.strokeEllipse(in: CGRect(x: 5.5 * scale, y: 4.0 * scale, width: 7.0 * scale, height: 7.0 * scale))
+                let shoulders = UIBezierPath(
+                    arcCenter: p(9.0, 20.0),
+                    radius: 6.2 * scale,
+                    startAngle: .pi,
+                    endAngle: 0,
+                    clockwise: true
+                )
+                shoulders.lineWidth = lineW
+                shoulders.lineCapStyle = .round
+                shoulders.stroke()
+                let peerHead = UIBezierPath(
+                    arcCenter: p(16.5, 7.8),
+                    radius: 3.0 * scale,
+                    startAngle: -.pi * 0.45,
+                    endAngle: .pi * 0.45,
+                    clockwise: true
+                )
+                peerHead.lineWidth = lineW
+                peerHead.lineCapStyle = .round
+                peerHead.stroke()
+                let peerShoulder = UIBezierPath(
+                    arcCenter: p(17.2, 20.0),
+                    radius: 4.3 * scale,
+                    startAngle: -.pi * 0.42,
+                    endAngle: 0,
+                    clockwise: true
+                )
+                peerShoulder.lineWidth = lineW
+                peerShoulder.lineCapStyle = .round
+                peerShoulder.stroke()
+
+            case .threads:
+                let bubble = UIBezierPath(
+                    arcCenter: p(12.0, 11.5),
+                    radius: 8.2 * scale,
+                    startAngle: .pi * 0.78,
+                    endAngle: .pi * 0.58,
+                    clockwise: true
+                )
+                bubble.addLine(to: p(4.0, 20.2))
+                bubble.close()
+                bubble.lineWidth = lineW
+                bubble.lineJoinStyle = .round
+                bubble.stroke()
+
+            case .profile:
+                cg.strokeEllipse(in: CGRect(x: 3.5 * scale, y: 3.5 * scale, width: 17.0 * scale, height: 17.0 * scale))
+                let swirl = UIBezierPath()
+                swirl.addArc(
+                    withCenter: p(12.0, 12.0),
+                    radius: 4.4 * scale,
+                    startAngle: -.pi * 0.5,
+                    endAngle: .pi * 0.5,
+                    clockwise: true
+                )
+                swirl.addArc(
+                    withCenter: p(12.0, 14.2),
+                    radius: 2.2 * scale,
+                    startAngle: .pi * 0.5,
+                    endAngle: -.pi * 0.5,
+                    clockwise: true
+                )
+                swirl.lineWidth = lineW
+                swirl.lineCapStyle = .round
+                swirl.stroke()
+            }
+        }.withRenderingMode(.alwaysTemplate)
+
+        cache[cacheKey] = rendered
+        return rendered
+    }
+}
+
+/// Interactive native Liquid Glass capsule/circle control for one top-right action button.
+@MainActor
+private final class LollyTopActionControl: UIView {
+    var actionKey: LollyTopActionKey
+    var onTap: ((LollyTopActionKey) -> Void)?
+
+    private let effectView: UIVisualEffectView
+    private let button: UIButton
+    private let badgeLabel: UILabel
+    private let dotView: UIView
+
+    init(key: LollyTopActionKey) {
+        self.actionKey = key
+        self.effectView = UIVisualEffectView(effect: nil)
+        self.button = UIButton(type: .system)
+        self.badgeLabel = UILabel()
+        self.dotView = UIView()
+        super.init(frame: .zero)
+
+        backgroundColor = .clear
+        isOpaque = false
+
+        effectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        effectView.layer.cornerCurve = .continuous
+        effectView.clipsToBounds = true
+        addSubview(effectView)
+
+        button.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 13.0, weight: .semibold)
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
+        button.addTarget(self, action: #selector(handleTap), for: .touchUpInside)
+        effectView.contentView.addSubview(button)
+
+        badgeLabel.font = UIFont.systemFont(ofSize: 10.0, weight: .bold)
+        badgeLabel.textAlignment = .center
+        badgeLabel.textColor = .white
+        badgeLabel.layer.cornerCurve = .continuous
+        badgeLabel.clipsToBounds = true
+        badgeLabel.isHidden = true
+        badgeLabel.isUserInteractionEnabled = false
+        addSubview(badgeLabel)
+
+        dotView.layer.cornerRadius = 4.0
+        dotView.clipsToBounds = true
+        dotView.isHidden = true
+        dotView.isUserInteractionEnabled = false
+        addSubview(dotView)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func handleTap() {
+        onTap?(actionKey)
+    }
+
+    func configure(
+        item: LollyTopActionItem,
+        dark: Bool,
+        reducedTransparency: Bool,
+        accentColor: UIColor,
+        fillColor: UIColor,
+        foregroundColor: UIColor
+    ) {
+        self.actionKey = item.key
+        let rect = CGRect(
+            x: item.slot.x,
+            y: item.slot.y,
+            width: item.slot.width,
+            height: item.slot.height
+        )
+        if self.frame != rect {
+            self.frame = rect
+        }
+        effectView.frame = bounds
+        button.frame = effectView.contentView.bounds
+        effectView.layer.cornerRadius = bounds.height * 0.5
+
+        if reducedTransparency {
+            effectView.effect = UIBlurEffect(style: dark ? .systemMaterialDark : .systemMaterialLight)
+        } else if #available(iOS 26.0, *) {
+            let glass = UIGlassEffect(style: .regular)
+            glass.isInteractive = true
+            if item.expanded == true {
+                glass.tintColor = accentColor.withAlphaComponent(dark ? 0.24 : 0.16)
+            }
+            effectView.effect = glass
+        } else {
+            effectView.effect = UIBlurEffect(style: .systemUltraThinMaterial)
+        }
+
+        let icon = LollyActionIcons.image(for: item.key, pointSize: 18.0, strokeWeight: item.expanded == true ? 2.15 : 1.9)
+        let tint = (item.expanded == true) ? accentColor : foregroundColor
+        var config = UIButton.Configuration.plain()
+        config.image = icon
+        config.baseForegroundColor = tint
+        let cleanTitle = (item.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanTitle.isEmpty && bounds.width > bounds.height + 12.0 {
+            var attrTitle = AttributedString(cleanTitle)
+            attrTitle.font = UIFont.systemFont(ofSize: 13.0, weight: .semibold)
+            attrTitle.foregroundColor = tint
+            config.attributedTitle = attrTitle
+            config.imagePadding = 6.0
+            config.titleLineBreakMode = .byTruncatingTail
+            config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
+        } else {
+            config.title = nil
+            config.imagePadding = 0
+            config.contentInsets = .zero
+        }
+        button.configuration = config
+        button.tintColor = tint
+        button.accessibilityLabel = item.label
+
+        let cleanBadge = (item.badge ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanBadge.isEmpty {
+            badgeLabel.text = cleanBadge
+            badgeLabel.backgroundColor = fillColor
+            let textW = ceil((cleanBadge as NSString).size(withAttributes: [.font: badgeLabel.font as Any]).width)
+            let badgeH: CGFloat = 16.0
+            let badgeW = max(badgeH, textW + 8.0)
+            badgeLabel.frame = CGRect(x: bounds.width - badgeW + 3.0, y: -3.0, width: badgeW, height: badgeH)
+            badgeLabel.layer.cornerRadius = badgeH * 0.5
+            badgeLabel.isHidden = false
+            dotView.isHidden = true
+        } else if item.dot == true {
+            dotView.backgroundColor = fillColor
+            dotView.frame = CGRect(x: bounds.width - 7.0, y: -1.0, width: 8.0, height: 8.0)
+            dotView.isHidden = false
+            badgeLabel.isHidden = true
+        } else {
+            badgeLabel.isHidden = true
+            dotView.isHidden = true
+        }
+    }
+}
+
+/// Native Apple Liquid Glass top tab bar + trailing Search capsule for iPad / regular width.
+/// Renders both template icons and labels (compacting cleanly to icons when space is tight)
+/// tinted with the active design system's palette, since UIKit's floating top UITabBar omits
+/// tab images and ignores per-bar tintColor.
+@MainActor
+private final class LollyTopTabBarView: UIView {
+    var onSelectTab: ((LollyTabKey) -> Void)?
+    var onOpenSearch: (() -> Void)?
+
+    private let pillEffectView: UIVisualEffectView
+    private let indicatorView: UIView
+    private var tabButtons: [UIButton] = []
+    private var tabKeys: [LollyTabKey] = []
+    private let searchEffectView: UIVisualEffectView
+    private let searchButton: UIButton
+    private var lastActiveKey: LollyTabKey?
+    private var lastTabCount: Int = 0
+    private var lastCompactMode: Bool?
+
+    override init(frame: CGRect) {
+        self.pillEffectView = UIVisualEffectView(effect: nil)
+        self.indicatorView = UIView()
+        self.searchEffectView = UIVisualEffectView(effect: nil)
+        self.searchButton = UIButton(type: .system)
+        super.init(frame: frame)
+
+        backgroundColor = .clear
+        isOpaque = false
+
+        pillEffectView.layer.cornerCurve = .continuous
+        pillEffectView.clipsToBounds = true
+        addSubview(pillEffectView)
+
+        indicatorView.layer.cornerCurve = .continuous
+        indicatorView.isUserInteractionEnabled = false
+        indicatorView.isHidden = true
+        pillEffectView.contentView.addSubview(indicatorView)
+
+        searchEffectView.layer.cornerCurve = .continuous
+        searchEffectView.clipsToBounds = true
+        addSubview(searchEffectView)
+
+        searchButton.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        searchButton.addTarget(self, action: #selector(handleSearchTap), for: .touchUpInside)
+        searchEffectView.contentView.addSubview(searchButton)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func handleTabTap(_ sender: UIButton) {
+        let idx = sender.tag
+        guard idx >= 0, idx < tabKeys.count else { return }
+        onSelectTab?(tabKeys[idx])
+    }
+
+    @objc private func handleSearchTap() {
+        onOpenSearch?()
+    }
+
+    private func applyGlassEffect(
+        to effectView: UIVisualEffectView,
+        dark: Bool,
+        reducedTransparency: Bool,
+        tint: UIColor?
+    ) {
+        if reducedTransparency {
+            effectView.effect = UIBlurEffect(style: dark ? .systemMaterialDark : .systemMaterialLight)
+        } else if #available(iOS 26.0, *) {
+            let glass = UIGlassEffect(style: .regular)
+            glass.isInteractive = true
+            glass.tintColor = tint
+            effectView.effect = glass
+        } else {
+            effectView.effect = UIBlurEffect(style: .systemUltraThinMaterial)
+        }
+    }
+
+    func configure(
+        items: [LollyTabItem],
+        active: LollyTabKey?,
+        slot: LollyTabSlot,
+        hostBounds: CGRect,
+        safeInsets: UIEdgeInsets,
+        minTrailingActionX: CGFloat?,
+        compactRequested: Bool,
+        rtl: Bool,
+        dark: Bool,
+        reducedTransparency: Bool,
+        accentColor: UIColor,
+        fillColor: UIColor,
+        inactiveColor: UIColor,
+        showSearch: Bool,
+        searchPlaceholder: String?,
+        hasSearchQuery: Bool
+    ) {
+        let barHeight = min(max(slot.height, 40.0), 44.0)
+        let minLeft = max(safeInsets.left + 12.0, min(slot.x, hostBounds.width * 0.5))
+        let maxRightLimit = hostBounds.width - safeInsets.right - 12.0
+        let maxRight = min(maxRightLimit, (minTrailingActionX ?? (maxRightLimit + 10.0)) - 10.0)
+        let availableWidth = max(120.0, maxRight - minLeft)
+
+        while tabButtons.count < items.count {
+            let btn = UIButton(type: .system)
+            btn.addTarget(self, action: #selector(handleTabTap(_:)), for: .touchUpInside)
+            btn.layer.cornerCurve = .continuous
+            pillEffectView.contentView.addSubview(btn)
+            tabButtons.append(btn)
+        }
+        for (i, btn) in tabButtons.enumerated() {
+            btn.isHidden = i >= items.count
+        }
+        tabKeys = items.map(\.key)
+
+        let fontActive = UIFont.systemFont(ofSize: 13.5, weight: .semibold)
+        let searchGap: CGFloat = showSearch ? 8.0 : 0.0
+        let searchWidth: CGFloat = showSearch ? barHeight : 0.0
+        let pillPadX: CGFloat = 4.0
+        let pillPadY: CGFloat = 4.0
+        let itemGap: CGFloat = 2.0
+
+        var fullWidths: [CGFloat] = []
+        for item in items {
+            let textW = ceil((item.label as NSString).size(withAttributes: [.font: fontActive]).width)
+            // 12pt leading + 17pt icon + 6pt spacing + textW + 13pt trailing
+            fullWidths.append(max(64.0, 12.0 + 17.0 + 6.0 + textW + 13.0))
+        }
+        let fullPillWidth = pillPadX * 2.0
+            + fullWidths.reduce(0, +)
+            + CGFloat(max(0, items.count - 1)) * itemGap
+        let fullTotalWidth = fullPillWidth + searchGap + searchWidth
+
+        let useIconsOnly = compactRequested || fullTotalWidth > availableWidth
+        let itemWidths: [CGFloat] = useIconsOnly
+            ? Array(repeating: 42.0, count: items.count)
+            : fullWidths
+        let rawPillWidth = pillPadX * 2.0
+            + itemWidths.reduce(0, +)
+            + CGFloat(max(0, items.count - 1)) * itemGap
+        let pillWidth = min(rawPillWidth, max(88.0, availableWidth - searchGap - searchWidth))
+        let totalWidth = pillWidth + searchGap + searchWidth
+
+        let slotCenterX = slot.x + slot.width * 0.5
+        var containerX = round(slotCenterX - totalWidth * 0.5)
+        if containerX < minLeft {
+            containerX = minLeft
+        }
+        if containerX + totalWidth > maxRight {
+            containerX = max(minLeft, maxRight - totalWidth)
+        }
+        let slotCenterY = slot.y + slot.height * 0.5
+        let containerY = round(max(safeInsets.top + 2.0, slotCenterY - barHeight * 0.5))
+        let targetFrame = CGRect(x: containerX, y: containerY, width: totalWidth, height: barHeight)
+        let sizeChanged = self.frame.size != targetFrame.size
+        if self.frame != targetFrame {
+            self.frame = targetFrame
+        }
+
+        let pillX: CGFloat = (rtl && showSearch) ? (searchWidth + searchGap) : 0.0
+        let searchX: CGFloat = rtl ? 0.0 : (pillWidth + searchGap)
+
+        pillEffectView.frame = CGRect(x: pillX, y: 0, width: pillWidth, height: barHeight)
+        pillEffectView.layer.cornerRadius = barHeight * 0.5
+        applyGlassEffect(
+            to: pillEffectView,
+            dark: dark,
+            reducedTransparency: reducedTransparency,
+            tint: nil
+        )
+
+        let scale = rawPillWidth > 0 ? min(1.0, (pillWidth - pillPadX * 2.0) / max(1.0, rawPillWidth - pillPadX * 2.0)) : 1.0
+        let innerHeight = max(28.0, barHeight - pillPadY * 2.0)
+        let orderedIndices: [Int] = rtl ? Array((0..<items.count).reversed()) : Array(0..<items.count)
+
+        var cursorX = pillPadX
+        var targetIndicatorFrame: CGRect?
+
+        for orderPos in 0..<orderedIndices.count {
+            let idx = orderedIndices[orderPos]
+            let item = items[idx]
+            let isActive = (item.key == active)
+            let btn = tabButtons[idx]
+            btn.tag = idx
+
+            let w = round(itemWidths[idx] * scale)
+            let btnFrame = CGRect(x: cursorX, y: pillPadY, width: w, height: innerHeight)
+            btn.frame = btnFrame
+            btn.layer.cornerRadius = innerHeight * 0.5
+            cursorX += w + itemGap
+
+            if isActive {
+                targetIndicatorFrame = btnFrame
+            }
+
+            let iconImg = LollyTabIcons.image(
+                for: item.key,
+                pointSize: useIconsOnly ? 18.5 : 17.0,
+                strokeWeight: isActive ? 2.15 : 1.85
+            )
+            let itemTint = isActive ? accentColor : inactiveColor
+            var config = UIButton.Configuration.plain()
+            config.image = iconImg
+            config.baseForegroundColor = itemTint
+            if useIconsOnly {
+                config.title = nil
+                config.imagePadding = 0
+                config.contentInsets = .zero
+            } else {
+                var attrTitle = AttributedString(item.label)
+                attrTitle.font = UIFont.systemFont(ofSize: 13.5, weight: isActive ? .semibold : .medium)
+                attrTitle.foregroundColor = itemTint
+                config.attributedTitle = attrTitle
+                config.imagePlacement = rtl ? .trailing : .leading
+                config.imagePadding = 6.0
+                config.titleLineBreakMode = .byTruncatingTail
+                config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 11)
+            }
+            btn.configuration = config
+            btn.tintColor = itemTint
+            btn.accessibilityLabel = item.label
+            btn.accessibilityTraits = isActive ? [.button, .selected] : [.button]
+        }
+
+        indicatorView.backgroundColor = fillColor.withAlphaComponent(dark ? 0.26 : 0.15)
+        indicatorView.layer.borderWidth = 0.75
+        indicatorView.layer.borderColor = accentColor.withAlphaComponent(dark ? 0.40 : 0.24).cgColor
+
+        if let target = targetIndicatorFrame {
+            indicatorView.layer.cornerRadius = target.height * 0.5
+            let shouldAnimate = !indicatorView.isHidden
+                && !sizeChanged
+                && lastTabCount == items.count
+                && lastCompactMode == useIconsOnly
+                && lastActiveKey != nil
+                && lastActiveKey != active
+                && !UIAccessibility.isReduceMotionEnabled
+            indicatorView.isHidden = false
+            if shouldAnimate {
+                UIView.animate(
+                    withDuration: 0.22,
+                    delay: 0,
+                    usingSpringWithDamping: 0.86,
+                    initialSpringVelocity: 0,
+                    options: [.beginFromCurrentState, .allowUserInteraction]
+                ) {
+                    self.indicatorView.frame = target
+                }
+            } else {
+                indicatorView.frame = target
+            }
+        } else {
+            indicatorView.isHidden = true
+        }
+
+        lastActiveKey = active
+        lastTabCount = items.count
+        lastCompactMode = useIconsOnly
+
+        if showSearch {
+            searchEffectView.isHidden = false
+            searchEffectView.frame = CGRect(x: searchX, y: 0, width: searchWidth, height: barHeight)
+            searchEffectView.layer.cornerRadius = barHeight * 0.5
+            applyGlassEffect(
+                to: searchEffectView,
+                dark: dark,
+                reducedTransparency: reducedTransparency,
+                tint: hasSearchQuery ? accentColor.withAlphaComponent(dark ? 0.24 : 0.16) : nil
+            )
+            searchButton.frame = searchEffectView.contentView.bounds
+            let searchIcon = LollyActionIcons.image(
+                for: .search,
+                pointSize: 17.5,
+                strokeWeight: hasSearchQuery ? 2.15 : 1.9
+            )
+            searchButton.setImage(searchIcon, for: .normal)
+            searchButton.tintColor = hasSearchQuery ? accentColor : inactiveColor
+            searchButton.accessibilityLabel = (searchPlaceholder?.isEmpty == false) ? searchPlaceholder : "Search"
+        } else {
+            searchEffectView.isHidden = true
+        }
     }
 }
 
@@ -236,7 +898,12 @@ private final class LollyLiquidGlassOverlayView: UIView {
             if view === self {
                 break
             }
-            if view is UITabBar || view is UISearchBar || view is UITextField {
+            if view is UITabBar
+                || view is UISearchBar
+                || view is UITextField
+                || view is LollyTopActionControl
+                || view is LollyTopTabBarView
+            {
                 return hit
             }
             // Match compact floating Liquid Glass bar chrome on iPhone and iPad
@@ -272,6 +939,8 @@ private final class LollyLiquidGlassCoordinator: NSObject,
 
     private var browseTabsByKey: [LollyTabKey: UITab] = [:]
     private var orderedKeys: [LollyTabKey] = []
+    private let topTabBarView: LollyTopTabBarView
+    private var topActionViews: [LollyTopActionControl] = []
     private var searchTab: UISearchTab?
     private var hasSearchTabMounted = false
     private var currentPlacement: LollyTabPlacement = .bottom
@@ -283,6 +952,12 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         self.overlayView = LollyLiquidGlassOverlayView(frame: frame)
         self.searchController = UISearchController(searchResultsController: nil)
 
+        let transparentBar = UINavigationBarAppearance()
+        transparentBar.configureWithTransparentBackground()
+        transparentBar.backgroundEffect = nil
+        transparentBar.backgroundColor = .clear
+        transparentBar.shadowColor = .clear
+
         let searchRootVC = UIViewController()
         let clearView = LollyPassThroughContentView()
         clearView.backgroundColor = .clear
@@ -290,10 +965,18 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         searchRootVC.view = clearView
         searchRootVC.navigationItem.searchController = searchController
         searchRootVC.navigationItem.preferredSearchBarPlacement = .integrated
+        searchRootVC.navigationItem.standardAppearance = transparentBar
+        searchRootVC.navigationItem.scrollEdgeAppearance = transparentBar
+        searchRootVC.navigationItem.compactAppearance = transparentBar
+        searchRootVC.navigationItem.compactScrollEdgeAppearance = transparentBar
 
         let nav = UINavigationController(rootViewController: searchRootVC)
         nav.view.backgroundColor = .clear
         nav.view.isOpaque = false
+        nav.navigationBar.standardAppearance = transparentBar
+        nav.navigationBar.scrollEdgeAppearance = transparentBar
+        nav.navigationBar.compactAppearance = transparentBar
+        nav.navigationBar.compactScrollEdgeAppearance = transparentBar
         // Hide the top navigation bar chrome while keeping navigationItem.searchController
         // integrated into UITabBarController's bottom Liquid Glass bar.
         nav.navigationBar.alpha = 0
@@ -301,6 +984,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         self.searchNavigationController = nav
 
         self.tabBarController = UITabBarController(tabs: [])
+        self.topTabBarView = LollyTopTabBarView(frame: .zero)
 
         super.init()
 
@@ -325,6 +1009,17 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         tabBarController.view.frame = overlayView.bounds
         tabBarController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         overlayView.addSubview(tabBarController.view)
+
+        topTabBarView.isHidden = true
+        topTabBarView.onSelectTab = { [weak self] key in
+            guard let self else { return }
+            self.lastNonSearchKey = key
+            self.notifyWebSelection(key)
+        }
+        topTabBarView.onOpenSearch = { [weak self] in
+            self?.notifyWebOpenSearch()
+        }
+        overlayView.addSubview(topTabBarView)
     }
 
     func attachIfNeeded(to hostView: UIView, above webView: WKWebView) {
@@ -342,9 +1037,38 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             if let parentVC = parentVC {
                 tabBarController.didMove(toParent: parentVC)
             }
+            updateSearchTopGuardMask()
         } else if overlayView.frame != hostView.bounds {
             overlayView.frame = hostView.bounds
+            updateSearchTopGuardMask()
         }
+    }
+
+    /// Prevent UIKit's UINavigationController / UISearchController transition container
+    /// from ever flashing a transient glass pocket at the top of the screen when
+    /// UISearchTab activates or dismisses on bottom-bar iPhone layouts.
+    private func updateSearchTopGuardMask() {
+        let bounds = overlayView.bounds
+        guard currentPlacement == .bottom, bounds.width > 0, bounds.height > 320 else {
+            overlayView.layer.mask = nil
+            return
+        }
+        let topCut = min(180.0, bounds.height * 0.24)
+        let allowedRect = CGRect(
+            x: 0,
+            y: topCut,
+            width: bounds.width,
+            height: max(0, bounds.height - topCut)
+        )
+        let maskLayer = (overlayView.layer.mask as? CAShapeLayer) ?? CAShapeLayer()
+        maskLayer.frame = bounds
+        let path = CGMutablePath()
+        path.addRect(allowedRect)
+        for actionView in topActionViews where !actionView.isHidden {
+            path.addRect(actionView.frame.insetBy(dx: -8.0, dy: -8.0))
+        }
+        maskLayer.path = path
+        overlayView.layer.mask = maskLayer
     }
 
     private static func findViewController(for view: UIView) -> UIViewController? {
@@ -369,16 +1093,19 @@ private final class LollyLiquidGlassCoordinator: NSObject,
 
     func apply(state: LollyNativeViewTabsState) {
         currentPlacement = state.placement
+        let tabsVisible = state.visible && !state.tabs.isEmpty
+        let actions = state.actions ?? []
 
-        guard state.visible, !state.tabs.isEmpty else {
+        guard tabsVisible || !actions.isEmpty else {
             dismissNativeSearchIfActive(clearWebQuery: false)
             tabBarController.setTabBarHidden(true, animated: false)
+            topTabBarView.isHidden = true
+            for view in topActionViews {
+                view.isHidden = true
+            }
             overlayView.isHidden = true
             return
         }
-
-        isApplyingFromWeb = true
-        defer { isApplyingFromWeb = false }
 
         let style: UIUserInterfaceStyle = state.dark ? .dark : .light
         overlayView.overrideUserInterfaceStyle = style
@@ -397,7 +1124,35 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             ? UIColor(red: 0.384, green: 0.878, blue: 0.616, alpha: 1.0)
             : UIColor(red: 0.047, green: 0.196, blue: 0.173, alpha: 1.0)
         let accentColor = uiColor(from: state.colors?.accent, fallback: defaultAccent, alpha: 1.0)
+        let fillColor = uiColor(from: state.colors?.fill, fallback: accentColor, alpha: 1.0)
         let inactiveColor = highContrastInactiveColor(from: state.colors?.inactive, dark: state.dark)
+
+        overlayView.tintColor = accentColor
+        tabBarController.view.tintColor = accentColor
+        topTabBarView.overrideUserInterfaceStyle = style
+        topTabBarView.tintColor = accentColor
+
+        overlayView.isHidden = false
+        syncTopActions(
+            items: actions,
+            dark: state.dark,
+            reducedTransparency: state.reducedTransparency,
+            accentColor: accentColor,
+            fillColor: fillColor,
+            foregroundColor: inactiveColor,
+            style: style
+        )
+        updateSearchTopGuardMask()
+
+        guard tabsVisible else {
+            dismissNativeSearchIfActive(clearWebQuery: false)
+            tabBarController.setTabBarHidden(true, animated: false)
+            topTabBarView.isHidden = true
+            return
+        }
+
+        isApplyingFromWeb = true
+        defer { isApplyingFromWeb = false }
 
         tabBarController.tabBar.tintColor = accentColor
         tabBarController.tabBar.unselectedItemTintColor = inactiveColor
@@ -405,10 +1160,62 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         searchController.searchBar.searchTextField.tintColor = accentColor
 
         let wantSearchTab = state.searchVisible ?? true
+        let webQuery = state.searchQuery ?? ""
+
+        if state.placement == .top {
+            if (tabBarController.selectedTab is UISearchTab) || searchController.isActive {
+                dismissNativeSearchIfActive(clearWebQuery: false)
+                if let activeKey = state.active ?? lastNonSearchKey, let targetTab = browseTabsByKey[activeKey] {
+                    tabBarController.selectedTab = targetTab
+                }
+            }
+            if !tabBarController.isTabBarHidden {
+                tabBarController.setTabBarHidden(true, animated: false)
+            }
+            if let activeKey = state.active {
+                lastNonSearchKey = activeKey
+            }
+            if let slot = state.slot {
+                let minActionX = topActionViews
+                    .filter { !$0.isHidden }
+                    .map(\.frame.minX)
+                    .min()
+                topTabBarView.configure(
+                    items: state.tabs,
+                    active: state.active,
+                    slot: slot,
+                    hostBounds: overlayView.bounds,
+                    safeInsets: overlayView.safeAreaInsets,
+                    minTrailingActionX: minActionX,
+                    compactRequested: state.compactIconsOnly,
+                    rtl: state.rtl,
+                    dark: state.dark,
+                    reducedTransparency: state.reducedTransparency,
+                    accentColor: accentColor,
+                    fillColor: fillColor,
+                    inactiveColor: inactiveColor,
+                    showSearch: wantSearchTab,
+                    searchPlaceholder: state.searchPlaceholder,
+                    hasSearchQuery: !webQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                )
+                topTabBarView.isHidden = false
+            } else {
+                topTabBarView.isHidden = true
+            }
+            return
+        }
+
+        topTabBarView.isHidden = true
+        if tabBarController.isTabBarHidden {
+            tabBarController.setTabBarHidden(false, animated: false)
+        }
+
         let incomingKeys = state.tabs.map(\.key)
+        var didRebuildTabs = false
 
         if incomingKeys != orderedKeys || wantSearchTab != hasSearchTabMounted {
             rebuildTabs(items: state.tabs, includeSearch: wantSearchTab)
+            didRebuildTabs = true
         } else {
             for item in state.tabs {
                 if let tab = browseTabsByKey[item.key], tab.title != item.label {
@@ -423,7 +1230,6 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             }
         }
 
-        let webQuery = state.searchQuery ?? ""
         if !searchController.searchBar.searchTextField.isFirstResponder {
             let currentText = searchController.searchBar.text ?? ""
             if currentText != webQuery {
@@ -433,7 +1239,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             }
         }
 
-        let inNativeSearch = (tabBarController.selectedTab is UISearchTab) || searchController.isActive
+        let inNativeSearch = wantSearchTab && ((tabBarController.selectedTab is UISearchTab) || searchController.isActive)
         if let activeKey = state.active, let targetTab = browseTabsByKey[activeKey] {
             if inNativeSearch {
                 // Keep the user in the active Liquid Glass search field while filtering
@@ -451,10 +1257,10 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             }
         }
 
-        if tabBarController.isTabBarHidden {
-            tabBarController.setTabBarHidden(false, animated: false)
+        if didRebuildTabs {
+            tabBarController.view.setNeedsLayout()
+            tabBarController.view.layoutIfNeeded()
         }
-        overlayView.isHidden = false
     }
 
     private func rebuildTabs(items: [LollyTabItem], includeSearch: Bool) {
@@ -512,10 +1318,25 @@ private final class LollyLiquidGlassCoordinator: NSObject,
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
         if tab is UISearchTab {
-            // On iPad / regular top placement, summon Lolly's centered Spotlight
-            // modal palette directly while keeping the active browse tab selected.
-            if currentPlacement == .top || tabBarController.traitCollection.horizontalSizeClass == .regular {
+            // On iPad (at any Stage Manager / Split View width) or whenever a hardware
+            // keyboard is attached, UIKit does not raise a software keyboard for
+            // UISearchTab, so summon Lolly's auto-focused Spotlight modal palette directly.
+            if UIDevice.current.userInterfaceIdiom == .pad
+                || GCKeyboard.coalesced != nil
+                || currentPlacement == .top
+                || tabBarController.traitCollection.horizontalSizeClass == .regular
+            {
                 notifyWebOpenSearch()
+                return false
+            }
+        }
+        if let key = LollyTabKey(rawValue: tab.identifier), !isApplyingFromWeb {
+            if key.isTransientDesignAction {
+                notifyWebSelection(key)
+                return false
+            }
+            if key.isToggleableDesignSheet, tabBarController.selectedTab === tab {
+                notifyWebSelection(key)
                 return false
             }
         }
@@ -530,14 +1351,8 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         guard !isApplyingFromWeb else { return }
 
         if selectedTab is UISearchTab {
-            // Ensure the integrated Liquid Glass search field focuses smoothly.
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self,
-                      self.tabBarController.selectedTab is UISearchTab else { return }
-                if !self.searchController.searchBar.searchTextField.isFirstResponder {
-                    self.searchController.searchBar.becomeFirstResponder()
-                }
-            }
+            // sTab.automaticallyActivatesSearch = true handles the bottom-bar-to-keyboard
+            // Liquid Glass morph natively without triggering a competing responder pass.
             return
         }
 
@@ -604,8 +1419,48 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 
+    private func syncTopActions(
+        items: [LollyTopActionItem],
+        dark: Bool,
+        reducedTransparency: Bool,
+        accentColor: UIColor,
+        fillColor: UIColor,
+        foregroundColor: UIColor,
+        style: UIUserInterfaceStyle
+    ) {
+        while topActionViews.count < items.count {
+            let control = LollyTopActionControl(key: .profile)
+            control.onTap = { [weak self] key in
+                self?.notifyWebTriggerAction(key)
+            }
+            overlayView.addSubview(control)
+            topActionViews.append(control)
+        }
+        for (idx, control) in topActionViews.enumerated() {
+            if idx < items.count {
+                control.overrideUserInterfaceStyle = style
+                control.configure(
+                    item: items[idx],
+                    dark: dark,
+                    reducedTransparency: reducedTransparency,
+                    accentColor: accentColor,
+                    fillColor: fillColor,
+                    foregroundColor: foregroundColor
+                )
+                control.isHidden = false
+            } else {
+                control.isHidden = true
+            }
+        }
+    }
+
     private func notifyWebOpenSearch() {
         let js = "window.__lollyNativeTabs&&window.__lollyNativeTabs.openSearch()"
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    private func notifyWebTriggerAction(_ key: LollyTopActionKey) {
+        let js = "window.__lollyNativeTabs&&window.__lollyNativeTabs.triggerAction('\(key.rawValue)')"
         webView?.evaluateJavaScript(js, completionHandler: nil)
     }
 }
@@ -624,6 +1479,7 @@ private func lockViewportZoom(on webView: WKWebView) {
 
 @MainActor
 private func ensureCoordinator(for webView: WKWebView) -> LollyLiquidGlassCoordinator? {
+    LollyOsAiBridge.shared.attach(to: webView)
     lockViewportZoom(on: webView)
     guard let host = webView.superview else { return nil }
     if let existing = globalCoordinator {

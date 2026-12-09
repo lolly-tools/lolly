@@ -55,6 +55,17 @@ export function teamProjectTiles(projects: TeamProjectRef[], query = '', sort = 
   })).join('');
 }
 
+/** Render the Projects root as a side-by-side split screen between local device files and connected-server projects. */
+export function wrapProjectsSplitHtml(localHtml: string, sharedHtml: string): string {
+  return `<div class="projects-split" data-projects-split>
+    <section class="projects-pane projects-pane--local" aria-label="${escapeHtml(tRaw('Your files'))}">
+      <div class="projects-pane-head"><div><h2>${t('Your files')}</h2><p>${t('On this device')}</p></div></div>
+      ${localHtml}
+    </section>
+    ${sharedHtml}
+  </div>`;
+}
+
 /** Navigate to a shared folder inside Projects. */
 export function openTeamProjects(door: TeamProjectsDoor, projectId?: string, create = false): void {
   if (!getSessionSource()) return;
@@ -62,7 +73,9 @@ export function openTeamProjects(door: TeamProjectsDoor, projectId?: string, cre
   window.location.hash = create ? '#/p?create=team' : projectId ? `#/p?team=${encodeURIComponent(projectId)}` : '#/p';
 }
 
-export async function mountTeamProjectFolder(door: TeamProjectsDoor, container: HTMLElement, opts: { projectId: string; create: boolean; tab: string; fileId?: string; query: string; list: boolean; sort: string; reversed: boolean; layout?: () => ProjectsViewMode; head?: () => string; assetId?: string; folderId?: string }): Promise<() => void> {
+import type { TeamProjectViewHandle, TeamProjectViewUpdate } from '../org/team-project-view.ts';
+
+export async function mountTeamProjectFolder(door: TeamProjectsDoor, container: HTMLElement, opts: { projectId: string; create: boolean; tab: string; fileId?: string; query: string; list: boolean; sort: string; reversed: boolean; layout?: () => ProjectsViewMode; head?: () => string; assetId?: string; folderId?: string }): Promise<TeamProjectViewHandle> {
   try {
     const module = await import('../org/team-project-view.ts');
     const { prepareProjectAsset, projectAssetHref } = await import('../org/team-project-assets.ts');
@@ -93,7 +106,8 @@ export function createSharedProjectsView(door: TeamProjectsDoor, view: HTMLEleme
   const query = new URLSearchParams(params);
   const projectId = query.get('team') || '', create = query.get('create') === 'team', active = !!projectId || create;
   let projects: TeamProjectRef[] = [], state: 'loading' | 'ready' | 'error' = 'loading', read = 0, generation = 0;
-  let clearFolder: (() => void) | undefined, clearPreviews: (() => void) | undefined, clearMenus: (() => void) | undefined;
+  let clearFolder: TeamProjectViewHandle | undefined, clearPreviews: (() => void) | undefined, clearMenus: (() => void) | undefined;
+  let pendingUpdate: TeamProjectViewUpdate | undefined;
   let localFolders: readonly Folder[] = [];
   const here = () => getInstanceBase() || location.origin;
   // A local folder stands for a shared project when it was shared from this device
@@ -116,9 +130,14 @@ export function createSharedProjectsView(door: TeamProjectsDoor, view: HTMLEleme
   const focused = () => { if (document.visibilityState === 'visible') void refresh(); };
   window.addEventListener('focus', focused);
   const timer = window.setInterval(focused, 60_000);
-  function beforeRender(): void { ++generation; clearFolder?.(); clearPreviews?.(); clearMenus?.(); clearFolder = clearPreviews = clearMenus = undefined; }
+  function beforeRender(): void { ++generation; pendingUpdate = undefined; clearFolder?.(); clearPreviews?.(); clearMenus?.(); clearFolder = clearPreviews = clearMenus = undefined; }
   return {
     projectId, active, create, refresh, beforeRender,
+    updateView(opts: TeamProjectViewUpdate): boolean {
+      if (!active) return false;
+      pendingUpdate = opts;
+      return clearFolder?.updateView?.(opts) ?? false;
+    },
     createFile(): void { view.querySelector('[data-shared-folder]')?.dispatchEvent(new CustomEvent('lolly:team-file-create')); },
     createFolder(): void { view.querySelector('[data-shared-folder]')?.dispatchEvent(new CustomEvent('lolly:team-folder-create')); },
     folders(items: readonly Folder[]): void { localFolders = items; },
@@ -141,10 +160,11 @@ export function createSharedProjectsView(door: TeamProjectsDoor, view: HTMLEleme
       const { own, other } = splitOwnProjects(pool);
       const tiles = teamProjectTiles(filter ? pool : own, filter, sort, reversed);
       const browse = other.length ? `<button type="button" class="btn btn--labelled btn--ghost" data-browse-team>${actionButtonContent(tRaw('Browse {n} more', { n: other.length }), 'search')}</button>` : '';
+      const createBtn = source.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(tRaw('New team project'), 'users')}</button>` : '';
       const message = state === 'error' ? t('Shared projects could not be loaded. Try again.') : state === 'loading' ? t('Loading shared projects…')
         : filter ? t('No shared projects match your search.') : other.length ? t('Projects you belong to, add or open appear here.') : t('Create a team project or ask a teammate to add you.');
       return `<section class="projects-shared" aria-label="${escapeHtml(tRaw('Shared projects'))}"><div class="projects-shared-head"><div><h2>${t('Shared projects')}</h2><p>${escapeHtml(source.label)}</p></div>
-        <div class="team-project-actions">${browse}<button type="button" class="btn btn--labelled btn--ghost" data-refresh-team>${actionButtonContent(tRaw('Refresh'), 'refresh')}</button></div></div>
+        <div class="team-project-actions">${createBtn}${browse}<button type="button" class="btn btn--labelled btn--ghost" data-refresh-team>${actionButtonContent(tRaw('Refresh'), 'refresh')}</button></div></div>
         ${tiles ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${size}>${head}${tiles}</div>` : `<p class="projects-shared-status" role="status">${message}</p>`}</section>`;
     },
     afterRender(opts: { query: string; list: boolean; layout?: () => ProjectsViewMode; head?: () => string; sort: string; reversed: boolean }): void {
@@ -152,7 +172,11 @@ export function createSharedProjectsView(door: TeamProjectsDoor, view: HTMLEleme
       if (active) {
         const slot = view.querySelector<HTMLElement>('[data-shared-folder]'); if (!slot) return;
         void mountTeamProjectFolder(door, slot, { ...opts, projectId, create, tab: query.get('tab') || 'sessions', assetId: query.get('asset') || undefined, folderId: query.get('folder') || undefined, fileId: query.get('file') || undefined }).then(clear => {
-          if (!door.isMounted() || ticket !== generation || !slot.isConnected) clear(); else clearFolder = clear;
+          if (!door.isMounted() || ticket !== generation || !slot.isConnected) clear();
+          else {
+            clearFolder = clear;
+            if (pendingUpdate) clearFolder.updateView?.(pendingUpdate);
+          }
         });
       } else if (source) void Promise.all([import('../org/team-previews.ts'), import('../org/project-sharing.ts')]).then(([module, sharing]) => {
         if (door.isMounted() && ticket === generation && source === getSessionSource()) {

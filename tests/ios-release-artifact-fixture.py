@@ -39,7 +39,7 @@ class ArtifactTests(unittest.TestCase):
         config.write_text(json.dumps({"identifier": "tools.example.mobile", "version": "1.1.0", "bundle": {"iOS": {"developmentTeam": "0123456789"}}}))
         cli = self.root / "shells/tauri-mobile/node_modules/@tauri-apps/cli/package.json"
         cli.parent.mkdir(parents=True)
-        cli.write_text(json.dumps({"version": "2.12.1"}))
+        cli.write_text(json.dumps({"version": "2.12.6"}))
         entitlement = config.parent / "gen/apple/lolly-mobile_iOS/lolly-mobile_iOS.entitlements"
         entitlement.parent.mkdir(parents=True)
         entitlement.write_bytes(plistlib.dumps(APPROVED_ENTITLEMENTS))
@@ -123,6 +123,14 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual((archive / "Products/Applications/Lolly.app/Lolly").stat().st_mode & 0o777, 0o755)
         self.assertEqual((archive / "Products/Applications/Lolly.app/PlugIns/LollyWidgets.appex/LollyWidgets").stat().st_mode & 0o777, 0o755)
         self.assertEqual((archive / "Products/Applications/Lolly.app/PlugIns/LollyMessages.appex/LollyMessages").stat().st_mode & 0o777, 0o755)
+        with patch.dict(os.environ, {"LOLLY_PROFILE": "lolly-demo"}):
+            self.args.output = self.root / "artifact-demo"
+            artifact.prepare(self.args)
+            demo_args = SimpleNamespace(**vars(self.args))
+            demo_args.input, demo_args.output = self.args.output, self.root / "verified-demo"
+            demo_args.receipt_sha = artifact.file_digest(demo_args.input / "receipt.json")
+            artifact.verify(demo_args)
+            self.assertEqual(json.loads((demo_args.input / "receipt.json").read_text())["profile"], "lolly-demo")
 
     def test_scope_and_receipt_edits_fail_before_extraction(self):
         for field, value in [("source", "b" * 40), ("run_id", "124"), ("run_attempt", "3"), ("receipt_sha", "b" * 64)]:

@@ -23,6 +23,8 @@ export type UiMode = 'light' | 'dark';
 
 /** The attribute on <html> that carries a stated depth. */
 export const UI_DEPTH_ATTR = 'data-ui-depth';
+/** The attribute on <html> enabling system-wide Apple Liquid Glass surfaces. */
+export const APPLE_GLASS_ATTR = 'data-apple-glass';
 /** localStorage mirror of the stated depth, read by index.html before paint. */
 export const DEPTH_CACHE_KEY = 'brand-depth';
 /** localStorage mirror of the stated opening mode (theme.ts owns the key). */
@@ -86,3 +88,39 @@ export function applyUiMode(mode: UiMode | null): void {
   const open = openingTheme();
   if (open !== currentTheme()) applyTheme(open, false, false);
 }
+
+/** True on macOS, iOS, iPadOS (including desktop-class Safari on iPad), or Apple Tauri shells. */
+export function isAppleGlassPlatform(
+  doc: Document | null = typeof document !== 'undefined' ? document : null,
+  nav: { platform?: string; userAgent?: string; maxTouchPoints?: number } | null =
+    typeof navigator !== 'undefined' ? navigator : null,
+): boolean {
+  const html = doc?.documentElement;
+  if (
+    html?.dataset.nativeViewTabs === 'mac' ||
+    html?.dataset.nativeViewTabs === 'ios' ||
+    html?.dataset.nativeTitlebar === 'mac'
+  ) {
+    return true;
+  }
+  const plat = nav?.platform ?? '';
+  const ua = nav?.userAgent ?? '';
+  if (/Mac|iPhone|iPad|iPod/i.test(plat)) return true;
+  if (/Macintosh|Mac OS X|iPhone|iPad|iPod/i.test(ua)) return true;
+  return false;
+}
+
+/** Stamp `data-apple-glass="1"` on <html> when running on an Apple device. */
+export function syncAppleGlass(
+  doc: Document | null = typeof document !== 'undefined' ? document : null,
+  nav: { platform?: string; userAgent?: string; maxTouchPoints?: number } | null =
+    typeof navigator !== 'undefined' ? navigator : null,
+): boolean {
+  if (!doc?.documentElement) return false;
+  const on = isAppleGlassPlatform(doc, nav);
+  if (on) doc.documentElement.setAttribute(APPLE_GLASS_ATTR, '1');
+  else doc.documentElement.removeAttribute(APPLE_GLASS_ATTR);
+  return on;
+}
+
+syncAppleGlass();

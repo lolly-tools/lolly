@@ -48,8 +48,10 @@ const {
   applyNativeSearchQuery,
   computeNativeViewTabsState,
   initNativeViewTabs,
+  isSlotOccluded,
   parseCssColorToRgb01,
   selectNativeViewTab,
+  triggerNativeTopAction,
 } = await import('./native-view-tabs.ts');
 
 function stubRect(el: Element | null, rect: { left: number; top: number; width: number; height: number }): void {
@@ -149,10 +151,16 @@ test('iOS phone layout keeps Liquid Glass tabs + integrated search visible durin
     assert.equal(duringSearch?.state.searchVisible, true);
     assert.equal(duringSearch?.state.searchQuery, 'logo');
 
-    // On macOS narrow windows, AppKit yields to the expanded web search row.
+    // On macOS narrow windows (<= 640px), AppKit yields cleanly at rest and during
+    // search so WebKit's Mobile Liquid Glass bottom capsule + search orb take over.
     document.documentElement.dataset.nativeViewTabs = 'mac';
     const macNarrowSearch = computeNativeViewTabsState(document, window);
     assert.equal(macNarrowSearch?.state.visible, false);
+    footer.classList.remove('is-search-open');
+    const macNarrowRest = computeNativeViewTabsState(document, window);
+    assert.equal(macNarrowRest?.state.visible, false);
+    assert.deepEqual(macNarrowRest?.state.actions, []);
+    footer.classList.add('is-search-open');
     document.documentElement.dataset.nativeViewTabs = 'ios';
 
     applyNativeSearchQuery('', document);
@@ -207,6 +215,96 @@ test('selectNativeViewTab updates location.hash only for known main view keys', 
   assert.equal(window.location.hash, '#/p');
 });
 
+test('iOS Design tool compact layout drives native Liquid Glass mobile tabs and yields during text editing', () => {
+  document.documentElement.dataset.nativeViewTabs = 'ios';
+  Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+  const footer = document.querySelector<HTMLElement>('footer.gallery-footer')!;
+  footer.hidden = true;
+
+  const layout = document.createElement('div');
+  layout.className = 'tool-layout';
+  layout.innerHTML = `
+    <div class="export-overlay">
+      <div class="export-popup is-floating" role="dialog" aria-modal="true"></div>
+    </div>
+  `;
+  const stage = document.createElement('div');
+  stage.className = 'tool-stage';
+  stage.dataset.designLayout = 'compact';
+  stage.innerHTML = `
+    <div class="design-compact-actions">
+      <button type="button" data-design-tab="design_add"><span>Add</span></button>
+      <button type="button" data-design-tab="design_layers" aria-pressed="false"><span>Layer/Page</span></button>
+      <button type="button" data-design-tab="design_inspect" aria-pressed="false"><span>Inspect</span></button>
+      <button type="button" data-design-tab="design_more"><span>More</span></button>
+      <button type="button" class="design-text-done" data-design-tab="design_done" hidden><span>Done</span></button>
+    </div>
+  `;
+  layout.appendChild(stage);
+  document.body.appendChild(layout);
+  const actionsEl = stage.querySelector<HTMLElement>('.design-compact-actions')!;
+  const exportPopup = layout.querySelector<HTMLElement>('.export-popup')!;
+  stubRect(actionsEl, { left: 0, top: 784, width: 390, height: 60 });
+  stubRect(exportPopup, { left: 0, top: 600, width: 390, height: 300 });
+
+  const inspectBtn = actionsEl.querySelector<HTMLButtonElement>('[data-design-tab="design_inspect"]')!;
+  const addBtn = actionsEl.querySelector<HTMLButtonElement>('[data-design-tab="design_add"]')!;
+  const doneBtn = actionsEl.querySelector<HTMLButtonElement>('.design-text-done')!;
+  let addClicks = 0;
+  addBtn.addEventListener('click', () => {
+    addClicks++;
+  });
+  inspectBtn.addEventListener('click', () => {
+    const next = inspectBtn.getAttribute('aria-pressed') !== 'true';
+    inspectBtn.setAttribute('aria-pressed', String(next));
+  });
+
+  try {
+    const atRest = computeNativeViewTabsState(document, window);
+    assert.ok(atRest);
+    assert.equal(atRest.state.visible, true);
+    assert.equal(atRest.state.placement, 'bottom');
+    assert.equal(atRest.state.searchVisible, false);
+    assert.equal(atRest.state.active, 'design_canvas');
+    assert.deepEqual(
+      atRest.state.tabs.map(item => item.key),
+      ['design_canvas', 'design_add', 'design_layers', 'design_inspect', 'design_more'],
+    );
+
+    // Selecting design_add triggers the Add menu button without altering active tab.
+    assert.equal(selectNativeViewTab('design_add', window, document), true);
+    assert.equal(addClicks, 1);
+
+    // Selecting design_inspect toggles Inspect open and moves active to design_inspect.
+    assert.equal(selectNativeViewTab('design_inspect', window, document), true);
+    assert.equal(inspectBtn.getAttribute('aria-pressed'), 'true');
+    const inspectOpen = computeNativeViewTabsState(document, window);
+    assert.equal(inspectOpen?.state.active, 'design_inspect');
+
+    // Selecting design_canvas collapses the open sheet back to canvas peek.
+    assert.equal(selectNativeViewTab('design_canvas', window, document), true);
+    assert.equal(inspectBtn.getAttribute('aria-pressed'), 'false');
+    const collapsed = computeNativeViewTabsState(document, window);
+    assert.equal(collapsed?.state.active, 'design_canvas');
+
+    // Opening the mobile Export sheet (.tool-layout.export-open) hides native tabs behind the sheet.
+    layout.classList.add('export-open');
+    const exportOpen = computeNativeViewTabsState(document, window);
+    assert.equal(exportOpen?.state.visible, false);
+    layout.classList.remove('export-open');
+
+    // Entering text editing shows the HTML Done button above the keyboard and hides native tabs.
+    stage.classList.add('is-text-editing');
+    doneBtn.hidden = false;
+    const textEditing = computeNativeViewTabsState(document, window);
+    assert.equal(textEditing?.state.visible, false);
+  } finally {
+    layout.remove();
+    footer.hidden = false;
+    delete document.documentElement.dataset.nativeViewTabs;
+  }
+});
+
 test('every rule in native-view-tabs.css is gated on html[data-native-view-tabs]', () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const css = readFileSync(
@@ -219,12 +317,95 @@ test('every rule in native-view-tabs.css is gated on html[data-native-view-tabs]
     .flatMap((m) => (m[1] ?? '').split(','))
     .map((s) => s.trim())
     .filter(Boolean);
-  assert.ok(selectors.length >= 4, 'native-view-tabs.css has gated selectors');
+    assert.ok(selectors.length >= 4, 'native-view-tabs.css has gated selectors');
   for (const s of selectors) {
     assert.ok(
       s.startsWith('html[data-native-view-tabs="mac"]') ||
         s.startsWith('html[data-native-view-tabs="ios"]'),
       `ungated selector in native-view-tabs.css: ${s}`,
     );
+  }
+});
+
+test('measures top-right Liquid Glass action cluster, checks occlusion independently, and forwards taps', () => {
+  document.documentElement.dataset.nativeViewTabs = 'mac';
+  Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+  const topbar = document.querySelector<HTMLElement>('.gallery-topbar')!;
+  const wrap = topbar.querySelector<HTMLElement>('.view-toggle-wrap')!;
+  stubRect(wrap, { left: 160, top: 8, width: 640, height: 42 });
+
+  const cluster = document.createElement('div');
+  cluster.className = 'gallery-topright';
+  cluster.innerHTML = `
+    <button type="button" class="search-fab" data-spotlight-open aria-label="Search"></button>
+    <button type="button" class="filter-fab has-active" aria-label="View options" aria-expanded="false"></button>
+    <button type="button" class="history-fab" aria-label="Saved sessions"><span class="history-fab-count">4</span></button>
+    <div class="workspace-pill" data-idle="1"><button type="button" class="workspace-pill-btn" data-workspace-trigger="1" aria-label="Workspace"></button></div>
+    <a href="#/settings" class="profile-link" aria-label="Open settings" aria-expanded="false"><span class="profile-link-name">Andy</span><span class="notification-badge">2</span></a>
+    <div class="filter-popover view-options" hidden></div>
+  `;
+  topbar.appendChild(cluster);
+  stubRect(cluster, { left: 960, top: 8, width: 300, height: 40 });
+  const searchBtn = cluster.querySelector<HTMLButtonElement>('.search-fab')!;
+  const sortBtn = cluster.querySelector<HTMLButtonElement>('.filter-fab')!;
+  const historyBtn = cluster.querySelector<HTMLButtonElement>('.history-fab')!;
+  const historyCount = cluster.querySelector<HTMLElement>('.history-fab-count')!;
+  const wsBtn = cluster.querySelector<HTMLButtonElement>('[data-workspace-trigger]')!;
+  const profileLink = cluster.querySelector<HTMLAnchorElement>('.profile-link')!;
+  const profileName = cluster.querySelector<HTMLElement>('.profile-link-name')!;
+  const notifBadge = cluster.querySelector<HTMLElement>('.notification-badge')!;
+  const filterPop = cluster.querySelector<HTMLElement>('.filter-popover')!;
+
+  stubRect(searchBtn, { left: 960, top: 8, width: 40, height: 40 });
+  stubRect(sortBtn, { left: 1008, top: 8, width: 40, height: 40 });
+  stubRect(historyBtn, { left: 1056, top: 8, width: 40, height: 40 });
+  stubRect(historyCount, { left: 1084, top: 4, width: 16, height: 16 });
+  stubRect(wsBtn, { left: 1104, top: 8, width: 40, height: 40 });
+  stubRect(profileLink, { left: 1152, top: 8, width: 96, height: 40 });
+  stubRect(profileName, { left: 1190, top: 14, width: 44, height: 20 });
+  stubRect(notifBadge, { left: 1236, top: 4, width: 16, height: 16 });
+
+  let sortClicks = 0;
+  sortBtn.addEventListener('click', () => {
+    sortClicks++;
+    sortBtn.setAttribute('aria-expanded', 'true');
+  });
+
+  try {
+    const res = computeNativeViewTabsState(document, window);
+    assert.ok(res);
+    assert.deepEqual(
+      res.state.actions?.map((a) => a.key),
+      ['search', 'sort', 'history', 'workspace', 'profile'],
+    );
+    const sortAct = res.state.actions?.find((a) => a.key === 'sort');
+    assert.equal(sortAct?.dot, true);
+    const histAct = res.state.actions?.find((a) => a.key === 'history');
+    assert.equal(histAct?.badge, '4');
+    const profAct = res.state.actions?.find((a) => a.key === 'profile');
+    assert.equal(profAct?.title, 'Andy');
+    assert.equal(profAct?.badge, '2');
+
+    // Triggering 'sort' clicks the real DOM button and updates expanded state.
+    assert.equal(triggerNativeTopAction('sort', document, window), true);
+    assert.equal(sortClicks, 1);
+
+    // Dropdown opening BELOW .gallery-topright (y=56) keeps both top tabs and top actions visible!
+    filterPop.hidden = false;
+    stubRect(filterPop, { left: 980, top: 56, width: 280, height: 320 });
+    const dropdownBelow = computeNativeViewTabsState(document, window);
+    assert.equal(dropdownBelow?.state.visible, true);
+    assert.equal(dropdownBelow?.state.actions?.length, 5);
+    assert.equal(dropdownBelow?.state.actions?.find((a) => a.key === 'sort')?.expanded, true);
+
+    // If a sheet overlaps an action button (e.g. mobile filter-backdrop scrim), it occludes cleanly.
+    stubRect(filterPop, { left: 950, top: 0, width: 330, height: 400 });
+    assert.equal(isSlotOccluded(document, { x: 1008, y: 8, width: 40, height: 40 }, window), true);
+    const overlapped = computeNativeViewTabsState(document, window);
+    assert.equal(overlapped?.state.actions?.length, 0);
+    assert.equal(overlapped?.state.visible, true, 'non-overlapped centered tab capsule stays visible');
+  } finally {
+    cluster.remove();
+    delete document.documentElement.dataset.nativeViewTabs;
   }
 });

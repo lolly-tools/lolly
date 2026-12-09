@@ -2,15 +2,47 @@
   "id": "brand-starter",
   "name": "Open in motion",
   "category": "Brand",
-  "description": "An editable brand code window lifted into a camera move.",
+  "description": "Brand chart bars lifted into 3D layers and camera depth.",
   "galleryCover": true,
   "values": {
     "shot": {
       "source": "remote",
-      "id": "https://lolly.tools/tool/pricing-table.svg?heading=Choose+a+plan&width=1600&height=1000",
+      "id": "https://lolly.tools/tool/chart.svg?chartType=bar&showAxes=false&showGrid=false&showLegend=false&heading=&subheading=&width=1280&height=720",
       "_unresolved": true
     },
     "background": "{color.semantic.primary}",
-    "move": "immersive"
+    "move": "still",
+    "poses": [
+      {
+        "label": "Start",
+        "depth": 1.35,
+        "opacity": 1,
+        "extrude": 0.12,
+        "scale": 0.82,
+        "tiltX": 18,
+        "tiltY": -22,
+        "tiltZ": 0,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fov": 42,
+        "distance": 1,
+        "height": 0
+      },
+      {
+        "label": "End",
+        "depth": 1.8,
+        "opacity": 1,
+        "extrude": 0.16,
+        "scale": 0.92,
+        "tiltX": 8,
+        "tiltY": 18,
+        "tiltZ": 0,
+        "offsetX": 0,
+        "offsetY": 0,
+        "fov": 50,
+        "distance": 0.72,
+        "height": -0.12
+      }
+    ]
   }
 }

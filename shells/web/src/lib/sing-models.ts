@@ -132,3 +132,69 @@ export function singRuntimeUrl(path: string): string | null {
   const m = RUNTIME_FILE.exec(path);
   return m ? `/ort/${m[1]}` : null;
 }
+
+/** Stable diagnostic code returned when an unverified-licence singing checkpoint is gated. */
+export const SING_PROVENANCE_GATE_CODE = 'sing.provenance-gated' as const;
+
+/** Default provenance gate: unverified-licence checkpoints do not stage or auto-download. */
+export const SING_UNLICENSED_WEIGHTS_GATED = true;
+
+/** The four rondocode-sing checkpoints whose upstream repository states no licence or training provenance. */
+export const SING_UNVERIFIED_PROVENANCE_FILES: readonly string[] = Object.freeze([
+  'rondocode/vec-768.onnx',
+  'rondocode/gen_barbara.onnx',
+  'rondocode/gen_kizuna.onnx',
+  'rondocode/gen_rise.onnx',
+]);
+
+const UNVERIFIED_PROVENANCE = new Set(SING_UNVERIFIED_PROVENANCE_FILES);
+
+/** Permissive replacement paths documented alongside the provenance gate diagnostic. */
+export const SING_PERMISSIVE_REPLACEMENTS: readonly string[] = Object.freeze([
+  'Apache-2.0 or MIT speech encoder weights (such as fairseq HuBERT base or an Apache-2.0 clean-room encoder) in place of rondocode/vec-768.onnx.',
+  'Permissively licensed voice checkpoints under Apache-2.0, MIT or CC-BY-4.0, or Supertonic-3 voice styles under OpenRAIL-M, in place of rondocode/gen_barbara.onnx, rondocode/gen_kizuna.onnx and rondocode/gen_rise.onnx.',
+]);
+
+export interface SingProvenanceDiagnostic {
+  readonly code: typeof SING_PROVENANCE_GATE_CODE;
+  readonly file: string;
+  readonly message: string;
+  readonly replacements: readonly string[];
+}
+
+export class SingProvenanceGateError extends Error {
+  readonly code = SING_PROVENANCE_GATE_CODE;
+  readonly diagnostic: SingProvenanceDiagnostic;
+  constructor(diagnostic: SingProvenanceDiagnostic) {
+    super(diagnostic.message);
+    this.name = 'SingProvenanceGateError';
+    this.diagnostic = diagnostic;
+  }
+}
+
+export function isSingProvenanceGated(
+  path: string,
+  opts: { allowUnverifiedProvenance?: boolean } = {},
+): boolean {
+  return SING_UNLICENSED_WEIGHTS_GATED && opts.allowUnverifiedProvenance !== true && UNVERIFIED_PROVENANCE.has(path);
+}
+
+export function checkSingModelProvenance(
+  path: string,
+  opts: { allowUnverifiedProvenance?: boolean } = {},
+): SingProvenanceDiagnostic | null {
+  if (!isSingProvenanceGated(path, opts)) return null;
+  return {
+    code: SING_PROVENANCE_GATE_CODE,
+    file: path,
+    message:
+      `[${SING_PROVENANCE_GATE_CODE}] Refusing to auto-download or stage "${path}": upstream states no licence and no training provenance. ` +
+      'Use documented Supertonic-3 (OpenRAIL-M) and wav2vec2 (Apache-2.0) assets, or substitute permissive Apache-2.0 / MIT / OpenRAIL-M weights.',
+    replacements: SING_PERMISSIVE_REPLACEMENTS,
+  };
+}
+
+/** Part files whose upstream licences are documented (Supertonic-3 under OpenRAIL-M and wav2vec2 under Apache-2.0). */
+export function singClearedPartFiles(opts: { allowUnverifiedProvenance?: boolean } = {}): string[] {
+  return SING_PART_FILES.filter((file) => !isSingProvenanceGated(file, opts));
+}

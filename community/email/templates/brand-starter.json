@@ -1,0 +1,14 @@
+{
+  "id": "brand-starter",
+  "name": "Quick note",
+  "category": "Brand",
+  "description": "A concise mail window mock-up.",
+  "galleryCover": true,
+  "values": {
+    "kind": "mockup",
+    "from": "Alex Morgan <alex@example.com>",
+    "to": "Sam Lee <sam@example.org>",
+    "heading": "Next steps for Q1",
+    "body": "Hi Sam,\n\nSharing the shortlist ahead of Thursday so everyone has room to read it first.\n\nBest,\nAlex"
+  }
+}

@@ -41,7 +41,8 @@ import { DURABLE_ENCODER_FILE } from './durable-model.ts';
 import { modelStoreBytes } from './model-cache.ts';
 export { durableCacheBytes, durableModelCached } from './model-cache.ts';
 import {
-  SING_FILE_BYTES, SING_MODEL_CACHE_VERSION, SING_MODEL_DIR, SING_MODEL_STORE, SING_PART_BYTES, SING_PART_FILES,
+  checkSingModelProvenance, SING_FILE_BYTES, SING_MODEL_CACHE_VERSION, SING_MODEL_DIR,
+  SING_MODEL_STORE, SING_PART_BYTES, SING_PART_FILES, singClearedPartFiles, SingProvenanceGateError,
 } from './sing-models.ts';
 import { isTauriShell } from './instance-choice.ts';
 
@@ -70,8 +71,15 @@ const singFetch = createModelFetcher({
  *  fetched and stored (unless `cacheOnly`). Null when the file is not on the
  *  device (cacheOnly) or the host does not serve the file. */
 export function fetchSingModelFile(
-  file: string, cacheOnly = false, onProgress?: (p: FetchProgress) => void,
+  file: string,
+  cacheOnly = false,
+  onProgress?: (p: FetchProgress) => void,
+  opts: { allowUnverifiedProvenance?: boolean } = {},
 ): Promise<ArrayBuffer | null> {
+  if (!cacheOnly) {
+    const gated = checkSingModelProvenance(file, opts);
+    if (gated) return Promise.reject(new SingProvenanceGateError(gated));
+  }
   return singFetch(file, cacheOnly, onProgress);
 }
 
@@ -184,12 +192,16 @@ export function singOfflineFiles(): string[] {
 /** Pre-download the singing models into the `sing-models` IDB store. Every file
  *  is required. The bar's total is the part's known size from the start, so a
  *  1.2 GB run does not grow its total file by file and jump backwards. */
-export function prefetchSingModels(opts: { signal?: AbortSignal; onProgress?: OnProgress } = {}): Promise<PrefetchResult> {
-  const files = singOfflineFiles();
+export function prefetchSingModels(
+  opts: { signal?: AbortSignal; onProgress?: OnProgress; allowUnverifiedProvenance?: boolean } = {},
+): Promise<PrefetchResult> {
+  const files = singClearedPartFiles({ allowUnverifiedProvenance: opts.allowUnverifiedProvenance });
+  const clearedBytes = files.reduce((sum, f) => sum + (SING_FILE_BYTES[f] ?? 0), 0);
+  const expectedBytes = opts.allowUnverifiedProvenance === true ? SING_PART_BYTES : clearedBytes;
   const { onProgress } = opts;
   return prefetchList(singFetch, files, new Set(files), {
     signal: opts.signal,
-    onProgress: onProgress && ((p) => onProgress({ ...p, total: p.total === null ? null : Math.max(SING_PART_BYTES, p.total) })),
+    onProgress: onProgress && ((p) => onProgress({ ...p, total: p.total === null ? null : Math.max(expectedBytes, p.total) })),
   });
 }
 

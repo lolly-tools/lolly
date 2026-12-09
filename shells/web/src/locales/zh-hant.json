@@ -11893,5 +11893,8 @@
   "Save to Projects": "儲存至專案",
   "Save to Projects…": "儲存至專案…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "批次編輯適用於 {min}–{max} 個已儲存工作階段。在「專案」中長按工作階段以選取，點選更多工作階段，然後選擇「一起編輯」。",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "批次編輯適用於 {min}–{max} 個已儲存工作階段 - 目前為 {count} 個。在「專案」中選取工作階段（Cmd/Ctrl+點擊），然後選擇「一起編輯」。"
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "批次編輯適用於 {min}–{max} 個已儲存工作階段 - 目前為 {count} 個。在「專案」中選取工作階段（Cmd/Ctrl+點擊），然後選擇「一起編輯」。",
+  "Additional options": "其他選項",
+  "Turned off in Additional options: {names}": "已在其他選項中關閉：{names}",
+  "your additional options": "你的其他選項"
 }

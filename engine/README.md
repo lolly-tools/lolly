@@ -303,6 +303,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-tool/session-compiler.ts` | Compile a captured tool session without replacing its renderer. | yes | indirect | – |
 | `design-tool/text-preflight.ts` | Worker hooks return receipts; only the runtime inspects the exported DOM. | no | none | – |
 | `design-version.ts` | design-version.ts - the pure model behind versioned design systems (plans/97 section 6a). | yes | `tests/design-version.test.ts` | – |
+| `display-type.ts` | Display type checks: three advisory readings of large text, taken from real glyph outlines and from painted pixels (plan 399, M1). | yes | `tests/display-type.test.ts` | – |
 | `doc-md.ts` | doc-md.ts - the two serialisers over `doc-model.ts`: GFM markdown, and the HTML projection a rich-text editor ingests. | yes | `tests/doc-md.test.ts` | – |
 | `doc-model.ts` | doc-model.ts - the ONE block model every document reader produces and every document serialiser consumes. | yes | indirect | – |
 | `document-api.ts` | Stable, transport-neutral document/compiler verbs. | yes | `tests/document-api.test.ts` | – |

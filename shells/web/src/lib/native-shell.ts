@@ -21,3 +21,19 @@ export function isTauriMobileShell(): boolean {
   return /Android|iPhone|iPad|iPod/.test(ua)
     || (/Macintosh/.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1);
 }
+
+let iosAppStoreOverride: boolean | null = null;
+
+/** TEST-ONLY: override {@link isIosAppStoreShell} (null restores build-env detection). */
+export function _setIosAppStoreForTests(v: boolean | null): void {
+  iosAppStoreOverride = v;
+}
+
+/**
+ * True inside the iOS App Store build, where Apple Guideline 2.5.2 pins the app
+ * strictly to its bundled, signed tool catalog.
+ */
+export function isIosAppStoreShell(): boolean {
+  if (iosAppStoreOverride !== null) return iosAppStoreOverride;
+  return import.meta.env?.VITE_LOLLY_IOS_APP_STORE === '1';
+}

@@ -28,6 +28,10 @@ test('mounted-audit findings read the same in the engine as in the app', () => {
     { id: 'design.text.contrast-review', severity: 'info', path: '/boxes/0/fg', evidence: { name: 'Title', reason: 'unresolved-colours' }, message: '', layerId: 'a' },
     { id: 'design.text.contrast-low', severity: 'warn', path: '/boxes/0/fg', evidence: { name: 'Caption', ratio: '2.1', minimum: '4.5' }, message: '', layerId: 'a' },
     { id: 'design.font.unembeddable', severity: 'warn', path: '/boxes/0/font', evidence: { name: 'Caption', family: 'Example Sans' }, message: '', layerId: 'a' },
+    { id: 'design.type.ink-misaligned', severity: 'info', path: '/boxes/0/text', evidence: { name: 'Title', other: 'Subtitle', edge: 'left', px: '6.0' }, message: '', layerId: 'a' },
+    { id: 'design.type.pair-gap', severity: 'info', path: '/boxes/0/text', evidence: { name: 'Title', pair: 'AV', spacing: 'tight' }, message: '', layerId: 'a' },
+    { id: 'design.type.pair-gap', severity: 'info', path: '/boxes/0/text', evidence: { name: 'Title', pair: 'LT', spacing: 'loose' }, message: '', layerId: 'a' },
+    { id: 'design.type.small-size', severity: 'info', path: '/boxes/0/font', evidence: { name: 'Title', ratio: '1.6' }, message: '', layerId: 'a' },
   ];
   for (const finding of findings) {
     const app = mountedDesignFindingMessage(finding);

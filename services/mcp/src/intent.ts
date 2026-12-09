@@ -47,8 +47,66 @@ export const RESOLVE_INTENT_OUTPUT_SCHEMA: Schema = {
   oneOf: [{ $ref: '#/$defs/intentResolution' }, errorOut(INTENT_TOOL_CODES)],
 };
 
+function withDescriptions(schema: Schema, descriptions: Record<string, string | Record<string, string>>): Schema {
+  const rawProps = schema.properties;
+  if (!rawProps || typeof rawProps !== 'object' || Array.isArray(rawProps)) return schema;
+  const props: Record<string, Schema> = {};
+  for (const [key, value] of Object.entries(rawProps)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const entry = value as Schema;
+    const desc = descriptions[key];
+    if (typeof desc === 'string') {
+      props[key] = { ...entry, description: desc };
+    } else if (desc) {
+      props[key] = withDescriptions(entry, desc);
+    } else {
+      props[key] = entry;
+    }
+  }
+  return { ...schema, properties: props };
+}
+
+function describeSurfaceDefs(defs: Record<string, Schema>): Record<string, Schema> {
+  const surface = defs.surface;
+  if (!surface || !Array.isArray(surface.oneOf)) return defs;
+  const variants: Array<Record<string, string>> = [
+    {
+      set: 'Id of a size set declared by the active design system.',
+      format: 'Requested output format for every size in the set.',
+    },
+    {
+      id: 'Standard named surface preset, such as slide, social-square or a4-portrait.',
+      format: 'Requested output format for this surface.',
+    },
+    {
+      width: 'Explicit target width in the chosen unit.',
+      height: 'Explicit target height in the chosen unit.',
+      unit: 'Measurement unit for width and height (default px).',
+      format: 'Requested output format for this custom size.',
+    },
+  ];
+  return {
+    ...defs,
+    surface: {
+      ...surface,
+      oneOf: surface.oneOf.map((branch, idx) =>
+        branch && typeof branch === 'object' && !Array.isArray(branch) && variants[idx]
+          ? withDescriptions(branch as Schema, variants[idx]!)
+          : branch,
+      ),
+    },
+  };
+}
+
+const describedIntentRoot = withDescriptions(request.root, {
+  version: 'Schema version for visual-intent-v1 (always 1).',
+  prefer: { toolId: 'Tool id to rank first when more than one tool fits a surface.' },
+});
+
 export const RESOLVE_INTENT_TOOL_DEF = {
   name: 'lolly_resolve_intent',
+  title: 'Resolve visual intent',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     'Say what a piece has to do, and get back the tool for each surface, its input values, what is missing and why. ' +
     'Read only: nothing is rendered or stored. No model is in this path, so it never reads meaning from text. ' +
@@ -61,14 +119,14 @@ export const RESOLVE_INTENT_TOOL_DEF = {
     type: 'object',
     properties: {
       intent: {
-        ...request.root,
+        ...describedIntentRoot,
         description:
           'What the piece has to do: `version` 1, `purpose`, `surfaces` and `content` by role. Optional: `occasion`, `audience` and `region` (recorded, never read), `language`, and `prompt` (your user\'s first words, at most 2000 characters, refused rather than cut). Give either a purpose with surfaces, or a prompt on its own to get the choices back.',
       },
     },
     required: ['intent'],
     additionalProperties: false,
-    $defs: request.defs,
+    $defs: describeSurfaceDefs(request.defs),
   },
   outputSchema: RESOLVE_INTENT_OUTPUT_SCHEMA,
 };

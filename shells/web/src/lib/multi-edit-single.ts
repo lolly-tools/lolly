@@ -2,7 +2,7 @@
 /**
  * Static previews for `singleInstance` tools inside multi-edit.
  *
- * A tool flagged `singleInstance` (the WebGL / window-global family - spatial-photo,
+ * A tool flagged `singleInstance` (the WebGL / window-global family - flythrough,
  * synth, the 3D viewers, live viz) assumes it is the ONLY instance on the page: it
  * parks a mutable handle on `window` and disposes the PREVIOUS instance when a new one
  * mounts, and WebGL contexts are capped (~16/tab), so N live copies can't coexist.

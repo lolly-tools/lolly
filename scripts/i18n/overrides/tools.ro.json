@@ -17,8 +17,6 @@
   "frame::name": "Ramă",
   "signature::name": "Semnătură",
   "signature::description": "Semnează cu degetul, cu un stylus sau cu mouse-ul și obține o semnătură curată pe fundal transparent - SVG sau PNG, fără scaner, fără poză a unei bucăți de hârtie.",
-  "spatial-photo::name": "Fotografie Spațială",
-  "spatial-photo::description": "Adaugă o fotografie și mișcă o cameră prin ea: adâncimea este citită direct pe dispozitivul tău, astfel încât o imagine plată devine o scenă cu paralaxă reală, atmosferă și focalizare.",
   "stationery::name": "Papetărie",
   "synth::name": "Synth",
   "icon::description": "Creator de favicon și iconițe de aplicație - un fișier .ico cu mai multe dimensiuni, PNG și SVG, sau întregul kit de aplicație într-o singură arhivă zip.",

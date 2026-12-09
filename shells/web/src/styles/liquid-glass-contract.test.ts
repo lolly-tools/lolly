@@ -21,18 +21,28 @@ const read = (rel: string): string =>
   readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 const TOKENS = read('./tokens.css');
+const BUTTONS = read('./parts/buttons.css');
+const OVERRIDES = read('./parts/overrides.css');
+const COMPONENTS = read('./parts/components.css');
+const TOPBAR = read('./parts/topbar.css');
+const UTILITIES = read('./parts/utilities.css');
 const GALLERY = read('./parts/gallery.css');
 const PROJECTS = read('./parts/projects.css');
 const BROWSE = read('./parts/browse-layout.css');
 const START_BAR = read('./parts/start-bar.css');
+const APPLE_GLASS = read('./parts/apple-liquid-glass.css');
+const WORKSPACE_PILL = readFileSync(new URL('../components/workspace-pill.ts', import.meta.url), 'utf8');
 
 const REQUIRED_TOKENS = [
   '--ui-liquid-glass-bg',
+  '--ui-liquid-glass-panel-bg',
   '--ui-liquid-glass-lens',
   '--ui-liquid-glass-icon-bg',
   '--ui-liquid-glass-blur',
+  '--ui-liquid-glass-panel-blur',
   '--ui-liquid-glass-icon-blur',
   '--ui-effect-liquid-glass',
+  '--ui-effect-liquid-glass-panel',
   '--ui-effect-liquid-glass-lens',
   '--ui-effect-liquid-glass-icon',
 ] as const;
@@ -73,4 +83,33 @@ test('main view icon backgrounds wear Liquid Glass plates across Grid, Utilities
     BROWSE,
     /\.tool-card-icon\.tool-card-icon--fallback\s*\{\s*display:\s*none;\s*\}/,
   );
+});
+
+test('top-right action cluster, back pill, and workspace pill wear specular Liquid Glass capsules and circles', () => {
+  assert.match(BUTTONS, /\.btn--glass,[\s\S]*?\.profile-fab,[\s\S]*?\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(BUTTONS, /\.btn--glass,[\s\S]*?\{[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass\)/);
+  assert.match(OVERRIDES, /\.filter-fab,[\s\S]*?\.profile-link\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(OVERRIDES, /\.filter-fab,[\s\S]*?\.profile-link\s*\{[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass\)/);
+  assert.match(OVERRIDES, /:is\([\s\S]*?\.profile-link[\s\S]*?\):is\(:hover,\s*:focus-visible,\s*\[aria-expanded="true"\]\)\s*\{[^}]*background:\s*var\(--ui-liquid-glass-lens\)/);
+  assert.doesNotMatch(OVERRIDES, /inset\s+0\s+-\.1em\s+1em/, 'overrides.css no longer clobbers Liquid Glass with legacy flat bottom-glow');
+  assert.doesNotMatch(COMPONENTS, /\.tools-home\s*\{[^}]*inset\s+0\s+-\.1em\s+1em/, 'components.css .tools-home uses Liquid Glass');
+  assert.match(COMPONENTS, /\.tools-home\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
+  assert.match(COMPONENTS, /\.profile-link\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
+  assert.match(GALLERY, /\.filter-fab\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
+  assert.match(UTILITIES, /\.history-fab\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
+  assert.match(TOPBAR, /\.search-fab,[\s\S]*?\.profile-fab[\s\S]*?\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
+  assert.match(WORKSPACE_PILL, /\.workspace-pill\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(WORKSPACE_PILL, /\.workspace-pill\[data-idle="1"\]\s+\.workspace-pill-btn\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(WORKSPACE_PILL, /\.workspace-pill-btn:hover[\s\S]*?\{[^}]*background:\s*var\(--ui-liquid-glass-lens\)/);
+});
+
+test('Apple Liquid Glass stylesheet covers Design tool chrome and shared UI primitives without touching sacred render stages', () => {
+  assert.match(APPLE_GLASS, /\.design-topbar\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(APPLE_GLASS, /\.fc-toolbar::before\s*\{[^}]*backdrop-filter:\s*var\(--ui-liquid-glass-blur\)/);
+  assert.match(APPLE_GLASS, /\.design-compact-actions\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(APPLE_GLASS, /\.fc-ctxbar[\s\S]*?background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.match(APPLE_GLASS, /\.fc-popover[\s\S]*?background:\s*var\(--ui-liquid-glass-panel-bg\)/);
+  assert.match(APPLE_GLASS, /\.spotlight-panel[\s\S]*?background:\s*var\(--ui-liquid-glass-panel-bg\)/);
+  assert.match(APPLE_GLASS, /\.gallery-bulkbar[\s\S]*?background:\s*var\(--ui-liquid-glass-bg\)/);
+  assert.doesNotMatch(APPLE_GLASS, /\.tool-canvas|\[data-render-scope\]|\.fc-artboard/, 'never touches sacred tool render stages');
 });

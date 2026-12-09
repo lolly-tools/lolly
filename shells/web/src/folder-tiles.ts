@@ -122,7 +122,7 @@ export function dimBadge(w: number | string | undefined, h: number | string | un
   if (!w || !h) return '';
   const u = unit && unit !== 'px' ? unit : 'px';
   const n = (v: number | string) => (u === 'px' ? Math.round(v as number) : +(+v).toFixed(2));
-  return `<span class="tile-badge">${n(w)}×${n(h)} ${u}</span>`;
+  return `<span class="tile-badge tile-badge--dim">${n(w)}×${n(h)} ${u}</span>`;
 }
 export function rowCountBadge(n: number | undefined): string {
   return n ? `<span class="tile-badge tile-badge--rows">${n} row${n === 1 ? '' : 's'}</span>` : '';

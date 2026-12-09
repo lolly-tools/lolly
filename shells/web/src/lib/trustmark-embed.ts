@@ -52,6 +52,7 @@ import { createDebugLogger, createModelFetcher, loadOrt, type FetchProgress } fr
 import {
   DURABLE_ENCODER_CACHE_VERSION, DURABLE_ENCODER_FILE, DURABLE_MODEL_DIR, DURABLE_MODEL_STORE,
 } from './durable-model.ts';
+import { callTrustmarkWorker, canUseTrustmarkWorker, resizeRgbaCropBilinear } from './trustmark.ts';
 
 const MODEL_RESOLUTION = 256;
 /** Reference WM_STRENGTH for the Q variant (P would be ×1.25 - not used here). */
@@ -165,11 +166,36 @@ export async function embedLollyDurable(
   rgba: Uint8ClampedArray | Uint8Array, width: number, height: number,
   opts: DurableEmbedOptions = {},
 ): Promise<Uint8ClampedArray | null> {
-  try { return await runAi('watermark', () => embedLollyDurableImpl(rgba, width, height, opts)); }
-  catch (error) { if (error instanceof AiPolicyError) return null; throw error; }
+  try {
+    return await runAi('watermark', async () => {
+      if (width < MIN_SIDE || height < MIN_SIDE) return null;
+      if (canUseTrustmarkWorker()) {
+        try {
+          const reply = await callTrustmarkWorker(
+            (id, copy) => ({
+              id,
+              type: 'embed',
+              rgba: copy,
+              width,
+              height,
+              opts: { reservedId: opts.reservedId, cacheOnly: !!opts.cacheOnly },
+            }),
+            rgba,
+          );
+          if ('embedded' in reply) return reply.embedded ?? null;
+        } catch {
+          // Fall back in-realm if a worker cannot start in this environment.
+        }
+      }
+      return embedLollyDurableInRealm(rgba, width, height, opts);
+    });
+  } catch (error) {
+    if (error instanceof AiPolicyError) return null;
+    throw error;
+  }
 }
 
-async function embedLollyDurableImpl(
+export async function embedLollyDurableInRealm(
   rgba: Uint8ClampedArray | Uint8Array, width: number, height: number,
   opts: DurableEmbedOptions = {},
 ): Promise<Uint8ClampedArray | null> {
@@ -182,15 +208,21 @@ async function embedLollyDurableImpl(
     // 1) Resize cover → 256×256 (reference: bilinear; canvas 'high' is our
     //    documented kernel deviation). Copy through a plain ArrayBuffer-backed
     //    ImageData (a SharedArrayBuffer view is rejected by the constructor).
-    const src = makeCanvas(width, height);
-    const sctx = src.getContext('2d') as CanvasRenderingContext2D;
-    const clamped = new Uint8ClampedArray(rgba.length); clamped.set(rgba);
-    sctx.putImageData(new ImageData(clamped, width, height), 0, 0);
-    const small = makeCanvas(MODEL_RESOLUTION, MODEL_RESOLUTION);
-    const mctx = small.getContext('2d') as CanvasRenderingContext2D;
-    mctx.imageSmoothingEnabled = true; mctx.imageSmoothingQuality = 'high';
-    mctx.drawImage(src as CanvasImageSource, 0, 0, width, height, 0, 0, MODEL_RESOLUTION, MODEL_RESOLUTION);
-    const cover256 = mctx.getImageData(0, 0, MODEL_RESOLUTION, MODEL_RESOLUTION).data;
+    let cover256: Uint8ClampedArray;
+    const canUseCanvas = typeof OffscreenCanvas !== 'undefined' || typeof document !== 'undefined';
+    const src = canUseCanvas ? makeCanvas(width, height) : null;
+    const sctx = src ? (src.getContext('2d') as CanvasRenderingContext2D | null) : null;
+    if (src && sctx && typeof ImageData !== 'undefined') {
+      const clamped = new Uint8ClampedArray(rgba.length); clamped.set(rgba);
+      sctx.putImageData(new ImageData(clamped, width, height), 0, 0);
+      const small = makeCanvas(MODEL_RESOLUTION, MODEL_RESOLUTION);
+      const mctx = small.getContext('2d') as CanvasRenderingContext2D;
+      mctx.imageSmoothingEnabled = true; mctx.imageSmoothingQuality = 'high';
+      mctx.drawImage(src as CanvasImageSource, 0, 0, width, height, 0, 0, MODEL_RESOLUTION, MODEL_RESOLUTION);
+      cover256 = mctx.getImageData(0, 0, MODEL_RESOLUTION, MODEL_RESOLUTION).data;
+    } else {
+      cover256 = resizeRgbaCropBilinear(rgba, width, height, 0, 0, width, height, MODEL_RESOLUTION, MODEL_RESOLUTION);
+    }
 
     // 2) NCHW [-1,1] cover + the 100-bit Lolly secret as 0/1 floats.
     const coverT = new ort.Tensor('float32', packNchwSigned(cover256, MODEL_RESOLUTION), [1, 3, MODEL_RESOLUTION, MODEL_RESOLUTION]);
