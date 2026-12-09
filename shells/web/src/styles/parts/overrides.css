@@ -8,7 +8,9 @@
 
 @media (hover: hover) {
   :where(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop),
-  .featured .ftile:hover .ftile-link {
+  .featured:not(.featured--coverflow) .ftile:hover .ftile-link,
+  .featured--coverflow .ftile.is-hovered .ftile-link,
+  .featured--coverflow:has(.featured-go:hover) .ftile.is-centred .ftile-link {
     background-color: color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
   }
 }
