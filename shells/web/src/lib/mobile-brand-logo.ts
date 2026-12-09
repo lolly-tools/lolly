@@ -200,7 +200,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   // Sample each tab at its label. A light card can sit under just half the strip.
   const sampleViewTabs = (): void => {
-    if (!win || !win.getComputedStyle(topbarEl).getPropertyValue('--view-tab-ink-on-light').trim()) return;
+    if (!win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-ink-on-light').trim()) return;
     const jelly = doc.documentElement.hasAttribute('data-jelly-nav')
       ? doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])')
       : null;
