@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:50e313ab-3cdf-4012-86d6-70f85c00796c",
+  "serialNumber": "urn:uuid:03b52500-692f-4257-8084-3e8f2e8098e3",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T15:49:44.817Z",
+    "timestamp": "2026-12-09T10:37:36.043Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -9389,20 +9389,22 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/mdns-sd@0.22.0",
+      "bom-ref": "pkg:cargo/mdns-sd@0.22.1",
       "name": "mdns-sd",
-      "version": "0.22.0",
-      "purl": "pkg:cargo/mdns-sd@0.22.0",
+      "version": "0.22.1",
+      "purl": "pkg:cargo/mdns-sd@0.22.1",
       "scope": "required",
       "licenses": [
         {
-          "expression": "Apache-2.0 OR MIT"
+          "license": {
+            "name": "unknown"
+          }
         }
       ],
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9aaf7ecb589a3bb5e9642c3e5f79e1e54a8ea8c1c48bc9975c39d77fa640764c"
+          "content": "ce8fbcff05ecc0559801370d5813fb22a1ea673631c8198b6d9eee45216303d1"
         }
       ],
       "properties": [
