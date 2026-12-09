@@ -393,9 +393,7 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
     `height:100vh;height:100dvh;overflow:hidden;z-index:var(--z-top);` +
     `background:hsl(var(--background));pointer-events:none;margin:0;will-change:opacity;`;
 
-  for (const property of ['--browse-logo-space', '--topright-w']) {
-    overlay.style.setProperty(property, view.style.getPropertyValue(property));
-  }
+  overlay.style.setProperty('--topright-w', view.style.getPropertyValue('--topright-w'));
 
   // Move (not clone) the live nodes - exact pixels, zero re-decode - leaving #view
   // empty for the incoming mount. Kept as DIRECT children of the overlay so the

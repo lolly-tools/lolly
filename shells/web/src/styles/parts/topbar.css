@@ -95,9 +95,10 @@
   }
 }
 
-/* Each browse view uses the same measured space for its brand and actions. */
+/* Reserve the brand slot before its image loads on every browse view. */
+.gallery-topbar { --browse-logo-width: min(12vw, 180px); }
 .gallery-topbar .view-toggle-wrap {
-  --browse-nav-start: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--browse-logo-space, 0px));
+  --browse-nav-start: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--browse-logo-width) + .75em);
 }
 @media (min-width: 641px) and (max-width: 1240px) {
   .gallery-topbar .view-toggle-wrap {

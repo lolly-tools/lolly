@@ -153,7 +153,6 @@ function baseSurfacePolarity(look: string): SurfaceLook {
  */
 export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLogoHost): () => void {
   const doc = topbarEl.ownerDocument;
-  const view = topbarEl.closest<HTMLElement>('#view');
   const win = doc.defaultView;
   let disposed = false;
   let generation = 0;
@@ -161,7 +160,6 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let facts: MobileLogoFacts | null = null;
   let urls = new Map<string, Promise<string | null>>();
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
-  let resize: ResizeObserver | null = null;
   let activeMarks: PaintedMarks | null = null;
   let surfacePolarity: SurfaceLook = baseSurfacePolarity(lookNow(doc));
 
@@ -173,13 +171,10 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   };
 
   const removeSlot = (): void => {
-    resize?.disconnect();
-    resize = null;
     slot?.remove();
     slot = null;
     activeMarks = null;
     topbarEl.classList.remove('has-brand-logo');
-    if (!disposed && view?.contains(topbarEl)) view.style.removeProperty('--browse-logo-space');
   };
 
   const applyBackdropState = (): void => {
@@ -270,16 +265,6 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       img.decoding = 'async';
       slot.append(img);
       topbarEl.prepend(slot);
-      const measure = (): void => {
-        if (!img.complete || !img.naturalWidth || !view?.contains(img)) return;
-        const width = Math.ceil(img.getBoundingClientRect().width);
-        if (width) view.style.setProperty('--browse-logo-space', `calc(${width}px + .75em)`);
-      };
-      img.addEventListener('load', measure);
-      if (typeof ResizeObserver === 'function') {
-        resize = new ResizeObserver(measure);
-        resize.observe(img);
-      }
     }
     const baseImg = slot.querySelector<HTMLImageElement>('img')!;
     baseImg.className = 'mobile-brand-logo-img mobile-brand-logo-img--base';

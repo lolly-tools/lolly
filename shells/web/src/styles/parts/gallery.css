@@ -2472,13 +2472,10 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     display: block;
     height: var(--desktop-brand-logo-h, 30px);
     width: auto;
-    max-width: 180px;
+    max-width: var(--browse-logo-width);
     object-fit: contain;
     object-position: left center;
   }
-}
-@media (min-width: 641px) and (max-width: 960px) {
-  .gallery-topbar.has-brand-logo .mobile-brand-logo-img { max-width: 132px; }
 }
 
 /* ── Universal drop front door (lib/drop-router.ts) ─────────────────────────
