@@ -133,6 +133,28 @@ export function parseReleaseFrontend(value: string | undefined): ReleaseFrontend
   throw new Error(`unknown release frontend "${target}" (expected web, tauri-desktop, or tauri-mobile)`);
 }
 
+export function parseReleaseArgs(argv: readonly string[]): { target: ReleaseFrontend; platform?: string } {
+  let positional: string | undefined;
+  let platform: string | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]!;
+    if (arg.startsWith('--platform=')) {
+      platform = arg.slice('--platform='.length);
+      if (!platform) throw new Error('--platform requires a value');
+    } else if (arg === '--platform') {
+      platform = argv[++i];
+      if (!platform || platform.startsWith('--')) throw new Error('--platform requires a value');
+    } else if (arg.startsWith('--')) {
+      throw new Error(`unknown release flag "${arg}"`);
+    } else if (positional === undefined) {
+      positional = arg;
+    } else {
+      throw new Error(`unexpected argument "${arg}"`);
+    }
+  }
+  return { target: parseReleaseFrontend(positional), ...(platform !== undefined ? { platform } : {}) };
+}
+
 function sign(env: NodeJS.ProcessEnv, extraArgs: string[] = []): void {
   run(process.execPath, ['scripts/sign-catalog.ts', ...extraArgs], {
     ...releaseCompilerEnvironment(env), LOLLY_CATALOG_SIGNING_KEY: env.LOLLY_CATALOG_SIGNING_KEY,
@@ -160,6 +182,9 @@ export function qualificationMain(target: ReleaseFrontend, env: NodeJS.ProcessEn
   // (catalog/integrity.ts), and this one is built in the unsigned development mode.
   const build = releaseCompilerEnvironment(env);
   for (const name of ['LOLLY_CATALOG_SIGNING_KEY', 'VITE_CATALOG_PUBLIC_KEY_JWK', 'LOLLY_RELEASE_BUILD', 'VITE_CATALOG_TRUST_MODE']) delete build[name];
+  if (build.LOLLY_RELEASE_PLATFORM === 'ios' || build.TAURI_ENV_PLATFORM === 'ios') {
+    build.VITE_LOLLY_IOS_APP_STORE = '1';
+  }
   const packageManager = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   const shellDir = TAURI_DIR[target];
   run(packageManager, ['-C', shellDir, 'run', 'build:frontend'], build);
@@ -167,9 +192,15 @@ export function qualificationMain(target: ReleaseFrontend, env: NodeJS.ProcessEn
 }
 
 export async function main(): Promise<void> {
-  const target = parseReleaseFrontend(process.argv[2]);
-  if (isQualificationBuild(process.env)) { qualificationMain(target); return; }
+  const parsed = parseReleaseArgs(process.argv.slice(2));
+  const target = parsed.target;
+  if (parsed.platform && process.env.LOLLY_RELEASE_PLATFORM && process.env.LOLLY_RELEASE_PLATFORM !== parsed.platform) {
+    throw new Error(`Release refused: --platform=${parsed.platform} disagrees with LOLLY_RELEASE_PLATFORM=${process.env.LOLLY_RELEASE_PLATFORM}.`);
+  }
+  if (parsed.platform) process.env.LOLLY_RELEASE_PLATFORM = parsed.platform;
+  if (isQualificationBuild(process.env)) { qualificationMain(target, process.env); return; }
   assertWebGpuReleaseAllowed(ROOT, releaseGateScope(target));
+  const scope = releaseGateScope(target);
   const phase = process.env.LOLLY_RELEASE_FRONTEND_PHASE ?? 'combined';
   if (!['combined', 'build', 'verified-artifact'].includes(phase)) throw new Error('Unknown release frontend phase.');
   validateReleaseEnvironment(process.env, phase === 'combined');
@@ -177,6 +208,7 @@ export async function main(): Promise<void> {
     ...process.env,
     LOLLY_RELEASE_BUILD: '1',
     VITE_CATALOG_TRUST_MODE: 'verified',
+    ...(scope === 'ios' ? { LOLLY_RELEASE_PLATFORM: 'ios', VITE_LOLLY_IOS_APP_STORE: '1' } : {}),
   };
   const packageManager = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   const build = releaseCompilerEnvironment(env);

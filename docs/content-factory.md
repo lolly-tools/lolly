@@ -2,50 +2,32 @@
 
 <a id="content-factory"></a>
 
-When a content team scales a launch across five social placements, four languages and three campaign stories, an ordinary spreadsheet balloons to sixty manual rows and sixty separate files to inspect by hand. **Lolly's Content Factory** turns that repetition into one structured **Content Matrix**: you keep one clean table of stories, declare the channels, languages and colourways once, review only the cells that raise a warning, and schedule or export finished **Release Packets** with captions, alt text, UTM links and Content Credentials attached.
+Use [Lolly Batch](/#/batch) to compare campaign versions across channels and languages, review rows that need attention, and set publish dates. A campaign plan can generate the combinations from one story table. Connect [Lolly Work](/info/organisation.html) when the team needs shared approvals or publishing.
 
-![Four axes feed one Content Matrix: story rows from a brief or live table, channels and sizes, locales and markets, and campaign colourways, expanding every valid cell without duplicate spreadsheet rows](/info/diagrams/concepts/content-matrix-axes.svg)
-
-Everything in this guide runs on your own device in **[Lolly Batch](/#/batch)** (`#/batch`) and in the `lolly` CLI. When your team connects **[Lolly Work](/info/organisation.html)**, the same matrix gains shared slice approvals, live `.ics` calendar feeds, and governed publishing to social channels, DAM libraries, S3, Git pull requests and webhooks.
+![How stories, channels, locales and colourways combine into campaign deliverables](/info/diagrams/concepts/content-matrix-axes.svg)
 
 <!--i:eti-table-->
 ## Try a working matrix in 60 seconds
 
-You do not need a CSV or a finished template to try a full campaign run.
+Open an empty [Batch table](/#/batch), switch to **Matrix** or **Calendar**, and choose **Load sample campaign**. The sample has four rows with channels, languages and publish dates.
 
-1. Open **[Lolly Batch](/#/batch)** (`#/batch`), or open any exportable tool, press **Export**, and choose **Make many versions** to carry your live design straight into Row 1.
-2. Switch the top view toggle from **Sheet** to **Matrix** or **Calendar**.
-3. Press **Load sample campaign**. Lolly populates a multi-channel starter campaign with stories, locales, scheduled dates, captions, hashtags and UTM links so your team can click through every room before connecting real copy.
+![From the Batch table to Matrix, Exceptions and Calendar](/info/diagrams/concepts/content-factory-loop.svg)
 
-![The four rooms of Lolly Batch in order: Sheet loads or connects your rows, Matrix pivots thumbnails across two axes, Exceptions isolates warnings after auto-fit, and Calendar checks rights before scheduling or posting](/info/diagrams/concepts/content-factory-loop.svg)
-
-::: cols
 ### 1. Sheet
 
-- Your structured table of stories and per-row overrides.
-- Paste from Excel, import `.csv` or `.xlsx`, or connect a live **Google Sheet** or **Airtable** view.
-- Edit any cell in place without forking the underlying template.
+Choose a template in **Table** to start a row, or use **Make many versions** in a tool's Export panel to bring a design into Batch. For spreadsheet imports, pasted cells and bulk edits, see [Make many versions of one design](/info/batch.html#make-many-versions-of-one-design).
 
 ### 2. Matrix
 
-- A two-dimensional thumbnail pivot across any two axes, such as **Story by Channel** or **Channel by Locale**.
-- Spot missing placements or visual imbalance across an entire launch on one screen.
-- Click any cell to inspect or detach an override for that single version.
-:::
+Choose **Rows** and **Columns** to group versions by tool, channel, locale, size or format. Try **Channel** by **Locale** to see which languages each channel covers. An empty intersection shows a missing combination. Use **+** there to add a version, or select an existing version to edit its row in Table.
 
-::: cols
 ### 3. Exceptions
 
-- Runs automated layout, contrast and rights preflight across the whole matrix.
-- Applies bounded auto-fit first (for example, stepping to a `shortHeadline` field or permitted type scale when a German translation runs long) and records the repair on the cell receipt.
-- Lists **only** the remaining warnings or errors so reviewers inspect four cells instead of two hundred.
+Exceptions lists rows with export or schedule findings. Each row shows what needs attention and whether the finding is a warning or an error. Choose **Open in sheet** to edit the row, then return to Exceptions to check again. When the list is clear, the view shows how many rows passed.
 
 ### 4. Calendar
 
-- Groups scheduled pieces by **Agenda**, **Week**, **Month** or **Channels** swimlanes.
-- Checks asset licence expiry dates and seasonal colourway windows against each scheduled `publishAt` date.
-- Opens the **Social Post Composer** on any slot to refine captions, hashtags, UTMs and alt text, export `.ics` schedules, or schedule and post through Lolly Work.
-:::
+Choose a date beside an **Unscheduled deliverable**, or drag the row onto a day in **Week** or **Month**. Set **Agenda** for a date-ordered list or **Channels** to group rows by destination. Select a row to edit its post details. **Export .ics** downloads the schedule.
 
 <!--i:eti-layers-->
 ## Build your team's first Content Matrix
@@ -72,7 +54,7 @@ Instead of duplicating a row for every size, keep **one row per story or schedul
 To bring your table into `#/batch`:
 
 - **Paste or import a file:** Drag a `.csv` or `.xlsx` onto the Batch grid, or paste cells straight from your spreadsheet.
-- **Connect a live source:** Press **Source** in the Batch toolbar to bind a **Google Sheet** or **Airtable** base, table and view. Lolly records a snapshot digest of the table: when a writer updates three headlines tomorrow, Lolly highlights the changed rows (`v1` to `v2`) so you re-render and re-approve only what moved. Optional writeback columns write render status and delivery links back to your sheet.
+- **Connect a live source:** Choose **More actions** then **Connect sheet** to bind a **Google Sheet** or **Airtable** base, table and view. Lolly records a snapshot digest of the table: when a writer updates three headlines tomorrow, Lolly highlights the changed rows (`v1` to `v2`) so you re-render and re-approve only what moved. Optional writeback columns write render status and delivery links back to your sheet.
 
 ### Step 3: Combine several tools with a Campaign Plan (BOM)
 
@@ -119,28 +101,15 @@ Save a recipe as a `.json` file and load it with **Campaign plan (BOM)** in `#/b
 }
 ```
 
-::: note Override one cell without breaking the matrix
-If the German vertical story needs a tighter crop or custom wording, click that cell in **Matrix** and edit its field. Lolly stores a **detached cell patch** on `(row, step, channel, locale)` only. If the event date or speaker title changes upstream later, every non-detached field still updates across all cells automatically.
-:::
-
 ### Step 4: Review only the Exceptions
 
-Switch to **Exceptions** before rendering or requesting sign-off:
-
-1. **Automatic bounded fit repair runs first.** When a translated headline overflows its box, Lolly checks the template's declared repair rules (falling back to `shortHeadline`, stepping type size within the template's minimum readable floor, or switching to a declared compact layout). Every automatic adjustment is written onto the cell receipt so reviewers see *"Auto-fitted"* rather than a silent change.
-2. **Only unresolved warnings demand human eyes.** Cells with remaining text clipping, low APCA contrast, missing glyphs or expired asset rights appear grouped by issue type.
-3. **Comment or wake an agent directly on a cell.** Click the comment pin on any cell in **Matrix** or **Exceptions** to start an anchored thread for a teammate, or mention `@agent` so an invited account or project agent trims the copy and replies in the thread.
+Open [Exceptions](#3-exceptions) before rendering. Use **Comment** on a flagged row to keep the discussion with that version. In Matrix, the comment button opens a thread for the selected combination.
 
 ### Step 5: Schedule on the Calendar and ship Release Packets
 
-Raw `.png` and `.mp4` files in a shared drive force social and ops teams to copy-paste captions, alt text, links and approvals across five tabs. Lolly eliminates that handoff friction in two ways:
+Use the [Calendar](#4-calendar) to set dates. Open a row to edit its caption, alt text, campaign link and embargo. **Copy social pack** prepares the post for manual publishing. With Lolly Work connected, use **Schedule in Work** or **Post now** for a configured destination.
 
-- **Visual Content Calendar (`#/batch` -> Calendar):**
-  - Switch between **Agenda**, **Week**, **Month** and **Channels** views. Drag any unscheduled card onto a day to set `publishAt`.
-  - **Rights and window preflight:** Lolly compares each slot's `publishAt` and `expiresAt` against the licence dates of every photo, font and partner mark inside that piece ([Creative rights and credits](/info/creative-rights.html)), plus any seasonal campaign colourway window. An asset whose licence ends before `publishAt` flags the slot before publishing.
-  - **Social Post Composer:** Click any scheduled card to edit channel-aware `postCopy` with live character limits, hashtags, UTM parameters and automatically synthesised `altText` read from the template's text layers and asset descriptions. Press **Copy social pack** for personal posting, export an `.ics` calendar file, or connect **Lolly Work** to request **Slice approvals** (for example, a regional lead approving the entire `de` slice at once) and press **Schedule in Work** or **Post now**.
-- **Atomic Release Packets (`packet.json`):**
-  - Every factory export pairs your C2PA-signed media bytes with a machine-readable `packet.json` sidecar containing dimensions, SHA-256 digests, C2PA claim summary, `title`, `postCopy`, `altText`, `utmUrl`, `hashtags`, `locale`, `publishAt`, `designSystemRevision` and `approvalId`. Downstream destinations (Bluesky, Mastodon, LinkedIn Organization, Buffer, Optimizely CMP, S3, WebDAV, Signed HTTPS webhooks, n8n workflows and Git pull requests) receive the artwork and its verified publish metadata together.
+For a file-based handoff, the CLI campaign renderer writes a `*.packet.json` file beside each deliverable. The packet identifies the rendered file by its SHA-256 digest and carries the campaign metadata for that version.
 
 <!--i:eti-clipboard-->
 ## First-week rollout checklist for a content team
@@ -149,7 +118,7 @@ Raw `.png` and `.mp4` files in a shared drive force social and ops teams to copy
 |---|---|---|
 | **Day 1** | Set up your logo, colours, type and social `sizeSets` once | **[Design System Setup](/#/start)** (`#/start`) |
 | **Day 2** | Open one high-volume tool, press **Make many versions**, and explore **Load sample campaign** | **[Lolly Batch](/#/batch)** (`#/batch`) |
-| **Day 3** | Connect your team's Google Sheet, Airtable view or `.xlsx` brief and pivot **Matrix** by channel and locale | **Batch -> Source & Matrix** |
+| **Day 3** | Connect your team's Google Sheet, Airtable view or `.xlsx` brief and pivot **Matrix** by channel and locale | **Batch → More actions → Connect sheet** |
 | **Day 4** | Triage **Exceptions** together and pin cell comments on any overflow or contrast warning | **Batch -> Exceptions** |
 | **Day 5** | Drag approved pieces onto **Calendar**, subscribe your team's calendar app via `.ics`, or connect **Lolly Work** for slice sign-off and scheduled delivery | **Batch -> Calendar** & **[Lolly Work Delivery](/info/work-delivery.html)** |
 

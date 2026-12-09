@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: MPL-2.0
 import { TOOL_INTENTS_FILE, VISUAL_INTENT_VERSION, type IntentSurfaceUnitV1, type IntentToolFactsV1 } from '@lolly-tools/core/intent-v1';
-import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
+import type { AssetRef, HostV1, MatteFrame } from '@lolly-tools/core/host-v1';
 import {
   analyzeTextSignals, applyModelEstimate, deriveExportFilename, humanizeText,
   IntentInvalidError, loadIntentTools, resolveIntent, suggestRewrites,
 } from '@lolly/engine';
+import { readDeepPng } from '../../../../engine/src/deep-png.ts';
 import { buildInputModel, updateInput, type InputModelItem, type InputValue } from '../../../../engine/src/inputs.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
+import { toU8Srgb } from '../../../../engine/src/pixels.ts';
+import { packPng } from '../../../../engine/src/png.ts';
 import { serializeUrlState } from '../../../../engine/src/url-mode.ts';
 import { chooseFormat, getTool, isExportable, makeFetchFile } from '../bridge/tool-loader.ts';
-import { renderRowToBlob } from '../pro/render-export.ts';
 import { aiDetectStatus, scoreAiText } from './ai-detect.ts';
-import { assertAiAllowed } from './ai-policy.ts';
+import { AI_CAPABILITIES, aiAllowed, assertAiAllowed } from './ai-policy.ts';
 import { makeCanvas } from './ort.ts';
-import { tryOsFastOcr, tryOsFastReword } from './os-ai-fastpath.ts';
+import {
+  detectOsAiCapabilities, probeTauriOsAiCapabilities, tryOsFastMatteFrame, tryOsFastOcr, tryOsFastReword,
+} from './os-ai-fastpath.ts';
 import { assistText, rewordStatus } from './reworder.ts';
 import { siteToolSources } from './site-tools-context.ts';
 import { siteCatalogAssets } from './site-tools-data.ts';
@@ -291,6 +295,145 @@ export async function executeOpenTool(args: Record<string, unknown>, current: ()
   };
 }
 
+interface GlobalInputHook {
+  __lollySetInput?: (id: string, value: InputValue) => void;
+}
+
+/** 2b. `lolly_set_tool_inputs`: update declared input values live in place on the mounted tool. */
+export async function executeSetToolInputs(args: Record<string, unknown>, current: () => void): Promise<unknown> {
+  const active = siteToolSources().tool;
+  if (!active) {
+    throw new Error('Open a tool in this tab first, or call lolly_open_tool to mount one.');
+  }
+  if (active.readOnly()) {
+    throw new Error('This tool is open in read-only mode.');
+  }
+  const requestedToolId = typeof args.toolId === 'string' && args.toolId.trim() ? args.toolId.trim() : null;
+  if (requestedToolId && active.tool.manifest.id !== requestedToolId) {
+    throw new Error(`The open tab currently has "${active.tool.manifest.id}" mounted, not "${requestedToolId}". Call lolly_open_tool to switch tools first.`);
+  }
+  if (!isRecord(args.inputs)) {
+    throw new Error('input.inputs must be an object.');
+  }
+  const updatedIds: string[] = [];
+  const ignoredInputs: string[] = [];
+  const globalHook = (globalThis as typeof globalThis & GlobalInputHook).__lollySetInput;
+  for (const [id, raw] of Object.entries(args.inputs)) {
+    if (!active.model().some((item) => item.id === id)) {
+      ignoredInputs.push(id);
+      continue;
+    }
+    if (typeof active.setInput === 'function') {
+      await active.setInput(id, raw as InputValue);
+    } else if (typeof globalHook === 'function') {
+      globalHook(id, raw as InputValue);
+    } else {
+      throw new Error('This mounted tool does not accept live input updates.');
+    }
+    current();
+    updatedIds.push(id);
+  }
+  const nextModel = active.model();
+  const appliedInputs: Record<string, unknown> = {};
+  for (const id of updatedIds) {
+    const found = nextModel.find((item) => item.id === id);
+    if (found) appliedInputs[id] = found.type === 'file' ? { selected: !!found.value } : found.value;
+  }
+  const values = Object.fromEntries(
+    nextModel.map((item) => [item.id, item.type === 'file' ? { selected: !!item.value } : item.value]),
+  );
+  const notices = active.notices?.() ?? {};
+  return {
+    ok: true,
+    toolId: active.tool.manifest.id,
+    name: active.tool.manifest.name,
+    inPlace: true,
+    appliedInputs,
+    ignoredInputs,
+    values,
+    notices,
+  };
+}
+
+interface NavigatorWithGpu {
+  readonly gpu?: { requestAdapter?: () => Promise<unknown> };
+}
+
+function hasWebGpu(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return Boolean((navigator as Navigator & NavigatorWithGpu).gpu);
+}
+
+/** 2c. `lolly_read_ai_capabilities`: report zero-byte OS/browser AI, WebGPU, policy and local utility permissions. */
+export async function executeReadAiCapabilities(host: HostV1, current: () => void): Promise<unknown> {
+  await probeTauriOsAiCapabilities().catch(() => null);
+  current();
+  const osAi = detectOsAiCapabilities();
+  const webgpu = hasWebGpu();
+  const wasm = typeof WebAssembly !== 'undefined';
+  const policy = Object.fromEntries(AI_CAPABILITIES.map((cap) => [cap, aiAllowed(cap)]));
+  const [rewordReady, aiDetectReady] = await Promise.all([
+    aiAllowed('reword') ? rewordStatus().then((s) => s === 'ready').catch(() => false) : Promise.resolve(false),
+    aiAllowed('ai-detect') ? aiDetectStatus().then((s) => s === 'ready').catch(() => false) : Promise.resolve(false),
+  ]);
+  current();
+  const builtInActive = osAi.platform !== 'none'
+    && (osAi.reword || osAi.summarize || osAi.routeIntent || osAi.matte || osAi.ocr);
+  const utilities = {
+    ocr: {
+      permitted: aiAllowed('ocr'),
+      builtInFastPath: osAi.ocr && aiAllowed('ocr'),
+      downloadablePackAvailable: aiAllowed('ocr') && Boolean(host.ocr?.isAvailable?.() ?? wasm),
+    },
+    reword: {
+      permitted: aiAllowed('reword'),
+      builtInFastPath: osAi.reword && aiAllowed('reword'),
+      downloadedModelReady: rewordReady,
+      deterministicFallback: true,
+    },
+    synopsis: {
+      permitted: aiAllowed('reword'),
+      builtInFastPath: osAi.summarize && aiAllowed('reword'),
+      downloadedModelReady: rewordReady,
+    },
+    'detect-ai': {
+      permitted: true,
+      modelPermitted: aiAllowed('ai-detect'),
+      downloadedModelReady: aiDetectReady,
+      deterministicSignals: true,
+    },
+    matte: {
+      permitted: aiAllowed('matte'),
+      builtInFastPath: osAi.matte && aiAllowed('matte'),
+      downloadablePackAvailable: aiAllowed('matte') && Boolean(host.matte?.isAvailable?.() ?? wasm),
+    },
+  };
+  const permittedUtilities = (Object.entries(utilities) as Array<[string, { permitted: boolean }]>)
+    .filter(([, info]) => info.permitted)
+    .map(([id]) => id);
+  return {
+    ok: true,
+    onDevice: true,
+    webgpu,
+    wasm,
+    builtInAi: {
+      platform: osAi.platform,
+      available: builtInActive,
+      downloadBytes: 0,
+      capabilities: {
+        reword: osAi.reword,
+        summarize: osAi.summarize,
+        routeIntent: osAi.routeIntent,
+        matte: osAi.matte,
+        ocr: osAi.ocr,
+      },
+    },
+    policy,
+    utilities,
+    permittedUtilities,
+  };
+}
+
 /** 3. `lolly_render_tool`: headlessly mount, render and export a catalog tool on-device. */
 export async function executeRenderTool(host: HostV1, args: Record<string, unknown>, current: () => void): Promise<unknown> {
   const toolId = String(args.toolId ?? '');
@@ -312,6 +455,7 @@ export async function executeRenderTool(host: HostV1, args: Record<string, unkno
     height,
     unit,
   });
+  const { renderRowToBlob } = await import('../pro/render-export.ts');
   const rendered = await renderRowToBlob(
     { toolId: manifest.id, values: built.appliedInputs },
     host,
@@ -364,7 +508,7 @@ async function decodeImageSourceToFrame(
     } else if (!scopeArg || scopeArg === 'catalog') {
       allowed = await siteCatalogAssets(host);
     } else {
-      throw new Error('Asset OCR supports uploads or catalog asset ids, or a base64 data:image/... URL.');
+      throw new Error('On-device image utilities support uploads or catalog asset ids, or a base64 data:image/... URL.');
     }
     const found = allowed.find((ref) => ref.id === imageArg);
     if (!found) throw new Error('This image asset is unavailable in the requested scope.');
@@ -372,6 +516,14 @@ async function decodeImageSourceToFrame(
     bytes = await host.assets.bytes(found.id);
   }
   if (typeof createImageBitmap !== 'function') {
+    try {
+      const deep = readDeepPng(bytes);
+      if (deep) {
+        return { bytes, frame: { width: deep.width, height: deep.height, data: toU8Srgb(deep) } };
+      }
+    } catch {
+      // Fall back to raw bytes when PNG parsing is inapplicable.
+    }
     return { bytes, frame: { width: 0, height: 0, data: new Uint8ClampedArray(0) } };
   }
   const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
@@ -486,13 +638,55 @@ export async function executeRunUtility(host: HostV1, args: Record<string, unkno
     };
   }
 
-  throw new Error('Choose ocr, reword, synopsis or detect-ai for input.utility.');
+  if (utility === 'matte') {
+    const image = typeof args.image === 'string' ? args.image : '';
+    if (!image.trim()) throw new Error('input.image is required for matte.');
+    assertAiAllowed('matte');
+    const decoded = await decodeImageSourceToFrame(host, image, args.scope);
+    if (decoded.frame.width < 1 || decoded.frame.height < 1) {
+      throw new Error('On-device background cutout is unavailable for this image in the current environment.');
+    }
+    const fast = await tryOsFastMatteFrame(decoded.frame, { deterministic });
+    let cutout: MatteFrame;
+    let provider: 'os-native' | 'local-onnx';
+    if (fast) {
+      cutout = fast;
+      provider = 'os-native';
+    } else if (host.matte) {
+      cutout = await host.matte.run(decoded.frame);
+      provider = 'local-onnx';
+    } else {
+      const { runMatte } = await import('./matter.ts');
+      cutout = await runMatte(decoded.frame, {}, { checkAbort() {} });
+      provider = 'local-onnx';
+    }
+    const pngBytes = packPng(cutout.data, { width: cutout.width, height: cutout.height, channels: 4, depth: 8 });
+    if (pngBytes.byteLength > MAX_RENDER_TEXT_BYTES) {
+      throw new Error('The cutout PNG exceeds the 2 MB inline site-tool response budget. Try a smaller image.');
+    }
+    current();
+    return {
+      ok: true,
+      utility: 'matte',
+      onDevice: true,
+      provider,
+      width: cutout.width,
+      height: cutout.height,
+      mimeType: 'image/png',
+      byteLength: pngBytes.byteLength,
+      dataUrl: `data:image/png;base64,${bytesToBase64(pngBytes)}`,
+    };
+  }
+
+  throw new Error('Choose ocr, reword, synopsis, detect-ai or matte for input.utility.');
 }
 
 export const SITE_ACTION_TOOL_NAMES: ReadonlySet<string> = new Set([
   'lolly_resolve_intent',
   'lolly_open_tool',
+  'lolly_set_tool_inputs',
   'lolly_render_tool',
+  'lolly_read_ai_capabilities',
   'lolly_run_utility',
 ]);
 
@@ -505,7 +699,9 @@ export async function executeSiteActionTool(
   switch (name) {
     case 'lolly_resolve_intent': return executeResolveIntent(host, args, current);
     case 'lolly_open_tool': return executeOpenTool(args, current);
+    case 'lolly_set_tool_inputs': return executeSetToolInputs(args, current);
     case 'lolly_render_tool': return executeRenderTool(host, args, current);
+    case 'lolly_read_ai_capabilities': return executeReadAiCapabilities(host, current);
     case 'lolly_run_utility': return executeRunUtility(host, args, current);
     default: throw new Error('Unknown Lolly site action tool.');
   }

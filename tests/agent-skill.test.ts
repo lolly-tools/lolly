@@ -21,9 +21,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseUrlState, RESERVED } from '../engine/src/url-mode.ts';
 import { TOOL_DEFS } from '../services/mcp/src/tools.ts';
@@ -56,6 +56,81 @@ test('the Claude plugin carries the release number and the open endpoint', () =>
   // The list of plugins is its own repository (lolly-tools/claude-plugins), so that
   // adding the marketplace never clones this one.
   assert.ok(!existsSync(resolve(ROOT, '.claude-plugin/marketplace.json')), 'the marketplace file lives in lolly-tools/claude-plugins');
+});
+
+function walkRel(dir: string, base = dir): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const abs = join(dir, entry);
+    if (statSync(abs).isDirectory()) out.push(...walkRel(abs, base));
+    else out.push(relative(base, abs).split('\\').join('/'));
+  }
+  return out.sort();
+}
+
+test('the Gemini, Codex and Copilot integrations carry the release number, endpoints and full mirrored skill', () => {
+  const readJson = (p: string): Record<string, unknown> => JSON.parse(readFileSync(resolve(ROOT, p), 'utf-8')) as Record<string, unknown>;
+  const release = readJson('services/mcp/package.json').version;
+  assert.equal(typeof release, 'string');
+
+  const expectedSkillFiles = walkRel(resolve(ROOT, 'skills/lolly')).filter((rel) => !rel.startsWith('evals/'));
+  assert.ok(expectedSkillFiles.includes('SKILL.md'));
+  assert.ok(expectedSkillFiles.includes('reference/surfaces.md'));
+
+  for (const target of ['claude', 'gemini', 'codex', 'copilot']) {
+    const targetSkillDir = resolve(ROOT, 'integrations', target, 'lolly', 'skills', 'lolly');
+    assert.ok(existsSync(targetSkillDir), `integrations/${target}/lolly/skills/lolly must exist`);
+    const actualFiles = walkRel(targetSkillDir);
+    assert.deepEqual(actualFiles, expectedSkillFiles, `integrations/${target}/lolly/skills/lolly file set must match skills/lolly without evals`);
+    for (const rel of expectedSkillFiles) {
+      assert.equal(
+        readFileSync(resolve(targetSkillDir, rel), 'utf-8'),
+        readFileSync(resolve(ROOT, 'skills/lolly', rel), 'utf-8'),
+        `integrations/${target}/lolly/skills/lolly/${rel} must match skills/lolly/${rel}`,
+      );
+    }
+  }
+
+  // Gemini CLI extension
+  const gemini = readJson('integrations/gemini/lolly/gemini-extension.json');
+  assert.equal(gemini.name, 'lolly');
+  assert.equal(gemini.version, release);
+  assert.equal(gemini.contextFileName, 'GEMINI.md');
+  const geminiMcp = (gemini.mcpServers as Record<string, { httpUrl?: string }>).lolly;
+  assert.equal(geminiMcp?.httpUrl, 'https://lolly.tools/api/mcp');
+  const geminiMd = readFileSync(resolve(ROOT, 'integrations/gemini/lolly/GEMINI.md'), 'utf-8');
+  assert.ok(geminiMd.includes('skills/lolly/SKILL.md'));
+  assert.ok(geminiMd.includes('https://lolly.tools/api/mcp/agents'));
+  assert.ok(existsSync(resolve(ROOT, 'integrations/gemini/lolly/README.md')));
+
+  // OpenAI Codex CLI integration
+  const codex = readJson('integrations/codex/lolly/plugin.json');
+  assert.equal(codex.name, 'lolly');
+  assert.equal(codex.version, release);
+  const codexMcp = codex.mcpServers as Record<string, { url?: string }>;
+  assert.equal(codexMcp.lolly?.url, 'https://lolly.tools/api/mcp');
+  assert.equal(codexMcp.lolly_agents?.url, 'https://lolly.tools/api/mcp/agents');
+  const codexToml = readFileSync(resolve(ROOT, 'integrations/codex/lolly/codex-config.toml'), 'utf-8');
+  assert.match(codexToml, /\[mcp_servers\.lolly\]/);
+  assert.ok(codexToml.includes('url = "https://lolly.tools/api/mcp"'));
+  assert.ok(codexToml.includes('https://lolly.tools/api/mcp/agents'));
+  const codexAgentsMd = readFileSync(resolve(ROOT, 'integrations/codex/lolly/AGENTS.md'), 'utf-8');
+  assert.ok(codexAgentsMd.includes('skills/lolly/SKILL.md'));
+  assert.ok(existsSync(resolve(ROOT, 'integrations/codex/lolly/README.md')));
+
+  // GitHub Copilot, VS Code and Cursor drop-in pack
+  const copilot = readJson('integrations/copilot/lolly/manifest.json');
+  assert.equal(copilot.name, 'lolly');
+  assert.equal(copilot.version, release);
+  const vscodeMcp = readJson('integrations/copilot/lolly/.vscode/mcp.json') as { servers?: Record<string, { type?: string; url?: string }> };
+  assert.equal(vscodeMcp.servers?.lolly?.type, 'http');
+  assert.equal(vscodeMcp.servers?.lolly?.url, 'https://lolly.tools/api/mcp');
+  const cursorMcp = readJson('integrations/copilot/lolly/.cursor/mcp.json') as { mcpServers?: Record<string, { url?: string }> };
+  assert.equal(cursorMcp.mcpServers?.lolly?.url, 'https://lolly.tools/api/mcp');
+  const copilotMd = readFileSync(resolve(ROOT, 'integrations/copilot/lolly/.github/copilot-instructions.md'), 'utf-8');
+  assert.ok(copilotMd.includes('.github/skills/lolly/SKILL.md'));
+  assert.ok(copilotMd.includes('https://lolly.tools/api/mcp/agents'));
+  assert.ok(existsSync(resolve(ROOT, 'integrations/copilot/lolly/README.md')));
 });
 
 test('surfaces.md names every MCP tool the server registers', () => {

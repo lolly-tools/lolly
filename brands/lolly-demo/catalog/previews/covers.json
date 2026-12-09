@@ -9,7 +9,7 @@
  },
  "covers": {
   "design": {
-   "version": "1.52.3",
+   "version": "1.53.1",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/design.light.webp"
@@ -42,7 +42,7 @@
    }
   },
   "chart": {
-   "version": "1.31.0",
+   "version": "1.31.1",
    "light": {
     "templateId": "brand-bars",
     "file": "/catalog/previews/covers/chart.light.svg"
@@ -74,8 +74,30 @@
     "file": "/catalog/previews/covers/qr-code.dark.svg"
    }
   },
+  "card-deck": {
+   "version": "1.0.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card-deck.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card-deck.dark.webp"
+   }
+  },
+  "card": {
+   "version": "1.0.1",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/card.dark.svg"
+   }
+  },
   "quote-card": {
-   "version": "1.1.0",
+   "version": "1.2.0",
    "light": {
     "templateId": "speaker",
     "file": "/catalog/previews/covers/quote-card.light.webp"
@@ -97,36 +119,18 @@
    }
   },
   "wayfinding-signage": {
-   "version": "1.3.0",
+   "version": "1.6.0",
    "light": {
+    "templateId": "brand-starter",
     "file": "/catalog/previews/covers/wayfinding-signage.light.svg"
    },
    "dark": {
+    "templateId": "brand-starter",
     "file": "/catalog/previews/covers/wayfinding-signage.dark.svg"
    }
   },
-  "timezone": {
-   "version": "1.3.1",
-   "light": {
-    "templateId": "around-the-world",
-    "file": "/catalog/previews/covers/timezone.light.webp"
-   },
-   "dark": {
-    "templateId": "around-the-world",
-    "file": "/catalog/previews/covers/timezone.dark.webp"
-   }
-  },
-  "synth": {
-   "version": "0.2.4",
-   "light": {
-    "file": "/catalog/previews/covers/synth.light.webp"
-   },
-   "dark": {
-    "file": "/catalog/previews/covers/synth.dark.webp"
-   }
-  },
   "street-map": {
-   "version": "0.5.4",
+   "version": "0.5.5",
    "light": {
     "templateId": "city-poster",
     "file": "/catalog/previews/covers/street-map.light.webp"
@@ -137,7 +141,7 @@
    }
   },
   "stationery": {
-   "version": "1.1.0",
+   "version": "1.2.0",
    "light": {
     "templateId": "card-card-back",
     "file": "/catalog/previews/covers/stationery.light.svg"
@@ -148,7 +152,7 @@
    }
   },
   "signature": {
-   "version": "1.0.1",
+   "version": "1.0.2",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/signature.light.svg"
@@ -161,11 +165,9 @@
   "record": {
    "version": "1.5.0",
    "light": {
-    "templateId": "landscape-intro",
     "file": "/catalog/previews/covers/record.light.webp"
    },
    "dark": {
-    "templateId": "landscape-intro",
     "file": "/catalog/previews/covers/record.dark.webp"
    }
   },
@@ -173,15 +175,15 @@
    "version": "2.1.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/print-sheet.light.webp"
+    "file": "/catalog/previews/covers/print-sheet.light.svg"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/print-sheet.dark.webp"
+    "file": "/catalog/previews/covers/print-sheet.dark.svg"
    }
   },
   "multi-page-pdf": {
-   "version": "1.2.1",
+   "version": "1.3.0",
    "light": {
     "templateId": "annual-report",
     "file": "/catalog/previews/covers/multi-page-pdf.light.webp"
@@ -203,7 +205,7 @@
    }
   },
   "logo-wall": {
-   "version": "1.9.0",
+   "version": "1.12.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/logo-wall.light.svg"
@@ -211,17 +213,6 @@
    "dark": {
     "templateId": "brand-starter-dark",
     "file": "/catalog/previews/covers/logo-wall.dark.svg"
-   }
-  },
-  "link-card": {
-   "version": "1.1.0",
-   "light": {
-    "templateId": "og",
-    "file": "/catalog/previews/covers/link-card.light.webp"
-   },
-   "dark": {
-    "templateId": "og",
-    "file": "/catalog/previews/covers/link-card.dark.webp"
    }
   },
   "icon": {
@@ -283,22 +274,22 @@
    "version": "1.2.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/finish-preview.light.webp"
+    "file": "/catalog/previews/covers/finish-preview.light.svg"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/finish-preview.dark.webp"
+    "file": "/catalog/previews/covers/finish-preview.dark.svg"
    }
   },
   "doc-studio": {
-   "version": "1.4.0",
+   "version": "1.5.0",
    "light": {
     "templateId": "field-report",
-    "file": "/catalog/previews/covers/doc-studio.light.webp"
+    "file": "/catalog/previews/covers/doc-studio.light.svg"
    },
    "dark": {
     "templateId": "field-report",
-    "file": "/catalog/previews/covers/doc-studio.dark.webp"
+    "file": "/catalog/previews/covers/doc-studio.dark.svg"
    }
   },
   "diagram-builder": {
@@ -326,11 +317,11 @@
   "certificate": {
    "version": "1.2.2",
    "light": {
-    "templateId": "award-team-of-the-year",
+    "templateId": "award",
     "file": "/catalog/previews/covers/certificate.light.svg"
    },
    "dark": {
-    "templateId": "award-team-of-the-year",
+    "templateId": "award",
     "file": "/catalog/previews/covers/certificate.dark.svg"
    }
   },

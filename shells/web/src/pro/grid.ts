@@ -11,7 +11,7 @@
  * (narrow by default) and the user widens them by dragging header edges. Row
  * heights and column widths persist in state and are re-applied here on render.
  */
-import { cellInput, isCellEditable } from './model.ts';
+import { cellInput, isCellEditable, missingRowField, rowFieldRequired } from './model.ts';
 import { controlHtml } from './controls.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { colorFieldHtml } from '../components/color-field.ts';
@@ -153,28 +153,6 @@ function exportHeaderCell(col: ExportCol, widths: Record<string, number> | undef
   </th>`;
 }
 
-/** Bottom bar (always shown): add-row buttons at the left - anchored where you'd
- * use them - then the "hide all" control + restorable column tags, and the
- * queued-renders count pushed to the right.
- * @param {Array}  visible  currently-shown data columns
- * @param {Array}  hidden   collapsed data columns (shown as restore tags)
- * @param {number} queued   rows with a template chosen (the render count) */
-// + Row / +5 / Fill last - rendered directly after the </table> (see
-// renderGridHtml), not in the columns bar, so they can be positioned/styled
-// independently. "Fill last" copies the last template-filled row into every
-// empty row; it's disabled when there's no source row or nothing empty to fill.
-function addRowsHtml(rows: GridRow[]): string {
-  const hasSource = rows.some(r => r.toolId);
-  const hasEmpty = rows.some(r => !r.toolId);
-  const fillDisabled = !(hasSource && hasEmpty);
-  return `<div class="pro-addrow">
-    <button type="button" class="btn btn--sm" data-add-rows="1" title="Add one row (⌘/Ctrl+Enter)">${t('Add row')}</button>
-    <button type="button" class="btn btn--sm" data-add-rows="10" title="Add ten rows">${t('+10 rows')}</button>
-    <button type="button" class="btn btn--sm pro-fill-last" data-fill-last${fillDisabled ? ' disabled' : ''}
-      title="Copy the last row that has a template into every empty row below">${t('Fill empty rows')}</button>
-  </div>`;
-}
-
 function columnsBarHtml(visible: Column[], hidden: Column[], queued: number, collapsedExport: ExportCol[] = []): string {
   // "Hide all columns" + "Show all" controls.
   const hideAll = visible.length
@@ -213,6 +191,13 @@ function dataCell(col: Column, row: GridRow, ctx: GridCtx): string {
       title="This template has no “${esc(col.label)}” field"></td>`;
   }
 
+  const required = rowFieldRequired(row.toolId, input);
+  const missing = required && missingRowField(row, input);
+  const hintId = `batch-required-${esc(row.uid)}-${esc(col.key)}`;
+  const notice = required ? ` aria-describedby="${hintId}" aria-invalid="${missing}"` : '';
+  const hint = required
+    ? `<small class="pro-required-note" id="${hintId}"${missing ? '' : ' hidden'}>${esc(input.type === 'url' ? t('Enter a URL') : t('Required'))}</small>`
+    : '';
   // Blocks (repeating field groups) are a 2-D value; render a trigger cell that
   // shows a summary and opens the modal editor (wired in index.js). The structured
   // array lives in row.values and round-trips through CSV/paste/render unchanged.
@@ -227,7 +212,7 @@ function dataCell(col: Column, row: GridRow, ctx: GridCtx): string {
     const summary = n ? `${n} row${n === 1 ? '' : 's'}${preview ? ' · ' + preview : ''}` : 'Add…';
     return `<td class="pro-cell pro-cell--blocks" data-col="${esc(col.key)}" data-row="${esc(row.uid)}">
       <button type="button" class="pro-control pro-blocks-trigger${n ? '' : ' is-empty'}" data-blocks-trigger data-row="${esc(row.uid)}" data-col="${esc(col.key)}"
-        title="Edit “${esc(col.label)}” - ${n} item${n === 1 ? '' : 's'}">${esc(summary)}</button>
+        ${notice} title="Edit “${esc(col.label)}” - ${n} item${n === 1 ? '' : 's'}">${esc(summary)}</button>${hint}
     </td>`;
   }
 
@@ -241,7 +226,7 @@ function dataCell(col: Column, row: GridRow, ctx: GridCtx): string {
         colorFieldHtml(`${row.uid}~${col.key}`, value, { float: true, swatchesOnly: input.swatchesOnly === true })
       }</td>`;
     }
-    const hooks = `data-cell data-row="${esc(row.uid)}" data-col="${esc(col.key)}"`;
+    const hooks = `data-cell data-row="${esc(row.uid)}" data-col="${esc(col.key)}"${notice}`;
     // A token-linked value shows its resolved scalar; the cell carries the link (pro/token-links.ts).
     const link = isTokenValue(value) ? aliasPath(value.ref) ?? value.ref : null;
     const textPreview = !link && typeof value === 'string' && value.length > 0 ? value : '';
@@ -255,7 +240,7 @@ function dataCell(col: Column, row: GridRow, ctx: GridCtx): string {
     // (pro.css strips border/background so the cell's own lines are the grid).
     return `<td ${cellAttrs} data-col="${esc(col.key)}" data-row="${esc(row.uid)}">${
       controlHtml(input, value as import('./controls.ts').ControlSpec['default'], hooks, { label: link ? tRaw('{name}, linked to design token {path}', { name: col.label, path: link }) : col.label, boxed: false })
-    }</td>`;
+    }${hint}</td>`;
   }
 
   // Present but not inline-editable (blocks / unknown / asset without a picker):
@@ -294,7 +279,7 @@ export function bodyRow(row: GridRow, columns: Column[], ctx: GridCtx, index = 0
   // Eye = open the single-tool view for this row with its inputs pre-filled.
   const eyeBtn = tool
     ? `<button type="button" class="pro-eye" data-preview-row="${uid}" tabindex="-1"
-        title="Preview “${esc(tool.name)}” with this row's inputs" aria-label="Preview in tool">${EYE_SVG}</button>`
+        title="Preview “${esc(tool.name)}” with this row's inputs (Alt+P)" aria-label="Preview in tool" aria-keyshortcuts="Alt+P">${EYE_SVG}</button>`
     : '';
 
   // The template "control" is a trigger that opens a search popover (built in
@@ -410,9 +395,6 @@ export function renderGridHtml(state: GridState, columns: Column[], ctx: GridCtx
 
   const body = `<tbody>${state.rows.map((r, index) => bodyRow(r, columns, ctx, ctx.sourceIndices?.[index] ?? ((ctx.rowOffset ?? 0) + index))).join('')}</tbody>`;
 
-  const emptyHint = !state.rows.some(row => row.toolId) && (ctx.unfilteredTotal ?? ctx.totalRows ?? state.rows.length) <= 1
-    ? `<div class="pro-empty-hint"><span class="pro-empty-hint-icon">${icon('table')}</span><div><strong>${t('Start with a template or a CSV')}</strong><p>${t('Choose a template in the first row, then duplicate it or paste data from your spreadsheet. Select rows to edit or export them together.')}</p></div></div>`
-    : '';
   const total = ctx.totalRows ?? state.rows.length;
   const unfilteredTotal = ctx.unfilteredTotal ?? total;
   const pageSize = ctx.pageSize ?? 50;
@@ -428,5 +410,7 @@ export function renderGridHtml(state: GridState, columns: Column[], ctx: GridCtx
   const pagination = `<div class="pro-grid-footer"><span>${total ? tRaw('Rows {from} to {to} of {total}', { from: (ctx.rowOffset ?? 0) + 1, to: (ctx.rowOffset ?? 0) + state.rows.length, total }) : t('No rows')}</span><div class="pro-pagination"${!showPageSize && pages === 1 ? ' hidden' : ''}>${pageSizeHtml}${pageNavHtml}</div></div>`;
 
   const queued = state.rows.filter(r => r.toolId).length;
-  return `<div class="pro-grid-scroll"><table class="pro-grid" style="min-width:${330 + EXPORT_COLS.filter(c => !collapsed.has(c.key)).reduce((width, c) => width + (widths[c.key] ?? COL_DEFAULTS[c.key] ?? DEFAULT_COL_W), 0) + columns.reduce((width, c) => width + (widths[c.key] ?? 150), 0)}px" role="grid" aria-label="${t('Batch rows')}" aria-multiselectable="true" aria-rowcount="${total + 1}">${head}${body}</table>${addRowsHtml(state.rows)}</div>${pagination}${columnsBarHtml(columns, hidden, queued, collapsedExport)}${emptyHint}`;
+  const pasteHint = !queued && unfilteredTotal === 1 && state.rows.length === 1
+    ? `<p class="pro-paste-hint">${t('After choosing a template, paste cells from your spreadsheet to add versions.')}</p>` : '';
+  return `<div class="pro-grid-scroll"><table class="pro-grid" style="min-width:${330 + EXPORT_COLS.filter(c => !collapsed.has(c.key)).reduce((width, c) => width + (widths[c.key] ?? COL_DEFAULTS[c.key] ?? DEFAULT_COL_W), 0) + columns.reduce((width, c) => width + (widths[c.key] ?? 150), 0)}px" role="grid" aria-label="${t('Batch rows')}" aria-multiselectable="true" aria-rowcount="${total + 1}">${head}${body}</table>${pasteHint}<button type="button" class="btn btn--sm pro-fill-last" data-fill-last hidden>${t('Fill empty rows')}</button></div>${pagination}${columnsBarHtml(columns, hidden, queued, collapsedExport)}`;
 }

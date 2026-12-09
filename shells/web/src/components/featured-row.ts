@@ -45,7 +45,8 @@ import { playSfx } from '../lib/sfx.ts';
 import { dragTravel, type DragTravel } from '../lib/pointer-wrap.ts';
 import { currentTheme } from '../theme.ts';
 import { icon } from '../lib/icons.ts';
-import { tRaw } from '../i18n.ts';
+import { twoToneSvgPlaceholder } from '../lib/utility-icons.ts';
+import { t, tRaw } from '../i18n.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
 export interface FeaturedVariant {
@@ -192,7 +193,8 @@ function tileMarkup(entry: FeaturedEntry, eager = false, menu = false): string {
   // variant decodes (so a missing or slow image is never a blank/broken box), and it's
   // hidden the instant art is ready (`.ftile.has-art` - a transparent preview would
   // otherwise let the icon show through behind it). '' when the tool has no icon.
-  const iconFill = entry.icon ? `<span class="ftile-iconfill" aria-hidden="true">${entry.icon}</span>` : '';
+  const placeholderSvg = twoToneSvgPlaceholder(entry.icon);
+  const iconFill = placeholderSvg ? `<span class="ftile-iconfill" aria-hidden="true">${placeholderSvg}</span>` : '';
   // Icon-HERO tile: no preview and no example looks means the icon isn't a
   // loading fallback here - it IS the artwork for the tile's whole life (the
   // utility entries, favourited view cards). ftile--icon styles it substantial
@@ -287,7 +289,7 @@ export function mountFeaturedRow(
       <div class="featured-viewport" tabindex="0" aria-label="${escape(opts.ariaLabel || opts.label || 'Featured tools')}">
         <ul class="featured-track">${entries.map((e, i) => tileMarkup(e, i === initialIndex, tileMenu)).join('')}</ul>
       </div>
-      <button type="button" class="featured-go"><span class="featured-go-label">${escape(tRaw('Open {name}', { name: entries[initialIndex]?.name ?? '' }))}</span>${ARROW}</button>
+      <button type="button" class="featured-go" aria-label="${escape(tRaw('Open {name}', { name: entries[initialIndex]?.name ?? '' }))}"><span class="featured-go-label">${escape(t('Open'))}</span>${ARROW}</button>
       <p class="visually-hidden featured-status" aria-live="polite" aria-atomic="true"></p>
       <div class="featured-grip" aria-hidden="true"><span class="featured-grip-bar"></span></div>
     </section>`;
@@ -712,8 +714,8 @@ export function mountFeaturedRow(
         flow = mountCoverflow(viewport, track, { initialIndex, onChange(index) {
           selectedIndex = index;
           if (flickIndex !== index) { if (flickIndex !== -1) flick(); flickIndex = index; }
-          const label = section.querySelector('.featured-go-label');
-          if (label) label.textContent = tRaw('Open {name}', { name: entries[index]?.name ?? '' });
+          const go = section.querySelector<HTMLButtonElement>('.featured-go');
+          if (go) go.setAttribute('aria-label', tRaw('Open {name}', { name: entries[index]?.name ?? '' }));
         } });
         cfMotion.reset(viewport.scrollLeft);
       }

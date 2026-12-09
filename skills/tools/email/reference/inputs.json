@@ -90,7 +90,7 @@
     "id": "preheader",
     "label": "Preheader",
     "type": "text",
-    "default": "Monthly highlights and notes from Lolly Demo.",
+    "default": "Monthly highlights and studio notes.",
     "maxLength": 200,
     "showIf": {
       "kind": [
@@ -129,7 +129,7 @@
       "rows": [
         [
           "Autumn studio notes",
-          "Behind the scenes with the Lolly Demo design team.",
+          "Behind the scenes with the design systems team.",
           "https://example.com/stories/autumn",
           "",
           ""
@@ -166,7 +166,7 @@
       ],
       "rows": [
         [
-          "Lolly Demo",
+          "Studio",
           "Everyday Roast Beans 1 kg",
           "$18.00",
           "$1.80 per 100 g",
@@ -176,7 +176,7 @@
           ""
         ],
         [
-          "Lolly Demo",
+          "Studio",
           "Stoneware Mug Pair",
           "$24.00",
           "$12.00 each",

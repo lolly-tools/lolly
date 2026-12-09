@@ -12028,5 +12028,8 @@
   "Save to Projects": "Зберегти в Проєктах",
   "Save to Projects…": "Зберегти в Проєктах…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Групове редагування працює з {min}–{max} збереженими сеансами. У Проєктах натисніть і утримуйте сеанс для вибору, торкніться інших сеансів і виберіть «Редагувати разом».",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Групове редагування працює з {min}–{max} збереженими сеансами - отримано {count}. У Проєктах виберіть сеанси (Cmd/Ctrl-клік) і натисніть «Редагувати разом»."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Групове редагування працює з {min}–{max} збереженими сеансами - отримано {count}. У Проєктах виберіть сеанси (Cmd/Ctrl-клік) і натисніть «Редагувати разом».",
+  "Additional options": "Додаткові параметри",
+  "Turned off in Additional options: {names}": "Вимкнено в Додаткових параметрах: {names}",
+  "your additional options": "ваші додаткові параметри"
 }

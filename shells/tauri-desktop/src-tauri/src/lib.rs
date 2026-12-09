@@ -20,6 +20,7 @@ mod native_transport;
 mod native_view_tabs;
 mod nearby;
 mod oauth;
+mod os_ai;
 mod presentation_windows;
 #[cfg(feature = "presentation-probe")]
 mod presentation_probe;
@@ -187,6 +188,12 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             reword::reword_generate,
             // "Clear all my data" removes the staged model folder (and only that).
             reword::reword_clear,
+            os_ai::os_ai_capabilities,
+            os_ai::os_ai_reword,
+            os_ai::os_ai_summarize,
+            os_ai::os_ai_route_intent,
+            os_ai::os_ai_ocr,
+            os_ai::os_ai_matte,
             // CORS-free remote-instance/provider transport. Unlike the former
             // raw HTTP plugin, this command pins public DNS answers, enforces
             // HTTPS, bounds bytes/headers and rechecks every redirect.

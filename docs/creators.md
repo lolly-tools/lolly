@@ -67,9 +67,10 @@ Record a clean take with a count-in and a level meter, or put yourself in front 
 <!--i:eti-users-->
 ## Collaborate
 
-Two people on two devices edit one design live, with no account and no server in the middle.
+Two people on two devices edit one design live, with no account and no server in the middle, or invite an AI assistant to draft and revise alongside you.
 
 - **[Working together](/info/collaborate.html)** - private collabs between devices, and work collabs through your organisation's Lolly Work.
+- **[Collaborating with agents](/info/collaborating-with-agents.html)** - use models and assistants you already own on your phone, browser, laptop or Lolly Work workspace while Lolly holds your design system steady.
 - **[Using Lolly](/info/using.html#sharing-your-work)** - a share link that carries the whole state, or one `.lolly` file.
 - **[Use Lolly at your organisation](/info/organisation.html)** - sign-in, team projects and managed settings, when your organisation runs Lolly Work.
 

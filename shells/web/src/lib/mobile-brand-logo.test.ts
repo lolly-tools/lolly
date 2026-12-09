@@ -158,3 +158,150 @@ test('mountMobileBrandLogo updates on design-system change and omits slot when n
   assert.equal(topbar.querySelector('.mobile-brand-logo'), null);
   stop();
 });
+
+function installScrollBackdropHarness(dom: JSDOM, initialColor: string) {
+  const doc = dom.window.document;
+  const surface = doc.createElement('div');
+  surface.style.backgroundColor = initialColor;
+  doc.body.append(surface);
+
+  const logoRect: DOMRect = {
+    x: 16, y: 12, left: 16, top: 12, width: 120, height: 30, right: 136, bottom: 42,
+    toJSON() { return {}; },
+  };
+
+  let rafQueue: FrameRequestCallback[] = [];
+  let nextId = 1;
+  Object.defineProperty(dom.window, 'requestAnimationFrame', {
+    configurable: true,
+    value: (cb: FrameRequestCallback): number => {
+      rafQueue.push(cb);
+      return nextId++;
+    },
+  });
+  Object.defineProperty(dom.window, 'cancelAnimationFrame', {
+    configurable: true,
+    value: () => { rafQueue = []; },
+  });
+
+  let hitCalls = 0;
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: () => {
+      hitCalls += 1;
+      const topbar = doc.querySelector('.gallery-topbar');
+      return topbar ? [topbar, surface, doc.body, doc.documentElement] : [surface, doc.body, doc.documentElement];
+    },
+  });
+
+  const flushFrame = (): void => {
+    const pending = rafQueue;
+    rafQueue = [];
+    for (const cb of pending) cb(16);
+  };
+
+  const attachLogoRect = (): void => {
+    const baseImg = doc.querySelector<HTMLElement>('.mobile-brand-logo-img--base');
+    const slot = doc.querySelector<HTMLElement>('.mobile-brand-logo');
+    if (baseImg) baseImg.getBoundingClientRect = () => logoRect;
+    if (slot) slot.getBoundingClientRect = () => logoRect;
+  };
+
+  return {
+    setBackdrop(color: string) {
+      surface.style.backgroundColor = color;
+      attachLogoRect();
+      doc.dispatchEvent(new dom.window.Event('scroll'));
+      flushFrame();
+    },
+    attachLogoRect,
+    flushFrame,
+    getHitCalls: () => hitCalls,
+  };
+}
+
+test('dual-asset brand crossfades between light and dark marks on scroll with hysteresis', async () => {
+  const { dom, topbar } = topbarDom('light');
+  const harness = installScrollBackdropHarness(dom, '#ffffff');
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: DEMO_URLS }));
+  await settle();
+  harness.attachLogoRect();
+  harness.flushFrame();
+
+  const slot = topbar.querySelector<HTMLElement>('.mobile-brand-logo')!;
+  const baseImg = slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--base')!;
+  const contrastImg = slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--contrast')!;
+  assert.equal(baseImg.getAttribute('src'), DEMO_URLS['lolly/logo/horizontal']);
+  assert.equal(contrastImg.getAttribute('src'), DEMO_URLS['lolly/logo/horizontal-reverse']);
+  assert.equal(slot.dataset.backdropLook, 'light');
+  assert.equal(slot.classList.contains('is-contrast-swapped'), false);
+  assert.equal(slot.classList.contains('is-smart-inverted'), false);
+
+  // Scroll a dark card (#111827) beneath the floating logo -> crossfade to reverse mark.
+  harness.setBackdrop('#111827');
+  assert.equal(slot.dataset.backdropLook, 'dark');
+  assert.equal(slot.classList.contains('is-contrast-swapped'), true);
+  assert.equal(slot.classList.contains('is-smart-inverted'), false);
+
+  // Mid-tone grey inside [0.42, 0.58] (sRGB #bcbcbc -> L ~ 0.50) keeps dark without flicker.
+  harness.setBackdrop('#bcbcbc');
+  assert.equal(slot.dataset.backdropLook, 'dark');
+  assert.equal(slot.classList.contains('is-contrast-swapped'), true);
+
+  // Scroll back over a white card (#ffffff) -> crossfade back to light-surface mark.
+  harness.setBackdrop('#ffffff');
+  assert.equal(slot.dataset.backdropLook, 'light');
+  assert.equal(slot.classList.contains('is-contrast-swapped'), false);
+
+  // Brand theme starts at 'brand' on dark brand ground, swaps to 'light' over white cards.
+  dom.window.document.documentElement.dataset.theme = 'brand';
+  harness.setBackdrop('#033633');
+  await settle();
+  harness.setBackdrop('#033633');
+  assert.equal(slot.dataset.backdropLook, 'brand');
+  assert.equal(slot.classList.contains('is-contrast-swapped'), false);
+  harness.setBackdrop('#ffffff');
+  assert.equal(slot.dataset.backdropLook, 'light');
+  assert.equal(slot.classList.contains('is-contrast-swapped'), true);
+
+  stop();
+});
+
+test('single-asset brand falls back to .is-smart-inverted CSS filter and cleans up listeners on detach', async () => {
+  const { dom, topbar } = topbarDom('light');
+  const harness = installScrollBackdropHarness(dom, '#ffffff');
+  // Brand only supplies one horizontal logo file (no distinct reverse asset).
+  const singleUrls: Record<string, string> = {
+    'lolly/logo/horizontal': '/catalog/assets/user/single-wordmark.svg',
+    'lolly/logo/horizontal-reverse': '/catalog/assets/user/single-wordmark.svg',
+  };
+  mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: singleUrls }));
+  await settle();
+  harness.attachLogoRect();
+  harness.flushFrame();
+
+  const slot = topbar.querySelector<HTMLElement>('.mobile-brand-logo')!;
+  assert.equal(slot.querySelector('.mobile-brand-logo-img--contrast'), null, 'single-mark brand omits duplicate contrast img');
+  assert.equal(slot.dataset.backdropLook, 'light');
+  assert.equal(slot.classList.contains('is-smart-inverted'), false);
+
+  // Scroll dark content underneath -> smart CSS invert engages.
+  harness.setBackdrop('#111827');
+  assert.equal(slot.dataset.backdropLook, 'dark');
+  assert.equal(slot.classList.contains('is-smart-inverted'), true);
+  assert.equal(slot.classList.contains('is-contrast-swapped'), false);
+
+  // Scroll light content underneath -> smart CSS invert disengages.
+  harness.setBackdrop('#ffffff');
+  assert.equal(slot.dataset.backdropLook, 'light');
+  assert.equal(slot.classList.contains('is-smart-inverted'), false);
+
+  // Detach topbar (simulating SPA view swap) -> scroll/nav auto-cleans listeners without further sampling.
+  topbar.remove();
+  dom.window.dispatchEvent(new dom.window.Event('hashchange'));
+  await settle();
+  const hitsBefore = harness.getHitCalls();
+  dom.window.document.dispatchEvent(new dom.window.Event('scroll'));
+  harness.flushFrame();
+  assert.equal(harness.getHitCalls(), hitsBefore, 'detached topbar removes scroll listener');
+});

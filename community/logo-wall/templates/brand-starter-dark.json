@@ -68,7 +68,7 @@
       }
     ],
     "columns": 3,
-    "background": "transparent",
+    "transparentBg": true,
     "padding": 96,
     "gap": 72,
     "gapY": 96,

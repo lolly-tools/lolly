@@ -227,6 +227,7 @@
   background: hsl(var(--primary));
   border-radius: var(--radius);
 }
+.history-fab-count[hidden] { display: none; }
 
 /* ── Language switcher - a regular icon FAB, matching .filter-fab/.history-fab's
    box chrome exactly (bordered, backdrop-blurred, primary-colour) even though

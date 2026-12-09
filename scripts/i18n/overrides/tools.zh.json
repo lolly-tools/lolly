@@ -17,8 +17,6 @@
   "frame::name": "相框",
   "signature::name": "签名",
   "signature::description": "用手指、触控笔或鼠标签名，即可获得透明背景下干净清晰的签名 - SVG 或 PNG 格式，无需扫描仪，也无需给一张纸拍照。",
-  "spatial-photo::name": "空间照片",
-  "spatial-photo::description": "导入一张照片，让镜头在其中移动：设备会读取照片的景深，让一张平面照片变成一个具有真实视差、氛围和对焦效果的场景。",
   "stationery::name": "办公文具",
   "synth::name": "合成器",
   "icon::description": "Favicon 与应用图标生成工具 - 可生成多尺寸 .ico、PNG 和 SVG 文件，或将整套应用图标打包成一个 zip。",

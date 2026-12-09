@@ -101,6 +101,8 @@ const DOCUMENT_ONLY = new Set(['document', 'layerIds', 'theme']);
 
 export const MEASURE_TEXT_TOOL_DEF = {
   name: 'lolly_measure_text',
+  title: 'Measure Design text',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     'Measure a plain Design text layer before drawing it: the line breaks with each line\'s width and a nearEdge flag, the line box, ' +
     'height and the scrollHeight the canvas reports, and with a height whether the box clips the text (the mounted audit\'s rule). ' +

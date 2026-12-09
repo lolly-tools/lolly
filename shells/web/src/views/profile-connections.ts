@@ -343,7 +343,7 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, on
   // the user made rather than a missing feature.
   const switchedOff = CONNECTOR_FLAGS.filter((f) => !connectorEnabled(f.connector!));
   const offNote = switchedOff.length
-    ? `<p class="pconn-note">${t('Turned off in Feature flags: {names}', { names: switchedOff.map((f) => t(f.label)).join(', ') })}</p>`
+    ? `<p class="pconn-note">${t('Turned off in Additional options: {names}', { names: switchedOff.map((f) => t(f.label)).join(', ') })}</p>`
     : '';
   const notHere = isTauriMobileShell()
     ? [...BROWSER_SIGN_IN_KINDS].filter((k) => connectorEnabled(k) && !mobileSignInReady(k) && !conns.has(k)).map(kindLabel)

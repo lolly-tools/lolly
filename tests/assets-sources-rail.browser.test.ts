@@ -19,6 +19,7 @@ test('the Sources rail resizes from its grip, keeps the width and leaves the lis
   const box = (selector: string) => page.locator(selector).first().evaluate(element => { const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height }; });
   const railWidth = async () => Math.round((await box('.asset-sources')).width);
   const grip = page.getByRole('separator', { name: 'Resize the Sources panel' });
+  await page.route('**/api/v1/catalog/sources', route => route.fulfill({ json: { sources: [{ id: 'dam', label: 'Campaign library', status: 'current', count: 12 }], scope: 'fixture', canManage: false } }));
   try {
     await page.goto(`${origin}/#/a`, { waitUntil: 'domcontentloaded' });
     await page.locator('.asset-sources [role=tree]').waitFor({ state: 'visible' });
@@ -62,10 +63,13 @@ test('the Sources rail resizes from its grip, keeps the width and leaves the lis
     assert.equal(await railWidth(), 480, 'a wider window gives the wanted width back');
 
     // A closed rail takes its grip with it and leaves no gap.
+    if (await page.locator('.cat-viewopts').isHidden()) await page.locator('.cat-viewopts-btn').click();
     await page.locator('[data-browse-sources]').click();
     assert.equal(await page.locator('.asset-sources-column').isVisible(), false);
     assert.equal(Math.round((await box('.catalog-body')).left), Math.round((await box('.catalog-workspace')).left));
+    if (await page.locator('.cat-viewopts').isHidden()) await page.locator('.cat-viewopts-btn').click();
     await page.locator('[data-browse-sources]').click();
+    if (await page.locator('.cat-viewopts').isVisible()) await page.locator('.cat-viewopts-btn').click();
     await grip.waitFor({ state: 'visible' });
 
     // On a phone the rail stacks above the listing and has no grip.

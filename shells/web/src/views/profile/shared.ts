@@ -8,7 +8,7 @@
  */
 import type { AssetRef, AssetsAPI, HostV1, Profile, ProfileAPI } from '@lolly-tools/core/host-v1';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
-import { isTauriShell } from '../../lib/instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from '../../lib/instance-choice.ts';
 import { t } from '../../i18n.ts';
 import type { ModalHandle } from '../../components/modal.ts';
 import { showImportDialog as showSharedImportDialog, type ImportDialogOpts } from '../../components/import-dialog.ts';
@@ -186,11 +186,10 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
   { id: 'trusted-sites-section', icon: 'shieldCheck', label: 'Trusted sites', keywords: 'trusted sites domains allow block web pages iframe embed sandbox fetch inline network privacy organisation policy' },
   { id: 'renders-section', icon: 'image', label: 'Your renders', keywords: 'renders downloads library save copy export tag auto-save' },
   { id: 'storage-section', icon: 'package', label: 'Storage', keywords: 'storage data space sessions images clear export delete' },
-  { id: 'offline-section', icon: 'download', label: 'Available offline', keywords: 'offline download pwa install cache' },
+  { id: 'offline-section', icon: 'download', label: 'Available offline', keywords: 'offline download pwa install cache built-in device ai npu 0 mb apple intelligence aicore webgpu' },
   // The rail and search omit this alongside its form outside Tauri.
   { id: 'hotfolder-section', icon: 'download', label: 'Hot folder', keywords: 'hot folder watch auto import ingest desktop drop directory' },
-  { id: 'activity-section', icon: 'history', label: 'Your activity', keywords: 'activity usage metrics stats history recent' },
-  { id: 'feature-flags-section', icon: 'flask', label: 'Feature flags', keywords: 'features experimental beta jelly neurospicy flags toggles' },
+  { id: 'feature-flags-section', icon: 'sliders', label: 'Additional options', keywords: 'additional options features preferences jelly neurospicy toggles' },
   // A member of an instance finds "Sign out", who is signed in and the Inbox in this card,
   // so searching for those words opens the card.
   { id: 'instance-section', icon: 'globe', label: 'Lolly instance', keywords: 'instance server source tools catalogue connect disconnect sign out log out logout account switch signed in workspace inbox messages notifications' },
@@ -198,8 +197,9 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
 
 /** Match navigation and search to the sections available in this shell. */
 export function visibleProfileSections(hasWorkspace = false): ReadonlyArray<ProfileNavSection> {
+  const ios = isIosAppStoreShell();
   return NAV_SECTIONS
-    .filter(s => s.id !== 'hotfolder-section' || isTauriShell())
+    .filter(s => (s.id !== 'hotfolder-section' || (isTauriShell() && !ios)) && (s.id !== 'instance-section' || !ios))
     .map(s => (hasWorkspace && s.id === 'instance-section' ? { ...s, label: 'Workspace' } : s));
 }
 

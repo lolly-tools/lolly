@@ -18,10 +18,13 @@ import {
   resolveActiveNavigationScope,
   resolveFocusFrameElement,
   resolveFocusFrameRadius,
+  resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
   resolveOverlayHost,
   stepLockedControl,
+  triggerContextOrViewOptions,
+  triggerQuickSelect,
 } from './gamepad-focus.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -140,7 +143,7 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     assert.deepEqual(targets, ['tab-tools', 'tab-util', 'g1-name', 'g2-name']);
 
     const fromG1 = collectSpatialTargets(doc, doc.getElementById('g1-name')).map(el => el.id);
-    assert.deepEqual(fromG1, ['tab-tools', 'tab-util', 'g1-check', 'g1-name', 'g2-name']);
+    assert.deepEqual(fromG1, ['tab-tools', 'tab-util', 'g1-name', 'g2-name']);
 
     doc.documentElement.dataset.nativeViewTabs = 'mac';
     const nativeTargets = collectSpatialTargets(doc, null).map(el => el.id);
@@ -580,5 +583,198 @@ describe('gamepad-focus spatial scoring & card framing', () => {
     );
     assert.equal(pressedDown.dpad, 'down');
     assert.equal(pressedDown.lx, 0.8);
+  });
+
+  it('Y-button opens View Options across Assets/Projects/Tools and opens card context menu on Tools/Utilities tiles', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" class="filter-fab cat-viewopts-btn" id="vo-btn">View options</button>
+      <button type="button" id="outside-btn">Outside</button>
+      <article class="gtile" id="gcard">
+        <a class="gtile-name" id="glink" href="#/tool/qr-code">QR Code</a>
+        <a class="gtile-tpl" id="gtpl" href="#/tool/qr-code?template=">4 templates</a>
+      </article>
+      <div class="cat-tile" id="ccard">
+        <button type="button" class="tile-menu-btn cat-tile-menu" id="cmenu">Actions</button>
+        <button type="button" class="cat-tile-open" id="copen">Open</button>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    for (const id of ['vo-btn', 'outside-btn', 'gcard', 'glink', 'gtpl', 'ccard', 'cmenu', 'copen']) {
+      mockRect(doc.getElementById(id)!, 40, 80, 200, 140);
+    }
+
+    let voClicks = 0;
+    doc.getElementById('vo-btn')!.addEventListener('click', () => { voClicks++; });
+    doc.getElementById('outside-btn')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'view-options');
+    assert.equal(voClicks, 1, 'pressing Y outside cards opens View Options via .filter-fab');
+
+    let tplClicks = 0;
+    doc.getElementById('gtpl')!.addEventListener('click', (e) => { e.preventDefault(); tplClicks++; });
+    let ctxEvent: MouseEvent | null = null;
+    doc.getElementById('gcard')!.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      ctxEvent = e;
+    });
+    doc.getElementById('glink')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-contextmenu');
+    assert.equal(tplClicks, 0, 'pressing Y on a gallery card never hijacks .gtile-tpl');
+    assert.ok(ctxEvent, 'dispatches contextmenu event on the gallery card');
+    assert.equal((ctxEvent as MouseEvent).clientX, 140);
+    assert.equal((ctxEvent as MouseEvent).clientY, 150);
+
+    let menuClicks = 0;
+    doc.getElementById('cmenu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('copen')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a card with .tile-menu-btn triggers its menu button');
+  });
+
+  it('reaches roving-tabindex Projects session tiles, skips circle select on D-pad, and quick-selects via R3', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <div class="projects-grid">
+        <div class="folder-tile folder-tile--folder" id="proj-folder" data-ref="f1" data-kind="folder">
+          <button type="button" class="tile-check" id="f1-check" data-select="f1" tabindex="0">Check</button>
+          <a class="tile-primary" id="f1-prim" href="#/p/f1" tabindex="0">Campaigns</a>
+          <button type="button" class="tile-menu-btn" id="f1-menu" data-menu="f1" tabindex="0">Menu</button>
+        </div>
+        <div class="folder-tile" id="proj-sess-1" data-ref="poster:1" data-kind="session">
+          <button type="button" class="tile-check" id="s1-check" data-select="poster:1" tabindex="-1">Check</button>
+          <a class="tile-primary" id="s1-prim" href="#/tool/poster?slot=poster:1" tabindex="-1">Spring Poster</a>
+          <button type="button" class="tile-menu-btn" id="s1-menu" data-menu="poster:1" tabindex="-1">Menu</button>
+        </div>
+        <div class="folder-tile" id="proj-sess-2" data-ref="qr-code:2" data-kind="session">
+          <button type="button" class="tile-check" id="s2-check" data-select="qr-code:2" tabindex="-1">Check</button>
+          <a class="tile-primary" id="s2-prim" href="#/tool/qr-code?slot=qr-code:2" tabindex="-1">Event QR</a>
+          <button type="button" class="tile-menu-btn" id="s2-menu" data-menu="qr-code:2" tabindex="-1">Menu</button>
+        </div>
+      </div>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('proj-folder')!, 20, 100, 180, 180);
+    mockRect(doc.getElementById('f1-prim')!, 20, 100, 180, 180);
+    mockRect(doc.getElementById('f1-check')!, 26, 106, 24, 24);
+    mockRect(doc.getElementById('f1-menu')!, 170, 106, 24, 24);
+
+    mockRect(doc.getElementById('proj-sess-1')!, 220, 100, 180, 180);
+    mockRect(doc.getElementById('s1-prim')!, 220, 100, 180, 180);
+    mockRect(doc.getElementById('s1-check')!, 226, 106, 24, 24);
+    mockRect(doc.getElementById('s1-menu')!, 370, 106, 24, 24);
+
+    mockRect(doc.getElementById('proj-sess-2')!, 420, 100, 180, 180);
+    mockRect(doc.getElementById('s2-prim')!, 420, 100, 180, 180);
+    mockRect(doc.getElementById('s2-check')!, 426, 106, 24, 24);
+    mockRect(doc.getElementById('s2-menu')!, 570, 106, 24, 24);
+
+    // Every Projects folder and individual session tile is reachable even with roving tabindex="-1",
+    // while .tile-check and .tile-menu-btn are skipped even on the currently focused card.
+    const targets = collectSpatialTargets(doc, doc.getElementById('f1-prim')).map(el => el.id);
+    assert.deepEqual(targets, ['f1-prim', 's1-prim', 's2-prim']);
+
+    let selectedClicks = 0;
+    doc.getElementById('s1-check')!.addEventListener('click', () => { selectedClicks++; });
+    doc.getElementById('s1-prim')!.focus();
+    assert.equal(triggerQuickSelect(doc, win), true);
+    assert.equal(selectedClicks, 1, 'R3 quick-select toggles .tile-check on the focused Projects session tile');
+  });
+
+  it('frames Templates chooser cards cleanly, skips .tmpl-chooser-tile-menu on D-pad, and opens it on Y', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <dialog open class="modal-overlay tmpl-chooser-dialog" id="tmpl-dlg">
+        <div class="tmpl-chooser-panel">
+          <div class="tmpl-chooser-body">
+            <div class="tmpl-chooser-grid">
+              <div class="tmpl-chooser-tile" id="tmpl-blank" data-template-id="__blank__" data-menu-ref="start:blank" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-blank-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Blank canvas</span>
+              </div>
+              <div class="tmpl-chooser-tile" id="tmpl-speaker" data-template-id="speaker-quote" data-menu-ref="tmpl:design:speaker-quote" role="button" tabindex="0">
+                <button type="button" class="tmpl-chooser-tile-menu" id="tmpl-speaker-menu" data-tile-menu aria-label="More options">...</button>
+                <span class="tmpl-chooser-tile-name">Speaker quote</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    mockRect(doc.getElementById('tmpl-dlg')!, 0, 0, 1200, 800);
+    mockRect(doc.getElementById('tmpl-blank')!, 80, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-blank-menu')!, 264, 148, 28, 28);
+    mockRect(doc.getElementById('tmpl-speaker')!, 320, 140, 220, 260);
+    mockRect(doc.getElementById('tmpl-speaker-menu')!, 504, 148, 28, 28);
+
+    const targets = collectSpatialTargets(doc, doc.getElementById('tmpl-speaker')).map(el => el.id);
+    assert.deepEqual(targets, ['tmpl-blank', 'tmpl-speaker'], 'D-pad skips .tmpl-chooser-tile-menu buttons');
+
+    let menuClicks = 0;
+    doc.getElementById('tmpl-speaker-menu')!.addEventListener('click', () => { menuClicks++; });
+    doc.getElementById('tmpl-speaker')!.focus();
+    assert.equal(triggerContextOrViewOptions(doc, win), 'card-action');
+    assert.equal(menuClicks, 1, 'pressing Y on a focused template card opens its 3-dots menu');
+  });
+
+  it('resolves custom tooltips for icon-only buttons on game controller focus while keeping self-labelled buttons and cards quiet', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" class="history-fab" id="hist-btn" title="Saved sessions" aria-label="Saved sessions (4)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+        <span class="history-fab-count">4</span>
+      </button>
+      <button type="button" class="filter-fab" id="opts-btn" aria-label="View options">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/></svg>
+      </button>
+      <button type="button" class="modal-close" id="close-btn" aria-label="Close">×</button>
+      <button type="button" class="btn" id="mobile-collapsed-btn" title="Download SVG">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/></svg>
+        <span class="cat-btn-label" style="display:none">Download SVG</span>
+      </button>
+      <button type="button" class="btn" id="labelled-btn" title="Save your project">Save</button>
+      <article class="gtile" id="tool-card">
+        <a class="gtile-name" id="tool-link" href="#/tool/qr-code" aria-label="QR Code">QR Code</a>
+      </article>
+    </body></html>`);
+    const doc = dom.window.document;
+    const win: Window = Reflect.get(dom, 'window');
+
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('hist-btn')!, doc.getElementById('hist-btn')!, win),
+      'Saved sessions',
+      'icon button with numeric count badge resolves its tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('opts-btn')!, doc.getElementById('opts-btn')!, win),
+      'View options',
+      'icon-only button resolves aria-label tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('close-btn')!, doc.getElementById('close-btn')!, win),
+      'Close',
+      'symbol-only × close button resolves Close tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(
+        doc.getElementById('mobile-collapsed-btn')!,
+        doc.getElementById('mobile-collapsed-btn')!,
+        win,
+      ),
+      'Download SVG',
+      'button whose text span is hidden via display:none resolves its icon tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('labelled-btn')!, doc.getElementById('labelled-btn')!, win),
+      null,
+      'button with visible word label does not duplicate a tooltip',
+    );
+    assert.equal(
+      resolveGamepadIconButtonTip(doc.getElementById('tool-link')!, doc.getElementById('tool-card')!, win),
+      null,
+      'composite browse cards do not show redundant icon tooltips',
+    );
   });
 });

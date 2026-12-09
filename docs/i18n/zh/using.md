@@ -227,7 +227,6 @@ Assets 的 **Swatches** 面板顯示品牌的色彩：品牌色、你新增的�
 
 - <!--i:star--> **將常用工具加入最愛。** 在卡片上按右鍵並選擇 **Add to favourites**。工具就會以大圖塊顯示在格線上方的橫列中。[你的最愛](/info/favourites.html)介紹這個橫列。
 - <!--i:eyeoff--> **隱藏從不使用的工具。** 在卡片上按右鍵，或選取多張卡片，再選擇 **Hide tool**。工具會從格線和格線內的輸入搜尋結果中消失。工具離開格線後，在格線中輸入文字也不再會找到它。末端的灰色 **Show hidden tools (N)** 圖塊可再次顯示隱藏的工具，卡片呈暗淡狀態，各自的選單中都有 **Unhide tool**。隱藏只會改變你的格線，工具仍可透過連結或書籤開啟。
-- <!--i:clock--> **優先顯示你的工具。** 當你在三個不同工具中儲存作品後，格線上方會出現 **Yours** 選項晶片列，優先列出你的最愛與最近使用的工具。
 - <!--i:sliders--> **依喜好安排版面。** **View options** 可設定版面（**Grid**、**Card** 或 **List**）、卡片大小與密度、排序方式，以及類別篩選器。
 
 ![Tools 格線末端顯示出隱藏的工具：暗淡的 Wordmark 卡片旁，是讓它重新顯示的灰色圖塊，目前標示為 Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)

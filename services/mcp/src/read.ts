@@ -183,6 +183,8 @@ function peekBytes(value: unknown): Uint8Array {
 
 export const READ_TOOL_DEF = {
   name: 'lolly_read',
+  title: 'Read deck inventory',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     `Read what a deck says (a .pptx, a PDF or a Photoshop .psd, ${FILE_SIZE_NOTE}; up to 100 slides or pages per call on a hosted server), slide by slide, as a content inventory: ` +
     'text frames in reading order with role (title, subtitle, body, label, caption) and runs, speaker notes with paragraphs and line breaks kept apart, ' +

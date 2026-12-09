@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -564,14 +556,6 @@
     {
       "id": "snippet::name",
       "text": "স্নিপেট"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "স্প্যাশিয়াল ফটো"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "একটি ছবি দিন এবং তার ভেতর দিয়ে ক্যামেরা ঘোরান: গভীরতা আপনার ডিভাইসে পড়া হয়, তাই একটি সমতল ছবি বাস্তব প্যারালাক্স, বায়ুমণ্ডল ও ফোকাসসহ একটি দৃশ্যে পরিণত হয়।"
     },
     {
       "id": "stationery::name",

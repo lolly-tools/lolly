@@ -191,3 +191,147 @@ test('no argument is changed', () => {
   rebase(base, current, next);
   assert.deepEqual([base, current, next], copies);
 });
+
+const lGroup = (id: string, name: string, items: string[], updatedAt = 't0'): Rec => ({
+  id, name, items, createdAt: 't0', updatedAt,
+});
+
+test('toolLauncher: local move into group A and remote rename of group B plus new item Y both hold without duplicate refs', () => {
+  const base = {
+    toolLauncher: {
+      order: [{ kind: 'item', ref: 'x' }, { kind: 'group', id: 'gA' }, { kind: 'group', id: 'gB' }],
+      groups: [lGroup('gA', 'Group A', ['a1', 'a2']), lGroup('gB', 'Group B', ['b1', 'b2'])],
+    },
+  };
+  const current = {
+    toolLauncher: {
+      order: [
+        { kind: 'item', ref: 'x' },
+        { kind: 'group', id: 'gA' },
+        { kind: 'group', id: 'gB' },
+        { kind: 'item', ref: 'y' },
+      ],
+      groups: [lGroup('gA', 'Group A', ['a1', 'a2']), lGroup('gB', 'Inspectors', ['b1', 'b2'], 't1')],
+    },
+  };
+  const next = {
+    toolLauncher: {
+      order: [{ kind: 'group', id: 'gA' }, { kind: 'group', id: 'gB' }],
+      groups: [lGroup('gA', 'Group A', ['a1', 'a2', 'x'], 't2'), lGroup('gB', 'Group B', ['b1', 'b2'])],
+    },
+  };
+  const merged = rebase(base, current, next).toolLauncher as { order: Rec[]; groups: Rec[] };
+  assert.deepEqual(merged.order, [
+    { kind: 'group', id: 'gA' },
+    { kind: 'group', id: 'gB' },
+    { kind: 'item', ref: 'y' },
+  ]);
+  assert.deepEqual(
+    merged.groups.map((g) => [g.id, g.name, g.items]),
+    [
+      ['gA', 'Group A', ['a1', 'a2', 'x']],
+      ['gB', 'Inspectors', ['b1', 'b2']],
+    ],
+  );
+});
+
+test('toolLauncher and utilityLauncher: single-membership wins across conflicting moves, stale group copies, and dissolved groups', () => {
+  // Case 1: remote moved item 'm' from g1 to g2; local only renamed g1 from its stale copy.
+  const base1 = {
+    utilityLauncher: {
+      order: [{ kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }],
+      groups: [
+        lGroup('g1', 'Old Name', ['m', 'k1', 'k2']),
+        lGroup('g2', 'Target', ['t1', 't2']),
+      ],
+    },
+  };
+  const current1 = {
+    utilityLauncher: {
+      order: [{ kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }],
+      groups: [
+        lGroup('g1', 'Old Name', ['k1', 'k2'], 't1'),
+        lGroup('g2', 'Target', ['t1', 't2', 'm'], 't1'),
+      ],
+    },
+  };
+  const next1 = {
+    utilityLauncher: {
+      order: [{ kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }],
+      groups: [
+        lGroup('g1', 'Renamed', ['m', 'k1', 'k2'], 't2'),
+        lGroup('g2', 'Target', ['t1', 't2']),
+      ],
+    },
+  };
+  const out1 = rebase(base1, current1, next1).utilityLauncher as { groups: Rec[] };
+  assert.deepEqual(
+    out1.groups.map((g) => [g.id, g.name, g.items]),
+    [
+      ['g1', 'Renamed', ['k1', 'k2']],
+      ['g2', 'Target', ['t1', 't2', 'm']],
+    ],
+  );
+
+  // Case 2: both sides move loose item 'r' into different groups -> writer ('next') wins.
+  const base2 = {
+    toolLauncher: {
+      order: [{ kind: 'item', ref: 'r' }, { kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }],
+      groups: [lGroup('g1', 'One', ['a', 'b']), lGroup('g2', 'Two', ['c', 'd'])],
+    },
+  };
+  const current2 = {
+    toolLauncher: {
+      order: [{ kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }],
+      groups: [lGroup('g1', 'One', ['a', 'b', 'r'], 't1'), lGroup('g2', 'Two', ['c', 'd'])],
+    },
+  };
+  const next2 = {
+    toolLauncher: {
+      order: [{ kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }],
+      groups: [lGroup('g1', 'One', ['a', 'b']), lGroup('g2', 'Two', ['c', 'd', 'r'], 't2')],
+    },
+  };
+  const out2 = rebase(base2, current2, next2).toolLauncher as { order: Rec[]; groups: Rec[] };
+  assert.deepEqual(out2.order, [{ kind: 'group', id: 'g1' }, { kind: 'group', id: 'g2' }]);
+  assert.deepEqual(out2.groups.map((g) => [g.id, g.items]), [['g1', ['a', 'b']], ['g2', ['c', 'd', 'r']]]);
+
+  // Case 3: concurrent moves out of a 3-item group leave 1 item -> group auto-dissolves to top-level.
+  const base3 = {
+    toolLauncher: {
+      order: [{ kind: 'group', id: 'gSrc' }, { kind: 'group', id: 'gA' }, { kind: 'group', id: 'gB' }],
+      groups: [
+        lGroup('gSrc', 'Source', ['x', 'y', 'z']),
+        lGroup('gA', 'A', ['a1', 'a2']),
+        lGroup('gB', 'B', ['b1', 'b2']),
+      ],
+    },
+  };
+  const current3 = {
+    toolLauncher: {
+      order: [{ kind: 'group', id: 'gSrc' }, { kind: 'group', id: 'gA' }, { kind: 'group', id: 'gB' }],
+      groups: [
+        lGroup('gSrc', 'Source', ['y', 'z'], 't1'),
+        lGroup('gA', 'A', ['a1', 'a2', 'x'], 't1'),
+        lGroup('gB', 'B', ['b1', 'b2']),
+      ],
+    },
+  };
+  const next3 = {
+    toolLauncher: {
+      order: [{ kind: 'group', id: 'gSrc' }, { kind: 'group', id: 'gA' }, { kind: 'group', id: 'gB' }],
+      groups: [
+        lGroup('gSrc', 'Source', ['x', 'z'], 't2'),
+        lGroup('gA', 'A', ['a1', 'a2']),
+        lGroup('gB', 'B', ['b1', 'b2', 'y'], 't2'),
+      ],
+    },
+  };
+  const out3 = rebase(base3, current3, next3).toolLauncher as { order: Rec[]; groups: Rec[] };
+  assert.deepEqual(out3.order, [
+    { kind: 'item', ref: 'z' },
+    { kind: 'group', id: 'gA' },
+    { kind: 'group', id: 'gB' },
+  ]);
+  assert.deepEqual(out3.groups.map((g) => [g.id, g.items]), [['gA', ['a1', 'a2', 'x']], ['gB', ['b1', 'b2', 'y']]]);
+});

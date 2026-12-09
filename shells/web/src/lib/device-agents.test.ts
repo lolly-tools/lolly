@@ -12,8 +12,10 @@ import { JSDOM } from 'jsdom';
 import { aiPolicy, AiPolicyError } from './ai-policy.ts';
 import type { LiveEditor } from './live-agent.ts';
 import {
-  AGENT_EDIT_SCHEMA, AgentAnswerError, agentEditsFromOutput, allowEngine, buildAgentPrompt, compactRows, detectDeviceAgents,
-  engineAllowed, forgetEngines, parseDetected, runDeviceAgent, type DeviceAgent,
+  AGENT_EDIT_SCHEMA, AgentAnswerError, agentEditsFromOutput, allowEngine, buildAgentPrompt, choosePreferredAgent,
+  clearPreferredDeviceAgent, compactRows, detectDeviceAgents, engineAllowed, forgetEngines, groupRunnableAgents,
+  parseDetected, PREFERRED_AGENT_KEY, preferredDeviceAgent, preferredModelForAgent, runDeviceAgent,
+  setPreferredDeviceAgent, type DeviceAgent,
 } from './device-agents.ts';
 
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/' });
@@ -265,4 +267,59 @@ test('the CLI\'s failures and bad answers are reported, never applied', async ()
   assert.equal(editor.commits.length, 0);
   const notRunnable = await runDeviceAgent({ invoke: fakeApp(() => ({})).invoke, agent: { ...CLAUDE, runnable: false }, editor, request: 'x' });
   assert.deepEqual(notRunnable, { status: 'failed', reason: 'not-detected' });
+});
+
+test('local model servers and installed agent CLIs group cleanly and remember preferred choice in localStorage', () => {
+  const ollama: DeviceAgent = {
+    id: 'ollama',
+    kind: 'local-model',
+    label: 'Ollama',
+    path: 'http://127.0.0.1:11434',
+    version: '0.6.1',
+    runnable: true,
+    models: ['qwen2.5-coder:7b', 'llama3.3:8b'],
+  };
+  const lmStudio: DeviceAgent = {
+    id: 'lm-studio-server',
+    kind: 'local-model',
+    label: 'LM Studio',
+    path: 'http://127.0.0.1:1234',
+    version: null,
+    runnable: false,
+    note: 'no-models',
+    models: [],
+  };
+  const codex: DeviceAgent = {
+    id: 'codex',
+    kind: 'cli',
+    label: 'Codex',
+    path: '/usr/local/bin/codex',
+    version: '0.12.0',
+    runnable: true,
+  };
+  const all = [CLAUDE, codex, ollama, lmStudio];
+
+  const grouped = groupRunnableAgents(all);
+  assert.deepEqual(grouped.localModels.map((a) => a.id), ['ollama']);
+  assert.deepEqual(grouped.clis.map((a) => a.id), ['claude', 'codex']);
+
+  assert.equal(preferredDeviceAgent(), null);
+  assert.equal(choosePreferredAgent(all)?.id, 'claude', 'defaults to first runnable agent before a choice is saved');
+  assert.equal(preferredModelForAgent(ollama), 'qwen2.5-coder:7b');
+
+  setPreferredDeviceAgent('ollama', 'llama3.3:8b');
+  assert.deepEqual(preferredDeviceAgent(), { agentId: 'ollama', model: 'llama3.3:8b' });
+  assert.deepEqual(JSON.parse(localStorage.getItem(PREFERRED_AGENT_KEY)!), {
+    agentId: 'ollama',
+    model: 'llama3.3:8b',
+  });
+  assert.equal(choosePreferredAgent(all)?.id, 'ollama', 'restores last-chosen runnable local model server');
+  assert.equal(preferredModelForAgent(ollama), 'llama3.3:8b');
+
+  // If the preferred server is stopped or non-runnable, falls back cleanly to the first runnable entry.
+  setPreferredDeviceAgent('lm-studio-server');
+  assert.equal(choosePreferredAgent(all)?.id, 'claude');
+
+  clearPreferredDeviceAgent();
+  assert.equal(preferredDeviceAgent(), null);
 });

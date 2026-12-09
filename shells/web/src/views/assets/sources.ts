@@ -6,10 +6,24 @@ import { updateRouteParams } from '../../lib/url-state.ts';
 import { t } from '../../i18n.ts';
 import { setActionButtonContent } from '../../components/action-button.ts';
 import { clampWidth, mountSplitter, readStoredWidths, writeStoredWidths } from '../../lib/splitter.ts';
+import { captureNeutralPinned } from '../../lib/capture-neutral.ts';
 import { bindOp, type CatCtx } from './context.ts';
-/** The rail's width is a per-viewer chrome preference, kept in browser storage like the asset inspector's. */
+/** The rail's width and open preference are per-viewer chrome choices, kept in browser storage. */
 export const SOURCES_WIDTH_KEY = 'lolly:asset-sources';
+export const SOURCES_OPEN_KEY = 'lolly:asset-sources-open';
 export const SOURCES_WIDTH = { min: 180, initial: 240, max: 480 } as const;
+
+export function readSourcesOpenPref(): boolean | null {
+  if (captureNeutralPinned()) return null;
+  try {
+    const raw = localStorage.getItem(SOURCES_OPEN_KEY);
+    return raw === '1' ? true : raw === '0' ? false : null;
+  } catch { return null; }
+}
+
+export function writeSourcesOpenPref(open: boolean): void {
+  try { localStorage.setItem(SOURCES_OPEN_KEY, open ? '1' : '0'); } catch { /* storage off */ }
+}
 /** Room the listing keeps beside the rail: 320px plus the 20px workspace gap. asset-source-navigation.css caps the column with the same 340px. */
 export const LISTING_ROOM = 340;
 export function mount(cat: CatCtx): void {
@@ -66,6 +80,7 @@ export function wire(cat: CatCtx): void {
     if (!button) return;
     cat.sourcesToggled = true;
     cat.sourcesOpen = !cat.sourcesOpen;
+    writeSourcesOpenPref(cat.sourcesOpen);
     syncSourcesButtons(cat);
     const rail = cat.viewEl.querySelector<HTMLElement>('.asset-sources');
     if (rail) {
@@ -92,7 +107,7 @@ export async function refresh(cat: CatCtx): Promise<void> {
     const viewedProvider = cat.detailsDialog?.dataset.viewerProvider;
     if (viewedProvider && !current.has(viewedProvider)) cat.sections.closeDetails();
     cat.allAssets = cat.allAssets.filter(a => typeof a.meta?.provider !== 'string' || current.has(a.meta.provider));
-    cat.sources.mount(); cat.sections.renderBody(); syncSourcesButtons(cat);
+    cat.sources.mount(); cat.sections.renderBody(); syncSourcesButtons(cat); cat.tiles?.syncCatalogViewOpts?.();
   } catch { /* Retain the current listing when the instance cannot be reached. */ }
 }
 export const sourcesOps = (cat: CatCtx) => ({ mount: bindOp(cat, mount), wire: bindOp(cat, wire), refresh: bindOp(cat, refresh) });

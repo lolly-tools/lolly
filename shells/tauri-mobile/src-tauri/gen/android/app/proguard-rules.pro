@@ -26,3 +26,6 @@
 -keepclassmembers class tools.lolly.mobile.MainActivity$SurfacesBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
+-keepclassmembers class tools.lolly.mobile.LollyOsAiBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}

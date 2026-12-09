@@ -1,4 +1,5 @@
 import { closeButton } from '../lib/close-button.ts';
+import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { segHtml as panelSegHtml, syncSeg, wireSeg } from '../lib/seg.ts';
 import { webSectionRows } from './design-web-section.ts';
 import { createStrokeRows, STROKE_PLACEMENT_FIELDS } from './design-inspector-stroke.ts';
@@ -583,8 +584,7 @@ function headText(g: Gate, name: string, kind: string): string {
 }
 
 /** `CSS.escape` where the platform has it (jsdom does not), for a manifest field name. */
-const q = (s: unknown): string =>
-  (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(String(s)) : String(s).replace(/["\\]/g, '\\$&');
+const q = (s: unknown): string => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(String(s)) : String(s).replace(/["\\]/g, '\\$&');
 
 function inspectorFocusKey(scroll: HTMLElement, node: Element | null, q: (value: unknown) => string): string | null {
     if (!node || !scroll.contains(node)) return null;
@@ -791,7 +791,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
    * across a selection change, and a commit at blur must land where the user typed.
    */
   let renderedIds: string[] = [];
-  let renderedGuideId: string | null = null;
+  let renderedGuideId: string | null = null, renderedTarget = '', renderedKind = '';
 
   // ── model reads ─────────────────────────────────────────────────────────────
 
@@ -1987,6 +1987,12 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   };
 
   function render(g: Gate): void {
+    const nextTarget = `${g.kind}|${g.ids.join(',')}|${g.kind === 'guide' ? g.guide.id : ''}`;
+    const resetScroll = renderedKind !== g.kind;
+    const sameTarget = renderedTarget === nextTarget;
+    if (resetScroll && renderedKind) scroll.scrollTop = 0;
+    renderedTarget = nextTarget; renderedKind = g.kind;
+    keepRebuildPlace(scroll, { scrollContainer: scroll, resetScroll, anchor: sameTarget }, () => {
     const keep = focusKey(typeof document !== 'undefined' ? document.activeElement : null);
     parkToolPanel();
     tokenDisposers.forEach(dispose => { dispose(); }); tokenDisposers = [];
@@ -1997,17 +2003,11 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     // The number cells go with the markup that held them: their listeners are on nodes
     // this write is about to throw away, and a pending arrow-key commit must not fire
     // from inside the rebuild that replaced its field.
-    for (const h of numMounted) h.destroy();
-    numMounted = [];
-    numSpecs = [];
-    rangeCommitByPair.clear();
+    for (const h of numMounted) h.destroy(); numMounted = []; numSpecs = []; rangeCommitByPair.clear();
     // Same reason for the emoji control: its listeners are on the nodes this write
     // replaces, and it is mounted again below when the Document section is showing.
-    emojiMounted?.destroy();
-    emojiMounted = null;
-    paintHead(g);
-    const noSelection = selection.get().length === 0;
-    tabs.dataset.empty = String(noSelection);
+    emojiMounted?.destroy(); emojiMounted = null; paintHead(g);
+    const noSelection = selection.get().length === 0; tabs.dataset.empty = String(noSelection);
     syncSeg(tabs, documentView || noSelection ? 'canvas' : 'selection');
     // One section. The head is a GRID whose last column is the caret, so a
     // section action (Edit text) goes in the `auto` column before it and the
@@ -2031,7 +2031,6 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
         + `<div class="lp-rows fc-insp-rows" data-rows="${sec}"${deferred ? ' data-deferred' : ''}${openSec ? '' : ' hidden'}>${deferred ? '' : bodyFor(sec, g)}</div>`
         + '</section>';
     };
-
     // Bands, in ladder order, each drawn only when it has a section. A band is
     // not a fold: its label is a rule across the column, so the ladder stays
     // readable with every section under it shut.
@@ -2073,6 +2072,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     // restore is not a navigation: scrolling the column to it would move the rows the
     // pointer is over.
     if (keep) scroll.querySelector<HTMLElement>(keep)?.focus({ preventScroll: true });
+    });
   }
 
   /** Swap every number placeholder for the control the body asked for. */

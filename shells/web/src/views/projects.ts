@@ -61,7 +61,7 @@ import { bulkBarHtml as buildBulkBar, syncBulkBar as syncSharedBulkBar, wireEsca
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
 import { playProjectsAah, cancelArrivalAah } from '../lib/sfx.ts';
 import { mountFeaturedRow } from '../components/featured-row.ts';
-import type { FeaturedEntry, FeaturedRowHandle, FeaturedViewMode } from '../components/featured-row.ts';
+import type { FeaturedEntry, FeaturedRowHandle } from '../components/featured-row.ts';
 import { viewTopbarHtml, mountViewTopbar } from '../components/view-topbar.ts';
 import { projectListHead } from '../components/project-listhead.ts';
 import { projectsTopRight } from './projects-topbar.ts';
@@ -80,7 +80,7 @@ import { announce } from '../a11y.ts';
 import { mountActionToolbar, actionButtonContent } from '../components/action-button.ts';
 import { listCreateBtns as createButtonsHtml, emptyFolderHtml, projectLearningActionsHtml, projectBackgroundMenu } from './projects-create.ts';
 import { applyProjectsLayout, projectLayoutAttrs } from './projects-layout.ts';
-import { FEATURED_VIEW_STORAGE, liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView, resolveProjectsRootFilter, sortProjectFolders, sortProjectSessions, type ProjectsRootKindFilter } from './projects-view-options.ts';
+import { liveAnchor, mountProjectsViewOptions, projectsGridAttrs, projectsViewFromUrl, readProjectsViewPrefs, writeProjectsViewPrefs, readFeaturedView, switchFavouritesView, resolveProjectsRootFilter, sessionSpecInfo, sortProjectFolders, sortProjectSessions, type ProjectsRootKindFilter } from './projects-view-options.ts';
 import type { BodyPopoverHandle } from '../components/body-popover.ts';
 import { shareProjectFavourite, shareProjectSession } from './projects-sharing.ts';
 import { downloadOriginals, downloadProject, type ProjectDownloadHost, type ProjectDownloadView } from './projects-download.ts';
@@ -92,9 +92,9 @@ import { TEMPLATES, templateBulkMenuHtml, templateUseHref, type SessionSaveSourc
 import { chooseAddSeed, templateBulkRows, templatePickerSource, templateSessionSource, templatesCollectionFor, templatesRailChip, templatesRootTile } from './projects-templates-wiring.ts';
 import type { TemplateActionHost } from '../lib/template-actions.ts';
 import { getSessionSource } from '../lib/session-source.ts';
-import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, type TeamProjectsDoor } from './projects-team.ts';
+import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
 import { projectsDropDoor } from './projects-drop.ts';
-import { onTeamMoveClick, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
+import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
 import type { HostV1, Profile, AssetRef } from '@lolly-tools/core/host-v1';
 import type { WebStateAPI } from '../bridge/state.ts';
@@ -585,38 +585,24 @@ export async function mountProjects(
     const trashCount = !trashEntries.length ? t('Empty')
       : trashEntries.length === 1 ? t('1 item') : tRaw('{n} items', { n: trashEntries.length });
     const trashTile = actionTile('trash', TRASH_ICON, t('Trash'), trashCount, { trash: true, openLabel: t('Open Trash'), cols: { kind: t('Trash'), count: trashCount, when: '' } });
-    // The favourites hero is a grid-mode thing: above a table it would push the
-    // rows below the fold for a carousel of two covers (Part C, C2h). Starred
-    // folders still pin first in the sort either way. List mode carries no create
-    // tiles on the grid - the toolbar above it is where its actions are.
-    const list = viewMode === 'list';
-    const rf = resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace: !!getSessionSource(), nothingSaved, hasFolders: topFolders.length > 0, hasLoose: loose.length > 0 });
-    return shell(t('Projects'), 'projects', `
-      ${/* The root toolbar (plans/245): the same create buttons a folder header carries,
-            both view modes. Batch waits for the first project (plans/163 F14). */ ''}
-      <div class="projects-roothead">${listCreateBtns()}${getSessionSource()?.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : ''}${rf.barHtml}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
-      ${rf.showShared ? sharedProjectsHtml() : ''}
-      ${rf.active === 'all' && favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}
-      ${rf.active === 'all' ? invite : rf.emptyHtml}
-      ${rf.showLocalGrid ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
+    const list = viewMode === 'list', hasWorkspace = !!getSessionSource();
+    const rf = resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace, nothingSaved, hasFolders: topFolders.length > 0, hasLoose: loose.length > 0 });
+    const localBody = `${rf.active === 'all' && favourites.size ? `<div class="projects-featured" data-fav-strip></div>` : ''}${rf.active === 'all' ? invite : rf.emptyHtml}${rf.showLocalGrid ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>
         ${listHeadHtml()}
-        ${rf.showFolders ? folderTiles : ''}${/* "My library" names the loose block when folders sit above
-          it (plans/170 keeping-model): the save dialog files here by that name,
-          so the place answers to it. Grid mode only - the list table has its own
-          header row - and pointless when the grid IS only the library. */ ''}
+        ${rf.showFolders ? folderTiles : ''}
         ${rf.active === 'all' && !list && loose.length && topFolders.length ? `<h2 class="projects-sec-label">${t('My library')}</h2>` : ''}
         ${rf.showSessions ? looseTiles : ''}${rf.active === 'all' ? `${blueprintTile()}${templatesRootTile()}${trashTile}` : ''}
-      </div>` : ''}
+      </div>` : ''}`;
+    const mainBody = hasWorkspace && rf.showShared && rf.showLocalGrid
+      ? wrapProjectsSplitHtml(localBody, sharedProjectsHtml())
+      : `${rf.showShared ? sharedProjectsHtml() : ''}${localBody}`;
+    const topTeamCreate = !rf.showShared && getSessionSource()?.write?.projectOptions().canCreate
+      ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(t('New team project'), 'users')}</button>` : '';
+    return shell(t('Projects'), 'projects', `
+      <div class="projects-roothead">${listCreateBtns()}${topTeamCreate}<span class="projects-head-spacer"></span>${nothingSaved ? '' : batchButtonHtml()}</div>
+      ${mainBody}
       ${rf.active === 'all' && recentExports.length ? recentExportsRailHtml(recentExports, recentsCollapsed) : ''}`);
   }
-
-
-
-  // The flat results grid for the ?tools= filter - every saved session belonging to
-  // the named tools, under an explicit status line with its own way out. Mirrors
-  // searchBodyHtml's shape (status + .projects-search-grid) so the two modes read
-  // the same; tiles are the shared sessionTile, so open/select/menu/drag all work
-  // by the existing delegation.
   function toolsBodyHtml(): string {
     const set = new Set(toolsFilter);
     const ms = sortSessions(entries.filter(e => set.has(e.toolId)));
@@ -708,16 +694,6 @@ export async function mountProjects(
     // "Move to" rail. Empty mount now; wire() hydrates it with the shared Featured strip
     // (drift · Cover Flow · mobile grip) once the DOM exists - see mountUncatRibbon().
     const ribbon = isUncat && sessions.length ? `<div class="projects-featured" data-uncat-ribbon></div>` : '';
-    // Preview-strip view switcher, BELOW the ribbon - the SAME `.view-seg` segmented control
-    // the catalog uses for its favourites strip (Gallery drift | Cover Flow), so the two match
-    // instead of this being buried as menu items. Shares the FEATURED_VIEW_STORAGE pref.
-    const stripFview = readFeaturedView();
-    const stripSwitch = isUncat && sessions.length
-      ? `<div class="view-seg projects-featured-switch" role="group" aria-label="${escape(t('Preview strip view mode'))}">
-          <button type="button" class="view-seg-btn" data-fview="gallery" aria-pressed="${stripFview === 'gallery'}">${t('Gallery')}</button>
-          <button type="button" class="view-seg-btn" data-fview="coverflow" aria-pressed="${stripFview === 'coverflow'}">${t('Cover Flow')}</button>
-        </div>`
-      : '';
 
     // No create tiles inside a folder (Andy, 2026-08-22): the New folder / New
     // asset buttons live in the HEADER in both view modes (listCreateBtns below),
@@ -772,7 +748,7 @@ export async function mountProjects(
       ? `<div class="${gridClass}"${projectsGridAttrs()}${projectLayoutAttrs(viewMode)}>${listHeadHtml()}${tiles}</div>`
       : emptyFolderHtml(isUncat);
 
-    return shell(title, 'projects', `${ribbon}${stripSwitch}${rail}${header}${body}`, { inFolder: true });
+    return shell(title, 'projects', `${ribbon}${rail}${header}${body}`, { inFolder: true });
   }
 
   // The flat results grid for the active query - matching folders first, then sessions,
@@ -837,11 +813,12 @@ export async function mountProjects(
     // projects--searching marks the URL-entered results mode (plans/99 section 2a) - it can
     // never flip mid-view from typing, since live keystrokes go to the spotlight
     // overlay and only ?q= at mount (or exitSearch) changes `query`.
+    const hasActiveOpts = sortBy !== 'modified' || sortRev || (folderId == null && !sharedFolder && rootKindFilter !== 'all');
     return `
       <div class="projects${inFolder ? ' projects--folder' : ''}${query ? ' projects--searching' : ''}">
         ${viewTopbarHtml({
           active,
-          right: projectsTopRight(folderId && folderId !== UNCAT && folderId !== TEMPLATES ? folderId : null),
+          right: projectsTopRight(folderId && folderId !== UNCAT && folderId !== TEMPLATES ? folderId : null, hasActiveOpts),
           // No view-specific class on the cluster: the old `.projects-topright` marker
           // this markup used to carry had no CSS rule and no selector anywhere in the
           // repo, so it went out with the hand-rolled copy.
@@ -1012,19 +989,6 @@ export async function mountProjects(
       // is deduped and would never re-mount - same reason the ?q= exit works in place.
       const tclr = t.closest<HTMLElement>('[data-tools-clear]');
       if (tclr) { e.preventDefault(); exitToolsFilter(); return; }
-
-      // Preview-strip view switcher (the .view-seg below the Uncategorised ribbon). Live-
-      // switch the strip via its handle (no full re-render) and persist the shared pref so the
-      // choice carries to the gallery hero + next mount - matching the catalog's switch.
-      const fviewBtn = t.closest<HTMLElement>('[data-fview]');
-      if (fviewBtn) {
-        const mode = fviewBtn.dataset.fview as FeaturedViewMode;
-        try { localStorage.setItem(FEATURED_VIEW_STORAGE, mode); } catch { /* storage off */ }
-        featuredHandle?.setViewMode(mode);
-        root.querySelectorAll<HTMLElement>('.projects-featured-switch [data-fview]')
-          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fview === mode)));
-        return;
-      }
 
       // Per-tile overflow menu (check before the open-folder primary it sits inside)
       const menuBtn = t.closest<HTMLElement>('[data-menu]');
@@ -1327,6 +1291,7 @@ export async function mountProjects(
     if (action === 'duplicate') { duplicateSelection(); return; }
     if (action === 'favourite') { favouriteSelection(); return; }
     if (action === 'move') { moveSelection(); return; }
+    if (action === 'move-team') { void promptMoveLocalItemsToTeam(teamMoves, [...selected].map(([ref, kind]) => ({ kind: kind as LocalProjectItem['kind'], ref }))); return; }
     if (action === 'newfolder') { newFolderFromSelection(); return; }
     if (action === 'delete') { deleteSelection(); return; }
   }
@@ -1378,9 +1343,10 @@ export async function mountProjects(
     for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
       const dest = crumb.dataset.openFolderNav ?? (folders.find(f => f.id === folderId)?.parentId ?? null) ?? '';
       const destId = dest === '' ? null : dest;
-      crumb.addEventListener('dragover', (e) => { e.preventDefault(); crumb.classList.add('is-drop'); armSpring(destId); });
+      crumb.addEventListener('dragover', (e) => { if ((e as DragEvent).dataTransfer?.types.includes('Files')) return; e.preventDefault(); crumb.classList.add('is-drop'); armSpring(destId); });
       crumb.addEventListener('dragleave', () => { crumb.classList.remove('is-drop'); disarmSpring(); });
       crumb.addEventListener('drop', async (e) => {
+        if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
         e.preventDefault(); crumb.classList.remove('is-drop'); disarmSpring();
         const dt = (e as DragEvent).dataTransfer!;
         const draggedRef = dt.getData('text/lolly-session') || dt.getData('text/lolly-image') || dt.getData('text/lolly-folder');
@@ -1396,15 +1362,15 @@ export async function mountProjects(
       const hit = target.closest('[data-drop-folder]') || target.closest('.folder-tile');
       const springDest = (folderRef === UNCAT || folderRef === '__root__') ? null : folderRef;
       target.addEventListener('dragover', (e) => {
+        if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
         e.preventDefault();
         (e as DragEvent).dataTransfer!.dropEffect = 'move';
-        // Spring only on FOLDER TILES - a rail chip is already a visible target,
-        // navigating under the drag there would be rug-pulling.
         if (target.closest('.folder-tile--folder') && !hit?.classList.contains('is-drop')) armSpring(springDest);
         hit?.classList.add('is-drop');
       });
       target.addEventListener('dragleave', () => { hit?.classList.remove('is-drop'); disarmSpring(); });
       target.addEventListener('drop', async (e) => {
+        if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
         e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
         const dt = (e as DragEvent).dataTransfer!;
         const slot = dt.getData('text/lolly-session');
@@ -1445,11 +1411,14 @@ export async function mountProjects(
     // Cut / Copy on every kind; Paste (into this folder) only on a folder, and only
     // while the clipboard holds something other than this very folder.
     const clip = (): string => menuItem('cut', CUT_ICON, t('Cut')) + menuItem('copy', DUPLICATE_ICON, t('Copy'));
+    const canMoveTeam = Boolean(getSessionSource()?.write && getSessionSource()!.write!.projectOptions().canSave !== false);
+    const teamMoveRow = (actName: string) => canMoveTeam ? menuItem(actName, TEAM_ICON, t('Move to shared project…')) : '';
     if (kind === 'folder') {
       const canPaste = !!clipboard?.items.length && !clipboard.items.some(i => i.ref === ref);
       return [
         menuItem('open-folder', OPEN_ICON, t('Open')),
         getSessionSource()?.write?.projectOptions().canCreate ? menuItem('share-team-folder', TEAM_ICON, t('Share as a team project')) : '',
+        teamMoveRow('move-folder-team'),
         menuItem('rename', EDIT_ICON, t('Rename folder')),
         fav(),
         menuItem('move-folder', MOVE_ICON, t('Move to…')),
@@ -1465,19 +1434,16 @@ export async function mountProjects(
         menuItem('delete', TRASH_ICON, t('Move to Trash'), { danger: true }),
       ].join('');
     }
-    if (kind === 'image') return (learningEnabled() ? menuItem('course-image', COURSE_ICON, t('Export course')) : '') + projectAssetMenu(imageRefs.get(ref), fav(), clip());
-    // A batch session is a multi-row group with no single tool URL, so it can't be
-    // shared as a link - offer Share only for single-tool sessions.
+    if (kind === 'image') return (learningEnabled() ? menuItem('course-image', COURSE_ICON, t('Export course')) : '') + projectAssetMenu(imageRefs.get(ref), fav(), clip(), teamMoveRow('move-image-team'));
     const canShare = !isBatchSlot(ref);
     return [
       menuItem('open', OPEN_ICON, t('Open')),
       menuItem('rename-session', EDIT_ICON, t('Rename')),
       menuItem('duplicate-session', DUPLICATE_ICON, t('Duplicate')),
-      // "Save as a template…" only where there is something to save: one document (not a batch
-      // grid) whose tool declares at least one non-file input, per its manifest.
       canShare && tpl.canTemplate(entryBySlot().get(ref)?.toolId ?? '') ? menuItem('save-session-template', TEMPLATE_ICON, t('Save as a template…')) : '',
       fav(),
       menuItem('move', MOVE_ICON, t('Move to…')),
+      teamMoveRow('move-session-team'),
       clip(),
       canShare ? menuItem('share-with-rules', SHARE_ICON, t('Share with rules')) : '',
       canShare ? menuItem('share', SHARE_ICON, t('Share link')) : '',
@@ -1531,6 +1497,7 @@ export async function mountProjects(
         ...(templatableSelection().length ? [menuItem('save-templates', TEMPLATE_ICON, t('Save as a template…'))] : []),
         menuItem('favourite', STAR_ICON, [...selected.keys()].every(r => favourites.has(r)) ? t('Unfavourite') : t('Favourite')),
         menuItem('move', MOVE_ICON, t('Move to…')),
+        ...(getSessionSource()?.write && getSessionSource()!.write!.projectOptions().canSave !== false ? [menuItem('move-team', TEAM_ICON, t('Move to shared project…'))] : []),
         menuItem('cut', CUT_ICON, t('Cut')),
         menuItem('copy', DUPLICATE_ICON, t('Copy')),
         menuItem('download', DOWNLOAD_ICON, t('Download originals')),
@@ -1549,8 +1516,6 @@ export async function mountProjects(
     closeMenu();   // the viewopts popover could be up behind a kebab-opened menu
     if (await handleProjectTextAction(act, host, imageRefs.get(ref), folderId)) return;
     if (tpl.has(ref)) { await tpl.action(act, ref); return; }
-    // Rename can fire from a folder TILE (root view) or the folder-view header menu
-    // button (no enclosing tile) - fall back to the header <h2> in that case.
     if (act === 'rename') startRename(tileEl || viewEl.querySelector<HTMLElement>('.projects-title[data-rename-folder]'), ref);
     else if (act === 'render') renderFolder(ref);
     else if (act === 'fav') toggleFavourite(ref);
@@ -1564,6 +1529,7 @@ export async function mountProjects(
     else if (act === 'save-template') await saveAsBlueprint(ref);
     else if (act === 'open-folder') { window.location.hash = '#/p/' + ref; }
     else if (act === 'share-team-folder') await shared.shareFolder(ref);
+    else if (act === 'move-folder-team' || act === 'move-session-team' || act === 'move-image-team') await promptMoveLocalItemsToTeam(teamMoves, [{ kind: act === 'move-folder-team' ? 'folder' : act === 'move-image-team' ? 'image' : 'session', ref }]);
     else if (act === 'move-folder') {
       // A folder can't move into itself or its own subtree - block those targets.
       const blocked = new Set([ref, ...descendantFolderIds(folders, ref)]);
@@ -1681,8 +1647,11 @@ export async function mountProjects(
       if (!e) return;
       title = e.label || e.filename || toolName(e.toolId) || ref;
       const owner = ownerByRef.get(ref);
+      const spec = !isBatchSlot(ref) ? sessionSpecInfo(toolById.get(e.toolId)) : { format: '', dimensions: '' };
       rows.push(
         ['kind', t('Kind'), isBatchSlot(ref) ? t('Batch session') : tRaw('{tool} session', { tool: toolName(e.toolId) || e.toolId || '' })],
+        ['format', t('Format'), spec.format],
+        ['dimensions', t('Dimensions'), spec.dimensions],
         ['where', t('Where'), owner ? folderPath(folders, owner.id).map(f => f.name).join(' / ') : t('Top level')],
         ['fileSize', t('Size'), sizes[ref] ? fmtBytes(sizes[ref]!) : ''],
         ['added', t('Added'), fmtIso(e.createdAt)],
@@ -1909,13 +1878,19 @@ export async function mountProjects(
       current().setAttribute('aria-expanded', 'true');
     };
     const remember = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
+    const atRoot = folderId == null && !sharedFolder;
+    const hasTop = childFolders(folders, null).length > 0, hasLoose = uncategorised().length > 0;
+    const filterHtml = atRoot && !query && !toolsFilter.length ? resolveProjectsRootFilter({ filter: rootKindFilter, hasWorkspace: !!getSessionSource(), nothingSaved: !hasTop && !hasLoose, hasFolders: hasTop, hasLoose }).barHtml : '';
     viewPopover = mountProjectsViewOptions(liveAnchor(current), {
-      view: viewMode, sort: sortBy, reversed: sortRev, atRoot: folderId == null && !sharedFolder, shared: sharedFolder,
+      view: viewMode, sort: sortBy, reversed: sortRev, atRoot, shared: sharedFolder,
       favView: featuredHandle ? readFeaturedView() : null,
+      filterHtml,
       onView: value => { viewMode = value; saveViewPrefs(); applyProjectsLayout(viewEl, value); },
       onSort: value => { sortBy = value; remember('lolly:projectsSort', value); repaint(); },
       onReverse: value => { sortRev = value; repaint(); },
       onFavView: value => switchFavouritesView(value, featuredHandle),
+      onFavStrip: () => applyProjectsLayout(viewEl, viewMode),
+      onRootFilter: value => { if (value !== rootKindFilter) { rootKindFilter = value; repaint(); } },
     });
     viewPopover.open();
   }

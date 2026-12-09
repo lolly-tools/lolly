@@ -4,6 +4,8 @@ An AI agent decides what a file says and fills in a tool's inputs. Lolly draws t
 
 No image model is involved. A finished QR code, badge, chart or slide deck comes back as a file, with an editable link a person can open to adjust the design by hand.
 
+If you are a creator, designer, marketer or team lead looking for everyday workflows on your phone, in your browser, with free local models in Ollama or LM Studio, in a chat window or across Lolly Work, start with **[Collaborating with agents](/info/collaborating-with-agents.html)** in Create. Keep reading here for the protocol surfaces, CLI flags, MCP tools and machine-readable entry points.
+
 ::: note When an agent should call Lolly
 - **Repeatable brand accuracy:** typography, colour tokens, spacing and layout geometry come from the tool and design system, never from prompt guesswork.
 - **Lower token spend:** the agent supplies structured intent and field values while the local engine handles layout math and rendering.

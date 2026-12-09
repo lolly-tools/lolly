@@ -146,7 +146,7 @@ An imported layout is an ordinary Lolly Design session. **Share with rules** tur
 - <!--i:download--> **Export.** Tools make SVG, PDF, PNG, JPG, WebP, video and more, at true print sizes when needed. Each tool offers its own formats. See [Export a file](/info/exporting.html).
 - <!--i:link--> **Share a link.** A tool's settings travel in its link, so the link reopens the same file anywhere.
 - <!--i:layers--> **Make one per row.** Drive a tool from a spreadsheet in [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
-- <!--i:cpu--> **Automate.** The same render runs from the [CLI](/info/cli.html) and from an [AI agent](/info/ai-agents.html).
+- <!--i:cpu--> **Automate.** The same render runs from the [CLI](/info/cli.html), from everyday assistants in [Collaborating with agents](/info/collaborating-with-agents.html), and over MCP or URLs in [AI Agents](/info/ai-agents.html).
 
 A link is a complete request. The type, heading and data table of the chart below were typed into the address bar.
 

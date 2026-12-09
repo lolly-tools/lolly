@@ -67,6 +67,10 @@ function siteToolSpecs(): Array<{ name: string; description: string; properties:
       height: { type: 'number', minimum: 1, maximum: 12_000 },
       unit: { type: 'string', enum: ['px', 'mm', 'cm', 'in', 'pt'] },
     }, required: ['toolId'], write: true },
+    { name: 'lolly_set_tool_inputs', description: 'Update declared input values live in place on the currently mounted tool in this tab without reloading the page. Returns the new resolved input values and any input notices from the active runtime.', properties: {
+      toolId: text(128),
+      inputs: { type: 'object', description: 'Declared tool input values to update on the mounted tool, keyed by input id.' },
+    }, required: ['inputs'], write: true },
     { name: 'lolly_render_tool', description: 'Headlessly load, mount and render a catalog tool completely on-device into svg, png, webp or pdf, returning the output data URL or SVG markup and optionally triggering a local download.', properties: {
       toolId: text(128),
       inputs: { type: 'object', description: 'Tool input values keyed by declared input id.' },
@@ -76,8 +80,9 @@ function siteToolSpecs(): Array<{ name: string; description: string; properties:
       unit: { type: 'string', enum: ['px', 'mm', 'cm', 'in', 'pt'] },
       download: { type: 'boolean' },
     }, required: ['toolId'], write: true },
-    { name: 'lolly_run_utility', description: 'Run an on-device Lolly utility (ocr, reword, synopsis or detect-ai) on supplied text or a device image without uploading data to third-party servers.', properties: {
-      utility: { type: 'string', enum: ['ocr', 'reword', 'synopsis', 'detect-ai'] },
+    { name: 'lolly_read_ai_capabilities', description: 'Read this device\'s zero-byte built-in AI capabilities, WebGPU support, managed workspace AI policy permissions and which on-device utilities (ocr, reword, synopsis, detect-ai and matte) are permitted locally.', properties: {} },
+    { name: 'lolly_run_utility', description: 'Run an on-device Lolly utility (ocr, reword, synopsis, detect-ai or matte) on supplied text or a device image without uploading data to third-party servers.', properties: {
+      utility: { type: 'string', enum: ['ocr', 'reword', 'synopsis', 'detect-ai', 'matte'] },
       text: text(16_000),
       image: text(3_000_000),
       scope,

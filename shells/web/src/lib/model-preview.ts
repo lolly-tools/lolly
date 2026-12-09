@@ -10,7 +10,7 @@ export function mountModelPreview(container: HTMLElement, ref: AssetRef): () => 
     const studio = await import('./studio3d/mount.ts');
     if (controller.signal.aborted) return;
     const marker = document.createElement('div');
-    marker.style.cssText = 'position:relative;width:100%;height:360px;';
+    marker.style.cssText = 'position:relative;width:100%;height:100%;min-height:240px;';
     marker.dataset.lollyStudio = JSON.stringify({
       version: 1,
       values: {
