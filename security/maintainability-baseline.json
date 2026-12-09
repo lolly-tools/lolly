@@ -126,10 +126,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2340,
-      "largestFunctionLines": 1997,
+      "lines": 2334,
+      "largestFunctionLines": 1988,
       "importFanIn": 35,
-      "importFanOut": 74,
+      "importFanOut": 75,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
@@ -140,8 +140,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1992,
-      "largestFunctionLines": 2605,
+      "lines": 1988,
+      "largestFunctionLines": 2600,
       "importFanIn": 1,
       "importFanOut": 64,
       "typeEscapes": 8

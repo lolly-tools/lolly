@@ -34,7 +34,7 @@ import { learningEnabled } from '../lib/learning-feature.ts';
 import { icon } from '../lib/icons.ts';
 import { metaRow, type MetaKey } from '../lib/meta-rows.ts';
 import { openNewLocalTextFile } from '../lib/project-text-file.ts';
-import { groupSelectionInFolder } from './projects-folder-create.ts';
+import { groupSelectionInFolder, wireGroupDrop } from './projects-folder-create.ts';
 import { createFolderStore, childFolders, folderPath, descendantFolderIds, FOLDER_COLORS } from '../folders.ts';
 import type { Folder, FolderItem, TrashEntry, ProjectTemplate } from '../folders.ts';
 import { PTPL_SLOT_PREFIX, isHiddenSlot, MUSIC_SLOT_PREFIX } from '../lib/batch-slots.ts';
@@ -1153,6 +1153,7 @@ export async function mountProjects(
     });
 
     wireDrag(root); wireLocalTeamDrops(root, teamMoves);
+    wireGroupDrop(root, store, selected, async () => { selected.clear(); await reload(); render(); });
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
     mountFavStrip(root);
@@ -1332,12 +1333,6 @@ export async function mountProjects(
       }, 650);
     };
     const disarmSpring = (): void => clearTimeout(springTimer);
-    // Edge auto-scroll while dragging (file-manager convention).
-    root.addEventListener('dragover', (e) => {
-      const y = (e as DragEvent).clientY;
-      if (y < 90) window.scrollBy(0, -14);
-      else if (window.innerHeight - y < 90) window.scrollBy(0, 14);
-    });
     // Breadcrumb segments + the back arrow are drop-NAV targets too: hovering
     // springs up the tree; dropping moves to that ancestor.
     for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
