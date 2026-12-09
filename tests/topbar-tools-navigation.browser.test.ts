@@ -26,7 +26,7 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname));
   const browser = await chromium.launch({ headless: true, ...(process.platform === 'darwin' ? { channel: 'chrome' } : {}) });
   t.after(async () => { await browser.close(); });
-  await t.test('a colour shared by both pages stays constant halfway through a browse switch', async () => {
+  await t.test('stationary colours and the glass tab corners stay steady halfway through a browse switch', async () => {
     const page = await browser.newPage({ viewport: { width: 812, height: 760 }, reducedMotion: 'no-preference' });
     try {
       await page.goto(origin!);
@@ -34,6 +34,9 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
       await shellSettled(page);
       // A swatch in both snapshots exposes additive blending in the rendered pixels.
       await page.addStyleTag({ content: `
+        .gallery-topbar .view-toggle-wrap {
+          background: repeating-conic-gradient(#143c46 0 25%, #506e82 0 50%) 0 0 / 18px 18px;
+        }
         #view::after { content: ""; position: fixed; left: 40px; top: 120px; width: 16px; height: 16px;
           z-index: 2147483647; background: rgb(64, 96, 128); }
         html[data-browse-swap]::view-transition-new(root) {
@@ -44,6 +47,15 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
         const png = await page.screenshot({ clip: { x: 48, y: 128, width: 1, height: 1 } });
         return [...await sharp(png).removeAlpha().raw().toBuffer()];
       };
+      const bounds = await page.locator('.gallery-topbar .view-toggle:visible').boundingBox();
+      assert.ok(bounds);
+      const clip = { x: Math.ceil(bounds.x), y: Math.ceil(bounds.y), width: Math.floor(bounds.width) - 1, height: Math.floor(bounds.height) - 1 };
+      const corners = async () => {
+        const image = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer();
+        return [[0, 0], [clip.width - 1, 0], [0, clip.height - 1], [clip.width - 1, clip.height - 1]]
+          .flatMap(([x, y]) => [...image.subarray((y * clip.width + x) * 3, (y * clip.width + x + 1) * 3)]);
+      };
+      const before = await corners();
       assert.deepEqual(await pixel(), [64, 96, 128]);
       await page.locator('#view .gallery-topbar [data-vt="utilities"]').click();
       await page.waitForFunction(() => {
@@ -51,6 +63,9 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
         const opacity = Number(getComputedStyle(root, '::view-transition-new(root)').opacity);
         return root.hasAttribute('data-browse-swap') && opacity > 0 && opacity < 1;
       });
+      const during = await corners();
+      assert.ok(during.every((value, i) => Math.abs(value - before[i]!) <= 2),
+        `the glass tab corners changed from ${before} to ${during}`);
       const middle = await pixel();
       assert.ok(middle.every((value, i) => Math.abs(value - [64, 96, 128][i]!) <= 1),
         `the transition changed a stationary colour to ${middle}`);

@@ -200,7 +200,8 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
   animation-timing-function: var(--ease-out);
 }
 
-/* The outgoing page stays opaque while the incoming browse content appears. */
+/* Capture the glass tabs with their backdrop so their rounded corners stay
+   transparent. The outgoing page stays opaque while the incoming page fades in. */
 html[data-browse-swap]::view-transition { pointer-events: none; }
 html[data-browse-swap]::view-transition-old(root) {
   animation: none;
@@ -211,18 +212,6 @@ html[data-browse-swap]::view-transition-new(root) {
   mix-blend-mode: normal;
   animation: browse-page-in var(--dur-1) var(--ease-out) both;
 }
-
-html[data-browse-swap] .gallery-topbar .view-toggle { view-transition-name: browse-tabs; }
-@media (max-width: 640px) {
-  html[data-browse-swap] .gallery-footer-views { view-transition-name: browse-tabs; }
-}
-html[data-browse-swap] .jelly-nav-wrap { view-transition-name: browse-jelly-tabs; }
-html[data-browse-swap]::view-transition-group(browse-tabs),
-html[data-browse-swap]::view-transition-group(browse-jelly-tabs),
-html[data-browse-swap]::view-transition-new(browse-tabs),
-html[data-browse-swap]::view-transition-new(browse-jelly-tabs) { animation: none; }
-html[data-browse-swap]::view-transition-old(browse-tabs),
-html[data-browse-swap]::view-transition-old(browse-jelly-tabs) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-browse-swap]::view-transition-group(*),
