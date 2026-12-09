@@ -2,7 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { utilityToolIcon, utilityViewIcon } from './utility-icons.ts';
+import {
+  applyUtilityDualTonePair,
+  copyUtilityDualToneVars,
+  deriveUtilityDualTonePairings,
+  twoToneSvgPlaceholder,
+  utilityToolIcon,
+  utilityViewIcon,
+} from './utility-icons.ts';
 
 const VIEW_IDS = [
   'music',
@@ -100,4 +107,92 @@ test('gallery.css removes utility card rest background and shadow in Grid while 
   );
   assert.match(galleryCss, /--util-icon-base:\s*var\(--ui-color-text-default\)/);
   assert.match(galleryCss, /--util-icon-accent:\s*oklch\(from var\(--ui-color-action-primary\)/);
+  assert.match(
+    galleryCss,
+    /\.gtile--utility:is\(\.is-selected,\s*\[aria-selected="true"\]\)\s+\.tool-card-icon:not\(\.tool-card-icon--fallback\)\s*\{[^}]*background:\s*var\(--util-sel-bg-light/,
+  );
+  assert.match(
+    galleryCss,
+    /:is\(\[data-theme="dark"\],\s*\[data-theme="brand"\]\)\s+\.gtile--utility:is\(\.is-selected,\s*\[aria-selected="true"\]\)\s+\.tool-card-icon:not\(\.tool-card-icon--fallback\)\s*\{[^}]*background:\s*var\(--util-sel-bg-dark/,
+  );
+});
+
+test('deriveUtilityDualTonePairings builds distinct ordered dual-tone lightness pairs from design-system tokens', () => {
+  const swatches = [
+    { path: 'color.spectrum.green-apple', value: '#50c369' },
+    { path: 'color.spectrum.reef', value: '#25c2c2' },
+    { path: 'color.spectrum.honey', value: '#fac044' },
+    { path: 'color.spectrum.donut', value: '#f39dbd' },
+    { path: 'color.brand.pandanus', value: '#ace1ad' }, // adjacent green tint step -> deduplicated
+    { path: 'color.brand.jacaranda', value: '#7476e0' },
+    { path: 'color.brand.lagoon', value: '#1a85c4' },
+  ];
+  const pairs = deriveUtilityDualTonePairings(swatches);
+  assert.equal(pairs.length, 6, 'spectrum hues lead in order, tint duplicate dropped, extra brand hues appended');
+  const uniqueLightAccents = new Set(pairs.map((p) => p.accentLight));
+  assert.equal(uniqueLightAccents.size, pairs.length, 'every ordered pairing has a distinct accent');
+  for (const p of pairs) {
+    assert.notEqual(p.baseLight, p.accentLight, 'light mode uses two distinct lightness values');
+    assert.notEqual(p.baseDark, p.accentDark, 'dark mode uses two distinct lightness values');
+    assert.notEqual(p.selBgLight, p.selBaseLight, 'selected light mode inverts dark plate vs light foreground');
+    assert.notEqual(p.selBgDark, p.selBaseDark, 'selected dark mode inverts light plate vs dark foreground');
+  }
+});
+
+test('deriveUtilityDualTonePairings stays strictly neutral on an ink-and-paper starter palette', () => {
+  const neutralSwatches = [
+    { path: 'color.ramp.neutral.1', value: '#1d1d1d' },
+    { path: 'color.ramp.neutral.5', value: '#999999' },
+    { path: 'color.ramp.neutral.9', value: '#ffffff' },
+  ];
+  const pairs = deriveUtilityDualTonePairings(neutralSwatches);
+  assert.ok(pairs.length >= 3);
+  for (const p of pairs) {
+    // Every achromatic hex has R == G == B.
+    assert.match(p.accentLight, /^#([0-9a-f]{2})\1\1$/);
+    assert.match(p.baseLight, /^#([0-9a-f]{2})\1\1$/);
+    assert.notEqual(p.baseLight, p.accentLight);
+  }
+});
+
+test('applyUtilityDualTonePair and copyUtilityDualToneVars propagate custom properties cleanly', () => {
+  const [pair] = deriveUtilityDualTonePairings([{ path: 'color.spectrum.reef', value: '#25c2c2' }]);
+  assert.ok(pair);
+  const storeA = new Map<string, string>();
+  const storeB = new Map<string, string>();
+  const tile = {
+    style: {
+      setProperty: (k: string, v: string) => storeA.set(k, v),
+      getPropertyValue: (k: string) => storeA.get(k) ?? '',
+    },
+  } as unknown as HTMLElement;
+  const cell = {
+    style: {
+      setProperty: (k: string, v: string) => storeB.set(k, v),
+      getPropertyValue: (k: string) => storeB.get(k) ?? '',
+    },
+  } as unknown as HTMLElement;
+  applyUtilityDualTonePair(tile, pair);
+  copyUtilityDualToneVars(tile, cell);
+  assert.equal(storeB.get('--util-pair-accent-light'), pair.accentLight);
+  assert.equal(storeB.get('--util-plate-bg-light'), pair.plateLight);
+  assert.equal(storeB.get('--util-sel-bg-light'), pair.selBgLight);
+  assert.equal(storeB.get('--util-sel-bg-dark'), pair.selBgDark);
+});
+
+test('twoToneSvgPlaceholder splits single-colour tool SVGs into primary and secondary groups', () => {
+  const multiShape = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><circle cx="12" cy="12" r="4"/></svg>';
+  const upgraded = twoToneSvgPlaceholder(multiShape)!;
+  assert.match(upgraded, /class="util-icon"/);
+  assert.match(upgraded, /<g class="util-icon-base"><rect[^/]*\/><\/g>/);
+  assert.match(upgraded, /<g class="util-icon-accent"><circle[^/]*\/><\/g>/);
+
+  const multiSubpath = '<svg class="lucide" viewBox="0 0 24 24"><path d="M3 3h8v8H3z M13 13h8v8h-8z"/></svg>';
+  const splitPath = twoToneSvgPlaceholder(multiSubpath)!;
+  assert.match(splitPath, /class="lucide util-icon"/);
+  assert.match(splitPath, /<g class="util-icon-base"><path d="M3 3h8v8H3z"\/><\/g>/);
+  assert.match(splitPath, /<g class="util-icon-accent"><path d="M13 13h8v8h-8z"\/><\/g>/);
+
+  const alreadyUtil = utilityToolIcon('sandbox', undefined)!;
+  assert.equal(twoToneSvgPlaceholder(alreadyUtil), alreadyUtil);
 });

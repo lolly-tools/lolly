@@ -151,10 +151,16 @@ test('iOS phone layout keeps Liquid Glass tabs + integrated search visible durin
     assert.equal(duringSearch?.state.searchVisible, true);
     assert.equal(duringSearch?.state.searchQuery, 'logo');
 
-    // On macOS narrow windows, AppKit yields to the expanded web search row.
+    // On macOS narrow windows (<= 640px), AppKit yields cleanly at rest and during
+    // search so WebKit's Mobile Liquid Glass bottom capsule + search orb take over.
     document.documentElement.dataset.nativeViewTabs = 'mac';
     const macNarrowSearch = computeNativeViewTabsState(document, window);
     assert.equal(macNarrowSearch?.state.visible, false);
+    footer.classList.remove('is-search-open');
+    const macNarrowRest = computeNativeViewTabsState(document, window);
+    assert.equal(macNarrowRest?.state.visible, false);
+    assert.deepEqual(macNarrowRest?.state.actions, []);
+    footer.classList.add('is-search-open');
     document.documentElement.dataset.nativeViewTabs = 'ios';
 
     applyNativeSearchQuery('', document);

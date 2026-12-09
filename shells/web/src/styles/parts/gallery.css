@@ -1690,7 +1690,7 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
   -webkit-backdrop-filter: var(--ui-liquid-glass-icon-blur);
   backdrop-filter: var(--ui-liquid-glass-icon-blur);
   box-shadow: var(--ui-effect-liquid-glass-icon);
-  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
 .gtile-cap .tool-card-icon svg {
   width: calc(21px * var(--a11y-fs));
@@ -2022,8 +2022,62 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   --util-icon-base: var(--ui-color-text-default);
   --util-icon-accent: oklch(from var(--ui-color-action-primary) max(l, .62) clamp(c, c * 2, .16) h);
 }
-html[data-a11y-contrast="high"] {
+/* Per-utility & Cover Flow ordered design-system dual-tone pairings (stamped by lib/utility-icons.ts). */
+:is(.gtile--utility, .launcher-group-cell, .ftile) {
+  --util-icon-base: var(--util-pair-base-light, var(--ui-color-text-default));
+  --util-icon-accent: var(--util-pair-accent-light, oklch(from var(--ui-color-action-primary) max(l, .62) clamp(c, c * 2, .16) h));
+}
+:is([data-theme="dark"], [data-theme="brand"]) :is(.gtile--utility, .launcher-group-cell, .ftile) {
+  --util-icon-base: var(--util-pair-base-dark, var(--ui-color-text-default));
+  --util-icon-accent: var(--util-pair-accent-dark, oklch(from var(--ui-color-action-primary) max(l, .68) clamp(c, c * 2, .17) h));
+}
+/* Resting utility squircle background softly tinted with that utility's design-system hue. */
+.gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-plate-bg-light, var(--ui-liquid-glass-icon-bg));
+}
+:is([data-theme="dark"], [data-theme="brand"]) .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-plate-bg-dark, var(--ui-liquid-glass-icon-bg));
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+    background: var(--ui-liquid-glass-icon-bg);
+  }
+}
+html[data-ui-depth="flat"] .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--ui-liquid-glass-icon-bg);
+}
+html[data-a11y-contrast="high"] .gtile--utility:not(.is-selected):not([aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--ui-liquid-glass-icon-bg);
+}
+/* Selected utility icon & squircle inversion: mid-range saturated plate + crisp dual-tone foreground. */
+.gtile--utility:is(.is-selected, [aria-selected="true"]) {
+  --util-icon-base: var(--util-sel-base-light, var(--ui-color-surface-canvas));
+  --util-icon-accent: var(--util-sel-accent-light, oklch(from var(--ui-color-action-primary) .82 clamp(c, .08, .15) h));
+}
+.gtile--utility:is(.is-selected, [aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-sel-bg-light, var(--ui-color-action-primary));
+  color: var(--util-sel-base-light, var(--ui-color-surface-canvas));
+}
+:is([data-theme="dark"], [data-theme="brand"]) .gtile--utility:is(.is-selected, [aria-selected="true"]) {
+  --util-icon-base: var(--util-sel-base-dark, var(--ui-color-surface-canvas));
+  --util-icon-accent: var(--util-sel-accent-dark, oklch(from var(--ui-color-action-primary) .38 clamp(c, .08, .15) h));
+}
+:is([data-theme="dark"], [data-theme="brand"]) .gtile--utility:is(.is-selected, [aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--util-sel-bg-dark, var(--ui-color-text-default));
+  color: var(--util-sel-base-dark, var(--ui-color-surface-canvas));
+}
+html[data-a11y-contrast="high"],
+html[data-a11y-contrast="high"] :is(.gtile--utility, .launcher-group-cell, .ftile) {
+  --util-icon-base: var(--ui-color-text-default);
   --util-icon-accent: var(--ui-color-text-accent);
+}
+html[data-a11y-contrast="high"] .gtile--utility:is(.is-selected, [aria-selected="true"]) {
+  --util-icon-base: var(--ui-color-surface-canvas);
+  --util-icon-accent: var(--ui-color-surface-canvas);
+}
+html[data-a11y-contrast="high"] .gtile--utility:is(.is-selected, [aria-selected="true"]) .tool-card-icon:not(.tool-card-icon--fallback) {
+  background: var(--ui-color-text-default);
+  color: var(--ui-color-surface-canvas);
 }
 svg.util-icon { opacity: 1; }
 svg.util-icon .util-icon-base { stroke: var(--util-icon-base); }

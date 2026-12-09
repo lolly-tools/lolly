@@ -682,18 +682,8 @@ class EmojiSetBrowser {
   }
 
   private async deliverDownload(blob: Blob, filename: string): Promise<void> {
-    if (this.host.export?.download) {
-      await this.host.export.download(blob, filename);
-      return;
-    }
-    const url = URL.createObjectURL(blob);
-    const link = element('a');
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    if (!this.host.export?.download) throw new Error('Download unavailable');
+    await this.host.export.download(blob, filename);
   }
 
   private async downloadSelectedSvgs(): Promise<void> {

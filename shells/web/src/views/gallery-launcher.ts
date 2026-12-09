@@ -18,9 +18,11 @@
 
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { icon } from '../lib/icons.ts';
+import { copyUtilityDualToneVars } from '../lib/utility-icons.ts';
 import {
   addItemToLauncherGroup,
   createLauncherGroup,
+  createLauncherGroupFromItems,
   dissolveLauncherGroup,
   findItemGroupId,
   launcherSlotKey,
@@ -84,6 +86,7 @@ export interface GalleryLauncherOptions {
   isEnabled?: () => boolean;
   onDragMove?: () => void;
   onLayoutChange?: (layout: ToolLauncherLayoutV1) => void;
+  onOpenGroup?: (groupId: string, popoverGridEl: HTMLElement) => void;
   t?: (s: string) => string;
   timers?: LauncherTimers;
 }
@@ -101,10 +104,15 @@ export interface OpenLauncherGroupOptions {
 export interface GalleryLauncherController {
   sync(opts?: GalleryLauncherSyncOptions): ResolvedLauncherSlot[];
   harvest(): void;
+  refreshPreviews(): void;
   restoreFlatDom(): void;
   hasPersonalOrder(): boolean;
   getLayout(): ToolLauncherLayoutV1;
   setLayout(layout: ToolLauncherLayoutV1 | undefined): void;
+  groupItems(
+    refs: readonly LauncherItemRef[],
+    opts?: { name?: string; open?: boolean; editName?: boolean },
+  ): string | null;
   openGroup(groupId: string, opts?: OpenLauncherGroupOptions): boolean;
   closeGroup(opts?: { restoreFocus?: boolean }): void;
   getOpenGroupId(): string | null;
@@ -119,9 +127,10 @@ export interface GalleryLauncherController {
 }
 
 const DRAG_SLOP_PX = 8;
-const OUTER_EDGE_RATIO = 0.28;
+const OUTER_EDGE_RATIO = 0.26;
+const GROUP_OUTER_EDGE_RATIO = 0.16;
 const DEFAULT_HOLD_MS = 340;
-const DEFAULT_GROUP_DWELL_MS = 380;
+const DEFAULT_GROUP_DWELL_MS = 220;
 const DEFAULT_POPOVER_EXIT_MS = 420;
 const DEFAULT_GRID_COLS = 4;
 
@@ -204,6 +213,7 @@ interface ActiveDragState {
   holdTimer: ReturnType<typeof setTimeout> | null;
   dwellTimer: ReturnType<typeof setTimeout> | null;
   dwellTargetKey: string | null;
+  pendingGroupTarget: LauncherSlotV1 | null;
   armedGroupTarget: LauncherSlotV1 | null;
   popoverExitTimer: ReturnType<typeof setTimeout> | null;
   ghostEl: HTMLElement | null;
@@ -241,6 +251,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   let suppressNextClick = false;
 
   const tileByRef = new Map<LauncherItemRef, HTMLElement>();
+  const watchedTiles = new WeakSet<HTMLElement>();
   const catalogOrderSeen: LauncherItemRef[] = [];
   const catalogSeenSet = new Set<LauncherItemRef>();
   const groupCardById = new Map<string, HTMLElement>();
@@ -288,6 +299,20 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
         if (ref) {
           tileByRef.set(ref, child);
           recordSeenRef(ref);
+          if (!watchedTiles.has(child)) {
+            watchedTiles.add(child);
+            child.addEventListener(
+              'load',
+              (ev) => {
+                if (destroyed) return;
+                const tgt = ev.target;
+                if (tgt instanceof Element && tgt.tagName === 'IMG') {
+                  refreshPreviews();
+                }
+              },
+              true,
+            );
+          }
         }
       }
     }
@@ -326,6 +351,43 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     return grp?.name ?? tr('Folder');
   }
 
+  function appendIconOrMonogram(
+    cell: HTMLElement,
+    ref: LauncherItemRef,
+    meta: LauncherItemMeta | undefined,
+    tile: HTMLElement | undefined,
+  ): void {
+    copyUtilityDualToneVars(tile, cell);
+    if (meta?.iconHtml) {
+      const svgNode = parseSvgNode(doc, meta.iconHtml);
+      if (svgNode) {
+        cell.classList.add('launcher-group-cell--icon');
+        cell.append(svgNode);
+        return;
+      }
+    }
+
+    // Query tool/utility artwork containers in explicit priority order and never match
+    // the selection dot's `.tile-check svg` checkmark, which sits first in DOM order.
+    const svgEl =
+      tile?.querySelector<SVGElement>('.tool-card-icon svg') ??
+      tile?.querySelector<SVGElement>('.gtile-tile-icon svg') ??
+      tile?.querySelector<SVGElement>('.gtile-iconfill-base svg') ??
+      tile?.querySelector<SVGElement>('svg:not(.tile-check svg)');
+    if (svgEl) {
+      cell.classList.add('launcher-group-cell--icon');
+      const cloned = svgEl.cloneNode(true);
+      if (cloned instanceof Element) stripDuplicateIds(cloned);
+      cell.append(cloned);
+      return;
+    }
+
+    const mono = doc.createElement('span');
+    mono.className = 'launcher-group-monogram';
+    mono.textContent = resolveItemName(ref).slice(0, 1) || '?';
+    cell.append(mono);
+  }
+
   function buildMosaicCell(ref: LauncherItemRef | undefined): HTMLElement {
     const cell = doc.createElement('span');
     cell.className = 'launcher-group-cell';
@@ -338,51 +400,49 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const meta = opts.getItemMeta?.(ref);
     const tile = tileByRef.get(ref);
     const imgEl = tile?.querySelector<HTMLImageElement>(
-      'img.gcar-img[src], img.gtile-hero-img[src], img[src]',
+      'img.gcar-img[src]:not([src=""]), img.gtile-hero-img[src]:not([src=""]), img[src]:not([src=""])',
     );
-    const imgSrc = meta?.thumbUrl || imgEl?.getAttribute('src')?.trim() || '';
+    const imgSrc = meta?.thumbUrl?.trim() || imgEl?.getAttribute('src')?.trim() || '';
     if (imgSrc) {
       const img = doc.createElement('img');
       img.className = 'launcher-group-thumb';
       img.src = imgSrc;
       img.alt = '';
       img.decoding = 'async';
+      img.addEventListener(
+        'error',
+        () => {
+          img.remove();
+          appendIconOrMonogram(cell, ref, meta, tile);
+        },
+        { once: true },
+      );
       cell.append(img);
       return cell;
     }
 
-    if (meta?.iconHtml) {
-      const svgNode = parseSvgNode(doc, meta.iconHtml);
-      if (svgNode) {
-        cell.classList.add('launcher-group-cell--icon');
-        cell.append(svgNode);
-        return cell;
-      }
-    }
-
-    const svgEl = tile?.querySelector<SVGElement>(
-      '.tool-card-icon svg, .gtile-tile-icon svg, .gtile-iconfill-base svg, svg',
-    );
-    if (svgEl) {
-      cell.classList.add('launcher-group-cell--icon');
-      const cloned = svgEl.cloneNode(true);
-      if (cloned instanceof Element) stripDuplicateIds(cloned);
-      cell.append(cloned);
-      return cell;
-    }
-
-    const mono = doc.createElement('span');
-    mono.className = 'launcher-group-monogram';
-    mono.textContent = resolveItemName(ref).slice(0, 1) || '?';
-    cell.append(mono);
+    appendIconOrMonogram(cell, ref, meta, tile);
     return cell;
+  }
+
+  function refreshPreviews(): void {
+    if (destroyed || groupCardById.size === 0) return;
+    for (const slot of lastResolved) {
+      if (slot.kind !== 'group') continue;
+      const card = groupCardById.get(slot.group.id);
+      const mosaic = card?.querySelector<HTMLElement>('.launcher-group-mosaic');
+      if (!mosaic) continue;
+      const cells: HTMLElement[] = [];
+      for (let i = 0; i < 4; i++) cells.push(buildMosaicCell(slot.visibleItems[i]));
+      mosaic.replaceChildren(...cells);
+    }
   }
 
   function ensureGroupCard(group: LauncherGroupV1, visibleItems: LauncherItemRef[]): HTMLElement {
     let card = groupCardById.get(group.id);
     if (!card) {
       card = doc.createElement('article');
-      card.className = 'gtile gtile--group';
+      card.className = 'gtile gtile--group is-in';
       card.dataset.launcherGroup = group.id;
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
@@ -521,6 +581,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       if (slot.kind === 'item') {
         const tile = tileByRef.get(slot.ref);
         if (tile) {
+          if (layout.order.length > 0 || layout.groups.length > 0) tile.classList.add('is-in');
           activeTopNodes.add(tile);
           orderedNodes.push(tile);
         }
@@ -746,6 +807,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     triggerEl?.setAttribute('aria-expanded', 'true');
     syncOpenPopoverDom(lastResolved);
+    opts.onOpenGroup?.(groupId, openPopover.gridEl);
 
     if (openOpts?.editName) {
       openPopover.titleInput.focus();
@@ -1009,6 +1071,30 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       openGroup(created.id, { editName: true });
     }
     return true;
+  }
+
+  function groupItems(
+    refs: readonly LauncherItemRef[],
+    groupOpts?: { name?: string; open?: boolean; editName?: boolean },
+  ): string | null {
+    if (destroyed) return null;
+    harvestDomTiles();
+    const { layout: next, groupId } = createLauncherGroupFromItems(
+      layout,
+      currentAvailableRefs(),
+      refs,
+      { name: groupOpts?.name ?? tr('Folder') },
+    );
+    if (!groupId) return null;
+    if (carry) {
+      carry.hudEl.remove();
+      carry = null;
+    }
+    commitLayout(next, true);
+    if (groupOpts?.open !== false) {
+      openGroup(groupId, { editName: groupOpts?.editName ?? true });
+    }
+    return groupId;
   }
 
   // ─── Keyboard & Gamepad Dispatch ────────────────────────────────────────────
@@ -1286,6 +1372,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
         state.dwellTimer = null;
       }
       state.dwellTargetKey = null;
+      state.pendingGroupTarget = null;
       state.armedGroupTarget = null;
       clearDropGroupHighlight();
       return;
@@ -1297,11 +1384,13 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     const relX = (x - hoveredRect.left) / hoveredRect.width;
-    const inCenterZone = relX >= OUTER_EDGE_RATIO && relX <= 1 - OUTER_EDGE_RATIO;
+    const edgeRatio = hoveredSlot.kind === 'group' ? GROUP_OUTER_EDGE_RATIO : OUTER_EDGE_RATIO;
+    const inCenterZone = relX >= edgeRatio && relX <= 1 - edgeRatio;
 
-    // Center 44% hit-zone: 380ms dwell arms group creation or group join for item drags.
+    // Center hit-zone: dropping here groups (or joins folder), and dwelling highlights target.
     if (inCenterZone && state.sourceSlot.kind === 'item') {
       const targetKey = launcherSlotKey(hoveredSlot);
+      state.pendingGroupTarget = hoveredSlot;
       if (state.dwellTargetKey !== targetKey) {
         if (state.dwellTimer !== null) clearTimeout(state.dwellTimer);
         state.dwellTargetKey = targetKey;
@@ -1318,12 +1407,13 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       return;
     }
 
-    // Outer 28% edges: cancel center dwell and preview/commit slot reorder.
+    // Outer edges: cancel center dwell and preview/commit slot reorder.
     if (state.dwellTimer !== null) {
       clearTimeout(state.dwellTimer);
       state.dwellTimer = null;
     }
     state.dwellTargetKey = null;
+    state.pendingGroupTarget = null;
     state.armedGroupTarget = null;
     clearDropGroupHighlight();
 
@@ -1431,6 +1521,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       holdTimer: null,
       dwellTimer: null,
       dwellTargetKey: null,
+      pendingGroupTarget: null,
       armedGroupTarget: null,
       popoverExitTimer: null,
       ghostEl: null,
@@ -1490,7 +1581,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     const state = drag;
     drag = null;
-    const armed = state.armedGroupTarget;
+    const armed = state.armedGroupTarget ?? state.pendingGroupTarget;
     const wasLifted = state.lifted;
     const travel = Math.hypot(pt.clientX - state.startX, pt.clientY - state.startY);
     cleanupDragUi(state);
@@ -1642,6 +1733,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
         trailingExtras.push(child);
       }
     }
+    for (const tile of tileByRef.values()) tile.classList.add('is-in');
     gridEl.append(...tileByRef.values(), ...trailingExtras);
   }
 
@@ -1669,6 +1761,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   return {
     sync,
     harvest,
+    refreshPreviews,
     restoreFlatDom,
     hasPersonalOrder: () => layout.order.length > 0 || layout.groups.length > 0,
     getLayout: () => normalizeLauncherLayout(layout),
@@ -1676,6 +1769,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       layout = normalizeLauncherLayout(next);
       sync();
     },
+    groupItems,
     openGroup,
     closeGroup,
     getOpenGroupId: () => openPopover?.groupId ?? null,

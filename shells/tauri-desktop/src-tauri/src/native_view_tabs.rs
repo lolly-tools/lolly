@@ -150,7 +150,9 @@ pub fn liquid_glass_supported() -> bool {
     }
 }
 
-/// Clamp and center the native Liquid Glass capsule inside the measured web slot.
+/// Clamp and center the native Liquid Glass capsule inside the measured web slot,
+/// staying clear of macOS window buttons on the left and any native top-right
+/// action buttons on the right.
 pub fn compute_glass_frame(
     slot: ViewTabSlot,
     placement: Placement,
@@ -159,6 +161,7 @@ pub fn compute_glass_frame(
     content_flipped: bool,
     fitting_width: f64,
     fitting_height: f64,
+    actions_min_x: Option<f64>,
 ) -> Option<(f64, f64, f64, f64)> {
     if !slot.x.is_finite()
         || !slot.y.is_finite()
@@ -176,15 +179,27 @@ pub fn compute_glass_frame(
 
     let pad_x = 12.0;
     let pad_y = 12.0;
-    let min_left = match placement {
+    let platform_min_left = match placement {
         // Stay clear of the macOS window buttons in the unified title bar.
         Placement::Top => 84.0,
         Placement::Bottom => 8.0,
     };
-    let max_right = (content_width - 12.0).max(min_left + 48.0);
-    let max_width = (max_right - min_left).max(48.0);
+    let min_left = slot.x.max(platform_min_left);
+    let slot_right = slot.x + slot.width;
+    let actions_bound = match (placement, actions_min_x) {
+        (Placement::Top, Some(ax)) if ax.is_finite() => ax - 10.0,
+        _ => content_width - 8.0,
+    };
+    let max_right = slot_right
+        .min(actions_bound)
+        .min(content_width - 8.0);
+    if max_right - min_left < 48.0 {
+        return None;
+    }
+    let max_width = max_right - min_left;
     let glass_w = (fitting_width + pad_x).clamp(48.0, max_width).round();
-    let glass_h = (fitting_height + pad_y).clamp(40.0, 46.0).round();
+    let max_h = slot.height.clamp(40.0, 52.0);
+    let glass_h = (fitting_height + pad_y).clamp(40.0, max_h).round();
 
     let center_x = slot.x + slot.width * 0.5;
     let mut left = (center_x - glass_w * 0.5).round();
@@ -875,52 +890,63 @@ mod macos {
         let flipped: Bool = msg_send![content_view, isFlipped];
         let capped: Vec<&TopActionItem> = actions.iter().take(MAX_ACTIONS).collect();
 
-        while pool.len() < capped.len() {
-            let zero = Rect {
-                origin: Point { x: 0.0, y: 0.0 },
-                size: Size {
-                    width: 40.0,
-                    height: 40.0,
-                },
-            };
-            let g_alloc: *mut AnyObject = msg_send![glass_cls, alloc];
-            let g: *mut AnyObject = msg_send![g_alloc, initWithFrame: zero];
-            if g.is_null() {
-                break;
-            }
-            let _: () = msg_send![g, setStyle: 0isize];
-            let can_interactive: Bool =
-                msg_send![g, respondsToSelector: sel!(setEffectIsInteractive:)];
-            if can_interactive.as_bool() {
-                let _: () = msg_send![g, setEffectIsInteractive: true];
-            }
+        let all_keys = [
+            TopActionKey::Search,
+            TopActionKey::Sort,
+            TopActionKey::History,
+            TopActionKey::Workspace,
+            TopActionKey::Threads,
+            TopActionKey::Profile,
+        ];
+        if pool.is_empty() {
+            for &fixed_key in &all_keys {
+                let zero = Rect {
+                    origin: Point { x: 0.0, y: 0.0 },
+                    size: Size {
+                        width: 40.0,
+                        height: 40.0,
+                    },
+                };
+                let g_alloc: *mut AnyObject = msg_send![glass_cls, alloc];
+                let g: *mut AnyObject = msg_send![g_alloc, initWithFrame: zero];
+                if g.is_null() {
+                    break;
+                }
+                let _: () = msg_send![g, setStyle: 0isize];
+                let _: () = msg_send![g, setHidden: true];
+                let can_interactive: Bool =
+                    msg_send![g, respondsToSelector: sel!(setEffectIsInteractive:)];
+                if can_interactive.as_bool() {
+                    let _: () = msg_send![g, setEffectIsInteractive: true];
+                }
 
-            let b_alloc: *mut AnyObject = msg_send![btn_cls, alloc];
-            let b: *mut AnyObject = msg_send![b_alloc, initWithFrame: zero];
-            if b.is_null() {
-                break;
+                let b_alloc: *mut AnyObject = msg_send![btn_cls, alloc];
+                let b: *mut AnyObject = msg_send![b_alloc, initWithFrame: zero];
+                if b.is_null() {
+                    break;
+                }
+                let _: () = msg_send![b, setBordered: false];
+                let _: () = msg_send![b, setTarget: target];
+                let _: () = msg_send![b, setAction: sel!(lollyActionClicked:)];
+                let _: () = msg_send![g, setContentView: b];
+                let _: () = msg_send![
+                    content_view,
+                    addSubview: g,
+                    positioned: 1isize,
+                    relativeTo: std::ptr::null_mut::<AnyObject>()
+                ];
+                pool.push(MountedAction {
+                    glass_ptr: g as usize,
+                    btn_ptr: b as usize,
+                    key: fixed_key,
+                });
             }
-            let _: () = msg_send![b, setBordered: false];
-            let _: () = msg_send![b, setTarget: target];
-            let _: () = msg_send![b, setAction: sel!(lollyActionClicked:)];
-            let _: () = msg_send![g, setContentView: b];
-            let _: () = msg_send![
-                content_view,
-                addSubview: g,
-                positioned: 1isize,
-                relativeTo: std::ptr::null_mut::<AnyObject>()
-            ];
-            pool.push(MountedAction {
-                glass_ptr: g as usize,
-                btn_ptr: b as usize,
-                key: TopActionKey::Profile,
-            });
         }
 
-        for (idx, mounted) in pool.iter_mut().enumerate() {
+        for mounted in pool.iter_mut() {
             let g = mounted.glass_ptr as *mut AnyObject;
             let b = mounted.btn_ptr as *mut AnyObject;
-            let Some(item) = capped.get(idx).copied() else {
+            let Some(item) = capped.iter().copied().find(|a| a.key == mounted.key) else {
                 let _: () = msg_send![g, setHidden: true];
                 continue;
             };
@@ -1258,9 +1284,33 @@ mod macos {
                 bar.keys = next_keys;
             }
 
-            let fitting: Size = msg_send![seg, fittingSize];
             let bounds: Rect = msg_send![content_view, bounds];
             let flipped: Bool = msg_send![content_view, isFlipped];
+            let actions_min_x = state
+                .actions
+                .iter()
+                .map(|a| a.slot.x)
+                .filter(|x| x.is_finite())
+                .reduce(f64::min);
+
+            let mut fitting: Size = msg_send![seg, fittingSize];
+            let min_left_probe = slot.x.max(match state.placement {
+                Placement::Top => 84.0,
+                Placement::Bottom => 8.0,
+            });
+            let right_probe = match (state.placement, actions_min_x) {
+                (Placement::Top, Some(ax)) => (slot.x + slot.width).min(ax - 10.0).min(bounds.size.width - 8.0),
+                _ => (slot.x + slot.width).min(bounds.size.width - 8.0),
+            };
+            let available_w = (right_probe - min_left_probe).max(0.0);
+            if !state.compact_icons_only && fitting.width + 12.0 > available_w {
+                let empty = NSString::from_str("");
+                for i in 0..tabs.len() {
+                    let _: () = msg_send![seg, setLabel: &*empty, forSegment: i as isize];
+                }
+                fitting = msg_send![seg, fittingSize];
+            }
+
             let Some((fx, fy, fw, fh)) = compute_glass_frame(
                 slot,
                 state.placement,
@@ -1269,6 +1319,7 @@ mod macos {
                 flipped.as_bool(),
                 fitting.width,
                 fitting.height,
+                actions_min_x,
             ) else {
                 let _: () = msg_send![glass, setHidden: true];
                 return;
@@ -1282,6 +1333,14 @@ mod macos {
                 },
             };
             let _: () = msg_send![glass, setFrame: frame];
+            let inner_seg = Rect {
+                origin: Point { x: 0.0, y: 0.0 },
+                size: Size {
+                    width: fw,
+                    height: fh,
+                },
+            };
+            let _: () = msg_send![seg, setFrame: inner_seg];
             let _: () = msg_send![glass, setCornerRadius: fh * 0.5];
 
             // Keep the capsule centered during live window drag-resize frames:
@@ -1310,7 +1369,7 @@ mod tests {
         };
         // Unflipped AppKit contentView (1200 x 800): topbar center is y=29 from top.
         let (x, y, w, h) =
-            compute_glass_frame(slot, Placement::Top, 1200.0, 800.0, false, 368.0, 28.0)
+            compute_glass_frame(slot, Placement::Top, 1200.0, 800.0, false, 368.0, 28.0, None)
                 .expect("valid frame");
         assert_eq!(w, 380.0);
         assert_eq!(h, 40.0);
@@ -1318,17 +1377,39 @@ mod tests {
         // Top = 29 - 20 = 9 -> unflipped y = 800 - 9 - 40 = 751.
         assert_eq!(y, 751.0);
 
-        // Even if the web slot starts at x=0, the topbar frame clamps to >= 84pt.
+        // Even if the web slot starts at x=0, the topbar frame clamps to >= 84pt
+        // and never exceeds the web slot's right edge (240pt -> max width 156pt).
         let left_slot = ViewTabSlot {
             x: 0.0,
             y: 8.0,
             width: 240.0,
             height: 42.0,
         };
-        let (clamped_x, _, _, _) =
-            compute_glass_frame(left_slot, Placement::Top, 800.0, 600.0, false, 300.0, 28.0)
+        let (clamped_x, _, clamped_w, _) =
+            compute_glass_frame(left_slot, Placement::Top, 800.0, 600.0, false, 300.0, 28.0, None)
                 .expect("clamped frame");
         assert_eq!(clamped_x, 84.0);
+        assert_eq!(clamped_w, 156.0);
+
+        // Top-right action orbs bound the right edge so the tab bar never overlaps them.
+        let mid_slot = ViewTabSlot {
+            x: 84.0,
+            y: 8.0,
+            width: 500.0,
+            height: 42.0,
+        };
+        let (mx, _, mw, _) = compute_glass_frame(
+            mid_slot,
+            Placement::Top,
+            740.0,
+            600.0,
+            true,
+            420.0,
+            28.0,
+            Some(460.0),
+        )
+        .expect("bounded by top-right actions");
+        assert!(mx + mw <= 450.0, "stays >=10pt left of action orbs at 460: right={}", mx + mw);
     }
 
     #[test]
@@ -1340,11 +1421,11 @@ mod tests {
             height: 48.0,
         };
         let (x, y, w, h) =
-            compute_glass_frame(slot, Placement::Bottom, 390.0, 800.0, true, 300.0, 28.0)
+            compute_glass_frame(slot, Placement::Bottom, 390.0, 800.0, true, 300.0, 28.0, None)
                 .expect("bottom frame");
         assert_eq!(w, 312.0);
         assert_eq!(h, 40.0);
-        assert!(x >= 8.0 && x < 20.0, "centered in narrow bottom slot: x={x}");
+        assert!(x >= 10.0 && x + w <= 324.0, "strictly inside narrow bottom slot: x={x}, w={w}");
         assert_eq!(y, 744.0);
     }
 
