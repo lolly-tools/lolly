@@ -757,9 +757,11 @@ export function onPreviewKey(fc: FcCtx, e: KeyboardEvent): void {
     refitAfterChrome(fc);
   }
 }
-// Dismiss popover / more-panel on outside click.
+// Dismiss popover / more-panel on outside click. The compact bar's own buttons are not
+// outside: each one closes its sheet itself on the click, and closing it here on the press
+// made a second tap on Add shut the sheet and then open it again.
 export const onDocDown = (fc: FcCtx, e: PointerEvent): void => {
-  if (fc.popover && !fc.popover.contains(e.target as Node) && !(e.target as Element).closest?.('[data-text-adjust]')) fc.toolbox.closePopover();
+  if (fc.popover && !fc.popover.contains(e.target as Node) && !(e.target as Element).closest?.('[data-text-adjust], .design-compact-actions')) fc.toolbox.closePopover();
   // The colour popover is a companion of the panel, not an outside click: the whole
   // point of the gradient panel is to pick stop colours from the brand palette, and
   // closing the panel the moment you reached for a swatch made that a two-click

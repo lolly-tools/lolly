@@ -55,14 +55,14 @@ Arrangements group by how much of the parent brand the audience sees: the parent
 | Group | Arrangement | What the audience sees | Use in Lolly today | Not yet |
 | --- | --- | --- | --- | --- |
 | Unify | Monolithic | One masterbrand, a descriptor and a division colour | One design system with a colourway per division, made in the Colours room and picked per artefact; each person takes their division's colourway as their own in Settings | An organisation setting a division's colourway for its people |
-| Unify | Expanded | The masterbrand above each product, each with its own colour and mark | One design system, a colourway and a logo identity per product; each product team takes its colourway as its own in Settings; a template per product with its logo placed | A colourway choosing its logo identity; tools drawing a product's logo; generated product lockups |
+| Unify | Expanded | The masterbrand above each product, each with its own colour and mark | One design system, a colourway and a logo identity per product; each product team takes its colourway as its own in Settings; a colourway can select the product logo through its tokens | Choosing the colourway's logo identity in the app |
 | Unify | Rotating lead colour | One brand whose lead colour changes from piece to piece, or shows every lead at once | One design system with colourways, chosen per row in a batch CSV or per file with `--themes` on the command line; charts, gradients and covers draw on every lead | A series that picks colourways by a rule; a colourway control in the batch grid |
 | Subset | Driven | The parent's logo with each business's name, tailored by audience | One design system, or a copy per business kept in step with **Review an upstream update** | A business design system that stays linked to the parent |
-| Endorse | Appended | A brand's own mark with "by" the parent, for a limited time | A design system for the brand, the endorsed lockup as a custom mark, a published version for the endorsement | Generated endorsement lockups; an end date |
+| Endorse | Appended | A brand's own mark with "by" the parent, for a limited time | A design system for the brand, a lockup layout or a finished custom mark, a published version for the endorsement | An end date on the brand relationship |
 | Endorse | Apparent | Distinct marks that share type, grid and motion | A design system per brand, copied from a shared start and kept in step with **Review an upstream update** | A shared core the brands follow as it changes |
-| Detach | Shadow | Related brands that each define themselves | A design system per brand | A record of how they relate |
+| Detach | Shadow | Related brands that each define themselves | A design system per brand with a named parent or partner in its token file | |
 | Detach | Discrete | Brands with no visible relationship | A design system per brand, switched per job; a saved piece offers to switch back to the design system it was made with | One artefact per brand open side by side |
-| Across | Co-branding | A partner's mark on your artwork | The lead brand's design system; the partner's logo placed as an image or a custom mark; Lolly Logo Wall for sponsor walls, which can take a logo from a partner's [brand page](/info/brand-page.html) in a terminal; each brand's skills given to an agent under their own names. On Lolly Work, a [partner programme](/info/manage/run-a-partner-programme.html) keeps each partner company's logos and details, fills them into your templates and records the company in each file, and a partner kit checks the partner's marks as partners work | Partner kits outside a Lolly Work partner programme; generated lockups |
+| Across | Co-branding | A partner’s mark on your artwork | Use a local or pack partner kit, a Design lockup layout or Logo Wall’s **Pair**. A Work partner programme can fill a company’s marks and details into templates. See [Co-branding](#co-branding). | |
 | Across | White label | One asset re-skinned for each client | A design system per client, switched per job; a reusable tool per client | Keeping clients apart automatically |
 | Across | Seasons and campaigns | A seasonal skin over the core, for a set time | A colourway for a season that changes only the lead colour; a theme group of kind `campaign` with a date window for more, chosen in the tool; a [brand page](/info/brand-page.html) that shows each colourway | Applying the window to new work; scheduling |
 
@@ -112,7 +112,9 @@ Expanded brands in the wild: Atlassian, Adobe and Google.
 4. Each product team takes its colourway as its own in **Settings → Appearance**, so the app and each new piece start in the product's colour.
 5. Use the shared templates for every product.
 
-**Not yet:** a colourway can state its own logo in the token document, and the app has no control for writing one. Lolly does not generate the masterbrand-above-product lockup. **Until then:** place a product's own logo or lockup by hand, then keep that piece as the product's template with **Save as** and **Save as a template** ([Templates](/info/templates.html#save-one-from-a-tool)). Each new piece from the template starts with the product's logo in place, in the product's colourway.
+A colourway can select its product’s logo through a token alias. Save a template with the masterbrand and product marks arranged together for pieces that need both.
+
+**Not yet:** the app has no control for choosing which logo identity a colourway uses. **Until then:** set the logo alias in the [colourway’s token set](/info/colourways.html).
 
 ### Rotating lead colour
 
@@ -153,7 +155,7 @@ Driven brands in the wild: Tata, Virgin and Mitsubishi.
 3. Keep the parent's tokens as a file too, with **Tokens (.json)** in the bar's **More** menu.
 4. An organisation that runs its own Lolly can supply the parent's design system to everyone. When its catalogue is not locked, it can also offer each business's design system beside the parent's, and each arrives as an editable copy ([Configuration](/info/configuration.html#supplied-and-local-design-systems)).
 
-**Not yet:** a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself. Tailoring by audience beyond colour is not built. **Until then:** when the parent changes, send each business the new **Tokens (.json)** file. In **Tokens → Inspect every token (advanced) → Review an upstream update**, the business gives the earlier file and the new one, reviews what moves and applies. A value the business changed itself comes up as a conflict, with **Keep local** or **Use incoming** to choose, and nothing changes until the business applies ([Review a change](/info/token-workflows.html#review-a-change)). `lolly system sync` does the same in a terminal.
+**Not yet:** a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself. **Until then:** when the parent changes, send each business the new **Tokens (.json)** file. In **Tokens → Inspect every token (advanced) → Review an upstream update**, the business gives the earlier file and the new one, reviews what moves and applies. A value the business changed itself comes up as a conflict, with **Keep local** or **Use incoming** to choose, and nothing changes until the business applies ([Review a change](/info/token-workflows.html#review-a-change)). `lolly system sync` does the same in a terminal.
 
 <!--i:eti-award-->
 ## Endorse: the parent stands behind a brand of its own
@@ -171,7 +173,7 @@ Appended brands in the wild: Broadcom and Meta.
 **What to do today:**
 
 1. Make a **design system for Ferro**.
-2. Make the endorsed lockup from both marks in your drawing tool, and add the lockup as a **custom mark** in the **Logos** room.
+2. Arrange the two marks in a Design lockup layout, or add an existing finished lockup as a **custom mark** in the **Logos** room.
 3. **Publish a version** while the endorsement runs, and give the version the period in its name, such as *Ferro by Halcyon, 2026 to 2027*.
 4. When the endorsement ends, replace the custom mark and publish a new version.
 
@@ -179,7 +181,7 @@ An export drawn from a published version records that version, and *Recreate wit
 
 For a parent, endorser, funder or partner that appears across many pieces, declare a `relations` entry under `$extensions["com.suse.lolly"]` with its marks, allowed grounds (named surfaces or six-digit hex colours), acknowledgement line and placement. A `required-line` rule can set `relation` and `markRequired: true` so `lolly check` reports when the relation's mark is missing or placed on a ground outside its allowed list.
 
-**Not yet:** Lolly does not generate an endorsement lockup from the two marks, and a design system cannot carry the date an endorsement ends. **Until then:** the version's name records the period, and replacing the custom mark ends the endorsement for new work.
+**Not yet:** a brand relation has no endorsement end date. **Until then:** name the published version for the endorsement period and publish a replacement when the term ends.
 
 ### Apparent
 
@@ -217,7 +219,7 @@ Shadow brands in the wild: the Volkswagen Group, and the luxury lines of Honda a
 - Make a **design system per brand**. Lolly keeps each one's tokens, fonts, logos and versions apart.
 - Name each design system after its brand, so the list in **Settings → Preferences → Design systems** reads clearly when you switch.
 
-**Not yet:** Lolly does not record that the brands are related. **Until then:** keep the relationship in your own records; nothing the audience sees needs the record.
+- Record the parent or partner in each relevant design system’s `relations` list. The entry can contain just an id, label and role. Add marks or an acknowledgement line when the relationship should appear on a piece. See [Design tokens](/info/design-tokens.html).
 
 ### Discrete
 

@@ -226,12 +226,19 @@ export function spawnPopover(fc: FcCtx, anchor: HTMLElement, items: PopItem[]): 
   const isBottomSheet = stageEl.dataset.designLayout === 'compact' && inCompactBar;
   const sheetTab = compactBtn?.dataset.designTab ?? prevSheetTab;
 
+  // One sheet replacing another does not fall and rise again: the old one goes at once
+  // and the new one appears in its place.
+  const leaving = stageEl.ownerDocument.querySelectorAll<HTMLElement>('.fc-popover--bottom-sheet.is-leaving');
+  const replacingSheet = isBottomSheet && (!!fc.popover?.classList.contains('fc-popover--bottom-sheet') || leaving.length > 0);
+  if (replacingSheet && fc.popover) fc.popover.dataset.instantClose = '1';
+  for (const gone of leaving) gone.remove();
   fc.toolbox.closePopover();
   fc.popover = document.createElement('div');
   fc.popover.className = isBottomSheet ? 'fc-popover fc-popover--bottom-sheet' : 'fc-popover';
   if (isBottomSheet && sheetTab) {
     fc.popover.dataset.designSheet = sheetTab;
   }
+  if (replacingSheet) fc.popover.dataset.noEnter = '';
   // A MENU, and one the keyboard can actually use. The popover is appended to the
   // STAGE (it has to be, to position itself absolutely inside it), so it is after
   // every bar and rail control in DOM order: a Tab from the trigger walked the whole

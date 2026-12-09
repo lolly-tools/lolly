@@ -62,6 +62,12 @@ jobs:
         run: pnpm run check:docs-nav
       - name: Build the /info site
         run: pnpm run build:info
+      - name: Ask section ranks, answer passages and vector alignment
+        env:
+          LOLLY_ASK_INFO_DIR: shells/web/public/info
+        run: |
+          node --test shells/web/src/lib/ask/vectors-staleness.test.ts
+          pnpm run check:ask-answers
       - name: Docs wording gate (sources and built pages)
         run: node scripts/check-docs-vernacular.ts
 
