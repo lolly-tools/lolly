@@ -157,7 +157,7 @@ export function assetsSectionHtml(cat: CatCtx): string {
     return `${uploadsSectionHtml(cat, [])}<p class="cat-empty" role="status">${t("No catalogue assets found. Once the catalogue syncs they'll appear here - or drop your own images in above.")}</p>`;
   }
 
-  const showStrip = cat.favStripOn && cat.catLayout === 'grid' && !cat.query && (favItems(cat).length > 0 || favSwatches(cat).length > 0);
+  const showStrip = cat.favStripOn && !cat.query && (favItems(cat).length > 0 || favSwatches(cat).length > 0);
   const userItems = sortAssets(visible.filter(a => a.source === 'user'), cat.catSort, cat.catSortRev);
   const isPack = (a: AssetRef): boolean => a.source !== 'user' && !!emojiPackMeta(a);
   const packItems = sortAssets(visible.filter(isPack), cat.catSort, cat.catSortRev);

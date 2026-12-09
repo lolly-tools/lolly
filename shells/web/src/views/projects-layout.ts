@@ -15,5 +15,5 @@ export function applyProjectsLayout(root: HTMLElement, view: ProjectsViewMode): 
   }
   const panel = document.querySelector('.projects-viewmenu');
   if (panel) syncLayoutControls(panel, mode, 'data-vm');
-  root.querySelector<HTMLElement>('.projects-featured')?.toggleAttribute('hidden', mode !== 'grid' || !readFavStripOn('projects'));
+  root.querySelector<HTMLElement>('.projects-featured')?.toggleAttribute('hidden', !readFavStripOn('projects'));
 }

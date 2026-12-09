@@ -106,7 +106,7 @@ export function mountFavStrip(cat: CatCtx): void {
 // handler. No-op while the strip is off or a search is active (it isn't shown then).
 export function refreshFavStrip(cat: CatCtx): void {
   const { viewEl } = cat;
-  if (!cat.favStripOn || cat.catLayout !== 'grid' || cat.query) return;
+  if (!cat.favStripOn || cat.query) return;
   const assets = viewEl.querySelector<HTMLElement>('.cat-assets');
   if (!assets) return;
   let mount = viewEl.querySelector<HTMLElement>('.cat-fav-strip');

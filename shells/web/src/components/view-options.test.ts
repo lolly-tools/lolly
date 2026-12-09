@@ -49,11 +49,12 @@ test('the default step leaves the grid with no attribute; every other step names
   assert.equal(el.hasAttribute('data-card-size'), false);
 });
 
-test('the slider row is a labelled five-step range between the two grid glyphs, hidden on request', () => {
+test('the slider row is a labelled five-step range between the two grid glyphs, inert in List', () => {
   const host = document.createElement('div');
   host.innerHTML = VO.cardSizeHtml(1, true);
   const row = host.querySelector<HTMLElement>('.view-options-size')!;
-  assert.equal(row.hidden, true);
+  assert.equal(row.hidden, false);
+  assert.equal(row.hasAttribute('inert'), true);
   const range = row.querySelector<HTMLInputElement>('input[type="range"].field-range')!;
   assert.deepEqual([range.min, range.max, range.step, range.value], ['0', '4', '1', '1']);
   assert.equal(range.getAttribute('aria-label'), 'Card size');
@@ -82,9 +83,9 @@ test('viewOptionsButtonHtml stamps view-options-btn and optional has-active, and
   assert.equal(btn.classList.contains('cat-viewopts-btn'), true);
   assert.equal(btn.classList.contains('has-active'), true);
 
-  host.innerHTML = VO.favouritesViewSection('coverflow', { show: false, hidden: true, toggleClass: 'cat-favstrip-toggle' });
+  host.innerHTML = VO.favouritesViewSection('coverflow', { show: false, toggleClass: 'cat-favstrip-toggle' });
   const sec = host.querySelector<HTMLElement>('.filter-pop-sort')!;
-  assert.equal(sec.hidden, true);
+  assert.equal(sec.hidden, false);
   const check = sec.querySelector<HTMLInputElement>('[data-favstrip-toggle]')!;
   assert.equal(check.checked, false);
   assert.equal(check.classList.contains('cat-favstrip-toggle'), true);

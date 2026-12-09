@@ -97,13 +97,14 @@ test('scroll follows the anchor without moving when the settings themselves scro
   f.close();
 });
 
-test('card size hides in list layout, returns with Grid, and reports each step it is dragged to', () => {
+test('card size keeps its place in List, enables in Grid, and reports each step it is dragged to', () => {
   const f = fixture();
   f.popover.open();
   const row = () => f.panel()!.querySelector<HTMLElement>('.view-options-size')!;
-  assert.equal(row().hidden, true, 'list layout has no cards to size');
+  assert.equal(row().hidden, false);
+  assert.equal(row().hasAttribute('inert'), true);
   f.panel()!.querySelector<HTMLElement>('[data-vm="grid"]')!.click();
-  assert.equal(row().hidden, false, 'Grid brings the slider back');
+  assert.equal(row().hasAttribute('inert'), false);
   const grid = f.w.document.body.appendChild(f.w.document.createElement('div'));
   grid.className = 'projects-grid';
   const range = row().querySelector<HTMLInputElement>('input[type="range"]')!;

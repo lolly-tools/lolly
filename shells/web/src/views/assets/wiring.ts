@@ -446,11 +446,6 @@ export function wire(cat: CatCtx): void {
       cat.catLayout = next;
       writeLayout('catalog', next); updateRouteParams({ layout: next === 'grid' ? null : next });
       applyLayout(viewEl.querySelector('.catalog'), next); syncLayoutControls(viewEl, next, 'data-catlayout');
-      if (next === 'grid') {
-        cat.sections.refreshFavStrip();
-      } else {
-        cat.featuredHandle?.destroy(); cat.featuredHandle = null; viewEl.querySelector('.cat-fav-strip')?.remove();
-      }
       return;
     }
     const densitySeg = target.closest<HTMLElement>('[data-catdensity]');
@@ -537,16 +532,10 @@ export function wire(cat: CatCtx): void {
     cat.favStripOn = (e.target as HTMLInputElement).checked;
     updateRouteParams({ favourites: cat.favStripOn ? '1' : '0' });
     writeFavStripOn('catalog', cat.favStripOn);
-    const assets = viewEl.querySelector<HTMLElement>('.cat-assets');
-    let mount = viewEl.querySelector<HTMLElement>('.cat-fav-strip');
-    if (cat.favStripOn && cat.catLayout === 'grid') {
-      if (!mount && assets && (cat.filters.favItems().length || cat.filters.favSwatches().length)) {
-        mount = document.createElement('div'); mount.className = 'cat-fav-strip';
-        assets.insertBefore(mount, assets.firstChild);
-      }
-      cat.sections.mountFavStrip();
-    } else {
-      cat.featuredHandle?.destroy(); cat.featuredHandle = null; mount?.remove();
+    if (cat.favStripOn) cat.sections.refreshFavStrip();
+    else {
+      cat.featuredHandle?.destroy(); cat.featuredHandle = null;
+      viewEl.querySelector('.cat-fav-strip')?.remove();
     }
   });
 

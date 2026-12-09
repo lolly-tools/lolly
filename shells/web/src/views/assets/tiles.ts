@@ -330,7 +330,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
     right: `${viewOptionsButtonHtml('cat-viewopts-btn', { expanded: cat.viewOptsOpen, hasActive: catalogHasActiveOptions(cat) })}${history}`,
     popover: `
         <div class="cat-viewopts filter-popover view-options" role="group" aria-label="${escapeText(t('View options'))}"${cat.viewOptsOpen ? '' : ' hidden'}>
-          ${favouritesViewSection(cat.favView, { show: cat.favStripOn, hidden: cat.catLayout !== 'grid', toggleClass: 'cat-favstrip-toggle' })}
+          ${favouritesViewSection(cat.favView, { show: cat.favStripOn, toggleClass: 'cat-favstrip-toggle' })}
           ${viewOptionsSection(t('Layout'), layoutControlHtml('catalog-layout', cat.catLayout, 'data-catlayout') + cardSizeHtml(cat.cardSize, cat.catLayout === 'list') + densityHtml('catalog-density', cat.catDensity).replaceAll('data-density-mode', 'data-catdensity'))}
           ${sortSection('catalog-sort', [
             { id: 'default', label: t('Default') },
