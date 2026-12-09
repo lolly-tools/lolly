@@ -102,7 +102,13 @@ jobs:
 
       - name: Compile an unsigned device archive
         working-directory: shells/tauri-mobile
-        run: pnpm run tauri ios build --target aarch64 --no-sign --archive-only --ci
+        run: |
+          set -euo pipefail
+          export RUSTUP_TOOLCHAIN=stable
+          export CARGO_BUILD_RUSTC="$(rustup which --toolchain stable rustc)"
+          export CARGO_BUILD_RUSTDOC="$(rustup which --toolchain stable rustdoc)"
+          export PATH="$(dirname "$CARGO_BUILD_RUSTC"):$PATH"
+          pnpm run tauri ios build --target aarch64 --no-sign --archive-only --ci
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
           NODE_OPTIONS: --max-old-space-size=6144
