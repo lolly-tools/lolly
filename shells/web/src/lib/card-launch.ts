@@ -49,6 +49,7 @@ export function liftCard(card: HTMLElement, duration = 700): () => void {
   });
   const frames = surroundFrames(rect, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0, left, top);
   // The tint leaves with its own view, including when the router holds the gallery.
+  rim.style.clipPath = String(frames[0]!.clipPath);
   (card.closest('dialog[open], .asset-picker-modal, #view') ?? document.body).append(rim);
   card.classList.add('is-launching');
   const motion = card.animate(spring, timing);
