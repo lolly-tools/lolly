@@ -838,7 +838,7 @@ stroke-width:.81;
 .filter-pop-sort { display: flex; flex-direction: column; gap: var(--sp-3); }
 
 /* Featured view-mode segmented control (Gallery | Cover Flow). */
-.view-seg { display: flex; gap: var(--sp-3) 0; }
+.view-seg { display: flex; gap: var(--sp-3) 0; border-radius: var(--ui-radius-panel); }
 .view-seg[hidden] { display: none; }
 .view-seg-btn {
   flex: 1;

@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:8f0f4e30-48e4-4800-8e19-feee97e49e5f",
+  "serialNumber": "urn:uuid:e89c2a9c-cb72-4a7a-8924-59c964a4bb56",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-09T13:09:20.081Z",
+    "timestamp": "2026-12-09T13:50:18.847Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -14865,6 +14865,31 @@
         {
           "name": "lolly:source",
           "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/sha2@0.11.3",
+      "name": "sha2",
+      "version": "0.11.3",
+      "purl": "pkg:cargo/sha2@0.11.3",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "packages/node-shell/wasm/gridcraft-calc/Cargo.lock"
         }
       ]
     },
