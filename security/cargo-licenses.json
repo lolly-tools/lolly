@@ -60,7 +60,7 @@
     "block2@0.6.2": "MIT",
     "blocking@1.7.0": "Apache-2.0 OR MIT",
     "brotli-decompressor@6.0.1": "BSD-3-Clause OR MIT",
-    "brotli-decompressor@6.4.0": "BSD-3-Clause OR MIT",
+    "brotli-decompressor@6.4.2": "BSD-3-Clause OR MIT",
     "brotli@9.0.0": "BSD-3-Clause AND MIT",
     "bs58@0.5.1": "MIT OR Apache-2.0",
     "bumpalo@3.20.3": "MIT OR Apache-2.0",
