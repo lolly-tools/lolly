@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { startAssetCardDrag } from '../lib/card-drag-motion.ts';
+
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
 import { recentPickerItems, recordRecentAsset, recordUploadedAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
@@ -825,10 +827,7 @@ async function render(
   root.addEventListener('dragstart', (e) => {
     const cardEl = (e.target as HTMLElement).closest?.('[data-asset-id]') as HTMLElement | null;
     if (!cardEl || !(e as DragEvent).dataTransfer) return;
-    const dt = (e as DragEvent).dataTransfer!;
-    dt.setData('text/lolly-asset', cardEl.dataset.assetId!);
-    dt.setData('text/plain', cardEl.dataset.assetId!);
-    dt.effectAllowed = 'copy';
+    startAssetCardDrag(e, cardEl.closest<HTMLElement>('.asset-picker-card') ?? cardEl, cardEl.dataset.assetId!);
   });
   root.querySelector<HTMLElement>('.asset-picker-panel')?.addEventListener('keydown', (e) => {
     if (e.target === searchInput) {

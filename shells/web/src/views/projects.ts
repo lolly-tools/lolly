@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { startCardDrag } from '../lib/card-drag-motion.ts';
+
 import { embeddablePictureSrc, rowPicture } from '../lib/session-picture.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { updateRouteParams } from '../lib/url-state.ts';
@@ -1306,8 +1308,7 @@ export async function mountProjects(
       const mime = kind === 'folder' ? 'text/lolly-folder' : kind === 'image' ? 'text/lolly-image' : 'text/lolly-session';
       tile.setAttribute('draggable', 'true');
       tile.addEventListener('dragstart', (e) => {
-        e.dataTransfer!.setData(mime, tile.dataset.ref!);
-        e.dataTransfer!.effectAllowed = 'move';
+        startCardDrag(e, tile, 'move', { [mime]: tile.dataset.ref! });
         tile.classList.add('is-dragging');
         root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
       });

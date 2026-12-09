@@ -7,6 +7,8 @@
  * a value (an event listener), goes through `cat.<module>.<fn>`. Extracted verbatim
  * from mountCatalog() by scripts/split-closure.ts.
  */
+import { startAssetCardDrag } from '../../lib/card-drag-motion.ts';
+
 import { updateRouteParams } from '../../lib/url-state.ts';
 import { withCatalogFacet, type CatalogFacet, type CatSort, type TypeFilter } from '../assets-filter.ts';
 import { t, tRaw } from '../../i18n.ts';
@@ -561,10 +563,7 @@ export function wire(cat: CatCtx): void {
 export const onTileDragStart = (_cat: CatCtx, e: DragEvent): void => {
   const tile = (e.target as HTMLElement).closest?.('.cat-tile[data-id]') as HTMLElement | null;
   if (!tile || !e.dataTransfer) return;
-  const id = tile.dataset.id!;
-  e.dataTransfer.setData('text/lolly-asset', id);
-  e.dataTransfer.setData('text/plain', id);
-  e.dataTransfer.effectAllowed = 'copy';
+  startAssetCardDrag(e, tile, tile.dataset.id!);
 };
 export function wiringOps(cat: CatCtx) {
   return {

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { startCardDrag } from '../lib/card-drag-motion.ts';
+
 import { isPhoneLayout } from '../lib/layout-posture.ts';
 import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { closeOptionPicker, drawsAsButtons, optionPickerHtml, wireOptionPicker } from '../lib/option-picker.ts';
@@ -2318,12 +2320,10 @@ export function renderInputs(
 
     head.addEventListener('dragstart', (e) => {
       _blockDrag = { inputId: blockId, from: idx, intent: null, over: null };
-      e.dataTransfer!.effectAllowed = 'move';
+      const preview = item.getBoundingClientRect().height > window.innerHeight / 2 ? head : item;
       try {
-        e.dataTransfer!.setData('text/plain', String(idx));
-      } catch {
-        /* Safari */
-      }
+        startCardDrag(e, preview, 'move', { 'text/plain': String(idx) });
+      } catch { /* Safari can refuse the text payload. The internal reorder still works. */ }
       item.classList.add('is-dragging');
     });
     head.addEventListener('dragend', () => {
