@@ -144,10 +144,11 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         const look = '.tool-masonry .gtile--has-preview:not(.is-filtered)';
         const icon = '.tool-masonry .gtile:not(.gtile--has-preview):not(.is-filtered):not(.gtile--hiddenbox)';
         const hasIconTile = (await page.locator(icon).count()) > 0;
-        let last: { look: Box; icon: Box | null; card: number } | null = null;
+        type StepSizes = { look: Box; icon: Box | null; card: number };
+        let last = null as StepSizes | null;
         for (const step of [0, 1, 2, 3, 4]) {
           await setStep(page, step);
-          const now = {
+          const now: StepSizes = {
             look: await thumbOf(page, look),
             icon: hasIconTile ? await thumbOf(page, icon) : null,
             card: await page.locator(look).first().evaluate(el => el.getBoundingClientRect().width),
@@ -158,10 +159,12 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
           for (const [kind, box] of checks) {
             assert.ok(Math.abs(box.width - want.w) <= 1 && Math.abs(box.height - want.h) <= 1,
               `step ${step}: the ${kind} thumbnail is ${box.width}x${box.height}, the step says ${want.w}x${want.h}`);
-            const prev = last?.[kind];
-            if (prev) {
-              assert.ok(box.width > prev.width && box.height > prev.height,
-                `step ${step}: the ${kind} thumbnail grew from ${prev.width}x${prev.height} to ${box.width}x${box.height}`);
+            if (last) {
+              const prev = last[kind];
+              if (prev) {
+                assert.ok(box.width > prev.width && box.height > prev.height,
+                  `step ${step}: the ${kind} thumbnail grew from ${prev.width}x${prev.height} to ${box.width}x${box.height}`);
+              }
             }
           }
           if (last && !mobile) assert.ok(now.card >= last.card, `step ${step}: the column does not shrink`);
