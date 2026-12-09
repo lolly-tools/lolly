@@ -48,6 +48,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
     FORBID_TAGS: ['iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'link', 'meta', 'foreignObject', 'animate', 'set'],
     FORBID_ATTR: ['srcset', 'autoplay'],
   });
+  if (!clean) return null;
   for (const node of clean.querySelectorAll('*')) {
     for (const attr of ['style', 'fill', 'stroke', 'filter', 'clip-path', 'mask', 'cursor', 'marker-start', 'marker-mid', 'marker-end']) {
       const value = node.getAttribute(attr);

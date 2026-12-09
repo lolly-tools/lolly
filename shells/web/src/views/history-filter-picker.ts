@@ -30,7 +30,7 @@ export function historyFilterPicker(select: HTMLSelectElement, options: PickerOp
       if (disposed) return;
       const fragment = purify.sanitize(markup, { USE_PROFILES: { svg: true }, RETURN_DOM_FRAGMENT: true,
         FORBID_TAGS: ['style', 'image', 'use', 'a'], FORBID_ATTR: ['style'] });
-      if (fragment.querySelector('svg')) cover.replaceChildren(fragment);
+      if (fragment?.querySelector('svg')) cover.replaceChildren(fragment);
     }).catch(() => {});
     return cover;
   };
