@@ -92,11 +92,11 @@ pub fn install(app: &tauri::AppHandle) {
 
 #[cfg(target_os = "macos")]
 mod mac {
-    use std::ffi::{c_char, c_void};
+    use std::ffi::c_void;
     use std::sync::OnceLock;
 
     use objc2::rc::Retained;
-    use objc2::runtime::{AnyClass, AnyObject, Bool, Imp, Sel};
+    use objc2::runtime::{AnyObject, Bool, Imp, Sel};
     use objc2::{sel, AllocAnyThread, MainThreadMarker};
     use objc2_app_kit::NSApplication;
     use objc2_core_spotlight::{
@@ -155,17 +155,30 @@ mod mac {
         )
     }
 
+    type WillContinue = unsafe extern "C-unwind" fn(&AnyObject, Sel, &AnyObject, &NSString) -> Bool;
+    type Continue = unsafe extern "C-unwind" fn(&AnyObject, Sel, &AnyObject, &NSUserActivity, *mut c_void) -> Bool;
+    static ORIGINAL_HANDLERS: OnceLock<(WillContinue, Continue)> = OnceLock::new();
+
+    unsafe extern "C-unwind" fn will_continue(
+        this: &AnyObject, cmd: Sel, application: &AnyObject, kind: &NSString,
+    ) -> Bool {
+        if kind.isEqualToString(CSSearchableItemActionType) {
+            return Bool::YES;
+        }
+        (ORIGINAL_HANDLERS.get().unwrap().0)(this, cmd, application, kind)
+    }
+
     /// `application:continueUserActivity:restorationHandler:`. AppKit calls this
     /// when a person chooses one of the rows above. The identifier is the route.
     unsafe extern "C-unwind" fn continue_activity(
-        _this: &AnyObject,
-        _cmd: Sel,
-        _application: &AnyObject,
+        this: &AnyObject,
+        cmd: Sel,
+        application: &AnyObject,
         activity: &NSUserActivity,
-        _restoration: *mut c_void,
+        restoration: *mut c_void,
     ) -> Bool {
         if !activity.activityType().isEqualToString(CSSearchableItemActionType) {
-            return Bool::NO;
+            return (ORIGINAL_HANDLERS.get().unwrap().1)(this, cmd, application, activity, restoration);
         }
         let route = activity
             .userInfo()
@@ -181,35 +194,24 @@ mod mac {
         }
     }
 
-    /// The window library owns the application delegate and does not answer this
-    /// one message, so the method is added to its class. `class_addMethod` leaves
-    /// an existing method alone, so a later library version that answers the
-    /// message itself keeps its own answer.
+    /// Tao handles web browsing activities. Keep both of its handlers for those
+    /// activities and recognise a Core Spotlight selection on the same delegate.
     pub fn install(app: &AppHandle) {
-        if APP.set(app.clone()).is_err() {
-            return;
-        }
-        let Some(mtm) = MainThreadMarker::new() else {
-            return;
-        };
-        let Some(delegate) = NSApplication::sharedApplication(mtm).delegate() else {
-            return;
-        };
+        let Some(mtm) = MainThreadMarker::new() else { return };
+        let Some(delegate) = NSApplication::sharedApplication(mtm).delegate() else { return };
         let object: &AnyObject = delegate.as_ref();
-        let class: *const AnyClass = object.class();
-        // BOOL return, then self, _cmd and three objects (the last is a block).
-        let types = c"B@:@@@".as_ptr() as *const c_char;
+        let class = object.class();
+        let Some(will) = class.instance_method(sel!(application:willContinueUserActivityWithType:)) else { return };
+        let Some(open) = class.instance_method(sel!(application:continueUserActivity:restorationHandler:)) else { return };
+        if APP.set(app.clone()).is_err() { return }
+        // These are Tao's two NSApplicationDelegate methods. The signatures above
+        // match their Objective-C ABI, including the opaque restoration block.
         unsafe {
-            let imp: Imp = std::mem::transmute(continue_activity as unsafe extern "C-unwind" fn(_, _, _, _, _) -> _);
-            let added = objc2::ffi::class_addMethod(
-                class as *mut AnyClass,
-                sel!(application:continueUserActivity:restorationHandler:),
-                imp,
-                types,
-            );
-            if !added.as_bool() {
-                eprintln!("[spotlight] the application delegate already answers continueUserActivity; results will open the app without a route");
-            }
+            let original = (std::mem::transmute::<Imp, WillContinue>(will.implementation()),
+                            std::mem::transmute::<Imp, Continue>(open.implementation()));
+            if ORIGINAL_HANDLERS.set(original).is_err() { return }
+            will.set_implementation(std::mem::transmute::<WillContinue, Imp>(will_continue));
+            open.set_implementation(std::mem::transmute::<Continue, Imp>(continue_activity));
         }
     }
 }
