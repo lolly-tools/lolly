@@ -20,6 +20,11 @@ globalThis.DOMParser = dom.window.DOMParser;
 globalThis.CSS = { escape: (s: string) => s.replace(/([^\w-])/g, '\\$1') } as unknown as typeof CSS;
 (globalThis as { location?: Location }).location = dom.window.location as unknown as Location;
 
+globalThis.history = dom.window.history as unknown as History;
+const dialogProto = dom.window.HTMLDialogElement.prototype;
+dialogProto.showModal = function () { this.open = true; };
+dialogProto.close = function () { this.open = false; };
+
 let mobile = false;
 const mm = (q: string) => ({
   matches: q.includes('max-width: 640px') ? mobile : (!mobile && (q.includes('pointer: fine') || q.includes('min-width'))),
@@ -226,6 +231,7 @@ test('Ask Lolly is a page of the same window: seeded once, asked in place, and B
   await tick();
   const panel = document.querySelector<HTMLElement>('.docs-win')!;
   assert.equal(isDocsWindowOpen(), true);
+  assert.ok(panel.closest('dialog[open]'));
   assert.equal(panel.classList.contains('is-ask'), true);
   assert.equal(panel.querySelector('.docs-win-title')!.textContent, 'Ask Lolly');
   assert.equal(panel.querySelector<HTMLElement>('[data-docs-act="copy-link"]')!.hidden, true, 'a conversation has no link to copy');
@@ -256,6 +262,15 @@ test('Ask Lolly is a page of the same window: seeded once, asked in place, and B
   assert.deepEqual(navigated, ['#/ask']);
   assert.equal(isDocsWindowOpen(), false);
   assert.equal(destroyed, 2);
+  assert.equal(document.querySelector('dialog[open]'), null);
+
+  openAskWindow();
+  await tick();
+  panel.querySelector<HTMLButtonElement>('[data-docs-act="dock"]')!.click();
+  assert.equal(isDocked('docs'), true);
+  assert.equal(document.querySelector('dialog[open]'), null);
+  assert.equal(isDocsWindowOpen(), true);
+  closeDocsWindow();
 
   mobile = true;
   assert.equal(openAskWindow('on a phone'), false, 'a phone keeps the routed view');
