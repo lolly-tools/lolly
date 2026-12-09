@@ -19,6 +19,7 @@ const EXPORTS: [&str; 4] = [
     "_data_from_bytes",
     "_string_from_bytes",
 ];
+const RUNTIME_MEMBERS: [&str; 2] = ["SwiftRs.o", "lib.swift.o"];
 const PACKAGE: &str = "tauri-plugin-lolly-auth";
 const MAX_ARCHIVE: usize = 64 * 1024 * 1024;
 type Result<T> = std::result::Result<T, String>;
@@ -211,10 +212,20 @@ pub fn archive_members(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>> {
             offset += 1;
         }
     }
-    if !members.contains_key("SwiftRs.o") {
-        return Err("Swift archive has no single SwiftRs.o runtime member".into());
-    }
+    runtime_member_name(&members)?;
     Ok(members)
+}
+
+pub fn runtime_member_name(members: &BTreeMap<String, Vec<u8>>) -> Result<&'static str> {
+    let mut matched = RUNTIME_MEMBERS
+        .into_iter()
+        .filter(|name| members.contains_key(*name));
+    match (matched.next(), matched.next()) {
+        (Some(only), None) => Ok(only),
+        _ => Err(
+            "Swift archive must have exactly one SwiftRs.o or lib.swift.o runtime member".into(),
+        ),
+    }
 }
 
 pub fn runtime_symbols(nm: &str) -> Result<BTreeMap<String, char>> {
@@ -250,11 +261,12 @@ pub fn verify_member_readback(
     before: &BTreeMap<String, Vec<u8>>,
     after: &BTreeMap<String, Vec<u8>>,
 ) -> Result<()> {
+    let runtime = runtime_member_name(before)?;
     if before.keys().ne(after.keys()) {
         return Err("Swift archive object membership changed".into());
     }
     for (name, bytes) in before {
-        if name != "SwiftRs.o" && after.get(name) != Some(bytes) {
+        if name != runtime && after.get(name) != Some(bytes) {
             return Err("unrelated Swift archive object changed".into());
         }
     }
@@ -394,14 +406,15 @@ pub fn repair_archive(archive: &Path, out: &Path, objcopy: &Path) -> Result<()> 
     }
     let original = bounded_archive_read(&archive)?;
     let before = archive_members(&original)?;
+    let runtime = runtime_member_name(&before)?;
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|_| "invalid scratch clock")?
         .as_nanos();
     let scratch =
         acquire_scratch(owner.join(format!(".lolly-swiftrs-{}-{nonce}", std::process::id())))?;
-    let member = scratch.0.join("SwiftRs.o");
-    fs::write(&member, &before["SwiftRs.o"])
+    let member = scratch.0.join(runtime);
+    fs::write(&member, &before[runtime])
         .map_err(|_| "cannot write owned Swift runtime member")?;
     let symbols = runtime_symbols(&text(run(Path::new("/usr/bin/nm"), &[arg(&member)?])?)?)?;
     if symbols.values().all(|kind| *kind == 'T') {
@@ -430,7 +443,7 @@ pub fn repair_archive(archive: &Path, out: &Path, objcopy: &Path) -> Result<()> 
     run(Path::new("/usr/bin/ranlib"), &[arg(&candidate)?])?;
     let after = archive_members(&bounded_archive_read(&candidate)?)?;
     verify_member_readback(&before, &after)?;
-    if after["SwiftRs.o"] != bounded_archive_read(&member)? {
+    if after[runtime] != bounded_archive_read(&member)? {
         return Err("repaired archive runtime member does not match verified object".into());
     }
     let globals = runtime_symbols(&text(run(Path::new("/usr/bin/nm"), &[arg(&candidate)?])?)?)?;
