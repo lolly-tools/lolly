@@ -95,10 +95,14 @@
   }
 }
 
+/* Each browse view uses the same measured space for its brand and actions. */
+.gallery-topbar .view-toggle-wrap {
+  --browse-nav-start: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--browse-logo-space, 0px));
+}
 @media (min-width: 641px) and (max-width: 1240px) {
   .gallery-topbar .view-toggle-wrap {
-    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
-    width: calc(100% - var(--dock-w, 0px) - max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    left: var(--browse-nav-start);
+    width: calc(100% - var(--dock-w, 0px) - var(--browse-nav-start) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
     transform: none;
     justify-content: center;
     container-type: inline-size;
@@ -107,8 +111,8 @@
 
 @media (min-width: 641px) {
   html[data-edge-dock] .gallery-topbar .view-toggle-wrap {
-    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
-    width: calc(100% - var(--dock-w, 0px) - max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    left: var(--browse-nav-start);
+    width: calc(100% - var(--dock-w, 0px) - var(--browse-nav-start) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
     transform: none;
     justify-content: center;
     container-type: inline-size;

@@ -88,7 +88,7 @@ import { initSelectPreview } from './select-preview.ts';
 import { installDepthSeam } from './lib/depth-seam.ts';
 import { recordTool, recordBatch, bumpMetric, recordFormat } from './metrics.ts';
 import { announce } from './a11y.ts';
-import { afterNextPaint, beginViewFade, navigateNativeTabs, reclaimViewFade, TOOL_OPEN_BEAT_MS, viewSettled } from './view-fade.ts';
+import { afterNextPaint, beginViewFade, isBrowseTabChange, navigateBrowseTabs, reclaimViewFade, TOOL_OPEN_BEAT_MS, viewSettled } from './view-fade.ts';
 import { beginViewLoading, type ViewLoading } from './components/view-loading.ts';
 import { installDropHold, viewFailed, viewLoading, viewReady, type DropNote } from './lib/drop-early.ts';
 import { noteLeavingHref, takeLeavingHref, recordLeave, noteMountedView, rememberViewOnLeave } from './lib/back-nav.ts';
@@ -635,7 +635,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   const reclaimed = holdingLoader ? null : reclaimViewFade(routeSig);
   const holdTool = route.name === 'tool';
   const fade = reclaimed?.fade ?? ((prevRouteName && route.name !== prevRouteName && !holdingLoader)
-    ? beginViewFade(view, holdTool ? { hold: true, source: prevSig } : {})
+    ? beginViewFade(view, holdTool ? { hold: true, source: prevSig } : { browse: isBrowseTabChange(prevRouteName, route.name) })
     : null);
   const heldFade = holdTool && !reclaimed ? fade : null;
 
@@ -2327,7 +2327,7 @@ async function boot(): Promise<void> {
   const onRouteChange = () => {
     if (navQueued) return;
     navQueued = true;
-    Promise.resolve().then(() => { navQueued = false; navigateNativeTabs(_lastRouteName, parseRoute().name, () => navigate(host)).catch(console.error); });
+    Promise.resolve().then(() => { navQueued = false; navigateBrowseTabs(_lastRouteName, parseRoute().name, () => navigate(host)).catch(console.error); });
   };
   // Capture the URL a hash navigation leaves BEFORE the debounced navigate
   // consumes it - it becomes the back-pill target on the next view

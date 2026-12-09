@@ -1579,7 +1579,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // Order + hide-show the fresh tiles BEFORE measuring geometry for the reveal
     // cascade, so the wave reads in final on-screen order.
     revealObserver?.disconnect();
-    const animateReveal = firstPaint && !isReturning && !prefersReduced && !upgradesSlimPaint;
+    const animateReveal = firstPaint && !document.documentElement.hasAttribute('data-browse-swap') && !isReturning && !prefersReduced && !upgradesSlimPaint;
     applyView();
     revealObserver = revealCards(masonry, animateReveal);
     // The preview reveal is the one thing a slim paint must NOT arm (plans/155 Task

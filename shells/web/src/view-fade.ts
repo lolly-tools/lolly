@@ -39,26 +39,62 @@
 import { prefersReducedMotion } from './lib/a11y-prefs.ts';
 
 const browseRoutes = new Set(['gallery', 'utilities', 'catalog', 'projects']);
-let nativeSwap: { url: string; transition: ViewTransition } | null = null;
+export function isBrowseTabChange(from: string | null, to: string): boolean {
+  return from !== null && from !== to && browseRoutes.has(from) && browseRoutes.has(to);
+}
 
-/** Keep WebKit's last painted frame until the next macOS tab has mounted. */
-export function navigateNativeTabs(from: string | null, to: string, mount: () => Promise<void>): Promise<void> {
+type PaintedTab = { box: DOMRect; hash: string };
+
+function paintedTabs(): PaintedTab[] {
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>(
+    '#view .gallery-topbar a[data-vt], .gallery-footer-views a[data-vt]',
+  )]
+    .map(link => ({ box: link.getBoundingClientRect(), hash: link.hash }));
+  const jelly = document.querySelector('.jelly-nav-wrap jelly-segmented');
+  const segments = jelly?.querySelectorAll('jelly-segment');
+  jelly?.shadowRoot?.querySelectorAll('button.segment').forEach((button, i) => {
+    tabs.push({ box: button.getBoundingClientRect(), hash: segments?.[i]?.getAttribute('value') ?? '' });
+  });
+  return tabs.filter(({ box, hash }) => box.width && box.height && hash.startsWith('#/'));
+}
+
+let browseSwap: { url: string; transition: ViewTransition; tabs: PaintedTab[] } | null = null;
+
+/** Keep the last painted tab on screen until its replacement has mounted. */
+export function navigateBrowseTabs(from: string | null, to: string, mount: () => Promise<void>): Promise<void> {
   const url = document.URL;
-  if (nativeSwap?.url === url) return nativeSwap.transition.updateCallbackDone;
-  nativeSwap?.transition.skipTransition();
+  if (browseSwap?.url === url) return browseSwap.transition.updateCallbackDone;
+  browseSwap?.transition.skipTransition();
   const root = document.documentElement;
-  if (root.dataset.nativeViewTabs !== 'mac' || !from || from === to ||
-      !browseRoutes.has(from) || !browseRoutes.has(to) || typeof document.startViewTransition !== 'function') {
+  if (!isBrowseTabChange(from, to) || typeof document.startViewTransition !== 'function') {
     return mount();
   }
-  root.dataset.nativeBrowseSwap = '1';
-  const transition = document.startViewTransition(mount);
-  nativeSwap = { url, transition };
+  // A document transition targets clicks on its frozen frame at the root. Keep the
+  // links in that frame usable while the next toolbar is mounting underneath.
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const liveTabs = paintedTabs();
+  const tabs = liveTabs.length ? liveTabs : browseSwap?.tabs ?? [];
+  root.dataset.browseSwap = '1';
+  const transition = document.startViewTransition(async () => {
+    if (document.URL === url) await mount();
+  });
+  browseSwap = { url, transition, tabs };
+  const press = (e: MouseEvent): void => {
+    if (browseSwap?.transition !== transition || e.target !== root || !e.detail || e.button !== 0 ||
+        width !== window.innerWidth || height !== window.innerHeight ||
+        e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const tab = tabs.find(({ box }) => e.clientX >= box.left && e.clientX < box.right &&
+      e.clientY >= box.top && e.clientY < box.bottom);
+    if (tab) window.location.hash = tab.hash;
+  };
+  document.addEventListener('click', press);
   void transition.ready.catch(() => { /* A newer navigation can skip this snapshot. */ });
   const finish = () => {
-    if (nativeSwap?.transition !== transition) return;
-    nativeSwap = null;
-    delete root.dataset.nativeBrowseSwap;
+    document.removeEventListener('click', press);
+    if (browseSwap?.transition !== transition) return;
+    browseSwap = null;
+    delete root.dataset.browseSwap;
   };
   void transition.finished.then(finish, finish);
   return transition.updateCallbackDone;
@@ -85,6 +121,8 @@ export interface ViewFadeOptions {
    * not: it keeps the immediate swap it always had.
    */
   hold?: boolean;
+  /** Keep the previous tab visible on browsers without painted view transitions. */
+  browse?: boolean;
   /** The route signature of the view being left, so a Back to it can take the snapshot
    *  back while that view mounts again ({@link reclaimViewFade}). */
   source?: string;
@@ -303,7 +341,7 @@ export function reclaimViewFade(source: string): { fade: ViewFade; place: ViewPl
 /** True while an outgoing cross-view snapshot is covering #view. Incoming views
  *  read this so they paint at full opacity underneath instead of double-fading. */
 export function hasActiveViewFade(): boolean {
-  return active !== null;
+  return active !== null || browseSwap !== null;
 }
 
 /**
@@ -312,7 +350,7 @@ export function hasActiveViewFade(): boolean {
  * should run (reduced motion, nothing to snapshot, or no document body).
  */
 export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}): ViewFade | null {
-  if (document.documentElement.dataset.nativeBrowseSwap || prefersReducedMotion() || !document.body || !view.firstChild) return null;
+  if (document.documentElement.dataset.browseSwap || (!options.browse && prefersReducedMotion()) || !document.body || !view.firstChild) return null;
 
   // A still-running fade from a previous navigation: drop it now so overlays can't
   // pile up (each is a full-viewport layer - two would double-composite the chrome).
@@ -328,7 +366,8 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
   // before main.ts flips the class to the incoming view.
   overlay.className = `view-fade ${view.className}`;
   // Before the nodes move in, so no animation in them runs another frame in the overlay.
-  if (options.hold) overlay.classList.add(VIEW_FADE_HOLD_CLASS);
+  if (options.hold || options.browse) overlay.classList.add(VIEW_FADE_HOLD_CLASS);
+  if (options.browse) overlay.classList.add('view-fade--browse');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.inert = true; // the frozen copy is never focusable or interactive
   // An OPAQUE page-coloured fill is required: the view markup paints no
@@ -353,6 +392,10 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
     `position:fixed;top:0;left:${rect.left}px;width:${rect.width}px;` +
     `height:100vh;height:100dvh;overflow:hidden;z-index:var(--z-top);` +
     `background:hsl(var(--background));pointer-events:none;margin:0;will-change:opacity;`;
+
+  for (const property of ['--browse-logo-space', '--topright-w']) {
+    overlay.style.setProperty(property, view.style.getPropertyValue(property));
+  }
 
   // Move (not clone) the live nodes - exact pixels, zero re-decode - leaving #view
   // empty for the incoming mount. Kept as DIRECT children of the overlay so the
