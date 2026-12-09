@@ -15,6 +15,8 @@ import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-credential-app.css';
+import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import '../styles/parts/docs-window.css';
 
 import {
@@ -356,12 +358,15 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
     }
   }
 
-  readingCleanup = enhanceDocsReading(node, {
-    writeText: (text) => docsWindowSeams.copyText(text),
+  const writeText = (text: string) => docsWindowSeams.copyText(text);
+  const disposeMarks = enhanceDocsCredentials(node, { writeText });
+  const disposeReading = enhanceDocsReading(node, {
+    writeText,
     labels: docsCopyLabels(),
     copyIcon: icon('clipboard'),
   });
 
+  readingCleanup = () => { disposeMarks(); disposeReading(); };
   bodyEl.replaceChildren(node);
   rebuildToc(node);
 
