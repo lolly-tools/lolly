@@ -24,7 +24,7 @@ import { getFieldPolicy } from '../../lib/field-policy.ts';
 import { updatesRowHtml } from '../profile-updates.ts';
 import { isThemeLockedByOrg } from '../../lib/org-first-experience.ts';
 import { backHomeHtml } from '../../components/back-pill.ts';
-import { DEFAULT_HEADSHOT, FIELD_LABELS, NAV_SECTIONS, groupSummaryRow, pulseHighlight, skeletonRow, summaryRow, visibleProfileSections } from './shared.ts';
+import { DEFAULT_HEADSHOT, FIELD_LABELS, NAV_SECTIONS, groupSummaryRow, infoDot, pulseHighlight, skeletonRow, summaryRow, visibleProfileSections } from './shared.ts';
 import { bindOp, type ProfileViewCtx } from './context.ts';
 
 /** The whole page markup in one write: the nav rail and every settings card. */
@@ -216,9 +216,8 @@ export function renderShell(pv: ProfileViewCtx): void {
            site without asking me?" for the Sandbox and for Design's web page boxes.
            The body is built by wireTrustedSites and repaints on every change. */''}
       <details class="profile-card profile-collapse section-card" id="trusted-sites-section"${pv.rows.startOpen('trusted-sites-section')}>
-        ${summaryRow('trusted-sites-section', t('Trusted sites'))}
+        ${summaryRow('trusted-sites-section', t('Trusted sites') + ' ' + infoDot(t("Sites Lolly may contact without asking first: the fonts and scripts a Sandbox demo loads, and the pages Design shows on a slide. Trusting a site removes a question. A site the app's security policy blocks stays blocked.")))}
         <div class="profile-collapse-body section-card-body">
-        <p class="profile-appearance-sub">${t("Sites Lolly may contact without asking first: the fonts and scripts a Sandbox demo loads, and the pages Design shows on a slide. Trusting a site removes a question. A site the app's security policy blocks stays blocked.")}</p>
         <div id="trusted-sites-body"></div>
         </div>
       </details>
