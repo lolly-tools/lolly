@@ -1,13 +1,51 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { FolderItem, createFolderStore } from '../folders.ts';
+import { iconNode } from '../lib/icon-node.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 
 type GroupMember = FolderItem | { type: 'folder'; ref: string };
 const kinds = ['folder', 'session', 'image'] as const;
 
-export function wireGroupDrop(root: HTMLElement, store: ReturnType<typeof createFolderStore>, selected: ReadonlyMap<string, string>, refresh: () => Promise<void>): void {
+// Keep the original cover in place as the first member of the folder preview.
+function groupPreview(tile: HTMLElement, source: HTMLElement | null, kind: string): HTMLElement | undefined {
+  const figure = tile.querySelector('.tile-figure');
+  if (!figure) return;
+  const cover = document.createElement('span');
+  cover.className = 'folder-cover group-drop-cover';
+  cover.ariaHidden = 'true';
+  const picture = source?.querySelector<HTMLImageElement>('img.tile-cover, img.folder-cell, img.ftile-img');
+  const src = picture?.currentSrc || picture?.getAttribute('src');
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    cover.append(img);
+  } else {
+    const glyph = iconNode(kind === 'folder' ? 'folder' : kind === 'image' ? 'image' : 'document');
+    if (glyph) cover.append(glyph);
+  }
+  if (figure.querySelector('.tile-cover--empty')) {
+    const fallback = document.createElement('span');
+    fallback.className = 'group-drop-empty';
+    const glyph = iconNode(tile.dataset.kind === 'image' ? 'image' : 'document');
+    if (glyph) fallback.append(glyph);
+    cover.append(fallback);
+  }
+  figure.prepend(cover);
+  return cover;
+}
+
+export function wireGroupDrop(root: HTMLElement, store: Pick<ReturnType<typeof createFolderStore>, 'groupOnItem'>, selected: ReadonlyMap<string, string>, refresh: (folderId: string) => Promise<void>): void {
   let saving = false;
+  let active: HTMLElement | null = null;
+  let preview: HTMLElement | undefined;
+  function clearPreview(): void {
+    active?.classList.remove('is-drop', 'is-group-drop');
+    preview?.remove();
+    active = null;
+    preview = undefined;
+  }
   const targets = '.folder-tile[data-kind="session"], .folder-tile[data-kind="image"]';
   function targetFor(event: DragEvent): HTMLElement | null {
     if (!event.dataTransfer || !kinds.some(kind => event.dataTransfer!.types.includes('text/lolly-' + kind))) return null;
@@ -21,21 +59,26 @@ export function wireGroupDrop(root: HTMLElement, store: ReturnType<typeof create
     if (event.clientY < 90) window.scrollBy(0, -14);
     else if (window.innerHeight - event.clientY < 90) window.scrollBy(0, 14);
     const tile = targetFor(event);
+    if (active !== tile) clearPreview();
     if (!tile) return;
     event.preventDefault();
     event.dataTransfer!.dropEffect = 'move';
-    tile.classList.add('is-drop');
+    if (active === tile) return;
+    active = tile;
+    tile.classList.add('is-drop', 'is-group-drop');
+    const source = root.querySelector<HTMLElement>('.is-dragging');
+    const kind = kinds.find(kind => event.dataTransfer!.types.includes('text/lolly-' + kind))!;
+    preview = groupPreview(tile, source, kind);
   });
   root.addEventListener('dragleave', event => {
-    const tile = (event.target as Element).closest(targets);
-    if (!(event.relatedTarget instanceof Node && tile?.contains(event.relatedTarget))) tile?.classList.remove('is-drop');
+    if (active?.contains(event.target as Node) && !(event.relatedTarget instanceof Node && active.contains(event.relatedTarget))) clearPreview();
   });
-  root.addEventListener('dragend', () => root.querySelectorAll(targets).forEach(tile => { tile.classList.remove('is-drop'); }));
+  root.addEventListener('dragend', clearPreview);
   root.addEventListener('drop', async event => {
     const tile = targetFor(event);
+    clearPreview();
     if (!tile) return;
     event.preventDefault();
-    tile.classList.remove('is-drop');
     if (saving) return;
     const transfer = event.dataTransfer!;
     const type = kinds.find(kind => transfer.getData('text/lolly-' + kind));
@@ -47,7 +90,7 @@ export function wireGroupDrop(root: HTMLElement, store: ReturnType<typeof create
     saving = true;
     try {
       const group = await store.groupOnItem({ ref: tile.dataset.ref!, type: tile.dataset.kind as FolderItem['type'] }, members, t('New folder'));
-      if (group) { await refresh(); announce(group.name); }
+      if (group) { await refresh(group.id); announce(group.name); }
     } catch (error) {
       announce(String(error instanceof Error ? error.message : error), { assertive: true });
     } finally {

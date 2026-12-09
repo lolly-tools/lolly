@@ -93,7 +93,7 @@ import { chooseAddSeed, templateBulkRows, templatePickerSource, templateSessionS
 import type { TemplateActionHost } from '../lib/template-actions.ts';
 import { getSessionSource } from '../lib/session-source.ts';
 import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
-import { projectsDropDoor } from './projects-drop.ts';
+import { projectsDropDoor, wireProjectDragSources } from './projects-drop.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
 import type { HostV1, Profile, AssetRef } from '@lolly-tools/core/host-v1';
@@ -1153,7 +1153,12 @@ export async function mountProjects(
     });
 
     wireDrag(root); wireLocalTeamDrops(root, teamMoves);
-    wireGroupDrop(root, store, selected, async () => { selected.clear(); await reload(); render(); });
+    wireGroupDrop(root, store, selected, async folderId => {
+      selected.clear();
+      await reload();
+      render();
+      viewEl.querySelector(`.folder-tile[data-kind="folder"][data-ref="${CSS.escape(folderId)}"]`)?.classList.add('is-just-grouped');
+    });
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
     mountFavStrip(root);
@@ -1299,24 +1304,7 @@ export async function mountProjects(
 
   // ── drag-and-drop: drag a session OR a sub-folder onto a folder chip / folder tile ──
   function wireDrag(root: HTMLElement): void {
-    // Session, image AND real folder tiles are draggable (not the synthetic Uncategorised,
-    // not the create tiles). A folder carries 'text/lolly-folder'; a session 'text/lolly-session';
-    // an image 'text/lolly-image' - the kind lets the drop target pick store.moveItem's type.
-    root.querySelectorAll<HTMLElement>('.folder-tile[data-kind="session"], .folder-tile[data-kind="image"], .folder-tile--folder:not(.folder-tile--shared)').forEach(tile => {
-      const kind = tile.dataset.kind as SelectKind;   // 'folder' | 'session' | 'image'
-      const mime = kind === 'folder' ? 'text/lolly-folder' : kind === 'image' ? 'text/lolly-image' : 'text/lolly-session';
-      tile.setAttribute('draggable', 'true');
-      tile.addEventListener('dragstart', (e) => {
-        e.dataTransfer!.setData(mime, tile.dataset.ref!);
-        e.dataTransfer!.effectAllowed = 'move';
-        tile.classList.add('is-dragging');
-        root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
-      });
-      tile.addEventListener('dragend', () => {
-        tile.classList.remove('is-dragging');
-        root.classList.remove('is-dragging-session', 'is-dragging-folder');
-      });
-    });
+    wireProjectDragSources(root);
     // Drop targets: the move-rail chips AND folder tiles (the open-button is the hit area).
     const targets: HTMLElement[] = [
       ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
@@ -1333,6 +1321,7 @@ export async function mountProjects(
       }, 650);
     };
     const disarmSpring = (): void => clearTimeout(springTimer);
+    root.addEventListener('dragend', disarmSpring);
     // Breadcrumb segments + the back arrow are drop-NAV targets too: hovering
     // springs up the tree; dropping moves to that ancestor.
     for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
@@ -1357,13 +1346,17 @@ export async function mountProjects(
       const hit = target.closest('[data-drop-folder]') || target.closest('.folder-tile');
       const springDest = (folderRef === UNCAT || folderRef === '__root__') ? null : folderRef;
       target.addEventListener('dragover', (e) => {
-        if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
+        if (e.dataTransfer?.types.includes('Files') || hit?.classList.contains('is-dragging')) return;
         e.preventDefault();
         (e as DragEvent).dataTransfer!.dropEffect = 'move';
         if (target.closest('.folder-tile--folder') && !hit?.classList.contains('is-drop')) armSpring(springDest);
         hit?.classList.add('is-drop');
       });
-      target.addEventListener('dragleave', () => { hit?.classList.remove('is-drop'); disarmSpring(); });
+      target.addEventListener('dragleave', e => {
+        if (e.relatedTarget instanceof Node && target.contains(e.relatedTarget)) return;
+        hit?.classList.remove('is-drop');
+        disarmSpring();
+      });
       target.addEventListener('drop', async (e) => {
         if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
         e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
