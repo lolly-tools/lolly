@@ -14,6 +14,6 @@
     "gen-root": "node scripts/gen-root.mjs"
   },
   "dependencies": {
-    "jose": "^6.2.18"
+    "jose": "^6.3.0"
   }
 }

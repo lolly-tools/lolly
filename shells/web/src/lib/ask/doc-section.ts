@@ -48,6 +48,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
     FORBID_TAGS: ['iframe', 'object', 'embed', 'form', 'input', 'select', 'textarea', 'link', 'meta', 'foreignObject', 'animate', 'set'],
     FORBID_ATTR: ['srcset', 'autoplay'],
   });
+  if (!clean) return null;
   // Only the controls of a signed figure belong in a quoted section.
   for (const button of clean.querySelectorAll('button')) {
     if (!button.matches('.shot-cred > .shot-cred-btn, .shot-cred .shot-cred-copy') ||
