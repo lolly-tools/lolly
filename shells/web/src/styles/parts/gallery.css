@@ -721,7 +721,7 @@ stroke-width:.81;
 .badge-install {
   background: hsl(152 60% 45% / 0.12);
   color: hsl(152 55% 32%);
-  border: 1px solid hsl(152 50% 45% / 0.35);
+  border: 0;
 }
 
 /* ─── Gallery: preview-forward masonry (cards lead with the most-recent

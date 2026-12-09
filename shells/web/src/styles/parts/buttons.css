@@ -260,6 +260,7 @@
   background: var(--ui-liquid-glass-bg);
   box-shadow: var(--ui-effect-liquid-glass);
   text-shadow: 0 1px hsl(var(--secondary) / .5);
+  border-width: .5px;
   color: inherit;   /* the parent's colour, not .btn's or the browser's button or link colour */
   transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
 }
