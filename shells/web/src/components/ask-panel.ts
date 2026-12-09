@@ -13,6 +13,8 @@
 import '../styles/parts/ask.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-credential-app.css';
+import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import { escape as esc, safeHref } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { t, tRaw, docsAppHref } from '../i18n.ts';
@@ -273,12 +275,14 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
 
   // Images decode after the first paint; resizing the reader also changes wrapping.
   const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(wireExpanders);
+  let disposeMarks: (() => void) | undefined;
   let disposePictures: (() => void) | undefined;
   transcriptEl.addEventListener('load', wireExpanders, true);
   transcriptEl.addEventListener('error', wireExpanders, true);
 
   const render = (pending?: string): void => {
     disposePictures?.();
+    disposeMarks?.();
     resize?.disconnect();
     const turns = askSession().map(turnHtml).join('');
     const thinking = pending !== undefined
@@ -286,6 +290,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
          <div class="ask-turn ask-turn-answer"><div class="ask-answer ask-thinking">${t('Looking through the docs…')}</div></div>`
       : '';
     transcriptEl.innerHTML = turns + thinking;
+    disposeMarks = enhanceDocsCredentials(transcriptEl, { writeText: text => navigator.clipboard.writeText(text) });
     disposePictures = enhanceDocsLightbox(transcriptEl, {
       includePictureLists: true,
       labels: {
@@ -357,6 +362,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     destroy: () => {
       busy = false;
       disposePictures?.();
+      disposeMarks?.();
       resize?.disconnect();
       transcriptEl.removeEventListener('load', wireExpanders, true);
       transcriptEl.removeEventListener('error', wireExpanders, true);
