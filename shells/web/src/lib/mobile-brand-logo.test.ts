@@ -220,6 +220,46 @@ function installScrollBackdropHarness(dom: JSDOM, initialColor: string) {
   };
 }
 
+test('tabs over a light panel change ink even without a brand logo', async () => {
+  const { dom, topbar } = topbarDom('brand');
+  const doc = dom.window.document;
+  const harness = installScrollBackdropHarness(dom, '#fff');
+  topbar.style.setProperty('--view-tab-ink-on-light', 'black');
+  const nav = doc.createElement('nav');
+  nav.className = 'view-toggle';
+  topbar.append(nav);
+  const offsets = [10, 100];
+  for (const left of offsets) {
+    const tab = doc.createElement('a');
+    tab.className = 'view-toggle-opt';
+    nav.append(tab);
+    const rect = dom.window.DOMRect.fromRect({ x: left, y: 0, width: 60, height: 40 });
+    tab.getBoundingClientRect = () => rect;
+  }
+  const tabs = Array.from(nav.children);
+  const rects = tabs.map(tab => tab.getBoundingClientRect());
+  nav.getClientRects = () => Object.assign(rects, { item: (index: number) => rects[index] ?? null });
+  const panel = doc.createElement('div');
+  doc.body.append(panel);
+  panel.style.backgroundColor = 'white';
+  doc.body.style.backgroundColor = 'black';
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    value: (x: number) => [nav, x >= 100 ? panel : doc.body],
+  });
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: {} }));
+  await settle();
+  harness.flushFrame();
+  const lightTabs = () => tabs.map(tab => tab.hasAttribute('data-light-backdrop'));
+  assert.deepEqual(lightTabs(), [false, true]);
+  panel.style.backgroundColor = '#bcbcbc';
+  harness.setBackdrop('white');
+  assert.deepEqual(lightTabs(), [false, true]);
+  panel.style.backgroundColor = 'black';
+  harness.setBackdrop('white');
+  assert.deepEqual(lightTabs(), [false, false]);
+  stop();
+});
+
 test('dual-asset brand crossfades between light and dark marks on scroll with hysteresis', async () => {
   const { dom, topbar } = topbarDom('light');
   const harness = installScrollBackdropHarness(dom, '#ffffff');

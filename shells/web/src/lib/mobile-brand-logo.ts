@@ -198,8 +198,35 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     }
   };
 
+  // Sample each tab at its label. A light card can sit under just half the strip.
+  const sampleViewTabs = (): void => {
+    if (!win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-ink-on-light').trim()) return;
+    const jelly = doc.documentElement.hasAttribute('data-jelly-nav')
+      ? doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])')
+      : null;
+    const nav = jelly ?? topbarEl.querySelector<HTMLElement>('.view-toggle');
+    if (!nav || nav.hasAttribute('inert') || !nav.getClientRects().length) return;
+    const tabs = jelly
+      ? jelly.querySelector('jelly-segmented')?.shadowRoot?.querySelectorAll<HTMLElement>('button.segment')
+      : nav.querySelectorAll<HTMLElement>('.view-toggle-opt');
+    if (!tabs) return;
+    for (const tab of tabs) {
+      const lum = sampleBackdropLuminance(doc, tab.getBoundingClientRect(), jelly ?? topbarEl, 'dark', [0.5]);
+      if (lum === null) continue;
+      const wasLight = tab.hasAttribute('data-light-backdrop');
+      const light = nextSurfaceLook(wasLight ? 'light' : 'dark', lum) === 'light';
+      if (wasLight === light) continue;
+      tab.toggleAttribute('data-light-backdrop', light);
+      if (jelly) {
+        if (light) tab.style.setProperty('--jelly-label', 'var(--view-tab-ink-on-light, var(--jelly-color-foreground-default))');
+        else tab.style.removeProperty('--jelly-label');
+      }
+    }
+  };
+
   const sampleBackdropNow = (): void => {
     if (disposed || !topbarEl.isConnected) { teardown(); return; }
+    sampleViewTabs();
     if (!slot || !activeMarks) return;
     const target = slot.querySelector<HTMLElement>('.mobile-brand-logo-img--base') ?? slot;
     const rect = target.getBoundingClientRect();
@@ -361,12 +388,13 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   };
 
   const themes = win && typeof win.MutationObserver === 'function'
-    ? new win.MutationObserver(() => {
+    ? new win.MutationObserver((changes) => {
       if (!topbarEl.isConnected) { teardown(); return; }
-      void paint();
+      scheduleSample();
+      if (changes.some(change => change.attributeName === 'data-theme')) void paint();
     })
     : null;
-  themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-jelly-nav', 'data-a11y-contrast', 'data-ui-depth'] });
 
   const onSystemChange = (): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
@@ -384,6 +412,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   for (const ev of NAV_EVENTS) win?.addEventListener(ev, onNavigate);
 
   if (lastShown?.baseLook === lookNow(doc)) placeSlot(lastShown);
+  scheduleSample();
   void paint();
 
   return teardown;
