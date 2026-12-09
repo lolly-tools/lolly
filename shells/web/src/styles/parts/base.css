@@ -275,9 +275,9 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
     z-index: calc(var(--z-top) + 1);
     pointer-events: none;
     inset: 0;
-    background: rgb(0 0 0 / 3%);
-    backdrop-filter: saturate(.78) brightness(.93);
-    -webkit-backdrop-filter: saturate(.78) brightness(.93);
+    background: rgb(18 18 18 / 12%);
+    -webkit-backdrop-filter: saturate(.82) brightness(.96);
+    backdrop-filter: saturate(.82) brightness(.96);
   }
   .card-launch-thumb {
     position: absolute;
