@@ -214,7 +214,7 @@
     "id": "mapFit",
     "label": "Map framing",
     "type": "select",
-    "default": "fit",
+    "default": "width",
     "section": "Map",
     "options": [
       {

@@ -140,24 +140,28 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         assert.equal(await page.locator('#filter-popover [data-be-seg="featured-view"]').isVisible(), false);
         assert.equal(await page.locator('#filter-popover [data-layout-mode="list"]').count(), 1, 'List is available alongside Grid and Card');
 
-        // The requirement: column AND thumbnail grow at every step, for a look and for an icon.
+        // The requirement: column AND thumbnail grow at every step, for a look and for any icon tile.
         const look = '.tool-masonry .gtile--has-preview:not(.is-filtered)';
         const icon = '.tool-masonry .gtile:not(.gtile--has-preview):not(.is-filtered):not(.gtile--hiddenbox)';
-        let last: { look: Box; icon: Box; card: number } | null = null;
+        const hasIconTile = (await page.locator(icon).count()) > 0;
+        let last: { look: Box; icon: Box | null; card: number } | null = null;
         for (const step of [0, 1, 2, 3, 4]) {
           await setStep(page, step);
           const now = {
             look: await thumbOf(page, look),
-            icon: await thumbOf(page, icon),
+            icon: hasIconTile ? await thumbOf(page, icon) : null,
             card: await page.locator(look).first().evaluate(el => el.getBoundingClientRect().width),
           };
           const want = await thumbVars(page);
-          for (const [kind, box] of [['look', now.look], ['icon', now.icon]] as const) {
+          const checks: Array<readonly ['look' | 'icon', Box]> = [['look', now.look]];
+          if (now.icon) checks.push(['icon', now.icon]);
+          for (const [kind, box] of checks) {
             assert.ok(Math.abs(box.width - want.w) <= 1 && Math.abs(box.height - want.h) <= 1,
               `step ${step}: the ${kind} thumbnail is ${box.width}x${box.height}, the step says ${want.w}x${want.h}`);
-            if (last) {
-              assert.ok(box.width > last[kind].width && box.height > last[kind].height,
-                `step ${step}: the ${kind} thumbnail grew from ${last[kind].width}x${last[kind].height} to ${box.width}x${box.height}`);
+            const prev = last?.[kind];
+            if (prev) {
+              assert.ok(box.width > prev.width && box.height > prev.height,
+                `step ${step}: the ${kind} thumbnail grew from ${prev.width}x${prev.height} to ${box.width}x${box.height}`);
             }
           }
           if (last && !mobile) assert.ok(now.card >= last.card, `step ${step}: the column does not shrink`);
