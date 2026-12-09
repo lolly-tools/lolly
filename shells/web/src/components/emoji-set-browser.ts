@@ -8,7 +8,10 @@ import type { EmojiRenderStyle, EmojiSetArt, EmojiSetArtwork, EmojiSetEntry } fr
 import { EMOJI_CATEGORY_IDS, EMOJI_CATEGORY_LABELS, emojiCategoryIndex, emojiCategoryValue } from '../lib/emoji-categories.ts';
 import { zipAsync } from '../lib/zip.ts';
 import { tRaw as t } from '../i18n.ts';
+import { mountColorField, setSwatchSource, type ColorSwatchOption } from './color-field.ts';
 import './emoji-set-browser.css';
+
+let customColorSeq = 0;
 
 export interface EmojiSetBrowserSwatch {
   id: string;
@@ -81,6 +84,7 @@ function slugPart(value: string): string {
 function normalizeSwatches(raw: readonly EmojiSetBrowserSwatch[]): {
   brandPalette: EmojiPaletteEntryV1[];
   chips: EmojiSetBrowserSwatch[];
+  pickerSwatches: ColorSwatchOption[];
 } {
   const normalized: EmojiSetBrowserSwatch[] = [];
   for (const item of raw) {
@@ -95,6 +99,12 @@ function normalizeSwatches(raw: readonly EmojiSetBrowserSwatch[]): {
     id: `${idx}-${item.id}`,
     hex: item.hex,
   }));
+  const pickerSwatches: ColorSwatchOption[] = brandSource.map(item => ({
+    value: item.hex,
+    label: item.label,
+    group: item.group ?? null,
+    ref: null,
+  }));
 
   // Pick a compact, distinct swatch row: named brand colours and mid-ramp steps first.
   const core = brandSource.filter(item => !item.group && !/\s[1-46-9]$/.test(item.label));
@@ -107,7 +117,7 @@ function normalizeSwatches(raw: readonly EmojiSetBrowserSwatch[]): {
     chips.push(item);
     if (chips.length >= 8) break;
   }
-  return { brandPalette, chips };
+  return { brandPalette, chips, pickerSwatches };
 }
 
 class EmojiSetBrowser {
@@ -123,6 +133,7 @@ class EmojiSetBrowser {
   readonly influenceInput = element('input');
   readonly influenceOut = element('output');
   readonly swatchesWrap = element('div', 'emoji-style-swatches');
+  readonly customWrap = element('div', 'emoji-swatch-custom');
   readonly grid = element('div', 'emoji-set-grid');
   readonly empty = element('p', 'emoji-set-empty');
   readonly detail = element('div', 'emoji-set-detail');
@@ -147,6 +158,7 @@ class EmojiSetBrowser {
   private monoHex: string | null = null;
   private brandPalette: EmojiPaletteEntryV1[] = [];
   private swatchChips: EmojiSetBrowserSwatch[] = [];
+  private readonly colorFieldId = `emoji-mono-${++customColorSeq}`;
   private selectMode = false;
   private picked = new Map<string, EmojiSetEntry>();
   private selected: EmojiSetEntry | null = null;
@@ -158,6 +170,7 @@ class EmojiSetBrowser {
   private drawing = false;
   private styleGeneration = 0;
   private influenceTimer: ReturnType<typeof setTimeout> | null = null;
+  private customColorTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(container: HTMLElement, host: BrowserHost, pin: EmojiPackPinV1, opts: EmojiSetBrowserOptions = {}) {
     this.host = host;
@@ -166,6 +179,7 @@ class EmojiSetBrowser {
     const initialPalette = normalizeSwatches(opts.palette ?? []);
     this.brandPalette = initialPalette.brandPalette;
     this.swatchChips = initialPalette.chips;
+    setSwatchSource(this.colorFieldId, initialPalette.pickerSwatches);
     this.build();
     container.replaceChildren(this.root);
     this.ready = this.load();
@@ -186,6 +200,7 @@ class EmojiSetBrowser {
       const next = normalizeSwatches(mapped);
       this.brandPalette = next.brandPalette;
       this.swatchChips = next.chips;
+      setSwatchSource(this.colorFieldId, next.pickerSwatches);
       this.rebuildSwatchControls();
       if (this.styleMode === 'brand') this.refreshStyle();
     } catch {
@@ -344,7 +359,60 @@ class EmojiSetBrowser {
     this.styleBar.append(this.modeGroup, this.influenceWrap, this.swatchesWrap);
   }
 
+  private closeOpenCustomPopover(): void {
+    const openPopover = this.customWrap.querySelector<HTMLElement>('.color-popover:not([hidden])');
+    if (openPopover) {
+      this.customWrap.querySelector<HTMLButtonElement>('.color-trigger')?.click();
+    }
+  }
+
+  private mountCustomColorPicker(): void {
+    this.closeOpenCustomPopover();
+    const seed = this.monoHex ?? this.swatchChips[0]?.hex ?? '#0c322c';
+    const field = mountColorField(this.customWrap, this.colorFieldId, {
+      value: seed,
+      onChange: (raw) => this.onCustomColorChange(raw),
+    });
+    field.dataset.swatchSource = this.colorFieldId;
+    field.dataset.colorLabel = t('Custom colour');
+    const fine = field.querySelector<HTMLElement>('[data-color-fine]');
+    const fineToggle = field.querySelector<HTMLElement>('[data-color-fine-toggle]');
+    if (fine) fine.hidden = false;
+    if (fineToggle) fineToggle.setAttribute('aria-expanded', 'true');
+    const trigger = field.querySelector<HTMLButtonElement>('.color-trigger');
+    if (trigger) {
+      trigger.dataset.monoCustom = '';
+      trigger.title = t('Custom colour');
+      trigger.setAttribute('aria-label', t('Custom colour'));
+    }
+  }
+
+  private syncSwatchSelection(): void {
+    const chipHexes = new Set<string>(this.swatchChips.map(chip => chip.hex));
+    for (const btn of this.swatchesWrap.querySelectorAll<HTMLButtonElement>('[data-mono-hex]')) {
+      const val = btn.dataset.monoHex || null;
+      btn.setAttribute('aria-pressed', String(this.monoHex === val));
+    }
+    const customActive = Boolean(this.monoHex && !chipHexes.has(this.monoHex));
+    this.customWrap.dataset.active = String(customActive);
+  }
+
+  private onCustomColorChange(raw: string): void {
+    const candidate = raw.startsWith('#') && raw.length === 9 ? raw.slice(0, 7) : raw;
+    const hex = expandEmojiHex(candidate);
+    if (!hex || this.stopped) return;
+    this.monoHex = hex;
+    this.styleMode = 'mono';
+    this.syncSwatchSelection();
+    if (this.customColorTimer) clearTimeout(this.customColorTimer);
+    this.customColorTimer = setTimeout(() => {
+      this.customColorTimer = null;
+      this.refreshStyle();
+    }, 35);
+  }
+
   private rebuildSwatchControls(): void {
+    this.closeOpenCustomPopover();
     this.swatchesWrap.replaceChildren();
     if (this.singleInkSet) {
       const caption = element('span', 'emoji-swatch-label', t('Colour'));
@@ -355,9 +423,7 @@ class EmojiSetBrowser {
       autoBtn.addEventListener('click', () => this.setMonoHex(null));
       this.swatchesWrap.append(caption, autoBtn);
     }
-    const chipHexes = new Set<string>();
     for (const chip of this.swatchChips) {
-      chipHexes.add(chip.hex);
       const dot = element('button', 'emoji-swatch-dot');
       dot.type = 'button';
       dot.dataset.monoHex = chip.hex;
@@ -368,21 +434,9 @@ class EmojiSetBrowser {
       dot.addEventListener('click', () => this.setMonoHex(chip.hex));
       this.swatchesWrap.append(dot);
     }
-    const customWrap = element('label', 'emoji-swatch-custom');
-    customWrap.title = t('Custom colour');
-    const customActive = Boolean(this.monoHex && !chipHexes.has(this.monoHex));
-    customWrap.dataset.active = String(customActive);
-    const colorInput = element('input');
-    colorInput.type = 'color';
-    colorInput.dataset.monoCustom = '';
-    colorInput.setAttribute('aria-label', t('Custom colour'));
-    colorInput.value = this.monoHex ?? this.swatchChips[0]?.hex ?? '#0c322c';
-    colorInput.addEventListener('input', () => {
-      const hex = expandEmojiHex(colorInput.value);
-      if (hex) this.setMonoHex(hex);
-    });
-    customWrap.append(colorInput);
-    this.swatchesWrap.append(customWrap);
+    this.mountCustomColorPicker();
+    this.swatchesWrap.append(this.customWrap);
+    this.syncSwatchSelection();
   }
 
   private applySetMode(singleInk: boolean): void {
@@ -421,7 +475,8 @@ class EmojiSetBrowser {
     } else {
       this.styleMode = 'mono';
     }
-    this.rebuildSwatchControls();
+    this.mountCustomColorPicker();
+    this.syncSwatchSelection();
     this.refreshStyle();
   }
 
@@ -459,9 +514,9 @@ class EmojiSetBrowser {
     const gen = this.styleGeneration;
     this.pending.clear();
     for (const cell of this.cells.keys()) {
-      const wasDrawn = Boolean(cell.dataset.drawn);
+      const wasRevealed = Boolean(cell.dataset.drawn || cell.dataset.revealed);
       delete cell.dataset.drawn;
-      if (wasDrawn) this.queue(cell);
+      if (wasRevealed) this.queue(cell);
       else this.observer?.observe(cell);
     }
     if (this.selected) {
@@ -594,6 +649,7 @@ class EmojiSetBrowser {
   private queue(cell: HTMLButtonElement): void {
     this.observer?.unobserve(cell);
     if (cell.dataset.drawn || !this.cells.has(cell) || this.stopped) return;
+    cell.dataset.revealed = 'true';
     this.pending.add(cell);
     void this.draw();
   }
@@ -617,7 +673,10 @@ class EmojiSetBrowser {
         }));
         if (this.pending.size) await new Promise(resolve => setTimeout(resolve, 0));
       }
-    } finally { this.drawing = false; }
+    } finally {
+      this.drawing = false;
+      if (this.pending.size && !this.stopped) void this.draw();
+    }
   }
 
   private paint(target: HTMLElement, art: EmojiSetArt | null): void {
@@ -772,6 +831,12 @@ class EmojiSetBrowser {
       clearTimeout(this.influenceTimer);
       this.influenceTimer = null;
     }
+    if (this.customColorTimer) {
+      clearTimeout(this.customColorTimer);
+      this.customColorTimer = null;
+    }
+    this.closeOpenCustomPopover();
+    setSwatchSource(this.colorFieldId, null);
     this.observer?.disconnect();
     this.pending.clear();
     this.cells.clear();

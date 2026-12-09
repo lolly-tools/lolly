@@ -79,7 +79,7 @@ export function sampleAt(
 
 /** The app's primary creative surface, the default sample target for the loupe. */
 function defaultRoot(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('#tool-canvas, .tool-canvas, #tool-content');
+  return document.querySelector<HTMLElement>('#tool-canvas, .tool-canvas, #tool-content, .cat-details-preview, .emoji-set-browser');
 }
 
 interface EyeDropperResult { sRGBHex: string }

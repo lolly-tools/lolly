@@ -1936,6 +1936,9 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // changes. Language names, the privacy text and its link go through escape(); the
   // rest is translated copy, the fixed icon registry and the module's own SVG.
   'components/welcome-hero.ts': 1,
+  // Trusted sites inserts a helpTip button and popover for each of two controls.
+  // helpTip escapes the translated descriptions and generates the icons and ids.
+  'views/profile/prefs.ts': 4,
 };
 
 test('R10: raw-HTML sinks are a pinned inventory, not a growing one', () => {

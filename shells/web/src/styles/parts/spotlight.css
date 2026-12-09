@@ -56,8 +56,8 @@
   align-items: center;
   gap: var(--sp-6);
   min-height: 3.75rem;
-  padding: var(--sp-3) clamp(0.875rem, 2.5vw, 1.5rem);
-  border-bottom: 1px solid var(--ui-color-border-default);
+  padding: var(--sp-7) var(--sp-6);
+  border-bottom: 0;
 }
 .spotlight-head[hidden] { display: none; }
 
@@ -113,7 +113,7 @@
   align-items: center;
   gap: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
-  border-top: 1px solid var(--ui-color-border-default);
+  border-top: 0;
   background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent);
   color: var(--ui-color-text-muted);
   font-size: var(--fs-xs);
