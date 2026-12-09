@@ -18,6 +18,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { LOLLY_MARK_SVG } from './lib/lolly-mark.ts';
 
 async function chromiumOrSkip(): Promise<{ chromium: any } | string> {
@@ -239,3 +240,28 @@ test('reduced motion: the plain card appears without an entrance', { skip: SKIP 
   } finally { await b.close(); }
 });
 
+
+test('holding a gallery keeps the same favourites in view', { skip: SKIP }, async () => {
+  const { build } = await import('esbuild');
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(new URL('./view-fade.ts', import.meta.url))],
+    bundle: true, write: false, format: 'iife', globalName: 'viewFade',
+  });
+  const b = await (browser as { chromium: any }).chromium.launch({ headless: true });
+  try {
+    const page = await b.newPage();
+    await page.setContent('<main id="view"><div class="featured-viewport" style="width:300px;overflow:auto"><div style="width:1400px"><button style="margin-left:900px">Favourite</button></div></div></main>');
+    await page.addScriptTag({ content: outputFiles[0]!.text });
+    const positions = await page.evaluate(() => {
+      const strip = document.querySelector<HTMLElement>('.featured-viewport')!;
+      const cover = strip.querySelector('button')!;
+      strip.scrollLeft = 850;
+      const before = cover.getBoundingClientRect().left;
+      const { viewFade } = window as unknown as { viewFade: typeof import('./view-fade.ts') };
+      viewFade.beginViewFade(document.getElementById('view')!, { hold: true });
+      return { before, after: cover.getBoundingClientRect().left, offset: strip.scrollLeft };
+    });
+    assert.equal(positions.offset, 850);
+    assert.equal(positions.after, positions.before);
+  } finally { await b.close(); }
+});
