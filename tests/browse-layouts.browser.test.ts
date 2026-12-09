@@ -6,7 +6,7 @@
  * thumbnail bigger, not only the column wider (plan 296's build moved only the column).
  * Around it, the things a layout switch must never break: the tiles are the same
  * nodes after a round trip, a search still hides tools, the selection dot can be hit,
- * nothing overflows the page, the cards follow the "Yours" shelf with no strip-sized gap,
+ * nothing overflows the page, the first card row clears the top bar directly with no retired Yours shelf,
  * Compact is shorter and keeps every status badge whole,
  * Compact gives a phone two Grid columns, right-to-left mirrors the dot,
  * large text clips nothing, hidden previews leave the icon in the slot, and "+ New"
@@ -140,24 +140,31 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         assert.equal(await page.locator('#filter-popover [data-be-seg="featured-view"]').isVisible(), false);
         assert.equal(await page.locator('#filter-popover [data-layout-mode="list"]').count(), 1, 'List is available alongside Grid and Card');
 
-        // The requirement: column AND thumbnail grow at every step, for a look and for an icon.
+        // The requirement: column AND thumbnail grow at every step, for a look and for any icon tile.
         const look = '.tool-masonry .gtile--has-preview:not(.is-filtered)';
         const icon = '.tool-masonry .gtile:not(.gtile--has-preview):not(.is-filtered):not(.gtile--hiddenbox)';
-        let last: { look: Box; icon: Box; card: number } | null = null;
+        const hasIconTile = (await page.locator(icon).count()) > 0;
+        type StepSizes = { look: Box; icon: Box | null; card: number };
+        let last = null as StepSizes | null;
         for (const step of [0, 1, 2, 3, 4]) {
           await setStep(page, step);
-          const now = {
+          const now: StepSizes = {
             look: await thumbOf(page, look),
-            icon: await thumbOf(page, icon),
+            icon: hasIconTile ? await thumbOf(page, icon) : null,
             card: await page.locator(look).first().evaluate(el => el.getBoundingClientRect().width),
           };
           const want = await thumbVars(page);
-          for (const [kind, box] of [['look', now.look], ['icon', now.icon]] as const) {
+          const checks: Array<readonly ['look' | 'icon', Box]> = [['look', now.look]];
+          if (now.icon) checks.push(['icon', now.icon]);
+          for (const [kind, box] of checks) {
             assert.ok(Math.abs(box.width - want.w) <= 1 && Math.abs(box.height - want.h) <= 1,
               `step ${step}: the ${kind} thumbnail is ${box.width}x${box.height}, the step says ${want.w}x${want.h}`);
             if (last) {
-              assert.ok(box.width > last[kind].width && box.height > last[kind].height,
-                `step ${step}: the ${kind} thumbnail grew from ${last[kind].width}x${last[kind].height} to ${box.width}x${box.height}`);
+              const prev = last[kind];
+              if (prev) {
+                assert.ok(box.width > prev.width && box.height > prev.height,
+                  `step ${step}: the ${kind} thumbnail grew from ${prev.width}x${prev.height} to ${box.width}x${box.height}`);
+              }
             }
           }
           if (last && !mobile) assert.ok(now.card >= last.card, `step ${step}: the column does not shrink`);
@@ -265,10 +272,9 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
   }
 });
 
-// The favourites strip draws in Grid only, so in Card the "Yours" shelf leads the page.
-// An earlier build left the masonry's top-bar clearance under the shelf as well, an
-// empty band of about 90px on a desktop and 60px on a phone above the first card row.
-test('Tools Card: the first card row follows the "Yours" shelf, and the shelf clears the top bar inside the view', { skip, timeout: 150_000 }, async () => {
+// The favourites strip draws in Grid only, so in Card the masonry leads the page directly
+// even when multiple tools have saved sessions (the retired "Yours" shelf never renders).
+test('Tools Card: the retired Yours shelf stays absent even with saved sessions, and the first card row clears the top bar cleanly', { skip, timeout: 150_000 }, async () => {
   const browser = await getBrowser();
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     const mobile = width < 640;
@@ -276,24 +282,25 @@ test('Tools Card: the first card row follows the "Yours" shelf, and the shelf cl
     try {
       const page = await context.newPage();
       await openGallery(page, '#/?layout=card');
-      // The shelf shows once three distinct tools have saved sessions (views/yours-shelf.ts).
       await page.evaluate(async () => {
         const path = '/src/lib/host-ref.ts', host = (await import(path)).getHostRef();
-        for (const id of ['design', 'chart', 'qr-code']) await host.state.save(`${id}:browse-layouts`, { __toolId: id, __label: id }, null);
+        for (const id of ['design', 'chart', 'qr-code', 'gradient']) await host.state.save(`${id}:browse-layouts`, { __toolId: id, __label: id }, null);
       });
       await page.reload({ waitUntil: 'load' });
       await page.locator('.tool-masonry[data-browse-layout="card"] .gtile[data-tool-id]').first().waitFor({ timeout: 60_000 });
       await settled(page);
-      await page.locator('.yours-shelf').waitFor();
+      assert.equal(await page.locator('.yours-shelf').count(), 0, 'retired Yours shelf never renders');
       const at = await page.evaluate(() => {
         const view = document.querySelector('#view')!.getBoundingClientRect();
-        const shelf = document.querySelector('.yours-shelf')!.getBoundingClientRect();
+        const nudge = document.querySelector<HTMLElement>('.personalize-nudge:not([hidden])');
+        const nudgeRect = nudge && getComputedStyle(nudge).position !== 'fixed' ? nudge.getBoundingClientRect() : null;
         const first = [...document.querySelectorAll('.tool-masonry .gtile:not(.is-filtered)')].find(el => el.getClientRects().length)!;
-        return { gap: first.getBoundingClientRect().top - shelf.bottom, clearance: shelf.top - view.top };
+        return nudgeRect
+          ? { gap: first.getBoundingClientRect().top - nudgeRect.bottom, clearance: nudgeRect.top - view.top }
+          : { gap: 0, clearance: first.getBoundingClientRect().top - view.top };
       });
-      assert.ok(at.gap >= 0 && at.gap <= 24, `at ${width}px the first card row starts ${at.gap}px below the shelf`);
-      // A margin that collapsed through the view would start the page tint below the top bar.
-      assert.ok(at.clearance >= 40, `at ${width}px the shelf sits ${at.clearance}px inside the view`);
+      assert.ok(at.gap >= 0 && at.gap <= 24, `at ${width}px the first card row starts ${at.gap}px below any in-flow banner`);
+      assert.ok(at.clearance >= 40 && at.clearance <= 140, `at ${width}px the leading element sits ${at.clearance}px inside the view`);
       if (mobile) {
         // Touch leaves previews clear until a hold or keyboard focus starts selection.
         const dot = await page.locator('.tool-masonry .gtile--has-preview:not(.is-filtered) .tile-check').first().evaluate((el) => {

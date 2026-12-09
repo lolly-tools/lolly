@@ -50,7 +50,7 @@
   height: var(--chrome-h);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--ui-radius-pill);
   /* Paint (background/color/blur/transition) comes from buttons.css's .btn--glass
      alias list - it imports after this sheet, so its single declaration wins. */
   cursor: pointer;

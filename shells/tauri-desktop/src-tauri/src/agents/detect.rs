@@ -25,9 +25,11 @@ pub struct CliSpec {
 pub const CLIS: &[CliSpec] = &[
     CliSpec { id: "claude", label: "Claude Code", binary: "claude", runs: true },
     CliSpec { id: "codex", label: "Codex", binary: "codex", runs: true },
-    CliSpec { id: "gemini", label: "Gemini CLI", binary: "gemini", runs: false },
+    CliSpec { id: "gemini", label: "Gemini CLI", binary: "gemini", runs: true },
     CliSpec { id: "copilot", label: "GitHub Copilot CLI", binary: "copilot", runs: false },
 ];
+
+pub const LOCAL_IDS: &[&str] = &["ollama", "lm-studio-server"];
 
 /// One agent app. macOS ids were read from installed bundles where available
 /// (Claude, Codex and Visual Studio Code); the rest are the vendors' published ids.
@@ -140,10 +142,25 @@ pub struct CodexFlags {
     pub disable: Vec<&'static str>,
 }
 
+/// Switches the installed Gemini CLI offers for headless JSON output.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct GeminiFlags {
+    pub output_format: bool,
+}
+
+/// Loopback model server endpoint resolved during detection.
+#[derive(Clone, Debug, PartialEq)]
+pub enum LocalEndpoint {
+    Ollama { port: u16, model: String },
+    LmStudio { port: u16, model: String },
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Plan {
     Claude(ClaudeFlags),
     Codex(CodexFlags),
+    Gemini(GeminiFlags),
+    Local(LocalEndpoint),
 }
 
 /// A CLI Lolly may run: the binary detection resolved, the PATH its child gets, and
@@ -242,6 +259,16 @@ pub fn codex_flags(exec_help: &str, features: &[String]) -> Option<CodexFlags> {
         ignore_user_config: has_flag(exec_help, "--ignore-user-config"),
         ignore_rules: has_flag(exec_help, "--ignore-rules"),
         disable: CODEX_DISABLE.iter().copied().filter(|name| features.iter().any(|f| f == name)).collect(),
+    })
+}
+
+/// The switches Lolly needs from Gemini CLI (`-p` or `--prompt`), plus optional JSON formatting.
+pub fn gemini_flags(help: &str) -> Option<GeminiFlags> {
+    if !has_flag(help, "-p") && !has_flag(help, "--prompt") {
+        return None;
+    }
+    Some(GeminiFlags {
+        output_format: has_flag(help, "--output-format"),
     })
 }
 
@@ -676,6 +703,9 @@ fn detect_one(spec: &'static CliSpec, probe: &Probe, known: &[PathBuf], windows:
                 .unwrap_or_default();
             help.and_then(|help| codex_flags(&help, &features)).map(Plan::Codex)
         }
+        "gemini" => read_text(&resolved.real, &["--help"], &path_env, 128 * 1024, READ_TIMEOUT)
+            .and_then(|help| gemini_flags(&help))
+            .map(Plan::Gemini),
         _ => None,
     };
     let Some(plan) = plan else {
@@ -846,7 +876,7 @@ async fn loopback_json(client: &reqwest::Client, url: &str) -> Option<serde_json
 }
 
 /// Ollama and the LM Studio server, on loopback only, with short timeouts.
-pub async fn detect_local_models() -> Vec<Detected> {
+pub async fn detect_local_models() -> (Vec<Detected>, Vec<Runnable>) {
     let Ok(client) = reqwest::Client::builder()
         .no_proxy()
         .connect_timeout(Duration::from_millis(400))
@@ -854,7 +884,7 @@ pub async fn detect_local_models() -> Vec<Detected> {
         .redirect(reqwest::redirect::Policy::none())
         .build()
     else {
-        return Vec::new();
+        return (Vec::new(), Vec::new());
     };
     // The three requests run side by side, so a server that accepts and never answers
     // costs one timeout, not three.
@@ -869,31 +899,56 @@ pub async fn detect_local_models() -> Vec<Detected> {
     );
     let (tags, version, lm) = (tags.await.ok().flatten(), version.await.ok().flatten(), lm.await.ok().flatten());
     let mut rows = Vec::new();
+    let mut runnables = Vec::new();
     if let Some(tags) = tags {
+        let models = ollama_models(&tags);
+        let runnable = if let Some(first) = models.first() {
+            runnables.push(Runnable {
+                id: "ollama",
+                exe: PathBuf::new(),
+                path_env: OsString::new(),
+                plan: Plan::Local(LocalEndpoint::Ollama { port: 11434, model: first.clone() }),
+            });
+            true
+        } else {
+            false
+        };
         rows.push(Detected {
             id: "ollama",
             kind: "local-model",
             label: "Ollama",
             path: "http://127.0.0.1:11434".into(),
             version: version.as_ref().and_then(|v| v.get("version")?.as_str()).and_then(parse_version),
-            runnable: false,
-            note: Some("later"),
-            models: ollama_models(&tags),
+            runnable,
+            note: (!runnable).then_some("no-models"),
+            models,
         });
     }
     if let Some(lm) = lm {
+        let models = openai_models(&lm);
+        let runnable = if let Some(first) = models.first() {
+            runnables.push(Runnable {
+                id: "lm-studio-server",
+                exe: PathBuf::new(),
+                path_env: OsString::new(),
+                plan: Plan::Local(LocalEndpoint::LmStudio { port: 1234, model: first.clone() }),
+            });
+            true
+        } else {
+            false
+        };
         rows.push(Detected {
             id: "lm-studio-server",
             kind: "local-model",
             label: "LM Studio",
             path: "http://127.0.0.1:1234".into(),
             version: None,
-            runnable: false,
-            note: Some("later"),
-            models: openai_models(&lm),
+            runnable,
+            note: (!runnable).then_some("no-models"),
+            models,
         });
     }
-    rows
+    (rows, runnables)
 }
 
 #[cfg(test)]
@@ -932,6 +987,15 @@ mod tests {
         assert!(!flags.ignore_rules);
         assert_eq!(flags.disable, vec!["shell_tool", "view_image", "hooks"]);
         assert_eq!(codex_flags(&help.replace("--ephemeral", ""), &features), None);
+    }
+
+    #[test]
+    fn gemini_flags_require_headless_prompt_and_detect_output_format() {
+        let modern = "  -p, --prompt <text>  Run headless\n  -o, --output-format <format>  text or json\n";
+        assert_eq!(gemini_flags(modern), Some(GeminiFlags { output_format: true }));
+        let basic = "  --prompt <text>  Non-interactive prompt\n";
+        assert_eq!(gemini_flags(basic), Some(GeminiFlags { output_format: false }));
+        assert_eq!(gemini_flags("  --version  Show version\n"), None);
     }
 
     #[test]

@@ -35,6 +35,27 @@ export interface UserTemplateRecord {
   updatedAt: string;
 }
 
+export type LauncherItemRef = string; // toolId (e.g. 'qr-code') or 'view:<id>' (e.g. 'view:verify')
+
+export type LauncherGroupV1 = {
+  id: string;
+  name: string;
+  color?: string;
+  emoji?: string;
+  items: LauncherItemRef[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type LauncherSlotV1 =
+  | { kind: 'item'; ref: LauncherItemRef }
+  | { kind: 'group'; id: string };
+
+export type ToolLauncherLayoutV1 = {
+  order: LauncherSlotV1[];
+  groups: LauncherGroupV1[];
+};
+
 export interface ProfileAPI {
   get(): Promise<Profile>;
   /** Subscribe to profile changes (e.g. user updates headshot mid-session). */
@@ -264,4 +285,10 @@ export interface Profile {
    *  uses. Unset = no home (the default). Names a kind only; the connection itself
    *  is device-local, so on a device that lacks it the home is simply inert. */
   exportHome?: string;
+  /** Personal tile order and grouped folders in the Tools gallery. Optional: absent
+   *  keeps the regular gallery order. Chrome only: a tool render never reads this field. */
+  toolLauncher?: ToolLauncherLayoutV1;
+  /** Personal tile order and grouped folders in the Utilities grid. Optional: absent
+   *  keeps the regular Utilities order. Chrome only: a tool render never reads this field. */
+  utilityLauncher?: ToolLauncherLayoutV1;
 }

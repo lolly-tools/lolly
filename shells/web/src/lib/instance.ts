@@ -62,6 +62,7 @@
 import { ENGINE_VERSION } from '../../../../engine/src/version.ts';
 import { openDB } from '../bridge/db.ts';
 import { markViewEnded, viewAsHeader, viewingAs } from '../org/view-as.ts';
+import { isIosAppStoreShell } from './native-shell.ts';
 import { initPackStore, packActive, packAssetEntries, packFetch } from './pack-store.ts';
 
 /** Key of the persisted base inside the 'profile' KV store. */
@@ -126,12 +127,12 @@ export function suspendInstanceBase(): string {
 
 /** The instance set aside for this page load, or '' when none was. */
 export function suspendedInstanceBase(): string {
-  return suspended;
+  return isIosAppStoreShell() ? '' : suspended;
 }
 
 /** The active instance base URL ('' = bundled same-origin content). */
 export function getInstanceBase(): string {
-  return base;
+  return isIosAppStoreShell() ? '' : base;
 }
 
 /**
@@ -158,6 +159,9 @@ export function normalizeInstanceBase(url: string): string {
  * reload so already-fetched catalog data is replaced.
  */
 export async function setInstanceBase(url: string | null): Promise<void> {
+  if (url?.trim() && isIosAppStoreShell()) {
+    throw new Error('Remote tool catalogs are disabled on iOS.');
+  }
   const next = url ? normalizeInstanceBase(url) : '';
   // The new choice is compared with the SAVED one. An instance set aside for this page
   // load (suspendInstanceBase) is still the saved choice, though `base` reads '' while
@@ -214,6 +218,13 @@ function storedSession(sess: unknown): InstanceSession | null {
  *  this before its first fetch, so the pack overlay below is ready without any
  *  main.ts wiring - the same trick the base itself uses. */
 export function initInstanceBase(): Promise<void> {
+  if (isIosAppStoreShell()) {
+    base = '';
+    suspended = '';
+    instanceSession = null;
+    instanceCatalogKey = null;
+    return Promise.resolve();
+  }
   initPromise ??= (async () => {
     try {
       const db = await openProfileDb();
@@ -359,9 +370,10 @@ export function hasInstanceSession(): boolean {
  * remote sync has absolutized once already).
  */
 export function instancePath(p: string): string {
-  if (!base) return p;
+  const activeBase = getInstanceBase();
+  if (!activeBase) return p;
   if (/^https?:/i.test(p)) return p;
-  return p.startsWith('/') ? base + p : `${base}/${p}`;
+  return p.startsWith('/') ? activeBase + p : `${activeBase}/${p}`;
 }
 
 declare global {
@@ -577,9 +589,10 @@ interface TauriRemoteFetchResponse {
  *  cookie leaking onto one of those would hand the session to whoever runs
  *  that host. */
 function isInstanceOrigin(url: string): boolean {
-  if (!base) return false;
+  const activeBase = getInstanceBase();
+  if (!activeBase) return false;
   try {
-    return new URL(url).origin === new URL(base).origin;
+    return new URL(url).origin === new URL(activeBase).origin;
   } catch {
     return false;
   }

@@ -17,8 +17,6 @@
   "frame::name": "外框",
   "signature::name": "簽名",
   "signature::description": "用手指、觸控筆或滑鼠簽名，即可得到背景透明的乾淨簽名檔 - SVG 或 PNG 格式，不需要掃描器，也不必拍一張紙的照片。",
-  "spatial-photo::name": "Spatial Photo",
-  "spatial-photo::description": "拖放一張照片，讓鏡頭在其中移動：深度資訊會在你的裝置上讀取，讓一張平面照片變成具有真實視差、氛圍與焦點變化的場景。",
   "stationery::name": "事務用品",
   "synth::name": "Synth",
   "icon::description": "Favicon 與應用程式圖示產生工具 - 提供多尺寸的 .ico、PNG 與 SVG，或整組應用程式圖示打包成一個 zip 檔。",

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lolly-tools/lolly",
+  "title": "Lolly",
+  "description": "Make on-brand files from a design system: charts, decks, diagrams, QR codes and print PDFs.",
+  "websiteUrl": "https://lolly.tools/info/build/mcp.html",
+  "icons": [
+    {
+      "src": "https://lolly.tools/icons/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://lolly.tools/icon-primary.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "light"
+    },
+    {
+      "src": "https://lolly.tools/icon-reverse.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "dark"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/lolly-tools/lolly",
+    "source": "github",
+    "subfolder": "services/mcp"
+  },
+  "version": "1.2.6",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://lolly.tools/api/mcp"
+    }
+  ]
+}

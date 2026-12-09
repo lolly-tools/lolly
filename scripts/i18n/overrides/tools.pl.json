@@ -17,8 +17,6 @@
   "frame::name": "Ramka",
   "signature::name": "Podpis",
   "signature::description": "Podpisz się palcem, rysikiem albo myszką i uzyskaj czysty podpis na przezroczystym tle - SVG lub PNG, bez skanera, bez zdjęcia kartki papieru.",
-  "spatial-photo::name": "Zdjęcie przestrzenne",
-  "spatial-photo::description": "Wstaw jedno zdjęcie i przeprowadź przez nie kamerę: głębia jest odczytywana na Twoim urządzeniu, dzięki czemu płaskie zdjęcie staje się sceną z prawdziwą paralaksą, atmosferą i ostrością.",
   "stationery::name": "Papeteria",
   "synth::name": "Synth",
   "icon::description": "Kreator favicon i ikon aplikacji - wielorozmiarowy plik .ico, PNG i SVG, albo cały zestaw aplikacji w jednym archiwum zip.",

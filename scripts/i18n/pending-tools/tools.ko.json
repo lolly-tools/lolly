@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -564,14 +556,6 @@
     {
       "id": "snippet::name",
       "text": "스니펫"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "공간 사진"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "사진 한 장을 넣고 그 안에서 카메라를 움직여요. 깊이 정보를 기기에서 직접 읽어내서, 평면 사진이 진짜 원근감과 분위기, 초점이 살아있는 장면으로 바뀌어요."
     },
     {
       "id": "stationery::name",

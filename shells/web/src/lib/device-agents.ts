@@ -42,7 +42,8 @@ export interface DeviceAgent {
 }
 
 /** Who receives a request for each engine that can run, for the first-use notice. */
-export const ENGINE_VENDORS: Readonly<Record<string, string>> = { claude: 'Anthropic', codex: 'OpenAI' };
+export const ENGINE_VENDORS: Readonly<Record<string, string>> = { claude: 'Anthropic', codex: 'OpenAI', gemini: 'Google' };
+export const LOCAL_MODEL_IDS: ReadonlySet<string> = new Set(['ollama', 'lm-studio-server']);
 
 const KINDS: readonly DeviceAgentKind[] = ['cli', 'app', 'local-model'];
 const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.slice(0, max) : '');
@@ -63,8 +64,8 @@ export function parseDetected(value: unknown): DeviceAgent[] {
       label: text(row.label, 80) || id,
       path: text(row.path, 1024),
       version: typeof row.version === 'string' ? row.version.slice(0, 40) : null,
-      // Only a CLI with a vendor on record can run, whatever the app said.
-      runnable: row.runnable === true && kind === 'cli' && Object.hasOwn(ENGINE_VENDORS, id),
+      // Only a CLI with a vendor on record or an allowlisted loopback model server can run.
+      runnable: row.runnable === true && ((kind === 'cli' && Object.hasOwn(ENGINE_VENDORS, id)) || (kind === 'local-model' && LOCAL_MODEL_IDS.has(id))),
       ...(typeof row.note === 'string' ? { note: row.note.slice(0, 32) } : {}),
       ...(Array.isArray(row.models) ? { models: row.models.filter((m): m is string => typeof m === 'string').slice(0, 50).map(m => m.slice(0, 80)) } : {}),
     });
@@ -86,6 +87,12 @@ export async function detectDeviceAgents(invoke: TauriInvoke): Promise<DeviceAge
 // ── first use of each engine ──────────────────────────────────────────────────
 
 const CONSENT_KEY = 'lolly-device-agent-consent';
+export const PREFERRED_AGENT_KEY = 'lolly-preferred-device-agent';
+
+export interface PreferredDeviceAgent {
+  agentId: string;
+  model?: string;
+}
 
 function consents(): string[] {
   try {
@@ -101,8 +108,73 @@ export function allowEngine(id: string): void {
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify([...new Set([...consents(), id])])); } catch { /* best effort */ }
 }
 
+/** Read the person's last-chosen local model server or agent CLI preference from UI storage. */
+export function preferredDeviceAgent(): PreferredDeviceAgent | null {
+  try {
+    const raw = localStorage.getItem(PREFERRED_AGENT_KEY);
+    if (!raw) return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('{')) {
+      const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+      const agentId = typeof parsed?.agentId === 'string' ? parsed.agentId.trim().slice(0, 64) : '';
+      if (!agentId) return null;
+      const model = typeof parsed?.model === 'string' ? parsed.model.trim().slice(0, 80) : '';
+      return model ? { agentId, model } : { agentId };
+    }
+    return { agentId: trimmed.slice(0, 64) };
+  } catch {
+    return null;
+  }
+}
+
+/** Remember the person's chosen local model server or agent CLI in UI chrome localStorage. */
+export function setPreferredDeviceAgent(agentId: string, model?: string): void {
+  const cleanId = agentId.trim().slice(0, 64);
+  if (!cleanId) return;
+  const cleanModel = typeof model === 'string' ? model.trim().slice(0, 80) : '';
+  const record: PreferredDeviceAgent = cleanModel ? { agentId: cleanId, model: cleanModel } : { agentId: cleanId };
+  try { localStorage.setItem(PREFERRED_AGENT_KEY, JSON.stringify(record)); } catch { /* best effort */ }
+}
+
+export function clearPreferredDeviceAgent(): void {
+  try { localStorage.removeItem(PREFERRED_AGENT_KEY); } catch { /* best effort */ }
+}
+
+/** Split runnable entries into zero-account loopback model servers and installed agent CLIs. */
+export function groupRunnableAgents(agents: readonly DeviceAgent[]): {
+  localModels: DeviceAgent[];
+  clis: DeviceAgent[];
+} {
+  return {
+    localModels: agents.filter((a) => a.runnable && a.kind === 'local-model'),
+    clis: agents.filter((a) => a.runnable && a.kind === 'cli'),
+  };
+}
+
+/** Active model name to display for a local model server, honouring a saved preference when loaded. */
+export function preferredModelForAgent(agent: DeviceAgent): string | null {
+  if (agent.kind !== 'local-model' || !Array.isArray(agent.models) || !agent.models.length) return null;
+  const pref = preferredDeviceAgent();
+  if (pref?.agentId === agent.id && pref.model && agent.models.includes(pref.model)) return pref.model;
+  return agent.models[0] ?? null;
+}
+
+/** Pick the person's remembered runnable agent when available, otherwise the first runnable entry. */
+export function choosePreferredAgent(agents: readonly DeviceAgent[]): DeviceAgent | null {
+  const runnable = agents.filter((a) => a.runnable);
+  if (!runnable.length) return null;
+  const pref = preferredDeviceAgent();
+  if (pref) {
+    const matched = runnable.find((a) => a.id === pref.agentId);
+    if (matched) return matched;
+  }
+  return runnable[0] ?? null;
+}
+
 export function forgetEngines(): void {
   try { localStorage.removeItem(CONSENT_KEY); } catch { /* best effort */ }
+  clearPreferredDeviceAgent();
 }
 
 // ── the answer's shape ────────────────────────────────────────────────────────

@@ -161,9 +161,9 @@ const ALLOWED: Allowed[] = [
     reason: 'A GEN AI declaration marker in Valid: the violet edge is how an AI declaration announces itself.' },
   { file: `${PARTS}valid.css`, selector: '.valid-tsig-details > summary',
     reason: 'The GEN AI training signal details in Valid: the violet divider belongs to the AI marker it sits in.' },
-  { file: 'docs/build.ts', selector: '.shot-cred--ai .shot-cred-btn',
+  { file: 'shells/web/src/styles/parts/docs-credential.css', selector: '.shot-cred--ai .shot-cred-btn',
     reason: 'A docs shot carrying an AI declaration says so at full contrast; the comment above the rule explains why.' },
-  { file: 'docs/build.ts', selector: '[data-theme="dark"] .shot-cred--ai .shot-cred-btn',
+  { file: 'shells/web/src/styles/parts/docs-credential.css', selector: '[data-theme="dark"] .shot-cred--ai .shot-cred-btn',
     reason: 'The same AI declaration in the dark theme, restated because the dark glyph rule replaces every shadow; with the marks resting closed, the ring is the only sign at rest.' },
 
   // Needs Andy: listed in the C3 pull request and left unchanged.

@@ -5,7 +5,7 @@
   "description": "Three tiers, one recommended, a button under each.",
   "values": {
     "heading": "Simple, transparent pricing",
-    "subheading": "Every plan includes the whole toolkit. Pay for the seats and support you need.",
+    "subheading": "",
     "cta": "Get started",
     "highlight": 2,
     "highlightLabel": "Most popular",
@@ -27,21 +27,9 @@
           "Talk to us"
         ],
         [
-          "Tagline",
-          "For solo work",
-          "For growing teams",
-          "For the whole org"
-        ],
-        [
           "Projects",
           "3",
           "Unlimited",
-          "Unlimited"
-        ],
-        [
-          "Team members",
-          "1",
-          "Up to 20",
           "Unlimited"
         ],
         [
@@ -51,22 +39,10 @@
           "yes"
         ],
         [
-          "PDF and SVG export",
-          "yes",
-          "yes",
-          "yes"
-        ],
-        [
-          "Single sign-on",
-          "no",
-          "no",
-          "yes"
-        ],
-        [
           "Support",
           "Community",
-          "Email, next day",
-          "> Named contact"
+          "Next day",
+          "> Dedicated"
         ]
       ]
     }

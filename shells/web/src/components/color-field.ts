@@ -2359,7 +2359,7 @@ export function wireColorField(scope: HTMLElement, { onChange = () => {}, onInte
       // pickColor uses native EyeDropper when present, else the loupe over the
       // tool canvas - the phone path: a colour off your own artwork.
       const hasNative = typeof (window as { EyeDropper?: unknown }).EyeDropper === 'function';
-      if (!hasNative && !document.querySelector('#tool-canvas, .tool-canvas, #tool-content')) {
+      if (!hasNative && !document.querySelector('#tool-canvas, .tool-canvas, #tool-content, .cat-details-preview, .emoji-set-browser')) {
         field.querySelector<HTMLInputElement>('input.color-popover-native')?.click();
         return;
       }

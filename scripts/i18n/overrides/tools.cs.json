@@ -17,8 +17,6 @@
   "frame::name": "Rámeček",
   "signature::name": "Podpis",
   "signature::description": "Podepiš se prstem, stylusem nebo myší a získej čistý podpis na průhledném pozadí - SVG nebo PNG, bez skeneru a bez fotografování kusu papíru.",
-  "spatial-photo::name": "Spatial Photo",
-  "spatial-photo::description": "Vlož jednu fotku a projeď jí kamerou: hloubka se počítá přímo v zařízení, takže se z ploché fotky stane scéna se skutečnou paralaxou, atmosférou a zaostřením.",
   "stationery::name": "Firemní tiskoviny",
   "synth::name": "Synth",
   "icon::description": "Tvorba faviconů a ikon aplikací - vícevelikostní .ico, PNG a SVG, nebo celá sada pro aplikaci v jednom ZIPu.",

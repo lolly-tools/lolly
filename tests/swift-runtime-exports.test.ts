@@ -44,6 +44,10 @@ fn owner(name: &str) -> PathBuf {
   let valid = archive(&[("SwiftRs.o", b"runtime"), ("Tauri.o", b"unchanged")]);
   let rows = exports::archive_members(&valid).unwrap();
   assert_eq!(rows["SwiftRs.o"], b"runtime");
+  let legacy = archive(&[("lib.swift.o", b"runtime26"), ("Tauri.swift.o", b"unchanged")]);
+  let legacy_rows = exports::archive_members(&legacy).unwrap();
+  assert_eq!(legacy_rows["lib.swift.o"], b"runtime26");
+  assert!(exports::archive_members(&archive(&[("SwiftRs.o", b"a"), ("lib.swift.o", b"b")])).is_err());
   assert!(exports::archive_members(b"bad archive").is_err());
   assert!(exports::archive_members(&valid[..valid.len()-1]).is_err());
   assert!(exports::archive_members(&archive(&[("SwiftRs.o", b"a"), ("SwiftRs.o", b"b")])).is_err());
@@ -64,6 +68,9 @@ fn owner(name: &str) -> PathBuf {
   let before = BTreeMap::from([("SwiftRs.o".into(), b"original".to_vec()), ("Tauri.o".into(), b"fixed".to_vec())]);
   let mut after = before.clone(); after.insert("SwiftRs.o".into(), b"repaired".to_vec());
   exports::verify_member_readback(&before, &after).unwrap();
+  let before26 = BTreeMap::from([("lib.swift.o".into(), b"original26".to_vec()), ("Tauri.swift.o".into(), b"fixed26".to_vec())]);
+  let mut after26 = before26.clone(); after26.insert("lib.swift.o".into(), b"repaired26".to_vec());
+  exports::verify_member_readback(&before26, &after26).unwrap();
   after.insert("Tauri.o".into(), b"changed".to_vec()); assert!(exports::verify_member_readback(&before, &after).is_err());
   after = before.clone(); after.remove("Tauri.o"); assert!(exports::verify_member_readback(&before, &after).is_err());
   after = before.clone(); after.insert("extra.o".into(), vec![1]); assert!(exports::verify_member_readback(&before, &after).is_err());

@@ -17,7 +17,7 @@ import { bumpMetric } from '../../metrics.js';
 import { convertExportDimensionFields, exportPixelSize, type ExportDimensionOpts } from '../export-dimension-fields.ts';
 import { aspectWarning } from '../export-size.js';
 import type { RunExportOpts } from '../tool.ts';
-import { printEnabled, spotsAsProcessChecked } from './shared.ts';
+import { printEnabled, readFinish, spotsAsProcessChecked } from './shared.ts';
 import { bindOp, type ActionsCtx } from './context.ts';
 
 export const dimDpi = (ta: ActionsCtx): number => {
@@ -184,7 +184,9 @@ export function printOpts(ta: ActionsCtx): RunExportOpts {
   // Spot inks as process sits in the Colour profile card, not the marks card, so it
   // rides whether or not marks and bleed are on. Off writes nothing, which is what
   // keeps every existing CMYK export byte-identical.
-  const spots: RunExportOpts = spotsAsProcessChecked(el) ? { spotsAsProcess: true } : {};
+  // The Finish card rides the same way, for the Print PDF alone. None writes nothing.
+  const finish = (ta.formatEl?.value ?? ta.initialFmt) === 'pdf-cmyk' ? readFinish(el) : null;
+  const spots: RunExportOpts = { ...(spotsAsProcessChecked(el) ? { spotsAsProcess: true } : {}), ...(finish ? { finish } : {}) };
   if (!printEnabled(el)) return spots;
   const mm = parseFloat(
     el!.querySelector<HTMLInputElement>('[data-action="print-bleed"]')?.value ?? ''

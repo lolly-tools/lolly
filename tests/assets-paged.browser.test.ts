@@ -99,7 +99,9 @@ test('shared Assets pages retain selections, exact filters, file choice and meta
     await page.getByRole('button', { name: 'Clear shared search', exact: true }).click();
     assert.equal(await page.getByLabel('Search Assets', { exact: true }).inputValue(), '');
     await page.setViewportSize({ width: 390, height: 844 });
+    if (await page.locator('.cat-viewopts').isHidden()) await page.locator('.cat-viewopts-btn').click();
     if (await page.locator('[data-browse-sources]').getAttribute('aria-expanded') === 'true') await page.locator('[data-browse-sources]').click();
+    if (await page.locator('.cat-viewopts').isVisible()) await page.keyboard.press('Escape');
     await page.evaluate(() => scrollTo(0, 0));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     if (process.env.LOLLY_ASSETS_EVIDENCE) await page.screenshot({ path: `${process.env.LOLLY_ASSETS_EVIDENCE}/assets-mobile.png` });

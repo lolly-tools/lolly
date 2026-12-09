@@ -1,0 +1,11 @@
+digraph content_factory_loop {
+  rankdir=TB
+  node [shape=box]
+  sheet [label="1. Sheet\nload sample, CSV or live table"]
+  matrix [label="2. Matrix\npivot stories by channel or locale", style=filled, fillcolor="#dcf3e6"]
+  exceptions [label="3. Exceptions\nauto-fit text, review warnings only"]
+  calendar [label="4. Calendar\ncheck rights, schedule and ship", style=filled, fillcolor="#dcf3e6"]
+  sheet -> matrix
+  matrix -> exceptions
+  exceptions -> calendar
+}

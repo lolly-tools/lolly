@@ -1,0 +1,13 @@
+digraph content_matrix_axes {
+  rankdir=TB
+  node [shape=box]
+  stories [label="Story rows\nbrief, CSV, Sheets or Airtable", style=filled, fillcolor="#dcf3e6"]
+  channels [label="Channels and sizes\nsquare, story, landscape, print"]
+  locales [label="Locales and markets\nen, de, ja, ar right-to-left"]
+  colourways [label="Colourways\ncampaign or series palette"]
+  matrix [label="Content Matrix\nevery valid cell, no copy-pasting", style=filled, fillcolor="#dcf3e6"]
+  stories -> matrix
+  channels -> matrix
+  locales -> matrix
+  colourways -> matrix
+}

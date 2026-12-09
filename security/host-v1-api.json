@@ -522,6 +522,21 @@
       "kind": "TypeAliasDeclaration",
       "sha256": "a0c120b4e463a42f8764fc28c08b4d1e53b29ece0f44155131c3e0290b3854b9"
     },
+    "ArtworkFinishKind": {
+      "module": "export.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "4f8364f6796df3b4c489aa3c7507f34d4df7f619bf3e6e0e84dde6f13a0f03b6"
+    },
+    "ArtworkFinishSource": {
+      "module": "export.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "023c4db80dd5a5361386965ea34b9a4cc3bb72a0b4e0e6556c366905ddf295d6"
+    },
+    "ArtworkFinish": {
+      "module": "export.ts",
+      "kind": "InterfaceDeclaration",
+      "sha256": "6c22dba7c60a5962065cd4ca703e8577d43b3868ee5a96533ec4c121df785527"
+    },
     "ExportTextReport": {
       "module": "export.ts",
       "kind": "InterfaceDeclaration",
@@ -530,7 +545,7 @@
     "ExportOpts": {
       "module": "export.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "d72f43b6629df548cbfaa84470e780df465afb6cb2a674ac325696aff8cc5f73"
+      "sha256": "14f60f000b027016066f96526c6956f70c9dc369a5be791ecf8854a009f9c326"
     },
     "ExportMeta": {
       "module": "export.ts",
@@ -1197,6 +1212,26 @@
       "kind": "InterfaceDeclaration",
       "sha256": "f092e9ed9e50e0cee8a24768730c23f8a518e07859cc1358c50810eec02e2f8c"
     },
+    "LauncherItemRef": {
+      "module": "profile.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "5901f30b599860894b43a8ec8c0fc84de2e648486ab1b2ccd5afe8ca7925f6f3"
+    },
+    "LauncherGroupV1": {
+      "module": "profile.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "50232eb0b226197435d07c3d61b37f6b75e8a5edd4ae80156a0dedd7ef091b7e"
+    },
+    "LauncherSlotV1": {
+      "module": "profile.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "a09dacfa71455a05db66ad078a821fabefb2dc2a8b39686ea5ca436fbfb8794c"
+    },
+    "ToolLauncherLayoutV1": {
+      "module": "profile.ts",
+      "kind": "TypeAliasDeclaration",
+      "sha256": "255c894b6f9e241ff5e952550acb0139c2e7bf34b0cf67a9bcda4b64dbf771f3"
+    },
     "ProfileAPI": {
       "module": "profile.ts",
       "kind": "InterfaceDeclaration",
@@ -1205,7 +1240,7 @@
     "Profile": {
       "module": "profile.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "0ca983fbf060fb65a1b694e00901fa97d14f3beb094ad9a196ce42ad5bfd0d11"
+      "sha256": "70abdbb56a1fafbb620bd21bdac3380b01663992dab51a0fb2d85457ed8c5ddf"
     },
     "RasterAPI": {
       "module": "raster.ts",

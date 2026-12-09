@@ -227,7 +227,6 @@ Assets의 **Swatches** 패널은 브랜드의 색상을 보여줘요. 브랜드 
 
 - <!--i:star--> **사용하는 도구를 즐겨찾기에 추가하기.** 카드를 우클릭하고 **Add to favourites**를 선택하세요. 도구가 격자 위쪽 띠에 큰 타일로 표시돼요. 이 띠는 [즐겨찾기](/info/favourites.html)에서 다뤄요.
 - <!--i:eyeoff--> **쓰지 않는 도구 숨기기.** 카드를 우클릭하거나 여러 개를 선택한 뒤 **Hide tool**을 선택하세요. 격자에서 사라지고 격자에 입력해서 찾을 때도 나오지 않아요. 도구가 격자에서 빠지며 격자에 입력해도 더 이상 검색되지 않아요. 끝에 있는 회색 **Show hidden tools (N)** 타일을 누르면 숨긴 도구가 흐리게 다시 표시되고, 각 도구 메뉴에 **Unhide tool**이 있어요. 숨기기는 내 격자에만 적용돼요. 링크나 북마크로는 계속 도구를 열 수 있어요.
-- <!--i:clock--> **내 도구를 먼저 표시하기.** 서로 다른 도구 세 개에서 작업물을 저장하면 격자 위에 **Yours** 칩 행이 생겨 즐겨찾기와 최근 도구를 앞에 보여줘요.
 - <!--i:sliders--> **원하는 대로 배치하기.** **View options**에서 레이아웃(**Grid**, **Card**, **List**), 카드 크기와 밀도, 정렬 순서, 카테고리 필터를 설정해요.
 
 ![숨긴 도구가 표시된 Tools 격자의 끝부분: 흐리게 보이는 Wordmark 카드 옆에 도구를 다시 표시한 회색 타일이 있고, 현재 Hide hidden tools로 표시돼요](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
