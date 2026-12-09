@@ -18,12 +18,28 @@ import { slotGlyphs, type PopItem } from './shared.ts';
 import { mountCompactAddSheetTabs } from './add-sheet-assets.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
+/** A bottom sheet falls back into the tab bar before it goes; every other popover, and a
+ *  sheet that another sheet is replacing, goes at once. Removal waits for the fall to end
+ *  and never for longer than a moment, so a missed animationend cannot strand a sheet. */
+function leavePopover(pop: HTMLElement): void {
+  const sheet = pop.classList.contains('fc-popover--bottom-sheet') && pop.dataset.instantClose !== '1';
+  const motion = !(document.documentElement.dataset.a11yMotion === 'reduce'
+    || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  if (!sheet || !motion || !pop.isConnected) { pop.remove(); return; }
+  pop.classList.add('is-leaving');
+  pop.setAttribute('aria-hidden', 'true');
+  const done = (): void => pop.remove();
+  pop.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 400);
+}
+
 export function closePopover(fc: FcCtx, restoreFocus = false): void {
   const anchor = fc.popoverAnchor;
   fc.popoverAnchor = null;
-  fc.popover?.dispatchEvent(new Event('lolly:popover-close'));
-  fc.popover?.remove();
+  const closing = fc.popover;
+  closing?.dispatchEvent(new Event('lolly:popover-close'));
   fc.popover = null;
+  if (closing) leavePopover(closing);
   if (!anchor) return;
   if (anchor.hasAttribute('aria-haspopup')) anchor.setAttribute('aria-expanded', 'false');
   // Only when the CLOSE came from the keyboard: a pointer dismiss has already moved
