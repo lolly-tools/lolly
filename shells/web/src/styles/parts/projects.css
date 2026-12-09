@@ -516,7 +516,7 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
 .group-drop-cover svg { color: var(--ui-color-text-muted); padding: 4%; }
 .group-drop-empty svg { width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-a11y-motion="reduce"]):not([data-perf-ui]) .projects {
+  :root:not([data-perf-ui]) .projects {
     .tile-figure > .tile-cover, [data-kind="folder"] .folder-cover {
       transition: transform var(--dur-2) var(--ease-spring-gentle);
     }
@@ -531,6 +531,10 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
     }
   }
 }
+html[data-a11y-motion="reduce"] .projects .tile-figure > .tile-cover,
+html[data-a11y-motion="reduce"] .projects [data-kind="folder"] .folder-cover { transition: none; }
+html[data-a11y-motion="reduce"] .projects .is-drop .folder-cover { transform: none; }
+html[data-a11y-motion="reduce"] .projects :is(.group-drop-cover, .group-drop-cover > img, .group-drop-cover > svg, .is-just-grouped .folder-cover) { animation: none; }
 @keyframes project-member-settle {
   from { transform: translate(12%, -6%) rotate(4deg); }
   to { transform: none; }
