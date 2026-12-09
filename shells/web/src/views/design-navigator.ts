@@ -58,6 +58,7 @@
  * Run its tests:  node --import ./tests/css-stub.mjs --test shells/web/src/views/design-navigator.test.ts
  */
 import { mergeLayerOrder, mountLayerGroups } from './design-layer-groups.ts';
+import { fallAway, settleClose } from '../lib/panel-exit.ts';
 import { oncePerFrame, ownWrites } from './design-column-sync.ts';
 import type { Box, BoxFieldConfig } from './free-canvas-math.ts';
 import { framesAreSequenced, num, renumberFrameOrder } from './free-canvas-math.ts';
@@ -453,6 +454,13 @@ export function insertAt(ids: string[], id: string, beforeIndex: number): string
   const at = Math.max(0, Math.min(rest.length, beforeIndex > from ? beforeIndex - 1 : beforeIndex));
   rest.splice(at, 0, id);
   return rest;
+}
+
+function chip(cls: string, text: string, label: string): HTMLElement {
+  const c = make('span', `fc-nav-chip ${cls}`, text);
+  c.title = label;
+  c.setAttribute('aria-label', label);
+  return c;
 }
 
 export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorHandle {
@@ -1364,12 +1372,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   }
 
   // ── row building ────────────────────────────────────────────────────────────
-  function chip(cls: string, text: string, label: string): HTMLElement {
-    const c = make('span', `fc-nav-chip ${cls}`, text);
-    c.title = label;
-    c.setAttribute('aria-label', label);
-    return c;
-  }
 
   function buildFrameRow(b: Box, i: number, sig: string): HTMLElement {
     const id = fieldStr(b, F.id);
@@ -2006,7 +2008,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     if (want === open) return;
     open = want;
     closeMenu();
-    applyOpenState();
+    // Beside the canvas, a column that closes falls away like the sheets do.
+    if (!open && el.parentElement?.classList.contains('tool-stage')
+      && (el.parentElement as HTMLElement).dataset.designLayout === 'compact') fallAway(el);
+    settleClose(el, open, applyOpenState);
     listSig = '\u0000';
     render();
     opts.onOpenChange?.(open);
