@@ -368,6 +368,10 @@ Export options:
   --width= --height=       size, in --unit= (px default, or mm/cm/in/pt) at --dpi= (300)
   --text=outline|live      vector text as paths or editable text. svg defaults to
                            outline; emf defaults to live (editable in Office/Slides)
+  --missing-font=fail|fallback
+                           what a named font family with no font file does. fail (the
+                           default) writes nothing and gives the family; fallback draws
+                           the lines in another face and warns with the family
   --input.<id>=<value>     set a tool input whose name collides with a reserved flag
   --html-fallback          OPT IN: if the requested format cannot be produced here, write
                            HTML under a .html name instead of failing. Off by default - 

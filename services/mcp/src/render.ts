@@ -21,7 +21,7 @@ import {
   parseDimension, toPixels, canvasSizeOf, PENPOT_MIME,
   attributionCredits, checkAttributionReadback, verifyC2pa, describeIgnoredTokenChoice,
   ignoresTokenAxes, pinIgnoredTokenAxes, resolveTokenSelection, designRecordWords, guidedByWords, readDesignRecord, confirmIntentRecord,
-  pdfWithoutCredential, communicationIssues, memberIssues,
+  pdfWithoutCredential, communicationIssues, memberIssues, createTextReport, resolveDesignLayoutFonts,
 } from '@lolly/engine';
 import type { C2paIntentRecord, IntentRecordOutcome, C2paSourceIngredient, IgnoredTokenChoice, ToolTokenAxes, DesignRecord, CanvasSize, PlacedPictures } from '@lolly/engine';
 import type { RightsEvaluationV1 } from '@lolly-tools/core/rights-v1';
@@ -39,6 +39,8 @@ import { inputFindingMessage, missingAssetMessage, assertRenderOk, RenderIntegri
 import { isDeepFormat, DeepSourceError, needsFloatScene, drawnRootSvg, finishTierAPng } from '@lolly-tools/node-shell/raster';
 import { admitForResvg, isResvgRefusal, placeSvg, readLayout, ResvgRefusedError, routeRefusals, toolAdmission, type ResvgRouteFacts, type SvgPlacement } from '@lolly-tools/node-shell/resvg-admission';
 import { pixelWorkCount } from '@lolly-tools/node-shell/canvas';
+import { fontLocations, missingFontFailure, missingFonts, missingFontWarning, PICTURE_LIVE_WORDS, probeDesignLayerFonts, type MissingFontPolicy } from '@lolly-tools/node-shell/missing-fonts';
+import { probeSvgFonts } from '../../../shells/cli/src/svg-outline.ts';
 import { buildExportC2paOpts, placedPicturesIn, recordedDesignInFile } from '@lolly-tools/node-shell/c2pa-opts';
 import { withoutSvgCredentials } from '@lolly-tools/node-shell/lolly-file';
 import { needsBrowserTier } from '@lolly-tools/node-shell/browser-tier';
@@ -157,6 +159,13 @@ export interface RenderOpts {
    * by `lolly_render`. Goes in the credential this render stamps. Never travels in a link.
    */
   intent?: C2paIntentRecord | null;
+  /**
+   * What a named font family with no font file does to this render (plan 399): `fail`
+   * gives the family and returns no file, `fallback` draws another face and warns.
+   * `lolly_render` sets it, `fail` unless the agent asks otherwise. Unset, nothing is
+   * checked: the public GET route keeps the bytes its links already return.
+   */
+  missingFont?: MissingFontPolicy;
 }
 
 /**
@@ -301,6 +310,11 @@ const AUDIO_BEARING = new Set(['mp4', 'webm', 'mov', 'wav', 'mp3', 'm4a', 'opus'
 
 /** Raised for a caller-facing render problem (bad format, browser not configured). */
 export class RenderError extends Error {}
+
+/** A render stopped by `missingFont: "fail"` (plan 399): a RenderError no tier escalates past. */
+export class MissingFontCheck extends RenderError {
+  readonly code = 'MISSING_FONT';
+}
 
 export function normFormat(f: string | null | undefined): string {
   const x = String(f ?? '').toLowerCase();
@@ -590,6 +604,38 @@ export async function emojiCensus(
       rights: runtime.rights({ delivery: { format: fmt, canCarryCredential: C2PA_FORMATS.includes(fmt) } }),
     };
   }, tokenSelection ? { tokenSelection } : {});
+}
+
+/**
+ * The faces a render's text would draw in, found here without drawing (plan 399): the
+ * document's SVG text, and a Design document's text layers. For a picture the browser
+ * tier draws, which sends no text report back. Null when the tool cannot be drawn here,
+ * which is no reason to fail a render the browser tier can make.
+ */
+async function probeFonts(
+  toolId: string,
+  values: Record<string, unknown>,
+  profile: Profile,
+  emoji: EmojiRequest,
+  tokenSelection?: Record<string, string>,
+  canvasSize?: CanvasSize | null,
+): Promise<ExportTextReport | null> {
+  try {
+    return await withHost(profile, async (dom, host) => {
+      const report = createTextReport('outline');
+      const { runtime, canvas } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize);
+      const w = dom.window as unknown as { getComputedStyle?: (el: Element) => CSSStyleDeclaration };
+      await probeSvgFonts(canvas, host, { textReport: report, getComputedStyle: w.getComputedStyle ? (el) => { try { return w.getComputedStyle!(el); } catch { return null; } } : null });
+      const fontUrl = host.text?.fontUrl;
+      if (toolId === 'design' && fontUrl) {
+        const rows = runtime.getModel().find(input => input.id === 'boxes')?.value;
+        await probeDesignLayerFonts(rows, await resolveDesignLayoutFonts(host.tokens), (family, o) => fontUrl(family, o), report);
+      }
+      return report.report();
+    }, tokenSelection ? { tokenSelection } : {});
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -1373,11 +1419,37 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
   let evaluation: RightsEvaluationV1 | null = null;
   // The metadata a browser-free render embedded, for the credential below.
   let recorded: ExportMeta | null = null;
+  // The text reports of SVGs drawn on the way to the file (the PNG fast path's), which the
+  // missing-font check reads beside the file's own.
+  const fontReports: ExportTextReport[] = [];
+  const fontMessage = {
+    fallbackHint: 'pass missingFont: "fallback"',
+    where: (family: string) => fontLocations(Object.entries(values).map(([id, value]) => ({ id, value })), family),
+    ...(['svg', 'pdf', 'pdf-cmyk', 'emf', 'eps', 'eps-cmyk', 'dxf', 'wmf', 'html'].includes(exportFmt) ? {} : { liveWords: PICTURE_LIVE_WORDS }),
+  };
+  // Under `fail`, a family with no font file stops the render before any browser tier is
+  // asked to draw it in a face of its own. A MissingFontCheck passes every catch below.
+  const failOnMissingFont = (reports: ReadonlyArray<ExportTextReport | undefined>): void => {
+    if (o.missingFont !== 'fail') return;
+    const missing = missingFonts(...reports);
+    if (missing.length) throw new MissingFontCheck(missingFontFailure(missing, fontMessage));
+  };
+  // The browser tier sends a text report back only for these formats. For any other, the
+  // faces are looked up here first, so a family with no file stops the render before a
+  // browser draws it in a face of its own.
+  const toBrowser = async () => {
+    if (o.missingFont && !fontReports.length && !['svg', 'pdf', 'pdf-cmyk', 'emf'].includes(exportFmt)) {
+      const probed = await probeFonts(toolId, values, profile, emoji, st.tokenSelection, canvasSize);
+      if (probed) fontReports.push(probed);
+      failOnMissingFont(fontReports);
+    }
+    return renderTierB(toolId, q, exportFmt, merged, warnings);
+  };
 
   const floatScene = needsFloatScene(toolId, values.editingRange, exportFmt, merged.hdr);
   if (floatScene && o.noBrowser) throw new RenderError('HDR Design composition requires the browser render tier.');
   if (sampled || st.motionBlur || st.sequenceRange) {
-    out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), mime: mimeForFormat(deliveredFormat), tier: 'B' };
+    out = { ...(await toBrowser()), mime: mimeForFormat(deliveredFormat), tier: 'B' };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
       const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication, st.member);
@@ -1386,8 +1458,10 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       evaluation = r.rights;
       recorded = r.meta;
       warnings.push(...r.warnings);
+      failOnMissingFont([r.textReport]);
       out = { bytes: r.bytes, mime: r.mime, tier: 'A', productionInputs: r.productionInputs, ...(r.textReport ? { textReport: r.textReport } : {}) };
     } catch (e) {
+      if (e instanceof MissingFontCheck) throw e;
       // Same decision the CLI runner and the png fast path below already made:
       // on a browser-capable host, escalate ANY browser-free failure rather than
       // gate on needsBrowserTier's prose. The bridge's refusals (a script-drawn
@@ -1399,7 +1473,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       placed = [];
       drawn = null;
       evaluation = null;
-      out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), tier: 'B' };
+      out = { ...(await toBrowser()), tier: 'B' };
     }
   } else if (exportFmt === 'png' && formats.includes('svg') && !floatScene && values.editingRange !== 'hdr') {
     // SVG-native fast path: engine SVG → resvg PNG, no browser. A request with both
@@ -1417,6 +1491,8 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
         ...(both ? { svg: { width: requested.width!, height: requested.height! } } : {}),
         admit: { ...(px ? { width: px } : {}), ...(pxBoth ? { height: pxBoth } : {}) },
       }, st.communication, st.member);
+      if (svg.textReport) fontReports.push(svg.textReport);
+      failOnMissingFont(fontReports);
       // The raster below is that SVG, so it placed the same artwork.
       placed = svg.ingredients;
       evaluation = svg.rights;
@@ -1431,6 +1507,7 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       const finished = await finishTierAPng(png.png, { ...(merged.unit ? { unit: merged.unit } : {}), ...(merged.dpi ? { dpi: merged.dpi } : {}) }, { meta: svg.meta, colorProfile: merged.colorProfile ?? null });
       out = { bytes: finished, mime: 'image/png', tier: 'A(resvg)', productionInputs: svg.productionInputs };
     } catch (e) {
+      if (e instanceof MissingFontCheck) throw e;
       if (o.noBrowser) {
         // No silent Tier-B escalation on the browser-free contract. Surface the
         // fast path's own failure (hook error, resvg refusal) as the answer.
@@ -1439,13 +1516,20 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
       warnings.push(`SVG→PNG fast path unavailable (${(e as Error).message}); trying the browser tier.`);
       placed = [];
       evaluation = null;
-      out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), tier: 'B' };
+      out = { ...(await toBrowser()), tier: 'B' };
     }
   } else {
     if (o.noBrowser) {
       throw new RenderError(`Format "${fmt}" needs the browser render tier, which is not available for this request.`);
     }
-    out = { ...(await renderTierB(toolId, q, exportFmt, merged, warnings)), tier: 'B' };
+    out = { ...(await toBrowser()), tier: 'B' };
+  }
+  // The file's own report: a browser-tier render is checked once it is back, and under
+  // `fallback` every family is warned about once, whichever tier drew the file.
+  failOnMissingFont([...fontReports, out.textReport]);
+  if (o.missingFont === 'fallback') {
+    const missing = missingFonts(...fontReports, out.textReport);
+    if (missing.length) warnings.push(missingFontWarning(missing, fontMessage));
   }
 
   // A theme choice the tool ignores is reported by mountAndDraw on the browser-free
