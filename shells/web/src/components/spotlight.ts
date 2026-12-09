@@ -407,22 +407,23 @@ function move(delta: 1 | -1): void {
 function activate(row: HTMLElement, newTab: boolean): void {
   const href = row.dataset.href;
   if (!href) return;
+  close();
+  if (modalInputEl) modalInputEl.value = '';
+  syncModalClear();
+  driveSearchBarFromModal('');
   if (newTab) {
     spotlightSeams.openTab(href);
-    close();
     return;
   }
   // Documentation articles open in the floating/dockable Docs Reader window on desktop
   // so users never lose their active editing session or browse scroll position.
   const isDocHit = row.dataset.group === 'docs' || parseDocsAppHref(href) !== null;
   if (isDocHit && spotlightSeams.openDocs(href)) {
-    close();
     return;
   }
   // Inside a tool, Assets comes to the work: the shelf opens beside the tool. Anywhere else,
   // and on a phone, the row goes to the Assets view as it always has.
   if (href === ASSETS_ROUTE && activeToolIdFromLocation() !== null && spotlightSeams.openAssetsShelf()) {
-    close();
     return;
   }
   // Ask Lolly answers in that window too, so a question never costs the open piece.
@@ -434,7 +435,6 @@ function activate(row: HTMLElement, newTab: boolean): void {
     return;
   }
   spotlightSeams.navigate(href);
-  close();
 }
 
 function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean): string {
