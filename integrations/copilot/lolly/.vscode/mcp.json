@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "lolly": {
+      "type": "http",
+      "url": "https://lolly.tools/api/mcp"
+    }
+  }
+}

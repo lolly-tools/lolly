@@ -1,6 +1,6 @@
 {
   "docs/build.ts": {
-    "H4": 6,
+    "H4": 3,
     "H5": 1
   },
   "shells/web/index.html": {
@@ -33,7 +33,7 @@
     "H5": 1
   },
   "shells/web/src/pro/pro.css": {
-    "H4": 12,
+    "H4": 11,
     "H5": 1
   },
   "shells/web/src/pro/run-overlay.css": {

@@ -5,6 +5,8 @@
    page: the export panel, which the export machinery reads, and the app-wide floating
    cluster. Nothing here reaches inside the tool canvas or an export stage. */
 
+html[data-lolly-iframe] #tool-sidebar,
+html[data-lolly-iframe] #sheet-grip,
 html[data-lolly-iframe] #tool-actions,
 html[data-lolly-iframe] .float-cluster {
   display: none !important;
@@ -14,4 +16,9 @@ html[data-lolly-iframe] .float-cluster {
    neither of which exists in a frame. */
 html[data-lolly-iframe] .tool-layout.is-bare .tool-stage {
   padding-top: 0;
+}
+
+html[data-lolly-iframe] .tool-layout {
+  --preview-top: 0px;
+  --sheet-h: 0px;
 }

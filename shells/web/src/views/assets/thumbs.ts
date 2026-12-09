@@ -37,7 +37,7 @@ import { aiModelSlot } from '../tsig-model-note.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { PhotoTreatment } from '../../../../../engine/src/photo-treatment.ts';
 import { photoTreatmentSwatch } from '../../lib/photo-treatment-swatch.ts';
-import { CHECK_ICON, emojiPackMeta } from './shared.ts';
+import { CHECK_ICON, PLAY_ICON, emojiPackMeta } from './shared.ts';
 import type { AiSignalsNote, RewordUiState } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 
@@ -159,32 +159,29 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
       // visualiser and the meter occupy the same box (one hidden at a time), so
       // escalating never changes the pane's height.
       return `<${tag} class="cat-thumb cat-thumb-audio cat-stage" data-audio-stage>`
-        + `<canvas class="cat-audio-meter" data-audio-meter width="640" height="160" role="button" tabindex="0" aria-label="${escapeText(t('Switch visualisation'))}"></canvas>`
+        + `<div class="cat-audio-rest" data-audio-art aria-hidden="true">${cat.details?.audioCardArt ? cat.details.audioCardArt(ref) : audioThumbPlaceholder({})}</div>`
+        + `<canvas class="cat-audio-meter" data-audio-meter width="640" height="160"></canvas>`
         + `<div class="cat-audio-viz" data-audio-viz hidden></div>`
+        + `<div class="cat-viz-toolbar" data-audio-vizbar hidden>`
+          + `<button type="button" class="cat-viz-btn" data-viz-prev title="${escapeText(t('Previous preset'))}" aria-label="${escapeText(t('Previous preset'))}">${icon('chevronLeft', { size: 14 })}</button>`
+          + `<span class="cat-viz-name" data-viz-name></span>`
+          + `<button type="button" class="cat-viz-btn" data-viz-next title="${escapeText(t('Next preset'))}" aria-label="${escapeText(t('Next preset'))}">${icon('chevronRight', { size: 14 })}</button>`
+          + `<button type="button" class="cat-viz-btn" data-viz-shuffle title="${escapeText(t('Shuffle preset'))}" aria-label="${escapeText(t('Shuffle preset'))}">${icon('refresh', { size: 13 })}</button>`
+          + `<button type="button" class="cat-viz-btn" data-viz-colour-shuffle title="${escapeText(t('Shuffle brand colour'))}" aria-label="${escapeText(t('Shuffle brand colour'))}">${icon('palette', { size: 13 })}</button>`
+          + `<button type="button" class="cat-viz-btn" data-viz-immerse title="${escapeText(t('Full screen'))}" aria-label="${escapeText(t('Full screen'))}">${icon('expand', { size: 13 })}</button>`
+          + `<button type="button" class="cat-viz-btn is-primary" data-viz-cover>${escapeText(t('Use as cover'))}</button>`
+          + `<button type="button" class="cat-viz-btn cat-viz-close" data-viz-exit aria-label="${escapeText(t('Exit full screen'))}" title="${escapeText(t('Exit full screen'))}">${icon('close', { size: 14 })}</button>`
+        + `</div>`
         + `<div class="cat-stage-bar">`
           // The element is the PLAYBACK ENGINE, not the UI: the meter and the visualiser
           // both tap it, and an element yields only one MediaElementSource ever, so it
           // stays exactly where it is. Only its native chrome goes - see lib/audio-transport.
-          + `<audio ${srcAttr} preload="metadata" data-audio-preview></audio>`
+          + `<audio ${srcAttr} preload="metadata" playsinline data-audio-preview></audio>`
           + audioTransportHtml({
             play: t('Play'), pause: t('Pause'), seek: t('Seek'),
             mute: t('Mute'), unmute: t('Unmute'), volume: t('Volume'),
           })
-          // The look controls only exist once you have escalated - before that the bar
-          // is just a player, which is all an asset you are auditioning needs.
-          // Two dials, deliberately separate: PRESET (the form) and COLOUR (the paint).
-          // Shuffling one must not disturb the other - that is the difference between
-          // adjusting a look and losing it.
-          + `<span class="cat-viz-group" data-audio-vizbar hidden>`
-            + `<button type="button" class="cat-viz-btn" data-viz-prev title="${escapeText(t('Previous preset'))}" aria-label="${escapeText(t('Previous preset'))}">‹</button>`
-            + `<span class="cat-viz-name" data-viz-name></span>`
-            + `<button type="button" class="cat-viz-btn" data-viz-next title="${escapeText(t('Next preset'))}" aria-label="${escapeText(t('Next preset'))}">›</button>`
-            + `<button type="button" class="cat-viz-btn" data-viz-shuffle title="${escapeText(t('Shuffle preset'))}" aria-label="${escapeText(t('Shuffle preset'))}">🎲</button>`
-            + `<button type="button" class="cat-viz-btn" data-viz-colour-shuffle title="${escapeText(t('Shuffle brand colour'))}" aria-label="${escapeText(t('Shuffle brand colour'))}">🎨</button>`
-            + `<button type="button" class="cat-viz-btn" data-viz-immerse title="${escapeText(t('Immersive'))}" aria-label="${escapeText(t('Immersive'))}">⛶</button>`
-            + `<button type="button" class="cat-viz-btn is-primary" data-viz-cover>${escapeText(t('Use as cover'))}</button>`
-          + `</span>`
-          + `<button type="button" class="cat-viz-hint" data-viz-toggle aria-pressed="false">${escapeText(t('Visualiser'))}</button>`
+          + `<button type="button" class="cat-viz-hint" data-viz-toggle aria-pressed="false">${escapeText(t('Cover'))}</button>`
         + `</div>`
         + `<p class="cat-audio-note" role="status" hidden></p></${tag}>`;
     }
@@ -556,6 +553,8 @@ export function assetTile(cat: CatCtx, ref: AssetRef): string {
   return `
       <div class="cat-tile${fav ? ' is-fav' : ''}${hidden ? ' is-hidden-asset' : ''}${sel ? ' is-selected' : ''}" data-id="${escapeText(ref.id)}" draggable="true">
         <button type="button" class="cat-check" data-select="${escapeText(ref.id)}" aria-pressed="${sel}" aria-label="${escapeText(tRaw('Select {name}', { name }))}" title="${escapeText(t('Select'))}">${CHECK_ICON}</button>
+        <button type="button" class="tile-menu-btn cat-tile-menu" data-tile-menu="${escapeText(ref.id)}" aria-haspopup="menu" aria-label="${escapeText(tRaw('Actions for {name}', { name }))}" title="${escapeText(t('More actions'))}">${icon('menu')}</button>${ref.type === 'audio' ? `
+        <button type="button" class="cat-tile-play" data-audio-play="${escapeText(ref.id)}" aria-pressed="false" aria-label="${escapeText(tRaw('Play {name}', { name }))}" title="${escapeText(t('Play'))}">${PLAY_ICON}</button>` : ''}
         <button type="button" class="cat-tile-open" data-open="${escapeText(ref.id)}" data-describedby="${escapeText(assetDetailsId(ref))}"${cat.catLayout === 'grid' ? '' : ` aria-describedby="${escapeText(assetDetailsId(ref))}"`} aria-label="${escapeText(tRaw('View {name} details', { name }))}">
           <span class="cat-tile-fig">${thumbHtml(cat, ref, true)}</span>
           <span class="cat-tile-cap">

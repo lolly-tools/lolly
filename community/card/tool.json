@@ -100,7 +100,7 @@
       "label": "Label",
       "type": "text",
       "sample": true,
-      "default": "Lolly Demo",
+      "default": "",
       "showIf": { "kind": ["message", "release", "title-card", "chapter", "end-card"] },
       "help": "Short category, series or section label printed above the heading."
     },
@@ -127,7 +127,7 @@
       "label": "Link",
       "type": "url",
       "sample": true,
-      "default": "https://lollydemo.example/notes/quiet-cards",
+      "default": "https://example.com/notes",
       "showIf": { "kind": ["link", "end-card"] },
       "help": "The page this card points to. Only the host name is printed so long paths stay off the artwork."
     },
@@ -136,7 +136,7 @@
       "label": "Site name",
       "type": "text",
       "sample": true,
-      "default": "Lolly Demo",
+      "default": "Studio Notes",
       "showIf": { "kind": "link" },
       "help": "Printed beside the host name."
     },
@@ -153,7 +153,7 @@
       "label": "Subheading",
       "type": "text",
       "sample": true,
-      "default": "One design system across portrait, square, wide and banner sizes.",
+      "default": "",
       "showIf": { "kind": ["message", "release", "speaker", "title-card", "lower-third", "chapter", "end-card"] },
       "help": "Secondary line beneath the heading."
     },
@@ -162,7 +162,7 @@
       "label": "Body",
       "type": "longtext",
       "sample": true,
-      "default": "Fixed fields and a rule table hold the layout steady at every size without clipping.",
+      "default": "One design system across every size.",
       "showIf": { "kind": ["message", "release", "quote", "link", "end-card"] },
       "help": "Supporting copy or link summary."
     },
@@ -189,7 +189,7 @@
       "label": "Call to action",
       "type": "text",
       "sample": true,
-      "default": "lollydemo.example",
+      "default": "example.com",
       "showIf": { "kind": ["release", "end-card"] },
       "help": "Short next step or closing address."
     },

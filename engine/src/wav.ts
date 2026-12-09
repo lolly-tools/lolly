@@ -40,11 +40,11 @@ export interface WavAudio {
 }
 
 /**
- * Decode a WAV file. Throws with a specific reason on anything it cannot read.
+ * Read the PCM layout without decoding or allocating sample planes.
  * Callers surface that to the user, so "24-bit ADPCM" is a better message than a
  * silent wall of noise.
  */
-export function parseWav(bytes: ArrayBuffer | Uint8Array): WavAudio {
+export function readWavLayout(bytes: ArrayBuffer | Uint8Array) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const len = u8.byteLength;
@@ -55,6 +55,8 @@ export function parseWav(bytes: ArrayBuffer | Uint8Array): WavAudio {
   let channelCount = 0;
   let sampleRate = 0;
   let bitsPerSample = 0;
+  let validBits = 0;
+  let fmtStart = 0, fmtLen = 0;
   let dataStart = -1;
   let dataLen = 0;
 
@@ -70,15 +72,19 @@ export function parseWav(bytes: ArrayBuffer | Uint8Array): WavAudio {
 
     if (id === 'fmt ') {
       if (avail < 16) throw new Error('wav: truncated fmt chunk');
+      fmtStart = body;
+      fmtLen = avail;
       formatTag = view.getUint16(body, true);
       channelCount = view.getUint16(body + 2, true);
       sampleRate = view.getUint32(body + 4, true);
       bitsPerSample = view.getUint16(body + 14, true);
+      validBits = bitsPerSample;
       // EXTENSIBLE moves the real format tag into the extension's GUID; its first
       // two bytes are the tag the rest of this function wants.
       if (formatTag === FMT_EXTENSIBLE) {
         if (avail < 26) throw new Error('wav: truncated extensible fmt chunk');
         formatTag = view.getUint16(body + 24, true);
+        validBits = view.getUint16(body + 18, true) || bitsPerSample;
       }
     } else if (id === 'data') {
       dataStart = body;
@@ -109,10 +115,17 @@ export function parseWav(bytes: ArrayBuffer | Uint8Array): WavAudio {
     throw new Error(`wav: unsupported PCM bit depth ${bitsPerSample}`);
   }
 
+  if (validBits > bitsPerSample) throw new Error('wav: valid bit depth exceeds the sample width');
   const frameBytes = bytesPerSample * channelCount;
   const frames = Math.floor(dataLen / frameBytes);
   if (frames <= 0) throw new Error('wav: data chunk holds no complete frames');
 
+  return { view, u8, channelCount, sampleRate, frames, frameBytes, dataStart, bytesPerSample, formatTag, bitsPerSample, validBits, fmtStart, fmtLen };
+}
+
+/** Decode PCM at the sample rate declared in the file. */
+export function parseWav(bytes: ArrayBuffer | Uint8Array): WavAudio {
+  const { view, channelCount, sampleRate, frames, frameBytes, dataStart, bytesPerSample, formatTag, bitsPerSample } = readWavLayout(bytes);
   const channels: Float32Array[] = [];
   for (let c = 0; c < channelCount; c++) channels.push(new Float32Array(frames));
 
@@ -143,6 +156,54 @@ function sampleReader(view: DataView, tag: number, bits: number): (at: number) =
     };
     default: return (at) => view.getInt32(at, true) / 2147483648;
   }
+}
+
+/** Copy complete source frames, retaining the fmt extension and its channel layout. */
+export function editWav(layout: ReturnType<typeof readWavLayout>, from: number, to: number, gain?: (frame: number) => number): Uint8Array<ArrayBuffer> {
+  const { fmtLen, fmtStart, frameBytes, dataStart, formatTag, bitsPerSample, bytesPerSample, u8 } = layout;
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to <= from || to > layout.frames) throw new Error('wav: invalid frame range');
+  const frames = to - from;
+  const fact = 20 + fmtLen + (fmtLen & 1);
+  const data = fact + (formatTag === FMT_FLOAT ? 12 : 0);
+  const n = frames * frameBytes;
+  const out = new Uint8Array(data + 8 + n + (n & 1));
+  const view = new DataView(out.buffer);
+  const tag = (at: number, text: string) => { for (let i = 0; i < text.length; i++) out[at + i] = text.charCodeAt(i); };
+  tag(0, 'RIFF');
+  view.setUint32(4, out.length - 8, true);
+  tag(8, 'WAVEfmt ');
+  view.setUint32(16, fmtLen, true);
+  out.set(u8.subarray(fmtStart, fmtStart + fmtLen), 20);
+  if (formatTag === FMT_FLOAT) {
+    tag(fact, 'fact');
+    view.setUint32(fact + 4, 4, true);
+    view.setUint32(fact + 8, frames, true);
+  }
+  tag(data, 'data');
+  view.setUint32(data + 4, n, true);
+  out.set(u8.subarray(dataStart + from * frameBytes, dataStart + to * frameBytes), data + 8);
+  if (gain) {
+    const read = sampleReader(view, formatTag, bitsPerSample);
+    const scale = 2 ** (layout.validBits - 1);
+    const alignment = 2 ** (bitsPerSample - layout.validBits);
+    for (let i = 0; i < frames; i++) {
+      const g = gain(i);
+      if (g === 1) continue;
+      const start = data + 8 + i * frameBytes;
+      for (let pos = start; pos < start + frameBytes; pos += bytesPerSample) {
+        const sample = read(pos) * g;
+        if (formatTag === FMT_FLOAT) {
+          if (bitsPerSample === 64) view.setFloat64(pos, sample, true);
+          else view.setFloat32(pos, sample, true);
+        } else {
+          const value = Math.max(-scale, Math.min(scale - 1, Math.round(sample * scale))) * alignment;
+          if (bitsPerSample === 8) out[pos] = value + 128;
+          else for (let b = 0; b < bytesPerSample; b++) out[pos + b] = value >> (8 * b);
+        }
+      }
+    }
+  }
+  return out;
 }
 
 /** How `packWav` stores each sample. */

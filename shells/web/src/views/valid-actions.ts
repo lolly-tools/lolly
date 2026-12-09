@@ -202,13 +202,6 @@ const SPECS: readonly ActionSpec[] = [
     keepLocal: true,
   },
   {
-    id: 'hidden',
-    label: 'Hidden Data',
-    icon: 'eye',
-    selector: '.valid-meta-actions a[href="#/tool/strip-data"]',
-    group: 'Inspect',
-  },
-  {
     id: 'imprint',
     label: 'Search for a resized Imprint',
     icon: 'search',

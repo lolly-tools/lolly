@@ -17,8 +17,6 @@
   "frame::name": "Ramme",
   "signature::name": "Signatur",
   "signature::description": "Signer med en finger, penn eller mus, og få en ren signatur på gjennomsiktig bakgrunn - SVG eller PNG, uten skanner, uten bilde av et papirark.",
-  "spatial-photo::name": "Romlig foto",
-  "spatial-photo::description": "Last inn ett bilde og beveg et kamera gjennom det: dybden leses av på enheten din, slik at et flatt bilde blir til en scene med ekte parallakse, atmosfære og fokus.",
   "stationery::name": "Trykksaker",
   "synth::name": "Synth",
   "icon::description": "Favicon- og app-ikon-generator - en flerstørrelses .ico-fil, PNG og SVG, eller hele appikonpakken som én zip-fil.",

@@ -1,0 +1,16 @@
+{
+  "id": "brand-starter",
+  "name": "Title card",
+  "category": "Brand",
+  "description": "A clean headline and design system mark on the primary field.",
+  "galleryCover": true,
+  "values": {
+    "kind": "title-card",
+    "size": "og-horizontal",
+    "ground": "lead",
+    "brandLogo": true,
+    "eyebrow": "",
+    "heading": "Built in the open.",
+    "subheading": ""
+  }
+}

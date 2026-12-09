@@ -28,6 +28,7 @@ import { replaceRouteUrl } from '../lib/url-state.ts';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-credential-app.css';
 import '../styles/parts/panel.css';
 import '../styles/parts/document-model.css';
 import { t, tRaw } from '../i18n.ts';

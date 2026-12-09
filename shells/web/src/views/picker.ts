@@ -1337,95 +1337,70 @@ async function render(
 
   if (opts.allowUpload) {
     const fileInput = root.querySelector<HTMLInputElement>('input[type="file"]')!;
-    // Drag a file onto the open picker, or paste an image (plans/134 P6): both
-    // hand the file to the input's own change pipeline (DataTransfer), so the
-    // PDF/PPTX routing and the trim-to-content offer all run unchanged.
-    const panel = root.querySelector<HTMLElement>('.asset-picker-panel');
-    const ingestDropped = (file: File | undefined | null): void => {
-      if (!file) return;
+    if (collect) fileInput.multiple = true;
+    // Drag file(s) anywhere onto the open picker modal, or paste from clipboard (plans/134 P6):
+    // every dropped file runs through the same PDF/PPTX/trim/storeUserUpload pipeline.
+    const dropSurface = root.querySelector<HTMLElement>('.asset-picker-panel') ?? root;
+    const ingestFiles = async (files: readonly File[]): Promise<void> => {
+      if (!files.length) return;
       root.querySelector<HTMLElement>('.asset-picker-footer-error')?.setAttribute('hidden', '');
+      let firstPicked: AssetRef | null = null;
       try {
-        const dt = new DataTransfer();
-        dt.items.add(file);
-        fileInput.files = dt.files;
-        fileInput.dispatchEvent(new Event('change'));
-      } catch { /* DataTransfer construction unsupported - the Upload button remains */ }
-    };
-    panel?.addEventListener('dragover', (e) => {
-      if (!e.dataTransfer?.types.includes('Files')) return;
-      e.preventDefault();
-      panel.classList.add('is-dropping');
-    });
-    panel?.addEventListener('dragleave', (e) => {
-      if (e.target === panel) panel.classList.remove('is-dropping');
-    });
-    panel?.addEventListener('drop', (e) => {
-      if (!e.dataTransfer?.files.length) return;
-      e.preventDefault();
-      panel.classList.remove('is-dropping');
-      ingestDropped(e.dataTransfer.files[0]);
-    });
-    panel?.addEventListener('paste', (e) => {
-      const file = [...(e.clipboardData?.files ?? [])][0];
-      if (!file) return;
-      e.preventDefault();
-      ingestDropped(file);
-    });
-    fileInput.addEventListener('change', async () => {
-      const file = fileInput.files?.[0];
-      if (!file) return;
-      try {
-        // A PDF/.ai becomes an SVG asset of one chosen page (the picker fills a single
-        // slot, so single-select). The converter is a lazy chunk - pdf-lib only loads
-        // when a PDF actually arrives. A cancelled page pick returns no refs: stay open.
-        if (isPdfUpload(file)) {
-          // Collect mode can file every chosen page into the folder (multi-select);
-          // slot mode fills the single slot with the first page.
-          const { ingestPdfAsSvgAssets } = await import('./pdf-import.ts');
-          const refs = await ingestPdfAsSvgAssets(host, file, {
-            mode: collect ? 'multi' : 'single',
-            warn: (m) => announce(m, { assertive: true }),
-          });
-          if (collect) { for (const r of refs) await collect.onAsset(r); if (refs.length) collectToast(true); return; }
-          if (refs[0]) close(refs[0]);
-          return;
-        }
-        // A .pptx deck routes the same way - chosen slide(s) become SVG assets via
-        // the lazy pptx-import chunk. Same collect/slot semantics as the PDF branch.
-        if (isPptxUpload(file)) {
-          const { ingestPptxAsSvgAssets } = await import('./pptx-import.ts');
-          const refs = await ingestPptxAsSvgAssets(host, file, {
-            mode: collect ? 'multi' : 'single',
-            warn: (m) => announce(m, { assertive: true }),
-          });
-          if (collect) { for (const r of refs) await collect.onAsset(r); if (refs.length) collectToast(true); return; }
-          if (refs[0]) close(refs[0]);
-          return;
-        }
-        // The trim question, then the ingest - and with the answer's file, never the
-        // one the input handed over (offerTrim's doc comment says why the order matters).
-        const answered = await offerTrim(file);
-        if (!answered) return;   // backed out of the card: nothing stored, dialog stays open
-        let ref = await storeUserUpload(host, answered, { image: isAcceptable('raster') && !isAcceptable('data') });
-        if (isMogrtAsset(ref) && pickerUsesMogrt(opts)) {
-          announce(t('Importing the supplied template preview. Adobe effects remain in the original MOGRT.'));
-          ref = await (await import('../lib/special-upload.ts')).storeMogrtPreview(host, ref, templateAbort.signal);
+        for (const file of files) {
           if (closed) return;
+          if (isPdfUpload(file) || isPptxUpload(file)) {
+            const refs = isPdfUpload(file)
+              ? await (await import('./pdf-import.ts')).ingestPdfAsSvgAssets(host, file, { mode: collect ? 'multi' : 'single', warn: (m) => announce(m, { assertive: true }) })
+              : await (await import('./pptx-import.ts')).ingestPptxAsSvgAssets(host, file, { mode: collect ? 'multi' : 'single', warn: (m) => announce(m, { assertive: true }) });
+            if (collect) { for (const r of refs) await collect.onAsset(r); if (refs.length) collectToast(true); continue; }
+            firstPicked ??= refs[0] ?? null;
+            continue;
+          }
+          const answered = await offerTrim(file);
+          if (!answered) continue;
+          let ref = await storeUserUpload(host, answered, { image: isAcceptable('raster') && !isAcceptable('data') });
+          if (isMogrtAsset(ref) && pickerUsesMogrt(opts)) {
+            announce(t('Importing the supplied template preview. Adobe effects remain in the original MOGRT.'));
+            ref = await (await import('../lib/special-upload.ts')).storeMogrtPreview(host, ref, templateAbort.signal);
+            if (closed) return;
+          }
+          if (opts.type && !pickerAcceptsAsset(opts, ref)) throw new Error(t('This slot can’t use that kind of file.'));
+          if (collect) { collectToast(await collect.onAsset(ref)); continue; }
+          firstPicked ??= ref;
         }
-        if (opts.type && !pickerAcceptsAsset(opts, ref)) throw new Error(t('This slot can’t use that kind of file.'));
-        if (collect) { collectToast(await collect.onAsset(ref)); return; }
-        close(ref);
+        if (!collect && firstPicked) close(firstPicked);
       } catch (e) {
         host.log('error', 'Upload failed', { error: String(e) });
-        // Visible, not just announced (plans/134 P6): the footer keeps the reason
-        // on screen until the next attempt clears it.
         const errEl = root.querySelector<HTMLElement>('.asset-picker-footer-error');
         if (errEl) { errEl.hidden = false; errEl.textContent = (e as { code?: unknown }).code ? (e as Error).message : t('Upload failed. Try another file.'); }
-        // Cap/quota errors carry a user-ready message; prefix only the rest.
         announce((e as { code?: unknown }).code ? (e as Error).message : tRaw('Upload failed: {message}', { message: (e as Error).message }), { assertive: true });
       } finally {
-        fileInput.value = ''; // allow re-selecting the same file after an error
+        fileInput.value = '';
       }
+    };
+    dropSurface.addEventListener('dragover', (e) => {
+      if (!e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      dropSurface.classList.add('is-dropping');
+    });
+    dropSurface.addEventListener('dragleave', (e) => {
+      if (!(e.relatedTarget && dropSurface.contains(e.relatedTarget as Node))) dropSurface.classList.remove('is-dropping');
+    });
+    dropSurface.addEventListener('drop', (e) => {
+      dropSurface.classList.remove('is-dropping');
+      if (!e.dataTransfer?.files.length) return;
+      e.preventDefault();
+      void ingestFiles([...e.dataTransfer.files]);
+    });
+    dropSurface.addEventListener('paste', (e) => {
+      const files = [...(e.clipboardData?.files ?? [])];
+      if (!files.length) return;
+      e.preventDefault();
+      void ingestFiles(files);
+    });
+    fileInput.addEventListener('change', () => {
+      void ingestFiles([...(fileInput.files ?? [])]);
     });
   }
 

@@ -3,6 +3,8 @@ import { executeFileOperationV1, type FileOperationRequestV1 } from '@lolly-tool
 import { imageDimensions, extractFileMetadata, sfntKind } from '@lolly/engine';
 import { safeFileName, type FileFactsV1 } from '@lolly-tools/core/file-v1';
 import { DEFAULT_IMAGE_OPTIONS, conversionFindings, sha256Bytes, validateImageOptions, validateConvertFiles } from './file-conversion.ts';
+import { carriesDetails, convertFindings } from './convert-options.ts';
+import type { FileOperationFindingV1 } from '@lolly-tools/core/file-v1';
 import { isJxl } from '../../../../engine/src/jxl.ts';
 import { convert, detectKind, targetsForSource, type Target } from './convert-codecs.ts';
 
@@ -29,14 +31,19 @@ export async function describeFile(file: File, signal?: AbortSignal): Promise<Fi
   return { name: file.name, format: detected || file.name.split('.').pop()?.toLowerCase() || 'unknown', formatSource: detected ? 'detected' : 'declared', mime: file.type || 'application/octet-stream', size: file.size, sha256: await sha256Bytes(bytes), ...(dimensions ? { width: dimensions.w, height: dimensions.h } : {}) };
 }
 export async function runWebFileOperation(file: File, request: FileOperationRequestV1, signal?: AbortSignal, filename?: string) {
+  // The report's findings are read when the operation ends, so a line written while
+  // converting (which photo details carried) joins the same list.
+  let findings: FileOperationFindingV1[] = [];
   return executeFileOperationV1(file, request, {
     describe: describeFile,
     effects(input) {
       if (request.operation === 'media.transmux') return { metadata: 'changed', findings: [{ code: 'container-rewritten', severity: 'warning', message: 'Media packets are copied without re-encoding. Container metadata may change; source content credentials are not carried. Copies that would drop tracks are refused.' }] };
       if (['jxl-recompress', 'jpeg-original'].includes(request.target)) return { metadata: 'preserved', findings: conversionFindings('raster', request.target) };
-      const kind = ['jxl', 'png', 'jpeg', 'jpg', 'webp', 'gif', 'avif', 'bmp', 'tiff'].includes(input.format) ? 'raster' : input.format;
+      const kind = ['jxl', 'png', 'jpeg', 'jpg', 'webp', 'gif', 'avif', 'bmp', 'tiff', 'heic'].includes(input.format) ? 'raster' : input.format;
       const raster = kind === 'raster' || ['svg', 'svgz'].includes(kind) && !['svg', 'svgz', 'svg-fit'].includes(request.target);
-      return { metadata: request.target === 'pdf-clean' ? 'changed' : ['pdf-split', 'pdf-pages-png'].includes(request.target) ? 'removed' : raster ? 'removed' : ['svg', 'svgz'].includes(kind) ? 'preserved' : 'not-checked', findings: conversionFindings(input.format === 'jxl' ? 'jxl' : kind, request.target, request.options) };
+      findings = convertFindings(input.format === 'jxl' ? 'jxl' : kind, request.target, request.options);
+      const carried = input.format !== 'jxl' && carriesDetails(kind, request.target, request.options);
+      return { metadata: request.target === 'pdf-clean' || carried ? 'changed' : ['pdf-split', 'pdf-pages-png'].includes(request.target) ? 'removed' : raster ? 'removed' : ['svg', 'svgz'].includes(kind) ? 'preserved' : 'not-checked', findings };
     },
     async execute(source, operation) {
       if (operation.operation === 'media.transmux') {
@@ -54,7 +61,7 @@ export async function runWebFileOperation(file: File, request: FileOperationRequ
       const kind = detectKind(bytes, source);
       const target = (await targetsForSource(kind, bytes, signal)).find(t => t.id === operation.target) as Target | undefined;
       if (!target) throw new Error(`Conversion to ${operation.target} is not supported for this file.`);
-      const blob = await convert(bytes, kind, target, source, options, signal);
+      const blob = await convert(bytes, kind, target, source, options, signal, (message) => findings.push({ code: 'conversion-note', severity: 'info', message: message.slice(0, 4096) }));
       const ext = blob.type === 'application/zip' ? 'zip' : target.ext;
       const name = filename && ext === target.ext ? filename : `${(filename ?? source.name).replace(/\.[^.]+$/, '')}.${ext}`;
       return new File([blob], safeFileName(name), { type: blob.type });

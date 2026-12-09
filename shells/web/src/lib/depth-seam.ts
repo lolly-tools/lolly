@@ -3,10 +3,10 @@
  * The tool-facing depth seam (plans/160 section 7) - `window.__lollyDepth`, and
  * nothing else.
  *
- * A tool is DATA: community/spatial-photo can never import the shell. So the web
- * shell publishes exactly one function on `window` and the tool feature-detects
- * it - absent (the CLI, both Tauri shells, any host with no model) the tool
- * shows an unavailable state and blocks depth-dependent export.
+ * A tool is DATA: tool templates can never import the shell. So the web
+ * shell publishes one function on `window` and any depth-aware tool checks for
+ * `__lollyDepth` - absent (the CLI, both Tauri shells, any host with no model)
+ * the tool falls back cleanly.
  *
  * WHY THIS IS ITS OWN FILE, separate from lib/depth-job.ts: `main.ts` calls
  * `installDepthSeam()` at module scope, so the seam is on the boot graph by

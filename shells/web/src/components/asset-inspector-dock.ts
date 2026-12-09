@@ -119,7 +119,7 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   const text = body.querySelector<HTMLElement>('[data-tsig]'), textSection = wrap(text, t('Text analysis'), 'text');
   const rondo = wrap(body.querySelector<HTMLElement>('.cat-details-rondo'), t('Audio settings'), 'audio');
   const appearance = [...body.querySelectorAll<HTMLElement>(':scope > .cat-dl-section')];
-  const appearanceSection = appearance.length ? wrap(appearance[0]!, t('Appearance'), 'appearance') : null;
+  const appearanceSection = appearance.length ? wrap(appearance[0]!, t('Appearance'), 'appearance', true) : null;
   for (const node of appearance.slice(1)) appearanceSection?.querySelector('.cat-inspector-section-body')?.append(node);
   for (const [index, section] of [...(actions?.querySelectorAll<HTMLDetailsElement>(':scope > details') ?? [])].entries()) enhance(section, index ? 'file-actions' : 'export');
   const checks = wrap(passport, t('Checks'), 'checks', true);

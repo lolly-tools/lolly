@@ -10,6 +10,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const EXPECTED: readonly string[] = [
+  // Additive 1.408 (plan 399): display type checks.
+  'DISPLAY_MIN_FONT_SIZE', 'SHARED_EDGE_TOLERANCE_PX', 'INK_MISALIGNED_MIN_RATIO', 'OVERSHOOT_RATIO', 'DEFAULT_CAP_HEIGHT_RATIO', 'INK_ALIGNMENT_MAX_FINDINGS',
+  'PAIR_GAP_MIN_GLYPHS', 'PAIR_GAP_REACH_RATIO', 'PAIR_GAP_MAX_GLYPHS', 'PAIR_GAP_SCANLINES', 'PAIR_GAP_TIGHT_RATIO', 'PAIR_GAP_LOOSE_RATIO',
+  'SMALL_SIZE_LONG_SIDE', 'SMALL_SIZE_MIN_CONTRAST', 'SMALL_SIZE_MIN_STROKE_PX', 'SMALL_SIZE_INK_SHARE',
+  'inkEdges', 'edgeIsRound', 'pairGaps', 'gapFindings', 'inkAlignmentFindings', 'reduceRgba', 'smallSizeLegibility', 'strokeThickness',
+  'InkEdge', 'InkEdges', 'GlyphOutline', 'PairGap', 'PairGapOptions', 'PairGapFinding', 'SharedEdge', 'InkAlignmentLayer', 'InkAlignmentFinding',
+  'RgbaImage', 'SmallSizeBox', 'SmallSizeOptions', 'SmallSizeLegibility',
   'proposeColourRoles', 'colourRoleSpecs', 'proposeFontsFromTokens', 'proposeTokenMode',
   'BrandUsageFonts', 'ColourRoleReading', 'ColourRoleProposalRow', 'ColourRoleProposal', 'ColourRoleChoice',
   'proposeTokenMapping', 'applyTokenMapping', 'readTokenMapping', 'TokenMappingProposal', 'TokenMappingResult',
@@ -110,6 +117,9 @@ const EXPECTED: readonly string[] = [
   // Additive 1.324 spots as process: the CMYK palette's opt-in to print every spot ink in process,
   // and the `_spots` URL param that asks for the choice.
   'CmykPaletteOptions', 'SpotsSetting', 'parseSpots',
+  // Additive 1.407 finish plate from the artwork: the `_finish` URL param's grammar and the 1-bit mask.
+  'ARTWORK_FINISH_DEFAULT_THRESHOLD', 'ARTWORK_FINISH_KINDS', 'ARTWORK_FINISH_SOURCES', 'ArtworkFinishMask',
+  'artworkFinishInkName', 'artworkFinishMask', 'normalizeArtworkFinish', 'parseArtworkFinish', 'serializeArtworkFinish',
   // Additive `_text` URL param: an EMF export draws its text as outlines, as the CLI's browser tier asks.
   'TextSetting', 'parseTextSetting',
   // Additive 1.297 press separation: RGB to CMYK through a press profile, and its raster lattice.

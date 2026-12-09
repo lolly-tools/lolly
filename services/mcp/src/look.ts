@@ -59,10 +59,17 @@ export interface LookSchemaParts {
 const REGION_ARG = {
   type: 'object',
   description: 'A rectangle in document units (x, y, w, h). Left out for the whole document.',
-  properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' } },
+  properties: {
+    x: { type: 'number', description: 'Left coordinate of the region in document units.' },
+    y: { type: 'number', description: 'Top coordinate of the region in document units.' },
+    w: { type: 'number', description: 'Width of the region in document units.' },
+    h: { type: 'number', description: 'Height of the region in document units.' },
+  },
   required: ['x', 'y', 'w', 'h'],
   additionalProperties: false,
 };
+
+const LOOK_READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 const SOURCE_NOTE = 'Give a toolId with its inputs (as lolly_render takes them) or a file (PNG, JPEG, GIF, WebP or SVG).';
 
@@ -73,6 +80,8 @@ export function lookToolDefs(p: LookSchemaParts) {
   return [
     {
       name: 'lolly_look',
+      title: 'Look at render with grid',
+      annotations: LOOK_READ_ONLY,
       description: 'Look at a render with a labelled coordinate grid, or at one region of it enlarged. '
         + 'The grid numbers are document units: for Design, the artboard pixels that a layer\'s x, y, w and h use, '
         + 'so you can place and check layers by reading the picture. For looking only; not an export. ' + SOURCE_NOTE,
@@ -98,6 +107,8 @@ export function lookToolDefs(p: LookSchemaParts) {
     },
     {
       name: 'lolly_sample_color',
+      title: 'Sample render colours',
+      annotations: LOOK_READ_ONLY,
       description: 'Read the colours at points of a render or image, each averaged over a small disc, and name the nearest '
         + 'colour of the active design system with its distance (ΔE in OKLab; about 0.02 is just noticeable). '
         + 'Use it to check that a colour is a brand colour, or to pick one from a photo. ' + SOURCE_NOTE,
@@ -114,6 +125,8 @@ export function lookToolDefs(p: LookSchemaParts) {
     },
     {
       name: 'lolly_trace_edges',
+      title: 'Trace render edges',
+      annotations: LOOK_READ_ONLY,
       description: 'The edges in a render or image as polylines in document units, longest first, so line work and '
         + 'outlines can follow where a subject really is. With asDesignLayers, each line is also returned as a Design '
         + 'path layer (give it an id) ready for layerOperations. ' + SOURCE_NOTE,

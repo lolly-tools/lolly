@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { AiPolicyError, assertAiAllowed, runAi } from './ai-policy.ts';
+import { AiPolicyError, assertAiAllowed, guardAiWorker, runAi } from './ai-policy.ts';
+import type { TrustmarkWorkerReply, TrustmarkWorkerRequest } from './trustmark-worker.ts';
 /**
  * TrustMark deep scan - the neural half of Adobe TrustMark watermark
  * detection (see engine/src/trustmark.ts for the pure BCH/ECC half, which
@@ -195,8 +196,10 @@ export async function trustmarkModelsReady(): Promise<boolean> {
  *  onProgress for it, so the bar only reflects bytes actually observed. `total`
  *  goes (and stays) null the moment any file in the sequence never reports a
  *  Content-Length - an honest indeterminate state rather than a guessed number. */
-export async function prefetchTrustmarkModels(opts: { onProgress?: (p: FetchProgress) => void } = {}): Promise<boolean> {
-  const { onProgress } = opts;
+export async function prefetchTrustmarkModels(
+  opts: { onProgress?: (p: FetchProgress) => void; includeFallbackVariants?: boolean } = {},
+): Promise<boolean> {
+  const { onProgress, includeFallbackVariants = false } = opts;
   let doneBytes = 0, doneTotal = 0, unknownTotal = false;
   const onFileProgress = onProgress
     ? (p: FetchProgress): void => {
@@ -212,15 +215,18 @@ export async function prefetchTrustmarkModels(opts: { onProgress?: (p: FetchProg
     else unknownTotal = true; // not installed / offline - size never learned
   };
 
-  const q = await fetchModelBytes(MODEL_CONFIGS[0]!.fileName, false, onFileProgress).catch(() => null);
+  const fetchFn = testDeps?.fetchBytes ?? fetchModelBytes;
+  const q = await fetchFn(MODEL_CONFIGS[0]!.fileName, false, onFileProgress).catch(() => null);
   settle(q);
   // P and the resizer are best-effort - fetch them so P-variant images and the
   // antialiased resize path also work, but a failure there doesn't block Q.
-  for (const c of MODEL_CONFIGS.slice(1)) {
-    const bytes = await fetchModelBytes(c.fileName, false, onFileProgress).catch(() => null);
-    settle(bytes);
+  if (includeFallbackVariants) {
+    for (const c of MODEL_CONFIGS.slice(1)) {
+      const bytes = await fetchFn(c.fileName, false, onFileProgress).catch(() => null);
+      settle(bytes);
+    }
   }
-  const resizerBytes = await fetchModelBytes(RESIZER_FILE, false, onFileProgress).catch(() => null);
+  const resizerBytes = await fetchFn(RESIZER_FILE, false, onFileProgress).catch(() => null);
   settle(resizerBytes);
   return !!q;
 }
@@ -244,12 +250,27 @@ type SessionOutcome =
   | { kind: 'not-installed' }
   | { kind: 'error'; error: unknown };
 
+export interface TrustmarkTestDeps {
+  fetchBytes?: (fileName: string, cacheOnly?: boolean, onProgress?: (p: FetchProgress) => void) => Promise<ArrayBuffer | null>;
+  decodeVariant?: (variantCode: 'Q' | 'P', nchw: Float32Array, size: number) => Promise<number[] | null>;
+}
+
+let testDeps: TrustmarkTestDeps | null = null;
+
+export function __setTrustmarkDepsForTest(next: TrustmarkTestDeps | null): void {
+  testDeps = next;
+  sessionCache.clear();
+  resizerPromise = null;
+  disposeTrustmarkWorker();
+}
+
 const sessionCache = new Map<string, Promise<SessionOutcome>>();
 function getSession(ort: OrtModule, config: TrustmarkModelConfig, cacheOnly = false): Promise<SessionOutcome> {
   const existing = sessionCache.get(config.fileName);
   if (existing) return existing;
   const pending = (async (): Promise<SessionOutcome> => {
-    const bytes = await fetchModelBytes(config.fileName, cacheOnly);
+    const fetchFn = testDeps?.fetchBytes ?? fetchModelBytes;
+    const bytes = await fetchFn(config.fileName, cacheOnly);
     if (!bytes) return { kind: 'not-installed' }; // 404 / offline / cacheOnly miss / never vendored
     try {
       const session = await serializeSessionCreate(() => ort.InferenceSession.create(new Uint8Array(bytes), {
@@ -351,6 +372,49 @@ function computeScalesFixed(size: number, srcH: number, srcW: number): Float32Ar
   return new Float32Array([1, 1, solve(srcH, size), solve(srcW, size)]);
 }
 
+/** Bilinear crop-and-resize in typed arrays when OffscreenCanvas or 2D canvas is absent (workers or Node tests). */
+export function resizeRgbaCropBilinear(
+  rgba: Uint8ClampedArray | Uint8Array,
+  srcW: number,
+  srcH: number,
+  cropX: number,
+  cropY: number,
+  cropW: number,
+  cropH: number,
+  dstW: number,
+  dstH: number,
+): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(dstW * dstH * 4);
+  const sx = cropW / dstW;
+  const sy = cropH / dstH;
+  for (let y = 0; y < dstH; y++) {
+    const fy = Math.min(Math.max(cropY + (y + 0.5) * sy - 0.5, 0), srcH - 1);
+    const y0 = Math.floor(fy);
+    const y1 = Math.min(y0 + 1, srcH - 1);
+    const dy = fy - y0;
+    for (let x = 0; x < dstW; x++) {
+      const fx = Math.min(Math.max(cropX + (x + 0.5) * sx - 0.5, 0), srcW - 1);
+      const x0 = Math.floor(fx);
+      const x1 = Math.min(x0 + 1, srcW - 1);
+      const dx = fx - x0;
+      const dstIdx = (y * dstW + x) * 4;
+      const i00 = (y0 * srcW + x0) * 4;
+      const i10 = (y0 * srcW + x1) * 4;
+      const i01 = (y1 * srcW + x0) * 4;
+      const i11 = (y1 * srcW + x1) * 4;
+      for (let c = 0; c < 4; c++) {
+        const v =
+          rgba[i00 + c]! * (1 - dx) * (1 - dy) +
+          rgba[i10 + c]! * dx * (1 - dy) +
+          rgba[i01 + c]! * (1 - dx) * dy +
+          rgba[i11 + c]! * dx * dy;
+        out[dstIdx + c] = Math.round(v);
+      }
+    }
+  }
+  return out;
+}
+
 /** Produces the decoder's `image` input tensor from already-decoded RGBA.
  *  Prefers resizer.onnx (training-distribution parity); falls back to a
  *  high-quality canvas downscale. */
@@ -358,17 +422,21 @@ async function preprocess(
   ort: OrtModule, resizerSession: InferenceSession | null,
   rgba: Uint8ClampedArray | Uint8Array, width: number, height: number, config: TrustmarkModelConfig,
 ): Promise<OrtTensor> {
-  const src = makeCanvas(width, height);
-  const sctx = src.getContext('2d') as CanvasRenderingContext2D;
+  const { x: cropX, y: cropY, w: cropW, h: cropH } = cropRect(width, height, config);
+  const size = config.resolution;
+  const canUseCanvas = typeof OffscreenCanvas !== 'undefined' || typeof document !== 'undefined';
+  const src = canUseCanvas ? makeCanvas(width, height) : null;
+  const sctx = src ? (src.getContext('2d') as CanvasRenderingContext2D | null) : null;
+  if (!src || !sctx || typeof ImageData === 'undefined') {
+    const resized = resizeRgbaCropBilinear(rgba, width, height, cropX, cropY, cropW, cropH, size, size);
+    return new ort.Tensor('float32', packNchw01(resized, size, size), [1, 3, size, size]);
+  }
   // Always copy into a fresh, plain-ArrayBuffer-backed Uint8ClampedArray: the
   // ImageData constructor rejects a view over a SharedArrayBuffer, which
   // `rgba`'s declared type doesn't rule out.
   const clamped = new Uint8ClampedArray(rgba.length);
   clamped.set(rgba);
   sctx.putImageData(new ImageData(clamped, width, height), 0, 0);
-
-  const { x: cropX, y: cropY, w: cropW, h: cropH } = cropRect(width, height, config);
-  const size = config.resolution;
 
   // Preferred: Adobe's antialiased resizer.onnx (cubic, half_pixel), the exact
   // resize decoder_Q/P were TRAINED against. Bounded by memory + fully
@@ -449,21 +517,135 @@ async function runDecoder(session: InferenceSession, imageTensor: OrtTensor): Pr
  * module's header for exactly what a detection guarantees and what remains
  * unverified.
  */
+interface PendingTrustmarkCall {
+  resolve: (reply: TrustmarkWorkerReply) => void;
+  reject: (err: Error) => void;
+}
+
+let trustmarkWorker: Worker | null = null;
+let trustmarkSeq = 0;
+const trustmarkPending = new Map<number, PendingTrustmarkCall>();
+
+export function canUseTrustmarkWorker(): boolean {
+  const g = globalThis as typeof globalThis & { WorkerGlobalScope?: unknown };
+  return !testDeps && typeof Worker === 'function' && typeof g.WorkerGlobalScope === 'undefined';
+}
+
+function ensureTrustmarkWorker(): Worker {
+  if (trustmarkWorker) return trustmarkWorker;
+  trustmarkWorker = guardAiWorker('watermark', () =>
+    new Worker(new URL('./trustmark-worker.ts', import.meta.url), { type: 'module' }),
+  );
+  trustmarkWorker.onmessage = (e: MessageEvent<TrustmarkWorkerReply>): void => {
+    const p = trustmarkPending.get(e.data.id);
+    if (!p) return;
+    trustmarkPending.delete(e.data.id);
+    if (e.data.error) p.reject(new Error(e.data.error));
+    else p.resolve(e.data);
+  };
+  trustmarkWorker.onerror = (): void => {
+    for (const p of trustmarkPending.values()) p.reject(new Error('trustmark worker error'));
+    trustmarkPending.clear();
+    if (trustmarkWorker) {
+      trustmarkWorker.onmessage = null;
+      trustmarkWorker.onerror = null;
+      trustmarkWorker.terminate();
+    }
+    trustmarkWorker = null;
+  };
+  return trustmarkWorker;
+}
+
+export function disposeTrustmarkWorker(): void {
+  for (const p of trustmarkPending.values()) p.reject(new Error('trustmark worker disposed'));
+  trustmarkPending.clear();
+  if (trustmarkWorker) {
+    trustmarkWorker.onmessage = null;
+    trustmarkWorker.onerror = null;
+    trustmarkWorker.terminate();
+  }
+  trustmarkWorker = null;
+}
+
+export async function callTrustmarkWorker(
+  build: (id: number, copy: Uint8Array) => TrustmarkWorkerRequest,
+  rgba: Uint8ClampedArray | Uint8Array,
+): Promise<TrustmarkWorkerReply> {
+  const w = ensureTrustmarkWorker();
+  const id = ++trustmarkSeq;
+  const copy = new Uint8Array(rgba.byteLength);
+  copy.set(rgba);
+  return new Promise<TrustmarkWorkerReply>((resolve, reject) => {
+    trustmarkPending.set(id, { resolve, reject });
+    try {
+      w.postMessage(build(id, copy), [copy.buffer]);
+    } catch (err) {
+      trustmarkPending.delete(id);
+      reject(err instanceof Error ? err : new Error(String(err)));
+    }
+  });
+}
+
 export async function detectTrustmark(
   rgba: Uint8ClampedArray | Uint8Array, width: number, height: number,
   opts: { cacheOnly?: boolean } = {},
 ): Promise<TrustmarkDetection> {
-  try { return await runAi('watermark', () => detectTrustmarkImpl(rgba, width, height, opts)); }
-  catch (error) { if (error instanceof AiPolicyError) return { status: 'error' }; throw error; }
+  try {
+    return await runAi('watermark', async () => {
+      if (width < 8 || height < 8) return { status: 'error' as const };
+      if (canUseTrustmarkWorker()) {
+        try {
+          const reply = await callTrustmarkWorker(
+            (id, copy) => ({ id, type: 'detect', rgba: copy, width, height, opts: { cacheOnly: !!opts.cacheOnly } }),
+            rgba,
+          );
+          if (reply.detection) return reply.detection;
+        } catch {
+          // Fall back in-realm if a worker cannot start in this environment.
+        }
+      }
+      return detectTrustmarkInRealm(rgba, width, height, opts);
+    });
+  } catch (error) {
+    if (error instanceof AiPolicyError) return { status: 'error' };
+    throw error;
+  }
 }
 
-async function detectTrustmarkImpl(
+export async function detectTrustmarkInRealm(
   rgba: Uint8ClampedArray | Uint8Array, width: number, height: number,
   opts: { cacheOnly?: boolean } = {},
 ): Promise<TrustmarkDetection> {
   const cacheOnly = !!opts.cacheOnly;
   try {
     if (width < 8 || height < 8) return { status: 'error' };
+    if (testDeps?.decodeVariant) {
+      const fetchFn = testDeps.fetchBytes ?? fetchModelBytes;
+      let sessionRan = false;
+      let bitsProduced = false;
+      let notInstalledAny = false;
+      for (const config of MODEL_CONFIGS) {
+        const bytes = await fetchFn(config.fileName, cacheOnly);
+        if (!bytes) {
+          notInstalledAny = true;
+          continue;
+        }
+        sessionRan = true;
+        const { x: cropX, y: cropY, w: cropW, h: cropH } = cropRect(width, height, config);
+        const resized = resizeRgbaCropBilinear(rgba, width, height, cropX, cropY, cropW, cropH, config.resolution, config.resolution);
+        const nchw = packNchw01(resized, config.resolution, config.resolution);
+        const bits = await testDeps.decodeVariant(config.variantCode, nchw, config.resolution);
+        if (!bits || bits.length !== TRUSTMARK_PAYLOAD_BITS) continue;
+        bitsProduced = true;
+        const decoded = decodeTrustmarkPayload(bits);
+        if (decoded.valid) {
+          return { status: 'detected', payloadHex: decoded.payloadHex, schema: decoded.schema, variant: config.variantCode, lolly: readLollyDurable(decoded) };
+        }
+      }
+      if (bitsProduced) return { status: 'no-signal' };
+      if (sessionRan) return { status: 'error' };
+      return notInstalledAny ? { status: 'not-installed' } : { status: 'not-installed' };
+    }
     const ort = await loadOrt();
     // Opportunistic - null just means the canvas resize fallback is used.
     const resizerSession = await getResizerSession(ort, cacheOnly);

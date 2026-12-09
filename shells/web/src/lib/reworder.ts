@@ -20,6 +20,7 @@ import {
 } from './reword-models.ts';
 import type { RewordWorkerReply, RewordWorkerRequest, RewordWorkerProgress } from './reword-worker.ts';
 import { MODELS_BASE } from './models-base.ts';
+import { detectOsAiCapabilities, tryOsFastReword } from './os-ai-fastpath.ts';
 
 /**
  * unstaged      - weights not vendored into this deploy; the UI stays absent.
@@ -149,9 +150,11 @@ async function nativeGenerate(
   return Array.isArray(raws) ? raws.filter((r): r is string => typeof r === 'string') : [];
 }
 
-/** Can this environment even try? (Worker + wasm; false under jsdom.) */
+/** Can this environment even try? (OS fast path, or Worker + wasm; false under plain jsdom.) */
 export function rewordAvailable(): boolean {
-  return aiAllowed('reword') && REWORD_STAGED && typeof WebAssembly !== 'undefined' && typeof Worker === 'function';
+  if (!aiAllowed('reword')) return false;
+  if (detectOsAiCapabilities().reword) return true;
+  return REWORD_STAGED && typeof WebAssembly !== 'undefined' && typeof Worker === 'function';
 }
 
 /** One-time download size for the consent line. */
@@ -182,12 +185,27 @@ export async function rewordStatus(): Promise<RewordStatus> {
  */
 export function rewordSentence(
   sentence: string,
-  opts: { count?: number; onProgress?: (p: RewordProgress) => void } = {},
+  opts: { count?: number; deterministic?: boolean; onProgress?: (p: RewordProgress) => void } = {},
 ): { done: Promise<string[]>; abort: () => void } {
   // Desktop-native first: seconds, not minutes, and no worker session held in
   // webview memory. Abort is a no-op there (a native run is short); the web
   // worker path keeps its cooperative abort.
   assertAiAllowed('reword');
+  if (!opts.deterministic && detectOsAiCapabilities().reword) {
+    const ctrl = new AbortController();
+    let fallbackAbort: (() => void) | null = null;
+    const done = tryOsFastReword(sentence, { count: opts.count ?? REWORD_SAMPLES, signal: ctrl.signal }).then((fast) => {
+      if (fast && fast.length > 0) {
+        opts.onProgress?.({ phase: 'generate', fraction: 1 });
+        return fast;
+      }
+      ctrl.signal.throwIfAborted();
+      const next = rewordSentence(sentence, { ...opts, deterministic: true });
+      fallbackAbort = next.abort;
+      return next.done;
+    });
+    return { done, abort: () => { ctrl.abort(); fallbackAbort?.(); } };
+  }
   const t = tauri();
   if (t) {
     return {

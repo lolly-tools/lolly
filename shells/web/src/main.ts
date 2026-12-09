@@ -14,10 +14,12 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
  *   3. Route between gallery / tool / profile / saved views.
  *   4. Hand the engine runtime a mounted node to render into.
  */
-
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
+import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
+import { hasSiteModelContext } from './lib/site-tools.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
+import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
 import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';
 import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
@@ -142,10 +144,10 @@ applyIframeModeAttr();
 if (!isIframeMode()) onWindowLoad(installCollabWiring);
 // ...and a framed tool on a Design slide passes a clicker's PageUp/PageDown to the deck.
 if (isIframeMode()) forwardDeckKeys();
-// Publish window.__lollyDepth, the seam the spatial-photo tool asks for a depth
-// map through (plans/160). Progressive enhancement in both directions: with no
-// seam the tool renders the flat photo, and with DEPTH_STAGED false the seam
-// resolves null rather than offering a download that cannot succeed.
+// Publish window.__lollyDepth, the on-device depth seam for canvas tools
+// (plans/160). Progressive enhancement in both directions: with no seam a tool
+// renders flat, and with DEPTH_STAGED false the seam resolves null rather than
+// offering a download that cannot succeed.
 installDepthSeam();
 setApprovalPdfPreview((blob) => import('./views/pdf-first-page.ts').then(m => m.pdfFirstPage(blob)));
 onWindowLoad(() => { void welcomeSettled().then(() => import('./lib/tooltips.ts')).then(m => m.mountTooltips()); });
@@ -1228,15 +1230,11 @@ function trackVisualViewport(): void {
  *    and larger settings) into the existing --a11y-fs type/icon/control tokens.
  *    The in-app Large text preference composes with that live OS value.
  *
- * Page pinch-zoom is no longer turned off here. This used to rewrite the
- * viewport to user-scalable=no, because zooming strands the fixed chrome, but
- * that fails WCAG 1.4.4 (Resize text) and docs/inclusive-design.md's promise.
- * The app now zooms as the web app does in a phone's browser: the fixed chrome
- * follows the visual viewport through --vv-* (trackVisualViewport above), and
- * each surface with a pinch of its own keeps the gesture on its own element
- * (touch-action and preventDefault on the tool stage, Design's selection,
- * the timeline, the headshot cropper and the docs lightbox). Android's WebView
- * pinches only with its built-in zoom on, which MainActivity.kt turns on.
+ * Whole-UI pinch-zoom is locked across the app chrome by installPreventUiZoom
+ * (lib/prevent-ui-zoom.ts) and the iOS WKWebView scrollView scale bounds, while
+ * content stages (the tool stage, Design free-canvas, Assets zoom viewer,
+ * croppers, 3D Studio and the docs lightbox) own pinch-zoom on their elements.
+ * Large text (--a11y-fs and iOS Dynamic Type above) scales the UI type cleanly.
  */
 function initMobilePlatformFit(): void {
   if (!('__TAURI_INTERNALS__' in window)) return;
@@ -1435,6 +1433,7 @@ async function boot(): Promise<void> {
   const earlyCatalog = !isTauriShell() ? startBootCatalog(host, coldGallery, signInRequired, earlyAssets) : null;
   trackVisualViewport();
   initMobilePlatformFit();
+  installPreventUiZoom();
   // A Design 3D scene box keeps its uploads as asset ids inside its scene query, and only
   // the 3D Studio manifest says which values in that query are ids (plan 265 milestone 3).
   // The two asset walkers are synchronous and have no manifest to hand, so the way to one
@@ -1459,6 +1458,11 @@ async function boot(): Promise<void> {
     // A no-op unless the shell stamped html[data-native-titlebar="mac"].
     if (document.documentElement.dataset.nativeTitlebar === 'mac') {
       void import('./lib/native-titlebar.ts').then(m => m.initNativeTitlebar());
+    }
+    // Native Apple Liquid Glass main view tabs (macOS 26+ and iOS 26+).
+    // A no-op unless the shell stamped html[data-native-view-tabs="mac" | "ios"].
+    if (document.documentElement.dataset.nativeViewTabs) {
+      void import('./lib/native-view-tabs.ts').then(m => m.initNativeViewTabs());
     }
     // The desktop integration poll loop (lolly:// links, double-clicked .lolly
     // files, tray/search activations) is installed further down, after the first
@@ -1494,6 +1498,52 @@ async function boot(): Promise<void> {
   // last line is `render(jobsSnapshot())` - so a job somehow started first is picked
   // up by the mount rather than missed by it.
   onWindowLoad(() => { void welcomeSettled().then(() => import('./lib/job-toast.ts')).then(m => m.mountJobToast()); });
+
+  // Gliding focus reticle & W3C Gamepad spatial driver (lib/gamepad-focus.ts).
+  // Deferred off the boot bundle until the first navigation key or controller connection.
+  // Also polls navigator.getGamepads() once every 1.2s while idle so Bluetooth HID
+  // controllers (such as Switch Pro / 8BitDo on macOS Chrome) that populate a gamepad
+  // slot without firing a fresh window gamepadconnected event are picked up at once.
+  if (!isIframeMode()) {
+    let focusDriverLoaded = false;
+    let bootPollTimer = 0;
+    const stopBootWatchers = (): void => {
+      window.removeEventListener('gamepadconnected', loadFocusDriver);
+      window.removeEventListener('keydown', onFirstNavKey, true);
+      if (bootPollTimer) {
+        window.clearInterval(bootPollTimer);
+        bootPollTimer = 0;
+      }
+    };
+    const loadFocusDriver = (): void => {
+      if (focusDriverLoaded) return;
+      focusDriverLoaded = true;
+      stopBootWatchers();
+      void import('./lib/gamepad-focus.ts').then(m => m.initGamepadFocus());
+    };
+    const checkConnectedGamepad = (): void => {
+      if (focusDriverLoaded || document.hidden) return;
+      try { if (navigator.getGamepads?.()?.some(p => p?.connected)) loadFocusDriver(); } catch { /* blocked */ }
+    };
+    const checkWebHid = (): void => {
+      if (focusDriverLoaded) return;
+      void (navigator as Navigator & { hid?: { getDevices?(): Promise<unknown[]> } }).hid?.getDevices?.()
+        .then(d => { if (d?.length) loadFocusDriver(); }).catch(() => {});
+    };
+    const onFirstNavKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) loadFocusDriver();
+    };
+    const onExternalHid = (f: unknown): void => {
+      loadFocusDriver(); void import('./lib/webhid-gamepad.ts').then(m => m.pushExternalHidGamepadFrame(f));
+    };
+    (window as Window & { __lollyPushHidGamepad?: (f: unknown) => void }).__lollyPushHidGamepad = onExternalHid;
+    import.meta.hot?.on('lolly:hid-gamepad', onExternalHid);
+    window.addEventListener('gamepadconnected', loadFocusDriver);
+    window.addEventListener('keydown', onFirstNavKey, true);
+    checkConnectedGamepad(); checkWebHid();
+    bootPollTimer = window.setInterval(checkConnectedGamepad, 1200);
+    onWindowLoad(() => { checkConnectedGamepad(); checkWebHid(); });
+  }
 
   // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
   // an install puts an icon on the device while precaching only the shell, so a
@@ -1982,7 +2032,7 @@ async function boot(): Promise<void> {
   });
   void orgDecided.then(decided => {
     if (decided?.gate) return;
-    if (window.top === window && typeof (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext?.registerTool === 'function') {
+    if (hasSiteModelContext(document)) {
       void import('./lib/site-tools-discovery.ts').then(module => module.installSiteTools(host)).catch(error => console.warn('[lolly:site-tools]', error));
     }
     const revision = decided?.config?.branding?.revision;
@@ -2368,6 +2418,12 @@ function rebrandDeckRedirect(url: string): Route {
   return { name: 'rebrand', params: 'mode=keep' };
 }
 
+/** A tool that retired into a view (lib/tool-retired-views.ts): replace the address and read the route again. */
+function retiredViewRedirect(url: string): Route {
+  history.replaceState(history.state, '', url);
+  return parseRoute();
+}
+
 function parseRoute(): Route {
   const hash = window.location.hash.slice(1);
 
@@ -2376,6 +2432,8 @@ function parseRoute(): Route {
     const parts = (path ?? '').split('/').filter(Boolean);
     if (parts[0] === 'tool' && parts[1]) {
       if (isBareRebrandDeck(parts[1], query)) return rebrandDeckRedirect('#/rebrand?mode=keep');
+      const intoView = retiredViewRoute(parts[1], query);
+      if (intoView) return retiredViewRedirect(intoView);
       return { name: 'tool', toolId: canonToolId(parts[1]), params: retiredToolParams(parts[1], query || '') };
     }
     // #/design mirrors the /design vanity path (plan 171): before this, the hash
@@ -2488,6 +2546,8 @@ function parseRoute(): Route {
   // back to /t/<id>; this branch is what re-mounts on client-side popstate to it.
   if (pathParts.length === 2 && pathParts[0] === 't') {
     if (isBareRebrandDeck(pathParts[1]!, window.location.search.slice(1))) return rebrandDeckRedirect('/#/rebrand?mode=keep');
+    const intoView = retiredViewRoute(pathParts[1]!, window.location.search.slice(1));
+    if (intoView) return retiredViewRedirect(`/${intoView}`);
     return { name: 'tool', toolId: canonToolId(pathParts[1]!), params: retiredToolParams(pathParts[1]!, window.location.search.slice(1)) };
   }
   // /p (Projects root) and /p/<folderId> deep links → redirect into the canonical

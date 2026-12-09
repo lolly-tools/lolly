@@ -640,3 +640,28 @@ test('tileAt resolves a tile the browser cannot hit-test (a Cover Flow cover), b
   assert.equal(asked.length, 1);
   menu.destroy();
 });
+
+test('a tile menu hosted inside an open modal <dialog> mounts inside that dialog so it paints in the Top Layer', () => {
+  const d = new JSDOM('<!doctype html><html><body><dialog open class="tmpl-chooser-dialog"><div class="tmpl-chooser-body"><div class="tmpl-chooser-tile" data-menu-ref="tmpl:design:speaker-quote" role="button" tabindex="0"><button type="button" class="tmpl-chooser-tile-menu" data-tile-menu>More</button></div></div></dialog></body></html>', { pretendToBeVisual: true });
+  const w = d.window;
+  Object.assign(globalThis as Record<string, unknown>, { window: w, document: w.document, HTMLElement: w.HTMLElement, Node: w.Node });
+  const doc = w.document;
+  const dialog = doc.querySelector<HTMLElement>('dialog')!;
+  const bodyEl = doc.querySelector<HTMLElement>('.tmpl-chooser-body')!;
+  const tile = doc.querySelector<HTMLElement>('.tmpl-chooser-tile')!;
+  const kebab = doc.querySelector<HTMLElement>('.tmpl-chooser-tile-menu')!;
+
+  const menu = wireTileContextMenu({
+    host: bodyEl as unknown as HTMLElement,
+    tileSelector: '.tmpl-chooser-tile',
+    refOf: (el) => el.dataset.menuRef ?? null,
+    singleHtml: (tgt) => menuItemHtml('start-with', '', `Always start with ${tgt.ref}`),
+    onAction: () => {},
+  });
+
+  menu.openAt(120, 80, { ref: 'tmpl:design:speaker-quote', tile: tile as unknown as HTMLElement }, kebab as unknown as HTMLElement);
+  const mounted = doc.querySelector<HTMLElement>('.ctx-menu');
+  assert.ok(mounted, 'tile context menu mounted');
+  assert.equal(mounted!.parentElement, dialog, 'popover mounts inside enclosing <dialog> rather than document.body');
+  menu.destroy();
+});

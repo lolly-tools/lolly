@@ -95,8 +95,8 @@ test('paste accepts city lists and spreadsheet columns without losing the first 
   assert.equal(parseInputTable('City\tUnknown\nLondon\tKeep me', model), null);
 });
 
-test('empty saved tables remain empty; fresh defaults have the six examples', () => {
-  assert.equal(inputTableValue(input()).rows.length, 6);
+test('empty saved tables remain empty; fresh defaults have the starter city', () => {
+  assert.equal(inputTableValue(input()).rows.length, 1);
   assert.deepEqual(inputTableValue(input([])).rows, []);
   assert.deepEqual(tableInputValue(input(), { columns: [], rows: [] }, emptyRow), []);
 });

@@ -244,14 +244,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -572,14 +564,6 @@
     {
       "id": "snippet::name",
       "text": "Snippet"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Mag-drop ng isang litrato at igalaw ang camera papasok dito: nababasa ang depth sa iyong device, kaya ang flat na larawan ay nagiging isang eksena na may tunay na parallax, atmosphere at focus."
     },
     {
       "id": "stationery::name",

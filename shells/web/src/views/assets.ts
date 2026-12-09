@@ -42,7 +42,7 @@ import { LIB_GROUPS } from '../lib/asset-category.ts';
 import { assetBaseId } from '../lib/asset-favourites.ts';
 import { icon } from '../lib/icons.ts';
 import { wireTileSelect } from '../lib/tile-select.ts';
-import { wireArrowNav } from '../lib/arrow-nav.ts';
+import { getSessionSource } from '../lib/session-source.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
 import { wireEscapeClearsSelection } from '../lib/bulk-bar.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
@@ -57,7 +57,7 @@ import { actionsOps } from './assets/actions.ts';
 import type { AssetPreviewOptions, CatCtx } from './assets/context.ts';
 import { projectsOps } from './assets/projects.ts';
 import { remoteOps } from './assets/remote.ts';
-import { sourcesOps } from './assets/sources.ts';
+import { readSourcesOpenPref, sourcesOps } from './assets/sources.ts';
 import { tilesOps } from './assets/tiles.ts';
 import { thumbsOps } from './assets/thumbs.ts';
 import { filtersOps } from './assets/filters.ts';
@@ -69,7 +69,7 @@ import { userAssetsOps } from './assets/user-assets.ts';
 import { bulkOps } from './assets/bulk.ts';
 import { downloadsOps } from './assets/downloads.ts';
 import { wiringOps } from './assets/wiring.ts';
-import { readCardSize } from '../components/view-options.ts';
+import { readCardSize, readFavStripOn } from '../components/view-options.ts';
 
 
 // Type only - the trim module itself is a lazy chunk, loaded when the action is used.
@@ -98,7 +98,10 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const cat = {} as CatCtx;
   cat.preview = preview;
   cat.sourceSelection = new URLSearchParams(params).get('sourceNode') || 'all';
-  cat.sourcesOpen = window.innerWidth > 700; cat.sourceExpanded = new Set(); cat.sourceStatuses = []; cat.sourceCanManage = false; cat.sources = sourcesOps(cat);
+  const savedSourcesOpen = readSourcesOpenPref();
+  cat.sourcesToggled = savedSourcesOpen !== null;
+  cat.sourcesOpen = cat.sourceSelection !== 'all' || (savedSourcesOpen ?? (window.innerWidth > 700 && !!getSessionSource()));
+  cat.sourceExpanded = new Set(); cat.sourceStatuses = []; cat.sourceCanManage = false; cat.sources = sourcesOps(cat);
   cat.actions = actionsOps(cat);
   cat.actionsPopover = null;
   cat.tiles = tilesOps(cat);
@@ -228,7 +231,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     // STICKY pill floating over the grid, so its padding and flex gaps read as empty canvas
     // while actually sitting on top of the cards - a press there is aiming at the toolbar.
     noStart: '.cat-tile, button, a, input, label, textarea, select, dialog, .cat-bulkbar, .cat-swatchbar, '
-      + '.cat-toolbar, .cat-fav-strip, .featured, .gallery-topbar, .gallery-footer, .updz, '
+      + '.cat-toolbar, .cat-fav-strip, .featured, .gallery-topbar, .gallery-footer, .filter-backdrop, .updz, '
       + '[data-dropzone-mount], .cat-dl-section, .cat-uploads-bar',
     // The Swatches section runs its own gestures over its own selection (swatch-set.ts).
     owns: (el) => !el.closest(SWATCH_SECTION),
@@ -253,6 +256,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const swatchRef = (ref: string): string | null => (ref.startsWith('sw:') ? ref.slice(3) : null);
   const tileMenu = wireTileContextMenu({
     host: viewEl,
+    presentation: 'sheet',
     tileSelector: '.cat-tile[data-id], .cat-swatch-tile[data-swatch-ref], .cat-fav-strip .ftile[data-tool]',
     refOf: (tile) => tile.dataset.id ?? (tile.dataset.swatchRef ? `sw:${tile.dataset.swatchRef}` : null) ?? tile.dataset.tool ?? null,
     tileAt: (x, y) => cat.featuredHandle?.tileAt(x, y) ?? null,
@@ -286,7 +290,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const FAV_VIEW_KEY = 'lolly-catalog-fav-view'; cat.FAV_VIEW_KEY = FAV_VIEW_KEY;
   const FAV_STRIP_KEY = 'lolly-catalog-fav-strip'; cat.FAV_STRIP_KEY = FAV_STRIP_KEY;
   cat.favView = 'coverflow';
-  cat.favStripOn = true;
+  cat.favStripOn = readFavStripOn('catalog');
   cat.featuredHandle = null;   // the mounted favourites strip, if any
   cat.lottieThumbs = null;   // on-screen-gated lottie grid autoplayer
   cat.audioThumbs = null;    // on-screen-gated waveform upgrader
@@ -320,7 +324,6 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   try {
     const v = localStorage.getItem(FAV_VIEW_KEY);
     if (v === 'coverflow' || v === 'gallery') cat.favView = v;
-    if (localStorage.getItem(FAV_STRIP_KEY) === 'off') cat.favStripOn = false;
   } catch { /* storage off */ }
 
   // Section fold state persists across reloads (like the fav-strip prefs above).
@@ -477,17 +480,26 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     },
   }); cat.releaseSearch = releaseSearch;
   viewEl.addEventListener('dragstart', cat.wiring.onTileDragStart);
-  // Arrow keys walk every asset tile once one has focus (lib/arrow-nav.ts). The
-  // multi-select above only covers your own uploads, so this is what reaches the
-  // catalogue's tiles.
-  const unwireArrows = wireArrowNav(viewEl, { items: '.cat-tile', primary: '.cat-tile-open' });
   // The ground behind the assets follows the app's light or dark scheme until the Dark
   // ground switch says otherwise, so a theme change while the view is open moves it too.
   const groundObserver = new MutationObserver(() => cat.wiring.syncAssetGround());
   groundObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  let dsReloadSeq = 0;
+  const onDesignSystemChanged = () => {
+    if (!cat.mounted) return;
+    const seq = ++dsReloadSeq;
+    cat.iconSvgCache.clear();
+    viewEl.querySelector('#lolly-pt-defs')?.remove();
+    void cat.tiles.reload().then(() => {
+      if (cat.mounted && seq === dsReloadSeq) cat.sections.rerender();
+    });
+  };
+  window.addEventListener('lolly:design-system-changed', onDesignSystemChanged);
+
   (viewEl as ViewElement)._cleanup = () => {
-    unwireArrows(); groundObserver.disconnect(); cat.uploadToolbarDispose?.();
+    window.removeEventListener('lolly:design-system-changed', onDesignSystemChanged);
+    groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();
     cat.actionsPopover?.close();
     viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart);
@@ -513,6 +525,8 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     cat.textThumbs = null;
     cat.motionThumbs?.destroy();
     cat.motionThumbs = null;
+    cat.pdfThumbs?.destroy();
+    cat.pdfThumbs = null;
     // …and stop drawing emoji specimens: a pack that finishes loading after the
     // view is gone must not paint into a grid nobody is looking at.
     cat.emojiSpecimens?.destroy();
