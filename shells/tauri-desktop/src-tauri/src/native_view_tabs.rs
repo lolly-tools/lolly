@@ -1207,14 +1207,8 @@ mod macos {
                         let _: () = msg_send![seg, setContentTintColor: accent_color];
                     }
                 }
-
             }
 
-            // Clear style vs Regular style when reduced transparency is requested.
-            let style: isize = if state.reduced_transparency { 0 } else { 0 };
-            let _: () = msg_send![glass, setStyle: style];
-
-            // NSUserInterfaceLayoutDirectionLeftToRight = 0, RightToLeft = 1
             let dir: isize = if state.rtl { 1 } else { 0 };
             let _: () = msg_send![seg, setUserInterfaceLayoutDirection: dir];
 
