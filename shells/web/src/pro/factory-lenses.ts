@@ -8,6 +8,7 @@
  */
 
 import './factory-lenses.css';
+import { lensEmpty } from './lens-empty.ts';
 import { missingRowField, rowInputs } from './model.ts';
 import {
   checkScheduleWindows,
@@ -805,6 +806,12 @@ export function mountFactoryLenses<R extends LensRowShape>(
   }
 
   function renderMatrixPanel(panel: HTMLElement): void {
+    const pivot = buildMatrixPivot(state.rows, rowAxis, colAxis, { format: state.format, unit: state.unit });
+    if (!pivot.cells.size) {
+      panel.append(lensEmpty(doc, 'matrix', t('Compare campaign versions'),
+        t('Each template row appears at the intersection of two choices, such as channel and language.'), buildEmptyStartersBar()));
+      return;
+    }
     const header = doc.createElement('div');
     header.className = 'pro-lens-header';
     const controls = doc.createElement('div');
@@ -815,18 +822,6 @@ export function mountFactoryLenses<R extends LensRowShape>(
     );
     header.append(controls);
     panel.append(header);
-
-    const pivot = buildMatrixPivot(state.rows, rowAxis, colAxis, { format: state.format, unit: state.unit });
-    if (pivot.rowKeys.length === 0 || pivot.colKeys.length === 0) {
-      const empty = doc.createElement('div');
-      empty.className = 'pro-lens-empty';
-      const copy = doc.createElement('p');
-      copy.className = 'pro-lens-empty-copy';
-      copy.textContent = t('Start with a sample campaign, import a campaign plan, or connect a sheet to populate the matrix.');
-      empty.append(copy, buildEmptyStartersBar());
-      panel.append(empty);
-      return;
-    }
 
     const rowByUid = new Map(state.rows.map((r) => [r.uid, r]));
     const scroll = doc.createElement('div');
@@ -959,18 +954,24 @@ export function mountFactoryLenses<R extends LensRowShape>(
     applyExceptionsBadgeCount(entries.length);
 
     if (totalActive === 0) {
-      const empty = doc.createElement('div');
-      empty.className = 'pro-lens-empty';
-      empty.textContent = t('No active rows to check yet.');
-      panel.append(empty);
+      const table = doc.createElement('button');
+      table.type = 'button';
+      table.className = 'btn btn--sm';
+      table.textContent = t('Go to Table');
+      table.addEventListener('click', () => {
+        setLens('sheet');
+        const target = root.querySelector<HTMLElement>('[data-template-trigger]') ?? root.querySelector<HTMLElement>('#pro-add-row');
+        target?.focus();
+      });
+      panel.append(lensEmpty(doc, 'exceptions', t('No rows to check yet'),
+        t('Choose a template in Table. Rows with export warnings or scheduling conflicts will appear here.'), table));
       return;
     }
 
     if (entries.length === 0) {
-      const clean = doc.createElement('div');
-      clean.className = 'pro-lens-empty';
-      clean.textContent = `All ${cleanCount} deliverable${cleanCount === 1 ? '' : 's'} passed preflight and schedule checks.`;
-      panel.append(clean);
+      panel.append(lensEmpty(doc, 'exceptions', t('No issues found'), cleanCount === 1
+        ? t('One row passed the export and schedule checks.')
+        : t('{count} rows passed the export and schedule checks.', { count: cleanCount })));
       return;
     }
 

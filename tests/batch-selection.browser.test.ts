@@ -315,3 +315,46 @@ test('choosing a template reveals its missing field and previews the edited row 
     }
   } finally { await closeBrowser(); }
 });
+
+test('empty batch views open their guide at the section and keep the sheet in place', {
+  skip: origin ? false : 'set LOLLY_BATCH_TEST_URL to a running web shell', timeout: 120_000,
+}, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  try {
+    for (const width of [1280, 390]) {
+      const context = await browser.newContext({ viewport: { width, height: 850 } });
+      try {
+        const page = await context.newPage();
+        await page.goto(origin + '/#/batch');
+        await shellSettled(page);
+        const host = page.locator('#pro-lens-host');
+        for (const [lens, anchor] of [['matrix', '2-matrix'], ['calendar', '4-calendar'], ['exceptions', '3-exceptions']] as const) {
+          if (width === 390) await page.getByRole('combobox', { name: 'Batch view' }).selectOption(lens);
+          else await page.locator('[data-pro-lens="' + lens + '"]').click();
+          const guide = host.getByRole('link', { name: /guide$/ });
+          assert.match(await guide.getAttribute('href') ?? '', new RegExp('#' + anchor + '$'));
+          await guide.click();
+          const heading = width === 390
+            ? page.frameLocator('dialog iframe').locator('h3[id="' + anchor + '"]')
+            : page.locator('.docs-win h3[id="' + anchor + '"]');
+          await heading.waitFor({ state: 'visible' });
+          await pollPage(page, (id) => {
+            const frame = document.querySelector<HTMLIFrameElement>('dialog iframe');
+            const root = frame?.contentDocument ?? document.querySelector('.docs-win');
+            const section = root?.querySelector('[id="' + id + '"]')?.getBoundingClientRect();
+            const body = document.querySelector('.docs-win-body')?.getBoundingClientRect();
+            const top = frame ? 0 : body?.top ?? 0;
+            return !!section && section.top >= top - 3 && section.top < top + (frame?.clientHeight ?? body?.height ?? 0);
+          }, anchor);
+          await page.getByRole('button', { name: width === 390 ? 'Close guide' : 'Close documentation' }).click();
+          await page.locator(width === 390 ? 'dialog iframe' : '.docs-win').waitFor({ state: 'hidden' });
+          assert.match(page.url(), /#\/batch$/);
+          assert.equal(context.pages().length, 1);
+          await guide.waitFor();
+        }
+        await host.getByRole('button', { name: 'Go to Table' }).click();
+        await page.locator('[data-template-trigger]').first().waitFor();
+      } finally { await context.close(); }
+    }
+  } finally { await closeBrowser(); }
+});
