@@ -557,9 +557,6 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
   transform-origin: center center;
   -webkit-backface-visibility: hidden;
           backface-visibility: hidden;
-  /* Frost the covers stacked behind each one - the fan reads with a little depth-of-field. */
-  -webkit-backdrop-filter: blur(3px);
-          backdrop-filter: blur(3px);
 }
 /* Mobile: a cover is re-transformed (scale + rotateY) every frame during a drag/flick,
    so EVERY paint effect on it is re-rasterised per frame - the source of the coverflow
@@ -610,11 +607,6 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
      picture. The colour is what that veil gave over the bare page, so the card keeps its
      tone in both themes. */
   background-color: color-mix(in oklab, var(--ui-color-surface-raised) 30%, var(--ui-color-surface-canvas));
-}
-/* Nothing shows through an opaque card, so the frost has nothing left to do here. */
-.featured--coverflow .ftile.is-centred {
-  -webkit-backdrop-filter: none;
-          backdrop-filter: none;
 }
 /* Only the centred (selected) cover carries its label and dots (the Open button is one
    per strip now - see .featured-go). Its floor shadow is dropped (it reads odd on an

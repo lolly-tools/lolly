@@ -721,7 +721,7 @@ stroke-width:.81;
 .badge-install {
   background: hsl(152 60% 45% / 0.12);
   color: hsl(152 55% 32%);
-  border: 1px solid hsl(152 50% 45% / 0.35);
+  border: 0;
 }
 
 /* ─── Gallery: preview-forward masonry (cards lead with the most-recent
@@ -1652,8 +1652,6 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
 .gtile > .gtile-tile { flex: 0 0 auto; }
 /* Cards without artwork keep the same 4:3 preview area. */
 .gtile-tile { aspect-ratio: 4 / 3; }
-/* Hover feedback comes from the title underline + "+ New" chip below - no
-   background tint, which muddied the caption text. */
 .gtile-body--link { cursor: pointer; }
 
 /* Caption row: icon + name + the starting-point chip, one line under the picture. The
@@ -1686,10 +1684,7 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
 }
 .gtile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .gtile-name { text-decoration: none; }
-/* The whole text body is the click target (stretched ::after); hovering it
-   underlines the title and reveals the "+ New" chip. Focus moves the outline
-   from the small title text out to the stretched hit area. */
-.gtile-body--link:hover .gtile-name { text-decoration: underline; }
+/* Stretch the title link and its keyboard focus ring across the text body. */
 a.gtile-name::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 a.gtile-name:focus-visible { outline: none; }
 a.gtile-name:focus-visible::after {

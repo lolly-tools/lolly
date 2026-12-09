@@ -6,6 +6,15 @@
    rank, not by load order. Keep this sheet small; most styling belongs in a
    view or a primitive, not here. */
 
+@media (hover: hover) {
+  :where(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop),
+  .featured:not(.featured--coverflow) .ftile:hover .ftile-link,
+  .featured--coverflow .ftile.is-hovered .ftile-link,
+  .featured--coverflow:has(.featured-go:hover) .ftile.is-centred .ftile-link {
+    background-color: color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
+  }
+}
+
 /* dom-to-image-more's decode wrapper - park it off-screen.
    makeImage() builds `<svg><img src="data:image/svg+xml,…"></svg>` and appends it
    to <body> to force the snapshot to decode. Its own comment says "(invisible)"
