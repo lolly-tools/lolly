@@ -35,7 +35,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   const next = headings[index + 1];
   if (next) range.setEndBefore(next);
   const fragment = range.cloneContents();
-  for (const node of fragment.querySelectorAll('script, .docs-work-scope, .doc-section-moves, .docs-edition-bar, .listen-bar, .docs-strip-band, .md-section-icon, .shot-cred, .diagram-actions, .shot-tryit')) node.remove();
+  for (const node of fragment.querySelectorAll('script, .docs-work-scope, .doc-section-moves, .docs-edition-bar, .listen-bar, .docs-strip-band, .md-section-icon, .diagram-actions, .shot-tryit')) node.remove();
   // Banked figures carry their own scoped styles, just as in the docs reader.
   // Other page styles and CSS network requests have no place in an answer.
   for (const style of fragment.querySelectorAll('style')) {
@@ -45,9 +45,19 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
     RETURN_DOM_FRAGMENT: true,
     USE_PROFILES: { html: true, svg: true, svgFilters: true },
     ADD_TAGS: ['style'],
-    FORBID_TAGS: ['iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'link', 'meta', 'foreignObject', 'animate', 'set'],
+    FORBID_TAGS: ['iframe', 'object', 'embed', 'form', 'input', 'select', 'textarea', 'link', 'meta', 'foreignObject', 'animate', 'set'],
     FORBID_ATTR: ['srcset', 'autoplay'],
   });
+  // Only the controls of a signed figure belong in a quoted section.
+  for (const button of clean.querySelectorAll('button')) {
+    if (!button.matches('.shot-cred > .shot-cred-btn, .shot-cred .shot-cred-copy') ||
+        (button.matches('.shot-cred-copy') && !mediaUrl(button.dataset.copySrc ?? ''))) {
+      button.remove();
+      continue;
+    }
+    button.type = 'button';
+    for (const attr of ['form', 'formaction', 'command', 'commandfor', 'popovertarget']) button.removeAttribute(attr);
+  }
   for (const node of clean.querySelectorAll('*')) {
     for (const attr of ['style', 'fill', 'stroke', 'filter', 'clip-path', 'mask', 'cursor', 'marker-start', 'marker-mid', 'marker-end']) {
       const value = node.getAttribute(attr);
@@ -68,6 +78,7 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   }
   for (const link of clean.querySelectorAll<HTMLAnchorElement>('a')) {
     const href = link.getAttribute('href') ?? '';
+    if (link.hasAttribute('download') && link.closest('.shot-cred') && mediaUrl(href)) continue;
     const rooted = href.startsWith('#') && !href.startsWith('#/') ? `/info/${rec.p}.html${href}` : href;
     const target = toReaderHref(rooted) ?? toAppHref(rooted)
       ?? (/^(?:#\/|\/t\/|\/info\/)[\w/?#=&%.,:+~@!-]*$/.test(rooted) ? rooted : null);

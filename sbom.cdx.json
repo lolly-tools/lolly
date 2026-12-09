@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:42594588-ad43-454c-8075-7de370ed5a7d",
+  "serialNumber": "urn:uuid:8f0f4e30-48e4-4800-8e19-feee97e49e5f",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-09T12:11:38.870Z",
+    "timestamp": "2026-12-09T13:09:20.081Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -1275,10 +1275,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/brotli-decompressor@6.4.0",
+      "bom-ref": "pkg:cargo/brotli-decompressor@6.4.2",
       "name": "brotli-decompressor",
-      "version": "6.4.0",
-      "purl": "pkg:cargo/brotli-decompressor@6.4.0",
+      "version": "6.4.2",
+      "purl": "pkg:cargo/brotli-decompressor@6.4.2",
       "scope": "required",
       "licenses": [
         {
@@ -1288,7 +1288,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "664148598c930650998ef56df301329ffe7b4cdb02d49b2a3fca3bcaf2185bcb"
+          "content": "968e28b51837a735d00f25c8d10cca6ab376cec4813a65bb8eab1bbce97502c2"
         }
       ],
       "properties": [
