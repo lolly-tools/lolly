@@ -123,7 +123,7 @@ test('hold: a tool open marks the snapshot to be held still before the nodes mov
   handle!.commit();
 });
 
-test('hold: other navigations keep the ordinary fade, and reduced motion makes no snapshot, held or not', () => {
+test('hold: other navigations keep the ordinary fade, and reduced motion holds a still frame until ready', () => {
   reduceMotion = false;
   const plain = beginViewFade(freshView());
   assert.equal(document.querySelector('.view-fade')!.classList.contains(VIEW_FADE_HOLD_CLASS), false);
@@ -132,9 +132,10 @@ test('hold: other navigations keep the ordinary fade, and reduced motion makes n
   reduceMotion = true;
   const view = freshView();
   assert.equal(beginViewFade(view), null, 'reduced motion: no snapshot for an ordinary navigation');
-  assert.equal(beginViewFade(view, { hold: true }), null, 'nor for a tool open: the immediate swap it always had');
+  const held = beginViewFade(view, { hold: true });
+  assert.ok(document.querySelector('.view-fade--hold')?.textContent?.includes('old content'));
+  held!.commit();
   assert.equal(document.querySelector('.view-fade'), null);
-  assert.ok(view.textContent?.includes('old content'));
   reduceMotion = false;
 });
 
@@ -211,12 +212,12 @@ test('the gallery names what it has not drawn yet, under the attribute viewSettl
   assert.match(main, /await viewSettled\(view, reclaimed\.place\)/, 'a reclaimed view waits for its place and its pictures');
 });
 
-test('the router holds the snapshot for a tool open and for nothing else', () => {
+test('the router holds the snapshot for tool and card opens', () => {
   const main = readFileSync(new URL('./main.ts', import.meta.url), 'utf8');
   const calls = [...main.matchAll(/beginViewFade\(([^)]*\)?)\)/g)].map(m => m[1]!.replace(/\s+/g, ' ').trim());
-  assert.deepEqual(calls, ['view, holdTool ? { hold: true, source: prevSig } : {}'],
+  assert.deepEqual(calls, ['view, holdOpen ? { hold: true, source: prevSig } : {}'],
     'navigate() makes one snapshot, held (with its source) only when the incoming route is a tool');
-  assert.match(main, /const holdTool = route\.name === 'tool';/);
+  assert.match(main, /const holdOpen = route\.name === 'tool' \|\| !!launch;/);
   assert.match(main, /reclaimViewFade\(routeSig\)/, 'a Back to the source takes the snapshot back');
   assert.match(main, /heldFade\.leaveAt\(navStart \+ TOOL_OPEN_BEAT_MS, \(\) => loading\?\.show\(\)\)/,
     'the view leaves and the card shows in one moment, after the beat');

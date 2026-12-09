@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { t } from '../i18n.ts';
+import { tRaw } from '../i18n.ts';
 import { LOLLY_MARK_SVG } from '../lib/lolly-mark.ts';
 import { escapeHtml } from '../lib/util/escape.ts';
 import { DROP_STAND_IN } from '../lib/drop-early.ts';
@@ -20,6 +20,7 @@ export interface ViewLoadingOptions {
   /** No dimming backdrop: the card stands on the plain ground a tool open leaves, so
    *  the tool's arrival does not brighten the whole screen (parts/dialogs.css). */
   plain?: boolean;
+  name?: string;
 }
 
 let active: ViewLoading | null = null;
@@ -85,7 +86,7 @@ export function beginViewLoading(delayMs = VIEW_LOADING_DELAY_MS, options: ViewL
     // screen can also sit in a route fade's overlay (view-fade.ts moves #view's nodes
     // there), which still puts a loader on screen, so that copy counts too.
     if (document.querySelector('#view > p.loading, .view-fade > p.loading')) { handle.close(); return; }
-    const label = t('Loading…');
+    const label = options.name ? tRaw('Opening {name}…', { name: options.name }) : tRaw('Loading…');
     // Other chrome uses the same SVG; give this instance its own gradient ids.
     const scope = `view-loading-${++sequence}`;
     const mark = LOLLY_MARK_SVG.replaceAll('lolly-primary-', `${scope}-primary-`)

@@ -209,7 +209,6 @@
    profile pills, which have their own backdrop, sit over it); the negative side margins
    full-bleed it past the .catalog side gutters. Keep -top in step with .catalog padding-top. */
 .cat-fav-strip { margin: 0.5rem 0 1.2rem; }
-.catalog:is([data-browse-layout="card"], [data-browse-layout="list"]) .cat-fav-strip { display: none; }
 
 
 /* ── Asset details modal ──

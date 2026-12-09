@@ -113,7 +113,7 @@
     },
     "shells/web/src/views/gallery.ts": {
       "lines": 1807,
-      "largestFunctionLines": 1620,
+      "largestFunctionLines": 1619,
       "importFanIn": 1,
       "importFanOut": 78,
       "typeEscapes": 8
@@ -126,10 +126,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2338,
-      "largestFunctionLines": 1994,
+      "lines": 2332,
+      "largestFunctionLines": 1985,
       "importFanIn": 35,
-      "importFanOut": 75,
+      "importFanOut": 76,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
@@ -140,8 +140,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1992,
-      "largestFunctionLines": 2604,
+      "lines": 1988,
+      "largestFunctionLines": 2599,
       "importFanIn": 1,
       "importFanOut": 65,
       "typeEscapes": 8

@@ -828,7 +828,7 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
 
 /* Keep focus and hit targets live throughout entry. A bottom sheet rises from its dock. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-a11y-motion="reduce"], [data-perf-ui])
+  :where(html:not([data-perf-ui]))
   :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open]:not(.view-loading, [data-no-enter]) {
     --dialog-rise: 8px;
     --dialog-scale: .975;
@@ -837,24 +837,24 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
       scale var(--ui-motion-overlay) var(--ui-motion-spring-gentle);
   }
   @media (max-width: 640px) {
-    html:not([data-a11y-motion="reduce"], [data-perf-ui])
+    :where(html:not([data-perf-ui]))
     :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open]:not(.view-loading, [data-no-enter]) {
       --dialog-rise: 14px;
       --dialog-scale: .99;
     }
   }
-  html:not([data-a11y-motion="reduce"], [data-perf-ui])
+  :where(html:not([data-perf-ui]))
   :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open]:not(.view-loading, [data-no-enter])::backdrop {
     transition: opacity var(--ui-motion-overlay) var(--ui-motion-standard);
   }
   @starting-style {
-    html:not([data-a11y-motion="reduce"], [data-perf-ui])
+    :where(html:not([data-perf-ui]))
     :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open]:not(.view-loading, [data-no-enter]) {
       opacity: 0;
       translate: 0 var(--dialog-rise);
       scale: var(--dialog-scale);
     }
-    html:not([data-a11y-motion="reduce"], [data-perf-ui])
+    :where(html:not([data-perf-ui]))
     :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open]:not(.view-loading, [data-no-enter])::backdrop {
       opacity: 0;
     }
@@ -862,7 +862,8 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   dialog[data-closing]::backdrop { opacity: 0; }
 }
 
-html[data-a11y-motion="reduce"] :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open] {
+html[data-a11y-motion="reduce"] :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open],
+html[data-a11y-motion="reduce"] :is(.modal, .share-dialog, .save-dialog, .unsaved-dialog, .tool-guide-dialog, .cat-details)[open]::backdrop {
   transition: none;
 }
 
