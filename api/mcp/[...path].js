@@ -93125,7 +93125,7 @@ var init_audio_loudness = __esm({
 });
 
 // engine/src/wav.ts
-function parseWav(bytes2) {
+function readWavLayout(bytes2) {
   const u82 = bytes2 instanceof Uint8Array ? bytes2 : new Uint8Array(bytes2);
   const view = new DataView(u82.buffer, u82.byteOffset, u82.byteLength);
   const len2 = u82.byteLength;
@@ -93135,6 +93135,8 @@ function parseWav(bytes2) {
   let channelCount = 0;
   let sampleRate = 0;
   let bitsPerSample = 0;
+  let validBits = 0;
+  let fmtStart = 0, fmtLen = 0;
   let dataStart = -1;
   let dataLen = 0;
   let at2 = 12;
@@ -93145,13 +93147,17 @@ function parseWav(bytes2) {
     const avail = Math.max(0, Math.min(size, len2 - body));
     if (id5 === "fmt ") {
       if (avail < 16) throw new Error("wav: truncated fmt chunk");
+      fmtStart = body;
+      fmtLen = avail;
       formatTag = view.getUint16(body, true);
       channelCount = view.getUint16(body + 2, true);
       sampleRate = view.getUint32(body + 4, true);
       bitsPerSample = view.getUint16(body + 14, true);
+      validBits = bitsPerSample;
       if (formatTag === FMT_EXTENSIBLE) {
         if (avail < 26) throw new Error("wav: truncated extensible fmt chunk");
         formatTag = view.getUint16(body + 24, true);
+        validBits = view.getUint16(body + 18, true) || bitsPerSample;
       }
     } else if (id5 === "data") {
       dataStart = body;
@@ -93175,9 +93181,14 @@ function parseWav(bytes2) {
   if (formatTag === FMT_PCM && ![8, 16, 24, 32].includes(bitsPerSample)) {
     throw new Error(`wav: unsupported PCM bit depth ${bitsPerSample}`);
   }
+  if (validBits > bitsPerSample) throw new Error("wav: valid bit depth exceeds the sample width");
   const frameBytes = bytesPerSample * channelCount;
   const frames = Math.floor(dataLen / frameBytes);
   if (frames <= 0) throw new Error("wav: data chunk holds no complete frames");
+  return { view, u8: u82, channelCount, sampleRate, frames, frameBytes, dataStart, bytesPerSample, formatTag, bitsPerSample, validBits, fmtStart, fmtLen };
+}
+function parseWav(bytes2) {
+  const { view, channelCount, sampleRate, frames, frameBytes, dataStart, bytesPerSample, formatTag, bitsPerSample } = readWavLayout(bytes2);
   const channels = [];
   for (let c = 0; c < channelCount; c++) channels.push(new Float32Array(frames));
   const read = sampleReader(view, formatTag, bitsPerSample);
@@ -201484,7 +201495,7 @@ async function renderViaChromiumShell(toolId, query2, format, dims = {}) {
           const report4 = readTextReportMessage(message2.text());
           if (report4) dims.onTextReport?.(report4);
           const line2 = sessionExportNote(message2.type(), message2.text());
-          if (line2 && (PICTURE_NOTES.some((note2) => message2.text().startsWith(note2)) || message2.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line2}
+          if (line2 && (QUALITY_NOTES.some((note2) => message2.text().startsWith(note2)) || message2.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line2}
 `);
         });
         waiting = await waitForExport(page3, format);
@@ -201804,7 +201815,7 @@ async function exportOpenedSession(page3, base, query2, format, dims, debug, lab
 }
 function sessionExportNote(type, text14) {
   if (type === "info" && text14.startsWith(FILL_NOTE)) return text14.slice("[info] ".length, "[info] ".length + 2e3).trimEnd();
-  if (type !== "warning" || !(text14.startsWith("[warn] pptx: ") || PICTURE_NOTES.some((note2) => text14.startsWith(note2)))) return null;
+  if (type !== "warning" || !(text14.startsWith("[warn] pptx: ") || QUALITY_NOTES.some((note2) => text14.startsWith(note2)))) return null;
   return text14.slice("[warn] ".length, "[warn] ".length + 2e3).trimEnd();
 }
 function sessionDims(opts) {
@@ -201992,7 +202003,7 @@ function checkBrowserAssets(waiting, format, bytes2, onDroppedAssets) {
     })
   });
 }
-var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, PICTURE_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
+var MIME4, served2, EXPORT_URL_RESERVED2, tierBDebugConfig, DEBUG_MAX_LINES, NO_DEBUG, PAGE_DESIGN_SYSTEM_GLOBAL, QUALITY_NOTES, FILL_NOTE, DESKTOP_REQUEST_MAX_BYTES, DESKTOP_REQUEST_MARGIN;
 var init_webshell_render = __esm({
   "packages/node-shell/src/webshell-render.ts"() {
     "use strict";
@@ -202051,7 +202062,11 @@ var init_webshell_render = __esm({
       write: () => null
     };
     PAGE_DESIGN_SYSTEM_GLOBAL = "__lollyAutomationDesignSystem";
-    PICTURE_NOTES = ["pdf", "emf", "eps", "wmf"].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`);
+    QUALITY_NOTES = [
+      ...["pdf", "emf", "eps", "wmf"].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`),
+      "[warn] Video frame rate lowered to ",
+      "[warn] Video truncated to "
+    ];
     FILL_NOTE = "[info] fonts: ";
     DESKTOP_REQUEST_MAX_BYTES = 1 << 20;
     DESKTOP_REQUEST_MARGIN = 4 * 1024;

@@ -28,10 +28,10 @@
       "typeEscapes": 17
     },
     "shells/web/src/bridge/export.ts": {
-      "lines": 3565,
+      "lines": 3564,
       "largestFunctionLines": 619,
       "importFanIn": 26,
-      "importFanOut": 85,
+      "importFanOut": 86,
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {

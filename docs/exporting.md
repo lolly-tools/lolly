@@ -290,7 +290,9 @@ Animated tools export **MP4** and **WebM**. A shared `?format=` link that asks f
 
 **Quality** chooses Smaller file, Balanced or Best quality. **Advanced** opens **Codec**, **Frame rate**, **Rate mode** and **Hardware acceleration**. Where a tool has captions, **Captions** chooses an **Embedded track** or a **Sidecar .vtt + .srt** beside the video. A link carries the quality, codec, frame rate, duration and start delay as `vq`, `codec`, `fps`, `seconds` and `wait` ([URL parameters](/info/url-parameters.html)).
 
-Video exports keep their sound. A tool can lay a **music bed** under the clip: an audio asset looped or trimmed to the clip length, with fades, volume and ducking under the footage's own sound. The recording tools carry their live audio into the file.
+For long MP4 or WebM exports, Lolly streams frames at the selected rate when the browser can encode the requested tracks. If buffered recording lowers the rate or shortens the clip, the export reports the change.
+
+A tool can lay a **music bed** under the clip: an audio asset looped or trimmed to the clip length, with fades, volume and ducking under the footage's own sound. The recording tools carry their live audio into the file.
 
 A Lolly Design click deck can also export as a video. **Export slides as video** in the Present menu opens the export sheet on MP4. Each slide plays for its own dwell, or for the export sheet's Duration when it has none. The deck's slide transition plays between slides as a dissolve. The document does not change.
 
@@ -303,6 +305,8 @@ A Lolly Design click deck can also export as a video. **Export slides as video**
 ### Audio
 
 Some tools export sound on its own. **Lolly Audiogram** records a microphone take with a live level bar, or takes a clip you bring, and saves the sound as **MP3**, **WAV**, **M4A (AAC)** or **Opus**, encoded on your device. `wav`, `mp3`, `m4a` and `opus` are ordinary format ids, so an audio export is as shareable and scriptable as a PNG.
+
+Trimming an uncompressed WAV keeps its sample rate, channel layout and bit depth. With volume unchanged and fades off, the excerpt contains the original samples.
 
 The asset picker accepts many audio formats for a music bed, from MP3 and FLAC to MIDI and tracker modules; [Formats](/info/formats.html) lists them. A [Lolly Rondocode song](/info/rondocode.html) plays at the length its clip asks for.
 
