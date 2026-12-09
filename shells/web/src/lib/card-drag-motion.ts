@@ -6,7 +6,7 @@ function motionAllowed(): boolean {
 }
 
 /** Only the artwork travels. The original card continues to own focus and its drop slot. */
-export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number) {
+export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string) {
   const doc = source.ownerDocument;
   const win = doc.defaultView!;
   const rect = source.getBoundingClientRect();
@@ -25,6 +25,11 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   card.style.height = height + 'px';
   card.style.transformOrigin = anchorX + 'px ' + anchorY + 'px';
   doc.body.append(card);
+  // The hold has already won the gesture. A swipe before pickup stays native.
+  const keepHeldTouch = (event: TouchEvent) => {
+    if (event.touches.length === 1 && event.cancelable) event.preventDefault();
+  };
+  if (pointerType === 'touch') doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
 
   const spring = motionAllowed() && typeof win.requestAnimationFrame === 'function';
   let left = x - anchorX, top = y - anchorY;
@@ -57,6 +62,7 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
       }
     },
     finish(destination?: HTMLElement | null) {
+      doc.removeEventListener('touchmove', keepHeldTouch);
       if (frame) win.cancelAnimationFrame(frame);
       const end = destination?.isConnected ? destination.getBoundingClientRect() : null;
       if (!end?.width || !spring || !card.animate) { card.remove(); return; }

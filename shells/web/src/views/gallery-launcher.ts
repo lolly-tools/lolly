@@ -1305,14 +1305,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     for (const el of groupCardById.values()) el.classList.remove('is-launcher-drop-group');
   }
 
-  function keepHeldTouch(event: TouchEvent): void {
-    if (drag?.lifted && event.touches.length === 1 && event.cancelable) event.preventDefault();
-  }
-
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
-    if (state.pointerType === 'touch') doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
     suppressNextClick = true;
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
@@ -1320,11 +1315,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const slot = state.sourceSlot;
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
       : state.sourceEl.querySelector('.launcher-group-mosaic')?.cloneNode(true) ?? buildMosaicCell(undefined);
-    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY);
+    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY, state.pointerType);
   }
 
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
-    doc.removeEventListener('touchmove', keepHeldTouch);
     clearDragTimers(state);
     clearDropGroupHighlight();
     state.sourceEl.classList.remove('is-launcher-drag-source');

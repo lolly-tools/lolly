@@ -136,3 +136,32 @@ test('personal launcher reorders tiles, groups into folders, persists across rel
     await closeBrowser();
   }
 });
+
+test('a touch drag keeps the tool artwork under the finger and commits the drop', {
+  skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell', timeout: 60_000,
+}, async () => {
+  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 850 }, hasTouch: true });
+    try {
+      await page.goto(`${origin}/#/tools`, { waitUntil: 'networkidle' });
+      const tiles = page.locator('.tool-masonry > .gtile[data-launcher-ref]:visible');
+      await tiles.first().evaluate(el => el.scrollIntoView({ block: 'center' }));
+      const first = await tiles.first().boundingBox(), second = await tiles.nth(1).boundingBox();
+      assert.ok(first && second);
+      const next = await tiles.nth(1).getAttribute('data-launcher-ref');
+      const client = await page.context().newCDPSession(page);
+      const x = first.x + first.width / 2, y = first.y + first.height * .7;
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      const art = page.locator('.launcher-drag-ghost .launcher-group-cell');
+      await art.waitFor();
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 20, y }] });
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove',
+        touchPoints: [{ x: second.x + second.width * .9, y: second.y + second.height * .7 }] });
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await art.waitFor({ state: 'detached' });
+      assert.equal(await tiles.first().getAttribute('data-launcher-ref'), next);
+    } finally { await page.close(); }
+  } finally { await closeBrowser(); }
+});
