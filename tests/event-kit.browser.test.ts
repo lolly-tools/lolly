@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
 import { unzipSync } from 'fflate';
 import sharp from 'sharp';
+import { chromiumLaunchOptions } from '../packages/node-shell/src/browsers.ts';
+import { pollPage } from './helpers/page-poll.ts';
 import { createNodeScanAPI } from '../packages/node-shell/src/scan.ts';
 
 // Real app integration: run against a local Vite shell in an isolated browser
@@ -14,15 +16,16 @@ const skip = origin ? false : 'set LOLLY_KIT_TEST_URL to a local web shell';
 
 test('event kit saves links, reopens, exports correct formats and retries identical bytes', { skip, timeout: 150_000 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(chromiumLaunchOptions('auto'));
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(`${origin}/#/batch`);
-    await page.locator('#pro-event-kit').waitFor();
+    await page.locator('[popovertarget="pro-more-actions"]').waitFor();
     await page.keyboard.press('Escape');
+    await page.locator('[popovertarget="pro-more-actions"]').click();
     await page.locator('#pro-event-kit').click();
     const title = page.locator('[data-kit-field="title"]');
     await title.fill('An evening of ideas'); await title.press('Tab');
@@ -104,12 +107,15 @@ test('event kit saves links, reopens, exports correct formats and retries identi
 for (const [name, launcher] of Object.entries({ chromium, firefox, webkit })) {
   test(`${name}: first delivery failure retains a real downloadable file`, { skip, timeout: 90_000 }, async () => {
     assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
-    const browser = await launcher.launch();
+    const browser = await launcher.launch(name === 'chromium' ? chromiumLaunchOptions('auto') : {});
     const context = await browser.newContext();
     const page = await context.newPage();
     try {
       await page.goto(`${origin}/#/batch`);
-      await page.locator('#pro-event-kit').waitFor();
+      await pollPage(page, async () => {
+        const hostPath = '/src/lib/host-ref.ts';
+        return !!(await import(hostPath)).getHostRef()?.export.download;
+      });
       await page.keyboard.press('Escape');
       await page.evaluate(async () => {
         const hostPath = '/src/lib/host-ref.ts', deliveryPath = '/src/lib/download-recovery.ts';

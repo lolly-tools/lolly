@@ -5,11 +5,14 @@ import { mountModal } from '../components/modal.ts';
 import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
 import { loadLauncherLayout, type LauncherProfileHost, type LauncherSurface } from '../lib/launcher-store.ts';
+import { startJob } from '../lib/jobs.ts';
 import { MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import { planCopies } from '../lib/plan-copies.ts';
 import { fold, scoreHaystack, type SearchField } from '../lib/search/match.ts';
+import { playSfx } from '../lib/sfx.ts';
+import { twoToneSvgPlaceholder, utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
 import { escape as escapeHtml } from '../utils.ts';
-import { createGalleryLauncher, type GalleryLauncherController, type GalleryLauncherOptions } from './gallery-launcher.ts';
+import { createGalleryLauncher, type GalleryLauncherController, type GalleryLauncherOptions, type LauncherItemMeta } from './gallery-launcher.ts';
 
 export type { GalleryLauncherController };
 
@@ -28,6 +31,128 @@ export function mountGalleryLauncher(
     surface,
     initialLayout: loadLauncherLayout(profile, surface),
   });
+}
+
+export function resolveGalleryLauncherItemMeta(
+  ref: string,
+  opts: {
+    onlyUtility: boolean;
+    viewOf: (ref: string) => { id: string; name: string; icon: Parameters<typeof icon>[0] } | undefined;
+    toolOf: (id: string) => { id: string; name: string; category?: string; icon?: string } | undefined;
+    tileOf: (id: string) => HTMLElement | undefined;
+  },
+): LauncherItemMeta | undefined {
+  if (ref.startsWith('view:')) {
+    const v = opts.viewOf(ref);
+    return v ? { name: v.name, iconHtml: utilityViewIcon(v.id, v.icon, { size: 24 }) } : undefined;
+  }
+  const tool = opts.toolOf(ref);
+  if (!tool) return undefined;
+  const tile = opts.tileOf(ref);
+  const thumbUrl = tile
+    ?.querySelector<HTMLImageElement>('img.gcar-img[src]:not([src=""]), img.gtile-hero-img[src]:not([src=""])')
+    ?.getAttribute('src')
+    ?.trim();
+  const iconHtml = opts.onlyUtility || tool.category === 'utility'
+    ? utilityToolIcon(tool.id, tool.icon)
+    : twoToneSvgPlaceholder(tool.icon);
+  return { name: tool.name, thumbUrl, iconHtml };
+}
+
+export async function copyGalleryTileLink(
+  link: string,
+  feedbackBtn: HTMLElement | null = null,
+): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(link);
+  } catch {
+    announce(t('Couldn’t copy the link'), { assertive: true });
+    return;
+  }
+  announce(t('Link copied'));
+  const span = feedbackBtn?.querySelector('span');
+  if (feedbackBtn && span) {
+    const orig = span.textContent;
+    span.textContent = t('Copied!');
+    feedbackBtn.classList.add('is-copied');
+    setTimeout(() => { span.textContent = orig; feedbackBtn.classList.remove('is-copied'); }, 1200);
+  }
+}
+
+export function runGalleryPinSelection(opts: {
+  unpin: boolean;
+  ids: readonly string[];
+  pinnedTools: Set<string>;
+  nameOf: (id: string) => string;
+  pinOneTool: (id: string) => Promise<string | undefined>;
+  unpinOneTool: (id: string) => Promise<void>;
+  warmChunk: (layout: string | undefined) => void;
+  onLogWarn: (id: string, err: unknown) => void;
+  onSyncBar: () => void;
+}): void {
+  const { unpin, ids, pinnedTools } = opts;
+  if (!ids.length) return;
+  const job = startJob({
+    title: unpin ? t('Remove from offline') : t('Downloading for offline'),
+    heavy: false,
+    cancel: () => { /* cooperative */ },
+  });
+  void (async () => {
+    let failed = 0, done = 0;
+    for (const id of ids) {
+      if (job.cancelled) break;
+      job.progress(done, ids.length, opts.nameOf(id));
+      try {
+        if (unpin) {
+          await opts.unpinOneTool(id);
+          pinnedTools.delete(id);
+        } else {
+          const layout = await opts.pinOneTool(id);
+          pinnedTools.add(id);
+          opts.warmChunk(layout);
+        }
+      } catch (err) {
+        failed++;
+        opts.onLogWarn(id, err);
+      }
+      done++;
+    }
+    job.progress(done, ids.length);
+    job.finish();
+    opts.onSyncBar();
+    const ok = done - failed;
+    if (!unpin && ok > 0 && !job.cancelled) playSfx('victory');
+    if (failed) announce(t('{n} saved for offline, {m} failed - check your connection', { n: ok, m: failed }), { assertive: true });
+    else announce(unpin ? t('{n} removed from offline', { n: ok }) : t('{n} available offline', { n: ok }));
+  })();
+}
+
+export async function toggleOneGalleryPin(opts: {
+  id: string;
+  name: string;
+  pinnedTools: Set<string>;
+  pinOneTool: (id: string) => Promise<string | undefined>;
+  unpinOneTool: (id: string) => Promise<void>;
+  warmChunk: (layout: string | undefined) => void;
+  onLogWarn: (id: string, err: unknown) => void;
+}): Promise<void> {
+  const { id, name, pinnedTools } = opts;
+  const on = !pinnedTools.has(id);
+  try {
+    if (on) {
+      const layout = await opts.pinOneTool(id);
+      pinnedTools.add(id);
+      opts.warmChunk(layout);
+      playSfx('victory');
+    } else {
+      await opts.unpinOneTool(id);
+      pinnedTools.delete(id);
+    }
+    announce(on ? t('{name} is available offline', { name }) : t('{name} removed from offline', { name }));
+  } catch (err) {
+    opts.onLogWarn(id, err);
+    announce(t('Couldn’t save {name} for offline - check your connection', { name }), { assertive: true });
+  }
 }
 
 export function openGalleryCopiesDialog(

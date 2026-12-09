@@ -17,8 +17,6 @@
   "frame::name": "Bingkai",
   "signature::name": "Tanda Tangan",
   "signature::description": "Buat tanda tangan dengan jari, stylus, atau mouse, dan dapatkan tanda tangan bersih dengan transparansi - SVG atau PNG, tanpa scanner, tanpa foto secarik kertas.",
-  "spatial-photo::name": "Spatial Photo",
-  "spatial-photo::description": "Masukkan satu foto dan gerakkan kamera melewatinya: kedalaman dibaca di perangkat Anda, sehingga gambar datar menjadi adegan dengan paralaks, atmosfer, dan fokus yang nyata.",
   "stationery::name": "Alat Tulis Kantor",
   "synth::name": "Synth",
   "icon::description": "Pembuat favicon dan ikon aplikasi - file .ico multi-ukuran, PNG, dan SVG, atau seluruh kit aplikasi sebagai satu zip.",

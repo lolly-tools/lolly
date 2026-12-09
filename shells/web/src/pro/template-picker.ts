@@ -28,13 +28,12 @@ export interface TemplatePickerController {
 
 export function createTemplatePickerController(deps: {
   tools: readonly PickerToolItem[];
-  gridHost: HTMLElement;
   selectRowTemplate(uid: string, toolName: string): Promise<void>;
   closeOtherPopovers(): void;
   setPopoverHtml(target: HTMLElement, html: string): void;
   setListHtml(target: HTMLElement, html: string): void;
 }): TemplatePickerController {
-  const { tools, gridHost, selectRowTemplate, closeOtherPopovers, setPopoverHtml, setListHtml } = deps;
+  const { tools, selectRowTemplate, closeOtherPopovers, setPopoverHtml, setListHtml } = deps;
   let tplPop: TemplatePopoverEl | null = null;
   let tplSuppress = false;
 
@@ -52,7 +51,7 @@ export function createTemplatePickerController(deps: {
   function mountPopover(
     anchorEl: HTMLElement,
     rowKey: string,
-    onCommit: (toolName: string, advance: boolean) => Promise<void>,
+    onCommit: (toolName: string) => Promise<void>,
   ): void {
     if (tplPop && tplPop._row === rowKey) return;
     closeOtherPopovers();
@@ -128,7 +127,7 @@ export function createTemplatePickerController(deps: {
     });
     listEl.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-tool]');
-      if (btn?.dataset.tool) void onCommit(btn.dataset.tool, false);
+      if (btn?.dataset.tool) void onCommit(btn.dataset.tool);
     });
     search.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') {
@@ -140,7 +139,7 @@ export function createTemplatePickerController(deps: {
         highlight();
         e.preventDefault();
       } else if (e.key === 'Enter') {
-        if (shown[active]) void onCommit(shown[active]!.name, true);
+        if (shown[active]) void onCommit(shown[active]!.name);
         e.preventDefault();
       }
     });
@@ -163,17 +162,9 @@ export function createTemplatePickerController(deps: {
 
   function openForRow(td: HTMLElement | null, rowUid: string | null | undefined): void {
     if (!td || !rowUid) return;
-    mountPopover(td, rowUid, async (name, advance) => {
+    mountPopover(td, rowUid, async (name) => {
       close();
       await selectRowTemplate(rowUid, name);
-      if (advance) {
-        const firstEditable =
-          gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(rowUid)}"] td[data-col]:not([data-col^="__"]) .pro-control`)
-          ?? gridHost.querySelector<HTMLElement>(`td[data-row="${CSS.escape(rowUid)}"][data-col="__filename"] .pro-control`);
-        firstEditable?.focus();
-      } else {
-        gridHost.querySelector<HTMLElement>(`td[data-row="${CSS.escape(rowUid)}"][data-col="__template"]`)?.focus();
-      }
     });
   }
 

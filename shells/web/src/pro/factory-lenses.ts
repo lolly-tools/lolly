@@ -8,6 +8,8 @@
  */
 
 import './factory-lenses.css';
+import { lensEmpty } from './lens-empty.ts';
+import { missingRowField, rowInputs } from './model.ts';
 import {
   checkScheduleWindows,
   expandCampaignBom,
@@ -613,6 +615,8 @@ export function mountFactoryLenses<R extends LensRowShape>(
   const gridHost = root.querySelector<HTMLElement>('#pro-grid-host');
   const selectionBar = root.querySelector<HTMLElement>('.pro-selection-bar');
   const lensButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-pro-lens]')];
+  const viewSelect = root.querySelector<HTMLSelectElement>('.pro-view-select');
+  const exceptionsOption = viewSelect?.querySelector<HTMLOptionElement>('[value="exceptions"]');
   const exceptionsBadge = root.querySelector<HTMLElement>('[data-pro-exceptions-count]');
   const importBomBtn = root.querySelector<HTMLButtonElement>('#pro-import-bom');
   const bomFileInput = root.querySelector<HTMLInputElement>('#pro-bom-file');
@@ -625,6 +629,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
 
   function applyExceptionsBadgeCount(n: number): void {
     if (!exceptionsBadge) return;
+    if (exceptionsOption) exceptionsOption.textContent = n ? `${t('Exceptions')} (${n})` : t('Exceptions');
     exceptionsBadge.hidden = n <= 0;
     exceptionsBadge.textContent = n > 0 ? String(n) : '';
   }
@@ -636,12 +641,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       if (!row.toolId) return;
       const meta = extractRowMeta(row, idx, { format: state.format, unit: state.unit });
       const sched = scheduleIssuesForMeta(meta, row.values ?? {});
-      const missingReq = (row.manifest?.inputs ?? []).some((inp) => {
-        const req = (inp as { required?: boolean }).required === true || (row.toolId === 'qr-code' && inp.id === 'url');
-        if (!req) return false;
-        const val = Object.hasOwn(row.values, inp.id) ? row.values[inp.id] : inp.default;
-        return val === null || val === undefined || (typeof val === 'string' && !val.trim());
-      });
+      const missingReq = rowInputs(row).some(input => missingRowField(row, input));
       if (sched.length > 0 || missingReq) flagged++;
     });
     applyExceptionsBadgeCount(flagged);
@@ -662,6 +662,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
   });
 
   function syncVisibility(): void {
+    if (viewSelect) viewSelect.value = currentLens;
     const isSheet = currentLens === 'sheet';
     if (gridHost) gridHost.hidden = !isSheet;
     if (selectionBar) selectionBar.hidden = !isSheet;
@@ -805,6 +806,12 @@ export function mountFactoryLenses<R extends LensRowShape>(
   }
 
   function renderMatrixPanel(panel: HTMLElement): void {
+    const pivot = buildMatrixPivot(state.rows, rowAxis, colAxis, { format: state.format, unit: state.unit });
+    if (!pivot.cells.size) {
+      panel.append(lensEmpty(doc, 'matrix', t('Compare campaign versions'),
+        t('Each template row appears at the intersection of two choices, such as channel and language.'), buildEmptyStartersBar()));
+      return;
+    }
     const header = doc.createElement('div');
     header.className = 'pro-lens-header';
     const controls = doc.createElement('div');
@@ -815,18 +822,6 @@ export function mountFactoryLenses<R extends LensRowShape>(
     );
     header.append(controls);
     panel.append(header);
-
-    const pivot = buildMatrixPivot(state.rows, rowAxis, colAxis, { format: state.format, unit: state.unit });
-    if (pivot.rowKeys.length === 0 || pivot.colKeys.length === 0) {
-      const empty = doc.createElement('div');
-      empty.className = 'pro-lens-empty';
-      const copy = doc.createElement('p');
-      copy.className = 'pro-lens-empty-copy';
-      copy.textContent = t('Start with a sample campaign, import a campaign plan, or connect a sheet to populate the matrix.');
-      empty.append(copy, buildEmptyStartersBar());
-      panel.append(empty);
-      return;
-    }
 
     const rowByUid = new Map(state.rows.map((r) => [r.uid, r]));
     const scroll = doc.createElement('div');
@@ -959,18 +954,24 @@ export function mountFactoryLenses<R extends LensRowShape>(
     applyExceptionsBadgeCount(entries.length);
 
     if (totalActive === 0) {
-      const empty = doc.createElement('div');
-      empty.className = 'pro-lens-empty';
-      empty.textContent = t('No active rows to check yet.');
-      panel.append(empty);
+      const table = doc.createElement('button');
+      table.type = 'button';
+      table.className = 'btn btn--sm';
+      table.textContent = t('Go to Table');
+      table.addEventListener('click', () => {
+        setLens('sheet');
+        const target = root.querySelector<HTMLElement>('[data-template-trigger]') ?? root.querySelector<HTMLElement>('#pro-add-row');
+        target?.focus();
+      });
+      panel.append(lensEmpty(doc, 'exceptions', t('No rows to check yet'),
+        t('Choose a template in Table. Rows with export warnings or scheduling conflicts will appear here.'), table));
       return;
     }
 
     if (entries.length === 0) {
-      const clean = doc.createElement('div');
-      clean.className = 'pro-lens-empty';
-      clean.textContent = `All ${cleanCount} deliverable${cleanCount === 1 ? '' : 's'} passed preflight and schedule checks.`;
-      panel.append(clean);
+      panel.append(lensEmpty(doc, 'exceptions', t('No issues found'), cleanCount === 1
+        ? t('One row passed the export and schedule checks.')
+        : t('{count} rows passed the export and schedule checks.', { count: cleanCount })));
       return;
     }
 
@@ -1093,6 +1094,8 @@ export function mountFactoryLenses<R extends LensRowShape>(
     const targetLens = btn.dataset.proLens as BatchLensId | undefined;
     if (targetLens) setLens(targetLens);
   };
+  const onViewChange = () => { if (viewSelect) setLens(viewSelect.value as BatchLensId); };
+  viewSelect?.addEventListener('change', onViewChange);
   for (const btn of lensButtons) btn.addEventListener('click', onLensClick);
 
   const onImportBomClick = (): void => {
@@ -1212,6 +1215,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       socialCalendar.dispose();
       doc.defaultView?.removeEventListener('lolly:jump-anchor', onJumpAnchor);
       connector.dispose();
+      viewSelect?.removeEventListener('change', onViewChange);
       for (const btn of lensButtons) btn.removeEventListener('click', onLensClick);
       importBomBtn?.removeEventListener('click', onImportBomClick);
       bomFileInput?.removeEventListener('change', onBomFileChange);

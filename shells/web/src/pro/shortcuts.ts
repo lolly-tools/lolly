@@ -160,8 +160,18 @@ export function wireHamburgerToolbar(viewEl: HTMLElement): () => void {
   const onDocPointer = (e: PointerEvent): void => {
     if (toolbarEl.classList.contains('is-open') && !toolbarEl.contains(e.target as Node)) closeMenu();
   };
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || !toolbarEl.classList.contains('is-open') || toolbarEl.querySelector('[data-fmt-panel]')) return;
+    event.preventDefault();
+    closeMenu();
+    menuBtn.focus();
+  };
   document.addEventListener('pointerdown', onDocPointer);
-  return () => document.removeEventListener('pointerdown', onDocPointer);
+  toolbarEl.addEventListener('keydown', onKey);
+  return () => {
+    document.removeEventListener('pointerdown', onDocPointer);
+    toolbarEl.removeEventListener('keydown', onKey);
+  };
 }
 
 export function showSaveSessionDialog(callbacks: { onSave: () => void; onLeave: () => void }): void {
@@ -309,7 +319,7 @@ export function mountBatchKeyboardShortcuts<R extends HistoryRowShape>(deps: {
 
   const onDocKeyDown = (e: KeyboardEvent): void => {
     const mod = e.metaKey || e.ctrlKey;
-    if (!mod) return;
+    if (!mod || (e.target instanceof HTMLElement && e.target.closest('dialog[open]'))) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();

@@ -13,6 +13,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { announce } from '../../a11y.ts';
 import type { FeaturedViewMode } from '../../components/featured-row.ts';
 import { mountViewTopbar } from '../../components/view-topbar.ts';
+import { toggleTileAudition } from '../../lib/audio-tile-audition.ts';
 import { clearSearchBar, setSearchBarQuery } from '../../components/search-bar.ts';
 import { applyLayout, applyDensity, parseLayout, writeLayout, writeDensity, syncLayoutControls } from '../../components/browse-layout.ts';
 import { applyCardSize, syncSortDir, wireCardSize, writeFavStripOn } from '../../components/view-options.ts';
@@ -292,6 +293,15 @@ export function wire(cat: CatCtx): void {
         const on = b === catSw; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on));
       });
       await retheemeGroup(cat, catGroup, cat.catIconTheme);
+      return;
+    }
+
+    const audioPlayBtn = target.closest<HTMLElement>('[data-audio-play]');
+    if (audioPlayBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const ref = cat.assetById.get(audioPlayBtn.dataset.audioPlay ?? '');
+      if (ref) toggleTileAudition(viewEl, ref);
       return;
     }
 

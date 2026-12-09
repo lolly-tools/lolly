@@ -312,8 +312,8 @@
           "bytes": 2224
         },
         "reference/inputs.json": {
-          "sha256": "b14bdeb7c9dae9540225cb4ee5bf147f466d2d5084bd7c62a932eaf0d6668043",
-          "bytes": 9626
+          "sha256": "ff955cd73d3f97614df159367ba208aed93324cdeadead9e5fcb5253190b5dd7",
+          "bytes": 9481
         },
         "reference/examples.json": {
           "sha256": "d6d200c7fe28dac2b035213c143d3f6745f08b5c01e105633122c2ba3c9e438c",
@@ -723,8 +723,8 @@
           "bytes": 2328
         },
         "reference/inputs.json": {
-          "sha256": "7f15572b58ce7247e532f2a1aba9400a045b41bd6089e6cceaa9c11988b8d662",
-          "bytes": 13108
+          "sha256": "829c8ffbffd422a29090e3da8e49aa1fd6a1b2c80f26a7f3353aea93cef455c1",
+          "bytes": 13088
         }
       },
       "path": "email/SKILL.md"
@@ -1527,28 +1527,6 @@
     },
     {
       "version": 1,
-      "toolId": "spatial-photo",
-      "toolVersion": "0.1.4",
-      "toolVersionRange": "0.1.4",
-      "skillRevision": "1",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "fb52fff3e8235b7f216604288fa751c1e895d01f4d8c0d389fd1b1655eda21c6",
-          "bytes": 1698
-        },
-        "reference/inputs.json": {
-          "sha256": "a1630a35d82de7e4c53af4a892f0c980f8e938ea8adbd2b2fb088cefb96c8e76",
-          "bytes": 3666
-        }
-      },
-      "path": "spatial-photo/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "stationery",
       "toolVersion": "1.2.0",
       "toolVersionRange": "1.2.0",
@@ -1689,8 +1667,8 @@
           "bytes": 2619
         },
         "reference/inputs.json": {
-          "sha256": "f8fd8ca3ee167daffa06899f1ed06057b328aac414bf01bae32a3b931efc461c",
-          "bytes": 11124
+          "sha256": "9c71b41f4bc046424ef721ac28d5bb5e37bbf81ba14bbf9d14ce05e0793ee4d5",
+          "bytes": 10882
         },
         "reference/examples.json": {
           "sha256": "01cdf46ebe40b3dff1ac2a37d41f454baae813079e009ff419a9d727ca30f6ac",

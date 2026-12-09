@@ -256,6 +256,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const swatchRef = (ref: string): string | null => (ref.startsWith('sw:') ? ref.slice(3) : null);
   const tileMenu = wireTileContextMenu({
     host: viewEl,
+    presentation: 'sheet',
     tileSelector: '.cat-tile[data-id], .cat-swatch-tile[data-swatch-ref], .cat-fav-strip .ftile[data-tool]',
     refOf: (tile) => tile.dataset.id ?? (tile.dataset.swatchRef ? `sw:${tile.dataset.swatchRef}` : null) ?? tile.dataset.tool ?? null,
     tileAt: (x, y) => cat.featuredHandle?.tileAt(x, y) ?? null,

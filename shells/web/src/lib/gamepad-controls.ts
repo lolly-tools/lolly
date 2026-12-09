@@ -164,3 +164,127 @@ export function resolveGamepadSticksAndDpad(
     ry: clampAnalogStickAxis(axes[ryIdx]),
   };
 }
+
+const COMPOSITE_CARD_FRAME_SELECTOR =
+  '.gtile, .folder-tile, .cat-tile, .ftile, .published-card, .tmpl-chooser-tile, .app-history-row';
+
+const IGNORED_TEXT_ANCESTOR_SELECTOR =
+  '.visually-hidden, .sr-only, [aria-hidden="true"], [hidden], svg, style, script, template, .history-fab-count, .ct, .badge, .notif-dot';
+
+function collectVisibleControlText(root: HTMLElement, win: Window): string {
+  const parts: string[] = [];
+  const walk = (node: Node): void => {
+    if (node.nodeType === 3) {
+      const val = node.nodeValue?.trim();
+      if (val) parts.push(val);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const el = node as HTMLElement;
+    if (el.hidden || el.matches(IGNORED_TEXT_ANCESTOR_SELECTOR)) return;
+    const st = win.getComputedStyle(el);
+    if (
+      st.display === 'none' ||
+      st.visibility === 'hidden' ||
+      parseFloat(st.opacity) === 0 ||
+      parseFloat(st.fontSize) === 0
+    ) {
+      return;
+    }
+    for (const child of el.childNodes) walk(child);
+  };
+  for (const child of root.childNodes) walk(child);
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Resolve a custom floating tooltip string when a game controller focuses an icon-only
+ * button or compact glyph control that has no self-explanatory visible word label.
+ * Returns `null` when the control already displays a visible text label, is a full
+ * browse card or text/value input, or already has an active `lib/tooltips.ts` popover.
+ */
+export function resolveGamepadIconButtonTip(
+  control: HTMLElement,
+  frame: HTMLElement = control,
+  win: Window = control.ownerDocument.defaultView ?? window,
+): string | null {
+  if (
+    control.dataset.tooltipManaged !== undefined ||
+    control.closest('[data-tooltip-managed], [data-tooltip="off"]')
+  ) {
+    return null;
+  }
+  if (frame.matches(COMPOSITE_CARD_FRAME_SELECTOR)) return null;
+
+  const tag = control.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || control.isContentEditable) return null;
+  if (tag === 'INPUT') {
+    const type = (control as HTMLInputElement).type;
+    if (type !== 'button' && type !== 'reset' && type !== 'submit' && type !== 'color') {
+      return null;
+    }
+  }
+  if (control.getAttribute('role') === 'slider') return null;
+
+  const parentLabel = tag === 'INPUT' ? control.closest<HTMLElement>('label') : null;
+  const rawTip =
+    control.dataset.gpTip?.trim() ||
+    control.dataset.tip?.trim() ||
+    control.getAttribute('title')?.trim() ||
+    control.getAttribute('aria-label')?.trim() ||
+    (frame !== control
+      ? frame.dataset.gpTip?.trim() ||
+        frame.getAttribute('title')?.trim() ||
+        frame.getAttribute('aria-label')?.trim()
+      : '') ||
+    parentLabel?.getAttribute('title')?.trim() ||
+    parentLabel?.getAttribute('aria-label')?.trim() ||
+    '';
+
+  if (!rawTip) return null;
+
+  const visibleText = collectVisibleControlText(frame, win);
+  // Strip pure counts, digits, and punctuation/symbol glyphs (e.g. "+", "×", "3").
+  const lettersOnly = visibleText.replace(/[^\p{L}]/gu, '');
+  if (lettersOnly.length === 0) {
+    return rawTip;
+  }
+  // Single/two-letter formatting glyphs (e.g. "B" -> "Bold", "Aa" -> "Text style")
+  // still benefit from a tooltip when the accessible label explains more.
+  if (lettersOnly.length <= 2 && rawTip.toLowerCase() !== visibleText.toLowerCase() && rawTip.length > visibleText.length + 1) {
+    return rawTip;
+  }
+  return null;
+}
+
+/** Position the floating game-controller tooltip bubble above or below `rect` within the viewport. */
+export function positionGamepadTooltipBubble(
+  gpTip: HTMLElement,
+  label: string | null,
+  rect: DOMRect,
+  offsetX: number,
+  offsetY: number,
+  win: Window,
+): void {
+  if (!label) {
+    gpTip.hidden = true;
+    gpTip.textContent = '';
+    return;
+  }
+  if (gpTip.textContent !== label) gpTip.textContent = label;
+  gpTip.hidden = false;
+  gpTip.style.left = '0px';
+  gpTip.style.top = '0px';
+  const tipRect = gpTip.getBoundingClientRect();
+  const clampedViewportX = Math.max(
+    8,
+    Math.min(rect.left + (rect.width - tipRect.width) / 2, win.innerWidth - tipRect.width - 8),
+  );
+  const aboveY = rect.top - tipRect.height - 12;
+  const belowY = rect.bottom + 12;
+  const chosenViewportY =
+    aboveY >= 8 ? aboveY : Math.min(belowY, Math.max(8, win.innerHeight - tipRect.height - 8));
+  gpTip.dataset.placement = aboveY >= 8 ? 'above' : 'below';
+  gpTip.style.left = `${Math.round(clampedViewportX - offsetX)}px`;
+  gpTip.style.top = `${Math.round(chosenViewportY - offsetY)}px`;
+}
