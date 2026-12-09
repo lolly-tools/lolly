@@ -817,7 +817,7 @@ test('Escape in the mark menu closes it and hands focus back to the trigger', ()
     rows[0]!.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
     assert.equal(dom.window.document.activeElement, rows[1], 'arrows roam the rows');
     dom.window.document.activeElement!.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    assert.equal(f.stageEl.querySelector('.fc-popover'), null, 'Escape closes it');
+    assert.equal(f.stageEl.querySelector('.fc-popover:not(.is-leaving)'), null, 'Escape closes it');
     assert.equal(dom.window.document.activeElement, barMark,
       'with focus on the trigger - a menu removed with focus inside it drops the keyboard on <body>');
   } finally { f.destroy(); }
@@ -1023,7 +1023,7 @@ test('a mark OUTSIDE the stage (the docked HUD) opens its menu in the viewport, 
     dockMark.getBoundingClientRect = () => rect(700, 100, 32, 32);
     dom.window.document.body.appendChild(dockMark);   // not a stage descendant
     f.design.openLollyMenu(dockMark);
-    assert.equal(f.stageEl.querySelector('.fc-popover'), null, 'not in the stage');
+    assert.equal(f.stageEl.querySelector('.fc-popover:not(.is-leaving)'), null, 'not in the stage');
     const pop = dom.window.document.body.querySelector<HTMLElement>(':scope > .fc-popover')!;
     assert.ok(pop, 'on the body');
     assert.ok(pop.classList.contains('fc-popover--viewport'), 'flagged for the fixed, above-dock placement');
@@ -1118,13 +1118,13 @@ test('in the phone layout a menu opened from a control INSIDE the stage goes ove
     bar.appendChild(more);
     f.stageEl.appendChild(bar);
     f.design.openLollyMenu(more);
-    assert.equal(f.stageEl.querySelector('.fc-popover'), null, 'not in the stage');
+    assert.equal(f.stageEl.querySelector('.fc-popover:not(.is-leaving)'), null, 'not in the stage');
     const pop = dom.window.document.body.querySelector<HTMLElement>(':scope > .fc-popover')!;
     assert.ok(pop?.classList.contains('fc-popover--viewport'), 'on the body, flagged for the fixed placement');
     // Its room ends at the bar's top (700), 12 short of it, from the top of the screen.
     assert.equal(pop.style.maxHeight, `${700 - 12}px`);
     pop.querySelector<HTMLElement>('.fc-pop-item')!.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-    assert.equal(dom.window.document.querySelector('.fc-popover'), null, 'Escape closes it on the body too');
+    assert.equal(dom.window.document.querySelector('.fc-popover:not(.is-leaving)'), null, 'Escape closes it on the body too');
     bar.remove();
   } finally { f.destroy(); }
 });
@@ -1243,7 +1243,7 @@ for (const [tool, activeClass] of [['line', 'fc-lining'], ['pen', 'fc-penning'],
       assert.equal(done.hidden, true);
       [...bar.querySelectorAll('button')].find(button => button.textContent === 'Add')!.click();
       compactMenuRow(tool!)!.click();
-      assert.equal(document.querySelector('.fc-popover'), null);
+      assert.equal(document.querySelector('.fc-popover:not(.is-leaving)'), null);
       assert.equal(f.stageEl.classList.contains(activeClass!), true);
       await paint();
       assert.equal(done.hidden, false);
@@ -1273,14 +1273,14 @@ test('compact More shares auto-arrange and grid snap with the rail', () => {
     f.design.openLollyMenu(anchor);
     assert.equal(compactMenuRow('snap-grid')!.getAttribute('aria-checked'), 'false');
     compactMenuRow('auto-arrange')!.click();
-    assert.equal(document.querySelector('.fc-popover'), null);
+    assert.equal(document.querySelector('.fc-popover:not(.is-leaving)'), null);
     assert.equal(f.commits(), 1);
     assert.equal(f.boxes()[0]!.x, 450);
     assert.ok(Number(f.boxes()[1]!.y) > Number(f.boxes()[0]!.y));
     const arranged = structuredClone(f.boxes());
     f.design.openLollyMenu(anchor);
     compactMenuRow('snap-grid')!.click();
-    assert.equal(document.querySelector('.fc-popover'), null);
+    assert.equal(document.querySelector('.fc-popover:not(.is-leaving)'), null);
     assert.equal(snap.getAttribute('aria-pressed'), 'true');
     assert.equal(snap.classList.contains('is-armed'), true);
     f.design.openLollyMenu(anchor);

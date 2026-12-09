@@ -156,12 +156,7 @@ Behind the scenes, the assistant lists the matching tool (`card`), reads its exa
 
 ### Worked example B: Invite a chat assistant into a live document you have open
 
-Use this path when you already have a poster, slide deck or chart open in Lolly and want ChatGPT or a remote MCP assistant to help edit that specific document live:
-
-1. In ChatGPT (or any custom-MCP chat client), connect Lolly's agent connector once at `https://lolly.tools/api/mcp/agents` with authentication set to **None** ([Install Lolly in ChatGPT](/info/build/mcp.html#install-lolly-in-chatgpt)). Installing the connector grants zero account-wide access on its own.
-2. In your open Lolly document, press **Share > Invite an agent**, pick **Can edit** (or **Can read**), give the assistant a display name and press **Copy agent instructions**.
-3. Paste those instructions into the chat and ask for changes: *"Read the four slides in this deck, tighten each headline to six words or fewer and add a summary slide at the end using our slide master."*
-4. Watch the assistant appear in **People** while each slide edit arrives live on your canvas. Invitations expire in ten minutes if unused, and **Disconnect agent** in **People** (or **End agent invitations** in **Share**) cuts access off immediately.
+[Invite the agent from Share](/info/build/open-document-agents.html#invite-an-agent-from-share) and give it edit access. For example, ask it to read four slides, tighten each headline to six words and keep the deck’s existing typography. You can review each edit in the document history.
 
 ### Worked example C: Zero-plugin URL handoff on a locked-down browser or mobile chat
 

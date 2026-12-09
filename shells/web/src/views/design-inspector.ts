@@ -1,4 +1,5 @@
 import { closeButton } from '../lib/close-button.ts';
+import { settleClose } from '../lib/panel-exit.ts';
 import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { segHtml as panelSegHtml, syncSeg, wireSeg } from '../lib/seg.ts';
 import { webSectionRows } from './design-web-section.ts';
@@ -668,6 +669,13 @@ function buildScopeTabs(onScope: (canvas: boolean) => void): HTMLDivElement {
 
 function advancedFoldHtml(inner: string, attrs = ''): string {
   return `<details class="lp-details"${attrs}><summary>${icon('sliders')}<span>${t('Advanced')}</span><i class="lp-caret" aria-hidden="true"></i></summary>${inner}</details>`;
+}
+
+/** What a narration state says in the column, in words rather than as a colour. */
+function narrationWord(st: NarrationStatus): string {
+  if (st === 'current') return t('Narrated from these notes.');
+  if (st === 'stale') return t('The notes changed after this slide was narrated.');
+  return t('Not narrated yet.');
 }
 
 export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorHandle {
@@ -1852,12 +1860,6 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       + doorBtn(st === 'pending' ? t('Narrate this slide') : t('Narrate this slide again'), 'narrate', 'speech');
   }
 
-  /** What a narration state says in the column, in words rather than as a colour. */
-  function narrationWord(st: NarrationStatus): string {
-    if (st === 'current') return t('Narrated from these notes.');
-    if (st === 'stale') return t('The notes changed after this slide was narrated.');
-    return t('Not narrated yet.');
-  }
 
   function guideBody(guide: DesignGuide): string {
     const id = guide.id;
@@ -2543,8 +2545,11 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
   // ── open / close ────────────────────────────────────────────────────────────
 
   function paintOpen(): void {
-    el.classList.toggle('is-closed', !open);
-    el.hidden = !open;
+    // Inside the phone panel the contents stay until the panel has finished shrinking.
+    settleClose(el, open, () => {
+      el.classList.toggle('is-closed', !open);
+      el.hidden = !open;
+    });
     // Always 0. Reported once, and only on a change, so a host that pushes column widths
     // hears "this one reserves nothing" instead of nothing at all.
     if (lastWidth !== 0) { lastWidth = 0; opts.onWidthChange?.(0); }
