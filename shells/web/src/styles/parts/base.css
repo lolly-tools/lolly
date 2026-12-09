@@ -202,10 +202,14 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
 
 /* The outgoing page stays opaque while the incoming browse content appears. */
 html[data-browse-swap]::view-transition { pointer-events: none; }
-html[data-browse-swap]::view-transition-old(root) { animation: none; }
+html[data-browse-swap]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes browse-page-in { from { opacity: 0; } to { opacity: 1; } }
 html[data-browse-swap]::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation-duration: var(--dur-1);
+  animation: browse-page-in var(--dur-1) var(--ease-out) both;
 }
 
 html[data-browse-swap] .gallery-topbar .view-toggle { view-transition-name: browse-tabs; }
