@@ -38,6 +38,32 @@
 
 import { prefersReducedMotion } from './lib/a11y-prefs.ts';
 
+const browseRoutes = new Set(['gallery', 'utilities', 'catalog', 'projects']);
+let nativeSwap: { url: string; transition: ViewTransition } | null = null;
+
+/** Keep WebKit's last painted frame until the next macOS tab has mounted. */
+export function navigateNativeTabs(from: string | null, to: string, mount: () => Promise<void>): Promise<void> {
+  const url = document.URL;
+  if (nativeSwap?.url === url) return nativeSwap.transition.updateCallbackDone;
+  nativeSwap?.transition.skipTransition();
+  const root = document.documentElement;
+  if (root.dataset.nativeViewTabs !== 'mac' || !from || from === to ||
+      !browseRoutes.has(from) || !browseRoutes.has(to) || typeof document.startViewTransition !== 'function') {
+    return mount();
+  }
+  root.dataset.nativeBrowseSwap = '1';
+  const transition = document.startViewTransition(mount);
+  nativeSwap = { url, transition };
+  void transition.ready.catch(() => { /* A newer navigation can skip this snapshot. */ });
+  const finish = () => {
+    if (nativeSwap?.transition !== transition) return;
+    nativeSwap = null;
+    delete root.dataset.nativeBrowseSwap;
+  };
+  void transition.finished.then(finish, finish);
+  return transition.updateCallbackDone;
+}
+
 /** Handle returned by beginViewFade - call commit() once the new view has mounted. */
 export interface ViewFade {
   /** Fade the outgoing snapshot out (or drop it instantly if superseded). Idempotent. */
@@ -286,7 +312,7 @@ export function hasActiveViewFade(): boolean {
  * should run (reduced motion, nothing to snapshot, or no document body).
  */
 export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}): ViewFade | null {
-  if (prefersReducedMotion() || !document.body || !view.firstChild) return null;
+  if (document.documentElement.dataset.nativeBrowseSwap || prefersReducedMotion() || !document.body || !view.firstChild) return null;
 
   // A still-running fade from a previous navigation: drop it now so overlays can't
   // pile up (each is a full-viewport layer - two would double-composite the chrome).

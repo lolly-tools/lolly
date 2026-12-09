@@ -68,6 +68,8 @@ export interface NativeTopActionItem {
   badge?: string;
   dot?: boolean;
   expanded?: boolean;
+  /** An open menu covers this button. The iOS bar keeps its place in the layout and draws nothing. */
+  hidden?: boolean;
   slot: NativeViewTabSlot;
 }
 
@@ -466,7 +468,7 @@ function readDesignMobileTabs(doc: Document): {
   };
 
   const openBottomSheet = doc.querySelector<HTMLElement>(
-    '.fc-popover--bottom-sheet[data-design-sheet]',
+    '.fc-popover--bottom-sheet:not(.is-leaving)[data-design-sheet]',
   )?.dataset.designSheet;
   const inspectPressed =
     actionsEl.querySelector<HTMLElement>('[data-design-tab="design_inspect"]')?.getAttribute('aria-pressed') === 'true';
@@ -604,7 +606,24 @@ function readTopActions(
     }
 
     const slot = toSlot(el.getBoundingClientRect());
-    if (!slot || isSlotOccluded(doc, slot, win)) continue;
+    if (!slot) continue;
+    if (isSlotOccluded(doc, slot, win)) {
+      // On iOS the tab bar sizes itself from the space the action buttons leave.
+      // A button an open menu covers still takes that space, so the bar does not
+      // widen and change shape while the menu is open.
+      if (platform === 'ios') {
+        actions.push({
+          key,
+          label:
+            el.getAttribute('aria-label')?.trim() ||
+            el.getAttribute('title')?.trim() ||
+            t(key[0]!.toUpperCase() + key.slice(1)),
+          hidden: true,
+          slot,
+        });
+      }
+      continue;
+    }
 
     const label =
       el.getAttribute('aria-label')?.trim() ||
@@ -954,6 +973,7 @@ export function initNativeViewTabs(): () => void {
 
   const flush = (): void => {
     rafPending = false;
+    if (document.documentElement.dataset.nativeBrowseSwap) return;
     const computed = computeNativeViewTabsState(document, window);
     if (!computed) return;
     syncInertControls(
@@ -1030,6 +1050,7 @@ export function initNativeViewTabs(): () => void {
         'aria-modal',
         'placeholder',
         'data-design-layout',
+        'data-native-browse-swap',
       ],
     });
   }

@@ -33,6 +33,7 @@ import { physicalTextAnchor } from '@lolly-tools/node-shell/text-svg';
 import { firstStrongDirection, hasRtlText, type TextRunDirection } from '@lolly-tools/node-shell/text-bidi';
 import { nodeFillChain } from '@lolly-tools/node-shell/fallback-fonts-node';
 import type { FillUse } from '@lolly-tools/node-shell/fallback-fonts';
+import { isGenericFontFamily } from '@lolly-tools/node-shell/missing-fonts';
 
 /** Presentation properties inherited down the SVG tree that this walk reads. */
 const INHERITED = ['font-family', 'font-weight', 'font-style', 'font-size', 'letter-spacing', 'text-anchor', 'fill', 'direction'] as const;
@@ -49,8 +50,9 @@ const DROP_ON_PATH = new Set([
 export interface OutlineResult {
   /** Runs converted to `<path>`. */
   outlined: number;
-  /** Runs left as live `<text>`, with the reason, in document order. */
-  fallbacks: Array<{ text: string; reason: string }>;
+  /** Runs left as live `<text>`, with the reason, in document order. `family` is set when
+   *  the run's first family is a named family with no font file here. */
+  fallbacks: Array<{ text: string; reason: string; family?: string }>;
   /** Fallback fonts that drew characters the run's own fonts lack, one entry per use. */
   filled: FillUse[];
 }
@@ -138,6 +140,53 @@ export function unplaceableReason(el: Element): string | null {
 }
 
 /**
+ * The face a run draws in. Cascade order, exactly as a browser picks a face: the first
+ * family that resolves to a real sfnt wins. A generic keyword (sans-serif) is left to the
+ * last-resort platform face rather than looked up as a family name.
+ */
+async function firstFont(text: NonNullable<HostV1['text']>, families: string[], weight: number, italic: boolean): Promise<{ font: { url: string; variations?: string[] } | null; named: string[]; at: number }> {
+  let font: { url: string; variations?: string[] } | null = null;
+  const named = families.filter((family) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family));
+  let at = 0;
+  for (; at < named.length; at++) {
+    font = (await text.fontUrl?.(named[at]!, { weight, italic })) ?? null;
+    if (font) break;
+  }
+  return { font, named, at };
+}
+
+/**
+ * Record in `textReport` the face each `<text>` run in `svg` would draw in, without
+ * drawing anything: the font check (plan 399) for a picture the browser tier draws, which
+ * sends no text report back. The faces are found exactly as `outlineSvgText` finds them.
+ * Characters a face lacks are not looked at, so a fallback font for a script is never
+ * reported here, and neither is a run the browser would draw in another way.
+ */
+export async function probeSvgFonts(
+  svg: Element,
+  host: HostV1,
+  opts: { textReport: TextReportBuilder; getComputedStyle?: ((e: Element) => CSSStyleDeclaration | null) | null },
+): Promise<void> {
+  const text = host.text;
+  if (!text?.fontUrl) return;
+  const getComputed = opts.getComputedStyle ?? null;
+  for (const el of Array.from(svg.querySelectorAll('text'))) {
+    if (!(el.textContent ?? '').trim()) continue;
+    const asked = prop(el, 'font-family', getComputed) ?? '';
+    const families = familyStack(asked);
+    const weight = numericWeight(prop(el, 'font-weight', getComputed));
+    const italic = /italic|oblique/i.test(prop(el, 'font-style', getComputed) ?? '');
+    const { font, named, at } = await firstFont(text, families, weight, italic);
+    if (font) {
+      const standIn = fontStandInOf(font);
+      recordTextEmission(opts.textReport, asked, 'outlined', { face: { family: named[at]! }, ...(standIn ? { standIn } : {}) });
+    } else if (families[0] && !isGenericFontFamily(families[0])) {
+      recordTextEmission(opts.textReport, asked, 'live', { reportWhy: 'no-file' });
+    }
+  }
+}
+
+/**
  * Replace every `<text>` in `svg` with outlined `<path>` glyphs, IN PLACE.
  *
  * In place, not on a clone, because the caller (the bridge's svg branch) already
@@ -178,22 +227,21 @@ export async function outlineSvgText(
     const weight = numericWeight(prop(el, 'font-weight', getComputed));
     const italic = /italic|oblique/i.test(prop(el, 'font-style', getComputed) ?? '');
 
-    // Cascade order, exactly as a browser picks a face: the first family that resolves
-    // to a real sfnt wins. A generic keyword (sans-serif) is left to the last-resort
-    // platform face below rather than looked up as a family name.
-    let font: { url: string; variations?: string[] } | null = null;
-    const named = families.filter((family) => !/^(sans-serif|serif|monospace|cursive|fantasy|system-ui)$/i.test(family));
-    let at = 0;
-    for (; at < named.length; at++) {
-      font = (await text.fontUrl?.(named[at]!, { weight, italic })) ?? null;
-      if (font) break;
-    }
+    const { font, named, at } = await firstFont(text, families, weight, italic);
     // NO substitute face. Outlining a run in whatever font happens to be on disk would
     // bake a design nobody chose into a file that then looks authoritative; keeping the
     // live <text> preserves the author's intent for every recipient who does have the
     // font, and the warning tells the exporter which ones those are.
+    // A run whose first family is a named one records that family as having no file,
+    // as the web walker records the same run, so the missing-font rule
+    // (node-shell missing-fonts.ts) reads one report on every tier. A generic stack
+    // asks for no particular face and records nothing more.
     if (!font) {
-      kept(); result.fallbacks.push({ text: raw, reason: `no font file for "${families.join(', ') || 'the inherited family'}"` });
+      const first = families[0];
+      const missing = first && !isGenericFontFamily(first) ? first : undefined;
+      if (missing) recordTextEmission(opts.textReport, asked, 'live', { reportWhy: 'no-file' });
+      else kept();
+      result.fallbacks.push({ text: raw, reason: `no font file for "${families.join(', ') || 'the inherited family'}"`, ...(missing ? { family: missing } : {}) });
       continue;
     }
 

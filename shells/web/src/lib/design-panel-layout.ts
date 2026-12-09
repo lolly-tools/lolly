@@ -81,5 +81,11 @@ export function panelStageHeight(stage: HTMLElement): number {
 }
 
 export function compactActionsHeight(): number {
-  return document.querySelector('.design-compact-actions')?.getBoundingClientRect().height || 60;
+  const bar = document.querySelector<HTMLElement>('.design-compact-actions');
+  const height = bar?.getBoundingClientRect().height;
+  if (!bar || !height) return 60;
+  const style = getComputedStyle(bar);
+  const bottom = parseFloat(style.bottom) || 0;
+  const viewportInset = parseFloat(style.getPropertyValue('--design-viewport-inset')) || 0;
+  return height + Math.max(0, bottom - viewportInset);
 }
