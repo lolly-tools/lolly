@@ -36,11 +36,12 @@ export interface GridNav {
   refresh(opts?: { restoreFocus?: boolean }): void;
   destroy(): void;
   focusActive(opts?: { edit?: boolean }): void;
-  editCell(td: HTMLElement): boolean;
+  editCell(td: HTMLElement, openPicker?: boolean): boolean;
   getActive(): { rowUid: string | null | undefined; colKey: string | null | undefined };
 }
 
 export interface GridNavOptions {
+  onPreviewRow?: (rowUid: string) => void;
   /** Move the focused row up (-1) or down (+1) - the keyboard equivalent of the
    *  grip-drag reorder. The owner reorders its state and re-renders; refresh() then
    *  restores focus to the moved row (tracked by rowUid), so focus follows it. */
@@ -219,6 +220,12 @@ export function createGridNav(container: HTMLElement, opts: GridNavOptions = {})
     if (!td || !container.contains(td)) return;
     const editing = target !== td;
 
+    if (!editing && e.altKey && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && td.dataset.row && opts.onPreviewRow) {
+      e.preventDefault();
+      opts.onPreviewRow(td.dataset.row);
+      return;
+    }
+
     if (editing) {
       // Up/Down jump to the same input one row away, staying in edit mode - but
       // leave textareas alone so the caret can move between their lines.
@@ -348,7 +355,7 @@ export function createGridNav(container: HTMLElement, opts: GridNavOptions = {})
     refresh,
     destroy,
     focusActive,
-    editCell: (td: HTMLElement) => beginEdit(td),
+    editCell: (td: HTMLElement, openPicker = true) => beginEdit(td, { openPicker }),
     getActive: () => ({ ...active }),
   };
 }

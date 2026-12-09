@@ -17,8 +17,6 @@
   "frame::name": "Cornice",
   "signature::name": "Firma",
   "signature::description": "Firma con un dito, una stilo o il mouse e ottieni una firma pulita su trasparenza - SVG o PNG, senza scanner, senza fotografare un pezzo di carta.",
-  "spatial-photo::name": "Foto spaziale",
-  "spatial-photo::description": "Carica una foto e muovi una telecamera al suo interno: la profondità viene letta sul tuo dispositivo, così un'immagine piatta diventa una scena con parallasse reale, atmosfera e messa a fuoco.",
   "stationery::name": "Cancelleria",
   "synth::name": "Synth",
   "icon::description": "Creatore di favicon e icone per app - un file .ico multi-dimensione, PNG e SVG, oppure l'intero kit dell'app in un unico zip.",

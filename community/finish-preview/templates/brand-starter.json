@@ -6,13 +6,13 @@
   "values": {
     "image": {
       "source": "remote",
-      "id": "https://lolly.tools/tool/wordmark.png?text=Foil&weight=700&color=%23000000",
+      "id": "https://lolly.tools/tool/wordmark.svg?text=Foil&weight=700&size=240&color=%23ffffff",
       "_unresolved": true
     },
     "finish": "foil-gold",
-    "maskSource": "dark",
+    "maskSource": "light",
     "threshold": 50,
-    "bgColor": "transparent"
+    "bgColor": "{color.semantic.primary}"
   },
   "galleryCover": true
 }

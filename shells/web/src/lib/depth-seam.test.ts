@@ -10,7 +10,7 @@
  *   - no window (a worker, an SSR pass) means no seam at all;
  *   - the LAZY half: importing this module must not pull the driver in, and a
  *     driver that cannot load resolves null rather than rejecting - the contract
- *     the spatial-photo tool's flat-photo fallback relies on.
+ *     a flat-photo fallback relies on.
  *
  * Run: node --test shells/web/src/lib/depth-seam.test.ts
  */

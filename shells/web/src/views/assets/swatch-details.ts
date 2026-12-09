@@ -32,6 +32,7 @@ import { icon } from '../../lib/icons.ts';
 import { metaRow, type MetaKey } from '../../lib/meta-rows.ts';
 import { segHtml } from '../../lib/seg.ts';
 import { playSfx } from '../../lib/sfx.ts';
+import { followSplitPane, inspectorPaneWanted } from '../../lib/split-inspector.ts';
 import { replaceRouteUrl } from '../../lib/url-state.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { cmykText, paletteInDisplayOrder, swatchFacts, swatchFill as fill } from '../../lib/swatches.ts';
@@ -300,9 +301,11 @@ export function openSwatch(cat: CatCtx, index: number): void {
   try { cat.sections.closeDetails(); } finally { cat.detailsOpening = false; }
   const nav = { prev: index > 0, next: index < list.length - 1 };
   let disposeDock: (() => void) | undefined;
+  let stopPane: (() => void) | undefined;
   let resize: ResizeObserver | null = null;
   const modal = mountModal(sheetHtml(cat, f, nav), {
     className: 'cat-details cat-swatch-details',
+    modal: !inspectorPaneWanted(),
     backStack: !cat.preview,
     animateEntrance: !wasOpen,
     ariaLabel: entry.label,
@@ -310,6 +313,7 @@ export function openSwatch(cat: CatCtx, index: number): void {
     // Escape closes an open format menu first, then the sheet.
     onEscape: () => { if (cat.actionsPopover?.isOpen()) cat.actionsPopover.close(true); else modal.close(); },
     onClose: () => {
+      stopPane?.();
       cat.actionsPopover?.close();
       disposeDock?.();
       resize?.disconnect();
@@ -320,6 +324,7 @@ export function openSwatch(cat: CatCtx, index: number): void {
   });
   const dlg = modal.el;
   if (wasOpen) dlg.dataset.paging = 'swap';
+  stopPane = followSplitPane(modal, { id: 'assets' });
   disposeDock = mountAssetInspectorDock(dlg);
   cat.detailsDialog = dlg;
   cat.detailsModal = modal;

@@ -49,6 +49,8 @@ import {
   CARD_MENU_BUTTON_SELECTOR,
   decodeHatSwitchAxis,
   isNintendoGamepadLayout,
+  positionGamepadTooltipBubble,
+  resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
   triggerQuickSelect,
@@ -67,6 +69,7 @@ import {
 export {
   decodeHatSwitchAxis,
   isNintendoGamepadLayout,
+  resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
   triggerQuickSelect,
@@ -719,6 +722,31 @@ export function initGamepadFocus(): void {
   hud.hidden = true;
   document.body.appendChild(hud);
 
+  const gpTip = document.createElement('div');
+  gpTip.className = 'lolly-tooltip lolly-gamepad-tip';
+  gpTip.setAttribute('role', 'tooltip');
+  gpTip.hidden = true;
+  document.body.appendChild(gpTip);
+
+  const hideGamepadTip = (): void => {
+    gpTip.hidden = true;
+    gpTip.textContent = '';
+  };
+
+  const syncGamepadTip = (
+    active: HTMLElement,
+    frame: HTMLElement,
+    rect: DOMRect,
+    offsetX: number,
+    offsetY: number,
+  ): void => {
+    const gamepadOn = modality === 'gamepad' || document.documentElement.dataset.gamepadActive === '1';
+    const label = !gamepadOn || osk.isOpen() || lockedControl === active
+      ? null
+      : resolveGamepadIconButtonTip(active, frame, window);
+    positionGamepadTooltipBubble(gpTip, label, rect, offsetX, offsetY, window);
+  };
+
   const osk = createGamepadOsk({
     doc: document,
     onEdit: () => scheduleReticleSync(true),
@@ -731,7 +759,7 @@ export function initGamepadFocus(): void {
   });
 
   const syncTopLayerHost = (): HTMLElement => {
-    const host = adoptOverlaysIntoTopLayer(document, [reticle, hud]);
+    const host = adoptOverlaysIntoTopLayer(document, [reticle, hud, gpTip]);
     osk.setHost(host);
     return host;
   };
@@ -824,6 +852,7 @@ export function initGamepadFocus(): void {
     reticle.classList.remove('is-visible', 'is-pressed', 'is-locked');
     reticle.classList.add('is-instant');
     delete document.documentElement.dataset.focusReticle;
+    hideGamepadTip();
     if (trackedFrame) resizeObserver?.unobserve(trackedFrame);
     trackedControl = null;
     trackedFrame = null;
@@ -951,6 +980,7 @@ export function initGamepadFocus(): void {
     reticle.classList.toggle('is-locked', lockedControl === active || osk.getTarget() === active);
     reticleVisible = true;
     document.documentElement.dataset.focusReticle = 'active';
+    syncGamepadTip(active, frame, rect, offsetX, offsetY);
 
     if (firstShow && !prefersReducedMotion()) {
       requestAnimationFrame(() => reticle.classList.remove('is-instant'));

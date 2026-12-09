@@ -5,6 +5,7 @@
   "description": "An exhibition scene with editable branded panels.",
   "galleryCover": true,
   "values": {
+    "design": "inline",
     "backWall": {
       "source": "remote",
       "id": "https://lolly.tools/tool/gradient.svg?count=2&grain=0",
@@ -12,7 +13,7 @@
     },
     "header": {
       "source": "remote",
-      "id": "https://lolly.tools/tool/wordmark.svg?text=Northwind+Summit&color=%23ffffff",
+      "id": "https://lolly.tools/tool/wordmark.svg?text=Open+Source&color=%23ffffff",
       "_unresolved": true
     },
     "counter": {

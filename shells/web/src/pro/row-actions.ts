@@ -33,6 +33,17 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
   const bar = root.querySelector<HTMLElement>('[data-row-actions]')!;
   const grid = root.querySelector<HTMLElement>('#pro-grid-host')!;
   const q = <E extends HTMLElement>(selector: string): E => root.querySelector<E>(selector)!;
+  const panel = q<HTMLElement>('[data-selected-actions]');
+  const rowMenu = q<HTMLButtonElement>('.pro-row-menu');
+  const narrow = window.matchMedia('(max-width: 720px)');
+  const syncRowMenu = () => { panel.popover = narrow.matches ? 'auto' : null; };
+  syncRowMenu();
+  narrow.addEventListener('change', syncRowMenu);
+  const closeRowMenu = () => { if (panel.matches(':popover-open')) panel.hidePopover(); };
+  panel.addEventListener('click', event => {
+    if (event.target instanceof HTMLElement && event.target.closest('button')) queueMicrotask(closeRowMenu);
+  });
+  panel.addEventListener('change', () => queueMicrotask(closeRowMenu));
   const scope = (): R[] => selection.scope(state.rows);
   const currentPageSize = (): number => actions.getPageSize?.() ?? BATCH_PAGE_SIZE;
   const visible = (): { rows: R[]; sourceIndices: number[]; totalMatched: number; page: number; pages: number; start: number } => {
@@ -82,6 +93,9 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     const current = visible();
     const count = q<HTMLElement>('[data-selection-count]');
     count.textContent = n ? tnRaw('{n} selected', '{n} selected', { n }) : t('Select rows to work on a group');
+    rowMenu.querySelector('span')!.textContent = count.textContent;
+    rowMenu.setAttribute('aria-label', tRaw('Actions for {n} selected rows', { n }));
+    if (!n) closeRowMenu();
     bar.classList.toggle('has-selection', n > 0);
     bar.classList.toggle('has-undo', removed.length > 0);
     q<HTMLElement>('[data-selected-actions]').hidden = !n;
@@ -103,6 +117,7 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     const fillEmpty = grid.querySelector<HTMLButtonElement>('[data-fill-last]');
     if (fillEmpty) {
       fillEmpty.disabled = state.running || !state.rows.some(row => row.toolId) || !scope().some(row => !row.toolId);
+      fillEmpty.hidden = fillEmpty.disabled;
       fillEmpty.title = n ? t('Copy the last template row into selected empty rows') : t('Copy the last template row into all empty rows');
     }
     const checkAll = grid.querySelector<HTMLInputElement>('[data-select-page]');
@@ -126,7 +141,7 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     const bulkFmtSel = root.querySelector<HTMLSelectElement>('[data-bulk-format]');
     if (bulkFmtSel) bulkFmtSel.disabled = state.running;
     q<HTMLElement>('#pro-toolbar-group').inert = state.running;
-    for (const selector of ['[data-toolbar-add]', '[data-toolbar-add-many]', '[data-import-csv]', '#pro-sessions', '#pro-common-inputs']) {
+    for (const selector of ['[data-add-blank]', '[data-toolbar-add]', '[data-toolbar-add-many]', '[data-import-csv]', '#pro-sessions', '#pro-common-inputs']) {
       const btn = root.querySelector<HTMLButtonElement>(selector);
       if (btn) btn.disabled = state.running;
     }
@@ -244,6 +259,6 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
   edit.addEventListener('change', onEdit);
   bulkFmt?.addEventListener('change', onBulkFmtChange);
   return { selection, scope, visible, reveal, sync, reset, remove,
-    destroy() { active = false; root.removeEventListener('click', click); grid.removeEventListener('keydown', keydown, true); edit.removeEventListener('change', onEdit); bulkFmt?.removeEventListener('change', onBulkFmtChange); },
+    destroy() { active = false; narrow.removeEventListener('change', syncRowMenu); root.removeEventListener('click', click); grid.removeEventListener('keydown', keydown, true); edit.removeEventListener('change', onEdit); bulkFmt?.removeEventListener('change', onBulkFmtChange); },
   };
 }

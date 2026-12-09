@@ -57,7 +57,7 @@ import {
 // Output-dimension units the batch can target. px is the design canvas; the
 // rest are physical and convert per format at export time (engine/src/units.js).
 const UNIT_OPTIONS = ['px', 'mm', 'cm', 'in', 'pt'];
-import { deriveColumns, cellInput, bulkTargets, rowInputs, SOCIAL_SCHEDULE_KEY_SET } from './model.ts';
+import { deriveColumns, cellInput, isCellEditable, missingRowField, bulkTargets, rowInputs, SOCIAL_SCHEDULE_KEY_SET } from './model.ts';
 import { documentTemplate, fieldTemplates, rowRenderValues } from './design-fields.ts';
 import { renderGridHtml, bodyRow } from './grid.ts';
 import { createGridNav } from './grid-nav.ts';
@@ -84,6 +84,7 @@ import { startBatchExport, isBatchRunActive } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
 import { mountBatchTokenSection } from './token-links.ts';
 import { rowPreviewRoute } from './row-preview.ts';
+import { openRowPreview } from './row-preview-dialog.ts';
 import { printSheetCellUrl } from '../lib/print-sheet-cell.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -356,6 +357,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
 
   // Spreadsheet keyboard navigation (roving focus + focused/editing states).
   const nav = createGridNav(gridHost, {
+    onPreviewRow: openPreview,
     // Alt+↑/↓ reorders the focused row - the keyboard peer of the grip-drag. state
     // is authoritative (dirty is computed from it); renderGrid() re-renders and
     // nav.refresh({restoreFocus}) re-focuses the row by uid, so focus rides along.
@@ -399,6 +401,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     if (r) {
       recordHistory();
       writeControlValue(r, id.slice(sep + 1), value);
+      refreshCommittedFields();
     }
   };
 
@@ -423,14 +426,16 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const rowActions = mountRowActions(viewEl, state, {
     changed: () => { columns = renderGrid(); },
     newUid: () => newRow().uid,
-    selected: () => cellSelection.clear(),
+    selected: () => {
+      cellSelection.clear();
+      if (filterBar.getMode() === 'selected') columns = renderGrid();
+      else syncFilterSummary(getFilteredEntries());
+    },
     edit: (anchor, key, blocks) => { if (blocks) void bulkEditBlocks(key); else void openBulkPopover(anchor, key); },
     beforeMutate: recordHistory,
     getPageSize: () => filterBar.getPageSize(),
-    getFilteredRows: () => {
-      const view = getFilteredEntries();
-      return view.isFiltered ? view.matched : undefined;
-    },
+    getFilteredRows: () => filterBar.getMode() === 'all' && !filterBar.getQuery().trim()
+      ? undefined : getFilteredEntries().matched,
     onBulkTemplate: (anchor) => {
       templatePicker.openForBulk(anchor, async (toolName) => {
         const targets = [...rowActions.selection.ids];
@@ -533,14 +538,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // Wire the shared SUSE colour picker for any colour cells (id is "row~col").
     wireColorField(gridHost, { onChange: colorOnChange });
     rowActions.sync();
-    filterBar.sync({
-      hasActiveRows: state.rows.some(r => Boolean(r.toolId)),
-      totalRows: state.rows.length,
-      matchedRows: filterView.matched.length,
-      selectedCount: filterView.selectedCount,
-      attentionCount: filterView.attentionCount,
-      isFiltered: filterView.isFiltered,
-    });
+    syncFilterSummary(filterView);
     batchFormatPicker.refresh();
     cellSelection.refresh();
     nav.refresh({ restoreFocus: hadFocus });
@@ -553,6 +551,27 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     syncPrintButton();       // rows (and their formats) decide whether print applies
     gridHost.inert = state.running;
     return visible;
+  }
+
+  function syncFilterSummary(filterView: FilteredBatchView<GridRow>) {
+    filterBar.sync({
+      hasActiveRows: state.rows.some(r => Boolean(r.toolId)),
+      totalRows: state.rows.length,
+      matchedRows: filterView.matched.length,
+      selectedCount: filterView.selectedCount,
+      attentionCount: filterView.attentionCount,
+      isFiltered: filterView.isFiltered,
+    });
+  }
+
+  function refreshCommittedFields() {
+    const filterView = getFilteredEntries();
+    if (filterView.isFiltered) {
+      requestAnimationFrame(() => { if (gridHost.isConnected) columns = renderGrid(); });
+    } else {
+      syncFilterSummary(filterView);
+      factoryLenses?.refresh();
+    }
   }
 
   // Swap a single row's <tr> in place. A per-row format/unit change touches only
@@ -671,8 +690,20 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   // ── Template search popover ───────────────────────────────────────────────
   const templatePicker = createTemplatePickerController({
     tools,
-    gridHost,
-    selectRowTemplate: (uid, name) => selectTemplate(uid, name),
+    async selectRowTemplate(uid, name) {
+      await selectTemplate(uid, name);
+      const row = rowByUid(uid);
+      if (!row) return;
+      const fields = deriveColumns([row]).filter(c => c.type === 'blocks' || isCellEditable(c, row, ctx));
+      const required = fields.find(c => missingRowField(row, c.members.get(row.toolId)!));
+      if (required && state.collapsed.delete(required.key)) columns = renderGrid();
+      const key = required?.key ?? fields.find(c => !state.collapsed.has(c.key))?.key ?? '__filename';
+      const cell = gridHost.querySelector<HTMLElement>(`td[data-row="${CSS.escape(uid)}"][data-col="${CSS.escape(key)}"]`);
+      if (cell) {
+        cell.scrollIntoView({ block: 'nearest', inline: 'center' });
+        nav.editCell(cell, false);
+      }
+    },
     closeOtherPopovers: () => { closeBulkPopover(); closeSessions(); closePrintPopover(); closeBlocksPanel(); },
     // Reviewed escaped template-picker markup from template-picker.ts.
     setPopoverHtml: (target, html) => { target.innerHTML = html; },
@@ -704,7 +735,10 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       return;
     }
     const cell = t.closest?.('[data-cell]') as HTMLElement | null;
-    if (cell) commitCell(cell.dataset.row, cell.dataset.col, t);
+    if (cell) {
+      commitCell(cell.dataset.row, cell.dataset.col, t);
+      refreshCommittedFields();
+    }
   });
 
   gridHost.addEventListener('input', (e) => {
@@ -793,10 +827,6 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const restore = (e.target as HTMLElement).closest<HTMLElement>('[data-restore-col]');
     if (restore) { state.collapsed.delete(restore.dataset.restoreCol!); columns = renderGrid(); return; }
 
-    // Add rows from the bottom bar (anchored where you'd use them).
-    const addBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-add-rows]');
-    if (addBtn) { addRows(+addBtn.dataset.addRows! || 1); return; }
-
     // "Fill last": propagate the last template-filled row into every empty row.
     const fillLast = (e.target as HTMLElement).closest('[data-fill-last]');
     if (fillLast) { fillEmptyFromLast(); return; }
@@ -817,7 +847,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
 
   function commitCell(uid: string | undefined, key: string | undefined, el: HTMLElement) {
     const row = rowByUid(uid);
-    const col = colByKey(key);
+    const col = columns.find(c => c.key === key);
     if (!row || !col) return;
     const input = cellInput(col, row);
     if (!input) return;
@@ -830,7 +860,16 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // A value typed over a token link is a custom value that records the link (grid.ts marks linked cells).
     writeControlValue(row, key!, readControlValue(el, input));
     const td = el.closest('td');
+    syncRequiredHint(el, missingRowField(row, input));
     if (td?.classList.contains('pro-cell--linked')) { td.classList.remove('pro-cell--linked'); td.removeAttribute('title'); el.setAttribute('aria-label', col.label); }
+  }
+
+  function syncRequiredHint(control: HTMLElement, missing: boolean) {
+    const hint = control.closest('td')?.querySelector<HTMLElement>('.pro-required-note');
+    if (hint) {
+      hint.hidden = !missing;
+      control.setAttribute('aria-invalid', String(missing));
+    }
   }
 
   async function pickAssetForCell(uid: string, key: string) {
@@ -890,6 +929,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       // Live preview of THIS row as the blocks change (skipped for render-only tools).
       renderPreview: row.toolId ? (records: any) => renderBlocksPreview(row, key, records) : undefined,
     });
+    refreshCommittedFields();
     // The panel held focus; put it back on the cell.
     gridHost.querySelector<HTMLElement>(`td[data-row="${uid}"][data-col="${key.replace(/["\\]/g, '\\$&')}"]`)?.focus();
   }
@@ -898,6 +938,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const td = gridHost.querySelector(`td[data-row="${uid}"][data-col="${key.replace(/["\\]/g, '\\$&')}"]`);
     const btn = td?.querySelector<HTMLElement>('.pro-blocks-trigger');
     if (!btn) return;
+    const row = rowByUid(uid);
+    if (row) syncRequiredHint(btn, missingRowField(row, input));
     const n = Array.isArray(arr) ? arr.length : 0;
     const firstField = (input.fields ?? [])[0]?.id;
     const preview = n && firstField
@@ -1264,9 +1306,6 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const n = parseInt((e.target as HTMLInputElement).value, 10);
     if (n > 0) state.dpi = n; // the default; rows without a per-row DPI inherit it
   });
-  // + Row / +10 live in the bottom bar (re-rendered with the grid), so they're
-  // wired by delegation in the gridHost click handler via [data-add-rows].
-
   function addRows(n: number, inheritLast = false): GridRow[] {
     if (state.running) return [];
     recordHistory();
@@ -1373,6 +1412,19 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   // CSV actions are also available in Sessions. The stable file input survives
   // the dialog closing; import offers append or replace after parsing succeeds.
   const fileInput = viewEl.querySelector<HTMLInputElement>('#pro-csv-file')!;
+  viewEl.querySelector('[data-add-blank]')!.addEventListener('click', () => addRows(10));
+  const moreActions = viewEl.querySelector<HTMLElement>('#pro-more-actions')!;
+  for (const panel of [moreActions, viewEl.querySelector<HTMLElement>('[data-selected-actions]')!]) {
+    panel.addEventListener('beforetoggle', event => {
+      if ((event as ToggleEvent).newState !== 'open') return;
+      const anchor = viewEl.querySelector(`[popovertarget="${panel.id}"]`)!.getBoundingClientRect();
+      panel.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - 210))}px`;
+      panel.style.top = `${anchor.bottom + 4}px`;
+    });
+  }
+  moreActions.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('button') && !event.target.closest('[data-pro-zoom]')) moreActions.hidePopover();
+  });
   viewEl.querySelector('[data-toolbar-add]')!.addEventListener('click', addRowAndPick);
   viewEl.querySelector('[data-toolbar-add-many]')?.addEventListener('click', (e) => {
     const count = Number((e.currentTarget as HTMLElement).dataset.toolbarAddMany) || 10;
@@ -1405,21 +1457,14 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   });
 
   // ── Preview, CSV, paste ─────────────────────────────────────────────────────
-  async function openPreview(uid: string) {
+  let closePreview: (() => void) | undefined;
+  function openPreview(uid: string) {
     const row = rowByUid(uid);
-    if (!row?.toolId) return;
-    let tool: any;
-    try { tool = await getTool(row.toolId, row.artifactDigest); } catch { return; }
-    // The row's values, format, theme choices and export size as a tool view route
-    // (row-preview.ts), so the preview matches what the row renders.
-    const url = `${location.origin}${location.pathname}${rowPreviewRoute({ ...row, values: rowRenderValues(row) }, tool.manifest, { format: state.format, unit: state.unit })}`;
-
-    // Open a real popup window (sized) rather than a tab, reused per row by name.
-    const w = Math.min(1280, screen.availWidth - 40);
-    const h = Math.min(900, screen.availHeight - 40);
-    const left = Math.max(0, ((screen as any).availLeft ?? 0) + (screen.availWidth - w) / 2);
-    const top = Math.max(0, ((screen as any).availTop ?? 0) + (screen.availHeight - h) / 2);
-    window.open(url, `ct-preview-${uid}`, `popup=yes,width=${Math.round(w)},height=${Math.round(h)},left=${Math.round(left)},top=${Math.round(top)}`);
+    if (!row?.manifest) return;
+    const route = rowPreviewRoute({ ...row, values: rowRenderValues(row) }, row.manifest, state);
+    const title = tRaw('{name}, row {n}', { name: row.manifest.name, n: state.rows.indexOf(row) + 1 });
+    closePreview?.();
+    closePreview = openRowPreview(route, title, () => { closePreview = undefined; });
   }
 
   function exportCsv() {
@@ -1620,7 +1665,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       return row?.toolId ? renderRowBytesForPublish(row, host, state) : null;
     },
   });
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { unwireHelpTips(viewEl); detachShortcuts(); detachHamburger(); filterBar.dispose(); factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomCtl.destroy(); };
+  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { closePreview?.(); unwireHelpTips(viewEl); detachShortcuts(); detachHamburger(); filterBar.dispose(); factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomCtl.destroy(); };
 
   // Deep link, in precedence order:
   //  · a Projects "Edit as sheet" selection (#/pro?s=slot,slot…) → one row per

@@ -167,10 +167,12 @@ export function wireAudioViz(cat: CatCtx, dlg: HTMLElement, ref: AssetRef, meter
     }
 
     open = on;
+    stage.classList.toggle('is-viz-open', on);
+    if (!on) stage.classList.remove('is-immersive');
     vizEl.hidden = !on;
     bar.hidden = !on;
     toggle.setAttribute('aria-pressed', String(on));
-    toggle.textContent = on ? t('Analyser') : t('Visualiser');
+    toggle.textContent = on ? t('Wave') : t('Cover');
     const meter = meterElOf(cat, dlg);
     if (meter) meter.hidden = on;
     if (!on) { cycle.stop(); handle?.destroy(); handle = null; return; }
@@ -291,12 +293,14 @@ export function wireAudioViz(cat: CatCtx, dlg: HTMLElement, ref: AssetRef, meter
 
   const flip = (): void => { void show(!open); };
   toggle.addEventListener('click', flip);
-  meterElOf(cat, dlg)?.addEventListener('click', flip);
-  meterElOf(cat, dlg)?.addEventListener('keydown', (e) => {
-    const k = (e as KeyboardEvent).key;
-    if (k === 'Enter' || k === ' ') { e.preventDefault(); flip(); }
-  });
-  vizEl.addEventListener('click', flip);
+  const audioNode = audioElOf(cat, dlg);
+  const syncPlaying = (): void => {
+    stage.classList.toggle('is-playing', Boolean(audioNode && !audioNode.paused && !audioNode.ended));
+  };
+  audioNode?.addEventListener('play', syncPlaying);
+  audioNode?.addEventListener('playing', syncPlaying);
+  audioNode?.addEventListener('pause', syncPlaying);
+  audioNode?.addEventListener('ended', syncPlaying);
 
   dlg.querySelector('[data-viz-prev]')?.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
   dlg.querySelector('[data-viz-next]')?.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
@@ -369,6 +373,11 @@ export function wireAudioViz(cat: CatCtx, dlg: HTMLElement, ref: AssetRef, meter
     stage.classList.toggle('is-immersive');
     // Re-mount at the new size: the buffer dimensions are fixed at mount, so a resized
     // surface keeps rendering at the old resolution in a corner otherwise.
+    void mountLive();
+  });
+  dlg.querySelector('[data-viz-exit]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    stage.classList.remove('is-immersive');
     void mountLive();
   });
 

@@ -520,6 +520,20 @@ test('renderAudioExport: a trimmed excerpt is a real encode of exactly that wind
   assert.deepEqual(back.channels[1], src.channels[1]!.slice(RATE, 2 * RATE));
 });
 
+test('WAV edits keep the source clock and sample format unless conversion is requested', async () => {
+  const src = tone(960, 96000);
+  const original = await encodeWav(src, { sampleFormat: 'float32' }).arrayBuffer();
+  const request = { audio: { url: 'blob:x', start: 0.005 }, fetchBytes: async () => original };
+  const edited = await renderAudioExport('wav', request);
+  const data = await bytesOf(edited);
+  assert.equal(new DataView(data.buffer, data.byteOffset).getUint16(20, true), 3);
+  const result = parseWav(data);
+  assert.equal(result.sampleRate, 96000);
+  assert.deepEqual(result.channels[0], src.channels[0]!.subarray(480));
+  const converted = await renderAudioExport('wav', { ...request, audio: { url: 'blob:x' }, sampleFormat: 'int16' });
+  assert.equal(new DataView(await converted.arrayBuffer()).getUint16(20, true), 1);
+});
+
 test('renderAudioExport: a whole source in a DIFFERENT format is re-encoded, not passed through', async () => {
   const src = tone(2000);
   const mp3ish = new Uint8Array([0xff, 0xfb, 0x90, 0, 0, 0, 0, 0, 0, 0, 0, 0]);

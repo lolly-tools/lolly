@@ -30,10 +30,10 @@ import { createCliBridge } from '../shells/cli/src/bridge.ts';
 
 const suse = PACKS.find(p => p.name === 'suse')!;
 
-test('census: the community pack holds 58 document, 3 side-file, 13 file-utility and 3 recording tools', () => {
+test('census: the community pack holds 57 document, 3 side-file, 13 file-utility and 3 recording tools', () => {
   const [community] = census();
   assert.equal(community?.pack, 'community');
-  assert.deepEqual(community?.counts, { A: 58, B: 3, C: 13, D: 3 }, JSON.stringify(community?.ids));
+  assert.deepEqual(community?.counts, { A: 57, B: 3, C: 13, D: 3 }, JSON.stringify(community?.ids));
   assert.deepEqual(community?.ids.B, ['3d', 'darkroom', 'qr-code']);
   assert.deepEqual(community?.ids.C, ['annotate', 'claim', 'clean', 'compress-pdf', 'convert-image', 'font-convert', 'pages', 'rebrand-deck', 'redact', 'scan-code', 'sign', 'strip-data', 'trim']);
   assert.deepEqual(community?.ids.D, ['record', 'screencap', 'voice-recorder']);
@@ -215,7 +215,7 @@ test('the exceptions map: every entry carries a reason and names a gated tool', 
 test('every community document and side-file tool round-trips through history, or is excepted with a reason', { timeout: 300_000 }, async () => {
   const exceptions = readExceptions();
   const verdicts = await auditTools();
-  assert.equal(verdicts.length, 61, 'the 58 document and 3 side-file tools');
+  assert.equal(verdicts.length, 60, 'the 57 document and 3 side-file tools');
   const { unlisted, stale } = compareWithExceptions(verdicts, exceptions);
   const why = (id: string): string => {
     const v = verdicts.find(x => x.id === id)!;
