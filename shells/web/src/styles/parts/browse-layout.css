@@ -84,10 +84,7 @@
 
 /* ── Tools and Utilities (.tool-masonry, views/gallery-tiles.ts) ──────────── */
 
-/* The favourites strip draws in Grid only (plan 302 Q3), so outside Grid any leading
-   shelf (published templates or the first-minute starter card) clears the top bar with a
-   top margin. A new formatting context keeps that margin inside the view so the page tint
-   starts from the top, as on Utilities and Projects. */
+/* Without a strip, keep the margin of the leading shelf inside the gallery. */
 .gallery:not(.has-featured):has(> .tool-masonry[data-browse-layout]) { display: flow-root; }
 
 /* The pieces only Card and List draw. Grid hides them: a Grid card is its picture and
@@ -163,7 +160,6 @@
   box-shadow: var(--ui-effect-liquid-glass-icon);
 }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-cap > .tool-card-icon svg { width: 50%; height: 50%; stroke-width: 1.45; opacity: .88; }
-.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile:hover .gtile-cap > .tool-card-icon { transform: none; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile:hover .gtile-cap > .tool-card-icon svg { opacity: 1; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile--has-preview .gtile-cap > .tool-card-icon { display: none; }
 

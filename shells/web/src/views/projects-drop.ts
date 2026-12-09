@@ -6,11 +6,29 @@
  * Projects, and for `.lolly` files, the drop chooser runs as before, because there
  * the person still has a choice to make.
  */
+import { startCardDrag } from '../lib/card-drag-motion.ts';
 import type { PickerHost } from './picker.ts';
 import type { DropChooserHooks } from '../lib/drop-router.ts';
 import { holdEarlyDrops } from '../lib/drop-early.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
+
+/** Local project tiles use the same move payload in the grid and list. */
+export function wireProjectDragSources(root: HTMLElement): void {
+  for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile:is([data-kind="session"], [data-kind="image"], [data-kind="folder"])')) {
+    const kind = tile.dataset.kind!;
+    tile.draggable = true;
+    tile.addEventListener('dragstart', event => {
+      startCardDrag(event, tile, 'move', { ['text/lolly-' + kind]: tile.dataset.ref! });
+      tile.classList.add('is-dragging');
+      root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
+    });
+    tile.addEventListener('dragend', () => {
+      tile.classList.remove('is-dragging');
+      root.classList.remove('is-dragging-session', 'is-dragging-folder');
+    });
+  }
+}
 
 export interface ProjectsDropContext {
   host: PickerHost;

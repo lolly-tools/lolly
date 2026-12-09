@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { startAssetCardDrag } from '../lib/card-drag-motion.ts';
+import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
 import { recentPickerItems, recordRecentAsset, recordUploadedAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
@@ -825,10 +827,7 @@ async function render(
   root.addEventListener('dragstart', (e) => {
     const cardEl = (e.target as HTMLElement).closest?.('[data-asset-id]') as HTMLElement | null;
     if (!cardEl || !(e as DragEvent).dataTransfer) return;
-    const dt = (e as DragEvent).dataTransfer!;
-    dt.setData('text/lolly-asset', cardEl.dataset.assetId!);
-    dt.setData('text/plain', cardEl.dataset.assetId!);
-    dt.effectAllowed = 'copy';
+    startAssetCardDrag(e, cardEl.closest<HTMLElement>('.asset-picker-card') ?? cardEl, cardEl.dataset.assetId!);
   });
   root.querySelector<HTMLElement>('.asset-picker-panel')?.addEventListener('keydown', (e) => {
     if (e.target === searchInput) {
@@ -1142,6 +1141,7 @@ async function render(
         // pickRefAny, not pickRef: an upload is not a Catalogue candidate, and it takes a look too.
         pickId = buildTreatedAssetId(pickId, activeTreatment);
       }
+      const release = collect ? undefined : liftCard(pick.closest<HTMLElement>('.asset-picker-card') ?? pick);
       try {
         let resolved = await host.assets.get(pickId);
         if (isMogrtAsset(resolved) && pickerUsesMogrt(opts)) {
@@ -1154,19 +1154,9 @@ async function render(
         close(resolved);
       } catch (err) {
         host.log('error', 'Failed to resolve asset', { id: pickId, error: String(err) });
-        announce(tRaw('Could not resolve asset: {message}', { message: (err as Error).message }), { assertive: true });
-        // The picked card is still on screen - surface the failure beside it rather than
-        // blocking on a native alert (same inline note as the delete path above).
-        const card = pick.closest<HTMLElement>('.asset-picker-card');
-        card?.querySelector('.asset-picker-card-error')?.remove(); // clear any prior failure note
-        if (card) {
-          const msg = document.createElement('p');
-          msg.className = 'asset-picker-card-error';
-          msg.setAttribute('role', 'alert');
-          msg.style.cssText = 'margin:4px 0 0;font-size:11px;color:hsl(var(--destructive-text));text-align:center';
-          msg.textContent = t('Couldn’t load - try again.');
-          card.appendChild(msg);
-        }
+        showPickerCardError(pick, tRaw('Could not resolve asset: {message}', { message: (err as Error).message }), announce);
+      } finally {
+        release?.();
       }
     }
   });

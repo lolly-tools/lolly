@@ -7,6 +7,8 @@
  * a value (an event listener), goes through `cat.<module>.<fn>`. Extracted verbatim
  * from mountCatalog() by scripts/split-closure.ts.
  */
+import { startAssetCardDrag } from '../../lib/card-drag-motion.ts';
+import { launchAssetCard } from '../../lib/card-launch.ts';
 import { updateRouteParams } from '../../lib/url-state.ts';
 import { withCatalogFacet, type CatalogFacet, type CatSort, type TypeFilter } from '../assets-filter.ts';
 import { t, tRaw } from '../../i18n.ts';
@@ -320,7 +322,7 @@ export function wire(cat: CatCtx): void {
       // that applies to the asset's type; passing both is harmless).
       if (ref) {
         const appearance = cat.downloads.gridDownloadAppearance(ref);
-        cat.details.openDetails(ref, appearance.theme?.id ?? null, appearance.treatment?.id ?? null);
+        cat.details.openDetails(ref, appearance.theme?.id ?? null, appearance.treatment?.id ?? null, launchAssetCard(openBtn));
       }
       return;
     }
@@ -446,11 +448,6 @@ export function wire(cat: CatCtx): void {
       cat.catLayout = next;
       writeLayout('catalog', next); updateRouteParams({ layout: next === 'grid' ? null : next });
       applyLayout(viewEl.querySelector('.catalog'), next); syncLayoutControls(viewEl, next, 'data-catlayout');
-      if (next === 'grid') {
-        cat.sections.refreshFavStrip();
-      } else {
-        cat.featuredHandle?.destroy(); cat.featuredHandle = null; viewEl.querySelector('.cat-fav-strip')?.remove();
-      }
       return;
     }
     const densitySeg = target.closest<HTMLElement>('[data-catdensity]');
@@ -537,16 +534,10 @@ export function wire(cat: CatCtx): void {
     cat.favStripOn = (e.target as HTMLInputElement).checked;
     updateRouteParams({ favourites: cat.favStripOn ? '1' : '0' });
     writeFavStripOn('catalog', cat.favStripOn);
-    const assets = viewEl.querySelector<HTMLElement>('.cat-assets');
-    let mount = viewEl.querySelector<HTMLElement>('.cat-fav-strip');
-    if (cat.favStripOn && cat.catLayout === 'grid') {
-      if (!mount && assets && (cat.filters.favItems().length || cat.filters.favSwatches().length)) {
-        mount = document.createElement('div'); mount.className = 'cat-fav-strip';
-        assets.insertBefore(mount, assets.firstChild);
-      }
-      cat.sections.mountFavStrip();
-    } else {
-      cat.featuredHandle?.destroy(); cat.featuredHandle = null; mount?.remove();
+    if (cat.favStripOn) cat.sections.refreshFavStrip();
+    else {
+      cat.featuredHandle?.destroy(); cat.featuredHandle = null;
+      viewEl.querySelector('.cat-fav-strip')?.remove();
     }
   });
 
@@ -561,10 +552,7 @@ export function wire(cat: CatCtx): void {
 export const onTileDragStart = (_cat: CatCtx, e: DragEvent): void => {
   const tile = (e.target as HTMLElement).closest?.('.cat-tile[data-id]') as HTMLElement | null;
   if (!tile || !e.dataTransfer) return;
-  const id = tile.dataset.id!;
-  e.dataTransfer.setData('text/lolly-asset', id);
-  e.dataTransfer.setData('text/plain', id);
-  e.dataTransfer.effectAllowed = 'copy';
+  startAssetCardDrag(e, tile, tile.dataset.id!);
 };
 export function wiringOps(cat: CatCtx) {
   return {

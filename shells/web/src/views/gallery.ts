@@ -15,6 +15,7 @@
  * and in the selection toolbar.
  */
 
+import { openCardDestination } from '../lib/card-launch.ts';
 import { routeParams as currentRouteParams, updateRouteParams } from '../lib/url-state.ts';
 import { escape } from '../utils.ts';
 import { cssEscape } from '../lib/util/escape.ts';
@@ -899,7 +900,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // (Pro link, search, info link) is left exactly as before.
   viewEl.classList.add('has-masonry');
   viewEl.innerHTML = `
-    <div class="gallery${featuredEntries.length && browseLayout === 'grid' && favStripOn ? ' has-featured' : ''}">
+    <div class="gallery${featuredEntries.length && favStripOn ? ' has-featured' : ''}">
       <h1 class="visually-hidden">${opts.only ? t('Lolly - utilities') : t('Lolly - tools gallery')}</h1>
       ${viewTopbarHtml({
         active: opts.only ? 'utilities' : 'tools',
@@ -908,7 +909,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
           ${historyFabHtml(sortedSaved.length)}`,
         popover: visibleCats.length ? `
           <div class="filter-popover view-options" id="filter-popover" role="group" aria-label="${escape(t('View options'))}" hidden>
-            ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn, hidden: browseLayout !== 'grid' }) : ''}
+            ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn }) : ''}
             ${viewOptionsSection(t('Layout'), layoutControlHtml('gallery-layout', browseLayout) + cardSizeHtml(cardSize, browseLayout === 'list') + densityHtml('gallery-density', browseDensity))}
             ${sortSection('gallery-sort', sortOptions.map(k => ({ id: k, label: t(SORT_LABELS[k]) })), hasInitialLauncher ? 'custom' : 'recent', false)}
             ${viewOptionsSection(t('Filter'), `<div class="filter-pop-pills" aria-label="${escape(t('Filter tools by category'))}"></div>`)}
@@ -1122,11 +1123,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // (Re)mount the featured hero strip with the given entries, destroying any prior
   // instance first. Called on mount and again whenever favourites change (a starred tool
   // joins the strip). Toggles `has-featured` so the layout collapses if the strip empties.
-  // The strip draws in Grid only (plan 302): Card and List are for scanning many items.
   function mountFeatured(entries: FeaturedEntry[]): void {
     if (!featuredMount) return;
     featuredHandle?.destroy();
-    const shown = browseLayout === 'grid' && favStripOn ? entries : [];
+    const shown = favStripOn ? entries : [];
     if (!shown.length) featuredMount.replaceChildren();   // destroy() leaves the markup for a re-mount to rewrite
     featuredHandle = shown.length
       // The 'gallery' favourites strip is STATIC now (Andy 2026-08-10): no marquee drift,
@@ -1406,7 +1406,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     tile?.classList.add('is-navigating');
     const tool = toolById.get(toolId);
     const look = tool ? resolveExamples(tool)[exIndex] : undefined;
-    window.location.hash = await galleryLookHref(toolId, look);
+    await openCardDestination(tile, toolId, galleryLookHref(toolId, look));
   }
 
   // No auto-advance: the example strips move only when the USER moves them
@@ -1757,7 +1757,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   if (filterPop) wireCardSize(filterPop, cardSizeView, step => applyCardSize(viewEl.querySelector('.tool-masonry'), step));
   if (filterPop) {
-    wireLayoutControl(viewEl.querySelector<HTMLElement>('.gallery')!, { view: cardSizeView, current: browseLayout, onChange: (mode) => { browseLayout = mode; applyLayout(masonry, mode); refreshFeatured(); if (wasLauncherView || isLauncherLayoutActive()) applyView(); else syncFirstMinuteVisibility(viewEl, mode !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || (sortKey !== 'custom' && (sortKey !== 'recent' || sortDir !== 'desc'))); } });
+    wireLayoutControl(viewEl.querySelector<HTMLElement>('.gallery')!, { view: cardSizeView, current: browseLayout, onChange: (mode) => { browseLayout = mode; applyLayout(masonry, mode); if (wasLauncherView || isLauncherLayoutActive()) applyView(); else syncFirstMinuteVisibility(viewEl, mode !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || (sortKey !== 'custom' && (sortKey !== 'recent' || sortDir !== 'desc'))); } });
     wireDensityControl(filterPop, { view: cardSizeView, current: browseDensity, onChange: (density) => applyDensity(masonry, density) });
   }
 
@@ -1967,7 +1967,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (orderedRefs.length < 2) return;
     dropSelection();
     if (browseLayout !== 'grid' || query || activeCat !== 'all' || showHiddenTools || sortKey !== 'custom') {
-      if (browseLayout !== 'grid') { browseLayout = 'grid'; applyLayout(masonry, 'grid'); refreshFeatured(); }
+      if (browseLayout !== 'grid') { browseLayout = 'grid'; applyLayout(masonry, 'grid'); }
       if (query) { query = ''; queryTokens = []; setSearchBarValue(''); }
       activeCat = 'all'; showHiddenTools = false; sortKey = 'custom';
       try { localStorage.setItem(SORT_KEY_STORAGE, 'custom'); } catch { /* storage off */ }

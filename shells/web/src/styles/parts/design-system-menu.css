@@ -1,8 +1,14 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 @layer components {
-  .design-system-menu { max-height: min(70dvh, 32rem); overflow-y: auto; }
+  .design-system-menu { inline-size: min(20rem, calc(100vw - 1rem)); min-inline-size: 0; box-sizing: border-box; max-height: min(70dvh, 32rem); overflow-y: auto; }
   .design-system-menu .profile-menu-item > svg { width: 1.1em; height: 1.1em; flex: 0 0 auto; }
   .design-system-menu .profile-menu-item > span { min-width: 0; flex: 1; }
+  .design-system-menu [data-colourway-name] {
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--ui-color-text-muted);
+    margin-inline-start: var(--sp-2);
+  }
   .design-system-menu .profile-menu-item { width: 100%; overflow-wrap: anywhere; }
   .design-system-menu .profile-menu-item[aria-checked="true"] {
     color: var(--ui-color-text-accent);

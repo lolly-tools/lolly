@@ -16,6 +16,7 @@
  *   menu builders).
  */
 
+import { cardSlotRect, liftCard, moveCardSlots, syncCardOrder } from '../lib/card-drag-motion.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { icon } from '../lib/icons.ts';
 import { copyUtilityDualToneVars } from '../lib/utility-icons.ts';
@@ -194,6 +195,12 @@ function parseSvgNode(doc: Document, markup: string): Element | null {
   return imported;
 }
 
+function slotOfElement(el: HTMLElement): LauncherSlotV1 | null {
+  if (el.dataset.launcherGroup) return { kind: 'group', id: el.dataset.launcherGroup };
+  if (el.dataset.launcherRef) return { kind: 'item', ref: el.dataset.launcherRef };
+  return null;
+}
+
 function pointInsideRect(x: number, y: number, rect: DOMRect): boolean {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
@@ -216,7 +223,23 @@ interface ActiveDragState {
   pendingGroupTarget: LauncherSlotV1 | null;
   armedGroupTarget: LauncherSlotV1 | null;
   popoverExitTimer: ReturnType<typeof setTimeout> | null;
-  ghostEl: HTMLElement | null;
+  lift: ReturnType<typeof liftCard> | null;
+}
+
+function clearDragTimers(state: ActiveDragState): void {
+  if (state.holdTimer !== null) {
+    clearTimeout(state.holdTimer);
+    state.holdTimer = null;
+  }
+  if (state.dwellTimer !== null) {
+    clearTimeout(state.dwellTimer);
+    state.dwellTimer = null;
+  }
+  state.dwellTargetKey = null;
+  if (state.popoverExitTimer !== null) {
+    clearTimeout(state.popoverExitTimer);
+    state.popoverExitTimer = null;
+  }
 }
 
 interface CarryState {
@@ -602,7 +625,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     // Move existing tiles and group cards in-place without unmounting live nodes.
-    gridEl.append(...orderedNodes, ...trailingExtras);
+    syncCardOrder(gridEl, [...orderedNodes, ...trailingExtras]);
 
     // Clean up cached group cards for dissolved groups.
     const liveGroupIds = new Set(
@@ -1025,7 +1048,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       launcherSlotKey(slot),
       toIdx,
     );
-    commitLayout(next, persistImmediately);
+    const changed = visibleSlotElements(null).slice(Math.min(fromIdx, toIdx), Math.max(fromIdx, toIdx) + 1);
+    moveCardSlots(changed, () => commitLayout(next, persistImmediately));
     focusSlotElement(slot);
     announce(`${resolveSlotLabel(slot)}, ${toIdx + 1} / ${lastResolved.length}`);
     return true;
@@ -1287,66 +1311,38 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     for (const el of groupCardById.values()) el.classList.remove('is-launcher-drop-group');
   }
 
-  function clearDragTimers(state: ActiveDragState): void {
-    if (state.holdTimer !== null) {
-      clearTimeout(state.holdTimer);
-      state.holdTimer = null;
-    }
-    if (state.dwellTimer !== null) {
-      clearTimeout(state.dwellTimer);
-      state.dwellTimer = null;
-    }
-    state.dwellTargetKey = null;
-    if (state.popoverExitTimer !== null) {
-      clearTimeout(state.popoverExitTimer);
-      state.popoverExitTimer = null;
-    }
-  }
-
-  function positionGhost(ghost: HTMLElement, x: number, y: number): void {
-    ghost.style.transform = `translate3d(${Math.round(x + 12)}px, ${Math.round(y + 12)}px, 0)`;
-  }
-
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
     suppressNextClick = true;
+    gridEl.classList.remove('reveal-armed');
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
 
-    const ghost = doc.createElement('div');
-    ghost.className = 'launcher-drag-ghost';
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.textContent = resolveSlotLabel(state.sourceSlot);
-    positionGhost(ghost, state.lastX, state.lastY);
-    doc.body.append(ghost);
-    state.ghostEl = ghost;
+    const slot = state.sourceSlot;
+    const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
+      : state.sourceEl.querySelector('.launcher-group-mosaic')?.cloneNode(true) ?? buildMosaicCell(undefined);
+    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY, state.pointerType);
   }
 
-  function cleanupDragUi(state: ActiveDragState): void {
+  function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
     clearDragTimers(state);
     clearDropGroupHighlight();
     state.sourceEl.classList.remove('is-launcher-drag-source');
     gridEl.classList.remove('is-launcher-dragging');
-    state.ghostEl?.remove();
-    state.ghostEl = null;
+    state.lift?.finish(destination);
+    state.lift = null;
   }
 
   function abortPointerDrag(revertLayout: boolean): void {
     if (!drag) return;
     const state = drag;
     drag = null;
-    cleanupDragUi(state);
     if (revertLayout && state.lifted) {
       layout = state.originLayout;
       sync();
     }
-  }
-
-  function slotOfElement(el: HTMLElement): LauncherSlotV1 | null {
-    if (el.dataset.launcherGroup) return { kind: 'group', id: el.dataset.launcherGroup };
-    if (el.dataset.launcherRef) return { kind: 'item', ref: el.dataset.launcherRef };
-    return null;
+    cleanupDragUi(state, revertLayout ? state.sourceEl : null);
   }
 
   function updateMainGridHover(state: ActiveDragState, x: number, y: number): void {
@@ -1357,7 +1353,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     for (let i = 0; i < slots.length; i++) {
       const el = slots[i]!;
-      const rect = el.getBoundingClientRect();
+      const rect = cardSlotRect(el);
       if (rect.width > 0 && rect.height > 0 && pointInsideRect(x, y, rect)) {
         hoveredEl = el;
         hoveredIdx = i;
@@ -1433,7 +1429,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
         launcherSlotKey(state.sourceSlot),
         toIdx,
       );
-      sync();
+      const neighbours = slots.slice(Math.min(sourceIdx, toIdx), Math.max(sourceIdx, toIdx) + 1);
+      moveCardSlots(neighbours.filter(tile => tile !== state.sourceEl), () => sync());
       state.sourceEl.classList.add('is-launcher-drag-source');
     }
   }
@@ -1494,12 +1491,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const pt = readPointerEvent(ev);
     if (pt.button !== 0) return;
 
-    const target = ev.target instanceof Element ? ev.target : null;
-    if (!target) return;
-
-    const groupCard = target.closest<HTMLElement>('[data-launcher-group]');
-    const itemTile = target.closest<HTMLElement>('[data-launcher-ref]');
-    const sourceEl = groupCard ?? itemTile;
+    const sourceEl = ev.target instanceof Element
+      ? ev.target.closest<HTMLElement>('[data-launcher-group], [data-launcher-ref]') : null;
     if (!sourceEl) return;
 
     const sourceSlot = slotOfElement(sourceEl);
@@ -1524,7 +1517,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       pendingGroupTarget: null,
       armedGroupTarget: null,
       popoverExitTimer: null,
-      ghostEl: null,
+      lift: null,
     };
 
     if (pt.pointerType === 'touch' || pt.pointerType === 'pen') {
@@ -1537,6 +1530,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     drag = state;
+  }
+
+  function onNativeDragStart(event: DragEvent): void {
+    if (drag && event.target instanceof Node && drag.sourceEl.contains(event.target)) event.preventDefault();
   }
 
   function onPointerMove(ev: Event): void {
@@ -1565,7 +1562,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (ev.cancelable) ev.preventDefault();
     if (travel > DRAG_SLOP_PX) opts.onDragMove?.();
-    if (drag.ghostEl) positionGhost(drag.ghostEl, pt.clientX, pt.clientY);
+    drag.lift?.move(pt.clientX, pt.clientY);
 
     if (drag.inPopoverGroupId) {
       updatePopoverDragHover(drag, pt.clientX, pt.clientY);
@@ -1584,7 +1581,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const armed = state.armedGroupTarget ?? state.pendingGroupTarget;
     const wasLifted = state.lifted;
     const travel = Math.hypot(pt.clientX - state.startX, pt.clientY - state.startY);
-    cleanupDragUi(state);
+    const destination = armed?.kind === 'group' ? groupCardById.get(armed.id)
+      : armed?.kind === 'item' ? tileByRef.get(armed.ref) : state.sourceEl;
+    cleanupDragUi(state, destination);
 
     if (!wasLifted) return;
     if ((state.pointerType === 'touch' || state.pointerType === 'pen') && travel <= DRAG_SLOP_PX) {
@@ -1742,6 +1741,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
   gridEl.addEventListener('click', onGridClickCapture, true);
+  doc.addEventListener('dragstart', onNativeDragStart);
   doc.addEventListener('pointermove', onPointerMove);
   doc.addEventListener('pointerup', onPointerUp);
   doc.addEventListener('pointercancel', onPointerCancel);
@@ -1795,6 +1795,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       gridEl.removeEventListener('pointerdown', onPointerDown);
       gridEl.removeEventListener('keydown', onContainerKeyDown);
       gridEl.removeEventListener('click', onGridClickCapture, true);
+      doc.removeEventListener('dragstart', onNativeDragStart);
       doc.removeEventListener('pointermove', onPointerMove);
       doc.removeEventListener('pointerup', onPointerUp);
       doc.removeEventListener('pointercancel', onPointerCancel);

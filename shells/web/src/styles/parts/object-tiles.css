@@ -18,7 +18,7 @@
   background: var(--ui-color-surface-muted);
   color: var(--ui-color-text-default);
   overflow: hidden;
-  box-shadow: var(--object-shadow);
+  box-shadow: var(--object-shadow), inset 0 0 5px 0.5px color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
   transition: box-shadow var(--ui-motion-feedback), opacity var(--ui-motion-feedback);
 }
 .gtile:hover,

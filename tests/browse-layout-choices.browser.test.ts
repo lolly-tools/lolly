@@ -28,7 +28,13 @@ async function openLayoutOptions(page: Page, view: BrowseView) {
 async function chooseLayout(page: Page, view: BrowseView, mode: string): Promise<void> {
   const { panel, hook } = await openLayoutOptions(page, view);
   const control = panel.locator(`[${hook}="${mode}"]`);
+  const positions = () => panel.locator('.filter-pop-head, .view-options-size').evaluateAll(els => {
+    const top = els[0]!.getBoundingClientRect().top;
+    return els.map(el => Math.round(el.getBoundingClientRect().top - top));
+  });
+  const before = await positions();
   await control.click();
+  assert.deepEqual(await positions(), before, 'layout changes keep the settings in place');
   assert.equal(await control.getAttribute('aria-pressed'), 'true');
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'hidden' });
@@ -95,8 +101,8 @@ test('visible Grid/Card/List choices reflow real browse views without losing pre
             assert.equal(await check.getAttribute('aria-pressed'), 'true', 'selection survives the layout switch');
             if (surface.href === '#/p') {
               const favourite = page.locator('[data-fav-strip]');
-              assert.equal(await favourite.isVisible(), mode === 'grid', 'the favourites strip is visible only in Grid');
-              assert.equal(await favourite.evaluate(el => (window as unknown as { layoutFavourite: Element }).layoutFavourite === el), true, 'returning to Grid restores the same favourites strip');
+              assert.equal(await favourite.isVisible(), true, 'the favourites strip stays visible');
+              assert.equal(await favourite.evaluate(el => (window as unknown as { layoutFavourite: Element }).layoutFavourite === el), true, 'switching layout keeps the same strip');
             }
             assert.equal(await tile.evaluate(el => {
               const state = window as unknown as { layoutNode: Element; layoutPreview: Element | null };
