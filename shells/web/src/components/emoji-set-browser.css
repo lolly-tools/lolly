@@ -1,81 +1,427 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-@layer components {
+@layer views {
 .cat-details-preview:has([data-emoji-browser]) {
-  padding: 0; place-items: stretch; background: hsl(var(--card));
+  padding: 0;
+  place-items: stretch;
+  background: hsl(var(--card));
 }
-.cat-details-preview:has([data-emoji-browser]) .cat-details-nav {
-  top: 12px; transform: none; width: 32px; height: 32px;
-  background: hsl(var(--muted)); color: hsl(var(--foreground));
+[data-emoji-browser] {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
-[data-emoji-browser] { min-width: 0; min-height: 0; height: 100%; }
 .emoji-set-browser {
-  --emoji-set-cell: 56px;
-  height: 100%; min-height: 0; display: flex; flex-direction: column;
-  font-size: var(--fs-sm); text-align: start;
+  --emoji-set-cell: 52px;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-sm);
+  text-align: start;
+  background: hsl(var(--card));
 }
-.emoji-set-header { padding: 16px 18px 10px; }
-.emoji-set-header h3 { margin: 0 34px 16px; text-align: center; font-size: var(--fs-lg); }
-.emoji-set-header input[type="search"], .emoji-set-controls select {
-  min-width: 0; width: 100%; padding: 9px 10px;
-  border: 1px solid hsl(var(--border)); border-radius: var(--radius);
-  background: hsl(var(--background)); color: hsl(var(--foreground)); font: inherit;
+.emoji-set-header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid hsl(var(--border));
 }
-.emoji-set-controls { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
-.emoji-set-controls select { flex: 1; }
-.emoji-set-size { display: flex; align-items: center; gap: 8px; }
-.emoji-set-size input { width: 90px; accent-color: hsl(var(--primary)); }
-.emoji-set-count { color: hsl(var(--muted-foreground)); margin: 10px 0 0; }
-.emoji-set-scroll { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding:  var(--sp-2); }
-.emoji-set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--emoji-set-cell)*1.5), 1fr)); gap: 8px; }
+.emoji-set-top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.emoji-set-header input[type="search"],
+.emoji-set-controls select {
+  min-width: 0;
+  height: 36px;
+  padding: 6px 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font: inherit;
+}
+.emoji-set-header input[type="search"] {
+  flex: 1;
+}
+.emoji-set-select-btn.btn {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.emoji-set-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.emoji-set-controls select {
+  flex: 1;
+  max-width: 260px;
+}
+.emoji-set-count {
+  margin: 0 0 0 auto;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.emoji-set-style-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.emoji-set-style-bar[hidden] {
+  display: none;
+}
+.emoji-style-modes {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  gap: 2px;
+}
+.emoji-style-modes[hidden] {
+  display: none;
+}
+.emoji-style-mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  line-height: 1.2;
+}
+.emoji-style-mode-btn[aria-pressed="true"] {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: var(--ui-elevation-raised);
+}
+.emoji-style-influence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 170px;
+  font-size: var(--fs-xs);
+  color: hsl(var(--muted-foreground));
+}
+.emoji-style-influence[hidden] {
+  display: none;
+}
+.emoji-style-influence input[type="range"] {
+  flex: 1;
+  min-width: 84px;
+  max-width: 180px;
+  accent-color: hsl(var(--primary));
+}
+.emoji-style-influence output {
+  min-width: 3.2ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+.emoji-style-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 1px;
+  max-width: 100%;
+}
+.emoji-style-swatches::-webkit-scrollbar {
+  display: none;
+}
+.emoji-style-swatches[hidden] {
+  display: none;
+}
+.emoji-swatch-label {
+  font-size: var(--fs-xs);
+  color: hsl(var(--muted-foreground));
+  margin-inline-end: 2px;
+  white-space: nowrap;
+}
+.emoji-swatch-auto {
+  appearance: none;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border-radius: var(--radius-pill);
+  padding: 3px 9px;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.emoji-swatch-auto[aria-pressed="true"] {
+  border-color: hsl(var(--primary));
+  outline: 1.5px solid hsl(var(--primary));
+}
+.emoji-swatch-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 2px solid hsl(var(--border));
+  background: var(--swatch, #111827);
+  cursor: pointer;
+}
+.emoji-swatch-dot[aria-pressed="true"] {
+  border-color: hsl(var(--foreground));
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+.emoji-swatch-custom {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.emoji-swatch-custom .color-picker-field {
+  display: inline-flex;
+}
+.emoji-swatch-custom .color-trigger {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--radius-round);
+  border: 2px solid hsl(var(--border));
+  background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+  box-shadow: none;
+  justify-content: center;
+}
+.emoji-swatch-custom .color-trigger:hover {
+  box-shadow: none;
+  border-color: hsl(var(--foreground) / .65);
+}
+.emoji-swatch-custom[data-active="true"] .color-trigger,
+.emoji-swatch-custom .color-trigger[aria-expanded="true"] {
+  border-color: hsl(var(--foreground));
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+.emoji-swatch-custom .color-trigger-name {
+  display: none;
+}
+.emoji-swatch-custom .color-trigger-preview {
+  position: static;
+  transform: none;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid hsl(var(--card));
+  box-shadow: none;
+  opacity: 0;
+}
+.emoji-swatch-custom[data-active="true"] .color-trigger-preview {
+  opacity: 1;
+}
+.emoji-swatch-custom .color-popover .color-swatches,
+.emoji-swatch-custom .color-popover .color-fine-toggle,
+.emoji-swatch-custom .color-popover .color-alpha-row {
+  display: none;
+}
+.emoji-set-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+}
+.emoji-set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--emoji-set-cell), 1fr));
+  gap: 6px;
+}
 .emoji-set-cell.btn {
-  aspect-ratio: 1; width: 100%; min-width: 0; padding: var(--sp-1);
-  border: 2px solid transparent; border-radius: var(--radius);
-  box-shadow: none; cursor: pointer;
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
 }
-/* A single-ink glyph is drawn INLINE and its paints are bound to `currentColor`
-   (lib/emoji-set.ts), so the one thing it needs from CSS is a text colour. Monochrome
-   sets then read in both themes on the page's own surface, which is what retires the
-   white plate that used to sit behind every cell to keep black artwork visible. */
-.emoji-set-cell.is-ink, .emoji-set-large.is-ink { color: hsl(var(--foreground)); }
-.emoji-set-cell.is-ink > svg, .emoji-set-large.is-ink > svg {
-  display: block; width: 100%; height: 100%;
+/* Single-ink artwork is drawn inline and inherits currentColor when uncoloured. */
+.emoji-set-cell.is-ink,
+.emoji-set-large.is-ink {
+  color: hsl(var(--foreground));
 }
-.emoji-set-cell.btn:hover {  border-color: hsl(var(--muted-foreground)); }
-.emoji-set-cell.btn[aria-pressed="true"] { border-color: hsl(var(--primary)); box-shadow: 0 0 0 1px hsl(var(--primary)); }
-.emoji-set-browser :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-.emoji-set-cell img, .emoji-set-large img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.emoji-set-missing { display: block; font-size: calc(9px * var(--a11y-fs, 1)); line-height: 1.15; color: #475569; overflow-wrap: anywhere; }
-.emoji-set-empty { padding: 24px 0; color: hsl(var(--muted-foreground)); }
-.emoji-set-empty .btn { display: block; margin-top: 12px; }
+.emoji-set-cell.is-ink > svg,
+.emoji-set-large.is-ink > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.emoji-set-cell.btn:hover {
+  background: hsl(var(--muted) / .5);
+  border-color: hsl(var(--border));
+}
+.emoji-set-cell.btn[aria-pressed="true"] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / .08);
+}
+.emoji-set-cell.btn[data-picked="true"] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / .14);
+}
+.emoji-set-cell.btn[data-picked="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: var(--radius-pill);
+  background: var(--ui-color-action-primary);
+  color: var(--ui-color-surface-canvas);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+.emoji-set-browser :focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.emoji-set-cell img,
+.emoji-set-large img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.emoji-set-missing {
+  display: block;
+  font-size: calc(9px * var(--a11y-fs, 1));
+  line-height: 1.15;
+  color: hsl(var(--muted-foreground));
+  overflow-wrap: anywhere;
+}
+.emoji-set-empty {
+  padding: 24px 4px;
+  color: hsl(var(--muted-foreground));
+}
+.emoji-set-empty .btn {
+  display: inline-flex;
+  margin-top: 12px;
+}
 .emoji-set-detail {
-  display: flex; align-items: center; gap: 16px; padding: 14px 18px;
-  border-top: 1px solid hsl(var(--border)); background: hsl(var(--muted) / .25);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--muted) / .25);
 }
-.emoji-set-detail[hidden], .emoji-set-empty[hidden] { display: none; }
+.emoji-set-detail[hidden],
+.emoji-set-empty[hidden] {
+  display: none;
+}
 .emoji-set-large {
-  flex: 0 0 96px; width: 96px; height: 96px; padding: 10px;
-  display: grid; place-items: center; background: #fff; border-radius: var(--radius);
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
 }
-/* Colour artwork keeps its white plate - it was drawn for one - but ink artwork
-   takes the panel's own surface so it follows the theme rather than being pinned
-   to black-on-white in the middle of a dark sheet. */
-.emoji-set-large.is-ink { background: transparent; }
-.emoji-set-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.emoji-set-info strong, .emoji-set-info code { flex-basis: 100%; overflow-wrap: anywhere; }
-.emoji-set-info code { font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
-.emoji-set-info .btn { padding: 6px 10px; font-size: inherit; }
-.emoji-set-message { color: hsl(var(--muted-foreground)); }
-@media (max-width: 859px) {
-  .cat-details-preview:has([data-emoji-browser]) { height: 72dvh; max-height: none; min-height: 420px; }
-  .cat-details-preview:has([data-emoji-browser]) .cat-details-next { right: 52px; }
-  .emoji-set-header h3 { margin-inline: 34px 70px; }
-  .emoji-set-large { flex-basis: 72px; width: 72px; height: 72px; }
-  .emoji-set-detail { gap: 12px; }
+.emoji-set-large.is-ink {
+  background: transparent;
 }
-@media (max-width: 420px) {
-  .emoji-set-header { padding-inline: 12px; }
-  .emoji-set-scroll { padding-inline: 12px; }
-  .emoji-set-controls { gap: 8px; }
-  .emoji-set-size input { width: 64px; }
+.emoji-set-info {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.emoji-set-meta-line {
+  flex-basis: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.emoji-set-info strong {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emoji-set-info code {
+  font-size: var(--fs-xs);
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emoji-set-info .btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.emoji-set-download-btn.btn {
+  font-weight: 600;
+}
+.emoji-set-message {
+  font-size: var(--fs-xs);
+  color: hsl(var(--muted-foreground));
+}
+@media (max-width: 520px) {
+  .emoji-set-browser {
+    --emoji-set-cell: 46px;
+  }
+  .emoji-set-header {
+    padding: 10px 12px 8px;
+    gap: 6px;
+  }
+  .emoji-set-controls select {
+    max-width: none;
+  }
+  .emoji-set-scroll {
+    padding: 8px 10px;
+  }
+  .emoji-set-detail {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+  .emoji-set-large {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+    padding: 6px;
+  }
 }
 }

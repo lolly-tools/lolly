@@ -9,6 +9,7 @@
  */
 import { announce } from '../../a11y.ts';
 import { recordFeaturedActivity } from '../../lib/featured-activity.ts';
+import { stopTileAudition } from '../../lib/audio-tile-audition.ts';
 import { assetBaseId } from '../../lib/asset-favourites.ts';
 import { derivePeaks, memoPeaks } from '../../lib/audio-peaks.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
@@ -26,6 +27,7 @@ export { wireAudioViz, audioCardArt, audioElOf, meterElOf, setAudioCover } from 
 
 
 export function openDetails(cat: CatCtx, ref: AssetRef, initialTheme?: string | null, initialTreatment?: string | null): void {
+  stopTileAudition();
   if (cat.projects?.shared(ref) && !ref.meta?.projectPrepared) {
     void cat.projects.prepare(ref).then(prepared => { if (cat.mounted) cat.details.openDetails(prepared, initialTheme, initialTreatment); }).catch(error => announce(String(error.message), { assertive: true }));
     return;

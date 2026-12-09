@@ -323,6 +323,24 @@ export function createFolderStore(host: FolderHost) {
       });
     },
 
+    /** Clear any local teamCopy bindings and remove local shortcut links to a remote shared project
+     *  after that shared project is deleted or converted to local-only. */
+    async clearSharedBinding(instance: string, projectId: string): Promise<void> {
+      await mutate(folders => {
+        for (let i = folders.length - 1; i >= 0; i--) {
+          const folder = folders[i]!;
+          if (folder.link?.instance === instance && folder.link.projectId === projectId) {
+            folders.splice(i, 1);
+            continue;
+          }
+          if (folder.teamCopy?.instance === instance && folder.teamCopy.projectId === projectId) {
+            delete folder.teamCopy;
+            folder.updatedAt = now();
+          }
+        }
+      });
+    },
+
     /** Set/clear the identity accents + tags (plans/133 WP-1). `undefined`
      *  leaves a field alone; `null`/empty clears it. */
     async setStyle(folderId: string, style: { color?: string | null; emoji?: string | null; tags?: string[] | null }): Promise<void> {

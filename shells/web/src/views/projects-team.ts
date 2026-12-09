@@ -55,6 +55,17 @@ export function teamProjectTiles(projects: TeamProjectRef[], query = '', sort = 
   })).join('');
 }
 
+/** Render the Projects root as a side-by-side split screen between local device files and connected-server projects. */
+export function wrapProjectsSplitHtml(localHtml: string, sharedHtml: string): string {
+  return `<div class="projects-split" data-projects-split>
+    <section class="projects-pane projects-pane--local" aria-label="${escapeHtml(tRaw('Your files'))}">
+      <div class="projects-pane-head"><div><h2>${t('Your files')}</h2><p>${t('On this device')}</p></div></div>
+      ${localHtml}
+    </section>
+    ${sharedHtml}
+  </div>`;
+}
+
 /** Navigate to a shared folder inside Projects. */
 export function openTeamProjects(door: TeamProjectsDoor, projectId?: string, create = false): void {
   if (!getSessionSource()) return;
@@ -149,10 +160,11 @@ export function createSharedProjectsView(door: TeamProjectsDoor, view: HTMLEleme
       const { own, other } = splitOwnProjects(pool);
       const tiles = teamProjectTiles(filter ? pool : own, filter, sort, reversed);
       const browse = other.length ? `<button type="button" class="btn btn--labelled btn--ghost" data-browse-team>${actionButtonContent(tRaw('Browse {n} more', { n: other.length }), 'search')}</button>` : '';
+      const createBtn = source.write?.projectOptions().canCreate ? `<button type="button" class="btn btn--labelled btn--primary" data-new-team-project>${actionButtonContent(tRaw('New team project'), 'users')}</button>` : '';
       const message = state === 'error' ? t('Shared projects could not be loaded. Try again.') : state === 'loading' ? t('Loading shared projects…')
         : filter ? t('No shared projects match your search.') : other.length ? t('Projects you belong to, add or open appear here.') : t('Create a team project or ask a teammate to add you.');
       return `<section class="projects-shared" aria-label="${escapeHtml(tRaw('Shared projects'))}"><div class="projects-shared-head"><div><h2>${t('Shared projects')}</h2><p>${escapeHtml(source.label)}</p></div>
-        <div class="team-project-actions">${browse}<button type="button" class="btn btn--labelled btn--ghost" data-refresh-team>${actionButtonContent(tRaw('Refresh'), 'refresh')}</button></div></div>
+        <div class="team-project-actions">${createBtn}${browse}<button type="button" class="btn btn--labelled btn--ghost" data-refresh-team>${actionButtonContent(tRaw('Refresh'), 'refresh')}</button></div></div>
         ${tiles ? `<div class="folder-grid projects-grid${list ? ' projects-list' : ''}"${size}>${head}${tiles}</div>` : `<p class="projects-shared-status" role="status">${message}</p>`}</section>`;
     },
     afterRender(opts: { query: string; list: boolean; layout?: () => ProjectsViewMode; head?: () => string; sort: string; reversed: boolean }): void {

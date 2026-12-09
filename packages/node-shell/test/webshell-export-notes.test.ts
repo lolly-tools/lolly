@@ -53,3 +53,9 @@ test('an export whose text a fallback font drew tells the caller which font', ()
   assert.equal(sessionExportNote('warning', `[warn] ${line}`), null, 'it is information, not a warning');
   assert.equal(sessionExportNote('info', '[info] pdf: something else'), null, 'only the fallback-font note');
 });
+
+test('replay timing changes reach the CLI as export notes', () => {
+  for (const note of ['Video frame rate lowered to 50fps from 60fps.', 'Video truncated to 10.0s of the requested 20.0s.']) {
+    assert.equal(sessionExportNote('warning', '[warn] ' + note), note);
+  }
+});

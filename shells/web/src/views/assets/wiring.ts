@@ -13,6 +13,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { announce } from '../../a11y.ts';
 import type { FeaturedViewMode } from '../../components/featured-row.ts';
 import { mountViewTopbar } from '../../components/view-topbar.ts';
+import { toggleTileAudition } from '../../lib/audio-tile-audition.ts';
 import { clearSearchBar, setSearchBarQuery } from '../../components/search-bar.ts';
 import { applyLayout, applyDensity, parseLayout, writeLayout, writeDensity, syncLayoutControls } from '../../components/browse-layout.ts';
 import { applyCardSize, syncSortDir, wireCardSize, writeFavStripOn } from '../../components/view-options.ts';
@@ -295,6 +296,15 @@ export function wire(cat: CatCtx): void {
       return;
     }
 
+    const audioPlayBtn = target.closest<HTMLElement>('[data-audio-play]');
+    if (audioPlayBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const ref = cat.assetById.get(audioPlayBtn.dataset.audioPlay ?? '');
+      if (ref) toggleTileAudition(viewEl, ref);
+      return;
+    }
+
     const openBtn = target.closest<HTMLElement>('[data-open]');
     if (openBtn) {
       const id = openBtn.dataset.open!;
@@ -350,26 +360,28 @@ export function wire(cat: CatCtx): void {
     if (swatchCard) { cat.swatches.openSwatch(Number(swatchCard.dataset.swatchOpen)); return; }
   });
 
-  // ── Uploads drop area (whole section delegates file drops to .updz) ─────────
-  body.addEventListener('dragover', (e) => {
-    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
-    if (!group || !e.dataTransfer?.types.includes('Files')) return;
+  // ── Whole-view file drop (anywhere on Assets delegates file drops to .updz) ──
+  const catalogEl = () => viewEl.querySelector<HTMLElement>('.catalog') ?? body;
+  viewEl.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
-    group.classList.add('is-dragover');
+    catalogEl().classList.add('is-dragover');
   });
-  body.addEventListener('dragleave', (e) => {
-    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
-    if (!group) return;
-    if (!(e.relatedTarget instanceof Node && group.contains(e.relatedTarget))) group.classList.remove('is-dragover');
+  viewEl.addEventListener('dragleave', (e) => {
+    if (!(e.relatedTarget && viewEl.contains(e.relatedTarget as Node))) {
+      catalogEl().classList.remove('is-dragover');
+    }
   });
-  body.addEventListener('drop', (e) => {
-    const group = (e.target as Element | null)?.closest<HTMLElement>('.cat-group--uploads');
-    if (!group || !e.dataTransfer?.files.length) return;
-    group.classList.remove('is-dragover');
+  viewEl.addEventListener('drop', (e) => {
+    catalogEl().classList.remove('is-dragover');
+    if (!e.dataTransfer?.files.length) return;
     if ((e.target as Element | null)?.closest('.updz')) return;
     e.preventDefault();
-    const zone = group.querySelector<HTMLElement>('.updz');
+    collapsed.delete('uploads');
+    const group = viewEl.querySelector<HTMLElement>('.cat-group--uploads');
+    if (group?.classList.contains('is-collapsed')) group.querySelector<HTMLElement>('[data-cat-toggle]')?.click();
+    const zone = viewEl.querySelector<HTMLElement>('.updz') ?? cat.dropzoneMount?.querySelector<HTMLElement>('.updz');
     if (!zone) return;
     const forwarded = new Event('drop', { bubbles: false, cancelable: true });
     Object.defineProperty(forwarded, 'dataTransfer', { value: e.dataTransfer });

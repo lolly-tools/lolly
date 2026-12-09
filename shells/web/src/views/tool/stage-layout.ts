@@ -1137,7 +1137,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
   // grip on its bottom edge; the preview fills below. Dragging the grip down grows
   // the controls (grip tracks the finger), releasing snaps to peek/half/full, and
   // the preview re-fits to whatever space the panel leaves.
-  if (!hideSidebar && sheetGrip && sidebarEl) {
+  if (!hideSidebar && !isIframeMode() && sheetGrip && sidebarEl) {
     // The preview is a static backdrop the sheet slides over, so half/full snaps
     // leave it untouched. But collapsing to peek (grip dragged to the top) vacates
     // most of the screen - re-fit there so the canvas grows into the freed space.

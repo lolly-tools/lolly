@@ -240,14 +240,6 @@
       "text": "Snippet"
     },
     {
-      "id": "spatial-photo::name",
-      "text": "Spatial Photo"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Drop in one photo and move a camera through it: depth is read on your device, so a flat picture becomes a scene with real parallax, atmosphere and focus."
-    },
-    {
       "id": "stationery::name",
       "text": "Stationery"
     },
@@ -564,14 +556,6 @@
     {
       "id": "snippet::name",
       "text": "Đoạn mã"
-    },
-    {
-      "id": "spatial-photo::name",
-      "text": "Ảnh không gian"
-    },
-    {
-      "id": "spatial-photo::description",
-      "text": "Thêm một bức ảnh vào và di chuyển máy quay xuyên qua nó: độ sâu được đọc ngay trên thiết bị của bạn, biến một tấm ảnh phẳng thành một cảnh có hiệu ứng parallax, không khí và độ nét thực sự."
     },
     {
       "id": "stationery::name",

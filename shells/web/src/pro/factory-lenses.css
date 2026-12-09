@@ -79,18 +79,23 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--ui-radius-panel);
-    background: hsl(var(--card));
+    gap: var(--sp-2);
+    padding-block: var(--sp-5);
+    max-inline-size: 60ch;
     color: hsl(var(--muted-foreground));
     font-size: var(--fs-sm);
   }
 
-  .pro-lens-empty-copy {
+  .pro-lens-empty h2 {
     margin: 0;
+    color: hsl(var(--foreground));
+    font-size: var(--fs-xl);
+    line-height: 1.2;
   }
+
+  .pro-lens-empty p { margin: 0; }
+  .pro-lens-empty a { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: .18em; }
+  .pro-lens-empty :is(.pro-empty-starters, p + button) { margin-block-start: var(--sp-1); }
 
   .pro-empty-starters {
     display: flex;

@@ -2,13 +2,13 @@
   "id": "brand-starter",
   "name": "Business cards",
   "category": "Brand",
-  "description": "Ten business cards on one A4 sheet, with crop marks ready for the guillotine.",
+  "description": "Four brand cards imposed on one sheet, with crop marks ready for trimming.",
   "values": {
     "sheet": "a4",
-    "rows": 5,
+    "rows": 2,
     "cols": 2,
-    "gap": 6,
-    "margin": 12,
+    "gap": 12,
+    "margin": 20,
     "ticks": true,
     "tickShape": "rect",
     "fill": "repeat",
@@ -16,7 +16,7 @@
       {
         "art": {
           "source": "remote",
-          "id": "https://lolly.tools/tool/stationery.svg?piece=business-card-front&firstname=Nadia&lastname=Okafor&jobTitle=Head+of+Design&email=nadia%40example.com&phone=%2B44+20+7946+0142&company=Northline+Studio&url=northline.studio&background=%7Bcolor.semantic.primary%7D&color=%7Bcolor.semantic.on-primary%7D&accent=%7Bcolor.semantic.secondary%7D",
+          "id": "https://lolly.tools/tool/stationery.svg?piece=business-card-back&tagline=&company=&accent=%7Bcolor.semantic.primary%7D",
           "_unresolved": true
         }
       }

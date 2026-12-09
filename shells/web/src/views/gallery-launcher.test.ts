@@ -489,3 +489,55 @@ test('touch hold-drag respects scroll slop before hold timer, G key groups focus
     env.gridEl.querySelector(`[data-launcher-group="${groupId}"]`),
   );
 });
+
+test('groupItems groups a multi-selection in order, skips .tile-check checkmark SVGs, and updates 2x2 mosaic previews when lazy cover art loads', (t) => {
+  const env = setupDom(t, [
+    { ref: 'qr-code', name: 'QR Code' },
+    { ref: 'street-map', name: 'Street Map' },
+    { ref: 'view:verify', name: 'Verify & Inspect' },
+    { ref: 'social-card', name: 'Social Card', thumb: 'data:image/png;base64,CCC' },
+  ]);
+
+  // Prepend `.tile-check` selection circles with checkmark `<svg>` first in DOM order, matching real gallery cards,
+  // and give qr-code a lazy `<img class="gcar-img">` with no `src` yet.
+  const qrTile = env.originalNodes.get('qr-code')!;
+  qrTile.innerHTML =
+    `<button type="button" class="tile-check"><svg class="check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>` +
+    `<div class="gcar" data-tool="qr-code"><ol class="gcar-track"><li class="gcar-slide"><img class="gcar-img" alt=""></li></ol></div>` +
+    `<div class="gtile-body"><div class="gtile-cap"><span class="tool-card-icon"><svg class="real-tool-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/></svg></span><a class="gtile-name" href="#/tool/qr-code">QR Code</a></div></div>`;
+
+  const verifyTile = env.originalNodes.get('view:verify')!;
+  verifyTile.insertAdjacentHTML(
+    'afterbegin',
+    `<button type="button" class="tile-check"><svg class="check-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`,
+  );
+
+  // Multi-select group 3 items (`qr-code`, `view:verify`, `social-card`).
+  const createdId = env.launcher.groupItems(['qr-code', 'view:verify', 'social-card'], {
+    name: 'My Toolkit',
+    open: true,
+    editName: true,
+  });
+  assert.ok(createdId, 'creates group from multi-selection');
+  assert.equal(env.launcher.getOpenGroupId(), createdId);
+  assert.deepEqual(env.launcher.getLayout().groups[0]?.items, ['qr-code', 'view:verify', 'social-card']);
+
+  const groupCard = env.gridEl.querySelector<HTMLElement>(`[data-launcher-group="${createdId}"]`)!;
+  const cellsBefore = [...groupCard.querySelectorAll<HTMLElement>('.launcher-group-mosaic .launcher-group-cell')];
+  assert.equal(cellsBefore[0]?.querySelector('svg.check-svg'), null, 'never clones .tile-check checkmark SVG');
+  assert.ok(cellsBefore[0]?.querySelector('svg.real-tool-svg'), 'uses real tool icon before lazy cover arrives');
+  assert.equal(cellsBefore[1]?.querySelector('svg.check-svg'), null, 'utility view cell ignores .tile-check checkmark SVG');
+  assert.ok(cellsBefore[2]?.querySelector('img.launcher-group-thumb'), 'third cell shows decoded cover');
+
+  // Now simulate lazy cover image loading on the grouped `qr-code` tile.
+  const lazyImg = qrTile.querySelector<HTMLImageElement>('img.gcar-img')!;
+  lazyImg.setAttribute('src', 'data:image/png;base64,LAZYCOVER');
+  lazyImg.dispatchEvent(new env.win.Event('load'));
+
+  const cellsAfter = [...groupCard.querySelectorAll<HTMLElement>('.launcher-group-mosaic .launcher-group-cell')];
+  assert.equal(
+    cellsAfter[0]?.querySelector<HTMLImageElement>('img.launcher-group-thumb')?.getAttribute('src'),
+    'data:image/png;base64,LAZYCOVER',
+    'group mosaic refreshes live as soon as grouped tool cover finishes loading',
+  );
+});

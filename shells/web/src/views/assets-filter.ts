@@ -41,9 +41,15 @@ export const TYPE_FILTER_TYPES: Record<Exclude<TypeFilter, 'all'>, ReadonlySet<s
   font: new Set(['font']),
 };
 
+function isEmojiPackAsset(asset: Pick<AssetRef, 'type'> & { meta?: AssetRef['meta'] }): boolean {
+  return Boolean((asset.meta as { emoji?: unknown } | undefined)?.emoji);
+}
+
 /** Filetype-filter predicate. */
 export function matchesType(asset: AssetRef, filter: TypeFilter): boolean {
-  return filter === 'all' || (TYPE_FILTER_TYPES[filter]?.has(asset.type as string) ?? false);
+  if (filter === 'all') return true;
+  if (isEmojiPackAsset(asset)) return filter === 'vector';
+  return TYPE_FILTER_TYPES[filter]?.has(asset.type as string) ?? false;
 }
 
 /** The buckets in the order the filter bar shows them, which is also the Type sort's
@@ -56,7 +62,8 @@ export const TYPE_BUCKETS = Object.keys(TYPE_FILTER_TYPES) as Exclude<TypeFilter
  * admits (a palette or tokens document). The Type sort orders by this, so the
  * order matches the filter bar and the Kind a list row shows.
  */
-export function typeBucket(asset: Pick<AssetRef, 'type'>): Exclude<TypeFilter, 'all'> | null {
+export function typeBucket(asset: Pick<AssetRef, 'type'> & { meta?: AssetRef['meta'] }): Exclude<TypeFilter, 'all'> | null {
+  if (isEmojiPackAsset(asset)) return 'vector';
   return TYPE_BUCKETS.find((bucket) => TYPE_FILTER_TYPES[bucket].has(asset.type as string)) ?? null;
 }
 

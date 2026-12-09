@@ -51,7 +51,7 @@
       "id": "preheader",
       "label": "Preheader",
       "type": "text",
-      "default": "Monthly highlights and notes from Lolly Demo.",
+      "default": "Monthly highlights and studio notes.",
       "maxLength": 200,
       "showIf": { "kind": ["newsletter", "offer", "announcement"] },
       "help": "Short preview line shown beside the subject in an inbox."
@@ -74,7 +74,7 @@
       "default": {
         "columns": ["Title", "Summary", "Link", "Picture", "Alt text"],
         "rows": [
-          ["Autumn studio notes", "Behind the scenes with the Lolly Demo design team.", "https://example.com/stories/autumn", "", ""],
+          ["Autumn studio notes", "Behind the scenes with the design systems team.", "https://example.com/stories/autumn", "", ""],
           ["Community workshop dates", "Two open sessions this month for partners and contributors.", "https://example.com/stories/workshops", "", ""]
         ]
       }
@@ -89,8 +89,8 @@
       "default": {
         "columns": ["Brand", "Name", "Price", "Unit price", "Dates", "Link", "Picture", "Alt text"],
         "rows": [
-          ["Lolly Demo", "Everyday Roast Beans 1 kg", "$18.00", "$1.80 per 100 g", "1 to 7 Nov", "https://example.com/offers/beans", "", ""],
-          ["Lolly Demo", "Stoneware Mug Pair", "$24.00", "$12.00 each", "1 to 7 Nov", "https://example.com/offers/mugs", "", ""]
+          ["Studio", "Everyday Roast Beans 1 kg", "$18.00", "$1.80 per 100 g", "1 to 7 Nov", "https://example.com/offers/beans", "", ""],
+          ["Studio", "Stoneware Mug Pair", "$24.00", "$12.00 each", "1 to 7 Nov", "https://example.com/offers/mugs", "", ""]
         ]
       }
     },
