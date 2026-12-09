@@ -4,7 +4,7 @@
   "serialNumber": "urn:uuid:78a5bf5a-1cb2-4751-8d82-e3e15ff76372",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-09T10:37:25.659Z",
+    "timestamp": "2026-12-09T11:00:26.099Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -21855,7 +21855,7 @@
       "licenses": [
         {
           "license": {
-            "name": "unknown"
+            "id": "MIT"
           }
         }
       ],
@@ -21909,7 +21909,7 @@
       "licenses": [
         {
           "license": {
-            "name": "unknown"
+            "id": "MIT"
           }
         }
       ],
@@ -21963,7 +21963,7 @@
       "licenses": [
         {
           "license": {
-            "name": "unknown"
+            "id": "MIT"
           }
         }
       ],
