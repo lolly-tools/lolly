@@ -36,6 +36,7 @@ test('batch selection scopes edits and exports, survives paging, and recovers re
     await page.locator('[data-undo-remove]').click();
     assert.equal(await page.locator('tbody tr').count(), 2);
     assert.equal(await page.locator('[data-cell][data-col="url"]').nth(1).inputValue(), 'https://example.org/selected');
+    await page.locator('#pro-menu').click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export-csv]').click()]);
     const csv = await readFile((await download.path())!, 'utf8');
     assert.match(csv, /https:\/\/example.org\/selected/);
@@ -52,6 +53,7 @@ test('batch selection scopes edits and exports, survives paging, and recovers re
     assert.equal(await page.locator('[data-selection-count]').textContent(), '4 selected');
     assert.equal(await page.locator('[data-select-row]:checked').count(), 2);
     assert.equal(await page.locator('#pro-render').textContent(), 'Render selected (4)');
+    await page.locator('#pro-menu').click();
     const [rangeDownload] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export-csv]').click()]);
     const rangeCsv = await readFile((await rangeDownload.path())!, 'utf8');
     assert.equal(rangeCsv.match(/qr-code/g)?.length, 4);
@@ -141,6 +143,7 @@ test('batch reuses the full format menu and copies and pastes rectangular cell r
   try {
     await page.goto(`${origin}/#/batch?tool=qr-code`, { waitUntil: 'networkidle' });
     await shellSettled(page);
+    await page.locator('#pro-menu').click();
     await page.locator('[data-fmt-trigger]').click();
     assert.ok(await page.locator('[data-fmt]').count() > 20);
     for (const format of ['avif', 'bmp', 'svgz', 'tiff', 'dxf']) assert.equal(await page.locator(`[data-fmt="${format}"]`).isVisible(), true);
@@ -239,4 +242,75 @@ test('batch reuses the full format menu and copies and pastes rectangular cell r
     assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.job-toast'), overlap), true, 'closing formats restores access to the job notification');
     assert.deepEqual(errors, []);
   } finally { await context.close(); await closeBrowser(); }
+});
+
+test('choosing a template reveals its missing field and previews the edited row in place', {
+  skip: origin ? false : 'set LOLLY_BATCH_TEST_URL to a running web shell', timeout: 120_000,
+}, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  try {
+    for (const width of [1440, 820, 390]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1000 });
+      try {
+        const page = await context.newPage();
+        await page.goto(`${origin}/#/batch`);
+        await shellSettled(page);
+        await page.locator('[data-template-trigger]').first().click();
+        const picker = page.getByRole('combobox', { name: 'Search templates' });
+        await picker.fill('QR Code');
+        if (width === 1440) await picker.press('Enter');
+        else await page.getByRole('option', { name: 'QR Code', exact: true }).click();
+        const field = page.locator('[data-col="url"][data-cell]').first();
+        await field.waitFor();
+        assert.equal(await field.evaluate(el => el === document.activeElement), true);
+        assert.equal(await field.evaluate(el => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return document.elementFromPoint(x + width / 2, y + height / 2) === el;
+        }), true, 'the field is visible beside the pinned columns');
+        assert.equal(await field.getAttribute('aria-invalid'), 'true');
+        await field.fill('https://example.org/batch-preview');
+        await field.press('Tab');
+        await page.waitForFunction(() => document.querySelector('[data-pro-exceptions-count]')?.textContent === ''
+          && document.querySelector('[data-pro-filter="attention"] .pro-pill-badge')?.textContent === '');
+        const checkbox = page.locator('[data-select-row]').first();
+        const before = (await checkbox.boundingBox())!;
+        await checkbox.check();
+        assert.equal((await checkbox.boundingBox())!.y, before.y);
+        if (width === 390) {
+          await page.getByRole('combobox', { name: 'Batch view' }).selectOption('matrix');
+          await page.getByRole('combobox', { name: 'Batch view' }).selectOption('sheet');
+          await page.locator('.pro-row-menu').click();
+          await page.locator('[data-bulk-format]').selectOption('svg');
+          await page.locator('[data-selected-actions]').waitFor({ state: 'hidden' });
+          assert.equal(await page.locator('[data-row-format]').first().inputValue(), 'svg');
+          const filters = page.getByRole('button', { name: 'Filters', exact: true });
+          assert.equal(await filters.getAttribute('aria-expanded'), 'false');
+          await filters.click();
+          await page.getByRole('button', { name: 'Compact', exact: true }).click();
+          await filters.click();
+        }
+        const preview = page.locator('[data-preview-row]').first();
+        if (width === 1440) {
+          await field.locator('..').focus();
+          await page.keyboard.press('Alt+p');
+        } else await preview.click();
+        const dialog = page.getByRole('dialog', { name: 'QR Code, row 1' });
+        await dialog.waitFor();
+        const frame = dialog.frameLocator('iframe');
+        await frame.locator('html[data-lolly-iframe] .tool-canvas svg').first().waitFor({ state: 'visible' });
+        assert.equal(await frame.locator('#tool-sidebar').isVisible(), false);
+        assert.equal(await frame.locator('#sheet-grip').isVisible(), false);
+        const src = await dialog.locator('iframe').getAttribute('src');
+        assert.match(decodeURIComponent(src!), /example.org\/batch-preview/);
+        assert.equal(context.pages().length, 1);
+        if (width === 820) await page.goBack();
+        else if (width === 1440) await page.keyboard.press('Escape');
+        else await dialog.getByRole('button', { name: 'Close preview' }).click();
+        await dialog.waitFor({ state: 'detached' });
+        assert.equal(await checkbox.isChecked(), true);
+        assert.equal(await field.inputValue(), 'https://example.org/batch-preview');
+        assert.match(page.url(), /#\/batch$/);
+      } finally { await context.close(); }
+    }
+  } finally { await closeBrowser(); }
 });

@@ -14,7 +14,7 @@ If your team is setting up a repeatable content operation across channels, sizes
 ## Batch
 
 - One template or **Campaign plan (BOM)**, many rows and matrix axes.
-- Four coordinated rooms in `#/batch`: **Sheet**, **Matrix**, **Exceptions** and **Calendar**.
+- Switch between **Table**, **Matrix**, **Calendar** and **Exceptions** in `#/batch`.
 - Fill rows by typing, pasting, importing `.csv` / `.xlsx`, connecting **Google Sheets** or **Airtable**, or pressing **Make many versions** inside any tool's Export panel.
 - Opens from **Lolly Batch** in the Projects header (`#/batch`).
 
@@ -30,15 +30,15 @@ If your team is setting up a repeatable content operation across channels, sizes
 <!--i:eti-table-->
 ## Make many versions of one design
 
-Open the **Projects** view and press **Batch** in its header. The grid starts with one row. Choose a template in that row, then duplicate the row or paste data from a spreadsheet. Opened from inside a folder, Batch returns you to that folder.
+Open the **Projects** view and press **Batch** in its header. The grid starts with one row. Choose a template to start editing its inputs, or use **Import CSV**. The eye beside the template previews that row. Close the preview to return to the same sheet. Opened from inside a folder, Batch returns you to that folder.
 
-![Batch on a new grid: the file name and the row tools across the top, and the first row's template list open on the tools you can choose](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=use-batch-toolbar)
+![A new Batch sheet with the template chooser open](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=use-batch-toolbar)
 
-**Fill the rows.** Type into a cell or paste a block from Excel, Google Sheets or another spreadsheet. **Import CSV** adds rows or replaces the batch. When you paste into a cell that holds export settings, Lolly asks which input each pasted column fills. **Export CSV** writes the grid out. Open **Columns** below the grid to show more inputs, or per-row width, height, unit and DPI. A number, text or choice column's **Fill** popover also has a **Design token** section that links one token across the column's rows ([Link many documents at once](/info/token-workflows.html#link-many-documents-at-once)).
+**Fill the rows.** Type into a cell or paste a block from Excel, Google Sheets or another spreadsheet. **Import CSV** adds rows or replaces the batch. When you paste into a cell that holds export settings, Lolly asks which input each pasted column fills. For a connected workbook or sheet, choose **More actions** then **Connect sheet**. Open **Columns** below the grid to show more inputs, or per-row width, height, unit and DPI. A number, text or choice column's **Fill** popover also has a **Design token** section that links one token across the column's rows ([Link many documents at once](/info/token-workflows.html#link-many-documents-at-once)).
 
-**Set the output.** The toolbar sets the zip's file name, the **Default format**, units and DPI for every row. The format menu is the export panel's grouped list of the formats the catalogue offers and your browser supports. A row with its own format, size or file name keeps its own setting.
+**Set the output.** **Export settings** beside **Render** holds the ZIP file name, default format, units and DPI. You can also export the rows as CSV or send them to a print sheet here. A row with its own format, size or file name keeps its own setting.
 
-**Render.** **Render all** exports every row into one `.zip`. With rows selected, **Render selected**, **Export selected CSV** and **Print selected rows** act on those rows only. Clear the selection to work on the whole batch again. **Print sheet** lays the rows out on a printable sheet. **Batch activity** reports each import and render, and folds away.
+**Render.** **Render** exports every template row into one `.zip`. With rows selected, **Render selected**, **Export selected CSV** and **Print selected rows** act on those rows only. Clear the selection to work on the whole batch again. **Batch activity** reports each import and render, and folds away.
 
 **Keep the batch.** **Sessions** saves every row of the grid as a named batch session, whatever is selected. The session reopens from Projects. **Folders…** in the same menu opens a Projects folder as rows, one per saved session; each file name carries its folder path.
 

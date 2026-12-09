@@ -21,8 +21,9 @@ test('event kit saves links, reopens, exports correct formats and retries identi
   page.on('pageerror', error => errors.push(error.message));
   try {
     await page.goto(`${origin}/#/batch`);
-    await page.locator('#pro-event-kit').waitFor();
+    await page.locator('[popovertarget="pro-more-actions"]').waitFor();
     await page.keyboard.press('Escape');
+    await page.locator('[popovertarget="pro-more-actions"]').click();
     await page.locator('#pro-event-kit').click();
     const title = page.locator('[data-kit-field="title"]');
     await title.fill('An evening of ideas'); await title.press('Tab');
@@ -109,7 +110,7 @@ for (const [name, launcher] of Object.entries({ chromium, firefox, webkit })) {
     const page = await context.newPage();
     try {
       await page.goto(`${origin}/#/batch`);
-      await page.locator('#pro-event-kit').waitFor();
+      await page.locator('[popovertarget="pro-more-actions"]').waitFor();
       await page.keyboard.press('Escape');
       await page.evaluate(async () => {
         const hostPath = '/src/lib/host-ref.ts', deliveryPath = '/src/lib/download-recovery.ts';
