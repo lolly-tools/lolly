@@ -88,6 +88,7 @@ import { initSelectPreview } from './select-preview.ts';
 import { installDepthSeam } from './lib/depth-seam.ts';
 import { recordTool, recordBatch, bumpMetric, recordFormat } from './metrics.ts';
 import { announce } from './a11y.ts';
+import { takeCardLaunch, watchCardActivation } from './lib/card-launch.ts';
 import { afterNextPaint, beginViewFade, navigateNativeTabs, reclaimViewFade, TOOL_OPEN_BEAT_MS, viewSettled } from './view-fade.ts';
 import { beginViewLoading, type ViewLoading } from './components/view-loading.ts';
 import { installDropHold, viewFailed, viewLoading, viewReady, type DropNote } from './lib/drop-early.ts';
@@ -512,7 +513,8 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   const leftHref = takeLeavingHref();
   if (!opts.force && routeSig === mountedRouteSig) return;
   // A tool open measures its exit beat from here, about the moment of the click.
-  const navStart = performance.now();
+  const launch = takeCardLaunch(TOOL_OPEN_BEAT_MS);
+  const navStart = launch?.at ?? performance.now();
   const outgoing = document.getElementById('view') as ViewElement | null;
   if (!opts.force && mountedRouteSig && route.name === 'tool' && outgoing?._applyWorkspace) {
     const previous = JSON.parse(mountedRouteSig) as Array<string | null>;
@@ -633,11 +635,11 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // then a short fade. A Back to the view a still-mounting tool was opened from takes
   // that snapshot back, so the view shows at once while it mounts again underneath.
   const reclaimed = holdingLoader ? null : reclaimViewFade(routeSig);
-  const holdTool = route.name === 'tool';
-  const fade = reclaimed?.fade ?? ((prevRouteName && route.name !== prevRouteName && !holdingLoader)
-    ? beginViewFade(view, holdTool ? { hold: true, source: prevSig } : {})
+  const holdOpen = route.name === 'tool' || !!launch;
+  const fade = reclaimed?.fade ?? ((prevRouteName && (route.name !== prevRouteName || launch) && !holdingLoader)
+    ? beginViewFade(view, holdOpen ? { hold: true, source: prevSig } : {})
     : null);
-  const heldFade = holdTool && !reclaimed ? fade : null;
+  const heldFade = holdOpen && !reclaimed ? fade : null;
 
   // Scoping classes, from ROUTES: every class any route declares is toggled on
   // EVERY navigation, so the outgoing view's class comes off as the incoming
@@ -677,7 +679,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // A framed tool (`?iframe`) shows no loading dialog: a modal takes the keyboard from
   // the page around it, which is a presenting deck's arrow keys.
   const loading = scriptedExport || browsingBoot || isIframeMode() ? null
-    : beginViewLoading(heldFade ? Infinity : undefined, { plain: !!heldFade });
+    : beginViewLoading(heldFade ? Infinity : undefined, { plain: !!heldFade, name: launch?.name });
   routeLoading = loading;
   // A held tool open: after the beat the view it left goes from the screen and the card
   // shows in the same moment, so the screen is never empty; a tool ready sooner skips
@@ -1047,6 +1049,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     showReloadCard('This view didn’t finish loading. Reload to try again.');
     return;
   } finally {
+    launch?.finish();
     document.removeEventListener('keydown', escapeBack, true);
     loading?.close();
     if (routeLoading === loading) routeLoading = null;
@@ -1327,6 +1330,7 @@ function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGa
 }
 
 async function boot(): Promise<void> {
+  watchCardActivation();
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');

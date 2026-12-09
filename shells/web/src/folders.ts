@@ -288,6 +288,43 @@ export function createFolderStore(host: FolderHost) {
 
     // ── Folder CRUD ──────────────────────────────────────────────────────────
 
+    /** Group a drop beside its target. Publish the entire tree in one profile write. */
+    async groupOnItem(target: FolderItem, members: (FolderItem | { type: 'folder'; ref: string })[], label: string): Promise<Folder | null> {
+      if (!members.length || members.some(member => member.ref === target.ref)) return null;
+      return mutate(folders => {
+        const parentId = this.folderOfRef(folders, target.ref);
+        const moving = new Set(members.filter(item => item.type === 'folder').map(item => item.ref));
+        const descendants = new Set<string>();
+        for (const id of moving) {
+          if (!folders.some(folder => folder.id === id && !folder.link)) return null;
+          for (const child of descendantFolderIds(folders, id)) descendants.add(child);
+        }
+        if (parentId && (moving.has(parentId) || descendants.has(parentId))) return null;
+        const siblings = new Set(folders.filter(folder => parentOf(folder) === parentId).map(folder => folder.name));
+        let name = label;
+        for (let n = 2; siblings.has(name); n++) name = label + ' ' + n;
+        const stamp = now();
+        const group: Folder = { id: uuid(), name, parentId, items: [], createdAt: stamp, updatedAt: stamp };
+        const items = new Map([[target.ref, target]]);
+        for (const member of members) {
+          if (member.type === 'folder') continue;
+          const owner = this.folderOfRef(folders, member.ref);
+          if (!owner || (!moving.has(owner) && !descendants.has(owner))) items.set(member.ref, member);
+        }
+        for (const folder of folders) {
+          if (moving.has(folder.id) && !descendants.has(folder.id)) {
+            folder.parentId = group.id;
+            folder.updatedAt = stamp;
+          }
+          const remaining = folder.items.filter(item => !items.has(item.ref));
+          if (remaining.length !== folder.items.length) { folder.items = remaining; folder.updatedAt = stamp; }
+        }
+        group.items = [...items.values()];
+        folders.push(group);
+        return group;
+      });
+    },
+
     async create(name: string, parentId: string | null = null): Promise<Folder> {
       const label = String(name ?? '').trim();
       if (!label) throw new Error('A folder name is required.');

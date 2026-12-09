@@ -7,6 +7,7 @@
  * a value (an event listener), goes through `cat.<module>.<fn>`. Extracted verbatim
  * from mountCatalog() by scripts/split-closure.ts.
  */
+import { launchAssetCard } from '../../lib/card-launch.ts';
 import { updateRouteParams } from '../../lib/url-state.ts';
 import { withCatalogFacet, type CatalogFacet, type CatSort, type TypeFilter } from '../assets-filter.ts';
 import { t, tRaw } from '../../i18n.ts';
@@ -320,7 +321,7 @@ export function wire(cat: CatCtx): void {
       // that applies to the asset's type; passing both is harmless).
       if (ref) {
         const appearance = cat.downloads.gridDownloadAppearance(ref);
-        cat.details.openDetails(ref, appearance.theme?.id ?? null, appearance.treatment?.id ?? null);
+        cat.details.openDetails(ref, appearance.theme?.id ?? null, appearance.treatment?.id ?? null, launchAssetCard(openBtn));
       }
       return;
     }

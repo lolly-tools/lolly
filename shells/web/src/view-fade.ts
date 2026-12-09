@@ -98,7 +98,7 @@ export const VIEW_FADE_HOLD_CLASS = 'view-fade--hold';
  * and the loading card. The pressed frame itself is painted by afterNextPaint() before
  * the teardown, so this is how long the press stays in view, not a wait for paint.
  */
-export const TOOL_OPEN_BEAT_MS = 100;
+export const TOOL_OPEN_BEAT_MS = 700;
 /** What leaveAt() takes out of paint (parts/base.css: display none). */
 export const VIEW_FADE_GONE_CLASS = 'view-fade-gone';
 /** The view's top bar (components/view-topbar.ts), which stays while the rest leaves. */
@@ -312,7 +312,7 @@ export function hasActiveViewFade(): boolean {
  * should run (reduced motion, nothing to snapshot, or no document body).
  */
 export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}): ViewFade | null {
-  if (document.documentElement.dataset.nativeBrowseSwap || prefersReducedMotion() || !document.body || !view.firstChild) return null;
+  if (document.documentElement.dataset.nativeBrowseSwap || (!options.hold && prefersReducedMotion()) || !document.body || !view.firstChild) return null;
 
   // A still-running fade from a previous navigation: drop it now so overlays can't
   // pile up (each is a full-viewport layer - two would double-composite the chrome).

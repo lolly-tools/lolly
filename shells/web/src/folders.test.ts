@@ -213,3 +213,36 @@ test('instantiateSubtree maps pictures through an asset map, keeping catalog ref
   ]);
   assert.ok(root.createdAt && root.updatedAt, 'timestamps are minted on this device');
 });
+
+test('dropping on an item groups the selection beside the target and keeps nested folders intact', async () => {
+  const store = createFolderStore(makeHost());
+  const parent = await store.create('Current');
+  await store.create('New folder', parent.id);
+  const first = await store.create('Archive');
+  const child = await store.create('Photos', first.id);
+  await store.moveItem('inside', child.id, 'image');
+  const target = { type: 'session', ref: 'design' } as const;
+  await store.addItem(parent.id, target);
+  const upload = { type: 'image', ref: 'user/poster' } as const;
+  const group = await store.groupOnItem(target, [upload, { type: 'folder', ref: first.id },
+    { type: 'folder', ref: child.id }, { type: 'image', ref: 'inside' }], 'New folder');
+  assert.ok(group);
+  assert.equal(group.name, 'New folder 2');
+  assert.equal(group.parentId, parent.id);
+  assert.deepEqual(group.items, [target, upload]);
+  assert.deepEqual((await store.get(parent.id))!.items, []);
+  assert.equal((await store.get(first.id))!.parentId, group.id);
+  assert.equal((await store.get(child.id))!.parentId, first.id);
+  assert.deepEqual((await store.get(child.id))!.items, [{ ref: 'inside', type: 'image' }]);
+});
+
+test('root upload accepts a session, while dropping on self or into a descendant leaves the tree intact', async () => {
+  const store = createFolderStore(makeHost());
+  const target = { type: 'image', ref: 'user/logo' } as const;
+  const folder = await store.groupOnItem(target, [{ type: 'session', ref: 'qr' }], 'New folder');
+  assert.equal(folder!.parentId, null);
+  const before = await store.list();
+  assert.equal(await store.groupOnItem(target, [target], 'New folder'), null);
+  assert.equal(await store.groupOnItem(target, [{ type: 'folder', ref: folder!.id }], 'New folder'), null);
+  assert.deepEqual(await store.list(), before);
+});

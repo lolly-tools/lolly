@@ -270,6 +270,24 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
     margin-inline-end: var(--dock-w, 0px);
   }
 
+  .card-launch-surround {
+    position: fixed;
+    z-index: calc(var(--z-top) + 1);
+    pointer-events: none;
+    inset: 0;
+    background: rgb(0 0 0 / 3%);
+    backdrop-filter: saturate(.78) brightness(.93);
+    -webkit-backdrop-filter: saturate(.78) brightness(.93);
+  }
+  .card-launch-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
   /* Cross-view fade overlay (view-fade.ts). A pinned snapshot of the OUTGOING view
      that fades out while the incoming view paints underneath at full opacity - so
      the blank frame between the two is never seen, and chrome common to both views
@@ -291,7 +309,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
     will-change: opacity;
   }
   @media (prefers-reduced-motion: reduce) {
-    .view-fade { display: none; }
+    .view-fade:not(.view-fade--hold) { display: none; }
   }
   /* A held snapshot (view-fade.ts, opening a tool) is a still picture of the view that
      was left. Moving the nodes into the snapshot restarts their CSS animations, so the
@@ -304,8 +322,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
      moves. The fade out is short (--dur-1, 120 ms) and eases out, so the tool comes in
      quickly once its first render is ready. The view that was left can hold renders of
      its own (multi-edit's canvases), so the render canvas and the export stages are
-     left out, as in the blocks above. Reduced motion makes no snapshot, so none of this
-     applies there. */
+     left out, as in the blocks above. A held snapshot under reduced motion leaves as soon as the destination is ready. */
   .view-fade--hold {
     --view-fade-dur: var(--dur-1);
     --view-fade-ease: var(--ease-out);
