@@ -633,14 +633,8 @@ html[data-a11y-motion="reduce"] :is(.tool-masonry:not([data-browse-layout]), .la
   animation: none;
 }
 
-/* Visual feedback on the element that triggered navigation while the tool loads.
-   Opacity-only - a transform here (scale) reflows the masonry's column packing,
-   so the card appears to resize/jump on tap rather than fade. */
-.is-navigating {
-  opacity: 0.45;
-  pointer-events: none;
-  transition: opacity var(--dur-1);
-}
+/* Ignore a second press while the chosen card opens. */
+.is-navigating { pointer-events: none; }
 /* Per-tool icon (tools/<id>/icon.svg, inlined into the catalog index) - sits to
    the LEFT of the name + description. Brand accent; inherits currentColor so it
    themes. (Size/opacity tuned on the svg below.) */
@@ -1166,11 +1160,6 @@ html[data-a11y-previews="hidden"] .gtile .tile-check { top: auto; bottom: 6px; }
 
 .gtile:hover .tool-card-icon svg { opacity: 1; }
 .gtile:hover .gtile-desc { color: hsl(var(--foreground)); }
-/* The pressed card while its tool opens. The dim rides filter, like the hidden tools'
-   dim above, and for the same reason: the entrance cascade's card-in fill pins the
-   opacity property at 1, so an opacity dim never showed on a card the cascade had
-   revealed. opacity: 1 keeps .is-navigating's own 0.45 below from stacking on it. */
-.gtile.is-navigating:not(.is-launching) { opacity: 1; filter: opacity(0.6); }
 /* Cold-load entrance: a quick, satisfying cascade. JS arms the reveal
    (.reveal-armed → tiles start hidden) and an IntersectionObserver adds .is-in
    per tile with a staggered --reveal-delay. So the above-the-fold batch cascades

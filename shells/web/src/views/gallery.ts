@@ -15,6 +15,7 @@
  * and in the selection toolbar.
  */
 
+import { openCardDestination } from '../lib/card-launch.ts';
 import { routeParams as currentRouteParams, updateRouteParams } from '../lib/url-state.ts';
 import { escape } from '../utils.ts';
 import { cssEscape } from '../lib/util/escape.ts';
@@ -1405,7 +1406,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     tile?.classList.add('is-navigating');
     const tool = toolById.get(toolId);
     const look = tool ? resolveExamples(tool)[exIndex] : undefined;
-    window.location.hash = await galleryLookHref(toolId, look);
+    openCardDestination(tile, await galleryLookHref(toolId, look));
   }
 
   // No auto-advance: the example strips move only when the USER moves them

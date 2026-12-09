@@ -10,8 +10,7 @@
  * must show its end, not its first frame, or the snapshot goes blank. The loading card is the one thing that
  * moves, and only the mark shading the theme shows spins: the hidden twin used to spin
  * as well, on the main thread, because a display:none ring cannot run on the compositor.
- * Under either reduced-motion switch the mark is still. The pressed card keeps its dim
- * while the gallery's entrance cascade still holds its opacity.
+ * Under either reduced-motion switch the mark is still. The chosen card keeps its colours.
  *
  * Self-skipping by name where Playwright's Chromium is not installed
  * (`pnpm exec playwright install chromium`).
@@ -161,15 +160,23 @@ test('reduced motion, the system setting or Lolly\'s own: the loading mark is a 
   } finally { await b.close(); }
 });
 
-test('the pressed card shows its dim while the entrance cascade still holds its opacity', { skip: SKIP }, async () => {
+test('the chosen card stays fully opaque before and during the held snapshot', { skip: SKIP }, async () => {
   const b = await (browser as { chromium: any }).chromium.launch({ headless: true });
   try {
     const page = await b.newPage({ reducedMotion: 'no-preference' });
     await page.setContent(PAGE);
     const r = await read(page);
-    assert.equal(r.pressed.filter, 'opacity(0.6)', 'the dim rides filter');
-    const live = await page.evaluate(() => getComputedStyle(document.getElementById('live-pressed')!).filter);
-    assert.equal(live, 'opacity(0.6)', 'and shows in the live gallery, before the snapshot is taken');
+    assert.deepEqual(r.pressed, { filter: 'none', opacity: '1' });
+    const live = await page.evaluate(() => {
+      const el = document.getElementById('live-pressed')!;
+      el.getAnimations().forEach(animation => animation.finish());
+      return ['is-navigating', 'is-launching'].map(state => {
+        el.classList.add(state);
+        const style = getComputedStyle(el);
+        return [style.filter, style.opacity];
+      });
+    });
+    assert.deepEqual(live, [['none', '1'], ['none', '1']]);
   } finally { await b.close(); }
 });
 

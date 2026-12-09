@@ -70,6 +70,16 @@ type Origin = { card: HTMLElement; path: string; at: number };
 let origin: Origin | undefined;
 const routePath = (url: URL) => (url.hash.startsWith('#/') ? url.hash.slice(1) : url.pathname).split('?')[0]!;
 
+function rememberCardDestination(card: HTMLElement, href: string): void {
+  const url = new URL(href, location.href);
+  if (url.origin === location.origin) origin = { card, path: routePath(url), at: performance.now() };
+}
+
+export function openCardDestination(card: HTMLElement | null | undefined, href: string): void {
+  if (card) rememberCardDestination(card, href);
+  window.location.hash = href;
+}
+
 export function watchCardActivation(): void {
   document.addEventListener('click', event => {
     origin = undefined;
@@ -78,8 +88,7 @@ export function watchCardActivation(): void {
     const card = control?.closest<HTMLElement>('.gtile, .ftile, .folder-tile');
     if (!control || !card || control.hasAttribute('download') || control.getAttribute('target') === '_blank') return;
     const href = control.getAttribute('href') ?? '#/tool/' + control.dataset.resume;
-    const url = new URL(href, location.href);
-    if (url.origin === location.origin) origin = { card, path: routePath(url), at: performance.now() };
+    rememberCardDestination(card, href);
   }, true);
   window.addEventListener('pagehide', () => { origin = undefined; finishActive?.(); });
 }

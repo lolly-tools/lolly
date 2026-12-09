@@ -309,7 +309,8 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
     will-change: opacity;
   }
   @media (prefers-reduced-motion: reduce) {
-    .view-fade:not(.view-fade--hold) { display: none; }
+    .view-fade { display: none; }
+    .view-fade--hold { display: block; }
   }
   /* A held snapshot (view-fade.ts, opening a tool) is a still picture of the view that
      was left. Moving the nodes into the snapshot restarts their CSS animations, so the
