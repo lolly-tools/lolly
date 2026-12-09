@@ -19,7 +19,7 @@ right people see them. Nothing in the check writes to the source. Allow about ha
 | [Orange Logic](orange-logic.md) | Fields, authentication, paging, substituted formats and storage hosts | yes, with detail |
 | [Optimizely CMP](optimizely-cmp.md) | Endpoints, field names, the token endpoint, the download host and publishing | no |
 | [Penpot](penpot.md) | RPC command and field names, and the exporter call | no |
-| [Brandfolder](brandfolder.md) | The two availability field names | no |
+| [Brandfolder](brandfolder.md) | A populated end date and the resulting expiry | first page on Work versions with the Brandfolder shape report |
 
 [Google Drive](gdrive.md) has no open checklist in its driver, but it has its own
 [acceptance check](#google-drive) to run before go-live. The other sources (S3, git, Dropbox and
@@ -285,8 +285,7 @@ the exact text of any error and the product version.
   publishing.
 - **Penpot** has no shape report either. Run a preview and a sync, confirm the token sets appear
   on the console's **Design system** tab, and import one board through **Search & import**.
-- **Brandfolder**: give one asset availability dates in Brandfolder and confirm an availability
-  window appears for it in Lolly Work.
+- **Brandfolder**: select a test asset with a known end date. Check the window on the synced asset, then check the picker and an existing file URL after expiry. A first-page field report can confirm the key even when every sampled value is null.
 :::
 
 <!--i:eti-award-->

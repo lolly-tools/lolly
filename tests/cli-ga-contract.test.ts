@@ -65,6 +65,14 @@ const DECK_TEMPLATE = '<div class="deck">' +
 const NOFONT_TEMPLATE =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">' +
   '<text x="12" y="50" font-family="Nonexistent Face" font-size="28">{{label}}</text></svg>';
+// The family comes from an input, as a layer's or a field's font does in a real tool.
+const FONTINPUT_TEMPLATE =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">' +
+  '<text x="12" y="50" font-family="{{face}}" font-size="28">{{label}}</text></svg>';
+// A generic family asks for no particular face, so it is never a missing font.
+const GENERIC_TEMPLATE =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">' +
+  '<text x="12" y="50" font-family="sans-serif" font-size="28">{{label}}</text></svg>';
 
 function manifest(id: string, extra: Record<string, unknown> = {}): string {
   return JSON.stringify({
@@ -82,7 +90,7 @@ if (!SKIP_NO_FONT) await copyFile(OUTFIT_SRC, join(root, 'catalog', 'fonts', 'tt
 await writeFile(join(root, 'catalog', 'assets', 'index.json'), JSON.stringify({ assets: [] }));
 await writeFile(
   join(root, 'catalog', 'tools', 'index.json'),
-  JSON.stringify({ version: '1', tools: [{ id: 'vec-tool' }, { id: 'text-tool' }, { id: 'nofont-tool' }, { id: 'mic-tool' }, { id: 'shadow-tool' }, { id: 'ico-tool' }, { id: 'xform-tool' }, { id: 'data-tool' }, { id: 'busy-tool' }, { id: 'deck-tool' }] }),
+  JSON.stringify({ version: '1', tools: [{ id: 'vec-tool' }, { id: 'text-tool' }, { id: 'nofont-tool' }, { id: 'fontinput-tool' }, { id: 'generic-font-tool' }, { id: 'mic-tool' }, { id: 'shadow-tool' }, { id: 'ico-tool' }, { id: 'xform-tool' }, { id: 'data-tool' }, { id: 'busy-tool' }, { id: 'deck-tool' }] }),
 );
 
 const TOOLS: Array<[string, string, string]> = [
@@ -99,6 +107,13 @@ const TOOLS: Array<[string, string, string]> = [
   })],
   ['text-tool', TEXT_TEMPLATE, manifest('text-tool')],
   ['nofont-tool', NOFONT_TEMPLATE, manifest('nofont-tool')],
+  ['fontinput-tool', FONTINPUT_TEMPLATE, manifest('fontinput-tool', {
+    inputs: [
+      { id: 'label', type: 'text', label: 'Label', default: 'Hamburg' },
+      { id: 'face', type: 'text', label: 'Face', default: 'Nonexistent Face' },
+    ],
+  })],
+  ['generic-font-tool', GENERIC_TEMPLATE, manifest('generic-font-tool')],
   // A tool gated on a capability this shell cannot provide (contract B11).
   ['mic-tool', VEC_TEMPLATE, manifest('mic-tool', { capabilities: ['microphone', 'screen'] })],
   // A tool whose INPUT is named like a reserved export flag (contract B7) - the shape
@@ -652,19 +667,67 @@ test('--text=live is the opt-out, and keeps editable <text>', { skip: SKIP_NO_FO
   assert.match(svg, /Hamburg/);
 });
 
-test('an unresolvable font falls back to live <text> WITH a warning, never silently', async () => {
-  const out = outPath('svg');
-  const { stderr } = await run({ toolId: 'nofont-tool', params: {}, outputPath: out, format: 'svg' });
-  const svg = await readFile(out, 'utf8');
-  assert.match(svg, /<text\b/, 'SVG can represent live text, so the file still renders');
-  assert.match(stderr, /kept live <text>/);
-  assert.match(stderr, /Nonexistent Face/);
-});
+// ── plan 399: a named family with no font file ───────────────────────────────
 
-test('--strict turns that fallback into a refusal (exit 4) with nothing written', async () => {
+test('a named family with no font file fails the render by default (exit 4), giving the family and the line', async () => {
   const out = outPath('svg');
   await assert.rejects(
-    () => run({ toolId: 'nofont-tool', params: {}, outputPath: out, format: 'svg' }, { strict: true }),
+    () => run({ toolId: 'nofont-tool', params: {}, outputPath: out, format: 'svg' }),
+    (e: CliErr) => {
+      assert.equal(e.exit, EXIT.REFUSED);
+      assert.equal(e.kind, 'MISSING_FONT');
+      assert.match(e.message, /"Nonexistent Face" \(the line "Hamburg"\) has no font file here, so nothing was written\./);
+      assert.match(e.message, /--missing-font=fallback/);
+      return true;
+    },
+  );
+  assert.equal(existsSync(out), false);
+  resetOutput();
+});
+
+test('the failure gives the input that asks for the family', async () => {
+  const out = outPath('svg');
+  await assert.rejects(
+    () => run({ toolId: 'fontinput-tool', params: {}, outputPath: out, format: 'svg' }),
+    (e: CliErr) => {
+      assert.equal(e.kind, 'MISSING_FONT');
+      assert.match(e.message, /"Nonexistent Face" \(input "face"; the line "Hamburg"\)/);
+      return true;
+    },
+  );
+  assert.equal(existsSync(out), false);
+  resetOutput();
+});
+
+test('a PNG fails before any browser is asked to draw the family', async () => {
+  const out = outPath('png');
+  await assert.rejects(
+    () => run({ toolId: 'nofont-tool', params: {}, outputPath: out, format: 'png' }),
+    (e: CliErr) => {
+      assert.equal(e.kind, 'MISSING_FONT');
+      assert.match(e.message, /Nonexistent Face/);
+      return true;
+    },
+  );
+  assert.equal(existsSync(out), false);
+  resetOutput();
+});
+
+test('--missing-font=fallback keeps the old behaviour: live <text> and one warning that gives the family', async () => {
+  const out = outPath('svg');
+  const { stderr } = await run({ toolId: 'nofont-tool', params: { 'missing-font': 'fallback' }, outputPath: out, format: 'svg' });
+  const svg = await readFile(out, 'utf8');
+  assert.match(svg, /<text\b/, 'SVG can represent live text, so the file still renders');
+  assert.match(stderr, /Warning: "Nonexistent Face" \(the line "Hamburg"\) has no font file here\. 1 line was kept as live text/);
+  const codes = recordedWarnings().map(w => w.code);
+  assert.deepEqual(codes.filter(c => c === 'MISSING_FONT'), ['MISSING_FONT']);
+  assert.ok(!codes.includes('TEXT_NOT_OUTLINED'), 'the run is warned about once, under the family');
+});
+
+test('--missing-font=fallback --strict still refuses the live <text> (exit 4) with nothing written', async () => {
+  const out = outPath('svg');
+  await assert.rejects(
+    () => run({ toolId: 'nofont-tool', params: { 'missing-font': 'fallback' }, outputPath: out, format: 'svg' }, { strict: true }),
     (e: CliErr) => {
       assert.equal(e.exit, EXIT.REFUSED);
       assert.equal(e.kind, 'TEXT_NOT_OUTLINED');
@@ -673,6 +736,32 @@ test('--strict turns that fallback into a refusal (exit 4) with nothing written'
   );
   assert.equal(existsSync(out), false);
   resetOutput();
+});
+
+test('--missing-font takes fail or fallback, and a link cannot turn the check off', async () => {
+  await assert.rejects(
+    () => run({ toolId: 'nofont-tool', params: { 'missing-font': 'maybe' }, outputPath: outPath('svg'), format: 'svg' }),
+    (e: CliErr) => { assert.equal(e.exit, EXIT.USAGE); assert.equal(e.kind, 'BAD_FLAG_VALUE'); return true; },
+  );
+  await assert.rejects(
+    () => run({ toolId: 'nofont-tool', params: { 'missing-font': 'fallback' }, linkParams: new Set(['missing-font']), outputPath: outPath('svg'), format: 'svg' }),
+    (e: CliErr) => { assert.equal(e.kind, 'MISSING_FONT'); return true; },
+  );
+  resetOutput();
+});
+
+test('a generic family is never a missing font', async () => {
+  const out = outPath('svg');
+  await run({ toolId: 'generic-font-tool', params: {}, outputPath: out, format: 'svg' });
+  assert.ok(existsSync(out));
+  assert.ok(!recordedWarnings().some(w => w.code === 'MISSING_FONT'));
+});
+
+test('a platform face (Outfit) is never a missing font', { skip: SKIP_NO_FONT }, async () => {
+  const out = outPath('svg');
+  await run({ toolId: 'text-tool', params: {}, outputPath: out, format: 'svg' });
+  assert.ok(existsSync(out));
+  assert.ok(!recordedWarnings().some(w => w.code === 'MISSING_FONT'));
 });
 
 // ── B10: `-` means stdout ────────────────────────────────────────────────────

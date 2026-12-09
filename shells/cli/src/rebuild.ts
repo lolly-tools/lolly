@@ -183,7 +183,12 @@ export async function rebuildSession(artifactPath: string, lollyPath: string): P
       toolId,
       // no-provenance is the whole reason this comparison can exist: a credential and the
       // imprint both embed a fresh timestamp.
-      params: { ...params, 'no-provenance': '1' },
+      params: { ...params, 'no-provenance': '1', ...(params['missing-font'] ? {} : {
+        // A rebuild draws what the file was drawn with as far as this machine can, and its
+        // own text report says which face stood in, so a missing family is a difference
+        // to report rather than a reason to stop (plan 399).
+        'missing-font': 'fallback',
+      }) },
       // The session came inside a file someone else made: it says what to draw,
       // never which files on this computer to read.
       linkParams: new Set(Object.keys(params)),

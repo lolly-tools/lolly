@@ -220,6 +220,7 @@ export async function main(): Promise<void> {
     const { checkoutSource, verifyFrontendReceipt, verifySignedSourceCatalog } = await import('./release-frontend-receipt.ts');
     await verifySignedSourceCatalog(env.VITE_CATALOG_PUBLIC_KEY_JWK!);
     const directory = target === 'web' ? 'shells/web/dist' : `${TAURI_DIR[target]}/dist`;
+    if (target === 'web') run(process.execPath, ['--test', 'shells/web/src/lib/ask/vectors-staleness.test.ts'], { ...build, LOLLY_ASK_INFO_DIR: 'shells/web/dist/info' });
     verifyFrontendReceipt(resolve(ROOT, directory), checkoutSource(ROOT), target, env.LOLLY_PROFILE ?? 'lolly-demo', env.VITE_CATALOG_PUBLIC_KEY_JWK!);
     run(process.execPath, ['scripts/verify-release-catalog.ts', '--root', directory], build);
     return;
@@ -227,6 +228,7 @@ export async function main(): Promise<void> {
   if (target === 'web') {
     if (phase === 'combined') sign(env);
     run(packageManager, ['run', 'build:web'], build);
+    run(process.execPath, ['--test', 'shells/web/src/lib/ask/vectors-staleness.test.ts'], { ...build, LOLLY_ASK_INFO_DIR: 'shells/web/dist/info' });
     run(process.execPath, ['scripts/build-catalog-renditions.ts', '--root', 'shells/web/dist'], build);
     if (phase === 'build') return;
     sign(env, [
