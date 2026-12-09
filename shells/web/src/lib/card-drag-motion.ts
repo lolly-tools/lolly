@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: MPL-2.0
+import { prefersReducedMotion } from './a11y-prefs.ts';
+
+function motionAllowed(): boolean {
+  return !prefersReducedMotion() && !document.documentElement.hasAttribute('data-perf-ui');
+}
+
+/** Only the artwork travels. The original card continues to own focus and its drop slot. */
+export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string) {
+  const doc = source.ownerDocument;
+  const win = doc.defaultView!;
+  const rect = source.getBoundingClientRect();
+  const width = Math.min(rect.width, 210);
+  const height = Math.min(rect.height, 190);
+  const anchorX = (x - rect.left) * width / (rect.width || 1);
+  const anchorY = (y - rect.top) * height / (rect.height || 1);
+  const card = doc.createElement('div');
+  card.className = 'launcher-drag-ghost';
+  card.inert = true;
+  card.setAttribute('aria-hidden', 'true');
+  const caption = doc.createElement('span');
+  caption.textContent = name;
+  card.append(art, caption);
+  card.style.width = width + 'px';
+  card.style.height = height + 'px';
+  card.style.transformOrigin = anchorX + 'px ' + anchorY + 'px';
+  doc.body.append(card);
+  // The hold has already won the gesture. A swipe before pickup stays native.
+  const keepHeldTouch = (event: TouchEvent) => {
+    if (event.touches.length === 1 && event.cancelable) event.preventDefault();
+  };
+  if (pointerType === 'touch') doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
+
+  const spring = motionAllowed() && typeof win.requestAnimationFrame === 'function';
+  let left = x - anchorX, top = y - anchorY;
+  let lastLeft = left, angle = 0, velocity = 0;
+  let frame = 0, lastTime = 0;
+  const paint = () => {
+    card.style.transform = `translate3d(${left}px,${top}px,0) rotate(${angle}deg) scale(${spring ? 1.035 : 1})`;
+  };
+  const tick = (time: number) => {
+    frame = 0;
+    const dt = Math.min(0.032, Math.max(0.001, (time - lastTime) / 1000));
+    lastTime = time;
+    const target = Math.max(-6, Math.min(6, (left - lastLeft) * 0.012 / dt));
+    lastLeft = left;
+    velocity += ((target - angle) * 310 - velocity * 24) * dt;
+    angle += velocity * dt;
+    if (Math.abs(angle) + Math.abs(velocity) > 0.05) frame = win.requestAnimationFrame(tick);
+    else angle = velocity = 0;
+    paint();
+  };
+  paint();
+  return {
+    move(px: number, py: number) {
+      left = px - anchorX;
+      top = py - anchorY;
+      if (!spring) { paint(); return; }
+      if (!frame) {
+        lastTime = win.performance.now() - 16;
+        frame = win.requestAnimationFrame(tick);
+      }
+    },
+    finish(destination?: HTMLElement | null) {
+      doc.removeEventListener('touchmove', keepHeldTouch);
+      if (frame) win.cancelAnimationFrame(frame);
+      const end = destination?.isConnected ? destination.getBoundingClientRect() : null;
+      if (!end?.width || !spring || !card.animate) { card.remove(); return; }
+      const scale = Math.min(end.width / (width || 1), end.height / (height || 1), 1);
+      const endX = end.left + (end.width - width) / 2 + (0.5 * width - anchorX) * (1 - scale);
+      const endY = end.top + (end.height - height) / 2 + (0.5 * height - anchorY) * (1 - scale);
+      const anim = card.animate([
+        { transform: card.style.transform, opacity: 1 },
+        { transform: `translate3d(${endX}px,${endY}px,0) scale(${scale})`, opacity: 0 },
+      ], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+      void anim.finished.then(() => card.remove(), () => card.remove());
+    },
+  };
+}
+
+/** Leave stationary cards connected so their artwork and entrance animations keep their place. */
+export function syncCardOrder(grid: HTMLElement, cards: HTMLElement[]): void {
+  let next = grid.firstElementChild;
+  for (const card of cards) {
+    if (card !== next) grid.insertBefore(card, next);
+    next = card.nextElementSibling;
+  }
+}
+
+const shifts = new WeakMap<HTMLElement, Animation>();
+
+/** A moving neighbour still accepts a drop in its actual layout slot. */
+export function cardSlotRect(card: HTMLElement): DOMRect {
+  const box = card.getBoundingClientRect();
+  if (!shifts.has(card)) return box;
+  const [x, y] = getComputedStyle(card).translate.split(' ').map(parseFloat);
+  return new DOMRect(box.x - (x || 0), box.y - (y || 0), box.width, box.height);
+}
+
+export function moveCardSlots(cards: HTMLElement[], change: () => void): void {
+  if (!motionAllowed() || !cards[0]?.animate) { change(); return; }
+  const before = cards.map(card => card.getBoundingClientRect());
+  for (const card of cards) { shifts.get(card)?.cancel(); shifts.delete(card); }
+  change();
+  const after = cards.map(card => card.getBoundingClientRect());
+  cards.forEach((card, i) => {
+    const a = before[i]!, b = after[i]!;
+    if (!a.width || !b.width || (a.x === b.x && a.y === b.y)) return;
+    const anim = card.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }],
+      { duration: 150, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    shifts.set(card, anim);
+    const done = () => { if (shifts.get(card) === anim) shifts.delete(card); };
+    void anim.finished.then(done, done);
+  });
+}
+
+/** Preserve the system drag across windows. The visible card supplies its image and grab point. */
+export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy' | 'move', data: Record<string, string>): void {
+  const transfer = event.dataTransfer;
+  if (!transfer) return;
+  transfer.effectAllowed = effect;
+  for (const [type, value] of Object.entries(data)) transfer.setData(type, value);
+  if (!transfer.setDragImage || !event.target || event.defaultPrevented) return;
+  const box = card.getBoundingClientRect();
+  transfer.setDragImage(card, event.clientX - box.left, event.clientY - box.top);
+  if (!motionAllowed() || !card.animate) return;
+  // Native dragend goes to the initiating element, even when it is a nested grip.
+  const lift = card.animate([{ scale: '1' }, { scale: '.97' }], { duration: 140, fill: 'forwards', easing: 'ease-out' });
+  const release = () => {
+    const scale = getComputedStyle(card).scale;
+    lift.cancel();
+    if (card.isConnected && motionAllowed()) card.animate([{ scale }, { scale: '1' }], { duration: 160, easing: 'ease-out' });
+  };
+  const source = event.target;
+  source.addEventListener('dragend', release, { once: true });
+  queueMicrotask(() => {
+    if (event.defaultPrevented) { source.removeEventListener('dragend', release); lift.cancel(); }
+  });
+}
+
+export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: string): void {
+  startCardDrag(event, card, 'copy', { 'text/lolly-asset': id, 'text/plain': id });
+}

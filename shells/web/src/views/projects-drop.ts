@@ -6,6 +6,7 @@
  * Projects, and for `.lolly` files, the drop chooser runs as before, because there
  * the person still has a choice to make.
  */
+import { startCardDrag } from '../lib/card-drag-motion.ts';
 import type { PickerHost } from './picker.ts';
 import type { DropChooserHooks } from '../lib/drop-router.ts';
 import { holdEarlyDrops } from '../lib/drop-early.ts';
@@ -18,8 +19,7 @@ export function wireProjectDragSources(root: HTMLElement): void {
     const kind = tile.dataset.kind!;
     tile.draggable = true;
     tile.addEventListener('dragstart', event => {
-      event.dataTransfer!.setData('text/lolly-' + kind, tile.dataset.ref!);
-      event.dataTransfer!.effectAllowed = 'move';
+      startCardDrag(event, tile, 'move', { ['text/lolly-' + kind]: tile.dataset.ref! });
       tile.classList.add('is-dragging');
       root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
     });

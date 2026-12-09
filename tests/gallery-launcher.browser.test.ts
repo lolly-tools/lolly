@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
+import { shellSettled } from './helpers/shell-settled.ts';
 import { browseSearch } from './helpers/browse-search.ts';
 
 const origin = process.env.LOLLY_IMPORT_TEST_URL;
@@ -111,7 +112,7 @@ test('personal launcher reorders tiles, groups into folders, persists across rel
 
       // 5. Utilities view (#/u) maintains its own independent personal launcher layout + Carry Mode + Ungroup.
       await page.goto(`${origin}/#/u`, { waitUntil: 'networkidle' });
-      const utilSlots = page.locator('.tool-masonry > .gtile:not(.is-filtered):not(.gtile--hiddenbox)');
+      const utilSlots = page.locator('#view .tool-masonry--utility > .gtile:not(.is-filtered):not(.gtile--hiddenbox)');
       await utilSlots.first().waitFor();
       assert.equal(await page.locator('.tool-masonry > .gtile--group').count(), 0, 'Utilities starts independent of Home folders');
 
@@ -135,4 +136,48 @@ test('personal launcher reorders tiles, groups into folders, persists across rel
   } finally {
     await closeBrowser();
   }
+});
+
+test('a touch drag keeps the tool artwork under the finger and commits the drop', {
+  skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell', timeout: 60_000,
+}, async () => {
+  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 850 }, hasTouch: true });
+    try {
+      await page.goto(`${origin}/#/tools`, { waitUntil: 'networkidle' });
+      await shellSettled(page);
+      const tiles = page.locator('.tool-masonry > .gtile[data-launcher-ref]:visible');
+      await tiles.first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await tiles.first().tap({ trial: true });
+      const positions = await page.waitForFunction(() => {
+        const slots = [...document.querySelectorAll<HTMLElement>('.tool-masonry > .gtile[data-launcher-ref]')].filter(el => el.offsetHeight);
+        const [first, second] = slots;
+        if (!first || !second) return false;
+        const point = (el: HTMLElement, fraction: number) => {
+          const box = el.getBoundingClientRect();
+          return { x: box.left + box.width * fraction, y: box.top + box.height * .7 };
+        };
+        const from = point(first, .5), to = point(second, .9);
+        if (!first.contains(document.elementFromPoint(from.x, from.y)) || !second.contains(document.elementFromPoint(to.x, to.y))) return false;
+        return { from, next: second.dataset.launcherRef! };
+      });
+      const points = await positions.jsonValue();
+      assert.ok(points);
+      const { x, y } = points.from;
+      const client = await page.context().newCDPSession(page);
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      const art = page.locator('.launcher-drag-ghost .launcher-group-cell');
+      await page.waitForFunction(() => !!document.querySelector('.launcher-drag-ghost .launcher-group-cell'));
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 20, y }] });
+      const destination = await tiles.nth(1).boundingBox();
+      assert.ok(destination);
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove',
+        touchPoints: [{ x: destination.x + destination.width * .9, y: destination.y + destination.height * .7 }] });
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await art.waitFor({ state: 'detached' });
+      assert.equal(await tiles.first().getAttribute('data-launcher-ref'), points.next);
+    } finally { await page.close(); }
+  } finally { await closeBrowser(); }
 });

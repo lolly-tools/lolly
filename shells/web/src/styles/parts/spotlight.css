@@ -140,15 +140,19 @@
 /* Entry motion - the class is added by JS only when prefersReducedMotion()
    (OS query OR the app a11y pref) allows it; the two gates below are the
    belt-and-braces for a stale class. */
-.spotlight-anim { animation: spotlight-in 0.16s ease; }
-@keyframes spotlight-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
+.spotlight-anim {
+  animation: spotlight-in var(--ui-motion-overlay) var(--ui-motion-spring-gentle),
+    spotlight-fade var(--ui-motion-feedback) var(--ui-motion-standard);
 }
+@keyframes spotlight-in {
+  from { translate: 0 8px; scale: .985; }
+  to { translate: none; scale: none; }
+}
+@keyframes spotlight-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .spotlight-anim { animation: none; }
 }
-html[data-a11y-motion="reduce"] .spotlight-anim { animation: none; }
+html:is([data-a11y-motion="reduce"], [data-perf-ui]) .spotlight-anim { animation: none; }
 
 /* The listbox: internal scroll, the panel's max-height is set inline. */
 .spotlight-list {

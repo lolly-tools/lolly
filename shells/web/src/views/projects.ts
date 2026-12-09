@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+
 import { embeddablePictureSrc, rowPicture } from '../lib/session-picture.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { updateRouteParams } from '../lib/url-state.ts';

@@ -245,8 +245,7 @@ export function mountModal<T = void>(content: string, opts: ModalOptions<T>): Mo
       try {
         exitAnim = dlg.animate(
           [
-            { opacity: 1, transform: 'none' },
-            { opacity: 0, transform: 'translateY(4px) scale(.985)' },
+            { opacity: 0, translate: '0 4px', scale: '.985' },
           ],
           { duration: MODAL_EXIT_MS, easing: MODAL_EXIT_EASE, fill: 'forwards' },
         );

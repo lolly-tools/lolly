@@ -106,9 +106,9 @@
     },
     "shells/web/src/views/gallery-launcher.ts": {
       "lines": 1581,
-      "largestFunctionLines": 1567,
+      "largestFunctionLines": 1549,
       "importFanIn": 1,
-      "importFanOut": 4,
+      "importFanOut": 5,
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
@@ -126,10 +126,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2334,
-      "largestFunctionLines": 1988,
+      "lines": 2332,
+      "largestFunctionLines": 1985,
       "importFanIn": 35,
-      "importFanOut": 75,
+      "importFanOut": 76,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
@@ -148,9 +148,9 @@
     },
     "shells/web/src/views/tool-inputs.ts": {
       "lines": 2789,
-      "largestFunctionLines": 2029,
+      "largestFunctionLines": 2027,
       "importFanIn": 9,
-      "importFanOut": 50,
+      "importFanOut": 51,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
