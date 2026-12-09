@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { FolderItem, createFolderStore } from '../folders.ts';
-import { icon } from '../lib/icons.ts';
+import { iconNode } from '../lib/icon-node.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 
@@ -22,12 +22,14 @@ function groupPreview(tile: HTMLElement, source: HTMLElement | null, kind: strin
     img.alt = '';
     cover.append(img);
   } else {
-    cover.innerHTML = icon(kind === 'folder' ? 'folder' : kind === 'image' ? 'image' : 'document');
+    const glyph = iconNode(kind === 'folder' ? 'folder' : kind === 'image' ? 'image' : 'document');
+    if (glyph) cover.append(glyph);
   }
   if (figure.querySelector('.tile-cover--empty')) {
     const fallback = document.createElement('span');
     fallback.className = 'group-drop-empty';
-    fallback.innerHTML = icon(tile.dataset.kind === 'image' ? 'image' : 'document');
+    const glyph = iconNode(tile.dataset.kind === 'image' ? 'image' : 'document');
+    if (glyph) fallback.append(glyph);
     cover.append(fallback);
   }
   figure.prepend(cover);
