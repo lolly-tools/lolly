@@ -309,9 +309,14 @@ export async function wireEmojiPref(pv: ProfileViewCtx): Promise<void> {
   const section = viewEl.querySelector<HTMLElement>('#emoji-pref-section');
   const body = viewEl.querySelector<HTMLElement>('#emoji-pref-body');
   if (!body) return;
-  const [{ mountEmojiStyleControl }, { currentEmojiPreference, setEmojiPreference }] = await Promise.all([
+  const [
+    { mountEmojiStyleControl },
+    { currentEmojiPreference, setEmojiPreference },
+    { readEmojiSetSpecimens, threeExampleGlyphNodes },
+  ] = await Promise.all([
     import('../../components/emoji-style-control.ts'),
     import('../../lib/emoji-prefs.ts'),
+    import('../../lib/emoji-specimen.ts'),
   ]);
   const prefsHost = host as unknown as Parameters<typeof setEmojiPreference>[0];
   const saved = await currentEmojiPreference(prefsHost);
@@ -319,7 +324,10 @@ export async function wireEmojiPref(pv: ProfileViewCtx): Promise<void> {
   // this card exists at all, and it is what turns a stored pin into the set's own
   // name in the collapsed summary. A device with no packs gets no card rather than
   // an empty dropdown, the same answer the tool sidebar gives.
-  const sets = host.emoji ? await host.emoji.sets().catch(() => []) : [];
+  const [sets, setSpecimens] = await Promise.all([
+    host.emoji ? host.emoji.sets().catch(() => []) : Promise.resolve([]),
+    readEmojiSetSpecimens(host),
+  ]);
   if (!viewEl.isConnected) return;
   if (!sets.length) {
     if (section) section.hidden = true;
@@ -333,6 +341,18 @@ export async function wireEmojiPref(pv: ProfileViewCtx): Promise<void> {
     // the only honest thing left to say about it.
     const label = known?.label ?? (id ? id.split('/').slice(-2).join('/') : '');
     pv.summaries.setSummary('emoji-pref-section', label || t('No set chosen'));
+    if (!known) return;
+    const summaryEl = viewEl.querySelector<HTMLElement>('[data-summary="emoji-pref-section"]');
+    const glyphs = threeExampleGlyphNodes(setSpecimens.get(`${known.pin.id}@${known.pin.pin.version}`), 3);
+    if (!summaryEl || !glyphs.length) return;
+    const strip = document.createElement('span');
+    strip.className = 'profile-emoji-summary-glyphs';
+    strip.setAttribute('aria-hidden', 'true');
+    strip.append(...glyphs);
+    const text = document.createElement('span');
+    text.className = 'profile-emoji-summary-label';
+    text.textContent = label;
+    summaryEl.replaceChildren(strip, text);
   };
   body.textContent = '';
   mountEmojiStyleControl(body, {
@@ -340,6 +360,7 @@ export async function wireEmojiPref(pv: ProfileViewCtx): Promise<void> {
     mode: 'preference',
     value: saved,
     sets,
+    setSpecimens,
     onChange: (next) => {
       summarise(next);
       // A preference is never a document, so nothing here is applied to anything

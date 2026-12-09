@@ -128,10 +128,10 @@ export function uploadsSectionHtml(cat: CatCtx, items: AssetRef[]): string {
   const selectBar = items.length ? `<div class="cat-uploads-bar"><button type="button" class="cat-uploads-selectall" data-selectall aria-pressed="${allSel}">${allSel ? t('Deselect all') : t('Select all')}</button><span class="cat-storage-chip" data-storage-chip hidden></span></div>` : '';
   return `<section class="cat-group cat-group--uploads${isCollapsed ? ' is-collapsed' : ''}" data-group="${key}">
       <button type="button" class="cat-group-head" data-cat-toggle="${key}" aria-expanded="${!isCollapsed}">
-        <span class="cat-group-chevron">${CHEVRON}</span>
         <span class="cat-group-icon">${categoryGlyph('uploads')}</span>
         <span class="cat-group-title">${t('Your uploads')}</span>
         ${items.length ? `<span class="cat-group-count">${items.length}</span>` : ''}
+        <span class="cat-group-chevron">${CHEVRON}</span>
       </button>
       <div class="cat-group-body">
         <div class="cat-uploads-toolbar"><div class="cat-uploads-strip" role="group" aria-label="${escapeText(t('Your uploads'))}">${dropzone}${actions}</div>${selectBar}</div>

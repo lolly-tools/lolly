@@ -8,6 +8,7 @@ test('Settings starts with preferences and preserves focused controls', () => {
   for (const params of ['', 'tab=preferences', 'lang=de', 'tab=unknown', 'focus=storage-section', 'focus=use-details&tab=brand']) {
     assert.deepEqual(settingsRoute(params), { name: 'profile', params });
   }
+  assert.deepEqual(settingsRoute('focus=activity-section'), { name: 'dashboard', params: 'tab=activity' });
 });
 
 test('every dashboard destination is reachable inside Settings', () => {

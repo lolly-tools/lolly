@@ -96,17 +96,19 @@
 }
 .catalog .cat-group-head[aria-expanded="false"]{background-color:color-mix(in oklab, var(--ui-color-surface-muted) 65%, transparent) !important}
 
-.catalog .cat-group-chevron { display: inline-flex; transition: transform var(--dur-2) ease; color: hsl(var(--muted-foreground)); }
-/* Per-category glyph (lib/category-icons.ts) - sits between the chevron and title. */
+.catalog .cat-group-chevron { display: inline-flex; flex-shrink: 0; transition: transform var(--dur-2) ease; color: hsl(var(--muted-foreground)); }
+/* Leading category glyph (lib/category-icons.ts), followed by title and right-aligned count + chevron. */
 .catalog .cat-group-icon { display: inline-flex; flex-shrink: 0; color: var(--ui-color-text-accent); opacity:.5;}
 .catalog .cat-group:not(.is-collapsed) .cat-group-chevron { transform: rotate(90deg); }
 .catalog .cat-group-title {
+  flex: 1 1 auto; min-width: 0;
   font-size: calc(1.05rem * var(--a11y-fs)); font-weight: 700;
   /* Fully declared: the summary component's `.cat-group-title` (uppercase, letter-spaced,
      muted) would otherwise leak in - this is a plain, dark section heading. */
   text-transform: none; letter-spacing: normal; color: hsl(var(--foreground));
 }
 .catalog .cat-group-count {
+  flex-shrink: 0; margin-inline-start: auto;
   font-size: var(--fs-sm); font-weight: 600; color: hsl(var(--muted-foreground));
   background: hsl(var(--muted) / .6); border-radius: var(--radius-pill); padding: 1px 8px;
 }

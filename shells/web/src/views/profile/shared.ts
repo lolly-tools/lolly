@@ -189,7 +189,6 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
   { id: 'offline-section', icon: 'download', label: 'Available offline', keywords: 'offline download pwa install cache built-in device ai npu 0 mb apple intelligence aicore webgpu' },
   // The rail and search omit this alongside its form outside Tauri.
   { id: 'hotfolder-section', icon: 'download', label: 'Hot folder', keywords: 'hot folder watch auto import ingest desktop drop directory' },
-  { id: 'activity-section', icon: 'history', label: 'Your activity', keywords: 'activity usage metrics stats history recent' },
   { id: 'feature-flags-section', icon: 'sliders', label: 'Additional options', keywords: 'additional options features preferences jelly neurospicy toggles' },
   // A member of an instance finds "Sign out", who is signed in and the Inbox in this card,
   // so searching for those words opens the card.

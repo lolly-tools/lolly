@@ -1727,7 +1727,13 @@ async function compute(model, canvasSize) {
   // unless the person set Transparent background themselves. The switch is written
   // back as a value so the sidebar, the link and the export all agree.
   var paintChosen = chosenGround(model);
-  if (paintChosen) inputs.transparentBg = false;
+  var explicitTransparentBg = /^\s*(transparent|none)\s*$/i.test(String(inputs.background || ''));
+  if (explicitTransparentBg) {
+    inputs.transparentBg = true;
+    inputs.background = '';
+  } else if (paintChosen) {
+    inputs.transparentBg = false;
+  }
   _transparent = flag(inputs.transparentBg);
   var palette = await toolSurface(inputs, { ink: 'headingColor', accent: 'inkColor' }, model);
   inputs = Object.assign({}, inputs, { background: palette.surfacePaper, headingColor: palette.surfaceInk, inkColor: palette.surfaceAccent });

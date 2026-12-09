@@ -1,7 +1,7 @@
 <?xml version="1.0" standalone="no"?>
 <svg id="d3-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" style="width:100%;height:auto;display:block;" data-lolly-anno="vector bar bar3d auto grouped monotone uniform none linear auto ordered category  #ffffff bc">
   <title>bar chart</title>
-  <desc>bar chart uses 6 data rows across 1 series, styled from Lolly Demo.</desc>
+  <desc>bar chart uses 6 data rows across 1 series, styled from the active brand.</desc>
   <defs>
     <style>
       /* Brand font via the injected var (community pattern - no @font-face here;
