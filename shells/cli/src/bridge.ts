@@ -281,8 +281,9 @@ interface CliExportRenderOpts extends ExportOpts {
    *  always outlined regardless. */
   text?: 'outline' | 'live';
   /** Reported once per run that could not be outlined, so the runner can warn (and
-   *  refuse under --strict) instead of the bridge writing to stderr itself. */
-  onTextFallback?: (run: { text: string; reason: string }) => void;
+   *  refuse under --strict) instead of the bridge writing to stderr itself. `family` is
+   *  the run's first family when that named family has no font file here. */
+  onTextFallback?: (run: { text: string; reason: string; family?: string }) => void;
   /** Said once per export when fallback fonts drew text the design system's fonts do not
    *  cover (fallback-fonts.ts `fillNotice`), so the runner can print it as a note. */
   onFillNotice?: (notice: string) => void;
@@ -1218,8 +1219,12 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
 
   host.export = {
     async render(node: Element, format: string, opts: CliExportRenderOpts = {}): Promise<Blob> {
-      const textReport = ['svg', 'pdf', 'pdf-cmyk', 'emf'].includes(format)
-        ? createTextReport(format === 'emf' ? opts.text === 'outline' ? 'outline' : 'live' : opts.text === 'live' ? 'live' : 'outline') : undefined;
+      // EPS, DXF and WMF carry text only as outlines. Their report says which face drew
+      // each run, so a family with no file that a later family stood in for is seen by
+      // the missing-font rule (node-shell missing-fonts.ts) as it is in SVG and EMF.
+      const geometryText = ['eps', 'eps-cmyk', 'dxf', 'wmf'].includes(format);
+      const textReport = ['svg', 'pdf', 'pdf-cmyk', 'emf'].includes(format) || geometryText
+        ? createTextReport(geometryText ? 'outline' : format === 'emf' ? opts.text === 'outline' ? 'outline' : 'live' : opts.text === 'live' ? 'live' : 'outline') : undefined;
       const reportText = () => { if (textReport) opts.onTextReport?.(textReport.report()); };
       // What fallback fonts drew in this export's outlined text, said once as a note.
       const fillUses: FillUse[] = [];
@@ -1241,10 +1246,15 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         if (earlyStop(early, { accept: opts.allowBrowserFree, thorough })) throw new ResvgRefusedError(early, format);
         let fallbackFaces = false;
         {
+          // These formats keep no report of their own, so the outline pass fills one here:
+          // the missing-font rule (plan 399) reads it as it reads an SVG export's. Given
+          // before admission, so a job handed on to the browser tier still carries the report.
+          const rasterReport = textReport ?? createTextReport('outline');
           const res = await outlineSvgText(svg, host, {
-            textReport, liveOnly: opts.text === 'live',
+            textReport: rasterReport, liveOnly: opts.text === 'live',
             getComputedStyle: w.getComputedStyle ? (el: Element) => { try { return w.getComputedStyle(el); } catch { return null; } } : null,
           });
+          if (!textReport) opts.onTextReport?.(rasterReport.report());
           for (const f of res.fallbacks) opts.onTextFallback?.(f);
           const filled = fillNotice(res.filled);
           if (filled) { fallbackFaces = true; opts.onFillNotice?.(filled); }
@@ -1492,8 +1502,9 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         if (!svg) throw new Error('EPS export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)');
         // A run no font can draw goes in as a picture, which needs a text renderer: the
         // walk stops with NEEDS_BROWSER and the browser tier draws the file.
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: 'EPS', uncoveredText: 'picture' });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: 'EPS', uncoveredText: 'picture', textReport });
         reportFill();
+        reportText();
         const separate = format === 'eps-cmyk' ? (await pressSeparationFor(opts.colorProfile)).separate : undefined;
         const text = emitEps(ir, {
           width: opts.width, height: opts.height, unit: opts.unit, dpi: opts.dpi,
@@ -1509,8 +1520,9 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         // what is fundamentally text). Text is outlined upstream (host.text present).
         const svg = rootSvgOf(node);
         if (!svg) throw new Error('DXF export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)');
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: 'DXF', uncoveredText: 'refuse' });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: 'DXF', uncoveredText: 'refuse', textReport });
         reportFill();
+        reportText();
         const { text } = emitDxf(ir, { width: opts.width, height: opts.height, unit: opts.unit, dpi: opts.dpi });
         return new Blob([text], { type: 'image/vnd.dxf' });
       }
@@ -1522,8 +1534,9 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         // no comment record to carry a source URL.
         const svg = rootSvgOf(node);
         if (!svg) throw new Error('WMF export requires an <svg> in the template (HTML-layout tools need a browser engine - use the desktop app)');
-        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: 'WMF', uncoveredText: 'picture' });
+        const ir = await svgDomToIr(svg, { host, resolveFont: cliResolveFont(host, collectFill), background: opts.background, label: 'WMF', uncoveredText: 'picture', textReport });
         reportFill();
+        reportText();
         const bytes = emitWmf(ir, { width: opts.width, height: opts.height, unit: opts.unit, dpi: opts.dpi });
         // Same legacy metafile type as EMF above - Drive's Drawings import
         // matches application/x-msmetafile for WMF too.

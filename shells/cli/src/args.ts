@@ -52,6 +52,8 @@ export const VALUE_FLAGS = new Set([
   // `--profile` parsed to "1" and handed the CMYK export a press condition literally
   // named "1", while `--press-profile` alone exited 2. Same flag, opposite answers.
   'press-profile', 'profile', 'user-profile', 'link-password', 'text', 'trust-anchor',
+  // `missing-font` takes fail or fallback: a bare form parsing to "1" is neither.
+  'missing-font',
   // NOTE: no bare `out`. `preflight --out=` was removed before GA (section 1.4) - one shell,
   // one spelling for "where output goes" per shape: `--output` for a single file,
   // `--out-dir` for a directory of them. Leaving `out` here also made a bare `--out`
