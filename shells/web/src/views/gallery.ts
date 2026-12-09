@@ -1406,7 +1406,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     tile?.classList.add('is-navigating');
     const tool = toolById.get(toolId);
     const look = tool ? resolveExamples(tool)[exIndex] : undefined;
-    openCardDestination(tile, await galleryLookHref(toolId, look));
+    await openCardDestination(tile, toolId, galleryLookHref(toolId, look));
   }
 
   // No auto-advance: the example strips move only when the USER moves them

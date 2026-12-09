@@ -54,8 +54,7 @@ export function liftCard(card: HTMLElement, duration = 700): () => void {
   const motion = card.animate(spring, timing);
   rim.animate(frames, timing);
   rim.animate([
-    { opacity: 0, offset: 0 }, { opacity: 0, offset: .1, easing: 'ease-in-out' },
-    { opacity: 1, offset: .4 }, { opacity: 1, offset: .78, easing: 'ease-out' }, { opacity: 0 },
+    { opacity: .2, offset: 0, easing: 'ease-out' }, { opacity: 1, offset: .09 }, { opacity: 1, offset: .78, easing: 'ease-out' }, { opacity: 0 },
   ], { duration, fill: 'both' });
   let finished = false;
   const finish = () => {
@@ -78,7 +77,7 @@ export function liftCard(card: HTMLElement, duration = 700): () => void {
   };
 }
 
-type Origin = { card: HTMLElement; path: string; at: number };
+type Origin = { card: HTMLElement; path: string; at: number; finish?: () => void };
 let origin: Origin | undefined;
 const routePath = (url: URL) => (url.hash.startsWith('#/') ? url.hash.slice(1) : url.pathname).split('?')[0]!;
 
@@ -87,9 +86,11 @@ function rememberCardDestination(card: HTMLElement, href: string): void {
   if (url.origin === location.origin) origin = { card, path: routePath(url), at: performance.now() };
 }
 
-export function openCardDestination(card: HTMLElement | null | undefined, href: string): void {
-  if (card) rememberCardDestination(card, href);
-  window.location.hash = href;
+export async function openCardDestination(card: HTMLElement | null | undefined, toolId: string, href: Promise<string>): Promise<void> {
+  if (card) {
+    origin = { card, path: '/tool/' + encodeURIComponent(toolId), at: performance.now(), finish: liftCard(card) };
+  }
+  window.location.hash = await href;
 }
 
 export function watchCardActivation(): void {
@@ -102,16 +103,22 @@ export function watchCardActivation(): void {
     const href = control.getAttribute('href') ?? '#/tool/' + control.dataset.resume;
     rememberCardDestination(card, href);
   }, true);
+  // Native links have passed the tile's click handlers and will navigate after dispatch.
+  document.addEventListener('click', event => {
+    if (!event.defaultPrevented && origin) origin.finish ??= liftCard(origin.card);
+  });
   window.addEventListener('pagehide', () => { origin = undefined; finishActive?.(); });
 }
 
 export function takeCardLaunch(duration: number) {
   const source = origin;
   origin = undefined;
-  finishActive?.();
-  if (!source?.card.isConnected || performance.now() - source.at > 2000 || source.path !== routePath(new URL(location.href))) return;
+  if (!source?.card.isConnected || performance.now() - source.at > 2000 || source.path !== routePath(new URL(location.href))) {
+    finishActive?.();
+    return;
+  }
   const name = source.card.querySelector('.gtile-name, .ftile-name, .tile-title')?.textContent?.trim();
-  return { name, at: source.at, finish: liftCard(source.card, duration) };
+  return { name, at: source.at, finish: source.finish ?? liftCard(source.card, duration) };
 }
 
 export function launchAssetCard(control: HTMLElement) {
