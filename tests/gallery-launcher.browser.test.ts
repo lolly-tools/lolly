@@ -119,6 +119,20 @@ test('personal launcher reorders tiles, groups into folders, persists across rel
       const utilRefs = await readRefs();
       assert.ok(utilRefs.length >= 2, 'at least two utilities visible');
       const u0 = utilRefs[0]!;
+      const utilityTitle = page.locator(`.tool-masonry > .gtile[data-select-ref="${u0}"] .gtile-name`);
+      await utilityTitle.scrollIntoViewIfNeeded();
+      await utilityTitle.hover();
+      const titleBox = await utilityTitle.boundingBox();
+      assert.ok(titleBox);
+      const x = titleBox.x + titleBox.width / 2, y = titleBox.y + titleBox.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 24, y, { steps: 6 });
+      await page.locator('.launcher-drag-ghost').waitFor();
+      await page.keyboard.press('Escape');
+      await page.mouse.up();
+      assert.deepEqual(await readRefs(), utilRefs, 'Escape restores the utility dragged by its title');
+
       await page.locator(`.tool-masonry > .gtile[data-select-ref="${u0}"]`).click({ button: 'right' });
       await ctxMenu.waitFor({ state: 'visible' });
       await ctxMenu.locator('[data-act="launcher:carry"]').click();

@@ -195,6 +195,12 @@ function parseSvgNode(doc: Document, markup: string): Element | null {
   return imported;
 }
 
+function slotOfElement(el: HTMLElement): LauncherSlotV1 | null {
+  if (el.dataset.launcherGroup) return { kind: 'group', id: el.dataset.launcherGroup };
+  if (el.dataset.launcherRef) return { kind: 'item', ref: el.dataset.launcherRef };
+  return null;
+}
+
 function pointInsideRect(x: number, y: number, rect: DOMRect): boolean {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
@@ -1339,12 +1345,6 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     cleanupDragUi(state, revertLayout ? state.sourceEl : null);
   }
 
-  function slotOfElement(el: HTMLElement): LauncherSlotV1 | null {
-    if (el.dataset.launcherGroup) return { kind: 'group', id: el.dataset.launcherGroup };
-    if (el.dataset.launcherRef) return { kind: 'item', ref: el.dataset.launcherRef };
-    return null;
-  }
-
   function updateMainGridHover(state: ActiveDragState, x: number, y: number): void {
     const slots = visibleSlotElements(null);
     let hoveredEl: HTMLElement | null = null;
@@ -1491,12 +1491,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const pt = readPointerEvent(ev);
     if (pt.button !== 0) return;
 
-    const target = ev.target instanceof Element ? ev.target : null;
-    if (!target) return;
-
-    const groupCard = target.closest<HTMLElement>('[data-launcher-group]');
-    const itemTile = target.closest<HTMLElement>('[data-launcher-ref]');
-    const sourceEl = groupCard ?? itemTile;
+    const sourceEl = ev.target instanceof Element
+      ? ev.target.closest<HTMLElement>('[data-launcher-group], [data-launcher-ref]') : null;
     if (!sourceEl) return;
 
     const sourceSlot = slotOfElement(sourceEl);
@@ -1534,6 +1530,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     drag = state;
+  }
+
+  function onNativeDragStart(event: DragEvent): void {
+    if (drag && event.target instanceof Node && drag.sourceEl.contains(event.target)) event.preventDefault();
   }
 
   function onPointerMove(ev: Event): void {
@@ -1741,6 +1741,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
   gridEl.addEventListener('click', onGridClickCapture, true);
+  doc.addEventListener('dragstart', onNativeDragStart);
   doc.addEventListener('pointermove', onPointerMove);
   doc.addEventListener('pointerup', onPointerUp);
   doc.addEventListener('pointercancel', onPointerCancel);
@@ -1794,6 +1795,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       gridEl.removeEventListener('pointerdown', onPointerDown);
       gridEl.removeEventListener('keydown', onContainerKeyDown);
       gridEl.removeEventListener('click', onGridClickCapture, true);
+      doc.removeEventListener('dragstart', onNativeDragStart);
       doc.removeEventListener('pointermove', onPointerMove);
       doc.removeEventListener('pointerup', onPointerUp);
       doc.removeEventListener('pointercancel', onPointerCancel);
