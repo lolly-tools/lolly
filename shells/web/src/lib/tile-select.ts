@@ -403,6 +403,7 @@ export function wireTileSelect(adapter: TileSelectAdapter): TileSelect {
     };
 
     const onKeydown = (e: KeyboardEvent): void => {
+      if (e.defaultPrevented) return;
       if (inField(document.activeElement) || uiOpen()) return;
       if (a.owns && !a.owns(document.activeElement ?? document.body)) return;
       // Select all: works from anywhere on the view (not just tile focus).

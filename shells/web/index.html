@@ -85,11 +85,10 @@
       };
     })();
   </script>
-  <!-- Page pinch-zoom is enabled (WCAG 1.4.4 - never lock it). The mobile
-       controls sheet is position:fixed and would otherwise strand off-screen
-       while zoomed; a VisualViewport shim (main.js) re-pins it to the visible
-       area via the --vv-top/--vv-left CSS vars. The canvas preview also keeps
-       its own pinch/pan (setupStagePinchZoom). -->
+  <!-- Whole-UI pinch-zoom is suppressed on app chrome by lib/prevent-ui-zoom.ts
+       so pinching zooms content stages (tool canvas, Design, Assets viewer,
+       croppers, lightbox) rather than magnifying sidebars and bars; --vv-* CSS
+       vars still track soft-keyboard and visual-viewport insets. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lolly Tools</title>
   <meta name="description" content="Lolly generates production-ready assets - QR codes, charts, graphics, PDFs and more - from simple inputs. Constraint-first, template-driven, works offline." />

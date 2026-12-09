@@ -1,0 +1,8 @@
+# Add to ~/.codex/config.toml to connect OpenAI Codex CLI to Lolly over MCP.
+
+[mcp_servers.lolly]
+url = "https://lolly.tools/api/mcp"
+
+# Optional: uncomment to co-edit an open Lolly document with a Share invitation.
+# [mcp_servers.lolly_agents]
+# url = "https://lolly.tools/api/mcp/agents"

@@ -39,7 +39,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 311
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -92,7 +92,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 7113
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -138,7 +138,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 43944
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -191,7 +191,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 14994
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -237,7 +237,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 5842
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -285,7 +285,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 137
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -338,7 +338,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 2790
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -395,7 +395,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 164
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -448,7 +448,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 213
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -494,7 +494,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 4510
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -547,7 +547,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 67
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -600,7 +600,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 69
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -644,7 +644,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 580
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -697,7 +697,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 26
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -750,7 +750,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 107
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -803,7 +803,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 13
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -849,7 +849,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 23
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -902,7 +902,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 154
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -955,7 +955,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 69
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1009,7 +1009,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 272
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1062,7 +1062,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 154
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1115,7 +1115,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 83
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1163,7 +1163,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 4510
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1209,7 +1209,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 580
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1255,7 +1255,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 362
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1305,7 +1305,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 272
+      "chose": "verify"
     },
     "ios-open": {
       "said": [
@@ -1361,7 +1361,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 163
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1409,7 +1409,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 125
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1457,7 +1457,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 129
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1505,7 +1505,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 109
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1561,7 +1561,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 448
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1617,7 +1617,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 217
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1665,7 +1665,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 1034
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1715,7 +1715,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 2048
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1773,7 +1773,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 3822
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1838,7 +1838,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 420198
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1886,7 +1886,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 67318
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1934,7 +1934,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 420020
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -1982,7 +1982,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 420020
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2030,7 +2030,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 210279
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2088,7 +2088,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 630383
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2161,7 +2161,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 100510
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2210,7 +2210,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 337092
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2258,7 +2258,7 @@
       ]
     },
     "desktop-verb": {
-      "refused": "over the input limit"
+      "chose": "verify"
     },
     "ios-open": {
       "native": "refused over 48 MiB",
@@ -2315,7 +2315,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 3886
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2397,7 +2397,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 3181
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [
@@ -2474,7 +2474,7 @@
       ]
     },
     "desktop-verb": {
-      "read": 256
+      "chose": "verify"
     },
     "ios-open": {
       "asked": [

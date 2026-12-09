@@ -23,6 +23,7 @@ jobs:
     with:
       target: tauri-mobile
       platform: ios
+      profile: lolly-demo
       public_key_jwk: ${{ vars.VITE_CATALOG_PUBLIC_KEY_JWK }}
       connector_origins: ${{ vars.VITE_CONNECTOR_ORIGINS }}
       ca_enrollment_trust_json: ${{ vars.VITE_CA_ENROLLMENT_TRUST_JSON }}
@@ -41,7 +42,7 @@ jobs:
     env:
       LOLLY_RELEASE_FRONTEND_PHASE: verified-artifact
       VITE_CATALOG_PUBLIC_KEY_JWK: ${{ vars.VITE_CATALOG_PUBLIC_KEY_JWK }}
-      LOLLY_PROFILE: lolly-start
+      LOLLY_PROFILE: lolly-demo
       LOLLY_EMBED_CATALOG: profile
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -67,7 +68,7 @@ jobs:
           version: 11.26.0
           run_install: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
 
@@ -75,6 +76,7 @@ jobs:
         run: |
           rustup update stable --no-self-update
           rustup target add aarch64-apple-ios
+          rustup component add llvm-tools
 
       - name: Install compiler dependencies
         run: |
@@ -87,7 +89,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-source-catalog-tauri-mobile
-          path: brands/lolly-start/catalog/tools
+          path: brands/lolly-demo/catalog/tools
 
       - name: Download signed frontend
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -100,7 +102,13 @@ jobs:
 
       - name: Compile an unsigned device archive
         working-directory: shells/tauri-mobile
-        run: pnpm run tauri ios build --target aarch64 --no-sign --archive-only --ci
+        run: |
+          set -euo pipefail
+          export RUSTUP_TOOLCHAIN=stable
+          export CARGO_BUILD_RUSTC="$(rustup which --toolchain stable rustc)"
+          export CARGO_BUILD_RUSTDOC="$(rustup which --toolchain stable rustdoc)"
+          export PATH="$(dirname "$CARGO_BUILD_RUSTC"):$PATH"
+          pnpm run tauri ios build --target aarch64 --no-sign --archive-only --ci
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
           NODE_OPTIONS: --max-old-space-size=6144
@@ -130,7 +138,7 @@ jobs:
     timeout-minutes: 30
     env:
       VITE_CATALOG_PUBLIC_KEY_JWK: ${{ vars.VITE_CATALOG_PUBLIC_KEY_JWK }}
-      LOLLY_PROFILE: lolly-start
+      LOLLY_PROFILE: lolly-demo
       DEVELOPER_DIR: ${{ needs.build.outputs.developer_dir }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -138,7 +146,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '^24.22.1'
 

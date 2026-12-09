@@ -135,7 +135,7 @@
     "label": "Label",
     "type": "text",
     "sample": true,
-    "default": "Lolly Demo",
+    "default": "",
     "showIf": {
       "kind": [
         "message",
@@ -174,7 +174,7 @@
     "label": "Link",
     "type": "url",
     "sample": true,
-    "default": "https://lollydemo.example/notes/quiet-cards",
+    "default": "https://example.com/notes",
     "showIf": {
       "kind": [
         "link",
@@ -188,7 +188,7 @@
     "label": "Site name",
     "type": "text",
     "sample": true,
-    "default": "Lolly Demo",
+    "default": "Studio Notes",
     "showIf": {
       "kind": "link"
     },
@@ -207,7 +207,7 @@
     "label": "Subheading",
     "type": "text",
     "sample": true,
-    "default": "One design system across portrait, square, wide and banner sizes.",
+    "default": "",
     "showIf": {
       "kind": [
         "message",
@@ -226,7 +226,7 @@
     "label": "Body",
     "type": "longtext",
     "sample": true,
-    "default": "Fixed fields and a rule table hold the layout steady at every size without clipping.",
+    "default": "One design system across every size.",
     "showIf": {
       "kind": [
         "message",
@@ -273,7 +273,7 @@
     "label": "Call to action",
     "type": "text",
     "sample": true,
-    "default": "lollydemo.example",
+    "default": "example.com",
     "showIf": {
       "kind": [
         "release",

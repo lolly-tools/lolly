@@ -23,6 +23,7 @@
  *      such as `--glow: var(--vf-pass) / 0.55`).
  *   2. In the docs scope the legacy names above are colours, so `hsl(var(--border))`
  *      fails there. The docs scope is all of `parts/docs-landing.css`, all of
+ *      `parts/docs-credential.css` (the mark on a docs picture, shared with /info), all of
  *      `lib/docs-landing.ts` and every CSS rule whose selectors each name
  *      `.docs-content` or `.docs-landing`.
  *   3. No custom property declaration reads its own name.
@@ -53,7 +54,7 @@ const DOCS_NAMES = new Set([
 ]);
 
 /** Whole-file docs scope, relative to `src/` with forward slashes. */
-const DOCS_FILES = new Set(['styles/parts/docs-landing.css', 'lib/docs-landing.ts']);
+const DOCS_FILES = new Set(['styles/parts/docs-landing.css', 'styles/parts/docs-credential.css', 'lib/docs-landing.ts']);
 
 /** A rule is in the docs scope when every selector in its list contains one of these classes. */
 const DOCS_CLASS = /\.docs-(?:content|landing)(?![\w-])/;

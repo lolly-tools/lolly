@@ -125,6 +125,8 @@ const INSPECT_TOKEN_ARGS: Record<string, Schema> = {
 
 export const TOKEN_INSPECT_TOOL_DEF = {
   name: 'lolly_inspect_tokens',
+  title: 'Inspect design tokens',
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   description:
     "Explain a design system's tokens without rendering: the effective theme choices (one per group, which fell to a default, and the set order), " +
     'issues such as missing references, cycles and unknown choices, and a page of tokens with their resolved values. ' +

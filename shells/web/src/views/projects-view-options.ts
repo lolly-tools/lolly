@@ -1,15 +1,107 @@
 // SPDX-License-Identifier: MPL-2.0
 import { mountBodyPopover, type BodyPopoverHandle, type PopoverAnchor } from '../components/body-popover.ts';
-import { applyCardSize, cardSizeAttr, cardSizeHtml, favouritesViewSection, readCardSize, sortSection, syncSortDir, viewOptionsSection, wireCardSize } from '../components/view-options.ts';
+import { applyCardSize, cardSizeAttr, cardSizeHtml, favouritesViewSection, readCardSize, readFavStripOn, sortSection, syncSortDir, viewOptionsSection, wireCardSize, writeFavStripOn } from '../components/view-options.ts';
 import type { FeaturedViewMode } from '../components/featured-row.ts';
 import { applyDensity, densityAttr, densityHtml, layoutControlHtml, parseLayout, readDensity, wireDensityControl } from '../components/browse-layout.ts';
 import { playSfx } from '../lib/sfx.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { perfUiOn } from '../feature-flags.ts';
 import { t } from '../i18n.ts';
+import { escape as escapeHtml } from '../utils.ts';
+import type { Folder } from '../folders.ts';
 
 export type ProjectsViewMode = 'preview' | 'card' | 'list';
 export type ProjectsSort = 'name' | 'added' | 'modified' | 'size' | 'tool';
+export type ProjectsRootKindFilter = 'all' | 'folders' | 'sessions' | 'shared';
+
+export function sortProjectFolders(
+  arr: readonly Folder[],
+  sortBy: ProjectsSort,
+  sortRev: boolean,
+  favourites: ReadonlySet<string>,
+  countOf: (f: Folder) => number,
+): Folder[] {
+  const a = [...arr];
+  if (sortBy === 'name') a.sort((x, y) => x.name.localeCompare(y.name));
+  else if (sortBy === 'added') a.sort((x, y) => +new Date(y.createdAt || 0) - +new Date(x.createdAt || 0));
+  else if (sortBy === 'modified') a.sort((x, y) => +new Date(y.updatedAt || y.createdAt || 0) - +new Date(x.updatedAt || x.createdAt || 0));
+  else if (sortBy === 'size') a.sort((x, y) => countOf(y) - countOf(x));
+  if (sortRev) a.reverse();
+  a.sort((x, y) => Number(favourites.has(y.id)) - Number(favourites.has(x.id)));
+  return a;
+}
+
+export function sortProjectSessions<T extends { slot: string; toolId: string; label?: string | null; filename?: string | null; createdAt?: string | null; updatedAt?: string | null }>(
+  arr: readonly T[],
+  sortBy: ProjectsSort,
+  sortRev: boolean,
+  toolName: (id: string) => string,
+  sizes: Readonly<Record<string, number>>,
+): T[] {
+  const titleOf = (e: T): string => (e.label || e.filename || toolName(e.toolId) || '').toLowerCase();
+  const addedOf = (e: T): number => {
+    if (e.createdAt) return +new Date(e.createdAt);
+    const m = /:(\d{12,})$/.exec(e.slot);
+    return m ? Number(m[1]) : +new Date(e.updatedAt || 0);
+  };
+  const a = [...arr];
+  if (sortBy === 'name') a.sort((x, y) => titleOf(x).localeCompare(titleOf(y)));
+  else if (sortBy === 'tool') a.sort((x, y) => (toolName(x.toolId) || '').localeCompare(toolName(y.toolId) || '') || titleOf(x).localeCompare(titleOf(y)));
+  else if (sortBy === 'added') a.sort((x, y) => addedOf(y) - addedOf(x));
+  else if (sortBy === 'size') a.sort((x, y) => (sizes[y.slot] || 0) - (sizes[x.slot] || 0));
+  else a.sort((x, y) => +new Date(y.updatedAt || 0) - +new Date(x.updatedAt || 0));
+  if (sortRev) a.reverse();
+  return a;
+}
+
+export function sessionSpecInfo(tool: { exportable?: boolean; formats?: readonly string[]; width?: number; height?: number; unit?: string } | undefined): { format: string; dimensions: string } {
+  if (!tool || tool.exportable === false) return { format: '', dimensions: '' };
+  return {
+    format: (tool.formats?.[0] ?? '').toUpperCase(),
+    dimensions: tool.width && tool.height ? `${tool.width}×${tool.height} ${tool.unit || 'px'}` : '',
+  };
+}
+
+export function resolveProjectsRootFilter(opts: {
+  filter: ProjectsRootKindFilter;
+  hasWorkspace: boolean;
+  nothingSaved: boolean;
+  hasFolders: boolean;
+  hasLoose: boolean;
+}): {
+  active: ProjectsRootKindFilter;
+  barHtml: string;
+  emptyHtml: string;
+  showShared: boolean;
+  showFolders: boolean;
+  showSessions: boolean;
+  showLocalGrid: boolean;
+} {
+  const active: ProjectsRootKindFilter = (!opts.hasWorkspace && opts.filter === 'shared') ? 'all' : opts.filter;
+  const pills: Array<{ key: ProjectsRootKindFilter; label: string }> = [
+    { key: 'all', label: t('All') },
+    { key: 'folders', label: t('Folders') },
+    { key: 'sessions', label: t('Sessions') },
+    ...(opts.hasWorkspace ? [{ key: 'shared' as const, label: t('Shared') }] : []),
+  ];
+  const barHtml = (!opts.nothingSaved || opts.hasWorkspace)
+    ? `<div class="projects-kindfilter" role="group" aria-label="${escapeHtml(t('Filter projects'))}">${pills.map(p => `<button type="button" class="projects-kindfilter-opt${active === p.key ? ' is-on' : ''}" data-projects-filter="${p.key}" aria-pressed="${active === p.key}">${escapeHtml(p.label)}</button>`).join('')}</div>`
+    : '';
+  const emptyHtml = active === 'folders' && !opts.hasFolders
+    ? `<p class="projects-empty" role="status">${t('No folders yet.')}</p>`
+    : active === 'sessions' && !opts.hasLoose
+      ? `<p class="projects-empty" role="status">${t('No uncategorised sessions.')}</p>`
+      : '';
+  return {
+    active,
+    barHtml,
+    emptyHtml,
+    showShared: active === 'all' || active === 'shared',
+    showFolders: active === 'all' || active === 'folders',
+    showSessions: active === 'all' || active === 'sessions',
+    showLocalGrid: active !== 'shared',
+  };
+}
 
 interface ProjectViewPrefs { view: ProjectsViewMode; sort: ProjectsSort; reversed: boolean }
 const isSort = (value: unknown): value is ProjectsSort => ['name', 'tool', 'added', 'modified', 'size'].includes(String(value));
@@ -67,15 +159,18 @@ export function mountProjectsViewOptions(anchor: PopoverAnchor, options: {
   atRoot: boolean;
   shared?: boolean;
   favView: FeaturedViewMode | null;
+  filterHtml?: string;
   onView(value: ProjectsViewMode): void;
   onSort(value: ProjectsSort): void;
   onReverse(value: boolean): void;
   onFavView(value: FeaturedViewMode): void;
+  onFavStrip?(on: boolean): void;
+  onRootFilter?(value: ProjectsRootKindFilter): void;
 }): BodyPopoverHandle {
   return mountBodyPopover(anchor, (el) => {
     let reversed = options.reversed;
     el.innerHTML = [
-      options.favView ? favouritesViewSection(options.favView) : '',
+      options.favView ? favouritesViewSection(options.favView, { show: readFavStripOn('projects'), hidden: options.view !== 'preview' }) : '',
       viewOptionsSection(t('Layout'), layoutControlHtml('projects-layout', options.view === 'preview' ? 'grid' : options.view, 'data-vm') + cardSizeHtml(readCardSize('projects'), options.view === 'list') + densityHtml('projects-density', readDensity('projects'))),
       sortSection('projects-sort', [
         { id: 'name', label: t('Name') },
@@ -84,6 +179,7 @@ export function mountProjectsViewOptions(anchor: PopoverAnchor, options: {
         ...(options.shared ? [] : [{ id: 'size', label: t('Size') }]),
         ...(options.atRoot ? [] : [{ id: 'tool', label: t('By tool') }]),
       ], options.sort, reversed),
+      options.filterHtml ? viewOptionsSection(t('Filter'), options.filterHtml) : '',
     ].join('');
     const dir = el.querySelector<HTMLElement>('.view-options-dir');
     syncSortDir(dir, reversed);
@@ -96,12 +192,31 @@ export function mountProjectsViewOptions(anchor: PopoverAnchor, options: {
       if (vm) {
         press('projects-layout', 'data-vm', vm === 'preview' ? 'grid' : vm);
         el.querySelector<HTMLElement>('.view-options-size')?.toggleAttribute('hidden', vm === 'list');
+        el.querySelector('[data-be-seg="featured-view"]')?.closest<HTMLElement>('.filter-pop-sort')?.toggleAttribute('hidden', vm !== 'preview');
         options.onView(vm);
         return;
       }
       const fav = target.closest<HTMLElement>('[data-be-seg="featured-view"] [data-view]')?.dataset.view;
       if (fav === 'gallery' || fav === 'coverflow') { press('featured-view', 'data-view', fav); options.onFavView(fav); return; }
+      const kindBtn = target.closest<HTMLElement>('[data-projects-filter]');
+      if (kindBtn) {
+        const next = kindBtn.dataset.projectsFilter as ProjectsRootKindFilter;
+        if (next) {
+          el.querySelectorAll<HTMLElement>('[data-projects-filter]').forEach(b => {
+            const on = b.dataset.projectsFilter === next;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          options.onRootFilter?.(next);
+        }
+        return;
+      }
       if (target.closest('.view-options-dir')) { reversed = !reversed; syncSortDir(dir, reversed); options.onReverse(reversed); }
+    });
+    el.querySelector<HTMLInputElement>('[data-favstrip-toggle]')?.addEventListener('change', event => {
+      const on = (event.target as HTMLInputElement).checked;
+      writeFavStripOn('projects', on);
+      options.onFavStrip?.(on);
     });
     // Card size reflows the live grids as the slider moves; the view reads the saved
     // step back through projectsGridAttrs on its next render.

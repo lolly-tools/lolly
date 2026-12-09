@@ -198,6 +198,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
   root.innerHTML = `
     <canvas class="audio-dock-viz" data-viz-canvas aria-hidden="true"></canvas>
     <div class="audio-dock-scrim" aria-hidden="true"></div>
+    <div class="audio-dock-brandmark-stage"><button type="button" class="audio-dock-brandmark" data-brandmark aria-label="Hide brand mark"></button></div>
     <div class="audio-dock-face">
       <div class="audio-dock-mini" data-drag-mini>
         <button type="button" class="audio-dock-mini-np" data-mini-expand aria-label="Expand player">
@@ -243,7 +244,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
           </div>
         </div>
 
-        <div class="audio-dock-vizspace" data-vizspace aria-hidden="true"><button type="button" class="audio-dock-brandmark" data-brandmark aria-label="Hide brand mark"></button></div>
+        <div class="audio-dock-vizspace" data-vizspace aria-hidden="true"></div>
 
         <div class="audio-dock-musicblock" data-musicblock>
           <div class="audio-dock-transport">
@@ -520,6 +521,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
     applyPosition();
     updateExpandVisibility();
     syncViz();
+    pickBrandMark();
   }
   const collapseOrder: DockCollapse[] = opts.collapseSizes?.length ? opts.collapseSizes : ['full', 'compact', 'mini'];
   function stepDownCollapse(): void {
@@ -631,16 +633,23 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
     const toggle = q<HTMLButtonElement>('[data-brandmark-toggle]');
     if (!brandMarkPair) {
       root.style.removeProperty('--dock-brandmark');
+      root.style.removeProperty('--brandmark-top');
+      root.style.removeProperty('--brandmark-h');
       root.removeAttribute('data-has-brandmark');
       root.removeAttribute('data-brandmark-room');
       if (toggle) toggle.hidden = true;
       return;
     }
-    // The mark lives in the VIZSPACE (the clear area between the header and the controls),
-    // so measure THAT: pick the orientation to its shape, and turn the mark OFF when the
-    // controls/sections crowd it too tight to the top (Andy, plans/147).
+    // The mark aligns with the VIZSPACE (the clear area between the header and the controls),
+    // while living outside .audio-dock-face so WebKit's overflow-y:auto scroll layer does not
+    // isolate mix-blend-mode:difference from the visualiser canvas behind the face.
     const space = q<HTMLElement>('[data-vizspace]');
+    const rootRect = root.getBoundingClientRect();
     const r = (space ?? root).getBoundingClientRect();
+    const top = space && rootRect.height > 0 ? Math.max(0, r.top - rootRect.top) : 0;
+    const height = r.height > 0 ? r.height : rootRect.height;
+    root.style.setProperty('--brandmark-top', `${Math.round(top)}px`);
+    root.style.setProperty('--brandmark-h', `${Math.round(height)}px`);
     root.toggleAttribute('data-brandmark-room', r.height >= 150 && r.width >= 120);
     const wide = r.width >= r.height;
     const url = (wide ? brandMarkPair.horizontal : brandMarkPair.vertical)
@@ -670,6 +679,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
       sec?.setAttribute('data-open', String(open));
       head?.setAttribute('aria-expanded', String(open));
     }
+    pickBrandMark();
   }
 
   // ── source picker (music + radio) ──────────────────────────────────────────────
@@ -1078,6 +1088,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
       btn.setAttribute('aria-expanded', String(narrBlockOpen));
       btn.setAttribute('aria-label', narrBlockOpen ? 'Collapse narration' : 'Expand narration');
     }
+    pickBrandMark();
   }
   function updateNarrScrub(): void {
     const nb = host.narrationBlock;
@@ -1736,7 +1747,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
   root.addEventListener('contextmenu', (e) => {
     if (!hasRichViz()) return;
     const t = e.target as HTMLElement;
-    if (t.closest?.('button, input, select, a, [data-src-id], [data-atmo-row], [data-vizmenu]')) return;
+    if (t.closest?.('button:not([data-brandmark]), input, select, a, [data-src-id], [data-atmo-row], [data-vizmenu]')) return;
     e.preventDefault();
     openVizMenu(e.clientX, e.clientY);
   });
@@ -1746,7 +1757,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
   root.addEventListener('touchstart', (e) => {
     if (!hasRichViz() || e.touches.length !== 2) return;
     const t = e.target as HTMLElement;
-    if (t.closest?.('button, input, select, a, [data-src-id], [data-atmo-row], [data-vizmenu]')) return;
+    if (t.closest?.('button:not([data-brandmark]), input, select, a, [data-src-id], [data-atmo-row], [data-vizmenu]')) return;
     e.preventDefault();
     const x = (e.touches[0]!.clientX + e.touches[1]!.clientX) / 2;
     const y = (e.touches[0]!.clientY + e.touches[1]!.clientY) / 2;
@@ -1819,8 +1830,10 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
     if (vizspaceEl) vizRo.observe(vizspaceEl);
   }
 
+  const faceEl = q<HTMLElement>('.audio-dock-face');
+  faceEl?.addEventListener('scroll', pickBrandMark, { passive: true });
   doc.addEventListener('fullscreenchange', onFullscreenChange);
-  const onWinResize = (): void => { applyWindowSize(); applyPosition(); };
+  const onWinResize = (): void => { applyWindowSize(); applyPosition(); pickBrandMark(); };
   win?.addEventListener('resize', onWinResize);
 
   // ── controller methods ──────────────────────────────────────────────────────────
@@ -1863,6 +1876,7 @@ export function createAudioDock(opts: AudioDockOptions): DockController {
     teardownViz();
     vizRo?.disconnect();
     if (vizRoAf && caf) caf(vizRoAf);
+    faceEl?.removeEventListener('scroll', pickBrandMark);
     doc.removeEventListener('fullscreenchange', onFullscreenChange);
     win?.removeEventListener('resize', onWinResize);
     if (tickRaf && caf) caf(tickRaf);

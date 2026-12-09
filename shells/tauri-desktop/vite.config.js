@@ -42,12 +42,11 @@ function jsToTsFallback() {
 // internal hosted instance exists. `pnpm run build:profile` flips it back to
 // embedding the active repo-root profile views for an internal build.
 const EMBED_CATALOG = resolveEmbedMode(process.env.LOLLY_EMBED_CATALOG, 'neutral');
-// The brand the neutral desktop build seeds from (2026-10-20): Lolly Demo, the
-// brand lolly.tools ships, so a new person opens the app to a finished design
-// system rather than a blank one. Its index lists the blank starter as a
-// companion design system (companionDesignSystems), which every build bundles,
-// so Lolly Starter is on the device from the first launch to switch to. The
-// mobile app still seeds from lolly-start.
+// The brand every neutral desktop and mobile app build seeds from: Lolly Demo,
+// the brand lolly.tools ships, so a new person opens the app to a finished
+// design system rather than a blank one. Its index lists the blank starter as
+// a companion design system (companionDesignSystems), which every build
+// bundles, so Lolly Starter is on the device from the first launch to switch to.
 const SEED_PROFILE = 'lolly-demo';
 
 

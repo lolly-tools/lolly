@@ -10,13 +10,14 @@ import type { createFolderStore } from '../folders.ts';
 import { openAssetInText, textAssetSupported } from '../lib/text-handoff.ts';
 
 /** Removing a project reference keeps the original asset in the Catalog. */
-export function projectAssetMenu(ref: AssetRef | undefined, favourite: string, clipboard: string): string {
+export function projectAssetMenu(ref: AssetRef | undefined, favourite: string, clipboard: string, teamMove = ''): string {
   return [
     menuItemHtml('open-image', icon('externalLink', { strokeWidth: 1.9 }), t('Preview')),
     ref && textAssetSupported(ref) ? menuItemHtml('open-text', icon('pen', { strokeWidth: 1.9 }), t('Open in Text')) : '',
     ref && textAssetSupported(ref) ? menuItemHtml('open-write', icon('pen', { strokeWidth: 1.9 }), t('Open in Write')) : '',
     favourite,
     menuItemHtml('move-image', icon('move', { strokeWidth: 1.9 }), t('Move to…')),
+    teamMove,
     clipboard,
     menuItemHtml('delete-image', icon('trash', { strokeWidth: 1.9 }), t('Remove from project'), { danger: true }),
   ].join('');

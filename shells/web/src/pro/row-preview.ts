@@ -2,7 +2,7 @@
 /**
  * Pro / Batch mode - the link a row's preview opens.
  *
- * The preview popup opens a row in the tool view. The route used to be written out
+ * The preview opens a row in the tool view. The route used to be written out
  * inline in pro/index.ts; here Node tests read it directly (theme-rows.test.ts). It
  * carries the row's theme choices (plans/319 A6), which a row keeps among its values
  * as `__tokenSelection` (pro/folder-rows.ts), so the preview opens in the light or

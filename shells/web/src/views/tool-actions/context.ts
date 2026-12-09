@@ -103,6 +103,7 @@ export interface ActionsCtx {
   cmykOptions: string;
   cmykTip: { id: string; button: string; pop: string; } | null;
   cmykRow: string;
+  finishRow: string;
   ICON_LOCK: string;
   hasPdf: boolean;
   hasZip: boolean;

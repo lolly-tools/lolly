@@ -227,7 +227,19 @@ export function paintEmojiPack(dt: DetailsCtx): void {
   void import('../../components/emoji-set-browser.ts').then(({ mountEmojiSetBrowser }) => {
     if (cat.detailsDialog !== dlg) return;
     const slot = dlg.querySelector<HTMLElement>('[data-emoji-browser]');
-    if (slot) dt.emojiBrowser = mountEmojiSetBrowser(slot, host, emojiPackPin(pack));
+    if (slot) {
+      dt.emojiBrowser = mountEmojiSetBrowser(slot, host, emojiPackPin(pack), {
+        packName: pack.label,
+        license: typeof ref.meta?.license === 'string' ? ref.meta.license : '',
+        attribution: typeof ref.meta?.attribution === 'string' ? ref.meta.attribution : '',
+        palette: cat.palette.map((entry, idx) => ({
+          id: entry.token?.ref ?? `${idx}-${entry.label}`,
+          label: entry.label,
+          hex: entry.hex,
+          group: entry.group,
+        })),
+      });
+    }
   }).catch(() => {
     const slot = dlg.querySelector<HTMLElement>('[data-emoji-browser]');
     if (slot) slot.textContent = tRaw('The emoji browser could not be loaded. Close this item and try again.');
@@ -457,7 +469,6 @@ export function buildSheet(dt: DetailsCtx): void {
           </dl>
         </section>
         ${dt.controls.sidebarHtml()}
-        ${ref.type === 'audio' ? `<div class="cat-details-art" data-audio-art aria-hidden="true">${audioCardArt(cat, ref)}</div>` : ''}
         <dl class="cat-details-meta" data-meta-list>
           ${metaRow('category', t('Category'), escapeText(t(categoryLabel(libCategory(ref, cat.overrides)))))}
           ${metaRow('format', t('Format'), escapeText(String(ref.format ?? ref.type).toUpperCase()))}
@@ -580,6 +591,10 @@ export function buildSheet(dt: DetailsCtx): void {
   dt.previewStatusDispose = mountAssetPreviewStatus(dlg.querySelector<HTMLElement>('.cat-details-preview')!, Number(ref.meta?.bytes ?? ref.meta?.size ?? 0));
   cat.detailsDialog = dlg; dlg.dataset.viewerProvider = String(ref.meta?.provider ?? '');
   cat.detailsModal = modal;
+  if (emojiPackMeta(ref)) {
+    dlg.classList.add('has-emoji-browser');
+    mountAssetViewerDetails(dlg);
+  }
   if (ownsPreview && !ref.meta?._placeholder) {
     dlg.classList.add('has-format-viewer');
     mountAssetViewerDetails(dlg);
@@ -1734,7 +1749,18 @@ export function wireSheetEvents(dt: DetailsCtx): void {
     if (audioEl.dataset.rondoUrl) void dt.rondo.wireRondo(audioEl, note ?? null);
     if (render) {
       void render
-        .then((wav) => { if (cat.detailsDialog === dlg) { audioEl.dataset.wavBlob = wav; audioEl.src = wav; } else URL.revokeObjectURL(wav); })
+        .then((wav) => {
+          if (cat.detailsDialog === dlg) {
+            audioEl.dataset.wavBlob = wav;
+            audioEl.src = wav;
+            if (audioEl.dataset.pendingPlay === '1') {
+              delete audioEl.dataset.pendingPlay;
+              void audioEl.play().catch(() => {});
+            }
+          } else {
+            URL.revokeObjectURL(wav);
+          }
+        })
         .catch(() => { if (note) { note.textContent = t('Couldn’t render this track.'); note.hidden = false; } });
     }
     // The big preview meter: attaches its analyser on first play (a gesture, so the

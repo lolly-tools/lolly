@@ -29,6 +29,26 @@ interface ResizeDrag {
   base: number;
 }
 
+const AUTOFIT_MIN_PX = 80;
+const AUTOFIT_MAX_PX = 420;
+
+function measureAutoFitWidth(container: HTMLElement, th: HTMLElement, colKey: string): number {
+  const labelText = th.querySelector('.pro-col-label')?.textContent?.trim() ?? th.textContent?.trim() ?? colKey;
+  let longestChars = labelText.length + 4;
+  const escapedKey = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(colKey) : colKey.replace(/["\\]/g, '\\$&');
+  const cells = container.querySelectorAll<HTMLElement>(`tbody td[data-col="${escapedKey}"]`);
+  for (const td of cells) {
+    const field = td.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select');
+    const sample = field
+      ? (field instanceof HTMLSelectElement ? (field.selectedOptions[0]?.textContent ?? field.value) : (field.value || field.placeholder))
+      : (td.textContent ?? '');
+    const firstLine = sample.split(/\r?\n/).reduce((best, line) => (line.length > best.length ? line : best), '');
+    if (firstLine.length > longestChars) longestChars = firstLine.length;
+  }
+  const approxPx = Math.round(longestChars * 8.2 + 34);
+  return Math.max(AUTOFIT_MIN_PX, Math.min(AUTOFIT_MAX_PX, approxPx));
+}
+
 export function attachResize(container: HTMLElement, {
   setRowHeight, setColWidth, MIN_ROW = 34, MIN_COL = 28, edge = 6,
 }: ResizeOptions): () => void {
@@ -45,11 +65,12 @@ export function attachResize(container: HTMLElement, {
     // is a reorder/remove, never a row-resize (reorder.js owns those pointers).
     if ((e.target as Element).closest?.('.pro-cell-actions')) return;
 
-    // Column: near the right edge of a header cell.
-    const th = (e.target as Element).closest('thead th[data-col]') as HTMLElement | null;
+    // Column: explicit .pro-col-resizer handle or near the right edge of a header cell.
+    const resizer = (e.target as Element).closest?.('.pro-col-resizer') as HTMLElement | null;
+    const th = (resizer?.closest('thead th[data-col]') ?? (e.target as Element).closest('thead th[data-col]')) as HTMLElement | null;
     if (th) {
       const r = th.getBoundingClientRect();
-      if (e.clientX >= r.right - edge) {
+      if (resizer || e.clientX >= r.right - edge) {
         mode = 'col';
         d = { key: th.dataset.col, el: th, start: e.clientX, base: th.offsetWidth };
         begin(e);
@@ -94,16 +115,31 @@ export function attachResize(container: HTMLElement, {
     mode = null; d = null;
   }
 
+  function onDblClick(e: MouseEvent): void {
+    const resizer = (e.target as Element).closest?.('.pro-col-resizer') as HTMLElement | null;
+    const th = (resizer?.closest('thead th[data-col]') ?? (e.target as Element).closest?.('thead th[data-col]')) as HTMLElement | null;
+    if (!th?.dataset.col) return;
+    const r = th.getBoundingClientRect();
+    if (!resizer && e.clientX < r.right - edge) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const fit = measureAutoFitWidth(container, th, th.dataset.col);
+    th.style.width = `${fit}px`;
+    setColWidth(th.dataset.col, fit);
+  }
+
   container.addEventListener('pointerdown', onDown);
   container.addEventListener('pointermove', onMove);
   container.addEventListener('pointerup', onUp);
   container.addEventListener('pointercancel', onUp);
+  container.addEventListener('dblclick', onDblClick);
 
   return () => {
     container.removeEventListener('pointerdown', onDown);
     container.removeEventListener('pointermove', onMove);
     container.removeEventListener('pointerup', onUp);
     container.removeEventListener('pointercancel', onUp);
+    container.removeEventListener('dblclick', onDblClick);
   };
 }
 

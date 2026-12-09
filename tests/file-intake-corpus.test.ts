@@ -15,7 +15,7 @@
  *   pwa-launch     openLaunchedFiles, the installed app's launchQueue consumer
  *   pwa-share      initShareTargetFileIntake over a stubbed share inbox
  *   desktop-open   routeEvents for a double-clicked file (desktop_read_file)
- *   desktop-verb   routeEvents for the Dolphin "Strip data" verb, then the tool's seed read
+ *   desktop-verb   routeEvents for the Dolphin "Strip data" verb, which hands the file to Verify
  *   ios-open       initDeepLinkIntake over a stubbed native queue (48 MiB native limit)
  *   android-share  initShareTargetIngest over a stubbed LollyShare bridge (48 MiB limit)
  *   lolly-import   openLollyFile, for .lolly files; the harness takes the lead choice
@@ -82,6 +82,7 @@ const dropRouter = await import('../shells/web/src/lib/drop-router.ts');
 const picker = await import('../shells/web/src/views/picker.ts');
 const { routeEvents } = await import('../shells/web/src/lib/linux-desktop-boot.ts');
 const { cappedFileRef } = await import('../shells/web/src/lib/file-input-ref.ts');
+const { takePendingVerify } = await import('../shells/web/src/lib/verify-handoff.ts');
 const { convertSourceKind } = await import('../shells/web/src/lib/convert-codecs.ts');
 const { validateConvertFiles } = await import('../shells/web/src/lib/file-conversion.ts');
 const { MAX_ARCHIVE_TOTAL_BYTES, MAX_ARCHIVE_ZIP_ENTRIES } = await import('../shells/web/src/lib/archive-ingest.ts');
@@ -348,10 +349,9 @@ const DOORS: Record<string, Door> = {
       invoke: async (cmd: string) => (cmd === 'desktop_read_file' ? new Uint8Array(await file.arrayBuffer()) : []),
       openUtilityFile: (target, handed) => dropRouter.openFileInUtility(target, handed),
     });
-    // What views/tool/setup.ts seedDirect does when the tool mounts.
-    const handed = dropRouter.takePendingToolFile('strip-data');
-    const ref = handed ? await cappedFileRef(handed, stripInput) : null;
-    return finish(ref ? { read: ref.bytes.length } : { refused: handed ? 'over the input limit' : 'not handed over' }, []);
+    // Strip Hidden Data is part of Verify, so the verb hands the file to Verify in memory.
+    const handed = takePendingVerify()?.files[0];
+    return finish(handed ? { chose: 'verify' } : { refused: 'not handed over' }, []);
   },
   'ios-open': async (file) => {
     const { host, records } = makeHost();
@@ -616,10 +616,11 @@ test('a file over a utility limit never fills the utility, whichever door hands 
   assert.equal(picked.outcome.read, undefined);
   assert.ok(picked.peakBytes < 32 * MiB, `the picker read ${mib(picked.peakBytes)} MiB before refusing`);
   // A desktop verb arrives as bytes read by the native side, so the file is in memory
-  // before the input's limit can refuse the file. The tool never receives the file.
+  // when Verify takes the file. No tool input is filled, and Verify applies its own size limit.
   const verb = result('oversize-clip', 'desktop-verb');
   assert.equal(verb.outcome.read, undefined);
-  t.diagnostic(`desktop-verb holds ${mib(verb.peakBytes)} MiB for a ${mib(verb.inputBytes)} MiB file before the limit refuses it`);
+  assert.equal(verb.outcome.chose, 'verify');
+  t.diagnostic(`desktop-verb holds ${mib(verb.peakBytes)} MiB for a ${mib(verb.inputBytes)} MiB file handed to Verify`);
   for (const door of ['ios-open', 'android-share']) assert.equal(result('oversize-clip', door).outcome.native, 'refused over 48 MiB');
 });
 

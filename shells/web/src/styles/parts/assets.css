@@ -22,7 +22,33 @@
 .catalog-body { max-width: none; }
 .cat-load-more { margin-block: var(--sp-4); }
 .cat-page-count { color: var(--ui-color-text-muted); font-size: var(--ui-type-help); }
-.cat-uploads-tts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
+.catalog .cat-uploads-toolbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.catalog .cat-uploads-toolbar .cat-uploads-bar { margin-inline-start: auto; margin-bottom: 0; }
+.catalog.is-dragover,
+.catalog .cat-group--uploads.is-dragover {
+  outline: 2px solid hsl(var(--primary)); outline-offset: -4px;
+  border-radius: var(--radius); background: hsl(var(--primary) / .04);
+}
+.cat-viewopts [hidden] { display: none; }
+.cat-viewopts .cat-typefilter { display: flex; flex-wrap: wrap; gap: var(--sp-2); background: none; padding: 0; }
+.cat-viewopts .cat-typefilter-opt {
+  border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) * 1.5);
+  padding: 6px 11px; font-size: var(--fs-sm); background: hsl(var(--background));
+}
+.cat-viewopts .cat-typefilter-opt.is-on {
+  background: var(--ui-color-action-primary, hsl(var(--primary)));
+  color: var(--ui-color-action-on-primary, hsl(var(--primary-foreground)));
+  border-color: hsl(var(--primary));
+}
+.cat-viewopts .cat-typefilter-opt .cat-btn-label,
+.cat-viewopts .cat-showhidden .cat-btn-label { display: inline; }
+.cat-viewopts-toggles { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.cat-viewopts-toggles:empty { display: none; }
+.cat-viewopts .cat-showhidden { border: 1px solid hsl(var(--border)); font-size: var(--fs-sm); padding: 6px 10px; }
+.cat-viewopts .cat-showhidden.is-on { border-color: hsl(var(--primary)); background: hsl(var(--primary) / .12); color: hsl(var(--foreground)); }
 
 .cat-provider-browser { margin: var(--sp-6) 0; padding: var(--sp-5); border: 1px solid hsl(var(--border)); border-radius: var(--radius); background: hsl(var(--card)); }
 .cat-provider-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
@@ -101,12 +127,12 @@
 .cat-src--lib  { background: hsl(var(--muted) / .8); color: hsl(var(--muted-foreground)); }
 /* The caption's quieter pieces: a tile's format (or file count) and a provider note. */
 .catalog .cat-tile-sub :is(.cat-tile-fmt, .cat-tile-note) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-xs); color: var(--ui-color-text-muted); }
-/* Grid lets the picture and the name speak. "Catalogue" is where most assets come from,
-   so it says nothing a tile needs, and the format is in Card, List and the details
-   sheet. "Yours", "Shared project", a provider note and the Gen AI pill stay. A caption
-   left with nothing to show drops its line. */
-.catalog:not([data-browse-layout]) .cat-tile-sub :is(.cat-src--lib, .cat-tile-fmt) { display: none; }
-.catalog:not([data-browse-layout]) .cat-tile-sub:not(:has(> :not(.cat-src--lib, .cat-tile-fmt))) { display: none; }
+/* Grid and Card let the picture and the 1-line name speak: filetype, size, renditions note
+   and source ownership live in List columns and in the Asset Details modal. Only an active
+   search match chip (or AI disclosure pill) renders on the sub-line; when empty it folds. */
+.catalog .cat-tile-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.catalog:not([data-browse-layout="list"]) .cat-tile-sub :is(.cat-src, .cat-tile-fmt, .cat-tile-note) { display: none; }
+.catalog:not([data-browse-layout="list"]) .cat-tile-sub:not(:has(> :not(.cat-src, .cat-tile-fmt, .cat-tile-note))) { display: none; }
 /* The Origins row: state line, then (own assets) the declare control + one
    quiet line of why. Buttons are ordinary .btn chips; the pressed one reads
    as chosen without colour doing the whole job. */
@@ -134,10 +160,6 @@
 /* Uploads section - the "Select all / Deselect all" control leads the section BODY (right-
    aligned above the grid), so it folds away with the grid when the section is collapsed
    instead of lingering on the always-visible header row (which read as confusing). */
-/* "Script audio" beside the uploads drop area (opens views/script-audio.ts). */
-.cat-uploads-tts { margin: .5rem 0 .7rem; }
-.cat-uploads-tts .btn { display: inline-flex; align-items: center; gap: var(--sp-3); }
-.cat-uploads-tts .btn svg { display: block; }
 /* The Trash button's count (plan 277 P3): a quiet number, not a badge. */
 .cat-uploads-trash-count { color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
 
@@ -186,7 +208,8 @@
    featured hero bleeds flush to the very top of the viewport (the floating view-toggle +
    profile pills, which have their own backdrop, sit over it); the negative side margins
    full-bleed it past the .catalog side gutters. Keep -top in step with .catalog padding-top. */
-.cat-fav-strip { margin: -52px -20px 1.2rem; }
+.cat-fav-strip { margin: 0.5rem 0 1.2rem; }
+.catalog:is([data-browse-layout="card"], [data-browse-layout="list"]) .cat-fav-strip { display: none; }
 
 
 /* ── Asset details modal ──
@@ -415,9 +438,12 @@
   background: hsl(var(--muted) / .35); place-items: stretch; padding: 0;
   grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
 }
+.cat-details-preview:has(.cat-thumb-text) .cat-details-nav {
+  top: auto; bottom: 10px; transform: none; width: 34px; height: 34px;
+}
 .cat-text-preview {
   margin: 0; width: 100%; height: 100%; box-sizing: border-box;
-  padding: 1rem 1.1rem; overflow-y: auto; overflow-x: hidden; text-align: left;
+  padding: 1rem 1.1rem 3.2rem; overflow-y: auto; overflow-x: hidden; text-align: left;
   white-space: pre-wrap; word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: calc(.82rem * var(--cat-text-zoom, 1)); line-height: 1.5;
@@ -439,7 +465,7 @@
 /* The rendered-markdown reading surface (DOMPurify-sanitised lib/markdown output). */
 .cat-md-rendered {
   height: 100%; box-sizing: border-box; overflow-y: auto; overflow-x: hidden;
-  padding: 1rem 1.2rem; text-align: left;
+  padding: 1rem 1.2rem 3.2rem; text-align: left;
   font-size: calc(.9rem * var(--cat-text-zoom, 1)); line-height: 1.55;
 }
 .cat-md-rendered h1, .cat-md-rendered h2, .cat-md-rendered h3, .cat-md-rendered h4 { margin: .9em 0 .35em; line-height: 1.25; }
@@ -482,13 +508,62 @@
 /* `position: relative` (not absolute) ON PURPOSE: the meter participates in the stage's
    flex centring, while the visualiser stays absolutely positioned and fills. z-index
    keeps it above the resting artwork, which shows through until playback paints. */
+.cat-details-preview .cat-audio-rest {
+  position: absolute; inset: 12px 24px 52px; z-index: 0;
+  display: grid; place-items: center; pointer-events: none;
+  color: var(--audio-thumb-ink, hsl(var(--primary)));
+  transition: opacity var(--dur-2) ease;
+}
+.cat-details-preview .cat-audio-rest .cat-strip-art {
+  width: 100%; height: 100%; max-height: 180px; display: grid; place-items: center;
+}
+.cat-details-preview .cat-audio-rest svg {
+  width: 100%; height: 100%; max-height: 180px; display: block;
+}
+.cat-details-preview .cat-audio-rest svg[data-audio-shape="none"] {
+  width: 56px; height: 56px; opacity: .48;
+}
+.cat-thumb-audio.is-playing .cat-audio-rest,
+.cat-thumb-audio.is-viz-open .cat-audio-rest {
+  opacity: 0;
+}
 .cat-details-preview .cat-audio-meter {
   position: relative; z-index: 1; background: transparent;
-  /* Inset via WIDTH rather than the stage's padding: the visualiser is absolutely
-     positioned against the stage's padding box, so padding here would inset the MilkDrop
-     field too - and that one is meant to be full-bleed. This keeps the end bars off the
-     modal's rounded corners without touching it. */
-  width: calc(100% - 2rem); height: min(240px, 34vh); flex: 0 0 auto;
+  width: calc(100% - 2rem); height: min(200px, 28vh); flex: 0 0 auto;
+}
+.cat-thumb-audio:not(.is-playing) .cat-audio-meter { opacity: 0; }
+.cat-viz-toolbar {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5;
+  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;
+  width: fit-content; max-width: calc(100% - 20px); margin-inline: auto;
+  padding: 5px 8px; border-radius: var(--radius-pill);
+  background: hsl(var(--card) / .88); color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: var(--ui-elevation-raised);
+}
+.cat-viz-toolbar[hidden] { display: none; }
+.cat-viz-close { display: none; }
+.cat-thumb-audio.is-immersive .cat-viz-close { display: inline-flex; }
+.cat-thumb-audio.is-immersive [data-viz-immerse] { display: none; }
+.cat-viz-toolbar .cat-viz-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; min-height: 28px; padding: 3px 7px; border-radius: var(--radius-pill);
+}
+.cat-tile-play {
+  position: absolute; right: 8px; top: calc(75cqw - 38px); z-index: 3;
+  width: 32px; height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ui-color-border-default); border-radius: var(--radius-pill);
+  background: var(--ui-color-surface-overlay); color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-floating); cursor: pointer;
+  transition: background var(--dur-1) ease;
+}
+.cat-tile-play:hover { background: var(--ui-color-surface-muted); }
+.cat-tile-play.is-playing { background: var(--ui-color-selection-surface); color: var(--ui-color-text-accent); border-color: var(--ui-color-action-primary); }
+.cat-tile-play:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+.catalog[data-browse-layout="list"] .cat-tile-play {
+  top: 50%; right: 44px; transform: translateY(-50%);
 }
 /* The player takes the room the bar's other controls leave, and never less than half -
    it is the primary control here, not an afterthought squeezed by a long preset name. */
@@ -678,7 +753,10 @@
 @media (max-width: 859px) {
   .cat-details-header { position: sticky; top: 0; }
   .cat-details-header + .cat-details-preview { border-start-start-radius: 0; border-start-end-radius: 0; }
-  .cat-details-preview:has(.cat-preview-content) { height: 46vh; }
+  .cat-details-preview:has(.cat-preview-content, .cat-thumb-text, .cat-swatch-lab) { height: 46dvh; }
+  .cat-details-preview:has(.cat-stage) { height: min(34dvh, 240px); min-height: 196px; }
+  .cat-details-preview:has(.cat-stage) .cat-details-nav { top: calc(50% - 18px); width: 34px; height: 34px; }
+  .cat-viz-toolbar .cat-viz-name { max-width: 6.5rem; }
 }
 @media (max-width: 559px) {
   .cat-details-preview .cat-zoom-btn { min-width: 32px; padding-inline: 5px; }
@@ -861,8 +939,7 @@
 @media (max-width: 640px) {
   /* Touch: no hover, so keep the star always visible. */
   .cat-star { opacity: 1; }
-  /* Match the mobile .catalog padding-top so the featured hero still bleeds to the top. */
-  .cat-fav-strip { margin: calc(-4.2rem - var(--safe-top)) -12px 1.2rem; }
+  .cat-fav-strip { margin: 0.35rem 0 1rem; }
 }
 
 /* The heat-bar minimap: one cell per rolling window, start of the text to its end.
@@ -925,7 +1002,8 @@
    150px on a phone, 140px compact) scaled by the step. Compact keeps its spacing. */
 .catalog[data-card-size] { --cat-card-min: 200px; }
 @media (max-width: 640px) { .catalog[data-card-size] { --cat-card-min: 150px; } }
-.catalog.cat-density-compact[data-card-size] { --cat-card-min: 140px; }
+.catalog.cat-density-compact[data-card-size],
+.catalog[data-browse-density="compact"][data-card-size] { --cat-card-min: 140px; }
 .catalog[data-card-size] .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--cat-card-min) * var(--card-scale))), 1fr)); }
 /* List rows: the same tiles reflowed - thumb chip, name, sub inline. */
 .catalog.cat-layout-list .cat-grid { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -983,7 +1061,107 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
 
 /* All asset layouts share the same mounted tiles, paging and selection. */
 .catalog .cat-tile-details, .catalog .cat-listhead { display: none; }
-.catalog[data-browse-density="compact"]:not([data-browse-layout]) .cat-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--grid-gap-tight); }
+.catalog[data-browse-density="compact"]:not([data-browse-layout]) .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(140px * var(--card-scale, 1))), 1fr)); gap: var(--grid-gap-tight); }
+
+/* Tile 3-dot context menu button, clickable List sort headers, and shared project root cards. */
+.catalog .cat-tile-menu {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: var(--ui-radius-pill);
+  background: hsl(var(--background) / 0.82);
+  color: hsl(var(--foreground));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-1), background var(--dur-1);
+}
+.catalog .cat-tile-menu svg { width: 15px; height: 15px; }
+.catalog .cat-tile:is(:hover, :focus-within) .cat-tile-menu,
+.catalog .cat-tile-menu[aria-expanded="true"] { opacity: 1; }
+.catalog .cat-tile-menu:hover { background: hsl(var(--background)); }
+@media (hover: none) {
+  .catalog .cat-tile-menu { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog .cat-tile-menu { transition: none; }
+}
+html[data-a11y-motion="reduce"] .catalog .cat-tile-menu { transition: none; }
+.catalog[data-browse-layout="card"] .cat-tile-menu {
+  inset-block-start: 50%;
+  inset-inline-end: var(--sp-2);
+  transform: translateY(-50%);
+}
+.catalog[data-browse-layout="list"] .cat-tile-menu {
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--sp-3) + 28px);
+  transform: translateY(-50%);
+}
+
+.catalog[data-browse-layout="list"] .cat-listhead-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+}
+.catalog[data-browse-layout="list"] .cat-listhead-btn:hover,
+.catalog[data-browse-layout="list"] .cat-listhead-btn.is-active {
+  color: hsl(var(--foreground));
+}
+.catalog[data-browse-layout="list"] .cat-listhead-dir {
+  font-size: 0.9em;
+  color: hsl(var(--primary-text));
+}
+
+.catalog .cat-project-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-1), border-color var(--dur-1);
+}
+.catalog .cat-project-card:hover,
+.catalog .cat-project-card:focus-visible {
+  background: hsl(var(--muted) / 0.55);
+  border-color: hsl(var(--primary) / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog .cat-project-card { transition: none; }
+}
+html[data-a11y-motion="reduce"] .catalog .cat-project-card { transition: none; }
+.catalog .cat-project-card-icon {
+  display: inline-flex;
+  color: var(--ui-color-text-accent);
+  flex-shrink: 0;
+}
+.catalog .cat-project-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .catalog[data-browse-layout="card"] .cat-grid,
 .catalog[data-browse-layout="card"][data-card-size] .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--browse-card-min)), 1fr)); gap: var(--grid-gap-tight); }
 .catalog[data-browse-layout="card"] .cat-tile { container-type: normal; contain-intrinsic-size: auto var(--browse-card-est); }

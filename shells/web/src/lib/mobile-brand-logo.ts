@@ -7,13 +7,16 @@
  * clearing `.view-toggle-wrap` across narrow desktop widths and edge docks).
  *
  * Shown for every active design system that provides a horizontal logo, including
- * Lolly Demo and Lolly Start, following `data-theme` (`light`, `dark`, `brand`)
- * and `lolly:design-system-changed`.
+ * Lolly Demo and Lolly Start, following `data-theme` (`light`, `dark`, `brand`),
+ * `lolly:design-system-changed`, and live backdrop luminance beneath the mark as
+ * content scrolls underneath the topbar.
  */
 import type { MarkRulesReading } from '../../../../engine/src/mark-rules.ts';
 import { t } from '../i18n.ts';
 import { logoRefsForTheme } from '../theme.ts';
+import { NAV_EVENTS } from '../utils.ts';
 import { activeDesignSystemRecord } from './design-system/active.ts';
+import { nextSurfaceLook, sampleBackdropLuminance, type SurfaceLook } from './logo-backdrop.ts';
 
 /** Default drawn height, in CSS px (within the 28-34px bar range). */
 export const MOBILE_LOGO_DEFAULT_PX = 30;
@@ -118,8 +121,16 @@ export async function mobileLogoUrl(
   return null;
 }
 
-/** Last logo drawn on this page, so switching browse tabs paints without a blank flash. */
-let lastShown: { look: string; url: string; facts: MobileLogoFacts } | null = null;
+interface PaintedMarks {
+  baseLook: string;
+  basePolarity: SurfaceLook;
+  baseUrl: string | null;
+  contrastUrl: string | null;
+  facts: MobileLogoFacts;
+}
+
+/** Last logo pair drawn on this page, so switching browse tabs paints without a blank flash. */
+let lastShown: PaintedMarks | null = null;
 
 /** Clear the cached logo between tests. */
 export function forgetLastMobileBrandLogo(): void {
@@ -130,36 +141,104 @@ function lookNow(doc: Document): string {
   return doc.documentElement.dataset.theme || 'light';
 }
 
+function baseSurfacePolarity(look: string): SurfaceLook {
+  return look === 'light' ? 'light' : 'dark';
+}
+
 /**
- * Mount the active brand's horizontal logo inside `.gallery-topbar` for mobile
- * browse views and keep the image in sync with `data-theme` and design-system
- * switches. Auto-cleans when `topbarEl` is detached on navigation.
+ * Mount the active brand's horizontal logo inside `.gallery-topbar` for browse
+ * views, keep the mark in sync with `data-theme` and design-system switches, and
+ * adapt contrast smoothly when dark or light content scrolls underneath the mark.
+ * Auto-cleans when `topbarEl` is detached on navigation.
  */
 export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLogoHost): () => void {
   const doc = topbarEl.ownerDocument;
   const win = doc.defaultView;
   let disposed = false;
   let generation = 0;
+  let rafId = 0;
   let facts: MobileLogoFacts | null = null;
   let urls = new Map<string, Promise<string | null>>();
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
   let resize: ResizeObserver | null = null;
+  let activeMarks: PaintedMarks | null = null;
+  let surfacePolarity: SurfaceLook = baseSurfacePolarity(lookNow(doc));
+
+  const cancelScheduledSample = (): void => {
+    if (rafId !== 0 && win && typeof win.cancelAnimationFrame === 'function') {
+      win.cancelAnimationFrame(rafId);
+    }
+    rafId = 0;
+  };
 
   const removeSlot = (): void => {
     resize?.disconnect();
     resize = null;
     slot?.remove();
     slot = null;
+    activeMarks = null;
     topbarEl.classList.remove('has-brand-logo');
     topbarEl.style.removeProperty('--brand-logo-w');
   };
 
-  const placeSlot = (url: string, current: MobileLogoFacts): void => {
+  const applyBackdropState = (): void => {
+    if (!slot || !activeMarks) return;
+    const { baseLook, basePolarity, baseUrl, contrastUrl } = activeMarks;
+    const swapped = surfacePolarity !== basePolarity;
+    slot.dataset.backdropLook = swapped ? surfacePolarity : baseLook;
+    const hasDistinctContrast = Boolean(baseUrl && contrastUrl && contrastUrl !== baseUrl);
+    if (hasDistinctContrast) {
+      slot.classList.toggle('is-contrast-swapped', swapped);
+      slot.classList.remove('is-smart-inverted');
+    } else {
+      const oppositePolarity: SurfaceLook = basePolarity === 'light' ? 'dark' : 'light';
+      const assetPolarity: SurfaceLook = baseUrl ? basePolarity : oppositePolarity;
+      slot.classList.remove('is-contrast-swapped');
+      slot.classList.toggle('is-smart-inverted', surfacePolarity !== assetPolarity);
+    }
+  };
+
+  const sampleBackdropNow = (): void => {
+    if (disposed || !topbarEl.isConnected) { teardown(); return; }
+    if (!slot || !activeMarks) return;
+    const target = slot.querySelector<HTMLElement>('.mobile-brand-logo-img--base') ?? slot;
+    const rect = target.getBoundingClientRect();
+    const lum = sampleBackdropLuminance(doc, rect, topbarEl, activeMarks.basePolarity);
+    if (lum === null) return;
+    const next = nextSurfaceLook(surfacePolarity, lum);
+    if (next !== surfacePolarity) {
+      surfacePolarity = next;
+      applyBackdropState();
+    }
+  };
+
+  const scheduleSample = (): void => {
+    if (disposed) return;
+    if (!topbarEl.isConnected) { teardown(); return; }
+    if (rafId !== 0) return;
+    if (win && typeof win.requestAnimationFrame === 'function') {
+      rafId = win.requestAnimationFrame(() => {
+        rafId = 0;
+        sampleBackdropNow();
+      });
+    } else {
+      rafId = 1;
+      queueMicrotask(() => {
+        rafId = 0;
+        sampleBackdropNow();
+      });
+    }
+  };
+
+  const placeSlot = (marks: PaintedMarks): void => {
+    const primaryUrl = marks.baseUrl ?? marks.contrastUrl;
+    if (!primaryUrl) { removeSlot(); return; }
+    activeMarks = marks;
     if (!slot) {
       slot = doc.createElement('div');
       slot.className = 'mobile-brand-logo';
       const img = doc.createElement('img');
-      img.className = 'mobile-brand-logo-img';
+      img.className = 'mobile-brand-logo-img mobile-brand-logo-img--base';
       img.decoding = 'async';
       slot.append(img);
       topbarEl.prepend(slot);
@@ -171,21 +250,79 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
         resize.observe(img);
       }
     }
-    const img = slot.querySelector('img')!;
-    slot.style.setProperty('--mobile-brand-logo-h', `${current.height}px`);
-    slot.style.setProperty('--desktop-brand-logo-h', `${current.desktopHeight}px`);
-    img.height = current.height;
-    img.alt = current.label;
-    if (img.getAttribute('src') !== url) img.src = url;
+    const baseImg = slot.querySelector<HTMLImageElement>('img')!;
+    baseImg.className = 'mobile-brand-logo-img mobile-brand-logo-img--base';
+    slot.style.setProperty('--mobile-brand-logo-h', `${marks.facts.height}px`);
+    slot.style.setProperty('--desktop-brand-logo-h', `${marks.facts.desktopHeight}px`);
+    baseImg.height = marks.facts.height;
+    baseImg.alt = marks.facts.label;
+    if (baseImg.getAttribute('src') !== primaryUrl) baseImg.src = primaryUrl;
+
+    const hasDistinctContrast = Boolean(marks.baseUrl && marks.contrastUrl && marks.contrastUrl !== marks.baseUrl);
+    let contrastImg = slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--contrast');
+    if (hasDistinctContrast) {
+      if (!contrastImg) {
+        contrastImg = doc.createElement('img');
+        contrastImg.className = 'mobile-brand-logo-img mobile-brand-logo-img--contrast';
+        contrastImg.decoding = 'async';
+        contrastImg.alt = '';
+        contrastImg.setAttribute('aria-hidden', 'true');
+        slot.append(contrastImg);
+      }
+      contrastImg.height = marks.facts.height;
+      if (contrastImg.getAttribute('src') !== marks.contrastUrl) contrastImg.src = marks.contrastUrl!;
+    } else if (contrastImg) {
+      contrastImg.remove();
+    }
+
     topbarEl.classList.add('has-brand-logo');
+    applyBackdropState();
+    sampleBackdropNow();
+    scheduleSample();
+  };
+
+  const onScrollOrResize = (): void => {
+    if (!topbarEl.isConnected) { teardown(); return; }
+    scheduleSample();
+  };
+
+  const isDomNode = (value: EventTarget | null): value is Node =>
+    typeof value === 'object' && value !== null && 'nodeType' in value;
+
+  const onMediaLoad = (event: Event): void => {
+    if (!topbarEl.isConnected) { teardown(); return; }
+    if (slot && isDomNode(event.target) && slot.contains(event.target)) return;
+    scheduleSample();
+  };
+
+  const onNavigate = (): void => {
+    queueMicrotask(() => {
+      if (disposed) return;
+      if (!topbarEl.isConnected) teardown();
+      else scheduleSample();
+    });
   };
 
   const teardown = (): void => {
     if (disposed) return;
     disposed = true;
+    cancelScheduledSample();
     themes?.disconnect();
+    doc.removeEventListener('scroll', onScrollOrResize, true);
+    doc.removeEventListener('load', onMediaLoad, true);
+    win?.removeEventListener('resize', onScrollOrResize);
     win?.removeEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
+    for (const ev of NAV_EVENTS) win?.removeEventListener(ev, onNavigate);
     removeSlot();
+  };
+
+  const urlFor = (look: string, current: MobileLogoFacts): Promise<string | null> => {
+    let pending = urls.get(look);
+    if (!pending) {
+      pending = mobileLogoUrl(host, look, current.themeNames).catch(() => null);
+      urls.set(look, pending);
+    }
+    return pending;
   };
 
   const paint = async (): Promise<void> => {
@@ -197,19 +334,28 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     }
     const current = facts;
     if (!current) { lastShown = null; removeSlot(); return; }
-    const look = lookNow(doc);
-    let url = urls.get(look);
-    if (!url) {
-      url = mobileLogoUrl(host, look, current.themeNames).catch(() => null);
-      urls.set(look, url);
-    }
-    const found = await url;
+    const baseLook = lookNow(doc);
+    const basePolarity = baseSurfacePolarity(baseLook);
+    const oppositePolarity: SurfaceLook = basePolarity === 'light' ? 'dark' : 'light';
+    if (activeMarks?.baseLook !== baseLook) surfacePolarity = basePolarity;
+
+    const [foundBase, foundContrast] = await Promise.all([
+      urlFor(baseLook, current),
+      urlFor(oppositePolarity, current),
+    ]);
     if (disposed || !topbarEl.isConnected || mine !== generation) return;
-    if (found) {
-      lastShown = { look, url: found, facts: current };
-      placeSlot(found, current);
+    if (foundBase || foundContrast) {
+      const marks: PaintedMarks = {
+        baseLook,
+        basePolarity,
+        baseUrl: foundBase,
+        contrastUrl: foundContrast,
+        facts: current,
+      };
+      lastShown = marks;
+      placeSlot(marks);
     } else {
-      if (lastShown?.look === look) lastShown = null;
+      if (lastShown?.baseLook === baseLook) lastShown = null;
       removeSlot();
     }
   };
@@ -227,11 +373,17 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     lastShown = null;
     facts = null;
     urls = new Map();
+    surfacePolarity = baseSurfacePolarity(lookNow(doc));
     void paint();
   };
-  win?.addEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
 
-  if (lastShown?.look === lookNow(doc)) placeSlot(lastShown.url, lastShown.facts);
+  doc.addEventListener('scroll', onScrollOrResize, { capture: true, passive: true });
+  doc.addEventListener('load', onMediaLoad, true);
+  win?.addEventListener('resize', onScrollOrResize, { passive: true });
+  win?.addEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
+  for (const ev of NAV_EVENTS) win?.addEventListener(ev, onNavigate);
+
+  if (lastShown?.baseLook === lookNow(doc)) placeSlot(lastShown);
   void paint();
 
   return teardown;

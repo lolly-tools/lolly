@@ -11983,5 +11983,8 @@
   "Save to Projects": "Salvează în Proiecte",
   "Save to Projects…": "Salvează în Proiecte…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Editarea multiplă funcționează pe {min}–{max} sesiuni salvate. În Proiecte, ține apăsat pe o sesiune pentru a selecta, atinge mai multe sesiuni, apoi alege „Editează împreună”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Editarea multiplă funcționează pe {min}–{max} sesiuni salvate - primite {count}. În Proiecte, selectează sesiunile (Cmd/Ctrl-clic), apoi alege „Editează împreună”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Editarea multiplă funcționează pe {min}–{max} sesiuni salvate - primite {count}. În Proiecte, selectează sesiunile (Cmd/Ctrl-clic), apoi alege „Editează împreună”.",
+  "Additional options": "Opțiuni suplimentare",
+  "Turned off in Additional options: {names}": "Dezactivat în Opțiuni suplimentare: {names}",
+  "your additional options": "opțiunile tale suplimentare"
 }

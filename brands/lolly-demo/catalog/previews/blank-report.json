@@ -1171,26 +1171,6 @@
       "sparse": false
     },
     {
-      "file": "spatial-photo.webp",
-      "bytes": 7594,
-      "sha": "09d2a32a3f4c71ee",
-      "stddev": 24.317,
-      "inkRatio": 0.02097,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 24.317,
-          "inkRatio": 0.02097
-        },
-        "black": {
-          "stddev": 24.317,
-          "inkRatio": 0.02097
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "stationery.svg",
       "bytes": 4226,
       "sha": "a7cf5f6967961c79",

@@ -155,7 +155,7 @@ function workflowJob(workflow: string, id: string): string {
   return next < 0 ? rest : rest.slice(0, next + 1);
 }
 
-test('every lolly.tools build uses the ship target profile; the Mac app ships lolly-demo and the other packaged apps keep lolly-start', () => {
+test('every lolly.tools, mobile and desktop release workflow ships lolly-demo', () => {
   const profile = shipTargets().find(target => target.name === 'lolly-public')?.profile;
   const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
   assert.equal(profile, 'lolly-demo');
@@ -182,17 +182,16 @@ test('every lolly.tools build uses the ship target profile; the Mac app ships lo
   assert.ok(profiles.length >= 10, `expected every lolly.tools job to set a profile, found ${profiles.length}`);
   assert.deepEqual([...new Set(profiles)], [profile]);
   const reusable = read('.github/workflows/release-frontend.yml');
-  assert.match(reusable, /^ {6}profile:\n {8}required: false\n {8}type: string\n {8}default: lolly-start$/m);
+  assert.match(reusable, /^ {6}profile:\n {8}required: false\n {8}type: string\n {8}default: lolly-demo$/m);
   assert.match(reusable, /^ {2}LOLLY_PROFILE: \$\{\{ inputs\.profile \}\}$/m);
   assert.equal(reusable.match(/brands\/\$\{\{ inputs\.profile \}\}\/catalog\/tools/g)?.length, 2);
   assert.doesNotMatch(reusable, /brands\/lolly-start\//);
-  // The packaged apps built in CI call the same workflow and keep its lolly-start
-  // default. The Apple silicon Mac app, which ships Lolly Demo, is built outside CI,
-  // and Intel Macs are not built after 1.1.0 (Andy, 2026-10-29).
+  // Every packaged desktop and mobile app ships lolly-demo, matching lolly.tools.
   for (const app of ['desktop-extra', 'linux-rpm', 'flatpak', 'ios-release', 'linux-arm64']) {
     const caller = read(`.github/workflows/${app}.yml`);
     assert.match(caller, /uses: \.\/\.github\/workflows\/release-frontend\.yml/, `${app} no longer calls release-frontend.yml`);
-    assert.doesNotMatch(caller, /^ +profile: /m, `${app} must not pass a profile`);
+    assert.doesNotMatch(caller, /lolly-start/, `${app} must not reference lolly-start`);
+    assert.doesNotMatch(caller, /^ +profile: (?!lolly-demo$)/m, `${app} must not override lolly-demo`);
   }
   // The web build's origin guard: the ship profile canonicalises to the target's domain.
   const target = shipTargets().find(t => t.name === 'lolly-public');

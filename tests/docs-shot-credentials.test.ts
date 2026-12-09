@@ -34,7 +34,10 @@ import { JSDOM } from 'jsdom';
 import type { CredentialFacts, DocsRenderContext, CredentialRenderOpts } from '../packages/docs-render/src/index.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BUILD_TS = readFileSync(join(ROOT, 'docs/build.ts'), 'utf8');
+// The credential mark's rules live in a stylesheet both readers load. build.ts inlines
+// that file where its CSS used to sit, so the guards below read the two as one text.
+const CREDENTIAL_CSS = readFileSync(join(ROOT, 'shells/web/src/styles/parts/docs-credential.css'), 'utf8');
+const BUILD_TS = readFileSync(join(ROOT, 'docs/build.ts'), 'utf8').replace('$' + '{CREDENTIAL_CSS}', () => CREDENTIAL_CSS);
 // The landing page's own sheet, inlined into the site as LANDING_CSS: it once held the
 // mascot marks' own rules, so the resting-state guards read it as well as build.ts.
 const LANDING_CSS = readFileSync(join(ROOT, 'shells/web/src/styles/parts/docs-landing.css'), 'utf8');

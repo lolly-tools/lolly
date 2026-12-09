@@ -120,30 +120,58 @@ export function mountDesignPanels(opts: {
     actions.append(b);
     return b;
   };
-  button(t('Add'), 'plus', b => { activate('timeline'); design.openAddMenu?.(b); });
   const closeCompetingExport = (): void => {
     if (!layoutEl?.classList.contains('export-open')) return;
     exportHeld.clear();
     doc.querySelector<HTMLElement>('.edge-dock .export-popup-close, .export-popup-close')?.click();
   };
+  const closeBottomPopover = (onlySheet?: string): boolean => {
+    const sel = onlySheet
+      ? `.fc-popover--bottom-sheet[data-design-sheet="${onlySheet}"]`
+      : '.fc-popover--bottom-sheet';
+    const openPop = doc.querySelector<HTMLElement>(sel);
+    if (!openPop) return false;
+    const KeyEv = doc.defaultView?.KeyboardEvent ?? KeyboardEvent;
+    openPop.dispatchEvent(new KeyEv('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    return true;
+  };
+  const addBtn = button(t('Add'), 'plus', b => {
+    closeCompetingExport();
+    if (closeBottomPopover('design_add')) return;
+    closeBottomPopover();
+    activate('timeline');
+    design.openAddMenu?.(b);
+  });
+  addBtn.dataset.designTab = 'design_add';
   // On a phone these pick the panel's tab and open it, or fold it back to its peek. Focus
   // goes into the panel with it, and Escape brings it back to the button.
   const layers = button(t('Layer/Page'), 'layersStack', () => {
     closeCompetingExport();
+    closeBottomPopover();
     if (phone && navigator.isOpen()) { peek(); phone.collapse(); return; }
     navigator.setOpen(!navigator.isOpen()); if (navigator.isOpen()) phone?.show('layers', { focus: true }); else phone?.collapse();
   });
+  layers.dataset.designTab = 'design_layers';
   const inspect = button(t('Inspect'), 'sliders', () => {
     closeCompetingExport();
+    closeBottomPopover();
     if (phone && inspector.isOpen()) { peek(); phone.collapse(); return; }
     inspector.setOpen(!inspector.isOpen()); if (inspector.isOpen()) phone?.show('inspect', { focus: true }); else phone?.collapse();
   });
-  button(t('More'), 'menu', opts.more);
+  inspect.dataset.designTab = 'design_inspect';
+  const moreBtn = button(t('More'), 'menu', b => {
+    closeCompetingExport();
+    if (closeBottomPopover('design_more')) return;
+    closeBottomPopover();
+    opts.more(b);
+  });
+  moreBtn.dataset.designTab = 'design_more';
   const done = button(t('Done'), 'check', () => {
     if (stage.classList.contains('is-text-editing')) design.finishTextEditing?.();
     else design.finishDrawing?.();
   });
   done.className = 'design-text-done';
+  done.dataset.designTab = 'design_done';
   stage.append(actions);
 
   /** One column at a time: a compact window, or a desk too narrow for both. In two panes

@@ -22,6 +22,7 @@ import type { CostAuthoringContext } from '../cost-panel.ts';
 import { brandCheckRows, hostBrandCatalog, type BrandCatalogHost } from '../brand-check-rows.ts';
 import { mountedDesignFindingMessage } from '../design-audit-copy.ts';
 import { runDesignChecks } from '../design-checks.ts';
+import { displayTypeSources } from '../design-type-sources.ts';
 import { applyPreflight, isPreflightEnabled, preflightView } from '../export-preflight.ts';
 import { exportCheckFindings, exportCheckLines } from '../export-check.ts';
 import type { PreflightRow } from '../export-preflight.ts';
@@ -100,6 +101,7 @@ export async function refreshDesignAudit(ta: ActionsCtx): Promise<void> {
       refreshPreflight(ta);
     },
     resolveFont: (style, text, place) => fontCoversText(style, text, ta.host.text, undefined, place),
+    ...displayTypeSources(ta.host),
   });
   const brandRows = await brandCheckRows({
     boxes: () => runtime.getModel().find(input => input.id === 'boxes')?.value,

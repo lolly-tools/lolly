@@ -234,6 +234,14 @@ describe('shells/web/pro ux-polish', () => {
       assert.equal(wrap.getAttribute('data-has-rows'), 'true');
       assert.equal(lensHost.querySelectorAll('.pro-calendar-day').length, 2);
 
+      const status = lensHost.querySelector<HTMLSelectElement>('[data-cal-filter="status"]')!;
+      status.value = 'published';
+      status.dispatchEvent(new window.Event('change'));
+      assert.equal(lensHost.querySelector('.pro-lens-empty h2')?.textContent, 'No matching rows');
+      lensHost.querySelector<HTMLButtonElement>('.pro-lens-empty button')!.click();
+      assert.equal(lensHost.querySelectorAll('.pro-calendar-day').length, 2);
+      assert.equal(lensHost.querySelector('.pro-lens-empty'), null);
+
       // Switching to Matrix shows the 2x2 channel x locale pivot table immediately
       ctl.setLens('matrix');
       await new Promise((r) => setTimeout(r, 15));

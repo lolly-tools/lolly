@@ -15,6 +15,7 @@ import type { Profile } from '@lolly-tools/core/host-v1';
 // one edge dragged the whole control plane onto the preload set of every visit for
 // a read that answers null on any deployment without one (see org/governance.ts).
 import { orgFlagGovernance } from './org/governance.ts';
+import { isIosAppStoreShell } from './lib/native-shell.ts';
 // Type only: engine/src/runtime.ts imports design-export-route.ts, so the build seats it
 // in the engine-render chunk, and a value import here put that chunk (with Handlebars
 // and Ajv) on first paint. exportRouteChoice() loads it when an export asks.
@@ -373,18 +374,20 @@ export const NEARBY_DISCOVERY_FLAG: FeatureFlag = {
 // told the wrong thing; the two moved together on 2026-08-10 for `private-collab`.
 export const GOVERNED_FLAG_IDS: readonly string[] = [NEUROSPICY_FLAG.id, JELLY_FLAG.id, WOBBLY_FLAG.id, WOBBLY_MESH_FLAG.id, STRIP_UPLOAD_META_FLAG.id, PREFLIGHT_FLAG.id, PRIVATE_COLLAB_FLAG.id, NEARBY_DISCOVERY_FLAG.id, COLOURWAY_ASSET_TREATMENTS_FLAG.id];
 
+const effectiveGovernance = (id: string) => (isIosAppStoreShell() ? null : orgFlagGovernance(id));
+
 /** Whether the control plane has hidden a flag's user-facing toggle (a staged
  *  surprise, or a policy the deployment owns). Dormant ⇒ false. The resolved
  *  state still applies via flagEnabled/isFlagOn - hiding only drops the switch. */
 export function flagHidden(id: string): boolean {
-  return orgFlagGovernance(id)?.hidden === true;
+  return effectiveGovernance(id)?.hidden === true;
 }
 
 /** A flag is ON unless it has been explicitly turned off - but a control plane can
  *  set the default (applied when the user hasn't chosen) and, for a hidden flag,
  *  force its default regardless of any stored value. Dormant ⇒ historic behaviour. */
 export function flagEnabled(profile: Profile | null | undefined, id: string): boolean {
-  const gov = orgFlagGovernance(id);
+  const gov = effectiveGovernance(id);
   const saved = profile?.featureFlags?.[id];
   if (gov?.hidden) return gov.default ?? saved !== false;
   if (saved !== undefined) return saved;
@@ -395,7 +398,7 @@ export function flagEnabled(profile: Profile | null | undefined, id: string): bo
  *  hasn't set it, the control plane's default over that, and the saved value once the
  *  user has chosen - unless the control plane hides the flag, when its default wins. */
 export function isFlagOn(profile: Profile | null | undefined, flag: FeatureFlag): boolean {
-  const gov = orgFlagGovernance(flag.id);
+  const gov = effectiveGovernance(flag.id);
   const builtin = flag.default !== false;
   const saved = profile?.featureFlags?.[flag.id];
   if (gov?.hidden) return gov.default ?? builtin;
@@ -429,7 +432,7 @@ export function hydrateFeatureFlags(profile: Profile | null | undefined): void {
   // writes the resolved values.
   const eff: Record<string, boolean> = { ...(profile?.featureFlags ?? {}) };
   for (const id of GOVERNED_FLAG_IDS) {
-    const gov = orgFlagGovernance(id);
+    const gov = effectiveGovernance(id);
     if (!gov) continue;
     if (gov.hidden) { if (gov.default !== undefined) eff[id] = gov.default; }
     else if (eff[id] === undefined && gov.default !== undefined) eff[id] = gov.default;
@@ -475,7 +478,7 @@ function readMirror(): Record<string, boolean> {
 export function flagEnabledSync(id: string): boolean {
   const mem = memOverride.get(id);
   if (mem !== undefined) return mem;
-  const gov = orgFlagGovernance(id);
+  const gov = effectiveGovernance(id);
   const saved = readMirror()[id];
   if (gov?.hidden) return gov.default ?? saved !== false;
   if (saved !== undefined) return saved;
@@ -490,7 +493,7 @@ export function flagEnabledSync(id: string): boolean {
 export function isFlagOnSync(flag: FeatureFlag): boolean {
   const mem = memOverride.get(flag.id);
   if (mem !== undefined) return mem;
-  const gov = orgFlagGovernance(flag.id);
+  const gov = effectiveGovernance(flag.id);
   const builtin = flag.default !== false;
   const saved = readMirror()[flag.id];
   if (gov?.hidden) return gov.default ?? builtin;

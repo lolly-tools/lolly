@@ -123,8 +123,16 @@ for (const theme of THEMES) {
     await page.waitForTimeout(1200);
   }
   const started = Date.now();
-  let last = -1, quiet = 0;
+  let last = -1, quiet = 0, focusStep = 0;
   while (Date.now() - started < WAIT_MS && quiet < QUIET_CHECKS) {
+    await page.evaluate((step) => {
+      const pending = [...document.querySelectorAll<HTMLElement>('.gtile[data-tool-id]')]
+        .filter((tile) => {
+          const img = tile.querySelector<HTMLImageElement>('.gcar-slide--ex:first-of-type img.gcar-img');
+          return img && !img.getAttribute('src');
+        });
+      if (pending.length) pending[step % pending.length]!.scrollIntoView({ block: 'center' });
+    }, focusStep++);
     await page.waitForTimeout(3000);
     const ready = await page.evaluate(() => document.querySelectorAll('.gtile .gcar-slide--ex:first-of-type img.gcar-img[src]').length);
     quiet = ready === last ? quiet + 1 : 0;
@@ -148,6 +156,28 @@ for (const theme of THEMES) {
           const blob = await (await fetch(src)).blob();
           src = blob.type.includes('svg') ? `data:image/svg+xml,${encodeURIComponent(await blob.text())}` : `data:${blob.type || 'image/png'};base64,`;
         } catch { continue; }
+      }
+      if (src.startsWith('data:image/svg+xml')) {
+        try {
+          const comma = src.indexOf(',');
+          const head = src.slice(0, comma);
+          const body = src.slice(comma + 1);
+          let svgText = head.endsWith(';base64') ? atob(body) : decodeURIComponent(body);
+          const blobs = [...new Set(svgText.match(/blob:https?:\/\/[^"')\s>]+/g) ?? [])];
+          for (const blobUrl of blobs) {
+            try {
+              const b = await (await fetch(blobUrl)).blob();
+              const inlined = await new Promise<string>((res, rej) => {
+                const reader = new FileReader();
+                reader.onload = () => res(String(reader.result));
+                reader.onerror = () => rej(reader.error);
+                reader.readAsDataURL(b);
+              });
+              svgText = svgText.split(blobUrl).join(inlined);
+            } catch { /* fall back to webp check below if revoked */ }
+          }
+          src = `data:image/svg+xml,${encodeURIComponent(svgText)}`;
+        } catch { /* keep original src */ }
       }
       if (!src.startsWith('data:')) continue;
       let webp: string | null = null;
@@ -173,7 +203,8 @@ for (const theme of THEMES) {
     const svg = head.startsWith('data:image/svg+xml')
       ? (head.endsWith(';base64') ? Buffer.from(body, 'base64') : Buffer.from(decodeURIComponent(body)))
       : null;
-    const useSvg = (svg?.length ?? Infinity) <= MAX_SVG_BYTES;
+    const hasDeadBlob = svg ? svg.toString('utf8').includes('blob:') : false;
+    const useSvg = !hasDeadBlob && (svg?.length ?? Infinity) <= MAX_SVG_BYTES;
     const data = useSvg ? svg! : cover.webp ? Buffer.from(cover.webp.split(',')[1]!, 'base64') : null;
     if (!data) continue;
     const name = `${cover.id}.${theme}.${useSvg ? 'svg' : 'webp'}`;

@@ -199,10 +199,10 @@ test('the shared library shows its records first and its notes under them', asyn
     await remote.load();
     const html = remote.html(), record = html.indexOf('ext/dam/first');
     assert.ok(record > 0, 'the record is drawn');
-    for (const note of ['The source listing may be incomplete', 'DAM: Cached listing', 'Shared assets are ordered by name']) {
+    for (const note of ['The source listing may be incomplete', 'DAM: Cached listing']) {
       assert.ok(html.indexOf(note) > record, `${note} follows the records`);
     }
     // The pager stays with the records, above the notes.
-    assert.ok(html.indexOf('Next page') > record && html.indexOf('Next page') < html.indexOf('Shared assets are ordered by name'));
+    assert.ok(html.indexOf('Next page') > record && html.indexOf('Next page') < html.indexOf('DAM: Cached listing'));
   } finally { remote.dispose(); globalThis.fetch = original; }
 });

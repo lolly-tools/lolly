@@ -33,6 +33,9 @@ interface ImportMetaEnv {
   // Which app build this is; set by shells/tauri-mobile/vite.config.js, unset on
   // the web. Read only by lib/instance-choice.ts isTauriMobileShell().
   readonly VITE_LOLLY_APP_SHELL?: 'tauri-mobile';
+  // '1' on iOS App Store builds (LOLLY_RELEASE_PLATFORM=ios or TAURI_ENV_PLATFORM=ios).
+  // Pins the app to its bundled signed tool catalog (Guideline 2.5.2).
+  readonly VITE_LOLLY_IOS_APP_STORE?: string;
   // Mobile sign-in registrations (plans/138 Tier D, WP-M1), each unset until the
   // provider app lists the mobile redirect (or, for Google on Android, has an
   // Android client). Read by lib/google-drive.ts,

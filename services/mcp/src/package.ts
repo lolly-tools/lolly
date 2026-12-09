@@ -127,6 +127,8 @@ export interface PackageSchemaParts {
 export function packageToolDef(p: PackageSchemaParts) {
   return {
     name: 'lolly_package',
+    title: 'Package .lolly document',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       'Package a Design document as a .lolly file the Lolly app reopens as the same document, with its pictures and its name. ' +
       'Give document (a boxes array, {boxes} or {values: {boxes}}; authoring keys such as $in, $style and $stack are expanded first) or toolId "design" with inputs. ' +
@@ -162,7 +164,11 @@ export function packageToolDef(p: PackageSchemaParts) {
         source: {
           type: 'object',
           description: 'The deck (.pptx, .pdf, .psd) or .lolly whose pictures resolve user/media/<sha256> refs.',
-          properties: { base64: STR, name: { type: 'string', description: 'The file name; its extension says what it is.' }, mime: STR },
+          properties: {
+            base64: { ...STR, description: 'The source deck or .lolly bytes, base64-encoded.' },
+            name: { type: 'string', description: 'The file name; its extension says what it is.' },
+            mime: { ...STR, description: 'The MIME type of the source file, if known.' },
+          },
           required: ['base64'],
           additionalProperties: false,
         },
