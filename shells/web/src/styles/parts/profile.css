@@ -526,7 +526,9 @@ html[data-a11y-text="large"] .profile-view #default-view-pref .profile-hand-seg 
 .profile-view .trusted-sites-subhead { margin: 1rem 0 .5rem; font-size: var(--fs-md); font-weight: 600; }
 .profile-view .trusted-sites-add { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
 .profile-view .trusted-sites-add .field-row { flex: 1 1 16rem; margin: 0; }
-.profile-view .trusted-sites-grammar { margin-top: .5rem; }
+.profile-view .trusted-sites-panel { display: flow-root; }
+.profile-view .trusted-sites-panel[hidden] { display: none; }
+.profile-view #trusted-sites-body .help-tip-btn { margin-inline-start: .35rem; }
 .profile-view .profile-theme-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: .85rem;
 }

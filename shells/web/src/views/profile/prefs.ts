@@ -21,6 +21,7 @@ import { setChromeFollow } from '../../lib/chrome-follow.ts';
 import { t } from '../../i18n.ts';
 import { helpTip } from '../../components/help-tip.ts';
 import { escape as escapeText } from '../../utils.ts';
+import { foldBody } from '../../lib/disclosure-motion.ts';
 import { announce } from '../../a11y.ts';
 import { bindOp, type ProfileViewCtx } from './context.ts';
 
@@ -407,6 +408,9 @@ export async function wireTrustedSites(pv: ProfileViewCtx): Promise<void> {
     const current = sitePolicyMode();
     pv.summaries.setSummary('trusted-sites-section', rows.length ? t('{n} sites', { n: rows.length }) : t('None'));
     body.replaceChildren();
+    const panel = el('div', 'trusted-sites-panel');
+    panel.id = 'trusted-sites-panel';
+    paintAnySite(panel);
     if (current === 'none') body.append(el('p', 'profile-hint', t('Your organisation allows no outside sites. Sandbox demos and Lolly tools still run, because they come from this app.')));
     else if (current === 'allowlist-only') body.append(el('p', 'profile-hint', t('Your organisation manages this list. Only the sites below can be contacted.')));
     const list = el('ul', 'trusted-sites-list');
@@ -425,8 +429,9 @@ export async function wireTrustedSites(pv: ProfileViewCtx): Promise<void> {
       }
       list.append(li);
     }
-    if (rows.length) body.append(list);
-    else body.append(el('p', 'profile-hint', t('No sites yet. Lolly asks before contacting a site.')));
+    body.append(panel);
+    if (rows.length) panel.append(list);
+    else panel.append(el('p', 'profile-hint', t('No sites yet. Lolly asks before contacting a site.')));
     if (blocked.length) {
       body.append(el('h3', 'trusted-sites-subhead', t('Blocked by {org}', { org: sourceWord('organisation') })));
       const bl = el('ul', 'trusted-sites-list');
@@ -438,9 +443,10 @@ export async function wireTrustedSites(pv: ProfileViewCtx): Promise<void> {
       }
       body.append(bl);
     }
-    if (!sites.canTrustMore()) { paintAnySite(); return; }
+    if (!sites.canTrustMore()) return;
     const form = el('form', 'trusted-sites-add');
-    const label = el('label', 'field-row');
+    const field = el('div', 'field-row help-tip-host');
+    const label = el('label', '', t('Add a site'));
     const input = el('input', 'field-input');
     input.type = 'text';
     input.id = 'trusted-sites-input';
@@ -449,11 +455,18 @@ export async function wireTrustedSites(pv: ProfileViewCtx): Promise<void> {
     input.placeholder = 'example.com';
     input.value = draft;
     input.addEventListener('input', () => { draft = input.value; err.hidden = true; });
-    label.append(el('span', '', t('Add a site')), input);
+    label.htmlFor = input.id;
     const add = el('button', 'btn', t('Trust'));
     add.type = 'submit';
-    const hint = el('p', 'profile-hint trusted-sites-grammar', t('A host (example.com), a host and its subdomains (*.example.com), or one part of a site (https://example.com/docs/).'));
-    const err = el('p', 'be-err', t('That is not a site Lolly can trust. Use one of the three forms above, on https.'));
+    const grammarHint = t('A host (example.com), a host and its subdomains (*.example.com), or one part of a site (https://example.com/docs/).');
+    const tip = helpTip(grammarHint);
+    const caption = el('span', '');
+    caption.append(label);
+    caption.insertAdjacentHTML('beforeend', tip.button);
+    field.append(caption, input);
+    field.insertAdjacentHTML('beforeend', tip.pop);
+    input.setAttribute('aria-describedby', tip.id);
+    const err = el('p', 'be-err', grammarHint);
     err.hidden = true;
     err.setAttribute('role', 'alert');
     form.addEventListener('submit', (e) => {
@@ -466,17 +479,15 @@ export async function wireTrustedSites(pv: ProfileViewCtx): Promise<void> {
         document.getElementById('trusted-sites-input')?.focus();
       });
     });
-    form.append(label, add);
-    body.append(form, hint, err);
-    paintAnySite();
+    form.append(field, add);
+    panel.append(form, err);
   };
   const sitePolicyMode = (): string | undefined => policy.sitePolicy()?.mode;
   /** "Allow pages from any site" (lib/any-site.ts), on the web version only. Turning the
    *  switch on asks the server first, so a deployment without the wider /any-site/
    *  policy says so instead of reloading into one it does not have. */
-  const paintAnySite = (): void => {
+  const paintAnySite = (panel: HTMLElement): void => {
     if (!anySite.anySiteApplies()) return;
-    body.append(el('h3', 'trusted-sites-subhead', t('Pages from any site')));
     const list = el('ul', 'feature-flags profile-a11y-prefs trusted-sites-anysite');
     const li = el('li', '');
     const label = el('label', 'feature-flag');
@@ -485,31 +496,49 @@ export async function wireTrustedSites(pv: ProfileViewCtx): Promise<void> {
     input.type = 'checkbox';
     input.id = 'trusted-sites-anysite';
     input.checked = anySite.anySiteChosen();
-    const note = el('p', 'profile-hint', t('On the web version, Design shows supported players and reference sites until you turn this on. Lolly then reloads under a looser frame policy on this device, and still asks before loading a site you have not trusted.'));
-    note.id = 'trusted-sites-anysite-note';
-    input.setAttribute('aria-describedby', note.id);
+    panel.hidden = input.checked;
+    panel.inert = input.checked;
+    input.setAttribute('aria-controls', panel.id);
+    const tip = helpTip(t('On the web version, Design shows supported players and reference sites until you turn this on. Lolly then reloads under a looser frame policy on this device, and still asks before loading a site you have not trusted.'));
+    input.setAttribute('aria-describedby', tip.id);
     const switchMark = el('span', 'feature-flag-switch');
     switchMark.setAttribute('aria-hidden', 'true');
-    label.append(el('span', 'feature-flag-label', t('Allow pages from any site')), input, switchMark);
+    const caption = el('span', 'feature-flag-label', t('Allow pages from any site'));
+    caption.insertAdjacentHTML('beforeend', tip.button);
+    label.append(caption, input, switchMark);
+    li.className = 'help-tip-host';
     li.append(label);
+    li.insertAdjacentHTML('beforeend', tip.pop);
     list.append(li);
     const err = el('p', 'be-err');
     err.hidden = true;
     err.setAttribute('role', 'alert');
-    input.addEventListener('change', () => {
-      if (!input.checked) { anySite.leaveAnySite(); return; }
+    const showPanel = async (open: boolean): Promise<void> => {
+      panel.inert = !open;
+      foldBody(panel, open, visible => { panel.hidden = !visible; });
+      await Promise.allSettled((panel.getAnimations?.() ?? []).map(animation => animation.finished));
+    };
+    input.addEventListener('change', async () => {
       input.disabled = true;
-      void anySite.probeAnySite().then((offer) => {
-        if (offer === 'offered') { anySite.enterAnySite(); return; }
-        input.checked = false;
-        input.disabled = false;
-        err.textContent = offer === 'unreachable'
-          ? t('Lolly could not reach its server to check. Try again when you are online.')
-          : t('This server does not offer pages from any site. The desktop app can show any page.');
-        err.hidden = false;
-      });
+      err.hidden = true;
+      if (!input.checked) {
+        await showPanel(true);
+        if (input.isConnected) { anySite.leaveAnySite(); input.disabled = false; }
+        return;
+      }
+      const [offer] = await Promise.all([anySite.probeAnySite(), showPanel(false)]);
+      if (!input.isConnected) return;
+      if (offer === 'offered' && anySite.enterAnySite()) return;
+      input.checked = false;
+      input.disabled = false;
+      void showPanel(true);
+      err.textContent = offer === 'unreachable'
+        ? t('Lolly could not reach its server to check. Try again when you are online.')
+        : offer === 'not-offered' ? t('This server does not offer pages from any site. The desktop app can show any page.')
+        : t('These settings could not be applied.');
+      err.hidden = false;
     });
-    body.append(list, note, err);
+    body.append(list, err);
   };
   paint();
   const offSites = sites.onTrustedSitesChange(paint);
