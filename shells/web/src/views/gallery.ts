@@ -263,6 +263,12 @@ const FMT_KIND_LABEL: Record<FmtKind, string> = { vector: 'Vector', raster: 'Ras
 // "1080 × 1080 px" - the tool's intended output canvas (render.width/height carried
 // into the index entry, at the manifest unit; px when unset). Empty when a tool
 // declares no size, so callers can drop the line entirely.
+/** Keep unavailable tools out of phone launchers. Larger layouts show their availability badge. */
+function visibleGalleryTools(tools: GalleryTool[], hidden: ReadonlySet<string | undefined>, unavailable: ReadonlySet<string>): GalleryTool[] {
+  const phone = isPhoneLayout();
+  return tools.filter(tool => !hidden.has(tool.category) && !(phone && unavailable.has(tool.id)));
+}
+
 function dimText(tool: GalleryTool | undefined): string {
   const w = tool?.width, h = tool?.height;
   if (!w || !h) return '';
@@ -1425,11 +1431,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // surface them - matchesQuery gates them to query-only (see below).
   // Search / category / sort only ever hide-show or reorder THIS set's tiles - they
   // never change membership - so we render it to the DOM once and mutate in place.
-  // On a phone a tool this shell cannot run is left out altogether rather than shown with a
-  // Desktop badge: nobody there can open it, and a tablet's wider layout keeps the badge.
-  const phoneHidesUnavailable = isPhoneLayout();
-  const allTools: GalleryTool[] = index.tools.filter(t => !hidden.has(t.category)
-    && !(phoneHidesUnavailable && unavailableIds.has(t.id)));
+  const allTools = visibleGalleryTools(index.tools, hidden, unavailableIds);
 
   // Per-tool search haystacks, folded ONCE at mount (the tool set is stable - 
   // see allTools above): localized name/description PLUS the pristine English

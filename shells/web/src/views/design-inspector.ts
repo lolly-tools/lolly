@@ -671,6 +671,13 @@ function advancedFoldHtml(inner: string, attrs = ''): string {
   return `<details class="lp-details"${attrs}><summary>${icon('sliders')}<span>${t('Advanced')}</span><i class="lp-caret" aria-hidden="true"></i></summary>${inner}</details>`;
 }
 
+/** What a narration state says in the column, in words rather than as a colour. */
+function narrationWord(st: NarrationStatus): string {
+  if (st === 'current') return t('Narrated from these notes.');
+  if (st === 'stale') return t('The notes changed after this slide was narrated.');
+  return t('Not narrated yet.');
+}
+
 export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorHandle {
   let tokenDisposers: ReturnType<typeof mountDesignTokenBindings>[] = [];
   const tokenUiState = new Map<string, { open?: boolean; field?: string }>();
@@ -1853,12 +1860,6 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       + doorBtn(st === 'pending' ? t('Narrate this slide') : t('Narrate this slide again'), 'narrate', 'speech');
   }
 
-  /** What a narration state says in the column, in words rather than as a colour. */
-  function narrationWord(st: NarrationStatus): string {
-    if (st === 'current') return t('Narrated from these notes.');
-    if (st === 'stale') return t('The notes changed after this slide was narrated.');
-    return t('Not narrated yet.');
-  }
 
   function guideBody(guide: DesignGuide): string {
     const id = guide.id;

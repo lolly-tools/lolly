@@ -456,6 +456,13 @@ export function insertAt(ids: string[], id: string, beforeIndex: number): string
   return rest;
 }
 
+function chip(cls: string, text: string, label: string): HTMLElement {
+  const c = make('span', `fc-nav-chip ${cls}`, text);
+  c.title = label;
+  c.setAttribute('aria-label', label);
+  return c;
+}
+
 export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorHandle {
   const { stageEl, canvasEl, selection, artboard, thumb, narration } = opts;
   // The column's own writes, through the model or a host verb, rebuild at once: the code
@@ -1365,12 +1372,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   }
 
   // ── row building ────────────────────────────────────────────────────────────
-  function chip(cls: string, text: string, label: string): HTMLElement {
-    const c = make('span', `fc-nav-chip ${cls}`, text);
-    c.title = label;
-    c.setAttribute('aria-label', label);
-    return c;
-  }
 
   function buildFrameRow(b: Box, i: number, sig: string): HTMLElement {
     const id = fieldStr(b, F.id);
