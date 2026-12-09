@@ -362,10 +362,10 @@ export function groupSection(cat: CatCtx, key: string, label: string, count: num
   }
   return `<section class="cat-group${isCollapsed ? ' is-collapsed' : ''}${extraClass ? ' ' + extraClass : ''}" data-group="${escapeText(key)}">
       <button type="button" class="cat-group-head" data-cat-toggle="${escapeText(key)}" aria-expanded="${!isCollapsed}">
-        <span class="cat-group-chevron">${CHEVRON}</span>
         <span class="cat-group-icon">${categoryGlyph(key)}</span>
         <span class="cat-group-title">${escapeText(t(label))}</span>
         ${count != null ? `<span class="cat-group-count">${count}</span>` : ''}
+        <span class="cat-group-chevron">${CHEVRON}</span>
       </button>
       <div class="cat-group-body">${bodyHtml}</div>
     </section>`;

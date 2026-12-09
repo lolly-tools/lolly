@@ -17,8 +17,6 @@
   "frame::name": "Cadre",
   "signature::name": "Signature",
   "signature::description": "Signe avec un doigt, un stylet ou une souris. Obtiens une signature nette sur fond transparent - en SVG ou PNG, sans scanner ni photo d'un bout de papier.",
-  "spatial-photo::name": "Photo spatiale",
-  "spatial-photo::description": "Dépose une photo et déplace une caméra à travers elle : la profondeur est analysée sur ton appareil, si bien qu'une image plate devient une scène avec une vraie parallaxe, de l'atmosphère et une vraie mise au point.",
   "stationery::name": "Papeterie",
   "synth::name": "Synthé",
   "icon::description": "Générateur de favicon et d'icône d'application - un fichier .ico multi-tailles, en PNG et SVG, ou le kit complet dans un seul zip.",

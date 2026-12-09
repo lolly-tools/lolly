@@ -321,11 +321,14 @@ function toSlot(rect: DOMRect | null | undefined): NativeViewTabSlot | null {
 
 function rectsOverlap(a: NativeViewTabSlot, b: DOMRect): boolean {
   if (!(b.width > 0 && b.height > 0)) return false;
+  // Allow a 2px edge-touch tolerance so a popover anchored flush beneath a topbar
+  // trigger does not falsely mark the topbar occluded and flicker the native bar.
+  const inset = 2;
   return (
-    a.x < b.right &&
-    a.x + a.width > b.left &&
-    a.y < b.bottom &&
-    a.y + a.height > b.top
+    a.x + inset < b.right &&
+    a.x + a.width - inset > b.left &&
+    a.y + inset < b.bottom &&
+    a.y + a.height - inset > b.top
   );
 }
 
@@ -758,20 +761,41 @@ export function computeNativeViewTabsState(
   const { actions, coveredEls } = readTopActions(doc, win, platform);
 
   if (narrow) {
+    // On narrow macOS windows (<= 640px), yield cleanly to WebKit's stacked-icon
+    // Mobile Liquid Glass bottom capsule, sliding lens, morphing search orb, and
+    // compact Design bar so AppKit's horizontal desktop NSSegmentedControl never
+    // collides with the mobile search pill or topbar controls.
+    if (platform === 'mac') {
+      const footerNav = doc.querySelector<HTMLElement>('footer.gallery-footer .gallery-footer-views');
+      const { tabs, active } = readTabsFromNav(footerNav);
+      return {
+        platform,
+        activeNav: null,
+        hideFooterSearch: false,
+        coveredActions: [],
+        state: {
+          visible: false,
+          placement: 'bottom',
+          active,
+          compactIconsOnly: false,
+          rtl,
+          dark,
+          reducedTransparency,
+          tabs,
+          slot: null,
+          colors,
+          searchVisible: false,
+          searchPlaceholder,
+          searchQuery,
+          actions: [],
+        },
+      };
+    }
     const footer = doc.querySelector<HTMLElement>('footer.gallery-footer');
     const footerNav = footer?.querySelector<HTMLElement>('.gallery-footer-views') ?? null;
     const searchWrap = footer?.querySelector<HTMLElement>('.gallery-search-wrap') ?? null;
-    // On macOS narrow windows, AppKit only hosts the 4 tabs so it yields when the
-    // web search row expands. On iOS, UIKit UITabBarController + UISearchTab owns
-    // both the 4 tabs and the Liquid Glass search button/field, so it never yields
-    // during search.
-    const yieldForWebSearch =
-      platform === 'mac' &&
-      !!footer &&
-      (footer.classList.contains('is-search-open') ||
-        !!(searchWrap && doc.activeElement && searchWrap.contains(doc.activeElement)));
     const slot =
-      footer && !footer.hidden && !yieldForWebSearch
+      footer && !footer.hidden
         ? toSlot(footerNav?.getBoundingClientRect())
         : null;
     const { tabs, active } = readTabsFromNav(footerNav);
@@ -857,6 +881,11 @@ function syncInertControls(
   }
   for (const el of coveredActions) {
     el.dataset.nativeActionCovered = '1';
+  }
+  if (hiddenByNative) {
+    delete doc.documentElement.dataset.nativeTabsUncovered;
+  } else {
+    doc.documentElement.dataset.nativeTabsUncovered = '1';
   }
   if (coveredActions.length > 0) {
     doc.documentElement.dataset.nativeTopActions = '1';
@@ -1052,5 +1081,6 @@ export function initNativeViewTabs(): () => void {
     document.removeEventListener('input', schedule);
     window.visualViewport?.removeEventListener('resize', schedule);
     syncInertControls(document, null, false, []);
+    delete document.documentElement.dataset.nativeTabsUncovered;
   };
 }

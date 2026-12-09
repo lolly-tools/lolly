@@ -75,12 +75,20 @@
 /* ── Tones ── */
 .cat-swatch-tones { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border-radius: var(--ui-radius-control); overflow: hidden; }
 .cat-swatch-tone {
-  display: grid; place-items: end center; min-height: calc(56px * var(--a11y-fs)); padding: 0 0 var(--sp-2);
+  display: grid; place-items: end center; min-height: calc(56px * var(--a11y-fs)); padding: 0 2px var(--sp-2);
   border: 0; cursor: pointer; font-family: var(--ui-type-mono-family); font-size: calc(9px * var(--a11y-fs));
 }
 .cat-swatch-tone > span { opacity: 0; transition: opacity var(--dur-1); }
 .cat-swatch-tone:is(:hover, :focus-visible, .is-copied) > span { opacity: 1; }
 .cat-swatch-tone:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
+@media (hover: none) {
+  .cat-swatch-tone > span { opacity: .88; }
+}
+@media (max-width: 520px) {
+  .cat-swatch-tones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cat-swatch-tone { min-height: calc(46px * var(--a11y-fs)); font-size: var(--fs-2xs); }
+  .cat-swatch-tone > span { opacity: .9; }
+}
 
 /* ── Readability ── */
 .cat-swatch-reads { display: grid; gap: var(--sp-4); }

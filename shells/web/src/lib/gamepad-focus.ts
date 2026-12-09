@@ -29,6 +29,8 @@
  *      LT / RT (6/7) Smooth page scroll up / down
  *      Select (8)    Toggle controller legend HUD
  *      Start (9)     Open Profile & Settings menu
+ *      L3 (10)       Jump to first target in active scope
+ *      R3 (11)       Quick-toggle selection on the focused browse tile
  *      Right Stick   Smooth 60fps scroll of the focused panel or page
  *
  * Zero-idle-CPU contract: no requestAnimationFrame loop runs while no gamepad is
@@ -43,6 +45,20 @@ import { createGamepadOsk, isGamepadOskTarget } from './gamepad-osk.ts';
 import { playSfx } from './sfx.ts';
 import { isTypingTarget } from './typing-target.ts';
 import {
+  CARD_CHROME_SKIP_SELECTOR,
+  CARD_MENU_BUTTON_SELECTOR,
+  decodeHatSwitchAxis,
+  isNintendoGamepadLayout,
+  positionGamepadTooltipBubble,
+  resolveGamepadIconButtonTip,
+  resolveGamepadRoleButtons,
+  resolveGamepadSticksAndDpad,
+  triggerQuickSelect,
+  type GamepadRoleButtons,
+  type NavDir,
+  type ResolvedGamepadAxes,
+} from './gamepad-controls.ts';
+import {
   getWebHidGamepads,
   hasConnectedWebHidGamepad,
   onWebHidGamepadChange,
@@ -50,13 +66,26 @@ import {
   syncAuthorizedWebHidGamepads,
 } from './webhid-gamepad.ts';
 
-export type NavDir = 'up' | 'down' | 'left' | 'right';
+export {
+  decodeHatSwitchAxis,
+  isNintendoGamepadLayout,
+  resolveGamepadIconButtonTip,
+  resolveGamepadRoleButtons,
+  resolveGamepadSticksAndDpad,
+  triggerQuickSelect,
+  type GamepadRoleButtons,
+  type NavDir,
+  type ResolvedGamepadAxes,
+};
 
 const SACRED_STAGE_SELECTOR =
   '#tool-canvas-outer, #tool-canvas, #tool-content, .tool-canvas, .pro-export-canvas, .me-canvas, .me-scale';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]:not([tabindex="-1"])',
+  'a.tile-primary[href]',
+  'a.gtile-name[href]',
+  'a.cat-tile-open[href]',
   'button:not([disabled])',
   'input:not([disabled]):not([type="hidden"]):not([tabindex="-1"])',
   'select:not([disabled]):not([tabindex="-1"])',
@@ -98,7 +127,18 @@ const COMPOSITE_CARDS: ReadonlyArray<{ card: string; primary: string }> = [
   { card: '.cat-tile', primary: '.cat-tile-open' },
   { card: '.ftile', primary: '.ftile-link' },
   { card: '.published-card', primary: '.published-card-use' },
+  { card: '.tmpl-chooser-tile', primary: '.tmpl-chooser-tile' },
+  { card: '.app-history-row', primary: '.app-history-open, a[href], button:not(.tile-check):not(.app-history-menu)' },
 ];
+
+function resolveCompositePrimary(cardEl: HTMLElement, win: Window): HTMLElement | null {
+  for (const { card, primary } of COMPOSITE_CARDS) {
+    if (!cardEl.matches(card)) continue;
+    const prim = cardEl.matches(primary) ? cardEl : cardEl.querySelector<HTMLElement>(primary);
+    if (prim && isBoxVisible(prim, win)) return prim;
+  }
+  return null;
+}
 
 /**
  * Gamepad Y-button action: when focus rests inside a browse card, open its tile context
@@ -111,9 +151,9 @@ export function triggerContextOrViewOptions(
 ): 'card-action' | 'card-contextmenu' | 'view-options' | null {
   const active = isHtmlEl(doc.activeElement) ? doc.activeElement : null;
   if (active) {
-    const card = active.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile');
+    const card = active.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile, .tmpl-chooser-tile, .app-history-row');
     if (card) {
-      const cardAction = card.querySelector<HTMLElement>('.tile-menu-btn, .ftile-menu');
+      const cardAction = card.querySelector<HTMLElement>(CARD_MENU_BUTTON_SELECTOR);
       if (cardAction && !cardAction.hidden && win.getComputedStyle(cardAction).display !== 'none') {
         cardAction.click();
         return 'card-action';
@@ -439,13 +479,14 @@ export function collectSpatialTargets(doc: Document, currentFocused: Element | n
       const cardEl = el.closest<HTMLElement>(card);
       if (!cardEl) continue;
       handledByCard = true;
+      if (el.matches(CARD_CHROME_SKIP_SELECTOR)) break;
       const focusedInsideThisCard = Boolean(currentFocused && cardEl.contains(currentFocused));
       if (focusedInsideThisCard) {
         if (isBoxVisible(el, win)) out.push(el);
       } else if (!seenCards.has(cardEl)) {
         seenCards.add(cardEl);
-        const prim = cardEl.querySelector<HTMLElement>(primary);
-        const chosen = prim?.matches(FOCUSABLE_SELECTOR) && isBoxVisible(prim, win)
+        const prim = cardEl.matches(primary) ? cardEl : cardEl.querySelector<HTMLElement>(primary);
+        const chosen = prim && isBoxVisible(prim, win)
           ? prim
           : isBoxVisible(el, win)
             ? el
@@ -651,140 +692,6 @@ function scrollControlClearOfStickyHeader(frame: HTMLElement): void {
   }
 }
 
-/**
- * Decode an 8-way HID Hat Switch axis value ([-1..+1] in 2/7 increments, > 1.05
- * when neutral/released) into a cardinal direction. Required for Bluetooth HID
- * controllers such as Nintendo Switch Pro Controller / 8BitDo (057e:2009) when
- * Chrome exposes raw HID report 0x3F (`mapping === ""`) instead of buttons[12..15].
- */
-export function decodeHatSwitchAxis(value: number): NavDir | null {
-  if (!Number.isFinite(value) || Math.abs(value) > 1.05) return null;
-  const step = Math.round(((value + 1) * 7) / 2);
-  switch (step) {
-    case 0:
-    case 7:
-      return 'up';
-    case 1:
-    case 2:
-      return 'right';
-    case 3:
-    case 4:
-      return 'down';
-    case 5:
-    case 6:
-      return 'left';
-    default:
-      return null;
-  }
-}
-
-/** True for Nintendo Switch Pro Controller / Joy-Con / 8BitDo Switch-mode gamepads. */
-export function isNintendoGamepadLayout(pad: Pick<Gamepad, 'id'>): boolean {
-  return /\b(057e|2009|2006|2007|Pro Controller|Joy-Con|Nintendo)\b/i.test(pad.id ?? '');
-}
-
-export interface GamepadRoleButtons {
-  confirm: number;
-  back: number;
-  search: number;
-  options: number;
-}
-
-/**
- * Map physical engraved A / B / X / Y roles so pressing engraved A on a Switch
- * Pro Controller (button 1) confirms and engraved B (button 0) goes back, while
- * Xbox / DualSense / standard controllers keep 0=Confirm, 1=Back, 2=Search, 3=Options.
- */
-export function resolveGamepadRoleButtons(pad: Pick<Gamepad, 'id'>): GamepadRoleButtons {
-  if (isNintendoGamepadLayout(pad)) {
-    return { confirm: 1, back: 0, search: 3, options: 2 };
-  }
-  return { confirm: 0, back: 1, search: 2, options: 3 };
-}
-
-export interface ResolvedGamepadAxes {
-  dpad: NavDir | null;
-  lx: number;
-  ly: number;
-  rx: number;
-  ry: number;
-}
-
-function clampAnalogStickAxis(v: number | undefined): number {
-  if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 1.05) return 0;
-  return v;
-}
-
-/**
- * Resolve D-pad (buttons[12..15] or raw HID Hat Switch on axes[9] / axes[0] / axes[4])
- * and Left/Right analog stick axes without ever mistaking a resting Hat Switch
- * (+1.28571) for an analog stick deflection.
- */
-export function resolveGamepadSticksAndDpad(
-  pad: Pick<Gamepad, 'axes' | 'buttons' | 'mapping' | 'index'>,
-  hatAxisByPad?: Map<number, number>,
-): ResolvedGamepadAxes {
-  const b = pad.buttons ?? [];
-  const axes = pad.axes ?? [];
-  const isStandard = pad.mapping === 'standard';
-
-  if (isStandard) {
-    let dpad: NavDir | null = null;
-    if (b[12]?.pressed) dpad = 'up';
-    else if (b[13]?.pressed) dpad = 'down';
-    else if (b[14]?.pressed) dpad = 'left';
-    else if (b[15]?.pressed) dpad = 'right';
-    return {
-      dpad,
-      lx: clampAnalogStickAxis(axes[0]),
-      ly: clampAnalogStickAxis(axes[1]),
-      rx: clampAnalogStickAxis(axes[2]),
-      ry: clampAnalogStickAxis(axes[3]),
-    };
-  }
-
-  // Detect HID Hat Switch slot on unmapped Bluetooth HID controllers:
-  //  - axes[0] when Report 0x3F places Usage 0x39 Hat Switch ahead of X, Y, Rx, Ry
-  //  - axes[4] when compact 5-axis HID places Hat Switch after X, Y, Rx, Ry
-  //  - axes[9] in Chromium's 10-slot sparse HID mapping
-  let hatIdx = hatAxisByPad?.get(pad.index);
-  for (const candidate of [9, 0, 4]) {
-    const v = axes[candidate];
-    if (typeof v === 'number' && Math.abs(v) > 1.05) {
-      hatIdx = candidate;
-      hatAxisByPad?.set(pad.index, candidate);
-      break;
-    }
-  }
-  if (hatIdx === undefined && axes.length >= 10) {
-    hatIdx = 9;
-    hatAxisByPad?.set(pad.index, 9);
-  }
-
-  const hatDir = hatIdx !== undefined && hatIdx < axes.length
-    ? decodeHatSwitchAxis(axes[hatIdx] ?? Number.NaN)
-    : null;
-
-  if (hatIdx === 0) {
-    return {
-      dpad: hatDir,
-      lx: clampAnalogStickAxis(axes[1]),
-      ly: clampAnalogStickAxis(axes[2]),
-      rx: clampAnalogStickAxis(axes[3]),
-      ry: clampAnalogStickAxis(axes[4]),
-    };
-  }
-
-  const ryIdx = axes.length >= 6 && hatIdx === 9 ? 5 : 3;
-  return {
-    dpad: hatDir,
-    lx: clampAnalogStickAxis(axes[0]),
-    ly: clampAnalogStickAxis(axes[1]),
-    rx: clampAnalogStickAxis(axes[2]),
-    ry: clampAnalogStickAxis(axes[ryIdx]),
-  };
-}
-
 export function initGamepadFocus(): void {
   if (booted || typeof window === 'undefined' || typeof document === 'undefined') return;
   booted = true;
@@ -815,6 +722,31 @@ export function initGamepadFocus(): void {
   hud.hidden = true;
   document.body.appendChild(hud);
 
+  const gpTip = document.createElement('div');
+  gpTip.className = 'lolly-tooltip lolly-gamepad-tip';
+  gpTip.setAttribute('role', 'tooltip');
+  gpTip.hidden = true;
+  document.body.appendChild(gpTip);
+
+  const hideGamepadTip = (): void => {
+    gpTip.hidden = true;
+    gpTip.textContent = '';
+  };
+
+  const syncGamepadTip = (
+    active: HTMLElement,
+    frame: HTMLElement,
+    rect: DOMRect,
+    offsetX: number,
+    offsetY: number,
+  ): void => {
+    const gamepadOn = modality === 'gamepad' || document.documentElement.dataset.gamepadActive === '1';
+    const label = !gamepadOn || osk.isOpen() || lockedControl === active
+      ? null
+      : resolveGamepadIconButtonTip(active, frame, window);
+    positionGamepadTooltipBubble(gpTip, label, rect, offsetX, offsetY, window);
+  };
+
   const osk = createGamepadOsk({
     doc: document,
     onEdit: () => scheduleReticleSync(true),
@@ -827,7 +759,7 @@ export function initGamepadFocus(): void {
   });
 
   const syncTopLayerHost = (): HTMLElement => {
-    const host = adoptOverlaysIntoTopLayer(document, [reticle, hud]);
+    const host = adoptOverlaysIntoTopLayer(document, [reticle, hud, gpTip]);
     osk.setHost(host);
     return host;
   };
@@ -854,8 +786,10 @@ export function initGamepadFocus(): void {
           ['A', t('Done')],
         ]
       : [
-          ['A', t('Select')],
+          ['A', t('Open')],
           ['B', t('Back')],
+          ['Y', t('Menu')],
+          ['R3', t('Select')],
           ['LB/RB', t('Views')],
           ['X', t('Search')],
           ['Select', t('Controls')],
@@ -918,6 +852,7 @@ export function initGamepadFocus(): void {
     reticle.classList.remove('is-visible', 'is-pressed', 'is-locked');
     reticle.classList.add('is-instant');
     delete document.documentElement.dataset.focusReticle;
+    hideGamepadTip();
     if (trackedFrame) resizeObserver?.unobserve(trackedFrame);
     trackedControl = null;
     trackedFrame = null;
@@ -1045,6 +980,7 @@ export function initGamepadFocus(): void {
     reticle.classList.toggle('is-locked', lockedControl === active || osk.getTarget() === active);
     reticleVisible = true;
     document.documentElement.dataset.focusReticle = 'active';
+    syncGamepadTip(active, frame, rect, offsetX, offsetY);
 
     if (firstShow && !prefersReducedMotion()) {
       requestAnimationFrame(() => reticle.classList.remove('is-instant'));
@@ -1068,9 +1004,18 @@ export function initGamepadFocus(): void {
 
   // Move focus spatially in `dir` across the active scope.
   const moveSpatial = (dir: NavDir, pad: Gamepad | null): boolean => {
-    const active = isHtmlEl(document.activeElement) ? document.activeElement : null;
-    const targets = collectSpatialTargets(document, active);
+    const rawActive = isHtmlEl(document.activeElement) ? document.activeElement : null;
+    const targets = collectSpatialTargets(document, rawActive);
     if (targets.length === 0) return false;
+
+    let active = rawActive;
+    if (active && !targets.includes(active)) {
+      const enclosingCard = active.closest<HTMLElement>(
+        '.gtile, .folder-tile, .cat-tile, .ftile, .published-card, .tmpl-chooser-tile, .app-history-row',
+      );
+      const cardPrim = enclosingCard ? resolveCompositePrimary(enclosingCard, window) : null;
+      if (cardPrim && targets.includes(cardPrim)) active = cardPrim;
+    }
 
     if (!active || active === document.body || active === document.documentElement || !targets.includes(active)) {
       const inView = targets.find(el => {
@@ -1172,7 +1117,21 @@ export function initGamepadFocus(): void {
     { capture: true },
   );
 
-  document.addEventListener('focusin', () => scheduleReticleSync(false), true);
+  document.addEventListener(
+    'focusin',
+    (e: FocusEvent) => {
+      if (modality === 'gamepad' && isHtmlEl(e.target) && e.target.matches(CARD_MENU_BUTTON_SELECTOR)) {
+        const card = e.target.closest<HTMLElement>('.gtile, .folder-tile, .cat-tile, .ftile, .tmpl-chooser-tile, .app-history-row');
+        const prim = card ? resolveCompositePrimary(card, window) : null;
+        if (prim && prim !== e.target) {
+          prim.focus({ preventScroll: true });
+          return;
+        }
+      }
+      scheduleReticleSync(false);
+    },
+    true,
+  );
   document.addEventListener(
     'focusout',
     () => {
@@ -1322,6 +1281,17 @@ export function initGamepadFocus(): void {
       active.blur();
       hideReticle();
       return;
+    }
+    // Clear an active multi-selection (bulk bar) before navigating back out of the view.
+    if (document.querySelector('.has-selection')) {
+      const target = isHtmlEl(active) ? active : document.body;
+      const esc = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true });
+      target.dispatchEvent(esc);
+      if (!document.querySelector('.has-selection')) {
+        playSfx('toggle');
+        scheduleReticleSync(false);
+        return;
+      }
     }
     // In a sub-view (tool, settings, batch, etc.), click a visible back pill if mounted.
     const backPill = document.querySelector<HTMLElement>('.back-pill, a.tool-back, button.tool-back, [data-action="back"]');
@@ -1631,6 +1601,15 @@ export function initGamepadFocus(): void {
           syncReticleNow(false);
           playSfx('navigate');
           pulseGamepadHaptic(pad, false);
+        }
+      } else if (justPressed(11)) {
+        // R3: quick-toggle selection on the focused browse tile
+        activateGamepadModality();
+        if (triggerQuickSelect(document, window)) {
+          triggerPressPulse();
+          playSfx('toggle');
+          pulseGamepadHaptic(pad, true);
+          scheduleReticleSync(false);
         }
       }
 

@@ -11938,5 +11938,8 @@
   "Save to Projects": "Opslaan in Projecten",
   "Save to Projects…": "Opslaan in Projecten…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "Meervoudig bewerken werkt op {min}–{max} opgeslagen sessies. Houd in Projecten een sessie ingedrukt om te selecteren, tik op meer sessies en kies “Samen bewerken”.",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Meervoudig bewerken werkt op {min}–{max} opgeslagen sessies - {count} opgegeven. Selecteer de sessies in Projecten (Cmd/Ctrl-klik) en kies “Samen bewerken”."
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "Meervoudig bewerken werkt op {min}–{max} opgeslagen sessies - {count} opgegeven. Selecteer de sessies in Projecten (Cmd/Ctrl-klik) en kies “Samen bewerken”.",
+  "Additional options": "Extra opties",
+  "Turned off in Additional options: {names}": "Uitgezet bij Extra opties: {names}",
+  "your additional options": "je extra opties"
 }

@@ -10,4 +10,4 @@
  * only (views/profile/chrome.ts). An organisation gets someone connected from the
  * start with a link in their invite, not a first-launch question.
  */
-export { isTauriShell, isTauriMobileShell } from './native-shell.ts';
+export { isTauriShell, isTauriMobileShell, isIosAppStoreShell, _setIosAppStoreForTests } from './native-shell.ts';

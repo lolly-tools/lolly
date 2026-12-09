@@ -438,9 +438,12 @@
   background: hsl(var(--muted) / .35); place-items: stretch; padding: 0;
   grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
 }
+.cat-details-preview:has(.cat-thumb-text) .cat-details-nav {
+  top: auto; bottom: 10px; transform: none; width: 34px; height: 34px;
+}
 .cat-text-preview {
   margin: 0; width: 100%; height: 100%; box-sizing: border-box;
-  padding: 1rem 1.1rem; overflow-y: auto; overflow-x: hidden; text-align: left;
+  padding: 1rem 1.1rem 3.2rem; overflow-y: auto; overflow-x: hidden; text-align: left;
   white-space: pre-wrap; word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: calc(.82rem * var(--cat-text-zoom, 1)); line-height: 1.5;
@@ -462,7 +465,7 @@
 /* The rendered-markdown reading surface (DOMPurify-sanitised lib/markdown output). */
 .cat-md-rendered {
   height: 100%; box-sizing: border-box; overflow-y: auto; overflow-x: hidden;
-  padding: 1rem 1.2rem; text-align: left;
+  padding: 1rem 1.2rem 3.2rem; text-align: left;
   font-size: calc(.9rem * var(--cat-text-zoom, 1)); line-height: 1.55;
 }
 .cat-md-rendered h1, .cat-md-rendered h2, .cat-md-rendered h3, .cat-md-rendered h4 { margin: .9em 0 .35em; line-height: 1.25; }
@@ -505,13 +508,62 @@
 /* `position: relative` (not absolute) ON PURPOSE: the meter participates in the stage's
    flex centring, while the visualiser stays absolutely positioned and fills. z-index
    keeps it above the resting artwork, which shows through until playback paints. */
+.cat-details-preview .cat-audio-rest {
+  position: absolute; inset: 12px 24px 52px; z-index: 0;
+  display: grid; place-items: center; pointer-events: none;
+  color: var(--audio-thumb-ink, hsl(var(--primary)));
+  transition: opacity var(--dur-2) ease;
+}
+.cat-details-preview .cat-audio-rest .cat-strip-art {
+  width: 100%; height: 100%; max-height: 180px; display: grid; place-items: center;
+}
+.cat-details-preview .cat-audio-rest svg {
+  width: 100%; height: 100%; max-height: 180px; display: block;
+}
+.cat-details-preview .cat-audio-rest svg[data-audio-shape="none"] {
+  width: 56px; height: 56px; opacity: .48;
+}
+.cat-thumb-audio.is-playing .cat-audio-rest,
+.cat-thumb-audio.is-viz-open .cat-audio-rest {
+  opacity: 0;
+}
 .cat-details-preview .cat-audio-meter {
   position: relative; z-index: 1; background: transparent;
-  /* Inset via WIDTH rather than the stage's padding: the visualiser is absolutely
-     positioned against the stage's padding box, so padding here would inset the MilkDrop
-     field too - and that one is meant to be full-bleed. This keeps the end bars off the
-     modal's rounded corners without touching it. */
-  width: calc(100% - 2rem); height: min(240px, 34vh); flex: 0 0 auto;
+  width: calc(100% - 2rem); height: min(200px, 28vh); flex: 0 0 auto;
+}
+.cat-thumb-audio:not(.is-playing) .cat-audio-meter { opacity: 0; }
+.cat-viz-toolbar {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5;
+  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;
+  width: fit-content; max-width: calc(100% - 20px); margin-inline: auto;
+  padding: 5px 8px; border-radius: var(--radius-pill);
+  background: hsl(var(--card) / .88); color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: var(--ui-elevation-raised);
+}
+.cat-viz-toolbar[hidden] { display: none; }
+.cat-viz-close { display: none; }
+.cat-thumb-audio.is-immersive .cat-viz-close { display: inline-flex; }
+.cat-thumb-audio.is-immersive [data-viz-immerse] { display: none; }
+.cat-viz-toolbar .cat-viz-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; min-height: 28px; padding: 3px 7px; border-radius: var(--radius-pill);
+}
+.cat-tile-play {
+  position: absolute; right: 8px; top: calc(75cqw - 38px); z-index: 3;
+  width: 32px; height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ui-color-border-default); border-radius: var(--radius-pill);
+  background: var(--ui-color-surface-overlay); color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-floating); cursor: pointer;
+  transition: background var(--dur-1) ease;
+}
+.cat-tile-play:hover { background: var(--ui-color-surface-muted); }
+.cat-tile-play.is-playing { background: var(--ui-color-selection-surface); color: var(--ui-color-text-accent); border-color: var(--ui-color-action-primary); }
+.cat-tile-play:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+.catalog[data-browse-layout="list"] .cat-tile-play {
+  top: 50%; right: 44px; transform: translateY(-50%);
 }
 /* The player takes the room the bar's other controls leave, and never less than half -
    it is the primary control here, not an afterthought squeezed by a long preset name. */
@@ -701,7 +753,10 @@
 @media (max-width: 859px) {
   .cat-details-header { position: sticky; top: 0; }
   .cat-details-header + .cat-details-preview { border-start-start-radius: 0; border-start-end-radius: 0; }
-  .cat-details-preview:has(.cat-preview-content) { height: 46vh; }
+  .cat-details-preview:has(.cat-preview-content, .cat-thumb-text, .cat-swatch-lab) { height: 46dvh; }
+  .cat-details-preview:has(.cat-stage) { height: min(34dvh, 240px); min-height: 196px; }
+  .cat-details-preview:has(.cat-stage) .cat-details-nav { top: calc(50% - 18px); width: 34px; height: 34px; }
+  .cat-viz-toolbar .cat-viz-name { max-width: 6.5rem; }
 }
 @media (max-width: 559px) {
   .cat-details-preview .cat-zoom-btn { min-width: 32px; padding-inline: 5px; }

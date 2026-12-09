@@ -19,8 +19,7 @@ import { searchFabHtml } from '../../components/search-bar.ts';
 import { soundSwitchHtml } from '../../components/sound-toggle.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { icon } from '../../lib/icons.ts';
-import { renderActivity } from '../../lib/activity-summary.ts';
-import { isTauriShell } from '../../lib/instance-choice.ts';
+import { isIosAppStoreShell, isTauriShell } from '../../lib/instance-choice.ts';
 import { getFieldPolicy } from '../../lib/field-policy.ts';
 import { updatesRowHtml } from '../profile-updates.ts';
 import { isThemeLockedByOrg } from '../../lib/org-first-experience.ts';
@@ -30,7 +29,7 @@ import { bindOp, type ProfileViewCtx } from './context.ts';
 
 /** The whole page markup in one write: the nav rail and every settings card. */
 export function renderShell(pv: ProfileViewCtx): void {
-  const { account, activeDesignSystemLabel, activeTheme, adminHref, canChangeInstance, displayName, fields, hasShellUpdater, instanceBase, metrics, profile, signOut, viewEl } = pv;
+  const { account, activeDesignSystemLabel, activeTheme, adminHref, canChangeInstance, displayName, fields, hasShellUpdater, instanceBase, profile, signOut, viewEl } = pv;
   // The workspace a control plane names. t() escapes interpolated params, so the
   // instance-supplied name and address are safe in the markup below.
   const workspace = account?.workspace ?? '';
@@ -243,7 +242,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         <div class="profile-collapse-body section-card-body" id="offline-body">${skeletonRow()}</div>
       </details>
 
-      ${isTauriShell() ? `
+      ${isTauriShell() && !isIosAppStoreShell() ? `
       <details class="profile-card profile-collapse section-card" id="hotfolder-section"${pv.rows.startOpen('hotfolder-section')}>
         ${summaryRow('hotfolder-section', t('Hot folder'), '')}
         <div class="profile-collapse-body section-card-body" id="hotfolder-body">
@@ -259,13 +258,8 @@ export function renderShell(pv: ProfileViewCtx): void {
         </div>
       </details>` : ''}
 
-      <details class="profile-card profile-collapse section-card profile-activity" id="activity-section"${pv.rows.startOpen('activity-section')}>
-        ${summaryRow('activity-section', t('Your activity'), t('{n} renders', { n: metrics.filesRendered }))}
-        <div class="profile-collapse-body section-card-body">${renderActivity(metrics, window.__toolIndex?.tools ?? [])}</div>
-      </details>
-
       <details class="profile-card profile-collapse section-card" id="feature-flags-section"${pv.rows.startOpen('feature-flags-section')}>
-        ${summaryRow('feature-flags-section', t('Feature flags'), pv.summaries.flagsSummary())}
+        ${summaryRow('feature-flags-section', t('Additional options'), pv.summaries.flagsSummary())}
         <div class="profile-collapse-body section-card-body">
           <p class="storage-hint-text feature-hint-text">${t('Self-governance, autonomy, choice. Enable or disable parts of the app here')}</p>
           <ul class="feature-flags" id="feature-flags">${pv.rows.flagListHtml()}
@@ -273,6 +267,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         </div>
       </details>
 
+      ${!isIosAppStoreShell() ? `
       <details class="profile-card profile-collapse section-card" id="instance-section"${pv.rows.startOpen('instance-section')}>
         ${summaryRow('instance-section', workspace ? t('Workspace') : t('Lolly instance'), instanceBase ? escapeText(instanceBase) : workspace ? escapeText(workspace) : t('Bundled'))}
         <div class="profile-collapse-body section-card-body">
@@ -309,7 +304,7 @@ export function renderShell(pv: ProfileViewCtx): void {
               views/profile-updates.ts. */ ''}
         ${updatesRowHtml(hasShellUpdater)}
         </div>
-      </details>
+      </details>` : ''}
 
       </div>
     </div>

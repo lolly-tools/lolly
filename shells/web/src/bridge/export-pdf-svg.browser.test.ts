@@ -366,14 +366,31 @@ test('a gradient stroke and outlined gradient text are vector shadings too', { s
   assert.ok(!pic.streams.some(st => /\bT[jJ]\b/.test(st.replace(/\bBT\b[\s\S]*?\b3 Tr\b[\s\S]*?\bET\b/g, ''))), 'the text is outlined, not set as live text');
 });
 
-test('an SVG with a filter is still drawn as a picture', { skip: SKIP, timeout: 120_000 }, async () => {
+test('a repeating SVG tile keeps its vector marks, spacing and origin in PDF', { skip: SKIP, timeout: 120_000 }, async () => {
+  const pic = await paint(`<svg style="${at(0, 0)}" width="100" height="100">
+    <defs><pattern id="bars" width="20" height="10" x="4" patternUnits="userSpaceOnUse">
+      <rect width="8" height="10" fill="red"/>
+    </pattern></defs>
+    <rect width="100" height="100" fill="url(#bars)"/>
+  </svg>`);
+  near(pic.at(7, 22), [255, 0, 0], 10, 'first bar');
+  near(pic.at(27, 22), [255, 0, 0], 10, 'second bar');
+  near(pic.at(18, 22), BLACK, 10, 'space between bars');
+  assert.ok(pic.objects.some(o => /\/PatternType\s+1/.test(o)));
+  assert.ok(!pic.objects.some(o => /\/Subtype\s*\/Image/.test(o)));
+});
+
+test('a filtered layer is pictured while adjacent shapes remain vectors', { skip: SKIP, timeout: 120_000 }, async () => {
   const pic = await paint(`
     <svg style="${at(0, 0)}" width="100" height="100" viewBox="0 0 100 100">
       <defs><filter id="b"><feGaussianBlur stdDeviation="2"/></filter></defs>
       <rect x="20" y="20" width="60" height="60" fill="#ffff00" filter="url(#b)"/>
+      <rect x="83" y="20" width="14" height="60" fill="#ff0000"/>
     </svg>`);
   near(pic.at(50, 50), [255, 255, 0], 16, 'the blurred square');
-  assert.ok(pic.objects.some(o => /\/Subtype\s*\/Image/.test(o)), 'a filter is beyond the painter, so the SVG is a picture');
+  near(pic.at(90, 50), [255, 0, 0], 10, 'adjacent red vector');
+  assert.ok(pic.objects.some(o => /\/Subtype\s*\/Image/.test(o)), 'raster filter');
+  assert.ok(pic.streams.some(st => /1\.? 0\.? 0\.? rg/.test(st)), 'the red sibling has a vector fill');
 });
 
 test('an SVG clipped to text is drawn as a picture, clipped', { skip: SKIP, timeout: 120_000 }, async () => {

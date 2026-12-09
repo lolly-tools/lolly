@@ -92,6 +92,7 @@ export function attachTunePreview(audioEl: HTMLAudioElement, url: string, onErro
     if (!disposed) { plan = p; changed(); }
     return p;
   }).catch(() => { if (!disposed) onError(); return null; });
+  void import('./lofi-station.ts').then((m) => { if (!disposed) Station ??= m.LofiStation; }).catch(() => {});
 
   const position = (): { seconds: number; duration: number } | null => {
     if (!plan) return null;
@@ -150,32 +151,47 @@ export function attachTunePreview(audioEl: HTMLAudioElement, url: string, onErro
     changed();
   };
 
+  /** Build and unlock the Web Audio graph synchronously inside a user gesture so iOS WebKit allows playback. */
+  const ensureLiveGraph = (): Live | null => {
+    if (disposed) return null;
+    if (live) {
+      if (live.ctx.state === 'suspended') void live.ctx.resume().catch(() => { /* next gesture */ });
+      return live;
+    }
+    const AC = globalThis.AudioContext ?? (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    const out = ctx.createGain();
+    const dest = ctx.createMediaStreamDestination();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.8;
+    // The analyser has to be pulled to run: into a silent gain, then the speakers.
+    const sink = ctx.createGain();
+    sink.gain.value = 0;
+    out.connect(dest);
+    out.connect(analyser);
+    analyser.connect(sink);
+    sink.connect(ctx.destination);
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => { /* the next press resumes */ });
+    audioEl.srcObject = dest.stream;
+    live = { ctx, out, analyser, station: null };
+    return live;
+  };
+
   const startLive = async (): Promise<void> => {
-    if (starting || live || disposed) return;
+    if (starting || live?.station || disposed) return;
     starting = true;
     try {
-      const p = await ready;
+      const graph = ensureLiveGraph();
+      if (!graph) return;
+      const p = plan ?? await ready;
       if (!p || disposed) return;
       Station ??= (await import('./lofi-station.ts')).LofiStation;
-      if (disposed) return;
-      const ctx = new AudioContext();
-      const out = ctx.createGain();
-      const dest = ctx.createMediaStreamDestination();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      analyser.smoothingTimeConstant = 0.8;
-      // The analyser has to be pulled to run: into a silent gain, then the speakers.
-      const sink = ctx.createGain();
-      sink.gain.value = 0;
-      out.connect(dest);
-      out.connect(analyser);
-      analyser.connect(sink);
-      sink.connect(ctx.destination);
-      live = { ctx, out, analyser, station: null };
+      if (disposed || !live) return;
       playFrom(from);
-      if (ctx.state === 'suspended') await ctx.resume().catch(() => { /* the next press resumes */ });
-      audioEl.srcObject = dest.stream;
-      await audioEl.play().catch(() => { /* the transport repaints from the element */ });
+      if (live.ctx.state === 'suspended') await live.ctx.resume().catch(() => { /* the next press resumes */ });
+      if (audioEl.paused) await audioEl.play().catch(() => { /* the transport repaints from the element */ });
       arm(!audioEl.paused);
     } catch {
       if (!disposed) onError();
@@ -187,8 +203,8 @@ export function attachTunePreview(audioEl: HTMLAudioElement, url: string, onErro
   // A press with nothing to play yet starts the tune; a press after a pause carries on.
   const onPlay = (): void => {
     if (disposed) return;
-    if (live) { if (live.ctx.state === 'suspended') void live.ctx.resume(); arm(true); return; }
-    if (!audioEl.srcObject) void startLive();
+    if (live?.station) { if (live.ctx.state === 'suspended') void live.ctx.resume(); arm(true); return; }
+    void startLive();
   };
   // A pause holds the tune where it is.
   const onPause = (): void => {
@@ -200,6 +216,7 @@ export function attachTunePreview(audioEl: HTMLAudioElement, url: string, onErro
   audioEl.addEventListener('pause', onPause);
 
   const source: TransportSource = {
+    prime: () => { ensureLiveGraph(); },
     position,
     seek(seconds: number): void {
       if (!plan) return;

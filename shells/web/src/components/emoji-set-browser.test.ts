@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { unzipSync } from 'fflate';
 import type { EmojiAPI } from '@lolly-tools/core/host-v1';
 import type { EmojiPackManifestV1, EmojiPackPinV1 } from '@lolly-tools/core/emoji-v1';
 import { applyEmojiCategories, filterEmojiSet, loadEmojiSet } from '../lib/emoji-set.ts';
@@ -249,4 +250,111 @@ test('a category narrows the same list the glyph kinds do, and a custom symbol i
   // The kind axis is untouched by any of that, and every glyph is still in 'all'.
   assert.equal(filterEmojiSet(entries, '', 'all').length, 3);
   assert.deepEqual(filterEmojiSet(entries, '', 'custom').map(e => e.key), ['test/logo']);
+});
+
+test('brand influence, mono colour swatches, and single or multi-select SVG zip downloads bake styling into exported SVGs', async () => {
+  const { api, pin } = pack();
+  const container = document.createElement('div');
+  document.body.append(container);
+  const downloads: { filename: string; bytes: Uint8Array; type: string }[] = [];
+  const browser = mountEmojiSetBrowser(
+    container,
+    {
+      emoji: api,
+      clipboard: { writeText: async () => {} },
+      export: {
+        download: async (blob, filename) => {
+          downloads.push({ filename, bytes: new Uint8Array(await blob.arrayBuffer()), type: blob.type });
+        },
+      },
+    },
+    pin,
+    {
+      packName: 'Twemoji Color',
+      license: 'CC-BY-4.0',
+      attribution: 'Twemoji graphics by Twitter, Inc.',
+      palette: [
+        { id: 'brand-mint', label: 'Mint', hex: '#30ba78' },
+        { id: 'brand-pine', label: 'Pine', hex: '#0c322c' },
+      ],
+    },
+  );
+  try {
+    await browser.ready;
+    const cells = () => [...container.querySelectorAll<HTMLButtonElement>('.emoji-set-cell')];
+    await until(() => !!cells()[0]!.querySelector('img'));
+    const originalSrc = cells()[0]!.querySelector('img')!.src;
+
+    // Switch to Brand mode and snap at 100% influence.
+    container.querySelector<HTMLButtonElement>('[data-style-mode="brand"]')!.click();
+    const slider = container.querySelector<HTMLInputElement>('[data-brand-influence]')!;
+    assert.equal(slider.closest<HTMLElement>('.emoji-style-influence')!.hidden, false);
+    slider.value = '100';
+    slider.dispatchEvent(new Event('input'));
+    await until(() => {
+      const img = cells()[0]!.querySelector('img');
+      return !!img && img.src !== originalSrc;
+    });
+
+    // Single SVG download reflects the active Brand treatment.
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 1);
+    assert.match(downloads[0]!.filename, /^twemoji-color-.*\.svg$/);
+    const brandSvg = new TextDecoder().decode(downloads[0]!.bytes);
+    assert.match(brandSvg, /CC-BY-4\.0/);
+    assert.match(brandSvg, /<svg/);
+    assert.ok(brandSvg.includes('#30ba78') || brandSvg.includes('#0c322c'), 'brand palette hex baked into exported SVG');
+
+    // Multi-select two glyphs and download a batch ZIP archive.
+    container.querySelector<HTMLButtonElement>('[data-emoji-select-mode]')!.click();
+    cells()[0]!.click();
+    cells()[2]!.click();
+    assert.match(container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.textContent!, /Download 2 SVGs/);
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 2);
+    assert.match(downloads[1]!.filename, /2-svgs\.zip$/);
+    const unzipped = unzipSync(downloads[1]!.bytes);
+    const names = Object.keys(unzipped).sort();
+    assert.equal(names.filter(name => name.endsWith('.svg')).length, 2);
+    assert.ok(names.includes('ATTRIBUTION.txt'));
+    const notice = new TextDecoder().decode(unzipped['ATTRIBUTION.txt']!);
+    assert.match(notice, /CC-BY-4\.0/);
+    assert.match(notice, /Brand influence \(100%\)/);
+  } finally {
+    browser.destroy();
+    container.remove();
+  }
+});
+
+test('single-ink sets expose direct colour swatches and recolour inline and downloaded SVGs', async () => {
+  const { api, pin } = monoPack();
+  const container = document.createElement('div');
+  document.body.append(container);
+  const downloads: string[] = [];
+  const browser = mountEmojiSetBrowser(
+    container,
+    {
+      emoji: api,
+      clipboard: { writeText: async () => {} },
+      export: {
+        download: async (blob) => { downloads.push(await blob.text()); },
+      },
+    },
+    pin,
+    { palette: [{ id: 'mint', label: 'Mint', hex: '#30ba78' }] },
+  );
+  try {
+    await browser.ready;
+    const cell = container.querySelector<HTMLButtonElement>('.emoji-set-cell')!;
+    await until(() => !!cell.querySelector('svg') && !container.querySelector<HTMLElement>('.emoji-style-swatches')!.hidden);
+    assert.equal(container.querySelector<HTMLElement>('.emoji-style-modes')!.hidden, true);
+    container.querySelector<HTMLButtonElement>('[data-mono-hex="#30ba78"]')!.click();
+    await until(() => cell.innerHTML.toLowerCase().includes('#30ba78'));
+    container.querySelector<HTMLButtonElement>('[data-emoji-download]')!.click();
+    await until(() => downloads.length === 1);
+    assert.match(downloads[0]!, /#30ba78/i);
+  } finally {
+    browser.destroy();
+    container.remove();
+  }
 });

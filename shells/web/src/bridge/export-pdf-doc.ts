@@ -213,7 +213,9 @@ interface ShadingEntry { name: string; pattern: PdfShadingPattern }
 /** Fill and stroke alpha, or a soft mask whose luminosity group is the form `mask`. */
 interface GStateEntry { name: string; gs?: PdfGState; mask?: string }
 /** A shading pattern: the shading and the matrix from its space to the space of the stream that paints with the pattern. */
-interface PatternEntry { name: string; shading: string; matrix: number[] }
+type PatternEntry = { name: string; matrix: number[] } & (
+  { shading: string } | { tile: string; width: number; height: number }
+);
 
 /** Up to four decimals, never exponent notation (which PDF does not accept). */
 function num(v: number): string {
@@ -571,6 +573,19 @@ export class PdfDoc {
     if (!this.patterns.has(key)) this.patterns.set(key, { name: `P${this.patterns.size + 1}`, shading: fill.key, matrix });
     this.sink.patterns.add(key);
     return this.patterns.get(key)!.name;
+  }
+
+  /** Fill the pending path with a coloured tiling pattern in the current user space. */
+  fillTile(tile: string, width: number, height: number, placement: PdfMatrix, evenOdd: boolean): void {
+    const matrix = matMul(this.sink.ctm, [placement.a, placement.b, placement.c, placement.d, placement.e, placement.f]);
+    const key = [tile, width, height, ...matrix].join(':');
+    const entry = this.patterns.get(key) ?? { name: `P${this.patterns.size + 1}`, tile, width, height, matrix };
+    this.patterns.set(key, entry);
+    this.sink.patterns.add(key);
+    this.out('q');
+    this.out(`/Pattern cs /${entry.name} scn`);
+    this.flushPath();
+    this.out(evenOdd ? 'f* Q' : 'f Q');
   }
 
   /**
@@ -1073,6 +1088,14 @@ export class PdfDoc {
 
     const patternRefs = new Map<string, PDFRef | null>();
     for (const [key, entry] of this.patterns) {
+      if ('tile' in entry) {
+        patternRefs.set(key, ctx.register(ctx.flateStream('/Tile Do', {
+          Type: 'Pattern', PatternType: 1, PaintType: 1, TilingType: 1,
+          BBox: [0, 0, entry.width, entry.height], XStep: entry.width, YStep: entry.height,
+          Matrix: entry.matrix, Resources: { XObject: { Tile: formRefs.get(entry.tile)! } },
+        })));
+        continue;
+      }
       const shading = shadingRefs.get(entry.shading);
       patternRefs.set(key, shading ? ctx.register(ctx.obj({ PatternType: 2, Shading: shading, Matrix: entry.matrix })) : null);
     }

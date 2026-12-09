@@ -283,6 +283,10 @@ const INLINE_GLYPH_ALLOWED: Record<string, number> = {
   // template; the path data is drawn only after passing the schema's pattern again.
   // 2026-11-17.
   'lib/option-picker.ts': 1,
+  // Two-colour primary/secondary utility icon renderer (lib/utility-icons.ts): one
+  // <svg> wrapper template splitting paths into .util-icon-base and .util-icon-accent
+  // while leaving lib/icons.ts byte-identical for the embedded Rondocode bundle.
+  'lib/utility-icons.ts': 1,
   'views/free-canvas-fields.ts': 1,
   'views/multi-edit.ts': 1,
   'views/personalize-nudge.ts': 1,
@@ -2180,7 +2184,8 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 241 to 240: Cover Flow's Open control wears the chrome's bevel and elevation.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
     // 284 to 280: top-bar FABs, profile pill and tools-home pill use --ui-effect-liquid-glass.
-    pin: 280,
+    // 280 to 279: emoji-set-browser selected cell uses semantic border/wash without raw shadow literal.
+    pin: 279,
     count: (t) => [...t.matchAll(/box-shadow:\s*([^;}]+)/g)]
       .map(m => m[1]!.trim())
       .filter(v => v !== 'none' && !/var\(--(?:ui-(?:edge|elevation|effect)|shadow|edge|ring-focus|bevel)/.test(v)).length,
@@ -2231,7 +2236,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 385 to 384 (plan 393): the mobile bottom bar uses var(--fs-2xs) for its
     // view tab labels and retired the old 9px first-run footer label literal.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 487,
+    pin: 485,
     count: (t) => (t.match(/font-size:\s*calc\(\s*[\d.]+(?:px|rem)\s*\*\s*var\(--a11y-fs\)\s*\)/g) ?? []).length,
     fix: 'use var(--fs-2xs..xl) - the multiplier is inside the token, so the largeText contract holds by construction',
   },

@@ -11938,5 +11938,8 @@
   "Save to Projects": "প্রজেক্টে সংরক্ষণ করুন",
   "Save to Projects…": "প্রজেক্টে সংরক্ষণ করুন…",
   "Multi-edit works on {min}–{max} saved sessions. In Projects, press and hold a session to select, tap more sessions, then choose “Edit together”.": "মাল্টি-এডিট {min}–{max}টি সংরক্ষিত সেশনে কাজ করে। প্রজেক্টে একটি সেশন চেপে ধরে নির্বাচন করুন, আরও সেশনে ট্যাপ করুন, তারপর “একসাথে সম্পাদনা করুন” বেছে নিন।",
-  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "মাল্টি-এডিট {min}–{max}টি সংরক্ষিত সেশনে কাজ করে - পাওয়া গেছে {count}টি। প্রজেক্টে সেশনগুলো নির্বাচন করুন (Cmd/Ctrl-ক্লিক), তারপর “একসাথে সম্পাদনা করুন” বেছে নিন।"
+  "Multi-edit works on {min}–{max} saved sessions - got {count}. In Projects, select the sessions (Cmd/Ctrl-click), then choose “Edit together”.": "মাল্টি-এডিট {min}–{max}টি সংরক্ষিত সেশনে কাজ করে - পাওয়া গেছে {count}টি। প্রজেক্টে সেশনগুলো নির্বাচন করুন (Cmd/Ctrl-ক্লিক), তারপর “একসাথে সম্পাদনা করুন” বেছে নিন।",
+  "Additional options": "অতিরিক্ত বিকল্প",
+  "Turned off in Additional options: {names}": "অতিরিক্ত বিকল্পে বন্ধ করা আছে: {names}",
+  "your additional options": "আপনার অতিরিক্ত বিকল্প"
 }

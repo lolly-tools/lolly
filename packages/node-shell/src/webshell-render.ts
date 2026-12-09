@@ -645,7 +645,7 @@ async function renderViaChromiumShell(
           const report = readTextReportMessage(message.text());
           if (report) dims.onTextReport?.(report);
           const line = sessionExportNote(message.type(), message.text());
-          if (line && (PICTURE_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
+          if (line && (QUALITY_NOTES.some((note) => message.text().startsWith(note)) || message.text().startsWith(FILL_NOTE))) process.stderr.write(`Note: ${line}\n`);
         });
         waiting = await waitForExport(page, format);
         const downloadP = waiting.result;
@@ -1168,12 +1168,15 @@ async function exportOpenedSession(
  */
 export function sessionExportNote(type: string, text: string): string | null {
   if (type === 'info' && text.startsWith(FILL_NOTE)) return text.slice('[info] '.length, '[info] '.length + 2000).trimEnd();
-  if (type !== 'warning' || !(text.startsWith('[warn] pptx: ') || PICTURE_NOTES.some((note) => text.startsWith(note)))) return null;
+  if (type !== 'warning' || !(text.startsWith('[warn] pptx: ') || QUALITY_NOTES.some((note) => text.startsWith(note)))) return null;
   return text.slice('[warn] '.length, '[warn] '.length + 2000).trimEnd();
 }
 
-/** What a PDF, EMF, EPS or WMF tells the person when it drew text as pictures (export-pdf-text-picture.ts). */
-const PICTURE_NOTES = ['pdf', 'emf', 'eps', 'wmf'].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`);
+/** Warnings that describe a visible change to the exported file. */
+const QUALITY_NOTES = [
+  ...['pdf', 'emf', 'eps', 'wmf'].map((f) => `[warn] ${f}: This ${f.toUpperCase()} draws some text as pictures`),
+  '[warn] Video frame rate lowered to ', '[warn] Video truncated to ',
+];
 
 /** What an export tells the person when fallback fonts drew some of its text (font-fill.ts). */
 const FILL_NOTE = '[info] fonts: ';

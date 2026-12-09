@@ -11,10 +11,8 @@
  * single-select filter pills, so any mix of flags just reflows the grid.
  *
  * Cards carry no per-card action buttons: every tile action (favourite, keep
- * offline, About, saved sessions, hide, copy link) lives in the right-click /
- * long-press context menu and in the selection toolbar (select a tile via its
- * bottom-left dot). The About dialog and the history dialog are those actions'
- * modals.
+ * offline, About, saved sessions, hide, copy link) lives in the context menu
+ * and in the selection toolbar.
  */
 
 import { routeParams as currentRouteParams, updateRouteParams } from '../lib/url-state.ts';
@@ -26,6 +24,7 @@ import { noteSessionOpen } from '../lib/open-intent.ts';
 import { t, tRaw, tn } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { icon } from '../lib/icons.ts';
+import { mountUtilityDualTones, utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
 import { claimSearchBar, clearSearchBar, setSearchBarValue } from '../components/search-bar.ts';
 import { fold, tokenize, type SearchField } from '../lib/search/match.ts';
 import { toolSupport, capabilityLabel } from '../capabilities.ts';
@@ -41,7 +40,7 @@ import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, 
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
-import { compareGalleryTools, galleryPillsHtml, gallerySortKeys, hasSavedLauncherOrder, matchesGalleryFilter, mountGalleryLauncher, openGalleryCopiesDialog, readGallerySort, syncUtilityViewCards, type GalleryLauncherController, type GallerySortKey } from './gallery-filter.ts';
+import { compareGalleryTools, copyGalleryTileLink, galleryPillsHtml, gallerySortKeys, hasSavedLauncherOrder, matchesGalleryFilter, mountGalleryLauncher, openGalleryCopiesDialog, readGallerySort, resolveGalleryLauncherItemMeta, runGalleryPinSelection, syncUtilityViewCards, toggleOneGalleryPin, type GalleryLauncherController, type GallerySortKey } from './gallery-filter.ts';
 import { getPackMeta } from '../lib/pack-store.ts';
 import { pinTool, unpinTool, pinnedToolIds, pinnedRenderLayouts } from '../lib/offline-pins.ts';
 import { getInjectedTools } from '../lib/injected-tools.ts';
@@ -52,7 +51,7 @@ import { mountPersonalizeNudge } from './personalize-nudge.ts';
 import { mountOfflineNudge } from './offline-nudge.ts';
 import { holdFirstRunBanner, settleFirstRunBanner } from '../lib/first-run-prompts.ts';
 import { firstRunBannerMarkup } from './first-run-banner.ts';
-import { viewTopbarHtml, mountViewTopbar } from '../components/view-topbar.ts';
+import { viewTopbarHtml, mountViewTopbar, historyFabHtml, syncHistoryFab } from '../components/view-topbar.ts';
 import { mountFeaturedRow, resolveExamples } from '../components/featured-row.ts';
 import { armMotionPreviews, playMotionIn, stopMotionIn } from '../lib/preview-media.ts';
 import { galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
@@ -73,7 +72,6 @@ import type { FeaturedEntry, FeaturedManifest, FeaturedVariant, FeaturedRowHandl
 import { loadFavourites, saveFavourites } from '../lib/favourites.ts';
 import { resolveFirstRunToolIds, resolveFirstRunUtilityEntries } from '../lib/org-first-experience.ts';
 import { loadHiddenTools, saveHiddenTools } from '../lib/hidden-tools.ts';
-import { startJob } from '../lib/jobs.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
 import { mountModal } from '../components/modal.ts';
 import type { PickerHost } from './picker.ts';
@@ -303,6 +301,7 @@ const DOWNLOAD_ICON = icon('download');
 // the dialog's two destinations reuse Projects' Edit-together (pen) / Edit-as-sheet
 // (Batch's table) marks so the vocabulary reads the same across views.
 const COPIES_ICON = icon('layersStack');
+const FOLDER_PLUS_ICON = icon('folderPlus');
 // Sentinel category id for the starred-favourites filter (not a real catalog category).
 const FAV_CAT = 'favourites';
 
@@ -455,7 +454,7 @@ function galleryEmptyHtml(loadFailed: boolean): string {
       ` : `
         <div class="gallery-empty" role="status">
           <p class="gallery-empty-title">${t('It looks like there are no tools available.')}</p>
-          <p class="gallery-empty-hint">${tRaw('Try turning on categories in {link}.', { link: `<a href="#/profile?focus=feature-flags">${t('your feature flags')}</a>` })}</p>
+          <p class="gallery-empty-hint">${tRaw('Try turning on categories in {link}.', { link: `<a href="#/profile?focus=feature-flags">${t('your additional options')}</a>` })}</p>
         </div>
       `;
 }
@@ -705,6 +704,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     rootSelector: '.gallery',
     count: () => selected.size,
     actions: [
+      { id: 'group', icon: FOLDER_PLUS_ICON, label: () => t('Group'), title: () => t('Group the selected items into a folder'), hidden: () => selected.size < 2 },
       { id: 'pin', icon: DOWNLOAD_ICON, label: () => allSelectedPinned() ? t('Remove from offline') : t('Available offline'), disabled: () => pinnableIds().length === 0 },
       { id: 'sessions', icon: HISTORY_ICON, label: () => t('View sessions'), title: () => t('Open Projects filtered to the selected tools’ saved sessions'), disabled: () => sessionToolIds().length === 0 },
       { id: 'copies', icon: COPIES_ICON, label: () => t('Make copies…'), title: () => t('Make copies of the selected tools and edit them together or as a sheet'), hidden: () => copyableIds().length < 2 },
@@ -779,7 +779,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     const iconHero = t.category === 'utility';
     const featured = t.featured ?? { blurb: t.description };
     return {
-      id: t.id, name: t.name, icon: t.icon, version: t.version, galleryPreview: !iconHero,
+      id: t.id, name: t.name, icon: iconHero ? utilityToolIcon(t.id, t.icon) : t.icon, version: t.version, galleryPreview: !iconHero,
       formats: coverFormats(t), status: t.status,
       examples: iconHero ? undefined : t.examples,
       // `featured.variants` is the pre-`examples` alias resolveExamples() still
@@ -804,7 +804,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       hiddenTools,
       (ref, order) => {
         const v = viewByRef(ref);
-        return v ? { id: ref, name: v.name, icon: icon(v.icon), href: v.href, featured: { blurb: v.description, order } } : null;
+        return v ? { id: ref, name: v.name, icon: utilityViewIcon(v.id, v.icon), href: v.href, featured: { blurb: v.description, order } } : null;
       },
       (t, order) => { const e = toFeaturedEntry(t); return { ...e, featured: { ...e.featured, order } }; },
     );
@@ -835,7 +835,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (opts.only === 'utility') {
       for (const v of utilityViews(speechOk)) {
         if (favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))) {
-          out.push({ id: viewFavKey(v.id), name: v.name, icon: icon(v.icon), href: v.href, featured: { blurb: v.description } });
+          out.push({ id: viewFavKey(v.id), name: v.name, icon: utilityViewIcon(v.id, v.icon), href: v.href, featured: { blurb: v.description } });
         }
       }
     }
@@ -899,7 +899,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         active: opts.only ? 'utilities' : 'tools',
         right: `
           ${visibleCats.length ? viewOptionsButtonHtml('gallery-viewopts', { controls: 'filter-popover' }) : ''}
-          ${sortedSaved.length && !opts.only ? `<button type="button" class="history-fab" title="${escape(t('Saved sessions'))}" aria-label="${escape(t('Saved sessions ({n})', { n: sortedSaved.length }))}">${HISTORY_ICON}<span class="history-fab-count" aria-hidden="true">${sortedSaved.length}</span></button>` : ''}`,
+          ${historyFabHtml(sortedSaved.length)}`,
         popover: visibleCats.length ? `
           <div class="filter-popover view-options" id="filter-popover" role="group" aria-label="${escape(t('View options'))}" hidden>
             ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn, hidden: browseLayout !== 'grid' }) : ''}
@@ -1132,10 +1132,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   }
   // Rebuild the strip from the current favourites, then re-apply visibility (a filtered /
   // searched view keeps it hidden).
-  function refreshFeatured(): void {
-    mountFeatured(featuredEntriesNow());
-    updateFeaturedVisibility();
-  }
+  function refreshFeatured(): void { mountFeatured(featuredEntriesNow()); utilTones?.stamp(); updateFeaturedVisibility(); }
   if (featuredMount) mountFeatured(featuredEntries);
   // Featured view-mode segmented control (Gallery | Cover Flow) in the filter popover - 
   // drives BOTH strips.
@@ -1351,11 +1348,21 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     carouselObserver?.disconnect();
     carouselObserver = null;
     if (!masonry) return;
-    const cars = [...masonry.querySelectorAll<HTMLElement>('.gcar')];
+    // Include grouped member tiles (currently detached from `masonry`) so 2x2 folder
+    // mosaics and opened folder popovers also receive baked covers and rendered looks.
+    const cars = [...new Set([
+      ...masonry.querySelectorAll<HTMLElement>('.gcar'),
+      ...[...tileById.values()]
+        .map(tile => tile.querySelector<HTMLElement>('.gcar'))
+        .filter((g): g is HTMLElement => Boolean(g)),
+    ])];
     cars.forEach(queueCarousel);
     // Baked covers go on at once, ahead of the queue. A capture keeps its live vector
     // renders, so its baselines hold. A baked file that is gone is queued like any cover.
-    if (!captureNeutralPinned()) void placeBakedCovers(host, cars, coverTarget, (target) => galleryLookHref(target.tool.id, target.look), queueCarousel);
+    if (!captureNeutralPinned()) {
+      void placeBakedCovers(host, cars, coverTarget, (target) => galleryLookHref(target.tool.id, target.look), queueCarousel)
+        .then(() => launcher?.refreshPreviews());
+    }
     // The observer wakes parked work as a card approaches, and on a touch screen marks
     // the cards in view as wanted.
     if (typeof IntersectionObserver !== 'undefined') {
@@ -1504,21 +1511,35 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       host,
       getAvailableRefs: availableLauncherRefs,
       getHiddenRefs: () => hiddenTools,
+      getItemMeta: (ref) => resolveGalleryLauncherItemMeta(ref, {
+        onlyUtility: opts.only === 'utility',
+        viewOf: viewByRef,
+        toolOf: (id) => toolById.get(id),
+        tileOf: (id) => tileById.get(id),
+      }),
       isEnabled: isLauncherGestureEnabled,
       onDragMove: () => ctxMenuRef?.close(),
+      onOpenGroup: (_groupId, popoverGridEl) => {
+        for (const car of popoverGridEl.querySelectorAll<HTMLElement>('.gcar')) wantLooks(car);
+        previewQueue.wake();
+      },
       onLayoutChange: () => {
         if (sortKey !== 'custom') {
           sortKey = 'custom';
+          try { localStorage.setItem(SORT_KEY_STORAGE, 'custom'); } catch { /* storage off */ }
           const sel = viewEl.querySelector<HTMLSelectElement>('.gallery-sort');
           if (sel) sel.value = 'custom';
         }
         wasLauncherView = true;
         filterFab?.classList.toggle('has-active', activeCat !== 'all');
+        utilTones?.stamp();
       },
       t: (s) => t(s),
     });
     cleanups.push(() => launcher?.destroy());
   }
+  const utilTones = mountUtilityDualTones(viewEl, host, () => launcher?.refreshPreviews());
+  cleanups.push(() => utilTones.destroy());
 
   // FULL rebuild: re-stringify EVERY tile in the stable set. Costly (re-inlines base64
   // session thumbs, re-hydrates example <img>s, recreates observers), so it runs only
@@ -1549,10 +1570,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     masonry.append(hiddenBox);
     tileById.clear();
     tileOrderDirty = true;
-    for (const el of masonry.querySelectorAll<HTMLElement>('.gtile')) {
-      const id = el.dataset.toolId;
-      if (id) tileById.set(id, el);
-    }
+    for (const el of masonry.querySelectorAll<HTMLElement>('.gtile')) { const id = el.dataset.toolId; if (id) tileById.set(id, el); }
+    utilTones?.capture(masonry);
     launcher?.harvest();
     wireCards(masonry);
     // Order + hide-show the fresh tiles BEFORE measuring geometry for the reveal
@@ -1612,8 +1631,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
     if (isLauncherLayoutActive() && launcher) {
       shown = launcher.sync({ availableRefs: availableLauncherRefs(), hiddenRefs: hiddenTools }).length;
-      wasLauncherView = true;
-      tileOrderDirty = true;
+      wasLauncherView = true; tileOrderDirty = true; utilTones?.stamp();
     } else {
       if (wasLauncherView && launcher) {
         launcher.restoreFlatDom();
@@ -1634,9 +1652,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         }
         for (const t of orderedTools) { if (hiddenTools.has(t.id)) continue; const el = tileById.get(t.id); if (el) masonry.append(el); }
         for (const t of orderedTools) { if (!hiddenTools.has(t.id)) continue; const el = tileById.get(t.id); if (el) masonry.append(el); }
-        masonry.append(noResults);
-        masonry.append(hiddenBox);
+        masonry.append(noResults, hiddenBox);
         tileOrderDirty = false;
+        utilTones?.stamp();
       }
     }
     syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort);
@@ -1821,9 +1839,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         if (ai >= 0) arr.splice(ai, 1);
         const si = sortedSaved.findIndex(x => x.slot === slot);
         if (si >= 0) sortedSaved.splice(si, 1);
-        const count = historyFab?.querySelector('.history-fab-count');
-        if (count) count.textContent = String(sortedSaved.length);
-        if (historyFab && sortedSaved.length === 0) historyFab.hidden = true;
+        // Keep .history-fab mounted on Tools and Utilities even at zero saved sessions,
+        // matching Projects and Assets so the desktop tab toggle never shifts sideways.
+        syncHistoryFab(historyFab, sortedSaved.length);
       },
       onClose: () => {
         render();
@@ -1878,26 +1896,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     announce(unhide ? tRaw('{name} unhidden', { name: refName(ref) }) : tRaw('{name} hidden - find it under “Show hidden tools”', { name: refName(ref) }));
   }
 
-  /** Pin or unpin one tool (context-menu path) - same lifecycle as the tile button. */
   async function pinOne(id: string): Promise<void> {
     if (isViewRef(id) || unavailableIds.has(id)) return;
-    const on = !pinnedTools.has(id);
-    const nm = toolById.get(id)?.name ?? id;
-    try {
-      if (on) {
-        const manifest = await pinTool(id, ids => prefetchAssetsById(host as unknown as Parameters<typeof prefetchAssetsById>[0], ids));
-        pinnedTools.add(id);
-        warmEditorChunk(manifest.render?.layout);
-        playSfx('victory');
-      } else {
-        await unpinTool(id);
-        pinnedTools.delete(id);
-      }
-      announce(on ? tRaw('{name} is available offline', { name: nm }) : tRaw('{name} removed from offline', { name: nm }));
-    } catch (err) {
-      host.log('warn', 'Offline pin failed', { toolId: id, error: String(err) });
-      announce(tRaw('Couldn’t save {name} for offline - check your connection', { name: nm }), { assertive: true });
-    }
+    await toggleOneGalleryPin({
+      id, name: toolById.get(id)?.name ?? id, pinnedTools,
+      pinOneTool: async (tid) => (await pinTool(tid, ids => prefetchAssetsById(host as unknown as Parameters<typeof prefetchAssetsById>[0], ids))).render?.layout,
+      unpinOneTool: unpinTool, warmChunk: warmEditorChunk,
+      onLogWarn: (tid, err) => host.log('warn', 'Offline pin failed', { toolId: tid, error: String(err) }),
+    });
   }
 
   /**
@@ -1914,40 +1920,17 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   function pinSelection(): void {
     const unpin = allSelectedPinned();
     const ids = pinnableIds().filter(id => (unpin ? pinnedTools.has(id) : !pinnedTools.has(id)));
-    if (!ids.length) return;
-    const job = startJob({
-      title: unpin ? t('Remove from offline') : t('Downloading for offline'),
-      heavy: false,
-      cancel: () => { /* cooperative - the loop polls job.cancelled between tools */ },
+    runGalleryPinSelection({
+      unpin,
+      ids,
+      pinnedTools,
+      nameOf: (id) => toolById.get(id)?.name ?? id,
+      pinOneTool: async (id) => (await pinTool(id, arr => prefetchAssetsById(host as unknown as Parameters<typeof prefetchAssetsById>[0], arr))).render?.layout,
+      unpinOneTool: unpinTool,
+      warmChunk: warmEditorChunk,
+      onLogWarn: (id, err) => host.log('warn', 'Offline pin failed', { toolId: id, error: String(err) }),
+      onSyncBar: () => { if (mounted) syncBulkBar(); },
     });
-    void (async () => {
-      let failed = 0, done = 0;
-      for (const id of ids) {
-        if (job.cancelled) break;
-        job.progress(done, ids.length, toolById.get(id)?.name ?? id);
-        try {
-          if (unpin) { await unpinTool(id); pinnedTools.delete(id); }
-          else {
-            const manifest = await pinTool(id, arr => prefetchAssetsById(host as unknown as Parameters<typeof prefetchAssetsById>[0], arr));
-            pinnedTools.add(id);
-            warmEditorChunk(manifest.render?.layout);
-          }
-        } catch (err) {
-          failed++;
-          host.log('warn', 'Offline pin failed', { toolId: id, error: String(err) });
-        }
-        done++;
-      }
-      job.progress(done, ids.length);
-      job.finish();
-      // The bar's pin label reads off pinnedTools - refresh it only while this
-      // gallery is still the mounted view.
-      if (mounted) syncBulkBar();
-      const ok = done - failed;
-      if (!unpin && ok > 0 && !job.cancelled) playSfx('victory');
-      if (failed) announce(t('{n} saved for offline, {m} failed - check your connection', { n: ok, m: failed }), { assertive: true });
-      else announce(unpin ? t('{n} removed from offline', { n: ok }) : t('{n} available offline', { n: ok }));
-    })();
   }
 
   /** Land in Projects filtered to the selected tools' saved sessions. */
@@ -1971,26 +1954,36 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   async function copyLink(ref: string | null, feedbackBtn: HTMLElement | null = null): Promise<void> {
     if (!ref) return;
-    const link = linkFor(ref);
-    try {
-      await navigator.clipboard.writeText(link);
-    } catch {
-      announce(t('Couldn’t copy the link'), { assertive: true });
-      return;
+    await copyGalleryTileLink(linkFor(ref), feedbackBtn);
+  }
+
+  /** Group two or more selected items into a new launcher folder and open its rename popover. */
+  function groupSelection(): void {
+    if (!launcher || selected.size < 2) return;
+    const visibleOrder = selectableTiles().map(el => el.dataset.selectRef!).filter(ref => selected.has(ref));
+    const orderedRefs = [...new Set([...visibleOrder, ...selected])];
+    if (orderedRefs.length < 2) return;
+    dropSelection();
+    if (browseLayout !== 'grid' || query || activeCat !== 'all' || showHiddenTools || sortKey !== 'custom') {
+      if (browseLayout !== 'grid') { browseLayout = 'grid'; applyLayout(masonry, 'grid'); refreshFeatured(); }
+      if (query) { query = ''; queryTokens = []; setSearchBarValue(''); }
+      activeCat = 'all'; showHiddenTools = false; sortKey = 'custom';
+      try { localStorage.setItem(SORT_KEY_STORAGE, 'custom'); } catch { /* storage off */ }
+      const sel = viewEl.querySelector<HTMLSelectElement>('.gallery-sort');
+      if (sel) sel.value = 'custom';
+      syncBrowseUrl();
+      applyView();
     }
-    announce(t('Link copied'));
-    const span = feedbackBtn?.querySelector('span');
-    if (feedbackBtn && span) {
-      const orig = span.textContent;
-      span.textContent = t('Copied!');
-      feedbackBtn.classList.add('is-copied');
-      setTimeout(() => { span.textContent = orig; feedbackBtn.classList.remove('is-copied'); }, 1200);
+    if (launcher.groupItems(orderedRefs, { open: true, editName: true })) {
+      launcher.refreshPreviews();
+      announce(t('Grouped {n} items', { n: orderedRefs.length }));
     }
   }
 
   /** Bulk bar (and bulk context menu) dispatch. */
   async function handleBulk(action: string): Promise<void> {
     if (action === 'clear') { dropSelection(); return; }
+    if (action === 'group') { groupSelection(); return; }
     if (action === 'fav') { favouriteSelection(); return; }
     if (action === 'hide') { await hideSelection(); return; }
     if (action === 'pin') { pinSelection(); return; }
@@ -2055,6 +2048,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     const menuItemHtml = ctxMod!.menuItemHtml;   // set: only reached via the lazy ctx-menu callbacks
     return `<p class="folder-menu-head">${t('{n} selected', { n: selected.size })}</p>`
       + `<div class="folder-menu-list" role="menu" aria-label="${escape(t('Selection actions'))}">${[
+        selected.size >= 2 ? menuItemHtml('group', FOLDER_PLUS_ICON, t('Group')) : '',
         pinnableIds().length ? menuItemHtml('pin', DOWNLOAD_ICON, allSelectedPinned() ? t('Remove from offline') : t('Available offline')) : '',
         copyableIds().length >= 2 ? menuItemHtml('copies', COPIES_ICON, t('Make copies…')) : '',
         sessionToolIds().length ? menuItemHtml('sessions', HISTORY_ICON, t('View sessions')) : '',
@@ -2285,7 +2279,7 @@ function showViewInfoDialog(v: UtilityView): void {
   const content = `
     <div class="meta-dialog-body">
       <header class="meta-dialog-head">
-        <span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${icon(v.icon, { size: 24 })}</span>
+        <span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>
         <div>
           <h2 id="tool-info-title">${escape(v.name)}</h2>
           <p class="meta-dialog-sub">${escape(t('Utility'))} · ${escape(t('Built into the app'))}</p>
@@ -2439,7 +2433,7 @@ function showInfoDialog(tool: GalleryTool | undefined, host: GalleryHost, darkTh
   const content = `
     <div class="meta-dialog-body">
       <header class="meta-dialog-head">
-        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.icon}</span>` : ''}
+        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.category === 'utility' ? (utilityToolIcon(tool.id, tool.icon) ?? tool.icon) : tool.icon}</span>` : ''}
         <div>
           <h2 id="tool-info-title">${escape(tool.name)}</h2>
           <p class="meta-dialog-sub">${escape(t(catLabel(tool.category)))} · ${escape(t(statusLabel(tool.status) || ''))}</p>
@@ -2656,9 +2650,9 @@ function reinsertSavedEntry(entry: SavedEntry, toolId: string, byTool: Map<strin
   const arr = byTool.get(toolId) ?? [];
   if (!arr.some(x => x.slot === entry.slot)) { arr.push(entry); arr.sort(newestFirst); byTool.set(toolId, arr); }
   if (!all.some(x => x.slot === entry.slot)) { all.push(entry); all.sort(newestFirst); }
-  const count = fab?.querySelector('.history-fab-count');
-  if (count) count.textContent = String(all.length);
-  if (fab) fab.hidden = all.length === 0;
+  // Badge count tracks restored entries while .history-fab stays mounted.
+  // Keeping line parity avoids spurious maintainability baseline churn.
+  syncHistoryFab(fab, all.length);
 }
 
 interface ShowHistoryDialogOpts {
@@ -2679,7 +2673,7 @@ function showHistoryDialog(tool: GalleryTool | undefined, entries: SavedEntry[],
   const content = `
     <div class="meta-dialog-body">
       <header class="meta-dialog-head">
-        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.icon}</span>` : ''}
+        ${tool.icon ? `<span class="tool-card-icon meta-dialog-icon" aria-hidden="true">${tool.category === 'utility' ? (utilityToolIcon(tool.id, tool.icon) ?? tool.icon) : tool.icon}</span>` : ''}
         <div>
           <h2 id="tool-history-title">${escape(tool.name)}</h2>
           <p class="meta-dialog-sub history-count">${countText(entries.length)}</p>

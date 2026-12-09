@@ -4,10 +4,10 @@
  * onnxruntime-node.
  *
  * NOT A HostV1 MEMBER, and deliberately so: `packages/core/src/host-v1.ts` has
- * no `depth` on the bridge (see lib/depth-models.ts's header - spatial-photo is
- * the only consumer, and a bridge method with one caller is contract surface for
- * nothing). So this exports its own small API for the CLI wrapper, shaped like
- * the contract members beside it, and the CLI attaches nothing to `host`.
+ * no `depth` on the bridge (see lib/depth-models.ts's header - a single-caller
+ * model helper does not belong on the shared contract). So this exports its own
+ * small API for the CLI wrapper, shaped like the contract members beside it,
+ * and the CLI attaches nothing to `host`.
  *
  * The web twin is shells/web/src/lib/depth-worker.ts, and the whole pipeline
  * except `session.run()` is the SAME module: ml/depth-math.ts owns both

@@ -94,9 +94,9 @@ function buildItems(): SettingsItem[] {
   for (const f of [...CATEGORY_FLAGS, ...STANDALONE_FLAGS]) {
     if (flagHidden(f.id)) continue;
     items.push({
-      icon: icon('flask', { size: 16 }),
+      icon: icon('sliders', { size: 16 }),
       title: t(f.label),
-      subtitle: t('Feature flags'),
+      subtitle: t('Additional options'),
       href: '#/settings?focus=feature-flags-section',
       fields: fieldsOf([t(f.label), f.label], f.pill ? [t(f.pill), f.pill] : []),
     });

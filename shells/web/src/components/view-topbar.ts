@@ -53,6 +53,25 @@ export interface ViewTopbarHtmlOpts {
   profile: ViewTopbarProfile;
 }
 
+export function historyFabHtml(savedCount: number): string {
+  const title = savedCount ? t('Saved sessions') : t('History');
+  const label = savedCount ? t('Saved sessions ({n})', { n: savedCount }) : t('History');
+  return `<button type="button" class="history-fab" title="${escape(title)}" aria-label="${escape(label)}">${icon('history')}<span class="history-fab-count" aria-hidden="true"${savedCount ? '' : ' hidden'}>${savedCount}</span></button>`;
+}
+
+export function syncHistoryFab(fab: HTMLElement | null, savedCount: number): void {
+  if (!fab) return;
+  const title = savedCount ? t('Saved sessions') : t('History');
+  const label = savedCount ? t('Saved sessions ({n})', { n: savedCount }) : t('History');
+  fab.title = title;
+  fab.setAttribute('aria-label', label);
+  const count = fab.querySelector<HTMLElement>('.history-fab-count');
+  if (count) {
+    count.textContent = String(savedCount);
+    count.hidden = savedCount === 0;
+  }
+}
+
 /** The `.gallery-topbar` shell: view-toggle + top-right cluster (right-slot
  *  buttons, synchronous workspace placeholder, profile pill, then the view's own popover). */
 export function viewTopbarHtml(opts: ViewTopbarHtmlOpts): string {
