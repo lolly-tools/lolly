@@ -81,7 +81,7 @@
   background: transparent;
   color: var(--ui-color-text-default);
   font: inherit;
-  font-size: calc(1.125rem * var(--a11y-fs));
+  font-size: var(--ui-type-lead);
   line-height: 1.4;
   padding-block: 0.65rem;
 }
