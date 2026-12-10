@@ -325,6 +325,9 @@
 .launcher-folder-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
+  /* Rows keep each tile's full height and the grid scrolls. Left to `auto`, a group
+     too tall for the dialog squeezed every row and cut the names off the tiles. */
+  grid-auto-rows: max-content;
   gap: var(--sp-5);
   overflow-y: auto;
   padding: var(--sp-2);
@@ -401,3 +404,8 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
 }
 
 }
+
+/* Inside a group the tiles are narrow, so the caption gives its whole width to the
+   name: a tool nobody can read the name of is not discoverable. The saved-files
+   count comes back with the tile's full width outside the group. */
+.launcher-folder-grid .gtile-cap > :not(.tool-card-icon, .gtile-meta) { display: none; }

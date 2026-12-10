@@ -4,7 +4,7 @@ import { announce } from '../a11y.ts';
 import { mountModal } from '../components/modal.ts';
 import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
-import { loadLauncherLayout, type LauncherProfileHost, type LauncherSurface } from '../lib/launcher-store.ts';
+import { defaultToolLauncherLayout, loadLauncherLayout, type LauncherProfileHost, type LauncherSurface } from '../lib/launcher-store.ts';
 import { startJob } from '../lib/jobs.ts';
 import { MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import { planCopies } from '../lib/plan-copies.ts';
@@ -16,7 +16,10 @@ import { createGalleryLauncher, type GalleryLauncherController, type GalleryLaun
 
 export type { GalleryLauncherController };
 
+/** Whether the grid opens in its arranged order. Tools always does: a profile that
+ *  has saved no layout starts with the default one, which holds the "Other" group. */
 export function hasSavedLauncherOrder(profile: Profile | null | undefined, surface: LauncherSurface): boolean {
+  if (surface === 'tools') return true;
   const layout = loadLauncherLayout(profile, surface);
   return Boolean(layout && (layout.order.length > 0 || layout.groups.length > 0));
 }
@@ -29,7 +32,7 @@ export function mountGalleryLauncher(
   return createGalleryLauncher({
     ...opts,
     surface,
-    initialLayout: loadLauncherLayout(profile, surface),
+    initialLayout: loadLauncherLayout(profile, surface) ?? (surface === 'tools' ? defaultToolLauncherLayout(t('Other')) : undefined),
   });
 }
 
