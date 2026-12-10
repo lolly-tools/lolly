@@ -31,7 +31,7 @@ if (typeof dom.window.matchMedia !== 'function') {
 }
 
 const { setupStageNav } = await import('./tool-stage-nav.ts');
-type Opts = Parameters<typeof setupStageNav>[8];
+type Opts = Parameters<typeof setupStageNav>[6];
 
 function avatar(): HTMLElement {
   const a = dom.window.document.createElement('a');
@@ -46,7 +46,7 @@ function mount(opts: Opts, profileEl?: HTMLElement) {
   outer.appendChild(canvas);
   stage.appendChild(outer);
   document.body.appendChild(stage);
-  const nav = setupStageNav(stage, outer, canvas, 800, null, undefined, undefined, profileEl, opts);
+  const nav = setupStageNav(stage, outer, canvas, 800, null, profileEl, opts);
   return { stage, nav, teardown() { nav.destroy(); stage.remove(); } };
 }
 
@@ -58,7 +58,7 @@ test('editor layout publishes the docked pill as the avatar\'s address', () => {
     assert.ok(home!.classList.contains('stage-nav'), 'the address is the pill itself, so the avatar sits among its controls');
     assert.ok(home!.classList.contains('stage-nav--editor'),
       'the modifier editor.css keys the avatar exceptions on (last, ordinary size) must be there');
-    // The top bar appends into it, so the avatar has to land after the theme/sound toggles.
+    // The top bar appends into it, so the avatar has to land after the zoom controls.
     const a = avatar();
     home!.appendChild(a);
     assert.equal(home!.lastElementChild, a);

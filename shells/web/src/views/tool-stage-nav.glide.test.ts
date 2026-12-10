@@ -80,7 +80,7 @@ function mount(sel?: { x: number; y: number; w: number; h: number }) {
   };
   Object.defineProperty(outer, 'offsetWidth', { value: NATIVE_W, configurable: true });
   Object.defineProperty(outer, 'offsetHeight', { value: 500, configurable: true });
-  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, undefined, undefined, undefined, {
+  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, undefined, {
     hud: false,
     selectionRect: () => sel ?? null,
   });

@@ -136,7 +136,7 @@ test('Shift+2 zooms to the selection while an artboard title on the stage has fo
   const elsewhere = document.createElement('button');
   document.body.append(stage, elsewhere);
   let asked = 0;
-  const nav = setupStageNav(stage, outer, canvas, 800, null, undefined, undefined, undefined, {
+  const nav = setupStageNav(stage, outer, canvas, 800, null, undefined, {
     selectionRect: () => { asked++; return null; },
   });
   try {

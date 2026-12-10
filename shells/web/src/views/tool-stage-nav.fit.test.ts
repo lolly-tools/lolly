@@ -106,7 +106,7 @@ function mount(pages: Rect[], sel: Rect | null = null, extent: Rect | null = nul
 
   // The overlay's content answer carries the page's whole extent beside the fit target,
   // in client px at the live transform, exactly as free-canvas's queryRect does.
-  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, () => { fits++; }, undefined, undefined, undefined, {
+  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, () => { fits++; }, undefined, {
     contentRect: () => {
       const r = unionOf(pages);
       return r && extent ? { ...r, extent: unionOf([extent])! } : r;

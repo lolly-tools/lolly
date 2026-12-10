@@ -1,27 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Theme cycle toggle - one compact, icon-only button that steps through the
- * themes (light → dark → brand → …) on click, showing the active theme's glyph.
- * It lives in the canvas zoom HUD (.stage-nav) so every tool with a live canvas
- * - including the chromeless editor/Design - carries a theme switcher,
- * and the sidebar header stays uncluttered.
- *
- * Icon-only with a tooltip (title + aria-label carry the theme name), styled as
- * a .stage-nav-btn so it matches the zoom controls it sits with (see
- * .stage-nav-theme in editor.css).
- *
- * The profile is the canonical theme store (localStorage is only the FOUC mirror,
- * kept in sync by applyTheme), so each switch is persisted there too - mirroring
- * the profile view's segmented control.
- *
- * createThemeToggle(host, opts?) → HTMLButtonElement
- *
- * `opts.className` exists because the `.stage-nav-*` presentation lives in
- * editor.css, which only the editor routes load. A view that wants the same
- * icon-only cycle without pulling the whole editor chrome in (Colour Lab, whose
- * users switch theme to see a colour in each screen context) passes its own class
- * and styles it locally - the cycling, the sting and the profile write are the
- * parts worth sharing, not the skin.
+ * Cycle through themes and save the selection to the profile. Standalone views
+ * such as Colour Lab supply their own button class.
  */
 import { THEMES, THEME_LABELS, THEME_ICONS, nextTheme, currentTheme } from '../theme.ts';
 import { setTheme, type SetThemeHost as ThemeToggleHost } from '../lib/set-theme.ts';
@@ -36,9 +16,6 @@ export function createThemeToggle(
 ): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
-  // Rides the zoom HUD's button idiom; stage-nav-theme handles its ordering /
-  // separator within the capsule. No data-nav attr, so the HUD's zoom click
-  // delegation ignores it and only this button's own handler fires.
   btn.className = opts.className ?? 'stage-nav-btn stage-nav-theme';
 
   // Widened views: the stored theme is an arbitrary string until validated.

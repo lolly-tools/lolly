@@ -255,8 +255,7 @@ export interface ToolViewCtx {
   documentTheme: DocumentThemeController;
   stageEl: HTMLElement;
   backRow: HTMLElement;
-  themeToggle: HTMLButtonElement;
-  soundToggle: HTMLButtonElement;
+  designPreferences?: { themeToggle: HTMLButtonElement; soundToggle: HTMLButtonElement };
   profileToggle: HTMLAnchorElement;
   shutter: Shutter;
   actionsEl: PanelEl | null;

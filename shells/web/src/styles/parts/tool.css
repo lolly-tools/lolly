@@ -345,11 +345,7 @@
   opacity: var(--sb-scrolled, 0);
 }
 
-/* Top row of the sidebar header: the Tools back pill (left) + undo/redo (right).
-   The theme toggle now lives in the canvas zoom HUD (.stage-nav-theme), not here,
-   so every canvas tool carries it and the header stays uncluttered. (The HUD's own
-   rules - .stage-nav/.stage-nav-btn/-pct/-fit/-sep - live in editor.css, not here;
-   its markup/click-wiring/disabled-state come from components/zoom-hud.ts.) */
+/* The back button and editing history share the sidebar header. */
 .sidebar-back-row {
   display: flex;
   align-items: center;

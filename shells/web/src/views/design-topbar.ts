@@ -838,11 +838,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     const hide = !!opts.dock?.zoomDocked();
     if (zoomGroup.hidden === hide) return;
     zoomGroup.hidden = hide;
-    // The avatar rides the docked bar too (Andy: the zoom, theme and profile controls
-    // belong to the right dock while it is open). One node, so this is a MOVE, not a
-    // hide: the bar used to empty its slot and leave the avatar inside it, which took
-    // the profile menu off the screen entirely for as long as the column was open.
-    // No home offered? The avatar stays here, visible, rather than nowhere.
+    // Move the avatar with the zoom controls when the dock changes.
     if (profileSlot && profileEl) {
       const home = (hide ? opts.profileDock?.() : null) ?? null;
       const target = home ?? profileSlot;
