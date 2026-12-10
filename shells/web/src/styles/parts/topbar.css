@@ -96,9 +96,15 @@
 }
 
 /* Reserve the brand slot before its image loads on every browse view. */
-.gallery-topbar { --browse-logo-width: min(12vw, 180px); }
+.gallery-topbar {
+  --browse-logo-width: min(12vw, 180px);
+  /* The wordmark's first stem stands on the line the leftmost card titles start
+     on. The 1px is optical: a title's first letter carries about that much side
+     bearing at its size and the wordmark's artwork carries none. */
+  --browse-logo-start: max(var(--chrome-inset-left), var(--titlebar-inset, 0px), calc(var(--browse-view-pad-inline) + var(--tile-cap-pad-inline) + 1px));
+}
 .gallery-topbar .view-toggle-wrap {
-  --browse-nav-start: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--browse-logo-width) + .75em);
+  --browse-nav-start: calc(var(--browse-logo-start) + var(--browse-logo-width) + .75em);
 }
 @media (min-width: 641px) and (max-width: 1240px) {
   .gallery-topbar .view-toggle-wrap {

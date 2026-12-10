@@ -2447,7 +2447,7 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     align-items: center;
     position: fixed;
     top: var(--chrome-top);
-    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
+    left: var(--browse-logo-start);
     height: var(--chrome-h);
     z-index: var(--z-chrome);
     pointer-events: none;
