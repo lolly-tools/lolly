@@ -38,6 +38,7 @@
  * `onDockChange` reports every occupancy change, so chrome outside this module (the
  * Design top bar, the stage zoom HUD) can follow what is docked without polling.
  */
+import { icon } from './icons.ts';
 import { t } from '../i18n.ts';
 import { mountTooltips } from './tooltips.ts';
 import './edge-dock.css';
@@ -842,7 +843,7 @@ function paintCollapsed(): void {
   col.classList.toggle('is-collapsed', down);
   const cb = col.querySelector<HTMLElement>('.edge-dock-collapse');
   if (cb) {
-    cb.textContent = down ? '⟨' : '⟩';
+    setGlyph(cb, icon(down ? 'chevronRight' : 'panelLeft'));
     cb.setAttribute('aria-expanded', String(!down));
     const label = down ? t('Show docked panels') : t('Hide docked panels');
     cb.setAttribute('aria-label', label);

@@ -3,6 +3,8 @@
   "name": "Palette Lab",
   "description": "Grow a palette from one seed colour - harmony accents, OKLab ramps and WCAG/APCA readability badges, with DTCG tokens and CSV export.",
   "version": "2.3.5",
+  "deprecated": true,
+  "listed": false,
   "engineVersion": "^1.0.0",
   "status": "community",
   "category": "utility",

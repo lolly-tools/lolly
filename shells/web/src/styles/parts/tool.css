@@ -591,7 +591,7 @@
    ::before/::after belong to the [data-tip] tooltip (parts/tooltip.css). */
 .fullscreen-toggle,
 .fullscreen-toggle-float { align-items: center; justify-content: center; }
-.fullscreen-toggle { display: inline-flex; align-items: end; }
+.fullscreen-toggle { display: inline-flex; color: var(--ui-color-text-default); }
 /* The in-header toggle matches its neighbours' 15px glyphs (.multi-edit-btn svg). */
 .fullscreen-toggle svg { width: calc(15px * var(--a11y-fs)); height: calc(15px * var(--a11y-fs)); flex-shrink: 0; }
 .fullscreen-toggle-float svg { width: calc(17px * var(--a11y-fs)); height: calc(17px * var(--a11y-fs)); flex-shrink: 0; }
@@ -775,11 +775,11 @@
   top: 10px;
   left: 10px;
   z-index: var(--z-chrome);
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card) / 0.88);
+  border: 0;
+  background: var(--ui-color-surface-raised);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   border-radius: var(--radius);

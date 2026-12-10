@@ -54,13 +54,13 @@ Lựa chọn này thuộc về tác phẩm đang làm. Nó được giữ trong 
 - **Thu phóng:** Cmd/Ctrl-cuộn hoặc chụm trên bàn di chuột, với con trỏ làm tâm. Dùng bàn phím, `0` hoặc `Shift+1` vừa khung toàn bộ, `1` hoặc `Shift+0` đặt 100% và `Shift+2` vừa khung vùng chọn. `+` / `−` thu phóng quanh con trỏ nếu con trỏ nằm trên vùng làm việc, nếu không thì quanh tâm.
 - **Kéo:** giữ **Space** rồi kéo hoặc kéo bằng nút giữa chuột. Thao tác nhấp thông thường vẫn dùng để nhấp các phần của thiết kế.
 - **Cảm ứng:** chụm để thu phóng, kéo để dịch chuyển và chạm đúp để vừa khung.
-- **HUD thu phóng:** nhấn giữ hình xoáy Lolly ở góc để mở `−`, **Fit** và `+`. Chạm nhanh vào hình xoáy vẫn mở menu hồ sơ.
+- **Thu phóng khung vẽ**. Chọn tỷ lệ phần trăm để đổi mức thu phóng hoặc hiển thị vừa khung vẽ trong cửa sổ. Mức 100% hiển thị kích thước thực.
 
 Trong Lolly Design, **Fit all** tính cả artboard lẫn các lớp rời. Bạn có thể thu nhỏ thủ công xuống dưới 20% cho đến khi trang chiếm nửa khung nhìn. Mức thấp nhất là giá trị nhỏ hơn trong hai giá trị: 5% tỷ lệ Fit thông thường và mức thu phóng tuyệt đối 2%.
 
 Mỗi lần thay đổi kích thước đầu ra, khung nhìn tự trở về mức vừa khung.
 
-![HUD thu phóng mở từ hình xoáy ở góc canvas - trừ, Fit, cộng, tiếp đến là công tắc chủ đề, âm thanh và tay nắm để di chuyển HUD](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Thu phóng khung vẽ](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Hoàn tác và làm lại
 

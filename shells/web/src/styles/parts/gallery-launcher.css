@@ -220,12 +220,22 @@
   overflow: hidden;
   will-change: transform;
 }
+.launcher-drag-count {
+  position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-2); z-index: 2; pointer-events: none;
+  min-inline-size: 1.65em; padding: .12em .42em; border-radius: var(--ui-radius-pill);
+  background: hsl(var(--foreground)); color: hsl(var(--background));
+  text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;
+}
 .launcher-drag-ghost > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: var(--ui-type-weight-label);
 }
+
+/* Carried past the edge of the window: the caption becomes the instruction, on two lines if it needs them. */
+.launcher-drag-ghost.is-leaving { outline: 2px solid var(--ui-color-action-primary); outline-offset: -2px; }
+.launcher-drag-ghost.is-leaving > span:last-child { white-space: normal; overflow-wrap: anywhere; }
 
 /* ─── Spring-Loaded Folder Popover ─── */
 
@@ -242,18 +252,45 @@
   padding: var(--sp-6);
 }
 
+.launcher-folder-backdrop.is-dragging-member {
+  background: hsl(var(--background) / 0.24);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.launcher-folder-backdrop.is-dragging-member::after {
+  content: attr(data-exit-hint);
+  position: absolute;
+  inset-block-end: max(var(--sp-3), var(--safe-bottom));
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+
 .launcher-folder-popover {
-  width: min(760px, calc(100vw - 2rem));
+  width: min(64rem, 100%);
+  box-sizing: border-box;
   max-height: min(82vh, 720px);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
-  padding: var(--sp-6);
+  gap: var(--sp-4);
+  padding: clamp(12px, 2.4vw, 28px);
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-overlay);
   color: var(--ui-color-text-default);
-  box-shadow: var(--ui-elevation-overlay), var(--ui-edge-default);
+  box-shadow: var(--ui-elevation-overlay);
   overflow: hidden;
+}
+
+.launcher-folder-popover .gallery-bulkbar {
+  position: static;
+  transform: none;
+  flex: 0 0 auto;
+  align-self: center;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .launcher-folder-head {
@@ -302,9 +339,9 @@
   justify-content: center;
   height: calc(34px * var(--a11y-fs, 1));
   padding: 0 var(--sp-4);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-pill);
-  background: var(--ui-color-surface-raised);
+  background: transparent;
   color: var(--ui-color-text-default);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -322,9 +359,9 @@
   background: var(--ui-color-surface-muted);
 }
 
-.launcher-folder-grid {
+.tool-masonry.launcher-folder-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
+  overscroll-behavior: contain;
   /* Rows keep each tile's full height and the grid scrolls. Left to `auto`, a group
      too tall for the dialog squeezed every row and cut the names off the tiles. */
   grid-auto-rows: max-content;
@@ -332,6 +369,10 @@
   overflow-y: auto;
   padding: var(--sp-2);
   min-height: 0;
+}
+
+.tool-masonry.launcher-folder-grid:not([data-browse-layout]) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
 }
 
 /* ─── Spatial Carry Mode Bottom HUD ─── */
@@ -375,9 +416,9 @@
   display: inline-flex;
   align-items: center;
   padding: 2px var(--sp-3);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-pill);
-  background: var(--ui-color-surface-raised);
+  background: transparent;
   color: var(--ui-color-text-default);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -403,9 +444,13 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
   transition: none;
 }
 
-/* Inside a group the tiles are narrow, so the caption gives its whole width to the
-   name: a tool nobody can read the name of is not discoverable. The saved-files
-   count comes back with the tile's full width outside the group. */
-.launcher-folder-grid .gtile-cap > :not(.tool-card-icon, .gtile-meta) { display: none; }
+@media (max-width: 640px) {
+  .launcher-folder-backdrop { padding: max(8px, var(--safe-top)) max(8px, var(--safe-right)) max(8px, var(--safe-bottom)) max(8px, var(--safe-left)); }
+  .launcher-folder-popover { max-height: min(90dvh, calc(100% - 4.5rem)); }
+  .tool-masonry.launcher-folder-grid:not([data-browse-layout]) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+    gap: var(--sp-3);
+  }
+}
 
 }

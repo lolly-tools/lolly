@@ -2244,7 +2244,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 385 to 384 (plan 393): the mobile bottom bar uses var(--fs-2xs) for its
     // view tab labels and retired the old 9px first-run footer label literal.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 484,
+    pin: 483,
     count: (t) => (t.match(/font-size:\s*calc\(\s*[\d.]+(?:px|rem)\s*\*\s*var\(--a11y-fs\)\s*\)/g) ?? []).length,
     fix: 'use var(--fs-2xs..xl) - the multiplier is inside the token, so the largeText contract holds by construction',
   },

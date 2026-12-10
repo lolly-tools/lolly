@@ -54,13 +54,13 @@ Valget gjelder dette arbeidet. Det følger lenken og den lagrede økten. Alle fa
 - **Zoom:** bruk Cmd/Ctrl-rull eller klyp på en styreflate, sentrert rundt pekeren. Med tastaturet tilpasser `0` eller `Shift+1` alt, `1` eller `Shift+0` gir 100% og `Shift+2` tilpasser utvalget. `+` / `−` zoomer rundt pekeren når den er over scenen, ellers rundt midten.
 - **Panorer:** hold **Space** inne og dra, eller dra med midtre museknapp. Vanlige klikk er fortsatt tilgjengelige for å klikke på deler av designet.
 - **Berøring:** klyp for å zoome, dra for å panorere og dobbelttrykk for å tilpasse.
-- **Zoom-HUD:** hold inne Lolly-virvelen i hjørnet for å folde ut `−`, **Fit** og `+`. Et kort trykk på virvelen åpner fortsatt profilmenyen.
+- **Zoom på lerretet**. Velg prosenttallet for å endre zoom eller tilpasse lerretet til vinduet. 100 % viser faktisk størrelse.
 
 I Lolly Design omfatter **Fit all** tegnebrett og løse lag. Manuell zoom kan gå under 20% til siden fyller halve visningen. Den absolutte nedre grensen er den laveste av 5% av vanlig Fit-skala og 2% absolutt zoom.
 
 Endrer du utdatastørrelsen, går visningen alltid tilbake til å være tilpasset.
 
-![Zoom-HUD-en foldet ut fra virvelen i lerretets hjørne - minus, Fit, pluss, deretter tema- og lydbryterne og grepet som flytter den](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom på lerretet](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Angre og gjøre om
 

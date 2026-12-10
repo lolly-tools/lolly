@@ -5,8 +5,16 @@ function motionAllowed(): boolean {
   return !prefersReducedMotion() && !document.documentElement.hasAttribute('data-perf-ui');
 }
 
+function selectionCount(doc: Document, count: number): HTMLElement {
+  const badge = doc.createElement('span');
+  badge.className = 'launcher-drag-count';
+  badge.textContent = String(count);
+  badge.setAttribute('aria-hidden', 'true');
+  return badge;
+}
+
 /** Only the artwork travels. The original card continues to own focus and its drop slot. */
-export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string) {
+export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string, count = 1) {
   const doc = source.ownerDocument;
   const win = doc.defaultView!;
   const rect = source.getBoundingClientRect();
@@ -21,6 +29,7 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   const caption = doc.createElement('span');
   caption.textContent = name;
   card.append(art, caption);
+  if (count > 1) card.prepend(selectionCount(doc, count));
   card.style.width = width + 'px';
   card.style.height = height + 'px';
   card.style.transformOrigin = anchorX + 'px ' + anchorY + 'px';
@@ -52,9 +61,19 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   };
   paint();
   return {
+    /** Swap the caption for a short instruction, or pass null to show the name again. */
+    caption(text: string | null) {
+      caption.textContent = text ?? name;
+      card.classList.toggle('is-leaving', text !== null);
+    },
     move(px: number, py: number) {
       left = px - anchorX;
       top = py - anchorY;
+      // A card that is leaving waits whole at the edge, so its instruction can be read.
+      if (card.classList.contains('is-leaving')) {
+        left = Math.max(8, Math.min(win.innerWidth - width - 8, left));
+        top = Math.max(8, Math.min(win.innerHeight - height - 8, top));
+      }
       if (!spring) { paint(); return; }
       if (!frame) {
         lastTime = win.performance.now() - 16;
@@ -115,13 +134,19 @@ export function moveCardSlots(cards: HTMLElement[], change: () => void): void {
 }
 
 /** Preserve the system drag across windows. The visible card supplies its image and grab point. */
-export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy' | 'move', data: Record<string, string>): void {
+export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy' | 'move', data: Record<string, string>, count = 1): void {
   const transfer = event.dataTransfer;
   if (!transfer) return;
   transfer.effectAllowed = effect;
   for (const [type, value] of Object.entries(data)) transfer.setData(type, value);
   if (!transfer.setDragImage || !event.target || event.defaultPrevented) return;
   const box = card.getBoundingClientRect();
+  if (count > 1) {
+    const badge = selectionCount(card.ownerDocument, count);
+    card.append(badge);
+    const remove = () => badge.remove();
+    card.ownerDocument.defaultView?.setTimeout(remove, 0);
+  }
   transfer.setDragImage(card, event.clientX - box.left, event.clientY - box.top);
   if (!motionAllowed() || !card.animate) return;
   // Native dragend goes to the initiating element, even when it is a nested grip.

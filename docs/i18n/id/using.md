@@ -54,13 +54,13 @@ Pilihan berlaku untuk karya ini. Pilihan ikut dalam tautan dan sesi yang disimpa
 - **Zoom:** Cmd/Ctrl-gulir atau cubit di trackpad, dengan penunjuk sebagai pusat. Pada keyboard, `0` atau `Shift+1` menyesuaikan semua konten, `1` atau `Shift+0` mengatur 100% dan `Shift+2` menyesuaikan pilihan. `+` / `−` melakukan zoom di sekitar penunjuk saat penunjuk berada di atas panggung, atau di sekitar pusat jika tidak.
 - **Geser:** tahan **Space** sambil menyeret, atau seret dengan tombol tengah mouse. Klik biasa tetap dapat digunakan untuk mengeklik bagian desain.
 - **Sentuh:** cubit untuk zoom, seret untuk menggeser dan ketuk dua kali untuk menyesuaikan.
-- **Zoom HUD:** tekan dan tahan pusaran Lolly di sudut untuk menampilkan `−`, **Fit** dan `+`. Ketukan singkat pada pusaran tetap membuka menu profil.
+- **Zoom kanvas**. Pilih persentase untuk mengubah zoom atau menyesuaikan kanvas dengan jendela. Pilih 100% untuk ukuran sebenarnya.
 
 Di Lolly Design, **Fit all** meliputi artboard dan lapisan lepas. Zoom manual dapat turun di bawah 20% hingga halaman mengisi separuh tampilan. Batas mutlaknya adalah nilai yang lebih kecil antara 5% dari skala Fit biasa dan zoom absolut 2%.
 
 Mengubah ukuran keluaran selalu menyesuaikan kembali tampilan agar seluruh keluaran terlihat.
 
-![Zoom HUD terbuka dari pusaran di sudut kanvas - minus, Fit, plus, lalu sakelar tema dan suara serta pegangan untuk menggesernya](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom kanvas](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Undo dan redo
 

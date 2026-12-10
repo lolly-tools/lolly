@@ -14,12 +14,14 @@ import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
 /** Local project tiles use the same move payload in the grid and list. */
-export function wireProjectDragSources(root: HTMLElement): void {
+export function wireProjectDragSources(root: HTMLElement, selected?: ReadonlyMap<string, string>): void {
   for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile:is([data-kind="session"], [data-kind="image"], [data-kind="folder"])')) {
     const kind = tile.dataset.kind!;
     tile.draggable = true;
     tile.addEventListener('dragstart', event => {
-      startCardDrag(event, tile, 'move', { ['text/lolly-' + kind]: tile.dataset.ref! });
+      const ref = tile.dataset.ref!;
+      const count = selected?.has(ref) ? [...selected.values()].filter(value => value !== 'template').length : 1;
+      startCardDrag(event, tile, 'move', { ['text/lolly-' + kind]: ref }, count);
       tile.classList.add('is-dragging');
       root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
     });

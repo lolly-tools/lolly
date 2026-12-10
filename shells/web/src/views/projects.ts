@@ -1305,7 +1305,7 @@ export async function mountProjects(
 
   // ── drag-and-drop: drag a session OR a sub-folder onto a folder chip / folder tile ──
   function wireDrag(root: HTMLElement): void {
-    wireProjectDragSources(root);
+    wireProjectDragSources(root, selected);
     // Drop targets: the move-rail chips AND folder tiles (the open-button is the hit area).
     const targets: HTMLElement[] = [
       ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
@@ -1323,6 +1323,17 @@ export async function mountProjects(
     };
     const disarmSpring = (): void => clearTimeout(springTimer);
     root.addEventListener('dragend', disarmSpring);
+    async function moveDragged(dt: DataTransfer, dest: string | null): Promise<boolean> {
+      const folder = dt.getData('text/lolly-folder');
+      const image = dt.getData('text/lolly-image');
+      const ref = folder || image || dt.getData('text/lolly-session');
+      if (!ref) return false;
+      if (selected.size > 1 && selected.has(ref)) await applySelectionMove(dest);
+      else if (folder && folder === dest) return false;
+      else if (folder) await store.moveFolder(folder, dest);
+      else await store.moveItem(ref, dest, image ? 'image' : 'session');
+      return true;
+    }
     // Breadcrumb segments + the back arrow are drop-NAV targets too: hovering
     // springs up the tree; dropping moves to that ancestor.
     for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
@@ -1334,11 +1345,7 @@ export async function mountProjects(
         if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
         e.preventDefault(); crumb.classList.remove('is-drop'); disarmSpring();
         const dt = (e as DragEvent).dataTransfer!;
-        const draggedRef = dt.getData('text/lolly-session') || dt.getData('text/lolly-image') || dt.getData('text/lolly-folder');
-        if (!draggedRef) return;
-        const kind: SelectKind = dt.getData('text/lolly-folder') ? 'folder' : dt.getData('text/lolly-image') ? 'image' : 'session';
-        if (kind === 'folder') await store.moveFolder(draggedRef, destId);
-        else await store.moveItem(draggedRef, destId, kind);
+        if (!await moveDragged(dt, destId)) return;
         await reload(); render();
       });
     }
@@ -1362,24 +1369,7 @@ export async function mountProjects(
         if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
         e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
         const dt = (e as DragEvent).dataTransfer!;
-        const slot = dt.getData('text/lolly-session');
-        const image = dt.getData('text/lolly-image');
-        const draggedFolder = dt.getData('text/lolly-folder');
-        const draggedRef = slot || image || draggedFolder;
-        if (!draggedRef) return;
-        const dest = (folderRef === UNCAT || folderRef === '__root__') ? null : folderRef;
-        // Grabbing one tile of a multi-selection drags the WHOLE set - move every
-        // selected folder/session/image so they all follow, matching the "Move to…" bar.
-        if (selected.size > 1 && selected.has(draggedRef)) {
-          await applySelectionMove(dest);
-        } else if (slot) {
-          await store.moveItem(slot, dest, 'session');
-        } else if (image) {
-          await store.moveItem(image, dest, 'image');
-        } else {
-          if (draggedFolder === folderRef) return;   // dropped on itself - no-op
-          await store.moveFolder(draggedFolder, dest); // store guards self/descendant cycles
-        }
+        if (!await moveDragged(dt, springDest)) return;
         await reload(); render(); announce(t('Moved'));
       });
     });
