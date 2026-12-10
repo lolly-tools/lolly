@@ -560,9 +560,11 @@ export async function mountBrandEditor(root: HTMLElement, host: EditorHost, opts
   bedit.type.seedFonts();
 
   bedit.type.paintTypeRoom();
-  if (bedit.typeCardsPanel) {
+  // The Emoji card follows the specimen, the room's last panel, so no row is left half empty.
+  const emojiSeat = root.querySelector<HTMLElement>('.be-typeroles');
+  if (emojiSeat) {
     const { mountBrandEmoji } = await import('./emoji-brand-control.ts');
-    const emoji = mountBrandEmoji(bedit.typeCardsPanel, host, () => bedit.doc ?? {}, next => {
+    const emoji = mountBrandEmoji(emojiSeat, host, () => bedit.doc ?? {}, next => {
       bedit.state.pushUndo('Emoji'); bedit.doc = next; bedit.state.persist(true);
     });
     paletteHooks.push(emoji.update); bedit.cleanups.push(emoji.destroy);

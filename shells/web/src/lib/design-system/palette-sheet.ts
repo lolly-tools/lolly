@@ -114,7 +114,9 @@ export function mountPaletteSheet(
   });
 
   // The mirror supports previews/settings only; it must not cover the real palette.
-  const palette = editorRoot.querySelector('.be-palette');
+  // The swatch grid is watched, not the column around the grid: the column also
+  // holds the roles and the chart, and the mirror is for exactly those.
+  const palette = editorRoot.querySelector('[data-be-pal]');
   const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
     const visible = entries.some(entry => entry.isIntersecting);
     shell.toggleAttribute('data-palette-visible', visible);

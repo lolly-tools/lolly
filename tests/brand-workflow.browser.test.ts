@@ -166,9 +166,11 @@ test('local looks compare without writes, apply through recovery, and retain sea
     await page.goto(`${origin}/#/start`, { waitUntil: 'networkidle' }); await shellSettled(page);
     const read = () => page.evaluate(async () => { const p = '/src/bridge/index.ts'; return (await (await import(p)).createBridge()).tokens.raw(); });
     const before = await read();
-    // The Board's way into Find a look: a plain button on a blank Board, a Start here
-    // door on a system that came with the app.
-    await page.locator('[data-ds-door="looks"]:visible').first().click();
+    // The way into Find a look: a plain button on a blank or owned Board, the bar's
+    // Make it yours menu on a system that came with the app.
+    const door = page.locator('[data-ds-door="looks"]:visible').first();
+    if (await door.count()) await door.click();
+    else { await page.locator('[data-start-make]').click(); await page.getByRole('menuitem', { name: 'Find a look', exact: true }).click(); }
     let dialog = page.getByRole('dialog', { name: 'Find a look', exact: true });
     // A click previews; nothing is written until Use.
     await dialog.locator('[data-look-preview="example:playroom"]').click();

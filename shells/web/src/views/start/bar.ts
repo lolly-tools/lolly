@@ -99,8 +99,7 @@ export function wireMoreMenu(start: StartCtx): void {
   start.unsubBar = () => { prev?.(); watch?.disconnect(); trigger.removeEventListener('click', onClick); menu.close(); start.moreMenu = null; };
 }
 
-/** The first moves "Make it yours" offers, in the order the Board's Start here
- *  row shows them. Built at open, so every label is in the current language. */
+/** The first moves "Make it yours" offers. Built at open, so every label is in the current language. */
 export function makeItems(start: StartCtx): OverflowItem[] {
   return [
     { label: t('Find a look'), press: () => { void start.looks.openLooks(); } },

@@ -255,19 +255,25 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
   // to do. Plain text, no markup: helpTip escapes what it is given.
   const logoTaxonomyTip = helpTip(isTauriShell() ? t('Each orientation (horizontal, vertical) can carry each treatment: primary and mono, each with a reverse form for dark backgrounds. Marks the design system calls by its own name - an icon, a crest - go under Custom marks. A design system with more than one logo can carry each as its own set. Every slot is optional. PNG, SVG, JPEG or WebP; they stay on this device and travel in the design system file.') : t('Each orientation (horizontal, vertical) can carry each treatment: primary and mono, each with a reverse form for dark backgrounds. Marks the design system calls by its own name - an icon, a crest - go under Custom marks. A design system with more than one logo can carry each as its own set. Every slot is optional. PNG, SVG, JPEG or WebP; they stay in this browser and travel in the design system file.')); bedit.logoTaxonomyTip = logoTaxonomyTip;
 
+  const fontsTip = helpTip(isTauriShell() ? t("Every face on this device and the role it serves. Faces of the design system's own travel in its file; starter faces come with the app.") : t("Every face in this browser and the role it serves. Faces of the design system's own travel in its file; starter faces come with the app."));
+  const typeRolesTip = helpTip(t('Four faces the app, the tools and every export read. Each card shows what serves that role today, and opens a stage where candidates stand side by side before anything installs.'));
+
   root.innerHTML = `
     <div class="be" data-brand-editor>
       <div class="be-tab" data-be-tab-panel="logos">
         <div class="be-panel be-logos">
-          ${panelHead(t('Logos'), `<span class="help-tip-host be-logos-lead">${t('Add the marks - Lolly reads each file and offers it the right slot.')} ${logoTaxonomyTip.button}${logoTaxonomyTip.pop}</span>`)}
+          <div class="be-panel-head be-panel-head--tip help-tip-host"><h3 class="be-panel-title">${t('Logos')}</h3>${logoTaxonomyTip.button}${logoTaxonomyTip.pop}</div>
           ${/* Level 0 (plan 97 section 7.3): one multi-file drop zone. Each file is
                 read for shape and ink, proposes a slot, and waits for a tap - 
                 the matrix below stays exactly as it was, per-slot drops and
-                all. The trim offer mounts between the two. */''}
+                all. The trim offer mounts between the two. Once one mark is
+                placed the zone draws as one upload button, and a file dragged
+                over the window brings the drop area back (brand-studio.css). */''}
           <div class="be-logo-intake" data-be-logo-intake>
             <label class="be-logo-intake-drop">
               <input type="file" class="visually-hidden" data-be-logo-multi multiple accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="${escapeText(t('Choose logo files'))}">
               <span class="be-logo-intake-glyph" aria-hidden="true">${icon('uploadImage', { size: 20 })}</span>${MAGPIE_SLOT}
+              <span class="be-logo-intake-btn">${t('Choose logo files')}</span>
               <span class="be-logo-intake-lead">${t('Drop marks here, or choose several at once')}</span>
               <span class="be-logo-intake-hint">${t('Each file is read for its shape and its ink, then offered the slot it looks like. Nothing is placed until you tap.')}</span>
             </label>
@@ -287,13 +293,46 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
       <div class="be-split-scroll" data-be-split-scroll>
       <div class="be-panel be-palette">
         <div class="be-palette-heading"><h2>${t('Colours')}</h2><span class="be-save-state" data-be-save-state role="status" hidden></span></div>
-        ${/* What the system calls its colours and how Lolly reads each one (plans/352),
-              beside the In context preview so a change is seen as it is made. The
-              wing starts open on a system with words of its own. Roles are an
-              assignment layer over the swatches that already exist: a design system
-              of three loose colours and no roles is valid. */''}
+        ${/* Paste, sample or drop (plan 346 change 18). A blank system shows the
+              field as its whole room. Once the system has colours the palette's
+              Paste or image button opens the field, and so does a drag over the
+              palette (add-color.ts). Dashed, because it is a drop area. */''}
+        <section class="be-addcolor" data-be-addcolor-drop aria-labelledby="be-addcolor-lead">
+          <div class="be-addcolor-head">
+            <span class="be-addcolor-lead" id="be-addcolor-lead">${t('Paste colours or use an image')}</span>
+            <span class="be-addcolor-hint">${t('Or drop an image or a list of colours here')}</span>
+            <span class="fauna-slot" data-fauna="lorikeet" data-fauna-watch="paste" aria-hidden="true"></span>
+          </div>
+          ${/* Beat 0's whole room (plan 182 section 3a): the pick row, and one
+                quiet sentence saying what arrives later and where a file goes
+                instead. */''}
+          <div data-be-addcolor></div>
+
+          ${/* The answer to one add (plan 137 C1): the colour, its name, and the two
+                things worth doing next. Static markup filled in place (textContent
+                and one custom property) so a swatch name never reaches a markup
+                sink. Styled as a suggestion row (be-suggest), the same kind of
+                row the panel has always used. */''}
+          <div class="be-suggest be-added" data-be-added hidden>
+            <span class="be-suggest-note">
+              <span class="be-suggest-sw" data-be-added-sw aria-hidden="true"></span>
+              <span data-be-added-name></span>
+            </span>
+            <button type="button" class="be-btn" data-be-added-primary>${t('Use as primary?')}</button>
+            <button type="button" class="be-btn" data-be-added-tune>${t('Fine-tune')}</button>
+            ${closeButtonHtml({ size: 'sm', className: 'be-suggest-dismiss', label: t('Dismiss'), attrs: { 'data-be-added-dismiss': true } })}
+          </div>
+        </section>
+        <div class="be-logo-colours" data-be-logo-colours="color" hidden></div>
+        <div class="be-pal" data-be-pal></div>
+        <button type="button" class="be-pal-restore" data-be-undo hidden>${t('Undo')}</button>
+
+        ${/* What the system calls its colours and how Lolly reads each one (plans/352).
+              Roles and colourways are an assignment layer over the swatches, so the
+              wing follows the palette and starts shut: a design system of three loose
+              colours and no roles is valid. */''}
         <details class="be-wing be-roles" data-be-roles-fold>
-          <summary class="be-wing-head"><span class="be-wing-title">${t('Colour roles')}</span><span class="be-wing-sub">${t('What each colour is called and how Lolly reads each one')}</span></summary>
+          <summary class="be-wing-head"><span class="be-wing-title">${t('Colour roles')}</span></summary>
           <div class="be-wing-body">
             <div class="be-leads" data-be-leads></div>
             <div data-be-role-table></div>
@@ -325,44 +364,9 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
             </details>
           </div>
         </details>
-        ${/* The first decision leads the room (plan 346 change 7): which colour
-              plays each role. One chip per role, shown while the wing above is shut:
-              open, the table says the same and more. Export lives in the bar and the
-              Tokens room, so the head carries none. */''}
+        ${/* One chip per role, shown while the wing is shut: open, the table says
+              the same and more. */''}
         <div class="be-rolechips-mount" data-be-rolechips></div>
-        ${/* Paste, sample or drop (plan 346 change 18): a visible field at the top
-              of the room rather than a disclosure. Dashed, because it is a drop
-              area - an image or a list of colours can be dropped anywhere on the area. */''}
-        <section class="be-addcolor" data-be-addcolor-drop aria-labelledby="be-addcolor-lead">
-          <div class="be-addcolor-head">
-            <span class="be-addcolor-lead" id="be-addcolor-lead">${t('Paste colours or use an image')}</span>
-            <span class="be-addcolor-hint">${t('Or drop an image or a list of colours here')}</span>
-            <span class="fauna-slot" data-fauna="lorikeet" data-fauna-watch="paste" aria-hidden="true"></span>
-          </div>
-          ${/* Beat 0's whole room (plan 182 section 3a): the pick row, and one
-                quiet sentence saying what arrives later and where a file goes
-                instead. */''}
-          <div data-be-addcolor></div>
-
-          ${/* The answer to one add (plan 137 C1): the colour, its name, and the two
-                things worth doing next. Static markup filled in place (textContent
-                and one custom property) so a swatch name never reaches a markup
-                sink. Styled as a suggestion row (be-suggest), the same kind of
-                row the panel has always used. */''}
-          <div class="be-suggest be-added" data-be-added hidden>
-            <span class="be-suggest-note">
-              <span class="be-suggest-sw" data-be-added-sw aria-hidden="true"></span>
-              <span data-be-added-name></span>
-            </span>
-            <button type="button" class="be-btn" data-be-added-primary>${t('Use as primary?')}</button>
-            <button type="button" class="be-btn" data-be-added-tune>${t('Fine-tune')}</button>
-            ${closeButtonHtml({ size: 'sm', className: 'be-suggest-dismiss', label: t('Dismiss'), attrs: { 'data-be-added-dismiss': true } })}
-          </div>
-        </section>
-        <div class="be-logo-colours" data-be-logo-colours="color" hidden></div>
-        <div class="be-pal" data-be-pal></div>
-        <button type="button" class="be-pal-restore" data-be-undo hidden>${t('Undo')}</button>
-
         <!-- The colour charts, demoted to a folded card - repainted on open,
              since a hidden mount measures 0×0 (see the toggle wiring below).
              Two views of the SAME swatches: the wheel reads a palette's spread
@@ -406,7 +410,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
         </summary>
         <div class="be-wing-body">
       <div class="be-colour">
-        ${panelHead(t('Find a few more colours'), t('Choose a starting colour, then add individual shades or a shade group. Your existing colours and roles stay as they are.'))}
+        ${panelHead(t('Find a few more colours'))}
         <p class="be-draft-status" data-be-draft-status role="status" aria-live="polite"></p>
         <div class="be-derive">
           <div class="be-colorpick">
@@ -435,7 +439,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
       <details class="be-generate-detail">
         <summary>${t('Find matching colours')}</summary>
       <div class="be-generate">
-        ${panelHead(t('Find matching colours'), t('Choose a harmony and add the colours you like. Each added colour can be renamed in your palette.'))}
+        ${panelHead(t('Find matching colours'))}
         <div class="be-field">
           <span class="be-field-label">${t('Harmony')}</span>
           ${/* The shared segmented-control primitive (lib/seg.ts). The free-N kinds
@@ -599,6 +603,19 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
              ONE card and one decision; 1 = the four cards, the Fonts list and
              the specimen. `beats-type.ts` decides; nothing here guesses. */''}
       <div class="be-tab" data-be-tab-panel="type" data-be-beat="0">
+      ${/* The management list: every installed family, its roles, and delete.
+             The faces are the room's material, so the list leads. Adding a face
+             goes through the stage, so there is one door and everything is seen
+             before it is stored. */''}
+      <div class="be-panel be-fonts">
+        <div class="be-panel-head be-panel-head--tip help-tip-host"><h3 class="be-panel-title">${t('Fonts')}</h3>${fontsTip.button}${fontsTip.pop}</div>
+        <ul class="be-font-list" data-be-fonts role="list"></ul>
+        <div class="be-font-add">
+          <button type="button" class="be-btn" data-be-font-compare>${t('Add a face')}</button>
+        </div>
+        <p class="be-err" data-be-font-err hidden></p>
+      </div>
+
       ${/* ── Level 0 (plan 97 section 7.2): the four role cards. Each shows the face
              that serves its role right now and opens the compare stage scoped
              to it. Nothing on a card commits anything. */''}
@@ -609,7 +626,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
           <h3 class="be-typelede-title">${t('Choose a face')}</h3>
           <p class="be-typelede-sub">${t('One face for body copy, buttons and every tool. Search Google Fonts, or drop a font file.')}</p>
         </div>
-        ${panelHead(t('Type'), t('Four faces the app, the tools and every export read. Each card shows what serves that role today, and opens a stage where candidates stand side by side before anything installs.'))}
+        <div class="be-panel-head be-panel-head--tip help-tip-host"><h3 class="be-panel-title">${t('Type roles')}</h3>${typeRolesTip.button}${typeRolesTip.pop}</div>
         <div class="be-typecard-grid" data-be-typecards>${TYPE_ROLES.map(typeRoleCardHtml).join('')}</div>
         ${/* Beat 0's tail: the three optional roles are not hidden, they are
                DEFERRED, and the sentence says what they do meanwhile. Revealing
@@ -652,25 +669,9 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
         <p class="be-err" data-be-typestage-err hidden></p>
       </section>
 
-      ${/* The management list: every installed family, its roles, and delete.
-             Behaviour unchanged; only its place in the room moved. Adding a face
-             now goes through the stage, so there is one door and everything is
-             seen before it is stored. */''}
-      <div class="be-panel be-fonts">
-        ${panelHead(t('Fonts'), isTauriShell() ? t("Every face on this device and the role it serves. Faces of the design system's own travel in its file; starter faces come with the app.") : t("Every face in this browser and the role it serves. Faces of the design system's own travel in its file; starter faces come with the app."))}
-        <ul class="be-font-list" data-be-fonts role="list"></ul>
-        <div class="be-font-add">
-          <button type="button" class="be-btn" data-be-font-compare>${t('Add a face')}</button>
-          <span class="be-font-addnote">${t('Opens the compare stage. Search Google Fonts, or drop a font file.')}</span>
-        </div>
-        <p class="be-err" data-be-font-err hidden></p>
-      </div>
-
-      ${/* The second upload door is gone (plan 182 T6, section 6.4): the stage's
-             own drop zone is the one door for a file, and it runs the same
-             validators the panel did. */''}
+      ${/* The faces as they read in use: a heading, body copy, italic and code. */''}
       <div class="be-panel be-typeroles">
-        ${panelHead(t('Type roles'), t('What each face is <em>for</em> - the roles tools and the app read. Body and UI wear the primary; set an optional <em>display</em> face for the top headings (h1/h2), an <em>italic</em> face for emphasis, and a <em>mono</em> face for code and data. Each falls back to the primary until you assign it.'))}
+        ${panelHead(t('In context'))}
         <div class="be-specimen" data-be-specimen aria-live="off"></div>
       </div>
       </div>

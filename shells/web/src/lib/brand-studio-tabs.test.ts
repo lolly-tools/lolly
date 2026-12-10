@@ -98,27 +98,17 @@ test('Lolly Demo as shipped: colours counted as Overview counts them, faces and 
     assert.match(m.$('[data-tk-body="type"] .tk-group-name')!.textContent!, /^Starter$/);
     assert.match(m.$('[data-tk-body="logos"] .tk-empty')!.textContent!, /No logos of your own yet\./);
     assert.equal(m.el.querySelectorAll('[data-tk-body="logos"] .tk-row').length, 8);
-    assert.match(m.$('[data-tk-sec="logos"] .tk-sec-sub')!.textContent!, /^Marks tools can place\. Add or replace them in Logos\.$/);
+    assert.equal(m.$('[data-tk-n="logos"]')!.textContent, m.$('[data-tk-jump="logos"] .tk-tile-n')!.textContent, 'the fold counts what its tile counts');
+    assert.equal(m.$<HTMLDetailsElement>('[data-tk-sec="logos"]')!.open, false, 'the other rooms\' tokens wait in folds');
+    const order = [...m.el.querySelectorAll('[data-tk-sec]')].map(el => (el as HTMLElement).dataset.tkSec);
+    assert.deepEqual(order, ['shape', 'more', 'color', 'type', 'logos'], 'the values this room authors lead');
     assert.equal(m.$('[data-tk-sec="logos"] .tk-sec-act'), null, 'no Edit in Logos while the Logos room has nothing to show');
     // Two slots drawing one file name the first slot instead of repeating the id.
     const rows = [...m.el.querySelectorAll('[data-tk-body="logos"] .tk-row')].map(r => r.textContent!.replace(/\s+/g, ' '));
     assert.ok(rows.some(r => /Horizontal monoSame file as Horizontal primary\{/.test(r)), rows.join(' | '));
     assert.ok(m.$('[data-tk-pairs="light"]'), 'the contrast pairs lead the Colours section');
-    assert.equal(m.$<HTMLElement>('[data-tk-example]')!.hidden, false);
-    // The example speaks in the system's own word for the slot (plans/352 R6).
-    assert.match(m.$('[data-tk-example]')!.textContent!, /^For example, Lead is Spearmint, #033633\.$/);
+    assert.equal(m.$('.tk-intro, [data-tk-example], .tk-head-note, .tk-sec-sub, .tk-dial-sub'), null, 'no paragraph explains the room; the longer text waits behind an (i) button');
     for (const fold of ['ui', 'inspect']) assert.equal(m.$<HTMLDetailsElement>(`[data-tk-adv="${fold}"]`)!.open, false, `${fold} starts closed`);
-  } finally { m.done(); }
-});
-
-test('a design system with colour roles says its lead in its own word', () => {
-  const doc = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/colour-roles/wefthouse.tokens.json', import.meta.url), 'utf8')) as Record<string, any>;
-  doc.base.color.brand.indigo = { $value: '#1b2a6b', $description: 'Indigo' };
-  doc['colourway/indigo'].color.colourway.light.main.$value = '{color.brand.indigo}';
-  const m = mount(doc);
-  try {
-    assert.equal(m.$<HTMLElement>('[data-tk-example]')!.hidden, false);
-    assert.match(m.$('[data-tk-example]')!.textContent!, /^For example, Main is Indigo, #1b2a6b\.$/);
   } finally { m.done(); }
 });
 
@@ -233,7 +223,6 @@ test('an empty system shows one room card, and Shape, More tokens and both folds
     assert.ok(m.$('[data-tk-sec="more"]'));
     assert.ok(m.$('[data-tk-adv="ui"]'));
     assert.ok(m.$('[data-tk-adv="inspect"]'));
-    assert.equal(m.$<HTMLElement>('[data-tk-example]')!.hidden, true);
     assert.equal(m.$('[data-tk-radius-own]')!.textContent, 'Lolly default');
   } finally { m.done(); }
 });
