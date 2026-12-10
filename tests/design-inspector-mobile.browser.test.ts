@@ -254,7 +254,7 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     const barPadding = await page.locator('.design-compact-actions').evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
     assert.ok(bottomSpace + barPadding >= 24, 'the controls clear the safe area inside or below the bar');
     const inspector = (await page.locator('.design-phone-panel').boundingBox())!;
-    assert.ok(inspector.y + inspector.height <= actions.y + 1);
+    assert.equal(Math.round(inspector.y + inspector.height), 640, 'the inspector reaches the bottom safe area');
     // The phone panel folds to its peek from the bottom bar's own button.
     await page.getByRole('button', { name: 'Inspect', exact: true }).click();
     await page.waitForSelector('.design-phone-panel[data-snap="peek"]', { state: 'attached' });

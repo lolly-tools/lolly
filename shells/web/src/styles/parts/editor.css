@@ -2249,7 +2249,7 @@ button.fc-readout:empty { display: none; }
 .tool-layout:is([data-dpp-sheet="half"], [data-dpp-sheet="full"]) .tool-stage[data-design-layout="compact"] .fc-ctxbar,
 .tool-stage[data-design-layout="compact"].is-text-editing .fc-ctxbar,
 .tool-stage[data-design-layout="compact"]:has(.fc-insp.is-compact-sheet:not([hidden])) .fc-ctxbar,
-.tool-stage[data-design-layout="compact"]:has(.fc-nav:not(.is-collapsed)) .fc-ctxbar,
+.tool-stage[data-design-layout="compact"]:has(> .fc-nav:not(.is-collapsed)) .fc-ctxbar,
 .tool-stage[data-design-layout="compact"]:has(.tl-panel:not([hidden])) .fc-ctxbar {
   display: none;
 }

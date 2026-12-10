@@ -42,7 +42,7 @@ export function mountDesignPanels(opts: {
     if (want && !phone) {
       split.sync();
       phone = mountDesignPhonePanel({
-        layout: layoutEl!,
+        layout: layoutEl!, stage,
         navigatorEl: opts.navigator.el,
         onChange: ({ tab, open }) => onPhoneChange(tab, open),
         onBand: () => schedule(),
