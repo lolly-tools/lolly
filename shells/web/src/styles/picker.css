@@ -416,6 +416,11 @@
   font-size: var(--fs-xs);
   letter-spacing: 0.06em;
 }
+/* A font's card is two letters in the face itself (lib/font-thumb.ts). */
+.asset-picker-thumb-stub.font-thumb {
+  font-size: 2.5rem; line-height: 1; text-transform: none; letter-spacing: 0;
+  font-synthesis: none; color: var(--ui-color-text-default);
+}
 /* Looping Lottie thumbnail: the still poster (inline background-image) rests behind the
    on-screen-gated player's <svg>; a posterless user upload shows a centred ▶ until it mounts.
    Shares .asset-picker-thumb's 100px height/width/background. */
