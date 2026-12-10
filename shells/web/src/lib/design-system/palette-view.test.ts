@@ -137,3 +137,31 @@ test('a role tile is drawn only for a colour no swatch holds, and the paste door
 test('with colours of its own, the add area is shut until its button or an answer opens the area', () => {
   assert.match(CSS, /\[data-be-beat="2"\]\) \.be-addcolor:not\(\[data-open\], :has\(\.be-added:not\(\[hidden\]\)\)\) \{ display: none; \}/);
 });
+
+test('a group is a folder: a mosaic of its first colours, its name, its count and one menu', () => {
+  const own = [
+    swatch('color.custom.berry', 'Berry', '#a3195b', 'Campaign', 'custom'),
+    swatch('color.custom.moss', 'Moss', '#3f6b3a', 'Campaign', 'custom'),
+    swatch('color.custom.sand', 'Sand', '#e7d9b8', 'Colours', 'custom'),
+  ];
+  const doc = parse(paletteHtml(own, STARTER, { ...OPTS, groups: ['Campaign'], groupOrder: ['Campaign', 'Colours'] }));
+  const names = [...doc.querySelectorAll('[data-be-sortable]')].map(g => g.getAttribute('data-be-group'));
+  assert.deepEqual(names, ['Campaign', 'Colours'], 'groups follow the saved group order');
+  const campaign = doc.querySelector('[data-be-group="Campaign"]')!;
+  assert.equal(campaign.hasAttribute('data-be-own'), true, 'a group a person made can be renamed and ungrouped');
+  assert.equal(campaign.hasAttribute('data-be-drop'), true, 'a group takes a carried swatch');
+  assert.equal(campaign.querySelectorAll('.be-pal-folder > *').length, 2, 'the folder shows the group\'s colours');
+  assert.equal(campaign.querySelector('[data-be-group-name]')?.textContent, 'Campaign');
+  assert.equal(campaign.querySelector('.be-pal-group-n')?.textContent, '2');
+  assert.equal(campaign.querySelectorAll('[data-be-group-menu]').length, 1);
+  assert.equal(doc.querySelector('[data-be-group="Colours"]')!.hasAttribute('data-be-own'), false);
+});
+
+test('the palette opens with the shared room head: title, count and actions on one row', () => {
+  const doc = parse(paletteHtml(NEUTRALS, STARTER, OPTS));
+  const head = doc.querySelector('header.room-head.be-pal-top');
+  assert.ok(head, 'the palette uses the room head');
+  assert.equal(head.querySelector('h2.room-title')?.textContent, 'Colours');
+  assert.ok(head.querySelector('.room-count.be-pal-count'));
+  assert.ok(head.querySelector('.room-actions [data-be-add="custom"]'), 'Add swatch sits in the head');
+});

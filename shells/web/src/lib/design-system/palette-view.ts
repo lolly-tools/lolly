@@ -6,12 +6,15 @@ import { icon } from '../icons.ts';
 import { orderPalette } from './palette-order.ts';
 import { swatchTile } from '../swatches.ts';
 import { colorIdentity } from './ownership.ts';
-import { groupName, paletteGroups, addPaletteGroup, changePaletteGroup } from './palette-groups.ts';
+import { roomHead } from './room-head.ts';
+import { groupName, orderGroups, addPaletteGroup, paletteGroups } from './palette-groups.ts';
 
 export interface PaletteViewOptions {
   order?: string[];
   roles: ReadonlyMap<string, string>;
   groups: string[];
+  /** The stored order of the headings; one the list does not name follows the rest. */
+  groupOrder?: string[];
   hidden: number;
   starterGroup: string | null;
   /** The design system's own colour roles, in the brand's order, as they look in this
@@ -54,15 +57,17 @@ export function paletteHtml(swatches: BrandSwatch[], starter: Set<string>, opts:
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name)!.push(s);
   }
-  const cards = (items: BrandSwatch[]): string => orderPalette(items, opts.order ?? []).map(s => paletteCard(s, swatches.indexOf(s), opts.roles.get(s.key))).join('');
+  const ordered = (items: BrandSwatch[]): BrandSwatch[] => orderPalette(items, opts.order ?? []);
+  const cards = (items: BrandSwatch[]): string => ordered(items).map(s => paletteCard(s, swatches.indexOf(s), opts.roles.get(s.key))).join('');
   const action = (attr: string, name: string, label: string): string => `<button type="button" class="be-pal-group-all" ${attr}="${esc(name)}">${esc(label)}</button>`;
-  const body = [...groups].map(([name, items]) => `<details class="be-pal-group" data-be-group="${esc(name)}" open>
-    <summary class="be-pal-group-head"><span class="be-pal-group-label">${esc(name)}<span class="be-pal-group-n">${items.length}</span></span>
-      ${items.length ? action('data-be-pal-all', name, t('Select')) : ''}
-      ${opts.groups.includes(name) ? action('data-be-group-rename', name, t('Rename')) + action('data-be-group-remove', name, t('Ungroup')) : ''}
-      <button type="button" class="be-add be-add--sm" data-be-add="custom" data-be-add-group="${esc(name)}" aria-label="${esc(tRaw('Add swatch to {group}', { group: name }))}">+</button>
+  // A folded group is a folder tile: its first few colours and how many it holds.
+  const folder = (items: BrandSwatch[]): string => `<span class="be-pal-folder" aria-hidden="true">${ordered(items).slice(0, 4).map(s => `<i style="background:${esc(s.hex || 'transparent')}"></i>`).join('')}</span>`;
+  const label = (name: string, shown: string, n: number): string => `<span class="be-pal-group-label"><span class="be-pal-group-name" data-be-group-name="${esc(name)}">${esc(shown)}</span><span class="be-pal-group-n">${n}</span></span>`;
+  const body = orderGroups([...groups], ([name]) => name, opts.groupOrder ?? []).map(([name, items]) => `<details class="be-pal-group" data-be-group="${esc(name)}" data-be-drop data-be-sortable${opts.groups.includes(name) ? ' data-be-own' : ''} open>
+    <summary class="be-pal-group-head">${folder(items)}${label(name, name, items.length)}
+      <span class="be-pal-group-tools">${items.length ? action('data-be-pal-all', name, t('Select')) : ''}<button type="button" class="be-pal-tool" data-be-add="custom" data-be-add-group="${esc(name)}" aria-label="${esc(tRaw('Add swatch to {group}', { group: name }))}" title="${esc(tRaw('Add swatch to {group}', { group: name }))}">${icon('plus', { size: 16 })}</button><button type="button" class="be-pal-tool" data-be-group-menu="${esc(name)}" aria-haspopup="menu" aria-label="${esc(tRaw('More for {group}', { group: name }))}" title="${esc(tRaw('More for {group}', { group: name }))}">${icon('menu', { size: 16 })}</button></span>
     </summary>
-    ${items.length ? `<div class="be-pal-grid">${cards(items)}</div>` : `<button type="button" class="be-pal-empty" data-be-add="custom" data-be-add-group="${esc(name)}">${t('+ Add a swatch')}</button>`}
+    ${items.length ? `<div class="be-pal-grid">${cards(items)}</div>` : `<button type="button" class="be-pal-empty" data-be-add="custom" data-be-add-group="${esc(name)}">${t('Drop colours here or add one')}</button>`}
   </details>`).join('');
   const count = chosen.length ? tRaw(chosen.length === 1 ? '{n} colour' : '{n} colours', { n: chosen.length }) : inherited.length ? tRaw('{n} starter colours', { n: inherited.length }) : t('No colours yet');
   // A role whose colour is already a swatch here would show that colour twice, so only
@@ -71,16 +76,14 @@ export function paletteHtml(swatches: BrandSwatch[], starter: Set<string>, opts:
   const tiles = (opts.roleTiles ?? []).filter(tile => !held.has(tile.hex.toLowerCase()));
   const roleTiles = tiles.length
     ? `<details class="be-pal-group" data-be-group="Colour roles" open>
-        <summary class="be-pal-group-head"><span class="be-pal-group-label">${t('Colour roles')}<span class="be-pal-group-n">${tiles.length}</span></span></summary>
+        <summary class="be-pal-group-head"><span class="be-pal-folder" aria-hidden="true">${tiles.slice(0, 4).map(tile => `<i style="background:${esc(tile.hex || 'transparent')}"></i>`).join('')}</span>${label('Colour roles', t('Colour roles'), tiles.length)}</summary>
         <div class="be-pal-grid be-pal-grid--roles">${tiles.map(roleTileCard).join('')}</div>
       </details>` : '';
   // Once the system has colours the paste and image field waits behind this button.
   const paste = chosen.length ? `<button type="button" class="be-add" data-be-paste aria-expanded="false" aria-label="${esc(t('Paste colours or use an image'))}" title="${esc(t('Paste colours or use an image'))}">${icon('image')}</button>` : '';
-  return `<div class="be-pal-top"><span class="be-pal-count">${count}</span><div class="be-pal-topbtns">
-      <button type="button" class="be-add" data-be-add="custom">${t('+ Add swatch')}</button>
+  return `${roomHead({ title: t('Colours'), count, countClass: 'be-pal-count', className: 'be-pal-top', actions: `<button type="button" class="be-add" data-be-add="custom">${t('+ Add swatch')}</button>
       <button type="button" class="be-add" data-be-addgroup>${t('+ Add group')}</button>
-      ${paste}
-    </div></div><div data-be-group-form></div>${body}${roleTiles}
+      ${paste}` })}<div data-be-group-form></div><div class="be-pal-groups">${body}${roleTiles}
     ${/* The starter neutrals (plan 346 change 18). While nothing of the person's
           own exists they are the whole palette, so the group opens and shows
           them: folded, its count sat over an empty space and read as a group
@@ -89,9 +92,9 @@ export function paletteHtml(swatches: BrandSwatch[], starter: Set<string>, opts:
           are colours of the person's own the group folds by default, and the
           room keeps whatever fold the person chose (ramps.ts repaintPalette). */''}
     ${inherited.length ? `<details class="be-pal-group be-pal-group--starter" data-be-group="Starter colours"${opts.starterGroup || !chosen.length ? ' open' : ''}>
-      <summary class="be-pal-group-head"><span class="be-pal-group-label">${t('Starter colours')}<span class="be-pal-group-n">${inherited.length}</span></span>
-        ${action('data-be-pal-all', 'Starter colours', t('Select'))}<button type="button" class="be-pal-group-all" data-be-hide-starter>${t('Hide all')}</button>
-      </summary><p class="be-pal-group-note">${t('These neutrals came with the starter, so the previews have something to show until colours are added above.')}</p><div class="be-pal-grid">${cards(inherited)}</div></details>` : ''}
+      <summary class="be-pal-group-head">${folder(inherited)}${label('Starter colours', t('Starter colours'), inherited.length)}
+        <span class="be-pal-group-tools">${action('data-be-pal-all', 'Starter colours', t('Select'))}<button type="button" class="be-pal-group-all" data-be-hide-starter>${t('Hide all')}</button></span>
+      </summary><p class="be-pal-group-note">${t('These neutrals came with the starter, so the previews have something to show until colours are added above.')}</p><div class="be-pal-grid">${cards(inherited)}</div></details>` : ''}</div>
     ${opts.hidden ? `<button type="button" class="be-pal-restore" data-be-restore>${tRaw('Restore hidden colours ({n})', { n: opts.hidden })}</button>` : ''}`;
 }
 
@@ -108,15 +111,15 @@ interface GroupControls {
 /** Inline group creation and direct swatch moves share the same document surgery. */
 export function mountPaletteGroupControls(palette: HTMLElement | null, editor: HTMLElement | null, ctx: GroupControls): { renderEditorGroup(swatch: BrandSwatch): void } {
   const focusAdd = (): void => { palette?.querySelector<HTMLElement>('[data-be-addgroup]')?.focus(); };
-  const showForm = (rename?: string, movePath?: string[]): void => {
+  const showForm = (movePath?: string[]): void => {
     const mount = palette?.querySelector<HTMLElement>('[data-be-group-form]');
     if (!mount) return;
     const form = document.createElement('form'); form.className = 'be-group-form';
     const input = document.createElement('input');
     input.className = 'field-input'; input.maxLength = 60;
-    input.placeholder = t('Group name'); input.setAttribute('aria-label', t('Group name')); input.value = rename ?? '';
+    input.placeholder = t('Group name'); input.setAttribute('aria-label', t('Group name'));
     const save = document.createElement('button');
-    save.type = 'submit'; save.className = 'be-btn'; save.textContent = rename ? t('Rename') : t('Create group');
+    save.type = 'submit'; save.className = 'be-btn'; save.textContent = t('Create group');
     const cancel = document.createElement('button');
     cancel.type = 'button'; cancel.className = 'be-btn'; cancel.textContent = t('Cancel');
     const dismiss = (): void => { mount.replaceChildren(); focusAdd(); };
@@ -125,30 +128,22 @@ export function mountPaletteGroupControls(palette: HTMLElement | null, editor: H
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (!groupName(input.value)) { input.focus(); return; }
-      ctx.before(rename ? t('Rename group') : t('Create group'));
-      if (rename) changePaletteGroup(ctx.doc(), rename, input.value);
-      else {
-        const name = addPaletteGroup(ctx.doc(), input.value);
-        if (name && movePath) setSwatchGroup(ctx.doc(), movePath, name);
-      }
+      ctx.before(t('Create group'));
+      const name = addPaletteGroup(ctx.doc(), input.value);
+      if (name && movePath) setSwatchGroup(ctx.doc(), movePath, name);
       ctx.commit(); focusAdd();
     });
     form.append(input, save, cancel); mount.replaceChildren(form); input.focus(); input.select();
   };
   palette?.addEventListener('click', e => {
-    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-be-addgroup], [data-be-group-rename], [data-be-group-remove]');
-    if (!target) return;
+    if (!(e.target as HTMLElement).closest<HTMLElement>('[data-be-addgroup]')) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (target.hasAttribute('data-be-addgroup')) showForm();
-    else if (target.dataset.beGroupRename) showForm(target.dataset.beGroupRename);
-    else if (target.dataset.beGroupRemove) {
-      ctx.before(t('Ungroup colours')); changePaletteGroup(ctx.doc(), target.dataset.beGroupRemove, null); ctx.commit(); focusAdd();
-    }
+    showForm();
   });
   editor?.querySelector('[data-be-editor-group]')?.addEventListener('change', e => {
     const cur = ctx.current(); if (!cur) return;
     const value = (e.target as HTMLSelectElement).value;
-    if (!value) { ctx.close(); showForm(undefined, cur.path); return; }
+    if (!value) { ctx.close(); showForm(cur.path); return; }
     ctx.before(t('Move swatch'));
     addPaletteGroup(ctx.doc(), value); setSwatchGroup(ctx.doc(), cur.path, value);
     ctx.close(); ctx.commit(); ctx.open(cur.path);

@@ -187,11 +187,8 @@ export interface BrandEditorCtx {
   palFocusKey: string | null;
   openBulkPanel: string | null;
   DRAG_SLOP: number;
-  LONG_PRESS_MS: number;
   lastPointerType: string;
   swallowTileClick: boolean;
-  longPressTimer: ReturnType<typeof setTimeout> | undefined;
-  longPressFrom: { x: number; y: number } | null;
   marqueeEl: HTMLElement | null;
   marqueeFrom: { x: number; y: number } | null;
   marqueeBase: string[];

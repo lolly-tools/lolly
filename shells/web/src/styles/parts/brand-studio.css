@@ -296,7 +296,8 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
 
 /* Palette: grouped shape-only swatch tiles - name + hex live in title/aria
    (and in the editor popover a click opens), never on the tile itself. */
-.be-pal-top { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .9rem; }
+.be-pal-top { display: flex; align-items: center; justify-content: flex-start; gap: .8rem; margin-bottom: .9rem; }
+.be-pal-top > .room-actions { margin-inline-start: auto; }
 .be-pal-count { font-size: calc(.74rem * var(--a11y-fs)); color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
 /* Each group is a <details open>; the summary row is the group's header. */
 .be-pal-group + .be-pal-group { margin-top: 1.5rem; }
@@ -2723,5 +2724,75 @@ html[data-a11y-motion="reduce"] .be-ramp-curve { transition: none; }
 .be-journal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .be-journal-actions .be-btn { min-height: 44px; }
 .be-journal-hint { margin: 0; font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
+}
+
+/* ── The palette as folders and files ─────────────────────────────────────────
+   Groups sit in one wrapping row. An open group takes the full width; a folded
+   one is a folder tile the width of a few swatches, so several folded groups
+   stand side by side like folders in a file browser. */
+.be-pal-groups { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-6) var(--sp-4); }
+.be-pal-groups > .be-pal-group { flex: 1 1 100%; min-width: 0; margin: 0; }
+.be-pal-group-head { gap: var(--sp-3); margin-bottom: var(--sp-3); border-radius: var(--radius-sm); }
+.be-pal-group-head::after { margin-inline: var(--sp-2) 3px; }
+.be-pal-group-label { display: flex; align-items: baseline; gap: var(--sp-3); margin-inline-end: auto; font-size: var(--fs-lg); }
+.be-pal-group-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.be-pal-group-n { margin: 0; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.be-pal-group-tools { display: flex; align-items: center; gap: var(--sp-1); }
+/* One size for every control in a group's head: a 32px mark inside a 44px target. */
+.be-pal-tool {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0;
+  border: 0; background: none; color: hsl(var(--muted-foreground)); cursor: pointer;
+}
+.be-pal-tool > svg { box-sizing: content-box; padding: 8px; border-radius: var(--radius-sm); }
+.be-pal-tool:hover > svg, .be-pal-tool[aria-expanded="true"] > svg { background: hsl(var(--foreground) / .08); color: hsl(var(--foreground)); }
+.be-pal-tool:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -6px; border-radius: var(--radius-sm); }
+.be-pal-group-all { padding-inline: var(--sp-3); }
+.be-pal-group-rename { flex: 1 1 8rem; min-width: 0; max-width: 20rem; min-height: 36px; margin-inline-end: auto; padding-inline: var(--sp-3); border: 0; border-radius: var(--radius-sm); background: hsl(var(--foreground) / .06); font: inherit; font-size: var(--fs-lg); font-weight: 600; color: hsl(var(--foreground)); }
+.be-pal-group-rename:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
+
+/* The folder mark: the group's first colours. It shows on a folded group and
+   travels with a heading that is being carried. */
+.be-pal-folder {
+  display: none; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 3px;
+  aspect-ratio: 1.12; padding: 6px; border-radius: var(--radius-sm);
+  background: hsl(var(--muted) / .7);
+}
+.be-pal-folder > i { border-radius: calc(var(--radius-sm) * .6); min-height: 0; }
+.be-pal-folder:empty::before { content: ''; }
+.launcher-drag-ghost > .be-pal-folder { display: grid; min-height: 0; aspect-ratio: auto; }
+.be-pal-ghost-chip { display: block; min-height: 0; border-radius: var(--radius-sm); outline: 1px solid hsl(var(--foreground) / .08); outline-offset: -1px; }
+
+.be-pal-groups > .be-pal-group:not([open]) { flex: 0 0 auto; width: clamp(104px, 30%, 148px); }
+.be-pal-group:not([open]) > .be-pal-group-head {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin: 0; min-height: 0;
+}
+.be-pal-group:not([open]) > .be-pal-group-head::after { display: none; }
+.be-pal-group:not([open]) .be-pal-folder { display: grid; }
+.be-pal-group:not([open]) .be-pal-group-tools { display: none; }
+.be-pal-group:not([open]) .be-pal-group-label { margin: 0; font-size: var(--fs-xs); justify-content: space-between; }
+.be-pal-group:not([open]) > .be-pal-group-head:hover .be-pal-folder { background: hsl(var(--muted)); }
+
+/* An empty group asks for a drop: dashed, as every drop area is. */
+.be-pal-empty { border: 1.5px dashed hsl(var(--foreground) / .22) !important; background: none; }
+
+/* A swatch is a card to pick up. */
+.be-pal-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.be-pal-card .be-swatch { cursor: grab; }
+.be-pal.is-pal-dragging, .be-pal.is-pal-dragging * { cursor: grabbing !important; }
+.be-pal.is-pal-dragging { -webkit-user-select: none; user-select: none; }
+.be-pal-card.is-pal-drag-source { opacity: .32; }
+.be-pal-card.is-pal-drag-carried { display: none; }
+.be-pal-group.is-pal-drag-source { opacity: .4; }
+.be-pal-card.is-pal-drop-onto .be-swatch { outline: 3px solid hsl(var(--primary)); outline-offset: 3px; transform: scale(1.04); transition: transform var(--dur-1); }
+.be-pal-group.is-pal-drop-group > .be-pal-group-head,
+.be-pal-group.is-pal-drop-group > .be-pal-empty { background: hsl(var(--primary) / .12); outline: 2px solid hsl(var(--primary) / .5); outline-offset: 2px; }
+.be-pal-group.is-pal-drop-group:not([open]) .be-pal-folder { background: hsl(var(--primary) / .18); }
+@media (prefers-reduced-motion: reduce) { .be-pal-card.is-pal-drop-onto .be-swatch { transform: none; transition: none; } }
+html[data-a11y-motion="reduce"] .be-pal-card.is-pal-drop-onto .be-swatch { transform: none; transition: none; }
+@media (max-width: 600px) {
+  .be-pal-group-head { flex-wrap: nowrap; }
+  .be-pal-group-label { flex: 1 1 auto; padding-inline-end: 0; }
+  .be-pal-group-head::after { position: static; }
+  .be-pal-groups > .be-pal-group:not([open]) { width: calc((100% - var(--sp-4) * 2) / 3); }
 }
 }
