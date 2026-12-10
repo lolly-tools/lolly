@@ -121,6 +121,8 @@
     "./pptx-deck": "./src/pptx-deck.ts",
     "./design-pptx": "./src/design-pptx.ts",
     "./lolly-file": "./src/lolly-file.ts",
+    "./tool-check": "./src/tool-check.ts",
+    "./tool-source-checks": "./src/tool-source-checks.ts",
     "./rebrand-project-store": "./src/rebrand-project-store.ts",
     "./rebrand-run-manifest": "./src/rebrand-run-manifest.ts",
     "./inspect": "./src/inspect.ts",

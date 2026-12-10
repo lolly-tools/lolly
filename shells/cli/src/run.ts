@@ -77,7 +77,14 @@ import { themeRuns, themedOutputPath, themeFlags, runAllThemes } from './themes.
  * (scripts/tool-isolation.ts) once a tool renders identically both ways.
  */
 let nodeHookExecutor: ReturnType<typeof createNodeHookExecutor> | null = null;
+/** Set for a run of a tool from outside the catalog: its hooks get the strict, fail-closed thread. */
+let sideloadedRun = false;
+let strictHookExecutor: ReturnType<typeof createNodeHookExecutor> | null = null;
 function hookExecutorOpts(): { hookExecutor?: ReturnType<typeof createNodeHookExecutor> } | undefined {
+  if (sideloadedRun) {
+    strictHookExecutor ??= createNodeHookExecutor({ strict: true });
+    return { hookExecutor: strictHookExecutor };
+  }
   if (process.env.LOLLY_HOOK_WORKER !== '1') return undefined;
   nodeHookExecutor ??= createNodeHookExecutor();
   return { hookExecutor: nodeHookExecutor };
@@ -133,6 +140,10 @@ interface RunToolCliArgs {
    *  `validate --rebuild` overrides it so a `.lolly` that carries its own tool renders
    *  against THAT copy rather than whatever this checkout happens to hold. */
   fetchFile?: (path: string) => Promise<string>;
+  /** The tool's files came from outside the catalog (a folder someone wrote, a `.lolly`
+   *  that carries a tool). It loads as `sideloaded-consented` and its hooks run in the
+   *  strict thread, never in this process's realm. Needs `fetchFile`. */
+  sideloaded?: boolean;
   /** false: a transform whose hook asks for the browser tier fails with that error
    *  instead of launching one. `lolly smoke` passes it, since smoke never starts a
    *  browser and reports such a tool as skipped. Defaults to true. */
@@ -488,7 +499,7 @@ export function parseDraftMarkFlag(value: string | undefined): boolean | undefin
   throw usageError(`--draft-mark takes on or off (got ${JSON.stringify(value)}).`, 'BAD_INPUT');
 }
 
-async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
+async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputValues, cliFlags = {}, params, repeated = {}, outputPath, format, share, verify, htmlFallback, text, rejectUnknown = false, toleratedUnknown, linkParams, fetchFile: fetchFileOverride, sideloaded = false, browserTier = true, files = [], intentRecord = null }: RunToolCliArgs, capture?: (value: { bytes: Uint8Array; contract: import('@lolly/engine').ProductionSpec; report: import('@lolly/engine').ProductionReport }) => void): Promise<void> {
   if ((params.fields !== undefined || Object.keys(params).some(key => key.startsWith('field.'))) && (toolId !== 'design' || params.document === undefined))
     throw usageError('--fields and --field.<id> require run design --document=<design.json|->.', 'UNSUPPORTED_FLAG');
   const productionPath = params.production, productionReference = params['production-reference'], productionReport = params['production-report'];
@@ -527,7 +538,9 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   // different transport, so this is the same `lang` reserved param, read
   // directly rather than through parseUrlState (which treats it as reserved
   // and never surfaces it in `values`).
-  const tool = await loadToolOrThrow(toolId, fetchFile, { lang: normalizeLang(params.lang) ?? undefined });
+  if (sideloaded && !fetchFileOverride) throw new Error('A sideloaded run needs its own tool files.');
+  sideloadedRun = sideloaded;
+  const tool = await loadToolOrThrow(toolId, fetchFile, { lang: normalizeLang(params.lang) ?? undefined, ...(sideloaded ? { trustClass: 'sideloaded-consented' as const } : {}) });
   if (requestedSize && tool.manifest.id !== 'design') {
     const { sizeFrame } = await import('./size-sets.ts');
     sizeFrame(tool.manifest, {}, requestedSize, format ?? tool.manifest.render.formats[0]!);
@@ -2742,7 +2755,7 @@ export async function readToolFile(path: string): Promise<string> {
 // --keep-going, and still print its summary, while the single-run path's top-level
 // catch prints the same message and exits 1 as before. The substituted message hides
 // the internal absolute path + errno the raw readFile ENOENT would leak.
-export async function loadToolOrThrow(toolId: string, fetchFile: (path: string) => Promise<string>, opts: { lang?: Lang } = {}) {
+export async function loadToolOrThrow(toolId: string, fetchFile: (path: string) => Promise<string>, opts: { lang?: Lang; trustClass?: import('../../../engine/src/loader.ts').ToolTrustClass } = {}) {
   try {
     return await loadTool(toolId, fetchFile, opts);
   } catch (e) {

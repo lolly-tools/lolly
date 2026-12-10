@@ -524,7 +524,12 @@ async function runTransformLane(
  * refuses it). Same primitives as run.ts - jsdom + the CLI bridge + brand vars +
  * hydrate + export - ending in the same assertRenderOk, so a hook failure is still ✗.
  */
-async function renderHtmlHeadless(toolId: string, outputPath: string, seed: Record<string, string> = {}): Promise<void> {
+export async function renderHtmlHeadless(
+  toolId: string,
+  outputPath: string,
+  seed: Record<string, string> = {},
+  loose: { fetchFile?: (path: string) => Promise<string>; sideloaded?: boolean; values?: Record<string, unknown> } = {},
+): Promise<void> {
   const jsdom = await import('jsdom');
   const { quietVirtualConsole } = await import('./run.ts');
   const dom = new jsdom.JSDOM('<!DOCTYPE html><html><body><div id="canvas"></div></body></html>', {
@@ -534,14 +539,18 @@ async function renderHtmlHeadless(toolId: string, outputPath: string, seed: Reco
   globalThis.document = dom.window.document;
   globalThis.Element = dom.window.Element;
 
-  const fetchFile = readToolText;
-  const tool = await loadTool(toolId, fetchFile);
+  const fetchFile = loose.fetchFile ?? readToolText;
+  // A tool from outside the catalog loads as sideloaded and its hooks run in the strict thread.
+  const tool = await loadTool(toolId, fetchFile, loose.sideloaded ? { trustClass: 'sideloaded-consented' } : {});
   const { createCliBridge, applyBrandVars } = await import('./bridge.ts');
   // Same per-tool host.net gate as run.ts - a network-capable tool's onInit fetch
   // must pass/fail here exactly as it would on a real CLI render.
   const host = await createCliBridge({ dom, profile: {}, networkAllowlist: tool.manifest.network?.allowlist });
   const { values } = parseUrlState(new URLSearchParams(seed), tool.manifest);
-  const runtime = await createRuntime(tool, host, values);
+  const executor = loose.sideloaded
+    ? { hookExecutor: (await import('@lolly-tools/node-shell/hook-worker')).createNodeHookExecutor({ strict: true }) }
+    : {};
+  const runtime = await createRuntime(tool, host, { ...(loose.values ?? {}), ...values } as typeof values, executor);
 
   const canvas = dom.window.document.getElementById('canvas')!;
   await applyBrandVars(canvas, host);
@@ -563,7 +572,7 @@ async function renderHtmlHeadless(toolId: string, outputPath: string, seed: Reco
 }
 
 /** Swap stdout/stderr writes for a buffer during one render (restore is idempotent). */
-function captureStdio(): { text(): string; restore(): void } {
+export function captureStdio(): { text(): string; restore(): void } {
   const origErr = process.stderr.write.bind(process.stderr);
   const origOut = process.stdout.write.bind(process.stdout);
   let buf = '';
