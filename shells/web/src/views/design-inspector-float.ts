@@ -32,8 +32,8 @@ interface SavedState {
 }
 
 export interface DesignInspectorFloatOptions {
+  stage: HTMLElement;
   inspector: DesignInspectorHandle;
-  head: HTMLElement;
   isMobile?(): boolean;
   /** The window is in the phone layout, where Design's phone panel takes the column
    *  (enterPhone) on the panels' next sync, so a resize leaves the column alone. */
@@ -77,8 +77,10 @@ function load(): SavedState {
 export function wireDesignInspectorFloat(
   opts: DesignInspectorFloatOptions
 ): DesignInspectorFloatHandle {
-  const { inspector, head } = opts;
+  const { inspector } = opts;
   const panel = inspector.el;
+  const head = panel.querySelector<HTMLElement>('.fc-insp-headbar')!;
+  panel.dataset.stageGestures = 'own';
   const isMobile = opts.isMobile ?? compactDesignViewport;
   const phoneLayout = opts.phoneLayout ?? phoneDesignPanel;
   const saved = load();
@@ -163,7 +165,7 @@ export function wireDesignInspectorFloat(
     panel.style.left = `${viewport?.offsetLeft ?? 0}px`;
     panel.style.top = `${(viewport?.offsetTop ?? 0) + height - actionsHeight - wanted}px`;
     panel.style.width = `${viewport?.width ?? vw()}px`;
-    panel.style.height = `${Math.round(wanted)}px`;
+    panel.style.height = `${Math.round(wanted + actionsHeight)}px`;
     opts.onSheetHeight?.(Math.round(wanted));
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && panel.contains(focused)) focused.scrollIntoView?.({ block: 'nearest' });
@@ -227,7 +229,7 @@ export function wireDesignInspectorFloat(
     if (!destroyed && !action && isMobile() && open) {
       sheet = true; panel.classList.add('is-compact-sheet');
       panel.classList.remove('is-floating');
-      document.body.append(panel); sizeSheet(); inspector.setOpen(true); return;
+      opts.stage.append(panel); sizeSheet(); inspector.setOpen(true); return;
     }
     panel.remove();
     notify(false, action === 'close' && reason === 'user' ? 'user' : 'host');
@@ -298,7 +300,7 @@ export function wireDesignInspectorFloat(
       sheetInvoker = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       sheet = true;
       panel.classList.add('is-compact-sheet');
-      document.body.append(panel);
+      opts.stage.append(panel);
       sizeSheet();
       notify(true, reason);
       return true;

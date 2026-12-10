@@ -381,6 +381,12 @@
   min-width: 0;
   min-height: 0;
 }
+/* Only the scroll content reserves the tabs. Rows travel behind the glass
+   and the final control can scroll fully into view above it. */
+:is(.design-phone-panel, .fc-insp.is-compact-sheet) :is(.fc-insp-scroll, .fc-nav-body) {
+  padding-bottom: calc(var(--sp-4) + var(--design-bar-h, var(--design-actions-h)));
+  scroll-padding-bottom: var(--design-bar-h, var(--design-actions-h));
+}
 .fc-insp.is-compact-sheet :is([data-act-col="dock"], .panel-grip) { display: none; }
 .fc-insp.is-compact-sheet .fc-insp-headbar { cursor: default; }
 
@@ -451,8 +457,8 @@
   padding: 5px max(10px, var(--safe-right)) calc(5px + var(--safe-bottom, 0px)) max(10px, var(--safe-left));
   background: var(--ui-color-surface-raised); border: 0;
 }
-/* The sheets scroll above the tabs. Paint the rest of their surface in the
-   stage, below the tab buttons (including the native iOS bar). */
+/* Add, More and the landscape navigator stop above the controls. Carry their
+   surface under the web or native tab bar. The inspector scrolls behind it. */
 .tool-stage[data-design-layout="compact"]::before {
   content: "";
   position: absolute;
@@ -465,7 +471,7 @@
   opacity: 0;
   transition: opacity var(--ui-motion-navigation) var(--ui-motion-standard);
 }
-:is(body:has(> .fc-popover--bottom-sheet), .tool-layout:has(.design-compact-actions:not([hidden]) [aria-pressed="true"]))
+:is(body:has(> .fc-popover--bottom-sheet), .tool-layout:has(.tool-stage > .fc-nav:not(.is-collapsed):not([hidden])))
   .tool-stage[data-design-layout="compact"]::before { opacity: 1; }
 :is(.design-rules-active, .tool-view.is-chrome-hidden) .tool-stage[data-design-layout="compact"]::before,
 .tool-stage[data-design-layout="compact"]:has(.collab-comments-panel:not([hidden]))::before { display: none; }
@@ -489,14 +495,14 @@
 .design-compact-actions button.design-text-done { flex-direction: row; gap: 6px; font-size: var(--ui-type-body); }
 .design-compact-actions button[hidden] { display: none; }
 .tool-stage[data-design-layout="compact"] :is(.fc-toolbar-dock, .fc-nav-rail-slot, .fc-nav-grip) { display: none !important; }
-.tool-stage[data-design-layout="compact"] .fc-nav {
+.tool-stage[data-design-layout="compact"] > .fc-nav {
   top: auto; bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); left: 0; right: 0;
   width: 100% !important; height: var(--design-nav-height); z-index: 80;
   background: var(--ui-color-surface-raised);
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
   box-shadow: none;
 }
-.tool-stage[data-design-layout="compact"] .fc-nav.is-collapsed { display: none; }
+.tool-stage[data-design-layout="compact"] > .fc-nav.is-collapsed { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] .tl-panel { bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); }
 .tool-stage[data-design-layout="compact"].is-text-editing .design-compact-actions button:not(.design-text-done) { display: none; }
 
@@ -649,7 +655,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
 }
 
 /* ── Design's inputs on a phone (views/design-phone-panel.ts) ─────────────────────
-   A bottom-anchored sheet rising from above `.design-compact-actions`, holding the
+   A bottom-anchored sheet rising behind `.design-compact-actions`, holding the
    inspector and the layers list as two tabs. Uses dedicated `--dpp-*` hooks so the
    top-anchored `.tool-layout[data-sheet]` rules in parts/tool.css never collide. At
    `peek` the sheet collapses to 0px with no duplicate tab bar over the canvas. */
@@ -660,9 +666,9 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     --dpp-grip-in: 16px;
     --dpp-grip-out: 8px;
     --dpp-head-foot: 6px;
-    --dpp-room: calc(100dvh - var(--vv-bottom, 0px) - var(--design-topbar-h, 58px) - var(--safe-top, 0px) - var(--design-bar-h) - var(--dpp-grip-out));
-    --dpp-half: min(50dvh, var(--dpp-room));
-    --dpp-full: min(86dvh, var(--dpp-room));
+    --dpp-room: calc(100dvh - var(--vv-bottom, 0px) - var(--design-topbar-h, 58px) - var(--safe-top, 0px) - var(--dpp-grip-out));
+    --dpp-half: min(calc(50dvh + var(--design-bar-h)), var(--dpp-room));
+    --dpp-full: min(calc(86dvh + var(--design-bar-h)), var(--dpp-room));
     --dpp-sheet-h: 0px;
   }
   .tool-layout.is-editor[data-dpp-sheet="peek"] { --dpp-sheet-h: 0px; }
@@ -670,7 +676,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   .tool-layout.is-editor[data-dpp-sheet="full"] { --dpp-sheet-h: var(--dpp-full); }
   .design-phone-panel {
     position: fixed;
-    bottom: calc(var(--design-bar-h) + var(--vv-bottom, 0px));
+    bottom: var(--vv-bottom, 0px);
     left: var(--vv-left, 0px);
     width: 100%;
     padding-left: var(--safe-left);
@@ -679,7 +685,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    z-index: var(--z-overlay);
+    z-index: 80;
     background: var(--ui-color-surface-raised);
     color: var(--ui-color-text-default);
     border: 0;
@@ -688,17 +694,17 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     overflow: hidden;
     transition: height var(--ui-motion-navigation) var(--ui-motion-standard);
   }
-  .tool-layout.is-editor[data-dpp-sheet="peek"]:not(.is-dpp-sheet-dragging) > .design-phone-panel {
+  .tool-layout.is-editor[data-dpp-sheet="peek"]:not(.is-dpp-sheet-dragging) .design-phone-panel {
     border-width: 0;
     box-shadow: none;
     pointer-events: none;
   }
-  .tool-layout.is-dpp-sheet-dragging > .design-phone-panel { transition: none; }
+  .tool-layout.is-dpp-sheet-dragging .design-phone-panel { transition: none; }
   .dpp-sheet-grip {
     position: fixed;
     left: var(--vv-left, 0px);
     width: 100%;
-    bottom: calc(var(--dpp-sheet-h) + var(--design-bar-h) + var(--vv-bottom, 0px) - var(--dpp-grip-in));
+    bottom: calc(var(--dpp-sheet-h) + var(--vv-bottom, 0px) - var(--dpp-grip-in));
     height: calc(var(--dpp-grip-in) + var(--dpp-grip-out));
     display: flex;
     align-items: flex-end;
@@ -799,7 +805,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     width: auto !important;
     height: auto;
     min-height: 0;
-    padding: var(--sp-2) var(--sp-3) var(--sp-4);
+    padding: var(--sp-2) var(--sp-3) 0;
     background: transparent;
     box-shadow: none;
     border: 0;
@@ -835,7 +841,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     top: 0;
     left: 0;
     width: 0;
-    height: var(--dpp-half);
+    height: max(0px, calc(var(--dpp-half) - var(--design-bar-h)));
     visibility: hidden;
     pointer-events: none;
   }
