@@ -38,6 +38,9 @@
 .asset-font-content { overflow:auto; padding:var(--sp-4) var(--sp-5) calc(var(--sp-4) + 52px); flex:1; min-height:0; border-top:1px solid var(--ui-color-border-default); }
 .asset-font-content.is-characters { overflow:hidden; padding:0; display:flex; }
 .asset-font-sample { display:block; width:100%; min-height:min(52vh, 26rem); resize:vertical; font-synthesis:none; line-height:1.25; overflow-wrap:anywhere; padding:0; border:0; background:none; color:inherit; outline:none; }
+/* The light and dark grounds the preview's background button offers: the sample and the glyph stage take them. */
+.cat-details-preview[data-preview-background="light"] :is(.asset-font-sample, .font-glyph-stage) { background:#fff; color:#202124; }
+.cat-details-preview[data-preview-background="dark"] :is(.asset-font-sample, .font-glyph-stage) { background:#202124; color:#fff; }
 .asset-font-details { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:var(--sp-2) var(--sp-5); margin:var(--sp-5) 0 0; padding-top:var(--sp-4); border-top:1px solid var(--ui-color-border-default); font-size:var(--ui-type-caption); }
 .asset-font-details dt { color:var(--ui-color-text-muted); }
 .asset-font-details dd { margin:0; overflow-wrap:anywhere; }

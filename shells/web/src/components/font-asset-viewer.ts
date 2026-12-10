@@ -159,7 +159,8 @@ async function mountFace(root: HTMLElement, input: FaceInput, source: AssetViewe
     /** The font the glyph view reads: the chosen instance of a variable face, else the face. */
     const current = (): InspectedFont => {
       if (controls.size && variable.getVariation) { try { return variable.getVariation({ ...values }) as InspectedFont; } catch { /* the default instance still draws */ } }
-      return font as unknown as InspectedFont;
+      const face: object = font;
+      return face as InspectedFont;
     };
     const stem = (font.postscriptName || font.familyName || input.filename.replace(/\.[^.]+$/, '') || 'glyph').replace(/[^\w.-]+/g, '-');
     const showView = (view: string) => {

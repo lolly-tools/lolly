@@ -204,9 +204,8 @@ export function mountGlyphInspector(options: GlyphInspectorOptions): GlyphInspec
   el.querySelector('[data-glyph="download"]')!.addEventListener('click', () => {
     const svg = svgOf(selected);
     if (!svg) return;
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), link = document.createElement('a');
-    link.href = url; link.download = `${options.stem}-${codePointLabel(selected).replace('+', '')}.svg`;
-    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    const filename = `${options.stem}-${codePointLabel(selected).replace('+', '')}.svg`;
+    void import('../bridge/export.ts').then(({ anchorSave }) => anchorSave(new Blob([svg], { type: 'image/svg+xml' }), filename));
   });
   void import('../data/unicode/names.json').then(data => { if (signal.aborted) return; names = (data.default ?? data).names as Record<string, string>; draw(); }).catch(() => {});
   draw();
