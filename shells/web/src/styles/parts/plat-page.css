@@ -1,0 +1,57 @@
+/* The utilities' shared opening screen (lib/plat-page.ts): one header, one drop
+   area. In the `views` layer with the sheets it replaces rules from. */
+@layer views {
+.plat-header.plat-header--tool {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: .5rem 0 1.5rem;
+}
+.plat-header--tool .plat-title {
+  flex: 0 1 auto;
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-weight: 700;
+}
+.plat-header--tool .help-tip-btn { margin: 0; }
+.plat-header--tool .help-tip-pop { max-width: 46ch; right: auto; }
+.plat-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-inline-start: auto;
+}
+
+/* Dashed is the app's sign for a drop target, and this is the one place a
+   utility draws it. No fill and no shadow: the area is part of the page. */
+.plat-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  margin: 0 0 1.5rem;
+  padding: 2.75rem 1.5rem;
+  border: 1.5px dashed var(--ui-color-border-default);
+  border-radius: var(--ui-radius-panel);
+  background: transparent;
+  color: var(--ui-color-text-default);
+  text-align: center;
+  transition: border-color var(--ui-motion-feedback), background-color var(--ui-motion-feedback);
+}
+.plat-drop:is(.is-over, .is-dragover) {
+  border-color: var(--ui-color-action-primary);
+  background: var(--ui-color-selection-surface);
+}
+.plat-drop-icon { display: block; line-height: 0; color: var(--ui-color-text-muted); }
+.plat-drop-lead { font-size: calc(1.05rem * var(--a11y-fs)); font-weight: 600; }
+.plat-drop-formats { color: var(--ui-color-text-muted); font-size: var(--fs-sm); }
+.plat-drop-choose { margin-top: var(--sp-1); }
+
+@media (max-width: 640px) {
+  .plat-drop { padding: 2rem 1rem; }
+}
+}

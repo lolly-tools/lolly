@@ -66,18 +66,6 @@
     "reason": "drop area specimen: the Components library fixture that shows what the upload drop zone looks like"
   },
   {
-    "file": "shells/web/src/styles/parts/convert.css",
-    "rule": "H2",
-    "selector": ".convert-drop",
-    "reason": "drop area: the Convert view's file well, wired with dragover and drop in views/convert.ts"
-  },
-  {
-    "file": "shells/web/src/styles/parts/data-view.css",
-    "rule": "H2",
-    "selector": ".data-drop",
-    "reason": "drop area: the Data view's file well, wired with dragover and drop in views/data.ts"
-  },
-  {
     "file": "shells/web/src/styles/parts/dropzone.css",
     "rule": "H2",
     "selector": ".updz",
@@ -88,18 +76,6 @@
     "rule": "H2",
     "selector": "#tool-content.is-file-dragover, #tool-canvas.is-file-dragover",
     "reason": "drop area: the Design canvas outline while files are dragged over it (views/free-canvas/file-drop.ts)"
-  },
-  {
-    "file": "shells/web/src/styles/parts/pdf-extract.css",
-    "rule": "H2",
-    "selector": ".pdfx-drop",
-    "reason": "drop area: the Unpack PDF view's file well, wired in views/pdf-extract.ts"
-  },
-  {
-    "file": "shells/web/src/styles/parts/read-extract.css",
-    "rule": "H2",
-    "selector": ".rx-drop",
-    "reason": "drop area: the Read and extract file well, wired with dragover and drop in views/read-extract.ts"
   },
   {
     "file": "shells/web/src/styles/parts/rebrand-intake.css",
@@ -280,5 +256,11 @@
     "rule": "H4",
     "selector": ".lolly-spin__mark .lolly-mark__spin-3",
     "reason": "Andy's lollipop spin cadence for the register (rings at 3 s, 6 s and 9 s, a 6 s hue drift), the timing of his CodePen and the lolly/demo/lolly-spin asset; the motion tokens are interaction durations, and both Reduce motion rules stop it"
+  },
+  {
+    "file": "shells/web/src/styles/parts/plat-page.css",
+    "rule": "H2",
+    "selector": ".plat-drop",
+    "reason": "drop area: the one file well the utility views share, wired with dragover and drop in each view"
   }
 ]
