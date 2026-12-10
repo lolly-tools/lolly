@@ -54,13 +54,13 @@ Die Auswahl gilt für dieses Werk. Sie wird im Link und in der gespeicherten Sit
 - **Zoomen:** Mit Cmd/Ctrl scrollen oder auf einem Trackpad zwei Finger auseinanderziehen, zentriert auf Ihren Zeiger. Auf der Tastatur passen `0` oder `Shift+1` alles ein, `1` oder `Shift+0` stellen 100 % ein und `Shift+2` passt die Auswahl ein. `+` / `−` zoomen um den Zeiger, wenn er über der Arbeitsfläche steht, andernfalls um die Mitte.
 - **Verschieben:** Halten Sie **Space** gedrückt und ziehen Sie oder ziehen Sie mit der mittleren Maustaste. Einfache Klicks bleiben zum Anklicken von Teilen des Designs verfügbar.
 - **Touch:** Ziehen Sie zwei Finger zum Zoomen auseinander, ziehen Sie zum Verschieben und doppeltippen Sie zum Einpassen.
-- **Zoom-HUD:** Halten Sie den Lolly-Wirbel in der Ecke gedrückt, bis `−`, **Fit** und `+` ausgeklappt werden. Kurzes Tippen auf den Wirbel öffnet weiterhin Ihr Profilmenü.
+- **Zoom der Arbeitsfläche**. Über die Prozentangabe können Sie den Zoom ändern oder die Arbeitsfläche ins Fenster einpassen. 100 % zeigt die tatsächliche Größe.
 
 In Lolly Design erfasst **Fit all** Artboards und frei liegende Ebenen. Manuell können Sie auf unter 20 % herauszoomen, bis die Seite die Hälfte der Ansicht füllt. Die feste Untergrenze liegt beim kleineren der beiden Werte: 5 % des normalen Fit-Maßstabs oder 2 % absoluter Zoom.
 
 Wenn Sie die Ausgabegröße ändern, wird die Ansicht immer wieder eingepasst.
 
-![Das Zoom-HUD, ausgeklappt aus dem Wirbel in der Ecke der Arbeitsfläche - Minus, Fit, Plus, dann die Schalter für Design und Ton sowie der Griff zum Verschieben](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom der Arbeitsfläche](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Rückgängig und Wiederholen
 

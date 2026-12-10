@@ -54,13 +54,13 @@ Alegerea se aplică acestei piese. Este inclusă în link și în sesiunea salva
 - **Zoom:** Cmd/Ctrl și derulare sau ciupire pe trackpad, cu centrul la cursor. Pe tastatură, `0` sau `Shift+1` încadrează totul, `1` sau `Shift+0` înseamnă 100%, iar `Shift+2` încadrează selecția. `+` / `−` măresc sau micșorează în jurul cursorului când acesta se află deasupra scenei, altfel în jurul centrului.
 - **Deplasare:** ține apăsat **Space** și trage sau trage cu butonul din mijloc al mouse-ului. Clicurile obișnuite rămân disponibile pentru a face clic pe părți ale designului.
 - **Atingere:** ciupește pentru zoom, trage pentru deplasare și atinge de două ori pentru încadrare.
-- **Zoom HUD:** ține apăsată spirala Lolly din colț ca să afișezi `−`, **Fit** și `+`. O atingere scurtă pe spirală deschide în continuare meniul profilului.
+- **Zoom pe pânză**. Selectează procentul pentru a schimba nivelul de zoom sau pentru a încadra pânza în fereastră. La 100% vezi dimensiunea reală.
 
 În Lolly Design, **Fit all** cuprinde planșele și straturile libere. Zoomul manual poate coborî sub 20% până când pagina umple jumătate din zona vizibilă. Limita strictă este valoarea mai mică dintre 5% din scara obișnuită Fit și 2% zoom absolut.
 
 Schimbarea dimensiunii de ieșire readuce întotdeauna vizualizarea la încadrare.
 
-![HUD-ul de zoom extins din spirala aflată în colțul canvasului - minus, Fit, plus, apoi comutatoarele pentru temă și sunet și mânerul cu care îl muți](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom pe pânză](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Anulare și refacere
 

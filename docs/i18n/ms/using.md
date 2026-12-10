@@ -54,13 +54,13 @@ Pilihan itu khusus untuk karya ini. Ia dibawa dalam pautan dan sesi tersimpan. S
 - **Zum:** Cmd/Ctrl-skrol atau cubit pada pad jejak, dengan penuding sebagai pusat. Pada papan kekunci, `0` atau `Shift+1` memuatkan semua kandungan, `1` atau `Shift+0` ialah 100% dan `Shift+2` memuatkan pilihan. `+` / `−` mengezum berpusat pada penuding apabila penuding berada di atas pentas, jika tidak pada pusat.
 - **Alih:** tahan **Space** dan seret, atau seret menggunakan butang tengah tetikus. Klik biasa masih boleh digunakan untuk mengklik bahagian reka bentuk.
 - **Sentuh:** cubit untuk mengezum, seret untuk mengalih dan ketik dua kali untuk memuatkan paparan.
-- **HUD zum:** tekan dan tahan pusaran Lolly di sudut untuk memaparkan `−`, **Fit** dan `+`. Ketikan singkat pada pusaran masih membuka menu profil anda.
+- **Zum kanvas**. Pilih peratusan untuk menukar zum atau memuatkan kanvas dalam tetingkap. Pilih 100% untuk saiz sebenar.
 
 Dalam Lolly Design, **Fit all** merangkumi artboard dan lapisan bebas. Zum manual boleh turun di bawah 20% sehingga halaman memenuhi separuh paparan. Had mutlak ialah nilai yang lebih rendah antara 5% daripada skala Fit biasa dan zum mutlak 2%.
 
 Mengubah saiz output sentiasa mengembalikan paparan kepada keadaan muat.
 
-![HUD zum dibuka daripada pusaran di sudut kanvas - tolak, Fit, tambah, kemudian togol tema dan bunyi serta pemegang untuk menggerakkannya](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zum kanvas](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Buat asal dan buat semula
 

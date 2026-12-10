@@ -54,13 +54,13 @@ Ce choix est propre à cette pièce. Il est inclus dans le lien et la session en
 - **Zoom :** utilise Cmd/Ctrl-molette ou pince sur un trackpad, avec le pointeur comme centre. Au clavier, `0` ou `Shift+1` ajuste l'ensemble à la vue, `1` ou `Shift+0` passe à 100 % et `Shift+2` ajuste la sélection. `+` / `−` zooment autour du pointeur s'il se trouve sur la zone de travail, sinon autour du centre.
 - **Déplacement :** garde **Space** enfoncé et fais glisser, ou utilise le bouton central de la souris pour glisser. Les clics simples restent disponibles pour cliquer sur des éléments du design.
 - **Tactile :** pince pour zoomer, fais glisser pour déplacer la vue et touche deux fois pour l'ajuster.
-- **HUD de zoom :** maintiens le doigt ou le bouton sur le tourbillon Lolly dans le coin pour faire apparaître `−`, **Fit** et `+`. Un appui bref sur le tourbillon ouvre toujours le menu du profil.
+- **Zoom du canevas**. Sélectionne le pourcentage pour changer le zoom ou ajuster le canevas à la fenêtre. À 100 %, le canevas apparaît en taille réelle.
 
 Dans Lolly Design, **Fit all** englobe les plans de travail et les calques libres. Le zoom manuel peut descendre sous 20 % jusqu'à ce que la page occupe la moitié de la vue. La limite absolue est la plus basse de ces deux valeurs : 5 % de l'échelle Fit ordinaire ou un zoom absolu de 2 %.
 
 Dès que tu changes la taille de sortie, la vue se réajuste automatiquement.
 
-![Le HUD de zoom déployé depuis le tourbillon au coin du canevas - moins, Fit, plus, suivis des bascules de thème et de son et de la poignée de déplacement](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom du canevas](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Annuler et rétablir
 

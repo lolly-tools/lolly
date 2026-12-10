@@ -1827,8 +1827,7 @@ button.fc-readout:empty { display: none; }
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   border: 0;
-  opacity: 0.45;
-  transition: opacity var(--dur-1);
+  color: var(--ui-color-text-default);
   box-shadow: var(--ui-elevation-panel);
 }
 .tool-stage:hover .stage-nav,
@@ -1927,76 +1926,36 @@ button.fc-readout:empty { display: none; }
   width: calc(20px * var(--a11y-fs)); height: calc(20px * var(--a11y-fs));
 }
 
-/* Mobile: stack the zoom HUD into a vertical capsule so it fits the narrow stage,
-   reading + / NN% / − / Fit top-to-bottom like a map zoom control. It hangs DOWN from
-   the top-right corner, so nothing here needs a bottom offset any more (the base rule
-   is top-anchored, and --chrome-top already carries var(--safe-top) on phones
-   - see tokens.css - so the capsule clears the notch the same way the back pill does).
-   The stacked capsule is taller than --chrome-h, which is why the base rule pins the
-   row height with min-height rather than height. */
-@media (max-width: 640px) {
-  .stage-nav {
-    flex-direction: column;
-    align-items: stretch;
-    opacity: 1;                                    /* no hover on touch - keep it visible */
-  }
-  .stage-nav-btn { width: auto; }                 /* fill the column when stacked */
-  .stage-nav [data-nav="in"]  { order: 1; }       /* + */
-  .stage-nav [data-nav="fit"] { order: 2; }       /* Fit (between + and −) */
-  .stage-nav [data-nav="out"] { order: 3; }       /* − */
-  .stage-nav-sep              { order: 4; }        /* divider */
-  .stage-nav-theme            { order: 5; }        /* theme */
-  .stage-nav-sound            { order: 6; }        /* sound */
-  .stage-nav .profile-link    { order: 7; width: auto; height: calc(26px * var(--a11y-fs)); }  /* profile (capsule's bottom) */
-  /* The separator turns horizontal in the stacked capsule. */
-  .stage-nav-sep {
-    width: auto;
-    height: 1px;
-    margin: 3px 6px;
-    align-self: stretch;
-  }
-  /* Round the capsule's ends: top button (+) and the bottom (profile) control. Fit is
-     a middle segment now (between + and −), so it carries no round. */
-  .stage-nav [data-nav="in"]  { border-radius: 6em 6em 1em 1em; }
-  .stage-nav-theme            { border-radius: 1em; }
-  .stage-nav-sound            { border-radius: 1em; }
-  .stage-nav .profile-link    { border-radius: 1em 1em 6em 6em; }
+/* The percentage opens the platform zoom menu. On phones it carries the step
+   and Fit commands as well, leaving room beside the canvas. */
+.stage-nav-level {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: calc(5ch + 1.4em);
+  min-height: calc(30px * var(--a11y-fs));
+  padding-inline: 2px 1.2em;
+  border: 0;
+  border-radius: var(--ui-radius-control);
+  color: inherit;
+  background: transparent var(--field-chevron) right center / 1em no-repeat;
+  font: inherit;
+  font-size: var(--ui-type-caption);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
-
-/* ── Collapsible pill (#3): the lolly swirl is the anchor ──────────────────────
-   The zoom/theme/sound controls clutter every tool canvas, so they fold away behind
-   the lolly swirl. The swirl sits FIRST (top of the vertical capsule, left of the row)
-   and larger, reading as a handle; a long-press on it toggles the fold (tool-stage-nav.ts),
-   while a short tap still opens the profile menu. The drag grip moves to the far end. */
-.stage-nav .profile-link { order: -1; align-self: center;
-  width: calc(34px * var(--a11y-fs)); height: calc(34px * var(--a11y-fs));
-  border-radius: var(--radius-round);
-  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
-.stage-nav .profile-link-mark,
-.stage-nav .profile-link-avatar { width: calc(28px * var(--a11y-fs)); height: calc(28px * var(--a11y-fs)); }
-/* The count on the swirl. The shared badge hangs past its button's corner, and the rail
-   scrolls (overflow: auto), so that overhang was cut off at the rail's edge, most of all
-   at a larger text size. Inside the rail the badge sits within the button's own box. */
-.stage-nav .profile-link:has(.notification-badge:not([hidden])) { overflow: visible; }
+.stage-nav-level:dir(rtl) { background-position: left center; }
+.stage-nav-level option { color: var(--ui-color-text-default); background: var(--ui-color-surface-raised); }
+.stage-nav-level:focus-visible, .stage-nav-btn:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px;
+}
 .stage-nav .notification-badge { top: 0; inset-inline-end: 0; }
-/* …but NOT in the editor's docked bar (.stage-nav--editor, set in tool-stage-nav.ts):
-   the brand mark is the anchor there, the bar cannot fold, and the avatar is on loan
-   from the top bar - so it sits last, at the pill's ordinary control size, exactly as
-   it does beside the theme and sound toggles. Same specificity as the fold rule above
-   (both two classes), so it has to stay BELOW it to win. The mobile capsule order is
-   left alone on purpose: under 640px there is no dock column, so the editor's pill
-   never holds the avatar in the first place. */
-.stage-nav--editor .profile-link { order: 0;
-  width: calc(26px * var(--a11y-fs)); height: calc(26px * var(--a11y-fs)); }
-.stage-nav--editor .profile-link-mark,
-.stage-nav--editor .profile-link-avatar { width: calc(20px * var(--a11y-fs)); height: calc(20px * var(--a11y-fs)); }
-.stage-nav-grip { order: 100; }
-.stage-nav.is-collapsed > :not(.profile-link) { display: none; }
-.stage-nav.is-collapsed { opacity: 1; padding: 3px; }
-/* A hint that the anchor holds more: a soft ring while collapsed. */
-.stage-nav.is-collapsed .profile-link { box-shadow: var(--ring-focus-strong); }
-
-/* On touch the HUD is the primary zoom control; the canvas also keeps pinch/drag. */
+.stage-nav .profile-link:has(.notification-badge:not([hidden])) { overflow: visible; }
+@media (max-width: 640px) {
+  .stage-nav:not([data-docked]) { flex-direction: column; gap: 0; }
+  .stage-nav:not([data-docked]) :is([data-nav], .stage-nav-sep) { display: none; }
+  .stage-nav:not([data-docked]) :is(.stage-nav-level, .stage-nav-btn, .profile-link) { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+  .stage-nav:not([data-docked]) .profile-link { order: -1; }
+}
 
 /* ── on-canvas gradient editing ─────────────────────────────────────────────────
    The gradient's line and its stop handles. Same layering logic as the pen: the line
@@ -2254,52 +2213,21 @@ button.fc-readout:empty { display: none; }
   display: none;
 }
 
-/* Compact Design zoom HUD: hidden at Fit so the artboard stays clear, and shown as a
-   compact horizontal [- | Fit | +] pill top-right only when zoomed away from Fit. */
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor:not([data-zoomed="1"]),
+/* Keep the percentage within thumb reach while the compact stage is visible. */
 .tool-layout.is-editor[data-dpp-sheet="full"] .tool-stage[data-design-layout="compact"] > .stage-nav--editor,
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"].is-text-editing > .stage-nav--editor {
   display: none !important;
 }
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor[data-zoomed="1"] {
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor {
   top: calc(var(--design-topbar-h, 58px) + var(--safe-top, 0px) + 8px + var(--vv-top, 0px)) !important;
   right: calc(max(8px, var(--safe-right, 0px)) + var(--vv-right, 0px)) !important;
   left: auto !important;
   z-index: 70;
-  flex-direction: row;
-  align-items: center;
-  gap: 2px;
-  min-height: 36px;
-  padding: 3px 4px;
-  opacity: 1;
-  box-shadow: var(--ui-elevation-floating), var(--ui-edge-default);
+  min-height: 44px;
+  padding: 0 var(--sp-1);
 }
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor :is(.stage-nav-sep, .stage-nav-theme, .stage-nav-sound, .stage-nav-grip, .profile-link) {
-  display: none !important;
-}
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor .stage-nav-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-pill);
-}
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="out"] { order: 1; }
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="fit"] {
-  order: 2;
-  width: auto;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--ui-type-caption);
-  font-weight: 600;
-}
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="fit"]::after {
-  content: "Fit";
-}
-.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor [data-nav="in"] {
-  order: 3;
-  border-radius: var(--radius-pill);
-}
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor > :not(.stage-nav-level) { display: none; }
+.tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor .stage-nav-level { min-height: 44px; }
 
 /* Group scope breadcrumb pill ("Group · Done") while drilled into a group. */
 .fc-scope-crumb {

@@ -75,6 +75,7 @@ export function setSidebarWidth(tview: ToolViewCtx, w: number, save = true): voi
   layout.dataset.sidebar = isOpen ? 'open' : 'closed';
   if (fullscreenToggle) {
     fullscreenToggle.toggleAttribute('open', isOpen);
+    fullscreenToggle.setAttribute('aria-expanded', String(isOpen));
     const label = isOpen ? t('Collapse sidebar') : t('Expand sidebar');
     fullscreenToggle.setAttribute('aria-label', label);
     fullscreenToggle.dataset.tip = label;
@@ -152,8 +153,7 @@ export function fitCanvas(tview: ToolViewCtx): void {
     ? Math.max(0, stageRect.bottom - pill.top)
     : 0;
   const reserveBottom = Math.max(stageBottomReserve(cs), pillReserve);
-  // The phone zoom HUD: the canvas sits below the folded swirl, and beside the tall
-  // unfolded column (lib/stage-hud-clearance.ts).
+  // Fit the preview in the space beside or below the phone zoom controls.
   const hud = window.matchMedia('(max-width: 640px)').matches
     ? stageEl.querySelector<HTMLElement>('.stage-nav')?.getBoundingClientRect()
     : null;
@@ -435,7 +435,7 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
 
                 ${/* "Bulk from files" (plans/147 M2) - loop this transform tool over N picked files into one zip. */ ''}
                 ${bulkFilesId ? `<button type="button" class="multi-edit-btn" id="bulk-files-btn" data-tip="${escapeText(t('Bulk from files'))}" aria-label="${escapeText(t('Bulk from files'))}">${icon('layersStack', { className: 'multi-edit-icon' })}</button>` : ''}
-                <button type="button" class="fullscreen-toggle" id="fullscreen-toggle" ${sidebarOpen ? 'open' : ''} data-tip-align="end" data-tip="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}" aria-label="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}">${icon('panelLeft', { className: 'fullscreen-toggle-collapse' })}${icon('arrowRight', { className: 'fullscreen-toggle-expand' })}</button>
+                <button type="button" class="fullscreen-toggle" id="fullscreen-toggle" aria-controls="tool-sidebar" aria-expanded="${sidebarOpen}" ${sidebarOpen ? 'open' : ''} data-tip-align="end" data-tip="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}" aria-label="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}">${icon('panelLeft', { className: 'fullscreen-toggle-collapse' })}${icon('arrowRight', { className: 'fullscreen-toggle-expand' })}</button>
               </span>
             </div>
           </div>
@@ -494,7 +494,7 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
       }
       <div class="tool-stage" id="tool-stage">
         ${runtime.manifest.render.urlSync !== false && !exportUiEmpty && !visitorPage && !isIframeMode() ? `<div class="share-meter-toast" id="share-meter-toast" role="status" aria-live="polite" hidden></div>` : ''}
-        ${showAside && !isIframeMode() ? `<button type="button" class="fullscreen-toggle-float" id="fullscreen-toggle-float" data-tip-below data-tip-align="start" data-tip="${escapeText(t('Expand sidebar'))}" aria-label="${escapeText(t('Expand sidebar'))}">${icon('arrowRight')}</button>` : ''}
+        ${showAside && !isIframeMode() ? `<button type="button" class="fullscreen-toggle-float" id="fullscreen-toggle-float" aria-controls="tool-sidebar" aria-expanded="false" data-tip-below data-tip-align="start" data-tip="${escapeText(t('Expand sidebar'))}" aria-label="${escapeText(t('Expand sidebar'))}">${icon('arrowRight')}</button>` : ''}
         ${
           hideSidebar && onDevice && toolId !== 'rondocode' && !isIframeMode()
             ? `<div class="on-device-badge on-device-badge--float">
@@ -972,17 +972,8 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
     // CURRENT layout (e.g. the area left by the mobile sheet), not just the
     // stale fit that reset() restores. themeToggle docks into the HUD (its icon
     // sits alongside the zoom controls; see setupStageNav).
-    // The Design editor gets NO floating HUD: its top bar carries Fit / ± / NN% (plan 179
-    // M1), and the swirl pill was the second of two zoom controls on one stage. The theme
-    // and sound toggles the HUD used to host move with it - into the bar's mark menu, via
-    // the `chrome` option on initFreeCanvas below - so nothing is lost, only re-homed.
-    // Every gesture (pinch, wheel, space-pan, 0/1/+/-) is unchanged either way.
-    // In the Design editor the HUD is built hidden and docks itself into the right
-    // sidebar's compact bar (zoom, theme, sound, profile) whenever that
-    // column holds a panel; the top bar carries the zoom cluster and the avatar only
-    // while nothing is docked (Andy, 2026-09-03: "the zoom / theme / profile menu are
-    // meant to be part of the right dock if it is opened, we don't need to recreate
-    // those things in the top panel"). The File menu stays in the top bar.
+    // Desktop Design keeps one set of zoom controls visible. They live in the right
+    // dock when open, and in the top bar when closed. Compact Design uses the picker.
     tview.stageZoom = setupStageNav(
       stageEl,
       outerEl,

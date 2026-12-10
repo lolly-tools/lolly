@@ -54,13 +54,13 @@ De keuze is aan dit stuk gekoppeld. Ze gaat mee in de link en in de opgeslagen s
 - **Zoomen:** scrol met Cmd/Ctrl of knijp op een trackpad, met je aanwijzer als middelpunt. Via het toetsenbord brengt `0` of `Shift+1` alles in beeld, zet `1` of `Shift+0` de zoom op 100% en past `Shift+2` de selectie in beeld. `+` / `−` zoomen rond de aanwijzer wanneer die boven het werkvlak staat en anders rond het midden.
 - **Verschuiven:** sleep terwijl je **Space** ingedrukt houdt of gebruik de middelste muisknop. Gewone klikken blijven beschikbaar voor onderdelen van het ontwerp.
 - **Aanraken:** zoom met een knijpbeweging, verschuif door te slepen en tik twee keer om alles passend in beeld te brengen.
-- **Zoom-HUD:** druk de Lolly-swirl in de hoek in en houd vast om `−`, **Fit** en `+` uit te klappen. Tik je kort op de swirl, dan opent nog steeds je profielmenu.
+- **Canvaszoom**. Selecteer het percentage om het zoomniveau te wijzigen of het canvas in het venster te passen. Bij 100% zie je de werkelijke grootte.
 
 In Lolly Design omvat **Fit all** zowel tekenborden als losse lagen. Handmatig kun je verder uitzoomen dan 20% totdat de pagina de halve weergave vult. De absolute ondergrens is de kleinste van deze twee waarden: 5% van de normale Fit-schaal of 2% absolute zoom.
 
 Als je het uitvoerformaat wijzigt, wordt de weergave altijd opnieuw passend gemaakt.
 
-![De zoom-HUD, uitgeklapt via de swirl in de canvashoek - min, Fit, plus, gevolgd door de schakelaars voor thema en geluid en de greep om de HUD te verplaatsen](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Canvaszoom](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Ongedaan maken en opnieuw uitvoeren
 

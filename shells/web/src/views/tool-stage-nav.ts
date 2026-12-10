@@ -18,6 +18,8 @@
  * artboards cannot tell the difference. The content answer may also carry the page's
  * whole extent, which lets a hand zoom out far enough to see all of a large page.
  */
+import { watchStageControlInk } from '../lib/stage-control-ink.ts';
+import { createStageZoomPicker } from '../components/stage-zoom-picker.ts';
 import { mountZoomHud } from '../components/zoom-hud.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { stageBottomReserve, stageSideReserve, toolPaletteAtFoot, toolRailOnEdge } from '../lib/design-panel-layout.ts';
@@ -428,6 +430,10 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   function apply(): void {
     if (suspensions) { pendingApply = true; return; }
     writeTransform();
+    scheduleZoomNotification();
+  }
+
+  function scheduleZoomNotification(): void {
     if (!zoomNotifyPending && !glideRaf) {
       // No animation frames (a test harness, a detached document): tell them now.
       if (typeof requestAnimationFrame !== 'function') { notifyZoom(); return; }
@@ -1220,10 +1226,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   const followSidebar = editorLayout || !!opts?.autoDockHud;
   const hudEl = (opts?.hud === false && !editorLayout) ? null : document.createElement('div');
   if (hudEl) {
-    // The editor's pill is the dock column's compact bar, not a floating canvas pill: it
-    // takes the avatar on loan from the top bar, so the
-    // fold-anchor dressing (the enlarged avatar, ordered first) must not apply to it.
-    // The modifier is what editor.css keys those two exceptions on.
+    // Compact Design shows just the zoom picker while the dock is unavailable.
     hudEl.className = editorLayout ? 'stage-nav stage-nav--editor' : 'stage-nav';
     // The canvas-keyboard opt-out, the same statement the Design top bar, the right edge
     // dock and the navigator make. This pill sits OVER the canvas with eight focusable
@@ -1260,58 +1263,24 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       // every other caller gets the component's private, collision-proof default.
       navAttr: 'data-nav',
       classes: { btn: 'stage-nav-btn', pct: 'stage-nav-pct', fit: 'stage-nav-fit', sep: 'stage-nav-sep' },
-      // No percent readout (it doubled as a Fit/100% toggle, reading as a second Fit
-      // control); a single Fit button sits BETWEEN − and + as the reset, shown as an
-      // icon. True 100% still lives on the keyboard (`1`); double-tap still fits.
       noReadout: true,
-      fitPosition: 'middle',
-      onZoom: (dir) => { const c = stageCentre(); zoomAbout(dir > 0 ? 1.25 : 0.8, c.x, c.y, true); },
+      onZoom: stepZoom,
       onFit: fit,
-      outAriaLabel: 'Zoom out',
-      inAriaLabel: 'Zoom in',
-      fitAriaLabel: 'Fit to window',
-      fitTitle: 'Fit to window',
+      outAriaLabel: t('Zoom out'), outTitle: t('Zoom out'),
+      inAriaLabel: t('Zoom in'), inTitle: t('Zoom in'),
+      fitAriaLabel: t('Fit'), fitTitle: t('Fit'),
       fitContent: icon('resize'),
       extras,
     });
+    const picker = createStageZoomPicker({ fit, step: stepZoom, zoomTo });
+    hudEl.querySelector('[data-nav="in"]')!.before(picker.el);
+    zoomListeners.add(picker.update);
+    picker.update(absScale());
   }
 
-  // #3: fold the zoom/theme/sound controls behind the lolly swirl so a cluttered tool
-  // canvas becomes one unobtrusive anchor. Collapsed by default (persisted per device);
-  // a LONG-PRESS on the swirl toggles the fold, while a short TAP still opens the profile
-  // menu (kept behaving as it was). The swirl is enlarged + ordered first in editor.css.
-  // The fold hides everything but the swirl (`.stage-nav.is-collapsed > :not(.profile-link)`),
-  // so it needs the avatar to fold BEHIND. In editor layout the avatar is only on loan
-  // from the top bar (see profileHome) and is gone from this pill whenever the column
-  // gives the zoom controls up, so the anchor cannot be relied on and a fold would leave
-  // an empty pill in the dock column. Neither the start state nor the gesture is offered
-  // there - the block below is skipped, so the avatar keeps its plain click.
-  const COLLAPSE_KEY = 'lolly:stage-nav-collapsed';
-  const startCollapsed = (() => { try { return localStorage.getItem(COLLAPSE_KEY) !== '0'; } catch { return true; } })();
-  if (startCollapsed && !editorLayout) hudEl?.classList.add('is-collapsed');
-  const profileEl = hudEl?.querySelector<HTMLElement>('.stage-nav-profile') ?? null;
-  if (profileEl && hudEl && !editorLayout) {
-    // iOS fires a native long-press callout/context menu that would fight the hold-to-fold
-    // gesture (and pop text/image selection). Suppress it on the anchor only.
-    profileEl.style.touchAction = 'none';
-    profileEl.addEventListener('contextmenu', (e) => e.preventDefault());
-    let holdTimer: ReturnType<typeof setTimeout> | null = null;
-    let held = false;
-    const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
-    profileEl.addEventListener('pointerdown', () => {
-      held = false;
-      clearHold();
-      holdTimer = setTimeout(() => {
-        held = true;
-        const collapsed = hudEl.classList.toggle('is-collapsed');
-        try { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); } catch { /* best-effort */ }
-      }, 450);
-    });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) profileEl.addEventListener(ev, clearHold);
-    // A hold ends in a click; swallow it so the profile menu / #/profile nav doesn't fire too.
-    profileEl.addEventListener('click', (e) => {
-      if (held) { e.preventDefault(); e.stopImmediatePropagation(); held = false; }
-    }, true);
+  function stepZoom(dir: -1 | 1): void {
+    const c = stageCentre();
+    zoomAbout(dir > 0 ? 1.25 : 0.8, c.x, c.y, true);
   }
 
   // ── Drag the HUD (by its grip) to reposition it over the canvas, or onto the
@@ -1590,9 +1559,13 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   syncHud();
 
   // A layout change under a held burst releases it, so the next event measures afresh.
-  const onLayoutChange = (): void => releaseBurstGeometry();
+  const onLayoutChange = (): void => {
+    releaseBurstGeometry();
+    if (hud && !destroyed) scheduleZoomNotification();
+  };
   window.addEventListener('resize', onLayoutChange);
   canvasEl?.addEventListener('canvas-resize', onLayoutChange);
+  const stopControlInk = watchStageControlInk(stageEl, canvasEl);
   const stageRo = typeof ResizeObserver === 'function' ? new ResizeObserver(onLayoutChange) : null;
   stageRo?.observe(stageEl);
 
@@ -1606,6 +1579,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     window.removeEventListener('resize', onLayoutChange);
     canvasEl?.removeEventListener('canvas-resize', onLayoutChange);
     stageRo?.disconnect();
+    stopControlInk();
     releaseBurstGeometry();
     if (zoomNotifyRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(zoomNotifyRaf);
     zoomNotifyPending = false;
