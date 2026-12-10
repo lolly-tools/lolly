@@ -372,12 +372,12 @@
 .tool-view.is-chrome-hidden .fc-insp { display: none !important; }
 
 .fc-insp.is-compact-sheet {
-  background: var(--ui-color-surface-overlay);
+  background: var(--ui-color-surface-raised);
   position: fixed;
   z-index: 80;
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
-  box-shadow: var(--ui-elevation-floating);
+  box-shadow: none;
   min-width: 0;
   min-height: 0;
 }
@@ -449,8 +449,26 @@
   height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; overflow: hidden;
   display: flex; align-items: stretch; gap: 6px;
   padding: 5px max(10px, var(--safe-right)) calc(5px + var(--safe-bottom, 0px)) max(10px, var(--safe-left));
-  background: var(--ui-color-surface-raised); border-top: 1px solid var(--ui-color-border-default);
+  background: var(--ui-color-surface-raised); border: 0;
 }
+/* The sheets scroll above the tabs. Paint the rest of their surface in the
+   stage, below the tab buttons (including the native iOS bar). */
+.tool-stage[data-design-layout="compact"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--design-viewport-inset, 0px);
+  height: max(calc(60px + var(--safe-bottom, 0px)), var(--design-actions-h, 0px));
+  z-index: 84;
+  background: var(--ui-color-surface-raised);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ui-motion-navigation) var(--ui-motion-standard);
+}
+:is(body:has(> .fc-popover--bottom-sheet), .tool-layout:has(.design-compact-actions:not([hidden]) [aria-pressed="true"]))
+  .tool-stage[data-design-layout="compact"]::before { opacity: 1; }
+:is(.design-rules-active, .tool-view.is-chrome-hidden) .tool-stage[data-design-layout="compact"]::before,
+.tool-stage[data-design-layout="compact"]:has(.collab-comments-panel:not([hidden]))::before { display: none; }
 .design-compact-actions[hidden] { display: none; }
 .design-compact-actions button {
   flex: 1; min-width: 44px; min-height: 44px; padding: 2px 4px; border: 1px solid transparent; border-radius: var(--ui-radius-panel);
@@ -474,6 +492,9 @@
 .tool-stage[data-design-layout="compact"] .fc-nav {
   top: auto; bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); left: 0; right: 0;
   width: 100% !important; height: var(--design-nav-height); z-index: 80;
+  background: var(--ui-color-surface-raised);
+  border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
+  box-shadow: none;
 }
 .tool-stage[data-design-layout="compact"] .fc-nav.is-collapsed { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] .tl-panel { bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); }
@@ -495,10 +516,9 @@
   padding: 0 var(--safe-right, 0px) 0 var(--safe-left, 0px);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
-  border: 1px solid var(--ui-color-border-default);
-  border-bottom: 0;
+  border: 0;
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
-  box-shadow: var(--shadow-3);
+  box-shadow: none;
   z-index: calc(var(--z-overlay) + 2);
   display: flex;
   flex-direction: column;
@@ -540,8 +560,10 @@
   animation: fc-sheet-fall var(--ui-motion-overlay) var(--ui-motion-exit) both;
   pointer-events: none;
 }
+html[data-a11y-motion="reduce"] .tool-stage[data-design-layout="compact"]::before { transition: none; }
 html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compact-sheet, .tool-stage > .fc-nav) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
+  .tool-stage[data-design-layout="compact"]::before { transition: none; }
   :is(.fc-popover--bottom-sheet, .fc-insp.is-compact-sheet, .tool-stage > .fc-nav) { animation: none !important; }
 }
 .fc-popover--bottom-sheet .fc-sheet-head {
@@ -551,7 +573,6 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-2) var(--sp-2) var(--sp-4);
-  border-bottom: 1px solid var(--ui-color-border-default);
 }
 .fc-popover--bottom-sheet .fc-sheet-head::before {
   content: "";
@@ -600,7 +621,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-2);
-  padding: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4) var(--sp-4);
 }
 .fc-popover--bottom-sheet .fc-sheet-grid > :not(.fc-pop-item) {
   grid-column: 1 / -1;
@@ -609,18 +630,21 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   display: none;
 }
 .fc-popover--bottom-sheet .fc-pop-item {
-  min-height: 42px;
+  min-height: max(44px, var(--ui-size-target));
   padding: var(--sp-2) var(--sp-3);
   gap: var(--sp-2);
   background: var(--ui-color-surface-muted);
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--ui-radius-control);
   font-size: var(--ui-type-caption);
   font-weight: 500;
   line-height: 1.25;
 }
+.fc-popover--bottom-sheet[data-design-sheet="design_more"] .fc-pop-item:not(:hover):not(.is-on) {
+  background: transparent;
+}
 .fc-popover--bottom-sheet .fc-pop-item.is-on {
-  border-color: var(--ui-color-selection-border);
+  border: 1px solid var(--ui-color-selection-border);
   background: var(--ui-color-selection-surface);
 }
 
@@ -658,10 +682,9 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     z-index: var(--z-overlay);
     background: var(--ui-color-surface-raised);
     color: var(--ui-color-text-default);
-    border: 1px solid var(--ui-color-border-default);
-    border-bottom: 0;
+    border: 0;
     border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
-    box-shadow: var(--shadow-3);
+    box-shadow: none;
     overflow: hidden;
     transition: height var(--ui-motion-navigation) var(--ui-motion-standard);
   }
@@ -712,7 +735,6 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     align-items: center;
     gap: var(--sp-3);
     padding: var(--dpp-grip-in) var(--sp-2) var(--sp-1) var(--sp-4);
-    border-bottom: 1px solid var(--ui-color-border-default);
     touch-action: none;
     cursor: grab;
     user-select: none;
@@ -763,8 +785,9 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   .dpp-body > .fc-insp .lp-band { padding: var(--sp-2) var(--sp-3) 0; gap: var(--sp-2); margin-top: 0; }
   .dpp-body > .fc-insp .lp-sec {
     background: var(--ui-color-surface-muted);
-    border: 1px solid var(--ui-color-border-default);
+    border: 0;
     border-radius: var(--ui-radius-panel);
+    box-shadow: none;
     overflow: hidden;
   }
   .dpp-body > .fc-insp .lp-sec-head { padding: var(--sp-3) var(--sp-4); }
@@ -789,15 +812,14 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
     gap: 2px;
     border-radius: var(--ui-radius-pill);
     background: color-mix(in oklab, var(--ui-color-surface-muted) 80%, var(--ui-color-text-default) 7%);
-    box-shadow: var(--ui-edge-default);
+    box-shadow: none;
     margin-bottom: var(--sp-2);
   }
   .dpp-body > .fc-nav .fc-nav-modes .btn { border-radius: var(--ui-radius-pill); font-weight: 500; }
   .dpp-body > .fc-nav .fc-nav-modes .btn[aria-pressed="true"] { font-weight: 600; }
   .dpp-body > .fc-nav :is(.fc-nav-document-pages, .fc-nav-layers) {
-    background: var(--ui-color-surface-muted);
-    border: 1px solid var(--ui-color-border-default);
-    border-radius: var(--ui-radius-panel);
+    background: transparent;
+    border: 0;
     padding: var(--sp-2) var(--sp-3);
     margin-bottom: var(--sp-2);
   }
