@@ -51,11 +51,14 @@ function segment(label: string, options: ReadonlyArray<{ id: string; label: stri
 
 /** Route-backed app History, with the same creation panel used by editors. Only
  * the device capability may open its stores; shared mounts never feed this index. */
-export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = '', onRemember?: () => void): Promise<void> {
+export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = '', onRemember?: () => void,
+  opts: { /** Set when History is the window (views/history-window.ts): closes it. */ onCloseWindow?: () => void } = {}): Promise<void> {
+  const inWindow = !!opts.onCloseWindow;
   const state = host.state as WebStateAPI, activity = state.history?.activity;
   let disposed = false, generation = 0, closePanel: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  view.innerHTML = backHomeHtml(); mountBackPill(view); mountHomeFab(view);
+  // A window has its own way out; the page keeps the Home pill.
+  if (inWindow) view.replaceChildren(); else { view.innerHTML = backHomeHtml(); mountBackPill(view); mountHomeFab(view); }
   const workspace = element('section', undefined, 'app-history'); workspace.setAttribute('aria-label', t('History workspace'));
   const header = element('header', undefined, 'app-history-header');
   const title = element('h1', t('History'));
@@ -65,7 +68,11 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
   const refresh = button('Refresh', 'refresh', true), projects = link('Open Projects', '#/p', 'folder');
   refresh.classList.add('btn--ghost'); projects.classList.add('btn--ghost');
   headerActions.append(refresh, projects); header.append(heading, headerActions); workspace.append(header); view.append(workspace);
-  document.title = `${t('History')} - Lolly`;
+  if (inWindow) {
+    workspace.classList.add('app-history--window');
+    const close = closeButton({ className: 'app-history-window-close', label: t('Close') });
+    close.addEventListener('click', () => opts.onCloseWindow!()); headerActions.append(close);
+  } else document.title = `${t('History')} - Lolly`;
   if (!activity) { workspace.append(element('p', t('App history is not available in this session. Open Projects to find your saved creations.'))); refresh.hidden = true; return; }
   const query = new URLSearchParams(params);
   let active: AppHistoryView = query.get('view') === 'changes' ? 'changes' : query.get('view') === 'milestones' ? 'milestones' : 'recent';
@@ -299,7 +306,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     current: () => new Set(selected),
     setRefs: refs => { selected.clear(); for (const ref of refs) selected.add(ref); paintSelection(); },
     clear: () => clearSelection(),
-    noStart: '.app-history-row, button, a, input, select, textarea, label, summary, dialog, .app-history-bulkbar, .app-history-header, .app-history-controls, .app-history-detail, .back-pill, .home-fab',
+    noStart: '.app-history-row, button, a, input, select, textarea, label, summary, dialog:not(.app-history-window), .app-history-bulkbar, .app-history-header, .app-history-controls, .app-history-detail, .back-pill, .home-fab',
     keyboard: {
       remove: refs => { void trashRows(refs.map(ref => currentRows.get(ref)).filter((row): row is AppHistoryRow => !!row)).catch(fail); },
       menu: (ref, tile) => { const box = tile.getBoundingClientRect(); menu.openAt(box.left + 12, box.top + 12, { ref, tile }, tile.querySelector<HTMLElement>('.tile-menu-btn') ?? tile); },

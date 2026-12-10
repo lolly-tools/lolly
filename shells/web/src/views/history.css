@@ -13,6 +13,27 @@
   color: var(--ui-color-text-default);
 }
 .app-history [hidden] { display: none; }
+
+/* ── History as a window (views/history-window.ts) ───────────────────────────
+   The same workspace inside a dialog over the view it was opened from. The frame
+   matches the asset picker's; the workspace gives up the page's top clearance and
+   scrolls inside the frame. */
+.app-history-window {
+  position: fixed; inset: 5vh 5vw; left: max(5vw, calc(var(--safe-left) + 8px)); right: max(5vw, calc(var(--safe-right) + 8px));
+  width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden;
+  color: var(--ui-color-text-default); background: var(--ui-color-surface-canvas);
+  border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-surface); box-shadow: var(--ui-elevation-overlay);
+}
+.app-history-window:focus { outline: none; }
+.app-history-window::backdrop { background: #0008; }
+.app-history-window-body { height: 100%; overflow: auto; overscroll-behavior: contain; }
+.app-history.app-history--window { max-width: none; padding: var(--sp-5) clamp(var(--sp-4), 2.4vw, var(--sp-7)) var(--sp-7); }
+.app-history--window .app-history-header { margin-block-end: var(--sp-5); padding-inline: 0; }
+@media (max-width: 640px) {
+  /* A phone has no room for a margin: the window is the screen, inside the safe areas. */
+  .app-history-window { inset: 0; left: 0; right: 0; border: 0; border-radius: 0; }
+  .app-history.app-history--window { padding: calc(var(--safe-top) + var(--sp-3)) max(var(--sp-4), var(--safe-left)) calc(var(--safe-bottom) + var(--sp-7)) max(var(--sp-4), var(--safe-right)); }
+}
 .app-history.has-selection { padding-block-end: calc(var(--sp-8) * 3); }
 
 /* ── Header: name, where it lives, two quiet doors ───────────────────────── */
