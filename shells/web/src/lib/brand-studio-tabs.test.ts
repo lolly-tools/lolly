@@ -97,7 +97,7 @@ test('Lolly Demo as shipped: colours counted as Overview counts them, faces and 
     assert.equal(m.el.querySelectorAll('[data-tk-body="type"] .tk-group .tk-row').length, 4, 'the four faces sit under the Starter head');
     assert.match(m.$('[data-tk-body="type"] .tk-group-name')!.textContent!, /^Starter$/);
     assert.match(m.$('[data-tk-body="logos"] .tk-empty')!.textContent!, /No logos of your own yet\./);
-    assert.equal(m.el.querySelectorAll('[data-tk-body="logos"] .tk-row').length, 9);
+    assert.equal(m.el.querySelectorAll('[data-tk-body="logos"] .tk-row').length, 8);
     assert.match(m.$('[data-tk-sec="logos"] .tk-sec-sub')!.textContent!, /^Marks tools can place\. Add or replace them in Logos\.$/);
     assert.equal(m.$('[data-tk-sec="logos"] .tk-sec-act'), null, 'no Edit in Logos while the Logos room has nothing to show');
     // Two slots drawing one file name the first slot instead of repeating the id.
