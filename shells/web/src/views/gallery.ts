@@ -75,6 +75,7 @@ import { loadFavourites, saveFavourites } from '../lib/favourites.ts';
 import { resolveFirstRunToolIds, resolveFirstRunUtilityEntries } from '../lib/org-first-experience.ts';
 import { loadHiddenTools, saveHiddenTools } from '../lib/hidden-tools.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
+import { galleryToProjects } from './gallery-to-projects.ts';
 import { mountModal } from '../components/modal.ts';
 import type { PickerHost } from './picker.ts';
 import { announce } from '../a11y.ts';
@@ -727,6 +728,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // Tools we can spin fresh sessions from + edit in THIS shell (excludes desktop-only
   // "unavailable" tools, which can't mount here - same gate as pinnableIds).
   const copyableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
+  const toProjects = galleryToProjects(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)));
 
   // The floating selection bar (lib/bulk-bar.ts - shared with projects/catalog).
   // Labels are smart toggles read at sync time: all-favourited → Unfavourite, etc.
@@ -739,6 +741,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       { id: 'pin', icon: DOWNLOAD_ICON, label: () => allSelectedPinned() ? t('Remove from offline') : t('Available offline'), disabled: () => pinnableIds().length === 0 },
       { id: 'sessions', icon: HISTORY_ICON, label: () => t('View sessions'), title: () => t('Open Projects filtered to the selected tools’ saved sessions'), disabled: () => sessionToolIds().length === 0 },
       { id: 'copies', icon: COPIES_ICON, label: () => t('Make copies…'), title: () => t('Make copies of the selected tools and edit them together or as a sheet'), hidden: () => copyableIds().length < 2 },
+      { id: 'to-projects', icon: icon('folder'), label: () => t('Add to Projects'), title: () => t('Save each selected tool as a session in Projects'), hidden: () => !toProjects.canAdd(selected) },
       { id: 'fav', icon: STAR_ICON, label: () => allSelectedFav() ? t('Unfavourite') : t('Favourite') },
       { id: 'hide', icon: EYE_ICON, label: () => allSelectedHidden() ? t('Unhide') : t('Hide') },
       // Single-selection extras: the same About + Copy link the context menu carries,
@@ -1538,7 +1541,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         tileOf: (id) => tileById.get(id),
       }),
       isEnabled: isLauncherGestureEnabled,
-      onDragMove: () => ctxMenuRef?.close(), dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce),
+      onDragMove: () => ctxMenuRef?.close(), dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
       onCloseGroup: () => placeGalleryBulkBar(viewEl, viewEl.querySelector('.gallery')),
       onOpenGroup: (_groupId, popoverGridEl) => {
         placeGalleryBulkBar(viewEl, popoverGridEl.parentElement);
@@ -1957,16 +1960,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   }
 
   /** Land in Projects filtered to the selected tools' saved sessions. */
-  function viewSessionsForSelection(): void {
-    const ids = sessionToolIds();
-    if (!ids.length) return;
-    window.location.hash = `#/p?tools=${ids.map(encodeURIComponent).join(',')}`;
-  }
-
-  function openCopiesDialog(ids: string[]): void {
-    openGalleryCopiesDialog(ids, (id) => toolById.get(id)?.name ?? id, (slot, data) => host.state.save(slot, data, null));
-  }
-
   /** Copy the canonical link for one tile: /t/<id> for a tool (the crawler-visible
    *  share stub), the app route for a view card. Flashes "Copied!" on the trigger. */
   /** The shareable link for a tile: a view's own route, or a tool's short /t/ link. */
@@ -2010,8 +2003,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (action === 'fav') { favouriteSelection(); return; }
     if (action === 'hide') { await hideSelection(); return; }
     if (action === 'pin') { pinSelection(); return; }
-    if (action === 'copies') { openCopiesDialog(copyableIds()); return; }
-    if (action === 'sessions') { viewSessionsForSelection(); return; }
+    if (action === 'copies') { openGalleryCopiesDialog(copyableIds(), (id) => toolById.get(id)?.name ?? id, (slot, data) => host.state.save(slot, data, null)); return; }
+    if (action === 'to-projects') { await toProjects.add([...selected]); return; }
+    if (action === 'sessions') { const ids = sessionToolIds(); if (ids.length) window.location.hash = `#/p?tools=${ids.map(encodeURIComponent).join(',')}`; return; }
     if (action === 'info') {
       const ref = [...selected][0];
       if (!ref) return;
@@ -2055,6 +2049,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     return [
       unavailable ? '' : menuItemHtml('open', OPEN_ICON, t('Open')), selRow,
       menuItemHtml('fav', STAR_ICON, fav ? t('Remove from favourites') : t('Add to favourites')),
+      unavailable ? '' : menuItemHtml('to-projects', icon('folder'), t('Add to Projects')),
       unavailable ? '' : menuItemHtml('pin', DOWNLOAD_ICON, pinnedTools.has(ref) ? t('Remove from offline') : t('Available offline')),
       launcherRows,
       n > 0 ? menuItemHtml('history', HISTORY_ICON, tn('1 saved session', '{n} saved sessions', { n })) : '',
@@ -2074,6 +2069,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         selected.size >= 2 ? menuItemHtml('group', FOLDER_PLUS_ICON, t('Group')) : '',
         pinnableIds().length ? menuItemHtml('pin', DOWNLOAD_ICON, allSelectedPinned() ? t('Remove from offline') : t('Available offline')) : '',
         copyableIds().length >= 2 ? menuItemHtml('copies', COPIES_ICON, t('Make copies…')) : '',
+        toProjects.canAdd(selected) ? menuItemHtml('to-projects', icon('folder'), t('Add to Projects')) : '',
         sessionToolIds().length ? menuItemHtml('sessions', HISTORY_ICON, t('View sessions')) : '',
         menuItemHtml('fav', STAR_ICON, allSelectedFav() ? t('Unfavourite') : t('Favourite')),
         menuItemHtml('hide', EYE_ICON, allSelectedHidden() ? t('Unhide') : t('Hide')),
@@ -2119,6 +2115,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       return;
     }
     if (act === 'copylink') { await copyLink(ref); return; }
+    if (act === 'to-projects') { await toProjects.add([ref]); return; }
     if (act === 'info') {
       if (isViewRef(ref)) { const v = viewByRef(ref); if (v) showViewInfoDialog(v); }
       else showInfoDialog(toolById.get(ref), host, theme.dark, infoTemplates(gtpl, ref));

@@ -106,14 +106,14 @@
     },
     "shells/web/src/views/gallery-launcher.ts": {
       "lines": 1583,
-      "largestFunctionLines": 1524,
+      "largestFunctionLines": 1522,
       "importFanIn": 1,
       "importFanOut": 5,
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
       "lines": 1807,
-      "largestFunctionLines": 1616,
+      "largestFunctionLines": 1612,
       "importFanIn": 1,
       "importFanOut": 78,
       "typeEscapes": 8

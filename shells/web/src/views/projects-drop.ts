@@ -7,6 +7,7 @@
  * the person still has a choice to make.
  */
 import { startCardDrag } from '../lib/card-drag-motion.ts';
+import { setProjectsRefresh, wireAssetFolderDrops } from '../lib/projects-tab-drop.ts';
 import type { PickerHost } from './picker.ts';
 import type { DropChooserHooks } from '../lib/drop-router.ts';
 import { holdEarlyDrops } from '../lib/drop-early.ts';
@@ -119,6 +120,9 @@ export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): (
   return () => {
     folderDropsAbort?.abort();
     folderDropsAbort = wireFolderTileFileDrops(viewEl, o);
+    // Cards carried over from Tools and Assets land here too (lib/projects-tab-drop.ts).
+    setProjectsRefresh(() => { if (o.mounted()) void o.refresh(); });
+    wireAssetFolderDrops(viewEl, o.host, o.folderTarget, folderDropsAbort.signal);
     router ??= import('../lib/drop-router.ts');
     void router.then(({ attachDropRouter }) => {
       if (!o.mounted()) return;

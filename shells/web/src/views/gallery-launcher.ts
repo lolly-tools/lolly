@@ -18,6 +18,7 @@
 
 import { cardSlotRect, liftCard, moveCardSlots, syncCardOrder } from '../lib/card-drag-motion.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
+import { droppedOutside, updateDragOut, updateDropTarget, type LauncherDragOut, type LauncherDropTarget } from './gallery-launcher-leave.ts';
 import { icon } from '../lib/icons.ts';
 import { copyUtilityDualToneVars } from '../lib/utility-icons.ts';
 import {
@@ -93,7 +94,7 @@ export interface GalleryLauncherOptions {
    * lifted card shows while the pointer is outside (null when this card has no file
    * to give), and `drop` runs when the button is released out there.
    */
-  dragOut?: { label(ref: LauncherItemRef): string | null; drop(ref: LauncherItemRef): void };
+  dragOut?: LauncherDragOut; dropTarget?: LauncherDropTarget;
   onLayoutChange?: (layout: ToolLauncherLayoutV1) => void;
   onCloseGroup?: () => void;
   onOpenGroup?: (groupId: string, popoverGridEl: HTMLElement) => void;
@@ -253,7 +254,7 @@ interface ActiveDragState {
   popoverExitTimer: ReturnType<typeof setTimeout> | null;
   lift: ReturnType<typeof liftCard> | null;
   /** The pointer is outside the window and the card offers its file. */
-  outside: boolean;
+  outside: boolean; onTarget: boolean;
 }
 
 function clearDragTimers(state: ActiveDragState): void {
@@ -272,51 +273,34 @@ function clearDragTimers(state: ActiveDragState): void {
   }
 }
 
+function measureGridColumns(container: HTMLElement, items: readonly HTMLElement[]): number {
+  const explicit = Number(container.dataset.launcherCols);
+  if (Number.isFinite(explicit) && explicit >= 1) return Math.floor(explicit);
+  if (items.length <= 1) return 1;
+
+  const firstRect = items[0]!.getBoundingClientRect();
+  if (firstRect.width > 0) {
+    let rowCols = 0;
+    for (const el of items) {
+      const r = el.getBoundingClientRect();
+      if (Math.abs(r.top - firstRect.top) < Math.max(12, firstRect.height * 0.35)) {
+        rowCols += 1;
+      } else {
+        break;
+      }
+    }
+    if (rowCols >= 1 && rowCols < items.length) return rowCols;
+    if (rowCols === items.length && items.length <= DEFAULT_GRID_COLS) return rowCols;
+  }
+  return Math.min(DEFAULT_GRID_COLS, items.length);
+}
+
 function arrowDelta(key: string, cols: number): number | null {
   if (key === 'ArrowLeft') return -1;
   if (key === 'ArrowRight') return 1;
   if (key === 'ArrowUp') return -cols;
   if (key === 'ArrowDown') return cols;
   return null;
-}
-
-/** The card a drag released outside the window, when that card offers its file. The caller
- *  puts the card back where it was: leaving the window saves a file and moves nothing. */
-function droppedOutside(state: ActiveDragState): LauncherItemRef | null {
-  return state.outside && state.sourceSlot.kind === 'item' ? state.sourceSlot.ref : null;
-}
-
-/**
- * A mouse can carry a card past the edge of the window. Out there the card waits at
- * the edge and says what releasing will save. Returns true while the pointer is outside.
- */
-function updateDragOut(
-  state: ActiveDragState,
-  dragOut: GalleryLauncherOptions['dragOut'],
-  win: Window | null,
-  x: number,
-  y: number,
-  announce: (msg: string) => void,
-  clearHighlight: () => void,
-): boolean {
-  const label = win && dragOut && state.refs.length === 1 && state.pointerType === 'mouse' && state.sourceSlot.kind === 'item'
-    && (x < 0 || y < 0 || x > win.innerWidth || y > win.innerHeight)
-    ? dragOut.label(state.sourceSlot.ref) : null;
-  if (label === null) {
-    if (state.outside) { state.outside = false; state.lift?.caption(null); }
-    return false;
-  }
-  if (!state.outside) {
-    state.outside = true;
-    clearDragTimers(state);
-    state.pendingGroupTarget = null;
-    state.armedGroupTarget = null;
-    clearHighlight();
-    state.lift?.caption(label);
-    announce(label);
-  }
-  state.lift?.move(x, y);
-  return true;
 }
 
 interface CarryState {
@@ -795,28 +779,6 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
         : el;
     if (focusTarget === el && el.tabIndex < 0) el.tabIndex = -1;
     focusTarget.focus();
-  }
-
-  function measureGridColumns(container: HTMLElement, items: readonly HTMLElement[]): number {
-    const explicit = Number(container.dataset.launcherCols);
-    if (Number.isFinite(explicit) && explicit >= 1) return Math.floor(explicit);
-    if (items.length <= 1) return 1;
-
-    const firstRect = items[0]!.getBoundingClientRect();
-    if (firstRect.width > 0) {
-      let rowCols = 0;
-      for (const el of items) {
-        const r = el.getBoundingClientRect();
-        if (Math.abs(r.top - firstRect.top) < Math.max(12, firstRect.height * 0.35)) {
-          rowCols += 1;
-        } else {
-          break;
-        }
-      }
-      if (rowCols >= 1 && rowCols < items.length) return rowCols;
-      if (rowCols === items.length && items.length <= DEFAULT_GRID_COLS) return rowCols;
-    }
-    return Math.min(DEFAULT_GRID_COLS, items.length);
   }
 
   // ─── Spring-Loaded Folder Popover ───────────────────────────────────────────
@@ -1423,6 +1385,18 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     state.lift = null;
   }
 
+  /** The cards leave the grid for the drop target: the grid goes back as it was and the ghost travels on. */
+  function handOver(state: ActiveDragState) {
+    if (drag !== state) return null;
+    drag = null;
+    const lift = state.lift;
+    state.lift = null;
+    layout = state.originLayout;
+    sync();
+    cleanupDragUi(state);
+    return { refs: state.refs, lift, pointerId: state.pointerId };
+  }
+
   function abortPointerDrag(revertLayout: boolean): void {
     if (!drag) return;
     const state = drag;
@@ -1431,6 +1405,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       layout = state.originLayout;
       sync();
     }
+    opts.dropTarget?.leave();
     cleanupDragUi(state, revertLayout ? state.sourceEl : null);
   }
 
@@ -1614,7 +1589,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       armedGroupTarget: null,
       popoverExitTimer: null,
       lift: null,
-      outside: false,
+      outside: false, onTarget: false,
     };
 
     if (pt.pointerType === 'touch' || pt.pointerType === 'pen') {
@@ -1659,7 +1634,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (ev.cancelable) ev.preventDefault();
     if (travel > DRAG_SLOP_PX) opts.onDragMove?.();
-    if (updateDragOut(drag, opts.dragOut, doc.defaultView, pt.clientX, pt.clientY, announce, clearDropGroupHighlight)) return;
+    const state = drag, leave = { clearTimers: () => clearDragTimers(state), announce, clearHighlight: clearDropGroupHighlight };
+    if (updateDragOut(state, opts.dragOut, doc.defaultView, pt.clientX, pt.clientY, leave)) return;
+    if (updateDropTarget(state, opts.dropTarget, pt.clientX, pt.clientY, () => handOver(state), leave)) return;
     drag.lift?.move(pt.clientX, pt.clientY);
 
     if (drag.inPopoverGroupId) {
@@ -1677,6 +1654,11 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (outRef) {
       abortPointerDrag(true);
       opts.dragOut?.drop(outRef);
+      return;
+    }
+    if (drag.onTarget && opts.dropTarget) {
+      const taken = handOver(drag);
+      if (taken) taken.lift?.finish(opts.dropTarget.release(taken.refs));
       return;
     }
 

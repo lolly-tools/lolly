@@ -66,9 +66,10 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
       caption.textContent = text ?? name;
       card.classList.toggle('is-leaving', text !== null);
     },
-    move(px: number, py: number) {
-      left = px - anchorX;
-      top = py - anchorY;
+    /** `beside` hangs the card below that span, or above with no room below, so the place it is held over stays in view. */
+    move(px: number, py: number, beside?: { top: number; bottom: number }) {
+      left = beside ? px - width / 2 : px - anchorX;
+      top = !beside ? py - anchorY : beside.bottom + height + 18 <= win.innerHeight ? beside.bottom + 10 : beside.top - height - 10;
       // A card that is leaving waits whole at the edge, so its instruction can be read.
       if (card.classList.contains('is-leaving')) {
         left = Math.max(8, Math.min(win.innerWidth - width - 8, left));
@@ -163,6 +164,8 @@ export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy
   });
 }
 
-export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: string): void {
-  startCardDrag(event, card, 'copy', { 'text/lolly-asset': id, 'text/plain': id });
+/** `selection` is every selected asset when the dragged card is one of them. */
+export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: string, selection: readonly string[] = []): void {
+  const many = selection.length > 1 && selection.includes(id);
+  startCardDrag(event, card, 'copy', { 'text/lolly-asset': id, 'text/plain': id, ...(many ? { 'text/lolly-assets': JSON.stringify(selection) } : {}) }, many ? selection.length : 1);
 }
