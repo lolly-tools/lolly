@@ -45,13 +45,11 @@ handoff with one named owner.
   share-card builder pick the first tokens asset by index order or by that tag;
   `validate:catalog` fails when those readers would disagree with `brandTokens`.
 - **The horizontal logo.** Lolly Demo's horizontal logo slots hold the Lolly
-  wordmark, one drawing in three colours: `lolly/logo/horizontal` in Liquorice
-  for light backgrounds, `lolly/logo/horizontal-reverse` in Daylight for dark
-  ones and `lolly/logo/horizontal-on-brand` in Green Apple for the brand ground.
-  The last one fills a custom `horizontal-on-brand` slot, which the app's Brand
-  theme shows before the reverse form. The vertical slots keep the square swirl
-  mark. The three wordmark files are this pack's own and carry no credentials
-  yet.
+  wordmark, one drawing in two colours: `lolly/logo/horizontal` in Liquorice
+  for light backgrounds and `lolly/logo/horizontal-reverse` in Daylight for dark
+  ones. The app's Brand theme shows the reverse form, so the wordmark stays
+  neutral on every colourway. The vertical slots keep the square swirl mark.
+  The two wordmark files are this pack's own and carry no credentials yet.
 - **Etiquette, in two tones.** 89 of Lolly's own Etiquette icons
   (`lolly/icons/*`) in the two-colour form SUSE's icons use: a Spearmint base and
   a Green Apple accent, fill-only, tagged `themable` so the asset view and the

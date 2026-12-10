@@ -190,7 +190,7 @@ test('previewOf keeps the old shape: font, at most six colours, the count and on
   assert.match(p.display, /^'Outfit', 'SUSE'/);
   assert.deepEqual(p.families, ['Outfit', 'SUSE', 'SUSE Mono']);
   assert.equal(p.colourways, 6);
-  assert.equal(p.logoCount, 7);
+  assert.equal(p.logoCount, 6);
 });
 
 test('a preview never rejects: an unreadable head gives a plain one', async () => {
@@ -205,7 +205,10 @@ test('a preview never rejects: an unreadable head gives a plain one', async () =
 
 test('logos per app theme: horizontal first, the reverse in dark, the on-brand form in brand', async () => {
   const fake = fakeHost({ urls: DEMO_URLS });
-  assert.deepEqual(await logoUrlsFor(fake.host as never, DEMO), { light: '/catalog/h.svg', dark: '/catalog/h-rev.svg', brand: '/catalog/h-brand.svg' });
+  // Lolly Demo ships no on-brand wordmark, so the slot is added here to keep the rule covered.
+  const withBrand = structuredClone(DEMO) as { base: { asset: { logo: Record<string, unknown> } } };
+  withBrand.base.asset.logo['horizontal-on-brand'] = { $type: 'asset', $value: 'lolly/logo/horizontal-on-brand' };
+  assert.deepEqual(await logoUrlsFor(fake.host as never, withBrand), { light: '/catalog/h.svg', dark: '/catalog/h-rev.svg', brand: '/catalog/h-brand.svg' });
 
   const noBrand = fakeHost({ urls: { 'lolly/logo/horizontal': '/catalog/h.svg', 'lolly/logo/horizontal-reverse': '/catalog/h-rev.svg' } });
   assert.equal((await logoUrlsFor(noBrand.host as never, DEMO)).brand, '/catalog/h-rev.svg', 'no on-brand file: brand takes the reverse');

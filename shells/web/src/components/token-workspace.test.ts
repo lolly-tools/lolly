@@ -352,7 +352,7 @@ test('a colour role\'s values in each colourway stay with the role, and the role
     const paths = allListed(s);
     assert.deepEqual(paths.filter(p => p.startsWith('color.colourway.')), [], 'no colourway value is listed as a token of its own');
     assert.equal(new Set(paths).size, paths.length);
-    assert.match(s.find('[data-tw-count]').textContent!, /^97 tokens · 14 colourway values are listed with their colour roles$/);
+    assert.match(s.find('[data-tw-count]').textContent!, /^96 tokens · 14 colourway values are listed with their colour roles$/);
     const search = s.find<HTMLInputElement>('[data-tw-search]'); search.value = 'surface'; search.dispatchEvent(new Event('input'));
     assert.deepEqual([...s.root.querySelectorAll<HTMLElement>('[data-tw-token]')].map(b => b.dataset.twToken), ['color.semantic.surface', 'color.semantic.on-surface', 'color.role.alt-surface']);
     assert.match(s.root.querySelector('[data-tw-token="color.semantic.surface"] .tw-row-meta')!.textContent!, /Colour role: Paper/);

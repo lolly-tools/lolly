@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * apply-look.ts: applying a look replaces the colours and style settings of the
- * open design system and keeps the rest. Over Lolly Demo an example keeps the nine
+ * open design system and keeps the rest. Over Lolly Demo an example keeps the eight
  * shipped logos (as the same catalog references, never copied), its fonts, its
  * motion and its rules. A saved system is switched to instead (views/start/looks.test.ts).
  * Run directly:  node --import ./tests/css-stub.mjs --test shells/web/src/lib/design-system/apply-look.test.ts
@@ -21,13 +21,13 @@ const demo = (): Rec => JSON.parse(readFileSync(new URL('../../../../../brands/l
 const orchard = (): Rec => deriveBrandTokens({ primary: '#39734D', name: 'Orchard' }) as Rec;
 const ids = (doc: unknown): string[] => logoTokensOf(doc).map(ref => `${ref.variant}=${ref.id}`).sort();
 
-test('an example applied over Lolly Demo keeps its nine logos, its fonts, motion and rules, and takes the colours', () => {
+test('an example applied over Lolly Demo keeps its eight logos, its fonts, motion and rules, and takes the colours', () => {
   const current = demo();
   const look = orchard();
   const applied = applyLookDoc(current, look);
   const doc = applied.doc as Rec;
   const { keptRefs } = applied;
-  assert.equal(logoTokensOf(doc).length, 9, 'every logo slot is still filled');
+  assert.equal(logoTokensOf(doc).length, 8, 'every logo slot is still filled');
   assert.deepEqual(ids(doc), ids(current), 'the same catalog marks, by reference');
   assert.deepEqual(fontGroupOf(doc), fontGroupOf(current), 'the fonts stay');
   assert.deepEqual(doc.base.color, look.base.color, 'the colours are the look\'s');
@@ -38,7 +38,7 @@ test('an example applied over Lolly Demo keeps its nine logos, its fonts, motion
   assert.deepEqual(new Set(keptRefs), new Set(logoTokensOf(current).map(ref => ref.id)), 'every mark is kept as a reference');
 });
 
-test('the Board and the Logos room list all nine marks of the system a look was applied to', async () => {
+test('the Board and the Logos room list all eight marks of the system a look was applied to', async () => {
   const current = demo();
   const { doc } = applyLookDoc(current, orchard());
   const store = new Map<string, any>([[USER_TOKENS_ID, { id: USER_TOKENS_ID, blob: new Blob([JSON.stringify(doc)]) }]]);
@@ -54,7 +54,7 @@ test('the Board and the Logos room list all nine marks of the system a look was 
     },
   };
   const slots = await listLogos(host as unknown as Parameters<typeof listLogos>[0]);
-  assert.equal(slots.length, 9);
+  assert.equal(slots.length, 8);
   assert.ok(slots.every(s => s.shipped), 'kept from Lolly Demo, not the person\'s own files');
   for (const s of slots) URL.revokeObjectURL(s.url);
 });

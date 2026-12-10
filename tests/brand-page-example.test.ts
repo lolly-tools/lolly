@@ -72,7 +72,7 @@ const MARKS_STATEMENT = "The Lolly name and marks belong to Andy Fitzsimon. They
 test('each Lolly mark records its owner and terms, not an open licence', () => {
   const index = JSON.parse(read('brands/lolly-demo/catalog/assets/index.json')) as { assets: Array<Record<string, unknown> & { id: string }> };
   const marks = index.assets.filter(a => a.id.startsWith('lolly/logo/'));
-  assert.equal(marks.length, 7);
+  assert.equal(marks.length, 6);
   for (const mark of marks) {
     assert.equal(mark.license, 'LicenseRef-Lolly-Marks', mark.id);
     const answer = redistribution(mark);
@@ -85,7 +85,7 @@ test('each Lolly mark records its owner and terms, not an open licence', () => {
 
 test('Lolly\'s own marks are published with their terms and no --include, and "Made with Lolly" is on', () => {
   const manifest = JSON.parse(readFileSync(join(page, 'brand.json'), 'utf8'));
-  assert.equal(lollyMarkIds().length, 7);
+  assert.equal(lollyMarkIds().length, 6);
   for (const id of lollyMarkIds()) assert.ok(manifest.logos.some((l: { id: string; licence?: string }) => l.id === id && l.licence === OWNER_PUBLISHED), id);
   assert.ok(!manifest.held.some((h: { item: string }) => h.item.startsWith('lolly/logo/')), 'no mark is held back');
   assert.equal(manifest.usage.statement, MARKS_STATEMENT);

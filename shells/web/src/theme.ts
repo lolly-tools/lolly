@@ -37,9 +37,9 @@ export const THEME_ICONS: Record<Theme, string> = {
 /**
  * The design system's logo tokens to try, in order, under one app theme. Light
  * shows the primary form. Dark shows the reverse, then the primary. Brand shows the
- * on-brand form (`<orientation>-on-brand`, a custom logo slot such as Lolly Demo's
- * Green Apple wordmark), then the reverse, then the primary, so a design system with
- * no on-brand logo keeps its reverse form there.
+ * on-brand form (`<orientation>-on-brand`, a custom logo slot a design system may
+ * fill), then the reverse, then the primary, so a design system with no on-brand
+ * logo, Lolly Demo among them, keeps its reverse form there.
  */
 export function logoRefsForTheme(theme: string, orientation: 'horizontal' | 'vertical' = 'horizontal'): string[] {
   const ref = (treatment: string): string => `{asset.logo.${orientation}-${treatment}}`;
