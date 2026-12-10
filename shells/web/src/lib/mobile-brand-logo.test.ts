@@ -208,6 +208,7 @@ function installScrollBackdropHarness(dom: JSDOM, initialColor: string) {
   };
 
   return {
+    surface,
     setBackdrop(color: string) {
       surface.style.backgroundColor = color;
       attachLogoRect();
@@ -224,7 +225,7 @@ test('tabs over a light panel change ink even without a brand logo', async () =>
   const { dom, topbar } = topbarDom('brand');
   const doc = dom.window.document;
   const harness = installScrollBackdropHarness(dom, '#fff');
-  topbar.style.setProperty('--view-tab-ink-on-light', 'black');
+  topbar.style.setProperty('--view-tab-adaptive', '1');
   const nav = doc.createElement('nav');
   nav.className = 'view-toggle';
   topbar.append(nav);
@@ -249,14 +250,34 @@ test('tabs over a light panel change ink even without a brand logo', async () =>
   const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: {} }));
   await settle();
   harness.flushFrame();
-  const lightTabs = () => tabs.map(tab => tab.hasAttribute('data-light-backdrop'));
+  const lightTabs = () => tabs.map(tab => tab.getAttribute('data-contrast-ink') === 'dark');
   assert.deepEqual(lightTabs(), [false, true]);
-  panel.style.backgroundColor = '#bcbcbc';
+  panel.style.backgroundColor = '#777';
   harness.setBackdrop('white');
   assert.deepEqual(lightTabs(), [false, true]);
   panel.style.backgroundColor = 'black';
   harness.setBackdrop('white');
   assert.deepEqual(lightTabs(), [false, false]);
+  stop();
+});
+
+test('changing the asset ground updates the stationary wordmark in either direction', async () => {
+  const { dom, topbar } = topbarDom('light');
+  const catalog = dom.window.document.createElement('main');
+  catalog.className = 'catalog';
+  topbar.replaceWith(catalog);
+  catalog.append(topbar);
+  const harness = installScrollBackdropHarness(dom, '#fff');
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: DEMO_URLS }));
+  await settle();
+  harness.attachLogoRect();
+  for (const flipped of [true, false]) {
+    harness.surface.style.backgroundColor = flipped ? '#141414' : '#fafafa';
+    catalog.toggleAttribute('data-ground-flipped', flipped);
+    await settle();
+    harness.flushFrame();
+    assert.equal(topbar.querySelector<HTMLElement>('.mobile-brand-logo')?.dataset.backdropLook, flipped ? 'dark' : 'light');
+  }
   stop();
 });
 

@@ -282,13 +282,16 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
     const open = s.indexOf('(');
     const close = s.lastIndexOf(')');
     if (close > open) {
-      const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
-      if (coords.length >= 4 && (coords[0] === 'srgb' || coords[0] === 'display-p3')) {
+      const body = s.slice(open + 1, close).trim();
+      const spaceEnd = body.search(/\s/);
+      const space = body.slice(0, spaceEnd);
+      const { coords, alpha } = splitFuncArgs(body.slice(spaceEnd + 1));
+      if (coords.length === 3 && (space === 'srgb' || space === 'display-p3')) {
         const a = parseAlphaToken(alpha);
         const chan = (tok: string): number => (
           tok.endsWith('%') ? clampByte((Number.parseFloat(tok) / 100) * 255) : clampByte(Number.parseFloat(tok) * 255)
         );
-        parsed = a <= 0 ? null : { r: chan(coords[1]!), g: chan(coords[2]!), b: chan(coords[3]!), a };
+        parsed = a <= 0 ? null : { r: chan(coords[0]!), g: chan(coords[1]!), b: chan(coords[2]!), a };
       }
     }
   }

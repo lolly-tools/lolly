@@ -196,28 +196,44 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   // Sample each tab at its label. A light card can sit under just half the strip.
   const sampleViewTabs = (): void => {
-    if (!win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-ink-on-light').trim()) return;
-    const jelly = doc.documentElement.hasAttribute('data-jelly-nav')
-      ? doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])')
-      : null;
-    const nav = jelly ?? topbarEl.querySelector<HTMLElement>('.view-toggle');
+    const themeLook = baseSurfacePolarity(lookNow(doc));
+    const jelly = doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])');
+    let nav = topbarEl.querySelector<HTMLElement>('.view-toggle');
+    let exclude: Element | null = topbarEl;
+    if (jelly?.getClientRects().length) {
+      nav = jelly;
+      exclude = jelly;
+    } else if (!nav?.getClientRects().length) {
+      nav = doc.querySelector<HTMLElement>('footer.gallery-footer .gallery-footer-views');
+      exclude = nav?.closest('footer') ?? null;
+    }
     if (!nav || nav.hasAttribute('inert') || !nav.getClientRects().length) return;
-    const tabs = jelly
+    const tabs = nav === jelly
       ? jelly.querySelector('jelly-segmented')?.shadowRoot?.querySelectorAll<HTMLElement>('button.segment')
       : nav.querySelectorAll<HTMLElement>('.view-toggle-opt');
     if (!tabs) return;
+    const adaptive = win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() === '1';
+    let anyReversed = false;
     for (const tab of tabs) {
-      const lum = sampleBackdropLuminance(doc, tab.getBoundingClientRect(), jelly ?? topbarEl, 'dark', [0.5]);
-      if (lum === null) continue;
-      const wasLight = tab.hasAttribute('data-light-backdrop');
-      const light = nextSurfaceLook(wasLight ? 'light' : 'dark', lum) === 'light';
-      if (wasLight === light) continue;
-      tab.toggleAttribute('data-light-backdrop', light);
-      if (jelly) {
-        if (light) tab.style.setProperty('--jelly-label', 'var(--view-tab-ink-on-light, var(--jelly-color-foreground-default))');
+      let ink = '';
+      if (adaptive) {
+        const lum = sampleBackdropLuminance(doc, tab.getBoundingClientRect(), exclude, themeLook, [0.5]);
+        if (lum === null) continue;
+        // Keep the previous ink near the point where black and white text have equal contrast.
+        const wasLight = tab.dataset.contrastInk === 'light' || (!tab.dataset.contrastInk && themeLook === 'dark');
+        const lightInk = lum < (wasLight ? 0.21 : 0.16);
+        if (lightInk !== (themeLook === 'dark')) ink = lightInk ? 'light' : 'dark';
+      }
+      if (ink) anyReversed = true;
+      if (ink === (tab.dataset.contrastInk ?? '')) continue;
+      if (ink) tab.dataset.contrastInk = ink;
+      else delete tab.dataset.contrastInk;
+      if (nav === jelly) {
+        if (ink) tab.style.setProperty('--jelly-label', `var(--view-tab-${ink}-ink, var(--jelly-color-foreground-default))`);
         else tab.style.removeProperty('--jelly-label');
       }
     }
+    nav.toggleAttribute('data-adaptive-glass', anyReversed);
   };
 
   const sampleBackdropNow = (): void => {
@@ -384,6 +400,9 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     })
     : null;
   themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-jelly-nav', 'data-a11y-contrast', 'data-ui-depth'] });
+
+  const catalog = topbarEl.closest('.catalog');
+  if (catalog) themes?.observe(catalog, { attributes: true, attributeFilter: ['data-ground-flipped'] });
 
   const onSystemChange = (): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
