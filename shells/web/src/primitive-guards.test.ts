@@ -686,6 +686,12 @@ test('R9: lib/icons.ts glyph bodies are well-formed (balanced quotes and tags)',
 const RAW_HTML_SINK = /\.(?:inner|outer)HTML\s*\+?=(?!=)(?!\s*['"]\s*['"]\s*[;,)])|\binsertAdjacentHTML\s*\(/;
 
 const RAW_HTML_ALLOWED: Record<string, number> = {
+  // The font viewer (2026-12-10). The viewer parses the markup of two shared controls,
+  // segHtml and pillSliderHtml, which escape their own labels. The glyph inspector writes
+  // its fixed shell with t() strings through its own esc(), and the stage drawing, which
+  // holds only numbers from the font and fixed class names.
+  'components/font-asset-viewer.ts': 1,
+  'components/font-glyph-inspector.ts': 2,
   // The one close button's element form (2026-11-19): the markup form parsed in a
   // detached holder. Its label, class and attribute values are all escaped, and attribute names
   // are held to a plain-name pattern.

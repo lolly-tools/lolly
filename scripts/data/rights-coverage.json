@@ -68,6 +68,14 @@
       "note": "The runtime returns tool-supplied bytes verbatim, with no watermark and no engine provenance, so no credential, credit or receipt travels with them."
     },
     {
+      "id": "delivery.font-glyph-svg",
+      "kind": "delivery",
+      "title": "One glyph's outline from the font viewer, copied or downloaded as an SVG",
+      "status": "not-assessed",
+      "code": ["shells/web/src/components/font-glyph-inspector.ts"],
+      "note": "The outline is read from the font's own bytes and leaves as a bare SVG path. The font's licence is shown in the viewer and does not travel with the file: no credit, credential or receipt is written."
+    },
+    {
       "id": "delivery.on-device-transform",
       "kind": "delivery",
       "title": "On-device transforms of the person's own file: utility exportFile hooks (one file or a bulk ZIP), Convert, PDF extract, Office to Markdown, and the CLI and MCP file utilities",

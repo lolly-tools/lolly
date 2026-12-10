@@ -124,6 +124,13 @@
   font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
   color: hsl(var(--muted-foreground));
 }
+/* A font's tile is two letters in the face itself (lib/font-thumb.ts). */
+.catalog .cat-tile-fig > .cat-thumb-stub.font-thumb {
+  display: grid; place-items: center; font-size: 3.5rem; line-height: 1; text-transform: none; letter-spacing: 0;
+  font-synthesis: none; color: var(--ui-color-text-default);
+}
+/* Letters need a plain ground, not the transparency checkerboard a picture sits on. */
+.catalog .cat-tile-fig:has(> .font-thumb) { background: var(--ui-color-surface-muted); }
 .cat-src--lib  { background: hsl(var(--muted) / .8); color: hsl(var(--muted-foreground)); }
 /* The caption's quieter pieces: a tile's format (or file count) and a provider note. */
 .catalog .cat-tile-sub :is(.cat-tile-fmt, .cat-tile-note) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-xs); color: var(--ui-color-text-muted); }
