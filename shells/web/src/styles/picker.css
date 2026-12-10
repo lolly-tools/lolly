@@ -213,18 +213,18 @@
 /* Collapsible library sections (Photos / Backgrounds / Logos / Icons). Each has a
    toggle header; a themable group (Icons) also carries the colour strip below its
    title, so the strip reads as belonging to the icons it recolours. */
-.asset-picker-group + .asset-picker-group {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid hsl(var(--border));
-}
+.asset-picker-group + .asset-picker-group { margin-top: 14px; }
+/* The title and its colour strip share one row and wrap only when they must. */
 .asset-picker-group-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 8px;
 }
+/* A folded section is its title alone: the strip recolours cards that are not on show. */
+.asset-picker-group.is-collapsed > .asset-picker-group-head { margin-bottom: 0; }
+.asset-picker-group.is-collapsed > .asset-picker-group-head :is(.asset-picker-themes, .asset-picker-treatments) { display: none; }
 .asset-picker-group-toggle {
   display: inline-flex;
   align-items: center;
@@ -280,13 +280,16 @@
   top: calc(-1 * var(--picker-pad-block));
   z-index: 3;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--ui-space-control-block);
-  margin: calc(-1 * var(--picker-pad-block)) calc(-1 * var(--picker-pad-inline)) var(--ui-space-panel);
-  padding: var(--picker-pad-block) var(--picker-pad-inline);
+  margin: calc(-1 * var(--picker-pad-block)) calc(-1 * var(--picker-pad-inline)) 0;
+  padding: var(--picker-pad-block) var(--picker-pad-inline) calc(var(--picker-pad-block) * .75);
   background: var(--ui-color-surface-overlay);
-  border-bottom: 1px solid var(--ui-color-border-default);
 }
+/* One row: the type and category filters lead, the slot filter ends it. */
+.asset-picker-filters > .asset-picker-fitbar { order: 2; margin: 0 0 0 auto; }
 .asset-picker-filters:not(:has(> :not([hidden]))) { display: none; }
 .asset-picker-catbar { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-block); }
 .asset-picker-catbar[hidden] { display: none; }
@@ -397,7 +400,7 @@
 }
 /* A long library draws a page at a time (lib/lazy-grid.ts) and the cards scrolled out of
    view skip layout and paint until they come near. `auto` keeps each card's measured
-   height once drawn; the first guess is the 100px thumb plus name, id, padding and gap. */
+   height once drawn; the first guess is the 100px thumb plus name, padding and gap. */
 .asset-picker-grid > .asset-picker-card { content-visibility: auto; contain-intrinsic-size: auto 160px; }
 .asset-picker-group-body > .lazy-grid-more { display: flex; margin: 10px auto 0; }
 .asset-picker-thumb {
@@ -450,6 +453,51 @@
   font-size: calc(7px * var(--a11y-fs));
   color: hsl(var(--muted-foreground));
   font-family: var(--font-mono);
+}
+
+/* ── The grid card, drawn like the Assets view's tile ───────────────────────
+   One surface per card: the picture runs to the card's edges, the name sits under
+   it, and the format rides on the picture's corner. No outline, no inset frame and
+   no id line (the Assets shelf's list rows keep theirs), so a row of cards is the
+   picture plus one line of text. The shelf's list layout is left as it was. */
+.asset-picker-grid:not(.assets-shelf.is-list *) { gap: 12px; }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card {
+  --picker-card-pad: 8px;
+  --picker-thumb-h: 100px;
+  border: 0;
+  border-radius: calc(var(--radius) * 1.1);
+  background: var(--ui-color-surface-muted);
+  overflow: hidden;
+  box-shadow: 0 .1rem .4rem #0002;
+  contain-intrinsic-size: auto 134px;
+}
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card:hover { box-shadow: 0 .3rem .9rem #00000026; }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card:focus-within {
+  box-shadow: 0 0 0 2px var(--ui-color-focus-ring, hsl(var(--primary)));
+}
+.asset-picker-grid:not(.assets-shelf.is-list *) :is(.asset-picker-card, .asset-picker-card-pick) > :is(.asset-picker-thumb, .asset-picker-thumb-stub, .asset-picker-thumb-motion, .asset-picker-toolitem-preview, .asset-picker-toolitem-icon) {
+  width: calc(100% + 2 * var(--picker-card-pad));
+  max-width: none;
+  margin: calc(-1 * var(--picker-card-pad)) calc(-1 * var(--picker-card-pad)) 2px;
+  border-radius: 0;
+}
+/* A picture that may hold transparency sits on the same checkerboard as an Assets tile. */
+.asset-picker-grid:not(.assets-shelf.is-list *) img.asset-picker-thumb {
+  background: repeating-conic-gradient(var(--ui-color-surface-muted) 0% 25%, var(--ui-color-surface-canvas) 0% 50%) 50% / 16px 16px;
+  box-sizing: border-box;
+  padding: 8px;
+}
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-id { display: none; }
+/* A tool's cover takes the same slot as an asset's picture, so the tabs line up. */
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-toolitem :is(.asset-picker-toolitem-preview, .asset-picker-toolitem-icon) { height: var(--picker-thumb-h); }
+.asset-picker-toolgrid:not(.assets-shelf.is-list *) { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card > .asset-picker-fmt {
+  top: var(--picker-thumb-h);
+  bottom: auto;
+  right: 6px;
+  transform: translateY(calc(-100% - 6px));
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 88%, transparent);
+  color: var(--ui-color-text-default);
 }
 
 .asset-picker-empty,
@@ -665,6 +713,9 @@
    open for multi-add); a toast covers upload / webcam / pasted-link adds with no tile. */
 .asset-picker-card.is-added, .asset-picker-toolitem.is-added { border-color: hsl(var(--primary)); }
 .asset-picker-card.is-addfail, .asset-picker-toolitem.is-addfail { border-color: hsl(var(--destructive)); }
+/* A grid card has no outline to recolour, so the answer to "+ Add" is a ring. */
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card.is-added { box-shadow: 0 0 0 2px hsl(var(--primary)); }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card.is-addfail { box-shadow: 0 0 0 2px hsl(var(--destructive)); }
 .asset-picker-added {
   position: absolute;
   inset: 0;
