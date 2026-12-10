@@ -28,6 +28,7 @@ import {
   findItemGroupId,
   launcherSlotKey,
   normalizeLauncherLayout,
+  placeLauncherItems,
   removeItemFromLauncherGroup,
   renameLauncherGroup,
   reorderLauncherSlot,
@@ -82,11 +83,13 @@ export interface GalleryLauncherOptions {
   host?: LauncherProfileHost;
   initialLayout?: ToolLauncherLayoutV1;
   getAvailableRefs?: () => readonly LauncherItemRef[];
+  getSelectedRefs?: () => ReadonlySet<string>;
   getHiddenRefs?: () => ReadonlySet<string>;
   getItemMeta?: (ref: LauncherItemRef) => LauncherItemMeta | undefined;
   isEnabled?: () => boolean;
   onDragMove?: () => void;
   onLayoutChange?: (layout: ToolLauncherLayoutV1) => void;
+  onCloseGroup?: () => void;
   onOpenGroup?: (groupId: string, popoverGridEl: HTMLElement) => void;
   t?: (s: string) => string;
   timers?: LauncherTimers;
@@ -206,6 +209,8 @@ function pointInsideRect(x: number, y: number, rect: DOMRect): boolean {
 }
 
 interface ActiveDragState {
+  refs: string[];
+  lastReorder: string | null;
   pointerId: number;
   pointerType: string;
   startX: number;
@@ -257,6 +262,58 @@ interface OpenPopoverState {
   gridEl: HTMLElement;
   triggerEl: HTMLElement | null;
   focusTrap: FocusTrap;
+}
+
+function createFolderDialog(doc: Document, group: LauncherGroupV1, gridEl: HTMLElement, surface: LauncherSurface, tr: (key: string) => string) {
+  const backdropEl = doc.createElement('div');
+  backdropEl.className = 'launcher-folder-backdrop';
+
+  const popoverEl = doc.createElement('div');
+  popoverEl.className = 'launcher-folder-popover';
+  popoverEl.setAttribute('role', 'dialog');
+  popoverEl.setAttribute('aria-label', group.name);
+  popoverEl.dataset.launcherPopoverGroup = group.id;
+
+  const headEl = doc.createElement('header');
+  headEl.className = 'launcher-folder-head';
+
+  const titleInput = doc.createElement('input');
+  titleInput.type = 'text';
+  titleInput.className = 'launcher-folder-title-input';
+  titleInput.value = group.name;
+  titleInput.setAttribute('aria-label', tr('Folder name'));
+
+  const actionsEl = doc.createElement('div');
+  actionsEl.className = 'launcher-folder-actions';
+
+  const ungroupBtn = doc.createElement('button');
+  ungroupBtn.type = 'button';
+  ungroupBtn.className = 'launcher-folder-ungroup';
+  ungroupBtn.dataset.launcherUngroup = '';
+  ungroupBtn.textContent = tr('Ungroup');
+
+  const closeBtn = doc.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'launcher-folder-close';
+  closeBtn.dataset.launcherClose = '';
+  closeBtn.setAttribute('aria-label', tr('Close folder'));
+  const closeSvg = parseSvgNode(doc, icon('close', { size: 16 }));
+  if (closeSvg) closeBtn.append(closeSvg);
+  else closeBtn.textContent = '×';
+
+  actionsEl.append(ungroupBtn, closeBtn);
+  headEl.append(titleInput, actionsEl);
+
+  const folderGridEl = doc.createElement('div');
+  folderGridEl.className = 'launcher-folder-grid tool-masonry';
+  folderGridEl.classList.toggle('tool-masonry--utility', surface === 'utilities');
+  for (const key of ['browseLayout', 'browseDensity', 'cardSize']) {
+    if (gridEl.dataset[key]) folderGridEl.dataset[key] = gridEl.dataset[key];
+  }
+
+  popoverEl.append(headEl, folderGridEl);
+  backdropEl.append(popoverEl);
+  return { backdropEl, popoverEl, titleInput, folderGridEl, ungroupBtn, closeBtn };
 }
 
 export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLauncherController {
@@ -552,7 +609,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       const tile = tileByRef.get(ref);
       if (tile) memberNodes.push(tile);
     }
-    openPopover.gridEl.append(...memberNodes);
+    syncCardOrder(openPopover.gridEl, memberNodes);
     for (const child of [...openPopover.gridEl.children]) {
       if (child instanceof HTMLElement && !memberNodes.includes(child)) {
         child.remove();
@@ -706,50 +763,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const triggerEl = openOpts?.triggerEl ?? groupCardById.get(groupId) ?? null;
 
     if (!openPopover) {
-      const backdropEl = doc.createElement('div');
-      backdropEl.className = 'launcher-folder-backdrop';
-
-      const popoverEl = doc.createElement('div');
-      popoverEl.className = 'launcher-folder-popover';
-      popoverEl.setAttribute('role', 'dialog');
-      popoverEl.setAttribute('aria-label', resolvedGroup.group.name);
-      popoverEl.dataset.launcherPopoverGroup = groupId;
-
-      const headEl = doc.createElement('header');
-      headEl.className = 'launcher-folder-head';
-
-      const titleInput = doc.createElement('input');
-      titleInput.type = 'text';
-      titleInput.className = 'launcher-folder-title-input';
-      titleInput.value = resolvedGroup.group.name;
-      titleInput.setAttribute('aria-label', tr('Folder name'));
-
-      const actionsEl = doc.createElement('div');
-      actionsEl.className = 'launcher-folder-actions';
-
-      const ungroupBtn = doc.createElement('button');
-      ungroupBtn.type = 'button';
-      ungroupBtn.className = 'launcher-folder-ungroup';
-      ungroupBtn.dataset.launcherUngroup = '';
-      ungroupBtn.textContent = tr('Ungroup');
-
-      const closeBtn = doc.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'launcher-folder-close';
-      closeBtn.dataset.launcherClose = '';
-      closeBtn.setAttribute('aria-label', tr('Close folder'));
-      const closeSvg = parseSvgNode(doc, icon('close', { size: 16 }));
-      if (closeSvg) closeBtn.append(closeSvg);
-      else closeBtn.textContent = '×';
-
-      actionsEl.append(ungroupBtn, closeBtn);
-      headEl.append(titleInput, actionsEl);
-
-      const folderGridEl = doc.createElement('div');
-      folderGridEl.className = 'launcher-folder-grid';
-
-      popoverEl.append(headEl, folderGridEl);
-      backdropEl.append(popoverEl);
+      const { backdropEl, popoverEl, titleInput, folderGridEl, ungroupBtn, closeBtn } =
+        createFolderDialog(doc, resolvedGroup.group, gridEl, surface, tr);
       portalEl.append(backdropEl);
 
       const saveTitleIfChanged = (): void => {
@@ -864,6 +879,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     for (const child of [...folderGridEl.children]) {
       child.remove();
     }
+    opts.onCloseGroup?.();
     backdropEl.remove();
     openPopover = null;
 
@@ -1306,14 +1322,20 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   // ─── Pointer Hold-Drag-to-Reorder & Center-Dwell-to-Group ───────────────────
 
+  let highlightedDrop: HTMLElement | null = null;
   function clearDropGroupHighlight(): void {
-    for (const el of tileByRef.values()) el.classList.remove('is-launcher-drop-group');
-    for (const el of groupCardById.values()) el.classList.remove('is-launcher-drop-group');
+    highlightedDrop?.classList.remove('is-launcher-drop-group');
+    highlightedDrop = null;
   }
 
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
+    const source = state.sourceSlot;
+    const selection = opts.getSelectedRefs?.();
+    if (source.kind === 'item' && selection?.has(source.ref)) {
+      state.refs = lastResolved.flatMap(slot => slot.kind === 'item' ? [slot.ref] : slot.visibleItems).filter(ref => selection.has(ref));
+    }
     suppressNextClick = true;
     gridEl.classList.remove('reveal-armed');
     gridEl.classList.add('is-launcher-dragging');
@@ -1322,7 +1344,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const slot = state.sourceSlot;
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
       : state.sourceEl.querySelector('.launcher-group-mosaic')?.cloneNode(true) ?? buildMosaicCell(undefined);
-    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY, state.pointerType);
+    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY, state.pointerType, state.refs.length);
   }
 
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
@@ -1362,7 +1384,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       }
     }
 
-    if (!hoveredEl || !hoveredRect) {
+    if (!hoveredEl || !hoveredRect || state.refs.includes(hoveredEl.dataset.launcherRef ?? '')) {
       if (state.dwellTimer !== null) {
         clearTimeout(state.dwellTimer);
         state.dwellTimer = null;
@@ -1397,6 +1419,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
           if (drag !== state || state.dwellTargetKey !== targetKey) return;
           state.armedGroupTarget = hoveredSlot;
           clearDropGroupHighlight();
+          highlightedDrop = targetNode;
           targetNode.classList.add('is-launcher-drop-group');
         }, groupDwellMs);
       }
@@ -1423,7 +1446,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (sourceIdx < toIdx) toIdx -= 1;
     toIdx = Math.max(0, Math.min(toIdx, slots.length - 1));
     if (toIdx !== sourceIdx) {
-      layout = reorderLauncherSlot(
+      layout = state.refs.length > 1 ? placeLauncherItems(layout, currentAvailableRefs(), state.refs, {
+        anchor: hoveredSlot, after: relX >= OUTER_EDGE_RATIO,
+      }) : reorderLauncherSlot(
         layout,
         currentAvailableRefs(),
         launcherSlotKey(state.sourceSlot),
@@ -1447,7 +1472,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
           if (drag !== state || !openPopover) return;
           state.popoverExitTimer = null;
           closeGroup({ restoreFocus: false });
-          layout = removeItemFromLauncherGroup(layout, currentAvailableRefs(), refToUnfile);
+          layout = state.refs.length > 1
+            ? placeLauncherItems(layout, currentAvailableRefs(), state.refs, { anchor: { kind: 'group', id: state.inPopoverGroupId! }, after: true })
+            : removeItemFromLauncherGroup(layout, currentAvailableRefs(), refToUnfile);
           state.inPopoverGroupId = null;
           sync();
           const refreshedTile = tileByRef.get(refToUnfile);
@@ -1469,14 +1496,19 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const members = visibleSlotElements(openPopover.groupId);
     for (let i = 0; i < members.length; i++) {
       const el = members[i]!;
-      if (el.dataset.launcherRef === state.sourceSlot.ref) continue;
+      if (state.refs.includes(el.dataset.launcherRef ?? '')) continue;
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0 && pointInsideRect(x, y, r)) {
         const grp = layout.groups.find((g) => g.id === openPopover?.groupId);
         if (!grp) return;
         const fromIdx = grp.items.indexOf(state.sourceSlot.ref);
-        if (fromIdx >= 0 && fromIdx !== i) {
-          layout = reorderWithinLauncherGroup(layout, grp.id, fromIdx, i);
+        const targetRef = el.dataset.launcherRef!;
+        if (state.lastReorder === targetRef) return;
+        if (fromIdx >= 0 && fromIdx !== grp.items.indexOf(targetRef)) {
+          state.lastReorder = targetRef;
+          layout = state.refs.length > 1
+            ? placeLauncherItems(layout, currentAvailableRefs(), state.refs, { groupId: grp.id, anchor: { kind: 'item', ref: targetRef }, after: fromIdx < grp.items.indexOf(targetRef) })
+            : reorderWithinLauncherGroup(layout, grp.id, fromIdx, grp.items.indexOf(targetRef));
           sync();
           state.sourceEl.classList.add('is-launcher-drag-source');
         }
@@ -1506,6 +1538,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       startY: pt.clientY,
       lastX: pt.clientX,
       lastY: pt.clientY,
+      refs: sourceSlot.kind === 'item' ? [sourceSlot.ref] : [],
+      lastReorder: null,
       sourceSlot,
       sourceEl,
       originLayout: normalizeLauncherLayout(layout),
@@ -1594,16 +1628,19 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (armed && state.sourceSlot.kind === 'item') {
       const draggedRef = state.sourceSlot.ref;
       if (armed.kind === 'group') {
-        const next = addItemToLauncherGroup(layout, currentAvailableRefs(), draggedRef, armed.id);
+        const next = state.refs.length > 1 ? placeLauncherItems(layout, currentAvailableRefs(), state.refs, { groupId: armed.id })
+          : addItemToLauncherGroup(layout, currentAvailableRefs(), draggedRef, armed.id);
         commitLayout(next, true);
         openGroup(armed.id, { editName: true });
         return;
       }
       if (armed.kind === 'item' && armed.ref !== draggedRef) {
+        if (state.refs.length > 1) {
+          groupItems([armed.ref, ...state.refs], { open: true, editName: true });
+          return;
+        }
         const existingIds = new Set(layout.groups.map((g) => g.id));
-        const next = createLauncherGroup(layout, currentAvailableRefs(), draggedRef, armed.ref, {
-          name: tr('Folder'),
-        });
+        const next = createLauncherGroup(layout, currentAvailableRefs(), draggedRef, armed.ref, { name: tr('Folder') });
         const created = next.groups.find((g) => !existingIds.has(g.id));
         commitLayout(next, true);
         if (created) openGroup(created.id, { editName: true });

@@ -59,6 +59,7 @@ export const DEFAULT_OTHER_GROUP_ID = 'lolly-default-other';
  * the first screen leads with the tools most people come for and the group itself
  * shows that tiles can be grouped. A pack that ships none of them shows no group.
  */
+declare const __LOLLY_LAUNCHER_OTHER__: readonly string[] | null;
 export const DEFAULT_OTHER_TOOL_REFS: readonly LauncherItemRef[] = [
   'booth-studio', 'deck-studio', 'doc-studio', 'finish-preview', 'flythrough', 'frame', 'growth', 'icon', 'lottie-digi-ad',
   'multi-page-pdf', 'print-sheet', 'record', 'signature', 'wordmark', 'card', 'card-deck', 'captions',
@@ -72,9 +73,10 @@ export const DEFAULT_OTHER_TOOL_REFS: readonly LauncherItemRef[] = [
  * on the group is an ordinary one to rename, reorder, empty or dissolve.
  */
 export function defaultToolLauncherLayout(name: string): ToolLauncherLayoutV1 {
+  const items = typeof __LOLLY_LAUNCHER_OTHER__ === 'undefined' ? DEFAULT_OTHER_TOOL_REFS : __LOLLY_LAUNCHER_OTHER__ ?? DEFAULT_OTHER_TOOL_REFS;
   return {
     order: [{ kind: 'group', id: DEFAULT_OTHER_GROUP_ID }],
-    groups: [{ id: DEFAULT_OTHER_GROUP_ID, name, items: [...DEFAULT_OTHER_TOOL_REFS], createdAt: FALLBACK_TIMESTAMP, updatedAt: FALLBACK_TIMESTAMP }],
+    groups: [{ id: DEFAULT_OTHER_GROUP_ID, name, items: [...items], createdAt: FALLBACK_TIMESTAMP, updatedAt: FALLBACK_TIMESTAMP }],
   };
 }
 
@@ -628,6 +630,39 @@ export function addItemToLauncherGroup(
 
   const settled = autoDissolveSingletonGroups(order, groups, touchedGroupIds);
   return normalizeLauncherLayout(settled);
+}
+
+/** Move a selection together, preserving the order captured when the drag began. */
+export function placeLauncherItems(
+  layout: ToolLauncherLayoutV1,
+  available: readonly string[],
+  refs: readonly string[],
+  destination: { groupId?: string; anchor?: LauncherSlotV1; after?: boolean },
+): ToolLauncherLayoutV1 {
+  const next = seedLayoutWithAvailable(layout, available);
+  const moved = new Set(refs);
+  const { groupId, anchor, after } = destination;
+  const group = groupId ? next.groups.find(g => g.id === groupId) : undefined;
+  if (!moved.size || (groupId && !group) || (anchor?.kind === 'item' && moved.has(anchor.ref))) return layout;
+  const touched = new Set<string>();
+  const now = new Date().toISOString();
+  for (const g of next.groups) {
+    if (!g.items.some(ref => moved.has(ref))) continue;
+    g.items = g.items.filter(ref => !moved.has(ref));
+    g.updatedAt = now;
+    if (g !== group) touched.add(g.id);
+  }
+  next.order = next.order.filter(slot => slot.kind !== 'item' || !moved.has(slot.ref));
+  if (group) {
+    const index = anchor?.kind === 'item' ? group.items.indexOf(anchor.ref) : -1;
+    group.items.splice(index < 0 ? group.items.length : index + Number(!!after), 0, ...moved);
+    group.updatedAt = now;
+  } else {
+    const index = anchor ? next.order.findIndex(slot => launcherSlotKey(slot) === launcherSlotKey(anchor)) : -1;
+    const slots = Array.from(moved, ref => ({ kind: 'item' as const, ref }));
+    next.order.splice(index < 0 ? next.order.length : index + Number(!!after), 0, ...slots);
+  }
+  return normalizeLauncherLayout(autoDissolveSingletonGroups(next.order, next.groups, touched));
 }
 
 /** Reorder an item inside `groupId` from `fromIndex` to `toIndex`. */

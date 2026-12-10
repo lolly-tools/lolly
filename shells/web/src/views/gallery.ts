@@ -555,6 +555,29 @@ function homeShelvesHtml(only: GalleryMountOpts['only']): string {
   return only ? '' : '<div class="published-mount"></div>';
 }
 
+function placeGalleryBulkBar(viewEl: HTMLElement, parent: Element | null): void {
+  const bar = viewEl.querySelector('.gallery-bulkbar');
+  if (bar && parent && bar.parentElement !== parent) parent.append(bar);
+}
+
+function paintGallerySelection(viewEl: HTMLElement, selected: ReadonlySet<string>): void {
+  for (const el of viewEl.querySelectorAll<HTMLElement>('.gtile[data-select-ref]')) {
+    const on = selected.has(el.dataset.selectRef!);
+    el.classList.toggle('is-selected', on);
+    el.querySelector('.tile-check')?.setAttribute('aria-pressed', String(on));
+  }
+}
+
+function wireGallerySelectionDots(gallery: HTMLElement | null | undefined, select: (ref: string, shift: boolean) => void): void {
+  gallery?.addEventListener('click', event => {
+    const dot = (event.target as Element).closest<HTMLElement>('.tile-check[data-select]');
+    if (!dot) return;
+    event.preventDefault();
+    event.stopPropagation();
+    select(dot.dataset.select!, event.shiftKey);
+  });
+}
+
 export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts: GalleryMountOpts = {}): Promise<void> {
   if (!opts.only && redirectToDefaultView()) return;
   document.title = opts.only ? 'Utilities - Lolly' : 'Lolly';
@@ -734,7 +757,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const ensureBulkBar = (): Promise<typeof import('../lib/bulk-bar.ts')> =>
     (bulkReady ??= import('../lib/bulk-bar.ts').then((m) => {
       bulkMod = m;
-      const root = viewEl.querySelector('.gallery');
+      const root = viewEl.querySelector('.launcher-folder-popover') ?? viewEl.querySelector('.gallery');
       if (root && !viewEl.querySelector('.gallery-bulkbar')) {
         root.insertAdjacentHTML('beforeend', m.bulkBarHtml(bulkBarCfg));
         // Bulk-action dispatch - delegated on the now-present, stable bar node.
@@ -998,6 +1021,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   const pillbar    = viewEl.querySelector<HTMLElement>('.filter-pop-pills'); // category pills now live in the filter popover
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
+  const gallery = masonry?.closest<HTMLElement>('.gallery');
 
   const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);
   // False once this gallery is no longer the mounted view - a background job that
@@ -1014,13 +1038,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // projects/catalog) over the tiles' top-left selection dots. Everything repaints
   // IN PLACE - applyView()'s live-node model must never see a re-render here.
   const selectableTiles = (): HTMLElement[] =>
-    masonry ? [...masonry.querySelectorAll<HTMLElement>('.gtile[data-select-ref]')] : [];
+    [...(viewEl.querySelector('.launcher-folder-grid') ?? masonry ?? viewEl).querySelectorAll<HTMLElement>('.gtile[data-select-ref]')];
   function paintSelection(): void {
-    for (const el of selectableTiles()) {
-      const on = selected.has(el.dataset.selectRef!);
-      el.classList.toggle('is-selected', on);
-      el.querySelector('.tile-check')?.setAttribute('aria-pressed', String(on));
-    }
+    paintGallerySelection(viewEl, selected);
     syncBulkBar();
   }
   // Marquee + Shift-range wiring (lib/tile-select.ts) is lazy-loaded OFF the boot path:
@@ -1061,12 +1081,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   // Selection dots - delegated on the persistent masonry node so the per-render
   // innerHTML rebuilds don't orphan the handler. Shift-click extends from the anchor.
-  masonry?.addEventListener('click', (e) => {
-    const dot = (e.target as HTMLElement).closest<HTMLElement>('.tile-check[data-select]');
-    if (!dot) return;
-    e.preventDefault(); e.stopPropagation();
-    const ref = dot.dataset.select!;
-    tileSelect?.onDotClick(ref, e.shiftKey, () => {
+  wireGallerySelectionDots(gallery, (ref, shiftKey) => {
+    tileSelect?.onDotClick(ref, shiftKey, () => {
       if (selected.has(ref)) selected.delete(ref); else selected.add(ref);
       paintSelection();
     });
@@ -1190,7 +1206,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // card shows the tool's own icon rather than a broken image - never a blank or
   // broken tile. Error events don't bubble, so listen in the capture phase. Saved-
   // session thumbs are data: URLs and never hit this path.
-  masonry?.addEventListener('error', (e) => {
+  gallery?.addEventListener('error', (e) => {
     const img = e.target;
     if (!(img instanceof HTMLImageElement) || !img.classList.contains('gtile-hero-img')) return;
     const hero = img.closest('.gtile-hero--preview');
@@ -1206,7 +1222,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // see armPreviewReveal) and fade in only once their image has actually decoded, so
   // the first view never flashes a blank or half-loaded preview - each appears on its
   // own as it arrives. Like the error handler above, load doesn't bubble → capture.
-  masonry?.addEventListener('load', (e) => {
+  gallery?.addEventListener('load', (e) => {
     // A committed preview is usually an <img>, but an animated HTML card is an <iframe>
     // (see previewMedia) - both fire a capture-phase load, and both reveal the hero.
     const el = e.target;
@@ -1220,7 +1236,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // first setup you land in (openExample). Modified / middle clicks fall through to the
   // slide's plain href, so cmd/ctrl/middle-click still open a fresh tab. Delegated on the
   // persistent masonry node (attached once) so it survives the innerHTML rebuilds in render().
-  masonry?.addEventListener('click', (e) => {
+  gallery?.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const target = e.target as HTMLElement;
     // Controls with their own behaviour (resume, the selection dot, carousel nav/dots)
@@ -1248,7 +1264,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // focus" console warning. Preventing mousedown's default blocks the focus move (and
   // text-selection) without cancelling the click, so navigation and open-in-new-tab
   // still fire. tabindex="-1" already keeps them out of the tab order.
-  masonry?.addEventListener('mousedown', (e) => {
+  gallery?.addEventListener('mousedown', (e) => {
     if ((e.target as HTMLElement).closest('.gcar-open, .gtile-hero')) e.preventDefault();
   });
 
@@ -1513,6 +1529,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       host,
       getAvailableRefs: availableLauncherRefs,
       getHiddenRefs: () => hiddenTools,
+      getSelectedRefs: () => selected,
       getItemMeta: (ref) => resolveGalleryLauncherItemMeta(ref, {
         onlyUtility: opts.only === 'utility',
         viewOf: viewByRef,
@@ -1521,7 +1538,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       }),
       isEnabled: isLauncherGestureEnabled,
       onDragMove: () => ctxMenuRef?.close(),
+      onCloseGroup: () => placeGalleryBulkBar(viewEl, viewEl.querySelector('.gallery')),
       onOpenGroup: (_groupId, popoverGridEl) => {
+        placeGalleryBulkBar(viewEl, popoverGridEl.parentElement);
+        paintSelection();
         for (const car of popoverGridEl.querySelectorAll<HTMLElement>('.gcar')) wantLooks(car);
         previewQueue.wake();
       },

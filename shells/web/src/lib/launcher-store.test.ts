@@ -12,11 +12,13 @@ import type { Profile, ToolLauncherLayoutV1 } from '@lolly-tools/core/host-v1';
 import {
   addItemToLauncherGroup,
   createLauncherGroup,
+  createLauncherGroupFromItems,
   dissolveLauncherGroup,
   findItemGroupId,
   launcherSlotKey,
   loadLauncherLayout,
   normalizeLauncherLayout,
+  placeLauncherItems,
   readLauncherLayout,
   removeItemFromLauncherGroup,
   renameLauncherGroup,
@@ -333,4 +335,16 @@ test('the default Tools layout holds one group, placed after every other tool', 
   // Once the group is moved off the end it is an ordinary group: new tools go last.
   const moved = { order: [{ kind: 'group' as const, id: DEFAULT_OTHER_GROUP_ID }, { kind: 'item' as const, ref: 'design' }], groups: layout.groups };
   assert.deepEqual(resolveLauncherGrid(moved, available).map(slot => slot.kind === 'item' ? slot.ref : 'group'), ['group', 'design', 'chart', 'qr-code']);
+});
+
+test('moving a selection out of a folder keeps its order and releases the remaining card', () => {
+  const available = ['one', 'two', 'three', 'four'];
+  const { layout, groupId } = createLauncherGroupFromItems(undefined, available, available.slice(0, 3), { name: 'Other' });
+  assert.ok(groupId);
+  const next = placeLauncherItems(layout, available, ['two', 'one'], {
+    anchor: { kind: 'group', id: groupId }, after: true,
+  });
+  assert.deepEqual(next.groups, []);
+  assert.deepEqual(next.order, ['three', 'two', 'one', 'four'].map(ref => ({ kind: 'item', ref })));
+  assert.deepEqual(layout.groups[0]?.items, ['one', 'two', 'three']);
 });

@@ -32,6 +32,7 @@ function setupDom(
   t: TestContext,
   tiles: readonly TileFixture[] = DEFAULT_TILES,
   initialLayout?: ToolLauncherLayoutV1,
+  selected = new Set<string>(),
 ) {
   const html =
     '<!doctype html><html><body><div id="gallery-masonry" class="tool-masonry" data-launcher-cols="2"></div></body></html>';
@@ -82,6 +83,7 @@ function setupDom(
     gridEl,
     host,
     initialLayout,
+    getSelectedRefs: () => selected,
     timers: { holdMs: 25, groupDwellMs: 25, popoverExitDwellMs: 25 },
   });
 
@@ -540,4 +542,17 @@ test('groupItems groups a multi-selection in order, skips .tile-check checkmark 
     'data:image/png;base64,LAZYCOVER',
     'group mosaic refreshes live as soon as grouped tool cover finishes loading',
   );
+});
+
+test('a multi-drag carries one preview and groups every selected tool on drop', t => {
+  const refs = ['qr-code', 'chart-creator'];
+  const env = setupDom(t, DEFAULT_TILES, undefined, new Set(refs));
+  [...env.gridEl.children].forEach((el, i) => { mockRect(el as HTMLElement, i * 110, 0, 100, 100); });
+  const tile = env.originalNodes.get(refs[0]!)!;
+  dispatchPointer(env.win, tile, 'pointerdown', { clientX: 50, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 270, clientY: 50 });
+  assert.equal(env.win.document.querySelectorAll('.launcher-drag-ghost').length, 1);
+  assert.equal(env.win.document.querySelector('.launcher-drag-count')?.textContent, '2');
+  dispatchPointer(env.win, env.win.document, 'pointerup', { clientX: 270, clientY: 50 });
+  assert.deepEqual(env.launcher.getLayout().groups[0]?.items, ['street-map', ...refs]);
 });
