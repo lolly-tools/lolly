@@ -468,12 +468,13 @@
   border-radius: calc(var(--radius) * 1.1);
   background: var(--ui-color-surface-muted);
   overflow: hidden;
-  box-shadow: 0 .1rem .4rem #0002;
+  box-shadow: var(--ui-elevation-control);
   contain-intrinsic-size: auto 134px;
 }
-.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card:hover { box-shadow: 0 .3rem .9rem #00000026; }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card:hover { box-shadow: var(--ui-elevation-panel); }
 .asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card:focus-within {
-  box-shadow: 0 0 0 2px var(--ui-color-focus-ring, hsl(var(--primary)));
+  box-shadow: var(--ui-elevation-control);
+  outline: 2px solid var(--ui-color-focus-ring, hsl(var(--primary)));
 }
 .asset-picker-grid:not(.assets-shelf.is-list *) :is(.asset-picker-card, .asset-picker-card-pick) > :is(.asset-picker-thumb, .asset-picker-thumb-stub, .asset-picker-thumb-motion, .asset-picker-toolitem-preview, .asset-picker-toolitem-icon) {
   width: calc(100% + 2 * var(--picker-card-pad));
@@ -714,8 +715,8 @@
 .asset-picker-card.is-added, .asset-picker-toolitem.is-added { border-color: hsl(var(--primary)); }
 .asset-picker-card.is-addfail, .asset-picker-toolitem.is-addfail { border-color: hsl(var(--destructive)); }
 /* A grid card has no outline to recolour, so the answer to "+ Add" is a ring. */
-.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card.is-added { box-shadow: 0 0 0 2px hsl(var(--primary)); }
-.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card.is-addfail { box-shadow: 0 0 0 2px hsl(var(--destructive)); }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card.is-added { outline: 2px solid hsl(var(--primary)); }
+.asset-picker-grid:not(.assets-shelf.is-list *) .asset-picker-card.is-addfail { outline: 2px solid hsl(var(--destructive)); }
 .asset-picker-added {
   position: absolute;
   inset: 0;
