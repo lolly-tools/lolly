@@ -1317,6 +1317,18 @@
       "group": "Author tools and design systems"
     },
     {
+      "slug": "agents-make-tools",
+      "title": "Agents make tools",
+      "src": "agents-make-tools.md",
+      "description": "Write a Lolly tool as an agent: the smallest tool in full, the input types, what a hook may return, what is refused, and the check, fix and pack loop.",
+      "section": "build",
+      "path": "build/agents-make-tools",
+      "icon": "sparkle",
+      "aliases": [],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Agents, APIs and integrations"
+    },
+    {
       "slug": "tool-skills",
       "title": "Tool skills",
       "src": "tool-skills.md",

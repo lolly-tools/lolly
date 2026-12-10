@@ -35,61 +35,10 @@ import { HOST_V1_OPTIONAL_APIS, type HostApiName } from '../packages/core/src/ho
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ROOTS = ['community', 'brands/suse/tools', 'brands/lolly-start/tools'];
 
-export interface RequiresAnalysis {
-  /** Every optional API the hooks mention at all. */
-  used: HostApiName[];
-  /** The subset the hooks feature-detect somewhere. */
-  guarded: HostApiName[];
-  /** used minus guarded - what `requires` should say. */
-  required: HostApiName[];
-}
+export { analyseRequires, stripComments, type RequiresAnalysis } from '../packages/node-shell/src/tool-source-checks.ts';
+import { analyseRequires } from '../packages/node-shell/src/tool-source-checks.ts';
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Static read of one hooks.js: which optional host APIs it uses, and which it guards. */
-/**
- * Comments are prose, not calls. A hooks.js header that explains "host.text.toPath
- * emits absolute segments" must not count as a reach into host.text - it is exactly
- * how the first pass of this analyser over-listed nine tools (2026-09-06). Block
- * comments go first; a line comment is one that starts a line or follows code, so a
- * `//` inside a URL string (`'https://…'`) is left alone.
- */
-export function stripComments(src: string): string {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
-}
-
-export function analyseRequires(hooksSource: string | null | undefined): RequiresAnalysis {
-  const src = stripComments(hooksSource ?? '');
-  const used: HostApiName[] = [];
-  const guarded: HostApiName[] = [];
-  for (const api of HOST_V1_OPTIONAL_APIS) {
-    const a = escapeRe(api);
-    // A real use reaches INTO the API (a member access or call), not merely names it.
-    const use = new RegExp(`\\bhost\\.${a}\\s*(\\?\\.|[.(\\[])`);
-    if (!use.test(src)) continue;
-    used.push(api);
-    // A guard is any place the bare API (no member access behind it) is read as a
-    // value: tested, compared, typeof'd, optional-chained, or assigned to a local
-    // that the hooks then check. `host && host.tokens ? host.tokens : null` and
-    // `if (typeof host !== 'undefined' && host && host.tokens) {` are the two
-    // shapes the shipped tools actually use.
-    const bare = `\\bhost\\.${a}\\b(?!\\s*[.(\\[])`;
-    const guards = [
-      `\\bhost\\.${a}\\s*\\?\\.`,                 // host.text?.toPath
-      `\\btypeof\\s+host\\.${a}\\b`,              // typeof host.text
-      `\\bif\\s*\\(\\s*!?\\s*host\\.${a}\\s*[)&|]`, // if (host.text) / if (!host.text) / if (host.text && …)
-      `${bare}\\s*(&&|\\|\\||\\?\\?|\\?|\\)|:|,|;|$)`, // host.text && … / host.text ? … / … && host.text) …
-      `!\\s*${bare}`,                                // !host.text
-      `['"]${a}['"]\\s+in\\s+host\\b`,            // 'text' in host
-      `\\bhost\\.${a}\\s*(===|!==|==|!=)`,        // host.text === undefined
-      `=\\s*${bare}`,                                // const text = host.text (then checked)
-    ];
-    if (guards.some((g) => new RegExp(g, 'm').test(src))) guarded.push(api);
-  }
-  return { used, guarded, required: used.filter((u) => !guarded.includes(u)) };
-}
 
 /** The ENGINE_VERSION minor that first mentioned `host.<api>`, from the changelog. */
 export function apiIntroductions(changelog: string): Map<HostApiName, string> {

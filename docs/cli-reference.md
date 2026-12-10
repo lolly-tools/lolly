@@ -56,7 +56,7 @@ A hook's input notice with tone `error` produces the gate warning `INPUT_NOTICE_
 <!--i:eti-code-->
 ## The --json envelope
 
-`--json` puts **one JSON document on stdout and nothing else**; every human line moves to stderr. It works on `list`, `describe`, `assets`, `validate`, `smoke`, `batch`, `preflight`, `models`, `mix`, `music`, `speak`, `transcribe`, `ocr`, `detect-ai`, `reword`, `rebrand`, `read`, `check`, `compose`, `look` (with `--output`), `sample`, `trace`, `system`, `start`, `files`, `prepare`, `learning`, `intent`, `projects` and `reports`, and on `measure --text`, `measure --text-layers` and `package` of a Lolly Design document.
+`--json` puts **one JSON document on stdout and nothing else**; every human line moves to stderr. It works on `list`, `describe`, `assets`, `validate`, `smoke`, `batch`, `preflight`, `models`, `mix`, `music`, `speak`, `transcribe`, `ocr`, `detect-ai`, `reword`, `rebrand`, `read`, `check`, `compose`, `look` (with `--output`), `sample`, `trace`, `tool`, `system`, `start`, `files`, `prepare`, `learning`, `intent`, `projects` and `reports`, and on `measure --text`, `measure --text-layers` and `package` of a Lolly Design document.
 
 It is **not** available on a render, because a render's stdout is the file; asking for both is a usage error. `lolly speak --out=- --json` is refused for the same reason.
 
@@ -279,6 +279,25 @@ A logical asset input such as `image://brand/logo`, `catalog://lolly/logo/primar
 On `lolly run`, `--theme=<name>` can stay beside `--themes=<a,b>` when the two pick from different groups, and every file then keeps the held theme: `--theme=beach --themes=light,dark` writes a light file and a dark file, both in Beach. Two flags that pick from one group are refused, and the refusal gives the `--_themes` value to type for one file. A saved session (`lolly run <file.lolly>`) still refuses the pair. In a template, a colour field bound with `"$field": {"fill": "<id>"}` sets the fill of a box or a path and `"$field": {"fg": "<id>"}` sets a text layer's colour. A binding on another kind of layer is refused with the kinds that property can drive.
 
 `measure` and `package` also take a Lolly Design document directly, and `inspect --forensic` reports located AI clues and their coverage ([AI evidence in Lolly Verify](/info/verify-ai-evidence.html)). [Rebuild a deck from the terminal](/info/cli-decks.html) covers the Lolly Design forms.
+
+<!--i:eti-hammer-->
+## Check and pack a tool you wrote (lolly tool)
+
+```bash
+lolly tool check my-name-badge                 # the manifest, the template, the hooks, then a drawing of each example
+lolly tool check my-name-badge --json          # the same report as one JSON document
+lolly tool check my-name-badge --out-dir=out   # keep each drawing
+lolly tool pack my-name-badge                  # write my-name-badge.lolly
+lolly run my-name-badge.lolly --trust-tool --name="Grace Hopper" --export=svg --output=badge.svg
+```
+
+`lolly tool` works on one tool that is in no catalogue: a folder holding `tool.json` and `template.html`, or a `.lolly` that carries a tool. `check` reads the files and then draws the tool at its defaults and at each example in the manifest, with the hooks in the strict worker a shared tool always runs in. Each finding has a stable `code`, the file, the line where one is known and one sentence saying what to change. The exit code is 0 when no finding is an error, 1 when one is. Warnings do not fail the check.
+
+`pack` writes the folder as one `.lolly`, in the layout the app writes when a person shares a tool. It refuses with exit 4 while the text checks find an error, when the id belongs to a catalogue tool, and when the output exists without `--force`. `--made-by=<name>` records who the file says made the tool; the app shows that name at its trust prompt.
+
+`lolly run <tool.lolly> --trust-tool` draws a packed hand-written tool as SVG and the data formats, with every declared input as a flag. PNG and PDF come from the app. A tool made with [Share with rules](/info/create-a-tool.html) keeps its own path and its picture formats.
+
+[Agents make tools](/info/agents-make-tools.html) lists the finding codes and the fields of the JSON report.
 
 <!--i:eti-pin-->
 ## Take a document apart (lolly unpack)

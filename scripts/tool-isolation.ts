@@ -35,53 +35,8 @@ import { spawnSync } from 'node:child_process';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ROOTS = ['community', 'brands/suse/tools', 'brands/lolly-start/tools'];
 
-/** Globals a hook may touch in the page realm that a Worker does not have (or
- *  has with different semantics). Matched as identifiers, not substrings. */
-export const REALM_BOUND_GLOBALS = [
-  'document', 'window', 'DOMParser', 'XMLSerializer', 'Image', 'HTMLElement', 'HTMLCanvasElement',
-  'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'localStorage', 'sessionStorage',
-  'navigator', 'location', 'history', 'MutationObserver', 'ResizeObserver', 'IntersectionObserver',
-  'CanvasRenderingContext2D', 'FontFace', 'matchMedia', 'devicePixelRatio', 'screen',
-] as const;
-
-export interface IsolationAnalysis {
-  /** Realm-bound globals the hooks reference, with the first line each appears on. */
-  realmBound: { name: string; line: number }[];
-  clean: boolean;
-}
-
-/** Strip comments and string literals so a mention in prose is not a use. */
-function codeOnly(src: string): string {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-    .replace(/(^|[^:\\])\/\/[^\n]*/g, (_m, pre) => pre)
-    .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g, (m) => m.replace(/[^\n]/g, ' '));
-}
-
-export function analyseIsolation(hooksSource: string | null | undefined): IsolationAnalysis {
-  const src = codeOnly(hooksSource ?? '');
-  const realmBound: { name: string; line: number }[] = [];
-  for (const name of REALM_BOUND_GLOBALS) {
-    // A bare identifier, not a property (`host.window`, `foo.document`), not an
-    // object literal key (`{ screen: 1 }`), and not a `typeof`-guarded probe.
-    const re = new RegExp(`(?<![\\w$.])${name}(?![\\w$]|\\s*:(?!:))`);
-    const m = re.exec(src);
-    if (!m) continue;
-    const before = src.slice(Math.max(0, m.index - 12), m.index);
-    if (/typeof\s+$/.test(before)) {
-      // `typeof document !== 'undefined'` alone is a guard; count it only when
-      // the same name is also used unguarded elsewhere.
-      const again = new RegExp(`(?<![\\w$.])${name}(?![\\w$]|\\s*:(?!:))`, 'g');
-      let unguarded = false;
-      for (const mm of src.matchAll(again)) {
-        if (!/typeof\s+$/.test(src.slice(Math.max(0, mm.index - 12), mm.index))) { unguarded = true; break; }
-      }
-      if (!unguarded) continue;
-    }
-    realmBound.push({ name, line: src.slice(0, m.index).split('\n').length });
-  }
-  return { realmBound, clean: realmBound.length === 0 };
-}
+export { REALM_BOUND_GLOBALS, analyseIsolation, type IsolationAnalysis } from '../packages/node-shell/src/tool-source-checks.ts';
+import { analyseIsolation } from '../packages/node-shell/src/tool-source-checks.ts';
 
 function toolDirs(root: string): string[] {
   const abs = resolve(ROOT, root);

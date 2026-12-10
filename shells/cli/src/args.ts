@@ -128,6 +128,8 @@ export const RESERVED_SUBCOMMANDS = [
   'check',
   // `compose` lays slides out from the slide master's archetypes as a Design document (plan 291 W6).
   'compose',
+  // `tool` checks and packs one tool that is in no catalog.
+  'tool',
   // `app` serves a built web app locally and opens it in the installed browser.
   'app',
 ] as const;
