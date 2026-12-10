@@ -128,11 +128,10 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   box-shadow: var(--ui-effect-liquid-glass-lens);
 }
 
-/* Design popovers, menus, floating inspector, phone inspector sheet, & timeline band. */
+/* Floating Design menus, inspector and timeline. The docked sheets share a surface with the tab bar. */
 html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
-  .fc-popover,
-  .dtb-menu,
-  .design-phone-panel
+  .fc-popover:not(.fc-popover--bottom-sheet),
+  .dtb-menu
 ) {
   background: var(--ui-liquid-glass-panel-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-panel-blur);
