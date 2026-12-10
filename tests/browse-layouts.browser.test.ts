@@ -246,11 +246,15 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
     await page.keyboard.press('Escape');
 
     // The quiet "+ New": muted at rest, full while its card is hovered.
-    const quiet = page.locator('.tool-masonry .gtile:not(.gtile--unavailable)[data-tool-id] .gtile-new-icon').first();
+    // The density switch redraws the cards. Wait until the grid stops changing, then look
+    // the card up by selector on every check, because an older handle may be detached.
+    await settled(page);
+    const quietSel = '.tool-masonry .gtile:not(.gtile--unavailable)[data-tool-id] .gtile-new-icon';
+    const quiet = page.locator(quietSel).first();
     await page.mouse.move(2, 450);
     assert.ok(Number(await quiet.evaluate(el => getComputedStyle(el).opacity)) < 1, 'quiet at rest');
     await quiet.locator('xpath=ancestor::article[1]').hover();
-    await page.waitForFunction((el) => getComputedStyle(el!).opacity === '1', await quiet.elementHandle(), { timeout: 2_000 });
+    await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 2_000 });
     assert.equal(await page.locator('.tool-masonry .gtile-new:visible').count(), 0, 'Card draws no Grid pill');
 
     // Right to left: the dot moves to the thumbnail's inline start, the right side.
