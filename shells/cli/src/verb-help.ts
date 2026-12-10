@@ -129,6 +129,41 @@ Exit codes:
   5  warnings to review (the full report, ok false)
 `;
 
+/** `lolly tool --help`. */
+export const TOOL_HELP = `lolly tool: check and pack a tool you wrote, so a person can open it in Lolly.
+
+Usage:
+  lolly tool check <folder|file.lolly> [--out-dir=<dir>] [--json]
+  lolly tool pack <folder> [--output=<file.lolly>] [--made-by=<name>] [--force] [--json]
+
+A tool folder holds tool.json and template.html, and may hold styles.css, hooks.js
+and assets/.
+
+check reads the manifest, the template and the hooks, then draws the tool at its
+defaults and at each example in the manifest, with the hooks in the strict worker a
+shared tool always runs in. Each finding has a code, a file, a line where one is
+known and one sentence saying what to change.
+  --out-dir=<dir>   keep each drawing in this folder
+  --json            the report as one JSON document on stdout
+
+pack writes the tool as one .lolly: <id>.lolly in this folder, or --output. It runs
+the text checks first and does not draw; run check for that.
+  --output=<file.lolly>   where to write (- for stdout)
+  --made-by=<name>        who the file says made the tool, shown at the trust prompt
+  --force                 replace an existing file
+
+Then: lolly run <file.lolly> --trust-tool [--<input>=value] --export=svg
+
+Exit codes:
+  0  check: no finding is an error (warnings do not fail). pack: written
+  1  check: at least one finding is an error
+  2  a wrong invocation: no path, an unknown flag, a file that is not a tool
+  4  pack: the tool has an error, the id belongs to a catalogue tool, or the
+     output exists without --force
+
+Guide: https://lolly.tools/info/build/agents-make-tools.html
+`;
+
 /** `lolly package --help`. */
 export const PACKAGE_HELP = `lolly package: a Design document as a .lolly the app reopens as the same
 document, pictures and name included.
@@ -410,6 +445,7 @@ export function verbHelp(args: readonly string[]): string | null {
   if (verb === 'read') return READ_HELP;
   if (verb === 'check') return CHECK_HELP;
   if (verb === 'package') return PACKAGE_HELP;
+  if (verb === 'tool') return TOOL_HELP;
   if (verb === 'measure') return MEASURE_HELP;
   if (verb === 'run' && /\.lolly$/i.test(positionals[1] ?? '')) return SESSION_RUN_HELP;
   return null;

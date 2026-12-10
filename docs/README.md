@@ -118,6 +118,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Determinism | [determinism.md](determinism.md) |
 | Reproducibility | [reproducibility.md](reproducibility.md) |
 | Build a tool | [authoring-tools.md](authoring-tools.md) |
+| Agents make tools | [agents-make-tools.md](agents-make-tools.md) |
 | Tool skills | [tool-skills.md](tool-skills.md) |
 | Tool manifests | [tool-manifest.md](tool-manifest.md) |
 | Tool inputs | [tool-inputs.md](tool-inputs.md) |
