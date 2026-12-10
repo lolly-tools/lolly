@@ -32,6 +32,7 @@ function setupDom(
   t: TestContext,
   tiles: readonly TileFixture[] = DEFAULT_TILES,
   initialLayout?: ToolLauncherLayoutV1,
+  extra: Partial<Parameters<typeof createGalleryLauncher>[0]> = {},
 ) {
   const html =
     '<!doctype html><html><body><div id="gallery-masonry" class="tool-masonry" data-launcher-cols="2"></div></body></html>';
@@ -83,6 +84,7 @@ function setupDom(
     host,
     initialLayout,
     timers: { holdMs: 25, groupDwellMs: 25, popoverExitDwellMs: 25 },
+    ...extra,
   });
 
   t.after(() => {
@@ -390,6 +392,50 @@ test('pointer drag reorders on outer 28% edge, groups on 380ms center-44% dwell,
 
   assert.equal(env.launcher.getOpenGroupId(), null, 'popover closed after outside dwell');
   assert.equal(env.launcher.getLayout().groups.length, 0, '2-item folder auto-dissolved when member dragged out');
+});
+
+test('a mouse drag past the window edge offers the card as a file, and coming back or Escape leaves the order alone', (t) => {
+  const dropped: string[] = [];
+  const env = setupDom(t, DEFAULT_TILES, undefined, {
+    dragOut: { label: (ref) => (ref === 'street-map' ? null : `Drop to save ${ref}.lolly`), drop: (ref) => dropped.push(ref) },
+  });
+  const tiles = () => [...env.gridEl.children] as HTMLElement[];
+  tiles().forEach((el, idx) => { mockRect(el, idx * 110, 0, 100, 100); });
+  const before = env.slotSignature();
+  const ghostText = () => env.win.document.querySelector('.launcher-drag-ghost > span:last-child')?.textContent;
+  const outside = { clientX: env.win.innerWidth + 60, clientY: 50 };
+
+  const qrTile = env.originalNodes.get('qr-code')!;
+  dispatchPointer(env.win, qrTile, 'pointerdown', { clientX: 50, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 200, clientY: 50 });
+  assert.notDeepEqual(env.slotSignature(), before, 'inside the window the drag still reorders');
+  dispatchPointer(env.win, env.win.document, 'pointermove', outside);
+  assert.equal(ghostText(), 'Drop to save qr-code.lolly');
+  // Back inside, the card reads as itself again and nothing has been saved.
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 60, clientY: 50 });
+  assert.notEqual(ghostText(), 'Drop to save qr-code.lolly');
+  dispatchPointer(env.win, env.win.document, 'pointermove', outside);
+  dispatchPointer(env.win, env.win.document, 'pointerup', outside);
+  assert.deepEqual(dropped, ['qr-code']);
+  assert.deepEqual(env.slotSignature(), before, 'a card released outside goes back where it was');
+
+  // Escape out there cancels: no file, same order.
+  dispatchPointer(env.win, qrTile, 'pointerdown', { clientX: 50, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 90, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', outside);
+  env.win.document.dispatchEvent(new env.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  dispatchPointer(env.win, env.win.document, 'pointerup', outside);
+  assert.deepEqual(dropped, ['qr-code']);
+  assert.deepEqual(env.slotSignature(), before);
+
+  // A card with no file to give, and a touch drag, behave as before.
+  const street = env.originalNodes.get('street-map')!;
+  dispatchPointer(env.win, street, 'pointerdown', { clientX: 250, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 280, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', outside);
+  assert.equal(ghostText(), 'Street Map');
+  dispatchPointer(env.win, env.win.document, 'pointerup', outside);
+  assert.deepEqual(dropped, ['qr-code']);
 });
 
 test('buildLauncherMenuItems and handleMenuAction cover item and folder context menu actions', (t) => {

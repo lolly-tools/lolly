@@ -227,6 +227,10 @@
   font-weight: var(--ui-type-weight-label);
 }
 
+/* Carried past the edge of the window: the caption becomes the instruction, on two lines if it needs them. */
+.launcher-drag-ghost.is-leaving { outline: 2px solid var(--ui-color-action-primary); outline-offset: -2px; }
+.launcher-drag-ghost.is-leaving > span:last-child { white-space: normal; overflow-wrap: anywhere; }
+
 /* ─── Spring-Loaded Folder Popover ─── */
 
 .launcher-folder-backdrop {
