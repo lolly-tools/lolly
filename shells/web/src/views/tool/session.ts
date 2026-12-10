@@ -729,7 +729,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
 
 /** Live editing: the runtime subscriptions, the canvas edit tools and the collab wiring. */export async function wireLiveEditing(tview: ToolViewCtx): Promise<void> {
   await mountToolTextWorkspace(tview);
-  const { TOOL_URL_BASE, actionsApi, actionsEl, backPillOpts, barSeq, brandVarsReady, canBulk, canSaveSession, canvasEditInput, canvasEl, collabHandle, contentEl, deckEditInput, deckLayout, docEditInput, documentLayout, editorLayout, fixedCanvasMode, frameCfg, hasTemplates, isPresent, mountLifecycle, nativeH, nativeW, outerEl, pagesCfg, pagesMode, presentAddress, profileToggle, renderFab, runtime, slot, soundToggle, stageEl, templateMeta, templateParam, templateSeededIds, themeToggle, toolId, transcribeSpec, urlFlags, urlHeight, urlWidth, viewEl } = tview;
+  const { TOOL_URL_BASE, actionsApi, actionsEl, backPillOpts, barSeq, brandVarsReady, canBulk, canSaveSession, canvasEditInput, canvasEl, collabHandle, contentEl, deckEditInput, deckLayout, docEditInput, documentLayout, editorLayout, fixedCanvasMode, frameCfg, hasTemplates, isPresent, mountLifecycle, nativeH, nativeW, outerEl, pagesCfg, pagesMode, presentAddress, profileToggle, renderFab, runtime, slot, stageEl, templateMeta, templateParam, templateSeededIds, toolId, transcribeSpec, urlFlags, urlHeight, urlWidth, viewEl } = tview;
   const documentId = `doc:${globalThis.crypto.randomUUID()}`;
   const { mountToolAgentGuidance, mountToolAgentInvitations, finishToolAgentShare } = await import('../tool-agent-guidance.ts');
   await mountToolAgentGuidance(tview, documentId);
@@ -1535,14 +1535,9 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             redo: tview.history.redoHistory,
             ...tview.history.transactionActions(registerHistory),
           },
-          // Chrome the tool view owns and the overlay's trimmed Lolly menu now hosts: the
-          // theme cycle and sound toggles the retired zoom HUD used to carry (see the
-          // setupStageNav call above), the profile avatar, and the two save rows.
-          // The elements are ADOPTED, not cloned - the HUD is not built in this layout,
-          // so nothing else holds a claim on them.
+          // Design's menu actions use the same preference controls as the shell.
           chrome: {
-            themeToggle: themeToggle ?? undefined,
-            soundToggle: soundToggle ?? undefined,
+            ...tview.designPreferences,
             // The menu row is labelled Save as, so it opens the dialog; the pill's Save
             // is the quick save.
             saveToLibrary:

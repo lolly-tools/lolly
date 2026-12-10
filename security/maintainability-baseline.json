@@ -154,8 +154,8 @@
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1671,
-      "largestFunctionLines": 1513,
+      "lines": 1670,
+      "largestFunctionLines": 1508,
       "importFanIn": 1,
       "importFanOut": 72,
       "typeEscapes": 10
@@ -463,7 +463,7 @@
     "shells/web/src/views/tool-revision-history.ts": 1,
     "shells/web/src/views/tool/render.ts": 2,
     "shells/web/src/views/tool/session.ts": 10,
-    "shells/web/src/views/tool/stage-layout.ts": 6,
+    "shells/web/src/views/tool/stage-layout.ts": 5,
     "shells/web/src/views/valid.ts": 1,
     "shells/web/src/views/world-map.ts": 1
   }

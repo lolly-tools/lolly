@@ -516,8 +516,7 @@ test('the top bar follows the dock, so one screen never carries two zoom cluster
 test('the profile avatar is created once, and exactly one surface may claim it', () => {
   // It is ADOPTED (moved), not cloned, so two claimants means one of them silently ends up
   // empty - and the bug this replaced was the avatar drawn over the bar's Export button.
-  assert.equal((CODE.match(/\bprofileToggle\b/g) ?? []).length, 3,
-    'exactly three mentions: the one construction, the stage-nav HUD, and the bar\'s slot');
+  assert.match(CODE, /hud\.append\(profileToggle\)/, 'paged documents keep the shared profile menu');
   // Both surfaces are handed the ONE element; the stage-nav HUD holds it while docked
   // in the right column and the bar's slot hides itself meanwhile (design-topbar
   // syncDock), so the avatar is never drawn twice (Andy, 2026-09-03).

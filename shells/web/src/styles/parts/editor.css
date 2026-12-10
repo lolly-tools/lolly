@@ -1889,11 +1889,7 @@ button.fc-readout:empty { display: none; }
    The profile avatar is one node the top bar hands over while the column is open
    (design-topbar's profileDock). The File menu stays beside the filename. */
 
-/* Theme cycle + sound toggles docked at the end of the HUD (createThemeToggle /
-   createSoundToggle) - icon-only .stage-nav-btn, set off from the zoom controls by a
-   hairline separator so they don't read as zoom buttons. The explicit svg size pins
-   BOTH icons at 16px; without it a global svg rule wins and - on mobile, where the
-   button becomes width:auto - the icon balloons. */
+/* Keep standalone preference icons at the shared control size. */
 .stage-nav-theme svg,
 .stage-nav-sound svg { width: var(--fs-xl); height: var(--fs-xl); }
 .stage-nav-sep {

@@ -3,9 +3,7 @@ import '../styles/parts/asset-shared.css';
 /**
  * mountZoomHud - the −/readout/+/Fit canvas zoom control, shared by the tool
  * stage nav (.stage-nav), multi-edit's preview grid (.me-zoom) and the
- * catalog's asset inspector + crop dialog (.cat-zoom-hud). Extracted from
- * tool-stage-nav.ts, the richest of the four hand-rolled copies (it already
- * carried theme/sound toggle slots - kept here as `extras`).
+ * catalog's asset inspector + crop dialog (.cat-zoom-hud).
  *
  * Each caller keeps its own container element/class (for positioning and the
  * pill's per-view skin - a fixed canvas overlay, an inline toolbar cluster, a
@@ -75,9 +73,7 @@ export interface ZoomHudOptions {
    *  fit and recomputed per canvas size, so a fixed range doesn't apply there. */
   min?: number;
   max?: number;
-  /** Extra controls (theme/sound toggles) docked after a hairline separator - 
-   *  createThemeToggle/createSoundToggle already emit `.stage-nav-btn`-classed
-   *  elements expecting to sit here. */
+  /** Controls to append after zoom, such as the profile menu. */
   extras?: HTMLElement[];
   /** The data-* attribute used for click delegation (and, for stage-nav, for
    *  editor.css's mobile stacked-order rules). Defaults to a name private to

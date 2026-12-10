@@ -26,11 +26,18 @@ test('carousel PNGs retain lower-page text at different editor zoom levels and r
     await page.getByRole('button', { name: 'Export', exact: true }).click();
     await page.locator('[data-action="format"]').selectOption('png', { force: true });
     await page.locator('[data-action="transparent-bg"]').uncheck();
-    const view = () => page.locator('#tool-canvas-outer').evaluate(el => (el as HTMLElement).style.transform);
-    for (const zoom of ['out', 'in']) {
-      await page.getByRole('button', { name: `Zoom ${zoom}`, exact: true }).click();
-      const before = await view();
-      assert.match(before, /scale\(/, 'exercise the stage navigation transform');
+    const stage = page.locator('#tool-canvas-outer');
+    let previous = await stage.evaluate(el => (el as HTMLElement).style.transform);
+    for (const step of [1, 2]) {
+      await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+      const zoomed = await page.waitForFunction(prior => {
+        const transform = document.querySelector<HTMLElement>('#tool-canvas-outer')?.style.transform;
+        return transform?.includes('scale(') && transform !== prior ? transform : null;
+      }, previous);
+      const before = await zoomed.jsonValue();
+      await zoomed.dispose();
+      assert.ok(before);
+      previous = before;
       const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.locator('[data-action="download"]').click(),
@@ -50,7 +57,7 @@ test('carousel PNGs retain lower-page text at different editor zoom levels and r
         const i = (y * info.width + x) * 4;
         if (data[i]! > 240 && data[i + 1]! > 240 && data[i + 2]! > 240 && data[i + 3]! > 240) lowerTextPixels++;
       }
-      assert.ok(lowerTextPixels > 15_000, `lower-page text missing at zoom ${zoom}: ${lowerTextPixels} pixels`);
+      assert.ok(lowerTextPixels > 15_000, `lower-page text missing at zoom step ${step}: ${lowerTextPixels} pixels`);
       // Delivery can immediately start a saved-history thumbnail in the same
       // export queue. Wait for that capture to hand the editor view back too.
       const restored = await page.waitForFunction(transform => {

@@ -749,17 +749,13 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     }
   }
 
-  // Theme cycle toggle now lives in the canvas zoom HUD (setupStageNav below), not
-  // the sidebar header - so it's shared by every canvas tool (including the
-  // chromeless editor/Design, which has no sidebar) and the header stays
-  // uncluttered. Built once here so setupStageNav can dock it into the HUD.
-  const themeToggle = createThemeToggle(tview.host as unknown as Parameters<typeof createThemeToggle>[0]); tview.themeToggle = themeToggle;
-  // The interface-sound (sfx) toggle rides the same HUD, right after the theme toggle, so
-  // the editor/Design (which has no sidebar) can mute/unmute sounds from the canvas.
-  const soundToggle = createSoundToggle(tview.host as unknown as Parameters<typeof createSoundToggle>[0]); tview.soundToggle = soundToggle;
-  // The profile avatar sits after the sound toggle - icon only, opening the same
-  // consolidated menu the main views' top-right avatar opens (theme, sound/Neurospicy,
-  // Language, Settings…), so a canvas tool needs no separate sidebar language/theme controls.
+  if (tview.designChrome) {
+    tview.designPreferences = {
+      themeToggle: createThemeToggle(tview.host),
+      soundToggle: createSoundToggle(tview.host as unknown as Parameters<typeof createSoundToggle>[0]),
+    };
+  }
+  // The same avatar opens the profile menu on the canvas and in the dock.
   const profileToggle = createProfileControl(
     tview.host as unknown as Parameters<typeof createProfileControl>[0],
     { className: 'stage-nav-profile' }
@@ -914,7 +910,7 @@ export function wireStageZoom(tview: ToolViewCtx): void {
 
 /** Responsive canvas observers, multi-page canvases and presence chrome. */
 export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
-  const { actionsEl, bareExport, canvasEl, chromeless, collab, contentEl, designChrome, editorLayout, hideSidebar, inputsEl, isFull, layout, libraryHost, mountLifecycle, nativeW, outerEl, pagedDoc, profileToggle, runtime, sheetGrip, showExportPanel, shutter, sidebarEl, slot, soundToggle, stageEl, styleEl, themeToggle, toolId, viewEl, visitorPage } = tview;
+  const { actionsEl, bareExport, canvasEl, chromeless, collab, contentEl, designChrome, editorLayout, hideSidebar, inputsEl, isFull, layout, libraryHost, mountLifecycle, nativeW, outerEl, pagedDoc, profileToggle, runtime, sheetGrip, showExportPanel, shutter, sidebarEl, slot, stageEl, styleEl, toolId, viewEl, visitorPage } = tview;
   // The stage resized, so the canvas re-fits - and every remote focus ring and
   // cursor was anchored from rects that just moved. `collabReanchor` is null unless
   // a collab is live, so this stays the one-call observer it has always been.
@@ -968,10 +964,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
         return detail.rect;
       };
     const contentRect = askRect('content');
-    // Pass fitCanvas as the "fit" action so the HUD's Fit button re-fits to the
-    // CURRENT layout (e.g. the area left by the mobile sheet), not just the
-    // stale fit that reset() restores. themeToggle docks into the HUD (its icon
-    // sits alongside the zoom controls; see setupStageNav).
+    // Fit uses the current layout, including the space left by the mobile sheet.
     // Desktop Design keeps one set of zoom controls visible. They live in the right
     // dock when open, and in the top bar when closed. Compact Design uses the picker.
     tview.stageZoom = setupStageNav(
@@ -980,8 +973,6 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
       canvasEl,
       nativeW,
       tview.stageLayout.fitCanvas,
-      themeToggle,
-      soundToggle,
       profileToggle,
       {
         contentRect,
@@ -1016,14 +1007,11 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
       else if (d) tview.stageZoom?.focusRect(d.x, d.y, d.w, d.h);
     };
     stageEl.addEventListener('fc-focus-rect', tview.onFocusRect);
-  } else if (stageEl && pagedDoc && (themeToggle || soundToggle)) {
-    // Paged docs navigate by NATIVE scroll of the canvas surface (no pan/zoom transform),
-    // so there's no zoom HUD - but the theme / sound toggles still dock in the same
-    // bottom-right cluster every canvas tool carries.
+  } else if (stageEl && pagedDoc) {
+    // Paged documents scroll natively. Keep the profile menu within reach.
     const hud = document.createElement('div');
     hud.className = 'stage-nav stage-nav--chrome';
-    if (themeToggle) hud.append(themeToggle);
-    if (soundToggle) hud.append(soundToggle);
+    hud.append(profileToggle);
     stageEl.appendChild(hud);
   } else if (hideSidebar && !visitorPage && !isFull) {
     // Full-bleed utility (is-bare): no zoom HUD, but the consolidated profile menu
