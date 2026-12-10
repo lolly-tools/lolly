@@ -405,7 +405,15 @@ function routeSignature(route: Route): string {
 
 // A view has already applied its own address update. External navigation still
 // compares the complete route, including its query, and restores the new state.
-window.addEventListener('lolly:url-state', () => { mountedRouteSig = routeSignature(parseRoute()); });
+window.addEventListener('lolly:url-state', () => { mountedRouteSig = routeSignature(parseRoute()); if (!historyWindow) underViewHref = location.href; });
+
+// History is a window over the mounted view (views/history-window.ts), and #/history
+// is still its address. While it is open, mountedRouteSig is History's signature and
+// `underSig` is the signature of the view left standing underneath, so that leaving
+// the address for that view closes the window and mounts nothing.
+let historyWindow: { underSig: string; underHref: string; close(): void } | null = null;
+/** The address of the mounted view, kept current while no History window is open. */
+let underViewHref = '';
 
 /**
  * Set once the WebGPU startup check fails (plan 295, section 2). The requirement is
@@ -512,6 +520,42 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // falls back to the outgoing view's mount-time URL.
   const leftHref = takeLeavingHref();
   if (!opts.force && routeSig === mountedRouteSig) return;
+  if (route.name !== 'history' && historyWindow) {
+    // Leaving History's address: close the window. Back to the view underneath is
+    // then nothing more; anywhere else is an ordinary navigation away from that view.
+    const under = historyWindow.underSig;
+    historyWindow.close(); historyWindow = null;
+    mountedRouteSig = under;
+    if (!opts.force && routeSig === under) { underViewHref = location.href; return; }
+  }
+  if (route.name === 'history' && !isIframeMode()) {
+    if (!historyWindow && !mountedRouteSig) {
+      // Opened straight at the address: put the gallery underneath first, then come back.
+      const address = location.hash;
+      history.replaceState(history.state, '', '#/');
+      await navigate(host);
+      if (parseRoute().name !== 'history') location.hash = address;
+      return;
+    }
+    const underSig = historyWindow?.underSig ?? mountedRouteSig;
+    const underHref = historyWindow?.underHref ?? (leftHref || underViewHref || '#/');
+    // Reached by a link from the view underneath: Back is the way out. Reached any
+    // other way (Back or Forward into the address), the entry before is unknown.
+    const pushed = !historyWindow && !!leftHref;
+    historyWindow?.close(); historyWindow = null;
+    mountedRouteSig = routeSig;
+    const { openHistoryWindow } = await import('./views/history-window.ts');
+    if (routeSignature(parseRoute()) !== routeSig) return;
+    const opened = await openHistoryWindow(host, route.params ?? '', () => { if (historyWindow) mountedRouteSig = routeSignature(parseRoute()); }, () => {
+      historyWindow = null;
+      mountedRouteSig = underSig;
+      if (pushed && history.length > 1) history.back(); else history.replaceState(history.state, '', underHref);
+    });
+    if (parseRoute().name !== 'history') { opened.close(); return; }
+    historyWindow = { underSig, underHref, close: opened.close };
+    return;
+  }
+  underViewHref = location.href;
   // A tool open measures its exit beat from here, about the moment of the click.
   const launch = takeCardLaunch(TOOL_OPEN_BEAT_MS);
   const navStart = launch?.at ?? performance.now();
@@ -890,6 +934,8 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     // --- Projects: a gallery-style view of folders of saved sessions. Shares the
     // pro-free folder store + folder-export (gated import); safe to keep even if /pro
     // is removed. ---
+    // Reached only in an embed (iframe mode): everywhere else History is a window over
+    // the mounted view, opened near the top of navigate().
     case 'history': {
       const { mountHistory } = await navigationModule(import('./views/history.ts'), navigation);
       await mountHistory(view, host, route.params, () => { mountedRouteSig = routeSignature(parseRoute()); });
