@@ -54,13 +54,13 @@
 - **확대/축소:** Cmd/Ctrl을 누르고 스크롤하거나 트랙패드에서 핀치하면 포인터를 중심으로 확대/축소해요. 키보드에서는 `0` 또는 `Shift+1`로 전체를 맞추고, `1` 또는 `Shift+0`으로 100%를 설정하며, `Shift+2`로 선택 영역을 맞춰요. `+` / `−`는 포인터가 스테이지 위에 있을 때는 포인터를 중심으로, 그 밖에서는 화면 중앙을 중심으로 확대/축소해요.
 - **이동:** **Space**를 누른 채 끌거나 마우스 가운데 버튼을 누르고 끄세요. 일반 클릭으로는 계속 디자인의 각 부분을 클릭할 수 있어요.
 - **터치:** 핀치해서 확대/축소하고, 끌어서 이동하며, 두 번 탭하면 화면에 맞춰져요.
-- **확대/축소 HUD:** 모서리의 Lolly 소용돌이를 누르고 있으면 `−`, **Fit**, `+`가 펼쳐져요. 소용돌이를 짧게 탭하면 이전처럼 프로필 메뉴가 열려요.
+- **캔버스 확대 및 축소**. 백분율을 선택해 배율을 바꾸거나 캔버스를 창에 맞추세요. 100%를 선택하면 실제 크기로 표시됩니다.
 
 Lolly Design에서 **Fit all**은 아트보드와 독립된 레이어까지 포함해요. 수동 확대/축소는 페이지가 보기의 절반을 채울 때까지 20% 아래로 줄일 수 있어요. 최종 하한은 기본 Fit 배율의 5%와 절대 확대/축소 배율 2% 중 작은 쪽이에요.
 
 출력 크기를 바꿀 때마다 보기가 자동으로 전체에 맞춰져요.
 
-![캔버스 모서리의 소용돌이에서 펼쳐진 확대/축소 HUD - 빼기, Fit, 더하기, 그 뒤에 테마와 소리 토글, 위치를 옮기는 손잡이가 있어요](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![캔버스 확대 및 축소](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### 실행 취소 및 다시 실행
 

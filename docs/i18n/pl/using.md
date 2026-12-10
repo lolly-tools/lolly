@@ -54,13 +54,13 @@ Wybór dotyczy tej pracy. Jest zapisany w linku i zachowanej sesji. Każdy kolor
 - **Powiększanie:** Cmd/Ctrl i przewijanie lub szczypnięcie na gładziku, względem wskaźnika. Z klawiatury `0` lub `Shift+1` dopasowuje wszystko, `1` lub `Shift+0` ustawia 100%, a `Shift+2` dopasowuje zaznaczenie. `+` / `−` zmieniają powiększenie wokół wskaźnika, gdy jest nad sceną, a w innym przypadku wokół środka.
 - **Przesuwanie:** przytrzymaj **Space** i przeciągnij lub przeciągnij środkowym przyciskiem myszy. Zwykłe kliknięcia nadal służą do klikania części projektu.
 - **Dotyk:** szczypnij, aby powiększyć, przeciągnij, aby przesunąć i stuknij dwukrotnie, aby dopasować.
-- **HUD powiększenia:** przytrzymaj wir Lolly w rogu, aby rozwinąć `−`, **Fit** i `+`. Krótkie stuknięcie wiru nadal otwiera menu Twojego profilu.
+- **Powiększenie płótna**. Wybierz wartość procentową, aby zmienić powiększenie lub dopasować płótno do okna. Wartość 100% pokazuje rzeczywisty rozmiar.
 
 W Lolly Design **Fit all** uwzględnia obszary robocze i luźne warstwy. Ręczne oddalanie może zejść poniżej 20%, aż strona wypełni połowę widoku. Dolna granica to mniejsza z dwóch wartości: 5% zwykłej skali Fit lub 2% powiększenia bezwzględnego.
 
 Zmiana rozmiaru wyjściowego zawsze ponownie dopasowuje widok.
 
-![HUD powiększenia rozwinięty z wiru w rogu kanwy - minus, Fit, plus, następnie przełączniki motywu i dźwięku oraz uchwyt do przesuwania](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Powiększenie płótna](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Cofaj i ponawiaj
 

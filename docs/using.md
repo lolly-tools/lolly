@@ -54,13 +54,13 @@ The choice belongs to this piece. It travels in the link and the saved session. 
 - **Zoom:** Cmd/Ctrl-scroll or pinch on a trackpad, centred on your pointer. On the keyboard, `0` or `Shift+1` fits all, `1` or `Shift+0` is 100% and `Shift+2` fits the selection. `+` / `−` zoom around the pointer when the pointer is over the stage, otherwise around the centre.
 - **Pan:** hold **Space** and drag, or drag with the middle mouse button. Plain clicks stay free for clicking parts of the design.
 - **Touch:** pinch to zoom, drag to pan and double-tap to fit.
-- **Zoom HUD:** press and hold the Lolly swirl in the corner to unfold `−`, **Fit** and `+`. A short tap on the swirl still opens your profile menu.
+- **Zoom controls:** select the percentage to zoom in, zoom out, fit the canvas or choose an exact scale. Choose **100%** for actual size. On desktop, the **−** and **+** buttons step the zoom directly.
 
 In Lolly Design, **Fit all** includes artboards and loose layers. Manual zoom can go below 20% until the page fills half the view. The hard stop is the lower of 5% of the plain Fit scale and 2% absolute zoom.
 
 Changing the output size always snaps the view back to a fit.
 
-![The zoom HUD unfolded from the swirl in the corner of the canvas - minus, Fit, plus, then the theme and sound toggles and the grip that moves it](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Canvas zoom controls beside the appearance, sound and profile controls](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Undo and redo
 

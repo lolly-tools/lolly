@@ -54,13 +54,13 @@
 - **ズーム:** Cmd/Ctrlを押しながらスクロールするか、トラックパッドでピンチすると、ポインターを中心に拡大縮小します。キーボードでは、`0`または`Shift+1`で全体表示、`1`または`Shift+0`で100%、`Shift+2`で選択範囲に合わせます。`+` / `−`は、ポインターがステージ上ならその位置を中心に、それ以外では中央を中心にズームします。
 - **パン:** **Space**を押しながらドラッグするか、マウスの中ボタンでドラッグします。通常のクリックでは、引き続きデザインの各部分をクリックできます。
 - **タッチ:** ピンチでズームし、ドラッグでパンします。ダブルタップすると全体が収まります。
-- **ズームHUD:** 隅のLollyのうずまきを押し続けると、`−`、**Fit**、`+`が開きます。短くタップした場合は、引き続きプロフィールメニューが開きます。
+- **キャンバスのズーム**　パーセント表示を選ぶと、倍率を変更したり、キャンバス全体をウィンドウに収めたりできます。100% で原寸表示になります。
 
 Lolly Designでは、**Fit all**の対象にアートボードと独立したレイヤーも含まれます。手動のズームでは、ページが表示領域の半分を占めるまで、20%より小さくできます。下限は、通常のFit倍率の5%か絶対倍率の2%のうち、低い方です。
 
 出力サイズを変えると、ビューは必ず全体が収まる倍率に戻ります。
 
-![キャンバスの隅のうずまきから開いたズームHUD。マイナス、Fit、プラス、テーマと音の切り替え、位置を変えるグリップが並ぶ](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![キャンバスのズーム](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### 元に戻す／やり直す
 

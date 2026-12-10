@@ -54,13 +54,13 @@ Essa escolha vale para esta peça. Ela acompanha o link e a sessão salva. Todas
 - **Zoom:** Cmd/Ctrl com rolagem ou gesto de pinça no trackpad, com centro no ponteiro. No teclado, `0` ou `Shift+1` ajusta tudo à visualização, `1` ou `Shift+0` define 100% e `Shift+2` ajusta a seleção. `+` / `−` dão zoom em torno do ponteiro quando ele está sobre a área de edição; caso contrário, em torno do centro.
 - **Deslocar:** mantenha **Space** pressionado e arraste ou use o botão do meio do mouse para arrastar. Cliques comuns continuam disponíveis para clicar nas partes do design.
 - **Toque:** use pinça para o zoom, arraste para deslocar e dê dois toques para ajustar.
-- **HUD de zoom:** pressione e segure o redemoinho do Lolly no canto para exibir `−`, **Fit** e `+`. Um toque breve no redemoinho continua abrindo o menu do perfil.
+- **Zoom da tela**. Selecione a porcentagem para alterar o zoom ou ajustar a tela à janela. A opção de 100% mostra o tamanho real.
 
 No Lolly Design, **Fit all** abrange as pranchetas e as camadas soltas. O zoom manual pode cair abaixo de 20% até que a página ocupe metade da visualização. O limite mínimo é o menor valor entre 5% da escala Fit comum e 2% de zoom absoluto.
 
 Alterar o tamanho da saída sempre reajusta a visualização para caber.
 
-![O HUD de zoom expandido a partir do redemoinho no canto do canvas - menos, Fit, mais e depois os alternadores de tema e som e a alça para movê-lo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom da tela](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Desfazer e refazer
 

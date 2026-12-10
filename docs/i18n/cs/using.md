@@ -54,13 +54,13 @@ Volba patří k tomuto dílu. Přenáší se v odkazu i uložené relaci. Říd�
 - **Zvětšení:** podrž Cmd/Ctrl a otáčej kolečkem nebo použij štípnutí na trackpadu, se středem na ukazateli. Na klávesnici `0` nebo `Shift+1` přizpůsobí vše, `1` nebo `Shift+0` nastaví 100 % a `Shift+2` přizpůsobí výběr. `+` / `−` mění zvětšení kolem ukazatele, pokud je nad scénou, jinak kolem středu.
 - **Posun:** drž **Space** a táhni nebo táhni prostředním tlačítkem myši. Běžným kliknutím můžeš dál vybírat části návrhu.
 - **Dotyk:** štípnutí mění zvětšení, tažení posouvá a dvojité klepnutí přizpůsobí zobrazení.
-- **HUD zvětšení:** podržením spirály Lolly v rohu rozbalíš `−`, **Fit** a `+`. Krátkým klepnutím na spirálu se stále otevírá nabídka profilu.
+- **Přiblížení plátna**. Kliknutím na procenta změníte měřítko nebo přizpůsobíte plátno oknu. Hodnota 100 % zobrazí skutečnou velikost.
 
 V Lolly Design bere **Fit all** v úvahu kreslicí plochy i volné vrstvy. Při ručním oddalování může zvětšení klesnout pod 20 %, dokud stránka nezabere polovinu zobrazení. Pevný limit je nižší z hodnot 5 % běžného měřítka Fit a 2 % absolutního zvětšení.
 
 Při změně velikosti výstupu se zobrazení vždy znovu přizpůsobí.
 
-![HUD zvětšení rozbalený ze spirály v rohu plátna - minus, Fit, plus, potom přepínače motivu a zvuku a úchyt pro přesouvání](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Přiblížení plátna](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Zpět a znovu
 

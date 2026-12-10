@@ -112,8 +112,9 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 
 /* Floating zoom / stage HUD, group-scope breadcrumb, and locked-layer pills. */
 html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
-  .stage-nav,
-  .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor[data-zoomed="1"],
+  .stage-nav:not([data-docked]),
+  .fullscreen-toggle-float,
+  .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor,
   .fc-scope-crumb,
   .fc-lock-pill
 ) {
@@ -126,6 +127,21 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .stage-nav .stage-nav-btn:is(:hover:not(:disabled), [aria-pressed="true"]) {
   background: var(--ui-liquid-glass-lens);
   box-shadow: var(--ui-effect-liquid-glass-lens);
+}
+
+/* The dark glass shows bright artwork through its tint. Give each neutral
+   control the same dark ink as the main view tabs when its backdrop is light. */
+html:where([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]):where([data-theme="dark"], [data-theme="brand"]) {
+  --stage-glass-ink: color-mix(in srgb, black 90%, hsl(var(--primary)));
+}
+html[data-ui-depth="flat"] { --stage-glass-ink: initial; }
+html[data-a11y-contrast="high"] { --stage-glass-ink: initial; }
+.tool-stage :is(.design-topbar .dtb-btn, .stage-nav-btn, .stage-nav-level, .fullscreen-toggle-float)[data-light-backdrop] {
+  color: var(--stage-glass-ink, var(--ui-color-text-default));
+}
+.tool-stage .dtb-name[data-light-backdrop]:not(:focus, :hover),
+.tool-stage .dtb-name[data-light-backdrop]:not(:focus, :hover)::placeholder {
+  color: var(--stage-glass-ink, var(--ui-color-text-default));
 }
 
 /* Floating Design menus, inspector and timeline. The docked sheets share a surface with the tab bar. */
