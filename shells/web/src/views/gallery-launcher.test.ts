@@ -385,6 +385,10 @@ test('pointer drag reorders on outer 28% edge, groups on 380ms center-44% dwell,
   // 3. Dragging a member tile outside the popover bounds for 420ms (configured 25ms in test) closes popover and unfiles the tile.
   const popover = env.win.document.querySelector<HTMLElement>('.launcher-folder-popover')!;
   mockRect(popover, 100, 100, 400, 300);
+  // The released drag's click must not open the tool. A new tap can still open one.
+  const releasedClick = new env.win.MouseEvent('click', { bubbles: true, cancelable: true });
+  qrTile.dispatchEvent(releasedClick);
+  assert.equal(releasedClick.defaultPrevented, true);
   dispatchPointer(env.win, qrTile, 'pointerdown', { clientX: 200, clientY: 200 });
   dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 20, clientY: 20 });
   await wait(45);
@@ -587,3 +591,42 @@ test('groupItems groups a multi-selection in order, skips .tile-check checkmark 
     'group mosaic refreshes live as soon as grouped tool cover finishes loading',
   );
 });
+
+test('a multi-drag carries one preview and groups every selected tool on drop', t => {
+  const refs = ['qr-code', 'chart-creator'];
+  const env = setupDom(t, DEFAULT_TILES, undefined, {
+    getSelectedRefs: () => new Set(refs),
+    dragOut: { label: () => assert.fail('multi-drag must not offer a single file'), drop: () => assert.fail('unexpected file export') },
+  });
+  [...env.gridEl.children].forEach((el, i) => { mockRect(el as HTMLElement, i * 110, 0, 100, 100); });
+  const tile = env.originalNodes.get(refs[0]!)!;
+  dispatchPointer(env.win, tile, 'pointerdown', { clientX: 50, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 270, clientY: 50 });
+  assert.equal(env.win.document.querySelectorAll('.launcher-drag-ghost').length, 1);
+  assert.equal(env.win.document.querySelector('.launcher-drag-count')?.textContent, '2');
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: env.win.innerWidth + 60, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 270, clientY: 50 });
+  dispatchPointer(env.win, env.win.document, 'pointerup', { clientX: 270, clientY: 50 });
+  assert.deepEqual(env.launcher.getLayout().groups[0]?.items, ['street-map', ...refs]);
+});
+
+for (const surface of ['tools', 'utilities'] as const) {
+  test(`a single card dropped outside its folder immediately rejoins the ${surface} grid`, t => {
+    const env = setupDom(t, DEFAULT_TILES, undefined, { surface });
+    const members = ['qr-code', 'chart-creator', 'street-map'];
+    const id = env.launcher.groupItems(members, { open: true });
+    assert.ok(id);
+    const panel = env.win.document.querySelector<HTMLElement>('.launcher-folder-popover')!;
+    const tile = env.originalNodes.get('qr-code')!;
+    mockRect(panel, 200, 100, 400, 320);
+    mockRect(tile, 220, 130, 100, 100);
+    const other = env.originalNodes.get('social-card')!;
+    mockRect(other, 20, 100, 100, 100);
+    dispatchPointer(env.win, tile, 'pointerdown', { clientX: 250, clientY: 150 });
+    dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 245, clientY: 165 });
+    dispatchPointer(env.win, env.win.document, 'pointerup', { clientX: 30, clientY: 150 });
+    assert.equal(env.launcher.getOpenGroupId(), null);
+    assert.deepEqual(env.launcher.getLayout().groups[0]?.items, members.slice(1));
+    assert.equal(other.previousElementSibling, tile);
+  });
+}
