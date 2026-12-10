@@ -276,6 +276,27 @@ offers the same file as **Download project (.lolly)**. To put one tool's render 
 slide, give the slide's media slot the tool's embed link
 (`{ "id": "https://lolly.tools/tool/chart.svg?..." }`); it re-renders on open.
 
+## Making a tool for someone
+
+When a person will make the same kind of piece again with different words, colours
+or pictures, write them a **tool** and hand over one `.lolly`. They open it in the
+app, accept the trust prompt and change the fields themselves, with no model in the
+loop. There is no single command for this: you write the folder.
+
+1. **Write** `my-<name>/tool.json` (the inputs) and `my-<name>/template.html` (an
+   `<svg>` root that prints them as `{{id}}`). Add `hooks.js` only for a
+   calculation. The id starts `my-`.
+2. **Check**: `lolly tool check my-<name> --json`. Each finding has a `code`, a
+   `file`, a `line` and a `fix`. Fix and repeat until `ok` is `true`.
+   `--out-dir=<dir>` keeps the drawings so you can look at them.
+3. **Pack**: `lolly tool pack my-<name> --made-by="<who>"`.
+4. **Try**: `lolly run my-<name>.lolly --trust-tool --<input>=value --export=svg`.
+
+In a hook, `model` is a list of `{ id, value }`, and the page globals (`document`,
+`window`, `fetch`) are refused: read values and call `host.*`. The full guide, with
+two tools to copy, is `docs/agents-make-tools.md`
+(https://lolly.tools/info/build/agents-make-tools.html).
+
 ## Reproducible output
 
 A default render embeds a fresh timestamp (Content Credentials and the pixel

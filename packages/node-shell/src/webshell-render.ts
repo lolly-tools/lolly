@@ -920,7 +920,10 @@ export async function renderToolPackageViaWebShell(bytes: Uint8Array, toolId: st
     });
     waiting = await waitForExport(page, format);
     const downloading = waiting.result;
-    await page.goto(exportUrl(base,toolId,query,format,{}), {waitUntil:'commit'});
+    // `--text=` rides the query as `text`, which the web shell does not read: it travels as
+    // the text mode here, so the file keeps live words when the caller asked.
+    const text = new URLSearchParams(query).get('text');
+    await page.goto(exportUrl(base,toolId,query,format,text === 'live' || text === 'outline' ? {text} : {}), {waitUntil:'commit'});
     const download = await downloading;
     const path = await download.path(); if (!path) throw new BrowserError('The tool produced no output file.');
     const rendered = new Uint8Array(await readFile(path));

@@ -598,6 +598,14 @@
       "note": "Not traced for rights. A package carries the document and the pictures it names; whether the app's reviewed redistribution rules and CREDITS.txt (delivery.lolly-pack) apply here is not checked."
     },
     {
+      "id": "delivery.cli-tool-pack",
+      "kind": "delivery",
+      "title": "A hand-written tool as a .lolly from the terminal (lolly tool pack), and the drawings lolly tool check keeps",
+      "status": "not-assessed",
+      "code": ["shells/cli/src/tool.ts"],
+      "note": "Not traced for rights. The pack carries the files of the tool folder as they are, tool-local assets included, with no rights record and no CREDITS.txt. The drawings from lolly tool check --out-dir are written with no credential."
+    },
+    {
       "id": "delivery.cli-mix",
       "kind": "delivery",
       "title": "lolly mix: a design timeline's soundtrack as a WAV",

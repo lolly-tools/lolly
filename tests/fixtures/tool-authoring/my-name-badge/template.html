@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560">
+  <rect width="900" height="560" rx="32" fill="#ffffff"/>
+  <rect width="900" height="150" rx="32" fill="{{accent}}"/>
+  <rect y="118" width="900" height="32" fill="{{accent}}"/>
+  <circle cx="450" cy="150" r="84" fill="#ffffff" stroke="{{accent}}" stroke-width="8"/>
+  <text x="450" y="174" text-anchor="middle" font-size="68" font-weight="700"
+        font-family="sans-serif" fill="{{accent}}">{{initials}}</text>
+  <text x="450" y="350" text-anchor="middle" font-size="{{nameSize}}" font-weight="700"
+        font-family="sans-serif" fill="#1a1a1a">{{name}}</text>
+  {{#if showRole}}<text x="450" y="430" text-anchor="middle" font-size="40"
+        font-family="sans-serif" fill="#555555">{{role}}</text>{{/if}}
+</svg>

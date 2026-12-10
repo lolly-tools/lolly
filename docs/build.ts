@@ -364,6 +364,7 @@ const pages: Page[] = [
   { slug: 'determinism', title: 'Determinism', src: 'determinism.md', pathway: 'builders', canonicalPath: 'build/determinism', contentLicense: 'CC-BY-SA-4.0', description: 'Same inputs, same file: one render path behind every shell, what is byte-reproducible and what is not, and the receipts for both.' },
   { slug: 'reproducibility', title: 'Reproducibility', src: 'reproducibility.md', pathway: 'builders', canonicalPath: 'build/reproducibility', contentLicense: 'CC-BY-SA-4.0', description: 'The URL is the artifact: every input travels as parameters, so a link re-renders next year, and the limits of what a bare link can carry.' },
   { slug: 'authoring-tools', title: 'Build a tool', src: 'authoring-tools.md', pathway: 'builders', canonicalPath: 'build/authoring-tools', contentLicense: 'CC-BY-SA-4.0', description: 'Write a Lolly tool by hand: a working two-file tool, what each file in the folder does, and which guide covers each part of the manifest, template and hooks.' },
+  { slug: 'agents-make-tools', title: 'Agents make tools', src: 'agents-make-tools.md', pathway: 'builders', canonicalPath: 'build/agents-make-tools', contentLicense: 'CC-BY-SA-4.0', description: 'Write a Lolly tool as an agent: the smallest tool in full, the input types, what a hook may return, what is refused, and the check, fix and pack loop.' },
   { slug: 'tool-skills', title: 'Tool skills', src: 'tool-skills.md', pathway: 'builders', canonicalPath: 'build/tool-skills', contentLicense: 'CC-BY-SA-4.0', description: 'Ship guidance with a tool so AI agents use it well: generated and authored skills, their limits, and where agents find them.' },
   { slug: 'tool-manifest', title: 'Tool manifests', src: 'tool-manifest.md', pathway: 'builders', canonicalPath: 'build/tool-manifest', contentLicense: 'CC-BY-SA-4.0', description: 'The field reference for tool.json: required fields, listing, host needs, the render block, openWith, colourway opt-out, examples and walkthroughs.' },
   { slug: 'tool-inputs', title: 'Tool inputs', src: 'tool-inputs.md', pathway: 'builders', canonicalPath: 'build/tool-inputs', contentLicense: 'CC-BY-SA-4.0', description: 'Choose input types and properties, show inputs conditionally, prefill from the profile, keep personal values out of links and reuse shared ids.' },
@@ -827,6 +828,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     { label: 'Agents, APIs and integrations', items: [
       { slug: 'ai-agents', label: 'AI Agents' },
       { slug: 'learning-integration', label: 'Learning integration' },
+      { slug: 'agents-make-tools', label: 'Agents make tools' },
       { slug: 'tool-skills', label: 'Tool skills' },
       { slug: 'mcp', label: 'MCP Server' },
       { slug: 'open-document-agents', label: 'Agents in an open document' },
@@ -6050,7 +6052,7 @@ const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'creators', label: 'Music', slugs: ['background-music', 'music-generator', 'generated-music'] },
   { hub: 'creators', label: 'Team playbooks and comparisons', slugs: ['positioning', 'compare', 'compare-canva', 'compare-adobe', 'compare-figma', 'compare-render-apis', 'compare-converters', 'compare-penpot', 'compare-brand-portals', 'dam-production', 'sales', 'press', 'marketing', 'legal'] },
   { hub: 'builders', label: 'Architecture and contracts', slugs: ['design-tool-contract', 'text-composition-engine', 'colour-engine', 'overview', 'document-model', 'constraints', 'determinism', 'reproducibility', 'host-api', 'data-transfer'] },
-  { hub: 'builders', label: 'Agents, APIs and integrations', slugs: ['ai-agents', 'learning-integration', 'tool-skills', 'mcp', 'open-document-agents', 'work-document-agents', 'work-automation-api', 'work-api', 'work-resumable-uploads'] },
+  { hub: 'builders', label: 'Agents, APIs and integrations', slugs: ['ai-agents', 'learning-integration', 'agents-make-tools', 'tool-skills', 'mcp', 'open-document-agents', 'work-document-agents', 'work-automation-api', 'work-api', 'work-resumable-uploads'] },
   { hub: 'builders', label: 'Author tools and design systems', slugs: ['design-tokens', 'token-workflows', 'brand-pack', 'brand-skills', 'visual-intent', 'authoring-tools', 'tool-manifest', 'tool-inputs', 'tool-structured-inputs', 'tool-files', 'tool-rendering', 'tool-starters', 'tool-hooks', 'tool-composition', 'tool-publishing', 'authoring-assets'] },
   { hub: 'builders', label: 'URL and CLI automation', slugs: ['url-mode', 'url-inputs', 'url-parameters', 'url-export', 'url-app-links', 'cli', 'cli-rendering', 'cli-files', 'cli-decks', 'production-checks', 'cli-automation', 'cli-reference', 'cli-signing', 'tui', 'work-cli'] },
   { hub: 'builders', label: 'Build and contribute to the apps', slugs: ['contributing-setup', 'build-guide', 'build-terminal', 'build-desktop', 'build-mobile', 'build-obs', 'ios-build'] },
@@ -6258,6 +6260,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'determinism': 'check',
   'reproducibility': 'link',
   'authoring-tools': 'wrench',
+  'agents-make-tools': 'sparkle',
   'tool-skills': 'wrench',
   'tool-manifest': 'wrench',
   'tool-inputs': 'wrench',
@@ -6438,7 +6441,7 @@ function sidebarLinkHtml(lang: Lang, it: SideItem, activeHref: string, icon: boo
   // (the page whose whole subject is making things findable for everyone).
   // Only two - a third colour would flatten the signal back into
   // decoration. See docs/inclusive-design.md.
-  const hue = it.slug === 'ai-stance' || it.slug === 'ai-agents' || it.slug === 'collaborating-with-agents' ? ' is-ai'
+  const hue = it.slug === 'ai-stance' || it.slug === 'ai-agents' || it.slug === 'collaborating-with-agents' || it.slug === 'agents-make-tools' ? ' is-ai'
     : it.slug === 'inclusive-design' ? ' is-inclusive' : '';
   const glyph = icon ? SIDEBAR_ICON[it.slug] : undefined;
   const ic = glyph ? `<span class="sidebar-ic${hue}" aria-hidden="true">${docIcon(glyph)}</span>` : '';

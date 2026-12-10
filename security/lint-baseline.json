@@ -1601,6 +1601,9 @@
       "warning/lint/correctness/noUnusedVariables": 1,
       "warning/lint/complexity/useOptionalChain": 2
     },
+    "tests/fixtures/tool-authoring/my-name-badge/hooks.js": {
+      "warning/lint/correctness/noUnusedVariables": 2
+    },
     "tests/font-upload-edge-cases.test.ts": {
       "warning/lint/correctness/noUnusedImports": 1,
       "warning/lint/style/useConst": 1

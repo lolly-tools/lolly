@@ -79,6 +79,14 @@ Usage:
                                            (logo-wall); or --<list>-file=<picture>,
                                            --<list>-files=<paths.txt|-> one path a line
   lolly run <tool.lolly> --trust-tool [--export=png] [--output=file]
+  lolly tool check <folder|file.lolly> [--out-dir=<dir>] [--json]
+                                           check a tool you wrote: its manifest, template
+                                           and hooks, then a render at its defaults and
+                                           at each example; every finding has a code, a
+                                           file, a line and a fix
+  lolly tool pack <folder> [--output=<file.lolly>] [--made-by=<name>] [--force]
+                                           write the tool as one .lolly a person opens
+                                           in Lolly
   lolly run <session.lolly> [--export=pptx|pdf|png|svg|jpg|webp] [--output=file] [--s=<artboard>]
                                            export a saved Design session with the
                                            app's own exporter (needs the browser tier)
@@ -508,7 +516,7 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
 // A raw argv scan is enough: `--json` has one spelling and no bare-value trap. The
 // command name is re-set accurately by main() once the parse succeeds; this pre-set is
 // only the fallback for a failure that happens before that.
-const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
+const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
 const rawFirst = args.find(a => !a.startsWith('-'));
 beginCommand(
   RAW_VERBS.has(rawFirst ?? '') ? rawFirst! : 'lolly',
@@ -599,7 +607,7 @@ async function main(): Promise<void> {
   // before any work, so the top-level catch can name the command in a failure envelope
   // even when the throw happened before the command function was reached. A bare tool
   // id reports as `describe`/`run` - the verb it is sugar for - not as its own name.
-  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'app']);
+  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
   beginCommand(cmd === 'adobe' || cmd === 'affinity' || cmd === 'dxf' || VERBS.has(cmd ?? '') ? cmd! : 'run', g.json);
 
   // Content-free binary (plans/131): the published CLI ships no tools and no catalog.
@@ -1035,6 +1043,14 @@ async function main(): Promise<void> {
     } else {
       process.exitCode = await runBatchCli(csv, { ...source, outDir: flags['out-dir'] || './out', keepGoing: isOn(flags['keep-going']), json: g.json });
     }
+    return;
+  }
+
+  // `tool`: check and pack one tool that is in no catalog, so an agent can write a tool
+  // folder, loop on the findings and hand a person the .lolly.
+  if (cmd === 'tool') {
+    const { toolCli } = await import('../src/tool.ts');
+    process.exitCode = await toolCli(positionals.slice(1), flags, { json: g.json });
     return;
   }
 

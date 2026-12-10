@@ -351,7 +351,6 @@
   "scripts/split-closure.ts": 3,
   "scripts/strip-comment-section-sign.ts": 1,
   "scripts/tool-isolation.ts": 1,
-  "scripts/tool-requires.ts": 3,
   "scripts/translate.ts": 12,
   "scripts/tts-listen-matrix.ts": 3,
   "scripts/validate-catalog.ts": 11,
