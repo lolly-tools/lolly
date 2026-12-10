@@ -204,11 +204,17 @@
 
 /* ── Favourites strip ── The shared featured-row component at the same commanding height
    as the Tools hero (--ftile-h lives in featured.css - one source for all three strips),
-   with a little air below it. The negative top margin cancels .catalog's top padding so the
-   featured hero bleeds flush to the very top of the viewport (the floating view-toggle +
-   profile pills, which have their own backdrop, sit over it); the negative side margins
-   full-bleed it past the .catalog side gutters. Keep -top in step with .catalog padding-top. */
+   with a little air below it. When the strip opens the page (nothing above it in the body
+   and the Sources column closed), the negative top margin cancels .catalog's top padding so
+   the hero bleeds flush to the very top of the viewport (the floating view-toggle + profile
+   pills, which have their own backdrop, sit over it; the strip reserves that room itself
+   through --featured-top-space), and the negative side margins full-bleed it past the
+   .catalog side gutters. Keep both in step with .catalog's padding (asset-shared.css).
+   Beside an open Sources column, or below a shared-library section, it stays inset. */
 .cat-fav-strip { margin: 0.5rem 0 1.2rem; }
+.catalog-workspace:has(> .asset-sources-column > .asset-sources[hidden]) > .catalog-body > .cat-assets:first-child > .cat-fav-strip:first-child {
+  margin: -52px -20px 1.2rem;
+}
 
 
 /* ── Asset details modal ──
@@ -939,6 +945,9 @@
   /* Touch: no hover, so keep the star always visible. */
   .cat-star { opacity: 1; }
   .cat-fav-strip { margin: 0.35rem 0 1rem; }
+  .catalog-workspace:has(> .asset-sources-column > .asset-sources[hidden]) > .catalog-body > .cat-assets:first-child > .cat-fav-strip:first-child {
+    margin: calc(-4.2rem - var(--safe-top)) -12px 1rem;
+  }
 }
 
 /* The heat-bar minimap: one cell per rolling window, start of the text to its end.
