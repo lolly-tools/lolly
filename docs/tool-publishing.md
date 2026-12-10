@@ -34,6 +34,8 @@ Drop an edited zip again and Lolly offers to replace your copy. Use this loop wh
 <!--i:eti-flask-->
 ## Test hooks without a browser
 
+From the command line, `lolly tool check <folder>` reads the manifest, the template and the hooks and draws the tool at its defaults and at each example. `lolly tool pack <folder>` then writes the folder as one `.lolly` ([Agents make tools](/info/agents-make-tools.html)).
+
 Install the tool-author SDK from npm:
 
 ```bash
