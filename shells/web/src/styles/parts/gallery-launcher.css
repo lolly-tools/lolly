@@ -223,7 +223,7 @@
 .launcher-drag-count {
   position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-2); z-index: 2; pointer-events: none;
   min-inline-size: 1.65em; padding: .12em .42em; border-radius: var(--ui-radius-pill);
-  background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+  background: hsl(var(--foreground)); color: hsl(var(--background));
   text-align: center; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .launcher-drag-ghost > span:last-child {
