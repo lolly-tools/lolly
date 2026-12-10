@@ -58,6 +58,7 @@ test('parseCssColor handles hex, rgb/rgba, hsl, oklch, oklab, color(srgb) and gr
   assert.ok(oklchLight && relativeLuminance(oklchLight.r, oklchLight.g, oklchLight.b) > 0.85);
   assert.ok(Math.abs((oklchLight?.a ?? 0) - 0.8) < 1e-6);
 
+  assert.deepEqual(parseCssColor('color(srgb 0.447059 0.145098 0.109804)'), { r: 114, g: 37, b: 28, a: 1 });
   const srgb = parseCssColor('color(srgb 0.1 0.1 0.12 / 1)');
   assert.ok(srgb && relativeLuminance(srgb.r, srgb.g, srgb.b) < 0.02);
 

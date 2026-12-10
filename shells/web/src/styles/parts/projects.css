@@ -162,21 +162,33 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   background: transparent;
   box-shadow: none;
 }
-/* A light surface can pass under one tab while its neighbours still sit on dark glass. */
+/* Each label follows the surface below it when the controls use glass. */
 @media not (prefers-reduced-transparency: reduce) {
-  :root:where([data-theme="dark"], [data-theme="brand"]) {
-    --view-tab-ink-on-light: color-mix(in srgb, black 90%, hsl(var(--primary)));
+  :root {
+    --view-tab-adaptive: 1;
+    --view-tab-dark-ink: color-mix(in srgb, black 95%, hsl(var(--primary)));
+    --view-tab-light-ink: color-mix(in srgb, white 98%, hsl(var(--primary)));
   }
   html[data-ui-depth="flat"] {
-    --view-tab-ink-on-light: initial;
+    --view-tab-adaptive: initial;
+    --view-tab-dark-ink: initial;
+    --view-tab-light-ink: initial;
   }
   html[data-a11y-contrast="high"] {
-    --view-tab-ink-on-light: initial;
+    --view-tab-adaptive: initial;
+    --view-tab-dark-ink: initial;
+    --view-tab-light-ink: initial;
+  }
+  [data-adaptive-glass] {
+    --ui-liquid-glass-bg: linear-gradient(180deg, rgb(255 255 255 / .09), rgb(0 0 0 / .07));
+    --ui-liquid-glass-lens: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04));
+  }
+  .gallery-footer:has(.gallery-footer-views[data-adaptive-glass])::before {
+    opacity: .12;
   }
 }
-.gallery-topbar .view-toggle-opt[data-light-backdrop] {
-  --view-tab-ink: var(--view-tab-ink-on-light);
-}
+.view-toggle-opt[data-contrast-ink="dark"] { --view-tab-ink: var(--view-tab-dark-ink); }
+.view-toggle-opt[data-contrast-ink="light"] { --view-tab-ink: var(--view-tab-light-ink); }
 /* Jelly effects mode (lib/jelly.ts): ONE persistent <jelly-segmented> pill,
    mounted at body level by syncJellyNavToggle (view-toggle.ts) so it lives
    ABOVE the view-fade snapshot layer (z 100000) and never re-mounts on
