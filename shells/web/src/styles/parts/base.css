@@ -200,6 +200,28 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
   animation-timing-function: var(--ease-out);
 }
 
+/* Capture the glass tabs with their backdrop so their rounded corners stay
+   transparent. The outgoing page stays opaque while the incoming page fades in. */
+html[data-browse-swap]::view-transition { pointer-events: none; }
+html[data-browse-swap]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes browse-page-in { from { opacity: 0; } to { opacity: 1; } }
+html[data-browse-swap]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: browse-page-in var(--dur-1) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-browse-swap]::view-transition-group(*),
+  html[data-browse-swap]::view-transition-new(root) { animation-duration: 0s; }
+}
+html[data-a11y-motion="reduce"][data-browse-swap]::view-transition-group(*),
+html[data-a11y-motion="reduce"][data-browse-swap]::view-transition-new(root) { animation-duration: 0s; }
+html[data-perf-ui][data-browse-swap]::view-transition-group(*),
+html[data-perf-ui][data-browse-swap]::view-transition-new(root) { animation-duration: 0s; }
+
 /* Global focus ring - keyboard navigation only. */
 :focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -308,7 +330,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .view-fade { display: none; }
-    .view-fade--hold { display: block; }
+    .view-fade--browse, .view-fade--hold { display: block; }
   }
   /* A held snapshot (view-fade.ts, opening a tool) is a still picture of the view that
      was left. Moving the nodes into the snapshot restarts their CSS animations, so the

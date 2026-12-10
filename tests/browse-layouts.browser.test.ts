@@ -384,8 +384,9 @@ test('Utilities Card: an icon in every slot, and the choice is kept apart from T
     assert.ok(slots.length > 3 && slots.every(Boolean), 'every utility shows its icon as the thumbnail');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
     await page.goto(`${origin}/#/`, { waitUntil: 'load' });
-    await page.locator('.tool-masonry .gtile[data-tool-id]').first().waitFor();
-    assert.equal(await page.locator('.tool-masonry').getAttribute('data-browse-layout'), null, 'Tools keeps its own layout');
+    const tools = page.locator('#view .tool-masonry:not(.tool-masonry--utility)');
+    await tools.locator('.gtile[data-tool-id]').first().waitFor();
+    assert.equal(await tools.getAttribute('data-browse-layout'), null, 'Tools keeps its own layout');
   } finally {
     await context.close();
   }

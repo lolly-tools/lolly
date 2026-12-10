@@ -160,7 +160,6 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let facts: MobileLogoFacts | null = null;
   let urls = new Map<string, Promise<string | null>>();
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
-  let resize: ResizeObserver | null = null;
   let activeMarks: PaintedMarks | null = null;
   let surfacePolarity: SurfaceLook = baseSurfacePolarity(lookNow(doc));
 
@@ -172,13 +171,10 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   };
 
   const removeSlot = (): void => {
-    resize?.disconnect();
-    resize = null;
     slot?.remove();
     slot = null;
     activeMarks = null;
     topbarEl.classList.remove('has-brand-logo');
-    topbarEl.style.removeProperty('--brand-logo-w');
   };
 
   const applyBackdropState = (): void => {
@@ -269,13 +265,6 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       img.decoding = 'async';
       slot.append(img);
       topbarEl.prepend(slot);
-      if (typeof ResizeObserver === 'function') {
-        resize = new ResizeObserver((entries) => {
-          const width = entries[0]?.contentRect.width ?? 0;
-          if (width > 0) topbarEl.style.setProperty('--brand-logo-w', `${Math.ceil(width)}px`);
-        });
-        resize.observe(img);
-      }
     }
     const baseImg = slot.querySelector<HTMLImageElement>('img')!;
     baseImg.className = 'mobile-brand-logo-img mobile-brand-logo-img--base';

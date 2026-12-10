@@ -29,7 +29,7 @@ globalThis.matchMedia = ((q: string) => ({
   onchange: null, dispatchEvent: () => false,
 })) as unknown as typeof globalThis.matchMedia;
 
-const { afterNextPaint, beginViewFade, navigateNativeTabs, reclaimViewFade, viewSettled, SETTLE_PENDING_ATTR, VIEW_FADE_GONE_CLASS, VIEW_FADE_HOLD_CLASS } = await import('./view-fade.ts');
+const { afterNextPaint, beginViewFade, navigateBrowseTabs, reclaimViewFade, viewSettled, SETTLE_PENDING_ATTR, VIEW_FADE_GONE_CLASS, VIEW_FADE_HOLD_CLASS } = await import('./view-fade.ts');
 
 /** A fresh #view seeded with some content, detached overlays cleared. */
 function freshView(): HTMLElement {
@@ -212,11 +212,10 @@ test('the gallery names what it has not drawn yet, under the attribute viewSettl
   assert.match(main, /await viewSettled\(view, reclaimed\.place\)/, 'a reclaimed view waits for its place and its pictures');
 });
 
-test('the router holds the snapshot for tool and card opens', () => {
+test('opening a tool or card can reclaim the outgoing snapshot on Back', () => {
   const main = readFileSync(new URL('./main.ts', import.meta.url), 'utf8');
-  const calls = [...main.matchAll(/beginViewFade\(([^)]*\)?)\)/g)].map(m => m[1]!.replace(/\s+/g, ' ').trim());
-  assert.deepEqual(calls, ['view, holdOpen ? { hold: true, source: prevSig } : {}'],
-    'navigate() makes one snapshot, held (with its source) only when the incoming route is a tool');
+  assert.equal([...main.matchAll(/beginViewFade\(/g)].length, 1);
+  assert.match(main, /holdOpen \? \{ hold: true, source: prevSig \} : \{ browse:/);
   assert.match(main, /const holdOpen = route\.name === 'tool' \|\| !!launch;/);
   assert.match(main, /reclaimViewFade\(routeSig\)/, 'a Back to the source takes the snapshot back');
   assert.match(main, /heldFade\.leaveAt\(navStart \+ TOOL_OPEN_BEAT_MS, \(\) => loading\?\.show\(\)\)/,
@@ -275,9 +274,9 @@ test('commit tears the overlay down (safety-net timeout, since jsdom fires no tr
   assert.equal(document.querySelector('.view-fade'), null, 'overlay is reaped, never stranded over the live view');
 });
 
-test('Mac browse tabs hold one snapshot through mount and coalesce duplicate route events', async () => {
+for (const shell of ['web', 'mac']) test(`${shell} browse tabs hold one snapshot through mount and coalesce duplicate route events`, async () => {
   const root = document.documentElement;
-  root.dataset.nativeViewTabs = 'mac';
+  if (shell === 'mac') root.dataset.nativeViewTabs = 'mac';
   const view = freshView();
   let snapshots = 0;
   let mounts = 0;
@@ -292,18 +291,50 @@ test('Mac browse tabs hold one snapshot through mount and coalesce duplicate rou
   try {
     const mount = async () => {
       mounts++;
-      assert.equal(root.dataset.nativeBrowseSwap, '1');
+      assert.equal(root.dataset.browseSwap, '1');
       assert.equal(beginViewFade(view), null);
     };
-    await Promise.all([navigateNativeTabs('gallery', 'projects', mount), navigateNativeTabs('gallery', 'projects', mount)]);
+    await Promise.all([navigateBrowseTabs('gallery', 'projects', mount), navigateBrowseTabs('gallery', 'projects', mount)]);
     assert.equal(mounts, 1);
     assert.equal(snapshots, 1);
-    assert.equal(root.dataset.nativeBrowseSwap, undefined);
-    await navigateNativeTabs('projects', 'tool', async () => { mounts++; });
+    assert.equal(root.dataset.browseSwap, undefined);
+    await navigateBrowseTabs('projects', 'tool', async () => { mounts++; });
     assert.equal(snapshots, 1);
     assert.equal(mounts, 2);
   } finally {
     Reflect.deleteProperty(document, 'startViewTransition');
     delete root.dataset.nativeViewTabs;
+  }
+});
+
+test('a second tab press while the browser holds the outgoing frame follows the visible link', async () => {
+  const view = freshView();
+  view.innerHTML = '<div class="gallery-topbar"><a data-vt="projects" href="#/p">Projects</a></div>';
+  const link = view.querySelector('a')!;
+  link.getBoundingClientRect = () => new dom.window.DOMRect(10, 10, 100, 40);
+  let finish!: () => void;
+  const finished = new Promise<void>(resolve => { finish = resolve; });
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: () => Promise<void>) => {
+      const done = Promise.resolve().then(update);
+      return { ready: done, finished, updateCallbackDone: done };
+    },
+  });
+  const press = (clientX: number) => document.documentElement.dispatchEvent(
+    new dom.window.MouseEvent('click', { bubbles: true, detail: 1, clientX, clientY: 22 }),
+  );
+  try {
+    const before = window.location.hash;
+    await navigateBrowseTabs('gallery', 'utilities', async () => { view.replaceChildren(); });
+    press(200);
+    assert.equal(window.location.hash, before);
+    press(40);
+    assert.equal(window.location.hash, '#/p');
+  } finally {
+    finish();
+    await finished;
+    Reflect.deleteProperty(document, 'startViewTransition');
+    window.location.hash = '';
   }
 });

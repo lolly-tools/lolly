@@ -115,10 +115,11 @@ export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountVi
   const topRight = viewEl.querySelector<HTMLElement>('.gallery-topright');
   if (topRight) {
     if (topbar && typeof ResizeObserver === 'function') {
+      const view = topbar.closest<HTMLElement>('#view') ?? topbar;
       const updateWidth = (): void => {
-        if (!topbar.isConnected || !topRight.isConnected) { ro.disconnect(); return; }
+        if (!topbar.isConnected || !view.contains(topRight)) { ro.disconnect(); return; }
         const w = Math.ceil(topRight.getBoundingClientRect().width);
-        if (w > 0) topbar.style.setProperty('--topright-w', `${w}px`);
+        if (w > 0) view.style.setProperty('--topright-w', `${w}px`);
       };
       const ro = new ResizeObserver(updateWidth);
       ro.observe(topRight);
