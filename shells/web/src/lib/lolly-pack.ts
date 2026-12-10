@@ -47,7 +47,7 @@ import { packCreditsText, type PackCreditEntry, type PackHoldEntry } from '../..
 import { resolveSessionUserAsset, rebaseImportedAssetPins } from './session-asset-versions.ts';
 import { prepareLollyEmoji } from './lolly-emoji.ts';
 import { zipAsync } from './zip.ts';
-import { LOLLY_MIME, LOLLY_EXT } from './lolly-file-type.ts';
+import { LOLLY_MIME, LOLLY_EXT, lollyFileStem } from './lolly-file-type.ts';
 import {
   type BundleEntry,
   README_NAME,
@@ -589,10 +589,7 @@ function toBytes(v: Uint8Array | Blob): Promise<Uint8Array> {
 }
 
 /** A filesystem-safe basename (no extension) from a display name or tool id. */
-function safeBase(name: string): string {
-  const cleaned = name.trim().replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
-  return cleaned || 'lolly';
-}
+const safeBase = lollyFileStem;
 
 /**
  * A file extension for a carried asset. Prefers the asset's own `format` (already the

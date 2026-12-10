@@ -23,6 +23,7 @@ import { presentApis } from '@lolly-tools/core/host-v1';
 import { isHiddenSlot } from '../lib/batch-slots.ts';
 import { noteSessionOpen } from '../lib/open-intent.ts';
 import { t, tRaw, tn } from '../i18n.ts';
+import { toolDragOut } from '../lib/tool-lolly-file.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { icon } from '../lib/icons.ts';
 import { mountUtilityDualTones, utilityToolIcon, utilityViewIcon } from '../lib/utility-icons.ts';
@@ -1520,7 +1521,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         tileOf: (id) => tileById.get(id),
       }),
       isEnabled: isLauncherGestureEnabled,
-      onDragMove: () => ctxMenuRef?.close(),
+      onDragMove: () => ctxMenuRef?.close(), dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce),
       onOpenGroup: (_groupId, popoverGridEl) => {
         for (const car of popoverGridEl.querySelectorAll<HTMLElement>('.gcar')) wantLooks(car);
         previewQueue.wake();

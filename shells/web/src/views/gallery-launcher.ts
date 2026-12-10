@@ -86,6 +86,12 @@ export interface GalleryLauncherOptions {
   getItemMeta?: (ref: LauncherItemRef) => LauncherItemMeta | undefined;
   isEnabled?: () => boolean;
   onDragMove?: () => void;
+  /**
+   * Lets a mouse drag leave the window with a card. `label` returns the line the
+   * lifted card shows while the pointer is outside (null when this card has no file
+   * to give), and `drop` runs when the button is released out there.
+   */
+  dragOut?: { label(ref: LauncherItemRef): string | null; drop(ref: LauncherItemRef): void };
   onLayoutChange?: (layout: ToolLauncherLayoutV1) => void;
   onOpenGroup?: (groupId: string, popoverGridEl: HTMLElement) => void;
   t?: (s: string) => string;
@@ -224,6 +230,8 @@ interface ActiveDragState {
   armedGroupTarget: LauncherSlotV1 | null;
   popoverExitTimer: ReturnType<typeof setTimeout> | null;
   lift: ReturnType<typeof liftCard> | null;
+  /** The pointer is outside the window and the card offers its file. */
+  outside: boolean;
 }
 
 function clearDragTimers(state: ActiveDragState): void {
@@ -240,6 +248,53 @@ function clearDragTimers(state: ActiveDragState): void {
     clearTimeout(state.popoverExitTimer);
     state.popoverExitTimer = null;
   }
+}
+
+function arrowDelta(key: string, cols: number): number | null {
+  if (key === 'ArrowLeft') return -1;
+  if (key === 'ArrowRight') return 1;
+  if (key === 'ArrowUp') return -cols;
+  if (key === 'ArrowDown') return cols;
+  return null;
+}
+
+/** The card a drag released outside the window, when that card offers its file. The caller
+ *  puts the card back where it was: leaving the window saves a file and moves nothing. */
+function droppedOutside(state: ActiveDragState): LauncherItemRef | null {
+  return state.outside && state.sourceSlot.kind === 'item' ? state.sourceSlot.ref : null;
+}
+
+/**
+ * A mouse can carry a card past the edge of the window. Out there the card waits at
+ * the edge and says what releasing will save. Returns true while the pointer is outside.
+ */
+function updateDragOut(
+  state: ActiveDragState,
+  dragOut: GalleryLauncherOptions['dragOut'],
+  win: Window | null,
+  x: number,
+  y: number,
+  announce: (msg: string) => void,
+  clearHighlight: () => void,
+): boolean {
+  const label = win && dragOut && state.pointerType === 'mouse' && state.sourceSlot.kind === 'item'
+    && (x < 0 || y < 0 || x > win.innerWidth || y > win.innerHeight)
+    ? dragOut.label(state.sourceSlot.ref) : null;
+  if (label === null) {
+    if (state.outside) { state.outside = false; state.lift?.caption(null); }
+    return false;
+  }
+  if (!state.outside) {
+    state.outside = true;
+    clearDragTimers(state);
+    state.pendingGroupTarget = null;
+    state.armedGroupTarget = null;
+    clearHighlight();
+    state.lift?.caption(label);
+    announce(label);
+  }
+  state.lift?.move(x, y);
+  return true;
 }
 
 interface CarryState {
@@ -1144,14 +1199,6 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     return null;
   }
 
-  function arrowDelta(key: string, cols: number): number | null {
-    if (key === 'ArrowLeft') return -1;
-    if (key === 'ArrowRight') return 1;
-    if (key === 'ArrowUp') return -cols;
-    if (key === 'ArrowDown') return cols;
-    return null;
-  }
-
   function onDocumentKeyDown(e: KeyboardEvent): void {
     if (destroyed) return;
 
@@ -1518,6 +1565,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       armedGroupTarget: null,
       popoverExitTimer: null,
       lift: null,
+      outside: false,
     };
 
     if (pt.pointerType === 'touch' || pt.pointerType === 'pen') {
@@ -1562,6 +1610,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (ev.cancelable) ev.preventDefault();
     if (travel > DRAG_SLOP_PX) opts.onDragMove?.();
+    if (updateDragOut(drag, opts.dragOut, doc.defaultView, pt.clientX, pt.clientY, announce, clearDropGroupHighlight)) return;
     drag.lift?.move(pt.clientX, pt.clientY);
 
     if (drag.inPopoverGroupId) {
@@ -1575,6 +1624,12 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (!drag || destroyed) return;
     const pt = readPointerEvent(ev);
     if (pt.pointerId !== drag.pointerId) return;
+    const outRef = droppedOutside(drag);
+    if (outRef) {
+      abortPointerDrag(true);
+      opts.dragOut?.drop(outRef);
+      return;
+    }
 
     const state = drag;
     drag = null;

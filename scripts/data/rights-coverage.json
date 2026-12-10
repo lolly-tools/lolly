@@ -311,6 +311,14 @@
       "note": "The compilers refuse a source whose recorded licence does not permit passing it on unless the author confirms, and keep a credit line per bundled dependency. No test pins those lines and no credits file or receipt is produced."
     },
     {
+      "id": "delivery.tool-lolly-file",
+      "kind": "delivery",
+      "title": "A catalog tool as a .lolly file, saved when its card is carried out of the window",
+      "status": "not-assessed",
+      "code": ["shells/web/src/lib/tool-lolly-file.ts"],
+      "note": "The file carries the tool's own files and no session, so no catalog asset or user asset travels in it. The tool's licence is not evaluated and no credits file or receipt is produced."
+    },
+    {
       "id": "delivery.template-share",
       "kind": "delivery",
       "title": "Template share and export as a template file",
