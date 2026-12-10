@@ -108,6 +108,9 @@ test('visible Grid/Card/List choices reflow real browse views without losing pre
               const state = window as unknown as { layoutNode: Element; layoutPreview: Element | null };
               return state.layoutNode === el && state.layoutPreview === el.querySelector('img, .gcar, .tile-figure, .cat-tile-fig');
             }), true, 'the same tile and preview remain mounted');
+            // A grid that holds a group hands its tiles back to the flat list on the next
+            // frame, so the tile takes its Card height a moment after the attribute flips.
+            if (mode === 'card') await page.waitForFunction(([el, h]) => (el as Element).getBoundingClientRect().height < (h as number), [await tile.elementHandle(), gridRect.height] as const, { timeout: 5000 }).catch(() => {});
             const rect = await tile.boundingBox(); assert.ok(rect && rect.height > 0 && rect.width > 0);
             if (mode === 'card') assert.ok(rect.height < gridRect.height, `${surface.href} Card really becomes a shorter sideways card`);
             if (mode === 'list') assert.ok(rect.width > gridRect.width || mobile, `${surface.href} List uses the available row width`);

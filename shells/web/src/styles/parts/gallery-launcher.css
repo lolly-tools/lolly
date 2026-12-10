@@ -403,9 +403,9 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
   transition: none;
 }
 
-}
-
 /* Inside a group the tiles are narrow, so the caption gives its whole width to the
    name: a tool nobody can read the name of is not discoverable. The saved-files
    count comes back with the tile's full width outside the group. */
 .launcher-folder-grid .gtile-cap > :not(.tool-card-icon, .gtile-meta) { display: none; }
+
+}
