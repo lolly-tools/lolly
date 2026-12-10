@@ -7,6 +7,7 @@
  * a value (an event listener), goes through `bedit.<module>.<fn>`. Extracted verbatim
  * from mountBrandEditor() by scripts/split-closure.ts.
  */
+import { roomHead } from '../design-system/room-head.ts';
 import { closeButtonHtml } from '../close-button.ts';
 import { RAMP_STEPS_MAX, RAMP_STEPS_MIN, SCHEME_KINDS, colorToHex, colorToHexString, deserializeCurve, generateAnalogous, generateSchemeAccents, parseColor as parseCssColor } from '@lolly/engine';
 import { nameColor } from '../color-namer.ts';
@@ -262,7 +263,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
     <div class="be" data-brand-editor>
       <div class="be-tab" data-be-tab-panel="logos">
         <div class="be-panel be-logos">
-          <div class="be-panel-head be-panel-head--tip help-tip-host"><h3 class="be-panel-title">${t('Logos')}</h3>${logoTaxonomyTip.button}${logoTaxonomyTip.pop}</div>
+          ${roomHead({ title: t('Logos'), tip: logoTaxonomyTip })}
           ${/* Level 0 (plan 97 section 7.3): one multi-file drop zone. Each file is
                 read for shape and ink, proposes a slot, and waits for a tap - 
                 the matrix below stays exactly as it was, per-slot drops and
@@ -608,11 +609,8 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
              goes through the stage, so there is one door and everything is seen
              before it is stored. */''}
       <div class="be-panel be-fonts">
-        <div class="be-panel-head be-panel-head--tip help-tip-host"><h3 class="be-panel-title">${t('Fonts')}</h3>${fontsTip.button}${fontsTip.pop}</div>
-        <ul class="be-font-list" data-be-fonts role="list"></ul>
-        <div class="be-font-add">
-          <button type="button" class="be-btn" data-be-font-compare>${t('Add a face')}</button>
-        </div>
+        ${roomHead({ title: t('Type'), tip: fontsTip, actions: `<button type="button" class="be-btn" data-be-font-compare>${t('Add a face')}</button>` })}
+        <ul class="be-font-list" data-be-fonts role="list" aria-label="${escapeText(t('Fonts'))}"></ul>
         <p class="be-err" data-be-font-err hidden></p>
       </div>
 

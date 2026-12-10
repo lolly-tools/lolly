@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { roomHead } from '../room-head.ts';
 import type { BrandSystemV1 } from '@lolly-tools/core/brand-system-v1';
 import { BRAND_EXAMPLES, BRAND_RULE_KINDS, TOOL_TABLE_RULE_KIND, toolTableParameters, type BrandExample } from '../../../../../../engine/src/brand-rules.ts';
 import { createTokenSet } from '../../../../../../engine/src/tokens.ts';
@@ -201,7 +202,7 @@ export function mountUsageRoom(el: HTMLElement, opts: { host: UsageHost; readonl
     const aboutTip = helpTip(t('Put your design system’s choices to work. See what people can change, what stays fixed and what Lolly can check.'));
     const proofTip = helpTip(t('Render four examples from this revision. Checks apply to these PNGs and their source facts only.'));
     wireHelpTips(el);
-    el.innerHTML = `<header class="usage-head"><div class="usage-title help-tip-host"><h2>${t('Rules')}</h2>${aboutTip.button}${aboutTip.pop}</div>${opts.readonly ? `<span class="usage-badge">${t('Read-only')}</span>` : system.rules.length ? `<button class="btn btn--primary" type="button" data-add>${icon('plus', { size: 16 })} ${t('Add rule')}</button>` : ''}</header>
+    el.innerHTML = `${roomHead({ title: t('Rules'), className: 'usage-head', tip: aboutTip, actions: opts.readonly ? `<span class="usage-badge">${t('Read-only')}</span>` : system.rules.length ? `<button class="btn btn--primary" type="button" data-add>${icon('plus', { size: 16 })} ${t('Add rule')}</button>` : '' })}
       <section class="usage-rules" aria-label="${e(t('Brand rules'))}">${system.rules.length ? system.rules.map(rule => {
         const supported = (BRAND_RULE_KINDS as readonly string[]).includes(rule.kind);
         const houseRule = !supported && isHouseRule(rule.kind);

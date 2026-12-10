@@ -24,6 +24,7 @@ import { readSonicProfile, resolveSonicRecipe, sonicProfileOf, withSonicProfile 
 import type { LofiMood } from '../../../../../../engine/src/lofi-compose.ts';
 import { perfUiOn } from '../../../feature-flags.ts';
 import { prefersReducedMotion } from '../../a11y-prefs.ts';
+import { wireHelpTips } from '../../../components/help-tip.ts';
 import { showPillSlider } from '../../../components/pill-slider.ts';
 import { t, tRaw } from '../../../i18n.ts';
 import { musicProjectHref, musicProjectRecord, newMusicSlot } from '../../music-project.ts';
@@ -256,7 +257,7 @@ export function mountSoundRoom(el: HTMLElement, opts: SoundRoomOptions) {
     }
   }
   /** The room's one raw-HTML sink: every value in the markup went through escape(). */
-  const render = (html: string): void => { el.innerHTML = html; };
+  const render = (html: string): void => { el.innerHTML = html; wireHelpTips(el); };
   function paint(focus?: string, reveal = false): void {
     if (!profile) return;
     el.classList.add('sound-room');

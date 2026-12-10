@@ -41,22 +41,67 @@
     background-color: var(--room-fill-hover);
   }
 
-  /* One title size for every room, on the page's left edge. */
-  .start.start--studio :is(.ds-ov-title, .ds-live-title, .be-palette-heading h2, .be-context-head h2, .sound-title, .usage-head h2) {
+  /* One head for every room: the title, a count beside the title, an (i) tip,
+     and the room's actions at the end of the same row. */
+  .start.start--studio .room-head {
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--sp-2) var(--sp-4);
+    min-height: 44px;
+    margin: 0 0 var(--sp-6);
+    min-width: 0;
+  }
+  .start.start--studio :is(.room-title, .be-palette-heading h2, .ds-live-title, .be-context-head h2, .ds-ov-title, .be-typelede-title) {
     font-size: calc(var(--fs-xl) * 1.375);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
     margin: 0;
   }
-  .start.start--studio :is(.be-palette-heading, .be-context-head, .ds-ov-head, .ds-live-head) {
-    min-height: 44px;
-    align-items: center;
+  /* The title holds a full row of its own height, so a head that wraps its
+     actions under the title on a phone starts where a one-row head does. */
+  .start.start--studio :is(.room-title, .ds-ov--empty .ds-ov-title) { display: flex; align-items: center; min-height: 44px; }
+  .start.start--studio .room-head > .help-tip-btn { align-self: center; }
+  .start.start--studio .ds-ov-head.room-head { margin-bottom: 2px; }
+  .start.start--studio .tk-head.room-head { margin-bottom: 0; }
+  .start.start--studio .room-count {
+    padding: 0; border: 0; background: none;
+    font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0; text-transform: none;
+    color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums;
   }
-  .start.start--studio .be-palette-heading { display: flex; }
+  .start.start--studio .room-actions {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+    gap: var(--sp-2); margin-inline-start: auto; min-width: 0;
+  }
+  .start.start--studio .room-actions :is(.be-btn, .be-add, .btn) { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; text-decoration: none; }
+  /* A second heading in a room is a section of the room. */
+  .start.start--studio .usage-proof .room-title, .start.start--studio .usage-head:not(.room-head) h2 { font-size: var(--fs-xl); font-weight: 600; letter-spacing: 0; margin: 0; }
+  .start.start--studio .room-note { max-width: 58ch; margin: calc(var(--sp-4) * -1) 0 var(--sp-6); color: hsl(var(--muted-foreground)); line-height: 1.55; }
+  @media (max-width: 640px) {
+    .start.start--studio .room-head { margin-bottom: var(--sp-5); }
+    .start.start--studio .room-actions { flex: 1 1 100%; justify-content: flex-start; margin-inline-start: 0; }
+  }
+
+  /* A room's second heading (the previews beside the palette) is a section, not a room. */
+  .start.start--studio :is(.be-context-head, .ds-live-head) { min-height: 44px; align-items: center; margin-bottom: var(--sp-6); }
+  .start.start--studio .ds-live-edit { min-height: 36px; background-color: var(--room-fill); border-color: transparent; box-shadow: none; }
+  .start.start--studio .ds-live-edit:hover { background-color: var(--room-fill-hover); }
+  /* Board cards keep their lift and lose the ring around them. */
+  .start.start--studio .ds-ov-card { box-shadow: var(--ui-elevation-control); }
+  .start.start--studio .ds-ov-card:hover { box-shadow: var(--ui-elevation-floating); }
+  /* Every room starts at the same height under the room tabs. */
+  .start.start--studio :is(.sound-room, .usage-room) { padding-block-start: 0; }
+  .start.start--studio .be-font-list { margin-bottom: 0; }
+
+  /* The palette's own head carries the Colours title once there are colours.
+     A blank system opens on the paste field, so the title stays over the field. */
+  .start.start--studio .be-palette-heading { display: flex; align-items: center; min-height: 44px; }
+  .start.start--studio [data-be-tab-panel="color"]:is([data-be-beat="1"], [data-be-beat="2"]) .be-palette-heading { display: none; }
+  .start.start--studio .be-pal-top .be-save-state { margin: 0; font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
+  .start.start--studio [data-be-tab-panel="color"][data-be-beat="0"] .be-pal-top .room-title { display: none; }
 
   /* Rooms drawn as one boxed panel lose the box, so their content meets the edge
-     the other rooms use. Their head reads as the room title. */
+     the other rooms use. */
   .start.start--studio .be-tab > .be-panel:not(.tk-sec) {
     padding-inline: 0;
     padding-block-start: 0;
@@ -64,7 +109,6 @@
     box-shadow: none;
     border-width: 0;
   }
-  .start.start--studio .be-pal .be-add--sm { background-color: transparent; }
   .start.start--studio .be-tab > .be-panel > .be-panel-head .be-panel-title,
   .start.start--studio .tk-sec-name {
     font-size: var(--fs-xl);
@@ -73,6 +117,18 @@
     letter-spacing: 0;
   }
   .start.start--studio .be-tab > .be-panel > .be-panel-head { min-height: 44px; align-items: center; }
+
+  /* Fold titles are sentences in the room's voice, not labels. */
+  .start.start--studio :is(.be, .ds-panel) :is(.be-wing-title, .be-wing--advanced .be-wing-title, .section-card-title) {
+    font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0; text-transform: none;
+    color: hsl(var(--foreground));
+  }
+
+  /* Each room's own head keeps its layout hooks and takes the shared row. */
+  .start.start--studio :is(.sound-head, .usage-head, .ds-ov-head, .tk-head).room-head { align-items: center; flex-direction: row; justify-content: flex-start; }
+  .start.start--studio .tk-head.room-head { display: flex; }
+  .start.start--studio .tk-head .be-err { flex: 1 1 100%; margin: 0; }
+  .start.start--studio .sound-head .sound-bar { margin: 0; }
 
   html[data-a11y-contrast="high"] .start.start--studio :is(.be, .ds-panel) * { border-color: revert-layer; }
 }

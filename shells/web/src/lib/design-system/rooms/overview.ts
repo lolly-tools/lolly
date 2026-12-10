@@ -43,6 +43,7 @@ import { brandFontFamilies } from '../../register-user-fonts.ts';
 import { primaryFontFamily, displayFontFamily, monoFontFamily, italicFontFamily } from '../../../user-fonts.ts';
 import type { BrandEditorHandle } from '../../brand-editor.ts';
 import { icon } from '../../icons.ts';
+import { roomHead } from '../room-head.ts';
 import { helpTip, wireHelpTips } from '../../../components/help-tip.ts';
 import { escape } from '../../../utils.ts';
 import { t, tRaw } from '../../../i18n.ts';
@@ -676,11 +677,7 @@ export function overviewHtml(model: OverviewModel | null): string {
   return `
     <div class="ds-ov" data-board="${state}">
       <div class="ds-ov-intro">
-        <div class="ds-ov-head help-tip-host">
-          <h2 class="ds-ov-title">${t('The design system')}</h2>
-          ${model.supplied ? `<span class="ds-ov-supplied">${t('Came with this app')}</span>` : ''}
-          ${about.button}${about.pop}
-        </div>
+        ${roomHead({ title: t('The design system'), titleClass: 'ds-ov-title', className: 'ds-ov-head', tip: about, count: model.supplied ? t('Came with this app') : '', countClass: 'ds-ov-supplied' })}
         ${tryCardHtml()}
       </div>
       <div class="ds-ov-cards">
