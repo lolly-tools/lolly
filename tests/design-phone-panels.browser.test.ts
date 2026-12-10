@@ -68,7 +68,6 @@ const panel = (page: Page) => page.evaluate(() => {
     snap: el.dataset.snap, tab: el.dataset.tab, top: r.top, bottom: r.bottom, height: r.height,
     gripTop: g.top, gripBottom: g.bottom, gripHeight: g.height, expanded: grip.getAttribute('aria-expanded'),
     topbarBottom: document.querySelector('.design-topbar')!.getBoundingClientRect().bottom,
-    barTop: document.querySelector('.design-compact-actions')!.getBoundingClientRect().top,
     active: document.activeElement?.textContent ?? '',
     activeClass: document.activeElement?.className ?? '',
   };
@@ -137,8 +136,8 @@ test('Design keeps its inputs in a bottom-anchored phone sheet above the action 
         p = (await panel(page))!;
         assert.equal(p.snap, 'half');
         assert.equal(p.expanded, 'true');
-        assert.ok(p.bottom <= p.barTop + 1, `keeps scrollable content above the bottom bar (${label}): ${p.bottom} vs ${p.barTop}`);
-        assert.ok(Math.abs(p.height - 844 / 2) <= 1, `half is 50dvh (${label}): ${p.height}`);
+        assert.equal(Math.round(p.bottom), 844, `open sheet reaches the bottom (${label})`);
+        assert.ok(Math.abs(p.height - (844 / 2 + 60)) <= 1, `half reserves 50dvh above the dock (${label}): ${p.height}`);
         assert.equal(p.activeClass, 'dpp-close', 'focus moved into the panel');
         assert.equal(await page.locator('.dpp-name').textContent(), 'Canvas');
 
@@ -217,16 +216,56 @@ test('each Design phone sheet paints through the tab bar to the safe area', { sk
       await sheet.waitFor({ state: 'visible' });
       const rect = (await sheet.boundingBox())!;
       const dock = (await trigger.boundingBox())!;
-      assert.ok(rect.y + rect.height <= dock.y + 1, `${tab} keeps the last row above the controls`);
+      if (tab === 'design_inspect' || tab === 'design_layers') {
+        assert.equal(Math.round(rect.y + rect.height), 844, `${tab} extends under the tabs`);
+      } else {
+        assert.ok(rect.y + rect.height <= dock.y + 1, `${tab} keeps the menu above the controls`);
+      }
       // Sample beside the capsule at the join and the foot. Its shadow can darken nearby pixels.
       const strip = await page.screenshot({ animations: 'disabled', clip: { x: 1, y: 0, width: 1, height: 844 } });
       const { data, info } = await sharp(strip).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-      for (const y of [Math.floor(rect.y + rect.height) - 1, Math.ceil(rect.y + rect.height) + 1, 843]) {
+      const edge = Math.floor(Math.min(rect.y + rect.height, dock.y));
+      for (const y of [edge - 1, edge + 1, 843]) {
         const i = y * info.channels;
         assert.ok([45, 90, 165].every((v, ch) => Math.abs(data[i + ch]! - v) < 12), `${tab} sheet colour at y=${y}: ${data.subarray(i, i + 3).join(',')}`);
       }
       await page.keyboard.press('Escape');
       await sheet.waitFor({ state: 'hidden' });
+    }
+  } finally { await context.close(); await closeBrowser(); }
+});
+
+test('selected layer properties scroll behind tappable tabs and the last control clears them', { skip, timeout: 120000 }, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const context = await phone(browser);
+  try {
+    const page = await context.newPage();
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(viewport);
+      await visit(page);
+      await page.evaluate(() => (window as EditorWindow).lolly!.ui!.apply({ v: 1, sel: ['disc'] }));
+      const tab = page.locator('.design-compact-actions [data-design-tab="design_inspect"]');
+      await tab.tap();
+      await page.locator('.design-phone-panel:visible, .fc-insp.is-compact-sheet:visible').evaluate(el => Promise.allSettled(el.getAnimations().map(a => a.finished)));
+      const scroll = page.locator('.fc-insp-scroll:visible');
+      await scroll.waitFor();
+      const geometry = await scroll.evaluate(el => {
+        const tab = document.querySelector<HTMLElement>('.design-compact-actions [data-design-tab="design_inspect"]')!;
+        const bar = tab.parentElement!.getBoundingClientRect();
+        const r = tab.getBoundingClientRect();
+        const stack = document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        el.scrollTop = el.scrollHeight;
+        const controls = [...el.querySelectorAll<HTMLElement>('button, input, select')].filter(e => e.getClientRects().length);
+        return {
+          bottom: el.getBoundingClientRect().bottom, tabOnTop: tab.contains(stack[0]!),
+          scrollUnderTab: stack.includes(el), scrollTop: el.scrollTop,
+          lastBottom: Math.max(...controls.map(e => e.getBoundingClientRect().bottom)), barTop: bar.top,
+        };
+      });
+      assert.equal(Math.round(geometry.bottom), viewport.height, 'the scroll viewport reaches the screen edge');
+      assert.ok(geometry.tabOnTop && geometry.scrollUnderTab, 'the live tab sits over the live scroll area');
+      assert.ok(geometry.scrollTop > 0 && geometry.lastBottom <= geometry.barTop + 1, 'the last input scrolls clear');
+      await tab.tap();
     }
   } finally { await context.close(); await closeBrowser(); }
 });

@@ -1970,8 +1970,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // has one) rebuilds the dock's row, so the two surfaces cannot disagree.
             offEmojiDoc = onEmojiDocumentChange(() => designInspector?.sync());
             designInspectorFloat = wireDesignInspectorFloat({
+              stage: stageEl,
               inspector: designInspector,
-              head: designInspector.el.querySelector<HTMLElement>('.fc-insp-headbar')!,
               onOpenChange: (open, reason) => {
                 inspectorOpen = open;
                 if (reason === 'user' && !workspace?.adjusting) { writeColumnPref(INSP_KEY, open); updateRouteParams({ _inspector: open ? '1' : '0' }); }

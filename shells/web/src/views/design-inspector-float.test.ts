@@ -85,8 +85,8 @@ function fixture(saved?: { mode: string; box: { x: number; y: number; w: number;
   } as unknown as DesignInspectorHandle;
   const changes: Array<[boolean, string]> = [];
   const handle = wireDesignInspectorFloat({
+    stage: document.querySelector<HTMLElement>('#view')!,
     inspector,
-    head,
     isMobile: () => false,
     onOpenChange: (value, reason) => changes.push([value, reason]),
   });
