@@ -4262,9 +4262,8 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
      never takes a tap. Colour rides --card (the sheet's own background token)
      so it fades to the same surface in both themes; the sheet's overflow:hidden
      clip already rounds its bottom two corners for free. The grip lives outside
-     .sidebar entirely (see above) so this can't touch it. Design's phone panel is
-     the same sheet and crops the same way, so it takes the same fade. */
-  :is(.sidebar, .design-phone-panel)::after {
+     .sidebar entirely (see above) so this can't touch it. */
+  .sidebar::after {
     content: "";
     position: absolute;
     left: 0; right: 0; bottom: 0;
