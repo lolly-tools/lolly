@@ -102,6 +102,11 @@ pub struct TopActionItem {
     pub dot: bool,
     #[serde(default)]
     pub expanded: bool,
+    /// An open web menu or sheet covers this button. The bar keeps its place and
+    /// draws nothing; without this field the flag is lost here and the button
+    /// is drawn over the sheet.
+    #[serde(default)]
+    pub hidden: bool,
     pub slot: ViewTabSlot,
 }
 
@@ -284,6 +289,7 @@ mod tests {
                     badge: None,
                     dot: true,
                     expanded: false,
+                    hidden: false,
                     slot: ViewTabSlot {
                         x: 300.0,
                         y: 12.0,
@@ -298,6 +304,7 @@ mod tests {
                     badge: None,
                     dot: false,
                     expanded: false,
+                    hidden: false,
                     slot: ViewTabSlot {
                         x: 0.0,
                         y: 0.0,
@@ -315,6 +322,22 @@ mod tests {
         assert_eq!(clean.tabs[0].label.len(), MAX_LABEL_CHARS);
         assert_eq!(clean.search_placeholder.len(), MAX_LABEL_CHARS);
         assert_eq!(clean.search_query.len(), MAX_SEARCH_CHARS);
+    }
+
+    #[test]
+    fn a_covered_top_action_stays_hidden_across_the_bridge() {
+        let raw: NativeViewTabsState = serde_json::from_str(
+            r#"{"visible":false,"placement":"bottom","active":null,"slot":null,
+                "actions":[{"key":"sort","label":"View options","hidden":true,
+                            "slot":{"x":300.0,"y":50.0,"width":44.0,"height":44.0}},
+                           {"key":"profile","label":"Open settings",
+                            "slot":{"x":350.0,"y":50.0,"width":44.0,"height":44.0}}]}"#,
+        )
+        .expect("state");
+        let json = serde_json::to_string(&sanitize_state(raw)).expect("json");
+        let back: serde_json::Value = serde_json::from_str(&json).expect("value");
+        assert_eq!(back["actions"][0]["hidden"], true);
+        assert_eq!(back["actions"][1]["hidden"], false);
     }
 
     #[test]
