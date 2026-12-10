@@ -22,7 +22,7 @@ const FIXTURES: Array<[string, () => string]> = [
   ['First-visit greeting', () => panel('Make it yours', row(button('Start making', true)) + '<p>Bring a file</p>')],
   ['First-run welcome', () => panel('Make it yours.', '<p>Bring your brand. Create something that belongs to you.</p>' + row(button('Open Design System Setup', true), button('Explore tools')))],
   ['Instance sheet', () => panel('Your workspace', '<label class="cl-fixture-label">Instance address<input class="field-input" value="https://lolly.tools" readonly></label>' + button('Connect', true))],
-  ['Sound icon toggle', () => row(`<button type="button" class="btn" aria-label="Sound on">${icon('volumeOn')} Sound on</button>`, button('Muted'))],
+  ['Interface sound toggle', () => row(`<button type="button" class="btn" aria-label="Sound on">${icon('volumeOn')} Sound on</button>`, button('Muted'))],
   ['Theme cycle toggle', () => row(button('Light', true), button('Dark'), button('Brand'))],
   ['Scrub readout', () => '<output class="cl-fixture-readout">480 <span>px</span></output>'],
   ['Print-lock control', () => panel('Print colour', '<div class="cl-fixture-swatch"></div><p>CMYK · 74 / 0 / 60 / 0</p>' + button('Lock print values'))],
