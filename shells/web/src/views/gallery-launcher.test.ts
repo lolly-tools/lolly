@@ -385,6 +385,10 @@ test('pointer drag reorders on outer 28% edge, groups on 380ms center-44% dwell,
   // 3. Dragging a member tile outside the popover bounds for 420ms (configured 25ms in test) closes popover and unfiles the tile.
   const popover = env.win.document.querySelector<HTMLElement>('.launcher-folder-popover')!;
   mockRect(popover, 100, 100, 400, 300);
+  // The released drag's click must not open the tool. A new tap can still open one.
+  const releasedClick = new env.win.MouseEvent('click', { bubbles: true, cancelable: true });
+  qrTile.dispatchEvent(releasedClick);
+  assert.equal(releasedClick.defaultPrevented, true);
   dispatchPointer(env.win, qrTile, 'pointerdown', { clientX: 200, clientY: 200 });
   dispatchPointer(env.win, env.win.document, 'pointermove', { clientX: 20, clientY: 20 });
   await wait(45);

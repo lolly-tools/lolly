@@ -829,6 +829,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
       popoverEl.addEventListener('keydown', onContainerKeyDown);
       folderGridEl.addEventListener('pointerdown', onPointerDown);
+      folderGridEl.addEventListener('click', onGridClickCapture, true);
 
       const focusTrap = trapFocus(popoverEl, { inertBackground: false });
 
@@ -1331,9 +1332,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
-    const source = state.sourceSlot;
+    const slot = state.sourceSlot;
     const selection = opts.getSelectedRefs?.();
-    if (source.kind === 'item' && selection?.has(source.ref)) {
+    if (slot.kind === 'item' && selection?.has(slot.ref)) {
       state.refs = lastResolved.flatMap(slot => slot.kind === 'item' ? [slot.ref] : slot.visibleItems).filter(ref => selection.has(ref));
     }
     suppressNextClick = true;
@@ -1341,7 +1342,6 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
 
-    const slot = state.sourceSlot;
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
       : state.sourceEl.querySelector('.launcher-group-mosaic')?.cloneNode(true) ?? buildMosaicCell(undefined);
     state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY, state.pointerType, state.refs.length);
@@ -1518,6 +1518,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   }
 
   function onPointerDown(ev: Event): void {
+    suppressNextClick = false;
     if (destroyed || carry || !enabled()) return;
     if (isInteractiveControl(ev.target)) return;
     const pt = readPointerEvent(ev);
@@ -1613,13 +1614,12 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const state = drag;
     drag = null;
     const armed = state.armedGroupTarget ?? state.pendingGroupTarget;
-    const wasLifted = state.lifted;
     const travel = Math.hypot(pt.clientX - state.startX, pt.clientY - state.startY);
     const destination = armed?.kind === 'group' ? groupCardById.get(armed.id)
       : armed?.kind === 'item' ? tileByRef.get(armed.ref) : state.sourceEl;
     cleanupDragUi(state, destination);
 
-    if (!wasLifted) return;
+    if (!state.lifted) return;
     if ((state.pointerType === 'touch' || state.pointerType === 'pen') && travel <= DRAG_SLOP_PX) {
       if (doc.querySelector('.ctx-menu')) suppressNextClick = false;
       return;
