@@ -342,7 +342,7 @@ test('Doc Studio keeps its ribbon reachable and mirrors document colours without
     await editable.fill('Keep this edited document.');
     await page.waitForFunction(() => document.querySelector('#tool-canvas .doc')?.textContent?.includes('Keep this edited document.'));
     const editedText = await editable.innerText();
-    for (const width of [390, 768, 1440]) {
+    for (const width of [390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const theme of ['light', 'dark', 'brand']) {
         await page.evaluate(async appearance => { const path = '/src/theme.ts'; (await import(path)).applyTheme(appearance, false); }, theme);

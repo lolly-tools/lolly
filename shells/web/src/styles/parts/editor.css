@@ -1830,9 +1830,6 @@ button.fc-readout:empty { display: none; }
   color: var(--ui-color-text-default);
   box-shadow: var(--ui-elevation-panel);
 }
-.tool-stage:hover .stage-nav,
-.stage-nav[data-zoomed="1"],
-.stage-nav:focus-within { opacity: 1; }
 
 /* The pill around these already grows (min-height is --chrome-h, which carries the
    type multiplier - tokens.css), so the segments inside it grow on the same factor:
@@ -1955,6 +1952,9 @@ button.fc-readout:empty { display: none; }
   .stage-nav:not([data-docked]) :is([data-nav], .stage-nav-sep) { display: none; }
   .stage-nav:not([data-docked]) :is(.stage-nav-level, .stage-nav-btn, .profile-link) { min-width: 44px; min-height: 44px; flex-shrink: 0; }
   .stage-nav:not([data-docked]) .profile-link { order: -1; }
+  /* Document tools keep formatting in a ribbon below Home. Share the Home row. */
+  .tool-layout.is-document .stage-nav:not([data-docked]) { flex-direction: row; }
+  .tool-layout.is-document .stage-nav:not([data-docked]) .profile-link { order: 0; }
 }
 
 /* ── on-canvas gradient editing ─────────────────────────────────────────────────
