@@ -1,16 +1,22 @@
 # What is Lolly?
 
-Lolly brings hands-on visual crafting, shared design-system rules and repeatable automation into one workspace. Pick a tool (a QR code, a chart, a poster, a slide deck or a short video), shape the piece interactively or feed your words and data from a link, the command line or an AI agent, then export a finished PNG, PDF, SVG, video or slide deck.
+**Lolly saves time, attention and tokens.**
 
-Every mode shares the same editable state. A person can refine a generated piece directly in the browser, and a script or agent can reproduce a crafted layout across hundreds of outputs without spending human energy or model tokens on repetitive layout work.
+AI can make a poster, a chart or a deck. Lolly keeps what works as a tool: change a field and get the next one, on your device, with no model in the loop.
+
+- **Time:** the layout is already done, so you change a field and export.
+- **Attention:** the design system's rules are in the tool, so there is less to check on every file.
+- **Tokens:** an edit is a setting, not another round of inference.
+
+Hand the tool to a colleague, switch the look and make one file or ten thousand, online or off.
+
+Pick a tool in [the app](/), or ask your AI agent for a design you can reopen and change, as a link or a `.lolly` file. [Collaborating with agents](/info/collaborating-with-agents.html) shows how.
 
 ::: note Scope and runtime
 - **Runs on your device:** use Lolly in a browser at [lolly.tools](/), as an [installed desktop or mobile app](/info/install.html), on the [command line](/info/cli.html) or through the [MCP server](/info/mcp.html), with no account required.
 - **Offline ready:** once the tools and fonts you need are saved under [Available offline](/#/settings?focus=offline-section), core creation and export run with no network connection.
 - **Optional team services:** add **Lolly Work**, an open-source server your organisation hosts, only when a team needs sign-in, shared workspaces, approvals, server renders or connected DAM libraries.
 :::
-
-Lolly is built around **content sovereignty**: control over how your content is created, governed, stored and moved across the systems you choose. Local production, editable work and portable tools support that control. Optional organisation services connect the shared systems your team needs. [What is content sovereignty?](/info/content-sovereignty.html) explains the idea and its practical limits.
 
 ![A design system, a tool and your input go in; a finished file comes out](/info/diagrams/concepts/tool-to-file.svg)
 
@@ -55,6 +61,11 @@ The rules live in the tool, so the tenth file matches the first, and so does a c
 Lolly makes the file on your device. You need no account. Once the tools and fonts you use are saved under [Available offline](/#/settings?focus=offline-section), Lolly works with no network. Apart from fetching its own tool list, Lolly connects only when you use a feature that needs the network, such as sending a file to Google Drive or turning on Sync. [Privacy](/info/privacy.html) lists every such feature.
 
 Use Lolly in a browser at [lolly.tools](/) or [install the app](/info/install.html) on your computer or phone. Both are the same app.
+
+<!--i:eti-lock-->
+## Your content stays yours
+
+You decide how your content is made, stored and moved, and which systems it touches. Lolly calls this **content sovereignty**, and [What is content sovereignty?](/info/content-sovereignty.html) explains the idea and its practical limits.
 
 <!--i:eti-users-->
 ## When a team needs more
