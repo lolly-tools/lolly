@@ -1244,6 +1244,15 @@ html[data-a11y-motion="reduce"] .reveal,html[data-a11y-motion="reduce"] .reveal.
    from the ACTIVE DESIGN SYSTEM's brand vars - Andy's 2026-09-02 directive: the
    #/docs landing inherits the brand fully; /info stays green. */
 
+/* ── beat 1: the standing H1 ────────────────────────────────────────────── */
+/* "LOLLY saves time, attention and tokens": the wordmark, then the claim in the
+   cycle's own thin italic so the two read as one sentence. */
+.hero-statement--claim{display:block}
+.hero-statement--claim .cycle-lead{display:block;font-weight:900}
+.hero-statement--claim .hero-claim{display:block;text-transform:none;font-style:italic;font-weight:100;font-size:.8em;line-height:1.12;margin-top:.08em;padding-inline-start:.04em;text-wrap:balance;hyphens:manual}
+.hero-statement--claim .hero-key{font-weight:300}
+/* Stacked on a phone the claim is the largest line of the hero after the mark. */
+@media(max-width:600px){.hero-statement--claim .hero-claim{font-size:1em}}
 /* ── beat 1: the cycling H1 ─────────────────────────────────────────────── */
 .hero-statement--cycle{display:block}
 .hero-statement--cycle .cycle-lead{display:block;font-weight:900}

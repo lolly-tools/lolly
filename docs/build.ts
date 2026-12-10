@@ -2476,6 +2476,11 @@ function loadLandingJson<T>(name: string): T {
 
 interface HeroChrome {
   lead: string;
+  /** The claim that completes "Lolly ..." as the hero's standing headline. A
+   *  word between asterisks is one of the things saved and takes the accent.
+   *  A locale with no translation of this string keeps the cycling claim as
+   *  its headline until one arrives. */
+  headline?: string;
   cycle: Array<{ word: string; slug: string }>;
   ctas: Array<{ href: string; label: string; class: string }>;
 }
@@ -2853,6 +2858,11 @@ function buildLandingContent(md: string, lang: Lang = 'en') {
   const hero = loadLandingJson<HeroChrome>('hero-chrome.json');
   if (hero.cycle.length < 2) throw new Error('docs/site/hero-chrome.json: the hero cycle needs at least two words');
   const cycleData = hero.cycle.map(c => ({ w: c.word, h: localeHref(lang, c.slug) }));
+  const headlineKey = (JSON.parse(readFileSync(resolve(__dirname, 'site', 'hero-chrome.json'), 'utf8')) as HeroChrome).headline;
+  const headline = headlineKey && (lang === 'en' || t(headlineKey) !== headlineKey) ? t(headlineKey) : '';
+  const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span class="hero-key">$1</span>');
+  const cycleHtml = `<a id="heroCycle" class="cycle-word" data-cycle="${esc(JSON.stringify(cycleData)).replace(/"/g, '&quot;')}" href="${esc(localeHref(lang, hero.cycle[0]!.slug))}"><span>${esc(hero.cycle[0]!.word)}</span></a>
+      <span class="sr-only">${esc(hero.cycle.slice(1).map(c => c.word).join(', '))}</span>`;
 
   const HERO_CYCLE_JS = `<script>
 (function(){
@@ -2885,9 +2895,10 @@ function buildLandingContent(md: string, lang: Lang = 'en') {
     <div class="hero-logo-slot"><div class="hero-logo-mark"><a href="${esc(localizeHref(lang, '/'))}" class="hero-logo-link" aria-label="Open Lolly - browse all tools"><img src="/info/icon.svg" alt="Lolly" class="hero-logo"><img src="/icons/hero-still.png" alt="" aria-hidden="true" class="hero-logo-still"></a></div>${HERO_VERIFY(lang)}</div>
   </div>
   <div class="hero-details">
-    <h1 class="hero-statement hero-statement--cycle"><span class="cycle-lead">${esc(hero.lead)}</span>
-      <a id="heroCycle" class="cycle-word" data-cycle="${esc(JSON.stringify(cycleData)).replace(/"/g, '&quot;')}" href="${esc(localeHref(lang, hero.cycle[0]!.slug))}"><span>${esc(hero.cycle[0]!.word)}</span></a>
-      <span class="sr-only">${esc(hero.cycle.slice(1).map(c => c.word).join(', '))}</span></h1>
+    ${headline
+      ? `<h1 class="hero-statement hero-statement--claim"><span class="cycle-lead">${esc(hero.lead)}</span> <span class="hero-claim">${headlineHtml}</span></h1>`
+      : `<h1 class="hero-statement hero-statement--cycle"><span class="cycle-lead">${esc(hero.lead)}</span>
+      ${cycleHtml}</h1>`}
     <p class="subtitle">${heroLines.join('<br>')}</p>
     <div class="hero-cta">
       ${hero.ctas.map(c => `<a href="${esc(localizeHref(lang, c.href))}" class="${esc(c.class)}">${esc(c.label)}${c.href === '/' ? docIcon('chrome-arrow') : ''}</a>`).join('\n      ')}
