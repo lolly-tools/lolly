@@ -86,6 +86,7 @@ import { looksOps } from './start/looks.ts';
 import { referenceOps } from './start/reference.ts';
 import { savedPageOps } from './start/saved-page.ts';
 import '../styles/parts/start-reference.css';
+import '../styles/parts/start-rooms.css';
 import { sourcesOps } from './start/sources.ts';
 import { tokensOps } from './start/tokens.ts';
 import { lifecycleOps } from './start/lifecycle.ts';
