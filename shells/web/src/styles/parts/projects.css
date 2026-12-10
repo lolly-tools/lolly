@@ -164,16 +164,26 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 }
 /* Each label follows the surface below it when the controls use glass. */
 @media not (prefers-reduced-transparency: reduce) {
-  :root:not([data-ui-depth="flat"]):not([data-a11y-contrast="high"]) {
+  :root {
     --view-tab-adaptive: 1;
     --view-tab-dark-ink: color-mix(in srgb, black 95%, hsl(var(--primary)));
     --view-tab-light-ink: color-mix(in srgb, white 98%, hsl(var(--primary)));
   }
-  :root:not([data-ui-depth="flat"]):not([data-a11y-contrast="high"]) [data-adaptive-glass] {
+  html[data-ui-depth="flat"] {
+    --view-tab-adaptive: initial;
+    --view-tab-dark-ink: initial;
+    --view-tab-light-ink: initial;
+  }
+  html[data-a11y-contrast="high"] {
+    --view-tab-adaptive: initial;
+    --view-tab-dark-ink: initial;
+    --view-tab-light-ink: initial;
+  }
+  [data-adaptive-glass] {
     --ui-liquid-glass-bg: linear-gradient(180deg, rgb(255 255 255 / .09), rgb(0 0 0 / .07));
     --ui-liquid-glass-lens: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04));
   }
-  :root:not([data-ui-depth="flat"]):not([data-a11y-contrast="high"]) .gallery-footer:has(.gallery-footer-views[data-adaptive-glass])::before {
+  .gallery-footer:has(.gallery-footer-views[data-adaptive-glass])::before {
     opacity: .12;
   }
 }
