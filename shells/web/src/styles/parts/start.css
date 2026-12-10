@@ -174,7 +174,6 @@ html[dir="rtl"] .start-back-row {
 
 .ds-ov-try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-3); }
 .ds-ov-try-link { min-height: var(--ui-size-target); display: inline-flex; align-items: center; text-decoration: none; font-weight: 650; }
-.ds-ov-try > p { flex-basis: 100%; margin: 0; font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); }
 
 /* The frame on a desk: the Board beside its live column. Only while the Board is
    the open room (the live column shows with it), and never in two panes, where
@@ -226,8 +225,7 @@ html[dir="rtl"] .start-back-row {
 @media (max-width: 560px) { .ds-ov--empty .ds-ov-doors { grid-template-columns: minmax(0, 1fr); } }
 .ds-ov--empty .ds-ov-bring { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ds-ov-door,
-.ds-ov-card,
-.ds-ov-start-door {
+.ds-ov-card {
   position: relative;
   display: grid;
   gap: var(--sp-2);
@@ -246,15 +244,13 @@ html[dir="rtl"] .start-back-row {
   transition: background var(--dur-1), box-shadow var(--dur-1), transform var(--dur-1);
 }
 .ds-ov-door:hover,
-.ds-ov-card:hover,
-.ds-ov-start-door:hover {
+.ds-ov-card:hover {
   background: hsl(var(--muted) / 0.5);
   box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
   transform: translateY(-2px);
 }
 .ds-ov-door:focus-visible,
-.ds-ov-card:focus-visible,
-.ds-ov-start-door:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+.ds-ov-card:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
 /* No door is tinted: each is an equally valid first step, and a tint read as
    "recommended" on two of the four. Each glyph sits on the same soft disc, which
    is the warmth: a place for the eye to land, the same on every door. */
@@ -286,9 +282,6 @@ html[dir="rtl"] .start-back-row {
   pointer-events: none;
 }
 
-/* ── Start here: the first moves on a system that came with the app ── */
-.ds-ov-start { display: grid; gap: var(--sp-3); }
-.ds-ov-start-title,
 .ds-ov-card-label {
   margin: 0;
   font-size: var(--fs-xs);
@@ -297,18 +290,6 @@ html[dir="rtl"] .start-back-row {
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
-.ds-ov-start-doors {
-  display: grid;
-  gap: var(--sp-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-}
-/* The welcome dialog's door: glyph, name, what it does, where it goes. */
-.ds-ov-start-door { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
-.ds-ov-start-ic { display: grid; width: calc(22px * var(--a11y-fs)); height: calc(22px * var(--a11y-fs)); color: hsl(var(--primary-text)); }
-.ds-ov-start-ic svg { width: 100%; height: 100%; }
-.ds-ov-start-name { margin-top: var(--sp-1); font-size: var(--fs-xl); font-weight: 700; }
-.ds-ov-start-line { font-size: var(--fs-sm); line-height: 1.5; color: hsl(var(--muted-foreground)); }
-.ds-ov-start-cta { margin-top: auto; padding-top: var(--sp-2); font-size: var(--fs-sm); font-weight: 650; color: hsl(var(--primary-text)); }
 
 /* ── The inventory: label, value and specimen, every card the same height ── */
 .ds-ov-cards {
@@ -487,8 +468,8 @@ html[data-a11y-motion="reduce"] .ds-ov-start-door:hover { transform: none; }
    under the Board, its stage the scene's own shape. */
 @media (max-width: 640px) {
   .ds-ov { gap: var(--sp-5); }
-  /* The material doors and Start here keep their order and words in less
-     height: the glyph beside the name. */
+  /* The material doors keep their order and words in less height: the glyph
+     beside the name. */
   .ds-ov-door {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -509,17 +490,6 @@ html[data-a11y-motion="reduce"] .ds-ov-start-door:hover { transform: none; }
     grid-row: 1 / span 2;
     align-self: center;
   }
-  /* The way-in line is left to the card, which is the button. */
-  .ds-ov-start-door {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--sp-4);
-    row-gap: var(--sp-1);
-    padding: var(--sp-5);
-  }
-  .ds-ov-start-ic { grid-row: span 2; margin-top: var(--sp-1); }
-  .ds-ov-start-name { margin-top: 0; }
-  .ds-ov-start-cta { display: none; }
   .ds-ov-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ds-ov-card { min-height: 8.5rem; padding: var(--sp-5); }
   .ds-live { gap: var(--sp-3); }

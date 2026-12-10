@@ -52,6 +52,15 @@ const install = (page: Page, doc: unknown): Promise<void> => page.evaluate(async
 }, doc);
 
 const saved = (page: Page): Promise<unknown> => page.locator('.be-palette [data-be-save-state]').filter({ hasText: /^Saved$/ }).waitFor();
+/** The Colour roles wing starts shut under the palette on a settled system, so a test of the table opens the wing. */
+const openRoles = async (page: Page): Promise<void> => {
+  const fold = page.locator('[data-be-roles-fold]');
+  await fold.waitFor();
+  if (!await fold.evaluate(el => (el as HTMLDetailsElement).open)) await fold.locator('> summary').click();
+  await fold.locator('[data-crt-name]').first().waitFor();
+  // A wing that has just opened is laid out on the next frame, and a box read before then is empty.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+};
 const names = (page: Page): Promise<string[]> => page.locator('[data-crt-name]').evaluateAll(els => els.map(el => (el as HTMLInputElement).value));
 const poster = (page: Page): Promise<string> => page.locator('[data-be-previews] .be-pv:not([hidden])').evaluate(el => el.innerHTML.toLowerCase());
 const roleOf = (raw: Rec, id: string): Rec | undefined => raw.$extensions['com.suse.lolly'].brandSystem.roles.find((r: Rec) => r.id === id);
@@ -86,8 +95,10 @@ test('the room: add, rename, bind, Same as light, switch colourway, In context r
     await page.reload({ waitUntil: 'networkidle' }); await shellSettled(page);
 
     const fold = page.locator('[data-be-roles-fold]');
-    await fold.locator('[data-crt-name]').first().waitFor();
-    assert.equal(await fold.evaluate(el => (el as HTMLDetailsElement).open), true, 'a system with its own words opens with them');
+    await fold.waitFor();
+    assert.equal(await fold.evaluate(el => (el as HTMLDetailsElement).open), false, 'a settled system keeps the wing shut under the palette');
+    assert.ok(await page.locator('[data-be-rolechips]').isVisible(), 'and the chips say the roles');
+    await openRoles(page);
     assert.deepEqual(await names(page), ['Main', 'Accent', 'Supporting', 'Tertiary']);
     assert.equal(await page.locator('[data-be-rolechips]').isVisible(), false, 'the chips step aside for the table');
     // Both looks on screen with no switch in the way, and In context beside them.
@@ -146,7 +157,7 @@ test('the room: add, rename, bind, Same as light, switch colourway, In context r
     await page.waitForFunction(() => (document.querySelector('[data-crt-reads="main"]') as HTMLSelectElement)?.value === '');
     await page.waitForFunction((hex) => document.querySelector('[data-be-previews] .be-pv:not([hidden])')?.innerHTML.toLowerCase().includes(hex), accentHex);
     assert.equal(await page.locator('[data-crt-reads="accent"]').evaluate(el => el === document.activeElement), true, 'focus stays on the control that was used');
-    assert.match(await page.locator('[data-crt-row="main"]').innerText(), /No tool picks this by itself/);
+    assert.match(await page.locator('[data-crt-row="main"] .crt-reads-pick').getAttribute('title') ?? '', /No tool picks this by itself/);
     await saved(page);
 
     // Switch colourway: the values and the preview are that colourway's.
@@ -195,7 +206,7 @@ test('the room: add, rename, bind, Same as light, switch colourway, In context r
     // Reload: every word, reading and value is still there.
     const { raw: before } = await stored(page);
     await page.reload({ waitUntil: 'networkidle' }); await shellSettled(page);
-    await page.locator('[data-crt-name]').first().waitFor();
+    await openRoles(page);
     assert.deepEqual(await names(page), ['Accent', 'Main', 'Supporting', 'Tertiary', 'Edge band']);
     assert.equal(await page.locator('[data-crt-desc="selvedge"]').inputValue(), 'The woven border');
     assert.equal(await page.locator('[data-crt-reads="accent"]').inputValue(), 'primary');
@@ -372,7 +383,7 @@ test('phone: both looks side by side, no sideways scroll, long and non-Latin lab
     roles.find(r => r.id === 'tertiary')!.label = 'A very long role name that a brand guideline might really use somewhere';
     await install(page, doc);
     await page.reload({ waitUntil: 'networkidle' }); await shellSettled(page);
-    await page.locator('[data-crt-name]').first().waitFor();
+    await openRoles(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false, 'no sideways page scroll');
     for (const key of ['main', 'accent', 'supporting', 'tertiary']) {
       const light = (await page.locator(`[data-crt-value="${key}"][data-crt-mode="light"]`).boundingBox())!;

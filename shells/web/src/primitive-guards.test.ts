@@ -1746,7 +1746,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // 12 as of 2026-10-20: the room's tiles and Colours/Type/Logos sections (and their
   // whole-room blank state) are two writes to one host. Paths, names, values and hex
   // reach the sink through escape()/colorToHex, and tokenPreviewHtml escapes its own output.
-  'lib/brand-studio-tabs.ts': 12,
+  'lib/brand-studio-tabs.ts': 13,          // 12 + the Tokens room's folds, the same escaped markup its main sink drew before the two were set apart
   'views/timeline-panel/helpers.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/timeline-panel/inspector-pane.ts': 4,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/timeline-panel/menus.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts

@@ -685,18 +685,17 @@ test('OWNERSHIP: blank, unowned and owned are the Overview\'s own test', () => {
   assert.equal(boardState(furnishedModel({}, 1)), 'owned', 'one colour of the person\'s own makes it theirs');
 });
 
-test('START HERE: an unowned Board leads with three doors in the welcome dialog\'s shape', () => {
+test('ESTABLISHED: an unowned Board leads with what the system holds, and its first moves wait in the bar', () => {
   const html = overviewHtml(furnishedModel({ supplied: true }, 0));
   assert.match(html, /data-board="unowned"/);
-  assert.match(html, /<h3 class="ds-ov-start-title"[^>]*>Start here<\/h3>/);
-  const doors = [...html.matchAll(/class="ds-ov-start-door" data-ds-door="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(doors, ['file', 'color-pick', 'looks'], 'existing material, a colour, or a ready-made look');
-  for (const part of ['ds-ov-start-ic', 'ds-ov-start-name', 'ds-ov-start-line', 'ds-ov-start-cta']) assert.match(html, new RegExp(part));
-  assert.ok(html.indexOf('ds-ov-start') < html.indexOf('ds-ov-cards'), 'the row sits above the cards');
-  assert.equal(/class="ds-ov-more"/.test(html), false, 'the small pills under the cards are gone');
+  assert.equal(/ds-ov-start/.test(html), false, 'no Start here doors over a system that holds material');
+  assert.equal(/class="ds-ov-more"/.test(html), false, 'Make it yours in the bar carries the first moves');
+  assert.ok(html.indexOf('ds-ov-intro') < html.indexOf('ds-ov-cards'), 'the inventory follows the heading');
+  assert.equal(/class="ds-ov-sub"/.test(html), false, 'what the settings do waits behind the heading\'s (i) button');
+  assert.match(html, /class="ds-ov-head help-tip-host"[\s\S]*help-tip-btn/);
 });
 
-test('START HERE: an owned Board has no first-move row, and keeps its quiet ways on', () => {
+test('ESTABLISHED: an owned Board has no first-move row, and keeps its quiet ways on', () => {
   const html = overviewHtml(furnishedModel({}, 3));
   assert.match(html, /data-board="owned"/);
   assert.equal(/ds-ov-start/.test(html), false);

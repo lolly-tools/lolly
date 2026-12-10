@@ -70,7 +70,6 @@ test('DESK: two columns while the Board is open, the live column sticky and capp
 test('PHONE: the live column is a short card, and the doors keep their words in less height', () => {
   const phone = start.slice(start.lastIndexOf('@media (max-width: 640px)'));
   assert.match(phone, /\.ds-live-stage \{ container-type: normal; aspect-ratio: 4 \/ 3; \}/);
-  assert.match(phone, /\.ds-ov-start-cta \{ display: none; \}/);
   assert.match(phone, /\.ds-ov-cards \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });
 

@@ -13,8 +13,8 @@
  *  - FURNISHED: what exists, at a glance - the palette, the type families, how
  *    many logo slots are filled, how many tokens there are. Every block is a
  *    door into its room, laid out as label, count and specimen. Counts, never a
- *    progress bar: nothing here is owed. While the system came with the app, a
- *    "Start here" row of three doors leads (plan 346, change 2).
+ *    progress bar: nothing here is owed. A system that came with the app shows
+ *    the same inventory, and its first moves are the bar's Make it yours menu.
  *
  * Beside either face sits the live In context specimen (the Colours room's
  * poster, chart and UI card), painted into a panel of the view's own so that two
@@ -43,6 +43,7 @@ import { brandFontFamilies } from '../../register-user-fonts.ts';
 import { primaryFontFamily, displayFontFamily, monoFontFamily, italicFontFamily } from '../../../user-fonts.ts';
 import type { BrandEditorHandle } from '../../brand-editor.ts';
 import { icon } from '../../icons.ts';
+import { helpTip, wireHelpTips } from '../../../components/help-tip.ts';
 import { escape } from '../../../utils.ts';
 import { t, tRaw } from '../../../i18n.ts';
 import { isTauriShell } from '../../instance-choice.ts';
@@ -515,19 +516,6 @@ function doorHtml(door: string, glyph: string, name: string, note: string, extra
     </button>`;
 }
 
-/** One "Start here" door, in the welcome dialog's shape: what it opens, what it
- *  does, and where it goes (components/welcome-dialog.ts). The way-in line is
- *  decoration: the name and the line are the button's accessible name. */
-function startDoorHtml(door: string, glyph: string, name: string, line: string, cta: string): string {
-  return `
-    <button type="button" class="ds-ov-start-door" data-ds-door="${escape(door)}">
-      <span class="ds-ov-start-ic" aria-hidden="true">${glyph}</span>
-      <span class="ds-ov-start-name">${escape(name)}</span>
-      <span class="ds-ov-start-line">${escape(line)}</span>
-      <span class="ds-ov-start-cta" aria-hidden="true">${escape(cta)}</span>
-    </button>`;
-}
-
 /** One card: label, value, specimen, in that order and at the same height as
  *  every other card. `valueHtml` and `specimen` are TRUSTED markup - every call
  *  site escapes its own text (see {@link suffix}). */
@@ -587,7 +575,6 @@ function tryCardHtml(): string {
   return `<div class="ds-ov-try">
     <a class="be-btn ds-ov-try-link" href="#/tool/card">${t('Try a card')}</a>
     <a class="ds-ov-inline" href="#/">${t('Explore the tools')}</a>
-    <p>${t('See these settings in a design. Come back to change any part.')}</p>
   </div>`;
 }
 
@@ -675,20 +662,8 @@ export function overviewHtml(model: OverviewModel | null): string {
     ? `<span class="ds-ov-spec-line"><span class="ds-ov-file-ic" aria-hidden="true">${icon('folder')}</span>${cardSub(filesNote)}</span>`
     : '';
 
-  // While the system came with the app, the first move leads: three doors in
-  // the welcome dialog's shape, above the inventory (plan 346, change 2).
-  const start = state === 'unowned' ? `
-      <section class="ds-ov-start" aria-labelledby="ds-ov-start-title">
-        <h3 class="ds-ov-start-title" id="ds-ov-start-title">${t('Start here')}</h3>
-        <div class="ds-ov-start-doors">
-          ${startDoorHtml('file', icon('upload'), t('Use what you have'),
-            t('A logo, screenshot, web page or design file. Preview before applying.'), t('Choose a reference →'))}
-          ${startDoorHtml('color-pick', icon('palette'), t('Pick a colour'),
-            t('Start with one main colour. Add more whenever they are useful.'), t('Open the picker →'))}
-          ${startDoorHtml('looks', icon('sparkle'), t('Find a look'),
-            t('Ready-made colours and type to try. Nothing installs until you pick one.'), t('Browse looks →'))}
-        </div>
-      </section>` : '';
+  // A system that holds material leads with what it holds. The first moves for a
+  // system that came with the app are the bar's Make it yours menu (views/start/bar.ts).
   const more = state === 'owned'
     ? `<div class="ds-ov-more">
         <button type="button" class="be-btn" data-ds-door="looks">${t('Find a look')}</button>
@@ -696,19 +671,18 @@ export function overviewHtml(model: OverviewModel | null): string {
       </div>`
     : '';
 
+  const about = helpTip(t('Tools use these settings where they follow this design system. Saved designs can keep their own colours and fonts.'));
+
   return `
     <div class="ds-ov" data-board="${state}">
       <div class="ds-ov-intro">
-        <div class="ds-ov-head">
-          <h2 class="ds-ov-title">${state === 'unowned' ? t('Start with this design system') : t('The design system')}</h2>
+        <div class="ds-ov-head help-tip-host">
+          <h2 class="ds-ov-title">${t('The design system')}</h2>
           ${model.supplied ? `<span class="ds-ov-supplied">${t('Came with this app')}</span>` : ''}
+          ${about.button}${about.pop}
         </div>
-        <p class="ds-ov-sub">${state === 'unowned'
-          ? t('Use this example as it is, or change one part. Choose any starting point below.')
-          : t('Tools use these settings where they follow this design system. Saved designs can keep their own colours and fonts.')}</p>
         ${tryCardHtml()}
       </div>
-      ${start}
       <div class="ds-ov-cards">
         ${cardHtml('color', t('Colours'), colorsValue(model), strip)}
         ${ways.length ? cardHtml('color', t('Colourways'), escape(countLabels.colourways(ways.length)), wayTiles) : ''}
@@ -784,6 +758,7 @@ export function mountOverviewRoom(el: HTMLElement, ctx: OverviewCtx): OverviewRo
 
   const paint = (model: OverviewModel | null): void => {
     el.innerHTML = overviewHtml(model);
+    wireHelpTips(el);
     hydrateFauna(el, { only: APPROVED_FAUNA });
     release(markUrls);
     markUrls = marksOf(model);

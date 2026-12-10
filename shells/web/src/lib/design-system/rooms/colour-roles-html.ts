@@ -88,7 +88,8 @@ function roleCellHtml(model: ColourRolesModel, row: RoleTableRow, ui: RoomUi): s
   </div>`;
 }
 
-/** The answer to "how does Lolly read this?". Only a role that can move gets a control. */
+/** The answer to "how does Lolly read this?". Only a role that can move gets a control.
+ *  What the reading means is the control's tooltip, so no row carries a sentence. */
 function readsCellHtml(model: ColourRolesModel, row: RoleTableRow, ui: RoomUi): string {
   const first = row.slots[0];
   const word = first ? slotWord(first) : byNameWord();
@@ -96,8 +97,8 @@ function readsCellHtml(model: ColourRolesModel, row: RoleTableRow, ui: RoomUi): 
   const look = `<span class="crt-look" aria-hidden="true">${esc(t('Lolly reads this as'))}</span>`;
   const fixedRead = !model.editable || row.shipped || row.fixed;
   const control = fixedRead
-    ? `<span class="crt-reads-word">${esc(word)}</span>`
-    : `<select class="field-select crt-reads-pick" data-crt-reads="${esc(row.key)}" data-crt-focus="reads:${esc(row.key)}" aria-label="${esc(tRaw('What Lolly reads {role} as', { role: row.label }))}">
+    ? `<span class="crt-reads-word" title="${esc(line)}">${esc(word)}</span>`
+    : `<select class="field-select crt-reads-pick" title="${esc(line)}" data-crt-reads="${esc(row.key)}" data-crt-focus="reads:${esc(row.key)}" aria-label="${esc(tRaw('What Lolly reads {role} as', { role: row.label }))}">
         ${BINDABLE_COLOUR_SLOTS.map((slot) => {
           const option = readingOption(model, row, slot as SlotId);
           return `<option value="${esc(slot)}"${first === slot ? ' selected' : ''}${option.disabled ? ' disabled' : ''}>${esc(option.label)}</option>`;
@@ -108,7 +109,7 @@ function readsCellHtml(model: ColourRolesModel, row: RoleTableRow, ui: RoomUi): 
     ? ` <button type="button" class="crt-link" data-crt-letgo="${esc(slot)}" data-crt-role="${esc(row.key)}" data-crt-focus="letgo:${esc(row.key)}:${esc(slot)}">${esc(t('Let go'))}</button>` : ''}</p>`).join('');
   const unwritten = row.unwritten.map(slot => `<p class="lp-help crt-notice">${esc(tRaw('The file says this fills {slot}, but the colours do not link here yet.', { slot: slotWord(slot) }))}${model.editable
     ? ` <button type="button" class="crt-link" data-crt-link="${esc(slot)}" data-crt-role="${esc(row.key)}" data-crt-focus="link:${esc(row.key)}:${esc(slot)}">${esc(t('Link them'))}</button>` : ''}</p>`).join('');
-  return `<div class="crt-reads" role="cell">${look}${control}<p class="lp-help">${esc(line)}</p>${also}${unwritten}${noticeHtml(ui, `reads:${row.key}`)}</div>`;
+  return `<div class="crt-reads" role="cell">${look}${control}${also}${unwritten}${noticeHtml(ui, `reads:${row.key}`)}</div>`;
 }
 
 function removalHtml(ui: RoomUi, row: RoleTableRow): string {

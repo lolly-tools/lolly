@@ -81,6 +81,14 @@ function harness(first: Rec) {
   return {
     dom, host, root, state, $, settle, type, choose, restore,
     click: (selector: string): void => $<HTMLElement>(selector).click(),
+    /** The wing starts shut on a settled system, so a test of the table opens the wing first. */
+    openRoles: async (): Promise<void> => {
+      const fold = $<HTMLDetailsElement>('[data-be-roles-fold]');
+      if (fold.open) return;
+      fold.open = true;
+      fold.dispatchEvent(new dom.window.Event('toggle'));
+      await settle(() => !!root.querySelector('[data-crt-name]'));
+    },
     tiles: (): number => root.querySelectorAll('[data-be-tile]').length,
     rows: (): string[] => [...root.querySelectorAll<HTMLInputElement>('[data-crt-name]')].map(i => i.value),
     popover: (): HTMLElement | null => document.querySelector<HTMLElement>('.crt-pick'),
@@ -104,10 +112,11 @@ async function withRoom(first: Rec, run: (h: ReturnType<typeof harness>, editor:
   }
 }
 
-test('a declared system opens with its table, its own words, and the chips stepping aside', async () => {
+test('a declared system keeps its wing shut under the palette, and opens on its table and its own words', async () => {
   await withRoom(wefthouse(), async (h) => {
     const fold = h.$<HTMLDetailsElement>('[data-be-roles-fold]');
-    assert.equal(fold.open, true);
+    assert.equal(fold.open, false, 'a settled system does not open over the palette');
+    await h.openRoles();
     assert.deepEqual(h.rows(), ['Main', 'Accent', 'Supporting', 'Tertiary']);
     assert.equal(h.$('[data-crt-row="main"] .crt-value').title, '#1b2a6b');
     assert.equal(h.$<HTMLSelectElement>('[data-crt-reads="main"]').selectedOptions[0]!.textContent, 'Lead colour');
@@ -220,7 +229,7 @@ test('add, rename, describe, bind, reorder and remove, each through the room\'s 
     await h.settle(() => readColourRoles(h.state.installed).roles.some(r => r.label === 'Selvedge'));
     assert.deepEqual(h.rows().at(-1), 'Selvedge');
     assert.equal(h.$('[data-crt-row="selvedge"] .crt-copied').textContent, 'Copied');
-    assert.match(h.$('[data-crt-row="selvedge"]').textContent ?? '', /No tool picks this by itself/);
+    assert.match(h.$('[data-crt-row="selvedge"] .crt-reads-pick').title, /No tool picks this by itself/, 'what the reading means is the control\'s tooltip');
 
     // Rename: the id stays and only the word changes.
     h.type('[data-crt-name="selvedge"]', 'Edge band');
@@ -296,6 +305,7 @@ test('a role in use: release is offered only where it is safe, and a house rule 
 test('values: per colourway, "Same as light" a real state, and the rest of the document left alone', async () => {
   const doc = wefthouse();
   await withRoom(doc, async (h) => {
+    await h.openRoles();
     // The Colourways row chooses whose values these are.
     h.click('[data-be-lead="madder"]');
     await h.settle(() => h.$('[data-crt-row="main"] .crt-value').title === '#8e1f2f');
@@ -326,6 +336,7 @@ test('Keep this colour settles a copied value and moves nothing, including one t
   const added = addLead(wefthouse(), { colour: '#118866', name: 'Emerald' });
   assert.ok(added.ok, added.ok ? '' : added.reasons.join(' '));
   await withRoom(added.doc, async (h) => {
+    await h.openRoles();
     h.click(`[data-be-lead="${added.id}"]`);
     await h.settle(() => h.$('[data-crt-row="main"] .crt-value').title === '#118866');
     const flags = (key: string): number => h.root.querySelectorAll(`[data-crt-row="${key}"] .crt-copied`).length;

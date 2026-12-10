@@ -25,6 +25,7 @@ import {
 } from '../../../../../../engine/src/brand-skill.ts';
 import { designBrief } from '../../../../../../engine/src/design-brief.ts';
 import { t } from '../../../i18n.ts';
+import { helpTip, wireHelpTips } from '../../../components/help-tip.ts';
 import { escape as e } from '../../../utils.ts';
 import { prefersReducedMotion } from '../../a11y-prefs.ts';
 import { copyText } from '../../copy-text.ts';
@@ -230,7 +231,10 @@ export function mountSkillsRoom(el: HTMLElement, opts: SkillsRoomOpts) {
     const intro = authored
       ? t('Your brand’s guidance, written for people and agents. Agents read the brand skill first, then the one for the work at hand. Skills guide the work; the house rules in the Rules room are what Lolly checks.')
       : t('This design system has no skills of its own yet. Until the brand adds some, agents read the baseline Lolly generates from the tokens and house rules.');
-    el.innerHTML = `<header class="usage-head"><div><p class="start-eyebrow">${e(label)}</p><h2>${t('Skills')}</h2><p>${intro}</p></div>${opts.readonly ? `<span class="usage-badge skills-lock">${icon('lock', { size: 14 })} ${t('Read-only')}</span>` : ''}</header>
+    // With skills of its own the room explains itself behind an (i) button; with none, one line says what agents read meanwhile.
+    const about = authored ? helpTip(intro) : null;
+    wireHelpTips(el);
+    el.innerHTML = `<header class="usage-head"><div class="usage-title help-tip-host"><h2>${t('Skills')}</h2>${about ? `${about.button}${about.pop}` : `<p>${intro}</p>`}</div>${opts.readonly ? `<span class="usage-badge skills-lock">${icon('lock', { size: 14 })} ${t('Read-only')}</span>` : ''}</header>
       <section class="usage-rules skills-list" aria-label="${e(t('Skills in this design system'))}">${rows.map(rowHtml).join('')}</section>
       <section class="skills-reader" id="skills-reader" aria-labelledby="skills-reader-title"></section>`;
     paintReader();

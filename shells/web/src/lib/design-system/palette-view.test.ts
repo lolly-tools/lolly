@@ -120,3 +120,20 @@ test('with colours of its own, the add area is one compact row, still a drop are
   assert.match(all, /\.ds-addc-row\s*\{[^}]*flex-wrap:\s*nowrap/, 'one row');
   assert.equal(/border/.test(all), false, 'the dashed drop edge is left as it is');
 });
+
+test('a role tile is drawn only for a colour no swatch holds, and the paste door comes with colours of the person\'s own', () => {
+  const own = swatch('color.brand.plum', 'Plum', '#7a1fd0', 'Brand', 'custom');
+  const roleTiles = [
+    { roleId: 'lead', label: 'Lead', hex: '#7A1FD0', mode: 'light' },
+    { roleId: 'edge', label: 'Edge', hex: '#123456', mode: 'light' },
+  ];
+  const doc = parse(paletteHtml([own, ...NEUTRALS], STARTER, { ...OPTS, roleTiles }));
+  const tiles = [...doc.querySelectorAll<HTMLElement>('[data-be-role-tile]')].map(el => el.dataset.beRoleTile);
+  assert.deepEqual(tiles, ['edge'], 'Lead is Plum, which the palette already shows');
+  assert.ok(doc.querySelector('[data-be-paste][aria-expanded="false"]'), 'the paste and image field waits behind a button');
+  assert.equal(parse(paletteHtml(NEUTRALS, STARTER, OPTS)).querySelector('[data-be-paste]'), null, 'a blank system shows the field itself');
+});
+
+test('with colours of its own, the add area is shut until its button or an answer opens the area', () => {
+  assert.match(CSS, /\[data-be-beat="2"\]\) \.be-addcolor:not\(\[data-open\], :has\(\.be-added:not\(\[hidden\]\)\)\) \{ display: none; \}/);
+});

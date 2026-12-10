@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* The design system editor's rooms share one frame: one title size, one left
+   edge, and tonal surfaces from the active design system where outlines were.
+   This sheet sits in the overrides layer so each room's own sheet keeps its
+   layout rules and this one decides the finish. High contrast restores edges. */
+@layer overrides {
+  .start.start--studio {
+    --room-surface: hsl(var(--muted) / .5);
+    --room-fill: hsl(var(--foreground) / .06);
+    --room-fill-hover: hsl(var(--foreground) / .1);
+  }
+
+  /* Outlines go. The width stays so nothing moves. Check boxes, sliders, the
+     colour picker, the previews and swatches keep their own drawing. */
+  .start.start--studio :is(.be, .ds-panel) *:not(
+    input[type="checkbox"], input[type="radio"], input[type="range"],
+    .be-swatch, .be-swatch *, .color-field *, .be-previews *, .ds-live *, .be-pv *,
+    .usage-example *, .be-editor *, .be-marquee, .tycmp *, dialog, dialog *
+  ) {
+    border-color: transparent;
+  }
+
+  /* Surfaces that were held together by an outline take a tone. */
+  .start.start--studio :is(
+    .be-typecard, .be-typerole, .be-font-row, .be-spec, .be-cand, .tk-tile,
+    .usage-rules, .be-logo-drop, .be-subst-details, .be-generate-detail,
+    .be-cl, .be-hr, .crt-row, .be-logo-addmark, .be-logo-addidentity
+  ) {
+    background: var(--room-surface);
+  }
+  .start.start--studio .tk-sec.be-panel { background: var(--room-surface); }
+
+  /* Controls: filled, one tone, a darker tone under the pointer. */
+  .start.start--studio :is(.be, .ds-panel) :is(
+    .be-btn, .be-add, .be-cand-add, .be-draft-shade, .be-lead, .usage-badge, .be-pal-starter,
+    input[type="text"], input[type="search"], input[type="url"], input[type="number"], input:not([type]), select, textarea
+  ):not(.be-editor *, .color-field *, .be-cta, .btn--primary) {
+    background-color: var(--room-fill);
+  }
+  .start.start--studio :is(.be, .ds-panel) :is(.be-btn, .be-add, .be-cand-add, .be-lead):not(.be-editor *, .be-cta):hover {
+    background-color: var(--room-fill-hover);
+  }
+
+  /* One title size for every room, on the page's left edge. */
+  .start.start--studio :is(.ds-ov-title, .ds-live-title, .be-palette-heading h2, .be-context-head h2, .sound-title, .usage-head h2) {
+    font-size: calc(var(--fs-xl) * 1.375);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .start.start--studio :is(.be-palette-heading, .be-context-head, .ds-ov-head, .ds-live-head) {
+    min-height: 44px;
+    align-items: center;
+  }
+  .start.start--studio .be-palette-heading { display: flex; }
+
+  /* Rooms drawn as one boxed panel lose the box, so their content meets the edge
+     the other rooms use. Their head reads as the room title. */
+  .start.start--studio .be-tab > .be-panel:not(.tk-sec) {
+    padding-inline: 0;
+    padding-block-start: 0;
+    background: none;
+    box-shadow: none;
+    border-width: 0;
+  }
+  .start.start--studio .be-pal .be-add--sm { background-color: transparent; }
+  .start.start--studio .be-tab > .be-panel > .be-panel-head .be-panel-title,
+  .start.start--studio .tk-sec-name {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .start.start--studio .be-tab > .be-panel > .be-panel-head { min-height: 44px; align-items: center; }
+
+  html[data-a11y-contrast="high"] .start.start--studio :is(.be, .ds-panel) * { border-color: revert-layer; }
+}

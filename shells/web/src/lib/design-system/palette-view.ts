@@ -65,15 +65,22 @@ export function paletteHtml(swatches: BrandSwatch[], starter: Set<string>, opts:
     ${items.length ? `<div class="be-pal-grid">${cards(items)}</div>` : `<button type="button" class="be-pal-empty" data-be-add="custom" data-be-add-group="${esc(name)}">${t('+ Add a swatch')}</button>`}
   </details>`).join('');
   const count = chosen.length ? tRaw(chosen.length === 1 ? '{n} colour' : '{n} colours', { n: chosen.length }) : inherited.length ? tRaw('{n} starter colours', { n: inherited.length }) : t('No colours yet');
-  const roleTiles = opts.roleTiles?.length
+  // A role whose colour is already a swatch here would show that colour twice, so only
+  // a role holding a colour no swatch has gets a tile. The roles table lists every role.
+  const held = new Set(material.map(s => s.hex.toLowerCase()));
+  const tiles = (opts.roleTiles ?? []).filter(tile => !held.has(tile.hex.toLowerCase()));
+  const roleTiles = tiles.length
     ? `<details class="be-pal-group" data-be-group="Colour roles" open>
-        <summary class="be-pal-group-head"><span class="be-pal-group-label">${t('Colour roles')}<span class="be-pal-group-n">${opts.roleTiles.length}</span></span></summary>
-        <div class="be-pal-grid be-pal-grid--roles">${opts.roleTiles.map(roleTileCard).join('')}</div>
+        <summary class="be-pal-group-head"><span class="be-pal-group-label">${t('Colour roles')}<span class="be-pal-group-n">${tiles.length}</span></span></summary>
+        <div class="be-pal-grid be-pal-grid--roles">${tiles.map(roleTileCard).join('')}</div>
       </details>` : '';
+  // Once the system has colours the paste and image field waits behind this button.
+  const paste = chosen.length ? `<button type="button" class="be-add" data-be-paste aria-expanded="false" aria-label="${esc(t('Paste colours or use an image'))}" title="${esc(t('Paste colours or use an image'))}">${icon('image')}</button>` : '';
   return `<div class="be-pal-top"><span class="be-pal-count">${count}</span><div class="be-pal-topbtns">
       <button type="button" class="be-add" data-be-add="custom">${t('+ Add swatch')}</button>
       <button type="button" class="be-add" data-be-addgroup>${t('+ Add group')}</button>
-    </div></div><div data-be-group-form></div>${roleTiles}${body}
+      ${paste}
+    </div></div><div data-be-group-form></div>${body}${roleTiles}
     ${/* The starter neutrals (plan 346 change 18). While nothing of the person's
           own exists they are the whole palette, so the group opens and shows
           them: folded, its count sat over an empty space and read as a group

@@ -16,7 +16,7 @@
 import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from './close-button.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
-import { colorToHex, createTokenSet, interfaceRoomOf, isAlias, readColourRoles } from '@lolly/engine';
+import { colorToHex, createTokenSet, interfaceRoomOf, isAlias } from '@lolly/engine';
 import {
   listStudioTokens, addStudioToken, setStudioTokenValue, deleteStudioToken,
   defaultValueFor, gradientCss, resolveStopHex, formatStudioValue,
@@ -26,7 +26,7 @@ import { walkSwatches, isRec, type BrandSwatch } from './brand-doc.ts';
 import { colorIdentity, isNeutralRampKey, isRoleKey } from './design-system/ownership.ts';
 import { colourRoleCopies } from './design-system/colour-role-copies.ts';
 import { leadTokenSet } from './design-system/leads.ts';
-import { roleAssignments, roleReadouts, rampStepName, type RoleContrast } from './design-system/roles.ts';
+import { roleReadouts, rampStepName, type RoleContrast } from './design-system/roles.ts';
 import { rolePathName, swatchTile } from './swatches.ts';
 import { icon, ICON_METAPHORS, type IconName } from './icons.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
@@ -43,6 +43,7 @@ import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from './instance-choice.ts';
 import { escape } from '../utils.ts';
 import { announce } from '../a11y.ts';
+import { helpTip } from '../components/help-tip.ts';
 import { playSfx } from './sfx.ts';
 import { apcaLcAbs, brandFontStack, brandRadiusValue, brandSpaceValue, uiTokenCssValue } from '../brand-vars.ts';
 import type { UiTokenKind } from '../brand-vars.ts';
@@ -275,7 +276,6 @@ export interface TokensRoomModel {
   more: StudioToken[];
   /** The palette is only the starter's neutral ramp: Edit in Colours opens that group. */
   starterOnly: boolean;
-  example: { name: string; hex: string; word?: string } | null;
   /**
    * The person's own material per section, the way Overview and the Colours,
    * Type and Logos rooms count it: palette colours (roles re-point, they are not
@@ -391,16 +391,6 @@ export function tokensRoomModel(
   const hasDark = set.themes().some(theme => theme.name === 'dark' || theme.id === 'dark');
   const dark = hasDark ? contrastPairs(doc, 'dark') : [];
 
-  let example: TokensRoomModel['example'] = null;
-  try {
-    const primary = roleAssignments(doc, 'light', resolve).primary;
-    const named = primary && swatches.find(s => s.key === primary.key);
-    if (primary?.hex && named) {
-      const word = readColourRoles(doc).roles.find(role => role.declared && role.slots.includes('primary'))?.label;
-      example = { name: rampStepName(named.name, named.key), hex: primary.hex, ...(word ? { word } : {}) };
-    }
-  } catch { /* no example line */ }
-
   // The colour, typeface and token numbers are the Board's too (design-system/
   // counts.ts): a gradient is listed with the colours but counted as a gradient,
   // and a family serving two roles is one typeface.
@@ -408,7 +398,7 @@ export function tokensRoomModel(
   const typefaces = typefaceCount(doc, userFonts);
   const ownLogos = logos.filter(l => !l.starter).length;
   return {
-    groups, gradients, pairs: { light, dark }, fonts, logos, more, starterOnly, example,
+    groups, gradients, pairs: { light, dark }, fonts, logos, more, starterOnly,
     counts: { color: colours.own, type: typefaces.own, logos: ownLogos, shape: 2, more: more.length, all: tokenCount(doc) },
     starter: { color: colours.rest, type: typefaces.rest, logos: logos.length - ownLogos },
     empty: !colours.own && !gradients.length && !typefaces.own && !ownLogos,
@@ -439,13 +429,15 @@ const remOf = (css: string): number => css.endsWith('px') ? parseFloat(css) / 16
 
 export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioPanelHandle {
   const secHead = (id: RoomSection, n: number | null, action = '', name = sectionLabel(id)): string =>
-    `<div class="tk-sec-head"><span class="tk-sec-ic" aria-hidden="true">${icon(SECTION_ICON[id])}</span><h3 class="tk-sec-name" id="tk-sec-${id}">${name}</h3>${n === null ? '' : `<span class="tk-sec-n" data-tk-n="${id}">${n}</span>`}${action}</div>`;
+    `<div class="tk-sec-head help-tip-host"><span class="tk-sec-ic" aria-hidden="true">${icon(SECTION_ICON[id])}</span><h3 class="tk-sec-name" id="tk-sec-${id}">${name}</h3>${n === null ? '' : `<span class="tk-sec-n" data-tk-n="${id}">${n}</span>`}${action}</div>`;
+  // Longer explanations wait behind an (i) button beside the control they explain.
+  const formatsTip = helpTip(t('JSON is your whole system, and Add from… reads it back. Penpot and Tokens Studio for Figma open JSON; CSS and SCSS suit code.'));
+  const radiusTip = helpTip(t('One brand radius drives a full scale: fine controls use smaller steps, panels use the base, and the pill step becomes fully rounded. Set it to 0 for straight corners everywhere.'));
+  const moreTip = helpTip(t('The rest of the system - spacing, sizing, stroke widths, opacity, rotation, plain numbers and shadows. Tools that read tokens follow these the way they follow the colours.'));
   mount.innerHTML = `
     <header class="tk-head">
-      <p class="tk-intro" data-tk-intro>${t('Tokens are the named values behind your brand: colours, typefaces, logos, corners and spacing. Tools read them by name, so a change here reaches every tool at once.')}</p>
-      <p class="tk-intro-example" data-tk-example hidden></p>
       <div class="tk-status"><span class="be-save-state" data-be-save-state role="status" hidden></span><button type="button" class="be-pal-restore" data-be-undo hidden>${t('Undo')}</button></div>
-      <div class="tk-actions" data-tk-actions>
+      <div class="tk-actions help-tip-host" data-tk-actions>
         <select class="field-select field-select--auto field-select--sm tk-fmt" data-tk-fmt aria-label="${escape(t('Download as'))}">
           <option value="tokens-json">${t('Design tokens (JSON)')}</option>
           <option value="css-vars">${t('CSS variables')}</option>
@@ -457,18 +449,16 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
         <button type="button" class="be-btn be-btn--sm" data-tk-download data-sfx="whoosh">${t('Download')}</button>
         <button type="button" class="be-btn be-btn--sm" data-tk-copy-css>${t('Copy CSS')}</button>
         <button type="button" class="be-btn be-btn--sm" data-tk-import aria-haspopup="dialog">${t('Add from…')}</button>
+        ${formatsTip.button}${formatsTip.pop}
       </div>
-      <p class="tk-head-note">${t('JSON is your whole system, and Add from… reads it back. Penpot and Tokens Studio for Figma open JSON; CSS and SCSS suit code.')} <a href="/examples/beacon.tokens.json" download="beacon.tokens.json">${t('See an example file')}</a></p>
       <p class="be-err" data-tk-err role="alert" hidden></p>
     </header>
     <div class="tk-main" data-tk-main></div>
     <section class="be-panel tk-sec" data-tk-sec="shape" aria-labelledby="tk-sec-shape" tabindex="-1">
       ${secHead('shape', null)}
-      <p class="tk-sec-sub">${t('Two tokens the app and every tool follow: shape.radius and space.base.')}</p>
       <div class="tk-sec-body tk-dials" data-tk-body="shape">
         <div class="tk-dial">
-          <div class="tk-dial-head"><h4 class="tk-dial-name">${t('Rounded corners')}</h4><span class="tk-own" data-tk-radius-own></span></div>
-          <p class="tk-dial-sub">${t('One brand radius drives a full scale: fine controls use smaller steps, panels use the base, and the pill step becomes fully rounded. Set it to 0 for straight corners everywhere.')}</p>
+          <div class="tk-dial-head help-tip-host"><h4 class="tk-dial-name">${t('Rounded corners')}</h4><span class="tk-own" data-tk-radius-own></span>${radiusTip.button}${radiusTip.pop}</div>
           <div class="brand-radius-row">
             <span class="brand-radius-preview" data-be-radius-preview aria-hidden="true"></span>
             <input type="range" class="field-range brand-radius-slider" data-be-radius-slider min="0" max="1.5" step="0.05" aria-label="${escape(t('Corner radius'))}">
@@ -477,8 +467,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
           <p class="be-err" data-be-radius-err role="alert" hidden></p>
         </div>
         <div class="tk-dial">
-          <div class="tk-dial-head"><h4 class="tk-dial-name">${t('Spacing rhythm')}</h4><span class="tk-own" data-tk-space-own></span></div>
-          <p class="tk-dial-sub">${t('One base space token drives every Lolly gap: the compact steps, controls, panels and page margins all move together. This only writes <code>space.base</code> to your brand.')}</p>
+          <div class="tk-dial-head help-tip-host"><h4 class="tk-dial-name">${t('Spacing rhythm')}</h4><span class="tk-own" data-tk-space-own></span></div>
           <div class="brand-space-row">
             <span class="brand-space-preview" data-be-space-preview aria-hidden="true"><i></i><i></i><i></i></span>
             <input type="range" class="field-range brand-space-slider" data-be-space-slider min="0.25" max="1.5" step="0.05" aria-label="${escape(t('Base spacing'))}">
@@ -489,8 +478,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
       </div>
     </section>
     <section class="be-panel tk-sec" data-tk-sec="more" aria-labelledby="tk-sec-more" tabindex="-1">
-      ${secHead('more', 0, '', t('More tokens'))}
-      <p class="tk-sec-sub">${t('The rest of the system - spacing, sizing, stroke widths, opacity, rotation, plain numbers and shadows. Tools that read tokens follow these the way they follow the colours.')}</p>
+      ${secHead('more', 0, `${moreTip.button}${moreTip.pop}`, t('More tokens'))}
       <div class="tk-sec-body" data-tk-body="more">
         <div class="be-tok-list" data-tok-list></div>
         <form class="be-tok-add" data-tok-add>
@@ -503,6 +491,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
         <p class="be-err" data-tok-err hidden></p>
       </div>
     </section>
+    <div class="tk-recaps" data-tk-recaps></div>
     <div class="note note--warning tk-room-notes" data-tk-room-notes role="status" hidden></div>
     <details class="section-card tk-adv" data-tk-adv="ui">
       <summary class="section-card-summary"><span class="section-card-title">${t('App appearance (advanced)')}</span><span class="section-card-chev" aria-hidden="true">${icon('chevronRight', { size: 16 })}</span></summary>
@@ -518,10 +507,19 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
 
   const $ = <T extends HTMLElement>(sel: string): T | null => mount.querySelector<T>(sel);
   const main = $('[data-tk-main]')!;
+  const recaps = $('[data-tk-recaps]')!;
+  /** The folds a person opened, kept across a repaint. */
+  // A repaint redraws the folds, so the ones a person opened are remembered.
+  const openSecs = new Set<string>();
+  recaps.addEventListener('toggle', (e) => {
+    const fold = e.target as HTMLDetailsElement;
+    const id = fold.dataset?.tkSec;
+    if (!id) return;
+    if (fold.open) openSecs.add(id); else openSecs.delete(id);
+  }, true);
   const list = $('[data-tok-list]')!;
   const err = $('[data-tok-err]');
   const headErr = $('[data-tk-err]');
-  const example = $('[data-tk-example]');
   const uiFold = $<HTMLDetailsElement>('[data-tk-adv="ui"]')!;
   const inspectFold = $<HTMLDetailsElement>('[data-tk-adv="inspect"]')!;
   const uiStarter = $('[data-be-ui-starter]');
@@ -642,6 +640,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
     if (id === 'all') { inspectFold.open = true; ensureWorkspace(); }
     const el = id === 'all' ? inspectFold : $(`[data-tk-sec="${id}"]`);
     if (!el) return;
+    if (el instanceof HTMLDetailsElement) el.open = true;
     if (id === 'all') inspectFold.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
     else el.focus({ preventScroll: true });
     el.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -716,6 +715,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
     const m = model;
     if (m.empty) {
       const inherited = m.starter.color + m.starter.type + m.starter.logos > 0;
+      recaps.replaceChildren();
       main.innerHTML = emptyHtml(
         t('Nothing here yet. Tokens appear as you pick colours, choose a face and add logos. You can also start from a file.'),
         `${pickColour}${chooseFace}${addFrom}`, ' tk-empty--room',
@@ -747,12 +747,17 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
       ? emptyHtml(t('No logos yet. Drop a logo file and Lolly suggests its slot.'), addLogo)
       : `${m.counts.logos ? '' : emptyHtml(t('No logos of your own yet. Tools use the starter marks below until you add one.'), addLogo)}${ownThenStarter(m.logos, logoRowHtml)}`;
 
-    const section = (id: RoomSection, sub: string, body: string, action = ''): string =>
-      `<section class="be-panel tk-sec" data-tk-sec="${id}" aria-labelledby="tk-sec-${id}" tabindex="-1">${secHead(id, m.counts[id], action)}<p class="tk-sec-sub">${sub}</p><div class="tk-sec-body" data-tk-body="${id}">${body}</div></section>`;
-    main.innerHTML = tiles
-      + section('color', t('Swatches, shades and the pairs tools put together.'), colourBody, colourAction)
-      + section('type', t('The faces tools use for text, headings and code.'), typeBody, m.counts.type ? `<a class="be-btn be-btn--sm tk-sec-act" href="#/start?area=type">${t('Edit in Type')}</a>` : '')
-      + section('logos', t('Marks tools can place. Add or replace them in Logos.'), logosBody, m.counts.logos ? `<a class="be-btn be-btn--sm tk-sec-act" href="#/start?area=logos">${t('Edit in Logos')}</a>` : '');
+    // What the other rooms author, named as tokens: each a fold, shut until asked for,
+    // under the values this room authors. The count is the tile's own.
+    const held = (id: 'color' | 'type' | 'logos'): number => m.counts[id] || m.starter[id];
+    const section = (id: 'color' | 'type' | 'logos', body: string, action = ''): string =>
+      `<details class="section-card tk-adv tk-sec" data-tk-sec="${id}" aria-labelledby="tk-sec-${id}" tabindex="-1"${openSecs.has(id) ? ' open' : ''}>
+        <summary class="section-card-summary"><span class="section-card-title" id="tk-sec-${id}">${sectionLabel(id)}</span><span class="tk-sec-n" data-tk-n="${id}">${held(id)}</span><span class="section-card-chev" aria-hidden="true">${icon('chevronRight', { size: 16 })}</span></summary>
+        ${action}<div class="tk-sec-body" data-tk-body="${id}">${body}</div></details>`;
+    main.innerHTML = tiles;
+    recaps.innerHTML = section('color', colourBody, colourAction)
+      + section('type', typeBody, m.counts.type ? `<a class="be-btn be-btn--sm tk-sec-act" href="#/start?area=type">${t('Edit in Type')}</a>` : '')
+      + section('logos', logosBody, m.counts.logos ? `<a class="be-btn be-btn--sm tk-sec-act" href="#/start?area=logos">${t('Edit in Logos')}</a>` : '');
     void paintLogos();
   };
 
@@ -764,7 +769,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
     const assets = ctx.host.assets;
     if (!assets || !('_getCurrent' in assets) || typeof assets._getCurrent !== 'function') return;
     const read = assets._getCurrent as (id: string) => Promise<{ url?: string }>;
-    for (const slot of main.querySelectorAll<HTMLElement>('[data-tk-logo]')) {
+    for (const slot of recaps.querySelectorAll<HTMLElement>('[data-tk-logo]')) {
       const id = slot.dataset.tkLogo ?? '';
       if (!id) continue;
       if (!logoUrls.has(id)) logoUrls.set(id, read.call(ctx.host.assets, id).then(ref => ref?.url ?? '', () => ''));
@@ -774,14 +779,6 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
       img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.src = url;
       slot.appendChild(img);
     }
-  };
-
-  const renderExample = (): void => {
-    if (!example) return;
-    example.hidden = !model.example;
-    example.textContent = !model.example ? ''
-      : model.example.word ? tRaw('For example, {role} is {name}, {hex}.', { role: model.example.word, name: model.example.name, hex: model.example.hex })
-        : tRaw('For example, Primary is {name}, {hex}.', { name: model.example.name, hex: model.example.hex });
   };
 
   // ── Shape and spacing: the two sliders ──────────────────────────────────────
@@ -1035,7 +1032,6 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
 
   const render = (): void => {
     model = tokensRoomModel(ctx.doc(), ctx.starterIds?.(), ctx.userFontFamilies?.());
-    renderExample();
     renderMain();
     for (const d of dials) seedDial(d);
     renderMore();
