@@ -52,6 +52,17 @@ test('visible Grid/Card/List choices reflow real browse views without losing pre
         await page.addInitScript(() => { for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack', 'lolly-personalize-dismissed']) localStorage.setItem(key, '1'); });
         await page.goto(`${origin}/#/`, { waitUntil: 'networkidle' });
         await page.locator('.tool-masonry > .gtile').first().waitFor();
+        if (!mobile) {
+          const search = page.locator('.gallery-topright .search-fab');
+          const profile = page.locator('.gallery-topright .profile-link');
+          const bounds = await search.boundingBox();
+          await profile.hover();
+          assert.deepEqual(await search.boundingBox(), bounds, 'hovering Profile keeps Search in place');
+          await profile.click();
+          await page.locator('.profile-menu').waitFor();
+          assert.deepEqual(await search.boundingBox(), bounds, 'opening Profile keeps Search in place');
+          await page.keyboard.press('Escape');
+        }
         // Seed through the real browser bridge: the views still read their ordinary stores.
         await page.evaluate(async () => {
           const { createBridge } = await import('/src/bridge/index.ts' as string);
