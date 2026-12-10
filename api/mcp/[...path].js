@@ -178752,7 +178752,8 @@ __export(lolly_file_exports, {
   sriSha256: () => sriSha256,
   stripSvgC2pa: () => stripSvgC2pa,
   withoutSvgCredentials: () => withoutSvgCredentials,
-  writeLollyFile: () => writeLollyFile
+  writeLollyFile: () => writeLollyFile,
+  writeToolLollyFile: () => writeToolLollyFile
 });
 import { createHash as createHash2 } from "node:crypto";
 import { strToU8, zipSync as zipSync2 } from "fflate";
@@ -178978,6 +178979,48 @@ function writeLollyFile(input) {
     ...entries
   }, input.zipTime ? { mtime: input.zipTime } : {});
 }
+function writeToolLollyFile(input) {
+  const manifestBytes = input.files.get("tool.json");
+  if (!manifestBytes || !input.files.has("template.html")) throw new Error("A tool file needs tool.json and template.html.");
+  const tool = parseJson(manifestBytes);
+  if (!tool || typeof tool.id !== "string" || !tool.id) throw new Error("tool.json has no id.");
+  const version = typeof tool.version === "string" && tool.version ? tool.version : void 0;
+  const entries = {};
+  const listed2 = [];
+  for (const rel of [...input.files.keys()].sort()) {
+    const path = `tool/${rel}`;
+    if (!/^tool\/[\w./-]+$/.test(path) || rel.split("/").some((part) => !part || part === "." || part === "..")) {
+      throw new Error(`A tool file cannot carry "${rel}": use letters, digits, ".", "_" and "-" in file names.`);
+    }
+    entries[path] = [input.files.get(rel), { level: TOOL_STORED_RE.test(rel) ? 0 : 6 }];
+    listed2.push({ path });
+  }
+  const integrity = {};
+  for (const path of Object.keys(entries).sort()) integrity[path] = sriSha256(entries[path][0]);
+  for (const file of listed2) file.checksum = integrity[file.path];
+  const app = input.app ?? `Lolly ${ENGINE_VERSION}`;
+  const exportedAt = input.exportedAt ?? (/* @__PURE__ */ new Date()).toISOString();
+  const featureReader = lollyFeatureReader({ toolId: tool.id, session: null, toolManifest: tool });
+  const manifest = {
+    format: LOLLY_FILE_FORMAT,
+    formatVersion: 1,
+    minReader: Math.max(LOLLY_TOOL_MIN_READER, featureReader),
+    app,
+    engineVersion: input.engineVersion ?? ENGINE_VERSION,
+    kind: "tool",
+    tool: { id: tool.id, ...version ? { version } : {} },
+    exportedAt,
+    counts: { assets: 0, byReference: 0, bytes: 0 },
+    creator: input.madeBy ? { name: input.madeBy, createdWith: app, createdAt: exportedAt } : null,
+    assets: [],
+    bundledTool: { id: tool.id, ...version ? { version } : {}, trust: "custom", files: listed2 },
+    integrity
+  };
+  return zipSync2({
+    "manifest.json": [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }],
+    ...entries
+  }, input.zipTime ? { mtime: input.zipTime } : {});
+}
 function verifyFeatureReader(manifest, sources) {
   const required = lollyFeatureReader({ ...sources, toolId: manifest.tool.id });
   if (required > 1 && (!isValidMinReader(manifest.minReader) || manifest.minReader < required)) {
@@ -179078,7 +179121,7 @@ function withoutSvgCredentials(bytes2, format) {
   const text14 = Buffer.from(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength).toString("latin1");
   return text14.includes("<c2pa:manifest") ? new Uint8Array(Buffer.from(stripSvgC2pa(text14), "latin1")) : bytes2;
 }
-var LOLLY_FILE_FORMAT, LOLLY_MIN_READER, LOLLY_TOOL_MIN_READER, LOLLY_PROJECT_MIN_READER, LOLLY_READER_VERSION, LOLLY_RENOVATION_MIN_READER, RENOVATION_PROJECT_PART, RENOVATION_PART_KINDS, MAX_RENOVATION_ASSETS, MAX_RENOVATION_ID, MAX_RENOVATION_NAME, WRITER_MANIFEST_KEYS, openLollyFile;
+var LOLLY_FILE_FORMAT, LOLLY_MIN_READER, LOLLY_TOOL_MIN_READER, LOLLY_PROJECT_MIN_READER, LOLLY_READER_VERSION, LOLLY_RENOVATION_MIN_READER, RENOVATION_PROJECT_PART, RENOVATION_PART_KINDS, MAX_RENOVATION_ASSETS, MAX_RENOVATION_ID, MAX_RENOVATION_NAME, WRITER_MANIFEST_KEYS, openLollyFile, TOOL_STORED_RE;
 var init_lolly_file = __esm({
   "packages/node-shell/src/lolly-file.ts"() {
     "use strict";
@@ -179107,6 +179150,7 @@ var init_lolly_file = __esm({
       "prototype"
     ]);
     openLollyFile = readLollyFile;
+    TOOL_STORED_RE = /\.(png|jpe?g|webp|avif|gif|woff2?|mp[34]|webm|ogg|zip|gz)$/i;
   }
 });
 
@@ -201688,7 +201732,8 @@ async function renderToolPackageViaWebShell(bytes2, toolId, query2, format, prod
     });
     waiting = await waitForExport(page3, format);
     const downloading = waiting.result;
-    await page3.goto(exportUrl2(base, toolId, query2, format, {}), { waitUntil: "commit" });
+    const text14 = new URLSearchParams(query2).get("text");
+    await page3.goto(exportUrl2(base, toolId, query2, format, text14 === "live" || text14 === "outline" ? { text: text14 } : {}), { waitUntil: "commit" });
     const download = await downloading;
     const path = await download.path();
     if (!path) throw new BrowserError("The tool produced no output file.");
