@@ -68,7 +68,7 @@
 .tile-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cat-tile-cap,
 .tile-meta,
-.gtile-cap { padding: 10px 12px 12px; }
+.gtile-cap { padding: 10px var(--tile-cap-pad-inline) 12px; }
 .cat-tile-name,
 .tile-title,
 .gtile-name {

@@ -81,6 +81,10 @@
      with the page gutter as the floor. With no inset each is --chrome-inset. */
   --chrome-inset-left: max(var(--chrome-inset), calc(var(--safe-left) + 0.5rem));
   --chrome-inset-right: max(var(--chrome-inset), calc(var(--safe-right) + 0.5rem));
+  /* Where a browse card's title starts: the view's side padding plus the card
+     caption's. The browse wordmark starts on the same line (parts/topbar.css). */
+  --browse-view-pad-inline: 20px;
+  --tile-cap-pad-inline: 12px;
 
   /* How much TALLER the top row is than at rest - 0 unless largeText is on.
      The row floats over the page, so several views hold content clear of it with

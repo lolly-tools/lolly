@@ -27,7 +27,7 @@
 /* Full-bleed like the gallery/projects; top clears the fixed toggle band + topright
    cluster (both position:fixed), matching .projects' own clearance. */
 /* (Footer clearance comes from #view's shared .has-search-footer padding - gallery.css.) */
-.catalog { padding: 52px 20px 0; min-height: 100vh; box-sizing: border-box; }
+.catalog { padding: 52px var(--browse-view-pad-inline) 0; min-height: 100vh; box-sizing: border-box; }
 /* The Sources button opens the page in its top-left corner, where the system may hold a side. */
 .catalog > [data-browse-sources] { margin-left: var(--safe-left); }
 
