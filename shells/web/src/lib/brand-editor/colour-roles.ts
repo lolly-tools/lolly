@@ -55,15 +55,19 @@ export function wireColourRoles(bedit: BrandEditorCtx): void {
     setSlot: (slot, mode, value, continuing) => setSlot(bedit, slot, mode, value, continuing),
   });
   bedit.rolesRoom = room;
-  // A system whose roles change kind while this room is mounted, as an import does, opens on them.
+  // The wing opens by itself for one thing only: colours that gain a need for a word
+  // while this room is mounted. A settled system stays shut however late its document arrives.
   let lastState = readColourRoles(bedit.doc).state;
-  // Shut, the table draws nothing a person can see, so a repaint leaves it for the next open.
+  // Shut, the table draws nothing a person can see, so a repaint waits for the next open.
+  // An open with nothing waiting draws nothing again: a second draw would swap rows out
+  // from under whoever had just reached for one.
+  let stale = false;
   bedit.paletteHooks.push(() => {
     const state = readColourRoles(bedit.doc).state;
-    if (fold && state !== lastState) { lastState = state; if (state !== 'default' && !fold.open) { fold.open = true; return; } }
-    if (!fold || fold.open) room.render();
+    if (fold && state !== lastState) { lastState = state; if (state === 'undeclared' && !fold.open) { stale = true; fold.open = true; return; } }
+    if (!fold || fold.open) room.render(); else stale = true;
   });
-  fold?.addEventListener('toggle', () => { if (fold.open) room.render(); });
+  fold?.addEventListener('toggle', () => { if (fold.open && stale) { stale = false; room.render(); } });
   bedit.cleanups.push(room.destroy);
   // Where the preview is not beside the table, a press takes the person to the preview.
   bedit.ramps.$('[data-be-roles-preview]')?.addEventListener('click', () => {

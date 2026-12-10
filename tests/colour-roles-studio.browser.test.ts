@@ -58,6 +58,8 @@ const openRoles = async (page: Page): Promise<void> => {
   await fold.waitFor();
   if (!await fold.evaluate(el => (el as HTMLDetailsElement).open)) await fold.locator('> summary').click();
   await fold.locator('[data-crt-name]').first().waitFor();
+  // A wing that has just opened is laid out on the next frame, and a box read before then is empty.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 };
 const names = (page: Page): Promise<string[]> => page.locator('[data-crt-name]').evaluateAll(els => els.map(el => (el as HTMLInputElement).value));
 const poster = (page: Page): Promise<string> => page.locator('[data-be-previews] .be-pv:not([hidden])').evaluate(el => el.innerHTML.toLowerCase());
