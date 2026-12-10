@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-09T01:21:04.731Z",
+  "generatedAt": "2026-12-10T13:03:14.713Z",
   "tools": [
     {
       "id": "3d",
@@ -2974,6 +2974,8 @@
       "version": "2.3.5",
       "status": "community",
       "category": "utility",
+      "listed": false,
+      "deprecated": true,
       "tags": [
         "color",
         "palette",
