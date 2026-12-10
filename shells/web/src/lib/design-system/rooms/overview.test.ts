@@ -692,7 +692,7 @@ test('ESTABLISHED: an unowned Board leads with what the system holds, and its fi
   assert.equal(/class="ds-ov-more"/.test(html), false, 'Make it yours in the bar carries the first moves');
   assert.ok(html.indexOf('ds-ov-intro') < html.indexOf('ds-ov-cards'), 'the inventory follows the heading');
   assert.equal(/class="ds-ov-sub"/.test(html), false, 'what the settings do waits behind the heading\'s (i) button');
-  assert.match(html, /class="ds-ov-head help-tip-host"[\s\S]*help-tip-btn/);
+  assert.match(html, /class="room-head help-tip-host ds-ov-head"[\s\S]*help-tip-btn/);
 });
 
 test('ESTABLISHED: an owned Board has no first-move row, and keeps its quiet ways on', () => {

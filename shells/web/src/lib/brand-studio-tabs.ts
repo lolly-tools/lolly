@@ -13,6 +13,7 @@
  * the picker's storeUserUpload. Nothing here writes outside those funnels.
  */
 
+import { roomHead } from './design-system/room-head.ts';
 import '../styles/parts/asset-shared.css';
 import { closeButtonHtml } from './close-button.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -435,9 +436,10 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
   const radiusTip = helpTip(t('One brand radius drives a full scale: fine controls use smaller steps, panels use the base, and the pill step becomes fully rounded. Set it to 0 for straight corners everywhere.'));
   const moreTip = helpTip(t('The rest of the system - spacing, sizing, stroke widths, opacity, rotation, plain numbers and shadows. Tools that read tokens follow these the way they follow the colours.'));
   mount.innerHTML = `
-    <header class="tk-head">
+    <header class="room-head tk-head">
+      <h2 class="room-title">${t('Tokens')}</h2>
       <div class="tk-status"><span class="be-save-state" data-be-save-state role="status" hidden></span><button type="button" class="be-pal-restore" data-be-undo hidden>${t('Undo')}</button></div>
-      <div class="tk-actions help-tip-host" data-tk-actions>
+      <div class="room-actions tk-actions help-tip-host" data-tk-actions>
         <select class="field-select field-select--auto field-select--sm tk-fmt" data-tk-fmt aria-label="${escape(t('Download as'))}">
           <option value="tokens-json">${t('Design tokens (JSON)')}</option>
           <option value="css-vars">${t('CSS variables')}</option>
@@ -1582,7 +1584,7 @@ export interface CataloguePanelCtx { host: HostV1; notify: () => void }
 
 export function mountCataloguePanel(mount: HTMLElement, ctx: CataloguePanelCtx): StudioPanelHandle {
   mount.innerHTML = `
-    ${panelHead(t('Files'), tRaw("Files the design system keeps - drop them here and they land in {link}, sorted into its sections, ready for every tool's asset picker.", { link: `<a href="#/a">${t('Assets')}</a>` }))}
+    ${roomHead({ title: t('Files'), tip: helpTip(t("Files the design system keeps. Drop them here and they go to Assets, sorted into its sections, ready for every tool's asset picker.")), actions: `<a class="be-btn" href="#/a">${t('Open Assets')}</a>` })}
     <div data-be-cat-dropzone></div>
     <div class="be-cat-groups" data-be-cat-groups aria-live="polite"></div>`;
 

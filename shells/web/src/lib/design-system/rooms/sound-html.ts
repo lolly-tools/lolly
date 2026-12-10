@@ -10,8 +10,10 @@
  * a section card. Every value written here goes through escape(); the rest is translated
  * copy and the fixed icon registry.
  */
+import { roomHead } from '../room-head.ts';
 import type { SpeechVoiceInfo } from '@lolly-tools/core/host-v1';
 import type { SonicContextV1, SonicProfileV1 } from '@lolly-tools/core/sonic-profile-v1';
+import { helpTip } from '../../../components/help-tip.ts';
 import { pillSliderHtml } from '../../../components/pill-slider.ts';
 import { t, tRaw } from '../../../i18n.ts';
 import { escape as e } from '../../../utils.ts';
@@ -213,9 +215,7 @@ export function soundRoomHtml(m: SoundViewModel): string {
     ? `<span class="usage-badge">${t('Read-only')}</span>`
     : `<div class="sound-bar" data-bar${m.picked ? '' : ' hidden'}><div class="sound-bar-row"><span class="be-save-state sound-state" data-sound-state${state ? '' : ' hidden'}>${e(state)}</span>${saveButtons(m)}</div>`
       + '<p class="sound-status" role="status" aria-live="polite" data-sound-status></p></div>';
-  const head = `<header class="sound-head"><div class="sound-head-text"><p class="start-eyebrow">${e(m.label)}</p>`
-    + `<h2 class="sound-title">${t('Sound')}</h2>`
-    + `<p class="sound-lede">${t('Music and a voice for your videos, decks and stories.')}</p></div>${bar}</header>`;
+  const head = roomHead({ title: t('Sound'), titleClass: 'sound-title', className: 'sound-head', tip: helpTip(t('Music and a voice for your videos, decks and stories.')), actions: bar });
   const uses = m.picked || m.readonly
     ? `<section class="sound-section sound-uses" aria-labelledby="sound-uses-title" data-reveal><div class="sound-section-head sound-section-head--row"><h3 class="sound-section-title" id="sound-uses-title">${t('Where it plays')}</h3>`
       + segHtml('sound-listen', [{ id: 'music', label: t('Music') }, { id: 'voice', label: t('With narration') }], m.withVoice ? 'voice' : 'music', t('What to play'), { attr: 'data-listen', extraClass: 'sound-listen' })
@@ -229,4 +229,4 @@ export function soundRoomHtml(m: SoundViewModel): string {
 
 /** What the room says when it cannot show a sound. */
 export const soundMessageHtml = (message: string): string =>
-  `<header class="sound-head"><div class="sound-head-text"><h2 class="sound-title">${t('Sound')}</h2><p class="sound-lede">${e(message)}</p></div></header>`;
+  `${roomHead({ title: t('Sound'), titleClass: 'sound-title', className: 'sound-head' })}<p class="sound-lede">${e(message)}</p>`;

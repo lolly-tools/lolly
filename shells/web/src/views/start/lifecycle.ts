@@ -28,6 +28,8 @@ export const onKey = (start: StartCtx, e: KeyboardEvent): void => {
   // The bar's menus close themselves on this Escape (components/body-popover.ts),
   // and their listeners run after this one, so the studio must not also leave.
   if (start.moreMenu?.isOpen() || start.makeMenu?.isOpen()) return;
+  // So does a swatch's or a group's menu in the palette (lib/context-menu.ts).
+  if (document.querySelector('.ctx-menu')) return;
   // The Esc stack: floating popovers first (they close themselves and
   // stopImmediatePropagation before this handler - the query is a
   // belt-and-braces guard so the sheet never folds under a popover that

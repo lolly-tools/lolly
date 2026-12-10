@@ -65,6 +65,8 @@ import '../styles/parts/brand-studio.css';
 import '../styles/parts/tool.css';
 import './oklch-slice.css';
 import type { Unzipped } from 'fflate';
+import { mountPaletteDrag } from './design-system/palette-drag.ts';
+import { mountPaletteMenu } from './design-system/palette-menu.ts';
 import { mountPaletteReorder } from './design-system/palette-reorder.ts';
 import { mountPaletteGroupControls } from './design-system/palette-view.ts';
 import type { WebTokensAPI } from '../bridge/tokens.ts';
@@ -512,6 +514,26 @@ export async function mountBrandEditor(root: HTMLElement, host: EditorHost, opts
   bedit.palSelect.wireMarquee();
 
   bedit.palSelect.wirePalettePointer();
+
+  // Swatches lift and drop like cards on the gallery, and every move has a menu row.
+  const paletteMoves = {
+    doc: () => bedit.doc, swatches: () => bedit.swatches,
+    selectedKeys: () => bedit.palSelect.selectedSwatches().map(s => s.key),
+    before: bedit.state.pushUndo,
+    commit: () => { bedit.ramps.repaintPalette(); bedit.state.persist(true); },
+  };
+  const paletteDrag = mountPaletteDrag(bedit.palMount, { ...paletteMoves, repaint: bedit.ramps.repaintPalette, holdSelect: bedit.palSelect.holdSelect });
+  const paletteMenu = mountPaletteMenu(bedit.palMount, {
+    ...paletteMoves,
+    edit: tile => bedit.swatchEditor.openEditor(Number(tile.dataset.beTile), tile),
+    select: tile => { const k = bedit.palSelect.keyOfTile(tile); if (k) { bedit.palFocusKey = k; bedit.palSel.toggle(k); bedit.palSelect.syncPalSelect(); } },
+    touch: () => bedit.lastPointerType === 'touch',
+  });
+  bedit.cleanups.push(paletteDrag.destroy, paletteMenu.destroy);
+  // "Saved" sits in the room's head beside the count. The head is redrawn with
+  // the palette, so the one status element is set back into each new head.
+  const paletteSaved = root.querySelector<HTMLElement>('.be-palette-heading [data-be-save-state]');
+  if (paletteSaved) paletteHooks.push(() => { bedit.palMount?.querySelector('.be-pal-top .room-count')?.after(paletteSaved); });
 
   const CHANNEL_NAME: Record<'L' | 'C' | 'H', string> = { L: t('Lightness'), C: t('Chroma'), H: t('Hue') }; bedit.CHANNEL_NAME = CHANNEL_NAME;
 

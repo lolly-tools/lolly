@@ -262,5 +262,11 @@
     "rule": "H2",
     "selector": ".plat-drop",
     "reason": "drop area: the one file well the utility views share, wired with dragover and drop in each view"
+  },
+  {
+    "file": "shells/web/src/styles/parts/brand-studio.css",
+    "rule": "H2",
+    "selector": ".be-pal-empty",
+    "reason": "drop area: an empty colour group, which takes a carried swatch (lib/design-system/palette-drag.ts)"
   }
 ]
