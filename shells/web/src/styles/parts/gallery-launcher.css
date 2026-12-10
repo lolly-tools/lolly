@@ -233,6 +233,10 @@
   font-weight: var(--ui-type-weight-label);
 }
 
+/* Carried past the edge of the window: the caption becomes the instruction, on two lines if it needs them. */
+.launcher-drag-ghost.is-leaving { outline: 2px solid var(--ui-color-action-primary); outline-offset: -2px; }
+.launcher-drag-ghost.is-leaving > span:last-child { white-space: normal; overflow-wrap: anywhere; }
+
 /* ─── Spring-Loaded Folder Popover ─── */
 
 .launcher-folder-backdrop {
@@ -246,6 +250,23 @@
   align-items: center;
   justify-content: center;
   padding: var(--sp-6);
+}
+
+.launcher-folder-backdrop.is-dragging-member {
+  background: hsl(var(--background) / 0.24);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.launcher-folder-backdrop.is-dragging-member::after {
+  content: attr(data-exit-hint);
+  position: absolute;
+  inset-block-end: max(var(--sp-3), var(--safe-bottom));
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-sm);
+  pointer-events: none;
 }
 
 .launcher-folder-popover {
@@ -425,7 +446,7 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
 
 @media (max-width: 640px) {
   .launcher-folder-backdrop { padding: max(8px, var(--safe-top)) max(8px, var(--safe-right)) max(8px, var(--safe-bottom)) max(8px, var(--safe-left)); }
-  .launcher-folder-popover { max-height: min(90dvh, 100%); }
+  .launcher-folder-popover { max-height: min(90dvh, calc(100% - 4.5rem)); }
   .tool-masonry.launcher-folder-grid:not([data-browse-layout]) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
     gap: var(--sp-3);

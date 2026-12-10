@@ -61,9 +61,19 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   };
   paint();
   return {
+    /** Swap the caption for a short instruction, or pass null to show the name again. */
+    caption(text: string | null) {
+      caption.textContent = text ?? name;
+      card.classList.toggle('is-leaving', text !== null);
+    },
     move(px: number, py: number) {
       left = px - anchorX;
       top = py - anchorY;
+      // A card that is leaving waits whole at the edge, so its instruction can be read.
+      if (card.classList.contains('is-leaving')) {
+        left = Math.max(8, Math.min(win.innerWidth - width - 8, left));
+        top = Math.max(8, Math.min(win.innerHeight - height - 8, top));
+      }
       if (!spring) { paint(); return; }
       if (!frame) {
         lastTime = win.performance.now() - 16;

@@ -40,6 +40,7 @@ import { photoTreatmentSwatch } from '../../lib/photo-treatment-swatch.ts';
 import { CHECK_ICON, PLAY_ICON, emojiPackMeta } from './shared.ts';
 import type { AiSignalsNote, RewordUiState } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
+import { fontThumbHtml } from '../../lib/font-thumb.ts';
 
 // `asSpan` renders the thumbnail with span-only markup (for nesting inside a <button>);
 // otherwise a plain <img>/<div>. Both are used: tiles nest it in the open-details button.
@@ -51,7 +52,7 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
     && (!full || ref.type === 'font' || ref.type === 'data')) {
     return full ? `<img class="cat-thumb" src="${escapeText(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">` : thumbImgHtml(ref, 'cat-thumb');
   }
-  if (ref.type === 'font') return `<${tag} class="cat-thumb cat-thumb-stub" aria-hidden="true">Aa</${tag}>`;
+  if (ref.type === 'font') return fontThumbHtml(ref, 'cat-thumb cat-thumb-stub', tag);
   if ((ref.original?.format ?? ref.format) === 'mogrt' && typeof ref.meta?.posterUrl === 'string')
     return `<img class="cat-thumb" src="${escapeText(ref.meta.posterUrl)}" alt="" loading="lazy" decoding="async">`;
   if (ref.meta?._placeholder) return `<${tag} class="cat-thumb cat-thumb-stub">${escapeText(ref.type)}</${tag}>`;

@@ -31,6 +31,7 @@
  * hears the fix. Save as new clip sits beside it for a deliberate fork.
  */
 
+import { platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import '../styles/parts/asset-shared.css';
 import '../styles/script-audio.css';          // the shared progress track + preview row
 import '../styles/parts/script-studio.css';   // this view's own layout (lazy chunk)
@@ -219,13 +220,8 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
     ${backHomeHtml()}
     <div class="gallery-topright">${langFabHtml()}</div>
     <div class="platform-layout scriptst-layout">
-      <header class="plat-header">
-        <h1 class="plat-title">${t('Script audio')}</h1>
-        <div class="plat-header-text">
-          <p class="plat-sub">${t('Write a script and hear it in a natural voice, generated on this device. Save the clip to your uploads and use it anywhere audio goes.')}</p>
-          <p class="scriptst-source" data-source hidden></p>
-        </div>
-      </header>
+      ${platHeaderHtml(t('Script audio'), t('Write a script and hear it in a natural voice, generated on this device. Save the clip to your uploads and use it anywhere audio goes.'))}
+      <p class="scriptst-source" data-source hidden></p>
       <div class="scriptst-cols">
         <section class="scriptst-sheet">
           <label class="scriptst-sheet-label" for="scriptst-text">${t('Your script')}</label>
@@ -289,6 +285,7 @@ export async function mountScriptStudio(viewEl: HTMLElement, host: ScriptAudioHo
       </div>
     </div>`;
   armViewEnter(viewEl, '.plat-header, .scriptst-sheet, .scriptst-rail');
+  wirePlatHeader(viewEl);
   mountBackPill(viewEl);
   mountHomeFab(viewEl);
   mountThemeFab(viewEl.querySelector('.gallery-topright'), host);

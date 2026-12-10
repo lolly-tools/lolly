@@ -31,27 +31,6 @@
 
 /* ─── drop zone ─────────────────────────────────────────────────────────────── */
 
-.pdfx-drop {
-  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  width: 100%; margin: 2rem auto;
-  padding: 2.5rem 1.5rem;
-  /* Dashed is reserved app-wide for drop targets - this is one, so it earns it. */
-  border: 2px dashed var(--line, currentColor);
-  border-radius: var(--radius-lg, 14px);
-  background: var(--surface-2, transparent);
-  color: inherit; text-align: center; cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
-}
-.pdfx-drop:hover,
-.pdfx-drop:focus-visible { border-color: hsl(var(--primary)); }
-.pdfx-drop.is-over {
-  border-color: hsl(var(--primary));
-  background: color-mix(in oklab, hsl(var(--primary)) 8%, transparent);
-  transform: scale(1.01);
-}
-.pdfx-drop strong { font-size: calc(1.05rem * var(--a11y-fs)); }
-.pdfx-drop span:last-child { font-size: calc(0.85rem * var(--a11y-fs)); opacity: 0.72; }
-.pdfx-drop-icon { display: block; opacity: 0.6; }
 
 /* ─── status lines ──────────────────────────────────────────────────────────── */
 

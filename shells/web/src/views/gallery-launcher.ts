@@ -88,6 +88,12 @@ export interface GalleryLauncherOptions {
   getItemMeta?: (ref: LauncherItemRef) => LauncherItemMeta | undefined;
   isEnabled?: () => boolean;
   onDragMove?: () => void;
+  /**
+   * Lets a mouse drag leave the window with a card. `label` returns the line the
+   * lifted card shows while the pointer is outside (null when this card has no file
+   * to give), and `drop` runs when the button is released out there.
+   */
+  dragOut?: { label(ref: LauncherItemRef): string | null; drop(ref: LauncherItemRef): void };
   onLayoutChange?: (layout: ToolLauncherLayoutV1) => void;
   onCloseGroup?: () => void;
   onOpenGroup?: (groupId: string, popoverGridEl: HTMLElement) => void;
@@ -208,6 +214,23 @@ function pointInsideRect(x: number, y: number, rect: DOMRect): boolean {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
 
+function overFolderBackdrop(panel: HTMLElement | undefined, x: number, y: number): boolean {
+  const win = panel?.ownerDocument.defaultView;
+  if (!panel || !win || x < 0 || y < 0 || x >= win.innerWidth || y >= win.innerHeight) return false;
+  const rect = panel.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0 && !pointInsideRect(x, y, rect);
+}
+
+function gridDropPosition(tiles: HTMLElement[], x: number, y: number, groupId: string): { anchor: LauncherSlotV1; after: boolean } {
+  for (const tile of tiles) {
+    const rect = cardSlotRect(tile);
+    if (rect.width <= 0 || rect.height <= 0 || !pointInsideRect(x, y, rect)) continue;
+    const anchor = slotOfElement(tile);
+    if (anchor) return { anchor, after: x >= rect.left + rect.width / 2 };
+  }
+  return { anchor: { kind: 'group', id: groupId }, after: true };
+}
+
 interface ActiveDragState {
   refs: string[];
   lastReorder: string | null;
@@ -229,6 +252,8 @@ interface ActiveDragState {
   armedGroupTarget: LauncherSlotV1 | null;
   popoverExitTimer: ReturnType<typeof setTimeout> | null;
   lift: ReturnType<typeof liftCard> | null;
+  /** The pointer is outside the window and the card offers its file. */
+  outside: boolean;
 }
 
 function clearDragTimers(state: ActiveDragState): void {
@@ -245,6 +270,53 @@ function clearDragTimers(state: ActiveDragState): void {
     clearTimeout(state.popoverExitTimer);
     state.popoverExitTimer = null;
   }
+}
+
+function arrowDelta(key: string, cols: number): number | null {
+  if (key === 'ArrowLeft') return -1;
+  if (key === 'ArrowRight') return 1;
+  if (key === 'ArrowUp') return -cols;
+  if (key === 'ArrowDown') return cols;
+  return null;
+}
+
+/** The card a drag released outside the window, when that card offers its file. The caller
+ *  puts the card back where it was: leaving the window saves a file and moves nothing. */
+function droppedOutside(state: ActiveDragState): LauncherItemRef | null {
+  return state.outside && state.sourceSlot.kind === 'item' ? state.sourceSlot.ref : null;
+}
+
+/**
+ * A mouse can carry a card past the edge of the window. Out there the card waits at
+ * the edge and says what releasing will save. Returns true while the pointer is outside.
+ */
+function updateDragOut(
+  state: ActiveDragState,
+  dragOut: GalleryLauncherOptions['dragOut'],
+  win: Window | null,
+  x: number,
+  y: number,
+  announce: (msg: string) => void,
+  clearHighlight: () => void,
+): boolean {
+  const label = win && dragOut && state.refs.length === 1 && state.pointerType === 'mouse' && state.sourceSlot.kind === 'item'
+    && (x < 0 || y < 0 || x > win.innerWidth || y > win.innerHeight)
+    ? dragOut.label(state.sourceSlot.ref) : null;
+  if (label === null) {
+    if (state.outside) { state.outside = false; state.lift?.caption(null); }
+    return false;
+  }
+  if (!state.outside) {
+    state.outside = true;
+    clearDragTimers(state);
+    state.pendingGroupTarget = null;
+    state.armedGroupTarget = null;
+    clearHighlight();
+    state.lift?.caption(label);
+    announce(label);
+  }
+  state.lift?.move(x, y);
+  return true;
 }
 
 interface CarryState {
@@ -267,6 +339,7 @@ interface OpenPopoverState {
 function createFolderDialog(doc: Document, group: LauncherGroupV1, gridEl: HTMLElement, surface: LauncherSurface, tr: (key: string) => string) {
   const backdropEl = doc.createElement('div');
   backdropEl.className = 'launcher-folder-backdrop';
+  backdropEl.dataset.exitHint = tr('Move outside group');
 
   const popoverEl = doc.createElement('div');
   popoverEl.className = 'launcher-folder-popover';
@@ -1161,14 +1234,6 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     return null;
   }
 
-  function arrowDelta(key: string, cols: number): number | null {
-    if (key === 'ArrowLeft') return -1;
-    if (key === 'ArrowRight') return 1;
-    if (key === 'ArrowUp') return -cols;
-    if (key === 'ArrowDown') return cols;
-    return null;
-  }
-
   function onDocumentKeyDown(e: KeyboardEvent): void {
     if (destroyed) return;
 
@@ -1341,6 +1406,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     gridEl.classList.remove('reveal-armed');
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
+    if (state.inPopoverGroupId) openPopover?.backdropEl.classList.add('is-dragging-member');
 
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
       : state.sourceEl.querySelector('.launcher-group-mosaic')?.cloneNode(true) ?? buildMosaicCell(undefined);
@@ -1350,6 +1416,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
     clearDragTimers(state);
     clearDropGroupHighlight();
+    openPopover?.backdropEl.classList.remove('is-dragging-member');
     state.sourceEl.classList.remove('is-launcher-drag-source');
     gridEl.classList.remove('is-launcher-dragging');
     state.lift?.finish(destination);
@@ -1460,28 +1527,22 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
   }
 
+  function moveOntoGrid(state: ActiveDragState, x: number, y: number): void {
+    if (!state.inPopoverGroupId) return;
+    const destination = gridDropPosition(visibleSlotElements(null), x, y, state.inPopoverGroupId);
+    closeGroup({ restoreFocus: false });
+    layout = placeLauncherItems(layout, currentAvailableRefs(), state.refs, destination);
+    state.inPopoverGroupId = null;
+    sync();
+  }
+
   function updatePopoverDragHover(state: ActiveDragState, x: number, y: number): void {
     if (!openPopover || state.inPopoverGroupId !== openPopover.groupId) return;
-    const popRect = openPopover.popoverEl.getBoundingClientRect();
-
-    // Dragging outside popover bounds for 420ms closes popover and unfiles member onto main grid.
-    if (popRect.width > 0 && popRect.height > 0 && !pointInsideRect(x, y, popRect)) {
-      if (state.popoverExitTimer === null && state.sourceSlot.kind === 'item') {
-        const refToUnfile = state.sourceSlot.ref;
+    if (overFolderBackdrop(openPopover.popoverEl, x, y)) {
+      if (state.popoverExitTimer === null) {
         state.popoverExitTimer = setTimeout(() => {
-          if (drag !== state || !openPopover) return;
+          if (drag === state && openPopover) moveOntoGrid(state, state.lastX, state.lastY);
           state.popoverExitTimer = null;
-          closeGroup({ restoreFocus: false });
-          layout = state.refs.length > 1
-            ? placeLauncherItems(layout, currentAvailableRefs(), state.refs, { anchor: { kind: 'group', id: state.inPopoverGroupId! }, after: true })
-            : removeItemFromLauncherGroup(layout, currentAvailableRefs(), refToUnfile);
-          state.inPopoverGroupId = null;
-          sync();
-          const refreshedTile = tileByRef.get(refToUnfile);
-          if (refreshedTile) {
-            state.sourceEl = refreshedTile;
-            state.sourceEl.classList.add('is-launcher-drag-source');
-          }
         }, popoverExitMs);
       }
       return;
@@ -1553,6 +1614,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       armedGroupTarget: null,
       popoverExitTimer: null,
       lift: null,
+      outside: false,
     };
 
     if (pt.pointerType === 'touch' || pt.pointerType === 'pen') {
@@ -1597,6 +1659,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (ev.cancelable) ev.preventDefault();
     if (travel > DRAG_SLOP_PX) opts.onDragMove?.();
+    if (updateDragOut(drag, opts.dragOut, doc.defaultView, pt.clientX, pt.clientY, announce, clearDropGroupHighlight)) return;
     drag.lift?.move(pt.clientX, pt.clientY);
 
     if (drag.inPopoverGroupId) {
@@ -1610,9 +1673,18 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (!drag || destroyed) return;
     const pt = readPointerEvent(ev);
     if (pt.pointerId !== drag.pointerId) return;
+    const outRef = droppedOutside(drag);
+    if (outRef) {
+      abortPointerDrag(true);
+      opts.dragOut?.drop(outRef);
+      return;
+    }
 
     const state = drag;
     drag = null;
+    if (state.lifted && state.inPopoverGroupId && overFolderBackdrop(openPopover?.popoverEl, pt.clientX, pt.clientY)) {
+      moveOntoGrid(state, pt.clientX, pt.clientY);
+    }
     const armed = state.armedGroupTarget ?? state.pendingGroupTarget;
     const travel = Math.hypot(pt.clientX - state.startX, pt.clientY - state.startY);
     const destination = armed?.kind === 'group' ? groupCardById.get(armed.id)

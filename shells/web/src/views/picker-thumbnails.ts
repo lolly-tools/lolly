@@ -3,6 +3,7 @@ import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { t } from '../i18n.ts';
 import { isMogrtAsset } from './picker-query.ts';
 import { escapeHtml } from '../lib/html.ts';
+import { fontThumbHtml } from '../lib/font-thumb.ts';
 import { icon } from '../lib/icons.ts';
 import { isRadianceAsset } from '../lib/model-upload.ts';
 import { audioThumbPlaceholder } from '../lib/audio-thumb.ts';
@@ -58,7 +59,8 @@ export function libraryCardThumb(ref: AssetRef): string {
   if (ref.type === 'font' || ['pdf', 'converted'].includes(assetViewerKind(ref.format))) {
     return typeof ref.meta?.thumbUrl === 'string'
       ? `<img class="asset-picker-thumb" src="${escapeHtml(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">`
-      : `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">${ref.type === 'font' ? 'Aa' : '▦'}</span>`;
+      : ref.type === 'font' ? fontThumbHtml(ref, 'asset-picker-thumb asset-picker-thumb-stub')
+      : `<span class="asset-picker-thumb asset-picker-thumb-stub" aria-hidden="true">▦</span>`;
   }
   if (ref.meta?._placeholder) return `<div class="asset-picker-thumb asset-picker-thumb-stub">${escapeHtml(ref.type)}</div>`;
   if (isMogrtAsset(ref)) return mogrtThumb(ref);

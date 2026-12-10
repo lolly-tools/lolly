@@ -686,6 +686,12 @@ test('R9: lib/icons.ts glyph bodies are well-formed (balanced quotes and tags)',
 const RAW_HTML_SINK = /\.(?:inner|outer)HTML\s*\+?=(?!=)(?!\s*['"]\s*['"]\s*[;,)])|\binsertAdjacentHTML\s*\(/;
 
 const RAW_HTML_ALLOWED: Record<string, number> = {
+  // The font viewer (2026-12-10). The viewer parses the markup of two shared controls,
+  // segHtml and pillSliderHtml, which escape their own labels. The glyph inspector writes
+  // its fixed shell with t() strings through its own esc(), and the stage drawing, which
+  // holds only numbers from the font and fixed class names.
+  'components/font-asset-viewer.ts': 1,
+  'components/font-glyph-inspector.ts': 2,
   // The one close button's element form (2026-11-19): the markup form parsed in a
   // detached holder. Its label, class and attribute values are all escaped, and attribute names
   // are held to a plain-name pattern.
@@ -1632,7 +1638,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/tool/history.ts': 2,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool/design-system.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool-history-controls.ts': 1, // 2026-09-08: el.innerHTML = icon(glyph), glyph an undo/redo/history literal (icon-registry markup, no user data)
-  'views/compare.ts': 1, // Shared backHomeHtml() only; all supplied comparison content uses textContent.
+  'views/compare.ts': 2, // Shared backHomeHtml() and platHeaderHtml(), which escapes its text; all supplied comparison content uses textContent.
   'views/history.ts': 1, // Shared backHomeHtml() escaped navigation chrome.
   'views/history-timeline.ts': 1, // The existing icon() sink moved from history.ts; typed registry names only, captions use textContent.
   // 21 as of 2026-07-31: +2 deep-scan watermark notes (trustmarkNoteHtml,
@@ -2206,7 +2212,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 91 to 90 on 2026-10-21: the ink ribbon's 8px row left the Design system tab.
     // 90 to 89 (plan 346): the Board's colour chips take --radius-xs.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 105,
+    pin: 104,
     count: (t) => (t.match(/border-radius:\s*\d+(?:\.\d+)?px\s*[;}!]/g) ?? []).length,
     fix: 'use var(--radius-xs|sm|md|lg) (derived from --radius) or var(--radius) for the base panel size',
   },
@@ -2238,7 +2244,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 385 to 384 (plan 393): the mobile bottom bar uses var(--fs-2xs) for its
     // view tab labels and retired the old 9px first-run footer label literal.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 485,
+    pin: 484,
     count: (t) => (t.match(/font-size:\s*calc\(\s*[\d.]+(?:px|rem)\s*\*\s*var\(--a11y-fs\)\s*\)/g) ?? []).length,
     fix: 'use var(--fs-2xs..xl) - the multiplier is inside the token, so the largeText contract holds by construction',
   },
