@@ -124,7 +124,7 @@ test('Lolly Demo reads as its own material: names, both looks, faces, logos and 
   assert.equal(cover.querySelector('.ds-issue-standfirst')!.textContent,
     "Lolly Demo, Lolly's own design system and the first one built on Lolly. Its palette is Opal: every colour is a treat or a piece of nature, remembered by name and never by number; a tint keeps its parent's name.");
   assert.deepEqual([...cover.querySelectorAll('.ds-issue-contents a')].map(a => a.textContent),
-    ['33 colours', '3 typefaces', '7 logos', '6 colourways', 'Tokens', 'Print & CMYK']);
+    ['33 colours', '3 typefaces', '6 logos', '6 colourways', 'Tokens', 'Print & CMYK']);
   assert.ok(cover.querySelector('a.ds-issue-edit[href="#/start"]'), 'an editable system links to Design System Setup');
   assert.equal(cover.querySelector('.ds-issue-lock'), null);
 
@@ -137,7 +137,7 @@ test('Lolly Demo reads as its own material: names, both looks, faces, logos and 
   assert.equal(panel.querySelectorAll('#dash-palette .ds-role').length, 33, 'the colour roles, folded');
   assert.equal(panel.querySelectorAll('#dash-typedemo .ds-type-row').length, 4);
   assert.deepEqual([...panel.querySelectorAll('#dash-typedemo .ds-type-family')].map(f => f.textContent), ['Outfit', 'SUSE', 'SUSE', 'SUSE Mono']);
-  assert.equal(panel.querySelectorAll('#dash-logos [data-logo-id]').length, 7);
+  assert.equal(panel.querySelectorAll('#dash-logos [data-logo-id]').length, 6);
   assert.deepEqual([...panel.querySelectorAll('#dash-colourways .ds-colourway-name')].map(n => n.textContent),
     ['Spearmint', 'Morning', 'Spring', 'Beach', 'Afternoon', 'Midnight']);
   assert.equal(panel.querySelectorAll('#dash-colourways .ds-colourway-default').length, 1, 'one Default');
@@ -184,8 +184,7 @@ test('after paint the cover gets one logo per distinct file, each naming the the
   const logos = [...panel.querySelectorAll<HTMLImageElement>('#dash-brand .ds-issue-logo')];
   assert.deepEqual(logos.map(img => [img.getAttribute('src'), img.dataset.looks]), [
     ['/catalog/lolly/logo/horizontal.svg', 'light'],
-    ['/catalog/lolly/logo/horizontal-reverse.svg', 'dark'],
-    ['/catalog/lolly/logo/horizontal-on-brand.svg', 'brand'],
+    ['/catalog/lolly/logo/horizontal-reverse.svg', 'dark brand'],
   ]);
   assert.ok(logos.every(img => img.alt === ''), 'the system name printed next to the logo carries the meaning');
   const files = [...panel.querySelectorAll<HTMLImageElement>('#dash-logos .ds-logo-img')];
@@ -291,8 +290,7 @@ test('the design systems strip sits above the cover, draws the active system fro
   await flush();
   assert.deepEqual([...strip.querySelectorAll<HTMLImageElement>('[data-ds-id="shipped"] img.ds-cover-logo')].map(img => [img.getAttribute('src'), img.dataset.looks]), [
     ['/catalog/lolly/logo/horizontal.svg', 'light'],
-    ['/catalog/lolly/logo/horizontal-reverse.svg', 'dark'],
-    ['/catalog/lolly/logo/horizontal-on-brand.svg', 'brand'],
+    ['/catalog/lolly/logo/horizontal-reverse.svg', 'dark brand'],
   ], 'the active logos arrive after paint, from the read the cover already made');
   assert.equal(strip.dataset.ready, '1');
   assert.equal(panel.dataset.issueReady, '1', 'the tab is ready once the strip has read its covers');

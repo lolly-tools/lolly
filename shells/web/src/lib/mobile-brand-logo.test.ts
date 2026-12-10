@@ -103,7 +103,7 @@ test('Lolly Demo resolves its horizontal wordmark for light, dark and brand look
   });
   assert.equal(await mobileLogoUrl(host, 'light', facts.themeNames), DEMO_URLS['lolly/logo/horizontal']);
   assert.equal(await mobileLogoUrl(host, 'dark', facts.themeNames), DEMO_URLS['lolly/logo/horizontal-reverse']);
-  assert.equal(await mobileLogoUrl(host, 'brand', facts.themeNames), DEMO_URLS['lolly/logo/horizontal-on-brand']);
+  assert.equal(await mobileLogoUrl(host, 'brand', facts.themeNames), DEMO_URLS['lolly/logo/horizontal-reverse']);
 });
 
 test('mountMobileBrandLogo prepends the logo in .gallery-topbar and tracks light, dark and brand switches', async () => {
@@ -126,7 +126,7 @@ test('mountMobileBrandLogo prepends the logo in .gallery-topbar and tracks light
 
   dom.window.document.documentElement.dataset.theme = 'brand';
   await settle();
-  assert.equal(img.getAttribute('src'), DEMO_URLS['lolly/logo/horizontal-on-brand']);
+  assert.equal(img.getAttribute('src'), DEMO_URLS['lolly/logo/horizontal-reverse']);
 
   stop();
   assert.equal(topbar.querySelector('.mobile-brand-logo'), null);

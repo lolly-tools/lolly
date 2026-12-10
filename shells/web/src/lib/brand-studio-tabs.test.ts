@@ -83,7 +83,7 @@ test('Lolly Demo as shipped: colours counted as Overview counts them, faces and 
     // Four font tokens name three typefaces (SUSE serves text and emphasis), the
     // number the Board shows too (design-system/counts.ts).
     assert.equal(n('type'), '3');
-    assert.equal(n('logos'), '9');
+    assert.equal(n('logos'), '8');
     assert.match(m.$('[data-tk-jump="type"]')!.getAttribute('aria-label')!, /^Type: 3, Starter$/);
     assert.ok(m.$('[data-tk-jump="logos"] .tk-tag'), 'the tile says the marks are the starter’s');
     assert.equal(n('shape'), '2');
@@ -91,7 +91,7 @@ test('Lolly Demo as shipped: colours counted as Overview counts them, faces and 
     // 101 until Lolly Demo declared its colour roles (plans/352 R6): the colours on Partner
     // and Paper with their links, and Paper and Ink in each of the six colourways. 111 until
     // each role's values in the colourways counted with the role: seven names in two looks.
-    assert.equal(n('all'), '97');
+    assert.equal(n('all'), '96');
     for (const id of ['color', 'type', 'logos', 'shape', 'more']) assert.ok(m.$(`[data-tk-sec="${id}"]`), id);
     assert.match(m.$('[data-tk-body="type"] .tk-empty')!.textContent!, /No typeface of your own yet\. Tools use the starter faces below until you choose one\./);
     assert.equal(m.el.querySelectorAll('[data-tk-body="type"] .tk-group .tk-row').length, 4, 'the four faces sit under the Starter head');
@@ -161,7 +161,7 @@ test('Lolly Demo as the app supplies it: what it holds is its own, with no Start
   try {
     assert.equal(m.$('[data-tk-jump="type"] .tk-tile-n')!.textContent, '3');
     assert.match(m.$('[data-tk-jump="type"]')!.getAttribute('aria-label')!, /^Type: 3$/);
-    assert.equal(m.$('[data-tk-jump="logos"] .tk-tile-n')!.textContent, '9');
+    assert.equal(m.$('[data-tk-jump="logos"] .tk-tile-n')!.textContent, '8');
     assert.equal(m.$('[data-tk-overview] .tk-tag'), null, 'no tile calls a supplied system’s material the starter’s');
   } finally { m.done(); }
 });
