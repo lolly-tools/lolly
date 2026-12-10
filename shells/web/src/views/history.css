@@ -120,7 +120,6 @@
 .app-history-open:disabled { cursor: default; }
 .app-history-row .tile-check, .app-history-row .tile-menu-btn { z-index: 2; }
 .app-history-versions { position: relative; z-index: 2; }
-.app-history-row .tile-check { top: var(--sp-2); inset-inline-start: var(--sp-2); }
 .app-history-row .tile-menu-btn { top: var(--sp-2); inset-inline-end: var(--sp-2); }
 .app-history-row .tile-menu-btn svg, .app-history-check-glyph svg { width: var(--ui-size-icon-sm); height: var(--ui-size-icon-sm); }
 .app-history-row:focus-within .tile-menu-btn { opacity: 1; }
