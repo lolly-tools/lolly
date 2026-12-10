@@ -39,6 +39,30 @@ async function chooseLayout(page: Page, view: BrowseView, mode: string): Promise
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'hidden' });
 }
+test('hovering and opening Profile keeps its neighbouring controls in place', {
+  skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell',
+}, async () => {
+  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
+  try {
+    await page.goto(`${origin}/#/`, { waitUntil: 'networkidle' });
+    const search = page.locator('.gallery-topright .search-fab');
+    const profile = page.locator('.gallery-topright .profile-link');
+    await page.locator('.gallery-topright .workspace-pill').waitFor({ state: 'attached' });
+    const bounds = await search.boundingBox();
+    assert.ok(bounds);
+    await profile.hover();
+    assert.deepEqual(await search.boundingBox(), bounds, 'hover keeps Search in place');
+    await profile.click();
+    await page.locator('.profile-menu').waitFor();
+    assert.deepEqual(await search.boundingBox(), bounds, 'the open menu keeps Search in place');
+  } finally {
+    await page.close();
+    await closeBrowser();
+  }
+});
+
 test('visible Grid/Card/List choices reflow real browse views without losing previews, selection or actions', {
   skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell', timeout: 180_000,
 }, async () => {
