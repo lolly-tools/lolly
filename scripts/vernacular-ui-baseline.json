@@ -49,7 +49,7 @@
   "shells/web/src/lib/template-motion-preview.ts": 1,
   "shells/web/src/views/assets/details-sheet.ts": 2,
   "shells/web/src/views/capture-signin.ts": 1,
-  "shells/web/src/views/color-lab.ts": 5,
+  "shells/web/src/views/color-lab.ts": 4,
   "shells/web/src/views/convert.ts": 1,
   "shells/web/src/views/design-import-text.ts": 1,
   "shells/web/src/views/export-preflight.ts": 1,
