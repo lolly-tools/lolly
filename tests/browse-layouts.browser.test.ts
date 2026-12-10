@@ -137,7 +137,8 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         assert.equal(await page.evaluate(() => {
           const w = window as unknown as { __tiles: Element[] };
           const now = [...document.querySelectorAll('.tool-masonry .gtile[data-tool-id]')];
-          return now.length === w.__tiles.length && now.every(el => w.__tiles.includes(el));
+          // Tiles inside a group rejoin the list in Card, so the grid's tiles are a subset.
+          return now.length >= w.__tiles.length && w.__tiles.every(el => now.includes(el));
         }), true, 'Card draws the same tile nodes; nothing re-rendered');
         assert.match(page.url(), /[?&]layout=card\b/);
         assert.equal(await stripTiles.count(), stripCount, 'switching layout keeps the strip');
@@ -348,7 +349,9 @@ test('Tools Card: the quiet "+ New" opens the starting points, not the look on t
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    await openGallery(page, '#/?layout=card');
+    // Most recent first, the order this test was written for: Design leads the arranged
+    // order, and Design writes its own document into the address as soon as it opens.
+    await openGallery(page, '#/?layout=card&sort=recent');
     // A tile with looks: a click on its body opens the look it shows, seeded with z=.
     // "+ New" sits on the same body and must never be claimed by that click.
     const tile = page.locator('.tool-masonry[data-browse-layout="card"] .gtile--has-preview:not(.is-filtered)[data-tool-id]').first();

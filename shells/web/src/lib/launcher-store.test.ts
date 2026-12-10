@@ -316,3 +316,21 @@ test('readLauncherLayout and writeLauncherLayout persist tools and utilities ind
   assert.equal(record.toolLauncher, undefined);
   assert.deepEqual(record.utilityLauncher, utilLayout);
 });
+
+test('the default Tools layout holds one group, placed after every other tool', async () => {
+  const { DEFAULT_OTHER_GROUP_ID, DEFAULT_OTHER_TOOL_REFS, defaultToolLauncherLayout } = await import('./launcher-store.ts');
+  const layout = defaultToolLauncherLayout('Other');
+  const available = ['design', 'booth-studio', 'chart', 'captions', 'qr-code'];
+  const grid = resolveLauncherGrid(layout, available);
+  assert.deepEqual(grid.map(slot => slot.kind === 'item' ? slot.ref : `group:${slot.group.id}`), ['design', 'chart', 'qr-code', `group:${DEFAULT_OTHER_GROUP_ID}`]);
+  const group = grid.at(-1);
+  assert.ok(group?.kind === 'group');
+  assert.deepEqual(group.visibleItems, ['booth-studio', 'captions'], 'only the tools this pack ships, in the listed order');
+  assert.equal(group.group.name, 'Other');
+  assert.ok(DEFAULT_OTHER_TOOL_REFS.includes('captions'));
+  // A pack with none of them shows no group at all.
+  assert.deepEqual(resolveLauncherGrid(layout, ['design', 'chart']).map(slot => slot.kind), ['item', 'item']);
+  // Once the group is moved off the end it is an ordinary group: new tools go last.
+  const moved = { order: [{ kind: 'group' as const, id: DEFAULT_OTHER_GROUP_ID }, { kind: 'item' as const, ref: 'design' }], groups: layout.groups };
+  assert.deepEqual(resolveLauncherGrid(moved, available).map(slot => slot.kind === 'item' ? slot.ref : 'group'), ['group', 'design', 'chart', 'qr-code']);
+});

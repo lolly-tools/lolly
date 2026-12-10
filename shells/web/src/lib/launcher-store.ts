@@ -52,6 +52,40 @@ export interface LauncherProfileHost {
 const FALLBACK_TIMESTAMP = '1970-01-01T00:00:00.000Z';
 const DEFAULT_GROUP_NAME = 'Folder';
 
+/** The group a profile with no layout of its own starts with on the Tools grid. */
+export const DEFAULT_OTHER_GROUP_ID = 'lolly-default-other';
+/**
+ * The tools that start inside it (Andy, 10 December 2026): the specialist ones, so
+ * the first screen leads with the tools most people come for and the group itself
+ * shows that tiles can be grouped. A pack that ships none of them shows no group.
+ */
+export const DEFAULT_OTHER_TOOL_REFS: readonly LauncherItemRef[] = [
+  'booth-studio', 'deck-studio', 'doc-studio', 'finish-preview', 'flythrough', 'frame', 'growth', 'icon', 'lottie-digi-ad',
+  'multi-page-pdf', 'print-sheet', 'record', 'signature', 'wordmark', 'card', 'card-deck', 'captions',
+];
+
+/**
+ * The Tools layout used while a profile has saved none: one group, named by the
+ * caller in the reader's language, and nothing else placed. Every other tool keeps
+ * the gallery's own order ahead of it (see `beforeTrailingDefaultGroup`). It is
+ * never written on its own; the first edit saves it with that edit, and from then
+ * on the group is an ordinary one to rename, reorder, empty or dissolve.
+ */
+export function defaultToolLauncherLayout(name: string): ToolLauncherLayoutV1 {
+  return {
+    order: [{ kind: 'group', id: DEFAULT_OTHER_GROUP_ID }],
+    groups: [{ id: DEFAULT_OTHER_GROUP_ID, name, items: [...DEFAULT_OTHER_TOOL_REFS], createdAt: FALLBACK_TIMESTAMP, updatedAt: FALLBACK_TIMESTAMP }],
+  };
+}
+
+/** Where tools with no place of their own go: the end, or just ahead of the default
+ *  group while that still closes the order, so a new tool is never placed after "Other". */
+function beforeTrailingDefaultGroup<T extends { kind: string }>(slots: T[], idOf: (slot: T) => string | undefined, extra: T[]): T[] {
+  const last = slots.at(-1);
+  if (!extra.length || !last || last.kind !== 'group' || idOf(last) !== DEFAULT_OTHER_GROUP_ID) return [...slots, ...extra];
+  return [...slots.slice(0, -1), ...extra, last];
+}
+
 type PlainObject = Record<string, unknown>;
 
 function isPlainObject(v: unknown): v is PlainObject {
@@ -226,14 +260,15 @@ export function resolveLauncherGrid(
     }
   }
 
+  const unplaced: ResolvedLauncherSlot[] = [];
   for (const ref of orderedVisibleAvailable) {
     if (!placed.has(ref)) {
       placed.add(ref);
-      out.push({ kind: 'item', ref });
+      unplaced.push({ kind: 'item', ref });
     }
   }
 
-  return out;
+  return beforeTrailingDefaultGroup(out, (slot) => (slot.kind === 'group' ? slot.group.id : undefined), unplaced);
 }
 
 /** Normalize `layout` and append any `availableRefs` not yet present in `order` or `groups`. */
@@ -250,13 +285,14 @@ function seedLayoutWithAvailable(
     if (slot.kind === 'item') known.add(slot.ref);
   }
 
-  const nextOrder = [...norm.order];
+  const added: LauncherSlotV1[] = [];
   for (const rawRef of availableRefs) {
     const ref = cleanRef(rawRef);
     if (!ref || known.has(ref)) continue;
     known.add(ref);
-    nextOrder.push({ kind: 'item', ref });
+    added.push({ kind: 'item', ref });
   }
+  const nextOrder = beforeTrailingDefaultGroup(norm.order, (slot) => (slot.kind === 'group' ? slot.id : undefined), added);
 
   return {
     order: nextOrder,
