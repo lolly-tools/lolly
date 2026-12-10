@@ -822,7 +822,6 @@ function createPopItemButton(
     b.style.minHeight = '54px';
     b.style.padding = '8px 6px';
     b.style.background = 'var(--ui-color-surface-muted)';
-    b.style.border = '1px solid var(--ui-color-border-default)';
     b.style.borderRadius = 'var(--ui-radius-control)';
     b.style.fontSize = 'var(--fs-xs)';
     b.style.lineHeight = '1.2';
@@ -832,7 +831,6 @@ function createPopItemButton(
     b.style.padding = '8px 10px';
     b.style.gap = '8px';
     b.style.background = 'var(--ui-color-surface-muted)';
-    b.style.border = '1px solid var(--ui-color-border-default)';
     b.style.borderRadius = 'var(--ui-radius-control)';
     b.style.fontSize = 'var(--fs-sm)';
     b.style.lineHeight = '1.2';
