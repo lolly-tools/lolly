@@ -52,7 +52,7 @@ async function context(browser: Browser, probe = true): Promise<BrowserContext> 
 }
 
 async function open(page: Page, hash = '#/'): Promise<void> {
-  await page.goto(`${origin}/${hash}`, { waitUntil: 'networkidle' });
+  await page.goto(`${origin}/${hash}`, { waitUntil: 'domcontentloaded' });
   await shellSettled(page);
 }
 
