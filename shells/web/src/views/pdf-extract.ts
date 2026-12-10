@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { platDropHtml, platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import { takePendingUtilityEntry } from '../lib/utility-handoff.ts';
 /**
  * Unpack (#/unpack, alias #/pdf) - take a design file apart: the extraction surface.
@@ -446,19 +447,12 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
     ${backHomeHtml()}
     <div class="gallery-topright">${langFabHtml()}</div>
     <div class="platform-layout pdfx-layout">
-      <header class="plat-header">
-        <h1 class="plat-title">${t('Unpack')}</h1>
-        <div class="plat-header-text">
-          <p class="plat-sub">${t('Pull the words, images, fonts, colours and attachments out of a design file and keep what you need. PDF, SVG, InDesign, Penpot, Figma, PowerPoint and Photoshop, all on this device; the file is never uploaded.')}</p>
-          <a class="btn" href="#/compare?mode=document">${t('Compare document text')}</a>
-        </div>
-      </header>
+      ${platHeaderHtml(t('Unpack'), t('Pull the words, images, fonts, colours and attachments out of a design file and keep what you need. PDF, SVG, InDesign, Penpot, Figma, PowerPoint and Photoshop, all on this device.'), `<a class="btn" href="#/compare?mode=document">${t('Compare document text')}</a>`)}
 
-      <div class="pdfx-drop" data-drop tabindex="0" role="button" aria-label="${escape(t('Choose or drop a design file to take apart'))}">
-        <input type="file" accept=".pdf,.ai,.svg,.html,.htm,.idml,.af,.afdesign,.afphoto,.afpub,.penpot,.fig,.pptx,.psd,.psb,.xcf,application/pdf,image/svg+xml" hidden>
-        <span class="pdfx-drop-icon" aria-hidden="true">${icon('document', { size: 32 })}</span>
-        <strong>${t('Drop a design file here')}</strong>
-      </div>
+      ${platDropHtml({
+        className: 'pdfx-drop', icon: 'document', lead: t('Drop a design file here'), choose: t('Choose a file…'), ariaLabel: t('Choose or drop a design file to take apart'),
+        input: '<input type="file" accept=".pdf,.ai,.svg,.html,.htm,.idml,.af,.afdesign,.afphoto,.afpub,.penpot,.fig,.pptx,.psd,.psb,.xcf,application/pdf,image/svg+xml" hidden>',
+      })}
 
       <div class="pdfx-out" data-out hidden></div>
     </div>
@@ -470,6 +464,7 @@ export async function mountPdfExtract(viewEl: HTMLElement, host: HostV1, _params
   mountProfileFab(viewEl.querySelector('.gallery-topright'), host);
   attachLangMenu(viewEl.querySelector<HTMLElement>('.lang-fab'), host);
 
+  wirePlatHeader(viewEl);
   const drop = viewEl.querySelector<HTMLElement>('[data-drop]')!;
   const input = drop.querySelector<HTMLInputElement>('input[type="file"]')!;
   const out = viewEl.querySelector<HTMLElement>('[data-out]')!;
