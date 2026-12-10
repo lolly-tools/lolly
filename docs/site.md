@@ -1,3 +1,3 @@
 # Lolly - Landing page copy
 
-Make finished graphics, documents, video and print in your own colours and type. Private, open source, no account needed.
+Saves time, attention and tokens. Create with AI or by hand, then make the next one from a tool. Private, open source, no account needed.

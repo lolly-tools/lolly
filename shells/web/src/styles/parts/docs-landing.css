@@ -151,7 +151,7 @@ html[data-a11y-motion="reduce"] .hero-logo-link:active{transform:none}
 html[data-a11y-motion="reduce"] .hero-verify{transition:none}
 html[data-a11y-motion="reduce"] .hero-verify:hover,
 html[data-a11y-motion="reduce"] .hero-verify:focus-visible{transform:translate(-50%,-50%)}
-.hero .subtitle{font-size:clamp(.9375rem,1.8vw,1.125rem);max-width:560px;margin:0 auto 2.75rem; color:hsl(var(--on-band-dark) / .7);font-weight:300;line-height:1.85;position:relative}
+.hero .subtitle{font-size:clamp(.9375rem,1.8vw,1.125rem);max-width:560px;margin:0 auto 2.75rem; color:hsl(var(--on-band-dark) / .7);font-weight:300;line-height:1.85;position:relative;text-wrap:balance}
 .hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;position:relative;margin-bottom:2.5rem}
 .hero-trust{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;position:relative}
 .hero-trust span{font-size:.8rem;line-height:1;color:hsl(var(--on-band-dark) / .5);letter-spacing:0}
