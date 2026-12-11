@@ -62,7 +62,7 @@ export interface ToolCheckRenderV1 {
 /** The `result` of `lolly tool check --json`. */
 export interface ToolCheckReportV1 {
   version: 1;
-  source: { kind: 'folder' | 'lolly'; path: string };
+  source: { kind: LooseToolKind; path: string };
   tool: { id: string; name?: string; version?: string } | null;
   ok: boolean;
   counts: { errors: number; warnings: number };
@@ -70,8 +70,11 @@ export interface ToolCheckReportV1 {
   renders: ToolCheckRenderV1[];
 }
 
+/** Where a loose tool was read from. `request` is a set of files held in memory, with no path. */
+export type LooseToolKind = 'folder' | 'lolly' | 'request';
+
 export interface LooseTool {
-  kind: 'folder' | 'lolly';
+  kind: LooseToolKind;
   path: string;
   files: Map<string, Uint8Array>;
   /** Findings met while reading (a refused file name, a folder past its limits). */
@@ -108,6 +111,43 @@ export function readToolFolder(dir: string): LooseTool {
   };
   walk(dir, '');
   return { kind: 'folder', path: dir, files, findings };
+}
+
+/** True for a folder-relative path a tool file may carry: plain characters, no empty, `.` or `..` part. */
+export function isToolFilePath(path: string): boolean {
+  return /^[\w./-]+$/.test(path) && !path.startsWith('/') && path.split('/').every(part => part !== '' && part !== '.' && part !== '..');
+}
+
+/**
+ * A loose tool from files already in memory, such as the ones a request carried. The
+ * same name rule and limits a folder is read under, so the checks see one shape.
+ */
+export function looseToolFromFiles(entries: Iterable<readonly [string, Uint8Array]>): LooseTool {
+  const files = new Map<string, Uint8Array>();
+  const findings: ToolFindingV1[] = [];
+  let total = 0;
+  for (const [path, bytes] of entries) {
+    if (!isToolFilePath(path)) {
+      findings.push({ code: 'files.name', severity: 'error', file: path, message: `"${path}" has a character a tool file cannot carry.`, fix: 'Rename the file using letters, digits, ".", "_" and "-" only.' });
+      continue;
+    }
+    total += bytes.byteLength;
+    if (files.size >= TOOL_FOLDER_MAX_FILES || total > TOOL_FOLDER_MAX_BYTES) {
+      if (!findings.some(f => f.code === 'files.size')) findings.push({ code: 'files.size', severity: 'error', message: `The tool holds more than ${TOOL_FOLDER_MAX_FILES} files or ${TOOL_FOLDER_MAX_BYTES / 1024 / 1024} MiB.`, fix: 'Remove files the tool does not use, such as build output or source artwork.' });
+      break;
+    }
+    files.set(path, bytes);
+  }
+  return { kind: 'request', path: '', files, findings };
+}
+
+/** The `fetchFile` a loose tool's files answer through: `<id>/<rel>` to that file's text. */
+export function looseToolFetch(id: string, files: ReadonlyMap<string, Uint8Array>): (path: string) => Promise<string> {
+  return async path => {
+    const bytes = files.get(path.slice(id.length + 1));
+    if (!bytes) throw new Error(`Missing tool file: ${path}`);
+    return new TextDecoder().decode(bytes);
+  };
 }
 
 /** Read a loose tool from a folder or a `.lolly` that carries one. Throws a plain message for anything else. */

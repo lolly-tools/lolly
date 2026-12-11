@@ -38,6 +38,7 @@ import { callLookTool, lookToolDefs, type LookRender } from './look.ts';
 import { READ_TOOL_DEF, callRead } from './read.ts';
 import { UNPACK_TOOL_DEF, callUnpack } from './unpack.ts';
 import { callCheck, checkToolDef, type CheckDesignResolver } from './check.ts';
+import { CHECK_TOOL_DEF, MAKE_TOOL_DEF, SCAFFOLD_TOOL_DEF, callCheckTool, callMakeTool, callScaffoldTool } from './make-tool.ts';
 import { MEASURE_TEXT_TOOL_DEF, callMeasureText } from './measure-text.ts';
 import { TOKEN_INSPECT_TOOL_DEF, callInspectTokens } from './token-inspect.ts';
 import { COMPOSE_TOOL_DEF, callCompose } from './compose.ts';
@@ -545,6 +546,9 @@ export const TOOL_DEFS: McpToolDef[] = [
   RESOLVE_INTENT_TOOL_DEF,
   BOM_TOOL_DEF,
   UNPACK_TOOL_DEF,
+  SCAFFOLD_TOOL_DEF,
+  CHECK_TOOL_DEF,
+  MAKE_TOOL_DEF,
   {
     name: 'lolly_redact',
     title: 'Redact file regions',
@@ -1423,6 +1427,15 @@ export async function callTool(name: string, args: Record<string, unknown>, hold
 
       case 'lolly_unpack':
         return await callUnpack(args);
+
+      case 'lolly_scaffold_tool':
+        return callScaffoldTool(args);
+
+      case 'lolly_check_tool':
+        return await callCheckTool(args);
+
+      case 'lolly_make_tool':
+        return await callMakeTool(args);
 
       case 'lolly_check':
         return await callCheck(args, resolveDesignForCheck);

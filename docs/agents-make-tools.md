@@ -1,11 +1,11 @@
 # Agents make tools
 
-An agent that can run the Lolly command line can write a tool, check it and pack it as one `.lolly` file. The person opens that file in Lolly, reads the trust prompt and then changes the fields themselves: a new name, a new colour, the next hundred copies. No model runs for any of those changes.
+An agent that can run the Lolly command line, or call a Lolly MCP server, can write a tool, check it and pack it as one `.lolly` file. The person opens that file in Lolly, reads the trust prompt and then changes the fields themselves: a new name, a new colour, the next hundred copies. No model runs for any of those changes.
 
 This page is written for the agent doing the work. [Build a tool](/info/authoring-tools.html) is the same subject for a person, with more detail on each part.
 
 ::: note The agent writes the files
-Lolly has no command or MCP tool that turns a request into a tool. The agent writes the folder below, and `lolly tool check` says what to fix.
+Lolly has no command or MCP tool that turns a request into a tool. The agent writes the files below, and the check says what to fix.
 :::
 
 <!--i:eti-refresh-->
@@ -260,6 +260,38 @@ Tell the person three things with the file:
 - **That you wrote the hooks**, if there are any, so they can read them or ask someone to.
 
 [Publish and localize a tool](/info/tool-publishing.html#sharing-a-tool-without-a-catalog-lolly) describes the same file from the person's side.
+
+<!--i:eti-link-->
+## With the MCP server
+
+An agent with no terminal does the same loop through three tools of the [MCP server](/info/mcp.html). The files travel in the call as text, so no folder is needed.
+
+| Tool | What it returns |
+| --- | --- |
+| `lolly_scaffold_tool` | Starting files for a `badge`, `card`, `label`, `chart` or `poster`, with an id made from the name you give. They pass the check as they are. |
+| `lolly_check_tool` | The report above, plus each drawing as SVG text. |
+| `lolly_make_tool` | The `.lolly` as a resource, read back before it is returned. With any error it returns the report and no file. |
+
+```json
+{
+  "name": "lolly_check_tool",
+  "arguments": {
+    "files": [
+      { "path": "tool.json", "text": "{ \"id\": \"my-hello-card\", ... }" },
+      { "path": "template.html", "text": "<svg ...>...</svg>" }
+    ]
+  }
+}
+```
+
+- **`files` is a list of `{ path, text }`.** A file under `assets/` may send `base64` in place of `text`. A path uses letters, digits, `.`, `_` and `-`, at most three parts deep.
+- **One call takes 24 files**, 256 KiB a file and 1 MiB together. A larger tool is checked and packed on the command line.
+- **The report's `source.kind` is `request`** and its `path` is empty. Everything else matches `lolly tool check --json`.
+- **A hosted server does not run `hooks.js`.** It still reads the file and reports `hooks.realm`, `hooks.ambient` and the rest. The drawing is left out with a `render.skipped` warning, and `hooks` in the result is `not-run`. A server on your own machine runs hooks in the strict worker and draws.
+- **A tool that loads from a network address is not drawn** on any server: a picture, stylesheet or script loaded by address, or a manifest that asks for `network`. The check reports `render.skipped`.
+- **The check draws the defaults and up to five examples.**
+
+The scaffolds are places to start. Nothing here judges whether the finished piece looks right, so look at each drawing before you hand the file over.
 
 <!--i:eti-info-->
 ## Limits

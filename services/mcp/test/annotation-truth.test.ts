@@ -41,6 +41,8 @@ const EFFECTS: Readonly<Record<string, Effect>> = {
   lolly_trace_edges: 'read',
   lolly_read: 'read',
   lolly_unpack: 'read',
+  lolly_scaffold_tool: 'read',
+  lolly_check_tool: 'read',
   files_list: 'read',
   files_report: 'read',
   lolly_live_status: 'read',
@@ -54,6 +56,7 @@ const EFFECTS: Readonly<Record<string, Effect>> = {
   lolly_transform: 'writes-output',
   lolly_redact: 'writes-output',
   lolly_package: 'writes-output',
+  lolly_make_tool: 'writes-output',
   lolly_rebrand: 'writes-output',
   lolly_bom: 'writes-output',
   // Private file handles.
