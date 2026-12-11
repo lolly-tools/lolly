@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { svgClipMs, svgMarkupAnimated, precheckAnimatedRef, svgLoopMs } from './anim-detect.ts';
+import { svgClipMs, svgMarkupAnimated, svgMotionMeta, precheckAnimatedRef, svgLoopMs } from './anim-detect.ts';
 
 // ── svgMarkupAnimated ────────────────────────────────────────────────────────
 
@@ -109,4 +109,14 @@ test('a piece that plays once says how long it is on its root', () => {
   assert.equal(svgClipMs('<svg data-clip-ms="0"/>'), 0);
   assert.equal(svgClipMs('<svg data-clip-ms="99999999"/>'), 0, 'past any usable clip');
   assert.equal(svgClipMs(''), 0);
+});
+
+// ── svgMotionMeta ────────────────────────────────────────────────────────────
+
+test('an uploaded SVG that moves carries the animated tag, a still one carries nothing', async () => {
+  const moving = '<svg xmlns="http://www.w3.org/2000/svg"><style>.w{animation:flap 2s linear infinite}@keyframes flap{to{transform:rotate(20deg)}}</style><path class="w" d="M0 0L4 4"/></svg>';
+  const still = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L4 4"/></svg>';
+  assert.deepEqual(await svgMotionMeta(new Blob([moving], { type: 'image/svg+xml' })), { tags: ['animated'] });
+  assert.deepEqual(await svgMotionMeta(new Blob([still], { type: 'image/svg+xml' })), {});
+  assert.deepEqual(await svgMotionMeta(new Blob([])), {});
 });
