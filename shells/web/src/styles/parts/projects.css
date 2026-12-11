@@ -155,6 +155,9 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .view-toggle-ic svg { display: block; width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
 .view-toggle-opt:hover { color: var(--view-tab-ink, var(--ui-color-text-accent)); }
 
+/* A card held over a tab that takes it. The same ring a folder shows for a drop. */
+.view-toggle-opt[data-drop-over] { box-shadow: var(--ring-focus-strong); color: var(--view-tab-ink, var(--ui-color-text-default)); }
+
 .view-toggle-opt.is-active {
   background: var(--ui-liquid-glass-lens); color: var(--view-tab-ink, var(--ui-color-text-default)); box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
 }
