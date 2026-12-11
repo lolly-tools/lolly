@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Tool cards sent to Projects: by dragging them onto the tab, or from the selection's menu. */
-import { parseUrlState } from '@lolly/engine';
 import { announce } from '../a11y.ts';
-import { getTool } from '../bridge/tool-loader.ts';
 import { t } from '../i18n.ts';
 import { addToolSessions, createProjectsTabDrop, type ToolCard } from '../lib/projects-tab-drop.ts';
 
 /** What the card shows: the tool as it opens, with the inputs a preconfigured card carries. */
 async function cardOf(id: string, tool: { name: string; openQuery?: string }): Promise<ToolCard> {
   if (!tool.openQuery) return { id, name: tool.name };
+  // Loaded here, on the drop: the engine stays off the path the gallery opens on.
+  const [{ parseUrlState }, { getTool }] = await Promise.all([import('@lolly/engine'), import('../bridge/tool-loader.ts')]);
   const { manifest } = await getTool(id);
   return { id, name: tool.name, seed: parseUrlState(tool.openQuery, manifest).values };
 }
