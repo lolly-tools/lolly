@@ -1502,8 +1502,12 @@ async function boot(): Promise<void> {
   // the tiny window.__lollyMenu surface this registers. The web build never
   // loads the module, and boot never waits on it.
   if ('__TAURI_INTERNALS__' in window) {
-    void import('./lib/app-menu.ts').then(m =>
-      m.initAppMenu(host as unknown as Parameters<typeof m.initAppMenu>[0]));
+    const desktopHost = host as unknown as Parameters<typeof import('./lib/app-menu.ts').initAppMenu>[0];
+    void import('./lib/app-menu.ts').then(m => m.initAppMenu(desktopHost));
+    // The system search (macOS Spotlight): tools, saved documents and folders
+    // by name. A shell without the command rejects the call, which is swallowed.
+    void import('./lib/system-search.ts').then(m =>
+      m.initSystemSearch(desktopHost));
     // macOS unified title bar: the top band moves the window (plans/321 M1).
     // A no-op unless the shell stamped html[data-native-titlebar="mac"].
     if (document.documentElement.dataset.nativeTitlebar === 'mac') {
