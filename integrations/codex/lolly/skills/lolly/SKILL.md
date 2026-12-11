@@ -81,6 +81,7 @@ Read the references needed for the chosen tool and surface:
 | Checking a Design document, `.lolly` or export before handing it over | `lolly_check` (MCP) or `lolly check` (CLI); in an open document, `lolly_check_document` (site tools) |
 | Writing a Design document in artboard coordinates, by text style or with layouts | The authoring keys (`$in`, `$style`, `$stack`, …) - see `reference/design.md` |
 | Knowing where a text box's lines break before drawing it | `lolly_measure_text` (MCP) or `lolly measure --text` (CLI) |
+| A tool of the person's own, written by you and handed over as a `.lolly` | `lolly_scaffold_tool`, `lolly_check_tool`, `lolly_make_tool` (MCP) or `lolly tool check` / `lolly tool pack` (CLI) - see "Making a tool for someone" |
 | A `.lolly` file a person opens in the app, pictures included | `lolly_package` (MCP) or `lolly package <design.json> --output=<file.lolly>` (CLI) |
 | A brand's public page, or a partner's current logo from theirs | `lolly system publish --out=<dir>` and `lolly run logo-wall --logos-from=<page>` (CLI) - see `reference/design-system.md` |
 | One Design document in every theme: colours, logos, icons and photo looks that follow it | Token references, `<id>?theme=auto` and `?treatment=<look>` (see `reference/design.md`), then `lolly run <file> --themes=light,dark --output=<file>` and `lolly check --themes` (CLI), `_themes` in URL mode |
@@ -291,6 +292,13 @@ loop. There is no single command for this: you write the folder.
    `--out-dir=<dir>` keeps the drawings so you can look at them.
 3. **Pack**: `lolly tool pack my-<name> --made-by="<who>"`.
 4. **Try**: `lolly run my-<name>.lolly --trust-tool --<input>=value --export=svg`.
+
+With no terminal, the MCP server does the same loop: `lolly_scaffold_tool` gives
+starting files for a `badge`, `card`, `label`, `chart` or `poster`,
+`lolly_check_tool` takes `files` (a list of `{ path, text }`) and returns the same
+findings plus each drawing as SVG text, and `lolly_make_tool` returns the `.lolly`,
+or the findings and no file. A hosted server reads `hooks.js` and does not run that
+file, so a tool with hooks comes back with `render.skipped` and `hooks: "not-run"`.
 
 In a hook, `model` is a list of `{ id, value }`, and the page globals (`document`,
 `window`, `fetch`) are refused: read values and call `host.*`. The full guide, with

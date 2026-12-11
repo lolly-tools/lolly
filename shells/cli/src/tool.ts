@@ -23,7 +23,7 @@ import { basename, join, resolve } from 'node:path';
 import { toolDirs } from '@lolly-tools/node-shell/content-roots';
 import { sriSha256, writeToolLollyFile } from '@lolly-tools/node-shell/lolly-file';
 import {
-  checkToolStatic, readLooseTool, sortFindings, toolCheckReport,
+  checkToolStatic, looseToolFetch, readLooseTool, sortFindings, toolCheckReport,
   type LooseTool, type ToolCheckRenderV1, type ToolFindingV1,
 } from '@lolly-tools/node-shell/tool-check';
 import { refuseUnknownFlags } from './args.ts';
@@ -31,21 +31,14 @@ import { emitResult } from './envelope.ts';
 import { EXIT, refused, usageError } from './exit-codes.ts';
 import { note, writeOut } from './output.ts';
 
+export { looseToolFetch };
+
 export const TOOL_CHECK_VALUE_FLAGS = ['out-dir'] as const;
 export const TOOL_PACK_VALUE_FLAGS = ['output', 'made-by'] as const;
 export const TOOL_PACK_BOOL_FLAGS = ['force'] as const;
 
 const USAGE = 'usage: lolly tool check <folder|file.lolly> [--out-dir=<dir>] [--json]\n       lolly tool pack <folder> [--output=<file.lolly>] [--made-by=<name>] [--force] [--json]';
 const isOn = (v: string | undefined): boolean => v !== undefined && !/^(0|false|off|no)$/i.test(v);
-
-/** The `fetchFile` a loose tool's files answer through: `<id>/<rel>` to that file's text. */
-export function looseToolFetch(id: string, files: ReadonlyMap<string, Uint8Array>): (path: string) => Promise<string> {
-  return async path => {
-    const bytes = files.get(path.slice(id.length + 1));
-    if (!bytes) throw new Error(`Missing tool file: ${path}`);
-    return new TextDecoder().decode(bytes);
-  };
-}
 
 function open(path: string | undefined, what: string): LooseTool {
   if (!path) throw usageError(USAGE, 'MISSING_ARGUMENT');

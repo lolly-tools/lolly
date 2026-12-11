@@ -606,6 +606,14 @@
       "note": "Not traced for rights. The pack carries the files of the tool folder as they are, tool-local assets included, with no rights record and no CREDITS.txt. The drawings from lolly tool check --out-dir are written with no credential."
     },
     {
+      "id": "delivery.mcp-make-tool",
+      "kind": "delivery",
+      "title": "A tool an agent wrote as a .lolly from MCP (lolly_make_tool), and the drawings lolly_check_tool returns",
+      "status": "not-assessed",
+      "code": ["services/mcp/src/make-tool.ts"],
+      "note": "Not traced for rights. The pack carries the files the call sent as they are, files under assets/ included, with no rights record and no CREDITS.txt. The drawings lolly_check_tool returns are SVG or HTML text with no credential."
+    },
+    {
       "id": "delivery.cli-mix",
       "kind": "delivery",
       "title": "lolly mix: a design timeline's soundtrack as a WAV",

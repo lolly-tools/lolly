@@ -62,7 +62,7 @@ Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp
 }
 ```
 
-In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-five tools):
+In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-eight tools):
 
 ```bash
 curl -s -X POST https://lolly.tools/api/mcp \
@@ -98,7 +98,7 @@ Then ask the agent to *"list the Lolly tools"* or *"render the wordmark tool as 
 }
 ```
 
-To check with `curl` (expect a JSON list of the twenty-five tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
+To check with `curl` (expect a JSON list of the twenty-eight tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
 
 ```bash
 curl -s -X POST https://mcp.lolly.tools/mcp \
@@ -151,7 +151,7 @@ Lolly's own `/openapi.json` describes the render routes of a Lolly instance, whi
 
 ### On your own machine
 
-From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-five tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
+From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-eight tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
 
 <!--i:eti-sparkles-->
 ## How an agent uses the server
@@ -179,7 +179,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 :::
 
 <!--i:eti-hammer-->
-## The twenty-five tools
+## The twenty-eight tools
 
 **Discover and describe:**
 
@@ -240,10 +240,14 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 | `lolly_read` | Read what a deck you supply says (`.pptx`, PDF or Photoshop `.psd`), slide by slide. |
 | `lolly_unpack` | Take a PDF, PDF-compatible `.ai` or SVG apart into vector marks, standards colour swatches, font family facts and notices. |
 | `lolly_check` | Check a Lolly Design document, a `.lolly` or an export with every check Lolly has, in one findings list. For a document it also checks the house rules layer by layer and gives the writing score of its visible text, which never changes the exit code. |
+| `lolly_scaffold_tool` | The starting files of a new tool of one kind: `badge`, `card`, `label`, `chart` or `poster`. |
+| `lolly_check_tool` | Check a tool you wrote, sent as its files. Findings with stable codes, and each drawing as SVG text. |
+| `lolly_make_tool` | Package a tool you wrote as one `.lolly` a person opens in Lolly. With any error it returns the findings and no file. |
 
 On an authenticated connection with a file scope, six more tools appear for importing a private file once and working on its handle: `files_import`, `files_list`, `files_download`, `files_convert`, `files_report` and `files_delete`.
 
 ::: details What the tool arguments take
+- **`lolly_scaffold_tool`**, **`lolly_check_tool`** and **`lolly_make_tool`** are for [a tool an agent writes](/info/build/agents-make-tools.html#with-the-mcp-server). The last two take `files`, a list of `{ path, text }`: `tool.json`, `template.html` and optional `styles.css`, `hooks.js` and files under `assets/` (those may be `base64`). No argument is a path on the server. One call takes 24 files, 256 KiB a file and 1 MiB together. The report is the one `lolly tool check --json` writes. A hosted server reads `hooks.js` and does not run that file: the report then carries `render.skipped` and `hooks` is `not-run`.
 - **`lolly_unpack`** takes `file` (`{ base64, name, mime }`), plus optional `pages` (1-based ranges such as `"4-6,9"`) and `maxMarks`. It returns an `unpack-report-v1` report with named colour-table swatches, font family facts (never font program bytes), picture facts, plain notices, and embedded `image/svg+xml` resources for the extracted vector marks. Encrypted PDFs are refused with `source.encrypted`. The same reader as `lolly unpack`.
 - **`lolly_measure_text`** returns each line with its width and a `nearEdge` flag, the height, the `scrollHeight` the canvas reports and, with `height`, whether the box clips the text. Pass `text` and `width` (plus any of the layer's fields, or a `style` id to measure it as an authored layer), or a `document` to measure every plain text layer. The same measure as `lolly measure --text --json`. It reads no file.
 - **`lolly_package`** takes `document` (a boxes array, `{boxes}` or `{values: {boxes}}`) or `toolId: "design"` with `inputs`. `assets` carries the bytes of each placeholder picture, base64, by the `image` value that draws the picture. `source` is a deck whose pictures resolve `user/media/<sha256>` references and the `photo:<12 hex>` keys `lolly_compose` suggests; `label` is the name. Every other picture must be a catalog id of the server's profile, and anything unresolved is refused unless `allowMissingMedia`. It returns the file and a report of what was carried and read back, the same report as `lolly package --json`. A compiled document of another tool is still packaged and answers `{legacy: true, manifest}`.
