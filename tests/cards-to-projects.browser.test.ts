@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Page } from 'playwright-core';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
+import { pollPage } from './helpers/page-poll.ts';
 
 const origin = process.env.LOLLY_IMPORT_TEST_URL;
 const skip = origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell';
@@ -110,15 +111,26 @@ test('two selected tool cards dropped on the Projects tab become two sessions th
       const field = el as HTMLInputElement;
       return `${field.name || field.id}=${field.type === 'checkbox' ? field.checked : field.value}`;
     }).sort());
+    // The sidebar fills in over several frames, so a reading counts once it has stopped changing.
+    const settled = async (): Promise<string[]> => {
+      let last = await values();
+      for (let same = 0; same < 4;) {
+        await page.waitForTimeout(250);
+        const next = await values();
+        same = JSON.stringify(next) === JSON.stringify(last) ? same + 1 : 0;
+        last = next;
+      }
+      return last;
+    };
     for (const row of saved) {
       await page.goto(`${origin}/#/tool/${row.toolId}`, { waitUntil: 'networkidle' });
       await page.locator('#tool-canvas').waitFor();
-      const fresh = await values();
+      const fresh = await settled();
       assert.ok(fresh.length > 0, `${row.label} shows inputs to compare`);
       await page.goto(`${origin}/#/p`, { waitUntil: 'networkidle' });
       await page.locator(`[data-open-session="${row.slot}"]`).first().click();
       await page.locator('#tool-canvas').waitFor();
-      assert.deepEqual(await values(), fresh, `${row.label} opens with the tool's own inputs`);
+      assert.deepEqual(await settled(), fresh, `${row.label} opens with the tool's own inputs`);
     }
 
     // Undo takes back exactly the sessions the drop made.
@@ -131,10 +143,11 @@ test('two selected tool cards dropped on the Projects tab become two sessions th
     await notice.waitFor();
     assert.equal((await sessions(page)).length, 3);
     await notice.getByRole('button', { name: 'Undo', exact: true }).click();
-    await assert.doesNotReject(page.waitForFunction(async (count) => {
+    await pollPage(page, async (count) => {
       const { createBridge } = await import('/src/bridge/index.ts' as string);
       return (await (await createBridge()).state.list()).length === count;
-    }, 2));
+    }, 2, { message: 'Undo removing the third session' });
+    assert.deepEqual((await sessions(page)).map((row) => row.slot).sort(), saved.map((row) => row.slot).sort(), 'Undo leaves the first two sessions');
     assert.deepEqual(errors, []);
   } finally {
     await page.context().close();
