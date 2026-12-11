@@ -71,11 +71,10 @@ import { mountTextThumbs } from '../lib/text-thumbs.ts';
 import { loadAudioCovers, resolveAudioLook, type AudioCover } from '../lib/audio-covers.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { cachedPeaks, derivePeaks, memoPeaks, MAX_CONCURRENT_DERIVES } from '../lib/audio-peaks.ts';
-import { libCategory, loadAssetCategories, categoryLabel } from '../lib/asset-category.ts';
+import { libCategory, loadAssetCategories, categoryLabel, type LibGroup } from '../lib/asset-category.ts';
 import { providerCategory } from './assets-provider.ts';
 import { pickerLibraryGroups, pickerCategoryButtons, PickerLibrarySearch, pickerSectionHtml, pickerThemeStripHtml, PICKER_PAGE_SIZE } from './picker-library.ts';
 import { createLazyGrid } from '../lib/lazy-grid.ts';
-import type { LibGroup } from '../lib/asset-category.ts';
 import { icon } from '../lib/icons.ts';
 import { createUrlEntry } from '../lib/add-via-url-entry.ts';
 import { isRondoShareUrl, isRondoUrl } from '../lib/media-source.ts';
@@ -109,6 +108,7 @@ import { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload } from '../lib/upload-types.ts
 import { tryStoreModelUpload, tryStoreRadianceUpload } from '../lib/model-upload.ts';
 import { currentPiece, partnerMarkIds } from '../lib/partner-kit-state.ts';
 import { applyPickerCardCompatibility, loadMarkUseChecker, showPickerCardError, type MarkUseChecker } from './picker-mark-use.ts';
+import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
 export { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload };
 
 type TabId = 'library' | 'uploads' | 'sessions' | 'projects' | 'tools' | 'templates';
@@ -2673,7 +2673,9 @@ async function sanitizeSvgFile(file: Blob): Promise<{ blob: Blob; width?: number
     // drops content from some real SVGs - measured: it blanked a clip-path-heavy colour
     // atlas - so the DOM+XMLSerializer round-trip under the default HTML parser is the
     // combination that renders every file.)
-    const dom = DOMPurify.sanitize(text, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM: true }) as unknown as ParentNode;
+    // A same-document <use> becomes a copy of its target first (bridge/svg-use-inline.ts):
+    // the sanitiser removes every <use>, so each repeat of a shape used to vanish.
+    const dom = DOMPurify.sanitize(inlineLocalUse(text).markup, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM: true }) as unknown as ParentNode;
     const svgEl = dom.querySelector('svg');
     const clean = svgEl ? new XMLSerializer().serializeToString(svgEl) : '';
     // DOMPurify can strip a document that isn't a real SVG down to nothing; storing that
