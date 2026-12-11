@@ -64,6 +64,19 @@ export function svgMarkupAnimated(markup: string): boolean {
   return SMIL_RE.test(markup) || KEYFRAMES_RE.test(markup) || CSS_ANIM_RE.test(markup);
 }
 
+/**
+ * What an uploaded SVG's record says about motion: the `animated` tag when the
+ * stored markup moves, nothing when it is still. A catalog SVG states this with
+ * the same tag, and Design reads the tag to mount the file live, where its motion
+ * can be scrubbed and exported frame by frame; without the tag the box is an
+ * `<img>`. Reads the bytes that are stored, so motion the sanitiser removed
+ * does not count.
+ */
+export async function svgMotionMeta(blob: Blob): Promise<{ tags?: string[] }> {
+  const markup = await blob.text().catch(() => '');
+  return svgMarkupAnimated(markup) ? { tags: ['animated'] } : {};
+}
+
 // One SMIL animation element's opening tag, and the two attributes the loop reads.
 const SMIL_TAG_RE = /<(?:animate|animateTransform|animateMotion|animateColor|set)\b[^>]*>/gi;
 const DUR_ATTR_RE = /\bdur\s*=\s*["']([^"']+)["']/i;

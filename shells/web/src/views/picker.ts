@@ -44,8 +44,7 @@ import { isHiddenSlot } from '../lib/batch-slots.ts';
 import { archiveBudgetFor, archiveMemberFile, readArchiveMembers, readUploadArchiveBytes } from '../lib/archive-ingest.ts';
 import DOMPurify from 'dompurify';
 import { videoImportFacts } from '../lib/video-device-check.ts';
-import { buildEmbedUrl, parseThemedAssetId, buildThemedAssetId, restyleIconTheme, sniffAnimatedRaster, sniffVideoContainer, parseTreatedAssetId, buildTreatedAssetId, stripAssetModifiers, extractC2paStore, prepareC2paIngredientFromStore, stripMetadata, midiToZzfxm, bakeAssetRef, decodeBmp, isBmp, decodeIco, isIco, gunzip, packPng, analyzeTextSignals, LEXICON_VERSION, extractFileMetadata } from '@lolly/engine';
-import type { RondoSourceV1 } from '@lolly/engine';
+import { buildEmbedUrl, parseThemedAssetId, buildThemedAssetId, restyleIconTheme, sniffAnimatedRaster, sniffVideoContainer, parseTreatedAssetId, buildTreatedAssetId, stripAssetModifiers, extractC2paStore, prepareC2paIngredientFromStore, stripMetadata, midiToZzfxm, bakeAssetRef, decodeBmp, isBmp, decodeIco, isIco, gunzip, packPng, analyzeTextSignals, LEXICON_VERSION, extractFileMetadata, type RondoSourceV1 } from '@lolly/engine';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
 // Format + embeddability rules - pure and unit-tested in ./picker-formats.test.ts.
 import {
@@ -57,7 +56,7 @@ import { getTool } from '../bridge/tool-loader.ts';
 import { wireTabs } from '../lib/tabs.ts';
 import { downscaleRaster, computeResize, MAX_LONGEST_EDGE, readVideoDimensions, readDimensions } from '../bridge/image-resize.ts';
 import { depthHint } from '../lib/image-sample.ts';
-import { createFolderStore } from '../folders.ts';
+import { createFolderStore, type Folder, type FolderHost } from '../folders.ts';
 import { announce } from '../a11y.ts';
 import { choiceDialog } from '../components/confirm-dialog.ts';
 import { openWebcamCapture } from './picker-webcam.ts';
@@ -71,11 +70,10 @@ import { mountTextThumbs } from '../lib/text-thumbs.ts';
 import { loadAudioCovers, resolveAudioLook, type AudioCover } from '../lib/audio-covers.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { cachedPeaks, derivePeaks, memoPeaks, MAX_CONCURRENT_DERIVES } from '../lib/audio-peaks.ts';
-import { libCategory, loadAssetCategories, categoryLabel } from '../lib/asset-category.ts';
+import { libCategory, loadAssetCategories, categoryLabel, type LibGroup } from '../lib/asset-category.ts';
 import { providerCategory } from './assets-provider.ts';
 import { pickerLibraryGroups, pickerCategoryButtons, PickerLibrarySearch, pickerSectionHtml, pickerThemeStripHtml, PICKER_PAGE_SIZE } from './picker-library.ts';
 import { createLazyGrid } from '../lib/lazy-grid.ts';
-import type { LibGroup } from '../lib/asset-category.ts';
 import { icon } from '../lib/icons.ts';
 import { createUrlEntry } from '../lib/add-via-url-entry.ts';
 import { isRondoShareUrl, isRondoUrl } from '../lib/media-source.ts';
@@ -101,7 +99,6 @@ import type { InputValue } from '../../../../engine/src/inputs.ts';
 import type { IconTheme } from '../../../../engine/src/icon-theme.ts';
 import type { PhotoTreatment } from '../../../../engine/src/photo-treatment.ts';
 import { createPhotoTreatmentLoader, photoTreatmentStripHtml, previewPhotoTreatment, installPhotoTreatmentFilters } from '../components/photo-treatment-strip.ts';
-import type { Folder, FolderHost } from '../folders.ts';
 import type { WebStateAPI } from '../bridge/state.ts';
 import type { VideoJobHost } from '../lib/video-jobs.ts';
 
@@ -109,6 +106,8 @@ import { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload } from '../lib/upload-types.ts
 import { tryStoreModelUpload, tryStoreRadianceUpload } from '../lib/model-upload.ts';
 import { currentPiece, partnerMarkIds } from '../lib/partner-kit-state.ts';
 import { applyPickerCardCompatibility, loadMarkUseChecker, showPickerCardError, type MarkUseChecker } from './picker-mark-use.ts';
+import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
+import { svgMotionMeta } from '../lib/anim-detect.ts';
 export { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload };
 
 type TabId = 'library' | 'uploads' | 'sessions' | 'projects' | 'tools' | 'templates';
@@ -2673,7 +2672,9 @@ async function sanitizeSvgFile(file: Blob): Promise<{ blob: Blob; width?: number
     // drops content from some real SVGs - measured: it blanked a clip-path-heavy colour
     // atlas - so the DOM+XMLSerializer round-trip under the default HTML parser is the
     // combination that renders every file.)
-    const dom = DOMPurify.sanitize(text, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM: true }) as unknown as ParentNode;
+    // A same-document <use> becomes a copy of its target first (bridge/svg-use-inline.ts):
+    // the sanitiser removes every <use>, so each repeat of a shape used to vanish.
+    const dom = DOMPurify.sanitize(inlineLocalUse(text).markup, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM: true }) as unknown as ParentNode;
     const svgEl = dom.querySelector('svg');
     const clean = svgEl ? new XMLSerializer().serializeToString(svgEl) : '';
     // DOMPurify can strip a document that isn't a real SVG down to nothing; storing that
@@ -3494,6 +3495,8 @@ export async function storeUserUpload(
       ...lottieMeta,
       ...(jxlInfo ? { jxl: jxlInfo, displayDepth: 8, displayColorSpace: 'srgb' } : {}),
       ...(animated ? { animated: true } : {}),
+      // An SVG that moves says so, as a catalog one does, so Design mounts it live.
+      ...(isVector ? await svgMotionMeta(blob) : {}),
       ...(isAudio || isMidi || isModule ? { tags: ['audio', 'neurospicy'] } : {}),
       ...(isRondo ? { tags: ['audio', 'neurospicy', 'rondocode'] } : {}),
       // Playback length - video (probed, incl. the MediaRecorder-webm force-seek
