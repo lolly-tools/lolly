@@ -27,10 +27,11 @@
     to { translate: 0 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    html:not([data-a11y-motion="reduce"]) .dr-input-moving {
+    .dr-input-moving {
       animation: dr-input-settle var(--ui-motion-navigation) var(--ui-motion-spring-gentle);
     }
   }
+  html[data-a11y-motion="reduce"] .dr-input-moving { animation: none; }
   .dr-input > summary { display: flex; gap: var(--sp-2); align-items: center; cursor: pointer; list-style: none; padding-block: var(--sp-2); border-radius: var(--radius-md); }
   .dr-input > summary::after { content: none; }
   .dr-input > summary:hover, .dr-input.is-reorder-target > summary { background: var(--ui-color-surface-muted); }

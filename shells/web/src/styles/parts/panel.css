@@ -213,9 +213,6 @@ input.lp-head-name:focus {
   color: var(--ui-color-text-muted);
 }
 
-/*hot fix because the export dock still responds to the is floating class when docked so we have to remove the window chrome */
-.edge-dock-slot .export-popup{box-shadow:none !important}
-
 .lp-band-label::after {
   content: '';
   flex: 1 1 auto;

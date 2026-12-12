@@ -382,7 +382,6 @@
 .tool-masonry[data-browse-layout="list"] .gtile-status { display: none; }
 .tool-masonry[data-browse-layout="list"] .gtile .tile-check {
   position: relative;
-  order: 1;
   flex: none;
   inset: auto;
   margin-inline: var(--sp-2);
@@ -390,9 +389,7 @@
 @media (pointer: coarse) {
   .tool-masonry[data-browse-layout="list"] .gtile .tile-check {
     margin-inline: max(0px, calc((var(--ui-size-target) - var(--object-check-size)) / 2));
-  }
-  .tool-masonry[data-browse-layout="list"] .gtile .tile-check::after {
-    inset: calc((100% - var(--ui-size-target)) / 2);
+    --object-check-target: var(--ui-size-target);
   }
 }
 /* On a phone a row is the thumbnail, the name, the chip and "+ New"; Continue, where

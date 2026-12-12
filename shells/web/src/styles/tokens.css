@@ -255,6 +255,7 @@
   /* Shared entrance cadence across gallery tiles, section reveals and platform views. */
   --enter-dur: 0.32s;
   --enter-ease: cubic-bezier(.22, .61, .36, 1);
+  --ui-motion-card-hover: .16s cubic-bezier(.165, .4, .5, 1);
 }
 /* Dark needs more of the colour for the SAME apparent hint. A 28% wash over a
    near-white rail lands as a pastel; over a near-black one it lands as a dark
@@ -465,7 +466,6 @@
   --ui-type-weight-label: 600;
   --ui-motion-press: var(--dur-instant);
   --ui-motion-feedback: var(--dur-1);
-  --ui-motion-card-hover: .16s cubic-bezier(.165, .4, .5, 1);
   --ui-motion-overlay: var(--dur-2);
   --ui-motion-navigation: var(--dur-3);
   --ui-motion-stage: var(--dur-4);

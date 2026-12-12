@@ -199,7 +199,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   .spotlight-panel,
   .launcher-folder-popover,
   .tmpl-chooser-panel,
-  .export-popup.is-floating,
+  .export-popup.is-floating:not(.is-dock-tab, .edge-dock-slot *),
   dialog.modal[open],
   dialog.tool-meta-dialog[open]
 ) {

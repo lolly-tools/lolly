@@ -122,8 +122,9 @@
    (lib/export-panel-float.ts), so it has nothing to close. */
 .export-popup.is-dock-tab .export-popup-close { display: none; }
 
-/* no window chrome on a docked window*/
-.export-popup.is-dock-tab {box-shadow:none !important; border:none;}
+/* The dock supplies the window edge for its panels. */
+.edge-dock-slot .export-popup, .export-popup.is-dock-tab { box-shadow: none; }
+.export-popup.is-dock-tab { border: none; }
 
 /* Desktop (>640px): the Render button lives bottom-left of the sidebar and the
    export panel expands as a NON-MODAL sticky sheet over the sidebar bottom - no

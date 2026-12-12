@@ -145,7 +145,6 @@ export function viewCardMarkup(v: UtilityView): string {
   const ref = `view-${v.id}`;
   return `
     <article class="gtile gtile--utility gtile--view" data-view-card="${escapeHtml(v.id)}" data-select-ref="${escapeHtml(viewFavKey(v.id))}">
-      ${selectDot(viewFavKey(v.id), v.name)}
       <div class="gtile-body gtile-body--link">
         <div class="gtile-cap">
           <span class="tool-card-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>
@@ -157,6 +156,7 @@ export function viewCardMarkup(v: UtilityView): string {
           </span>
         </div>
       </div>
+      ${selectDot(viewFavKey(v.id), v.name)}
     </article>`;
 }
 
@@ -223,7 +223,6 @@ export function cardMarkup(
       : `<a class="gtile-name" href="${openHref}" data-new-tool="${escapeHtml(tool.id)}"${hasSession ? ` aria-label="${escapeHtml(tRaw('Start a new {name} session', { name: tool.name }))}"` : ''}${describedBy}>${escapeHtml(tool.name)}</a>`;
     return `
       <article class="gtile gtile--utility${unavailable ? ' gtile--unavailable' : ''}${hasSession ? ' gtile--resumable' : ''}" data-tool-id="${escapeHtml(tool.id)}" data-select-ref="${escapeHtml(tool.id)}">
-        ${selectDot(tool.id, tool.name)}
         <div class="gtile-body${unavailable ? '' : ' gtile-body--link'}">
           <div class="gtile-cap">
             ${iconSvg}
@@ -237,6 +236,7 @@ export function cardMarkup(
             ${statusBadge}
           </div>
         </div>
+        ${selectDot(tool.id, tool.name)}
       </article>
     `;
   }
@@ -331,7 +331,6 @@ export function cardMarkup(
 
   return `
     <article class="gtile${unavailable ? ' gtile--unavailable' : ''}${hasImageHero ? ' gtile--has-preview' : ''}${hasSession ? ' gtile--resumable' : ''}" data-tool-id="${escapeHtml(tool.id)}" data-select-ref="${escapeHtml(tool.id)}">
-      ${selectDot(tool.id, tool.name)}
       ${visual}
       <div class="gtile-body${unavailable ? '' : ' gtile-body--link'}">
         <div class="gtile-cap">
@@ -366,6 +365,7 @@ export function cardMarkup(
             : statusBadge}
         </div>
       </div>
+      ${selectDot(tool.id, tool.name)}
     </article>
   `;
 }
