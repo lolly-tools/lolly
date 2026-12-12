@@ -145,3 +145,14 @@ test('the fields several sessions share: same id, same type, same limits, with e
   assert.deepEqual(sharedDesignFields([a]), []);
   assert.deepEqual(sharedDesignFields([]), []);
 });
+
+test('a team document carries its authored fields and the current layer values', async () => {
+  const { teamDocumentInputs } = await import('../views/tool-session-snapshot.ts');
+  const { setDesignToolDraft } = await import('./design-tool-draft.ts');
+  const values = notice();
+  const runtime = { getModel: () => [{ id: 'boxes', value: values.boxes }] } as unknown as Parameters<typeof teamDocumentInputs>[0];
+  assert.equal(teamDocumentInputs(runtime).__designTool, undefined);
+  setDesignToolDraft(runtime, values.__designTool as DesignToolDraftV1);
+  const inputs = teamDocumentInputs(runtime);
+  assert.deepEqual(designSessionFields(inputs), designSessionFields(values));
+});

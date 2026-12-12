@@ -19,7 +19,7 @@ import { urlProfileValue } from '../../lib/press-profile-embed.ts';
 import { openShareDialog } from '../../components/share-dialog.ts';
 import type { ShareDialogLolly } from '../../components/share-dialog.ts';
 import type { ShareDocument } from '../../lib/share-sections.ts';
-import { sessionInputValues } from '../tool-session-snapshot.ts';
+import { teamDocumentInputs } from '../tool-session-snapshot.ts';
 import { AUTO_PACK_MIN, encodeModelParam, tokenSelectionParam } from '../../lib/url-budget.ts';
 import type { ShareFidelity } from '../../lib/url-budget.ts';
 import type { ToolManifest, ToolRenderSpec } from '../../../../../engine/src/loader.js';
@@ -872,7 +872,7 @@ export function readToolDocument(runtime: Runtime, exportScope: HTMLElement | nu
   const emoji = toolEmojiParams();
   const agentInvitation = agentInvitationHost(runtime);
   const agentGuidance = agentGuidanceHost(runtime);
-  return { inputs: sessionInputValues(runtime), toolVersion: manifest.version, ...(agentInvitation ? { agentInvitation } : {}), ...(agentGuidance ? { agentGuidance } : {}), ...(label ? { label } : {}), ...(emoji ? { emoji: { ...emoji } } : {}) };
+  return { inputs: teamDocumentInputs(runtime), toolVersion: manifest.version, ...(agentInvitation ? { agentInvitation } : {}), ...(agentGuidance ? { agentGuidance } : {}), ...(label ? { label } : {}), ...(emoji ? { emoji: { ...emoji } } : {}) };
 }
 
 export function shareDialogOptions(
