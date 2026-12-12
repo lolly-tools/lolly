@@ -51,7 +51,7 @@ import { behindSplitTab, onDockTabChange, revealSplitTab } from '../lib/edge-doc
 import { t } from '../i18n.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
 import { icon, type IconName } from '../lib/icons.ts';
-import { isAssetsShelfOpen, onAssetsShelfChange, toggleAssetsShelf } from '../components/assets-shelf.ts';
+import { isAssetsShelfOpen, toggleAssetsShelf } from '../components/assets-shelf.ts';
 import { attachShareMeter } from '../lib/url-budget-gauge.ts';
 import type { NarrationActions } from './design-ports.ts';
 import { mountRollingDigits } from '../components/rolling-digits.ts';
@@ -61,7 +61,10 @@ import { mountRollingDigits } from '../components/rolling-digits.ts';
  * that is what makes the bar mountable (and testable) on a bare jsdom stage.
  */
 export interface DesignTopbarOpts {
-  unsaved?(): boolean;
+  toolName: string;
+  variants?(anchor: HTMLButtonElement): void;
+  bulk?(): void;
+  templates?(): (() => void) | undefined;
   /** The positioned `.tool-stage` the bar docks into (it appends itself). */
   stageEl: HTMLElement;
   /** The canvas the `canvas-resize` event is aimed at (tool.ts's fitCanvas listens). */
@@ -78,13 +81,6 @@ export interface DesignTopbarOpts {
     register(sync: (canUndo: boolean, canRedo: boolean) => void): void;
   };
   revisions?: { open(): void };
-  /** The document name: the export filename and the saved-session title. */
-  name: {
-    get(): string;
-    set(v: string): void;
-    /** The auto-filename shown when the field is empty. */
-    placeholder(): string;
-  };
   /** The job this otherwise general canvas is helping finish. It changes shell
    * guidance/defaults only; choosing one never rewrites document content. */
   intent?: {
@@ -137,7 +133,7 @@ export interface DesignTopbarOpts {
     zoomDocked(): boolean;
     subscribe(cb: () => void): () => void;
   };
-  share(): void;
+  share?: Pick<import('./export-share.ts').SharePanelHandle, 'isOpen' | 'toggle' | 'subscribe'>;
   /** Open the presenter. `at` is a frame id to start on; `speaker` opens speaker view. */
   present(o?: { at?: string; speaker?: boolean; production?: boolean }): void;
   /** Open the export sheet (today's render popup), on `format` when one is named. */
@@ -288,36 +284,23 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   fileBtn.addEventListener('click', () => { closeMenu(); opts.onFileMenu(fileBtn); });
   root.appendChild(fileBtn);
 
-  const nameInput = doc.createElement('input');
-  nameInput.type = 'text';
-  nameInput.className = 'dtb-name';
-  nameInput.setAttribute('data-topbar', 'name');
-  nameInput.setAttribute('aria-label', t('Document name'));
-  nameInput.spellcheck = false;
-  root.appendChild(nameInput);
-  const saveStatus = doc.createElement('span');
-  saveStatus.className = 'dtb-save-status';
-  saveStatus.setAttribute('role', 'status');
-  root.appendChild(saveStatus);
-  const syncSaveStatus = (): void => {
-    const dirty = !!opts.unsaved?.();
-    saveStatus.dataset.dirty = String(dirty);
-    saveStatus.title = dirty ? t('Unsaved changes') : t('No unsaved changes');
-    saveStatus.textContent = saveStatus.title;
-  };
-  syncSaveStatus();
-  opts.canvasEl.addEventListener('lolly-session-status', syncSaveStatus);
-  /**
-   * The full name on hover once the field has cut it short (plans/184 section 6, S8):
-   * "Design-lo…" at 860px had no way to be read whole. A native title, because an
-   * <input> is a replaced element and draws no ::after bubble. Re-read on every sync
-   * and every measure, since the density steps change the field's width.
-   */
-  function syncNameTip(): void {
-    const clipped = nameInput.value !== '' && nameInput.scrollWidth > nameInput.clientWidth + 1;
-    nameInput.title = clipped ? nameInput.value : t('Rename this design');
-  }
-  syncNameTip();
+  const title = doc.createElement('h2');
+  title.className = 'sidebar-title dtb-tool-title';
+  title.textContent = opts.toolName;
+  title.title = opts.toolName;
+  const actionsBtn = mkBtn('tool-actions', t('More actions for {name}', { name: opts.toolName }), icon('chevronDown'));
+  actionsBtn.setAttribute('aria-haspopup', 'menu');
+  actionsBtn.setAttribute('aria-expanded', 'false');
+  actionsBtn.addEventListener('click', () => {
+    const rows: MenuRow[] = [];
+    if (opts.variants) rows.push({ label: t('Make variants'), glyph: icon('grid'), closeOnSelect: true, run: () => opts.variants!(actionsBtn) });
+    if (opts.bulk) rows.push({ label: t('Bulk from rows'), glyph: icon('table'), closeOnSelect: true, run: opts.bulk });
+    const templates = opts.templates?.();
+    if (templates) rows.push({ label: t('Templates'), glyph: icon('filePlus'), closeOnSelect: true, run: templates });
+    rows.push({ label: t('Assets'), glyph: icon('photos'), checked: isAssetsShelfOpen, closeOnSelect: true, run: toggleAssetsShelf });
+    toggleMenu(actionsBtn, rows, 'start');
+  });
+  root.append(title, actionsBtn);
 
   const intentBtn = opts.intent
     ? mkBtn('intent', t('Design outcome'), intentGlyph(opts.intent.get()), {
@@ -431,19 +414,11 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   searchBtn.setAttribute('data-spotlight-open', '');
   right.appendChild(searchBtn);
 
-  // The assets shelf, beside the canvas. It folds wherever Search folds.
-  const assetsBtn = mkBtn('assets', t('Assets'), icon('photos'), { cls: 'dtb-assets' });
-  assetsBtn.dataset.assetsShelf = '';
-  const syncAssetsBtn = (): void => { assetsBtn.setAttribute('aria-pressed', String(isAssetsShelfOpen())); };
-  const stopAssetsWatch = onAssetsShelfChange(() => { if (root.isConnected) syncAssetsBtn(); else stopAssetsWatch(); });
-  assetsBtn.addEventListener('click', () => { toggleAssetsShelf(); });
-  syncAssetsBtn();
-  right.appendChild(assetsBtn);
-
   const shareBtn = mkBtn('share', t('Share'), icon('share'), { text: t('Share') });
   // The share-link meter fills this button as the link grows (lib/url-budget-gauge.ts).
   attachShareMeter(shareBtn);
-  shareBtn.addEventListener('click', () => opts.share());
+  shareBtn.setAttribute('aria-pressed', 'false');
+  shareBtn.addEventListener('click', () => opts.share?.toggle());
   right.appendChild(shareBtn);
 
   const split = doc.createElement('div');
@@ -728,7 +703,6 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   let lastReserve = priorReserve;
 
   function measure(): void {
-    syncNameTip();
     const next = Math.round(root.offsetHeight || 0) + 'px';
     if (next === lastReserve) return;      // the guard: our own dispatch wakes the stage RO
     lastReserve = next;
@@ -760,15 +734,6 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   opts.canvasEl.addEventListener('canvas-resize', onCanvasResize);
 
   // ── wiring ──────────────────────────────────────────────────────────────────
-  let syncing = false;
-  nameInput.addEventListener('input', () => { if (!syncing) opts.name.set(nameInput.value); });
-  // Enter commits by leaving the field - there is nothing else to submit, and a stray
-  // form submit or a canvas shortcut firing mid-rename would both be wrong.
-  nameInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); }
-    e.stopPropagation();
-  });
-
   // Dead until the shell says otherwise: a fresh mount has no history, and tool.ts's
   // register() calls straight back with the real pair, so this is only ever the state
   // between construction and that call.
@@ -810,6 +775,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     const timelineVisibilityChanged = timelineBtn.hidden !== hideTimeline;
     timelineBtn.hidden = hideTimeline;
     timelineBtn.setAttribute('aria-pressed', opts.timeline.isOpen() ? 'true' : 'false');
+    shareBtn.setAttribute('aria-pressed', String(opts.share?.isOpen() ?? false));
     navBtn.setAttribute('aria-pressed', navigator.isOpen() ? 'true' : 'false');
     inspBtn?.setAttribute('aria-pressed', inspector?.isOpen() ? 'true' : 'false');
     if (timelineVisibilityChanged) syncDensity();
@@ -850,6 +816,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const unsubDock = opts.dock?.subscribe(() => { syncDock(); syncToggles(); }) ?? null;
   // A click on the control pane's tab strip changes which panel is on screen.
   const unsubTab = onDockTabChange(syncToggles);
+  const unsubShare = opts.share?.subscribe(syncToggles);
 
   // ── density: the bar folds by its OWN width, never by the viewport ─────────────
   // The sidebars and the right dock steal width from the bar, so a viewport media
@@ -869,7 +836,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     const r = root.getBoundingClientRect();
     const b = right.getBoundingClientRect();
     if (!r.width) return true;   // detached or unpainted (jsdom): stay at full
-    return b.right <= r.right - 8 && b.left >= r.left + 8 && (nameInput.getBoundingClientRect().width === 0 || nameInput.getBoundingClientRect().width >= 90);
+    return b.right <= r.right - 8 && b.left >= r.left + 8;
   }
   function applyDensity(d: Density): void {
     if (density === d) return;
@@ -879,8 +846,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     centre.hidden = folded;
     moreBtn.hidden = !folded;
     searchBtn.hidden = d === 'min' || d === 'phone';
-    assetsBtn.hidden = d === 'min' || d === 'phone';
-    shareBtn.hidden = d === 'min' || d === 'phone';
+    shareBtn.hidden = !opts.share || d === 'min' || d === 'phone';
     presentMenuBtn.hidden = d === 'min' || d === 'phone';
     compactUndo.hidden = d !== 'phone';
     compactRedo.hidden = d !== 'phone';
@@ -903,7 +869,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
       { label: t('Redo'), glyph: GLYPH.redo, disabled: redoBtn.disabled, run: () => opts.history.redo() },
     ];
     if (density === 'min') {
-      rows.unshift({ label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() }, { label: t('Assets'), glyph: icon('photos'), closeOnSelect: true, run: () => assetsBtn.click() });
+      rows.unshift({ label: t('Search'), glyph: icon('search'), run: () => searchBtn.click() });
       if (opts.onSave) rows.unshift({ label: t('Save to Projects'), glyph: icon('folder'), closeOnSelect: true, run: () => opts.onSave?.() });
     }
     if (density === 'phone') {
@@ -933,26 +899,13 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     rows.push({ label: t('Navigator'), glyph: icon('dock'), checked: () => navigator.isOpen(), run: () => navigator.toggle() });
     if (inspector) rows.push({ label: t('Inspector'), glyph: icon('sliders'), checked: () => inspector.isOpen(), closeOnSelect: true, run: () => inspector.toggle() });
     if (density === 'min' || density === 'phone') {
-      rows.push({ label: t('Share'), glyph: icon('share'), run: () => opts.share() });
+      if (opts.share) rows.push({ label: t('Share'), glyph: icon('share'), checked: opts.share.isOpen, closeOnSelect: true, run: opts.share.toggle });
       rows.push(...presentRows());
     }
     return rows;
   }
 
   function sync(): void {
-    syncSaveStatus();
-    syncing = true;
-    // Guarded, because sync() now also runs while the user is TYPING in this field: the
-    // host echoes the export sheet's filename input back here on every `input` event so
-    // a rename made over there cannot go stale, and that echo arrives mid-word. Writing
-    // an identical value is not free in every engine (it can collapse the selection), so
-    // an unchanged name is left completely alone.
-    const nextName = opts.name.get();
-    if (nameInput.value !== nextName) nameInput.value = nextName;
-    syncNameTip();
-    // The auto-filename when there is one, and a word rather than an empty grey box
-    // when there is not - a nameless document still has to look like a document.
-    nameInput.placeholder = opts.name.placeholder() || t('Untitled');
     if (intentBtn && opts.intent) {
       const label = opts.intent.options.find(o => o.value === opts.intent!.get())?.label ?? t('Design');
       const span = intentBtn.querySelector<HTMLElement>('.dtb-label');
@@ -966,7 +919,6 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     presentBtn.setAttribute('data-tip', nextPresentLabel);
     const presentText = presentBtn.querySelector<HTMLElement>('.dtb-label');
     if (presentText) presentText.textContent = nextPresentLabel;
-    syncing = false;
     setZoomLabel(opts.zoom.actual());
     syncToggles();
     syncDock();
@@ -982,15 +934,14 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     sync,
     focusInspectorToggle,
     destroy() {
-      opts.canvasEl.removeEventListener('lolly-session-status', syncSaveStatus);
       doc.removeEventListener('keydown', onPanelKey);
-      stopAssetsWatch();
       closeMenu();
       doc.removeEventListener('pointerdown', onDocPointer, true);
       root.removeEventListener('keydown', onRootKey);
       opts.canvasEl.removeEventListener('canvas-resize', onCanvasResize);
       ro?.disconnect();
       try { unsubZoom(); } catch { /* a fake port may not return one */ }
+      unsubShare?.();
       try { unsubDock?.(); } catch { /* same */ }
       unsubTab();
       if (lastReserve !== priorReserve) {

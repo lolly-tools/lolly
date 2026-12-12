@@ -36,7 +36,7 @@
   font: inherit;
   font-size: var(--ui-type-body);
   cursor: pointer;
-  box-shadow: var(--ui-effect-bevel), var(--ui-elevation-control);
+  box-shadow: var(--ui-effect-liquid-glass);
   transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback), color var(--ui-motion-feedback);
   white-space: nowrap;
 }
@@ -260,7 +260,7 @@
   background: var(--ui-liquid-glass-bg);
   box-shadow: var(--ui-effect-liquid-glass);
   text-shadow: 0 1px hsl(var(--secondary) / .5);
-  border-width: .5px;
+  border-width: 0;
   color: inherit;   /* the parent's colour, not .btn's or the browser's button or link colour */
   transition: background var(--ui-motion-feedback), box-shadow var(--ui-motion-feedback);
 }

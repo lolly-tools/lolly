@@ -38,7 +38,8 @@ import { createThemeToggle } from '../../components/theme-toggle.ts';
 import { createSoundToggle } from '../../components/sound-toggle.ts';
 import { createProfileControl } from '../../components/profile-menu.ts';
 import { createSearchFab } from '../../components/search-bar.ts';
-import { createAssetsShelfButton } from '../../components/assets-shelf.ts';
+import { toggleAssetsShelf } from '../../components/assets-shelf.ts';
+import { mountBodyPopover } from '../../components/body-popover.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
 import { mountScopedStyle, removeStyleWithMarkup } from '../../lib/scope-css.ts';
 import { holdUntilGone, releaseLeavingMarkup } from '../../lib/markup-leave.ts';
@@ -418,23 +419,14 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
               <span class="sidebar-title-wrap">
                 <span class="sidebar-title" title="${escapeText(tview.tool.manifest.name)}">${escapeText(tview.tool.manifest.name)}</span>
                 ${guideButtonHtml('tool-guide-btn', { hidden: !hasGuide(tview.tool.manifest) })}
-                ${canSaveSession ? `<button type="button" class="multi-edit-btn" id="multi-edit-btn" data-tip="${escapeText(t('Make variants'))}" aria-label="${escapeText(t('Make variants'))}" aria-haspopup="menu" aria-expanded="false">${icon('grid', { className: 'multi-edit-icon' })}</button>` : ''}
-                ${
-                  /* "Templates" - the sidebar layout's door back to the chooser mid-session
-                      (plans/226 D11; the editor layout has the Lolly menu's row instead).
-                      Rendered hidden unless this tool SHIPS templates, and revealed by
-                      session.ts when the person has one of their own - the user list is a
-                      profile read, which the markup pass cannot wait for. */ ''
-                }
-                ${canBulk ? `<button type="button" class="multi-edit-btn" id="bulk-rows-btn" data-tip="${escapeText(t('Bulk from rows'))}" aria-label="${escapeText(t('Bulk from rows'))}">${icon('table', { className: 'multi-edit-icon' })}</button>` : ''}
-                <button type="button" class="multi-edit-btn" id="templates-btn" data-tip="${escapeText(t('Templates'))}" aria-label="${escapeText(t('Templates'))}"${tview.hasTemplates ? '' : ' hidden'}>${icon('filePlus', { className: 'multi-edit-icon' })}</button>
-                ${
-                  /* "Bulk from rows" - the same icon-only header control as Make variants
-                      next to it, so it needs no styling of its own. */ ''
-                }
-
-                ${/* "Bulk from files" (plans/147 M2) - loop this transform tool over N picked files into one zip. */ ''}
-                ${bulkFilesId ? `<button type="button" class="multi-edit-btn" id="bulk-files-btn" data-tip="${escapeText(t('Bulk from files'))}" aria-label="${escapeText(t('Bulk from files'))}">${icon('layersStack', { className: 'multi-edit-icon' })}</button>` : ''}
+                <button type="button" class="multi-edit-btn" id="tool-menu-trigger" data-tip="${escapeText(t('More actions'))}" aria-label="${escapeText(t('More actions for {name}', { name: tview.tool.manifest.name }))}" aria-haspopup="menu" aria-expanded="false">${icon('chevronDown')}</button>
+                <span id="sidebar-tool-commands" hidden>
+                  ${canSaveSession ? `<button type="button" role="menuitem" class="folder-menu-item" id="multi-edit-btn" aria-haspopup="menu">${icon('grid')}${t('Make variants')}</button>` : ''}
+                  ${canBulk ? `<button type="button" role="menuitem" class="folder-menu-item" id="bulk-rows-btn">${icon('table')}${t('Bulk from rows')}</button>` : ''}
+                  <button type="button" role="menuitem" class="folder-menu-item" id="templates-btn"${tview.hasTemplates ? '' : ' hidden'}>${icon('filePlus')}${t('Templates')}</button>
+                  ${bulkFilesId ? `<button type="button" role="menuitem" class="folder-menu-item" id="bulk-files-btn" data-tip="${escapeText(t('Bulk from files'))}">${icon('layersStack')}${t('Bulk from files')}</button>` : ''}
+                  ${runtime.getModel().some(input => input.control === 'asset-picker') ? `<button type="button" role="menuitem" class="folder-menu-item" data-tool-assets>${icon('photos')}${t('Assets')}</button>` : ''}
+                </span>
                 <button type="button" class="fullscreen-toggle" id="fullscreen-toggle" aria-controls="tool-sidebar" aria-expanded="${sidebarOpen}" ${sidebarOpen ? 'open' : ''} data-tip-align="end" data-tip="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}" aria-label="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}">${icon('panelLeft', { className: 'fullscreen-toggle-collapse' })}${icon('arrowRight', { className: 'fullscreen-toggle-expand' })}</button>
               </span>
             </div>
@@ -742,11 +734,29 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     if (!backRow.querySelector('[data-spotlight-open]')) {
       backRow.appendChild(createSearchFab({ className: 'history-btn tool-search-btn' }));
     }
-    // The assets shelf, for a tool with a slot the shelf can fill. Lolly Design has its
-    // own button in its top bar.
-    if (!backRow.querySelector('[data-assets-shelf]') && tview.runtime.getModel().some(input => input.control === 'asset-picker')) {
-      backRow.appendChild(createAssetsShelfButton({ className: 'history-btn tool-assets-btn' }));
-    }
+
+  }
+
+  const trigger = viewEl.querySelector<HTMLButtonElement>('#tool-menu-trigger');
+  const commands = viewEl.querySelector<HTMLElement>('#sidebar-tool-commands');
+  if (trigger && commands) {
+    const buttons = [...commands.querySelectorAll<HTMLButtonElement>('button')];
+    commands.querySelector('[data-tool-assets]')?.addEventListener('click', toggleAssetsShelf);
+    const menu = mountBodyPopover(trigger, panel => {
+      trigger.setAttribute('aria-expanded', 'true');
+      panel.append(...buttons);
+      panel.addEventListener('click', event => {
+        if ((event.target as Element).closest('button')) menu.close(true);
+      }, true);
+      return buttons.find(button => !button.hidden && !button.disabled);
+    }, {
+      className: 'folder-menu ctx-menu',
+      ariaLabel: t('More actions'),
+      menuNavigation: true,
+      onClose: () => commands.append(...buttons),
+    });
+    trigger.addEventListener('click', () => menu.isOpen() ? menu.close(true) : menu.open());
+    tview.mountLifecycle.add('tool actions menu', () => menu.close());
   }
 
   if (tview.designChrome) {

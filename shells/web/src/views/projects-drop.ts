@@ -6,6 +6,7 @@
  * Projects, and for `.lolly` files, the drop chooser runs as before, because there
  * the person still has a choice to make.
  */
+import type { createFolderStore } from '../folders.ts';
 import { startCardDrag } from '../lib/card-drag-motion.ts';
 import { setProjectsRefresh, wireAssetFolderDrops } from '../lib/projects-tab-drop.ts';
 import type { PickerHost } from './picker.ts';
@@ -14,19 +15,64 @@ import { holdEarlyDrops } from '../lib/drop-early.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
+export type ProjectDropAction = 'duplicate' | 'render' | 'folder' | 'batch';
+
 /** Local project tiles use the same move payload in the grid and list. */
-export function wireProjectDragSources(root: HTMLElement, selected?: ReadonlyMap<string, string>): void {
+export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<string, string>, onAction: (action: ProjectDropAction, ref: string) => void): void {
+  let source: HTMLElement | null = null;
+  let active: HTMLElement | null = null;
+  let label: { node: HTMLElement; text: string } | null = null;
+  function clear(): void {
+    if (label) label.node.textContent = label.text;
+    label = null;
+    active?.classList.remove('is-drop');
+    active = null;
+  }
+  for (const button of root.querySelectorAll<HTMLElement>('[data-create-btn="folder"], [data-create-btn="file"], [data-create-btn="tool"], .projects-batch-btn')) {
+    const action: ProjectDropAction = button.dataset.createBtn === 'file' ? 'duplicate'
+      : button.dataset.createBtn === 'tool' ? 'render' : button.dataset.createBtn === 'folder' ? 'folder' : 'batch';
+    button.addEventListener('dragover', event => {
+      if (!source || source.dataset.kind === 'folder' || !event.dataTransfer) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = action === 'folder' ? 'move' : 'copy';
+      if (active === button) return;
+      clear();
+      active = button;
+      const node = button.querySelector<HTMLElement>(':scope > span');
+      if (node && (action === 'duplicate' || action === 'render')) {
+        label = { node, text: node.textContent ?? '' };
+        node.textContent = action === 'duplicate' ? t('Duplicate') : t('Render');
+      }
+      button.classList.add('is-drop');
+    });
+    button.addEventListener('dragleave', event => {
+      if (active === button && !button.contains(event.relatedTarget as Node | null)) clear();
+    });
+    button.addEventListener('drop', event => {
+      clear();
+      if (!source || source.dataset.kind === 'folder') return;
+      const ref = source.dataset.ref!;
+      if (event.dataTransfer?.getData('text/lolly-' + source.dataset.kind) !== ref) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onAction(action, ref);
+    });
+  }
   for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile:is([data-kind="session"], [data-kind="image"], [data-kind="folder"])')) {
     const kind = tile.dataset.kind!;
     tile.draggable = true;
     tile.addEventListener('dragstart', event => {
       const ref = tile.dataset.ref!;
-      const count = selected?.has(ref) ? [...selected.values()].filter(value => value !== 'template').length : 1;
+      const count = selected.has(ref) ? [...selected.values()].filter(value => value !== 'template').length : 1;
       startCardDrag(event, tile, 'move', { ['text/lolly-' + kind]: ref }, count);
+      source = tile;
+      if (kind !== 'folder' && event.dataTransfer) event.dataTransfer.effectAllowed = 'copyMove';
       tile.classList.add('is-dragging');
       root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
     });
     tile.addEventListener('dragend', () => {
+      source = null;
+      clear();
       tile.classList.remove('is-dragging');
       root.classList.remove('is-dragging-session', 'is-dragging-folder');
     });
@@ -238,4 +284,84 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
     }, { signal });
   }
   return ac;
+}
+
+export function wireProjectFolderTargets(
+  root: HTMLElement, parentId: string | null, uncategorised: string,
+  { store, selected, applySelectionMove }: {
+    store: ReturnType<typeof createFolderStore>;
+    selected: ReadonlyMap<string, string>;
+    applySelectionMove(dest: string | null): Promise<void>;
+  },
+  afterMove: (destination: string | null) => Promise<void>,
+): void {
+  async function moveDragged(dt: DataTransfer, dest: string | null): Promise<boolean> {
+    const folder = dt.getData('text/lolly-folder');
+    const image = dt.getData('text/lolly-image');
+    const ref = folder || image || dt.getData('text/lolly-session');
+    if (!ref) return false;
+    if (selected.size > 1 && selected.has(ref)) await applySelectionMove(dest);
+    else if (folder && folder === dest) return false;
+    else if (folder) await store.moveFolder(folder, dest);
+    else await store.moveItem(ref, dest, image ? 'image' : 'session');
+    return true;
+  }
+  // A folder tile accepts a drop on its open button.
+  const targets: HTMLElement[] = [
+    ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
+    ...[...root.querySelectorAll('.folder-tile--folder')].map(t => t.querySelector<HTMLElement>('[data-open-folder]')).filter(Boolean) as HTMLElement[],
+  ];
+  // Hovering over a folder for 650 ms opens the next level during the drag.
+  let springTimer: ReturnType<typeof setTimeout> | undefined;
+  const armSpring = (dest: string | null): void => {
+    clearTimeout(springTimer);
+    springTimer = setTimeout(() => {
+      window.location.hash = dest ? `#/p/${dest}` : '#/p';
+    }, 650);
+  };
+  const disarmSpring = (): void => clearTimeout(springTimer);
+  root.addEventListener('dragend', disarmSpring);
+  // Breadcrumbs and the back arrow accept drops into an ancestor.
+  for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
+    const dest = crumb.dataset.openFolderNav ?? parentId ?? '';
+    const destId = dest === '' ? null : dest;
+    crumb.addEventListener('dragover', (e) => { if ((e as DragEvent).dataTransfer?.types.includes('Files')) return; e.preventDefault(); crumb.classList.add('is-drop'); armSpring(destId); });
+    crumb.addEventListener('dragleave', () => { crumb.classList.remove('is-drop'); disarmSpring(); });
+    crumb.addEventListener('drop', async (e) => {
+      if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
+      e.preventDefault(); crumb.classList.remove('is-drop'); disarmSpring();
+      const dt = (e as DragEvent).dataTransfer!;
+      if (!await moveDragged(dt, destId)) return;
+      await afterMove(null);
+    });
+  }
+  targets.forEach(target => {
+    const folderRef = (target.dataset.dropFolder || target.dataset.openFolder)!;
+    const hit = target.closest('[data-drop-folder]') || target.closest('.folder-tile');
+    const springDest = (folderRef === uncategorised || folderRef === '__root__') ? null : folderRef;
+    target.addEventListener('dragover', (e) => {
+      if (e.dataTransfer?.types.includes('Files') || hit?.classList.contains('is-dragging')) return;
+      e.preventDefault();
+      (e as DragEvent).dataTransfer!.dropEffect = 'move';
+      if (target.closest('.folder-tile--folder') && !hit?.classList.contains('is-drop')) armSpring(springDest);
+      hit?.classList.add('is-drop');
+    });
+    target.addEventListener('dragleave', e => {
+      if (e.relatedTarget instanceof Node && target.contains(e.relatedTarget)) return;
+      hit?.classList.remove('is-drop');
+      disarmSpring();
+    });
+    target.addEventListener('drop', async (e) => {
+      if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
+      e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
+      const dt = (e as DragEvent).dataTransfer!;
+      if (!await moveDragged(dt, springDest)) return;
+      await afterMove(springDest);
+      announce(t('Moved'));
+    });
+  });
+}
+
+export function settleFolder(viewEl: HTMLElement, folderId: string): void {
+  viewEl.querySelector(`.folder-tile[data-kind="folder"][data-ref="${CSS.escape(folderId)}"]`)?.classList.add('is-just-grouped');
 }

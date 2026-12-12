@@ -363,14 +363,15 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
   --fic-stroke: 10px;
 }
 .featured--coverflow .ftile--icon .ftile-iconfill {
+  container-type: size;
   flex: 0 1 var(--fic-size);
   width: var(--fic-size);
   max-width: 72%;
   min-height: 0;
 }
 .featured--coverflow .ftile--icon .ftile-iconfill svg {
-  width: 100%;
-  height: 100%;
+  width: 100cqmin;
+  height: 100cqmin;
 }
 .featured--coverflow .ftile--icon .ftile-iconname { font-size: calc(clamp(12px, 1.5vh, 15px) * var(--a11y-fs)); }
 
@@ -793,7 +794,31 @@ html[data-a11y-motion="reduce"] .featured--coverflow .featured-go { transition: 
     padding-bottom: .5rem;
     min-height: calc(var(--cf-cover-h) + 1.5rem);
   }
-  .featured--coverflow .ftile--icon { --fic-size: 68px; --fic-stroke: 5px; }
+  .featured--coverflow .ftile { width: var(--cf-cover-w); }
+  .featured .ftile--icon .ftile-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+  }
+  .featured .ftile--icon .ftile-iconfill {
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .featured .ftile--icon .ftile-iconfill svg {
+    width: min(100cqmin, 80px);
+    height: min(100cqmin, 80px);
+  }
+  .featured .ftile--icon .ftile-iconname {
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    text-align: start;
+  }
+  .featured .ftile--icon { --fic-stroke: 4px; }
 }
 
 /* ── Mobile drag handle ──────────────────────────────────────────────────────

@@ -13,6 +13,7 @@ import { checkDesignToolSource, getDesignToolSource, rememberDesignToolSource } 
 import { clearDesignPublication } from '../lib/design-tool-publication.ts';
 import { editJoinedName, editDesignChoice, addApprovedProperty } from './design-rules-options.ts';
 import { designRulesFields, editDesignRule } from './design-rules-fields.ts';
+import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { wireReorderList } from '../components/reorder-list.ts';
 import { mountModal } from '../components/modal.ts';
 import { announce } from '../a11y.ts';
@@ -290,7 +291,24 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
       target.blur(); row?.querySelector<HTMLElement>('summary')?.focus();
     }
   });
-  const move = (from: number, to: number): void => { change(() => { draft!.inputs.splice(to, 0, draft!.inputs.splice(from, 1)[0]!); }); paintList(); };
+  const move = (from: number, to: number): void => {
+    const fieldRows = () => list.querySelectorAll<HTMLElement>('.dr-input[data-field]');
+    const previous = new Map<string, number>();
+    if (!prefersReducedMotion()) {
+      for (const row of fieldRows()) previous.set(row.dataset.field!, row.getBoundingClientRect().top);
+    }
+    change(() => { draft!.inputs.splice(to, 0, draft!.inputs.splice(from, 1)[0]!); });
+    paintList();
+    if (!previous.size) return;
+    const offsets = [...fieldRows()].map(row => ({
+      row, distance: previous.get(row.dataset.field!)! - row.getBoundingClientRect().top,
+    }));
+    for (const { row, distance } of offsets) {
+      if (!distance) continue;
+      row.style.setProperty('--dr-reorder-offset', `${distance}px`);
+      row.classList.add('dr-input-moving');
+    }
+  };
   const disposeReorder = wireReorderList(list, move, message => announce(t(message)));
   list.addEventListener('click', event => {
     const target = (event.target as Element).closest<HTMLElement>('[data-act]');

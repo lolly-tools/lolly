@@ -598,14 +598,14 @@ async function render(
         <footer class="asset-picker-footer">
           <label class="asset-picker-upload">
             <input type="file" class="visually-hidden" accept="${UPLOAD_ACCEPT}" />
-            <span class="asset-picker-upload-label">${t('Upload your own…')}</span>
+            <span class="asset-picker-upload-label">${t('Upload')}</span>
           </label>
-          <button type="button" class="asset-picker-addurl">${icon('link', { size: 14 })} ${t('Add from URL…')}</button>
-          ${canWebcam ? `<button type="button" class="asset-picker-webcam">${cameraGlyph} ${t('Take a photo')}</button>` : ''}
-          ${canScreencap ? `<button type="button" class="asset-picker-screencap">${icon('monitor', { size: 14 })} ${t('Capture screen')}</button>` : ''}
+          <button type="button" class="asset-picker-addurl">${icon('link', { size: 14 })} ${t('URL')}</button>
+          ${canWebcam ? `<button type="button" class="asset-picker-webcam">${cameraGlyph} ${t('Camera')}</button>` : ''}
+          ${canScreencap ? `<button type="button" class="asset-picker-screencap">${icon('monitor', { size: 14 })} ${t('Screencap')}</button>` : ''}
           ${canScriptAudio ? `<button type="button" class="asset-picker-scriptaudio">${icon('mic', { size: 14 })} ${t('Script audio')}</button>` : ''}
           ${canUpscale ? `<button type="button" class="asset-picker-upscale">${icon('aiSpark', { size: 14 })} ${t('Upscale')}</button>` : ''}
-          ${canMatte ? `<button type="button" class="asset-picker-matte">${icon('scissors', { size: 14 })} ${t('Remove background')}</button>` : ''}
+          ${canMatte ? `<button type="button" class="asset-picker-matte">${icon('scissors', { size: 14 })} ${t('Remove BG')}</button>` : ''}
           <span class="asset-picker-footer-error" role="alert" hidden></span>
         </footer>
       ` : ''}

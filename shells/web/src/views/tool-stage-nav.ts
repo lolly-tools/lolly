@@ -1194,10 +1194,8 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   };
   const onKeyUp = (e: KeyboardEvent) => { if (e.code === 'Space') { spaceDown = false; stageEl.classList.remove('is-grabbable'); } };
 
-  // Zoom HUD (−  [NN%]  +  Fit) - created for EVERY pointer type. On touch it's the
-  // primary way to snap to exact zoom levels and Fit (a pinch is imprecise); on
-  // desktop it complements the trackpad/keyboard. The desktop-only wheel, mouse-pan
-  // and keyboard wiring stays gated behind !isTouch further below.
+  // The HUD carries the account button as well as the desktop zoom controls.
+  // Phone layouts hide the zoom picker. The stage handles pinch and pan directly.
   //
   // `opts.hud === false` (the Design editor, whose top bar carries the same verbs) builds
   // NOTHING here: no node on the stage, no adopted profile control, no edge
@@ -1212,7 +1210,6 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   const followSidebar = editorLayout || !!opts?.autoDockHud;
   const hudEl = (opts?.hud === false && !editorLayout) ? null : document.createElement('div');
   if (hudEl) {
-    // Compact Design shows just the zoom picker while the dock is unavailable.
     hudEl.className = editorLayout ? 'stage-nav stage-nav--editor' : 'stage-nav';
     // The canvas-keyboard opt-out, the same statement the Design top bar, the right edge
     // dock and the navigator make. This pill sits OVER the canvas with eight focusable

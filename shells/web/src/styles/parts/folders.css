@@ -154,7 +154,9 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
 .folder-tile .tile-check { top: calc(75cqw - var(--object-check-size) - 6px); }
 .folder-tile--folder .tile-check { top: calc(83px - var(--object-check-size) - 6px); }
 .tile-figure { display: block; width: 100%; }
-.tile-figure .tile-cover { background: transparent; }
+.tile-figure .tile-cover,
+.folder-tile .folder-mosaic,
+.folder-tile .folder-cell { background: transparent; }
 
 /* Per-tile action popover (move / rename / delete) - mountBodyPopover-mounted (see
    components/body-popover.ts). Appended to <body> (projects.ts) and z-indexed ABOVE

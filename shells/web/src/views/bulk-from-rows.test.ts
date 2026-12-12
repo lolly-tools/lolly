@@ -125,8 +125,8 @@ test('every tool layout can reach it: the sidebar header button and the Lolly me
   assert.match(TOOL, /#bulk-rows-btn'\)\?\.addEventListener\('click', (?:tview\.\w+\.)?openBulk\)/,
     'the sidebar button must be wired to openBulk');
   // It reuses the neighbouring control's class, so it needs no stylesheet of its own.
-  assert.match(TOOL, /class="multi-edit-btn" id="bulk-rows-btn"/,
-    'the Bulk button should reuse .multi-edit-btn rather than add a new style');
+  assert.match(TOOL, /class="folder-menu-item" id="bulk-rows-btn"/,
+    'Bulk uses the common menu row');
 
   // Home 2 - the chromeless editors, which have no sidebar header at all. The MENU
   // half is a real behavioural test (free-canvas-rail.test.ts, on the jsdom harness);

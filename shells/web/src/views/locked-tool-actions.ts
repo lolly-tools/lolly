@@ -54,9 +54,9 @@ export function mountLockedActions(view: HTMLElement, actions: HTMLElement, form
       const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn--ghost'; button.textContent = label;
       button.addEventListener('click', () => { menu.close(); run(); }); el.append(button);
     };
-    for (const { node } of moved) if (!node.hidden) action(node.getAttribute('aria-label') || '', () => node.click());
+    for (const { node } of moved) if (!node.hidden) action(node.getAttribute('aria-label') || node.textContent || '', () => node.click());
     action(t('Reset inputs'), reset);
-    for (const node of view.querySelectorAll<HTMLButtonElement>('.history-controls .history-btn[data-history-open]')) if (!node.disabled) action(node.getAttribute('aria-label') || '', () => node.click());
+    for (const node of view.querySelectorAll<HTMLButtonElement>('.history-controls .history-btn[data-history-open]')) if (!node.disabled) action(node.getAttribute('aria-label') || node.textContent || '', () => node.click());
     const home = view.querySelector<HTMLElement>('.sidebar-back'); if (home) action(t('Home'), () => home.click());
     if (view.querySelector('#render-save')) action(t('Save'), () => view.querySelector<HTMLElement>('#render-save')?.click());
     action(t('Export options'), () => view.querySelector<HTMLElement>('#render-fab')?.click());

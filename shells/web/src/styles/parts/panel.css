@@ -199,7 +199,7 @@ input.lp-head-name:focus {
   align-items: center;
   gap: var(--sp-2);
   margin: 0;
-  filter: drop-shadow(0px 2.5px 1px var(--ui-color-surface-canvas));
+  filter: drop-shadow(0px 2.5px 1px color-mix(var(--ui-color-surface-canvas),transparent));
   padding: var(--sp-5) var(--sp-3) var(--sp-2) var(--sp-5);
   font-size: var(--ui-type-band);
   font-weight: var(--ui-type-weight-label);
@@ -212,6 +212,7 @@ input.lp-head-name:focus {
      faded ink; the old border-and-muted mix read about 2:1. */
   color: var(--ui-color-text-muted);
 }
+
 .lp-band-label::after {
   content: '';
   flex: 1 1 auto;

@@ -15,8 +15,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: .3rem;
-    padding: .35rem;
-    border: 1px solid hsl(var(--border));
+    padding: .5rem;
+    border: 0;
     border-radius: calc(var(--radius) * 1.1);
     background: hsl(var(--muted) / .55);
   }
@@ -32,7 +32,7 @@
     text-decoration: none;
   }
   .settings-nav-link:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
-  .settings-nav-link[aria-current="page"] { background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: var(--ui-edge-faint), var(--ui-elevation-control); }
+  .settings-nav-link[aria-current="page"] { background: var(--ui-color-surface-canvas); color: hsl(var(--foreground)); box-shadow: var(--ui-edge-faint), var(--ui-elevation-control), var(--ui-effect-liquid-glass); }
   .settings-nav-link:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 1px; }
   :is(.profile-view, .dashboard-view) > .settings-header {
     /* The side terms keep the heading out from under a status column on that side. */

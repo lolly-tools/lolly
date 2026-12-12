@@ -273,7 +273,6 @@ async function capabilitiesSection(): Promise<string> {
   return collapse({
     id: 'dash-caps',
     title: t('What Lolly can do'),
-    desc: t('Every capability, stated as a fact you can check - formats by name, limits included. Search it, or open a section. Pick any card for its detail.'),
     body: `${search}${groups}${empty}${modal}`,
   });
 }
@@ -409,7 +408,6 @@ export async function mountDashboard(viewEl: HTMLElement, host: HostV1, routePar
                 open: false,
                 iconSlot: true,
                 chipsSlot: true,
-                desc: t('A live snapshot of the browser and machine this session runs on. Read on the fly; nothing is stored or sent anywhere.'),
                 body: `
                   <div class="dash-dev-hero" data-dev-hero>
                     ${Array.from({ length: 6 }, () => `<div class="dash-dev-stat is-skeleton"></div>`).join('')}

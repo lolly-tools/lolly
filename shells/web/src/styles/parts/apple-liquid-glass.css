@@ -23,7 +23,6 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 }
 html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
   .design-topbar .dtb-split,
-  .design-topbar [data-share-meter],
   .design-topbar .dtb-intent
 ) {
   background: var(--ui-liquid-glass-icon-bg);
@@ -136,11 +135,7 @@ html:where([data-apple-glass="1"], [data-native-view-tabs], [data-native-titleba
 }
 html[data-ui-depth="flat"] { --stage-glass-ink: initial; }
 html[data-a11y-contrast="high"] { --stage-glass-ink: initial; }
-.tool-stage :is(.design-topbar .dtb-btn, .stage-nav-btn, .stage-nav-level, .fullscreen-toggle-float)[data-light-backdrop] {
-  color: var(--stage-glass-ink, var(--ui-color-text-default));
-}
-.tool-stage .dtb-name[data-light-backdrop]:not(:focus, :hover),
-.tool-stage .dtb-name[data-light-backdrop]:not(:focus, :hover)::placeholder {
+.tool-stage :is(.design-topbar .dtb-btn, .stage-nav-btn, .stage-nav-level, .fullscreen-toggle-float, .dtb-tool-title)[data-light-backdrop] {
   color: var(--stage-glass-ink, var(--ui-color-text-default));
 }
 
@@ -204,7 +199,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   .spotlight-panel,
   .launcher-folder-popover,
   .tmpl-chooser-panel,
-  .export-popup.is-floating,
+  .export-popup.is-floating:not(.is-dock-tab, .edge-dock-slot *),
   dialog.modal[open],
   dialog.tool-meta-dialog[open]
 ) {

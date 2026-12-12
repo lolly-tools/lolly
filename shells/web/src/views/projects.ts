@@ -94,7 +94,8 @@ import { chooseAddSeed, templateBulkRows, templatePickerSource, templateSessionS
 import type { TemplateActionHost } from '../lib/template-actions.ts';
 import { getSessionSource } from '../lib/session-source.ts';
 import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
-import { projectsDropDoor, wireProjectDragSources } from './projects-drop.ts';
+import type { ProjectAssetHost } from './projects-drop-assets.ts';
+import { projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
 import type { HostV1, Profile, AssetRef } from '@lolly-tools/core/host-v1';
@@ -162,6 +163,17 @@ interface MountProjectsOpts {
    *  hash with the q-less form, which remounts (the signature carries ?q=). */
   params?: string;
 }
+
+// A folder-path breadcrumb chip. When it points at a real folder (or Uncategorised) it's
+// a button that navigates there (reusing the rail's [data-open-folder-nav]); a top-level
+// item is static text.
+function locationChip(targetId: string | null, text: string): string {
+  const inner = `${FOLDER_ICON}<span>${escape(text)}</span>`;
+  return targetId
+    ? `<button type="button" class="projects-result-path" data-open-folder-nav="${escape(targetId)}" title="${escape(tRaw('Open {name}', { name: text }))}">${inner}</button>`
+    : `<span class="projects-result-path projects-result-path--static">${inner}</span>`;
+}
+
 
 // Sentinel folderId for the synthetic "Uncategorised" folder (sessions in no folder).
 // Its twin, TEMPLATES ('__templates__' - the synthetic Templates collection, plans/226
@@ -798,15 +810,6 @@ export async function mountProjects(
       : locationChip(UNCAT, t('Uncategorised'));
     return `<div class="projects-result">${tile}${chip}</div>`;
   }
-  // A folder-path breadcrumb chip. When it points at a real folder (or Uncategorised) it's
-  // a button that navigates there (reusing the rail's [data-open-folder-nav]); a top-level
-  // item is static text.
-  function locationChip(targetId: string | null, text: string): string {
-    const inner = `${FOLDER_ICON}<span>${escape(text)}</span>`;
-    return targetId
-      ? `<button type="button" class="projects-result-path" data-open-folder-nav="${escape(targetId)}" title="${escape(tRaw('Open {name}', { name: text }))}">${inner}</button>`
-      : `<span class="projects-result-path projects-result-path--static">${inner}</span>`;
-  }
 
   const batchButtonHtml = (): string => projectLearningActionsHtml(folderId, folderId && folderId !== UNCAT ? folderId : null);
 
@@ -1158,7 +1161,7 @@ export async function mountProjects(
       selected.clear();
       await reload();
       render();
-      viewEl.querySelector(`.folder-tile[data-kind="folder"][data-ref="${CSS.escape(folderId)}"]`)?.classList.add('is-just-grouped');
+      settleFolder(viewEl, folderId);
     });
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
@@ -1304,74 +1307,35 @@ export async function mountProjects(
   }
 
   // ── drag-and-drop: drag a session OR a sub-folder onto a folder chip / folder tile ──
+
+  function dropProjectOutputs(action: 'duplicate' | 'render'): void {
+    const dest = currentFolderTarget();
+    const items = [...selected];
+    startRenderJob(action === 'duplicate' ? t('Duplicate') : t('Render'), async job => {
+      const { saveProjectOutputs } = await import('./projects-drop-assets.ts');
+      try {
+        await saveProjectOutputs(host as ProjectAssetHost, job, items, action, {
+          dest, store, duplicateSession: duplicateSessionCore, owner: ref => ownerByRef.get(ref)?.id ?? null,
+          onBatchRendered: opts.onBatchRendered,
+        });
+      } finally {
+        if (mounted) { await reload(); if (mounted) render(); }
+      }
+    });
+  }
+
   function wireDrag(root: HTMLElement): void {
-    wireProjectDragSources(root, selected);
-    // Drop targets: the move-rail chips AND folder tiles (the open-button is the hit area).
-    const targets: HTMLElement[] = [
-      ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
-      ...[...root.querySelectorAll('.folder-tile--folder')].map(t => t.querySelector<HTMLElement>('[data-open-folder]')).filter(Boolean) as HTMLElement[],
-    ];
-    // Spring-loaded folders (plans/133 WP-5): hovering a folder target mid-drag
-    // for ~650ms navigates INTO it, so a deep move never needs two trips. The
-    // timer resets when the pointer leaves or the drop lands first.
-    let springTimer: ReturnType<typeof setTimeout> | undefined;
-    const armSpring = (dest: string | null): void => {
-      clearTimeout(springTimer);
-      springTimer = setTimeout(() => {
-        window.location.hash = dest ? `#/p/${dest}` : '#/p';
-      }, 650);
-    };
-    const disarmSpring = (): void => clearTimeout(springTimer);
-    root.addEventListener('dragend', disarmSpring);
-    async function moveDragged(dt: DataTransfer, dest: string | null): Promise<boolean> {
-      const folder = dt.getData('text/lolly-folder');
-      const image = dt.getData('text/lolly-image');
-      const ref = folder || image || dt.getData('text/lolly-session');
-      if (!ref) return false;
-      if (selected.size > 1 && selected.has(ref)) await applySelectionMove(dest);
-      else if (folder && folder === dest) return false;
-      else if (folder) await store.moveFolder(folder, dest);
-      else await store.moveItem(ref, dest, image ? 'image' : 'session');
-      return true;
-    }
-    // Breadcrumb segments + the back arrow are drop-NAV targets too: hovering
-    // springs up the tree; dropping moves to that ancestor.
-    for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
-      const dest = crumb.dataset.openFolderNav ?? (folders.find(f => f.id === folderId)?.parentId ?? null) ?? '';
-      const destId = dest === '' ? null : dest;
-      crumb.addEventListener('dragover', (e) => { if ((e as DragEvent).dataTransfer?.types.includes('Files')) return; e.preventDefault(); crumb.classList.add('is-drop'); armSpring(destId); });
-      crumb.addEventListener('dragleave', () => { crumb.classList.remove('is-drop'); disarmSpring(); });
-      crumb.addEventListener('drop', async (e) => {
-        if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
-        e.preventDefault(); crumb.classList.remove('is-drop'); disarmSpring();
-        const dt = (e as DragEvent).dataTransfer!;
-        if (!await moveDragged(dt, destId)) return;
-        await reload(); render();
-      });
-    }
-    targets.forEach(target => {
-      const folderRef = (target.dataset.dropFolder || target.dataset.openFolder)!;
-      const hit = target.closest('[data-drop-folder]') || target.closest('.folder-tile');
-      const springDest = (folderRef === UNCAT || folderRef === '__root__') ? null : folderRef;
-      target.addEventListener('dragover', (e) => {
-        if (e.dataTransfer?.types.includes('Files') || hit?.classList.contains('is-dragging')) return;
-        e.preventDefault();
-        (e as DragEvent).dataTransfer!.dropEffect = 'move';
-        if (target.closest('.folder-tile--folder') && !hit?.classList.contains('is-drop')) armSpring(springDest);
-        hit?.classList.add('is-drop');
-      });
-      target.addEventListener('dragleave', e => {
-        if (e.relatedTarget instanceof Node && target.contains(e.relatedTarget)) return;
-        hit?.classList.remove('is-drop');
-        disarmSpring();
-      });
-      target.addEventListener('drop', async (e) => {
-        if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
-        e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
-        const dt = (e as DragEvent).dataTransfer!;
-        if (!await moveDragged(dt, springDest)) return;
-        await reload(); render(); announce(t('Moved'));
-      });
+    wireProjectDragSources(root, selected, (action, ref) => {
+      if (!selected.has(ref)) applySelectionRefs(new Set([ref]));
+      if (action === 'duplicate' || action === 'render') dropProjectOutputs(action);
+      else if (action === 'batch') editAsSheet();
+      else void newFolderFromSelection().catch(error => announce(String(error), { assertive: true }));
+    });
+    wireProjectFolderTargets(root, folders.find(f => f.id === folderId)?.parentId ?? null, UNCAT, { store, selected, applySelectionMove }, async dest => {
+      await reload();
+      if (!mounted) return;
+      render();
+      if (dest) settleFolder(viewEl, dest);
     });
   }
 
@@ -2540,9 +2504,11 @@ export async function mountProjects(
   async function newFolderFromSelection(): Promise<void> {
     if (sharedFolder) { shared.createFolder(); return; }
     if (!selected.size) return;
+    const members = { sessions: selectedByKind('session'), images: selectedByKind('image'), folders: topLevelSelectedFolders() };
+    const parent = currentFolderTarget();
     const name = await promptFolderName();
     if (!name || !mounted) return;
-    await groupSelectionInFolder(store, name, (folderId && folderId !== UNCAT) ? folderId : null, { sessions: selectedByKind('session'), images: selectedByKind('image'), folders: topLevelSelectedFolders() });
+    await groupSelectionInFolder(store, name, parent, members);
     dropSelection();
     if (!mounted) return;
     await reload(); render();

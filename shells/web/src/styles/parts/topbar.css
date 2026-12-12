@@ -165,7 +165,7 @@
 
 .profile-menu-theme {
   display: flex; gap: 2px; padding: 3px; margin-bottom: 4px;
-  border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
+  border: 0 solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
 }
 .profile-menu-seg {
   flex: 1; display: flex; align-items: center; justify-content: center;
@@ -186,13 +186,13 @@
    CSS); this only gives it row padding + a divider to match the menu items. */
 .profile-menu-sound {
   padding: 9px 12px; margin-bottom: 4px;
-  border-bottom: 1px solid var(--ui-color-border-default);
+
 }
 
 .profile-menu-sep {
-  height: 1px;
-  margin: 4px 6px;
-  background: var(--ui-color-border-default);
+  height: 1em;
+  margin: 4px 6px -.5em;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, var(--docs-rule-glow), transparent 72%) top / 100% 100% no-repeat;
   flex: none;
 }
 

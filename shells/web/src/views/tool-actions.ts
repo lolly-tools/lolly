@@ -427,6 +427,7 @@ function renderActions(
   // for its `__export_*` markers - the one place they exist outside this panel's DOM.
   ta.automaticHistory = mountHistory(ta);
   return {
+    openVariants: ta.copying.openVariants,
     copy: ta.copying.performCopy,
     preview: ta.copying.preview,
     save: ta.saving.performSave,

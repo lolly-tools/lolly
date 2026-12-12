@@ -9,7 +9,7 @@
    The root header is the root's TOOLBAR too (plans/245): the create buttons lead,
    the spacer holds Batch out on the right, and the row wraps on a narrow screen. */
 .projects-roothead {
-  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-8) 0 var(--sp-3);
   /* The row sits just under the top bar, beside a status column the system may hold on a side. */
   padding-left: var(--safe-left); padding-right: var(--safe-right);
 }
@@ -54,6 +54,7 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .projects-batch-btn {
   font-weight: 500;
 }
+.projects :is(.projects-create-btn, .projects-batch-btn).is-drop { background: var(--ui-color-selection-surface); }
 .projects-batch-btn:hover, .projects-batch-btn:focus-visible {
   border-color: hsl(var(--primary)); background: hsl(var(--primary) / 0.08);
 }
@@ -112,12 +113,13 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   left: 0;
   top: 0;
   border-radius: calc(var(--ui-radius-control) * 1.5);
-  background: var(--ui-liquid-glass-lens);
+  background: color-mix(in lch, var(--ui-color-action-primary), transparent 45%);
   box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
   pointer-events: none;
   opacity: 0;
   z-index: 0;
   transform-origin: 0 50%;
+
 }
 .view-toggle-opt {
   position: relative;
@@ -164,7 +166,13 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .view-toggle[data-pill-ready] .view-toggle-opt.is-active {
   background: transparent;
   box-shadow: none;
+
+  filter:drop-shadow(0px 1.5px 1.2px color-mix(var(--ui-color-surface-muted) , transparent));
+
 }
+
+.view-toggle[data-pill-ready] .view-toggle-opt.is-active[data-contrast-ink="dark"]{filter:none}
+
 /* Each label follows the surface below it when the controls use glass. */
 @media not (prefers-reduced-transparency: reduce) {
   :root {
@@ -183,7 +191,7 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
     --view-tab-light-ink: initial;
   }
   [data-adaptive-glass] {
-    --ui-liquid-glass-bg: linear-gradient(180deg, rgb(255 255 255 / .09), rgb(0 0 0 / .07));
+    --ui-liquid-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.1) 0%, hsl(var(--card) / 0.3) 100%);
     --ui-liquid-glass-lens: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04));
   }
   .gallery-footer:has(.gallery-footer-views[data-adaptive-glass])::before {
@@ -486,9 +494,9 @@ button.projects-result-path:hover { background: var(--ui-color-surface-muted); c
 }
 
 /* "Move to" rail - drop targets in a folder view. */
-.projects-rail { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+.projects-rail { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; margin: 0 0 16px; }
 .projects-chip {
-  padding: 6px 12px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-pill);
+  padding: 6px 12px; border: 1px solid transparent; border-radius: var(--radius-pill);
   background: hsl(var(--card)); color: hsl(var(--foreground)); font-size: calc(12.5px * var(--a11y-fs)); cursor: pointer;
   transition: border-color var(--dur-1), background var(--dur-1), box-shadow var(--dur-1);
 }

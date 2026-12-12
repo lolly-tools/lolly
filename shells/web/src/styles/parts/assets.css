@@ -35,7 +35,7 @@
 .cat-viewopts [hidden] { display: none; }
 .cat-viewopts .cat-typefilter { display: flex; flex-wrap: wrap; gap: var(--sp-2); background: none; padding: 0; }
 .cat-viewopts .cat-typefilter-opt {
-  border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) * 1.5);
+  border: 0 solid transparent; border-radius: calc(var(--radius) * 1.5);
   padding: 6px 11px; font-size: var(--fs-sm); background: hsl(var(--background));
 }
 .cat-viewopts .cat-typefilter-opt.is-on {
@@ -129,8 +129,7 @@
   display: grid; place-items: center; font-size: 3.5rem; line-height: 1; text-transform: none; letter-spacing: 0;
   font-synthesis: none; color: var(--ui-color-text-default);
 }
-/* Letters need a plain ground, not the transparency checkerboard a picture sits on. */
-.catalog .cat-tile-fig:has(> .font-thumb) { background: var(--ui-color-surface-muted); }
+
 .cat-src--lib  { background: hsl(var(--muted) / .8); color: hsl(var(--muted-foreground)); }
 /* The caption's quieter pieces: a tile's format (or file count) and a provider note. */
 .catalog .cat-tile-sub :is(.cat-tile-fmt, .cat-tile-note) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-xs); color: var(--ui-color-text-muted); }
@@ -418,10 +417,7 @@
   gap: .18em; font-size: 30px; line-height: 1;
 }
 .cat-emoji-specimen:empty { display: none; }
-/* A flat figure, not the shared checkerboard (object-tiles.css). The checkerboard
-   says "this picture has transparency", which is a fact about a file; a specimen is
-   five small glyphs, and the pattern behind them only makes them harder to read. */
-.catalog .cat-tile-fig:has(.cat-thumb-emoji) { background: hsl(var(--muted) / .35); }
+
 .cat-emoji-names {
   font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase;
   letter-spacing: .04em; color: hsl(var(--muted-foreground));
@@ -724,7 +720,7 @@
   grid-column: 1 / -1; position: relative; z-index: 5;
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
   min-height: calc(44px * var(--a11y-fs)); padding: var(--sp-3);
-  background: hsl(var(--card)); border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--card)); border-bottom: 0;
 }
 .cat-details-header .cat-details-close { position: static; margin-inline-start: auto; }
 .cat-edit-toolbar { position: relative; color: hsl(var(--foreground)); }
@@ -1101,7 +1097,7 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
 .catalog .cat-tile-menu svg { width: 15px; height: 15px; }
 .catalog .cat-tile:is(:hover, :focus-within) .cat-tile-menu,
 .catalog .cat-tile-menu[aria-expanded="true"] { opacity: 1; }
-.catalog .cat-tile-menu:hover { background: hsl(var(--background)); }
+.catalog .cat-tile-menu:hover { background: hsl(var(--background));  }
 @media (hover: none) {
   .catalog .cat-tile-menu { opacity: 1; }
 }

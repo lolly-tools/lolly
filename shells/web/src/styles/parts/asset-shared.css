@@ -144,6 +144,7 @@
   position: relative;                 /* anchor for the absolutely-filled thumb */
   display: grid; place-items: center; /* centres the stub text when there's no image */
   overflow: hidden;
+  place-content:center;
 }
 
 /* Every asset sits on one soft checkerboard in the app's own scheme (object-tiles.css).
@@ -170,7 +171,13 @@
    and clips like `cover`. inset:0 sizes the thumb to the frame regardless, and the
    inherited `object-fit:contain` letterboxes the picture inside it. (The details modal
    keeps the base rule above - it sizes to the image, not a fixed box.) */
-.cat-tile-fig .cat-thumb { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cat-tile-fig .cat-thumb { position: absolute; inset: 0; width: 100%; height: 100%;
+    place-self: anchor-center;
+    align-items: center;
+    place-content: center;
+    align-content: center;
+    text-align: center;
+}
 /* A looping Lottie preview: the still poster (inline background-image) is the resting frame;
    the on-screen-gated player mounts its <svg> on top (autoplayLottieThumbs). A posterless user
    upload shows a centred ▶ until the player mounts over it. Sizing/position come from the base
@@ -291,12 +298,12 @@
 .cat-panel-foot a, .cat-download { color: hsl(var(--primary-text)); }
 
 /* Font download links under each specimen. */
-.cat-font-downloads { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: 12px; }
+.cat-font-downloads { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: 12px; place-content:center; }
 .cat-download {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: var(--fs-sm); font-weight: 600; text-decoration: none;
-  padding: var(--sp-3) var(--sp-5); border: 1px solid hsl(var(--border)); border-radius: var(--radius);
-  background: hsl(var(--background)); transition: border-color var(--dur-1), background var(--dur-1);
+  padding: var(--sp-3) var(--sp-5); border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--ui-color-surface-raised); transition: border-color var(--dur-1), background var(--dur-1);
 }
 .cat-download:hover { border-color: hsl(var(--primary) / .5); background: hsl(var(--muted) / .5); }
 /* The Swatches section's palette-download links are <button>s (they mint blobs,

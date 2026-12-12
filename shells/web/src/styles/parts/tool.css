@@ -122,6 +122,10 @@
    (lib/export-panel-float.ts), so it has nothing to close. */
 .export-popup.is-dock-tab .export-popup-close { display: none; }
 
+/* The dock supplies the window edge for its panels. */
+.edge-dock-slot .export-popup, .export-popup.is-dock-tab { box-shadow: none; }
+.export-popup.is-dock-tab { border: none; }
+
 /* Desktop (>640px): the Render button lives bottom-left of the sidebar and the
    export panel expands as a NON-MODAL sticky sheet over the sidebar bottom - no
    scrim, so the inputs above stay live. Sized to the (resizable) sidebar width. */
@@ -519,6 +523,7 @@
 .tool-guide-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
 .multi-edit-btn:focus-visible,
 .tool-guide-btn:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+#tool-menu-trigger:not([aria-expanded="true"]):not(:has(+ #sidebar-tool-commands button:not([hidden]))) { display: none; }
 .multi-edit-btn[disabled] { opacity: 0.5; cursor: default; }
 /* Icon-only, like .history-btn above - the glyph carries the whole control. */
 .multi-edit-btn svg,
@@ -627,7 +632,7 @@
        muted right-aligned link that blended into the panel - easy to miss on
        reaching the bottom. Divider + a full-width, legible button (below) make
        it read as a deliberate "start over" footer once you scroll to it. */
-    border-top: 1px solid hsl(var(--border));
+    border-top: none;
     padding-top: 12px;}
 /* Only the reset button is promoted; sibling utilities (grade-video, transcribe)
    stay compact and secondary via the base .clear-inputs-btn rule. Scoped by id so
@@ -2505,6 +2510,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   height: 100%;
   object-fit: contain;
   cursor: pointer;
+  background: repeating-conic-gradient(var(--ui-color-surface-muted) 0% 25%, var(--ui-color-surface-canvas) 0% 50%) 50% / 16px 16px;
 }
 .asset-picker-thumb-inline > svg { width: 100%; height: 100%; display: block; }
 
@@ -4134,6 +4140,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     -webkit-user-select: none;
   }
   .tool-layout.is-sheet-dragging .sidebar-header { cursor: grabbing; }
+  .sidebar[data-reading-inputs] .sidebar-back-row:not(:focus-within) { display: none; }
 
   /* Grip is pinned to the divider line itself (fixed, out of the panel's flow),
      so it's always visible and grabbable no matter how short the panel gets. */

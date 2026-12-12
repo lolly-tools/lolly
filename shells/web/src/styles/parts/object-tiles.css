@@ -1,11 +1,18 @@
 /* Shared object cards for Catalog, Tools, Utilities and Projects.
    The existing class names are the view adapters. Keep appearance and selection
    here; each view owns its layout, preview content and action placement. */
+@property --object-check-light {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 .gtile,
 .folder-tile,
 :where(.catalog) .cat-tile {
   --object-radius: calc(var(--radius) * 1.1);
   --object-shadow: 0 .1rem .4rem #0002;
+  --object-inset: inset 0 0 4em 0.5px color-mix(in oklab, var(--ui-color-surface-muted), transparent);
   --object-shadow-hover: 0 .3rem .9rem #00000026;
   /* Flatten the 30% tint over the card so isolated tool previews blend against
      the same opaque backing as catalog images. */
@@ -15,15 +22,24 @@
   position: relative;
   border: 0;
   border-radius: var(--object-radius);
-  background: var(--ui-color-surface-muted);
+  --object-check-light: color-mix(in oklab, var(--ui-color-surface-muted) 25%, transparent);
+  background: repeating-conic-gradient(
+    var(--object-check-light) 0% 25%,
+    color-mix(in oklab, var(--ui-color-surface-canvas) 10%, transparent) 0% 50%
+  ) center / 16px 16px;
   color: var(--ui-color-text-default);
   overflow: hidden;
-  box-shadow: var(--object-shadow), inset 0 0 5px 0.5px color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
-  transition: box-shadow var(--ui-motion-feedback), opacity var(--ui-motion-feedback);
+  box-shadow: var(--object-shadow), var(--object-inset);
+  transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
+    box-shadow var(--ui-motion-card-hover), opacity var(--ui-motion-feedback);
 }
-.gtile:hover,
-.folder-tile:hover,
-:where(.catalog) .cat-tile:hover { box-shadow: var(--object-shadow-hover); }
+@media (hover: hover) {
+  :is(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop) {
+    --object-check-light: rgb(255 255 255 / 7%);
+    background-color: rgb(255 255 255 / 6%);
+    box-shadow: var(--object-shadow-hover), var(--object-inset);
+  }
+}
 
 .gtile.is-selected,
 .folder-tile.is-selected,
@@ -31,12 +47,6 @@
   box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover);
 }
 
-/* Catalog and template pickers retain a transparency checkerboard. */
-.cat-tile-fig,
-.tile-figure,
-.tpl-cover {
-  background: repeating-conic-gradient(var(--ui-color-surface-muted) 0% 25%, var(--ui-color-surface-canvas) 0% 50%) 50% / 16px 16px;
-}
 .gtile.is-selected .gcar,
 .is-selected .cat-tile-fig,
 .is-selected .tile-figure,
@@ -44,7 +54,7 @@
   background: repeating-conic-gradient(color-mix(in oklab, var(--ui-color-surface-raised) 60%, var(--ui-color-action-primary)) 0% 25%, color-mix(in oklab, var(--ui-color-surface-canvas) 80%, var(--ui-color-action-primary)) 0% 50%) 50% / 16px 16px;
 }
 
-/* Tool covers sit quietly on the card; transparency needs no checkerboard. */
+/* The card supplies one continuous ground beneath the artwork and caption. */
 .gtile-hero,
 .gcar { background: transparent; }
 
@@ -100,6 +110,7 @@
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   opacity: 0;
   transition: opacity var(--ui-motion-feedback), background var(--ui-motion-feedback), color var(--ui-motion-feedback);
+
 }
 :is(.tile-check, .cat-check) svg {
   display: block; width: var(--fs-md); height: var(--fs-md);
@@ -127,6 +138,6 @@
     opacity: 1; pointer-events: auto;
   }
   :is(.tile-check, .cat-check)::after {
-    content: ''; position: absolute; inset: calc((28px - 100%) / -2);
+    content: ''; position: absolute; inset: calc((100% - var(--object-check-target, 28px)) / 2);
   }
 }
