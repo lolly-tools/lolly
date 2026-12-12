@@ -1,6 +1,7 @@
 @layer views {
   /* The shared dock is unlayered and can remount after a viewport change. */
   .design-rules-active .edge-dock { display: none !important; }
+  .tool-view.is-design-rules { --dock-w: 0px; }
   .design-rules-active .design-topbar :is(.dtb-centre, .dtb-right) { visibility: hidden; }
   .dr-toolbar { position: absolute; inset-block-start: var(--sp-4); inset-inline: 50% auto; translate: -50% 0; display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-2); z-index: 55; border-radius: var(--radius-lg); background: var(--ui-color-surface-raised); font-family: var(--font-brand); }
   .dr-toolbar[hidden], .dr-panel[hidden], .dr-preview[hidden] { display: none; }

@@ -526,13 +526,11 @@ test('the profile avatar is created once, and exactly one surface may claim it',
     '…and so does the top bar');
 });
 
-test('the export sheet re-syncs the bar on the way OUT as well as in', () => {
-  assert.match(CODE, /dispatchEvent\(new CustomEvent\('lolly:export-close'\)\)/,
-    'closing the sheet announces itself, the mirror of lolly:export-open');
-  assert.match(CODE, /addEventListener\('lolly:export-close', onExportOpen\)/,
-    'and the bar re-reads the name on it - the sheet can normalise or revert a rename as it closes');
-  assert.match(CODE, /removeEventListener\('lolly:export-close', onExportOpen\)/,
-    '…removed with the view, like its sibling');
+test('the export sheet announces closure and tracks filename changes for recovery', () => {
+  assert.match(CODE, /dispatchEvent\(new CustomEvent\('lolly:export-close'\)\)/);
+  assert.match(CODE, /tview\.session\.markUserDirty\('filename'\)/);
+  assert.match(CODE, /addEventListener\('input', onFilenameInput\)/);
+  assert.match(CODE, /removeEventListener\('input', onFilenameInput\)/);
 });
 
 test('the editor layout hands its Home pill to the top bar, and builds no zoom HUD', () => {
