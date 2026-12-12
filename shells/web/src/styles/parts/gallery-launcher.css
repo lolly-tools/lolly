@@ -227,6 +227,28 @@
   max-width: none;
   max-height: none;
 }
+.browse-drag-marker {
+  position: fixed;
+  z-index: var(--z-top);
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-color-surface-raised);
+  pointer-events: none;
+}
+:is(.browse-drag-marker, .launcher-drag-ghost) > :is(.cat-tile-fig, .folder-cover, .tile-cover) {
+  display: grid;
+  position: relative;
+  inset: auto;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+  overflow: hidden;
+}
 .launcher-drag-count {
   position: absolute; inset-block-start: var(--sp-2); inset-inline-end: var(--sp-2); z-index: 2; pointer-events: none;
   min-inline-size: 1.65em; padding: .12em .42em; border-radius: var(--ui-radius-pill);

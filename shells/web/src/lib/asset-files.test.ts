@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { writeProviderFileDrag } from './asset-file-drag.ts';
 import { assetFiles, selectAssetFile } from './asset-files.ts';
 import { parseFileAssetId, buildFileAssetId, parseThemedAssetId, parseTreatedAssetId, stripAssetModifiers } from '../../../../engine/src/asset-modifiers.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
@@ -56,4 +57,22 @@ test('a provider file selection carries its observed version to the protected by
   const selected = selectAssetFile(observed, files[1]!);
   assert.equal(selected.url, `${files[1]!.url}?v=1`);
   assert.equal(selected.id, buildFileAssetId(group, second));
+});
+
+test('external drags promise the chosen attachment with its filename and keep thumbnails out of the transfer', () => {
+  const base = 'https://workspace.example';
+  const provider = { ...ref, meta: { ...ref.meta, provider: 'brand', thumbUrl: '/small.jpg' } };
+  function payload(asset: AssetRef) {
+    const data = new Map<string, string>();
+    writeProviderFileDrag({ setData: (type, value) => data.set(type, value) }, asset, base);
+    return data;
+  }
+  const wide = payload(provider);
+  assert.equal(wide.get('DownloadURL'), 'image/jpeg:Wide.jpg:' + base + files[0]!.url);
+  const square = payload(selectAssetFile(provider, files[1]!));
+  assert.equal(square.get('text/uri-list'), base + files[1]!.url);
+  assert.equal(square.get('DownloadURL'), 'image/jpeg:Square.jpg:' + base + files[1]!.url);
+  assert.ok(square.get('text/html')?.includes(base + files[1]!.url));
+  assert.equal(payload({ ...provider, format: 'thumb', url: '/small.jpg' }).size, 0);
+  assert.equal(payload({ ...provider, url: '/unresolved.jpg' }).size, 0);
 });
