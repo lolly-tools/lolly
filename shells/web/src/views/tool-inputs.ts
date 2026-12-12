@@ -895,34 +895,6 @@ export function renderInputs(
   };
   syncCollapseAllPills();
 
-  if (focusId) {
-    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"], [data-toggle-id="${CSS.escape(focusId)}"]`);
-    if (restored) {
-      restored.focus({ preventScroll: true });
-      if (selStart != null && restored.setSelectionRange) restored.setSelectionRange(selStart, selEnd!);
-    }
-  }
-
-  if (blockFocusId && !focusFloating) {
-    const restored = el.querySelector<HTMLInputElement>(
-      `[data-field-id="${CSS.escape(blockFocusId)}"]`
-    );
-    if (restored) {
-      restored.focus({ preventScroll: true });
-      if (selStart != null && restored.setSelectionRange) {
-        restored.setSelectionRange(selStart, selEnd!);
-      }
-    }
-  }
-
-  if (vecFocusKey) {
-    const [vid, vfield] = vecFocusKey.split('::');
-    const restored = el.querySelector<HTMLElement>(
-      `.vector-input[data-input-id="${CSS.escape(vid!)}"] .vec-num[data-vec-field="${CSS.escape(vfield!)}"]`
-    );
-    restored?.focus({ preventScroll: true }); // number inputs expose no caret to restore
-  }
-
   const coalescer = resetPanelCoalescer(el);
 
   el.querySelectorAll<HTMLElement>('[data-input-id]').forEach((control) => {
@@ -2516,6 +2488,36 @@ export function renderInputs(
   // the panel. A no-op unless the mounted tool registered a controller
   // (live-controls.ts) - /multi's fanRuntime never does.
   mountSlotExtras(el, runtime, host, toolId);
+
+  // Reparenting a focused text field for its emoji button blurs the field.
+  // Restore focus and the caret once all controls are in their final positions.
+  if (focusId) {
+    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"], [data-toggle-id="${CSS.escape(focusId)}"]`);
+    if (restored) {
+      restored.focus({ preventScroll: true });
+      if (selStart != null && restored.setSelectionRange) restored.setSelectionRange(selStart, selEnd!);
+    }
+  }
+
+  if (blockFocusId && !focusFloating) {
+    const restored = el.querySelector<HTMLInputElement>(
+      `[data-field-id="${CSS.escape(blockFocusId)}"]`
+    );
+    if (restored) {
+      restored.focus({ preventScroll: true });
+      if (selStart != null && restored.setSelectionRange) {
+        restored.setSelectionRange(selStart, selEnd!);
+      }
+    }
+  }
+
+  if (vecFocusKey) {
+    const [vid, vfield] = vecFocusKey.split('::');
+    const restored = el.querySelector<HTMLElement>(
+      `.vector-input[data-input-id="${CSS.escape(vid!)}"] .vec-num[data-vec-field="${CSS.escape(vfield!)}"]`
+    );
+    restored?.focus({ preventScroll: true }); // number inputs expose no caret to restore
+  }
   });
 }
 
