@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { snapshotFromState } from './sessions.ts';
+import { rowsFromSnapshot, snapshotFromState, type SessionRow } from './sessions.ts';
 
 const state = (over: Record<string, unknown> = {}) => ({
   format: 'png', unit: 'px', dpi: 300, zipName: '', collapsed: [], colWidths: {},
@@ -20,4 +20,15 @@ test('a snapshot keeps the chosen size set', () => {
 test('One size writes no size set, so an older snapshot reads the same', () => {
   assert.ok(!('sizeSet' in snapshotFromState(state())));
   assert.ok(!('sizeSet' in snapshotFromState(state({ sizeSet: '' }))));
+});
+
+test('a file awaiting a template survives save and reopen while a spare blank row is omitted', async () => {
+  const blank = (): SessionRow => ({ toolId: '', values: {}, manifest: null });
+  const source = { ...blank(), filename: 'Flight pixel', sourceAssetId: 'user/flight-pixel' };
+  const snapshot = snapshotFromState(state({ rows: [source, blank()] }));
+  const [restored] = await rowsFromSnapshot(JSON.parse(JSON.stringify(snapshot)), { newRow: blank });
+  assert.equal(snapshot.rows.length, 1);
+  assert.equal(restored?.sourceAssetId, source.sourceAssetId);
+  assert.equal(restored?.filename, source.filename);
+  assert.equal(restored?.toolId, '');
 });
