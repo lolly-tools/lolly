@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: MPL-2.0
+import { instanceFetch, instancePath } from '../lib/instance.ts';
+import { tRaw } from '../i18n.ts';
+import { activeTeamSessionOrigin } from './team-session-origin.ts';
+
+interface FieldOption { id: string; label: string }
+interface FieldOptions { rev: number; fields: FieldOption[] }
+
+/** The employee builds the link from the saved team master. Older instances omit this section. */
+export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, copy: (value: string) => Promise<void>): Promise<void> {
+  const path = '/api/v1/sessions/' + encodeURIComponent(sessionId);
+  let options: FieldOptions;
+  try {
+    const res = await instanceFetch(instancePath(path + '/field-options'));
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return;
+    options = await res.json();
+  } catch { return; }
+  if (!options.fields?.length || !Number.isInteger(options.rev) || activeTeamSessionOrigin('design')?.sessionId !== sessionId) return;
+
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = tRaw('Request changes to fields');
+  const form = document.createElement('form');
+  const fields = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = tRaw('Fields from the saved design');
+  fields.append(legend);
+  for (const field of options.fields) {
+    const label = document.createElement('label');
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.name = 'field';
+    toggle.value = field.id;
+    toggle.checked = true;
+    label.append(toggle, ' ', field.label);
+    fields.append(label);
+  }
+  const choice = document.createElement('fieldset');
+  const question = document.createElement('legend');
+  question.textContent = tRaw('How should changes reach you?');
+  choice.append(question);
+  for (const [value, title] of [['review', tRaw('Review before applying')], ['live', tRaw('Apply to the shared document')]] as const) {
+    const label = document.createElement('label');
+    const toggle = document.createElement('input');
+    toggle.type = 'radio'; toggle.name = 'mode'; toggle.value = value; toggle.checked = value === 'review';
+    label.append(toggle, ' ', title); choice.append(label);
+  }
+  const make = document.createElement('button');
+  make.type = 'submit'; make.className = 'btn btn--primary'; make.textContent = tRaw('Create field link');
+  const link = document.createElement('input');
+  link.type = 'text'; link.readOnly = true; link.hidden = true; link.setAttribute('aria-label', tRaw('Field link'));
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  const review = document.createElement('a');
+  review.href = instancePath(path + '/field-responses');
+  review.target = '_blank'; review.rel = 'noopener'; review.textContent = tRaw('Review responses');
+  const reset = (): void => { make.textContent = tRaw('Create field link'); link.hidden = true; link.value = ''; status.textContent = ''; };
+  form.addEventListener('change', reset);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (make.disabled || activeTeamSessionOrigin('design')?.sessionId !== sessionId) return;
+    const data = new FormData(form);
+    const ids = data.getAll('field');
+    if (!ids.length) { status.textContent = tRaw('Choose at least one field.'); return; }
+    if (!link.hidden && link.value) {
+      try { await copy(link.value); status.textContent = tRaw('Link copied.'); }
+      catch { link.focus(); link.select(); }
+      return;
+    }
+    make.disabled = true; fields.disabled = true; choice.disabled = true;
+    try {
+      const res = await instanceFetch(instancePath('/api/v1/links'), {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'guest-edit', fieldRevision: options.rev, target: { toolId: 'design', sessionId, fieldRequest: { ids, mode: data.get('mode') } } }),
+      });
+      if (!res.ok) {
+        status.textContent = res.status === 409 ? tRaw('The design changed. Reopen Share to use its current fields.') : tRaw('The field link could not be created.');
+        return;
+      }
+      const body = await res.json() as { url?: unknown };
+      if (typeof body.url !== 'string') throw new Error();
+      link.value = body.url; link.hidden = false; make.textContent = tRaw('Copy link');
+      try { await copy(body.url); status.textContent = tRaw('Link copied.'); }
+      catch { link.focus(); link.select(); status.textContent = tRaw('Copy this link to send the fields.'); }
+    } catch { status.textContent = tRaw('The field link could not be created.'); }
+    finally { make.disabled = false; fields.disabled = false; choice.disabled = false; }
+  });
+  form.append(fields, choice, make, link, status);
+  details.className = 'team-field-links';
+  details.append(summary, form, review); parent.append(details);
+}

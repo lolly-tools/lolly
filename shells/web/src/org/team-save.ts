@@ -450,6 +450,11 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       actions.append(people);
     }
     body.append(actions, askSlot);
+    if (origin.toolId === 'design' && choice === 'save-changes' && ctx.document?.().inputs.__designTool) {
+      const fields = document.createElement('div');
+      body.append(fields);
+      void import('./team-field-links.ts').then(m => m.addTeamFieldLinks(fields, origin.sessionId, ctx.copy));
+    }
     const w = choice === 'save-changes' && !live ? warning() : null;
     if (w) body.append(w);
     // Read the role again on every render (the kept list bounds this to one request
