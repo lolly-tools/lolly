@@ -268,7 +268,7 @@ export interface OrgConfig {
    *  groups usable for sharing. Absent on an older instance, which then offers only
    *  "Only me" (org/session-source.ts teamProjectOptions). */
   sharing?: {
-    groups?: string[]; projectFiles?: boolean;
+    groups?: string[]; projectFiles?: boolean; fieldRequests?: true;
     /** The sharing limits (lolly plan 299 M1, `policy.sharing`): sharing with everyone
      *  signed in to the instance and its highest role, user-made groups and the
      *  longest end date. Absent on an older instance, which then offers none of them. */

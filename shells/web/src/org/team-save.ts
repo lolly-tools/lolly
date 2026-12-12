@@ -517,7 +517,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
     const result = await busy(btn, tRaw('Saving…'), () =>
       writer.updateSession({ id: origin.sessionId, ...(origin.projectId ? { projectId: origin.projectId } : {}), inputs: doc.inputs, ...(meta ? { meta } : {}), rev }));
     if (result.kind === 'saved') {
-      noteTeamSessionSaved(origin.sessionId, result.rev, label, { generation });
+      noteTeamSessionSaved(origin.sessionId, result.rev, label, { generation, hasDesignRules: !!doc.inputs.__designTool });
       status.ok(tRaw('Saved.'));
       return { message: tRaw('Saved.'), error: false };
     }
@@ -569,7 +569,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       // Their version already matches what is on screen: nothing to open, only the
       // revision to catch up with, so the next save is not refused again.
       if (sameInputs(theirs.inputs, doc.inputs)) {
-        if (theirs.rev !== undefined) noteTeamSessionSaved(origin.sessionId, theirs.rev, teamSessionLabel(theirs), { generation });
+        if (theirs.rev !== undefined) noteTeamSessionSaved(origin.sessionId, theirs.rev, teamSessionLabel(theirs), { generation, hasDesignRules: !!theirs.inputs.__designTool });
         return done(tRaw('Their version matches yours.'));
       }
       // The revision moves with the open itself: the remount takes theirs from the
@@ -589,7 +589,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
         toolId, ...(doc.toolVersion ? { toolVersion: doc.toolVersion } : {}), inputs: doc.inputs, ...(meta ? { meta } : {}),
       });
       if (saved.kind !== 'saved') return fail(teamSaveFailure(saved, liveCollabJoinable(readConfig())));
-      const next = adoptTeamSessionOrigin({ sessionId: saved.id, toolId, projectId, rev: saved.rev, ...(label ? { label } : {}) }, { generation });
+      const next = adoptTeamSessionOrigin({ sessionId: saved.id, toolId, projectId, rev: saved.rev, ...(doc.inputs.__designTool ? { hasDesignRules: true } : {}), ...(label ? { label } : {}) }, { generation });
       if (!next) return null;
       const outcome = { message: tRaw('Saved as a new copy.'), error: false };
       renderOrigin(next, outcome);
@@ -761,7 +761,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
     }
     const projectName = project.selectedOptions[0]?.textContent || '';
     // Adopted only while the mount the save started under is still the live one.
-    const origin = adoptTeamSessionOrigin({ sessionId: result.id, toolId, projectId, rev: result.rev, ...(label ? { label } : {}) }, { generation });
+    const origin = adoptTeamSessionOrigin({ sessionId: result.id, toolId, projectId, rev: result.rev, ...(doc.inputs.__designTool ? { hasDesignRules: true } : {}), ...(label ? { label } : {}) }, { generation });
     if (!origin) return null;
     const outcome = { message: projectName ? tRaw('Saved to {project}.', { project: projectName }) : tRaw('Saved.'), error: false };
     renderOrigin(origin, outcome);
@@ -789,4 +789,21 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
   }
   show();
   return section;
+}
+
+/** A first-time designer can save the master and create the field link from one dialog. */
+export async function addFieldRequestProjectPicker(parent: HTMLElement, close: () => void): Promise<void> {
+  const options = getSessionSource()?.write?.projectOptions();
+  if (!options?.canRequestFields || options.canSave === false) return;
+  const { mountedDocumentReader } = await import('../lib/document-scope.ts');
+  const documentReader = mountedDocumentReader('design');
+  if (!documentReader) return;
+  const picker = buildTeamShareSection({ toolId: 'design', baseParts: [], document: documentReader, close, copy: text => navigator.clipboard.writeText(text) });
+  if (!picker || !parent.isConnected) return;
+  const section = document.createElement('details');
+  section.className = 'team-field-links';
+  const summary = document.createElement('summary');
+  summary.textContent = tRaw('Request changes from a partner');
+  section.append(summary, picker);
+  parent.append(section);
 }

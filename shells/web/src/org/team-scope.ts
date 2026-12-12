@@ -257,7 +257,7 @@ export async function makeCopy(mount: DocumentScopeMount): Promise<boolean> {
       if (saved.kind !== 'saved') return copyFailure(saved);
       const projectName = projectNames.get(choice.projectId);
       api.adopt({
-        sessionId: saved.id, toolId: mount.toolId, projectId: choice.projectId, rev: saved.rev,
+        sessionId: saved.id, toolId: mount.toolId, projectId: choice.projectId, rev: saved.rev, ...(doc.inputs.__designTool ? { hasDesignRules: true } : {}),
         role: projectRoles.get(choice.projectId) ?? 'editor',
         ...(label ? { label } : {}), ...(projectName ? { projectName } : {}),
       }, { generation });
@@ -288,7 +288,7 @@ async function resolveConflict(
   if (choice === 'theirs') {
     // Already the same document: only the revision catches up.
     if (sameScopeInputs(current.inputs, inputs)) {
-      if (current.rev !== undefined) api.noteSaved(origin.sessionId, current.rev, undefined, { generation });
+      if (current.rev !== undefined) api.noteSaved(origin.sessionId, current.rev, undefined, { generation, hasDesignRules: !!current.inputs.__designTool });
       announce(tRaw('Their version matches yours.'));
       return true;
     }
@@ -310,7 +310,7 @@ async function resolveConflict(
       void toast(copyFailure(saved), tRaw('Try again'), () => { void resolveConflict(mount, origin, current, generation, unknownRev); });
       return false;
     }
-    const next = api.adopt({ ...origin, sessionId: saved.id, projectId, rev: saved.rev, ...(label ? { label } : {}) }, { generation });
+    const next = api.adopt({ ...origin, sessionId: saved.id, projectId, rev: saved.rev, hasDesignRules: doc.inputs.__designTool ? true : undefined, ...(label ? { label } : {}) }, { generation });
     if (!next) return false;
     savedAt.set(next.sessionId, Date.now());
     announce(tRaw('Saved as a new copy.'));
@@ -352,7 +352,7 @@ async function save(mount: DocumentScopeMount): Promise<boolean> {
       inputs: scopeSaveInputs(doc.inputs), ...(meta ? { meta } : {}), rev: origin.rev,
     });
     if (result.kind === 'saved') {
-      api.noteSaved(origin.sessionId, result.rev, label, { generation });
+      api.noteSaved(origin.sessionId, result.rev, label, { generation, hasDesignRules: !!doc.inputs.__designTool });
       savedAt.set(origin.sessionId, Date.now());
       void toast(tRaw('Saved to {project}.', { project: placeName(origin) }), tRaw('Copy team link'), () => { void copyLink(origin.sessionId); });
       return true;

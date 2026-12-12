@@ -33,7 +33,13 @@ export function createRulesShare(opts: {
     modal.el.querySelector('header')?.after(fieldSlot);
     void import('../org/team-session-origin.ts').then(async ({ activeTeamSessionOrigin }) => {
       const origin = activeTeamSessionOrigin('design');
-      if (!origin || !fieldSlot.isConnected || origin.role === 'viewer' || origin.role === 'commenter') return;
+      if (!fieldSlot.isConnected) return;
+      if (!origin) {
+        const { addFieldRequestProjectPicker } = await import('../org/team-save.ts');
+        await addFieldRequestProjectPicker(fieldSlot, () => modal.close());
+        return;
+      }
+      if (origin.role === 'viewer' || origin.role === 'commenter') return;
       const { addTeamFieldLinks } = await import('../org/team-field-links.ts');
       await addTeamFieldLinks(fieldSlot, origin.sessionId, text => navigator.clipboard.writeText(text));
     });

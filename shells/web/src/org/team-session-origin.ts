@@ -364,7 +364,7 @@ export interface TeamOriginApi {
   active(toolId: string | null | undefined): TeamSessionOrigin | null;
   generation(): number;
   adopt(origin: TeamSessionOriginInput, opts?: { generation?: number }): TeamSessionOrigin | null;
-  noteSaved(sessionId: string, rev: number, label?: string, opts?: { generation?: number }): void;
+  noteSaved(sessionId: string, rev: number, label?: string, opts?: { generation?: number; hasDesignRules?: boolean }): void;
   detach(toolId: string): void;
   onChange(fn: () => void): () => void;
   /** Whether this tab is in the live work collab on the session (the room saves). */
@@ -504,11 +504,11 @@ export function carryTeamSessionOriginToRemount(toolId: string): void {
  * (and `label`, when given). A no-op when the live origin is some other session, so a
  * save that resolves after the person moved on cannot rewrite the new document's.
  */
-export function noteTeamSessionSaved(sessionId: string, rev: number, label?: string, opts: { generation?: number } = {}): void {
+export function noteTeamSessionSaved(sessionId: string, rev: number, label?: string, opts: { generation?: number; hasDesignRules?: boolean } = {}): void {
   if (!active || active.sessionId !== sessionId) return;
   // The same session reopened by a later mount holds the revision IT loaded at.
   if (opts.generation !== undefined && opts.generation !== generation) return;
-  const next = normalise({ ...active, rev, ...(label !== undefined ? { label } : {}) });
+  const next = normalise({ ...active, rev, ...(opts.hasDesignRules !== undefined ? { hasDesignRules: opts.hasDesignRules || undefined } : {}), ...(label !== undefined ? { label } : {}) });
   if (next) setActive(next);
 }
 
