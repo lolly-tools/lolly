@@ -563,6 +563,16 @@ function placeGalleryBulkBar(viewEl: HTMLElement, parent: Element | null): void 
   if (bar && parent && bar.parentElement !== parent) parent.append(bar);
 }
 
+// Grouped tiles can be detached from the grid while their folder is closed.
+function galleryCarousels(grid: HTMLElement, tiles: Iterable<HTMLElement>): HTMLElement[] {
+  const cars = new Set(grid.querySelectorAll<HTMLElement>('.gcar'));
+  for (const tile of tiles) {
+    const card = tile.querySelector<HTMLElement>('.gcar');
+    if (card) cars.add(card);
+  }
+  return [...cars];
+}
+
 function paintGallerySelection(viewEl: HTMLElement, selected: ReadonlySet<string>): void {
   for (const el of viewEl.querySelectorAll<HTMLElement>('.gtile[data-select-ref]')) {
     const on = selected.has(el.dataset.selectRef!);
@@ -1375,14 +1385,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     carouselObserver?.disconnect();
     carouselObserver = null;
     if (!masonry) return;
-    // Include grouped member tiles (currently detached from `masonry`) so 2x2 folder
-    // mosaics and opened folder popovers also receive baked covers and rendered looks.
-    const cars = [...new Set([
-      ...masonry.querySelectorAll<HTMLElement>('.gcar'),
-      ...[...tileById.values()]
-        .map(tile => tile.querySelector<HTMLElement>('.gcar'))
-        .filter((g): g is HTMLElement => Boolean(g)),
-    ])];
+    const cars = galleryCarousels(masonry, tileById.values());
     cars.forEach(queueCarousel);
     // Signed catalogs fetch and verify a cover before assigning its image src.
     // Native image lazy loading therefore cannot keep distant cards off the network.
