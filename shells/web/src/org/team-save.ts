@@ -395,11 +395,17 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
     const seq = ++renderSeq;
     body.replaceChildren();
     if (purpose === 'field-request') {
-      body.textContent = tRaw('Loading saved fields…');
-      const unavailable = () => { body.textContent = tRaw('Your design is saved. Reopen Share to try loading its fields again.'); };
-      void import('./team-field-links.ts').then(async m => {
-        if (!await m.addTeamFieldLinks(body, origin.sessionId, ctx.copy, true)) unavailable();
-      }).catch(unavailable);
+      void import('./team-field-links.ts').then(m => m.showAuthoringFieldLinks({
+        parent: body, origin, copy: ctx.copy, currentRules: () => ctx.document?.().inputs.__designTool,
+        justSaved: !!outcome && !outcome.error,
+        save: async (save) => {
+          const line = statusLine();
+          body.append(line.node);
+          const result = await trackSave(origin.toolId, () => saveChanges(save, line));
+          if (result && !result.error) show();
+        },
+        copyMaster: canSave ? () => renderFresh(null, origin) : undefined,
+      }));
       return;
     }
     const name = origin.label ? tRaw('Team session: {name}', { name: origin.label }) : tRaw('This document is a team session.');
@@ -802,16 +808,22 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
 /** A first-time designer can save the master and create the field link from one dialog. */
 export async function addFieldRequestProjectPicker(parent: HTMLElement, close: () => void): Promise<void> {
   const options = getSessionSource()?.write?.projectOptions();
-  if (!options?.canRequestFields || options.canSave === false) return;
+  if (!options?.canRequestFields) return;
+  const origin = activeTeamSessionOrigin('design');
+  if (origin ? options.canEdit === false || origin.role === 'viewer' || origin.role === 'commenter' : options.canSave === false) return;
   const { mountedDocumentReader } = await import('../lib/document-scope.ts');
   const documentReader = mountedDocumentReader('design');
   if (!documentReader) return;
-  const picker = buildTeamShareSection({ toolId: 'design', baseParts: [], document: documentReader, close, copy: text => navigator.clipboard.writeText(text) }, undefined, 'field-request');
-  if (!picker || !parent.isConnected) return;
+  if (!parent.isConnected) return;
   const section = document.createElement('details');
   section.className = 'team-field-links';
   const summary = document.createElement('summary');
   summary.textContent = tRaw('Request changes from a partner');
-  section.append(summary, picker);
+  section.append(summary);
+  section.addEventListener('toggle', () => {
+    if (!section.open) return;
+    const picker = buildTeamShareSection({ toolId: 'design', baseParts: [], document: documentReader, close, copy: text => navigator.clipboard.writeText(text) }, undefined, 'field-request');
+    if (picker) section.append(picker);
+  }, { once: true });
   parent.append(section);
 }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { tRaw } from '../i18n.ts';
-import { activeTeamSessionOrigin } from './team-session-origin.ts';
+import { canonicalJson } from '../lib/preview-recipe.ts';
+import { getSessionSource } from '../lib/session-source.ts';
+import { activeTeamSessionOrigin, teamSessionLive, type TeamSessionOrigin } from './team-session-origin.ts';
 
 interface FieldOption { id: string; label: string }
 interface FieldOptions { rev: number; fields: FieldOption[] }
@@ -94,4 +96,44 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
     parent.append(details);
   }
   return true;
+}
+
+
+/** Offer a link for the rules the designer is looking at, including edits to an existing master. */
+export async function showAuthoringFieldLinks(opts: {
+  parent: HTMLElement; origin: TeamSessionOrigin; copy(value: string): Promise<void>;
+  currentRules(): unknown; justSaved: boolean; save(button: HTMLButtonElement): Promise<void>;
+  copyMaster?: () => void;
+}): Promise<void> {
+  const { parent, origin } = opts;
+  const slot = document.createElement('div');
+  parent.replaceChildren(slot);
+  const current = () => parent.contains(slot) && activeTeamSessionOrigin('design')?.sessionId === origin.sessionId;
+  slot.textContent = tRaw('Loading saved fields…');
+  try {
+    if (!opts.justSaved) {
+      const saved = await getSessionSource()?.fetchSession(origin.sessionId);
+      if (!current()) return;
+      if (!saved) throw new Error();
+      if (canonicalJson(saved.inputs.__designTool) !== canonicalJson(opts.currentRules())) {
+        const live = teamSessionLive(origin.sessionId);
+        slot.textContent = live
+          ? tRaw('This live session has different saved field rules. You can share the new rules in a project copy.')
+          : tRaw('Save your field changes before creating a partner link.');
+        if (live && !opts.copyMaster) return;
+        const action = document.createElement('button');
+        action.type = 'button'; action.className = 'btn btn--primary';
+        action.textContent = tRaw(live ? 'Save a copy to a project' : 'Save fields to this design');
+        action.addEventListener('click', () => {
+          if (!current()) return;
+          if (live) opts.copyMaster?.();
+          else void opts.save(action);
+        });
+        slot.append(document.createElement('br'), action);
+        return;
+      }
+    }
+    if (current() && await addTeamFieldLinks(slot, origin.sessionId, opts.copy, true)) return;
+  } catch { /* The designer can retry after a connection failure. */ }
+  if (current()) slot.textContent = tRaw('The saved fields could not be loaded. Reopen Share to try again.');
 }

@@ -31,20 +31,7 @@ export function createRulesShare(opts: {
     active = modal;
     const fieldSlot = document.createElement('div');
     modal.el.querySelector('header')?.after(fieldSlot);
-    void import('../org/team-session-origin.ts').then(async ({ activeTeamSessionOrigin }) => {
-      const origin = activeTeamSessionOrigin('design');
-      if (!fieldSlot.isConnected) return;
-      if (!origin) {
-        const { addFieldRequestProjectPicker } = await import('../org/team-save.ts');
-        await addFieldRequestProjectPicker(fieldSlot, () => modal.close());
-        return;
-      }
-      if (origin.role === 'viewer' || origin.role === 'commenter') return;
-      const { getSessionSource } = await import('../lib/session-source.ts');
-      if (!getSessionSource()?.write?.projectOptions().canRequestFields) return;
-      const { addTeamFieldLinks } = await import('../org/team-field-links.ts');
-      await addTeamFieldLinks(fieldSlot, origin.sessionId, text => navigator.clipboard.writeText(text));
-    });
+    void import('../org/team-save.ts').then(({ addFieldRequestProjectPicker }) => addFieldRequestProjectPicker(fieldSlot, () => modal.close()));
     const message = modal.el.querySelector<HTMLElement>('.dr-share-status')!;
     const details = modal.el.querySelector<HTMLElement>('[data-package-details]')!;
     const download = modal.el.querySelector<HTMLButtonElement>('[data-download]')!;

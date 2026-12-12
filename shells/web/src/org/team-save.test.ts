@@ -668,3 +668,30 @@ test('saving a fresh field request offers only its partner link and keeps the sa
   assert.ok(reopened.querySelector('.team-field-links summary'));
   assert.equal(reopened.querySelectorAll('input[name="field"]').length, 2);
 });
+
+test('a changed field on an existing master must be saved before the partner receives it', async () => {
+  reset();
+  registerSessionSource(createInstanceSessionSource('Acme', () => ({ sharing: { fieldRequests: true } })));
+  const rules = { inputs: [{ id: 'headline' }, { id: 'photo' }] };
+  const ctx = { ...ctxFor(() => ({ inputs: { __designTool: rules } })), toolId: 'design' };
+  adoptTeamSessionOrigin({ sessionId: 'master', toolId: 'design', projectId: 'p1', rev: 1, role: 'editor' });
+  let rev = 1;
+  router = (url, init) => {
+    if (url.endsWith('/master/field-options')) return json({ rev, fields: [{ id: 'photo', label: 'Photo' }] });
+    if (url.endsWith('/sessions/master')) {
+      if (init?.method === 'PUT') return json({ id: 'master', rev: ++rev });
+      return json({ id: 'master', projectId: 'p1', toolId: 'design', rev, inputs: { __designTool: rev === 1 ? { inputs: [] } : rules } });
+    }
+    return json({ projects: [] });
+  };
+  const picker = mount(buildTeamShareSection(ctx, undefined, 'field-request'));
+  await settle();
+  assert.equal(picker.querySelector('[name=field]'), null);
+  assert.equal(picker.querySelector('button')?.textContent, 'Save fields to this design');
+  click(picker, 'button');
+  await settle();
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0]?.method, 'PUT');
+  assert.equal(writes[0]?.url, '/api/v1/sessions/master');
+  assert.equal(picker.querySelector<HTMLInputElement>('[name=field]')?.value, 'photo');
+});
