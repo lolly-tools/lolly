@@ -91,6 +91,7 @@ export function viewTopbarHtml(opts: ViewTopbarHtmlOpts): string {
 }
 
 export interface MountViewTopbarOpts {
+  showBrandLogo?: boolean;
   /** Passed straight through to attachProfileMenu (saved-session count + history opener). */
   profileMenu?: { savedCount?: number; onHistory?: () => void };
   /** A headshot asset id to resolve AFTER first paint (gallery's pattern). Skip this
@@ -104,7 +105,7 @@ export interface MountViewTopbarOpts {
 export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountViewTopbarOpts = {}): void {
   syncViewToggleIndicator(viewEl.querySelector<HTMLElement>('.gallery-topbar .view-toggle'), { scope: 'topbar' });
   const topbar = viewEl.querySelector<HTMLElement>('.gallery-topbar');
-  if (topbar) void import('../lib/mobile-brand-logo.ts').then((m) => { if (topbar.isConnected) m.mountMobileBrandLogo(topbar, host); }).catch(() => {});
+  if (topbar && opts.showBrandLogo !== false) void import('../lib/mobile-brand-logo.ts').then((m) => { if (topbar.isConnected) m.mountMobileBrandLogo(topbar, host); }).catch(() => {});
   // The profile pill's popover, lazy-loaded for the same reason as the language menu
   // below and on the same terms: the pill's markup (including its menu semantics) is
   // rendered above, and opening it is a gesture. attachProfileMenu's whole synchronous
