@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Builds a rules draft from Design layers: one input per bound property, and artboard choices. Shared by the app and by document fields. */
 import type { DesignToolDraftV1, ArtboardVariantV1, DesignInputV1, DesignResponsiveV1 } from '@lolly-tools/core/design-tool-v1';
+import { designHierarchyAncestors, designHierarchyIndex } from '../design-hierarchy.ts';
 import { hasDesignLayout } from '../design-layout.ts';
 import { parseTextDocument } from '../text-story-document.ts';
 import { textStyleResolver } from '../text-styles.ts';
@@ -36,13 +37,22 @@ export function designVariants(boxes: Array<Record<string, unknown>>, width: num
   }
   const parsed=textDocument?parseTextDocument(textDocument):undefined;
   const attach=(variant:ArtboardVariantV1):ArtboardVariantV1=>{if(!parsed)return variant;const ids=new Set(variant.boxes.map(box=>String(box.id))),stories=parsed.stories.filter(story=>story.frameIds.some(id=>ids.has(id)));return {...variant,textDocument:{...structuredClone(parsed),stories:structuredClone(stories)}};};
-  const linkedArtboards=parsed?.stories.some(story=>new Set(story.frameIds.map(id=>boxes.find(box=>box.id===id)?.frame??'')).size>1);
+  const hierarchy = boxes.some(box => box.group || box.layoutOwner) ? designHierarchyIndex(boxes) : undefined;
+  const artboardOf = new Map<string, string>();
+  for (const box of boxes) {
+    const id = String(box.id);
+    const frame = hierarchy && (box.group || box.layoutOwner)
+      ? designHierarchyAncestors(hierarchy, id).find(parent => hierarchy.byId.get(parent)?.kind === 'frame')
+      : undefined;
+    artboardOf.set(id, frame || String(box.frame || ''));
+  }
+  const linkedArtboards = parsed?.stories.some(story => new Set(story.frameIds.map(id => artboardOf.get(id) || '')).size > 1);
   if(linkedArtboards)return [attach({id:'linked-artboards',label:'Linked artboards',width:Math.max(width,...boxes.map(box=>Number(box.x||0)+Number(box.w||0))),height:Math.max(height,...boxes.map(box=>Number(box.y||0)+Number(box.h||0))),background,boxes:structuredClone(boxes)})];
   const frames = boxes.filter(b => b.kind === 'frame' && !b.hidden);
   if (!frames.length) return [attach({ id: 'artboard', label: 'Artboard', width, height, background, boxes: structuredClone(boxes) })];
   return frames.map((frame, i) => attach({
     id: String(frame.id), label: String(frame.name || `Artboard ${i + 1}`), width: Number(frame.w), height: Number(frame.h), background: String(frame.bg || background),
-    boxes: boxes.filter(b => b.kind !== 'frame' && b.frame === frame.id).map(b => ({ ...structuredClone(b), x: Number(b.x || 0) - Number(frame.x || 0), y: Number(b.y || 0) - Number(frame.y || 0), frame: '' })),
+    boxes: boxes.filter(b => b.kind !== 'frame' && artboardOf.get(String(b.id)) === String(frame.id)).map(b => ({ ...structuredClone(b), x: Number(b.x || 0) - Number(frame.x || 0), y: Number(b.y || 0) - Number(frame.y || 0), frame: '' })),
   }));
 }
 export function newDesignToolDraft(variants: ArtboardVariantV1[], name = 'Untitled tool'): DesignToolDraftV1 {

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { readIdmlSpreads } from '../engine/src/idml-read.ts';
+import { designVariants, makeDesignInput, newDesignToolDraft } from '../engine/src/design-tool/draft.ts';
 import { readZip } from '../engine/src/zip.ts';
 import type { IdmlStats } from '../engine/src/idml-styles.ts';
 
@@ -206,4 +207,21 @@ test('a packaged photo resolves from its original file URI and an explicit repla
   const [missing] = await readIdmlSpreads(files, parse, { storeImage });
   assert.equal(missing?.nodes[0]?.kind, 'box');
   assert.deepEqual(stored, ['packaged', 'supplied']);
+});
+
+
+test('grouped artwork on an imported artboard stays available as an editable field', () => {
+  const boxes = [
+    { id: 'cover', kind: 'frame', x: 100, y: 50, w: 640, h: 360 },
+    { id: 'back', kind: 'frame', x: 900, y: 50, w: 640, h: 360 },
+    { id: 'card', kind: 'group', frame: 'cover', x: 150, y: 75 },
+    { id: 'content', kind: 'group', group: 'card', x: 170, y: 90 },
+    { id: 'title', kind: 'text', group: 'content', x: 172, y: 100, text: 'Harbour exhibition' },
+  ];
+  const variants = designVariants(boxes, 1600, 400, '#ffffff');
+  assert.deepEqual(variants[0]?.boxes.map(row => row.id), ['card', 'content', 'title']);
+  assert.equal(variants[1]?.boxes.length, 0);
+  assert.equal(variants[0]?.boxes[2]?.x, 72);
+  const draft = newDesignToolDraft(variants, 'Exhibition');
+  assert.equal(makeDesignInput(draft, 'title', 'text')?.input.default, 'Harbour exhibition');
 });
