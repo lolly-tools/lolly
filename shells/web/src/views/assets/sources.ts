@@ -28,9 +28,11 @@ export function writeSourcesOpenPref(open: boolean): void {
 export const LISTING_ROOM = 340;
 export function mount(cat: CatCtx): void {
   cat.sourceDispose?.();
+  delete cat.sourceDispose;
   const root = cat.viewEl.querySelector<HTMLElement>('.asset-sources'); if (!root) return;
   const focusedId = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-source-node]')?.dataset.sourceNode;
   root.replaceChildren(); root.hidden = !cat.sourcesOpen;
+  if (root.hidden) return;
   const assets = cat.allAssets.filter(a => !cat.hiddenSet.has(a.id));
   const tree = cat.remote?.tree() ?? buildAssetSourceTree(assets, cat.sourceStatuses);
   const shared = cat.projects?.tree(); if (shared) tree.splice(3, 0, shared);
@@ -46,6 +48,7 @@ export function mount(cat: CatCtx): void {
   const selectedStatus = cat.sourceStatuses.find(s => JSON.stringify([s.id]) === cat.sourceSelection);
   if (selectedStatus && selectedStatus.status !== 'current') { const note = document.createElement('p'); note.className = 'asset-source-health'; note.setAttribute('role', 'status'); note.textContent = t(selectedStatus.status === 'unavailable' ? 'This source is unavailable. Other sources can still be browsed.' : selectedStatus.status === 'pending' ? 'This source is syncing.' : 'Showing the last available listing. File access is checked when opened.'); if (selectedStatus.lastSyncedAt) note.title = new Date(selectedStatus.lastSyncedAt).toLocaleString(); root.append(note); }
   if (cat.sourceSelection !== 'all') { const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'btn btn--ghost btn--sm'; clear.textContent = t('All sources'); clear.addEventListener('click', () => { cat.sourceSelection = 'all'; updateRouteParams({ sourceNode: null }); cat.sections.renderBody(); mount(cat); }); root.append(clear); }
+  if (!root.parentElement?.querySelector('.asset-sources-grip')) resizable(cat);
 }
 /** The grip on the rail's edge (lib/splitter.ts). The grip sits in the column beside the rail, so it survives `mount` rebuilding the rail. */
 export function resizable(cat: CatCtx): void {
@@ -72,7 +75,6 @@ function syncSourcesButtons(cat: CatCtx): void {
 }
 export function wire(cat: CatCtx): void {
   mount(cat);
-  resizable(cat);
   syncSourcesButtons(cat);
   const catalogRoot = cat.viewEl.querySelector<HTMLElement>('.catalog');
   catalogRoot?.addEventListener('click', (event) => {
@@ -82,11 +84,8 @@ export function wire(cat: CatCtx): void {
     cat.sourcesOpen = !cat.sourcesOpen;
     writeSourcesOpenPref(cat.sourcesOpen);
     syncSourcesButtons(cat);
-    const rail = cat.viewEl.querySelector<HTMLElement>('.asset-sources');
-    if (rail) {
-      rail.hidden = !cat.sourcesOpen;
-      if (cat.sourcesOpen) rail.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
-    }
+    mount(cat);
+    if (cat.sourcesOpen) cat.viewEl.querySelector<HTMLElement>('.asset-sources [tabindex="0"]')?.focus();
   });
 }
 export async function refresh(cat: CatCtx): Promise<void> {
