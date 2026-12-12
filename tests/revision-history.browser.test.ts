@@ -17,8 +17,7 @@ async function renameInExport(page: Page, name: string): Promise<void> {
   const field = page.locator('[data-action="filename"]').first();
   if (!await field.isVisible()) await page.locator('[data-topbar="export"]').click();
   await field.fill(name);
-  await field.press('Tab');
-  await page.locator('[data-topbar="export"]').click();
+  await field.press('Escape');
 }
 async function waitForSavedLabel(page: Page, slot: string, label: string): Promise<void> {
   const deadline = Date.now() + 15_000;
@@ -157,7 +156,10 @@ test('Design auto checkpoint, right History tab, and editable file export are wi
     assert.equal(await page.evaluate(() => history.state?.lollyHistory?.slot), slotBeforeReload);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-topbar="more"]').waitFor({ state: 'visible' });
-    await page.keyboard.press('Escape');
+    const share = page.getByRole('dialog', { name: 'Share and editable file' });
+    if (await share.isVisible()) await share.getByRole('button', { name: 'Close', exact: true }).click();
+    const closeExport = page.locator('.export-overlay .export-popup-close:visible');
+    if (await closeExport.count()) await closeExport.first().click();
     await page.locator('[data-topbar="more"]').click();
     await page.getByRole('menuitem', { name: 'History', exact: true }).click();
     await page.locator('.revision-history-mobile').waitFor();
@@ -170,7 +172,7 @@ test('Design auto checkpoint, right History tab, and editable file export are wi
     await page.locator('.revision-history-draft', { hasText: 'Recovered branch' }).getByRole('button', { name: 'Open draft as a copy' }).click();
     await page.locator('[data-action="filename"]').waitFor({ state: 'attached' });
     await page.waitForFunction(previous => history.state?.lollyHistory?.slot && history.state.lollyHistory.slot !== previous, slotBeforeReload);
-    assert.equal(await page.locator('[data-action="filename"]').inputValue(), 'Recovered branch (recovered copy)');
+    await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[data-action="filename"]')?.value === 'Recovered branch (recovered copy)');
     assert.equal(await page.evaluate(async slot => {
       const path = '/src/lib/host-ref.ts'; return (await (await import(path)).getHostRef().state.load(slot)).__label;
     }, slotBeforeReload), 'History after reload');
