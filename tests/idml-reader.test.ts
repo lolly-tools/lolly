@@ -205,8 +205,14 @@ test('a packaged photo resolves from its original file URI and an explicit repla
     assert.equal(spread?.nodes[0]?.kind, 'image');
   }
   delete files['Links/Photos/Blue harbour.png'];
-  const [missing] = await readIdmlSpreads(files, parse, { storeImage });
-  assert.equal(missing?.nodes[0]?.kind, 'box');
+  const warnings: string[] = [];
+  const [missing] = await readIdmlSpreads(files, parse, { storeImage, warn: warning => warnings.push(warning) });
+  const frame = missing?.boxes[0] as Record<string, unknown>;
+  assert.equal(frame.name, 'Blue harbour.png');
+  assert.equal(frame.kind, 'image');
+  assert.equal(frame.image, null);
+  assert.deepEqual([frame.w, frame.h], [80, 60]);
+  assert.ok(warnings.some(warning => warning.includes('Blue harbour.png') && warning.includes('Set image')));
   assert.deepEqual(stored, ['packaged', 'supplied']);
 });
 

@@ -55,7 +55,7 @@ The file can be up to 128 MB, the converted package up to 128 MB and the convert
 
 ### What an IDML import carries
 
-Each spread becomes a Lolly Design page set. The import report lists what was approximated or dropped. Bundled images go into the library. An image the file only links to stays a labelled placeholder until you supply the image. The import does not claim to match InDesign: compare the result with your original before sharing.
+Each spread becomes a Lolly Design page set. The import report lists what was approximated or dropped. Bundled images go into the library. If a linked photo is missing, select its filename in Navigator, then choose **Set image** in Inspector and upload the original. The frame keeps its size and position. The import does not claim to match InDesign: compare the result with your original before sharing.
 
 | From InDesign | In Lolly Design |
 |---|---|
