@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { writeProviderFileDrag } from './provider-file-drag.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
 function motionAllowed(): boolean {
@@ -61,6 +63,7 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   };
   paint();
   return {
+    visible(show: boolean) { card.style.visibility = show ? 'visible' : 'hidden'; },
     /** Swap the caption for a short instruction, or pass null to show the name again. */
     caption(text: string | null) {
       caption.textContent = text ?? name;
@@ -134,6 +137,62 @@ export function moveCardSlots(cards: HTMLElement[], change: () => void): void {
   });
 }
 
+/** The browser carries a small thumbnail between windows. Inside the view, the artwork follows the launcher spring. */
+function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): boolean {
+  const doc = card.ownerDocument;
+  const win = doc.defaultView!;
+  if (!win.matchMedia?.('(any-pointer: fine)').matches || !motionAllowed()) return false;
+  const art = card.querySelector<HTMLElement>('.cat-tile-fig, .folder-cover, .tile-cover');
+  const title = card.querySelector('.cat-tile-name, .tile-title')?.textContent?.trim();
+  if (!art || !title) return false;
+
+  const { clientX: x, clientY: y } = event;
+  const lift = liftCard(card, art.cloneNode(true), title, x, y, 'mouse', count);
+  const marker = doc.createElement('div');
+  marker.className = 'browse-drag-marker';
+  marker.inert = true;
+  marker.setAttribute('aria-hidden', 'true');
+  marker.style.left = x + 'px';
+  marker.style.top = y + 'px';
+  marker.append(art.cloneNode(true));
+  doc.body.append(marker);
+  event.dataTransfer!.setDragImage(marker, -8, -8);
+  win.setTimeout(() => marker.remove(), 0);
+
+  const controller = new AbortController();
+  const listeners = { capture: true, signal: controller.signal };
+  let drop: DragEvent | null = null;
+  let destination: HTMLElement | null = null;
+  function finish() {
+    if (controller.signal.aborted) return;
+    controller.abort();
+    marker.remove();
+    lift.finish(drop?.defaultPrevented ? destination : card);
+  }
+  function move(next: DragEvent) {
+    lift.visible(true);
+    lift.move(next.clientX, next.clientY);
+  }
+  doc.addEventListener('dragenter', move, listeners);
+  doc.addEventListener('dragover', move, listeners);
+  doc.addEventListener('dragleave', next => {
+    if (!next.relatedTarget && (next.clientX <= 0 || next.clientX >= win.innerWidth - 1
+      || next.clientY <= 0 || next.clientY >= win.innerHeight - 1)) lift.visible(false);
+  }, listeners);
+  doc.addEventListener('drop', next => {
+    drop = next;
+    destination = (next.composedPath()[0] as Element)?.closest?.<HTMLElement>(
+      '.folder-tile, [data-drop-folder], [data-create-btn], .projects-batch-btn, button, a',
+    ) ?? null;
+  }, listeners);
+  event.target!.addEventListener('dragend', finish, listeners);
+  // A spring-opened folder can replace the source before the system sends dragend.
+  doc.addEventListener('pointermove', finish, listeners);
+  win.addEventListener('pagehide', finish, listeners);
+  queueMicrotask(() => { if (event.defaultPrevented) finish(); });
+  return true;
+}
+
 /** Preserve the system drag across windows. The visible card supplies its image and grab point. */
 export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy' | 'move', data: Record<string, string>, count = 1): void {
   const transfer = event.dataTransfer;
@@ -142,13 +201,14 @@ export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy
   for (const [type, value] of Object.entries(data)) transfer.setData(type, value);
   if (!transfer.setDragImage || !event.target || event.defaultPrevented) return;
   const box = card.getBoundingClientRect();
-  if (count > 1) {
+  const browseLift = card.matches('.cat-tile, .folder-tile') && carryBrowseCard(event, card, count);
+  if (!browseLift && count > 1) {
     const badge = selectionCount(card.ownerDocument, count);
     card.append(badge);
     const remove = () => badge.remove();
     card.ownerDocument.defaultView?.setTimeout(remove, 0);
   }
-  transfer.setDragImage(card, event.clientX - box.left, event.clientY - box.top);
+  if (!browseLift) transfer.setDragImage(card, event.clientX - box.left, event.clientY - box.top);
   if (!motionAllowed() || !card.animate) return;
   // Native dragend goes to the initiating element, even when it is a nested grip.
   const lift = card.animate([{ scale: '1' }, { scale: '.97' }], { duration: 140, fill: 'forwards', easing: 'ease-out' });
@@ -165,7 +225,8 @@ export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy
 }
 
 /** `selection` is every selected asset when the dragged card is one of them. */
-export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: string, selection: readonly string[] = []): void {
+export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: string, selection: readonly string[] = [], ref?: AssetRef): void {
   const many = selection.length > 1 && selection.includes(id);
+  if (!many && event.dataTransfer && ref) writeProviderFileDrag(event.dataTransfer, ref, card.ownerDocument.baseURI);
   startCardDrag(event, card, 'copy', { 'text/lolly-asset': id, 'text/plain': id, ...(many ? { 'text/lolly-assets': JSON.stringify(selection) } : {}) }, many ? selection.length : 1);
 }

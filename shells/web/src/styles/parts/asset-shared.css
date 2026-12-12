@@ -139,6 +139,8 @@
 }
 .cat-tile-open:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; }
 
+[data-provider-drag] img { pointer-events: none; }
+
 .cat-tile-fig {
   aspect-ratio: 4 / 3;
   position: relative;                 /* anchor for the absolutely-filled thumb */

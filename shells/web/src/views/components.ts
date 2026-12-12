@@ -609,7 +609,6 @@ export async function mountComponents(viewEl: HTMLElement, host: HostV1, _params
     resetDownloadRecovery();
     previews.dispose();
   };
-  viewEl.classList.add('cl-view', 'components-view');
 
   // A flat, ordered list of every specimen with the section it belongs to - so the
   // stage-fill loop can address each by index without re-walking the tree.
