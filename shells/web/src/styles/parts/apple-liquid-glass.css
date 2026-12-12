@@ -23,7 +23,6 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 }
 html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
   .design-topbar .dtb-split,
-  .design-topbar [data-share-meter],
   .design-topbar .dtb-intent
 ) {
   background: var(--ui-liquid-glass-icon-bg);

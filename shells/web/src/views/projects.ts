@@ -1158,7 +1158,7 @@ export async function mountProjects(
       selected.clear();
       await reload();
       render();
-      viewEl.querySelector(`.folder-tile[data-kind="folder"][data-ref="${CSS.escape(folderId)}"]`)?.classList.add('is-just-grouped');
+      settleFolder(folderId);
     });
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
@@ -1304,8 +1304,16 @@ export async function mountProjects(
   }
 
   // ── drag-and-drop: drag a session OR a sub-folder onto a folder chip / folder tile ──
+  function settleFolder(folderId: string): void {
+    viewEl.querySelector(`.folder-tile[data-kind="folder"][data-ref="${CSS.escape(folderId)}"]`)?.classList.add('is-just-grouped');
+  }
+
   function wireDrag(root: HTMLElement): void {
-    wireProjectDragSources(root, selected);
+    wireProjectDragSources(root, selected, (action, ref) => {
+      if (!selected.has(ref)) applySelectionRefs(new Set([ref]));
+      if (action === 'batch') editAsSheet();
+      else void newFolderFromSelection().catch(error => announce(String(error), { assertive: true }));
+    });
     // Drop targets: the move-rail chips AND folder tiles (the open-button is the hit area).
     const targets: HTMLElement[] = [
       ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
@@ -1370,7 +1378,11 @@ export async function mountProjects(
         e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
         const dt = (e as DragEvent).dataTransfer!;
         if (!await moveDragged(dt, springDest)) return;
-        await reload(); render(); announce(t('Moved'));
+        await reload();
+        if (!mounted) return;
+        render();
+        if (springDest) settleFolder(springDest);
+        announce(t('Moved'));
       });
     });
   }
@@ -2540,9 +2552,11 @@ export async function mountProjects(
   async function newFolderFromSelection(): Promise<void> {
     if (sharedFolder) { shared.createFolder(); return; }
     if (!selected.size) return;
+    const members = { sessions: selectedByKind('session'), images: selectedByKind('image'), folders: topLevelSelectedFolders() };
+    const parent = currentFolderTarget();
     const name = await promptFolderName();
     if (!name || !mounted) return;
-    await groupSelectionInFolder(store, name, (folderId && folderId !== UNCAT) ? folderId : null, { sessions: selectedByKind('session'), images: selectedByKind('image'), folders: topLevelSelectedFolders() });
+    await groupSelectionInFolder(store, name, parent, members);
     dropSelection();
     if (!mounted) return;
     await reload(); render();

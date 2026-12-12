@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { nextSurfaceLook, sampleBackdropLuminance } from './logo-backdrop.ts';
 
-const controls = '.dtb-name, .dtb-btn:not(.dtb-primary, [data-share-meter]), .stage-nav-level, .stage-nav-btn, .fullscreen-toggle-float';
+const controls = '.dtb-name, .dtb-btn:not(.dtb-primary), .stage-nav-level, .stage-nav-btn, .fullscreen-toggle-float';
 
 /** Read the artwork under exposed glass controls after a paint or camera move.
  * Docked controls already have an opaque panel behind them. */
