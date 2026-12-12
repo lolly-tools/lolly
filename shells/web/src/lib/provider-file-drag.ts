@@ -12,7 +12,7 @@ const mimeTypes: Record<string, string> = {
 };
 
 /** Offer the attachment through the signed-in instance. The browser can fetch it when Finder accepts the drop. */
-export function writeProviderFileDrag(transfer: DataTransfer, ref: AssetRef, base: string): void {
+export function writeProviderFileDrag(transfer: Pick<DataTransfer, 'setData'>, ref: AssetRef, base: string): void {
   if (!ref.meta?.provider || !ref.id.startsWith('ext/')) return;
   const group = ref.id.split('?')[0]!;
   const files = assetFiles(ref.meta).filter(file => file.url.startsWith('/catalog/' + group + '/'));

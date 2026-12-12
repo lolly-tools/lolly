@@ -64,7 +64,7 @@ test('external drags promise the chosen attachment with its filename and keep th
   const provider = { ...ref, meta: { ...ref.meta, provider: 'brand', thumbUrl: '/small.jpg' } };
   function payload(asset: AssetRef) {
     const data = new Map<string, string>();
-    writeProviderFileDrag({ setData: (type: string, value: string) => data.set(type, value) } as DataTransfer, asset, base);
+    writeProviderFileDrag({ setData: (type, value) => data.set(type, value) }, asset, base);
     return data;
   }
   const wide = payload(provider);
