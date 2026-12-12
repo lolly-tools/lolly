@@ -1390,7 +1390,7 @@
   "shells/web/src/views/tool/session.ts": 8,
   "shells/web/src/views/tool/setup.ts": 10,
   "shells/web/src/views/tool/shared.ts": 7,
-  "shells/web/src/views/tool/stage-layout.ts": 10,
+  "shells/web/src/views/tool/stage-layout.ts": 9,
   "shells/web/src/views/transcribe-control.test.ts": 1,
   "shells/web/src/views/transcribe-control.ts": 1,
   "shells/web/src/views/transcript-edit.ts": 1,
