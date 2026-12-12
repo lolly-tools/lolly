@@ -36,7 +36,8 @@ export function mountDesignPages(host: HTMLElement, port: DesignPagePort) {
   const head = doc.createElement('div'); head.className = 'fc-nav-pages-head';
   const title = doc.createElement('h3'); title.textContent = t('Pages');
   const add = doc.createElement('button'); add.type = 'button'; add.className = 'btn btn--ghost btn--sm';
-  add.textContent = '+'; add.setAttribute('aria-label', t('Add page')); add.dataset.addDesignPage = '';
+  add.textContent = '+'; add.dataset.tip = t('Add page');
+  add.setAttribute('aria-label', add.dataset.tip); add.dataset.addDesignPage = '';
   const list = doc.createElement('div'); list.className = 'fc-nav-document-page-list'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', t('Pages'));
   head.append(title, add); section.append(head, list); host.prepend(section);
   let renaming = '', disposed = false;

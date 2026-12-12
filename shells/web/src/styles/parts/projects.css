@@ -54,6 +54,7 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .projects-batch-btn {
   font-weight: 500;
 }
+.projects :is(.projects-create-btn, .projects-batch-btn).is-drop { background: var(--ui-color-selection-surface); }
 .projects-batch-btn:hover, .projects-batch-btn:focus-visible {
   border-color: hsl(var(--primary)); background: hsl(var(--primary) / 0.08);
 }

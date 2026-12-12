@@ -13,6 +13,12 @@ const skip = origin ? false : 'LOLLY_HISTORY_TEST_URL not set (serve the web she
 if (origin) assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname));
 const shots = new URL('../plans/221-history-mockups/', import.meta.url);
 const shot = (name: string): string => fileURLToPath(new URL(name, shots));
+async function renameInExport(page: Page, name: string): Promise<void> {
+  const field = page.locator('[data-action="filename"]').first();
+  if (!await field.isVisible()) await page.locator('[data-topbar="export"]').click();
+  await field.fill(name);
+  await field.press('Escape');
+}
 async function waitForSavedLabel(page: Page, slot: string, label: string): Promise<void> {
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
@@ -108,8 +114,7 @@ test('Design auto checkpoint, right History tab, and editable file export are wi
     await page.goto(`${origin}/t/design?${inputs}`, { waitUntil: 'networkidle' }); await shellSettled(page);
     await page.locator('[data-topbar="history"]').waitFor();
     await page.keyboard.press('Escape');
-    const filename = page.locator('[data-topbar="name"]');
-    await filename.fill('History build review');
+    await renameInExport(page, 'History build review');
     await page.locator('[data-topbar="history"]').click();
     await page.locator('.revision-history-entry').first().waitFor({ timeout: 15_000 });
     await page.locator('.revision-history-entry img:not([hidden])').first().waitFor({ timeout: 15_000 });
@@ -133,7 +138,7 @@ test('Design auto checkpoint, right History tab, and editable file export are wi
     const checkpointBeforeRecovery = await page.evaluate(async slot => {
       const path = '/src/lib/host-ref.ts'; return (await import(path)).getHostRef().state.history.head(slot);
     }, slotBeforeReload);
-    await page.locator('[data-topbar="name"]').fill('History recovery review');
+    await renameInExport(page, 'History recovery review');
     await waitForSavedLabel(page, slotBeforeReload, 'History recovery review');
     assert.equal(await page.evaluate(async slot => {
       const path = '/src/lib/host-ref.ts'; return (await import(path)).getHostRef().state.history.head(slot);
@@ -144,14 +149,17 @@ test('Design auto checkpoint, right History tab, and editable file export are wi
     await page.screenshot({ path: shot('build-history-recovery.png') });
     await page.reload({ waitUntil: 'networkidle' }); await shellSettled(page);
     await page.locator('[data-topbar="history"]').waitFor();
-    assert.equal(await page.locator('[data-topbar="name"]').inputValue(), 'History recovery review');
+    assert.equal(await page.locator('[data-action="filename"]').inputValue(), 'History recovery review');
     assert.equal(await page.evaluate(() => history.state?.lollyHistory?.slot), slotBeforeReload);
-    await page.locator('[data-topbar="name"]').fill('History after reload');
+    await renameInExport(page, 'History after reload');
     await waitForSavedLabel(page, slotBeforeReload, 'History after reload');
     assert.equal(await page.evaluate(() => history.state?.lollyHistory?.slot), slotBeforeReload);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-topbar="more"]').waitFor({ state: 'visible' });
-    await page.keyboard.press('Escape');
+    const share = page.getByRole('dialog', { name: 'Share and editable file' });
+    if (await share.isVisible()) await share.getByRole('button', { name: 'Close', exact: true }).click();
+    const closeExport = page.locator('.export-overlay .export-popup-close:visible');
+    if (await closeExport.count()) await closeExport.first().click();
     await page.locator('[data-topbar="more"]').click();
     await page.getByRole('menuitem', { name: 'History', exact: true }).click();
     await page.locator('.revision-history-mobile').waitFor();
@@ -162,9 +170,9 @@ test('Design auto checkpoint, right History tab, and editable file export are wi
     }, slotBeforeReload);
     await page.locator('.revision-history-panel').getByRole('button', { name: 'Refresh', exact: true }).click();
     await page.locator('.revision-history-draft', { hasText: 'Recovered branch' }).getByRole('button', { name: 'Open draft as a copy' }).click();
-    await page.locator('[data-topbar="name"]').waitFor();
+    await page.locator('[data-action="filename"]').waitFor({ state: 'attached' });
     await page.waitForFunction(previous => history.state?.lollyHistory?.slot && history.state.lollyHistory.slot !== previous, slotBeforeReload);
-    assert.equal(await page.locator('[data-topbar="name"]').inputValue(), 'Recovered branch (recovered copy)');
+    await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[data-action="filename"]')?.value === 'Recovered branch (recovered copy)');
     assert.equal(await page.evaluate(async slot => {
       const path = '/src/lib/host-ref.ts'; return (await (await import(path)).getHostRef().state.load(slot)).__label;
     }, slotBeforeReload), 'History after reload');

@@ -123,9 +123,12 @@
 .dtb-primary { background: var(--ui-color-action-primary); color: var(--ui-color-action-on-primary); }
 .dtb-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ui-color-action-primary) 86%, transparent); }
 
-/* Share carries the URL-budget fill (.share-meter), which reads as a broken half-pill
-   over a transparent button; give it the same quiet track as .dtb-split beside it. */
-.design-topbar [data-share-meter] { background: var(--ui-color-surface-muted); box-shadow: var(--ui-effect-bevel); }
+/* Keep the link size visible below the Share glyph. */
+.design-topbar .share-meter {
+  inset: auto var(--sp-2) 0;
+  height: 3px;
+  border-radius: var(--radius-pill);
+}
 
 .dtb-split {     box-shadow: var(--ui-effect-bevel);display: inline-flex; align-items: stretch; border-radius: var(--ui-radius-control); overflow: hidden;    background: var(--ui-color-surface-muted); }
 .dtb-split .dtb-btn { border: 0; border-radius: 0; }
@@ -133,23 +136,12 @@
 .dtb-split .dtb-split-caret { padding-inline: var(--sp-2); border-inline-start: 1px solid var(--ui-color-border-default); }
 .dtb-split .dtb-split-caret .dtb-ic svg { width: calc(14px * var(--a11y-fs)); height: calc(14px * var(--a11y-fs)); }
 
-.dtb-name {
-  flex: 0 1 clamp(120px, 22vw, 280px);
+.design-topbar .dtb-tool-title {
+  flex: 0 1 auto;
+  inline-size: auto;
   min-inline-size: 0;
-  padding: var(--sp-2) var(--sp-4);
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-control);
-  background: transparent;
   color: inherit;
-  font: inherit;
-  font-size: var(--ui-type-body);
-  font-weight: 600;
-  text-overflow: ellipsis;
 }
-.dtb-name::placeholder { color: var(--ui-color-text-muted); font-weight: 400; }
-.dtb-name:hover { background: var(--ui-color-surface-muted); }
-.dtb-name:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; background: var(--ui-color-surface-canvas); }
-
 .dtb-intent {
   flex: none;
   padding-inline: var(--sp-3);
@@ -315,15 +307,10 @@
 .design-topbar[data-density="icons"],
 .design-topbar[data-density="compact"],
 .design-topbar[data-density="min"] { gap: var(--sp-2); --dtb-pad: var(--sp-4); }
-/* Compact and min: the centre cluster (and then Share and the Present menu) live in
-   the hamburger; the name takes the freed width so it never truncates first. */
-.design-topbar[data-density="compact"] .dtb-name,
-.design-topbar[data-density="min"] .dtb-name { flex: 1 1 auto; }
-
 /* A compact header keeps the document name, Undo, Redo, Export and the profile queue reachable. */
 .design-topbar[data-density="phone"] { gap: 2px; padding-left: max(4px, var(--safe-left)); padding-right: max(4px, var(--safe-right)); }
 .design-topbar[data-density="phone"] :is(.chrome-topleft, [data-topbar="file"], .dtb-intent, .dtb-split, .dtb-search, .dtb-assets) { display: none; }
-.design-topbar[data-density="phone"] .dtb-name { flex: 1 1 90px; min-width: 90px; width: 0; min-height: 44px; padding-inline: 4px; box-sizing: border-box; }
+.design-topbar[data-density="phone"] .dtb-tool-title { flex: 1 1 auto; }
 .design-topbar[data-density="phone"] .dtb-right { flex: none; gap: 2px; }
 .design-topbar[data-density="phone"] .dtb-btn { flex: none; width: 44px; height: 44px; padding: 0; }
 .design-topbar[data-density="phone"] .dtb-label { display: none; }
@@ -343,6 +330,4 @@
    it goes with the rest of it. !important because the kill switch has to beat a
    `display` set by any layer, matching the list in parts/editor.css. */
 .tool-view.is-chrome-hidden .design-topbar { display: none !important; }
-.dtb-save-status { width: 8px; height: 8px; flex: 0 0 8px; border-radius: var(--radius-round); background: var(--ui-color-text-muted); overflow: hidden; font-size: 0; }
-.dtb-save-status[data-dirty="true"] { background: var(--ui-color-action-primary); }
 }

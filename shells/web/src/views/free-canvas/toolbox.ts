@@ -381,7 +381,7 @@ export function buildToolbar(fc: FcCtx): void {
       // Back to the Start chooser (plans/142 WP-1) - the "start a document from
       // something" group. The pick applies through the tool's own
       // undoable path, so it is one ⌘Z away, never a destructive reset.
-      if (actions?.newFromTemplate)
+      if (!barMounted && actions?.newFromTemplate)
         items.push({
           label: t('New from template'),
           icon: icon(SVG.templates),
@@ -390,7 +390,7 @@ export function buildToolbar(fc: FcCtx): void {
         });
       // "Bulk from rows" - the same group, because it is the other way a document
       // arrives: one sheet of rows in, one render per row out (plans/147 M1).
-      if (actions?.bulk)
+      if (!barMounted && actions?.bulk)
         items.push({
           label: t('Bulk from rows'),
           icon: icon(SVG.rows),

@@ -15,18 +15,51 @@ import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
 /** Local project tiles use the same move payload in the grid and list. */
-export function wireProjectDragSources(root: HTMLElement, selected?: ReadonlyMap<string, string>): void {
+export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<string, string>, onAction: (action: 'folder' | 'batch', ref: string) => void): void {
+  let source: HTMLElement | null = null;
+  let active: HTMLElement | null = null;
+  function clear(): void {
+    active?.classList.remove('is-drop');
+    active = null;
+  }
+  for (const button of root.querySelectorAll<HTMLElement>('[data-create-btn="folder"], .projects-batch-btn')) {
+    const action = button.matches('.projects-batch-btn') ? 'batch' : 'folder';
+    button.addEventListener('dragover', event => {
+      if (!source || source.dataset.kind === 'folder' || !event.dataTransfer) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = action === 'batch' ? 'copy' : 'move';
+      if (active !== button) clear();
+      active = button;
+      button.classList.add('is-drop');
+    });
+    button.addEventListener('dragleave', event => {
+      if (!button.contains(event.relatedTarget as Node | null)) clear();
+    });
+    button.addEventListener('drop', event => {
+      clear();
+      if (!source || source.dataset.kind === 'folder') return;
+      const ref = source.dataset.ref!;
+      if (event.dataTransfer?.getData('text/lolly-' + source.dataset.kind) !== ref) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onAction(action, ref);
+    });
+  }
   for (const tile of root.querySelectorAll<HTMLElement>('.folder-tile:is([data-kind="session"], [data-kind="image"], [data-kind="folder"])')) {
     const kind = tile.dataset.kind!;
     tile.draggable = true;
     tile.addEventListener('dragstart', event => {
       const ref = tile.dataset.ref!;
-      const count = selected?.has(ref) ? [...selected.values()].filter(value => value !== 'template').length : 1;
+      const count = selected.has(ref) ? [...selected.values()].filter(value => value !== 'template').length : 1;
       startCardDrag(event, tile, 'move', { ['text/lolly-' + kind]: ref }, count);
+      source = tile;
+      if (kind !== 'folder' && event.dataTransfer) event.dataTransfer.effectAllowed = 'copyMove';
       tile.classList.add('is-dragging');
       root.classList.add(kind === 'folder' ? 'is-dragging-folder' : 'is-dragging-session');
     });
     tile.addEventListener('dragend', () => {
+      source = null;
+      clear();
       tile.classList.remove('is-dragging');
       root.classList.remove('is-dragging-session', 'is-dragging-folder');
     });

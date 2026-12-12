@@ -2225,6 +2225,14 @@ button.fc-readout:empty { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor > :not(.stage-nav-level) { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor .stage-nav-level { min-height: 44px; }
 
+/* Phones use the stage's two-finger zoom. Keep the account button available. */
+@media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
+  .stage-nav .stage-nav-level,
+  .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor {
+    display: none;
+  }
+}
+
 /* Group scope breadcrumb pill ("Group · Done") while drilled into a group. */
 .fc-scope-crumb {
   position: absolute;

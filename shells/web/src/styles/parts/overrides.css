@@ -149,8 +149,6 @@ body > svg:not([style]) {
 .convert-view .chrome-topleft .home-fab,
 .pdfx-view .chrome-topleft .home-fab,
 .scriptst-view .chrome-topleft .home-fab,
-.verify-view .chrome-topleft .home-fab,
-.dashboard-view .chrome-topleft .home-fab,
 .start-view .start-back-row .home-fab,
 .start-view .ds-bar-exit .home-fab,
 .lab-back [data-home-fab] { display: none; }

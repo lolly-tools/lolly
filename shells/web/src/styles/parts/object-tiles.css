@@ -29,9 +29,9 @@
   ) center / 16px 16px;
   color: var(--ui-color-text-default);
   overflow: hidden;
+  box-shadow: var(--object-shadow), var(--object-inset);
   transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
     box-shadow var(--ui-motion-card-hover), opacity var(--ui-motion-feedback);
-  box-shadow: var(--object-shadow), var(--object-inset);
 }
 @media (hover: hover) {
   :is(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop) {

@@ -2538,8 +2538,25 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
 /* Reserve room so the fixed bar never buries the last tile row. */
 .gallery.has-selection { padding-bottom: calc(8rem + var(--safe-bottom)); }
 @media (max-width: 640px) {
-  /* Phones: the footer wraps to two rows, so lift the bar higher and let it wrap. */
-  .gallery-bulkbar { flex-wrap: wrap; justify-content: center; width: min(92vw, 420px); border-radius: var(--radius); bottom: calc(7rem + var(--safe-bottom)); }
+  .gallery-bulkbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-2);
+    box-sizing: border-box;
+    width: min(92vw, 420px);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--radius);
+    bottom: calc(7rem + var(--safe-bottom));
+  }
+  .gallery-bulkbar-count { grid-area: 1 / 1; white-space: normal; }
+  .gallery-bulkbar-clear { grid-area: 1 / 2; justify-self: end; }
+  .gallery-bulkbar .gallery-bulkbar-actions {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
 }
 
 /* ── Touch hit-areas (plans/132 wave 2) ──────────────────────────────────────

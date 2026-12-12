@@ -1383,11 +1383,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
       } finally { if (!presenter) controlsWindow?.close(); }
     };
 
-    // The document name lives in ONE place - the export sheet's filename field - and three
-    // surfaces read and write it (the Document-info panel, the top bar, the save snapshot's
-    // `__label`). Hoisted out of the `info` literal below so the bar shares the exact same
-    // pair rather than a second copy of the selector.
-    const { get: getFilename, set: setFilename, placeholder: getFilenamePlaceholder } = sessionName(actionsEl);
+    // Document info and the saved title use the export filename.
+    const { get: getFilename, set: setFilename } = sessionName(actionsEl);
 
     // History is a SINGLE-SLOT contract (`historyControls`), and this layout now has two
     // registrants: the overlay's rail pair and the top bar's. Fanning out here keeps the
@@ -1678,7 +1675,10 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // (a) The top bar. Every port is a live read off the overlay or this view; the
             // bar holds no state of its own beyond its own open menu.
             designTopbar = mountDesignTopbar({
-              unsaved: () => tview.userHasMadeChanges,
+              toolName: tview.tool.manifest.name,
+              variants: canSaveSession ? actionsApi?.openVariants : undefined,
+              bulk: canBulk ? tview.session.openBulk : undefined,
+              templates: () => hasTemplates || myTemplates.length ? openTemplatesMidSession : undefined,
               stageEl,
               canvasEl,
               // The Home pill moved out of the view's corner and into the bar's left slot
@@ -1686,14 +1686,6 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
               backPillHtml: backHomeHtml(backPillOpts),
               history: { undo: tview.history.undoHistory, redo: tview.history.redoHistory, register: registerHistory },
               revisions: actionsApi?.history || collabHandle?.history ? { open: () => { void tview.session.openRevisions(); } } : undefined,
-              name: {
-                get: getFilename,
-                set: setFilename,
-                // The export field's own placeholder IS the auto-filename (tool-actions keeps
-                // it fresh on every `lolly:export-open`), so reading it here needs no second
-                // implementation of the naming rules.
-                placeholder: getFilenamePlaceholder,
-              },
               intent: {
                 get: () => tview.designIntent,
                 set: (value) => {
@@ -1839,24 +1831,10 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // (this callback is a dynamic import behind it), so wire the bar's own subtree.
             mountBackPill(designTopbar.el, { intercept: tview.session.backPillIntercept });
             mountHomeFab(designTopbar.el, { intercept: tview.session.backPillIntercept });
-            // An edit made to the filename in the export sheet must show up in the bar. The
-            // event is dispatched on the actions panel and does not bubble, so listen there.
-            // Both edges of the sheet: it can open on one name and close on another (the field
-            // normalises, or an unsaved edit is dropped), and a bar left on the stale one
-            // writes it straight back over the sheet's at the next keystroke.
-            const onExportOpen = (): void => designTopbar?.sync();
-            actionsEl?.addEventListener('lolly:export-open', onExportOpen);
-            actionsEl?.addEventListener('lolly:export-close', onExportOpen);
-            // …and the OPEN event is not enough: it fires when the sheet opens, so a name
-            // typed into the Filename field while it is open left the bar showing the old
-            // one for the rest of the session - and the next keystroke in the bar wrote that
-            // stale value straight back over the sheet's. `input` bubbles up to the panel, so
-            // one delegated listener covers the field however it is rebuilt; the bar's own
-            // `sync()` skips an unchanged value, so this is inert while typing in the bar.
+            // Renaming in Export participates in document recovery.
             const onFilenameInput = (e: Event): void => {
               if ((e.target as HTMLElement | null)?.closest?.('[data-action="filename"]')) {
                 tview.session.markUserDirty('filename');
-                designTopbar?.sync();
               }
             };
             actionsEl?.addEventListener('input', onFilenameInput);
@@ -2006,8 +1984,6 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             const prevChromeCleanup = viewEl._cleanup;
             viewEl._cleanup = () => {
               workspace?.destroy();
-              actionsEl?.removeEventListener('lolly:export-open', onExportOpen);
-              actionsEl?.removeEventListener('lolly:export-close', onExportOpen);
               actionsEl?.removeEventListener('input', onFilenameInput);
               // Unregister the inspector BEFORE destroying it, so a late object-bar rebuild
               // cannot reveal a section on a column that is already gone - and take it out of

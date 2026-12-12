@@ -522,6 +522,7 @@
 .tool-guide-btn:hover { background: hsl(var(--accent)); color: hsl(var(--foreground)); }
 .multi-edit-btn:focus-visible,
 .tool-guide-btn:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+#tool-menu-trigger:not([aria-expanded="true"]):not(:has(+ #sidebar-tool-commands button:not([hidden]))) { display: none; }
 .multi-edit-btn[disabled] { opacity: 0.5; cursor: default; }
 /* Icon-only, like .history-btn above - the glyph carries the whole control. */
 .multi-edit-btn svg,
@@ -4138,6 +4139,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     -webkit-user-select: none;
   }
   .tool-layout.is-sheet-dragging .sidebar-header { cursor: grabbing; }
+  .sidebar[data-reading-inputs] .sidebar-back-row:not(:focus-within) { display: none; }
 
   /* Grip is pinned to the divider line itself (fixed, out of the panel's flow),
      so it's always visible and grabbable no matter how short the panel gets. */

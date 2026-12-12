@@ -103,7 +103,7 @@ test('web shell: two signed uploads dropped on a Design page are components of i
       const transfer = new DataTransfer();
       transfer.items.add(new File([new Uint8Array(a)], 'harbour-photo.png', { type: 'image/png' }));
       transfer.items.add(new File([new Uint8Array(b)], 'generated-sky.png', { type: 'image/png' }));
-      const target = document.querySelector('[data-topbar="name"]')!;
+      const target = document.querySelector('[data-topbar="tool-actions"]')!;
       for (const type of ['dragenter', 'dragover']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }));
       target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer, clientX: 10, clientY: 10 }));
     }, { a: Array.from(photo), b: Array.from(sky) });

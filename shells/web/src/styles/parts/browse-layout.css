@@ -380,7 +380,21 @@
 .tool-masonry[data-browse-layout="list"] .gtile-meta > .gtile-name { grid-column: 1; grid-row: 1; font-size: var(--ui-type-title) !important; }
 .tool-masonry[data-browse-layout="list"] .gtile-meta > :is(.gtile-desc, .gtile-resume) { grid-column: 2; grid-row: 1; }
 .tool-masonry[data-browse-layout="list"] .gtile-status { display: none; }
-.tool-masonry[data-browse-layout="list"] .gtile .tile-check { inset-block-start: 50%; transform: translateY(-50%); }
+.tool-masonry[data-browse-layout="list"] .gtile .tile-check {
+  position: relative;
+  order: 1;
+  flex: none;
+  inset: auto;
+  margin-inline: var(--sp-2);
+}
+@media (pointer: coarse) {
+  .tool-masonry[data-browse-layout="list"] .gtile .tile-check {
+    margin-inline: max(0px, calc((var(--ui-size-target) - var(--object-check-size)) / 2));
+  }
+  .tool-masonry[data-browse-layout="list"] .gtile .tile-check::after {
+    inset: calc((100% - var(--ui-size-target)) / 2);
+  }
+}
 /* On a phone a row is the thumbnail, the name, the chip and "+ New"; Continue, where
    there is a session, takes a second line under the name. */
 @media (max-width: 640px) {

@@ -271,7 +271,7 @@ export interface ActionsCtx {
   curUnit: string;
   sendOpen: boolean;
   sendTargetsReady: Promise<void>;
-  multiBtn: HTMLButtonElement;
+  makingVariants?: boolean;
   previewing: boolean;
   /** The mounted rights row (plan 253), or undefined on a runtime without it. */
   rightsRow: RightsRowHandle | undefined;
