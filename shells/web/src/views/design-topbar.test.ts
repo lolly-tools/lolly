@@ -70,7 +70,6 @@ interface Calls {
   exportFormat?: string;
   markMenu: number;
   zoom: string[];
-  names: string[];
   resize: number;
 }
 
@@ -79,14 +78,13 @@ function fixture(over: Partial<DesignTopbarOpts> = {}) {
   const canvasEl = dom.window.document.createElement('div');
   dom.window.document.body.append(stageEl, canvasEl);
 
-  const calls: Calls = { present: [], inputs: [], loop: [], share: 0, export: 0, markMenu: 0, zoom: [], names: [], resize: 0 };
+  const calls: Calls = { present: [], inputs: [], loop: [], share: 0, export: 0, markMenu: 0, zoom: [], resize: 0 };
   canvasEl.addEventListener('canvas-resize', () => { calls.resize++; });
 
   // An in-memory model that echoes setInput back through getInput - a real
   // round-trip, so a checkbox row that writes then re-reads is actually tested.
   const model = new Map<string, unknown>();
   let loopOn = false;
-  let docName = 'Quarterly deck';
   let timelineOpen = false;
   let navOpen = false;
   let inspOpen = false;
@@ -101,11 +99,7 @@ function fixture(over: Partial<DesignTopbarOpts> = {}) {
       redo: () => { calls.zoom.push('redo'); },
       register: s => { histSync = s; },
     },
-    name: {
-      get: () => docName,
-      set: v => { docName = v; calls.names.push(v); },
-      placeholder: () => 'design-2026-09-02',
-    },
+    toolName: 'Lolly Design',
     zoom: {
       fitAll: () => { calls.zoom.push('fitAll'); },
       fitArtboard: () => { calls.zoom.push('fitArtboard'); },
@@ -136,7 +130,6 @@ function fixture(over: Partial<DesignTopbarOpts> = {}) {
   };
   return {
     bar, opts, calls, stageEl, canvasEl, at,
-    setName: (v: string) => { docName = v; },
     /** Open a panel the way the rail, the object bar or the column's own control would -
      *  i.e. without the bar hearing about it. */
     openElsewhere: (which: 'timeline' | 'navigator' | 'inspector') => {
@@ -159,12 +152,12 @@ test('renders every documented control, in order, with the export/live contracts
   const f = fixture();
   const ids = Array.from(f.bar.el.querySelectorAll('[data-topbar]')).map(el => el.getAttribute('data-topbar'));
   assert.deepEqual(ids, [
-    'file', 'name',
+    'file', 'tool-actions',
     'undo', 'redo', 'fit-all', 'fit-artboard', 'zoom-level', 'zoom-out', 'zoom-in', 'timeline', 'navigator', 'inspector',
     // The hamburger (hidden at full width) sits ahead of Share: it is where the centre
     // cluster, then Share and the Present rows, fold as the bar narrows (syncDensity).
     'compact-undo', 'compact-redo', 'more',
-    'search', 'assets', 'share', 'present', 'present-menu', 'export',
+    'search', 'share', 'present', 'present-menu', 'export',
   ]);
   assert.equal(f.bar.el.className, 'design-topbar');
   assert.equal(f.bar.el.getAttribute('role'), 'toolbar');
@@ -288,7 +281,7 @@ test('the button that disables itself hands focus to its sibling, never to <body
 
   // Nothing to hand to (an emptied stack), and nobody to take it from: a sync that
   // did not disable the focused control must never steal focus from elsewhere.
-  const name = f.at('name');
+  const name = f.at('tool-actions');
   name.focus();
   f.emitHistory(false, false);
   assert.equal(dom.window.document.activeElement, name, 'an unrelated focus is left where it was');
@@ -445,12 +438,12 @@ test('the zoom cluster steps aside while the compact zoom bar holds the dock', (
   assert.equal(dock.subs, 0, 'destroy unsubscribes - a listener on a removed bar is a leak');
 });
 
-test('File menu stays immediately before the filename when the zoom bar is docked', () => {
+test('File menu stays immediately before the tool heading when the zoom bar is docked', () => {
   const dock = fakeDock();
   const f = fixture({ dock: dock.port });
   try {
     const file = f.at('file');
-    assert.equal(file.nextElementSibling, f.at('name'));
+    assert.equal(file.nextElementSibling?.textContent, 'Lolly Design');
     assert.equal(file.getAttribute('aria-label'), 'File menu');
     for (const docked of [true, false]) {
       dock.set(docked);
@@ -889,47 +882,16 @@ test('Fit artboard comes back when frames arrive and sync() is called', () => {
   f.bar.destroy();
 });
 
-// ── the name field ────────────────────────────────────────────────────────────
-
-test('the name field writes through on input and sync() re-reads it', () => {
-  const f = fixture();
-  const input = f.at('name') as HTMLInputElement;
-  assert.equal(input.value, 'Quarterly deck');
-  assert.equal(input.placeholder, 'design-2026-09-02', 'the auto-filename shows through an empty field');
-  input.value = 'Kickoff';
-  input.dispatchEvent(new W.Event('input', { bubbles: true }));
-  assert.deepEqual(f.calls.names, ['Kickoff']);
-  // A write from elsewhere (the export sheet renaming the file) reflects back...
-  f.setName('Renamed in export');
-  f.bar.sync();
-  assert.equal(input.value, 'Renamed in export');
-  // ...without echoing back out as a user edit.
-  assert.deepEqual(f.calls.names, ['Kickoff'], 'sync() must not look like typing');
-  f.bar.destroy();
-});
-
-test('the field survives the export sheet echoing back on every keystroke', () => {
-  // The host re-syncs the bar on every `input` from the export sheet's Filename field,
-  // because the sheet's OPEN event alone left a rename made in there stale for the rest
-  // of the session - and the bar then wrote its own stale value back over the sheet's.
-  // An unchanged value must therefore cost nothing at all: not a write, and not the
-  // selection collapse that assigning `.value` can carry.
-  const f = fixture();
-  const input = f.at('name') as HTMLInputElement;
-  input.value = 'Kickoff';
-  input.dispatchEvent(new W.Event('input', { bubbles: true }));
-  f.setName('Kickoff');                 // the sheet now holds what the bar typed
-  input.setSelectionRange(3, 3);
-  f.bar.sync();
-  assert.equal(input.value, 'Kickoff');
-  assert.equal(input.selectionStart, 3, 'an unchanged name is left completely alone');
-  assert.deepEqual(f.calls.names, ['Kickoff'], 'and the echo is never mistaken for typing');
-  f.bar.destroy();
-});
-
-test('a document with no auto-filename still shows a placeholder word', () => {
-  const f = fixture({ name: { get: () => '', set: () => {}, placeholder: () => '' } });
-  assert.equal((f.at('name') as HTMLInputElement).placeholder, 'Untitled');
+test('the tool heading groups available actions and leaves the filename in Export', () => {
+  const called: string[] = [];
+  const f = fixture({ bulk: () => called.push('bulk'), variants: () => called.push('variants') });
+  const menu = f.at('tool-actions');
+  assert.equal(f.bar.el.querySelector('h2')?.textContent, 'Lolly Design');
+  assert.equal(f.bar.el.querySelector('input'), null);
+  click(menu);
+  assert.deepEqual(f.rows().map(row => row.textContent), ['Make variants', 'Bulk from rows', 'Assets']);
+  click(f.rows()[1]!);
+  assert.deepEqual(called, ['bulk']);
   f.bar.destroy();
 });
 
@@ -999,19 +961,6 @@ test('one tooltip system: every bar control carries the app bubble below it, nev
   // The panel toggles say their key.
   assert.match(f.at('timeline').getAttribute('data-tip')!, /Timeline \((⌥|Alt\+)1\)/);
   assert.match(f.at('inspector').getAttribute('data-tip')!, /Inspector \((⌥|Alt\+)3\)/);
-  f.bar.destroy();
-});
-
-test('the document name shows whole on hover once the field has cut it short', () => {
-  const f = fixture();
-  const name = f.bar.el.querySelector<HTMLInputElement>('input.dtb-name')!;
-  // jsdom lays nothing out: scrollWidth and clientWidth are both 0, so the field is
-  // never "clipped" here and the hint is the rename prompt.
-  assert.equal(name.title, 'Rename this design');
-  Object.defineProperty(name, 'scrollWidth', { value: 400, configurable: true });
-  Object.defineProperty(name, 'clientWidth', { value: 120, configurable: true });
-  f.bar.sync();
-  assert.equal(name.title, 'Quarterly deck', 'the full name, once it overflows');
   f.bar.destroy();
 });
 

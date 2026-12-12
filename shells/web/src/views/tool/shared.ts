@@ -239,6 +239,7 @@ export interface ActionsApi {
   /** Where a quick save files an unfiled session: the project the last Save as… pick
    *  chose, or null to leave it where it is. Pass the result to `save` as `folderId`. */
   quickSaveFolder?: () => Promise<string | null>;
+  openVariants?: (anchor: HTMLButtonElement) => void;
   setDims?: (dims?: { width?: number; height?: number; unit?: string; dpi?: number }) => void;
   setFormat?: (fmt: string) => void;
   /** Narrow the export format bar to a mode/effect select option's `formats`

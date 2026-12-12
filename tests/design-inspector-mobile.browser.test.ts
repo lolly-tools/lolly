@@ -65,9 +65,10 @@ test('Design keeps compact actions, panels and timeline resizing usable across t
           const box = (await profile.boundingBox())!;
           assert.ok(box.width >= 44 && box.height >= 44 && box.x + box.width <= width!, 'profile queue stays reachable on phones');
         }
-        const title = (await page.locator('.dtb-name').boundingBox())!;
+        const title = (await page.locator('.dtb-tool-title').boundingBox())!;
         const exp = (await page.locator('[data-topbar="export"]').boundingBox())!;
-        assert.ok(title.width >= 90, `readable title at ${width}`);
+        assert.ok(title.width > 0 && title.x >= 0 && title.x + title.width <= width!, `visible tool heading at ${width}`);
+        assert.equal(await page.locator('.dtb-tool-title').innerText(), 'Design');
         assert.ok(exp.x >= 0 && exp.x + exp.width <= width! && exp.width >= 44, `Export at ${width}`);
         const handle = page.getByRole('separator', { name: 'Resize timeline' });
         assert.ok((await handle.boundingBox())!.height >= 44);
@@ -248,7 +249,8 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     });
     const exp = (await page.locator('[data-topbar="export"]').boundingBox())!;
     assert.ok(exp.x >= 0 && exp.x + exp.width <= 360);
-    assert.ok((await page.locator('.dtb-name').boundingBox())!.width >= 90);
+    assert.ok(await page.getByRole('heading', { name: 'Design', exact: true }).first().isVisible());
+    assert.ok(await page.locator('[data-topbar="tool-actions"]').isVisible());
     const actions = (await page.locator('.design-compact-actions').boundingBox())!;
     const bottomSpace = 640 - actions.y - actions.height;
     const barPadding = await page.locator('.design-compact-actions').evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
