@@ -1090,6 +1090,15 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
 .catalog[data-browse-density="compact"]:not([data-browse-layout]) .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(140px * var(--card-scale, 1))), 1fr)); gap: var(--grid-gap-tight); }
 
 /* Tile 3-dot context menu button, clickable List sort headers, and shared project root cards. */
+.catalog .cat-tile[draggable="true"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-a11y-motion="reduce"]) .catalog .cat-tile.is-touch-held { scale: 1.025; }
+}
 .catalog .cat-tile-menu {
   position: absolute;
   inset-block-start: 6px;

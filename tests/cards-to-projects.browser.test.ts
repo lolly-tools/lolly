@@ -10,10 +10,10 @@ const origin = process.env.LOLLY_IMPORT_TEST_URL;
 const skip = origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell';
 const ASSET_A = 'user/vector/1791536400000-drag-a', ASSET_B = 'user/vector/1791536400001-drag-b';
 
-async function openShell(): Promise<Page> {
+async function openShell(phone = false): Promise<Page> {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
   const browser = await getBrowser();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, hasTouch: phone, isMobile: phone, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage();
   await page.addInitScript(() => { for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack', 'lolly-personalize-dismissed']) localStorage.setItem(key, '1'); });
   await page.goto(`${origin}/#/`, { waitUntil: 'networkidle' });
@@ -242,6 +242,33 @@ test('selected asset cards go to a project from the tab, and into a folder when 
       const { createBridge } = await import('/src/bridge/index.ts' as string);
       return (await (await createBridge()).assets._listUserAssets()).filter((asset: { id: string }) => asset.id.startsWith(id)).length;
     }, 'user/vector/17915364'), 2, 'the folder holds references: no asset was copied');
+  } finally {
+    await page.context().close();
+    await closeBrowser();
+  }
+});
+
+test('a finger can carry an asset to the Projects chooser', { skip, timeout: 90_000 }, async () => {
+  const page = await openShell(true);
+  try {
+    const folder = await seed(page);
+    await page.goto(`${origin}/#/a`, { waitUntil: 'networkidle' });
+    const tile = page.locator(`.cat-tile[data-id="${ASSET_A}"]`);
+    await tile.scrollIntoViewIfNeeded();
+    const start = await centre(page, `.cat-tile[data-id="${ASSET_A}"] .cat-tile-open`);
+    const tab = await page.evaluate(async () => {
+      const { visibleViewTab } = await import('/src/components/view-toggle.ts' as string);
+      const rect = visibleViewTab('projects').getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    });
+    const input = await page.context().newCDPSession(page);
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+    await page.locator('.cat-tile.is-touch-held').waitFor({ timeout: 4000 });
+    await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [tab] });
+    await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.getByRole('button', { name: 'Launch', exact: true }).click();
+    await page.locator('.undo-toast').waitFor();
+    assert.deepEqual(await folderRefs(page, folder), [ASSET_A]);
   } finally {
     await page.context().close();
     await closeBrowser();

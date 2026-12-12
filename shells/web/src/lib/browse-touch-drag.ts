@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
-/** Let a finger move a local project card through the same targets as a system drag. */
-export function wireProjectTouchDrag(root: HTMLElement): void {
+/** Let a finger move a browse card through the same targets as a system drag. */
+export function wireBrowseTouchDrag(root: HTMLElement, selector: string, signal?: AbortSignal): void {
   const doc = root.ownerDocument;
   let held: HTMLElement | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -34,6 +34,10 @@ export function wireProjectTouchDrag(root: HTMLElement): void {
       edgeFrame = requestAnimationFrame(scrollEdge);
     }
   }
+  signal?.addEventListener('abort', () => {
+    if (position) finish(position, false);
+    else reset();
+  }, { once: true });
   const fire = (target: Element, type: string, touch: Touch, relatedTarget: Element | null = null): boolean =>
     !target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer,
       clientX: touch.clientX, clientY: touch.clientY, relatedTarget }));
@@ -60,14 +64,14 @@ export function wireProjectTouchDrag(root: HTMLElement): void {
     if (held) finish(event.changedTouches[0]!, false);
     suppressClick = false;
     const hit = event.target as Element;
-    if (event.touches.length !== 1 || hit.closest('.tile-check, .tile-menu-btn, input, select, textarea')) return;
-    held = hit.closest<HTMLElement>('.folder-tile[draggable="true"]');
+    if (event.touches.length !== 1 || hit.closest('.tile-check, .cat-check, .cat-tile-play, .tile-menu-btn, input, select, textarea')) return;
+    held = hit.closest<HTMLElement>(selector);
     if (!held) return;
     const touch = event.touches[0]!;
     originX = touch.clientX;
     originY = touch.clientY;
     timer = setTimeout(() => held?.classList.add('is-touch-held'), 250);
-  }, { passive: true });
+  }, { passive: true, signal });
   root.addEventListener('touchmove', event => {
     if (!held) return;
     const touch = event.changedTouches[0]!;
@@ -88,7 +92,7 @@ export function wireProjectTouchDrag(root: HTMLElement): void {
     position = touch;
     pointAt(touch);
     if (!edgeFrame) edgeFrame = requestAnimationFrame(scrollEdge);
-  }, { passive: false });
+  }, { passive: false, signal });
   root.addEventListener('touchend', event => {
     if (!held) return;
     if (held.classList.contains('is-touch-held')) {
@@ -96,18 +100,18 @@ export function wireProjectTouchDrag(root: HTMLElement): void {
       if (event.cancelable) event.preventDefault();
     }
     finish(event.changedTouches[0]!, true);
-  });
-  root.addEventListener('touchcancel', event => finish(event.changedTouches[0]!, false));
+  }, { signal });
+  root.addEventListener('touchcancel', event => finish(event.changedTouches[0]!, false), { signal });
   root.addEventListener('dragstart', event => {
     if (!event.isTrusted || !held) return;
     if (!transfer) { reset(); return; }
     event.preventDefault();
     event.stopPropagation();
-  }, true);
+  }, { capture: true, signal });
   root.addEventListener('click', event => {
     if (!suppressClick || !event.detail) return;
     suppressClick = false;
     event.preventDefault();
     event.stopPropagation();
-  }, true);
+  }, { capture: true, signal });
 }

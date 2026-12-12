@@ -43,6 +43,7 @@ import { assetBaseId } from '../lib/asset-favourites.ts';
 import { icon } from '../lib/icons.ts';
 import { wireTileSelect } from '../lib/tile-select.ts';
 import { getSessionSource } from '../lib/session-source.ts';
+import { wireBrowseTouchDrag } from '../lib/browse-touch-drag.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
 import { wireEscapeClearsSelection } from '../lib/bulk-bar.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
@@ -483,6 +484,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   viewEl.addEventListener('dragstart', cat.wiring.onTileDragStart);
   // A card released on the Projects tab asks which project takes the card.
   const tabDrop = new AbortController();
+  wireBrowseTouchDrag(viewEl, '.cat-tile[data-id][draggable="true"]', tabDrop.signal);
   wireAssetTabDrop((ids) => { void cat.bulk.addToProject(ids); }, tabDrop.signal);
   // The ground behind the assets follows the app's light or dark scheme until the Dark
   // ground switch says otherwise, so a theme change while the view is open moves it too.
