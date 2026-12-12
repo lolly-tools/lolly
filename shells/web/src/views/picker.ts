@@ -826,7 +826,8 @@ async function render(
   root.addEventListener('dragstart', (e) => {
     const cardEl = (e.target as HTMLElement).closest?.('[data-asset-id]') as HTMLElement | null;
     if (!cardEl || !(e as DragEvent).dataTransfer) return;
-    startAssetCardDrag(e, cardEl.closest<HTMLElement>('.asset-picker-card') ?? cardEl, cardEl.dataset.assetId!);
+    const id = cardEl.dataset.assetId!;
+    startAssetCardDrag(e, cardEl.closest<HTMLElement>('.asset-picker-card') ?? cardEl, id, [], candidateById.get(id));
   });
   root.querySelector<HTMLElement>('.asset-picker-panel')?.addEventListener('keydown', (e) => {
     if (e.target === searchInput) {
@@ -2573,7 +2574,7 @@ function card(ref: AssetRef): string {
   // Everything with no action stays the exact single plain pick button it was before.
   if (!inspectBtn && !upBtn && !cutBtn && !vidBtn && !audBtn) {
     return `
-    <button type="button" class="asset-picker-card" data-asset-id="${escapeHtml(ref.id)}" draggable="true">
+    <button type="button" class="asset-picker-card" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
       ${inner}
       ${formatBadge(ref)}
     </button>
@@ -2581,7 +2582,7 @@ function card(ref: AssetRef): string {
   }
   return `
     <div class="asset-picker-card asset-picker-card-actionable">
-      <button type="button" class="asset-picker-card-pick" data-asset-id="${escapeHtml(ref.id)}" draggable="true">
+      <button type="button" class="asset-picker-card-pick" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
         ${inner}
       </button>
       ${inspectBtn}

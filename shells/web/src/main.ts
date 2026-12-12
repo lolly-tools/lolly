@@ -307,7 +307,7 @@ const ROUTES: Record<RouteName, RouteSpec> = {
   multi: { label: 'Multi-edit', viewClasses: ['multi-view'], footer: 'none' },
   // Components keeps its footerNav SPECIMEN (in-flow, neutralised in components.css)
   // rather than the live bar.
-  components: { label: 'Component library', footer: 'none' },
+  components: { label: 'Component library', viewClasses: ['cl-view', 'components-view'], footer: 'none' },
   // The specification browser (#/document-model, plan 276). Hash routes only -
   // no pretty path and no APP_PATH_WORDS entry, because a path word is permanent
   // and this is a draft. Keys on the SLUG, like the docs reader, so moving

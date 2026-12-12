@@ -552,7 +552,8 @@ export function wire(cat: CatCtx): void {
 export const onTileDragStart = (cat: CatCtx, e: DragEvent): void => {
   const tile = (e.target as HTMLElement).closest?.('.cat-tile[data-id]') as HTMLElement | null;
   if (!tile || !e.dataTransfer) return;
-  startAssetCardDrag(e, tile, tile.dataset.id!, [...cat.selected]);
+  const id = tile.dataset.id!;
+  startAssetCardDrag(e, tile, id, [...cat.selected], cat.assetById.get(id));
 };
 export function wiringOps(cat: CatCtx) {
   return {
