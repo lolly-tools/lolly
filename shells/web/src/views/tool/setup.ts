@@ -278,6 +278,9 @@ export async function guardNetworkAndSeed(tview: ToolViewCtx): Promise<void> {
   tview.presentLoop = urlFlags.has('kiosk');
 
   tview.initialValues = openedSession.values;
+  if (tview.teamDesignRules && !tview.initialValues.__designTool) {
+    tview.initialValues = { ...tview.initialValues, __designTool: tview.teamDesignRules as InputValue };
+  }
   const assetOpening = takeAssetOpeningSeed(toolId, routeSlot ?? '');
   if (assetOpening) tview.initialValues = { ...tview.initialValues, ...assetOpening.values };
   // The carried model wins outright, and only here. It is not a competing source of

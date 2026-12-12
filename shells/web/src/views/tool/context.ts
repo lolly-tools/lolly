@@ -128,6 +128,7 @@ export interface ToolViewCtx {
   presentLoop: boolean;
   presentationScene?: import('../present-production/scene.ts').PresentationScene;
   initialValues: Record<string, InputValue>;
+  teamDesignRules?: unknown;
   designIntent: DesignIntent;
   refreshDesignExperience: (_pickDefault?: boolean) => void;
   syncDesignIntentChrome: () => void;
