@@ -2492,23 +2492,11 @@ export function renderInputs(
   // Reparenting a focused text field for its emoji button blurs the field.
   // Restore focus and the caret once all controls are in their final positions.
   if (focusId) {
-    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"], [data-toggle-id="${CSS.escape(focusId)}"]`);
-    if (restored) {
-      restored.focus({ preventScroll: true });
-      if (selStart != null && restored.setSelectionRange) restored.setSelectionRange(selStart, selEnd!);
-    }
+    const id = CSS.escape(focusId);
+    restoreFieldFocus(el, `[data-input-id="${id}"], [data-toggle-id="${id}"]`, selStart, selEnd);
   }
-
   if (blockFocusId && !focusFloating) {
-    const restored = el.querySelector<HTMLInputElement>(
-      `[data-field-id="${CSS.escape(blockFocusId)}"]`
-    );
-    if (restored) {
-      restored.focus({ preventScroll: true });
-      if (selStart != null && restored.setSelectionRange) {
-        restored.setSelectionRange(selStart, selEnd!);
-      }
-    }
+    restoreFieldFocus(el, `[data-field-id="${CSS.escape(blockFocusId)}"]`, selStart, selEnd);
   }
 
   if (vecFocusKey) {
@@ -2519,6 +2507,13 @@ export function renderInputs(
     restored?.focus({ preventScroll: true }); // number inputs expose no caret to restore
   }
   });
+}
+
+function restoreFieldFocus(panel: HTMLElement, selector: string, start: number | null | undefined, end: number | null | undefined): void {
+  const field = panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
+  if (!field) return;
+  field.focus({ preventScroll: true });
+  if (start != null && end != null && field.setSelectionRange) field.setSelectionRange(start, end);
 }
 
 // Starting value for a freshly-added block field. An explicit `default` wins;
