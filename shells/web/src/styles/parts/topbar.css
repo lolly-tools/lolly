@@ -191,9 +191,7 @@
 
 .profile-menu-sep {
   height: 1em;
-  margin: 4px 6px;
-  background: transparent;
-  margin-bottom:-.5em;
+  margin: 4px 6px -.5em;
   background: radial-gradient(ellipse 50% 100% at 50% 0, var(--docs-rule-glow), transparent 72%) top / 100% 100% no-repeat;
   flex: none;
 }

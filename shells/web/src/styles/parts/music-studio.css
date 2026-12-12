@@ -520,8 +520,6 @@
     background: var(--ui-color-surface-canvas);
     box-shadow: var(--ui-edge-faint), var(--ui-elevation-control);
   }
-  /* The heads sit on the raised surface; the step to the canvas is the only divide. */
-  .ms-heads { }
   .ms-lane-head {
     position: relative;
     box-sizing: border-box;

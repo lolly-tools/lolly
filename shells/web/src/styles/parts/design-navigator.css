@@ -33,9 +33,8 @@
   padding: var(--sp-4) var(--sp-3) var(--sp-5);
   pointer-events: auto;
 
-      background:   color-mix(in oklab, var(--ui-color-surface-raised) 40%, var(--ui-color-surface-muted));
-      background:color-mix(in oklab, var(--ui-color-surface-raised) 80%, transparent);
-      backdrop-filter: blur(20px);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 80%, transparent);
+  backdrop-filter: blur(20px);
   color: var(--ui-color-text-default);
   font-size: var(--ui-type-body);
   box-shadow: var(--ui-elevation-panel);
