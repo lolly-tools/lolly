@@ -16,7 +16,7 @@ function selectionCount(doc: Document, count: number): HTMLElement {
 }
 
 /** Only the artwork travels. The original card continues to own focus and its drop slot. */
-export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string, count = 1) {
+export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string, count = 1, nativeDrag = false) {
   const doc = source.ownerDocument;
   const win = doc.defaultView!;
   const rect = source.getBoundingClientRect();
@@ -41,7 +41,7 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   const keepHeldTouch = (event: TouchEvent) => {
     if (event.touches.length === 1 && event.cancelable) event.preventDefault();
   };
-  if (pointerType === 'touch') doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
+  if (pointerType === 'touch' && !nativeDrag) doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
 
   const spring = motionAllowed() && typeof win.requestAnimationFrame === 'function';
   let left = x - anchorX, top = y + tipGap;
@@ -142,13 +142,14 @@ export function moveCardSlots(cards: HTMLElement[], change: () => void): void {
 function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): boolean {
   const doc = card.ownerDocument;
   const win = doc.defaultView!;
-  if (!win.matchMedia?.('(any-pointer: fine)').matches || !motionAllowed()) return false;
+  if (!motionAllowed()) return false;
+  const touch = win.matchMedia?.('(pointer: coarse)').matches;
   const art = card.querySelector<HTMLElement>('.cat-tile-fig, .folder-cover, .tile-cover');
   const title = card.querySelector('.cat-tile-name, .tile-title')?.textContent?.trim();
   if (!art || !title) return false;
 
   const { clientX: x, clientY: y } = event;
-  const lift = liftCard(card, art.cloneNode(true), title, x, y, 'mouse', count);
+  const lift = liftCard(card, art.cloneNode(true), title, x, y, touch ? 'touch' : 'mouse', count, true);
   const marker = doc.createElement('div');
   marker.className = 'browse-drag-marker';
   marker.inert = true;
@@ -160,7 +161,7 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
   event.dataTransfer!.setDragImage(marker, -8, -8);
   win.setTimeout(() => marker.remove(), 0);
 
-  const controller = new AbortController();
+  const controller = new win.AbortController();
   const listeners = { capture: true, signal: controller.signal };
   let drop: DragEvent | null = null;
   let destination: HTMLElement | null = null;
@@ -170,7 +171,7 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
     marker.remove();
     lift.finish(drop?.defaultPrevented ? destination : card);
   }
-  function move(next: DragEvent) {
+  function move(next: MouseEvent) {
     lift.visible(true);
     const button = (next.target as Element | null)?.closest?.('[data-create-btn], .projects-batch-btn');
     lift.move(next.clientX, next.clientY, button?.getBoundingClientRect());
@@ -189,7 +190,11 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
   }, listeners);
   event.target!.addEventListener('dragend', finish, listeners);
   // A spring-opened folder can replace the source before the system sends dragend.
-  doc.addEventListener('pointermove', finish, listeners);
+  doc.addEventListener('pointermove', next => {
+    if (next.pointerType === 'touch' && card.isConnected && !drop) move(next);
+    else finish();
+  }, listeners);
+  doc.addEventListener('pointerdown', finish, listeners);
   win.addEventListener('pagehide', finish, listeners);
   queueMicrotask(() => { if (event.defaultPrevented) finish(); });
   return true;
