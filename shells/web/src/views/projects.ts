@@ -819,7 +819,7 @@ export async function mountProjects(
     // overlay and only ?q= at mount (or exitSearch) changes `query`.
     const hasActiveOpts = sortBy !== 'modified' || sortRev || (folderId == null && !sharedFolder && rootKindFilter !== 'all');
     return `
-      <div class="projects${inFolder ? ' projects--folder' : ''}${query ? ' projects--searching' : ''}">
+      <div class="projects${inFolder ? ' projects--folder' : ''}${query ? ' projects--searching' : ''}" data-allow-page-zoom>
         ${viewTopbarHtml({
           active,
           right: projectsTopRight(folderId && folderId !== UNCAT && folderId !== TEMPLATES ? folderId : null, hasActiveOpts),
