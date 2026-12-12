@@ -303,7 +303,7 @@ async function busy<T>(btn: HTMLButtonElement, label: string, work: () => Promis
  * never imports org/index.ts, which lazy-loads it, so the two stay out of a cycle.
  * Without a reader there is no invite policy and "People" is not offered.
  */
-export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () => InviteConfig | null = () => null): HTMLElement | null {
+export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () => InviteConfig | null = () => null, purpose: 'team' | 'field-request' = 'team'): HTMLElement | null {
   const writer = getSessionSource()?.write;
   const toolId = ctx.toolId;
   if (!writer || !toolId) return null;
@@ -321,7 +321,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       ? 'padding-bottom:.9rem;border-bottom:1px solid hsl(var(--border))'
       : 'margin-top:.9rem;padding-top:.8rem;border-top:1px solid hsl(var(--border))',
   });
-  section.append(el('h3', { text: tRaw('Team'), style: HEADING_STYLE }));
+  if (purpose === 'team') section.append(el('h3', { text: tRaw('Team'), style: HEADING_STYLE }));
   const body = el('div');
   section.append(body);
 
@@ -394,6 +394,14 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
   const renderOrigin = (origin: TeamSessionOrigin, outcome?: SaveOutcome | null): void => {
     const seq = ++renderSeq;
     body.replaceChildren();
+    if (purpose === 'field-request') {
+      body.textContent = tRaw('Loading saved fields…');
+      const unavailable = () => { body.textContent = tRaw('Your design is saved. Reopen Share to try loading its fields again.'); };
+      void import('./team-field-links.ts').then(async m => {
+        if (!await m.addTeamFieldLinks(body, origin.sessionId, ctx.copy, true)) unavailable();
+      }).catch(unavailable);
+      return;
+    }
     const name = origin.label ? tRaw('Team session: {name}', { name: origin.label }) : tRaw('This document is a team session.');
     body.append(el('span', { className: 'share-shortest-note', text: name, style: 'display:block;margin-bottom:.5rem' }));
     const status = statusLine();
@@ -450,7 +458,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       actions.append(people);
     }
     body.append(actions, askSlot);
-    if (origin.toolId === 'design' && choice === 'save-changes' && ctx.document?.().inputs.__designTool) {
+    if (options.canRequestFields && origin.toolId === 'design' && choice === 'save-changes' && ctx.document?.().inputs.__designTool) {
       const fields = document.createElement('div');
       body.append(fields);
       void import('./team-field-links.ts').then(m => m.addTeamFieldLinks(fields, origin.sessionId, ctx.copy));
@@ -798,7 +806,7 @@ export async function addFieldRequestProjectPicker(parent: HTMLElement, close: (
   const { mountedDocumentReader } = await import('../lib/document-scope.ts');
   const documentReader = mountedDocumentReader('design');
   if (!documentReader) return;
-  const picker = buildTeamShareSection({ toolId: 'design', baseParts: [], document: documentReader, close, copy: text => navigator.clipboard.writeText(text) });
+  const picker = buildTeamShareSection({ toolId: 'design', baseParts: [], document: documentReader, close, copy: text => navigator.clipboard.writeText(text) }, undefined, 'field-request');
   if (!picker || !parent.isConnected) return;
   const section = document.createElement('details');
   section.className = 'team-field-links';

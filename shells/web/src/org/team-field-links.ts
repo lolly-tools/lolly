@@ -7,19 +7,16 @@ interface FieldOption { id: string; label: string }
 interface FieldOptions { rev: number; fields: FieldOption[] }
 
 /** The employee builds the link from the saved team master. Older instances omit this section. */
-export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, copy: (value: string) => Promise<void>): Promise<void> {
+export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, copy: (value: string) => Promise<void>, inline = false): Promise<boolean> {
   const path = '/api/v1/sessions/' + encodeURIComponent(sessionId);
   let options: FieldOptions;
   try {
     const res = await instanceFetch(instancePath(path + '/field-options'));
-    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return;
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return false;
     options = await res.json();
-  } catch { return; }
-  if (!options.fields?.length || !Number.isInteger(options.rev) || activeTeamSessionOrigin('design')?.sessionId !== sessionId) return;
+  } catch { return false; }
+  if (!options.fields?.length || !Number.isInteger(options.rev) || activeTeamSessionOrigin('design')?.sessionId !== sessionId) return false;
 
-  const details = document.createElement('details');
-  const summary = document.createElement('summary');
-  summary.textContent = tRaw('Request changes to fields');
   const form = document.createElement('form');
   const fields = document.createElement('fieldset');
   const legend = document.createElement('legend');
@@ -48,7 +45,7 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
   const make = document.createElement('button');
   make.type = 'submit'; make.className = 'btn btn--primary'; make.textContent = tRaw('Create field link');
   const link = document.createElement('input');
-  link.type = 'text'; link.readOnly = true; link.hidden = true; link.setAttribute('aria-label', tRaw('Field link'));
+  link.type = 'text'; link.className = 'field-input'; link.readOnly = true; link.hidden = true; link.setAttribute('aria-label', tRaw('Field link'));
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const review = document.createElement('a');
@@ -86,6 +83,15 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
     finally { make.disabled = false; fields.disabled = false; choice.disabled = false; }
   });
   form.append(fields, choice, make, link, status);
-  details.className = 'team-field-links';
-  details.append(summary, form, review); parent.append(details);
+  if (inline) {
+    parent.replaceChildren(form, review);
+  } else {
+    const details = document.createElement('details');
+    details.className = 'team-field-links';
+    const summary = document.createElement('summary');
+    summary.textContent = tRaw('Request changes to fields');
+    details.append(summary, form, review);
+    parent.append(details);
+  }
+  return true;
 }

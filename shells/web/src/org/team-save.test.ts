@@ -623,3 +623,48 @@ test('the empty picker offers no Ask to edit to someone who can make a project',
   const ask = section.querySelector<HTMLButtonElement>('[data-act="team-ask-edit"]');
   assert.ok(!ask || ask.hidden);
 });
+
+test('saving a fresh field request offers only its partner link and keeps the saved rules after reopening', async t => {
+  reset();
+  const nativeForm = globalThis.FormData;
+  globalThis.FormData = dom.window.FormData as typeof FormData;
+  t.after(() => { globalThis.FormData = nativeForm; });
+  registerSessionSource(createInstanceSessionSource('Acme', () => ({ sharing: { fieldRequests: true } })));
+  const copied: string[] = [];
+  const ctx = {
+    ...ctxFor(() => ({ inputs: { __designTool: { inputs: [] } }, label: 'Poster' })),
+    toolId: 'design',
+    copy: async (url: string) => { copied.push(url); },
+  };
+  router = (url) => {
+    if (url.endsWith('/api/v1/projects')) return json({ projects: [{ id: 'p1', name: 'Studio', myRole: 'editor' }] });
+    if (url.endsWith('/projects/p1/sessions')) return json({ id: 'master', rev: 1 }, 201);
+    if (url.endsWith('/master/field-options')) return json({ rev: 1, fields: [{ id: 'headline', label: 'Headline' }, { id: 'photo', label: 'Photo' }] });
+    if (url.endsWith('/api/v1/links')) return json({ url: 'https://instance.test/l/partner' }, 201);
+    return new Response(null, { status: 404 });
+  };
+  consumeTeamSessionOrigin('design');
+  const picker = mount(buildTeamShareSection(ctx, undefined, 'field-request'));
+  await settle();
+  click(picker, '[data-act="team-save-new"]');
+  await settle();
+  assert.equal(activeTeamSessionOrigin('design')?.hasDesignRules, true);
+  assert.equal(picker.querySelector('[data-act="team-copy-link"]'), null);
+  assert.equal(picker.querySelector('details'), null);
+  assert.equal(picker.querySelector<HTMLInputElement>('input[value="review"]')?.checked, true);
+  picker.querySelector<HTMLInputElement>('input[value="photo"]')!.checked = false;
+  picker.querySelector<HTMLInputElement>('input[value="live"]')!.checked = true;
+  const submit = () => picker.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { cancelable: true, bubbles: true }));
+  submit();
+  await settle();
+  const request = { kind: 'guest-edit', fieldRevision: 1, target: { toolId: 'design', sessionId: 'master', fieldRequest: { ids: ['headline'], mode: 'live' } } };
+  assert.deepEqual(writes.at(-1)?.body, request);
+  submit();
+  await settle();
+  assert.deepEqual(copied, ['https://instance.test/l/partner', 'https://instance.test/l/partner']);
+  assert.equal(writes.filter(w => w.url.endsWith('/links')).length, 1);
+  const reopened = mount(buildTeamShareSection(ctx));
+  await settle();
+  assert.ok(reopened.querySelector('.team-field-links summary'));
+  assert.equal(reopened.querySelectorAll('input[name="field"]').length, 2);
+});
