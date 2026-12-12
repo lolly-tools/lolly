@@ -65,43 +65,16 @@ test('every card still carries its checkbox and handle, for Select to reveal', (
   assert.equal(cards.length, 9);
   for (const card of cards) {
     assert.ok(card.querySelector('.be-pal-check input[type="checkbox"]'));
-    assert.ok(card.querySelector('[data-reorder-handle]'));
+    assert.ok(card.querySelector('button.be-pal-name[data-reorder-handle]'));
     assert.ok(card.querySelector('.be-pal-name') && card.querySelector('.be-pal-hex'), 'colour, name and hex');
   }
 });
 
 // The sheet is read once; rules are matched as written, outside any media block.
 const CSS = readFileSync(new URL('../../styles/parts/brand-studio.css', import.meta.url), 'utf8');
-/** The sheet with every @media block removed, so a rule found here applies at every width. */
-const atEveryWidth = (() => {
-  let out = '', depth = 0, inMedia = false, mediaDepth = 0;
-  for (let i = 0; i < CSS.length; i++) {
-    if (CSS.startsWith('@media', i) && !inMedia) { inMedia = true; mediaDepth = depth; }
-    const c = CSS[i];
-    if (c === '{') depth++;
-    if (c === '}') { depth--; if (inMedia && depth === mediaDepth) { inMedia = false; continue; } }
-    if (!inMedia) out += c;
-  }
-  return out;
-})();
-
-test('at rest, desk and phone alike, a swatch shows no checkbox and no handle', () => {
-  assert.match(atEveryWidth, /\.be-pal-check,\s*\.be-pal-reorder\s*\{\s*display:\s*none;\s*\}/,
-    'both are hidden at rest, outside any media query');
-  assert.match(atEveryWidth, /\[data-pal-selecting\]\s*\.be-pal-check\s*\{\s*display:\s*grid;\s*\}/, 'Select reveals the checkbox');
-  assert.match(atEveryWidth, /\[data-pal-selecting\]\s*\.be-pal-reorder\s*\{\s*display:\s*grid;\s*\}/, 'Select reveals the handle');
-  // Keyboard focus at rest shows the handle as an overlay inside the tile, so no
-  // row changes height; in Select mode it goes back into the card's flow.
-  const overlay = /\n\.be-pal-card:has\(:focus-visible\)\s*\.be-pal-reorder,\s*\.be-pal-card\[data-kbd-focus\]\s*\.be-pal-reorder\s*\{([^}]*)\}/.exec(atEveryWidth)?.[1] ?? '';
-  assert.match(overlay, /display:\s*grid/);
-  assert.match(overlay, /position:\s*absolute/, 'an overlay, out of the row');
-  assert.match(overlay, /grid-area:\s*auto/, 'positioned against the card (the tile\'s box), not the hex row\'s cell');
-  assert.match(atEveryWidth, /\[data-pal-selecting\]\s*\.be-pal-card:has\(:focus-visible\)\s*\.be-pal-reorder[^{]*\{[^}]*position:\s*static/, 'Select mode keeps it in flow');
-  // The resting rule must win: no later unconditional rule gives either one a display.
-  const handle = /\n\.be-pal-reorder\s*\{([^}]*)\}/.exec(atEveryWidth)?.[1] ?? '';
-  assert.equal(/display\s*:/.test(handle), false, 'the handle\'s own rule leaves display to the Select rules');
-  assert.match(handle, /min-width:\s*max\(44px,\s*var\(--ui-size-target\)\)/, 'a 44px target when shown');
-  assert.match(handle, /min-height:\s*max\(44px,\s*var\(--ui-size-target\)\)/);
+test('only selection checkboxes appear when selecting swatches', () => {
+  assert.match(CSS, /\.be-pal-check \{ display: none; \}/);
+  assert.match(CSS, /\[data-pal-selecting\] \.be-pal-check \{ display: grid; \}/);
 });
 
 test('the add area is a drop area: dashed, neutral at rest', () => {

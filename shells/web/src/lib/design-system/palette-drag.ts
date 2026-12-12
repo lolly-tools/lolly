@@ -346,8 +346,7 @@ export function mountPaletteDrag(palette: HTMLElement | null, ctx: PaletteDragCo
     let what: Carry['what'];
     let source: HTMLElement;
     if (card) {
-      // The grip keeps its own gesture (components/reorder-list.ts).
-      if (target.closest('[data-reorder-handle]')) return;
+      if (target.closest('label, input')) return;
       what = 'swatch'; source = card;
     } else {
       const head = target.closest<HTMLElement>('.be-pal-group-head');

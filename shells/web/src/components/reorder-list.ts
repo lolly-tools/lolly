@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 export interface ReorderOptions {
   layout?: 'list' | 'grid';
+  keyboardOnly?: boolean;
   instructions?: string;
   cancelled?: string;
   position?(index: number, count: number): string;
@@ -61,7 +62,7 @@ export function wireReorderList(root: HTMLElement, move: (from: number, to: numb
   };
   const down = (e: PointerEvent): void => {
     const handle = (e.target as Element).closest<HTMLElement>('[data-reorder-handle]');
-    if (!handle || e.button !== 0 || grab) return;
+    if (options.keyboardOnly || !handle || e.button !== 0 || grab) return;
     const from = rows().indexOf(handle.closest('[data-reorder-row]')!);
     if (from < 0) return;
     grab = { from, to: from, pointer: e.pointerId, handle };
