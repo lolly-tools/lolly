@@ -301,6 +301,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `design-tool/layout-preflight.ts` | Worker receipts are checked by the runtime that owns the exported DOM. | no | none | – |
 | `design-tool/policy.ts` |  | yes | indirect | – |
 | `design-tool/session-compiler.ts` | Compile a captured tool session without replacing its renderer. | yes | indirect | – |
+| `design-tool/session-fields.ts` | The named fields of a saved Lolly Design session, read and written in place (plan 377). | yes | none | – |
 | `design-tool/text-preflight.ts` | Worker hooks return receipts; only the runtime inspects the exported DOM. | no | none | – |
 | `design-version.ts` | design-version.ts - the pure model behind versioned design systems (plans/97 section 6a). | yes | `tests/design-version.test.ts` | – |
 | `display-type.ts` | Display type checks: three advisory readings of large text, taken from real glyph outlines and from painted pixels (plan 399, M1). | yes | `tests/display-type.test.ts` | – |

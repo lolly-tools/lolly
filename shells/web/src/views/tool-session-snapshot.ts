@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** The saved document envelope shared by Save, automatic history and .lolly. */
+import { getDesignToolDraft } from '../lib/design-tool-draft.ts';
+import type { Runtime } from '../../../../engine/src/runtime.ts';
 import { emojiParams } from '../../../../engine/src/emoji-style.ts';
 import type { EmojiStyleV1 } from '@lolly-tools/core';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
@@ -15,6 +17,13 @@ import type { SavedStateData } from '../bridge/state.ts';
  *  Share dialog's sections, so a document saved elsewhere carries the same values. */
 export function sessionInputValues(runtime: Pick<ToolRuntime, 'getModel'>): Record<string, InputValue> {
   return Object.fromEntries(runtime.getModel().map((i) => [i.id, i.value]));
+}
+
+export function teamDocumentInputs(runtime: Runtime): Record<string, unknown> {
+  const inputs: Record<string, unknown> = sessionInputValues(runtime);
+  const rules = getDesignToolDraft(runtime);
+  if (rules) inputs.__designTool = structuredClone(rules);
+  return inputs;
 }
 
 /** What a saved document carries beside its inputs and export settings. */

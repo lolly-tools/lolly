@@ -1093,6 +1093,8 @@ export type { LearningRenderable, LearningRendition } from './learning/delivery.
 export { learningExportKey, checkLearningExportSize, learningHandoff } from './learning/preflight.ts';
 export type { LearningExportSettings } from './learning/preflight.ts';
 
+export { designSessionDraft, designSessionFields, checkDesignSessionFields, fillDesignSession } from './design-tool/session-fields.ts';
+export type { DesignSessionField } from './design-tool/session-fields.ts';
 export { compileDesignTool } from './design-tool/compiler.ts';
 export type { CompiledDesignTool } from './design-tool/compiler.ts';
 export { compileSessionTool } from './design-tool/session-compiler.ts';

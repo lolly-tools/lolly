@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.409.0
+
+- A shell or service can read the named fields of a saved Design master, check proposed values against its authored rules, and apply those values to its layers. The engine exports `designSessionDraft`, `designSessionFields`, `checkDesignSessionFields`, `fillDesignSession` and the `DesignSessionField` type.
+
 ## 1.408.0
 
 - Display type checks (plan 399 M1). New pure `engine/src/display-type.ts` reads large text from glyph outlines and painted pixels: `inkEdges` and `edgeIsRound` (exact outline bounds, and whether an edge is met by a straight piece or by a curve or point), `inkAlignmentFindings` (display-size layers whose boxes share a left, right, top or baseline edge within `SHARED_EDGE_TOLERANCE_PX` while their letters differ by more than `INK_MISALIGNED_MIN_RATIO` of the larger font size, with the expected `OVERSHOOT_RATIO` of a round letter beside a flat one allowed for), `pairGaps` and `gapFindings` (the mean distance between two neighbouring outlines on `PAIR_GAP_SCANLINES` scanlines, open space read no deeper than `PAIR_GAP_REACH_RATIO` of the run's ink height, Latin, Greek and Cyrillic only, tight under `PAIR_GAP_TIGHT_RATIO` and loose over `PAIR_GAP_LOOSE_RATIO` of the run's median), `reduceRgba` (box filter) and `smallSizeLegibility` (contrast and stroke of a title in a `SMALL_SIZE_LONG_SIDE` px thumbnail), plus `strokeThickness`. `mountedFindingMessage` words the three new mounted findings `design.type.ink-misaligned`, `design.type.pair-gap` and `design.type.small-size`, and `MountedDesignFindingInput` evidence gains optional `other`, `edge`, `px`, `pair`, `spacing` and `stroke`. All three are advice and never stop an export. HostV1 is unchanged.

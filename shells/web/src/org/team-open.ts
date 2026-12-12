@@ -42,7 +42,7 @@ import { noteProjectOpened } from './opened-projects.ts';
 import { refreshToolReady } from '../lib/tool-ready.ts';
 import { flushAddressWrites } from '../lib/url-state.ts';
 import { setReviewTarget } from '../lib/review-target.ts';
-import { adoptTeamSessionOrigin, prepareTeamScope, rememberTeamSessionOrigin, teamAddressKey } from './team-session-origin.ts';
+import { activeTeamSessionOrigin, adoptTeamSessionOrigin, prepareTeamScope, rememberTeamSessionOrigin, teamAddressKey } from './team-session-origin.ts';
 import { prepareTeamOpenCollab } from './team-open-collab.ts';
 
 /** How one open ended. `status` is the HTTP status of a failed fetch (0: no answer,
@@ -179,7 +179,9 @@ export async function openTeamSession(sessionId: string, opts: TeamOpenOptions =
   if (projectId) noteProjectOpened(projectId);
   const label = teamSessionLabel(data);
   const role = await teamSessionRole(data, projectId);
+  const designRules = data.toolId === 'design' ? data.inputs.__designTool : undefined;
   const origin = {
+    ...(designRules ? { hasDesignRules: true as const } : {}),
     sessionId: data.id ?? sessionId,
     toolId: data.toolId,
     ...(projectId ? { projectId } : {}),
@@ -193,7 +195,11 @@ export async function openTeamSession(sessionId: string, opts: TeamOpenOptions =
   // Already on screen (the same document at the same address): setting the hash would
   // remount nothing, so a stash would wait for some later, unrelated mount. The
   // document on screen IS this session, so it takes the origin now.
-  if (teamAddressKey(hash) === teamAddressKey(window.location.hash)) {
+  const sameAddress = teamAddressKey(hash) === teamAddressKey(window.location.hash);
+  const active = activeTeamSessionOrigin(data.toolId);
+  const sameRevision = active?.sessionId === origin.sessionId && origin.rev !== undefined && active.rev === origin.rev;
+  const remountRules = sameAddress && Boolean(designRules || active?.hasDesignRules) && !sameRevision;
+  if (sameAddress && !remountRules) {
     adoptTeamSessionOrigin(origin);
     refreshToolReady();
     return { ok: true, toolId: data.toolId, hash, same: true };
@@ -214,8 +220,9 @@ export async function openTeamSession(sessionId: string, opts: TeamOpenOptions =
   // serialised into a link. Armed LAST, immediately before the navigation it belongs
   // to, so a failure above leaves nothing armed, and with the address it opens, so
   // only the mount at that address can spend the stash.
-  rememberTeamSessionOrigin(origin, { hash });
-  if (opts.replace) window.location.replace(hash);
+  rememberTeamSessionOrigin(origin, { hash, designRules });
+  if (remountRules) window.dispatchEvent(new Event('lolly:remount'));
+  else if (opts.replace) window.location.replace(hash);
   else window.location.hash = hash;
   return { ok: true, toolId: data.toolId, hash };
 }

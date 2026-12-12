@@ -145,3 +145,33 @@ test('the fields several sessions share: same id, same type, same limits, with e
   assert.deepEqual(sharedDesignFields([a]), []);
   assert.deepEqual(sharedDesignFields([]), []);
 });
+
+test('a team document carries its authored fields and the current layer values', async () => {
+  const { teamDocumentInputs } = await import('../views/tool-session-snapshot.ts');
+  const { setDesignToolDraft } = await import('./design-tool-draft.ts');
+  const values = notice();
+  const runtime = { getModel: () => [{ id: 'boxes', value: values.boxes }] } as unknown as Parameters<typeof teamDocumentInputs>[0];
+  assert.equal(teamDocumentInputs(runtime).__designTool, undefined);
+  setDesignToolDraft(runtime, values.__designTool as DesignToolDraftV1);
+  const inputs = teamDocumentInputs(runtime);
+  assert.deepEqual(designSessionFields(inputs), designSessionFields(values));
+});
+
+test('a team open restores the saved field bindings before the next team save', async () => {
+  const { rememberTeamSessionOrigin, consumeTeamSessionOrigin, teamDesignRules, releaseTeamSessionOrigin } = await import('../org/team-session-origin.ts');
+  const { restoreDesignToolDraft } = await import('./design-tool-draft.ts');
+  const { teamDocumentInputs } = await import('../views/tool-session-snapshot.ts');
+  const source = notice();
+  const ref = { sessionId: 'notice', toolId: 'design', rev: 7, hasDesignRules: true as const };
+  rememberTeamSessionOrigin(ref, { designRules: source.__designTool });
+  const origin = consumeTeamSessionOrigin('design');
+  assert.ok(origin);
+  try {
+    assert.equal(JSON.stringify(origin).includes('headline'), false);
+    const runtime = { getModel: () => [{ id: 'boxes', value: source.boxes }] } as unknown as Parameters<typeof teamDocumentInputs>[0];
+    restoreDesignToolDraft(runtime, await teamDesignRules(origin));
+    assert.deepEqual(designSessionFields(teamDocumentInputs(runtime)), designSessionFields(source));
+  } finally {
+    releaseTeamSessionOrigin();
+  }
+});
