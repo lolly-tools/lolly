@@ -186,3 +186,24 @@ test('corpus case: object styles reach strokes, corners and opacity in a convert
   const { boxes } = await read(Object.fromEntries(parts.map(p => [p.name, p.bytes])));
   assert.ok(boxes.some(b => Number(b.strokeW) > 0) || boxes.some(b => Number(b.opacity) < 100), 'some appearance reaches the boxes');
 });
+
+test('a packaged photo resolves from its original file URI and an explicit replacement still wins', async () => {
+  const uri = 'file:///Users/designer/Poster/Links/Photos/Blue%20harbour.png';
+  const files = pkg({ spread: '<Page GeometricBounds="0 0 200 300"/><Rectangle>' + path(80, 60) +
+    '<Image><Link LinkResourceURI="' + uri + '"/></Image></Rectangle>' });
+  files['Links/Photos/Blue harbour.png'] = enc('packaged');
+  files['Links/Blue harbour.png'] = enc('different photo');
+  const stored: string[] = [];
+  const storeImage = async (_path: string, bytes: Uint8Array) => {
+    stored.push(new TextDecoder().decode(bytes));
+    return { id: 'photo', source: 'user' as const, type: 'raster' as const, format: 'png' };
+  };
+  for (const linkedFiles of [{}, { [uri]: enc('supplied') }]) {
+    const [spread] = await readIdmlSpreads(files, parse, { linkedFiles, storeImage });
+    assert.equal(spread?.nodes[0]?.kind, 'image');
+  }
+  delete files['Links/Photos/Blue harbour.png'];
+  const [missing] = await readIdmlSpreads(files, parse, { storeImage });
+  assert.equal(missing?.nodes[0]?.kind, 'box');
+  assert.deepEqual(stored, ['packaged', 'supplied']);
+});
