@@ -2574,7 +2574,7 @@ function card(ref: AssetRef): string {
   // Everything with no action stays the exact single plain pick button it was before.
   if (!inspectBtn && !upBtn && !cutBtn && !vidBtn && !audBtn) {
     return `
-    <button type="button" class="asset-picker-card" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider ? ' data-provider-drag' : ''}>
+    <button type="button" class="asset-picker-card" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
       ${inner}
       ${formatBadge(ref)}
     </button>
@@ -2582,7 +2582,7 @@ function card(ref: AssetRef): string {
   }
   return `
     <div class="asset-picker-card asset-picker-card-actionable">
-      <button type="button" class="asset-picker-card-pick" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider ? ' data-provider-drag' : ''}>
+      <button type="button" class="asset-picker-card-pick" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
         ${inner}
       </button>
       ${inspectBtn}

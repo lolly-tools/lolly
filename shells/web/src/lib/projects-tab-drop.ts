@@ -181,7 +181,7 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
       if (event.pointerId !== held.pointerId) return;
       event.preventDefault();
       // The card trails the pointer, so the folder under the pointer stays in view.
-      held.lift?.move(event.clientX + 96, event.clientY, { top: event.clientY, bottom: event.clientY + 6 });
+      held.lift?.move(event.clientX, event.clientY);
       hover(targetAt(event.clientX, event.clientY));
     };
     const onUp = (event: PointerEvent): void => {

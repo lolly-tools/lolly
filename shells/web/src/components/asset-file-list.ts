@@ -23,7 +23,7 @@ export function mountAssetFileList(into: HTMLElement, ref: AssetRef, choose: (fi
     for (const file of matching) {
       const variant = selectAssetFile(ref, file), b = document.createElement('button'); b.type = 'button'; b.className = 'asset-file-choice';
       b.draggable = true;
-      b.setAttribute('data-provider-drag', '');
+      b.setAttribute('data-asset-file-drag', '');
       b.addEventListener('dragstart', event => startAssetCardDrag(event, b, variant.id, [], variant));
       b.setAttribute('aria-pressed', String(file.id === selected)); b.disabled = !!accepts && !accepts(variant);
       b.title = b.disabled ? tRaw('This slot cannot use this file type') : file.name;

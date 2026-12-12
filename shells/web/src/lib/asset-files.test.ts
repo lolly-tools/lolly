@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { writeProviderFileDrag } from './provider-file-drag.ts';
+import { writeProviderFileDrag } from './asset-file-drag.ts';
 import { assetFiles, selectAssetFile } from './asset-files.ts';
 import { parseFileAssetId, buildFileAssetId, parseThemedAssetId, parseTreatedAssetId, stripAssetModifiers } from '../../../../engine/src/asset-modifiers.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef } from '@lolly-tools/core/host-v1';
-import { writeProviderFileDrag } from './provider-file-drag.ts';
+import { writeIconFileDrag, writeProviderFileDrag } from './asset-file-drag.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
 function motionAllowed(): boolean {
@@ -22,8 +22,9 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   const rect = source.getBoundingClientRect();
   const width = Math.min(rect.width, 210);
   const height = Math.min(rect.height, 190);
-  const anchorX = (x - rect.left) * width / (rect.width || 1);
-  const anchorY = (y - rect.top) * height / (rect.height || 1);
+  const anchorX = Math.min(12, width / 2);
+  const anchorY = 0;
+  const tipGap = pointerType === 'touch' ? 18 : 9;
   const card = doc.createElement('div');
   card.className = 'launcher-drag-ghost';
   card.inert = true;
@@ -43,7 +44,7 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   if (pointerType === 'touch') doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
 
   const spring = motionAllowed() && typeof win.requestAnimationFrame === 'function';
-  let left = x - anchorX, top = y - anchorY;
+  let left = x - anchorX, top = y + tipGap;
   let lastLeft = left, angle = 0, velocity = 0;
   let frame = 0, lastTime = 0;
   const paint = () => {
@@ -69,12 +70,12 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
       caption.textContent = text ?? name;
       card.classList.toggle('is-leaving', text !== null);
     },
-    /** `beside` hangs the card below that span, or above with no room below, so the place it is held over stays in view. */
+    /** Keep the tip clear, including the changing label when hovering a drop button. */
     move(px: number, py: number, beside?: { top: number; bottom: number }) {
-      left = beside ? px - width / 2 : px - anchorX;
-      top = !beside ? py - anchorY : beside.bottom + height + 18 <= win.innerHeight ? beside.bottom + 10 : beside.top - height - 10;
-      // A card that is leaving waits whole at the edge, so its instruction can be read.
-      if (card.classList.contains('is-leaving')) {
+      left = px - anchorX;
+      top = Math.max(py + tipGap, beside ? beside.bottom + 4 : 0);
+      // Once the pointer has left the window, keep its release instruction readable.
+      if (card.classList.contains('is-leaving') && (px < 0 || py < 0 || px >= win.innerWidth || py >= win.innerHeight)) {
         left = Math.max(8, Math.min(win.innerWidth - width - 8, left));
         top = Math.max(8, Math.min(win.innerHeight - height - 8, top));
       }
@@ -171,7 +172,8 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
   }
   function move(next: DragEvent) {
     lift.visible(true);
-    lift.move(next.clientX, next.clientY);
+    const button = (next.target as Element | null)?.closest?.('[data-create-btn], .projects-batch-btn');
+    lift.move(next.clientX, next.clientY, button?.getBoundingClientRect());
   }
   doc.addEventListener('dragenter', move, listeners);
   doc.addEventListener('dragover', move, listeners);
@@ -227,6 +229,9 @@ export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy
 /** `selection` is every selected asset when the dragged card is one of them. */
 export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: string, selection: readonly string[] = [], ref?: AssetRef): void {
   const many = selection.length > 1 && selection.includes(id);
-  if (!many && event.dataTransfer && ref) writeProviderFileDrag(event.dataTransfer, ref, card.ownerDocument.baseURI);
+  if (!many && event.dataTransfer && ref) {
+    if (ref.meta?.provider) writeProviderFileDrag(event.dataTransfer, ref, card.ownerDocument.baseURI);
+    else writeIconFileDrag(event.dataTransfer, card, ref);
+  }
   startCardDrag(event, card, 'copy', { 'text/lolly-asset': id, 'text/plain': id, ...(many ? { 'text/lolly-assets': JSON.stringify(selection) } : {}) }, many ? selection.length : 1);
 }
