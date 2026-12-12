@@ -146,3 +146,25 @@ test('a held cover comes off when the new render fails', async () => {
   assert.ok(slide.classList.contains('is-failed'));
   dom.window.close();
 });
+
+test('a late render cannot clear or replace a baked cover that arrived while it was waiting', async () => {
+  for (const result of ['success', 'failure', 'timeout']) {
+    const s = bakedStrip();
+    let finish!: (value: { thumb: string; href: string }) => void;
+    let fail!: (error: Error) => void;
+    const pending = new Promise<{ thumb: string; href: string }>((resolve, reject) => { finish = resolve; fail = reject; });
+    const live = loadGalleryLook(s.gcar, s.slide, () => pending, result === 'timeout' ? 5 : 1000);
+    placeBakedCover(s.gcar, s.slide, '/covers/design.webp', Promise.resolve('#baked'), () => assert.fail());
+    s.fire('load');
+    if (result === 'failure') fail(new Error('Could not draw'));
+    else if (result === 'success') finish({ thumb: 'live.svg', href: '#live' });
+    await live;
+    finish({ thumb: 'late.svg', href: '#late' });
+    await Promise.resolve();
+    assert.equal(s.img.getAttribute('src'), '/covers/design.webp', result);
+    assert.equal(s.slide.classList.contains('is-loaded'), true, result);
+    assert.equal(s.slide.classList.contains('is-failed'), false, result);
+    assert.equal(s.slide.querySelector('a')?.getAttribute('href'), '#baked', result);
+    s.dom.window.close();
+  }
+});

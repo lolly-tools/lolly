@@ -8,6 +8,9 @@ import { drawsEverywhere, lookDrawAllowed, watchPreviewBattery, watchPreviewInpu
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { createPreviewQueue, type PreviewQueue, type PreviewTask } from '../lib/preview-queue.ts';
 
+// A baked file may arrive while a live render for the same slide is still waiting.
+const imageRequest = new WeakMap<HTMLImageElement, symbol>();
+
 /** A failed or stalled preview releases the serial queue and stays visibly failed. */
 export async function loadGalleryLook(
   gcar: HTMLElement,
@@ -18,14 +21,16 @@ export async function loadGalleryLook(
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
   // A cover held from before a repaint (showHeldLook) is a stand-in: the render replaces the held picture.
   if (!gcar.isConnected || !img || (img.getAttribute('src') && img.dataset.held === undefined)) return;
-  let expired = false;
+  const request = Symbol();
+  imageRequest.set(img, request);
+  const current = (): boolean => gcar.isConnected && imageRequest.get(img) === request;
   const work = async (): Promise<void> => {
     const { thumb, href } = await render();
-    if (expired || !gcar.isConnected) return;
+    if (!current()) return;
     if (!thumb) throw new Error('Preview unavailable');
     img.src = thumb;
     await img.decode();
-    if (expired || !gcar.isConnected) return;
+    if (!current()) return;
     delete img.dataset.held;
     slide.querySelector('a')?.setAttribute('href', href);
     markLookReady(gcar, slide);
@@ -33,8 +38,8 @@ export async function loadGalleryLook(
   try {
     await previewDeadline(work(), timeoutMs);
   } catch {
-    expired = true;
-    if (gcar.isConnected) {
+    if (current()) {
+      imageRequest.delete(img);
       img.removeAttribute('src');
       markLookFailed(gcar, slide);
     }
@@ -57,18 +62,19 @@ export function placeBakedCover(
 ): boolean {
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
   if (!gcar.isConnected || !img || (img.getAttribute('src') && img.dataset.held === undefined)) return false;
+  const request = Symbol();
+  imageRequest.set(img, request);
+  delete img.dataset.held;
   const stop = (): void => { img.removeEventListener('load', loaded); img.removeEventListener('error', failed); };
   const loaded = (): void => {
     stop();
-    if (!gcar.isConnected) return;
-    delete img.dataset.held;
+    if (!gcar.isConnected || imageRequest.get(img) !== request) return;
     void href.then((target) => slide.querySelector('a')?.setAttribute('href', target)).catch(() => { /* the default route stays */ });
     markLookReady(gcar, slide);
   };
   const failed = (): void => {
     stop();
-    if (!gcar.isConnected) return;
-    delete img.dataset.held;
+    if (!gcar.isConnected || imageRequest.get(img) !== request) return;
     img.removeAttribute('src');
     onMissing();
   };
@@ -124,7 +130,7 @@ export async function showHeldLook(gcar: HTMLElement, slide: HTMLElement, thumb:
   img.dataset.held = '';
   img.src = thumb;
   try { await img.decode(); } catch { return; }
-  if (gcar.isConnected && img.dataset.held !== undefined) markLookReady(gcar, slide);
+  if (gcar.isConnected && img.dataset.held !== undefined && img.getAttribute('src') === thumb) markLookReady(gcar, slide);
 }
 
 /**
