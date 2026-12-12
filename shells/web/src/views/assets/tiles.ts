@@ -353,7 +353,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
 // as a function is built only when the group is open: a folded group keeps a placeholder
 // and cat.deferredBodies holds the builder until expandDeferred() runs it, so a library
 // with dozens of folded groups builds none of their tiles up front.
-export function groupSection(cat: CatCtx, key: string, label: string, count: number | null, body: string | (() => string), extraClass = ''): string {
+export function groupSection(cat: CatCtx, key: string, label: string, count: number | null, body: string | (() => string), extraClass = '', headerControls = ''): string {
   const { collapsed } = cat;
   const isCollapsed = collapsed.has(key) && !cat.query;
   let bodyHtml = typeof body === 'string' ? body : '';
@@ -367,6 +367,7 @@ export function groupSection(cat: CatCtx, key: string, label: string, count: num
         ${count != null ? `<span class="cat-group-count">${count}</span>` : ''}
         <span class="cat-group-chevron">${CHEVRON}</span>
       </button>
+      ${headerControls}
       <div class="cat-group-body">${bodyHtml}</div>
     </section>`;
 }
