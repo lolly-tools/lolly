@@ -398,3 +398,29 @@ test('Utilities Card: an icon in every slot, and the choice is kept apart from T
     await context.close();
   }
 });
+
+test('Gallery and Cover Flow keep the list in place and stack the utility title under its icon', { skip }, async () => {
+  const browser = await getBrowser();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    await openGallery(page, '#/u?view=gallery');
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 400 }]) {
+      await page.setViewportSize(viewport);
+      const options = page.locator('#filter-popover');
+      if (!(await options.isVisible())) await page.locator('.gallery-viewopts').click();
+      const mode = options.locator('[data-be-seg="featured-view"]');
+      await mode.locator('[data-view="gallery"]').click();
+      const listTop = () => page.locator('.tool-masonry').evaluate(el => el.getBoundingClientRect().top);
+      const before = await listTop();
+      await mode.locator('[data-view="coverflow"]').click();
+      const tile = page.locator('.featured--coverflow .ftile--icon.is-centred').first();
+      await tile.waitFor({ state: 'attached' });
+      assert.ok(Math.abs(await listTop() - before) < 1, 'changing strip mode keeps the first row at the same height');
+      const glyph = await tile.locator('.ftile-iconfill svg').boundingBox();
+      const title = await tile.locator('.ftile-iconname').boundingBox();
+      assert.ok(glyph && title && glyph.height > 32 && title.y >= glyph.y + glyph.height - 1, 'the title clears the icon');
+    }
+  } finally {
+    await page.close();
+  }
+});
