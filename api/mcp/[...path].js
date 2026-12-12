@@ -82370,6 +82370,7 @@ function nodeToBox(node, opts) {
   const fit2 = FITS[n7.fit] ? n7.fit : seed.fit || "contain";
   return {
     id: id5,
+    ...n7.layerName ? { name: n7.layerName } : {},
     kind,
     x,
     y,
@@ -169326,6 +169327,14 @@ var init_idml_master = __esm({
 
 // engine/src/idml-read.ts
 import { strFromU8 } from "fflate";
+function linkedImageName(uri) {
+  const leaf = uri.split(/[?#]/, 1)[0].split(/[/\\]/).pop() || "";
+  try {
+    return decodeURIComponent(leaf).split(/[/\\]/).pop() || leaf;
+  } catch {
+    return leaf;
+  }
+}
 function packagedLink(uri) {
   if (/^[a-z][a-z\d+.-]*:/i.test(uri) && !/^file:/i.test(uri)) return;
   const at2 = uri.lastIndexOf("/Links/");
@@ -169406,11 +169415,9 @@ async function readIdmlSpreads(files, parse2, { warn: warn2 = () => {
         const name = path.split("/").pop() || "image.png";
         if (!images.has(path)) images.set(path, await storeImage(path, bytes2));
         const ref2 = images.get(path);
-        if (ref2 && (ref2.type === "raster" || ref2.type === "vector")) {
-          node.kind = "image";
-          node.image = ref2;
-        } else warn2(`Image ${name} could not be imported.`);
-      } else warn2(`Missing linked image: ${node._imagePath}. Supply its bytes to replace the placeholder.`);
+        if (ref2 && (ref2.type === "raster" || ref2.type === "vector")) node.image = ref2;
+        else warn2(`Image ${name} could not be imported.`);
+      } else warn2(`Missing linked image: ${node.layerName || "Image"}. In Design, select the image layer and choose Set image to add the original.`);
     }
     const pages = pageRects.filter((p) => p !== null);
     let size;
@@ -169482,10 +169489,11 @@ function walkItem(el, parentMatrix, group, ctx) {
   }
   if (hasPlacedContent(el)) {
     const link = Array.from(el.getElementsByTagName("Link"))[0];
-    const node2 = { kind: "box", ...base, fill: "", _imagePath: link?.getAttribute("LinkResourceURI") || "" };
+    const uri = link?.getAttribute("LinkResourceURI");
+    const node2 = uri ? { kind: "image", ...base, fill: "", _imagePath: uri, layerName: linkedImageName(uri) } : { kind: "box", ...base, fill: "" };
     push(node2);
     if (!node2.fill) node2.fill = "#eef1f0";
-    if (!link) ctx.warn("A placed graphic has no readable link and remains a placeholder.");
+    if (!uri) ctx.warn("A placed graphic has no readable link and remains a placeholder.");
     return;
   }
   const node = { kind: "box", ...base, fill: "" };
