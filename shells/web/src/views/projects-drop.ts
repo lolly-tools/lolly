@@ -278,14 +278,12 @@ export function wireProjectFolderTargets(
   moveDragged: (transfer: DataTransfer, destination: string | null) => Promise<boolean>,
   afterMove: (destination: string | null) => Promise<void>,
 ): void {
-  // Drop targets: the move-rail chips AND folder tiles (the open-button is the hit area).
+  // A folder tile accepts a drop on its open button.
   const targets: HTMLElement[] = [
     ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
     ...[...root.querySelectorAll('.folder-tile--folder')].map(t => t.querySelector<HTMLElement>('[data-open-folder]')).filter(Boolean) as HTMLElement[],
   ];
-  // Spring-loaded folders (plans/133 WP-5): hovering a folder target mid-drag
-  // for ~650ms navigates INTO it, so a deep move never needs two trips. The
-  // timer resets when the pointer leaves or the drop lands first.
+  // Hovering over a folder for 650 ms opens the next level during the drag.
   let springTimer: ReturnType<typeof setTimeout> | undefined;
   const armSpring = (dest: string | null): void => {
     clearTimeout(springTimer);
@@ -295,8 +293,7 @@ export function wireProjectFolderTargets(
   };
   const disarmSpring = (): void => clearTimeout(springTimer);
   root.addEventListener('dragend', disarmSpring);
-  // Breadcrumb segments + the back arrow are drop-NAV targets too: hovering
-  // springs up the tree; dropping moves to that ancestor.
+  // Breadcrumbs and the back arrow accept drops into an ancestor.
   for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
     const dest = crumb.dataset.openFolderNav ?? parentId ?? '';
     const destId = dest === '' ? null : dest;

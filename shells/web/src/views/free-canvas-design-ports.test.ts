@@ -687,7 +687,7 @@ test('setInspector routes the object bar’s Text button to reveal(text); null r
 // ══ 7. the mark menu trim ═════════════════════════════════════════════════════
 
 /** The rows the Design top bar takes over (plans/179 M1). */
-const BAR_OWNED = ['export', 'save', 'copy', 'share', 'undo', 'redo', 'transition', 'present'];
+const BAR_OWNED = ['export', 'save', 'copy', 'share', 'undo', 'redo', 'transition', 'present', 'templates', 'bulk'];
 /** …of which the bar carries a visible control for all but ONE. `transition` is
  *  doc-level and the bar has no transition control (nor has the inspector's Document
  *  section, nor the navigator, which only reads it as a chip), so dropping it left the
@@ -696,7 +696,7 @@ const BAR_OWNED = ['export', 'save', 'copy', 'share', 'undo', 'redo', 'transitio
  *  per-frame select that takes it over. */
 const BAR_SHED = BAR_OWNED.filter((k) => k !== 'transition');
 /** The rows the menu keeps whichever way round. */
-const MENU_OWNED = ['size', 'info', 'templates', 'bulk', 'css'];
+const MENU_OWNED = ['size', 'info', 'css'];
 
 test('with no top bar the mark menu is untouched', () => {
   const f = mount([frameBox('f1', 0, 0)]);
