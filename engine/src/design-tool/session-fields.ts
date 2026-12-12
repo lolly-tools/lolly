@@ -24,7 +24,7 @@ import {
   designSelection, designToolPolicy, validateDesignValues, writeDesignValue,
   type ArtboardVariantV1, type DesignInputV1, type DesignTargetV1, type DesignToolDraftV1, type DesignToolFindingV1,
 } from '@lolly-tools/core/design-tool-v1';
-import type { TextDocumentV1 } from '@lolly-tools/core/text-v1';
+import type { TextDocumentV1 } from '@lolly-tools/core';
 import { parseTextDocument } from '../text-story-document.ts';
 import { textStyleResolver } from '../text-styles.ts';
 
