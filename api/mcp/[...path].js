@@ -148521,7 +148521,7 @@ function compileDesignTool(definition, renderer, assets = {}) {
     name: definition.name,
     version: definition.version,
     engineVersion: responsive2 ? "^1.293.0" : dynamic ? "^1.249.0" : composed ? "^1.217.0" : "^1.199.0",
-    description: definition.description || "Share your design with your rules.",
+    description: definition.description || "Edit the fields, then download your design.",
     category: "designer",
     tags: ["design", "template"],
     status: "community",
