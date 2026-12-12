@@ -235,3 +235,11 @@ export function startAssetCardDrag(event: DragEvent, card: HTMLElement, id: stri
   }
   startCardDrag(event, card, 'copy', { 'text/lolly-asset': id, 'text/plain': id, ...(many ? { 'text/lolly-assets': JSON.stringify(selection) } : {}) }, many ? selection.length : 1);
 }
+
+/** The picker delegates drags from the file button or its artwork to the enclosing card. */
+export function startPickerAssetDrag(event: DragEvent, candidates: ReadonlyMap<string, AssetRef>): void {
+  const button = (event.target as Element | null)?.closest?.<HTMLElement>('[data-asset-id]');
+  const id = button?.dataset.assetId;
+  if (!button || !id || !event.dataTransfer) return;
+  startAssetCardDrag(event, button.closest<HTMLElement>('.asset-picker-card') ?? button, id, [], candidates.get(id));
+}

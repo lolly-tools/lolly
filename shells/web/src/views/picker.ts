@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { startAssetCardDrag } from '../lib/card-drag-motion.ts';
+import { startPickerAssetDrag } from '../lib/card-drag-motion.ts';
 import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
@@ -823,12 +823,7 @@ async function render(
 
   // Drag a card out of the picker (plans/134 P7): carries `text/lolly-asset`,
   // the same payload catalog tiles set - a slot behind the dialog can take it.
-  root.addEventListener('dragstart', (e) => {
-    const cardEl = (e.target as HTMLElement).closest?.('[data-asset-id]') as HTMLElement | null;
-    if (!cardEl || !(e as DragEvent).dataTransfer) return;
-    const id = cardEl.dataset.assetId!;
-    startAssetCardDrag(e, cardEl.closest<HTMLElement>('.asset-picker-card') ?? cardEl, id, [], candidateById.get(id));
-  });
+  root.addEventListener('dragstart', event => startPickerAssetDrag(event, candidateById));
   root.querySelector<HTMLElement>('.asset-picker-panel')?.addEventListener('keydown', (e) => {
     if (e.target === searchInput) {
       // Enter commits a ready tool-render card (paste link → ↵ → use).
