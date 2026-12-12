@@ -118,7 +118,7 @@ export function uploadsSectionHtml(cat: CatCtx, items: AssetRef[]): string {
   const allSel = items.length > 0 && items.every(a => selected.has(a.id));
   const treatable = cat.photoTreatments.length > 0 && items.some(a => a.type === 'raster');
   const colourRow = treatable
-    ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colour')}</span>${cat.thumbs.treatmentSwatchRow(cat.catPhotoTreatment)}</div>`
+    ? `<div class="cat-group-colours">${cat.thumbs.treatmentSwatchRow(cat.catPhotoTreatment)}</div>`
     : '';
   const dropzone = `<div data-dropzone-mount${items.length ? '' : ' data-empty'}></div>`;
   const trashLabel = cat.trashCount ? tRaw('Open Trash, {n} items', { n: cat.trashCount }) : t('Open Trash, empty');
@@ -133,9 +133,9 @@ export function uploadsSectionHtml(cat: CatCtx, items: AssetRef[]): string {
         ${items.length ? `<span class="cat-group-count">${items.length}</span>` : ''}
         <span class="cat-group-chevron">${CHEVRON}</span>
       </button>
+      ${colourRow}
       <div class="cat-group-body">
         <div class="cat-uploads-toolbar"><div class="cat-uploads-strip" role="group" aria-label="${escapeText(t('Your uploads'))}">${dropzone}${actions}</div>${selectBar}</div>
-        ${colourRow}
         ${items.length ? assetGridHtml(cat, key, items) : ''}
       </div>
     </section>`;
@@ -184,11 +184,11 @@ export function assetsSectionHtml(cat: CatCtx): string {
     const themableGroup = cat.iconThemes.length > 0 && items.some(isThemable);
     const treatableGroup = !themableGroup && cat.photoTreatments.length > 0 && items.some(a => a.type === 'raster');
     const colourRow = themableGroup
-      ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colours')}</span><div class="cat-group-colours-row">${cat.thumbs.iconSwatchRow(cat.catIconTheme)}</div></div>`
+      ? `<div class="cat-group-colours">${cat.thumbs.iconSwatchRow(cat.catIconTheme)}</div>`
       : treatableGroup
-        ? `<div class="cat-dl-section cat-group-colours"><span class="cat-dl-label">${t('Colour')}</span>${cat.thumbs.treatmentSwatchRow(cat.catPhotoTreatment)}</div>`
+        ? `<div class="cat-group-colours">${cat.thumbs.treatmentSwatchRow(cat.catPhotoTreatment)}</div>`
         : '';
-    parts.push(cat.tiles.groupSection(g.key, g.label, items.length, () => colourRow + assetGridHtml(cat, g.key, items)));
+    parts.push(cat.tiles.groupSection(g.key, g.label, items.length, () => assetGridHtml(cat, g.key, items), '', colourRow));
   }
   if (packItems.length) {
     parts.push(cat.tiles.groupSection('emoji-sets', categoryLabel('emoji-sets'), packItems.length, () => assetGridHtml(cat, 'emoji-sets', packItems)));

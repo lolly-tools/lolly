@@ -492,7 +492,6 @@
 
 /* The formatted-download row under the actions grid. */
 .cat-text-dl { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .5rem; }
-.cat-text-dl .cat-dl-label { font-size: .74rem; color: hsl(var(--muted-foreground)); margin-right: .15rem; }
 /* The provenance passport (plans/136 W2a): the flat lamp strip + licence chips
    above the asset name - one glance, whole trust state. */
 .cat-passport { margin: 0 0 6px; }
@@ -829,7 +828,23 @@
    above). The longer side hits whichever max it reaches first; object-fit letterboxes. */
 .cat-dl-img { max-width: 100%; max-height: 130px; object-fit: contain; }
 .cat-dl-section { margin-bottom: 14px; }
-.cat-dl-label { display: block; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: hsl(var(--muted-foreground)); margin-bottom: 6px; }
+.catalog .cat-group:has(> .cat-group-colours) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.catalog .cat-group:has(> .cat-group-colours) > .cat-group-head {
+  flex: 1 1 max-content;
+  width: auto;
+}
+.catalog .cat-group > .cat-group-colours {
+  max-width: 100%;
+  margin-inline-start: auto;
+  margin-block-end: var(--sp-6);
+}
+.catalog .cat-group-colours > .cat-dl-themes { justify-content: flex-end; }
+.catalog .cat-group.is-collapsed > .cat-group-colours { display: none; }
+.catalog .cat-group:has(> .cat-group-colours) > .cat-group-body { flex: 0 0 100%; min-width: 0; }
 /* An icon group's Colours row: the swatches, then the Dark ground switch that decides
    which pairing each colourway offers (views/assets/filters.ts groundSwitchHtml). */
 .cat-group-colours-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); }
@@ -841,7 +856,7 @@
 .cat-dl-hint { color: hsl(var(--muted-foreground)); font-size: var(--fs-sm); }
 .cat-dl-select { width: 100%; }
 .cat-dl-field { display: grid; gap: var(--sp-2); font-size: var(--fs-sm); }
-.cat-dl-field > span:first-child:not(.cat-dl-label) { font-weight: 650; }
+.cat-dl-field > span:first-child { font-weight: 650; }
 .cat-dl-unit { display: flex; align-items: center; gap: var(--sp-2); color: hsl(var(--muted-foreground)); }
 .cat-dl-unit .field-input { min-width: 0; width: 100%; color: hsl(var(--foreground)); }
 .cat-dl-advanced {
