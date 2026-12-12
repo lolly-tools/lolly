@@ -105,6 +105,7 @@
 .pro-preview-dialog[open] { display: flex; flex-direction: column; }
 .pro-preview-dialog header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; }
 .pro-preview-dialog h2 { margin: 0; font-size: var(--fs-xl); overflow-wrap: anywhere; }
+.pro-preview-dialog > img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
 .pro-preview-dialog iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
 @media (max-width: 720px) {
   .pro-filter-bar .pro-filter-search-wrap { flex: 1 1 6rem; min-width: 0; }

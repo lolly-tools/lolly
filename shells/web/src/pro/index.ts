@@ -25,7 +25,7 @@ import { mountKitPanel, type KitPanel } from './kit-panel.ts';
 import { mountFactoryLenses, type FactoryLensesController } from './factory-lenses.ts';
 import { captureKitEdits, restoreKit, type KitState } from './kit-model.ts';
 import { isHiddenSlot, BATCH_SLOT_PREFIX } from '../lib/batch-slots.ts';
-import { sizeSetsReadingOf } from '@lolly/engine';
+import { isUnit, sizeSetsReadingOf } from '@lolly/engine';
 import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import { wireHelpTips, unwireHelpTips } from '../components/help-tip.ts';
 import { createPrintPopoverController } from './print-popover.ts';
@@ -79,6 +79,7 @@ import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
+import { isBatchFile } from './file-source.ts';
 import { chooseSourceAssetField } from './source-asset.ts';
 import { runBatchWithProgress } from './run-overlay.ts';
 import { startBatchExport, isBatchRunActive } from '../lib/batch-job.ts';
@@ -687,11 +688,11 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         if (index >= 3 && !DEFAULT_VISIBLE_COLS.has(c.key)) state.collapsed.add(c.key);
       }
       if (field) {
-        row.values[field.key] = field.ref;
+        row.values[field.key] = field.value;
         state.collapsed.delete(field.key);
         delete row.sourceAssetId;
         const label = loaded.manifest.inputs.find(input => input.id === field.key)?.label || field.key;
-        const notice = tRaw('Placed {file} in {field}.', { file: String(field.ref.meta?.name || field.ref.id), field: label });
+        const notice = tRaw('Placed {file} in {field}.', { file: field.name, field: label });
         showProgress(`<p class="pro-progress-msg">${escape(notice)}</p>`);
       }
     } catch (error) {
@@ -1404,7 +1405,12 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const toSheetBtn = viewEl.querySelector<HTMLButtonElement>('#pro-tosheet')!;
   toSheetBtn.addEventListener('click', () => {
     const cells: { art: { id: string } }[] = [];
-    for (const row of rowActions.scope()) {
+    const rows = rowActions.scope();
+    if (rows.some(row => Object.values(row.values).some(isBatchFile))) {
+      announce(t('Export file-backed rows as images before placing them in Print Sheet.'));
+      return;
+    }
+    for (const row of rows) {
       if (!row.toolId || !row.manifest) continue;
       // A Design row draws with its named field values written into its layers.
       const values = rowRenderValues(row);
@@ -1481,7 +1487,10 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const route = rowPreviewRoute({ ...row, values: rowRenderValues(row) }, row.manifest, state);
     const title = tRaw('{name}, row {n}', { name: row.manifest.name, n: state.rows.indexOf(row) + 1 });
     closePreview?.();
-    closePreview = openRowPreview(route, title, () => { closePreview = undefined; });
+    const image = Object.values(row.values).some(isBatchFile)
+      ? async (signal: AbortSignal) => (await renderRowToBlob(row, host, { format: 'png', width: row.outWidth, height: row.outHeight, unit: row.unit && isUnit(row.unit) ? row.unit : undefined, signal })).blob
+      : undefined;
+    closePreview = openRowPreview(route, title, () => { closePreview = undefined; }, image);
   }
 
   function exportCsv() {
