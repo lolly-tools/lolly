@@ -24,6 +24,10 @@ Without `format`, the download uses the first format the tool lists. Without `fi
 
 `format=` takes any value in the tool's `render.formats`. A format the tool does not list falls back gracefully. [Every format Lolly can open and make](/info/formats.html) says what each format is for.
 
+### Check a download link
+
+Open the address in a new browser profile before handing it off. A local profile or a [separate Chrome desktop](https://cloudbrowser.tv/browser-in-browser#browser-profiles) keeps this check apart from your saved editor state. With `export` removed, the same inputs open as a preview. With `export` present, check the downloaded file's name, format and dimensions. For a QR code, scan the downloaded image and compare the decoded address with the `url` input.
+
 ::: details Every format value
 Not every tool offers every format. The `render.formats` list in `schemas/tool.schema.json` defines the full set.
 
