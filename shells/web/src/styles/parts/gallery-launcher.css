@@ -483,3 +483,19 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
 }
 
 }
+
+.gtile .gallery-card-menu { display: none; }
+@media (pointer: coarse) {
+  .gtile .gallery-card-menu {
+    display: inline-flex;
+    min-width: 40px;
+    min-height: 40px;
+    z-index: 3;
+  }
+  [data-browse-layout="list"] .gtile .gallery-card-menu {
+    inset-inline-end: 48px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  [data-browse-layout="list"] .gtile:has(.gallery-card-menu) .gtile-meta { padding-inline-end: 42px; }
+}

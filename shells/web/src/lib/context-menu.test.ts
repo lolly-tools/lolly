@@ -166,6 +166,38 @@ test('press-and-hold (touch) opens the menu and swallows the trailing click', (t
   t.mock.timers.reset();
 });
 
+test('a project card keeps a stationary touch hold available for dragging when it has an actions button', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness(), tile = h.tile('a');
+  tile.draggable = true;
+  tile.innerHTML = '<button class="tile-menu-btn">Actions</button>';
+  fire(tile, 'pointerdown', { pointerType: 'touch' });
+  t.mock.timers.tick(700);
+  assert.ok(fire(tile, 'contextmenu', { pointerType: 'touch' }).defaultPrevented);
+  fire(tile, 'pointerup');
+  assert.equal(h.openMenuEl(), null);
+  fire(tile, 'contextmenu', { pointerType: 'mouse' });
+  assert.ok(h.openMenuEl());
+  h.menu.destroy();
+});
+
+test('a draggable tile offers its hold menu on release and lets a system drag win', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = harness(), tile = h.tile('a');
+  tile.draggable = true;
+  for (const end of ['dragstart', 'pointercancel', 'pointerup']) {
+    fire(tile, 'pointerdown', { pointerType: 'touch' });
+    t.mock.timers.tick(500);
+    assert.ok(fire(tile, 'contextmenu', { pointerType: 'touch' }).defaultPrevented);
+    assert.equal(h.openMenuEl(), null);
+    fire(tile, end);
+    if (end !== 'pointerup') fire(tile, 'pointerup');
+    assert.equal(!!h.openMenuEl(), end === 'pointerup');
+  }
+  assert.ok(fire(tile, 'click').defaultPrevented);
+  h.menu.destroy();
+});
+
 test('press-and-hold cancels on travel (a scroll, not a hold) and on mouse pointers', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const h = harness();

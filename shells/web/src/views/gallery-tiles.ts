@@ -92,7 +92,8 @@ export const viewFavKey = (id: string): string => `view:${id}`;
  *  `.tile-check` primitive as projects/catalog tiles (folder-tiles.ts), with a
  *  gallery-scoped reveal (gallery.css). `ref` doubles as the tile's selection
  *  key: the tool id, or `view:<id>` for a utility view card. */
-const selectDot = (ref: string, name: string): string => selectToggle(ref, null, false, name);
+const cardControls = (ref: string, name: string): string => selectToggle(ref, null, false, name) +
+  `<button type="button" class="tile-menu-btn gallery-card-menu" data-gallery-menu aria-haspopup="menu" aria-label="${escapeHtml(tRaw('Actions for {name}', { name }))}">${icon('menu')}</button>`;
 
 const PLUS_ICON = icon('plus');
 const DOC_ICON = icon('document');
@@ -156,7 +157,7 @@ export function viewCardMarkup(v: UtilityView): string {
           </span>
         </div>
       </div>
-      ${selectDot(viewFavKey(v.id), v.name)}
+      ${cardControls(viewFavKey(v.id), v.name)}
     </article>`;
 }
 
@@ -236,7 +237,7 @@ export function cardMarkup(
             ${statusBadge}
           </div>
         </div>
-        ${selectDot(tool.id, tool.name)}
+        ${cardControls(tool.id, tool.name)}
       </article>
     `;
   }
@@ -365,7 +366,7 @@ export function cardMarkup(
             : statusBadge}
         </div>
       </div>
-      ${selectDot(tool.id, tool.name)}
+      ${cardControls(tool.id, tool.name)}
     </article>
   `;
 }

@@ -7,6 +7,7 @@
  * the person still has a choice to make.
  */
 import type { createFolderStore } from '../folders.ts';
+import { wireProjectTouchDrag } from './projects-touch-drag.ts';
 import { startCardDrag } from '../lib/card-drag-motion.ts';
 import { setProjectsRefresh, wireAssetFolderDrops } from '../lib/projects-tab-drop.ts';
 import type { PickerHost } from './picker.ts';
@@ -19,6 +20,7 @@ export type ProjectDropAction = 'duplicate' | 'render' | 'folder' | 'batch';
 
 /** Local project tiles use the same move payload in the grid and list. */
 export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<string, string>, onAction: (action: ProjectDropAction, ref: string) => void): void {
+  wireProjectTouchDrag(root);
   let source: HTMLElement | null = null;
   let active: HTMLElement | null = null;
   let label: { node: HTMLElement; text: string } | null = null;

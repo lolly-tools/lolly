@@ -9,7 +9,7 @@
  *   item count pill.
  * - Spring-loaded `.launcher-folder-popover` with inline rename, `Ungroup`, Escape /
  *   backdrop dismissal with focus restore, and 420ms drag-outside unfiling.
- * - Pointer drag (`> 8px` mouse travel or `340ms` touch press-hold), outer-28% slot
+ * - Pointer drag (`> 8px` mouse travel or `250ms` touch press-hold), outer-28% slot
  *   reordering, and 380ms center-44% dwell-to-group with `.is-launcher-drop-group`.
  * - Keyboard (`Alt+Shift+Arrow*` instant reorder, `G` group with neighbor) and
  *   keyboard/gamepad spatial Carry Mode (`startCarryMode`, bottom HUD bar, context
@@ -52,7 +52,7 @@ export interface LauncherItemMeta {
 }
 
 export interface LauncherTimers {
-  /** Touch/pen hold duration before lifting a tile (default 340ms). */
+  /** Touch/pen hold duration before lifting a tile (default 250ms). */
   holdMs?: number;
   /** Center-zone dwell duration before arming folder creation/join (default 380ms). */
   groupDwellMs?: number;
@@ -140,7 +140,8 @@ export interface GalleryLauncherController {
 const DRAG_SLOP_PX = 8;
 const OUTER_EDGE_RATIO = 0.26;
 const GROUP_OUTER_EDGE_RATIO = 0.16;
-const DEFAULT_HOLD_MS = 340;
+const DEFAULT_HOLD_MS = 250;
+const TOUCH_HOLD_SLOP_PX = 12;
 const DEFAULT_GROUP_DWELL_MS = 220;
 const DEFAULT_POPOVER_EXIT_MS = 420;
 const DEFAULT_GRID_COLS = 4;
@@ -182,7 +183,7 @@ function isInteractiveControl(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return Boolean(
     target.closest(
-      '.tile-check, .launcher-folder-ungroup, .launcher-folder-close, input, textarea, select, [data-motion-play]',
+      '.tile-check, [data-gallery-menu], .launcher-folder-ungroup, .launcher-folder-close, input, textarea, select, [data-motion-play]',
     ),
   );
 }
@@ -1372,7 +1373,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
       : state.sourceEl.querySelector('.launcher-group-mosaic')?.cloneNode(true) ?? buildMosaicCell(undefined);
-    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.startX, state.startY, state.pointerType, state.refs.length);
+    state.lift = liftCard(state.sourceEl, art, resolveSlotLabel(slot), state.lastX, state.lastY, state.pointerType, state.refs.length);
   }
 
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
@@ -1560,6 +1561,12 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const pt = readPointerEvent(ev);
     if (pt.button !== 0) return;
 
+    if (drag) {
+      if (pt.pointerId !== drag.pointerId) abortPointerDrag(true);
+      return;
+    }
+    if ((ev as PointerEvent).isPrimary === false) return;
+
     const sourceEl = ev.target instanceof Element
       ? ev.target.closest<HTMLElement>('[data-launcher-group], [data-launcher-ref]') : null;
     if (!sourceEl) return;
@@ -1619,7 +1626,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (!drag.lifted) {
       if (drag.pointerType === 'touch' || drag.pointerType === 'pen') {
-        if (travel > DRAG_SLOP_PX) {
+        if (travel > TOUCH_HOLD_SLOP_PX) {
           // User scrolled or swiped before hold timer fired.
           abortPointerDrag(false);
         }
