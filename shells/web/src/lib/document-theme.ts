@@ -38,6 +38,7 @@ import { effectiveAxisKinds, ignoredTokenAxes } from '../../../../engine/src/too
 import { t } from '../i18n.ts';
 import { isIframeMode } from './iframe-mode.ts';
 import { routeParams, updateRouteParams } from './url-state.ts';
+import { documentLooks } from './document-looks.ts';
 import { themeOptionLabel } from './theme-option-label.ts';
 import { optionsChangeOutput, tokenUsageKey, type ToolTokenUsage } from './theme-relevance.ts';
 
@@ -114,14 +115,14 @@ export function humanGroupId(id: string): string {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** The lead and partner one colourway gives, read from the token set it resolves to. */
-function colourwaySwatch(set: TokenSet): ThemeOptionSwatch | undefined {
+function colourwaySwatch(set: TokenSet, partner = 'color.semantic.secondary'): ThemeOptionSwatch | undefined {
   const colours = set.colors();
   const read = (path: string): string | null => {
     const value = colours.find((s) => s.path === path)?.value;
     return typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : null;
   };
   const lead = read('color.semantic.primary');
-  return lead ? { lead, partner: read('color.semantic.secondary') } : undefined;
+  return lead ? { lead, partner: read(partner) } : undefined;
 }
 
 /**
@@ -341,6 +342,8 @@ export interface DocumentThemePreview {
 /** What a surface that shows the theme choices is handed: the Design inspector's
  *  Document section and the tool sidebar's Design system section. */
 export interface DocumentThemePort {
+  /** All available design-system looks, with paired appearances for comparison. */
+  comparison?(): DocumentThemePort;
   /** The groups to draw, each with more than one option; empty draws nothing. */
   groups(): DocumentThemeGroup[];
   /** Choose `option` in `group`. Resolves once the canvas shows the new theme. */
@@ -483,6 +486,9 @@ export function createDocumentThemeController(deps: DocumentThemeControllerDeps)
     if (!doc) return null;
     const current = groups();
     if (!current.some((g) => g.id === group && g.options.some((o) => o.id === option))) return null;
+    return resolveChanges({ [group]: option });
+  };
+  const resolveChanges = (changes: ThemeSelection): ThemeSelection => {
     // Every group with a choice stays explicit, offered or not: a group hidden
     // because it changes nothing in this tool keeps the option it is on, so a
     // dark document stays dark in the link and the session. A group the tool
@@ -490,43 +496,68 @@ export function createDocumentThemeController(deps: DocumentThemeControllerDeps)
     const all = resolveTokenSelection(doc, deps.runtime.tokenSelection ? { selection: deps.runtime.tokenSelection } : {});
     const choosable = all.groups.filter((g) => g.options.length > 1)
       .map((g) => ({ id: g.id, active: all.choices[g.id] ?? g.canonical ?? g.options[0]!.id }));
-    const next = withThemeChoice(choosable, group, option);
+    const next: ThemeSelection = { ...Object.fromEntries(choosable.map(g => [g.id, g.active])), ...changes };
     for (const axis of ignoredTokenAxes(all.groups, deps.tokenAxes)) next[axis.group] = axis.canonical;
     return next;
   };
 
   const previewSelection = deps.previewSelection;
+  let lookMemo: { document: unknown; key: string; model: ReturnType<typeof documentLooks> } | undefined;
+  const looks = () => {
+    const key = canonicalThemeSelectionKey(deps.runtime.tokenSelection ?? {});
+    if (lookMemo && lookMemo.document === doc && lookMemo.key === key) return lookMemo.model;
+    const axes = doc && supported() ? documentThemeGroups(doc, deps.runtime.tokenSelection, { tokenAxes: deps.tokenAxes }) : [];
+    const base = axes.length ? resolveChanges({}) : {};
+    const model = documentLooks(axes, changes => colourwaySwatch(
+      createTokenSet(doc, { selection: { ...base, ...changes } }), 'color.semantic.surface',
+    ));
+    lookMemo = { document: doc, key, model };
+    return model;
+  };
+  const resolveLook = (group: string, option: string): ThemeSelection | null => {
+    const changes = looks().choices.get(group)?.get(option);
+    return changes ? resolveChanges(changes) : null;
+  };
+  function previewPort(resolve: typeof resolveLook) {
+    if (!previewSelection) return {};
+    const render = previewSelection;
+    return {
+      previewKey(group: string, option: string): string | null {
+        const selection = disposed ? null : resolve(group, option);
+        return selection ? canonicalThemeSelectionKey(selection) : null;
+      },
+      async preview(group: string, option: string, signal?: AbortSignal): Promise<DocumentThemePreview | null> {
+        if (disposed || signal?.aborted) return null;
+        const selection = resolve(group, option);
+        return selection ? render(selection, signal) : null;
+      },
+    };
+  }
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  };
+  const comparison: DocumentThemePort = {
+    groups: () => looks().groups,
+    choose: (group, option) => enqueue(() => resolveLook(group, option)),
+    subscribe,
+    ...previewPort(resolveLook),
+  };
   return {
     ready,
     refresh,
     groups,
+    comparison: () => comparison,
     setUsage(next) {
       if (disposed || tokenUsageKey(next) === tokenUsageKey(usage)) return;
       usage = next;
       notify();
     },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => { listeners.delete(listener); };
-    },
+    subscribe,
     choose(group, option) {
       return enqueue(() => resolveChoiceSelection(group, option));
     },
-    ...(previewSelection
-      ? {
-          previewKey(group: string, option: string): string | null {
-            if (disposed) return null;
-            const selection = resolveChoiceSelection(group, option);
-            return selection ? canonicalThemeSelectionKey(selection) : null;
-          },
-          async preview(group: string, option: string, signal?: AbortSignal): Promise<DocumentThemePreview | null> {
-            if (disposed || signal?.aborted) return null;
-            const selection = resolveChoiceSelection(group, option);
-            if (!selection) return null;
-            return previewSelection(selection, signal);
-          },
-        }
-      : {}),
+    ...previewPort(resolveChoiceSelection),
     context() {
       if (!snapshot) return null;
       const selection = ownSelection(deps.runtime);

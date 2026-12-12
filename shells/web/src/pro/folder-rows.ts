@@ -114,6 +114,7 @@ interface Folder {
 /** The slice of the host this module needs: loading a stored session. */
 interface FolderHost {
   state: { load(slot: string): Promise<StoredSession | null> };
+  assets?: { get(id: string): Promise<{ meta?: Record<string, unknown> } | null> };
 }
 
 // `__` keys are session meta, except the token context the runtime seeds from: theme
@@ -303,7 +304,13 @@ export async function rowsFromRefs(host: FolderHost, refs: string[]): Promise<Ex
     } else if (data && data.__toolId) {
       rows.push({ ...rowFromToolSession(data, []), uid: ref });
     } else {
-      rows.push({ toolId: undefined, values: {}, filename: data?.__label, uid: ref });
+      let filename = data?.__label;
+      if (!filename && ref.startsWith('user/')) {
+        const asset = await host.assets?.get(ref).catch(() => null);
+        const name = asset?.meta?.name;
+        if (typeof name === 'string' && name.trim()) filename = stemOf(name, undefined);
+      }
+      rows.push({ toolId: undefined, values: {}, filename, uid: ref });
     }
   }
   return rows;

@@ -260,8 +260,8 @@ test('createDocumentThemeController wires previewSelection with full resolved Th
     $themes: [
       { id: 'light', name: 'Light', selectedTokenSets: {} },
       { id: 'dark', name: 'Dark', selectedTokenSets: {}, $extensions: { 'tools.lolly.overrides': { 'color.semantic.primary': '#30ba78' } } },
-      { id: 'pine', name: 'Pine', group: 'colourway', $extensions: { 'tools.lolly.axisKind': 'colourway' }, selectedTokenSets: {} },
-      { id: 'persimmon', name: 'Persimmon', group: 'colourway', $extensions: { 'tools.lolly.axisKind': 'colourway', 'tools.lolly.overrides': { 'color.semantic.primary': '#c2410c' } }, selectedTokenSets: {} },
+      { id: 'pine', name: 'Pine', group: 'colourway', $extensions: { 'com.suse.lolly': { axis: { kind: 'colourway' } } }, selectedTokenSets: {} },
+      { id: 'persimmon', name: 'Persimmon', group: 'colourway', $extensions: { 'com.suse.lolly': { axis: { kind: 'colourway' } }, 'tools.lolly.overrides': { 'color.semantic.primary': '#c2410c' } }, selectedTokenSets: {} },
     ],
   };
 
@@ -296,5 +296,24 @@ test('createDocumentThemeController wires previewSelection with full resolved Th
   const res = await controller.preview?.('colourway', 'persimmon');
   assert.ok(res);
   assert.deepEqual(previewedSelections, [{ '': 'dark', colourway: 'persimmon' }]);
+  controller.setUsage({ paths: ['color.semantic.surface'], prefixes: [], any: false, all: false });
+  assert.deepEqual(controller.groups(), []);
+  const dialog = openThemeCompareSheet(controller);
+  assert.ok(dialog);
+  const sections = [...dialog.querySelectorAll('section')];
+  assert.deepEqual(sections.map(section => section.querySelector('h3')?.textContent), ['Pine', 'Persimmon']);
+  for (const section of sections) {
+    assert.deepEqual([...section.querySelectorAll('.theme-compare-label')].map(el => el.textContent), ['Primary', 'Reverse']);
+  }
+  assert.equal(dialog.querySelectorAll('[aria-pressed="true"]').length, 1);
+  assert.equal(sections[0]?.querySelector('[aria-pressed="true"]')?.getAttribute('data-compare-option'), 'dark');
+  const newLook = sections[1]?.querySelector<HTMLButtonElement>('[data-compare-option="light"]');
+  assert.ok(newLook);
+  newLook.click();
+  await flush();
+  assert.deepEqual(currentSelection, { '': 'light', colourway: 'persimmon' });
+  assert.equal(dialog.querySelectorAll('[aria-pressed="true"]').length, 1);
+  assert.ok(previewedSelections.some(selection => selection[''] === 'light' && selection.colourway === 'persimmon'));
+  dialog.querySelector<HTMLButtonElement>('.theme-compare-head button')?.click();
   controller.dispose();
 });

@@ -223,6 +223,10 @@ test('a [no-tool, no-tool, qr] snapshot reports 3 rows: one rendered (row 3), tw
 // picked). Tool sessions and batch snapshots behave as in a folder.
 test('rowsFromRefs opens a selection verbatim, non-tool items as tool-less rows', async () => {
   const host = {
+    assets: { async get(id: string) {
+      assert.equal(id, 'user/upload/1');
+      return { meta: { name: 'Flight pixel.png' } };
+    } },
     state: {
       async load(slot: string) {
         if (slot === '__batch__:pack') {
@@ -257,6 +261,7 @@ test('rowsFromRefs opens a selection verbatim, non-tool items as tool-less rows'
   assert.ok(img, 'image ref must survive as a row');
   assert.equal(img?.toolId, undefined);
   assert.deepEqual(img?.values, {});
+  assert.equal(img?.filename, 'Flight pixel');
 
   // A session with no __toolId is also tool-less, and carries its label.
   const leftover = rows.find(r => r.uid === 'notool:1');

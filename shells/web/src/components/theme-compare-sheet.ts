@@ -86,9 +86,10 @@ export interface OpenThemeCompareOpts {
 
 /** Open the modal Compare sheet for a document's Colourway and Mode groups. */
 export function openThemeCompareSheet(
-  port: DocumentThemePort,
+  theme: DocumentThemePort,
   opts: OpenThemeCompareOpts = {},
 ): HTMLDialogElement | null {
+  const port = theme.comparison?.() ?? theme;
   const doc = opts.doc ?? document;
   const groups = port.groups().filter((g) => g.options.length > 1);
   if (groups.length === 0) return null;
