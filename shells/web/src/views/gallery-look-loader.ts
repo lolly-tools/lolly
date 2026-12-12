@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { markLookFailed, markLookReady } from './gallery-carousel.ts';
 import { previewDeadline } from '../lib/preview-deadline.ts';
-import { bakedCoverSet } from '../lib/gallery-covers.ts';
+import type { BakedCoverSet } from '../lib/gallery-covers.ts';
 import { heldGalleryLook, lookDrawPriority, lookReadPriority } from '../lib/gallery-preview.ts';
 import { checkLookStore } from '../lib/featured-render.ts';
 import { drawsEverywhere, lookDrawAllowed, watchPreviewBattery, watchPreviewInput, whenLookDrawMayResume } from '../lib/preview-work-gate.ts';
@@ -10,6 +10,8 @@ import { createPreviewQueue, type PreviewQueue, type PreviewTask } from '../lib/
 
 // A baked file may arrive while a live render for the same slide is still waiting.
 const imageRequest = new WeakMap<HTMLImageElement, symbol>();
+// The signed image loader assigns the native src only after checking the downloaded bytes.
+const pendingBaked = new WeakSet<HTMLImageElement>();
 
 /** A failed or stalled preview releases the serial queue and stays visibly failed. */
 export async function loadGalleryLook(
@@ -20,7 +22,7 @@ export async function loadGalleryLook(
 ): Promise<void> {
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
   // A cover held from before a repaint (showHeldLook) is a stand-in: the render replaces the held picture.
-  if (!gcar.isConnected || !img || (img.getAttribute('src') && img.dataset.held === undefined)) return;
+  if (!gcar.isConnected || !img || pendingBaked.has(img) || (img.getAttribute('src') && img.dataset.held === undefined)) return;
   const request = Symbol();
   imageRequest.set(img, request);
   const current = (): boolean => gcar.isConnected && imageRequest.get(img) === request;
@@ -61,11 +63,12 @@ export function placeBakedCover(
   onMissing: () => void,
 ): boolean {
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
-  if (!gcar.isConnected || !img || (img.getAttribute('src') && img.dataset.held === undefined)) return false;
+  if (!gcar.isConnected || !img || pendingBaked.has(img) || (img.getAttribute('src') && img.dataset.held === undefined)) return false;
   const request = Symbol();
   imageRequest.set(img, request);
   delete img.dataset.held;
-  const stop = (): void => { img.removeEventListener('load', loaded); img.removeEventListener('error', failed); };
+  pendingBaked.add(img);
+  const stop = (): void => { pendingBaked.delete(img); img.removeEventListener('load', loaded); img.removeEventListener('error', failed); };
   const loaded = (): void => {
     stop();
     if (!gcar.isConnected || imageRequest.get(img) !== request) return;
@@ -100,15 +103,13 @@ export interface CoverTarget { tool: { id: string; version?: string }; look: { t
  * opens, and `renderLive` queues a card whose baked file turned out to be missing.
  * Returns how many covers were placed.
  */
-export async function placeBakedCovers<T extends CoverTarget>(
-  host: Parameters<typeof bakedCoverSet>[0],
+export function placeBakedCovers<T extends CoverTarget>(
+  baked: BakedCoverSet,
   cars: readonly HTMLElement[],
   targetOf: (gcar: HTMLElement, slide: HTMLElement) => T | null,
   hrefOf: (target: T) => Promise<string>,
   renderLive: (gcar: HTMLElement) => void,
-): Promise<number> {
-  const baked = await bakedCoverSet(host);
-  if (!baked) return 0;
+): number {
   let placed = 0;
   for (const gcar of cars) {
     const slide = gcar.isConnected ? gcar.querySelector<HTMLElement>('.gcar-slide--ex') : null;
@@ -146,7 +147,7 @@ export function withHeldLook<T>(gcar: HTMLElement, slide: HTMLElement, toolId: s
 /** A slide that already shows a finished picture (a held stand-in does not count). */
 export function slideFinished(slide: HTMLElement): boolean {
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
-  return !!img?.getAttribute('src') && img.dataset.held === undefined;
+  return !!img && (pendingBaked.has(img) || (!!img.getAttribute('src') && img.dataset.held === undefined));
 }
 
 /**

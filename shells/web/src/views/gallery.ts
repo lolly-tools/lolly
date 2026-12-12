@@ -61,6 +61,7 @@ import { holdWhileBusy } from '../lib/preview-queue.ts';
 import { galleryWelcomeStep, placeGalleryWelcome } from './gallery-welcome.ts';
 import { redirectToDefaultView } from '../lib/default-view.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
+import { bakedCoverSet } from '../lib/gallery-covers.ts';
 import { createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
 import { hydratePaged } from './gallery-paged-deck.ts';
 import { renderFeaturedVariant, coverFormats, displayFormatOf } from '../lib/featured-render.ts';
@@ -1383,21 +1384,25 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         .filter((g): g is HTMLElement => Boolean(g)),
     ])];
     cars.forEach(queueCarousel);
-    // Baked covers go on at once, ahead of the queue. A capture keeps its live vector
-    // renders, so its baselines hold. A baked file that is gone is queued like any cover.
-    if (!captureNeutralPinned()) {
-      void placeBakedCovers(host, cars, coverTarget, (target) => galleryLookHref(target.tool.id, target.look), queueCarousel)
-        .then(() => launcher?.refreshPreviews());
-    }
+    // Signed catalogs fetch and verify a cover before assigning its image src.
+    // Native image lazy loading therefore cannot keep distant cards off the network.
+    const baked = captureNeutralPinned() ? null : bakedCoverSet(host);
+    const placeNearby = (nearby: HTMLElement[]): void => {
+      const observer = carouselObserver;
+      void baked?.then(set => {
+        if (set && observer === carouselObserver && placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel)) launcher?.refreshPreviews();
+      });
+    };
     // The observer wakes parked work as a card approaches, and on a touch screen marks
     // the cards in view as wanted.
     if (typeof IntersectionObserver !== 'undefined') {
       carouselObserver = new IntersectionObserver((entries) => {
+        placeNearby(entries.filter(entry => entry.isIntersecting).map(entry => entry.target as HTMLElement));
         if (hoverless) for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio >= 0.5) wantLooks(entry.target as HTMLElement);
         previewQueue.wake();
       }, { rootMargin: '250px 0px', threshold: [0, 0.5] });
       cars.forEach(g => carouselObserver!.observe(g));
-    }
+    } else placeNearby(cars);
   }
   cleanups.push(() => carouselObserver?.disconnect());
   if (masonry) cleanups.push(wireLookInterest(masonry, () => previewQueue.wake()));
