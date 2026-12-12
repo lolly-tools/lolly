@@ -100596,7 +100596,14 @@ function designVariants(boxes2, width, height, background, textDocument2, layout
     const ids3 = new Set(variant.boxes.map((box4) => String(box4.id))), stories = parsed.stories.filter((story) => story.frameIds.some((id5) => ids3.has(id5)));
     return { ...variant, textDocument: { ...structuredClone(parsed), stories: structuredClone(stories) } };
   };
-  const linkedArtboards = parsed?.stories.some((story) => new Set(story.frameIds.map((id5) => boxes2.find((box4) => box4.id === id5)?.frame ?? "")).size > 1);
+  const hierarchy = boxes2.some((box4) => box4.group || box4.layoutOwner) ? designHierarchyIndex(boxes2) : void 0;
+  const artboardOf3 = /* @__PURE__ */ new Map();
+  for (const box4 of boxes2) {
+    const id5 = String(box4.id);
+    const frame = hierarchy && (box4.group || box4.layoutOwner) ? designHierarchyAncestors(hierarchy, id5).find((parent) => hierarchy.byId.get(parent)?.kind === "frame") : void 0;
+    artboardOf3.set(id5, frame || String(box4.frame || ""));
+  }
+  const linkedArtboards = parsed?.stories.some((story) => new Set(story.frameIds.map((id5) => artboardOf3.get(id5) || "")).size > 1);
   if (linkedArtboards) return [attach({ id: "linked-artboards", label: "Linked artboards", width: Math.max(width, ...boxes2.map((box4) => Number(box4.x || 0) + Number(box4.w || 0))), height: Math.max(height, ...boxes2.map((box4) => Number(box4.y || 0) + Number(box4.h || 0))), background, boxes: structuredClone(boxes2) })];
   const frames = boxes2.filter((b) => b.kind === "frame" && !b.hidden);
   if (!frames.length) return [attach({ id: "artboard", label: "Artboard", width, height, background, boxes: structuredClone(boxes2) })];
@@ -100606,7 +100613,7 @@ function designVariants(boxes2, width, height, background, textDocument2, layout
     width: Number(frame.w),
     height: Number(frame.h),
     background: String(frame.bg || background),
-    boxes: boxes2.filter((b) => b.kind !== "frame" && b.frame === frame.id).map((b) => ({ ...structuredClone(b), x: Number(b.x || 0) - Number(frame.x || 0), y: Number(b.y || 0) - Number(frame.y || 0), frame: "" }))
+    boxes: boxes2.filter((b) => b.kind !== "frame" && artboardOf3.get(String(b.id)) === String(frame.id)).map((b) => ({ ...structuredClone(b), x: Number(b.x || 0) - Number(frame.x || 0), y: Number(b.y || 0) - Number(frame.y || 0), frame: "" }))
   }));
 }
 function newDesignToolDraft(variants, name = "Untitled tool") {
@@ -100729,6 +100736,7 @@ var RESPONSIVE_LENGTH_KEYS, UNIT_LENGTH;
 var init_draft = __esm({
   "engine/src/design-tool/draft.ts"() {
     "use strict";
+    init_design_hierarchy();
     init_design_layout();
     init_text_story_document();
     init_text_styles();
@@ -169318,6 +169326,19 @@ var init_idml_master = __esm({
 
 // engine/src/idml-read.ts
 import { strFromU8 } from "fflate";
+function packagedLink(uri) {
+  if (/^[a-z][a-z\d+.-]*:/i.test(uri) && !/^file:/i.test(uri)) return;
+  const at2 = uri.lastIndexOf("/Links/");
+  const relative2 = at2 >= 0 ? uri.slice(at2 + 1) : uri;
+  if (!relative2.startsWith("Links/")) return;
+  try {
+    const parts = relative2.split("/").map((part) => decodeURIComponent(part));
+    if (parts.some((part) => !part || part === "." || part === ".." || /[/\\\0]/.test(part))) return;
+    return parts.join("/");
+  } catch {
+    return;
+  }
+}
 async function readIdmlSpreads(files, parse2, { warn: warn2 = () => {
 }, map, linkedFiles = {}, storeImage, stats = {} } = {}) {
   if (Object.keys(files).length > 4096 || Object.values(files).reduce((n7, b) => n7 + b.length, 0) > 128 * 1024 * 1024) throw new Error("IDML package exceeds the import limits.");
@@ -169378,7 +169399,8 @@ async function readIdmlSpreads(files, parse2, { warn: warn2 = () => {
     if (totalItems > 1e5) throw new Error("IDML document exceeds the total item limit.");
     for (const node of ctx.nodes) if (node._imagePath) {
       const path = node._imagePath.replace(/^file:\/\//i, "").replace(/^\.\//, "");
-      const bytes2 = Object.hasOwn(linkedFiles, node._imagePath) ? linkedFiles[node._imagePath] : Object.hasOwn(files, path) ? files[path] : void 0;
+      const packaged = packagedLink(node._imagePath);
+      const bytes2 = Object.hasOwn(linkedFiles, node._imagePath) ? linkedFiles[node._imagePath] : Object.hasOwn(files, path) ? files[path] : packaged && Object.hasOwn(files, packaged) ? files[packaged] : void 0;
       if (bytes2 && bytes2.length > 64 * 1024 * 1024) throw new Error("IDML linked image exceeds 64 MB.");
       if (bytes2 && storeImage) {
         const name = path.split("/").pop() || "image.png";
