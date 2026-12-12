@@ -302,8 +302,16 @@ async function mountToolInto(
           .join('')}</ul>`
       : '';
     if (teamOrigin?.hasDesignRules && !err.validationErrors?.length) {
-      const href = '#/team/' + encodeURIComponent(teamOrigin.sessionId);
-      viewEl.innerHTML = `<div class="error"><p>${t('The team document could not be opened.')}</p><a class="btn" href="${escape(href)}">${t('Reopen team document')}</a></div>`;
+      const panel = document.createElement('div');
+      panel.className = 'error';
+      const message = document.createElement('p');
+      message.textContent = tRaw('The team document could not be opened.');
+      const reopen = document.createElement('a');
+      reopen.className = 'btn';
+      reopen.href = '#/team/' + encodeURIComponent(teamOrigin.sessionId);
+      reopen.textContent = tRaw('Reopen team document');
+      panel.append(message, reopen);
+      viewEl.replaceChildren(panel);
       releaseTeamSessionOrigin();
       return;
     }
