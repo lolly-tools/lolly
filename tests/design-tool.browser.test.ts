@@ -146,7 +146,14 @@ test('designer UI produces one portable tool; clean reader exports offline and p
     await reader.locator('.lolly-locked-design').waitFor();
     assert.equal(await reader.locator('.fc-overlay').count(),0);
     await reader.getByRole('button',{name:'Edit inputs',exact:true}).click();
-    await reader.locator('[data-input-id="firstname"]').fill('');
+    const firstName = reader.locator('[data-input-id="firstname"]');
+    await firstName.click();
+    await firstName.press('ControlOrMeta+a');
+    await firstName.pressSequentially('Alex', { delay: 40 });
+    assert.equal(await firstName.inputValue(), 'Alex');
+    assert.ok(await firstName.evaluate(field => field === document.activeElement));
+    await firstName.fill('');
+    await reader.locator('.lolly-locked-design').getByText('Rivera', { exact: true }).waitFor();
     await reader.keyboard.insertText('A'.repeat(201));
     assert.equal(await reader.locator('[data-input-id="firstname"]').inputValue(),'A'.repeat(201));
     await reader.locator('[data-input-id="firstname"][aria-invalid="true"]').waitFor({timeout:10_000});
@@ -155,7 +162,7 @@ test('designer UI produces one portable tool; clean reader exports offline and p
     assert.equal(await reader.locator('[data-input-id="firstname"]').inputValue(),'A'.repeat(201));
     assert.equal(await reader.locator('[data-input-id="firstname"]').getAttribute('aria-invalid'),'true');
     await reader.locator('[data-input-id="lastname"]').fill('Rivera');
-    await reader.locator('[data-input-id="firstname"]').fill('Alex');
+    await firstName.fill('Alex');
     await reader.locator('.lolly-locked-design').getByText('Alex Rivera',{exact:true}).waitFor();
     const fixedAppearance = await reader.evaluate(() => {
       const node = document.querySelector('.lolly-locked-design .lolly-box-text')!;
