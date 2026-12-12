@@ -78,8 +78,8 @@ test('pro/index.ts seeds the grid from seedToolId without clobbering an opened s
   assert.ok(seedAt > sessionAt && seedAt > refsAt,
     'the seed must be applied after the session and sheet-selection deep links');
   // …and it fills the first EMPTY row, appending one only when there is none.
-  assert.match(PRO, /state\.rows\.find\(r => !r\.toolId\)/,
-    'seedTool must reuse the first empty row before appending one');
+  assert.match(PRO, /state\.rows\.find\(r => !r\.toolId && !r\.sourceAssetId\)/,
+    'seedTool must skip rows holding a project file when looking for an empty row');
   // Neither a seeded grid nor cold arrival auto-pops openFirstTemplateSearch() at mount;
   // cold arrival focuses the inline Choose template cell only when nothing was deep-linked.
   assert.doesNotMatch(PRO, /openFirstTemplateSearch\(\)/,
