@@ -1,11 +1,18 @@
 /* Shared object cards for Catalog, Tools, Utilities and Projects.
    The existing class names are the view adapters. Keep appearance and selection
    here; each view owns its layout, preview content and action placement. */
+@property --object-check-light {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 .gtile,
 .folder-tile,
 :where(.catalog) .cat-tile {
   --object-radius: calc(var(--radius) * 1.1);
   --object-shadow: 0 .1rem .4rem #0002;
+  --object-inset: inset 0 0 4em 0.5px color-mix(in oklab, var(--ui-color-surface-muted), transparent);
   --object-shadow-hover: 0 .3rem .9rem #00000026;
   /* Flatten the 30% tint over the card so isolated tool previews blend against
      the same opaque backing as catalog images. */
@@ -15,19 +22,25 @@
   position: relative;
   border: 0;
   border-radius: var(--object-radius);
+  --object-check-light: color-mix(in oklab, var(--ui-color-surface-muted) 25%, transparent);
+  --object-hover-timing: .16s cubic-bezier(.165, .4, .5, 1);
   background: repeating-conic-gradient(
-    color-mix(in oklab, var(--ui-color-surface-muted) 25%, transparent) 0% 25%,
+    var(--object-check-light) 0% 25%,
     color-mix(in oklab, var(--ui-color-surface-canvas) 10%, transparent) 0% 50%
   ) center / 16px 16px;
   color: var(--ui-color-text-default);
   overflow: hidden;
-  box-shadow: var(--object-shadow),
-    inset 0 0 4em 0.5px color-mix(in oklab, var(--ui-color-surface-muted), transparent);
-  transition: box-shadow var(--ui-motion-feedback), opacity var(--ui-motion-feedback);
+  box-shadow: var(--object-shadow), var(--object-inset);
+  transition: background-color var(--object-hover-timing), --object-check-light var(--object-hover-timing),
+    box-shadow var(--object-hover-timing), opacity var(--ui-motion-feedback);
 }
-.gtile:hover,
-.folder-tile:hover,
-:where(.catalog) .cat-tile:hover { box-shadow: var(--object-shadow-hover); }
+@media (hover: hover) {
+  :is(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop) {
+    --object-check-light: rgb(255 255 255 / 7%);
+    background-color: rgb(255 255 255 / 6%);
+    box-shadow: var(--object-shadow-hover), var(--object-inset);
+  }
+}
 
 .gtile.is-selected,
 .folder-tile.is-selected,

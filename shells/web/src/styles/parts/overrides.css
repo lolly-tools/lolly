@@ -7,7 +7,6 @@
    view or a primitive, not here. */
 
 @media (hover: hover) {
-  :where(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop),
   .featured:not(.featured--coverflow) .ftile:hover .ftile-link,
   .featured--coverflow .ftile.is-hovered .ftile-link,
   .featured--coverflow:has(.featured-go:hover) .ftile.is-centred .ftile-link {
