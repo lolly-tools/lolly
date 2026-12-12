@@ -60,6 +60,7 @@ import { MOTION_EXPORT_FORMATS } from './folder-rows.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { savedTokenSelection, withComposeSelection } from '../lib/theme-choices.ts';
 import { addressedFramePage, designFrameExportSize, exportTargetNode } from '../lib/export-target.ts';
+import { resolveBatchFiles } from './file-source.ts';
 import { reframedPage, rowRenderValues } from './design-fields.ts';
 
 async function applySavedEmoji(runtime: Awaited<ReturnType<typeof createRuntime>>, host: HostV1, values: Record<string, InputValue> | undefined): Promise<void> {
@@ -429,10 +430,16 @@ type ExportStage = HTMLDivElement & { _lottieCleanup?: () => void };
  *  (lib/render-busy.ts), so idle preview work waits until the render ends. */
 export async function renderRowToBlob(row: BatchRow, host: HostV1, opts: RenderRowOpts = {}): Promise<RenderRowResult> {
   const end = opts.thumbnail ? null : (await import('../lib/render-busy.ts')).beginRender();
-  try { return await renderRowToBlobOnce(row, host, opts); } finally { end?.(); }
+  const fileUrls: string[] = [];
+  try {
+    return await renderRowToBlobOnce(row, host, opts, fileUrls);
+  } finally {
+    for (const url of fileUrls) URL.revokeObjectURL(url);
+    end?.();
+  }
 }
 
-async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, page: statedPage, size }: RenderRowOpts = {}): Promise<RenderRowResult> {
+async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, page: statedPage, size }: RenderRowOpts, fileUrls: string[]): Promise<RenderRowResult> {
   const tool = await getTool(row.toolId, row.artifactDigest);
   if (!isExportable(tool.manifest)) {
     throw new Error(`"${tool.manifest.name}" is render-only and cannot be exported.`);
@@ -441,7 +448,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   // A Design row with named fields draws with its field values written into its
   // layers (plan 377); every other row's values are used as they are. A row's page at
   // its own size reframes that artboard of a fixed document, as the terminal does.
-  const filled = rowRenderValues(row);
+  const filled = await resolveBatchFiles(host, tool.manifest, rowRenderValues(row), fileUrls);
   const reframed = size ? null : reframedPage({ toolId: tool.manifest.id, values: filled }, { page: statedPage, width, height, unit });
   const values = reframed ?? filled;
   const policy = tool.manifest.designTool;
@@ -699,15 +706,21 @@ export async function mountTemplateMotion(host: HostV1, toolId: string, values: 
 /** Render every page of a paged tool. Counts as busy unless it is a preview. */
 export async function renderToolPages(row: BatchRow, host: HostV1, opts: RenderRowOpts = {}): Promise<RenderPagesResult> {
   const end = opts.thumbnail ? null : (await import('../lib/render-busy.ts')).beginRender();
-  try { return await renderToolPagesOnce(row, host, opts); } finally { end?.(); }
+  const fileUrls: string[] = [];
+  try {
+    return await renderToolPagesOnce(row, host, opts, fileUrls);
+  } finally {
+    for (const url of fileUrls) URL.revokeObjectURL(url);
+    end?.();
+  }
 }
 
-async function renderToolPagesOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', thumbnail, thumbAssets, signal }: RenderRowOpts = {}): Promise<RenderPagesResult> {
+async function renderToolPagesOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', thumbnail, thumbAssets, signal }: RenderRowOpts, fileUrls: string[]): Promise<RenderPagesResult> {
   const tool = await getTool(row.toolId, row.artifactDigest);
   if (!isExportable(tool.manifest)) {
     throw new Error(`"${tool.manifest.name}" is render-only and cannot be exported.`);
   }
-  const values = rowRenderValues(row);
+  const values = await resolveBatchFiles(host, tool.manifest, rowRenderValues(row), fileUrls);
   const variant = tool.manifest.designTool?.variants.find(v => v.id === designSelection(tool.manifest.designTool!, values).variantId);
   const bothGiven = width !== undefined && width > 0 && height !== undefined && height > 0;
   const layoutW = bothGiven ? Math.max(1, Math.round(toCssPx({ value: width, unit }))) : variant?.width ?? tool.manifest.render.width;

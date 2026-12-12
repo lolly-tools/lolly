@@ -11,6 +11,7 @@
  * (narrow by default) and the user widens them by dragging header edges. Row
  * heights and column widths persist in state and are re-applied here on render.
  */
+import { isBatchFile } from './file-source.ts';
 import { cellInput, isCellEditable, missingRowField, rowFieldRequired } from './model.ts';
 import { controlHtml } from './controls.ts';
 import { batchCanRender } from './batch-render-format.ts';
@@ -241,6 +242,10 @@ function dataCell(col: Column, row: GridRow, ctx: GridCtx): string {
     return `<td ${cellAttrs} data-col="${esc(col.key)}" data-row="${esc(row.uid)}">${
       controlHtml(input, value as import('./controls.ts').ControlSpec['default'], hooks, { label: link ? tRaw('{name}, linked to design token {path}', { name: col.label, path: link }) : col.label, boxed: false })
     }${hint}</td>`;
+  }
+
+  if (input.type === 'file' && isBatchFile(value)) {
+    return `<td class="pro-cell pro-cell--readonly" data-col="${esc(col.key)}" data-row="${esc(row.uid)}"><span>${esc(value.name)}</span></td>`;
   }
 
   // Present but not inline-editable (blocks / unknown / asset without a picker):
