@@ -197,9 +197,10 @@ test('a packaged photo resolves from its original file URI and an explicit repla
   const stored: string[] = [];
   const storeImage = async (_path: string, bytes: Uint8Array) => {
     stored.push(new TextDecoder().decode(bytes));
-    return { id: 'photo', source: 'user' as const, type: 'raster' as const, format: 'png' };
+    return { id: 'photo', source: 'user' as const, type: 'raster' as const, format: 'png', url: 'blob:photo' };
   };
-  for (const linkedFiles of [{}, { [uri]: enc('supplied') }]) {
+  const sources: Array<Record<string, Uint8Array>> = [{}, { [uri]: enc('supplied') }];
+  for (const linkedFiles of sources) {
     const [spread] = await readIdmlSpreads(files, parse, { linkedFiles, storeImage });
     assert.equal(spread?.nodes[0]?.kind, 'image');
   }
