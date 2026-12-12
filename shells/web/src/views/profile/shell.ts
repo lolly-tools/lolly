@@ -7,6 +7,7 @@
  * function as a value (an event listener), goes through `pv.<module>.<fn>`. Extracted verbatim
  * from mountProfile() by scripts/split-closure.ts.
  */
+import { buildDetailsHtml, wireBuildDetails } from '../settings-build.ts';
 import { closeButtonHtml } from '../../lib/close-button.ts';
 import { updateRouteParams, routeParams } from '../../lib/url-state.ts';
 import { settingsNavHtml, wireSettingsNav } from '../../components/settings-nav.ts';
@@ -305,6 +306,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         </div>
       </details>` : ''}
 
+      ${buildDetailsHtml()}
       </div>
     </div>
   `;
@@ -347,6 +349,7 @@ function accountRowHtml(account: ProfileViewCtx['account'], signOut: ProfileView
 export function wireNav(pv: ProfileViewCtx): void {
   const { viewEl } = pv;
   wireSettingsNav(viewEl);
+  wireBuildDetails(viewEl);
   // (The old two-button .profile-footer is retired - the shell's persistent search
   // bar (components/search-bar.ts, plans/99 M1) shows on this route and carries the
   // same Dashboard/Verify links plus the search field. Profile makes no claim, so
