@@ -262,6 +262,7 @@ test('rowsFromRefs opens a selection verbatim, non-tool items as tool-less rows'
   assert.equal(img?.toolId, undefined);
   assert.deepEqual(img?.values, {});
   assert.equal(img?.filename, 'Flight pixel');
+  assert.equal(img?.sourceAssetId, 'user/upload/1');
 
   // A session with no __toolId is also tool-less, and carries its label.
   const leftover = rows.find(r => r.uid === 'notool:1');
