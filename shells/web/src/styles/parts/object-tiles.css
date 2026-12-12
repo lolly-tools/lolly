@@ -30,14 +30,27 @@
   color: var(--ui-color-text-default);
   overflow: hidden;
   box-shadow: var(--object-shadow), var(--object-inset);
-  transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
+  --object-transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
     box-shadow var(--ui-motion-card-hover), opacity var(--ui-motion-feedback);
+  transition: var(--object-transition);
 }
 @media (hover: hover) {
   :is(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop) {
     --object-check-light: rgb(255 255 255 / 7%);
     background-color: rgb(255 255 255 / 6%);
     box-shadow: var(--object-shadow-hover), var(--object-inset);
+  }
+}
+
+/* A picked card rises without moving its neighbours or changing the list rows. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-a11y-motion="reduce"]):not([data-perf-ui])) :is(
+    .tool-masonry:not([data-browse-layout="list"]) .gtile,
+    .catalog:not([data-browse-layout="list"]) .cat-tile,
+    .projects-grid:not(.projects-list) .folder-tile
+  ) {
+    transition: var(--object-transition), translate var(--dur-3) var(--ui-motion-spring-gentle);
+    &.is-selected { translate: 0 -.2rem; }
   }
 }
 
