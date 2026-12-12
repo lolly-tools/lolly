@@ -34,6 +34,8 @@
   pointer-events: auto;
 
       background:   color-mix(in oklab, var(--ui-color-surface-raised) 40%, var(--ui-color-surface-muted));
+      background:color-mix(in oklab, var(--ui-color-surface-raised) 80%, transparent);
+      backdrop-filter: blur(20px);
   color: var(--ui-color-text-default);
   font-size: var(--ui-type-body);
   box-shadow: var(--ui-elevation-panel);
@@ -767,7 +769,7 @@ html[data-a11y-motion="reduce"] .fc-nav-dot-btn { transition: none; }
   .fc-nav-object-group > summary { position: static; }
   .fc-nav-object-group.is-active-group > summary { background: var(--ui-color-selection-surface); }
 
-.fc-nav-document-pages { border-bottom: 1px solid var(--ui-color-border-default); padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); }
+.fc-nav-document-pages { padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); }
 .fc-nav-pages-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .fc-nav-pages-head h3 { margin: 0; font-size: var(--fs-sm); font-weight: 600; }
 .fc-nav-document-page-list { max-height: 180px; overflow: auto; overscroll-behavior: contain; }

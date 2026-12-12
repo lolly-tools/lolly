@@ -997,10 +997,10 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .ds-row {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center; gap: var(--sp-4) var(--sp-6); padding: var(--sp-5); min-width: 0;
-  border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-panel); background: var(--ui-color-surface-raised);
+  border: 0px solid transparent; border-radius: var(--ui-radius-panel); background: var(--ui-color-surface-raised);
   transition: border-color var(--ui-motion-feedback), background-color var(--ui-motion-feedback);
 }
-.ds-row.is-active { background: var(--ui-color-selection-surface); box-shadow: var(--ui-elevation-control); }
+.ds-row.is-active { background: var(--ui-color-selection-surface); box-shadow: var(--ui-effect-selected), var(--ui-elevation-control) }
 .ds-row.is-switchable:hover { border-color: var(--ui-color-action-primary); }
 .ds-row:has(.ds-row-hit:focus-visible) { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 3px; }
 .ds-row-hit { position: absolute; inset: 0; z-index: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
@@ -1056,6 +1056,12 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
   .ds-row-actions { grid-area: 2 / 1 / 3 / -1; grid-template-columns: 1fr 1fr max(44px, var(--ui-size-target)); }
 }
 
+.ds-row .ds-row-facts{display:none}
+
+.ds-row.is-switchable .ds-row-btn {
+  box-shadow: none !important;
+  border: 0;
+}
 /* Brand download uses the same tokens in the dialog's body-mounted top layer. */
 .brand-download { width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 40px); padding: var(--ui-space-page); overflow: auto; color: var(--ui-color-text-default); background: var(--ui-color-surface-raised); }
 .bd-head { display: flex; align-items: start; justify-content: space-between; gap: var(--sp-5); }

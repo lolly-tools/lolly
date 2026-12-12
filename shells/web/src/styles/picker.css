@@ -18,9 +18,9 @@
   left: max(5vw, calc(var(--safe-left) + 8px));
   right: max(5vw, calc(var(--safe-right) + 8px));
   z-index: 1001;
-  background: var(--ui-color-surface-overlay);
+  background: transparent;
   color: var(--ui-color-text-default);
-  border: 1px solid var(--ui-color-border-default);
+  border: none;
   border-radius: var(--ui-radius-surface);
   display: flex;
   flex-direction: column;
@@ -34,7 +34,7 @@
   align-items: center;
   gap: var(--ui-space-control-inline);
   padding: var(--picker-pad-block) var(--picker-pad-inline);
-  border-bottom: 1px solid var(--ui-color-border-default);
+  border-bottom: none;
 }
 .asset-picker-header h2 { margin: 0; font-size: calc(15px * var(--a11y-fs)); font-weight: 600; flex-shrink: 0; }
 
@@ -53,7 +53,7 @@
   display: flex;
   gap: var(--sp-2);
   padding: var(--ui-space-control-block) var(--picker-pad-inline) 0;
-  border-bottom: 1px solid var(--ui-color-border-default);
+  border-bottom:none;
   overflow-x: auto;             /* 4 tabs can outrun a narrow modal - scroll, don't wrap */
   scrollbar-width: none;
 }
@@ -72,7 +72,7 @@
   font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: unset;
   transition: color var(--dur-1), background var(--dur-1), border-color var(--dur-1);
 }
 .asset-picker-tab:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); }
@@ -160,7 +160,7 @@
   padding: 4px 10px 4px 5px;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  border: 1px solid hsl(var(--input));
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   cursor: pointer;
   font: inherit;
@@ -286,7 +286,7 @@
   gap: var(--ui-space-control-block);
   margin: calc(-1 * var(--picker-pad-block)) calc(-1 * var(--picker-pad-inline)) 0;
   padding: var(--picker-pad-block) var(--picker-pad-inline) calc(var(--picker-pad-block) * .75);
-  background: var(--ui-color-surface-overlay);
+
 }
 /* One row: the type and category filters lead, the slot filter ends it. */
 .asset-picker-filters > .asset-picker-fitbar { order: 2; margin: 0 0 0 auto; }
@@ -875,7 +875,7 @@
   padding: 6px 14px;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  border: 1px solid hsl(var(--border));
+  border: 1px solid transparent;
   border-radius: var(--radius);
   cursor: pointer;
   font: inherit;
@@ -912,7 +912,7 @@
   padding: 6px 14px;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  border: 1px solid hsl(var(--border));
+  border: 1px solid transparent;
   border-radius: var(--radius);
   cursor: pointer;
   font: inherit;
@@ -1255,7 +1255,7 @@
 .asset-picker-typebar { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-block); }
 .asset-picker-typebar[hidden] { display: none; }
 .asset-picker-typepill {
-  border: 1px solid hsl(var(--border)); border-radius: var(--radius-pill);
+  border: 1px solid transparent; border-radius: var(--radius-pill);
   background: hsl(var(--background)); color: hsl(var(--muted-foreground));
   font: inherit; font-size: var(--fs-sm); font-weight: 600;
   padding: 4px 12px; cursor: pointer;

@@ -7,11 +7,11 @@
    view or a primitive, not here. */
 
 @media (hover: hover) {
-  :where(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop),
   .featured:not(.featured--coverflow) .ftile:hover .ftile-link,
   .featured--coverflow .ftile.is-hovered .ftile-link,
   .featured--coverflow:has(.featured-go:hover) .ftile.is-centred .ftile-link {
     background-color: color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
+    transition: background-color var(--ui-motion-card-hover);
   }
 }
 
@@ -62,6 +62,7 @@ body > svg:not([style]) {
   backdrop-filter: var(--ui-liquid-glass-blur);
   background: var(--ui-liquid-glass-bg);
   box-shadow: var(--ui-effect-liquid-glass);
+  border-width:0px;
 }
 :is(
   .filter-fab,

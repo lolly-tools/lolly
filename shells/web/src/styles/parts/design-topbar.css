@@ -107,13 +107,13 @@
    parts/a11y.css): most of these buttons are a glyph plus a hidden label, so the
    glyph IS the type as far as a largeText reader is concerned. */
 .dtb-ic { display: inline-flex; }
-.dtb-ic svg { display: block; stroke-width:1.5px; opacity:.75; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
+.dtb-ic svg { display: block; stroke-width:1.75px; opacity:.75; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
 .dtb-btn:hover svg { opacity: 1; stroke-width: 2px; }
 .dtb-btn:hover:not(:disabled) { background: var(--ui-color-surface-muted); }
 .dtb-btn:active:not(:disabled) { filter: brightness(0.94); }
 .dtb-btn:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .dtb-btn:disabled { opacity: 0.34; cursor: default; }
-.dtb-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--ui-color-action-primary) 14%, transparent); color: var(--ui-color-text-accent); }
+.dtb-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--ui-color-action-primary) 14%, transparent); color: currentColor }
 .dtb-btn[aria-expanded="true"] { background: var(--ui-color-surface-muted); }
 
 .dtb-zoom-level { min-width: calc(52px * var(--a11y-fs)); font-variant-numeric: tabular-nums; }

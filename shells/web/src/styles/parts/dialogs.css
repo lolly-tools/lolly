@@ -173,7 +173,7 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   position: fixed;
   inset: 0;
   margin: auto;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid transparent;
   border-radius: calc(var(--radius) * 2);
   background: hsl(var(--card));
   color: hsl(var(--foreground));
@@ -608,10 +608,12 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
 .unsaved-leave,
 .unsaved-cancel {
   padding: 6px 14px;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid transparent;
   border-radius: var(--ui-radius-pill);
   background: transparent;
   color: hsl(var(--foreground));
+      box-shadow: var(--ui-effect-bevel), var(--ui-elevation-rail);
+
   font: inherit;
   font-size: var(--fs-md);
   cursor: pointer;

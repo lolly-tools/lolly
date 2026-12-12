@@ -113,7 +113,7 @@
                          follow-up) - that bare name collided with views/assets.ts's
                          OWN unrelated asset card, which keeps `.cat-tile`. */
   background: var(--ui-color-surface-canvas);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0px solid transparent;
   border-radius: var(--ui-radius-panel);
 }
 /* .cap-card (platform.css) is already a thin variant of .plat-section - its

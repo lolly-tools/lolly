@@ -481,7 +481,7 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
    scale (an unclassed, glyph-chevron summary nested inside a colour field,
    not a page-level card), so it keeps its own rules rather than a literal
    `section-card` class. */
-.be-subst-details { border-top: 1px solid hsl(var(--border) / .6); padding-top: .5rem; }
+.be-subst-details { border-top: 1px solid hsl(var(--border) / .6); padding: 1rem; border-radius: var(--ui-radius-panel);}
 .be-subst-details summary {
   display: flex; align-items: center; gap: .5rem; cursor: pointer; list-style: none;
   font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: hsl(var(--muted-foreground));
@@ -1690,9 +1690,9 @@ a.tk-sec-act { text-decoration: none; }
 }
 
 /* Contrast pairs: the ink on its ground, with the APCA readout beside it. */
-.tk-pairs { display: grid; gap: var(--sp-2); }
+.tk-pairs { display: grid; gap: var(--sp-8); padding:1em;}
 .tk-pairs-mode { font-size: var(--ui-type-help); font-weight: 600; color: var(--ui-color-text-muted); }
-.tk-pair-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.tk-pair-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-7); }
 .tk-pair-item { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
 .tk-pair {
   flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px;
@@ -1722,14 +1722,14 @@ a.tk-sec-act { text-decoration: none; }
   box-shadow: var(--edge-faint);
 }
 .tk-ramp .stu-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
-.tk-colors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: var(--sp-2) var(--sp-6); }
+.tk-colors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap:  2.5em var(--sp-8)}
 .tk-group:not(.is-open) .tk-colors > li:nth-child(n + 13) { display: none; }
 /* A colour row: the chip, then the name and value over the reference it is called by. */
 .tk-color { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-width: 0; min-height: 40px; }
 .tk-color-main { flex: 1 1 0; display: grid; justify-items: start; gap: 1px; min-width: 0; }
 .tk-color-line { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-width: 0; }
-.tk-color-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-type-label); font-weight: 600; color: var(--ui-color-text-default); }
-.tk-color-value { flex: 0 0 auto; font-family: var(--ui-type-mono-family); font-size: var(--ui-type-help); color: var(--ui-color-text-muted); }
+.tk-color-name {   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-type-label); font-weight: 600; color: var(--ui-color-text-default); }
+.tk-color-value { flex: 0 0 auto; font-family: var(--ui-type-mono-family); font-size: var(--ui-type-help); color: color-mix(var(--ui-color-text-muted), transparent); }
 .tk-color--gradient .tk-color-line a.be-btn { margin-inline-start: auto; }
 .tk-color--gradient a.be-btn { text-decoration: none; }
 .tk-tag {

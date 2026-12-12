@@ -37,11 +37,11 @@
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    background: var(--ui-color-surface-overlay);
+    background: var(--ui-color-surface-canvas);
     color: var(--ui-color-text-default);
-    border: 1px solid var(--ui-color-border-default);
+    border: none;
     border-radius: var(--ui-radius-panel);
-    box-shadow: var(--ui-elevation-floating);
+    box-shadow:var(--ui-elevation-floating), var(--ui-effect-bevel);
     /* clip, not hidden: a hidden box still scrolls when a heading inside it is
        scrolled into view, and that carried the header out of the window. */
     overflow: clip;
@@ -103,8 +103,8 @@
     gap: var(--sp-1);
     min-height: 42px;
     padding: var(--sp-1) var(--sp-2);
-    background: color-mix(in oklab, var(--ui-color-surface-muted) 55%, var(--ui-color-surface-raised));
-    border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border-default));
+    background: transparent;
+    border-bottom: none;
     cursor: grab;
     user-select: none;
     touch-action: none;
