@@ -127,6 +127,16 @@ Drag input handles to set the order. With a keyboard, focus a handle, press Spac
 Typing, input controls and open dialogs keep their normal shortcuts. To move or resize artwork, switch to Lolly Design.
 :::
 
+## Ask a partner to update a headline and photo
+
+On a Lolly Work instance with field requests enabled, a partner can edit selected fields in a browser, including on a phone. The changes return to the same team document.
+
+1. Open the artwork in Design. On the headline's action menu, choose **Use as input**. Repeat for the image. Give each field a label your partner will recognise. An image field must allow uploads to accept a replacement photo.
+2. In Rules, choose **Share .lolly** and open **Request changes from a partner**. For a new design, choose a team project, name the document and select **Save to project**. If you added fields to an existing team design, select **Save fields to this design**. In a live collab, new rules can be shared in a project copy.
+3. Tick the fields to send. Choose **Review before applying** to approve each response, or **Apply to the shared document** to let the partner save directly. Select **Create field link** and send the copied link to your partner.
+4. The partner opens the link, enters their name if asked, and sees the current headline and photo. They can type a headline, choose a replacement photo, or leave either field as it is. The form shows the allowed image formats and any minimum dimensions. They finish with **Send for review** or **Save changes**.
+5. For a response that needs approval, open **Review responses** from the field-link section. Compare the saved and proposed values side by side. **Accept changes** applies the response to the document. **Decline** keeps the existing artwork.
+
 <!--i:eti-eye-->
 ## Preview and share
 

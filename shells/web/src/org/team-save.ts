@@ -303,7 +303,7 @@ async function busy<T>(btn: HTMLButtonElement, label: string, work: () => Promis
  * never imports org/index.ts, which lazy-loads it, so the two stay out of a cycle.
  * Without a reader there is no invite policy and "People" is not offered.
  */
-export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () => InviteConfig | null = () => null): HTMLElement | null {
+export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () => InviteConfig | null = () => null, purpose: 'team' | 'field-request' = 'team'): HTMLElement | null {
   const writer = getSessionSource()?.write;
   const toolId = ctx.toolId;
   if (!writer || !toolId) return null;
@@ -321,7 +321,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       ? 'padding-bottom:.9rem;border-bottom:1px solid hsl(var(--border))'
       : 'margin-top:.9rem;padding-top:.8rem;border-top:1px solid hsl(var(--border))',
   });
-  section.append(el('h3', { text: tRaw('Team'), style: HEADING_STYLE }));
+  if (purpose === 'team') section.append(el('h3', { text: tRaw('Team'), style: HEADING_STYLE }));
   const body = el('div');
   section.append(body);
 
@@ -394,6 +394,20 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
   const renderOrigin = (origin: TeamSessionOrigin, outcome?: SaveOutcome | null): void => {
     const seq = ++renderSeq;
     body.replaceChildren();
+    if (purpose === 'field-request') {
+      void import('./team-field-links.ts').then(m => m.showAuthoringFieldLinks({
+        parent: body, origin, copy: ctx.copy, currentRules: () => ctx.document?.().inputs.__designTool,
+        justSaved: !!outcome && !outcome.error,
+        save: async (save) => {
+          const line = statusLine();
+          body.append(line.node);
+          const result = await trackSave(origin.toolId, () => saveChanges(save, line));
+          if (result && !result.error) show();
+        },
+        copyMaster: canSave ? () => renderFresh(null, origin) : undefined,
+      }));
+      return;
+    }
     const name = origin.label ? tRaw('Team session: {name}', { name: origin.label }) : tRaw('This document is a team session.');
     body.append(el('span', { className: 'share-shortest-note', text: name, style: 'display:block;margin-bottom:.5rem' }));
     const status = statusLine();
@@ -450,6 +464,11 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       actions.append(people);
     }
     body.append(actions, askSlot);
+    if (options.canRequestFields && origin.toolId === 'design' && choice === 'save-changes' && ctx.document?.().inputs.__designTool) {
+      const fields = document.createElement('div');
+      body.append(fields);
+      void import('./team-field-links.ts').then(m => m.addTeamFieldLinks(fields, origin.sessionId, ctx.copy));
+    }
     const w = choice === 'save-changes' && !live ? warning() : null;
     if (w) body.append(w);
     // Read the role again on every render (the kept list bounds this to one request
@@ -512,7 +531,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
     const result = await busy(btn, tRaw('Saving…'), () =>
       writer.updateSession({ id: origin.sessionId, ...(origin.projectId ? { projectId: origin.projectId } : {}), inputs: doc.inputs, ...(meta ? { meta } : {}), rev }));
     if (result.kind === 'saved') {
-      noteTeamSessionSaved(origin.sessionId, result.rev, label, { generation });
+      noteTeamSessionSaved(origin.sessionId, result.rev, label, { generation, hasDesignRules: !!doc.inputs.__designTool });
       status.ok(tRaw('Saved.'));
       return { message: tRaw('Saved.'), error: false };
     }
@@ -564,7 +583,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       // Their version already matches what is on screen: nothing to open, only the
       // revision to catch up with, so the next save is not refused again.
       if (sameInputs(theirs.inputs, doc.inputs)) {
-        if (theirs.rev !== undefined) noteTeamSessionSaved(origin.sessionId, theirs.rev, teamSessionLabel(theirs), { generation });
+        if (theirs.rev !== undefined) noteTeamSessionSaved(origin.sessionId, theirs.rev, teamSessionLabel(theirs), { generation, hasDesignRules: !!theirs.inputs.__designTool });
         return done(tRaw('Their version matches yours.'));
       }
       // The revision moves with the open itself: the remount takes theirs from the
@@ -584,7 +603,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
         toolId, ...(doc.toolVersion ? { toolVersion: doc.toolVersion } : {}), inputs: doc.inputs, ...(meta ? { meta } : {}),
       });
       if (saved.kind !== 'saved') return fail(teamSaveFailure(saved, liveCollabJoinable(readConfig())));
-      const next = adoptTeamSessionOrigin({ sessionId: saved.id, toolId, projectId, rev: saved.rev, ...(label ? { label } : {}) }, { generation });
+      const next = adoptTeamSessionOrigin({ sessionId: saved.id, toolId, projectId, rev: saved.rev, ...(doc.inputs.__designTool ? { hasDesignRules: true } : {}), ...(label ? { label } : {}) }, { generation });
       if (!next) return null;
       const outcome = { message: tRaw('Saved as a new copy.'), error: false };
       renderOrigin(next, outcome);
@@ -756,7 +775,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
     }
     const projectName = project.selectedOptions[0]?.textContent || '';
     // Adopted only while the mount the save started under is still the live one.
-    const origin = adoptTeamSessionOrigin({ sessionId: result.id, toolId, projectId, rev: result.rev, ...(label ? { label } : {}) }, { generation });
+    const origin = adoptTeamSessionOrigin({ sessionId: result.id, toolId, projectId, rev: result.rev, ...(doc.inputs.__designTool ? { hasDesignRules: true } : {}), ...(label ? { label } : {}) }, { generation });
     if (!origin) return null;
     const outcome = { message: projectName ? tRaw('Saved to {project}.', { project: projectName }) : tRaw('Saved.'), error: false };
     renderOrigin(origin, outcome);
@@ -784,4 +803,27 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
   }
   show();
   return section;
+}
+
+/** A first-time designer can save the master and create the field link from one dialog. */
+export async function addFieldRequestProjectPicker(parent: HTMLElement, close: () => void): Promise<void> {
+  const options = getSessionSource()?.write?.projectOptions();
+  if (!options?.canRequestFields) return;
+  const origin = activeTeamSessionOrigin('design');
+  if (origin ? options.canEdit === false || origin.role === 'viewer' || origin.role === 'commenter' : options.canSave === false) return;
+  const { mountedDocumentReader } = await import('../lib/document-scope.ts');
+  const documentReader = mountedDocumentReader('design');
+  if (!documentReader) return;
+  if (!parent.isConnected) return;
+  const section = document.createElement('details');
+  section.className = 'team-field-links';
+  const summary = document.createElement('summary');
+  summary.textContent = tRaw('Request changes from a partner');
+  section.append(summary);
+  section.addEventListener('toggle', () => {
+    if (!section.open) return;
+    const picker = buildTeamShareSection({ toolId: 'design', baseParts: [], document: documentReader, close, copy: text => navigator.clipboard.writeText(text) }, undefined, 'field-request');
+    if (picker) section.append(picker);
+  }, { once: true });
+  parent.append(section);
 }

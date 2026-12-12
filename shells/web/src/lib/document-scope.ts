@@ -106,6 +106,12 @@ function mountOf(toolId: string | undefined): DocumentScopeMount | null {
   return mounted && (!toolId || mounted.toolId === toolId) ? mounted : null;
 }
 
+/** Read the same mounted document the Save and Share controls use. */
+export function mountedDocumentReader(toolId: string): (() => ShareDocument) | undefined {
+  const mount = mountOf(toolId);
+  return mount ? () => mount.document() : undefined;
+}
+
 /** True when a provider claims the mounted document (of `toolId`, when given): it
  *  belongs somewhere other than this device. */
 export function documentScopeClaimed(toolId?: string): boolean {
