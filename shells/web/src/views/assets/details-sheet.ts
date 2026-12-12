@@ -65,6 +65,7 @@ import type { EmojiPackAbsence, EmojiPackTileMeta } from './shared.ts';
 import type { EmojiPrefsHost } from '../../lib/emoji-prefs.ts';
 import { audioCardArt, wireAudioViz } from './details-shared.ts';
 import { bindOp, type DetailsCtx } from './details-context.ts';
+import { startAssetCardDrag } from '../../lib/card-drag-motion.ts';
 import { mountAssetPreviewStatus } from '../../lib/asset-preview-status.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { mountAssetFileList } from '../../components/asset-file-list.ts';
@@ -588,6 +589,15 @@ export function buildSheet(dt: DetailsCtx): void {
     void import('./shared-metadata.ts').then(({ mountSharedMetadata }) => mountSharedMetadata(metadata, ref, () => { void cat.remote?.load(); }, cat.sourceStatuses.find(source => source.id === ref.meta?.provider)));
   }
   disposeInspector = mountAssetInspectorDock(dlg);
+  const artwork = dlg.querySelector<HTMLElement>('.cat-zoom-stage');
+  if (artwork && (ref.format === 'svg' || ref.meta?.provider)) {
+    artwork.draggable = true;
+    artwork.setAttribute('data-asset-file-drag', '');
+    artwork.addEventListener('dragstart', event => {
+      if (artwork.classList.contains('is-zoomed')) { event.preventDefault(); return; }
+      startAssetCardDrag(event, artwork, ref.id, [], ref);
+    });
+  }
   dt.previewStatusDispose = mountAssetPreviewStatus(dlg.querySelector<HTMLElement>('.cat-details-preview')!, Number(ref.meta?.bytes ?? ref.meta?.size ?? 0));
   cat.detailsDialog = dlg; dlg.dataset.viewerProvider = String(ref.meta?.provider ?? '');
   cat.detailsModal = modal;

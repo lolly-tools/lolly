@@ -552,7 +552,7 @@ export function assetTile(cat: CatCtx, ref: AssetRef): string {
   // gallery cards.
   const sel = selected.has(ref.id);
   return `
-      <div class="cat-tile${fav ? ' is-fav' : ''}${hidden ? ' is-hidden-asset' : ''}${sel ? ' is-selected' : ''}" data-id="${escapeText(ref.id)}" draggable="true">
+      <div class="cat-tile${fav ? ' is-fav' : ''}${hidden ? ' is-hidden-asset' : ''}${sel ? ' is-selected' : ''}" data-id="${escapeText(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
         <button type="button" class="cat-check" data-select="${escapeText(ref.id)}" aria-pressed="${sel}" aria-label="${escapeText(tRaw('Select {name}', { name }))}" title="${escapeText(t('Select'))}">${CHECK_ICON}</button>
         <button type="button" class="tile-menu-btn cat-tile-menu" data-tile-menu="${escapeText(ref.id)}" aria-haspopup="menu" aria-label="${escapeText(tRaw('Actions for {name}', { name }))}" title="${escapeText(t('More actions'))}">${icon('menu')}</button>${ref.type === 'audio' ? `
         <button type="button" class="cat-tile-play" data-audio-play="${escapeText(ref.id)}" aria-pressed="false" aria-label="${escapeText(tRaw('Play {name}', { name }))}" title="${escapeText(t('Play'))}">${PLAY_ICON}</button>` : ''}
