@@ -482,8 +482,6 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
   }
 }
 
-}
-
 .gtile .gallery-card-menu { display: none; }
 @media (pointer: coarse) {
   .gtile .gallery-card-menu {
@@ -498,4 +496,6 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
     transform: translateY(-50%);
   }
   [data-browse-layout="list"] .gtile:has(.gallery-card-menu) .gtile-meta { padding-inline-end: 42px; }
+}
+
 }

@@ -581,6 +581,25 @@ function paintGallerySelection(viewEl: HTMLElement, selected: ReadonlySet<string
   }
 }
 
+function wireGalleryCardMenus(viewEl: HTMLElement, selected: ReadonlySet<string>, ctxMenu: import('../lib/context-menu.ts').TileContextMenuHandle): () => void {
+  const openCardMenu = (event: MouseEvent) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-gallery-menu]');
+    const tile = button?.closest<HTMLElement>('.gtile[data-select-ref]');
+    const ref = tile?.dataset.selectRef;
+    if (!button || !tile || !ref) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = button.getBoundingClientRect();
+    if (selected.size > 1 && selected.has(ref)) ctxMenu.openBulkAt(rect.right, rect.bottom, button);
+    else ctxMenu.openAt(rect.right, rect.bottom, { ref, tile }, button);
+  };
+  viewEl.addEventListener('click', openCardMenu, true);
+  return () => {
+    viewEl.removeEventListener('click', openCardMenu, true);
+    ctxMenu.destroy();
+  };
+}
+
 function wireGallerySelectionDots(gallery: HTMLElement | null | undefined, select: (ref: string, shift: boolean) => void): void {
   gallery?.addEventListener('click', event => {
     const dot = (event.target as Element).closest<HTMLElement>('.tile-check[data-select]');
@@ -1131,21 +1150,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       bulkHtml: () => bulkMenuHtml(),
       onAction: (act, tgt) => { void onMenuAction(act, tgt?.ref ?? null); },
     });
-    const openCardMenu = (event: MouseEvent) => {
-      const button = (event.target as Element).closest<HTMLElement>('[data-gallery-menu]');
-      const tile = button?.closest<HTMLElement>('.gtile[data-select-ref]');
-      const ref = tile?.dataset.selectRef;
-      if (!button || !tile || !ref) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rect = button.getBoundingClientRect();
-      if (selected.size > 1 && selected.has(ref)) ctxMenu.openBulkAt(rect.right, rect.bottom, button);
-      else ctxMenu.openAt(rect.right, rect.bottom, { ref, tile }, button);
-    };
-    viewEl.addEventListener('click', openCardMenu, true);
-    cleanups.push(() => viewEl.removeEventListener('click', openCardMenu, true));
     ctxMenuRef = ctxMenu;
-    cleanups.push(() => ctxMenu.destroy());
+    cleanups.push(wireGalleryCardMenus(viewEl, selected, ctxMenu));
     // The favourites strip's own tile menu: Open / Unfavourite / Share (gallery-strip-menu.ts).
     if (!featuredMount) return;
     const stripMenu = wireStripMenu(m, {

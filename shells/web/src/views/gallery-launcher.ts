@@ -258,6 +258,33 @@ interface ActiveDragState {
   outside: boolean; onTarget: boolean;
 }
 
+function newPointerDrag(pt: PointerCoords, sourceEl: HTMLElement, sourceSlot: LauncherSlotV1, layout: ToolLauncherLayoutV1, openGroupId: string | null): ActiveDragState {
+  const inPopover = Boolean(sourceEl.closest('.launcher-folder-popover'));
+  return {
+    pointerId: pt.pointerId,
+    pointerType: pt.pointerType,
+    startX: pt.clientX,
+    startY: pt.clientY,
+    lastX: pt.clientX,
+    lastY: pt.clientY,
+    refs: sourceSlot.kind === 'item' ? [sourceSlot.ref] : [],
+    lastReorder: null,
+    sourceSlot,
+    sourceEl,
+    originLayout: normalizeLauncherLayout(layout),
+    inPopoverGroupId: inPopover ? openGroupId : null,
+    lifted: false,
+    holdTimer: null,
+    dwellTimer: null,
+    dwellTargetKey: null,
+    pendingGroupTarget: null,
+    armedGroupTarget: null,
+    popoverExitTimer: null,
+    lift: null,
+    outside: false, onTarget: false,
+  };
+}
+
 function clearDragTimers(state: ActiveDragState): void {
   if (state.holdTimer !== null) {
     clearTimeout(state.holdTimer);
@@ -1574,30 +1601,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     const sourceSlot = slotOfElement(sourceEl);
     if (!sourceSlot) return;
 
-    const inPopover = Boolean(sourceEl.closest('.launcher-folder-popover'));
-    const state: ActiveDragState = {
-      pointerId: pt.pointerId,
-      pointerType: pt.pointerType,
-      startX: pt.clientX,
-      startY: pt.clientY,
-      lastX: pt.clientX,
-      lastY: pt.clientY,
-      refs: sourceSlot.kind === 'item' ? [sourceSlot.ref] : [],
-      lastReorder: null,
-      sourceSlot,
-      sourceEl,
-      originLayout: normalizeLauncherLayout(layout),
-      inPopoverGroupId: inPopover ? (openPopover?.groupId ?? null) : null,
-      lifted: false,
-      holdTimer: null,
-      dwellTimer: null,
-      dwellTargetKey: null,
-      pendingGroupTarget: null,
-      armedGroupTarget: null,
-      popoverExitTimer: null,
-      lift: null,
-      outside: false, onTarget: false,
-    };
+    const state = newPointerDrag(pt, sourceEl, sourceSlot, layout, openPopover?.groupId ?? null);
 
     if (pt.pointerType === 'touch' || pt.pointerType === 'pen') {
       state.holdTimer = setTimeout(() => {
