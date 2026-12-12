@@ -126,8 +126,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2332,
-      "largestFunctionLines": 1985,
+      "lines": 2328,
+      "largestFunctionLines": 1981,
       "importFanIn": 35,
       "importFanOut": 76,
       "typeEscapes": 3
