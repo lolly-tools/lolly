@@ -11,6 +11,7 @@
   .featured--coverflow .ftile.is-hovered .ftile-link,
   .featured--coverflow:has(.featured-go:hover) .ftile.is-centred .ftile-link {
     background-color: color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
+    transition: background-color var(--ui-motion-card-hover);
   }
 }
 

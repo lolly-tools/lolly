@@ -465,6 +465,7 @@
   --ui-type-weight-label: 600;
   --ui-motion-press: var(--dur-instant);
   --ui-motion-feedback: var(--dur-1);
+  --ui-motion-card-hover: .16s cubic-bezier(.165, .4, .5, 1);
   --ui-motion-overlay: var(--dur-2);
   --ui-motion-navigation: var(--dur-3);
   --ui-motion-stage: var(--dur-4);
