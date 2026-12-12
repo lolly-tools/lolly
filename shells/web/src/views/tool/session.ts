@@ -776,6 +776,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
   // Copy-URL now lives in the actions bar (renderActions), alongside the export
   // buttons - its format/filename/dimension inputs are in the same element. The Share
   // dialog also offers a `.lolly` download (plans/114) when the tool has a session.
+  let sharePanel: import('../export-share.ts').SharePanelHandle | undefined;
   if (actionsEl) {
     const lolly = makeLollyVehicle(
       tview.host,
@@ -786,8 +787,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
     );
     wireUpCopyUrl(actionsEl, runtime, actionsEl, tview.tool.manifest, lolly);
     const { mountExportShare } = await import('../export-share.ts');
-    mountLifecycle.add('export share controls', mountExportShare(actionsEl, () =>
-      shareDialogOptions(runtime, actionsEl, tview.tool.manifest, lolly)));
+    sharePanel = mountExportShare(actionsEl, () => shareDialogOptions(runtime, actionsEl, tview.tool.manifest, lolly));
+    mountLifecycle.add('export share controls', sharePanel.destroy);
   }
   // ── Templates, the person's own (plans/226 WP-1) ────────────────────────────────────
   // Three surfaces read the same per-tool list - the Save as… dialog's "Update ‹name›"
@@ -1749,9 +1750,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
                 zoomDocked: () => isDocked('zoom') && !edgeDockCollapsed(),
                 subscribe: (cb) => onDockChange(cb),
               },
-              share: () => {
-                actionsEl?.querySelector<HTMLButtonElement>('[data-action="copy-url"]')?.click();
-              },
+              share: sharePanel,
               present: (o) => {
                 void openPresenter(o);
               },

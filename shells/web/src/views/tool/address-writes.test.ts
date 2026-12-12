@@ -65,7 +65,7 @@ test('opening Share and pressing Copy link write a settling address first', () =
   const watch = watchWrites();
   let edit = 'b';
   const pending = settledWrite(() => replaceRouteUrl(mergeRouteParams(location.href, { bx: edit })), 400);
-  const unmount = mountExportShare(root, () => ({ toolId: 'design', baseParts: [`bx=${edit}`], currentFormat: 'png' }));
+  const share = mountExportShare(root, () => ({ toolId: 'design', baseParts: [`bx=${edit}`], currentFormat: 'png' }));
   try {
     pending.schedule();
     root.querySelector<HTMLButtonElement>('[data-action="copy-url"]')!.click();
@@ -81,7 +81,7 @@ test('opening Share and pressing Copy link write a settling address first', () =
     assert.equal(pending.pending(), false);
   } finally {
     pending.cancel();
-    unmount();
+    share.destroy();
     watch.restore();
     document.body.replaceChildren();
   }

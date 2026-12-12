@@ -78,6 +78,8 @@ function fixture(over: Partial<DesignTopbarOpts> = {}) {
   const canvasEl = dom.window.document.createElement('div');
   dom.window.document.body.append(stageEl, canvasEl);
 
+  let shareOpen = false;
+  let onShareChange: (() => void) | undefined;
   const calls: Calls = { present: [], inputs: [], loop: [], share: 0, export: 0, markMenu: 0, zoom: [], resize: 0 };
   canvasEl.addEventListener('canvas-resize', () => { calls.resize++; });
 
@@ -111,7 +113,11 @@ function fixture(over: Partial<DesignTopbarOpts> = {}) {
     timeline: { toggle: () => { timelineOpen = !timelineOpen; }, isOpen: () => timelineOpen },
     navigator: { toggle: () => { navOpen = !navOpen; }, isOpen: () => navOpen },
     inspector: { toggle: () => { inspOpen = !inspOpen; }, isOpen: () => inspOpen },
-    share: () => { calls.share++; },
+    share: {
+      toggle: () => { calls.share++; shareOpen = !shareOpen; onShareChange?.(); },
+      isOpen: () => shareOpen,
+      subscribe: cb => { onShareChange = cb; return () => { onShareChange = undefined; }; },
+    },
     present: o => { calls.present.push(o); },
     exportSheet: (o) => { calls.export++; calls.exportFormat = o?.format; },
     model: { getInput: id => model.get(id), setInput: (id, v) => { model.set(id, v); calls.inputs.push([id, v]); } },
@@ -631,10 +637,14 @@ test('no key pressed in the bar reaches the canvas, and every app-wide chord sti
 
 test('Share, Export and the mark reach their injected verb', () => {
   const f = fixture();
+  assert.equal(f.at('share').getAttribute('aria-pressed'), 'false');
   click(f.at('share'));
+  assert.equal(f.at('share').getAttribute('aria-pressed'), 'true');
+  click(f.at('share'));
+  assert.equal(f.at('share').getAttribute('aria-pressed'), 'false');
   click(f.at('export'));
   click(f.at('file'));
-  assert.equal(f.calls.share, 1);
+  assert.equal(f.calls.share, 2);
   assert.equal(f.calls.export, 1);
   assert.equal(f.calls.markMenu, 1);
   f.bar.destroy();

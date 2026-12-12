@@ -133,7 +133,7 @@ export interface DesignTopbarOpts {
     zoomDocked(): boolean;
     subscribe(cb: () => void): () => void;
   };
-  share(): void;
+  share?: Pick<import('./export-share.ts').SharePanelHandle, 'isOpen' | 'toggle' | 'subscribe'>;
   /** Open the presenter. `at` is a frame id to start on; `speaker` opens speaker view. */
   present(o?: { at?: string; speaker?: boolean; production?: boolean }): void;
   /** Open the export sheet (today's render popup), on `format` when one is named. */
@@ -417,7 +417,8 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const shareBtn = mkBtn('share', t('Share'), icon('share'), { text: t('Share') });
   // The share-link meter fills this button as the link grows (lib/url-budget-gauge.ts).
   attachShareMeter(shareBtn);
-  shareBtn.addEventListener('click', () => opts.share());
+  shareBtn.setAttribute('aria-pressed', 'false');
+  shareBtn.addEventListener('click', () => opts.share?.toggle());
   right.appendChild(shareBtn);
 
   const split = doc.createElement('div');
@@ -774,6 +775,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     const timelineVisibilityChanged = timelineBtn.hidden !== hideTimeline;
     timelineBtn.hidden = hideTimeline;
     timelineBtn.setAttribute('aria-pressed', opts.timeline.isOpen() ? 'true' : 'false');
+    shareBtn.setAttribute('aria-pressed', String(opts.share?.isOpen() ?? false));
     navBtn.setAttribute('aria-pressed', navigator.isOpen() ? 'true' : 'false');
     inspBtn?.setAttribute('aria-pressed', inspector?.isOpen() ? 'true' : 'false');
     if (timelineVisibilityChanged) syncDensity();
@@ -814,6 +816,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const unsubDock = opts.dock?.subscribe(() => { syncDock(); syncToggles(); }) ?? null;
   // A click on the control pane's tab strip changes which panel is on screen.
   const unsubTab = onDockTabChange(syncToggles);
+  const unsubShare = opts.share?.subscribe(syncToggles);
 
   // ── density: the bar folds by its OWN width, never by the viewport ─────────────
   // The sidebars and the right dock steal width from the bar, so a viewport media
@@ -843,7 +846,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     centre.hidden = folded;
     moreBtn.hidden = !folded;
     searchBtn.hidden = d === 'min' || d === 'phone';
-    shareBtn.hidden = d === 'min' || d === 'phone';
+    shareBtn.hidden = !opts.share || d === 'min' || d === 'phone';
     presentMenuBtn.hidden = d === 'min' || d === 'phone';
     compactUndo.hidden = d !== 'phone';
     compactRedo.hidden = d !== 'phone';
@@ -896,7 +899,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     rows.push({ label: t('Navigator'), glyph: icon('dock'), checked: () => navigator.isOpen(), run: () => navigator.toggle() });
     if (inspector) rows.push({ label: t('Inspector'), glyph: icon('sliders'), checked: () => inspector.isOpen(), closeOnSelect: true, run: () => inspector.toggle() });
     if (density === 'min' || density === 'phone') {
-      rows.push({ label: t('Share'), glyph: icon('share'), run: () => opts.share() });
+      if (opts.share) rows.push({ label: t('Share'), glyph: icon('share'), checked: opts.share.isOpen, closeOnSelect: true, run: opts.share.toggle });
       rows.push(...presentRows());
     }
     return rows;
@@ -938,6 +941,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
       opts.canvasEl.removeEventListener('canvas-resize', onCanvasResize);
       ro?.disconnect();
       try { unsubZoom(); } catch { /* a fake port may not return one */ }
+      unsubShare?.();
       try { unsubDock?.(); } catch { /* same */ }
       unsubTab();
       if (lastReserve !== priorReserve) {
