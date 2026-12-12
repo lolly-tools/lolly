@@ -191,14 +191,8 @@ test('phone tool controls clear the sheet grip and the Design top bar', { timeou
     assert.ok(artClearance.artTop > artClearance.controls || artClearance.artRight <= artClearance.hudLeft, JSON.stringify(artClearance));
     await open(page, 'tool/design?boxes=%5B%5D');
     await page.locator('.design-topbar').waitFor({ state: 'visible' });
-    const picker = page.locator('.stage-nav-level');
-    assert.ok(await reachable(page, '.stage-nav-level'));
-    await picker.selectOption('100');
-    await page.waitForFunction(() => document.querySelector('.stage-nav-level option:checked')?.textContent === '100%');
-    await picker.selectOption('200');
-    await page.waitForFunction(() => document.querySelector('.stage-nav-level option:checked')?.textContent === '200%');
-    await picker.selectOption('fit');
-    await page.waitForFunction(() => document.querySelector('.stage-nav-level option:checked')?.textContent !== '200%');
+    assert.equal(await page.locator('.stage-nav-level').isVisible(), false);
+    assert.equal(await page.locator('.stage-nav--editor').isVisible(), false);
   } finally { await context.close(); }
 });
 
@@ -229,35 +223,38 @@ test('Design keeps zoom reachable in the narrow dock and toolbar ink follows the
   } finally { await context.close(); }
 });
 
-// The phone zoom HUD is a column down the right of the stage. Its height used to
-// be reserved above the canvas, which left the fit at its 40px floor behind the Export
-// pill: no preview on open or after Fit, until a zoom moved the canvas into view.
-test('the phone zoom picker leaves the fitted canvas in view beside the column', { timeout: 120_000 }, async () => {
+test('phone canvas tools fit on open and zoom with a pinch', { timeout: 120_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 393, height: 659 }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
-  await context.addInitScript(() => localStorage.setItem('lolly:stage-nav-collapsed', '1'));
   try {
     const page = await context.newPage();
+    const touch = await context.newCDPSession(page);
     for (const route of ['tool/filter?effect=halftone', 'tool/chart?heading=Sample']) {
       await open(page, route);
+      const canvas = page.locator('#tool-canvas');
+      await canvas.waitFor();
       await page.waitForTimeout(400);
-      for (const step of ['open', 'fit']) {
-        if (step === 'fit') {
-          await page.locator('.stage-nav-level').selectOption('fit');
-          await page.waitForTimeout(200);
-        }
-        const geometry = await page.evaluate(() => {
-          const rect = (selector: string): DOMRect => document.querySelector(selector)!.getBoundingClientRect();
-          const art = rect('#tool-canvas'), hud = rect('.stage-nav');
-          return { artTop: art.top, artBottom: art.bottom, artRight: art.right, artHeight: art.height,
-            sheet: rect('#tool-sidebar').bottom, exportTop: rect('.render-pill').top, hudLeft: hud.left, hudWidth: hud.width, hudHeight: hud.height };
-        });
-        const detail = JSON.stringify({ route, step, geometry });
-        assert.ok(await reachable(page, '.stage-nav-level'), detail);
-        assert.ok(geometry.artHeight > 120, detail);
-        assert.ok(geometry.artTop >= geometry.sheet - 1, detail);
-        assert.ok(geometry.artBottom <= geometry.exportTop, detail);
-        assert.ok(geometry.artRight <= geometry.hudLeft, detail);
+      const geometry = await page.evaluate(() => {
+        const rect = (selector: string): DOMRect => document.querySelector(selector)!.getBoundingClientRect();
+        const art = rect('#tool-canvas');
+        return { top: art.top, bottom: art.bottom, right: art.right, height: art.height,
+          sheet: rect('#tool-sidebar').bottom, exportTop: rect('.render-pill').top, hudLeft: rect('.stage-nav').left,
+          hudBottom: rect('.stage-nav').bottom };
+      });
+      const detail = JSON.stringify({ route, geometry });
+      assert.equal(await page.locator('.stage-nav-level').isVisible(), false, detail);
+      assert.ok(await reachable(page, '.stage-nav-profile'), detail);
+      assert.ok(geometry.height > 120 && geometry.top >= geometry.sheet - 1 && geometry.bottom <= geometry.exportTop, detail);
+      assert.ok(geometry.right <= geometry.hudLeft || geometry.top >= geometry.hudBottom, detail);
+
+      const art = (await canvas.boundingBox())!;
+      const x = art.x + art.width / 2, y = art.y + art.height / 2;
+      const points = (spread: number) => [{ x: x - spread, y, id: 1 }, { x: x + spread, y, id: 2 }];
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(20) });
+      for (const spread of [24, 28, 32, 36, 40]) {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(spread) });
       }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForFunction(width => document.querySelector('#tool-canvas')!.getBoundingClientRect().width > width * 1.5, art.width);
     }
   } finally { await context.close(); }
 });
