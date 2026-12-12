@@ -145,7 +145,7 @@ export interface TileContextMenuHandle {
   /** Open the single-tile menu at a point. `anchor` (a kebab button) receives the
    *  focus restore + aria-expanded upkeep; pointer opens leave it null. */
   openAt(x: number, y: number, target: ContextMenuTarget, anchor?: HTMLElement | null): void;
-  openBulkAt(x: number, y: number): void;
+  openBulkAt(x: number, y: number, anchor?: HTMLElement | null): void;
   openBackgroundAt(x: number, y: number): void;
   close(): void;
   isOpen(): boolean;
@@ -323,8 +323,8 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
     openKind({ kind: 'single', target }, x, y, anchor);
   }
 
-  function openBulkAt(x: number, y: number): void {
-    openKind({ kind: 'bulk' }, x, y, null);
+  function openBulkAt(x: number, y: number, anchor: HTMLElement | null = null): void {
+    openKind({ kind: 'bulk' }, x, y, anchor);
   }
 
   /** Open at a point, routing to the bulk menu when the tile is in the selection. */
