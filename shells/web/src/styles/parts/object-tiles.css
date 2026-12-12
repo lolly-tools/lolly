@@ -15,10 +15,14 @@
   position: relative;
   border: 0;
   border-radius: var(--object-radius);
-  background: var(--ui-color-surface-muted);
+  background: repeating-conic-gradient(
+    color-mix(in oklab, var(--ui-color-surface-muted) 25%, transparent) 0% 25%,
+    color-mix(in oklab, var(--ui-color-surface-canvas) 10%, transparent) 0% 50%
+  ) center / 16px 16px;
   color: var(--ui-color-text-default);
   overflow: hidden;
-  box-shadow: var(--object-shadow), inset 0 0 5px 0.5px color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
+  box-shadow: var(--object-shadow),
+    inset 0 0 4em 0.5px color-mix(in oklab, var(--ui-color-surface-muted), transparent);
   transition: box-shadow var(--ui-motion-feedback), opacity var(--ui-motion-feedback);
 }
 .gtile:hover,
@@ -31,12 +35,6 @@
   box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover);
 }
 
-/* Catalog and template pickers retain a transparency checkerboard. */
-.cat-tile-fig,
-.tile-figure,
-.tpl-cover {
-  background: repeating-conic-gradient(var(--ui-color-surface-muted) 0% 25%, var(--ui-color-surface-canvas) 0% 50%) 50% / 16px 16px;
-}
 .gtile.is-selected .gcar,
 .is-selected .cat-tile-fig,
 .is-selected .tile-figure,
@@ -44,7 +42,7 @@
   background: repeating-conic-gradient(color-mix(in oklab, var(--ui-color-surface-raised) 60%, var(--ui-color-action-primary)) 0% 25%, color-mix(in oklab, var(--ui-color-surface-canvas) 80%, var(--ui-color-action-primary)) 0% 50%) 50% / 16px 16px;
 }
 
-/* Tool covers sit quietly on the card; transparency needs no checkerboard. */
+/* The card supplies one continuous ground beneath the artwork and caption. */
 .gtile-hero,
 .gcar { background: transparent; }
 
