@@ -66,6 +66,7 @@ interface RunBatchProgressOpts<F = unknown> {
   dpi?: number;
   pathAware?: boolean;
   zipBaseName: string;
+  saveFiles?: (files: BatchFile[]) => Promise<void>;
   author?: BatchAuthor | null;
   csv?: string;
   /**
@@ -251,7 +252,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   // No mount → the shell is built detached and the global job toast is the visible
   // channel (see RunBatchProgressOpts.mount).
   const mount = opts.mount ?? document.createElement('div');
-  releaseBackgroundDelivery();
+  if (!opts.saveFiles) releaseBackgroundDelivery();
   const total = rows.length;
   let cancelRequested = false;
   // Two ways to stop: this overlay's own Cancel button and the toast's ✕ (which flips
@@ -642,6 +643,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       });
     };
 
+    if (opts.saveFiles && !files.length && !isCancelled()) throw new Error(unmade[0]?.reason || 'No file was produced.');
     if (files.length === 0) {
       draw(`<strong>No files produced.</strong>`);
       announce?.('Batch finished - no files produced.');
@@ -650,6 +652,12 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     }
 
     onBatchRendered?.(files); // host-injected usage metric (see main.js)
+
+    if (opts.saveFiles) {
+      await opts.saveFiles(files);
+      if (unmade.length && !isCancelled()) throw new Error(unmade.map(row => row.reason).join('\n'));
+      return settle({ files, results, cancelled: isCancelled() });
+    }
 
     // Deliver: one zip when possible; spaced sequential downloads as a fallback.
     // Delivery goes through the host either way (lib/deliver-file.ts), so it lands

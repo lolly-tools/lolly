@@ -6,6 +6,7 @@
  * Projects, and for `.lolly` files, the drop chooser runs as before, because there
  * the person still has a choice to make.
  */
+import type { createFolderStore } from '../folders.ts';
 import { startCardDrag } from '../lib/card-drag-motion.ts';
 import { setProjectsRefresh, wireAssetFolderDrops } from '../lib/projects-tab-drop.ts';
 import type { PickerHost } from './picker.ts';
@@ -14,26 +15,38 @@ import { holdEarlyDrops } from '../lib/drop-early.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
+export type ProjectDropAction = 'duplicate' | 'render' | 'folder' | 'batch';
+
 /** Local project tiles use the same move payload in the grid and list. */
-export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<string, string>, onAction: (action: 'folder' | 'batch', ref: string) => void): void {
+export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<string, string>, onAction: (action: ProjectDropAction, ref: string) => void): void {
   let source: HTMLElement | null = null;
   let active: HTMLElement | null = null;
+  let label: { node: HTMLElement; text: string } | null = null;
   function clear(): void {
+    if (label) label.node.textContent = label.text;
+    label = null;
     active?.classList.remove('is-drop');
     active = null;
   }
-  for (const button of root.querySelectorAll<HTMLElement>('[data-create-btn="folder"], .projects-batch-btn')) {
-    const action = button.matches('.projects-batch-btn') ? 'batch' : 'folder';
+  for (const button of root.querySelectorAll<HTMLElement>('[data-create-btn="folder"], [data-create-btn="file"], [data-create-btn="tool"], .projects-batch-btn')) {
+    const action: ProjectDropAction = button.dataset.createBtn === 'file' ? 'duplicate'
+      : button.dataset.createBtn === 'tool' ? 'render' : button.dataset.createBtn === 'folder' ? 'folder' : 'batch';
     button.addEventListener('dragover', event => {
       if (!source || source.dataset.kind === 'folder' || !event.dataTransfer) return;
       event.preventDefault();
-      event.dataTransfer.dropEffect = action === 'batch' ? 'copy' : 'move';
-      if (active !== button) clear();
+      event.dataTransfer.dropEffect = action === 'folder' ? 'move' : 'copy';
+      if (active === button) return;
+      clear();
       active = button;
+      const node = button.querySelector<HTMLElement>(':scope > span');
+      if (node && (action === 'duplicate' || action === 'render')) {
+        label = { node, text: node.textContent ?? '' };
+        node.textContent = action === 'duplicate' ? t('Duplicate') : t('Render');
+      }
       button.classList.add('is-drop');
     });
     button.addEventListener('dragleave', event => {
-      if (!button.contains(event.relatedTarget as Node | null)) clear();
+      if (active === button && !button.contains(event.relatedTarget as Node | null)) clear();
     });
     button.addEventListener('drop', event => {
       clear();
@@ -275,9 +288,24 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
 
 export function wireProjectFolderTargets(
   root: HTMLElement, parentId: string | null, uncategorised: string,
-  moveDragged: (transfer: DataTransfer, destination: string | null) => Promise<boolean>,
+  { store, selected, applySelectionMove }: {
+    store: ReturnType<typeof createFolderStore>;
+    selected: ReadonlyMap<string, string>;
+    applySelectionMove(dest: string | null): Promise<void>;
+  },
   afterMove: (destination: string | null) => Promise<void>,
 ): void {
+  async function moveDragged(dt: DataTransfer, dest: string | null): Promise<boolean> {
+    const folder = dt.getData('text/lolly-folder');
+    const image = dt.getData('text/lolly-image');
+    const ref = folder || image || dt.getData('text/lolly-session');
+    if (!ref) return false;
+    if (selected.size > 1 && selected.has(ref)) await applySelectionMove(dest);
+    else if (folder && folder === dest) return false;
+    else if (folder) await store.moveFolder(folder, dest);
+    else await store.moveItem(ref, dest, image ? 'image' : 'session');
+    return true;
+  }
   // A folder tile accepts a drop on its open button.
   const targets: HTMLElement[] = [
     ...root.querySelectorAll<HTMLElement>('[data-drop-folder]'),
@@ -332,4 +360,8 @@ export function wireProjectFolderTargets(
       announce(t('Moved'));
     });
   });
+}
+
+export function settleFolder(viewEl: HTMLElement, folderId: string): void {
+  viewEl.querySelector(`.folder-tile[data-kind="folder"][data-ref="${CSS.escape(folderId)}"]`)?.classList.add('is-just-grouped');
 }
