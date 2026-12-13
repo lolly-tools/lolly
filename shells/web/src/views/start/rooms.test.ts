@@ -76,3 +76,15 @@ test('a resize after the bar has gone clears the values too', () => {
   assert.equal(root().getPropertyValue('--ds-sticky-top'), '', 'a stale padding never outlives the bar');
   start.unsubStickyTop?.();
 });
+
+test('a fixed phone room bar that steps aside with visibility hidden clears foot padding', () => {
+  const { shell, start } = studio(48, { height: 56, fixed: true });
+  try {
+    wireEditorPanels(start);
+    assert.equal(root().getPropertyValue('--ds-sticky-bottom'), '64px');
+    const nav = shell.querySelector<HTMLElement>('.ds-room-nav')!;
+    nav.style.visibility = 'hidden';
+    window.dispatchEvent(new window.Event('resize'));
+    assert.equal(root().getPropertyValue('--ds-sticky-bottom'), '', 'hidden bottom room bar adds no scroll padding');
+  } finally { start.unsubStickyTop?.(); shell.remove(); }
+});

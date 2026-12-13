@@ -445,6 +445,7 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
   box-shadow: var(--edge-faint);
 }
 .be-editor-lockbadge { flex: 0 0 auto; }
+.be-editor-close { display: none; flex: 0 0 auto; }
 .be-editor-field { display: grid; gap: .3rem; }
 .be-editor-name {
   width: 100%; min-width: 0; padding: .4rem .55rem; font: inherit; font-size: var(--fs-md); font-weight: 600;
@@ -1091,14 +1092,14 @@ button.be-lead:hover { background: hsl(var(--muted) / .7); }
       stack. */
 @media (min-width: 1100px) {
   [data-be-tab-panel="type"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
   [data-be-tab-panel="type"] > .be-fonts,
   [data-be-tab-panel="type"] > .be-typecards,
-  [data-be-tab-panel="type"] > .be-typestage { grid-column: 1 / -1; }
-  [data-be-tab-panel="type"] > .be-typeroles { grid-column: 1; }
-  [data-be-tab-panel="type"] > .be-emoji-panel { grid-column: 2; }
+  [data-be-tab-panel="type"] > .be-typestage,
+  [data-be-tab-panel="type"] > .be-typeroles,
+  [data-be-tab-panel="type"] > .be-emoji-panel { grid-column: 1 / -1; }
 }
 
 /* ── Colour tab split (≥1100px) - main column | draggable divider | palette
@@ -1177,10 +1178,17 @@ button.be-lead:hover { background: hsl(var(--muted) / .7); }
 .be-editor-group select { flex: 1; min-width: 0; }
 .be-editor.is-pick .be-editor-group { display: none; }
 @media (min-width: 1100px) {
-  .be-tab--split { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 2rem; align-items: stretch; }
-  .be-split-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: .25rem; }
-  .be-split-side { display: flex; flex-direction: column; min-height: 0; }
-  .be-split-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: .5rem; }
+  .be-tab--split { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 2rem; align-items: start; }
+  .be-split-main {
+    position: sticky;
+    top: var(--ds-sticky-top, 16px);
+    max-height: calc(100dvh - var(--ds-sticky-top, 16px) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: .25rem;
+  }
+  .be-split-side { display: flex; flex-direction: column; min-width: 0; }
+  .be-split-scroll { min-width: 0; }
 }
 
 /* ── The generate offer (plan 182 section 3a, beat 1). A panel, not a link on a
@@ -1468,11 +1476,28 @@ button.be-lead:hover { background: hsl(var(--muted) / .7); }
       that family and a shared row class briefly broke their button row.) */
 .be-specimen { display: grid; gap: .9rem; }
 .be-typerole { display: grid; gap: .25rem; padding: .7rem .8rem; border: 1px solid hsl(var(--border)); border-radius: calc(var(--radius) * .55); }
+.be-typerole--card { gap: .6rem; padding: 1rem 1.15rem; }
+.be-typerole--card .be-typerole-sample { margin: 0; }
+.be-typerole--card .be-typerole-sample--mono {
+  display: inline-block; justify-self: start; padding: .28rem .55rem;
+  border-radius: calc(var(--radius) * .4); background: hsl(var(--background) / .7);
+}
+.be-typerole-meta {
+  display: flex; flex-wrap: wrap; gap: .35rem .9rem; padding-top: .45rem;
+  border-top: 1px solid hsl(var(--border) / .55);
+  font-size: var(--fs-xs); color: hsl(var(--muted-foreground));
+}
+.be-typerole-chip strong { font-weight: 650; color: hsl(var(--foreground)); margin-inline-end: .2rem; }
 .be-typerole-role { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
 .be-typerole-sample { font-size: calc(.95rem * var(--a11y-fs)); line-height: 1.5; color: hsl(var(--foreground)); overflow-wrap: break-word; }
 .be-typerole-sample--h { font-size: calc(1.5rem * var(--a11y-fs)); line-height: 1.2; font-weight: 700; }
 .be-typerole-sample--mono { font-size: calc(.84rem * var(--a11y-fs)); }
 .be-typerole-face { font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
+.be-emoji-panel > summary {
+  display: flex; align-items: center; min-height: 44px; cursor: pointer;
+  font-size: var(--fs-lg); font-weight: 600; color: hsl(var(--foreground));
+}
+.be-emoji-panel[open] > summary { margin-bottom: .6rem; }
 /* Assigned optional-role chips (code / headings / italic) read as muted pills,
    distinct from the primary-coloured "Primary" badge. */
 .be-font-badge--mono,
@@ -1981,6 +2006,20 @@ code.tk-row-value { font-family: var(--ui-type-mono-family); }
     border-radius: var(--radius) var(--radius) 0 0;
     padding-bottom: var(--safe-bottom);
   }
+  .be-editor.is-picksheet .be-editor-card::before {
+    content: "";
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 2px;
+    flex: 0 0 auto;
+    border-radius: var(--radius-pill);
+    background: hsl(var(--muted-foreground) / .35);
+  }
+  .be-editor.is-picksheet .be-editor-close {
+    display: inline-grid;
+    min-width: 44px;
+    min-height: 44px;
+  }
   /* Single owner of the bottom edge, the rule the tray already keeps: two fixed
      sheets stacked is one of them unreachable, so the palette mirror and its
      grip stand down while the picker is up. */
@@ -2069,7 +2108,7 @@ code.tk-row-value { font-family: var(--ui-type-mono-family); }
      as translucent, same treatment as the real .be-swatch-chip. */
   .stu-chip {
     flex: 0 0 auto;
-    width: 36px; height: 36px;
+    width: 44px; height: 44px;
     padding: 0;
     border: 0;
     border-radius: calc(var(--radius) * .6);

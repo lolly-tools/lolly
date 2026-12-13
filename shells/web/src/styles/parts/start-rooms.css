@@ -23,7 +23,7 @@
   /* Surfaces that were held together by an outline take a tone. */
   .start.start--studio :is(
     .be-typecard, .be-typerole, .be-font-row, .be-spec, .be-cand, .tk-tile,
-    .usage-rules, .be-logo-drop, .be-subst-details, .be-generate-detail,
+    .usage-rules, .be-logo-drop, .be-subst-details, .be-emoji-panel, .be-generate-detail,
     .be-cl, .be-hr, .crt-row, .be-logo-addmark, .be-logo-addidentity
   ) {
     background: var(--room-surface);
@@ -102,10 +102,16 @@
 
   /* Rooms drawn as one boxed panel lose the box, so their content meets the edge
      the other rooms use. */
-  .start.start--studio .be-tab > .be-panel:not(.tk-sec) {
+  .start.start--studio .be-tab > .be-panel:not(.tk-sec, .be-emoji-panel) {
     padding-inline: 0;
     padding-block-start: 0;
     background: none;
+    box-shadow: none;
+    border-width: 0;
+  }
+  .start.start--studio .be-tab > .be-emoji-panel {
+    padding: .35rem 1rem;
+    border-radius: var(--ui-radius-panel);
     box-shadow: none;
     border-width: 0;
   }
@@ -129,6 +135,43 @@
   .start.start--studio .tk-head.room-head { display: flex; }
   .start.start--studio .tk-head .be-err { flex: 1 1 100%; margin: 0; }
   .start.start--studio .sound-head .sound-bar { margin: 0; }
+
+  /* Comfortable 44px touch targets across studio rooms on coarse pointers. */
+  @media (pointer: coarse) {
+    .start.start--studio .room-actions :is(.be-btn, .be-add, .btn),
+    .start.start--studio :is(
+      .be-btn, .be-cta, .be-add, .be-btn--sm, .btn, .btn--sm, .view-seg-btn,
+      .ds-live-edit, .be-editor-del, .be-cand-add, .be-face-btn, .be-curve-ch,
+      .ds-addc-chip, .be-stored-seg button, .be-lead, .tk-ref, .sound-chip-name,
+      .field-select, .field-select--sm, .field-input, .field-input--sm,
+      .be-tok-add-name, .be-tok-add-kind, .be-tok-dim, .be-tok-num,
+      .be-logo-addmark-name, .be-logo-addidentity input, .be-editor-name,
+      .be-fmt-input, .be-typestage-search input, .be-pal-group-rename
+    ) {
+      min-height: 44px;
+    }
+    .start.start--studio :is(
+      .help-tip-btn, .be-pal [data-be-paste], .be-pal .be-add--sm,
+      .be-lead-pick, .stu-chip, .tk-ramp .stu-chip, .sound-play,
+      .ds-addc-drop, .be-ramp-curve, .be-grad-stop-chip, .be-grad-addstop
+    ) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .start.start--studio :is(.ds-ov-inline, .skills-md a[href]) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .start.start--studio :is(
+      .be-wing, .be-subst-details, .tk-adv, .usage-details,
+      .skills-group, .be-draft-themes, .be-rebuild, .be-font-starterfold
+    ) > summary {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
 
   html[data-a11y-contrast="high"] .start.start--studio :is(.be, .ds-panel) * { border-color: revert-layer; }
 }
