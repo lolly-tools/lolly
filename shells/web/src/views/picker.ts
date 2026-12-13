@@ -2330,6 +2330,7 @@ export function mountAudioThumbs(
   lookup: (id: string) => AssetRef | undefined,
   isCurrent: () => boolean,
 ): { destroy(): void } {
+  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-audio-thumb]'));
   let live = true;
   const queue: HTMLElement[] = [];
   const done = new WeakSet<HTMLElement>();
@@ -2378,7 +2379,7 @@ export function mountAudioThumbs(
     return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   };
 
-  void (async () => {
+  if (els.length) void (async () => {
     // The pool is theme-dependent: a colour is judged against the surface it will
     // actually sit on, so the light and dark pools legitimately differ.
     // The app has THREE themes - light, dark and `brand` - so `=== 'dark'` was wrong: it
@@ -2478,8 +2479,7 @@ export function mountAudioThumbs(
     }).catch(() => { /* a stored-peaks read failure just means "derive it" */ });
   };
 
-  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-audio-thumb]'));
-  if (typeof IntersectionObserver !== 'function') {
+  if (!els.length || typeof IntersectionObserver !== 'function') {
     // No observer (jsdom, ancient browsers): still never decode a whole grid - read the
     // cache for every tile, but leave uncached ones on the glyph rather than eagerly
     // decoding 52 songs nobody asked for.
