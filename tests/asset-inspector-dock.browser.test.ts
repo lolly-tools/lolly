@@ -193,5 +193,13 @@ test('a narrow browse pane keeps its selected asset and the adjacent inspector u
     await close.click();
     await dialog.waitFor({ state: 'detached' });
     assert.equal(await page.locator('html[data-edge-dock]').count(), 0);
+    await page.setViewportSize({ width: 669, height: 951 });
+    await page.locator('.cat-tile[data-id*="emoji"] .cat-tile-open').first().click();
+    const picker = dialog.locator('.emoji-set-browser');
+    await picker.getByRole('searchbox').fill('artist');
+    await picker.locator('.emoji-set-grid img').first().waitFor();
+    assert.ok(await dialog.locator('.cat-inspector-head').isVisible());
+    assert.equal(await dialog.locator('.asset-viewer-details-toggle').isVisible(), false);
+    await close.click();
   } finally { await context.close(); await closeBrowser(); }
 });

@@ -641,11 +641,20 @@ html[data-layout="split"] dialog.cat-details.is-split-pane .cat-details-preview 
   max-height: 46dvh;
   border-radius: 0;
 }
+html[data-layout="split"] dialog.cat-details.is-split-pane:is(.has-format-viewer, .has-emoji-browser) .cat-details-preview {
+  height: 62dvh;
+  max-height: none;
+}
 html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector {
   flex: none;
   min-height: 0;
 }
 html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector .cat-details-body { overflow: visible; }
+html[data-layout="split"] dialog.cat-details.is-split-pane .asset-viewer-details-toggle { display: none; }
+html[data-layout="split"] dialog.cat-details.is-split-pane .emoji-set-header {
+  padding-right: max(var(--sp-6), var(--safe-right));
+  padding-left: max(var(--sp-6), var(--safe-left));
+}
 /* Keep Close at the inner edge, clear of the landscape status controls. */
 html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header {
   position: sticky;
