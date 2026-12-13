@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { visibleViewTab } from '../components/view-toggle.ts';
 import { writeIconFileDrag, writeProviderFileDrag } from './asset-file-drag.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
@@ -72,8 +73,20 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
     },
     /** Keep the tip clear, including the changing label when hovering a drop button. */
     move(px: number, py: number, beside?: { top: number; bottom: number }) {
+      const scale = spring ? 1.035 : 1;
+      const boxW = width * scale, boxH = height * scale;
       left = px - anchorX;
       top = Math.max(py + tipGap, beside ? beside.bottom + 4 : 0);
+      if (pointerType === 'touch' || beside) {
+        if (win.innerHeight > boxH + 16 && top + boxH > win.innerHeight - 8) {
+          const above = (beside ? Math.min(py - tipGap, beside.top - 4) : py - tipGap) - boxH;
+          if (above >= 8 || above > win.innerHeight - 8 - top) top = Math.max(8, above);
+        }
+        if (win.innerWidth > boxW + 16) {
+          const padX = anchorX * (scale - 1);
+          left = Math.max(8 + padX, Math.min(win.innerWidth - boxW - 8 + padX, left));
+        }
+      }
       // Once the pointer has left the window, keep its release instruction readable.
       if (card.classList.contains('is-leaving') && (px < 0 || py < 0 || px >= win.innerWidth || py >= win.innerHeight)) {
         left = Math.max(8, Math.min(win.innerWidth - width - 8, left));
@@ -138,12 +151,25 @@ export function moveCardSlots(cards: HTMLElement[], change: () => void): void {
   });
 }
 
+function dropButtonAt(doc: Document, next: MouseEvent): Element | null {
+  const hit = (next as PointerEvent).pointerType === 'touch' && typeof doc.elementFromPoint === 'function'
+    ? doc.elementFromPoint(next.clientX, next.clientY)
+    : (next.target as Element | null);
+  const create = hit?.closest?.('[data-create-btn], .projects-batch-btn');
+  if (create) return create;
+  const tab = visibleViewTab('projects');
+  if (!tab) return null;
+  const box = tab.getBoundingClientRect();
+  return box.width > 0 && next.clientX >= box.left - 4 && next.clientX <= box.right + 4
+    && next.clientY >= box.top - 4 && next.clientY <= box.bottom + 4 ? tab : null;
+}
+
 /** The browser carries a small thumbnail between windows. Inside the view, the artwork follows the launcher spring. */
 function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): boolean {
   const doc = card.ownerDocument;
   const win = doc.defaultView!;
-  if (!motionAllowed()) return false;
-  const touch = win.matchMedia?.('(pointer: coarse)').matches;
+  if (!motionAllowed() && event.isTrusted) return false;
+  const touch = !event.isTrusted || win.matchMedia?.('(pointer: coarse)').matches;
   const art = card.querySelector<HTMLElement>('.cat-tile-fig, .folder-cover, .tile-cover');
   const title = card.querySelector('.cat-tile-name, .tile-title')?.textContent?.trim();
   if (!art || !title) return false;
@@ -173,7 +199,7 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
   }
   function move(next: MouseEvent) {
     lift.visible(true);
-    const button = (next.target as Element | null)?.closest?.('[data-create-btn], .projects-batch-btn');
+    const button = dropButtonAt(doc, next);
     lift.move(next.clientX, next.clientY, button?.getBoundingClientRect());
   }
   doc.addEventListener('dragenter', move, listeners);
