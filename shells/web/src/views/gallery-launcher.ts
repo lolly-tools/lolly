@@ -784,6 +784,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     syncOpenPopoverDom(resolved);
     applyCarryHighlight();
+    invalidateDragRectCache();
     return resolved;
   }
 
@@ -909,6 +910,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     triggerEl?.setAttribute('aria-expanded', 'true');
     syncOpenPopoverDom(lastResolved);
+    invalidateDragRectCache();
     opts.onOpenGroup?.(groupId, openPopover.gridEl);
 
     if (openOpts?.editName) {
@@ -946,6 +948,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     opts.onCloseGroup?.();
     backdropEl.remove();
     openPopover = null;
+    invalidateDragRectCache();
 
     const card = groupCardById.get(groupId) ?? triggerEl;
     card?.setAttribute('aria-expanded', 'false');
@@ -1379,6 +1382,30 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   // ─── Pointer Hold-Drag-to-Reorder & Center-Dwell-to-Group ───────────────────
 
   let highlightedDrop: HTMLElement | null = null;
+  let cachedMainSlotRects: Array<{ el: HTMLElement; rect: DOMRect }> | null = null;
+  let cachedPopoverSlotRects: Array<{ el: HTMLElement; rect: DOMRect }> | null = null;
+  let cachedPopoverRect: DOMRect | null = null;
+
+  function invalidateDragRectCache(): void {
+    cachedMainSlotRects = null;
+    cachedPopoverSlotRects = null;
+    cachedPopoverRect = null;
+  }
+
+  function mainSlotRects(): Array<{ el: HTMLElement; rect: DOMRect }> {
+    if (!cachedMainSlotRects) {
+      cachedMainSlotRects = visibleSlotElements(null).map((el) => ({ el, rect: cardSlotRect(el) }));
+    }
+    return cachedMainSlotRects;
+  }
+
+  function popoverSlotRects(groupId: string): Array<{ el: HTMLElement; rect: DOMRect }> {
+    if (!cachedPopoverSlotRects) {
+      cachedPopoverSlotRects = visibleSlotElements(groupId).map((el) => ({ el, rect: el.getBoundingClientRect() }));
+    }
+    return cachedPopoverSlotRects;
+  }
+
   function clearDropGroupHighlight(): void {
     highlightedDrop?.classList.remove('is-launcher-drop-group');
     highlightedDrop = null;
@@ -1387,6 +1414,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
+    invalidateDragRectCache();
     const slot = state.sourceSlot;
     const selection = opts.getSelectedRefs?.();
     if (slot.kind === 'item' && selection?.has(slot.ref)) {
@@ -1406,6 +1434,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
     clearDragTimers(state);
     clearDropGroupHighlight();
+    invalidateDragRectCache();
     openPopover?.backdropEl.classList.remove('is-dragging-member');
     state.sourceEl.classList.remove('is-launcher-drag-source');
     gridEl.classList.remove('is-launcher-dragging');
@@ -1438,14 +1467,13 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   }
 
   function updateMainGridHover(state: ActiveDragState, x: number, y: number): void {
-    const slots = visibleSlotElements(null);
+    const entries = mainSlotRects();
     let hoveredEl: HTMLElement | null = null;
     let hoveredIdx = -1;
     let hoveredRect: DOMRect | null = null;
 
-    for (let i = 0; i < slots.length; i++) {
-      const el = slots[i]!;
-      const rect = cardSlotRect(el);
+    for (let i = 0; i < entries.length; i++) {
+      const { el, rect } = entries[i]!;
       if (rect.width > 0 && rect.height > 0 && pointInsideRect(x, y, rect)) {
         hoveredEl = el;
         hoveredIdx = i;
@@ -1506,6 +1534,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     state.armedGroupTarget = null;
     clearDropGroupHighlight();
 
+    const slots = entries.map((entry) => entry.el);
     const sourceIdx = slots.findIndex((el) => {
       const s = slotOfElement(el);
       return s ? launcherSlotKey(s) === launcherSlotKey(state.sourceSlot) : false;
@@ -1541,7 +1570,12 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   function updatePopoverDragHover(state: ActiveDragState, x: number, y: number): void {
     if (!openPopover || state.inPopoverGroupId !== openPopover.groupId) return;
-    if (overFolderBackdrop(openPopover.popoverEl, x, y)) {
+    cachedPopoverRect ??= openPopover.popoverEl.getBoundingClientRect();
+    const outsidePopover =
+      cachedPopoverRect.width > 0 &&
+      cachedPopoverRect.height > 0 &&
+      !pointInsideRect(x, y, cachedPopoverRect);
+    if (outsidePopover) {
       if (state.popoverExitTimer === null) {
         state.popoverExitTimer = setTimeout(() => {
           if (drag === state && openPopover) moveOntoGrid(state, state.lastX, state.lastY);
@@ -1557,11 +1591,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     if (state.sourceSlot.kind !== 'item') return;
-    const members = visibleSlotElements(openPopover.groupId);
+    const members = popoverSlotRects(openPopover.groupId);
     for (let i = 0; i < members.length; i++) {
-      const el = members[i]!;
+      const { el, rect: r } = members[i]!;
       if (state.refs.includes(el.dataset.launcherRef ?? '')) continue;
-      const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0 && pointInsideRect(x, y, r)) {
         const grp = layout.groups.find((g) => g.id === openPopover?.groupId);
         if (!grp) return;
@@ -1840,6 +1873,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   // ─── Wire Listeners & Initial Sync ──────────────────────────────────────────
 
+  const onViewportChange = (): void => {
+    if (drag?.lifted) invalidateDragRectCache();
+  };
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
   gridEl.addEventListener('click', onGridClickCapture, true);
@@ -1848,6 +1884,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   doc.addEventListener('pointerup', onPointerUp);
   doc.addEventListener('pointercancel', onPointerCancel);
   doc.addEventListener('keydown', onDocumentKeyDown, true);
+  doc.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
+  doc.defaultView?.addEventListener('resize', onViewportChange, { passive: true });
 
   function harvest(): void {
     harvestDomTiles();
@@ -1902,6 +1940,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       doc.removeEventListener('pointerup', onPointerUp);
       doc.removeEventListener('pointercancel', onPointerCancel);
       doc.removeEventListener('keydown', onDocumentKeyDown, true);
+      doc.removeEventListener('scroll', onViewportChange, true);
+      doc.defaultView?.removeEventListener('resize', onViewportChange);
       liveRegion.remove();
     },
   };

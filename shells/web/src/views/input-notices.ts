@@ -26,6 +26,8 @@ const RANK = { info: 1, warning: 2, error: 3 } as const;
 
 /** What each panel last announced, so a repaint with the same notices stays silent. */
 const spoken = new WeakMap<HTMLElement, Map<string, string>>();
+/** Last applied frozen notice object + root child sentinel, so unchanged in-place syncs skip DOM work. */
+const lastApplied = new WeakMap<HTMLElement, { ref: Notices | undefined; sentinel: Element | null; sig: string }>();
 
 const noteId = (inputId: string): string => `inotice-hook-${inputId.replace(/[^\w-]/g, '_')}`;
 
@@ -59,9 +61,15 @@ function describe(row: HTMLElement, id: string, on: boolean): void {
  * no row on the page (hidden by its `showIf`, or attached nowhere) shows nothing.
  */
 export function applyInputNotices(panel: HTMLElement, notices: Notices | undefined): void {
+  const sentinel = panel.firstElementChild;
+  const prior = lastApplied.get(panel);
+  if (prior && notices !== undefined && Object.isFrozen(notices) && prior.ref === notices && prior.sentinel === sentinel) {
+    return;
+  }
   const want = notices ?? {};
   const kept = new Set<string>();
   const shown = new Map<string, string>();
+  let mutated = !prior || prior.sentinel !== sentinel;
 
   for (const [inputId, notice] of Object.entries(want)) {
     const row = rowOf(panel, inputId);
@@ -74,10 +82,11 @@ export function applyInputNotices(panel: HTMLElement, notices: Notices | undefin
       // Out of the wrapping label's accessible name. aria-describedby still reads the text.
       note.setAttribute('aria-hidden', 'true');
       row.append(note);
+      mutated = true;
     }
-    if (note.id !== id) note.id = id;
-    if (note.dataset.tone !== notice.tone) note.dataset.tone = notice.tone;
-    if (note.textContent !== notice.text) note.textContent = notice.text;
+    if (note.id !== id) { note.id = id; mutated = true; }
+    if (note.dataset.tone !== notice.tone) { note.dataset.tone = notice.tone; mutated = true; }
+    if (note.textContent !== notice.text) { note.textContent = notice.text; mutated = true; }
     describe(row, id, true);
     kept.add(id);
     const label = row.querySelector('.input-label-text')?.firstChild?.textContent?.trim();
@@ -89,6 +98,7 @@ export function applyInputNotices(panel: HTMLElement, notices: Notices | undefin
     const row = stale.closest<HTMLElement>('.input-row');
     if (row) describe(row, stale.id, false);
     stale.remove();
+    mutated = true;
   }
 
   // One dot on the head of each section that holds a notice, in the strongest tone inside.
@@ -97,7 +107,10 @@ export function applyInputNotices(panel: HTMLElement, notices: Notices | undefin
     if (!summary) continue;
     const inside = [...section.querySelectorAll<HTMLElement>(`.${NOTE_CLASS}`)];
     let mark = summary.querySelector<HTMLElement>(`.${MARK_CLASS}`);
-    if (!inside.length) { mark?.remove(); continue; }
+    if (!inside.length) {
+      if (mark) { mark.remove(); mutated = true; }
+      continue;
+    }
     const tone = inside.map((n) => n.dataset.tone as Notice['tone']).reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
     const words = inside.length === 1 ? t('1 notice') : t('{n} notices', { n: inside.length });
     if (!mark) {
@@ -105,14 +118,20 @@ export function applyInputNotices(panel: HTMLElement, notices: Notices | undefin
       mark.className = MARK_CLASS;
       mark.setAttribute('role', 'img');
       summary.append(mark);
+      mutated = true;
     }
-    if (mark.dataset.tone !== tone) mark.dataset.tone = tone;
-    if (mark.getAttribute('aria-label') !== words) { mark.setAttribute('aria-label', words); mark.title = words; }
+    if (mark.dataset.tone !== tone) { mark.dataset.tone = tone; mutated = true; }
+    if (mark.getAttribute('aria-label') !== words) { mark.setAttribute('aria-label', words); mark.title = words; mutated = true; }
   }
 
-  // The event class of the panel's own document, which is the page's in a browser.
-  const PanelEvent = panel.ownerDocument.defaultView?.Event ?? Event;
-  panel.dispatchEvent(new PanelEvent(INPUT_NOTICES_EVENT, { bubbles: true }));
+  const sig = [...shown.entries()].map(([id, text]) => `${id}\0${want[id]?.tone ?? ''}\0${text}`).join('\n');
+  lastApplied.set(panel, { ref: notices, sentinel, sig });
+
+  if (mutated || prior?.sig !== sig) {
+    // The event class of the panel's own document, which is the page's in a browser.
+    const PanelEvent = panel.ownerDocument.defaultView?.Event ?? Event;
+    panel.dispatchEvent(new PanelEvent(INPUT_NOTICES_EVENT, { bubbles: true }));
+  }
 
   // Say what is new or changed, once. A notice that went away is not announced, and
   // neither is what a panel opens with: the page is still announcing its own arrival,

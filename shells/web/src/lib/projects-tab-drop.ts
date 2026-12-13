@@ -122,10 +122,38 @@ export async function addAssetLinks(on: object, ids: readonly string[], folderId
   return fresh.length;
 }
 
-const within = (el: HTMLElement, x: number, y: number, pad = 4): boolean => {
-  const box = el.getBoundingClientRect();
-  return box.width > 0 && x >= box.left - pad && x <= box.right + pad && y >= box.top - pad && y <= box.bottom + pad;
-};
+const withinRect = (box: DOMRectReadOnly, x: number, y: number, pad = 4): boolean =>
+  box.width > 0 && x >= box.left - pad && x <= box.right + pad && y >= box.top - pad && y <= box.bottom + pad;
+
+let cachedProjectsTab: { el: HTMLElement; rect: DOMRect; at: number } | null = null;
+let projectsTabWatchWired = false;
+function clearProjectsTabCache(): void { cachedProjectsTab = null; }
+function readProjectsTab(): { el: HTMLElement; rect: DOMRect } | null {
+  if (!projectsTabWatchWired && typeof window !== 'undefined' && typeof document !== 'undefined') {
+    projectsTabWatchWired = true;
+    const clearOpts = { capture: true, passive: true } as const;
+    window.addEventListener('resize', clearProjectsTabCache, { passive: true });
+    window.addEventListener('hashchange', clearProjectsTabCache);
+    document.addEventListener('scroll', clearProjectsTabCache, clearOpts);
+    document.addEventListener('pointerdown', clearProjectsTabCache, clearOpts);
+    document.addEventListener('dragstart', clearProjectsTabCache, clearOpts);
+    document.addEventListener('dragend', clearProjectsTabCache, clearOpts);
+  }
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (
+    cachedProjectsTab?.el.isConnected &&
+    !cachedProjectsTab.el.closest('[hidden], [inert]') &&
+    now - cachedProjectsTab.at < 150
+  ) {
+    return cachedProjectsTab;
+  }
+  const el = visibleViewTab('projects');
+  if (!el) { cachedProjectsTab = null; return null; }
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0) { cachedProjectsTab = null; return null; }
+  cachedProjectsTab = { el, rect, at: now };
+  return cachedProjectsTab;
+}
 
 let litTab: HTMLElement | null = null;
 /** The tab takes the same ring a folder takes. Its jelly form lives in a shadow root, so the ring is set inline. */
@@ -217,16 +245,16 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
     /** A lifted card moved. Returns what releasing here does and where the tab is, or null away from the tab.
      *  `take` hands the drag over once the card has been held on the tab. */
     hover(count: number, x: number, y: number, take: () => Carry | null): { label: string; beside: { top: number; bottom: number } } | null {
-      const tab = visibleViewTab('projects');
-      if (!tab || !within(tab, x, y)) { this.leave(); return null; }
-      lightTab(tab);
+      const hit = readProjectsTab();
+      if (!hit || !withinRect(hit.rect, x, y)) { this.leave(); return null; }
+      lightTab(hit.el);
       holdTimer ??= setTimeout(() => {
         holdTimer = undefined;
         const held = take();
         lightTab(null);
         if (held) carry(held);
       }, TAB_HOLD_MS);
-      return { label: count === 1 ? t('Drop to add a session to Projects') : tRaw('Drop to add {n} sessions to Projects', { n: count }), beside: tab.getBoundingClientRect() };
+      return { label: count === 1 ? t('Drop to add a session to Projects') : tRaw('Drop to add {n} sessions to Projects', { n: count }), beside: hit.rect };
     },
     leave(): void { disarm(); lightTab(null); },
     /** Released on the tab: the cards go to the top of Projects. Returns the tab, for the card to fly to. */
@@ -262,10 +290,10 @@ const carriesAsset = (event: DragEvent): boolean => !!event.dataTransfer?.types.
  */
 export function wireAssetTabDrop(choose: (ids: string[]) => void, signal: AbortSignal): void {
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
-  const disarm = (): void => { clearTimeout(holdTimer); holdTimer = undefined; lightTab(null); };
+  const disarm = (): void => { clearTimeout(holdTimer); holdTimer = undefined; clearProjectsTabCache(); lightTab(null); };
   const tabAt = (event: DragEvent): HTMLElement | null => {
-    const tab = carriesAsset(event) ? visibleViewTab('projects') : null;
-    return tab && within(tab, event.clientX, event.clientY) ? tab : null;
+    const hit = carriesAsset(event) ? readProjectsTab() : null;
+    return hit && withinRect(hit.rect, event.clientX, event.clientY) ? hit.el : null;
   };
   const spring = (): void => {
     const origin = window.location.hash;

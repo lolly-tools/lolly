@@ -96,9 +96,10 @@ export function mountCoverflow(
       track.insertBefore(head, originals[0]!);
       track.appendChild(tail);
     }
-    covers = [...track.querySelectorAll<HTMLElement>('.ftile')].map(el => ({
-      el, center: el.offsetLeft + el.offsetWidth / 2, width: el.offsetWidth || 1, drawnCenter: 0,
-    }));
+    covers = [...track.querySelectorAll<HTMLElement>('.ftile')].map(el => {
+      const elWidth = el.offsetWidth;
+      return { el, center: el.offsetLeft + elWidth / 2, width: elWidth || 1, drawnCenter: 0 };
+    });
     pitch = covers.length > 1 ? covers[1]!.center - covers[0]!.center : tileWidth;
     start = targetAt(clones);
     period = clones ? targetAt(clones + originals.length) - start : 0;

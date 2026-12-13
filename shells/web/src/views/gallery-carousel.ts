@@ -86,10 +86,15 @@ export function readyCarIndices(track: HTMLElement): number[] {
 /** Reflect the centred slide in the dots. */
 export function setCarDot(gcar: HTMLElement, idx: number): void {
   gcar.querySelectorAll<HTMLElement>('.gcar-dot').forEach((d, k) => {
-    d.classList.toggle('is-active', k === idx);
-    d.setAttribute('aria-current', String(k === idx));
+    const active = k === idx;
+    if (d.classList.contains('is-active') !== active) d.classList.toggle('is-active', active);
+    const cur = String(active);
+    if (d.getAttribute('aria-current') !== cur) d.setAttribute('aria-current', cur);
   });
-  gcar.querySelectorAll<HTMLElement>('.gcar-slide').forEach((slide, k) => { slide.inert = k !== idx; });
+  gcar.querySelectorAll<HTMLElement>('.gcar-slide').forEach((slide, k) => {
+    const nextInert = k !== idx;
+    if (slide.inert !== nextInert) slide.inert = nextInert;
+  });
 }
 
 /**
@@ -97,6 +102,10 @@ export function setCarDot(gcar: HTMLElement, idx: number): void {
  */
 export function syncCarState(gcar: HTMLElement): void {
   const track = gcar.querySelector<HTMLElement>('.gcar-track');
+  // Read scroll geometry before writing attributes so a loop over dozens of cards
+  // does not interleave DOM mutations with synchronous clientWidth reflows.
+  const scrollLeft = track ? track.scrollLeft : 0;
+  const activeIdx = track && scrollLeft > 0 ? Math.round(scrollLeft / (track.clientWidth || 1)) : 0;
   const slides = track ? [...track.children] : [];
   gcar.querySelectorAll<HTMLElement>('.gcar-dot').forEach((dot, k) => {
     const slide = slides[k];
@@ -107,7 +116,7 @@ export function syncCarState(gcar: HTMLElement): void {
     dot.setAttribute('aria-disabled', String(!ready));
     dot.tabIndex = ready ? 0 : -1;
   });
-  if (track) setCarDot(gcar, Math.round(track.scrollLeft / (track.clientWidth || 1)));
+  if (track) setCarDot(gcar, activeIdx);
 }
 
 /** A look arrived: show it, stop the tile's waiting tracer, clear its dot. */

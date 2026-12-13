@@ -418,9 +418,10 @@ export function sampleImageElementAtPoint(
   x: number,
   y: number,
   objectFit = 'fill',
+  knownRect?: DOMRectReadOnly,
 ): Rgba | null {
   if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return null;
-  const rect = img.getBoundingClientRect();
+  const rect = knownRect ?? img.getBoundingClientRect();
   const uv = mapObjectFitCoords(x, y, rect, img.naturalWidth, img.naturalHeight, objectFit);
   if (!uv) return null;
 
@@ -460,9 +461,10 @@ function sampleCanvasElementAtPoint(
   x: number,
   y: number,
   objectFit = 'fill',
+  knownRect?: DOMRectReadOnly,
 ): Rgba | null {
   if (canvasEl.width <= 0 || canvasEl.height <= 0) return null;
-  const rect = canvasEl.getBoundingClientRect();
+  const rect = knownRect ?? canvasEl.getBoundingClientRect();
   const uv = mapObjectFitCoords(x, y, rect, canvasEl.width, canvasEl.height, objectFit);
   if (!uv) return null;
 
@@ -496,6 +498,17 @@ function resolvePageFallbackRgb(doc: Document, baseLook: SurfaceLook): Rgb {
   return layers.length > 0 ? compositeLayers(layers, defaultBase) : defaultBase;
 }
 
+function isInlineHiddenAncestry(node: Element, stopAt: Element): boolean {
+  let cur: Element | null = node;
+  while (cur && cur !== stopAt) {
+    if (cur.hasAttribute('hidden')) return true;
+    const inlineStyle = (cur as HTMLElement).style;
+    if (inlineStyle && (inlineStyle.visibility === 'hidden' || inlineStyle.display === 'none')) return true;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
 function sampleNestedPointerNoneMedia(
   container: Element,
   x: number,
@@ -506,21 +519,39 @@ function sampleNestedPointerNoneMedia(
   if (container.tagName === 'BODY' || container.tagName === 'HTML') return null;
   const box = container.getBoundingClientRect();
   if (box.width <= 0 || box.height <= 0 || box.width > 960 || box.height > 960) return null;
+  if (x < box.left || x > box.right || y < box.top || y > box.bottom) return null;
   const mediaList = container.querySelectorAll('img, canvas');
+  // Multi-card grids and carousels hold dozens of sibling images; the card actually
+  // under (x, y) was already visited deeper in elementsFromPoint.
+  if (mediaList.length === 0 || mediaList.length > 12) return null;
   for (let i = mediaList.length - 1; i >= 0; i--) {
     const media = mediaList[i]!;
     if (seenMedia.has(media)) continue;
+    seenMedia.add(media);
+    if (isImageEl(media) && (!media.complete || media.naturalWidth <= 0 || media.naturalHeight <= 0)) continue;
+    if (isCanvasEl(media) && (media.width <= 0 || media.height <= 0)) continue;
+    if (isInlineHiddenAncestry(media, container)) continue;
+    const mediaRect = media.getBoundingClientRect();
+    if (
+      mediaRect.width <= 0 ||
+      mediaRect.height <= 0 ||
+      x < mediaRect.left ||
+      x > mediaRect.right ||
+      y < mediaRect.top ||
+      y > mediaRect.bottom
+    ) {
+      continue;
+    }
     const style = win.getComputedStyle(media);
     if (style.display === 'none' || style.visibility === 'hidden') continue;
     const opacity = Number.parseFloat(style.opacity || '1');
     if (opacity <= 0.05) continue;
     const sample = isImageEl(media)
-      ? sampleImageElementAtPoint(media, x, y, style.objectFit || 'fill')
+      ? sampleImageElementAtPoint(media, x, y, style.objectFit || 'fill', mediaRect)
       : isCanvasEl(media)
-        ? sampleCanvasElementAtPoint(media, x, y, style.objectFit || 'fill')
+        ? sampleCanvasElementAtPoint(media, x, y, style.objectFit || 'fill', mediaRect)
         : null;
     if (sample) {
-      seenMedia.add(media);
       return { r: sample.r, g: sample.g, b: sample.b, a: sample.a * clampUnit(opacity) };
     }
   }

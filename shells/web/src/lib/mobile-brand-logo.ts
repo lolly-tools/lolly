@@ -162,6 +162,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
   let activeMarks: PaintedMarks | null = null;
   let surfacePolarity: SurfaceLook = baseSurfacePolarity(lookNow(doc));
+  let hadAdaptiveTabs = false;
 
   const cancelScheduledSample = (): void => {
     if (rafId !== 0 && win && typeof win.cancelAnimationFrame === 'function') {
@@ -196,6 +197,8 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   // Sample each tab at its label. A light card can sit under just half the strip.
   const sampleViewTabs = (): void => {
+    const adaptive = win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() === '1';
+    if (!adaptive && !hadAdaptiveTabs) return;
     const themeLook = baseSurfacePolarity(lookNow(doc));
     const jelly = doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])');
     let nav = topbarEl.querySelector<HTMLElement>('.view-toggle');
@@ -212,7 +215,6 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       ? jelly.querySelector('jelly-segmented')?.shadowRoot?.querySelectorAll<HTMLElement>('button.segment')
       : nav.querySelectorAll<HTMLElement>('.view-toggle-opt');
     if (!tabs) return;
-    const adaptive = win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() === '1';
     let anyReversed = false;
     for (const tab of tabs) {
       let ink = '';
@@ -234,6 +236,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       }
     }
     nav.toggleAttribute('data-adaptive-glass', anyReversed);
+    hadAdaptiveTabs = adaptive && anyReversed;
   };
 
   const sampleBackdropNow = (): void => {
@@ -310,16 +313,30 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     topbarEl.classList.add('has-brand-logo');
     applyBackdropState();
     sampleBackdropNow();
-    scheduleSample();
-  };
-
-  const onScrollOrResize = (): void => {
-    if (!topbarEl.isConnected) { teardown(); return; }
-    scheduleSample();
   };
 
   const isDomNode = (value: EventTarget | null): value is Node =>
     typeof value === 'object' && value !== null && 'nodeType' in value;
+
+  const isElementNode = (value: EventTarget | null): value is Element =>
+    isDomNode(value) && value.nodeType === 1;
+
+  const onScrollOrResize = (event?: Event): void => {
+    if (!topbarEl.isConnected) { teardown(); return; }
+    if (
+      event?.type === 'scroll' &&
+      isElementNode(event.target) &&
+      event.target !== doc.documentElement &&
+      event.target !== doc.body &&
+      typeof event.target.getBoundingClientRect === 'function'
+    ) {
+      const box = event.target.getBoundingClientRect();
+      const nearTop = box.top <= 96 && box.bottom >= 0;
+      const nearBottom = Boolean(win && win.innerHeight > 0 && box.bottom >= win.innerHeight - 96 && box.top <= win.innerHeight);
+      if (!nearTop && !nearBottom) return;
+    }
+    scheduleSample();
+  };
 
   const onMediaLoad = (event: Event): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
@@ -420,7 +437,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   for (const ev of NAV_EVENTS) win?.addEventListener(ev, onNavigate);
 
   if (lastShown?.baseLook === lookNow(doc)) placeSlot(lastShown);
-  scheduleSample();
+  else scheduleSample();
   void paint();
 
   return teardown;
