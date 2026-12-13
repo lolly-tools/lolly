@@ -128,7 +128,7 @@ export const selectRoom = (start: StartCtx, asked: StartArea, opts: { focus?: bo
   if (area !== 'overview') start.lastRoom = area;
   start.activeArea = area;
   start.editor?.closeOverlays(); // a popover anchored in the outgoing room must not linger
-  refreshFurnished(start); // the install path runs through here too (selectRoom('color'))
+  if (!opts.sfx || start.boardState === null) refreshFurnished(start); // the install path runs through here too (selectRoom('color'))
   syncVersionsEntry(start); // before the focus loop: a hidden button cannot take it
   for (const btn of roomBtns) {
     const on = btn.dataset.dsRoom === area;
@@ -161,12 +161,12 @@ export const selectRoom = (start: StartCtx, asked: StartArea, opts: { focus?: bo
     } else start.skills?.suspend();
     versionsPanel.hidden = area !== 'versions';
     editorRoot?.setAttribute('data-active-tab', area);
+    if (area === 'overview' || split) start.overview?.refresh();
+    if (area === 'versions') start.openVersions();
+    syncPaletteSheet(start);
   };
   if (opts.sfx && changedArea) runViewTransition(applyPanels);
   else applyPanels();
-  if (area === 'overview' || split) start.overview?.refresh();
-  if (area === 'versions') start.openVersions();
-  syncPaletteSheet(start);
   // Room navigation consumes import actions and keeps the current workspace.
   updateRouteParams({ area, tab: null, focus: area === 'color' ? routeParams().get('focus') : null, wheel: null, import: null, source: null, seed: null });
   if (opts.sfx) playSfx('click');
@@ -226,7 +226,8 @@ export function wireEditorPanels(start: StartCtx): void {
     docEl.style.setProperty('--ds-sticky-top', `${Math.ceil(top.getBoundingClientRect().height) + 8}px`);
     // Only a room bar fixed to the edge covers the page; on a desk it is part of
     // the pinned block above.
-    const below = roomBar && getComputedStyle(roomBar).position === 'fixed' ? roomBar.getBoundingClientRect().height : 0;
+    const navStyle = roomBar ? getComputedStyle(roomBar) : null;
+    const below = roomBar && navStyle?.position === 'fixed' && navStyle.visibility !== 'hidden' ? roomBar.getBoundingClientRect().height : 0;
     if (below > 0) docEl.style.setProperty('--ds-sticky-bottom', `${Math.ceil(below) + 8}px`);
     else docEl.style.removeProperty('--ds-sticky-bottom');
   };

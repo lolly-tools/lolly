@@ -497,13 +497,13 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
     <div class="note note--warning tk-room-notes" data-tk-room-notes role="status" hidden></div>
     <details class="section-card tk-adv" data-tk-adv="ui">
       <summary class="section-card-summary"><span class="section-card-title">${t('App appearance (advanced)')}</span><span class="section-card-chev" aria-hidden="true">${icon('chevronRight', { size: 16 })}</span></summary>
-      <p class="tk-adv-sub">${t('The colours, sizes and shadows Lolly’s own screens use. Change one only if the app chrome should follow your brand.')}</p>
+      <p class="tk-adv-sub">${t('Tokens for Lolly’s own interface chrome.')}</p>
       <label class="field-toggle tk-adv-choice"><input type="checkbox" class="field-check" data-be-ui-buttons-corners> ${t('Buttons follow the corners')}</label>
       <div class="be-ui-starter" data-be-ui-starter></div>
     </details>
     <details class="section-card tk-adv" data-tk-adv="inspect">
       <summary class="section-card-summary"><span class="section-card-title">${t('Inspect every token (advanced)')}</span><span class="section-card-chev" aria-hidden="true">${icon('chevronRight', { size: 16 })}</span></summary>
-      <p class="tk-adv-sub">${t('Search, filter and edit any token’s stored value. Changes are reviewed before they apply.')}</p>
+      <p class="tk-adv-sub">${t('Search, filter and edit raw token values with preview.')}</p>
       <div data-tk-workspace></div>
     </details>`;
 

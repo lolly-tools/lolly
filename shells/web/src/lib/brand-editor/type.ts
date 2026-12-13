@@ -95,26 +95,17 @@ export const paintSpecimen = (bedit: BrandEditorCtx): void => {
   const mount = bedit.ramps.$('[data-be-specimen]') as HTMLElement | null; if (!mount) return;
   if (!root.isConnected) return;
   mount.innerHTML = `
-      <div class="be-typerole">
-        <span class="be-typerole-role">${t('Heading (h1/h2)')}</span>
-        <span class="be-typerole-sample be-typerole-sample--h" style="font-family:var(--font-display, var(--font-brand))">${t('Pack my box with five dozen liqueur jugs')}</span>
-        <span class="be-typerole-face">${escapeText(specimenWho(bedit, 'display'))}</span>
-      </div>
-      <div class="be-typerole">
-        <span class="be-typerole-role">${t('Body')}</span>
-        <span class="be-typerole-sample" style="font-family:var(--font-brand)">${t('Every tool, page and export follows the primary face - headings, body copy and UI alike. Sub-heading, call-to-action and italic roles arrive here as tokens tools can read.')}</span>
-        <span class="be-typerole-face">${escapeText(specimenWho(bedit, 'brand'))}</span>
-      </div>
-      <div class="be-typerole">
-        <span class="be-typerole-role">${t('Italic')}</span>
-        <span class="be-typerole-sample" style="font-family:var(--font-italic, var(--font-brand));font-style:italic">${t('Emphasis, quotations and asides wear the italic face.')}</span>
-        <span class="be-typerole-face">${escapeText(specimenWho(bedit, 'italic'))}</span>
-      </div>
-      <div class="be-typerole">
-        <span class="be-typerole-role">${t('Code &amp; data')}</span>
-        <span class="be-typerole-sample be-typerole-sample--mono" style="font-family:var(--font-mono)">lolly qr-code --url=https://example.com --export=svg</span>
-        <span class="be-typerole-face">${escapeText(specimenWho(bedit, 'mono'))}</span>
-      </div>`;
+      <article class="be-typerole be-typerole--card">
+        <p class="be-typerole-sample be-typerole-sample--h" style="font-family:var(--font-display, var(--font-brand))">${t('Pack my box with five dozen liqueur jugs')}</p>
+        <p class="be-typerole-sample" style="font-family:var(--font-brand)">${t('Clear hierarchy across headings, body copy and interface controls.')} <em class="be-typerole-em" style="font-family:var(--font-italic, var(--font-brand));font-style:italic">${t('Emphasis, quotations and asides wear the italic face.')}</em></p>
+        <code class="be-typerole-sample be-typerole-sample--mono" style="font-family:var(--font-mono)">lolly qr-code --url=https://example.com --export=svg</code>
+        <div class="be-typerole-meta">
+          <span class="be-typerole-chip"><strong>${t('Headings')}</strong> ${escapeText(specimenWho(bedit, 'display'))}</span>
+          <span class="be-typerole-chip"><strong>${t('Body')}</strong> ${escapeText(specimenWho(bedit, 'brand'))}</span>
+          <span class="be-typerole-chip"><strong>${t('Italic')}</strong> ${escapeText(specimenWho(bedit, 'italic'))}</span>
+          <span class="be-typerole-chip"><strong>${t('Code')}</strong> ${escapeText(specimenWho(bedit, 'mono'))}</span>
+        </div>
+      </article>`;
 };
 /**
  * The four role cards (level 0), updated IN PLACE - every dynamic string is

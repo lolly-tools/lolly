@@ -319,13 +319,16 @@ export function wirePaletteKeys(bedit: BrandEditorCtx): void {
     bedit.swatchEditor.closeEditor();
     bedit.addColor.addField()?.focus();
   });
+  editorEl?.querySelector('[data-be-editor-close]')?.addEventListener('click', () => {
+    bedit.swatchEditor.closeEditor();
+  });
   editorEl?.querySelector('[data-be-editor-add]')?.addEventListener('click', () => { bedit.swatchEditor.commitPickCard(); });
 }
 
 export function wireWheel(bedit: BrandEditorCtx): void {
   const { cleanups, editorChip, palMount, sliceState, wheelMount } = bedit;
   bedit.paintWheel = (): void => {
-    if (!wheelMount) return;
+    if (!wheelMount || (bedit.chartDetails && !bedit.chartDetails.open)) return;
     const dots: WheelDot[] = bedit.swatches.map((s, idx) => ({ idx, hex: s.hex, label: s.name }));
     wheelMount.innerHTML = renderBrandWheel(dots);
     bedit.wheelTeardown?.();
@@ -391,7 +394,7 @@ export function wireGamutChart(bedit: BrandEditorCtx): void {
   cleanups.push(() => { if (bedit.sliceFrame) cancelAnimationFrame(bedit.sliceFrame); });
 
   bedit.paintSlices = (): void => {
-    if (!sliceMount || bedit.chartView !== 'slices') return;
+    if (!sliceMount || bedit.chartView !== 'slices' || (bedit.chartDetails && !bedit.chartDetails.open)) return;
     const axes = SLICE_AXES[sliceState.plane];
     const range = FIXED_RANGE[sliceState.plane];
     sliceMount.innerHTML = `
@@ -410,7 +413,7 @@ export function wireGamutChart(bedit: BrandEditorCtx): void {
         </label>
       </div>
       ${renderSliceChart(sliceState, bedit.grid.sliceDots(), { editable: true })}
-      <p class="be-wheel-hint">${t('Colour inside the bright region is displayable everywhere; the drained bands need a Display-P3 or Rec.2020 screen, and the checkerboard is beyond every display. The solid line is the sRGB edge, the dashed one Display-P3. Drag a dot to recolour · click to edit · click empty space to add.')}</p>`;
+      <p class="be-wheel-hint">${t('Bright: sRGB (solid line). Outer bands: Display-P3 (dashed) and Rec.2020. Drag to recolour, click to edit, click empty space to add.')}</p>`;
 
     bedit.sliceTeardown?.();
     const teardowns: Array<() => void> = [];

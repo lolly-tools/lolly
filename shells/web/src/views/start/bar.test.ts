@@ -21,7 +21,7 @@ after(() => {
 });
 
 const { renderShell } = await import('./navigation.ts');
-const { applyEmphasis, makeItems } = await import('./bar.ts');
+const { applyEmphasis, makeItems, syncStrip } = await import('./bar.ts');
 type Start = Parameters<typeof renderShell>[0];
 
 const LABELS = { overview: 'Board', color: 'Colours', type: 'Type', logos: 'Logos', tokens: 'Tokens', catalogue: 'Files', usage: 'Rules', skills: 'Skills', versions: 'Versions' };
@@ -106,4 +106,31 @@ test('the menu offers the Board\'s first moves, in its order, and each reaches i
   assert.deepEqual(items.map(i => i.label), ['Find a look', 'Add from…', 'Pick a colour']);
   for (const item of items) item.press();
   assert.deepEqual(calls, ['looks', 'import', 'room:color', 'focus:color:pick']);
+});
+
+test('syncStrip scrolls an active pill clear of the trailing scroll cue inset', () => {
+  const s = studio();
+  try {
+    const railEl = s.start.shell.querySelector<HTMLElement>('.ds-room-nav')!;
+    const list = railEl.querySelector<HTMLElement>('.ds-rooms')!;
+    const roomBtns = [...list.querySelectorAll<HTMLButtonElement>('.ds-room')];
+    const logos = roomBtns.find(btn => btn.dataset.dsRoom === 'logos')!;
+    for (const btn of roomBtns) {
+      if (btn === logos) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    }
+    railEl.setAttribute('data-more', 'end');
+    Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 800 });
+    Object.defineProperty(list, 'clientWidth', { configurable: true, value: 390 });
+    list.getBoundingClientRect = () => ({ left: 0, right: 390, width: 390, top: 0, bottom: 44, height: 44, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    // Active pill ends at 370px: inside raw 390px list, but 24px under the 44px end cue (346..390).
+    logos.getBoundingClientRect = () => ({ left: 290, right: 370, width: 80, top: 0, bottom: 44, height: 44, x: 290, y: 0, toJSON: () => ({}) }) as DOMRect;
+    let scrolledBy = 0;
+    list.scrollBy = ((arg: ScrollToOptions | number) => {
+      scrolledBy = typeof arg === 'number' ? arg : (arg.left ?? 0);
+    }) as typeof list.scrollBy;
+    Object.assign(s.start, { railEl, roomBtns });
+    syncStrip(s.start, true);
+    assert.ok(scrolledBy > 0, `expected positive scroll delta to clear the 44px scroll cue, got ${scrolledBy}`);
+  } finally { s.done(); }
 });

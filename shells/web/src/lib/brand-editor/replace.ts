@@ -408,6 +408,18 @@ export function wireSwatchSubstitution(bedit: BrandEditorCtx): void {
       bedit.state.persist();
     },
   }) : null; bedit.swatchFaces = swatchFaces;
+  bedit.substDetails?.addEventListener('toggle', () => {
+    if (bedit.substDetails?.open && bedit.selected >= 0) {
+      bedit.swatchSubst?.render();
+      bedit.swatchEditor.reposition();
+    }
+  });
+  facesDetails?.addEventListener('toggle', () => {
+    if (facesDetails.open && bedit.selected >= 0) {
+      bedit.swatchFaces?.render();
+      bedit.swatchEditor.reposition();
+    }
+  });
 }
 
 export function wireStoredSegment(bedit: BrandEditorCtx): void {

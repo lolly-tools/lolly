@@ -276,7 +276,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
               <span class="be-logo-intake-glyph" aria-hidden="true">${icon('uploadImage', { size: 20 })}</span>${MAGPIE_SLOT}
               <span class="be-logo-intake-btn">${t('Choose logo files')}</span>
               <span class="be-logo-intake-lead">${t('Drop marks here, or choose several at once')}</span>
-              <span class="be-logo-intake-hint">${t('Each file is read for its shape and its ink, then offered the slot it looks like. Nothing is placed until you tap.')}</span>
+              <span class="be-logo-intake-hint">${t('Reads shape and ink to suggest a slot before placing.')}</span>
             </label>
             <div class="be-logo-queue" data-be-logo-queue hidden></div>
             <div class="be-logo-trim" data-be-logo-trim hidden></div>
@@ -478,7 +478,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
 
       <details class="be-generate-detail be-rebuild" data-be-rebuild>
         <summary>${t('Rebuild the whole palette…')}</summary>
-        <p class="be-gen-note">${t('Replace generated ramps and update theme roles from these settings. Review the result before applying; Undo restores the previous palette.')}</p>
+        <p class="be-gen-note">${t('Preview ramp and role updates before applying. Undo restores the previous palette.')}</p>
         <button type="button" class="be-btn" data-be-replace-palette>${t('Preview full rebuild')}</button>
         <div class="be-review" data-be-review hidden></div>
       </details>
@@ -505,7 +505,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
                 ${closeButtonHtml({ className: 'be-curve-close', label: t('Close the curve editor'), attrs: { 'data-be-curve-close': true, title: t('Close') } })}
               </div>
             </div>
-            <p class="be-curve-hint">${t('Drag a point to reshape this ramp. Lightness, chroma and hue each have their own curve - switch with L / C / H. The shades below rebake live; the number of shades follows the slider above.')}</p>
+            <p class="be-curve-hint">${t('Drag points to reshape L, C or H. Shades update live.')}</p>
             <div class="be-curve-mount" data-be-curve-mount></div>
           </div>
         </div>
@@ -525,7 +525,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
           <div class="be-cl" data-be-cl>
             <div class="be-cl-head">
               <span class="be-cl-title">${t('Contrast-lock')}</span>
-              <span class="be-cl-sub">${t('Retone this ramp to hit APCA contrast targets against a background - each step keeps its hue and chroma.')}</span>
+              <span class="be-cl-sub">${t('Match APCA contrast targets while preserving hue and chroma.')}</span>
             </div>
             <div class="be-cl-controls">
               <label class="be-field be-cl-bg-field">
@@ -555,7 +555,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
           <div class="be-hr" data-be-hr>
             <div class="be-hr-head">
               <span class="be-hr-title">${t('Rotate hue')}</span>
-              <span class="be-hr-sub">${t('Turn this whole ramp around the hue wheel. Every shade keeps its lightness and chroma.')}</span>
+              <span class="be-hr-sub">${t('Shift ramp hue while preserving lightness and chroma.')}</span>
             </div>
             <div class="be-hr-controls">
               <div class="be-field be-hr-deg-field">
@@ -730,6 +730,7 @@ export function seedDraftAndMarkup(bedit: BrandEditorCtx): void {
               <span class="be-editor-chip" data-be-editor-chip aria-hidden="true"></span>
               <input type="text" class="be-editor-name" data-be-editor-name autocomplete="off" aria-label="${escapeText(t('Swatch name'))}">
               <span class="be-swatch-lock be-editor-lockbadge" data-be-editor-lockbadge hidden>${t('LOCK')}</span>
+              ${closeButtonHtml({ size: 'sm', className: 'be-editor-close', label: t('Close'), attrs: { 'data-be-editor-close': true } })}
             </div>
             <div class="be-editor-field"><div data-be-editor-color></div></div>
             <label class="be-editor-group">${t('Group')}<select class="field-select" data-be-editor-group></select></label>
@@ -884,7 +885,7 @@ export function wireAnalogous(bedit: BrandEditorCtx): void {
     playSfx('click');
     announce(tRaw('{name} added to the palette', { name }));
   });
-  paletteHooks.push(() => { bedit.derive.renderGenerator(); bedit.state.renderPreview(); }); // keep candidates + previews in sync with the palette
+  paletteHooks.push(() => { bedit.derive.renderCandidates(); bedit.state.renderPreview(); }); // renderPreviews runs once via paletteObservers
   bedit.derive.renderGenerator();                  // initial paint
 
   preview?.addEventListener('click', e => {
