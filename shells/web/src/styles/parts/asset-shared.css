@@ -27,7 +27,12 @@
 /* Full-bleed like the gallery/projects; top clears the fixed toggle band + topright
    cluster (both position:fixed), matching .projects' own clearance. */
 /* (Footer clearance comes from #view's shared .has-search-footer padding - gallery.css.) */
-.catalog { padding: 52px var(--browse-view-pad-inline) 0; min-height: 100vh; box-sizing: border-box; }
+.catalog {
+  --catalog-pad-top: calc(var(--chrome-top) + var(--chrome-h) + 1rem);
+  padding: var(--catalog-pad-top) var(--browse-view-pad-inline) 0;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
 /* The Sources button opens the page in its top-left corner, where the system may hold a side. */
 .catalog > [data-browse-sources] { margin-left: var(--safe-left); }
 
@@ -936,7 +941,10 @@ html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
 @media (max-width: 640px) {
   /* Bottom stays 0 like the base rule - #view's shared .has-search-footer padding
      is the footer clearance; repeating it here doubled the dead space above the bar. */
-  .catalog { padding: calc(4.2rem + var(--safe-top)) 12px 0; }
+  .catalog {
+    --catalog-pad-top: calc(4.2rem + var(--chrome-grow) + var(--safe-top));
+    padding: var(--catalog-pad-top) 12px 0;
+  }
   .catalog .cat-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   /* Narrow tiles: the caption sub-line ("Catalog · SVG") is tight, so collapse the
      GEN AI pill to just the sparkle in a circle. The details-modal pill is untouched

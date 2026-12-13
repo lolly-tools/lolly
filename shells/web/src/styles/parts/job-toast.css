@@ -166,6 +166,15 @@ html[data-a11y-motion="reduce"] .job-bar-fill::before { animation: none; transit
   border-bottom: 1px solid hsl(var(--border));
 }
 .job-panel-title { font-size: var(--fs-md); font-weight: 700; }
+.job-collapse {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: calc(24px * var(--a11y-fs)); height: calc(24px * var(--a11y-fs));
+  padding: 0; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--ui-color-text-muted); cursor: pointer;
+}
+.job-collapse > svg { width: var(--ui-size-icon-md); height: var(--ui-size-icon-md); }
+.job-collapse:hover { background: var(--ui-color-surface-muted); color: var(--ui-color-text-default); }
+.job-collapse:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .job-list {
   list-style: none; margin: 0; padding: 0.35rem 0;
   max-height: 50vh; overflow-y: auto;

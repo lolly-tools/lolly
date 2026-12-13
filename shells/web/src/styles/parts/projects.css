@@ -9,7 +9,7 @@
    The root header is the root's TOOLBAR too (plans/245): the create buttons lead,
    the spacer holds Batch out on the right, and the row wraps on a narrow screen. */
 .projects-roothead {
-  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-8) 0 var(--sp-3);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-3);
   /* The row sits just under the top bar, beside a status column the system may hold on a side. */
   padding-left: var(--safe-left); padding-right: var(--safe-right);
 }
@@ -70,7 +70,7 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
    a11y contract deliberately forbids at a use site (that is how the multiplier turns back
    into a whole-UI zoom); it wants a scaled TOKEN in styles/tokens.css instead. */
 /* (Footer clearance comes from #view's shared .has-search-footer padding - gallery.css.) */
-.projects { padding: calc(52px + var(--chrome-grow)) 20px 0; min-height: 100vh; box-sizing: border-box; }
+.projects { padding: calc(var(--chrome-top) + var(--chrome-h) + 1rem) 20px 0; min-height: 100vh; box-sizing: border-box; }
 
 /* Tools | Projects segmented toggle - FIXED at the SAME top as the profile/history
    cluster (.gallery-topright top:.5em) and horizontally centred, so it's vertically
@@ -665,7 +665,7 @@ html[data-a11y-motion="reduce"] .projects :is(.group-drop-cover, .group-drop-cov
    Placed after the base rules so these win without needing extra specificity. */
 @media (max-width: 640px) {
   /* Clear the fixed top bar (offset by the safe-area inset on notched PWAs). */
-  .projects { padding-top: calc(52px + var(--chrome-grow) + var(--safe-top)); }
+  .projects { padding-top: calc(4.2rem + var(--chrome-grow) + var(--safe-top)); }
 
   .projects-head { flex-wrap: wrap; column-gap: 8px; row-gap: 10px; margin-bottom: 14px; }
   /* flex-basis 0 so a long title never forces the count/menu to wrap - it just

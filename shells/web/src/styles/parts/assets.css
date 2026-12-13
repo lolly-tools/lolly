@@ -219,7 +219,7 @@
    Beside an open Sources column, or below a shared-library section, it stays inset. */
 .cat-fav-strip { margin: 0.5rem 0 1.2rem; }
 .catalog-workspace:has(> .asset-sources-column > .asset-sources[hidden]) > .catalog-body > .cat-assets:first-child > .cat-fav-strip:first-child {
-  margin: -52px -20px 1.2rem;
+  margin: calc(-1 * var(--catalog-pad-top)) calc(-1 * var(--browse-view-pad-inline)) 1.2rem;
 }
 
 
@@ -966,7 +966,7 @@
   .cat-star { opacity: 1; }
   .cat-fav-strip { margin: 0.35rem 0 1rem; }
   .catalog-workspace:has(> .asset-sources-column > .asset-sources[hidden]) > .catalog-body > .cat-assets:first-child > .cat-fav-strip:first-child {
-    margin: calc(-4.2rem - var(--safe-top)) -12px 1rem;
+    margin: calc(-1 * var(--catalog-pad-top)) -12px 1rem;
   }
 }
 
