@@ -95,6 +95,19 @@ export function compileDesignTool(
 }
 
 const CONSUMER_HOOKS = `
+function changedResultValues(modelItems, nextValues) {
+  var out = {};
+  var current = {};
+  for (var i = 0; i < modelItems.length; i++) current[modelItems[i].id] = modelItems[i].value;
+  var keys = Object.keys(nextValues);
+  for (var j = 0; j < keys.length; j++) {
+    var k = keys[j], prev = current[k], next = nextValues[k];
+    if (prev === next) continue;
+    if (prev && next && typeof prev === 'object' && typeof next === 'object' && JSON.stringify(prev) === JSON.stringify(next)) continue;
+    out[k] = next;
+  }
+  return out;
+}
 async function renderLocked(ctx) {
   var supplied = inputsFrom(ctx.model.filter(function(i) { return i.isDirty || i.bindToProfile; }));
   var result = LollyDesignRules.evaluateDesignTool(lockedDefinition, supplied);
@@ -110,7 +123,7 @@ async function renderLocked(ctx) {
       fit:rule && !b.textStory ? rule.mode : '', min:rule ? rule.min : 0, max:rule ? Math.min(rule.max, Number(b.fontSize) || rule.max) : 0,
       lines:rule ? rule.maxLines || 0 : 0, wrap:rule && !rule.wrap ? 'nowrap' : 'normal'};
   });
-  return Object.assign({}, result.values, {designRows:rows, designWidth:v.width, designHeight:v.height,
+  return Object.assign(changedResultValues(ctx.model, result.values), {designRows:rows, designWidth:v.width, designHeight:v.height,
     designBackground:v.background, designIssues:result.findings, connectorSvg:computed.connectorSvg,
     layoutReceipt:computed.layoutReceipt,
     __lollyLayoutPreflight:computed.layoutReceipt ? {values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}),stamp:computed.layoutReceipt} : null,
@@ -120,6 +133,19 @@ function onInit(ctx) { return renderLocked(ctx); }
 function onInput(ctx) { return renderLocked(ctx); }
 `;
 const RESPONSIVE_CONSUMER_HOOKS = `
+function changedResultValues(modelItems, nextValues) {
+  var out = {};
+  var current = {};
+  for (var i = 0; i < modelItems.length; i++) current[modelItems[i].id] = modelItems[i].value;
+  var keys = Object.keys(nextValues);
+  for (var j = 0; j < keys.length; j++) {
+    var k = keys[j], prev = current[k], next = nextValues[k];
+    if (prev === next) continue;
+    if (prev && next && typeof prev === 'object' && typeof next === 'object' && JSON.stringify(prev) === JSON.stringify(next)) continue;
+    out[k] = next;
+  }
+  return out;
+}
 function parseBoxGeom(style, box) {
   var pick = function(prop, fallback) {
     var m = new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*(-?\\d+(?:\\.\\d+)?)px').exec(style || '');
@@ -152,7 +178,7 @@ async function renderLocked(ctx) {
       fit:rule && !b.textStory ? rule.mode : '', min:minFit, max:rule ? Math.min(rule.max, Number(b.fontSize) || rule.max) : 0,
       lines:rule ? rule.maxLines || 0 : 0, wrap:rule && !rule.wrap ? 'nowrap' : 'normal'};
   });
-  return Object.assign({}, result.values, {designRows:rows, designWidth:v.width, designHeight:v.height,
+  return Object.assign(changedResultValues(ctx.model, result.values), {designRows:rows, designWidth:v.width, designHeight:v.height,
     designBackground:v.background, designIssues:result.findings.concat(stageFindings), connectorSvg:computed.connectorSvg,
     layoutReceipt:computed.layoutReceipt,
     __lollyLayoutPreflight:computed.layoutReceipt ? {values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}),stamp:computed.layoutReceipt} : null,

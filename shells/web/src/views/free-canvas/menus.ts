@@ -980,7 +980,7 @@ export function openContextMenu(fc: FcCtx, clientX: number, clientY: number): vo
   const slideItems: PopItem[] = [];
   const items: PopItem[] = [
     ...(stackItems.length || lockItems.length ? [...stackItems, ...lockItems, { sep: true } as PopItem] : []),
-    ...(fc.rules && menuBoxes.some(b => fc.selection.has(String(b.id)) && (b.kind === 'text' || b.text || b.image)) ? [{
+    ...(fc.rules && menuBoxes.some(b => fc.selection.has(String(b.id)) && (b.kind === 'text' || b.kind === 'image' || b.text || b.image)) ? [{
       label: t('Use as input'), icon: icon(SVG.exportUp), run: () => fc.rules?.expose(),
     }] : []),
     {

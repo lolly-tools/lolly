@@ -123,7 +123,7 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
     const ids = opts.ports.selection.get();
     for (const box of opts.canvas.querySelectorAll<HTMLElement>('[data-box-id]')) box.classList.toggle('dr-selected', mode === 'rules' && ids.includes(box.dataset.boxId!));
     (panel.querySelector('[data-original]') as HTMLButtonElement).hidden = !getDesignToolSource(opts.runtime);
-    const allSelected = opts.ports.model.getBoxes().filter(b => ids.includes(String(b.id)) && (b.kind === 'text' || b.text || b.image));
+    const allSelected = opts.ports.model.getBoxes().filter(b => ids.includes(String(b.id)) && (b.kind === 'text' || b.kind === 'image' || b.text || b.image));
     const selected = allSelected.filter(b => !isRequiredLineBox(b));
     const onlyRequiredLines = allSelected.length > 0 && selected.length === 0;
     panel.querySelector('[data-selection-label]')!.textContent = onlyRequiredLines
@@ -141,7 +141,7 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
     change(() => {
       for (const layerId of opts.ports.selection.get()) {
         const b = opts.ports.model.getBoxes().find(b => b.id === layerId);
-        if (b && (property || b.kind === 'text' || b.text || b.image)) id = makeDesignInput(draft!, layerId, property || (b.kind === 'text' || b.text ? 'text' : 'image'))?.input.id || id;
+        if (b && (property || b.kind === 'text' || b.kind === 'image' || b.text || b.image)) id = makeDesignInput(draft!, layerId, property || (b.kind === 'text' || b.text ? 'text' : 'image'))?.input.id || id;
       }
     });
     paintList();

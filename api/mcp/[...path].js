@@ -61125,9 +61125,26 @@ function withTimeout2(promise, ms, toolId) {
     );
   });
 }
+function sameHookInputValue(a, b, depth = 0) {
+  if (Object.is(a, b)) return true;
+  if (depth > 8 || typeof a !== "object" || a === null || typeof b !== "object" || b === null) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item2, i) => sameHookInputValue(item2, b[i], depth + 1));
+  }
+  const protoA = Object.getPrototypeOf(a), protoB = Object.getPrototypeOf(b);
+  if (protoA !== Object.prototype && protoA !== null || protoB !== Object.prototype && protoB !== null) return false;
+  const keysA = Object.keys(a), keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  const recA = a, recB = b;
+  for (const key2 of keysA) {
+    if (!Object.hasOwn(recB, key2) || !sameHookInputValue(recA[key2], recB[key2], depth + 1)) return false;
+  }
+  return true;
+}
 function mergePatchValues(model2, extras, patch, inputIds) {
   if (!patch || typeof patch !== "object") return { model: model2, extras };
   const ids3 = inputIds ?? new Set(model2.map((i) => i.id));
+  const currentById = new Map(model2.map((i) => [i.id, i.value]));
   const newExtras = { ...extras };
   const modelPatch = {};
   let hasModelPatch = false;
@@ -61135,8 +61152,10 @@ function mergePatchValues(model2, extras, patch, inputIds) {
     if (v === void 0) continue;
     if (k === INPUT_NOTICES_KEY) continue;
     if (ids3.has(k)) {
-      modelPatch[k] = v;
-      hasModelPatch = true;
+      if (!sameHookInputValue(currentById.get(k), v)) {
+        modelPatch[k] = v;
+        hasModelPatch = true;
+      }
     } else newExtras[k] = v;
   }
   const newModel = hasModelPatch ? model2.map((input) => input.id in modelPatch ? { ...input, value: modelPatch[input.id] } : input) : model2;
@@ -100635,12 +100654,14 @@ function makeDesignInput(draft, layerId, property4, opts = {}) {
   while (ids3.has(id5)) id5 += "_2";
   const story = v.textDocument?.stories.find((story2) => story2.id === b.textStory), character = story ? textStyleResolver(v.textDocument).character(story, story.paragraphs[0], 0) : void 0;
   const size = character?.size ?? (Number(b.fontSize) || 32);
-  const value2 = property4 === "text" && story ? story.source : (property4 === "fill" ? b.bg : void 0) ?? b[property4] ?? (colour ? "#000000" : "");
-  const multiline = property4 === "text" && (String(value2).includes("\n") || String(value2).length > 100);
+  const value2 = property4 === "text" && story ? story.source : (property4 === "fill" ? b.bg : void 0) ?? b[property4] ?? (colour ? "#000000" : property4 === "image" ? null : "");
+  const multiline = property4 === "text" && (String(value2 ?? "").includes("\n") || String(value2 ?? "").length > 100);
+  const shrink = property4 === "text" && (b.fitText === true || b.fitText === "true" || b.fitText === 1) && (!story || story.frameIds.length === 1);
+  const minSize = shrink ? Math.min(size, Math.max(8, Math.round(size * 0.5))) : size;
   const f = {
-    input: { id: id5, label: base, type: colour ? "color" : property4 === "text" ? multiline ? "longtext" : "text" : "asset", default: value2, ...property4 === "image" ? { assetType: "image", allowUpload: true } : property4 === "text" ? { maxLength: Math.max(200, String(value2).length), ...multiline ? { rows: 3 } : {} } : {} },
+    input: { id: id5, label: base, type: colour ? "color" : property4 === "text" ? multiline ? "longtext" : "text" : "asset", default: value2, ...property4 === "image" ? { assetType: "image", allowUpload: true } : property4 === "text" ? { maxLength: Math.max(200, String(value2 ?? "").length), ...multiline ? { rows: 3 } : {} } : {} },
     targets: [{ variantId: v.id, layerId, property: property4 }],
-    ...property4 === "text" ? { text: { mode: "fixed", min: size, max: size, wrap: true } } : {}
+    ...property4 === "text" ? { text: { mode: shrink ? "shrink" : "fixed", min: minSize, max: size, wrap: true } } : {}
   };
   draft.inputs.push(f);
   return f;
@@ -148580,6 +148601,19 @@ var init_compiler = __esm({
     init_design_layout();
     init_url_mode();
     CONSUMER_HOOKS = `
+function changedResultValues(modelItems, nextValues) {
+  var out = {};
+  var current = {};
+  for (var i = 0; i < modelItems.length; i++) current[modelItems[i].id] = modelItems[i].value;
+  var keys = Object.keys(nextValues);
+  for (var j = 0; j < keys.length; j++) {
+    var k = keys[j], prev = current[k], next = nextValues[k];
+    if (prev === next) continue;
+    if (prev && next && typeof prev === 'object' && typeof next === 'object' && JSON.stringify(prev) === JSON.stringify(next)) continue;
+    out[k] = next;
+  }
+  return out;
+}
 async function renderLocked(ctx) {
   var supplied = inputsFrom(ctx.model.filter(function(i) { return i.isDirty || i.bindToProfile; }));
   var result = LollyDesignRules.evaluateDesignTool(lockedDefinition, supplied);
@@ -148595,7 +148629,7 @@ async function renderLocked(ctx) {
       fit:rule && !b.textStory ? rule.mode : '', min:rule ? rule.min : 0, max:rule ? Math.min(rule.max, Number(b.fontSize) || rule.max) : 0,
       lines:rule ? rule.maxLines || 0 : 0, wrap:rule && !rule.wrap ? 'nowrap' : 'normal'};
   });
-  return Object.assign({}, result.values, {designRows:rows, designWidth:v.width, designHeight:v.height,
+  return Object.assign(changedResultValues(ctx.model, result.values), {designRows:rows, designWidth:v.width, designHeight:v.height,
     designBackground:v.background, designIssues:result.findings, connectorSvg:computed.connectorSvg,
     layoutReceipt:computed.layoutReceipt,
     __lollyLayoutPreflight:computed.layoutReceipt ? {values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}),stamp:computed.layoutReceipt} : null,
@@ -148605,6 +148639,19 @@ function onInit(ctx) { return renderLocked(ctx); }
 function onInput(ctx) { return renderLocked(ctx); }
 `;
     RESPONSIVE_CONSUMER_HOOKS = `
+function changedResultValues(modelItems, nextValues) {
+  var out = {};
+  var current = {};
+  for (var i = 0; i < modelItems.length; i++) current[modelItems[i].id] = modelItems[i].value;
+  var keys = Object.keys(nextValues);
+  for (var j = 0; j < keys.length; j++) {
+    var k = keys[j], prev = current[k], next = nextValues[k];
+    if (prev === next) continue;
+    if (prev && next && typeof prev === 'object' && typeof next === 'object' && JSON.stringify(prev) === JSON.stringify(next)) continue;
+    out[k] = next;
+  }
+  return out;
+}
 function parseBoxGeom(style, box) {
   var pick = function(prop, fallback) {
     var m = new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*(-?\\d+(?:\\.\\d+)?)px').exec(style || '');
@@ -148637,7 +148684,7 @@ async function renderLocked(ctx) {
       fit:rule && !b.textStory ? rule.mode : '', min:minFit, max:rule ? Math.min(rule.max, Number(b.fontSize) || rule.max) : 0,
       lines:rule ? rule.maxLines || 0 : 0, wrap:rule && !rule.wrap ? 'nowrap' : 'normal'};
   });
-  return Object.assign({}, result.values, {designRows:rows, designWidth:v.width, designHeight:v.height,
+  return Object.assign(changedResultValues(ctx.model, result.values), {designRows:rows, designWidth:v.width, designHeight:v.height,
     designBackground:v.background, designIssues:result.findings.concat(stageFindings), connectorSvg:computed.connectorSvg,
     layoutReceipt:computed.layoutReceipt,
     __lollyLayoutPreflight:computed.layoutReceipt ? {values:Object.keys(result.values).sort().map(function(id){return [id,result.values[id]];}),stamp:computed.layoutReceipt} : null,

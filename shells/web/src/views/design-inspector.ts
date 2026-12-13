@@ -877,7 +877,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     else if (kindOf(box) === 'web' && F_WEB) secs.push('web');
     // A picture that is a placed TOOL takes Tool, which carries that tool's own inputs
     // (and the image rows a picture needs); any other picture, and a webcam, takes Image.
-    else if (kindOf(box) === 'webcam' || (cfg.imageField && box[cfg.imageField])) {
+    else if (kindOf(box) === 'webcam' || (cfg.imageField && (kindOf(box) === 'image' || box[cfg.imageField]))) {
       secs.push(kindOf(box) !== 'webcam' && toolLinkOf(box) && actions.mountToolSettings ? 'tool' : 'image');
     }
     secs.push('object', ...paintSecs(true));
@@ -1616,6 +1616,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
       // which is a typographic property, next to Font and Size.
       + (cfg.valignField ? segRow(FIELD_GLYPH.textM, mixed(cfg.valignField) ? t('Vertical (Mixed)') : t('Vertical'), segHtml(cfg.valignField, mixed(cfg.valignField) ? '' : String(fv(b, cfg.valignField) ?? 'middle'), [
         ['top', t('Align top'), FIELD_GLYPH.textT], ['middle', t('Centre vertically'), FIELD_GLYPH.textM], ['bottom', t('Align bottom'), FIELD_GLYPH.textB]], t('Vertical'))) : '')
+      + (actions.useAsInput ? doorBtn(t('Use text as input'), 'input-text', 'sliders') : '')
       + advancedFoldHtml(
         choice(t('Weight'), cfg.weightField, weights, '700')
         + (cfg.lineHeightField ? ctrlRow(FIELD_GLYPH.textM, t('Line height'), numCell('', cfg.lineHeightField, num(cfg.lineHeightField, 1.12, 0.7, 3), { name: t('Line height'), min: 0.7, max: 3, step: 0.01 })) : '')
@@ -1624,7 +1625,6 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
         + (cfg.alternatesField ? toggleRow(t('Alternates'), cfg.alternatesField, boolOf(fv(b, cfg.alternatesField), false)) : '')
         + (cfg.fitTextField ? toggleRow(t('Shrink text to fit'), cfg.fitTextField, boolOf(fv(b, cfg.fitTextField), false)) : '')
         + (cfg.padField ? ctrlRow(FIELD_GLYPH.size, t('Padding'), numCell('', cfg.padField, num(cfg.padField, 8, 0, 200), { name: t('Padding'), min: 0, max: 200, unit: 'px' })) : '')
-        + (actions.useAsInput ? doorBtn(t('Use text as input'), 'input-text', 'sliders') : '')
         + (cfg.textColorField && actions.useAsInput ? doorBtn(t('Use colour as input'), 'input-fg', 'sliders') : ''),
         ` data-advanced-text${advancedTextOpen ? ' open' : ''}`);
   }
@@ -1635,7 +1635,7 @@ export function initDesignInspector(opts: DesignInspectorOpts): DesignInspectorH
     return (liveCamera ? '' : doorBtn(t('Set image'), 'pickimage', 'uploadImage'))
       + (cfg.fitField ? segRow(FIELD_GLYPH.fitContain, t('Image fit'), segHtml(cfg.fitField, String(fv(b, cfg.fitField) ?? 'contain'), fitChoices, t('Image fit'))) : '') + tileRows(paintUi, b, cfg.fitField, FIELD_GLYPH.size)
       + (cfg.imgPosField ? segRow(FIELD_GLYPH.fitPos, t('Image position'), posGridHtml(cfg.imgPosField, String(fv(b, cfg.imgPosField) ?? 'center'), t('Image position'))) : '')
-      + (!liveCamera && actions.useAsInput ? advancedFoldHtml(doorBtn(t('Use image as input'), 'input-image', 'sliders')) : '');
+      + (!liveCamera && actions.useAsInput ? doorBtn(t('Use image as input'), 'input-image', 'sliders') : '');
   }
 
   /** The tool link a box's picture was rendered from, or '' when it is not a tool render. */

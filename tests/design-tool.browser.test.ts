@@ -320,7 +320,7 @@ test('Rules selection, Preview gestures and fitted text obey authored bounds', {
     await page.goto(`${origin}/t/design?boxes=${encodeURIComponent(JSON.stringify(boxes))}`);
     await page.getByRole('button',{name:'File menu',exact:true}).click();await page.getByText('Share with rules',{exact:true}).click();
     await page.locator('#tool-canvas [data-box-id="outline"]').click();assert.equal(await page.getByRole('button',{name:'Make editable',exact:true}).isDisabled(),true);
-    await page.getByRole('button',{name:'Replace selected artwork with text',exact:true}).click();await page.getByRole('button',{name:'Cancel',exact:true}).click();
+    await page.getByRole('button',{name:'Replace selected artwork with text',exact:true}).click();await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('dialog',{name:'Replace artwork with text',exact:true}).waitFor({state:'hidden'});
     const board=await page.locator('#tool-canvas').boundingBox();await page.mouse.move(board!.x+20,board!.y+20);await page.mouse.down();await page.mouse.move(board!.x+board!.width*.7,board!.y+board!.height*.55,{steps:12});await page.mouse.up();
     assert.equal(await page.locator('#tool-canvas .dr-selected').count(),3);
     await page.locator('#tool-canvas [data-box-id="photo"]').click();await page.getByRole('button',{name:'Make editable',exact:true}).click();
@@ -342,12 +342,12 @@ test('Rules selection, Preview gestures and fitted text obey authored bounds', {
     const read=async()=>[Number(await x.inputValue()),Number(await y.inputValue())];
     await page.waitForFunction(()=>document.querySelector<HTMLInputElement>('.dr-preview-controls [data-input-id="photoFraming"] [data-vec-field="x"]')?.value!=='40');
     const values=await read();assert.ok(values[0]!>=20&&values[0]!<=70);assert.ok(values[1]!>=10&&values[1]!<=60);assert.notDeepEqual(values,[40,30]);
-    assert.deepEqual(await frame.evaluate(el=>[(el as HTMLElement).style.left,(el as HTMLElement).style.top,el.clientWidth,el.clientHeight]),geometry);
+    assert.deepEqual(await page.evaluate(()=>{const el=document.querySelector<HTMLElement>('#design-rules-preview-canvas [data-framing="photoFraming"]')!;return [el.style.left,el.style.top,el.clientWidth,el.clientHeight];}),geometry);
     await overlay.getByRole('button',{name:'Reset',exact:true}).click();await page.waitForFunction(()=>document.querySelector<HTMLInputElement>('.dr-preview-controls [data-input-id="photoFraming"] [data-vec-field="x"]')?.value==='40');
     assert.deepEqual(await read(),[40,30]);
     await overlay.focus();await page.keyboard.press('Escape');assert.equal(await page.locator('.dr-preview').isVisible(),true);
     await page.locator('.dr-preview-controls [data-input-id="title"]').fill('A longer shared heading');
-    await page.waitForFunction(()=>[...document.querySelectorAll<HTMLElement>('#design-rules-preview-canvas [data-fit-group="title"]')].every(el=>!!el.dataset.effectiveSize));
+    await page.waitForFunction(()=>{const els=[...document.querySelectorAll<HTMLElement>('#design-rules-preview-canvas [data-fit-group="title"]')];return els.length===2&&els.every(el=>el.textContent?.includes('A longer shared heading')&&Number(el.dataset.effectiveSize)>0&&Number(el.dataset.effectiveSize)<48);});
     const fitted=await page.locator('#design-rules-preview-canvas [data-fit-group="title"]').evaluateAll(els=>els.map(el=>Number((el as HTMLElement).dataset.effectiveSize)));
     assert.equal(fitted.length,2);assert.equal(fitted[0],fitted[1]);assert.ok(fitted[0]!<48&&fitted[0]!>=16);
     const limits=await page.evaluate(async()=>{const path='/src/lib/text-layout-check.ts';const {checkTextLayout}=await import(path);const root=document.querySelector('#design-rules-preview-canvas')!;const image=root.querySelector<HTMLElement>('[data-design-layer="photo"]')!;image.dataset.imageMinWidth='512';const bridge='/src/bridge/index.ts';const {createBridge}=await import(bridge);const check=await checkTextLayout(root,(await createBridge()).text);delete image.dataset.imageMinWidth;return check;});
