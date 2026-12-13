@@ -252,7 +252,10 @@ export interface ActionsCtx {
   designAuditRows: readonly PreflightRow[];
   designAuditOpen: boolean;
   designAuditGeneration: number;
+  exportSurfaceOpen: boolean;
+  preflightDirty: boolean;
   lastCounts: readonly Count[];
+  lastCountsKey: string | null;
   costRevealed: boolean;
   costUseExpired: boolean;
   costSlotMounted: boolean;

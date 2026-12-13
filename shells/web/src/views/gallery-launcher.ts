@@ -401,6 +401,72 @@ function createFolderDialog(doc: Document, group: LauncherGroupV1, gridEl: HTMLE
   return { backdropEl, popoverEl, titleInput, folderGridEl, ungroupBtn, closeBtn };
 }
 
+interface LauncherSlotRectEntry {
+  el: HTMLElement;
+  rect: DOMRect;
+}
+
+function createLauncherDragRectCache(
+  visibleSlotElements: (inGroupId: string | null) => HTMLElement[],
+) {
+  let main: LauncherSlotRectEntry[] | null = null;
+  let popover: LauncherSlotRectEntry[] | null = null;
+  let popoverBox: DOMRect | null = null;
+  return {
+    invalidate(): void {
+      main = null;
+      popover = null;
+      popoverBox = null;
+    },
+    mainSlots(): LauncherSlotRectEntry[] {
+      main ??= visibleSlotElements(null).map((el) => ({ el, rect: cardSlotRect(el) }));
+      return main;
+    },
+    popoverSlots(groupId: string): LauncherSlotRectEntry[] {
+      popover ??= visibleSlotElements(groupId).map((el) => ({ el, rect: el.getBoundingClientRect() }));
+      return popover;
+    },
+    outsidePopover(popoverEl: HTMLElement, x: number, y: number): boolean {
+      popoverBox ??= popoverEl.getBoundingClientRect();
+      return popoverBox.width > 0 && popoverBox.height > 0 && !pointInsideRect(x, y, popoverBox);
+    },
+  };
+}
+
+function appendLauncherIconOrMonogram(
+  cell: HTMLElement,
+  itemName: string,
+  meta: LauncherItemMeta | undefined,
+  tile: HTMLElement | undefined,
+): void {
+  const doc = cell.ownerDocument;
+  copyUtilityDualToneVars(tile, cell);
+  if (meta?.iconHtml) {
+    const svgNode = parseSvgNode(doc, meta.iconHtml);
+    if (svgNode) {
+      cell.classList.add('launcher-group-cell--icon');
+      cell.append(svgNode);
+      return;
+    }
+  }
+  const svgEl =
+    tile?.querySelector<SVGElement>('.tool-card-icon svg') ??
+    tile?.querySelector<SVGElement>('.gtile-tile-icon svg') ??
+    tile?.querySelector<SVGElement>('.gtile-iconfill-base svg') ??
+    tile?.querySelector<SVGElement>('svg:not(.tile-check svg)');
+  if (svgEl) {
+    cell.classList.add('launcher-group-cell--icon');
+    const cloned = svgEl.cloneNode(true);
+    if (cloned instanceof Element) stripDuplicateIds(cloned);
+    cell.append(cloned);
+    return;
+  }
+  const mono = doc.createElement('span');
+  mono.className = 'launcher-group-monogram';
+  mono.textContent = itemName.slice(0, 1) || '?';
+  cell.append(mono);
+}
+
 export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLauncherController {
   const { gridEl, surface = 'tools', host } = opts;
   const doc = gridEl.ownerDocument;
@@ -522,35 +588,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     meta: LauncherItemMeta | undefined,
     tile: HTMLElement | undefined,
   ): void {
-    copyUtilityDualToneVars(tile, cell);
-    if (meta?.iconHtml) {
-      const svgNode = parseSvgNode(doc, meta.iconHtml);
-      if (svgNode) {
-        cell.classList.add('launcher-group-cell--icon');
-        cell.append(svgNode);
-        return;
-      }
-    }
-
-    // Query tool/utility artwork containers in explicit priority order and never match
-    // the selection dot's `.tile-check svg` checkmark, which sits first in DOM order.
-    const svgEl =
-      tile?.querySelector<SVGElement>('.tool-card-icon svg') ??
-      tile?.querySelector<SVGElement>('.gtile-tile-icon svg') ??
-      tile?.querySelector<SVGElement>('.gtile-iconfill-base svg') ??
-      tile?.querySelector<SVGElement>('svg:not(.tile-check svg)');
-    if (svgEl) {
-      cell.classList.add('launcher-group-cell--icon');
-      const cloned = svgEl.cloneNode(true);
-      if (cloned instanceof Element) stripDuplicateIds(cloned);
-      cell.append(cloned);
-      return;
-    }
-
-    const mono = doc.createElement('span');
-    mono.className = 'launcher-group-monogram';
-    mono.textContent = resolveItemName(ref).slice(0, 1) || '?';
-    cell.append(mono);
+    appendLauncherIconOrMonogram(cell, resolveItemName(ref), meta, tile);
   }
 
   function buildMosaicCell(ref: LauncherItemRef | undefined): HTMLElement {
@@ -784,6 +822,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     syncOpenPopoverDom(resolved);
     applyCarryHighlight();
+    invalidateDragRectCache();
     return resolved;
   }
 
@@ -909,6 +948,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     triggerEl?.setAttribute('aria-expanded', 'true');
     syncOpenPopoverDom(lastResolved);
+    invalidateDragRectCache();
     opts.onOpenGroup?.(groupId, openPopover.gridEl);
 
     if (openOpts?.editName) {
@@ -946,6 +986,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     opts.onCloseGroup?.();
     backdropEl.remove();
     openPopover = null;
+    invalidateDragRectCache();
 
     const card = groupCardById.get(groupId) ?? triggerEl;
     card?.setAttribute('aria-expanded', 'false');
@@ -1379,6 +1420,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   // ─── Pointer Hold-Drag-to-Reorder & Center-Dwell-to-Group ───────────────────
 
   let highlightedDrop: HTMLElement | null = null;
+  const dragRectCache = createLauncherDragRectCache(visibleSlotElements);
+  const invalidateDragRectCache = (): void => dragRectCache.invalidate();
+
   function clearDropGroupHighlight(): void {
     highlightedDrop?.classList.remove('is-launcher-drop-group');
     highlightedDrop = null;
@@ -1387,6 +1431,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
+    invalidateDragRectCache();
     const slot = state.sourceSlot;
     const selection = opts.getSelectedRefs?.();
     if (slot.kind === 'item' && selection?.has(slot.ref)) {
@@ -1406,6 +1451,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function cleanupDragUi(state: ActiveDragState, destination?: HTMLElement | null): void {
     clearDragTimers(state);
     clearDropGroupHighlight();
+    invalidateDragRectCache();
     openPopover?.backdropEl.classList.remove('is-dragging-member');
     state.sourceEl.classList.remove('is-launcher-drag-source');
     gridEl.classList.remove('is-launcher-dragging');
@@ -1438,14 +1484,13 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   }
 
   function updateMainGridHover(state: ActiveDragState, x: number, y: number): void {
-    const slots = visibleSlotElements(null);
+    const entries = dragRectCache.mainSlots();
     let hoveredEl: HTMLElement | null = null;
     let hoveredIdx = -1;
     let hoveredRect: DOMRect | null = null;
 
-    for (let i = 0; i < slots.length; i++) {
-      const el = slots[i]!;
-      const rect = cardSlotRect(el);
+    for (let i = 0; i < entries.length; i++) {
+      const { el, rect } = entries[i]!;
       if (rect.width > 0 && rect.height > 0 && pointInsideRect(x, y, rect)) {
         hoveredEl = el;
         hoveredIdx = i;
@@ -1506,6 +1551,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     state.armedGroupTarget = null;
     clearDropGroupHighlight();
 
+    const slots = entries.map((entry) => entry.el);
     const sourceIdx = slots.findIndex((el) => {
       const s = slotOfElement(el);
       return s ? launcherSlotKey(s) === launcherSlotKey(state.sourceSlot) : false;
@@ -1541,7 +1587,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   function updatePopoverDragHover(state: ActiveDragState, x: number, y: number): void {
     if (!openPopover || state.inPopoverGroupId !== openPopover.groupId) return;
-    if (overFolderBackdrop(openPopover.popoverEl, x, y)) {
+    if (dragRectCache.outsidePopover(openPopover.popoverEl, x, y)) {
       if (state.popoverExitTimer === null) {
         state.popoverExitTimer = setTimeout(() => {
           if (drag === state && openPopover) moveOntoGrid(state, state.lastX, state.lastY);
@@ -1557,11 +1603,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
 
     if (state.sourceSlot.kind !== 'item') return;
-    const members = visibleSlotElements(openPopover.groupId);
+    const members = dragRectCache.popoverSlots(openPopover.groupId);
     for (let i = 0; i < members.length; i++) {
-      const el = members[i]!;
+      const { el, rect: r } = members[i]!;
       if (state.refs.includes(el.dataset.launcherRef ?? '')) continue;
-      const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0 && pointInsideRect(x, y, r)) {
         const grp = layout.groups.find((g) => g.id === openPopover?.groupId);
         if (!grp) return;
@@ -1840,6 +1885,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   // ─── Wire Listeners & Initial Sync ──────────────────────────────────────────
 
+  const onViewportChange = (): void => {
+    if (drag?.lifted) invalidateDragRectCache();
+  };
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
   gridEl.addEventListener('click', onGridClickCapture, true);
@@ -1848,6 +1896,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   doc.addEventListener('pointerup', onPointerUp);
   doc.addEventListener('pointercancel', onPointerCancel);
   doc.addEventListener('keydown', onDocumentKeyDown, true);
+  doc.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
+  doc.defaultView?.addEventListener('resize', onViewportChange, { passive: true });
 
   function harvest(): void {
     harvestDomTiles();
@@ -1902,6 +1952,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       doc.removeEventListener('pointerup', onPointerUp);
       doc.removeEventListener('pointercancel', onPointerCancel);
       doc.removeEventListener('keydown', onDocumentKeyDown, true);
+      doc.removeEventListener('scroll', onViewportChange, true);
+      doc.defaultView?.removeEventListener('resize', onViewportChange);
       liveRegion.remove();
     },
   };

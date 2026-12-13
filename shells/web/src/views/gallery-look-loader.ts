@@ -30,6 +30,7 @@ export async function loadGalleryLook(
     const { thumb, href } = await render();
     if (!current()) return;
     if (!thumb) throw new Error('Preview unavailable');
+    img.decoding = 'async';
     img.src = thumb;
     await img.decode();
     if (!current()) return;
@@ -85,6 +86,7 @@ export function placeBakedCover(
   img.addEventListener('error', failed);
   // A card far down the page fetches its file when the page gets there, not on arrival.
   if (img.getAttribute('fetchpriority') !== 'high') img.loading = 'lazy';
+  img.decoding = 'async';
   img.src = url;
   return true;
 }
@@ -129,6 +131,7 @@ export async function showHeldLook(gcar: HTMLElement, slide: HTMLElement, thumb:
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
   if (!gcar.isConnected || !img || img.getAttribute('src')) return;
   img.dataset.held = '';
+  img.decoding = 'async';
   img.src = thumb;
   try { await img.decode(); } catch { return; }
   if (gcar.isConnected && img.dataset.held !== undefined && img.getAttribute('src') === thumb) markLookReady(gcar, slide);

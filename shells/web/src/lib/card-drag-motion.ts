@@ -47,7 +47,7 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   const spring = motionAllowed() && typeof win.requestAnimationFrame === 'function';
   let left = x - anchorX, top = y + tipGap;
   let lastLeft = left, angle = 0, velocity = 0;
-  let frame = 0, lastTime = 0;
+  let frame = 0, lastTime = 0, isShown = true;
   const paint = () => {
     card.style.transform = `translate3d(${left}px,${top}px,0) rotate(${angle}deg) scale(${spring ? 1.035 : 1})`;
   };
@@ -65,10 +65,15 @@ export function liftCard(source: HTMLElement, art: Node, name: string, x: number
   };
   paint();
   return {
-    visible(show: boolean) { card.style.visibility = show ? 'visible' : 'hidden'; },
+    visible(show: boolean) {
+      if (isShown === show) return;
+      isShown = show;
+      card.style.visibility = show ? 'visible' : 'hidden';
+    },
     /** Swap the caption for a short instruction, or pass null to show the name again. */
     caption(text: string | null) {
-      caption.textContent = text ?? name;
+      const next = text ?? name;
+      if (caption.textContent !== next) caption.textContent = next;
       card.classList.toggle('is-leaving', text !== null);
     },
     /** Keep the tip clear, including the changing label when hovering a drop button. */
@@ -124,44 +129,62 @@ export function syncCardOrder(grid: HTMLElement, cards: HTMLElement[]): void {
   }
 }
 
-const shifts = new WeakMap<HTMLElement, Animation>();
+interface ActiveShift {
+  anim: Animation;
+  slotRect: DOMRect;
+  scrollX: number;
+  scrollY: number;
+}
+
+const shifts = new WeakMap<HTMLElement, ActiveShift>();
 
 /** A moving neighbour still accepts a drop in its actual layout slot. */
 export function cardSlotRect(card: HTMLElement): DOMRect {
-  const box = card.getBoundingClientRect();
-  if (!shifts.has(card)) return box;
-  const [x, y] = getComputedStyle(card).translate.split(' ').map(parseFloat);
-  return new DOMRect(box.x - (x || 0), box.y - (y || 0), box.width, box.height);
+  const active = shifts.get(card);
+  if (!active) return card.getBoundingClientRect();
+  const win = card.ownerDocument.defaultView;
+  const dx = (win?.scrollX ?? 0) - active.scrollX;
+  const dy = (win?.scrollY ?? 0) - active.scrollY;
+  const { slotRect } = active;
+  return dx === 0 && dy === 0
+    ? slotRect
+    : new DOMRect(slotRect.x - dx, slotRect.y - dy, slotRect.width, slotRect.height);
 }
 
 export function moveCardSlots(cards: HTMLElement[], change: () => void): void {
   if (!motionAllowed() || !cards[0]?.animate) { change(); return; }
-  const before = cards.map(card => card.getBoundingClientRect());
-  for (const card of cards) { shifts.get(card)?.cancel(); shifts.delete(card); }
+  const before = cards.map(card => cardSlotRect(card));
+  for (const card of cards) { shifts.get(card)?.anim.cancel(); shifts.delete(card); }
   change();
+  const win = cards[0]!.ownerDocument.defaultView;
+  const scrollX = win?.scrollX ?? 0;
+  const scrollY = win?.scrollY ?? 0;
   const after = cards.map(card => card.getBoundingClientRect());
   cards.forEach((card, i) => {
     const a = before[i]!, b = after[i]!;
     if (!a.width || !b.width || (a.x === b.x && a.y === b.y)) return;
     const anim = card.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }],
       { duration: 150, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    shifts.set(card, anim);
-    const done = () => { if (shifts.get(card) === anim) shifts.delete(card); };
+    shifts.set(card, { anim, slotRect: b, scrollX, scrollY });
+    const done = () => { if (shifts.get(card)?.anim === anim) shifts.delete(card); };
     void anim.finished.then(done, done);
   });
 }
 
-function dropButtonAt(doc: Document, next: MouseEvent): Element | null {
+function dropButtonAt(
+  doc: Document,
+  next: MouseEvent,
+  projectsTab: { el: Element | null; box: DOMRect | null },
+): Element | null {
   const hit = (next as PointerEvent).pointerType === 'touch' && typeof doc.elementFromPoint === 'function'
     ? doc.elementFromPoint(next.clientX, next.clientY)
     : (next.target as Element | null);
   const create = hit?.closest?.('[data-create-btn], .projects-batch-btn');
   if (create) return create;
-  const tab = visibleViewTab('projects');
-  if (!tab) return null;
-  const box = tab.getBoundingClientRect();
+  const { el, box } = projectsTab;
+  if (!el || !box) return null;
   return box.width > 0 && next.clientX >= box.left - 4 && next.clientX <= box.right + 4
-    && next.clientY >= box.top - 4 && next.clientY <= box.bottom + 4 ? tab : null;
+    && next.clientY >= box.top - 4 && next.clientY <= box.bottom + 4 ? el : null;
 }
 
 /** The browser carries a small thumbnail between windows. Inside the view, the artwork follows the launcher spring. */
@@ -197,10 +220,18 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
     marker.remove();
     lift.finish(drop?.defaultPrevented ? destination : card);
   }
+  const tabEl = visibleViewTab('projects');
+  const projectsTab = { el: tabEl, box: tabEl ? tabEl.getBoundingClientRect() : null };
+  let lastButton: Element | null = null;
+  let lastButtonRect: DOMRect | undefined;
   function move(next: MouseEvent) {
     lift.visible(true);
-    const button = dropButtonAt(doc, next);
-    lift.move(next.clientX, next.clientY, button?.getBoundingClientRect());
+    const button = dropButtonAt(doc, next, projectsTab);
+    if (button !== lastButton) {
+      lastButton = button;
+      lastButtonRect = button === projectsTab.el ? (projectsTab.box ?? undefined) : button?.getBoundingClientRect();
+    }
+    lift.move(next.clientX, next.clientY, lastButtonRect);
   }
   doc.addEventListener('dragenter', move, listeners);
   doc.addEventListener('dragover', move, listeners);

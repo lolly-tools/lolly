@@ -157,10 +157,14 @@ export function mountCustomSlider(el: HTMLElement, hooks: CustomSliderHooks = {}
     track.insertBefore(jTail, thumb);
   }
 
+  let dragTrackRect: DOMRect | null = null;
+  const clearTrackRect = (): void => { dragTrackRect = null; };
+
   // Accurate thumb centre in track pixels, read from the live left% the drag
   // handler already set - the spring chases this true position.
   function jThumbPx(): number {
-    return (parseFloat(thumb.style.left) || 0) / 100 * track.clientWidth;
+    const w = dragTrackRect && dragTrackRect.width > 0 ? dragTrackRect.width : track.clientWidth;
+    return (parseFloat(thumb.style.left) || 0) / 100 * w;
   }
   function jStep(t: number): void {
     jRaf = 0;
@@ -262,7 +266,7 @@ export function mountCustomSlider(el: HTMLElement, hooks: CustomSliderHooks = {}
     : null;
 
   function fromPointer(e: PointerEvent): void {
-    const rect  = track.getBoundingClientRect();
+    const rect  = dragTrackRect && dragTrackRect.width > 0 ? dragTrackRect : track.getBoundingClientRect();
     if (!rect.width) return;                      // no track to map onto - don't turn the value into NaN
     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const raw   = min + ratio * (max - min);
@@ -279,12 +283,16 @@ export function mountCustomSlider(el: HTMLElement, hooks: CustomSliderHooks = {}
   function startDrag(pointerId: number): void {
     el.focus({ preventScroll: true }); // so the keyboard handler is live right after a click
     try { el.setPointerCapture?.(pointerId); } catch { /* synthetic pointer */ }
+    dragTrackRect = track.getBoundingClientRect();
+    el.ownerDocument.defaultView?.addEventListener('resize', clearTrackRect, { passive: true });
     hooks.onDragStart?.();
     el.classList.add('dragging');
     if (jelly) { jDragging = true; jVis = NaN; jWake(); }
   }
 
   function endDrag(): void {
+    dragTrackRect = null;
+    el.ownerDocument.defaultView?.removeEventListener('resize', clearTrackRect);
     hooks.onDragEnd?.();
     el.classList.remove('dragging');
     if (jelly) { jDragging = false; jWake(); } // let the egg settle back to a circle
