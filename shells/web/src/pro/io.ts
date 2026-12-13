@@ -134,6 +134,7 @@ function serializeValue(input: InputSpec | undefined, value: InputValue | undefi
   // A token-linked cell exports the value it shows; CSV carries plain data, not links.
   if (isTokenValue(value)) value = flattenValue(value);
   switch (input?.type) {
+    case 'file':    return ''; // File inputs belong to a saved batch on this device.
     case 'boolean': return value ? 'true' : 'false';
     case 'asset':   return (value as { id?: string })?.id ?? '';
     case 'blocks':  return Array.isArray(value) && value.length ? JSON.stringify(value) : '';
