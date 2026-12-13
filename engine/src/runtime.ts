@@ -3490,6 +3490,23 @@ function withTimeout<T>(promise: Promise<T> | T, ms: number, toolId: string): Pr
  * hook that only computes QR modules / badge geometry) the SAME model reference
  * is returned, so templateContext's ref-equality cache isn't needlessly busted.
  */
+function sameHookInputValue(a: unknown, b: unknown, depth = 0): boolean {
+  if (Object.is(a, b)) return true;
+  if (depth > 8 || typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, i) => sameHookInputValue(item, b[i], depth + 1));
+  }
+  const protoA = Object.getPrototypeOf(a), protoB = Object.getPrototypeOf(b);
+  if ((protoA !== Object.prototype && protoA !== null) || (protoB !== Object.prototype && protoB !== null)) return false;
+  const keysA = Object.keys(a), keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  const recA = a as Record<string, unknown>, recB = b as Record<string, unknown>;
+  for (const key of keysA) {
+    if (!Object.hasOwn(recB, key) || !sameHookInputValue(recA[key], recB[key], depth + 1)) return false;
+  }
+  return true;
+}
+
 function mergePatchValues(
   model: InputModelItem[],
   extras: Record<string, unknown>,
@@ -3498,6 +3515,7 @@ function mergePatchValues(
 ): { model: InputModelItem[]; extras: Record<string, unknown> } {
   if (!patch || typeof patch !== 'object') return { model, extras };
   const ids = inputIds ?? new Set(model.map(i => i.id));
+  const currentById = new Map(model.map(i => [i.id, i.value]));
   const newExtras: Record<string, unknown> = { ...extras };
   const modelPatch: Record<string, InputValue> = {};
   let hasModelPatch = false;
@@ -3518,7 +3536,15 @@ function mergePatchValues(
     if (k === INPUT_NOTICES_KEY) continue;
     // Hook trust boundary: a patched input value is whatever the tool
     // computed - the same latitude the untyped runtime always gave hooks.
-    if (ids.has(k)) { modelPatch[k] = v as InputValue; hasModelPatch = true; }
+    // Keep the existing object reference when an isolated worker hook echoes
+    // back an unchanged AssetRef or structured value, so sidebar sync skips
+    // redundant full-panel rebuilds during typing.
+    if (ids.has(k)) {
+      if (!sameHookInputValue(currentById.get(k), v)) {
+        modelPatch[k] = v as InputValue;
+        hasModelPatch = true;
+      }
+    }
     else newExtras[k] = v;
   }
   const newModel = hasModelPatch

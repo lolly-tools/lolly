@@ -75,3 +75,48 @@ test('credential lookup follows the saved upload version and never attaches the 
   assert.deepEqual((await api.credential(encodeAssetVersion(id, { version: 'old', format: 'png' })))?.store, new Uint8Array([1]));
   assert.equal(await api.credential(encodeAssetVersion(id, { version: 'missing', format: 'png' })), null);
 });
+
+test('ArrayBuffer-backed cached blobs restore cleanly when WebKit refuses IndexedDB Blobs, and aborted catalog writes do not leak tx.done rejections', async () => {
+  const { db } = memoryDb(), api = createAssetsAPI(db as never);
+  const bytes = new TextEncoder().encode('private-webkit-pixels');
+  const checksum = createHash('sha256').update(bytes).digest('hex');
+  const current = { ...entry('CC-BY-4.0'), formats: [{ format: 'png', url: '/catalog/ext/test/photo/original', checksum }] };
+  await db.put('asset-meta', current);
+  const fallback = { storedAssetBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), storedAssetMime: 'image/png' };
+  await db.put('asset-blob', fallback, `${current.id}:png:${current.version}`);
+
+  assert.equal(await api._blobCacheSize(), bytes.byteLength);
+  const blob = await api._getBlob(current.id);
+  assert.ok(blob instanceof Blob);
+  assert.equal(await blob.text(), 'private-webkit-pixels');
+
+  const ref = await api.get(current.id);
+  assert.ok(ref.pin);
+  await db.put('asset-blob', fallback, `${current.id}:png:${ref.pin.version}`);
+  const retained = await readCatalogContent(db as never, current.id, ref.pin);
+  assert.equal(await retained.blob.text(), 'private-webkit-pixels');
+
+  // Simulate an IndexedDB transaction whose put rejects while tx.done also rejects asynchronously with AbortError.
+  let unhandled = false;
+  const onUnhandled = () => { unhandled = true; };
+  process.once('unhandledRejection', onUnhandled);
+  try {
+    const abortingDb = {
+      objectStoreNames: { contains: () => true },
+      get: async () => undefined,
+      transaction: () => ({
+        objectStore: () => ({
+          put: async () => { throw Object.assign(new Error('Blob write refused'), { name: 'UnknownError' }); },
+          get: async () => undefined,
+          add: async () => undefined,
+        }),
+        done: Promise.reject(Object.assign(new Error('Transaction aborted'), { name: 'AbortError' })),
+      }),
+    };
+    await assert.rejects(retainCatalogRead(abortingDb as never, ref, new Blob(['x'])), /Blob write refused/);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(unhandled, false);
+  } finally {
+    process.removeListener('unhandledRejection', onUnhandled);
+  }
+});

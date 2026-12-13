@@ -43,3 +43,9 @@ test('four-curve decorative artwork is not replaced by its bounding ellipse',asy
   assert.equal(result.nodes[0]!._vectorPath?.startsWith('M'),true);
   assert.match(result.svgs[0]!,/<path/);assert.doesNotMatch(result.svgs[0]!,/<ellipse/);
 });
+
+test('raster photos and vector paths get distinct Image vs Artwork layer names',async()=>{
+  const result=await convert('1 0 0 rg 10 10 80 20 m 90 30 l h f 200 0 0 200 0 0 cm /Im Do');
+  const names=result.mapped.map(n=>n.name);
+  assert.deepEqual(names,['Artwork 1','Image 1']);
+});

@@ -2159,3 +2159,29 @@ test('without a host that can mount tool inputs, a tool render is an ordinary Im
   assert.equal(secs(h)[0], 'image');
   h.handle.destroy();
 });
+
+test('an unlinked image frame shows the Image section, and Use as input doors sit above the Advanced fold', () => {
+  const calls: Array<[string[], string | undefined]> = [];
+  const unlinked: Box = { id: 'i-unlinked', kind: 'image', name: 'default.jpg', frame: 'f1', x: 20, y: 20, w: 300, h: 200, image: null };
+  const h = mount([...BOXES, unlinked], {
+    actions: {
+      pickImage: () => {}, openGradient: () => {}, arrange: () => {}, openTimeline: () => {}, openStudio: () => {},
+      useAsInput: (ids, prop) => { calls.push([ids, prop]); },
+    },
+  });
+  h.select(['i-unlinked']);
+  assert.ok(secs(h).includes('image'), 'unlinked image frame exposes Image section for Set image relinking');
+  const imgInputBtn = h.el.querySelector<HTMLElement>('[data-act="input-image"]');
+  assert.ok(imgInputBtn);
+  assert.ok(h.el.querySelector('[data-act="pickimage"]'));
+  assert.equal(imgInputBtn.closest('details.fc-insp-adv'), null, 'Use image as input is directly visible without opening Advanced');
+  click(imgInputBtn);
+
+  h.select(['t1']);
+  const txtInputBtn = h.el.querySelector<HTMLElement>('[data-act="input-text"]');
+  assert.ok(txtInputBtn);
+  assert.equal(txtInputBtn.closest('[data-advanced-text]'), null, 'Use text as input sits above Advanced typography');
+  click(txtInputBtn);
+  assert.deepEqual(calls, [[['i-unlinked'], 'image'], [['t1'], 'text']]);
+  h.handle.destroy();
+});

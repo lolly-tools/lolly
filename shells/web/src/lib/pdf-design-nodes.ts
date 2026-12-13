@@ -31,9 +31,12 @@ export async function pdfDesignNodes(nodes: PdfNode[], opts: {
   notice(notice: PdfDesignNotice): void;
 }): Promise<PdfDesignNode[]> {
   const result: PdfDesignNode[] = [];
+  let imageCount = 0;
+  let artworkCount = 0;
   for (const original of nodes) {
     const n = {...original};
-    const label = n.text?.trim().slice(0, 80) || `Artwork ${result.length + 1}`;
+    const isRasterImage = Boolean(n._imageXObject);
+    const label = n.text?.trim().slice(0, 80) || (isRasterImage ? `Image ${++imageCount}` : `Artwork ${++artworkCount}`);
     if (n.kind === 'text' && n._clips?.every(clip=>containsText(clip,n))) delete n._clips;
     const fixed = !!(n._vectorPath || n._gradient || n._clips?.length || n._softMask);
     if (fixed || n.kind === 'image') {
