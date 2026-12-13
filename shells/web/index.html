@@ -229,7 +229,8 @@
   <!-- Apply saved theme before CSS paints to prevent flash of wrong theme.
        Runs BEFORE the render-blocking stylesheet link so HTML parsing and
        pre-paint setup do not stall on the stylesheet download.
-       With no saved preference, open in the design system's own mode (brand-mode,
+       The mobile app follows the device without a saved preference. Other shells
+       open in the design system's own mode (brand-mode,
        lolly.ui.mode, written by lib/ui-manner.ts), else seed from the OS colour
        scheme (mirrors openingTheme in theme.ts) so a dark-OS visitor gets no light
        flash. -->
@@ -237,7 +238,7 @@
     (() => {
       var t = localStorage.getItem('theme');
       if (t === 'suse') t = 'brand'; // retired name - theme.ts migrates the store on apply
-      if (!t) { var bm = localStorage.getItem('brand-mode'); if (bm === 'light' || bm === 'dark') t = bm; }
+      if (!t && !document.querySelector('meta[name="lolly-device-appearance"]')) { var bm = localStorage.getItem('brand-mode'); if (bm === 'light' || bm === 'dark') t = bm; }
       if (!t && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
       if (t === 'dark' || t === 'brand') {
         document.documentElement.dataset.theme = t;
