@@ -1132,20 +1132,20 @@ html[data-a11y-motion="reduce"] .catalog .cat-tile.is-touch-held { scale: none; 
 @media (pointer: coarse) {
   .catalog .cat-tile-menu {
     opacity: 1;
-    width: calc(40px * var(--a11y-fs));
-    height: calc(40px * var(--a11y-fs));
+    width: 40px;
+    height: 40px;
   }
   .catalog[data-browse-layout="card"] .cat-tile-open {
-    padding-inline-end: calc(var(--browse-pad-inline) + 42px * var(--a11y-fs));
+    padding-inline-end: calc(var(--browse-pad-inline) + 42px);
   }
   .catalog[data-browse-layout="list"] .cat-tile-menu {
-    inset-inline-end: calc(var(--sp-3) + 40px * var(--a11y-fs));
+    inset-inline-end: calc(var(--sp-3) + 40px);
   }
   .catalog[data-browse-layout="list"] .cat-tile-play {
-    inset-inline-end: calc(var(--sp-3) + 86px * var(--a11y-fs));
+    inset-inline-end: calc(var(--sp-3) + 86px);
   }
   .catalog[data-browse-layout="list"] :is(.cat-tile-open, .cat-listhead) {
-    padding-inline-end: calc(var(--sp-5) + 86px * var(--a11y-fs));
+    padding-inline-end: calc(var(--sp-5) + 86px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
