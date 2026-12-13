@@ -425,3 +425,29 @@ test('preference mode renders a visual selector and selected value with three ex
     r.destroy();
   }
 });
+
+test('preference previews use the active palette and discard an older render after a quick change', async () => {
+  let finishSlow!: (html: string) => void;
+  const styles: EmojiStyleV1[] = [];
+  const r = await rig({ mode: 'preference', specimen: async style => {
+    styles.push(style);
+    if (style.treatment.mode === 'snap') return new Promise(resolve => { finishSlow = resolve; });
+    return `<span>${style.treatment.mode}</span>`;
+  } });
+  try {
+    r.select('community/emoji/twemoji/color-starter@17.0.3');
+    r.fx('full');
+    r.fx('strong');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    finishSlow('<span>older preview</span>');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const treatment = styles.at(-1)!.treatment;
+    assert.equal(treatment.mode, 'influence');
+    assert.equal(treatment.strengthBps, 6500);
+    assert.deepEqual('palette' in treatment && treatment.palette, SWATCHES.map(s => ({ id: s.ref, hex: s.value })));
+    assert.deepEqual(r.emitted.at(-1), { pin: SET.pin, mode: 'influence', strengthBps: 6500 });
+    assert.equal(r.root.querySelector('[data-emoji-specimen]')?.textContent, 'influence');
+    r.select('');
+    assert.equal(r.root.querySelector('[data-emoji-specimen]'), null);
+  } finally { r.destroy(); }
+});

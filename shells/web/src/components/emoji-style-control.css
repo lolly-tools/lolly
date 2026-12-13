@@ -38,7 +38,14 @@
   border-radius: var(--radius-md);
   background: hsl(var(--muted) / .5);
 }
-.emoji-style-specimen:empty {
+#emoji-pref-body .emoji-style-specimen {
+  flex-wrap: wrap;
+  min-height: calc(var(--fs-xl) * 4);
+}
+#emoji-pref-body .emoji-style-specimen > .lolly-emoji {
+  font-size: calc(var(--fs-xl) * 2.5);
+}
+.emoji-style-specimen:empty:not([aria-busy="true"]) {
   display: none;
 }
 

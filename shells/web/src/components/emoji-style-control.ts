@@ -24,6 +24,8 @@
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { EmojiPreferenceV1, EmojiSetInfoV1, EmojiStyleV1, EmojiTreatmentModeV1 } from '@lolly-tools/core/emoji-v1';
+import { emojiPreferenceParams } from '../lib/emoji-prefs.ts';
+import { emojiStyleFrom } from '../lib/emoji-runtime-style.ts';
 import { parseEmojiParams } from '../../../../engine/src/emoji-style.ts';
 import type { EmojiPaletteEntry } from '../../../../engine/src/emoji-style.ts';
 import { licenceProfile, normaliseLicence } from '../../../../engine/src/rights-profiles.ts';
@@ -272,8 +274,9 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
         + ` data-emoji-fx="${escapeText(choice.id)}" aria-checked="${on ? 'true' : 'false'}" tabindex="${on ? '0' : '-1'}">`
         + `<span class="badge-select-label">${escapeText(choice.label())}</span></button>`;
     }).join('');
-    const specimenRow = opts.mode === 'document'
-      ? `<div class="emoji-style-specimen" data-emoji-specimen role="img" aria-label="${escapeText(tRaw('How this set draws five emoji'))}"></div>`
+    const lastPreview = el.querySelector<HTMLElement>('[data-emoji-specimen]');
+    const specimenRow = opts.mode === 'document' || (opts.specimen && setKey && !absent)
+      ? `<div class="emoji-style-specimen" data-emoji-specimen role="img" aria-label="${escapeText(opts.mode === 'preference' ? tRaw('Emoji with your current palette') : tRaw('How this set draws five emoji'))}"></div>`
       : '';
     // The treatment and the protection switch only make sense once a set is chosen:
     // there is nothing to treat and nothing to protect until then.
@@ -400,13 +403,20 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
     wireHelpTips(el);
     linkHelpDescriptions(el);
     restoreFocus(keyboard);
-    if (opts.mode === 'document' && opts.specimen && isStyle(value)) {
-      const target = el.querySelector('[data-emoji-specimen]');
-      const style = value;
+    const target = el.querySelector<HTMLElement>('[data-emoji-specimen]');
+    if (target && opts.specimen && value) {
+      const style = isStyle(value) ? value : emojiStyleFrom(emojiPreferenceParams(value), sets, palette);
+      if (!style) return;
+      target.dataset.setKey = setKey;
+      if (lastPreview?.dataset.setKey === setKey) target.replaceChildren(...lastPreview.childNodes);
+      target.setAttribute('aria-busy', 'true');
       void opts.specimen(style).then(html => {
-        if (destroyed || mine !== gen || !target) return;
+        if (destroyed || mine !== gen) return;
         target.innerHTML = html;
-      }).catch(() => { /* a specimen is a nicety - never take the panel down for one */ });
+        if (!html && opts.mode === 'preference') target.textContent = t('Preview unavailable');
+      }).catch(() => {
+        if (!destroyed && mine === gen && opts.mode === 'preference') target.textContent = t('Preview unavailable');
+      }).finally(() => target.removeAttribute('aria-busy'));
     }
   }
 
@@ -467,7 +477,7 @@ export function mountEmojiStyleControl(container: HTMLElement, opts: EmojiStyleC
   if (!opts.sets) void (async () => {
     const [listed, colours, loadedSpecimens] = await Promise.all([
       opts.host.emoji ? opts.host.emoji.sets().catch(() => [] as EmojiSetInfoV1[]) : Promise.resolve([] as EmojiSetInfoV1[]),
-      opts.mode === 'document' && opts.host.tokens
+      (opts.mode === 'document' || opts.specimen) && opts.host.tokens
         ? opts.host.tokens.colors().catch(() => []).then(list => list.map(swatch => ({ id: swatch.ref, hex: swatch.value })))
         : Promise.resolve([] as EmojiPaletteEntry[]),
       opts.mode === 'preference' && !opts.setSpecimens

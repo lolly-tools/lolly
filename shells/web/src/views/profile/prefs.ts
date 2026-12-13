@@ -307,13 +307,13 @@ export async function wireColourwayPref(pv: ProfileViewCtx): Promise<void> {
  */
 export async function wireEmojiPref(pv: ProfileViewCtx): Promise<void> {
   const { host, viewEl } = pv;
-  const section = viewEl.querySelector<HTMLElement>('#emoji-pref-section');
+  const section = viewEl.querySelector<HTMLDetailsElement>('#emoji-pref-section');
   const body = viewEl.querySelector<HTMLElement>('#emoji-pref-body');
-  if (!body) return;
+  if (!body || !section) return;
   const [
     { mountEmojiStyleControl },
     { currentEmojiPreference, setEmojiPreference },
-    { readEmojiSetSpecimens, threeExampleGlyphNodes },
+    { preferenceSpecimen, readEmojiSetSpecimens, threeExampleGlyphNodes },
   ] = await Promise.all([
     import('../../components/emoji-style-control.ts'),
     import('../../lib/emoji-prefs.ts'),
@@ -355,22 +355,30 @@ export async function wireEmojiPref(pv: ProfileViewCtx): Promise<void> {
     text.textContent = label;
     summaryEl.replaceChildren(strip, text);
   };
-  body.textContent = '';
-  mountEmojiStyleControl(body, {
-    host,
-    mode: 'preference',
-    value: saved,
-    sets,
-    setSpecimens,
-    onChange: (next) => {
-      summarise(next);
-      // A preference is never a document, so nothing here is applied to anything
-      // on screen. It is saved, and the next new piece of work reads it.
-      void setEmojiPreference(prefsHost, next && 'pin' in next ? next : null);
-      announce(next ? t('Saved') : t('Cleared'));
-    },
-  });
   summarise(saved);
+  const mount = async () => {
+    if (!section.open) return;
+    section.removeEventListener('toggle', mount);
+    const swatches = await host.tokens?.colors().catch(() => []) ?? [];
+    if (!body.isConnected) return;
+    body.textContent = '';
+    mountEmojiStyleControl(body, {
+      host,
+      mode: 'preference',
+      value: saved,
+      sets,
+      setSpecimens,
+      palette: swatches.map(swatch => ({ id: swatch.ref, hex: swatch.value })),
+      specimen: preferenceSpecimen(host),
+      onChange: (next) => {
+        summarise(next);
+        void setEmojiPreference(prefsHost, next && 'pin' in next ? next : null);
+        announce(next ? t('Saved') : t('Cleared'));
+      },
+    });
+  };
+  section.addEventListener('toggle', mount);
+  await mount();
 }
 
 /**

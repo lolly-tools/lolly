@@ -1259,7 +1259,7 @@
   "shells/web/src/views/profile/headshot.ts": 1,
   "shells/web/src/views/profile/offline-rows.ts": 1,
   "shells/web/src/views/profile/offline.ts": 3,
-  "shells/web/src/views/profile/prefs.ts": 3,
+  "shells/web/src/views/profile/prefs.ts": 2,
   "shells/web/src/views/profile/rows.ts": 3,
   "shells/web/src/views/profile/shell.ts": 1,
   "shells/web/src/views/profile/storage.ts": 2,
