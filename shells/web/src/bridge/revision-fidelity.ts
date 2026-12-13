@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** On-demand local availability checks. Never fetch assets or decode their bytes. */
+import { restoreAssetRecord } from './user-asset-storage.ts';
 import type { IDBPDatabase } from 'idb';
 import type { VersionedUserAsset, UserAssetVersion } from './asset-history-types.ts';
 import { assetDependency } from '../../../../engine/src/asset-version.ts';
@@ -42,9 +43,9 @@ async function assetStatus(db: IDBPDatabase, dep: RevisionDependency): Promise<R
       ? await tx.objectStore('user-asset-versions').get([dep.id, dep.pin.version]) as UserAssetVersion | undefined : undefined;
     await tx.done;
     const exact = current?.version === dep.pin?.version ? current : saved?.assetId === dep.id && saved.version === dep.pin?.version ? saved.record : undefined;
-    if (!dep.pin) return { ...row, status: usable(current, dep) ? 'current' : 'missing' };
-    if (usable(exact, dep) && exact?.version === dep.pin.version) return { ...row, status: 'saved' };
-    const replacement = usable(current, dep) && current?.version && current.version !== dep.pin.version
+    if (!dep.pin) return { ...row, status: usable(restoreAssetRecord(current), dep) ? 'current' : 'missing' };
+    if (usable(restoreAssetRecord(exact), dep) && exact?.version === dep.pin.version) return { ...row, status: 'saved' };
+    const replacement = usable(restoreAssetRecord(current), dep) && current?.version && current.version !== dep.pin.version
       ? { key: dep.key, version: current.version, format: current.format } : undefined;
     return { ...row, status: 'missing', replacement };
   }
