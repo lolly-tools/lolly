@@ -159,6 +159,8 @@ function rememberRatio(view: string, ratio: number): void {
 export interface SplitViewOptions {
   /** The ratio memory key: one per view (`tool`, `design`, `assets`, `studio`). */
   id: string;
+  /** Keep the divider inside the top layer when a modal owns both panes. */
+  dividerParent?: HTMLElement;
   /** Persists Swap sides through the profile. */
   host?: HandHost;
   /** The control pane is the edge dock (lib/edge-dock.ts), which Design's
@@ -280,7 +282,7 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
     geom = next;
     lastGeometry = next;
     write(next);
-    if (!divider.isConnected) document.body.append(divider);
+    if (!divider.isConnected) (opts.dividerParent ?? document.body).append(divider);
     paintSwaps();
     notify();
   };

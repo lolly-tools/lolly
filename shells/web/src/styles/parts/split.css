@@ -611,99 +611,53 @@ html[data-layout="split"] .start.start--studio .ds-main:has(> .ds-panel:not([dat
 html[data-layout="split"] .start.start--studio > .stu-sheet,
 html[data-layout="split"] .start.start--studio > .stu-sheet-grip { display: none; }
 
-/* ── Assets: the details beside the browser ──────────────────────────────────
-   lib/split-inspector.ts opens an asset's details as a non-modal pane on the
-   inline end, sized by the divider, and reserves that side with --dock-w so the
-   browser and its chrome step aside. The pane holds the preview over the facts
-   and actions, the phone's stacked card, at whatever width the pane has. */
+/* The asset modal spans the open device. The stage uses the full first page,
+   while the header and independently scrolling details share the second. */
 html[data-layout="split"] dialog.cat-details.is-split-pane {
   position: fixed;
   inset: 0;
-  inset-inline-start: auto;
   margin: 0;
-  width: var(--split-pane-w, 50vw);
+  padding: 0;
+  width: 100%;
   height: 100dvh;
   max-width: none;
   max-height: none;
+  border: 0;
   border-radius: 0;
-  box-shadow: var(--ui-elevation-sidebar);
-  z-index: var(--z-overlay);
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: var(--split-control) var(--split-gutter) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
 }
-html[data-layout="split"] dialog.cat-details.is-split-pane .cat-details-preview {
-  flex: none;
-  height: auto;
-  min-height: 200px;
-  max-height: 46dvh;
-  border-radius: 0;
+html[data-layout="split"][data-hand="left"] dialog.cat-details.is-split-pane {
+  grid-template-columns: minmax(0, 1fr) var(--split-gutter) var(--split-control);
 }
-html[data-layout="split"] dialog.cat-details.is-split-pane:is(.has-format-viewer, .has-emoji-browser) .cat-details-preview {
-  height: 62dvh;
-  max-height: none;
-}
-html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector {
-  flex: none;
+html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-preview {
+  grid-area: 1 / 1 / -1 / 2;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
   min-height: 0;
+  max-height: none;
+  border-radius: 0;
 }
-html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector .cat-details-body { overflow: visible; }
-html[data-layout="split"] dialog.cat-details.is-split-pane .asset-viewer-details-toggle { display: none; }
-html[data-layout="split"] dialog.cat-details.is-split-pane .emoji-set-header {
-  padding-right: max(var(--sp-6), var(--safe-right));
-  padding-left: max(var(--sp-6), var(--safe-left));
+html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-inspector {
+  grid-area: 2 / 3;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--safe-bottom);
 }
-/* Keep Close at the inner edge, clear of the landscape status controls. */
 html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header {
-  position: sticky;
-  top: 0;
-  flex: none;
+  grid-area: 1 / 3;
   justify-content: flex-start;
   padding-block-start: max(var(--sp-3), var(--safe-top));
 }
-html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header .cat-details-close {
+html[data-layout="split"] dialog.cat-details.is-split-pane .cat-details-header .cat-details-close {
   order: -1;
   margin-inline-start: 0;
 }
-/* The fixed browse controls normally measure the entire window. With an asset
-   open, lay them out inside the remaining pane as its divider moves. */
-html[data-layout="split"][data-edge-dock] .catalog {
-  --catalog-pad-top: var(--chrome-top);
-}
-html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar {
-  position: relative;
-  inset: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-4);
-  margin-block-end: var(--sp-6);
-  padding: 0;
-}
-html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar > :is(.mobile-brand-logo, .view-toggle-wrap, .gallery-topright) {
-  position: static;
-  inset: auto;
-  transform: none;
-  margin: 0;
-  width: auto;
-  min-width: 0;
-  max-width: 100%;
-}
-html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar .view-toggle-wrap {
-  container-type: normal;
-}
-html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar :is(.view-toggle, .gallery-topright) { flex-wrap: wrap; }
-html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar .view-toggle-label { display: none; }
-/* With the details open beside the browser, the browse footer has only the browser pane's width,
-   so it takes the phone's two rows: the search on top, the links as icons below. */
-html[data-layout="split"][data-edge-dock] .gallery-footer { flex-wrap: wrap; gap: .5rem .3rem; padding-inline: .5rem; }
-html[data-layout="split"][data-edge-dock] .gallery-search-wrap { flex-basis: 100%; order: -1; }
-html[data-layout="split"][data-edge-dock] .gallery-footer > .btn,
-html[data-layout="split"][data-edge-dock] .gallery-footer > .gallery-nav-jelly { flex: 1 1 0; min-width: 0; }
-html[data-layout="split"][data-edge-dock] .gallery-footer > .btn { padding-inline: .4rem; }
-html[data-layout="split"][data-edge-dock] .gallery-footer .gallery-nav-label { display: none; }
+html[data-layout="split"] dialog.cat-details.is-split-pane .asset-viewer-details-toggle { display: none; }
 
 /* ── The galleries and Projects on a book fold ──────────────────────────────
    Two pages, both used: the browse grids take an even number of equal columns,
@@ -793,7 +747,7 @@ html[data-layout="split"][dir="rtl"]:not([data-hand="left"]):not([data-posture="
    (lib/fold-segment.ts): centred inside that page and no wider or taller than
    it, whatever size the dialog asks for. Important, and in this early layer, so
    no dialog's own sizing can carry it across the hinge. */
-html[data-layout="split"]:is([data-posture="book"], [data-posture="tabletop"]) dialog:modal {
+html[data-layout="split"]:is([data-posture="book"], [data-posture="tabletop"]) dialog:modal:not(.is-split-pane) {
   inset: var(--fold-seg-top, 0px) var(--fold-seg-right, 0px) var(--fold-seg-bottom, 0px) var(--fold-seg-left, 0px) !important;
   max-width: calc(var(--fold-seg-w, 100vw) - 2rem) !important;
   max-height: calc(var(--fold-seg-h, 100dvh) - 2rem) !important;

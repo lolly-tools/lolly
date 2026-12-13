@@ -150,7 +150,7 @@ test('a catalog PDF shows its recorded size at once, its pages from the viewer\'
   } finally { await context.close(); await closeBrowser(); }
 });
 
-test('a narrow browse pane keeps its selected asset and the adjacent inspector usable', { skip: !origin, timeout: 90_000 }, async () => {
+test('the unfolded asset dialog puts artwork and details on opposite sides of its divider', { skip: !origin, timeout: 90_000 }, async () => {
   const browser = await getBrowser();
   const context = await browser.newContext({ viewport: { width: 951, height: 669 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
@@ -168,28 +168,23 @@ test('a narrow browse pane keeps its selected asset and the adjacent inspector u
     await title.waitFor();
     assert.equal(await dialog.locator('.cat-inspector-grip').isVisible(), false);
     assert.equal(await title.evaluate(el => el instanceof HTMLElement && el.inert), false);
-    const preview = (await dialog.locator('.cat-details-preview').boundingBox())!;
-    await page.waitForFunction(() => {
-      const preview = document.querySelector('.cat-details-preview')!.getBoundingClientRect();
-      const title = document.querySelector('.cat-inspector-head')!.getBoundingClientRect();
-      return Math.abs(title.top - preview.bottom) < 2;
-    });
+    const checkPanes = async () => {
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector('dialog.cat-details:modal');
+        const preview = dialog?.querySelector('.cat-details-preview')?.getBoundingClientRect();
+        const inspector = dialog?.querySelector('.cat-inspector')?.getBoundingClientRect();
+        const divider = dialog?.querySelector('.split-divider')?.getBoundingClientRect();
+        return preview && inspector && divider && Math.abs(preview.left) < 2 && preview.height >= innerHeight - 2
+          && Math.abs(preview.right - divider.left) < 2 && Math.abs(divider.right - inspector.left) < 2
+          && Math.abs(inspector.right - innerWidth) < 2 && inspector.height > innerHeight / 2;
+      });
+    };
+    await checkPanes();
+    const divider = dialog.getByRole('separator', { name: 'Resize panes' });
+    await divider.focus();
+    await page.keyboard.press('End');
+    await checkPanes();
     const close = dialog.locator('.cat-details-close');
-    await close.scrollIntoViewIfNeeded();
-    const closeBox = (await close.boundingBox())!;
-    assert.ok(closeBox.x < preview.x + preview.width / 2 && closeBox.height >= 44);
-    await page.waitForFunction(() => {
-      const r = document.querySelector('.cat-tile[data-id]')?.getBoundingClientRect();
-      return !!r && r.top < innerHeight && r.bottom > 0;
-    });
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    const controls = await page.locator('.catalog .gallery-topbar > :is(.mobile-brand-logo, .view-toggle-wrap, .gallery-topright)').evaluateAll(els =>
-      els.map(el => el.getBoundingClientRect().toJSON() as { left: number; top: number; right: number; bottom: number; width: number }));
-    assert.equal(controls.length, 3);
-    for (const [i, a] of controls.entries()) {
-      assert.ok(a.width > 0 && a.left >= 0 && a.right <= preview.x, JSON.stringify(a));
-      for (const b of controls.slice(i + 1)) assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1);
-    }
     await close.click();
     await dialog.waitFor({ state: 'detached' });
     assert.equal(await page.locator('html[data-edge-dock]').count(), 0);
@@ -198,6 +193,10 @@ test('a narrow browse pane keeps its selected asset and the adjacent inspector u
     const picker = dialog.locator('.emoji-set-browser');
     await picker.getByRole('searchbox').fill('artist');
     await picker.locator('.emoji-set-grid img').first().waitFor();
+    await checkPanes();
+    await page.setViewportSize({ width: 951, height: 669 });
+    await checkPanes();
+    assert.equal(await picker.getByRole('searchbox').inputValue(), 'artist');
     assert.ok(await dialog.locator('.cat-inspector-head').isVisible());
     assert.equal(await dialog.locator('.asset-viewer-details-toggle').isVisible(), false);
     await close.click();
