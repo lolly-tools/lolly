@@ -49,6 +49,8 @@ Chains apply to work in these places:
   approval before they go live** ([the two switches](design-system-administration.md#the-two-switches)).
 - **Partner programmes** can send a company's contact edits, its kit changes and its agents'
   requests to a chain ([Partner approvals](partner-approvals.md)).
+- **Campaign slices** go through the chain requested on `POST /api/v1/campaigns/:id/slices/approve`
+  ([campaign slice approvals](#review-a-campaign-slice)).
 
 Any other approval sets its `chainId` when it is raised.
 
@@ -84,7 +86,7 @@ GET  /api/v1/approvals/:id/artifact # the file an export review carries
 
 You can raise approvals with the subjects `asset`, `tool-change`, `config`, `guest-link`,
 `source-review` or `export-review`. The server also raises `delivery` approvals for a destination with an approval
-chain ([delivery](delivery.md#optional-human-approval)), `brand-page` and `brand-edit` approvals for a
+chain ([delivery](delivery.md#optional-human-approval)), `campaign-slice` approvals for a campaign edition's selected cells, `brand-page` and `brand-edit` approvals for a
 brand page revision or a studio edit, and `company-profile` and `partner-kit` approvals for a partner
 company's contact edits and kit changes. One engine handles every kind.
 
@@ -296,6 +298,30 @@ and approval of final delivery bytes stay separate, and source attribute history
 `not-recorded` even when old original bytes exist. The version-history response includes visible
 `sourceReviews` without claiming that the current version was reviewed. The Assets source-history
 form requests a review of one selected instance file; the API supports bounded sets.
+
+<!--i:eti-calendar-->
+## Review a campaign slice
+
+A campaign edition (`#/campaigns` in the console, or `/api/v1/campaigns/:id/editions`) renders a
+grid of cells across channels, locales or slots. Instead of raising one approval per cell, a caller
+can request sign-off on a **slice** of cells selected by coordinate filters (for example one locale
+or one channel):
+
+```
+POST /api/v1/campaigns/:id/slices/approve
+POST /api/v1/campaigns/:id/approvals          # alias for the same action
+```
+
+- Lolly Work matches the selector against the edition's cells, hashes their resolved outputs and
+  editorial copy into `cellsDigest`, and raises an approval on the requested `chainId`.
+- Separation of duties and step rules apply unchanged. When the approval settles, the slice record
+  moves from `pending` to `approved` or `rejected`.
+- **Carry-forward across editions.** When a new edition reuses cells whose `cellsDigest` is
+  unchanged, an already-approved slice carries forward automatically; if any cell in the slice
+  changed, the slice becomes `stale` and waits for a fresh review before campaign delivery can release
+  those cells.
+- Scheduled campaign deliveries (`POST /api/v1/campaigns/:id/deliveries`) check both slice approval
+  state and each cell's `embargoUntil` and `expiresAt` windows before releasing staged bytes.
 
 <!--i:eti-watermark-->
 ## Watermarking preview output

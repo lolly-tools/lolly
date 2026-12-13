@@ -5,7 +5,7 @@
  * `%work{version}` and `%work{chart}` read docs/manifest.json's workImport, the Work release
  * the guides describe. `%download{<id>}` reads the `version` on a docs/site/downloads.json
  * tile, the same field the landing's "Get the app" rail reads. docs/build.ts expands both
- * for every locale and scripts/export-work-docs.ts expands them for the Work bundle.
+ * for every locale.
  *
  * Checked against the SOURCE, like tests/docs-downloads.test.ts: the built pages are
  * gitignored and only as fresh as the last local build.
@@ -48,13 +48,16 @@ test('a fact that is not a release version is refused', () => {
   assert.doesNotThrow(() => checkVersionFacts({ work: { version: '1.2.0-rc.1', chart: '0.4.0' }, downloads: {} }));
 });
 
-test('workImport names the newest Work release the docs carry notes for', () => {
+test('workImport is at least as new as the newest Work release notes page', () => {
   // A release-notes page for a newer Work version than workImport.version means the token
-  // (and the Lolly Work source link) still points at the previous release.
+  // (and the Lolly Work source link) still points at an older release.
   const released = registry.pages.map(p => /^work-release-(\d+)-(\d+)-(\d+)$/.exec(p.slug)).filter(m => m !== null)
     .map(m => m.slice(1, 4).map(Number)).sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]! || a[2]! - b[2]!);
   assert.ok(released.length, 'no work-release-x-y-z page found; the slug pattern has changed');
-  assert.equal(registry.workImport.version, released.at(-1)!.join('.'), 'workImport.version is behind the newest Work release notes');
+  const newestNotes = released.at(-1)!;
+  const current = registry.workImport.version.split('-')[0]!.split('.').map(Number);
+  const cmp = (current[0]! - newestNotes[0]!) || (current[1]! - newestNotes[1]!) || (current[2]! - newestNotes[2]!);
+  assert.ok(cmp >= 0, `workImport.version (${registry.workImport.version}) is behind the newest Work release notes (${newestNotes.join('.')})`);
   assert.match(registry.workImport.commit, /^[a-f0-9]{40}$/);
   assert.equal(facts.work.version, registry.workImport.version);
   assert.equal(facts.work.chart, registry.workImport.chart);

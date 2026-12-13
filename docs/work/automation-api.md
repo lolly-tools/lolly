@@ -55,13 +55,13 @@ or `--token`. The routes are in [service tokens](api.md#service-tokens).
 
 | Scope | What it opens |
 |---|---|
-| `render` | `POST /api/v1/render`, durable renders, render batches, `POST /api/v1/batch`, their jobs, tool schemas, `POST /api/v1/validate` and `POST /api/v1/intents/resolve` |
+| `render` | `POST /api/v1/render`, durable renders, render batches, campaigns and editions (`/api/v1/campaigns*`), `POST /api/v1/batch`, their jobs, tool schemas, `POST /api/v1/validate` and `POST /api/v1/intents/resolve` |
 | `documents` | compile, validate, inspect, measure, optimize, diff and package, their jobs and tool schemas |
 | `files` | uploads and file references |
-| `delivery` | listing destinations, sending this token's own finished job to one, and reading or retrying those deliveries |
+| `delivery` | listing destinations, sending this token's own finished job, render or campaign cells (`/api/v1/campaigns/:id/deliveries`) to one, and reading or retrying those deliveries |
 | `catalog.read` | catalog files, tool files, catalog fields and catalog search |
 | `audit.read` | the audit trail and its head |
-| `approvals.request` | opt-in: filing an export review on this token's own finished render, reading those requests and withdrawing them. Deciding stays with people ([requests from agents](partner-approvals.md#requests-from-partners-agents)) |
+| `approvals.request` | opt-in: filing an export review on this token's own finished render or requesting a campaign slice approval (`POST /api/v1/campaigns/:id/slices/approve`), reading those requests and withdrawing them. Deciding stays with people ([requests from agents](partner-approvals.md#requests-from-partners-agents)) |
 
 Every scoped token can read `GET /api/v1/discovery`, `GET /api/v1/discovery/me` and
 `GET /api/auth/session`. Any other route answers `403 TOKEN_SCOPE`. A new route stays closed
@@ -381,13 +381,14 @@ requirements.
   measurement limits. A passing check is not design approval.
 - **Production checks.** Durable render and batch requests accept
   `production: { contract, referenceBase64?, repair? }` for the engine's
-  `lolly/production-still-v1` profile. `lolly/production-motion-v1` is not accepted. The
+  `lolly/production-still-v1` and `lolly/production-motion-v1` (`mp4` and `webm` with a render
+  worker) profiles. The
   contract and repair choices are part of request identity and retries. A contract can protect a
   runtime input with `kind: "input"`, a declared input id in `location` and a canonical JSON
   SHA-256 in `expected`. Such a check needs observed runtime values, which file-only inspection
   cannot reconstruct. Failed required checks return no artifact and keep
   `PRODUCTION_VERIFICATION_FAILED` diagnostics on the render record. See
-  [production still checks](renders.md#production-still-checks-and-permitted-repairs).
+  [production still and motion checks](renders.md#production-still-and-motion-checks-and-permitted-repairs).
 - **Callbacks.** `callbackUrl` on a render or batch request sends one signed `POST` when the
   request finishes, through the same outbox as job callbacks. A batch calls back once. The URL is
   refused at submission unless this instance accepts that URL. See [be told when a render finishes](renders.md#be-told-when-a-render-finishes).
@@ -400,6 +401,46 @@ requirements.
   unfinished rows or retry a terminal batch while keeping its successful children. The
   [batch API](renders.md#batches-with-durable-rows) is separate from the `/api/v1/batch` job and
   ZIP contract.
+
+<!--i:eti-calendar-->
+## Campaigns and inbound triggers
+
+### Multi-edition campaigns and social calendars
+
+`/api/v1/campaigns` coordinates a matrix of durable renders across channels, locales or scheduled
+slots (up to 200 cells per edition), with console management at `/admin#/campaigns` and Lolly
+Batch calendar sync:
+
+- **Editions and cell reuse.** `POST /api/v1/campaigns/:id/editions` expands the campaign's matrix
+  or live [`dataSources`](configuration.md#datasources) binding (`sheets://` or `airtable://`),
+  computes a dependency hash per cell, reuses unchanged cells from the parent edition and queues new
+  durable renders only for cells whose inputs, bindings or tool changed. `GET /api/v1/campaigns/:id/diff`
+  compares any two editions.
+- **Social calendar, embargo and `.ics` feed.** Each cell carries schedule status, editorial copy,
+  `publishAt`, `timezone`, `embargoUntil`, `expiresAt`, `destinationId` and `assignee`
+  (`PATCH /api/v1/campaigns/:id/cells/:cellKey`, `POST /api/v1/campaigns/sync-calendar`,
+  `GET /api/v1/campaigns/calendar`). `POST /api/v1/campaigns/:id/calendar-token` mints a revocable
+  token for `GET /api/v1/campaigns/:id/calendar.ics`, so external calendar apps subscribe read-only.
+- **Slice approvals and scheduled delivery.** `POST /api/v1/campaigns/:id/slices/approve` raises an
+  approval for a coordinate slice ([review a campaign slice](approvals.md#review-a-campaign-slice)).
+  `POST /api/v1/campaigns/:id/deliveries` stages signed `lolly/release-packet-v1` Release Packets,
+  refuses embargoed or expired cells unless scheduled via `deliverNotBefore`, and records published
+  URLs on each cell.
+
+### HMAC inbound webhook triggers
+
+Admins can register inbound webhook endpoints (`POST /api/v1/triggers`) that let an external CMS,
+spreadsheet automation or Git hook trigger a `render`, `render-batch` or `campaign-edition` under a
+bound principal (`user:<id>` or `svc_<id>`) without handing out a bearer service token:
+
+- Creation returns the trigger secret once (sealed at rest with `LW_CREDENTIAL_SECRET`); rotate it
+  with `POST /api/v1/triggers/:id/rotate-secret` or delete the trigger with
+  `DELETE /api/v1/triggers/:id`.
+- Callers `POST /api/v1/triggers/:id` with `x-lolly-timestamp` (Unix seconds or milliseconds) and
+  `x-lolly-signature: v1=<hex-hmac-sha256>` over `<timestamp>.<rawBody>`.
+- Lolly Work rejects timestamps outside `replayWindowSec` (10 to 3,600 seconds, default 300) and
+  records every `(trigger_id, nonce)` in `inbound_trigger_replays` so a captured payload cannot be
+  replayed inside the window.
 
 <!--i:eti-sparkles-->
 ## Connect an agent over MCP

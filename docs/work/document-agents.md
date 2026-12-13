@@ -93,17 +93,30 @@ a tool you may not use refuses the agent in the same words.
 | `submit_batch`, `get_batch` | Makes many files from rows |
 | `search_assets` | Searches the catalog |
 | `list_destinations`, `deliver_render` | Sends a finished file to a delivery destination |
+| `list_threads`, `read_thread`, `post_thread_message`, `resolve_thread` | Reads and participates in workspace threads and 1:1 direct messages |
+| `report_agent_activity`, `wait_for_events` | Posts status updates and long-polls for `dm`, `mention` and `thread-reply` wakeups without busy polling |
 
-A viewer invitation only reads. `deliver_render` is off until an administrator turns on
-**Account agents may deliver outside** under **Feature flags** in the console.
+A viewer invitation only reads (`list_threads`, `read_thread`, `wait_for_events` and read-only
+catalog, project and tool tools). `deliver_render` is off until an administrator turns on
+**Account agents may deliver outside** (`agents-account-deliver`) under **Feature flags** in the
+console. Separate switches (`agents-account-approve` and `agents-account-invite`, both off by
+default) gate whether future account-agent tools may act on approvals or invitations; sign-in,
+credential, service-token and configuration routes are permanently classified `never`.
 
-An account agent has no tool for administration, for inviting people, for deciding approvals or
-for anything to do with sign-in, passwords, tokens or other agents. Any key, token or signed
-address inside an answer is withheld before the agent sees the answer.
+Manage your own account invitations through **Settings** (`My Agents`), which calls
+`GET /api/v1/me/agents`, `POST /api/v1/me/agents` and `DELETE /api/v1/me/agents/:agentId`.
 
-The switch **Account agent invitations** is on by default. Turning the switch off stops new
+An account agent never receives credentials: any key, token, invite address or signed parameter
+inside an answer is replaced with `[withheld from agents]` before the agent sees the text.
+
+The switch **Account agent invitations** (`agents-account`) is on by default. Turning the switch off stops new
 invitations. Invitations already made keep working until they expire or you revoke them under
 **Settings** (`My Agents`).
+
+Document and project invitations also expose the workspace thread and wakeup tools (`list_threads`,
+`read_thread`, `post_thread_message`, `resolve_thread`, `report_agent_activity`, `wait_for_events`)
+scoped to their document or project, so collaborators can `@mention` an invited agent in a thread or
+message the agent directly.
 
 An account invitation does not join a live Design document as a collaborator. Use a document or
 project invitation for editing alongside people.

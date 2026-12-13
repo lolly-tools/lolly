@@ -2,7 +2,7 @@
 import { posix } from 'node:path';
 import type { DocsPage, DocsRegistry } from './navigation.ts';
 
-/** Public links are independent of the console's retained relative paths. */
+/** Resolve relative Work guide links and GitHub Work guide URLs to public /info paths. */
 export function publicWorkMarkdown(markdown: string, page: DocsPage, registry: DocsRegistry): string {
   const byWorkPath = new Map(registry.pages.filter(p => p.work).map(p => [p.work!.path, p]));
   const resolveLink = (url: string, image: boolean): string => {
@@ -41,5 +41,5 @@ export function publicWorkMarkdown(markdown: string, page: DocsPage, registry: D
 
 export function workApplicability(page: DocsPage): string {
   if (!page.work) return '';
-  return `::: note Lolly Work\nConsole and API paths refer to your Lolly Work instance. Its console includes the guide for your release.\n:::\n\n`;
+  return `::: note Lolly Work\nConsole and API paths refer to your Lolly Work instance. Your Lolly instance host serves this documentation at \`/info/\`.\n:::\n\n`;
 }

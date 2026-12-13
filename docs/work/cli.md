@@ -39,12 +39,14 @@ lw login --email admin@example.test         # the dev provider (dev.enabled only
 |---|---|---|
 | See who you are, what is connected and whether the audit chain holds | `whoami`, `summary`, `fleet`, `instance`, `links`, `audit`, `preview` | [Reading](#reading) |
 | Host the signed instance pack | `instance pack`, `instance pack-rm` | [Hosting the instance pack](#hosting-the-instance-pack) |
-| Let people sign in | `invite add`, `invite ls`, `invite rm` | [Invitations](#invitations) |
+| Let people sign in | `invite` / `invites` (`add`, `ls`, `rm`) | [Invitations](#invitations) |
 | Give automation its own identity | `tokens` | [Service tokens](#service-tokens) |
 | Connect an agent with a service token | `mcp config` | [MCP settings](#mcp-settings) |
 | Choose the tool for a visual intent | `intent resolve` | [Visual intents](#visual-intents) |
 | Render and recover renders | `renders`, `render-batches` | [Recoverable renders](#recoverable-renders) |
 | See approval requests and get a reviewed file | `approvals`, `approvals artifact` | [Approval files](#approval-files) |
+| Publish or remove a hosted brand page | `brand-pages` (`publish`, `list`, `history`, `unpublish`) | [Brand pages](#brand-pages) |
+| Move off a hosted render API | `render-api` (`inventory`, `sample`, `check`, `compare`) | [Moving from a hosted render API](#moving-from-a-hosted-render-api) |
 | Send finished files to a destination | `destinations`, `deliveries` | [Organization delivery](#organization-delivery) |
 | Manage grants and policy as code | `grants`, `export`, `apply` | [Governance](#governance) |
 | Provision people from an identity provider | `scim token` | [SCIM provisioning tokens](#scim-provisioning-tokens) |
@@ -107,11 +109,11 @@ aliases between them, download exactly as the OSS builder produced them.
 ## Invitations
 
 ```bash
-lw invite add ana@example.com bo@example.com --group team --group brand   # admin or owner
-lw invite add cy@partner.example --expires 2026-11-01T00:00:00Z
-lw invite ls                 # open invitations: id, email, status, groups, expiry
-lw invite ls --all           # revoked ones too
-lw invite rm <id>            # revoke
+lw invites add ana@example.com bo@example.com --group team --group brand   # `lw invite` is an alias
+lw invites add cy@partner.example --expires 2026-11-01T00:00:00Z
+lw invites                    # open invitations (`ls` or `list` is optional): id, email, status, groups, expiry
+lw invites ls --all           # revoked ones too
+lw invites rm <id>            # revoke (`revoke` is an alias)
 ```
 
 `add` prints each address as one of:

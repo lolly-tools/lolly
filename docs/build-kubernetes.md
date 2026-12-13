@@ -27,8 +27,8 @@ From Lolly 1.1.1, every release publishes signed, attested `linux/amd64` images 
 | `lolly-ca` | The Content Credentials identity service |
 | `lolly-penpot` | The Penpot pass-through |
 
-::: note No 1.2.0 browser MCP image
-Lolly 1.2.0 published no `lolly-mcp-browser` image, so `lolly-mcp-browser:1.1.3` stays current until the next release ships one again. The other four images are at 1.2.0.
+::: note Check `images.json` for your release
+The chart's current `appVersion` is `1.2.6`. Each release's `images.json` lists the qualified image digests published for that tag: service images (`lolly-mcp`, `lolly-mcp-browser`, `lolly-ca`, `lolly-penpot`) qualify independently of `lolly-web`, so always take the exact digest recorded in `images.json` for each component you turn on.
 :::
 
 They include the profile lolly.tools ships: [Lolly Demo](/info/lolly-demo.html) (`lolly-demo`) from 1.1.2, and the neutral `lolly-start` in 1.1.1. Each release lists every image's digest in its `images.json`. The [published images guide](https://github.com/lolly-tools/lolly/blob/main/deploy/docker/README.md#published-images) shows how to verify them with cosign, mirror them and pin a digest.

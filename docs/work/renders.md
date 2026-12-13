@@ -164,16 +164,26 @@ after a grant is removed. These routes also share `rateLimit.automation`. The ol
 
 ### Fill the rows from a data source
 
-Send `bind` in place of `rows` to read the rows from a governed JSON or CSV source, with the same
-source, `query` and `as` rules as [`/api/v1/batch`](automation-api.md#make-many-files-at-once):
+Send `bind` in place of `rows` to read rows from a governed JSON, CSV or `.xlsx` catalog asset, or
+from a configured [`dataSources`](configuration.md#datasources) entry (`google-sheets` or
+`airtable`), with the same `query`, `sheet` and `as` rules as
+[`/api/v1/batch`](automation-api.md#make-many-files-at-once):
 
 ```json
 {
   "toolId": "qr-code",
   "format": "svg",
-  "bind": { "source": "cms://products/current.csv", "keyField": "sku" }
+  "bind": { "source": "sheets://launch-sheet/Regional!A1:F50", "keyField": "sku" }
 }
 ```
+
+Supported `bind.source` schemes:
+
+- `cms://<provider-id>/<remote-id>` or `catalog://...` for JSON, CSV or `.xlsx` files (pass
+  `bind.sheet` by tab name or zero-based index for `.xlsx`);
+- `sheets://<data-source-id>/<range>` for a `google-sheets` entry in `dataSources`;
+- `airtable://<data-source-id>/<table>` for an `airtable` entry in `dataSources`, filtered to
+  callers whose groups match `dataSources[].groups`.
 
 `keyField` is the column that has each row's key, and that column is not passed to the tool as an
 input. Without one the rows are named `row-1`, `row-2` and so on, in source order. A source that
@@ -279,6 +289,7 @@ detector version.
 |---|---|---|
 | SVG | XML root and namespace; explicit absolute viewport dimensions, with CSS units converted at 96 px/in | 2 MiB; DTDs unsupported; no rendering, linked-resource or visibility check; percentages and viewBox-only dimensions stay unknown |
 | PNG, JPEG | Recognised container and a complete pixel decode; pixel dimensions | 32 MiB and 16 million pixels; one frame; decoding limited to 10 seconds |
+| MP4, WebM | ISO BMFF (`mp4`) or EBML (`webm`) container inspection and video track pixel dimensions; signed with video C2PA Content Credentials (`c2pa.hash.bmff.v2` for MP4, Matroska attachment for WebM) when the instance signer is configured | Requires the Chromium render worker; `output-v1` inspects container headers without decoding the video bitstream |
 | PDF | Container signature | No independent PDF decoder in Lolly Work; readability and dimensions stay undetermined |
 
 A required check must return `pass`. Missing, failed and undetermined checks stop a verified
@@ -435,22 +446,28 @@ audited as `render.output.expire`. A delivery that points at a render keeps its 
 delivery exists. A batch retry renders an expired row again rather than reusing it, and an archive
 lists that row as `OUTPUT_EXPIRED`.
 
-**Not built yet.** Dependency snapshots, campaign reconciliation, a general event feed with
-subscriptions and collection-wide approval and promotion. Callbacks announce the end of the job that
-asked for one, and no other event. A successful render alone publishes nothing to a destination, so
-[send the output](delivery.md#delivering-an-automation-output) when it is ready to leave.
+**Campaigns and triggers.** For multi-edition grids across channels or locales, slice approvals,
+`.ics` calendar feeds and HMAC inbound webhook triggers, use `/api/v1/campaigns*` and
+`/api/v1/triggers*` ([campaigns and inbound triggers](automation-api.md#campaigns-and-inbound-triggers)).
+**Not built yet:** complete font-and-worker dependency snapshots and a general event subscription
+feed. Callbacks announce the end of the job that asked for one, and no other event. A successful
+render alone publishes nothing to a destination, so
+[send the output](delivery.md#delivering-an-automation-output) when the file is ready to leave.
 
+<a id="production-still-checks-and-permitted-repairs"></a>
 <!--i:eti-hammer-->
-## Production still checks and permitted repairs
+## Production still and motion checks and permitted repairs
 
 A durable request can include `production` beside `verification`. `output-v1` keeps its contract,
-and the additional `lolly/production-still-v1` engine profile checks explicit requirements on the
-final file. It can also try a bounded set of input alternatives you permit, to repair a failed
-check.
+and the `lolly/production-still-v1` and `lolly/production-motion-v1` engine profiles check explicit
+requirements on the final still or video (`mp4`/`webm`) file. A still request can also try a
+bounded set of input alternatives you permit, to repair a failed check.
 
-The engine also offers `lolly/production-motion-v1` to Lolly's CLI and MCP. Lolly Work's governed
-renderer accepts only the still profile and refuses a motion contract when it parses the request,
-so updating the engine pin does not add video rendering to Lolly Work.
+Server motion renders (`mp4` and `webm`) run through the Chromium render worker, sign video Content
+Credentials through the engine's BMFF and WebM C2PA embedders when `render.c2pa` is configured, and
+validate container facts (dimensions, duration, track presence, plus optional `ffprobe`/`ffmpeg`
+decoded frame checks when those binaries are available on the host) under
+`lolly/production-motion-v1`.
 
 ::: details An example request with a contract and a repair plan
 ```json

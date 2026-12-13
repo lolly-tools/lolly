@@ -6,7 +6,7 @@
 [Lolly Work for YunoHost](https://github.com/lolly-tools/lolly-work_ynh).**
 That is the recommended choice for most self-hosters: it includes this web app,
 the Work server, PostgreSQL and sign-in with your host's accounts. Follow the
-[Work installation guide](https://lolly.work/admin#/docs/install) and its
+[Work installation guide](https://lolly.tools/info/operate/install-work.html) and its
 [release qualification notes](https://github.com/lolly-tools/lolly-work/releases).
 
 This `lolly_ynh` package is the **static app only**. It has no Work service,

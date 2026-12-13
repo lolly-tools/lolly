@@ -43,7 +43,7 @@ identity. Hover the imprint in a shot's corner to read what its file claims, the
 | | Lolly (open source, MPL-2.0) | Lolly Work (open source, MPL-2.0) |
 |---|---|---|
 | What | Engine, tool catalog, shells (web, desktop, mobile, CLI, TUI, extension) | Server, admin console, render worker |
-| Docs | `/info/` on any Lolly deployment | the Lolly Work guides, also in the console at `/admin#/docs` |
+| Docs | `/info/` on lolly.tools and on any deployment serving the Lolly web build | published in the same `/info/` documentation set |
 | Runs | On the person's device | On your infrastructure |
 
 Lolly Work consumes the open-source engine pinned and unmodified (`vendor/@lolly/engine`,
@@ -58,6 +58,7 @@ behaves exactly as it does on its own.
 | Surface | Path | Who |
 |---|---|---|
 | Lolly web shell | `/` (when `instance.shellDir` is set) | members, and guests on a link |
+| Signed documentation | `/info/*` (when `instance.shellDir` is set) | anyone, unauthenticated |
 | Admin console | `/admin` | signed-in members; each view needs its own action |
 | Governed catalog | `/catalog/*`, `/api/v1/catalog/*` | per access mode and exposure policy |
 | Server renders | `/render/:spec` | holders of `export.server` |

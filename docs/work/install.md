@@ -114,8 +114,7 @@ history behind the console charts. At startup it prints one passwordless sign-in
 link per person. Open a printed link:
 
 - **Admin console** at `/admin`: use the admin person's link.
-- **This documentation** at `/admin#/docs`.
-- **The Lolly web app** at `/`, only when a built copy is present (next step).
+- **The Lolly web app** at `/` and **the signed documentation** at `/info/`, once a built copy of Lolly is present (next step; always online at `https://lolly.tools/info`).
 
 The web app, with its sign-in gate, locked tool inputs and locked profile, comes
 from the open-source Lolly repository, which Lolly Work never builds. To add the web app, clone
