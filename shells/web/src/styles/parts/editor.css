@@ -1312,6 +1312,9 @@ html[data-a11y-motion="reduce"] .fc-toolbar .fc-btn { transition: none; }
 .fc-ctxbar:has(.color-popover:not([hidden])),
 .fc-fmtbar:has(.color-popover:not([hidden])),
 .fc-panel:has(.color-popover:not([hidden])) { z-index: 30; }
+/* The docked rail's palette extends past the Navigator and over its scrolling list. */
+.fc-nav--column:has(.fc-nav-rail-slot .color-popover:not([hidden])) { overflow: visible; }
+.fc-nav-rail-slot:has(.color-popover:not([hidden])) { z-index: 1; }
 /* …but raising the BAR only settles it against its own siblings. The bar lives inside
    `.fc-overlay` (z-index 12) while a panel is a direct child of the stage at 24, so the
    two sit in different stacking contexts and the panel wins no matter how high the bar
