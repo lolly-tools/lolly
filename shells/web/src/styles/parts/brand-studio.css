@@ -2653,52 +2653,22 @@ html[data-a11y-motion="reduce"] .be-ramp-curve { transition: none; }
   pointer-events: none;
 }
 
-/* Swatch chrome only in Select mode (plan 346 change 8, the phone's plan 336
-   rule applied to every width). At rest a swatch is its colour, its name and
-   its hex: the checkbox and the drag handle used to double each colour's weight
-   and made the palette read as controls. Select (any selection: the group's
-   Select, a marquee, a modifier click or a long press) brings both back, the
-   handle still a full 44px target. Keyboard focus on a tile brings its handle
-   too, so Space, the arrows and Space still reorder without a pointer. */
-.be-pal-check, .be-pal-reorder { display: none; }
+/* The whole swatch lifts. Its name is also a keyboard reorder control. */
+.be-pal-check { display: none; }
 [data-pal-selecting] .be-pal-check { display: grid; }
-[data-pal-selecting] .be-pal-reorder { display: grid; }
-/* At rest that focus handle is an overlay inside the tile's own box, at its
-   leading top corner (the checkbox takes the other corner in Select mode, the
-   role label the bottom), so showing it never changes a row's height. An auto
-   grid area makes the card, not the hex row's cell, its containing block.
-   `data-kbd-focus` (palette-reorder.ts) holds it on screen while Tab moves
-   focus from the tile to the handle, when for an instant nothing is focused. */
-.be-pal-card:has(:focus-visible) .be-pal-reorder,
-.be-pal-card[data-kbd-focus] .be-pal-reorder {
-  display: grid; position: absolute; grid-area: auto;
-  inset-block-start: .15rem; inset-inline-start: .15rem;
-  box-shadow: var(--ui-elevation-control);
+button.be-pal-name {
+  appearance: none; padding: 0; border: 0; background: transparent; color: inherit;
+  text-align: inherit; font-family: inherit; cursor: grab;
 }
-/* In Select mode the handle sits in the card's flow, focused or not. */
-[data-pal-selecting] .be-pal-card:has(:focus-visible) .be-pal-reorder,
-[data-pal-selecting] .be-pal-card[data-kbd-focus] .be-pal-reorder {
-  position: static; grid-column: 2; grid-row: 3; box-shadow: none;
+.be-pal-name:focus-visible, .be-pal-card.is-reorder-target {
+  outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px;
 }
-
-/* The same drag gesture as input ordering, with a separate tablet-sized handle. */
-.be-pal-reorder { grid-column: 2; grid-row: 3; justify-self: end; min-width: max(44px, var(--ui-size-target)); min-height: max(44px, var(--ui-size-target)); padding: var(--sp-3); border: 0; border-radius: var(--ui-radius-control); background: var(--ui-color-surface-muted); color: var(--ui-color-text-muted); place-items: center; cursor: grab; touch-action: none; }
-.be-pal-reorder:hover, .be-pal-reorder[aria-pressed="true"] { background: var(--ui-color-selection-surface); color: var(--ui-color-text-default); }
-.be-pal-reorder[aria-pressed="true"] { cursor: grabbing; }
-.be-pal-reorder:focus-visible, .be-pal-card.is-reorder-target { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 3px; border-radius: var(--ui-radius-control); }
-/* Phones (plan 336; Andy's decision 6, applied to the phone first): four tiles a
-   row. The drag handle shows in Select mode instead of adding a 44px row under
-   every colour, so 41 colours are about four screens of thumb rather than eight,
-   and keyboard focus at rest shows it inside the tile (above). The keyboard path
-   (Space, arrows, Space) is unchanged. */
 @media (max-width: 640px) {
   .be-pal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem .5rem; }
   .be-pal-card .be-swatch { aspect-ratio: 1; }
   .be-pal-name { font-size: var(--fs-2xs); }
   .be-pal-hex { grid-column: 1 / -1; font-size: var(--fs-2xs); overflow: hidden; text-overflow: ellipsis; }
-  [data-pal-selecting] .be-pal-reorder,
-  [data-pal-selecting] .be-pal-card:has(:focus-visible) .be-pal-reorder,
-  [data-pal-selecting] .be-pal-card[data-kbd-focus] .be-pal-reorder { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; }
+
 }
 
 .be-pal-group-head { position: relative; min-height: 44px; }
