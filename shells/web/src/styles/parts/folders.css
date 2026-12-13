@@ -26,7 +26,7 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.projects .folder-tile.is-touch-held { scale: 1.025; }
+.projects .folder-tile.is-touch-held { scale: 0.97; }
 @media (prefers-reduced-motion: reduce) {
   .projects .folder-tile.is-touch-held { scale: none; }
 }

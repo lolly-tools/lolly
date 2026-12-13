@@ -9,6 +9,7 @@ export function wireBrowseTouchDrag(root: HTMLElement, selector: string, signal?
   let transfer: DataTransfer | null = null;
   let over: Element | null = null;
   let suppressClick = false;
+  let moved = false;
   let edgeFrame = 0;
   let position: Touch | null = null;
   function pointAt(touch: Touch) {
@@ -46,6 +47,7 @@ export function wireBrowseTouchDrag(root: HTMLElement, selector: string, signal?
     cancelAnimationFrame(edgeFrame);
     edgeFrame = 0;
     position = null;
+    moved = false;
     held?.classList.remove('is-touch-held');
     held = null;
     over = null;
@@ -70,7 +72,15 @@ export function wireBrowseTouchDrag(root: HTMLElement, selector: string, signal?
     const touch = event.touches[0]!;
     originX = touch.clientX;
     originY = touch.clientY;
-    timer = setTimeout(() => held?.classList.add('is-touch-held'), 250);
+    position = touch;
+    moved = false;
+    timer = setTimeout(() => {
+      if (!held || !position) return;
+      held.classList.add('is-touch-held');
+      transfer = new DataTransfer();
+      if (fire(held, 'dragstart', position)) { reset(); return; }
+      suppressClick = true;
+    }, 250);
   }, { passive: true, signal });
   root.addEventListener('touchmove', event => {
     if (!held) return;
@@ -78,28 +88,30 @@ export function wireBrowseTouchDrag(root: HTMLElement, selector: string, signal?
     if (event.touches.length !== 1) { finish(touch, false); return; }
     const travel = Math.hypot(touch.clientX - originX, touch.clientY - originY);
     if (!held.classList.contains('is-touch-held')) {
+      position = touch;
       if (travel > 12) reset();
       return;
     }
     if (!event.cancelable) { finish(touch, false); return; }
     event.preventDefault();
     if (!transfer) {
-      if (travel < 4) return;
       transfer = new DataTransfer();
       if (fire(held, 'dragstart', touch)) { reset(); return; }
       suppressClick = true;
     }
+    if (travel >= 4) moved = true;
     position = touch;
     pointAt(touch);
     if (!edgeFrame) edgeFrame = requestAnimationFrame(scrollEdge);
   }, { passive: false, signal });
   root.addEventListener('touchend', event => {
     if (!held) return;
+    const shouldDrop = moved;
     if (held.classList.contains('is-touch-held')) {
       suppressClick = true;
       if (event.cancelable) event.preventDefault();
     }
-    finish(event.changedTouches[0]!, true);
+    finish(event.changedTouches[0]!, shouldDrop);
   }, { signal });
   root.addEventListener('touchcancel', event => finish(event.changedTouches[0]!, false), { signal });
   root.addEventListener('dragstart', event => {
