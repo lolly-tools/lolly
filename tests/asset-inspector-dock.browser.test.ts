@@ -167,7 +167,7 @@ test('a narrow browse pane keeps its selected asset and the adjacent inspector u
     const title = dialog.locator('.cat-inspector-head');
     await title.waitFor();
     assert.equal(await dialog.locator('.cat-inspector-grip').isVisible(), false);
-    assert.equal(await title.evaluate(el => el.inert), false);
+    assert.equal(await title.evaluate(el => el instanceof HTMLElement && el.inert), false);
     const preview = (await dialog.locator('.cat-details-preview').boundingBox())!;
     await page.waitForFunction(() => {
       const preview = document.querySelector('.cat-details-preview')!.getBoundingClientRect();
