@@ -133,7 +133,7 @@ export function ocrOfflineFiles(): string[] {
  * a cancel lands between files at the latest.
  */
 async function prefetchList(
-  fetcher: (file: string, cacheOnly?: boolean, onProgress?: (p: FetchProgress) => void) => Promise<ArrayBuffer | null>,
+  fetcher: (file: string, cacheOnly?: boolean, onProgress?: (p: FetchProgress) => void, requireStored?: boolean) => Promise<ArrayBuffer | null>,
   files: string[],
   required: ReadonlySet<string>,
   opts: { signal?: AbortSignal; onProgress?: OnProgress },
@@ -156,7 +156,13 @@ async function prefetchList(
   };
   for (const file of files) {
     signal?.throwIfAborted();
-    const bytes = await fetcher(file, false, onFile).catch(() => null);
+    let bytes: ArrayBuffer | null = null;
+    try {
+      bytes = await fetcher(file, false, onFile, true);
+    } catch (cause) {
+      signal?.throwIfAborted();
+      if (required.has(file)) throw new Error(`${file}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    }
     settle(bytes, file);
   }
   signal?.throwIfAborted();

@@ -39,7 +39,6 @@ import { mountModal, type ModalHandle } from './modal.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import { viewingAs } from '../org/view-as.ts';
 import { beginOfflineRun } from '../lib/offline-run.ts';
-import type { DownloadProgress } from '../lib/offline-manager.ts';
 import { downloadModelPart, modelPartsInfo, modelPrecache, type ModelPartInfo } from '../lib/model-parts.ts';
 import { fmtBytes } from '../lib/format.ts';
 
@@ -77,8 +76,8 @@ export async function maybeShowModelsWelcome(): Promise<void> {
   if (shown || seen()) return;
   if (viewingAs()) return;                                              // a view downloads nothing
   const parts = await welcomeParts();
-  if (parts.some(p => p.ready === true)) { markSeen(); return; }       // already have them
-  const offered = parts.filter(p => p.available && p.allowed);
+  const offered = parts.filter(p => p.available && p.allowed && p.ready !== true);
+  if (parts.length && parts.every(p => p.ready === true)) { markSeen(); return; }
   if (!offered.length) return;                                         // nothing this host can serve: ask again next launch
   shown = true;
   await showModelsWelcome(offered);
@@ -107,6 +106,7 @@ function renderContent(sizeLabel: string | null, offered: readonly ModelPartInfo
     <span class="mw-icon">${icon('download', { size: 30 })}</span>
     <h2 class="mw-title">${t('Unlock the on-device AI tools')}</h2>
     <p class="mw-sub">${escape(welcomeSentence(offered))}</p>
+    <p class="mw-error" role="alert" hidden></p>
     <div class="mw-actions">
       <button type="button" class="btn btn--primary mw-download" data-act="download">
         ${icon('download', { size: 18 })} ${t('Download AI models')}${sizeLabel ? ` <span class="mw-size">· ${escape(sizeLabel)}</span>` : ''}
@@ -144,6 +144,9 @@ function wire(modal: ModalHandle<void>, offered: readonly ModelPartInfo[]): void
   const fill = el.querySelector<HTMLElement>('.job-bar-fill')!;
   const partEl = el.querySelector<HTMLElement>('.mw-progress-part')!;
   const pctEl = el.querySelector<HTMLElement>('.mw-progress-pct')!;
+  const errorEl = el.querySelector<HTMLElement>('.mw-error')!;
+  const download = el.querySelector<HTMLButtonElement>('.mw-download')!;
+  let completed = 0;
   const doneEl = el.querySelector<HTMLElement>('[data-done]')!;
 
   el.addEventListener('click', (e) => {
@@ -154,6 +157,7 @@ function wire(modal: ModalHandle<void>, offered: readonly ModelPartInfo[]): void
 
   async function startDownload(): Promise<void> {
     markSeen();
+    errorEl.hidden = true;
     actions.hidden = true;
     progress.hidden = false;
 
@@ -161,13 +165,13 @@ function wire(modal: ModalHandle<void>, offered: readonly ModelPartInfo[]): void
     if (!run) { modal.close(); return; } // a run is already live (e.g. from Profile)
 
     const precache = await modelPrecache().catch(() => null);
-    const parts: { label: string; fn: (o: { signal: AbortSignal; onProgress: (p: DownloadProgress) => void }) => Promise<unknown> }[] =
-      offered.map(p => ({ label: p.label, fn: (o) => downloadModelPart(p.id, precache, o) }));
 
     try {
-      for (const p of parts) {
+      for (const p of offered.slice(completed)) {
+        fill.style.width = '0%';
+        pctEl.textContent = '';
         partEl.textContent = p.label;
-        await p.fn({
+        await downloadModelPart(p.id, precache, {
           signal: run.signal,
           onProgress: (pr) => {
             const frac = pr.total ? Math.min(1, pr.loaded / pr.total) : 0;
@@ -176,6 +180,7 @@ function wire(modal: ModalHandle<void>, offered: readonly ModelPartInfo[]): void
             run.report({ label: p.label, loaded: pr.loaded, total: pr.total, unit: 'bytes' });
           },
         });
+        completed++;
       }
       run.end();
       fill.style.width = '100%';
@@ -186,10 +191,13 @@ function wire(modal: ModalHandle<void>, offered: readonly ModelPartInfo[]): void
     } catch (err) {
       run.end(String(err));
       if (run.cancelled) { modal.close(); return; } // user cancelled via the toast
-      // Let them retry: restore the button, surface the failure in the label.
       progress.hidden = true;
       actions.hidden = false;
-      partEl.textContent = '';
+      errorEl.textContent = tRaw('{name} could not be saved for offline use.', { name: partEl.textContent ?? '' })
+        + ' ' + (err instanceof Error ? err.message : String(err));
+      errorEl.hidden = false;
+      download.textContent = t('Try again');
+      if (el.isConnected) download.focus({ preventScroll: true });
     }
   }
 }
