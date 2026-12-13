@@ -2,6 +2,7 @@
 /** Immutable byte snapshots beside the stable user asset id. No silent eviction. */
 import type { VersionedUserAsset, UserAssetVersion } from './asset-history-types.ts';
 export type { VersionedUserAsset, UserAssetVersion } from './asset-history-types.ts';
+import { restoreAssetRecord, storeAssetRecord } from './user-asset-storage.ts';
 import { designMaterialOf } from '../../../../engine/src/design-system.ts';
 import { FROZEN_PREFIX } from './version-assets.ts';
 import { collectAssetRefs } from './asset-ref-collector.ts';
@@ -29,7 +30,11 @@ export const ASSET_HISTORY_LIMIT = 512 * 1024 * 1024;
 
 /** Includes snapshots whose current asset was deleted. They remain recoverable. */
 export async function allUserAssetVersions(db: HistoryDb): Promise<UserAssetVersion[]> {
-  return available(db) ? db.getAll('user-asset-versions') : [];
+  return available(db) ? (await db.getAll('user-asset-versions')).map(restoreSnapshot) : [];
+}
+
+function restoreSnapshot(snapshot: UserAssetVersion): UserAssetVersion {
+  return { ...snapshot, record: restoreAssetRecord(snapshot.record) };
 }
 
 export async function validateUserAssetVersion(snapshot: UserAssetVersion): Promise<void> {
@@ -55,7 +60,8 @@ export async function importUserAssetVersion(db: HistoryDb, snapshot: UserAssetV
   const saved = await db.get('user-asset-versions', [snapshot.assetId, snapshot.version]) as UserAssetVersion | undefined;
   // A repeat import must not report recovery success for an unreadable existing
   // copy. Hash outside the IDB transaction so it cannot auto-commit mid-check.
-  if (saved) await validateUserAssetVersion(saved);
+  if (saved) await validateUserAssetVersion(restoreSnapshot(saved));
+  const storedRecord = await storeAssetRecord(db, snapshot.record);
   const tx = db.transaction(['user-assets', 'user-asset-versions'], 'readwrite');
   const history = tx.objectStore('user-asset-versions');
   const existing = await history.get([snapshot.assetId, snapshot.version]) as UserAssetVersion | undefined;
@@ -67,7 +73,7 @@ export async function importUserAssetVersion(db: HistoryDb, snapshot: UserAssetV
   }
   const all = await history.getAll() as UserAssetVersion[];
   if (all.filter(v => v.assetId === snapshot.assetId).length >= 20 || all.reduce((n, v) => n + v.bytes + (v.record.credential?.byteLength ?? 0), 0) + snapshot.bytes + (snapshot.record.credential?.byteLength ?? 0) > ASSET_HISTORY_LIMIT) { await tx.done; throw new Error('Saved asset version storage is full. Keep the backup and remove older versions before retrying.'); }
-  await history.add(snapshot); await tx.done;
+  await history.add({ ...snapshot, record: storedRecord }); await tx.done;
 }
 
 /**
@@ -83,12 +89,14 @@ export async function writeVersionedUserAsset(db: HistoryDb, incoming: Versioned
   // null is insert-only, used by explicit result reuse. Fail closed on legacy
   // adapters rather than weakening its cross-tab no-overwrite guarantee.
   if (expectedVersion === null && !available(db)) throw new Error('This shell cannot guarantee an insert-only asset write.');
-  if (!available(db) || incoming.id.startsWith(FROZEN_PREFIX)) { await db.put('user-assets', incoming); return; }
-  const previous = await db.get('user-assets', incoming.id) as VersionedUserAsset | undefined;
+  if (!available(db) || incoming.id.startsWith(FROZEN_PREFIX)) { await db.put('user-assets', await storeAssetRecord(db, incoming)); return; }
+  const previousStored = await db.get('user-assets', incoming.id) as VersionedUserAsset | undefined;
+  const previous = restoreAssetRecord(previousStored);
   if (expectedVersion === null ? Boolean(previous) : expectedVersion !== undefined && previous?.version !== expectedVersion) throw new Error('This asset changed elsewhere. Reload it before replacing bytes.');
   // Bound the hashing/snapshot path. Existing large assets are not deleted or truncated.
   if (Math.max(previous?.blob?.size ?? 0, incoming.blob?.size ?? 0) > 256 * 1024 * 1024) throw new Error('This asset is too large for local version history. Save a separate copy instead.');
   const digest = previous?.blob ? await sha256Bytes(new Uint8Array(await previous.blob.arrayBuffer())) : undefined;
+  const stored = await storeAssetRecord(db, incoming);
   const incomingDigest = incoming.blob ? await sha256Bytes(new Uint8Array(await incoming.blob.arrayBuffer())) : undefined;
   const tx = db.transaction(['user-assets', 'user-asset-versions'], 'readwrite');
   const live = await tx.objectStore('user-assets').get(incoming.id) as VersionedUserAsset | undefined;
@@ -101,7 +109,7 @@ export async function writeVersionedUserAsset(db: HistoryDb, incoming: Versioned
     const pinned = await history.get([incoming.id, incoming.version]) as UserAssetVersion | undefined;
     const sameVersion = incoming.version === previous?.version;
     if (sameVersion && digest === incomingDigest) {
-      await tx.objectStore('user-assets').put({ ...incoming, checksum: incomingDigest }); await tx.done; return;
+      await tx.objectStore('user-assets').put({ ...stored, checksum: incomingDigest }); await tx.done; return;
     }
     const collides = Boolean(pinned && pinned.sha256 !== incomingDigest) || sameVersion && digest !== incomingDigest;
     if (collides) {
@@ -120,24 +128,26 @@ export async function writeVersionedUserAsset(db: HistoryDb, incoming: Versioned
     if (!await history.get([incoming.id, version])) {
       const all = await history.getAll() as UserAssetVersion[];
       if (all.filter(v => v.assetId === incoming.id).length >= 20 || all.reduce((n, v) => n + v.bytes + (v.record.credential?.byteLength ?? 0), 0) + previous.blob.size + (previous.credential?.byteLength ?? 0) > ASSET_HISTORY_LIMIT) { await tx.done; throw new Error('Saved asset versions are full. Download and remove an older version, or save this as a separate asset.'); }
-      await history.add({ assetId: incoming.id, version, savedAt: Date.now(), sha256: digest, bytes: previous.blob.size, record: { ...previous, version } } satisfies UserAssetVersion);
+      await history.add({ assetId: incoming.id, version, savedAt: Date.now(), sha256: digest, bytes: previous.blob.size, record: { ...previousStored!, version } } satisfies UserAssetVersion);
     }
   }
-  await tx.objectStore('user-assets').put({ ...incoming, checksum: incomingDigest, version: incoming.version && !mintVersion && incoming.version !== previous?.version ? incoming.version : crypto.randomUUID() });
+  await tx.objectStore('user-assets').put({ ...stored, checksum: incomingDigest, version: incoming.version && !mintVersion && incoming.version !== previous?.version ? incoming.version : crypto.randomUUID() });
   await tx.done;
 }
 export async function listUserAssetVersions(db: HistoryDb, id: string): Promise<UserAssetVersion[]> {
   if (!available(db)) return [];
-  return (await db.getAll('user-asset-versions', IDBKeyRange.bound([id, ''], [id, '\uffff'])) as UserAssetVersion[]).sort((a, b) => b.savedAt - a.savedAt);
+  return (await db.getAll('user-asset-versions', IDBKeyRange.bound([id, ''], [id, '\uffff'])) as UserAssetVersion[]).map(restoreSnapshot).sort((a, b) => b.savedAt - a.savedAt);
 }
 export async function readUserAssetVersion(db: HistoryDb, id: string, version?: string): Promise<VersionedUserAsset | null> {
-  const current = await db.get('user-assets', id) as VersionedUserAsset | undefined;
+  const current = restoreAssetRecord(await db.get('user-assets', id)) as VersionedUserAsset | undefined;
   if (!version || current?.version === version) return current ?? null;
   if (!available(db)) return null;
   const snapshot = await db.get('user-asset-versions', [id, version]) as UserAssetVersion | undefined;
-  if (!snapshot?.record.blob) return null;
-  if (await sha256Bytes(new Uint8Array(await snapshot.record.blob.arrayBuffer())) !== snapshot.sha256) throw new Error('Saved asset version integrity check failed.');
-  return snapshot.record;
+  if (!snapshot) return null;
+  const record = restoreAssetRecord(snapshot.record);
+  if (!record?.blob) return null;
+  if (await sha256Bytes(new Uint8Array(await record.blob.arrayBuffer())) !== snapshot.sha256) throw new Error('Saved asset version integrity check failed.');
+  return record;
 }
 export async function removeUserAssetVersions(db: HistoryDb, id: string, version?: string): Promise<void> {
   if (!available(db)) return;

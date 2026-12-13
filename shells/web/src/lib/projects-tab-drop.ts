@@ -285,7 +285,9 @@ export function wireAssetTabDrop(choose: (ids: string[]) => void, signal: AbortS
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
     lightTab(tab);
-    holdTimer ??= setTimeout(spring, TAB_HOLD_MS);
+    // The browser can keep a system drag alive across navigation. A touch carry
+    // belongs to its mounted view, so keep the chooser available until release.
+    if (event.isTrusted) holdTimer ??= setTimeout(spring, TAB_HOLD_MS);
   }, { capture: true, signal });
   document.addEventListener('drop', (event) => {
     if (!tabAt(event)) return;

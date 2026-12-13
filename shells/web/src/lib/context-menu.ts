@@ -145,7 +145,7 @@ export interface TileContextMenuHandle {
   /** Open the single-tile menu at a point. `anchor` (a kebab button) receives the
    *  focus restore + aria-expanded upkeep; pointer opens leave it null. */
   openAt(x: number, y: number, target: ContextMenuTarget, anchor?: HTMLElement | null): void;
-  openBulkAt(x: number, y: number): void;
+  openBulkAt(x: number, y: number, anchor?: HTMLElement | null): void;
   openBackgroundAt(x: number, y: number): void;
   close(): void;
   isOpen(): boolean;
@@ -323,8 +323,8 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
     openKind({ kind: 'single', target }, x, y, anchor);
   }
 
-  function openBulkAt(x: number, y: number): void {
-    openKind({ kind: 'bulk' }, x, y, null);
+  function openBulkAt(x: number, y: number, anchor: HTMLElement | null = null): void {
+    openKind({ kind: 'bulk' }, x, y, anchor);
   }
 
   /** Open at a point, routing to the bulk menu when the tile is in the selection. */
@@ -363,7 +363,14 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
     }
     // An Android long-press already opened the menu via the hold below and the OS
     // follows up with a contextmenu - swallow it instead of flickering a re-open.
-    if (holdFired) { e.preventDefault(); return; }
+    if ((kindOf === 'touch' || kindOf === 'pen' || (!kindOf && lastPointer === 'touch')) && hasDragMenuButton(tile)) {
+      e.preventDefault();
+      return;
+    }
+    if (holdFired || (holdTile === tile && defersMenu(tile) && (kindOf === 'touch' || kindOf === 'pen' || !kindOf))) {
+      e.preventDefault();
+      return;
+    }
     const ref = opts.refOf(tile);
     if (ref == null) return;   // declined → the native menu shows
     e.preventDefault();
@@ -376,36 +383,48 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
   let holdTile: HTMLElement | null = null;
   let holdFired = false;
 
+  // A stationary hold still has a menu. Give a draggable card until release
+  // to start moving, so a menu cannot take the finger away from the drag.
+  const hasDragMenuButton = (tile: HTMLElement): boolean => !!tile.querySelector('[data-gallery-menu]') || (tile.draggable && !!tile.querySelector('.tile-menu-btn'));
+  const defersMenu = (tile: HTMLElement): boolean => tile.draggable || tile.classList.contains('is-launcher-drag-source');
+
   const cancelHold = (): void => {
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
     holdFrom = null; holdTile = null;
   };
 
+  const openHeldTile = (): void => {
+    const from = holdFrom, tile = holdTile;
+    cancelHold();
+    if (!from || !tile?.isConnected) return;
+    const ref = opts.refOf(tile);
+    if (ref == null) return;
+    holdFired = true;
+    openFor(ref, tile, from.x, from.y, true);
+  };
   const onPointerDown = (e: PointerEvent): void => {
+    cancelHold();
     holdFired = false;
     if (e.pointerType) lastPointer = e.pointerType;
-    if (e.button > 0) return;                                   // right button takes the contextmenu path
+    if (e.button > 0 || e.isPrimary === false) return;
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
     const tile = tileOf(e);
     if (!tile || !opts.host.contains(tile) || opts.refOf(tile) == null) return;
+    if (hasDragMenuButton(tile)) return;
     holdFrom = { x: e.clientX, y: e.clientY };
     holdTile = tile;
     holdTimer = setTimeout(() => {
       holdTimer = 0;
-      const from = holdFrom, t = holdTile;
-      holdFrom = null; holdTile = null;
-      if (!from || !t?.isConnected) return;
-      const ref = opts.refOf(t);
-      if (ref == null) return;
-      holdFired = true;
-      openFor(ref, t, from.x, from.y, true);
+      if (holdTile && !defersMenu(holdTile)) openHeldTile();
     }, HOLD_MS);
   };
   const onPointerMove = (e: PointerEvent): void => {
-    // A press that travels is someone scrolling the grid, not someone holding a tile.
     if (holdFrom && Math.hypot(e.clientX - holdFrom.x, e.clientY - holdFrom.y) > HOLD_SLOP) cancelHold();
   };
-  const onPointerEnd = (): void => cancelHold();
+  const onPointerUp = (): void => {
+    if (holdTile && !holdTimer) openHeldTile();
+    else cancelHold();
+  };
   // Capture phase: the pointerup that ends a hold still delivers a click to the
   // tile (whose whole body is often a link/button) - eat exactly that one so a
   // menu request never ALSO opens the tile.
@@ -419,8 +438,9 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
   opts.host.addEventListener('contextmenu', onContextMenu);
   opts.host.addEventListener('pointerdown', onPointerDown);
   opts.host.addEventListener('pointermove', onPointerMove);
-  opts.host.addEventListener('pointerup', onPointerEnd);
-  opts.host.addEventListener('pointercancel', onPointerEnd);
+  opts.host.addEventListener('pointerup', onPointerUp);
+  opts.host.addEventListener('pointercancel', cancelHold);
+  opts.host.addEventListener('dragstart', cancelHold);
   opts.host.addEventListener('click', onClickCapture, true);
 
   return {
@@ -435,8 +455,9 @@ export function wireTileContextMenu(opts: TileContextMenuOptions): TileContextMe
       opts.host.removeEventListener('contextmenu', onContextMenu);
       opts.host.removeEventListener('pointerdown', onPointerDown);
       opts.host.removeEventListener('pointermove', onPointerMove);
-      opts.host.removeEventListener('pointerup', onPointerEnd);
-      opts.host.removeEventListener('pointercancel', onPointerEnd);
+      opts.host.removeEventListener('pointerup', onPointerUp);
+      opts.host.removeEventListener('pointercancel', cancelHold);
+      opts.host.removeEventListener('dragstart', cancelHold);
       opts.host.removeEventListener('click', onClickCapture, true);
     },
   };

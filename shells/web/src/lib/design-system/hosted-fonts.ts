@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { restoreAssetRecord } from '../../bridge/user-asset-storage.ts';
 import { fontFacesFromAssets, fontFromSharedRoot } from '../../../../../engine/src/font-assets.ts';
 import { readAssetRightsRecord } from '../../../../../engine/src/asset-rights.ts';
 import { verifyAssetChecksum } from '../../bridge/asset-checksum.ts';
@@ -70,7 +71,7 @@ export async function hostedPackFonts(db: FontDb): Promise<{ rows: unknown[]; lo
   const local = new Map<string, Blob>();
   for (const face of fontFacesFromAssets(rows).faces) {
     if (!face.redistribution?.travels) continue;
-    const stored = object(await db.get('user-assets', localId(system.ns, face.id)));
+    const stored = object(restoreAssetRecord(await db.get('user-assets', localId(system.ns, face.id))));
     if (stored?.blob instanceof Blob && object(stored.meta)?.checksum === face.checksum) local.set(face.id, stored.blob);
   }
   return { rows, local };

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Atomic local adoption of reviewed material, with compare-and-swap and recovery. */
+import { restoreAssetRecord, storeAssetRecord } from './user-asset-storage.ts';
 import { DEFAULT_DESIGN_SYSTEM_ID, SHIPPED_DESIGN_SYSTEM_ID, designSystemHeadId, designSystemNamespace, isDesignSystemId } from '../../../../engine/src/design-system.ts';
 import { sha256Hex } from '../../../../engine/src/bytes.ts';
 import { settleBrandPageWrite, type BrandPageWrite } from '../../../../engine/src/brand-page-address.ts';
@@ -81,7 +82,7 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
       id, label: opts.label || 'My design system', ns: designSystemNamespace(id), headId: designSystemHeadId(id),
       source: { kind: 'local' as const }, locked: false, createdAt: now, lastUsedAt: now,
     };
-    const head = await tx.objectStore('user-assets').get(target.headId) as Row | undefined;
+    const head = restoreAssetRecord(await tx.objectStore('user-assets').get(target.headId)) as Row | undefined;
     await tx.done;
     if (opts.create && record || opts.system && !record || target.source.kind === 'shipped' || !target.ns) throw conflict();
     if (!isDesignSystemId(id) || target.ns !== designSystemNamespace(id) || target.headId !== designSystemHeadId(id)) throw new Error('Invalid design-system identity.');
@@ -141,6 +142,10 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
     const prepared = candidates.get(candidate);
     if (!prepared) throw new Error('This review expired. Open the source again.');
     const { before, record, head, assets } = prepared;
+    const storedAssets = [];
+    for (const asset of assets) storedAssets.push(await storeAssetRecord(db, asset));
+    const storedHead = await storeAssetRecord(db, head);
+    const storedBefore = before.head ? { ...before, head: await storeAssetRecord(db, before.head) } : before;
     const tx = db.transaction(STORES, 'readwrite');
     void tx.done.catch(() => {});
     try {
@@ -156,14 +161,14 @@ export function createBrandAdoptionAPI(db: AdoptionDb, changed: () => void, quot
         const resource = await rows.get(expected.id) as Row | undefined;
         if (!resource || resource.version !== expected.version || resource.checksum !== expected.checksum) throw conflict();
       }
-      for (const row of assets) {
+      for (const row of storedAssets) {
         const existing = await rows.get(row.id) as Row | undefined;
         if (existing && (existing.checksum !== row.checksum || existing.type !== row.type || existing.format !== row.format)) throw conflict();
         if (!existing) await rows.put(row);
       }
       // The recovery record and all material share the same commit boundary.
-      if (opts.recovery !== false) await profile.put({ version: 1, before, after: record, headVersion: head.version! } satisfies Receipt, recoveryKey(record.id));
-      await rows.put(head);
+      if (opts.recovery !== false) await profile.put({ version: 1, before: storedBefore, after: record, headVersion: head.version! } satisfies Receipt, recoveryKey(record.id));
+      await rows.put(storedHead);
       await systems.put(record);
       if (opts.activate !== false) await profile.put(record.id, ACTIVE_DESIGN_SYSTEM_KEY);
       await tx.done;

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { restoreAssetRecord, storedAssetSize } from './user-asset-storage.ts';
 import { withoutReservedMeta, catalogRightsMeta } from './asset-catalog-meta.ts';
 export { withoutReservedMeta };
 /**
@@ -941,7 +942,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * Returns the new id, or null if the source is already gone.
      */
     async _duplicateUserAsset(id: string): Promise<string | null> {
-      const src = await db.get('user-assets', id);
+      const src = restoreAssetRecord(await db.get('user-assets', id));
       if (!src) return null;
       const taken = new Set((await db.getAll('user-assets')).map(r => String(r.meta?.name ?? '')));
       const srcName = String(src.meta?.name ?? id.split('/').pop() ?? 'image');
@@ -959,7 +960,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      *  blob, to write a faithful frozen copy of what it is about to lose. */
     async _getUserRecord(id: string, version?: string): Promise<UserAssetRecord | null> {
       // Boot's legacy brand lookup needs only the current record, not version tooling.
-      if (!version) return ((await db.get('user-assets', id)) as UserAssetRecord | undefined) ?? null;
+      if (!version) return (restoreAssetRecord(await db.get('user-assets', id)) as UserAssetRecord | undefined) ?? null;
       return (await (await assetHistory()).readUserAssetVersion(db, id, version)) as UserAssetRecord | null;
     },
 
@@ -985,7 +986,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
     async _listUserAssets(): Promise<AssetRef[]> {
       // Trashed uploads (plan 277 P3) are hidden like frozen rows: the Trash
       // lists them through _listTrashedUserAssets, and their bytes still count.
-      const all = (await db.getAll('user-assets')).filter(r => !String(r.id).startsWith(FROZEN_PREFIX) && !r.trashedAt);
+      const all = (await db.getAll('user-assets')).map(restoreAssetRecord).filter(r => !String(r.id).startsWith(FROZEN_PREFIX) && !r.trashedAt);
       // Only older records (pre-dating the persisted flag) need the provenance
       // reader; when none do, the whole c2pa cluster is never fetched.
       const needsRead = all.some(r => r.aiGenerated === undefined && r.credential && r.credentialFormat);
@@ -1011,7 +1012,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * bytes), this hands back exactly what's stored so a bundle can round-trip it.
      */
     async _exportUserAssets(): Promise<UserAssetRecord[]> {
-      return db.getAll('user-assets');
+      return (await db.getAll('user-assets')).map(restoreAssetRecord);
     },
 
     /**
@@ -1046,7 +1047,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
     /** Internal: total bytes the user's images occupy (for the storage UI). */
     async _userAssetsSize(): Promise<number> {
       const all = await db.getAll('user-assets');
-      return all.reduce((sum, r) => sum + (r?.blob?.size ?? 0), 0);
+      return all.reduce((sum, record) => sum + storedAssetSize(record), 0);
     },
 
     /** Internal: bytes of design material per design system (plans/186 section
