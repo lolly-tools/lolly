@@ -92,13 +92,13 @@
   /* The viewer fills the screen under the dialog's header, and the whole inspector (name,
      Download, Details and the rest) takes the same space when the header's Details button
      is pressed. Both sit in the one grid row under the header, so the header covers neither. */
-  .cat-details:is(.has-format-viewer, .has-emoji-browser) { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; overflow:clip; }
-  .cat-details[open]:is(.has-format-viewer, .has-emoji-browser) { display:grid; grid-template:auto minmax(0, 1fr) / minmax(0, 1fr); }
-  .cat-details:is(.has-format-viewer, .has-emoji-browser) > :is(.cat-details-preview, .cat-inspector) { grid-area:2 / 1; }
-  .cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-details-preview { height:auto; max-height:none; min-height:0; padding:0 0 var(--safe-bottom); border-radius:0; }
-  .cat-details:is(.has-format-viewer, .has-emoji-browser) .cat-inspector { display:none; z-index:3; overflow:auto; overscroll-behavior:contain; padding-bottom:var(--safe-bottom); }
-  .cat-details:is(.has-format-viewer, .has-emoji-browser).is-showing-details .cat-inspector { display:flex; }
-  .cat-details:is(.has-format-viewer, .has-emoji-browser).is-showing-details .cat-details-preview { visibility:hidden; }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border-radius:0; overflow:clip; }
+  .cat-details[open]:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) { display:grid; grid-template:auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) > :is(.cat-details-preview, .cat-inspector) { grid-area:2 / 1; }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) .cat-details-preview { height:auto; max-height:none; min-height:0; padding:0 0 var(--safe-bottom); border-radius:0; }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser) .cat-inspector { display:none; z-index:3; overflow:auto; overscroll-behavior:contain; padding-bottom:var(--safe-bottom); }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser).is-showing-details .cat-inspector { display:flex; }
+  .cat-details:not(.is-split-pane):is(.has-format-viewer, .has-emoji-browser).is-showing-details .cat-details-preview { visibility:hidden; }
   .asset-viewer-details-toggle { display:inline-flex; margin-inline-start:auto; }
   .asset-viewer-details-toggle + .cat-details-close { margin-inline-start:0; }
 }

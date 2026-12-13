@@ -567,6 +567,10 @@ export function buildSheet(dt: DetailsCtx): void {
   // The preview starts on the ground the grid is on (the toolbar's Dark ground switch).
   applyAssetGround(dlg);
   stopPane = followSplitPane(modal, { id: 'assets' });
+  if (dlg.classList.contains('is-split-pane')) {
+    const tile = cat.viewEl.querySelector<HTMLElement>(`.cat-tile[data-id="${CSS.escape(ref.id)}"]`);
+    tile?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
   clearSiteInspection = publishSiteInspection(() => dlg.isConnected ? dt.ref : null);
   if (ref.type === 'model') {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');
