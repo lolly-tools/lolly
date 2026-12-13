@@ -291,9 +291,14 @@ test('a role read by name only really is offered: in a tool colour field and in 
     // Design: the artboard takes the role and follows the colourway too.
     await room('#/tool/design');
     await page.keyboard.press('Escape');
-    const well = page.locator('.color-trigger').first();
+    const well = page.locator('[data-color-field="fc-bg"] .color-trigger');
     await well.click();
     await swatch.waitFor();
+    const reachable = await swatch.evaluate(row => {
+      const rect = row.getBoundingClientRect();
+      return row.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
+    });
+    assert.ok(reachable, 'the tool rail swatch receives the pointer where it extends beyond the Navigator');
     assert.deepEqual(await openGrid(page).locator('.color-role-word').allInnerTexts(), ['Main', 'Accent', 'Supporting', 'Tertiary']);
     await swatch.click();
     await page.keyboard.press('Escape');
