@@ -836,6 +836,8 @@
 .catalog .cat-group:has(> .cat-group-colours) > .cat-group-head {
   flex: 1 1 max-content;
   width: auto;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 .catalog .cat-group > .cat-group-colours {
   max-width: 100%;
