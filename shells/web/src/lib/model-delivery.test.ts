@@ -72,3 +72,16 @@ test('transformer delivery installs verified custom caching without opening the 
   assert.equal(env.useCustomCache, true); assert.equal(env.useBrowserCache, false);
   assert.equal(typeof (env.customCache as { match: unknown }).match, 'function');
 });
+
+test('a blocked resume cache still permits a verified download', async () => {
+  const denied = async () => { throw new DOMException('Cache unavailable', 'SecurityError'); };
+  const options = { partialCache: { match: denied, delete: denied } as unknown as Cache, fetcher: async () => new Response(bytes) };
+  assert.deepEqual(new Uint8Array((await downloadVerifiedModel(file, file.url, options)).bytes), bytes);
+  await assert.rejects(downloadVerifiedModel(file, file.url, { ...options, fetcher: async () => new Response(bytes.slice(0, 5)) }), /integrity/);
+});
+
+test('a truncated stream cannot pass verification even when the missing tail is all zero', async () => {
+  const padded = new Uint8Array([1, 2, 0, 0]);
+  const identity = { ...file, size: 4, sha256: createHash('sha256').update(padded).digest('hex') };
+  await assert.rejects(downloadVerifiedModel(identity, file.url, { fetcher: async () => new Response(padded.slice(0, 2)) }), /integrity/);
+});

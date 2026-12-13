@@ -99,3 +99,15 @@ test('the singing part downloads every file but the fp32 fallbacks, the big file
   assert.equal(files[0], 'rondocode/vec-768.onnx');
   assert.equal(SING_PART_BYTES, 1_218_137_628);
 });
+
+test('offline installation requires a successful write while an interactive tool can use in-memory bytes', async () => {
+  const { createModelFetcher } = await import('./ort.ts');
+  const original = globalThis.fetch;
+  const bytes = new Uint8Array([1, 2, 3]);
+  globalThis.fetch = async () => new Response(bytes);
+  try {
+    const get = createModelFetcher({ store: 'matte-models', dir: 'matte', version: 1, dbg: () => {} });
+    assert.deepEqual(new Uint8Array((await get('test.onnx'))!), bytes);
+    await assert.rejects(get('test.onnx', false, undefined, true));
+  } finally { globalThis.fetch = original; }
+});

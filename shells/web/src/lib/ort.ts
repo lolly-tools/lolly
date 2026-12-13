@@ -187,8 +187,8 @@ export interface ModelCacheOptions {
  */
 export function createModelFetcher(
   { store, dir, version, dbg, afterCache }: ModelCacheOptions,
-): (fileName: string, cacheOnly?: boolean, onProgress?: (p: FetchProgress) => void) => Promise<ArrayBuffer | null> {
-  return async function fetchModelBytes(fileName, cacheOnly = false, onProgress) {
+): (fileName: string, cacheOnly?: boolean, onProgress?: (p: FetchProgress) => void, requireStored?: boolean) => Promise<ArrayBuffer | null> {
+  return async function fetchModelBytes(fileName, cacheOnly = false, onProgress, requireStored = false) {
     return runAi(modelCapability(dir) ?? 'unclassified', async (signal) => {
     const legacyUrl = `/models/${dir}/${fileName}`;
     const identity = modelFile(legacyUrl);
@@ -219,16 +219,21 @@ export function createModelFetcher(
           const db = await openDB(); signal.throwIfAborted();
           await db.put(store, { bytes: storableModelBytes(result.bytes), version, cachedAt: Date.now() }, cacheKey);
           await afterCache?.(fileName, db);
-        } catch { /* verified bytes remain usable when device storage is unavailable */ }
+        } catch (error) { if (requireStored) throw error; }
         signal.throwIfAborted();
         return result.bytes;
-      } catch (error) { dbg('fetch', { file: fileName, url, status: 'integrity-or-network-error', error: (error as Error).message }); return null; }
+      } catch (error) {
+        dbg('fetch', { file: fileName, url, status: 'model-fetch-error', error: (error as Error).message });
+        if (requireStored) throw error;
+        return null;
+      }
     }
     let resp: Response;
     try {
       resp = await fetch(url, { signal });
     } catch (err) {
       dbg('fetch', { file: fileName, url, status: 'network-error', error: (err as Error)?.message });
+      if (requireStored) throw err;
       return null; // offline, or the dev server has nothing mounted at /models/
     }
     // Not vendored yet (the fetch/convert script hasn't been run) - a plain 404,
@@ -257,7 +262,8 @@ export function createModelFetcher(
       signal.throwIfAborted();
       await db.put(store, { bytes: storableModelBytes(bytes), version, cachedAt: Date.now() }, fileName);
       await afterCache?.(fileName, db);
-    } catch {
+    } catch (error) {
+      if (requireStored) throw error;
       // Best-effort cache write - a failed put just means re-fetching next time.
     }
     signal.throwIfAborted();
