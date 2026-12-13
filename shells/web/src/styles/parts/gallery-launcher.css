@@ -490,12 +490,16 @@ html[data-a11y-motion="reduce"] .gtile.is-launcher-drop-group {
     min-height: 40px;
     z-index: 3;
   }
-  [data-browse-layout="list"] .gtile .gallery-card-menu {
-    inset-inline-end: 48px;
-    top: 50%;
-    transform: translateY(-50%);
+  .tool-masonry:is([data-browse-layout="card"], [data-browse-layout="list"]) .gtile .gallery-card-menu {
+    position: relative;
+    flex: none;
+    inset: auto;
+    transform: none;
+    margin-inline-start: calc(-1 * var(--sp-2));
   }
-  [data-browse-layout="list"] .gtile:has(.gallery-card-menu) .gtile-meta { padding-inline-end: 42px; }
+  .tool-masonry[data-browse-layout="list"] .gtile .tile-check {
+    order: 1;
+  }
 }
 
 }

@@ -1003,7 +1003,7 @@ stroke-width:.81;
 /* Tighter side gutters + a little more top room for the cluster on phones. The
    top pad tracks the safe-area inset so content clears the fixed bar (which is now
    offset by var(--safe-top)) on notched standalone PWAs. */
-@media (max-width: 640px)  { .tool-masonry { padding: calc(4.2rem + var(--safe-top)) .6rem 1rem; } }
+@media (max-width: 640px)  { .tool-masonry { padding: calc(4.2rem + var(--chrome-grow) + var(--safe-top)) .6rem 1rem; } }
 
 /* Phones keep free native momentum scrolling in the gallery: document-level
    scroll-snap-type on html braked and snapped against every card title as a

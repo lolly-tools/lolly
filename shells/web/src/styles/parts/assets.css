@@ -219,7 +219,7 @@
    Beside an open Sources column, or below a shared-library section, it stays inset. */
 .cat-fav-strip { margin: 0.5rem 0 1.2rem; }
 .catalog-workspace:has(> .asset-sources-column > .asset-sources[hidden]) > .catalog-body > .cat-assets:first-child > .cat-fav-strip:first-child {
-  margin: -52px -20px 1.2rem;
+  margin: calc(-1 * var(--catalog-pad-top)) calc(-1 * var(--browse-view-pad-inline)) 1.2rem;
 }
 
 
@@ -570,7 +570,7 @@
 .cat-tile-play.is-playing { background: var(--ui-color-selection-surface); color: var(--ui-color-text-accent); border-color: var(--ui-color-action-primary); }
 .cat-tile-play:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .catalog[data-browse-layout="list"] .cat-tile-play {
-  top: 50%; right: 44px; transform: translateY(-50%);
+  top: 50%; right: auto; inset-inline-end: calc(var(--sp-3) + 60px); transform: translateY(-50%);
 }
 /* The player takes the room the bar's other controls leave, and never less than half -
    it is the primary control here, not an afterthought squeezed by a long preset name. */
@@ -966,7 +966,7 @@
   .cat-star { opacity: 1; }
   .cat-fav-strip { margin: 0.35rem 0 1rem; }
   .catalog-workspace:has(> .asset-sources-column > .asset-sources[hidden]) > .catalog-body > .cat-assets:first-child > .cat-fav-strip:first-child {
-    margin: calc(-4.2rem - var(--safe-top)) -12px 1rem;
+    margin: calc(-1 * var(--catalog-pad-top)) -12px 1rem;
   }
 }
 
@@ -1098,7 +1098,7 @@ html[data-a11y-motion="reduce"] .cat-crop-img { transition: none; }
   user-select: none;
   touch-action: manipulation;
 }
-.catalog .cat-tile.is-touch-held { scale: 1.025; }
+.catalog .cat-tile.is-touch-held { opacity: 0.45; scale: 0.97; }
 @media (prefers-reduced-motion: reduce) {
   .catalog .cat-tile.is-touch-held { scale: none; }
 }
@@ -1128,6 +1128,25 @@ html[data-a11y-motion="reduce"] .catalog .cat-tile.is-touch-held { scale: none; 
 .catalog .cat-tile-menu:hover { background: hsl(var(--background));  }
 @media (hover: none) {
   .catalog .cat-tile-menu { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .catalog .cat-tile-menu {
+    opacity: 1;
+    width: 40px;
+    height: 40px;
+  }
+  .catalog[data-browse-layout="card"] .cat-tile-open {
+    padding-inline-end: calc(var(--browse-pad-inline) + 42px);
+  }
+  .catalog[data-browse-layout="list"] .cat-tile-menu {
+    inset-inline-end: calc(var(--sp-3) + 40px);
+  }
+  .catalog[data-browse-layout="list"] .cat-tile-play {
+    inset-inline-end: calc(var(--sp-3) + 86px);
+  }
+  .catalog[data-browse-layout="list"] :is(.cat-tile-open, .cat-listhead) {
+    padding-inline-end: calc(var(--sp-5) + 86px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .catalog .cat-tile-menu { transition: none; }

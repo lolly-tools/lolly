@@ -669,6 +669,9 @@ html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header
 }
 /* The fixed browse controls normally measure the entire window. With an asset
    open, lay them out inside the remaining pane as its divider moves. */
+html[data-layout="split"][data-edge-dock] .catalog {
+  --catalog-pad-top: var(--chrome-top);
+}
 html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar {
   position: relative;
   inset: auto;
