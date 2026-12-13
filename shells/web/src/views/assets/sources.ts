@@ -48,11 +48,11 @@ export function mount(cat: CatCtx): void {
   const selectedStatus = cat.sourceStatuses.find(s => JSON.stringify([s.id]) === cat.sourceSelection);
   if (selectedStatus && selectedStatus.status !== 'current') { const note = document.createElement('p'); note.className = 'asset-source-health'; note.setAttribute('role', 'status'); note.textContent = t(selectedStatus.status === 'unavailable' ? 'This source is unavailable. Other sources can still be browsed.' : selectedStatus.status === 'pending' ? 'This source is syncing.' : 'Showing the last available listing. File access is checked when opened.'); if (selectedStatus.lastSyncedAt) note.title = new Date(selectedStatus.lastSyncedAt).toLocaleString(); root.append(note); }
   if (cat.sourceSelection !== 'all') { const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'btn btn--ghost btn--sm'; clear.textContent = t('All sources'); clear.addEventListener('click', () => { cat.sourceSelection = 'all'; updateRouteParams({ sourceNode: null }); cat.sections.renderBody(); mount(cat); }); root.append(clear); }
-  if (!root.parentElement?.querySelector('.asset-sources-grip')) resizable(cat);
+  resizable(cat);
 }
 /** The grip on the rail's edge (lib/splitter.ts). The grip sits in the column beside the rail, so it survives `mount` rebuilding the rail. */
 export function resizable(cat: CatCtx): void {
-  const column = cat.viewEl.querySelector<HTMLElement>('.asset-sources-column'), rail = column?.querySelector<HTMLElement>('.asset-sources'); if (!column || !rail) return;
+  const column = cat.viewEl.querySelector<HTMLElement>('.asset-sources-column'), rail = column?.querySelector<HTMLElement>('.asset-sources'); if (!column || !rail || column.querySelector('.asset-sources-grip')) return;
   const { min, initial } = SOURCES_WIDTH;
   let width = clampWidth(readStoredWidths(SOURCES_WIDTH_KEY).width ?? initial, min, SOURCES_WIDTH.max);
   // A narrow window caps the rail without forgetting the wanted width; the stylesheet applies the same cap.
