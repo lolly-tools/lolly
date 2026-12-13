@@ -48,7 +48,7 @@ interface Run {
 }
 
 /** Run the theme script with `storage` as localStorage, on an OS in dark mode with `osDark`. */
-function run(storage: Record<string, string | undefined>, opts: { osDark?: boolean } = {}): Run {
+function run(storage: Record<string, string | undefined>, opts: { osDark?: boolean; mobile?: boolean } = {}): Run {
   const store = new Map(Object.entries(storage).filter((e): e is [string, string] => e[1] !== undefined));
   const props = new Map<string, string>();
   const dataset: Record<string, string> = { theme: 'light' }; // index.html ships data-theme="light"
@@ -69,7 +69,8 @@ function run(storage: Record<string, string | undefined>, opts: { osDark?: boole
     head,
     getElementById: () => null,
     createElement: (tag: string): FakeEl => ({ tagName: tag.toUpperCase(), id: '', textContent: '' }),
-    querySelector: (sel: string) => (sel === 'meta[name="theme-color"]' ? meta : null),
+    querySelector: (sel: string) => sel === 'meta[name="lolly-device-appearance"]' ? (opts.mobile ? {} : null)
+      : (sel === 'meta[name="theme-color"]' ? meta : null),
   };
   const localStorage = { getItem: (key: string) => store.get(key) ?? null };
   runInNewContext(THEME_SCRIPT, {
@@ -260,6 +261,9 @@ test("the address bar takes the pack's page for the active theme, and only brand
 test("the opening theme is the person's choice, then the design system's mode, then the OS scheme", () => {
   assert.equal(run({}).dataset.theme, 'light', 'nothing stored, a light OS');
   assert.equal(run({}, { osDark: true }).dataset.theme, 'dark', 'nothing stored, a dark OS');
+  assert.equal(run({ 'brand-mode': 'dark' }, { mobile: true }).dataset.theme, 'light');
+  assert.equal(run({ 'brand-mode': 'light' }, { mobile: true, osDark: true }).dataset.theme, 'dark');
+  assert.equal(run({ theme: 'brand' }, { mobile: true, osDark: true }).dataset.theme, 'brand');
   assert.equal(run({ 'brand-mode': 'dark' }).dataset.theme, 'dark', 'a dark-first design system on a light OS');
   assert.equal(run({ 'brand-mode': 'light' }, { osDark: true }).dataset.theme, 'light', 'a stated mode beats the OS scheme (D8 a)');
   assert.equal(run({ 'brand-mode': 'dark', theme: 'light' }).dataset.theme, 'light', "the person's choice beats the mode");

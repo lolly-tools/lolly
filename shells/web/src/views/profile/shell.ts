@@ -34,6 +34,7 @@ export function renderShell(pv: ProfileViewCtx): void {
   // The workspace a control plane names. t() escapes interpolated params, so the
   // instance-supplied name and address are safe in the markup below.
   const workspace = account?.workspace ?? '';
+  const defaultTheme = document.querySelector('meta[name="lolly-device-appearance"]') && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   viewEl.innerHTML = `
     ${backHomeHtml()}
     <div class="gallery-topbar profile-topbar">
@@ -147,7 +148,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         <div class="profile-theme-grid" data-theme-pick>
           ${THEMES.map(theme => `
             <button type="button" class="profile-theme${theme === activeTheme ? ' is-active' : ''}" data-theme-set="${escapeText(theme)}" data-theme="${escapeText(theme)}" aria-pressed="${theme === activeTheme ? 'true' : 'false'}"${isThemeLockedByOrg() ? ' disabled' : ''}>
-              <div class="profile-theme-name"><span class="profile-theme-ic" aria-hidden="true">${THEME_ICONS[theme]}</span>${escapeText(t(THEME_LABELS[theme]))}${theme === 'light' ? `<span class="profile-theme-pill">${t('default')}</span>` : ''}</div>
+              <div class="profile-theme-name"><span class="profile-theme-ic" aria-hidden="true">${THEME_ICONS[theme]}</span>${escapeText(t(THEME_LABELS[theme]))}${theme === defaultTheme ? `<span class="profile-theme-pill">${t('default')}</span>` : ''}</div>
               <div class="profile-theme-dots">
                 <span style="background:hsl(var(--primary))" title="primary"></span>
                 <span style="background:hsl(var(--card))" title="card"></span>
