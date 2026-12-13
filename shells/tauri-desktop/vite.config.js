@@ -1,3 +1,4 @@
+import { buildDetails } from '../../scripts/vite-build-details.ts';
 import { defineConfig } from 'vite';
 import { connectorDevPolicy } from '../../scripts/vite-connector-policy.mjs';
 import { resolve, dirname } from 'node:path';
@@ -119,6 +120,7 @@ export default defineConfig({
   publicDir: resolve(webShell, 'public'),
   define: { 'import.meta.env.VITE_CONNECTOR_ORIGINS': JSON.stringify(process.env.VITE_CONNECTOR_ORIGINS ?? '') },
   plugins: [
+    buildDetails(repoRoot, 'Desktop'),
     connectorDevPolicy(TAURI_CSP),
     webGpuProductProbe({ root: repoRoot }),
     // The app's Content Security Policy rides in as a <meta> tag: with a CSP in

@@ -6,7 +6,7 @@ import { shellSettled } from './helpers/shell-settled.ts';
 import { pollPage } from './helpers/page-poll.ts';
 
 const origin = process.env.LOLLY_IMPORT_TEST_URL;
-test('palette handles support keyboard, mouse and tablet dragging with persistent order', {
+test('palette cards support keyboard, mouse and tablet dragging with persistent order', {
   skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell', timeout: 120_000,
 }, async () => {
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
@@ -17,7 +17,7 @@ test('palette handles support keyboard, mouse and tablet dragging with persisten
       // The last key answers the studio's one-time "What is this design system
       // called?" (plan 320 S5) for the default system. The first edit makes that
       // system the person's own, and the ask then appears above the palette a moment
-      // later, which would move the handles between measuring and dragging them.
+      // later, which would shift the cards between measuring and dragging them.
       for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack', 'lolly:ds-name-asked:default']) localStorage.setItem(key, '1');
     });
     const page = await context.newPage(), errors: string[] = [];
@@ -29,28 +29,26 @@ test('palette handles support keyboard, mouse and tablet dragging with persisten
     const keys = () => group.locator('[data-reorder-row]').evaluateAll(cards => cards.map(card => (card as HTMLElement).dataset.reorderRow));
     const before = await keys(); assert.ok(before.length > 2);
     const handles = group.locator('[data-reorder-handle]');
-    // At rest a swatch is colour, name and hex on every width (plan 346 change 8);
-    // Select brings the checkboxes and the handles, still full touch targets.
-    assert.equal(await handles.first().isVisible(), false, 'no handle at rest on a tablet either');
-    assert.equal(await group.locator('.be-pal-check').first().isVisible(), false, 'nor a checkbox');
-    await group.locator('[data-be-pal-all]').click();
-    await handles.first().waitFor({ state: 'visible' });
+    assert.equal(await group.locator('.be-pal-check').first().isVisible(), false);
+    assert.equal(await handles.first().getAttribute('aria-label'), 'Reorder ' + await handles.first().innerText());
     await handles.first().press('Space'); await handles.first().press('ArrowRight'); await handles.first().press('Escape');
     assert.deepEqual(await keys(), before, 'Escape leaves order intact');
     await handles.first().press('Space'); await handles.first().press('ArrowRight'); await handles.first().press('Space');
     const swapped = [before[1], before[0], ...before.slice(2)];
     assert.deepEqual(await keys(), swapped);
     assert.equal(await handles.nth(1).evaluate(el => el === document.activeElement), true);
-    await handles.first().scrollIntoViewIfNeeded();
-    const from = (await handles.first().boundingBox())!, to = (await group.locator('[data-reorder-row]').nth(1).boundingBox())!;
+    const surfaces = group.locator('[data-be-tile]');
+    await surfaces.first().scrollIntoViewIfNeeded();
+    const from = (await surfaces.first().boundingBox())!, to = (await surfaces.nth(1).boundingBox())!;
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-    await page.mouse.down(); await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 }); await page.mouse.up();
+    await page.mouse.down(); await page.mouse.move(to.x + to.width * .9, to.y + to.height / 2, { steps: 8 }); await page.mouse.up();
     assert.deepEqual(await keys(), before);
-    const touchFrom = (await handles.first().boundingBox())!, touchTo = (await group.locator('[data-reorder-row]').nth(1).boundingBox())!;
+    const touchFrom = (await surfaces.first().boundingBox())!, touchTo = (await surfaces.nth(1).boundingBox())!;
     assert.ok(touchFrom.width >= 44 && touchFrom.height >= 44);
     const cdp = await context.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchFrom.x + touchFrom.width / 2, y: touchFrom.y + touchFrom.height / 2 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchTo.x + touchTo.width / 2, y: touchTo.y + touchTo.height / 2 }] });
+    await page.waitForFunction(() => !!document.querySelector('.is-pal-dragging'));
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchTo.x + touchTo.width * .9, y: touchTo.y + touchTo.height / 2 }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.deepEqual(await keys(), swapped);
     // Each move saves the whole document, one save at a time, and under load the saves
@@ -70,41 +68,26 @@ test('palette handles support keyboard, mouse and tablet dragging with persisten
     await page.reload({ waitUntil: 'networkidle' }); await shellSettled(page);
     await group.waitFor();
     assert.deepEqual(await keys(), swapped);
-    // At rest, keyboard focus on a tile shows its handle as an overlay inside the
-    // tile, so the grid never changes height, and Space, an arrow and Space reorder.
-    const restHeight = (await group.boundingBox())!.height;
-    await group.locator('[data-be-tile]').first().focus();
-    await handles.first().waitFor({ state: 'visible' });
-    const tileBox = (await group.locator('[data-be-tile]').first().boundingBox())!;
-    const overlayBox = (await handles.first().boundingBox())!;
-    assert.equal((await group.boundingBox())!.height, restHeight, 'showing the focus handle moves no row');
-    assert.ok(overlayBox.x >= tileBox.x && overlayBox.y >= tileBox.y
-      && overlayBox.x + overlayBox.width <= tileBox.x + tileBox.width && overlayBox.y + overlayBox.height <= tileBox.y + tileBox.height,
-      'the handle sits inside the tile\'s own box');
-    assert.ok(overlayBox.width >= 44 && overlayBox.height >= 44, 'still a full target');
+    await surfaces.first().focus();
     await page.keyboard.press('Tab');
-    assert.equal(await handles.first().evaluate(el => el === document.activeElement), true, 'Tab reaches the handle');
+    assert.equal(await handles.first().evaluate(el => el === document.activeElement), true, 'Tab reaches the colour name');
     await page.keyboard.press('Space'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Space');
-    assert.deepEqual(await keys(), before, 'the overlay handle reorders by keyboard');
+    assert.deepEqual(await keys(), before, 'the name reorders by keyboard');
     await page.locator('.be-palette [data-be-save-state]').filter({ hasText: /^Saved$/ }).waitFor();
     await page.keyboard.press('Space'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Space');
     assert.deepEqual(await keys(), swapped, 'and back again');
     await page.locator('.be-palette [data-be-save-state]').filter({ hasText: /^Saved$/ }).waitFor();
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    await handles.first().waitFor({ state: 'hidden' });
+    assert.equal(await group.locator('.be-pal-reorder').count(), 0);
     await page.screenshot({ path: '/tmp/lolly-brand-palette-tablet.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => { document.documentElement.dataset.a11yText = 'large'; });
     await group.locator('[data-reorder-row]').first().scrollIntoViewIfNeeded();
     assert.equal(await group.evaluate(el => el.scrollWidth > el.clientWidth + 1), false);
-    // A phone shows four colours a row and no handle row under each at rest; Select
-    // mode brings the checkboxes and handles back, still full touch targets (plan 336).
-    assert.equal(await handles.first().isVisible(), false, 'no permanent handle row on a phone');
+    const restHeight = (await group.boundingBox())!.height;
     await group.locator('[data-be-pal-all]').click();
-    await handles.first().waitFor({ state: 'visible' });
     assert.ok((await group.locator('.be-pal-check').first().boundingBox())!.width >= 44);
-    const phoneHandle = (await handles.first().boundingBox())!;
-    assert.ok(phoneHandle.width >= 44 && phoneHandle.height >= 44, 'the Select-mode handle keeps its 44px target');
+    assert.equal((await group.boundingBox())!.height, restHeight, 'selecting adds no handle row');
     await page.screenshot({ path: '/tmp/lolly-brand-palette-phone.png', fullPage: true });
     assert.deepEqual(errors, []);
   } finally { await context.close(); await browser.close(); }
@@ -134,7 +117,6 @@ async function openPalette(page: import('playwright').Page) {
   const status = page.locator('.be-palette [data-be-save-state]');
   await status.filter({ hasText: /^Saved$/ }).waitFor();
   const keys = () => group.locator('[data-reorder-row]').evaluateAll(cards => cards.map(card => (card as HTMLElement).dataset.reorderRow));
-  // The handles show in Select mode (plan 346 change 8).
   const handles = group.locator('[data-reorder-handle]');
   await group.locator('[data-be-pal-all]').click();
   await handles.first().waitFor({ state: 'visible' });

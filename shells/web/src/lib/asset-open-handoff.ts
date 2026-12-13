@@ -27,12 +27,39 @@ export async function readAssetFile(host: HostV1, ref: AssetRef): Promise<File> 
   if (!host.assets.bytes) throw new Error('This shell cannot read original asset files.');
   const bytes = await host.assets.bytes(ref);
   if (bytes.byteLength > 128 * 1024 * 1024) throw new Error('Choose a source smaller than 128 MB.');
+  const file = assetFileDetails(ref);
+  return new File([bytes as BlobPart], file.name, { type: file.type });
+}
+
+export function assetFileDetails(ref: AssetRef) {
   const format = ref.original?.format ?? ref.format;
   const raw = String(ref.meta?.name ?? ref.id.split('/').pop() ?? 'asset');
   const extension = raw.split('.').pop()?.toLowerCase();
   const name = extension === format || (format === 'jpeg' && extension === 'jpg') || (format === 'jpg' && extension === 'jpeg') ? raw : `${raw.replace(/\.[a-z0-9]{1,10}$/i, '')}.${format}`;
-  const mime = ({ svg: 'image/svg+xml', svgz: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', bmp: 'image/bmp', tiff: 'image/tiff', tif: 'image/tiff', pdf: 'application/pdf', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', mp4: 'video/mp4', webm: 'video/webm', txt: 'text/plain', md: 'text/markdown', html: 'text/html', csv: 'text/csv', tsv: 'text/tab-separated-values', json: 'application/json', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff' } as Record<string, string>)[format] ?? '';
-  return new File([bytes as BlobPart], name, { type: mime });
+  const mime = ({ glb: 'model/gltf-binary', gltf: 'model/gltf+json', svg: 'image/svg+xml', svgz: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', bmp: 'image/bmp', tiff: 'image/tiff', tif: 'image/tiff', pdf: 'application/pdf', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', mp4: 'video/mp4', webm: 'video/webm', txt: 'text/plain', md: 'text/markdown', html: 'text/html', csv: 'text/csv', tsv: 'text/tab-separated-values', json: 'application/json', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff' } as Record<string, string>)[format] ?? '';
+  return { name, type: mime };
+}
+
+type FileField = Pick<ToolManifest['inputs'][number], 'accept' | 'maxSize'>;
+
+export function acceptsAssetFile(file: { name: string; type: string }, field: FileField): boolean {
+  return !field.accept?.length || field.accept.some(raw => {
+    const accept = raw.toLowerCase();
+    if (accept.startsWith('.')) return file.name.toLowerCase().endsWith(accept);
+    return accept.endsWith('/*') ? file.type.startsWith(accept.slice(0, -1)) : file.type === accept;
+  });
+}
+
+export async function acceptedInputFile(host: HostV1, ref: AssetRef, field: FileField): Promise<File> {
+  const file = await readAssetFile(host, ref);
+  if (!acceptsAssetFile(file, field)) throw new Error('This file type is not accepted by the destination input.');
+  if (file.size > (field.maxSize ?? DEFAULT_FILE_MAX_BYTES)) throw new Error('This source exceeds the destination input’s file limit.');
+  return file;
+}
+
+export async function readInputFile(host: HostV1, ref: AssetRef, field: FileField): Promise<InputFile> {
+  const file = await acceptedInputFile(host, ref, field);
+  return { __file: true, name: file.name, mime: file.type, size: file.size, bytes: new Uint8Array(await file.arrayBuffer()), url: null };
 }
 
 async function measuredMedia(host: HostV1, ref: AssetRef): Promise<AssetRef> {
@@ -78,13 +105,8 @@ export async function openingInputValues(host: HostV1, manifest: ToolManifest, c
     value = (await readTextAsset(host, refs[0]!)).text;
   }
   else if (input.type === 'file') {
-    const files: InputFile[] = [];
-    for (const ref of refs) {
-      const file = await readAssetFile(host, ref);
-      if (file.size > (input.maxSize ?? DEFAULT_FILE_MAX_BYTES)) throw new Error('This source exceeds the destination input’s file limit.');
-      if (input.accept?.length && !input.accept.some(accept => accept.startsWith('.') ? file.name.toLowerCase().endsWith(accept.toLowerCase()) : accept.endsWith('/*') ? file.type.startsWith(accept.slice(0, -1)) : file.type === accept)) throw new Error('This file type is not accepted by the destination input.');
-      files.push({ __file: true, name: file.name, mime: file.type, size: file.size, bytes: new Uint8Array(await file.arrayBuffer()), url: null });
-    }
+    const files = [];
+    for (const ref of refs) files.push(await readInputFile(host, ref, input));
     value = input.multiple ? files : files[0]!;
   } else throw new Error('This input cannot receive a catalog asset.');
   return { [input.id]: value };

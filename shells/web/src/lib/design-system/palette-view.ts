@@ -40,8 +40,8 @@ export function paletteCard(s: BrandSwatch, idx: number, roleGlyph?: string): st
   return `<div class="be-pal-card" data-reorder-row="${esc(s.key)}">
     ${swatchTile({ label: s.name, hex: s.hex, locked: !!s.lock }, { idx, roleGlyph })}
     <label class="be-pal-check"><input type="checkbox" class="field-check" data-be-select="${idx}" aria-label="${esc(tRaw('Select {name}', { name: s.name }))}"><span aria-hidden="true"></span></label>
-    <button type="button" class="be-pal-reorder" data-reorder-handle aria-pressed="false" aria-label="${esc(tRaw('Reorder {name}', { name: s.name }))}" title="${esc(tRaw('Drag to reorder within this group. Or press Space, use arrow keys, then Space to drop.'))}">${icon('grip', { size: 16, filled: true })}</button>
-    <span class="be-pal-name">${esc(s.name)}</span><code class="be-pal-hex">${esc(s.hex || 'transparent')}</code>
+    <button type="button" class="be-pal-name" data-reorder-handle aria-pressed="false" aria-label="${esc(tRaw('Reorder {name}', { name: s.name }))}" title="${esc(t('Use the arrow keys to move within this group. Space drops. Escape cancels.'))}">${esc(s.name)}</button>
+    <code class="be-pal-hex">${esc(s.hex || 'transparent')}</code>
   </div>`;
 }
 

@@ -43,4 +43,13 @@
   .dashboard-view > .settings-header { width: min(1080px, 100% - 2 * var(--dash-gutter, .5rem)); padding-inline: 0; }
   .profile-view:has(> .settings-header) .profile-layout { padding-top: 0; }
   .dashboard-view:has(> .settings-header) .dash-layout { padding-top: 0; }
+  .profile-build-details {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-block: var(--sp-4);
+    color: var(--ui-color-text-muted);
+    user-select: text;
+  }
+  .profile-build-details button { flex: none; }
 }
