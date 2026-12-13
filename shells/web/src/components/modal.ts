@@ -78,8 +78,7 @@ export interface ModalOptions<T> {
   onEscape?: (el: HTMLDialogElement) => void;
   /** Open as a modal (`showModal()`, the default) or, when false, as a non-modal
    *  dialog in the page (`show()`): no backdrop, nothing made inert, and Escape
-   *  still closes the dialog. The two-pane layout opens an inspector this way beside the
-   *  list it inspects. */
+   *  still closes the dialog. */
   modal?: boolean;
   /** Play the CSS entrance transition on open. Default true. False suppresses
    *  @starting-style entrance (for example when paging between assets in place). */

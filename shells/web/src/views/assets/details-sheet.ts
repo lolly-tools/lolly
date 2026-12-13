@@ -25,7 +25,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { aiSignalsChip, assetAiKind } from '../../lib/genai-pill.ts';
 import { announce } from '../../a11y.ts';
 import { mountModal } from '../../components/modal.ts';
-import { followSplitPane, inspectorPaneWanted } from '../../lib/split-inspector.ts';
+import { followSplitPane } from '../../lib/split-inspector.ts';
 import { publishSiteInspection } from '../../lib/site-tools-context.ts';
 import { setSearchBarQuery } from '../../components/search-bar.ts';
 import { playSfx } from '../../lib/sfx.ts';
@@ -517,11 +517,9 @@ export function buildSheet(dt: DetailsCtx): void {
   dt.dlAsPopover = null;
   let clearSiteInspection: (() => void) | undefined;
   let disposeInspector: (() => void) | undefined;
-  // In two panes (lib/split-inspector.ts) the details are the pane beside the browser.
   let stopPane: (() => void) | undefined;
   const modal = mountModal(content, {
     className: 'cat-details',
-    modal: !inspectorPaneWanted(),
     backStack: !cat.preview,
     animateEntrance: !wasOpen,
     initialFocus: (el) => el.querySelector<HTMLElement>('.cat-details-close'),
@@ -566,11 +564,7 @@ export function buildSheet(dt: DetailsCtx): void {
   if (wasOpen) dlg.dataset.paging = pageDir ?? 'swap';
   // The preview starts on the ground the grid is on (the toolbar's Dark ground switch).
   applyAssetGround(dlg);
-  stopPane = followSplitPane(modal, { id: 'assets' });
-  if (dlg.classList.contains('is-split-pane')) {
-    const tile = cat.viewEl.querySelector<HTMLElement>(`.cat-tile[data-id="${CSS.escape(ref.id)}"]`);
-    tile?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-  }
+  stopPane = followSplitPane(modal.el);
   clearSiteInspection = publishSiteInspection(() => dlg.isConnected ? dt.ref : null);
   if (ref.type === 'model') {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');
