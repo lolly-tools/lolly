@@ -56,7 +56,6 @@
 }
 
 /* The unfolded asset viewer has its own divider and keeps details expanded. */
-html[data-layout="split"], absent everywhere else. */
 html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-grip,
 html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-collapse,
 html[data-layout="split"] .cat-details.is-split-pane .cat-inspector-rail { display: none; }
