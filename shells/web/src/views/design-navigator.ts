@@ -548,7 +548,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   el.setAttribute('data-canvas-keys', 'off');
 
   const head = make('div', 'fc-nav-head');
-  const titleEl = make('h2', 'fc-nav-title', t('Artboards'));
   const toggleBtn = make('button', 'fc-nav-toggle');
   toggleBtn.type = 'button';
   const bodyEl = make('div', 'fc-nav-body');
@@ -623,7 +622,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   grip.setAttribute('aria-valuemax', String(NAV_MAX_WIDTH));
   grip.tabIndex = 0;
 
-  head.append(titleEl, toggleBtn);
+  head.append(toggleBtn);
   layersBar.append(layersHead, selectToggleBtn);
   layersEl.append(layersBar, layersList);
   bodyEl.append(listEl, emptyEl, addArtboardBtn, makeAllBtn);
@@ -1833,11 +1832,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     closeMenu();
     layerMenu?.close(false); layerMenu = null;
 
-    // ONE WORD PER DOCUMENT. The title's Slides/Artboards rule is the document's
-    // vocabulary, not the heading's: the row menu already followed it, and the list's
-    // own name and its empty state have to as well, or a deck says "No artboards yet."
-    // under a heading that says Slides.
-    titleEl.textContent = deck ? t('Slides') : t('Artboards');
+    // ONE WORD PER DOCUMENT. The Slides/Artboards rule is the document's
+    // vocabulary: the row menu already followed it, and the list's own name and its
+    // empty state have to as well, or a deck says "No artboards yet." under a list
+    // named Slides.
     listEl.setAttribute('aria-label', deck ? tRaw('Slides') : tRaw('Artboards'));
     emptyEl.textContent = loose && kids.length
       ? t('No artboards. Every box is a loose layer, listed below.')
@@ -1995,7 +1993,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   function applyOpenState(): void {
     el.classList.toggle('is-collapsed', !open);
     bodyEl.hidden = !open;
-    titleEl.hidden = !open;
     // What free-canvas reads before it hands the tool rail over: a collapsed column is a
     // strip of dots with nowhere to put a grid of buttons.
     railSlot.hidden = !open || skin !== 'column';

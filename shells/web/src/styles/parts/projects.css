@@ -113,7 +113,7 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   left: 0;
   top: 0;
   border-radius: calc(var(--ui-radius-control) * 1.5);
-  background: color-mix(in lch, var(--ui-color-action-primary), transparent 45%);
+  background: color-mix(in lch, var(--ui-color-action-primary), transparent 84%);
   box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
   pointer-events: none;
   opacity: 0;
@@ -166,9 +166,7 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 .view-toggle[data-pill-ready] .view-toggle-opt.is-active {
   background: transparent;
   box-shadow: none;
-
-  filter:drop-shadow(0px 1.5px 1.2px color-mix(var(--ui-color-surface-muted) , transparent));
-
+  filter: drop-shadow(0px 1.5px 1.2px color-mix(in oklab, var(--ui-color-surface-muted), transparent));
 }
 
 .view-toggle[data-pill-ready] .view-toggle-opt.is-active[data-contrast-ink="dark"]{filter:none}

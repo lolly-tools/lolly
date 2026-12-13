@@ -165,7 +165,7 @@
 .profile-view .profile-card {
   border-radius: calc(var(--radius) * 1.25);
   padding: 1.25rem 1.4rem;
-  box-shadow: var(--ui-elevation-control);
+
   background-color: color-mix(in oklab, var(--ui-color-surface-raised), var(--ui-color-surface-canvas));
 }
 .profile-view .profile-card[open] {

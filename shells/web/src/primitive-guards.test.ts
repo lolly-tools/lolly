@@ -2212,7 +2212,8 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 91 to 90 on 2026-10-21: the ink ribbon's 8px row left the Design system tab.
     // 90 to 89 (plan 346): the Board's colour chips take --radius-xs.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
-    pin: 104,
+    // 104 to 103: preflight findings take var(--radius) instead of 8px.
+    pin: 103,
     count: (t) => (t.match(/border-radius:\s*\d+(?:\.\d+)?px\s*[;}!]/g) ?? []).length,
     fix: 'use var(--radius-xs|sm|md|lg) (derived from --radius) or var(--radius) for the base panel size',
   },

@@ -42,6 +42,7 @@ const REQUIRED_TOKENS = [
   '--ui-liquid-glass-panel-blur',
   '--ui-liquid-glass-icon-blur',
   '--ui-effect-liquid-glass',
+  '--ui-effect-liquid-glass-bar',
   '--ui-effect-liquid-glass-panel',
   '--ui-effect-liquid-glass-lens',
   '--ui-effect-liquid-glass-icon',
@@ -58,7 +59,7 @@ test('tokens.css declares Liquid Glass tokens and accessibility/depth fallbacks'
 
 test('mobile view tabs float as Liquid Glass capsules with a refractive sliding lens', () => {
   assert.match(PROJECTS, /\.view-toggle\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
-  assert.match(PROJECTS, /\.view-toggle-pill\s*\{[^}]*background:\s*color-mix\(in lch, var\(--ui-color-action-primary\), transparent 45%\);[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass-lens/);
+  assert.match(PROJECTS, /\.view-toggle-pill\s*\{[^}]*background:\s*color-mix\(in lch, var\(--ui-color-action-primary\), transparent 84%\);[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass-lens/);
   assert.match(GALLERY, /footer\.gallery-footer\s+\.gallery-footer-views\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
   assert.match(GALLERY, /footer\.gallery-footer\s+\.gallery-footer-views\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
   assert.match(GALLERY, /\.gallery-footer-views\s+\.view-toggle-pill\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);

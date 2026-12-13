@@ -38,7 +38,8 @@ test('the Start studio can show every UI role without adding any of them to a br
   // 82 to 83 (plan 368, W3): color.selection.handle, the white of a selection handle on a
   // picture. It is in UI_SLOTS, as the other selection colours are.
   // Five motion roles cover pressing, stage moves, exits and the two springs.
-  assert.equal(tokens.length, 88);
+  // 88 to 90: effect.card-well and effect.warn-well cover picker tool cards and preflight warning wells.
+  assert.equal(tokens.length, 90);
   for (const role of ['press', 'stage']) assert.equal(tokens.find(t => t.path.join('.') === `motion.${role}`)?.type, 'duration');
   for (const role of ['exit', 'spring', 'spring-gentle']) assert.equal(tokens.find(t => t.path.join('.') === `motion.${role}`)?.type, 'cubicBezier');
   assert.equal(tokens.find(t => t.path.join('.') === 'color.selection.handle')?.type, 'color');

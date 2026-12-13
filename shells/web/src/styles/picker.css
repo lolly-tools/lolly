@@ -532,8 +532,9 @@
   margin: 4px auto;
   padding: 16px;
   background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
+  border: 1px solid transparent;
   border-radius: calc(var(--radius) * 1.5);
+  box-shadow: var(--ui-effect-card-well);
 }
 
 /* The "Add from URL" entry card reuses the toolcard chrome; its field fills the width. */
@@ -864,8 +865,7 @@
 
 .asset-picker-footer {
   padding: var(--picker-pad-block) var(--picker-pad-inline);
-  border-top: 1px solid var(--ui-color-border-default);
-  background: var(--ui-color-surface-muted);
+  background: color-mix(in oklab, var(--ui-color-surface-muted), transparent);
 }
 
 .asset-picker-upload {

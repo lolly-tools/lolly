@@ -283,11 +283,10 @@
   padding: var(--sp-6) var(--sp-4);
 
   border-radius: var(--ui-radius-control);
-  background: var(--ui-color-surface-muted);
   color: var(--ui-color-text-default);
   font-size: var(--fs-sm);
 }
-.fc-design-check-icon { flex: none; display: inline-flex; color: var(--ui-color-text-muted); }
+.fc-design-check-icon { flex: none; display: inline-flex; color: var(--ui-color-text-muted); opacity:.6; }
 .fc-design-check-icon svg { width: calc(17px * var(--a11y-fs)); height: calc(17px * var(--a11y-fs)); }
 .fc-design-check-copy { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .fc-design-check-copy strong { font-weight: 700; }
