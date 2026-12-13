@@ -146,7 +146,11 @@ volume, a web app volume, an optional Chromium render-worker tier; and a migrate
 - **`renderWorker.enabled` defaults to `false`**, so tools with scripts answer `501`
   until a worker exists. The details for turning it on are below.
 - **Behind an ingress, set `config.rateLimit.trustedProxyHops: 1`**, or per-address
-  limits see only the ingress.
+  limits see only the ingress. Forward WebSocket upgrades (`Upgrade` and `Connection: upgrade`,
+  preserving `Origin`, `Cookie` and `Sec-WebSocket-Protocol`) for both `/ws/collab/*` (live
+  session rooms) and `/ws/workspace` (workspace browse presence, thread events and inbox badges)
+  to the single application owner pod, with an idle read timeout above 60 seconds so 30-second
+  keepalive pings hold the socket open.
 - **Some secrets have no chart value of their own.** Supply them through `extraEnv`, for
   example `LW_RENDER_API_URL_SECRET` for the
   [render API migration](move-from-render-api.md)'s signed result URLs.
@@ -338,8 +342,8 @@ external database and the existing public API proxy.
   serves the signed web app itself. Otherwise Caddy proxies the public web app with
   the session cookie removed.
 - Public open-source API functions continue through the public API proxy until a
-  standalone replacement is qualified. Control-plane paths and `/ws/collab/<session>`
-  go to the Lolly Work server.
+  standalone replacement is qualified. Control-plane paths, `/ws/collab/<session>` and
+  `/ws/workspace` go to the Lolly Work server with WebSocket upgrade headers intact.
 - `node scripts/build-caddyfile.ts` writes `deploy/vm/Caddyfile`, and a repository
   test checks that the Caddyfile and the serverless adapter's route table agree on
   every path except the WebSocket.

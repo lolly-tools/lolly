@@ -9,7 +9,10 @@ sign-in for the first owner.
 It suits a fresh VM, an UpCloud server, a private server or a Dokploy host. It
 includes no private brand pack and no production-instance configuration.
 
-The package pins Lolly Work 1.1.3 and the matching Lolly 1.1.3 web app. The web app has the
+The ready-made package's `deploy/marketplaces/release.json` currently pins the qualified
+Lolly Work 1.1.3 cohort and its matching Lolly 1.1.3 web app; to run the current Lolly Work
+%work{version} release today, use the Helm chart, container images or source Compose route in
+[official installation routes](official-installations.md). The web app has the
 publisher's catalogue key built in, while Lolly Work signs each person's catalogue with a key
 this installation creates. On first start, setup gives the installed web app the
 installation's key instead, so a signed-in browser lists the tools. Before this step

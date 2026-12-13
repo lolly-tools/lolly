@@ -9,7 +9,7 @@ Start with [Use Lolly at your organisation](/info/organisation.html) to see what
 
 - [Adoption & Governance](/info/adoption-governance.html) covers the rollout and the role of brand rules.
 - [Identity and sessions](/info/work-identity.html) covers sign-in and group mapping. [Roles and grants](/info/work-permissions.html) explains roles, grants and the owner guard.
-- [Policy and governance](/info/work-governance.html) covers tool overlays, locked inputs and policy. [Manage organisation AI policy](/info/work-ai-policy.html) covers approvals and execution limits.
+- [Policy and governance](/info/work-governance.html) covers tool overlays, locked inputs, first-use defaults (`/api/v1/policy/first-experience`) and policy as code. [Manage organisation AI policy](/info/work-ai-policy.html) covers approvals and execution limits.
 - [Account data controls](/info/work-account-lifecycle.html) and [Lolly Work storage and data lifecycle](/info/work-data-lifecycle.html) cover exports, offboarding, retention and their limits.
 - [Profiles, brands and tool configuration](/info/configuration.html) covers which tools and design systems a build of Lolly carries.
 
@@ -20,8 +20,8 @@ Start with [Use Lolly at your organisation](/info/organisation.html) to see what
 
 - [Design-system administration](/info/work-design-system-administration.html) covers source inventory, reviewed changes and rollback.
 - [Catalog and content](/info/work-catalog.html) covers shared assets and exposure rules. [Provider guides](/info/work-provider-guides.html) gives each source platform's setup and verification requirements.
-- [Approvals](/info/work-approvals.html) covers review chains and separation of duties. [Rendering and sharing](/info/work-sharing.html) covers links and server output.
-- [Invite an agent to a document](/info/work-document-agents.html) covers scoped document access, expiry and revocation. An invitation does not grant deployment or infrastructure access.
+- [Approvals](/info/work-approvals.html) covers review chains, campaign slice approvals and separation of duties. [Rendering and sharing](/info/work-sharing.html), [Render jobs and batches](/info/work-renders.html) and [Automate with the Lolly Work API](/info/work-automation-api.html) cover server output, multi-edition campaigns (`#/campaigns`, `.ics` calendars), HMAC inbound triggers (`/api/v1/triggers*`) and [organisation delivery destinations](/info/work-delivery.html).
+- [Invite an agent](/info/work-document-agents.html) covers scoped document, project and whole-account (`/api/v1/me/agents`) invitations, expiry and revocation. An invitation never grants deployment or infrastructure access.
 
 <!--i:eti-search-->
 ## Find the next task

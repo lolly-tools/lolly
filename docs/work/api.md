@@ -801,6 +801,24 @@ Limits are 100 threads per session, 50 messages per thread, 4,000 characters per
 message and 64 KB per stored thread. Message bodies are plain text. Attribution and
 timestamps come from the server; audit records contain identifiers, not message text.
 
+### Workspace threads, direct messages and activity
+
+Unified threads cover project general discussion, anchored `folder`, `file`, `session` and
+`campaign-cell` threads, and 1:1 direct messages (`dm`) with colleagues or invited agents. All
+routes require a signed-in person (or an invited agent dispatching in-process through
+`/api/workspace/mcp`).
+
+| Route | Access and response |
+|---|---|
+| `GET /api/v1/projects/:id/threads` | project viewer; `{ enabled, threads, reads, permissions }` |
+| `POST /api/v1/projects/:id/threads` | project commenter or higher (or viewer when viewer comments are on); opens a thread on `project`, `folder`, `file`, `session` or `campaign-cell` |
+| `POST /api/v1/projects/:id/threads/:threadId` | reply, edit own message, resolve/reopen or delete under `permissions` |
+| `POST /api/v1/projects/:id/thread-reads` | project viewer; records read watermarks for up to 100 thread ids |
+| `GET /api/v1/projects/:id/activity` | project viewer (refused `403 ACTIVITY_DISABLED` when `policy.activity.mode` is `off`); project-scoped timeline events |
+| `GET /api/v1/me/threads` | signed-in person; `{ threads, reads }` for the caller's 1:1 direct-message threads with colleagues or invited agents |
+| `POST /api/v1/me/threads` | signed-in person; creates or appends to a `dm` thread (`dm:users:<a>:<b>` or `dm:agent:<userId>:<agentId>`) |
+| `POST /api/v1/me/thread-reads` | signed-in person; records direct-message read watermarks |
+
 ### The collab socket
 
 Live co-editing runs over `GET /ws/collab/:sessionId`, a WebSocket upgrade. A browser
@@ -855,6 +873,14 @@ their operations and checkpoints. Live delivery of a newly added image needs the
 Clients that do not negotiate this version continue to use the existing protocol.
 :::
 
+### The workspace socket
+
+`GET /ws/workspace` is the instance-wide workspace WebSocket (`Sec-WebSocket-Protocol: lolly-workspace-v1`,
+with native-shell one-use tickets issued by `POST /api/v1/collab/workspace/socket-ticket`). It
+streams `welcome`, `peer-update`, `peer-leave`, `thread-event`, `activity-event` and `inbox-badge`
+frames, fencing peer visibility so each member sees only colleagues from shared projects. Clients
+without a live socket can read a snapshot from `GET /api/v1/workspace/presence`.
+
 ### Project session presence
 
 `GET /api/v1/projects/:id/presence` requires project viewer access and `session.view`.
@@ -899,6 +925,19 @@ open, or one that is not a Lolly Design document, answers `404`.
 | `GET /api/v1/sessions/:id/agents` | `{ enabled, canEdit, agents }`. Each row includes `actingFor` (the inviter's display name), expiry, connection state and `canRevoke`; no key or hash |
 | `POST /api/v1/sessions/:id/agents` | `{ label, role, hours? }`, with `viewer` or `editor` access and 1 to 168 hours (default 24). An `editor` agent needs a caller with editor access and edit rights. Refused on archived projects (`403 READ_ONLY`), `409 AGENT_LIMIT` when the caller already has 16 live document and project agent invitations, `503 AGENT_UNAVAILABLE` where no live room host runs. `201 { agent, endpoint, secret }` returns the connection key once |
 | `DELETE /api/v1/sessions/:id/agents/:agentId` | inviter or project manager; revokes the key and closes its connection; `204` |
+
+### Whole-account agent invitations
+
+A signed-in member can delegate their current standing across the instance to a named agent when the
+`agents-account` feature flag is on ([Invite an agent to your whole account](document-agents.md#invite-an-agent-to-your-whole-account)).
+Account keys authenticate only `POST /api/workspace/mcp`, never `/api/v1/mcp` or direct REST calls,
+and credentials in tool answers are replaced with `[withheld from agents]`.
+
+| Route | Access and response |
+|---|---|
+| `GET /api/v1/me/agents` | signed-in person; `{ enabled, agents }`, without secret keys or hashes |
+| `POST /api/v1/me/agents` | signed-in person; `{ label, role, hours? }` (`viewer` or `editor`, 1 to 168 hours). `201 { agent, endpoint, secret }` returns the connection key once |
+| `DELETE /api/v1/me/agents/:agentId` | the inviting person; revokes the invitation immediately; `204` |
 
 <!--i:eti-upload-->
 ## Files and uploads
@@ -1277,7 +1316,7 @@ source. Google Drive is the only browser-consent kind in this version.
 | Route | Action | Notes |
 |---|---|---|
 | `GET /api/v1/destinations` | authenticated; results filtered by `delivery.create` per target | safe fixed-target descriptors visible to this caller; never endpoints, bucket names, prefixes or credential refs |
-| `POST /api/v1/destinations/:id/deliveries?name=…&format=…` | `delivery.create` on `destination:<id>` | verified Lolly export as the raw body; `201` after immediate delivery, or `202 awaiting-approval` when the target binds a chain |
+| `POST /api/v1/destinations/:id/deliveries?name=…&format=…` | `delivery.create` on `destination:<id>` | verified Lolly export as the raw body (optional `?deliverNotBefore=<ISO-8601>` and base64url `x-lolly-editorial` header stored as a `lolly/release-packet-v1` sidecar); `201` after immediate delivery, or `202` when queued for schedule or awaiting an approval chain |
 | `POST /api/v1/destinations/:id/deliveries?projectId=…&fileId=…&checksum=…` | signed-in person + current project viewer access + `delivery.create` | empty body; verified shared original, only with explicit `projectFiles` on a DAM destination |
 | `POST /api/v1/renders/:id/deliveries` | render owner with the tool and `export.server` + `delivery.create` on the body’s `destinationId` | deliver a succeeded durable render's retained output by reference, under the same rules as the job route below |
 | `POST /api/v1/jobs/:id/deliveries` | job owner + `delivery.create` on the body’s `destinationId` | deliver a completed render job’s retained output by reference; JSON `{destinationId,name,format?}` |
@@ -1290,6 +1329,26 @@ record without another provider write. Reusing the key for different bytes/metad
 `409 IDEMPOTENCY_KEY_REUSED`. The raw body, or the referenced job output, must carry Lolly's
 C2PA export assertion. See
 [outbound delivery](delivery.md).
+
+### Campaigns, social calendars and inbound triggers
+
+See [Campaigns and inbound triggers](automation-api.md#campaigns-and-inbound-triggers) and
+[Review a campaign slice](approvals.md#review-a-campaign-slice) for workflows and scopes.
+
+| Route | Access and notes |
+|---|---|
+| `POST /api/v1/campaigns`, `GET /api/v1/campaigns` | member or scoped token (`render` to create; `render`, `delivery` or `approvals.request` to list caller-owned campaigns) |
+| `GET /api/v1/campaigns/calendar`, `POST /api/v1/campaigns/sync-calendar` | calendar query across scheduled cells (`render`, `delivery` or `approvals.request`) and two-way Batch Content Calendar sync (`render`) |
+| `GET /api/v1/campaigns/:id` | campaign record, latest edition, cells and slice approvals |
+| `POST /api/v1/campaigns/:id/editions`, `GET /api/v1/campaigns/:id/editions/:editionId` | create a new edition (reusing unchanged cell dependency hashes, up to 200 cells; accepts `Idempotency-Key`) or read one edition |
+| `GET /api/v1/campaigns/:id/diff` | compare cells, inputs and statuses between two editions |
+| `PATCH /api/v1/campaigns/:id/cells/:cellKey` | update a cell's editorial metadata, `scheduleStatus`, `publishAt`, `timezone`, `embargoUntil`, `expiresAt`, `destinationId` or `assignee` |
+| `POST /api/v1/campaigns/:id/slices/approve`, `POST /api/v1/campaigns/:id/approvals` | raise a `campaign-slice` approval for cells matching a coordinate selector on a chosen `chainId` |
+| `POST /api/v1/campaigns/:id/deliveries` | deliver or schedule (`deliverNotBefore`) approved cells with `lolly/release-packet-v1` sidecars, enforcing embargo and expiry windows |
+| `POST /api/v1/campaigns/:id/calendar-token`, `GET /api/v1/campaigns/:id/calendar.ics` | mint a revocable HMAC calendar token, and serve the read-only `.ics` calendar feed authenticated by that token |
+| `POST /api/v1/triggers`, `GET /api/v1/triggers` | admin; register an inbound webhook trigger (`render`, `render-batch` or `campaign-edition`) bound to a principal, returning the secret once, or list triggers |
+| `GET /api/v1/triggers/:id`, `POST /api/v1/triggers/:id/rotate-secret`, `DELETE /api/v1/triggers/:id` | admin; inspect, rotate the sealed HMAC secret or remove a trigger |
+| `POST /api/v1/triggers/:id` | external caller signed with `x-lolly-timestamp` and `x-lolly-signature: v1=<hex-hmac-sha256>`, checked against `replayWindowSec` and `inbound_trigger_replays` |
 
 ### Managed rule mappings
 
@@ -1361,6 +1420,7 @@ messages and comment notices arrive.
 | `GET /api/v1/policy/tools` | `policy.edit` |
 | `PUT /api/v1/policy/overlays/:toolId` | `policy.edit` |
 | `GET /api/v1/policy/flags`, `PUT /api/v1/policy/flags/:flagId` | `policy.edit` |
+| `GET /api/v1/policy/first-experience`, `PUT /api/v1/policy/first-experience` | `policy.edit` - instance first-use experience defaults projected into `org-config`: featured tools and utilities before a person's first favourite, starting or locked theme and browse view, and the first-visit welcome notice |
 | `GET /api/v1/grants` | `grant.edit` |
 | `POST /api/v1/grants`, `DELETE /api/v1/grants` | `grant.edit` + owner for owner-only actions |
 | `GET /api/v1/config/export` | `policy.edit` |
@@ -1462,8 +1522,6 @@ audit, the fleet of installed apps, setup checks and the static files the server
 | `POST /api/v1/system/setup/account-test` | `instance.config`: exact `{sub}` lookup and retained SCIM/sign-in correlation; no email merge |
 | `GET /api/v1/system/setup/tools/:id` | `instance.config` plus current tool use/export permission: sample input metadata and governed checked formats |
 | `GET /api/v1/system/migrations` | `instance.config` (**owner**) |
-| `GET /api/v1/docs`, `GET /api/v1/docs/:slug` | member - this documentation set |
-| `GET /api/v1/docs/img/:file`, `GET /api/v1/docs/shots/:file`, `GET /api/v1/docs/shots/:file/cred` | member - the images and screenshots those pages show, and a screenshot's Content Credentials as JSON (`404 NO_CRED` when it carries none) |
 
 ### Release notice
 
@@ -1483,6 +1541,7 @@ information only. Nothing here changes the deployment.
 | Route | Notes |
 |---|---|
 | `GET /admin`, `GET /admin/*` | the admin console (static; every call it makes is auth-enforced) |
+| `GET /info/*`, `GET /docs/*` | the signed public documentation and its Markdown twins from `instance.shellDir`, served unauthenticated ahead of the SPA fallback |
 | `GET /tools/*` | a tool's files (`tool.json`, `template.html`, `hooks.js`, ...) from the pack's `tools/<id>/`, never from the shell dist. Gated like `/catalog/*`, and a tool the caller's groups cannot see answers 404, the same absence the tool index shows. A guest may fetch the tool its link opens |
 | `GET /models/*` | the shell's on-device model files, when `instance.shellDir` is set: from the shell dist when it carries them, otherwise passed through to `instance.modelOrigin` (see [configuration](configuration.md#instance)) |
 | `GET /`, `GET /*` | the Lolly web shell, when `instance.shellDir` is set. Registered last, so API/console/catalog/render/link routes always win; `api`, `catalog`, `tools`, `render`, `l`, `e`, `o`, `admin`, `scim`, `healthz`, `activate` and `connect` are reserved prefixes |

@@ -1,7 +1,7 @@
 # docs/img - vendored illustrative marks
 
-Plain images the docs reference via `![alt](img/<file>)` - served member-gated at
-`/api/v1/docs/img/<file>`, rendered by the console as a logo strip (no credential line).
+Plain images the docs reference via `![alt](img/<file>)`, copied verbatim by
+`docs/build.ts` to `/info/work/img/<file>` with no credential line.
 Kept OUTSIDE `docs/shots/` on purpose: everything under shots/ must carry a C2PA
 screen-capture credential (`tests/docs-shots.test.ts`), and a third-party trademark is
 not ours to sign.

@@ -9,8 +9,8 @@
  *
  * Work install pages used to name 1.1.1 in 31 places after 1.1.2 shipped, and the install
  * page and the landing's "Get the app" rail each kept their own copy of the per-platform
- * versions. A token is expanded at build time (docs/build.ts, for every locale) and when the
- * Work bundle is generated (scripts/export-work-docs.ts), so a release bump is one edit.
+ * versions. A token is expanded at build time (docs/build.ts, for every locale), so a release
+ * bump is one edit.
  *
  * Tokens expand everywhere in a page, code blocks included: a version in a `helm install`
  * line drifts exactly like one in prose. An unknown kind or key throws instead of shipping
