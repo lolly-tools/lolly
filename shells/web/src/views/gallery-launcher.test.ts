@@ -479,7 +479,7 @@ test('touch hold-drag respects scroll slop before hold timer, G key groups focus
 
   const qrTile = env.originalNodes.get('qr-code')!;
 
-  // 1. Touch swipe > 8px BEFORE hold timer fires cancels lift so scrolling works normally.
+  // 1. Touch swipe BEFORE hold timer fires cancels lift so scrolling works normally.
   dispatchPointer(env.win, qrTile, 'pointerdown', {
     clientX: 50,
     clientY: 50,
@@ -503,6 +503,9 @@ test('touch hold-drag respects scroll slop before hold timer, G key groups focus
     clientX: 50,
     clientY: 50,
     pointerType: 'touch',
+  });
+  dispatchPointer(env.win, env.win.document, 'pointermove', {
+    clientX: 60, clientY: 50, pointerType: 'touch',
   });
   await wait(40);
   assert.ok(env.win.document.querySelector('.launcher-drag-ghost'), 'touch hold lifts drag ghost');
