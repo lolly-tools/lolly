@@ -149,3 +149,49 @@ test('a catalog PDF shows its recorded size at once, its pages from the viewer\'
     console.error(JSON.stringify({ errors, body: (await page.locator('body').innerText()).slice(-3500) })); throw error;
   } finally { await context.close(); await closeBrowser(); }
 });
+
+test('a narrow browse pane keeps its selected asset and the adjacent inspector usable', { skip: !origin, timeout: 90_000 }, async () => {
+  const browser = await getBrowser();
+  const context = await browser.newContext({ viewport: { width: 951, height: 669 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  try {
+    await page.addInitScript(() => {
+      localStorage.setItem('lolly-split', JSON.stringify({ assets: 1 / 3 }));
+      localStorage.setItem('lolly:asset-inspector', JSON.stringify({ collapsed: 1 }));
+    });
+    await page.goto(`${origin}/#/a`, { waitUntil: 'domcontentloaded' });
+    const first = page.locator('.cat-tile[data-id]').first();
+    await first.locator('.cat-tile-open').click();
+    const dialog = page.locator('dialog.cat-details.is-split-pane[open]');
+    await dialog.waitFor();
+    const title = dialog.locator('.cat-inspector-head');
+    await title.waitFor();
+    assert.equal(await dialog.locator('.cat-inspector-grip').isVisible(), false);
+    assert.equal(await title.evaluate(el => el.inert), false);
+    const preview = (await dialog.locator('.cat-details-preview').boundingBox())!;
+    await page.waitForFunction(() => {
+      const preview = document.querySelector('.cat-details-preview')!.getBoundingClientRect();
+      const title = document.querySelector('.cat-inspector-head')!.getBoundingClientRect();
+      return Math.abs(title.top - preview.bottom) < 2;
+    });
+    const close = dialog.locator('.cat-details-close');
+    await close.scrollIntoViewIfNeeded();
+    const closeBox = (await close.boundingBox())!;
+    assert.ok(closeBox.x < preview.x + preview.width / 2 && closeBox.height >= 44);
+    await page.waitForFunction(() => {
+      const r = document.querySelector('.cat-tile[data-id]')?.getBoundingClientRect();
+      return !!r && r.top < innerHeight && r.bottom > 0;
+    });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    const controls = await page.locator('.catalog .gallery-topbar > :is(.mobile-brand-logo, .view-toggle-wrap, .gallery-topright)').evaluateAll(els =>
+      els.map(el => el.getBoundingClientRect().toJSON() as { left: number; top: number; right: number; bottom: number; width: number }));
+    assert.equal(controls.length, 3);
+    for (const [i, a] of controls.entries()) {
+      assert.ok(a.width > 0 && a.left >= 0 && a.right <= preview.x, JSON.stringify(a));
+      for (const b of controls.slice(i + 1)) assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1);
+    }
+    await close.click();
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(await page.locator('html[data-edge-dock]').count(), 0);
+  } finally { await context.close(); await closeBrowser(); }
+});

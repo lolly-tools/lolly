@@ -646,8 +646,44 @@ html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector {
   min-height: 0;
 }
 html[data-layout="split"] dialog.cat-details.is-split-pane .cat-inspector .cat-details-body { overflow: visible; }
-/* The inspector's own grip and collapse step aside in components/asset-inspector-dock.css,
-   which is unlayered. */
+/* Keep Close at the inner edge, clear of the landscape status controls. */
+html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header {
+  position: sticky;
+  top: 0;
+  flex: none;
+  justify-content: flex-start;
+  padding-block-start: max(var(--sp-3), var(--safe-top));
+}
+html[data-layout="split"] dialog.cat-details.is-split-pane > .cat-details-header .cat-details-close {
+  order: -1;
+  margin-inline-start: 0;
+}
+/* The fixed browse controls normally measure the entire window. With an asset
+   open, lay them out inside the remaining pane as its divider moves. */
+html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-block-end: var(--sp-6);
+  padding: 0;
+}
+html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar > :is(.mobile-brand-logo, .view-toggle-wrap, .gallery-topright) {
+  position: static;
+  inset: auto;
+  transform: none;
+  margin: 0;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar .view-toggle-wrap {
+  container-type: normal;
+}
+html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar :is(.view-toggle, .gallery-topright) { flex-wrap: wrap; }
+html[data-layout="split"][data-edge-dock] .catalog .gallery-topbar .view-toggle-label { display: none; }
 /* With the details open beside the browser, the browse footer has only the browser pane's width,
    so it takes the phone's two rows: the search on top, the links as icons below. */
 html[data-layout="split"][data-edge-dock] .gallery-footer { flex-wrap: wrap; gap: .5rem .3rem; padding-inline: .5rem; }

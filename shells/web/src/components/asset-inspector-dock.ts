@@ -149,7 +149,7 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   const max = () => Math.max(MIN, Math.min(640, dialog.clientWidth - 320));
   const actual = () => collapsed ? RAIL : Math.min(max(), Math.max(MIN, width));
   const layout = () => {
-    const shut = desktop.matches && collapsed;
+    const shut = desktop.matches && !dialog.classList.contains('is-split-pane') && collapsed;
     dialog.classList.toggle('is-inspector-collapsed', shut); dialog.style.setProperty('--cat-inspector-width', `${actual()}px`);
     const closeHost = dialog.querySelector<HTMLElement>(':scope > .cat-details-header') ?? (shut ? rail : titleRow);
     if (close && close.parentElement !== closeHost) { const focused = document.activeElement === close; if (closeHost === rail) closeHost.prepend(close); else closeHost.append(close); if (focused) close.focus({ preventScroll: true }); }
