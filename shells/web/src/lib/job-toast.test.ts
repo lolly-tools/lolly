@@ -92,3 +92,15 @@ test('completed job links allow ordinary destinations and keep other schemes as 
   assert.equal(links.some(link => link.getAttribute('href')?.startsWith('data:')), false);
   assert.ok(Array.from(toast.querySelectorAll('.job-row-note')).some(note => note.textContent === 'Result saved' && note.tagName === 'SPAN'));
 });
+
+test('byte-counted jobs format readable sizes and the panel collapse button uses an icon glyph', () => {
+  const toast = document.querySelector<HTMLElement>('.job-toast')!;
+  const dl = startJob({ title: 'Downloading everything for offline', heavy: false, cancel: () => {} });
+  dl.progress(292750, 273095264, 'Speech voices', 'bytes');
+  toast.querySelector<HTMLElement>('[data-act="expand"]')?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  const counts = Array.from(toast.querySelectorAll('.job-row-count')).map(el => el.textContent);
+  assert.ok(counts.includes('286 KB of 260 MB'), JSON.stringify(counts));
+  const collapse = toast.querySelector<HTMLButtonElement>('button.job-collapse[data-act="collapse"]')!;
+  assert.ok(collapse?.querySelector('svg'), 'collapse button renders SVG chevron');
+  dl.finish();
+});

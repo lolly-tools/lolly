@@ -65,10 +65,39 @@
     width: var(--chrome-h); height: var(--chrome-h); padding: 0; border-radius: var(--radius-round);
     display: inline-flex; flex: none;
   }
-  /* Re-centre the avatar dot/image now the pill padding is gone. */
+  /* Re-centre the avatar mark/image now the pill padding is gone. */
   .gallery-topbar .profile-link::before,
+  .gallery-topbar .profile-link-mark,
   .gallery-topbar .profile-link-avatar {
     left: 50%; transform: translate(-50%, -50%);
+  }
+}
+
+/* An unnamed profile link carries only its circular swirl or avatar, so size the
+   box to a true circle rather than leaving trailing pill padding beside the mark. */
+.gallery-topbar .profile-link:not(:has(.profile-link-name)) {
+  width: var(--chrome-h);
+  min-width: var(--chrome-h);
+  height: var(--chrome-h);
+  padding: 0;
+  justify-content: center;
+}
+.gallery-topbar .profile-link:not(:has(.profile-link-name)) :is(.profile-link-mark, .profile-link-avatar) {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .gallery-topbar .profile-link-name { display: none; }
+  .gallery-topbar .profile-link {
+    width: var(--chrome-h);
+    min-width: var(--chrome-h);
+    height: var(--chrome-h);
+    padding: 0;
+    justify-content: center;
+  }
+  .gallery-topbar .profile-link :is(.profile-link-mark, .profile-link-avatar) {
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -484,7 +513,11 @@ html[data-ios-large-type] .gallery-topbar .profile-link {
   justify-content: center;
 }
 /* The toolbar now clears its own space in normal flow. */
-html[data-ios-large-type] .gallery-topbar ~ .featured-mount .featured { --featured-top-space: 0px; }
+html[data-ios-large-type] .gallery-topbar ~ .featured-mount .featured,
+html[data-ios-large-type] .cat-fav-strip .featured { --featured-top-space: 0px; }
+html[data-ios-large-type] .catalog { --catalog-pad-top: 0px; }
+html[data-ios-large-type] .projects { padding-top: 0; }
+html[data-ios-large-type] .gallery:not(.has-featured) .tool-masonry { padding-top: var(--sp-4); }
 
 @layer chrome {
   .notification-badge { position: absolute; top: -.15rem; inset-inline-end: -.15rem; min-width: 1.25rem; padding: .1rem .25rem; border-radius: var(--radius-pill); font-size: var(--fs-xs); line-height: 1.1; text-align: center; pointer-events: none; }
