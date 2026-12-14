@@ -74,6 +74,26 @@ describe('Timezone browser renderer', { skip }, () => {
     await browser?.close();
     await new Promise<void>((r) => server?.close(() => r()));
   });
+  it('leaves touch navigation to the containing tool stage and still accepts controls', async () => {
+    const page = await open({ renderer: 'vector', motion: 'still' });
+    try {
+      const surface = page.locator('.tz-interaction');
+      const box = await surface.boundingBox();
+      assert.ok(box);
+      const cdp = await page.context().newCDPSession(page);
+      const point = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: point.x + 45, y: point.y + 25 }],
+      });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(220);
+      assert.equal(new URL(page.url()).searchParams.has('view'), false, 'touch did not rotate the globe');
+      await page.getByRole('button', { name: 'Zoom in' }).click();
+      await page.waitForURL(/view=/);
+    } finally { await page.close(); }
+  });
   it('fits the containing export artboard in both renderers without changing the size', async () => {
     for (const renderer of ['vector', 'webgl']) {
       const page = await open({

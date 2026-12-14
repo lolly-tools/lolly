@@ -22,7 +22,7 @@ if (typeof dom.window.matchMedia !== 'function') {
 
 const { setupStageNav } = await import('./tool-stage-nav.ts');
 
-function mount() {
+function mount(editorLayout = false) {
   const stage = document.createElement('div');
   const outer = document.createElement('div');
   const canvas = document.createElement('div');
@@ -33,7 +33,7 @@ function mount() {
   outer.appendChild(canvas);
   stage.appendChild(outer);
   document.body.appendChild(stage);
-  const nav = setupStageNav(stage, outer, canvas, 800, null);
+  const nav = setupStageNav(stage, outer, canvas, 800, null, undefined, { editorLayout });
   return { stage, outer, owned, plain, nav, teardown() { nav.destroy(); stage.remove(); } };
 }
 
@@ -53,8 +53,8 @@ function transformOf(outer: HTMLElement): { scale: number; tx: number; ty: numbe
   return { scale: s ? Number(s[1]) : 1, tx: p ? Number(p[1]) : 0, ty: p ? Number(p[2]) : 0 };
 }
 
-function mountSized() {
-  const h = mount();
+function mountSized(editorLayout = false) {
+  const h = mount(editorLayout);
   const rect = (x: number, y: number, w: number, hgt: number): DOMRect =>
     ({ x, y, left: x, top: y, right: x + w, bottom: y + hgt, width: w, height: hgt, toJSON: () => ({}) }) as DOMRect;
   h.stage.getBoundingClientRect = () => rect(0, 0, 1000, 700);
@@ -157,8 +157,39 @@ test('two-finger pan at scale 1 preserves translation on release instead of rese
   } finally { h.teardown(); }
 });
 
-test('double-tap at Fit zooms in 2x about the tapped point and a second double-tap returns to Fit', () => {
+test('ordinary tools reserve one-finger drag and taps for input even when zoomed', () => {
   const h = mountSized();
+  try {
+    tap(h.plain, 1, 300, 200, 100);
+    tap(h.plain, 2, 305, 204, 220);
+    assert.equal(h.nav.viewState().scale, 1);
+    pinch(h.plain);
+    const before = h.nav.viewState();
+    assert.ok(before.scale > 1);
+    pointer(h.plain, 'pointerdown', 3, 100, 100);
+    pointer(h.plain, 'pointermove', 3, 200, 180);
+    pointer(h.plain, 'pointerup', 3, 200, 180);
+    assert.deepEqual(h.nav.viewState(), before);
+  } finally { h.teardown(); }
+});
+
+test('lifting one finger does not turn ordinary tool navigation into a one-finger drag', () => {
+  const h = mountSized();
+  try {
+    pointer(h.plain, 'pointerdown', 1, 100, 100);
+    pointer(h.plain, 'pointerdown', 2, 200, 100);
+    pointer(h.plain, 'pointermove', 2, 260, 100);
+    pointer(h.plain, 'pointerup', 2, 260, 100);
+    const before = h.nav.viewState();
+    assert.ok(before.scale > 1);
+    pointer(h.plain, 'pointermove', 1, 200, 180);
+    pointer(h.plain, 'pointerup', 1, 200, 180);
+    assert.deepEqual(h.nav.viewState(), before);
+  } finally { h.teardown(); }
+});
+
+test('double-tap at Fit zooms in 2x about the tapped point and a second double-tap returns to Fit', () => {
+  const h = mountSized(true);
   try {
     tap(h.plain, 1, 300, 200, 100);
     tap(h.plain, 2, 305, 204, 240);
@@ -176,7 +207,7 @@ test('double-tap at Fit zooms in 2x about the tapped point and a second double-t
 });
 
 test('two taps 200px apart or a drag followed by a tap do not trigger double-tap zoom', () => {
-  const h = mountSized();
+  const h = mountSized(true);
   try {
     tap(h.plain, 1, 100, 200, 100);
     tap(h.plain, 2, 300, 200, 220);
@@ -192,7 +223,7 @@ test('two taps 200px apart or a drag followed by a tap do not trigger double-tap
 });
 
 test('fc-touch-tap supports bidirectional double-tap and defaults omitted coordinates to stage centre', () => {
-  const h = mountSized();
+  const h = mountSized(true);
   try {
     h.stage.dispatchEvent(new dom.window.CustomEvent('fc-touch-tap', { detail: { at: 100 } }));
     h.stage.dispatchEvent(new dom.window.CustomEvent('fc-touch-tap', { detail: { at: 220 } }));

@@ -178,7 +178,9 @@ export function mount(root: HTMLElement, state: State) {
   surface.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0) return;
+      // The shared tool stage owns two-finger navigation. A touch must not
+      // start a competing globe drag or capture either finger from the stage.
+      if (e.button !== 0 || e.pointerType === 'touch') return;
       drag = { x: e.clientX, y: e.clientY, v: [...state.view], moved: false, roll: e.shiftKey };
       surface.setPointerCapture(e.pointerId);
     },
@@ -187,7 +189,7 @@ export function mount(root: HTMLElement, state: State) {
   surface.addEventListener(
     'pointermove',
     (e) => {
-      if (!drag) return;
+      if (e.pointerType === 'touch' || !drag) return;
       const b = surface.getBoundingClientRect(),
         dx = (e.clientX - drag.x) / b.width,
         dy = (e.clientY - drag.y) / b.height;
@@ -200,7 +202,7 @@ export function mount(root: HTMLElement, state: State) {
     { signal }
   );
   const end = (e: PointerEvent) => {
-    if (!drag) return;
+    if (e.pointerType === 'touch' || !drag) return;
     const moved = drag.moved;
     drag = null;
     if (surface.hasPointerCapture(e.pointerId)) surface.releasePointerCapture(e.pointerId);
