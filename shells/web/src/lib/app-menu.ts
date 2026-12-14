@@ -45,6 +45,7 @@ const FOLDERS_MAX = 12;
 export function initAppMenu(host: MenuHost): void {
   const win = window as TauriWindow;
   if (!win.__TAURI_INTERNALS__) return;
+  void import('./system-search.ts').then(m => m.initSystemSearch(host));
 
   const data = async (): Promise<AppMenuData> => {
     // Same source the gallery reads - the synced index global (localized
