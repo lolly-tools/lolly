@@ -12,9 +12,9 @@
  *    and composite sidebar rows (.input-row--checkbox, .vec-field, .num-field,
  *    closed details.input-section) to their visual container box, and adopting
  *    overlays into any open Top-Layer modal <dialog>.
- *  - 2D spatial navigation (D-pad, Left Stick, and Alt+Arrow): interval-overlap
- *    column/row scoring so wide banners, toolbars, masonry cards and sidebars
- *    connect naturally without zig-zagging across secondary card badges.
+ *  - 2D spatial navigation (D-pad, Left Stick, plain Arrow keys, and Alt+Arrow):
+ *    interval-overlap column/row scoring so wide banners, toolbars, masonry cards
+ *    and sidebars connect naturally without zig-zagging across secondary card badges.
  *  - Value-adjust lock: pressing A (South) on a slider ([role="slider"],
  *    input[type="range"]) or <select> locks D-pad / Left Stick to step values
  *    (with LB/RB 10x fast-stepping on sliders) until A or B releases the lock.
@@ -45,14 +45,18 @@ import { createGamepadOsk, isGamepadOskTarget } from './gamepad-osk.ts';
 import { playSfx } from './sfx.ts';
 import { isTypingTarget } from './typing-target.ts';
 import {
+  ARROW_KEY_TO_DIR,
   CARD_CHROME_SKIP_SELECTOR,
   CARD_MENU_BUTTON_SELECTOR,
   decodeHatSwitchAxis,
   isNintendoGamepadLayout,
+  isValueLockableControl,
   positionGamepadTooltipBubble,
   resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
+  resolvePlainArrowSpatialDir,
+  stepLockedControl,
   triggerQuickSelect,
   type GamepadRoleButtons,
   type NavDir,
@@ -67,11 +71,15 @@ import {
 } from './webhid-gamepad.ts';
 
 export {
+  ARROW_KEY_TO_DIR,
   decodeHatSwitchAxis,
   isNintendoGamepadLayout,
+  isValueLockableControl,
   resolveGamepadIconButtonTip,
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
+  resolvePlainArrowSpatialDir,
+  stepLockedControl,
   triggerQuickSelect,
   type GamepadRoleButtons,
   type NavDir,
@@ -183,14 +191,6 @@ export function isInsideSacredStage(el: Element | null): boolean {
 
 function isHtmlEl(el: unknown): el is HTMLElement {
   return Boolean(el && typeof el === 'object' && (el as Node).nodeType === 1);
-}
-
-function isInputEl(el: Element | null): el is HTMLInputElement {
-  return el?.tagName === 'INPUT';
-}
-
-function isSelectEl(el: Element | null): el is HTMLSelectElement {
-  return el?.tagName === 'SELECT';
 }
 
 function isDialogEl(el: unknown): el is HTMLDialogElement {
@@ -463,7 +463,7 @@ export function collectSpatialTargets(doc: Document, currentFocused: Element | n
   const out: HTMLElement[] = [];
 
   for (const el of raw) {
-    if (el.classList.contains('skip-link') || el.classList.contains('app-view')) continue;
+    if (el.classList.contains('skip-link') || el.classList.contains('app-view') || el.closest('.view-loading')) continue;
     if (el.closest('[data-gamepad-osk]')) continue;
     if (isInsideSacredStage(el)) continue;
     // Skip hidden native range input when paired with custom-slider next sibling.
@@ -501,57 +501,6 @@ export function collectSpatialTargets(doc: Document, currentFocused: Element | n
     }
   }
   return out;
-}
-
-/** True when pressing A on `el` should enter value-adjust lock rather than click. */
-export function isValueLockableControl(el: Element | null): boolean {
-  if (!isHtmlEl(el)) return false;
-  if (isSelectEl(el)) return !el.disabled;
-  if (isInputEl(el) && el.type === 'range') return !el.disabled;
-  return el.getAttribute('role') === 'slider' && el.getAttribute('aria-disabled') !== 'true';
-}
-
-/** Step a value-locked slider or `<select>`. Returns true if the value changed. */
-export function stepLockedControl(el: HTMLElement, dir: NavDir, fast = false): boolean {
-  const doc = el.ownerDocument;
-  const view = doc.defaultView ?? window;
-
-  if (isInputEl(el) && el.type === 'range') {
-    const before = el.value;
-    const count = fast ? 10 : 1;
-    for (let i = 0; i < count; i++) {
-      if (dir === 'right' || dir === 'up') el.stepUp();
-      else el.stepDown();
-    }
-    if (el.value === before) return false;
-    el.dispatchEvent(new view.Event('input', { bubbles: true }));
-    el.dispatchEvent(new view.Event('change', { bubbles: true }));
-    return true;
-  }
-
-  if (el.getAttribute('role') === 'slider') {
-    const before = el.getAttribute('aria-valuenow');
-    const key = fast
-      ? (dir === 'right' || dir === 'up' ? 'PageUp' : 'PageDown')
-      : (dir === 'right' || dir === 'up' ? 'ArrowRight' : 'ArrowLeft');
-    el.dispatchEvent(new view.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-    return el.getAttribute('aria-valuenow') !== before;
-  }
-
-  if (isSelectEl(el)) {
-    const delta = dir === 'right' || dir === 'down' ? 1 : -1;
-    let idx = el.selectedIndex + delta;
-    while (idx >= 0 && idx < el.options.length && el.options[idx]?.disabled) {
-      idx += delta;
-    }
-    if (idx < 0 || idx >= el.options.length || idx === el.selectedIndex) return false;
-    el.selectedIndex = idx;
-    el.dispatchEvent(new view.Event('input', { bubbles: true }));
-    el.dispatchEvent(new view.Event('change', { bubbles: true }));
-    return true;
-  }
-
-  return false;
 }
 
 /**
@@ -629,7 +578,7 @@ const REPEAT_INITIAL_MS = 300;
 const REPEAT_STEP_MS = 105;
 const REPEAT_FAST_MS = 68;
 
-let booted = false;
+const bootedWindows = new WeakSet<Window>();
 
 function pulseGamepadHaptic(pad: Gamepad | null, strong: boolean): void {
   if (!pad || prefersReducedMotion()) return;
@@ -693,13 +642,14 @@ function scrollControlClearOfStickyHeader(frame: HTMLElement): void {
 }
 
 export function initGamepadFocus(): void {
-  if (booted || typeof window === 'undefined' || typeof document === 'undefined') return;
-  booted = true;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || bootedWindows.has(window)) return;
+  bootedWindows.add(window);
 
   let modality: Modality = 'pointer';
   let trackedControl: HTMLElement | null = null;
   let trackedFrame: HTMLElement | null = null;
   let lockedControl: HTMLElement | null = null;
+  let spatialFocusTarget: HTMLElement | null = null;
   let reticleVisible = false;
   let syncRaf = 0;
   let pollRaf = 0;
@@ -925,7 +875,9 @@ export function initGamepadFocus(): void {
 
     reconcileLockedControl(active);
 
-    const shouldShow = modality === 'gamepad' || (modality === 'keyboard' && safeMatchesFocusVisible(active));
+    const shouldShow =
+      modality === 'gamepad' ||
+      (modality === 'keyboard' && (active === spatialFocusTarget || safeMatchesFocusVisible(active)));
     if (!shouldShow) {
       hideReticle();
       return;
@@ -1023,6 +975,7 @@ export function initGamepadFocus(): void {
         return r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight;
       });
       const first = inView ?? targets[0]!;
+      spatialFocusTarget = first;
       first.focus({ preventScroll: true });
       scrollControlClearOfStickyHeader(resolveFocusFrameElement(first));
       syncReticleNow(false);
@@ -1042,6 +995,7 @@ export function initGamepadFocus(): void {
       return false;
     }
 
+    spatialFocusTarget = next;
     next.focus({ preventScroll: true });
     scrollControlClearOfStickyHeader(resolveFocusFrameElement(next));
     syncReticleNow(false);
@@ -1062,6 +1016,7 @@ export function initGamepadFocus(): void {
         osk.close({ commitChange: true, restoreFocus: false });
       }
       modality = 'pointer';
+      spatialFocusTarget = null;
       releaseLock(true);
       if (document.documentElement.dataset.gamepadActive) {
         delete document.documentElement.dataset.gamepadActive;
@@ -1089,21 +1044,9 @@ export function initGamepadFocus(): void {
       modality = 'keyboard';
 
       // Universal Alt + Arrow 2D spatial jump across chrome controls when not editing text.
-      if (
-        e.altKey &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.shiftKey &&
-        !isTypingTarget() &&
-        (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
-      ) {
-        const map: Record<string, NavDir> = {
-          ArrowUp: 'up',
-          ArrowDown: 'down',
-          ArrowLeft: 'left',
-          ArrowRight: 'right',
-        };
-        if (moveSpatial(map[e.key]!, null)) {
+      const altDir = ARROW_KEY_TO_DIR[e.key];
+      if (altDir && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !isTypingTarget()) {
+        if (moveSpatial(altDir, null)) {
           e.preventDefault();
           return;
         }
@@ -1116,6 +1059,19 @@ export function initGamepadFocus(): void {
     },
     { capture: true },
   );
+
+  // Plain ArrowUp/Down/Left/Right 2D spatial focus in bubble phase, yielding to any
+  // component handler that called preventDefault(), typing/value fields, composite ARIA
+  // widgets, interactive render stages, and scrollable prose containers.
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    const isOverlayScoped = resolveActiveNavigationScope(document) !== document.body;
+    const dir = resolvePlainArrowSpatialDir(e, document, window, isOverlayScoped);
+    if (!dir) return;
+    modality = 'keyboard';
+    if (moveSpatial(dir, null)) {
+      e.preventDefault();
+    }
+  });
 
   document.addEventListener(
     'focusin',
