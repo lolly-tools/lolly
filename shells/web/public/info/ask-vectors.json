@@ -5,8 +5,8 @@
   "dim": 384,
   "count": 2915,
   "dtype": "q8",
-  "corpusHash": "5162f02a02b53e2e5fc24b736fd8a5b9fa33a97361a1dd27546bdbea67b3e19a",
+  "corpusHash": "1b0cced19d3a7d31e20b42af628c74bb085741f69f4b6106b17f3bf9f0c29ceb",
   "recordsHash": "05c953973826a27c0a2421329ba4a07d976461d308f8f45584abd10b61c9c515",
-  "binSha256": "9867bf8c1fbed2a07442cba13066f6d0a43e2f151d7b8534a692e2b4f0fbdaeb",
-  "builtAt": "2026-12-13T14:52:29.652Z"
+  "binSha256": "7853562b382919f02d7853e02ac186d7d559ede778de7a863e947d686ddab165",
+  "builtAt": "2026-12-14T15:08:36.298Z"
 }
