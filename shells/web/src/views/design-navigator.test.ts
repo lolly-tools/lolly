@@ -308,17 +308,18 @@ test('ties on order fall back to x, so a board drawn to the left still lists in 
   f.nav.destroy();
 });
 
-test('title: Artboards until a frame carries timing, notes or a build step', () => {
+test('list vocabulary: Artboards until a frame carries timing, notes or a build step, with no redundant head title', () => {
   const plain = mount(THREE);
-  assert.equal(plain.nav.el.querySelector('.fc-nav-title')!.textContent, 'Artboards');
+  assert.equal(plain.nav.el.querySelector('.fc-nav-head .fc-nav-title'), null);
+  assert.equal(plain.nav.el.querySelector('.fc-nav-list')!.getAttribute('aria-label'), 'Artboards');
   plain.nav.destroy();
 
   const timed = mount(THREE.map((b) => (b.id === 'f1' ? { ...b, dur: 4 } : b)));
-  assert.equal(timed.nav.el.querySelector('.fc-nav-title')!.textContent, 'Slides');
+  assert.equal(timed.nav.el.querySelector('.fc-nav-list')!.getAttribute('aria-label'), 'Slides');
   timed.nav.destroy();
 
   const noted = mount(THREE.map((b) => (b.id === 'f2' ? { ...b, notes: 'say hello' } : b)));
-  assert.equal(noted.nav.el.querySelector('.fc-nav-title')!.textContent, 'Slides');
+  assert.equal(noted.nav.el.querySelector('.fc-nav-list')!.getAttribute('aria-label'), 'Slides');
   noted.nav.destroy();
 });
 
@@ -579,10 +580,10 @@ test('row menu: the injected verbs, and Present only when the host offers it', (
   const menu = f.nav.el.querySelector<HTMLElement>('.fc-nav-menu')!;
   assert.equal(menu.getAttribute('role'), 'menu');
   const labels = [...menu.querySelectorAll('.fc-nav-menu-label')].map((e) => e.textContent);
-  // THREE carries no timing, no notes and no build step, so the list is titled
+  // THREE carries no timing, no notes and no build step, so the list is named
   // "Artboards" - and the menu says the same word. It used to offer "Duplicate slide" /
   // "Delete slide" / "Add artboard after" in one menu on a poster.
-  assert.equal(f.nav.el.querySelector('.fc-nav-title')!.textContent, 'Artboards');
+  assert.equal(f.nav.el.querySelector('.fc-nav-list')!.getAttribute('aria-label'), 'Artboards');
   assert.deepEqual(labels, ['Duplicate artboard', 'Delete artboard', 'Present from here', 'Add artboard after', 'Move up', 'Move down']);
   assert.equal(menu.getAttribute('aria-label'), 'Artboard actions');
   const items = [...menu.querySelectorAll<HTMLButtonElement>('.fc-nav-menu-item')];
@@ -604,7 +605,7 @@ test('row menu: a DECK says slide, and the same document says artboard when it i
   // The vocabulary is a property of the document, not of the menu: one authored
   // speaker note is what makes this list "Slides", and the menu has to follow it.
   const f = mount(THREE.map((b) => (b.id === 'f2' ? { ...b, notes: 'say hello' } : b)), { present: true });
-  assert.equal(f.nav.el.querySelector('.fc-nav-title')!.textContent, 'Slides');
+  assert.equal(f.nav.el.querySelector('.fc-nav-list')!.getAttribute('aria-label'), 'Slides');
   kebab(f.rowById('f2')).dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
   const menu = f.nav.el.querySelector<HTMLElement>('.fc-nav-menu')!;
   assert.deepEqual([...menu.querySelectorAll('.fc-nav-menu-label')].map((e) => e.textContent),

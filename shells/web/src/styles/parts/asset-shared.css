@@ -152,6 +152,7 @@
   display: grid; place-items: center; /* centres the stub text when there's no image */
   overflow: hidden;
   place-content:center;
+  border-radius: 0 0 var(--ui-radius-control) var(--ui-radius-control);
 }
 
 /* Every asset sits on one soft checkerboard in the app's own scheme (object-tiles.css).
@@ -305,12 +306,13 @@
 .cat-panel-foot a, .cat-download { color: hsl(var(--primary-text)); }
 
 /* Font download links under each specimen. */
-.cat-font-downloads { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: 12px; place-content:center; }
+.cat-font-downloads { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: 12px; place-content:end; }
 .cat-download {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: var(--fs-sm); font-weight: 600; text-decoration: none;
   padding: var(--sp-3) var(--sp-5); border: 1px solid transparent; border-radius: var(--radius);
-  background: var(--ui-color-surface-raised); transition: border-color var(--dur-1), background var(--dur-1);
+  background: color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-surface-raised) 20%); transition: border-color var(--dur-1), background var(--dur-1);
+  color: var(--ui-color-text-default);
 }
 .cat-download:hover { border-color: hsl(var(--primary) / .5); background: hsl(var(--muted) / .5); }
 /* The Swatches section's palette-download links are <button>s (they mint blobs,
@@ -674,11 +676,11 @@ html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
 }
 .cat-dl::backdrop { background: #0008; }
 .cat-dl-themes { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.cat-dl-theme { padding: 3px; border: 2px solid transparent; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+.cat-dl-theme { padding: 3px; border: 0 solid transparent; border-radius: var(--radius-pill); background: none; cursor: pointer; }
 .cat-dl-theme.is-active { border-color: hsl(var(--primary)); }
 /* The hairline is an outline so it draws over the two halves: a pairing for a dark ground
    can hold white or a pale tint, which has no edge of its own on a light page. */
-.cat-dl-duo { display: inline-flex; width: 30px; height: 18px; border-radius: var(--radius-pill); overflow: hidden; border: 0; outline: 1px solid hsl(var(--foreground) / .16); outline-offset: -1px; }
+.cat-dl-duo { display: inline-flex; width: 30px; height: 18px; border-radius: var(--radius-pill); overflow: hidden; border: 0; }
 .cat-dl-duo i { flex: 1; }
 /* The radio rows are `.field-toggle` + `.field-radio` (fields.css) - box, dot, hover,
    focus ring and hit-area all come from the primitive. The only delta left here is the

@@ -29,7 +29,7 @@
   ) center / 16px 16px;
   color: var(--ui-color-text-default);
   overflow: hidden;
-  box-shadow: var(--object-shadow), var(--object-inset);
+  box-shadow: var(--object-inset);
   transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
     box-shadow var(--ui-motion-card-hover), opacity var(--ui-motion-feedback),
     translate var(--dur-3) var(--ui-motion-spring-gentle);

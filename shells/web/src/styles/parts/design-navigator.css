@@ -40,7 +40,12 @@
   box-shadow: var(--ui-elevation-panel);
   overflow: hidden;
 }
-.fc-nav.is-collapsed { width: 36px; padding-inline: var(--sp-2); }
+.fc-nav.is-collapsed {
+  width: 36px;
+  padding-inline: var(--sp-2);
+  background: none;
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--ui-color-surface-raised) 80%, transparent), transparent);
+}
 /* The module writes a live `width` inline while the grip is dragged, so both widths
    above are the DEFAULTS a host that never touches the grip gets. */
 .fc-nav svg {
@@ -135,6 +140,7 @@
   align-items: center;
   gap: var(--sp-3);
   min-height: calc(20px * var(--a11y-fs));
+  place-content:end;
 }
 .fc-nav-title {
   flex: 1 1 auto;

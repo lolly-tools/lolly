@@ -2682,7 +2682,6 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 .embed-editor-head {
   display: flex; align-items: center; gap: var(--sp-5);
   padding: var(--sp-7) var(--sp-8);
-  border-bottom: 1px solid hsl(var(--border));
 }
 .embed-editor-spark { color: hsl(var(--primary-text)); font-size: var(--fs-xl); flex: none; }
 .embed-editor-title { margin: 0; font-size: calc(15px * var(--a11y-fs)); font-weight: 600; flex: 1; min-width: 0; }
@@ -2695,15 +2694,14 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .embed-editor-form {
   overflow-y: auto;
-  padding: var(--sp-7) var(--sp-8);
-  border-right: 1px solid hsl(var(--border));
+  padding: var(--sp-7) var(--sp-4);
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--border)) transparent;
 }
 .embed-editor-side {
   display: flex; flex-direction: column; gap: 14px;
   overflow-y: auto;
-  padding: var(--sp-7) var(--sp-8);
+  padding: var(--sp-7) var(--sp-4);
 }
 .embed-editor-side .asset-picker-toolcard-preview { flex: 1; }
 .embed-editor-actions {

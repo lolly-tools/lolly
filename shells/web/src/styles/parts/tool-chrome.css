@@ -794,7 +794,7 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   align-items: flex-start;
   gap: 11px;
   padding: 9px 11px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid transparent;
   background: hsl(var(--muted) / 0.5);
   font-size: var(--fs-sm);
@@ -847,9 +847,10 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
    differs per tone too). */
 .preflight-finding.is-warn {
   --aspect-warn: 38 92% 45%;
-  border-color: hsl(var(--aspect-warn) / 0.5);
-  background: hsl(var(--aspect-warn) / 0.12);
+  border-color: transparent;
+  background: hsl(var(--aspect-warn) / 0.05);
   color: hsl(var(--foreground));
+  box-shadow: var(--ui-effect-warn-well);
 }
 .preflight-finding.is-warn .preflight-finding-figure {
   background: hsl(var(--aspect-warn) / 0.18);
@@ -937,7 +938,6 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   align-items: center;
   gap: var(--sp-4);
   padding: 14px 16px;
-  border-bottom: 1px solid hsl(var(--border));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--ui-type-tracking-label);

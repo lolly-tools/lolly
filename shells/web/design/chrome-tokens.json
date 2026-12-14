@@ -235,6 +235,47 @@
           "css": "inset 3px 3px 12px -4px var(--ui-color-surface-canvas)"
         }
       }
+    },
+    "card-well": {
+      "$type": "shadow",
+      "$description": "Soft inset border wash for recessed picker tool cards.",
+      "$value": {
+        "color": "#cfd8e380",
+        "offsetX": "0px",
+        "offsetY": "0px",
+        "blur": "16px",
+        "spread": "0px"
+      },
+      "$extensions": {
+        "tools.lolly": {
+          "css": "inset 0 0 1em color-mix(in oklab, hsl(var(--border)), transparent)"
+        }
+      }
+    },
+    "warn-well": {
+      "$type": "shadow",
+      "$description": "Amber inset hairline and top wash for preflight warning findings.",
+      "$value": [
+        {
+          "color": "#dc8a0980",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "1px",
+          "spread": "0.5px"
+        },
+        {
+          "color": "#dc8a0940",
+          "offsetX": "0px",
+          "offsetY": "8px",
+          "blur": "20px",
+          "spread": "-4px"
+        }
+      ],
+      "$extensions": {
+        "tools.lolly": {
+          "css": "inset 0 0 1px .5px hsl(38 92% 45% / 0.5), inset 0 .5em 1.3em -.25em hsl(38 92% 45% / 0.25)"
+        }
+      }
     }
   },
   "ring-focus": {

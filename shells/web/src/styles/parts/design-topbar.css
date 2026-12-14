@@ -107,7 +107,7 @@
    parts/a11y.css): most of these buttons are a glyph plus a hidden label, so the
    glyph IS the type as far as a largeText reader is concerned. */
 .dtb-ic { display: inline-flex; }
-.dtb-ic svg { display: block; stroke-width:1.75px; opacity:.75; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
+.dtb-ic svg { display: block; stroke-width:2px; opacity:1; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
 .dtb-btn:hover svg { opacity: 1; stroke-width: 2px; }
 .dtb-btn:hover:not(:disabled) { background: var(--ui-color-surface-muted); }
 .dtb-btn:active:not(:disabled) { filter: brightness(0.94); }
@@ -133,7 +133,7 @@
 .dtb-split {     box-shadow: var(--ui-effect-bevel);display: inline-flex; align-items: stretch; border-radius: var(--ui-radius-control); overflow: hidden;    background: var(--ui-color-surface-muted); }
 .dtb-split .dtb-btn { border: 0; border-radius: 0; }
 .dtb-split-main { padding-inline-end: var(--sp-3); }
-.dtb-split .dtb-split-caret { padding-inline: var(--sp-2); border-inline-start: 1px solid var(--ui-color-border-default); }
+.dtb-split .dtb-split-caret { padding-inline: var(--sp-2); border-inline-start: 1px solid color-mix(in oklab, var(--ui-color-border-default), transparent 70%); }
 .dtb-split .dtb-split-caret .dtb-ic svg { width: calc(14px * var(--a11y-fs)); height: calc(14px * var(--a11y-fs)); }
 
 .design-topbar .dtb-tool-title {

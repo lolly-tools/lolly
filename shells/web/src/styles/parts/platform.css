@@ -124,11 +124,21 @@
    .chip--flag in shape (small, bold, letter-spaced label) but a different
    species (3px corner-badge radius, not a 999px pill; positioned, not inline)
    so it stays its own full recipe rather than joining that merge. */
-.plat-chip-flag { font-family:"SUSE Mono";
-  position: absolute; top: .25rem; right: .5rem;
-  font-size: calc(.55rem * var(--a11y-fs)); font-weight: 700; line-height: 1;
-  padding: .2rem .32rem; border-radius: calc(var(--radius)*.6);
-  background: hsl(0 0% 100% / .88); color: hsl(0 0% 10%);
+.plat-chip-flag {
+  font-family: var(--font-mono);
+  position: absolute;
+  top: .65rem;
+  right: .65rem;
+  font-size: calc(.55rem * var(--a11y-fs));
+  font-weight: 700;
+  line-height: 1;
+  padding: .2rem .32rem;
+  border-radius: calc(var(--radius) * .6);
+  background: color-mix(in oklab, var(--ui-color-surface-muted), transparent 30%);
+  -webkit-backdrop-filter: saturate(1.5);
+  backdrop-filter: saturate(1.5);
+  color: var(--ui-color-text-accent);
+  mix-blend-mode: luminosity;
 }
 .plat-chip-flag.is-static { position: static; display: inline-block; }
 /* The favourites star a host view may render on a swatch card (swatch() opts.fav) - the

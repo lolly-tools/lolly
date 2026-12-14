@@ -98,8 +98,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/design-navigator.ts": {
-      "lines": 1523,
-      "largestFunctionLines": 1678,
+      "lines": 1520,
+      "largestFunctionLines": 1675,
       "importFanIn": 1,
       "importFanOut": 14,
       "typeEscapes": 0

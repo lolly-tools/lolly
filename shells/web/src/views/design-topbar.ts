@@ -323,7 +323,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const redoBtn = mkBtn('redo', t('Redo'), GLYPH.redo);
   undoBtn.addEventListener('click', () => opts.history.undo());
   redoBtn.addEventListener('click', () => opts.history.redo());
-  centre.append(undoBtn, redoBtn, sep());
+  centre.append(undoBtn, redoBtn);
   if (opts.revisions) {
     const revisionsBtn = mkBtn('history', t('History'), icon('history'));
     revisionsBtn.addEventListener('click', () => opts.revisions?.open());
