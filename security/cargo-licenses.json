@@ -429,6 +429,7 @@
     "objc2-core-image@0.3.2": "Zlib OR Apache-2.0 OR MIT",
     "objc2-core-location@0.3.2": "Zlib OR Apache-2.0 OR MIT",
     "objc2-core-services@0.3.2": "Zlib OR Apache-2.0 OR MIT",
+    "objc2-core-spotlight@0.3.2": "Zlib OR Apache-2.0 OR MIT",
     "objc2-core-text@0.3.2": "Zlib OR Apache-2.0 OR MIT",
     "objc2-encode@4.1.0": "MIT",
     "objc2-exception-helper@0.1.1": "Zlib OR Apache-2.0 OR MIT",

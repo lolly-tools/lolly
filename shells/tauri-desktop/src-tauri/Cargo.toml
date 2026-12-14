@@ -118,8 +118,11 @@ objc2-web-kit = { version = "0.3", default-features = false, features = ["std", 
 # The native frame (plans/321): the title-bar double-click, recent documents
 # and the Dock menu. Same versions Wry and tao already build, so nothing new is
 # fetched; only the headers named here are compiled.
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSString", "NSURL", "NSUserDefaults"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSDate", "NSDictionary", "NSString", "NSURL", "NSUserActivity", "NSUserDefaults"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSDocumentController", "NSMenu", "NSMenuItem", "NSResponder", "NSWindow"] }
+# System Spotlight (src/spotlight.rs, plans/321 M3): the rows a person can open,
+# listed in the system search. Same objc2 family as above, one more framework.
+objc2-core-spotlight = { version = "0.3", default-features = false, features = ["std", "CSSearchableIndex", "CSSearchableItem", "block2", "CSSearchableItemAttributeSet", "CSSearchableItemAttributeSet_Documents", "CSSearchableItemAttributeSet_General", "CSSearchableItemAttributeSet_Media"] }
 # Device agent detection (src/agents/detect.rs) reads CFBundleIdentifier from each
 # app's Info.plist, which may be binary. Tauri already builds this crate on macOS.
 plist = "1"

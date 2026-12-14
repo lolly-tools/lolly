@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:8133e7f2-cc66-4345-8476-4ed172ca4502",
+  "serialNumber": "urn:uuid:625fd74e-4dae-4816-8b40-1c497b352552",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-13T21:18:38.366Z",
+    "timestamp": "2026-12-14T07:01:21.819Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -10577,6 +10577,31 @@
         {
           "alg": "SHA-256",
           "content": "583300ad934cba24ff5292aee751ecc070f7ca6b39a574cc21b7b5e588e06a0b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/objc2-core-spotlight@0.3.2",
+      "name": "objc2-core-spotlight",
+      "version": "0.3.2",
+      "purl": "pkg:cargo/objc2-core-spotlight@0.3.2",
+      "scope": "required",
+      "licenses": [
+        {
+          "expression": "Zlib OR Apache-2.0 OR MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b7b49ed7257b0fe84be8cdc9f99435c39cd8d278eb7e7f3db4214c68c81cfb6d"
         }
       ],
       "properties": [
