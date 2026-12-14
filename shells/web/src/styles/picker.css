@@ -36,7 +36,12 @@
     backdrop-filter: none;
   }
 }
-:where(html[data-ui-depth="flat"], html[data-a11y-contrast="high"]) .asset-picker-panel {
+html[data-ui-depth="flat"] .asset-picker-panel {
+  background: var(--ui-color-surface-overlay);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-a11y-contrast="high"] .asset-picker-panel {
   background: var(--ui-color-surface-overlay);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
