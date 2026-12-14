@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:625fd74e-4dae-4816-8b40-1c497b352552",
+  "serialNumber": "urn:uuid:5401a47e-710c-4d3f-80e2-bfa544f3b4fd",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-14T07:01:21.819Z",
+    "timestamp": "2026-12-14T15:08:37.005Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -35977,6 +35977,26 @@
         {
           "alg": "SHA-512",
           "content": "d9b97c9f7f8690a04a41047c0990beb7edcdbe358204d87d4b40db7eeee1afbf898de83bd6371993bb8a17a9a8f066578c8c2cf8d97a8e1bc07c750edf6d15b9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/vite@8.4.2",
+      "name": "vite",
+      "version": "8.4.2",
+      "purl": "pkg:npm/vite@8.4.2",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7787421ef7f02022a020c86333fcfb8de0dc9346fc8bf5b1fa05d728d3de27f9168b0b2c77c6f47ae1d5495d405cf25f9d3fd671321ac6cb9e5817a67b1529cf"
         }
       ],
       "properties": [
