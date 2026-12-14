@@ -30,6 +30,8 @@
     border-radius: 0;
     box-shadow: none;
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     padding: 0;
     /* The dialog's panel raises itself over the page. Inside the window that would put
        the panel over the window's own resize grips. */

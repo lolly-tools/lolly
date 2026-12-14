@@ -13,6 +13,62 @@ const imageRequest = new WeakMap<HTMLImageElement, symbol>();
 // The signed image loader assigns the native src only after checking the downloaded bytes.
 const pendingBaked = new WeakSet<HTMLImageElement>();
 
+/** Maximum concurrent baked-cover reads per document so cold signed fetches do not stall in the connection pool. */
+export const MAX_CONCURRENT_BAKED_COVERS = 4;
+
+interface ActiveBakedLoad {
+  gcar: HTMLElement;
+  img: HTMLImageElement;
+  cleanup: () => void;
+}
+
+interface QueuedBakedLoad {
+  highPriority: boolean;
+  start: () => boolean;
+}
+
+interface BakedLoadPool {
+  active: Map<symbol, ActiveBakedLoad>;
+  queue: QueuedBakedLoad[];
+}
+
+const bakedPools = new WeakMap<Document, BakedLoadPool>();
+
+function poolFor(doc: Document): BakedLoadPool {
+  let pool = bakedPools.get(doc);
+  if (!pool) {
+    pool = { active: new Map(), queue: [] };
+    bakedPools.set(doc, pool);
+  }
+  return pool;
+}
+
+function pruneBakedPool(pool: BakedLoadPool): void {
+  for (const [request, entry] of pool.active) {
+    if (!entry.gcar.isConnected || imageRequest.get(entry.img) !== request) {
+      entry.cleanup();
+    }
+  }
+}
+
+function drainBakedPool(pool: BakedLoadPool): void {
+  pruneBakedPool(pool);
+  while (pool.active.size < MAX_CONCURRENT_BAKED_COVERS && pool.queue.length > 0) {
+    const next = pool.queue.shift()!;
+    next.start();
+  }
+}
+
+function enqueueBakedLoad(pool: BakedLoadPool, item: QueuedBakedLoad): void {
+  if (item.highPriority) {
+    let idx = 0;
+    while (idx < pool.queue.length && pool.queue[idx]!.highPriority) idx += 1;
+    pool.queue.splice(idx, 0, item);
+  } else {
+    pool.queue.push(item);
+  }
+}
+
 /** A failed or stalled preview releases the serial queue and stays visibly failed. */
 export async function loadGalleryLook(
   gcar: HTMLElement,
@@ -65,29 +121,54 @@ export function placeBakedCover(
 ): boolean {
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
   if (!gcar.isConnected || !img || pendingBaked.has(img) || (img.getAttribute('src') && img.dataset.held === undefined)) return false;
+  const pool = poolFor(gcar.ownerDocument);
+  pruneBakedPool(pool);
   const request = Symbol();
   imageRequest.set(img, request);
   delete img.dataset.held;
   pendingBaked.add(img);
-  const stop = (): void => { pendingBaked.delete(img); img.removeEventListener('load', loaded); img.removeEventListener('error', failed); };
-  const loaded = (): void => {
-    stop();
-    if (!gcar.isConnected || imageRequest.get(img) !== request) return;
-    void href.then((target) => slide.querySelector('a')?.setAttribute('href', target)).catch(() => { /* the default route stays */ });
-    markLookReady(gcar, slide);
-  };
-  const failed = (): void => {
-    stop();
-    if (!gcar.isConnected || imageRequest.get(img) !== request) return;
-    img.removeAttribute('src');
-    onMissing();
-  };
-  img.addEventListener('load', loaded);
-  img.addEventListener('error', failed);
+  const highPriority = img.getAttribute('fetchpriority') === 'high';
   // A card far down the page fetches its file when the page gets there, not on arrival.
-  if (img.getAttribute('fetchpriority') !== 'high') img.loading = 'lazy';
+  if (!highPriority) img.loading = 'lazy';
   img.decoding = 'async';
-  img.src = url;
+
+  const start = (): boolean => {
+    if (!gcar.isConnected || imageRequest.get(img) !== request) {
+      pendingBaked.delete(img);
+      return false;
+    }
+    const cleanup = (): void => {
+      pendingBaked.delete(img);
+      img.removeEventListener('load', loaded);
+      img.removeEventListener('error', failed);
+      pool.active.delete(request);
+    };
+    const stop = (): void => {
+      const wasActive = pool.active.has(request);
+      cleanup();
+      if (wasActive) drainBakedPool(pool);
+    };
+    const loaded = (): void => {
+      stop();
+      if (!gcar.isConnected || imageRequest.get(img) !== request) return;
+      void href.then((target) => slide.querySelector('a')?.setAttribute('href', target)).catch(() => { /* the default route stays */ });
+      markLookReady(gcar, slide);
+    };
+    const failed = (): void => {
+      stop();
+      if (!gcar.isConnected || imageRequest.get(img) !== request) return;
+      img.removeAttribute('src');
+      onMissing();
+    };
+    pool.active.set(request, { gcar, img, cleanup });
+    img.addEventListener('load', loaded);
+    img.addEventListener('error', failed);
+    img.src = url;
+    return true;
+  };
+
+  if (pool.active.size < MAX_CONCURRENT_BAKED_COVERS) start();
+  else enqueueBakedLoad(pool, { highPriority, start });
   return true;
 }
 
@@ -96,10 +177,10 @@ export interface CoverTarget { tool: { id: string; version?: string }; look: { t
 
 /**
  * Put every baked cover this visitor's context allows onto its card: one context read and
- * one manifest for the whole grid, then the browser loads each picture by itself. A cover
- * placed here does not wait for the render queue, which is held behind the welcome and
- * runs one job at a time on idle. Performance UI draws no live look, and a picture that
- * needs no render costs that mode nothing, so its cards get their baked cover too.
+ * one manifest for the whole grid, then bounded downloads start eager cards ahead of lazy
+ * cards. A cover placed here does not wait for the render queue, which is held behind the
+ * welcome and runs one job at a time on idle. Performance UI draws no live look, and a
+ * picture that needs no render costs that mode nothing, so its cards get their baked cover too.
  *
  * `targetOf` reads a card's tool and first look, `hrefOf` gives the address the look
  * opens, and `renderLive` queues a card whose baked file turned out to be missing.
@@ -112,8 +193,14 @@ export function placeBakedCovers<T extends CoverTarget>(
   hrefOf: (target: T) => Promise<string>,
   renderLive: (gcar: HTMLElement) => void,
 ): number {
-  let placed = 0;
+  const high: HTMLElement[] = [];
+  const rest: HTMLElement[] = [];
   for (const gcar of cars) {
+    if (gcar.querySelector('.gcar-slide--ex .gcar-img')?.getAttribute('fetchpriority') === 'high') high.push(gcar);
+    else rest.push(gcar);
+  }
+  let placed = 0;
+  for (const gcar of [...high, ...rest]) {
     const slide = gcar.isConnected ? gcar.querySelector<HTMLElement>('.gcar-slide--ex') : null;
     const target = slide ? targetOf(gcar, slide) : null;
     const url = target ? baked.fileFor(target.tool, target.index, target.look.templateId) : null;

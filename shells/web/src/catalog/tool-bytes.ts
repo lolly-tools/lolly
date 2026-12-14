@@ -120,6 +120,42 @@ export function installToolByteVerification(): void {
 const objectURLs = new Map<string, Promise<string>>();
 let objectBytes = 0;
 const resourceDependencies = new Map<string, Set<string>>();
+
+interface AssetFormatEntry { checksum?: string; mime?: string }
+let cachedAssetFormats: { key: string; byHref: Map<string, AssetFormatEntry> } | null = null;
+
+/** Parse and index the signed asset catalog once per snapshot and deployment root. */
+export function assetFormatLookup(
+  assetText: string,
+  assetIndexHash: string,
+  base: string,
+  qualify: (url: string) => string = instancePath,
+): Map<string, AssetFormatEntry> {
+  const rootHref = new URL(qualify('/'), base).href;
+  const key = `${assetIndexHash}::${base}::${rootHref}`;
+  if (cachedAssetFormats?.key === key) return cachedAssetFormats.byHref;
+  const index = JSON.parse(assetText) as {
+    assets: {
+      formats?: { url: string; checksum?: string; mime?: string }[];
+      locales?: Record<string, { url: string; checksum?: string; mime?: string }[]>;
+    }[];
+  };
+  const byHref = new Map<string, AssetFormatEntry>();
+  for (const asset of index.assets) {
+    for (const entry of asset.formats ?? []) {
+      const href = new URL(qualify(entry.url), base).href;
+      if (!byHref.has(href)) byHref.set(href, { checksum: entry.checksum, mime: entry.mime });
+    }
+    for (const list of Object.values(asset.locales ?? {})) {
+      for (const entry of list) {
+        const href = new URL(qualify(entry.url), base).href;
+        if (!byHref.has(href)) byHref.set(href, { checksum: entry.checksum, mime: entry.mime });
+      }
+    }
+  }
+  cachedAssetFormats = { key, byHref };
+  return byHref;
+}
 function reaches(start: string, target: string, seen = new Set<string>()): boolean {
   if (start === target) return true;
   if (seen.has(start)) return false;
@@ -158,9 +194,7 @@ async function resourceURL(raw: string, ancestors: Set<string>): Promise<string>
     } else {
       const snapshot = await getCatalogSnapshot();
       if (!snapshot?.assetText || !snapshot.envelope.assetIndexHash) throw new Error('The preview resource is absent from the signed asset catalog.');
-      const index = JSON.parse(snapshot.assetText) as { assets: { formats?: { url: string; checksum?: string; mime?: string }[]; locales?: Record<string, { url: string; checksum?: string; mime?: string }[]> }[] };
-      const format = index.assets.flatMap(asset => [...(asset.formats ?? []), ...Object.values(asset.locales ?? {}).flat()])
-        .find(format => new URL(instancePath(format.url), base).href === absolute);
+      const format = assetFormatLookup(snapshot.assetText, snapshot.envelope.assetIndexHash, base).get(absolute);
       if (!format?.checksum) throw new Error('The preview resource has no signed byte checksum.');
       const response = await instanceResourceFetch(absolute, { redirect: 'error', signal: AbortSignal.timeout(15000) }); bytes = await boundedBytes(response); mime = format.mime ?? response.headers.get('content-type') ?? '';
       const { sha256Hex } = await import('../../../../engine/src/catalog-integrity.ts');

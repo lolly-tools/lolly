@@ -18,7 +18,9 @@
   left: max(5vw, calc(var(--safe-left) + 8px));
   right: max(5vw, calc(var(--safe-right) + 8px));
   z-index: 1001;
-  background: transparent;
+  background: color-mix(in oklab, var(--ui-color-surface-overlay) 88%, transparent);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
   color: var(--ui-color-text-default);
   border: none;
   border-radius: var(--ui-radius-surface);
@@ -26,6 +28,18 @@
   flex-direction: column;
   box-shadow: var(--ui-elevation-overlay);
   overflow: hidden;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .asset-picker-panel {
+    background: var(--ui-color-surface-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+:where(html[data-ui-depth="flat"], html[data-a11y-contrast="high"]) .asset-picker-panel {
+  background: var(--ui-color-surface-overlay);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .asset-picker-header, .asset-picker-tabs, .asset-picker-footer { flex-shrink: 0; }
 

@@ -171,29 +171,36 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
 
 .view-toggle[data-pill-ready] .view-toggle-opt.is-active[data-contrast-ink="dark"]{filter:none}
 
-/* Each label follows the surface below it when the controls use glass. */
-@media not (prefers-reduced-transparency: reduce) {
+/* Each label follows the surface below when the controls use glass.
+   Declared unconditionally and cleared under prefers-reduced-transparency so
+   engines without that media feature (Firefox) keep adaptive tab contrast. */
+:root {
+  --view-tab-adaptive: 1;
+  --view-tab-dark-ink: color-mix(in srgb, black 95%, hsl(var(--primary)));
+  --view-tab-light-ink: color-mix(in srgb, white 98%, hsl(var(--primary)));
+}
+html[data-ui-depth="flat"] {
+  --view-tab-adaptive: initial;
+  --view-tab-dark-ink: initial;
+  --view-tab-light-ink: initial;
+}
+html[data-a11y-contrast="high"] {
+  --view-tab-adaptive: initial;
+  --view-tab-dark-ink: initial;
+  --view-tab-light-ink: initial;
+}
+[data-adaptive-glass] {
+  --ui-liquid-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.1) 0%, hsl(var(--card) / 0.3) 100%);
+  --ui-liquid-glass-lens: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04));
+}
+.gallery-footer:has(.gallery-footer-views[data-adaptive-glass])::before {
+  opacity: .12;
+}
+@media (prefers-reduced-transparency: reduce) {
   :root {
-    --view-tab-adaptive: 1;
-    --view-tab-dark-ink: color-mix(in srgb, black 95%, hsl(var(--primary)));
-    --view-tab-light-ink: color-mix(in srgb, white 98%, hsl(var(--primary)));
-  }
-  html[data-ui-depth="flat"] {
     --view-tab-adaptive: initial;
     --view-tab-dark-ink: initial;
     --view-tab-light-ink: initial;
-  }
-  html[data-a11y-contrast="high"] {
-    --view-tab-adaptive: initial;
-    --view-tab-dark-ink: initial;
-    --view-tab-light-ink: initial;
-  }
-  [data-adaptive-glass] {
-    --ui-liquid-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.1) 0%, hsl(var(--card) / 0.3) 100%);
-    --ui-liquid-glass-lens: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .04));
-  }
-  .gallery-footer:has(.gallery-footer-views[data-adaptive-glass])::before {
-    opacity: .12;
   }
 }
 .view-toggle-opt[data-contrast-ink="dark"] { --view-tab-ink: var(--view-tab-dark-ink); }
@@ -666,17 +673,26 @@ html[data-a11y-motion="reduce"] .projects :is(.group-drop-cover, .group-drop-cov
   .projects { padding-top: calc(4.2rem + var(--chrome-grow) + var(--safe-top)); }
 
   .projects-head { flex-wrap: wrap; column-gap: 8px; row-gap: 10px; margin-bottom: 14px; }
-  /* flex-basis 0 so a long title never forces the count/menu to wrap - it just
-     grows into the leftover space on row 1 and ellipsis-truncates. */
-  .projects-title { flex: 1 1 0; font-size: calc(17px * var(--a11y-fs)); }
-  .projects-head-spacer { display: none; }
-  .projects-count { order: 3; flex: 0 0 auto; }
-  .projects-head-menu { order: 4; }
+  /* Row 1 belongs to folder navigation and identity; the spacer breaks onto Row 2
+     so toolbar actions never crush the folder heading on narrow phone screens. */
+  .projects-head > .projects-back { order: 0; }
+  .projects-title,
+  .projects-head > .projects-name-input { order: 1; flex: 1 1 0; min-width: 0; }
+  .projects-title { font-size: calc(17px * var(--a11y-fs)); }
+  .projects-head > .projects-name-input { width: auto; }
+  .projects-count { order: 2; flex: 0 0 auto; }
+  .projects-head-menu { order: 3; }
+  .projects-head > .projects-head-spacer { display: block; order: 4; flex: 0 0 100%; height: 0; }
+  .projects-head > .projects-head-spacer:last-child { display: none; }
+  .projects-head > :is(.projects-create-btn, .projects-batch-btn) { order: 5; }
   /* Scoped to the header - `.projects-render.btn` is a SHARED class (bulk bar's
      "Render selection", move-picker confirm, new-folder Create), and an unscoped
      order/flex here would reorder + full-width those too (e.g. shove the bulk bar's
      primary Render below Delete). The header button is a direct child of .projects-head. */
-  .projects-head .projects-render.btn { order: 5; flex: 1 1 100%; justify-content: center; padding: 11px 14px; font-size: var(--fs-lg); }
+  .projects-head .projects-render.btn { order: 6; flex: 1 1 100%; justify-content: center; padding: 11px 14px; font-size: var(--fs-lg); }
+  .projects-head.is-compact > .projects-render.btn > .btn-label {
+    position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none;
+  }
 
   /* When a selection is active the floating bulk bar covers the bottom of the grid;
      reserve room so the last row can scroll clear of it. Toggled by syncBulkBar(). */

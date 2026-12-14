@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
-import { loadGalleryLook, placeBakedCover } from './gallery-look-loader.ts';
+import { loadGalleryLook, MAX_CONCURRENT_BAKED_COVERS, placeBakedCover, placeBakedCovers, slideFinished } from './gallery-look-loader.ts';
 import { carouselDotsMarkup } from './gallery-carousel.ts';
 
 test('a timed-out render stays failed when it eventually resolves', async () => {
@@ -167,4 +167,86 @@ test('a late render cannot clear or replace a baked cover that arrived while it 
     assert.equal(s.slide.querySelector('a')?.getAttribute('href'), '#baked', result);
     s.dom.window.close();
   }
+});
+
+test('placeBakedCovers bounds concurrent cover loads, prioritizes eager cards, and drains every queued cover and fallback', async () => {
+  const cardsMarkup = Array.from({ length: 8 }, (_, idx) => {
+    const prio = idx === 4 || idx === 5 ? ' fetchpriority="high"' : '';
+    return `<div class="gcar" data-tool="tool-${idx}"><ol class="gcar-track"><li class="gcar-slide gcar-slide--ex" data-look-pending><a href="#old-${idx}"><img class="gcar-img"${prio}></a></li></ol>${carouselDotsMarkup(1)}</div>`;
+  }).join('');
+  const dom = new JSDOM(`<div class="grid">${cardsMarkup}</div>`);
+  const cars = Array.from(dom.window.document.querySelectorAll<HTMLElement>('.gcar'));
+  const imgs = cars.map((c) => c.querySelector<HTMLImageElement>('.gcar-img')!);
+  const slides = cars.map((c) => c.querySelector<HTMLElement>('.gcar-slide--ex')!);
+  const missing: string[] = [];
+
+  const baked = {
+    context: 'demo-ctx',
+    fileFor: (tool: { id: string }) => `/catalog/previews/covers/${tool.id}.light.webp`,
+  };
+  const placed = placeBakedCovers(
+    baked,
+    cars,
+    (gcar) => ({ tool: { id: gcar.dataset.tool! }, look: { templateId: 'cover' }, index: 0 }),
+    (target) => Promise.resolve(`#/tool/${target.tool.id}?template=cover`),
+    (gcar) => { missing.push(gcar.dataset.tool!); },
+  );
+
+  assert.equal(placed, 8);
+  for (const slide of slides) assert.equal(slideFinished(slide), true, 'queued covers hold their slides against live renders');
+
+  // Eager cards (4 and 5) plus the first two lazy cards (0 and 1) occupy the 4 active slots.
+  const activeIndices = () => imgs.map((img, i) => (img.hasAttribute('src') ? i : -1)).filter((i) => i >= 0);
+  assert.equal(MAX_CONCURRENT_BAKED_COVERS, 4);
+  assert.deepEqual(activeIndices(), [0, 1, 4, 5]);
+  assert.equal(imgs[2]!.hasAttribute('src'), false);
+  assert.equal(imgs[3]!.hasAttribute('src'), false);
+  assert.equal(imgs[6]!.hasAttribute('src'), false);
+  assert.equal(imgs[7]!.hasAttribute('src'), false);
+
+  // Detach queued card 2 before its turn arrives so the drain skips detached cards cleanly.
+  cars[2]!.remove();
+
+  // Add a late eager card while all 4 slots are busy; the eager card jumps ahead of lazy cards 3, 6, 7.
+  dom.window.document.querySelector('.grid')!.insertAdjacentHTML(
+    'beforeend',
+    `<div class="gcar" data-tool="tool-8"><ol class="gcar-track"><li class="gcar-slide gcar-slide--ex" data-look-pending><a href="#old-8"><img class="gcar-img" fetchpriority="high"></a></li></ol>${carouselDotsMarkup(1)}</div>`,
+  );
+  const lateCar = dom.window.document.querySelector<HTMLElement>('[data-tool="tool-8"]')!;
+  const lateSlide = lateCar.querySelector<HTMLElement>('.gcar-slide--ex')!;
+  const lateImg = lateCar.querySelector<HTMLImageElement>('.gcar-img')!;
+  assert.equal(placeBakedCover(lateCar, lateSlide, '/catalog/previews/covers/tool-8.light.webp', Promise.resolve('#/tool/tool-8'), () => { missing.push('tool-8'); }), true);
+  assert.equal(lateImg.hasAttribute('src'), false, 'late eager card queues while 4 slots are active');
+
+  // Completing card 4 starts the late eager card (tool-8) ahead of lazy card 3.
+  imgs[4]!.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(lateImg.getAttribute('src'), '/catalog/previews/covers/tool-8.light.webp');
+  assert.equal(imgs[3]!.hasAttribute('src'), false);
+
+  // Failing card 5 hands tool-5 to renderLive (onMissing), skips detached card 2, and starts card 3.
+  imgs[5]!.dispatchEvent(new dom.window.Event('error'));
+  assert.deepEqual(missing, ['tool-5']);
+  assert.equal(imgs[2]!.hasAttribute('src'), false);
+  assert.equal(imgs[3]!.getAttribute('src'), '/catalog/previews/covers/tool-3.light.webp');
+
+  // Drain the remaining active and queued covers (0, 1, 8, 3 -> starts 6, 7; fail 7 to verify queued onMissing).
+  imgs[0]!.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(imgs[6]!.getAttribute('src'), '/catalog/previews/covers/tool-6.light.webp');
+  imgs[1]!.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(imgs[7]!.getAttribute('src'), '/catalog/previews/covers/tool-7.light.webp');
+
+  lateImg.dispatchEvent(new dom.window.Event('load'));
+  imgs[3]!.dispatchEvent(new dom.window.Event('load'));
+  imgs[6]!.dispatchEvent(new dom.window.Event('load'));
+  imgs[7]!.dispatchEvent(new dom.window.Event('error'));
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.deepEqual(missing, ['tool-5', 'tool-7']);
+  for (const idx of [0, 1, 3, 4, 6]) {
+    assert.equal(slides[idx]!.classList.contains('is-loaded'), true, `card ${idx} loaded`);
+    assert.equal(slides[idx]!.querySelector('a')?.getAttribute('href'), `#/tool/tool-${idx}?template=cover`);
+  }
+  assert.equal(lateSlide.classList.contains('is-loaded'), true);
+  assert.equal(imgs[7]!.hasAttribute('src'), false, 'failed queued cover clears src for live fallback');
+  dom.window.close();
 });
