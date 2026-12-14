@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createVerifiedToolFetch, signedToolLeaf, resolveVerifiedStaticResources } from './tool-bytes.ts';
+import { assetFormatLookup, createVerifiedToolFetch, signedToolLeaf, resolveVerifiedStaticResources } from './tool-bytes.ts';
 import { CATALOG_SIG_ALG, catalogEnvelopeShape, type CatalogSignatureEnvelope } from '../../../../engine/src/catalog-integrity.ts';
 const sha = (bytes: string) => createHash('sha256').update(bytes).digest('hex');
 const envelope: CatalogSignatureEnvelope = { alg: CATALOG_SIG_ALG, keyId: 'fixture', signedAt: '2026-10-13T00:00:00Z', indexHash: sha('index'), signature: 'fixture',
@@ -54,4 +54,36 @@ test('complete child references verify before template parsing while dynamic pre
   const result = await resolveVerifiedStaticResources(source, envelope, async url => { calls.push(url); return 'blob:fixture-approved'; });
   assert.equal(calls.length, 2); assert.ok(result.includes('src="blob:fixture-approved"')); assert.ok(result.includes('"/tools/demo/assets/"'));
   await assert.rejects(resolveVerifiedStaticResources('<img src="/tools/demo/assets/absent.png">', envelope, async () => 'blob:unused'), /absent/);
+});
+
+test('assetFormatLookup parses the asset catalog once per snapshot hash and deployment root', () => {
+  const assetText = JSON.stringify({
+    assets: [
+      {
+        formats: [
+          { url: '/catalog/assets/logo.svg', checksum: 'sha256-first', mime: 'image/svg+xml' },
+          { url: '/catalog/assets/logo.svg', checksum: 'sha256-second', mime: 'image/svg+xml' },
+        ],
+        locales: {
+          de: [{ url: '/catalog/assets/logo-de.svg', checksum: 'sha256-de', mime: 'image/svg+xml' }],
+        },
+      },
+    ],
+  });
+  const first = assetFormatLookup(assetText, 'hash-1', base, (u) => u);
+  assert.deepEqual(first.get(`${base}catalog/assets/logo.svg`), { checksum: 'sha256-first', mime: 'image/svg+xml' });
+  assert.deepEqual(first.get(`${base}catalog/assets/logo-de.svg`), { checksum: 'sha256-de', mime: 'image/svg+xml' });
+
+  // Same hash, base, and deployment root returns the cached Map without parsing assetText again.
+  const cached = assetFormatLookup('not-valid-json', 'hash-1', base, (u) => u);
+  assert.equal(cached, first);
+
+  // Changing the snapshot hash or deployment root rebuilds the Map cleanly.
+  const nextHash = assetFormatLookup(assetText, 'hash-2', base, (u) => u);
+  assert.notEqual(nextHash, first);
+  assert.deepEqual(nextHash.get(`${base}catalog/assets/logo.svg`), { checksum: 'sha256-first', mime: 'image/svg+xml' });
+
+  const remoteRoot = assetFormatLookup(assetText, 'hash-2', base, (u) => `https://remote.example.test${u}`);
+  assert.notEqual(remoteRoot, nextHash);
+  assert.deepEqual(remoteRoot.get('https://remote.example.test/catalog/assets/logo.svg'), { checksum: 'sha256-first', mime: 'image/svg+xml' });
 });

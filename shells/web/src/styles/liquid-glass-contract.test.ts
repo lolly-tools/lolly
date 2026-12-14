@@ -60,6 +60,9 @@ test('tokens.css declares Liquid Glass tokens and accessibility/depth fallbacks'
 test('mobile view tabs float as Liquid Glass capsules with a refractive sliding lens', () => {
   assert.match(PROJECTS, /\.view-toggle\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
   assert.match(PROJECTS, /\.view-toggle-pill\s*\{[^}]*background:\s*color-mix\(in lch, var\(--ui-color-action-primary\), transparent 84%\);[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass-lens/);
+  assert.doesNotMatch(PROJECTS, /@media\s+not\s*\(prefers-reduced-transparency:\s*reduce\)/);
+  assert.match(PROJECTS, /:root\s*\{[^}]*--view-tab-adaptive:\s*1;/);
+  assert.match(PROJECTS, /@media\s*\(prefers-reduced-transparency:\s*reduce\)\s*\{\s*:root\s*\{[^}]*--view-tab-adaptive:\s*initial;/);
   assert.match(GALLERY, /footer\.gallery-footer\s+\.gallery-footer-views\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
   assert.match(GALLERY, /footer\.gallery-footer\s+\.gallery-footer-views\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
   assert.match(GALLERY, /\.gallery-footer-views\s+\.view-toggle-pill\s*\{[^}]*border-radius:\s*var\(--ui-radius-pill\)/);
