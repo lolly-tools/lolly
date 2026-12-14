@@ -253,6 +253,7 @@ test('arrow walk wraps across hit AND see-all rows; aria follows; Enter activate
   navigations.length = 0;
   key('Enter');
   assert.deepEqual(navigations, ['#/hit/projects/1']);
+  assert.equal(input().value, '');
   assert.equal(isOpen(), false);
   assert.equal(input().getAttribute('aria-expanded'), 'false');
   // ⌘Enter → new tab through the openTab seam, never the navigate one.
@@ -263,6 +264,7 @@ test('arrow walk wraps across hit AND see-all rows; aria follows; Enter activate
   tabs.length = 0;
   key('Enter', { metaKey: true });
   assert.deepEqual(tabs, ['#/hit/projects/0']);
+  assert.equal(input().value, '');
   assert.deepEqual(navigations, []);
   assert.equal(isOpen(), false);
   clearSearchBar();
@@ -451,6 +453,32 @@ test('openSpotlight modal works inside tool routes, shows tool guides in zero-qu
   applySearchBarRoute('search', 'gallery');
 });
 
+
+test('picking a modal result clears the live filter and cancels pending input', async () => {
+  const { claimSearchBar } = await import('./search-bar.ts');
+  resetProviders();
+  registerProvider(fakeProvider('projects', 2));
+  applySearchBarRoute('search', 'profile');
+  const queries: string[] = [];
+  const release = claimSearchBar({ placeholder: 'Search', onQuery: value => { queries.push(value); } });
+  try {
+    openSpotlight('ab');
+    await settle();
+    const field = panel()!.querySelector<HTMLInputElement>('.spotlight-input')!;
+    field.value = 'pending';
+    field.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    rows()[0]!.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    await settle();
+    assert.equal(isOpen(), false);
+    assert.equal(queries.at(-1), '');
+    assert.equal(input().value, '');
+    openSpotlight();
+    assert.equal(field.value, '');
+  } finally {
+    closeSpotlight();
+    release();
+  }
+});
 
 test('dismissing modal search preserves a query typed before the debounce fires', async () => {
   const { claimSearchBar } = await import('./search-bar.ts');

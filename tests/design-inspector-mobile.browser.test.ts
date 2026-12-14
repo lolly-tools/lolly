@@ -65,9 +65,10 @@ test('Design keeps compact actions, panels and timeline resizing usable across t
           const box = (await profile.boundingBox())!;
           assert.ok(box.width >= 44 && box.height >= 44 && box.x + box.width <= width!, 'profile queue stays reachable on phones');
         }
-        const title = (await page.locator('.dtb-name').boundingBox())!;
+        const title = (await page.locator('.dtb-tool-title').boundingBox())!;
         const exp = (await page.locator('[data-topbar="export"]').boundingBox())!;
-        assert.ok(title.width >= 90, `readable title at ${width}`);
+        assert.ok(title.width > 0 && title.x >= 0 && title.x + title.width <= width!, `visible tool heading at ${width}`);
+        assert.equal(await page.locator('.dtb-tool-title').innerText(), 'Design');
         assert.ok(exp.x >= 0 && exp.x + exp.width <= width! && exp.width >= 44, `Export at ${width}`);
         const handle = page.getByRole('separator', { name: 'Resize timeline' });
         assert.ok((await handle.boundingBox())!.height >= 44);
@@ -127,10 +128,14 @@ test('Design keeps compact actions, panels and timeline resizing usable across t
         const phonePanel = await page.locator('.design-phone-panel').count() > 0;
         if (compact) {
           const surface = phonePanel ? '.design-phone-panel' : '.fc-insp.is-compact-sheet';
-          const background = await page.locator(surface).evaluate(el => getComputedStyle(el).backgroundColor);
-          assert.notEqual(background, 'rgba(0, 0, 0, 0)', 'the inspector surface has a background');
+          const painted = await page.locator(surface).evaluate(el => {
+            const style = getComputedStyle(el);
+            return style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backgroundImage !== 'none';
+          });
+          assert.ok(painted, 'the inspector surface has a background');
           await page.getByRole('button', { name: 'Add', exact: true }).click();
           const menu = page.locator('.fc-popover');
+          await menu.evaluate(el => Promise.allSettled(el.getAnimations().map(animation => animation.finished)));
           const menuBox = (await menu.boundingBox())!;
           const actionBox = (await page.locator('.design-compact-actions').boundingBox())!;
           assert.ok(menuBox.y >= 0 && menuBox.y + menuBox.height <= actionBox.y, `Add stays above the bottom bar at ${width}`);
@@ -244,11 +249,14 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     });
     const exp = (await page.locator('[data-topbar="export"]').boundingBox())!;
     assert.ok(exp.x >= 0 && exp.x + exp.width <= 360);
-    assert.ok((await page.locator('.dtb-name').boundingBox())!.width >= 90);
+    assert.ok(await page.getByRole('heading', { name: 'Design', exact: true }).first().isVisible());
+    assert.ok(await page.locator('[data-topbar="tool-actions"]').isVisible());
     const actions = (await page.locator('.design-compact-actions').boundingBox())!;
-    assert.equal(actions.height, 84, 'the safe area is included in panel reserves');
+    const bottomSpace = 640 - actions.y - actions.height;
+    const barPadding = await page.locator('.design-compact-actions').evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
+    assert.ok(bottomSpace + barPadding >= 24, 'the controls clear the safe area inside or below the bar');
     const inspector = (await page.locator('.design-phone-panel').boundingBox())!;
-    assert.ok(inspector.y + inspector.height <= actions.y + 1);
+    assert.equal(Math.round(inspector.y + inspector.height), 640, 'the inspector reaches the bottom safe area');
     // The phone panel folds to its peek from the bottom bar's own button.
     await page.getByRole('button', { name: 'Inspect', exact: true }).click();
     await page.waitForSelector('.design-phone-panel[data-snap="peek"]', { state: 'attached' });

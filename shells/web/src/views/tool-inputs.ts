@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { startCardDrag } from '../lib/card-drag-motion.ts';
+
 import { isPhoneLayout } from '../lib/layout-posture.ts';
 import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { closeOptionPicker, drawsAsButtons, optionPickerHtml, wireOptionPicker } from '../lib/option-picker.ts';
@@ -892,34 +894,6 @@ export function renderInputs(
     });
   };
   syncCollapseAllPills();
-
-  if (focusId) {
-    const restored = el.querySelector<HTMLInputElement>(`[data-input-id="${CSS.escape(focusId)}"], [data-toggle-id="${CSS.escape(focusId)}"]`);
-    if (restored) {
-      restored.focus({ preventScroll: true });
-      if (selStart != null && restored.setSelectionRange) restored.setSelectionRange(selStart, selEnd!);
-    }
-  }
-
-  if (blockFocusId && !focusFloating) {
-    const restored = el.querySelector<HTMLInputElement>(
-      `[data-field-id="${CSS.escape(blockFocusId)}"]`
-    );
-    if (restored) {
-      restored.focus({ preventScroll: true });
-      if (selStart != null && restored.setSelectionRange) {
-        restored.setSelectionRange(selStart, selEnd!);
-      }
-    }
-  }
-
-  if (vecFocusKey) {
-    const [vid, vfield] = vecFocusKey.split('::');
-    const restored = el.querySelector<HTMLElement>(
-      `.vector-input[data-input-id="${CSS.escape(vid!)}"] .vec-num[data-vec-field="${CSS.escape(vfield!)}"]`
-    );
-    restored?.focus({ preventScroll: true }); // number inputs expose no caret to restore
-  }
 
   const coalescer = resetPanelCoalescer(el);
 
@@ -2318,12 +2292,10 @@ export function renderInputs(
 
     head.addEventListener('dragstart', (e) => {
       _blockDrag = { inputId: blockId, from: idx, intent: null, over: null };
-      e.dataTransfer!.effectAllowed = 'move';
+      const preview = item.getBoundingClientRect().height > window.innerHeight / 2 ? head : item;
       try {
-        e.dataTransfer!.setData('text/plain', String(idx));
-      } catch {
-        /* Safari */
-      }
+        startCardDrag(e, preview, 'move', { 'text/plain': String(idx) });
+      } catch { /* Safari can refuse the text payload. The internal reorder still works. */ }
       item.classList.add('is-dragging');
     });
     head.addEventListener('dragend', () => {
@@ -2516,7 +2488,32 @@ export function renderInputs(
   // the panel. A no-op unless the mounted tool registered a controller
   // (live-controls.ts) - /multi's fanRuntime never does.
   mountSlotExtras(el, runtime, host, toolId);
+
+  // Reparenting a focused text field for its emoji button blurs the field.
+  // Restore focus and the caret once all controls are in their final positions.
+  if (focusId) {
+    const id = CSS.escape(focusId);
+    restoreFieldFocus(el, `[data-input-id="${id}"], [data-toggle-id="${id}"]`, selStart, selEnd);
+  }
+  if (blockFocusId && !focusFloating) {
+    restoreFieldFocus(el, `[data-field-id="${CSS.escape(blockFocusId)}"]`, selStart, selEnd);
+  }
+
+  if (vecFocusKey) {
+    const [vid, vfield] = vecFocusKey.split('::');
+    const restored = el.querySelector<HTMLElement>(
+      `.vector-input[data-input-id="${CSS.escape(vid!)}"] .vec-num[data-vec-field="${CSS.escape(vfield!)}"]`
+    );
+    restored?.focus({ preventScroll: true }); // number inputs expose no caret to restore
+  }
   });
+}
+
+function restoreFieldFocus(panel: HTMLElement, selector: string, start: number | null | undefined, end: number | null | undefined): void {
+  const field = panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
+  if (!field) return;
+  field.focus({ preventScroll: true });
+  if (start != null && end != null && field.setSelectionRange) field.setSelectionRange(start, end);
 }
 
 // Starting value for a freshly-added block field. An explicit `default` wins;

@@ -83,6 +83,8 @@ private struct LollyTopActionItem: Decodable, Equatable {
     let badge: String?
     let dot: Bool?
     let expanded: Bool?
+    /// An open web menu covers this button: keep its place in the layout, draw nothing.
+    let hidden: Bool?
     let slot: LollyTabSlot
 }
 
@@ -1176,10 +1178,8 @@ private final class LollyLiquidGlassCoordinator: NSObject,
                 lastNonSearchKey = activeKey
             }
             if let slot = state.slot {
-                let minActionX = topActionViews
-                    .filter { !$0.isHidden }
-                    .map(\.frame.minX)
-                    .min()
+                // Buttons a menu covers still hold their space, so the bar keeps its shape.
+                let minActionX = actions.map(\.slot.x).min()
                 topTabBarView.configure(
                     items: state.tabs,
                     active: state.active,
@@ -1447,7 +1447,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
                     fillColor: fillColor,
                     foregroundColor: foregroundColor
                 )
-                control.isHidden = false
+                control.isHidden = items[idx].hidden == true
             } else {
                 control.isHidden = true
             }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeVersionedUserAsset, type VersionedUserAsset } from './asset-history.ts';
+import { readUserAssetVersion, writeVersionedUserAsset, type VersionedUserAsset } from './asset-history.ts';
 
 function database(id: string, type: VersionedUserAsset['type']) {
   const current = new Map<string, VersionedUserAsset>([[id, { id, type, format: 'json', version: 'current', blob: new Blob(['original']) }]]);
@@ -36,4 +36,18 @@ test('the change does not weaken imported-version collisions or other assets’ 
     await assert.rejects(writeVersionedUserAsset(db, { id, type, format: 'json', blob: new Blob(['changed']) }), /versions are full/);
     assert.equal(await current.get(id)?.blob?.text(), 'original');
   }
+});
+
+test('a byte-backed head reopens with its file type and survives a metadata edit', async () => {
+  const id = 'user/test-private';
+  const { db, current } = database(id, 'raster');
+  const bytes = new TextEncoder().encode('picture').buffer;
+  const raw = { id, type: 'raster' as const, format: 'png', version: 'current', storedAssetBytes: bytes, storedAssetMime: 'image/png' };
+  current.set(id, raw);
+  const opened = await readUserAssetVersion(db, id);
+  assert.equal(opened?.blob?.type, 'image/png');
+  assert.equal(await opened?.blob?.text(), 'picture');
+  assert.ok(opened);
+  await writeVersionedUserAsset(db, { ...opened, meta: { name: 'Friday' } }, 'current');
+  assert.equal(await (await readUserAssetVersion(db, id))?.blob?.text(), 'picture');
 });

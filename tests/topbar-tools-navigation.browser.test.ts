@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 import type { ViteDevServer } from 'vite';
 import { shellSettled } from './helpers/shell-settled.ts';
 
@@ -25,6 +26,52 @@ test('native and Jelly Tools tabs leave Assets and Projects for the gallery with
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname));
   const browser = await chromium.launch({ headless: true, ...(process.platform === 'darwin' ? { channel: 'chrome' } : {}) });
   t.after(async () => { await browser.close(); });
+  await t.test('stationary colours and the glass tab corners stay steady halfway through a browse switch', async () => {
+    const page = await browser.newPage({ viewport: { width: 812, height: 760 }, reducedMotion: 'no-preference' });
+    try {
+      await page.goto(origin!);
+      await page.locator('#view .gallery-topbar [data-vt="utilities"]').waitFor();
+      await shellSettled(page);
+      // A swatch in both snapshots exposes additive blending in the rendered pixels.
+      await page.addStyleTag({ content: `
+        .gallery-topbar .view-toggle-wrap {
+          background: repeating-conic-gradient(#143c46 0 25%, #506e82 0 50%) 0 0 / 18px 18px;
+        }
+        #view::after { content: ""; position: fixed; left: 40px; top: 120px; width: 16px; height: 16px;
+          z-index: 2147483647; background: rgb(64, 96, 128); }
+        html[data-browse-swap]::view-transition-new(root) {
+          animation-duration: 1s; animation-delay: -500ms; animation-play-state: paused;
+        }
+      ` });
+      const pixel = async () => {
+        const png = await page.screenshot({ clip: { x: 48, y: 128, width: 1, height: 1 } });
+        return [...await sharp(png).removeAlpha().raw().toBuffer()];
+      };
+      const bounds = await page.locator('.gallery-topbar .view-toggle:visible').boundingBox();
+      assert.ok(bounds);
+      const clip = { x: Math.ceil(bounds.x), y: Math.ceil(bounds.y), width: Math.floor(bounds.width) - 1, height: Math.floor(bounds.height) - 1 };
+      const corners = async () => {
+        const image = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer();
+        const lastRow = (clip.height - 1) * clip.width;
+        const offsets = [0, clip.width - 1, lastRow, lastRow + clip.width - 1];
+        return offsets.flatMap(pixel => [...image.subarray(pixel * 3, pixel * 3 + 3)]);
+      };
+      const before = await corners();
+      assert.deepEqual(await pixel(), [64, 96, 128]);
+      await page.locator('#view .gallery-topbar [data-vt="utilities"]').click();
+      await page.waitForFunction(() => {
+        const root = document.documentElement;
+        const opacity = Number(getComputedStyle(root, '::view-transition-new(root)').opacity);
+        return root.hasAttribute('data-browse-swap') && opacity > 0 && opacity < 1;
+      });
+      const during = await corners();
+      assert.ok(during.every((value, i) => Math.abs(value - before[i]!) <= 2),
+        `the glass tab corners changed from ${before} to ${during}`);
+      const middle = await pixel();
+      assert.ok(middle.every((value, i) => Math.abs(value - [64, 96, 128][i]!) <= 1),
+        `the transition changed a stationary colour to ${middle}`);
+    } finally { await page.close(); }
+  });
   for (const animated of [false, true]) {
     for (const from of ['a', 'p'] as const) {
       await t.test(`${animated ? 'Jelly' : 'Native'} ${from === 'a' ? 'Assets' : 'Projects'} to Tools`, async () => {

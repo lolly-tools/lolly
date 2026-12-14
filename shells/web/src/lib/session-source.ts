@@ -130,6 +130,7 @@ export interface TeamProjectOptions {
    *  Absent: allowed, as above. */
   canEdit?: boolean;
   canShareFiles?: boolean;
+  canRequestFields?: boolean;
 }
 
 /**

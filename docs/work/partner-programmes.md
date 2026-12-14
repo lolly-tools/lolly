@@ -204,11 +204,7 @@ lw catalog rights                                      # the marks and records i
 
 ### Share a held file anyway
 
-Someone with `programme.manage` can choose to send held files to one programme or one company, up
-to 200 files at a time, with an optional note. Each choice is remembered against the file's facts: a new version of the
-file, a changed licence record or a new version of the rules retires the choice, and the report
-lists the file as needing a new choice. A choice covers the file it names, never a file synced
-later. Withdraw a choice at any time; ending a partnership withdraws its choices.
+A manager can grant an exception for individual files. See [Share a held file anyway](partner-shared-assets.md#share-a-held-file-anyway) for the limit, scope and when a choice expires.
 
 ```
 PUT /api/v1/programmes/resellers-emea/rights/choices
@@ -465,15 +461,7 @@ The template's row then reads "From the company: Partner logo (Logo (by mode)), 
 
 ### What partners see of their company
 
-![The Northwind IT details sheet: the logo on light and dark backgrounds, then the website, contact, address, currency and tax note](shots/partner-company-sheet.svg)
-
-A partner in one company sees their company's card first on their home, once the company has
-details or when they may edit them: the logo on your design system's surface and
-"Your details are on every piece". **Details** shows both logos on light and dark backgrounds,
-then the website, contact, address, currency and tax note. A named contact also gets **Edit**, with
-the limits listed. When an end date applies to the person, the card adds "Your access through
-Resellers, EMEA ends on 21 November 2026", in UTC and in the reader's own date order. Nothing on
-the card mentions a rule or a policy.
+Partners can read their company details. Named contacts can edit them. See [the company card and its access limits](partner-co-branding.md#what-partners-see-of-their-company).
 
 ### Partner kits
 
@@ -911,19 +899,9 @@ names.
 
 ### What an agent reads
 
-The organisation MCP endpoint offers resources to a service token, each read counted as one call:
+Read the [programme token’s MCP resources](partner-agents.md#what-an-agent-reads) to discover its scope, company, kit and templates. REST clients use `GET /api/v1/context/*`.
 
-- `lolly-work://me`: the token's programme, company, scopes, tools, expiry, limits and today's use.
-- `lolly-work://brand`, with `DESIGN.md` and the design tokens: your brand guidance. A published
-  [brand page](/info/brand-page.html) supplies these when you serve one; otherwise Lolly Work writes
-  them from your design system. Brand skills reach a partner's agent only when marked `public`.
-- `lolly-work://partner/company` and its logos: the token's own company, never another.
-- `lolly-work://partner/kit` and its logos, `lolly-work://partner/kit/logo/{surface}`: the partner
-  kit of the token's own company. Both need `catalog.read`.
-- `lolly-work://partner/templates`: the templates in the token's feed, with what each leaves open,
-  what it takes from the company and whether it is retired.
-
-The same answers are at `GET /api/v1/context/*` for REST callers. An agent can list, describe,
+An agent can list, describe,
 validate and render a published Share with rules template over MCP; a value the designer fixed
 answers `422 INPUT_LOCKED`, and one outside the designer's choices `422 INPUT_NOT_ALLOWED`.
 

@@ -44,7 +44,7 @@ function fixture() {
   insp.className = 'fc-insp';
   insp.innerHTML = '<div class="fc-insp-headbar"><h2 class="fc-insp-coltitle">Document</h2></div><div class="fc-insp-scroll"><button>Size</button></div>';
   const changes: Array<{ tab: string; open: boolean }> = [];
-  const panel = mountDesignPhonePanel({ layout, navigatorEl: nav, onChange: (c) => changes.push(c), onBand() {} });
+  const panel = mountDesignPhonePanel({ layout, stage, navigatorEl: nav, onChange: (c) => changes.push(c), onBand() {} });
   panel.host(insp);
   return { layout, stage, nav, before, after, insp, bar, panel, changes };
 }

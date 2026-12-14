@@ -1,0 +1,177 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* The design system editor's rooms share one frame: one title size, one left
+   edge, and tonal surfaces from the active design system where outlines were.
+   This sheet sits in the overrides layer so each room's own sheet keeps its
+   layout rules and this one decides the finish. High contrast restores edges. */
+@layer overrides {
+  .start.start--studio {
+    --room-surface: hsl(var(--muted) / .5);
+    --room-fill: hsl(var(--foreground) / .06);
+    --room-fill-hover: hsl(var(--foreground) / .1);
+  }
+
+  /* Outlines go. The width stays so nothing moves. Check boxes, sliders, the
+     colour picker, the previews and swatches keep their own drawing. */
+  .start.start--studio :is(.be, .ds-panel) *:not(
+    input[type="checkbox"], input[type="radio"], input[type="range"],
+    .be-swatch, .be-swatch *, .color-field *, .be-previews *, .ds-live *, .be-pv *,
+    .usage-example *, .be-editor *, .be-marquee, .tycmp *, dialog, dialog *
+  ) {
+    border-color: transparent;
+  }
+
+  /* Surfaces that were held together by an outline take a tone. */
+  .start.start--studio :is(
+    .be-typecard, .be-typerole, .be-font-row, .be-spec, .be-cand, .tk-tile,
+    .usage-rules, .be-logo-drop, .be-subst-details, .be-emoji-panel, .be-generate-detail,
+    .be-cl, .be-hr, .crt-row, .be-logo-addmark, .be-logo-addidentity
+  ) {
+    background: var(--room-surface);
+  }
+  .start.start--studio .tk-sec.be-panel { background: var(--room-surface); }
+
+  /* Controls: filled, one tone, a darker tone under the pointer. */
+  .start.start--studio :is(.be, .ds-panel) :is(
+    .be-btn, .be-add, .be-cand-add, .be-draft-shade, .be-lead, .usage-badge, .be-pal-starter,
+    input[type="text"], input[type="search"], input[type="url"], input[type="number"], input:not([type]), select, textarea
+  ):not(.be-editor *, .color-field *, .be-cta, .btn--primary) {
+    background-color: var(--room-fill);
+  }
+  .start.start--studio :is(.be, .ds-panel) :is(.be-btn, .be-add, .be-cand-add, .be-lead):not(.be-editor *, .be-cta):hover {
+    background-color: var(--room-fill-hover);
+  }
+
+  /* One head for every room: the title, a count beside the title, an (i) tip,
+     and the room's actions at the end of the same row. */
+  .start.start--studio .room-head {
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--sp-2) var(--sp-4);
+    min-height: 44px;
+    margin: 0 0 var(--sp-6);
+    min-width: 0;
+  }
+  .start.start--studio :is(.room-title, .be-palette-heading h2, .ds-live-title, .be-context-head h2, .ds-ov-title, .be-typelede-title) {
+    font-size: calc(var(--fs-xl) * 1.375);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  /* The title holds a full row of its own height, so a head that wraps its
+     actions under the title on a phone starts where a one-row head does. */
+  .start.start--studio :is(.room-title, .ds-ov--empty .ds-ov-title) { display: flex; align-items: center; min-height: 44px; }
+  .start.start--studio .room-head > .help-tip-btn { align-self: center; }
+  .start.start--studio .ds-ov-head.room-head { margin-bottom: 2px; }
+  .start.start--studio .tk-head.room-head { margin-bottom: 0; }
+  .start.start--studio .room-count {
+    padding: 0; border: 0; background: none;
+    font-size: var(--fs-sm); font-weight: 500; letter-spacing: 0; text-transform: none;
+    color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums;
+  }
+  .start.start--studio .room-actions {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+    gap: var(--sp-2); margin-inline-start: auto; min-width: 0;
+  }
+  .start.start--studio .room-actions :is(.be-btn, .be-add, .btn) { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; text-decoration: none; }
+  /* A second heading in a room is a section of the room. */
+  .start.start--studio .usage-proof .room-title, .start.start--studio .usage-head:not(.room-head) h2 { font-size: var(--fs-xl); font-weight: 600; letter-spacing: 0; margin: 0; }
+  .start.start--studio .room-note { max-width: 58ch; margin: calc(var(--sp-4) * -1) 0 var(--sp-6); color: hsl(var(--muted-foreground)); line-height: 1.55; }
+  @media (max-width: 640px) {
+    .start.start--studio .room-head { margin-bottom: var(--sp-5); }
+    .start.start--studio .room-actions { flex: 1 1 100%; justify-content: flex-start; margin-inline-start: 0; }
+  }
+
+  /* A room's second heading (the previews beside the palette) is a section, not a room. */
+  .start.start--studio :is(.be-context-head, .ds-live-head) { min-height: 44px; align-items: center; margin-bottom: var(--sp-6); }
+  .start.start--studio .ds-live-edit { min-height: 36px; background-color: var(--room-fill); border-color: transparent; box-shadow: none; }
+  .start.start--studio .ds-live-edit:hover { background-color: var(--room-fill-hover); }
+  /* Board cards keep their lift and lose the ring around them. */
+  .start.start--studio .ds-ov-card { box-shadow: var(--ui-elevation-control); }
+  .start.start--studio .ds-ov-card:hover { box-shadow: var(--ui-elevation-floating); }
+  /* Every room starts at the same height under the room tabs. */
+  .start.start--studio :is(.sound-room, .usage-room) { padding-block-start: 0; }
+  .start.start--studio .be-font-list { margin-bottom: 0; }
+
+  /* The palette's own head carries the Colours title once there are colours.
+     A blank system opens on the paste field, so the title stays over the field. */
+  .start.start--studio .be-palette-heading { display: flex; align-items: center; min-height: 44px; }
+  .start.start--studio [data-be-tab-panel="color"]:is([data-be-beat="1"], [data-be-beat="2"]) .be-palette-heading { display: none; }
+  .start.start--studio .be-pal-top .be-save-state { margin: 0; font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
+  .start.start--studio [data-be-tab-panel="color"][data-be-beat="0"] .be-pal-top .room-title { display: none; }
+
+  /* Rooms drawn as one boxed panel lose the box, so their content meets the edge
+     the other rooms use. */
+  .start.start--studio .be-tab > .be-panel:not(.tk-sec, .be-emoji-panel) {
+    padding-inline: 0;
+    padding-block-start: 0;
+    background: none;
+    box-shadow: none;
+    border-width: 0;
+  }
+  .start.start--studio .be-tab > .be-emoji-panel {
+    padding: .35rem 1rem;
+    border-radius: var(--ui-radius-panel);
+    box-shadow: none;
+    border-width: 0;
+  }
+  .start.start--studio .be-tab > .be-panel > .be-panel-head .be-panel-title,
+  .start.start--studio .tk-sec-name {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .start.start--studio .be-tab > .be-panel > .be-panel-head { min-height: 44px; align-items: center; }
+
+  /* Fold titles are sentences in the room's voice, not labels. */
+  .start.start--studio :is(.be, .ds-panel) :is(.be-wing-title, .be-wing--advanced .be-wing-title, .section-card-title) {
+    font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0; text-transform: none;
+    color: hsl(var(--foreground));
+  }
+
+  /* Each room's own head keeps its layout hooks and takes the shared row. */
+  .start.start--studio :is(.sound-head, .usage-head, .ds-ov-head, .tk-head).room-head { align-items: center; flex-direction: row; justify-content: flex-start; }
+  .start.start--studio .tk-head.room-head { display: flex; }
+  .start.start--studio .tk-head .be-err { flex: 1 1 100%; margin: 0; }
+  .start.start--studio .sound-head .sound-bar { margin: 0; }
+
+  /* Comfortable 44px touch targets across studio rooms on coarse pointers. */
+  @media (pointer: coarse) {
+    .start.start--studio .room-actions :is(.be-btn, .be-add, .btn),
+    .start.start--studio :is(
+      .be-btn, .be-cta, .be-add, .be-btn--sm, .btn, .btn--sm, .view-seg-btn,
+      .ds-live-edit, .be-editor-del, .be-cand-add, .be-face-btn, .be-curve-ch,
+      .ds-addc-chip, .be-stored-seg button, .be-lead, .tk-ref, .sound-chip-name,
+      .field-select, .field-select--sm, .field-input, .field-input--sm,
+      .be-tok-add-name, .be-tok-add-kind, .be-tok-dim, .be-tok-num,
+      .be-logo-addmark-name, .be-logo-addidentity input, .be-editor-name,
+      .be-fmt-input, .be-typestage-search input, .be-pal-group-rename
+    ) {
+      min-height: 44px;
+    }
+    .start.start--studio :is(
+      .help-tip-btn, .be-pal [data-be-paste], .be-pal .be-add--sm,
+      .be-lead-pick, .stu-chip, .tk-ramp .stu-chip, .sound-play,
+      .ds-addc-drop, .be-ramp-curve, .be-grad-stop-chip, .be-grad-addstop
+    ) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .start.start--studio :is(.ds-ov-inline, .skills-md a[href]) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .start.start--studio :is(
+      .be-wing, .be-subst-details, .tk-adv, .usage-details,
+      .skills-group, .be-draft-themes, .be-rebuild, .be-font-starterfold
+    ) > summary {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  html[data-a11y-contrast="high"] .start.start--studio :is(.be, .ds-panel) * { border-color: revert-layer; }
+}

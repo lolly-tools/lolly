@@ -167,7 +167,7 @@ test('the Layout section offers what the view draws, with the slider and density
   assert.equal(none.querySelector('.view-seg--density')!.hasAttribute('hidden'), true, 'a layout with no Compact form hides the segment');
 });
 
-test('the layout control presses, hides the slider in List and Favourites outside Grid, remembers and links', () => {
+test('the layout control presses, keeps favourites and the size row in place, remembers and links', () => {
   fresh();
   const panel = document.createElement('div');
   panel.innerHTML = favouritesViewSection('gallery') + BL.layoutSection('projects-layout', 'grid', undefined, cardSizeHtml(2));
@@ -182,15 +182,18 @@ test('the layout control presses, hides the slider in List and Favourites outsid
   assert.deepEqual(seen, ['card']);
   assert.equal(panel.querySelector('[data-layout-mode="card"]')!.getAttribute('aria-pressed'), 'true');
   assert.equal(panel.querySelector('[data-layout-mode="grid"]')!.getAttribute('aria-pressed'), 'false');
-  assert.equal(favourites.hidden, true, 'the favourites strip draws only in Grid');
+  assert.equal(favourites.hidden, false);
   assert.equal(slider.hidden, false, 'Card moves along its own card-size ladder');
   assert.equal(localStorage.getItem('lolly-layout-tools'), 'card');
   assert.equal(hashParams().get('layout'), 'card');
   press('card');
   assert.deepEqual(seen, ['card'], 'pressing the current layout changes nothing');
   press('list');
-  assert.equal(slider.hidden, true, 'List rows take their height from density, not the slider');
+  assert.equal(favourites.hidden, false);
+  assert.equal(slider.hidden, false);
+  assert.equal(slider.hasAttribute('inert'), true, 'List rows use density');
   press('grid');
+  assert.equal(slider.hasAttribute('inert'), false);
   assert.equal(favourites.hidden, false);
   assert.equal(slider.hidden, false);
   assert.equal(hashParams().has('layout'), false, 'Grid, the default, is left out of the address');

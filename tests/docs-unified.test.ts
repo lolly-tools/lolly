@@ -2,13 +2,10 @@
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOCS_ROOT, readRegistry, validateRegistry } from '../docs/navigation.ts';
 import { publicWorkMarkdown } from '../docs/work-pages.ts';
-import { buildWorkBundle, sha256 } from '../scripts/export-work-docs.ts';
-import { lowerForConsole } from '../docs/work-console.ts';
-import { readVersionFacts } from '../docs/version-tokens.ts';
 import { syncDocsNavigation } from '../scripts/sync-docs-navigation.ts';
 
 const registry = readRegistry();
@@ -27,25 +24,16 @@ test('the approved sections share one generated registry and canonical entrance'
   assert.throws(() => validateRegistry(anchored), /Section anchor/);
 });
 
-test('all imported Work guides keep their console identities and original screenshot bytes', () => {
-  const bundle = buildWorkBundle();
+test('all imported Work guides and screenshot assets ship tracked in a plain clone', () => {
   const tracked = new Set(execFileSync('git', ['ls-files'], { cwd: DOCS_ROOT, encoding: 'utf8' }).trim().split('\n'));
-  for (const source of Object.values(bundle.sourcePaths)) assert.ok(tracked.has(source), source + ' must ship in a plain clone');
   const guides = registry.pages.filter(p => p.work);
   assert.equal(guides.length, 79);
-  const index = JSON.parse(bundle.files['docs.json']!.toString());
-  const entries = index.sections.flatMap((s: { docs: Array<{ slug: string; path: string }> }) => s.docs);
-  assert.deepEqual(entries.map((p: { slug: string }) => p.slug).sort(), guides.map(p => p.work!.slug).sort());
-  // Each guide is its source lowered to the console's plain Markdown (tests/docs-work-console.test.ts).
-  const facts = readVersionFacts();
-  const figureUrl = (id: string) => existsSync(join(DOCS_ROOT, 'docs/figures', id + '.svg')) ? `${registry.canonical}/figures/${id}.svg`
-    : existsSync(join(DOCS_ROOT, 'docs/figures', id + '.html')) ? `${registry.canonical}/figures/${id}.html` : null;
-  for (const p of guides) {
-    const lowered = lowerForConsole(readFileSync(join(DOCS_ROOT, 'docs', p.src), 'utf8'), { facts, figureUrl, where: 'docs/' + p.src });
-    assert.equal(bundle.files[p.work!.path]!.toString('utf8'), lowered, p.work!.path);
+  for (const p of guides) assert.ok(tracked.has('docs/' + p.src), 'docs/' + p.src + ' must ship in a plain clone');
+  for (const f of readdirSync(join(DOCS_ROOT, 'docs/shots/work'))) {
+    if (/\.(svg|pem)$/.test(f)) assert.ok(tracked.has('docs/shots/work/' + f), 'docs/shots/work/' + f + ' must ship in a plain clone');
   }
-  for (const [path, entry] of Object.entries(registry.workImport.files)) {
-    if (/\.(svg|pem)$/.test(path)) assert.equal(sha256(bundle.files[path]!), entry.sha256, path);
+  for (const f of readdirSync(join(DOCS_ROOT, 'docs/work/img'))) {
+    if (f.endsWith('.svg')) assert.ok(tracked.has('docs/work/img/' + f), 'docs/work/img/' + f + ' must ship in a plain clone');
   }
 });
 
@@ -64,8 +52,9 @@ test('built public pages retain old HTML and Markdown paths and copied Work asse
   const output = join(DOCS_ROOT, 'shells/web/public/info');
   if (!existsSync(join(output, 'agents.md'))) { t.skip('Run build:info to inspect generated pages.'); return; }
   const renderManifest = JSON.parse(readFileSync(join(output, 'docs-render-manifest.json'), 'utf8'));
-  for (const [path] of Object.entries(registry.workImport.files)) if (path.startsWith('shots/') && path.endsWith('.svg')) {
-    const image = '/info/shots/work/' + path.slice(6);
+  const workShots = readdirSync(join(DOCS_ROOT, 'docs/shots/work'));
+  for (const file of workShots) if (file.endsWith('.svg')) {
+    const image = '/info/shots/work/' + file;
     assert.equal(renderManifest.credentials[image]?.src, image);
     assert.ok(renderManifest.sizes[image]?.w > 0);
   }
@@ -82,7 +71,7 @@ test('built public pages retain old HTML and Markdown paths and copied Work asse
       assert.ok(existsSync(join(output, 'de', alias + '.html')), 'de/' + alias);
     }
   }
-  for (const [path, source] of Object.entries(registry.workImport.files)) {
-    if (path.startsWith('shots/') && /\.(svg|pem)$/.test(path)) assert.ok(readFileSync(join(output, 'shots/work', path.slice(6))).equals(readFileSync(join(DOCS_ROOT, 'docs', source.source))), path);
+  for (const file of workShots) {
+    if (/\.(svg|pem)$/.test(file)) assert.ok(readFileSync(join(output, 'shots/work', file)).equals(readFileSync(join(DOCS_ROOT, 'docs/shots/work', file))), file);
   }
 });

@@ -50,15 +50,11 @@ test('the mobile stacked capsule keeps the top anchor (no bottom offset comes ba
   // The ≤640px block turns the HUD into a vertical capsule; it must hang DOWN from the
   // same corner. A `bottom:` here would put a 7-item column back over the timeline - 
   // and, on the fixed mobile stage, off the foot of the viewport.
-  const m = css.match(/@media\s*\(max-width:\s*640px\)\s*\{\s*\n\s*\.stage-nav\s*\{([^}]*)\}/);
+  const m = css.match(/@media\s*\(max-width:\s*640px\)\s*\{\s*\n\s*\.stage-nav:not\(\[data-docked\]\)\s*\{([^}]*)\}/);
   assert.ok(m, 'editor.css must keep the mobile .stage-nav override');
   assert.doesNotMatch(m![1]!, /bottom:/, 'the mobile capsule must not re-introduce a bottom offset');
 });
 
-test('the HUD keeps its at-rest dim and its reveal triggers', () => {
-  // Position change only: hover / zoomed / focus-within must all still bring it to full
-  // opacity, or the HUD becomes a permanent 45% smudge (and unusable by keyboard).
-  assert.match(baseRule(), /opacity:\s*0\.45/, '.stage-nav stays dimmed at rest');
-  assert.match(css, /\.tool-stage:hover \.stage-nav,\s*\n\.stage-nav\[data-zoomed="1"\],\s*\n\.stage-nav:focus-within\s*\{\s*opacity:\s*1/,
-    'hover / [data-zoomed="1"] / :focus-within must all still reveal the HUD');
+test('the zoom controls remain legible at rest', () => {
+  assert.doesNotMatch(baseRule(), /opacity:\s*0?\./);
 });

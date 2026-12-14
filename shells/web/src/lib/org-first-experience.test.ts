@@ -127,3 +127,23 @@ test('openingTheme and theme controls honour workspace default and lock', () => 
   assert.equal(btn.hidden, true);
   assert.equal(themeSegmentHtml(), '');
 }));
+
+test('a fresh mobile app uses the device scheme until a personal theme is saved', () => withDom(dom => {
+  const marker = dom.window.document.createElement('meta');
+  marker.name = 'lolly-device-appearance';
+  dom.window.document.head.prepend(marker);
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
+  try {
+    for (const dark of [false, true]) {
+      Object.defineProperty(globalThis, 'matchMedia', { configurable: true, value: () => ({ matches: dark }) });
+      localStorage.setItem('brand-mode', dark ? 'light' : 'dark');
+      assert.equal(openingTheme(), dark ? 'dark' : 'light');
+      assert.equal(localStorage.getItem('theme'), null);
+    }
+    localStorage.setItem('theme', 'brand');
+    assert.equal(openingTheme(), 'brand');
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'matchMedia', original);
+    else Reflect.deleteProperty(globalThis, 'matchMedia');
+  }
+}));

@@ -42,7 +42,7 @@ export function mountDesignPanels(opts: {
     if (want && !phone) {
       split.sync();
       phone = mountDesignPhonePanel({
-        layout: layoutEl!,
+        layout: layoutEl!, stage,
         navigatorEl: opts.navigator.el,
         onChange: ({ tab, open }) => onPhoneChange(tab, open),
         onBand: () => schedule(),
@@ -127,8 +127,8 @@ export function mountDesignPanels(opts: {
   };
   const closeBottomPopover = (onlySheet?: string): boolean => {
     const sel = onlySheet
-      ? `.fc-popover--bottom-sheet[data-design-sheet="${onlySheet}"]`
-      : '.fc-popover--bottom-sheet';
+      ? `.fc-popover--bottom-sheet:not(.is-leaving)[data-design-sheet="${onlySheet}"]`
+      : '.fc-popover--bottom-sheet:not(.is-leaving)';
     const openPop = doc.querySelector<HTMLElement>(sel);
     if (!openPop) return false;
     const KeyEv = doc.defaultView?.KeyboardEvent ?? KeyboardEvent;

@@ -36,6 +36,11 @@ test('nested layout boundaries and intro records match the indexed section', () 
   assert.equal(renderDocSection(html, { ...rec, a: 'missing' }), null);
 });
 
+test('the final answer stops at page furniture', () => {
+  const html = '<main class="docs-content"><h2 id="examples">Examples</h2><p>Use a preview.</p><div class="docs-work-scope">Edition notice</div><details class="doc-section-moves">Old bookmarks</details></main>';
+  assert.equal(parse(renderDocSection(html, rec)!).body.textContent, 'Use a preview.');
+});
+
 test('audio and video keep local captions and posters with deliberate playback', () => {
   const doc = parse(renderDocSection(page('<video src="/info/media/demo.mp4" poster="/info/media/demo.jpg" autoplay loop><track kind="captions" src="/info/media/demo.vtt" srclang="en" default></video><audio src="/info/media/demo.opus" autoplay></audio>'), rec)!);
   for (const media of doc.querySelectorAll('audio, video')) {
@@ -89,4 +94,27 @@ test('page loads follow published redirects, cache successes and retry offline m
     assert.equal(urls.length, count);
     assert.deepEqual(urls, ['/info/chart.html', '/info/chart.html', '/info/create/chart.html']);
   } finally { globalThis.fetch = original; }
+});
+
+test('a quoted figure keeps its imprint controls and signed file links', () => {
+  const html = renderDocSection(`
+    <main class="docs-content">
+      <figure class="shot"><img src="/info/shots/art.svg">
+        <span class="shot-cred">
+          <button class="shot-cred-btn" aria-label="Inspect">Inspect</button>
+          <span class="shot-cred-line">
+            <button class="shot-cred-copy" data-copy-src="/info/shots/art.svg">Copy</button>
+            <a href="/#/verify?src=%2Finfo%2Fshots%2Fart.svg">Verify</a>
+            <a href="/info/shots/art.svg" download>Download</a>
+          </span>
+        </span>
+      </figure>
+      <button>Other control</button>
+    </main>`, { p: 'art', a: '' });
+  const content = document.createElement('div');
+  content.innerHTML = html!;
+  assert.equal(content.querySelectorAll('button').length, 2);
+  assert.equal(content.querySelector('.shot-cred-btn')?.getAttribute('aria-label'), 'Inspect');
+  assert.equal(content.querySelector('a[download]')?.getAttribute('href'), '/info/shots/art.svg');
+  assert.equal(content.querySelector('a')?.getAttribute('href'), '#/verify?src=%2Finfo%2Fshots%2Fart.svg');
 });

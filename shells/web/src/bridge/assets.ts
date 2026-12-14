@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { restoreAssetRecord, restoreCachedBlob, storeCachedBlob, storedAssetSize, storedCachedBlobSize, type StoredBlobFallback } from './user-asset-storage.ts';
 import { withoutReservedMeta, catalogRightsMeta } from './asset-catalog-meta.ts';
 export { withoutReservedMeta };
 /**
@@ -198,14 +199,14 @@ export interface AssetsDb {
   get(store: 'profile', key: string): Promise<unknown>;
   get(store: 'user-assets', id: string): Promise<UserAssetRecord | undefined>;
   get(store: 'asset-meta', id: string): Promise<AssetMetaRecord | undefined>;
-  get(store: 'asset-blob', key: string): Promise<Blob | undefined>;
+  get(store: 'asset-blob', key: string): Promise<Blob | StoredBlobFallback | undefined>;
   getAll(store: 'user-assets'): Promise<UserAssetRecord[]>;
   getAll(store: 'asset-meta'): Promise<AssetMetaRecord[]>;
-  getAll(store: 'asset-blob'): Promise<Blob[]>;
+  getAll(store: 'asset-blob'): Promise<Array<Blob | StoredBlobFallback>>;
   getAllKeys(store: 'user-assets' | 'asset-meta' | 'asset-blob'): Promise<string[]>;
   put(store: 'profile', value: unknown, key: string): Promise<unknown>;
   put(store: 'user-assets', record: UserAssetRecord): Promise<unknown>;
-  put(store: 'asset-blob', blob: Blob, key: string): Promise<unknown>;
+  put(store: 'asset-blob', blob: Blob | StoredBlobFallback, key: string): Promise<unknown>;
   delete(store: 'user-assets' | 'asset-blob', id: string): Promise<void>;
   transaction: CatalogHistoryDb['transaction'];
 }
@@ -642,7 +643,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
       };
 
       const loadBlob = async (): Promise<Blob> => {
-        let blob = await db.get('asset-blob', blobKey);
+        let blob = restoreCachedBlob(await db.get('asset-blob', blobKey));
         if (!blob) {
           if (historical) throw new Error(`Asset version unavailable: ${id} (${version})`);
           // Every tier is fetched on a miss, core included. The core tier is normally
@@ -941,7 +942,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * Returns the new id, or null if the source is already gone.
      */
     async _duplicateUserAsset(id: string): Promise<string | null> {
-      const src = await db.get('user-assets', id);
+      const src = restoreAssetRecord(await db.get('user-assets', id));
       if (!src) return null;
       const taken = new Set((await db.getAll('user-assets')).map(r => String(r.meta?.name ?? '')));
       const srcName = String(src.meta?.name ?? id.split('/').pop() ?? 'image');
@@ -959,7 +960,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      *  blob, to write a faithful frozen copy of what it is about to lose. */
     async _getUserRecord(id: string, version?: string): Promise<UserAssetRecord | null> {
       // Boot's legacy brand lookup needs only the current record, not version tooling.
-      if (!version) return ((await db.get('user-assets', id)) as UserAssetRecord | undefined) ?? null;
+      if (!version) return (restoreAssetRecord(await db.get('user-assets', id)) as UserAssetRecord | undefined) ?? null;
       return (await (await assetHistory()).readUserAssetVersion(db, id, version)) as UserAssetRecord | null;
     },
 
@@ -985,7 +986,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
     async _listUserAssets(): Promise<AssetRef[]> {
       // Trashed uploads (plan 277 P3) are hidden like frozen rows: the Trash
       // lists them through _listTrashedUserAssets, and their bytes still count.
-      const all = (await db.getAll('user-assets')).filter(r => !String(r.id).startsWith(FROZEN_PREFIX) && !r.trashedAt);
+      const all = (await db.getAll('user-assets')).map(restoreAssetRecord).filter(r => !String(r.id).startsWith(FROZEN_PREFIX) && !r.trashedAt);
       // Only older records (pre-dating the persisted flag) need the provenance
       // reader; when none do, the whole c2pa cluster is never fetched.
       const needsRead = all.some(r => r.aiGenerated === undefined && r.credential && r.credentialFormat);
@@ -1011,7 +1012,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * bytes), this hands back exactly what's stored so a bundle can round-trip it.
      */
     async _exportUserAssets(): Promise<UserAssetRecord[]> {
-      return db.getAll('user-assets');
+      return (await db.getAll('user-assets')).map(restoreAssetRecord);
     },
 
     /**
@@ -1046,7 +1047,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
     /** Internal: total bytes the user's images occupy (for the storage UI). */
     async _userAssetsSize(): Promise<number> {
       const all = await db.getAll('user-assets');
-      return all.reduce((sum, r) => sum + (r?.blob?.size ?? 0), 0);
+      return all.reduce((sum, record) => sum + storedAssetSize(record), 0);
     },
 
     /** Internal: bytes of design material per design system (plans/186 section
@@ -1223,7 +1224,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * Called by prefetchAsset in catalog/sync.js.
      */
     async _cacheBlob(key: string, blob: Blob): Promise<void> {
-      await db.put('asset-blob', blob, key);
+      await db.put('asset-blob', await storeCachedBlob(db, blob), key);
     },
 
     async _hasBlob(key: string): Promise<boolean> {
@@ -1290,7 +1291,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
       if (opts.format && format.format !== opts.format) return null;
       const version = opts.version ?? meta.version;
       const blobKey = `${id}:${format.format}:${version}`;
-      let blob = await db.get('asset-blob', blobKey);
+      let blob = restoreCachedBlob(await db.get('asset-blob', blobKey));
       if (!blob && version === meta.version && (meta.tier === 'on-demand' || opts.fetchIfMissing)) {
         blob = await fetchAndCacheOnce(meta, format, blobKey);
       }
@@ -1361,7 +1362,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
 
     async _blobCacheSize(): Promise<number> {
       const blobs = await db.getAll('asset-blob');
-      return blobs.reduce((sum, b) => sum + (b?.size ?? 0), 0);
+      return blobs.reduce((sum, b) => sum + storedCachedBlobSize(b), 0);
     },
 
     /**
@@ -1663,7 +1664,7 @@ async function fetchAndCache(meta: AssetMetaRecord, format: AssetFormat, blobKey
   try {
     const parsed = parseFileAssetId(meta.id), stored = await db.get('asset-meta', parsed.baseId);
     const current = stored && await fileMeta(stored, parsed.file);
-    if (current && current.version === meta.version && JSON.stringify(current.formats) === JSON.stringify(meta.formats)) await db.put('asset-blob', blob, blobKey);
+    if (current && current.version === meta.version && JSON.stringify(current.formats) === JSON.stringify(meta.formats)) await db.put('asset-blob', await storeCachedBlob(db, blob), blobKey);
   }
   catch (error) { console.warn('Asset cache write failed; using verified downloaded bytes', meta.id, error); }
   return blob;

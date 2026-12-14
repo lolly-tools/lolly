@@ -512,3 +512,64 @@ test('guest fields write all five targets, enforce approved allowlist, flag low 
   const evaluated = evaluateDesignTool(draft, { away: { id: 'kelp-bay-fc', colour: { primary: '#f5f7fa' } } });
   assert.ok(evaluated.findings.some(f => f.code === 'guest.contrast'));
 });
+
+test('makeDesignInput preserves Shrink text to fit and accepts unlinked image frames', () => {
+  const draft = rulesFixture();
+  draft.variants[0]!.boxes.push(
+    { id: 'fitted-head', kind: 'text', text: 'Harbour Exhibition', x: 20, y: 20, w: 400, h: 80, font: 'sans', fontSize: 42, fitText: true, plainText: true },
+    { id: 'missing-link', kind: 'image', name: 'default.jpg', image: null, x: 20, y: 120, w: 300, h: 200, fit: 'cover' },
+  );
+  const textField = makeDesignInput(draft, 'fitted-head', 'text');
+  assert.ok(textField);
+  assert.deepEqual(textField.text, { mode: 'shrink', min: 21, max: 42, wrap: true });
+
+  const imageField = makeDesignInput(draft, 'missing-link', 'image');
+  assert.ok(imageField);
+  assert.equal(imageField.input.type, 'asset');
+  assert.equal(imageField.input.default, null);
+});
+
+test('typing into a compiled design tool preserves untouched image AssetRef identity across worker hooks', async () => {
+  const { createNodeHookExecutor } = await import('@lolly-tools/node-shell/hook-worker');
+  const photoRef = { source: 'user' as const, id: 'user/upload/cousteau', type: 'raster' as const, format: 'jpg', url: 'data:image/jpeg;base64,AAAA', width: 640, height: 480 };
+  const draft = rulesFixture();
+  draft.variants[0]!.boxes.push({ id: 'hero-photo', kind: 'image', name: 'Photo', image: photoRef, x: 40, y: 160, w: 320, h: 200, fit: 'cover' });
+  const photoField = makeDesignInput(draft, 'hero-photo', 'image')!;
+
+  const renderer = { source: await readFile('community/design/assets/rules-renderer.js', 'utf8'), styles: await readFile('community/design/styles.css', 'utf8') };
+  const compiled = compileDesignTool(draft, renderer);
+  const loaded = await loadTool(compiled.manifest.id, async path => String(compiled.files[path.slice(compiled.manifest.id.length + 1)] ?? ''), { trustClass: 'sideloaded-consented' });
+
+  const host = createMockHost();
+  host.assets.get = async () => photoRef;
+  const runtime = await createRuntime(loaded, host, { [photoField.input.id]: photoRef }, { hookExecutor: createNodeHookExecutor({ strict: true }) });
+  try {
+    const beforePhoto = runtime.getModel().find(i => i.id === photoField.input.id)?.value;
+    assert.ok(beforePhoto && typeof beforePhoto === 'object');
+
+    await runtime.setInput('firstname', 'Harbour Exhibition Friday');
+    const afterTypingPhoto = runtime.getModel().find(i => i.id === photoField.input.id)?.value;
+    assert.equal(afterTypingPhoto, beforePhoto, 'untouched AssetRef keeps object identity across worker onInput');
+  } finally {
+    runtime.destroy();
+  }
+
+  // Also verify already-shared .lolly packages whose compiled hooks echoed all result.values across the Worker boundary.
+  const legacyHooks = String(compiled.files['hooks.js']).replace(
+    /changedResultValues\(ctx\.values,\s*result\.values\)/g,
+    'result.values',
+  );
+  const legacyLoaded = await loadTool(compiled.manifest.id, async path => {
+    const rel = path.slice(compiled.manifest.id.length + 1);
+    return rel === 'hooks.js' ? legacyHooks : String(compiled.files[rel] ?? '');
+  }, { trustClass: 'sideloaded-consented' });
+  const legacyRuntime = await createRuntime(legacyLoaded, host, { [photoField.input.id]: photoRef }, { hookExecutor: createNodeHookExecutor({ strict: true }) });
+  try {
+    const beforeLegacyPhoto = legacyRuntime.getModel().find(i => i.id === photoField.input.id)?.value;
+    await legacyRuntime.setInput('firstname', 'Harbour Exhibition Saturday');
+    const afterLegacyPhoto = legacyRuntime.getModel().find(i => i.id === photoField.input.id)?.value;
+    assert.equal(afterLegacyPhoto, beforeLegacyPhoto, 'legacy echoed AssetRef also keeps object identity across worker onInput');
+  } finally {
+    legacyRuntime.destroy();
+  }
+});

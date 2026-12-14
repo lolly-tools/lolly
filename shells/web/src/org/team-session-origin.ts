@@ -117,6 +117,8 @@ export interface TeamSessionOrigin {
   readonly role?: TeamRole;
   /** The project's name, when known: what the scope chip calls the document's place. */
   readonly projectName?: string;
+  /** The team document has authored Design fields that its tool address cannot carry. */
+  readonly hasDesignRules?: true;
 }
 
 /** What a caller may hand in. Blank strings and non-finite revs are dropped. */
@@ -128,6 +130,7 @@ export interface TeamSessionOriginInput {
   label?: string;
   role?: TeamRole;
   projectName?: string;
+  hasDesignRules?: true;
 }
 
 /** The roles that may change a team document; a viewer and a commenter only read it
@@ -147,6 +150,20 @@ function readOnlyRole(role: string | undefined): boolean {
 /** An armed stash: the origin, and the address the navigation it belongs to opens
  *  (rule 5). No address means the caller did not name one: the tool alone decides. */
 interface Armed { origin: TeamSessionOrigin; hash?: string }
+
+/** A fetched draft follows its exact navigation in memory. Only the presence flag goes into the reload mirror. */
+const openedRules = new WeakMap<TeamSessionOrigin, unknown>();
+
+export async function teamDesignRules(origin: TeamSessionOrigin): Promise<unknown> {
+  if (!origin.hasDesignRules) return undefined;
+  if (openedRules.has(origin)) return openedRules.get(origin);
+  const { fetchTeamSession } = await import('./session-source.ts');
+  const result = await fetchTeamSession(origin.sessionId);
+  if (!result.ok || result.data.toolId !== 'design' || result.data.rev !== origin.rev || !result.data.inputs.__designTool) {
+    throw new Error('Reopen the document from its team project to load its current field rules.');
+  }
+  return result.data.inputs.__designTool;
+}
 
 /** Armed by the open, spent by the next mount. */
 let pending: Armed | null = null;
@@ -225,6 +242,7 @@ function normalise(origin: Partial<TeamSessionOriginInput> | null | undefined): 
     ...(label ? { label } : {}),
     ...(role ? { role } : {}),
     ...(projectName ? { projectName } : {}),
+    ...(toolId === 'design' && origin.hasDesignRules === true ? { hasDesignRules: true } : {}),
   };
 }
 
@@ -346,7 +364,7 @@ export interface TeamOriginApi {
   active(toolId: string | null | undefined): TeamSessionOrigin | null;
   generation(): number;
   adopt(origin: TeamSessionOriginInput, opts?: { generation?: number }): TeamSessionOrigin | null;
-  noteSaved(sessionId: string, rev: number, label?: string, opts?: { generation?: number }): void;
+  noteSaved(sessionId: string, rev: number, label?: string, opts?: { generation?: number; hasDesignRules?: boolean }): void;
   detach(toolId: string): void;
   onChange(fn: () => void): () => void;
   /** Whether this tab is in the live work collab on the session (the room saves). */
@@ -392,8 +410,9 @@ export function prepareTeamScope(): Promise<void> {
  * that cannot name both halves can never be matched, so holding it would only be a
  * chance for the next mount to spend a stash it shouldn't.
  */
-export function rememberTeamSessionOrigin(origin: TeamSessionOriginInput, opts: { hash?: string } = {}): void {
+export function rememberTeamSessionOrigin(origin: TeamSessionOriginInput, opts: { hash?: string; designRules?: unknown } = {}): void {
   const armed = normalise(origin);
+  if (armed?.hasDesignRules && opts.designRules) openedRules.set(armed, opts.designRules);
   pending = armed ? { origin: armed, ...(typeof opts.hash === 'string' ? { hash: opts.hash } : {}) } : null;
 }
 
@@ -485,11 +504,11 @@ export function carryTeamSessionOriginToRemount(toolId: string): void {
  * (and `label`, when given). A no-op when the live origin is some other session, so a
  * save that resolves after the person moved on cannot rewrite the new document's.
  */
-export function noteTeamSessionSaved(sessionId: string, rev: number, label?: string, opts: { generation?: number } = {}): void {
+export function noteTeamSessionSaved(sessionId: string, rev: number, label?: string, opts: { generation?: number; hasDesignRules?: boolean } = {}): void {
   if (!active || active.sessionId !== sessionId) return;
   // The same session reopened by a later mount holds the revision IT loaded at.
   if (opts.generation !== undefined && opts.generation !== generation) return;
-  const next = normalise({ ...active, rev, ...(label !== undefined ? { label } : {}) });
+  const next = normalise({ ...active, rev, ...(opts.hasDesignRules !== undefined ? { hasDesignRules: opts.hasDesignRules || undefined } : {}), ...(label !== undefined ? { label } : {}) });
   if (next) setActive(next);
 }
 

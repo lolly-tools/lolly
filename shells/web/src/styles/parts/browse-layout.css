@@ -84,10 +84,7 @@
 
 /* ── Tools and Utilities (.tool-masonry, views/gallery-tiles.ts) ──────────── */
 
-/* The favourites strip draws in Grid only (plan 302 Q3), so outside Grid any leading
-   shelf (published templates or the first-minute starter card) clears the top bar with a
-   top margin. A new formatting context keeps that margin inside the view so the page tint
-   starts from the top, as on Utilities and Projects. */
+/* Without a strip, keep the margin of the leading shelf inside the gallery. */
 .gallery:not(.has-featured):has(> .tool-masonry[data-browse-layout]) { display: flow-root; }
 
 /* The pieces only Card and List draw. Grid hides them: a Grid card is its picture and
@@ -163,7 +160,6 @@
   box-shadow: var(--ui-effect-liquid-glass-icon);
 }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-cap > .tool-card-icon svg { width: 50%; height: 50%; stroke-width: 1.45; opacity: .88; }
-.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile:hover .gtile-cap > .tool-card-icon { transform: none; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile:hover .gtile-cap > .tool-card-icon svg { opacity: 1; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile--has-preview .gtile-cap > .tool-card-icon { display: none; }
 
@@ -250,7 +246,6 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-resume-link:hover { text-decoration: underline; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-resume-link:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 .tool-masonry:is([data-browse-layout="card"],[data-browse-layout="list"]) .gtile-cap > .badge { display: none; }
 /* The starting-point chip keeps its place at the row's end, before "+ New". */
@@ -385,7 +380,18 @@
 .tool-masonry[data-browse-layout="list"] .gtile-meta > .gtile-name { grid-column: 1; grid-row: 1; font-size: var(--ui-type-title) !important; }
 .tool-masonry[data-browse-layout="list"] .gtile-meta > :is(.gtile-desc, .gtile-resume) { grid-column: 2; grid-row: 1; }
 .tool-masonry[data-browse-layout="list"] .gtile-status { display: none; }
-.tool-masonry[data-browse-layout="list"] .gtile .tile-check { inset-block-start: 50%; transform: translateY(-50%); }
+.tool-masonry[data-browse-layout="list"] .gtile .tile-check {
+  position: relative;
+  flex: none;
+  inset: auto;
+  margin-inline: var(--sp-2);
+}
+@media (pointer: coarse) {
+  .tool-masonry[data-browse-layout="list"] .gtile .tile-check {
+    margin-inline: max(0px, calc((var(--ui-size-target) - var(--object-check-size)) / 2));
+    --object-check-target: var(--ui-size-target);
+  }
+}
 /* On a phone a row is the thumbnail, the name, the chip and "+ New"; Continue, where
    there is a session, takes a second line under the name. */
 @media (max-width: 640px) {

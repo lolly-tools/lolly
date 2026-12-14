@@ -88,7 +88,8 @@ import { initSelectPreview } from './select-preview.ts';
 import { installDepthSeam } from './lib/depth-seam.ts';
 import { recordTool, recordBatch, bumpMetric, recordFormat } from './metrics.ts';
 import { announce } from './a11y.ts';
-import { afterNextPaint, beginViewFade, reclaimViewFade, TOOL_OPEN_BEAT_MS, viewSettled } from './view-fade.ts';
+import { takeCardLaunch, watchCardActivation } from './lib/card-launch.ts';
+import { afterNextPaint, beginViewFade, isBrowseTabChange, navigateBrowseTabs, reclaimViewFade, TOOL_OPEN_BEAT_MS, viewSettled } from './view-fade.ts';
 import { beginViewLoading, type ViewLoading } from './components/view-loading.ts';
 import { installDropHold, viewFailed, viewLoading, viewReady, type DropNote } from './lib/drop-early.ts';
 import { noteLeavingHref, takeLeavingHref, recordLeave, noteMountedView, rememberViewOnLeave } from './lib/back-nav.ts';
@@ -306,7 +307,7 @@ const ROUTES: Record<RouteName, RouteSpec> = {
   multi: { label: 'Multi-edit', viewClasses: ['multi-view'], footer: 'none' },
   // Components keeps its footerNav SPECIMEN (in-flow, neutralised in components.css)
   // rather than the live bar.
-  components: { label: 'Component library', footer: 'none' },
+  components: { label: 'Component library', viewClasses: ['cl-view', 'components-view'], footer: 'none' },
   // The specification browser (#/document-model, plan 276). Hash routes only -
   // no pretty path and no APP_PATH_WORDS entry, because a path word is permanent
   // and this is a draft. Keys on the SLUG, like the docs reader, so moving
@@ -404,7 +405,15 @@ function routeSignature(route: Route): string {
 
 // A view has already applied its own address update. External navigation still
 // compares the complete route, including its query, and restores the new state.
-window.addEventListener('lolly:url-state', () => { mountedRouteSig = routeSignature(parseRoute()); });
+window.addEventListener('lolly:url-state', () => { mountedRouteSig = routeSignature(parseRoute()); if (!historyWindow) underViewHref = location.href; });
+
+// History is a window over the mounted view (views/history-window.ts), and #/history
+// is still its address. While it is open, mountedRouteSig is History's signature and
+// `underSig` is the signature of the view left standing underneath, so that leaving
+// the address for that view closes the window and mounts nothing.
+let historyWindow: { underSig: string; underHref: string; close(): void } | null = null;
+/** The address of the mounted view, kept current while no History window is open. */
+let underViewHref = '';
 
 /**
  * Set once the WebGPU startup check fails (plan 295, section 2). The requirement is
@@ -511,8 +520,45 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // falls back to the outgoing view's mount-time URL.
   const leftHref = takeLeavingHref();
   if (!opts.force && routeSig === mountedRouteSig) return;
+  if (route.name !== 'history' && historyWindow) {
+    // Leaving History's address: close the window. Back to the view underneath is
+    // then nothing more; anywhere else is an ordinary navigation away from that view.
+    const under = historyWindow.underSig;
+    historyWindow.close(); historyWindow = null;
+    mountedRouteSig = under;
+    if (!opts.force && routeSig === under) { underViewHref = location.href; return; }
+  }
+  if (route.name === 'history' && !isIframeMode()) {
+    if (!historyWindow && !mountedRouteSig) {
+      // Opened straight at the address: put the gallery underneath first, then come back.
+      const address = location.hash;
+      history.replaceState(history.state, '', '#/');
+      await navigate(host);
+      if (parseRoute().name !== 'history') location.hash = address;
+      return;
+    }
+    const underSig = historyWindow?.underSig ?? mountedRouteSig;
+    const underHref = historyWindow?.underHref ?? (leftHref || underViewHref || '#/');
+    // Reached by a link from the view underneath: Back is the way out. Reached any
+    // other way (Back or Forward into the address), the entry before is unknown.
+    const pushed = !historyWindow && !!leftHref;
+    historyWindow?.close(); historyWindow = null;
+    mountedRouteSig = routeSig;
+    const { openHistoryWindow } = await import('./views/history-window.ts');
+    if (routeSignature(parseRoute()) !== routeSig) return;
+    const opened = await openHistoryWindow(host, route.params ?? '', () => { if (historyWindow) mountedRouteSig = routeSignature(parseRoute()); }, () => {
+      historyWindow = null;
+      mountedRouteSig = underSig;
+      if (pushed && history.length > 1) history.back(); else history.replaceState(history.state, '', underHref);
+    });
+    if (parseRoute().name !== 'history') { opened.close(); return; }
+    historyWindow = { underSig, underHref, close: opened.close };
+    return;
+  }
+  underViewHref = location.href;
   // A tool open measures its exit beat from here, about the moment of the click.
-  const navStart = performance.now();
+  const launch = takeCardLaunch(TOOL_OPEN_BEAT_MS);
+  const navStart = launch?.at ?? performance.now();
   const outgoing = document.getElementById('view') as ViewElement | null;
   if (!opts.force && mountedRouteSig && route.name === 'tool' && outgoing?._applyWorkspace) {
     const previous = JSON.parse(mountedRouteSig) as Array<string | null>;
@@ -633,11 +679,11 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // then a short fade. A Back to the view a still-mounting tool was opened from takes
   // that snapshot back, so the view shows at once while it mounts again underneath.
   const reclaimed = holdingLoader ? null : reclaimViewFade(routeSig);
-  const holdTool = route.name === 'tool';
-  const fade = reclaimed?.fade ?? ((prevRouteName && route.name !== prevRouteName && !holdingLoader)
-    ? beginViewFade(view, holdTool ? { hold: true, source: prevSig } : {})
+  const holdOpen = route.name === 'tool' || !!launch;
+  const fade = reclaimed?.fade ?? ((prevRouteName && (route.name !== prevRouteName || launch) && !holdingLoader)
+    ? beginViewFade(view, holdOpen ? { hold: true, source: prevSig } : { browse: isBrowseTabChange(prevRouteName, route.name) })
     : null);
-  const heldFade = holdTool && !reclaimed ? fade : null;
+  const heldFade = holdOpen && !reclaimed ? fade : null;
 
   // Scoping classes, from ROUTES: every class any route declares is toggled on
   // EVERY navigation, so the outgoing view's class comes off as the incoming
@@ -677,7 +723,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // A framed tool (`?iframe`) shows no loading dialog: a modal takes the keyboard from
   // the page around it, which is a presenting deck's arrow keys.
   const loading = scriptedExport || browsingBoot || isIframeMode() ? null
-    : beginViewLoading(heldFade ? Infinity : undefined, { plain: !!heldFade });
+    : beginViewLoading(heldFade ? Infinity : undefined, { plain: !!heldFade, name: launch?.name });
   routeLoading = loading;
   // A held tool open: after the beat the view it left goes from the screen and the card
   // shows in the same moment, so the screen is never empty; a tool ready sooner skips
@@ -888,6 +934,8 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     // --- Projects: a gallery-style view of folders of saved sessions. Shares the
     // pro-free folder store + folder-export (gated import); safe to keep even if /pro
     // is removed. ---
+    // Reached only in an embed (iframe mode): everywhere else History is a window over
+    // the mounted view, opened near the top of navigate().
     case 'history': {
       const { mountHistory } = await navigationModule(import('./views/history.ts'), navigation);
       await mountHistory(view, host, route.params, () => { mountedRouteSig = routeSignature(parseRoute()); });
@@ -1047,6 +1095,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     showReloadCard('This view didn’t finish loading. Reload to try again.');
     return;
   } finally {
+    launch?.finish();
     document.removeEventListener('keydown', escapeBack, true);
     loading?.close();
     if (routeLoading === loading) routeLoading = null;
@@ -1335,6 +1384,7 @@ async function boot(): Promise<void> {
   // 371). Start it now for a route that shows the gallery; navigate()'s own import
   // reuses this one. Not awaited, and still a lazy chunk: nothing joins the boot chunk.
   if (bootRoute.name === 'gallery' || bootRoute.name === 'utilities') void import('./views/gallery.ts').catch(() => {});
+  watchCardActivation();
   mountViewAsBanner(document, () => stopViewAs(instanceFetch));
   installToolByteVerification();
   // The tool view reads a tool's files without getTool(), so the element guard is set here too.
@@ -2331,7 +2381,7 @@ async function boot(): Promise<void> {
   const onRouteChange = () => {
     if (navQueued) return;
     navQueued = true;
-    Promise.resolve().then(() => { navQueued = false; navigate(host).catch(console.error); });
+    Promise.resolve().then(() => { navQueued = false; navigateBrowseTabs(_lastRouteName, parseRoute().name, () => navigate(host)).catch(console.error); });
   };
   // Capture the URL a hash navigation leaves BEFORE the debounced navigate
   // consumes it - it becomes the back-pill target on the next view

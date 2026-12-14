@@ -84,6 +84,8 @@ interface ExportFolderOpts {
 
 /** Options for {@link renderSessionToFile}. */
 interface RenderSessionOpts {
+  /** Store the finished files in the open project instead of delivering a download. */
+  saveFiles?: (files: BatchFile[]) => Promise<void>;
   mount?: HTMLElement;
   /** The caller's WP-F job (lib/batch-job.ts), threaded into the run. */
   job?: JobHandle;
@@ -177,8 +179,8 @@ export async function exportFolderAsBatch(host: FolderExportHost, folder: Folder
  * @param {string} slot   host.state slot of the saved session
  * @param {object} opts   { mount, author, onBatchRendered }
  */
-export async function renderSessionToFile(host: FolderExportHost, slot: string, { mount, job, author = null, onBatchRendered }: RenderSessionOpts = {}) {
-  releaseBackgroundDelivery();
+export async function renderSessionToFile(host: FolderExportHost, slot: string, { mount, job, author = null, onBatchRendered, saveFiles }: RenderSessionOpts = {}) {
+  if (!saveFiles) releaseBackgroundDelivery();
   const data = await host.state.load(slot);
   if (!data) throw new Error('This saved session could not be loaded.');
   // A batch session expands to many rows → no single bare file; render its rows directly
@@ -201,7 +203,7 @@ export async function renderSessionToFile(host: FolderExportHost, slot: string, 
     const plan = await planBatch<Finding>(batchRows as BatchRow[], { check: snapshotCheck.check });
     if (plan.renderable.length === 0) throw new Error(plan.skipped[0]?.reason || 'This batch session can’t be rendered.');
     return runBatchWithProgress(host, plan.renderable, {
-      mount, job, pathAware: true, zipBaseName: slug(label) || 'lolly-batch',
+      mount, job, saveFiles, pathAware: true, zipBaseName: slug(label) || 'lolly-batch',
       author: author as BatchAuthor | null, skipped: plan.skipped, srcIndex: plan.srcIndex,
       notes: notesFromFindings(plan.findings, plan.renderable.length), onBatchRendered,
       skippedFindings: skippedFindings(plan), runFindings: snapshotCheck.runFindings,
@@ -219,6 +221,10 @@ export async function renderSessionToFile(host: FolderExportHost, slot: string, 
   onBatchRendered?.(files);
   const file = files[0]!;
   const name = file.name.replace(/^\d+-/, '');   // strip runBatch's sequence prefix → bare name
+  if (saveFiles) {
+    await saveFiles([{ ...file, name }]);
+    return { files, name };
+  }
   // Retain before delivery, including jobs whose originating view has gone away.
   if (mount) mount.innerHTML = `<p class="pro-progress-msg" data-delivery></p>`;
   await deliverBatchFile(mount, mount?.querySelector<HTMLElement>('[data-delivery]') ?? undefined,

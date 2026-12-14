@@ -126,6 +126,10 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
           return w.__tiles.length;
         });
         await openOptions(page);
+        const stripTiles = page.locator('.featured-mount .ftile');
+        const stripCount = await stripTiles.count();
+        const favToggle = page.locator('#filter-popover [data-favstrip-toggle]');
+        const toggleVisible = await favToggle.isVisible();
         const flipStart = Date.now();
         await page.locator('#filter-popover [data-layout-mode="card"]').click();
         await page.locator('.tool-masonry[data-browse-layout="card"]').waitFor();
@@ -133,11 +137,12 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         assert.equal(await page.evaluate(() => {
           const w = window as unknown as { __tiles: Element[] };
           const now = [...document.querySelectorAll('.tool-masonry .gtile[data-tool-id]')];
-          return now.length === w.__tiles.length && now.every(el => w.__tiles.includes(el));
+          // Tiles inside a group rejoin the list in Card, so the grid's tiles are a subset.
+          return now.length >= w.__tiles.length && w.__tiles.every(el => now.includes(el));
         }), true, 'Card draws the same tile nodes; nothing re-rendered');
         assert.match(page.url(), /[?&]layout=card\b/);
-        assert.equal(await page.locator('.featured-mount .ftile').count(), 0, 'the favourites strip draws only in Grid');
-        assert.equal(await page.locator('#filter-popover [data-be-seg="featured-view"]').isVisible(), false);
+        assert.equal(await stripTiles.count(), stripCount, 'switching layout keeps the strip');
+        assert.equal(await favToggle.isVisible(), toggleVisible);
         assert.equal(await page.locator('#filter-popover [data-layout-mode="list"]').count(), 1, 'List is available alongside Grid and Card');
 
         // The requirement: column AND thumbnail grow at every step, for a look and for any icon tile.
@@ -176,7 +181,11 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         // A touch hold enters selection; its controls then become reachable.
         await selectBrowseTile(page, page.locator(look).first(), mobile);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'no horizontal overflow');
-        const dotHit = await page.locator(look).first().evaluate((tile) => {
+        // Check the thumbnail in the content area above the floating selection toolbar.
+        const selectedTile = page.locator(look).first();
+        await selectedTile.evaluate(tile => tile.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await selectedTile.locator('.tile-check').click({ trial: true });
+        const dotHit = await selectedTile.evaluate((tile) => {
           const dot = tile.querySelector<HTMLElement>('.tile-check')!;
           const thumb = tile.querySelector<HTMLElement>(':scope > .gcar')!.getBoundingClientRect();
           const r = dot.getBoundingClientRect();
@@ -185,7 +194,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
         });
         assert.deepEqual(dotHit, { hit: true, inside: true }, 'the dot is hit-testable on the thumbnail corner');
 
-        // Back to Grid: the same nodes again, and the strip returns.
+        // Back to Grid with the same tiles.
         await openOptions(page);
         await page.locator('#filter-popover [data-layout-mode="grid"]').click();
         assert.equal(await page.locator('.tool-masonry').getAttribute('data-browse-layout'), null);
@@ -237,11 +246,15 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
     await page.keyboard.press('Escape');
 
     // The quiet "+ New": muted at rest, full while its card is hovered.
-    const quiet = page.locator('.tool-masonry .gtile:not(.gtile--unavailable)[data-tool-id] .gtile-new-icon').first();
+    // The density switch redraws the cards. Wait until the grid stops changing, then look
+    // the card up by selector on every check, because an older handle may be detached.
+    await settled(page);
+    const quietSel = '.tool-masonry .gtile:not(.gtile--unavailable)[data-tool-id] .gtile-new-icon';
+    const quiet = page.locator(quietSel).first();
     await page.mouse.move(2, 450);
     assert.ok(Number(await quiet.evaluate(el => getComputedStyle(el).opacity)) < 1, 'quiet at rest');
     await quiet.locator('xpath=ancestor::article[1]').hover();
-    await page.waitForFunction((el) => getComputedStyle(el!).opacity === '1', await quiet.elementHandle(), { timeout: 2_000 });
+    await page.waitForFunction((sel) => { const el = document.querySelector(sel); return !!el && getComputedStyle(el).opacity === '1'; }, quietSel, { timeout: 2_000 });
     assert.equal(await page.locator('.tool-masonry .gtile-new:visible').count(), 0, 'Card draws no Grid pill');
 
     // Right to left: the dot moves to the thumbnail's inline start, the right side.
@@ -272,8 +285,7 @@ test('Tools Card: search still hides tools, Compact is shorter, RTL mirrors the 
   }
 });
 
-// The favourites strip draws in Grid only, so in Card the masonry leads the page directly
-// even when multiple tools have saved sessions (the retired "Yours" shelf never renders).
+// With the strip switched off, the first row clears the toolbar in Card.
 test('Tools Card: the retired Yours shelf stays absent even with saved sessions, and the first card row clears the top bar cleanly', { skip, timeout: 150_000 }, async () => {
   const browser = await getBrowser();
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
@@ -281,7 +293,7 @@ test('Tools Card: the retired Yours shelf stays absent even with saved sessions,
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce' });
     try {
       const page = await context.newPage();
-      await openGallery(page, '#/?layout=card');
+      await openGallery(page, '#/?layout=card', { 'lolly-fav-strip-tools': 'off' });
       await page.evaluate(async () => {
         const path = '/src/lib/host-ref.ts', host = (await import(path)).getHostRef();
         for (const id of ['design', 'chart', 'qr-code', 'gradient']) await host.state.save(`${id}:browse-layouts`, { __toolId: id, __label: id }, null);
@@ -341,7 +353,9 @@ test('Tools Card: the quiet "+ New" opens the starting points, not the look on t
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    await openGallery(page, '#/?layout=card');
+    // Most recent first, the order this test was written for: Design leads the arranged
+    // order, and Design writes its own document into the address as soon as it opens.
+    await openGallery(page, '#/?layout=card&sort=recent');
     // A tile with looks: a click on its body opens the look it shows, seeded with z=.
     // "+ New" sits on the same body and must never be claimed by that click.
     const tile = page.locator('.tool-masonry[data-browse-layout="card"] .gtile--has-preview:not(.is-filtered)[data-tool-id]').first();
@@ -377,9 +391,36 @@ test('Utilities Card: an icon in every slot, and the choice is kept apart from T
     assert.ok(slots.length > 3 && slots.every(Boolean), 'every utility shows its icon as the thumbnail');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
     await page.goto(`${origin}/#/`, { waitUntil: 'load' });
-    await page.locator('.tool-masonry .gtile[data-tool-id]').first().waitFor();
-    assert.equal(await page.locator('.tool-masonry').getAttribute('data-browse-layout'), null, 'Tools keeps its own layout');
+    const tools = page.locator('#view .tool-masonry:not(.tool-masonry--utility)');
+    await tools.locator('.gtile[data-tool-id]').first().waitFor();
+    assert.equal(await tools.getAttribute('data-browse-layout'), null, 'Tools keeps its own layout');
   } finally {
     await context.close();
+  }
+});
+
+test('Gallery and Cover Flow keep the list in place and stack the utility title under its icon', { skip }, async () => {
+  const browser = await getBrowser();
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  try {
+    await openGallery(page, '#/u?view=gallery');
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 400 }]) {
+      await page.setViewportSize(viewport);
+      const options = page.locator('#filter-popover');
+      if (!(await options.isVisible())) await page.locator('.gallery-viewopts').click();
+      const mode = options.locator('[data-be-seg="featured-view"]');
+      await mode.locator('[data-view="gallery"]').click();
+      const listTop = () => page.locator('.tool-masonry').evaluate(el => el.getBoundingClientRect().top);
+      const before = await listTop();
+      await mode.locator('[data-view="coverflow"]').click();
+      const tile = page.locator('.featured--coverflow .ftile--icon.is-centred').first();
+      await tile.waitFor({ state: 'attached' });
+      assert.ok(Math.abs(await listTop() - before) < 1, 'changing strip mode keeps the first row at the same height');
+      const glyph = await tile.locator('.ftile-iconfill svg').boundingBox();
+      const title = await tile.locator('.ftile-iconname').boundingBox();
+      assert.ok(glyph && title && glyph.height > 32 && title.y >= glyph.y + glyph.height - 1, 'the title clears the icon');
+    }
+  } finally {
+    await page.close();
   }
 });

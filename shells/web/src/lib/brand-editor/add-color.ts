@@ -252,10 +252,29 @@ export function wireAddColorDrop(bedit: BrandEditorCtx): void {
     if (text) { void text.slice(0, DROP_TEXT_LIMIT).text().then(fill, () => {}); return; }
     fill(e.dataTransfer?.getData('text/plain') ?? '');
   };
+  // Once the system has colours the field is shut (brand-studio.css). The palette's
+  // button opens and shuts the field, and a drag over the palette opens the field.
+  const panel = zone.parentElement;
+  const setOpen = (open: boolean): void => {
+    zone.toggleAttribute('data-open', open);
+    panel?.querySelector('[data-be-paste]')?.setAttribute('aria-expanded', String(open));
+  };
+  const onPaste = (e: Event): void => {
+    if (!(e.target as HTMLElement).closest('[data-be-paste]')) return;
+    setOpen(!zone.hasAttribute('data-open'));
+    if (zone.hasAttribute('data-open')) bedit.addColor.addField()?.focus();
+  };
+  const onEnter = (e: DragEvent): void => { if (carries(e)) setOpen(true); };
+  panel?.addEventListener('click', onPaste);
+  panel?.addEventListener('dragenter', onEnter);
+  // A repaint redraws the button, so its state is set again from the field's.
+  bedit.paletteHooks.push(() => { panel?.querySelector('[data-be-paste]')?.setAttribute('aria-expanded', String(zone.hasAttribute('data-open'))); });
   zone.addEventListener('dragover', onOver);
   zone.addEventListener('dragleave', onLeave);
   zone.addEventListener('drop', onDrop);
   cleanups.push(() => {
+    panel?.removeEventListener('click', onPaste);
+    panel?.removeEventListener('dragenter', onEnter);
     zone.removeEventListener('dragover', onOver);
     zone.removeEventListener('dragleave', onLeave);
     zone.removeEventListener('drop', onDrop);

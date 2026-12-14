@@ -132,7 +132,11 @@ export const reposition = (bedit: BrandEditorCtx): void => {
 };
 export const closeEditor = (bedit: BrandEditorCtx): void => {
   const { editorEl, root } = bedit;
-  if (editorEl) { editorEl.hidden = true; }
+  if (editorEl) {
+    editorEl.hidden = true;
+    editorEl.classList.remove('is-picksheet');
+  }
+  bedit.pickSheet = false;
   const focusBack = bedit.editorAnchor;
   bedit.selected = -1; bedit.editorAnchor = null;
   if (focusBack?.isConnected) focusBack.focus();
@@ -142,7 +146,7 @@ export const closeEditor = (bedit: BrandEditorCtx): void => {
   if (bedit.beatPending) { bedit.ramps.applyBeat(); bedit.ramps.notifyPaletteObservers(); }
 };
 export const openEditor = (bedit: BrandEditorCtx, idx: number, tile: HTMLElement): void => {
-  const { editorChip, editorEl, editorLockBadge, facesDetails, renderEditorGroup, root, storedRow, substDetails, swatchFaces, swatchSubst } = bedit;
+  const { editorChip, editorEl, editorLockBadge, facesDetails, renderEditorGroup, root, storedRow, substDetails } = bedit;
   const s = bedit.swatches[idx]; if (!s || !editorEl) return;
   bedit.selected = idx;
   root.querySelectorAll('.be-swatch.is-selected').forEach(t => { t.classList.remove('is-selected'); });
@@ -167,15 +171,21 @@ export const openEditor = (bedit: BrandEditorCtx, idx: number, tile: HTMLElement
   if (storedRow) storedRow.hidden = s.isAlias;
   bedit.roles.renderUseAs();
   bedit.replace.renderSubstChips();
-  if (substDetails) substDetails.open = false; // folded until asked - the lock chips say enough
-  swatchSubst?.render();
+  if (substDetails) substDetails.open = false; // folded until asked; rendered lazily on toggle
   renderFacesChips(bedit);
-  if (facesDetails) facesDetails.open = false; // folded, like the print section
-  swatchFaces?.render();
+  if (facesDetails) facesDetails.open = false; // folded until asked; rendered lazily on toggle
+  bedit.pickSheet = typeof window !== 'undefined' && isPhoneLayout();
+  editorEl.classList.toggle('is-picksheet', bedit.pickSheet);
   bedit.editorAnchor = tile;
   editorEl.hidden = false; // before positioning - the clamp measures offsetHeight
-  positionEditor(bedit, tile);
-  nameInput.focus();
+  if (bedit.pickSheet) {
+    editorEl.style.left = '';
+    editorEl.style.top = '';
+    editorEl.querySelector<HTMLElement>('[data-be-editor-done]')?.focus();
+  } else {
+    positionEditor(bedit, tile);
+    nameInput.focus();
+  }
 };
 /** Put the card back in swatch-editing clothes. Idempotent - closeEditor calls
  *  it on every close, including the ones that were never a pick. */

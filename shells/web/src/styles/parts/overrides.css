@@ -6,6 +6,15 @@
    rank, not by load order. Keep this sheet small; most styling belongs in a
    view or a primitive, not here. */
 
+@media (hover: hover) {
+  .featured:not(.featured--coverflow) .ftile:hover .ftile-link,
+  .featured--coverflow .ftile.is-hovered .ftile-link,
+  .featured--coverflow:has(.featured-go:hover) .ftile.is-centred .ftile-link {
+    background-color: color-mix(in oklab, var(--ui-color-surface-muted), var(--ui-color-border-default));
+    transition: background-color var(--ui-motion-card-hover);
+  }
+}
+
 /* dom-to-image-more's decode wrapper - park it off-screen.
    makeImage() builds `<svg><img src="data:image/svg+xml,…"></svg>` and appends it
    to <body> to force the snapshot to decode. Its own comment says "(invisible)"
@@ -25,6 +34,14 @@ body > svg:not([style]) {
   pointer-events: none;
 }
 
+/* One glass surface for both actions keeps the saved and unsaved colours independent. */
+html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .render-pill {
+  background: var(--ui-liquid-glass-bg);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-effect-liquid-glass);
+  -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
+  backdrop-filter: var(--ui-liquid-glass-blur);
+}
 /* Top-right chrome cluster - the .tools-home surface, no border.
    The view FABs (.filter-fab / .history-fab - catalog's "View options" and the
    projects view-sort button both reuse the .filter-fab class), the language FAB,
@@ -53,6 +70,7 @@ body > svg:not([style]) {
   backdrop-filter: var(--ui-liquid-glass-blur);
   background: var(--ui-liquid-glass-bg);
   box-shadow: var(--ui-effect-liquid-glass);
+  border-width:0px;
 }
 :is(
   .filter-fab,
@@ -139,8 +157,6 @@ body > svg:not([style]) {
 .convert-view .chrome-topleft .home-fab,
 .pdfx-view .chrome-topleft .home-fab,
 .scriptst-view .chrome-topleft .home-fab,
-.verify-view .chrome-topleft .home-fab,
-.dashboard-view .chrome-topleft .home-fab,
 .start-view .start-back-row .home-fab,
 .start-view .ds-bar-exit .home-fab,
 .lab-back [data-home-fab] { display: none; }
@@ -212,43 +228,6 @@ body.is-scrubbing, body.is-scrubbing * {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 12l6-6v4h10V6l6 6-6 6v-4H7v4z' fill='%23000' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* ── Unified Cover Flow card proportions across Tools and Utilities ───────────
-   Keep one shared cover width, height, and title scale across #/tools and #/u at
-   every viewport breakpoint so switching views never shrinks utility cards or
-   shifts the Cover Flow band. */
-.featured--coverflow,
-.utilities-view .featured--coverflow {
-  --cf-cover-w: min(86vw, calc(clamp(256px, 28vw, 332px) * var(--a11y-fs)));
-  --cf-cover-h: calc(clamp(284px, min(calc(var(--ftile-h) - 4.5rem), 340px), 340px) * var(--a11y-fs));
-}
-.featured--coverflow .ftile,
-.utilities-view .featured--coverflow .ftile {
-  width: var(--cf-cover-w);
-}
-.featured--coverflow .ftile--icon {
-  --fic-size: calc(clamp(112px, 18vh, 152px) * var(--a11y-fs));
-}
-.featured--coverflow .ftile--icon .ftile-iconname {
-  font-size: calc(clamp(14px, 1.7vw, 19px) * var(--a11y-fs));
-}
 .ftile:not(.ftile--icon) .ftile-iconfill svg {
   opacity: 0.4;
-}
-@media (max-width: 640px) {
-  .featured--coverflow,
-  .utilities-view .featured--coverflow {
-    --cf-cover-w: min(86vw, calc(66vw * var(--a11y-fs)));
-    --cf-cover-h: calc(62vw * var(--a11y-fs));
-  }
-  .featured--coverflow .ftile,
-  .utilities-view .featured--coverflow .ftile {
-    width: var(--cf-cover-w);
-  }
-}
-@media (max-height: 500px) {
-  .featured--coverflow,
-  .utilities-view .featured--coverflow {
-    --cf-cover-w: min(46vw, 200px);
-    --cf-cover-h: 148px;
-  }
 }

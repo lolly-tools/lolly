@@ -160,9 +160,9 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let facts: MobileLogoFacts | null = null;
   let urls = new Map<string, Promise<string | null>>();
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
-  let resize: ResizeObserver | null = null;
   let activeMarks: PaintedMarks | null = null;
   let surfacePolarity: SurfaceLook = baseSurfacePolarity(lookNow(doc));
+  let hadAdaptiveTabs = false;
 
   const cancelScheduledSample = (): void => {
     if (rafId !== 0 && win && typeof win.cancelAnimationFrame === 'function') {
@@ -172,13 +172,10 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   };
 
   const removeSlot = (): void => {
-    resize?.disconnect();
-    resize = null;
     slot?.remove();
     slot = null;
     activeMarks = null;
     topbarEl.classList.remove('has-brand-logo');
-    topbarEl.style.removeProperty('--brand-logo-w');
   };
 
   const applyBackdropState = (): void => {
@@ -198,8 +195,53 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     }
   };
 
+  // Sample each tab at its label. A light card can sit under just half the strip.
+  const sampleViewTabs = (): void => {
+    const adaptive = win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() === '1';
+    if (!adaptive && !hadAdaptiveTabs) return;
+    const themeLook = baseSurfacePolarity(lookNow(doc));
+    const jelly = doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])');
+    let nav = topbarEl.querySelector<HTMLElement>('.view-toggle');
+    let exclude: Element | null = topbarEl;
+    if (jelly?.getClientRects().length) {
+      nav = jelly;
+      exclude = jelly;
+    } else if (!nav?.getClientRects().length) {
+      nav = doc.querySelector<HTMLElement>('footer.gallery-footer .gallery-footer-views');
+      exclude = nav?.closest('footer') ?? null;
+    }
+    if (!nav || nav.hasAttribute('inert') || !nav.getClientRects().length) return;
+    const tabs = nav === jelly
+      ? jelly.querySelector('jelly-segmented')?.shadowRoot?.querySelectorAll<HTMLElement>('button.segment')
+      : nav.querySelectorAll<HTMLElement>('.view-toggle-opt');
+    if (!tabs) return;
+    let anyReversed = false;
+    for (const tab of tabs) {
+      let ink = '';
+      if (adaptive) {
+        const lum = sampleBackdropLuminance(doc, tab.getBoundingClientRect(), exclude, themeLook, [0.5]);
+        if (lum === null) continue;
+        // Keep the previous ink near the point where black and white text have equal contrast.
+        const wasLight = tab.dataset.contrastInk === 'light' || (!tab.dataset.contrastInk && themeLook === 'dark');
+        const lightInk = lum < (wasLight ? 0.21 : 0.16);
+        if (lightInk !== (themeLook === 'dark')) ink = lightInk ? 'light' : 'dark';
+      }
+      if (ink) anyReversed = true;
+      if (ink === (tab.dataset.contrastInk ?? '')) continue;
+      if (ink) tab.dataset.contrastInk = ink;
+      else delete tab.dataset.contrastInk;
+      if (nav === jelly) {
+        if (ink) tab.style.setProperty('--jelly-label', `var(--view-tab-${ink}-ink, var(--jelly-color-foreground-default))`);
+        else tab.style.removeProperty('--jelly-label');
+      }
+    }
+    nav.toggleAttribute('data-adaptive-glass', anyReversed);
+    hadAdaptiveTabs = adaptive && anyReversed;
+  };
+
   const sampleBackdropNow = (): void => {
     if (disposed || !topbarEl.isConnected) { teardown(); return; }
+    sampleViewTabs();
     if (!slot || !activeMarks) return;
     const target = slot.querySelector<HTMLElement>('.mobile-brand-logo-img--base') ?? slot;
     const rect = target.getBoundingClientRect();
@@ -242,13 +284,6 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       img.decoding = 'async';
       slot.append(img);
       topbarEl.prepend(slot);
-      if (typeof ResizeObserver === 'function') {
-        resize = new ResizeObserver((entries) => {
-          const width = entries[0]?.contentRect.width ?? 0;
-          if (width > 0) topbarEl.style.setProperty('--brand-logo-w', `${Math.ceil(width)}px`);
-        });
-        resize.observe(img);
-      }
     }
     const baseImg = slot.querySelector<HTMLImageElement>('img')!;
     baseImg.className = 'mobile-brand-logo-img mobile-brand-logo-img--base';
@@ -278,16 +313,30 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     topbarEl.classList.add('has-brand-logo');
     applyBackdropState();
     sampleBackdropNow();
-    scheduleSample();
-  };
-
-  const onScrollOrResize = (): void => {
-    if (!topbarEl.isConnected) { teardown(); return; }
-    scheduleSample();
   };
 
   const isDomNode = (value: EventTarget | null): value is Node =>
     typeof value === 'object' && value !== null && 'nodeType' in value;
+
+  const isElementNode = (value: EventTarget | null): value is Element =>
+    isDomNode(value) && value.nodeType === 1;
+
+  const onScrollOrResize = (event?: Event): void => {
+    if (!topbarEl.isConnected) { teardown(); return; }
+    if (
+      event?.type === 'scroll' &&
+      isElementNode(event.target) &&
+      event.target !== doc.documentElement &&
+      event.target !== doc.body &&
+      typeof event.target.getBoundingClientRect === 'function'
+    ) {
+      const box = event.target.getBoundingClientRect();
+      const nearTop = box.top <= 96 && box.bottom >= 0;
+      const nearBottom = Boolean(win && win.innerHeight > 0 && box.bottom >= win.innerHeight - 96 && box.top <= win.innerHeight);
+      if (!nearTop && !nearBottom) return;
+    }
+    scheduleSample();
+  };
 
   const onMediaLoad = (event: Event): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
@@ -361,12 +410,16 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   };
 
   const themes = win && typeof win.MutationObserver === 'function'
-    ? new win.MutationObserver(() => {
+    ? new win.MutationObserver((changes) => {
       if (!topbarEl.isConnected) { teardown(); return; }
-      void paint();
+      scheduleSample();
+      if (changes.some(change => change.attributeName === 'data-theme')) void paint();
     })
     : null;
-  themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-jelly-nav', 'data-a11y-contrast', 'data-ui-depth'] });
+
+  const catalog = topbarEl.closest('.catalog');
+  if (catalog) themes?.observe(catalog, { attributes: true, attributeFilter: ['data-ground-flipped'] });
 
   const onSystemChange = (): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
@@ -384,6 +437,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   for (const ev of NAV_EVENTS) win?.addEventListener(ev, onNavigate);
 
   if (lastShown?.baseLook === lookNow(doc)) placeSlot(lastShown);
+  else scheduleSample();
   void paint();
 
   return teardown;

@@ -66,7 +66,7 @@ test('sanitizeSvgFile uses RETURN_DOM + XMLSerializer, not the content-dropping 
   const src = readFileSync(resolve(HERE, 'picker.ts'), 'utf8');
   // Match the whole sanitize(...) call up to the statement's semicolon - `[^;]` spans
   // the nested config braces safely (no semicolon inside the call).
-  const call = /DOMPurify\.sanitize\(text,[^;]*RETURN_DOM: true[^;]*\)/.exec(src);
+  const call = /DOMPurify\.sanitize\(inlineLocalUse\(text\)\.markup,[^;]*RETURN_DOM: true[^;]*\)/.exec(src);
   assert.ok(call, 'sanitizeSvgFile must sanitise to a DOM node (RETURN_DOM: true)');
   assert.doesNotMatch(
     call[0],

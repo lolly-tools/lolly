@@ -92,7 +92,8 @@ export const viewFavKey = (id: string): string => `view:${id}`;
  *  `.tile-check` primitive as projects/catalog tiles (folder-tiles.ts), with a
  *  gallery-scoped reveal (gallery.css). `ref` doubles as the tile's selection
  *  key: the tool id, or `view:<id>` for a utility view card. */
-const selectDot = (ref: string, name: string): string => selectToggle(ref, null, false, name);
+const cardControls = (ref: string, name: string): string => selectToggle(ref, null, false, name) +
+  `<button type="button" class="tile-menu-btn gallery-card-menu" data-gallery-menu aria-haspopup="menu" aria-label="${escapeHtml(tRaw('Actions for {name}', { name }))}">${icon('menu')}</button>`;
 
 const PLUS_ICON = icon('plus');
 const DOC_ICON = icon('document');
@@ -145,7 +146,6 @@ export function viewCardMarkup(v: UtilityView): string {
   const ref = `view-${v.id}`;
   return `
     <article class="gtile gtile--utility gtile--view" data-view-card="${escapeHtml(v.id)}" data-select-ref="${escapeHtml(viewFavKey(v.id))}">
-      ${selectDot(viewFavKey(v.id), v.name)}
       <div class="gtile-body gtile-body--link">
         <div class="gtile-cap">
           <span class="tool-card-icon" aria-hidden="true">${utilityViewIcon(v.id, v.icon, { size: 24 })}</span>
@@ -157,6 +157,7 @@ export function viewCardMarkup(v: UtilityView): string {
           </span>
         </div>
       </div>
+      ${cardControls(viewFavKey(v.id), v.name)}
     </article>`;
 }
 
@@ -223,7 +224,6 @@ export function cardMarkup(
       : `<a class="gtile-name" href="${openHref}" data-new-tool="${escapeHtml(tool.id)}"${hasSession ? ` aria-label="${escapeHtml(tRaw('Start a new {name} session', { name: tool.name }))}"` : ''}${describedBy}>${escapeHtml(tool.name)}</a>`;
     return `
       <article class="gtile gtile--utility${unavailable ? ' gtile--unavailable' : ''}${hasSession ? ' gtile--resumable' : ''}" data-tool-id="${escapeHtml(tool.id)}" data-select-ref="${escapeHtml(tool.id)}">
-        ${selectDot(tool.id, tool.name)}
         <div class="gtile-body${unavailable ? '' : ' gtile-body--link'}">
           <div class="gtile-cap">
             ${iconSvg}
@@ -237,6 +237,7 @@ export function cardMarkup(
             ${statusBadge}
           </div>
         </div>
+        ${cardControls(tool.id, tool.name)}
       </article>
     `;
   }
@@ -331,7 +332,6 @@ export function cardMarkup(
 
   return `
     <article class="gtile${unavailable ? ' gtile--unavailable' : ''}${hasImageHero ? ' gtile--has-preview' : ''}${hasSession ? ' gtile--resumable' : ''}" data-tool-id="${escapeHtml(tool.id)}" data-select-ref="${escapeHtml(tool.id)}">
-      ${selectDot(tool.id, tool.name)}
       ${visual}
       <div class="gtile-body${unavailable ? '' : ' gtile-body--link'}">
         <div class="gtile-cap">
@@ -366,6 +366,7 @@ export function cardMarkup(
             : statusBadge}
         </div>
       </div>
+      ${cardControls(tool.id, tool.name)}
     </article>
   `;
 }

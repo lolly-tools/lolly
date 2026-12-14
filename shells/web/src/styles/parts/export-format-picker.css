@@ -48,7 +48,7 @@
   box-shadow: inset 0 0 0 1px #0002, inset 0 1.5px .5px #fff1, 0 12px 32px #00000038;
 }
 .fmt-pop-head { display: none; }
-.fmt-cat + .fmt-cat { margin-top: 10px; padding-top: 10px; border-top: 1px solid hsl(var(--border)); }
+.fmt-cat + .fmt-cat { margin-top: 10px; padding-top: 10px; border-top: 1px solid transparent; }
 .fmt-cat-head {
   padding: 0 2px 6px;
   font-size: var(--fs-xs);
@@ -56,6 +56,7 @@
   letter-spacing: var(--ui-type-tracking-label);
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
+  padding-left:.75em;
 }
 .fmt-cat-body {
   display: flex;

@@ -224,7 +224,7 @@
 .welcome-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 @media (max-width: 640px) { .welcome-cards { grid-template-columns: 1fr; } }
 
-/* A door: the same surface as the studio Board's doors and Start here row
+/* A door: the same surface as the studio Board's doors
    (styles/parts/start.css), a hairline ring and a soft lift rather than a
    border, which read as an accent on a tinted chrome. Hover lifts it further. */
 .welcome-card {

@@ -8,7 +8,7 @@
     gap: 4px;
     padding: 3px;
     background: var(--ui-color-surface-muted);
-    border: 1px solid var(--ui-color-border-default);
+    border: 0;
     border-radius: var(--ui-radius-control);
     flex-shrink: 0;
   }

@@ -25,6 +25,8 @@ import type { RenderDims } from '@lolly-tools/node-shell/webshell-render';
 import type { SlideMasterFileV1, SlideMasterV1 } from '@lolly-tools/core';
 import { pickFramePage } from './frame-page.ts';
 import { note, warn } from './output.ts';
+import { refused as refusedRun } from './exit-codes.ts';
+import { fontLocations, missingFontFailure, missingFonts, missingFontWarning, PICTURE_LIVE_WORDS, type MissingFontPolicy } from '@lolly-tools/node-shell/missing-fonts';
 import { isRenderTierStartup } from '@lolly-tools/node-shell/render-startup';
 
 interface Runtime {
@@ -118,6 +120,20 @@ export async function renderRaster(opts: {
   tool: ToolRouteFact;
   /** `--allow-browser-free`: draw a picture whose every refusal only may differ, with a warning. */
   allowBrowserFree?: boolean;
+  /**
+   * `--missing-font` (plan 399): what a named family with no font file does to a picture
+   * drawn here. Read from the text report of the SVG this tier draws first, before the
+   * browser tier is asked, because the browser draws such a family in a face of its own.
+   * Left out, nothing is checked here.
+   */
+  missingFont?: MissingFontPolicy;
+  /**
+   * The faces the document's SVG text would draw in, found without drawing (svg-outline.ts
+   * `probeSvgFonts`). Read when nothing drawn here gave a text report, so a picture the
+   * browser tier draws is checked too. The browser tier sends a report of its own only
+   * for a PDF, which run.ts checks.
+   */
+  fontProbe?: () => Promise<ExportTextReport | null>;
   /** Where the line that says which renderer drew a Design PNG goes. */
   log?: (line: string) => void;
 }): Promise<RasterResult> {
@@ -127,6 +143,37 @@ export async function renderRaster(opts: {
   const fmt = opts.format.toLowerCase();
   const sampled = (dims.cuts ?? 1) > 1 || dims.sampleTimes !== undefined || !!dims.motionBlur || !!dims.sequenceRange;
 
+  // A PNG drawn here draws a family with no file in its stand-in, as the SVG it is drawn
+  // from does: the same notice, said once for each family (plan 376).
+  const reports: ExportTextReport[] = [];
+  const onTextReport = (report: ExportTextReport): void => { reports.push(report); };
+  const sayStandIns = async (): Promise<void> => {
+    if (!reports.some(report => textReportStandInLines(report).length)) return;
+    const { nodeStandInFromLolly } = await import('@lolly-tools/node-shell/pack-fonts');
+    const fromLolly = await nodeStandInFromLolly();
+    for (const line of new Set(reports.flatMap(report => textReportStandInLines(report, fromLolly)))) note(line);
+  };
+  // A family with no font file stops the picture here under `fail`, before the browser
+  // tier could draw it in a face of its own, and is warned about once under `fallback`.
+  const checkFonts = (): void => {
+    const missing = opts.missingFont ? missingFonts(...reports) : [];
+    if (!missing.length) return;
+    const message = {
+      fallbackHint: 'pass --missing-font=fallback',
+      where: (family: string) => fontLocations(runtime.getModel() as ModelItem[], family),
+      liveWords: PICTURE_LIVE_WORDS,
+    };
+    if (opts.missingFont === 'fail') throw refusedRun(missingFontFailure(missing, message), 'MISSING_FONT');
+    warn('MISSING_FONT', missingFontWarning(missing, message), 'gate', { families: missing.map(m => m.family) });
+  };
+  // Nothing drawn here said which faces the text takes, so the document's SVG text is
+  // looked at without drawing, before a browser draws it in a face of its own.
+  const probeFonts = async (): Promise<void> => {
+    if (!opts.missingFont || reports.length || fmt === 'pdf' || fmt === 'pdf-cmyk') return;
+    const probed = await opts.fontProbe?.();
+    if (probed) reports.push(probed);
+    checkFonts();
+  };
   // HDR stills (`--hdr=1` with png/jpg) are encoded HERE, on either tier's pixels.
   // Before this, `hdr=` reached neither: Tier A never saw it and the Tier-B URL
   // builder never forwarded it, so the flag produced a byte-identical SDR file and
@@ -134,6 +181,7 @@ export async function renderRaster(opts: {
   // JPEG), so Node does it directly - which also makes the bytes device-independent,
   // the same whether resvg or Chromium supplied the source frame.
   if (!sampled && !floatEditing && wantsNativeHdrStill(fmt, dims)) {
+    await probeFonts();
     return await renderHdrStill({ ...opts, format: fmt, dims });
   }
 
@@ -169,22 +217,14 @@ export async function renderRaster(opts: {
   // credential records the acceptance. A refusal that would be wrong still goes to Tier B.
   let refused: ResvgRefusal[] | null = null;
   const accept = !!opts.allowBrowserFree;
-  // A PNG drawn here draws a family with no file in its stand-in, as the SVG it is drawn
-  // from does: the same notice, said once for each family (plan 376).
-  const reports: ExportTextReport[] = [];
-  const onTextReport = (report: ExportTextReport): void => { reports.push(report); };
-  const sayStandIns = async (): Promise<void> => {
-    if (!reports.some(report => textReportStandInLines(report).length)) return;
-    const { nodeStandInFromLolly } = await import('@lolly-tools/node-shell/pack-fonts');
-    const fromLolly = await nodeStandInFromLolly();
-    for (const line of new Set(reports.flatMap(report => textReportStandInLines(report, fromLolly)))) note(line);
-  };
   if (!sampled && !floatEditing && manifest.id === 'design' && fmt === 'png') {
     const still = await renderDesignStill(runtime, dom, dims, opts.log ?? ((line) => note(`[info] ${line}`)), opts.initial, accept, onTextReport);
+    checkFonts();
     if (still && 'bytes' in still) { await sayStandIns(); return still; }
     if (still) refused = still.refusals;
   } else if (!sampled && !floatEditing && eligibleForResvgPng(fmt, dims)) {
     const tierA = await tryRenderSvg(runtime, dom, dims.slide, dims, manifest, opts.tool, opts.pixelWork, opts.styles, accept, onTextReport);
+    checkFonts();
     if (tierA && 'svg' in tierA) {
       await sayStandIns();
       // Shared Tier-A rasteriser (node-shell): imprint, placement and the browser's PNG
@@ -201,6 +241,7 @@ export async function renderRaster(opts: {
     }
   }
   if (refused && accept && refused.some((r) => REFUSAL_EFFECT[r.code] === 'wrong')) note(`Note: ${flagNotApplied(refused)}`);
+  await probeFonts();
   try {
     return await renderTierB(opts, fmt, dims);
   } catch (e) {

@@ -169,6 +169,6 @@ test('the open carries the role and waits for the scope provider before navigati
   assert.match(open, /\.\.\.\(role \? \{ role \} : \{\}\)/);
   const prepared = open.indexOf('await prepareTeamScope();');
   assert.ok(prepared > 0, 'the provider is prepared');
-  assert.ok(prepared < open.indexOf('rememberTeamSessionOrigin(origin, { hash });'), 'before the stash is armed for the mount');
+  assert.ok(prepared < open.indexOf('rememberTeamSessionOrigin(origin,'), 'before the stash is armed for the mount');
   assert.ok(prepared < open.indexOf('adoptTeamSessionOrigin(origin);'), 'and before a same-address adopt');
 });

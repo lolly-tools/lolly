@@ -1,27 +1,11 @@
 # Connect an asset source
 
-Your logos, photos and approved files probably live somewhere already: a Nextcloud server, a
-bucket, a Google Drive folder or a DAM. Connect that place to Lolly Work as a **source**, and
-its files appear in the Lolly Work catalog, ready to pick inside Lolly tools without downloading and
-uploading them again.
+Connect an existing library to make its files available in Lolly tools. The source owns the originals. Exposure rules choose which files and groups enter the Work catalog.
 
-An existing DAM can remain the source of record throughout this workflow. [Use Lolly with your existing DAM](/info/use-with-dam.html) explains the division of responsibilities, and [SUSE's Brandfolder experience](/info/suse-brandfolder.html) records successful use during adoption. Connection, source-field qualification and a later migration are separate decisions.
-
-The source stays in charge. Lolly Work reads from it and never edits it, and you decide which groups
-see which files. Optimizely CMP is the one source that can also receive finished exports, and
-only when you turn that on. Sending finished files to a bucket, a WebDAV folder, Brandfolder or
-Cloudinary is a separate feature with its own credentials:
-[organisation delivery destinations](../delivery.md#how-delivery-differs-from-a-source). Penpot is a design-system source: its tokens feed a design system.
-
-When you want the files in Lolly Work's own storage, the same connection copies them across and
-checks every file. That is the exit, covered in [Leave a DAM](../offboarding.md).
-
-![A source feeds the Lolly Work catalog as read-only references. Exposure decides which groups see each file in Lolly tools, and materializing copies the files into your own store.](/info/diagrams/work-integrations/source-flow.svg)
+To send finished exports, configure a [delivery destination](../delivery.md#how-delivery-differs-from-a-source). Optimizely CMP also supports publishing back to the connected source when enabled. Penpot supplies design tokens.
 
 <!--i:eti-search-->
 ## Choose a source
-
-Open sources lead the table, then the cloud drives, then the DAMs.
 
 | Source | Kind | Credential | Setup | Search | Approval | Availability dates | Exit | Unconfirmed live |
 |---|---|---|---|---|---|---|---|---|
@@ -32,7 +16,7 @@ Open sources lead the table, then the cloud drives, then the DAMs.
 | [Dropbox](dropbox.md) | `dropbox` | OAuth, `lw providers auth` | `lw` | file names | none | none | yes | none listed |
 | [Google Drive](gdrive.md) | `gdrive` | OAuth, browser or `lw` | guided | file names | none | none | yes | none listed |
 | [Microsoft 365](o365.md) | `o365` | OAuth, `lw providers auth` | `lw` | whole drive | none | none | yes | none listed |
-| [Brandfolder](brandfolder.md) | `brandfolder` | API key | form or `lw` | yes | native | native | yes | availability field names |
+| [Brandfolder](brandfolder.md) | `brandfolder` | API key | form or `lw` | yes | native | native | yes | a populated end date and expiry |
 | [Optimizely CMP](optimizely-cmp.md) | `optimizely-cmp` | OAuth, pasted | form or `lw` | yes | native | native | keep: publishes out | endpoints and fields |
 | [Image Relay](imagerelay.md) | `imagerelay` | OAuth, pasted | form or `lw` | yes | none | a field you map | yes | endpoints and fields |
 | [Canto](canto.md) | `canto` | OAuth, pasted | form or `lw` | yes | native states | a field you map | yes | endpoints and fields |
@@ -48,8 +32,7 @@ How to read the columns:
 - **Exit** means [materialize, then cut over](../offboarding.md). Orange Logic copies its
   renditions but refuses a cutover, because it has no access to protected originals.
 - **Unconfirmed live** lists what still comes from vendor documentation rather than from a live
-  service. Nine drivers have such a checklist; Brandfolder's two availability field names are
-  also unconfirmed. Before you rely on one of those sources,
+  service. Nine drivers have such a checklist; Brandfolder still needs a live check with a populated end date. Before you rely on one of those sources,
   [check it on your own tenant](tenant-check.md).
 
 `mock` is a synthetic source for local development and has no guide.
@@ -57,31 +40,12 @@ How to read the columns:
 <!--i:eti-folder-move-->
 ## DAM onboarding and offboarding
 
-Each supported DAM has its own integration page with setup, qualification and exit limits.
-Onboarding can end with a working connection and the DAM still authoritative. Offboarding is
-optional and needs separate acceptance checks.
-
-| DAM integration | Onboarding | Offboarding |
-|---|---|---|
-| [Brandfolder](brandfolder.md) | [Connect and qualify](brandfolder.md#onboarding) | [Copy and cut over](brandfolder.md#off-boarding) |
-| [Image Relay](imagerelay.md) | [Select the tenant API](imagerelay.md#onboarding) | [Choose the exit driver](imagerelay.md#off-boarding) |
-| [Canto](canto.md) | [Check access and originals](canto.md#onboarding) | [Qualify the exit](canto.md#off-boarding) |
-| [Acquia DAM / Widen](acquia-dam.md) | [Check statuses and dates](acquia-dam.md#onboarding) | [Rehearse the copy](acquia-dam.md#off-boarding) |
-| [IntelligenceBank](intelligencebank.md) | [Check workflow mappings](intelligencebank.md#onboarding) | [Verify copied governance](intelligencebank.md#off-boarding) |
-| [Cloudinary](cloudinary.md) | [Check folders and originals](cloudinary.md#onboarding) | [Conditional exit](cloudinary.md#off-boarding) |
-| [Orange Logic](orange-logic.md) | [Connect permitted renditions](orange-logic.md#onboarding) | [Originals block cutover](orange-logic.md#off-boarding) |
-| [Optimizely CMP](optimizely-cmp.md) | [Connect the web workflow](optimizely-cmp.md#onboarding) | [Retain CMP as the source](optimizely-cmp.md#off-boarding) |
-
-Use the [offboarding path chooser](../offboarding.md#choose-your-offboarding-path) to start
-with open-source services you can run: storage managed by Lolly Work, Nextcloud or Git. It also explains
-the separate export-and-upload route to Google Drive, OneDrive / SharePoint or Dropbox. The
-[S3 storage strategy](../offboarding.md#self-host-lolly-work-with-s3-storage) covers the Lolly Work
-server, PostgreSQL, blob storage, backups and the checks before a supported cutover.
+Choose your provider above for its connection settings. To move originals into storage you control, [choose an offboarding path](../offboarding.md#choose-your-offboarding-path) and check your provider’s exit limits before cutover.
 
 <!--i:eti-link-->
 ## Connect a source in four steps
 
-Open **Assets & tools > Providers** at `/admin#/providers` and choose **Connect a source**.
+Open **Assets & tools > Asset sources** at `/admin#/providers` and choose **Connect a source**.
 The WebDAV and Google Drive cards open a guided connection, whose guide walks through its own
 buttons. Every other card opens the advanced form, which follows the four steps below. The same
 steps run through the `lw` command line.
@@ -104,11 +68,9 @@ lw providers sync acme-s3
 lw providers enable acme-s3       # owner-only
 ```
 
-::: note Who can do each step
-Creating, syncing and deleting a source needs `catalog.provider.manage`. Setting a credential
-and enabling a source need `catalog.provider.credential`, which owners hold. An admin can
-prepare and sync a source, then hand the credential and the enable to an owner.
-:::
+### Who can enable an asset source?
+
+An owner can set the credential and enable the source (`catalog.provider.credential`). An admin can create the source, sync it and check the sample (`catalog.provider.manage`).
 
 The [`lw` CLI page](../cli.md#catalog-providers) lists every `lw providers` command.
 
@@ -135,12 +97,7 @@ mapped sample: 10 of 100 on the first page
 
 `--shape` answers a different question and returns no sample. It reports the call the driver
 made and the field labels and value types the service returned, compared with the labels the
-driver reads. It never prints a value, so you can send the output to someone else. The seven
-drivers whose field names still come from vendor documentation support it: `webdav`, `canto`,
-`imagerelay`, `intelligencebank`, `acquia-dam`, `cloudinary` and `orange-logic`. Add
-`--remote-id <id>` for a second report on the per-file detail call, which includes the download
-link; `imagerelay`, `intelligencebank`, `acquia-dam`, `cloudinary` and `orange-logic` make that
-call. [Check a source on your own tenant](tenant-check.md) explains how to read the report.
+driver reads. Review custom field names before sharing a report. [Check a source on your own tenant](tenant-check.md) lists the drivers that support a shape report and when to add `--remote-id <id>` for the per-file response.
 
 <!--i:eti-shield-check-->
 ## Rules every connection follows

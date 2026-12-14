@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import type { HostV1, ComparisonSource } from '@lolly-tools/core/host-v1';
 import { backHomeHtml, mountBackPill } from '../components/back-pill.ts';
 import { mountHomeFab } from '../components/home-fab.ts';
@@ -13,7 +14,7 @@ export function mountCompare(view: HTMLElement & { _cleanup?: () => void }, host
   document.title = `${t('Compare')} - Lolly`;
   view.innerHTML = backHomeHtml(); mountBackPill(view); mountHomeFab(view);
   const page = el('section', undefined, 'compare-page');
-  page.append(el('h1', t('Compare')), el('p', t('Compare text, JSON, YAML, tables, documents, images or PDFs on this device. Your sources stay unchanged.')));
+  page.insertAdjacentHTML('beforeend', platHeaderHtml(t('Compare'), t('Compare text, JSON, YAML, tables, documents, images or PDFs on this device. Your sources stay unchanged.'))); wirePlatHeader(page);
   const mode = el('select', undefined, 'field-select'); mode.setAttribute('aria-label', t('Comparison mode'));
   mode.add(new Option(t('Text'), 'text')); mode.add(new Option(t('JSON structure'), 'json')); mode.add(new Option(t('YAML structure'), 'yaml')); mode.add(new Option(t('Tables: CSV / TSV / XLSX'), 'table'));
   mode.add(new Option(t('Document text: DOCX / PPTX / PDF'), 'document')); mode.add(new Option(t('Images / PDF pages'), 'visual')); page.append(mode);

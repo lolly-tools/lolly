@@ -183,7 +183,7 @@ summary.btn::after { content: none; }
      inside it, so the group and its controls never read as the same object. An
      open section lifts to the floating drop just below. */
   border: 0;
-  box-shadow:var(--ui-effect-bevel),  var(--ui-elevation-control), inset 0 -1.3em 1em .3em hsl(var(--primary) / 0.05);
+
   border-radius: var(--ui-radius-card);
   /* Clip content to the rounded corners with `overflow: clip` - NOT clip-path and
      NOT overflow:hidden. `overflow: clip` clips only DESCENDANTS (never the element's
@@ -206,9 +206,8 @@ details.section-card[open],
 .lp-sec:has(> .lp-sec-head[aria-expanded="true"]),
 .input-section[open] {
   transition: box-shadow var(--dur-2) ease;
-      box-shadow: var(--ui-effect-bevel), var(--ui-elevation-panel), inset 0 -.5em .5em -.3em color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent), inset 0 -.5em .5em .25em hsl(var(--primary) / 0.06);
-
-
+  box-shadow: var(--ui-effect-bevel), var(--ui-elevation-panel), inset 0 -.5em .5em -.3em color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent), inset 0 -.5em .5em .25em hsl(var(--primary) / 0.06);
+  background-color: color-mix(in oklab, var(--ui-color-surface-raised), transparent 80%);
 }
 
 /* ── The collapsible section card ─────────────────────────────────────────────

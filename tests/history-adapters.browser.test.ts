@@ -58,11 +58,11 @@ const handWritten: Fixture[] = [
   { id: 'chart', selector: 'textarea[data-input-id="data"], [data-input-id="data"] textarea', key: 'data', first: 'Quarter,Revenue\nQ1,17\nQ2,29', second: 'Quarter,Revenue\nQ1,28\nQ2,42', strict: true },
   { id: 'snippet', selector: 'textarea[data-input-id="code"], [data-input-id="code"] textarea', key: 'code', first: 'const launch = "autumn";', second: 'const launch = "winter";', strict: true },
   { id: 'qr-code', selector: 'input[data-input-id="url"], [data-input-id="url"] input', key: 'url', first: 'https://example.test/autumn', second: 'https://example.test/winter', strict: true },
-  { id: 'org-chart', selector: '[data-topbar="name"]', key: '__label', first: 'Autumn team', second: 'Winter team', strict: true },
+  { id: 'org-chart', selector: '[data-action="filename"]', edit: 'set', key: '__label', first: 'Autumn team', second: 'Winter team', strict: true },
   { id: 'pricing-table', selector: '[data-field-id="data:t:0:1"]', key: 'data', first: '$19', second: '$29', edit: 'table', strict: true },
   { id: 'wordmark', selector: 'input[data-input-id="text"], [data-input-id="text"] input', key: 'text', first: 'Autumn', second: 'Winter', strict: true },
   // Tools whose document has no sidebar control.
-  { id: 'design', selector: '[data-topbar="name"]', key: '__label', first: 'Autumn deck', second: 'Winter deck' },
+  { id: 'design', selector: '[data-action="filename"]', edit: 'set', key: '__label', first: 'Autumn deck', second: 'Winter deck' },
   { id: 'write', selector: '[data-editor] textarea', key: 'body', first: 'Autumn notes', second: 'Winter notes' },
   { id: 'text-helper', selector: '[data-editor] textarea', key: 'body', first: 'Autumn notes', second: 'Winter notes', before: '[data-mode="text"]' },
 ];

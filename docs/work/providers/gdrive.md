@@ -20,7 +20,7 @@ activation. Lolly Work reads the folder and never writes to Drive.
 <!--i:eti-monitor-->
 ## Guided connection in the app
 
-1. Open **Assets & tools > Providers** and choose **Guided connection** on the Google Drive card.
+1. Open **Assets & tools > Asset sources** and choose **Guided connection** on the Google Drive card.
    Enter a source id and label, the folder id, the catalog type, the refresh interval and the
    member groups, one exact group name per line. A comma is part of a name, and empty groups
    allow every member.

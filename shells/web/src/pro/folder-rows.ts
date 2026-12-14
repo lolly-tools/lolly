@@ -12,6 +12,7 @@ import { TOKEN_CONTEXT_KEYS } from '../lib/token-bulk-link.ts';
 
 /** An assembled batch row with an optional nested export path. */
 export interface ExportRow {
+  sourceAssetId?: string;
   savedSession?: boolean;
   /**
    * Stable, opaque identity - see `pro/batch.ts` `BatchRow.uid`. Stamped by
@@ -40,6 +41,7 @@ export interface ExportRow {
 
 /** One snapshot row inside a saved batch session. */
 interface BatchSessionRow {
+  sourceAssetId?: string;
   toolId: string;
   artifactDigest?: string;
   values?: Record<string, unknown>;
@@ -114,6 +116,7 @@ interface Folder {
 /** The slice of the host this module needs: loading a stored session. */
 interface FolderHost {
   state: { load(slot: string): Promise<StoredSession | null> };
+  assets?: { get(id: string): Promise<{ meta?: Record<string, unknown> } | null> };
 }
 
 // `__` keys are session meta, except the token context the runtime seeds from: theme
@@ -210,6 +213,7 @@ export function rowFromBatchRow(r: BatchSessionRow, pathParts: string[], runDefa
     (a != null && a !== '') ? a : (b != null && b !== '' ? b : undefined);
   return {
     toolId: r.toolId,
+    ...(r.sourceAssetId ? { sourceAssetId: r.sourceAssetId } : {}),
     savedSession: true,
     artifactDigest: r.artifactDigest,
     values: r.values ?? {},
@@ -303,7 +307,15 @@ export async function rowsFromRefs(host: FolderHost, refs: string[]): Promise<Ex
     } else if (data && data.__toolId) {
       rows.push({ ...rowFromToolSession(data, []), uid: ref });
     } else {
-      rows.push({ toolId: undefined, values: {}, filename: data?.__label, uid: ref });
+      let filename = data?.__label;
+      let sourceAssetId: string | undefined;
+      if (!data || ref.startsWith('user/')) {
+        const asset = await host.assets?.get(ref).catch(() => null);
+        if (asset) sourceAssetId = ref;
+        const name = asset?.meta?.name;
+        if (!filename && typeof name === 'string' && name.trim()) filename = stemOf(name, undefined);
+      }
+      rows.push({ toolId: undefined, values: {}, filename, uid: ref, ...(sourceAssetId ? { sourceAssetId } : {}) });
     }
   }
   return rows;

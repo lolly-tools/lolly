@@ -29,6 +29,18 @@
     z-index: 99999;
     pointer-events: none; /* empty middle lets taps fall through to the masonry */
   }
+  /* Keep the wordmark on the first card caption's optical edge as the grid narrows. */
+  .catalog .gallery-topbar.has-brand-logo {
+    left: calc(var(--safe-left) + var(--vv-left, 0px));
+    padding-inline-start: inherit;
+  }
+  .catalog .gallery-topbar > .mobile-brand-logo {
+    padding-inline-start: calc(var(--tile-cap-pad-inline) + 1px);
+  }
+  html[data-ios-large-type] .catalog .gallery-topbar.has-brand-logo {
+    left: auto;
+    padding-inline-start: 0;
+  }
   .gallery-topbar > * { pointer-events: auto; }
 
   /* On mobile the four browse tabs move into the single-row bottom bar
@@ -53,10 +65,39 @@
     width: var(--chrome-h); height: var(--chrome-h); padding: 0; border-radius: var(--radius-round);
     display: inline-flex; flex: none;
   }
-  /* Re-centre the avatar dot/image now the pill padding is gone. */
+  /* Re-centre the avatar mark/image now the pill padding is gone. */
   .gallery-topbar .profile-link::before,
+  .gallery-topbar .profile-link-mark,
   .gallery-topbar .profile-link-avatar {
     left: 50%; transform: translate(-50%, -50%);
+  }
+}
+
+/* An unnamed profile link carries only its circular swirl or avatar, so size the
+   box to a true circle rather than leaving trailing pill padding beside the mark. */
+.gallery-topbar .profile-link:not(:has(.profile-link-name)) {
+  width: var(--chrome-h);
+  min-width: var(--chrome-h);
+  height: var(--chrome-h);
+  padding: 0;
+  justify-content: center;
+}
+.gallery-topbar .profile-link:not(:has(.profile-link-name)) :is(.profile-link-mark, .profile-link-avatar) {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .gallery-topbar .profile-link-name { display: none; }
+  .gallery-topbar .profile-link {
+    width: var(--chrome-h);
+    min-width: var(--chrome-h);
+    height: var(--chrome-h);
+    padding: 0;
+    justify-content: center;
+  }
+  .gallery-topbar .profile-link :is(.profile-link-mark, .profile-link-avatar) {
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -95,10 +136,21 @@
   }
 }
 
+/* Reserve the brand slot before its image loads on every browse view. */
+.gallery-topbar {
+  --browse-logo-width: min(12vw, 180px);
+  /* The wordmark's first stem stands on the line the leftmost card titles start
+     on. The 1px is optical: a title's first letter carries about that much side
+     bearing at its size and the wordmark's artwork carries none. */
+  --browse-logo-start: max(var(--chrome-inset-left), var(--titlebar-inset, 0px), calc(var(--browse-view-pad-inline) + var(--tile-cap-pad-inline) + 1px));
+}
+.gallery-topbar .view-toggle-wrap {
+  --browse-nav-start: calc(var(--browse-logo-start) + var(--browse-logo-width) + .75em);
+}
 @media (min-width: 641px) and (max-width: 1240px) {
   .gallery-topbar .view-toggle-wrap {
-    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
-    width: calc(100% - var(--dock-w, 0px) - max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    left: var(--browse-nav-start);
+    width: calc(100% - var(--dock-w, 0px) - var(--browse-nav-start) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
     transform: none;
     justify-content: center;
     container-type: inline-size;
@@ -107,8 +159,8 @@
 
 @media (min-width: 641px) {
   html[data-edge-dock] .gallery-topbar .view-toggle-wrap {
-    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
-    width: calc(100% - var(--dock-w, 0px) - max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
+    left: var(--browse-nav-start);
+    width: calc(100% - var(--dock-w, 0px) - var(--browse-nav-start) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
     transform: none;
     justify-content: center;
     container-type: inline-size;
@@ -154,7 +206,7 @@
 
 .profile-menu-theme {
   display: flex; gap: 2px; padding: 3px; margin-bottom: 4px;
-  border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
+  border: 0 solid var(--ui-color-border-default); border-radius: var(--ui-radius-pill); background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
 }
 .profile-menu-seg {
   flex: 1; display: flex; align-items: center; justify-content: center;
@@ -175,13 +227,13 @@
    CSS); this only gives it row padding + a divider to match the menu items. */
 .profile-menu-sound {
   padding: 9px 12px; margin-bottom: 4px;
-  border-bottom: 1px solid var(--ui-color-border-default);
+
 }
 
 .profile-menu-sep {
-  height: 1px;
-  margin: 4px 6px;
-  background: var(--ui-color-border-default);
+  height: 1em;
+  margin: 4px 6px -.5em;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, var(--docs-rule-glow), transparent 72%) top / 100% 100% no-repeat;
   flex: none;
 }
 
@@ -461,7 +513,11 @@ html[data-ios-large-type] .gallery-topbar .profile-link {
   justify-content: center;
 }
 /* The toolbar now clears its own space in normal flow. */
-html[data-ios-large-type] .gallery-topbar ~ .featured-mount .featured { --featured-top-space: 0px; }
+html[data-ios-large-type] .gallery-topbar ~ .featured-mount .featured,
+html[data-ios-large-type] .cat-fav-strip .featured { --featured-top-space: 0px; }
+html[data-ios-large-type] .catalog { --catalog-pad-top: 0px; }
+html[data-ios-large-type] .projects { padding-top: 0; }
+html[data-ios-large-type] .gallery:not(.has-featured) .tool-masonry { padding-top: var(--sp-4); }
 
 @layer chrome {
   .notification-badge { position: absolute; top: -.15rem; inset-inline-end: -.15rem; min-width: 1.25rem; padding: .1rem .25rem; border-radius: var(--radius-pill); font-size: var(--fs-xs); line-height: 1.1; text-align: center; pointer-events: none; }

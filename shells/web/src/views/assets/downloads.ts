@@ -165,8 +165,8 @@ export async function openSendDialog(cat: CatCtx, ref: AssetRef): Promise<void> 
       ${projectSource ? `<p>${t('The destination receives a copy of the original file. Its access rules apply separately from this project.')}</p>` : ''}
       ${offered.length ? `
       <div class="cat-dl-section">
-        <span class="cat-dl-label">${t('Send to')}</span>
-        <div class="cat-send-row">
+
+        <div class="cat-send-row" role="group" aria-label="${escapeText(t('Send to'))}">
           ${offered.map(tg => `<button type="button" class="btn" data-send-kind="${escapeText(sendTargetId(tg))}"${tg.hint ? ` title="${escapeText(tg.hint)}"` : ''}>${icon('upload', { size: 14 })}<span>${escapeText(tg.label)}</span></button>`).join('')}
         </div>
         <p class="cat-send-status" role="status"></p>
@@ -565,7 +565,7 @@ export async function openDownloadDialog(cat: CatCtx, ref: AssetRef, initialThem
       <div class="cat-dl-preview"><img alt="" class="cat-dl-img"></div>
       ${themable ? `
       <div class="cat-dl-section">
-        <span class="cat-dl-label">${t('Colours')}</span>
+
         <div class="cat-dl-themes" role="group" aria-label="${escapeText(t('Icon colours'))}">
           <button type="button" class="cat-dl-theme${themeId === ORIGINAL_THEME ? ' is-active' : ''}" data-theme="${ORIGINAL_THEME}" aria-pressed="${themeId === ORIGINAL_THEME}" title="${escapeText(t('Original - unchanged; keeps its Content Credential'))}" style="width:auto;padding:0 9px;font-size:11px;font-weight:600">${t('Original')}</button>
           ${cat.iconThemes.map((th) => `
@@ -575,7 +575,7 @@ export async function openDownloadDialog(cat: CatCtx, ref: AssetRef, initialThem
         </div>
       </div>` : ''}
       <div class="cat-dl-section">
-        <span class="cat-dl-label">${t('Format')}</span>
+
         <div class="cat-dl-fmt" role="radiogroup" aria-label="${escapeText(t('Format'))}">
           <label class="field-toggle"><input type="radio" class="field-radio" name="cat-dl-fmt" value="svg" checked> SVG <span class="cat-dl-hint">${t('vector')}</span></label>
           <label class="field-toggle"><input type="radio" class="field-radio" name="cat-dl-fmt" value="png"> PNG <span class="cat-dl-hint">${t('raster')}</span></label>
@@ -722,11 +722,11 @@ export async function openPhotoDownloadDialog(cat: CatCtx, ref: AssetRef, initia
       <h2 class="cat-dl-title">${t('Download {name}', { name })}</h2>
       <div class="cat-dl-preview"><img alt="" class="cat-dl-img" src="${escapeText(ref.url)}"></div>
       ${hasTreatments ? `<div class="cat-dl-section">
-        <span class="cat-dl-label">${t('Colour')}</span>
+
         ${cat.thumbs.treatmentSwatchRow(treatmentId)}
       </div>` : ''}
       <div class="cat-dl-section">
-        <span class="cat-dl-label">${t('Format')}</span>
+
         <select class="field-select cat-dl-select" name="cat-dl-fmt" aria-label="${escapeText(t('Format'))}">
           <option value="original">${t('Original')} (${escapeText(sourceFormat.toUpperCase())})</option>
           <option value="png">PNG · ${t('lossless')}</option>
@@ -735,13 +735,13 @@ export async function openPhotoDownloadDialog(cat: CatCtx, ref: AssetRef, initia
         </select>
       </div>
       <div class="cat-dl-section cat-dl-quality-row" data-lossy-control hidden>
-        <label class="cat-dl-field"><span class="cat-dl-label">${t('Quality')}</span>
-          <select class="field-select cat-dl-select" name="cat-dl-quality">
+        <div class="cat-dl-field">
+          <select class="field-select cat-dl-select" name="cat-dl-quality" aria-label="${escapeText(t('Quality'))}">
             <option value="balanced">${t('Balanced')}</option>
             <option value="smaller">${t('Smaller file')}</option>
             <option value="best">${t('Best quality')}</option>
           </select>
-        </label>
+        </div>
       </div>
       <details class="cat-dl-advanced" data-convert-control hidden>
         <summary>${t('Advanced settings')}</summary>
@@ -883,21 +883,21 @@ export async function openAudioDownloadDialog(cat: CatCtx, ref: AssetRef, initia
       <h2 class="cat-dl-title">${t('Download {name}', { name })}</h2>
       <div class="cat-dl-media-mark" aria-hidden="true">${CAT_ICONS.audio}</div>
       <div class="cat-dl-section">
-        <label class="cat-dl-field"><span class="cat-dl-label">${t('Format')}</span>
-          <select class="field-select cat-dl-select" name="cat-dl-fmt">
+        <div class="cat-dl-field">
+          <select class="field-select cat-dl-select" name="cat-dl-fmt" aria-label="${escapeText(t('Format'))}">
             <option value="original">${t('Original')} (${escapeText(sourceFormat.toUpperCase())})</option>
             ${formats.map(f => `<option value="${f}">${escapeText(labels[f])}</option>`).join('')}
           </select>
-        </label>
+        </div>
       </div>
       <div class="cat-dl-section" data-lossy-control hidden>
-        <label class="cat-dl-field"><span class="cat-dl-label">${t('Quality')}</span>
-          <select class="field-select cat-dl-select" name="cat-dl-quality">
+        <div class="cat-dl-field">
+          <select class="field-select cat-dl-select" name="cat-dl-quality" aria-label="${escapeText(t('Quality'))}">
             <option value="balanced">${t('Balanced')}</option>
             <option value="smaller">${t('Smaller file')}</option>
             <option value="best">${t('Best quality')}</option>
           </select>
-        </label>
+        </div>
       </div>
       <details class="cat-dl-advanced" data-advanced-control hidden>
         <summary>${t('Advanced settings')}</summary>
@@ -984,15 +984,15 @@ export async function openVideoDownloadDialog(cat: CatCtx, ref: AssetRef, initia
   const content = `
       <h2 class="cat-dl-title">${t('Download {name}', { name })}</h2>
       <div class="cat-dl-media-mark" aria-hidden="true">${CAT_ICONS.motion}</div>
-      <div class="cat-dl-section"><label class="cat-dl-field"><span class="cat-dl-label">${t('Format')}</span>
-        <select class="field-select cat-dl-select" name="cat-dl-fmt">
+      <div class="cat-dl-section"><div class="cat-dl-field">
+        <select class="field-select cat-dl-select" name="cat-dl-fmt" aria-label="${escapeText(t('Format'))}">
           <option value="original">${t('Original')} (${escapeText(sourceFormat.toUpperCase())})</option>
           ${targets.map(f => `<option value="${f}">${f.toUpperCase()} · ${f === 'mp4' ? t('compatible') : t('open format')}</option>`).join('')}
         </select>
-      </label></div>
-      <div class="cat-dl-section" data-convert-control hidden><label class="cat-dl-field"><span class="cat-dl-label">${t('Quality')}</span>
-        <select class="field-select cat-dl-select" name="cat-dl-quality"><option value="balanced">${t('Balanced')}</option><option value="smaller">${t('Smaller file')}</option><option value="best">${t('Best quality')}</option></select>
-      </label></div>
+      </div></div>
+      <div class="cat-dl-section" data-convert-control hidden><div class="cat-dl-field">
+        <select class="field-select cat-dl-select" name="cat-dl-quality" aria-label="${escapeText(t('Quality'))}"><option value="balanced">${t('Balanced')}</option><option value="smaller">${t('Smaller file')}</option><option value="best">${t('Best quality')}</option></select>
+      </div></div>
       <details class="cat-dl-advanced" data-convert-control hidden><summary>${t('Advanced settings')}</summary><div class="cat-dl-advanced-grid">
         <label class="cat-dl-field"><span>${t('Frame rate')}</span><span class="cat-dl-unit"><input class="field-input" name="cat-dl-fps" type="number" min="1" max="60" placeholder="${t('Source')}"> fps</span></label>
         <label class="cat-dl-field"><span>${t('Exact bitrate')}</span><span class="cat-dl-unit"><input class="field-input" name="cat-dl-bitrate" type="number" min="1" max="24" step="0.1" placeholder="${t('Automatic')}"> Mbps</span></label>

@@ -152,9 +152,9 @@
    and one single high-contrast foreground colour on the primary button. */
 .catalog .cat-uploads-strip {
   display: inline-flex; align-items: center; flex-wrap: wrap;
-  padding: 3px; gap: 2px; max-width: 100%; box-sizing: border-box;
+  padding: var(--sp-8); gap: var(--sp-6); max-width: 100%; box-sizing: border-box;
   border: 1px solid var(--ui-color-border-default);
-  border-radius: calc(var(--ui-radius-panel) + 3px);
+  border-radius: calc(var(--ui-radius-panel) * 2 );
   background: color-mix(in oklab, var(--ui-color-surface-canvas) 93%, var(--ui-color-surface-muted));
   box-shadow: var(--ui-effect-bevel), var(--ui-elevation-control);
 }

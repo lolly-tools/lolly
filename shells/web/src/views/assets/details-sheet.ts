@@ -25,7 +25,7 @@ import { t, tRaw } from '../../i18n.ts';
 import { aiSignalsChip, assetAiKind } from '../../lib/genai-pill.ts';
 import { announce } from '../../a11y.ts';
 import { mountModal } from '../../components/modal.ts';
-import { followSplitPane, inspectorPaneWanted } from '../../lib/split-inspector.ts';
+import { followSplitPane } from '../../lib/split-inspector.ts';
 import { publishSiteInspection } from '../../lib/site-tools-context.ts';
 import { setSearchBarQuery } from '../../components/search-bar.ts';
 import { playSfx } from '../../lib/sfx.ts';
@@ -65,6 +65,7 @@ import type { EmojiPackAbsence, EmojiPackTileMeta } from './shared.ts';
 import type { EmojiPrefsHost } from '../../lib/emoji-prefs.ts';
 import { audioCardArt, wireAudioViz } from './details-shared.ts';
 import { bindOp, type DetailsCtx } from './details-context.ts';
+import { startAssetCardDrag } from '../../lib/card-drag-motion.ts';
 import { mountAssetPreviewStatus } from '../../lib/asset-preview-status.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { mountAssetFileList } from '../../components/asset-file-list.ts';
@@ -502,8 +503,8 @@ export function buildSheet(dt: DetailsCtx): void {
         ${dt.rondo.rondoSectionHtml()}
         <div class="cat-details-tech" data-usage hidden></div>
         ${(isTextAsset && !dt.isSkillAsset) || canOcr || canReadDoc || canReadVector ? `<div class="cat-details-tsig" data-tsig hidden></div>` : ''}
-        ${themable ? `<div class="cat-dl-section"><span class="cat-dl-label">${t('Colours')}</span><div class="cat-group-colours-row">${cat.thumbs.iconSwatchRow(dt.dTheme)}${groundSwitchHtml()}</div></div>` : ''}
-        ${treatable ? `<div class="cat-dl-section"><span class="cat-dl-label">${t('Colour')}</span>${cat.thumbs.treatmentSwatchRow(dt.dTreatment)}</div>` : ''}
+        ${themable ? `<div class="cat-dl-section"><div class="cat-group-colours-row">${cat.thumbs.iconSwatchRow(dt.dTheme)}${groundSwitchHtml()}</div></div>` : ''}
+        ${treatable ? `<div class="cat-dl-section">${cat.thumbs.treatmentSwatchRow(dt.dTreatment)}</div>` : ''}
       </div>`; dt.content = content;
   let destroyModelPreview: (() => void) | undefined;
   let destroySpecialPreview: (() => void) | undefined;
@@ -516,11 +517,9 @@ export function buildSheet(dt: DetailsCtx): void {
   dt.dlAsPopover = null;
   let clearSiteInspection: (() => void) | undefined;
   let disposeInspector: (() => void) | undefined;
-  // In two panes (lib/split-inspector.ts) the details are the pane beside the browser.
   let stopPane: (() => void) | undefined;
   const modal = mountModal(content, {
     className: 'cat-details',
-    modal: !inspectorPaneWanted(),
     backStack: !cat.preview,
     animateEntrance: !wasOpen,
     initialFocus: (el) => el.querySelector<HTMLElement>('.cat-details-close'),
@@ -565,7 +564,7 @@ export function buildSheet(dt: DetailsCtx): void {
   if (wasOpen) dlg.dataset.paging = pageDir ?? 'swap';
   // The preview starts on the ground the grid is on (the toolbar's Dark ground switch).
   applyAssetGround(dlg);
-  stopPane = followSplitPane(modal, { id: 'assets' });
+  stopPane = followSplitPane(modal.el);
   clearSiteInspection = publishSiteInspection(() => dlg.isConnected ? dt.ref : null);
   if (ref.type === 'model') {
     const preview = dlg.querySelector<HTMLElement>('.cat-preview-content');
@@ -588,6 +587,15 @@ export function buildSheet(dt: DetailsCtx): void {
     void import('./shared-metadata.ts').then(({ mountSharedMetadata }) => mountSharedMetadata(metadata, ref, () => { void cat.remote?.load(); }, cat.sourceStatuses.find(source => source.id === ref.meta?.provider)));
   }
   disposeInspector = mountAssetInspectorDock(dlg);
+  const artwork = dlg.querySelector<HTMLElement>('.cat-zoom-stage');
+  if (artwork && (ref.format === 'svg' || ref.meta?.provider)) {
+    artwork.draggable = true;
+    artwork.setAttribute('data-asset-file-drag', '');
+    artwork.addEventListener('dragstart', event => {
+      if (artwork.classList.contains('is-zoomed')) { event.preventDefault(); return; }
+      startAssetCardDrag(event, artwork, ref.id, [], ref);
+    });
+  }
   dt.previewStatusDispose = mountAssetPreviewStatus(dlg.querySelector<HTMLElement>('.cat-details-preview')!, Number(ref.meta?.bytes ?? ref.meta?.size ?? 0));
   cat.detailsDialog = dlg; dlg.dataset.viewerProvider = String(ref.meta?.provider ?? '');
   cat.detailsModal = modal;

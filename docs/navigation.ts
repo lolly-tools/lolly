@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-/** The manifest is the editable source for public and packaged documentation. */
+/** The manifest is the editable source for the Lolly and Lolly Work documentation. */
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,9 +47,9 @@ export interface DocsRegistry {
   sectionSubtitles: false;
   sections: DocsSection[];
   pages: DocsPage[];
-  /** The Lolly Work release these guides describe: its tag commit, version and Helm chart version
+  /** The Lolly Work release these guides describe: its commit, version and Helm chart version
    *  (read by the %work{version} and %work{chart} tokens, docs/version-tokens.ts). */
-  workImport: { repository: string; commit: string; version: string; chart: string; files: Record<string, { source: string; sha256: string }> };
+  workImport: { repository: string; commit: string; version: string; chart: string };
 }
 
 export const DOCS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,6 +61,14 @@ export const TOOL_GUIDE = /^[a-z0-9][a-z0-9-]*(?:#[a-z0-9][a-z0-9-]*)?$/;
 export function validateRegistry(registry: DocsRegistry, root = DOCS_ROOT): void {
   if (registry.version !== 1 || registry.sectionSubtitles !== false || registry.canonical !== 'https://lolly.tools/info') {
     throw new Error('The documentation manifest must retain its canonical entrance and approved section titles.');
+  }
+  if (
+    registry.workImport?.repository !== 'https://github.com/lolly-tools/lolly-work'
+    || !/^[a-f0-9]{40}$/.test(registry.workImport.commit)
+    || !registry.workImport.version
+    || !registry.workImport.chart
+  ) {
+    throw new Error('The documentation manifest must record the Lolly Work repository, commit, version and chart.');
   }
   const sections = new Map(registry.sections.map(s => [s.id, s]));
   if (sections.size !== 6 || new Set(registry.sections.map(s => s.key)).size !== 6) throw new Error('Expected the six distinct documentation sections.');
@@ -162,7 +170,7 @@ export function navigationBlocks(registry: DocsRegistry): Record<string, string>
 }
 
 export function documentationReadme(registry: DocsRegistry): string {
-  const intro = `# Lolly documentation\n\nRead the complete documentation at <https://lolly.tools/info>. This directory is the canonical source for Lolly and Lolly Work guides.\n\nEdit page metadata and navigation in [manifest.json](manifest.json), then run \`node scripts/sync-docs-navigation.ts\` from the repository root. The generated declarations in \`docs/build.ts\`, this index, public search, Markdown and agent indexes all follow that manifest.\n\nLolly Work packages a generated, version-pinned subset for its existing console and offline installations. Update the source here; do not edit the generated Lolly Work copy. [The bundle instructions](work/README.md) describe the workflow.\n\nOriginal Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots retain their original MPL-2.0 terms and third-party notices. See [LICENSE](LICENSE) and [work/LICENSE](work/LICENSE). The generator and code examples remain MPL-2.0.\n\n`;
+  const intro = `# Lolly documentation\n\nRead the complete documentation at <https://lolly.tools/info>. This directory is the canonical source for Lolly and Lolly Work guides.\n\nEdit page metadata and navigation in [manifest.json](manifest.json), then run \`node scripts/sync-docs-navigation.ts\` from the repository root. The generated declarations in \`docs/build.ts\`, this index, public search, Markdown and agent indexes all follow that manifest.\n\nEvery Lolly and Lolly Work deployment serves this documentation from the Lolly web build at \`/info/\`. [The Lolly Work guide notes](work/README.md) cover version tokens and signed console screenshots.\n\nOriginal Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots retain their original MPL-2.0 terms and third-party notices. See [LICENSE](LICENSE) and [work/LICENSE](work/LICENSE). The generator and code examples remain MPL-2.0.\n\n`;
   return (intro + registry.sections.map(section => `## ${section.title}\n\n| Guide | Source |\n| --- | --- |\n` + registry.pages.filter(p => p.section === section.id).map(p => `| ${p.title.replace(/\|/g, '\\|')} | [${p.src}](${p.src}) |`).join('\n') + '\n\n').join('')).trimEnd() + '\n';
 }
 

@@ -384,6 +384,70 @@ export function writeLollyFile(input: LollyFileWriteInput): Uint8Array {
   }, input.zipTime ? { mtime: input.zipTime } : {});
 }
 
+export interface LollyToolFileWriteInput {
+  /** The tool's own files keyed by folder-relative path (`tool.json`, `assets/mark.svg`). */
+  files: ReadonlyMap<string, Uint8Array>;
+  /** Who the file says made the tool. A statement by the sender, shown at the trust prompt. */
+  madeBy?: string;
+  app?: string;
+  engineVersion?: string;
+  exportedAt?: string;
+  zipTime?: Date;
+}
+
+/** Tool-local files already compressed, stored and not deflated again. */
+const TOOL_STORED_RE = /\.(png|jpe?g|webp|avif|gif|woff2?|mp[34]|webm|ogg|zip|gz)$/i;
+
+/**
+ * Write a `.lolly` that carries one tool and nothing else: the layout the app writes
+ * when a tool is shared as a file (`kind: 'tool'`, every file under `tool/`, each in the
+ * integrity map), so `readLollyFile(bytes, { allowTool: true })` and the app's own
+ * reader both open the result. The trust mark is always `custom`: only the app, holding
+ * a signed catalog, can state anything stronger.
+ */
+export function writeToolLollyFile(input: LollyToolFileWriteInput): Uint8Array {
+  const manifestBytes = input.files.get('tool.json');
+  if (!manifestBytes || !input.files.has('template.html')) throw new Error('A tool file needs tool.json and template.html.');
+  const tool = parseJson(manifestBytes) as { id?: unknown; version?: unknown } | null;
+  if (!tool || typeof tool.id !== 'string' || !tool.id) throw new Error('tool.json has no id.');
+  const version = typeof tool.version === 'string' && tool.version ? tool.version : undefined;
+  const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {};
+  const listed: Array<{ path: string; checksum?: string }> = [];
+  for (const rel of [...input.files.keys()].sort()) {
+    const path = `tool/${rel}`;
+    if (!/^tool\/[\w./-]+$/.test(path) || rel.split('/').some(part => !part || part === '.' || part === '..')) {
+      throw new Error(`A tool file cannot carry "${rel}": use letters, digits, ".", "_" and "-" in file names.`);
+    }
+    entries[path] = [input.files.get(rel)!, { level: TOOL_STORED_RE.test(rel) ? 0 : 6 }];
+    listed.push({ path });
+  }
+  const integrity: Record<string, string> = {};
+  for (const path of Object.keys(entries).sort()) integrity[path] = sriSha256(entries[path]![0]);
+  for (const file of listed) file.checksum = integrity[file.path];
+  const app = input.app ?? `Lolly ${ENGINE_VERSION}`;
+  const exportedAt = input.exportedAt ?? new Date().toISOString();
+  const featureReader = lollyFeatureReader({ toolId: tool.id, session: null, toolManifest: tool });
+  const manifest = {
+    format: LOLLY_FILE_FORMAT,
+    formatVersion: 1,
+    minReader: Math.max(LOLLY_TOOL_MIN_READER, featureReader),
+    app,
+    engineVersion: input.engineVersion ?? ENGINE_VERSION,
+    kind: 'tool' as const,
+    tool: { id: tool.id, ...(version ? { version } : {}) },
+    exportedAt,
+    counts: { assets: 0, byReference: 0, bytes: 0 },
+    creator: input.madeBy ? { name: input.madeBy, createdWith: app, createdAt: exportedAt } : null,
+    assets: [],
+    bundledTool: { id: tool.id, ...(version ? { version } : {}), trust: 'custom', files: listed },
+    integrity,
+  };
+  return zipSync({
+    'manifest.json': [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }],
+    ...entries,
+  }, input.zipTime ? { mtime: input.zipTime } : {});
+}
+
 function verifyFeatureReader(manifest: LollyFileManifest, sources: Parameters<typeof lollyFeatureReader>[0]): void {
   const required = lollyFeatureReader({ ...sources, toolId: manifest.tool.id });
   if (required > 1 && (!isValidMinReader(manifest.minReader) || manifest.minReader < required)) {

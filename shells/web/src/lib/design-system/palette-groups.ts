@@ -22,6 +22,34 @@ function writeGroups(doc: unknown, names: string[]): boolean {
   return true;
 }
 
+/** The order the palette's headings are drawn in. A heading the list does not
+ *  name keeps its place after the named ones. */
+export function paletteGroupOrder(doc: unknown): string[] {
+  if (!isRec(doc) || !isRec(doc.$extensions)) return [];
+  const vendor = doc.$extensions[TOKEN_EXT];
+  if (!isRec(vendor) || !Array.isArray(vendor.paletteGroupOrder)) return [];
+  return [...new Set(vendor.paletteGroupOrder.filter((v): v is string => typeof v === 'string').map(groupName).filter(Boolean))];
+}
+
+export function writePaletteGroupOrder(doc: unknown, names: string[]): boolean {
+  if (!isRec(doc)) return false;
+  if (!isRec(doc.$extensions)) doc.$extensions = {};
+  const ext = doc.$extensions as Record<string, unknown>;
+  if (!isRec(ext[TOKEN_EXT])) ext[TOKEN_EXT] = {};
+  const vendor = ext[TOKEN_EXT] as Record<string, unknown>;
+  const order = [...new Set(names.map(groupName).filter(Boolean))];
+  if (order.length) vendor.paletteGroupOrder = order;
+  else delete vendor.paletteGroupOrder;
+  return true;
+}
+
+/** Headings in the stored order, the unnamed ones after them as they came. */
+export function orderGroups<T>(entries: T[], nameOf: (entry: T) => string, order: string[]): T[] {
+  const positions = new Map(order.map((name, i) => [name, i]));
+  return entries.map((entry, i) => ({ entry, i })).sort((a, b) =>
+    (positions.get(nameOf(a.entry)) ?? Infinity) - (positions.get(nameOf(b.entry)) ?? Infinity) || a.i - b.i).map(x => x.entry);
+}
+
 export function addPaletteGroup(doc: unknown, raw: string): string | null {
   const name = groupName(raw);
   if (!name) return null;
@@ -47,6 +75,8 @@ export function changePaletteGroup(doc: unknown, from: string, to: string | null
       if (groupName(swatch.group) === from) setSwatchGroup(doc, swatch.path, target);
     }
   }
+  const placed = paletteGroupOrder(doc);
+  if (placed.includes(from)) writePaletteGroupOrder(doc, placed.flatMap(g => g !== from ? [g] : name && target ? [target] : []));
   return writeGroups(doc, paletteGroups(doc).filter(g => g !== from || g === target));
 }
 
@@ -57,6 +87,8 @@ export function carryPaletteGroups(from: unknown, to: unknown): void {
   if (order.length) writePaletteOrder(to, order);
   const names = paletteGroups(from);
   for (const name of names) addPaletteGroup(to, name);
+  const placed = paletteGroupOrder(from);
+  if (placed.length) writePaletteGroupOrder(to, placed);
   for (const theme of ['light', 'dark']) {
     const targets = new Map(walkSwatches(to, theme).map(s => [s.key, s]));
     for (const swatch of walkSwatches(from, theme)) {

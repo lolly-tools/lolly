@@ -116,14 +116,14 @@ function resultLine(row: AppHistoryRow): HTMLElement | undefined {
 function openControl(ctx: HistoryTimelineContext, row: AppHistoryRow, title: string): HTMLAnchorElement | HTMLButtonElement {
   const first = historyRowActions(row)[0];
   if (first === 'resume') {
-    const link = historyElement('a', title, 'app-history-open'); link.href = sessionOpenHref({ slot: row.slot!, toolId: row.toolId }, isBatchSlot(row.slot!));
+    const link = historyElement('a', title, 'app-history-open tile-primary'); link.href = sessionOpenHref({ slot: row.slot!, toolId: row.toolId }, isBatchSlot(row.slot!));
     link.dataset.historyAction = 'resume'; bindHistoryLink(link); return link;
   }
   if (first === 'results') {
-    const link = historyElement('a', title, 'app-history-open'); link.href = historyResultsHref(row);
+    const link = historyElement('a', title, 'app-history-open tile-primary'); link.href = historyResultsHref(row);
     link.dataset.historyAction = 'results'; return link;
   }
-  const button = historyElement('button', title, 'app-history-open'); button.type = 'button';
+  const button = historyElement('button', title, 'app-history-open tile-primary'); button.type = 'button';
   if (first === 'versions') { button.dataset.historyAction = 'versions'; button.addEventListener('click', () => ctx.versions(row)); }
   else if (first === 'reopen') { button.dataset.historyAction = 'reopen'; button.addEventListener('click', () => ctx.reopen(row, button)); }
   else button.disabled = true;
@@ -166,7 +166,7 @@ export function historyRow(ctx: HistoryTimelineContext, row: AppHistoryRow): HTM
   if (selectable) {
     const check = historyElement('button', undefined, 'tile-check'); check.type = 'button';
     const selected = !!ctx.isSelected?.(row);
-    check.dataset.historySelect = row.id; check.setAttribute('aria-pressed', String(selected));
+    check.dataset.historySelect = row.id; check.dataset.select = ''; check.setAttribute('aria-pressed', String(selected));
     check.setAttribute('aria-label', t('Select {name}', { name: title })); check.append(historyIcon('check', 'app-history-check-glyph'));
     article.classList.toggle('is-selected', selected);
     article.append(check);

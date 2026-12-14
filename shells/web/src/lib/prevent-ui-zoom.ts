@@ -18,7 +18,9 @@ export const ALLOW_NATIVE_PINCH_SELECTOR = '.pr-stage, [data-allow-page-zoom]';
 
 export function allowsNativePinch(target: EventTarget | null): boolean {
   if (!target || typeof (target as Element).closest !== 'function') return false;
-  return Boolean((target as Element).closest(ALLOW_NATIVE_PINCH_SELECTOR));
+  const el = target as Element;
+  // A magnified viewport may put app chrome under both fingers on the way back out.
+  return (el.ownerDocument?.defaultView?.visualViewport?.scale ?? 1) > 1 || Boolean(el.closest(ALLOW_NATIVE_PINCH_SELECTOR));
 }
 
 const GESTURE_TYPES = ['gesturestart', 'gesturechange', 'gestureend'] as const;

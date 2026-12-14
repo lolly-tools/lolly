@@ -159,6 +159,37 @@ export const onDesignCanvasPaint = (ta: ActionsCtx): void => {
   ta.refresh.refreshNotesHandoutUi();
   if (ta.designAuditOpen) void refreshDesignAudit(ta);
 };
+export const onExportSurfaceOpen = (ta: ActionsCtx): void => {
+  ta.exportSurfaceOpen = true;
+  if (ta.preflightDirty) {
+    ta.preflightDirty = false;
+    refreshPreflight(ta);
+  }
+};
+export const onExportSurfaceClose = (ta: ActionsCtx): void => {
+  ta.exportSurfaceOpen = false;
+};
+export const onExportCanvasPaint = (ta: ActionsCtx): void => {
+  if (ta.preflightDirty && (!ta.el?.closest('.tool-layout') || ta.exportSurfaceOpen)) {
+    ta.preflightDirty = false;
+    refreshPreflight(ta);
+  }
+};
+export const onModelPreflightChange = (ta: ActionsCtx): void => {
+  const inToolLayout = Boolean(ta.el?.closest('.tool-layout'));
+  if (!inToolLayout) {
+    refreshPreflight(ta);
+    return;
+  }
+  ta.preflightDirty = true;
+  if (ta.exportSurfaceOpen && !ta.canvasEl) {
+    ta.preflightDirty = false;
+    refreshPreflight(ta);
+  }
+};
+function countsSignature(counts: readonly Count[]): string {
+  return counts.map((c) => `${c.kind}:${c.value}:${c.bound}`).join('|');
+}
 /**
  * The preflight job the live panel describes, with the size and bleed lines the
  * card prints beside the job. `format` overrides the format select, for a caller
@@ -289,6 +320,7 @@ export function preflightJob(ta: ActionsCtx, format?: string): { job: PreflightJ
 export function refreshPreflight(ta: ActionsCtx): void {
   const { actions, el } = ta;
   if (!actions.includes('download')) return;
+  ta.preflightDirty = false;
   const { job, sizeText, bleedText, fmt } = preflightJob(ta);
   const report = preflight(job);
   applyPreflight(
@@ -301,10 +333,13 @@ export function refreshPreflight(ta: ActionsCtx): void {
     })
   );
   // The cost pass consumes the SAME counts. Async (it reads stored cards), so it is
-  // fired and forgotten off the latest counts; a stale in-flight pass is harmless
-  // because each call re-reads the current selection and rewrites the card.
+  // fired and forgotten off the latest counts; skip redundant reads when counts match.
   ta.lastCounts = report.counts;
-  void refreshCost(ta);
+  const nextCountsKey = countsSignature(report.counts);
+  if (nextCountsKey !== ta.lastCountsKey) {
+    ta.lastCountsKey = nextCountsKey;
+    void refreshCost(ta);
+  }
 }
 /**
  * The export check, after a delivery: the bytes that reached the user read back
@@ -364,6 +399,9 @@ export function disposeActions(ta: ActionsCtx): void {
   ta.formatPicker?.destroy();
   void ta.automaticHistory?.flush();
   ta.automaticHistory?.dispose();
+  el?.removeEventListener('lolly:export-open', ta.preflight.onExportSurfaceOpen);
+  el?.removeEventListener('lolly:export-close', ta.preflight.onExportSurfaceClose);
+  canvasEl?.removeEventListener('lolly-canvas-painted', ta.preflight.onExportCanvasPaint);
   if (isDesignTool) {
     ta.designAuditOpen = false;
     ta.designAuditGeneration++;
@@ -587,6 +625,10 @@ export function preflightOps(ta: ActionsCtx) {
     onDesignExportOpen: bindOp(ta, onDesignExportOpen),
     onDesignExportClose: bindOp(ta, onDesignExportClose),
     onDesignCanvasPaint: bindOp(ta, onDesignCanvasPaint),
+    onExportSurfaceOpen: bindOp(ta, onExportSurfaceOpen),
+    onExportSurfaceClose: bindOp(ta, onExportSurfaceClose),
+    onExportCanvasPaint: bindOp(ta, onExportCanvasPaint),
+    onModelPreflightChange: bindOp(ta, onModelPreflightChange),
     preflightJob: bindOp(ta, preflightJob),
     refreshPreflight: bindOp(ta, refreshPreflight),
     exportCheck: bindOp(ta, exportCheck),

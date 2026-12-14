@@ -101,8 +101,9 @@ export function isBandHead(band: Band, sections: readonly string[]): boolean {
 /**
  * The bands whose label is worth drawing, given each row's band and section (null for
  * the unsectioned opening run). A label tells the reader something only between bands:
- * a panel with one band (most tools, all Content) gets none, and a band holding nothing
- * but a section of its own name ("Layout" alone) would say that word twice.
+ * a panel with one band (most tools, all Content) gets none, the first band gets none
+ * because nothing sits above it, and a band holding a single fold gets none because
+ * the fold's own name already says what is inside.
  */
 export function labelledBands(rows: ReadonlyArray<readonly [Band, string | null]>): Set<Band> {
   const sections = new Map<Band, Set<string | null>>();
@@ -112,9 +113,15 @@ export function labelledBands(rows: ReadonlyArray<readonly [Band, string | null]
   }
   const out = new Set<Band>();
   if (sections.size < 2) return out;
+  // The first band on the ladder follows no other band, so its label would only be
+  // a heading over the opening fields.
+  const first = BANDS.find((band) => sections.has(band));
   for (const [band, names] of sections) {
+    if (band === first) continue;
     const named = [...names].filter((n): n is string => n !== null);
-    if (named.length === names.size && isBandHead(band, named)) continue;
+    // One fold alone names itself: a rule reading "Style" over a single "Colour"
+    // row is a second label for the same thing.
+    if (named.length === 1 && names.size === 1) continue;
     out.add(band);
   }
   return out;

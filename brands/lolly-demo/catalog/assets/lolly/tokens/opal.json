@@ -495,7 +495,7 @@
     },
     "asset": {
       "logo": {
-        "$description": "Lolly's own logos, shipped in this pack's catalog (lolly/logo/*). Horizontal is the Lolly wordmark in one colour: Liquorice on light, Daylight reversed and Green Apple on the brand ground (horizontal-on-brand, which the app's Brand theme shows). Vertical is the square swirl mark.",
+        "$description": "Lolly's own logos, shipped in this pack's catalog (lolly/logo/*). Horizontal is the Lolly wordmark in one colour: Liquorice on light and Daylight reversed, which the app's Dark and Brand themes show. Vertical is the square swirl mark.",
         "horizontal-primary": {
           "$type": "asset",
           "$value": "lolly/logo/horizontal"
@@ -511,10 +511,6 @@
         "horizontal-mono-reverse": {
           "$type": "asset",
           "$value": "lolly/logo/horizontal-reverse"
-        },
-        "horizontal-on-brand": {
-          "$type": "asset",
-          "$value": "lolly/logo/horizontal-on-brand"
         },
         "vertical-primary": {
           "$type": "asset",
@@ -1530,14 +1526,14 @@
             "roleIds": [],
             "parameters": {
               "light": ["lolly/logo/horizontal", "lolly/logo/primary", "lolly/logo/mono"],
-              "dark": ["lolly/logo/horizontal-reverse", "lolly/logo/reverse", "lolly/logo/mono-reverse", "lolly/logo/horizontal-on-brand"],
-              "photo": ["lolly/logo/horizontal-reverse", "lolly/logo/reverse", "lolly/logo/mono-reverse", "lolly/logo/horizontal-on-brand", "lolly/logo/horizontal", "lolly/logo/primary", "lolly/logo/mono"]
+              "dark": ["lolly/logo/horizontal-reverse", "lolly/logo/reverse", "lolly/logo/mono-reverse"],
+              "photo": ["lolly/logo/horizontal-reverse", "lolly/logo/reverse", "lolly/logo/mono-reverse", "lolly/logo/horizontal", "lolly/logo/primary", "lolly/logo/mono"]
             },
             "scope": { "tools": ["design"] },
             "requirement": "advisory",
             "origin": { "kind": "source", "reference": "Lolly brand standards (/brand)", "locator": "The mark" },
             "review": { "state": "approved", "authority": "Andy Fitzsimon" },
-            "description": "The primary mark, the mono mark and the Liquorice wordmark sit on light. The reverse mark, the mono reverse mark and the Daylight wordmark sit on dark, and so does the Green Apple wordmark, drawn for the Spearmint ground. The standards name no mark for photographs, so any Lolly mark passes on one, and a mark set to follow its surface takes the reverse mark there."
+            "description": "The primary mark, the mono mark and the Liquorice wordmark sit on light. The reverse mark, the mono reverse mark and the Daylight wordmark sit on dark. The standards name no mark for photographs, so any Lolly mark passes on one, and a mark set to follow its surface takes the reverse mark there."
           },
           {
             "id": "dash-reserved",

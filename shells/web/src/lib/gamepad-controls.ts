@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Pure gamepad button-role mapping, raw HID Hat Switch / analog stick decoding,
- * and browse-card quick-select (R3) + context/View-Options (Y) helpers.
+ * plain-arrow keyboard spatial eligibility, and browse-card quick-select (R3) +
+ * context/View-Options (Y) helpers.
  */
 
+import { deepestFocus } from './typing-target.ts';
+
 export type NavDir = 'up' | 'down' | 'left' | 'right';
+
+export const ARROW_KEY_TO_DIR: Readonly<Record<string, NavDir>> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+};
 
 /** Corner selection dots and overflow buttons skipped by D-pad (reached via R3 or Y menu). */
 export const CARD_CHROME_SKIP_SELECTOR =
@@ -15,6 +25,59 @@ export const CARD_MENU_BUTTON_SELECTOR =
 
 function isHtmlEl(el: unknown): el is HTMLElement {
   return Boolean(el && typeof el === 'object' && (el as Node).nodeType === 1);
+}
+
+export function isValueLockableControl(el: Element | null): boolean {
+  if (!isHtmlEl(el)) return false;
+  if (el.tagName === 'SELECT') return !(el as HTMLSelectElement).disabled;
+  if (el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'range') {
+    return !(el as HTMLInputElement).disabled;
+  }
+  return el.getAttribute('role') === 'slider' && el.getAttribute('aria-disabled') !== 'true';
+}
+
+export function stepLockedControl(el: HTMLElement, dir: NavDir, fast = false): boolean {
+  const doc = el.ownerDocument;
+  const view = doc.defaultView ?? window;
+
+  if (el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'range') {
+    const input = el as HTMLInputElement;
+    const before = input.value;
+    const count = fast ? 10 : 1;
+    for (let i = 0; i < count; i++) {
+      if (dir === 'right' || dir === 'up') input.stepUp();
+      else input.stepDown();
+    }
+    if (input.value === before) return false;
+    input.dispatchEvent(new view.Event('input', { bubbles: true }));
+    input.dispatchEvent(new view.Event('change', { bubbles: true }));
+    return true;
+  }
+
+  if (el.getAttribute('role') === 'slider') {
+    const before = el.getAttribute('aria-valuenow');
+    const key = fast
+      ? (dir === 'right' || dir === 'up' ? 'PageUp' : 'PageDown')
+      : (dir === 'right' || dir === 'up' ? 'ArrowRight' : 'ArrowLeft');
+    el.dispatchEvent(new view.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    return el.getAttribute('aria-valuenow') !== before;
+  }
+
+  if (el.tagName === 'SELECT') {
+    const sel = el as HTMLSelectElement;
+    const delta = dir === 'right' || dir === 'down' ? 1 : -1;
+    let idx = sel.selectedIndex + delta;
+    while (idx >= 0 && idx < sel.options.length && sel.options[idx]?.disabled) {
+      idx += delta;
+    }
+    if (idx < 0 || idx >= sel.options.length || idx === sel.selectedIndex) return false;
+    sel.selectedIndex = idx;
+    sel.dispatchEvent(new view.Event('input', { bubbles: true }));
+    sel.dispatchEvent(new view.Event('change', { bubbles: true }));
+    return true;
+  }
+
+  return false;
 }
 
 /**
@@ -287,4 +350,210 @@ export function positionGamepadTooltipBubble(
   gpTip.dataset.placement = aboveY >= 8 ? 'above' : 'below';
   gpTip.style.left = `${Math.round(clampedViewportX - offsetX)}px`;
   gpTip.style.top = `${Math.round(chosenViewportY - offsetY)}px`;
+}
+
+const NON_ARROW_INPUT_TYPES = new Set([
+  'checkbox',
+  'button',
+  'submit',
+  'reset',
+  'color',
+  'file',
+  'image',
+]);
+
+const JELLY_ARROW_OWNED_TAGS = new Set([
+  'JELLY-INPUT',
+  'JELLY-TEXTAREA',
+  'JELLY-SELECT',
+  'JELLY-SLIDER',
+  'JELLY-RANGE',
+  'JELLY-OTP',
+  'JELLY-RADIO',
+  'JELLY-RADIO-GROUP',
+  'JELLY-SEGMENT',
+  'JELLY-SEGMENTED',
+  'JELLY-TABS',
+  'JELLY-MENU',
+  'JELLY-RESIZABLE',
+]);
+
+const ARROW_OWNED_COMPOSITE_SELECTOR = [
+  'textarea',
+  'select',
+  'option',
+  'audio',
+  'video',
+  '[contenteditable=""]',
+  '[contenteditable="true"]',
+  '[contenteditable="plaintext-only"]',
+  '[role="slider"]',
+  '[role="spinbutton"]',
+  '[role="listbox"]',
+  '[role="menu"]',
+  '[role="menubar"]',
+  '[role="tree"]',
+  '[role="treegrid"]',
+  '[role="grid"]',
+  '[role="radiogroup"]',
+  '[role="tablist"]',
+  '[role="combobox"]',
+  '#fc-stage',
+  '.fc-canvas',
+  '.fc-chrome',
+  '[data-stage-interactive]',
+  '.studio3d-canvas',
+  '.rondo-editor',
+  '.cm-editor',
+  '.ProseMirror',
+  'canvas[tabindex]',
+  '#tool-canvas-outer',
+  '#tool-canvas',
+  '#tool-content',
+  '.tool-canvas',
+  '.pro-export-canvas',
+  '.me-canvas',
+  '.me-scale',
+].join(', ');
+
+const INTERACTIVE_CONTROL_OR_CARD_SELECTOR = [
+  'a[href]',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'summary',
+  'jelly-button',
+  'jelly-icon-button',
+  'jelly-switch',
+  'jelly-checkbox',
+  '[role="button"]',
+  '[role="link"]',
+  '[role="switch"]',
+  '[role="checkbox"]',
+  '[role="tab"]',
+  '[role="menuitem"]',
+  '[role="menuitemcheckbox"]',
+  '[role="menuitemradio"]',
+  '[role="option"]',
+  '[role="radio"]',
+  COMPOSITE_CARD_FRAME_SELECTOR,
+].join(', ');
+
+function isArrowOwnedFieldOrMedia(el: Element | null): boolean {
+  if (!el) return false;
+  if ((el as HTMLElement).isContentEditable) return true;
+  const tag = el.tagName;
+  if (JELLY_ARROW_OWNED_TAGS.has(tag)) return true;
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'OPTION' || tag === 'AUDIO' || tag === 'VIDEO') {
+    return true;
+  }
+  if (tag === 'INPUT') {
+    const type = ((el as HTMLInputElement).type || 'text').toLowerCase();
+    return !NON_ARROW_INPUT_TYPES.has(type);
+  }
+  return Boolean(el.closest(ARROW_OWNED_COMPOSITE_SELECTOR));
+}
+
+function hasCanvasKeysOptOut(el: Element | null): boolean {
+  return el?.closest('[data-canvas-keys]')?.getAttribute('data-canvas-keys') === 'off';
+}
+
+function isScrollableNonInteractiveContainer(
+  el: HTMLElement | null,
+  doc: Document,
+  win: Window,
+): boolean {
+  if (
+    !el ||
+    el === doc.body ||
+    el === doc.documentElement ||
+    el.tabIndex < 0 ||
+    el.classList.contains('app-view') ||
+    el.tagName === 'MAIN' ||
+    el.tagName === 'DIALOG'
+  ) {
+    return false;
+  }
+  const role = el.getAttribute('role');
+  if (role === 'dialog' || role === 'alertdialog') return false;
+  if (el.matches(INTERACTIVE_CONTROL_OR_CARD_SELECTOR)) return false;
+  if (el.tagName === 'PRE') return true;
+  const st = win.getComputedStyle(el);
+  const scrollableStyle = /(auto|scroll|overlay)/.test(st.overflowY) || /(auto|scroll|overlay)/.test(st.overflowX);
+  if (!scrollableStyle) return false;
+  if (el.clientHeight === 0 && el.clientWidth === 0) return true;
+  return el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+}
+
+/**
+ * Decide whether an unmodified `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight`
+ * event that bubbled to `window` should drive 2D spatial chrome focus (`NavDir`) or
+ * yield (`null`) to a component handler, typing/value control, ARIA composite widget,
+ * creative stage, or scrollable prose container.
+ */
+export function resolvePlainArrowSpatialDir(
+  e: KeyboardEvent,
+  doc: Document,
+  win: Window,
+  isOverlayScoped = false,
+): NavDir | null {
+  const dir = ARROW_KEY_TO_DIR[e.key];
+  if (!dir) return null;
+  if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
+    return null;
+  }
+
+  const rawTarget = isHtmlEl(e.target) ? e.target : null;
+  const rawActive = isHtmlEl(doc.activeElement) ? doc.activeElement : null;
+  const deepActive = deepestFocus(doc.activeElement);
+
+  if (
+    isArrowOwnedFieldOrMedia(deepActive) ||
+    isArrowOwnedFieldOrMedia(rawActive) ||
+    isArrowOwnedFieldOrMedia(rawTarget)
+  ) {
+    return null;
+  }
+
+  if (!isOverlayScoped && !doc.querySelector('dialog[open]:not(.view-loading)')) {
+    if (doc.querySelector('.launcher-carry-hud')) return null;
+
+    if (
+      doc.querySelector('.fc-chrome .fc-outline, .fc-chrome .is-selected') &&
+      !hasCanvasKeysOptOut(rawTarget) &&
+      !hasCanvasKeysOptOut(deepActive)
+    ) {
+      return null;
+    }
+
+    const stage = doc.getElementById('tool-stage');
+    if (stage?.querySelector('.pagestrip .pagestrip-thumb')) {
+      let stageHovered = false;
+      try {
+        stageHovered = stage.matches(':hover');
+      } catch {
+        stageHovered = false;
+      }
+      if (stageHovered || (rawActive && stage.contains(rawActive))) {
+        return null;
+      }
+    }
+
+    if (
+      doc.querySelector('#view.docs-view, #view.dm-view') &&
+      (!rawActive ||
+        rawActive === doc.body ||
+        rawActive === doc.documentElement ||
+        rawActive.classList.contains('app-view'))
+    ) {
+      return null;
+    }
+  }
+
+  if (isScrollableNonInteractiveContainer(rawActive, doc, win)) {
+    return null;
+  }
+
+  return dir;
 }

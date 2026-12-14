@@ -3,8 +3,7 @@
  * Sound toggle - the interface-sound (sfx) on/off control, in the two presentations the
  * theme control uses so it can sit wherever settings live:
  *
- *   createSoundToggle(host)          → an icon-only button for the canvas zoom HUD
- *                                      (.stage-nav), beside the theme toggle.
+ *   createSoundToggle(host)          → an icon button for toggling interface sounds.
  *   soundSegmentHtml() / wireSound…  → an On/Off segment for the gallery / catalogue /
  *                                      Projects view-options popovers.
  *
@@ -63,10 +62,7 @@ export async function applySfxMuted(host: SoundToggleHost, muted: boolean): Prom
   await applySoundMaster(host as unknown as Parameters<typeof applySoundMaster>[0], muted);
 }
 
-/**
- * Icon-only toggle for the stage-nav zoom HUD, styled like the theme toggle it sits with.
- * No `data-nav` attribute, so the HUD's zoom-click delegation ignores it.
- */
+/** Toggle interface sounds and save the preference to the profile. */
 export function createSoundToggle(host: SoundToggleHost): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';

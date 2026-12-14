@@ -28,11 +28,41 @@ async function openLayoutOptions(page: Page, view: BrowseView) {
 async function chooseLayout(page: Page, view: BrowseView, mode: string): Promise<void> {
   const { panel, hook } = await openLayoutOptions(page, view);
   const control = panel.locator(`[${hook}="${mode}"]`);
+  const positions = () => panel.locator('.filter-pop-head, .view-options-size').evaluateAll(els => {
+    const top = els[0]!.getBoundingClientRect().top;
+    return els.map(el => Math.round(el.getBoundingClientRect().top - top));
+  });
+  const before = await positions();
   await control.click();
+  assert.deepEqual(await positions(), before, 'layout changes keep the settings in place');
   assert.equal(await control.getAttribute('aria-pressed'), 'true');
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'hidden' });
 }
+test('hovering and opening Profile keeps its neighbouring controls in place', {
+  skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell',
+}, async () => {
+  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block' });
+  try {
+    await page.goto(`${origin}/#/`, { waitUntil: 'networkidle' });
+    const search = page.locator('.gallery-topright .search-fab');
+    const profile = page.locator('.gallery-topright .profile-link');
+    await page.locator('.gallery-topright .workspace-pill').waitFor({ state: 'attached' });
+    const bounds = await search.boundingBox();
+    assert.ok(bounds);
+    await profile.hover();
+    assert.deepEqual(await search.boundingBox(), bounds, 'hover keeps Search in place');
+    await profile.click();
+    await page.locator('.profile-menu').waitFor();
+    assert.deepEqual(await search.boundingBox(), bounds, 'the open menu keeps Search in place');
+  } finally {
+    await page.close();
+    await closeBrowser();
+  }
+});
+
 test('visible Grid/Card/List choices reflow real browse views without losing previews, selection or actions', {
   skip: origin ? false : 'set LOLLY_IMPORT_TEST_URL to a local Vite shell', timeout: 180_000,
 }, async () => {
@@ -95,13 +125,16 @@ test('visible Grid/Card/List choices reflow real browse views without losing pre
             assert.equal(await check.getAttribute('aria-pressed'), 'true', 'selection survives the layout switch');
             if (surface.href === '#/p') {
               const favourite = page.locator('[data-fav-strip]');
-              assert.equal(await favourite.isVisible(), mode === 'grid', 'the favourites strip is visible only in Grid');
-              assert.equal(await favourite.evaluate(el => (window as unknown as { layoutFavourite: Element }).layoutFavourite === el), true, 'returning to Grid restores the same favourites strip');
+              assert.equal(await favourite.isVisible(), true, 'the favourites strip stays visible');
+              assert.equal(await favourite.evaluate(el => (window as unknown as { layoutFavourite: Element }).layoutFavourite === el), true, 'switching layout keeps the same strip');
             }
             assert.equal(await tile.evaluate(el => {
               const state = window as unknown as { layoutNode: Element; layoutPreview: Element | null };
               return state.layoutNode === el && state.layoutPreview === el.querySelector('img, .gcar, .tile-figure, .cat-tile-fig');
             }), true, 'the same tile and preview remain mounted');
+            // A grid that holds a group returns to the flat list one frame after the
+            // attribute changes, so wait for the tile to reach its Card height.
+            if (mode === 'card') await page.waitForFunction(([el, h]) => (el as Element).getBoundingClientRect().height < (h as number), [await tile.elementHandle(), gridRect.height] as const, { timeout: 5000 }).catch(() => {});
             const rect = await tile.boundingBox(); assert.ok(rect && rect.height > 0 && rect.width > 0);
             if (mode === 'card') assert.ok(rect.height < gridRect.height, `${surface.href} Card really becomes a shorter sideways card`);
             if (mode === 'list') assert.ok(rect.width > gridRect.width || mobile, `${surface.href} List uses the available row width`);

@@ -29,6 +29,7 @@ export { BATCH_SLOT_PREFIX, isBatchSlot };
 
 /** A live batch row (what the grid holds and sessions read/write). */
 export interface SessionRow {
+  sourceAssetId?: string;
   savedSession?: boolean;
   kitOutputId?: string;
   toolId: string;
@@ -75,6 +76,7 @@ export interface SessionStateInput {
 
 /** One row inside a serialized snapshot (transient/derived fields dropped). */
 export interface SnapshotRow {
+  sourceAssetId?: string;
   kitOutputId?: string;
   toolId: string;
   artifactDigest?: string;
@@ -137,7 +139,7 @@ export interface SessionStore {
 /**
  * Pure: distil the live batch state into a serializable snapshot. Drops the
  * transient/derived bits - each row's `uid` (regenerated on load) and `manifest`
- * (reloaded from the tool id) - and keeps only rows that picked a template.
+ * (reloaded from the tool id) - and keeps rows with a template or a source file.
  */
 export function snapshotFromState(state: SessionStateInput): BatchSnapshot {
   return {
@@ -157,8 +159,9 @@ export function snapshotFromState(state: SessionStateInput): BatchSnapshot {
     collapsed: [...state.collapsed],
     colWidths: { ...state.colWidths },
     rows: state.rows
-      .filter(r => r.toolId)
+      .filter(r => r.toolId || r.sourceAssetId)
       .map(r => ({
+        ...(r.sourceAssetId ? { sourceAssetId: r.sourceAssetId } : {}),
         ...(r.kitOutputId ? { kitOutputId: r.kitOutputId } : {}),
         toolId: r.toolId,
         artifactDigest: r.artifactDigest,
@@ -199,7 +202,8 @@ export async function rowsFromSnapshot<R extends SessionRow>(
   for (const r of data.rows ?? []) {
     const row = newRow();
     row.savedSession = true;
-    row.toolId = r.toolId;
+    row.toolId = r.toolId || '';
+    if (r.sourceAssetId) row.sourceAssetId = r.sourceAssetId;
     row.artifactDigest = r.artifactDigest;
     if (r.kitOutputId) row.kitOutputId = r.kitOutputId;
     row.values = r.values ?? {};
@@ -213,6 +217,10 @@ export async function rowsFromSnapshot<R extends SessionRow>(
     if (r.profile) row.profile = r.profile;
     if (r.bleed) row.bleed = r.bleed;
     if (r.marks) row.marks = r.marks;
+    if (!r.toolId) {
+      rows.push(row);
+      continue;
+    }
     try {
       const manifest = (await getTool(r.toolId, r.artifactDigest)).manifest;
       if (isExportable(manifest)) row.manifest = manifest;

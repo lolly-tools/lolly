@@ -12,6 +12,7 @@
  * them is both faster and reliable. Still a follow-on (plans/84): vector→vector
  * transcoding (svg→eps/dxf), archives, catalog "Download as", provenance on the output.
  */
+import { platDropHtml, platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { fontConversionTargets } from '@lolly/engine';
 import { validateConvertFiles } from '../lib/file-conversion.ts';
@@ -198,22 +199,18 @@ export async function mountConvert(viewEl: HTMLElement, host: HostV1, params = '
     ${backHomeHtml()}
     <div class="gallery-topright">${langFabHtml()}</div>
     <div class="platform-layout convert-view">
-      <header class="plat-header">
-        <h1 class="plat-title">${t('Convert')}</h1>
-        <p class="plat-sub">${t('A better fit for wherever your file goes next. Convert, resize and check your copy - all on your device.')}</p>
-      </header>
-      <div class="convert-drop" data-drop tabindex="0" role="button" aria-label="${t('Drop a file to convert')}">
-        <p>${t('Drop a file to get started, or a batch of images.')}</p>
-        <button type="button" class="btn" data-pick>${t('Choose files…')}</button>
-        <small>${t('Images, fonts, video, documents & data · up to 20 files · 128 MB per file')}</small>
-        <input type="file" hidden multiple data-file accept=".ttf,.otf,.woff,.woff2,.svg,.svgz,image/*,.heic,.heif,.tif,.tiff,video/*,.mp4,.mov,.mkv,.webm,.pdf,.pptx,.docx,.xlsx,.csv,.tsv,.json">
-      </div>
+      ${platHeaderHtml(t('Convert'), t('Convert, resize and check a copy of your file on this device. Images, fonts, video, documents and data, up to 20 files of 128 MB each.'))}
+      ${platDropHtml({
+        className: 'convert-drop', icon: 'convert', lead: t('Drop files here'), choose: t('Choose files…'), ariaLabel: t('Drop a file to convert'),
+        input: '<input type="file" hidden multiple data-file accept=".ttf,.otf,.woff,.woff2,.svg,.svgz,image/*,.heic,.heif,.tif,.tiff,video/*,.mp4,.mov,.mkv,.webm,.pdf,.pptx,.docx,.xlsx,.csv,.tsv,.json">',
+      })}
       <div class="convert-result" data-result hidden></div>
       <section class="convert-result convert-history" data-history aria-label="${t('Recent file operations')}"></section>
     </div>`;
   // Reached as a tile OR a deep link - so it carries the full escape chrome (back
   // pill + always-home) rather than dead-ending anyone sent straight here, plus
   // the language + theme FABs in the same top-right cluster.
+  wirePlatHeader(viewEl);
   mountBackPill(viewEl);
   mountHomeFab(viewEl);
   mountThemeFab(viewEl.querySelector('.gallery-topright'), host);

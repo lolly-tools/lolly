@@ -161,6 +161,8 @@ A few more habits help:
 | Repeatable | No two runs match | The same inputs give the same design; how far bytes match depends on the format ([byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes)) |
 | Privacy | The brief goes to the model's provider | A link or the CLI runs on the device; a hosted MCP endpoint receives what you send it ([Server Surface](/info/server-surface.html) lists each server and what it holds) |
 
+An agent can also write a new tool for a person, check it and hand it over as one `.lolly`: [Agents make tools](/info/agents-make-tools.html).
+
 <!--i:eti-code-->
 ## For machine readers
 

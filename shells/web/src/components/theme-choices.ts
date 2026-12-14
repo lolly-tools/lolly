@@ -44,6 +44,8 @@ export interface ThemeChoicesOpts {
   /** The first row's tip, as plain text. Defaults to what a choice does to a document;
    *  Settings says what a personal choice does instead (components/colourway-pref.ts). */
   tip?: string;
+  /** Display the first group's active name beside its owning control. */
+  activeLabel?: HTMLElement;
 }
 
 /** A segmented control holds this many options at most; more draw as a select. */
@@ -90,6 +92,9 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     const kind = rowKind(group);
     const shown = shownOption(group);
     const activeIndex = Math.max(0, group.options.findIndex((o) => o.id === shown));
+    const activeLabel = gi === 0 ? opts.activeLabel : undefined;
+    const name = group.options[activeIndex]?.label ?? '';
+    if (activeLabel) activeLabel.textContent = name;
     // One tip for the section, on its first row: what the choices change. The control
     // is named by the label text alone and described by the tip, so a screen reader
     // reads "Colourway", then the tip, never the tip button's own name.
@@ -100,8 +105,8 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     if (kind === 'swatches') {
       const dots = group.options.map((o, oi) => radio(gi, oi, oi === activeIndex, 'theme-swatch',
         '<span class="theme-swatch-dot" aria-hidden="true"></span>', o.label, true)).join('');
-      control = `<div class="theme-swatches" role="radiogroup" ${names}>${dots}`
-        + `<span class="theme-swatch-name" aria-hidden="true">${escapeText(group.options[activeIndex]?.label ?? '')}</span></div>`;
+      const caption = activeLabel ? '' : `<span class="theme-swatch-name" aria-hidden="true">${escapeText(name)}</span>`;
+      control = `<div class="theme-swatches" role="radiogroup" ${names}>${dots}${caption}</div>`;
     } else if (kind === 'segments') {
       const segments = group.options.map((o, oi) => radio(gi, oi, oi === activeIndex, 'badge-select-opt',
         `<span class="badge-select-label">${escapeText(o.label)}</span>`, o.label, false)).join('');
@@ -130,6 +135,7 @@ export function mountThemeChoices(el: HTMLElement, port: DocumentThemePort, opts
     const focused = document.activeElement instanceof HTMLElement && el.contains(document.activeElement) ? document.activeElement : null;
     const focusRow = focused?.dataset.themeRow;
     drawn = port.groups();
+    if (!drawn.length && opts.activeLabel) opts.activeLabel.textContent = '';
     el.innerHTML = drawn.map(rowHtml).join('');
     paintSwatches();
     if (focusRow !== undefined) {

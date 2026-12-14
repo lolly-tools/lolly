@@ -148,17 +148,11 @@
     justify-content: center;
     overflow: hidden;
     padding: 8px;
-    background: hsl(var(--background) / 0.72);
     border-color: hsl(var(--border) / 0.45);
   }
 
-  .theme-compare-preview--artwork.is-loading {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--muted) / 0.45) 0%,
-      hsl(var(--background) / 0.85) 50%,
-      hsl(var(--muted) / 0.45) 100%
-    );
+  .theme-compare-preview--artwork:has(.theme-compare-thumb) {
+    background: hsl(var(--background) / 0.72);
   }
 
   .theme-compare-thumb {

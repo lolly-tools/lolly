@@ -200,6 +200,28 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
   animation-timing-function: var(--ease-out);
 }
 
+/* Capture the glass tabs with their backdrop so their rounded corners stay
+   transparent. The outgoing page stays opaque while the incoming page fades in. */
+html[data-browse-swap]::view-transition { pointer-events: none; }
+html[data-browse-swap]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes browse-page-in { from { opacity: 0; } to { opacity: 1; } }
+html[data-browse-swap]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: browse-page-in var(--dur-1) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-browse-swap]::view-transition-group(*),
+  html[data-browse-swap]::view-transition-new(root) { animation-duration: 0s; }
+}
+html[data-a11y-motion="reduce"][data-browse-swap]::view-transition-group(*),
+html[data-a11y-motion="reduce"][data-browse-swap]::view-transition-new(root) { animation-duration: 0s; }
+html[data-perf-ui][data-browse-swap]::view-transition-group(*),
+html[data-perf-ui][data-browse-swap]::view-transition-new(root) { animation-duration: 0s; }
+
 /* Global focus ring - keyboard navigation only. */
 :focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -270,6 +292,22 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
     margin-inline-end: var(--dock-w, 0px);
   }
 
+  .card-launch-surround {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+    opacity: .2;
+    background: hsl(var(--background) / 16%);
+  }
+  .card-launch-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
   /* Cross-view fade overlay (view-fade.ts). A pinned snapshot of the OUTGOING view
      that fades out while the incoming view paints underneath at full opacity - so
      the blank frame between the two is never seen, and chrome common to both views
@@ -292,6 +330,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .view-fade { display: none; }
+    .view-fade--browse, .view-fade--hold { display: block; }
   }
   /* A held snapshot (view-fade.ts, opening a tool) is a still picture of the view that
      was left. Moving the nodes into the snapshot restarts their CSS animations, so the
@@ -304,8 +343,7 @@ em, i, cite { font-family: var(--font-italic, var(--font-brand)); }
      moves. The fade out is short (--dur-1, 120 ms) and eases out, so the tool comes in
      quickly once its first render is ready. The view that was left can hold renders of
      its own (multi-edit's canvases), so the render canvas and the export stages are
-     left out, as in the blocks above. Reduced motion makes no snapshot, so none of this
-     applies there. */
+     left out, as in the blocks above. A held snapshot under reduced motion leaves as soon as the destination is ready. */
   .view-fade--hold {
     --view-fade-dur: var(--dur-1);
     --view-fade-ease: var(--ease-out);
@@ -385,6 +423,21 @@ footer{text-align:right;}
 .input-row--checkbox,
 .custom-slider,
 button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iPhone and iPad paint a grey flash over whatever a tap lands on. Folds, rows, links and
+   anything that announces it can expand already answer a tap with their own motion, so the
+   flash only adds a second, unrelated signal. */
+summary,
+a,
+label,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[aria-expanded],
+[aria-controls],
+[tabindex] {
   -webkit-tap-highlight-color: transparent;
 }
 

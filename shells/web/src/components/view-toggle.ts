@@ -361,6 +361,15 @@ export function syncJellyNavToggle(active: ViewToggleKey | null): void {
   if (seg) wireJellyIcons(seg, keys);
 }
 
+/** The tab a pointer can reach now: the jelly segment while that pill shows, else the visible link. */
+export function visibleViewTab(key: ViewToggleKey): HTMLElement | null {
+  if (jellyNav && !jellyNav.hasAttribute('hidden')) {
+    const segment = jellyNav.querySelector('jelly-segmented')?.shadowRoot?.querySelectorAll<HTMLElement>('button.segment')[activeViewToggleKeys().indexOf(key)];
+    if (segment?.getClientRects().length) return segment;
+  }
+  return [...document.querySelectorAll<HTMLElement>(`.view-toggle-opt[data-vt="${key}"]`)].find(link => link.getClientRects().length > 0) ?? null;
+}
+
 /** Inject now and keep injecting across the component's internal rebuilds. The
  *  shadow root appears in the vendor's connectedCallback, which can land a
  *  frame after our innerHTML assignment - hence the short rAF retry. */

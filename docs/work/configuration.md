@@ -572,7 +572,7 @@ No destination exists by default, so an unconfigured instance sends nothing anyw
 | `maxBytes` | `67108864` | instance-wide per-delivery cap (64 MiB) |
 | `destinations` | `[]` | fixed, config-managed outbound targets |
 | `destinations[].id` | - | stable lowercase/dash id; also the `destination:<id>` RBAC resource |
-| `destinations[].kind` | - | `s3`, `webdav`, or `https` |
+| `destinations[].kind` | - | `s3`, `webdav`, `https`, `brandfolder`, `cloudinary`, `optimizely-cmp`, `git-pr`, `bluesky`, `mastodon`, `linkedin`, or `discord` |
 | `destinations[].label` | - | member-visible name |
 | `destinations[].credentialRef` | - | environment variable containing the write credential; never sent to a shell |
 | `destinations[].enabled` | `false` | kill switch; only explicitly enabled targets are visible or writable |
@@ -580,6 +580,7 @@ No destination exists by default, so an unconfigured instance sends nothing anyw
 | `destinations[].formats` | - | required non-empty format allowlist |
 | `destinations[].maxBytes` | global cap | narrower target-specific byte ceiling |
 | `destinations[].approvalChain` | *unset* | optional existing approval-chain id; stages bytes and withholds provider egress until approved |
+| `destinations[].projectFiles` | `false` | on DAM destinations (`brandfolder`, `cloudinary`, `optimizely-cmp`), allow sending verified shared-project originals |
 | `destinations[].options` | - | provider-specific fixed-target options below; never sent to a shell |
 
 Provider options and credential forms:
@@ -589,6 +590,14 @@ Provider options and credential forms:
 | `s3` | `bucket` (required), `region`, `endpoint`, `prefix`, `publicBaseUrl` | `<accessKeyId>:<secretAccessKey>` |
 | `webdav` | `url` (required existing writable collection), `prefix` (existing subdirectory), `publicBaseUrl` | `<username>:<password>` or `bearer:<token>` |
 | `https` | `url` (required exact HTTPS receiver; query allowed, redirects refused) | non-empty HMAC secret |
+| `brandfolder` | `brandfolderId` (required), `sectionId` (required), `visibility`, `uploadOrigins`, `downloadOrigins` | Brandfolder API token |
+| `cloudinary` | `cloudName` (required), `region`, `folderMode` (`"dynamic"`), `assetFolder`, `publicIdPrefix` | JSON `{ "apiKey", "apiSecret" }` |
+| `optimizely-cmp` | `baseUrl` (default `https://api.cmp.optimizely.com`), `tokenUrl`, `uploadOrigins`, `folderId`, `taskId`, `labels` | OAuth client JSON or bearer token |
+| `git-pr` | `forge` (`"github"` or `"gitlab"`), `repository` (`"owner/repo"` or GitLab path), `projectId`, `baseBranch`, `pathPrefix`, `branchPrefix`, `apiBaseUrl`, `commitTitle`, `prTitle`, `prBody` | forge personal/project access token |
+| `bluesky` | `service` (AT Protocol PDS URL, optional), `maxBytes` | JSON `{ "service"?, "identifier", "appPassword" }` |
+| `mastodon` | `visibility` (`"public"`, `"unlisted"`, `"private"`) | JSON `{ "server", "accessToken" }` |
+| `linkedin` | `visibility` (`"PUBLIC"` or `"CONNECTIONS"`) | JSON `{ "accessToken", "authorUrn" }` |
+| `discord` | `username` (optional webhook display override) | HTTPS Discord webhook URL |
 
 For S3, `endpoint` selects MinIO, Ceph, Garage, UpCloud or another compatible store;
 omitting it uses AWS. For S3 and WebDAV, `publicBaseUrl` means the resulting object has a
@@ -602,6 +611,31 @@ bucket, collection or receiver. A destination credential is not a person's conne
 credential and must not be reused as one.
 
 See [outbound delivery](delivery.md) for the lifecycle, API and freedom boundaries.
+
+## `dataSources`
+
+Live tabular data sources that batch renders (`POST /api/v1/render-batches`), background batches
+(`POST /api/v1/batch`) and campaigns (`POST /api/v1/campaigns/:id/editions`) can bind via
+`sheets://<id>/<range>` or `airtable://<id>/<table>`. Empty (`[]`) by default.
+
+| Key | Default | What it does |
+|---|---|---|
+| `dataSources` | `[]` | config-managed tabular sources |
+| `dataSources[].id` | - | stable lowercase/dash id used in `sheets://<id>/...` or `airtable://<id>/...` |
+| `dataSources[].kind` | - | `google-sheets` or `airtable` |
+| `dataSources[].label` | - | human-readable name |
+| `dataSources[].credentialRef` | - | environment variable holding the API credential; never sent to a shell |
+| `dataSources[].enabled` | `true` | set `false` to disable reads and writebacks without removing the entry |
+| `dataSources[].groups` | `*` | `*`/absent for all authorized callers, or an array of allowed groups |
+| `dataSources[].options` | - | provider-specific options below |
+
+| Kind | Options | Credential in `credentialRef` |
+|---|---|---|
+| `google-sheets` | `spreadsheetId` (required), `defaultRange`, `baseUrl`, `tokenUrl`, optional `writeback: { sheet?, statusColumn?, urlColumn?, sha256Column? }` (A1 column letters `A`–`ZZZ`) | Google OAuth refresh-token JSON or bearer token |
+| `airtable` | `baseId` (required), `view`, `baseUrl`, optional `writeback: { statusField?, urlField?, sha256Field? }` | Airtable personal access token (raw or `bearer:<token>`) |
+
+When `writeback` is configured, campaigns and bound workflows can write delivery status, published
+URL and output SHA-256 back to the matching spreadsheet row or Airtable record.
 
 ## `edge`
 

@@ -105,13 +105,6 @@
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
-.lab-sub {
-  margin: 0.5rem 0 0;
-  max-width: 46rem;
-  font-size: calc(1rem * var(--a11y-fs));
-  line-height: 1.5;
-  color: hsl(var(--muted-foreground));
-}
 
 .lab-h2 {
   margin: 0;

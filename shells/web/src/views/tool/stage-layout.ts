@@ -38,7 +38,8 @@ import { createThemeToggle } from '../../components/theme-toggle.ts';
 import { createSoundToggle } from '../../components/sound-toggle.ts';
 import { createProfileControl } from '../../components/profile-menu.ts';
 import { createSearchFab } from '../../components/search-bar.ts';
-import { createAssetsShelfButton } from '../../components/assets-shelf.ts';
+import { toggleAssetsShelf } from '../../components/assets-shelf.ts';
+import { mountBodyPopover } from '../../components/body-popover.ts';
 import { addFallbackSlots } from '../../lib/fallback-slots.ts';
 import { mountScopedStyle, removeStyleWithMarkup } from '../../lib/scope-css.ts';
 import { holdUntilGone, releaseLeavingMarkup } from '../../lib/markup-leave.ts';
@@ -75,6 +76,7 @@ export function setSidebarWidth(tview: ToolViewCtx, w: number, save = true): voi
   layout.dataset.sidebar = isOpen ? 'open' : 'closed';
   if (fullscreenToggle) {
     fullscreenToggle.toggleAttribute('open', isOpen);
+    fullscreenToggle.setAttribute('aria-expanded', String(isOpen));
     const label = isOpen ? t('Collapse sidebar') : t('Expand sidebar');
     fullscreenToggle.setAttribute('aria-label', label);
     fullscreenToggle.dataset.tip = label;
@@ -152,8 +154,7 @@ export function fitCanvas(tview: ToolViewCtx): void {
     ? Math.max(0, stageRect.bottom - pill.top)
     : 0;
   const reserveBottom = Math.max(stageBottomReserve(cs), pillReserve);
-  // The phone zoom HUD: the canvas sits below the folded swirl, and beside the tall
-  // unfolded column (lib/stage-hud-clearance.ts).
+  // Fit the preview in the space beside or below the phone zoom controls.
   const hud = window.matchMedia('(max-width: 640px)').matches
     ? stageEl.querySelector<HTMLElement>('.stage-nav')?.getBoundingClientRect()
     : null;
@@ -418,24 +419,15 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
               <span class="sidebar-title-wrap">
                 <span class="sidebar-title" title="${escapeText(tview.tool.manifest.name)}">${escapeText(tview.tool.manifest.name)}</span>
                 ${guideButtonHtml('tool-guide-btn', { hidden: !hasGuide(tview.tool.manifest) })}
-                ${canSaveSession ? `<button type="button" class="multi-edit-btn" id="multi-edit-btn" data-tip="${escapeText(t('Make variants'))}" aria-label="${escapeText(t('Make variants'))}" aria-haspopup="menu" aria-expanded="false">${icon('grid', { className: 'multi-edit-icon' })}</button>` : ''}
-                ${
-                  /* "Templates" - the sidebar layout's door back to the chooser mid-session
-                      (plans/226 D11; the editor layout has the Lolly menu's row instead).
-                      Rendered hidden unless this tool SHIPS templates, and revealed by
-                      session.ts when the person has one of their own - the user list is a
-                      profile read, which the markup pass cannot wait for. */ ''
-                }
-                ${canBulk ? `<button type="button" class="multi-edit-btn" id="bulk-rows-btn" data-tip="${escapeText(t('Bulk from rows'))}" aria-label="${escapeText(t('Bulk from rows'))}">${icon('table', { className: 'multi-edit-icon' })}</button>` : ''}
-                <button type="button" class="multi-edit-btn" id="templates-btn" data-tip="${escapeText(t('Templates'))}" aria-label="${escapeText(t('Templates'))}"${tview.hasTemplates ? '' : ' hidden'}>${icon('filePlus', { className: 'multi-edit-icon' })}</button>
-                ${
-                  /* "Bulk from rows" - the same icon-only header control as Make variants
-                      next to it, so it needs no styling of its own. */ ''
-                }
-
-                ${/* "Bulk from files" (plans/147 M2) - loop this transform tool over N picked files into one zip. */ ''}
-                ${bulkFilesId ? `<button type="button" class="multi-edit-btn" id="bulk-files-btn" data-tip="${escapeText(t('Bulk from files'))}" aria-label="${escapeText(t('Bulk from files'))}">${icon('layersStack', { className: 'multi-edit-icon' })}</button>` : ''}
-                <button type="button" class="fullscreen-toggle" id="fullscreen-toggle" ${sidebarOpen ? 'open' : ''} data-tip-align="end" data-tip="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}" aria-label="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}">${icon('panelLeft', { className: 'fullscreen-toggle-collapse' })}${icon('arrowRight', { className: 'fullscreen-toggle-expand' })}</button>
+                <button type="button" class="multi-edit-btn" id="tool-menu-trigger" data-tip="${escapeText(t('More actions'))}" aria-label="${escapeText(t('More actions for {name}', { name: tview.tool.manifest.name }))}" aria-haspopup="menu" aria-expanded="false">${icon('chevronDown')}</button>
+                <span id="sidebar-tool-commands" hidden>
+                  ${canSaveSession ? `<button type="button" role="menuitem" class="folder-menu-item" id="multi-edit-btn" aria-haspopup="menu">${icon('grid')}${t('Make variants')}</button>` : ''}
+                  ${canBulk ? `<button type="button" role="menuitem" class="folder-menu-item" id="bulk-rows-btn">${icon('table')}${t('Bulk from rows')}</button>` : ''}
+                  <button type="button" role="menuitem" class="folder-menu-item" id="templates-btn"${tview.hasTemplates ? '' : ' hidden'}>${icon('filePlus')}${t('Templates')}</button>
+                  ${bulkFilesId ? `<button type="button" role="menuitem" class="folder-menu-item" id="bulk-files-btn" data-tip="${escapeText(t('Bulk from files'))}">${icon('layersStack')}${t('Bulk from files')}</button>` : ''}
+                  ${runtime.getModel().some(input => input.control === 'asset-picker') ? `<button type="button" role="menuitem" class="folder-menu-item" data-tool-assets>${icon('photos')}${t('Assets')}</button>` : ''}
+                </span>
+                <button type="button" class="fullscreen-toggle" id="fullscreen-toggle" aria-controls="tool-sidebar" aria-expanded="${sidebarOpen}" ${sidebarOpen ? 'open' : ''} data-tip-align="end" data-tip="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}" aria-label="${escapeText(sidebarOpen ? t('Collapse sidebar') : t('Expand sidebar'))}">${icon('panelLeft', { className: 'fullscreen-toggle-collapse' })}${icon('arrowRight', { className: 'fullscreen-toggle-expand' })}</button>
               </span>
             </div>
           </div>
@@ -494,7 +486,7 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
       }
       <div class="tool-stage" id="tool-stage">
         ${runtime.manifest.render.urlSync !== false && !exportUiEmpty && !visitorPage && !isIframeMode() ? `<div class="share-meter-toast" id="share-meter-toast" role="status" aria-live="polite" hidden></div>` : ''}
-        ${showAside && !isIframeMode() ? `<button type="button" class="fullscreen-toggle-float" id="fullscreen-toggle-float" data-tip-below data-tip-align="start" data-tip="${escapeText(t('Expand sidebar'))}" aria-label="${escapeText(t('Expand sidebar'))}">${icon('arrowRight')}</button>` : ''}
+        ${showAside && !isIframeMode() ? `<button type="button" class="fullscreen-toggle-float" id="fullscreen-toggle-float" aria-controls="tool-sidebar" aria-expanded="false" data-tip-below data-tip-align="start" data-tip="${escapeText(t('Expand sidebar'))}" aria-label="${escapeText(t('Expand sidebar'))}">${icon('arrowRight')}</button>` : ''}
         ${
           hideSidebar && onDevice && toolId !== 'rondocode' && !isIframeMode()
             ? `<div class="on-device-badge on-device-badge--float">
@@ -742,24 +734,38 @@ export function wireFilmstrip(tview: ToolViewCtx): void {
     if (!backRow.querySelector('[data-spotlight-open]')) {
       backRow.appendChild(createSearchFab({ className: 'history-btn tool-search-btn' }));
     }
-    // The assets shelf, for a tool with a slot the shelf can fill. Lolly Design has its
-    // own button in its top bar.
-    if (!backRow.querySelector('[data-assets-shelf]') && tview.runtime.getModel().some(input => input.control === 'asset-picker')) {
-      backRow.appendChild(createAssetsShelfButton({ className: 'history-btn tool-assets-btn' }));
-    }
+
   }
 
-  // Theme cycle toggle now lives in the canvas zoom HUD (setupStageNav below), not
-  // the sidebar header - so it's shared by every canvas tool (including the
-  // chromeless editor/Design, which has no sidebar) and the header stays
-  // uncluttered. Built once here so setupStageNav can dock it into the HUD.
-  const themeToggle = createThemeToggle(tview.host as unknown as Parameters<typeof createThemeToggle>[0]); tview.themeToggle = themeToggle;
-  // The interface-sound (sfx) toggle rides the same HUD, right after the theme toggle, so
-  // the editor/Design (which has no sidebar) can mute/unmute sounds from the canvas.
-  const soundToggle = createSoundToggle(tview.host as unknown as Parameters<typeof createSoundToggle>[0]); tview.soundToggle = soundToggle;
-  // The profile avatar sits after the sound toggle - icon only, opening the same
-  // consolidated menu the main views' top-right avatar opens (theme, sound/Neurospicy,
-  // Language, Settings…), so a canvas tool needs no separate sidebar language/theme controls.
+  const trigger = viewEl.querySelector<HTMLButtonElement>('#tool-menu-trigger');
+  const commands = viewEl.querySelector<HTMLElement>('#sidebar-tool-commands');
+  if (trigger && commands) {
+    const buttons = [...commands.querySelectorAll<HTMLButtonElement>('button')];
+    commands.querySelector('[data-tool-assets]')?.addEventListener('click', toggleAssetsShelf);
+    const menu = mountBodyPopover(trigger, panel => {
+      trigger.setAttribute('aria-expanded', 'true');
+      panel.append(...buttons);
+      panel.addEventListener('click', event => {
+        if ((event.target as Element).closest('button')) menu.close(true);
+      }, true);
+      return buttons.find(button => !button.hidden && !button.disabled);
+    }, {
+      className: 'folder-menu ctx-menu',
+      ariaLabel: t('More actions'),
+      menuNavigation: true,
+      onClose: () => commands.append(...buttons),
+    });
+    trigger.addEventListener('click', () => menu.isOpen() ? menu.close(true) : menu.open());
+    tview.mountLifecycle.add('tool actions menu', () => menu.close());
+  }
+
+  if (tview.designChrome) {
+    tview.designPreferences = {
+      themeToggle: createThemeToggle(tview.host),
+      soundToggle: createSoundToggle(tview.host as unknown as Parameters<typeof createSoundToggle>[0]),
+    };
+  }
+  // The same avatar opens the profile menu on the canvas and in the dock.
   const profileToggle = createProfileControl(
     tview.host as unknown as Parameters<typeof createProfileControl>[0],
     { className: 'stage-nav-profile' }
@@ -914,7 +920,7 @@ export function wireStageZoom(tview: ToolViewCtx): void {
 
 /** Responsive canvas observers, multi-page canvases and presence chrome. */
 export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
-  const { actionsEl, bareExport, canvasEl, chromeless, collab, contentEl, designChrome, editorLayout, hideSidebar, inputsEl, isFull, layout, libraryHost, mountLifecycle, nativeW, outerEl, pagedDoc, profileToggle, runtime, sheetGrip, showExportPanel, shutter, sidebarEl, slot, soundToggle, stageEl, styleEl, themeToggle, toolId, viewEl, visitorPage } = tview;
+  const { actionsEl, bareExport, canvasEl, chromeless, collab, contentEl, designChrome, editorLayout, hideSidebar, inputsEl, isFull, layout, libraryHost, mountLifecycle, nativeW, outerEl, pagedDoc, profileToggle, runtime, sheetGrip, showExportPanel, shutter, sidebarEl, slot, stageEl, styleEl, toolId, viewEl, visitorPage } = tview;
   // The stage resized, so the canvas re-fits - and every remote focus ring and
   // cursor was anchored from rects that just moved. `collabReanchor` is null unless
   // a collab is live, so this stays the one-call observer it has always been.
@@ -968,29 +974,15 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
         return detail.rect;
       };
     const contentRect = askRect('content');
-    // Pass fitCanvas as the "fit" action so the HUD's Fit button re-fits to the
-    // CURRENT layout (e.g. the area left by the mobile sheet), not just the
-    // stale fit that reset() restores. themeToggle docks into the HUD (its icon
-    // sits alongside the zoom controls; see setupStageNav).
-    // The Design editor gets NO floating HUD: its top bar carries Fit / ± / NN% (plan 179
-    // M1), and the swirl pill was the second of two zoom controls on one stage. The theme
-    // and sound toggles the HUD used to host move with it - into the bar's mark menu, via
-    // the `chrome` option on initFreeCanvas below - so nothing is lost, only re-homed.
-    // Every gesture (pinch, wheel, space-pan, 0/1/+/-) is unchanged either way.
-    // In the Design editor the HUD is built hidden and docks itself into the right
-    // sidebar's compact bar (zoom, theme, sound, profile) whenever that
-    // column holds a panel; the top bar carries the zoom cluster and the avatar only
-    // while nothing is docked (Andy, 2026-09-03: "the zoom / theme / profile menu are
-    // meant to be part of the right dock if it is opened, we don't need to recreate
-    // those things in the top panel"). The File menu stays in the top bar.
+    // Fit uses the current layout, including the space left by the mobile sheet.
+    // Desktop Design keeps one set of zoom controls visible. They live in the right
+    // dock when open, and in the top bar when closed. Compact Design uses the picker.
     tview.stageZoom = setupStageNav(
       stageEl,
       outerEl,
       canvasEl,
       nativeW,
       tview.stageLayout.fitCanvas,
-      themeToggle,
-      soundToggle,
       profileToggle,
       {
         contentRect,
@@ -1025,14 +1017,11 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
       else if (d) tview.stageZoom?.focusRect(d.x, d.y, d.w, d.h);
     };
     stageEl.addEventListener('fc-focus-rect', tview.onFocusRect);
-  } else if (stageEl && pagedDoc && (themeToggle || soundToggle)) {
-    // Paged docs navigate by NATIVE scroll of the canvas surface (no pan/zoom transform),
-    // so there's no zoom HUD - but the theme / sound toggles still dock in the same
-    // bottom-right cluster every canvas tool carries.
+  } else if (stageEl && pagedDoc) {
+    // Paged documents scroll natively. Keep the profile menu within reach.
     const hud = document.createElement('div');
     hud.className = 'stage-nav stage-nav--chrome';
-    if (themeToggle) hud.append(themeToggle);
-    if (soundToggle) hud.append(soundToggle);
+    hud.append(profileToggle);
     stageEl.appendChild(hud);
   } else if (hideSidebar && !visitorPage && !isFull) {
     // Full-bleed utility (is-bare): no zoom HUD, but the consolidated profile menu

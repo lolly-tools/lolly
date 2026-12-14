@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { startPickerAssetDrag } from '../lib/card-drag-motion.ts';
+import { liftCard } from '../lib/card-launch.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { savedSessionEmbedUrl } from './picker-session-embed.ts';
 import { recentPickerItems, recordRecentAsset, recordUploadedAsset, readTabMemory, recordTabMemory } from '../lib/picker-memory.ts';
@@ -42,8 +44,7 @@ import { isHiddenSlot } from '../lib/batch-slots.ts';
 import { archiveBudgetFor, archiveMemberFile, readArchiveMembers, readUploadArchiveBytes } from '../lib/archive-ingest.ts';
 import DOMPurify from 'dompurify';
 import { videoImportFacts } from '../lib/video-device-check.ts';
-import { buildEmbedUrl, parseThemedAssetId, buildThemedAssetId, restyleIconTheme, sniffAnimatedRaster, sniffVideoContainer, parseTreatedAssetId, buildTreatedAssetId, stripAssetModifiers, extractC2paStore, prepareC2paIngredientFromStore, stripMetadata, midiToZzfxm, bakeAssetRef, decodeBmp, isBmp, decodeIco, isIco, gunzip, packPng, analyzeTextSignals, LEXICON_VERSION, extractFileMetadata } from '@lolly/engine';
-import type { RondoSourceV1 } from '@lolly/engine';
+import { buildEmbedUrl, parseThemedAssetId, buildThemedAssetId, restyleIconTheme, sniffAnimatedRaster, sniffVideoContainer, parseTreatedAssetId, buildTreatedAssetId, stripAssetModifiers, extractC2paStore, prepareC2paIngredientFromStore, stripMetadata, midiToZzfxm, bakeAssetRef, decodeBmp, isBmp, decodeIco, isIco, gunzip, packPng, analyzeTextSignals, LEXICON_VERSION, extractFileMetadata, type RondoSourceV1 } from '@lolly/engine';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
 // Format + embeddability rules - pure and unit-tested in ./picker-formats.test.ts.
 import {
@@ -55,7 +56,7 @@ import { getTool } from '../bridge/tool-loader.ts';
 import { wireTabs } from '../lib/tabs.ts';
 import { downscaleRaster, computeResize, MAX_LONGEST_EDGE, readVideoDimensions, readDimensions } from '../bridge/image-resize.ts';
 import { depthHint } from '../lib/image-sample.ts';
-import { createFolderStore } from '../folders.ts';
+import { createFolderStore, type Folder, type FolderHost } from '../folders.ts';
 import { announce } from '../a11y.ts';
 import { choiceDialog } from '../components/confirm-dialog.ts';
 import { openWebcamCapture } from './picker-webcam.ts';
@@ -69,11 +70,10 @@ import { mountTextThumbs } from '../lib/text-thumbs.ts';
 import { loadAudioCovers, resolveAudioLook, type AudioCover } from '../lib/audio-covers.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { cachedPeaks, derivePeaks, memoPeaks, MAX_CONCURRENT_DERIVES } from '../lib/audio-peaks.ts';
-import { libCategory, loadAssetCategories, categoryLabel } from '../lib/asset-category.ts';
+import { libCategory, loadAssetCategories, categoryLabel, type LibGroup } from '../lib/asset-category.ts';
 import { providerCategory } from './assets-provider.ts';
 import { pickerLibraryGroups, pickerCategoryButtons, PickerLibrarySearch, pickerSectionHtml, pickerThemeStripHtml, PICKER_PAGE_SIZE } from './picker-library.ts';
 import { createLazyGrid } from '../lib/lazy-grid.ts';
-import type { LibGroup } from '../lib/asset-category.ts';
 import { icon } from '../lib/icons.ts';
 import { createUrlEntry } from '../lib/add-via-url-entry.ts';
 import { isRondoShareUrl, isRondoUrl } from '../lib/media-source.ts';
@@ -99,7 +99,6 @@ import type { InputValue } from '../../../../engine/src/inputs.ts';
 import type { IconTheme } from '../../../../engine/src/icon-theme.ts';
 import type { PhotoTreatment } from '../../../../engine/src/photo-treatment.ts';
 import { createPhotoTreatmentLoader, photoTreatmentStripHtml, previewPhotoTreatment, installPhotoTreatmentFilters } from '../components/photo-treatment-strip.ts';
-import type { Folder, FolderHost } from '../folders.ts';
 import type { WebStateAPI } from '../bridge/state.ts';
 import type { VideoJobHost } from '../lib/video-jobs.ts';
 
@@ -107,6 +106,8 @@ import { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload } from '../lib/upload-types.ts
 import { tryStoreModelUpload, tryStoreRadianceUpload } from '../lib/model-upload.ts';
 import { currentPiece, partnerMarkIds } from '../lib/partner-kit-state.ts';
 import { applyPickerCardCompatibility, loadMarkUseChecker, showPickerCardError, type MarkUseChecker } from './picker-mark-use.ts';
+import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
+import { svgMotionMeta } from '../lib/anim-detect.ts';
 export { UPLOAD_ACCEPT, isPdfUpload, isPptxUpload };
 
 type TabId = 'library' | 'uploads' | 'sessions' | 'projects' | 'tools' | 'templates';
@@ -597,14 +598,14 @@ async function render(
         <footer class="asset-picker-footer">
           <label class="asset-picker-upload">
             <input type="file" class="visually-hidden" accept="${UPLOAD_ACCEPT}" />
-            <span class="asset-picker-upload-label">${t('Upload your own…')}</span>
+            <span class="asset-picker-upload-label">${t('Upload')}</span>
           </label>
-          <button type="button" class="asset-picker-addurl">${icon('link', { size: 14 })} ${t('Add from URL…')}</button>
-          ${canWebcam ? `<button type="button" class="asset-picker-webcam">${cameraGlyph} ${t('Take a photo')}</button>` : ''}
-          ${canScreencap ? `<button type="button" class="asset-picker-screencap">${icon('monitor', { size: 14 })} ${t('Capture screen')}</button>` : ''}
+          <button type="button" class="asset-picker-addurl">${icon('link', { size: 14 })} ${t('URL')}</button>
+          ${canWebcam ? `<button type="button" class="asset-picker-webcam">${cameraGlyph} ${t('Camera')}</button>` : ''}
+          ${canScreencap ? `<button type="button" class="asset-picker-screencap">${icon('monitor', { size: 14 })} ${t('Screencap')}</button>` : ''}
           ${canScriptAudio ? `<button type="button" class="asset-picker-scriptaudio">${icon('mic', { size: 14 })} ${t('Script audio')}</button>` : ''}
           ${canUpscale ? `<button type="button" class="asset-picker-upscale">${icon('aiSpark', { size: 14 })} ${t('Upscale')}</button>` : ''}
-          ${canMatte ? `<button type="button" class="asset-picker-matte">${icon('scissors', { size: 14 })} ${t('Remove background')}</button>` : ''}
+          ${canMatte ? `<button type="button" class="asset-picker-matte">${icon('scissors', { size: 14 })} ${t('Remove BG')}</button>` : ''}
           <span class="asset-picker-footer-error" role="alert" hidden></span>
         </footer>
       ` : ''}
@@ -822,14 +823,7 @@ async function render(
 
   // Drag a card out of the picker (plans/134 P7): carries `text/lolly-asset`,
   // the same payload catalog tiles set - a slot behind the dialog can take it.
-  root.addEventListener('dragstart', (e) => {
-    const cardEl = (e.target as HTMLElement).closest?.('[data-asset-id]') as HTMLElement | null;
-    if (!cardEl || !(e as DragEvent).dataTransfer) return;
-    const dt = (e as DragEvent).dataTransfer!;
-    dt.setData('text/lolly-asset', cardEl.dataset.assetId!);
-    dt.setData('text/plain', cardEl.dataset.assetId!);
-    dt.effectAllowed = 'copy';
-  });
+  root.addEventListener('dragstart', event => startPickerAssetDrag(event, candidateById));
   root.querySelector<HTMLElement>('.asset-picker-panel')?.addEventListener('keydown', (e) => {
     if (e.target === searchInput) {
       // Enter commits a ready tool-render card (paste link → ↵ → use).
@@ -1142,6 +1136,7 @@ async function render(
         // pickRefAny, not pickRef: an upload is not a Catalogue candidate, and it takes a look too.
         pickId = buildTreatedAssetId(pickId, activeTreatment);
       }
+      const release = collect ? undefined : liftCard(pick.closest<HTMLElement>('.asset-picker-card') ?? pick);
       try {
         let resolved = await host.assets.get(pickId);
         if (isMogrtAsset(resolved) && pickerUsesMogrt(opts)) {
@@ -1154,19 +1149,9 @@ async function render(
         close(resolved);
       } catch (err) {
         host.log('error', 'Failed to resolve asset', { id: pickId, error: String(err) });
-        announce(tRaw('Could not resolve asset: {message}', { message: (err as Error).message }), { assertive: true });
-        // The picked card is still on screen - surface the failure beside it rather than
-        // blocking on a native alert (same inline note as the delete path above).
-        const card = pick.closest<HTMLElement>('.asset-picker-card');
-        card?.querySelector('.asset-picker-card-error')?.remove(); // clear any prior failure note
-        if (card) {
-          const msg = document.createElement('p');
-          msg.className = 'asset-picker-card-error';
-          msg.setAttribute('role', 'alert');
-          msg.style.cssText = 'margin:4px 0 0;font-size:11px;color:hsl(var(--destructive-text));text-align:center';
-          msg.textContent = t('Couldn’t load - try again.');
-          card.appendChild(msg);
-        }
+        showPickerCardError(pick, tRaw('Could not resolve asset: {message}', { message: (err as Error).message }), announce);
+      } finally {
+        release?.();
       }
     }
   });
@@ -2345,6 +2330,7 @@ export function mountAudioThumbs(
   lookup: (id: string) => AssetRef | undefined,
   isCurrent: () => boolean,
 ): { destroy(): void } {
+  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-audio-thumb]'));
   let live = true;
   const queue: HTMLElement[] = [];
   const done = new WeakSet<HTMLElement>();
@@ -2393,7 +2379,7 @@ export function mountAudioThumbs(
     return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   };
 
-  void (async () => {
+  if (els.length) void (async () => {
     // The pool is theme-dependent: a colour is judged against the surface it will
     // actually sit on, so the light and dark pools legitimately differ.
     // The app has THREE themes - light, dark and `brand` - so `=== 'dark'` was wrong: it
@@ -2493,8 +2479,7 @@ export function mountAudioThumbs(
     }).catch(() => { /* a stored-peaks read failure just means "derive it" */ });
   };
 
-  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-audio-thumb]'));
-  if (typeof IntersectionObserver !== 'function') {
+  if (!els.length || typeof IntersectionObserver !== 'function') {
     // No observer (jsdom, ancient browsers): still never decode a whole grid - read the
     // cache for every tile, but leave uncached ones on the glyph rather than eagerly
     // decoding 52 songs nobody asked for.
@@ -2584,7 +2569,7 @@ function card(ref: AssetRef): string {
   // Everything with no action stays the exact single plain pick button it was before.
   if (!inspectBtn && !upBtn && !cutBtn && !vidBtn && !audBtn) {
     return `
-    <button type="button" class="asset-picker-card" data-asset-id="${escapeHtml(ref.id)}" draggable="true">
+    <button type="button" class="asset-picker-card" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
       ${inner}
       ${formatBadge(ref)}
     </button>
@@ -2592,7 +2577,7 @@ function card(ref: AssetRef): string {
   }
   return `
     <div class="asset-picker-card asset-picker-card-actionable">
-      <button type="button" class="asset-picker-card-pick" data-asset-id="${escapeHtml(ref.id)}" draggable="true">
+      <button type="button" class="asset-picker-card-pick" data-asset-id="${escapeHtml(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
         ${inner}
       </button>
       ${inspectBtn}
@@ -2683,7 +2668,9 @@ async function sanitizeSvgFile(file: Blob): Promise<{ blob: Blob; width?: number
     // drops content from some real SVGs - measured: it blanked a clip-path-heavy colour
     // atlas - so the DOM+XMLSerializer round-trip under the default HTML parser is the
     // combination that renders every file.)
-    const dom = DOMPurify.sanitize(text, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM: true }) as unknown as ParentNode;
+    // A same-document <use> becomes a copy of its target first (bridge/svg-use-inline.ts):
+    // the sanitiser removes every <use>, so each repeat of a shape used to vanish.
+    const dom = DOMPurify.sanitize(inlineLocalUse(text).markup, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM: true }) as unknown as ParentNode;
     const svgEl = dom.querySelector('svg');
     const clean = svgEl ? new XMLSerializer().serializeToString(svgEl) : '';
     // DOMPurify can strip a document that isn't a real SVG down to nothing; storing that
@@ -3504,6 +3491,8 @@ export async function storeUserUpload(
       ...lottieMeta,
       ...(jxlInfo ? { jxl: jxlInfo, displayDepth: 8, displayColorSpace: 'srgb' } : {}),
       ...(animated ? { animated: true } : {}),
+      // An SVG that moves says so, as a catalog one does, so Design mounts it live.
+      ...(isVector ? await svgMotionMeta(blob) : {}),
       ...(isAudio || isMidi || isModule ? { tags: ['audio', 'neurospicy'] } : {}),
       ...(isRondo ? { tags: ['audio', 'neurospicy', 'rondocode'] } : {}),
       // Playback length - video (probed, incl. the MediaRecorder-webm force-seek

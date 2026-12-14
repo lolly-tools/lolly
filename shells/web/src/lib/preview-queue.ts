@@ -68,14 +68,17 @@ export function createPreviewQueue(
     const drawOk = !drawGate || drawGate.allowed();
     let chosen = -1;
     let best = Infinity;
-    let drawHeld = false;
     tasks.forEach((task, i) => {
+      if (task.draw && !drawOk) return;
       const priority = task.priority();
       if (priority === null) return;
-      if (task.draw && !drawOk) { drawHeld = true; return; }
       if (priority < best) { chosen = i; best = priority; }
     });
-    if (chosen < 0) { if (drawHeld) waitForGate(); return; }
+    if (chosen < 0 && !drawOk) {
+      if (tasks.some(task => task.draw && task.priority() !== null)) waitForGate();
+      return;
+    }
+    if (chosen < 0) return;
     const task = tasks.splice(chosen, 1)[0]!;
     running = true;
     void previewDeadline(Promise.resolve().then(() => task.run()), timeoutMs).catch(onError).finally(() => {
@@ -133,10 +136,15 @@ export function holdWhileBusy(queue: Pick<PreviewQueue, 'hold'>, target: Pick<Wi
     clearTimeout(rest);
     rest = setTimeout(() => { release?.(); release = null; }, restMs);
   };
-  const types = ['scroll', 'wheel', 'touchmove', 'keydown'] as const;
+  const onPointerMove = (event: Event): void => {
+    if (((event as PointerEvent | undefined)?.buttons ?? 0) > 0) busy();
+  };
+  const types = ['scroll', 'wheel', 'touchmove', 'keydown', 'dragover'] as const;
   for (const type of types) target.addEventListener(type, busy, { passive: true });
+  target.addEventListener('pointermove', onPointerMove, { passive: true });
   return () => {
     for (const type of types) target.removeEventListener(type, busy);
+    target.removeEventListener('pointermove', onPointerMove);
     clearTimeout(rest);
     release?.();
     release = null;

@@ -19,10 +19,10 @@ There are five ways in:
 <!--i:eti-mail-->
 ## Invite an agent from Share
 
-On an instance with an agent relay, the person with the document open gives the agent an invitation:
+To invite ChatGPT to edit one document, open **Share > Invite an agent** in that document and choose **Can edit**. The invitation gives access to that document. The same steps work with other supported agents when your instance has an agent relay.
 
 ::: timeline
-- <!--i:people--> **Open Share > Invite an agent.** Choose **Can edit** or **Can read**. You can name the agent; People shows that name. **Can edit** appears only when you can edit the document yourself.
+- <!--i:people--> **Choose access.** Use **Can read** for review. Editing requires your own edit access. Give the agent a name so collaborators recognise it in **People**.
 - <!--i:link--> **Choose Copy agent instructions.** The instructions carry the invitation, the tool's guidance and the setup steps for each kind of agent.
 - <!--i:sparkle--> **Paste them to your agent.** The agent calls `lolly_live_connect` with the `invitation` and its `client` name, and joins this document even when several documents and agents share the relay.
 - <!--i:check--> **Watch it work.** The agent appears in People. Each change arrives as one undo step labelled with the agent's name.

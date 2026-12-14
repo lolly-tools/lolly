@@ -5,6 +5,7 @@
  * the top-right cluster), a page header, and the shared preparation panel, whose
  * inspection column docks into the app's one right edge column here on desktop.
  */
+import { platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { mountPreparationPanel } from '../components/prepare/panel.ts';
 import { backHomeHtml, mountBackPill } from '../components/back-pill.ts';
@@ -23,12 +24,10 @@ export function mountPrepare(view: HTMLElement & { _cleanup?: () => void }, host
     ${backHomeHtml()}
     <div class="gallery-topright">${langFabHtml()}</div>
     <div class="prepare-page">
-      <header class="plat-header">
-        <h1 class="plat-title">${t('Prepare for sharing')}</h1>
-        <p class="plat-sub">${t('Find private text, credentials and hidden data in a copy before it leaves your hands. Suggestions are yours to accept, and nothing is uploaded.')}</p>
-      </header>
+      ${platHeaderHtml(t('Prepare for sharing'), t('Find private text, credentials and hidden data in a copy before it leaves your hands. Suggestions are yours to accept, and nothing is uploaded.'))}
       <div data-prepare-root></div>
     </div>`;
+  wirePlatHeader(view);
   mountBackPill(view);
   mountHomeFab(view);
   mountThemeFab(view.querySelector('.gallery-topright'), host);

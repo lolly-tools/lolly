@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { readIdmlSpreads } from '../engine/src/idml-read.ts';
+import { designVariants, makeDesignInput, newDesignToolDraft } from '../engine/src/design-tool/draft.ts';
 import { readZip } from '../engine/src/zip.ts';
 import type { IdmlStats } from '../engine/src/idml-styles.ts';
 
@@ -185,4 +186,49 @@ test('corpus case: object styles reach strokes, corners and opacity in a convert
   const parts = readZip(new Uint8Array(readFileSync(resolve(corpus, guide))), { maxInputBytes: 64 << 20, maxTotalBytes: 256 << 20, maxEntryBytes: 32 << 20, maxEntries: 4096 });
   const { boxes } = await read(Object.fromEntries(parts.map(p => [p.name, p.bytes])));
   assert.ok(boxes.some(b => Number(b.strokeW) > 0) || boxes.some(b => Number(b.opacity) < 100), 'some appearance reaches the boxes');
+});
+
+test('a packaged photo resolves from its original file URI and an explicit replacement still wins', async () => {
+  const uri = 'file:///Users/designer/Poster/Links/Photos/Blue%20harbour.png';
+  const files = pkg({ spread: '<Page GeometricBounds="0 0 200 300"/><Rectangle>' + path(80, 60) +
+    '<Image><Link LinkResourceURI="' + uri + '"/></Image></Rectangle>' });
+  files['Links/Photos/Blue harbour.png'] = enc('packaged');
+  files['Links/Blue harbour.png'] = enc('different photo');
+  const stored: string[] = [];
+  const storeImage = async (_path: string, bytes: Uint8Array) => {
+    stored.push(new TextDecoder().decode(bytes));
+    return { id: 'photo', source: 'user' as const, type: 'raster' as const, format: 'png', url: 'blob:photo' };
+  };
+  const sources: Array<Record<string, Uint8Array>> = [{}, { [uri]: enc('supplied') }];
+  for (const linkedFiles of sources) {
+    const [spread] = await readIdmlSpreads(files, parse, { linkedFiles, storeImage });
+    assert.equal(spread?.nodes[0]?.kind, 'image');
+  }
+  delete files['Links/Photos/Blue harbour.png'];
+  const warnings: string[] = [];
+  const [missing] = await readIdmlSpreads(files, parse, { storeImage, warn: warning => warnings.push(warning) });
+  const frame = missing?.boxes[0] as Record<string, unknown>;
+  assert.equal(frame.name, 'Blue harbour.png');
+  assert.equal(frame.kind, 'image');
+  assert.equal(frame.image, null);
+  assert.deepEqual([frame.w, frame.h], [80, 60]);
+  assert.ok(warnings.some(warning => warning.includes('Blue harbour.png') && warning.includes('Set image')));
+  assert.deepEqual(stored, ['packaged', 'supplied']);
+});
+
+
+test('grouped artwork on an imported artboard stays available as an editable field', () => {
+  const boxes = [
+    { id: 'cover', kind: 'frame', x: 100, y: 50, w: 640, h: 360 },
+    { id: 'back', kind: 'frame', x: 900, y: 50, w: 640, h: 360 },
+    { id: 'card', kind: 'group', frame: 'cover', x: 150, y: 75 },
+    { id: 'content', kind: 'group', group: 'card', x: 170, y: 90 },
+    { id: 'title', kind: 'text', group: 'content', x: 172, y: 100, text: 'Harbour exhibition' },
+  ];
+  const variants = designVariants(boxes, 1600, 400, '#ffffff');
+  assert.deepEqual(variants[0]?.boxes.map(row => row.id), ['card', 'content', 'title']);
+  assert.equal(variants[1]?.boxes.length, 0);
+  assert.equal(variants[0]?.boxes[2]?.x, 72);
+  const draft = newDesignToolDraft(variants, 'Exhibition');
+  assert.equal(makeDesignInput(draft, 'title', 'text')?.input.default, 'Harbour exhibition');
 });

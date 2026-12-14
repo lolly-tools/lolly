@@ -331,6 +331,12 @@ function renderActions(
   ta.preflight.seedPreflightFacts();
 
   ta.preflight.buildPreflightManifest();
+  ta.exportSurfaceOpen = Boolean(el.closest('.tool-layout.export-open'));
+  ta.preflightDirty = false;
+  ta.lastCountsKey = null;
+  el.addEventListener('lolly:export-open', ta.preflight.onExportSurfaceOpen);
+  el.addEventListener('lolly:export-close', ta.preflight.onExportSurfaceClose);
+  canvasEl?.addEventListener('lolly-canvas-painted', ta.preflight.onExportCanvasPaint);
   if (ta.isDesignTool) {
     el.addEventListener('lolly:export-open', ta.preflight.onDesignExportOpen);
     el.addEventListener('lolly:export-close', ta.preflight.onDesignExportClose);
@@ -365,7 +371,7 @@ function renderActions(
   // change what preflight sees (a paginate source table gaining a row), so re-run
   // on every input change as well as on every format/size/print-setting change.
   // Cheap: one pure synchronous pass over a plain object.
-  runtime.subscribe(() => { ta.preflight.refreshPreflight(); ta.audio.syncCaptionsAvailable(); ta.notes.scheduleSongNote(); });
+  runtime.subscribe(() => { ta.preflight.onModelPreflightChange(); ta.audio.syncCaptionsAvailable(); ta.notes.scheduleSongNote(); });
   ta.preflight.refreshPreflight();
   ta.audio.syncCaptionsAvailable();
 
@@ -427,6 +433,7 @@ function renderActions(
   // for its `__export_*` markers - the one place they exist outside this panel's DOM.
   ta.automaticHistory = mountHistory(ta);
   return {
+    openVariants: ta.copying.openVariants,
     copy: ta.copying.performCopy,
     preview: ta.copying.preview,
     save: ta.saving.performSave,

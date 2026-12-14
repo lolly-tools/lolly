@@ -54,13 +54,13 @@ Valet gäller det här arbetet. Det följer med länken och den sparade sessione
 - **Zoom:** Cmd/Ctrl-rulla eller nyp på en styrplatta, med pekaren som mittpunkt. Med tangentbordet anpassar `0` eller `Shift+1` allt till vyn, `1` eller `Shift+0` ger 100 % och `Shift+2` anpassar markeringen. `+` / `−` zoomar runt pekaren när den är över scenen och annars runt mitten.
 - **Panorera:** håll ned **Space** och dra, eller dra med musens mittenknapp. Vanliga klick kan fortfarande användas för att klicka på delar av designen.
 - **Touch:** nyp för att zooma, dra för att panorera och dubbeltryck för att anpassa till vyn.
-- **Zoom-HUD:** håll Lolly-snurran i hörnet intryckt för att fälla ut `−`, **Fit** och `+`. Ett kort tryck på snurran öppnar fortfarande profilmenyn.
+- **Zoom på arbetsytan**. Välj procenttalet för att ändra zoom eller anpassa arbetsytan till fönstret. 100 % visar den faktiska storleken.
 
 I Lolly Design omfattar **Fit all** både ritytor och lösa lager. Med manuell zoom kan du gå under 20 % tills sidan fyller halva vyn. Den absoluta gränsen är det lägsta av 5 % av den vanliga Fit-skalan och 2 % absolut zoom.
 
 När du ändrar utdatastorleken återgår vyn alltid till en anpassning.
 
-![Zoom-HUD:en utfälld från snurran i ytans hörn - minus, Fit, plus, sedan tema- och ljudväxlarna och greppet för att flytta den](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom på arbetsytan](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Ångra och gör om
 

@@ -198,10 +198,9 @@ HEAD returns the same public headers and file size as GET, without the body. The
 `https://lolly.tools` addresses, search index and sitemap, so mirroring it does not
 create a second canonical site or publish your own documentation.
 
-The public documentation needs no sign-in. Lolly Work's own Markdown API, `/api/v1/docs`, stays
-members-only on a governed instance, as do private catalogs, uploads, projects and render
-routes. Robots instructions are only hints: sign-in and route policy enforce the private
-boundary.
+The public documentation at `/info/` needs no sign-in. Private catalogs, uploads, projects,
+admin APIs and render routes stay members-only on a governed instance. Robots instructions
+are only hints: sign-in and route policy enforce the private boundary.
 
 At the candidate address, check unauthenticated GET and HEAD. Confirm that `/info/` and
 `/docs/operate/deployment` return the documentation, with titles and canonical links,

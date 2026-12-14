@@ -414,3 +414,37 @@ export async function exampleGlyphNodesForSet(
   const drawn = await drawEmojiSpecimen(pass, `${emojiSpecimenScope(pin)}_u${++exampleScopeSeq}`, EMOJI_EXAMPLE_THREE_TEXT);
   return drawn.slice(0, 3);
 }
+
+/** Render a settings preview from the selected pack, keeping its prepared artwork across treatment changes. */
+export function preferenceSpecimen(host: EmojiSpecimenHost): (style: EmojiStyleV1) => Promise<string> {
+  let selected = '';
+  let loading: Promise<import('./emoji-set.ts').EmojiSetArtwork> | undefined;
+  const scope = `settings${++exampleScopeSeq}`;
+  return async style => {
+    const key = pinKey(style.primary);
+    if (selected !== key || !loading) {
+      selected = key;
+      loading = import('./emoji-set.ts').then(({ loadEmojiSet }) => loadEmojiSet(host.emoji, style.primary));
+    }
+    const request = loading;
+    try {
+      const set = await request;
+      const preferred = ['1f600', '1f60d', '1f914', '1f60e', '2764-fe0f'];
+      const entries = preferred.flatMap(key => set.entries.find(entry => entry.key === key) ?? []);
+      for (const entry of set.entries) {
+        if (entries.length === 5) break;
+        if (!entries.includes(entry)) entries.push(entry);
+      }
+      const artwork = await Promise.all(entries.map((entry, index) => set.previewMarkup(entry, style.treatment, `${scope}-${index}`)));
+      const row = document.createElement('span');
+      for (const svg of artwork) {
+        const node = svg && specimenGlyphNode(svg);
+        if (node) row.append(node);
+      }
+      return row.innerHTML;
+    } catch {
+      if (loading === request) loading = undefined;
+      return '';
+    }
+  };
+}

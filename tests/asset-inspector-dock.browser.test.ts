@@ -149,3 +149,56 @@ test('a catalog PDF shows its recorded size at once, its pages from the viewer\'
     console.error(JSON.stringify({ errors, body: (await page.locator('body').innerText()).slice(-3500) })); throw error;
   } finally { await context.close(); await closeBrowser(); }
 });
+
+test('the unfolded asset dialog puts artwork and details on opposite sides of its divider', { skip: !origin, timeout: 90_000 }, async () => {
+  const browser = await getBrowser();
+  const context = await browser.newContext({ viewport: { width: 951, height: 669 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  try {
+    await page.addInitScript(() => {
+      localStorage.setItem('lolly-split', JSON.stringify({ assets: 1 / 3 }));
+      localStorage.setItem('lolly:asset-inspector', JSON.stringify({ collapsed: 1 }));
+    });
+    await page.goto(`${origin}/#/a`, { waitUntil: 'domcontentloaded' });
+    const first = page.locator('.cat-tile[data-id]').first();
+    await first.locator('.cat-tile-open').click();
+    const dialog = page.locator('dialog.cat-details.is-split-pane[open]');
+    await dialog.waitFor();
+    const title = dialog.locator('.cat-inspector-head');
+    await title.waitFor();
+    assert.equal(await dialog.locator('.cat-inspector-grip').isVisible(), false);
+    assert.equal(await title.evaluate(el => el instanceof HTMLElement && el.inert), false);
+    const checkPanes = async () => {
+      await page.waitForFunction(() => {
+        const dialog = document.querySelector('dialog.cat-details:modal');
+        const preview = dialog?.querySelector('.cat-details-preview')?.getBoundingClientRect();
+        const inspector = dialog?.querySelector('.cat-inspector')?.getBoundingClientRect();
+        const divider = dialog?.querySelector('.split-divider')?.getBoundingClientRect();
+        return preview && inspector && divider && Math.abs(preview.left) < 2 && preview.height >= innerHeight - 2
+          && Math.abs(preview.right - divider.left) < 2 && Math.abs(divider.right - inspector.left) < 2
+          && Math.abs(inspector.right - innerWidth) < 2 && inspector.height > innerHeight / 2;
+      });
+    };
+    await checkPanes();
+    const divider = dialog.getByRole('separator', { name: 'Resize panes' });
+    await divider.focus();
+    await page.keyboard.press('End');
+    await checkPanes();
+    const close = dialog.locator('.cat-details-close');
+    await close.click();
+    await dialog.waitFor({ state: 'detached' });
+    assert.equal(await page.locator('html[data-edge-dock]').count(), 0);
+    await page.setViewportSize({ width: 669, height: 951 });
+    await page.locator('.cat-tile[data-id*="emoji"] .cat-tile-open').first().click();
+    const picker = dialog.locator('.emoji-set-browser');
+    await picker.getByRole('searchbox').fill('artist');
+    await picker.locator('.emoji-set-grid img').first().waitFor();
+    await checkPanes();
+    await page.setViewportSize({ width: 951, height: 669 });
+    await checkPanes();
+    assert.equal(await picker.getByRole('searchbox').inputValue(), 'artist');
+    assert.ok(await dialog.locator('.cat-inspector-head').isVisible());
+    assert.equal(await dialog.locator('.asset-viewer-details-toggle').isVisible(), false);
+    await close.click();
+  } finally { await context.close(); await closeBrowser(); }
+});

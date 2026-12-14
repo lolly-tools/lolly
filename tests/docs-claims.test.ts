@@ -417,6 +417,10 @@ test('the H1 opens on "Lolly is sovereign" and never calls Lolly an AI', () => {
   const hero = siteJson('hero-chrome.json') as { lead: string; cycle: Array<{ word: string }> };
   assert.equal(hero.lead, 'Lolly');
   assert.equal(hero.cycle[0]!.word, CYCLE_H1);
+  // The English H1 is the standing claim; the cycle is the H1 of a locale the
+  // claim has not been translated for, so its first word still leads there.
+  assert.equal((hero as { headline?: string }).headline?.replace(/\*/g, ''), 'saves time, attention and tokens');
+  assert.match(buildTs, /hero-statement--claim/);
   // "Lolly is ethical AI" read as a claim that Lolly is an AI, which it is not; the
   // receipt page is about Lolly's position on AI, so the word says that instead.
   for (const c of hero.cycle) {

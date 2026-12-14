@@ -103,7 +103,7 @@ test('Lolly Demo resolves its horizontal wordmark for light, dark and brand look
   });
   assert.equal(await mobileLogoUrl(host, 'light', facts.themeNames), DEMO_URLS['lolly/logo/horizontal']);
   assert.equal(await mobileLogoUrl(host, 'dark', facts.themeNames), DEMO_URLS['lolly/logo/horizontal-reverse']);
-  assert.equal(await mobileLogoUrl(host, 'brand', facts.themeNames), DEMO_URLS['lolly/logo/horizontal-on-brand']);
+  assert.equal(await mobileLogoUrl(host, 'brand', facts.themeNames), DEMO_URLS['lolly/logo/horizontal-reverse']);
 });
 
 test('mountMobileBrandLogo prepends the logo in .gallery-topbar and tracks light, dark and brand switches', async () => {
@@ -126,7 +126,7 @@ test('mountMobileBrandLogo prepends the logo in .gallery-topbar and tracks light
 
   dom.window.document.documentElement.dataset.theme = 'brand';
   await settle();
-  assert.equal(img.getAttribute('src'), DEMO_URLS['lolly/logo/horizontal-on-brand']);
+  assert.equal(img.getAttribute('src'), DEMO_URLS['lolly/logo/horizontal-reverse']);
 
   stop();
   assert.equal(topbar.querySelector('.mobile-brand-logo'), null);
@@ -208,6 +208,7 @@ function installScrollBackdropHarness(dom: JSDOM, initialColor: string) {
   };
 
   return {
+    surface,
     setBackdrop(color: string) {
       surface.style.backgroundColor = color;
       attachLogoRect();
@@ -219,6 +220,66 @@ function installScrollBackdropHarness(dom: JSDOM, initialColor: string) {
     getHitCalls: () => hitCalls,
   };
 }
+
+test('tabs over a light panel change ink even without a brand logo', async () => {
+  const { dom, topbar } = topbarDom('brand');
+  const doc = dom.window.document;
+  const harness = installScrollBackdropHarness(dom, '#fff');
+  topbar.style.setProperty('--view-tab-adaptive', '1');
+  const nav = doc.createElement('nav');
+  nav.className = 'view-toggle';
+  topbar.append(nav);
+  const offsets = [10, 100];
+  for (const left of offsets) {
+    const tab = doc.createElement('a');
+    tab.className = 'view-toggle-opt';
+    nav.append(tab);
+    const rect = dom.window.DOMRect.fromRect({ x: left, y: 0, width: 60, height: 40 });
+    tab.getBoundingClientRect = () => rect;
+  }
+  const tabs = Array.from(nav.children);
+  const rects = tabs.map(tab => tab.getBoundingClientRect());
+  nav.getClientRects = () => Object.assign(rects, { item: (index: number) => rects[index] ?? null });
+  const panel = doc.createElement('div');
+  doc.body.append(panel);
+  panel.style.backgroundColor = 'white';
+  doc.body.style.backgroundColor = 'black';
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    value: (x: number) => [nav, x >= 100 ? panel : doc.body],
+  });
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: {} }));
+  await settle();
+  harness.flushFrame();
+  const lightTabs = () => tabs.map(tab => tab.getAttribute('data-contrast-ink') === 'dark');
+  assert.deepEqual(lightTabs(), [false, true]);
+  panel.style.backgroundColor = '#777';
+  harness.setBackdrop('white');
+  assert.deepEqual(lightTabs(), [false, true]);
+  panel.style.backgroundColor = 'black';
+  harness.setBackdrop('white');
+  assert.deepEqual(lightTabs(), [false, false]);
+  stop();
+});
+
+test('changing the asset ground updates the stationary wordmark in either direction', async () => {
+  const { dom, topbar } = topbarDom('light');
+  const catalog = dom.window.document.createElement('main');
+  catalog.className = 'catalog';
+  topbar.replaceWith(catalog);
+  catalog.append(topbar);
+  const harness = installScrollBackdropHarness(dom, '#fff');
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: DEMO_URLS }));
+  await settle();
+  harness.attachLogoRect();
+  for (const flipped of [true, false]) {
+    harness.surface.style.backgroundColor = flipped ? '#141414' : '#fafafa';
+    catalog.toggleAttribute('data-ground-flipped', flipped);
+    await settle();
+    harness.flushFrame();
+    assert.equal(topbar.querySelector<HTMLElement>('.mobile-brand-logo')?.dataset.backdropLook, flipped ? 'dark' : 'light');
+  }
+  stop();
+});
 
 test('dual-asset brand crossfades between light and dark marks on scroll with hysteresis', async () => {
   const { dom, topbar } = topbarDom('light');

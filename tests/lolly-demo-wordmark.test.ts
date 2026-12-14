@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Lolly Demo's horizontal logo: the Lolly wordmark in one colour per ground. Andy's
- * brief (19 October 2026): Liquorice on light, Daylight reversed and Green Apple on
- * the brand ground. The three files are one drawing, and the logo slots in the design
+ * Lolly Demo's horizontal logo: the Lolly wordmark in one colour per ground, Liquorice
+ * on light and Daylight reversed. The Green Apple form for the brand ground was removed
+ * on 10 December 2026 (Andy): a fixed green does not follow the colourway, so the Brand
+ * theme shows the reverse form. The two files are one drawing, and the logo slots in the design
  * system point the horizontal forms at the wordmark while the vertical forms keep the
  * square swirl mark.
  */
@@ -21,7 +22,6 @@ const BRAND: Record<string, { $value: string }> = TOKENS.base.color.brand;
 const WORDMARKS = [
   { id: 'lolly/logo/horizontal', colour: 'liquorice' },
   { id: 'lolly/logo/horizontal-reverse', colour: 'daylight' },
-  { id: 'lolly/logo/horizontal-on-brand', colour: 'green-apple' },
 ] as const;
 
 function svgOf(id: string): string {
@@ -30,7 +30,7 @@ function svgOf(id: string): string {
   return readFileSync(resolve(PACK, url.replace('/catalog/assets/', '')), 'utf8');
 }
 
-test('the three wordmarks are one drawing, each filled with its Opal colour', () => {
+test('the two wordmarks are one drawing, each filled with its Opal colour', () => {
   const drawings = new Set<string>();
   for (const { id, colour } of WORDMARKS) {
     const svg = svgOf(id);
@@ -49,7 +49,7 @@ test('the horizontal logo slots hold the wordmark and the vertical slots keep th
   assert.equal(slot('horizontal-mono'), 'lolly/logo/horizontal');
   assert.equal(slot('horizontal-primary-reverse'), 'lolly/logo/horizontal-reverse');
   assert.equal(slot('horizontal-mono-reverse'), 'lolly/logo/horizontal-reverse');
-  assert.equal(slot('horizontal-on-brand'), 'lolly/logo/horizontal-on-brand', 'the Brand theme has a logo of its own');
+  assert.equal(TOKENS.base.asset.logo['horizontal-on-brand'], undefined, 'no fixed-colour logo for the Brand theme: it shows the reverse form');
   assert.equal(slot('vertical-primary'), 'lolly/logo/primary');
   assert.equal(slot('vertical-primary-reverse'), 'lolly/logo/reverse');
 });

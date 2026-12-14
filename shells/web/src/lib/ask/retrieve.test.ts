@@ -41,6 +41,15 @@ test('docs sections rank heading > title > body, best first, capped', async () =
   assert.equal(capped.length, 2);
 });
 
+test('question punctuation preserves technical terms', async () => {
+  indexBody = [{ p: 'a', t: 'Commands', h: 'tool.json', a: 'tool-json', x: '' }];
+  _resetDocsIndexCache();
+  for (const question of ['¿tool.json?', '“tool.json？”', '(tool.json)']) {
+    const hits = await retrieveDocsSections(tokenize(question), 1);
+    assert.equal(hits[0]?.rec.a, 'tool-json', question);
+  }
+});
+
 test('empty tokens retrieve nothing', async () => {
   indexBody = RECORDS;
   _resetDocsIndexCache();
@@ -108,7 +117,7 @@ test('blendHybrid: union of both sides, 0.5/0.5 blend, absence scores 0', async 
   const entries = [0, 1, 2, 3].map((i) => ({ rec: rec(`p${i}`) }));
   // Lexical found records 0 (score 10) and 1 (score 5); cosine found 1 and 2.
   const scored = [
-    { rec: entries[0]!.rec, score: 10, matched: 2, i: 0 },
+    { rec: entries[0]!.rec, score: 10, matched: 1, i: 0 },
     { rec: entries[1]!.rec, score: 5, matched: 1, i: 1 },
   ];
   const sem = new Map([[1, 0.9], [2, 0.8]]);
@@ -122,6 +131,18 @@ test('blendHybrid: union of both sides, 0.5/0.5 blend, absence scores 0', async 
   assert.ok(Math.abs(out[2]!.score - 0.45) < 1e-9);
   // The limit still caps the union.
   assert.equal(blendHybrid(scored, sem, entries, 2).length, 2);
+});
+
+test('hybrid keeps full term coverage ahead of a high-weight partial match at equal cosine', async () => {
+  const { blendHybrid } = await import('./retrieve.ts');
+  const entries = RECORDS.slice(0, 2).map(rec => ({ rec }));
+  const scored = [
+    { rec: entries[0]!.rec, score: 16, matched: 4, i: 0 },
+    { rec: entries[1]!.rec, score: 48, matched: 3, i: 1 },
+  ];
+  const hits = blendHybrid(scored, new Map([[0, 0.5], [1, 0.5]]), entries, 2);
+  assert.deepEqual(hits.map(hit => hit.rec.p), ['a', 'b']);
+  assert.ok(hits.every(hit => hit.score <= 1));
 });
 
 test('blendHybrid: lexical coverage breaks blended-score ties', async () => {

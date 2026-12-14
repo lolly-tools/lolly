@@ -79,7 +79,7 @@ const CSS = `
   min-width: calc(var(--chrome-h, 2.5rem) - 6px);
   height: calc(var(--chrome-h, 2.5rem) - 6px);
   padding: 0 6px;
-  border: 1px solid transparent;
+  border: 0 none transparent;
   border-radius: var(--ui-radius-pill);
   background: transparent;
   color: inherit;

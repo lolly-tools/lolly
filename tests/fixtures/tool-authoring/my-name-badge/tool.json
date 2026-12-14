@@ -1,0 +1,20 @@
+{
+  "id": "my-name-badge",
+  "name": "Name badge",
+  "description": "A badge for an event: a name, a role and the initials in a circle.",
+  "version": "1.0.0",
+  "engineVersion": "^1.0.0",
+  "status": "community",
+  "hooks": { "onInit": true, "onInput": true },
+  "render": { "width": 900, "height": 560, "formats": ["svg", "png", "pdf"] },
+  "examples": [
+    { "label": "Speaker", "values": { "name": "Ada Lovelace", "role": "Speaker", "accent": "#0f766e" } },
+    { "label": "One-word name", "values": { "name": "Prince", "role": "Guest", "showRole": false } }
+  ],
+  "inputs": [
+    { "id": "name", "type": "text", "label": "Name", "default": "Sam Carter" },
+    { "id": "role", "type": "text", "label": "Role", "default": "Attendee", "showIf": { "showRole": true } },
+    { "id": "showRole", "type": "boolean", "label": "Show the role", "default": true },
+    { "id": "accent", "type": "color", "label": "Accent", "default": "#2a1a5e" }
+  ]
+}

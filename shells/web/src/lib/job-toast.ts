@@ -39,6 +39,8 @@
  */
 import '../styles/parts/job-toast.css';
 import { closeButtonHtml } from './close-button.ts';
+import { fmtBytes } from './format.ts';
+import { icon } from './icons.ts';
 import { subscribe, jobsSnapshot, cancelJob, type Job, type JobStatus } from './jobs.ts';
 import { getFloatCluster } from './float-cluster.ts';
 import { t, tRaw } from '../i18n.ts';
@@ -70,6 +72,7 @@ const ESC = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, c => (
 export function mountJobToast(): void {
   if (root && typeof document !== 'undefined' && document.body.contains(root)) return;
   if (typeof document === 'undefined' || !document.body) return;
+  if (document.body.querySelector(':scope > .float-cluster > .job-toast')) return;
   root = document.createElement('div');
   root.className = 'job-toast';
   root.hidden = true;
@@ -256,7 +259,14 @@ function patchProgress(jobs: readonly Job[]): void {
 const cssId = (id: string): string => id.replace(/["\\]/g, '\\$&');
 
 function countText(j: Job): string {
-  if (!j.progress || j.progress.total <= 0) return '';
+  if (!j.progress) return '';
+  if (j.progress.unit === 'bytes') {
+    if (j.progress.total > 0) {
+      return tRaw('{done} of {total}', { done: fmtBytes(j.progress.done), total: fmtBytes(j.progress.total) });
+    }
+    return j.progress.done > 0 ? fmtBytes(j.progress.done) : '';
+  }
+  if (j.progress.total <= 0) return '';
   return tRaw('{done} of {total}', { done: j.progress.done, total: j.progress.total });
 }
 
@@ -330,7 +340,7 @@ function renderPanel(jobs: readonly Job[]): string {
   return `<div class="job-panel">
     <div class="job-panel-head">
       <span class="job-panel-title">${ESC(t('Background jobs'))}</span>
-      <button type="button" class="job-x" data-act="collapse" aria-label="${ESC(tRaw('Hide job details'))}" title="${ESC(tRaw('Hide job details'))}">\u2304</button>
+      <button type="button" class="job-x job-collapse" data-act="collapse" aria-label="${ESC(tRaw('Hide job details'))}" title="${ESC(tRaw('Hide job details'))}">${icon('chevronDown')}</button>
     </div>
     <ol class="job-list">${rows}</ol>
     <p class="job-panel-note">${ESC(t('Jobs stop if you reload or close this tab.'))}</p>

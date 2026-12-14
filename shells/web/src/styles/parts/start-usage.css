@@ -5,7 +5,10 @@
   .usage-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
   .usage-head h2 { margin: 0 0 10px; font-size: 1.5rem; font-weight: 550; letter-spacing: -.025em; }
   .usage-head p { max-width: 58ch; margin: 0; color: hsl(var(--muted-foreground)); line-height: 1.55; }
-  .usage-head .start-eyebrow { margin-bottom: 10px; }
+  /* A heading with its (i) button on one line; a line of text, where one stays, goes under both. */
+  .usage-title { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); min-width: 0; }
+  .usage-title > h2 { margin: 0; }
+  .usage-title > p { flex-basis: 100%; margin-top: 10px; }
   .usage-head > .btn { flex-shrink: 0; }
   .usage-room .btn svg { width: 16px; height: 16px; }
   .usage-rules { border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 48px; }

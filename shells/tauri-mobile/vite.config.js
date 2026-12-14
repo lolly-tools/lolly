@@ -1,3 +1,4 @@
+import { buildDetails } from '../../scripts/vite-build-details.ts';
 import { defineConfig } from 'vite';
 import { connectorDevPolicy } from '../../scripts/vite-connector-policy.mjs';
 import { resolve, dirname } from 'node:path';
@@ -91,6 +92,13 @@ export default defineConfig({
   root: webShell,
   publicDir: resolve(webShell, 'public'),
   plugins: [
+    buildDetails(repoRoot, 'Mobile'),
+    {
+      name: 'mobile-device-appearance',
+      transformIndexHtml() {
+        return [{ tag: 'meta', attrs: { name: 'lolly-device-appearance', content: 'system' }, injectTo: 'head-prepend' }];
+      },
+    },
     connectorDevPolicy(TAURI_CSP),
     // The app's Content Security Policy rides in as a <meta> tag: with a CSP in
     // tauri.conf.json, Tauri's codegen re-serialises every .html asset - the tool

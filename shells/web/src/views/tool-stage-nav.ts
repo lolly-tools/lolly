@@ -18,6 +18,8 @@
  * artboards cannot tell the difference. The content answer may also carry the page's
  * whole extent, which lets a hand zoom out far enough to see all of a large page.
  */
+import { watchStageControlInk } from '../lib/stage-control-ink.ts';
+import { createStageZoomPicker } from '../components/stage-zoom-picker.ts';
 import { mountZoomHud } from '../components/zoom-hud.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { stageBottomReserve, stageSideReserve, toolPaletteAtFoot, toolRailOnEdge } from '../lib/design-panel-layout.ts';
@@ -136,27 +138,13 @@ export interface StageNavOpts {
   /** The current selection's AABB; null when nothing is selected. */
   selectionRect?: () => StageRect | null;
   /**
-   * Build the floating zoom HUD? Default true, which is every caller but the Design
-   * editor: its top bar carries the same verbs (plan 179 M1), and two zoom controls on
-   * one stage is one too many. False builds no `.stage-nav` node at all - so nothing is
-   * appended to the stage, nothing docks to the edge, and `themeToggle`/`soundToggle`/
-   * `profileToggle` are NOT adopted (the caller re-homes them itself). Every gesture
-   * binding - pinch, wheel, space-pan, the 0/1/+/- keys - is untouched: the HUD was only
-   * ever a second way to reach them.
+   * Show the floating zoom controls. Design uses its top bar while the dock is closed.
+   * Canvas gestures and keyboard zoom work independently of the controls.
    */
   hud?: boolean;
   /**
-   * EDITOR LAYOUT (the Design editor). The app has one right sidebar - the dock column
-   * in lib/edge-dock.ts - and in this layout the zoom HUD belongs IN it: while a panel
-   * is docked there the HUD rides along as the column's compact bar (zoom,
-   * zoom out / Fit / zoom in, theme and sound), and while the sidebar holds nothing the
-   * HUD is hidden and the top bar owns zoom. Andy, 2026-09-02: "if the right sidebar is
-   * open the lolly zoom controls theme switcher menu element etc go there too".
-   *
-   * It implies the HUD is BUILT (it overrides `hud: false`), because the docked bar is
-   * the same widget; what it changes is where it lives and when it is visible. A drag
-   * out of the column by hand wins for the rest of the session - the pill then floats,
-   * as it does in every other layout.
+   * Put zoom and the profile menu in the right dock while a panel is open.
+   * Dragging the controls out of the dock leaves them floating for the session.
    */
   editorLayout?: boolean;
   /**
@@ -270,7 +258,7 @@ const isTyping = (): boolean => isTypingTarget();
 // One module so both pointer types share a single transform model and never drift.
 // The transform sits on the OUTER wrapper, layered on top of the fitCanvas scale;
 // `scale` is a multiplier where 1 == the fitted view ("Fit").
-export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvasEl: HTMLElement | null, nativeW: number, onFit: (() => void) | null | undefined, themeToggle?: HTMLElement, soundToggle?: HTMLElement, profileToggle?: HTMLElement, opts?: StageNavOpts): StageNav {
+export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvasEl: HTMLElement | null, nativeW: number, onFit: (() => void) | null | undefined, profileToggle?: HTMLElement, opts?: StageNavOpts): StageNav {
   const MAX_ABS = 16;             // zoom-IN ceiling: 16× native export pixels (≈1600% in the HUD)
   const MIN_ABS = 0.2;            // zoom-out floor: 20% of native export pixels
   const PINCH_DEADZONE = 0.02;    // ignore <2% finger-spread wobble so a pan ≠ zoom
@@ -428,6 +416,10 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   function apply(): void {
     if (suspensions) { pendingApply = true; return; }
     writeTransform();
+    scheduleZoomNotification();
+  }
+
+  function scheduleZoomNotification(): void {
     if (!zoomNotifyPending && !glideRaf) {
       // No animation frames (a test harness, a detached document): tell them now.
       if (typeof requestAnimationFrame !== 'function') { notifyZoom(); return; }
@@ -1202,13 +1194,11 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   };
   const onKeyUp = (e: KeyboardEvent) => { if (e.code === 'Space') { spaceDown = false; stageEl.classList.remove('is-grabbable'); } };
 
-  // Zoom HUD (−  [NN%]  +  Fit) - created for EVERY pointer type. On touch it's the
-  // primary way to snap to exact zoom levels and Fit (a pinch is imprecise); on
-  // desktop it complements the trackpad/keyboard. The desktop-only wheel, mouse-pan
-  // and keyboard wiring stays gated behind !isTouch further below.
+  // The HUD carries the account button as well as the desktop zoom controls.
+  // Phone layouts hide the zoom picker. The stage handles pinch and pan directly.
   //
   // `opts.hud === false` (the Design editor, whose top bar carries the same verbs) builds
-  // NOTHING here: no node on the stage, no adopted theme/sound/profile controls, no edge
+  // NOTHING here: no node on the stage, no adopted profile control, no edge
   // dock. Everything below this block is guarded on `hudEl`, and every gesture path is
   // outside it, so a HUD-less stage still pinches, wheels, space-pans and answers the keys.
   // Editor layout still BUILDS the HUD - it is the dock column's compact bar there -
@@ -1220,14 +1210,10 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   const followSidebar = editorLayout || !!opts?.autoDockHud;
   const hudEl = (opts?.hud === false && !editorLayout) ? null : document.createElement('div');
   if (hudEl) {
-    // The editor's pill is the dock column's compact bar, not a floating canvas pill: it
-    // takes the avatar on loan from the top bar, so the
-    // fold-anchor dressing (the enlarged avatar, ordered first) must not apply to it.
-    // The modifier is what editor.css keys those two exceptions on.
     hudEl.className = editorLayout ? 'stage-nav stage-nav--editor' : 'stage-nav';
     // The canvas-keyboard opt-out, the same statement the Design top bar, the right edge
     // dock and the navigator make. This pill sits OVER the canvas with eight focusable
-    // buttons (mark, fit, ±, theme, sound, avatar), and the canvas editor binds its
+    // zoom and profile buttons, and the canvas editor binds its
     // bare-key verbs on `window` - so Delete pressed on "Zoom in" deleted the selected
     // box and the arrows nudged it. Docked in the column the pill inherited the marker
     // from the column; floating (a dragged-out pill, a touch device, any window under
@@ -1238,21 +1224,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     // The rule ships in live-capture.ts's injected <style>, scoped to the take.
     hudEl.setAttribute('data-live-hide', '');
     stageEl.appendChild(hudEl);
-    // Dock the theme cycle + sound toggles and the profile avatar at the end of the
-    // HUD (a hairline separator sets them apart from the zoom controls), so every canvas
-    // tool carries theme/sound/profile without cluttering the sidebar. Profile sits last
-    // (right of the sound/mute toggle).
-    //
-    // In editor layout the HUD is hidden while it floats and docks whole into the
-    // right sidebar's compact bar. There is ONE avatar node in that layout and the top
-    // bar holds it while nothing is docked, so it arrives here by handover rather than
-    // at build time: the top bar moves it into `profileHome()` (this pill) when the
-    // column takes the zoom controls and takes it back when the column gives them up
-    // (design-topbar syncDock). That is what keeps exactly one avatar on screen - never
-    // a second one over the bar's Export button, and never none at all (Andy's
-    // screenshots, 2026-09-02 and 09-03).
-    const extras = [themeToggle, soundToggle, profileToggle]
-      .filter((el): el is HTMLElement => !!el);
+    // Design moves this avatar between the dock and the top bar.
     hud = mountZoomHud(hudEl, {
       ariaLabel: 'Zoom',
       // editor.css's mobile stacked-order rules key off the literal `data-nav`
@@ -1260,58 +1232,24 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       // every other caller gets the component's private, collision-proof default.
       navAttr: 'data-nav',
       classes: { btn: 'stage-nav-btn', pct: 'stage-nav-pct', fit: 'stage-nav-fit', sep: 'stage-nav-sep' },
-      // No percent readout (it doubled as a Fit/100% toggle, reading as a second Fit
-      // control); a single Fit button sits BETWEEN − and + as the reset, shown as an
-      // icon. True 100% still lives on the keyboard (`1`); double-tap still fits.
       noReadout: true,
-      fitPosition: 'middle',
-      onZoom: (dir) => { const c = stageCentre(); zoomAbout(dir > 0 ? 1.25 : 0.8, c.x, c.y, true); },
+      onZoom: stepZoom,
       onFit: fit,
-      outAriaLabel: 'Zoom out',
-      inAriaLabel: 'Zoom in',
-      fitAriaLabel: 'Fit to window',
-      fitTitle: 'Fit to window',
+      outAriaLabel: t('Zoom out'), outTitle: t('Zoom out'),
+      inAriaLabel: t('Zoom in'), inTitle: t('Zoom in'),
+      fitAriaLabel: t('Fit'), fitTitle: t('Fit'),
       fitContent: icon('resize'),
-      extras,
+      extras: profileToggle ? [profileToggle] : [],
     });
+    const picker = createStageZoomPicker({ fit, step: stepZoom, zoomTo });
+    hudEl.querySelector('[data-nav="in"]')!.before(picker.el);
+    zoomListeners.add(picker.update);
+    picker.update(absScale());
   }
 
-  // #3: fold the zoom/theme/sound controls behind the lolly swirl so a cluttered tool
-  // canvas becomes one unobtrusive anchor. Collapsed by default (persisted per device);
-  // a LONG-PRESS on the swirl toggles the fold, while a short TAP still opens the profile
-  // menu (kept behaving as it was). The swirl is enlarged + ordered first in editor.css.
-  // The fold hides everything but the swirl (`.stage-nav.is-collapsed > :not(.profile-link)`),
-  // so it needs the avatar to fold BEHIND. In editor layout the avatar is only on loan
-  // from the top bar (see profileHome) and is gone from this pill whenever the column
-  // gives the zoom controls up, so the anchor cannot be relied on and a fold would leave
-  // an empty pill in the dock column. Neither the start state nor the gesture is offered
-  // there - the block below is skipped, so the avatar keeps its plain click.
-  const COLLAPSE_KEY = 'lolly:stage-nav-collapsed';
-  const startCollapsed = (() => { try { return localStorage.getItem(COLLAPSE_KEY) !== '0'; } catch { return true; } })();
-  if (startCollapsed && !editorLayout) hudEl?.classList.add('is-collapsed');
-  const profileEl = hudEl?.querySelector<HTMLElement>('.stage-nav-profile') ?? null;
-  if (profileEl && hudEl && !editorLayout) {
-    // iOS fires a native long-press callout/context menu that would fight the hold-to-fold
-    // gesture (and pop text/image selection). Suppress it on the anchor only.
-    profileEl.style.touchAction = 'none';
-    profileEl.addEventListener('contextmenu', (e) => e.preventDefault());
-    let holdTimer: ReturnType<typeof setTimeout> | null = null;
-    let held = false;
-    const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
-    profileEl.addEventListener('pointerdown', () => {
-      held = false;
-      clearHold();
-      holdTimer = setTimeout(() => {
-        held = true;
-        const collapsed = hudEl.classList.toggle('is-collapsed');
-        try { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); } catch { /* best-effort */ }
-      }, 450);
-    });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave'] as const) profileEl.addEventListener(ev, clearHold);
-    // A hold ends in a click; swallow it so the profile menu / #/profile nav doesn't fire too.
-    profileEl.addEventListener('click', (e) => {
-      if (held) { e.preventDefault(); e.stopImmediatePropagation(); held = false; }
-    }, true);
+  function stepZoom(dir: -1 | 1): void {
+    const c = stageCentre();
+    zoomAbout(dir > 0 ? 1.25 : 0.8, c.x, c.y, true);
   }
 
   // ── Drag the HUD (by its grip) to reposition it over the canvas, or onto the
@@ -1590,9 +1528,13 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   syncHud();
 
   // A layout change under a held burst releases it, so the next event measures afresh.
-  const onLayoutChange = (): void => releaseBurstGeometry();
+  const onLayoutChange = (): void => {
+    releaseBurstGeometry();
+    if (hud && !destroyed) scheduleZoomNotification();
+  };
   window.addEventListener('resize', onLayoutChange);
   canvasEl?.addEventListener('canvas-resize', onLayoutChange);
+  const stopControlInk = watchStageControlInk(stageEl, canvasEl);
   const stageRo = typeof ResizeObserver === 'function' ? new ResizeObserver(onLayoutChange) : null;
   stageRo?.observe(stageEl);
 
@@ -1606,6 +1548,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     window.removeEventListener('resize', onLayoutChange);
     canvasEl?.removeEventListener('canvas-resize', onLayoutChange);
     stageRo?.disconnect();
+    stopControlInk();
     releaseBurstGeometry();
     if (zoomNotifyRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(zoomNotifyRaf);
     zoomNotifyPending = false;

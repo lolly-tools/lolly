@@ -404,6 +404,28 @@ test('measures top-right Liquid Glass action cluster, checks occlusion independe
     const overlapped = computeNativeViewTabsState(document, window);
     assert.equal(overlapped?.state.actions?.length, 0);
     assert.equal(overlapped?.state.visible, true, 'non-overlapped centered tab capsule stays visible');
+
+    // On iOS a covered button keeps its place, hidden, so the tab bar does not resize.
+    document.documentElement.dataset.nativeViewTabs = 'ios';
+    const iosOverlapped = computeNativeViewTabsState(document, window);
+    const hiddenKeys = iosOverlapped?.state.actions?.filter((a) => a.hidden).map((a) => a.key);
+    assert.ok(hiddenKeys && hiddenKeys.length > 0, 'covered buttons are listed as hidden');
+    assert.equal(iosOverlapped?.coveredActions.length, 0, 'a hidden button is not covered by a native capsule');
+
+    // An open sheet (the asset details dialog) hides every native button, so none is drawn over its close button.
+    filterPop.hidden = true;
+    const sheet = document.createElement('dialog');
+    sheet.className = 'cat-details';
+    sheet.setAttribute('open', '');
+    document.body.appendChild(sheet);
+    try {
+      const underSheet = computeNativeViewTabsState(document, window);
+      assert.ok((underSheet?.state.actions?.length ?? 0) > 0, 'the buttons keep their places');
+      assert.ok(underSheet?.state.actions?.every((a) => a.hidden === true), 'every button under an open sheet is hidden');
+      assert.equal(underSheet?.state.visible, false, 'the tab bar leaves too');
+    } finally {
+      sheet.remove();
+    }
   } finally {
     cluster.remove();
     delete document.documentElement.dataset.nativeViewTabs;

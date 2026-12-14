@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { restoreAssetRecord, storedAssetSize } from './user-asset-storage.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { designMaterialOf } from '../../../../engine/src/design-system.ts';
@@ -168,7 +169,7 @@ export async function assetCredential(db: AssetsDb, id: string, resolve: (id: st
   // the browser's own "cannot load" console error before the error handler.
   if (isZzfxmRef(dependency.id)) return null;
   if (dependency.id.startsWith('user/')) {
-    const rec = dependency.pin ? await (await import('./asset-history.ts')).readUserAssetVersion(db, dependency.id, dependency.pin.version) : await db.get('user-assets', dependency.id);
+    const rec = dependency.pin ? await (await import('./asset-history.ts')).readUserAssetVersion(db, dependency.id, dependency.pin.version) : restoreAssetRecord(await db.get('user-assets', dependency.id));
     if (!rec?.credential || !rec.credentialFormat) return null;
     return { store: rec.credential, format: rec.credentialFormat };
   }
@@ -189,12 +190,12 @@ export async function assetCredential(db: AssetsDb, id: string, resolve: (id: st
 }
 
 export async function designMaterialSizes(db: AssetsDb): Promise<Record<string, number>> {
-  const all = await db.getAll('user-assets');
+  const all = (await db.getAll('user-assets'));
   const out: Record<string, number> = {};
   for (const r of all) {
     const material = designMaterialOf(String(r?.id ?? ''));
     if (!material) continue;
-    out[material.systemId] = (out[material.systemId] ?? 0) + (r?.blob?.size ?? 0);
+    out[material.systemId] = (out[material.systemId] ?? 0) + storedAssetSize(r);
   }
   return out;
 }
@@ -214,7 +215,7 @@ export async function listTrashedUserAssets(db: AssetsDb): Promise<TrashedUserAs
     .map(r => ({
       id: r.id, type: r.type, name: String(r.meta?.name ?? r.id.split('/').pop() ?? r.id),
       ...(typeof r.meta?.family === 'string' ? { family: r.meta.family } : {}),
-      trashedAt: r.trashedAt!, bytes: r.blob?.size ?? 0,
+      trashedAt: r.trashedAt!, bytes: storedAssetSize(r),
     }));
 }
 
@@ -251,7 +252,7 @@ export async function updateUserAssetMeta(db: AssetsDb, id: string, meta: Record
 
 /** Replace bytes only after pin preservation; keep history and cached views coherent. */
 export async function replaceUserAssetBytes(db: AssetsDb, id: string, patch: { blob: Blob; credential?: Uint8Array; credentialFormat?: string; meta?: Record<string, unknown> }, replaceOpts: { keepModifiedAt?: boolean }, fraction: number, actions: { clearMemo(id: string): void; evictPrefix(prefix: string): void }): Promise<void> {
-  const rec = await db.get('user-assets', id);
+  const rec = restoreAssetRecord(await db.get('user-assets', id));
   if (!rec) return;
   await checkQuotaRoom(patch.blob.size, fraction); // the old bytes remain in version history
   const previousVersion = rec.version;

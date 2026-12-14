@@ -78,8 +78,7 @@ export interface ModalOptions<T> {
   onEscape?: (el: HTMLDialogElement) => void;
   /** Open as a modal (`showModal()`, the default) or, when false, as a non-modal
    *  dialog in the page (`show()`): no backdrop, nothing made inert, and Escape
-   *  still closes the dialog. The two-pane layout opens an inspector this way beside the
-   *  list it inspects. */
+   *  still closes the dialog. */
   modal?: boolean;
   /** Play the CSS entrance transition on open. Default true. False suppresses
    *  @starting-style entrance (for example when paging between assets in place). */
@@ -245,8 +244,7 @@ export function mountModal<T = void>(content: string, opts: ModalOptions<T>): Mo
       try {
         exitAnim = dlg.animate(
           [
-            { opacity: 1, transform: 'none' },
-            { opacity: 0, transform: 'translateY(4px) scale(.985)' },
+            { opacity: 0, translate: '0 4px', scale: '.985' },
           ],
           { duration: MODAL_EXIT_MS, easing: MODAL_EXIT_EASE, fill: 'forwards' },
         );

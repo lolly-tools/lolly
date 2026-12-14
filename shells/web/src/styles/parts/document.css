@@ -230,7 +230,7 @@
 
 /* Table controls - a second ribbon row, shown only when the caret is in a table. */
 .doc-tablebar-dock { top: 56px; }
-@media (max-width: 1000px) {
+@media (max-width: 1280px) {
   .doc-ribbon-dock { top: calc(var(--chrome-top) + var(--chrome-h)); }
 }
 /* Cell-fill swatch reads as a filled square (not the text-colour "A"). */

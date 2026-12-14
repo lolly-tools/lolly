@@ -102,7 +102,13 @@ test('a file\'s words: shown first, editable, and stored as the person left them
     assert.equal(record.roles[2].description, 'The selvedge');
     assert.deepEqual(record.bindings.map((b: Rec) => [b.roleId, b.consumer.slot]).sort(), [['main', 'primary'], ['paper', 'surface'], ['tertiary', 'secondary']]);
     // The Colours room reads the same record.
-    await page.locator('[data-be-roles-fold] [data-crt-name]').first().waitFor();
+    // The wing may be shut under the palette, so the test opens the wing and waits for the file's first word.
+    await page.waitForFunction(() => {
+      const fold = document.querySelector<HTMLDetailsElement>('[data-be-roles-fold]');
+      if (!fold) return false;
+      if (!fold.open) fold.querySelector('summary')?.click();
+      return document.querySelector<HTMLInputElement>('[data-crt-name]')?.value === 'Ground';
+    });
     assert.deepEqual(await page.locator('[data-crt-name]').evaluateAll(els => els.map(el => (el as HTMLInputElement).value)), ['Ground', 'Accent', 'Supporting', 'Tertiary', 'Paper', 'Ink']);
     assert.deepEqual(errors, []);
     await context.close();

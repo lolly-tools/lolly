@@ -73,7 +73,7 @@
      landscape) - the max-width:640px override below only covered phones.
      Desktop --safe-top is 0, so this computes byte-identically there. */
   --chrome-top: calc(0.5rem + var(--safe-top));    /* distance from the top of the viewport */
-  --chrome-inset: 2rem;    /* distance from the left/right edge */
+  --chrome-inset: 0rem;    /* distance from the left/right edge */
   /* The same distance, measured from a side the system has claimed. Some devices
      hold a vertical bar on one side edge for the whole session (the iPhone Duo's
      clock and status column; a notch in landscape), reported as a left or right
@@ -81,6 +81,10 @@
      with the page gutter as the floor. With no inset each is --chrome-inset. */
   --chrome-inset-left: max(var(--chrome-inset), calc(var(--safe-left) + 0.5rem));
   --chrome-inset-right: max(var(--chrome-inset), calc(var(--safe-right) + 0.5rem));
+  /* Where a browse card's title starts: the view's side padding plus the card
+     caption's. The browse wordmark starts on the same line (parts/topbar.css). */
+  --browse-view-pad-inline: 20px;
+  --tile-cap-pad-inline: 12px;
 
   /* How much TALLER the top row is than at rest - 0 unless largeText is on.
      The row floats over the page, so several views hold content clear of it with
@@ -251,6 +255,7 @@
   /* Shared entrance cadence across gallery tiles, section reveals and platform views. */
   --enter-dur: 0.32s;
   --enter-ease: cubic-bezier(.22, .61, .36, 1);
+  --ui-motion-card-hover: .16s cubic-bezier(.165, .4, .5, 1);
 }
 /* Dark needs more of the colour for the SAME apparent hint. A 28% wash over a
    near-white rail lands as a pastel; over a near-black one it lands as a dark
@@ -331,6 +336,8 @@
   --bevel: inset 0 1px hsl(0 0% 100% / .1);
   --bevel-inset: inset 0 0px 2px hsl(var(--foreground) / .25), inset -.5px 2px 5px #0001, 0 .25px var(--ui-color-surface-raised);
   --bevel-input-well: inset 3px 3px 12px -4px var(--ui-color-surface-canvas);
+  --bevel-card-well: inset 0 0 1em color-mix(in oklab, hsl(var(--border)), transparent);
+  --bevel-warn-well: inset 0 0 1px .5px hsl(38 92% 45% / 0.5), inset 0 .5em 1.3em -.25em hsl(38 92% 45% / 0.25);
   /* focus rings */
   --ring-focus: 0 0 0 3px hsl(var(--ring) / .15);
   --ring-focus-strong: 0 0 0 2px hsl(var(--primary) / .35);
@@ -442,6 +449,8 @@
   --ui-effect-selection-ring: 0 0 0 2px var(--ui-color-selection-border);
   --ui-effect-selection-ring-hover: 0 0 0 2px color-mix(in oklab, var(--ui-color-selection-border) 40%, transparent);
   --ui-effect-input-well: var(--bevel-input-well);
+  --ui-effect-card-well: var(--bevel-card-well);
+  --ui-effect-warn-well: var(--bevel-warn-well);
   --ui-type-display: calc(64px * var(--a11y-fs));
   --ui-type-heading: calc(28px * var(--a11y-fs));
   --ui-type-lead: calc(18px * var(--a11y-fs));
@@ -918,6 +927,7 @@ html[data-ui-depth="flat"] {
   --ui-liquid-glass-panel-blur: none;
   --ui-liquid-glass-icon-blur: none;
   --ui-effect-liquid-glass: var(--edge);
+  --ui-effect-liquid-glass-bar: var(--edge);
   --ui-effect-liquid-glass-panel: var(--edge);
   --ui-effect-liquid-glass-lens: var(--edge);
   --ui-effect-liquid-glass-icon: var(--edge);
@@ -933,12 +943,13 @@ html[data-ui-depth="flat"] {
   --ui-liquid-glass-panel-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.86) 0%, hsl(var(--card) / 0.80) 100%);
   --ui-liquid-glass-lens: linear-gradient(180deg, hsl(0 0% 100% / 0.94) 0%, hsl(0 0% 100% / 0.80) 100%);
   --ui-liquid-glass-icon-bg: linear-gradient(155deg, hsl(0 0% 100% / 0.84) 0%, hsl(var(--primary) / 0.09) 100%);
-  --ui-liquid-glass-blur: blur(20px) saturate(1.85);
+  --ui-liquid-glass-blur: blur(18px) saturate(1.8);
   --ui-liquid-glass-panel-blur: blur(26px) saturate(1.75);
   --ui-liquid-glass-icon-blur: blur(14px) saturate(1.65);
-  --ui-effect-liquid-glass: inset 0 1px 0.5px hsl(0 0% 100% / 0.80), inset 0 -1px 1px hsl(var(--foreground) / 0.06), 0 0 0 0.5px hsl(var(--foreground) / 0.09), 0 8px 24px -4px hsl(0 0% 0% / 0.12);
+  --ui-effect-liquid-glass: inset 0 .75px 0.5px hsl(0 0% 100% / 0.16), inset 0 -1px 1px hsl(0 0% 0% / 0.1), 0 0 0 0.5px hsl(0 0% 100% / 0.04), 0 10px 28px -4px hsl(0 0% 0% / 0.15);
+  --ui-effect-liquid-glass-bar: inset 0 .75px 0.5px hsl(0 0% 100% / 0.16), inset 0 -1px 1px hsl(0 0% 0% / 0.26), 0 0 .75px 0.5px hsl(0 0% 100% / 0.05), 0 8px 16px -4px hsl(0 0% 0% / 0.1);
   --ui-effect-liquid-glass-panel: inset 0 1px 0.5px hsl(0 0% 100% / 0.88), inset 0 -1px 1px hsl(var(--foreground) / 0.05), 0 0 0 0.5px hsl(var(--foreground) / 0.10), 0 14px 36px -6px hsl(0 0% 0% / 0.16);
-  --ui-effect-liquid-glass-lens: inset 0 1px 0.5px hsl(0 0% 100% / 0.95), 0 0 0 0.5px hsl(var(--foreground) / 0.07), 0 2px 8px hsl(0 0% 0% / 0.09);
+  --ui-effect-liquid-glass-lens: inset 0 .75px 0.5px hsl(0 0% 100% / 0.35), 0 0 0 0.5px hsl(var(--foreground) / 0.07), 0 2px 8px hsl(0 0% 0% / 0.09);
   --ui-effect-liquid-glass-icon: inset 0 1px 0.5px hsl(0 0% 100% / 0.84), inset 0 -1px 1px hsl(var(--foreground) / 0.05), 0 0 0 0.5px hsl(var(--foreground) / 0.08), 0 3px 10px -2px hsl(0 0% 0% / 0.08);
 }
 
@@ -948,10 +959,11 @@ html[data-ui-depth="flat"] {
   --ui-liquid-glass-panel-bg: linear-gradient(180deg, hsl(var(--card) / 0.84) 0%, hsl(var(--background) / 0.80) 100%);
   --ui-liquid-glass-lens: linear-gradient(180deg, hsl(0 0% 100% / 0.22) 0%, hsl(0 0% 100% / 0.11) 100%);
   --ui-liquid-glass-icon-bg: linear-gradient(155deg, hsl(0 0% 100% / 0.15) 0%, hsl(var(--primary) / 0.14) 100%);
-  --ui-effect-liquid-glass: inset 0 1px 0.5px hsl(0 0% 100% / 0.26), inset 0 -1px 1px hsl(0 0% 0% / 0.36), 0 0 0 0.5px hsl(0 0% 100% / 0.12), 0 10px 28px -4px hsl(0 0% 0% / 0.44);
+  --ui-effect-liquid-glass: inset 0 .75px 0.5px hsl(0 0% 100% / 0.16), inset 0 -1px 1px hsl(0 0% 0% / 0.26), 0 0 .75px 0.5px hsl(0 0% 100% / 0.05), 0 10px 28px -4px hsl(0 0% 0% / 0.44);
+  --ui-effect-liquid-glass-bar: inset 0 .75px 0.5px hsl(0 0% 100% / 0.16), inset 0 -1px 1px hsl(0 0% 0% / 0.26), 0 0 .75px 0.5px hsl(0 0% 100% / 0.05), 0 8px 16px -4px hsl(0 0% 0% / 0.1);
   --ui-effect-liquid-glass-panel: inset 0 1px 0.5px hsl(0 0% 100% / 0.22), inset 0 -1px 1px hsl(0 0% 0% / 0.40), 0 0 0 0.5px hsl(0 0% 100% / 0.12), 0 16px 40px -6px hsl(0 0% 0% / 0.52);
-  --ui-effect-liquid-glass-lens: inset 0 1px 0.5px hsl(0 0% 100% / 0.34), 0 0 0 0.5px hsl(0 0% 100% / 0.14), 0 3px 10px hsl(0 0% 0% / 0.36);
-  --ui-effect-liquid-glass-icon: inset 0 1px 0.5px hsl(0 0% 100% / 0.24), inset 0 -1px 1px hsl(0 0% 0% / 0.32), 0 0 0 0.5px hsl(0 0% 100% / 0.10), 0 4px 12px -2px hsl(0 0% 0% / 0.32);
+  --ui-effect-liquid-glass-lens: inset 0 1px 0.5px hsl(0 0% 100% / 0.14), 0 0 0 0.5px hsl(0 0% 100% / 0.14), 0 3px 10px hsl(0 0% 0% / 0.36);
+  --ui-effect-liquid-glass-icon: inset 0 1px 0.5px hsl(0 0% 100% / 0.18), inset 0 -1px 1px hsl(0 0% 0% / 0.32), 0 0 0 0.5px hsl(0 0% 100% / 0.10), 0 4px 12px -2px hsl(0 0% 0% / 0.32);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -967,6 +979,7 @@ html[data-ui-depth="flat"] {
     --ui-liquid-glass-panel-blur: none;
     --ui-liquid-glass-icon-blur: none;
     --ui-effect-liquid-glass: var(--edge);
+    --ui-effect-liquid-glass-bar: var(--edge);
     --ui-effect-liquid-glass-panel: var(--edge);
     --ui-effect-liquid-glass-lens: var(--edge);
     --ui-effect-liquid-glass-icon: var(--edge);
@@ -982,6 +995,7 @@ html[data-a11y-contrast="high"] {
   --ui-liquid-glass-panel-blur: none;
   --ui-liquid-glass-icon-blur: none;
   --ui-effect-liquid-glass: var(--edge);
+  --ui-effect-liquid-glass-bar: var(--edge);
   --ui-effect-liquid-glass-panel: var(--edge);
   --ui-effect-liquid-glass-lens: var(--edge-strong);
   --ui-effect-liquid-glass-icon: var(--edge);

@@ -1,26 +1,8 @@
 # Install Lolly Work
 
-This guide takes you from a source checkout to a Lolly Work instance running on
-one server, with real sign-in, a database and secrets that survive a restart.
+Run Lolly Work on one server with sign-in, PostgreSQL and persistent secrets. Start with the [local demo](#1-try-it-on-your-computer), or go straight to [Compose](#5-container-compose), [systemd](#6-bare-metal-systemd) or [YunoHost](#7-yunohost).
 
-Three other paths have their own pages.
-[Install on Kubernetes](platform-deployment.md) covers Helm, K3s, RKE2 and Rancher.
-The [Lolly appliance](aws-compatible.md#lolly-appliance-preview), a preview disk image,
-boots into Lolly Work on K3s. The [ready-made package](ready-made-package.md) is a
-finished Compose directory with HTTPS and password sign-in. Not sure which fits?
-[Run Lolly Work](self-host.md) has a one-question chooser.
-
-**What you'll do**, in four steps:
-
-::: steps
-- <!--i:eti-flask--> **[Try the demo](#1-try-it-on-your-computer)** The local demo, in memory, on your own computer.
-- <!--i:eti-sliders--> **[Make it real](#2-your-first-real-instance)** Sections 2 to 4: your configuration, PostgreSQL and secrets.
-- <!--i:eti-box--> **[Run it on a server](#5-container-compose)** One of Compose, systemd or YunoHost, in sections 5 to 7.
-- <!--i:eti-keyboard--> **[Then connect](#8-the-cli)** The `lw` command line and your first asset source.
-:::
-
-Commands with registry, hostname or file placeholders need your own values before
-you run them.
+For a ready-made package, appliance or Kubernetes installation, see [Run Lolly Work](self-host.md).
 
 <!--i:eti-checklist-->
 ## Before you start
@@ -132,8 +114,7 @@ history behind the console charts. At startup it prints one passwordless sign-in
 link per person. Open a printed link:
 
 - **Admin console** at `/admin`: use the admin person's link.
-- **This documentation** at `/admin#/docs`.
-- **The Lolly web app** at `/`, only when a built copy is present (next step).
+- **The Lolly web app** at `/` and **the signed documentation** at `/info/`, once a built copy of Lolly is present (next step; always online at `https://lolly.tools/info`).
 
 The web app, with its sign-in gate, locked tool inputs and locked profile, comes
 from the open-source Lolly repository, which Lolly Work never builds. To add the web app, clone

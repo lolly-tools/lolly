@@ -14,6 +14,7 @@ export interface IdmlNode {
   kind: 'box' | 'text' | 'image';
   image?: AssetRef;
   _imagePath?: string;
+  layerName?: string;
   x: number; y: number; w: number; h: number; rot: number;
   group: string;
   fill?: string;
@@ -59,6 +60,25 @@ export interface IdmlOptions { warn?: (msg: string) => void; stats?: IdmlStats; 
 
 const IDENTITY: M = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const ITEM_TAGS = new Set(['Rectangle', 'Oval', 'Polygon', 'GraphicLine', 'TextFrame', 'Group']);
+
+function linkedImageName(uri: string): string {
+  const leaf = uri.split(/[?#]/, 1)[0]!.split(/[/\\]/).pop() || '';
+  try { return decodeURIComponent(leaf).split(/[/\\]/).pop() || leaf; }
+  catch { return leaf; }
+}
+
+/** InDesign may keep the author's absolute file URI when the photo travels under Links/. */
+function packagedLink(uri: string): string | undefined {
+  if (/^[a-z][a-z\d+.-]*:/i.test(uri) && !/^file:/i.test(uri)) return;
+  const at = uri.lastIndexOf('/Links/');
+  const relative = at >= 0 ? uri.slice(at + 1) : uri;
+  if (!relative.startsWith('Links/')) return;
+  try {
+    const parts = relative.split('/').map(part => decodeURIComponent(part));
+    if (parts.some(part => !part || part === '.' || part === '..' || /[/\\\0]/.test(part))) return;
+    return parts.join('/');
+  } catch { return; }
+}
 
 /**
  * Parse an unzipped IDML package into a Design boxes array.
@@ -124,15 +144,18 @@ export async function readIdmlSpreads(files: Record<string, Uint8Array>, parse: 
     totalItems += ctx.nodes.length; if (totalItems > 100000) throw new Error('IDML document exceeds the total item limit.');
     for (const node of ctx.nodes) if (node._imagePath) {
       const path = node._imagePath.replace(/^file:\/\//i, '').replace(/^\.\//, '');
-      const bytes = Object.hasOwn(linkedFiles, node._imagePath) ? linkedFiles[node._imagePath] : Object.hasOwn(files, path) ? files[path] : undefined;
+      const packaged = packagedLink(node._imagePath);
+      const bytes = Object.hasOwn(linkedFiles, node._imagePath) ? linkedFiles[node._imagePath]
+        : Object.hasOwn(files, path) ? files[path]
+        : packaged && Object.hasOwn(files, packaged) ? files[packaged] : undefined;
       if (bytes && bytes.length > 64 * 1024 * 1024) throw new Error('IDML linked image exceeds 64 MB.');
       if (bytes && storeImage) {
         const name = path.split('/').pop() || 'image.png';
         if (!images.has(path)) images.set(path, await storeImage(path, bytes));
         const ref = images.get(path);
-        if (ref && (ref.type === 'raster' || ref.type === 'vector')) { node.kind = 'image'; node.image = ref; }
+        if (ref && (ref.type === 'raster' || ref.type === 'vector')) node.image = ref;
         else warn(`Image ${name} could not be imported.`);
-      } else warn(`Missing linked image: ${node._imagePath}. Supply its bytes to replace the placeholder.`);
+      } else warn(`Missing linked image: ${node.layerName || 'Image'}. In Design, select the image layer and choose Set image to add the original.`);
     }
     const pages = pageRects.filter((p): p is Rect => p !== null);
     let size: { width: number; height: number };
@@ -206,14 +229,16 @@ function walkItem(el: Element, parentMatrix: M, group: string, ctx: Ctx): void {
     return;
   }
 
-  // A frame that only exists to hold a (linked) image → placeholder box; IDML links
-  // images externally, so the raster itself isn't in the package.
+  // Keep an external picture's frame editable even when the original is missing.
   if (hasPlacedContent(el)) {
     const link = Array.from(el.getElementsByTagName('Link'))[0];
-    const node: IdmlNode = { kind: 'box', ...base, fill: '', _imagePath: link?.getAttribute('LinkResourceURI') || '' };
+    const uri = link?.getAttribute('LinkResourceURI');
+    const node: IdmlNode = uri
+      ? { kind: 'image', ...base, fill: '', _imagePath: uri, layerName: linkedImageName(uri) }
+      : { kind: 'box', ...base, fill: '' };
     push(node);
     if (!node.fill) node.fill = '#eef1f0';
-    if (!link) ctx.warn('A placed graphic has no readable link and remains a placeholder.');
+    if (!uri) ctx.warn('A placed graphic has no readable link and remains a placeholder.');
     return;
   }
 

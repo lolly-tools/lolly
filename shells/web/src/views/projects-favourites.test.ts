@@ -71,7 +71,7 @@ test('the favourites strip mounts at the root only, from the starred refs', () =
     const preview = mount.querySelector('img');
     for (const view of ['preview', 'card', 'list', 'preview'] as const) {
       applyProjectsLayout(root, view);
-      assert.equal(mount.hidden, view !== 'preview', `${view}: only Grid displays the favourites strip`);
+      assert.equal(mount.hidden, false, `${view} keeps the favourites strip visible`);
       assert.equal(root.querySelector('[data-fav-strip]'), mount, 'the same strip returns after a layout switch');
       assert.equal(mount.querySelector('img'), preview, 'the starred preview stays mounted');
     }

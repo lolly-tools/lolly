@@ -86,12 +86,12 @@ test('progress is the byte counts, noted with the part being downloaded', () => 
   const run = beginOfflineRun('Downloading for offline')!;
   run.report({ label: 'Catalogue', loaded: 1024, total: 4096, unit: 'bytes' });
   const job = jobOf('Downloading for offline')!;
-  assert.deepEqual(job.progress, { done: 1024, total: 4096, note: 'Catalogue' });
+  assert.deepEqual(job.progress, { done: 1024, total: 4096, note: 'Catalogue', unit: 'bytes' });
 
   // A phase with no known end reports an indeterminate total (the toast's rule
   // is total <= 0), never a fabricated one.
   run.report({ label: 'Speech voices', loaded: 99, total: null, unit: 'bytes' });
-  assert.deepEqual(job.progress, { done: 99, total: 0, note: 'Speech voices' });
+  assert.deepEqual(job.progress, { done: 99, total: 0, note: 'Speech voices', unit: 'bytes' });
   run.end();
 });
 
@@ -243,7 +243,7 @@ test('the tools sweep reports item counts, and stops cooperatively on cancel', (
   reset();
   const run = beginOfflineRun('Downloading tools')!;
   run.report({ label: 'Tools', loaded: 3, total: 28, unit: 'items' });
-  assert.deepEqual(jobOf('Downloading tools')!.progress, { done: 3, total: 28, note: 'Tools' });
+  assert.deepEqual(jobOf('Downloading tools')!.progress, { done: 3, total: 28, note: 'Tools', unit: 'items' });
   cancelOfflineRun();
   assert.equal(run.cancelled, true);
   run.end();

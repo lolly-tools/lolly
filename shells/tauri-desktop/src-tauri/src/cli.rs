@@ -140,6 +140,7 @@ fn is_sidecar_verb(value: &str) -> bool {
             | "compose"
             | "app"
             | "bom"
+            | "tool"
     )
 }
 
@@ -629,7 +630,7 @@ mod tests {
             "install-browser", "completion", "help", "version", "models", "speak", "transcribe",
             "mix", "upscale", "matte", "ocr", "detect-ai", "reword", "depth", "icons", "pack",
             "tui", "files", "prepare", "rebrand", "read", "check", "compose", "projects", "reports",
-            "app", "bom",
+            "app", "bom", "tool",
         ];
         for verb in reserved {
             if answered_here.contains(&verb) {

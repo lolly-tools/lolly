@@ -4,6 +4,7 @@
 // Run: node docs/build.ts            build the /info pages once
 //      node docs/build.ts --watch    rebuild on every change under docs/ (used by dev:web)
 // Output: shells/web/public/info/
+import { DOCS_FOOTER_MARKER } from '../shells/web/src/lib/ask/chunks.ts';
 import { movedSectionLinks } from './section-moves.ts';
 import { readRegistry } from './navigation.ts';
 import { expandVersionTokens, readVersionFacts } from './version-tokens.ts';
@@ -267,7 +268,7 @@ const stubs: Stub[] = [
 const pages: Page[] = [
   { slug: 'index', title: 'Lolly: information and documentation', src: 'site.md', canonicalPath: 'index', contentLicense: 'CC-BY-SA-4.0', isLanding: true },
   { slug: 'quickstart', title: 'Start', src: 'quickstart.md', pathway: 'quickstart', canonicalPath: 'start/quickstart', contentLicense: 'CC-BY-SA-4.0', headingId: 'quickstart', isHub: true },
-  { slug: 'what-is-lolly', title: 'What is Lolly?', src: 'what-is-lolly.md', pathway: 'quickstart', canonicalPath: 'start/what-is-lolly', contentLicense: 'CC-BY-SA-4.0', description: 'Make graphics, documents and video with Lolly, an open-source creative platform for content sovereignty, with local tools and optional organisation services.' },
+  { slug: 'what-is-lolly', title: 'What is Lolly?', src: 'what-is-lolly.md', pathway: 'quickstart', canonicalPath: 'start/what-is-lolly', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly saves time, attention and tokens. Keep what works as a tool and make the next graphic, document or video on your device, with or without AI.' },
   { slug: 'content-sovereignty', title: 'What is content sovereignty?', src: 'content-sovereignty.md', pathway: 'quickstart', canonicalPath: 'start/content-sovereignty', contentLicense: 'CC-BY-SA-4.0', description: 'Control how content is created, governed, stored and moved: local production, portable work and connected systems, with the limits of each control.' },
   { slug: 'suse-brandfolder', title: 'How SUSE connected Brandfolder to Lolly', src: 'suse-brandfolder.md', pathway: 'quickstart', canonicalPath: 'start/suse-brandfolder', contentLicense: 'CC-BY-SA-4.0', description: 'How Brandfolder integration at SUSE supported adoption and administrator change management before a planned migration, with the evidence scope recorded.' },
   { slug: 'how-lolly-works', title: 'How Lolly works', src: 'how-lolly-works.md', pathway: 'quickstart', canonicalPath: 'start/how-lolly-works', contentLicense: 'CC-BY-SA-4.0', description: 'Who sets a tool up, the four routes from a tool to a finished file and what runs on your device or on your organisation\'s server.' },
@@ -363,6 +364,7 @@ const pages: Page[] = [
   { slug: 'determinism', title: 'Determinism', src: 'determinism.md', pathway: 'builders', canonicalPath: 'build/determinism', contentLicense: 'CC-BY-SA-4.0', description: 'Same inputs, same file: one render path behind every shell, what is byte-reproducible and what is not, and the receipts for both.' },
   { slug: 'reproducibility', title: 'Reproducibility', src: 'reproducibility.md', pathway: 'builders', canonicalPath: 'build/reproducibility', contentLicense: 'CC-BY-SA-4.0', description: 'The URL is the artifact: every input travels as parameters, so a link re-renders next year, and the limits of what a bare link can carry.' },
   { slug: 'authoring-tools', title: 'Build a tool', src: 'authoring-tools.md', pathway: 'builders', canonicalPath: 'build/authoring-tools', contentLicense: 'CC-BY-SA-4.0', description: 'Write a Lolly tool by hand: a working two-file tool, what each file in the folder does, and which guide covers each part of the manifest, template and hooks.' },
+  { slug: 'agents-make-tools', title: 'Agents make tools', src: 'agents-make-tools.md', pathway: 'builders', canonicalPath: 'build/agents-make-tools', contentLicense: 'CC-BY-SA-4.0', description: 'Write a Lolly tool as an agent: the smallest tool in full, the input types, what a hook may return, what is refused, and the check, fix and pack loop.' },
   { slug: 'tool-skills', title: 'Tool skills', src: 'tool-skills.md', pathway: 'builders', canonicalPath: 'build/tool-skills', contentLicense: 'CC-BY-SA-4.0', description: 'Ship guidance with a tool so AI agents use it well: generated and authored skills, their limits, and where agents find them.' },
   { slug: 'tool-manifest', title: 'Tool manifests', src: 'tool-manifest.md', pathway: 'builders', canonicalPath: 'build/tool-manifest', contentLicense: 'CC-BY-SA-4.0', description: 'The field reference for tool.json: required fields, listing, host needs, the render block, openWith, colourway opt-out, examples and walkthroughs.' },
   { slug: 'tool-inputs', title: 'Tool inputs', src: 'tool-inputs.md', pathway: 'builders', canonicalPath: 'build/tool-inputs', contentLicense: 'CC-BY-SA-4.0', description: 'Choose input types and properties, show inputs conditionally, prefill from the profile, keep personal values out of links and reuse shared ids.' },
@@ -498,7 +500,7 @@ const pages: Page[] = [
   { slug: 'work-provider-o365', title: 'Microsoft 365 / SharePoint', src: 'work/providers/o365.md', pathway: 'managers', canonicalPath: 'manage/provider-o365', contentLicense: 'MPL-2.0', description: 'Connect OneDrive or SharePoint to Lolly Work, including a separate DAM export and upload. Check folder listing, drive-wide search and member access.' },
   { slug: 'work-provider-tenant-check', title: 'Check a source on your own tenant', src: 'work/providers/tenant-check.md', pathway: 'managers', canonicalPath: 'manage/provider-tenant-check', contentLicense: 'MPL-2.0', description: 'Before you rely on a source built from vendor documentation, confirm its fields, its original files and who sees them on your own tenant.' },
   { slug: 'deploy-delivery', title: 'Delivery deployment', src: 'deploy-delivery.md', pathway: 'operators', canonicalPath: 'operate/deploy-delivery', contentLicense: 'CC-BY-SA-4.0', description: 'Serve public files and private workspace responses safely: signed catalog updates, retained hashed files, model integrity, optional edges and release checks.' },
-  { slug: 'work-release-1-2-0', title: 'Release 1.2.0', src: 'work/release-1-2-0.md', pathway: 'operators', canonicalPath: 'operate/release-1-2-0', contentLicense: 'MPL-2.0', description: 'The current release: Lolly Work 1.2.0 paired with Lolly 1.2.0, partner programmes, changes since 1.1.3, migrations and YunoHost packaging.' },
+  { slug: 'work-release-1-2-0', title: 'Release 1.2.0', src: 'work/release-1-2-0.md', pathway: 'operators', canonicalPath: 'operate/release-1-2-0', contentLicense: 'MPL-2.0', description: 'Lolly Work 1.2.0 paired with Lolly 1.2.0, partner programmes, changes since 1.1.3, migrations and YunoHost packaging.' },
   { slug: 'work-release-1-1-3', title: 'Release 1.1.3', src: 'work/release-1-1-3.md', pathway: 'operators', canonicalPath: 'operate/release-1-1-3', contentLicense: 'MPL-2.0', description: 'Lolly Work 1.1.3 paired with Lolly 1.1.3, changes since 1.1.2, migrations, the first published chart and YunoHost packaging.' },
   { slug: 'work-release-1-1-2', title: 'Release 1.1.2', src: 'work/release-1-1-2.md', pathway: 'operators', canonicalPath: 'operate/release-1-1-2', contentLicense: 'MPL-2.0', description: 'Lolly Work 1.1.2 paired with Lolly 1.1.2, what Lolly 1.1.2 needs from Lolly Work, changes since 1.1.1, migrations, images and YunoHost packaging.' },
   { slug: 'work-past-releases', title: 'Past releases', src: 'work/past-releases.md', pathway: 'operators', canonicalPath: 'operate/past-releases', contentLicense: 'MPL-2.0', description: 'Lolly Work 1.1.1 and 1.1.0 kept as a record: matched components, changes, migrations, image digests and YunoHost packaging.' },
@@ -508,7 +510,7 @@ const pages: Page[] = [
   { slug: 'work-automation-api', title: 'Automate with the Lolly Work API', src: 'work/automation-api.md', pathway: 'builders', canonicalPath: 'build/work-automation-api', contentLicense: 'MPL-2.0', description: 'Render on-brand files from a script: a token, discovery, the effective schema, the document verbs, jobs, callbacks and batches.' },
   { slug: 'work-api', title: 'Lolly Work API reference', src: 'work/api.md', pathway: 'builders', canonicalPath: 'build/work-api', contentLicense: 'MPL-2.0', description: 'The routes the console, the lw CLI and the apps call, grouped by job, with who may call each one.' },
   { slug: 'work-cli', title: 'lw CLI: administer Lolly Work', src: 'work/cli.md', pathway: 'builders', canonicalPath: 'build/lw-cli', contentLicense: 'MPL-2.0', description: 'Every lw command for running a Lolly Work instance: people, sources, catalog, renders, audit and governance.' },
-  { slug: 'work-status', title: 'What Lolly Work does today', src: 'work/status.md', pathway: 'quickstart', canonicalPath: 'start/what-lolly-work-does-today', contentLicense: 'MPL-2.0', description: 'What Lolly Work 1.1.2 does today, what to check on your own systems before relying on it, and what is not built yet.' },
+  { slug: 'work-status', title: 'What Lolly Work does today', src: 'work/status.md', pathway: 'quickstart', canonicalPath: 'start/what-lolly-work-does-today', contentLicense: 'MPL-2.0', description: 'What Lolly Work 1.2.5 does today, what to check on your own systems before relying on it, and what is not built yet.' },
   { slug: 'about', title: 'About', src: '../README.md', pathway: 'quickstart', canonicalPath: 'start/about', contentLicense: 'CC-BY-SA-4.0', description: 'What Lolly is, who builds it and how the pieces fit together. The project\'s own README.' },
   { slug: 'work-resumable-uploads', title: 'Upload large files', src: 'work/resumable-uploads.md', pathway: 'builders', canonicalPath: 'build/resumable-uploads', contentLicense: 'MPL-2.0', description: 'Send large files to Lolly Work in parts that survive a dropped connection: turn scoped uploads on, use lw upload or the API, and know the limits.' },
 ];
@@ -826,6 +828,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
     { label: 'Agents, APIs and integrations', items: [
       { slug: 'ai-agents', label: 'AI Agents' },
       { slug: 'learning-integration', label: 'Learning integration' },
+      { slug: 'agents-make-tools', label: 'Agents make tools' },
       { slug: 'tool-skills', label: 'Tool skills' },
       { slug: 'mcp', label: 'MCP Server' },
       { slug: 'open-document-agents', label: 'Agents in an open document' },
@@ -2475,6 +2478,11 @@ function loadLandingJson<T>(name: string): T {
 
 interface HeroChrome {
   lead: string;
+  /** The claim that completes "Lolly ..." as the hero's standing headline. A
+   *  word between asterisks is one of the things saved and takes the accent.
+   *  A locale with no translation of this string keeps the cycling claim as
+   *  its headline until one arrives. */
+  headline?: string;
   cycle: Array<{ word: string; slug: string }>;
   ctas: Array<{ href: string; label: string; class: string }>;
 }
@@ -2852,6 +2860,11 @@ function buildLandingContent(md: string, lang: Lang = 'en') {
   const hero = loadLandingJson<HeroChrome>('hero-chrome.json');
   if (hero.cycle.length < 2) throw new Error('docs/site/hero-chrome.json: the hero cycle needs at least two words');
   const cycleData = hero.cycle.map(c => ({ w: c.word, h: localeHref(lang, c.slug) }));
+  const headlineKey = (JSON.parse(readFileSync(resolve(__dirname, 'site', 'hero-chrome.json'), 'utf8')) as HeroChrome).headline;
+  const headline = headlineKey && (lang === 'en' || t(headlineKey) !== headlineKey) ? t(headlineKey) : '';
+  const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span class="hero-key">$1</span>');
+  const cycleHtml = `<a id="heroCycle" class="cycle-word" data-cycle="${esc(JSON.stringify(cycleData)).replace(/"/g, '&quot;')}" href="${esc(localeHref(lang, hero.cycle[0]!.slug))}"><span>${esc(hero.cycle[0]!.word)}</span></a>
+      <span class="sr-only">${esc(hero.cycle.slice(1).map(c => c.word).join(', '))}</span>`;
 
   const HERO_CYCLE_JS = `<script>
 (function(){
@@ -2884,9 +2897,10 @@ function buildLandingContent(md: string, lang: Lang = 'en') {
     <div class="hero-logo-slot"><div class="hero-logo-mark"><a href="${esc(localizeHref(lang, '/'))}" class="hero-logo-link" aria-label="Open Lolly - browse all tools"><img src="/info/icon.svg" alt="Lolly" class="hero-logo"><img src="/icons/hero-still.png" alt="" aria-hidden="true" class="hero-logo-still"></a></div>${HERO_VERIFY(lang)}</div>
   </div>
   <div class="hero-details">
-    <h1 class="hero-statement hero-statement--cycle"><span class="cycle-lead">${esc(hero.lead)}</span>
-      <a id="heroCycle" class="cycle-word" data-cycle="${esc(JSON.stringify(cycleData)).replace(/"/g, '&quot;')}" href="${esc(localeHref(lang, hero.cycle[0]!.slug))}"><span>${esc(hero.cycle[0]!.word)}</span></a>
-      <span class="sr-only">${esc(hero.cycle.slice(1).map(c => c.word).join(', '))}</span></h1>
+    ${headline
+      ? `<h1 class="hero-statement hero-statement--claim"><span class="cycle-lead">${esc(hero.lead)}</span> <span class="hero-claim">${headlineHtml}</span></h1>`
+      : `<h1 class="hero-statement hero-statement--cycle"><span class="cycle-lead">${esc(hero.lead)}</span>
+      ${cycleHtml}</h1>`}
     <p class="subtitle">${heroLines.join('<br>')}</p>
     <div class="hero-cta">
       ${hero.ctas.map(c => `<a href="${esc(localizeHref(lang, c.href))}" class="${esc(c.class)}">${esc(c.label)}${c.href === '/' ? docIcon('chrome-arrow') : ''}</a>`).join('\n      ')}
@@ -6049,7 +6063,7 @@ const FOOTER_SECTIONS: SitemapSection[] = [
   { hub: 'creators', label: 'Music', slugs: ['background-music', 'music-generator', 'generated-music'] },
   { hub: 'creators', label: 'Team playbooks and comparisons', slugs: ['positioning', 'compare', 'compare-canva', 'compare-adobe', 'compare-figma', 'compare-render-apis', 'compare-converters', 'compare-penpot', 'compare-brand-portals', 'dam-production', 'sales', 'press', 'marketing', 'legal'] },
   { hub: 'builders', label: 'Architecture and contracts', slugs: ['design-tool-contract', 'text-composition-engine', 'colour-engine', 'overview', 'document-model', 'constraints', 'determinism', 'reproducibility', 'host-api', 'data-transfer'] },
-  { hub: 'builders', label: 'Agents, APIs and integrations', slugs: ['ai-agents', 'learning-integration', 'tool-skills', 'mcp', 'open-document-agents', 'work-document-agents', 'work-automation-api', 'work-api', 'work-resumable-uploads'] },
+  { hub: 'builders', label: 'Agents, APIs and integrations', slugs: ['ai-agents', 'learning-integration', 'agents-make-tools', 'tool-skills', 'mcp', 'open-document-agents', 'work-document-agents', 'work-automation-api', 'work-api', 'work-resumable-uploads'] },
   { hub: 'builders', label: 'Author tools and design systems', slugs: ['design-tokens', 'token-workflows', 'brand-pack', 'brand-skills', 'visual-intent', 'authoring-tools', 'tool-manifest', 'tool-inputs', 'tool-structured-inputs', 'tool-files', 'tool-rendering', 'tool-starters', 'tool-hooks', 'tool-composition', 'tool-publishing', 'authoring-assets'] },
   { hub: 'builders', label: 'URL and CLI automation', slugs: ['url-mode', 'url-inputs', 'url-parameters', 'url-export', 'url-app-links', 'cli', 'cli-rendering', 'cli-files', 'cli-decks', 'production-checks', 'cli-automation', 'cli-reference', 'cli-signing', 'tui', 'work-cli'] },
   { hub: 'builders', label: 'Build and contribute to the apps', slugs: ['contributing-setup', 'build-guide', 'build-terminal', 'build-desktop', 'build-mobile', 'build-obs', 'ios-build'] },
@@ -6257,6 +6271,7 @@ const SIDEBAR_ICON: Record<string, string> = {
   'determinism': 'check',
   'reproducibility': 'link',
   'authoring-tools': 'wrench',
+  'agents-make-tools': 'sparkle',
   'tool-skills': 'wrench',
   'tool-manifest': 'wrench',
   'tool-inputs': 'wrench',
@@ -6437,7 +6452,7 @@ function sidebarLinkHtml(lang: Lang, it: SideItem, activeHref: string, icon: boo
   // (the page whose whole subject is making things findable for everyone).
   // Only two - a third colour would flatten the signal back into
   // decoration. See docs/inclusive-design.md.
-  const hue = it.slug === 'ai-stance' || it.slug === 'ai-agents' || it.slug === 'collaborating-with-agents' ? ' is-ai'
+  const hue = it.slug === 'ai-stance' || it.slug === 'ai-agents' || it.slug === 'collaborating-with-agents' || it.slug === 'agents-make-tools' ? ' is-ai'
     : it.slug === 'inclusive-design' ? ' is-inclusive' : '';
   const glyph = icon ? SIDEBAR_ICON[it.slug] : undefined;
   const ic = glyph ? `<span class="sidebar-ic${hue}" aria-hidden="true">${docIcon(glyph)}</span>` : '';
@@ -7266,11 +7281,12 @@ async function build() {
 
     for (const page of pages) {
       const srcPath = resolvePageSrc(page, lang);
+      const registered = DOCS_REGISTRY.pages.find(p => p.slug === page.slug);
+      const scope = registered ? workApplicability(registered) : '';
       let md: string;
       try {
         md = readFileSync(srcPath, 'utf-8');
-        const registered = DOCS_REGISTRY.pages.find(p => p.slug === page.slug);
-        if (registered) md = workApplicability(registered) + publicWorkMarkdown(md, registered, DOCS_REGISTRY);
+        if (registered) md = publicWorkMarkdown(md, registered, DOCS_REGISTRY);
       } catch {
         if (lang === 'en') console.warn(`⚠  Skipping ${page.slug}: ${srcPath} not found`);
         continue;
@@ -7290,7 +7306,8 @@ async function build() {
       }
       if (page.headingId && srcPath === resolvePageSrc(page, 'en')) content = content.replace(/(<h1\b[^>]*\bid=")[^"]+(")/, `$1${page.headingId}$2`);
       const moved = srcPath === resolvePageSrc(page, 'en') ? movedSectionLinks(page.slug, slug => localeHref(lang,slug)) : '';
-      const html    = doorizeLinks(wrapPage(lang, page, content + moved, ogSlugs, md));
+      const scopeNote = scope ? `<div class="docs-work-scope">${mdToHtml(scope)}</div>` : '';
+      const html = doorizeLinks(wrapPage(lang, page, content + scopeNote + moved, ogSlugs, md));
       auditLinks(localeHref('en', page.slug), lang, html);
       const outFile = page.slug === 'index' ? 'index.html' : `${pathSlug(page.slug)}.html`;
       if (outFile.includes('/')) mkdirSync(dirname(resolve(localeOutDir, outFile)), { recursive: true });
@@ -7323,7 +7340,8 @@ async function build() {
         const licence = page.contentLicense === 'MPL-2.0'
           ? `Content ([MPL 2.0](${CODE_LICENSE_URL})) · [Lolly Work source](${DOCS_REGISTRY.workImport.repository}/tree/${DOCS_REGISTRY.workImport.commit}) · [lolly.tools](${SITE_URL})`
           : DOCS_LICENSE_MD;
-        const twin = `${doorizeLinks(twinBody).trimEnd()}\n\n---\n\n${licence}\n`;
+        const footer = [DOCS_FOOTER_MARKER, unwrapComponentFences(scope).trim(), '---', licence].filter(Boolean).join('\n\n');
+        const twin = `${doorizeLinks(twinBody).trimEnd()}\n\n${footer}\n`;
         // Written at the DOORED path beside its HTML (/info/<door>/<slug>.md):
         // the search index records carry the doored path and the in-app Ask
         // fetches `/info/<p>.md` from it (lib/ask/answer.ts), so a flat twin

@@ -48,7 +48,6 @@ export function viewOptionsSection(head: string, body: string, forId = ''): stri
 
 export interface FavouritesSectionOpts {
   show?: boolean;
-  hidden?: boolean;
   toggleClass?: string;
   extra?: string;
 }
@@ -67,7 +66,7 @@ export function favouritesViewSection(current: FeaturedViewMode, opts: string | 
     { id: 'gallery', label: t('Gallery') },
     { id: 'coverflow', label: t('Cover Flow') },
   ], current, t('Featured view'), { attr: 'data-view' }) + toggle + (cfg.extra ?? '');
-  return `<div class="filter-pop-sort"${cfg.hidden ? ' hidden' : ''}><p class="filter-pop-head">${escapeHtml(t('Favourites'))}</p>${body}</div>`;
+  return `<div class="filter-pop-sort"><p class="filter-pop-head">${escapeHtml(t('Favourites'))}</p>${body}</div>`;
 }
 
 const favStripKey = (view: CardSizeView): string => view === 'catalog' ? 'lolly-catalog-fav-strip' : `lolly-fav-strip-${view}`;
@@ -153,11 +152,10 @@ export function applyCardSize(el: Element | null | undefined, step: number): voi
   else el.setAttribute('data-card-size', String(step));
 }
 
-/** The slider row, between a dense-grid and a large-grid glyph. `hidden` for a view in
- *  list layout, where card size has nothing to change. */
-export function cardSizeHtml(step: number, hidden = false): string {
+/** The slider row, between a dense-grid and a large-grid glyph. List keeps this space and disables the control. */
+export function cardSizeHtml(step: number, disabled = false): string {
   const label = escapeHtml(t('Card size'));
-  return `<div class="view-options-size"${hidden ? ' hidden' : ''}>${icon('gridDense')}`
+  return `<div class="view-options-size"${disabled ? ' inert' : ''}>${icon('gridDense')}`
     + `<input type="range" class="field-range view-options-size-range" min="0" max="${CARD_SIZE_MAX}" step="1" value="${step}" aria-label="${label}" title="${label}">`
     + `${icon('grid')}</div>`;
 }

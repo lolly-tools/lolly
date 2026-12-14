@@ -86,7 +86,6 @@ export function mountFavStrip(cat: CatCtx): void {
     viewMode: cat.favView,
     collection: 'assets',
     favourites: cat.favSet,
-    label: t('Favourites'),
     ariaLabel: t('Favourite assets'),
     // Open the asset's details modal in place. The tiles' hrefs point at this same view
     // (#/a?asset=…), so a route navigation would be swallowed by the router's same-route
@@ -106,7 +105,7 @@ export function mountFavStrip(cat: CatCtx): void {
 // handler. No-op while the strip is off or a search is active (it isn't shown then).
 export function refreshFavStrip(cat: CatCtx): void {
   const { viewEl } = cat;
-  if (!cat.favStripOn || cat.catLayout !== 'grid' || cat.query) return;
+  if (!cat.favStripOn || cat.query) return;
   const assets = viewEl.querySelector<HTMLElement>('.cat-assets');
   if (!assets) return;
   let mount = viewEl.querySelector<HTMLElement>('.cat-fav-strip');
@@ -145,24 +144,27 @@ export function swatchesSectionHtml(cat: CatCtx): string {
   // roles, app chrome, colourway leads and copies of brand colours) wait behind the
   // card below, because most exist for the interface and read as clutter in a library.
   const { core, roles } = splitPalette(cat.palette);
-  const { brand, spectrum, ramps } = groupPalette(core);
-  // One card per colour (swatch-set.ts). A card's ref is its index in the palette's
-  // display order, the list selection, downloads and paging all read. Looked up by
-  // entry rather than counted as the grids are built, because the ramps below are
-  // built before the brand grid that leads the panel.
-  const order = new Map(paletteInDisplayOrder(cat.palette).map((c, i) => [c, i]));
-  const grid = (list: typeof brand) => `<div class="cat-grid cat-swatch-grid">${list.map(c => cat.swatchSet.cardHtml(c, order.get(c) ?? -1)).join('')}</div>`;
-  const block = ([name, cols]: PaletteRamp) => `<h3 class="cat-panel-subhead">${escapeText(name)}</h3>${grid(cols)}`;
-  const roleBlocks = cat.showSwatches ? roles.map(([layer, cols]) => block([roleLayerName(layer), cols])).join('') : '';
-  const downloads = `<div class="cat-font-downloads cat-swatch-downloads">${SWATCH_DOWNLOADS.map(d =>
-      `<button type="button" class="cat-download" data-swatch-dl="${d.fmt}" data-sfx="whoosh">${DOWNLOAD_ICON}<span>${escapeText(t(d.label))}</span></button>`).join('')}</div>`;
-  const body = `
+  const buildBody = (): string => {
+    const { brand, spectrum, ramps } = groupPalette(core);
+    // One card per colour (swatch-set.ts). A card's ref is its index in the palette's
+    // display order, the list selection, downloads and paging all read. Looked up by
+    // entry rather than counted as the grids are built, because the ramps below are
+    // built before the brand grid that leads the panel.
+    const order = new Map(paletteInDisplayOrder(cat.palette).map((c, i) => [c, i]));
+    const grid = (list: typeof brand) => `<div class="cat-grid cat-swatch-grid">${list.map(c => cat.swatchSet.cardHtml(c, order.get(c) ?? -1)).join('')}</div>`;
+    const block = ([name, cols]: PaletteRamp) => `<h3 class="cat-panel-subhead">${escapeText(name)}</h3>${grid(cols)}`;
+    const roleBlocks = cat.showSwatches ? roles.map(([layer, cols]) => block([roleLayerName(layer), cols])).join('') : '';
+    const downloads = `<div class="cat-font-downloads cat-swatch-downloads">${SWATCH_DOWNLOADS.map(d =>
+        `<button type="button" class="cat-download" data-swatch-dl="${d.fmt}" data-sfx="whoosh">${DOWNLOAD_ICON}<span>${escapeText(t(d.label))}</span></button>`).join('')}</div>`;
+    return `
       ${downloads}
       ${brand.length ? `<h3 class="cat-panel-subhead">${t('Brand')}</h3>${grid(brand)}` : ''}
       ${spectrum.length ? `<h3 class="cat-panel-subhead">${t('Spectrum')}</h3>${grid(spectrum)}` : ''}
       ${ramps.map(block).join('')}
       ${roleBlocks}${swatchRevealHtml(cat)}`;
-  return cat.tiles.groupSection('swatches', 'Swatches', core.length, body, 'cat-group--ref');
+  };
+  const defer = Boolean(cat.collapsed?.has('swatches') && !cat.query);
+  return cat.tiles.groupSection('swatches', 'Swatches', core.length, defer ? buildBody : buildBody(), 'cat-group--ref');
 }
 // A role layer's heading. The copies keep the bucket they were found in.
 function roleLayerName(layer: string): string {
@@ -198,7 +200,8 @@ export function setShowSwatches(cat: CatCtx, on: boolean): void {
 }
 export function fontsSectionHtml(cat: CatCtx): string {
   if (!cat.catFonts.length) return ''; // a brand with no declared/added fonts shows no section
-  const cards = cat.catFonts.map(f => `
+  const buildBody = (): string => {
+    const cards = cat.catFonts.map(f => `
       <article class="plat-font cat-font">
         <header class="plat-font-head">
           <span class="plat-font-name" style="font-family:${f.stack}">${escapeText(f.family)}</span>
@@ -218,12 +221,14 @@ export function fontsSectionHtml(cat: CatCtx): string {
           ${f.downloads.map(d => `<a class="cat-download" href="${d.href}" download>${DOWNLOAD_ICON}<span>${escapeText(d.label)}</span></a>`).join('')}
         </div>` : ''}
       </article>`).join('');
-  // Show the licence line only when a bundled (downloadable) face is present.
-  const anyBundled = cat.catFonts.some(f => f.downloads.length);
-  const body = `
+    // Show the licence line only when a bundled (downloadable) face is present.
+    const anyBundled = cat.catFonts.some(f => f.downloads.length);
+    return `
       <div class="plat-font-grid cat-font-grid">${cards}</div>
       ${anyBundled ? `<p class="cat-panel-foot">${tRaw('Bundled faces licensed under the {link}.', { link: `<a href="${FONT_LICENSE.href}" target="_blank" rel="noopener">${escapeText(FONT_LICENSE.label)}</a>` })}</p>` : ''}`;
-  return cat.tiles.groupSection('fonts', 'Fonts', cat.catFonts.length, body);
+  };
+  const defer = Boolean(cat.collapsed?.has('fonts') && !cat.query);
+  return cat.tiles.groupSection('fonts', 'Fonts', cat.catFonts.length, defer ? buildBody : buildBody());
 }
 // The scrollable content. Swatches + Fonts are reference material, not searchable
 // assets - drop them while a search is active so the results grid stands alone.

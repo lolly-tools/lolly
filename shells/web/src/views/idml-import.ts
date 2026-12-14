@@ -9,6 +9,7 @@ import type { UnpackHandle } from './unpack-open.ts';
 import type { ColorSwatch, PdfPageSvg, EmbeddedFont, EmbeddedImageScan } from './pdf-import.ts';
 import type { PickerHost } from './picker.ts';
 import { t } from '../i18n.ts';
+import { sniffImageMime } from '../lib/image-mime.ts';
 
 type WebIdmlOptions = IdmlOptions & { host?: unknown; interactive?: boolean };
 async function showImportNotes(notes: Set<string>, interactive?: boolean): Promise<void> {
@@ -21,7 +22,7 @@ export async function parseIdmlSpreads(files: Record<string, Uint8Array>, option
   const notes = new Set<string>();
   const frames = await readIdmlSpreads(files, parse, { ...options, warn: message => { notes.add(message); options.warn?.(message); }, storeImage: options.storeImage ?? (options.host ? async (path, bytes) => {
     const { storeUserUpload } = await import('./picker.ts');
-    return storeUserUpload(options.host as PickerHost, new File([bytes as BlobPart], path.split('/').pop() || 'image.png'), { batch: true });
+    return storeUserUpload(options.host as PickerHost, new File([bytes as BlobPart], path.split('/').pop() || 'image.png', { type: sniffImageMime(bytes) ?? '' }), { batch: true });
   } : undefined) });
   await showImportNotes(notes, options.interactive);
   return frames;

@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const EXPECTED: readonly string[] = [
+  'designSessionDraft', 'designSessionFields', 'checkDesignSessionFields', 'fillDesignSession', 'DesignSessionField',
   // Additive 1.408 (plan 399): display type checks.
   'DISPLAY_MIN_FONT_SIZE', 'SHARED_EDGE_TOLERANCE_PX', 'INK_MISALIGNED_MIN_RATIO', 'OVERSHOOT_RATIO', 'DEFAULT_CAP_HEIGHT_RATIO', 'INK_ALIGNMENT_MAX_FINDINGS',
   'PAIR_GAP_MIN_GLYPHS', 'PAIR_GAP_REACH_RATIO', 'PAIR_GAP_MAX_GLYPHS', 'PAIR_GAP_SCANLINES', 'PAIR_GAP_TIGHT_RATIO', 'PAIR_GAP_LOOSE_RATIO',

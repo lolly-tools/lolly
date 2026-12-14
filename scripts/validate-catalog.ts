@@ -132,6 +132,7 @@ import { BLANK_INK_RATIO, BLANK_STDDEV, GROUNDS, PROBE_DIM, REPORT_FILE as BLANK
 // The frozen CLI verb list has exactly one home (shells/cli/src/args.ts); a tool id that
 // collides with one is unreachable from the terminal. See section 1.1 of the GA contract.
 import { RESERVED_SUBCOMMANDS } from '../shells/cli/src/args.ts';
+import { PERSONAL_TOOL_PREFIX } from '../packages/node-shell/src/tool-check.ts';
 // The frozen URL/export param set (engine's single source of truth). A top-level
 // input whose id is one of these can never round-trip through a URL or the CLI:
 // parseUrlState skips every reserved key, so the value silently won't apply. See
@@ -249,6 +250,11 @@ for (const dir of toolDirs) {
   // other check, appear in `lolly list`, and be unreachable by any spelling - with no
   // diagnostic. Post-GA the only fixes are renaming a tool id (a permanent-contract
   // violation) or changing verb dispatch (breaking), so the guard belongs here, now.
+  // `my-` is where a person's own tools live (`lolly tool pack`), so a catalog tool
+  // under that prefix could take an id someone has already installed a tool under.
+  if (typeof manifest.id === 'string' && manifest.id.startsWith(PERSONAL_TOOL_PREFIX)) {
+    errors.push(`[${dir}] tool id "${manifest.id}" starts "${PERSONAL_TOOL_PREFIX}", the prefix kept for tools a person makes for themselves. Give a catalog tool another id.`);
+  }
   if ((RESERVED_SUBCOMMANDS as readonly string[]).includes(manifest.id)) {
     errors.push(
       `[${dir}] tool id "${manifest.id}" is a reserved CLI subcommand word ` +

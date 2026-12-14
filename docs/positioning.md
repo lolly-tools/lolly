@@ -75,6 +75,8 @@ Adventurous design survives the guard-rails. This poster-grade city map is true 
 <!--i:eti-stamp-->
 ## Innovate probabilistically, scale deterministically
 
+**Lolly saves time, attention and tokens.** A model can help with the first file, and a tool makes the rest without one.
+
 Most "AI creative" pitches put the model on the wrong side of an old line. Scribes and illuminators settled where it falls. You work loose on the sketch, where anything can be tried and nothing is committed. Then you go to the printing press, which commits. The sketches were where the art was, and the press was how it travelled, and the printed work could be trusted because the press kept its promise on every pull.
 
 Lolly is the press. Bring whatever you like to the ideas, a model, a designer or a rough drawing, but the moment an idea has to become many files it goes through something that renders the same way every time, from inputs anyone can read back. The comparison above is really about who makes that committed step repeatable.

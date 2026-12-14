@@ -7,7 +7,7 @@
  * and two zoom controls on one stage is one too many. `hud:false` must therefore remove
  * the WIDGET and nothing else - every gesture and key is the same controller, and the
  * regression this file exists to catch is a "tidy-up" that gates a listener on the HUD
- * having been built. So: no `.stage-nav` node, no adopted theme/sound/profile controls,
+ * having been built. So: no `.stage-nav` node, no adopted profile control,
  * and the keys still zoom.
  *
  * The zoom port is the second half. `actual()`/`subscribe()` speak ABSOLUTE zoom (1 ===
@@ -43,7 +43,7 @@ function scaleOf(outer: HTMLElement): number {
  * the whole absolute-zoom port answer 0 and every assertion below a false pass. The stub
  * reports the width the current transform would actually produce.
  */
-function mount(opts?: Parameters<typeof setupStageNav>[8], extras?: { theme?: HTMLElement; sound?: HTMLElement; profile?: HTMLElement }) {
+function mount(opts?: Parameters<typeof setupStageNav>[6], profile?: HTMLElement) {
   const stage = document.createElement('div');
   const outer = document.createElement('div');
   const canvas = document.createElement('div');
@@ -54,7 +54,7 @@ function mount(opts?: Parameters<typeof setupStageNav>[8], extras?: { theme?: HT
     x: 0, y: 0, left: 0, top: 0, right: NATIVE_W * scaleOf(outer), bottom: 600,
     width: NATIVE_W * scaleOf(outer), height: 600, toJSON: () => ({}),
   }) as DOMRect;
-  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, extras?.theme, extras?.sound, extras?.profile, opts);
+  const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, profile, opts);
   return { stage, outer, canvas, nav, teardown() { nav.destroy(); stage.remove(); } };
 }
 
@@ -73,7 +73,7 @@ test('by default the HUD is still built - every other canvas tool is untouched',
 });
 
 test('the pill opts out of the canvas keyboard, docked in the column or floating over the stage', () => {
-  // Eight focusable buttons sitting on the canvas, and the editor binds Delete, the arrows
+  // Focusable controls on the canvas, and the editor binds Delete, the arrows
   // and the tool letters on `window`: pressing Delete on "Zoom in" deleted the selected
   // box. Docked, the pill inherited the marker from the dock column; floating it had none.
   const h = mount();
@@ -90,13 +90,11 @@ test('hud:false builds no HUD node at all', () => {
   } finally { h.teardown(); }
 });
 
-test('hud:false does not adopt the theme / sound controls - the caller re-homes them', () => {
-  const theme = document.createElement('button');
-  const sound = document.createElement('button');
-  const h = mount({ hud: false }, { theme, sound });
+test('hud:false leaves the avatar available to its caller', () => {
+  const profile = document.createElement('a');
+  const h = mount({ hud: false }, profile);
   try {
-    assert.equal(theme.parentElement, null, 'the theme toggle is left where the caller had it');
-    assert.equal(sound.parentElement, null, 'and so is the sound toggle');
+    assert.equal(profile.parentElement, null);
   } finally { h.teardown(); }
 });
 
@@ -225,22 +223,17 @@ test('autoDockHud: an ordinary canvas tool follows the sidebar too, but keeps it
   }
 });
 
-test('the docked bar carries zoom, theme/sound and the avatar without a duplicate app mark', () => {
-  const theme = document.createElement('button');
-  const sound = document.createElement('button');
+test('the docked bar keeps one profile control beside zoom', () => {
   const profile = document.createElement('a');
   profile.className = 'profile-link';
-  const h = mount({ hud: false, editorLayout: true }, { theme, sound, profile });
+  const h = mount({ hud: false, editorLayout: true }, profile);
   try {
     const el = h.stage.querySelector<HTMLElement>('.stage-nav')!;
     assert.equal(el.querySelector('.stage-nav-mark'), null, 'File menu belongs beside the document name');
     for (const nav of ['out', 'fit', 'in']) {
       assert.ok(el.querySelector(`[data-nav="${nav}"]`), `the bar still carries ${nav}`);
     }
-    assert.equal(theme.parentElement, el, 'theme rides along');
-    assert.equal(sound.parentElement, el, 'so does sound');
-    // The avatar rides too: the right dock owns the zoom, theme and profile controls
-    // while it is open, and the top bar hides its own copies meanwhile (Andy, 2026-09-03).
+    assert.equal(el.querySelector('.stage-nav-theme, .stage-nav-sound'), null);
     assert.equal(profile.parentElement, el, 'the avatar rides along as well');
     assert.equal(el.classList.contains('is-collapsed'), false, 'and the fold is off');
   } finally { h.teardown(); }

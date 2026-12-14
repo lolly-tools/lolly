@@ -18,14 +18,14 @@
     {
       "id": "colourway-logo-lockup",
       "page": "brand-architectures",
-      "sentence": "a colourway can state its own logo in the token document, and the app has no control for writing one. Lolly does not generate the masterbrand-above-product lockup.",
+      "sentence": "the app has no control for choosing which logo identity a colourway uses.",
       "retiredBy": [
         "plan 381 M6",
         "plan 388 M3"
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "engine/src/surface-variant.ts reads literal logo-surface lists without a colourway identity; Design has no generated lockup; Logo Wall's Pair arrangement sets two marks with a rule."
+      "review": "A colourway token set can alias asset.logo slots. The Colours room edits colours; logo alias authoring uses the token file."
     },
     {
       "id": "series-colourways",
@@ -41,7 +41,7 @@
     {
       "id": "parent-brand-updates",
       "page": "brand-architectures",
-      "sentence": "a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself. Tailoring by audience beyond colour is not built.",
+      "sentence": "a copy does not stay linked to the parent, so a change to the parent does not reach the businesses by itself.",
       "retiredBy": [
         "Copies must follow parent updates and support audience-specific changes beyond colour."
       ],
@@ -52,14 +52,14 @@
     {
       "id": "endorsement-lockup-term",
       "page": "brand-architectures",
-      "sentence": "Lolly does not generate an endorsement lockup from the two marks, and a design system cannot carry the date an endorsement ends.",
+      "sentence": "a brand relation has no endorsement end date.",
       "retiredBy": [
         "plan 388 M3",
         "plan 387 M1"
       ],
       "shipped": false,
       "stillTrue": null,
-      "review": "Design has no generated endorsement lockup. packages/core/src/rights-v1.ts can store a grant expiry, but the design system has no endorsement term."
+      "review": "BrandRelationV1 supports marks, placement, lines and usage terms. Its terms define minimum height and clear space."
     },
     {
       "id": "shared-brand-updates",
@@ -71,17 +71,6 @@
       "shipped": false,
       "stillTrue": null,
       "review": "shells/web/src/lib/design-system/registry.ts stores independent heads; updates still require an explicit review."
-    },
-    {
-      "id": "brand-relationships",
-      "page": "brand-architectures",
-      "sentence": "Lolly does not record that the brands are related.",
-      "retiredBy": [
-        "Design systems must store relationships between brands."
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "engine/src/design-system.ts stores an id and label; shells/web/src/lib/design-system/registry.ts records source provenance, not brand relationships."
     },
     {
       "id": "per-piece-design-system",
@@ -132,17 +121,6 @@
       "shipped": false,
       "stillTrue": null,
       "review": "shells/web/src/lib/colourway-seed.ts uses a personal choice; engine/src/token-selection.ts does not apply date windows."
-    },
-    {
-      "id": "branch-details",
-      "page": "kinds-of-communication",
-      "sentence": "a design cannot fill a branch's own details, such as its address, from a stored list.",
-      "retiredBy": [
-        "plan 387 M6"
-      ],
-      "shipped": false,
-      "stillTrue": null,
-      "review": "shells/web/src/org/index.ts binds partner company fields; it has no branch list or unit binding. Named design fields alone do not supply a stored branch record."
     },
     {
       "id": "library-logo-reference",

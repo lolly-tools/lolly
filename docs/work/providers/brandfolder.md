@@ -1,34 +1,25 @@
 # Brandfolder integration with Lolly (kind: `brandfolder`)
 
-Connect a Brandfolder and its assets appear in the Lolly Work catalog, with Brandfolder's
-approval flag and availability dates carried across. Brandfolder is the source
-of truth: Lolly Work stores references plus its own governance settings, and reads the files when
-someone uses them.
+Connect Brandfolder to make approved assets available in Lolly tools. Work reads current attachments from Brandfolder when someone opens a file.
 
 <!--i:eti-file-->
 ## Deployment evidence
 
-Successful Brandfolder integration at SUSE is reported in [How SUSE connected Brandfolder to Lolly](/info/suse-brandfolder.html), recorded from the Lolly maintainer's account on 31 October 2026. The connection helped inherit an existing system and supported administrator change management for content approvals. Migration is planned for the end of December 2026, not reported complete.
-
-That account confirms use of the integration, not every optional mapping: the two availability field names below still need their own live check. Brandfolder outbound delivery is a different adapter and remains subject to its own [destination qualification](../delivery.md).
+A read-only check of the v4 asset list on 8 December 2026 confirmed both availability field names and found populated start dates. Every returned end date was null. See [SUSE’s adoption report](/info/suse-brandfolder.html) for the deployment history.
 
 <!--i:eti-checklist-->
 ## Onboarding
 
-1. **Scope.** Choose the Brandfolder, sections and Lolly Work groups for one production task. Decide whether to require the native approval flag.
-2. **Connection.** Follow the [four-step connection](README.md#connect-a-source-in-four-steps) using the key and Brandfolder id below. Sync and inspect the mapped sample before an owner enables the source.
-3. **Tenant check.** Check several attachments, originals and thumbnails, then test allowed and refused member access in a Lolly tool. Qualify the availability field names on your tenant before relying on release or expiry dates; see the [tenant check](tenant-check.md).
+Connect Brandfolder to Lolly Work with a Brandfolder ID and API key. Choose the sections and groups for one production task, then [connect the source](README.md#connect-a-source-in-four-steps). Before enabling access, follow the [tenant check](tenant-check.md) with a multi-attachment asset and a file with a known expiry.
 
 <!--i:eti-clipboard-->
 ## What you need from Brandfolder
 
 - **A Brandfolder API key**, from *My Profile > Integrations > API key*.
 - **The Brandfolder id**: the `…/brandfolders/<id>` part of the admin URL, or from the v4 API.
-- No app registration and no scopes.
 
-::: warning An admin-level key sees the whole Brandfolder
-The key is a bearer token, so treat it as a secret. Choose what federates with Lolly Work's **exposure**
-settings, not with the key.
+::: warning An admin key can read the whole Brandfolder
+Use the source’s exposure settings to limit which files each group sees.
 :::
 
 <!--i:eti-lock-->
@@ -56,23 +47,19 @@ lw providers credential acme-bf     # prompts; never argv, never shell history
 - `options.brandfolderId` (required) is the Brandfolder id. `options.baseUrl` is for tests only.
 - `exposure.requireApproved: true` federates only assets Brandfolder marks **approved**.
 - Brandfolder's `availability_start` and `availability_end` import as an
-  [availability window](../catalog.md#imported-availability-windows) with no mapping. These two
-  field names are not yet confirmed against a live tenant.
+  [availability window](../catalog.md#imported-availability-windows) with no mapping. A null value leaves that side of the window open.
 
 <!--i:eti-shield-check-->
 ## Verify
+
+To verify the Brandfolder connection, run a preview. Look for `health ok - brandfolder` and a sample of files from the first page.
+
 ```bash
 lw providers preview  --kind brandfolder --options '{"brandfolderId":"…"}'   # dry run, nothing stored
-# health ok - brandfolder, then a mapped sample
 lw providers health acme-bf
 ```
 
-::: check A good preview
-You see `health ok - brandfolder` and a mapped sample (`health.ok: true` with `--json`).
-:::
-
-`401` or `403` means the key is wrong or lacks access. An empty sample with
-`requireApproved` on means nothing is approved yet.
+If the sample is empty, check the exposure exclusion count and any listing error before changing approval settings. A 401 or 403 from Brandfolder calls for checking the key and its access to this library.
 
 <!--i:eti-info-->
 ## Notes / limits
@@ -92,8 +79,4 @@ You see `health ok - brandfolder` and a mapped sample (`health.ok: true` with `-
 <!--i:eti-folder-move-->
 ## Off-boarding
 
-Brandfolder supports the materialize, drift and cutover sequence in [Leave a DAM](../offboarding.md). First follow the [self-hosting strategy with S3 storage](../offboarding.md#self-host-lolly-work-with-s3-storage) to choose the Lolly Work instance and durable store that will receive the copies.
-
-Rehearse with assets containing several attachments and compare every required original with a direct Brandfolder download. The driver reads approval and availability fields, but the two availability field names still need a live check. Export required history, rights evidence and unmapped metadata separately. Accept the copies, access rules and old references before retiring the source.
-
-Compare [offboarding destinations](../offboarding.md#choose-your-offboarding-path), starting with open-source services you can run. Each route remains subject to this source's limits.
+Compare every attachment of a multi-file asset with a direct Brandfolder download. Export any history, rights evidence and metadata your mapping leaves behind. Follow [Leave a DAM](../offboarding.md) to materialize files, check drift and cut over.

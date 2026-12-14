@@ -91,7 +91,7 @@ Everything stays fixed except the place, the local partner or the event.
 2. For every branch at once, fill one row per branch in Batch.
 3. On Lolly Work, give each branch's group its own rule on the place field, such as a list of that branch's towns ([Per-input access](/info/manage/governance.html#per-input-access)).
 
-**Not yet:** a design cannot fill a branch's own details, such as its address, from a stored list. **Until then:** keep the branch details in a spreadsheet and paste them into Batch.
+For a reusable list, add a member for each branch in the design system. Store its address in `fields.address` and use `{member.address}` in a Design template’s text. Select the branch with `--member=<id>` when rendering the template, or supply a `member` column for a batch.
 
 <!--i:eti-link-->
 ## Partner and co-funded pieces
@@ -160,7 +160,7 @@ Lolly works beside the systems your organisation already has.
 - **Finished files.** Lolly Work can send a finished export to storage your organisation owns ([Organisation delivery](/info/manage/organisation-delivery.html)).
 
 <!--i:eti-hammer-->
-## What Lolly does not do yet
+## From standards to checked rules
 
-- Lolly does not turn a standards document into rules. Write the rules Lolly checks into the token file ([What the tokens can say](/info/brand-pack.html#what-the-tokens-can-say)), and the rest into a brand skill.
+- Write candidate rules in JSON. Run `lolly system rules draft rules.json --source=standards.pdf --dry-run` to check the rules and their quoted sources before adding them to the token file. Keep other guidance in a brand skill. See [What the tokens can say](/info/brand-pack.html#what-the-tokens-can-say).
 - To choose a piece's kind in the app, open the tool's **Design system** section and pick a declared kind from **Kind**; the choice travels with saved sessions and links (`_comm`, [URL parameters](/info/url-parameters.html)).

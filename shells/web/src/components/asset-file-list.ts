@@ -2,6 +2,7 @@
 /** Searchable file choices reuse low-resolution DAM thumbnails, never original bytes. */
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { assetFiles, selectAssetFile, selectedAssetFile, type AssetFile } from '../lib/asset-files.ts';
+import { startAssetCardDrag } from '../lib/card-drag-motion.ts';
 import { instancePath } from '../lib/instance.ts';
 import { setInstanceImage } from '../lib/instance-image.ts';
 import { tRaw } from '../i18n.ts';
@@ -21,6 +22,9 @@ export function mountAssetFileList(into: HTMLElement, ref: AssetRef, choose: (fi
     const matching = files.filter(f => !q || `${f.name} ${f.format}`.toLowerCase().includes(q));
     for (const file of matching) {
       const variant = selectAssetFile(ref, file), b = document.createElement('button'); b.type = 'button'; b.className = 'asset-file-choice';
+      b.draggable = true;
+      b.setAttribute('data-asset-file-drag', '');
+      b.addEventListener('dragstart', event => startAssetCardDrag(event, b, variant.id, [], variant));
       b.setAttribute('aria-pressed', String(file.id === selected)); b.disabled = !!accepts && !accepts(variant);
       b.title = b.disabled ? tRaw('This slot cannot use this file type') : file.name;
       const image = document.createElement('span'); image.className = 'asset-file-thumb';

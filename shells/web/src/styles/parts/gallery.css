@@ -633,14 +633,8 @@ html[data-a11y-motion="reduce"] :is(.tool-masonry:not([data-browse-layout]), .la
   animation: none;
 }
 
-/* Visual feedback on the element that triggered navigation while the tool loads.
-   Opacity-only - a transform here (scale) reflows the masonry's column packing,
-   so the card appears to resize/jump on tap rather than fade. */
-.is-navigating {
-  opacity: 0.45;
-  pointer-events: none;
-  transition: opacity var(--dur-1);
-}
+/* Ignore a second press while the chosen card opens. */
+.is-navigating { pointer-events: none; }
 /* Per-tool icon (tools/<id>/icon.svg, inlined into the catalog index) - sits to
    the LEFT of the name + description. Brand accent; inherits currentColor so it
    themes. (Size/opacity tuned on the svg below.) */
@@ -727,7 +721,7 @@ stroke-width:.81;
 .badge-install {
   background: hsl(152 60% 45% / 0.12);
   color: hsl(152 55% 32%);
-  border: 1px solid hsl(152 50% 45% / 0.35);
+  border: 0;
 }
 
 /* ─── Gallery: preview-forward masonry (cards lead with the most-recent
@@ -820,10 +814,11 @@ stroke-width:.81;
 .filter-pop-check {
   display: flex;
   align-items: center;
+  place-content:center;
   gap: var(--sp-5);
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid hsl(var(--border));
+  padding-top: var(--sp-3);
+
   font-size: var(--fs-md);
   font-weight: 600;
   cursor: pointer;
@@ -838,7 +833,7 @@ stroke-width:.81;
 .filter-pop-sort { display: flex; flex-direction: column; gap: var(--sp-3); }
 
 /* Featured view-mode segmented control (Gallery | Cover Flow). */
-.view-seg { display: flex; gap: var(--sp-3) 0; }
+.view-seg { display: flex; gap: var(--sp-3) 0; border-radius: var(--ui-radius-panel); }
 .view-seg[hidden] { display: none; }
 .view-seg-btn {
   flex: 1;
@@ -887,7 +882,7 @@ stroke-width:.81;
 /* Card size (components/view-options.ts cardSizeHtml): the slider between a dense-grid
    and a large-grid glyph. The glyphs stay muted so the slider reads as the control. */
 .view-options-size { display: flex; align-items: center; gap: var(--sp-4); color: hsl(var(--muted-foreground)); }
-.view-options-size[hidden] { display: none; }
+.view-options-size[inert] { opacity: .5; }
 .filter-pop-sort[hidden] { display: none; }
 .view-options-size > svg { flex: none; width: calc(16px * var(--a11y-fs)); height: calc(16px * var(--a11y-fs)); }
 .view-options-size > .custom-slider, .view-options-size > .field-range { flex: 1 1 auto; min-width: 0; }
@@ -909,7 +904,8 @@ stroke-width:.81;
   display: inline-flex; align-items: center; justify-content: center;
   color: hsl(var(--foreground));
   background: hsl(var(--background));
-  border: 1px solid hsl(var(--border));
+  border: 0;
+      box-shadow: var(--ui-effect-liquid-glass-lens);
   border-radius: var(--radius);
   cursor: pointer;
   transition: color var(--dur-1) ease, border-color var(--dur-1) ease, background-color var(--dur-1) ease;
@@ -1007,7 +1003,7 @@ stroke-width:.81;
 /* Tighter side gutters + a little more top room for the cluster on phones. The
    top pad tracks the safe-area inset so content clears the fixed bar (which is now
    offset by var(--safe-top)) on notched standalone PWAs. */
-@media (max-width: 640px)  { .tool-masonry { padding: calc(4.2rem + var(--safe-top)) .6rem 1rem; } }
+@media (max-width: 640px)  { .tool-masonry { padding: calc(4.2rem + var(--chrome-grow) + var(--safe-top)) .6rem 1rem; } }
 
 /* Phones keep free native momentum scrolling in the gallery: document-level
    scroll-snap-type on html braked and snapped against every card title as a
@@ -1166,11 +1162,6 @@ html[data-a11y-previews="hidden"] .gtile .tile-check { top: auto; bottom: 6px; }
 
 .gtile:hover .tool-card-icon svg { opacity: 1; }
 .gtile:hover .gtile-desc { color: hsl(var(--foreground)); }
-/* The pressed card while its tool opens. The dim rides filter, like the hidden tools'
-   dim above, and for the same reason: the entrance cascade's card-in fill pins the
-   opacity property at 1, so an opacity dim never showed on a card the cascade had
-   revealed. opacity: 1 keeps .is-navigating's own 0.45 below from stacking on it. */
-.gtile.is-navigating { opacity: 1; filter: opacity(0.6); }
 /* Cold-load entrance: a quick, satisfying cascade. JS arms the reveal
    (.reveal-armed → tiles start hidden) and an IntersectionObserver adds .is-in
    per tile with a staggered --reveal-delay. So the above-the-fold batch cascades
@@ -1389,7 +1380,6 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
   padding: 0;
   margin: 0;
   border: 0;
-  background: transparent;
   cursor: pointer;
   text-decoration: none;             /* the example slides are <a> - no underline */
 }
@@ -1663,8 +1653,6 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
 .gtile > .gtile-tile { flex: 0 0 auto; }
 /* Cards without artwork keep the same 4:3 preview area. */
 .gtile-tile { aspect-ratio: 4 / 3; }
-/* Hover feedback comes from the title underline + "+ New" chip below - no
-   background tint, which muddied the caption text. */
 .gtile-body--link { cursor: pointer; }
 
 /* Caption row: icon + name + the starting-point chip, one line under the picture. The
@@ -1697,10 +1685,7 @@ html[data-a11y-previews="hidden"] .tool-masonry:is([data-browse-layout="card"],[
 }
 .gtile-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .gtile-name { text-decoration: none; }
-/* The whole text body is the click target (stretched ::after); hovering it
-   underlines the title and reveals the "+ New" chip. Focus moves the outline
-   from the small title text out to the stretched hit area. */
-.gtile-body--link:hover .gtile-name { text-decoration: underline; }
+/* Stretch the title link and its keyboard focus ring across the text body. */
 a.gtile-name::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 a.gtile-name:focus-visible { outline: none; }
 a.gtile-name:focus-visible::after {
@@ -2434,6 +2419,8 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
 .mobile-brand-logo.is-smart-inverted .mobile-brand-logo-img--base {
   filter: invert(1) hue-rotate(180deg);
 }
+
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-brand-logo-img { transition: none; }
 }
@@ -2463,7 +2450,7 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     align-items: center;
     position: fixed;
     top: var(--chrome-top);
-    left: max(var(--chrome-inset-left), var(--titlebar-inset, 0px));
+    left: var(--browse-logo-start);
     height: var(--chrome-h);
     z-index: var(--z-chrome);
     pointer-events: none;
@@ -2472,28 +2459,9 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     display: block;
     height: var(--desktop-brand-logo-h, 30px);
     width: auto;
-    max-width: 180px;
+    max-width: var(--browse-logo-width);
     object-fit: contain;
     object-position: left center;
-  }
-  html[data-edge-dock] .gallery-topbar.has-brand-logo .view-toggle-wrap {
-    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 140px) + .75em);
-    left: var(--brand-logo-end);
-    width: calc(100% - var(--dock-w, 0px) - var(--brand-logo-end) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
-    container-type: inline-size;
-  }
-}
-@media (min-width: 641px) and (max-width: 960px) {
-  .gallery-topbar.has-brand-logo .mobile-brand-logo-img { max-width: 132px; }
-}
-@media (min-width: 641px) and (max-width: 1240px) {
-  .gallery-topbar.has-brand-logo .view-toggle-wrap {
-    --brand-logo-end: calc(max(var(--chrome-inset-left), var(--titlebar-inset, 0px)) + var(--brand-logo-w, 140px) + .75em);
-    left: var(--brand-logo-end);
-    width: calc(100% - var(--dock-w, 0px) - var(--brand-logo-end) - var(--chrome-inset-right) - var(--topright-w, calc(23em * var(--a11y-fs, 1))) - .75em);
-    transform: none;
-    justify-content: center;
-    container-type: inline-size;
   }
 }
 
@@ -2570,8 +2538,25 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
 /* Reserve room so the fixed bar never buries the last tile row. */
 .gallery.has-selection { padding-bottom: calc(8rem + var(--safe-bottom)); }
 @media (max-width: 640px) {
-  /* Phones: the footer wraps to two rows, so lift the bar higher and let it wrap. */
-  .gallery-bulkbar { flex-wrap: wrap; justify-content: center; width: min(92vw, 420px); border-radius: var(--radius); bottom: calc(7rem + var(--safe-bottom)); }
+  .gallery-bulkbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-2);
+    box-sizing: border-box;
+    width: min(92vw, 420px);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--radius);
+    bottom: calc(7rem + var(--safe-bottom));
+  }
+  .gallery-bulkbar-count { grid-area: 1 / 1; white-space: normal; }
+  .gallery-bulkbar-clear { grid-area: 1 / 2; justify-self: end; }
+  .gallery-bulkbar .gallery-bulkbar-actions {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
 }
 
 /* ── Touch hit-areas (plans/132 wave 2) ──────────────────────────────────────
@@ -2583,3 +2568,10 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     min-height: 44px;
   }
 }
+
+
+.mobile-brand-logo-img--base{
+  filter:
+    drop-shadow(
+        0px 1.5px 16px
+        color-mix(var(--ui-color-action-on-primary), transparent 40%));}

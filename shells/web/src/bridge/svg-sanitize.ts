@@ -21,6 +21,8 @@
  * this only run on the main thread (the enhancer inlines into the live document).
  */
 
+import { inlineLocalUse } from './svg-use-inline.ts';
+
 /** DOMPurify is a heavy dep; load it on demand (first untrusted SVG), like lottie-web. */
 let purifyPromise: Promise<typeof import('dompurify').default> | null = null;
 function getPurify(): Promise<typeof import('dompurify').default> {
@@ -48,7 +50,9 @@ export async function sanitizeSvgToString(markup: string): Promise<string> {
     throw new SvgSanitizeError('no SVG sanitiser on this device');
   }
   const DOMPurify = await getPurify();
-  const dom = DOMPurify.sanitize(markup, {
+  // A same-document <use> becomes a copy of its target first; the sanitiser removes
+  // every <use>, which would drop each repeat of a shape (see svg-use-inline.ts).
+  const dom = DOMPurify.sanitize(inlineLocalUse(markup).markup, {
     USE_PROFILES: { svg: true, svgFilters: true },
     // DOMPurify keeps <animateTransform> with its keyTimes and keySplines but not
     // calcMode, so an eased SMIL motion fell back to linear and a stepped one

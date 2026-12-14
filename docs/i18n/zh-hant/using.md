@@ -54,13 +54,13 @@
 - **縮放：** 按住 Cmd/Ctrl 捲動，或在觸控板上雙指縮放，中心位於指標處。使用鍵盤時，`0` 或 `Shift+1` 會符合全部內容大小，`1` 或 `Shift+0` 設為 100%，`Shift+2` 則符合選取範圍大小。指標在編輯區域上方時，`+` / `−` 以指標為中心縮放，否則以檢視中央為中心。
 - **平移：** 按住 **Space** 拖曳，或按滑鼠中鍵拖曳。一般點擊仍可用來選取設計中的部分。
 - **觸控：** 雙指縮放、拖曳平移，點兩下即可符合大小。
-- **縮放 HUD：** 長按角落的 Lolly 漩渦圖示，即可展開 `−`、**Fit** 與 `+`。短按漩渦圖示仍會開啟個人資料選單。
+- **畫布縮放**　選取百分比可變更縮放比例，或讓整個畫布符合視窗大小。選取 100% 可以實際大小顯示。
 
 在 Lolly Design 中，**Fit all** 會涵蓋畫板與獨立圖層。手動縮放可低於 20%，直到頁面佔據檢視的一半。縮放下限取一般 Fit 比例的 5% 與絕對縮放比例 2% 之中較小的值。
 
 只要更改輸出尺寸，檢視就會立即回到符合大小的狀態。
 
-![從畫布角落的漩渦圖示展開縮放 HUD：減號、Fit、加號，後方是主題與音效切換，以及移動用的把手](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![畫布縮放](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### 復原與取消復原
 

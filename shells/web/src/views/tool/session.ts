@@ -729,7 +729,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
 
 /** Live editing: the runtime subscriptions, the canvas edit tools and the collab wiring. */export async function wireLiveEditing(tview: ToolViewCtx): Promise<void> {
   await mountToolTextWorkspace(tview);
-  const { TOOL_URL_BASE, actionsApi, actionsEl, backPillOpts, barSeq, brandVarsReady, canBulk, canSaveSession, canvasEditInput, canvasEl, collabHandle, contentEl, deckEditInput, deckLayout, docEditInput, documentLayout, editorLayout, fixedCanvasMode, frameCfg, hasTemplates, isPresent, mountLifecycle, nativeH, nativeW, outerEl, pagesCfg, pagesMode, presentAddress, profileToggle, renderFab, runtime, slot, soundToggle, stageEl, templateMeta, templateParam, templateSeededIds, themeToggle, toolId, transcribeSpec, urlFlags, urlHeight, urlWidth, viewEl } = tview;
+  const { TOOL_URL_BASE, actionsApi, actionsEl, backPillOpts, barSeq, brandVarsReady, canBulk, canSaveSession, canvasEditInput, canvasEl, collabHandle, contentEl, deckEditInput, deckLayout, docEditInput, documentLayout, editorLayout, fixedCanvasMode, frameCfg, hasTemplates, isPresent, mountLifecycle, nativeH, nativeW, outerEl, pagesCfg, pagesMode, presentAddress, profileToggle, renderFab, runtime, slot, stageEl, templateMeta, templateParam, templateSeededIds, toolId, transcribeSpec, urlFlags, urlHeight, urlWidth, viewEl } = tview;
   const documentId = `doc:${globalThis.crypto.randomUUID()}`;
   const { mountToolAgentGuidance, mountToolAgentInvitations, finishToolAgentShare } = await import('../tool-agent-guidance.ts');
   await mountToolAgentGuidance(tview, documentId);
@@ -776,6 +776,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
   // Copy-URL now lives in the actions bar (renderActions), alongside the export
   // buttons - its format/filename/dimension inputs are in the same element. The Share
   // dialog also offers a `.lolly` download (plans/114) when the tool has a session.
+  let sharePanel: import('../export-share.ts').SharePanelHandle | undefined;
   if (actionsEl) {
     const lolly = makeLollyVehicle(
       tview.host,
@@ -786,8 +787,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
     );
     wireUpCopyUrl(actionsEl, runtime, actionsEl, tview.tool.manifest, lolly);
     const { mountExportShare } = await import('../export-share.ts');
-    mountLifecycle.add('export share controls', mountExportShare(actionsEl, () =>
-      shareDialogOptions(runtime, actionsEl, tview.tool.manifest, lolly)));
+    sharePanel = mountExportShare(actionsEl, () => shareDialogOptions(runtime, actionsEl, tview.tool.manifest, lolly));
+    mountLifecycle.add('export share controls', sharePanel.destroy);
   }
   // ── Templates, the person's own (plans/226 WP-1) ────────────────────────────────────
   // Three surfaces read the same per-tool list - the Save as… dialog's "Update ‹name›"
@@ -1383,11 +1384,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
       } finally { if (!presenter) controlsWindow?.close(); }
     };
 
-    // The document name lives in ONE place - the export sheet's filename field - and three
-    // surfaces read and write it (the Document-info panel, the top bar, the save snapshot's
-    // `__label`). Hoisted out of the `info` literal below so the bar shares the exact same
-    // pair rather than a second copy of the selector.
-    const { get: getFilename, set: setFilename, placeholder: getFilenamePlaceholder } = sessionName(actionsEl);
+    // Document info and the saved title use the export filename.
+    const { get: getFilename, set: setFilename } = sessionName(actionsEl);
 
     // History is a SINGLE-SLOT contract (`historyControls`), and this layout now has two
     // registrants: the overlay's rail pair and the top bar's. Fanning out here keeps the
@@ -1535,14 +1533,9 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             redo: tview.history.redoHistory,
             ...tview.history.transactionActions(registerHistory),
           },
-          // Chrome the tool view owns and the overlay's trimmed Lolly menu now hosts: the
-          // theme cycle and sound toggles the retired zoom HUD used to carry (see the
-          // setupStageNav call above), the profile avatar, and the two save rows.
-          // The elements are ADOPTED, not cloned - the HUD is not built in this layout,
-          // so nothing else holds a claim on them.
+          // Design's menu actions use the same preference controls as the shell.
           chrome: {
-            themeToggle: themeToggle ?? undefined,
-            soundToggle: soundToggle ?? undefined,
+            ...tview.designPreferences,
             // The menu row is labelled Save as, so it opens the dialog; the pill's Save
             // is the quick save.
             saveToLibrary:
@@ -1683,7 +1676,10 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // (a) The top bar. Every port is a live read off the overlay or this view; the
             // bar holds no state of its own beyond its own open menu.
             designTopbar = mountDesignTopbar({
-              unsaved: () => tview.userHasMadeChanges,
+              toolName: tview.tool.manifest.name,
+              variants: canSaveSession ? actionsApi?.openVariants : undefined,
+              bulk: canBulk ? tview.session.openBulk : undefined,
+              templates: () => hasTemplates || myTemplates.length ? openTemplatesMidSession : undefined,
               stageEl,
               canvasEl,
               // The Home pill moved out of the view's corner and into the bar's left slot
@@ -1691,14 +1687,6 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
               backPillHtml: backHomeHtml(backPillOpts),
               history: { undo: tview.history.undoHistory, redo: tview.history.redoHistory, register: registerHistory },
               revisions: actionsApi?.history || collabHandle?.history ? { open: () => { void tview.session.openRevisions(); } } : undefined,
-              name: {
-                get: getFilename,
-                set: setFilename,
-                // The export field's own placeholder IS the auto-filename (tool-actions keeps
-                // it fresh on every `lolly:export-open`), so reading it here needs no second
-                // implementation of the naming rules.
-                placeholder: getFilenamePlaceholder,
-              },
               intent: {
                 get: () => tview.designIntent,
                 set: (value) => {
@@ -1762,9 +1750,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
                 zoomDocked: () => isDocked('zoom') && !edgeDockCollapsed(),
                 subscribe: (cb) => onDockChange(cb),
               },
-              share: () => {
-                actionsEl?.querySelector<HTMLButtonElement>('[data-action="copy-url"]')?.click();
-              },
+              share: sharePanel,
               present: (o) => {
                 void openPresenter(o);
               },
@@ -1844,24 +1830,10 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // (this callback is a dynamic import behind it), so wire the bar's own subtree.
             mountBackPill(designTopbar.el, { intercept: tview.session.backPillIntercept });
             mountHomeFab(designTopbar.el, { intercept: tview.session.backPillIntercept });
-            // An edit made to the filename in the export sheet must show up in the bar. The
-            // event is dispatched on the actions panel and does not bubble, so listen there.
-            // Both edges of the sheet: it can open on one name and close on another (the field
-            // normalises, or an unsaved edit is dropped), and a bar left on the stale one
-            // writes it straight back over the sheet's at the next keystroke.
-            const onExportOpen = (): void => designTopbar?.sync();
-            actionsEl?.addEventListener('lolly:export-open', onExportOpen);
-            actionsEl?.addEventListener('lolly:export-close', onExportOpen);
-            // …and the OPEN event is not enough: it fires when the sheet opens, so a name
-            // typed into the Filename field while it is open left the bar showing the old
-            // one for the rest of the session - and the next keystroke in the bar wrote that
-            // stale value straight back over the sheet's. `input` bubbles up to the panel, so
-            // one delegated listener covers the field however it is rebuilt; the bar's own
-            // `sync()` skips an unchanged value, so this is inert while typing in the bar.
+            // Renaming in Export participates in document recovery.
             const onFilenameInput = (e: Event): void => {
               if ((e.target as HTMLElement | null)?.closest?.('[data-action="filename"]')) {
                 tview.session.markUserDirty('filename');
-                designTopbar?.sync();
               }
             };
             actionsEl?.addEventListener('input', onFilenameInput);
@@ -1970,8 +1942,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // has one) rebuilds the dock's row, so the two surfaces cannot disagree.
             offEmojiDoc = onEmojiDocumentChange(() => designInspector?.sync());
             designInspectorFloat = wireDesignInspectorFloat({
+              stage: stageEl,
               inspector: designInspector,
-              head: designInspector.el.querySelector<HTMLElement>('.fc-insp-headbar')!,
               onOpenChange: (open, reason) => {
                 inspectorOpen = open;
                 if (reason === 'user' && !workspace?.adjusting) { writeColumnPref(INSP_KEY, open); updateRouteParams({ _inspector: open ? '1' : '0' }); }
@@ -2011,8 +1983,6 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             const prevChromeCleanup = viewEl._cleanup;
             viewEl._cleanup = () => {
               workspace?.destroy();
-              actionsEl?.removeEventListener('lolly:export-open', onExportOpen);
-              actionsEl?.removeEventListener('lolly:export-close', onExportOpen);
               actionsEl?.removeEventListener('input', onFilenameInput);
               // Unregister the inspector BEFORE destroying it, so a late object-bar rebuild
               // cannot reveal a section on a column that is already gone - and take it out of

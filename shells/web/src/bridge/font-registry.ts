@@ -42,6 +42,7 @@
  * Anything unresolvable returns null, and the caller keeps its existing fallback.
  */
 
+import { restoreAssetRecord } from './user-asset-storage.ts';
 import { selectFontFaces, type AssetFontFace, type FontStandIn } from '../../../../engine/src/font-assets.ts';
 import { packFontFaces, packFontBytes, packFontStandIns, packFontsLocked, packFontsRevision } from '../lib/register-pack-fonts.ts';
 import { instanceFetch } from '../lib/instance.ts';
@@ -213,7 +214,8 @@ async function buildRegistry(): Promise<Map<string, RegistryFace[]>> {
     } catch { systemId = null; }
     const activeSystem = systemId ? await db.get('design-systems', systemId) : null;
     const localFaces = records.filter(r => r.type === 'font' && isFontOf(r.id, systemId) && !r.trashedAt && !(activeSystem?.source.kind === 'hosted' && activeSystem.source.fontAssets && r.meta?.source === 'hosted-font'));
-    for (const r of selectAdoptionFonts(localFaces, activeSystem?.importedFonts)) {
+    for (const record of selectAdoptionFonts(localFaces, activeSystem?.importedFonts)) {
+      const r = restoreAssetRecord(record);
       const family = String(r.meta?.family ?? '').trim();
       if (!family) continue;
       const key = family.toLowerCase();
@@ -337,7 +339,7 @@ export async function faceSourceBytes(face: VectorFontFace): Promise<Uint8Array 
   try {
     if (face.source === 'user' && face.assetId) {
       const db = await openDB();
-      const rec = await db.get('user-assets', face.assetId) as { blob?: Blob } | undefined;
+      const rec = restoreAssetRecord(await db.get('user-assets', face.assetId)) as { blob?: Blob } | undefined;
       return rec?.blob ? new Uint8Array(await rec.blob.arrayBuffer()) : null;
     }
     if (!face.file) return null;
@@ -384,7 +386,7 @@ async function faceUrl(face: RegistryFace): Promise<string> {
       bytes = new Uint8Array(await packFontBytes(face.pack));
     } else if (face.assetId) {
       const db = await openDB();
-      const rec = await db.get('user-assets', face.assetId) as { blob?: Blob } | undefined;
+      const rec = restoreAssetRecord(await db.get('user-assets', face.assetId)) as { blob?: Blob } | undefined;
       if (!rec?.blob) throw new Error(`font-registry: no bytes for ${face.assetId}`);
       bytes = new Uint8Array(await rec.blob.arrayBuffer());
     } else {

@@ -129,7 +129,7 @@ export function beginOfflineRun(title: string): OfflineRunHandle | null {
     report(line: OfflineRunLine): void {
       if (live !== run) return;
       run.last = line;
-      job.progress(line.loaded, line.total ?? 0, line.label);
+      job.progress(line.loaded, line.total ?? 0, line.label, line.unit);
       fanOut(v => v.onProgress?.(line));
     },
     end(error?: string): void {

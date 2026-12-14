@@ -43,7 +43,7 @@ export interface ColourwayPrefControlHost extends ColourwayPrefHost {
  * design system no longer offers), each dot in `look`. Null when the design system
  * offers fewer than two colourways, which hides the row.
  */
-export function colourwayPrefGroup(doc: unknown, choice: string | null, look: ColourwayLook): DocumentThemeGroup | null {
+export function colourwayPrefGroup(doc: unknown, choice: string | null, look: ColourwayLook, describeDefault = true): DocumentThemeGroup | null {
   const lead = colourwayAxis(doc);
   if (!lead || lead.options.length < 2) return null;
   const selection: Record<string, string> = {};
@@ -58,12 +58,13 @@ export function colourwayPrefGroup(doc: unknown, choice: string | null, look: Co
     label: t('Your colourway'),
     // tRaw, not t: the control escapes every label it draws, so an escaped name
     // here would show its entities.
-    options: group.options.map((o) => (o.canonical ? { ...o, label: tRaw('{colourway} (design system default)', { colourway: o.label }) } : o)),
+    options: group.options.map((o) => (o.canonical && describeDefault ? { ...o, label: tRaw('{colourway} (design system default)', { colourway: o.label }) } : o)),
   };
 }
 
 export interface ColourwayPrefOpts {
   host: ColourwayPrefControlHost;
+  activeLabel?: HTMLElement;
   /** The look the app is in now. */
   look(): ColourwayLook;
   /** Repaint the app's chrome once a choice is saved (brand-vars.ts applyChromeBrandVars). */
@@ -96,7 +97,7 @@ export function mountColourwayPref(el: HTMLElement, opts: ColourwayPrefOpts): Co
   let destroyed = false;
   const listeners = new Set<() => void>();
   const notify = (): void => { for (const listener of [...listeners]) listener(); };
-  const group = (): DocumentThemeGroup | null => (doc ? colourwayPrefGroup(doc, choice, opts.look()) : null);
+  const group = (): DocumentThemeGroup | null => (doc ? colourwayPrefGroup(doc, choice, opts.look(), !opts.activeLabel) : null);
 
   const port: DocumentThemePort = {
     groups: () => { const g = group(); return g ? [g] : []; },
@@ -118,6 +119,7 @@ export function mountColourwayPref(el: HTMLElement, opts: ColourwayPrefOpts): Co
   };
 
   const control: ThemeChoices = mountThemeChoices(el, port, {
+    activeLabel: opts.activeLabel,
     onVisible: (visible) => opts.onVisible?.(visible),
     tip: t("This colourway sets the app's accent and is where new work starts. Work you have already made keeps its own."),
   });

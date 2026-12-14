@@ -6,6 +6,9 @@ import { collectionFaces, extractCollectionFace, isFontCollection } from '../lib
 import { readType1FontInfo, type Type1FontInfo } from '../lib/font-type1.ts';
 import type { AssetViewerSource } from '../lib/asset-viewer-source.ts';
 import { viewerButton, viewerField, viewerSelect } from './asset-viewer-controls.ts';
+import { mountGlyphInspector, type InspectedFont } from './font-glyph-inspector.ts';
+import { pillSliderHtml, showPillSlider } from './pill-slider.ts';
+import { segHtml, wireSeg } from '../lib/seg.ts';
 import { t, tRaw } from '../i18n.ts';
 import type { UserFontsHost } from '../user-fonts.ts';
 function canInstallFonts(host: HostV1): host is HostV1 & UserFontsHost {
@@ -93,61 +96,80 @@ async function mountCollection(root: HTMLElement, collection: Uint8Array, source
 async function mountFace(root: HTMLElement, input: FaceInput, source: AssetViewerSource, signal: AbortSignal, host?: HostV1): Promise<() => void> {
   const { sfnt, original: bytes } = input;
   const font = fontkit.create(sfnt);
-  const variable = font as typeof font & { variationAxes?: Record<string, Axis>; namedVariations?: Record<string, Record<string, number>> };
+  const variable = font as typeof font & { variationAxes?: Record<string, Axis>; namedVariations?: Record<string, Record<string, number>>; getVariation?: (settings: Record<string, number>) => unknown };
   const axes = variable.variationAxes ?? {}, values: Record<string, number> = {};
   const metadata = parseFontMetadata(sfnt.buffer.slice(sfnt.byteOffset, sfnt.byteOffset + sfnt.byteLength) as ArrayBuffer);
   const family = `lolly-preview-${crypto.randomUUID()}`;
   const face = new FontFace(family, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
     { style: font.italicAngle ? 'italic' : 'normal', weight: axes.wght ? `${axes.wght.min} ${axes.wght.max}` : String(metadata?.weight ?? 400) });
   await face.load(); signal.throwIfAborted(); document.fonts.add(face);
-  const dispose = () => { document.fonts.delete(face); };
+  const own = new AbortController();
+  const dispose = () => { own.abort(); document.fonts.delete(face); };
   signal.addEventListener('abort', dispose, { once: true });
   try {
-    root.replaceChildren(); const toolbar = document.createElement('div'); toolbar.className = 'asset-viewer-toolbar';
+    root.replaceChildren(); const toolbar = document.createElement('div'); toolbar.className = 'asset-viewer-toolbar asset-font-toolbar';
     if (input.collection) toolbar.append(input.collection.chooser);
     const content = document.createElement('div'); content.className = 'asset-font-content';
-    const sample = document.createElement('textarea'); sample.className = 'field-input asset-font-sample'; sample.setAttribute('aria-label', t('Sample text'));
-    sample.value = 'The quick brown fox jumps over the lazy dog\n0123456789'; sample.style.fontFamily = `"${family}"`; sample.style.fontStyle = face.style; sample.style.fontWeight = String(metadata?.weight ?? axes.wght?.default ?? 400); sample.style.fontSize = '48px';
-    const size = document.createElement('input'); size.className = 'field-input'; size.type = 'number'; size.min = '8'; size.max = '160'; size.value = '48';
-    viewerField('Size', size, toolbar); size.addEventListener('input', () => { const n = Number(size.value); if (n >= 8 && n <= 160) sample.style.fontSize = `${n}px`; });
-    const tab = viewerSelect([['sample', 'Specimen'], ['characters', 'Characters']], toolbar, 'View');
-    const axisRows = document.createElement('div'); axisRows.className = 'asset-font-axes';
+    const weight = String(metadata?.weight ?? axes.wght?.default ?? 400);
+    const variation = () => Object.entries(values).map(([name, value]) => `"${name}" ${value}`).join(',');
+    const dressed = new Set<HTMLElement>();
+    /** Draw `el` in the loaded face at the chosen instance. */
+    const dress = (el: HTMLElement) => { el.style.fontFamily = `"${family}"`; el.style.fontStyle = face.style; el.style.fontWeight = weight; el.style.fontVariationSettings = variation(); };
+    const specimen = document.createElement('section'); specimen.className = 'asset-font-specimen';
+    const sample = document.createElement('textarea'); sample.className = 'asset-font-sample'; sample.setAttribute('aria-label', t('Sample text')); sample.spellcheck = false;
+    sample.value = 'The quick brown fox jumps over the lazy dog\nABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789'; dress(sample); sample.style.fontSize = '48px';
+    /** The element a shared control's markup describes. Both controls escape their own labels. */
+    const built = (markup: string): HTMLElement => { const holder = document.createElement('div'); holder.innerHTML = markup; return holder.firstElementChild as HTMLElement; };
+    toolbar.append(built(segHtml('font-view', [{ id: 'sample', label: t('Specimen') }, { id: 'characters', label: t('Characters') }], 'sample', t('View'))));
+    const sliders = document.createElement('div'); sliders.className = 'asset-font-axes';
+    const slider = (label: string, min: number, max: number, step: number, value: number, format: (v: number) => string, onInput: (v: number) => void): HTMLInputElement => {
+      sliders.append(built(pillSliderHtml({ label, min, max, step, value, format })));
+      const control = sliders.lastElementChild!.querySelector<HTMLInputElement>('input')!;
+      control.addEventListener('input', () => { showPillSlider(control, format); onInput(Number(control.value)); });
+      return control;
+    };
+    const whole = (v: number) => String(Math.round(v));
+    const size = slider(t('Size'), 8, 240, 1, 48, v => `${whole(v)} px`, v => { sample.style.fontSize = `${v}px`; });
+    let glyphs: ReturnType<typeof mountGlyphInspector> | undefined;
+    const repaintAxes = () => { const settings = variation(); sample.style.fontVariationSettings = settings; for (const el of dressed) el.style.fontVariationSettings = settings; glyphs?.refresh(); };
     const controls = new Map<string, HTMLInputElement>();
-    const repaintAxes = () => { sample.style.fontVariationSettings = Object.entries(values).map(([name, value]) => `"${name}" ${value}`).join(','); };
     for (const [name, axis] of Object.entries(axes).slice(0, 32)) {
       if (!/^[\x20-\x7e]{4}$/.test(name) || ![axis.min, axis.default, axis.max].every(Number.isFinite)) continue;
       values[name] = axis.default;
-      const slider = document.createElement('input'); slider.type = 'range'; slider.className = 'field-range'; slider.min = String(axis.min); slider.max = String(axis.max); slider.step = 'any'; slider.value = String(axis.default);
-      const output = document.createElement('output'); output.textContent = slider.value; slider.setAttribute('aria-label', axis.name || name);
-      const label = viewerField(axis.name || name, slider, axisRows); label.append(output); controls.set(name, slider);
-      slider.addEventListener('input', () => { values[name] = Number(slider.value); output.textContent = slider.value; repaintAxes(); });
+      const step = axis.max - axis.min > 20 ? 1 : (axis.max - axis.min) / 200 || 1;
+      controls.set(name, slider(axis.name || name, axis.min, axis.max, step, axis.default, step === 1 ? whole : v => v.toFixed(2), v => { values[name] = v; repaintAxes(); }));
     }
     const instances = Object.entries(variable.namedVariations ?? {}).slice(0, 100);
     const instance = viewerSelect([['', 'Default'], ...instances.map(([name]) => [name, name] as [string, string])], toolbar, 'Instance'); instance.parentElement!.hidden = !instances.length;
     const reset = (coordinates?: Record<string, number>) => {
-      for (const [name, control] of controls) { values[name] = coordinates?.[name] ?? axes[name]!.default; control.value = String(values[name]); control.dispatchEvent(new Event('input')); }
+      for (const [name, control] of controls) { values[name] = coordinates?.[name] ?? axes[name]!.default; control.value = String(values[name]); showPillSlider(control, Number(control.step) === 1 ? whole : v => v.toFixed(2)); }
       repaintAxes();
     };
-    instance.addEventListener('change', () => reset(variable.namedVariations?.[instance.value])); viewerButton('Reset', () => { size.value = '48'; sample.style.fontSize = '48px'; instance.value = ''; reset(); }, toolbar); reset();
+    instance.addEventListener('change', () => reset(variable.namedVariations?.[instance.value]));
+    // A variable face opens on its regular weight when it has a named one, the weight most text is set in.
+    const regular = axes.wght && axes.wght.default !== 400 ? instances.find(([, at]) => at.wght === 400 && Object.entries(at).every(([name, value]) => name === 'wght' || value === axes[name]?.default)) : undefined;
+    if (regular) instance.value = regular[0];
+    reset(regular?.[1]);
     const embedding = readFontEmbedding(sfnt.buffer.slice(sfnt.byteOffset, sfnt.byteOffset + sfnt.byteLength) as ArrayBuffer);
     const details = detailList([['Family', font.familyName ?? source.name], ['Style', font.subfamilyName ?? ''], ['PostScript name', font.postscriptName ?? ''], ['Format', source.format.toUpperCase()],
       ...(input.collection ? [['Collection face', `${input.collection.index + 1} / ${input.collection.count}`] as [string, string]] : []),
-      ['Characters', String(font.characterSet.length)], ['Licence', source.licence ?? 'Not supplied'], ['Embedding flags', [embedding.permission, embedding.noSubsetting ? 'No subsetting' : '', embedding.bitmapOnly ? 'Bitmap embedding only' : ''].filter(Boolean).join(', ')]]);
-    const glyphPanel = document.createElement('section'); glyphPanel.hidden = true;
-    const glyphTools = document.createElement('div'); glyphTools.className = 'asset-viewer-toolbar'; const glyphs = document.createElement('div'); glyphs.className = 'asset-font-glyphs';
-    const glyphCount = document.createElement('output'); let offset = 0;
-    const codes = font.characterSet.filter(cp => cp >= 32 && cp <= 0x10ffff);
-    const paint = () => {
-      glyphs.replaceChildren(); glyphCount.textContent = codes.length ? `${offset + 1}-${Math.min(offset + 96, codes.length)} / ${codes.length}` : '0 / 0';
-      for (const cp of codes.slice(offset, offset + 96)) {
-        const b = viewerButton(`U+${cp.toString(16).toUpperCase().padStart(4, '0')}`, () => { sample.value += String.fromCodePoint(cp); tab.value = 'sample'; tab.dispatchEvent(new Event('change')); }, glyphs);
-        const glyph = document.createElement('span'); glyph.className = 'asset-font-glyph'; glyph.style.fontFamily = `"${family}"`; glyph.style.fontStyle = face.style; glyph.style.fontWeight = sample.style.fontWeight; glyph.style.fontVariationSettings = sample.style.fontVariationSettings; glyph.textContent = String.fromCodePoint(cp);
-        const code = document.createElement('span'); code.className = 'asset-font-glyph-code'; code.textContent = b.textContent; b.replaceChildren(glyph, code);
-      }
+      ['Characters', String(font.characterSet.length)], ['Glyphs', String(font.numGlyphs)], ['Licence', source.licence ?? 'Not supplied'], ['Embedding flags', [embedding.permission, embedding.noSubsetting ? 'No subsetting' : '', embedding.bitmapOnly ? 'Bitmap embedding only' : ''].filter(Boolean).join(', ')]]);
+    specimen.append(sample, details);
+    const codes = font.characterSet.filter(cp => cp > 32 && cp <= 0x10ffff && cp !== 0x7f && cp !== 0xa0);
+    /** The font the glyph view reads: the chosen instance of a variable face, else the face. */
+    const current = (): InspectedFont => {
+      if (controls.size && variable.getVariation) { try { return variable.getVariation({ ...values }) as InspectedFont; } catch { /* the default instance still draws */ } }
+      const face: object = font;
+      return face as InspectedFont;
     };
-    viewerButton('Previous characters', () => { offset = Math.max(0, offset - 96); paint(); }, glyphTools); glyphTools.append(glyphCount);
-    viewerButton('Next characters', () => { if (offset + 96 < codes.length) offset += 96; paint(); }, glyphTools); glyphPanel.append(glyphTools, glyphs);
-    tab.addEventListener('change', () => { const chars = tab.value === 'characters'; sample.hidden = axisRows.hidden = chars; glyphPanel.hidden = !chars; if (chars) paint(); });
+    const stem = (font.postscriptName || font.familyName || input.filename.replace(/\.[^.]+$/, '') || 'glyph').replace(/[^\w.-]+/g, '-');
+    const showView = (view: string) => {
+      const chars = view === 'characters';
+      if (chars && !glyphs) { glyphs = mountGlyphInspector({ font: current, codes, dress: el => { dress(el); dressed.add(el); }, stem, signal: own.signal }); content.append(glyphs.el); }
+      specimen.hidden = chars; size.closest<HTMLElement>('.pill-slider')!.hidden = chars; if (glyphs) glyphs.el.hidden = !chars;
+      content.classList.toggle('is-characters', chars);
+    };
+    wireSeg(toolbar, { onChange: showView });
     if (host?.state) {
       const install = viewerButton('Add to my fonts', () => { void (async () => {
         install.disabled = true;
@@ -156,8 +178,9 @@ async function mountFace(root: HTMLElement, input: FaceInput, source: AssetViewe
           : await (await import('../lib/font-asset-handler.ts')).installFontAsset(host, new File([sfnt as Uint8Array<ArrayBuffer>], input.filename, { type: 'application/octet-stream' })); if (!signal.aborted) install.textContent = t(result ? 'Font added' : 'Font could not be added'); }
         catch { if (!signal.aborted) { install.textContent = t('Try again'); install.disabled = false; } }
       })(); }, toolbar);
+      install.classList.add('asset-font-install');
     }
-    content.append(sample, axisRows, glyphPanel, details); root.append(toolbar, content);
+    content.append(specimen); root.append(toolbar, sliders, content);
     return () => { signal.removeEventListener('abort', dispose); dispose(); };
   } catch (error) { signal.removeEventListener('abort', dispose); dispose(); throw error; }
 }

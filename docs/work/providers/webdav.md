@@ -52,7 +52,7 @@ config-managed entries ([YunoHost](../install.md#7-yunohost)).
 <!--i:eti-monitor-->
 ## Guided connection in the app
 
-1. Open **Assets & tools > Providers** at `/admin#/providers` and choose **Guided connection**
+1. Open **Assets & tools > Asset sources** at `/admin#/providers` and choose **Guided connection**
    on the WebDAV storage card.
 2. Enter the server type and URL, the folder to expose, the catalog mapping and the member
    groups. Group and section fields take one exact name per line; a comma is part of the

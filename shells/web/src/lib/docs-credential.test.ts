@@ -81,7 +81,7 @@ test('after release a tap does nothing', () => {
 test('the in-app reader loads the mark stylesheet the docs site uses', () => {
   const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
   assert.match(read('../styles/parts/docs-credential-app.css'), /@import '\.\/docs-credential\.css' layer\(views\);/);
-  for (const view of ['../views/docs.ts', '../views/document-model.ts']) {
+  for (const view of ['../views/docs.ts', '../views/document-model.ts', '../components/docs-window.ts', '../components/ask-panel.ts']) {
     assert.match(read(view), /import '\.\.\/styles\/parts\/docs-credential-app\.css';/, `${view} loads the mark's stylesheet`);
   }
   assert.match(read('../../../../docs/build.ts'), /docs-credential\.css'/, 'the docs site reads the same file');

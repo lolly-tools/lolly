@@ -204,8 +204,9 @@ test('path shortcuts and installed-app view forms preserve queries in the actual
       const target = await page.evaluate(async name => { const path = '/src/lib/deep-link.ts'; return (await import(path)).deepLinkToHash(`lolly://${name}`); }, route);
       assert.equal(target, `#/${route}`);
       await page.goto('about:blank');
+      // History opens as a window over the view the address bar last held.
       await page.goto(origin! + '/' + target);
-      await page.locator(route === 'learning' ? '.learning-ui' : '.history-view').waitFor();
+      await page.locator(route === 'learning' ? '.learning-ui' : 'dialog.app-history-window[open] .app-history-window-body').waitFor();
     }
   } finally { await context.close(); }
 });

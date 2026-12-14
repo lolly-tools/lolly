@@ -4,7 +4,7 @@ Read the complete documentation at <https://lolly.tools/info>. This directory is
 
 Edit page metadata and navigation in [manifest.json](manifest.json), then run `node scripts/sync-docs-navigation.ts` from the repository root. The generated declarations in `docs/build.ts`, this index, public search, Markdown and agent indexes all follow that manifest.
 
-Lolly Work packages a generated, version-pinned subset for its existing console and offline installations. Update the source here; do not edit the generated Lolly Work copy. [The bundle instructions](work/README.md) describe the workflow.
+Every Lolly and Lolly Work deployment serves this documentation from the Lolly web build at `/info/`. [The Lolly Work guide notes](work/README.md) cover version tokens and signed console screenshots.
 
 Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots retain their original MPL-2.0 terms and third-party notices. See [LICENSE](LICENSE) and [work/LICENSE](work/LICENSE). The generator and code examples remain MPL-2.0.
 
@@ -118,6 +118,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Determinism | [determinism.md](determinism.md) |
 | Reproducibility | [reproducibility.md](reproducibility.md) |
 | Build a tool | [authoring-tools.md](authoring-tools.md) |
+| Agents make tools | [agents-make-tools.md](agents-make-tools.md) |
 | Tool skills | [tool-skills.md](tool-skills.md) |
 | Tool manifests | [tool-manifest.md](tool-manifest.md) |
 | Tool inputs | [tool-inputs.md](tool-inputs.md) |

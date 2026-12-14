@@ -351,13 +351,19 @@ test('M4 review: mentions, inbox notice, Open thread, unread, filters, jump and 
     // Jump: Next thread walks to the thread on the second artboard, which becomes the
     // artboard in view (pins are drawn for that artboard only); Previous comes back.
     assert.equal(await pinFor(reviewer.page, farId).count(), 0, 'the second artboard is not the one in view yet');
-    const board2Before = await reviewer.page.locator('#tool-canvas [data-frame-id="board2"]').boundingBox();
     await panelButton(reviewer.page, 'Next thread');
     await waitThreadOpen(reviewer.page, farId, 'green ellipse');
     await pinFor(reviewer.page, farId).waitFor();
     await reviewer.page.waitForFunction(id => !document.querySelector(`.collab-comment-pins [data-comment-thread="${id}"]`), mentionId, { polling: 'raf' });
-    const board2After = await reviewer.page.locator('#tool-canvas [data-frame-id="board2"]').boundingBox();
-    assert.ok(board2Before && board2After && board2After.width > board2Before.width * 2, `the view moved to the second artboard: ${JSON.stringify({ board2Before, board2After })}`);
+    await reviewer.page.waitForFunction(id => {
+      const pin = document.querySelector(`.collab-comment-pins [data-comment-thread="${id}"]`)?.getBoundingClientRect();
+      const stage = document.querySelector('.tool-stage')?.getBoundingClientRect();
+      const board = document.querySelector('#tool-canvas [data-frame-id="board2"]')?.getBoundingClientRect();
+      if (!pin || !stage || !board) return false;
+      const x = pin.left + pin.width / 2;
+      const y = pin.top + pin.height / 2;
+      return [stage, board].every(area => x >= area.left && x <= area.right && y >= area.top && y <= area.bottom);
+    }, farId, { polling: 'raf' });
     await panelButton(reviewer.page, 'Previous thread');
     await waitThreadOpen(reviewer.page, mentionId, 'Done, the colour is fixed.');
     await pinFor(reviewer.page, mentionId).waitFor();

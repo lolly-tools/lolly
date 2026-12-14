@@ -366,8 +366,7 @@ export function preflightBodyHtml(view: PreflightView): string {
         `<li class="preflight-finding is-${r.tone}" data-finding-id="${escape(r.id)}">`
         + `<span class="preflight-finding-figure">`
         + icon(metaphorIcon(r.id), { className: 'preflight-finding-metaphor' })
-        + `<span class="preflight-finding-badge">${icon(statusIcon(r.tone), { className: 'preflight-finding-badge-icon' })}</span>`
-        + `</span>`
+        + `<span class="preflight-finding-badge">${icon(statusIcon(r.tone), { className: 'preflight-finding-badge-icon' })}</span></span>`
         + `<span class="preflight-finding-text">${r.title ? `<span class="preflight-finding-title">${escape(r.title)}</span>` : ''}${escape(r.text)}`
         + (r.details?.length ? `<ul class="preflight-finding-details">${r.details.map((d) => `<li>${escape(d)}</li>`).join('')}</ul>` : '')
         // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated on the next line

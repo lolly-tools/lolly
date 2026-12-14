@@ -492,6 +492,14 @@
         "input-well": {
           "$type": "shadow",
           "$value": "{lolly.foundation.bevel.input-well}"
+        },
+        "card-well": {
+          "$type": "shadow",
+          "$value": "{lolly.foundation.bevel.card-well}"
+        },
+        "warn-well": {
+          "$type": "shadow",
+          "$value": "{lolly.foundation.bevel.warn-well}"
         }
       },
       "type": {

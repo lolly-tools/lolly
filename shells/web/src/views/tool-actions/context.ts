@@ -252,7 +252,10 @@ export interface ActionsCtx {
   designAuditRows: readonly PreflightRow[];
   designAuditOpen: boolean;
   designAuditGeneration: number;
+  exportSurfaceOpen: boolean;
+  preflightDirty: boolean;
   lastCounts: readonly Count[];
+  lastCountsKey: string | null;
   costRevealed: boolean;
   costUseExpired: boolean;
   costSlotMounted: boolean;
@@ -271,7 +274,7 @@ export interface ActionsCtx {
   curUnit: string;
   sendOpen: boolean;
   sendTargetsReady: Promise<void>;
-  multiBtn: HTMLButtonElement;
+  makingVariants?: boolean;
   previewing: boolean;
   /** The mounted rights row (plan 253), or undefined on a runtime without it. */
   rightsRow: RightsRowHandle | undefined;

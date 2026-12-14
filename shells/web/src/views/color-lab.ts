@@ -3240,7 +3240,6 @@ function shellHtml(): string {
 
     <header class="lab-head">
       <h1>${escape(t('Colour Lab'))}</h1>
-      <p class="lab-sub">${escape(t('Everything about one colour: where it lands in perceptual space, which displays can show it, how much room is left, and what it is called in every notation.'))}</p>
     </header>
 
     <!-- 1 · SET A COLOUR. Three ways in, none of them in a sidebar. -->

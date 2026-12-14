@@ -60,7 +60,8 @@ export function logoTileHtml(variant: string, identity: string, slot: LogoSlot |
   // treatment alone, filled or empty. Assistive names keep the full slot name.
   const name = opts.label ?? (tm ? tm.label : slot?.label ?? prettify(variant));
   const fullName = opts.label ?? slot?.label ?? variantLabel(variant);
-  const hint = slot ? t('Click to replace') : (tm ? tm.hint : t('A mark named its own way.'));
+  // A filled tile says how to replace its mark on hover; an empty one says what the slot is for.
+  const hint = slot ? '' : (tm ? tm.hint : t('A mark named its own way.'));
   // The whole tile is the file input's label and its drop target: data-file-drop
   // marks it, and logo-intake.ts wires the drop through lib/file-drop-tile.ts to
   // the same placement a picked file takes.
@@ -74,10 +75,10 @@ export function logoTileHtml(variant: string, identity: string, slot: LogoSlot |
   return `<div class="be-logo-slot${slot ? ' is-filled' : ''}" data-be-logo="${escapeText(variant)}" data-treatment="${treatment ?? 'custom'}" data-shape="${logoTileShape(variant)}">
         <div class="be-logo-slot-head"><span class="be-logo-slot-name">${escapeText(name)}</span>
           ${slot && !slot.shipped ? closeButtonHtml({ size: 'sm', danger: true, className: 'be-logo-del', label: tRaw('Remove the {name} mark', { name: fullName }), attrs: { 'data-logo-del': variant, 'data-identity': identity } }) : ''}</div>
-        <label class="be-logo-drop" data-file-drop data-drop-label="${escapeText(slot ? t('Drop to replace') : t('Drop to add'))}">
+        <label class="be-logo-drop" data-file-drop data-drop-label="${escapeText(slot ? t('Drop to replace') : t('Drop to add'))}"${slot ? ` title="${escapeText(t('Click to replace'))}"` : ''}>
           ${body}
           <input type="file" class="be-logo-file visually-hidden" data-logo-file="${escapeText(variant)}" data-identity="${escapeText(identity)}" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="${escapeText(tRaw('Replace the {name} mark', { name: fullName }))}">
         </label>
-        <p class="be-logo-hint">${escapeText(hint)}</p>
+        ${hint ? `<p class="be-logo-hint">${escapeText(hint)}</p>` : ''}
       </div>`;
 }

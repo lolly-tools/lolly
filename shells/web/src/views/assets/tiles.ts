@@ -183,20 +183,25 @@ export async function computeBrandFonts(cat: CatCtx): Promise<CatFont[]> {
     out.push({ family, role, stack, typeLine, downloads, onDevice });
   };
   const tokenFonts: Array<[string, string]> = [['{font.brand}', t('Brand - UI & body')], ['{font.mono}', t('Brand - monospace')]];
-  for (const [ref, role] of tokenFonts) {
-    let family = '';
-    try { family = familyFromTokenValue(await host.tokens?.resolve?.(ref)); } catch { /* unresolved */ }
+  const [resolvedTokens, userFonts] = await Promise.all([
+    Promise.all(tokenFonts.map(async ([ref, role]) => {
+      try { return { family: familyFromTokenValue(await host.tokens?.resolve?.(ref)), role }; }
+      catch { return { family: '', role }; }
+    })),
+    listUserFonts(host as unknown as Parameters<typeof listUserFonts>[0]).catch(() => null),
+  ]);
+  for (const { family, role } of resolvedTokens) {
     if (!family) continue;
     const spec = FONTS.find(f => f.family.toLowerCase() === family.toLowerCase());
     if (spec) push(spec.family, role, spec.stack, `${spec.variable ? t('Variable') : t('Static')} · ${spec.weights}`, spec.downloads, false);
     else push(family, role, `'${family}', var(--font-brand, ui-sans-serif, sans-serif)`, t('Brand font · on this device'), [], true);
   }
-  try {
-    for (const uf of await listUserFonts(host as unknown as Parameters<typeof listUserFonts>[0])) {
+  if (userFonts) {
+    for (const uf of userFonts) {
       push(uf.family, uf.primary ? t('Brand - primary') : t('Added font'),
         `'${uf.family}', ui-sans-serif, sans-serif`, `${uf.weights}${uf.italic ? ` · ${t('italic')}` : ''} · ${isTauriShell() ? t('on this device') : t('in this browser')}`, [], true);
     }
-  } catch { /* user fonts unavailable - brand tokens still stand */ }
+  }
   return out;
 }
 export async function reload(cat: CatCtx): Promise<void> {
@@ -205,10 +210,11 @@ export async function reload(cat: CatCtx): Promise<void> {
   // distinct "couldn't load" state (with a Retry) rather than the identical-looking empty
   // catalogue. The other two loads degrade quietly (uploads/profile are best-effort).
   let failed = false;
+  const coverTheme = (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light') as ThumbTheme;
   // The design system's own material plus what is shared, unless this viewer asked for
   // everything. A catalog with no scope lists the same rows either way.
   const everySystem = cat.allSystems && typeof host.assets._queryEverySystem === 'function';
-  const [catalog, user, prof, livePal, trashEntries, scope] = await Promise.all([
+  const [catalog, user, prof, livePal, trashEntries, scope, thumbLeads, brandFonts] = await Promise.all([
     (everySystem ? host.assets._queryEverySystem!({ includeDeprecated: true }) : host.assets.query({ includeDeprecated: true })).catch(() => { failed = true; return [] as AssetRef[]; }),
     host.assets._listUserAssets().catch(() => [] as AssetRef[]),
     host.profile.get().catch(() => null),
@@ -216,23 +222,21 @@ export async function reload(cat: CatCtx): Promise<void> {
     // The Trash's size for the uploads section's Trash button (plan 277 P3).
     createTrash(host).list({ sessions: false }).catch(() => []),
     host.assets._assetScope?.().catch(() => null) ?? null,
+    audioThumbLeads(host, coverTheme),
+    computeBrandFonts(cat).catch(() => [] as CatFont[]),
   ]);
   if (!cat.mounted) return;
   cat.scope = scope;
   cat.trashCount = trashEntries.length;
   cat.palette = livePal;
   cat.coverMap = loadAudioCovers(prof);
-  const coverTheme = (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light') as ThumbTheme;
-  cat.coverPool = audioThumbPool(livePal, host, coverTheme, await audioThumbLeads(host, coverTheme));
-  cat.catFonts = await computeBrandFonts(cat).catch(() => [] as CatFont[]);
+  cat.coverPool = audioThumbPool(livePal, host, coverTheme, thumbLeads);
+  cat.catFonts = brandFonts;
   cat.loadFailed = failed;
   cat.profile = prof;
   cat.favSet = loadFavouriteAssets(prof);
   cat.hiddenSet = loadHiddenAssets(prof);
   setOverrides(cat, loadAssetCategories(prof));
-  cat.headshotUrl = prof?.headshot?.id
-    ? (await host.assets.get(prof.headshot.id).catch(() => null))?.url || ''
-    : '';
   const userVisual = user.filter(a => a.id !== HEADSHOT_ID);
   // Catalog first, then user uploads; the rule itself is gridAdmits in shared.ts,
   // so a test can ask what the grid shows without mounting the view.
@@ -250,17 +254,22 @@ export async function reload(cat: CatCtx): Promise<void> {
   }
   cat.searchHaystack = null; // asset set changed - drop the stale search index
 
-  // Colour pairings for the themable-icon styler - only if the catalog supplies them.
-  if (cat.allAssets.some(isThemable) && typeof host.assets._iconThemes === 'function') {
-    const ground = readAssetGround();
-    cat.iconThemes = await host.assets._iconThemes(undefined, ground).catch(() => [] as IconTheme[]);
+  const wantIconThemes = cat.allAssets.some(isThemable) && typeof host.assets._iconThemes === 'function';
+  const wantPhotoTreatments = cat.allAssets.some(a => a.type === 'raster') && typeof host.assets._photoTreatments === 'function';
+  const ground = wantIconThemes ? readAssetGround() : undefined;
+  const [headshotAsset, iconThemes, photoTreatments] = await Promise.all([
+    prof?.headshot?.id ? host.assets.get(prof.headshot.id).catch(() => null) : null,
+    wantIconThemes ? host.assets._iconThemes!(undefined, ground!).catch(() => [] as IconTheme[]) : null,
+    wantPhotoTreatments ? host.assets._photoTreatments!().catch(() => [] as PhotoTreatment[]) : null,
+  ]);
+  cat.headshotUrl = headshotAsset?.url || '';
+  if (iconThemes && ground) {
+    cat.iconThemes = iconThemes;
     cat.iconThemeGround = ground;
     cat.catIconTheme = iconThemeForGround(cat.catIconTheme, ground);
   }
-  // Photo colour treatments (greyscale/duotone) for raster groups - the bitmap sibling
-  // of the icon colours; only fetched when the catalogue actually holds raster assets.
-  if (cat.allAssets.some(a => a.type === 'raster') && typeof host.assets._photoTreatments === 'function') {
-    cat.photoTreatments = await host.assets._photoTreatments().catch(() => [] as PhotoTreatment[]);
+  if (photoTreatments) {
+    cat.photoTreatments = photoTreatments;
     if (cat.catPhotoTreatment && !cat.photoTreatments.some(t => t.id === cat.catPhotoTreatment)) cat.catPhotoTreatment = null;
   }
 }
@@ -330,7 +339,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
     right: `${viewOptionsButtonHtml('cat-viewopts-btn', { expanded: cat.viewOptsOpen, hasActive: catalogHasActiveOptions(cat) })}${history}`,
     popover: `
         <div class="cat-viewopts filter-popover view-options" role="group" aria-label="${escapeText(t('View options'))}"${cat.viewOptsOpen ? '' : ' hidden'}>
-          ${favouritesViewSection(cat.favView, { show: cat.favStripOn, hidden: cat.catLayout !== 'grid', toggleClass: 'cat-favstrip-toggle' })}
+          ${favouritesViewSection(cat.favView, { show: cat.favStripOn, toggleClass: 'cat-favstrip-toggle' })}
           ${viewOptionsSection(t('Layout'), layoutControlHtml('catalog-layout', cat.catLayout, 'data-catlayout') + cardSizeHtml(cat.cardSize, cat.catLayout === 'list') + densityHtml('catalog-density', cat.catDensity).replaceAll('data-density-mode', 'data-catdensity'))}
           ${sortSection('catalog-sort', [
             { id: 'default', label: t('Default') },
@@ -353,7 +362,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
 // as a function is built only when the group is open: a folded group keeps a placeholder
 // and cat.deferredBodies holds the builder until expandDeferred() runs it, so a library
 // with dozens of folded groups builds none of their tiles up front.
-export function groupSection(cat: CatCtx, key: string, label: string, count: number | null, body: string | (() => string), extraClass = ''): string {
+export function groupSection(cat: CatCtx, key: string, label: string, count: number | null, body: string | (() => string), extraClass = '', headerControls = ''): string {
   const { collapsed } = cat;
   const isCollapsed = collapsed.has(key) && !cat.query;
   let bodyHtml = typeof body === 'string' ? body : '';
@@ -367,6 +376,7 @@ export function groupSection(cat: CatCtx, key: string, label: string, count: num
         ${count != null ? `<span class="cat-group-count">${count}</span>` : ''}
         <span class="cat-group-chevron">${CHEVRON}</span>
       </button>
+      ${headerControls}
       <div class="cat-group-body">${bodyHtml}</div>
     </section>`;
 }

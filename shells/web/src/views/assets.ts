@@ -43,9 +43,11 @@ import { assetBaseId } from '../lib/asset-favourites.ts';
 import { icon } from '../lib/icons.ts';
 import { wireTileSelect } from '../lib/tile-select.ts';
 import { getSessionSource } from '../lib/session-source.ts';
+import { wireBrowseTouchDrag } from '../lib/browse-touch-drag.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
 import { wireEscapeClearsSelection } from '../lib/bulk-bar.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
+import { wireAssetTabDrop } from '../lib/projects-tab-drop.ts';
 import { modDecoderAvailable } from '../lib/mod-render.ts';
 import type { SwatchExportFormat } from '../lib/swatch-export.ts';
 import { PALETTE } from '../palette.ts';
@@ -480,6 +482,10 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     },
   }); cat.releaseSearch = releaseSearch;
   viewEl.addEventListener('dragstart', cat.wiring.onTileDragStart);
+  // A card released on the Projects tab asks which project takes the card.
+  const tabDrop = new AbortController();
+  wireBrowseTouchDrag(viewEl, '.cat-tile[data-id][draggable="true"]', tabDrop.signal);
+  wireAssetTabDrop((ids) => { void cat.bulk.addToProject(ids); }, tabDrop.signal);
   // The ground behind the assets follows the app's light or dark scheme until the Dark
   // ground switch says otherwise, so a theme change while the view is open moves it too.
   const groundObserver = new MutationObserver(() => cat.wiring.syncAssetGround());
@@ -502,7 +508,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();
     cat.actionsPopover?.close();
-    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart);
+    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort();
     // Deferred deletions must not outlive the view that owns their Undo.
     flushUndoToasts();
     cancelArrivalAah();

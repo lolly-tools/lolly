@@ -109,7 +109,8 @@ for (const theme of THEMES) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: theme, serviceWorkers: 'block' });
   await context.addInitScript(() => { (globalThis as unknown as { __lollyBakeCovers: boolean }).__lollyBakeCovers = true; });
   const page = await context.newPage();
-  await page.goto(`${base}/`, { waitUntil: 'load', timeout: 180_000 });
+  // Alphabetical order exposes every tool, including cards filed in the default folder.
+  await page.goto(`${base}/#/?sort=az`, { waitUntil: 'load', timeout: 180_000 });
   await page.waitForSelector('.gtile', { timeout: 120_000 });
   for (const name of ['Skip for now', 'Got it']) {
     const b = page.getByText(name, { exact: true }).first();

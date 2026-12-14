@@ -62,10 +62,8 @@ test('each app theme gets its own logo on the row cover, horizontal first, and a
   } };
   const logos = async () => (await previewOf(h as never, record as never)).logos;
   assert.deepEqual(await logos(), {
-    light: '/catalog/lolly/logo/horizontal.svg', dark: '/catalog/lolly/logo/horizontal-reverse.svg', brand: '/catalog/lolly/logo/horizontal-on-brand.svg',
-  }, 'light reads the primary form, dark the reverse, brand the on-brand form');
-  missing.add('lolly/logo/horizontal-on-brand');
-  assert.equal((await logos()).brand, '/catalog/lolly/logo/horizontal-reverse.svg', 'brand falls back to the reverse');
+    light: '/catalog/lolly/logo/horizontal.svg', dark: '/catalog/lolly/logo/horizontal-reverse.svg', brand: '/catalog/lolly/logo/horizontal-reverse.svg',
+  }, 'light reads the primary form, dark and brand the reverse');
   missing.add('lolly/logo/horizontal-reverse');
   assert.equal((await logos()).brand, '/catalog/lolly/logo/horizontal.svg', 'then to the primary');
   missing.add('lolly/logo/horizontal');
@@ -81,15 +79,14 @@ test('each app theme gets its own logo on the row cover, horizontal first, and a
   assert.equal(cover.getAttribute('aria-hidden'), 'true');
   assert.deepEqual([...cover.querySelectorAll('img.ds-cover-logo[data-looks]')].map(img => [img.getAttribute('src'), img.getAttribute('data-looks')]), [
     ['/catalog/lolly/logo/horizontal.svg', 'light'],
-    ['/catalog/lolly/logo/horizontal-reverse.svg', 'dark'],
-    ['/catalog/lolly/logo/horizontal-on-brand.svg', 'brand'],
+    ['/catalog/lolly/logo/horizontal-reverse.svg', 'dark brand'],
   ]);
   const mono = cover.querySelector<HTMLElement>('.ds-cover-mono')!;
   assert.equal(mono.textContent, 'L');
   assert.equal(mono.dataset.looks, '', 'every theme has a logo, so the monogram stays hidden');
-  cover.querySelector('img[data-looks="dark"]')!.dispatchEvent(new Event('error'));
-  assert.equal(cover.querySelector('img[data-looks="dark"]'), null, 'the failed image leaves');
-  assert.equal(mono.dataset.looks, 'dark', 'and the monogram shows in its place under the dark theme');
+  cover.querySelector('img[data-looks="dark brand"]')!.dispatchEvent(new Event('error'));
+  assert.equal(cover.querySelector('img[data-looks="dark brand"]'), null, 'the failed image leaves');
+  assert.equal(mono.dataset.looks, 'dark brand', 'and the monogram shows in its place under the dark and brand themes');
   assert.equal(body.querySelector('.ds-row-preview'), null, 'the old 391px specimen is gone from the card');
 });
 

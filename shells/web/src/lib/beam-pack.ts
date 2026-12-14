@@ -138,6 +138,7 @@ import {
 } from '../collab/beam-protocol.ts';
 import type { BeamItem, BeamKind, BeamOfferDraft, BeamSource } from '../collab/beam-protocol.ts';
 import { loadNamespace, tRaw } from '../i18n.ts';
+import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
 
 // ── Copy ──────────────────────────────────────────────────────────────────────
 //
@@ -517,7 +518,7 @@ export async function defaultSanitizeSvg(bytes: Uint8Array): Promise<Uint8Array>
     throw new BeamPackError('unsafe-item', 'no SVG sanitiser on this device');
   }
   const DOMPurify = (await import('dompurify')).default;
-  const dom = DOMPurify.sanitize(new TextDecoder().decode(bytes), {
+  const dom = DOMPurify.sanitize(inlineLocalUse(new TextDecoder().decode(bytes)).markup, {
     USE_PROFILES: { svg: true, svgFilters: true },
     RETURN_DOM: true,
   }) as unknown as ParentNode;

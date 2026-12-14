@@ -1,11 +1,11 @@
 {
  "v": 1,
  "source": {
-  "fingerprint": "ca63edcb38f4a4d8fce6069a5668200c"
+  "fingerprint": "00807ef2a6d83343b0b7a77f45afeec5"
  },
  "contexts": {
-  "1ab65bd5065c9a06b1422b447a56a030": "light",
-  "8f29a9162aed1509f97a72f92953bc2d": "dark"
+  "c5214392287296c6e63420e11088697d": "light",
+  "e866f6171e7d3a65d1b1d13179f5d237": "dark"
  },
  "covers": {
   "design": {

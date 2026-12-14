@@ -981,7 +981,7 @@ test('the Mini size shows how far through the track it is, and nothing for a liv
   radio.dock.destroy();
 });
 
-test('brand mark silhouette lives outside .audio-dock-face with mix-blend-mode:difference and tracks vizspace geometry', async () => {
+test('brand mark stage blends outside the scrolling face while its button fades and tracks vizspace geometry', async () => {
   const richViz = {
     supported: () => true,
     getAnalyser: () => null,
@@ -1008,7 +1008,9 @@ test('brand mark silhouette lives outside .audio-dock-face with mix-blend-mode:d
 
   assert.equal(stage.parentElement, root, 'brandmark stage is a direct child of .audio-dock');
   assert.ok(!face.contains(mark), 'brandmark stays outside .audio-dock-face so WebKit overflow-y:auto never isolates its blend');
-  assert.match(DOCK_CSS, /\.audio-dock-brandmark\s*\{[^}]*mix-blend-mode:\s*difference;/, 'uses mix-blend-mode:difference');
+  assert.equal(mark.parentElement, stage);
+  assert.match(DOCK_CSS, /\.audio-dock-brandmark-stage\s*\{[^}]*mix-blend-mode:\s*difference;/);
+  assert.match(DOCK_CSS, /\.audio-dock-brandmark\s*\{[^}]*transition:\s*opacity/);
 
   root.getBoundingClientRect = () => ({ left: 10, top: 20, right: 410, bottom: 520, width: 400, height: 500, x: 10, y: 20, toJSON: () => ({}) });
   space.getBoundingClientRect = () => ({ left: 10, top: 68, right: 410, bottom: 328, width: 400, height: 260, x: 10, y: 68, toJSON: () => ({}) });

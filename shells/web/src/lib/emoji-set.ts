@@ -111,6 +111,7 @@ export interface EmojiSetArtwork {
   art(entry: EmojiSetEntry, style?: EmojiRenderStyle): Promise<EmojiSetArt | null>;
   url(entry: EmojiSetEntry, style?: EmojiRenderStyle): Promise<string | null>;
   svgMarkup(entry: EmojiSetEntry, style?: EmojiRenderStyle): Promise<string | null>;
+  previewMarkup(entry: EmojiSetEntry, treatment: EmojiTreatmentV1, scope: string): Promise<string | null>;
   isSingleInkSet(): Promise<boolean>;
   destroy(): void;
 }
@@ -237,6 +238,12 @@ export async function loadEmojiSet(api: EmojiAPI | undefined, pin: EmojiPackPinV
       const resolved = await resolveStyledSvg(raw, entry, style, true);
       if (stopped) return null;
       return emojiSvgMarkup(resolved.svg);
+    },
+    async previewMarkup(entry, treatment, scope) {
+      const raw = await loadRaw(entry);
+      if (!raw || stopped) return null;
+      const svg = treatment.mode === 'original' ? raw.inked : (await applyEmojiTreatment(raw.prepared, treatment, entry.glyph.meaning)).svg;
+      return emojiSvgMarkup(svg, scope);
     },
     async isSingleInkSet() {
       if (stopped || !entries.length) return false;

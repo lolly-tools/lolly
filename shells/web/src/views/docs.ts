@@ -145,7 +145,7 @@ export async function mountDocs(
   viewEl.innerHTML = shellHtml(`<p class="docs-status">${t('Loading…')}</p>`, origin, profile?.firstname);
   mountBackPill(viewEl);
   mountHomeFab(viewEl);
-  mountViewTopbar(viewEl, host, { headshotId: profile?.headshot?.id });
+  mountViewTopbar(viewEl, host, { headshotId: profile?.headshot?.id, showBrandLogo: false });
   // One scope owns everything this mount sets up, and the view's cleanup disposes it at
   // once, even while the fetch is still in flight. #view persists across routes, so a
   // mount that loses that race checks scope.disposed after each await and stops before

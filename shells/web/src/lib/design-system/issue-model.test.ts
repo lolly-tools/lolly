@@ -56,18 +56,17 @@ test('Lolly Demo: four type roles over three faces, with their own notes', () =>
   assert.ok(issue.fonts.some(f => f.note.includes('Outfit has no italics')));
 });
 
-test('Lolly Demo: nine logo slots draw seven files, horizontal forms first', () => {
+test('Lolly Demo: eight logo slots draw six files, horizontal forms first', () => {
   const issue = issueOf(DEMO, 'Lolly Demo');
-  assert.equal(issue.facts.logos, 7);
-  assert.equal(issue.logos.length, 7);
-  assert.equal(issue.logos.flatMap(l => l.variants).length, 9);
-  assert.deepEqual(issue.logos.slice(0, 3).map(l => [l.id, l.ground]), [
+  assert.equal(issue.facts.logos, 6);
+  assert.equal(issue.logos.length, 6);
+  assert.equal(issue.logos.flatMap(l => l.variants).length, 8);
+  assert.deepEqual(issue.logos.slice(0, 2).map(l => [l.id, l.ground]), [
     ['lolly/logo/horizontal', 'surface-light'],
     ['lolly/logo/horizontal-reverse', 'surface-dark'],
-    ['lolly/logo/horizontal-on-brand', 'primary'],
   ]);
   assert.deepEqual(issue.logos[0]!.variants, ['Horizontal primary', 'Horizontal mono']);
-  assert.ok(issue.logos.slice(3).every(l => l.variants.every(v => v.startsWith('Vertical'))));
+  assert.ok(issue.logos.slice(2).every(l => l.variants.every(v => v.startsWith('Vertical'))));
 });
 
 test('Lolly Demo: six colourways in order, Spearmint canonical', () => {

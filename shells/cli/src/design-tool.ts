@@ -8,7 +8,7 @@ import { buildInputModel, loadTool, parseUrlState, inspectProduction, sha256Hex,
 import { collectProduction, productionContractFile, productionFile } from '@lolly-tools/node-shell/production';
 import { assertDesignValues as assertEngineDesignValues, designExportSize } from '../../../engine/src/design-tool/policy.ts';
 import { writeOut } from './output.ts';
-import { refused, usageError } from './exit-codes.ts';
+import { refused, unavailableHere, usageError } from './exit-codes.ts';
 import { authoringErrorMessage } from './authoring.ts';
 
 function assertDesignValues(...args: Parameters<typeof assertEngineDesignValues>): void {
@@ -29,12 +29,52 @@ export async function loadDesignToolPackage(path: string, trusted: boolean, sour
   return { bytes, tool, id };
 }
 
+/**
+ * A `.lolly` that carries a hand-written tool, not one made with Share with rules: its
+ * id and files, or null for a rules tool, which keeps the web shell path below.
+ */
+async function generalToolPackage(path: string): Promise<{ id: string; name: string; version: string; files: Map<string, Uint8Array> } | null> {
+  const contents = readLollyFile(new Uint8Array(await readFile(path)), { allowTool: true });
+  if (contents.manifest.kind !== 'tool') return null;
+  const files = bundledToolFiles(contents);
+  const manifest = files ? JSON.parse(new TextDecoder().decode(files.get('tool.json'))) as { name?: string; version?: string; designTool?: unknown } : null;
+  if (!files || !manifest || manifest.designTool) return null;
+  return { id: contents.manifest.tool.id, name: String(manifest.name ?? contents.manifest.tool.id), version: String(manifest.version ?? ''), files };
+}
+
+/**
+ * Render a hand-written tool from its file through the render path `lolly run <tool-id>`
+ * takes. The tool loads as sideloaded and its hooks run in the strict thread, after the
+ * same `--trust-tool` consent a rules tool asks for.
+ */
+async function runGeneralToolPackage(pack: NonNullable<Awaited<ReturnType<typeof generalToolPackage>>>, flags: Record<string, string>): Promise<void> {
+  if (!['1', 'true', 'on'].includes(flags['trust-tool'] || '')) throw usageError(`Review ${pack.name} ${pack.version}, then add --trust-tool to run its packaged hooks in the isolated reader.`, 'TRUST_REQUIRED');
+  const { output, export: format, 'trust-tool': _trust, quiet: _quiet, verbose: _verbose, strict: _strict, json: _json, ...params } = flags;
+  const [{ runToolCli }, { looseToolFetch }] = await Promise.all([import('./run.ts'), import('./tool.ts')]);
+  // Without a browser this path draws the formats the engine writes itself. A picture
+  // format needs the app, which is where a person opens the file anyway.
+  const formats: string[] = JSON.parse(new TextDecoder().decode(pack.files.get('tool.json'))).render?.formats ?? [];
+  const { formatFromOutput } = await import('./run.ts');
+  const asked = (format ?? (output ? formatFromOutput(output, formats) : null) ?? formats[0] ?? '').toLowerCase();
+  const { NODE_FORMATS } = await import('@lolly-tools/node-shell/raster');
+  if (asked && !NODE_FORMATS.includes(asked)) {
+    const here = formats.filter(f => NODE_FORMATS.includes(f.toLowerCase()));
+    throw unavailableHere(`A hand-written tool file is not drawn as ${asked} on the command line${here.length ? `; it is drawn as ${here.join(', ')} (--export=${here[0]})` : ''}. Open the file in Lolly for ${asked}.`, 'FORMAT_UNAVAILABLE');
+  }
+  const { 'trust-tool': _consent, ...cliFlags } = flags;
+  await runToolCli({ toolId: pack.id, params, cliFlags, ...(output ? { outputPath: output } : {}), ...(format ? { format } : {}), fetchFile: looseToolFetch(pack.id, pack.files), sideloaded: true, rejectUnknown: true });
+}
+
 export async function runDesignToolPackage(path: string, flags: Record<string,string>, prepared?: Awaited<ReturnType<typeof loadDesignToolPackage>>): Promise<void> {
   if (!prepared) {
     const bytes = new Uint8Array(await readFile(path));
     const contents = readLollyFile(bytes, { allowTool: true });
     const session = await import('./design-session.ts');
     if (session.isDesignSessionFile(contents)) { await session.runDesignSession(path, bytes, flags, contents); return; }
+  }
+  if (!prepared) {
+    const general = await generalToolPackage(path);
+    if (general) { await runGeneralToolPackage(general, flags); return; }
   }
   const { bytes, tool, id } = prepared ?? await loadDesignToolPackage(path, ['1','true','on'].includes(flags['trust-tool'] || ''));
   if (!tool.manifest.designTool) throw usageError('Choose a rules tool.', 'BAD_INPUT');

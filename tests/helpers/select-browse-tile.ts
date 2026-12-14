@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { Locator, Page } from 'playwright-core';
 
-/** Enter selection through the visible desktop checkbox or a real touch hold menu. */
+/** Enter selection through the checkbox, visible card actions, or the touch menu on cards without a button. */
 export async function selectBrowseTile(page: Page, tile: Locator, touch: boolean): Promise<void> {
   await tile.scrollIntoViewIfNeeded();
   if (!touch) {
     await tile.hover();
     await tile.locator('.tile-check, .cat-check').click();
+    return;
+  }
+  const actions = tile.locator('.tile-menu-btn:visible').first();
+  const select = page.getByRole('menuitem', { name: 'Select', exact: true });
+  if (await actions.count()) {
+    await actions.tap();
+    await select.tap();
     return;
   }
   const box = await tile.boundingBox();
@@ -16,10 +23,10 @@ export async function selectBrowseTile(page: Page, tile: Locator, touch: boolean
     await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
       { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 },
     ] });
-    await page.getByRole('menuitem', { name: 'Select', exact: true }).waitFor({ state: 'visible' });
+    await page.waitForTimeout(600);
   } finally {
     await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await input.detach();
   }
-  await page.getByRole('menuitem', { name: 'Select', exact: true }).click();
+  await select.tap();
 }

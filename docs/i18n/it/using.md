@@ -54,13 +54,13 @@ La scelta vale per questo lavoro. Viaggia nel link e nella sessione salvata. Ogn
 - **Zoom:** Cmd/Ctrl + scorrimento o pizzico sul trackpad, centrato sul puntatore. Con la tastiera, `0` o `Shift+1` adatta tutto, `1` o `Shift+0` imposta il 100% e `Shift+2` adatta la selezione. `+` / `−` fanno zoom attorno al puntatore se è sull'area di lavoro, altrimenti attorno al centro.
 - **Spostamento:** tieni premuto **Space** e trascina, oppure trascina con il pulsante centrale del mouse. I clic semplici restano disponibili per fare clic sulle parti del design.
 - **Tocco:** pizzica per fare zoom, trascina per spostare e tocca due volte per adattare.
-- **HUD dello zoom:** tieni premuta la spirale di Lolly nell'angolo per mostrare `−`, **Fit** e `+`. Un tocco breve sulla spirale continua ad aprire il menu del profilo.
+- **Zoom della tela**. Seleziona la percentuale per cambiare lo zoom o adattare la tela alla finestra. Il 100% mostra le dimensioni reali.
 
 In Lolly Design, **Fit all** comprende artboard e livelli liberi. Lo zoom manuale può scendere sotto il 20% finché la pagina riempie metà della vista. Il limite minimo è il più basso tra il 5% della scala Fit normale e il 2% di zoom assoluto.
 
 Cambiare la dimensione dell'output riadatta sempre la vista al contenuto.
 
-![L'HUD dello zoom aperto dalla spirale nell'angolo della tela - meno, Fit, più, poi gli interruttori del tema e del suono e la maniglia per spostarlo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom della tela](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Annulla e ripeti
 

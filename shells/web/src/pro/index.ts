@@ -25,7 +25,7 @@ import { mountKitPanel, type KitPanel } from './kit-panel.ts';
 import { mountFactoryLenses, type FactoryLensesController } from './factory-lenses.ts';
 import { captureKitEdits, restoreKit, type KitState } from './kit-model.ts';
 import { isHiddenSlot, BATCH_SLOT_PREFIX } from '../lib/batch-slots.ts';
-import { sizeSetsReadingOf } from '@lolly/engine';
+import { isUnit, sizeSetsReadingOf } from '@lolly/engine';
 import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import { wireHelpTips, unwireHelpTips } from '../components/help-tip.ts';
 import { createPrintPopoverController } from './print-popover.ts';
@@ -79,6 +79,8 @@ import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
+import { isBatchFile } from './file-source.ts';
+import { chooseSourceAssetField } from './source-asset.ts';
 import { runBatchWithProgress } from './run-overlay.ts';
 import { startBatchExport, isBatchRunActive } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
@@ -153,6 +155,7 @@ interface ProMountOpts {
 // resolves); `values` is the row's per-input value map (loose - coerced per the
 // input's declared type at render time).
 interface GridRow {
+  sourceAssetId?: string;
   savedSession?: boolean;
   kitOutputId?: string;
   uid: string;
@@ -337,10 +340,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   let goHome = () => { location.hash = '#/'; };   // replaced by the pill's `go` on the guarded path
   mountBackPill(viewEl, {
     intercept: (go) => {
-      // Only guard when there's unsaved, saveable work: a session needs at least
-      // one template row (doSave enforces it), so prompting otherwise would offer a
-      // "save" that can't succeed. Clean / empty → let the pill navigate.
-      if (!isDirty() || !state.rows.some(r => r.toolId)) return false;
+      if (!isDirty() || !state.rows.some(r => r.toolId || r.sourceAssetId)) return false;
       goHome = go;
       showSaveSessionDialog({
         // Open the Sessions popover, then arm the one-shot "leave after saving"
@@ -441,11 +441,12 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         const targets = [...rowActions.selection.ids];
         if (!targets.length) return;
         recordHistory();
+        let updated = 0;
         for (const uid of targets) {
-          await selectTemplate(uid, toolName, true);
+          if (await selectTemplate(uid, toolName, true)) updated++;
         }
         columns = renderGrid();
-        srAnnounce(tRaw('Updated template on {n} rows', { n: targets.length }));
+        srAnnounce(tRaw('Updated template on {n} rows', { n: updated }));
       });
     },
     onBulkFormat: (nextFormat) => {
@@ -650,23 +651,28 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   });
 
   // ── Template selection ──────────────────────────────────────────────────────
+  const pendingTemplate = new WeakMap<GridRow, symbol>();
   async function selectTemplate(uid: string, name: string, skipRender = false) {
     const row = rowByUid(uid);
     if (!row) return;
     const tool = toolByName.get(name);
     if (!tool) { if (!skipRender) renderGrid(); return; } // unknown text → revert to current
-    if (tool.id === row.toolId) return;
-    if (!skipRender) recordHistory();
-    rowErrors.delete(row.uid);
+    const change = Symbol();
+    pendingTemplate.set(row, change);
+    if (tool.id === row.toolId) return true;
     // Snapshot the columns that already exist (from other rows). Anything the new
     // tool introduces beyond these is brand-new and starts collapsed, so the user
     // opts into the fields they want; columns shared with other docs stay shown.
     const existingKeys = new Set(deriveColumns(state.rows.filter(r => r.manifest)).map((c: any) => c.key));
-    row.toolId = tool.id;
-    row.savedSession = false;
-    row.manifest = null;
     try {
       const loaded = await getTool(tool.id);
+      const source = row.sourceAssetId;
+      const field = source ? await chooseSourceAssetField(host, source, loaded.manifest) : null;
+      if (pendingTemplate.get(row) !== change || rowByUid(uid) !== row || (source && !field)) return false;
+      if (!skipRender) recordHistory();
+      rowErrors.delete(row.uid);
+      row.toolId = tool.id;
+      row.savedSession = false;
       row.artifactDigest = loaded.artifactDigest;
       row.manifest = loaded.manifest;
       // Drop values that no longer correspond to an input on the new tool, while keeping social schedule metadata.
@@ -681,17 +687,29 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       for (const [index, c] of introduced.entries()) {
         if (index >= 3 && !DEFAULT_VISIBLE_COLS.has(c.key)) state.collapsed.add(c.key);
       }
-    } catch {
-      row.toolId = '';
+      if (field) {
+        row.values[field.key] = field.value;
+        state.collapsed.delete(field.key);
+        delete row.sourceAssetId;
+        const label = loaded.manifest.inputs.find(input => input.id === field.key)?.label || field.key;
+        const notice = tRaw('Placed {file} in {field}.', { file: field.name, field: label });
+        showProgress(`<p class="pro-progress-msg">${escape(notice)}</p>`);
+      }
+    } catch (error) {
+      if (pendingTemplate.get(row) === change && rowByUid(uid) === row) {
+        showProgress(`<p class="pro-progress-msg pro-log-err" role="alert">${escape(error instanceof Error ? error.message : t('Could not open this template.'))}</p>`);
+      }
+      return false;
     }
     if (!skipRender) columns = renderGrid();
+    return true;
   }
 
   // ── Template search popover ───────────────────────────────────────────────
   const templatePicker = createTemplatePickerController({
     tools,
     async selectRowTemplate(uid, name) {
-      await selectTemplate(uid, name);
+      if (!await selectTemplate(uid, name)) return;
       const row = rowByUid(uid);
       if (!row) return;
       const fields = deriveColumns([row]).filter(c => c.type === 'blocks' || isCellEditable(c, row, ctx));
@@ -1222,8 +1240,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const doSave = async () => {
       const name = input.value.trim();
       if (!name) { input.focus(); return; }
-      if (!state.rows.some(r => r.toolId)) {
-        showProgress(`<p class="pro-progress-msg">Pick at least one template before saving a session.</p>`);
+      if (!state.rows.some(r => r.toolId || r.sourceAssetId)) {
+        showProgress(`<p class="pro-progress-msg">Add a file or choose a template before saving.</p>`);
         return;
       }
       const label = await sessions.save(name, state);
@@ -1387,7 +1405,12 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const toSheetBtn = viewEl.querySelector<HTMLButtonElement>('#pro-tosheet')!;
   toSheetBtn.addEventListener('click', () => {
     const cells: { art: { id: string } }[] = [];
-    for (const row of rowActions.scope()) {
+    const rows = rowActions.scope();
+    if (rows.some(row => Object.values(row.values).some(isBatchFile))) {
+      announce(t('Export file-backed rows as images before placing them in Print Sheet.'));
+      return;
+    }
+    for (const row of rows) {
       if (!row.toolId || !row.manifest) continue;
       // A Design row draws with its named field values written into its layers.
       const values = rowRenderValues(row);
@@ -1464,7 +1487,10 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const route = rowPreviewRoute({ ...row, values: rowRenderValues(row) }, row.manifest, state);
     const title = tRaw('{name}, row {n}', { name: row.manifest.name, n: state.rows.indexOf(row) + 1 });
     closePreview?.();
-    closePreview = openRowPreview(route, title, () => { closePreview = undefined; });
+    const image = Object.values(row.values).some(isBatchFile)
+      ? async (signal: AbortSignal) => (await renderRowToBlob(row, host, { format: 'png', width: row.outWidth, height: row.outHeight, unit: row.unit && isUnit(row.unit) ? row.unit : undefined, signal })).blob
+      : undefined;
+    closePreview = openRowPreview(route, title, () => { closePreview = undefined; }, image);
   }
 
   function exportCsv() {
@@ -1707,7 +1733,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   async function seedTool(id: string): Promise<boolean> {
     const tool = ctx.toolById.get(id);
     if (!tool) return false;
-    let row = state.rows.find(r => !r.toolId);
+    let row = state.rows.find(r => !r.toolId && !r.sourceAssetId);
     if (!row) { row = newRow(); state.rows.push(row); columns = renderGrid(); }
     await selectTemplate(row.uid, tool.name);
     const pendingSeed = row.toolId ? consumeBatchSeed(id, { hash: location.hash }) : null;

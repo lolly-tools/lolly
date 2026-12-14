@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Design's inputs on a phone: a bottom-anchored sheet rising from above the compact
+ * Design's inputs on a phone: a bottom-anchored sheet rising behind the compact
  * action bar, holding the inspector and the layers list as two tabs.
  *
  * Uses lib/mobile-sheet.ts with `anchor: 'bottom'` and dedicated `--dpp-*` hooks so the
@@ -27,6 +27,8 @@ export type PhoneTab = 'inspect' | 'layers';
 export interface DesignPhonePanelOptions {
   /** The view's `.tool-layout`: carries the sheet's `--dpp-*` CSS hooks. */
   layout: HTMLElement;
+  /** Shares the tab bar's stacking context so the controls float over the scrolling sheet. */
+  stage: HTMLElement;
   /** The navigator's live `<aside>`, moved in for the panel's life. The inspector comes
    *  through `host`, from its own controller (design-inspector-float.ts `enterPhone`). */
   navigatorEl: HTMLElement;
@@ -67,6 +69,7 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
 
   const el = doc.createElement('section');
   el.className = 'design-phone-panel';
+  el.dataset.stageGestures = 'own';
   el.id = id;
   el.setAttribute('aria-label', t('Editing panel'));
   el.setAttribute('data-export-hide', '');
@@ -118,7 +121,8 @@ export function mountDesignPhonePanel(opts: DesignPhonePanelOptions): DesignPhon
   const probe = doc.createElement('div');
   probe.className = 'dpp-probe';
   probe.setAttribute('aria-hidden', 'true');
-  layout.append(el, grip, probe);
+  opts.stage.append(el);
+  layout.append(grip, probe);
 
   let current: PhoneTab = 'inspect';
   let snap: SheetState = 'peek';

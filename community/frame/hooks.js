@@ -116,7 +116,7 @@ function compute(args) {
       backdropCss = backdrop === 'solid' ? c1
         : 'radial-gradient(90% 80% at 12% 6%, ' + c2 + ' 0%, rgba(0,0,0,0) 62%),' +
           'radial-gradient(85% 85% at 92% 96%, ' + c1 + ' 0%, rgba(0,0,0,0) 58%),' +
-          'linear-gradient(135deg, ' + c1 + ' 0%, ' + c2 + ' 100%)';
+          'linear-gradient(45deg, ' + c1 + ' 0%, ' + c2 + ' 100%)';
     }
 
     var sh = _clamp(_num(args.shadow, 55), 0, 100);

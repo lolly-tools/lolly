@@ -723,6 +723,10 @@ secret with `credentialRef` (an environment variable name), and are read-only in
 one returns `409 CONFIG_MANAGED`, so change the file and redeploy. This suits GitOps or
 air-gapped installs.
 
+#### Rotate a provider credential
+
+For a source managed in the console, an owner runs `lw providers credential <id>` and enters the new vendor key at the prompt. Check `lw providers health <id>` before retiring the old key. For a config-managed source, update the secret named by its `credentialRef` and redeploy. The [instance sealing key](operations.md#secret-rotation) has a separate rotation procedure.
+
 A credential can have the vendor's rotation date: `lw providers credential <id> --expires
 2026-12-01`. `lw providers list` then warns `cred expires in Nd`, and flags `CRED EXPIRED` once
 the date passes ([operations](operations.md)).

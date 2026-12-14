@@ -81,6 +81,7 @@
     "./text-report-emission": "./src/text-report-emission.ts",
     "./text-report-transport": "./src/text-report-transport.ts",
     "./text-report-facts": "./src/text-report-facts.ts",
+    "./missing-fonts": "./src/missing-fonts.ts",
     "./text": "./src/text.ts",
     "./text-glyphs": "./src/text-glyphs.ts",
     "./font-subset-wasm": "./src/font-subset-wasm.ts",
@@ -120,6 +121,8 @@
     "./pptx-deck": "./src/pptx-deck.ts",
     "./design-pptx": "./src/design-pptx.ts",
     "./lolly-file": "./src/lolly-file.ts",
+    "./tool-check": "./src/tool-check.ts",
+    "./tool-source-checks": "./src/tool-source-checks.ts",
     "./rebrand-project-store": "./src/rebrand-project-store.ts",
     "./rebrand-run-manifest": "./src/rebrand-run-manifest.ts",
     "./inspect": "./src/inspect.ts",
@@ -245,10 +248,10 @@
   },
   "optionalDependencies": {
     "@huggingface/transformers": "^4.3.2",
-    "@napi-rs/canvas": "^1.2.0",
+    "@napi-rs/canvas": "^1.2.1",
     "onnxruntime-node": "^1.30.0",
     "phonemizer": "^1.2.1",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

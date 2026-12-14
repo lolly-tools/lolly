@@ -18,7 +18,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseMdSections, alignPage, type AlignableRecord } from './chunks.ts';
+import { DOCS_FOOTER_MARKER, parseMdSections, alignPage, type AlignableRecord } from './chunks.ts';
 
 // ── unit ──────────────────────────────────────────────────────────────────────
 
@@ -30,6 +30,11 @@ test('parseMdSections splits at h2-h4, intro first, fence-aware', () => {
   assert.deepEqual(secs.slice(1).map((s) => s.heading), ['First', 'Nested', 'Second']);
   // The `## not a heading` inside the fence belongs to the section it sits in.
   assert.ok(secs.find((s) => s.heading === 'Nested')!.body.includes('## not a heading'));
+});
+
+test('a Markdown answer ends before the generated edition and licence footer', () => {
+  const md = ['## Last', 'Keep this text.', '```html', DOCS_FOOTER_MARKER, '```', DOCS_FOOTER_MARKER, 'Edition notice and licence.'].join('\n');
+  assert.deepEqual(parseMdSections(md)[1]?.body, ['Keep this text.', '```html', DOCS_FOOTER_MARKER, '```'].join('\n'));
 });
 
 test('alignPage maps records to full section bodies, snippet-fallback for misses', () => {

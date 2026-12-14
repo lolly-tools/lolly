@@ -380,6 +380,23 @@ export function wireIntakeZone(bedit: BrandEditorCtx): void {
       input.value = '';
       void bedit.logoIntake.addLogoFiles(picked);
     });
+    // With marks placed the zone is one button, so a file dragged over the window
+    // brings the drop area back until the drag ends.
+    let depth = 0;
+    const files = (e: DragEvent): boolean => !!e.dataTransfer?.types.includes('Files');
+    const dragIn = (e: DragEvent): void => { if (files(e)) { depth++; intakeZone.toggleAttribute('data-file-over', true); } };
+    const dragOut = (e: DragEvent): void => { if (files(e) && --depth <= 0) { depth = 0; intakeZone.removeAttribute('data-file-over'); } };
+    const dragEnd = (): void => { depth = 0; intakeZone.removeAttribute('data-file-over'); };
+    document.addEventListener('dragenter', dragIn);
+    document.addEventListener('dragleave', dragOut);
+    document.addEventListener('drop', dragEnd, true);
+    document.addEventListener('dragend', dragEnd);
+    bedit.cleanups.push(() => {
+      document.removeEventListener('dragenter', dragIn);
+      document.removeEventListener('dragleave', dragOut);
+      document.removeEventListener('drop', dragEnd, true);
+      document.removeEventListener('dragend', dragEnd);
+    });
     const over = (e: DragEvent): void => { e.preventDefault(); intakeZone.classList.add('is-over'); };
     intakeZone.addEventListener('dragenter', over);
     intakeZone.addEventListener('dragover', over);

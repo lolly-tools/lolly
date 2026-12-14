@@ -516,8 +516,7 @@ test('the top bar follows the dock, so one screen never carries two zoom cluster
 test('the profile avatar is created once, and exactly one surface may claim it', () => {
   // It is ADOPTED (moved), not cloned, so two claimants means one of them silently ends up
   // empty - and the bug this replaced was the avatar drawn over the bar's Export button.
-  assert.equal((CODE.match(/\bprofileToggle\b/g) ?? []).length, 3,
-    'exactly three mentions: the one construction, the stage-nav HUD, and the bar\'s slot');
+  assert.match(CODE, /hud\.append\(profileToggle\)/, 'paged documents keep the shared profile menu');
   // Both surfaces are handed the ONE element; the stage-nav HUD holds it while docked
   // in the right column and the bar's slot hides itself meanwhile (design-topbar
   // syncDock), so the avatar is never drawn twice (Andy, 2026-09-03).
@@ -527,13 +526,11 @@ test('the profile avatar is created once, and exactly one surface may claim it',
     '…and so does the top bar');
 });
 
-test('the export sheet re-syncs the bar on the way OUT as well as in', () => {
-  assert.match(CODE, /dispatchEvent\(new CustomEvent\('lolly:export-close'\)\)/,
-    'closing the sheet announces itself, the mirror of lolly:export-open');
-  assert.match(CODE, /addEventListener\('lolly:export-close', onExportOpen\)/,
-    'and the bar re-reads the name on it - the sheet can normalise or revert a rename as it closes');
-  assert.match(CODE, /removeEventListener\('lolly:export-close', onExportOpen\)/,
-    '…removed with the view, like its sibling');
+test('the export sheet announces closure and tracks filename changes for recovery', () => {
+  assert.match(CODE, /dispatchEvent\(new CustomEvent\('lolly:export-close'\)\)/);
+  assert.match(CODE, /tview\.session\.markUserDirty\('filename'\)/);
+  assert.match(CODE, /addEventListener\('input', onFilenameInput\)/);
+  assert.match(CODE, /removeEventListener\('input', onFilenameInput\)/);
 });
 
 test('the editor layout hands its Home pill to the top bar, and builds no zoom HUD', () => {

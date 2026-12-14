@@ -491,6 +491,9 @@ html[data-a11y-contrast="high"] .audio-dock input[type="range"]::-moz-range-trac
   right: 0;
   top: var(--brandmark-top, 0px);
   height: var(--brandmark-h, 100%);
+  /* Blend the stage against the moving canvas. Its child handles the fade so
+     WebKit keeps the same blend group when the opacity transition finishes. */
+  mix-blend-mode: difference;
   pointer-events: none;
 }
 .audio-dock-brandmark {
@@ -504,7 +507,6 @@ html[data-a11y-contrast="high"] .audio-dock input[type="range"]::-moz-range-trac
   background: var(--dock-brandmark, none) center / contain no-repeat;
   background-color: transparent; border: 0; padding: 0; cursor: pointer;
   pointer-events: auto;
-  mix-blend-mode: difference;
   opacity: 1; transition: opacity .3s ease;
   display: none;
 }

@@ -222,6 +222,28 @@ between them. A move changes only the folder listing, so open documents, their l
 assets they use keep working. Personal folders stay on the person's device until they choose
 to share them.
 
+<!--i:eti-chat-->
+## Workspace threads, direct messages and presence
+
+Beyond canvas pins on a single Design document, Lolly Work hosts unified workspace threads across
+projects and direct messages:
+
+- **Project and anchored threads.** `GET /api/v1/projects/:id/threads` and
+  `POST /api/v1/projects/:id/threads` list and open threads scoped to a `project` (general project
+  discussion), a `folder`, a `file`, a `session` or a `campaign-cell`. Replies and resolution post
+  to `POST /api/v1/projects/:id/threads/:threadId`, and `POST /api/v1/projects/:id/thread-reads`
+  records per-person read watermarks. Project timeline activity is readable at
+  `GET /api/v1/projects/:id/activity` when `policy.activity.mode` is enabled.
+- **Direct messages (`dm`).** `GET /api/v1/me/threads` and `POST /api/v1/me/threads` provide 1:1
+  direct-message threads between two colleagues or between a member and one of their invited
+  [agents](document-agents.md), with read tracking at `POST /api/v1/me/thread-reads`. Mentioning or
+  messaging an invited agent records an identifier-only wakeup event so a connected agent can reply.
+- **Live workspace presence (`/ws/workspace`).** Connected apps open a WebSocket to
+  `GET /ws/workspace` (or poll `GET /api/v1/workspace/presence`; native shells mint a one-use ticket
+  at `POST /api/v1/collab/workspace/socket-ticket`) to see which colleagues are browsing shared
+  projects and to receive live `thread-event`, `activity-event` and `inbox-badge` frames. Peer
+  visibility is fenced per recipient so a member sees only colleagues from shared projects.
+
 <!--i:eti-history-->
 ## Who changed what
 

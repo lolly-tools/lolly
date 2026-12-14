@@ -54,13 +54,13 @@ Para sa pirasong ito ang pinili mo. Kasama ito sa link at sa na-save na session.
 - **Zoom:** Mag-Cmd/Ctrl-scroll o mag-pinch sa trackpad, na nakasentro sa pointer mo. Sa keyboard, pinagkakasya ng `0` o `Shift+1` ang lahat, itinatakda ng `1` o `Shift+0` ang 100% at pinagkakasya ng `Shift+2` ang seleksyon. Nag-zoom ang `+` / `−` sa paligid ng pointer kapag nasa stage ang pointer, at sa paligid ng gitna kung wala roon.
 - **Pan:** Hawakan ang **Space** at mag-drag, o mag-drag gamit ang middle mouse button. Magagamit pa rin ang mga karaniwang click para i-click ang mga bahagi ng design.
 - **Touch:** Mag-pinch para mag-zoom, mag-drag para mag-pan at mag-double-tap para magkasya.
-- **Zoom HUD:** Pindutin nang matagal ang Lolly swirl sa sulok para ilabas ang `−`, **Fit** at `+`. Binubuksan pa rin ng maikling tap sa swirl ang profile menu mo.
+- **Zoom ng canvas**. Piliin ang porsiyento para baguhin ang zoom o pagkasyahin ang canvas sa window. Piliin ang 100% para sa aktuwal na laki.
 
 Sa Lolly Design, saklaw ng **Fit all** ang mga artboard at malalayang layer. Puwedeng bumaba sa 20% ang mano-manong zoom hanggang mapuno ng page ang kalahati ng view. Ang mismong hangganan ay ang mas mababa sa 5% ng karaniwang Fit scale at 2% absolute zoom.
 
 Sa tuwing binabago ang laki ng output, bumabalik ang view sa sukat na kasya ang lahat.
 
-![Ang zoom HUD na inilabas mula sa swirl sa sulok ng canvas - minus, Fit, plus, kasunod ang mga toggle ng theme at tunog at ang grip na ginagamit para ilipat ito](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom ng canvas](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Undo at redo
 

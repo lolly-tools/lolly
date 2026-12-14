@@ -209,8 +209,13 @@ test('the three cases in the terminal: a file, a stand-in, neither', async t => 
   assert.deepEqual(report.report().faces.map(f => [f.asked, f.drawn, f.how, f.runs]), [
     ['Arial', 'Harbour Sans', 'outlined', 2], ['Georgia', 'Georgia', 'live', 1], ['Outfit', 'Outfit', 'outlined', 1],
   ]);
-  assert.deepEqual(textReportLines(report.report()), ['Arial is drawn with Harbour Sans, the stand-in this design system gives.']);
-  assert.deepEqual(textReportMissingFiles(report.report()), [], 'a strict run accepts a stand-in');
+  // Georgia, a named family with no file, is reported as one, as the web walker reports
+  // the same run (plan 399); that report is what the missing-font check reads.
+  assert.deepEqual(textReportLines(report.report()), [
+    'Arial is drawn with Harbour Sans, the stand-in this design system gives.',
+    'Georgia has no font file in this design system. 1 line was kept as live text.',
+  ]);
+  assert.deepEqual(textReportMissingFiles(report.report()).map(f => f.asked), ['Georgia'], 'a strict run accepts a stand-in and refuses only the family with no file');
 });
 
 test('CLI check reports a family with no file and a family drawn by its stand-in', t => {

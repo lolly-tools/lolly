@@ -278,7 +278,7 @@ async function sessionSaveFrom(res: Response | null, fallbackId: string): Promis
  *  not import org/index.ts. */
 export interface TeamWriteConfig {
   can?: Record<string, boolean>;
-  sharing?: { groups?: unknown; projectFiles?: boolean };
+  sharing?: { groups?: unknown; projectFiles?: boolean; fieldRequests?: boolean };
 }
 
 /**
@@ -299,6 +299,7 @@ export function teamProjectOptions(config: TeamWriteConfig | null | undefined): 
     groups,
     canSave: can?.['session.create'] !== false,
     canEdit: can?.['session.edit'] !== false,
+    ...(config?.sharing?.fieldRequests === true ? { canRequestFields: true } : {}),
     ...(config?.sharing?.projectFiles === true ? { canShareFiles: true } : {}),
   };
 }

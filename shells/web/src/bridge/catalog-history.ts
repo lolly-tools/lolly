@@ -3,6 +3,7 @@
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import type { IDBPDatabase } from 'idb';
 import type { LocalFileOperation } from '../lib/file-operation-store.ts';
+import { restoreCachedBlob, storeCachedBlob } from './user-asset-storage.ts';
 
 export const CATALOG_OBSERVATIONS = 'asset-observations';
 const EXACT = /^sha256-([a-f0-9]{64})\.([a-f0-9]{64})$/;
@@ -70,10 +71,12 @@ export async function retainCatalogRead(db: CatalogHistoryDb, ref: AssetRef, blo
     ...(sourceOrigin ? { sourceOrigin } : {}),
     mappingRevision: 'catalog-read-v1', metadataScope: 'observed-at-read', metadataOrigin: 'device-index', metadataCompleteness: 'served-projection', metadataFreshness: 'not-checked',
     representation: String(ref.meta?.fileRole ?? 'unknown'), record };
+  const stored = await storeCachedBlob(db, blob);
   const tx = db.transaction(['asset-blob', CATALOG_OBSERVATIONS], 'readwrite');
+  void tx.done.catch(() => {});
   // Repeating a verified read may repair an evicted or corrupt cache copy;
   // its content-addressed key cannot acquire a different byte identity.
-  await tx.objectStore('asset-blob').put(blob, key);
+  await tx.objectStore('asset-blob').put(stored, key);
   if (!await tx.objectStore(CATALOG_OBSERVATIONS).get(key)) {
     await tx.objectStore(CATALOG_OBSERVATIONS).add(observation);
   }
@@ -93,7 +96,7 @@ export async function readCatalogContent(db: CatalogHistoryDb, id: string, pin: 
   const key = catalogObservationKey(id, pin.format, pin.version);
   const tx = db.transaction([CATALOG_OBSERVATIONS, 'asset-blob']);
   const observation = await tx.objectStore(CATALOG_OBSERVATIONS).get(key) as CatalogObservation | undefined;
-  const blob = await tx.objectStore('asset-blob').get(key) as Blob | undefined;
+  const blob = restoreCachedBlob(await tx.objectStore('asset-blob').get(key));
   await tx.done;
   if (!observation || observation.key !== key || observation.id !== id || observation.record?.id !== id || observation.record?.format !== pin.format
     || observation.format !== pin.format || observation.version !== pin.version || observation.metadataScope !== 'observed-at-read'

@@ -77,7 +77,7 @@ test('workspace appearance is independent of artwork theme and does not persist 
 test('each theme asks for its own logo form first, then falls back', () => {
   assert.deepEqual(logoRefsForTheme('light'), ['{asset.logo.horizontal-primary}']);
   assert.deepEqual(logoRefsForTheme('dark'), ['{asset.logo.horizontal-primary-reverse}', '{asset.logo.horizontal-primary}']);
-  // Brand shows the on-brand slot (Lolly Demo's Green Apple wordmark) and keeps the
+  // Brand shows the on-brand slot when a design system fills one and keeps the
   // reverse form for a design system that has no on-brand logo.
   assert.deepEqual(logoRefsForTheme('brand'),
     ['{asset.logo.horizontal-on-brand}', '{asset.logo.horizontal-primary-reverse}', '{asset.logo.horizontal-primary}']);

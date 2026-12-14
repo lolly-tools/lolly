@@ -194,8 +194,76 @@ export async function preview(ta: ActionsCtx): Promise<void> {
     ta.previewing = false;
   }
 }
+function variantsMenu(ta: ActionsCtx, multiBtn: HTMLButtonElement) {
+  const { canvasEl, exportUnscaled, host, manifest, runtime } = ta;
+  const makeVariants = async (count: number): Promise<void> => {
+    if (ta.makingVariants) return;
+    ta.makingVariants = true;
+    multiBtn.disabled = true;
+    multiBtn.setAttribute('aria-busy', 'true');
+    try {
+      const data = ta.saving.sessionSnapshot();
+      // One picture serves every copy - they start identical, and the preview
+      // store keeps its bytes once for all of them.
+      const thumb = await capturePreview(manifest, canvasEl, runtime, exportUnscaled);
+      const stamp = Date.now();
+      const slots: string[] = [];
+      for (let i = 0; i < count; i++) {
+        const slot = `${manifest.id}:${stamp + i}`; // ms offset keeps the minted slots unique
+        await host.state.save(slot, { ...data, __label: String.fromCharCode(65 + i) }, thumb);
+        slots.push(slot);
+      }
+      announce('Saved');
+      // The shape mountMultiEdit parses (main.ts route 'multi': ?s=slot,slot…).
+      navigateTo(`#/multi?s=${slots.map(encodeURIComponent).join(',')}`);
+    } catch (err) {
+      console.error('Make variants failed:', err);
+      announce('Save failed');
+    } finally {
+      multiBtn.disabled = false;
+      multiBtn.removeAttribute('aria-busy');
+      ta.makingVariants = false;
+    }
+  };
+  const menu = mountBodyPopover(
+    multiBtn,
+    (pop) => {
+      pop.innerHTML = `
+      <div class="multi-edit-menu-head">${t('How many copies?')}</div>
+      <div class="multi-edit-menu-counts">${[2, 3, 4, 5, 6, 7, 8]
+        .map(
+          (n) =>
+            `<button type="button" class="multi-edit-count" role="menuitem" data-count="${n}">${n}</button>`
+        )
+        .join('')}</div>`;
+      pop.querySelectorAll<HTMLButtonElement>('[data-count]').forEach((b) =>
+        { b.addEventListener('click', () => {
+          menu.close();
+          void makeVariants(Number(b.dataset.count));
+        }); }
+      );
+      return pop.querySelector<HTMLElement>('[data-count]');
+    },
+    {
+      className: 'multi-edit-menu',
+      ariaLabel: t('Make variants'),
+      // Left-aligned under the trigger (the default is right-aligned - built for
+      // the top-right chrome; this trigger sits in the LEFT sidebar).
+      position(pop, anchor) {
+        const r = anchor.getBoundingClientRect();
+        pop.style.top = `${Math.round(r.bottom + 8)}px`;
+        pop.style.left = `${Math.max(8, Math.round(r.left))}px`;
+      },
+    }
+  );
+  return menu;
+}
+export function openVariants(ta: ActionsCtx, anchor: HTMLButtonElement): void {
+  variantsMenu(ta, anchor).open();
+}
+
 export function wireSendTargets(ta: ActionsCtx): void {
-  const { actions, canvasEl, el, exportUnscaled, formatEl, formats, host, initialFmt, manifest, runtime } = ta;
+  const { actions, canvasEl, el, exportUnscaled, formatEl, formats, initialFmt, runtime } = ta;
   ta.copying.renderSendTargets(initialFmt ?? formats[0] ?? '');
   // …and load the built-in destinations, if this is the first export panel of the
   // session. They are no longer registered at boot (plans/155 Task 3.3 took ~59 KB of
@@ -343,68 +411,9 @@ export function wireSendTargets(ta: ActionsCtx): void {
   // sessions everywhere) and jumps straight into multi-edit with them side by
   // side. The active session's own slot is untouched: variants are copies, so
   // the experiments never overwrite the original.
-  const multiBtn = document.getElementById('multi-edit-btn') as HTMLButtonElement | null; ta.multiBtn = multiBtn as ActionsCtx['multiBtn'];
+  const multiBtn = document.getElementById('multi-edit-btn') as HTMLButtonElement | null;
   if (multiBtn) {
-    const makeVariants = async (count: number): Promise<void> => {
-      if (multiBtn.dataset.saving) return;
-      multiBtn.dataset.saving = '1';
-      multiBtn.disabled = true;
-      multiBtn.setAttribute('aria-busy', 'true');
-      try {
-        const data = ta.saving.sessionSnapshot();
-        // One picture serves every copy - they start identical, and the preview
-        // store keeps its bytes once for all of them.
-        const thumb = await capturePreview(manifest, canvasEl, runtime, exportUnscaled);
-        const stamp = Date.now();
-        const slots: string[] = [];
-        for (let i = 0; i < count; i++) {
-          const slot = `${manifest.id}:${stamp + i}`; // ms offset keeps the minted slots unique
-          await host.state.save(slot, { ...data, __label: String.fromCharCode(65 + i) }, thumb);
-          slots.push(slot);
-        }
-        announce('Saved');
-        // The shape mountMultiEdit parses (main.ts route 'multi': ?s=slot,slot…).
-        navigateTo(`#/multi?s=${slots.map(encodeURIComponent).join(',')}`);
-      } catch (err) {
-        console.error('Make variants failed:', err);
-        announce('Save failed');
-      } finally {
-        multiBtn.disabled = false;
-        multiBtn.removeAttribute('aria-busy');
-        delete multiBtn.dataset.saving;
-      }
-    };
-    const menu = mountBodyPopover(
-      multiBtn,
-      (pop) => {
-        pop.innerHTML = `
-        <div class="multi-edit-menu-head">${t('How many copies?')}</div>
-        <div class="multi-edit-menu-counts">${[2, 3, 4, 5, 6, 7, 8]
-          .map(
-            (n) =>
-              `<button type="button" class="multi-edit-count" role="menuitem" data-count="${n}">${n}</button>`
-          )
-          .join('')}</div>`;
-        pop.querySelectorAll<HTMLButtonElement>('[data-count]').forEach((b) =>
-          { b.addEventListener('click', () => {
-            menu.close();
-            void makeVariants(Number(b.dataset.count));
-          }); }
-        );
-        return pop.querySelector<HTMLElement>('[data-count]');
-      },
-      {
-        className: 'multi-edit-menu',
-        ariaLabel: t('Make variants'),
-        // Left-aligned under the trigger (the default is right-aligned - built for
-        // the top-right chrome; this trigger sits in the LEFT sidebar).
-        position(pop, anchor) {
-          const r = anchor.getBoundingClientRect();
-          pop.style.top = `${Math.round(r.bottom + 8)}px`;
-          pop.style.left = `${Math.max(8, Math.round(r.left))}px`;
-        },
-      }
-    );
+    const menu = variantsMenu(ta, document.querySelector<HTMLButtonElement>('#tool-menu-trigger') ?? multiBtn);
     multiBtn.addEventListener('click', () => {
       menu.isOpen() ? menu.close(true) : menu.open();
     });
@@ -424,6 +433,7 @@ export function wireSendTargets(ta: ActionsCtx): void {
 
 export function copyingOps(ta: ActionsCtx) {
   return {
+    openVariants: bindOp(ta, openVariants),
     performCopy: bindOp(ta, performCopy),
     renderSendTargets: bindOp(ta, renderSendTargets),
     preview: bindOp(ta, preview),

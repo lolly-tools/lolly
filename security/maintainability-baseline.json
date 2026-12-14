@@ -30,7 +30,7 @@
     "shells/web/src/bridge/export.ts": {
       "lines": 3564,
       "largestFunctionLines": 619,
-      "importFanIn": 26,
+      "importFanIn": 27,
       "importFanOut": 86,
       "typeEscapes": 37
     },
@@ -62,8 +62,15 @@
       "importFanOut": 8,
       "typeEscapes": 0
     },
+    "shells/web/src/main.ts": {
+      "lines": 1529,
+      "largestFunctionLines": 1027,
+      "importFanIn": 0,
+      "importFanOut": 142,
+      "typeEscapes": 40
+    },
     "shells/web/src/views/color-lab.ts": {
-      "lines": 2145,
+      "lines": 2144,
       "largestFunctionLines": 2575,
       "importFanIn": 1,
       "importFanOut": 24,
@@ -84,17 +91,17 @@
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
-      "lines": 1598,
-      "largestFunctionLines": 2000,
+      "lines": 1601,
+      "largestFunctionLines": 1997,
       "importFanIn": 1,
-      "importFanOut": 36,
+      "importFanOut": 37,
       "typeEscapes": 0
     },
     "shells/web/src/views/design-navigator.ts": {
       "lines": 1520,
-      "largestFunctionLines": 1681,
+      "largestFunctionLines": 1675,
       "importFanIn": 1,
-      "importFanOut": 13,
+      "importFanOut": 14,
       "typeEscapes": 0
     },
     "shells/web/src/views/free-canvas/gestures.ts": {
@@ -105,17 +112,17 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery-launcher.ts": {
-      "lines": 1581,
-      "largestFunctionLines": 1567,
+      "lines": 1725,
+      "largestFunctionLines": 1491,
       "importFanIn": 1,
-      "importFanOut": 4,
+      "importFanOut": 6,
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1802,
-      "largestFunctionLines": 1620,
+      "lines": 1851,
+      "largestFunctionLines": 1609,
       "importFanIn": 1,
-      "importFanOut": 77,
+      "importFanOut": 82,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
@@ -126,10 +133,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2340,
-      "largestFunctionLines": 1997,
+      "lines": 2328,
+      "largestFunctionLines": 1981,
       "importFanIn": 35,
-      "importFanOut": 74,
+      "importFanOut": 78,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
@@ -140,22 +147,22 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1992,
-      "largestFunctionLines": 2605,
+      "lines": 1944,
+      "largestFunctionLines": 2537,
       "importFanIn": 1,
-      "importFanOut": 64,
+      "importFanOut": 65,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
-      "lines": 2789,
-      "largestFunctionLines": 2029,
+      "lines": 2784,
+      "largestFunctionLines": 2017,
       "importFanIn": 9,
-      "importFanOut": 50,
+      "importFanOut": 51,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1671,
-      "largestFunctionLines": 1513,
+      "lines": 1661,
+      "largestFunctionLines": 1483,
       "importFanIn": 1,
       "importFanOut": 72,
       "typeEscapes": 10
@@ -463,7 +470,7 @@
     "shells/web/src/views/tool-revision-history.ts": 1,
     "shells/web/src/views/tool/render.ts": 2,
     "shells/web/src/views/tool/session.ts": 10,
-    "shells/web/src/views/tool/stage-layout.ts": 6,
+    "shells/web/src/views/tool/stage-layout.ts": 5,
     "shells/web/src/views/valid.ts": 1,
     "shells/web/src/views/world-map.ts": 1
   }

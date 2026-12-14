@@ -45,7 +45,16 @@ export function clearShareDeepLink(flags: URLSearchParams, changes: Record<strin
   updateRouteParams(changes);
 }
 
-export function mountExportShare(root: HTMLElement, options: () => ShareDialogOpts): () => void {
+export interface SharePanelHandle {
+  toggle(): void;
+  isOpen(): boolean;
+  subscribe(cb: () => void): () => void;
+  destroy(): void;
+}
+
+export function mountExportShare(root: HTMLElement, options: () => ShareDialogOpts): SharePanelHandle {
+  const listeners = new Set<() => void>();
+  const changed = (): void => { for (const cb of listeners) cb(); };
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = 'btn export-share';
@@ -105,10 +114,13 @@ export function mountExportShare(root: HTMLElement, options: () => ShareDialogOp
     panel = mountDockedPanel({ id: 'share', title: t('Share and editable file'), tabLabel: t('Share'), glyph: icon('share'),
       content: body, onActivate: () => { refresh(); if (!disposed) updateRouteParams({ _dialog: 'share' }); },
       onClose: () => {
-        panel = undefined; dispose?.(); dispose = undefined;
+        panel = undefined; dispose?.(); dispose = undefined; changed();
         if (!disposed && root.isConnected && routeParams().get('_dialog') === 'share') updateRouteParams({ _dialog: null });
       } });
+    changed();
   };
+  const isOpen = (): boolean => panel?.isVisible() ?? false;
+  const toggle = (): void => { if (isOpen()) panel?.close(); else open(); };
   const onOpen = (event: Event): void => { event.preventDefault(); open(); };
   const onChange = (): void => {
     if (panel && !refreshFrame) refreshFrame = requestAnimationFrame(() => { refreshFrame = 0; if (panel) refresh(); });
@@ -140,7 +152,8 @@ export function mountExportShare(root: HTMLElement, options: () => ShareDialogOp
   select?.addEventListener('change', sync);
   root.addEventListener('click', onDownload, true);
   sync();
-  return () => {
+  const destroy = (): void => {
+    listeners.clear();
     disposed = true;
     panel?.close();
     cancelAnimationFrame(refreshFrame);
@@ -153,4 +166,5 @@ export function mountExportShare(root: HTMLElement, options: () => ShareDialogOp
     if (shareAction && trigger.isConnected) trigger.replaceWith(shareAction);
     else trigger.remove();
   };
+  return { toggle, isOpen, destroy, subscribe(cb) { listeners.add(cb); return () => { listeners.delete(cb); }; } };
 }

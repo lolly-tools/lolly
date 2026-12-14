@@ -56,6 +56,7 @@
 html:has(.start.start--studio > .ds-top) {
   scroll-padding-top: var(--ds-sticky-top, 0px);
   scroll-padding-bottom: var(--ds-sticky-bottom, 0px);
+  scrollbar-gutter: stable;
 }
 /* While focus is in the bar the padding steps aside. The bar is pinned, so its
    controls are always in view, yet they sit inside the padded band, and a
@@ -213,6 +214,8 @@ html:has(.start.start--studio > .ds-top:focus-within) { scroll-padding-block: 0;
 }
 .ds-room-nav[data-more~="start"] > .scroll-cue--start,
 .ds-room-nav[data-more~="end"] > .scroll-cue--end { display: flex; }
+.ds-room-nav[data-more~="start"] .ds-rooms { scroll-padding-inline-start: var(--ui-size-target); }
+.ds-room-nav[data-more~="end"] .ds-rooms { scroll-padding-inline-end: var(--ui-size-target); }
 .ds-room-nav > .scroll-cue svg { width: calc(18px * var(--a11y-fs)); height: calc(18px * var(--a11y-fs)); }
 .ds-room-nav > .scroll-cue--start {
   inset-inline-start: 0;
@@ -280,11 +283,12 @@ html:has(.start.start--studio > .ds-top:focus-within) { scroll-padding-block: 0;
 }
 .ds-rooms > .ds-room-ink[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ds-rooms > .ds-room-ink, .ds-room, .ds-bar-more { transition: none; }
+  .ds-rooms > .ds-room-ink, .ds-room, .ds-bar-more, .ds-room-nav { transition: none; }
 }
 html[data-a11y-motion="reduce"] .ds-rooms > .ds-room-ink,
 html[data-a11y-motion="reduce"] .ds-room,
-html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
+html[data-a11y-motion="reduce"] .ds-bar-more,
+html[data-a11y-motion="reduce"] .ds-room-nav { transition: none; }
 
 @media (pointer: coarse) {
   .ds-room { min-height: max(44px, calc(36px * var(--a11y-fs))); }
@@ -369,6 +373,7 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
     backdrop-filter: var(--ui-liquid-glass-blur);
     -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
     box-shadow: var(--ui-effect-liquid-glass);
+    transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s linear 0s;
   }
   .ds-rooms > .ds-room-ink {
     background: var(--ui-liquid-glass-lens);
@@ -386,11 +391,17 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
 /* While text is being typed on a phone the soft keyboard owns the bottom edge,
    so the room bar steps aside, and the sheets come back down to the edge. */
 @media (max-width: 640px) and (pointer: coarse) {
-  .start.start--studio:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, [contenteditable="true"]):focus) {
+  .start.start--studio:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, [contenteditable="true"]):focus) {
     --ds-roombar-h: 0px;
     --ds-sheet-inset: var(--safe-bottom);
   }
-  .start.start--studio:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, [contenteditable="true"]):focus) .ds-room-nav { display: none; }
+  .start.start--studio:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, [contenteditable="true"]):focus) .ds-room-nav {
+    transform: translateY(calc(100% + var(--safe-bottom)));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2);
+  }
 }
 /* The colour pick card is the phone's one bottom sheet while it is up (single
    owner of the bottom edge, the rule the tray and the palette sheet keep). */
@@ -399,7 +410,13 @@ html[data-a11y-motion="reduce"] .ds-bar-more { transition: none; }
     --ds-roombar-h: 0px;
     --ds-sheet-inset: var(--safe-bottom);
   }
-  .start.start--studio:has(.be-editor.is-picksheet:not([hidden])) .ds-room-nav { display: none; }
+  .start.start--studio:has(.be-editor.is-picksheet:not([hidden])) .ds-room-nav {
+    transform: translateY(calc(100% + var(--safe-bottom)));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2);
+  }
 }
 
 /* One plain line on a copy that goes back to an instance, with the way to send it. */

@@ -1,0 +1,12 @@
+{
+  "id": "my-hello-card",
+  "name": "Hello card",
+  "version": "1.0.0",
+  "engineVersion": "^1.0.0",
+  "status": "community",
+  "render": { "width": 1200, "height": 630, "formats": ["svg", "png", "pdf"] },
+  "inputs": [
+    { "id": "heading", "type": "text", "label": "Heading", "default": "Hello" },
+    { "id": "background", "type": "color", "label": "Background", "default": "#2a1a5e" }
+  ]
+}

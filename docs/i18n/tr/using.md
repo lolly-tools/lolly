@@ -54,13 +54,13 @@ Seçim, bu çalışmaya aittir. Bağlantıyla ve kayıtlı oturumla taşınır. 
 - **Yakınlaştır:** Cmd/Ctrl ile kaydır veya izleme dörtgeninde sıkıştır; merkez işaretçindir. Klavyede `0` veya `Shift+1` tümünü sığdırır, `1` veya `Shift+0` %100'e ayarlar ve `Shift+2` seçimi sığdırır. `+` / `−`, işaretçi sahnenin üzerindeyse işaretçinin, değilse merkezin etrafında yakınlaştırır veya uzaklaştırır.
 - **Kaydır:** **Space** tuşunu basılı tutarak sürükle veya orta fare düğmesiyle sürükle. Normal tıklamalar, tasarımın parçalarına tıklamak için serbest kalır.
 - **Dokunma:** yakınlaştırmak için sıkıştır, kaydırmak için sürükle, sığdırmak için çift dokun.
-- **Yakınlaştırma HUD'u:** `−`, **Fit** ve `+` düğmelerini açmak için köşedeki Lolly girdabını basılı tut. Girdaba kısaca dokunmak yine profil menünü açar.
+- **Tuval yakınlaştırma düzeyi**. Yakınlaştırma düzeyini değiştirmek veya tuvali pencereye sığdırmak için yüzdeyi seçin. %100 gerçek boyutu gösterir.
 
 Lolly Design'da **Fit all**, çalışma alanlarıyla serbest katmanları kapsar. Sayfa görünümün yarısını kaplayana kadar elle yakınlaştırma %20'nin altına inebilir. Kesin alt sınır, normal Fit ölçeğinin %5'i ile %2 mutlak yakınlaştırmadan daha düşük olanıdır.
 
 Çıktı boyutunu değiştirmek, görünümü her seferinde yeniden sığdırır.
 
-![Tuvalin köşesindeki girdaptan açılmış yakınlaştırma HUD'u - eksi, Fit, artı, sonra tema ve ses anahtarları ve yerini değiştiren tutamaç](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Tuval yakınlaştırma düzeyi](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Geri alma ve yineleme
 

@@ -60,10 +60,14 @@ test('the active system carries its colourways, and a press saves the choice wit
     assert.equal(row.previousElementSibling?.getAttribute('data-system'), 'shipped', 'the row sits under the active system');
     assert.equal(el.querySelectorAll('[data-system-colourway]').length, 1);
     assert.equal(dots(row).length, 6);
+    const caption = row.previousElementSibling!.querySelector('[data-colourway-name]')!;
+    assert.equal(caption.textContent, 'Spearmint');
+    assert.equal(row.querySelector('.theme-swatch-name'), null);
     assert.equal(el.querySelector('[aria-checked="true"]')?.getAttribute('data-system'), 'shipped', 'the first checked item is still the system');
     dots(row)[2]!.click();
     await settle();
     assert.deepEqual(host.record.colourways, { shipped: 'spring' });
+    assert.equal(caption.textContent, dots(row)[2]!.getAttribute('aria-label'));
     assert.ok(menu(), 'choosing a colourway does not close the menu');
     assert.equal(dots(menu()!)[2]!.getAttribute('aria-checked'), 'true');
   } finally { detach(); }

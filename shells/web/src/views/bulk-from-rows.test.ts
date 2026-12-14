@@ -78,8 +78,8 @@ test('pro/index.ts seeds the grid from seedToolId without clobbering an opened s
   assert.ok(seedAt > sessionAt && seedAt > refsAt,
     'the seed must be applied after the session and sheet-selection deep links');
   // …and it fills the first EMPTY row, appending one only when there is none.
-  assert.match(PRO, /state\.rows\.find\(r => !r\.toolId\)/,
-    'seedTool must reuse the first empty row before appending one');
+  assert.match(PRO, /state\.rows\.find\(r => !r\.toolId && !r\.sourceAssetId\)/,
+    'seedTool must skip rows holding a project file when looking for an empty row');
   // Neither a seeded grid nor cold arrival auto-pops openFirstTemplateSearch() at mount;
   // cold arrival focuses the inline Choose template cell only when nothing was deep-linked.
   assert.doesNotMatch(PRO, /openFirstTemplateSearch\(\)/,
@@ -125,8 +125,8 @@ test('every tool layout can reach it: the sidebar header button and the Lolly me
   assert.match(TOOL, /#bulk-rows-btn'\)\?\.addEventListener\('click', (?:tview\.\w+\.)?openBulk\)/,
     'the sidebar button must be wired to openBulk');
   // It reuses the neighbouring control's class, so it needs no stylesheet of its own.
-  assert.match(TOOL, /class="multi-edit-btn" id="bulk-rows-btn"/,
-    'the Bulk button should reuse .multi-edit-btn rather than add a new style');
+  assert.match(TOOL, /class="folder-menu-item" id="bulk-rows-btn"/,
+    'Bulk uses the common menu row');
 
   // Home 2 - the chromeless editors, which have no sidebar header at all. The MENU
   // half is a real behavioural test (free-canvas-rail.test.ts, on the jsdom harness);

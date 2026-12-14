@@ -12,6 +12,7 @@
  * and multiple sheets do not survive a save. The banner says so plainly, because
  * pretending otherwise would lose a user's work silently.
  */
+import { platDropHtml, platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { TableValue } from '@lolly/engine';
 import { readXlsx, listXlsxSheets } from '@lolly/engine';
@@ -47,18 +48,11 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
     ${backHomeHtml()}
     <div class="gallery-topright">${langFabHtml()}</div>
     <div class="platform-layout data-view">
-      <header class="plat-header">
-        <h1 class="plat-title">${t('Spreadsheet')}</h1>
-        <div class="plat-header-text">
-          <p class="plat-sub">${t('Open, read and edit a spreadsheet on your device - no internet, no Excel needed. Nothing is uploaded.')}</p>
-          <a class="btn" href="#/compare?mode=table">${t('Compare table files')}</a>
-        </div>
-      </header>
-      <div class="data-drop" data-drop tabindex="0" role="button" aria-label="${t('Drop a spreadsheet to open')}">
-        <p>${t('Drop an .xlsx, .csv, .tsv or .json here, or choose one.')}</p>
-        <button type="button" class="btn" data-pick>${t('Choose a file…')}</button>
-        <input type="file" hidden data-file accept=".xlsx,.csv,.tsv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-      </div>
+      ${platHeaderHtml(t('Spreadsheet'), t('Open, read and edit a spreadsheet on this device. Nothing is uploaded.'), `<a class="btn" href="#/compare?mode=table">${t('Compare table files')}</a>`)}
+      ${platDropHtml({
+        className: 'data-drop', icon: 'table', lead: t('Drop a spreadsheet here'), choose: t('Choose a file…'), formats: 'xlsx · csv · tsv · json', ariaLabel: t('Drop a spreadsheet to open'),
+        input: '<input type="file" hidden data-file accept=".xlsx,.csv,.tsv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">',
+      })}
       <div class="data-workspace" data-workspace hidden>
         <div data-tabs hidden></div>
         <p class="data-limits" data-limits hidden></p>
@@ -80,6 +74,7 @@ export async function mountDataView(viewEl: HTMLElement, host: HostV1, _params =
   mountProfileFab(viewEl.querySelector('.gallery-topright'), host);
   attachLangMenu(viewEl.querySelector<HTMLElement>('.lang-fab'), host);
 
+  wirePlatHeader(viewEl);
   const drop = viewEl.querySelector<HTMLElement>('[data-drop]')!;
   const fileInput = viewEl.querySelector<HTMLInputElement>('[data-file]')!;
   const workspace = viewEl.querySelector<HTMLElement>('[data-workspace]')!;

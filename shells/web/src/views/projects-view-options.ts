@@ -2,7 +2,7 @@
 import { mountBodyPopover, type BodyPopoverHandle, type PopoverAnchor } from '../components/body-popover.ts';
 import { applyCardSize, cardSizeAttr, cardSizeHtml, favouritesViewSection, readCardSize, readFavStripOn, sortSection, syncSortDir, viewOptionsSection, wireCardSize, writeFavStripOn } from '../components/view-options.ts';
 import type { FeaturedViewMode } from '../components/featured-row.ts';
-import { applyDensity, densityAttr, densityHtml, layoutControlHtml, parseLayout, readDensity, wireDensityControl } from '../components/browse-layout.ts';
+import { applyDensity, densityAttr, densityHtml, layoutControlHtml, parseLayout, readDensity, syncLayoutControls, wireDensityControl } from '../components/browse-layout.ts';
 import { playSfx } from '../lib/sfx.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { perfUiOn } from '../feature-flags.ts';
@@ -170,7 +170,7 @@ export function mountProjectsViewOptions(anchor: PopoverAnchor, options: {
   return mountBodyPopover(anchor, (el) => {
     let reversed = options.reversed;
     el.innerHTML = [
-      options.favView ? favouritesViewSection(options.favView, { show: readFavStripOn('projects'), hidden: options.view !== 'preview' }) : '',
+      options.favView ? favouritesViewSection(options.favView, { show: readFavStripOn('projects') }) : '',
       viewOptionsSection(t('Layout'), layoutControlHtml('projects-layout', options.view === 'preview' ? 'grid' : options.view, 'data-vm') + cardSizeHtml(readCardSize('projects'), options.view === 'list') + densityHtml('projects-density', readDensity('projects'))),
       sortSection('projects-sort', [
         { id: 'name', label: t('Name') },
@@ -190,9 +190,7 @@ export function mountProjectsViewOptions(anchor: PopoverAnchor, options: {
       const clicked = target.closest<HTMLElement>('[data-vm]')?.dataset.vm;
       const vm = clicked === 'grid' ? 'preview' : clicked === 'card' || clicked === 'list' ? clicked : undefined;
       if (vm) {
-        press('projects-layout', 'data-vm', vm === 'preview' ? 'grid' : vm);
-        el.querySelector<HTMLElement>('.view-options-size')?.toggleAttribute('hidden', vm === 'list');
-        el.querySelector('[data-be-seg="featured-view"]')?.closest<HTMLElement>('.filter-pop-sort')?.toggleAttribute('hidden', vm !== 'preview');
+        syncLayoutControls(el, vm === 'preview' ? 'grid' : vm, 'data-vm');
         options.onView(vm);
         return;
       }

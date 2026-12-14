@@ -156,7 +156,6 @@ const PAIRS: Array<[file: string, device: string, browser: string]> = [
   ['components/history-panel.ts', 'These session checkpoints are temporary. Open a copy to keep one on this device.', 'These session checkpoints are temporary. Open a copy to keep one in this browser.'],
   ['views/history.ts', 'This device', 'This browser'],
   ['components/history-fidelity.ts', 'Saved file available on this device', 'Saved file available in this browser'],
-  ['views/file-operation-history.ts', 'On this device', 'In this browser'],
   ['views/profile-sync.ts', 'Keep this device', 'Keep this browser'],
   ['views/profile-sync.ts', 'Bring it to this device', 'Bring it to this browser'],
   ['views/profile-sync.ts', 'Changes on this device are waiting to sync.', 'Changes in this browser are waiting to sync.'],

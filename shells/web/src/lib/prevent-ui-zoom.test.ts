@@ -157,3 +157,15 @@ test('mountPreviewGestures zooms asset previews on WebKit trackpad gesture event
     globalThis.AbortController = prevAbort;
   }
 });
+
+test('a magnified page can pinch back out over app chrome', () => {
+  const dom = new JSDOM('<button>Projects</button>');
+  const doc = dom.window.document;
+  Object.defineProperty(dom.window, 'visualViewport', { value: { scale: 2 } });
+  const cleanup = installPreventUiZoom(doc);
+  try {
+    const gesture = new dom.window.Event('gesturechange', { bubbles: true, cancelable: true });
+    doc.querySelector('button')!.dispatchEvent(gesture);
+    assert.equal(gesture.defaultPrevented, false);
+  } finally { cleanup(); dom.window.close(); }
+});

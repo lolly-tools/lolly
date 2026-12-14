@@ -31,7 +31,7 @@ if (typeof dom.window.matchMedia !== 'function') {
 }
 
 const { setupStageNav } = await import('./tool-stage-nav.ts');
-type Opts = Parameters<typeof setupStageNav>[8];
+type Opts = Parameters<typeof setupStageNav>[6];
 
 function avatar(): HTMLElement {
   const a = dom.window.document.createElement('a');
@@ -46,7 +46,7 @@ function mount(opts: Opts, profileEl?: HTMLElement) {
   outer.appendChild(canvas);
   stage.appendChild(outer);
   document.body.appendChild(stage);
-  const nav = setupStageNav(stage, outer, canvas, 800, null, undefined, undefined, profileEl, opts);
+  const nav = setupStageNav(stage, outer, canvas, 800, null, profileEl, opts);
   return { stage, nav, teardown() { nav.destroy(); stage.remove(); } };
 }
 
@@ -58,7 +58,7 @@ test('editor layout publishes the docked pill as the avatar\'s address', () => {
     assert.ok(home!.classList.contains('stage-nav'), 'the address is the pill itself, so the avatar sits among its controls');
     assert.ok(home!.classList.contains('stage-nav--editor'),
       'the modifier editor.css keys the avatar exceptions on (last, ordinary size) must be there');
-    // The top bar appends into it, so the avatar has to land after the theme/sound toggles.
+    // The top bar appends into it, so the avatar has to land after the zoom controls.
     const a = avatar();
     home!.appendChild(a);
     assert.equal(home!.lastElementChild, a);
@@ -80,20 +80,14 @@ test('a plain canvas HUD carries no editor modifier, and a HUD-less stage has no
   } finally { none.teardown(); }
 });
 
-test('the hold-to-fold gesture is bound on a floating pill and skipped in editor layout', () => {
-  const floating = mount(undefined, avatar());
+test('zoom and profile are separate controls on a fresh stage', () => {
+  const h = mount(undefined, avatar());
   try {
-    const a = floating.nav.profileHome()!.querySelector<HTMLElement>('.stage-nav-profile')!;
-    assert.equal(a.style.touchAction, 'none',
-      'the floating pill folds behind its avatar, so the avatar owns the press');
-  } finally { floating.teardown(); }
-
-  const editor = mount({ editorLayout: true, hud: false }, avatar());
-  try {
-    const a = editor.nav.profileHome()!.querySelector<HTMLElement>('.stage-nav-profile')!;
-    // jsdom leaves an unset, unrecognised property undefined rather than '' - either
-    // way what is asserted is that nothing wrote it.
-    assert.ok(!a.style.touchAction,
-      'the docked bar cannot fold and only borrows the avatar - it must leave the press alone');
-  } finally { editor.teardown(); }
+    const bar = h.nav.profileHome()!;
+    const picker = bar.querySelector<HTMLSelectElement>('select[aria-label="Zoom level"]')!;
+    assert.ok(picker);
+    assert.equal(bar.classList.contains('is-collapsed'), false);
+    assert.equal(bar.querySelector('.stage-nav-profile')!.contains(picker), false);
+    assert.deepEqual([...picker.options].slice(-5).map(o => o.value), ['25', '50', '100', '200', '400']);
+  } finally { h.teardown(); }
 });

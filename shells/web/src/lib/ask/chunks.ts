@@ -4,7 +4,7 @@
  * and the full-text markdown twins.
  *
  * The search index (docs/build.ts indexSections) is built from RENDERED HTML and
- * caps each section body at 240 chars - enough to find a section, not enough to
+ * clips each section body - enough to find a section, not enough to
  * answer from. The `.md` twins at /info/<slug>.md carry the verbatim full body.
  * Both derive from the same headings, so a record `{h, a}` can be matched back to
  * its full section text here, and the Ask surface answers from the whole section
@@ -21,7 +21,10 @@
  * (lib/ask/answer.ts), by the Node vectors build script (plans/103 M1), and by
  * the drift test. Its only import is the pure matcher fold().
  */
+import type { DocsRecord } from '../search/docs-rank.ts';
 import { fold } from '../search/match.ts';
+
+export const DOCS_FOOTER_MARKER = '<!-- lolly-docs-footer -->';
 
 /** One markdown section. `heading` is null for the pre-first-heading intro. */
 export interface MdSection { heading: string | null; body: string }
@@ -69,6 +72,7 @@ function stripHtmlComments(md: string): string {
     const t = line.trimStart();
     if (!inComment && (t.startsWith('```') || t.startsWith('~~~'))) { inFence = !inFence; out.push(line); continue; }
     if (inFence) { out.push(line); continue; }
+    if (!inComment && t.trimEnd() === DOCS_FOOTER_MARKER) break;
     if (inComment) {
       const close = line.indexOf('-->');
       if (close === -1) continue;
@@ -145,4 +149,29 @@ export function alignPage(md: string, records: readonly AlignableRecord[]): (str
     if (found >= 0) { out[ri] = headingSecs[found]!.body; cursor = found + 1; }
   }
   return out;
+}
+
+/** Align each page once, preserving the row order shared by the index and its vectors. */
+export function resolveSectionTexts(
+  index: readonly DocsRecord[],
+  readTwin: (slug: string) => string | null,
+  alignedOut?: boolean[],
+): string[] {
+  const byPage = new Map<string, { rec: DocsRecord; at: number }[]>();
+  index.forEach((rec, at) => {
+    const list = byPage.get(rec.p) ?? [];
+    list.push({ rec, at });
+    byPage.set(rec.p, list);
+  });
+
+  const texts: string[] = new Array<string>(index.length).fill('');
+  for (const [slug, list] of byPage) {
+    const md = readTwin(slug);
+    const aligned = md === null ? list.map(() => null) : alignPage(md, list.map((e) => e.rec));
+    list.forEach((entry, k) => {
+      texts[entry.at] = (aligned[k] ?? entry.rec.x ?? '').trim();
+      if (alignedOut) alignedOut[entry.at] = aligned[k] !== null;
+    });
+  }
+  return texts;
 }

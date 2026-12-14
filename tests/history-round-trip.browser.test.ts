@@ -53,7 +53,7 @@ const WRITE_WAIT_MS = 60_000;
 const WORKERS = 4;
 const EDIT = 'History audit';
 const OPENER = '[data-history-open], [data-topbar="history"]';
-const EDIT_CONTROL = '[data-topbar="name"], [data-action="filename"]';
+const EDIT_CONTROL = '[data-action="filename"]';
 const REFUSAL = /could not save|History is paused|History needs|too large for automatic history|storage is full/i;
 const exceptions = readExceptions();
 const community = packTools(PACKS[0]!);
@@ -136,7 +136,6 @@ async function mounted(page: Page, tool: PackTool): Promise<boolean> {
 async function trackedEdit(page: Page): Promise<void> {
   for (let tries = 0; tries < 10; tries++) {
     await page.locator(EDIT_CONTROL).first().waitFor({ state: 'attached', timeout: 30_000 });
-    if (await page.locator('[data-topbar="name"]').count()) { await page.locator('[data-topbar="name"]').first().fill(EDIT); return; }
     const done = await page.evaluate(value => {
       const field = document.querySelector<HTMLInputElement>('[data-action="filename"]');
       if (!field) return false;

@@ -58,6 +58,7 @@
  * Run its tests:  node --import ./tests/css-stub.mjs --test shells/web/src/views/design-navigator.test.ts
  */
 import { mergeLayerOrder, mountLayerGroups } from './design-layer-groups.ts';
+import { fallAway, settleClose } from '../lib/panel-exit.ts';
 import { oncePerFrame, ownWrites } from './design-column-sync.ts';
 import type { Box, BoxFieldConfig } from './free-canvas-math.ts';
 import { framesAreSequenced, num, renumberFrameOrder } from './free-canvas-math.ts';
@@ -455,6 +456,13 @@ export function insertAt(ids: string[], id: string, beforeIndex: number): string
   return rest;
 }
 
+function chip(cls: string, text: string, label: string): HTMLElement {
+  const c = make('span', `fc-nav-chip ${cls}`, text);
+  c.title = label;
+  c.setAttribute('aria-label', label);
+  return c;
+}
+
 export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorHandle {
   const { stageEl, canvasEl, selection, artboard, thumb, narration } = opts;
   // The column's own writes, through the model or a host verb, rebuild at once: the code
@@ -540,7 +548,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   el.setAttribute('data-canvas-keys', 'off');
 
   const head = make('div', 'fc-nav-head');
-  const titleEl = make('h2', 'fc-nav-title', t('Artboards'));
   const toggleBtn = make('button', 'fc-nav-toggle');
   toggleBtn.type = 'button';
   const bodyEl = make('div', 'fc-nav-body');
@@ -615,7 +622,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   grip.setAttribute('aria-valuemax', String(NAV_MAX_WIDTH));
   grip.tabIndex = 0;
 
-  head.append(titleEl, toggleBtn);
+  head.append(toggleBtn);
   layersBar.append(layersHead, selectToggleBtn);
   layersEl.append(layersBar, layersList);
   bodyEl.append(listEl, emptyEl, addArtboardBtn, makeAllBtn);
@@ -1364,12 +1371,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   }
 
   // ── row building ────────────────────────────────────────────────────────────
-  function chip(cls: string, text: string, label: string): HTMLElement {
-    const c = make('span', `fc-nav-chip ${cls}`, text);
-    c.title = label;
-    c.setAttribute('aria-label', label);
-    return c;
-  }
 
   function buildFrameRow(b: Box, i: number, sig: string): HTMLElement {
     const id = fieldStr(b, F.id);
@@ -1831,11 +1832,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     closeMenu();
     layerMenu?.close(false); layerMenu = null;
 
-    // ONE WORD PER DOCUMENT. The title's Slides/Artboards rule is the document's
-    // vocabulary, not the heading's: the row menu already followed it, and the list's
-    // own name and its empty state have to as well, or a deck says "No artboards yet."
-    // under a heading that says Slides.
-    titleEl.textContent = deck ? t('Slides') : t('Artboards');
+    // ONE WORD PER DOCUMENT. The Slides/Artboards rule is the document's
+    // vocabulary: the row menu already followed it, and the list's own name and its
+    // empty state have to as well, or a deck says "No artboards yet." under a list
+    // named Slides.
     listEl.setAttribute('aria-label', deck ? tRaw('Slides') : tRaw('Artboards'));
     emptyEl.textContent = loose && kids.length
       ? t('No artboards. Every box is a loose layer, listed below.')
@@ -1993,7 +1993,6 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   function applyOpenState(): void {
     el.classList.toggle('is-collapsed', !open);
     bodyEl.hidden = !open;
-    titleEl.hidden = !open;
     // What free-canvas reads before it hands the tool rail over: a collapsed column is a
     // strip of dots with nowhere to put a grid of buttons.
     railSlot.hidden = !open || skin !== 'column';
@@ -2006,7 +2005,10 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     if (want === open) return;
     open = want;
     closeMenu();
-    applyOpenState();
+    // Beside the canvas, a column that closes falls away like the sheets do.
+    if (!open && el.parentElement?.classList.contains('tool-stage')
+      && (el.parentElement as HTMLElement).dataset.designLayout === 'compact') fallAway(el);
+    settleClose(el, open, applyOpenState);
     listSig = '\u0000';
     render();
     opts.onOpenChange?.(open);

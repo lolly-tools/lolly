@@ -247,7 +247,7 @@
 }
 .dash-device .dash-dev-cards .plat-client-card {
   background: none;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid  transparent;
 }
 .dash-device .dash-dev-cards .plat-client-title {
   padding-bottom: .55rem;

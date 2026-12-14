@@ -19,6 +19,19 @@
 .folder-back:hover { background: var(--ui-color-surface-muted); }
 .folder-overlay-empty { padding: 28px 12px; text-align: center; color: var(--ui-color-text-muted); font-size: var(--fs-md); }
 
+/* Keep pinch zoom and one-finger scrolling available while working with project cards. */
+.projects, .projects-grid { touch-action: manipulation; }
+.projects .folder-tile[draggable="true"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.projects .folder-tile.is-touch-held { scale: 0.97; }
+@media (prefers-reduced-motion: reduce) {
+  .projects .folder-tile.is-touch-held { scale: none; }
+}
+html[data-a11y-motion="reduce"] .projects .folder-tile.is-touch-held { scale: none; }
+
 .folder-grid {
   display: grid; gap: 12px; margin: 0 0 14px;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -154,7 +167,9 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
 .folder-tile .tile-check { top: calc(75cqw - var(--object-check-size) - 6px); }
 .folder-tile--folder .tile-check { top: calc(83px - var(--object-check-size) - 6px); }
 .tile-figure { display: block; width: 100%; }
-.tile-figure .tile-cover { background: transparent; }
+.tile-figure .tile-cover,
+.folder-tile .folder-mosaic,
+.folder-tile .folder-cell { background: transparent; }
 
 /* Per-tile action popover (move / rename / delete) - mountBodyPopover-mounted (see
    components/body-popover.ts). Appended to <body> (projects.ts) and z-indexed ABOVE

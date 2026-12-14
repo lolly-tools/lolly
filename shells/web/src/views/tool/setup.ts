@@ -278,6 +278,9 @@ export async function guardNetworkAndSeed(tview: ToolViewCtx): Promise<void> {
   tview.presentLoop = urlFlags.has('kiosk');
 
   tview.initialValues = openedSession.values;
+  if (tview.teamDesignRules && !tview.initialValues.__designTool) {
+    tview.initialValues = { ...tview.initialValues, __designTool: tview.teamDesignRules as InputValue };
+  }
   const assetOpening = takeAssetOpeningSeed(toolId, routeSlot ?? '');
   if (assetOpening) tview.initialValues = { ...tview.initialValues, ...assetOpening.values };
   // The carried model wins outright, and only here. It is not a competing source of
@@ -1128,8 +1131,13 @@ export function wireActionsPanel(tview: ToolViewCtx): void {
   // Drives the sidebar header's shadow: 0 at the top of the inputs, 1 once they have scrolled 24px.
   const sidebarBody = sidebarEl?.querySelector<HTMLElement>('.sidebar-body');
   if (sidebarEl && sidebarBody) {
+    let previousTop = sidebarBody.scrollTop;
     const syncScrolled = (): void => {
-      sidebarEl.style.setProperty('--sb-scrolled', String(Math.min(1, sidebarBody.scrollTop / 24)));
+      const top = Math.max(0, sidebarBody.scrollTop);
+      sidebarEl.style.setProperty('--sb-scrolled', String(Math.min(1, top / 24)));
+      if (top < 24 || top < previousTop) sidebarEl.removeAttribute('data-reading-inputs');
+      else if (top > 64 && top > previousTop) sidebarEl.setAttribute('data-reading-inputs', '');
+      previousTop = top;
     };
     sidebarBody.addEventListener('scroll', syncScrolled, { passive: true });
     syncScrolled();

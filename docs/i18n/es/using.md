@@ -54,13 +54,13 @@ La opción corresponde a esta pieza. Viaja en el enlace y en la sesión guardada
 - **Zoom:** usa Cmd/Ctrl y la rueda o pellizca en un trackpad, con el puntero como centro. En el teclado, `0` o `Shift+1` ajusta todo, `1` o `Shift+0` pone el zoom al 100% y `Shift+2` ajusta la selección. `+` / `−` hacen zoom en torno al puntero si está sobre el área de edición; en caso contrario, en torno al centro.
 - **Desplazar:** mantén pulsado **Space** y arrastra, o arrastra con el botón central del ratón. Los clics simples siguen disponibles para hacer clic en partes del diseño.
 - **Táctil:** pellizca para hacer zoom, arrastra para desplazar y toca dos veces para ajustar la vista.
-- **HUD de zoom:** mantén pulsado el remolino de Lolly de la esquina para desplegar `−`, **Fit** y `+`. Un toque corto en el remolino sigue abriendo el menú de tu perfil.
+- **Zoom del lienzo**. Selecciona el porcentaje para cambiar el zoom o ajustar el lienzo a la ventana. El 100 % muestra el tamaño real.
 
 En Lolly Design, **Fit all** abarca las mesas de arte y las capas sueltas. El zoom manual puede bajar del 20% hasta que la página ocupe la mitad de la vista. El límite absoluto es el menor entre el 5% de la escala Fit normal y el 2% de zoom absoluto.
 
 Al cambiar el tamaño de salida, la vista siempre vuelve a ajustarse.
 
-![El HUD de zoom desplegado desde el remolino de la esquina del lienzo - menos, Fit, más, después los interruptores de tema y sonido y el asa para moverlo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&drive=drag%3A.stage-nav-profile%7Cdx%3D1%7Chold%3Bwait%3A700&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+![Zoom del lienzo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
 ### Deshacer y rehacer
 

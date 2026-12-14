@@ -81,3 +81,26 @@ test('a Type 1 font is described with an unsupported note and never loaded as a 
     assert.equal(FakeFontFace.created.length, 0); assert.equal(fonts.size, 0);
   } finally { dom.window.close(); }
 });
+
+test('the Characters view draws the chosen glyph with its points and its measurements', async () => {
+  const { dom, root } = setup();
+  try {
+    Object.assign(globalThis, { HTMLElement: dom.window.HTMLElement });
+    const dispose = await mountFontAssetViewer(root, OUTFIT, source('ttf', 'outfit.ttf'), new AbortController().signal);
+    assert.equal(root.querySelector('.font-glyphs'), null);
+    root.querySelector<HTMLElement>('[data-val="characters"]')!.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    assert.equal(root.querySelector<HTMLElement>('.asset-font-specimen')!.hidden, true);
+    const cell = root.querySelector<HTMLElement>('.font-glyph-cell[data-cp="65"]')!;
+    cell.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    assert.equal(cell.getAttribute('aria-pressed'), 'true');
+    assert.equal(root.querySelector('.font-glyph-code')!.textContent, 'U+0041');
+    const stage = root.querySelector('.font-glyph-stage')!;
+    assert.ok(stage.querySelector('path.fg-outline')); assert.ok(stage.querySelector('path.fg-on')?.getAttribute('d'));
+    assert.deepEqual([...stage.querySelectorAll('.font-glyph-guide > span:first-child')].map(label => label.textContent).slice(-2), ['Baseline', 'Descender']);
+    const fact = (label: string) => [...root.querySelectorAll('.font-glyph-facts dt')].find(term => term.textContent === label)?.nextElementSibling?.textContent;
+    assert.match(fact('Advance') ?? '', /^\d/); assert.match(fact('Points') ?? '', /^\d+ on curve, \d+ off$/); assert.equal(fact('Units per em'), '1000');
+    root.querySelector<HTMLElement>('[data-glyph="points"]')!.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+    assert.ok(stage.querySelector('path.fg-fill')); assert.equal(stage.querySelector('path.fg-on'), null);
+    dispose();
+  } finally { dom.window.close(); }
+});

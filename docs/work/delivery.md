@@ -44,6 +44,8 @@ into write authority, so the two keep separate contracts, registries and secrets
 | `https` | a dedicated random HMAC secret | the receiver's returned digest, when it sends one | no; the protocol has no safe universal delete |
 | `brandfolder` | an API token used only for writing | reads the original back and compares SHA-256 | no; it never updates, replaces, moves or deletes an asset |
 | `cloudinary` | JSON `{ "apiKey", "apiSecret" }` | reads the original back and compares SHA-256 | no; an id collision is never replaced |
+| `optimizely-cmp` | OAuth client JSON `{ "clientId", "clientSecret" }` or `bearer:<token>` | uploads to the presigned CMP storage URL, creates the library asset (plus any Release Packet sidecar) and attaches to `taskId` when configured | no; assets and task attachments stay in Optimizely CMP |
+| `git-pr` | a GitHub or GitLab personal or project access token | commits the file (and optional Release Packet JSON) on a new branch and opens a pull or merge request, recording `commitSha`, `branch` and `prUrl` | close the pull or merge request and delete the branch on the forge |
 | `bluesky` | JSON `{ "service", "identifier", "appPassword" }` | uploads the media blob and records the AT Protocol post URI | no; feed posts are public publications |
 | `mastodon` | JSON `{ "server", "accessToken" }` | uploads media with alt text and records the status URL | no; status deletion stays in Mastodon |
 | `linkedin` | JSON `{ "accessToken", "authorUrn" }` | initialises upload, sends bytes and records the share URN | no; posts publish to the configured feed |
@@ -257,10 +259,68 @@ folders. It does not generate image or video renditions or publish a public CDN 
   modes](https://cloudinary.com/documentation/folder_modes).
 
 ::: note Test a DAM destination before you enable it
-Both DAM adapters are fixture-tested. Before enabling one, use a dedicated test section or folder
-to check credentials, tenant settings, readback, access, processing time and timeout recovery on
-your own tenant.
+DAM and forge adapters are fixture-tested. Before enabling one, use a dedicated test section, folder
+or staging repository to check credentials, tenant settings, readback, access, processing time and
+timeout recovery on your own tenant.
 :::
+
+### Configure Optimizely CMP writes
+
+This adapter uploads approved assets (and optional `lolly/release-packet-v1` editorial sidecars)
+into an Optimizely Content Marketing Platform library folder and optionally attaches them to a CMP
+task:
+
+```json
+{
+  "id": "cmp-campaigns",
+  "kind": "optimizely-cmp",
+  "label": "Optimizely CMP campaigns",
+  "credentialRef": "LW_DESTINATION_CMP",
+  "enabled": true,
+  "groups": ["marketing", "brand"],
+  "formats": ["png", "jpg", "svg", "pdf", "mp4"],
+  "projectFiles": true,
+  "options": {
+    "folderId": "your-folder-id",
+    "taskId": "your-task-id",
+    "labels": ["lolly", "approved"]
+  }
+}
+```
+
+- `credentialRef` holds JSON `{ "clientId": "...", "clientSecret": "..." }` (exchanged against
+  `tokenUrl`, default `https://accounts.cmp.optimizely.com/o/oauth2/v1/token`) or `bearer:<token>`.
+- Presigned upload URLs are checked against Optimizely CMP hosts (or explicit HTTPS
+  `options.uploadOrigins`) without forwarding API bearer credentials to object storage.
+
+### Configure Git pull-request delivery
+
+`git-pr` commits the delivered file (and any signed Release Packet JSON sidecar) onto a dedicated
+branch in GitHub or GitLab and opens a pull request or merge request for review:
+
+```json
+{
+  "id": "site-assets-pr",
+  "kind": "git-pr",
+  "label": "Website assets PR",
+  "credentialRef": "LW_DESTINATION_SITE_GIT",
+  "enabled": true,
+  "groups": ["marketing", "web"],
+  "formats": ["svg", "png", "webp", "pdf"],
+  "options": {
+    "forge": "github",
+    "repository": "acme/website",
+    "baseBranch": "main",
+    "pathPrefix": "public/campaigns",
+    "branchPrefix": "lolly/delivery"
+  }
+}
+```
+
+- Set `forge` to `"github"` (with `repository: "owner/repo"`, optional enterprise `apiBaseUrl`) or
+  `"gitlab"` (with `repository` or `projectId`, optional self-hosted `apiBaseUrl`).
+- Progress records `commitSha`, `branch` and `prUrl` so a retry after a transient PR-creation error
+  reuses the pushed branch instead of creating duplicate commits.
 
 ### Configure governed social media destinations
 

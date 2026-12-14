@@ -99,8 +99,7 @@ export function wireMoreMenu(start: StartCtx): void {
   start.unsubBar = () => { prev?.(); watch?.disconnect(); trigger.removeEventListener('click', onClick); menu.close(); start.moreMenu = null; };
 }
 
-/** The first moves "Make it yours" offers, in the order the Board's Start here
- *  row shows them. Built at open, so every label is in the current language. */
+/** The first moves "Make it yours" offers. Built at open, so every label is in the current language. */
 export function makeItems(start: StartCtx): OverflowItem[] {
   return [
     { label: t('Find a look'), press: () => { void start.looks.openLooks(); } },
@@ -187,22 +186,41 @@ export function syncStrip(start: StartCtx, instant = false): void {
   for (const btn of start.roomBtns) btn.tabIndex = btn === current ? 0 : -1;
   if (!current) return;
   const list = current.closest<HTMLElement>('.ds-rooms');
-  const ink = inkOf(start);
+  const existingInk = list?.querySelector<HTMLElement>(':scope > .ds-room-ink') ?? null;
+  const li = current.parentElement;
+  // Read all geometry before mutating styles or inserting the ink element.
+  const inkW = current.offsetWidth;
+  const inkH = current.offsetHeight;
+  const inkX = (li?.offsetLeft ?? 0) + current.offsetLeft;
+  const inkY = (li?.offsetTop ?? 0) + current.offsetTop;
+  let scrollDelta = 0;
+  if (list && list.scrollWidth > list.clientWidth + 1) {
+    const box = current.getBoundingClientRect(), view = list.getBoundingClientRect();
+    const more = start.railEl.getAttribute('data-more') ?? '';
+    const rtl = document.documentElement.dir === 'rtl';
+    const hasStart = more.includes('start'), hasEnd = more.includes('end');
+    const safeLeft = view.left + ((rtl ? hasEnd : hasStart) ? 44 : 0);
+    const safeRight = view.right - ((rtl ? hasStart : hasEnd) ? 44 : 0);
+    if (box.left < safeLeft || box.right > safeRight) {
+      const center = safeLeft < safeRight ? (safeLeft + safeRight) / 2 : view.left + view.width / 2;
+      scrollDelta = box.left + box.width / 2 - center;
+    }
+  }
+  const ink = existingInk ?? inkOf(start);
   if (ink) {
-    const li = current.parentElement;
     if (instant) ink.style.transition = 'none';
-    ink.style.width = `${current.offsetWidth}px`;
-    ink.style.height = `${current.offsetHeight}px`;
-    ink.style.transform = `translate(${(li?.offsetLeft ?? 0) + current.offsetLeft}px, ${(li?.offsetTop ?? 0) + current.offsetTop}px)`;
-    if (instant) { void ink.offsetWidth; ink.style.transition = ''; }
+    ink.style.width = `${inkW}px`;
+    ink.style.height = `${inkH}px`;
+    ink.style.transform = `translate(${inkX}px, ${inkY}px)`;
+    if (instant) {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { ink.style.transition = ''; });
+      else ink.style.transition = '';
+    }
   }
   // Only a strip that scrolls is moved, and only along its own axis: the page
   // itself never jumps to show a room button.
-  if (list && list.scrollWidth > list.clientWidth + 1) {
-    const box = current.getBoundingClientRect(), view = list.getBoundingClientRect();
-    if (box.left < view.left || box.right > view.right) {
-      list.scrollBy({ left: box.left + box.width / 2 - (view.left + view.width / 2), behavior: instant ? 'auto' : 'smooth' });
-    }
+  if (list && scrollDelta !== 0) {
+    list.scrollBy({ left: scrollDelta, behavior: instant ? 'auto' : 'smooth' });
   }
 }
 

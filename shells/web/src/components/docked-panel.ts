@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { requestDock, releaseDock, isDocked, type PanelId } from '../lib/edge-dock.ts';
+import { requestDock, releaseDock, isDocked, panelShown, type PanelId } from '../lib/edge-dock.ts';
 import { closeButton } from '../lib/close-button.ts';
 import { mountModal, type ModalHandle } from './modal.ts';
 import './docked-panel.css';
@@ -13,7 +13,7 @@ export function mountDockedPanel(opts: {
   content: HTMLElement;
   onActivate?: () => void;
   onClose?: () => void;
-}): { close(): void; show(): void } {
+}): { close(): void; show(): void; isVisible(): boolean } {
   const panel = document.createElement('section');
   panel.className = 'docked-panel';
   panel.dataset.panel = opts.id;
@@ -73,7 +73,7 @@ export function mountDockedPanel(opts: {
   window.addEventListener('hashchange', close);
   place();
   dismiss.focus();
-  return { close, show: () => { opts.onActivate?.(); if (!closed) {
+  return { close, isVisible: () => !closed && (!!modal || panelShown(opts.id)), show: () => { opts.onActivate?.(); if (!closed) {
     if (!mobile.matches) requestDock(opts.id, panel);
     dismiss.focus();
   } } };

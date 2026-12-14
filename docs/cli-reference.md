@@ -56,7 +56,7 @@ A hook's input notice with tone `error` produces the gate warning `INPUT_NOTICE_
 <!--i:eti-code-->
 ## The --json envelope
 
-`--json` puts **one JSON document on stdout and nothing else**; every human line moves to stderr. It works on `list`, `describe`, `assets`, `validate`, `smoke`, `batch`, `preflight`, `models`, `mix`, `music`, `speak`, `transcribe`, `ocr`, `detect-ai`, `reword`, `rebrand`, `read`, `check`, `compose`, `look` (with `--output`), `sample`, `trace`, `system`, `start`, `files`, `prepare`, `learning`, `intent`, `projects` and `reports`, and on `measure --text`, `measure --text-layers` and `package` of a Lolly Design document.
+`--json` puts **one JSON document on stdout and nothing else**; every human line moves to stderr. It works on `list`, `describe`, `assets`, `validate`, `smoke`, `batch`, `preflight`, `models`, `mix`, `music`, `speak`, `transcribe`, `ocr`, `detect-ai`, `reword`, `rebrand`, `read`, `check`, `compose`, `look` (with `--output`), `sample`, `trace`, `tool`, `system`, `start`, `files`, `prepare`, `learning`, `intent`, `projects` and `reports`, and on `measure --text`, `measure --text-layers` and `package` of a Lolly Design document.
 
 It is **not** available on a render, because a render's stdout is the file; asking for both is a usage error. `lolly speak --out=- --json` is refused for the same reason.
 
@@ -280,6 +280,25 @@ On `lolly run`, `--theme=<name>` can stay beside `--themes=<a,b>` when the two p
 
 `measure` and `package` also take a Lolly Design document directly, and `inspect --forensic` reports located AI clues and their coverage ([AI evidence in Lolly Verify](/info/verify-ai-evidence.html)). [Rebuild a deck from the terminal](/info/cli-decks.html) covers the Lolly Design forms.
 
+<!--i:eti-hammer-->
+## Check and pack a tool you wrote (lolly tool)
+
+```bash
+lolly tool check my-name-badge                 # the manifest, the template, the hooks, then a drawing of each example
+lolly tool check my-name-badge --json          # the same report as one JSON document
+lolly tool check my-name-badge --out-dir=out   # keep each drawing
+lolly tool pack my-name-badge                  # write my-name-badge.lolly
+lolly run my-name-badge.lolly --trust-tool --name="Grace Hopper" --export=svg --output=badge.svg
+```
+
+`lolly tool` works on one tool that is in no catalogue: a folder holding `tool.json` and `template.html`, or a `.lolly` that carries a tool. `check` reads the files and then draws the tool at its defaults and at each example in the manifest, with the hooks in the strict worker a shared tool always runs in. Each finding has a stable `code`, the file, the line where one is known and one sentence saying what to change. The exit code is 0 when no finding is an error, 1 when one is. Warnings do not fail the check.
+
+`pack` writes the folder as one `.lolly`, in the layout the app writes when a person shares a tool. It refuses with exit 4 while the text checks find an error, when the id belongs to a catalogue tool, and when the output exists without `--force`. `--made-by=<name>` records who the file says made the tool; the app shows that name at its trust prompt.
+
+`lolly run <tool.lolly> --trust-tool` draws a packed hand-written tool as SVG and the data formats, with every declared input as a flag. PNG and PDF come from the app. A tool made with [Share with rules](/info/create-a-tool.html) keeps its own path and its picture formats.
+
+[Agents make tools](/info/agents-make-tools.html) lists the finding codes and the fields of the JSON report.
+
 <!--i:eti-pin-->
 ## Take a document apart (lolly unpack)
 
@@ -427,3 +446,5 @@ The list is taken when the script is generated, so run `lolly completion <shell>
 :::
 
 After an SVG, PDF, PDF (CMYK) or EMF export, the terminal says when another face drew the words, on standard error: "Arial has no font file in this design system. 14 lines were drawn in SUSE." A face that lacks a character, such as a second script, is reported the same way: "SUSE does not have every character this line uses. 1 line was drawn in Noto Sans Arabic." The text report lists each face asked for, the face that drew the words, how they were drawn and the number of lines. `--json` is still refused on a render, since standard output carries the file; the MCP render result and the rebuild receipt carry the report as data. A family with no file that a font row gives a stand-in for is said once: "Arial is drawn with Harbour Sans, the stand-in this design system gives." A stand-in from the shared `community/stand-in-fonts` root says "Arial is drawn with Arimo, a stand-in Lolly supplies." A PNG drawn without a browser says the same. `--strict` refuses a face with no font file, exit 4, before the output file is written, and accepts a stand-in. A line drawn by the next face for a missing character is reported and not refused. The rebuild receipt carries the report too.
+
+A named font family with no font file here stops a render, exit 4, before the output file is written, with an error such as `"Brand Grotesk" (layer "title") has no font file here, so nothing was written.` The message gives each family and, where the render shows it, the input, the Design layer or the line that asks for the family. `--missing-font=fallback` keeps the older behaviour: the words are drawn in the next face, or kept as live text in an SVG, and one warning gives the family. A generic family (`sans-serif`, `serif`, `monospace`, `system-ui`), a face the design system, the catalog or the platform has a file for, a stand-in a font row gives and a fallback font for another script never stop a render. Only the typed flag sets the choice; a link's own parameters cannot turn the check off. A rebuild draws with `fallback`, and its receipt reports the face that stood in. The check reads the text report of an SVG, PDF, PDF (CMYK), EMF, EPS, DXF or WMF export. For a picture it reads the faces of the document's SVG text and of a Design document's text layers, before any browser draws them. It does not read the words of a tool laid out in HTML when the browser render tier draws that tool as a picture, nor an SVG written with `--text=live`, whose text keeps the family's name for the reader's machine. The MCP server's `lolly_render` takes the same choice as `missingFont`.

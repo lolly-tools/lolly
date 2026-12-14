@@ -17,11 +17,6 @@
 /* With the inspection panel docked at the edge the page no longer needs the width the
    aside took, and a shorter measure keeps the text column readable. */
 .prepare-view:has(.prepare-panel.is-docked) .prepare-page { max-width: 880px; }
-/* platform.css lays .plat-header out as a row; this page stacks eyebrow, title and lead. */
-.prepare-view .plat-header { display: block; margin: 0 0 var(--sp-6); }
-.prepare-view .plat-header .section-header-eyebrow { margin-block-end: var(--sp-3); }
-.prepare-view .plat-title { margin: 0 0 var(--sp-2); }
-.prepare-view .plat-sub { max-width: 64ch; }
 
 .prepare-panel { font-size: var(--ui-type-body); overflow-wrap: anywhere; }
 .prepare-layout {

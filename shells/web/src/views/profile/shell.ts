@@ -7,6 +7,7 @@
  * function as a value (an event listener), goes through `pv.<module>.<fn>`. Extracted verbatim
  * from mountProfile() by scripts/split-closure.ts.
  */
+import { buildDetailsHtml, wireBuildDetails } from '../settings-build.ts';
 import { closeButtonHtml } from '../../lib/close-button.ts';
 import { updateRouteParams, routeParams } from '../../lib/url-state.ts';
 import { settingsNavHtml, wireSettingsNav } from '../../components/settings-nav.ts';
@@ -33,6 +34,7 @@ export function renderShell(pv: ProfileViewCtx): void {
   // The workspace a control plane names. t() escapes interpolated params, so the
   // instance-supplied name and address are safe in the markup below.
   const workspace = account?.workspace ?? '';
+  const defaultTheme = document.querySelector('meta[name="lolly-device-appearance"]') && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   viewEl.innerHTML = `
     ${backHomeHtml()}
     <div class="gallery-topbar profile-topbar">
@@ -146,7 +148,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         <div class="profile-theme-grid" data-theme-pick>
           ${THEMES.map(theme => `
             <button type="button" class="profile-theme${theme === activeTheme ? ' is-active' : ''}" data-theme-set="${escapeText(theme)}" data-theme="${escapeText(theme)}" aria-pressed="${theme === activeTheme ? 'true' : 'false'}"${isThemeLockedByOrg() ? ' disabled' : ''}>
-              <div class="profile-theme-name"><span class="profile-theme-ic" aria-hidden="true">${THEME_ICONS[theme]}</span>${escapeText(t(THEME_LABELS[theme]))}${theme === 'light' ? `<span class="profile-theme-pill">${t('default')}</span>` : ''}</div>
+              <div class="profile-theme-name"><span class="profile-theme-ic" aria-hidden="true">${THEME_ICONS[theme]}</span>${escapeText(t(THEME_LABELS[theme]))}${theme === defaultTheme ? `<span class="profile-theme-pill">${t('default')}</span>` : ''}</div>
               <div class="profile-theme-dots">
                 <span style="background:hsl(var(--primary))" title="primary"></span>
                 <span style="background:hsl(var(--card))" title="card"></span>
@@ -305,6 +307,7 @@ export function renderShell(pv: ProfileViewCtx): void {
         </div>
       </details>` : ''}
 
+      ${buildDetailsHtml()}
       </div>
     </div>
   `;
@@ -347,6 +350,7 @@ function accountRowHtml(account: ProfileViewCtx['account'], signOut: ProfileView
 export function wireNav(pv: ProfileViewCtx): void {
   const { viewEl } = pv;
   wireSettingsNav(viewEl);
+  wireBuildDetails(viewEl);
   // (The old two-button .profile-footer is retired - the shell's persistent search
   // bar (components/search-bar.ts, plans/99 M1) shows on this route and carries the
   // same Dashboard/Verify links plus the search field. Profile makes no claim, so

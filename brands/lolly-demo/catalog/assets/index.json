@@ -35,8 +35,8 @@
         {
           "format": "json",
           "url": "/catalog/assets/lolly/tokens/demo.json",
-          "checksum": "sha256-B/YTRzxq/puiYyMwE/uCWb12fbfaowpYz8Hb04Hf4Og=",
-          "size": 56982
+          "checksum": "sha256-46GPHm5ioBW1AcnieiF0uhSnA2cT88SeMepYYe9a9xc=",
+          "size": 56673
         }
       ]
     },
@@ -55,8 +55,8 @@
         {
           "format": "json",
           "url": "/catalog/assets/lolly/tokens/opal.json",
-          "checksum": "sha256-B/YTRzxq/puiYyMwE/uCWb12fbfaowpYz8Hb04Hf4Og=",
-          "size": 56982
+          "checksum": "sha256-46GPHm5ioBW1AcnieiF0uhSnA2cT88SeMepYYe9a9xc=",
+          "size": 56673
         }
       ],
       "deprecated": true,
@@ -363,61 +363,6 @@
           {
             "id": "lolly/logo/horizontal-reverse",
             "title": "Lolly Wordmark - Horizontal reverse",
-            "creators": [
-              {
-                "name": "Andy Fitzsimon",
-                "role": "owner"
-              }
-            ],
-            "rights": [
-              {
-                "declaration": "LicenseRef-Lolly-Marks",
-                "assertedBy": "catalog",
-                "evidence": "catalog-entry",
-                "status": "unparsed"
-              }
-            ],
-            "grants": [
-              {
-                "kind": "own-work",
-                "scope": "The Lolly name and marks belong to Andy Fitzsimon. They are not under an open licence: the Mozilla Public License 2.0 on Lolly's source code grants no rights in them (section 2.3). You may show these files unaltered to refer to Lolly. For any other use, ask at https://github.com/lolly-tools/lolly/issues.",
-                "asserted": true
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "lolly/logo/horizontal-on-brand",
-      "name": "Lolly Wordmark - Horizontal on brand",
-      "description": "The Lolly wordmark in Green Apple, for Lolly Demo's brand ground. The app's Brand theme shows this one.",
-      "type": "vector",
-      "version": "1.0.0",
-      "tier": "core",
-      "tags": [
-        "logo",
-        "lolly",
-        "wordmark",
-        "horizontal",
-        "on-brand",
-        "on-dark"
-      ],
-      "formats": [
-        {
-          "format": "svg",
-          "url": "/catalog/assets/lolly/logo/horizontal-on-brand.svg",
-          "checksum": "sha256-cbHgZjZ4fF6FsZMX1U3Z4aSi5qOnbWUwnQkmuav8qPg=",
-          "size": 526
-        }
-      ],
-      "added": "2026-10-19",
-      "license": "LicenseRef-Lolly-Marks",
-      "rights": {
-        "works": [
-          {
-            "id": "lolly/logo/horizontal-on-brand",
-            "title": "Lolly Wordmark - Horizontal on brand",
             "creators": [
               {
                 "name": "Andy Fitzsimon",

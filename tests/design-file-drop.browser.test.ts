@@ -227,7 +227,7 @@ test('dropping image, video and audio adds objects, undoes together, and reopens
         transfer.items.add(new File([clip], 'dropped-video.webm'));
         transfer.items.add(new File([new Uint8Array(audio)], 'dropped-audio.wav'));
         // The editor root covers drops on its controls as well as the canvas.
-        const target = document.querySelector('[data-topbar="name"]')!;
+        const target = document.querySelector('[data-topbar="tool-actions"]')!;
         target.dispatchEvent(
           new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: transfer })
         );

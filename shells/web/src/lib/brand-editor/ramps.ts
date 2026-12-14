@@ -12,7 +12,7 @@ import { leadTokenSet } from '../design-system/leads.ts';
 import { paletteHtml } from '../design-system/palette-view.ts';
 import type { RoleTile } from '../design-system/palette-view.ts';
 import { paletteOrder } from '../design-system/palette-order.ts';
-import { paletteGroups } from '../design-system/palette-groups.ts';
+import { paletteGroupOrder, paletteGroups } from '../design-system/palette-groups.ts';
 import { RAMP_IDS, getExcludedSwatches, getSwatchPrintOverride, primaryAnchorPath, walkSwatches } from '../brand-doc.ts';
 import type { BrandSwatch, PrintLock } from '../brand-doc.ts';
 import { t } from '../../i18n.ts';
@@ -121,7 +121,7 @@ export const repaintPalette = (bedit: BrandEditorCtx): void => {
     const closed = foldOf(false), opened = foldOf(true);
     palMount.innerHTML = paletteHtml(bedit.swatches, bedit.starterSwatches, {
       roles: roleGlyphsNow(bedit), roleTiles: roleTilesNow(bedit), starterGroup: bedit.revealedStarterGroup,
-      groups: paletteGroups(bedit.doc), order: paletteOrder(bedit.doc), hidden: excluded.size,
+      groups: paletteGroups(bedit.doc), groupOrder: paletteGroupOrder(bedit.doc), order: paletteOrder(bedit.doc), hidden: excluded.size,
     });
     if (closed.size || opened.size) {
       palMount.querySelectorAll<HTMLDetailsElement>('.be-pal-group').forEach(d => {

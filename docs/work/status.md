@@ -6,7 +6,8 @@ governed library of brand assets, server renders, links you can turn off, approv
 audit trail.
 
 The current release is Lolly Work %work{version}, paired with Lolly %work{version}. The
-[release notes](release-1-2-0.md) list the exact component versions.
+[GitHub releases](https://github.com/lolly-tools/lolly-work/releases) and the
+[1.2.0 release notes](release-1-2-0.md) record the component history.
 
 ::: figure work-status-capabilities
 What Lolly Work %work{version} does, what to check on your own systems before you rely on it and what is not built.
@@ -22,22 +23,29 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
 - **People and access.** Roles that follow your directory groups, allow and deny grants,
   invitations with personal links, requests to join and requests for access. See
   [Roles and grants](permissions.md) and [Invite people and handle requests](invitations.md).
-- **Team projects.** A role on each project, shared files and subfolders, comments, saved
-  versions, live editing and a safe choice when two people save the same session. See
-  [Team projects](team-projects.md).
+- **Team projects.** A role on each project, shared files and subfolders, canvas and workspace
+  threads, direct messages with colleagues or invited agents, live workspace presence over
+  `/ws/workspace`, saved versions, live co-editing and a safe choice when two people save the same
+  session. See [Team projects](team-projects.md).
 - **A governed library.** Your design system, assets members submit with optional review,
   your own metadata fields, collections, versions, expiry and holds, plus 15 kinds of DAM and
   storage source. See [Catalog and content](catalog.md).
-- **Rules for tools.** Lock, restrict or hide a tool's inputs per group. Govern feature flags
-  and managed AI. Keep the policy as one document. See
-  [Policy and governance](governance.md).
-- **Renders and links.** Server renders in SVG and PNG, and JPG and PDF with a render worker.
-  Durable render jobs and batches that recover after a restart, with signed callbacks, batches
-  filled from a data source and delivery by reference. Signed links that expire and that
-  you can turn off, including guest links. See [Share renders and
-  links](sharing.md) and [Render jobs and batches](renders.md).
-- **Delivery.** Send finished exports to S3-compatible storage, WebDAV, a signed HTTPS
-  receiver, Brandfolder or Cloudinary, with an optional approval step. See
+- **Rules for tools and first use.** Lock, restrict or hide a tool's inputs per group. Configure
+  the first-use experience for connected apps: featured tools and utilities, starting or locked
+  theme and browse view, and a welcome notice. Govern feature flags and managed AI, and keep the
+  policy as one document. See [Policy and governance](governance.md).
+- **Renders, campaigns and links.** Server renders in SVG and PNG, and JPG, PDF, MP4 and WebM
+  with a render worker, including video Content Credentials when a signing identity is configured.
+  Durable render jobs and batches that recover after a restart, with signed callbacks, live
+  `google-sheets` and `airtable` data sources, and delivery by reference. Multi-edition campaigns
+  (`#/campaigns`, `/api/v1/campaigns*`) with cell reuse, slice approvals, embargo and expiry
+  windows, `.ics` social calendar feeds and HMAC inbound webhook triggers (`/api/v1/triggers*`).
+  Signed links that expire and that you can turn off, including guest links. See
+  [Share renders and links](sharing.md) and [Render jobs and batches](renders.md).
+- **Delivery.** Send finished exports to 11 destination kinds: S3-compatible storage, WebDAV, a
+  signed HTTPS receiver, Brandfolder, Cloudinary, Optimizely CMP, Git pull requests on GitHub or
+  GitLab, Bluesky, Mastodon, LinkedIn or Discord. Supports optional human approval, scheduled
+  releases (`deliverNotBefore`) and signed `lolly/release-packet-v1` editorial sidecars. See
   [Organisation delivery destinations](delivery.md).
 - **Approvals.** Ordered chains with `any`, quorum and `all` rules. Separation of duties.
   Review of a frozen set of source files, or of one exact exported file. The approved file can
@@ -54,8 +62,9 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
 - **Records.** Content Credentials signing, a hash-chained audit log, SIEM forwarding and
   telemetry intake with dashboards. Lolly's own apps do not send telemetry events today, so the usage
   charts stay empty until a client sends them. See [Audit log](audit.md) and [Telemetry and dashboards](telemetry.md).
-- **Agents.** Invite an MCP agent to one document or one project, under your own identity.
-  See [Invite an agent to a document](document-agents.md). A service token, narrowed to scopes
+- **Agents.** Invite an MCP agent to one document, one project or your whole account
+  (`/api/v1/me/agents`), under your own identity and current permissions. See
+  [Invite an agent](document-agents.md). A service token, narrowed to scopes
   and tools, can also connect an agent to the organisation MCP endpoint for renders, batches,
   delivery, catalog search and visual intents. See
   [Connect an agent over MCP](automation-api.md#connect-an-agent-over-mcp).
@@ -84,7 +93,9 @@ Brandfolder has successful integration use reported at SUSE, including administr
   checksums. [Check a source on your own tenant](providers/tenant-check.md) gives the steps.
 - **Delivery.** The S3 adapter has been checked live against an S3-compatible host. WebDAV
   and signed HTTPS have wire tests and opt-in checks that have not yet run against a real
-  receiver. Brandfolder and Cloudinary are fixture-tested.
+  receiver. Brandfolder, Cloudinary, Optimizely CMP, Git pull requests and the social adapters
+  are fixture-tested; test each destination against a dedicated staging target before enabling
+  production writes.
 - **Release artifacts.** Lolly Work %work{version} ships signed server and render-worker images for Linux
   amd64 and arm64, and its release record does not claim native arm64 runtime
   qualification. Choose and verify the image digests, client and worker versions, registry
@@ -116,9 +127,12 @@ clients to a release.
 <!--i:eti-calendar-->
 ## In the next release
 
-Nothing is finished on Lolly Work's main branch beyond %work{version} yet. The items this list held before 1.2.0 shipped in 1.2.0 and are now under the two lists above: the organisation MCP endpoint, scoped service tokens, more for durable renders, approval of one exported file, resolving a visual intent, brand pages, colour edits and the hosted render API adapters. Everything this list
-held before 1.2.0 shipped in 1.2.0 and appears in the two lists above. The
-[release notes](release-1-2-0.md) give the details.
+Nothing is finished on Lolly Work's main branch beyond %work{version} yet. Releases 1.2.1 through
+%work{version} added whole-account agent invitations, first-use experience policy, multi-edition
+campaigns with slice approvals and `.ics` social calendars, HMAC inbound webhook triggers,
+workspace social threads and direct messages, live `google-sheets` and `airtable` data sources,
+Optimizely CMP, Git pull-request and social delivery adapters with scheduled Release Packets, and
+server MP4 and WebM rendering with video Content Credentials.
 
 <!--i:eti-hammer-->
 ## Not built yet
@@ -134,7 +148,8 @@ held before 1.2.0 shipped in 1.2.0 and appears in the two lists above. The
   can ask for a review of its own render. Deciding stays with people.
 - **Recording a visual intent in a Work render.** Choosing the tool is built. Recording the intent
   in the file is on the command line and the public MCP server.
-- **Render dependency locking.** Receipts are partial and campaign reconciliation is not built. See
+- **Complete render dependency locking.** Execution receipts are partial evidence rather than a
+  complete lockfile across fonts and worker fetches. See
   [Render jobs and batches](renders.md#what-a-receipt-does-not-prove).
 - **General event subscriptions.** Callbacks announce the end of the job that asked for one. A feed
   of other events, with subscriptions and replay, is not built.
@@ -152,7 +167,11 @@ held before 1.2.0 shipped in 1.2.0 and appears in the two lists above. The
 ## Release history
 
 ::: timeline
-- <!--i:sparkle--> **1.2.0, 9 November 2026.** The current release, matched to Lolly 1.2.0. [Release notes](release-1-2-0.md).
+- <!--i:sparkle--> **1.2.5, 7 December 2026.** The current release: campaigns, slice approvals, `.ics` social calendars, inbound triggers, scheduled Release Packets and Lolly 1.2.5 shell parity.
+- <!--i:box--> **1.2.4, 6 December 2026.** Workspace social threads, direct messages, `/ws/workspace` presence, whole-account agents and server MP4/WebM rendering.
+- <!--i:box--> **1.2.2, 24 November 2026.** Matched to Lolly 1.2.2, including YunoHost `1.2.2~ynh1` packaging.
+- <!--i:box--> **1.2.1, 19 November 2026.** Matched to Lolly 1.2.1.
+- <!--i:box--> **1.2.0, 9 November 2026.** Matched to Lolly 1.2.0. [Release notes](release-1-2-0.md).
 - <!--i:box--> **1.1.3, 29 October 2026.** Matched to Lolly 1.1.3. [Release notes](release-1-1-3.md).
 - <!--i:box--> **1.1.2, 20 October 2026.** Matched to Lolly 1.1.2. [Release notes](release-1-1-2.md).
 - <!--i:box--> **1.1.1, 15 October 2026.** Matched to Lolly 1.1.1.

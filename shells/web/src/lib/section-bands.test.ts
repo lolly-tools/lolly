@@ -160,14 +160,16 @@ test('the band head draws as the band rule with the caret on the section carets\
   }
 });
 
-test('a band label is drawn only between bands, and never over a section of its own name', () => {
+test('a band label is drawn only where it separates: never first, never over a single fold', () => {
   // One band (most tools: every row is Content) - no label at all.
   assert.deepEqual([...labelledBands([['content', null], ['content', 'Setup']])], []);
-  // Two bands - both labelled.
-  assert.deepEqual([...labelledBands([['content', null], ['style', 'Colours']])].sort(), ['content', 'style']);
-  // A band holding only a section named like the band ("Layout" alone) keeps the
-  // section head and drops the label, which would repeat the word.
-  assert.deepEqual([...labelledBands([['content', null], ['layout', 'Layout']])], ['content']);
-  // The same section beside unsectioned rows of that band still gets the label.
-  assert.deepEqual([...labelledBands([['content', null], ['layout', null], ['layout', 'Layout']])].sort(), ['content', 'layout']);
+  // Two bands, the second a single fold: the fold names itself, and the first band
+  // follows no other band.
+  assert.deepEqual([...labelledBands([['content', null], ['style', 'Colours']])], []);
+  assert.deepEqual([...labelledBands([['content', null], ['layout', 'Layout']])], []);
+  // A later band with two folds, or a fold beside loose rows, is worth the rule.
+  assert.deepEqual([...labelledBands([['content', null], ['style', 'Colours'], ['style', 'Type']])], ['style']);
+  assert.deepEqual([...labelledBands([['content', null], ['layout', null], ['layout', 'Layout']])], ['layout']);
+  // The first band drawn is never labelled, whichever band that is.
+  assert.deepEqual([...labelledBands([['style', 'Colours'], ['style', 'Type'], ['presence', 'Output'], ['presence', 'Camera']])], ['presence']);
 });

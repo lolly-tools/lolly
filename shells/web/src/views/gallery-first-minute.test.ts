@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setOrgFirstExperience } from '../lib/org-first-experience.ts';
 import type { GalleryTool } from './gallery.ts';
-import { firstMinuteCardMarkup, resolveFirstMinutePiece } from './gallery-first-minute.ts';
+import { renderFirstMinuteMarkup } from './gallery-first-minute.ts';
 
 const tools: GalleryTool[] = [
   {
@@ -31,82 +31,34 @@ const tools: GalleryTool[] = [
   } as unknown as GalleryTool,
 ];
 
-test('first-minute tile resolves on a fresh visit and vanishes once any work is saved', () => {
+const fresh = {
+  savedCount: 0,
+  userTemplateCount: 0,
+  tools,
+  hiddenTools: new Set<string>(),
+  capabilities: undefined,
+  programmeMember: false,
+};
+
+test('a fresh Tools gallery opens without a starter card', () => {
   setOrgFirstExperience(null);
-  const fresh = resolveFirstMinutePiece({
-    savedCount: 0,
-    userTemplateCount: 0,
-    tools,
-    hiddenTools: new Set(),
-    capabilities: undefined,
-    darkTheme: false,
-    programmeMember: false,
-  });
-  assert.ok(fresh, 'fresh visit gets a ready starting piece');
-  assert.equal(fresh!.tool.id, 'design');
-  assert.equal(fresh!.templateId, 'social-card');
-  assert.equal(fresh!.title, 'Launch card');
-  assert.equal(fresh!.href, '#/tool/design?template=social-card');
-
-  const html = firstMinuteCardMarkup(fresh!, false);
-  assert.match(html, /data-first-minute="design"/);
-  assert.match(html, /href="#\/tool\/design\?template=social-card"/);
-  assert.match(html, /Swap the mark, change the words, export\./);
-
-  const returning = resolveFirstMinutePiece({
-    savedCount: 1,
-    userTemplateCount: 0,
-    tools,
-    hiddenTools: new Set(),
-    capabilities: undefined,
-    darkTheme: false,
-    programmeMember: false,
-  });
-  assert.equal(returning, null, 'returning person with saved work never sees the tile');
-
-  const utilitiesView = resolveFirstMinutePiece({
-    only: 'utility',
-    savedCount: 0,
-    userTemplateCount: 0,
-    tools,
-    hiddenTools: new Set(),
-    capabilities: undefined,
-    darkTheme: false,
-    programmeMember: false,
-  });
-  assert.equal(utilitiesView, null, 'Utilities view never renders the gallery starter tile');
+  assert.equal(renderFirstMinuteMarkup(fresh), '');
+  assert.equal(renderFirstMinuteMarkup({ ...fresh, policy: { mode: 'default' } }), '');
+  assert.equal(renderFirstMinuteMarkup({ ...fresh, policy: { mode: 'off' } }), '');
 });
 
-test('instance firstPiece policy chooses a custom starter piece or turns the tile off', () => {
+test('only an available, explicitly configured workspace starter is shown', () => {
+  const policy = { mode: 'custom', toolId: 'qr-code', templateId: 'wifi' } as const;
   try {
-    setOrgFirstExperience({ firstPiece: { mode: 'off' } });
-    assert.equal(
-      resolveFirstMinutePiece({
-        savedCount: 0,
-        userTemplateCount: 0,
-        tools,
-        hiddenTools: new Set(),
-        capabilities: undefined,
-        darkTheme: false,
-        programmeMember: false,
-      }),
-      null,
-    );
-
-    setOrgFirstExperience({ firstPiece: { mode: 'custom', toolId: 'qr-code', templateId: 'wifi' } });
-    const custom = resolveFirstMinutePiece({
-      savedCount: 0,
-      userTemplateCount: 0,
-      tools,
-      hiddenTools: new Set(),
-      capabilities: undefined,
-      darkTheme: false,
-      programmeMember: false,
-    });
-    assert.ok(custom);
-    assert.equal(custom!.tool.id, 'qr-code');
-    assert.equal(custom!.templateId, 'wifi');
-    assert.equal(custom!.href, '#/tool/qr-code?template=wifi');
+    setOrgFirstExperience({ firstPiece: policy });
+    assert.match(renderFirstMinuteMarkup(fresh), /href="#\/tool\/qr-code\?template=wifi"/);
+    for (const args of [
+      { savedCount: 1 }, { userTemplateCount: 1 }, { only: 'utility' },
+      { programmeMember: true }, { hiddenTools: new Set(['qr-code']) },
+      { policy: { ...policy, toolId: 'missing' } }, { policy: { ...policy, templateId: 'missing' } },
+    ]) {
+      assert.equal(renderFirstMinuteMarkup({ ...fresh, ...args }), '');
+    }
   } finally {
     setOrgFirstExperience(null);
   }

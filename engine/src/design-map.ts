@@ -107,6 +107,7 @@ interface PenpotContentInfo {
  * optional and loosely typed because it comes from parsed design-file JSON.
  */
 export interface DesignNode {
+  layerName?: string;
   kind?: unknown;
   x?: unknown;
   y?: unknown;
@@ -166,6 +167,7 @@ export interface DesignNode {
 /** A full Design box row (every field present and defaulted). */
 interface Box {
   id: string;
+  name?: string;
   kind: 'box' | 'text' | 'image' | 'group';
   x: number;
   y: number;
@@ -461,6 +463,7 @@ export function nodeToBox(
 
   return {
     id,
+    ...(n.layerName ? { name: n.layerName } : {}),
     kind,
     x, y, w, h, rot,
     shape,

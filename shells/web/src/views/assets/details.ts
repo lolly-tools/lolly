@@ -26,10 +26,10 @@ import { rondoOps } from './details-rondo.ts';
 export { wireAudioViz, audioCardArt, audioElOf, meterElOf, setAudioCover } from './details-shared.ts';
 
 
-export function openDetails(cat: CatCtx, ref: AssetRef, initialTheme?: string | null, initialTreatment?: string | null): void {
+export function openDetails(cat: CatCtx, ref: AssetRef, initialTheme?: string | null, initialTreatment?: string | null, arrive?: (preview: HTMLElement | null) => void): void {
   stopTileAudition();
   if (cat.projects?.shared(ref) && !ref.meta?.projectPrepared) {
-    void cat.projects.prepare(ref).then(prepared => { if (cat.mounted) cat.details.openDetails(prepared, initialTheme, initialTreatment); }).catch(error => announce(String(error.message), { assertive: true }));
+    void cat.projects.prepare(ref).then(prepared => { if (cat.mounted) cat.details.openDetails(prepared, initialTheme, initialTreatment, arrive); }).catch(error => announce(String(error.message), { assertive: true }));
     return;
   }
   recordFeaturedActivity('assets', assetBaseId(ref.id));
@@ -50,6 +50,7 @@ export function openDetails(cat: CatCtx, ref: AssetRef, initialTheme?: string | 
   dt.sheet.readAsset();
 
   dt.sheet.buildSheet();
+  arrive?.(cat.detailsDialog?.querySelector<HTMLElement>('.cat-details-preview') ?? null);
   dt.panels.renderOrigins();
   dt.provenance.renderAuthorship();
 

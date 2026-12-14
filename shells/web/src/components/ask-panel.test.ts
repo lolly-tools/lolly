@@ -106,3 +106,21 @@ test('media that loads later reveals Show more and the viewer is removed on tear
   assert.equal(el.querySelector('.doc-lightbox-open'), null);
   assert.equal(document.querySelector('dialog.doc-lightbox'), null);
 });
+
+
+test('the composer accepts a multiline question and Enter sends once', async () => {
+  resetAskSession();
+  questions.length = 0;
+  const el = root();
+  const panel = await mountAskPanel(el, host);
+  const input = el.querySelector('textarea')!;
+  input.value = 'Where is my file?\nI used Download.';
+  for (const extra of [{ shiftKey: true }, { isComposing: true }]) {
+    assert.equal(input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', cancelable: true, ...extra })), true);
+  }
+  input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+  await settle();
+  assert.deepEqual(questions, ['Where is my file?\nI used Download.']);
+  assert.equal(input.value, '');
+  panel.destroy();
+});

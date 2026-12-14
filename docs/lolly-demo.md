@@ -16,7 +16,6 @@ Choose a part to open its standards.
 - <!--g:brand--> ![The mono reverse mark in Sugar on Spearmint](/brand/mono-reverse.svg) Mono reverse
 - <!--g:light--> ![The Lolly wordmark in Liquorice on Sugar](/brand/horizontal.svg) Wordmark
 - <!--g:dark--> ![The Lolly wordmark in Daylight on Liquorice](/brand/horizontal-reverse.svg) Wordmark reverse
-- <!--g:brand--> ![The Lolly wordmark in Green Apple on Spearmint](/brand/horizontal-on-brand.svg) Wordmark on brand
 
 ::: figure lolly-demo-mark
 Three rings: you, Lolly and Lolly at scale.

@@ -35,7 +35,7 @@ import '../styles/parts/stage-kit.css';
 import '../styles/vendor-flatpickr.css';
 import { presentApis } from '@lolly-tools/core/host-v1';
 import { loadTool } from '@lolly/engine';
-import { consumeTeamSessionOrigin, releaseTeamSessionOrigin } from '../org/team-session-origin.ts';
+import { consumeTeamSessionOrigin, releaseTeamSessionOrigin, teamDesignRules } from '../org/team-session-origin.ts';
 import { MountLifecycle } from '../lib/mount-lifecycle.ts';
 import { publishToolReady } from '../lib/tool-ready.ts';
 import { mountDocumentScope } from '../lib/document-scope.ts';
@@ -226,7 +226,7 @@ async function mountToolInto(
   // exactly the "present and wrong" id `org/team-session-origin.ts` exists to prevent
   // (its rule 3), so each of those paths releases before it returns, and
   // `views/tool-team-origin.test.ts` fails if a new one forgets to.
-  consumeTeamSessionOrigin(toolId);
+  const teamOrigin = consumeTeamSessionOrigin(toolId);
   const mountLifecycle = new MountLifecycle({
     onDisposeError: (name, error) => console.error(`[tool] ${name} teardown:`, error),
   }); tview.mountLifecycle = mountLifecycle;
@@ -282,6 +282,7 @@ async function mountToolInto(
         }),
         timeout,
       ]);
+      if (teamOrigin?.hasDesignRules) tview.teamDesignRules = await Promise.race([teamDesignRules(teamOrigin), timeout]);
       if (selectedRevision?.artifactDigest) tview.tool.artifactDigest = selectedRevision.artifactDigest;
     } finally {
       clearTimeout(loadTimer);
@@ -300,6 +301,20 @@ async function mountToolInto(
           .map((ve) => `<li><code>${escape(ve.path)}</code> - ${escape(ve.message)}</li>`)
           .join('')}</ul>`
       : '';
+    if (teamOrigin?.hasDesignRules && !err.validationErrors?.length) {
+      const panel = document.createElement('div');
+      panel.className = 'error';
+      const message = document.createElement('p');
+      message.textContent = tRaw('The team document could not be opened.');
+      const reopen = document.createElement('a');
+      reopen.className = 'btn';
+      reopen.href = '#/team/' + encodeURIComponent(teamOrigin.sessionId);
+      reopen.textContent = tRaw('Reopen team document');
+      panel.append(message, reopen);
+      viewEl.replaceChildren(panel);
+      releaseTeamSessionOrigin();
+      return;
+    }
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (
       !err.validationErrors?.length &&

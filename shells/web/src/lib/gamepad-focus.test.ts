@@ -22,6 +22,7 @@ import {
   resolveGamepadRoleButtons,
   resolveGamepadSticksAndDpad,
   resolveOverlayHost,
+  resolvePlainArrowSpatialDir,
   stepLockedControl,
   triggerContextOrViewOptions,
   triggerQuickSelect,
@@ -776,5 +777,278 @@ describe('gamepad-focus spatial scoring & card framing', () => {
       null,
       'composite browse cards do not show redundant icon tooltips',
     );
+  });
+
+  it('walks 2D spatial focus on plain Arrow keys, scrolls clear of sticky headers, and falls back to native scroll at edges', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <nav class="view-toggle" id="vt">
+        <a href="#/tools" id="tab-tools" class="view-toggle-opt is-active">Tools</a>
+        <a href="#/a" id="tab-assets" class="view-toggle-opt">Assets</a>
+      </nav>
+      <div class="cards-grid">
+        <article class="gtile" id="c00">
+          <button type="button" class="tile-check" id="c00-chk">Select</button>
+          <a class="gtile-name" id="c00-link" href="#/t/a">Card 0,0</a>
+          <button type="button" class="tile-menu-btn" id="c00-menu">...</button>
+        </article>
+        <article class="gtile" id="c01">
+          <button type="button" class="tile-check" id="c01-chk">Select</button>
+          <a class="gtile-name" id="c01-link" href="#/t/b">Card 0,1</a>
+          <button type="button" class="tile-menu-btn" id="c01-menu">...</button>
+        </article>
+        <article class="gtile" id="c10">
+          <a class="gtile-name" id="c10-link" href="#/t/c">Card 1,0</a>
+        </article>
+        <article class="gtile" id="c11">
+          <a class="gtile-name" id="c11-link" href="#/t/d">Card 1,1</a>
+        </article>
+      </div>
+      <aside class="sidebar" id="sb" style="overflow-y: auto">
+        <div class="sidebar-header" id="sb-hdr">Header</div>
+        <label class="input-row input-row--checkbox" id="sb-chk-row">
+          <input type="checkbox" class="field-check" id="sb-chk">
+          <span class="input-label">Show grid</span>
+        </label>
+        <button type="button" id="sb-bottom">Reset</button>
+      </aside>
+    </body></html>`, { pretendToBeVisual: true });
+
+    const prevWin = globalThis.window;
+    const prevDoc = globalThis.document;
+    const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const prevRaf = globalThis.requestAnimationFrame;
+    const prevCaf = globalThis.cancelAnimationFrame;
+    const rafQueue: FrameRequestCallback[] = [];
+
+    try {
+      (globalThis as unknown as { window: unknown }).window = dom.window;
+      (globalThis as unknown as { document: unknown }).document = dom.window.document;
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: { ...dom.window.navigator, getGamepads: () => [] },
+      });
+      globalThis.requestAnimationFrame = (cb: FrameRequestCallback): number => {
+        rafQueue.push(cb);
+        return rafQueue.length;
+      };
+      globalThis.cancelAnimationFrame = (): void => {};
+
+      const doc = dom.window.document;
+      Object.defineProperty(dom.window, 'innerWidth', { configurable: true, value: 1280 });
+      Object.defineProperty(dom.window, 'innerHeight', { configurable: true, value: 800 });
+
+      mockRect(doc.getElementById('vt')!, 40, 20, 300, 40);
+      mockRect(doc.getElementById('tab-tools')!, 40, 20, 120, 40);
+      mockRect(doc.getElementById('tab-assets')!, 170, 20, 120, 40);
+
+      mockRect(doc.getElementById('c00')!, 40, 100, 200, 160);
+      mockRect(doc.getElementById('c00-link')!, 40, 100, 200, 160);
+      mockRect(doc.getElementById('c00-chk')!, 48, 108, 24, 24);
+      mockRect(doc.getElementById('c00-menu')!, 208, 108, 24, 24);
+
+      mockRect(doc.getElementById('c01')!, 260, 100, 200, 160);
+      mockRect(doc.getElementById('c01-link')!, 260, 100, 200, 160);
+      mockRect(doc.getElementById('c01-chk')!, 268, 108, 24, 24);
+      mockRect(doc.getElementById('c01-menu')!, 428, 108, 24, 24);
+
+      mockRect(doc.getElementById('c10')!, 40, 280, 200, 160);
+      mockRect(doc.getElementById('c10-link')!, 40, 280, 200, 160);
+
+      mockRect(doc.getElementById('c11')!, 260, 280, 200, 160);
+      mockRect(doc.getElementById('c11-link')!, 260, 280, 200, 160);
+
+      const sidebar = doc.getElementById('sb')!;
+      Object.defineProperty(sidebar, 'scrollHeight', { configurable: true, value: 900 });
+      Object.defineProperty(sidebar, 'clientHeight', { configurable: true, value: 400 });
+      sidebar.scrollTop = 120;
+      mockRect(sidebar, 40, 460, 240, 240);
+      mockRect(doc.getElementById('sb-hdr')!, 40, 460, 240, 56);
+      // Position checkbox row slightly tucked under sticky .sidebar-header (top 490 < bottom 516 + 8)
+      mockRect(doc.getElementById('sb-chk-row')!, 40, 490, 200, 36);
+      mockRect(doc.getElementById('sb-chk')!, 48, 496, 20, 20);
+      mockRect(doc.getElementById('sb-bottom')!, 40, 560, 200, 36);
+
+      let scrolledEl: Element | null = null;
+      (dom.window.HTMLElement.prototype as HTMLElement & { scrollIntoView?: () => void }).scrollIntoView = function (this: HTMLElement) {
+        scrolledEl = this;
+      };
+
+      initGamepadFocus();
+
+      const pressArrow = (key: string): KeyboardEvent => {
+        const target = (doc.activeElement as HTMLElement | null) ?? doc.body;
+        const ev = new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        target.dispatchEvent(ev);
+        const batch = rafQueue.splice(0, rafQueue.length);
+        for (const cb of batch) cb(200);
+        return ev;
+      };
+
+      // 1. Starting from document.body, plain ArrowDown activates spatial focus and shows reticle
+      assert.equal(doc.activeElement, doc.body);
+      const firstEv = pressArrow('ArrowDown');
+      assert.equal(firstEv.defaultPrevented, true, 'initial spatial focus move prevents duplicate native scroll');
+      assert.equal(doc.activeElement?.id, 'tab-tools');
+      const reticle = doc.querySelector<HTMLElement>('.lolly-focus-reticle');
+      assert.ok(reticle?.classList.contains('is-visible'), 'focus reticle lights up on plain-arrow keyboard focus');
+
+      // 2. Walk 2D across topbar and card primaries (skipping .tile-check and .tile-menu-btn)
+      assert.equal(pressArrow('ArrowRight').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'tab-assets');
+
+      assert.equal(pressArrow('ArrowDown').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'c00-link');
+      assert.equal(scrolledEl, doc.getElementById('c00'), 'scrolls the composite card frame into view');
+
+      assert.equal(pressArrow('ArrowRight').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'c01-link');
+
+      assert.equal(pressArrow('ArrowDown').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'c11-link');
+
+      assert.equal(pressArrow('ArrowLeft').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'c10-link');
+
+      // 3. Step down onto checkbox row: adjusts sidebar scrollTop clear of sticky .sidebar-header,
+      //    and does not get trapped on <input type="checkbox"> when pressing ArrowDown again!
+      assert.equal(pressArrow('ArrowDown').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'sb-chk');
+      assert.ok(sidebar.scrollTop < 120, 'scrollControlClearOfStickyHeader pulls focused row clear of .sidebar-header');
+
+      assert.equal(pressArrow('ArrowDown').defaultPrevented, true);
+      assert.equal(doc.activeElement?.id, 'sb-bottom');
+
+      // 4. Edge fallback: pressing ArrowDown at the bottommost control finds no target below and leaves native scroll unblocked
+      const bottomEdgeEv = pressArrow('ArrowDown');
+      assert.equal(bottomEdgeEv.defaultPrevented, false, 'bottom edge does not block native scroll');
+      assert.equal(doc.activeElement?.id, 'sb-bottom');
+
+      // Top edge fallback: jump back to tab-tools and verify ArrowUp at top row leaves native scroll unblocked
+      doc.getElementById('tab-tools')!.focus();
+      const topEdgeEv = pressArrow('ArrowUp');
+      assert.equal(topEdgeEv.defaultPrevented, false, 'top edge does not block native scroll');
+      assert.equal(doc.activeElement?.id, 'tab-tools');
+    } finally {
+      (globalThis as unknown as { window: unknown }).window = prevWin;
+      (globalThis as unknown as { document: unknown }).document = prevDoc;
+      if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav);
+      globalThis.requestAnimationFrame = prevRaf;
+      globalThis.cancelAnimationFrame = prevCaf;
+    }
+  });
+
+  it('yields plain Arrow keys inside inputs, selects, ARIA composite widgets, stages, scrollable <pre>, and pre-handled events', () => {
+    const dom = new JSDOM(`<!doctype html><html><body>
+      <button type="button" id="top-btn">Top Action</button>
+      <input type="text" id="txt-in" value="hello">
+      <textarea id="txt-area">notes</textarea>
+      <select id="sel-in"><option value="1">One</option><option value="2">Two</option></select>
+      <div role="slider" id="aria-slider" tabindex="0" aria-valuenow="40"></div>
+      <div role="menu" id="aria-menu"><button type="button" role="menuitem" id="menu-item">Item</button></div>
+      <div role="tablist" id="aria-tabs"><button type="button" role="tab" id="tab-item">Tab 1</button></div>
+      <div id="fc-stage" tabindex="0"><button type="button" id="stage-child">Box</button></div>
+      <pre id="code-pre" tabindex="0" style="overflow-y: auto">line 1\nline 2</pre>
+      <div id="custom-widget"><button type="button" id="custom-btn">Handled</button></div>
+      <button type="button" id="bottom-btn">Bottom Action</button>
+    </body></html>`, { pretendToBeVisual: true });
+
+    const prevWin = globalThis.window;
+    const prevDoc = globalThis.document;
+    const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const prevRaf = globalThis.requestAnimationFrame;
+    const prevCaf = globalThis.cancelAnimationFrame;
+
+    try {
+      (globalThis as unknown as { window: unknown }).window = dom.window;
+      (globalThis as unknown as { document: unknown }).document = dom.window.document;
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: { ...dom.window.navigator, getGamepads: () => [] },
+      });
+      globalThis.requestAnimationFrame = (): number => 1;
+      globalThis.cancelAnimationFrame = (): void => {};
+
+      const doc = dom.window.document;
+      const win: Window = Reflect.get(dom, 'window');
+      Object.defineProperty(dom.window, 'innerWidth', { configurable: true, value: 1280 });
+      Object.defineProperty(dom.window, 'innerHeight', { configurable: true, value: 900 });
+
+      let y = 20;
+      for (const id of [
+        'top-btn',
+        'txt-in',
+        'txt-area',
+        'sel-in',
+        'aria-slider',
+        'aria-menu',
+        'menu-item',
+        'aria-tabs',
+        'tab-item',
+        'fc-stage',
+        'stage-child',
+        'code-pre',
+        'custom-widget',
+        'custom-btn',
+        'bottom-btn',
+      ]) {
+        mockRect(doc.getElementById(id)!, 40, y, 220, 32);
+        y += 40;
+      }
+
+      doc.getElementById('custom-widget')!.addEventListener('keydown', e => {
+        if (e.key.startsWith('Arrow')) e.preventDefault();
+      });
+
+      initGamepadFocus();
+
+      const yieldTargets = [
+        'txt-in',
+        'txt-area',
+        'sel-in',
+        'aria-slider',
+        'menu-item',
+        'tab-item',
+        'fc-stage',
+        'stage-child',
+        'code-pre',
+      ];
+
+      for (const id of yieldTargets) {
+        const el = doc.getElementById(id)!;
+        el.focus();
+        const ev = new dom.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+        assert.equal(resolvePlainArrowSpatialDir(ev, doc, win, false), null, `predicate yields for #${id}`);
+        el.dispatchEvent(ev);
+        assert.equal(ev.defaultPrevented, false, `plain ArrowDown does not preventDefault inside #${id}`);
+        assert.equal(doc.activeElement, el, `focus remains inside #${id}`);
+      }
+
+      // Child listener that already called preventDefault() keeps ownership and spatial focus yields
+      const customBtn = doc.getElementById('custom-btn')!;
+      customBtn.focus();
+      const handledEv = new dom.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+      customBtn.dispatchEvent(handledEv);
+      assert.equal(handledEv.defaultPrevented, true, 'child listener prevented default');
+      assert.equal(doc.activeElement, customBtn, 'spatial handler yielded to child listener');
+
+      // Alt + ArrowDown capture shortcut still forces a 2D spatial jump out of composite [role="tablist"]
+      const tabItem = doc.getElementById('tab-item')!;
+      tabItem.focus();
+      const altEv = new dom.window.KeyboardEvent('keydown', {
+        key: 'ArrowUp',
+        altKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      tabItem.dispatchEvent(altEv);
+      assert.equal(altEv.defaultPrevented, true, 'Alt+ArrowUp still jumps spatially out of composite tablist');
+      assert.notEqual(doc.activeElement, tabItem);
+    } finally {
+      (globalThis as unknown as { window: unknown }).window = prevWin;
+      (globalThis as unknown as { document: unknown }).document = prevDoc;
+      if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav);
+      globalThis.requestAnimationFrame = prevRaf;
+      globalThis.cancelAnimationFrame = prevCaf;
+    }
   });
 });

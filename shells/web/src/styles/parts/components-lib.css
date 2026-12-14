@@ -22,7 +22,7 @@
 .cl-cover-top, .cl-cover-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .cl-cover-top { font: 500 var(--ui-type-caption)/1.5 var(--font-mono); letter-spacing: .04em; }
 .cl-stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--ui-space-panel) 0; border-block: 1px solid var(--ui-color-border-default); margin: var(--ui-space-panel) 0; }
-.cl-stats > div { display: flex; gap: 14px; align-items: baseline; padding: 0 24px; border-inline-end: 1px solid var(--ui-color-border-default); }
+.cl-stats > div { display: flex; gap: 14px; align-items: baseline; padding: 0 24px;  }
 .cl-stats > div:first-child { padding-inline-start: 0; }.cl-stats > div:last-child { border: 0; }
 .cl-stats strong { font-size: var(--ui-type-heading); font-weight: 550; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .cl-stats span { font-size: var(--ui-type-caption); color: var(--ui-color-text-muted); }

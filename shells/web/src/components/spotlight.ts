@@ -39,7 +39,7 @@ import {
 } from '../lib/tool-guides.ts';
 import { computeViewportInsets } from '../lib/viewport-insets.ts';
 import { escape, safeHref } from '../utils.ts';
-import { docsWindowSeams, openAskWindow, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
+import { openAskWindow, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
 import { openAssetsShelf } from './assets-shelf.ts';
 
 /** The Assets view's address, which inside a tool opens the shelf beside the work. */
@@ -190,7 +190,13 @@ function ensurePanel(): HTMLElement {
   escBtn.type = 'button';
   escBtn.className = 'spotlight-esc-btn';
   escBtn.setAttribute('aria-label', t('Close'));
-  escBtn.textContent = 'esc';
+  const closeKey = document.createElement('span');
+  closeKey.className = 'spotlight-close-key';
+  closeKey.textContent = 'esc';
+  const closeTouch = document.createElement('span');
+  closeTouch.className = 'spotlight-close-touch';
+  closeTouch.textContent = t('Close');
+  escBtn.append(closeKey, closeTouch);
 
   head.append(searchGlyph, input, clear, escBtn);
 
@@ -206,7 +212,6 @@ function ensurePanel(): HTMLElement {
   foot.append(
     makeHintItem('↑↓', t('Move')),
     makeHintItem('↵', t('Open')),
-    makeHintItem('esc', t('Close')),
   );
 
   const status = document.createElement('p');
@@ -402,48 +407,44 @@ function move(delta: 1 | -1): void {
 function activate(row: HTMLElement, newTab: boolean): void {
   const href = row.dataset.href;
   if (!href) return;
+  close();
+  if (modalInputEl) modalInputEl.value = '';
+  syncModalClear();
+  driveSearchBarFromModal('');
   if (newTab) {
     spotlightSeams.openTab(href);
-    close();
     return;
   }
   // Documentation articles open in the floating/dockable Docs Reader window on desktop
   // so users never lose their active editing session or browse scroll position.
   const isDocHit = row.dataset.group === 'docs' || parseDocsAppHref(href) !== null;
   if (isDocHit && spotlightSeams.openDocs(href)) {
-    close();
     return;
   }
   // Inside a tool, Assets comes to the work: the shelf opens beside the tool. Anywhere else,
   // and on a phone, the row goes to the Assets view as it always has.
   if (href === ASSETS_ROUTE && activeToolIdFromLocation() !== null && spotlightSeams.openAssetsShelf()) {
-    close();
     return;
   }
   // Ask Lolly answers in that window too, so a question never costs the open piece.
   if (href === '#/ask' || href.startsWith('#/ask?')) {
-    const question = new URLSearchParams(href.split('?')[1] ?? '').get('q') ?? undefined;
-    if (spotlightSeams.openAsk(question)) {
-      close();
-      return;
-    }
+    const question = new URLSearchParams(href.split('?')[1] ?? '').get('q')
+      ?? (modalMode ? modalInputEl?.value : getSearchBarValue());
+    close({ restoreFocus: true });
+    if (!spotlightSeams.openAsk(question)) spotlightSeams.navigate(href);
+    return;
   }
   spotlightSeams.navigate(href);
-  close();
 }
 
 function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean): string {
-  const showReaderBadge = gid === 'docs' && !docsWindowSeams.isMobile();
-  const badge = showReaderBadge
-    ? `<span class="spotlight-opt-badge">${escape(t('Reader'))}</span>`
-    : '';
   // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; a hit that fails it is dropped, never painted
   return `<div class="spotlight-opt${own ? ' spotlight-opt--own' : ''}" role="option" id="spotlight-opt-${n}" aria-selected="false" data-group="${gid}" data-href="${escape(hit.href)}" data-sfx="navigate">
     <span class="spotlight-opt-icon" aria-hidden="true">${hit.icon}</span>
     <span class="spotlight-opt-text">
       <span class="spotlight-opt-title">${escape(hit.title)}</span>${hit.subtitle ? `
       <span class="spotlight-opt-sub">${escape(hit.subtitle)}</span>` : ''}
-    </span>${badge}
+    </span>
   </div>`;
 }
 
@@ -571,12 +572,12 @@ function renderResults(
     if (isFallback) {
       hasFallback = true;
       if (!contentTotal) {
-        html += `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
+        html += `<div class="spotlight-empty">${t('No matches')}</div>`;
       }
     } else {
       contentTotal += hits.length;
     }
-    html += `<div class="spotlight-group-label${own ? ' spotlight-group-label--own' : ''}" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
+    if (!isFallback) html += `<div class="spotlight-group-label${own ? ' spotlight-group-label--own' : ''}" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
     for (const hit of hits) html += rowHtml(hit, n++, gid, own);
     const seeAll = GROUP_SEE_ALL[gid];
     const seeAllHref = seeAll ? seeAll(trimmed) : '';
@@ -612,7 +613,7 @@ function onQueryChanged(raw: string): void {
   const provs = searchProviders().filter((p) => order.includes(p.id));
   const settle = async (p: SearchProvider): Promise<[SearchGroupId, SearchHit[]]> => {
     try {
-      const hits = await p.search(tokens, capFor(p.id));
+      const hits = await p.search(tokens, capFor(p.id), trimmed);
       return [p.id, [...hits].sort((a, b) => b.score - a.score).slice(0, capFor(p.id))];
     } catch {
       return [p.id, []];

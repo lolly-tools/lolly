@@ -37,9 +37,9 @@ export const THEME_ICONS: Record<Theme, string> = {
 /**
  * The design system's logo tokens to try, in order, under one app theme. Light
  * shows the primary form. Dark shows the reverse, then the primary. Brand shows the
- * on-brand form (`<orientation>-on-brand`, a custom logo slot such as Lolly Demo's
- * Green Apple wordmark), then the reverse, then the primary, so a design system with
- * no on-brand logo keeps its reverse form there.
+ * on-brand form (`<orientation>-on-brand`, a custom logo slot a design system may
+ * fill), then the reverse, then the primary, so a design system with no on-brand
+ * logo, Lolly Demo among them, keeps its reverse form there.
  */
 export function logoRefsForTheme(theme: string, orientation: 'horizontal' | 'vertical' = 'horizontal'): string[] {
   const ref = (treatment: string): string => `{asset.logo.${orientation}-${treatment}}`;
@@ -148,7 +148,8 @@ export function hasStoredTheme(): boolean {
 /**
  * The theme the app opens in: the person's stored choice, then the design
  * system's opening mode (plan 384, D8 a: a stated mode beats the OS scheme), then
- * the OS colour scheme. index.html's pre-paint script mirrors this order.
+ * the OS colour scheme. The mobile app follows the OS until the person chooses.
+ * index.html's pre-paint script mirrors this order.
  */
 export function openingTheme(): string {
   const org = orgThemePolicy();
@@ -158,8 +159,10 @@ export function openingTheme(): string {
     const userSet = localStorage.getItem(USER_THEME_SET_KEY) === '1';
     if (stored && (org.mode !== 'default' || userSet)) return stored;
     if (org.mode === 'default' && org.value) return org.value;
-    const mode = localStorage.getItem(BRAND_MODE_KEY);
-    if (mode === 'light' || mode === 'dark') return mode;
+    if (!document.querySelector('meta[name="lolly-device-appearance"]')) {
+      const mode = localStorage.getItem(BRAND_MODE_KEY);
+      if (mode === 'light' || mode === 'dark') return mode;
+    }
   } catch {
     if (org.mode === 'default' && org.value) return org.value;
   }

@@ -45,6 +45,16 @@ const pageFile = (lang: string, slug: string) => {
 const built = existsSync(resolve(INFO, 'search-index.json')) && existsSync(resolve(INFO, 'index.html'));
 
 describe('docs search index', { skip: built ? false : 'run `pnpm run build:info` first' }, () => {
+  test('Work pages introduce their subject before the edition notice', () => {
+    const boilerplate = 'Console and API paths refer to your Lolly Work instance';
+    const records = indexFor('en');
+    assert.ok(!records.some(rec => rec.x.includes(boilerplate)));
+    const page = 'operate/operations';
+    const html = readFileSync(pageFile('en', page), 'utf8');
+    assert.ok(html.includes(boilerplate));
+    assert.ok(indexFor('en').find(rec => rec.p === page && !rec.a)?.x);
+  });
+
   for (const lang of LOCALES) {
     describe(lang, () => {
       test('has records covering many pages', () => {

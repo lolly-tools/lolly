@@ -22,6 +22,7 @@
  *     RENDER_SAVE_MAX_BYTES, asks first (Esc / Cancel = don't save). The
  *     download is never gated by that dialog - it already happened.
  */
+import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { hashBlob } from './export-history.ts';
 import { confirmDialog } from '../components/confirm-dialog.ts';
 import { fmtBytes } from './format.ts';
@@ -62,7 +63,7 @@ export function renderSavePolicy(kind: RenderKind, size: number): 'auto' | 'conf
 }
 
 /** The AssetRef record type a stored render carries. */
-export function recordType(kind: RenderKind, format: string): string {
+export function recordType(kind: RenderKind, format: string): AssetRef['type'] {
   if (kind === 'video') return 'video';
   if (kind === 'audio') return 'audio';
   const f = String(format || '').toLowerCase();

@@ -34,6 +34,7 @@ import { attachWobble, type WobbleHandle } from './wobble.ts';
 import { t } from '../i18n.ts';
 
 const MARGIN = 12;
+type WindowMode = 'floating' | 'edge' | 'contained';
 
 export interface DockWindowOptions {
   /** The panel's place in the dock column. */
@@ -54,7 +55,7 @@ export interface DockWindowOptions {
   /** Optional mobile handoff when the viewport narrows while open. Return true when handled. */
   onMobileCollapse?(): boolean;
   /** After the frame changed between floating and docked, or was revealed. */
-  onChrome?(mode: 'floating' | 'edge'): void;
+  onChrome?(mode: WindowMode): void;
   /** After the window left the screen, however that happened. */
   onClosed?(): void;
 }
@@ -70,11 +71,11 @@ export interface DockWindow {
   readonly body: HTMLElement;
   /** A header button in the window's own style, for the caller to place. */
   button(action: string, glyph: string, label: string): HTMLButtonElement;
-  /** Put the window on screen: floating when it was closed, else wherever it is. */
-  reveal(): void;
+  /** Show in the supplied container or float. An open docked window keeps its place. */
+  reveal(container?: HTMLElement): void;
   close(): void;
   isOpen(): boolean;
-  mode(): 'floating' | 'edge';
+  mode(): WindowMode;
   dock(): boolean;
   undock(): void;
 }
@@ -88,7 +89,7 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
   const part = (name: string): string => `dock-win-${name}${opts.partPrefix ? ` ${opts.partPrefix}-${name}` : ''}`;
 
   let open = false;
-  let mode: 'floating' | 'edge' = 'floating';
+  let mode: WindowMode = 'floating';
   let box: GripBox | null = null;
   let releaseAction: 'float' | 'close' | null = null;
   let wobble: WobbleHandle | null = null;
@@ -179,9 +180,9 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
     panel.classList.toggle('is-floating', floating);
     if (floating) { box = clampBox(box ?? loadSavedBox() ?? seedBox()); applyBox(box); }
     else clearBoxStyles();
-    dockBtn.hidden = !edgeDockAvailable() && floating;
-    dockBtn.setAttribute('aria-pressed', String(!floating));
-    const label = floating ? t('Dock to the side') : t('Undock to floating window');
+    dockBtn.hidden = !edgeDockAvailable() && mode !== 'edge';
+    dockBtn.setAttribute('aria-pressed', String(mode === 'edge'));
+    const label = mode === 'edge' ? t('Undock to floating window') : t('Dock to the side');
     dockBtn.setAttribute('aria-label', label);
     dockBtn.title = label;
     opts.onChrome?.(mode);
@@ -225,8 +226,10 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
   const dock = (): boolean => {
     if (!edgeDockAvailable()) return false;
     if (isDocked(opts.panelId)) { mode = 'edge'; showPanel(opts.panelId); sync(); return true; }
-    box = clampBox(box ?? currentRect());
-    saveBox();
+    if (mode === 'floating') {
+      box = clampBox(box ?? currentRect());
+      saveBox();
+    }
     if (!requestDock(opts.panelId, panel, { icon: opts.dockIcon(), label: opts.dockLabel(), onRelease: onDockReleased })) return false;
     mode = 'edge';
     sync();
@@ -258,7 +261,7 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
   // Drag by the header; let go over the right edge to dock.
   let drag: { px: number; py: number; lx: number; ly: number; start: GripBox; id: number } | null = null;
   head.addEventListener('pointerdown', (e: PointerEvent) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('button, input, select, a')) return;
+    if (mode === 'contained' || e.button !== 0 || (e.target as HTMLElement).closest('button, input, select, a')) return;
     if (mode === 'edge') undock();
     const start = box ?? currentRect();
     drag = { px: e.clientX, py: e.clientY, lx: e.clientX, ly: e.clientY, start: { ...start }, id: e.pointerId };
@@ -296,18 +299,22 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
 
   const api: DockWindow = {
     el: panel, head, lead, title, tools, body, button,
-    reveal(): void {
-      if (!open) {
-        // A window opened from closed always starts floating.
+    reveal(container?: HTMLElement): void {
+      if (container && (!open || mode !== 'edge')) {
+        mode = 'contained';
+        if (panel.parentElement !== container) container.append(panel);
+      } else if (!open) {
         mode = 'floating';
-        box = clampBox(box ?? loadSavedBox() ?? seedBox());
-        document.body.appendChild(panel);
-        panel.hidden = false;
+        document.body.append(panel);
+      }
+      if (!open) {
         open = true;
         window.addEventListener('resize', onWindowResize);
-        sync();
-      } else if (mode === 'edge') { showPanel(opts.panelId); sync(); }
-      else { panel.hidden = false; sync(); }
+      } else if (mode === 'edge') {
+        showPanel(opts.panelId);
+      }
+      panel.hidden = false;
+      sync();
     },
     close(): void {
       if (!open) return;

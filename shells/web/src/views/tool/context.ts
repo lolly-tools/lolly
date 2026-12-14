@@ -128,6 +128,7 @@ export interface ToolViewCtx {
   presentLoop: boolean;
   presentationScene?: import('../present-production/scene.ts').PresentationScene;
   initialValues: Record<string, InputValue>;
+  teamDesignRules?: unknown;
   designIntent: DesignIntent;
   refreshDesignExperience: (_pickDefault?: boolean) => void;
   syncDesignIntentChrome: () => void;
@@ -255,8 +256,7 @@ export interface ToolViewCtx {
   documentTheme: DocumentThemeController;
   stageEl: HTMLElement;
   backRow: HTMLElement;
-  themeToggle: HTMLButtonElement;
-  soundToggle: HTMLButtonElement;
+  designPreferences?: { themeToggle: HTMLButtonElement; soundToggle: HTMLButtonElement };
   profileToggle: HTMLAnchorElement;
   shutter: Shutter;
   actionsEl: PanelEl | null;

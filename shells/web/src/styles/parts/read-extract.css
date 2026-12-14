@@ -20,24 +20,6 @@
 
 /* ─── drop zone ─────────────────────────────────────────────────────────────── */
 
-.rx-drop {
-  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  width: 100%; margin: 2rem auto 1rem;
-  padding: 2.25rem 1.5rem;
-  /* Dashed is reserved app-wide for drop targets. */
-  border: 2px dashed var(--line, currentColor);
-  border-radius: var(--radius-lg, 14px);
-  background: var(--surface-2, transparent);
-  color: inherit; text-align: center; cursor: pointer;
-  transition: border-color var(--ui-motion-feedback) ease, background-color var(--ui-motion-feedback) ease;
-}
-.rx-drop:hover,
-.rx-drop:focus-visible,
-.rx-drop.is-over { border-color: hsl(var(--primary)); }
-.rx-drop.is-over { background: color-mix(in oklab, hsl(var(--primary)) 8%, transparent); }
-.rx-drop strong { font-size: var(--fs-xl); }
-.rx-drop span:last-child { font-size: var(--fs-lg); opacity: 0.72; }
-.rx-drop-icon { display: block; opacity: 0.6; }
 
 .rx-status { min-height: 1.5rem; margin: 0.5rem 0 1rem; font-size: var(--fs-lg); }
 .rx-status[data-tone="error"] { color: var(--ui-color-status-danger); }

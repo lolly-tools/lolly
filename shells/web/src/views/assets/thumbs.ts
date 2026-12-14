@@ -40,6 +40,7 @@ import { photoTreatmentSwatch } from '../../lib/photo-treatment-swatch.ts';
 import { CHECK_ICON, PLAY_ICON, emojiPackMeta } from './shared.ts';
 import type { AiSignalsNote, RewordUiState } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
+import { fontThumbHtml } from '../../lib/font-thumb.ts';
 
 // `asSpan` renders the thumbnail with span-only markup (for nesting inside a <button>);
 // otherwise a plain <img>/<div>. Both are used: tiles nest it in the open-details button.
@@ -51,7 +52,7 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
     && (!full || ref.type === 'font' || ref.type === 'data')) {
     return full ? `<img class="cat-thumb" src="${escapeText(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">` : thumbImgHtml(ref, 'cat-thumb');
   }
-  if (ref.type === 'font') return `<${tag} class="cat-thumb cat-thumb-stub" aria-hidden="true">Aa</${tag}>`;
+  if (ref.type === 'font') return fontThumbHtml(ref, 'cat-thumb cat-thumb-stub', tag);
   if ((ref.original?.format ?? ref.format) === 'mogrt' && typeof ref.meta?.posterUrl === 'string')
     return `<img class="cat-thumb" src="${escapeText(ref.meta.posterUrl)}" alt="" loading="lazy" decoding="async">`;
   if (ref.meta?._placeholder) return `<${tag} class="cat-thumb cat-thumb-stub">${escapeText(ref.type)}</${tag}>`;
@@ -551,7 +552,7 @@ export function assetTile(cat: CatCtx, ref: AssetRef): string {
   // gallery cards.
   const sel = selected.has(ref.id);
   return `
-      <div class="cat-tile${fav ? ' is-fav' : ''}${hidden ? ' is-hidden-asset' : ''}${sel ? ' is-selected' : ''}" data-id="${escapeText(ref.id)}" draggable="true">
+      <div class="cat-tile${fav ? ' is-fav' : ''}${hidden ? ' is-hidden-asset' : ''}${sel ? ' is-selected' : ''}" data-id="${escapeText(ref.id)}" draggable="true"${ref.meta?.provider || ref.format === 'svg' ? ' data-asset-file-drag' : ''}>
         <button type="button" class="cat-check" data-select="${escapeText(ref.id)}" aria-pressed="${sel}" aria-label="${escapeText(tRaw('Select {name}', { name }))}" title="${escapeText(t('Select'))}">${CHECK_ICON}</button>
         <button type="button" class="tile-menu-btn cat-tile-menu" data-tile-menu="${escapeText(ref.id)}" aria-haspopup="menu" aria-label="${escapeText(tRaw('Actions for {name}', { name }))}" title="${escapeText(t('More actions'))}">${icon('menu')}</button>${ref.type === 'audio' ? `
         <button type="button" class="cat-tile-play" data-audio-play="${escapeText(ref.id)}" aria-pressed="false" aria-label="${escapeText(tRaw('Play {name}', { name }))}" title="${escapeText(t('Play'))}">${PLAY_ICON}</button>` : ''}

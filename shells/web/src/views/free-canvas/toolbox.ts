@@ -18,12 +18,28 @@ import { slotGlyphs, type PopItem } from './shared.ts';
 import { mountCompactAddSheetTabs } from './add-sheet-assets.ts';
 import { bindOp, type FcCtx } from './context.ts';
 
+/** A bottom sheet falls back into the tab bar before it goes; every other popover, and a
+ *  sheet that another sheet is replacing, goes at once. Removal waits for the fall to end
+ *  and never for longer than a moment, so a missed animationend cannot strand a sheet. */
+function leavePopover(pop: HTMLElement): void {
+  const sheet = pop.classList.contains('fc-popover--bottom-sheet') && pop.dataset.instantClose !== '1';
+  const motion = !(document.documentElement.dataset.a11yMotion === 'reduce'
+    || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  if (!sheet || !motion || !pop.isConnected) { pop.remove(); return; }
+  pop.classList.add('is-leaving');
+  pop.setAttribute('aria-hidden', 'true');
+  const done = (): void => pop.remove();
+  pop.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 400);
+}
+
 export function closePopover(fc: FcCtx, restoreFocus = false): void {
   const anchor = fc.popoverAnchor;
   fc.popoverAnchor = null;
-  fc.popover?.dispatchEvent(new Event('lolly:popover-close'));
-  fc.popover?.remove();
+  const closing = fc.popover;
+  closing?.dispatchEvent(new Event('lolly:popover-close'));
   fc.popover = null;
+  if (closing) leavePopover(closing);
   if (!anchor) return;
   if (anchor.hasAttribute('aria-haspopup')) anchor.setAttribute('aria-expanded', 'false');
   // Only when the CLOSE came from the keyboard: a pointer dismiss has already moved
@@ -365,7 +381,7 @@ export function buildToolbar(fc: FcCtx): void {
       // Back to the Start chooser (plans/142 WP-1) - the "start a document from
       // something" group. The pick applies through the tool's own
       // undoable path, so it is one ⌘Z away, never a destructive reset.
-      if (actions?.newFromTemplate)
+      if (!barMounted && actions?.newFromTemplate)
         items.push({
           label: t('New from template'),
           icon: icon(SVG.templates),
@@ -374,7 +390,7 @@ export function buildToolbar(fc: FcCtx): void {
         });
       // "Bulk from rows" - the same group, because it is the other way a document
       // arrives: one sheet of rows in, one render per row out (plans/147 M1).
-      if (actions?.bulk)
+      if (!barMounted && actions?.bulk)
         items.push({
           label: t('Bulk from rows'),
           icon: icon(SVG.rows),
@@ -806,7 +822,6 @@ function createPopItemButton(
     b.style.minHeight = '54px';
     b.style.padding = '8px 6px';
     b.style.background = 'var(--ui-color-surface-muted)';
-    b.style.border = '1px solid var(--ui-color-border-default)';
     b.style.borderRadius = 'var(--ui-radius-control)';
     b.style.fontSize = 'var(--fs-xs)';
     b.style.lineHeight = '1.2';
@@ -816,7 +831,6 @@ function createPopItemButton(
     b.style.padding = '8px 10px';
     b.style.gap = '8px';
     b.style.background = 'var(--ui-color-surface-muted)';
-    b.style.border = '1px solid var(--ui-color-border-default)';
     b.style.borderRadius = 'var(--ui-radius-control)';
     b.style.fontSize = 'var(--fs-sm)';
     b.style.lineHeight = '1.2';

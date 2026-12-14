@@ -76,7 +76,7 @@ its checks are recorded.
 | **Optional render worker**: `ghcr.io/lolly-tools/lolly-work-render-worker:%work{version}` | Browser-based server rendering; configure its authenticated HTTPS transport separately |
 | **Source code** on the Lolly Work release page | Node and systemd installs, local evaluation, deployment recipes and custom image builds |
 | **[Lolly Work for YunoHost](https://github.com/lolly-tools/lolly-work_ynh)** | The complete server with host accounts; follow the package's version notes |
-| **[Lolly web app 1.2.0](https://lolli.li/lolly-web-1.2.0-ynh1.tar.gz)** | The browser app that matches a Lolly Work installation. Served by Lolly Work 1.2.0, it takes the installation's catalogue key and shows its tools. On its own, this archive is a static web app |
+| **[Lolly web app archive](https://lolli.li/lolly-web-%work{version}-ynh1.tar.gz)** | The browser app archive built for a Lolly Work installation (verify on the release page or YunoHost manifest which version archive is published). Served by Lolly Work %work{version}, the app takes the installation's catalogue key and shows its tools. On its own, this archive is a static web app |
 
 The Lolly Work YunoHost archive is an input to the YunoHost installer. It leaves out the
 demo pack and the deployment recipes, so use the source download for a manual
@@ -93,15 +93,15 @@ compare the line for your file:
 
 ```bash
 # Linux or WSL
-sha256sum lolly-web-1.2.0-ynh1.tar.gz
+sha256sum lolly-web-%work{version}-ynh1.tar.gz
 # macOS
-shasum -a 256 lolly-web-1.2.0-ynh1.tar.gz
+shasum -a 256 lolly-web-%work{version}-ynh1.tar.gz
 ```
 
 PowerShell can check the file before you copy it to your server:
 
 ```powershell
-Get-FileHash .\lolly-web-1.2.0-ynh1.tar.gz -Algorithm SHA256
+Get-FileHash .\lolly-web-%work{version}-ynh1.tar.gz -Algorithm SHA256
 ```
 
 The file name and the whole hash must match. Archive checksums cover the

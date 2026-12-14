@@ -13,6 +13,7 @@ import { isHiddenSlot } from '../../lib/batch-slots.ts';
 import { pruneSelection as pruneSelectionRule, selectableIds as selectableIdsRule } from '../assets-filter.ts';
 import { t, tRaw, tn } from '../../i18n.ts';
 import { showUndoToast } from '../../lib/undo-toast.ts';
+import { addAssetLinks } from '../../lib/projects-tab-drop.ts';
 import { createFolderStore, folderPath } from '../../folders.ts';
 import type { FolderHost } from '../../folders.ts';
 import { announce } from '../../a11y.ts';
@@ -181,9 +182,8 @@ export async function addToProject(cat: CatCtx, ids: string[], refs?: readonly A
     try { target = (await store.create(name)).id; }
     catch (err) { announce(String((err as Error).message ?? err), { assertive: true }); return; }
   }
-  let added = 0;
-  for (const id of ids) { try { await store.addItem(target, { type: 'image', ref: id }); added++; } catch { /* Report the acknowledged count below. */ } }
-  announce(tRaw('Added {done} of {total} assets to the project.', { done: added, total: ids.length }));
+  try { await addAssetLinks(host, ids, target); }
+  catch (err) { announce(String((err as Error).message ?? err), { assertive: true }); }
 }
 export function handleBulk(cat: CatCtx, action: string): void {
   const { selected, tileSelect, viewEl } = cat;

@@ -341,7 +341,6 @@ export const endMarquee = (bedit: BrandEditorCtx): void => {
 };
 export const finishPalPointer = (bedit: BrandEditorCtx, e: PointerEvent): void => {
   const { palMount, palSel } = bedit;
-  clearTimeout(bedit.longPressTimer); bedit.longPressFrom = null;
   if (!bedit.marqueeFrom) return;
   const moved = bedit.marqueeMoved;
   try { palMount?.releasePointerCapture(e.pointerId); } catch { /* already released */ }
@@ -379,7 +378,6 @@ export function wireBulkBar(bedit: BrandEditorCtx): void {
 }
 
 export function seedMarquee(bedit: BrandEditorCtx): void {
-  const { cleanups } = bedit;
   // ── Marquee, and the touch gesture that stands in for it ───────────────────
   // Drag on the pane's empty space and every tile the rectangle touches joins
   // the selection, across group boundaries. Pure geometry over
@@ -395,22 +393,18 @@ export function seedMarquee(bedit: BrandEditorCtx): void {
   // press on a tile starts the selection instead and every later tap toggles;
   // the per-group "Select all" carries the rest.
   const DRAG_SLOP = 4; bedit.DRAG_SLOP = DRAG_SLOP;
-  const LONG_PRESS_MS = 500; bedit.LONG_PRESS_MS = LONG_PRESS_MS;
   bedit.lastPointerType = '';
   /** A long press has just made a selection - swallow the click it turns into,
    *  or the tap that started the selection immediately undoes it. */
   bedit.swallowTileClick = false;
-  // bedit.longPressTimer: assigned later
-  bedit.longPressFrom = null;
   bedit.marqueeEl = null;
   bedit.marqueeFrom = null;
   bedit.marqueeBase = [];
   bedit.marqueeMoved = false;
-  cleanups.push(() => clearTimeout(bedit.longPressTimer));
 }
 
 export function wireMarquee(bedit: BrandEditorCtx): void {
-  const { DRAG_SLOP, LONG_PRESS_MS, cleanups, palMount, palSel } = bedit;
+  const { DRAG_SLOP, cleanups, palMount, palSel } = bedit;
   cleanups.push(bedit.palSelect.endMarquee);
 
   palMount?.addEventListener('pointerdown', (e) => {
@@ -418,28 +412,17 @@ export function wireMarquee(bedit: BrandEditorCtx): void {
     // A press that never became a click (a long press then a scroll) must not
     // leave the swallow armed for whatever is pressed next.
     bedit.swallowTileClick = false;
-    clearTimeout(bedit.longPressTimer); bedit.longPressFrom = null;
     const el = e.target as HTMLElement;
     const tile = el.closest<HTMLElement>('[data-be-tile]');
     if (tile) {
-      if (e.pointerType !== 'touch' || palSel.size()) return;
-      const k = bedit.palSelect.keyOfTile(tile);
-      if (!k) return;
-      bedit.longPressFrom = { x: e.clientX, y: e.clientY };
-      bedit.longPressTimer = setTimeout(() => {
-        bedit.longPressFrom = null;
-        bedit.swallowTileClick = true;
-        bedit.palFocusKey = k;
-        palSel.toggle(k);
-        bedit.palSelect.syncPalSelect();
-        playSfx('click');
-      }, LONG_PRESS_MS);
+      // A held finger lifts the card (palette-drag.ts), which calls holdSelect
+      // when the finger comes up where it went down.
       return;
     }
     if (e.button !== 0 || e.pointerType === 'touch' || !palMount) return;
     // The pane's own empty space only - a group head, a disclosure or a button
     // is a control, not canvas.
-    if (el.closest('button, a, input, select, label, summary, .be-pal-group-note')) return;
+    if (el.closest('button, a, input, select, label, summary, .be-pal-group-note, .be-pal-card, .room-head')) return;
     e.preventDefault(); // no text selection dragging along behind the rectangle
     bedit.marqueeBase = (e.shiftKey || e.metaKey || e.ctrlKey) ? palSel.keys() : [];
     const pr = palMount.getBoundingClientRect();
@@ -449,10 +432,6 @@ export function wireMarquee(bedit: BrandEditorCtx): void {
   });
 
   palMount?.addEventListener('pointermove', (e) => {
-    if (bedit.longPressFrom
-      && (Math.abs(e.clientX - bedit.longPressFrom.x) > DRAG_SLOP || Math.abs(e.clientY - bedit.longPressFrom.y) > DRAG_SLOP)) {
-      clearTimeout(bedit.longPressTimer); bedit.longPressFrom = null; // a scroll, not a press
-    }
     if (!bedit.marqueeFrom || !palMount) return;
     // Measured fresh every move: the pane's scroller can move under the drag,
     // and the anchor is held in pane-local coordinates so it stays on the tile
@@ -480,6 +459,18 @@ export function wireMarquee(bedit: BrandEditorCtx): void {
     bedit.palSelect.syncPalSelect();
   });
 }
+
+/** A touch hold released in place starts a selection on that tile. The click
+ *  the release turns into is swallowed, or the same tap would undo the pick. */
+export const holdSelect = (bedit: BrandEditorCtx, tile: HTMLElement): void => {
+  const k = keyOfTile(bedit, tile);
+  if (!k) return;
+  bedit.swallowTileClick = true;
+  bedit.palFocusKey = k;
+  bedit.palSel.toggle(k);
+  syncPalSelect(bedit);
+  playSfx('click');
+};
 
 export function wirePalettePointer(bedit: BrandEditorCtx): void {
   const { palMount, palSel } = bedit;
@@ -580,6 +571,7 @@ export function palSelectOps(bedit: BrandEditorCtx) {
     marqueeTiles: bindOp(bedit, marqueeTiles),
     endMarquee: bindOp(bedit, endMarquee),
     finishPalPointer: bindOp(bedit, finishPalPointer),
+    holdSelect: bindOp(bedit, holdSelect),
     wireBulkBar: bindOp(bedit, wireBulkBar),
     seedMarquee: bindOp(bedit, seedMarquee),
     wireMarquee: bindOp(bedit, wireMarquee),

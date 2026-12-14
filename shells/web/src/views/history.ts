@@ -9,8 +9,10 @@ import { mountHomeFab } from '../components/home-fab.ts';
 import { createHistoryPreviews } from '../components/history-previews.ts';
 import { openHistoryPanel } from '../components/history-panel.ts';
 import { confirmDialog } from '../components/confirm-dialog.ts';
+import { closeButton } from '../lib/close-button.ts';
 import { syncBulkBar, wireEscapeClearsSelection, type BulkBarConfig } from '../lib/bulk-bar.ts';
 import { menuItemHtml, wireTileContextMenu } from '../lib/context-menu.ts';
+import { wireTileSelect } from '../lib/tile-select.ts';
 import { fmtBytes } from '../lib/format.ts';
 import { historyPeriods } from '../lib/history-periods.ts';
 import { navigateHistoryHref } from '../lib/history-navigation.ts';
@@ -49,11 +51,14 @@ function segment(label: string, options: ReadonlyArray<{ id: string; label: stri
 
 /** Route-backed app History, with the same creation panel used by editors. Only
  * the device capability may open its stores; shared mounts never feed this index. */
-export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = '', onRemember?: () => void): Promise<void> {
+export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = '', onRemember?: () => void,
+  opts: { /** Set when History is the window (views/history-window.ts): closes it. */ onCloseWindow?: () => void } = {}): Promise<void> {
+  const inWindow = !!opts.onCloseWindow;
   const state = host.state as WebStateAPI, activity = state.history?.activity;
   let disposed = false, generation = 0, closePanel: (() => void) | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  view.innerHTML = backHomeHtml(); mountBackPill(view); mountHomeFab(view);
+  // A window has its own way out; the page keeps the Home pill.
+  if (inWindow) view.replaceChildren(); else { view.innerHTML = backHomeHtml(); mountBackPill(view); mountHomeFab(view); }
   const workspace = element('section', undefined, 'app-history'); workspace.setAttribute('aria-label', t('History workspace'));
   const header = element('header', undefined, 'app-history-header');
   const title = element('h1', t('History'));
@@ -63,7 +68,11 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
   const refresh = button('Refresh', 'refresh', true), projects = link('Open Projects', '#/p', 'folder');
   refresh.classList.add('btn--ghost'); projects.classList.add('btn--ghost');
   headerActions.append(refresh, projects); header.append(heading, headerActions); workspace.append(header); view.append(workspace);
-  document.title = `${t('History')} - Lolly`;
+  if (inWindow) {
+    workspace.classList.add('app-history--window');
+    const close = closeButton({ className: 'app-history-window-close', label: t('Close') });
+    close.addEventListener('click', () => opts.onCloseWindow!()); headerActions.append(close);
+  } else document.title = `${t('History')} - Lolly`;
   if (!activity) { workspace.append(element('p', t('App history is not available in this session. Open Projects to find your saved creations.'))); refresh.hidden = true; return; }
   const query = new URLSearchParams(params);
   let active: AppHistoryView = query.get('view') === 'changes' ? 'changes' : query.get('view') === 'milestones' ? 'milestones' : 'recent';
@@ -149,8 +158,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     if (action.id === 'trash') b.append(historyIcon('trash').firstElementChild!);
     b.append(element('span', typeof action.label === 'function' ? action.label() : action.label)); bulkButtons.append(b);
   }
-  const bulkClear = element('button', undefined, 'app-history-bulkbar-clear'); bulkClear.type = 'button'; bulkClear.dataset.bulk = 'clear';
-  bulkClear.setAttribute('aria-label', t('Clear selection')); bulkClear.append(historyIcon('close'));
+  const bulkClear = closeButton({ size: 'sm', className: 'app-history-bulkbar-clear', label: t('Clear selection'), attrs: { 'data-bulk': 'clear' } });
   bulkBar.append(bulkCount, bulkButtons, bulkClear); workspace.append(bulkBar);
   const selectableRow = (row: AppHistoryRow): boolean => active === 'recent' && historyRowActions(row).includes('trash');
   const selectableRows = (): AppHistoryRow[] => [...currentRows.values()].filter(selectableRow);
@@ -163,6 +171,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     syncBulkBar(view, bulkConfig);
   };
   function clearSelection(paint = true): void { selected.clear(); if (paint) paintSelection(); else syncBulkBar(view, bulkConfig); }
+  const toggleSelected = (id: string): void => { if (selected.has(id)) selected.delete(id); else selected.add(id); paintSelection(); };
   const unbindEscape = wireEscapeClearsSelection({ active: () => selected.size > 0, clear: () => clearSelection() });
 
   const closedDates = new Set<string>();
@@ -272,8 +281,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     const check = target.closest<HTMLButtonElement>('[data-history-select]');
     if (check) {
       const id = check.dataset.historySelect!;
-      if (selected.has(id)) selected.delete(id); else selected.add(id);
-      paintSelection(); return;
+      tileSelect.onDotClick(id, (event as MouseEvent).shiftKey, () => toggleSelected(id)); return;
     }
     const kebab = target.closest<HTMLButtonElement>('[data-history-menu]');
     if (kebab) {
@@ -286,10 +294,24 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     if (selected.size && tile?.querySelector('[data-history-select]') && !target.closest('.app-history-versions')) {
       event.preventDefault(); event.stopPropagation();
       const id = tile.dataset.historyId!;
-      if (selected.has(id)) selected.delete(id); else selected.add(id);
-      paintSelection();
+      tileSelect.onDotClick(id, (event as MouseEvent).shiftKey, () => toggleSelected(id));
     }
   }, true);
+  // The gestures Projects and Assets have (lib/tile-select.ts): drag a box through the
+  // gaps, Shift-click a dot to take everything between, arrows and Space on the keys.
+  const tileSelect = wireTileSelect({
+    host: view,
+    tiles: () => Array.from(list.querySelectorAll<HTMLElement>('.app-history-row')).filter(tile => !!tile.querySelector('[data-history-select]')),
+    refOf: tile => tile.dataset.historyId!,
+    current: () => new Set(selected),
+    setRefs: refs => { selected.clear(); for (const ref of refs) selected.add(ref); paintSelection(); },
+    clear: () => clearSelection(),
+    noStart: '.app-history-row, button, a, input, select, textarea, label, summary, dialog:not(.app-history-window), .app-history-bulkbar, .app-history-header, .app-history-controls, .app-history-detail, .back-pill, .home-fab',
+    keyboard: {
+      remove: refs => { void trashRows(refs.map(ref => currentRows.get(ref)).filter((row): row is AppHistoryRow => !!row)).catch(fail); },
+      menu: (ref, tile) => { const box = tile.getBoundingClientRect(); menu.openAt(box.left + 12, box.top + 12, { ref, tile }, tile.querySelector<HTMLElement>('.tile-menu-btn') ?? tile); },
+    },
+  });
 
   const measure = async (): Promise<void> => {
     const usage = await state.history?.usage().catch(() => undefined);
@@ -367,7 +389,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
       status.textContent = !page.entries.length && next ? t('No matches in this period. Choose Older to keep searching.') : '';
       paintSelection();
     } catch (error) { if (token === generation) fail(error); }
-    finally { if (!disposed && token === generation) { older.disabled = newer.disabled = false; list.setAttribute('aria-busy', 'false'); } }
+    finally { if (!disposed && token === generation) { older.disabled = newer.disabled = false; list.setAttribute('aria-busy', 'false'); tileSelect.syncRoving(); } }
   };
   function reload(): void { clearTimeout(timer); before = undefined; pages.length = 0; closePanel?.(); void load(); }
   filters.addEventListener('submit', event => { event.preventDefault(); reload(); });
@@ -395,7 +417,7 @@ export async function mountHistory(view: HTMLElement & { _cleanup?: () => void }
     project.value = selectedProject; tool.value = selectedTool; projectPicker.refresh(); toolPicker.refresh();
   };
   refresh.addEventListener('click', () => { void updateContext().then(() => { if (!disposed) { reload(); void measure(); } }).catch(fail); });
-  view._cleanup = () => { disposed = true; generation++; clearTimeout(timer); closePanel?.(); menu.destroy(); unbindEscape(); projectPicker.dispose(); toolPicker.dispose(); previews.dispose(); currentRows.clear(); selected.clear(); };
+  view._cleanup = () => { disposed = true; generation++; clearTimeout(timer); closePanel?.(); menu.destroy(); tileSelect.destroy(); unbindEscape(); projectPicker.dispose(); toolPicker.dispose(); previews.dispose(); currentRows.clear(); selected.clear(); };
   // The History-open sweep (plan 277 P4 section 5): discarded never-saved creations
   // and protected drafts older than 30 days go for good before the first listing.
   // A sweep that fails leaves them for the next visit; History still opens.

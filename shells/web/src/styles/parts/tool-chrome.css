@@ -152,7 +152,6 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   flex-direction: column;
   gap: var(--sp-6);
   padding: 14px 0;
-  border-top: 1px solid hsl(var(--border));
   margin-top: auto;
   margin-bottom: 0;
   width: 100%;
@@ -795,8 +794,8 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   align-items: flex-start;
   gap: 11px;
   padding: 9px 11px;
-  border-radius: 8px;
-  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  border: 1px solid transparent;
   background: hsl(var(--muted) / 0.5);
   font-size: var(--fs-sm);
   line-height: 1.45;
@@ -822,20 +821,12 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   width: calc(19px * var(--a11y-fs));
   height: calc(19px * var(--a11y-fs));
 }
-/* The status badge: a small disc on the chip's lower corner, ringed in the card
-   colour so it reads as a separate mark against the tinted tile. Its own tone
-   colour is inherited from the chip (currentColor). */
+/* The corner glyph identifies severity even when the tint is hard to see. */
 .preflight-finding-badge {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
+  inset-inline-end: -2px;
+  bottom: -2px;
   display: grid;
-  place-items: center;
-  width: var(--fs-xl);
-  height: var(--fs-xl);
-  border-radius: var(--radius-round);
-  background: hsl(var(--card));
-  box-shadow: 0 0 0 1.5px hsl(var(--card));
 }
 .preflight-finding-badge-icon {
   width: var(--fs-sm);
@@ -856,9 +847,10 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
    differs per tone too). */
 .preflight-finding.is-warn {
   --aspect-warn: 38 92% 45%;
-  border-color: hsl(var(--aspect-warn) / 0.5);
-  background: hsl(var(--aspect-warn) / 0.12);
+  border-color: transparent;
+  background: hsl(var(--aspect-warn) / 0.05);
   color: hsl(var(--foreground));
+  box-shadow: var(--ui-effect-warn-well);
 }
 .preflight-finding.is-warn .preflight-finding-figure {
   background: hsl(var(--aspect-warn) / 0.18);
@@ -881,7 +873,6 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
    wrong here". Neutral hue on purpose: no amber, no red. */
 .preflight-finding.is-gap {
   border-style: solid;
-  border-color: hsl(var(--border) / 0.7);
   background: transparent;
   color: hsl(var(--muted-foreground));
 }
@@ -947,7 +938,6 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   align-items: center;
   gap: var(--sp-4);
   padding: 14px 16px;
-  border-bottom: 1px solid hsl(var(--border));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: var(--ui-type-tracking-label);

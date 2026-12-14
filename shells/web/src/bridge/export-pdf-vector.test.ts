@@ -701,7 +701,8 @@ test('contract: every CMYK sink obtains its palette through buildCmykPaletteMap'
   // The CLI's eps-cmyk sink must actually pass a palette; `cmyk: true` alone was
   // the whole bug.
   const eps = cliBridgeTs.slice(cliBridgeTs.indexOf("format === 'eps' || format === 'eps-cmyk'"));
-  assert.match(eps.slice(0, 2000), /cmykPalette:/,
+  const nextFormat = eps.search(/\n\s*if \(format ===/);
+  assert.match(nextFormat < 0 ? eps : eps.slice(0, nextFormat), /cmykPalette:\s*await brandCmykPalette\(/,
     'the CLI eps-cmyk sink passes no palette, so a declared finish is silently converted to its swatch colour');
 
   // The builder is the ENGINE's, so both shells share one implementation.

@@ -44,6 +44,7 @@ export interface JobProgress {
   done: number;
   total: number;
   note?: string;
+  unit?: 'bytes' | 'items';
 }
 
 /** A registry record. Read-only to subscribers; the registry owns every write. */
@@ -81,7 +82,7 @@ export interface JobHandle {
   /** True once a cancel was requested. Poll it between frames (cooperative). */
   readonly cancelled: boolean;
   /** Report progress. `total <= 0` ⇒ indeterminate. A no-op after a terminal state. */
-  progress(done: number, total: number, note?: string): void;
+  progress(done: number, total: number, note?: string, unit?: 'bytes' | 'items'): void;
   /** Mark done and free the heavy slot; preserve cancelled status on late completion. */
   finish(result?: unknown): void;
   /** Mark failed and free the heavy slot; preserve cancelled status on late failure. */
@@ -271,9 +272,9 @@ export function startJob(opts: StartJobOpts): JobHandle {
     id,
     started,
     get cancelled() { return entry.cancelled; },
-    progress(done: number, total: number, note?: string): void {
+    progress(done: number, total: number, note?: string, unit?: 'bytes' | 'items'): void {
       if (isTerminal(job.status)) return;
-      job.progress = { done, total, ...(note ? { note } : {}) };
+      job.progress = { done, total, ...(note ? { note } : {}), ...(unit ? { unit } : {}) };
       emit();
     },
     finish(result?: unknown): void {

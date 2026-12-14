@@ -21,6 +21,7 @@
  * and embedded files are reported in the notes, never opened.
  */
 
+import { platDropHtml, platHeaderHtml, wirePlatHeader } from '../lib/plat-page.ts';
 import '../styles/parts/read-extract.css'; // async CSS chunk (lazy view)
 import type { ExtractBlockV1, ReadExtractV1 } from '@lolly-tools/core';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -164,18 +165,11 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
     ${backHomeHtml()}
     <div class="gallery-topright">${langFabHtml()}</div>
     <div class="platform-layout rx-layout">
-      <header class="plat-header">
-        <h1 class="plat-title">${t('Read and extract')}</h1>
-        <div class="plat-header-text">
-          <p class="plat-sub">${t('Get the words, tables and pictures out of a PowerPoint deck, a PDF or a Photoshop file, page by page, on this device. Words read from a scan say which model read them and how sure it was. Nothing is uploaded, and macros or scripts in the file are never run.')}</p>
-        </div>
-      </header>
-      <div class="rx-drop" data-drop tabindex="0" role="button" aria-label="${escapeHtml(t('Choose or drop a file to read'))}">
-        <input type="file" accept=".pptx,.pptm,.pdf,.psd,application/pdf" hidden>
-        <span class="rx-drop-icon" aria-hidden="true">${icon('transcript', { size: 32 })}</span>
-        <strong>${t('Drop a file here')}</strong>
-        <span>${t('pptx · pdf · psd · nothing leaves your device')}</span>
-      </div>
+      ${platHeaderHtml(t('Read and extract'), t('Get the words, tables and pictures out of a PowerPoint deck, a PDF or a Photoshop file, page by page, on this device. Words read from a scan say which model read them and how sure it was. Macros and scripts in the file are never run.'))}
+      ${platDropHtml({
+        className: 'rx-drop', icon: 'transcript', lead: t('Drop a file here'), choose: t('Choose a file…'), formats: 'pptx · pdf · psd', ariaLabel: t('Choose or drop a file to read'),
+        input: '<input type="file" accept=".pptx,.pptm,.pdf,.psd,application/pdf" hidden>',
+      })}
       <div class="rx-status" data-status role="status" aria-live="polite"></div>
       <div class="rx-out" data-out hidden>
         <form class="rx-controls" data-controls>
@@ -207,6 +201,7 @@ export async function mountReadExtract(viewEl: HTMLElement, host: HostV1, _param
   mountProfileFab(viewEl.querySelector('.gallery-topright'), host);
   attachLangMenu(viewEl.querySelector<HTMLElement>('.lang-fab'), host);
 
+  wirePlatHeader(viewEl);
   const drop = viewEl.querySelector<HTMLElement>('[data-drop]')!;
   const input = drop.querySelector<HTMLInputElement>('input[type="file"]')!;
   const status = viewEl.querySelector<HTMLElement>('[data-status]')!;
