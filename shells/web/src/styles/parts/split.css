@@ -234,7 +234,8 @@ html[data-layout="split"][data-hand="left"] .tool-layout:not(.is-editor) .export
 }
 html[data-layout="split"] .tool-layout:not(.is-editor) .export-overlay-scrim { display: none; }
 html[data-layout="split"] .tool-layout:not(.is-editor) .export-popup {
-  position: absolute;
+  /* Give the bottom-anchored overlay the height of its sheet. */
+  position: relative;
   left: 0;
   right: 0;
   bottom: 0;
