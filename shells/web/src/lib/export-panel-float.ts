@@ -25,6 +25,7 @@
  * on a shrink to mobile we also clear the inline box so the sheet renders normally.
  */
 import { t } from '../i18n.ts';
+import { onLayoutChange } from './layout-posture.ts';
 import { panelGripsHtml, wirePanelGrips } from './panel-grips.ts';
 import { icon } from './icons.ts';
 import { attachWobble } from './wobble.ts';
@@ -44,7 +45,7 @@ export interface ExportFloatOpts {
   overlay: HTMLElement;      // #export-overlay (the fixed, pointer-events:none wrapper)
   popup: HTMLElement;        // .export-popup
   head: HTMLElement;         // .export-popup-head (drag handle)
-  isMobile: () => boolean;   // never float on the mobile bottom sheet
+  usesSheet: () => boolean;   // the phone sheet or the split tool sidebar owns placement
   freeLayout: boolean;       // canvas/chromeless - no sidebar to dock under; start floated
   /** The Design editor. No sidebar berth AND a right-hand column that is already the
    *  app's one right sidebar, so the sheet belongs in it from the first open. */
@@ -68,7 +69,7 @@ export interface ExportFloatOpts {
 }
 
 export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
-  const { popup, head, isMobile, freeLayout } = opts;
+  const { popup, head, usesSheet, freeLayout } = opts;
   const editorLayout = !!opts.editorLayout;
   const preferEdge = !!opts.preferEdge;
   let mode: Mode = 'docked';
@@ -171,12 +172,13 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
 
   // ── mode transitions ─────────────────────────────────────────────────────
   const render = (): void => {
-    popup.classList.toggle('is-floating', mode !== 'docked');
+    const sheet = usesSheet();
+    popup.classList.toggle('is-floating', mode !== 'docked' && !sheet);
     // "Dock to the side" means the sidebar berth where there is a sidebar, and the one
     // right-hand column where there is not - so in a free layout the button is offered
     // whenever the sheet is OUT of that column, and retired once it is in it.
-    dockBtn.hidden = isMobile() || mode === 'edge' || mode === 'docked';
-    if (mode === 'docked' || isMobile()) { clearInline(); return; }
+    dockBtn.hidden = sheet || mode === 'edge' || mode === 'docked';
+    if (mode === 'docked' || sheet) { clearInline(); return; }
     if (mode === 'edge') return;   // the dock column owns the slot layout, not the box
     if (box) applyBox(box);
   };
@@ -229,7 +231,7 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
   /** The host opened the sheet: put it back on the side the user keeps it on. */
   const restoreEdge = (): void => {
     if (!autoDocking) joinedQuietly = false;   // a person (or a link) opened it
-    if (isMobile()) return;
+    if (usesSheet()) return;
     // Already a tab in the column: a person opening Export wants to see it, so front it.
     if (mode === 'edge') { if (!autoDocking) showPanel('export'); return; }
     if (!edgePref && !autoDocking) return;
@@ -278,7 +280,7 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
   // position, so the wobble gets per-move deltas without changing how the box is placed.
   let drag: { px: number; py: number; lx: number; ly: number; b: Box; id: number } | null = null;
   const onHeadDown = (e: PointerEvent): void => {
-    if (isMobile() || e.button !== 0) return;
+    if (usesSheet() || e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button')) return;   // let the head's buttons click
     leaveEdge(true);                                           // drag out of the column to undock, then move freely
     if (mode === 'docked') enterFloating();
@@ -319,20 +321,20 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
     apply: (b) => { box = b; applyBox(b); },
     clamp,
     min: MIN,
-    locked: () => isMobile() || mode === 'edge',   // the column's own grip sizes an edge-docked panel
+    locked: () => usesSheet() || mode === 'edge',   // the column's own grip sizes an edge-docked panel
     onEnd: save,
   });
 
   // ── window resize + breakpoint changes ───────────────────────────────────
   const onResize = (): void => {
     if (mode === 'edge') return;   // edge-dock.ts owns the docked layout + the breakpoint undock
-    if (mode === 'docked' || isMobile()) { clearInline(); return; }
     // A viewport change must never strand the panel off-screen: pull it FULLY back in
     // (clampFully), not merely to the lenient drag sliver.
-    if (box) box = clampFully(box);
+    if (box && !usesSheet()) box = clampFully(box);
     render();
   };
   window.addEventListener('resize', onResize);
+  const stopLayout = onLayoutChange(onResize);
 
   // The right column opening is a viewport change as far as a floating sheet is
   // concerned: the band it may use just got narrower, and a fixed-position box does not
@@ -342,7 +344,7 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
     syncTabState();
     if (leaveIfAlone()) return;
     if (autoDock()) return;
-    if (mode === 'edge' || isDocked('export') || drag || !box || isMobile()) return;
+    if (mode === 'edge' || isDocked('export') || drag || !box || usesSheet()) return;
     box = clampFully(box);
     render();
   });
@@ -358,7 +360,7 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
     popup.classList.toggle('is-dock-tab', isDocked('export') && dockedFullCount() > 1);
   };
   const autoDock = (): boolean => {
-    if (!opts.openQuietly || !opts.isOpen || isMobile() || drag || declined) return false;
+    if (!opts.openQuietly || !opts.isOpen || usesSheet() || drag || declined) return false;
     if (isDocked('export') || dockedFullCount() === 0) return false;
     autoDocking = true;
     try {
@@ -394,7 +396,7 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
     // puts it back in the column on the first OPEN instead, which is the moment they
     // did ask for it. (S2 open decision in plans/151 - cross-view re-dock.)
     mode = saved.mode === 'edge' ? 'floating' : saved.mode;
-    box = clampFully(saved.box); render();
+    box = usesSheet() ? saved.box : clampFully(saved.box); render();
   } else if (freeLayout && !saved) {
     // No sidebar to dock under → open floated, bottom-left over the stage…
     const w = Math.min(380, vw() - MARGIN * 2);
@@ -429,6 +431,7 @@ export function wireExportPanelFloat(opts: ExportFloatOpts): () => void {
     head.removeEventListener('pointermove', onHeadMove);
     head.removeEventListener('pointerup', onHeadUp);
     head.removeEventListener('pointercancel', onHeadUp);
+    stopLayout();
     window.removeEventListener('resize', onResize);
     wobble.dispose();
   };
