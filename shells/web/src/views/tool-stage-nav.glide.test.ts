@@ -60,7 +60,7 @@ function fakeRaf() {
   };
 }
 
-function mount(sel?: { x: number; y: number; w: number; h: number }) {
+function mount(sel?: { x: number; y: number; w: number; h: number }, editorLayout = true) {
   const stage = document.createElement('div');
   const outer = document.createElement('div');
   const canvas = document.createElement('div');
@@ -83,6 +83,7 @@ function mount(sel?: { x: number; y: number; w: number; h: number }) {
   const nav = setupStageNav(stage, outer, canvas, NATIVE_W, null, undefined, {
     hud: false,
     selectionRect: () => sel ?? null,
+    editorLayout,
   });
   return { stage, outer, canvas, nav, teardown() { nav.destroy(); stage.remove(); } };
 }
@@ -221,19 +222,26 @@ test('a 100ms pause before release stops single-finger pan in place without iner
   } finally { h.teardown(); raf.restore(); }
 });
 
-test('huge single-finger flick clamps inertial target to stage pan bounds and respects reduced motion', () => {
+test('ordinary tool two-finger pan clamps at the stage bounds', () => {
+  const raf = fakeRaf();
+  const h = mount(undefined, false);
+  try {
+    h.nav.applyView({ scale: 2, x: 490, y: -150 });
+    touchPointer(h.stage, 'pointerdown', 1, 100, 100, 100);
+    touchPointer(h.stage, 'pointerdown', 2, 100, 500, 100);
+    touchPointer(h.stage, 'pointermove', 1, 120, 100, 116);
+    touchPointer(h.stage, 'pointermove', 2, 120, 500, 116);
+    touchPointer(h.stage, 'pointerup', 1, 120, 100, 132);
+    touchPointer(h.stage, 'pointerup', 2, 120, 500, 132);
+    assert.equal(h.nav.viewState().scale, 2);
+    assert.equal(h.nav.viewState().x, 500);
+  } finally { h.teardown(); raf.restore(); }
+});
+
+test('reduced motion suppresses the Design single-finger pan glide', () => {
   const raf = fakeRaf();
   const h = mount();
   try {
-    h.nav.applyView({ scale: 2, x: 400, y: -150 });
-    // Very fast flick right near upper bound (cx - originX = 500).
-    touchPointer(h.stage, 'pointerdown', 1, 100, 250, 100);
-    touchPointer(h.stage, 'pointermove', 1, 180, 250, 110);
-    touchPointer(h.stage, 'pointerup', 1, 180, 250, 110);
-    raf.tick(200);
-    raf.tick(390);
-    assert.equal(transformOf(h.outer).tx, 500, 'inertial glide clamps at upper pan limit');
-
     // Reduced motion suppresses inertial glide.
     document.documentElement.dataset.a11yMotion = 'reduce';
     h.nav.applyView({ scale: 2, x: -200, y: -150 });

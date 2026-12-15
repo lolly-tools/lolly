@@ -145,7 +145,7 @@ function mount(seed: Box[], o: { frame?: boolean; canvas?: Record<string, unknow
     setInput(id: string, value: unknown) { writes++; model.set(id, value); for (const s of subs) s(); },
     subscribe(fn: () => void) { subs.push(fn); return () => { subs.splice(subs.indexOf(fn), 1); }; },
   };
-  const nav = setupStageNav(stageEl, outerEl, canvasEl, NATIVE, null);
+  const nav = setupStageNav(stageEl, outerEl, canvasEl, NATIVE, null, undefined, { editorLayout: true });
   const handle = initFreeCanvas({
     viewEl, stageEl, canvasEl,
     runtime: runtime as never,
