@@ -884,18 +884,24 @@ private final class LollyTopTabBarView: UIView {
 
 /// Transparent content view for each `UITab` child controller so touches outside
 /// the Liquid Glass tab bar and search bar pass straight down to `WKWebView`.
-private final class LollyPassThroughContentView: UIView {}
+private final class LollyPassThroughContentView: UIView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        // Decline here so UIKit can continue looking for a sibling bar control.
+        return hit === self ? nil : hit
+    }
+}
 
 /// Pass-through container view hosting the child `UITabBarController` above `WKWebView`.
 @MainActor
 private final class LollyLiquidGlassOverlayView: UIView {
+    weak var nativeTabBar: UITabBar?
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard !isHidden, alpha > 0.01 else { return nil }
-        guard let hit = super.hitTest(point, with: event) else { return nil }
-        if hit === self || hit is LollyPassThroughContentView {
-            return nil
-        }
-        var cur: UIView? = hit
+        guard !isHidden, alpha > 0.01, isUserInteractionEnabled,
+            self.point(inside: point, with: event) else { return nil }
+        let hit = super.hitTest(point, with: event)
+        var cur = hit
         while let view = cur {
             if view === self {
                 break
@@ -921,6 +927,17 @@ private final class LollyLiquidGlassOverlayView: UIView {
                 }
             }
             cur = view.superview
+        }
+        // A transparent transition view can win UIKit's first hit test.
+        // Only recover real controls inside the visible tab bar, not its
+        // background, so empty space still reaches the web view.
+        if let bar = nativeTabBar, !bar.isHidden, bar.alpha > 0.01,
+            let barHit = bar.hitTest(convert(point, to: bar), with: event) {
+            var candidate: UIView? = barHit
+            while let view = candidate, view !== bar {
+                if view is UIControl { return barHit }
+                candidate = view.superview
+            }
         }
         return nil
     }
@@ -1011,6 +1028,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         tabBarController.view.frame = overlayView.bounds
         tabBarController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         overlayView.addSubview(tabBarController.view)
+        overlayView.nativeTabBar = tabBarController.tabBar
 
         topTabBarView.isHidden = true
         topTabBarView.onSelectTab = { [weak self] key in
@@ -1040,9 +1058,15 @@ private final class LollyLiquidGlassCoordinator: NSObject,
                 tabBarController.didMove(toParent: parentVC)
             }
             updateSearchTopGuardMask()
-        } else if overlayView.frame != hostView.bounds {
-            overlayView.frame = hostView.bounds
-            updateSearchTopGuardMask()
+        } else {
+            if let overlayIndex = hostView.subviews.firstIndex(of: overlayView),
+                let webIndex = hostView.subviews.firstIndex(of: webView), overlayIndex < webIndex {
+                hostView.insertSubview(overlayView, aboveSubview: webView)
+            }
+            if overlayView.frame != hostView.bounds {
+                overlayView.frame = hostView.bounds
+                updateSearchTopGuardMask()
+            }
         }
     }
 
