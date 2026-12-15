@@ -61,7 +61,7 @@ function mount(o: { freeLayout?: boolean; editorLayout?: boolean; preferEdge?: b
   let opened = false;
   const open = (): void => { opened = true; for (const cb of [...hooks]) cb(); };
   const off = wireExportPanelFloat({
-    overlay, popup, head, isMobile: () => false,
+    overlay, popup, head, usesSheet: () => false,
     freeLayout: !!o.freeLayout, editorLayout: !!o.editorLayout, preferEdge: !!o.preferEdge,
     onOpen: (cb) => { hooks.add(cb); return () => { hooks.delete(cb); }; },
     // closeQuietly mirrors views/tool/stage-layout.ts closeExport: out of the column, then shut.

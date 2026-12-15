@@ -58,7 +58,7 @@ import { armViewEnter } from '../../view-enter.ts';
 import type { PanelEl } from './shared.ts';
 import { bindOp, type ToolViewCtx } from './context.ts';
 import { isIframeMode } from '../../lib/iframe-mode.ts';
-import { isPhoneLayout, phoneLayoutQuery } from '../../lib/layout-posture.ts';
+import { isPhoneLayout, isSplitLayout, phoneLayoutQuery } from '../../lib/layout-posture.ts';
 import { mountSplitView } from '../../lib/split-panes.ts';
 import { publishStageScale } from '../../lib/stage-scale.ts';
 
@@ -1388,7 +1388,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
           overlay: exportOverlay,
           popup: exportPopup,
           head: exportHead,
-          isMobile: () => mqMobile.matches,
+          usesSheet: () => mqMobile.matches || (!editorLayout && isSplitLayout()),
           freeLayout: chromeless || !sidebarEl,
           editorLayout,
           // Ordinary canvas tools open the export sheet in the one right column too, so the
