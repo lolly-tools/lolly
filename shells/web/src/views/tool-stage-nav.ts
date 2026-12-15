@@ -275,6 +275,9 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // fills half of the visible band, so a large document is seen whole with room to spare.
   const PAGE_MARGIN = 0.5;
   const GLIDE_MS = 190;
+  // Ordinary tools reserve a single touch for their inputs. Design keeps its
+  // own editor shortcuts; its layer gestures already arbitrate touch ownership.
+  const editorTouchShortcuts = opts?.editorLayout === true;
   const DOUBLE_TAP_MS = 300;
   const DOUBLE_TAP_RADIUS = 36;
   const TAP_MOVE_LIMIT = 12;
@@ -994,7 +997,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       lastTap = null;
       panSamples.length = 0;
       heldPageFloor = null;        // a new pinch measures the page afresh
-    } else if (pts.size === 1) {
+    } else if (pts.size === 1 && editorTouchShortcuts) {
       panPt = { x, y };
       panSamples.length = 0;
       pendingTap = tapAt !== null ? { id, x, y, at: tapAt, moved: 0 } : null;
@@ -1025,6 +1028,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
   // let go as a tap (free-canvas `fc-touch-tap`): it never reached this stage as a press,
   // so it is counted here, at its press time, toward bidirectional double-tap zoom.
   const onTouchTap = (event: Event): void => {
+    if (!editorTouchShortcuts) return;
     const d = (event as CustomEvent<{ at?: unknown; x?: unknown; y?: unknown }>).detail;
     if (typeof d?.at !== 'number' || pts.size) return;
     const c = stageCentre();
@@ -1067,7 +1071,7 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
       clampPan();
       apply();
       e.preventDefault();
-    } else if (pts.size === 1) {
+    } else if (pts.size === 1 && editorTouchShortcuts) {
       if (pendingTap && pendingTap.id === e.pointerId) {
         pendingTap.moved += Math.hypot(e.clientX - prevPt.x, e.clientY - prevPt.y);
         if (pendingTap.moved > TAP_MOVE_LIMIT) {
@@ -1101,8 +1105,16 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     if (ownedTouches.delete(e.pointerId)) return;
     if (!pts.delete(e.pointerId)) return;
     const isCancel = e.type === 'pointercancel';
+    if (!editorTouchShortcuts && pts.size < 2) {
+      // The gesture ends with the first lifted finger. A lone input touch
+      // must not settle the canvas back to Fit on release.
+      if (lastMid) motionEnd();
+      lastMid = null;
+      pinchDist = 0;
+      return;
+    }
     if (pts.size < 2) { lastMid = null; pinchDist = 0; }
-    if (pts.size === 1) {
+    if (pts.size === 1 && editorTouchShortcuts) {
       const [p] = [...pts.values()];
       panPt = { x: p!.x, y: p!.y };
       pendingTap = null;
