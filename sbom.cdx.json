@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:5401a47e-710c-4d3f-80e2-bfa544f3b4fd",
+  "serialNumber": "urn:uuid:90ab43e8-2707-4e4b-8735-b18b4bb5c4fd",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-14T15:08:37.005Z",
+    "timestamp": "2026-12-15T00:49:10.057Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -29384,7 +29384,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "24f8f6264d5fcbdb4d4c5806ece84f554f28a8a49d0547933413cff4298d31b79294d01d467ef4f410a9eb1cc5eaa53f243f3f2c614ed50bbda62c39534f7242"
+          "content": "dc63d8e4b1edfb9fb5141dfd38d7f2468f2356cc4a06960c3de35721ac391933529f468024273cc61c7bf3e778e047bf0ea88d1e4b745640635d303296d08ba3"
         }
       ],
       "properties": [
@@ -29793,7 +29793,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "24f8f6264d5fcbdb4d4c5806ece84f554f28a8a49d0547933413cff4298d31b79294d01d467ef4f410a9eb1cc5eaa53f243f3f2c614ed50bbda62c39534f7242"
+          "content": "dc63d8e4b1edfb9fb5141dfd38d7f2468f2356cc4a06960c3de35721ac391933529f468024273cc61c7bf3e778e047bf0ea88d1e4b745640635d303296d08ba3"
         }
       ],
       "properties": [
