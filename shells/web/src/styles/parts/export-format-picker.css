@@ -91,10 +91,8 @@
 @media (forced-colors: active), (prefers-contrast: more) {
   .fmt-chip-glint { display: none; }
 }
-html[data-a11y-contrast="high"] .fmt-chip-glint,
-html[data-ui-depth="flat"] .fmt-chip-glint {
-  display: none;
-}
+html[data-a11y-contrast="high"] .fmt-chip-glint { display: none; }
+html[data-ui-depth="flat"] .fmt-chip-glint { display: none; }
 .fmt-chip .fmt-chip-ic {
   width: var(--fs-md);
   height: var(--fs-md);

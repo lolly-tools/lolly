@@ -39,7 +39,9 @@ html[data-theme="light"] :where(.catalog) .cat-tile {
   --object-shadow: 0 .12rem .4rem rgb(0 0 0 / 6%), 0 -.05rem .24rem rgb(255 255 255 / 55%);
   --object-shadow-hover: 0 .3rem .9rem rgb(0 0 0 / 11%), 0 -.06rem .28rem rgb(255 255 255 / 70%);
 }
-html[data-ui-depth="flat"] :is(.gtile, .folder-tile, .cat-tile) {
+html[data-ui-depth="flat"] .gtile,
+html[data-ui-depth="flat"] .folder-tile,
+html[data-ui-depth="flat"] .cat-tile {
   --object-shadow: var(--ui-edge-faint);
   --object-shadow-hover: var(--ui-edge-default);
 }
