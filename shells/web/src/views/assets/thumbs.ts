@@ -26,7 +26,9 @@ import { audioThumbPlaceholder } from '../../lib/audio-thumb.ts';
 import { peaksFingerprint } from '../../lib/audio-peaks.ts';
 import { isModuleFormat } from '../../lib/mod-render.ts';
 import { groupPalette, isTransparent } from '../../lib/swatches.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, widePaintCss } from '../../lib/hdr-swatch.ts';
 import { hexToOklch, oklchToHex } from '../../../../../engine/src/brand-derive.ts';
+import { describeColor, swatchFace } from '@lolly/engine';
 import { rampOklab } from '../../../../../engine/src/color-tools.ts';
 import { LEXICON_VERSION } from '@lolly/engine';
 import type { HumanizeResult } from '@lolly/engine';
@@ -68,7 +70,9 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
     const solid = (presets.length ? presets : cat.palette).filter(c => !isTransparent(c.hex));
     if (full) {
       const rows = solid.map(c => {
-        const o = hexToOklch(c.hex);
+        const hdrSrc = c.token ? swatchFace({ value: c.hex, css: c.token.css, faces: c.token.faces }, 'display-p3') : c.hex;
+        const wide = widePaintCss(hdrSrc, c.hex);
+        const o = (hdrSrc !== c.hex ? describeColor(hdrSrc)?.oklch : null) ?? hexToOklch(c.hex);
         if (!o) return '';
         // Same tint→shade curve as the Colour Lab view: chroma pulled in at the
         // pale end and pushed out at the dark end so the ramp reads clean top and
@@ -80,7 +84,7 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
         const cells = ramp.map(hx => `<span class="cat-lab-step" style="background:${escapeText(hx)}" title="${escapeText(hx)}"></span>`).join('');
         const oklch = `oklch(${(o.l * 100).toFixed(1)}% ${o.c.toFixed(3)} ${Math.round(o.h)})`;
         return `<div class="cat-lab-row">`
-          + `<span class="cat-lab-swatch" style="background:${escapeText(c.hex)}"></span>`
+          + `<span class="cat-lab-swatch"${hdrSwatchAttr(hdrSrc)} style="background:${escapeText(c.hex)}${wide ? `;background:${escapeText(wide)}` : ''}${hdrSwatchStyleVar(hdrSrc)}"></span>`
           + `<span class="cat-lab-name">${escapeText(c.label)}</span>`
           + `<code class="cat-lab-hex">${escapeText(c.hex)}</code>`
           + `<code class="cat-lab-oklch">${escapeText(oklch)}</code>`
@@ -88,7 +92,11 @@ export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = fal
       }).join('');
       return `<${tag} class="cat-thumb cat-swatch-lab">${rows}</${tag}>`;
     }
-    const cells = solid.slice(0, 12).map(c => `<span style="background:${escapeText(c.hex)}"></span>`).join('');
+    const cells = solid.slice(0, 12).map(c => {
+      const hdrSrc = c.token ? swatchFace({ value: c.hex, css: c.token.css, faces: c.token.faces }, 'display-p3') : c.hex;
+      const wide = widePaintCss(hdrSrc, c.hex);
+      return `<span${hdrSwatchAttr(hdrSrc)} style="background:${escapeText(c.hex)}${wide ? `;background:${escapeText(wide)}` : ''}${hdrSwatchStyleVar(hdrSrc)}"></span>`;
+    }).join('');
     return `<${tag} class="cat-thumb cat-thumb-swatches" aria-hidden="true">${cells}</${tag}>`;
   }
   // Lottie: a looping player mounted over the still poster - autoplayLottieThumbs mounts it

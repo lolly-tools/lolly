@@ -100,6 +100,7 @@ import {
   onDisplayGamutChange, acquire2d, displayAnchorGamut, displayAnchor, displaySupportsHdr,
 } from '../lib/display-gamut.ts';
 import { hdrPngUrl } from '../lib/hdr-image.ts';
+import { hdrSwatchAttr, hdrSwatchDataUrl, hdrSwatchStyleVar } from '../lib/hdr-swatch.ts';
 import type { HdrExposure } from '../lib/hdr-image.ts';
 import { jellyActive, ensureJelly } from '../lib/jelly.ts';
 import { icon } from '../lib/icons.ts';
@@ -790,8 +791,10 @@ export async function mountColorLab(view: HTMLElement, host: ColorLabHost, param
       // palette as that vision type sees it - a diagnostic overlay, never a token edit.
       const fill = cvdMode === 'normal' ? sw.hex : simulatePalette(sw.hex, cvdMode, sev);
       const real = cvdMode === 'normal' ? sw.real : fill;
-      return `<button type="button" class="lab-brand-sw"${oog ? ' data-oog="true"' : ''} data-lab-brand-pick="${escape(sw.pick)}"
-        style="--sw:${escape(fill)};--sw-real:${escape(real)}" title="${escape(tip)}" aria-label="${escape(label)}">${badge}</button>`;
+      const hdrAttr = cvdMode === 'normal' ? hdrSwatchAttr(real) : '';
+      const hdrStyle = cvdMode === 'normal' ? hdrSwatchStyleVar(real) : '';
+      return `<button type="button" class="lab-brand-sw"${oog ? ' data-oog="true"' : ''}${hdrAttr} data-lab-brand-pick="${escape(sw.pick)}"
+        style="--sw:${escape(fill)};--sw-real:${escape(real)}${hdrStyle}" title="${escape(tip)}" aria-label="${escape(label)}">${badge}</button>`;
     }).join('');
   }
 
@@ -2814,7 +2817,7 @@ export async function mountColorLab(view: HTMLElement, host: ColorLabHost, param
       const desc = describeColor(real) ?? describeColor(value);
       const hex = describeColor(value)?.srgbHex ?? desc?.srgbHex;
       if (!hex) return null;
-      return { pick: value, hex, real, name: String(c.name ?? c.id ?? hex), oklch: desc?.oklch ?? null };
+      return { pick: hdrSwatchDataUrl(real) ? real : value, hex, real, name: String(c.name ?? c.id ?? hex), oklch: desc?.oklch ?? null };
     }).filter((s): s is BrandSwatch => s != null);
     if (mount && brandSwatches.length) {
       renderBrand();
@@ -2981,11 +2984,14 @@ export function simulatePalette(hex: string, mode: CvdMode, severity = 1): strin
  */
 function widestFace(c: LabSwatchInput): string | null {
   const f = c.faces;
-  if (!f) return null;
-  for (const key of ['rec2020', 'display-p3'] as const) {
-    const v = f[key];
-    if (typeof v === 'string' && describeColor(v)) return v;
+  if (f) {
+    for (const key of ['rec2020', 'display-p3'] as const) {
+      const v = f[key];
+      if (typeof v === 'string' && describeColor(v)) return v;
+    }
   }
+  const css = (c as { css?: unknown }).css;
+  if (typeof css === 'string' && css.toLowerCase() !== String(c.value ?? '').toLowerCase() && describeColor(css)) return css;
   return null;
 }
 
@@ -3094,6 +3100,12 @@ function paintSwatchHdr(el: HTMLElement, d: ColorDescription, exp?: HdrExposure,
   // translucent subject keeps its CSS fill on every display: the image is an opaque
   // solid at full strength, which would hide the alpha the ink was measured on.
   if (d.alpha < 1 || !displaySupportsHdr() || preview === false) return;
+  const intrinsicHdr = hdrSwatchDataUrl(d.input);
+  if (intrinsicHdr) {
+    el.style.backgroundImage = `url("${intrinsicHdr}")`;
+    el.style.backgroundSize = 'cover';
+    return;
+  }
   const encode = displayAnchor();
   // encodeOklch is the engine's painter path (the same one the slices/quads use), so
   // the preview and the charts cannot disagree; a colour past the display gamut is

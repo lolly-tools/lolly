@@ -527,6 +527,30 @@ html[data-a11y-contrast="high"] .swatch-name-tip {
     -1px 0 var(--swatch-halo, #fff), 1px 0 var(--swatch-halo, #fff),
     0 -1px var(--swatch-halo, #fff), 0 1px var(--swatch-halo, #fff);
 }
+/* Super-white HDR swatches (OKLCH L > 100%, such as Lolly Demo's Daylight):
+   CSS clamps colour paint at SDR white, so --sw-hdr carries a 2x2 Rec.2100-PQ
+   cICP PNG of the true unclamped linear luminance. On HDR displays the image
+   glows above SDR white; on SDR screens and under High contrast the plain CSS
+   background shows through. */
+@media (dynamic-range: high) {
+  [data-hdr-swatch]:not(.be-swatch) {
+    background-image: var(--sw-hdr-paint, var(--sw-hdr));
+    background-size: cover;
+    dynamic-range-limit: no-limit;
+  }
+  .be-swatch[data-hdr-swatch] > .be-swatch-chip {
+    background-color: var(--sw, transparent);
+    background-image: var(--sw-hdr-paint, var(--sw-hdr));
+    background-size: cover;
+    dynamic-range-limit: no-limit;
+  }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  :root { --sw-hdr-paint: none; }
+}
+html[data-a11y-contrast="high"] {
+  --sw-hdr-paint: none;
+}
 /* Explicit media playback in Performance UI. The wrapper keeps controls as
    siblings of a tile's primary action, including picker cards made of buttons. */
 .motion-preview-wrap { position: relative; min-width: 0; min-height: 0; }

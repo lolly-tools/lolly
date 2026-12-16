@@ -8,7 +8,8 @@
  * same colour two different verdicts. English source strings; callers pass
  * them through `t()` where they are shown.
  */
-import type { GamutName, SlicePlane } from '@lolly/engine';
+import type { ColorDescription, GamutName, SlicePlane } from '@lolly/engine';
+import { hdrLinearRec2020, hdrSwatchNits } from './hdr-swatch.ts';
 
 /** The plane each chart draws, said plainly. */
 export const PLANE_TITLE: Record<SlicePlane, string> = {
@@ -45,3 +46,17 @@ export const GAMUT_BLURB: Record<GamutName, string> = {
   rec2020: 'More vivid still - beyond Display-P3. Very few screens show all of this today.',
   none: 'Beyond every display and print process we can describe. This one will always be mapped down.',
 };
+
+export const HDR_GAMUT_TITLE = 'HDR display';
+export const HDR_GAMUT_BLURB = 'Brighter than standard white. Glows above paper white on HDR screens; ordinary screens and print fall back to sRGB.';
+
+/** Gamut title and blurb, distinguishing real super-white HDR luminance from imaginary chroma. */
+export function gamutVerdict(desc: Pick<ColorDescription, 'input' | 'gamut' | 'oklch'>): { title: string; blurb: string; nits: number | null } {
+  if (desc.gamut === 'none' && desc.oklch.l > 1 + 1e-4) {
+    const rgb = hdrLinearRec2020(desc.input);
+    if (rgb?.every(v => v >= -1e-3)) {
+      return { title: HDR_GAMUT_TITLE, blurb: HDR_GAMUT_BLURB, nits: hdrSwatchNits(desc.input) };
+    }
+  }
+  return { title: GAMUT_TITLE[desc.gamut], blurb: GAMUT_BLURB[desc.gamut], nits: null };
+}

@@ -50,7 +50,9 @@ import { t, tRaw } from '../../../i18n.ts';
 import { isTauriShell } from '../../instance-choice.ts';
 import { brandFontStack } from '../../../brand-vars.ts';
 import { listLeads } from '../leads.ts';
+import { swatchFace } from '@lolly/engine';
 import { activePalette, palettePreviewSvgs, type PalettePreviewOptions } from '../../palette-preview.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, widePaintCss } from '../../hdr-swatch.ts';
 import { segHtml } from '../../seg.ts';
 import { prefersReducedMotion } from '../../a11y-prefs.ts';
 import { APPROVED_FAUNA, hydrateFauna } from '../../../components/fauna-art.ts';
@@ -92,6 +94,8 @@ export interface OverviewModel {
   furnished: boolean;
   /** The design system's OWN swatch values for the strip, capped at STRIP_MAX. */
   colors: string[];
+  /** Authored CSS values parallel to `colors` (carries super-white OKLCH HDR tokens). */
+  colorCss?: (string | undefined)[];
   /** Every colour in the palette - the person's own plus whatever is still the
    *  starter's. Not shown any more (own counts lead), but it is what the room
    *  reads to work the two halves out. */
@@ -332,12 +336,16 @@ export async function readOverview(host: OverviewHost, opts: ReadOverviewOptions
   // ink and paper, they live under Tokens, and drawing nine greys behind the
   // hairline would read as a palette nobody chose.
   const own: string[] = [];
+  const ownCss: (string | undefined)[] = [];
   const inherited: string[] = [];
   for (const s of swatches) {
     const state = ownership.colors.get(s.path ?? '');
     if (!state) continue;
-    if (state === 'own') own.push(s.value);
-    else if (!isNeutralRampKey(s.path ?? '')) inherited.push(s.value);
+    if (state === 'own') {
+      own.push(s.value);
+      const face = swatchFace(s as Parameters<typeof swatchFace>[0], 'display-p3');
+      ownCss.push(face !== s.value ? face : (s as { css?: string }).css);
+    } else if (!isNeutralRampKey(s.path ?? '')) inherited.push(s.value);
   }
   // The uploads the Files room lists, by the same rule (../counts.ts), newest
   // first as the store lists them. Undefined when the store cannot answer, which
@@ -348,6 +356,7 @@ export async function readOverview(host: OverviewHost, opts: ReadOverviewOptions
   return {
     furnished: true,
     colors: own.slice(0, STRIP_MAX),
+    colorCss: ownCss.slice(0, STRIP_MAX),
     // The two halves, not `colors.size`: the map is keyed by token path and a
     // bridge that answered without one would collapse those entries into it.
     colorCount: ownership.counts.ownColors + ownership.counts.starterColors,
@@ -619,14 +628,18 @@ export function overviewHtml(model: OverviewModel | null): string {
 
   // Own colours lead; the starter's follow a hairline, faded, and only when
   // there are any to show at all.
-  const chips = (values: string[], cls: string): string => values
-    .map(hex => `<span class="ds-ov-chip${cls}" style="background:${escape(hex)}"></span>`).join('');
+  const chips = (values: string[], cls: string, cssList?: (string | undefined)[]): string => values
+    .map((hex, i) => {
+      const hdr = cssList?.[i] ?? hex;
+      const wide = widePaintCss(hdr, hex);
+      return `<span class="ds-ov-chip${cls}"${hdrSwatchAttr(hdr)} style="background:${escape(hex)}${wide ? `;background:${escape(wide)}` : ''}${hdrSwatchStyleVar(hdr)}"></span>`;
+    }).join('');
   const starterChips = model.starterColors?.length
     ? `<span class="ds-ov-strip-rule"></span>${chips(model.starterColors, ' is-starter')}`
     : '';
   // The system's own colours as one bar across the card, each an equal share of
   // it, so a palette of any size reads as a palette rather than a wrapped row.
-  const ownBar = model.colors.length ? `<span class="ds-ov-bar">${chips(model.colors, '')}</span>` : '';
+  const ownBar = model.colors.length ? `<span class="ds-ov-bar">${chips(model.colors, '', model.colorCss)}</span>` : '';
   const strip = ownBar || starterChips
     ? `<span class="ds-ov-strip" aria-hidden="true">${ownBar}${starterChips}</span>`
     : '';

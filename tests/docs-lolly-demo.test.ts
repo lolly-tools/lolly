@@ -16,6 +16,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { colorToHex } from '../engine/src/tokens.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const read = (rel: string): string => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -26,7 +27,7 @@ const INTERFACE_SHADES = new Set(['liquorice-raised', 'liquorice-panel']);
 const hexOf = (token: string): string => {
   const value = BRAND[token]?.$value;
   assert.ok(value, `color.brand.${token} exists in Lolly Demo`);
-  return value.toLowerCase();
+  return (colorToHex(value) ?? value).toLowerCase();
 };
 const refToken = (ref: string): string => {
   const m = /^\{color\.brand\.([a-z-]+)\}$/.exec(ref);

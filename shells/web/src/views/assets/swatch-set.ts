@@ -30,7 +30,7 @@ import { wireTileSelect } from '../../lib/tile-select.ts';
 import { saveFavouriteAssets } from '../../lib/asset-favourites.ts';
 import { exportSwatches, paletteEntriesToSwatches, swatchFit } from '../../lib/swatch-export.ts';
 import type { SwatchExportFormat, SwatchFit } from '../../lib/swatch-export.ts';
-import { inkText, isLockedInk, paletteInDisplayOrder, swatchFacts, swatchFill } from '../../lib/swatches.ts';
+import { inkText, isLockedInk, paletteInDisplayOrder, swatchFacts, swatchFill, swatchHdrAttr } from '../../lib/swatches.ts';
 import type { PaletteEntry } from '../../palette.ts';
 import { CHECK_ICON, DOWNLOAD_ICON, STAR_ICON } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
@@ -56,7 +56,7 @@ export function cardHtml(cat: CatCtx, entry: PaletteEntry, index: number): strin
     <div class="cat-tile cat-swatch-tile${sel ? ' is-selected' : ''}${cat.favSet.has(key) ? ' is-fav' : ''}" data-swatch-ref="${ref}" data-fav-key="${escapeText(key)}">
       <button type="button" class="cat-check" data-swatch-select="${ref}" aria-pressed="${sel}" aria-label="${escapeText(tRaw('Select {name}', { name: entry.label }))}" title="${escapeText(t('Select'))}">${CHECK_ICON}</button>
       <button type="button" class="cat-tile-open" data-swatch-open="${ref}" aria-haspopup="dialog" aria-label="${escapeText(tRaw('View {name} details', { name: entry.label }))}">
-        <span class="cat-tile-fig cat-swatch-fig" style="${swatchFill(f)}">${flag ? `<span class="plat-chip-flag">${flag}</span>` : ''}</span>
+        <span class="cat-tile-fig cat-swatch-fig"${swatchHdrAttr(f)} style="${swatchFill(f)}">${flag ? `<span class="plat-chip-flag">${flag}</span>` : ''}</span>
         <span class="cat-tile-cap">
           <span class="cat-tile-name" title="${name}">${name}</span>
           <span class="cat-tile-sub cat-swatch-value">${escapeText(f.lead)}</span>

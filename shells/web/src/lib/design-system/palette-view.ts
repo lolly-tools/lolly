@@ -5,6 +5,7 @@ import { setSwatchGroup, type BrandSwatch } from '../brand-doc.ts';
 import { icon } from '../icons.ts';
 import { orderPalette } from './palette-order.ts';
 import { swatchTile } from '../swatches.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, widePaintCss } from '../hdr-swatch.ts';
 import { colorIdentity } from './ownership.ts';
 import { roomHead } from './room-head.ts';
 import { groupName, orderGroups, addPaletteGroup, paletteGroups } from './palette-groups.ts';
@@ -37,8 +38,9 @@ function roleTileCard(tile: RoleTile): string {
 
 /** Shared tile stays the edit target; the sibling checkbox makes selection discoverable. */
 export function paletteCard(s: BrandSwatch, idx: number, roleGlyph?: string): string {
+  const css = s.css ?? (s.isAlias ? undefined : s.raw);
   return `<div class="be-pal-card" data-reorder-row="${esc(s.key)}">
-    ${swatchTile({ label: s.name, hex: s.hex, locked: !!s.lock }, { idx, roleGlyph })}
+    ${swatchTile({ label: s.name, hex: s.hex, ...(css ? { css } : {}), locked: !!s.lock }, { idx, roleGlyph })}
     <label class="be-pal-check"><input type="checkbox" class="field-check" data-be-select="${idx}" aria-label="${esc(tRaw('Select {name}', { name: s.name }))}"><span aria-hidden="true"></span></label>
     <button type="button" class="be-pal-name" data-reorder-handle aria-pressed="false" aria-label="${esc(tRaw('Reorder {name}', { name: s.name }))}" title="${esc(t('Use the arrow keys to move within this group. Space drops. Escape cancels.'))}">${esc(s.name)}</button>
     <code class="be-pal-hex">${esc(s.hex || 'transparent')}</code>
@@ -61,7 +63,11 @@ export function paletteHtml(swatches: BrandSwatch[], starter: Set<string>, opts:
   const cards = (items: BrandSwatch[]): string => ordered(items).map(s => paletteCard(s, swatches.indexOf(s), opts.roles.get(s.key))).join('');
   const action = (attr: string, name: string, label: string): string => `<button type="button" class="be-pal-group-all" ${attr}="${esc(name)}">${esc(label)}</button>`;
   // A folded group is a folder tile: its first few colours and how many it holds.
-  const folder = (items: BrandSwatch[]): string => `<span class="be-pal-folder" aria-hidden="true">${ordered(items).slice(0, 4).map(s => `<i style="background:${esc(s.hex || 'transparent')}"></i>`).join('')}</span>`;
+  const folder = (items: BrandSwatch[]): string => `<span class="be-pal-folder" aria-hidden="true">${ordered(items).slice(0, 4).map(s => {
+    const src = s.css ?? (s.isAlias ? null : s.raw);
+    const wide = widePaintCss(src, s.hex);
+    return `<i${hdrSwatchAttr(src)} style="background:${esc(s.hex || 'transparent')}${wide ? `;background:${esc(wide)}` : ''}${hdrSwatchStyleVar(src)}"></i>`;
+  }).join('')}</span>`;
   const label = (name: string, shown: string, n: number): string => `<span class="be-pal-group-label"><span class="be-pal-group-name" data-be-group-name="${esc(name)}">${esc(shown)}</span><span class="be-pal-group-n">${n}</span></span>`;
   const body = orderGroups([...groups], ([name]) => name, opts.groupOrder ?? []).map(([name, items]) => `<details class="be-pal-group" data-be-group="${esc(name)}" data-be-drop data-be-sortable${opts.groups.includes(name) ? ' data-be-own' : ''} open>
     <summary class="be-pal-group-head">${folder(items)}${label(name, name, items.length)}

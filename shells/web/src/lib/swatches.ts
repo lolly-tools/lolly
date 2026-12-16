@@ -20,9 +20,10 @@ import { escape } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
 import { icon } from './icons.ts';
 import { swatchInk, SWATCH_INK } from '../brand-vars.ts';
-import { describeColor } from '@lolly/engine';
+import { describeColor, swatchFace } from '@lolly/engine';
 import type { ColorDescription } from '@lolly/engine';
 import type { PaletteEntry } from '../palette.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, widePaintCss, widePaintStyleVar } from './hdr-swatch.ts';
 
 export const isTransparent = (hex: string): boolean => !hex || hex.toLowerCase() === 'transparent';
 
@@ -165,7 +166,8 @@ const paintable = (value: string): boolean =>
 
 export function swatchFacts(entry: PaletteEntry): SwatchFacts {
   if (isTransparent(entry.hex)) return { entry, subject: 'transparent', lead: 'transparent', hex: 'transparent', desc: null };
-  const css = entry.token?.css;
+  const p3 = entry.token ? swatchFace({ value: entry.hex, css: entry.token.css, faces: entry.token.faces }, 'display-p3') : undefined;
+  const css = p3 && p3 !== entry.hex ? p3 : entry.token?.css;
   const authored = css && css.toLowerCase() !== entry.hex.toLowerCase() && paintable(css) ? describeColor(css) : null;
   const desc = authored ?? describeColor(entry.hex);
   const subject = authored ? css! : entry.hex;
@@ -173,10 +175,15 @@ export function swatchFacts(entry: PaletteEntry): SwatchFacts {
 }
 
 /** Inline `background` twice: the hex for every display, then the authored value
- *  for a display that can show the authored colour. A display that cannot keeps
- *  the hex. Empty for Transparent, so the checkerboard under the swatch shows. */
+ *  for a display that can show the authored colour, plus `--sw-hdr` when the
+ *  colour carries super-white HDR luminance above SDR white. Empty for Transparent,
+ *  so the checkerboard under the swatch shows. */
 export const swatchFill = (f: SwatchFacts): string =>
-  f.desc ? `background:${escape(f.hex)};background:${escape(f.subject)}` : '';
+  f.desc ? `background:${escape(f.hex)};background:${escape(f.subject)}${hdrSwatchStyleVar(f.subject)}` : '';
+
+/** ` data-hdr-swatch` when `f` has super-white HDR headroom above SDR white, else `''`. */
+export const swatchHdrAttr = (f: SwatchFacts): string =>
+  f.desc ? hdrSwatchAttr(f.subject) : '';
 
 /** `opts.fav` (host views that wire a favourites overlay, e.g. the Catalog) renders a
  *  star toggle on the card; omit it (or call via `.map(swatch)`, whose index lands here
@@ -185,7 +192,9 @@ export function swatch(c: PaletteEntry, opts?: { fav?: boolean } | number): stri
   const fav = typeof opts === 'object' && opts ? opts.fav : undefined;
   const measured = isLockedInk(c);
   const trans = isTransparent(c.hex);
-  const chipStyle = trans ? '' : `style="background:${escape(c.hex)}"`;
+  const hdrSrc = trans ? null : (c.token ? swatchFace({ value: c.hex, css: c.token.css, faces: c.token.faces }, 'display-p3') : c.hex);
+  const wide = trans ? null : widePaintCss(hdrSrc, c.hex);
+  const chipStyle = trans ? '' : `${hdrSwatchAttr(hdrSrc)} style="background:${escape(c.hex)}${wide ? `;background:${escape(wide)}` : ''}${hdrSwatchStyleVar(hdrSrc)}"`;
   // Transparent has no ink at all - a generic RGB→CMYK note would be misleading, so mark
   // it N/A. Locked colours show their exact/spot values; everything else, the generic note.
   const cmykLabel = trans ? 'CMYK N/A' : inkText(c);
@@ -219,6 +228,8 @@ export interface SwatchTileEntry {
   label: string;
   /** '' or the literal string 'transparent' both render the checkerboard. */
   hex: string;
+  /** Optional authored CSS colour (such as an `oklch(170.15% 0 0)` HDR token). */
+  css?: string;
   /** Print-locked swatches (CMYK/spot) get `.is-pinned`; `size:'sm'` never sets it
    *  (the mirror doesn't recompute the label, so there's nothing to flag). */
   locked?: boolean;
@@ -272,10 +283,13 @@ export function swatchTile(entry: SwatchTileEntry, opts: SwatchTileOptions = {})
   const { size = 'md', idx, editable = true, roleGlyph = '' } = opts;
   const trans = !entry.hex || entry.hex === 'transparent';
   const sw = escape(trans ? 'transparent' : entry.hex);
+  const hdrSrc = trans ? null : (entry.css ?? entry.hex);
+  const hdrAttr = hdrSwatchAttr(hdrSrc);
+  const wideStyle = trans ? '' : `${widePaintStyleVar(hdrSrc, entry.hex)}${hdrSwatchStyleVar(hdrSrc)}`;
   if (size === 'sm') {
     const idxAttr = idx != null ? ` data-stu-tile="${escape(String(idx))}"` : '';
-    return `<button type="button" class="stu-chip"${idxAttr}
-      style="--sw:${sw}" aria-label="${escape(entry.label)}" title="${escape(entry.label)}"></button>`;
+    return `<button type="button" class="stu-chip"${idxAttr}${hdrAttr}
+      style="--sw:${sw}${wideStyle}" aria-label="${escape(entry.label)}" title="${escape(entry.label)}"></button>`;
   }
   const label = tileLabel(entry.label, entry.hex, !!entry.locked);
   const idxAttr = idx != null ? ` data-be-tile="${escape(String(idx))}"` : '';
@@ -284,8 +298,8 @@ export function swatchTile(entry: SwatchTileEntry, opts: SwatchTileOptions = {})
     ? `<span class="be-swatch-role${swatchTakesDarkInk(entry.hex) ? ' is-onlight' : ''}" aria-hidden="true">${escape(roleGlyph)}</span>`
     : '';
   return `
-    <button type="button" class="be-swatch${stateCls}"${idxAttr}
-      style="--sw:${sw}"
+    <button type="button" class="be-swatch${stateCls}"${idxAttr}${hdrAttr}
+      style="--sw:${sw}${wideStyle}"
       title="${escape(label)}" aria-label="${escape(label)}">
       <span class="be-swatch-chip" aria-hidden="true"></span>${mark}
     </button>`;

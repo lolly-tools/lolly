@@ -35,9 +35,9 @@ import { playSfx } from '../../lib/sfx.ts';
 import { followSplitPane } from '../../lib/split-inspector.ts';
 import { replaceRouteUrl } from '../../lib/url-state.ts';
 import { appPathname } from '../../lib/any-site.ts';
-import { cmykText, paletteInDisplayOrder, swatchFacts, swatchFill as fill } from '../../lib/swatches.ts';
+import { cmykText, paletteInDisplayOrder, swatchFacts, swatchFill as fill, swatchHdrAttr } from '../../lib/swatches.ts';
 import type { SwatchFacts } from '../../lib/swatches.ts';
-import { GAMUT_BLURB, GAMUT_TITLE, PLANE_TITLE, PLANE_WHY } from '../../lib/colour-words.ts';
+import { GAMUT_TITLE, gamutVerdict, PLANE_TITLE, PLANE_WHY } from '../../lib/colour-words.ts';
 import { swatchInk } from '../../brand-vars.ts';
 import { CHEVRON_LEFT, CHEVRON_RIGHT, DOWNLOAD_ICON, SHARE_ICON, STAR_ICON } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
@@ -139,13 +139,15 @@ export function plotHtml(f: SwatchFacts): string {
     const reached = desc.oklch.c <= desc.ceiling[g] + 1e-6;
     return `<li class="${reached ? '' : 'is-past'}"><span>${escapeText(GAMUT_TITLE[g])}</span><code>${desc.ceiling[g].toFixed(3)}</code></li>`;
   }).join('');
+  const verdict = gamutVerdict(desc);
+  const verdictTitle = verdict.nits ? `${t(verdict.title)} (~${verdict.nits.toLocaleString()} nits)` : t(verdict.title);
   return `
     ${segHtml('swatch-plane', PLANES.map(p => ({ id: p, label: PLANE_SHORT[p] })), chart.plane, t('Chart plane'), { attr: 'data-swatch-plane', extraClass: 'cat-swatch-seg' })}
     ${segHtml('swatch-limit', LIMITS.map(g => ({ id: g, label: GAMUT_TITLE[g] })), chart.limit, t('See it against'), { attr: 'data-swatch-limit', extraClass: 'cat-swatch-seg' })}
     <div class="cat-swatch-chart" data-swatch-chart></div>
     <p class="cat-swatch-why" data-swatch-why>${planeCaption()}</p>
     <dl class="cat-details-meta cat-swatch-meta">
-      ${row('displayableIn', t('Displayable in'), `<strong>${escapeText(t(GAMUT_TITLE[desc.gamut]))}</strong> <span class="cat-swatch-muted">${escapeText(t(GAMUT_BLURB[desc.gamut]))}</span>`)}
+      ${row('displayableIn', t('Displayable in'), `<strong>${escapeText(verdictTitle)}</strong> <span class="cat-swatch-muted">${escapeText(t(verdict.blurb))}</span>`)}
       ${row('chromaHeadroom', t('Chroma headroom'), `<code>${over ? '' : '+'}${headroom.toFixed(3)}</code> <span class="cat-swatch-muted">${escapeText(over
         ? tRaw('past the sRGB ceiling of {max} at this lightness and hue', { max: desc.ceiling.srgb.toFixed(3) })
         : t('of chroma still available within sRGB at this lightness and hue'))}</span>`)}
@@ -183,7 +185,7 @@ export function readabilityHtml(f: SwatchFacts): string {
     const ratio = contrastRatio(text, bg);
     const level = wcagLevel(ratio);
     return `<div class="cat-swatch-read">
-      <div class="cat-swatch-read-sample" style="${fill(f)};color:${text}" aria-hidden="true">Aa</div>
+      <div class="cat-swatch-read-sample"${swatchHdrAttr(f)} style="${fill(f)};color:${text}" aria-hidden="true">Aa</div>
       <div class="cat-swatch-read-text">
         <span class="cat-swatch-read-label">${escapeText(label)}</span>
         <span><strong>${apca ? `Lc ${Math.round(apca.abs)}` : '-'}</strong> ${apca ? escapeText(t(apca.label)) : ''}</span>
@@ -210,7 +212,7 @@ export function sheetHtml(cat: CatCtx, f: SwatchFacts, nav: { prev: boolean; nex
     <div class="cat-details-preview cat-swatch-preview">
       ${nav.prev ? `<button type="button" class="cat-details-nav cat-details-prev" data-swatch-nav="prev" aria-label="${escapeText(t('Previous swatch'))}">${CHEVRON_LEFT}</button>` : ''}
       ${nav.next ? `<button type="button" class="cat-details-nav cat-details-next" data-swatch-nav="next" aria-label="${escapeText(t('Next swatch'))}">${CHEVRON_RIGHT}</button>` : ''}
-      <div class="cat-swatch-stage${desc ? '' : ' is-transparent'}" style="${fill(f)};color:${escapeText(ink)}">
+      <div class="cat-swatch-stage${desc ? '' : ' is-transparent'}"${swatchHdrAttr(f)} style="${fill(f)};color:${escapeText(ink)}">
         <div class="cat-swatch-stage-text">
           ${flag ? `<span class="plat-chip-flag is-static">${flag}</span>` : ''}
           <span class="cat-swatch-stage-name">${escapeText(entry.label)}</span>

@@ -146,7 +146,7 @@ export async function switchDesignSystem(host: SwitchHost, id: string, opts: Swi
   try {
     // A colourway's own colours (plans/319) are a lead's roles, never picker swatches.
     const swatches = (await host.tokens?.colors?.()) ?? [];
-    const options = await colourFieldOptions(host, swatches, { plain: withoutLeadColours });
+    const options = await colourFieldOptions(host, swatches, { wide: true, plain: withoutLeadColours });
     if (options.length) setSwatches(options);
   } catch { /* the built-in palette stands */ }
 

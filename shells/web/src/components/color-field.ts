@@ -48,6 +48,7 @@ import '../styles/parts/color-field.css';
 import { deltaEOk, parseColor, formatColor, convertColor, colorToHexString, BEYOND_TIER } from '@lolly/engine';
 import type { CssColor } from '@lolly/engine';
 import { PALETTE } from '../palette.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, syncHdrSwatchEl } from '../lib/hdr-swatch.ts';
 import { swatchInk, swatchGround, SWATCH_INK } from '../brand-vars.ts';
 import { escape } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
@@ -1301,10 +1302,10 @@ function roleSwatchHtml(eid: string, s: ColorSwatchOption): string {
   const on = s.role?.on;
   const onPaint = on ? safeCssColor(on.wide ?? on.value) : '';
   const onButton = on && onPaint ? `<button type="button" class="color-role-on" data-swatch-for="${eid}" data-swatch-value="${escape(on.wide ?? on.value)}" data-swatch-ref="${escape(on.ref)}"
-      data-tip="${escape(on.label)}" aria-label="${escape(on.label)}"><span class="color-role-on-chip" style="background:${escape(onPaint)};color:${escape(paint)}" aria-hidden="true">Aa</span></button>` : '';
+      data-tip="${escape(on.label)}" aria-label="${escape(on.label)}"><span class="color-role-on-chip"${hdrSwatchAttr(onPaint)} style="background:${escape(onPaint)}${hdrSwatchStyleVar(onPaint)};color:${escape(paint)}" aria-hidden="true">Aa</span></button>` : '';
   return `<div class="color-role-row">
     <button type="button" class="color-role-swatch" data-swatch-for="${eid}" data-swatch-value="${escape(s.wide ?? s.value)}"${s.ref ? ` data-swatch-ref="${escape(s.ref)}"` : ''} aria-label="${escape(word)}"${s.role?.description ? ` aria-description="${escape(s.role.description)}"` : ''}>
-      <span class="color-role-chip" style="background:${escape(paint)}" aria-hidden="true"></span>
+      <span class="color-role-chip"${hdrSwatchAttr(paint)} style="background:${escape(paint)}${hdrSwatchStyleVar(paint)}" aria-hidden="true"></span>
       <span class="color-role-text"><span class="color-role-word" dir="auto">${escape(word)}</span>${note}</span>
     </button>${onButton}
   </div>`;
@@ -1345,9 +1346,9 @@ function plainSwatchHtml(eid: string, s: ColorSwatchOption): string {
   // safeCssColor: this is a CSS context, so attribute-escaping alone isn't
   // enough - an unvalidated token value could smuggle extra declarations.
   const val = safeCssColor(s.wide ?? s.value);
-  const tip = isTrans ? `--swatch-c:${NEUTRAL_CHIP}` : `--swatch-c:${escape(val || NEUTRAL_CHIP)};background:${escape(val)}`;
+  const tip = isTrans ? `--swatch-c:${NEUTRAL_CHIP}` : `--swatch-c:${escape(val || NEUTRAL_CHIP)};background:${escape(val)}${hdrSwatchStyleVar(val)}`;
   return `<button type="button"
-    class="color-swatch${isTrans ? ' color-swatch--transparent' : ''}"
+    class="color-swatch${isTrans ? ' color-swatch--transparent' : ''}"${isTrans ? '' : hdrSwatchAttr(val)}
     data-swatch-for="${eid}" data-swatch-value="${escape(s.wide ?? s.value)}"${refAttr}
     data-name="${escape(name)}" style="${tip}"
     aria-label="${escape(aria)}"></button>`;
@@ -1410,6 +1411,7 @@ function paintSwatchTip(tip: HTMLElement, swatch: HTMLElement): void {
   tip.style.setProperty('--swatch-ink', ink);
   // The other ink, for the halo High contrast draws round the letters.
   tip.style.setProperty('--swatch-halo', ink === SWATCH_INK.light ? SWATCH_INK.dark : SWATCH_INK.light);
+  syncHdrSwatchEl(tip, fill);
 }
 
 function showSwatchTip(swatch: HTMLElement): void {
@@ -1759,6 +1761,7 @@ export function wireColorField(scope: HTMLElement, { onChange = () => {}, onInte
       preview.classList.remove('color-trigger-preview--auto', 'color-trigger-preview--unknown');
       preview.classList.toggle('color-swatch--transparent', isTrans);
       preview.style.background = isTrans ? '' : (value || '#000000');
+      syncHdrSwatchEl(preview, isTrans ? null : value);
     }
     // A swatch picked with a link keeps that link's word; any other edit asks for the colour's name.
     const name = colourRoleWord(STATE.get(field)?.ref) || swatchName(value);
