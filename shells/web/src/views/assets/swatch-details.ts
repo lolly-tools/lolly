@@ -37,7 +37,7 @@ import { replaceRouteUrl } from '../../lib/url-state.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { cmykText, paletteInDisplayOrder, swatchFacts, swatchFill as fill, swatchHdrAttr } from '../../lib/swatches.ts';
 import type { SwatchFacts } from '../../lib/swatches.ts';
-import { GAMUT_TITLE, gamutVerdict, PLANE_TITLE, PLANE_WHY } from '../../lib/colour-words.ts';
+import { GAMUT_BLURB, GAMUT_TITLE, gamutVerdict, PLANE_TITLE, PLANE_WHY } from '../../lib/colour-words.ts';
 import { swatchInk } from '../../brand-vars.ts';
 import { CHEVRON_LEFT, CHEVRON_RIGHT, DOWNLOAD_ICON, SHARE_ICON, STAR_ICON } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
@@ -140,14 +140,19 @@ export function plotHtml(f: SwatchFacts): string {
     return `<li class="${reached ? '' : 'is-past'}"><span>${escapeText(GAMUT_TITLE[g])}</span><code>${desc.ceiling[g].toFixed(3)}</code></li>`;
   }).join('');
   const verdict = gamutVerdict(desc);
-  const verdictTitle = verdict.nits ? `${t(verdict.title)} (~${verdict.nits.toLocaleString()} nits)` : t(verdict.title);
+  const verdictTitle = verdict.nits != null
+    ? `${t('HDR display')} (~${verdict.nits.toLocaleString()} nits)`
+    : t(GAMUT_TITLE[desc.gamut]);
+  const verdictBlurb = verdict.nits != null
+    ? t('Brighter than standard white. Glows above paper white on HDR screens; ordinary screens and print fall back to sRGB.')
+    : t(GAMUT_BLURB[desc.gamut]);
   return `
     ${segHtml('swatch-plane', PLANES.map(p => ({ id: p, label: PLANE_SHORT[p] })), chart.plane, t('Chart plane'), { attr: 'data-swatch-plane', extraClass: 'cat-swatch-seg' })}
     ${segHtml('swatch-limit', LIMITS.map(g => ({ id: g, label: GAMUT_TITLE[g] })), chart.limit, t('See it against'), { attr: 'data-swatch-limit', extraClass: 'cat-swatch-seg' })}
     <div class="cat-swatch-chart" data-swatch-chart></div>
     <p class="cat-swatch-why" data-swatch-why>${planeCaption()}</p>
     <dl class="cat-details-meta cat-swatch-meta">
-      ${row('displayableIn', t('Displayable in'), `<strong>${escapeText(verdictTitle)}</strong> <span class="cat-swatch-muted">${escapeText(t(verdict.blurb))}</span>`)}
+      ${row('displayableIn', t('Displayable in'), `<strong>${escapeText(verdictTitle)}</strong> <span class="cat-swatch-muted">${escapeText(verdictBlurb)}</span>`)}
       ${row('chromaHeadroom', t('Chroma headroom'), `<code>${over ? '' : '+'}${headroom.toFixed(3)}</code> <span class="cat-swatch-muted">${escapeText(over
         ? tRaw('past the sRGB ceiling of {max} at this lightness and hue', { max: desc.ceiling.srgb.toFixed(3) })
         : t('of chroma still available within sRGB at this lightness and hue'))}</span>`)}

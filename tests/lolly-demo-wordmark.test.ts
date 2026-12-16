@@ -11,7 +11,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createTokenSet } from '../engine/src/tokens.ts';
+import { colorToHex, createTokenSet } from '../engine/src/tokens.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const PACK = resolve(ROOT, 'brands/lolly-demo/catalog/assets');
@@ -36,7 +36,7 @@ test('the two wordmarks are one drawing, each filled with its Opal colour', () =
     const svg = svgOf(id);
     const fill = svg.match(/<path fill="(#[0-9a-f]{6})" d="([^"]+)"/);
     assert.ok(fill, `${id} is one filled path`);
-    assert.equal(fill[1], BRAND[colour]?.$value.toLowerCase(), `${id} is ${colour}`);
+    assert.equal(fill[1], colorToHex(BRAND[colour]?.$value)?.toLowerCase(), `${id} is ${colour}`);
     drawings.add(`${svg.match(/viewBox="([^"]+)"/)?.[1]} ${fill[2]}`);
   }
   assert.equal(drawings.size, 1, 'every colour draws the same wordmark');

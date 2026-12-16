@@ -36,6 +36,10 @@ const K_ONLY_BUILDS: Readonly<Record<string, readonly number[]>> = {
 };
 /** The swatches whose spot ink was removed: Void prints as process black. */
 const NO_SPOT = new Set(['color.brand.void']);
+/** Daylight carries its ~1,000-nit HDR OKLCH value (2026-12-16), clamping to #ffffff in sRGB. */
+const HDR_VALUES: Readonly<Record<string, string>> = {
+  'color.brand.daylight': 'oklch(170.15% 0 0)',
+};
 
 const LOOKS = ['light', 'dark'] as const;
 type Look = (typeof LOOKS)[number];
@@ -115,7 +119,7 @@ test('the canonical colourway resolves every token exactly as the single-lead pa
           assert.deepEqual([now.type, now.value, now.description ?? null, withoutPrint(now.extensions, keys)], [e.type, e.value, e.description ?? null, withoutPrint(e.extensions, keys)], at);
           continue;
         }
-        assert.deepEqual([now.type, now.value, now.description ?? null, now.extensions ?? null], [e.type, e.value, e.description ?? null, e.extensions ?? null], `${e.path} under ${JSON.stringify(selection)}`);
+        assert.deepEqual([now.type, now.value, now.description ?? null, now.extensions ?? null], [e.type, HDR_VALUES[e.path] ?? e.value, e.description ?? null, e.extensions ?? null], `${e.path} under ${JSON.stringify(selection)}`);
       }
     }
   }
