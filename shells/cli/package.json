@@ -1,6 +1,6 @@
 {
   "name": "@lolly/cli",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "license": "MPL-2.0",
   "type": "module",
   "private": true,
@@ -14,11 +14,11 @@
     "@lolly-tools/node-shell": "workspace:*",
     "@lolly/engine": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "jsdom": "26.1.0",
     "pdf-lib": "^1.17.1",
     "playwright-core": "^1.49.0",
-    "zxing-wasm": "3.1.8",
+    "zxing-wasm": "3.1.9",
     "@lolly-tools/core": "workspace:*"
   }
 }
