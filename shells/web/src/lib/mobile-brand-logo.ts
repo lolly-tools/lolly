@@ -16,7 +16,17 @@ import { t } from '../i18n.ts';
 import { logoRefsForTheme } from '../theme.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { activeDesignSystemRecord } from './design-system/active.ts';
-import { nextSurfaceLook, sampleBackdropLuminance, type SurfaceLook } from './logo-backdrop.ts';
+import {
+  extractImageChromaticColors,
+  nextMonoLogoChoice,
+  nextSurfaceLook,
+  parseCssColor,
+  rgbToOklab,
+  sampleBackdropLuminance,
+  sampleBackdropProfile,
+  type Rgb,
+  type SurfaceLook,
+} from './logo-backdrop.ts';
 
 /** Default drawn height, in CSS px (within the 28-34px bar range). */
 export const MOBILE_LOGO_DEFAULT_PX = 30;
@@ -32,6 +42,13 @@ const DESIGN_SYSTEM_CHANGED_EVENT = 'lolly:design-system-changed';
 /** The horizontal logo token refs to try for one app look, in priority order. */
 export function mobileLogoRefs(look: string): string[] {
   return logoRefsForTheme(look, 'horizontal');
+}
+
+/** Approved monochrome horizontal logo token refs for a light or dark backdrop. */
+export function mobileLogoMonoRefs(polarity: SurfaceLook): string[] {
+  return polarity === 'light'
+    ? ['{asset.logo.horizontal-mono}']
+    : ['{asset.logo.horizontal-mono-reverse}'];
 }
 
 /** The token theme to resolve a look's logo in: brand reads the light set unless
@@ -121,11 +138,71 @@ export async function mobileLogoUrl(
   return null;
 }
 
+/** Asset URL of the active brand's monochrome horizontal logo for one surface polarity, or null when absent. */
+export async function mobileLogoMonoUrl(
+  host: MobileBrandLogoHost,
+  polarity: SurfaceLook,
+  themeNames: readonly string[],
+): Promise<string | null> {
+  if (!host.tokens) return null;
+  const theme = mobileLogoTokenTheme(polarity, themeNames);
+  for (const ref of mobileLogoMonoRefs(polarity)) {
+    const id = await host.tokens.resolve(ref, { theme }).catch(() => undefined);
+    if (typeof id !== 'string' || !id || id.startsWith('{')) continue;
+    const asset = await host.assets.get(id).catch(() => null);
+    if (typeof asset?.url === 'string' && asset.url) return asset.url;
+  }
+  return null;
+}
+
+interface MonoSupport {
+  allowsMono: boolean;
+  fallbackMarkColors: readonly Rgb[];
+}
+
+async function readMobileLogoMonoSupport(
+  host: MobileBrandLogoHost,
+  themeNames: readonly string[],
+): Promise<MonoSupport> {
+  if (!host.tokens) return { allowsMono: false, fallbackMarkColors: [] };
+  const snapshot = await host.tokens.snapshot?.().catch(() => null);
+  if (snapshot?.document) {
+    const { readMarkRules } = await import('../../../../engine/src/mark-rules.ts');
+    const mark = readMarkRules(snapshot.document)?.marks?.default;
+    const treatments = mark?.forms?.horizontal?.treatments ?? mark?.treatments;
+    if (Array.isArray(treatments) && !treatments.includes('mono')) {
+      return { allowsMono: false, fallbackMarkColors: [] };
+    }
+  }
+  const theme = mobileLogoTokenTheme('light', themeNames);
+  const resolved = await Promise.all(
+    ['{color.semantic.primary}', '{color.semantic.secondary}', '{color.semantic.accent}'].map((ref) =>
+      host.tokens!.resolve(ref, { theme }).catch(() => undefined),
+    ),
+  );
+  const colors: Rgb[] = [];
+  const seen = new Set<string>();
+  for (const val of resolved) {
+    if (typeof val !== 'string' || !val || val.startsWith('{')) continue;
+    const parsed = parseCssColor(val);
+    if (!parsed || parsed.a < 0.35) continue;
+    if (rgbToOklab(parsed.r, parsed.g, parsed.b).C < 0.04) continue;
+    const key = `${parsed.r},${parsed.g},${parsed.b}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    colors.push({ r: parsed.r, g: parsed.g, b: parsed.b });
+  }
+  return { allowsMono: true, fallbackMarkColors: colors };
+}
+
 interface PaintedMarks {
   baseLook: string;
   basePolarity: SurfaceLook;
   baseUrl: string | null;
   contrastUrl: string | null;
+  monoLightUrl: string | null;
+  monoDarkUrl: string | null;
+  fallbackMarkColors: readonly Rgb[];
   facts: MobileLogoFacts;
 }
 
@@ -162,6 +239,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
   let activeMarks: PaintedMarks | null = null;
   let surfacePolarity: SurfaceLook = baseSurfacePolarity(lookNow(doc));
+  let monoPolarity: SurfaceLook | null = null;
   let hadAdaptiveTabs = false;
 
   const cancelScheduledSample = (): void => {
@@ -175,14 +253,44 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     slot?.remove();
     slot = null;
     activeMarks = null;
+    monoPolarity = null;
     topbarEl.classList.remove('has-brand-logo');
   };
 
   const applyBackdropState = (): void => {
     if (!slot || !activeMarks) return;
-    const { baseLook, basePolarity, baseUrl, contrastUrl } = activeMarks;
+    const { baseLook, basePolarity, baseUrl, contrastUrl, monoLightUrl, monoDarkUrl, facts: markFacts } = activeMarks;
     const swapped = surfacePolarity !== basePolarity;
     slot.dataset.backdropLook = swapped ? surfacePolarity : baseLook;
+
+    const chosenMonoUrl = monoPolarity === 'light'
+      ? monoLightUrl
+      : monoPolarity === 'dark'
+        ? monoDarkUrl
+        : null;
+    let monoImg = slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--mono');
+    if (chosenMonoUrl) {
+      if (!monoImg) {
+        monoImg = doc.createElement('img');
+        monoImg.className = 'mobile-brand-logo-img mobile-brand-logo-img--mono';
+        monoImg.decoding = 'async';
+        monoImg.alt = '';
+        monoImg.setAttribute('aria-hidden', 'true');
+        slot.append(monoImg);
+      }
+      monoImg.height = markFacts.height;
+      if (monoImg.getAttribute('src') !== chosenMonoUrl) monoImg.src = chosenMonoUrl;
+      slot.classList.add('is-mono-fallback');
+      slot.classList.remove('is-contrast-swapped', 'is-smart-inverted');
+      slot.dataset.logoTreatment = 'mono';
+      slot.dataset.monoPolarity = monoPolarity!;
+      return;
+    }
+
+    slot.classList.remove('is-mono-fallback');
+    delete slot.dataset.logoTreatment;
+    delete slot.dataset.monoPolarity;
+
     const hasDistinctContrast = Boolean(baseUrl && contrastUrl && contrastUrl !== baseUrl);
     if (hasDistinctContrast) {
       slot.classList.toggle('is-contrast-swapped', swapped);
@@ -245,11 +353,30 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     if (!slot || !activeMarks) return;
     const target = slot.querySelector<HTMLElement>('.mobile-brand-logo-img--base') ?? slot;
     const rect = target.getBoundingClientRect();
-    const lum = sampleBackdropLuminance(doc, rect, topbarEl, activeMarks.basePolarity);
-    if (lum === null) return;
-    const next = nextSurfaceLook(surfacePolarity, lum);
-    if (next !== surfacePolarity) {
-      surfacePolarity = next;
+    const profile = sampleBackdropProfile(doc, rect, topbarEl, activeMarks.basePolarity);
+    if (!profile) return;
+    const nextPolarity = nextSurfaceLook(surfacePolarity, profile.luminance);
+    let nextMono: SurfaceLook | null = null;
+    if (activeMarks.monoLightUrl || activeMarks.monoDarkUrl) {
+      const swapped = nextPolarity !== activeMarks.basePolarity;
+      const activeColorImg = swapped
+        ? (slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--contrast')
+          ?? slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--base'))
+        : slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--base');
+      const imgColors = activeColorImg ? extractImageChromaticColors(activeColorImg) : null;
+      const markColors = imgColors !== null ? imgColors : activeMarks.fallbackMarkColors;
+      nextMono = nextMonoLogoChoice({
+        currentMono: monoPolarity,
+        samples: profile.samples,
+        luminance: profile.luminance,
+        markColors,
+        hasLightMono: Boolean(activeMarks.monoLightUrl),
+        hasDarkMono: Boolean(activeMarks.monoDarkUrl),
+      });
+    }
+    if (nextPolarity !== surfacePolarity || nextMono !== monoPolarity) {
+      surfacePolarity = nextPolarity;
+      monoPolarity = nextMono;
       applyBackdropState();
     }
   };
@@ -310,6 +437,11 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       contrastImg.remove();
     }
 
+    if (!marks.monoLightUrl && !marks.monoDarkUrl) {
+      slot.querySelector('.mobile-brand-logo-img--mono')?.remove();
+      monoPolarity = null;
+    }
+
     topbarEl.classList.add('has-brand-logo');
     applyBackdropState();
     sampleBackdropNow();
@@ -340,7 +472,13 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   const onMediaLoad = (event: Event): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
-    if (slot && isDomNode(event.target) && slot.contains(event.target)) return;
+    if (slot && isDomNode(event.target) && slot.contains(event.target)) {
+      const isMonoImg = isElementNode(event.target) && event.target.classList.contains('mobile-brand-logo-img--mono');
+      if (!isMonoImg && activeMarks && (activeMarks.monoLightUrl || activeMarks.monoDarkUrl)) {
+        scheduleSample();
+      }
+      return;
+    }
     scheduleSample();
   };
 
@@ -365,6 +503,9 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     removeSlot();
   };
 
+  let monoUrls = new Map<SurfaceLook, Promise<string | null>>();
+  let monoSupportPending: Promise<MonoSupport> | null = null;
+
   const urlFor = (look: string, current: MobileLogoFacts): Promise<string | null> => {
     let pending = urls.get(look);
     if (!pending) {
@@ -372,6 +513,23 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       urls.set(look, pending);
     }
     return pending;
+  };
+
+  const monoUrlFor = (polarity: SurfaceLook, current: MobileLogoFacts): Promise<string | null> => {
+    let pending = monoUrls.get(polarity);
+    if (!pending) {
+      pending = mobileLogoMonoUrl(host, polarity, current.themeNames).catch(() => null);
+      monoUrls.set(polarity, pending);
+    }
+    return pending;
+  };
+
+  const monoSupportFor = (current: MobileLogoFacts): Promise<MonoSupport> => {
+    if (!monoSupportPending) {
+      monoSupportPending = readMobileLogoMonoSupport(host, current.themeNames)
+        .catch(() => ({ allowsMono: false, fallbackMarkColors: [] }));
+    }
+    return monoSupportPending;
   };
 
   const paint = async (): Promise<void> => {
@@ -386,19 +544,43 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     const baseLook = lookNow(doc);
     const basePolarity = baseSurfacePolarity(baseLook);
     const oppositePolarity: SurfaceLook = basePolarity === 'light' ? 'dark' : 'light';
-    if (activeMarks?.baseLook !== baseLook) surfacePolarity = basePolarity;
+    if (activeMarks?.baseLook !== baseLook) {
+      surfacePolarity = basePolarity;
+      monoPolarity = null;
+    }
 
-    const [foundBase, foundContrast] = await Promise.all([
+    const [foundBase, foundContrast, rawMonoLight, rawMonoDark] = await Promise.all([
       urlFor(baseLook, current),
       urlFor(oppositePolarity, current),
+      monoUrlFor('light', current),
+      monoUrlFor('dark', current),
     ]);
     if (disposed || !topbarEl.isConnected || mine !== generation) return;
     if (foundBase || foundContrast) {
+      const lightColorUrl = basePolarity === 'light' ? foundBase : foundContrast;
+      const darkColorUrl = basePolarity === 'dark' ? foundBase : foundContrast;
+      const distinctMonoLight = rawMonoLight && rawMonoLight !== lightColorUrl ? rawMonoLight : null;
+      const distinctMonoDark = rawMonoDark && rawMonoDark !== darkColorUrl ? rawMonoDark : null;
+      let monoLightUrl: string | null = null;
+      let monoDarkUrl: string | null = null;
+      let fallbackMarkColors: readonly Rgb[] = [];
+      if (distinctMonoLight || distinctMonoDark) {
+        const support = await monoSupportFor(current);
+        if (disposed || !topbarEl.isConnected || mine !== generation) return;
+        if (support.allowsMono) {
+          monoLightUrl = distinctMonoLight;
+          monoDarkUrl = distinctMonoDark;
+          fallbackMarkColors = support.fallbackMarkColors;
+        }
+      }
       const marks: PaintedMarks = {
         baseLook,
         basePolarity,
         baseUrl: foundBase,
         contrastUrl: foundContrast,
+        monoLightUrl,
+        monoDarkUrl,
+        fallbackMarkColors,
         facts: current,
       };
       lastShown = marks;
@@ -426,7 +608,10 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     lastShown = null;
     facts = null;
     urls = new Map();
+    monoUrls = new Map();
+    monoSupportPending = null;
     surfacePolarity = baseSurfacePolarity(lookNow(doc));
+    monoPolarity = null;
     void paint();
   };
 

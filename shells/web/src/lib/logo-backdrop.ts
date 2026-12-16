@@ -22,6 +22,19 @@ export interface Rgb {
   readonly b: number;
 }
 
+export interface OklabChroma {
+  readonly L: number;
+  readonly a: number;
+  readonly b: number;
+  readonly C: number;
+  readonly hDeg: number;
+}
+
+export interface BackdropSampleProfile {
+  readonly luminance: number;
+  readonly samples: readonly Rgb[];
+}
+
 /** Switch from light-surface mark (dark ink) to dark-surface mark below this luminance. */
 export const HYSTERESIS_DARK_BELOW = 0.42;
 /** Switch from dark-surface mark (light ink) to light-surface mark above this luminance. */
@@ -38,6 +51,7 @@ const DARK_PAGE_FALLBACK: Rgb = { r: 16, g: 18, b: 24 };
 
 const colorCache = new Map<string, Rgba | null>();
 const imgThumbCache = new WeakMap<HTMLImageElement, { src: string; data: Uint8ClampedArray } | 'tainted'>();
+const imgChromaticCache = new WeakMap<HTMLImageElement, { src: string; colors: readonly Rgb[] }>();
 const thumbCanvasCache = new WeakMap<Document, HTMLCanvasElement | null>();
 const pixelCanvasCache = new WeakMap<Document, HTMLCanvasElement | null>();
 
@@ -57,6 +71,97 @@ export function relativeLuminance(r: number, g: number, b: number): number {
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** WCAG 2.x contrast ratio in [1, 21] between two relative luminance values. */
+export function wcagContrastRatio(lumA: number, lumB: number): number {
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Convert 0-255 sRGB channels into perceptual OKLab + polar chroma/hue. */
+export function rgbToOklab(r: number, g: number, b: number): OklabChroma {
+  const lin = (c255: number): number => {
+    const s = clampUnit(c255 / 255);
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const rLin = lin(r);
+  const gLin = lin(g);
+  const bLin = lin(b);
+  const l = Math.cbrt(0.4122214708 * rLin + 0.5363325363 * gLin + 0.0514459929 * bLin);
+  const m = Math.cbrt(0.2119034982 * rLin + 0.6806995451 * gLin + 0.1073969566 * bLin);
+  const s = Math.cbrt(0.0883024619 * rLin + 0.2817188376 * gLin + 0.6299787005 * bLin);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bLab = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(a, bLab);
+  const hDeg = ((Math.atan2(bLab, a) * 180) / Math.PI + 360) % 360;
+  return { L, a, b: bLab, C, hDeg };
+}
+
+function circularHueDelta(aDeg: number, bDeg: number): number {
+  const raw = Math.abs(aDeg - bDeg) % 360;
+  return raw > 180 ? 360 - raw : raw;
+}
+
+/**
+ * True when a chromatic logo color and a chromatic backdrop share nearly the
+ * same perceptual hue and lightness (and therefore lose figure-ground contrast).
+ */
+export function colorsClashInHueAndLightness(mark: Rgb, backdrop: Rgb, relaxed = false): boolean {
+  const m = rgbToOklab(mark.r, mark.g, mark.b);
+  const bg = rgbToOklab(backdrop.r, backdrop.g, backdrop.b);
+  const minChroma = relaxed ? 0.032 : 0.04;
+  if (m.C < minChroma || bg.C < minChroma) return false;
+  if (circularHueDelta(m.hDeg, bg.hDeg) > (relaxed ? 40 : 32)) return false;
+  if (Math.abs(m.L - bg.L) > (relaxed ? 0.19 : 0.15)) return false;
+  const contrast = wcagContrastRatio(
+    relativeLuminance(mark.r, mark.g, mark.b),
+    relativeLuminance(backdrop.r, backdrop.g, backdrop.b),
+  );
+  return contrast < (relaxed ? 2.15 : 1.85);
+}
+
+export interface MonoLogoChoiceOptions {
+  readonly currentMono: SurfaceLook | null;
+  readonly samples: readonly Rgb[];
+  readonly luminance: number;
+  readonly markColors: readonly Rgb[];
+  readonly hasLightMono: boolean;
+  readonly hasDarkMono: boolean;
+}
+
+/**
+ * Choose `'light'` (dark-ink mono mark), `'dark'` (light-ink mono mark), or
+ * `null` (keep full-colour mark) based on chromatic hue/lightness clash beneath
+ * the logo and the WCAG legibility of the approved mono variants.
+ */
+export function nextMonoLogoChoice(opts: MonoLogoChoiceOptions): SurfaceLook | null {
+  const { currentMono, samples, luminance, markColors, hasLightMono, hasDarkMono } = opts;
+  if ((!hasLightMono && !hasDarkMono) || samples.length === 0 || markColors.length === 0) {
+    return null;
+  }
+  const relaxed = currentMono !== null;
+  let clashingPoints = 0;
+  for (const sample of samples) {
+    if (markColors.some((mc) => colorsClashInHueAndLightness(mc, sample, relaxed))) {
+      clashingPoints += 1;
+    }
+  }
+  const minPoints = relaxed ? 1 : Math.min(2, samples.length);
+  if (clashingPoints < minPoints) return null;
+
+  const lightMonoContrast = wcagContrastRatio(luminance, 0);
+  const darkMonoContrast = wcagContrastRatio(luminance, 1);
+
+  if (hasLightMono && hasDarkMono) {
+    if (currentMono === 'dark') return luminance > 0.2 ? 'light' : 'dark';
+    if (currentMono === 'light') return luminance < 0.16 ? 'dark' : 'light';
+    return lightMonoContrast >= darkMonoContrast ? 'light' : 'dark';
+  }
+  if (hasLightMono) return lightMonoContrast >= 3 ? 'light' : null;
+  return darkMonoContrast >= 3 ? 'dark' : null;
 }
 
 /** Advance the surface polarity with [0.42, 0.58] hysteresis to prevent mid-tone flicker. */
@@ -456,6 +561,75 @@ export function sampleImageElementAtPoint(
   };
 }
 
+/**
+ * Extract prominent chromatic colors from a decoded logo `<img>` via a cached
+ * 16x16 offscreen thumbnail. Returns `null` when decoding or 2D canvas readback
+ * is unavailable so callers can fall back to design-system brand color tokens.
+ */
+export function extractImageChromaticColors(img: HTMLImageElement): readonly Rgb[] | null {
+  if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return null;
+  const srcKey = img.currentSrc || img.src || '';
+  const hit = imgChromaticCache.get(img);
+  if (hit && hit.src === srcKey) return hit.colors;
+
+  let cached = imgThumbCache.get(img);
+  if (!cached || (cached !== 'tainted' && cached.src !== srcKey)) {
+    const canvas = getThumbCanvas(img.ownerDocument);
+    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    try {
+      ctx.clearRect(0, 0, THUMB_SIZE, THUMB_SIZE);
+      ctx.drawImage(img, 0, 0, THUMB_SIZE, THUMB_SIZE);
+      const data = new Uint8ClampedArray(ctx.getImageData(0, 0, THUMB_SIZE, THUMB_SIZE).data);
+      cached = { src: srcKey, data };
+    } catch {
+      cached = 'tainted';
+    }
+    imgThumbCache.set(img, cached);
+  }
+  if (cached === 'tainted') return null;
+
+  const buckets = new Map<number, { count: number; rSum: number; gSum: number; bSum: number }>();
+  let visiblePixels = 0;
+  for (let i = 0; i < cached.data.length; i += 4) {
+    const a = (cached.data[i + 3] ?? 0) / 255;
+    if (a < 0.35) continue;
+    visiblePixels += 1;
+    const r = cached.data[i] ?? 0;
+    const g = cached.data[i + 1] ?? 0;
+    const b = cached.data[i + 2] ?? 0;
+    const lab = rgbToOklab(r, g, b);
+    if (lab.C < 0.04) continue;
+    // Bucket into 12 hue sectors x 4 lightness bands.
+    const hueBin = Math.floor(lab.hDeg / 30) % 12;
+    const lightBin = Math.min(3, Math.max(0, Math.floor(lab.L * 4)));
+    const key = hueBin * 4 + lightBin;
+    const prev = buckets.get(key);
+    if (prev) {
+      prev.count += 1;
+      prev.rSum += r;
+      prev.gSum += g;
+      prev.bSum += b;
+    } else {
+      buckets.set(key, { count: 1, rSum: r, gSum: g, bSum: b });
+    }
+  }
+
+  const minCount = Math.max(1, Math.floor(visiblePixels * 0.03));
+  const colors: Rgb[] = [...buckets.values()]
+    .filter((b) => b.count >= minCount)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3)
+    .map((b) => ({
+      r: clampByte(b.rSum / b.count),
+      g: clampByte(b.gSum / b.count),
+      b: clampByte(b.bSum / b.count),
+    }));
+
+  imgChromaticCache.set(img, { src: srcKey, colors });
+  return colors;
+}
+
 function sampleCanvasElementAtPoint(
   canvasEl: HTMLCanvasElement,
   x: number,
@@ -559,17 +733,17 @@ function sampleNestedPointerNoneMedia(
 }
 
 /**
- * Sample five horizontal points across `rect`, skipping `excludeRoot` (the topbar)
- * and hidden chrome overlays, and return the mean relative luminance in [0, 1],
- * or null when sampling is unavailable (zero rect or missing `elementsFromPoint`).
+ * Sample horizontal points across `rect`, skipping `excludeRoot` (the topbar)
+ * and hidden chrome overlays, and return both the mean relative luminance and
+ * the composited RGB samples underneath, or null when sampling is unavailable.
  */
-export function sampleBackdropLuminance(
+export function sampleBackdropProfile(
   doc: Document,
   rect: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
   excludeRoot: Element | null,
   baseLook: SurfaceLook = 'light',
   fractions: readonly number[] = SAMPLE_X_FRACTIONS,
-): number | null {
+): BackdropSampleProfile | null {
   if (rect.width <= 0 || rect.height <= 0) return null;
   if (typeof doc.elementsFromPoint !== 'function') return null;
   const win = doc.defaultView;
@@ -580,7 +754,7 @@ export function sampleBackdropLuminance(
   if (win.innerHeight > 0 && (y < 0 || y > win.innerHeight)) return null;
 
   let lumSum = 0;
-  let count = 0;
+  const samples: Rgb[] = [];
 
   for (const frac of fractions) {
     const x = rect.left + rect.width * frac;
@@ -635,9 +809,24 @@ export function sampleBackdropLuminance(
     }
 
     const rgb = compositeLayers(layers, baseRgb);
+    samples.push(rgb);
     lumSum += relativeLuminance(rgb.r, rgb.g, rgb.b);
-    count += 1;
   }
 
-  return count > 0 ? lumSum / count : null;
+  return samples.length > 0 ? { luminance: lumSum / samples.length, samples } : null;
+}
+
+/**
+ * Sample five horizontal points across `rect`, skipping `excludeRoot` (the topbar)
+ * and hidden chrome overlays, and return the mean relative luminance in [0, 1],
+ * or null when sampling is unavailable (zero rect or missing `elementsFromPoint`).
+ */
+export function sampleBackdropLuminance(
+  doc: Document,
+  rect: Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>,
+  excludeRoot: Element | null,
+  baseLook: SurfaceLook = 'light',
+  fractions: readonly number[] = SAMPLE_X_FRACTIONS,
+): number | null {
+  return sampleBackdropProfile(doc, rect, excludeRoot, baseLook, fractions)?.luminance ?? null;
 }

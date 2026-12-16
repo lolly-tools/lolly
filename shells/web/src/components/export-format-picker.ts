@@ -83,6 +83,43 @@ const iconFor = (f: string): IconName => FORMAT_ICON[f] ?? CATEGORY_ICON[formatC
 
 const CHEV = icon('chevronDown', { className: 'fmt-chev', size: 14 });
 
+/**
+ * 365-byte 64x8 Rec.2100 PQ (400-nit target) PNG specular glint for the active
+ * export format chip on HDR-capable displays. Displayed at 32x4 CSS px with one
+ * reused `<img>` node so selection changes incur zero network fetches.
+ */
+export const HDR_SELECTION_GLINT_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAICAYAAABJYvnfAAAABGNJQ1AJEAABTSMj/gAAASRJREFUeJxjnD17NgMMMDIywpkwPrIYjA2lkfkY6hlRNTJgAeiC/9EV/P//H5n9HyYGE0cWQ+LC+ejqkcVggAXNQTBHMSHxmZBoYtiMaPrRMTbPowfCfxz4HxaaGDayfmTz4QGA7BGQGDMQs6JhNgKYFYlmhZrDgmQeM5IdTAzYU8A/JPwXiv8g4d9Q/AuJxod/o2GYefAAQg8AmCfYgZgDiDmBmAuKuZEwDxqfG0kdF1QfBxSzowUMcmAwonke5mlkj/4E4h9Q/B2IvyHhr2j4Cxofpu47VP9PqJ2/oXb+Z2IY4QCWAmAxAAsZUDIBhT4o5D4zDM8s8B9bAPyHKgI5EJZcRkQhiCLIgKVKwuJoRjxy+DyJS/4/AfX/CYj9J1E9GAAAHnnLnkk2GTkAAAAASUVORK5CYII=';
+
+/** True when the viewport supports HDR headroom without high-contrast or flat overrides. */
+export function supportsHdrSelectionGlint(win: Window | null | undefined = globalThis.window): boolean {
+  if (!win || typeof win.matchMedia !== 'function') return false;
+  const html = win.document?.documentElement;
+  if (html?.dataset.a11yContrast === 'high' || html?.dataset.uiDepth === 'flat') return false;
+  if (!win.matchMedia('(dynamic-range: high)').matches) return false;
+  if (win.matchMedia('(forced-colors: active)').matches) return false;
+  if (win.matchMedia('(prefers-contrast: more)').matches) return false;
+  return true;
+}
+
+const sharedGlintPerDoc = new WeakMap<Document, HTMLImageElement>();
+
+function getOrCreateHdrGlint(doc: Document): HTMLImageElement {
+  let img = sharedGlintPerDoc.get(doc);
+  if (!img) {
+    img = doc.createElement('img');
+    img.className = 'fmt-chip-glint';
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.width = 32;
+    img.height = 4;
+    img.decoding = 'async';
+    img.src = HDR_SELECTION_GLINT_DATA_URL;
+    sharedGlintPerDoc.set(doc, img);
+  }
+  return img;
+}
+
 type LabelFn = (f: string) => string;
 
 /** The fused right half of the name.format pill - dressed like the select it replaced. */
@@ -209,9 +246,28 @@ export function wireFormatPicker(
   let expanded = false;
   let panel: HTMLDivElement | null = null;
 
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
   const offered = (): string[] => [...select.options].map(o => o.value);
+  const syncGlint = (): void => {
+    const existing = sharedGlintPerDoc.get(doc);
+    if (!panel || !supportsHdrSelectionGlint(win)) {
+      if (existing && panel?.contains(existing)) existing.remove();
+      return;
+    }
+    const chosen = panel.querySelector<HTMLButtonElement>('.fmt-chip[aria-pressed="true"]');
+    if (!chosen) {
+      if (existing && panel.contains(existing)) existing.remove();
+      return;
+    }
+    const glint = getOrCreateHdrGlint(doc);
+    if (glint.parentElement !== chosen) chosen.append(glint);
+  };
   const paint = (formats = offered(), current = select.value): void => {
-    if (panel) panel.innerHTML = formatPanelHtml(formats, current, label, recommended, expanded);
+    if (panel) {
+      panel.innerHTML = formatPanelHtml(formats, current, label, recommended, expanded);
+      syncGlint();
+    }
   };
 
   const sync = (): void => {
@@ -221,6 +277,7 @@ export function wireFormatPicker(
     panel?.querySelectorAll<HTMLButtonElement>('.fmt-chip').forEach(chip => {
       chip.setAttribute('aria-pressed', String(chip.dataset.fmt === cur));
     });
+    syncGlint();
   };
 
   const onPanel = (e: MouseEvent): void => {
@@ -263,7 +320,11 @@ export function wireFormatPicker(
     trackScroll: true,
     trackSize: true,
     position: (el) => placeFormatPanel(el, row),
-    onClose: () => { panel = null; },
+    onClose: () => {
+      const existing = sharedGlintPerDoc.get(doc);
+      if (existing && panel?.contains(existing)) existing.remove();
+      panel = null;
+    },
   });
 
   const onTrigger = (): void => {

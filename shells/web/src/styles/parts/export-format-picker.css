@@ -64,6 +64,7 @@
   gap: var(--sp-5) var(--sp-3);
 }
 .fmt-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -74,6 +75,24 @@
   font-size: var(--fs-sm);
   cursor: pointer;
 }
+.fmt-chip-glint {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  translate: -50% 0;
+  width: 32px;
+  height: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+@media not all and (dynamic-range: high) {
+  .fmt-chip-glint { display: none; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .fmt-chip-glint { display: none; }
+}
+html[data-a11y-contrast="high"] .fmt-chip-glint { display: none; }
+html[data-ui-depth="flat"] .fmt-chip-glint { display: none; }
 .fmt-chip .fmt-chip-ic {
   width: var(--fs-md);
   height: var(--fs-md);

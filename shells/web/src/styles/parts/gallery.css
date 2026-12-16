@@ -2413,9 +2413,13 @@ html[data-a11y-previews="hidden"] .tool-meta-dialog .meta-look-thumb { display: 
   grid-area: 1 / 1;
   transition: opacity var(--dur-1) ease, filter var(--dur-1) ease;
 }
-.mobile-brand-logo-img--contrast { opacity: 0; }
-.mobile-brand-logo.is-contrast-swapped .mobile-brand-logo-img--base { opacity: 0; }
-.mobile-brand-logo.is-contrast-swapped .mobile-brand-logo-img--contrast { opacity: 1; }
+.mobile-brand-logo-img--contrast,
+.mobile-brand-logo-img--mono { opacity: 0; }
+.mobile-brand-logo.is-contrast-swapped .mobile-brand-logo-img--base,
+.mobile-brand-logo.is-mono-fallback .mobile-brand-logo-img--base,
+.mobile-brand-logo.is-mono-fallback .mobile-brand-logo-img--contrast { opacity: 0; }
+.mobile-brand-logo.is-contrast-swapped:not(.is-mono-fallback) .mobile-brand-logo-img--contrast,
+.mobile-brand-logo.is-mono-fallback .mobile-brand-logo-img--mono { opacity: 1; }
 .mobile-brand-logo.is-smart-inverted .mobile-brand-logo-img--base {
   filter: invert(1) hue-rotate(180deg);
 }
