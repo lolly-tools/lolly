@@ -31,7 +31,7 @@
     "ajv": "^8.17.1",
     "bidi-shaper": "0.1.2",
     "css-tree": "^3.2.1",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "handlebars": "^4.7.10",
     "prettier": "^3.10.2",
     "smol-toml": "^1.9.1",

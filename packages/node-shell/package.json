@@ -240,7 +240,7 @@
     "@lolly-tools/rondo": "workspace:*",
     "@lolly/engine": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "harfbuzzjs": "^1.6.4",
     "libxml2-wasm": "^0.7.2",
     "pdf-lib": "^1.17.1",
