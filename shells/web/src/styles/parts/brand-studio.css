@@ -1754,7 +1754,7 @@ a.tk-sec-act { text-decoration: none; }
 .tk-color-main { flex: 1 1 0; display: grid; justify-items: start; gap: 1px; min-width: 0; }
 .tk-color-line { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-width: 0; }
 .tk-color-name {   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-type-label); font-weight: 600; color: var(--ui-color-text-default); }
-.tk-color-value { flex: 0 0 auto; font-family: var(--ui-type-mono-family); font-size: var(--ui-type-help); color: color-mix(var(--ui-color-text-muted), transparent); }
+.tk-color-value { flex: 0 0 auto; font-family: var(--ui-type-mono-family); font-size: var(--ui-type-help); color: color-mix(in oklab, var(--ui-color-text-muted), transparent); }
 .tk-color--gradient .tk-color-line a.be-btn { margin-inline-start: auto; }
 .tk-color--gradient a.be-btn { text-decoration: none; }
 .tk-tag {

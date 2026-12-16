@@ -281,3 +281,60 @@ test('colorsClashInHueAndLightness and nextMonoLogoChoice pick the legible mono 
   });
   assert.equal(active, null);
 });
+
+test('Firefox viewBox-only SVG images (naturalWidth 0) and background-image over background-color sample accurately', () => {
+  const dom = new JSDOM(`<!doctype html><html><body style="background:#0c322c">
+    <div class="gallery-topbar"></div>
+    <div class="cat-tile"><img id="svg-cover" src="/catalog/previews/covers/card.svg" /></div>
+    <div id="grad-card" style="background-color:#0c322c; background-image:linear-gradient(#ffffff, #f8fafc)"></div>
+  </body></html>`);
+  const doc = dom.window.document;
+  const topbar = doc.querySelector<HTMLElement>('.gallery-topbar')!;
+  const tile = doc.querySelector<HTMLElement>('.cat-tile')!;
+  const svgImg = doc.querySelector<HTMLImageElement>('#svg-cover')!;
+  const gradCard = doc.querySelector<HTMLElement>('#grad-card')!;
+
+  tile.getBoundingClientRect = () => rectOf(0, 0, 240, 160);
+  svgImg.getBoundingClientRect = () => rectOf(0, 0, 240, 160);
+  gradCard.getBoundingClientRect = () => rectOf(0, 0, 240, 160);
+  Object.defineProperty(svgImg, 'complete', { configurable: true, value: true });
+  Object.defineProperty(svgImg, 'naturalWidth', { configurable: true, value: 0 });
+  Object.defineProperty(svgImg, 'naturalHeight', { configurable: true, value: 0 });
+
+  const origCreate = doc.createElement.bind(doc);
+  doc.createElement = ((tagName: string, options?: ElementCreationOptions): HTMLElement => {
+    const el = origCreate(tagName, options);
+    if (tagName.toLowerCase() === 'canvas') {
+      const fakeCtx = {
+        clearRect() {},
+        drawImage() {},
+        getImageData(_x: number, _y: number, w: number, h: number) {
+          const buf = new Uint8ClampedArray(w * h * 4);
+          for (let i = 0; i < buf.length; i += 4) {
+            buf[i] = 250;
+            buf[i + 1] = 252;
+            buf[i + 2] = 251;
+            buf[i + 3] = 255;
+          }
+          return { data: buf };
+        },
+      };
+      Object.defineProperty(el, 'getContext', { configurable: true, value: () => fakeCtx });
+    }
+    return el;
+  }) as typeof doc.createElement;
+
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: () => [topbar, tile, doc.body, doc.documentElement],
+  });
+  const svgLum = sampleBackdropLuminance(doc, rectOf(12, 10, 100, 30), topbar, 'dark');
+  assert.ok(svgLum !== null && svgLum > 0.9, `expected bright SVG luminance in Firefox naturalWidth=0 mode, got ${svgLum}`);
+
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: () => [topbar, gradCard, doc.body, doc.documentElement],
+  });
+  const gradLum = sampleBackdropLuminance(doc, rectOf(12, 10, 100, 30), topbar, 'dark');
+  assert.ok(gradLum !== null && gradLum > 0.9, `expected background-image gradient to paint over background-color, got ${gradLum}`);
+});

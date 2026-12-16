@@ -517,6 +517,24 @@ function mapObjectFitCoords(
   return { u: relX / rect.width, v: relY / rect.height };
 }
 
+function resolveImageIntrinsicSize(
+  img: HTMLImageElement,
+  rect?: Pick<DOMRectReadOnly, 'width' | 'height'>,
+): { w: number; h: number } | null {
+  if (!img.complete) return null;
+  const src = img.currentSrc || img.src || '';
+  if (!src) return null;
+  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+    return { w: img.naturalWidth, h: img.naturalHeight };
+  }
+  // Firefox reports naturalWidth/naturalHeight === 0 on viewBox-only SVG <img> elements.
+  const box = rect ?? img.getBoundingClientRect();
+  if (box.width > 0 && box.height > 0) {
+    return { w: box.width, h: box.height };
+  }
+  return null;
+}
+
 /** Sample a loaded `<img>` at viewport coordinates `(x, y)` via a cached 16x16 offscreen thumbnail. */
 export function sampleImageElementAtPoint(
   img: HTMLImageElement,
@@ -525,9 +543,10 @@ export function sampleImageElementAtPoint(
   objectFit = 'fill',
   knownRect?: DOMRectReadOnly,
 ): Rgba | null {
-  if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return null;
   const rect = knownRect ?? img.getBoundingClientRect();
-  const uv = mapObjectFitCoords(x, y, rect, img.naturalWidth, img.naturalHeight, objectFit);
+  const intrinsic = resolveImageIntrinsicSize(img, rect);
+  if (!intrinsic) return null;
+  const uv = mapObjectFitCoords(x, y, rect, intrinsic.w, intrinsic.h, objectFit);
   if (!uv) return null;
 
   const srcKey = img.currentSrc || img.src || '';
@@ -567,7 +586,9 @@ export function sampleImageElementAtPoint(
  * is unavailable so callers can fall back to design-system brand color tokens.
  */
 export function extractImageChromaticColors(img: HTMLImageElement): readonly Rgb[] | null {
-  if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return null;
+  const intrinsic = resolveImageIntrinsicSize(img);
+  if (!intrinsic) return null;
+  const hasNaturalDimensions = img.naturalWidth > 0 && img.naturalHeight > 0;
   const srcKey = img.currentSrc || img.src || '';
   const hit = imgChromaticCache.get(img);
   if (hit && hit.src === srcKey) return hit.colors;
@@ -614,6 +635,8 @@ export function extractImageChromaticColors(img: HTMLImageElement): readonly Rgb
       buckets.set(key, { count: 1, rSum: r, gSum: g, bSum: b });
     }
   }
+
+  if (visiblePixels === 0 && !hasNaturalDimensions) return null;
 
   const minCount = Math.max(1, Math.floor(visiblePixels * 0.03));
   const colors: Rgb[] = [...buckets.values()]
@@ -702,10 +725,11 @@ function sampleNestedPointerNoneMedia(
     const media = mediaList[i]!;
     if (seenMedia.has(media)) continue;
     seenMedia.add(media);
-    if (isImageEl(media) && (!media.complete || media.naturalWidth <= 0 || media.naturalHeight <= 0)) continue;
+    if (isImageEl(media) && !media.complete) continue;
     if (isCanvasEl(media) && (media.width <= 0 || media.height <= 0)) continue;
     if (isInlineHiddenAncestry(media, container)) continue;
     const mediaRect = media.getBoundingClientRect();
+    if (isImageEl(media) && !resolveImageIntrinsicSize(media, mediaRect)) continue;
     if (
       mediaRect.width <= 0 ||
       mediaRect.height <= 0 ||
@@ -751,14 +775,16 @@ export function sampleBackdropProfile(
 
   const baseRgb = resolvePageFallbackRgb(doc, baseLook);
   const y = rect.top + rect.height * 0.5;
-  if (win.innerHeight > 0 && (y < 0 || y > win.innerHeight)) return null;
+  const maxViewportH = Math.max(win.innerHeight, win.visualViewport?.height ?? 0, doc.documentElement?.clientHeight ?? 0);
+  const maxViewportW = Math.max(win.innerWidth, win.visualViewport?.width ?? 0, doc.documentElement?.clientWidth ?? 0);
+  if (maxViewportH > 0 && (y < 0 || y > maxViewportH)) return null;
 
   let lumSum = 0;
   const samples: Rgb[] = [];
 
   for (const frac of fractions) {
     const x = rect.left + rect.width * frac;
-    if (win.innerWidth > 0 && (x < 0 || x > win.innerWidth)) continue;
+    if (maxViewportW > 0 && (x < 0 || x > maxViewportW)) continue;
     const stack = doc.elementsFromPoint(x, y);
     const seenMedia = new Set<Element>(stack.filter((el) => el.tagName === 'IMG' || el.tagName === 'CANVAS'));
     const layers: Rgba[] = [];
@@ -796,10 +822,17 @@ export function sampleBackdropProfile(
 
       if (rem <= OPAQUE_CUTOFF_REMAINING) break;
 
-      let bg = parseCssColor(style.backgroundColor, doc);
-      if (!bg && style.backgroundImage && style.backgroundImage !== 'none') {
-        bg = parseGradientColor(style.backgroundImage, doc);
+      if (style.backgroundImage && style.backgroundImage !== 'none') {
+        const bgImg = parseGradientColor(style.backgroundImage, doc);
+        if (bgImg) {
+          const eff = { r: bgImg.r, g: bgImg.g, b: bgImg.b, a: bgImg.a * opacity };
+          layers.push(eff);
+          rem *= 1 - eff.a;
+          if (rem <= OPAQUE_CUTOFF_REMAINING) break;
+        }
       }
+
+      const bg = parseCssColor(style.backgroundColor, doc);
       if (bg) {
         const eff = { r: bg.r, g: bg.g, b: bg.b, a: bg.a * opacity };
         layers.push(eff);

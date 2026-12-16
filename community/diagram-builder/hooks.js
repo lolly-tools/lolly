@@ -2980,9 +2980,10 @@ async function dbAppearance(inp) {
   if (!opts && inp.colourMode === 'dark' && relLuminance(surface) > 0.3) { surface = '#172027'; ink = '#f5f7f8'; }
   if (!opts && inp.colourMode === 'light' && relLuminance(surface) < 0.3) { surface = '#ffffff'; ink = '#20272c'; }
   const primary = slot('primary', ink), secondary = slot('secondary', primary);
+  const darkSurface = relLuminance(surface) < 0.3;
   let bg = color(inp.background, surface), card = color(inp.nodeFill, surface);
-  if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, relLuminance(surface) < 0.3 ? 0.06 : 0.015);
-  if (!inp.background && (inp.look === 'soft' || inp.look === 'studio')) bg = dbMix(surface, primary, relLuminance(surface) < 0.3 ? 0.02 : 0.045);
+  if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, darkSurface ? 0.06 : 0.015);
+  if (!inp.background && (inp.look === 'soft' || inp.look === 'studio')) bg = dbMix(surface, primary, darkSurface ? 0.025 : 0.045);
   let font = 'sans-serif', mono = 'monospace';
   async function token(path) {
     try { return set ? set.resolve('{' + path + '}') : host.tokens?.resolve ? await host.tokens.resolve('{' + path + '}', opts) : null; }
@@ -3003,10 +3004,15 @@ async function dbAppearance(inp) {
     x: clamp(dimension(shadow.offsetX) || 0, -8, 8), y: clamp(dimension(shadow.offsetY) || 3, -8, 8),
     blur: clamp(dimension(shadow.blur) || 8, 1, 12), colour: color(shadow.color, '#10191d')
   } : null;
+  const ground = bg === 'transparent' ? surface : bg;
+  const mutedSlot = slot('muted', '');
+  const quietConnector = mutedSlot && (host.color?.contrast ? host.color.contrast(mutedSlot, ground) >= 3 : contrastRatio(relLuminance(mutedSlot), relLuminance(ground)) >= 3)
+    ? mutedSlot
+    : primary;
   return { primary: primary, secondary: secondary, surface: surface, bg: bg, card: card,
-    ink: color(inp.nodeText, ink), detail: slot('muted', dbMix(ink, card, 0.3)),
-    edge: color(inp.edgeColor, dbInk(bg === 'transparent' ? surface : bg, primary, 3)),
-    border: color(inp.nodeStroke, slot('edge', dbMix(ink, card, 0.75))),
+    ink: color(inp.nodeText, ink), detail: slot('muted', dbMix(ink, card, 0.34)),
+    edge: color(inp.edgeColor, dbInk(ground, quietConnector, 3)),
+    border: color(inp.nodeStroke, slot('edge', dbMix(ink, card, 0.72))),
     font: font, mono: mono, radius: dimension(radius), space: dimension(base), elevation: elevation,
     gradient: gradients.find((g) => g.path === inp.gradientToken) || (gradients.length === 1 ? gradients[0] : null)
   };
@@ -3119,11 +3125,15 @@ function dbText(x, y, content, size, weight, fill, anchor) {
   return rtl ? el.replace('<text ', '<text direction="rtl" unicode-bidi="plaintext" ') : el;
 }
 function dbCard(n, S) {
-  let fill = color(n.fill, S.nodeFill), focal = n.emphasis === 'accent' || (n.emphasis !== 'quiet' && S.inp.focalEmphasis === 'first' && !n.parentId && n.idx === 0);
-  if (!n.fill && !S.inp.nodeFill && S.look === 'flow') fill = dbMix(n.accent, S.nodeFill, 0.9);
+  const isLeadRoot = !n.parentId && n.idx === 0 && n.emphasis !== 'quiet';
+  let fill = color(n.fill, S.nodeFill), focal = n.emphasis === 'accent' || (isLeadRoot && S.inp.focalEmphasis === 'first');
+  const subtleLead = !focal && isLeadRoot && !n.fill && !S.inp.nodeFill && (S.look === 'minimal' || S.look === 'soft');
+  if (!n.fill && !S.inp.nodeFill && S.look === 'flow') fill = dbMix(n.accent, S.nodeFill, isLeadRoot ? 0.82 : 0.9);
   if (!n.fill && !S.inp.nodeFill && focal) fill = S.brand.primary;
   const ink = dbInk(fill, S.nodeText, 4.5), detail = dbInk(fill, S.detailColor, 4.5);
-  const stroke = color(n.stroke, S.nodeStroke), width = n.strokeWidth > 0 ? n.strokeWidth : S.cardBorderWidth;
+  let stroke = color(n.stroke, S.nodeStroke);
+  if (subtleLead && !n.stroke && !S.inp.nodeStroke) stroke = S.brand.primary;
+  const width = n.strokeWidth > 0 ? n.strokeWidth : (subtleLead ? Math.max(1.75, S.cardBorderWidth) : S.cardBorderWidth);
   const geom = shapeGeom(n.shape, n.x, n.y, n.w, n.h, S, stroke, width), d = geom.outline;
   let out = '<g' + dbCardAttrs(n, S) + ' data-diagram-node="' + esc(n.id) + '">';
   if (d) {
@@ -3138,6 +3148,7 @@ function dbCard(n, S) {
       }
     }
     if (width > 0) out += dbStroke(d, stroke, width);
+    if (subtleLead && (n.shape === 'rounded' || n.shape === 'box') && n.w > 36) out += dbFill(roundedRectPath(n.x + 14, n.y + 1, Math.max(12, n.w - 28), 3, 1.5), S.brand.primary);
     if (S.look === 'editorial' && !focal && (n.shape === 'rounded' || n.shape === 'box')) out += dbFill(roundedRectPath(n.x + 1, n.y + 13, 3, Math.max(8, n.h - 26), 1.5), n.accent);
   }
   out += geom.decor;

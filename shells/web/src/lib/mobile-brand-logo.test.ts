@@ -429,3 +429,50 @@ test('multi-colour brand switches to the higher-contrast mono logo over a green-
 
   stop();
 });
+
+test('root --view-tab-adaptive fallback and scrollend update phone footer tabs in Firefox', async () => {
+  const { dom, topbar } = topbarDom('brand');
+  const doc = dom.window.document;
+  const harness = installScrollBackdropHarness(dom, '#0c322c');
+  doc.documentElement.style.setProperty('--view-tab-adaptive', '1');
+  const footer = doc.createElement('footer');
+  footer.className = 'gallery-footer';
+  const nav = doc.createElement('nav');
+  nav.className = 'view-toggle gallery-footer-views';
+  footer.append(nav);
+  doc.body.append(footer);
+  for (const left of [10, 120]) {
+    const tab = doc.createElement('a');
+    tab.className = 'view-toggle-opt';
+    nav.append(tab);
+    const rect = dom.window.DOMRect.fromRect({ x: left, y: 710, width: 72, height: 44 });
+    tab.getBoundingClientRect = () => rect;
+  }
+  const tabs = Array.from(nav.children);
+  const rects = tabs.map(tab => tab.getBoundingClientRect());
+  nav.getClientRects = () => Object.assign(rects, { item: (index: number) => rects[index] ?? null });
+  const lightCard = doc.createElement('div');
+  lightCard.style.backgroundColor = '#ffffff';
+  doc.body.append(lightCard);
+  doc.body.style.backgroundColor = '#0c322c';
+  let cardUnderLeftOnly = false;
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: (x: number, y: number) => {
+      if (y >= 700 && cardUnderLeftOnly && x < 100) return [footer, nav, lightCard, doc.body];
+      return [footer, nav, doc.body];
+    },
+  });
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: DEMO_URLS }));
+  await settle();
+  harness.attachLogoRect();
+  harness.flushFrame();
+  assert.deepEqual(tabs.map(t => t.getAttribute('data-contrast-ink')), [null, null]);
+
+  cardUnderLeftOnly = true;
+  doc.dispatchEvent(new dom.window.Event('scrollend'));
+  harness.flushFrame();
+  assert.deepEqual(tabs.map(t => t.getAttribute('data-contrast-ink')), ['dark', null]);
+  assert.equal(nav.hasAttribute('data-adaptive-glass'), true);
+  stop();
+});

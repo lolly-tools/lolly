@@ -113,13 +113,32 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   left: 0;
   top: 0;
   border-radius: calc(var(--ui-radius-control) * 1.5);
-  background: color-mix(in lch, var(--ui-color-action-primary), transparent 84%);
-  box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
+  background: transparent;
+  box-shadow: none;
   pointer-events: none;
   opacity: 0;
   z-index: 0;
   transform-origin: 0 50%;
-
+}
+/* Active colour tint blends with the refracted backdrop below while ::after keeps
+   the specular highlight, bevel and elevation shadow un-darkened above the tint. */
+.view-toggle-pill::before,
+.view-toggle-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.view-toggle-pill::before {
+  z-index: 0;
+  background: var(--view-pill-tint-bg);
+  mix-blend-mode: var(--view-pill-tint-blend);
+}
+.view-toggle-pill::after {
+  z-index: 1;
+  background: var(--view-pill-specular);
+  box-shadow: var(--ui-effect-liquid-glass-lens, var(--ui-elevation-control));
 }
 .view-toggle-opt {
   position: relative;
@@ -178,16 +197,34 @@ html[data-a11y-motion="reduce"] .projects-kindfilter-opt { transition: none; }
   --view-tab-adaptive: 1;
   --view-tab-dark-ink: color-mix(in srgb, black 95%, hsl(var(--primary)));
   --view-tab-light-ink: color-mix(in srgb, white 98%, hsl(var(--primary)));
+  --view-pill-tint-bg: color-mix(in lch, var(--ui-color-action-primary), transparent 82%);
+  --view-pill-tint-blend: multiply;
+  --view-pill-specular: linear-gradient(180deg, hsl(0 0% 100% / 0.34) 0%, hsl(0 0% 100% / 0.06) 48%, transparent 100%);
+}
+:root:is([data-theme="dark"], [data-theme="brand"]) {
+  --view-pill-tint-bg: color-mix(in lch, var(--ui-color-action-primary), transparent 74%);
+  --view-pill-tint-blend: screen;
+  --view-pill-specular: linear-gradient(180deg, hsl(0 0% 100% / 0.16) 0%, hsl(0 0% 100% / 0.03) 48%, transparent 100%);
+}
+:root:is([data-theme="dark"], [data-theme="brand"]) [data-adaptive-glass] {
+  --view-pill-tint-bg: color-mix(in lch, var(--ui-color-action-primary), transparent 78%);
+  --view-pill-tint-blend: multiply;
 }
 html[data-ui-depth="flat"] {
   --view-tab-adaptive: initial;
   --view-tab-dark-ink: initial;
   --view-tab-light-ink: initial;
+  --view-pill-tint-bg: color-mix(in lch, var(--ui-color-action-primary), transparent 84%);
+  --view-pill-tint-blend: normal;
+  --view-pill-specular: none;
 }
 html[data-a11y-contrast="high"] {
   --view-tab-adaptive: initial;
   --view-tab-dark-ink: initial;
   --view-tab-light-ink: initial;
+  --view-pill-tint-bg: color-mix(in lch, var(--ui-color-action-primary), transparent 84%);
+  --view-pill-tint-blend: normal;
+  --view-pill-specular: none;
 }
 [data-adaptive-glass] {
   --ui-liquid-glass-bg: linear-gradient(180deg, hsl(0 0% 100% / 0.1) 0%, hsl(var(--card) / 0.3) 100%);
@@ -201,6 +238,9 @@ html[data-a11y-contrast="high"] {
     --view-tab-adaptive: initial;
     --view-tab-dark-ink: initial;
     --view-tab-light-ink: initial;
+    --view-pill-tint-bg: color-mix(in lch, var(--ui-color-action-primary), transparent 84%);
+    --view-pill-tint-blend: normal;
+    --view-pill-specular: none;
   }
 }
 .view-toggle-opt[data-contrast-ink="dark"] { --view-tab-ink: var(--view-tab-dark-ink); }
