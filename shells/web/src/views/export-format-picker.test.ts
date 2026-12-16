@@ -29,8 +29,15 @@ globalThis.HTMLSelectElement = dom.window.HTMLSelectElement;
 globalThis.HTMLButtonElement = dom.window.HTMLButtonElement;
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
 
-const { formatCategory, formatTriggerHtml, formatPanelInnerHtml, wireFormatPicker, placeFormatPanel } =
-  await import('./export-format-picker.ts');
+const {
+  HDR_SELECTION_GLINT_DATA_URL,
+  formatCategory,
+  formatTriggerHtml,
+  formatPanelInnerHtml,
+  wireFormatPicker,
+  placeFormatPanel,
+  supportsHdrSelectionGlint,
+} = await import('./export-format-picker.ts');
 
 /** The outside-press listener is armed a tick after the open, as in every popover. */
 const tick = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve, 0); });
@@ -242,4 +249,69 @@ test('placement: under the row with the row\'s end edge, flipped above when the 
   assert.equal(el.style.getPropertyValue('--fmt-top'), '119px');
   row.remove();
   el.remove();
+});
+
+test('HDR selection glint reuses one aria-hidden image on HDR screens and suppresses on SDR or high-contrast', () => {
+  let hdrMatches = false;
+  let forcedColors = false;
+  const prevMatchMedia = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches:
+      query === '(dynamic-range: high)' ? hdrMatches
+      : query === '(forced-colors: active)' ? forcedColors
+      : false,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+
+  try {
+    // SDR viewport: zero glint image nodes mounted.
+    assert.equal(supportsHdrSelectionGlint(window), false);
+    const sdr = mount(['png', 'svg', 'pdf'], 'png');
+    const sdrApi = wireFormatPicker(sdr.root, sdr.select, label)!;
+    sdr.root.querySelector<HTMLButtonElement>('[data-fmt-trigger]')!.click();
+    assert.equal(openPanel()!.querySelector('.fmt-chip-glint'), null);
+    sdrApi.destroy();
+    sdr.root.remove();
+
+    // HDR viewport: one reused image moves across selected chips.
+    hdrMatches = true;
+    assert.equal(supportsHdrSelectionGlint(window), true);
+    const hdr = mount(['png', 'svg', 'pdf'], 'png');
+    const hdrApi = wireFormatPicker(hdr.root, hdr.select, label)!;
+    hdr.root.querySelector<HTMLButtonElement>('[data-fmt-trigger]')!.click();
+    const panel = openPanel()!;
+    const firstGlint = panel.querySelector<HTMLImageElement>('.fmt-chip-glint')!;
+    assert.ok(firstGlint, 'glint mounted on chosen chip');
+    assert.equal(firstGlint.parentElement?.getAttribute('data-fmt'), 'png');
+    assert.equal(firstGlint.getAttribute('aria-hidden'), 'true');
+    assert.equal(firstGlint.alt, '');
+    assert.equal(firstGlint.getAttribute('src'), HDR_SELECTION_GLINT_DATA_URL);
+    assert.equal(panel.querySelectorAll('.fmt-chip-glint').length, 1);
+
+    // Programmatic format switch moves the same HTMLImageElement node without creating a second image.
+    hdr.select.value = 'svg';
+    hdr.select.dispatchEvent(new Event('change', { bubbles: true }));
+    const movedGlint = panel.querySelector<HTMLImageElement>('.fmt-chip-glint')!;
+    assert.equal(movedGlint, firstGlint, 'same image element reused across selection changes');
+    assert.equal(movedGlint.parentElement?.getAttribute('data-fmt'), 'svg');
+    assert.equal(panel.querySelectorAll('.fmt-chip-glint').length, 1);
+
+    // Forced-colors or flat depth suppresses the glint immediately.
+    forcedColors = true;
+    assert.equal(supportsHdrSelectionGlint(window), false);
+    hdr.select.value = 'pdf';
+    hdr.select.dispatchEvent(new Event('change', { bubbles: true }));
+    assert.equal(panel.querySelector('.fmt-chip-glint'), null);
+
+    hdrApi.destroy();
+    hdr.root.remove();
+  } finally {
+    window.matchMedia = prevMatchMedia;
+  }
 });

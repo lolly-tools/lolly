@@ -11,7 +11,9 @@ import { JSDOM } from 'jsdom';
 import {
   HYSTERESIS_DARK_BELOW,
   HYSTERESIS_LIGHT_ABOVE,
+  colorsClashInHueAndLightness,
   compositeLayers,
+  nextMonoLogoChoice,
   nextSurfaceLook,
   parseCssColor,
   parseGradientColor,
@@ -202,4 +204,80 @@ test('sampleImageElementAtPoint caches 16x16 pixels, handles pointer-events:none
   Object.defineProperty(taintedImg, 'naturalHeight', { configurable: true, value: 100 });
   shouldTaint = true;
   assert.equal(sampleImageElementAtPoint(taintedImg, 50, 50), null);
+});
+
+test('colorsClashInHueAndLightness and nextMonoLogoChoice pick the legible mono mark on green-on-green', () => {
+  const suseJungle = { r: 48, g: 186, b: 120 }; // #30ba78
+  const similarEmerald = { r: 38, g: 168, b: 108 }; // #26a86c
+  const susePine = { r: 12, g: 50, b: 44 }; // #0c322c
+  const susePersimmon = { r: 254, g: 124, b: 63 }; // #fe7c3f
+  const white = { r: 255, g: 255, b: 255 };
+  const midGrey = { r: 160, g: 160, b: 160 };
+
+  assert.equal(colorsClashInHueAndLightness(suseJungle, suseJungle), true);
+  assert.equal(colorsClashInHueAndLightness(suseJungle, similarEmerald), true);
+  assert.equal(colorsClashInHueAndLightness(suseJungle, susePine), false, 'dark pine keeps high lightness contrast');
+  assert.equal(colorsClashInHueAndLightness(suseJungle, susePersimmon), false, 'persimmon has a contrasting hue');
+  assert.equal(colorsClashInHueAndLightness(suseJungle, white), false, 'neutral white has no hue clash');
+  assert.equal(colorsClashInHueAndLightness(suseJungle, midGrey), false, 'neutral grey at similar lightness has no hue clash');
+
+  // Over #30ba78 (luminance ~0.37), dark-ink mono ('light' surface polarity) has ~8.4:1 contrast vs ~2.5:1 for white.
+  const jungleLum = relativeLuminance(suseJungle.r, suseJungle.g, suseJungle.b);
+  assert.equal(
+    nextMonoLogoChoice({
+      currentMono: null,
+      samples: [suseJungle, suseJungle, suseJungle, suseJungle, suseJungle],
+      luminance: jungleLum,
+      markColors: [suseJungle],
+      hasLightMono: true,
+      hasDarkMono: true,
+    }),
+    'light',
+  );
+
+  // Over a deeper forest green (#0f7245, luminance ~0.13) matched to a dark-green emblem, white mono wins contrast.
+  const forestMark = { r: 20, g: 122, b: 75 };
+  const forestBg = { r: 15, g: 114, b: 69 };
+  assert.equal(
+    nextMonoLogoChoice({
+      currentMono: null,
+      samples: [forestBg, forestBg, forestBg, forestBg, forestBg],
+      luminance: relativeLuminance(forestBg.r, forestBg.g, forestBg.b),
+      markColors: [forestMark],
+      hasLightMono: true,
+      hasDarkMono: true,
+    }),
+    'dark',
+  );
+
+  // Boundary scroll: two clashing samples behind the emblem engage mono, one keeps mono via hysteresis, zero restores colour.
+  let active = nextMonoLogoChoice({
+    currentMono: null,
+    samples: [suseJungle, suseJungle, white, white, white],
+    luminance: 0.72,
+    markColors: [suseJungle],
+    hasLightMono: true,
+    hasDarkMono: true,
+  });
+  assert.equal(active, 'light');
+
+  active = nextMonoLogoChoice({
+    currentMono: active,
+    samples: [suseJungle, white, white, white, white],
+    luminance: 0.85,
+    markColors: [suseJungle],
+    hasLightMono: true,
+    hasDarkMono: true,
+  });
+  assert.equal(active, 'light');
+
+  active = nextMonoLogoChoice({
+    currentMono: active,
+    samples: [susePine, susePine, susePine, susePine, susePine],
+    luminance: relativeLuminance(susePine.r, susePine.g, susePine.b),
+    markColors: [suseJungle],
+    hasLightMono: true,
+    hasDarkMono: true,
+  });
+  assert.equal(active, null);
 });

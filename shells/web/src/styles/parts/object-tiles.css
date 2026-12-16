@@ -11,9 +11,9 @@
 .folder-tile,
 :where(.catalog) .cat-tile {
   --object-radius: calc(var(--radius) * 1.1);
-  --object-shadow: 0 .1rem .4rem #0002;
+  --object-shadow: 0 .12rem .42rem rgb(0 0 0 / 10%), 0 -.05rem .24rem rgb(255 255 255 / 3.5%);
   --object-inset: inset 0 0 4em 0.5px color-mix(in oklab, var(--ui-color-surface-muted), transparent);
-  --object-shadow-hover: 0 .3rem .9rem #00000026;
+  --object-shadow-hover: 0 .32rem .95rem rgb(0 0 0 / 16%), 0 -.06rem .28rem rgb(255 255 255 / 5%);
   /* Flatten the 30% tint over the card so isolated tool previews blend against
      the same opaque backing as catalog images. */
   --object-selection-preview: color-mix(in oklab, var(--ui-color-action-primary) 30%, var(--ui-color-surface-raised));
@@ -29,10 +29,19 @@
   ) center / 16px 16px;
   color: var(--ui-color-text-default);
   overflow: hidden;
-  box-shadow: var(--object-inset);
+  box-shadow: var(--object-shadow), var(--object-inset);
   transition: background-color var(--ui-motion-card-hover), --object-check-light var(--ui-motion-card-hover),
     box-shadow var(--ui-motion-card-hover), opacity var(--ui-motion-feedback),
     translate var(--dur-3) var(--ui-motion-spring-gentle);
+}
+html[data-theme="light"] :is(.gtile, .folder-tile),
+html[data-theme="light"] :where(.catalog) .cat-tile {
+  --object-shadow: 0 .12rem .4rem rgb(0 0 0 / 6%), 0 -.05rem .24rem rgb(255 255 255 / 55%);
+  --object-shadow-hover: 0 .3rem .9rem rgb(0 0 0 / 11%), 0 -.06rem .28rem rgb(255 255 255 / 70%);
+}
+html[data-ui-depth="flat"] :is(.gtile, .folder-tile, .cat-tile) {
+  --object-shadow: var(--ui-edge-faint);
+  --object-shadow-hover: var(--ui-edge-default);
 }
 @media (hover: hover) {
   :is(.gtile, .folder-tile, .catalog .cat-tile):hover:not(.is-selected, [aria-selected="true"], .is-drop) {
@@ -63,7 +72,7 @@ html[data-a11y-motion="reduce"] .cat-tile {
 .gtile.is-selected,
 .folder-tile.is-selected,
 :where(.catalog) .cat-tile.is-selected {
-  box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover);
+  box-shadow: 0 0 0 2px var(--ui-color-selection-border), var(--object-shadow-hover), var(--object-inset);
 }
 
 .gtile.is-selected .gcar,

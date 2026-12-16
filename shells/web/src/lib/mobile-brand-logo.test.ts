@@ -366,3 +366,66 @@ test('single-asset brand falls back to .is-smart-inverted CSS filter and cleans 
   harness.flushFrame();
   assert.equal(harness.getHitCalls(), hitsBefore, 'detached topbar removes scroll listener');
 });
+
+test('multi-colour brand switches to the higher-contrast mono logo over a green-on-green backdrop and restores colour when clear', async () => {
+  const { dom, topbar } = topbarDom('brand');
+  const harness = installScrollBackdropHarness(dom, '#0c322c');
+  const multiDoc = {
+    $themes: [
+      { name: 'light', selectedTokenSets: { base: 'enabled' } },
+      { name: 'dark', selectedTokenSets: { base: 'enabled' } },
+    ],
+    base: {
+      color: {
+        semantic: {
+          primary: { $type: 'color', $value: '#30ba78' },
+          secondary: { $type: 'color', $value: '#fe7c3f' },
+        },
+      },
+      asset: {
+        logo: {
+          'horizontal-primary': { $type: 'asset', $value: 'acme/logo/hor-pos-green' },
+          'horizontal-primary-reverse': { $type: 'asset', $value: 'acme/logo/hor-neg-green' },
+          'horizontal-mono': { $type: 'asset', $value: 'acme/logo/hor-pos-black' },
+          'horizontal-mono-reverse': { $type: 'asset', $value: 'acme/logo/hor-neg-white' },
+        },
+      },
+    },
+  };
+  const multiUrls: Record<string, string> = {
+    'acme/logo/hor-pos-green': '/catalog/assets/acme/hor-pos-green.svg',
+    'acme/logo/hor-neg-green': '/catalog/assets/acme/hor-neg-green.svg',
+    'acme/logo/hor-pos-black': '/catalog/assets/acme/hor-pos-black.svg',
+    'acme/logo/hor-neg-white': '/catalog/assets/acme/hor-neg-white.svg',
+  };
+  const stop = mountMobileBrandLogo(topbar, fakeHost(multiDoc, { headId: 'acme/tokens/brand', label: 'Acme', urls: multiUrls }));
+  await settle();
+  harness.attachLogoRect();
+  harness.setBackdrop('#0c322c');
+
+  const slot = topbar.querySelector<HTMLElement>('.mobile-brand-logo')!;
+  assert.equal(slot.classList.contains('is-mono-fallback'), false, 'dark pine keeps the full-colour reverse mark');
+  assert.equal(slot.dataset.logoTreatment, undefined);
+
+  // Scroll a Jungle Green card (#30ba78) underneath -> switches to black mono mark (8.4:1 contrast vs 2.5:1 white).
+  harness.setBackdrop('#30ba78');
+  assert.equal(slot.classList.contains('is-mono-fallback'), true);
+  assert.equal(slot.dataset.logoTreatment, 'mono');
+  assert.equal(slot.dataset.monoPolarity, 'light');
+  const monoImg = slot.querySelector<HTMLImageElement>('.mobile-brand-logo-img--mono')!;
+  assert.equal(monoImg.getAttribute('src'), multiUrls['acme/logo/hor-pos-black']);
+  assert.equal(monoImg.getAttribute('aria-hidden'), 'true');
+
+  // Scroll onto a contrasting white card -> restores full-colour positive mark.
+  harness.setBackdrop('#ffffff');
+  assert.equal(slot.classList.contains('is-mono-fallback'), false);
+  assert.equal(slot.dataset.logoTreatment, undefined);
+  assert.equal(slot.classList.contains('is-contrast-swapped'), true);
+
+  // Scroll back onto dark pine -> restores full-colour reverse mark.
+  harness.setBackdrop('#0c322c');
+  assert.equal(slot.classList.contains('is-mono-fallback'), false);
+  assert.equal(slot.classList.contains('is-contrast-swapped'), false);
+
+  stop();
+});
