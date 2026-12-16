@@ -39,4 +39,4 @@ jobs:
       ci_run: ${{ inputs.ci_run }}
       ci_attempt: ${{ inputs.ci_attempt }}
       tier: ${{ inputs.tier }}
-      operator_source: c652c767efdb889c5d3552cbdf10cee21814729b
+      operator_source: d1571f81ecdd26c5d0ccbfc8a41758b47df47167
