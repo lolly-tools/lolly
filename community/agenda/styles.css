@@ -732,6 +732,9 @@ body[data-lolly-portable] .ag-screen {
   font-variant-numeric: tabular-nums;
   align-items: flex-end;
 }
+.ag-screen:not(.ag-strict) .ag-screen-footer {
+  color: color-mix(in oklab, var(--ag-ink) 70%, var(--ag-paper));
+}
 .ag-screen-footer > span { padding-block: .4em; }
 .ag-enhanced > .ag-fallback {
   display: none;
@@ -1049,26 +1052,34 @@ body[data-lolly-portable] .ag-screen {
   position: relative;
 }
 .ag-has-logo {
-  padding-inline-end: calc(190px * var(--ag-scale));
+  padding-inline-end: 0;
 }
-/* A look can restate the head's padding, so the title keeps clear of the logo itself. */
+/* A look can restate the head's padding, so the title and kicker keep clear of
+   the brand mark while the section label and its rule span the full measure. */
 .ag-has-logo > h1,
 .ag-has-logo > .ag-kicker {
   margin-inline-end: 0;
+  padding-inline-end: calc(176px * var(--ag-scale));
 }
 .ag-brand-logo {
   position: absolute;
-  right: calc(25px * var(--ag-scale));
-  top: 20%;
-  height: min(50%, calc(90px * var(--ag-scale)));
-  max-width: calc(150px * var(--ag-scale));
+  right: 0;
+  top: calc(4px * var(--ag-scale));
+  height: min(52%, calc(76px * var(--ag-scale)));
+  max-width: calc(156px * var(--ag-scale));
   object-fit: contain;
+  object-position: right top;
 }
 .ag-page .ag-has-logo {
-  padding-inline-end: 160px;
+  padding-inline-end: 0;
+}
+.ag-page .ag-has-logo > h1,
+.ag-page .ag-has-logo > .ag-kicker {
+  padding-inline-end: 132px;
 }
 .ag-page .ag-brand-logo {
-  max-width: 130px;
+  max-width: 112px;
+  top: clamp(20px, 3.5vw, 34px);
 }
 
 .ag-screen:not(.ag-enhanced) {
@@ -1110,7 +1121,8 @@ body[data-lolly-portable] .ag-screen {
 
 .ag-screen[dir="rtl"] .ag-brand-logo {
   right: auto;
-  left: calc(25px * var(--ag-scale));
+  left: 0;
+  object-position: left top;
 }
 .ag-screen[dir="rtl"] .ag-title-text {
   transform-origin: right center;
@@ -1262,20 +1274,26 @@ body[data-lolly-portable] .ag-screen {
 .ag-look-swiss .ag-backdrop { display: none; }
 .ag-look-swiss:before { background: var(--ag-paper); }
 
-.ag-look-festival { --ag-radius: calc(var(--ag-brand-radius, 6px) * var(--ag-scale)); }
+.ag-look-festival { --ag-radius: calc(max(10px, var(--ag-brand-radius, 12px)) * var(--ag-scale)); }
 .ag-look-festival .ag-screen-head { border: 0; }
-.ag-look-festival .ag-screen-head h1 { font-weight: var(--ag-display-weight, 700); font-size: calc(var(--ag-type) * 2.4); letter-spacing: var(--ag-display-tracking, -.03em); max-width: 12ch; }
+.ag-look-festival .ag-screen-head h1 { font-weight: var(--ag-display-weight, 700); font-size: calc(var(--ag-type) * 2.32); letter-spacing: var(--ag-display-tracking, -.03em); max-width: 12ch; }
 .ag-look-festival .ag-screen-card {
   background: var(--track-fill, var(--track, var(--ag-accent)));
   color: var(--track-ink, var(--ag-ink));
   border-radius: var(--ag-radius);
 }
-.ag-look-festival .ag-card-meta { border-inline-end: max(1px, calc(2px * var(--ag-scale))) solid currentColor; padding-inline-end: .8em; }
+.ag-look-festival:not(.ag-strict) .ag-screen-card {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 14%, transparent);
+}
+.ag-look-festival .ag-card-meta { border-inline-end: max(1px, calc(2px * var(--ag-scale))) solid currentColor; padding-inline-end: .85em; }
+.ag-look-festival:not(.ag-strict) .ag-card-meta { border-inline-end-color: color-mix(in oklab, currentColor 26%, transparent); }
 .ag-look-festival .ag-card-title { font-weight: var(--ag-heading-weight, 600); }
 .ag-look-festival .ag-track-label:before { background: currentColor; }
 .ag-look-festival.ag-layout-overview:not(.ag-narrow) .ag-card-meta,
 .ag-look-festival.ag-layout-rooms:not(.ag-narrow) .ag-card-meta { border-inline-end: 0; border-bottom: 1px solid currentColor; padding-bottom: .5em; }
-.ag-look-festival .ag-break-card { background: transparent; color: var(--ag-ink); border: 1px solid var(--ag-rule); }
+.ag-look-festival:not(.ag-strict).ag-layout-overview:not(.ag-narrow) .ag-card-meta,
+.ag-look-festival:not(.ag-strict).ag-layout-rooms:not(.ag-narrow) .ag-card-meta { border-bottom-color: color-mix(in oklab, currentColor 26%, transparent); }
+.ag-look-festival .ag-break-card { background: transparent; color: var(--ag-ink); border: 1px solid var(--ag-rule); box-shadow: none; }
 
 .ag-look-broadcast { --ag-radius: 0px; }
 .ag-look-broadcast .ag-screen-head { padding: max(16px, calc(28px * var(--ag-scale))); background: var(--ag-header-paper, var(--ag-accent)); color: var(--ag-header-ink, var(--ag-accent-ink)); border: 0; }
@@ -1318,7 +1336,9 @@ body[data-lolly-portable] .ag-screen {
 .ag-page .ag-select-session { grid-column: 2; }
 .ag-page .ag-session-time { font-size: 14px; }
 .ag-page .ag-session-room { font-size: 14px; }
-.ag-page .ag-has-logo { padding-inline-end: 120px; }
+.ag-page .ag-has-logo { padding-inline-end: 0; }
+.ag-page .ag-has-logo > h1,
+.ag-page .ag-has-logo > .ag-kicker { padding-inline-end: 112px; }
 .ag-page .ag-brand-logo { max-width: 90px; right: 0; }
 .ag-page .ag-screen-head { padding-inline-start: 0; }
 .ag-page .ag-screen-head h1 { font-size: clamp(34px, 6cqw, 64px); }
@@ -1359,7 +1379,9 @@ body[data-lolly-portable] .ag-screen {
 .ag-ribbon .ag-kicker {
   font-size: min(9cqh, 1.6cqw);
 }
-.ag-ribbon .ag-has-logo {
+.ag-ribbon .ag-has-logo,
+.ag-ribbon .ag-has-logo > h1,
+.ag-ribbon .ag-has-logo > .ag-kicker {
   padding-inline-end: 0;
 }
 .ag-ribbon .ag-brand-logo {

@@ -422,7 +422,6 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   .gallery-footer-views .view-toggle-pill {
     border-radius: var(--ui-radius-pill);
   }
-  :root:not([data-theme="dark"]):not([data-theme="brand"]) .gallery-footer-views .view-toggle-pill,
   :root:not([data-theme="dark"]):not([data-theme="brand"]) .gallery-footer-views:not([data-pill-ready]) .view-toggle-opt.is-active {
     background: linear-gradient(180deg, hsl(var(--accent) / 0.07), hsl(var(--accent) / 0.07)), var(--ui-liquid-glass-lens);
   }
@@ -2578,4 +2577,4 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
   filter:
     drop-shadow(
         0px 1.5px 16px
-        color-mix(var(--ui-color-action-on-primary), transparent 40%));}
+        color-mix(in oklab, var(--ui-color-action-on-primary), transparent 40%));}

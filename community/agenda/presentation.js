@@ -534,15 +534,16 @@ void main() {
     root.classList.toggle('ag-reduced', data.motion === 'off' || reduced.matches);
     measure();
     var rows = rowsForScreen();
+    var maxCards = root.classList.contains('ag-narrow') ? 6 : 4;
     var size =
       data.layout === 'spotlight' || root.classList.contains('ag-ribbon')
         ? 1
         : Math.max(
             1,
             Math.min(
-              4,
+              maxCards,
               Math.floor(
-                (height * 0.63) / (parseFloat(root.style.getPropertyValue('--ag-type')) * 3.8)
+                (height * 0.68) / (parseFloat(root.style.getPropertyValue('--ag-type')) * 3.6)
               ) *
                 ((data.layout === 'overview' || data.layout === 'rooms') && width / height >= 0.85
                   ? 2

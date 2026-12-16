@@ -74,9 +74,13 @@ export async function dbAppearance(inp) {
   if (!opts && inp.colourMode === 'dark' && relLuminance(surface) > 0.3) { surface = '#172027'; ink = '#f5f7f8'; }
   if (!opts && inp.colourMode === 'light' && relLuminance(surface) < 0.3) { surface = '#ffffff'; ink = '#20272c'; }
   const primary = slot('primary', ink), secondary = slot('secondary', primary);
+  const darkSurface = relLuminance(surface) < 0.3;
   let bg = color(inp.background, surface), card = color(inp.nodeFill, surface);
-  if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, relLuminance(surface) < 0.3 ? 0.06 : 0.015);
-  if (!inp.background && (inp.look === 'soft' || inp.look === 'studio')) bg = dbMix(surface, primary, relLuminance(surface) < 0.3 ? 0.02 : 0.045);
+  if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, darkSurface ? 0.06 : 0.015);
+  if (!inp.background) {
+    if (inp.look === 'soft' || inp.look === 'studio') bg = dbMix(surface, primary, darkSurface ? 0.025 : 0.045);
+    else if (DB_LOOKS[inp.look]) bg = dbMix(surface, primary, darkSurface ? 0.016 : 0.024);
+  }
   let font = 'sans-serif', mono = 'monospace';
   async function token(path) {
     try { return set ? set.resolve('{' + path + '}') : host.tokens?.resolve ? await host.tokens.resolve('{' + path + '}', opts) : null; }
@@ -97,10 +101,13 @@ export async function dbAppearance(inp) {
     x: clamp(dimension(shadow.offsetX) || 0, -8, 8), y: clamp(dimension(shadow.offsetY) || 3, -8, 8),
     blur: clamp(dimension(shadow.blur) || 8, 1, 12), colour: color(shadow.color, '#10191d')
   } : null;
+  const ground = bg === 'transparent' ? surface : bg;
+  const connectorTone = dbMix(primary, ground, darkSurface ? 0.18 : 0.24);
+  const borderFallback = dbMix(dbMix(ink, primary, 0.22), card, darkSurface ? 0.66 : 0.68);
   return { primary: primary, secondary: secondary, surface: surface, bg: bg, card: card,
-    ink: color(inp.nodeText, ink), detail: slot('muted', dbMix(ink, card, 0.3)),
-    edge: color(inp.edgeColor, dbInk(bg === 'transparent' ? surface : bg, primary, 3)),
-    border: color(inp.nodeStroke, slot('edge', dbMix(ink, card, 0.75))),
+    ink: color(inp.nodeText, ink), detail: slot('muted', dbMix(ink, card, 0.34)),
+    edge: color(inp.edgeColor, dbInk(ground, connectorTone, 3)),
+    border: color(inp.nodeStroke, slot('edge', borderFallback)),
     font: font, mono: mono, radius: dimension(radius), space: dimension(base), elevation: elevation,
     gradient: gradients.find((g) => g.path === inp.gradientToken) || (gradients.length === 1 ? gradients[0] : null)
   };

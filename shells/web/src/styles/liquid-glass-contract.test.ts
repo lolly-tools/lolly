@@ -59,7 +59,12 @@ test('tokens.css declares Liquid Glass tokens and accessibility/depth fallbacks'
 
 test('mobile view tabs float as Liquid Glass capsules with a refractive sliding lens', () => {
   assert.match(PROJECTS, /\.view-toggle\s*\{[^}]*background:\s*var\(--ui-liquid-glass-bg\)/);
-  assert.match(PROJECTS, /\.view-toggle-pill\s*\{[^}]*background:\s*color-mix\(in lch, var\(--ui-color-action-primary\), transparent 84%\);[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass-lens/);
+  assert.match(PROJECTS, /\.view-toggle-pill\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none/);
+  assert.match(PROJECTS, /\.view-toggle-pill::before\s*\{[^}]*background:\s*var\(--view-pill-tint-bg\);[^}]*mix-blend-mode:\s*var\(--view-pill-tint-blend\)/);
+  assert.match(PROJECTS, /\.view-toggle-pill::after\s*\{[^}]*background:\s*var\(--view-pill-specular\);[^}]*box-shadow:\s*var\(--ui-effect-liquid-glass-lens/);
+  assert.match(PROJECTS, /:root\s*\{[^}]*--view-pill-tint-blend:\s*multiply;/);
+  assert.match(PROJECTS, /html\[data-ui-depth="flat"\]\s*\{[^}]*--view-pill-tint-blend:\s*normal;/);
+  assert.match(PROJECTS, /html\[data-a11y-contrast="high"\]\s*\{[^}]*--view-pill-tint-blend:\s*normal;/);
   assert.doesNotMatch(PROJECTS, /@media\s+not\s*\(prefers-reduced-transparency:\s*reduce\)/);
   assert.match(PROJECTS, /:root\s*\{[^}]*--view-tab-adaptive:\s*1;/);
   assert.match(PROJECTS, /@media\s*\(prefers-reduced-transparency:\s*reduce\)\s*\{\s*:root\s*\{[^}]*--view-tab-adaptive:\s*initial;/);

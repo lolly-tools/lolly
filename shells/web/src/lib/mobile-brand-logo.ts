@@ -305,7 +305,11 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   // Sample each tab at its label. A light card can sit under just half the strip.
   const sampleViewTabs = (): void => {
-    const adaptive = win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() === '1';
+    const rawAdaptive =
+      win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() ||
+      win?.getComputedStyle(doc.documentElement).getPropertyValue('--view-tab-adaptive').trim() ||
+      '';
+    const adaptive = rawAdaptive === '1';
     if (!adaptive && !hadAdaptiveTabs) return;
     const themeLook = baseSurfacePolarity(lookNow(doc));
     const jelly = doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])');
@@ -351,8 +355,11 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     if (disposed || !topbarEl.isConnected) { teardown(); return; }
     sampleViewTabs();
     if (!slot || !activeMarks) return;
-    const target = slot.querySelector<HTMLElement>('.mobile-brand-logo-img--base') ?? slot;
-    const rect = target.getBoundingClientRect();
+    const baseTarget = slot.querySelector<HTMLElement>('.mobile-brand-logo-img--base');
+    const baseRect = baseTarget?.getBoundingClientRect();
+    const rect = baseRect && baseRect.width > 0 && baseRect.height > 0
+      ? baseRect
+      : slot.getBoundingClientRect();
     const profile = sampleBackdropProfile(doc, rect, topbarEl, activeMarks.basePolarity);
     if (!profile) return;
     const nextPolarity = nextSurfaceLook(surfacePolarity, profile.luminance);
@@ -496,6 +503,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     cancelScheduledSample();
     themes?.disconnect();
     doc.removeEventListener('scroll', onScrollOrResize, true);
+    doc.removeEventListener('scrollend', onScrollOrResize, true);
     doc.removeEventListener('load', onMediaLoad, true);
     win?.removeEventListener('resize', onScrollOrResize);
     win?.removeEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
@@ -616,6 +624,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   };
 
   doc.addEventListener('scroll', onScrollOrResize, { capture: true, passive: true });
+  doc.addEventListener('scrollend', onScrollOrResize, { capture: true, passive: true });
   doc.addEventListener('load', onMediaLoad, true);
   win?.addEventListener('resize', onScrollOrResize, { passive: true });
   win?.addEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
