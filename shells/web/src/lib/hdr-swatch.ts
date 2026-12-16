@@ -21,9 +21,28 @@
  *      unclamped brightness with zero Blob lifecycle leaks.
  */
 import {
-  colorCss, convertColor, convertSpace, describeColor, HDR_PQ_CICP, packPng, parseColor, pqEncodeFrame, pqToU16,
+  colorCss, convertColor, convertSpace, describeColor, encodeOklch, HDR_PQ_CICP, packPng, parseColor, pqEncodeFrame, pqToU16,
 } from '@lolly/engine';
-import type { DeepFrame } from '@lolly/engine';
+import type { ColorDescription, DeepFrame } from '@lolly/engine';
+import { displayAnchor, displaySupportsHdr } from './display-gamut.ts';
+import { hdrPngUrl } from './hdr-image.ts';
+import type { HdrExposure } from './hdr-image.ts';
+
+export interface LabSwatchInput {
+  id?: string;
+  name?: string;
+  value?: string;
+  css?: string;
+  faces?: Record<string, string | number[]>;
+}
+
+export interface ResolvedLabBrandSwatch {
+  pick: string;
+  hex: string;
+  real: string;
+  name: string;
+  oklch: { l: number; c: number; h: number } | null;
+}
 
 /** Linear headroom threshold above the `[0, 1]` SDR cube before a swatch needs HDR paint. */
 const HDR_HEADROOM_EPSILON = 1e-3;
@@ -171,4 +190,70 @@ export function syncHdrSwatchEl(
     el.style.removeProperty('--sw-hdr');
     el.removeAttribute('data-hdr-swatch');
   }
+}
+
+/** Widest authored CSS colour face on a brand swatch (`faces.rec2020`, `faces['display-p3']`, or `css`), else `null`. */
+export function widestSwatchFace(c: LabSwatchInput): string | null {
+  const f = c.faces;
+  if (f) {
+    for (const key of ['rec2020', 'display-p3'] as const) {
+      const v = f[key];
+      if (typeof v === 'string' && describeColor(v)) return v;
+    }
+  }
+  const css = c.css;
+  if (typeof css === 'string' && css.toLowerCase() !== String(c.value ?? '').toLowerCase() && describeColor(css)) return css;
+  return null;
+}
+
+/** Resolve up to 64 brand swatches for Color Lab with wide-gamut faces and HDR pick targets intact. */
+export function resolveLabBrandSwatches(list: readonly LabSwatchInput[]): ResolvedLabBrandSwatch[] {
+  return list.slice(0, 64).map((c): ResolvedLabBrandSwatch | null => {
+    const value = String(c.value ?? '');
+    const real = widestSwatchFace(c) ?? value;
+    const desc = describeColor(real) ?? describeColor(value);
+    const hex = describeColor(value)?.srgbHex ?? desc?.srgbHex;
+    if (!hex) return null;
+    return {
+      pick: hdrSwatchDataUrl(real) ? real : value,
+      hex,
+      real,
+      name: String(c.name ?? c.id ?? hex),
+      oklch: desc?.oklch ?? null,
+    };
+  }).filter((s): s is ResolvedLabBrandSwatch => s != null);
+}
+
+const SWATCH_HDR = new WeakMap<HTMLElement, string>();
+
+/** Back an active Color Lab swatch preview with an HDR Rec.2100-PQ cICP image on HDR displays. */
+export function paintHdrSwatchFill(
+  el: HTMLElement,
+  d: ColorDescription,
+  exp?: HdrExposure,
+  preview?: boolean,
+): void {
+  const prev = SWATCH_HDR.get(el);
+  if (prev) { URL.revokeObjectURL(prev); SWATCH_HDR.delete(el); }
+  el.style.backgroundImage = '';
+  if (d.alpha < 1 || !displaySupportsHdr() || preview === false) return;
+  const intrinsicHdr = hdrSwatchDataUrl(d.input);
+  if (intrinsicHdr) {
+    el.style.backgroundImage = `url("${intrinsicHdr}")`;
+    el.style.backgroundSize = 'cover';
+    return;
+  }
+  const encode = displayAnchor();
+  const [r, g, b] = encodeOklch(d.oklch.l, d.oklch.c, d.oklch.h, encode);
+  const byte = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
+  const solid = new Uint8ClampedArray([
+    byte(r), byte(g), byte(b), 255, byte(r), byte(g), byte(b), 255,
+    byte(r), byte(g), byte(b), 255, byte(r), byte(g), byte(b), 255,
+  ]);
+  try {
+    const url = hdrPngUrl(solid, 2, 2, encode === 'display-p3' ? 'display-p3-linear' : 'srgb-linear', exp, 8);
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = 'cover';
+    SWATCH_HDR.set(el, url);
+  } catch { /* keep the CSS fill from paintSwatch */ }
 }

@@ -70,8 +70,8 @@
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
-      "lines": 2144,
-      "largestFunctionLines": 2575,
+      "lines": 2101,
+      "largestFunctionLines": 2568,
       "importFanIn": 1,
       "importFanOut": 24,
       "typeEscapes": 0
