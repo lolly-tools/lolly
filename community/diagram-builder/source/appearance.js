@@ -77,10 +77,7 @@ export async function dbAppearance(inp) {
   const darkSurface = relLuminance(surface) < 0.3;
   let bg = color(inp.background, surface), card = color(inp.nodeFill, surface);
   if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, darkSurface ? 0.06 : 0.015);
-  if (!inp.background) {
-    if (inp.look === 'soft' || inp.look === 'studio') bg = dbMix(surface, primary, darkSurface ? 0.025 : 0.045);
-    else if (DB_LOOKS[inp.look]) bg = dbMix(surface, primary, darkSurface ? 0.016 : 0.024);
-  }
+  if (!inp.background && (inp.look === 'soft' || inp.look === 'studio')) bg = dbMix(surface, primary, darkSurface ? 0.025 : 0.045);
   let font = 'sans-serif', mono = 'monospace';
   async function token(path) {
     try { return set ? set.resolve('{' + path + '}') : host.tokens?.resolve ? await host.tokens.resolve('{' + path + '}', opts) : null; }
@@ -102,12 +99,14 @@ export async function dbAppearance(inp) {
     blur: clamp(dimension(shadow.blur) || 8, 1, 12), colour: color(shadow.color, '#10191d')
   } : null;
   const ground = bg === 'transparent' ? surface : bg;
-  const connectorTone = dbMix(primary, ground, darkSurface ? 0.18 : 0.24);
-  const borderFallback = dbMix(dbMix(ink, primary, 0.22), card, darkSurface ? 0.66 : 0.68);
+  const mutedSlot = slot('muted', '');
+  const quietConnector = mutedSlot && (host.color?.contrast ? host.color.contrast(mutedSlot, ground) >= 3 : contrastRatio(relLuminance(mutedSlot), relLuminance(ground)) >= 3)
+    ? mutedSlot
+    : primary;
   return { primary: primary, secondary: secondary, surface: surface, bg: bg, card: card,
     ink: color(inp.nodeText, ink), detail: slot('muted', dbMix(ink, card, 0.34)),
-    edge: color(inp.edgeColor, dbInk(ground, connectorTone, 3)),
-    border: color(inp.nodeStroke, slot('edge', borderFallback)),
+    edge: color(inp.edgeColor, dbInk(ground, quietConnector, 3)),
+    border: color(inp.nodeStroke, slot('edge', dbMix(ink, card, 0.72))),
     font: font, mono: mono, radius: dimension(radius), space: dimension(base), elevation: elevation,
     gradient: gradients.find((g) => g.path === inp.gradientToken) || (gradients.length === 1 ? gradients[0] : null)
   };

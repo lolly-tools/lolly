@@ -76,12 +76,11 @@ export function dbCard(n, S) {
   let fill = color(n.fill, S.nodeFill), focal = n.emphasis === 'accent' || (isLeadRoot && S.inp.focalEmphasis === 'first');
   const subtleLead = !focal && isLeadRoot && !n.fill && !S.inp.nodeFill && (S.look === 'minimal' || S.look === 'soft');
   if (!n.fill && !S.inp.nodeFill && S.look === 'flow') fill = dbMix(n.accent, S.nodeFill, isLeadRoot ? 0.82 : 0.9);
-  if (subtleLead) fill = dbMix(S.brand.primary, fill, 0.91);
   if (!n.fill && !S.inp.nodeFill && focal) fill = S.brand.primary;
   const ink = dbInk(fill, S.nodeText, 4.5), detail = dbInk(fill, S.detailColor, 4.5);
   let stroke = color(n.stroke, S.nodeStroke);
-  if (subtleLead && !n.stroke && !S.inp.nodeStroke) stroke = dbMix(S.brand.primary, stroke, 0.42);
-  const width = n.strokeWidth > 0 ? n.strokeWidth : (subtleLead ? Math.max(1.25, S.cardBorderWidth) : S.cardBorderWidth);
+  if (subtleLead && !n.stroke && !S.inp.nodeStroke) stroke = S.brand.primary;
+  const width = n.strokeWidth > 0 ? n.strokeWidth : (subtleLead ? Math.max(1.75, S.cardBorderWidth) : S.cardBorderWidth);
   const geom = shapeGeom(n.shape, n.x, n.y, n.w, n.h, S, stroke, width), d = geom.outline;
   let out = '<g' + dbCardAttrs(n, S) + ' data-diagram-node="' + esc(n.id) + '">';
   if (d) {
@@ -96,6 +95,7 @@ export function dbCard(n, S) {
       }
     }
     if (width > 0) out += dbStroke(d, stroke, width);
+    if (subtleLead && (n.shape === 'rounded' || n.shape === 'box') && n.w > 36) out += dbFill(roundedRectPath(n.x + 14, n.y + 1, Math.max(12, n.w - 28), 3, 1.5), S.brand.primary);
     if (S.look === 'editorial' && !focal && (n.shape === 'rounded' || n.shape === 'box')) out += dbFill(roundedRectPath(n.x + 1, n.y + 13, 3, Math.max(8, n.h - 26), 1.5), n.accent);
   }
   out += geom.decor;
