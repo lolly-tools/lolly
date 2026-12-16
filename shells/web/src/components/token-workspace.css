@@ -68,6 +68,7 @@
 .tk-chip {
   flex: 0 0 auto; display: inline-block; width: 2.5em; height: 2.5em; border-radius: var(--ui-radius-pill);
   background:
+    linear-gradient(var(--sw-wide, var(--sw, transparent)), var(--sw-wide, var(--sw, transparent))),
     linear-gradient(var(--sw, transparent), var(--sw, transparent)),
     repeating-conic-gradient(var(--ui-color-surface-muted) 0% 25%, var(--ui-color-surface-raised) 0% 50%) 50% / 8px 8px;
   box-shadow: var(--edge-faint);

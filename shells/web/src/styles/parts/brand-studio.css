@@ -387,8 +387,11 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
 .be-swatch-chip {
   position: absolute; inset: 0; display: block;
   /* The colour rides OVER a checkerboard, so a translucent swatch shows its
-     alpha (the checker peeks through) instead of reading as a solid colour. */
+     alpha (the checker peeks through) instead of reading as a solid colour.
+     --sw-wide layers the authored Display-P3 / wide-gamut CSS value over the
+     sRGB --sw fallback on iPads, iPhones and P3 Macs. */
   background:
+    linear-gradient(var(--sw-wide, var(--sw, transparent)), var(--sw-wide, var(--sw, transparent))),
     linear-gradient(var(--sw, transparent), var(--sw, transparent)),
     repeating-conic-gradient(hsl(var(--muted-foreground) / .35) 0% 25%, hsl(var(--card)) 0% 50%) 50% / 8px 8px;
   /* A uniform 10% hairline drawn OVER the colour, so a swatch the same value as
@@ -440,6 +443,7 @@ button.be-ramp-cell.is-selected { box-shadow: inset 0 0 0 2px hsl(var(--ring)), 
 .be-editor-chip {
   flex: 0 0 auto; width: 26px; height: 26px; border-radius: calc(var(--radius) * .45);
   background:
+    linear-gradient(var(--sw-wide, var(--sw, transparent)), var(--sw-wide, var(--sw, transparent))),
     linear-gradient(var(--sw, transparent), var(--sw, transparent)),
     repeating-conic-gradient(hsl(var(--muted-foreground) / .28) 0% 25%, transparent 0% 50%) 0 0 / 8px 8px;
   box-shadow: var(--edge-faint);
@@ -1742,6 +1746,7 @@ a.tk-sec-act { text-decoration: none; }
 .tk-ramp .stu-chip {
   flex: 0 0 auto; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--ui-radius-control); cursor: pointer;
   background:
+    linear-gradient(var(--sw-wide, var(--sw, transparent)), var(--sw-wide, var(--sw, transparent))),
     linear-gradient(var(--sw, transparent), var(--sw, transparent)),
     repeating-conic-gradient(var(--ui-color-surface-muted) 0% 25%, var(--ui-color-surface-raised) 0% 50%) 50% / 8px 8px;
   box-shadow: var(--edge-faint);
@@ -2114,6 +2119,7 @@ code.tk-row-value { font-family: var(--ui-type-mono-family); }
     border-radius: calc(var(--radius) * .6);
     cursor: pointer;
     background:
+      linear-gradient(var(--sw-wide, var(--sw, transparent)), var(--sw-wide, var(--sw, transparent))),
       linear-gradient(var(--sw, transparent), var(--sw, transparent)),
       repeating-conic-gradient(hsl(var(--muted-foreground) / .35) 0% 25%, hsl(var(--card)) 0% 50%) 50% / 8px 8px;
     box-shadow: var(--edge-faint);

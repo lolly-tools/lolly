@@ -97,9 +97,12 @@ import {
 } from '../lib/gamut-slider.ts';
 import type { GamutChannel } from '../lib/gamut-slider.ts';
 import {
-  onDisplayGamutChange, acquire2d, displayAnchorGamut, displayAnchor, displaySupportsHdr,
+  onDisplayGamutChange, acquire2d, displayAnchorGamut, displaySupportsHdr,
 } from '../lib/display-gamut.ts';
-import { hdrPngUrl } from '../lib/hdr-image.ts';
+import {
+  hdrSwatchAttr, hdrSwatchStyleVar, paintHdrSwatchFill, resolveLabBrandSwatches,
+} from '../lib/hdr-swatch.ts';
+import type { LabSwatchInput, ResolvedLabBrandSwatch } from '../lib/hdr-swatch.ts';
 import type { HdrExposure } from '../lib/hdr-image.ts';
 import { jellyActive, ensureJelly } from '../lib/jelly.ts';
 import { icon } from '../lib/icons.ts';
@@ -123,33 +126,7 @@ import { escape } from '../utils.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
-/**
- * One brand colour as `host.tokens.colors()` hands it over. `value` is ALWAYS an
- * sRGB hex (the engine bakes the canonical value down in `tokens.ts` `toSwatch`);
- * the only place a wider-gamut value survives is an authored `faces` override
- * (v1.77 - keyed by a CSS space name like `display-p3`/`rec2020`, or a profile id),
- * which is what lets a display-gamut badge ever be meaningful (see `renderBrand`).
- */
-interface LabSwatchInput {
-  id?: string;
-  name?: string;
-  value?: string;
-  faces?: Record<string, string | number[]>;
-}
-
-/** A brand swatch resolved once at mount, then re-badged as the target moves. */
-interface BrandSwatch {
-  /** What a click seeds - the token's own sRGB hex, so picking is unchanged. */
-  pick: string;
-  /** The guaranteed-parseable sRGB hex, painted as the fallback fill and shown in the tip. */
-  hex: string;
-  /** The richest CSS value available (a wide face, else `hex`) - painted on top so a
-   *  wide-gamut brand colour shows as itself, and the basis for the gamut verdict. */
-  real: string;
-  name: string;
-  /** The OKLCH of `real`, or null if it would not parse. The badge decision reads this. */
-  oklch: { l: number; c: number; h: number } | null;
-}
+type BrandSwatch = ResolvedLabBrandSwatch;
 
 /** The host surface this view needs - only the brand palette, and optionally. */
 export interface ColorLabHost {
@@ -790,8 +767,8 @@ export async function mountColorLab(view: HTMLElement, host: ColorLabHost, param
       // palette as that vision type sees it - a diagnostic overlay, never a token edit.
       const fill = cvdMode === 'normal' ? sw.hex : simulatePalette(sw.hex, cvdMode, sev);
       const real = cvdMode === 'normal' ? sw.real : fill;
-      return `<button type="button" class="lab-brand-sw"${oog ? ' data-oog="true"' : ''} data-lab-brand-pick="${escape(sw.pick)}"
-        style="--sw:${escape(fill)};--sw-real:${escape(real)}" title="${escape(tip)}" aria-label="${escape(label)}">${badge}</button>`;
+      return `<button type="button" class="lab-brand-sw"${oog ? ' data-oog="true"' : ''}${cvdMode === 'normal' ? hdrSwatchAttr(real) : ''} data-lab-brand-pick="${escape(sw.pick)}"
+        style="--sw:${escape(fill)};--sw-real:${escape(real)}${cvdMode === 'normal' ? hdrSwatchStyleVar(real) : ''}" title="${escape(tip)}" aria-label="${escape(label)}">${badge}</button>`;
     }).join('');
   }
 
@@ -2808,14 +2785,7 @@ export async function mountColorLab(view: HTMLElement, host: ColorLabHost, param
     const section = $('[data-lab-brand-section]');
     // Resolve each swatch's TRUE colour ONCE, then `renderBrand` re-badges from
     // this list on every target change without re-reading tokens.
-    brandSwatches = list.slice(0, 64).map((c): BrandSwatch | null => {
-      const value = String(c.value ?? '');           // ALWAYS an sRGB hex (tokens.ts bakes it)
-      const real = widestFace(c) ?? value;           // the richest value we actually have
-      const desc = describeColor(real) ?? describeColor(value);
-      const hex = describeColor(value)?.srgbHex ?? desc?.srgbHex;
-      if (!hex) return null;
-      return { pick: value, hex, real, name: String(c.name ?? c.id ?? hex), oklch: desc?.oklch ?? null };
-    }).filter((s): s is BrandSwatch => s != null);
+    brandSwatches = resolveLabBrandSwatches(list);
     if (mount && brandSwatches.length) {
       renderBrand();
       // The contrast matrix is a PALETTE diagnostic, so it only has something to say
@@ -2969,26 +2939,6 @@ export function simulatePalette(hex: string, mode: CvdMode, severity = 1): strin
   return simulateCvdHex(hex, mode, severity) ?? hex;
 }
 
-/**
- * The widest-gamut authored face on a brand swatch as a CSS colour string, or
- * null when it has none we can read.
- *
- * `faces` (engine `color-faces.ts`) are per-target overrides; only the STRING
- * ones are colours (an ICC face is four ink numbers, not a paintable value). This
- * is the ONLY place a swatch carries a value wider than its baked sRGB `value`, so
- * it is what makes a Display-P3/Rec.2020 badge meaningful when the brand authored
- * one. Rec.2020 before Display-P3, so the richest available value wins.
- */
-function widestFace(c: LabSwatchInput): string | null {
-  const f = c.faces;
-  if (!f) return null;
-  for (const key of ['rec2020', 'display-p3'] as const) {
-    const v = f[key];
-    if (typeof v === 'string' && describeColor(v)) return v;
-  }
-  return null;
-}
-
 /** `?c=<any css colour>` from the route params. */
 function seedFrom(params: string): string | null {
   try {
@@ -3068,46 +3018,7 @@ function paintSwatch(el: HTMLElement, d: ColorDescription, exp?: HdrExposure, pr
   // over the surface it shows through, since that is what the label sits on.
   // An authored value only the browser can read falls back to the rendered hex.
   el.style.color = swatchInk(d.input, d.alpha < 1 ? surfaceUnder(el) : undefined) ?? swatchInk(d.srgbHex)!;
-  paintSwatchHdr(el, d, exp, preview);
-}
-
-/** The blob URL currently backing each swatch's HDR fill, so it can be revoked. */
-const SWATCH_HDR = new WeakMap<HTMLElement, string>();
-
-/**
- * On an HDR display, back the preview with a Rec.2100-PQ cICP image of the colour
- * instead of the CSS fill, so a bright colour GLOWS above SDR white and a wide one
- * shows unclamped - the same headroom the slice charts use (lib/hdr-image.ts). A CSS
- * `background`/`color()` can carry wide gamut but nothing above SDR white; only an
- * HDR image can, and it works on every HDR display (WebKit and Chromium alike -
- * there is no live interaction here that would want the canvas path). The colour is
- * a tiny solid, so this encodes inline; the CSS fill from paintSwatch stays as the
- * fallback under it (and on non-HDR displays the image is simply never set).
- */
-function paintSwatchHdr(el: HTMLElement, d: ColorDescription, exp?: HdrExposure, preview?: boolean): void {
-  const prev = SWATCH_HDR.get(el);
-  if (prev) { URL.revokeObjectURL(prev); SWATCH_HDR.delete(el); }
-  el.style.backgroundImage = ''; // clear any prior HDR fill → CSS colour shows through
-  // `preview === false` is the A/B toggle's SDR side (plan 154 WP-5): the swatch drops
-  // its glow to match the charts. On an SDR display displaySupportsHdr() is already
-  // false, so the swatch was never lifted there and this stays byte-identical. A
-  // translucent subject keeps its CSS fill on every display: the image is an opaque
-  // solid at full strength, which would hide the alpha the ink was measured on.
-  if (d.alpha < 1 || !displaySupportsHdr() || preview === false) return;
-  const encode = displayAnchor();
-  // encodeOklch is the engine's painter path (the same one the slices/quads use), so
-  // the preview and the charts cannot disagree; a colour past the display gamut is
-  // mapped to its boundary here, exactly as a pixel in a slice would be.
-  const [r, g, b] = encodeOklch(d.oklch.l, d.oklch.c, d.oklch.h, encode);
-  const byte = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 255);
-  const solid = new Uint8ClampedArray([byte(r), byte(g), byte(b), 255, byte(r), byte(g), byte(b), 255,
-    byte(r), byte(g), byte(b), 255, byte(r), byte(g), byte(b), 255]); // 2×2 solid
-  try {
-    const url = hdrPngUrl(solid, 2, 2, encode === 'display-p3' ? 'display-p3-linear' : 'srgb-linear', exp, 8);
-    el.style.backgroundImage = `url("${url}")`;
-    el.style.backgroundSize = 'cover';
-    SWATCH_HDR.set(el, url);
-  } catch { /* keep the CSS fill from paintSwatch */ }
+  paintHdrSwatchFill(el, d, exp, preview);
 }
 
 /** Multiply a hex toward black by `k` - the solid's soft top-light. */

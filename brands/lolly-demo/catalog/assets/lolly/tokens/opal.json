@@ -427,7 +427,7 @@
           }
         },
         "daylight": {
-          "$value": "#ffffff",
+          "$value": "oklch(170.15% 0 0)",
           "$description": "Daylight",
           "$extensions": {
             "tools.lolly.opal": {

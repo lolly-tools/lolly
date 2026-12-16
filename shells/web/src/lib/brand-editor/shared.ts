@@ -713,7 +713,8 @@ export function mountPrintLock(mount: HTMLElement, ctx: PrintLockCtx): { render:
 // recolour paths (syncTileMeta) all compose the same accessible-name string.
 
 export function tileHtml(s: BrandSwatch, idx: number, roleGlyph?: string): string {
-  return swatchTile({ label: s.name, hex: s.hex, locked: !!s.lock }, { idx, roleGlyph });
+  const css = s.css ?? (s.isAlias ? undefined : s.raw);
+  return swatchTile({ label: s.name, hex: s.hex, ...(css ? { css } : {}), locked: !!s.lock }, { idx, roleGlyph });
 }
 
 /** Identity of one starter swatch: its key AND its stored value. The definition

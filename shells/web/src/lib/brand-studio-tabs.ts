@@ -29,6 +29,7 @@ import { colourRoleCopies } from './design-system/colour-role-copies.ts';
 import { leadTokenSet } from './design-system/leads.ts';
 import { roleReadouts, rampStepName, type RoleContrast } from './design-system/roles.ts';
 import { rolePathName, swatchTile } from './swatches.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, widePaintStyleVar } from './hdr-swatch.ts';
 import { icon, ICON_METAPHORS, type IconName } from './icons.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 import type { SwatchExportFormat } from './swatch-export.ts';
@@ -252,7 +253,7 @@ const sentence = (s: string): string => { const w = s.replace(/[-_]+/g, ' ').tri
 const roleRowName = (s: BrandSwatch): string => rolePathName(s.key);
 const isUiKey = isUiTokenKey;
 
-interface ColourRow { key: string; name: string; hex: string; value: string; starter: boolean; title: string }
+interface ColourRow { key: string; name: string; hex: string; css?: string; value: string; starter: boolean; title: string }
 interface ColourGroup {
   id: string; label: string; ramp: boolean; neutral: boolean; note: boolean; rows: ColourRow[];
   /** The design system's colour roles, once each in its own words and order (plans/352). */
@@ -328,7 +329,9 @@ export function tokensRoomModel(
       rows: items.map(s => ({
         key: s.key,
         name: s.kind === 'semantic' ? roleRowName(s) : rampStepName(s.name, s.key),
-        hex: s.hex, value: s.hex || String(s.raw), starter: isStarter(s),
+        hex: s.hex, ...(s.css ? { css: s.css } : {}),
+        value: (s.css && widePaintStyleVar(s.css, s.hex) ? s.css : s.hex) || String(s.raw),
+        starter: isStarter(s),
         title: s.kind === 'semantic' && s.name !== roleRowName(s) ? s.name : '',
       })),
     };
@@ -345,7 +348,7 @@ export function tokensRoomModel(
       let hex = s?.hex ?? '';
       if (!hex) { try { hex = colorToHex(resolve(role.path)) ?? ''; } catch { hex = ''; } }
       if (!hex.startsWith('#')) return [];
-      return [{ key: role.path, name: role.label, hex, value: hex, starter: s ? isStarter(s) : false, title: role.description ?? '' }];
+      return [{ key: role.path, name: role.label, hex, ...(s?.css ? { css: s.css } : {}), value: hex, starter: s ? isStarter(s) : false, title: role.description ?? '' }];
     });
     const shown = new Set([...rows.map(r => r.key), ...copies.secondNames.keys()]);
     for (const g of groups) if (!g.ramp) g.rows = g.rows.filter(r => !shown.has(r.key));
@@ -674,7 +677,7 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
     // tag on each row only where a group mixes the two.
     const allStarter = g.rows.length > 0 && g.rows.every(r => r.starter);
     if (g.ramp) {
-      const chips = g.rows.map(r => { chipKeys.push(r.key); return swatchTile({ label: tRaw('Copy the reference for {name}', { name: `${r.name} ${r.hex}` }), hex: r.hex }, { size: 'sm', idx: chipKeys.length - 1 }); }).join('');
+      const chips = g.rows.map(r => { chipKeys.push(r.key); return swatchTile({ label: tRaw('Copy the reference for {name}', { name: `${r.name} ${r.hex}` }), hex: r.hex, ...(r.css ? { css: r.css } : {}) }, { size: 'sm', idx: chipKeys.length - 1 }); }).join('');
       return `<div class="tk-group tk-group--ramp">
         <div class="tk-group-head"><span class="tk-group-name">${escape(g.label)}</span>${g.neutral ? '' : `<span class="tk-group-n">${g.rows.length}</span>`}${allStarter && !g.note ? starterTag() : ''}</div>
         <div class="tk-ramp">${chips}</div>
@@ -685,7 +688,11 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
     return `<div class="tk-group${open ? ' is-open' : ''}" data-tk-group="${escape(g.id)}">
       <div class="tk-group-head"><span class="tk-group-name">${escape(g.label)}</span><span class="tk-group-n">${g.rows.length}</span>${allStarter ? starterTag() : ''}</div>
       ${g.roles ? `<p class="tk-group-note">${t('Each role holds a colour for every colourway and look. Change them in the Colour roles table in Colours.')}</p>` : ''}
-      <ul class="tk-colors" role="list">${g.rows.map(r => `<li class="tk-color"${r.title ? ` title="${escape(r.title)}"` : ''}><span class="tk-chip" style="--sw:${escape(r.hex || 'transparent')}" aria-hidden="true"></span><span class="tk-color-main"><span class="tk-color-line"><span class="tk-color-name">${escape(r.name)}</span>${r.starter && !allStarter ? starterTag() : ''}<code class="tk-color-value">${escape(r.value)}</code></span>${refBtn(`{${r.key}}`)}</span></li>`).join('')}</ul>
+      <ul class="tk-colors" role="list">${g.rows.map(r => {
+        const src = r.css ?? r.hex;
+        const wideStyle = `${widePaintStyleVar(src, r.hex)}${hdrSwatchStyleVar(src)}`;
+        return `<li class="tk-color"${r.title ? ` title="${escape(r.title)}"` : ''}><span class="tk-chip"${hdrSwatchAttr(src)} style="--sw:${escape(r.hex || 'transparent')}${escape(wideStyle)}" aria-hidden="true"></span><span class="tk-color-main"><span class="tk-color-line"><span class="tk-color-name">${escape(r.name)}</span>${r.starter && !allStarter ? starterTag() : ''}<code class="tk-color-value">${escape(r.value)}</code></span>${refBtn(`{${r.key}}`)}</span></li>`;
+      }).join('')}</ul>
       ${g.rows.length > GROUP_PEEK ? `<button type="button" class="be-btn be-btn--sm tk-group-more" data-tk-more="${g.rows.length}" aria-expanded="${open}">${open ? t('Show fewer') : t('Show all {n}', { n: g.rows.length })}</button>` : ''}
     </div>`;
   };
@@ -725,7 +732,11 @@ export function mountTokensPanel(mount: HTMLElement, ctx: StudioTabCtx): StudioP
       return;
     }
     const ownHexes = m.groups.flatMap(g => g.rows).filter(r => r.hex && !r.starter && !isRoleKey(r.key)).slice(0, 5);
-    const firstHexes = ownHexes.map(r => `<span class="tk-chip" style="--sw:${escape(r.hex)}"></span>`).join('');
+    const firstHexes = ownHexes.map(r => {
+      const src = r.css ?? r.hex;
+      const wideStyle = `${widePaintStyleVar(src, r.hex)}${hdrSwatchStyleVar(src)}`;
+      return `<span class="tk-chip"${hdrSwatchAttr(src)} style="--sw:${escape(r.hex)}${escape(wideStyle)}"></span>`;
+    }).join('');
     const brandFace = m.fonts.find(f => f.key === 'font.brand') ?? m.fonts[0];
     const faceStack = brandFace ? brandFontStack(brandFace.raw, 'sans-serif') : null;
     const tiles = `<nav class="tk-overview" aria-label="${escape(t('Token sections'))}" data-tk-overview>

@@ -14,6 +14,7 @@ import { getSwatchFaces, getSwatchPrintOverride, primaryAnchorPath, setSwatchVal
 import { colorFieldHtml, wireColorField } from '../../components/color-field.ts';
 import { serializeColor, storageFormatOf } from '../color-formats.ts';
 import type { StorageFormat } from '../color-formats.ts';
+import { syncHdrSwatchEl } from '../hdr-swatch.ts';
 import { t, tRaw } from '../../i18n.ts';
 import { samePath } from './shared.ts';
 import { bindOp, type BrandEditorCtx } from './context.ts';
@@ -92,15 +93,19 @@ export function writeSwatchHex(bedit: BrandEditorCtx, idx: number, rawHex: strin
   // detaches it to a literal, which is when the storage toggle starts to bite.
   const stored = serializeColor(colorToHex(hex) ?? hex, fmt);
   setSwatchValue(bedit.doc, cur.path, stored);
-  cur.hex = colorToHex(hex) ?? hex; cur.raw = stored;
+  cur.hex = colorToHex(hex) ?? hex; cur.raw = stored; cur.css = stored;
   if (cur.isAlias) { cur.isAlias = false; if (idx === bedit.selected && storedRow) storedRow.hidden = false; }
   const tile = palMount?.querySelector<HTMLElement>(`[data-be-tile="${idx}"]`);
   if (tile) {
     tile.style.setProperty('--sw', cur.hex);
+    syncHdrSwatchEl(tile, cur.raw, cur.hex);
     tile.classList.remove('is-empty');
     bedit.replace.syncTileMeta(tile, cur);
   }
-  if (idx === bedit.selected && editorChip) editorChip.style.setProperty('--sw', cur.hex);
+  if (idx === bedit.selected && editorChip) {
+    editorChip.style.setProperty('--sw', cur.hex);
+    syncHdrSwatchEl(editorChip, cur.raw, cur.hex);
+  }
   if (idx === bedit.selected && opts.rerenderField) renderEditField(bedit, cur.hex);
   bedit.state.persist();
 } // viewport breathing room, and the tile↔card gap
@@ -154,7 +159,10 @@ export const openEditor = (bedit: BrandEditorCtx, idx: number, tile: HTMLElement
   const nameInput = editorEl.querySelector<HTMLInputElement>('[data-be-editor-name]')!;
   const delBtn = editorEl.querySelector<HTMLButtonElement>('[data-be-editor-del]')!;
   renderEditField(bedit, s.hex);
-  if (editorChip) editorChip.style.setProperty('--sw', s.hex || 'transparent');
+  if (editorChip) {
+    editorChip.style.setProperty('--sw', s.hex || 'transparent');
+    syncHdrSwatchEl(editorChip, s.css ?? (s.isAlias ? null : s.raw), s.hex);
+  }
   nameInput.value = s.name;
   // Everything is deletable: real removal for the user's own swatches, an
   // exclusion (hide) for derived ramp steps + roles - see the Delete handler.

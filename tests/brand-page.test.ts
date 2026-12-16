@@ -14,8 +14,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { kangarooArt } from '../shells/web/src/components/kangaroo-art.ts';
+import { hdrSwatchDataUrl } from '../shells/web/src/lib/hdr-swatch.ts';
 import { colourwayAxis } from '../engine/src/colourway.ts';
-import { createTokenSet } from '../engine/src/tokens.ts';
+import { colorToHex, createTokenSet } from '../engine/src/tokens.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const read = (rel: string): string => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -53,10 +54,12 @@ test('every Opal swatch on the page carries its design-system value, and none is
   for (const [, token = '', hex = '', , code = ''] of swatches) {
     const value = BRAND[token]?.$value;
     assert.ok(value, `color.brand.${token} exists in Lolly Demo`);
-    assert.equal(hex, value.toLowerCase(), `${token} is painted with its token value`);
+    assert.equal(hex, colorToHex(value)?.toLowerCase(), `${token} is painted with its sRGB token value`);
     if (token !== 'daylight') assert.equal(code, hex, `${token} prints the value it paints`);
     seen.add(token);
   }
+  assert.equal(BRAND.daylight?.$value, 'oklch(170.15% 0 0)', 'Daylight carries its ~1,000-nit OKLCH value');
+  assert.ok(PAGE.includes(hdrSwatchDataUrl(BRAND.daylight!.$value)!), '/brand embeds the Rec.2100-PQ cICP HDR fill for Daylight');
   const missing = Object.keys(BRAND).filter(name => !name.startsWith('$') && !INTERFACE_SHADES.has(name) && !seen.has(name));
   assert.deepEqual(missing, [], 'every Opal colour appears on the page');
 });

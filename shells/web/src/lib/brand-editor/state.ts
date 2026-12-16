@@ -44,7 +44,10 @@ export const syncPickerSwatches = (bedit: BrandEditorCtx): void => {
   const { root } = bedit;
   const opts = bedit.swatches
     .filter(s => s.hex && s.kind !== 'semantic')
-    .map(s => ({ value: s.hex, label: s.name, group: s.group, ref: s.isAlias ? null : `{${s.key}}` }));
+    .map(s => {
+      const wide = s.css ?? (!s.isAlias ? s.raw : undefined);
+      return { value: s.hex, ...(wide && wide !== s.hex ? { wide } : {}), label: s.name, group: s.group, ref: s.isAlias ? null : `{${s.key}}` };
+    });
   setSwatches([{ value: 'transparent', label: t('Transparent'), group: null, ref: null }, ...opts]);
   refreshSwatches(root);
 };
@@ -118,7 +121,7 @@ export const persist = (bedit: BrandEditorCtx, immediate = false): void => {
       // Reflect the new palette in every picker without a tool remount.
       try {
         const cols = withoutLeadColours((await tokens?.colors?.()) ?? []);
-        setSwatches(cols.map(c => ({ value: c.value, label: c.name, group: c.group, ref: c.ref })));
+        setSwatches(cols.map(c => ({ value: c.value, ...(c.css ? { wide: c.css } : {}), label: c.name, group: c.group, ref: c.ref })));
       } catch { /* pickers refresh on next tool mount regardless */ }
     } catch (err) {
       if (revision === bedit.saveRevision) for (const status of statuses) { status.classList.add('is-error'); status.textContent = tRaw("Couldn't save: {error}", { error: String((err as { message?: unknown })?.message ?? err) }); }

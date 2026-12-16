@@ -11,6 +11,8 @@
  * fails its gate draws nothing rather than a guess.
  */
 import { colorToHex } from '../../../../engine/src/tokens.ts';
+import { colorCss } from '../../../../engine/src/color-face.ts';
+import { hdrSwatchAttr, hdrSwatchStyleVar, widePaintStyleVar } from '../lib/hdr-swatch.ts';
 import { brandFontStack, uiTokenCssValue } from '../brand-vars.ts';
 import { icon } from '../lib/icons.ts';
 import { escape as esc } from '../utils.ts';
@@ -88,7 +90,10 @@ export function tokenPreviewHtml(type: string | undefined | null, value: unknown
   switch (type) {
     case 'color': {
       const hex = hexOf(value);
-      return hex ? `<span class="tk-chip" style="--sw:${esc(hex)}" aria-hidden="true"></span>` : '';
+      if (!hex) return '';
+      const rawCss = opts.css ?? colorCss(value);
+      const wideStyle = `${widePaintStyleVar(rawCss, hex)}${hdrSwatchStyleVar(rawCss)}`;
+      return `<span class="tk-chip"${hdrSwatchAttr(rawCss)} style="--sw:${esc(hex)}${esc(wideStyle)}" aria-hidden="true"></span>`;
     }
     case 'shadow': {
       const css = uiTokenCssValue('shadow', value);

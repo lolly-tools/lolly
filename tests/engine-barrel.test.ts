@@ -1919,6 +1919,9 @@ const EXPECTED: readonly string[] = [
   'lowerChartToDrawOps',
   'outlineDesignDrawText',
   'renderChartSpecSvgFragment',
+  'colorCss',
+  'swatchFace',
+  'tokenColorVar',
   'unpackTokenSync',
   'unwrapChartPayload',
 ];

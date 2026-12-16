@@ -198,7 +198,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `cmyk-separation.ts` | RGB to CMYK through a press profile: the separation a print export writes. | yes | `tests/cmyk-separation.test.ts` | – |
 | `color-curve.ts` | color-curve.ts - a serializable tonal-curve model for brand colour ramps. | yes | `tests/color-curve.test.ts` | – |
 | `color-describe.ts` | One colour, fully described. | yes | `tests/color-describe.test.ts` | – |
-| `color-face.ts` | Select an authored colour face without reducing wide-gamut values to hex. | no | `tests/color-face.test.ts` | – |
+| `color-face.ts` | Select an authored colour face without reducing wide-gamut values to hex. | yes | `tests/color-face.test.ts` | – |
 | `color-faces.ts` | A brand colour's FACES: one canonical value, plus what it becomes in every space and on every press it can be expressed in. | yes | `tests/color-faces.test.ts` | – |
 | `color-table.ts` | The colour table in a standards document (plan 380): swatches read from the positioned lines of text a page prints, with the filled rectangle each one sits beside. | no | `tests/color-table.test.ts` | yes |
 | `color-tools.ts` | Colour tools: perceptual metrics and ramp math on top of brand-derive's OKLab core. | yes | `tests/color-tools.test.ts` | – |

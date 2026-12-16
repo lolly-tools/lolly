@@ -801,6 +801,7 @@ export { gamutSolid, projectGamutSolid, projectSolidPoint, projectSolidPoints, s
 // it is engine-side rather than living in the brand editor.
 export { readFaces, writeFace, colorFaces, faceDrift, canonicalValue } from './color-faces.ts';
 export type { StoredFace } from './color-faces.ts';
+export { colorCss, swatchFace, tokenColorVar } from './color-face.ts';
 // An image's colours as a cloud in the same space the solid is drawn in.
 export { imageColorCloud, UNIQUE_CAP } from './image-cloud.ts';
 export type { ImageCloud, CloudPoint, CloudSpace } from './image-cloud.ts';

@@ -226,9 +226,9 @@ export function parseOklch(s: string): Oklch | null {
 const fmtNum = (n: number, dp: number): string =>
   n.toFixed(dp).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
 
-/** Format as a CSS string: `"oklch(62% 0.11 250)"` (deterministic, round-trip safe). */
+/** Format as a CSS string: `"oklch(62% 0.11 250)"` (deterministic, round-trip safe; preserves L > 100% for HDR tokens). */
 export function formatOklch(c: Oklch): string {
-  const l = fmtNum(clamp01(c.l) * 100, 2);
+  const l = fmtNum(Math.max(0, c.l) * 100, 2);
   const cc = fmtNum(Math.max(0, c.c), 4);
   const h = fmtNum(normHue(c.h), 2);
   const a = c.alpha != null && c.alpha < 1 ? ` / ${fmtNum(clamp01(c.alpha), 3)}` : '';

@@ -27,7 +27,7 @@
  */
 
 import {
-  clamp, colorToHex, TOKEN_EXT, readFaces, writeFace,
+  clamp, colorCss, colorToHex, TOKEN_EXT, readFaces, writeFace,
   parseOklch, formatOklch, sampleCurve, defaultColorCurve, serializeCurve,
   solveLightnessForApca, hexToOklch, oklchToHex, clipToGamut,
 } from '@lolly/engine';
@@ -105,6 +105,8 @@ export interface BrandSwatch {
   raw: string;
   /** Resolved sRGB hex for the tile ('' when it can't be resolved, e.g. an alias). */
   hex: string;
+  /** Resolved wide-gamut / HDR CSS colour (Display-P3 face, OKLCH or color()), when present. */
+  css?: string;
   isAlias: boolean;
   kind: 'ramp' | 'spectrum' | 'custom' | 'semantic' | 'other';
   /** Top-level set (base/light/dark) when the doc is multi-set, else null. */
@@ -210,7 +212,12 @@ function leadSwatch(
     // resolver was built for.
     const target = raw.trim().slice(1, -1).trim();
     for (const key of [target, swatch.key]) {
-      try { swatch.hex = colorToHex(resolve(key)) ?? ''; } catch { swatch.hex = ''; }
+      try {
+        const resolved = resolve(key);
+        swatch.hex = colorToHex(resolved) ?? '';
+        const resolvedCss = colorCss(resolved);
+        if (resolvedCss) swatch.css = resolvedCss;
+      } catch { swatch.hex = ''; }
       if (swatch.hex) break;
     }
   }
@@ -248,13 +255,19 @@ function toSwatch(
   // A literal resolves directly; an {alias} needs the caller's token set (a role
   // otherwise has no colour of its own to show).
   let hex = colorToHex(raw) ?? '';
+  let resolvedRaw: unknown = isAlias ? undefined : raw;
   if (!hex && isAlias && resolve) {
-    try { hex = colorToHex(resolve(key)) ?? ''; } catch { /* unresolvable → blank chip */ }
+    try {
+      resolvedRaw = resolve(key);
+      hex = colorToHex(resolvedRaw) ?? '';
+    } catch { /* unresolvable → blank chip */ }
   }
   // A per-group "+ Add" on a derived section (Primary/Neutral/…) creates a
   // CUSTOM swatch tagged with that section's heading (addSwatch's displayGroup)
   // - the tag only relabels where the tile renders, never what the token is.
   const extNs = isRec(extensions) ? (extensions as Rec)[TOKEN_EXT] : null;
+  const p3Face = readFaces(extNs).get('display-p3')?.value;
+  const css = (typeof p3Face === 'string' ? colorCss(p3Face) : null) ?? colorCss(resolvedRaw) ?? undefined;
   let groupTag = isRec(extNs) && typeof (extNs as Rec).group === 'string' ? String((extNs as Rec).group) : null;
   // A "Roles" tag means "the current theme's Roles section", never a section
   // of its own - the walker passes the live label (a legacy theme-suffixed
@@ -264,7 +277,7 @@ function toSwatch(
   return {
     path, key, group: groupTag || group,
     name: typeof desc === 'string' && desc ? desc : prettify(leaf),
-    raw, hex, isAlias, kind, set, deletable,
+    raw, hex, ...(css ? { css } : {}), isAlias, kind, set, deletable,
     lock: readPrintLock({ $extensions: extensions } as Rec),
   };
 }

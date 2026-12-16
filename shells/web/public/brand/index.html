@@ -225,6 +225,7 @@ a{color:var(--link)}
 .sw code{font-size:12.5px;color:var(--muted)}
 /* Daylight: plain white everywhere, lifted to about 1,000 nits where the browser draws HDR colour. */
 .hdr{dynamic-range-limit:no-limit}
+@media (dynamic-range:high) and (prefers-contrast:no-preference) and (forced-colors:none){html:not([data-calm]) .hdr{background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACEAYAAAAiJtFnAAAABGNJQ1AJEAABTSMj/gAAABVJREFUeJxjPFAOgv//M0ABEwMaAACkxwWnqG4QNQAAAABJRU5ErkJggg==');background-size:cover}}
 @supports (color:color(rec2100-pq 0.75 0.75 0.75)){.hdr{background:color(rec2100-pq 0.75 0.75 0.75)!important}}
 .og-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .og-row .card{padding:20px;display:grid;gap:12px;align-content:start}
