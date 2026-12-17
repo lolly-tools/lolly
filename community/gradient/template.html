@@ -1176,7 +1176,7 @@ function mgmPaintMesh(d, W, H, patches, n) {
           if (!up || Date.now() - loaded < 250) { setTimeout(watch, 30); return; }
         }
         say();
-        if (!unattendedFieldExport) handBack();
+        handBack();
       };
       setTimeout(watch, 0);
     }
