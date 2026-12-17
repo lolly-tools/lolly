@@ -59,7 +59,7 @@
       };
       var loaded = 0;
       var watch = function () {
-        var mounted = store.__bdMount && store.__bdMount.__bdPainted;
+        var mounted = store.__bdMount && store.__bdMount.__painted;
         if (!mounted && Date.now() - began < FIELD_READY_MS && document.contains(wrap)) {
           var up = window.PaperShaders && (!window.__bdNoise || window.__bdNoise.complete);
           if (up && !loaded) loaded = Date.now();
@@ -300,11 +300,9 @@ void main() {
       } catch (e) { return; } // no WebGL2 - the CSS wash carries
       store.__bdMount = mount;
       var cv = mount.canvasElement;
-      var wash = host.querySelector('.bd-wash');
-      /* ShaderMount prepends its canvas before .bd-wash; move the canvas after
-         .bd-wash and hide .bd-wash while WebGL2 is live so DOM-order SVG exports
-         never paint the fallback wash over the rendered shader frame. */
-      if (cv.parentNode === host && host.lastElementChild !== cv) host.appendChild(cv);
+      var box = cv.parentElement;
+      var wash = box && box.firstElementChild !== cv ? box.firstElementChild : null;
+      if (box && box.lastElementChild !== cv) box.appendChild(cv);
       if (wash) wash.style.display = 'none';
       cv.addEventListener('webglcontextlost', function () {
         if (wash) wash.style.display = '';
@@ -312,9 +310,9 @@ void main() {
       cv.addEventListener('webglcontextrestored', function () {
         if (wash) wash.style.display = 'none';
       });
-      if (host.clientWidth > 0 && host.clientHeight > 0 && !mount.parentWidth) {
-        mount.parentWidth = host.clientWidth;
-        mount.parentHeight = host.clientHeight;
+      if (box && box.clientWidth > 0 && box.clientHeight > 0 && !mount.parentWidth) {
+        mount.parentWidth = box.clientWidth;
+        mount.parentHeight = box.clientHeight;
         if (typeof mount.handleResize === 'function') mount.handleResize();
       }
       /* Paint the chosen moment NOW: with speed 0 (reduced motion, the speed
@@ -329,14 +327,14 @@ void main() {
          whatever was under the canvas (observed: the frame only appeared
          after something read the canvas back, which forces the flush). */
       function paintPhase() {
-        if (host.clientWidth > 0 && host.clientHeight > 0 && (mount.parentWidth !== host.clientWidth || mount.parentHeight !== host.clientHeight)) {
-          mount.parentWidth = host.clientWidth;
-          mount.parentHeight = host.clientHeight;
+        if (box && box.clientWidth > 0 && box.clientHeight > 0 && (mount.parentWidth !== box.clientWidth || mount.parentHeight !== box.clientHeight)) {
+          mount.parentWidth = box.clientWidth;
+          mount.parentHeight = box.clientHeight;
           if (typeof mount.handleResize === 'function') mount.handleResize();
         }
         mount.setFrame(phaseMs);
         if (mount.gl && mount.gl.flush) mount.gl.flush();
-        mount.__bdPainted = true;
+        mount.__painted = true;
       }
       paintPhase();
       requestAnimationFrame(function () {
@@ -346,8 +344,7 @@ void main() {
 
       /* Deterministic export clock: the pipeline raises __lollyFrameDriven,
          we park the mount's own rAF and paint exact frames; a tiny watcher
-         hands playback back when the capture ends. stillPose lets still
-         exports (SVG/PDF) freeze the live loop and pose phaseMs directly. */
+         hands playback back when the capture ends. */
       var driving = false;
       function watchRelease() {
         if (!document.contains(cv)) return;
@@ -357,9 +354,9 @@ void main() {
       }
       cv.__lollyFrameRender = function (t, clipSec) {
         if (!driving) { driving = true; mount.setSpeed(0); requestAnimationFrame(watchRelease); }
-        if (host.clientWidth > 0 && host.clientHeight > 0 && (mount.parentWidth !== host.clientWidth || mount.parentHeight !== host.clientHeight)) {
-          mount.parentWidth = host.clientWidth;
-          mount.parentHeight = host.clientHeight;
+        if (box && box.clientWidth > 0 && box.clientHeight > 0 && (mount.parentWidth !== box.clientWidth || mount.parentHeight !== box.clientHeight)) {
+          mount.parentWidth = box.clientWidth;
+          mount.parentHeight = box.clientHeight;
           if (typeof mount.handleResize === 'function') mount.handleResize();
         }
         var advance = clipSec ? (t || 0) * clipSec * 1000 * (effSpeed || spec.speed || 1) : 0;

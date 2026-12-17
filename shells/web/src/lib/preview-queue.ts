@@ -139,7 +139,7 @@ export function holdWhileBusy(queue: Pick<PreviewQueue, 'hold'>, target: Pick<Wi
   const onPointerMove = (event: Event): void => {
     if (((event as PointerEvent | undefined)?.buttons ?? 0) > 0) busy();
   };
-  const types = ['scroll', 'wheel', 'touchmove', 'keydown', 'dragover'] as const;
+  const types = ['scroll', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown', 'dragover'] as const;
   for (const type of types) target.addEventListener(type, busy, { passive: true });
   target.addEventListener('pointermove', onPointerMove, { passive: true });
   return () => {

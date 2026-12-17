@@ -3,13 +3,13 @@
   "tool": {
     "id": "gradient",
     "version": "1.4.2",
-    "digest": "350b7b4f391c3df8b5d9e8da19403a29bf652611b9c25e1a5f8be36c1012fee4"
+    "digest": "e12cf0c5968dc963e5551d65c9998aa3a1fd1e714c81ba861ec3369f7bd9ba02"
   },
   "verdict": "resvg",
   "measured": {
     "date": "2026-12-17",
     "profile": "lolly-demo",
-    "webShell": "ce5100d84ab8fb31509cfda75b2cdebf0a5f46c6",
+    "webShell": "dc5b67d5fd0b825ebbaae4509e182ca3ecd5d664",
     "renderers": {
       "resvg": "2.6.2",
       "engine": "1.409.0",
