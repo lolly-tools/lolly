@@ -1140,7 +1140,12 @@ function mgmPaintMesh(d, W, H, patches, n) {
        the signal comes a moment after the library has loaded, or after
        FIELD_READY_MS if the library never does. Once the picture is taken and
        the stage has left the page, the WebGL context is handed back. */
-    if (canvasRoot && canvasRoot.dataset && canvasRoot.dataset.lollyOffscreen !== undefined) {
+    var unattendedFieldExport = false;
+    try {
+      var fieldQs = (location.search || '') + '&' + ((location.hash || '').split('?')[1] || '');
+      unattendedFieldExport = /(?:^|[?&])(?:export|copy)(?:=|&|$)/.test(fieldQs);
+    } catch (e) { /* jsdom */ }
+    if (unattendedFieldExport || (canvasRoot && canvasRoot.dataset && canvasRoot.dataset.lollyOffscreen !== undefined)) {
       var FIELD_READY_MS = 4000;
       var began = Date.now();
       window.__toolHasReadySignal = true;
@@ -1162,7 +1167,8 @@ function mgmPaintMesh(d, W, H, patches, n) {
       };
       var loaded = 0;
       var watch = function () {
-        if (!store.__mgFieldMount && Date.now() - began < FIELD_READY_MS && document.contains(wrap)) {
+        var mounted = store.__mgFieldMount && store.__mgFieldMount.__mgPainted;
+        if (!mounted && Date.now() - began < FIELD_READY_MS && document.contains(wrap)) {
           /* The library and its noise texture are in and still nothing has
              mounted: this browser has no WebGL2, and the wash is the picture. */
           var up = window.PaperShaders && (!window.__bdNoise || window.__bdNoise.complete);
@@ -1170,7 +1176,7 @@ function mgmPaintMesh(d, W, H, patches, n) {
           if (!up || Date.now() - loaded < 250) { setTimeout(watch, 30); return; }
         }
         say();
-        handBack();
+        if (!unattendedFieldExport) handBack();
       };
       setTimeout(watch, 0);
     }
@@ -1394,16 +1400,27 @@ void main() {
 
       var effSpeed = spec.speed * (cfg.speed / 100);
       var phaseMs = (cfg.phase / 100) * PHASE_SPAN_MS;
-      var liveSpeed = calm ? 0 : effSpeed;
+      var liveSpeed = (calm || unattendedFieldExport) ? 0 : effSpeed;
+      var minDpr = 1;
+      try { minDpr = Math.min(2, Math.max(1, Number(window.devicePixelRatio) || 1)); } catch (e) { /* jsdom */ }
       var mount;
       try {
         /* preserveDrawingBuffer so dom-to-image / the direct canvas blit can
            read pixels outside the paint task. */
-        mount = new PS.ShaderMount(fieldHost, CUSTOM_SHADERS[spec.frag] || PS[spec.frag], uniforms, { preserveDrawingBuffer: true }, 0, phaseMs);
+        mount = new PS.ShaderMount(fieldHost, CUSTOM_SHADERS[spec.frag] || PS[spec.frag], uniforms, { preserveDrawingBuffer: true }, 0, phaseMs, minDpr);
       } catch (e) { return; } // no WebGL2 - the CSS wash carries
       store.__mgFieldMount = mount;
+      var cv = mount.canvasElement;
+      var activeWash = fieldHost.querySelector('.mg-field-wash');
+      if (cv.parentNode === fieldHost && fieldHost.lastElementChild !== cv) fieldHost.appendChild(cv);
+      if (activeWash) activeWash.style.display = 'none';
+      if (fieldHost.clientWidth > 0 && fieldHost.clientHeight > 0 && !mount.parentWidth) {
+        mount.parentWidth = fieldHost.clientWidth;
+        mount.parentHeight = fieldHost.clientHeight;
+        if (typeof mount.handleResize === 'function') mount.handleResize();
+      }
       /* Paint the chosen moment NOW: with speed 0 (reduced motion, the speed
-         knob at 0) the mount's own loop never runs,
+         knob at 0, or an unattended export) the mount's own loop never runs,
          and its constructor doesn't render a first frame on its own. Then
          paint it AGAIN inside a rAF - with no animation loop running,
          Chromium can leave the first out-of-frame GL paint uncomposited, so
@@ -1414,8 +1431,14 @@ void main() {
          whatever was under the canvas (observed: the frame only appeared
          after something read the canvas back, which forces the flush). */
       function paintPhase() {
+        if (fieldHost.clientWidth > 0 && fieldHost.clientHeight > 0 && (mount.parentWidth !== fieldHost.clientWidth || mount.parentHeight !== fieldHost.clientHeight)) {
+          mount.parentWidth = fieldHost.clientWidth;
+          mount.parentHeight = fieldHost.clientHeight;
+          if (typeof mount.handleResize === 'function') mount.handleResize();
+        }
         mount.setFrame(phaseMs);
         if (mount.gl && mount.gl.flush) mount.gl.flush();
+        mount.__mgPainted = true;
       }
       paintPhase();
       requestAnimationFrame(function () {
@@ -1426,7 +1449,6 @@ void main() {
       /* Deterministic export clock: the pipeline raises __lollyFrameDriven,
          we park the mount's own rAF and paint exact frames; a tiny watcher
          hands playback back when the capture ends. */
-      var cv = mount.canvasElement;
       /* Many fields on one page (Multi-edit holds up to fifty cells) would ask
          for more WebGL contexts than a tab is given, and the browser then takes
          the oldest away and leaves a blank canvas. So a page keeps at most
@@ -1440,8 +1462,9 @@ void main() {
       var parked = false;
       function release(still) {
         var mine = store.__mgFieldMount === mount;
+        var wash = fieldHost.querySelector('.mg-field-wash');
+        if (wash) wash.style.display = '';
         if (still && mine) {
-          var wash = fieldHost.querySelector('.mg-field-wash');
           try { if (wash) wash.style.background = 'url(' + cv.toDataURL('image/png') + ') center / 100% 100% no-repeat'; } catch (err) { /* the wash stays */ }
         }
         var lose = mount.gl && mount.gl.getExtension ? mount.gl.getExtension('WEBGL_lose_context') : null;
@@ -1485,8 +1508,16 @@ void main() {
       }
       cv.__lollyFrameRender = function (t, clipSec) {
         if (!driving) { driving = true; mount.setSpeed(0); requestAnimationFrame(watchRelease); }
-        mount.setFrame(phaseMs + (t || 0) * (clipSec || 8) * 1000 * (effSpeed || spec.speed || 1));
+        if (fieldHost.clientWidth > 0 && fieldHost.clientHeight > 0 && (mount.parentWidth !== fieldHost.clientWidth || mount.parentHeight !== fieldHost.clientHeight)) {
+          mount.parentWidth = fieldHost.clientWidth;
+          mount.parentHeight = fieldHost.clientHeight;
+          if (typeof mount.handleResize === 'function') mount.handleResize();
+        }
+        var advance = clipSec ? (t || 0) * clipSec * 1000 * (effSpeed || spec.speed || 1) : 0;
+        mount.setFrame(phaseMs + advance);
+        if (mount.gl && mount.gl.flush) mount.gl.flush();
       };
+      cv.__lollyFrameRender.stillPose = true;
     }
 
     /* The vendored lib loads once per page from the tool's own lib/ dir

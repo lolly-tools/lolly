@@ -431,3 +431,73 @@ test('measures top-right Liquid Glass action cluster, checks occlusion independe
     delete document.documentElement.dataset.nativeViewTabs;
   }
 });
+
+test('initNativeViewTabs updates active tab during browseSwap once incoming nav is visible and reconciles when data-browse-swap clears on <html>', async () => {
+  document.documentElement.dataset.nativeViewTabs = 'ios';
+  Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true });
+  const wrap = document.querySelector<HTMLElement>('.gallery-topbar .view-toggle-wrap')!;
+  stubRect(wrap, { left: 84, top: 8, width: 420, height: 42 });
+
+  const calls: Array<{ cmd: string; active: string | null; visible: boolean }> = [];
+  const tauriWin = window as unknown as {
+    __TAURI_INTERNALS__?: {
+      invoke: (cmd: string, args?: { state?: { active: string | null; visible: boolean } }) => Promise<void>;
+    };
+  };
+  tauriWin.__TAURI_INTERNALS__ = {
+    invoke: async (cmd, args) => {
+      calls.push({
+        cmd,
+        active: args?.state?.active ?? null,
+        visible: args?.state?.visible ?? false,
+      });
+    },
+  };
+
+  const dispose = initNativeViewTabs();
+  const waitTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 25));
+
+  try {
+    assert.equal(calls.at(-1)?.active, 'tools');
+
+    // Simulate navigateBrowseTabs setting data-browse-swap on <html>, briefly hiding/clearing
+    // the outgoing topbar slot, mounting Utilities, and then deleting data-browse-swap on <html>.
+    document.documentElement.dataset.browseSwap = '1';
+    stubRect(wrap, { left: 0, top: 0, width: 0, height: 0 });
+    wrap.setAttribute('data-test-mid-swap', '1');
+    await waitTurn();
+    assert.equal(calls.at(-1)?.active, 'tools', 'mid-swap empty slot does not flicker visible:false to native UIKit');
+
+    // Incoming view mounts with Utilities active while browseSwap transition is still animating.
+    stubRect(wrap, { left: 84, top: 8, width: 420, height: 42 });
+    const toolsOpt = wrap.querySelector<HTMLElement>('[data-vt="tools"]')!;
+    const utilOpt = wrap.querySelector<HTMLElement>('[data-vt="utilities"]')!;
+    toolsOpt.classList.remove('is-active');
+    toolsOpt.removeAttribute('aria-current');
+    utilOpt.classList.add('is-active');
+    utilOpt.setAttribute('aria-current', 'page');
+    await waitTurn();
+    assert.equal(calls.at(-1)?.active, 'utilities', 'active indicator advances immediately once incoming topbar mounts');
+
+    // Also verify clearing data-browse-swap on <html> triggers reconciliation if a transition hid tabs.
+    stubRect(wrap, { left: 0, top: 0, width: 0, height: 0 });
+    utilOpt.classList.remove('is-active');
+    await waitTurn();
+    assert.equal(calls.at(-1)?.visible, true, 'still suppressed while browseSwap holds and slot is empty');
+
+    delete document.documentElement.dataset.browseSwap;
+    await waitTurn();
+    assert.equal(calls.at(-1)?.visible, false, 'removing data-browse-swap from <html> triggers MutationObserver flush');
+  } finally {
+    const toolsOpt = wrap.querySelector<HTMLElement>('[data-vt="tools"]')!;
+    const utilOpt = wrap.querySelector<HTMLElement>('[data-vt="utilities"]')!;
+    utilOpt.classList.remove('is-active');
+    utilOpt.removeAttribute('aria-current');
+    toolsOpt.classList.add('is-active');
+    toolsOpt.setAttribute('aria-current', 'page');
+    dispose();
+    delete tauriWin.__TAURI_INTERNALS__;
+    delete document.documentElement.dataset.browseSwap;
+    delete document.documentElement.dataset.nativeViewTabs;
+  }
+});
