@@ -21,7 +21,7 @@
 
 import { AssetChecksumError } from '../bridge/assets.ts';
 import { duringAssetSync } from '../lib/asset-sync.ts';
-import { assertToolIndexIntegrity, catalogVerificationRequired, catalogVerificationAvailable, getCatalogSnapshot, isCatalogTrustFailure, noteCatalogIntegrityFailure } from './integrity.ts';
+import { assertToolIndexIntegrity, catalogVerificationRequired, catalogVerificationAvailable, getCatalogSnapshot, isCatalogTrustFailure, noteCatalogIntegrityFailure, setCatalogTrustRecovery } from './integrity.ts';
 import { currentLang, t } from '../i18n.ts';
 import { pinnedAssetIds, refreshPinnedToolFiles } from '../lib/offline-pins.ts';
 import { setBrandTrustedSites } from '../lib/trusted-sites.ts';
@@ -318,6 +318,7 @@ export async function syncCatalog(
   const allowed = signInRequired && catalogRefusedBefore()
     ? signInRequired().then(gated => { if (gated) noteCatalogRefused(); return !gated; }, () => true)
     : null;
+  setCatalogTrustRecovery(() => { void syncCatalog(host, onAssetsReady, maintenanceGate, signInRequired); });
   try {
     // Token readers need the metadata, not the welcome decision. That decision can
     // itself await an early token read, so including it in the pending sync deadlocks
