@@ -3,16 +3,16 @@
   "tool": {
     "id": "gradient",
     "version": "1.4.2",
-    "digest": "165a624228677b91c867645a0b649145f552285bb11ce809fb900f10fc8df0b7"
+    "digest": "e61e832d46b63ac24a3b7492e6d79f998e2a225fc0f3faf5db1069872a9c2757"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-11-27",
+    "date": "2026-12-17",
     "profile": "lolly-demo",
-    "webShell": "3ade41c281180f385de232b8ff7d6b9eebfe16cd",
+    "webShell": "5883df8ed46ca837c16b7cde0634bdcb89de794c",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.359.0",
+      "engine": "1.409.0",
       "chromium": "153.0.8010.12"
     },
     "bands": {

@@ -133,10 +133,14 @@ test('the queue is held while the person scrolls or types, and released after a 
     removeEventListener(type: string) { listeners.delete(type); },
   } as unknown as Pick<Window, 'addEventListener' | 'removeEventListener'>;
   const undo = holdWhileBusy(queue, target, 350);
-  assert.deepEqual([...listeners.keys()].sort(), ['dragover', 'keydown', 'pointermove', 'scroll', 'touchmove', 'wheel']);
+  assert.deepEqual(
+    [...listeners.keys()].sort(),
+    ['dragover', 'keydown', 'pointerdown', 'pointermove', 'scroll', 'touchmove', 'touchstart', 'wheel'],
+  );
 
   listeners.get('pointermove')!({ buttons: 0 });
   assert.deepEqual(log, [], 'hover pointer moves do not hold the queue');
+  listeners.get('pointerdown')!();
   listeners.get('pointermove')!({ buttons: 1 });
   listeners.get('scroll')!();
   listeners.get('scroll')!();

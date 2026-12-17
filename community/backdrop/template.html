@@ -38,10 +38,37 @@
     var store = canvasRoot || wrap;
 
     var calm = false;
+    var unattendedExport = false;
     try {
       calm = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
         || document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+      var qs = (location.search || '') + '&' + ((location.hash || '').split('?')[1] || '');
+      unattendedExport = /(?:^|[?&])(?:export|copy)(?:=|&|$)/.test(qs);
     } catch (e) { /* jsdom */ }
+
+    var needsReadyHandshake = unattendedExport
+      || Boolean(canvasRoot && canvasRoot.dataset && canvasRoot.dataset.lollyOffscreen !== undefined);
+    if (needsReadyHandshake) {
+      var FIELD_READY_MS = 4000;
+      var began = Date.now();
+      window.__toolHasReadySignal = true;
+      var said = 0;
+      var say = function () {
+        try { document.dispatchEvent(new CustomEvent('tool:ready')); } catch (e) { /* no listener */ }
+        if (window.__toolHasReadySignal && ++said < 200) setTimeout(say, 50);
+      };
+      var loaded = 0;
+      var watch = function () {
+        var mounted = store.__bdMount && store.__bdMount.__painted;
+        if (!mounted && Date.now() - began < FIELD_READY_MS && document.contains(wrap)) {
+          var up = window.PaperShaders && (!window.__bdNoise || window.__bdNoise.complete);
+          if (up && !loaded) loaded = Date.now();
+          if (!up || Date.now() - loaded < 250) { setTimeout(watch, 30); return; }
+        }
+        say();
+      };
+      setTimeout(watch, 0);
+    }
 
     /* Original, stateless fields inspired by Flexi's flowing, folded MilkDrop
        imagery. No feedback buffer or audio dependency: any exported frame can
@@ -262,16 +289,34 @@ void main() {
 
       var effSpeed = spec.speed * (cfg.speed / 100);
       var phaseMs = (cfg.phase / 100) * PHASE_SPAN_MS;
-      var liveSpeed = calm ? 0 : effSpeed;
+      var liveSpeed = (calm || unattendedExport) ? 0 : effSpeed;
+      var minDpr = 1;
+      try { minDpr = Math.min(2, Math.max(1, Number(window.devicePixelRatio) || 1)); } catch (e) { /* jsdom */ }
       var mount;
       try {
         /* preserveDrawingBuffer so dom-to-image / the direct canvas blit can
            read pixels outside the paint task. */
-        mount = new PS.ShaderMount(host, CUSTOM_SHADERS[spec.frag] || PS[spec.frag], uniforms, { preserveDrawingBuffer: true }, 0, phaseMs);
+        mount = new PS.ShaderMount(host, CUSTOM_SHADERS[spec.frag] || PS[spec.frag], uniforms, { preserveDrawingBuffer: true }, 0, phaseMs, minDpr);
       } catch (e) { return; } // no WebGL2 - the CSS wash carries
       store.__bdMount = mount;
+      var cv = mount.canvasElement;
+      var box = cv.parentElement;
+      var wash = box && box.firstElementChild !== cv ? box.firstElementChild : null;
+      if (box && box.lastElementChild !== cv) box.appendChild(cv);
+      if (wash) wash.style.display = 'none';
+      cv.addEventListener('webglcontextlost', function () {
+        if (wash) wash.style.display = '';
+      });
+      cv.addEventListener('webglcontextrestored', function () {
+        if (wash) wash.style.display = 'none';
+      });
+      if (box && box.clientWidth > 0 && box.clientHeight > 0 && !mount.parentWidth) {
+        mount.parentWidth = box.clientWidth;
+        mount.parentHeight = box.clientHeight;
+        if (typeof mount.handleResize === 'function') mount.handleResize();
+      }
       /* Paint the chosen moment NOW: with speed 0 (reduced motion, the speed
-         knob at 0) the mount's own loop never runs,
+         knob at 0, or an unattended export) the mount's own loop never runs,
          and its constructor doesn't render a first frame on its own. Then
          paint it AGAIN inside a rAF - with no animation loop running,
          Chromium can leave the first out-of-frame GL paint uncomposited, so
@@ -282,8 +327,14 @@ void main() {
          whatever was under the canvas (observed: the frame only appeared
          after something read the canvas back, which forces the flush). */
       function paintPhase() {
+        if (box && box.clientWidth > 0 && box.clientHeight > 0 && (mount.parentWidth !== box.clientWidth || mount.parentHeight !== box.clientHeight)) {
+          mount.parentWidth = box.clientWidth;
+          mount.parentHeight = box.clientHeight;
+          if (typeof mount.handleResize === 'function') mount.handleResize();
+        }
         mount.setFrame(phaseMs);
         if (mount.gl && mount.gl.flush) mount.gl.flush();
+        mount.__painted = true;
       }
       paintPhase();
       requestAnimationFrame(function () {
@@ -294,7 +345,6 @@ void main() {
       /* Deterministic export clock: the pipeline raises __lollyFrameDriven,
          we park the mount's own rAF and paint exact frames; a tiny watcher
          hands playback back when the capture ends. */
-      var cv = mount.canvasElement;
       var driving = false;
       function watchRelease() {
         if (!document.contains(cv)) return;
@@ -304,8 +354,16 @@ void main() {
       }
       cv.__lollyFrameRender = function (t, clipSec) {
         if (!driving) { driving = true; mount.setSpeed(0); requestAnimationFrame(watchRelease); }
-        mount.setFrame(phaseMs + (t || 0) * (clipSec || 8) * 1000 * (effSpeed || spec.speed || 1));
+        if (box && box.clientWidth > 0 && box.clientHeight > 0 && (mount.parentWidth !== box.clientWidth || mount.parentHeight !== box.clientHeight)) {
+          mount.parentWidth = box.clientWidth;
+          mount.parentHeight = box.clientHeight;
+          if (typeof mount.handleResize === 'function') mount.handleResize();
+        }
+        var advance = clipSec ? (t || 0) * clipSec * 1000 * (effSpeed || spec.speed || 1) : 0;
+        mount.setFrame(phaseMs + advance);
+        if (mount.gl && mount.gl.flush) mount.gl.flush();
       };
+      cv.__lollyFrameRender.stillPose = true;
     }
 
     /* The vendored lib loads once per page; every later render reuses the

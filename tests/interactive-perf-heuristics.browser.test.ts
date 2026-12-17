@@ -155,7 +155,7 @@ test('Launcher card drag caches slot geometry across pointermove frames and anim
     await page.goto(`${origin}/#/tools`, { waitUntil: 'domcontentloaded' });
     await waitForRouteMounted(page, '#view .tool-masonry .gtile[data-launcher-ref]');
     await page.evaluate(() => window.scrollTo(0, 380));
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(400);
 
     const tiles = page.locator('#view .tool-masonry .gtile[data-launcher-ref]');
     const count = await tiles.count();

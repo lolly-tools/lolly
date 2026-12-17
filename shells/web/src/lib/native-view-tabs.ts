@@ -973,9 +973,9 @@ export function initNativeViewTabs(): () => void {
 
   const flush = (): void => {
     rafPending = false;
-    if (document.documentElement.dataset.browseSwap) return;
     const computed = computeNativeViewTabsState(document, window);
     if (!computed) return;
+    if (document.documentElement.dataset.browseSwap && !computed.state.visible) return;
     syncInertControls(
       document,
       computed.activeNav,
@@ -1032,6 +1032,7 @@ export function initNativeViewTabs(): () => void {
       'data-a11y-contrast',
       'data-ui-depth',
       'data-edge-dock',
+      'data-browse-swap',
       'style',
     ],
   });
