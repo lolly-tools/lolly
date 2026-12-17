@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Targeted client recovery when a server restore or repair serves a validly signed
+ * catalog whose sequence sits below this browser's stored watermark.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { resetCatalogTrustKeys } from './trust-store.ts';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.sandlea.nohost.me/' });
+globalThis.window = dom.window as unknown as typeof globalThis.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+Object.defineProperty(globalThis, 'location', { value: dom.window.location, configurable: true });
+
+const {
+  isCatalogRollbackFailure, noteCatalogIntegrityFailure, setCatalogTrustRecovery,
+} = await import('./integrity.ts');
+
+test('only signature-verified rollback refusals qualify for watermark recovery', () => {
+  assert.equal(isCatalogRollbackFailure(new Error('Catalog refused: the catalog offered is older than one already trusted')), true);
+  assert.equal(isCatalogRollbackFailure(new Error('Catalog refused: signature does not verify against the pinned key')), false);
+  assert.equal(isCatalogRollbackFailure(new Error('Catalog refused: the trusted catalog has expired')), false);
+  assert.equal(isCatalogRollbackFailure(new Error('catalog integrity: tool index rejected - hash mismatch')), false);
+});
+
+test('resetCatalogTrustKeys removes only this origin sequence watermarks and preserves user data and other origins', async () => {
+  const entries = new Map<string, unknown>([
+    ['user-profile', { theme: 'dark', name: 'Alice' }],
+    ['catalog-instance-key-v1:https://lolly.sandlea.nohost.me', { v: 1, keyId: 'keep' }],
+    ['catalog-trust-v1:https://lolly.sandlea.nohost.me:scope-a', { watermark: { seq: 2 } }],
+    ['catalog-trust-v1:https://lolly.sandlea.nohost.me:scope-b', { watermark: { seq: 4 } }],
+    ['catalog-trust-latest-v1:https://lolly.sandlea.nohost.me', 'scope-b'],
+    ['catalog-trust-v1:https://other.example.org:scope-a', { watermark: { seq: 9 } }],
+    ['catalog-trust-latest-v1:https://other.example.org', 'scope-a'],
+  ]);
+  const removed = await resetCatalogTrustKeys({
+    getAllKeys: async () => [...entries.keys()],
+    delete: async (k: string) => { entries.delete(k); },
+  }, 'https://lolly.sandlea.nohost.me');
+  assert.equal(removed, 3);
+  assert.deepEqual([...entries.keys()], [
+    'user-profile',
+    'catalog-instance-key-v1:https://lolly.sandlea.nohost.me',
+    'catalog-trust-v1:https://other.example.org:scope-a',
+    'catalog-trust-latest-v1:https://other.example.org',
+  ]);
+});
+
+test('signature failures never offer a trust reset button; rollback refusals confirm, reset the origin watermark and retry sync', async () => {
+  document.body.innerHTML = '';
+  noteCatalogIntegrityFailure(new Error('Catalog refused: signature does not verify against the pinned key'));
+  const badSigBadge = document.getElementById('lolly-catalog-refused');
+  assert.ok(badSigBadge);
+  assert.equal(badSigBadge.querySelector('[data-catalog-trust-reset]'), null);
+  assert.equal(badSigBadge.style.pointerEvents, 'none');
+
+  const clearedOrigins: string[] = [];
+  let retried = 0;
+  let confirmResult = false;
+  globalThis.confirm = () => confirmResult;
+  setCatalogTrustRecovery(
+    () => { retried++; },
+    async (origin) => { clearedOrigins.push(origin); },
+  );
+
+  noteCatalogIntegrityFailure(new Error('Catalog refused: the catalog offered is older than one already trusted'));
+  const badge = document.getElementById('lolly-catalog-refused')!;
+  const btn = badge.querySelector<HTMLButtonElement>('[data-catalog-trust-reset]');
+  assert.ok(btn, 'rollback refusal exposes Trust current catalog button');
+  assert.equal(badge.style.pointerEvents, 'auto');
+
+  // Cancelling the confirmation leaves the watermark untouched.
+  btn.click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(clearedOrigins, []);
+  assert.equal(retried, 0);
+  assert.ok(document.getElementById('lolly-catalog-refused'));
+
+  // Confirming clears only this origin's watermark, removes the refusal badge and triggers sync.
+  confirmResult = true;
+  btn.click();
+  await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(clearedOrigins, ['https://lolly.sandlea.nohost.me']);
+  assert.equal(retried, 1);
+  assert.equal(document.getElementById('lolly-catalog-refused'), null);
+});

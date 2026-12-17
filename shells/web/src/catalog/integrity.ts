@@ -234,6 +234,42 @@ export function isCatalogTrustFailure(error: unknown): boolean {
   return error instanceof Error && /^(Catalog refused: |catalog integrity: )/.test(error.message);
 }
 
+/**
+ * Whether a signature-verified catalog was refused solely because its sequence or
+ * timestamp sits below this browser's stored watermark (for example after a server
+ * database restore or repair). Signature and hash mismatches never match this check.
+ */
+export function isCatalogRollbackFailure(error: unknown): boolean {
+  return error instanceof Error && /^Catalog refused: the catalog offered is older than one already trusted\b/.test(error.message);
+}
+
+let catalogTrustRecoveryHandler: (() => void) | null = null;
+let catalogTrustResetImpl: ((origin: string) => Promise<unknown>) | null = null;
+
+/** Register the live sync retry callback invoked after an explicit catalog trust reset. */
+export function setCatalogTrustRecovery(
+  handler: (() => void) | null,
+  resetImpl?: ((origin: string) => Promise<unknown>) | null,
+): void {
+  catalogTrustRecoveryHandler = handler;
+  if (resetImpl !== undefined) catalogTrustResetImpl = resetImpl;
+}
+
+/** Clear only the active catalog origin's sequence watermarks, preserving all local work. */
+export async function resetCurrentCatalogTrust(): Promise<void> {
+  const origin = new URL(instancePath('/catalog/tools/index.sig.json'), globalThis.location?.href ?? 'http://localhost/').origin;
+  cached = null;
+  if (catalogTrustResetImpl) {
+    await catalogTrustResetImpl(origin);
+  } else {
+    const store = await import('./trust-store.ts');
+    await store.resetCatalogTrust(origin);
+  }
+  if (typeof document !== 'undefined') {
+    document.getElementById('lolly-catalog-refused')?.remove();
+  }
+}
+
 /** How long the set-aside note stays up when nobody taps it away. */
 const SET_ASIDE_NOTE_MS = 9000;
 let setAsideNoted = false;
@@ -279,5 +315,47 @@ export function noteCatalogIntegrityFailure(error: unknown): void {
   if (typeof document === 'undefined' || !document.body) return;
   document.documentElement.dataset.catalogTrust = 'refused';
   document.getElementById('lolly-catalog-state')?.remove();
-  trustBadge('lolly-catalog-refused', error instanceof Error ? error.message : 'The catalog could not be verified.', true);
+  const message = error instanceof Error ? error.message : 'The catalog could not be verified.';
+  trustBadge('lolly-catalog-refused', message, true);
+  const badge = document.getElementById('lolly-catalog-refused');
+  if (!badge) return;
+  if (!isCatalogRollbackFailure(error)) {
+    badge.style.pointerEvents = 'none';
+    return;
+  }
+  badge.style.pointerEvents = 'auto';
+  badge.style.display = 'inline-flex';
+  badge.style.alignItems = 'center';
+  badge.style.gap = '10px';
+  badge.style.flexWrap = 'wrap';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.catalogTrustReset = 'true';
+  btn.textContent = 'Trust current catalog';
+  btn.style.cssText = [
+    'appearance:none', 'cursor:pointer', 'padding:3px 10px',
+    'border-radius:var(--radius-pill, 999px)',
+    'border:1px solid currentColor', 'background:transparent', 'color:inherit',
+    'font:600 12px/1.3 var(--font-brand, system-ui)',
+  ].join(';');
+  let busy = false;
+  btn.addEventListener('click', () => {
+    if (busy) return;
+    if (typeof globalThis.confirm === 'function') {
+      const ok = globalThis.confirm(
+        'This server offered a validly signed catalog with a lower sequence number than this browser stored earlier, such as after a server restore or repair. Accept the current signed catalog and keep your local work?',
+      );
+      if (!ok) return;
+    }
+    busy = true;
+    btn.disabled = true;
+    void resetCurrentCatalogTrust().then(() => {
+      if (catalogTrustRecoveryHandler) catalogTrustRecoveryHandler();
+      else globalThis.location?.reload?.();
+    }).catch(() => {
+      busy = false;
+      btn.disabled = false;
+    });
+  });
+  badge.appendChild(btn);
 }

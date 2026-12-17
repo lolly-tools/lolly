@@ -37,6 +37,38 @@ export async function acceptCatalogSnapshot(origin: string, scope: string, snaps
   }
 }
 
+/** Clear only this origin's catalog sequence watermarks after explicit user confirmation; local work stays intact. */
+export async function resetCatalogTrustKeys(
+  store: { getAllKeys(): Promise<readonly IDBValidKey[]>; delete(key: IDBValidKey): Promise<unknown> },
+  origin: string,
+): Promise<number> {
+  const prefix = `catalog-trust-v1:${origin}:`;
+  const latest = latestKey(origin);
+  const keys = await store.getAllKeys();
+  let removed = 0;
+  for (const k of keys) {
+    if (typeof k === 'string' && (k === latest || k.startsWith(prefix))) {
+      await store.delete(k);
+      removed++;
+    }
+  }
+  return removed;
+}
+
+export async function resetCatalogTrust(origin: string): Promise<number> {
+  const db = await openDB();
+  const transaction = db.transaction('profile', 'readwrite');
+  try {
+    const removed = await resetCatalogTrustKeys(transaction.store, origin);
+    await transaction.done;
+    return removed;
+  } catch (error) {
+    try { transaction.abort(); } catch { /* The transaction may already be closed. */ }
+    await transaction.done.catch(() => {});
+    throw error;
+  }
+}
+
 /** The Work instance key saved for this origin (catalog/instance-key.ts), so an
  *  offline device can still verify the catalog it accepted with that key. */
 const instanceKeyKey = (origin: string): string => `catalog-instance-key-v1:${origin}`;
