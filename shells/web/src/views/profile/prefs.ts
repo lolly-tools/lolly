@@ -18,6 +18,11 @@ import { segHtml } from '../../lib/seg.ts';
 import { icon } from '../../lib/icons.ts';
 import type { A11yPrefs } from '../../lib/a11y-prefs.ts';
 import { setChromeFollow } from '../../lib/chrome-follow.ts';
+import {
+  isLiquidGlassCapable,
+  onLiquidGlassChange,
+} from '../../lib/liquid-glass-pref.ts';
+import { setNativeLiquidGlassEnabled } from '../../lib/native-view-tabs.ts';
 import { t } from '../../i18n.ts';
 import { helpTip } from '../../components/help-tip.ts';
 import { escape as escapeText } from '../../utils.ts';
@@ -76,7 +81,28 @@ export const followDsRow = (pv: ProfileViewCtx, on: boolean) => {
       </label>
     </li>`;
 };
-export const followDsListHtml = (pv: ProfileViewCtx) => followDsRow(pv, pv.followDsState);
+export const liquidGlassRow = (pv: ProfileViewCtx, on: boolean): string => {
+  if (!isLiquidGlassCapable(typeof document !== 'undefined' ? document : null)) {
+    return '';
+  }
+  const tip = helpTip(t('Use native Liquid Glass for Lolly\'s navigation and controls. Turn off to use standard Lolly controls.'));
+  const ctlId = 'liquid-glass-pref';
+  const checked = on ? ' checked' : '';
+  const label = t('Liquid Glass');
+  const control = pv.jellyOn
+    ? `<jelly-switch id="${escapeText(ctlId)}" class="feature-flag-jelly" data-liquid-glass-pref size="sm" label="${escapeText(label)}"${checked}></jelly-switch>`
+    : `<input type="checkbox" id="${escapeText(ctlId)}" class="feature-flag-input" data-liquid-glass-pref aria-describedby="${tip.id}"${checked}>
+        <span class="feature-flag-switch" aria-hidden="true"></span>`;
+  return `
+    <li>
+      <label class="feature-flag" for="${escapeText(ctlId)}">
+        <span class="feature-flag-label">${escapeText(label)}<span class="feature-flag-info a11y-pref-info help-tip-host">${tip.button}${tip.pop}</span></span>
+        ${control}
+      </label>
+    </li>`;
+};
+export const followDsListHtml = (pv: ProfileViewCtx) =>
+  followDsRow(pv, pv.followDsState) + liquidGlassRow(pv, pv.liquidGlassState);
 
 const DEFAULT_VIEW_LABELS: Record<DefaultView, string> = {
   tools: 'Tools',
@@ -197,6 +223,14 @@ export function wireAppearanceRows(pv: ProfileViewCtx): void {
   // chrome accent. Turning it off removes the injected style; turning it on
   // resolves the primary again, so the accent is right on the same gesture.
   viewEl.querySelector('#appearance-prefs')?.addEventListener('change', async e => {
+    const lgInput = (e.target as Element).closest<HTMLInputElement>('[data-liquid-glass-pref]');
+    if (lgInput) {
+      const next = Boolean(lgInput.checked);
+      pv.liquidGlassState = next;
+      await setNativeLiquidGlassEnabled(next);
+      announce(next ? t('Enabled') : t('Disabled'));
+      return;
+    }
     const input = (e.target as Element).closest<HTMLInputElement>('[data-follow-ds]');
     if (!input) return;
     pv.followDsState = input.checked;   // keeps a jelly-flag re-render in step
@@ -204,6 +238,14 @@ export function wireAppearanceRows(pv: ProfileViewCtx): void {
     const { applyChromeBrandVars } = await import('../../brand-vars.ts');
     await applyChromeBrandVars(host as unknown as Parameters<typeof applyChromeBrandVars>[0]);
     announce(input.checked ? t('Enabled') : t('Disabled'));
+  });
+  pv.liquidGlassUnsub?.();
+  pv.liquidGlassUnsub = onLiquidGlassChange((enabled) => {
+    pv.liquidGlassState = enabled;
+    const ctl = viewEl.querySelector<HTMLInputElement>('[data-liquid-glass-pref]');
+    if (ctl && ctl.checked !== enabled) {
+      ctl.checked = enabled;
+    }
   });
   const dvRow = viewEl.querySelector<HTMLElement>('#default-view-pref');
   if (dvRow && isDefaultViewLockedByOrg()) {
@@ -560,6 +602,7 @@ export function prefsOps(pv: ProfileViewCtx) {
     a11yRow: bindOp(pv, a11yRow),
     a11yListHtml: bindOp(pv, a11yListHtml),
     followDsRow: bindOp(pv, followDsRow),
+    liquidGlassRow: bindOp(pv, liquidGlassRow),
     followDsListHtml: bindOp(pv, followDsListHtml),
     defaultViewRowHtml: bindOp(pv, defaultViewRowHtml),
     renderSaveRow: bindOp(pv, renderSaveRow),

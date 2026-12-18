@@ -37,7 +37,7 @@ pub fn main_window<'a, R: Runtime, M: Manager<R>>(
     let builder = builder.initialization_script(TITLEBAR_FLAG);
     #[cfg(target_os = "macos")]
     let builder = if crate::native_view_tabs::liquid_glass_supported() {
-        builder.initialization_script(crate::native_view_tabs::VIEW_TABS_FLAG)
+        builder.initialization_script(crate::native_view_tabs::current_view_tabs_init_script())
     } else {
         builder
     };

@@ -476,3 +476,61 @@ test('root --view-tab-adaptive fallback and scrollend update phone footer tabs i
   assert.equal(nav.hasAttribute('data-adaptive-glass'), true);
   stop();
 });
+
+test('Mobile Safari unfolded Duo topbar tabs sample across card gutters and re-sample on visualViewport collapse', async () => {
+  const { dom, topbar } = topbarDom('dark');
+  const doc = dom.window.document;
+  const harness = installScrollBackdropHarness(dom, '#040711');
+  // Simulate WebKit display:contents topbar where nav itself carries --view-tab-adaptive.
+  const nav = doc.createElement('nav');
+  nav.className = 'view-toggle';
+  nav.style.setProperty('--view-tab-adaptive', '1');
+  topbar.querySelector('.view-toggle-wrap')!.append(nav);
+
+  const tab = doc.createElement('a');
+  tab.className = 'view-toggle-opt';
+  nav.append(tab);
+  const tabRect = dom.window.DOMRect.fromRect({ x: 300, y: 20, width: 100, height: 36 });
+  tab.getBoundingClientRect = () => tabRect;
+  nav.getClientRects = () => Object.assign([tabRect], { item: (index: number) => (index === 0 ? tabRect : null) });
+
+  // Attach a mock visualViewport matching iOS Mobile Safari dynamic toolbar collapse.
+  const visualViewport = new dom.window.EventTarget();
+  Object.defineProperty(dom.window, 'visualViewport', {
+    configurable: true,
+    value: visualViewport,
+  });
+
+  const yellowCard = doc.createElement('div');
+  yellowCard.style.backgroundColor = 'rgb(245, 224, 110)';
+  doc.body.append(yellowCard);
+  doc.body.style.backgroundColor = 'rgb(4, 7, 17)';
+
+  let safariBarCollapsed = false;
+  Object.defineProperty(doc, 'elementsFromPoint', {
+    configurable: true,
+    value: (x: number, y: number) => {
+      if (y < 70 && safariBarCollapsed) {
+        // Dark gutter sits right at the midpoint (x = 350), while 0.25 (325) and 0.75 (375) sit over bright yellow cards.
+        if (Math.abs(x - 350) <= 6) return [nav, doc.body];
+        return [nav, yellowCard, doc.body];
+      }
+      return [nav, doc.body];
+    },
+  });
+
+  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: DEMO_URLS }));
+  await settle();
+  harness.attachLogoRect();
+  harness.flushFrame();
+  assert.equal(tab.getAttribute('data-contrast-ink'), null);
+
+  // Mobile Safari collapses its floating bar after touch scroll, shifting content under the fixed tabs via visualViewport.
+  safariBarCollapsed = true;
+  visualViewport.dispatchEvent(new dom.window.Event('resize'));
+  harness.flushFrame();
+  assert.equal(tab.getAttribute('data-contrast-ink'), 'dark', 'tab inverts to dark ink despite center gutter when Mobile Safari visualViewport resizes');
+  assert.equal(nav.hasAttribute('data-adaptive-glass'), true);
+
+  stop();
+});

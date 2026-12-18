@@ -55,6 +55,16 @@ test('tokens.css declares Liquid Glass tokens and accessibility/depth fallbacks'
   assert.match(TOKENS, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/, 'prefers-reduced-transparency fallback');
   assert.match(TOKENS, /html\[data-a11y-contrast="high"\][\s\S]*?--ui-liquid-glass-blur:\s*none/, 'high-contrast fallback');
   assert.match(TOKENS, /html\[data-ui-depth="flat"\][\s\S]*?--ui-liquid-glass-blur:\s*none/, 'flat depth fallback');
+  assert.doesNotMatch(TOKENS, /html\[data-liquid-glass="off"\]/, 'Liquid Glass Off keeps standard borderless Lolly control tokens without hard outlines');
+});
+
+test('Liquid Glass Off disables Apple-only glass overrides while keeping standard Lolly controls and Mac titlebar clearance', () => {
+  assert.doesNotMatch(APPLE_GLASS, /data-native-titlebar/, 'Mac titlebar attribute never turns Apple Liquid Glass styling back on');
+  assert.doesNotMatch(OVERRIDES, /data-native-titlebar/, 'overrides.css never gates glass on Mac titlebar attribute');
+  assert.match(APPLE_GLASS, /html:not\(\[data-liquid-glass="off"\]\):is\(\[data-apple-glass="1"\],\s*\[data-native-view-tabs\]\)/);
+  assert.match(OVERRIDES, /html:not\(\[data-liquid-glass="off"\]\):is\(\[data-apple-glass="1"\],\s*\[data-native-view-tabs\]\)\s+\.render-pill/);
+  assert.doesNotMatch(PROJECTS, /data-liquid-glass="off"/, 'standard Lolly view-toggle keeps soft capsule styling and adaptive contrast when native glass is Off');
+  assert.doesNotMatch(GALLERY, /data-liquid-glass="off"/, 'standard Lolly mobile footer keeps regular backdrop wash when native glass is Off');
 });
 
 test('mobile view tabs float as Liquid Glass capsules with a refractive sliding lens', () => {

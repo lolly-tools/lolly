@@ -17,6 +17,7 @@
  * localStorage so index.html paints them before boot, as `brand-radius` is.
  */
 import { applyTheme, BRAND_MODE_KEY, currentTheme, hasStoredTheme, openingTheme, urlThemeOverride } from '../theme.ts';
+import { LIQUID_GLASS_ATTR, readStoredLiquidGlassEnabled } from './liquid-glass-pref.ts';
 
 export type UiDepth = 'lit' | 'flat';
 export type UiMode = 'light' | 'dark';
@@ -89,7 +90,7 @@ export function applyUiMode(mode: UiMode | null): void {
   if (open !== currentTheme()) applyTheme(open, false, false);
 }
 
-/** True on macOS, iOS, iPadOS (including desktop-class Safari on iPad), or Apple Tauri shells. */
+/** True when Apple Liquid Glass styling is active (never turned on by Mac titlebar alone or when set to Off). */
 export function isAppleGlassPlatform(
   doc: Document | null = typeof document !== 'undefined' ? document : null,
   nav: { platform?: string; userAgent?: string; maxTouchPoints?: number } | null =
@@ -97,11 +98,29 @@ export function isAppleGlassPlatform(
 ): boolean {
   const html = doc?.documentElement;
   if (
-    html?.dataset.nativeViewTabs === 'mac' ||
-    html?.dataset.nativeViewTabs === 'ios' ||
-    html?.dataset.nativeTitlebar === 'mac'
+    html?.getAttribute?.(LIQUID_GLASS_ATTR) === 'off' ||
+    html?.dataset?.liquidGlass === 'off'
   ) {
-    return true;
+    return false;
+  }
+  const capable =
+    html?.getAttribute?.('data-liquid-glass-capable') ??
+    html?.dataset?.liquidGlassCapable ??
+    null;
+  if (capable === 'mac' || capable === 'ios') {
+    return readStoredLiquidGlassEnabled();
+  }
+  // On macOS desktop builds, data-native-titlebar="mac" handles window dragging and
+  // traffic-light clearance even on older macOS releases without NSGlassEffectView;
+  // it must never enable glass styling on its own.
+  if (html?.dataset?.nativeTitlebar === 'mac') {
+    return html?.dataset?.nativeViewTabs === 'mac' && readStoredLiquidGlassEnabled();
+  }
+  if (
+    html?.dataset?.nativeViewTabs === 'mac' ||
+    html?.dataset?.nativeViewTabs === 'ios'
+  ) {
+    return readStoredLiquidGlassEnabled();
   }
   const plat = nav?.platform ?? '';
   const ua = nav?.userAgent ?? '';

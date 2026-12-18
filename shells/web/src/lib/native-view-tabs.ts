@@ -28,6 +28,15 @@ import {
   type ViewToggleKey,
 } from '../components/view-toggle.ts';
 import { t } from '../i18n.ts';
+import {
+  isLiquidGlassEnabled,
+  LIQUID_GLASS_ATTR,
+  LIQUID_GLASS_CHANGE_EVENT,
+  LIQUID_GLASS_STORAGE_KEY,
+  liquidGlassCapablePlatform,
+  readStoredLiquidGlassEnabled,
+  writeStoredLiquidGlassEnabled,
+} from './liquid-glass-pref.ts';
 import { playSfx } from './sfx.ts';
 
 export type NativeViewTabsPlatform = 'mac' | 'ios';
@@ -99,6 +108,7 @@ export interface NativeViewTabsState {
   searchPlaceholder: string;
   searchQuery: string;
   actions?: NativeTopActionItem[];
+  liquidGlassEnabled?: boolean;
 }
 
 export interface NativeTabsGlobal {
@@ -700,15 +710,55 @@ export function triggerNativeTopAction(
 }
 
 export function readPlatform(doc: Document): NativeViewTabsPlatform | null {
+  if (
+    doc.documentElement.getAttribute?.(LIQUID_GLASS_ATTR) === 'off' ||
+    doc.documentElement.dataset?.liquidGlass === 'off'
+  ) {
+    return null;
+  }
   const attr = doc.documentElement.dataset.nativeViewTabs;
   if (attr === 'mac' || attr === 'ios') return attr;
   return null;
+}
+
+export function readCapablePlatform(doc: Document): NativeViewTabsPlatform | null {
+  return liquidGlassCapablePlatform(doc);
+}
+
+function buildHiddenNativeState(
+  doc: Document,
+  win: Window,
+  searchQuery: string,
+  liquidGlassEnabled: boolean,
+): NativeViewTabsState {
+  const rtl = doc.documentElement.dir === 'rtl';
+  const dark = resolveDarkAppearance(doc, win);
+  const reducedTransparency = resolveReducedTransparency(doc, win);
+  const colors = resolveTabColors(doc, win, dark);
+  return {
+    visible: false,
+    placement: 'bottom',
+    active: null,
+    compactIconsOnly: false,
+    rtl,
+    dark,
+    reducedTransparency,
+    tabs: [],
+    slot: null,
+    colors,
+    searchVisible: false,
+    searchPlaceholder: '',
+    searchQuery,
+    actions: [],
+    liquidGlassEnabled,
+  };
 }
 
 /** Compute the current native Liquid Glass tab state from the live DOM. */
 export function computeNativeViewTabsState(
   doc: Document = document,
   win: Window = window,
+  platformOverride?: NativeViewTabsPlatform | null,
 ): {
   platform: NativeViewTabsPlatform;
   state: NativeViewTabsState;
@@ -716,7 +766,7 @@ export function computeNativeViewTabsState(
   hideFooterSearch: boolean;
   coveredActions: HTMLElement[];
 } | null {
-  const platform = readPlatform(doc);
+  const platform = platformOverride ?? readPlatform(doc);
   if (!platform) return null;
 
   const rtl = doc.documentElement.dir === 'rtl';
@@ -897,6 +947,50 @@ function syncInertControls(
 let installed = false;
 let lastSentJson = '';
 let rafPending = false;
+let rafHandle: number | ReturnType<typeof setTimeout> | null = null;
+let rafUsesTimeout = false;
+let syncGeneration = 0;
+let activeObserverTeardown: ((opts?: { sendFinalHide?: boolean; restoreInert?: boolean }) => void) | null = null;
+let storageSyncWin: Window | null = null;
+let storageSyncUnsub: (() => void) | null = null;
+
+function ensureCrossWindowStorageSync(doc: Document, win: Window): void {
+  if (storageSyncWin === win && storageSyncUnsub) return;
+  storageSyncUnsub?.();
+  const onStorage = (e: StorageEvent): void => {
+    if (e.key !== null && e.key !== LIQUID_GLASS_STORAGE_KEY) return;
+    if (!readCapablePlatform(doc)) return;
+    const nextEnabled = readStoredLiquidGlassEnabled();
+    const currentlyOff =
+      doc.documentElement.getAttribute?.(LIQUID_GLASS_ATTR) === 'off' ||
+      doc.documentElement.dataset?.liquidGlass === 'off';
+    if (nextEnabled === !currentlyOff) return;
+    void setNativeLiquidGlassEnabled(nextEnabled, win, doc);
+  };
+  win.addEventListener('storage', onStorage);
+  storageSyncWin = win;
+  storageSyncUnsub = () => {
+    win.removeEventListener('storage', onStorage);
+    if (storageSyncWin === win) {
+      storageSyncWin = null;
+      storageSyncUnsub = null;
+    }
+  };
+}
+
+function cancelScheduledSync(win: Window | null = typeof window !== 'undefined' ? window : null): void {
+  if (rafHandle !== null) {
+    if (rafUsesTimeout) {
+      clearTimeout(rafHandle as ReturnType<typeof setTimeout>);
+    } else if (win && typeof win.cancelAnimationFrame === 'function') {
+      win.cancelAnimationFrame(rafHandle as number);
+    } else if (typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(rafHandle as number);
+    }
+    rafHandle = null;
+  }
+  rafPending = false;
+}
 
 /** Navigate to a main view tab or trigger a Design mobile tab from the native AppKit or UIKit control. */
 export function selectNativeViewTab(
@@ -955,29 +1049,36 @@ export function applyNativeSearchQuery(query: string, doc: Document = document):
   }
 }
 
-/** Install the live DOM -> native Liquid Glass view-tabs synchroniser. */
-export function initNativeViewTabs(): () => void {
-  const platform = readPlatform(document);
-  if (!platform) return () => {};
-  const tauriWin = window as TauriWindow;
+function installNativeViewTabsSession(
+  platform: NativeViewTabsPlatform,
+  doc: Document,
+  win: Window,
+  skipInitialFlush = false,
+): () => void {
+  const tauriWin = win as TauriWindow;
   const invoke = tauriWin.__TAURI_INTERNALS__?.invoke;
   if (typeof invoke !== 'function') return () => {};
   if (installed) {
     tauriWin.__lollyNativeTabs?.sync();
-    return () => {};
+    return () => {
+      activeObserverTeardown?.({ sendFinalHide: true, restoreInert: true });
+    };
   }
   installed = true;
+  const sessionGen = syncGeneration;
 
   const command =
     platform === 'mac' ? 'desktop_sync_view_tabs' : 'mobile_sync_view_tabs';
 
   const flush = (): void => {
     rafPending = false;
-    const computed = computeNativeViewTabsState(document, window);
+    rafHandle = null;
+    if (!installed || sessionGen !== syncGeneration) return;
+    const computed = computeNativeViewTabsState(doc, win);
     if (!computed) return;
-    if (document.documentElement.dataset.browseSwap && !computed.state.visible) return;
+    if (doc.documentElement.dataset.browseSwap && !computed.state.visible) return;
     syncInertControls(
-      document,
+      doc,
       computed.activeNav,
       computed.hideFooterSearch,
       computed.coveredActions,
@@ -991,37 +1092,49 @@ export function initNativeViewTabs(): () => void {
   };
 
   const schedule = (): void => {
-    if (rafPending) return;
+    if (!installed || sessionGen !== syncGeneration || rafPending) return;
     rafPending = true;
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(flush);
+    const rAF =
+      typeof win.requestAnimationFrame === 'function'
+        ? win.requestAnimationFrame.bind(win)
+        : typeof requestAnimationFrame === 'function'
+          ? requestAnimationFrame
+          : null;
+    if (rAF) {
+      rafUsesTimeout = false;
+      rafHandle = rAF(flush);
     } else {
-      setTimeout(flush, 0);
+      rafUsesTimeout = true;
+      rafHandle = setTimeout(flush, 0);
     }
   };
 
   tauriWin.__lollyNativeTabs = {
     select(key: string): void {
-      selectNativeViewTab(key, window);
+      if (!installed || sessionGen !== syncGeneration) return;
+      selectNativeViewTab(key, win, doc);
       schedule();
     },
     search(query: string): void {
-      applyNativeSearchQuery(query, document);
+      if (!installed || sessionGen !== syncGeneration) return;
+      applyNativeSearchQuery(query, doc);
       schedule();
     },
     openSearch(): void {
+      if (!installed || sessionGen !== syncGeneration) return;
       openSpotlightModal();
       schedule();
     },
     triggerAction(key: string): void {
-      triggerNativeTopAction(key, document, window);
+      if (!installed || sessionGen !== syncGeneration) return;
+      triggerNativeTopAction(key, doc, win);
       schedule();
     },
     sync: schedule,
   };
 
   const mo = new MutationObserver(schedule);
-  mo.observe(document.documentElement, {
+  mo.observe(doc.documentElement, {
     attributes: true,
     attributeFilter: [
       'data-theme',
@@ -1036,8 +1149,8 @@ export function initNativeViewTabs(): () => void {
       'style',
     ],
   });
-  if (document.body) {
-    mo.observe(document.body, {
+  if (doc.body) {
+    mo.observe(doc.body, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -1060,30 +1173,215 @@ export function initNativeViewTabs(): () => void {
     typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(schedule)
       : null;
-  ro?.observe(document.documentElement);
+  ro?.observe(doc.documentElement);
 
-  window.addEventListener('hashchange', schedule);
-  window.addEventListener('resize', schedule);
-  window.addEventListener('focusin', schedule);
-  window.addEventListener('focusout', schedule);
-  document.addEventListener('input', schedule);
-  window.visualViewport?.addEventListener('resize', schedule);
-  void document.fonts?.ready?.then(schedule);
+  win.addEventListener('hashchange', schedule);
+  win.addEventListener('resize', schedule);
+  win.addEventListener('focusin', schedule);
+  win.addEventListener('focusout', schedule);
+  doc.addEventListener('input', schedule);
+  win.visualViewport?.addEventListener('resize', schedule);
+  void doc.fonts?.ready?.then(schedule);
 
-  flush();
-
-  return () => {
+  const teardown = (opts?: { sendFinalHide?: boolean; restoreInert?: boolean }): void => {
+    if (activeObserverTeardown === teardown) {
+      activeObserverTeardown = null;
+    }
     installed = false;
     lastSentJson = '';
+    cancelScheduledSync(win);
     mo.disconnect();
     ro?.disconnect();
-    window.removeEventListener('hashchange', schedule);
-    window.removeEventListener('resize', schedule);
-    window.removeEventListener('focusin', schedule);
-    window.removeEventListener('focusout', schedule);
-    document.removeEventListener('input', schedule);
-    window.visualViewport?.removeEventListener('resize', schedule);
-    syncInertControls(document, null, false, []);
-    delete document.documentElement.dataset.nativeTabsUncovered;
+    win.removeEventListener('hashchange', schedule);
+    win.removeEventListener('resize', schedule);
+    win.removeEventListener('focusin', schedule);
+    win.removeEventListener('focusout', schedule);
+    doc.removeEventListener('input', schedule);
+    win.visualViewport?.removeEventListener('resize', schedule);
+    if (opts?.sendFinalHide !== false) {
+      const hiddenState = buildHiddenNativeState(
+        doc,
+        win,
+        readSearchSnapshot(doc).searchQuery,
+        isLiquidGlassEnabled(doc),
+      );
+      void invoke(command, { state: hiddenState }).catch(() => {
+        /* native host command unavailable in headless/CLI contexts */
+      });
+    }
+    if (opts?.restoreInert !== false) {
+      syncInertControls(doc, null, false, []);
+      delete doc.documentElement.dataset.nativeTabsUncovered;
+    }
   };
+
+  activeObserverTeardown = teardown;
+  if (!skipInitialFlush) {
+    flush();
+  }
+
+  return () => {
+    teardown({ sendFinalHide: true, restoreInert: true });
+  };
+}
+
+/** Install the live DOM -> native Liquid Glass view-tabs synchroniser. */
+export function initNativeViewTabs(
+  doc: Document = document,
+  win: Window = window,
+): () => void {
+  const capable = readCapablePlatform(doc);
+  if (!capable) return () => {};
+  const tauriWin = win as TauriWindow;
+  const invoke = tauriWin.__TAURI_INTERNALS__?.invoke;
+  if (typeof invoke !== 'function') return () => {};
+  ensureCrossWindowStorageSync(doc, win);
+
+  if (!isLiquidGlassEnabled(doc)) {
+    doc.documentElement.setAttribute(LIQUID_GLASS_ATTR, 'off');
+    doc.documentElement.removeAttribute('data-native-view-tabs');
+    doc.documentElement.removeAttribute('data-apple-glass');
+    syncInertControls(doc, null, false, []);
+    delete doc.documentElement.dataset.nativeTabsUncovered;
+    const command =
+      capable === 'mac' ? 'desktop_sync_view_tabs' : 'mobile_sync_view_tabs';
+    const hiddenState = buildHiddenNativeState(
+      doc,
+      win,
+      readSearchSnapshot(doc).searchQuery,
+      false,
+    );
+    void invoke(command, { state: hiddenState }).catch(() => {
+      /* native host command unavailable in headless/CLI contexts */
+    });
+    return () => {};
+  }
+
+  return installNativeViewTabsSession(capable, doc, win);
+}
+
+/**
+ * Atomically switch Liquid Glass navigation and controls Off or On at runtime.
+ *
+ * Turning Off invalidates queued sync frames, awaits main-thread native UIKit/AppKit
+ * hide first, and only then reveals solid HTML controls while preserving the active
+ * tab, live search text, and focus. Turning On awaits main-thread native control
+ * readiness first before marking the covered HTML controls inert.
+ */
+export async function setNativeLiquidGlassEnabled(
+  enabled: boolean,
+  win: Window = window,
+  doc: Document = document,
+): Promise<void> {
+  const { searchQuery: savedQuery } = readSearchSnapshot(doc);
+  const prevActive = doc.activeElement as HTMLElement | null;
+  const searchWasFocused = Boolean(
+    prevActive?.matches?.('.gallery-search, .spotlight-input'),
+  );
+
+  writeStoredLiquidGlassEnabled(enabled);
+  const myGen = ++syncGeneration;
+  cancelScheduledSync(win);
+
+  const capable = readCapablePlatform(doc);
+  const tauriWin = win as TauriWindow;
+  const invoke = tauriWin.__TAURI_INTERNALS__?.invoke;
+  const command =
+    capable === 'mac' ? 'desktop_sync_view_tabs' : 'mobile_sync_view_tabs';
+
+  if (!enabled) {
+    activeObserverTeardown?.({ sendFinalHide: false, restoreInert: false });
+    if (capable && typeof invoke === 'function') {
+      const hiddenState = buildHiddenNativeState(doc, win, savedQuery, false);
+      await invoke(command, { state: hiddenState }).catch(() => {
+        /* native host command unavailable in headless/CLI contexts */
+      });
+    }
+    if (myGen !== syncGeneration) return;
+
+    doc.documentElement.setAttribute(LIQUID_GLASS_ATTR, 'off');
+    doc.documentElement.removeAttribute('data-native-view-tabs');
+    doc.documentElement.removeAttribute('data-apple-glass');
+    syncInertControls(doc, null, false, []);
+    delete doc.documentElement.dataset.nativeTabsUncovered;
+
+    if (savedQuery) {
+      applyNativeSearchQuery(savedQuery, doc);
+    }
+    if (searchWasFocused) {
+      const searchInput = doc.querySelector<HTMLInputElement>(
+        'footer.gallery-footer .gallery-search, .spotlight-input',
+      );
+      searchInput?.focus?.({ preventScroll: true });
+    } else if (
+      prevActive &&
+      doc.contains(prevActive) &&
+      doc.activeElement !== prevActive
+    ) {
+      prevActive.focus?.({ preventScroll: true });
+    }
+
+    const Ev = (win as Window & { Event?: typeof Event }).Event ?? Event;
+    win.dispatchEvent(new Ev(LIQUID_GLASS_CHANGE_EVENT));
+    return;
+  }
+
+  if (!capable) {
+    doc.documentElement.removeAttribute(LIQUID_GLASS_ATTR);
+    const Ev = (win as Window & { Event?: typeof Event }).Event ?? Event;
+    win.dispatchEvent(new Ev(LIQUID_GLASS_CHANGE_EVENT));
+    return;
+  }
+
+  if (savedQuery) {
+    applyNativeSearchQuery(savedQuery, doc);
+  }
+  const computed = computeNativeViewTabsState(doc, win, capable);
+  const targetState: NativeViewTabsState = computed
+    ? {
+        ...computed.state,
+        searchQuery: savedQuery || computed.state.searchQuery,
+        liquidGlassEnabled: true,
+      }
+    : buildHiddenNativeState(doc, win, savedQuery, true);
+
+  if (typeof invoke === 'function') {
+    await invoke(command, { state: targetState }).catch(() => {
+      /* native host command unavailable in headless/CLI contexts */
+    });
+  }
+  if (myGen !== syncGeneration) return;
+
+  activeObserverTeardown?.({ sendFinalHide: false, restoreInert: false });
+  doc.documentElement.removeAttribute(LIQUID_GLASS_ATTR);
+  doc.documentElement.setAttribute('data-native-view-tabs', capable);
+  doc.documentElement.setAttribute('data-apple-glass', '1');
+  syncInertControls(
+    doc,
+    computed?.activeNav ?? null,
+    computed?.hideFooterSearch ?? false,
+    computed?.coveredActions ?? [],
+  );
+  if (computed) {
+    lastSentJson = JSON.stringify(computed.state);
+  }
+  installNativeViewTabsSession(capable, doc, win, true);
+  tauriWin.__lollyNativeTabs?.sync();
+
+  if (savedQuery) {
+    applyNativeSearchQuery(savedQuery, doc);
+  }
+  if (searchWasFocused && computed?.hideFooterSearch) {
+    prevActive?.blur?.();
+  } else if (
+    prevActive &&
+    doc.contains(prevActive) &&
+    !prevActive.closest('[inert]') &&
+    doc.activeElement !== prevActive
+  ) {
+    prevActive.focus?.({ preventScroll: true });
+  }
+
+  const Ev = (win as Window & { Event?: typeof Event }).Event ?? Event;
+  win.dispatchEvent(new Ev(LIQUID_GLASS_CHANGE_EVENT));
 }

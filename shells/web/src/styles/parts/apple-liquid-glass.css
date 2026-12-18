@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* ── System-wide Apple Liquid Glass surfaces (macOS, iOS, iPadOS) ─────────────
-   Gated on Apple device markers (`data-apple-glass="1"` from lib/ui-manner.ts,
-   plus the pre-paint `data-native-view-tabs` and `data-native-titlebar="mac"`
-   Tauri init flags). All rules read the centralized `--ui-liquid-glass-*`
-   tokens in tokens.css, so Reduce Transparency, High Contrast, and Flat depth
-   step down automatically in one place with zero per-component overrides.
+   Gated on active Liquid Glass capability markers (`data-apple-glass="1"` and
+   `data-native-view-tabs`, excluded when `data-liquid-glass="off"`). Mac window
+   dragging and traffic-light clearance stay in `native-titlebar.css` under
+   `data-native-titlebar="mac"` and never re-enable glass styling on their own.
+   All rules read the centralized `--ui-liquid-glass-*` tokens in tokens.css, so
+   Reduce Transparency, High Contrast, Flat depth, and Liquid Glass Off step down
+   automatically in one place with zero per-component overrides.
 
    Sacred render stages (`.tool-canvas`, `[data-render-scope]`, `.fc-artboard`)
    are never touched. Containers that host `position: fixed` descendants
@@ -14,21 +16,21 @@
    block. */
 
 /* ── 1. Design tool (#/tool/design) & editor chrome ────────────────────────── */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .design-topbar {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .design-topbar {
   background: var(--ui-liquid-glass-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
   border-bottom-color: transparent;
   box-shadow: var(--ui-effect-liquid-glass-bar);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .design-topbar .dtb-split,
   .design-topbar .dtb-intent
 ) {
   background: var(--ui-liquid-glass-icon-bg);
   box-shadow: var(--ui-effect-liquid-glass-icon);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .design-topbar .dtb-btn:hover:not(:disabled):not(.dtb-primary),
   .design-topbar .dtb-btn[aria-expanded="true"]:not(.dtb-primary),
   .design-topbar .dtb-btn[aria-pressed="true"]:not(.dtb-primary)
@@ -43,13 +45,13 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 .design-topbar .dtb-btn { padding: var(--sp-4); }
 
 /* Floating draggable left tool rail: fixed-popover-safe ::before refraction. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .tool-stage:not(.has-tl-reserve) .fc-toolbar {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .tool-stage:not(.has-tl-reserve) .fc-toolbar {
   position: relative;
   isolation: isolate;
   background: var(--ui-liquid-glass-bg);
   box-shadow: var(--ui-effect-liquid-glass);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .tool-stage:not(.has-tl-reserve) .fc-toolbar::before {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .tool-stage:not(.has-tl-reserve) .fc-toolbar::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -59,21 +61,21 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .fc-toolbar .fc-btn:is(:hover:not(:disabled), [aria-pressed="true"], [aria-expanded="true"], .is-active) {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .fc-toolbar .fc-btn:is(:hover:not(:disabled), [aria-pressed="true"], [aria-expanded="true"], .is-active) {
   background: var(--ui-liquid-glass-lens);
   box-shadow: var(--ui-effect-liquid-glass-lens);
 }
 
 /* Contextual selection bar & text formatting bar (desktop and compact mobile). */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(.fc-ctxbar, .fc-fmtbar),
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .tool-stage[data-design-layout="compact"] .fc-ctxbar {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(.fc-ctxbar, .fc-fmtbar),
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .tool-stage[data-design-layout="compact"] .fc-ctxbar {
   isolation: isolate;
   background: var(--ui-liquid-glass-bg);
   box-shadow: var(--ui-effect-liquid-glass);
   border-color: transparent;
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(.fc-ctxbar, .fc-fmtbar)::before,
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .tool-stage[data-design-layout="compact"] .fc-ctxbar::before {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(.fc-ctxbar, .fc-fmtbar)::before,
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .tool-stage[data-design-layout="compact"] .fc-ctxbar::before {
   content: "";
   display: block;
   position: absolute;
@@ -84,14 +86,14 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(.fc-ctxbar, .fc-fmtbar) .fc-cbtn:is(:hover:not(:disabled), .is-on, [aria-pressed="true"]):not(.fc-cbtn-done) {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(.fc-ctxbar, .fc-fmtbar) .fc-cbtn:is(:hover:not(:disabled), .is-on, [aria-pressed="true"]):not(.fc-cbtn-done) {
   background: var(--ui-liquid-glass-lens);
   box-shadow: var(--ui-effect-liquid-glass-lens);
 }
 
 /* Compact / mobile Design bottom action bar (<= 640px & narrow Mac windows):
    floats as a rounded Apple Liquid Glass capsule matching .gallery-footer-views. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .design-compact-actions {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .design-compact-actions {
   inset-inline: max(10px, var(--safe-left)) max(10px, var(--safe-right));
   bottom: calc(var(--design-viewport-inset, 0px) + max(6px, var(--safe-bottom, 0px)));
   height: 52px;
@@ -103,11 +105,11 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   backdrop-filter: var(--ui-liquid-glass-blur);
   box-shadow: var(--ui-effect-liquid-glass);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .design-compact-actions button {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .design-compact-actions button {
   min-height: 44px;
   border-radius: var(--ui-radius-pill);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .design-compact-actions button:is(:hover, [aria-pressed="true"]):not(.design-text-done) {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .design-compact-actions button:is(:hover, [aria-pressed="true"]):not(.design-text-done) {
   background: var(--ui-liquid-glass-lens);
   border-color: transparent;
   box-shadow: var(--ui-effect-liquid-glass-lens);
@@ -115,7 +117,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 }
 
 /* Floating zoom / stage HUD, group-scope breadcrumb, and locked-layer pills. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .stage-nav:not([data-docked]),
   .fullscreen-toggle-float,
   .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor,
@@ -128,16 +130,17 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   border-color: transparent;
   box-shadow: var(--ui-effect-liquid-glass);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .stage-nav .stage-nav-btn:is(:hover:not(:disabled), [aria-pressed="true"]) {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .stage-nav .stage-nav-btn:is(:hover:not(:disabled), [aria-pressed="true"]) {
   background: var(--ui-liquid-glass-lens);
   box-shadow: var(--ui-effect-liquid-glass-lens);
 }
 
 /* The dark glass shows bright artwork through its tint. Give each neutral
    control the same dark ink as the main view tabs when its backdrop is light. */
-html:where([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]):where([data-theme="dark"], [data-theme="brand"]) {
+html:not([data-liquid-glass="off"]):where([data-apple-glass="1"], [data-native-view-tabs]):where([data-theme="dark"], [data-theme="brand"]) {
   --stage-glass-ink: color-mix(in srgb, black 90%, hsl(var(--primary)));
 }
+html[data-liquid-glass="off"] { --stage-glass-ink: initial; }
 html[data-ui-depth="flat"] { --stage-glass-ink: initial; }
 html[data-a11y-contrast="high"] { --stage-glass-ink: initial; }
 .tool-stage :is(.design-topbar .dtb-btn, .stage-nav-btn, .stage-nav-level, .fullscreen-toggle-float, .dtb-tool-title)[data-light-backdrop] {
@@ -145,7 +148,7 @@ html[data-a11y-contrast="high"] { --stage-glass-ink: initial; }
 }
 
 /* Floating Design menus, inspector and timeline. The docked sheets share a surface with the tab bar. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .fc-popover:not(.fc-popover--bottom-sheet),
   .dtb-menu
 ) {
@@ -155,13 +158,13 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   border-color: transparent;
   box-shadow: var(--ui-effect-liquid-glass-panel);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(.fc-insp.is-floating, .tl-panel) {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(.fc-insp.is-floating, .tl-panel) {
   isolation: isolate;
   background: var(--ui-liquid-glass-panel-bg);
   border-color: transparent;
   box-shadow: var(--ui-effect-liquid-glass-panel);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(.fc-insp.is-floating, .tl-panel)::before {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(.fc-insp.is-floating, .tl-panel)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -175,7 +178,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 /* ── 2. Shared app-wide UI components (menus, bars, pills, dialogs, HUDs) ──── */
 
 /* Floating bulk selection bars, Carry HUD, toasts, gamepad HUD, & floating tooltips. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .gallery-bulkbar,
   .cat-bulk,
   .launcher-carry-hud,
@@ -193,7 +196,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 }
 
 /* Menus, popovers, Spotlight palette, launcher folder overlay, & floating export sheet. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .profile-menu,
   .filter-popover,
   .view-options,
@@ -216,7 +219,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 }
 
 /* Segmented controls: glass track + refractive active lens. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .view-seg,
   .lp-seg,
   .profile-menu-theme,
@@ -226,7 +229,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   border-color: transparent;
   box-shadow: var(--ui-effect-input-well);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .view-seg-btn[aria-pressed="true"],
   .lp-seg > button[aria-pressed="true"],
   .lp-seg[role="tablist"] > [aria-selected="true"],
@@ -239,13 +242,13 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
 }
 
 /* Launcher folder 2x2 well & resting filter pills. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .launcher-group-well {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .launcher-group-well {
   background: var(--ui-liquid-glass-icon-bg);
   -webkit-backdrop-filter: var(--ui-liquid-glass-icon-blur);
   backdrop-filter: var(--ui-liquid-glass-icon-blur);
   box-shadow: var(--ui-effect-liquid-glass-icon);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .gallery-pill:not(.is-active):not([aria-pressed="true"]),
   .cat-pill:not(.is-active):not([aria-pressed="true"]),
   .tmpl-chooser-filter:not(.is-active)
@@ -256,7 +259,7 @@ html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="
   border-color: transparent;
   box-shadow: var(--ui-effect-liquid-glass-icon);
 }
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) :is(
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .gallery-pill:not(.is-active):not([aria-pressed="true"]),
   .cat-pill:not(.is-active):not([aria-pressed="true"]),
   .tmpl-chooser-filter:not(.is-active)

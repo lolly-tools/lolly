@@ -291,6 +291,22 @@
       try {
         if (localStorage.getItem('lolly-hand') === 'left') document.documentElement.dataset.hand = 'left';
       } catch (e) { /* storage blocked - boot JS applies the profile */ }
+      // Liquid Glass preference (lib/liquid-glass-pref.ts is canonical; this is its FOUC
+      // mirror for capable native Apple shells): apply an explicit Off before the first
+      // frame paints without touching data-native-titlebar="mac".
+      try {
+        var lgRoot = document.documentElement;
+        if (localStorage.getItem('lolly-liquid-glass') === '0' && lgRoot.dataset.liquidGlassCapable) {
+          lgRoot.dataset.liquidGlass = 'off';
+          lgRoot.setAttribute('data-liquid-glass', 'off');
+          delete lgRoot.dataset.nativeViewTabs;
+          delete lgRoot.dataset.appleGlass;
+          if (lgRoot.removeAttribute) {
+            lgRoot.removeAttribute('data-native-view-tabs');
+            lgRoot.removeAttribute('data-apple-glass');
+          }
+        }
+      } catch (e) { /* storage blocked - boot JS reconciles */ }
       // Two panes (lib/layout-posture.ts decides again at boot, with the fold's
       // geometry): two viewport segments, a native fold that separates, a device
       // folded half open, or a touch window whose short side is at least 560px, long

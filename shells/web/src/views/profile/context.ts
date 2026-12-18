@@ -81,6 +81,8 @@ export interface ProfileViewCtx {
   a11yState: A11yPrefs;
   A11Y_ROWS: Array<{ key: keyof A11yPrefs; label: string; info: string }>;
   followDsState: boolean;
+  liquidGlassState: boolean;
+  liquidGlassUnsub: (() => void) | null;
   renderSaveState: boolean;
   displayName: string;
   metrics: MetricsSnapshot;

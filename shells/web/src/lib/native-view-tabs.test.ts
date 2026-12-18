@@ -41,6 +41,7 @@ const dom = new JSDOM(
 
 globalThis.window = dom.window as unknown as typeof globalThis.window;
 globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
 globalThis.MutationObserver = dom.window.MutationObserver;
 (globalThis as { Element?: unknown }).Element = dom.window.Element;
 
@@ -51,8 +52,16 @@ const {
   isSlotOccluded,
   parseCssColorToRgb01,
   selectNativeViewTab,
+  setNativeLiquidGlassEnabled,
   triggerNativeTopAction,
 } = await import('./native-view-tabs.ts');
+const {
+  isLiquidGlassCapable,
+  isLiquidGlassEnabled,
+  LIQUID_GLASS_STORAGE_KEY,
+} = await import('./liquid-glass-pref.ts');
+const { isAppleGlassPlatform } = await import('./ui-manner.ts');
+const { liquidGlassRow } = await import('../views/profile/prefs.ts');
 
 function stubRect(el: Element | null, rect: { left: number; top: number; width: number; height: number }): void {
   if (!el) return;
@@ -499,5 +508,177 @@ test('initNativeViewTabs updates active tab during browseSwap once incoming nav 
     delete tauriWin.__TAURI_INTERNALS__;
     delete document.documentElement.dataset.browseSwap;
     delete document.documentElement.dataset.nativeViewTabs;
+  }
+});
+
+test('Liquid Glass setting renders only on capable native iOS/iPadOS/macOS shells, never from browser UA or older Mac titlebars', () => {
+  const fakePv = { jellyOn: false, liquidGlassState: true } as unknown as Parameters<typeof liquidGlassRow>[0];
+  try {
+    // Web browsers (including Safari on iPhone/iPad/Mac), Windows, Linux, Android:
+    assert.equal(isLiquidGlassCapable(document), false);
+    assert.equal(liquidGlassRow(fakePv, true), '');
+
+    // Older macOS with unified titlebar (data-native-titlebar="mac") but no NSGlassEffectView capability:
+    document.documentElement.setAttribute('data-native-titlebar', 'mac');
+    assert.equal(isLiquidGlassCapable(document), false);
+    assert.equal(liquidGlassRow(fakePv, true), '');
+    assert.equal(
+      isAppleGlassPlatform(document, {
+        platform: 'MacIntel',
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15',
+        maxTouchPoints: 0,
+      }),
+      false,
+      'older Mac native build without capability attribute does not enable glass when titlebar alone is set',
+    );
+
+    // Capable native iOS 26+ and macOS 26+ shells:
+    document.documentElement.setAttribute('data-liquid-glass-capable', 'ios');
+    assert.equal(isLiquidGlassCapable(document), true);
+    assert.match(liquidGlassRow(fakePv, true), /id="liquid-glass-pref"[^>]*checked/);
+
+    document.documentElement.setAttribute('data-liquid-glass-capable', 'mac');
+    assert.equal(isLiquidGlassCapable(document), true);
+    assert.match(liquidGlassRow(fakePv, false), /id="liquid-glass-pref"/);
+    assert.doesNotMatch(liquidGlassRow(fakePv, false), /checked/);
+  } finally {
+    document.documentElement.removeAttribute('data-native-titlebar');
+    document.documentElement.removeAttribute('data-liquid-glass-capable');
+  }
+});
+
+test('setNativeLiquidGlassEnabled atomically switches input ownership, cancels stale frames, and preserves active tab, search text, focus, and Mac titlebar', async () => {
+  localStorage.removeItem(LIQUID_GLASS_STORAGE_KEY);
+  document.documentElement.setAttribute('data-liquid-glass-capable', 'ios');
+  document.documentElement.setAttribute('data-native-view-tabs', 'ios');
+  document.documentElement.setAttribute('data-apple-glass', '1');
+  document.documentElement.setAttribute('data-native-titlebar', 'mac');
+  Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+
+  const footer = document.querySelector<HTMLElement>('footer.gallery-footer')!;
+  footer.hidden = false;
+  const footerNav = footer.querySelector<HTMLElement>('.gallery-footer-views')!;
+  const searchWrap = footer.querySelector<HTMLElement>('.gallery-search-wrap')!;
+  const searchInput = footer.querySelector<HTMLInputElement>('.gallery-search')!;
+  stubRect(footerNav, { left: 10, top: 780, width: 314, height: 62 });
+
+  const invokeCalls: Array<{ visible: boolean; searchQuery: string; liquidGlassEnabled?: boolean }> = [];
+  const holdBox: { resolve: (() => void) | null } = { resolve: null };
+  let holdNextInvoke = false;
+
+  const tauriWin = window as unknown as {
+    __TAURI_INTERNALS__?: {
+      invoke: (cmd: string, args?: { state?: { visible?: boolean; searchQuery?: string; liquidGlassEnabled?: boolean } }) => Promise<void>;
+    };
+    __lollyNativeTabs?: { sync: () => void };
+  };
+  tauriWin.__TAURI_INTERNALS__ = {
+    invoke: (cmd, args) => {
+      assert.equal(cmd, 'mobile_sync_view_tabs');
+      invokeCalls.push({
+        visible: Boolean(args?.state?.visible),
+        searchQuery: args?.state?.searchQuery ?? '',
+        liquidGlassEnabled: args?.state?.liquidGlassEnabled,
+      });
+      if (holdNextInvoke) {
+        holdNextInvoke = false;
+        return new Promise<void>((resolve) => {
+          holdBox.resolve = resolve;
+        });
+      }
+      return Promise.resolve();
+    },
+  };
+
+  let pendingRaf: FrameRequestCallback | null = null;
+  const origRaf = window.requestAnimationFrame;
+  const origCaf = window.cancelAnimationFrame;
+  window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+    pendingRaf = cb;
+    return 77;
+  }) as typeof window.requestAnimationFrame;
+  window.cancelAnimationFrame = ((id: number) => {
+    if (id === 77) pendingRaf = null;
+  }) as typeof window.cancelAnimationFrame;
+
+  const dispose = initNativeViewTabs();
+  try {
+    // Fresh install defaults to On; native controls own input and HTML nav/search are inert.
+    assert.equal(isLiquidGlassEnabled(document), true);
+    assert.equal(footerNav.hasAttribute('inert'), true);
+    assert.equal(searchWrap.hasAttribute('inert'), true);
+
+    // Type a search query in progress and queue a sync frame right before turning Off.
+    applyNativeSearchQuery('poster', document);
+    searchInput.focus();
+    tauriWin.__lollyNativeTabs?.sync();
+    assert.ok(pendingRaf, 'sync frame is queued');
+
+    // Turn Off: hold native hide completion to prove HTML controls stay inert until native hides!
+    holdNextInvoke = true;
+    const offPromise = setNativeLiquidGlassEnabled(false, window, document);
+    assert.equal(pendingRaf, null, 'queued rAF update was invalidated so an old frame cannot resurrect the native overlay');
+    assert.equal(invokeCalls.at(-1)?.visible, false);
+    assert.equal(invokeCalls.at(-1)?.liquidGlassEnabled, false);
+    assert.equal(footerNav.hasAttribute('inert'), true, 'HTML controls remain inert while awaiting native hide');
+
+    holdBox.resolve?.();
+    await offPromise;
+
+    // Now solid HTML controls own input with zero duplicate targets, search & active tab preserved.
+    assert.equal(localStorage.getItem(LIQUID_GLASS_STORAGE_KEY), '0');
+    assert.equal(isLiquidGlassEnabled(document), false);
+    assert.equal(document.documentElement.getAttribute('data-liquid-glass'), 'off');
+    assert.equal(document.documentElement.hasAttribute('data-native-view-tabs'), false);
+    assert.equal(document.documentElement.hasAttribute('data-apple-glass'), false);
+    assert.equal(document.documentElement.getAttribute('data-native-titlebar'), 'mac', 'Mac titlebar marker stays intact');
+    assert.equal(isAppleGlassPlatform(document, window.navigator), false);
+    assert.equal(footerNav.hasAttribute('inert'), false);
+    assert.equal(searchWrap.hasAttribute('inert'), false);
+    assert.equal(searchInput.value, 'poster', 'search text preserved when turning Off');
+    assert.equal(document.activeElement, searchInput, 'search focus preserved on solid search field');
+    assert.equal(footerNav.querySelector('.is-active')?.getAttribute('data-vt'), 'catalog', 'active tab preserved');
+
+    // Simulate app relaunch while Off: initNativeViewTabs keeps solid controls active and sends hidden native state.
+    const countBeforeRelaunch = invokeCalls.length;
+    const relaunchDispose = initNativeViewTabs();
+    assert.equal(invokeCalls.length, countBeforeRelaunch + 1);
+    assert.equal(invokeCalls.at(-1)?.visible, false);
+    assert.equal(invokeCalls.at(-1)?.liquidGlassEnabled, false);
+    assert.equal(footerNav.hasAttribute('inert'), false);
+    relaunchDispose();
+
+    // Turn back On with an updated search in progress: hold native mount to prove HTML controls keep input until native is ready!
+    applyNativeSearchQuery('brand guidelines', document);
+    holdNextInvoke = true;
+    const onPromise = setNativeLiquidGlassEnabled(true, window, document);
+    assert.equal(invokeCalls.at(-1)?.visible, true);
+    assert.equal(invokeCalls.at(-1)?.liquidGlassEnabled, true);
+    assert.equal(invokeCalls.at(-1)?.searchQuery, 'brand guidelines');
+    assert.equal(footerNav.hasAttribute('inert'), false, 'solid HTML controls stay active until native controls finish mounting');
+
+    holdBox.resolve?.();
+    await onPromise;
+
+    assert.equal(localStorage.getItem(LIQUID_GLASS_STORAGE_KEY), null);
+    assert.equal(isLiquidGlassEnabled(document), true);
+    assert.equal(document.documentElement.hasAttribute('data-liquid-glass'), false);
+    assert.equal(document.documentElement.getAttribute('data-native-view-tabs'), 'ios');
+    assert.equal(document.documentElement.getAttribute('data-apple-glass'), '1');
+    assert.equal(footerNav.hasAttribute('inert'), true, 'HTML controls become inert once native controls are ready');
+    assert.equal(searchWrap.hasAttribute('inert'), true);
+    assert.equal(searchInput.value, 'brand guidelines', 'search text preserved when turning back On');
+  } finally {
+    dispose();
+    window.requestAnimationFrame = origRaf;
+    window.cancelAnimationFrame = origCaf;
+    localStorage.removeItem(LIQUID_GLASS_STORAGE_KEY);
+    applyNativeSearchQuery('', document);
+    delete tauriWin.__TAURI_INTERNALS__;
+    document.documentElement.removeAttribute('data-liquid-glass');
+    document.documentElement.removeAttribute('data-liquid-glass-capable');
+    document.documentElement.removeAttribute('data-native-view-tabs');
+    document.documentElement.removeAttribute('data-apple-glass');
+    document.documentElement.removeAttribute('data-native-titlebar');
   }
 });
