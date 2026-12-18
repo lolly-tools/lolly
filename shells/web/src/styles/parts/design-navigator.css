@@ -722,14 +722,14 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
     gap: var(--sp-1);
   }
   .fc-nav--column .fc-nav-rail-slot .fc-toolbar--grid {
-    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
     gap: 2px;
     padding: 4px;
   }
   .fc-nav--column .fc-nav-rail-slot .fc-toolbar--grid .fc-btn {
-    width: 34px;
+    width: 36px;
     height: 32px;
-    min-width: 34px;
+    min-width: 36px;
     min-height: 32px;
   }
   .fc-nav--column .fc-nav-body {
