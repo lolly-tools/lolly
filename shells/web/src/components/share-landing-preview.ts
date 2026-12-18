@@ -4,7 +4,7 @@
  * (components/share-dialog.ts). Built entirely with DOM APIs (zero innerHTML sinks)
  * so senders immediately see what screen opens first and where recipient edits go.
  */
-import { t, tn } from '../i18n.ts';
+import { t } from '../i18n.ts';
 import { iconNode } from '../lib/icon-node.ts';
 
 export interface ShareLandingState {
@@ -188,7 +188,9 @@ export function mountShareLandingCue(
     } else if (state.exportExpanded) {
       screen = t('Recipient sees: Editable copy with Export open');
     } else if (state.exposedFields > 0) {
-      const countText = tn('1 editable field', '{n} editable fields', { n: state.exposedFields });
+      const countText = state.exposedFields === 1
+        ? t('1 editable field')
+        : t('{count} editable fields', { count: String(state.exposedFields) });
       screen = t('Recipient sees: Guided input form ({count})', { count: countText });
     } else {
       screen = t('Recipient sees: Editable copy in Lolly');

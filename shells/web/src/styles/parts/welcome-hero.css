@@ -164,8 +164,8 @@ html[data-ui-depth="flat"] .welcome-hero-card {
 .welcome-specimen-canvas {
   display: grid;
   grid-template-columns: 1.18fr 0.82fr;
-  inline-size: calc(88px * var(--a11y-fs));
-  block-size: calc(64px * var(--a11y-fs));
+  inline-size: 88px;
+  block-size: 64px;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--wh-poster-bg);

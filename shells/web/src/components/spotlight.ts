@@ -491,10 +491,10 @@ function activate(row: HTMLElement, newTab: boolean): void {
 }
 
 function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean, showFolderBadge = false): string {
-  // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; a hit that fails it is dropped, never painted
   const badge = showFolderBadge && hit.folderBadge
     ? `<span class="spotlight-opt-badge">${escape(hit.folderBadge)}</span>`
     : '';
+  // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; a hit that fails it is dropped, never painted
   return `<div class="spotlight-opt${own ? ' spotlight-opt--own' : ''}" role="option" id="spotlight-opt-${n}" aria-selected="false" data-group="${gid}" data-href="${escape(hit.href)}" data-sfx="navigate">
     <span class="spotlight-opt-icon" aria-hidden="true">${hit.icon}</span>
     <span class="spotlight-opt-text">
