@@ -4,8 +4,11 @@ import assert from 'node:assert/strict';
 import type { DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
 import {
+  applyMemberDesignFieldEdit,
   applySharedDesignFieldEdit,
+  designFieldForLayerId,
   findSharedDesignFields,
+  memberDesignFieldModel,
   sharedDesignFieldModel,
   type MultiEditDesignMember,
 } from './multi-edit-design-fields.ts';
@@ -116,4 +119,78 @@ test('applySharedDesignFieldEdit refuses values that violate constraints without
   assert.equal(a.patches.length, 0);
   assert.equal(a.member.dirty, false);
   assert.equal(b.member.dirty, false);
+});
+
+test('memberDesignFieldModel, applyMemberDesignFieldEdit, and designFieldForLayerId support per-card localization', async () => {
+  const boxes = [
+    { id: 'frame', kind: 'frame', x: 0, y: 0, w: 1080, h: 1080, bg: '#ffffff' },
+    { id: 'title-layer', kind: 'text', x: 40, y: 40, w: 900, h: 120, text: 'US Launch', fontSize: 64, fg: '#111111', frame: 'frame' },
+    { id: 'price-layer', kind: 'text', x: 40, y: 200, w: 400, h: 80, text: 'Only $49 / mo', fontSize: 36, fg: '#111111', frame: 'frame' },
+    { id: 'decor-layer', kind: 'rect', x: 0, y: 900, w: 1080, h: 180, bg: '#eeeeee', frame: 'frame' },
+  ];
+  const draft: DesignToolDraftV1 = {
+    schemaVersion: 1,
+    id: 'promo-card',
+    name: 'Promo Card',
+    version: '1.0.0',
+    presentation: 'sidebar',
+    formats: ['png'],
+    defaultVariant: 'frame',
+    variants: [{ id: 'frame', label: 'Promo', width: 1080, height: 1080, background: '#ffffff', boxes: [] }],
+    inputs: [
+      {
+        input: { id: 'headline', label: 'Headline', type: 'text', default: 'Launch' },
+        targets: [{ variantId: 'frame', layerId: 'title-layer', property: 'text' }],
+      },
+      {
+        input: { id: 'price', label: 'Price', type: 'text', default: '$49' },
+        targets: [],
+      },
+    ],
+    choices: [],
+    recipes: [
+      {
+        target: { variantId: 'frame', layerId: 'price-layer', property: 'text' },
+        parts: [{ literal: 'Only ' }, { inputId: 'price' }, { literal: ' / mo' }],
+      },
+    ],
+  };
+
+  let liveBoxes: InputValue = boxes as unknown as InputValue;
+  let resolvedCount = 0;
+  const member: MultiEditDesignMember = {
+    tool: { manifest: { id: 'design' } },
+    data: { boxes, __designTool: draft },
+    values: { boxes: liveBoxes },
+    runtime: {
+      getModel: () => [{ id: 'boxes', value: liveBoxes }] as ReturnType<NonNullable<MultiEditDesignMember['runtime']>['getModel']>,
+      applyPatch: async (patch: Record<string, InputValue>) => {
+        if (patch.boxes !== undefined) liveBoxes = patch.boxes;
+      },
+      resolveRefs: async () => {
+        resolvedCount += 1;
+      },
+    },
+    dirty: false,
+  };
+
+  assert.equal(designFieldForLayerId(member, 'title-layer'), 'headline');
+  assert.equal(designFieldForLayerId(member, 'price-layer'), 'price');
+  assert.equal(designFieldForLayerId(member, 'decor-layer'), null);
+
+  const model = memberDesignFieldModel(member);
+  assert.deepEqual(
+    model.map((m) => [m.id, m.value]),
+    [
+      ['headline', 'US Launch'],
+      ['price', '$49'],
+    ],
+  );
+
+  const res = await applyMemberDesignFieldEdit(member, 'price', 'EUR 45');
+  assert.deepEqual(res, { ok: true });
+  assert.equal(member.dirty, true);
+  assert.equal(resolvedCount, 1);
+  const priceBox = (liveBoxes as Array<Record<string, unknown>>).find((b) => b.id === 'price-layer');
+  assert.equal(priceBox?.text, 'Only EUR 45 / mo');
 });

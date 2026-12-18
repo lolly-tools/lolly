@@ -84,6 +84,7 @@ import { chooseSourceAssetField } from './source-asset.ts';
 import { runBatchWithProgress } from './run-overlay.ts';
 import { startBatchExport, isBatchRunActive } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
+import { openRowsInMultiEdit } from './open-in-multi.ts';
 import { mountBatchTokenSection } from './token-links.ts';
 import { rowPreviewRoute } from './row-preview.ts';
 import { openRowPreview } from './row-preview-dialog.ts';
@@ -156,6 +157,7 @@ interface ProMountOpts {
 // input's declared type at render time).
 interface GridRow {
   sourceAssetId?: string;
+  sourceSlot?: string;
   savedSession?: boolean;
   kitOutputId?: string;
   uid: string;
@@ -458,6 +460,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         srAnnounce(tRaw('Updated format on {n} rows', { n: updated }));
       }
     },
+    onOpenMulti: (rows) => { void openRowsInMultiEdit(rows, host.state, { originFolderId: opts.originFolderId }); },
   });
 
   const cellColumns = () => [...gridHost.querySelectorAll<HTMLElement>('thead th[data-col]')].map(th => th.dataset.col!);
@@ -926,7 +929,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const fmt = previewFormat(row.manifest);
     if (!fmt) return null;
     const snapshot = { ...row, values: { ...row.values, [key]: records } };
-    return renderRowToBlob(snapshot, host, { format: fmt });
+    return renderRowToBlob(snapshot, host, { format: fmt, previewPage: true });
   }
 
   async function editBlocksCell(uid: string, key: string) {

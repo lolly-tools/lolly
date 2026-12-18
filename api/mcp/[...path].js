@@ -43254,7 +43254,7 @@ function mediaBool(v, dflt) {
   return s === "true" || s === "1" || s === "yes" || s === "on";
 }
 function annotateTemplate(source, inputIds) {
-  if (!inputIds.length) return source;
+  if (!inputIds.length || source.includes("<!-- ci:")) return source;
   const idAlt = inputIds.map((id5) => id5.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   const triple = new RegExp(`\\{\\{\\{[^}]*\\b(${idAlt})\\b[^}]*\\}\\}\\}`, "g");
   const double = new RegExp(`(?<!\\{)\\{\\{(?![{#/!>^])[^}]*\\b(${idAlt})\\b[^}]*\\}\\}(?!\\})`, "g");

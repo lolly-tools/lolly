@@ -41,6 +41,7 @@ import { composeSocialPostText } from '../lib/send-target.ts';
 import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { planBatch } from './batch.ts';
 import { syncProHasRows } from './chrome.ts';
+import { canOpenInMultiEdit, openRowsInMultiEdit } from './open-in-multi.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
 import {
   createSocialCalendarCoordinator,
@@ -56,6 +57,7 @@ export const MATRIX_AXIS_FIELDS: readonly MatrixAxisField[] = ['tool', 'channel'
 export interface LensRowShape {
   uid: string;
   toolId: string;
+  sourceSlot?: string;
   manifest: ToolManifest | null;
   values: Record<string, unknown>;
   format?: string;
@@ -821,6 +823,19 @@ export function mountFactoryLenses<R extends LensRowShape>(
       makeAxisSelect(t('Columns'), colAxis, (v) => { colAxis = v; }),
     );
     header.append(controls);
+    const allActiveRows = state.rows.filter((r) => Boolean(r.toolId));
+    if (canOpenInMultiEdit(allActiveRows)) {
+      const multiAllBtn = doc.createElement('button');
+      multiAllBtn.type = 'button';
+      multiAllBtn.className = 'btn btn--ghost btn--sm';
+      multiAllBtn.dataset.action = 'open-matrix-all-multi';
+      multiAllBtn.textContent = t('Edit side by side');
+      multiAllBtn.disabled = state.running;
+      multiAllBtn.addEventListener('click', () => {
+        void openRowsInMultiEdit(allActiveRows, host.state);
+      });
+      header.append(multiAllBtn);
+    }
     panel.append(header);
 
     const rowByUid = new Map(state.rows.map((r) => [r.uid, r]));
@@ -846,7 +861,26 @@ export function mountFactoryLenses<R extends LensRowShape>(
     for (const rk of pivot.rowKeys) {
       const tr = doc.createElement('tr');
       const rowTh = doc.createElement('th');
-      rowTh.textContent = rk;
+      const rowLabel = doc.createElement('span');
+      rowLabel.textContent = rk;
+      rowTh.append(rowLabel);
+      const rowGroup = pivot.colKeys
+        .flatMap((ck) => pivot.cells.get(`${rk}\u0000${ck}`)?.rows ?? [])
+        .map((m) => rowByUid.get(m.uid))
+        .filter((r): r is R => Boolean(r?.toolId));
+      if (canOpenInMultiEdit(rowGroup)) {
+        const rowMultiBtn = doc.createElement('button');
+        rowMultiBtn.type = 'button';
+        rowMultiBtn.className = 'btn btn--ghost btn--sm pro-matrix-row-multi';
+        rowMultiBtn.dataset.action = 'open-matrix-row-multi';
+        rowMultiBtn.dataset.matrixRow = rk;
+        rowMultiBtn.textContent = t('Edit side by side');
+        rowMultiBtn.disabled = state.running;
+        rowMultiBtn.addEventListener('click', () => {
+          void openRowsInMultiEdit(rowGroup, host.state);
+        });
+        rowTh.append(' ', rowMultiBtn);
+      }
       tr.append(rowTh);
       for (const ck of pivot.colKeys) {
         const td = doc.createElement('td');
@@ -930,6 +964,21 @@ export function mountFactoryLenses<R extends LensRowShape>(
           btn.textContent = t('Open in sheet');
           btn.addEventListener('click', () => focusSheetRow(cell.rows[0]!.uid));
           box.append(cellTop, meta, btn);
+          const cellGroup = cell.rows
+            .map((m) => rowByUid.get(m.uid))
+            .filter((r): r is R => Boolean(r?.toolId));
+          if (canOpenInMultiEdit(cellGroup)) {
+            const cellMultiBtn = doc.createElement('button');
+            cellMultiBtn.type = 'button';
+            cellMultiBtn.className = 'btn btn--ghost btn--sm';
+            cellMultiBtn.dataset.action = 'open-matrix-cell-multi';
+            cellMultiBtn.textContent = t('Edit side by side');
+            cellMultiBtn.disabled = state.running;
+            cellMultiBtn.addEventListener('click', () => {
+              void openRowsInMultiEdit(cellGroup, host.state);
+            });
+            box.append(cellMultiBtn);
+          }
           td.append(box);
         }
         tr.append(td);

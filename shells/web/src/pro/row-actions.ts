@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { RowSelection, BATCH_PAGE_SIZE, rowPage, duplicateRows, removeRows, restoreRows } from './row-selection.ts';
+import { MULTI_EDIT_MAX, MULTI_EDIT_MIN } from '../lib/multi-edit-limits.ts';
 import { deriveColumns } from './model.ts';
 import { t, tRaw, tnRaw } from '../i18n.ts';
 import { announce } from '../a11y.ts';
@@ -22,6 +23,7 @@ interface Actions<R extends Row = Row> {
   getFilteredRows?(): ReadonlyArray<{ row: R; sourceIndex: number }> | undefined;
   onBulkTemplate?(anchor: HTMLElement): void;
   onBulkFormat?(nextFormat: string): void;
+  onOpenMulti?(rows: R[]): void;
 }
 
 /** The row command bar owns transient selection, page position and delete recovery. */
@@ -140,6 +142,15 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     if (bulkTplBtn) bulkTplBtn.disabled = !!state.kit || state.running;
     const bulkFmtSel = root.querySelector<HTMLSelectElement>('[data-bulk-format]');
     if (bulkFmtSel) bulkFmtSel.disabled = state.running;
+    const openMultiBtn = root.querySelector<HTMLButtonElement>('[data-action="open-selected-multi"]');
+    if (openMultiBtn) {
+      const selectedReady = state.rows.filter(row => selection.ids.has(row.uid) && Boolean(row.toolId)).length;
+      const canMulti = !state.running && selectedReady >= MULTI_EDIT_MIN && selectedReady <= MULTI_EDIT_MAX;
+      openMultiBtn.disabled = !canMulti;
+      openMultiBtn.title = canMulti
+        ? t('Open selected rows side by side in Multi-edit')
+        : tRaw('Select {min} to {max} template rows to edit side by side', { min: MULTI_EDIT_MIN, max: MULTI_EDIT_MAX });
+    }
     q<HTMLElement>('#pro-toolbar-group').inert = state.running;
     for (const selector of ['[data-add-blank]', '[data-toolbar-add]', '[data-toolbar-add-many]', '[data-import-csv]', '#pro-sessions', '#pro-common-inputs']) {
       const btn = root.querySelector<HTMLButtonElement>(selector);
@@ -201,6 +212,11 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
       changedSelection();
     } else if (target.closest('[data-clear-selection]')) {
       selection.clear(); changedSelection(); grid.querySelector<HTMLInputElement>('[data-select-page]')?.focus();
+    } else if (target.closest('[data-action="open-selected-multi"]') && !state.running) {
+      const multiRows = state.rows.filter(row => selection.ids.has(row.uid) && Boolean(row.toolId));
+      if (multiRows.length >= MULTI_EDIT_MIN && multiRows.length <= MULTI_EDIT_MAX) {
+        actions.onOpenMulti?.(multiRows);
+      }
     } else if (target.closest('[data-bulk-template]') && !state.running && !state.kit) {
       const btn = target.closest<HTMLElement>('[data-bulk-template]')!;
       actions.onBulkTemplate?.(btn);

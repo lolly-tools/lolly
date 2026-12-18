@@ -139,7 +139,7 @@ export function mountKitPanel<R extends KitRow>(
       if (missing.length) throw new Error(missing.join(' '));
       for (const o of kit.definition.outputs) {
         const row = state.rows.find(r => r.kitOutputId === o.id)!;
-        const { blob } = await renderRowToBlob(row, host, { format: 'png', width: row.outWidth, height: row.outHeight, unit: row.unit as 'px' | 'mm', dpi: 96, embedMeta: false });
+        const { blob } = await renderRowToBlob(row, host, { format: 'png', width: row.outWidth, height: row.outHeight, unit: row.unit as 'px' | 'mm', dpi: 96, embedMeta: false, previewPage: true });
         if (!active || generation !== run) return;
         const prior = previews.get(o.id); if (prior) URL.revokeObjectURL(prior);
         previews.set(o.id, URL.createObjectURL(blob)); paint();

@@ -435,7 +435,7 @@ const PAINT_CSS: Record<string, 'fill' | 'strokeColor' | 'textFill'> = {
 };
 
 export function annotateTemplate(source: string, inputIds: string[]): string {
-  if (!inputIds.length) return source;
+  if (!inputIds.length || source.includes('<!-- ci:')) return source;
 
   // One combined alternation over every input id (each captured so the matched id
   // can be read back), instead of a pair of per-id regexes scanned N times per
