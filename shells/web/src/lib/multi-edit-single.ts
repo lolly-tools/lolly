@@ -44,7 +44,7 @@ const DEBOUNCE_MS = 200;
 /** The default renderer: a still PNG through the same export path Download-all uses. */
 const defaultRender = (host: Host) =>
   (toolId: string, values: Record<string, InputValue>): Promise<Blob> =>
-    renderRowToBlob({ toolId, values }, host, { format: 'png', thumbnail: true, thumbAssets: true }).then(r => r.blob);
+    renderRowToBlob({ toolId, values }, host, { format: 'png', thumbnail: true, thumbAssets: true, previewPage: true }).then(r => r.blob);
 
 export function createSinglePreviewer(
   host: Host,

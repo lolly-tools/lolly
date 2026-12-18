@@ -81,6 +81,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
           <span data-selection-hint class="pro-selection-hint">${t('Drag cells to copy a range.')}</span>
           <div data-cell-actions hidden><span data-cell-count role="status"></span><button type="button" class="btn btn--sm btn--labelled" data-copy-cells>${icon('clipboard')} ${t('Copy cells')}</button><button type="button" class="btn btn--sm btn--ghost" data-clear-cells>${t('Clear cell selection')}</button><span class="pro-cell-hint">${t('Drag or Shift-click cells. Click focused cell or press Enter to edit.')}</span></div>
           <div data-selected-actions id="pro-selected-actions" hidden>
+            <button type="button" class="btn btn--sm btn--labelled" data-action="open-selected-multi">${icon('layers')} ${t('Edit side by side')}</button>
             <button type="button" class="btn btn--sm" data-bulk-template>${t('Change template…')}</button>
             <select class="field-select field-select--auto field-select--sm" data-bulk-format aria-label="${t('Set format for selected rows')}">
               <option value="">${t('Set format…')}</option>

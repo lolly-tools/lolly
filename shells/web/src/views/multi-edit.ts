@@ -43,7 +43,11 @@ import type { SessionPreviewRef } from '../bridge/preview-store.ts';
 import { updateRouteParams } from '../lib/url-state.ts';
 import '../styles/parts/tool.css';        // .tool-inputs control styles (shared chunk with the tool view)
 import '../styles/parts/multi-edit.css';
-import { UNITS, buildInputModel, savedCommunication } from '@lolly/engine';
+import { UNITS, annotateTemplate, buildInputModel, savedCommunication } from '@lolly/engine';
+import { resolveCanvasAnnotations } from '../lib/canvas-annotations.ts';
+import { mountMultiEditPages } from '../lib/multi-edit-pages.ts';
+import { mountMultiEditFocus, type MultiEditFocusController } from './multi-edit-focus.ts';
+import { mountMultiEditMedia } from './multi-edit-media.ts';
 import { setPendingToolSeed } from '../lib/drop-router.ts';
 import { navigateTo } from '../nav.ts';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
@@ -82,7 +86,7 @@ import type { Unit } from '../../../../engine/src/units.js';
 import type { SavedStateData, WebStateAPI } from '../bridge/state.ts';
 import { backPillHtml, mountBackPill } from '../components/back-pill.ts';
 import { mountEmoji } from './emoji-mount.ts';
-import { notifyToolInputMount } from '../lib/input-policy.ts';
+import { getInputPolicy, notifyToolInputMount } from '../lib/input-policy.ts';
 import { applyBrandVars } from '../brand-vars.ts';
 import { themedHost } from '../lib/document-theme.ts';
 import { withComposeSelection } from '../lib/theme-choices.ts';
@@ -203,6 +207,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     let tool: LoadedTool;
     try { tool = await getTool(toolId); }
     catch { fail(`The tool "${toolId}" for one session isn't in this catalog.`); return; }
+    tool.template = annotateTemplate(tool.template, (tool.manifest.inputs ?? []).map(inp => inp.id));
     // Inputs plus the token context, so each session renders in its own theme choices.
     const values = sessionSeedValues(data);
     members.push({
@@ -481,12 +486,22 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // what lets an activated cell's getElementById find only its own freshly-painted DOM.
   let activeSingle: number | null = null;
   let activeSingleReady = false;
-  let studio: typeof import('../lib/studio3d/mount.ts') | null = null;
+  let focusCtl: MultiEditFocusController | null = null;
+  const pagesCtl = mountMultiEditPages({
+    viewEl,
+    members,
+    onAspectChanged: () => { /* aspect tracked for fitCardW */ },
+  });
+  const mediaCtl = mountMultiEditMedia({
+    viewEl,
+    host,
+    members,
+    onPausedChanged: (paused) => pagesCtl.setMotionPaused(paused),
+  });
   cleanups.push(() => {
-    for (const m of members) {
-      m.renderGen++;
-      studio?.destroyToolStudio(m.canvasEl);
-    }
+    for (const m of members) m.renderGen++;
+    mediaCtl.dispose();
+    pagesCtl.dispose();
   });
   const retireThumb = (m: Member) => (): void => { m.thumbEl?.remove(); m.thumbEl = null; };
 
@@ -500,29 +515,16 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     if (hydrated === m.lastPainted) return;
     const gen = ++m.renderGen;
     try {
+      mediaCtl.beforePaint(i);
       m.canvasEl.innerHTML = neutralizeEmbeds(hydrated);
       // Same containment as the single-tool view: a template <style> is unscoped and
       // unlayered as authored, so it would beat every app layer and leak across panes.
       scopeTemplateStyles(m.canvasEl, `#me-c${i}`);
+      resolveCanvasAnnotations(m.canvasEl, (id) => {
+        const mode = getInputPolicy(m.tool.manifest.id, id.split(':')[0] ?? '')?.mode;
+        return mode === 'hidden' || mode === 'locked';
+      });
       runTemplateScripts(m.canvasEl);
-      if (m.canvasEl.querySelector('[data-lolly-studio]')) {
-        void import('../lib/studio3d/mount.ts').then(async module => {
-          if (gen !== m.renderGen || !m.canvasEl.isConnected) return;
-          studio = module;
-          await studio.mountToolStudio(m.canvasEl, {
-            isCurrent: () => gen === m.renderGen,
-            read: async (url, signal) => {
-              signal.throwIfAborted();
-              if (!host.assets.bytes) throw new Error('Asset bytes are unavailable in this app.');
-              const bytes = await host.assets.bytes(url);
-              signal.throwIfAborted();
-              return bytes;
-            },
-            shapeText: studio.studioShaperFor(host),
-            setInput: (id, value) => { m.dirty = true; rt.setInput(id, value as InputValue); },
-          });
-        }).catch(err => console.warn('multi-edit studio mount failed:', err));
-      }
       // Namespace this cell's SVG def ids (gradients, filters, clipPaths, masks,
       // markers, <use href>) when this tool is DUPLICATED in the grid. Every cell renders
       // into ONE document, so N copies of the same tool otherwise define the same `id` N
@@ -540,7 +542,8 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       // a cell of this grid is not the one place a system glyph could appear.
       void mountEmoji(m.canvasEl, { isCurrent: () => gen === m.renderGen, runtime: rt })
         .catch((err) => console.warn('multi-edit emoji mount failed:', err));
-      m.fit();   // re-fit to the freshly-rendered aspect (width/height may have changed)
+      mediaCtl.afterPaint(i, gen);
+      m.fit();   // re-fit to the freshly-rendered aspect (width/height/pages may have changed)
       m.lastPainted = hydrated;
       m.thumbEl?.remove();
       m.thumbEl = null;
@@ -590,7 +593,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     }
     if (!url) url = previewer.lastUrl(m.slot);
     m.renderGen++;
-    studio?.destroyToolStudio(m.canvasEl);
+    mediaCtl.beforePaint(i);
     m.canvasEl.textContent = '';   // drop the live tool DOM + its ids NOW
     m.lastPainted = null;
     if (url) {
@@ -674,8 +677,6 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       styleEl.textContent = scopeCss(m.tool.styles, `#me-c${i}`);
       m.canvasEl.before(styleEl);
     }
-    const manifestW = m.tool.manifest.render?.width ?? 800;
-    const manifestH = m.tool.manifest.render?.height ?? 600;
     // Scale the native-size canvas to the cell (transform, so tool layout math sees its
     // true pixel size). Fit the WHOLE tool into its cell rather than cropping a tall one:
     // the cell adopts the tool's real aspect (read off the hydrated SVG's viewBox), so a
@@ -683,14 +684,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
     const scaleHost = viewEl.querySelector<HTMLElement>(`[data-me-scale="${i}"]`)!;
     const stage = scaleHost.parentElement!;
     m.fit = (): void => {
-      const vb = scaleHost.querySelector('svg')?.viewBox?.baseVal;
-      const cw = vb && vb.width > 0 ? vb.width : manifestW;
-      const ch = vb && vb.height > 0 ? vb.height : manifestH;
-      if (scaleHost.style.width !== `${cw}px`) scaleHost.style.width = `${cw}px`;
-      if (scaleHost.style.height !== `${ch}px`) scaleHost.style.height = `${ch}px`;
-      const ar = `${cw} / ${ch}`;
-      if (stage.style.aspectRatio !== ar) stage.style.aspectRatio = ar;
-      scaleHost.style.transform = `scale(${stage.clientWidth / cw})`;
+      pagesCtl.fitCard(i);
     };
     const ro = new ResizeObserver(m.fit);
     ro.observe(stage);
@@ -804,8 +798,27 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       const model = rt.getModel();
       syncGuarded(() => { m.panelModel = syncInputs(m.panelEl, model, m.panelModel, rt, host, () => { m.dirty = true; }, m.tool.manifest.id); });
     });
+    focusCtl?.syncDesignPanels();
   }
   function scheduleSidebar(): void { if (!sidebarRaf) sidebarRaf = requestAnimationFrame(syncSidebar); }
+  focusCtl = mountMultiEditFocus({
+    viewEl,
+    host,
+    members,
+    sharedPanel,
+    sharedDesignFieldIds: new Set(sharedDesign.map(f => f.id)),
+    syncInputs,
+    isActiveSingle: (idx) => activeSingle === idx,
+    ensureRuntime: (idx) => ensureRuntime(members[idx]!, idx),
+    syncSidebar,
+    scheduleSidebar,
+    onSelectCell: (idx) => {
+      viewEl.querySelectorAll('.me-cell').forEach((c, ci) => { c.classList.toggle('is-active', ci === idx); });
+      if (members[idx]?.tool.manifest.singleInstance) activateSingle(idx);
+    },
+    onBlockFocused: (memberIdx, _inputId, blockIdx) => pagesCtl.setCardPage(memberIdx, blockIdx),
+  });
+  cleanups.push(() => focusCtl?.dispose());
   syncSidebar();
   cleanups.push(() => { if (sidebarRaf) cancelAnimationFrame(sidebarRaf); });
   // renderInputs parks document-level capture dismissers (+ any flatpickr calendars)
@@ -885,7 +898,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       let total = 0;
       for (let r = 0; r * cols < members.length; r++) {
         let rowH = 0;
-        for (let c = 0; c < cols && r * cols + c < members.length; c++) rowH = Math.max(rowH, colW / aspects[r * cols + c]! + CAP);
+        for (let c = 0; c < cols && r * cols + c < members.length; c++) rowH = Math.max(rowH, colW / (pagesCtl.aspectOf(r * cols + c) || aspects[r * cols + c]!) + CAP);
         total += rowH;
       }
       total += (Math.ceil(members.length / cols) - 1) * gap;
@@ -957,7 +970,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       // Filter whole control ROWS - the label text lives on .input-row; the
       // [data-input-id] attribute rides the control element inside it.
       card.querySelectorAll<HTMLElement>('.me-inputs .input-row').forEach(row => {
-        const id = row.querySelector<HTMLElement>('[data-input-id]')?.dataset.inputId ?? '';
+        const id = row.dataset.designFieldId ?? row.querySelector<HTMLElement>('[data-input-id]')?.dataset.inputId ?? '';
         const hit = hitText(`${id} ${row.textContent ?? ''}`);
         row.hidden = !hit;
         if (hit) hits++;

@@ -30,6 +30,7 @@ export { BATCH_SLOT_PREFIX, isBatchSlot };
 /** A live batch row (what the grid holds and sessions read/write). */
 export interface SessionRow {
   sourceAssetId?: string;
+  sourceSlot?: string;
   savedSession?: boolean;
   kitOutputId?: string;
   toolId: string;
@@ -77,6 +78,7 @@ export interface SessionStateInput {
 /** One row inside a serialized snapshot (transient/derived fields dropped). */
 export interface SnapshotRow {
   sourceAssetId?: string;
+  sourceSlot?: string;
   kitOutputId?: string;
   toolId: string;
   artifactDigest?: string;
@@ -162,6 +164,7 @@ export function snapshotFromState(state: SessionStateInput): BatchSnapshot {
       .filter(r => r.toolId || r.sourceAssetId)
       .map(r => ({
         ...(r.sourceAssetId ? { sourceAssetId: r.sourceAssetId } : {}),
+        ...(r.sourceSlot ? { sourceSlot: r.sourceSlot } : {}),
         ...(r.kitOutputId ? { kitOutputId: r.kitOutputId } : {}),
         toolId: r.toolId,
         artifactDigest: r.artifactDigest,
@@ -204,6 +207,7 @@ export async function rowsFromSnapshot<R extends SessionRow>(
     row.savedSession = true;
     row.toolId = r.toolId || '';
     if (r.sourceAssetId) row.sourceAssetId = r.sourceAssetId;
+    if (r.sourceSlot) row.sourceSlot = r.sourceSlot;
     row.artifactDigest = r.artifactDigest;
     if (r.kitOutputId) row.kitOutputId = r.kitOutputId;
     row.values = r.values ?? {};

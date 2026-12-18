@@ -639,6 +639,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `tar-read.ts` | tar (USTAR / POSIX 1003.1-1988) reader. | yes | `tests/tar-read.test.ts` | yes |
 | `tar.ts` | tar (USTAR / POSIX 1003.1-1988) writer. | yes | indirect | – |
 | `template-cache.test.ts` |  | no | none | – |
+| `template.test.ts` |  | no | none | – |
 | `template.ts` | Template hydration. | yes | indirect | – |
 | `text-ascii.ts` | Small original bitmap alphabet. | no | `tests/text-ascii.test.ts` | – |
 | `text-assets.ts` | Font dependencies inside a serialized text document remain visible to asset walkers. | no | indirect | – |

@@ -13,6 +13,7 @@ import { TOKEN_CONTEXT_KEYS } from '../lib/token-bulk-link.ts';
 /** An assembled batch row with an optional nested export path. */
 export interface ExportRow {
   sourceAssetId?: string;
+  sourceSlot?: string;
   savedSession?: boolean;
   /**
    * Stable, opaque identity - see `pro/batch.ts` `BatchRow.uid`. Stamped by
@@ -305,7 +306,7 @@ export async function rowsFromRefs(host: FolderHost, refs: string[]): Promise<Ex
         rows.push({ ...rowFromBatchRow(srcRows[k]!, [], runPrint), uid: `${ref}#${k}` });
       }
     } else if (data && data.__toolId) {
-      rows.push({ ...rowFromToolSession(data, []), uid: ref });
+      rows.push({ ...rowFromToolSession(data, []), uid: ref, sourceSlot: ref });
     } else {
       let filename = data?.__label;
       let sourceAssetId: string | undefined;
