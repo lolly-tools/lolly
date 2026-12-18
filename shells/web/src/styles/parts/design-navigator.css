@@ -70,6 +70,7 @@
    and the hidden drag grip are all here. */
 .fc-nav-rail-slot { flex: none; position: relative; }
 .fc-nav-rail-slot:empty { display: none; }
+.fc-nav.is-tools-collapsed .fc-nav-rail-slot { display: none; }
 .fc-nav-rail-slot .fc-toolbar--grid {
   display: grid;
   /* As many 40px tool columns as the sidebar is wide (editor.css sizes each `.fc-btn`):
@@ -155,6 +156,7 @@
   text-overflow: ellipsis;
 }
 .fc-nav-toggle,
+.fc-nav-tools-toggle,
 .fc-nav-row-menu {
   flex: none;
   display: inline-flex;
@@ -170,10 +172,18 @@
   cursor: pointer;
   transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
 }
+.fc-nav-tools-toggle { display: none; }
+.fc-nav:not(.is-collapsed):has(.fc-nav-rail-slot:not(:empty)) .fc-nav-tools-toggle { display: inline-flex; }
+.fc-nav-tools-toggle[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 72%, transparent);
+  color: var(--ui-color-text-default);
+}
 .fc-nav.is-collapsed .fc-nav-toggle { margin-inline: auto; }
 .fc-nav-toggle:hover,
+.fc-nav-tools-toggle:hover,
 .fc-nav-row-menu:hover { background: var(--ui-color-surface-muted); color: var(--ui-color-text-default); }
 .fc-nav-toggle:focus-visible,
+.fc-nav-tools-toggle:focus-visible,
 .fc-nav-row-menu:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 
 .fc-nav-body {
@@ -699,6 +709,41 @@ button.fc-nav-chip:focus-visible { outline: 2px solid var(--ui-color-focus-ring)
 .fc-nav--strip .fc-nav-main { align-items: center; text-align: center; }
 .fc-nav--strip .fc-nav-name { max-width: 88px; }
 .fc-nav--strip .fc-nav-row-menu { position: absolute; top: 0; inset-inline-end: 0; }
+
+@media (max-height: 760px) {
+  .fc-nav--column {
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-2) var(--sp-3);
+  }
+  .fc-nav--column.is-collapsed {
+    padding-inline: var(--sp-2);
+  }
+  .fc-nav--column .fc-nav-head {
+    gap: var(--sp-1);
+  }
+  .fc-nav--column .fc-nav-rail-slot .fc-toolbar--grid {
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 2px;
+    padding: 4px;
+  }
+  .fc-nav--column .fc-nav-rail-slot .fc-toolbar--grid .fc-btn {
+    width: 34px;
+    height: 32px;
+    min-width: 34px;
+    min-height: 32px;
+  }
+  .fc-nav--column .fc-nav-body {
+    gap: var(--sp-2);
+  }
+  .fc-nav--column .fc-nav-select-toggle {
+    min-height: 28px;
+    padding-inline: var(--sp-2);
+  }
+  .fc-nav--column .fc-nav-document-pages {
+    padding-bottom: var(--sp-1);
+    margin-bottom: 0;
+  }
+}
 
 @media (pointer: coarse) {
   .fc-nav-toggle,

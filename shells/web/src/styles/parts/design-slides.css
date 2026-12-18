@@ -71,12 +71,53 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
 }
 
 .fc-nav.is-collapsed .dsn-tabs,
 .fc-nav.is-collapsed .dsn-filmstrip {
   display: none;
+}
+
+/* [Slides | Layers] in .fc-nav-head replaces the inner [Layers | Artboards] switcher */
+.fc-nav.is-filmstrip-enabled .fc-nav-modes {
+  display: none;
+}
+
+/* Hide competing navigator panels while the Slides filmstrip tab is active */
+.fc-nav.is-filmstrip-slides .fc-nav-list,
+.fc-nav.is-filmstrip-slides .fc-nav-empty,
+.fc-nav.is-filmstrip-slides .fc-nav-add-artboard,
+.fc-nav.is-filmstrip-slides .fc-nav-make-all,
+.fc-nav.is-filmstrip-slides .fc-nav-layers,
+.fc-nav.is-filmstrip-slides.is-filmstrip-single-page .fc-nav-document-pages {
+  display: none;
+}
+
+/* In Layers tab, hide compact artboard controls so Layers owns the body cleanly */
+.fc-nav.is-filmstrip-layers .fc-nav-list,
+.fc-nav.is-filmstrip-layers .fc-nav-add-artboard {
+  display: none;
+}
+
+/* Single dedicated scroll container for the Slides filmstrip: prevent .fc-nav-body
+   from shrinking .dsn-filmstrip or creating nested double scrollbars */
+.fc-nav.is-filmstrip-slides .fc-nav-body {
+  overflow: hidden;
+  gap: var(--sp-2);
+}
+
+/* When a deck genuinely has 2+ document pages, keep Pages compact above + Slide */
+.fc-nav.is-filmstrip-slides .fc-nav-document-pages {
+  order: -1;
+  flex: none;
+  margin-bottom: 0;
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--ui-color-border-subtle);
+}
+
+.fc-nav.is-filmstrip-slides .fc-nav-document-page-list {
+  max-height: 72px;
 }
 
 .dsn-tabs {
@@ -119,23 +160,14 @@
   box-shadow: var(--ui-elevation-control);
 }
 
-/* Hide compact artboard rows & layers section while the Slides filmstrip tab is active */
-.fc-nav.is-filmstrip-slides .fc-nav-list,
-.fc-nav.is-filmstrip-slides .fc-nav-empty,
-.fc-nav.is-filmstrip-slides .fc-nav-add-artboard,
-.fc-nav.is-filmstrip-slides .fc-nav-make-all,
-.fc-nav.is-filmstrip-slides .fc-nav-layers,
-.fc-nav.is-filmstrip-slides .fc-nav-layer-groups {
-  display: none;
-}
-
 /* ── Left Slide Thumbnail Filmstrip ───────────────────────────────────────── */
 .dsn-filmstrip {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  flex: 1 1 auto;
+  gap: var(--sp-2);
+  flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .dsn-filmstrip[hidden] {
@@ -201,9 +233,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   padding: 2px 2px var(--sp-4);
 }
 
@@ -217,6 +251,7 @@
 
 .dsn-card {
   position: relative;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -270,6 +305,7 @@
 
 .dsn-thumb-stage {
   position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,6 +319,7 @@
 
 .dsn-thumb-slot {
   position: relative;
+  flex: none;
   overflow: hidden;
   border-radius: var(--radius-xs);
   background: var(--ui-color-surface-raised);
@@ -406,6 +443,28 @@
 .dsn-more:hover {
   background: color-mix(in oklab, var(--ui-color-surface-raised) 85%, transparent);
   color: var(--ui-color-text-default);
+}
+
+@media (max-height: 760px) {
+  .dsn-add-main,
+  .dsn-add-caret {
+    min-height: 30px;
+    font-size: var(--ui-type-meta);
+  }
+  .dsn-add-caret {
+    flex-basis: 30px;
+  }
+  .dsn-list {
+    gap: var(--sp-2);
+    padding-bottom: var(--sp-2);
+  }
+  .dsn-card {
+    gap: 4px;
+    padding: 5px;
+  }
+  .dsn-foot {
+    min-height: 18px;
+  }
 }
 
 /* ── Filmstrip fixed context / layout menu ────────────────────────────────── */

@@ -505,6 +505,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   let open = opts.initiallyOpen !== false;
   /** The width the column returns to when it is opened - dragged, and remembered. */
   let openW = readSavedWidth();
+  let toolsCollapsed = false;
   let renamingId = '';           // a rename in flight owns the row: no rebuild may clobber it
   let listSig = '\u0000';        // memo for the whole list build
   let activeSig = '\u0000';      // memo for the cheap is-active repaint
@@ -548,6 +549,9 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   el.setAttribute('data-canvas-keys', 'off');
 
   const head = make('div', 'fc-nav-head');
+  const toolsBtn = make('button', 'fc-nav-tools-toggle');
+  toolsBtn.type = 'button';
+  toolsBtn.setAttribute('data-nav-tools-toggle', '');
   const toggleBtn = make('button', 'fc-nav-toggle');
   toggleBtn.type = 'button';
   const bodyEl = make('div', 'fc-nav-body');
@@ -622,6 +626,7 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   grip.setAttribute('aria-valuemax', String(NAV_MAX_WIDTH));
   grip.tabIndex = 0;
 
+  if (skin === 'column') head.append(toolsBtn);
   head.append(toggleBtn);
   layersBar.append(layersHead, selectToggleBtn);
   layersEl.append(layersBar, layersList);
@@ -1843,6 +1848,13 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
     makeAllBtn.hidden = !(loose && kids.length > 0 && skin === 'column' && !!actions.makeArtboard);
     addArtboardBtn.hidden = frames.length > 0;
     addArtboardBtn.disabled = opts.pages?.canEdit?.() === false;
+    const toolsShown = !toolsCollapsed;
+    toolsBtn.setAttribute('aria-pressed', toolsShown ? 'true' : 'false');
+    toolsBtn.setAttribute('aria-label', toolsShown ? tRaw('Hide tools') : tRaw('Show tools'));
+    toolsBtn.title = toolsShown ? tRaw('Hide tools') : tRaw('Show tools');
+    toolsBtn.replaceChildren();
+    const toolsGlyph = iconNode('shapes');
+    if (toolsGlyph) toolsBtn.append(toolsGlyph);
     toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     toggleBtn.setAttribute('aria-label', open ? tRaw('Hide navigator') : tRaw('Show navigator'));
     toggleBtn.title = open ? tRaw('Hide navigator') : tRaw('Show navigator');
@@ -2083,6 +2095,14 @@ export function initDesignNavigator(opts: DesignNavigatorOpts): DesignNavigatorH
   // Double-click resets to the design width - the convention every splitter follows.
   grip.addEventListener('dblclick', () => setWidth(NAV_WIDTH));
 
+  toolsBtn.addEventListener('click', () => {
+    toolsCollapsed = !toolsCollapsed;
+    el.classList.toggle('is-tools-collapsed', toolsCollapsed);
+    const toolsShown = !toolsCollapsed;
+    toolsBtn.setAttribute('aria-pressed', toolsShown ? 'true' : 'false');
+    toolsBtn.setAttribute('aria-label', toolsShown ? tRaw('Hide tools') : tRaw('Show tools'));
+    toolsBtn.title = toolsShown ? tRaw('Hide tools') : tRaw('Show tools');
+  });
   toggleBtn.addEventListener('click', () => setOpen(!open));
   el.addEventListener('keydown', onFrameControlKey, true);
   el.addEventListener('keydown', onRootKey);
