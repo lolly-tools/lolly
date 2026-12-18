@@ -1227,7 +1227,7 @@ export function mountActions(tview: ToolViewCtx): void {
       openSaveAs: () => { void tview.openSaveAs?.(); },
       exportDocument: toolId === 'design' ? () => tview.exporting.mountDocumentExport() : undefined,
       current: toolId === 'design' ? () => tview.session.currentDesignOutcome() : undefined,
-      sessionMeta: () => ({ ...(getDesignPublication(runtime) ? {__designPublication:getDesignPublication(runtime)} : {}), ...(getRebrandHandoff(runtime) ? { [REBRAND_HANDOFF_MARKER]: getRebrandHandoff(runtime) } : {}), ...(getDesignToolSource(runtime) ? { __designToolSource: getDesignToolSource(runtime) } : {}), ...(tview.tool.artifactDigest ? { __toolArtifact: tview.tool.artifactDigest } : {}), ...(getDesignToolDraft(runtime) ? { __designTool: getDesignToolDraft(runtime) } : {}), ...(toolId === 'design' ? { __workspace_intent: tview.designIntent } : {}),
+      sessionMeta: () => ({ ...(getDesignPublication(runtime) ? {__designPublication:getDesignPublication(runtime)} : {}), ...(getRebrandHandoff(runtime) ? { [REBRAND_HANDOFF_MARKER]: getRebrandHandoff(runtime) } : {}), ...(getDesignToolSource(runtime) ? { __designToolSource: getDesignToolSource(runtime) } : {}), ...(tview.tool.artifactDigest ? { __toolArtifact: tview.tool.artifactDigest } : {}), ...(getDesignToolDraft(runtime) ? { __designTool: getDesignToolDraft(runtime) } : {}), ...(toolId === 'design' ? { __workspace_intent: tview.designIntent, ...(tview.designViewMode ? { __workspace_view_mode: tview.designViewMode } : {}) } : {}),
         ...(tview.presentationScene ? { __presentation: tview.presentationScene } : {}),
         ...(tview.templateOrigin ? { __template: tview.templateOrigin } : {}),
         ...carriedEmojiPins(runtime.emoji, tview.initialValues),

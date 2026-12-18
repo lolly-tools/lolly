@@ -30,11 +30,23 @@ function currentFrameId(fc: FcCtx, ids: string[]): string {
   return ids.includes(fc.frameStepId) ? fc.frameStepId : '';
 }
 
+function hasNonFrameSelection(fc: FcCtx, boxes: ReturnType<FcCtx['select']['getBoxes']>): boolean {
+  if (!fc.selection.size || !fc.frameCfg) return fc.selection.size > 0;
+  for (let i = 0; i < boxes.length; i++) {
+    if (!fc.selection.has(fc.select.idOf(boxes[i], i))) continue;
+    if (String(boxes[i]?.[fc.cfg.kindField] ?? '') !== fc.frameCfg.frameKind) return true;
+  }
+  return false;
+}
+
 /** Handle a stepping key; true when it was one and an artboard was framed. */
 export function stepKey(fc: FcCtx, e: KeyboardEvent): boolean {
-  const dir = STEP[e.key];
+  const slideMode = fc.stageEl?.dataset?.designViewMode === 'slide';
+  const arrowDir = slideMode ? (e.key === 'ArrowDown' ? 'next' : e.key === 'ArrowUp' ? 'previous' : undefined) : undefined;
+  const dir = STEP[e.key] ?? arrowDir;
   if (!dir || !fc.frameCfg || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return false;
   const boxes = fc.select.getBoxes();
+  if (arrowDir && hasNonFrameSelection(fc, boxes)) return false;
   const frames = fc.frameTitles.pageFrames(fc.document?.pageBoxes?.(boxes) || boxes);
   if (!frames.length) return false;
   const ids = frames.map(({ b, i }) => fc.select.idOf(b, i));
@@ -48,7 +60,7 @@ export function stepKey(fc: FcCtx, e: KeyboardEvent): boolean {
   const id = ids[to]!;
   fc.frameStepId = id;
   fc.edges.deselectEdge();
-  fc.selectionPort.set([id]);
+  fc.selectionPort.set(slideMode ? [] : [id]);
   fc.artboardPort.focus(id);
   announce(fc.chromeSync.frameLabelText(frames[to]!.b, to));
   return true;

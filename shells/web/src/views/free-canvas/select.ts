@@ -141,17 +141,50 @@ function unrefPillTimer(timer: ReturnType<typeof setTimeout>): void {
   }
 }
 
+function slideModeSkip(fc: FcCtx, boxes: Box[], i: number): boolean {
+  const mode = fc.stageEl?.dataset?.designViewMode;
+  if (mode !== 'slide' && mode !== 'scroll') return false;
+  if (!fc.frameCfg || !fc.select.hasFrames(boxes)) return false;
+  const b = boxes[i];
+  if (!b) return true;
+  const isFrame = String(b[fc.cfg.kindField] ?? '') === fc.frameCfg.frameKind;
+  if (mode === 'scroll') {
+    if (isFrame) return false;
+    return String(b[fc.frameCfg.frameField] ?? '') === '';
+  }
+  const activeId = fc.document.activeArtboardId();
+  if (!activeId) return false;
+  if (isFrame) return idOf(fc, b, i) !== activeId;
+  return String(b[fc.frameCfg.frameField] ?? '') !== activeId;
+}
+
 export function selectHit(fc: FcCtx, boxes: Box[], px: number, py: number): number {
   const { cfg, frameCfg } = fc;
   const skip = seqHiddenSkip(fc, boxes);
   const fk = frameCfg?.frameKind;
   const isFrame = (i: number): boolean => !!fk && String(boxes[i]?.[cfg.kindField]) === fk;
+  const mode = fc.stageEl?.dataset?.designViewMode;
+  const deckMode = (mode === 'slide' || mode === 'scroll') && !!frameCfg && hasFrames(fc, boxes);
   let exact = -1;
   if (!frameCfg) {
     exact = pickTopmost(boxes, px, py, cfg, skip);
   } else {
     const nonFrame = pickTopmost(boxes, px, py, cfg, (i) => (skip ? skip(i) : false) || isFrame(i));
-    exact = nonFrame >= 0 ? nonFrame : pickTopmost(boxes, px, py, cfg, skip);
+    if (nonFrame >= 0) {
+      if (deckMode) {
+        const owner = String(boxes[nonFrame]?.[frameCfg.frameField] ?? '');
+        if (owner) fc.document.setActiveArtboard(owner);
+      }
+      exact = nonFrame;
+    } else {
+      const frameHit = pickTopmost(boxes, px, py, cfg, skip);
+      if (deckMode) {
+        if (frameHit >= 0) fc.document.setActiveArtboard(idOf(fc, boxes[frameHit], frameHit));
+        exact = -1;
+      } else {
+        exact = frameHit;
+      }
+    }
   }
   if (exact >= 0 || !isCoarsePointer()) return exact;
   // On coarse pointers, retry with a 12px screen-space radius for thin lines and small
@@ -191,6 +224,7 @@ export function lockedHitAt(fc: FcCtx, boxes: Box[], px: number, py: number): nu
     const b = boxes[i];
     if (!b) return true;
     const id = idOf(fc, b, i);
+    if (slideModeSkip(fc, boxes, i)) return true;
     if (fc.hierarchy?.enabled()) {
       if (!fc.hierarchy.selectable(boxes, id) || fc.hierarchy.isGroup(b)) return true;
     }
@@ -566,12 +600,15 @@ export function seqHiddenSkip(fc: FcCtx, boxes: Box[]): ((i: number) => boolean)
   const { cfg, frameCfg, timeCfg } = fc;
   const hideF = frameCfg?.hiddenField;
   const lockF = frameCfg?.lockedField;
-  if (!timeCfg && !hideF && !lockF && !fc.hierarchy?.enabled()) return undefined;
+  const mode = fc.stageEl?.dataset?.designViewMode;
+  const deckMode = mode === 'slide' || mode === 'scroll';
+  if (!timeCfg && !hideF && !lockF && !deckMode && !fc.hierarchy?.enabled()) return undefined;
   return (i: number) => {
   const { timeCfg } = fc;
     const b = boxes[i];
     if (!b) return false;
-    if (fc.hierarchy?.acquisitionSkip(boxes, idOf(fc, b, i))) return true;
+    if (slideModeSkip(fc, boxes, i)) return true;
+    if (fc.hierarchy?.enabled() && fc.hierarchy.acquisitionSkip(boxes, idOf(fc, b, i))) return true;
     if (hideF && boolOf(b[hideF], false)) return true;
     if (lockF && boolOf(b[lockF], false)) return true;
     if (!timeCfg) return false;

@@ -130,6 +130,7 @@ export interface ToolViewCtx {
   initialValues: Record<string, InputValue>;
   teamDesignRules?: unknown;
   designIntent: DesignIntent;
+  designViewMode?: import('../design-workspace.ts').DesignViewMode | null;
   refreshDesignExperience: (_pickDefault?: boolean) => void;
   syncDesignIntentChrome: () => void;
   applyDesignIntentLayout: (_outcome: ReturnType<typeof designOutcome>) => void;

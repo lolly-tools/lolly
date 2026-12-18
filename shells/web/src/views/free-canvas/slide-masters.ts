@@ -47,7 +47,7 @@ import type {
 } from '@lolly-tools/core';
 import { findArchetype } from '@lolly-tools/core';
 import type { Box } from '../free-canvas-math.ts';
-import { num } from '../free-canvas-math.ts';
+import { framesInPageOrder, num, renumberFrameOrder } from '../free-canvas-math.ts';
 import { t } from '../../i18n.ts';
 import { markdownComposeSpec } from '../../lib/markdown-slides.ts';
 import {
@@ -374,8 +374,12 @@ function nextSlideX(fc: FcCtx, boxes: Box[], width: number): number {
  * One commit, so one undo step puts the whole slide back. Returns the new frame's id, or
  * null when the design system ships no master or the archetype is not in it.
  */
-export async function newSlideFromArchetype(fc: FcCtx, archetypeId: ArchetypeRefV1): Promise<string | null> {
-  const { frameCfg } = fc;
+export async function newSlideFromArchetype(
+  fc: FcCtx,
+  archetypeId: ArchetypeRefV1,
+  afterId?: string
+): Promise<string | null> {
+  const { cfg, frameCfg } = fc;
   if (!frameCfg) return null;
   const loaded = await loadMaster(fc);
   if (!loaded || fc.disposed) return null;
@@ -396,9 +400,21 @@ export async function newSlideFromArchetype(fc: FcCtx, archetypeId: ArchetypeRef
   const frame = toBox(fc, seeded.frame, true);
   const layers = seeded.layers.map((row) => toBox(fc, row, false));
   const made = fc.document.withNewFrameOrder(boxes, frame);
-  fc.selection = new Set([frameId]);
-  fc.select.commit([...made.boxes, made.box, ...layers]);
+  let nextBoxes = [...made.boxes, made.box, ...layers];
+  if (afterId && frameCfg.orderField) {
+    const ff = fc.select.frameFields();
+    const seq = framesInPageOrder(made.boxes, ff).map((b) => String(b[cfg.idField] ?? ''));
+    const where = seq.indexOf(String(afterId));
+    if (where >= 0) {
+      seq.splice(where + 1, 0, frameId);
+      nextBoxes = renumberFrameOrder(nextBoxes, seq, ff);
+    }
+  }
+  fc.frameStepId = frameId;
+  fc.selection = new Set(fc.stageEl?.dataset?.designViewMode === 'slide' ? [] : [frameId]);
+  fc.select.commit(nextBoxes);
   fc.chromeSync.renderChrome();
+  fc.editorState?.focusArtboardWhenPainted?.(frameId);
   return frameId;
 }
 
@@ -759,7 +775,7 @@ function chooseArchetype(
     if (frameId) runAndReport(fc, applyArchetypeToFrame(fc, frameId, id));
     return;
   }
-  void newSlideFromArchetype(fc, id)
+  void newSlideFromArchetype(fc, id, frameId)
     .then((made) => {
       // A null is a missing master OR an archetype this master does not carry, and the
       // two send a person to different places, so the answer comes from the loaded state.

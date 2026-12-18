@@ -158,12 +158,34 @@ export function activeArtboardId(fc: FcCtx): string {
       if (frame) selection.add(frame);
     }
   }
-  return activeFrameIdFor(boxes, selection, fc.select.frameFields());
+  const ff = fc.select.frameFields();
+  const mode = fc.stageEl?.dataset?.designViewMode;
+  if (mode === 'slide' || mode === 'scroll') {
+    if (selection.size) {
+      const fromSel = activeFrameIdFor(boxes, selection, ff);
+      if (fromSel) fc.frameStepId = fromSel;
+      return fromSel;
+    }
+    if (fc.frameStepId && boxes.some((b, i) => String(b?.[fc.cfg.kindField]) === ff.frameKind && fc.select.idOf(b, i) === fc.frameStepId)) {
+      return fc.frameStepId;
+    }
+  }
+  return activeFrameIdFor(boxes, selection, ff);
+}
+/** Mark `id` as the active artboard without moving the stage camera. */
+export function setActiveArtboard(fc: FcCtx, id: string): void {
+  if (!id || fc.frameStepId === id) return;
+  fc.frameStepId = id;
+  fc.chromeSync.emitActiveArtboard();
 }
 /** Pan/zoom the stage onto one artboard - exactly what a filmstrip cell's click does. */
 export function focusArtboard(fc: FcCtx, id: string): void {
   const { stageEl } = fc;
   if (!id) return;
+  if (fc.frameStepId !== id) {
+    fc.frameStepId = id;
+    fc.chromeSync.emitActiveArtboard();
+  }
   const boxes = fc.select.getBoxes();
   const r = frameClientRect(fc, boxes.find((b, i) => fc.select.idOf(b, i) === id));
   if (!r) return;
@@ -894,6 +916,15 @@ export function queryRect(fc: FcCtx, what: 'content' | 'selection' | 'active'): 
   const { canvasEl } = fc;
   const els: HTMLElement[] = [];
   if (what === 'content') {
+    const viewMode = fc.stageEl?.dataset?.designViewMode;
+    if (viewMode === 'slide' || viewMode === 'scroll') {
+      const active = queryRect(fc, 'active');
+      if (active) {
+        if (viewMode === 'slide') return { ...active, extent: active };
+        const full = contentRect(fc);
+        return { ...active, extent: full?.extent ?? full ?? active };
+      }
+    }
     return contentRect(fc);
   } else if (what === 'active') {
     const id = activeArtboardId(fc);
@@ -1139,6 +1170,7 @@ export function documentOps(fc: FcCtx) {
     pageBoxes: bindOp(fc, pageBoxes),
     frameClientRect: bindOp(fc, frameClientRect),
     activeArtboardId: bindOp(fc, activeArtboardId),
+    setActiveArtboard: bindOp(fc, setActiveArtboard),
     focusArtboard: bindOp(fc, focusArtboard),
     clampToWorkArea: bindOp(fc, clampToWorkArea),
     applyDocSize: bindOp(fc, applyDocSize),
