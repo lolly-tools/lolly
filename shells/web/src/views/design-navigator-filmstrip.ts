@@ -73,6 +73,7 @@ interface FilmstripDom {
   tabsEl: HTMLElement;
   slidesTabBtn: HTMLButtonElement;
   layersTabBtn: HTMLButtonElement;
+  toolsToggleBtn: HTMLButtonElement;
   root: HTMLElement;
   addMainBtn: HTMLButtonElement;
   addMenuBtn: HTMLButtonElement;
@@ -749,6 +750,27 @@ function buildFilmstripDom(doc: Document, navEl: HTMLElement, onTab: (tab: Desig
   tabsEl.append(slidesTabBtn, layersTabBtn);
   headHost.insertBefore(tabsEl, headHost.firstChild);
 
+  const toolsToggleBtn = doc.createElement('button');
+  toolsToggleBtn.type = 'button';
+  toolsToggleBtn.className = 'fc-nav-tools-toggle';
+  toolsToggleBtn.setAttribute('data-nav-tools-toggle', '');
+  const paintToolsBtn = (shown: boolean): void => {
+    toolsToggleBtn.setAttribute('aria-pressed', shown ? 'true' : 'false');
+    const lbl = shown ? tRaw('Hide tools') : tRaw('Show tools');
+    toolsToggleBtn.setAttribute('aria-label', lbl);
+    toolsToggleBtn.title = lbl;
+  };
+  const toolsIc = iconNode(doc, 'shapes');
+  if (toolsIc) toolsToggleBtn.appendChild(toolsIc);
+  paintToolsBtn(!navEl.classList.contains('is-tools-collapsed'));
+  toolsToggleBtn.addEventListener('click', () => {
+    const collapsed = navEl.classList.toggle('is-tools-collapsed');
+    paintToolsBtn(!collapsed);
+  });
+  const navCollapseBtn = headHost.querySelector<HTMLElement>('.fc-nav-toggle');
+  if (navCollapseBtn) headHost.insertBefore(toolsToggleBtn, navCollapseBtn);
+  else headHost.appendChild(toolsToggleBtn);
+
   const root = doc.createElement('div');
   root.className = 'dsn-filmstrip';
   root.setAttribute('data-canvas-keys', 'off');
@@ -794,7 +816,7 @@ function buildFilmstripDom(doc: Document, navEl: HTMLElement, onTab: (tab: Desig
 
   root.append(addBar, listEl, emptyEl);
   bodyHost.insertBefore(root, bodyHost.firstChild);
-  return { tabsEl, slidesTabBtn, layersTabBtn, root, addMainBtn, addMenuBtn, listEl, emptyEl };
+  return { tabsEl, slidesTabBtn, layersTabBtn, toolsToggleBtn, root, addMainBtn, addMenuBtn, listEl, emptyEl };
 }
 
 export function mountDesignSlideFilmstrip(opts: DesignSlideFilmstripOpts): DesignSlideFilmstripHandle {
@@ -912,7 +934,9 @@ export function mountDesignSlideFilmstrip(opts: DesignSlideFilmstripOpts): Desig
         'is-filmstrip-slides',
         'is-filmstrip-layers',
         'is-filmstrip-single-page',
+        'is-tools-collapsed',
       );
+      dom.toolsToggleBtn.remove();
       dom.tabsEl.remove();
       dom.root.remove();
     },

@@ -397,6 +397,12 @@ test('left sidebar panel management tracks single-page flag, syncs Layers mode, 
     layersTab.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
     assert.equal(layersModeClicks, 1);
     assert.equal(layersModeBtn.getAttribute('aria-pressed'), 'true');
+
+    const toolsToggle = fx.navEl.querySelector<HTMLButtonElement>('[data-nav-tools-toggle]')!;
+    assert.equal(toolsToggle.getAttribute('aria-pressed'), 'true');
+    toolsToggle.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+    assert.equal(fx.navEl.classList.contains('is-tools-collapsed'), true);
+    assert.equal(toolsToggle.getAttribute('aria-pressed'), 'false');
   } finally {
     fx.cleanup();
   }
