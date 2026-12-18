@@ -54,6 +54,7 @@ import { icon, type IconName } from '../lib/icons.ts';
 import { isAssetsShelfOpen, toggleAssetsShelf } from '../components/assets-shelf.ts';
 import { attachShareMeter } from '../lib/url-budget-gauge.ts';
 import type { NarrationActions } from './design-ports.ts';
+import type { DesignViewMode } from './design-workspace.ts';
 import { mountRollingDigits } from '../components/rolling-digits.ts';
 
 /**
@@ -87,6 +88,12 @@ export interface DesignTopbarOpts {
     get(): string;
     set(value: string): void;
     options: ReadonlyArray<{ value: string; label: string }>;
+  };
+  /** Slide / Scroll / Canvas stage mode selector, shown for slide decks and multi-frame docs. */
+  viewMode?: {
+    get(): DesignViewMode;
+    set(mode: DesignViewMode): void;
+    visible(): boolean;
   };
   /** Pan/zoom. All absolute ratios of native pixels (1 === 100%) - see the header. */
   zoom: {
@@ -355,6 +362,36 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   zoomGroup.setAttribute('data-topbar-group', 'zoom');
   zoomGroup.append(fitAllBtn, fitArtBtn, zoomBtn, zoomOutBtn, zoomInBtn, sep());
   centre.append(zoomGroup);
+
+  const viewModes: Array<{ mode: DesignViewMode; id: string; label: string; tip: string; glyph: string }> = [
+    { mode: 'slide', id: 'view-slide', label: t('Slide'), tip: t('Slide view: focus one slide at a time'), glyph: icon('monitor') },
+    { mode: 'scroll', id: 'view-scroll', label: t('Scroll'), tip: t('Scroll view: vertical slide stack'), glyph: icon('arrowsV') },
+    { mode: 'canvas', id: 'view-canvas', label: t('Canvas'), tip: t('Canvas view: 2D pasteboard'), glyph: GLYPH.fitAll },
+  ];
+  const viewModeBtns = new Map<DesignViewMode, HTMLButtonElement>();
+  let viewModeGroup: HTMLElement | null = null;
+  if (opts.viewMode) {
+    viewModeGroup = doc.createElement('span');
+    viewModeGroup.className = 'dtb-group dtb-view-modes';
+    viewModeGroup.setAttribute('role', 'group');
+    viewModeGroup.setAttribute('aria-label', t('View mode'));
+    viewModeGroup.setAttribute('data-topbar-group', 'view-mode');
+    const strip = doc.createElement('span');
+    strip.className = 'dtb-view-modes-pill';
+    for (const entry of viewModes) {
+      const btn = mkBtn(entry.id, entry.label, entry.glyph, { cls: 'dtb-view-mode-btn', text: entry.label });
+      btn.setAttribute('data-tip', entry.tip);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => {
+        opts.viewMode?.set(entry.mode);
+        syncToggles();
+      });
+      viewModeBtns.set(entry.mode, btn);
+      strip.appendChild(btn);
+    }
+    viewModeGroup.append(strip, sep());
+    centre.appendChild(viewModeGroup);
+  }
 
   const timelineBtn = mkBtn('timeline', t('Timeline'), GLYPH.timeline, { text: t('Timeline') });
   timelineBtn.setAttribute('aria-pressed', 'false');
@@ -778,7 +815,19 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     shareBtn.setAttribute('aria-pressed', String(opts.share?.isOpen() ?? false));
     navBtn.setAttribute('aria-pressed', navigator.isOpen() ? 'true' : 'false');
     inspBtn?.setAttribute('aria-pressed', inspector?.isOpen() ? 'true' : 'false');
-    if (timelineVisibilityChanged) syncDensity();
+    let viewVisibilityChanged = false;
+    if (viewModeGroup && opts.viewMode) {
+      const hideViews = !opts.viewMode.visible();
+      viewVisibilityChanged = viewModeGroup.hidden !== hideViews;
+      viewModeGroup.hidden = hideViews;
+      const activeMode = opts.viewMode.get();
+      for (const [mode, btn] of viewModeBtns) {
+        const on = mode === activeMode;
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.classList.toggle('is-active', on);
+      }
+    }
+    if (timelineVisibilityChanged || viewVisibilityChanged) syncDensity();
   }
 
   /**
@@ -893,6 +942,17 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
         { label: t('Zoom in'), glyph: icon('zoomIn'), run: () => opts.zoom.zoomBy(1.25) },
         { label: t('Zoom out'), glyph: icon('zoomOut'), run: () => opts.zoom.zoomBy(0.8) },
       );
+    }
+    if (opts.viewMode?.visible()) {
+      for (const entry of viewModes) {
+        rows.push({
+          label: `${t('View')}: ${entry.label}`,
+          glyph: entry.glyph,
+          checked: () => opts.viewMode?.get() === entry.mode,
+          closeOnSelect: true,
+          run: () => { opts.viewMode?.set(entry.mode); syncToggles(); },
+        });
+      }
     }
     if (opts.timelineEnabled?.() !== false)
       rows.push({ label: t('Timeline'), glyph: GLYPH.timeline, checked: () => opts.timeline.isOpen(), run: () => opts.timeline.toggle() });

@@ -47,7 +47,7 @@ function setGlyph(el: HTMLElement, markup: string): void { el.innerHTML = markup
  * controls (`.fc-text-popover`), the navigator and the tool rail (`.fc-toolbar-dock`). A
  * plain wheel scrolls these surfaces.
  */
-export const STAGE_FLOATING_SURFACES = '.fc-popover, .fc-panel, .fc-text-popover, .fc-nav, .fc-toolbar-dock, .collab-comments-panel';
+export const STAGE_FLOATING_SURFACES = '.fc-popover, .fc-panel, .fc-text-popover, .fc-nav, .fc-toolbar-dock, .collab-comments-panel, .design-notes-bar';
 
 /**
  * ── TRACKPAD PINCH: THE FINGERS' OWN RATIO, PLUS ACCELERATION ──────────────────
@@ -698,7 +698,10 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
     const sr = stageBox();
     if (!(r.w > 0) || !(r.h > 0) || !(sr.width > 0) || !(sr.height > 0)) return;
     const want = FIT_MARGIN * Math.min(sr.width / r.w, sr.height / r.h);
-    if (!(want > 0) || Math.abs(want - 1) <= FIT_SNAP) return;
+    const sc = stageCentre();
+    const deckMode = stageEl.dataset.designViewMode === 'slide' || stageEl.dataset.designViewMode === 'scroll';
+    const offCentre = deckMode && Math.hypot(r.x + r.w / 2 - sc.x, r.y + r.h / 2 - sc.y) > 2;
+    if (!(want > 0) || (Math.abs(want - 1) <= FIT_SNAP && !offCentre)) return;
     // Widen the zoom-out floor BEFORE focusRect clamps against it (see minScale).
     contentFloor = Math.min(1, Math.max(scale * want, hardFloor()));
     focusRectTarget(r.x, r.y, r.w, r.h, FIT_MARGIN);
@@ -1453,12 +1456,17 @@ export function setupStageNav(stageEl: HTMLElement, outerEl: HTMLElement, canvas
         // A floating surface scrolls, and an element that handles its own wheel (a 3-D
         // canvas zooming its camera) keeps it: neither is a pan.
         return;
+      } else if (stageEl.dataset.designViewMode === 'slide' && !isUserZoomed()) {
+        // Single-slide mode owns unzoomed wheel ticks so they step slides instead of panning off centre.
+        return;
       } else if (isZoomed() || opts?.editorLayout) {
         e.preventDefault();
         cancelGlide(false);
         holdForWheel();
         contentFit = false;
-        tx -= e.deltaX; ty -= e.deltaY;
+        const lockHorizontal = stageEl.dataset.designViewMode === 'scroll' && scale <= 1.02;
+        if (!lockHorizontal) tx -= e.deltaX;
+        ty -= e.deltaY;
         clampPan(); apply();
       }
     }, { passive: false });

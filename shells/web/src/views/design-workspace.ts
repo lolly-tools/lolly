@@ -11,6 +11,70 @@
 
 export type DesignIntent = 'general' | 'slides' | 'carousel' | 'video' | 'screencast';
 
+export type DesignViewMode = 'canvas' | 'slide' | 'scroll';
+
+export const DESIGN_VIEW_MODE_OPTIONS: ReadonlyArray<{ value: DesignViewMode; label: string }> = [
+  { value: 'slide', label: 'Slide' },
+  { value: 'scroll', label: 'Scroll' },
+  { value: 'canvas', label: 'Canvas' },
+];
+
+const VIEW_MODES = new Set<DesignViewMode>(['canvas', 'slide', 'scroll']);
+
+export function validDesignViewMode(value: unknown): DesignViewMode | null {
+  if (typeof value === 'string') {
+    if (VIEW_MODES.has(value as DesignViewMode)) return value as DesignViewMode;
+    if (value.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(value) as { mode?: unknown };
+        if (typeof parsed?.mode === 'string' && VIEW_MODES.has(parsed.mode as DesignViewMode)) {
+          return parsed.mode as DesignViewMode;
+        }
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+  if (value && typeof value === 'object' && 'mode' in value) {
+    const mode = (value as { mode?: unknown }).mode;
+    return typeof mode === 'string' && VIEW_MODES.has(mode as DesignViewMode) ? mode as DesignViewMode : null;
+  }
+  return null;
+}
+
+export function defaultDesignViewMode(intent: DesignIntent): DesignViewMode {
+  return intent === 'slides' ? 'slide' : 'canvas';
+}
+
+export interface ResolveDesignViewModeOpts {
+  intent: DesignIntent;
+  explicit?: unknown;
+  urlParam?: unknown;
+}
+
+export function resolveDesignViewMode(opts: ResolveDesignViewModeOpts): DesignViewMode {
+  return validDesignViewMode(opts.urlParam)
+    ?? validDesignViewMode(opts.explicit)
+    ?? defaultDesignViewMode(opts.intent);
+}
+
+/** Show the view-mode switcher for slide decks and multi-frame documents. */
+export function designViewModeVisible(intent: DesignIntent, boxes: unknown): boolean {
+  if (intent === 'slides') return true;
+  const rows = Array.isArray(boxes) ? boxes as BoxLike[] : [];
+  let frames = 0;
+  for (const row of rows) {
+    if (String(row?.kind ?? '') === 'frame' && ++frames >= 2) return true;
+  }
+  return false;
+}
+
+/** Default the navigator column to its slide filmstrip tab in slide workflows. */
+export function designFilmstripActive(intent: DesignIntent, viewMode: DesignViewMode): boolean {
+  return viewMode === 'slide' || viewMode === 'scroll' || intent === 'slides';
+}
+
 export interface DesignOutcome {
   intent: DesignIntent;
   label: string;

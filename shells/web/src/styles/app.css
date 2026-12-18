@@ -64,6 +64,7 @@
 @import './parts/fauna.css'        layer(chrome); /* Fauna line drawings in the blank rooms (components/fauna-art.ts) */
 @import './parts/lolly-spin.css'   layer(chrome); /* Lolly's spin at the register (components/lolly-spin.ts) */
 @import './parts/sequence.css'     layer(views);  /* `.seq-off` - the sequence applier's ONE visibility rule. In the views layer (where it lived inside timeline.css) but EAGER: the presenter and the still export both apply the class without ever mounting the timeline panel, so it cannot ride that panel's lazy chunk. See the file's own header. */
+@import './parts/design-slides.css' layer(views); /* Slide Editor View Mode: topbar Slide/Scroll/Canvas switcher, left slide thumbnail filmstrip, and docked Speaker Notes pane */
 @import './parts/webgpu-gate.css' layer(views);  /* the unsupported-environment card from lib/boot-error.ts; eager, because the gate shows before any view mounts */
 @import './parts/saved-list.css'   layer(chrome); /* saved-session rows - history modal + drawer + /profile */
 @import './parts/notfound.css'     layer(chrome);

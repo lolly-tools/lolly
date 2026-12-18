@@ -120,7 +120,7 @@ function clearTitles(fc: FcCtx): void {
 export function syncTitles(fc: FcCtx, boxes: Box[], source: Box[] = boxes, view = false): void {
   const { frameCfg, frameLabels, nameField } = fc;
   if (!frameCfg) return;
-  if (fc.editing || fc.penDraft || fc.penEdit) {
+  if (fc.editing || fc.penDraft || fc.penEdit || fc.stageEl?.dataset?.designViewMode === 'slide') {
     clearTitles(fc);
     return;
   }

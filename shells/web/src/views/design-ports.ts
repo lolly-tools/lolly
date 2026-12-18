@@ -77,6 +77,8 @@ export interface ArtboardPort {
   active(): string;
   /** Pan/zoom the stage so the frame is framed (the `fc-focus-rect` path). */
   focus(id: string): void;
+  /** Update the active frame marker without panning or resetting zoom. */
+  setActive?(id: string): void;
   /** Fires when the active frame changes; returns the unsubscribe. */
   onChange(cb: (id: string) => void): () => void;
 }
@@ -156,6 +158,12 @@ export interface NavigatorActions {
    * Absent, the navigator offers no such verb.
    */
   makeArtboard?(ids: string[]): void;
+  /** Seed a new slide from a master archetype, optionally slotted right after `afterId`. */
+  addSlideFromArchetype?(archetypeId: string, afterId?: string): Promise<string | null> | string | null;
+  /** Open the visual slide layout chooser anchored to `anchor`. */
+  openSlideLayoutPicker?(anchor: HTMLElement, afterId?: string): void;
+  /** Compose slides from Markdown text using the active design system's slide master. */
+  slidesFromMarkdown?(markdown: string): Promise<{ slides: number; notes: string[] } | null>;
 }
 
 /**

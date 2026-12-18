@@ -1,0 +1,655 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Slide Editor View Mode for Design (#/tool/design):
+   - Top bar Slide | Scroll | Canvas segmented switcher (.dtb-view-modes)
+   - Single-slide & 1D vertical scroll stage presentation ([data-design-view-mode])
+   - Left slide thumbnail filmstrip (.fc-nav.is-filmstrip-*, .dsn-*)
+   - Docked collapsible & resizable Speaker Notes pane (.design-notes-bar) */
+
+@layer views {
+
+/* ── Top bar Slide / Scroll / Canvas switcher ─────────────────────────────── */
+.dtb-view-modes-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--ui-radius-control);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 65%, transparent);
+  box-shadow: var(--ui-edge-faint);
+}
+
+.dtb-view-mode-btn {
+  min-height: 28px;
+  padding-inline: var(--sp-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--ui-type-meta);
+  font-weight: 500;
+  color: var(--ui-color-text-muted);
+  transition: background-color var(--dur-fast, 120ms) ease, color var(--dur-fast, 120ms) ease;
+}
+
+.dtb-view-mode-btn.is-active,
+.dtb-view-mode-btn[aria-pressed="true"] {
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-edge-faint), var(--ui-elevation-control);
+}
+
+/* ── Stage visibility in Slide and Scroll modes ───────────────────────────── */
+/* visibility: hidden preserves bounding rects for StageNav framing and leaves
+   cloned frameThumb previews inside .fc-nav completely unaffected. */
+.tool-stage[data-design-view-mode="slide"] #tool-canvas.fc-has-frames .lolly-frame-page:not([data-slide-active="1"]) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tool-stage[data-design-view-mode="slide"] #tool-canvas.fc-has-frames .lolly-frames > .lolly-box,
+.tool-stage[data-design-view-mode="scroll"] #tool-canvas.fc-has-frames .lolly-frames > .lolly-box {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tool-stage[data-design-view-mode="slide"] #tool-canvas.fc-has-frames .lolly-frame-page[data-slide-active="1"],
+.tool-stage[data-design-view-mode="scroll"] #tool-canvas.fc-has-frames .lolly-frame-page {
+  box-shadow: var(--ui-edge-default), var(--ui-elevation-floating);
+}
+
+.tool-stage[data-design-view-mode="scroll"] #tool-canvas.fc-has-frames .lolly-frame-page[data-slide-active="1"] {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 0;
+  box-shadow: var(--ui-edge-default), var(--ui-elevation-floating);
+}
+
+/* Let the left filmstrip run full height down to the window foot while Speaker
+   Notes occupies the stage floor to the right of the navigator. */
+.tool-stage:has(.design-notes-bar:not([hidden])) .fc-nav:not(.fc-nav--strip) {
+  bottom: 0;
+}
+
+/* ── Navigator header [Slides | Layers] pill & filmstrip mode ─────────────── */
+.fc-nav.is-filmstrip-enabled .fc-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.fc-nav.is-collapsed .dsn-tabs,
+.fc-nav.is-collapsed .dsn-filmstrip {
+  display: none;
+}
+
+.dsn-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px;
+  border-radius: var(--ui-radius-control);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 72%, transparent);
+  box-shadow: var(--ui-edge-faint);
+}
+
+.dsn-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-muted);
+  font: inherit;
+  font-size: var(--ui-type-meta);
+  font-weight: 600;
+  padding: 4px var(--sp-2);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--dur-fast, 120ms) ease, color var(--dur-fast, 120ms) ease;
+}
+
+.dsn-tab:hover {
+  color: var(--ui-color-text-default);
+}
+
+.dsn-tab.is-active,
+.dsn-tab[aria-selected="true"] {
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-control);
+}
+
+/* Hide compact artboard rows & layers section while the Slides filmstrip tab is active */
+.fc-nav.is-filmstrip-slides .fc-nav-list,
+.fc-nav.is-filmstrip-slides .fc-nav-empty,
+.fc-nav.is-filmstrip-slides .fc-nav-add-artboard,
+.fc-nav.is-filmstrip-slides .fc-nav-make-all,
+.fc-nav.is-filmstrip-slides .fc-nav-layers,
+.fc-nav.is-filmstrip-slides .fc-nav-layer-groups {
+  display: none;
+}
+
+/* ── Left Slide Thumbnail Filmstrip ───────────────────────────────────────── */
+.dsn-filmstrip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dsn-filmstrip[hidden] {
+  display: none;
+}
+
+.dsn-add-bar {
+  flex: none;
+}
+
+.dsn-add-split {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-edge-default);
+  overflow: hidden;
+}
+
+.dsn-add-main,
+.dsn-add-caret {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-default);
+  font: inherit;
+  font-size: var(--ui-type-body);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 34px;
+  transition: background-color var(--dur-fast, 120ms) ease;
+}
+
+.dsn-add-main {
+  flex: 1 1 auto;
+  padding-inline: var(--sp-3);
+}
+
+.dsn-add-caret {
+  flex: 0 0 34px;
+  border-inline-start: 1px solid var(--ui-color-border-subtle);
+  color: var(--ui-color-text-muted);
+}
+
+.dsn-add-main:hover,
+.dsn-add-caret:hover {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 70%, transparent);
+  color: var(--ui-color-text-default);
+}
+
+.dsn-add-main:disabled,
+.dsn-add-caret:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.dsn-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px var(--sp-4);
+}
+
+.dsn-empty {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-2);
+  text-align: center;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-type-meta);
+}
+
+.dsn-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--ui-radius-panel);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 42%, transparent);
+  border: 1px solid var(--ui-color-border-subtle);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-fast, 120ms) ease, border-color var(--dur-fast, 120ms) ease, opacity var(--dur-fast, 120ms) ease;
+}
+
+.dsn-card:hover {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 75%, transparent);
+}
+
+.dsn-card.is-active {
+  background: var(--ui-color-selection-surface);
+  border-color: var(--ui-color-focus-ring);
+  box-shadow: var(--ui-effect-focus-halo);
+}
+
+.dsn-card:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.dsn-card.is-dragging {
+  opacity: 0.48;
+}
+
+.dsn-card.is-drop-before::before,
+.dsn-card.is-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--ui-color-focus-ring);
+  pointer-events: none;
+}
+
+.dsn-card.is-drop-before::before {
+  top: -6px;
+}
+
+.dsn-card.is-drop-after::after {
+  bottom: -6px;
+}
+
+.dsn-thumb-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 92px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 88%, black);
+  overflow: hidden;
+  box-shadow: var(--ui-edge-faint);
+}
+
+.dsn-thumb-slot {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-elevation-control);
+}
+
+.dsn-index {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 88%, transparent);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-elevation-control);
+  pointer-events: none;
+}
+
+.dsn-card.is-active .dsn-index {
+  background: var(--ui-color-focus-ring);
+  color: var(--ui-color-surface-raised);
+}
+
+.dsn-badges {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 86%, transparent);
+  box-shadow: var(--ui-elevation-control);
+}
+
+.dsn-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-color-text-muted);
+}
+
+.dsn-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dsn-badge.is-stale {
+  color: var(--ui-color-text-default);
+}
+
+.dsn-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 22px;
+  padding-inline: 2px;
+}
+
+.dsn-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--ui-type-meta);
+  font-weight: 500;
+  color: var(--ui-color-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dsn-rename-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--ui-color-focus-ring);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font: inherit;
+  font-size: var(--ui-type-meta);
+}
+
+.dsn-more {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-muted);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast, 120ms) ease, background-color var(--dur-fast, 120ms) ease;
+}
+
+.dsn-card:hover .dsn-more,
+.dsn-card.is-active .dsn-more,
+.dsn-more:focus-visible {
+  opacity: 1;
+}
+
+.dsn-more:hover {
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 85%, transparent);
+  color: var(--ui-color-text-default);
+}
+
+/* ── Filmstrip fixed context / layout menu ────────────────────────────────── */
+.dsn-menu {
+  position: fixed;
+  z-index: 1200;
+  min-width: 196px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--ui-radius-panel);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
+}
+
+.dsn-menu-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-default);
+  font: inherit;
+  font-size: var(--ui-type-body);
+  padding: 7px 10px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-fast, 120ms) ease;
+}
+
+.dsn-menu-item svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--ui-color-text-muted);
+}
+
+.dsn-menu-item:hover,
+.dsn-menu-item:focus-visible {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 78%, transparent);
+  outline: none;
+}
+
+.dsn-menu-item.is-danger {
+  color: var(--ui-color-status-danger);
+}
+
+.dsn-menu-item.is-danger svg {
+  color: currentColor;
+}
+
+.dsn-menu-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── Markdown slides dialog ───────────────────────────────────────────────── */
+.dsn-md-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: min(480px, 86vw);
+  padding: var(--sp-4);
+}
+
+.dsn-md-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.dsn-md-hint {
+  margin: 0;
+  font-size: var(--ui-type-meta);
+  color: var(--ui-color-text-muted);
+}
+
+.dsn-md-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sp-3);
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--ui-color-border-subtle);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text-default);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.dsn-md-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+/* ── Docked Speaker Notes Pane ────────────────────────────────────────────── */
+.design-notes-bar {
+  position: absolute;
+  left: var(--stage-reserve-left, 0px);
+  right: var(--stage-reserve-right, 0px);
+  bottom: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 90%, transparent);
+  backdrop-filter: blur(18px);
+  color: var(--ui-color-text-default);
+  border-top: 1px solid var(--ui-color-border-subtle);
+  box-shadow: var(--ui-elevation-panel);
+  pointer-events: auto;
+}
+
+.design-notes-bar[hidden] {
+  display: none;
+}
+
+.design-notes-grip {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+  z-index: 2;
+}
+
+.design-notes-head {
+  flex: 0 0 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
+}
+
+.design-notes-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-text-default);
+  font: inherit;
+  font-size: var(--ui-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color var(--dur-fast, 120ms) ease;
+}
+
+.design-notes-toggle:hover {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 65%, transparent);
+}
+
+.design-notes-chevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-color-text-muted);
+}
+
+.design-notes-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.design-notes-title {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.design-notes-slide {
+  color: var(--ui-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.design-notes-narrate {
+  appearance: none;
+  border: 0;
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 72%, transparent);
+  color: var(--ui-color-text-default);
+  font: inherit;
+  font-size: var(--ui-type-meta);
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast, 120ms) ease;
+}
+
+.design-notes-narrate svg {
+  width: 13px;
+  height: 13px;
+}
+
+.design-notes-narrate:hover {
+  background: var(--ui-color-surface-muted);
+}
+
+.design-notes-narrate[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.design-notes-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 0 var(--sp-3) var(--sp-2);
+}
+
+.design-notes-body[hidden] {
+  display: none;
+}
+
+.design-notes-input {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-color-border-subtle);
+  border-radius: var(--ui-radius-control);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 82%, transparent);
+  color: var(--ui-color-text-default);
+  font: inherit;
+  font-size: var(--ui-type-body);
+  line-height: 1.5;
+  padding: var(--sp-2) var(--sp-3);
+  resize: none;
+}
+
+.design-notes-input:focus {
+  outline: none;
+  border-color: var(--ui-color-focus-ring);
+  box-shadow: var(--ui-effect-focus-halo);
+}
+
+}

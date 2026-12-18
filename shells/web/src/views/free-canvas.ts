@@ -2188,6 +2188,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
   const artboardPort: ArtboardPort = {
     active: fc.document.activeArtboardId,
     focus: fc.document.focusArtboard,
+    setActive: fc.document.setActiveArtboard,
     onChange: (cb) => {
       artboardListeners.add(cb);
       return () => {
@@ -2205,6 +2206,11 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
     present: (fromFrameId) => actions?.present?.(fromFrameId),
     reorderChildren: fc.editorState.reorderFrameChildren,
     makeArtboard: fc.document.makeArtboardAround,
+    addSlideFromArchetype: (archetypeId, afterId) =>
+      fc.slideMasters.newSlideFromArchetype(archetypeId as import('@lolly-tools/core').ArchetypeRefV1, afterId),
+    openSlideLayoutPicker: (anchor, afterId) =>
+      fc.slideMasters.openArchetypePanel(anchor, 'new', afterId || fc.document.activeArtboardId() || undefined),
+    slidesFromMarkdown: (markdown) => fc.slideMasters.slidesFromMarkdown(markdown),
   }; fc.navigatorActions = navigatorActions;
 
   const inspectorActions: InspectorActions = {

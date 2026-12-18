@@ -1618,55 +1618,32 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
           fc.design.pages = pageController.port;
           mountLifecycle.add('design pages', () => pageController.destroy());
         }
-        // ── The Design chrome: top bar + navigator + inspector (plan 179 M1-M3) ──────
-        //
-        // Lazily imported alongside the overlay, not statically, so a tool that never
-        // mounts an editor pays nothing for three modules it cannot use. Each is mounted
-        // through the ports on `fc.design` (see design-ports.ts) - none of them import
-        // free-canvas, and none of them reach the model except through those ports, which
-        // is why they are unit-testable and why this wiring is the only place that knows
-        // both halves. Order matters: the bar measures its own height into
-        // `--stage-reserve-top` before the columns report their widths, so the first fit
-        // the canvas performs already accounts for all three bands.
+        // The Design chrome: top bar, navigator, inspector and slide workspace (plan 179).
         const chromeReady = Promise.all([
           import('../design-topbar.ts'),
           import('../design-navigator.ts'),
           import('../design-inspector.ts'),
           import('../design-inspector-float.ts'),
           import('../design-panels.ts'),
+          import('../design-slide-view.ts'),
         ])
-          .then(([{ mountDesignTopbar }, { initDesignNavigator }, { initDesignInspector }, { wireDesignInspectorFloat }, { mountDesignPanels }]) => {
+          .then(([{ mountDesignTopbar }, { initDesignNavigator }, { initDesignInspector }, { wireDesignInspectorFloat }, { mountDesignPanels }, { mountDesignSlideWorkspace }]) => {
             if (!viewEl.isConnected) return;
             const design = fc.design;
             let workspace: ReturnType<typeof mountDesignPanels> | null = null;
+            let designSlides: ReturnType<typeof mountDesignSlideWorkspace> | null = null;
 
-            // The navigator is the only writer of a stage side reserve, and it writes through
-            // the overlay's arbiter - which also owns the docked rail's share of the left
-            // band, so a navigator and an open timeline cannot each claim the same edge.
+            // The navigator is the only writer of a stage side reserve via the overlay's arbiter.
+            // The RIGHT number is always 0 because the edge dock nudges `#view` with `--dock-w`,
+            // so passing the inspector width here as well would reserve the same space twice.
             //
-            // The RIGHT number is always 0: the inspector is not a stage child any more but an
-            // occupant of the app's one right-hand column (lib/edge-dock.ts), and that column
-            // reserves its width by nudging `#view` with `--dock-w`. Passing its width here as
-            // well would take the same space twice.
+            // `pushWidths` keeps workspace panels and column widths aligned.
             let navW = 0;
             const pushWidths = (): void => {
               if (workspace) workspace.sync(); else design.setColumnWidths(navW, 0);
             };
 
-            // ── One right-hand panel (Andy, 2026-09-02: "a single left sidebar and a single
-            // right sidebar") ───────────────────────────────────────────────────────────
-            //
-            // The inspector used to append itself to the stage, which put a second right-hand
-            // panel INSIDE the canvas surface, beside the edge dock the export sheet was
-            // already using - two columns over the artwork, one of them clipping it. It is now
-            // an occupant of that one column (lib/edge-dock.ts) like everything else, so
-            // "the inspector is open" means the same live panel is either in that column
-            // or in its persisted floating box. `setInspectorOpen` is the single writer.
-            //
-            // The column is the app's, not this view's: it can hand a panel back on its own
-            // (the user undocks it, or the window drops below the mobile breakpoint, where the
-            // whole dock is inert). That is why the release path - not just the bar's toggle -
-            // is what records the state and re-syncs the bar.
+            // One right-hand panel: the inspector docks in lib/edge-dock.ts so nothing overlaps it.
             const INSP_KEY = 'lolly-design-inspector';
             let inspectorOpen = false;
             const setInspectorOpen = (open: boolean): void => {
@@ -1697,6 +1674,13 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
                 },
                 options: DESIGN_INTENT_OPTIONS,
               },
+              ...(frameCfg ? {
+                viewMode: {
+                  get: () => designSlides?.slideView.getMode() ?? 'canvas',
+                  set: (mode) => designSlides?.slideView.setMode(mode),
+                  visible: () => designSlides?.slideView.visible() ?? false,
+                },
+              } : {}),
               zoom: {
                 fitAll: () => tview.stageZoom?.fit(),
                 // Deliberately the overlay's own focus path (`fc-focus-rect`), not a rect this
@@ -1811,6 +1795,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
               ...(openSaveAs ? { onSave: () => { void openSaveAs('project'); } } : {}),
             });
             tview.syncDesignIntentChrome = () => {
+              designSlides?.sync();
               designTopbar?.sync();
               designInspector?.sync();
             };
@@ -1865,6 +1850,20 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
                 pushWidths();
               },
             });
+            if (frameCfg && designNav) {
+              designSlides = mountDesignSlideWorkspace({
+                stageEl, canvasEl, navEl: designNav.el, design, fullDesign: design, stageZoom: tview.stageZoom,
+                getIntent: () => tview.designIntent, savedViewMode: tview.initialValues.__workspace_view_mode,
+                urlViewParam: urlFlags.get('_view'),
+                quietWrite: (boxes) => { void runtime.setInputNoHistory?.(design.model.blockId, boxes as InputValue); },
+                canEdit: () => !tview.collabHandle || tview.collabHandle.role === 'writer',
+                narrationEnabled: () => designNarrationEnabled(tview.designIntent),
+                onUrlChange: (mode) => { tview.designViewMode = mode; updateRouteParams({ _view: mode }); },
+                onChange: () => { tview.designViewMode = designSlides?.slideView.explicitMode() ?? null; },
+                onSyncTopbar: () => designTopbar?.sync(),
+              });
+              tview.designViewMode = designSlides.slideView.explicitMode();
+            }
             if (!slot && templateParam) tview.applyDesignIntentLayout(tview.session.currentDesignOutcome());
 
             // (c) The inspector column, then hand it to the overlay so the object bar's
@@ -2001,13 +2000,14 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
               designInspectorFloat = null;
               offEmojiDoc?.();
               offEmojiDoc = null;
-              for (const part of [designInspector, designNav, designTopbar]) {
+              for (const part of [designSlides, designInspector, designNav, designTopbar]) {
                 try {
                   part?.destroy();
                 } catch (e) {
                   console.error(e);
                 }
               }
+              designSlides = null;
               designInspector = designNav = designTopbar = null;
               tview.syncDesignIntentChrome = () => {};
               tview.applyDesignIntentLayout = () => {};
