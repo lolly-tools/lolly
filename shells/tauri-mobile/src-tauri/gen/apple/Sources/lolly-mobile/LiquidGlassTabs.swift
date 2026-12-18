@@ -896,47 +896,89 @@ private final class LollyPassThroughContentView: UIView {
 @MainActor
 private final class LollyLiquidGlassOverlayView: UIView {
     weak var nativeTabBar: UITabBar?
+    weak var tabBarRootView: UIView?
+
+    private static func isCompactFloatingChrome(_ view: UIView, within hostBounds: CGRect) -> Bool {
+        let w = view.bounds.width
+        let h = view.bounds.height
+        guard w > 0, h > 0 else { return false }
+        let isHorizontalBar = h <= 160
+        let isVerticalEdgeBar = w <= 160 && (hostBounds.height <= 0 || h < hostBounds.height * 0.92)
+        guard isHorizontalBar || isVerticalEdgeBar else { return false }
+        let cls = NSStringFromClass(type(of: view))
+        return cls.contains("TabBar")
+            || cls.contains("FloatingTab")
+            || cls.contains("TabContainer")
+            || cls.contains("TabOutline")
+            || cls.contains("TabPlatter")
+            || cls.contains("Pocket")
+            || cls.contains("SearchBar")
+    }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard !isHidden, alpha > 0.01, isUserInteractionEnabled,
             self.point(inside: point, with: event) else { return nil }
+        let hostBounds = bounds
         let hit = super.hitTest(point, with: event)
-        var cur = hit
-        while let view = cur {
-            if view === self {
+        var insidePassThrough = false
+        var check = hit
+        while let v = check, v !== self {
+            if v is LollyPassThroughContentView {
+                insidePassThrough = true
                 break
             }
-            if view is UITabBar
-                || view is UISearchBar
-                || view is UITextField
-                || view is LollyTopActionControl
-                || view is LollyTopTabBarView
-            {
-                return hit
-            }
-            // Match compact floating Liquid Glass bar chrome on iPhone and iPad
-            // while excluding full-screen container or dimming views.
-            if view.bounds.height > 0 && view.bounds.height <= 160 {
-                let cls = NSStringFromClass(type(of: view))
-                if cls.contains("TabBar")
-                    || cls.contains("FloatingTab")
-                    || cls.contains("TabContainer")
-                    || cls.contains("SearchBar")
+            check = v.superview
+        }
+        if !insidePassThrough {
+            var cur = hit
+            while let view = cur {
+                if view === self {
+                    break
+                }
+                if view is UITabBar
+                    || view is UISearchBar
+                    || view is UITextField
+                    || view is LollyTopActionControl
+                    || view is LollyTopTabBarView
+                    || Self.isCompactFloatingChrome(view, within: hostBounds)
                 {
                     return hit
                 }
+                cur = view.superview
             }
-            cur = view.superview
         }
         // A transparent transition view can win UIKit's first hit test.
-        // Only recover real controls inside the visible tab bar, not its
-        // background, so empty space still reaches the web view.
-        if let bar = nativeTabBar, !bar.isHidden, bar.alpha > 0.01,
-            let barHit = bar.hitTest(convert(point, to: bar), with: event) {
-            var candidate: UIView? = barHit
-            while let view = candidate, view !== bar {
-                if view is UIControl { return barHit }
-                candidate = view.superview
+        // Check both UITabBar and any compact horizontal or vertical floating bar
+        // inside tabBarController.view, returning only real interactive subviews.
+        var candidateBars: [UIView] = []
+        if let bar = nativeTabBar {
+            candidateBars.append(bar)
+        }
+        if let root = tabBarRootView {
+            for sub in root.subviews.reversed() where sub !== nativeTabBar && !sub.isHidden && sub.alpha > 0.01 {
+                if Self.isCompactFloatingChrome(sub, within: hostBounds) {
+                    candidateBars.append(sub)
+                } else {
+                    for nested in sub.subviews.reversed() where !nested.isHidden && nested.alpha > 0.01 {
+                        if Self.isCompactFloatingChrome(nested, within: hostBounds) {
+                            candidateBars.append(nested)
+                        }
+                    }
+                }
+            }
+        }
+        for bar in candidateBars where !bar.isHidden && bar.alpha > 0.01 {
+            if let barHit = bar.hitTest(convert(point, to: bar), with: event) {
+                var candidate: UIView? = barHit
+                while let view = candidate, view !== bar {
+                    if view is UIControl || !(view.gestureRecognizers ?? []).isEmpty {
+                        return barHit
+                    }
+                    candidate = view.superview
+                }
+                if barHit !== bar {
+                    return barHit
+                }
             }
         }
         return nil
@@ -1029,6 +1071,7 @@ private final class LollyLiquidGlassCoordinator: NSObject,
         tabBarController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         overlayView.addSubview(tabBarController.view)
         overlayView.nativeTabBar = tabBarController.tabBar
+        overlayView.tabBarRootView = tabBarController.view
 
         topTabBarView.isHidden = true
         topTabBarView.onSelectTab = { [weak self] key in
@@ -1086,10 +1129,18 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             width: bounds.width,
             height: max(0, bounds.height - topCut)
         )
+        let trailingDockTop = min(topCut, 88.0)
+        let trailingDockRect = CGRect(
+            x: max(0, bounds.width - 96.0),
+            y: trailingDockTop,
+            width: min(96.0, bounds.width),
+            height: max(0, bounds.height - trailingDockTop)
+        )
         let maskLayer = (overlayView.layer.mask as? CAShapeLayer) ?? CAShapeLayer()
         maskLayer.frame = bounds
         let path = CGMutablePath()
         path.addRect(allowedRect)
+        path.addRect(trailingDockRect)
         for actionView in topActionViews where !actionView.isHidden {
             path.addRect(actionView.frame.insetBy(dx: -8.0, dy: -8.0))
         }
@@ -1362,6 +1413,12 @@ private final class LollyLiquidGlassCoordinator: NSObject,
             if key.isToggleableDesignSheet, tabBarController.selectedTab === tab {
                 notifyWebSelection(key)
                 return false
+            }
+            // Re-tapping the currently highlighted tab from a sub-route (such as Settings)
+            // must still route back to that browse view even when UIKit skips didSelectTab.
+            if tabBarController.selectedTab === tab {
+                lastNonSearchKey = key
+                notifyWebSelection(key)
             }
         }
         return true
