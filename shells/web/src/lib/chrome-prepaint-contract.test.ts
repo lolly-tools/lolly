@@ -48,18 +48,34 @@ interface Run {
 }
 
 /** Run the theme script with `storage` as localStorage, on an OS in dark mode with `osDark`. */
-function run(storage: Record<string, string | undefined>, opts: { osDark?: boolean; mobile?: boolean } = {}): Run {
+function run(
+  storage: Record<string, string | undefined>,
+  opts: { osDark?: boolean; mobile?: boolean; capable?: 'mac' | 'ios'; macTitlebar?: boolean } = {},
+): Run {
   const store = new Map(Object.entries(storage).filter((e): e is [string, string] => e[1] !== undefined));
   const props = new Map<string, string>();
   const dataset: Record<string, string> = { theme: 'light' }; // index.html ships data-theme="light"
   const inserted: Run['inserted'] = [];
   const attrs = new Map<string, string>();
+  if (opts.macTitlebar) {
+    dataset.nativeTitlebar = 'mac';
+    attrs.set('data-native-titlebar', 'mac');
+  }
+  if (opts.capable) {
+    dataset.liquidGlassCapable = opts.capable;
+    dataset.nativeViewTabs = opts.capable;
+    dataset.appleGlass = '1';
+    attrs.set('data-liquid-glass-capable', opts.capable);
+    attrs.set('data-native-view-tabs', opts.capable);
+    attrs.set('data-apple-glass', '1');
+  }
   const html = {
     dataset,
     lang: 'en',
     dir: 'ltr',
     style: { setProperty: (name: string, value: string) => { props.set(name, value); } },
     setAttribute: (name: string, value: string) => { attrs.set(name, value); },
+    removeAttribute: (name: string) => { attrs.delete(name); },
     insertBefore: (el: FakeEl, ref: unknown) => { inserted.push({ el, ref }); return el; },
   };
   const head = { parentNode: html, nextSibling: null };
@@ -287,4 +303,33 @@ test('an interface accent restates the semantic primary under High contrast ligh
   assert.ok(hc?.includes(`--primary: ${hexToHslTriple(VIOLET[0].primary)};`), hc);
   const dark = css.split('\n}\n').find((b) => b.startsWith('[data-theme="dark"] {'))!;
   assert.ok(dark.includes(`--primary: ${hexToHslTriple('#ffb547')};`), 'the dark accent leads the dark chrome');
+});
+
+test('Liquid Glass preference applies Off before first paint on capable Apple shells without touching Mac titlebar or web builds', () => {
+  // Fresh install on capable Mac: default On, keeps native-view-tabs + apple-glass + native-titlebar.
+  const freshMac = run({}, { capable: 'mac', macTitlebar: true });
+  assert.equal(freshMac.attrs.has('data-liquid-glass'), false);
+  assert.equal(freshMac.dataset.nativeViewTabs, 'mac');
+  assert.equal(freshMac.dataset.appleGlass, '1');
+  assert.equal(freshMac.dataset.nativeTitlebar, 'mac');
+
+  // Explicit Off on capable Mac (including new secondary Mac windows): strips glass before paint, keeps titlebar.
+  const offMac = run({ 'lolly-liquid-glass': '0' }, { capable: 'mac', macTitlebar: true });
+  assert.equal(offMac.attrs.get('data-liquid-glass'), 'off');
+  assert.equal(offMac.dataset.liquidGlass, 'off');
+  assert.equal(offMac.attrs.has('data-native-view-tabs'), false);
+  assert.equal(offMac.attrs.has('data-apple-glass'), false);
+  assert.equal(offMac.dataset.nativeViewTabs, undefined);
+  assert.equal(offMac.dataset.appleGlass, undefined);
+  assert.equal(offMac.dataset.nativeTitlebar, 'mac', 'Mac titlebar marker stays intact for dragging and traffic lights');
+  assert.equal(offMac.attrs.get('data-native-titlebar'), 'mac');
+
+  // Explicit Off on capable iOS: strips glass before first paint.
+  const offIos = run({ 'lolly-liquid-glass': '0' }, { capable: 'ios', mobile: true });
+  assert.equal(offIos.attrs.get('data-liquid-glass'), 'off');
+  assert.equal(offIos.attrs.has('data-native-view-tabs'), false);
+
+  // Web / unsupported OS (no data-liquid-glass-capable): never stamps data-liquid-glass.
+  const webBuild = run({ 'lolly-liquid-glass': '0' });
+  assert.equal(webBuild.attrs.has('data-liquid-glass'), false);
 });

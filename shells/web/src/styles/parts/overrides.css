@@ -35,7 +35,7 @@ body > svg:not([style]) {
 }
 
 /* One glass surface for both actions keeps the saved and unsaved colours independent. */
-html:is([data-apple-glass="1"], [data-native-view-tabs], [data-native-titlebar="mac"]) .render-pill {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .render-pill {
   background: var(--ui-liquid-glass-bg);
   color: var(--ui-color-text-default);
   box-shadow: var(--ui-effect-liquid-glass);

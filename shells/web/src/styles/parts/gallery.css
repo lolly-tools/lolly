@@ -396,6 +396,9 @@ footer.gallery-footer .gallery-footer-views { display: none; }
   html[data-ui-depth="flat"] .gallery-footer::before {
     display: none;
   }
+  html[data-liquid-glass="off"] .gallery-footer::before {
+    display: none;
+  }
   @media (prefers-reduced-transparency: reduce) {
     .gallery-footer::before {
       background: hsl(var(--background) / 0.94);

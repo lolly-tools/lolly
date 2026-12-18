@@ -606,7 +606,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       if (changes.some(change => change.attributeName === 'data-theme')) void paint();
     })
     : null;
-  themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-jelly-nav', 'data-a11y-contrast', 'data-ui-depth'] });
+  themes?.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-jelly-nav', 'data-a11y-contrast', 'data-ui-depth', 'data-liquid-glass'] });
 
   const catalog = topbarEl.closest('.catalog');
   if (catalog) themes?.observe(catalog, { attributes: true, attributeFilter: ['data-ground-flipped'] });

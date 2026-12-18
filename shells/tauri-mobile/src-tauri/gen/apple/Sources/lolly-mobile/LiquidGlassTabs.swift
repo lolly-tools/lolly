@@ -103,7 +103,10 @@ private struct LollyNativeViewTabsState: Decodable, Equatable {
     let searchPlaceholder: String?
     let searchQuery: String?
     let actions: [LollyTopActionItem]?
+    let liquidGlassEnabled: Bool?
 }
+
+private let kLiquidGlassOffDefaultsKey = "LollyLiquidGlassOff"
 
 private func uiColor(from rgb: [CGFloat]?, fallback: UIColor, alpha: CGFloat = 1.0) -> UIColor {
     guard let rgb = rgb, rgb.count >= 3 else { return fallback.withAlphaComponent(alpha) }
@@ -1573,6 +1576,11 @@ private func ensureCoordinator(for webView: WKWebView) -> LollyLiquidGlassCoordi
     return created
 }
 
+@_cdecl("lolly_ios_liquid_glass_pref_off")
+public func lollyIosLiquidGlassPrefOff() -> Bool {
+    UserDefaults.standard.bool(forKey: kLiquidGlassOffDefaultsKey)
+}
+
 @_cdecl("lolly_ios_sync_view_tabs")
 public func lollyIosSyncViewTabs(
     _ webViewPtr: UnsafeMutableRawPointer?,
@@ -1587,6 +1595,13 @@ public func lollyIosSyncViewTabs(
     let data = Data(bytes: jsonPtr, count: jsonLen)
     guard let state = try? JSONDecoder().decode(LollyNativeViewTabsState.self, from: data) else {
         return
+    }
+    if let enabled = state.liquidGlassEnabled {
+        if enabled {
+            UserDefaults.standard.removeObject(forKey: kLiquidGlassOffDefaultsKey)
+        } else {
+            UserDefaults.standard.set(true, forKey: kLiquidGlassOffDefaultsKey)
+        }
     }
     let runSync = { @MainActor in
         let webView = Unmanaged<WKWebView>.fromOpaque(webViewPtr).takeUnretainedValue()

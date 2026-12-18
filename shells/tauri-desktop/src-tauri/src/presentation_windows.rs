@@ -90,6 +90,12 @@ pub fn build(app: &App, windows: &[tauri::utils::config::WindowConfig]) -> tauri
                              window.focus = () => {{ location.href = '{FOCUS}'; }};"
                         ))
                         .initialization_script(include_str!("presentation_window.js"));
+                #[cfg(target_os = "macos")]
+                let popup = if crate::native_view_tabs::liquid_glass_supported() {
+                    popup.initialization_script(crate::native_view_tabs::current_view_tabs_init_script())
+                } else {
+                    popup
+                };
                 #[cfg(feature = "presentation-probe")]
                 let popup = popup.initialization_script(
                     "Object.defineProperty(navigator, 'mediaDevices', { value: Object.freeze({ \

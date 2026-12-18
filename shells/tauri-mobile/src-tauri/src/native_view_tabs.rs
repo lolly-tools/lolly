@@ -30,6 +30,7 @@ extern "C" {
         json_ptr: *const u8,
         json_len: usize,
     );
+    fn lolly_ios_liquid_glass_pref_off() -> bool;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -137,19 +138,32 @@ pub struct NativeViewTabsState {
     pub search_query: String,
     #[serde(default)]
     pub actions: Vec<TopActionItem>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub liquid_glass_enabled: Option<bool>,
 }
 
-/// Initialization script injected on iOS/iPadOS before page scripts run.
-#[cfg(target_os = "ios")]
-pub const VIEW_TABS_FLAG: &str = "(function(){var s=function(){document.documentElement.setAttribute('data-native-view-tabs','ios')};\
-if(document.documentElement){s();return}\
-new MutationObserver(function(_,o){if(document.documentElement){s();o.disconnect()}}).observe(document,{childList:true})})();";
+/// Build the pre-paint initialization script for an iOS/iPadOS 26+ webview.
+pub fn view_tabs_init_script(native_off: bool) -> String {
+    let default_off = if native_off { "true" } else { "false" };
+    format!(
+        "(function(){{var d={default_off};var s=function(){{var el=document.documentElement;\
+el.setAttribute('data-liquid-glass-capable','ios');\
+var off=d;try{{var v=localStorage.getItem('lolly-liquid-glass');if(v==='0')off=true;else if(v==='1')off=false}}catch(_){{}}\
+if(off){{el.setAttribute('data-liquid-glass','off');el.removeAttribute('data-native-view-tabs');el.removeAttribute('data-apple-glass')}}\
+else{{el.removeAttribute('data-liquid-glass');el.setAttribute('data-native-view-tabs','ios');el.setAttribute('data-apple-glass','1')}}}};
+if(document.documentElement){{s();return}}\
+new MutationObserver(function(_,o){{if(document.documentElement){{s();o.disconnect()}}}}).observe(document,{{childList:true}})}})();"
+    )
+}
 
-/// Plugin registering the pre-paint `data-native-view-tabs="ios"` init script on iOS/iPadOS.
+/// Plugin registering the pre-paint Liquid Glass capability and preference init script on iOS/iPadOS.
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     let builder = tauri::plugin::Builder::new("lolly-native-view-tabs");
     #[cfg(target_os = "ios")]
-    let builder = builder.js_init_script(VIEW_TABS_FLAG.to_string());
+    let builder = {
+        let native_off = unsafe { lolly_ios_liquid_glass_pref_off() };
+        builder.js_init_script(view_tabs_init_script(native_off))
+    };
     builder.build()
 }
 
@@ -240,11 +254,17 @@ pub async fn mobile_sync_view_tabs<R: Runtime>(
     #[cfg(target_os = "ios")]
     {
         let json = serde_json::to_string(&clean).map_err(|e| e.to_string())?;
+        let (tx, rx) = tokio::sync::oneshot::channel::<()>();
         window
-            .with_webview(move |webview| unsafe {
-                lolly_ios_sync_view_tabs(webview.inner(), json.as_ptr(), json.len());
+            .with_webview(move |webview| {
+                unsafe {
+                    lolly_ios_sync_view_tabs(webview.inner(), json.as_ptr(), json.len());
+                }
+                let _ = tx.send(());
             })
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?;
+        let _ = rx.await;
+        Ok(())
     }
     #[cfg(not(target_os = "ios"))]
     {
@@ -313,6 +333,7 @@ mod tests {
                     },
                 },
             ],
+            liquid_glass_enabled: None,
         };
         let clean = sanitize_state(raw);
         assert!(!clean.visible);
@@ -383,6 +404,7 @@ mod tests {
                 height: 60.0,
             }),
             actions: Vec::new(),
+            liquid_glass_enabled: Some(true),
         };
         let json = serde_json::to_string(&sanitize_state(state)).expect("json");
         assert!(json.contains("\"active\":\"design_inspect\""));

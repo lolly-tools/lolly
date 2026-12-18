@@ -130,13 +130,63 @@ pub struct NativeViewTabsState {
     pub colors: Option<ViewTabColors>,
     #[serde(default)]
     pub actions: Vec<TopActionItem>,
+    #[serde(default)]
+    pub liquid_glass_enabled: Option<bool>,
+}
+
+const LIQUID_GLASS_OFF_DEFAULTS_KEY: &str = "LollyLiquidGlassOff";
+
+/// Read the native NSUserDefaults mirror (`true` when Liquid Glass was explicitly turned off).
+pub fn native_liquid_glass_off() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_foundation::{NSString, NSUserDefaults};
+        NSUserDefaults::standardUserDefaults()
+            .boolForKey(&NSString::from_str(LIQUID_GLASS_OFF_DEFAULTS_KEY))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
+}
+
+/// Persist the explicit Liquid Glass preference into NSUserDefaults so new Mac windows
+/// and future launches apply it before first paint even prior to web storage hydration.
+pub fn set_native_liquid_glass_off(off: bool) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_foundation::{NSString, NSUserDefaults};
+        let defaults = NSUserDefaults::standardUserDefaults();
+        let key = NSString::from_str(LIQUID_GLASS_OFF_DEFAULTS_KEY);
+        if off {
+            defaults.setBool_forKey(true, &key);
+        } else {
+            defaults.removeObjectForKey(&key);
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = off;
+}
+
+/// Build the pre-paint initialization script for a macOS 26+ window supporting Liquid Glass.
+pub fn view_tabs_init_script(native_off: bool) -> String {
+    let default_off = if native_off { "true" } else { "false" };
+    format!(
+        "(function(){{var d={default_off};var s=function(){{var el=document.documentElement;\
+el.setAttribute('data-liquid-glass-capable','mac');\
+var off=d;try{{var v=localStorage.getItem('lolly-liquid-glass');if(v==='0')off=true;else if(v==='1')off=false}}catch(_){{}}\
+if(off){{el.setAttribute('data-liquid-glass','off');el.removeAttribute('data-native-view-tabs');el.removeAttribute('data-apple-glass')}}\
+else{{el.removeAttribute('data-liquid-glass');el.setAttribute('data-native-view-tabs','mac');el.setAttribute('data-apple-glass','1')}}}};
+if(document.documentElement){{s();return}}\
+new MutationObserver(function(_,o){{if(document.documentElement){{s();o.disconnect()}}}}).observe(document,{{childList:true}})}})();"
+    )
 }
 
 /// Initialization script injected when the running macOS system offers `NSGlassEffectView`.
 #[cfg(target_os = "macos")]
-pub const VIEW_TABS_FLAG: &str = "(function(){var s=function(){document.documentElement.setAttribute('data-native-view-tabs','mac')};\
-if(document.documentElement){s();return}\
-new MutationObserver(function(_,o){if(document.documentElement){s();o.disconnect()}}).observe(document,{childList:true})})();";
+pub fn current_view_tabs_init_script() -> String {
+    view_tabs_init_script(native_liquid_glass_off())
+}
 
 /// True when the running OS provides AppKit's real `NSGlassEffectView` (macOS 26+).
 pub fn liquid_glass_supported() -> bool {
@@ -256,19 +306,28 @@ pub fn compute_action_frame(
 }
 
 #[tauri::command]
-pub fn desktop_sync_view_tabs(
+pub async fn desktop_sync_view_tabs(
     window: WebviewWindow,
     state: NativeViewTabsState,
 ) -> Result<(), String> {
+    if let Some(enabled) = state.liquid_glass_enabled {
+        set_native_liquid_glass_off(!enabled);
+    }
     #[cfg(target_os = "macos")]
     {
         if !liquid_glass_supported() {
             return Ok(());
         }
         let target = window.clone();
+        let (tx, rx) = tokio::sync::oneshot::channel::<()>();
         window
-            .run_on_main_thread(move || macos::sync(&target, state))
-            .map_err(|e| e.to_string())
+            .run_on_main_thread(move || {
+                macos::sync(&target, state);
+                let _ = tx.send(());
+            })
+            .map_err(|e| e.to_string())?;
+        let _ = rx.await;
+        Ok(())
     }
     #[cfg(not(target_os = "macos"))]
     {

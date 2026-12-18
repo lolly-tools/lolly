@@ -12,6 +12,7 @@ import { currentTheme } from '../theme.ts';
 import { currentA11yPrefs } from '../lib/a11y-prefs.ts';
 import type { A11yPrefs } from '../lib/a11y-prefs.ts';
 import { chromeFollowsDesignSystem } from '../lib/chrome-follow.ts';
+import { isLiquidGlassEnabled } from '../lib/liquid-glass-pref.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { icon } from '../lib/icons.ts';
 import { getMetrics } from '../metrics.ts';
@@ -236,6 +237,8 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
   // attributes: a switch that disagrees with the page you are looking at is the
   // worse lie.
   pv.followDsState = chromeFollowsDesignSystem();
+  pv.liquidGlassState = isLiquidGlassEnabled();
+  pv.liquidGlassUnsub = null;
   // Mutable so a Jelly-flag re-render keeps this toggle in step with the live
   // choice (same pattern as a11yState above).
   pv.renderSaveState = profile.saveRenders !== false;
