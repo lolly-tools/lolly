@@ -71,7 +71,10 @@ describe('multi-edit interactive, multi-page, and moving workflows', { skip: SKI
   let browser: Browser | null = null;
 
   before(async () => {
-    const externalUrl = process.env.LOLLY_BULK_EDITOR_TEST_URL;
+    const externalUrl =
+      process.env.LOLLY_BULK_EDITOR_TEST_URL ||
+      process.env.LOLLY_EXPORT_TEST_URL ||
+      process.env.LOLLY_DESIGN_TEST_URL;
     if (externalUrl) {
       baseUrl = externalUrl.replace(/\/$/, '');
     } else {
@@ -79,8 +82,16 @@ describe('multi-edit interactive, multi-page, and moving workflows', { skip: SKI
       assert.notEqual(port, 5173, 'must never touch port 5173');
       baseUrl = `http://127.0.0.1:${port}`;
       viteProc = spawn(
-        'pnpm',
-        ['run', 'dev', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+        process.execPath,
+        [
+          join(ROOT, 'node_modules', '.bin', 'vite'),
+          '--host',
+          '127.0.0.1',
+          '--port',
+          String(port),
+          '--strictPort',
+          '--bypass-lock',
+        ],
         {
           cwd: join(ROOT, 'shells', 'web'),
           stdio: ['ignore', 'pipe', 'pipe'],
