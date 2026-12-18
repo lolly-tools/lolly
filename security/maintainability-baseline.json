@@ -42,10 +42,10 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1533,
+      "lines": 1556,
       "largestFunctionLines": 185,
-      "importFanIn": 25,
-      "importFanOut": 40,
+      "importFanIn": 26,
+      "importFanOut": 41,
       "typeEscapes": 16
     },
     "shells/web/src/lib/lofi-voices.ts": {
@@ -112,8 +112,8 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery-launcher.ts": {
-      "lines": 1725,
-      "largestFunctionLines": 1491,
+      "lines": 1716,
+      "largestFunctionLines": 1482,
       "importFanIn": 1,
       "importFanOut": 6,
       "typeEscapes": 0
@@ -147,24 +147,24 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1944,
-      "largestFunctionLines": 2537,
+      "lines": 1938,
+      "largestFunctionLines": 2528,
       "importFanIn": 1,
-      "importFanOut": 65,
+      "importFanOut": 66,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
       "lines": 2784,
       "largestFunctionLines": 2017,
       "importFanIn": 9,
-      "importFanOut": 51,
+      "importFanOut": 52,
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1661,
+      "lines": 1686,
       "largestFunctionLines": 1483,
       "importFanIn": 1,
-      "importFanOut": 72,
+      "importFanOut": 73,
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {

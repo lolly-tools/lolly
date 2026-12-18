@@ -18,6 +18,8 @@ import { t } from '../../i18n.ts';
 import { urlProfileValue } from '../../lib/press-profile-embed.ts';
 import { openShareDialog } from '../../components/share-dialog.ts';
 import type { ShareDialogLolly } from '../../components/share-dialog.ts';
+import { getDesignToolDraft } from '../../lib/design-tool-draft.ts';
+import { openRulesEditorFor } from '../../lib/rules-launch.ts';
 import type { ShareDocument } from '../../lib/share-sections.ts';
 import { teamDocumentInputs } from '../tool-session-snapshot.ts';
 import { AUTO_PACK_MIN, encodeModelParam, tokenSelectionParam } from '../../lib/url-budget.ts';
@@ -895,8 +897,10 @@ export function shareDialogOptions(
   // save, not now.
   const readDocument = (): ShareDocument => readToolDocument(runtime, exportScope, manifest);
   const device = deviceLink();
+  const requestFieldEdits = openRulesEditorFor(runtime);
+  const exposedInputCount = getDesignToolDraft(runtime)?.inputs.length ?? 0;
   return { toolId, personalFields: personalShareFields(runtime.getModel()), baseParts: parts.filter(part => part !== 'format=lolly'), manifest: { ...manifest, render: renderInEffect(runtime, manifest) },
-    currentFormat: currentFormat === 'lolly' ? '' : currentFormat, fidelity, lolly, document: readDocument, ...(device ? { deviceLink: device } : {}) };
+    currentFormat: currentFormat === 'lolly' ? '' : currentFormat, fidelity, lolly, document: readDocument, exposedInputCount, ...(device ? { deviceLink: device } : {}), ...(requestFieldEdits ? { onRequestFieldEdits: requestFieldEdits } : {}) };
 }
 
 /**

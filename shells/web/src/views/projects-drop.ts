@@ -8,8 +8,9 @@
  */
 import type { createFolderStore } from '../folders.ts';
 import { wireBrowseTouchDrag } from '../lib/browse-touch-drag.ts';
-import { startCardDrag } from '../lib/card-drag-motion.ts';
+import { acceptActiveBrowseDrop, rejectActiveBrowseDrop, setActiveBrowseDragVerb, startCardDrag } from '../lib/card-drag-motion.ts';
 import { setProjectsRefresh, wireAssetFolderDrops } from '../lib/projects-tab-drop.ts';
+import { showDropRejectedToast } from './projects-move-toast.ts';
 import type { PickerHost } from './picker.ts';
 import type { DropChooserHooks } from '../lib/drop-router.ts';
 import { holdEarlyDrops } from '../lib/drop-early.ts';
@@ -29,6 +30,7 @@ export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<
     label = null;
     active?.classList.remove('is-drop');
     active = null;
+    setActiveBrowseDragVerb(null);
   }
   for (const button of root.querySelectorAll<HTMLElement>('[data-create-btn="folder"], [data-create-btn="file"], [data-create-btn="tool"], .projects-batch-btn')) {
     const action: ProjectDropAction = button.dataset.createBtn === 'file' ? 'duplicate'
@@ -40,6 +42,12 @@ export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<
       if (active === button) return;
       clear();
       active = button;
+      const sourceName = source.querySelector('.tile-title')?.textContent?.trim() || t('Selection');
+      const verb = action === 'duplicate' ? t('Duplicate')
+        : action === 'render' ? t('Render')
+        : action === 'folder' ? t('New folder with {name}', { name: sourceName })
+        : t('Open in Multi-edit');
+      setActiveBrowseDragVerb(verb);
       const node = button.querySelector<HTMLElement>(':scope > span');
       if (node && (action === 'duplicate' || action === 'render')) {
         label = { node, text: node.textContent ?? '' };
@@ -52,11 +60,17 @@ export function wireProjectDragSources(root: HTMLElement, selected: ReadonlyMap<
     });
     button.addEventListener('drop', event => {
       clear();
-      if (!source || source.dataset.kind === 'folder') return;
+      if (!source) return;
+      if (source.dataset.kind === 'folder') {
+        rejectActiveBrowseDrop();
+        showDropRejectedToast(t('Drop a session or image onto this action'));
+        return;
+      }
       const ref = source.dataset.ref!;
       if (event.dataTransfer?.getData('text/lolly-' + source.dataset.kind) !== ref) return;
       event.preventDefault();
       event.stopPropagation();
+      acceptActiveBrowseDrop(button);
       onAction(action, ref);
     });
   }
@@ -295,18 +309,33 @@ export function wireProjectFolderTargets(
     selected: ReadonlyMap<string, string>;
     applySelectionMove(dest: string | null): Promise<void>;
   },
-  afterMove: (destination: string | null) => Promise<void>,
+  afterMove: (destination: string | null, movedItems: Array<{ kind: string; ref: string }>) => Promise<void>,
 ): void {
-  async function moveDragged(dt: DataTransfer, dest: string | null): Promise<boolean> {
+  const readMoveItems = (dt: DataTransfer): Array<{ kind: string; ref: string }> => {
     const folder = dt.getData('text/lolly-folder');
     const image = dt.getData('text/lolly-image');
     const ref = folder || image || dt.getData('text/lolly-session');
-    if (!ref) return false;
+    if (!ref) return [];
+    if (selected.size > 1 && selected.has(ref)) {
+      return [...selected].filter(([, k]) => k !== 'template').map(([r, k]) => ({ kind: k, ref: r }));
+    }
+    return [{ kind: folder ? 'folder' : image ? 'image' : 'session', ref }];
+  };
+  async function moveDragged(dt: DataTransfer, dest: string | null): Promise<Array<{ kind: string; ref: string }> | null> {
+    const folder = dt.getData('text/lolly-folder');
+    const image = dt.getData('text/lolly-image');
+    const ref = folder || image || dt.getData('text/lolly-session');
+    if (!ref) return null;
+    const moved = readMoveItems(dt);
     if (selected.size > 1 && selected.has(ref)) await applySelectionMove(dest);
-    else if (folder && folder === dest) return false;
+    else if (folder && folder === dest) {
+      rejectActiveBrowseDrop();
+      showDropRejectedToast(t('A folder cannot move into itself'));
+      return null;
+    }
     else if (folder) await store.moveFolder(folder, dest);
     else await store.moveItem(ref, dest, image ? 'image' : 'session');
-    return true;
+    return moved;
   }
   // A folder tile accepts a drop on its open button.
   const targets: HTMLElement[] = [
@@ -327,38 +356,56 @@ export function wireProjectFolderTargets(
   for (const crumb of root.querySelectorAll<HTMLElement>('.projects-crumbs [data-open-folder-nav], .projects-back')) {
     const dest = crumb.dataset.openFolderNav ?? parentId ?? '';
     const destId = dest === '' ? null : dest;
-    crumb.addEventListener('dragover', (e) => { if ((e as DragEvent).dataTransfer?.types.includes('Files')) return; e.preventDefault(); crumb.classList.add('is-drop'); armSpring(destId); });
-    crumb.addEventListener('dragleave', () => { crumb.classList.remove('is-drop'); disarmSpring(); });
+    const crumbLabel = crumb.textContent?.trim() || t('Projects');
+    crumb.addEventListener('dragover', (e) => {
+      if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      crumb.classList.add('is-drop');
+      setActiveBrowseDragVerb(t('Move to {folder}', { folder: crumbLabel }));
+      armSpring(destId);
+    });
+    crumb.addEventListener('dragleave', () => {
+      crumb.classList.remove('is-drop');
+      setActiveBrowseDragVerb(null);
+      disarmSpring();
+    });
     crumb.addEventListener('drop', async (e) => {
       if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
-      e.preventDefault(); crumb.classList.remove('is-drop'); disarmSpring();
+      e.preventDefault(); crumb.classList.remove('is-drop'); setActiveBrowseDragVerb(null); disarmSpring();
       const dt = (e as DragEvent).dataTransfer!;
-      if (!await moveDragged(dt, destId)) return;
-      await afterMove(null);
+      const moved = await moveDragged(dt, destId);
+      if (!moved) return;
+      acceptActiveBrowseDrop(crumb);
+      await afterMove(destId, moved);
     });
   }
   targets.forEach(target => {
     const folderRef = (target.dataset.dropFolder || target.dataset.openFolder)!;
-    const hit = target.closest('[data-drop-folder]') || target.closest('.folder-tile');
+    const hit = target.closest<HTMLElement>('[data-drop-folder]') || target.closest<HTMLElement>('.folder-tile');
     const springDest = (folderRef === uncategorised || folderRef === '__root__') ? null : folderRef;
+    const destLabel = hit?.querySelector('.tile-title')?.textContent?.trim() || hit?.textContent?.trim() || t('Projects');
     target.addEventListener('dragover', (e) => {
       if (e.dataTransfer?.types.includes('Files') || hit?.classList.contains('is-dragging')) return;
       e.preventDefault();
       (e as DragEvent).dataTransfer!.dropEffect = 'move';
+      setActiveBrowseDragVerb(t('Move to {folder}', { folder: destLabel }));
       if (target.closest('.folder-tile--folder') && !hit?.classList.contains('is-drop')) armSpring(springDest);
       hit?.classList.add('is-drop');
     });
     target.addEventListener('dragleave', e => {
       if (e.relatedTarget instanceof Node && target.contains(e.relatedTarget)) return;
       hit?.classList.remove('is-drop');
+      setActiveBrowseDragVerb(null);
       disarmSpring();
     });
     target.addEventListener('drop', async (e) => {
       if ((e as DragEvent).dataTransfer?.types.includes('Files')) return;
-      e.preventDefault(); hit?.classList.remove('is-drop'); disarmSpring();
+      e.preventDefault(); hit?.classList.remove('is-drop'); setActiveBrowseDragVerb(null); disarmSpring();
       const dt = (e as DragEvent).dataTransfer!;
-      if (!await moveDragged(dt, springDest)) return;
-      await afterMove(springDest);
+      const moved = await moveDragged(dt, springDest);
+      if (!moved) return;
+      acceptActiveBrowseDrop(hit);
+      await afterMove(springDest, moved);
       announce(t('Moved'));
     });
   });

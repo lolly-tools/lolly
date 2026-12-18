@@ -350,6 +350,12 @@ export interface DesignCanvasPorts {
    * reveal its sections instead of opening the one-slot panels; null restores the panels.
    */
   setInspector(inspector: { reveal(section: 'document' | 'artboard' | 'object' | 'text' | 'image' | 'tool' | 'scene' | 'web' | 'motion' | 'present' | 'guide'): void } | null): void;
+  /** Recipient field count and 1-click recipient preview opener when Design rules are mounted. */
+  recipientPreview?: {
+    count(): number;
+    open(): void;
+    subscribe(cb: () => void): () => void;
+  };
 }
 
 /** Chrome the tool view already owns and lends to the overlay's mark menu (theme, sounds, profile). */

@@ -42,10 +42,15 @@ MCP (Model Context Protocol) is the standard way AI clients connect to tools. Th
 belongs to your Lolly Work instance; Lolly's public [MCP server](https://lolly.tools/info/build/mcp.html)
 for rendering is a different service.
 
-Lolly Work has one more MCP endpoint: the [organisation MCP endpoint](automation-api.md#connect-an-agent-over-mcp) at
-`/api/v1/mcp`, for automation that holds a service token and works across the instance. A
-personal invitation key works only on `/api/workspace/mcp`, for one document, one project or your
-account under your own access. A service token works only on `/api/v1/mcp`.
+Lolly Work offers three clear agent connection paths across two MCP endpoints, and the **Agents** console guide shows all three side by side so you pick the right credential first:
+
+| Path | Best for | Endpoint | Credential |
+|---|---|---|---|
+| **1. Document or project invitation** | An assistant co-editing one Design document or organising one shared project alongside your team | `/api/workspace/mcp` | Personal invitation connection key (1 hour to 7 days) |
+| **2. Account invitation** | Your personal assistant reading your projects, searching assets, rendering or replying in threads under your own permissions | `/api/workspace/mcp` | Account agent connection key from **Ask Lolly** or **Settings** (`My Agents`) |
+| **3. Organisation service token** | Headless CI, scheduled pipelines or shared team automation that runs independently of any one person's session | `/api/v1/mcp` | Scoped service token (`lwt_…`, see [organisation MCP endpoint](automation-api.md#connect-an-agent-over-mcp)) |
+
+A personal or account invitation key works only on `/api/workspace/mcp`, and a service token works only on `/api/v1/mcp`. Sending a credential to the other endpoint returns a clear hint pointing to the matching URL.
 
 ::: warning The connection key is shown once
 Closing the dialog clears the key from the page, and Lolly Work cannot show the key again.

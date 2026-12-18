@@ -174,6 +174,28 @@ test('renders every documented control, in order, with the export/live contracts
   f.bar.destroy();
 });
 
+test('Preview as recipient mounts beside Share, hidden at 0 fields and revealed once >= 1 layer is exposed', () => {
+  let count = 0;
+  let previews = 0;
+  let notify: (() => void) | undefined;
+  const f = fixture({
+    recipientPreview: {
+      count: () => count,
+      open: () => { previews++; },
+      subscribe: (cb) => { notify = cb; return () => { notify = undefined; }; },
+    },
+  });
+  const btn = f.at('preview-recipient');
+  assert.equal(btn.hidden, true, 'hidden when 0 fields are exposed');
+  assert.equal(btn.nextElementSibling, f.at('share'), 'positioned right beside Share');
+  count = 2;
+  notify?.();
+  assert.equal(btn.hidden, false, 'shown as soon as recipient fields exist');
+  click(btn);
+  assert.equal(previews, 1);
+  f.bar.destroy();
+});
+
 test('every control is keyboard reachable and names itself', () => {
   const f = fixture();
   for (const el of Array.from(f.bar.el.querySelectorAll<HTMLElement>('[data-topbar]'))) {

@@ -73,21 +73,25 @@ interface OutputDestination {
 export async function saveProjectOutputs(
   host: ProjectAssetHost, job: JobHandle, selection: [string, string][],
   action: 'duplicate' | 'render', destination: OutputDestination,
-): Promise<void> {
+): Promise<{ slots: string[]; assets: string[] }> {
   const { dest, store, duplicateSession, owner, onBatchRendered } = destination;
   const items = selection.filter(([, kind]) => kind === 'session' || kind === 'image');
   const made = new Set<string>();
+  const createdSlots: string[] = [];
+  const createdAssets: string[] = [];
   async function fileAsset(id: string): Promise<void> {
+    createdAssets.push(id);
     if (dest) await store.addItem(dest, { type: 'image', ref: id });
   }
   for (const [index, [ref, kind]] of items.entries()) {
-    if (job.cancelled) return;
+    if (job.cancelled) return { slots: createdSlots, assets: createdAssets };
     job.progress(index, items.length);
     if (kind === 'image') {
       await fileAsset(await copyProjectAsset(host, await host.assets.get(ref), action));
     } else if (action === 'duplicate') {
       const slot = await duplicateSession(ref, made);
       if (!slot) throw new Error(t('Could not save the file. Please try again.'));
+      createdSlots.push(slot);
       if (owner(ref) !== dest) await store.moveItem(slot, dest, 'session');
     } else {
       await renderSessionToFile(host, ref, {
@@ -101,4 +105,5 @@ export async function saveProjectOutputs(
       });
     }
   }
+  return { slots: createdSlots, assets: createdAssets };
 }

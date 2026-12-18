@@ -58,16 +58,16 @@ the link, or has had too many wrong passwords.
 
 A browser that opens a `guest-edit` link gets a landing page, not JSON. It says who invited
 them, to which tool and when the link ends (in UTC, since the page runs no script). It asks
-for their name, and for the password when the link has one. Opening the page admits nobody, so
+for their name, and for the password when the link has one. When you mint a guest or partner field-edit link, the console and Share dialog show a preview of that guest landing card together with a **Copy invite message** button so the recipient receives context, expiry and instructions alongside the URL. Opening the page admits nobody, so
 a chat preview or a mail scanner that fetches the link is not counted as a guest.
 
 **Join as a guest** posts the form to the link's own address. The server checks the password,
 sets the `lw_guest` cookie, records one `guest.admit` audit entry and answers `303` into the
 app at the link's tool, with the inputs the link was made with (`/#/tool/<toolId>?…`, under
-`instance.appUrl` on a split deployment). The app lets a guest past its sign-in screen. A
+`instance.appUrl` on a split deployment). The app lets a guest past its sign-in screen. When a partner or guest submits field changes for review, Lolly Work returns and displays a durable submission receipt recording the response id, submitted field summary and timestamp so the guest has a clear record that their review submission arrived. A
 wrong password shows the landing again with the reason and keeps the typed name. When guest
 links are switched off (`policy.guestLinks.enabled: false`), or the link's maker
-can no longer share the link, the page says that and admits nobody.
+can no longer share the link, the page states that refusal and admits nobody.
 
 An API client that sends no `Accept: text/html` gets the older answer: `GET /l/:id` with an
 optional `&name=` sets the cookie and returns `{ kind, toolId, sessionRef, guest }` as JSON.

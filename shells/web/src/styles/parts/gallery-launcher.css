@@ -266,6 +266,30 @@
 .launcher-drag-ghost.is-leaving { outline: 2px solid var(--ui-color-action-primary); outline-offset: -2px; }
 .launcher-drag-ghost.is-leaving > span:last-child { white-space: normal; overflow-wrap: anywhere; }
 
+/* Static non-animated status pill shown during drag under Reduce motion. */
+.drag-verb-pill {
+  position: fixed;
+  inset-block-end: calc(var(--chrome-h, 52px) + var(--sp-5));
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - var(--sp-8));
+  z-index: var(--z-top);
+  pointer-events: none;
+  padding: var(--sp-3) var(--sp-6);
+  border-radius: var(--radius-pill);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-align: center;
+}
+.drag-verb-pill[hidden] { display: none; }
+.drag-verb-pill.is-armed {
+  background: color-mix(in oklab, var(--ui-color-action-primary) 14%, var(--ui-color-surface-raised));
+}
+
 /* ─── Spring-Loaded Folder Popover ─── */
 
 .launcher-folder-backdrop {

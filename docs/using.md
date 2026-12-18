@@ -24,7 +24,9 @@ Four tabs run along the top of the home screen: **Tools**, **Utilities**, **Asse
 
 The bar at the foot holds **Open**, **Settings**, a search field, a **Verify** shortcut to Lolly Verify and **Docs**, which opens these guides. The bar shows on Tools, Utilities, Assets, Projects, Settings and the in-app guides, and hides once a tool is open. [Lolly Search](/info/search.html) finds your tools, saved work, assets and settings from that field. [Ask Lolly](/info/ask.html) answers a typed question with the matching section of these guides.
 
-Click a card to start new work in that tool. Saved work reopens from **Projects**. On a first visit, a greeting at the top of the gallery, titled **Make it yours**, offers a row of colours to start your own design system from, and **Start making** under Lolly Demo.
+Click a card to start new work in that tool. Saved work reopens from **Projects**. On a first visit, a greeting at the top of the gallery, titled **Make it yours**, pairs a row of colour swatches with a live mini poster specimen that recolours as you pick a swatch, alongside **Edit this design** and **Bring a file**.
+
+**Lolly Design** starts with a sample canvas where you double-click any text with a mouse or trackpad, or double-tap any text on a phone or tablet, to edit the copy in place.
 
 ![A gallery card with example navigation and a New action](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
 
@@ -80,9 +82,9 @@ The **Filter** tool's effects (Halftone, Scanline, Posterize, Voronoi, Duotone, 
 <!--i:eti-folder-plus-->
 ## Saving & continuing
 
-To keep your work, press **Save**, the tick beside **Export** on the render pill. New work goes to **My library**, work you saved before is updated where it is and nothing downloads. The export panel has the same **Save** button.
+To keep your work, press **Save**, the tick beside **Export** on the render pill. New work goes to **My library**, work you saved before is updated in place and nothing downloads. Inside the export panel, **Keep editable** does the same quick save alongside **Copy** and **Share**.
 
-To choose where it goes, press **Save as**, beside **Download** in the export panel. Under **Save to a project**, leave **My library** selected or choose a project (**＋ New project…** makes one), then press **Save**. **Save as a template** keeps the design as a [template](/info/templates.html), a starting point for new documents. In Lolly Design, **Save as** is in the Lolly menu. On a phone, press **•••**, then **File menu**, then **Save as**.
+To choose a folder, open **More ways to save and reuse** in the export panel and press **Save to Projects folder…**. Under **Save to a project**, leave **My library** selected or choose a project (**＋ New project…** makes one), then press **Save**. **Save as a template** keeps the design as a [template](/info/templates.html), a starting point for new documents. In Lolly Design, **Save as** is in the Lolly menu. On a phone, press **•••**, then **File menu**, then **Save as**.
 
 ![The two-half render pill: Export, with an up arrow that opens the export panel, and Save, with a tick that saves in place](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=%23tool-inputs%7Bdisplay%3Anone%7D&cropSelector=.render-pill&walker=1&format=svg&dark=1&filename=use-render-pill)
 
@@ -128,7 +130,7 @@ Share a design as a link or as a file. **Share** in the export controls opens a 
 
 ### The link
 
-The link sits at the top of the dialog, with **Copy** and a **QR** button that opens the QR Code tool on the link. Below the link, **Link options** holds:
+The link sits at the top of the dialog, with **Copy** and a **QR** button that opens the QR Code tool on the link. Just below the link row, a live recipient preview states what screen opens first for the recipient and whether edits stay with their copy or return to your shared document, followed by quick-jump pills (**Send a copy**, **Request field edits**, **Work live together** and **Invite an agent** when available) that jump straight to the matching Share section. Below that, **Link options** holds:
 
 - **Open in the installed app** switches the link to a `lolly://` address for Shortcuts, launchers and automation, with every parameter unchanged.
 - **Shortest link** packs a long design into a compact token and shows the saving in characters. The readable form stays available.

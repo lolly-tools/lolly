@@ -32,6 +32,10 @@ export interface SearchHit {
   href: string;
   /** lib/search scoreHaystack value - orders rows within the group. */
   score: number;
+  /** Ancestor folder keys (for folder-scoped Spotlight filtering inside `#/p/<id>`). */
+  folderIds?: readonly string[];
+  /** Folder path badge rendered prominently in cross-folder results (even on mobile). */
+  folderBadge?: string;
 }
 
 export interface SearchProvider {

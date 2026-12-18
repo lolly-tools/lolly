@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import { embeddablePictureSrc, rowPicture } from '../lib/session-picture.ts';
+import { rowPicture } from '../lib/session-picture.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { updateRouteParams } from '../lib/url-state.ts';
 import { createProjectScenePreviews, projectRecentExports, recentExportsRailHtml } from './projects-scene-previews.ts';
@@ -47,7 +47,6 @@ import { openSavedSessionsDialog } from '../components/recents-dialog.ts';
 import { showUndoToast, flushUndoToasts } from '../lib/undo-toast.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
-import { svgDataUrl } from '../lib/format.ts';
 import {
   actionTile, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
   isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes,
@@ -96,6 +95,8 @@ import { getSessionSource } from '../lib/session-source.ts';
 import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
 import type { ProjectAssetHost } from './projects-drop-assets.ts';
 import { projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
+import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveVisualMemberPreview } from './projects-folder-previews.ts';
+import { showDuplicatedSessionToast, showProjectMoveToast, showProjectOutputsToast, snapshotMoveOrigins } from './projects-move-toast.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
 import type { HostV1, Profile, AssetRef } from '@lolly-tools/core/host-v1';
@@ -418,12 +419,7 @@ export async function mountProjects(
 
   // Resolve an item ref → a mosaic preview cell ({thumb}|{url}|{batch}) for folder tiles.
   // Sessions resolve via the state index; images via the resolved AssetRef map.
-  function previewForRef(ref: string): MemberPreview | null {
-    const e = entryMap.get(ref);
-    if (e) return isBatchSlot(e.slot) ? { batch: true } : { thumb: e.thumb || null, preview: e.preview ?? null, slot: e.slot };
-    const img = imageRefs.get(ref);
-    return img?.url ? { url: img.url } : null;
-  }
+  const previewForRef = (ref: string): MemberPreview | null => resolveVisualMemberPreview(ref, entryMap, imageRefs);
   function sessionsInFolder(f: Folder | null | undefined): Entry[] {
     return (f?.items ?? []).filter(i => i.type === 'session').map(i => entryMap.get(i.ref)).filter(Boolean) as Entry[];
   }
@@ -638,7 +634,7 @@ export async function mountProjects(
   // middle/Cmd-click opens a new tab, the plain click is intercepted in wire().
   function folderTileOpts(f: Folder): FolderTileOpts {
     return {
-      memberPreviews: f.items.map(i => previewForRef(i.ref)).filter(Boolean) as MemberPreview[],
+      memberPreviews: collectFolderMosaicPreviews(f, folders, previewForRef),
       count: tileItemCount(f),
       selectable: true, selected: isSelected(f.id), starred: favourites.has(f.id),
       href: `#/p/${f.id}`,
@@ -1313,13 +1309,20 @@ export async function mountProjects(
     const items = [...selected];
     startRenderJob(action === 'duplicate' ? t('Duplicate') : t('Render'), async job => {
       const { saveProjectOutputs } = await import('./projects-drop-assets.ts');
+      let created: { slots: string[]; assets: string[] } | null = null;
       try {
-        await saveProjectOutputs(host as ProjectAssetHost, job, items, action, {
+        created = await saveProjectOutputs(host as ProjectAssetHost, job, items, action, {
           dest, store, duplicateSession: duplicateSessionCore, owner: ref => ownerByRef.get(ref)?.id ?? null,
           onBatchRendered: opts.onBatchRendered,
         });
       } finally {
-        if (mounted) { await reload(); if (mounted) render(); }
+        if (mounted) {
+          await reload();
+          if (mounted) {
+            render();
+            if (created) showProjectOutputsToast({ action, createdSlots: created.slots, createdAssets: created.assets, folderId: dest, entryMap, imageRefs, resumeHref, assetHref: localProjectAssetHref });
+          }
+        }
       }
     });
   }
@@ -1331,11 +1334,14 @@ export async function mountProjects(
       else if (action === 'batch') editAsSheet();
       else void newFolderFromSelection().catch(error => announce(String(error), { assertive: true }));
     });
-    wireProjectFolderTargets(root, folders.find(f => f.id === folderId)?.parentId ?? null, UNCAT, { store, selected, applySelectionMove }, async dest => {
+    const originsOf = (items: Array<{ kind: string; ref: string }>) => snapshotMoveOrigins(items, folders, ownerByRef);
+    wireProjectFolderTargets(root, folders.find(f => f.id === folderId)?.parentId ?? null, UNCAT, { store, selected, applySelectionMove }, async (dest, moved) => {
+      const origins = originsOf(moved);
       await reload();
       if (!mounted) return;
       render();
       if (dest) settleFolder(viewEl, dest);
+      showProjectMoveToast({ origins, dest, currentFolderId: currentFolderTarget(), folders, store, onReload: async () => { if (mounted) { await reload(); render(); } } });
     });
   }
 
@@ -1478,7 +1484,11 @@ export async function mountProjects(
       const blocked = new Set([ref, ...descendantFolderIds(folders, ref)]);
       openMovePicker({
         title: t('Move folder to…'), blocked, items: [{ kind: 'folder', ref }],
-        onPick: async (dest) => { await store.moveFolder(ref, dest); await reload(); render(); announce(t('Folder moved')); },
+        onPick: async (dest) => {
+          const origins = snapshotMoveOrigins([{ kind: 'folder', ref }], folders, ownerByRef);
+          await store.moveFolder(ref, dest); await reload(); render(); announce(t('Folder moved'));
+          showProjectMoveToast({ origins, dest, currentFolderId: currentFolderTarget(), folders, store, onReload: async () => { if (mounted) { await reload(); render(); } } });
+        },
       });
     }
     else if (act === 'open') resumeSession(ref);
@@ -1490,7 +1500,11 @@ export async function mountProjects(
       const kind = act === 'move' ? 'session' : 'image';
       openMovePicker({
         title: t('Move to…'), items: [{ kind, ref }],
-        onPick: async (dest) => { await store.moveItem(ref, dest, kind); await reload(); render(); announce(kind === 'session' ? t('Session moved') : t('Image moved')); },
+        onPick: async (dest) => {
+          const origins = snapshotMoveOrigins([{ kind, ref }], folders, ownerByRef);
+          await store.moveItem(ref, dest, kind); await reload(); render(); announce(kind === 'session' ? t('Session moved') : t('Image moved'));
+          showProjectMoveToast({ origins, dest, currentFolderId: currentFolderTarget(), folders, store, onReload: async () => { if (mounted) { await reload(); render(); } } });
+        },
       });
     }
     else if (act.startsWith('course-')) await exportCourse(act.slice(7), ref);
@@ -1995,9 +2009,11 @@ export async function mountProjects(
   // creation, not its bytes) - the same reference semantics Move keeps. The copy reuses the
   // source's thumbnail so it reads right before it's ever opened.
   async function duplicateSession(slot: string): Promise<void> {
-    if (!(await duplicateSessionCore(slot)) || !mounted) return;
+    const made = await duplicateSessionCore(slot);
+    if (!made || !mounted) return;
     await reload(); render();
     announce(t('Session duplicated'));
+    showDuplicatedSessionToast(entryMap.get(made), resumeHref);
   }
 
   // Bulk Duplicate (the selection bar): copy every selected SESSION beside its original in one
@@ -2188,33 +2204,7 @@ export async function mountProjects(
    *  mosaic of member previews inside the body, tint + overhanging emoji.
    *  Member thumbs embed only as data: URLs (an SVG loaded via <img> cannot
    *  fetch blob:/http resources) - anything else renders as a tinted cell. */
-  function folderCoverDataUrl(folder: Folder): string {
-    const tint = folder.color || '#8d8d8d';
-    const escXml = (s: string): string => s.replace(/[&<>"]/g, c => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]!));
-    // Up to four member previews, resolved the same way the grid tile's mosaic is.
-    const thumbs = folder.items.slice(0, 4).map(i => {
-      const p = previewForRef(i.ref);
-      return embeddablePictureSrc(p);
-    });
-    // Body x14..166, y30..112; cells inset 8 with a 4px gutter.
-    const CELL_W = 66, CELL_H = 31;
-    const cellPos: Array<[number, number]> = [[22, 38], [92, 38], [22, 73], [92, 73]];
-    const cells = cellPos.map(([x, y], i) => {
-      const src = thumbs[i];
-      const frame = `<rect x="${x}" y="${y}" width="${CELL_W}" height="${CELL_H}" rx="5" fill="#ffffff" fill-opacity="${src ? '0.9' : '0.35'}"/>`;
-      if (!src) return frame;
-      return `${frame}<clipPath id="fc${i}"><rect x="${x}" y="${y}" width="${CELL_W}" height="${CELL_H}" rx="5"/></clipPath>`
-        + `<image href="${escXml(src)}" x="${x}" y="${y}" width="${CELL_W}" height="${CELL_H}" preserveAspectRatio="xMidYMid slice" clip-path="url(#fc${i})"/>`;
-    }).join('');
-    const emoji = folder.emoji ? `<text x="152" y="118" font-size="32" text-anchor="middle">${escXml(folder.emoji)}</text>` : '';
-    return svgDataUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 130">
-      <path d="M14 30 v-10 a8 8 0 0 1 8 -8 h44 a10 10 0 0 1 10 10 v8 z" fill="${escXml(tint)}" fill-opacity="0.72"/>
-      <path d="M14 30 H154 A12 12 0 0 1 166 42 V100 A12 12 0 0 1 154 112 H26 A12 12 0 0 1 14 100 Z" fill="${escXml(tint)}" fill-opacity="0.3"/>
-      <path d="M14 30 H154 A12 12 0 0 1 166 42 V100 A12 12 0 0 1 154 112 H26 A12 12 0 0 1 14 100 Z" fill="none" stroke="${escXml(tint)}" stroke-opacity="0.55"/>
-      ${cells}
-      ${emoji}
-    </svg>`);
-  }
+  const folderCoverDataUrl = (folder: Folder): string => buildFolderCoverDataUrl(folder, folders, previewForRef);
 
   function favEntries(): FeaturedEntry[] {
     const out: FeaturedEntry[] = [];
@@ -2493,10 +2483,12 @@ export async function mountProjects(
       title: selected.size === 1 ? t('Move 1 item to…') : t('Move {n} items to…', { n: selected.size }), blocked, items: [...selected].flatMap(([ref, kind]) => kind === 'template' ? [] : [{ ref, kind }]),
       onPick: async (dest) => {
         const n = selected.size;
+        const origins = snapshotMoveOrigins([...selected].filter(([, k]) => k !== 'template').map(([r, k]) => ({ kind: k, ref: r })), folders, ownerByRef);
         await applySelectionMove(dest);
         if (!mounted) return;
         await reload(); render();
         announce(tn('1 item moved', '{n} items moved', { n }));
+        showProjectMoveToast({ origins, dest, currentFolderId: currentFolderTarget(), folders, store, onReload: async () => { if (mounted) { await reload(); render(); } } });
       },
     });
   }

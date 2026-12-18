@@ -2713,3 +2713,36 @@ test('Save to Assets renders Darkroom and QR Code outputs into Assets and mounts
     registerBlobAssetSaver(null);
   }
 });
+
+test('Quick Export leads with Download {FORMAT}, everyday Copy / Keep editable row, More ways disclosure, and retains filename after download', async () => {
+  const h = mount({
+    seqMs: null,
+    formats: ['png', 'svg'],
+    toolId: 'qr-code',
+    inputs: [{ id: 'url', label: 'URL', type: 'url', default: 'https://lolly.tools' }],
+    exportDefaults: { filename: 'harbour-qr' },
+  });
+  const dock = h.panel.querySelector<HTMLElement>('.export-actions-dock')!;
+  const downloadBtn = dock.querySelector<HTMLButtonElement>('[data-action="download"]')!;
+  assert.equal(downloadBtn.querySelector('[data-download-label]')?.textContent, 'Download PNG');
+
+  const saveBtn = dock.querySelector<HTMLButtonElement>('[data-action="save"]')!;
+  assert.equal(saveBtn.querySelector('[data-save-label]')?.textContent, 'Keep editable');
+  assert.equal(saveBtn.getAttribute('title'), 'Save editable copy to Projects');
+
+  const more = dock.querySelector<HTMLDetailsElement>('details.export-more-actions[data-export-more]')!;
+  assert.ok(more, 'groups secondary library and batch actions inside More ways disclosure');
+  assert.equal(more.open, false);
+  assert.equal(more.querySelector('summary')?.textContent, 'More ways to save and reuse');
+  assert.ok(more.querySelector('[data-action="save-asset"]'));
+  assert.ok(more.querySelector('[data-action="open-in-batch"]'));
+
+  h.download();
+  await new Promise((r) => setTimeout(r, 40));
+  const actualName = h.saved()[0]?.name ?? '';
+  assert.ok(actualName.startsWith('harbour-qr.'), 'downloads with the configured base filename');
+  const delivery = dock.querySelector<HTMLElement>('[data-export-delivery]')!;
+  assert.equal(delivery.hidden, false);
+  assert.ok((delivery.textContent ?? '').includes(actualName), 'keeps the exported filename visible after download');
+  h.dispose();
+});

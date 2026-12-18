@@ -182,6 +182,8 @@ export interface ActionsCtx {
   downloadBtn: string;
   desktopExport: DesktopExportBridge | undefined;
   saveAsBtn: string;
+  saveAssetBtn?: string;
+  courseBtn?: string;
   blockedNote: string;
   isDesignTool: boolean;
   notesHandoutRow: string;

@@ -23,7 +23,17 @@ import { registerRulesEditor } from '../lib/rules-launch.ts';
 import { mountRulesWorkspace } from './design-rules-workspace.ts';
 import { isRequiredLineBox } from './design-required-line.ts';
 
-export interface DesignRulesHandle { open(): void; expose(property?: 'text' | 'image' | 'fg' | 'fill'): void; rememberSource(file: File): Promise<void>; key(event: KeyboardEvent): boolean; destroy(): void }
+export interface DesignRulesHandle {
+  open(): void;
+  expose(property?: 'text' | 'image' | 'fg' | 'fill'): void;
+  toggleRecipientField(layerId: string, property: 'text' | 'image'): boolean;
+  previewRecipient(): void;
+  exposedCount(): number;
+  subscribe(cb: () => void): () => void;
+  rememberSource(file: File): Promise<void>;
+  key(event: KeyboardEvent): boolean;
+  destroy(): void;
+}
 export interface DesignRulesOptions {
   ports: DesignCanvasPorts; runtime: Runtime; host: HostV1;
   view: HTMLElement; stage: HTMLElement; canvas: HTMLElement;
@@ -37,6 +47,13 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
   let mode: 'design' | 'rules' | 'preview' = 'design';
   let draft: DesignToolDraftV1 | undefined;
   let busy = false;
+  let directPreviewOrigin: {
+    selection: string[];
+    restoreView: (() => void) | undefined;
+    focus: HTMLElement | null;
+  } | null = null;
+  const listeners = new Set<() => void>();
+  const notifyListeners = (): void => { for (const cb of listeners) cb(); };
   const parkedChrome = new Map<HTMLElement, { display: string; inert: boolean }>();
   const parkChrome = (park: boolean): void => {
     if (park) for (const element of [
@@ -98,6 +115,7 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
     if (!draft) return;
     setDesignToolDraft(opts.runtime, draft);
     opts.dirty();
+    notifyListeners();
   };
   const change = (fn: () => void): void => {
     if (!draft) return;
@@ -187,10 +205,13 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
   };
   const setMode = (next: 'design' | 'rules' | 'preview'): void => {
     if (next === 'preview') { void showPreview(); return; }
+    if (next === 'rules') directPreviewOrigin = null;
+    const returningOrigin = next === 'design' ? directPreviewOrigin : null;
+    if (next === 'design') directPreviewOrigin = null;
     parkChrome(next !== 'design');
     if (mode === 'design' && next === 'rules' && draft) { syncVariantsFromCanvas(draft); save(); }
     reader.cancel(); mode = next; preview.hidden = true;
-    panel.hidden = next !== 'rules'; toolbar.hidden = false; toolbar.classList.toggle('is-design-mode', next === 'design');
+    panel.hidden = next !== 'rules'; toolbar.hidden = Boolean(returningOrigin); toolbar.classList.toggle('is-design-mode', next === 'design');
     opts.view.classList.toggle('is-design-rules', next === 'rules');
     document.body.classList.toggle('design-rules-active', next === 'rules');
     opts.view.classList.remove('is-design-rules-preview');
@@ -198,6 +219,11 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
     if (next === 'rules') paintList();
     updateSelection();
     updateModes();
+    if (returningOrigin) {
+      if (returningOrigin.selection.length) opts.ports.selection.set(returningOrigin.selection);
+      returningOrigin.restoreView?.();
+      if (returningOrigin.focus?.isConnected) returningOrigin.focus.focus({ preventScroll: true });
+    }
   };
   const open = (name?:string): void => {
     const saved = getDesignToolDraft(opts.runtime);
@@ -359,9 +385,64 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
     }); paintList();
   });
   const offSelection = opts.ports.selection.onChange(updateSelection);
+  const offRuntime = opts.runtime.subscribe(() => { notifyListeners(); });
+  const ensureDraft = (): DesignToolDraftV1 => {
+    const saved = getDesignToolDraft(opts.runtime);
+    draft = saved ? structuredClone(saved) : (draft ?? newDesignToolDraft(variants(), getDesignToolSource(opts.runtime)?.name.replace(/\.[^.]+$/, '') || 'Untitled tool'));
+    syncVariantsFromCanvas(draft);
+    return draft;
+  };
   const handle: DesignRulesHandle = {
     open,
     expose(property) { open(); editable(property); },
+    toggleRecipientField(layerId, property) {
+      const current = ensureDraft();
+      const existingIdx = current.inputs.findIndex((f) =>
+        f.targets.some((tg) => tg.layerId === layerId && (tg.property === 'text' || tg.property === 'image')),
+      );
+      if (existingIdx >= 0) {
+        change(() => {
+          const field = current.inputs[existingIdx]!;
+          field.targets = field.targets.filter((tg) => tg.layerId !== layerId);
+          if (!field.targets.length) {
+            const inputId = field.input.id;
+            current.inputs.splice(existingIdx, 1);
+            current.choices = current.choices.filter((c) => c.inputId !== inputId);
+            current.recipes = current.recipes.filter((r) => !r.parts.some((p) => 'inputId' in p && p.inputId === inputId));
+          }
+        });
+        if (mode === 'rules') paintList();
+        announce(t('Removed from recipient fields'));
+        return false;
+      }
+      change(() => {
+        makeDesignInput(current, layerId, property);
+      });
+      if (mode === 'rules') paintList();
+      announce(t('Editable for recipient'));
+      return true;
+    },
+    previewRecipient() {
+      const current = ensureDraft();
+      if (!current.inputs.length) return;
+      save();
+      if (mode === 'design') {
+        directPreviewOrigin = {
+          selection: [...opts.ports.selection.get()],
+          restoreView: opts.workspace?.preserve(),
+          focus: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+        };
+      }
+      toolbar.hidden = false;
+      void showPreview();
+    },
+    exposedCount() {
+      return (getDesignToolDraft(opts.runtime) ?? draft)?.inputs.length ?? 0;
+    },
+    subscribe(cb) {
+      listeners.add(cb);
+      return () => { listeners.delete(cb); };
+    },
     async rememberSource(file) {
       await rememberDesignToolSource(opts.runtime, file);
       draft = newDesignToolDraft(variants(), file.name.replace(/\.[^.]+$/, '') || 'Untitled tool');
@@ -377,7 +458,7 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
       else if (mode === 'rules' && command && event.key.toLowerCase() === 'f') selection.find();
       else if (mode === 'rules' && event.shiftKey && event.key.toLowerCase() === 'h') selection.toggle();
       else if (mode === 'rules' && event.key === '?') selection.help();
-      else if (event.key === 'Escape') { const samples = preview.querySelector<HTMLDetailsElement>('.dr-samples[open]'); if (samples) samples.open = false; else if (mode === 'preview') setMode('rules'); else opts.ports.selection.set([]); }
+      else if (event.key === 'Escape') { const samples = preview.querySelector<HTMLDetailsElement>('.dr-samples[open]'); if (samples) samples.open = false; else if (mode === 'preview') setMode(directPreviewOrigin ? 'design' : 'rules'); else opts.ports.selection.set([]); }
       else if (command && event.key.toLowerCase() === 'z' && mode === 'preview') reader.undo(event.shiftKey);
       else if (command && event.key.toLowerCase() === 'z') {
         const source = event.shiftKey ? redo : undo; const target = event.shiftKey ? undo : redo;
@@ -388,7 +469,7 @@ export function mountDesignRules(opts: DesignRulesOptions): DesignRulesHandle {
       else return true;
       event.preventDefault(); event.stopPropagation(); return true;
     },
-    destroy() { unregisterEditor(); document.removeEventListener('keydown',handle.key); parkChrome(false); workspace.destroy(); reader.destroy(); sharing.destroy(); offSelection(); disposeReorder(); selection.destroy(); toolbar.remove(); panel.remove(); preview.remove(); opts.view.classList.remove('is-design-rules', 'is-design-rules-preview'); document.body.classList.remove('design-rules-active'); },
+    destroy() { unregisterEditor(); document.removeEventListener('keydown',handle.key); parkChrome(false); workspace.destroy(); reader.destroy(); sharing.destroy(); offSelection(); offRuntime(); listeners.clear(); disposeReorder(); selection.destroy(); toolbar.remove(); panel.remove(); preview.remove(); opts.view.classList.remove('is-design-rules', 'is-design-rules-preview'); document.body.classList.remove('design-rules-active'); },
   };
   document.addEventListener('keydown',handle.key);
   return handle;

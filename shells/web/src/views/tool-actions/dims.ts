@@ -258,7 +258,10 @@ export function wireUnitSelect(ta: ActionsCtx): void {
     }
   );
 
-  el.querySelector<HTMLButtonElement>('[data-action="copy"]')?.addEventListener('click', () => {
+  const copyBtnEl = el.querySelector<HTMLButtonElement>('[data-action="copy"]');
+  copyBtnEl?.addEventListener('click', () => {
+    const labelEl = copyBtnEl.querySelector<HTMLElement>('span') ?? copyBtnEl;
+    const idleLabel = labelEl.textContent || t('Copy');
     // performCopy drives the camera-shutter itself (fullscreen on mobile), per
     // path: the image path GATES the off-screen resize ("shake") behind the closed
     // shutter - like exports do - while keeping the clipboard write in the user
@@ -266,17 +269,34 @@ export function wireUnitSelect(ta: ActionsCtx): void {
     // text/html paths play it as parallel feedback (they have no such resize).
     ta.copying.performCopy()
       .then((res) => {
-        if (res?.method !== 'download') bumpMetric('imagesCopied');
+        if (res?.method !== 'download') {
+          bumpMetric('imagesCopied');
+          labelEl.textContent = t('Copied');
+          copyBtnEl.classList.add('copy-armed');
+          setTimeout(() => {
+            labelEl.textContent = idleLabel;
+            copyBtnEl.classList.remove('copy-armed');
+          }, 1600);
+        }
         // Honest feedback: on browsers without image-clipboard support the bridge
         // downloads the file instead, so don't claim it was copied.
         announce(
           res?.method === 'download'
-            ? 'Clipboard image not supported here - file ready to download'
-            : 'Copied to clipboard'
+            ? t('Clipboard image not supported here - file ready to download')
+            : t('Copied to clipboard')
         );
         ta.saving.exportCompleted();
       })
-      .catch((err) => console.error('Copy failed:', err));
+      .catch((err) => {
+        console.error('Copy failed:', err);
+        copyBtnEl.classList.remove('copy-armed');
+        labelEl.textContent = idleLabel;
+        const msg = t('Could not copy to clipboard');
+        announce(msg, { assertive: true });
+        void import('../../lib/undo-toast.ts').then(({ showUndoToast }) =>
+          showUndoToast({ message: msg, actionLabel: t('Dismiss'), undo: () => {}, duration: 4000 })
+        );
+      });
   });
 }
 

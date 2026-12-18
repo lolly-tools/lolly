@@ -23,9 +23,9 @@ Have the web address the code should open, starting with `https://`.
 <!--i:eti-download-->
 ## Download the file
 
-1. Press **Export** on the **Export | Save as** pill, at the foot of the controls on a computer or floating at the bottom of the screen on a phone.
+1. Press **Export** on the **Export | Save** pill, at the foot of the controls on a computer or floating at the bottom of the screen on a phone.
 2. Open the format menu beside the file name (it starts on **SVG**) and choose **PNG** for a screen or a message. For print, see the note below.
-3. Press **Download**. The file goes to your browser's downloads. If the file is not there, see [Find a file you downloaded](/info/find-your-work.html#find-a-file-you-downloaded).
+3. Press **Download PNG**. The file goes to your browser's downloads, and the delivery line below the button keeps the exported file name visible with **Retry download**. If the file is not in your downloads folder, see [Find a file you downloaded](/info/find-your-work.html#find-a-file-you-downloaded).
 
 ::: check Scan the code before you share the file
 Open the downloaded file on a screen and scan the code with a phone camera. If you made it on your phone, scan it from a second phone or a computer screen. The phone should offer your web address.
@@ -40,7 +40,7 @@ Choose **SVG** or **PDF** so the code stays sharp at any size. Test a print at t
 
 To change the code later, save your work as well:
 
-1. Press **Save as**, then **Save**. With the Export panel open, **Save as** is in the panel. With the panel closed, use the tick beside **Export**. The code goes to **My library**, and a **Saved** message offers **Open Projects**.
+1. Press **Keep editable** in the export panel (or open **More ways to save and reuse** and choose **Save to Projects folder…** to pick a folder). With the panel closed, press the **Save** tick beside **Export**. The code goes to **My library**, and a **Saved** message confirms the saved name.
 2. Next time, press **Home** and open the **Projects** view (the folder icon on a phone). Your code is there, named **QR Code**. Open it, change anything and export again.
 
 Saved work stays on this device, in the browser or app you used, unless you turn on [Sync](/info/sync.html). [Find and recover your work](/info/find-your-work.html) covers folders, earlier versions and moving your work to another device.

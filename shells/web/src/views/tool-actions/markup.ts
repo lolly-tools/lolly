@@ -971,8 +971,8 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
     formats.some((f) => /^(png|jpe?g|webp|gif|apng|avif|svg)$/i.test(f)),
   );
   const saveAssetBtn = canSaveAsset
-    ? `<button type="button" class="btn btn--ghost" data-action="save-asset">${escapeText(t('Save to Assets'))}</button>`
-    : '';
+    ? `<button type="button" class="btn btn--ghost" data-action="save-asset">${escapeText(t('Save output to Assets'))}</button>`
+    : ''; ta.saveAssetBtn = saveAssetBtn;
   const notesHandoutTip = helpTip(t('Makes a portrait PDF with each slide above its speaker notes. Long notes continue onto extra pages.'));
   const notesHandoutRow =
     isDesignTool && formats.includes('pdf')
@@ -991,9 +991,9 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
   const costRow = costPanelHtml(); ta.costRow = costRow;
   const secondaryRow = `<div class="export-action-buttons">${copyBtn}${saveBtn}${copyUrlBtn}</div>`; ta.secondaryRow = secondaryRow;
   const courseBtn = learningEnabled() && actions.includes('download') && affordance === 'download' && learningRenditions({ ...manifest, render: { ...manifest.render, formats: ta.formats } }).length
-    ? `<button type="button" class="btn" data-course-export>${t('Export course')}</button>` : '';
+    ? `<button type="button" class="btn btn--ghost" data-course-export>${t('Export course')}</button>` : ''; ta.courseBtn = courseBtn;
   const downloadRow = downloadBtn
-    ? `<div class="export-action-buttons">${saveAsBtn}${saveAssetBtn}${downloadBtn}${courseBtn}</div>`
+    ? `<div class="export-action-buttons">${downloadBtn}</div>`
     : blockedNote; ta.downloadRow = downloadRow;
 
   // Audio-capture tools (render.capture:'audio'): the recording is the deliverable,
@@ -1021,10 +1021,14 @@ export function paintBar(ta: ActionsCtx): void {
     isTauriMobileShell() && actions.includes('download') && ta.affordance !== 'blocked'
       ? `<div class="export-action-buttons" data-mobile-surfaces-actions><button type="button" class="btn btn--ghost" data-action="pin-widget">${icon('pin', { className: 'copy-icon' })}<span>${escapeText(t('Pin to widget'))}</span></button><button type="button" class="btn btn--ghost" data-action="add-sticker">${icon('smile', { className: 'copy-icon' })}<span>${escapeText(t('Add to stickers'))}</span></button></div>`
       : '';
-  const batchBridgeRow =
+  const batchBridgeBtn =
     canBatchTool(manifest, host.capabilities) && !isAudioCaptureTool && actions.includes('download') && ta.affordance !== 'blocked'
-      ? `<div class="export-action-buttons" data-batch-bridge-actions><button type="button" class="btn btn--ghost" data-action="open-in-batch">${icon('grid', { className: 'copy-icon' })}<span>${escapeText(t('Make many versions'))}</span></button></div>`
+      ? `<button type="button" class="btn btn--ghost" data-action="open-in-batch">${icon('grid', { className: 'copy-icon' })}<span>${escapeText(t('Make many versions'))}</span></button>`
       : '';
+  const moreItems = [ta.saveAsBtn ?? '', ta.saveAssetBtn ?? '', batchBridgeBtn, ta.courseBtn ?? ''].filter(Boolean).join('');
+  const moreDisclosure = moreItems
+    ? `<details class="export-more-actions" data-export-more><summary>${escapeText(t('More ways to save and reuse'))}</summary><div class="export-more-body">${moreItems}</div></details>`
+    : '';
   el.innerHTML = `
     ${actions.includes('download') ? `${recordingRow}<div class="export-file-group">${filenameRow}${dimsRow}${timingRow}${aspectWarnRow}${fidelityWarnRow}</div><div class="export-options-group">${notesHandoutRow}${cmykRow}${finishRow}${printRow}${pkgRow}${settingsRow}${videoQualityRow}<details class="section-card export-video-options" data-video-options open><summary hidden>${escapeText(t('Audio and colour settings'))}</summary>${audioRow}${loudnessRow}${hdrRow}</details></div>${protectionRow}<div class="export-ingredient-note" data-ingredient-note hidden></div>${protectionRow ? '' : ta.rights.rowHtml()}${preflightRow}${costRow}${sendRow}` : ''}
     <div class="export-actions-dock">
@@ -1033,7 +1037,7 @@ export function paintBar(ta: ActionsCtx): void {
       ${downloadRow}
       ${ta.affordance === 'request-approval' ? `<p class="export-approval-status" data-approval-status role="status" hidden></p>` : ''}
       ${secondaryRow}
-      ${batchBridgeRow}
+      ${moreDisclosure}
       ${mobileSurfacesRow}
       ${actions.includes('download') ? `<div class="export-song-note-slot" data-song-note role="status" hidden></div>` : ''}
       ${actions.includes('download') ? `<p class="export-degraded-note" data-export-degraded role="status" hidden></p>` : ''}

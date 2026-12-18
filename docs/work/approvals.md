@@ -138,9 +138,7 @@ so nothing stops someone copying what is on their screen.
 the export bar. The dialog shows the file, its format, size and digest, and sends it to Work.
 Nothing is downloaded, saved to the library or sent to an export home.
 
-**Review.** In the console, the request's card loads the file, checks the bytes against the digest
-and shows the artwork. **Approve** stays off until that has happened. A PDF opens in a new tab, and
-a large file waits until you choose to load the file.
+**Review.** Visual sign-off always sits ahead of the decision controls: in the console and the review sheet, the request's card loads the file, checks the bytes against the digest and shows the visual rendition, format, dimensions and revision details above **Approve** and **Reject**. **Approve** stays off until the reviewed bytes have loaded. A PDF opens in a new tab, and a large file waits until you choose to load the file. When a request arrives with no file attached (such as an older shell request or a metadata-only submission), the card clearly states that no file is attached and offers **Request preview** so the reviewer can ask the requester for a visual rendition instead of approving blind.
 
 **Get the file.** The requester sees the facts and the digest while the request is open, and gets
 the file once it is approved, from the request's card or with `lw approvals artifact <id> --out <file>`.

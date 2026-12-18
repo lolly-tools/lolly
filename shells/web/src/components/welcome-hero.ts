@@ -13,10 +13,10 @@
  *                  the title are how (Andy, 2026-11-27: the card was saying and
  *                  doing too much).
  *   One action     chosen by who is visiting: on a shipped design system (Lolly
- *                  Demo, lolly.tools) "Start making" opens Design on the lorikeet
- *                  poster (its brand-starter template), under a row of colours; on a
- *                  blank install the row of colours is the whole action, because
- *                  there the brand is the point.
+ *                  Demo, lolly.tools) "Edit this design" opens Design on the lorikeet
+ *                  poster (its brand-starter template), under a row of colours and
+ *                  beside a live mini poster specimen; on a blank install the row of
+ *                  colours is the whole action, because there the brand is the point.
  *                  One press makes a design system from that colour and the gallery
  *                  under the card repaints in place (lib/design-system/one-colour.ts).
  *                  The card then stays, with Undo and the door to Design System Setup.
@@ -63,6 +63,7 @@ import { openDropFilePicker } from '../lib/drop-file-picker.ts';
 import { holdWelcomeGate, markWelcomeDismissed } from '../lib/welcome-gate.ts';
 import { overlayAbsorbsPopstate } from '../lib/overlay-back.ts';
 import type { OneColourHost, OneColourResult } from '../lib/design-system/one-colour.ts';
+import { previewSpecimenColour, welcomeSpecimenMarkup } from './welcome-specimen.ts';
 
 /** Who the greeting is for: a shipped design system to try, or a blank install to brand. */
 export type WelcomeAudience = 'demo' | 'blank';
@@ -163,14 +164,15 @@ function wellMarkup(well: WellState): string {
   const custom = `<button type="button" class="welcome-hero-swatch welcome-hero-swatch--own" data-well-own aria-haspopup="dialog" aria-expanded="false" aria-pressed="${!!own}" aria-label="${escapeHtml(t('Pick a colour'))}" title="${escapeHtml(t('Pick a colour'))}"${own ? ` style="--wh-swatch:${escapeHtml(picked)}"` : ''}${off}>${own ? '' : icon('palette', { size: 16 })}</button>`;
   return `<div class="welcome-hero-well" role="group" aria-labelledby="welcome-hero-title"${well.busy ? ' aria-busy="true"' : ''}>
       <div class="welcome-hero-swatches">${swatches}${custom}</div>
+      ${welcomeSpecimenMarkup(well.picked)}
     </div>`;
 }
 
 function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: boolean, well: WellState | null): string {
-  const start = `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="make"><span class="btn-label">${t('Start making')}</span></button>`;
-  // Lolly Demo offers the colours too, above its Start making button.
+  const start = `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="make"><span class="btn-label">${t('Edit this design')}</span></button>`;
+  // Lolly Demo offers the colours and mini poster specimen above its Edit this design button.
   const primary = audience === 'demo'
-    ? (well ? `${wellMarkup(well)}<span class="welcome-hero-row">${start}` : start)
+    ? (well ? `${wellMarkup(well)}<span class="welcome-hero-row">${start}` : `${welcomeSpecimenMarkup(null)}${start}`)
     : well ? wellMarkup(well)
     : `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="brand"><span class="btn-label">${t('Open Design System Setup →')}</span></button>`;
   // With a colour chosen here the quiet links are the two ways on from that choice.
@@ -319,6 +321,7 @@ export function showWelcomeHero(
       releaseGate();
     };
     const paint = (focus?: string): void => {
+      previewSpecimenColour(card, well?.picked ?? null);
       card.innerHTML = heroMarkup(audience, !!opts.uploadHost, langsOpen, well);
       if (focus) card.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
     };
@@ -380,11 +383,13 @@ export function showWelcomeHero(
     wireSwipe(card, () => close('dismiss'));
 
     // A colour chosen on the card: install the design system the colour makes and let
-    // the gallery repaint under the card. The module arrives on the first press.
+    // the gallery repaint under the card. The specimen updates on the very frame of the press.
     const applyColour = async (hex: string): Promise<void> => {
+      previewSpecimenColour(card, hex || null);
       if (!well || well.busy || !opts.brandHost) return;
       well.busy = true;
       paint();
+      previewSpecimenColour(card, hex || null);
       try {
         const { startFromColour } = await import('../lib/design-system/one-colour.ts');
         const result = await startFromColour(opts.brandHost, hex, applied !== null);
@@ -419,6 +424,20 @@ export function showWelcomeHero(
       picker = openWelcomeColourPicker(button, well?.picked ?? WELL_COLOURS[1]!.hex, (hex) => { void applyColour(hex); });
     };
 
+    card.addEventListener('pointerover', (e) => {
+      const swatch = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-colour]');
+      if (swatch?.dataset.colour) previewSpecimenColour(card, swatch.dataset.colour);
+    });
+    card.addEventListener('pointerleave', () => {
+      previewSpecimenColour(card, well?.picked ?? null);
+    });
+    card.addEventListener('focusin', (e) => {
+      const swatch = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-colour]');
+      if (swatch?.dataset.colour) previewSpecimenColour(card, swatch.dataset.colour);
+    });
+    card.addEventListener('focusout', () => {
+      previewSpecimenColour(card, well?.picked ?? null);
+    });
     el.addEventListener('click', (e) => {
       const target = e.target instanceof Element ? e.target : null;
       const langBtn = target?.closest<HTMLButtonElement>('[data-lang]');

@@ -15,7 +15,7 @@ One person invites. The other replies, and the two devices connect. From then on
 ![The starting device makes an invite, the joining device makes a reply, and the starting device accepts the reply. Once connected, both devices compare their matching plates.](/info/diagrams/concepts/private-collab-handshake.svg)
 
 ::: timeline
-- <!--i:people--> **Open the collab.** In the tool, press **Share** in the export controls, open **Private collab** and press **Start a collab**. A tool tile's menu in the gallery offers **Start a collab** too.
+- <!--i:people--> **Open the collab.** In the tool, press **Share** in the export controls, pick **Work live together** from the quick-jump pills (or open **Private collab**) and press **Start a collab**. Below the Share link row, a live recipient preview states what screen opens first for a link recipient and reminds you that plain link edits stay with the recipient unless you use a team review link or a live collab. A tool tile's menu in the gallery offers **Start a collab** too.
 - <!--i:pentool--> **[Name yourself](#name-yourself)** for this collab and press **Create the invite**.
 - <!--i:link--> **[Send the invite](#send-the-invite)** to the other device as a link, a QR code or a code.
 - <!--i:convert--> **[Get the reply back](#get-the-reply-back).** The other device makes a reply. Nothing connects until the reply reaches your waiting screen.

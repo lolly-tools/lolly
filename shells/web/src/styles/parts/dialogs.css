@@ -330,6 +330,61 @@ html[data-a11y-motion="reduce"] .view-loading-mark .lolly-mark__spin-3 { animati
   transition: opacity var(--dur-1);
 }
 .share-copy-btn:hover { opacity: 0.88; }
+/* Recipient landing preview beside/under Copy, plus scannable outcome pills. */
+.share-landing-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: hsl(var(--muted) / 0.36);
+  box-shadow: var(--ui-edge-faint);
+}
+.share-landing-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  line-height: 1.35;
+}
+.share-landing-lead > svg {
+  flex: 0 0 auto;
+  color: hsl(var(--muted-foreground));
+}
+.share-landing-where {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: hsl(var(--muted-foreground));
+  line-height: 1.4;
+}
+.share-outcome-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.share-outcome-bar[hidden] { display: none; }
+.share-outcome-pill {
+  padding: 5px 11px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: hsl(var(--muted) / 0.55);
+  box-shadow: var(--ui-edge-faint);
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.share-outcome-pill:hover {
+  background: hsl(var(--muted) / 0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-outcome-pill { transition: none; }
+}
+html[data-a11y-motion="reduce"] .share-outcome-pill { transition: none; }
 /* Complexity caution - shown (JS toggles [hidden]) when even the shortest achievable
    link is too long to paste reliably, so the user knows to trim elements. Amber, kept
    distinct from the accented "Shortest link" pack row below.

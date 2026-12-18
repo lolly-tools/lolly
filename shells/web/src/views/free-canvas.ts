@@ -2340,14 +2340,21 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
     setColumnWidths: fc.rail.setColumnWidths,
     setInspector: fc.contextBar.setInspector,
   }; fc.designPorts = designPorts;
-  if (blockId === 'boxes') fc.rules = mountDesignRules({
-    ports: designPorts, runtime: runtime as import('../../../../engine/src/runtime.ts').Runtime,
-    host: host as HostV1, view: viewEl, stage: stageEl, canvas: canvasEl,
-    size: () => { const { w, h } = fc.helpers.canvasWH(); return { width: w, height: h }; },
-    workspace: opts.rulesWorkspace,
-    dirty: () => onDirty?.('__designTool'),
-    saveMaster: () => fc.actions?.save?.(),
-  });
+  if (blockId === 'boxes') {
+    fc.rules = mountDesignRules({
+      ports: designPorts, runtime: runtime as import('../../../../engine/src/runtime.ts').Runtime,
+      host: host as HostV1, view: viewEl, stage: stageEl, canvas: canvasEl,
+      size: () => { const { w, h } = fc.helpers.canvasWH(); return { width: w, height: h }; },
+      workspace: opts.rulesWorkspace,
+      dirty: () => onDirty?.('__designTool'),
+      saveMaster: () => fc.actions?.save?.(),
+    });
+    designPorts.recipientPreview = {
+      count: () => fc.rules?.exposedCount() ?? 0,
+      open: () => fc.rules?.previewRecipient(),
+      subscribe: (cb) => fc.rules?.subscribe(cb) ?? (() => {}),
+    };
+  }
   const projection = canvasProjection(canvasEl, () => fc.select.getBoxes(), cfg);
   const unregisterCollabSurface = registerCollabSurface(runtime, {
     revealPeer: state => revealCanvasPeer(fc, state), ...canvasSurfaceView(fc),

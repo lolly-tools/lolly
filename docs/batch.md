@@ -21,10 +21,10 @@ If your team is setting up a repeatable content operation across channels, sizes
 <a id="multi-edit"></a>
 ## Lolly Multi-edit
 
-- Two to eight different saved designs, side by side as live cards.
-- One sidebar edits the inputs they share, then each card's own.
-- Each design saves back to where it came from.
-- Opens from **Edit together** in the Projects selection bar.
+- Two to eight saved designs or Batch rows, side by side as live cards.
+- One sidebar edits the inputs they share, then each card's own, or click directly on a card's text, price or logo to focus that field.
+- Each design saves back to its source slot or row.
+- Opens from **Edit together** in the Projects selection bar, or **Edit side by side** in Batch and Matrix.
 :::
 
 <!--i:eti-table-->
@@ -43,7 +43,7 @@ Open the **Projects** view and press **Batch** in its header. The grid starts wi
 **Keep the batch.** **Sessions** saves every row of the grid as a named batch session, whatever is selected. The session reopens from Projects. **Folders…** in the same menu opens a Projects folder as rows, one per saved session; each file name carries its folder path.
 
 ::: details Selecting rows and cells
-Select rows with their checkboxes, or Shift-click a checkbox for a range. The header checkbox selects the current page, and **Select all *N* rows** takes the rows on other pages too. Selections stay as you move between pages. **Edit input**, **Duplicate** and **Remove** act on the selected rows, and **Undo remove** restores the rows removed last. From a focused cell, Shift+Space selects that row and Escape clears the selection.
+Select rows with their checkboxes, or Shift-click a checkbox for a range. The header checkbox selects the current page, and **Select all *N* rows** takes the rows on other pages too. Selections stay as you move between pages. **Edit input**, **Duplicate** and **Remove** act on the selected rows, and **Undo remove** restores the rows removed last. With two to eight rows selected, **Edit side by side** opens those variations as live cards in Multi-edit. From a focused cell, Shift+Space selects that row and Escape clears the selection.
 
 Drag across cells, Shift-click a cell or use Shift+Arrow keys to select a rectangle. **Copy cells**, or Ctrl+C / Command+C, copies the values for a spreadsheet. Ctrl+A / Command+A from a focused cell selects every visible column on every page; from a row checkbox, the same shortcut selects every row. Selecting cells leaves checked rows checked. Double-click a cell or press Enter to edit its text. Paste a rectangle from the clipboard, or paste one value to fill every selected cell; blank cells and multiline text keep their positions.
 :::
@@ -71,7 +71,7 @@ To re-render sessions you have already saved, select them in Projects and use **
 <!--i:eti-layers-->
 ## Edit several saved designs together
 
-Tick between two and eight saved sessions in **Projects** and choose **Edit together** from the selection bar. They open side by side as live cards at `#/multi?s=<slot>,<slot>…`. Each card is a real render of its session and shows what will export.
+Tick between two and eight saved sessions in **Projects** and choose **Edit together** from the selection bar, or select two to eight variations in **Batch** or **Matrix** and choose **Edit side by side**. They open side by side as live cards at `#/multi?s=<slot>,<slot>…`. Each card is a real render of its session and shows what will export.
 
 One sidebar drives them all:
 
@@ -79,7 +79,11 @@ One sidebar drives them all:
 - <!--i:document--> Below the Shared card, **one folded card per session** holds all of that session's own inputs, as in the tool's own sidebar, with a compact export block: **Format**, **W** / **H**, **Unit**, **DPI** and **Download**. That Download saves the session first, then renders the file with the same file name, format and Content Credentials it would have from the tool.
 - <!--i:search--> **Filter inputs…** at the top narrows the controls on every card at once.
 
-Click any card (or press Enter on the card) to open that session's sidebar card. **Save all** writes every session back to its own slot. **Download all** saves first, then renders the set into one zip, as **Render selection** does in Projects, and offers the optional password lock.
+Click any card (or press Enter on the card) to open that session's sidebar card. Click directly on text, a price or a logo inside a variation preview to focus its input control; **Alt+Click** focuses the matching control in **Shared** instead. While editing an input, press **Alt+ArrowUp** or **Alt+ArrowDown** (or the **‹** and **›** steppers on the field) to move to that same field on the previous or next variation.
+
+When variations have several pages or artboards, each card and the grid bar above the stage offer a **Page ‹ 1 / *N* ›** stepper so you can inspect one card's page or step every card together. For animated or video variations, the grid bar adds a synced **Play / Pause** button and a shared timeline scrubber so every variation plays and scrubs in step.
+
+**Save all** writes every session back to its own slot. **Download all** saves first, then renders the set into one zip, as **Render selection** does in Projects, and offers the optional password lock.
 
 Each card draws in its own session's theme choices, including a tool placed inside the design. The app around the cards keeps its own colours. **Save all**, the downloads, **Batch grid** and **Send to Print Sheet** keep each session's choices.
 

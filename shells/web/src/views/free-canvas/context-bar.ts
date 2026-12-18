@@ -18,6 +18,7 @@ import { icon as uiIcon } from '../../lib/icons.ts';
 import { SVG, icon } from '../free-canvas-icons.ts';
 import { createStylePreview, type StylePreview } from '../free-canvas-style-preview.ts';
 import { bindOp, type FcCtx } from './context.ts';
+import { recipientCtxHtml, recipientPropertyOf, recipientSigOf } from './recipient-expose.ts';
 
 // ── contextual bar ───────────────────────────────────────────────────────────
 
@@ -433,7 +434,7 @@ export function ctxValueSig(fc: FcCtx, boxes: Box[], idx: number[]): string {
       let textMode='';if(fc.cv.textFrameField&&b[fc.cv.textFrameField]){try{textMode=JSON.parse(String(b[fc.cv.textFrameField])).mode??'';}catch{/* legacy frame seed */}}
       return [...fields.map((f) => (f ? String(b[f] ?? '') : '')),textMode].join('\u0001');
     })
-    .join('\u0002');
+    .join('\u0002') + '\u0003' + recipientSigOf(fc, boxes, idx);
 }
 export function setInspector(fc: FcCtx, h: typeof fc.inspectorPort): void {
   const { ctxbar } = fc;
@@ -516,6 +517,7 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
     : (fc.multiTapMode ? `<span class="fc-cx-count">${escapeText(t('{n} selected', { n: idx.length }))}</span>` : '') +
       (canText ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="edit-text" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}<span>${escapeText(t('Edit'))}</span></button>` : '') +
       (compactMedia ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}<span>${escapeText(audioPick ? t('Sound') : t('Set image'))}</span></button>` : '') +
+      recipientCtxHtml(fc, boxes, idx, canText, canImage, audioPick, true) +
       (vectorCfg && boxOutlineKind(first, vectorCfg) === 'path' ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="nodes" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}<span>${escapeText(t('Points'))}</span></button>` : '') +
       compactPaintCtxHtml(fc, first, canText, allPaths, allStroked) +
       (canUngroup ? `<button type="button" class="fc-cbtn fc-cbtn-pill" data-cx="ungroup" aria-label="${escapeText(t('Ungroup'))}">${icon(SVG.ungroup)}<span>${escapeText(t('Ungroup'))}</span></button>` : '') +
@@ -530,11 +532,12 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
           ? `<button type="button" class="fc-cbtn" data-cx="nodes" data-tip="${escapeText(t('Edit points (double-click)'))}" aria-label="${escapeText(t('Edit points'))}">${icon(SVG.nodes)}</button>`
           : ''
       }
-      ${canText ? `<button type="button" class="fc-cbtn" data-cx="edit" data-tip="${escapeText(t('Edit text (double-click)'))}" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}</button>` : ''}
+      ${canText ? `<button type="button" class="fc-cbtn" data-cx="edit" data-tip="${escapeText(coarse ? t('Edit text (double-tap)') : t('Edit text (double-click)'))}" aria-label="${escapeText(t('Edit text'))}">${icon(SVG.pencil)}</button>` : ''}
       ${canText ? `<button type="button" class="fc-cbtn fc-cbtn-text" data-cx="text" data-tip="${escapeText(t('Text - size, font, weight, line height, kerning, ligatures, alignment'))}" aria-label="${escapeText(t('Text options'))}">Aa</button>` : ''}
       ${composedText && fc.storyPath.frame(String(first[cfg.idField]))?.path ? `<button type="button" class="fc-cbtn" data-cx="text-path" data-tip="${escapeText(t('Path options'))}" aria-label="${escapeText(t('Path options'))}">${icon(SVG.pen)}</button><button type="button" class="fc-cbtn" data-cx="text-path-edit" data-tip="${escapeText(t('Edit path'))}" aria-label="${escapeText(t('Edit path'))}">${icon(SVG.nodes)}</button>` : composedText ? `<button type="button" class="fc-cbtn" data-cx="text-frame" data-tip="${escapeText(t('Frame options'))}" aria-label="${escapeText(t('Frame options'))}">${icon(SVG.size)}</button><button type="button" class="fc-cbtn" data-cx="text-flow" data-tip="${escapeText(t('Continue text'))}" aria-label="${escapeText(t('Continue text'))}">${uiIcon('link', { size: 18 })}</button>` : ''}
       ${composedText ? `<button type="button" class="fc-cbtn" data-cx="text-convert" data-tip="${escapeText(t('Convert to paths'))}" aria-label="${escapeText(t('Convert to paths'))}">${icon(SVG.outlineText)}</button>` : ''}
       ${canImage ? `<button type="button" class="fc-cbtn" data-cx="setimg"${audioPick ? ' data-cx-audio="1"' : ''} data-tip="${escapeText(imgTip)}" aria-label="${escapeText(imgTip)}">${icon(audioPick ? SVG.audioKind : SVG.image)}</button>` : ''}
+      ${recipientCtxHtml(fc, boxes, idx, canText, canImage, audioPick, false)}
       ${verbsOnly ? '' : `<button type="button" class="fc-cbtn" data-cx="more" data-tip="${escapeText(t('More - shape, radius, opacity, fit, blend, shadow'))}" aria-label="${escapeText(t('More options'))}">${icon(SVG.more)}</button>`}
       <span class="fc-sep fc-sep-v"></span>
       ${kfCtxHtml(fc, boxes, idx)}
@@ -562,6 +565,16 @@ export function rebuildCtxBar(fc: FcCtx, boxes: Box[], idx: number[]): void {
         else fc.dialogs.openStrokePanel(b);
       } else if (cx === 'nodes') {
         if (fc.selection.size) fc.penTool.startPenEdit([...fc.selection][0]!);
+      } else if (cx === 'expose-input') {
+        const curBoxes = fc.select.getBoxes();
+        const curIdx = fc.select.selIndices(curBoxes);
+        const info = recipientPropertyOf(fc, curBoxes, curIdx, canText, canImage, audioPick);
+        if (info && fc.rules) {
+          fc.rules.toggleRecipientField(info.layerId, info.property);
+          fc.ctxSelKey = '';
+          fc.chromeSync.renderChrome();
+          ctxbar.querySelector<HTMLElement>('[data-cact="expose-input"]')?.focus({ preventScroll: true });
+        }
       } else if (cx === 'edit' || cx === 'edit-text') {
         if (fc.selection.size) fc.textEdit.startTextEdit([...fc.selection][0]!, { selectAll: !(fc.cv.textStoryField && first[fc.cv.textStoryField]) });
       } else if (cx === 'group') {

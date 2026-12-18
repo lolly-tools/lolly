@@ -691,6 +691,49 @@ html[data-a11y-motion="reduce"] .share-meter-toast { animation: none; }
   padding-top: var(--sp-5);
   opacity:1 !important;
 }
+.export-more-actions {
+  margin: 2px 0 0;
+  border-radius: var(--radius);
+  background: hsl(var(--muted) / 0.34);
+  box-shadow: var(--ui-edge-faint);
+}
+.export-more-actions > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  color: hsl(var(--muted-foreground));
+  user-select: none;
+}
+.export-more-actions > summary::-webkit-details-marker { display: none; }
+.export-more-actions > summary::after {
+  content: '▾';
+  font-size: var(--fs-xs);
+  opacity: 0.72;
+  transition: rotate var(--dur-1) var(--ease-out);
+}
+.export-more-actions[open] > summary::after { rotate: 180deg; }
+.export-more-actions > summary:hover { color: hsl(var(--foreground)); }
+.export-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: 0 8px 8px;
+}
+.export-more-body > :is(button, jelly-button) {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--sp-3);
+  padding: 7px 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .export-more-actions > summary::after { transition: none; }
+}
+html[data-a11y-motion="reduce"] .export-more-actions > summary::after { transition: none; }
 
 
 /* Tier 3 - ancillary settings. A single wrapping cluster of chips so optional
