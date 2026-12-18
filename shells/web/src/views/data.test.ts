@@ -76,9 +76,47 @@ test('Spreadsheet preserves edits and file ownership through tab switches, failu
       assert.match(await (await download()).blob.text(), /edited first/);
       button('[data-sheet="1"]').click();
       const saved = await download('xlsx');
-      assert.deepEqual(readXlsx(new Uint8Array(await saved.blob.arrayBuffer())).rows, [['Name'], ['edited second']]);
+      const savedBytes = new Uint8Array(await saved.blob.arrayBuffer());
+      assert.deepEqual(readXlsx(savedBytes, { sheet: 0 }).rows, [['Name'], ['edited first']]);
+      assert.deepEqual(readXlsx(savedBytes, { sheet: 1 }).rows, [['Name'], ['edited second']]);
       assert.match(view.querySelector('[data-status]')!.textContent!, /File ready/);
       assert.doesNotMatch(view.querySelector('[data-status]')!.textContent!, /Downloaded/);
+    });
+
+    await suite.test('live formula recalculation computes =SUM(A2:A4) and preserves formulas across multi-sheet xlsx export', async () => {
+      const { readFileSync } = await import('node:fs');
+      const { compileGridcraftCalc, createGridcraftCalcRunner } = await import('@lolly-tools/node-shell/gridcraft-calc');
+      const { createCalcEngine } = await import('../../../../engine/src/calc.ts');
+      const { applyWorkbookGridEdit, buildWorkbookXlsxBytes, createSingleSheetState } = await import('../lib/data-workbook.ts');
+      const wasmBytes = new Uint8Array(readFileSync(new URL('../../../../packages/node-shell/wasm/gridcraft-calc/gridcraft-calc.wasm', import.meta.url)));
+      const mod = await compileGridcraftCalc(wasmBytes);
+      const engine = createCalcEngine(createGridcraftCalcRunner(mod), () => ({ now: 1_700_000_000_000, seed: 42 }));
+
+      const s0 = createSingleSheetState('Revenue', [['Amount'], ['10'], ['20'], ['30'], ['']], engine);
+      const s1 = createSingleSheetState('Notes', [['Item'], ['Kept untouched']], engine);
+      const map = new Map([[0, s0], [1, s1]]);
+      const changed = applyWorkbookGridEdit(
+        map,
+        ['Revenue', 'Notes'],
+        0,
+        { columns: ['Amount'], rows: [['10'], ['20'], ['30'], ['=SUM(A2:A4)']] },
+        undefined,
+        engine,
+      );
+      assert.equal(changed, true);
+      assert.equal(s0.value.rows[3]![0], '60');
+      assert.equal(s0.formulas[3]![0], 'SUM(A2:A4)');
+
+      const outXlsx = buildWorkbookXlsxBytes(['Revenue', 'Notes'], (i) => map.get(i));
+      assert.deepEqual(readXlsx(outXlsx, { sheet: 'Revenue', cells: 'cached' }).rows, [
+        ['Amount'], ['10'], ['20'], ['30'], ['60'],
+      ]);
+      assert.deepEqual(readXlsx(outXlsx, { sheet: 'Revenue', cells: 'formulas' }).rows, [
+        ['Amount'], ['10'], ['20'], ['30'], ['=SUM(A2:A4)'],
+      ]);
+      assert.deepEqual(readXlsx(outXlsx, { sheet: 'Notes' }).rows, [
+        ['Item'], ['Kept untouched'],
+      ]);
     });
 
     await suite.test('invalid replacement preserves the old edited workbook and its filename', async () => {

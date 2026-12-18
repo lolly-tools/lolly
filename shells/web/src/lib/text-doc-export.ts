@@ -15,6 +15,7 @@
  * touches the DOM, so the HTML it emits is safe by construction: every piece
  * of user text is escaped and link schemes are vetted at parse time.
  */
+import { writeDocx, type DocBlock, type DocInline, type DocListItem } from '@lolly/engine';
 import { zipAsync } from './zip.ts';
 import { escapeHtml } from './util/escape.ts';
 
@@ -408,11 +409,15 @@ function bodyHtml(blocks: MdBlock[]): string {
   return out.join('\n');
 }
 
+/** Wrap pre-sanitised/escaped HTML body markup in a complete standalone HTML page. */
+export function wrapBodyAsStandaloneHtml(body: string, title: string, opts: StandaloneHtmlOpts = {}): string {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}</title><style>${pageCss(opts)}</style></head><body>\n${body}\n</body></html>`;
+}
+
 /** A complete standalone page - this file gets opened OUTSIDE the app, so every
  *  piece of user text (title included) is escaped and hrefs are scheme-vetted. */
 export function mdToStandaloneHtml(text: string, title: string, opts: StandaloneHtmlOpts = {}): string {
-  const body = bodyHtml(parseMdBlocks(text));
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title)}</title><style>${pageCss(opts)}</style></head><body>\n${body}\n</body></html>`;
+  return wrapBodyAsStandaloneHtml(bodyHtml(parseMdBlocks(text)), title, opts);
 }
 
 // ── RTF ───────────────────────────────────────────────────────────────────────
@@ -595,6 +600,118 @@ export async function mdToDocxBlob(text: string, title: string): Promise<Blob> {
     'word/document.xml': zipText(doc),
   });
   return new Blob([bytes], { type: DOCX_MIME });
+}
+
+function mdRunsToDocInlines(runs: readonly MdRun[]): DocInline[] {
+  return runs.map((r) => {
+    let node: DocInline = r.code ? { type: 'code', text: r.text } : { type: 'text', text: r.text };
+    if (r.strike) node = { type: 'strike', inlines: [node] };
+    if (r.italic) node = { type: 'em', inlines: [node] };
+    if (r.bold) node = { type: 'strong', inlines: [node] };
+    if (r.href !== undefined) node = { type: 'link', href: r.href, inlines: [node] };
+    return node;
+  });
+}
+
+/** Lower parsed Markdown blocks into the engine's `DocBlock[]` model for `writeDocx`. */
+export function mdBlocksToDocBlocks(blocks: readonly MdBlock[]): DocBlock[] {
+  const out: DocBlock[] = [];
+  let i = 0;
+  while (i < blocks.length) {
+    const b = blocks[i]!;
+    if (b.kind === 'bullet' || b.kind === 'ordered') {
+      const ordered = b.kind === 'ordered';
+      const items: DocListItem[] = [];
+      while (i < blocks.length && blocks[i]!.kind === b.kind) {
+        const cur = blocks[i]! as ListBlock;
+        items.push({ level: cur.level, inlines: mdRunsToDocInlines(cur.runs) });
+        i++;
+      }
+      out.push({ type: 'list', ordered, items });
+      continue;
+    }
+    switch (b.kind) {
+      case 'heading':
+        out.push({ type: 'heading', level: b.level, inlines: mdRunsToDocInlines(b.runs) });
+        break;
+      case 'para':
+        out.push({ type: 'para', inlines: mdRunsToDocInlines(b.runs) });
+        break;
+      case 'quote':
+        out.push({ type: 'quote', inlines: mdRunsToDocInlines(b.runs) });
+        break;
+      case 'code':
+        out.push({ type: 'code', text: b.text });
+        break;
+      case 'table':
+        out.push({
+          type: 'table',
+          header: b.headers.map((cell) => ({ inlines: mdRunsToDocInlines(cell) })),
+          rows: b.rows.map((row) => row.map((cell) => ({ inlines: mdRunsToDocInlines(cell) }))),
+        });
+        break;
+      case 'rule':
+        out.push({ type: 'para', inlines: [{ type: 'text', text: '---' }] });
+        break;
+    }
+    i++;
+  }
+  return out;
+}
+
+/** Produce rich styled WordprocessingML bytes (`styles.xml`, `numbering.xml`, tables, links) via `writeDocx`. */
+export function mdToRichDocxBytes(text: string, title?: string): Uint8Array {
+  const blocks = mdBlocksToDocBlocks(parseMdBlocks(text));
+  return writeDocx({
+    ...(title?.trim() ? { title: title.trim() } : {}),
+    blocks,
+  });
+}
+
+/** Produce a rich WordprocessingML `.docx` `Blob` via the engine's `writeDocx` writer. */
+export function mdToRichDocxBlob(text: string, title?: string): Blob {
+  return new Blob([mdToRichDocxBytes(text, title) as BlobPart], { type: DOCX_MIME });
+}
+
+function runsToPlainText(runs: readonly MdRun[]): string {
+  return runs.map((r) => (r.href !== undefined ? `${r.text} (${r.href})` : r.text)).join('');
+}
+
+/** Convert Markdown text into clean, human-readable plain text (`.txt`). */
+export function mdToPlainText(text: string): string {
+  const blocks = parseMdBlocks(text);
+  const nums = orderedNumbers(blocks);
+  const out: string[] = [];
+  blocks.forEach((b, idx) => {
+    switch (b.kind) {
+      case 'heading':
+      case 'para':
+        out.push(runsToPlainText(b.runs));
+        break;
+      case 'bullet':
+        out.push(`${'  '.repeat(b.level)}- ${runsToPlainText(b.runs)}`);
+        break;
+      case 'ordered':
+        out.push(`${'  '.repeat(b.level)}${nums[idx]!}. ${runsToPlainText(b.runs)}`);
+        break;
+      case 'quote':
+        out.push(`> ${runsToPlainText(b.runs)}`);
+        break;
+      case 'code':
+        out.push(b.text);
+        break;
+      case 'table': {
+        const headerLine = b.headers.map((c) => runsToPlainText(c)).join('\t');
+        const rowLines = b.rows.map((row) => row.map((c) => runsToPlainText(c)).join('\t'));
+        out.push([headerLine, ...rowLines].join('\n'));
+        break;
+      }
+      case 'rule':
+        out.push('---');
+        break;
+    }
+  });
+  return out.join('\n\n');
 }
 
 // ── ODT ───────────────────────────────────────────────────────────────────────

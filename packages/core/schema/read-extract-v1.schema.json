@@ -152,7 +152,9 @@
       "enum": [
         "pptx",
         "pdf",
-        "psd"
+        "psd",
+        "docx",
+        "xlsx"
       ]
     },
     "textRole": {

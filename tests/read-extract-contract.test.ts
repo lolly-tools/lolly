@@ -141,7 +141,7 @@ test('malformed extracts are refused', () => {
     ['wrong version', { ...clone(FULL), version: 'lolly/read-extract-v2' }],
     ['the wrong inventory', { ...clone(FULL), inventory: 'lolly/content-inventory-v2' }],
     ['an unknown top-level key', { ...clone(FULL), text: '' }],
-    ['a docx source', { ...clone(FULL), source: { ...FULL.source, kind: 'docx' } }],
+    ['an unknown source kind', { ...clone(FULL), source: { ...FULL.source, kind: 'epub' } }],
     ['page 0 requested', { ...clone(FULL), request: { ...FULL.request, pages: [0] } }],
     ['no kinds asked for', { ...clone(FULL), request: { ...FULL.request, kinds: [] } }],
     ['a budget of 0', { ...clone(FULL), request: { ...FULL.request, maxChars: 0 } }],

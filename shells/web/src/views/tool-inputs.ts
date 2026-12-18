@@ -30,11 +30,13 @@ import {
   toTsv,
   toHtmlTable,
   readXlsx,
+  matchesShowIf,
+  type TableValue,
 } from '@lolly/engine';
-import { matchesShowIf, type TableValue } from '@lolly/engine';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { mountInputEmoji, wireEmojiCells } from '../components/input-emoji.ts';
 import { wireTableWorkbench } from './table-workbench-launcher.ts';
+import { wireTableFileIo } from './table-file-io.ts';
 import { tableInputHtml, tableGhostCells } from './table-input-html.ts';
 import { readTableCells, tablePasteHandler, wireTableNavigation, wireTableRowMoves } from './table-input-dom.ts';
 import { inputTableValue, inheritTableSources, tableInputValue, parseInputTable } from './block-table.ts';
@@ -1360,7 +1362,7 @@ export function renderInputs(
   // lag behind edits made since the last repaint.
   el.querySelectorAll<HTMLElement>('.table-input').forEach((wrap) => {
     const tid = wrap.dataset.tableId!;
-    if (wireTableWorkbench(wrap, tid, runtime, onDirty)) return;
+    if (wireTableWorkbench(wrap, tid, runtime, onDirty, host)) return;
     // The virtualized data-grid mount (present only past TABLE_VIRTUALIZE_ROWS). When
     // it's used, `read()` sources from the grid's live value instead of the DOM cells;
     // the whole toolbar (add-row/col/paste/copy/pop) then works for BOTH paths through
@@ -1541,20 +1543,20 @@ export function renderInputs(
       if (!wrap.isConnected || (e.target instanceof Node && wrap.contains(e.target))) return;
       onTablePaste(e);
     };
-    wrap.querySelector('[data-table-paste]')?.addEventListener('click', async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        const parsed = parseInputTable(text, tableInput());
-        if (parsed) {
-          commit(parsed);
-          announce(`Table replaced: ${parsed.rows.length} rows, ${parsed.columns.length} columns`);
-        } else {
-          announce('No table on the clipboard - copy cells from your spreadsheet first');
-        }
-      } catch {
-        announce('Clipboard unavailable - click a cell and paste instead');
+    // Wire .xlsx / .csv import, export, drag-and-drop, and clipboard replace
+    // through views/table-file-io.ts without growing this hotspot.
+    wireTableFileIo(
+      wrap,
+      {
+        host,
+        read: () =>
+          read(),
+        commit: (next) =>
+          commit(next),
+        input: () =>
+          tableInput(),
       }
-    });
+    );
     // Pop-out: lift the grid into a floating, resizable window (lib/float-panel)
     // so a dense pasted table can be scanned full-width. Survives the full
     // sidebar rebuild structural edits trigger: the rebuild orphans the old

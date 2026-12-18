@@ -91,6 +91,8 @@ export interface InventoryNotesParaInputV1 {
 }
 
 export interface InventoryFromSourceOptsV1 {
+  /** Override `source.source.kind` when projecting an inventory kind (such as `xlsx`) outside `SourceKindV1`. */
+  kind?: InventorySourceKindV1;
   /** The file name; the source's own name, then `source`, when absent. */
   name?: string;
   /** Lower-case hex SHA-256 of the source bytes; read from `source.source.hash` when absent. */
@@ -202,7 +204,7 @@ function sha256Of(hash: string): string {
 
 function sourceKind(kind: string): InventorySourceKindV1 {
   if ((INVENTORY_SOURCE_KINDS as readonly string[]).includes(kind)) return kind as InventorySourceKindV1;
-  throw new TypeError(`inventoryFromSource reads a pptx, pdf or psd source deck, not ${kind}.`);
+  throw new TypeError(`inventoryFromSource reads a ${INVENTORY_SOURCE_KINDS.join(', ')} source deck, not ${kind}.`);
 }
 
 function themeFace(font: string | undefined, theme: SourceDeckV1['theme']): string | undefined {
@@ -498,7 +500,7 @@ function projectNotes(slide: SlideSourceV1, paras: ReadonlyArray<InventoryNotesP
  * same source, census and options always give identical inventory bytes.
  */
 export function inventoryFromSource(source: SourceDeckV1, census: DeckCensusV1, opts: InventoryFromSourceOptsV1): ContentInventoryV1 {
-  const kind = sourceKind(source.source.kind);
+  const kind = sourceKind(opts.kind ?? source.source.kind);
   const classOf = new Map<string, ObjectClassV1>();
   for (const entry of census.objects) classOf.set(entry.id, entry.hypothesis.class);
   const iconUnits = new Set<string>();

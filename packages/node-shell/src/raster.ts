@@ -41,7 +41,7 @@ import type { ExportMeta } from '@lolly-tools/core/host-v1';
 // host the finished text (`DATA_FORMATS` in engine/src/runtime.ts), so nothing is drawn.
 // They were missing, which sent `--export=css` to a browser that had no part in the job.
 // tests/cli-node-formats.test.ts fails when the engine gains a text format this list lacks.
-export const NODE_FORMATS = ['svg', 'svgz', 'emf', 'wmf', 'eps', 'eps-cmyk', 'dxf', 'penpot', 'lottie', 'idml', 'premiere-xml', 'jxl', 'jxl-lossless', 'bmp', 'exr', 'hdr', 'html', 'json', 'csv', 'ics', 'vcf', 'md', 'srt', 'vtt', 'ttml', 'scc', 'css', 'scss', 'gpl'];
+export const NODE_FORMATS = ['svg', 'svgz', 'emf', 'wmf', 'eps', 'eps-cmyk', 'dxf', 'penpot', 'lottie', 'idml', 'premiere-xml', 'docx', 'jxl', 'jxl-lossless', 'bmp', 'exr', 'hdr', 'html', 'json', 'csv', 'ics', 'vcf', 'md', 'srt', 'vtt', 'ttml', 'scc', 'css', 'scss', 'gpl'];
 
 /**
  * Audio and MIDI formats a tool's own `exportStill` hook writes (the Rondocode

@@ -7,9 +7,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { readXlsx } from '../engine/src/xlsx-import.ts';
+import { listXlsxSheets, openXlsx, readXlsx } from '../engine/src/xlsx-import.ts';
 import { readZip } from '../engine/src/zip.ts';
-import { colLetters, writeXlsx } from '../engine/src/xlsx-write.ts';
+import { colLetters, writeXlsx, writeXlsxWorkbook } from '../engine/src/xlsx-write.ts';
 
 test('writeXlsx → readXlsx round-trips text / number / boolean cells', () => {
   const bytes = writeXlsx({ rows: [['h1', 'h2'], [1, true]] });
@@ -97,4 +97,95 @@ test('numeric cells are stored untyped (no t="s") so they read back as numbers',
   assert.match(sheetXml, /<c r="B1"><v>-3\.5<\/v><\/c>/);
   const { rows } = readXlsx(bytes);
   assert.deepEqual(rows[0], ['42', '-3.5', '0']);
+});
+
+test('writeXlsxWorkbook: multi-sheet round-trip with deduplicated tab names', () => {
+  const bytes = writeXlsxWorkbook([
+    { name: 'Revenue', rows: [['Quarter', 'Amount'], ['Q1', 120], ['Q2', 180]] },
+    { name: 'Revenue', rows: [['Item', 'Active'], ['Starter', true], ['Pro', false]] },
+    { rows: [['Notes'], ['Third tab']] },
+  ]);
+  const sheets = listXlsxSheets(bytes);
+  assert.deepEqual(sheets, [
+    { name: 'Revenue', index: 0 },
+    { name: 'Revenue (2)', index: 1 },
+    { name: 'Sheet3', index: 2 },
+  ]);
+  const book = openXlsx(bytes);
+  assert.deepEqual(book.read({ sheet: 0 }).rows, [['Quarter', 'Amount'], ['Q1', '120'], ['Q2', '180']]);
+  assert.deepEqual(book.read({ sheet: 'Revenue (2)' }).rows, [['Item', 'Active'], ['Starter', 'TRUE'], ['Pro', 'FALSE']]);
+  assert.deepEqual(book.read({ sheet: 2 }).rows, [['Notes'], ['Third tab']]);
+});
+
+test('writeXlsxWorkbook: formulas emit <f> alongside cached <v> and round-trip in both modes', () => {
+  const bytes = writeXlsxWorkbook([
+    {
+      name: 'Totals',
+      rows: [
+        ['Item', 'Qty', 'Label'],
+        ['Seats', '10', 'active'],
+        ['Add-on', '25', 'extra'],
+        ['Total', '35', 'OK'],
+      ],
+      formulas: [
+        [null, null, null],
+        [null, null, null],
+        [null, null, null],
+        [null, '=SUM(B2:B3)', '=IF(B4>20,"OK","LOW")'],
+      ],
+      coerceStrings: true,
+    },
+  ]);
+
+  const cached = readXlsx(bytes);
+  assert.equal(cached.formulaCells, 2);
+  assert.deepEqual(cached.rows[3], ['Total', '35', 'OK']);
+
+  const formulas = readXlsx(bytes, { cells: 'formulas' });
+  assert.deepEqual(formulas.rows[3], ['Total', '=SUM(B2:B3)', '=IF(B4>20,"OK","LOW")']);
+
+  const sheetXml = new TextDecoder().decode(
+    readZip(bytes).find((e) => e.name === 'xl/worksheets/sheet1.xml')!.bytes,
+  );
+  assert.match(sheetXml, /<c r="B4"><f>SUM\(B2:B3\)<\/f><v>35<\/v><\/c>/);
+  assert.match(sheetXml, /<c r="C4" t="str"><f>IF\(B4&gt;20,"OK","LOW"\)<\/f><v>OK<\/v><\/c>/);
+});
+
+test('writeXlsxWorkbook: bold header style, frozen header pane, auto-fit cols and leading-zero safety', () => {
+  const bytes = writeXlsxWorkbook(
+    [
+      {
+        name: 'Directory',
+        rows: [
+          ['Account Code', 'Balance', 'Active'],
+          ['0042', '1250.5', 'TRUE'],
+        ],
+      },
+    ],
+    { headerRow: true, freezeHeader: true, autoFitColumns: true, coerceStrings: true },
+  );
+
+  const zip = readZip(bytes);
+  const sheetXml = new TextDecoder().decode(zip.find((e) => e.name === 'xl/worksheets/sheet1.xml')!.bytes);
+  const stylesXml = new TextDecoder().decode(zip.find((e) => e.name === 'xl/styles.xml')!.bytes);
+
+  // Strict ECMA-376 worksheet element order: sheetViews -> cols -> sheetData.
+  const viewsAt = sheetXml.indexOf('<sheetViews>');
+  const colsAt = sheetXml.indexOf('<cols>');
+  const dataAt = sheetXml.indexOf('<sheetData>');
+  assert.ok(viewsAt > 0 && colsAt > viewsAt && dataAt > colsAt);
+  assert.match(sheetXml, /<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"\/>/);
+  assert.match(sheetXml, /<col min="1" max="1" width="\d+" customWidth="1"\/>/);
+  // Header cells carry s="1" (bold fontId="1"); leading-zero string "0042" stays t="s", while "1250.5" and "TRUE" become typed.
+  assert.match(stylesXml, /<b\/>/);
+  assert.match(sheetXml, /<c r="A1" s="1" t="s">/);
+  assert.match(sheetXml, /<c r="A2" t="s">/);
+  assert.match(sheetXml, /<c r="B2"><v>1250\.5<\/v><\/c>/);
+  assert.match(sheetXml, /<c r="C2" t="b"><v>1<\/v><\/c>/);
+
+  const { rows } = readXlsx(bytes);
+  assert.deepEqual(rows, [
+    ['Account Code', 'Balance', 'Active'],
+    ['0042', '1250.5', 'TRUE'],
+  ]);
 });

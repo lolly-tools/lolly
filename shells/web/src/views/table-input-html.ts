@@ -6,6 +6,7 @@ import { inputTableValue } from './block-table.ts';
 import { tableBodyCellHtml, tableColumnEditor, wantsGhostRow } from './table-cells.ts';
 import { tableField } from '../../../../engine/src/table-edit.ts';
 import { t as translate } from '../i18n.ts';
+import { TABLE_FILE_ACCEPT } from './table-file-io.ts';
 export const TABLE_VIRTUALIZE_ROWS = 50;
 export function tableRowActions(row: number, movable: boolean): string {
   return `<td class="table-rowctl">${movable && row > 0 ? `<button type="button" class="table-btn" data-table-move-up="${row}" aria-label="Move row ${row + 1} up">↑</button>` : ''}${closeButtonHtml({ size: 'sm', danger: true, className: 'table-del-row', label: `Remove row ${row + 1}`, attrs: { 'data-table-del-row': row } })}</td>`;
@@ -24,7 +25,7 @@ export function tableInputHtml(input: InputModelItem): string {
     const title = t.columns.findIndex(column => { const field = tableField(column, spec); return field?.primary && field.editor === 'text'; });
     const days = t.columns.findIndex(column => { const field = tableField(column, spec); return field?.primary && field.editor === 'date'; });
     const dayCount = days >= 0 ? new Set(t.rows.map(row => row[days]).filter(Boolean)).size : 0;
-    return `<div class="table-input table-input--summary" data-table-id="${id}"><button type="button" class="table-btn" data-table-workbench>${esc(spec.title)}</button><p class="table-count">${t.rows.length} ${esc(translate('rows'))} &middot; ${t.columns.length} ${esc(translate('columns'))}${dayCount ? ` &middot; ${dayCount} ${esc(translate('days'))}` : ''}</p><p>${esc(t.rows.slice(0, 3).map(row => row[title] ?? row[0] ?? '').join(' · '))}</p></div>`;
+    return `<div class="table-input table-input--summary" data-table-id="${id}"><div class="table-toolbar"><button type="button" class="table-btn" data-table-workbench>${esc(spec.title)}</button><span class="table-toolbar-gap"></span><input type="file" hidden data-table-file accept="${TABLE_FILE_ACCEPT}"><button type="button" class="table-btn" data-table-import>${esc(translate('Import .xlsx / .csv'))}</button><button type="button" class="table-btn" data-table-export>${esc(translate('Export .xlsx / .csv'))}</button></div><p class="table-count">${t.rows.length} ${esc(translate('rows'))} &middot; ${t.columns.length} ${esc(translate('columns'))}${dayCount ? ` &middot; ${dayCount} ${esc(translate('days'))}` : ''}</p><p>${esc(t.rows.slice(0, 3).map(row => row[title] ?? row[0] ?? '').join(' · '))}</p></div>`;
   }
   const cellAttrs = (r: number, c: number): string => `data-field-id="${id}:t:${r}:${c}"`;
   const head = t.columns
@@ -88,6 +89,9 @@ export function tableInputHtml(input: InputModelItem): string {
           <button type="button" class="table-btn" data-table-add-row${t.columns.length ? '' : ' disabled'}>+ Row</button>
           ${fixed ? '' : '<button type="button" class="table-btn" data-table-add-col>+ Column</button>'}
           <span class="table-toolbar-gap"></span>
+          <input type="file" hidden data-table-file accept="${TABLE_FILE_ACCEPT}">
+          <button type="button" class="table-btn" data-table-import title="Import an Excel (.xlsx) or CSV (.csv) file">${esc(translate('Import .xlsx / .csv'))}</button>
+          <button type="button" class="table-btn" data-table-export${t.columns.length ? '' : ' disabled'} title="Export this table as Excel (.xlsx) or CSV (.csv)">${esc(translate('Export .xlsx / .csv'))}</button>
           <button type="button" class="table-btn" data-table-paste title="Replace with the table on your clipboard">Replace table</button>
           <button type="button" class="table-btn" data-table-copy${t.rows.length ? '' : ' disabled'} title="Copy as a table for Sheets, Docs, Slack&#8230;">Copy</button>
         </div>

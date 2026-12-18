@@ -57,6 +57,14 @@ import type { DialogChoice } from '../components/confirm-dialog.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import type { InstalledToolTrust } from './installed-tools.ts';
 import { setPendingVerify } from './verify-handoff.ts';
+import {
+  docxDropChoices,
+  hasPendingDocxFile,
+  openDocxInDocStudio,
+  openDocxInWrite,
+  setPendingDocxFile,
+  takePendingDocxFile,
+} from './drop-router-office.ts';
 import { noteOpenIntent } from './open-intent.ts';
 import { deepLinkToHash } from './deep-link.ts';
 import { tauriInvoke } from './nearby-boot.ts';
@@ -241,12 +249,19 @@ const onRebrandRoute = (): boolean => /^#\/rebrand([?/]|$)/.test(window.location
 
 let pendingConvertFile: File | null = null;
 
+/** Stage a file for `#/convert` to open immediately on mount. */
+export function setPendingConvertFile(file: File): void {
+  pendingConvertFile = file;
+}
+
 /** Consume a file sent directly to the dedicated Convert view. */
 export function takePendingConvertFile(): File | null {
   const f = pendingConvertFile;
   pendingConvertFile = null;
   return f;
 }
+
+export { hasPendingDocxFile, setPendingDocxFile, takePendingDocxFile };
 
 /** Stage bytes without navigating; URL intake owns the fresh destination route. */
 export function stageUrlFile(target: string, file: File): () => void {
@@ -290,6 +305,11 @@ export function openFileInUtility(target: NativeUtilityTarget, file: File): void
 let pendingToolSeed: { toolId: string; values: Record<string, unknown> } | null = null;
 
 let pendingSpreadsheetFile: File | null = null;
+
+/** Stage a spreadsheet file for `#/data` to open immediately on mount. */
+export function setPendingSpreadsheetFile(file: File): void {
+  pendingSpreadsheetFile = file;
+}
 
 /** Consume a spreadsheet handed to the universal opener - single use. The
  *  dedicated #/data utility owns worksheet selection, editing and download, so
@@ -695,9 +715,9 @@ export function dropChooserChoices(s: Sniff, ctx: ChooserContext): DialogChoice[
     choices.push({ id: 'library', label: t('Add slides to your library'), primary: !choices.some((c) => c.primary) });
     choices.push({ id: 'extract', label: t('Extract content (Markdown)') });
   }
-  // A Word document has no picture route - its content IS the file.
+  // A Word document opens ready to edit in Doc Studio or Write, converts, or stores in Assets.
   if (single && s.docx) {
-    choices.push({ id: 'extract', label: t('Extract content (Markdown)'), primary: true });
+    choices.push(...docxDropChoices(has));
   }
   // A table opens in the dedicated on-device spreadsheet utility. Chart stays
   // beside it when present, but never steals an OS-level spreadsheet open.
@@ -1700,6 +1720,7 @@ export async function openDropChooser(
   if (s.backup) { await importBackupZipDrop(first, host); return; }
   const allIngestable = single && s.media || files.every(
     (f) => isMediaFile(f) || picker.isPdfUpload(f) || picker.isPptxUpload(f)
+      || /\.docx$/i.test(f.name) || f.type === DOCX_MIME || DATA_DROP_RE.test(f.name)
       || TEXT_DROP_RE.test(f.name) || /^text\//i.test(f.type),
   );
 
@@ -1788,21 +1809,12 @@ export async function openDropChooser(
         routeToConsumer('#/tool/design', onToolRoute('design'));
         break;
       case 'design-system':
-        // The studio's own import flow owns the parsing - colours, fonts, logos,
-        // the semantic-mapping review and the PDF scan all live there - so this
-        // route hands over the FILE and names the source it needs. views/start.ts
-        // consumes the stash on mount (takePendingDesignSystemFile) and opens the
-        // stage that file wants; the `?source=` is what it falls back to if the
-        // stash has already been spent.
+        // Views/start.ts consumes the stash on mount (takePendingDesignSystemFile).
         pendingDesignSystemFile = first;
-        routeToConsumer(
-          s.pdf ? '#/start?source=pdf' : '#/start?source=file',
-          /^#\/start([?/]|$)/.test(window.location.hash),
-        );
+        routeToConsumer(s.pdf ? '#/start?source=pdf' : '#/start?source=file', /^#\/start([?/]|$)/.test(window.location.hash));
         break;
       case 'compress':
-        // Compress is an operation of Pages. The operation goes in the address, where it
-        // outranks whatever operation Pages was last left on; the PDF goes in the stash.
+        // Compress is an operation of Pages; the operation goes in the address and the PDF in the stash.
         pendingToolFile = { toolId: 'pages', file: first };
         routeToConsumer('#/tool/pages?operation=compress', onToolRoute('pages'));
         break;
@@ -1811,10 +1823,7 @@ export async function openDropChooser(
         routeToConsumer('#/data', /^#\/data([?/]|$)/.test(window.location.hash));
         break;
       case 'chart': {
-        // Rows → Chart's data field (a longtext taking CSV/TSV): the decode is the
-        // field's own data-source one (xlsx → CSV, a sheet picker when there is more
-        // than one sheet), then the one-shot seed the tool view folds into its
-        // initial values on mount. Cancelling the sheet picker cancels the route.
+        // Rows → Chart's data field (xlsx → CSV with sheet picker when >1 sheet).
         if (first.size > DATA_MAX_BYTES) {
           announce(t('That file is too big to chart - the limit is 8 MB.'), { assertive: true });
           break;
@@ -1832,6 +1841,17 @@ export async function openDropChooser(
         break;
       case 'library':
         await ingestToLibrary(files, host, picker, opts.onStored, opts.source);
+        break;
+      case 'doc-studio':
+        // Hand the Word document straight to Doc Studio's TipTap editor.
+        openDocxInDocStudio(first, setPendingToolSeed, (hash) => routeToConsumer(hash, onToolRoute('doc-studio')));
+        break;
+      case 'write':
+        await openDocxInWrite(first, opts.source === 'share-target' ? 'Share' : 'Drop');
+        break;
+      case 'convert':
+        pendingConvertFile = first;
+        routeToConsumer('#/convert', /^#\/convert([?/]|$)/.test(window.location.hash));
         break;
       case 'extract':
         await extractOfficeMarkdown(first, host);

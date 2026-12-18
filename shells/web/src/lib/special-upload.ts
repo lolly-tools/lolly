@@ -11,7 +11,30 @@ interface SpecialUploadHost {
   };
 }
 export async function tryStoreSpecialUpload(host: SpecialUploadHost, file: File): Promise<AssetRef | null> {
-  const format = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const docx = ext === 'docx' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  if (docx) {
+    const limit = 64 * 1024 * 1024;
+    if (!file.size || file.size > limit) throw new Error('Choose a Word document smaller than 64 MB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const [{ inflatePptx }, { isDocx }] = await Promise.all([
+      import('../bridge/pptx.ts'),
+      import('@lolly/engine'),
+    ]);
+    const parts = await inflatePptx(bytes);
+    if (!isDocx(parts)) throw new Error('That file is not a valid Word (.docx) document.');
+    const id = `user/upload/${crypto.randomUUID()}`;
+    const name = /\.docx$/i.test(file.name) ? file.name : `${file.name || 'document'}.docx`;
+    await host.assets._uploadUserAsset({
+      id,
+      type: 'data',
+      format: 'docx',
+      blob: file,
+      meta: { name, format: 'docx' },
+    });
+    return host.assets.get(id);
+  }
+  const format = ext;
   const font = ['ttf', 'otf', 'woff', 'woff2'].includes(format);
   if (!font && format !== 'mogrt') return null;
   const limit = font ? 32 * 1024 * 1024 : MOGRT_LIMIT;

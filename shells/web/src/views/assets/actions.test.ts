@@ -94,3 +94,83 @@ test('PDF, SVG, AI and PSD assets offer Open in Unpack and hand bytes + catalog 
   assert.equal(pending.file.name, 'Primary mark.svg');
   assert.equal(pending.assetId, 'inst/marks/primary');
 });
+
+test('Word (.docx) and spreadsheet (.xlsx / .csv / .tsv) assets offer dedicated editor and tool routes', async () => {
+  const { routeChoices, canOpen, canConvert } = await import('./actions.ts');
+  const { writeDocx, writeXlsxWorkbook } = await import('@lolly/engine');
+  const { tryStoreSpecialUpload } = await import('../../lib/special-upload.ts');
+  const { executeOfficeAssetRoute, openTabularAssetInTool } = await import('../picker-office.ts');
+  const { takePendingDocxFile, takePendingSpreadsheetFile, takePendingToolSeed } = await import('../../lib/drop-router.ts');
+
+  const docxBytes = writeDocx({
+    title: 'Board Memo',
+    blocks: [{ type: 'heading', level: 1, inlines: [{ type: 'text', text: 'Board Memo' }] }],
+  });
+  const storedRecords: Array<{ id: string; type: string; format: string; meta: Record<string, unknown> }> = [];
+  const uploadHost = {
+    assets: {
+      async _uploadUserAsset(rec: { id: string; type: string; format: string; blob: Blob; meta: Record<string, unknown> }) {
+        storedRecords.push(rec);
+      },
+      async get(id: string) {
+        const rec = storedRecords.find((r) => r.id === id)!;
+        return { id: rec.id, type: rec.type, format: rec.format, source: 'user', url: 'blob:docx', meta: rec.meta } as unknown as AssetRef;
+      },
+    },
+  };
+  const docxRef = await tryStoreSpecialUpload(
+    uploadHost as unknown as Parameters<typeof tryStoreSpecialUpload>[0],
+    new File([docxBytes as BlobPart], 'Board Memo.docx'),
+  );
+  assert.ok(docxRef);
+  assert.equal(docxRef.format, 'docx');
+  assert.equal(canOpen(cat, [docxRef]), true);
+  assert.equal(canConvert(cat, [docxRef]), true);
+  assert.deepEqual(
+    routeChoices(cat, [docxRef]).map((r) => r.id),
+    ['doc-studio', 'write'],
+  );
+
+  // Executing Edit in Doc Studio stages the .docx file and title seed.
+  await executeOfficeAssetRoute(
+    { assets: { bytes: async () => docxBytes } } as unknown as Parameters<typeof executeOfficeAssetRoute>[0],
+    docxRef,
+    'doc-studio',
+  );
+  const stagedDocx = takePendingDocxFile();
+  assert.ok(stagedDocx);
+  assert.equal(stagedDocx.name, 'Board Memo.docx');
+  assert.deepEqual(takePendingToolSeed('doc-studio'), { docTitle: 'Board Memo' });
+
+  // Spreadsheet assets offer Open in Spreadsheet and Use in tool...
+  const xlsxBytes = writeXlsxWorkbook([
+    { name: 'Criteria', rows: [['Criterion', 'Score', 'Evidence'], ['Security', '0.9', 'SOC2 audited']] },
+  ]);
+  const xlsxRef = { id: 'user/upload/scores', type: 'data', format: 'xlsx', source: 'user', meta: { name: 'Scores.xlsx' } } as unknown as AssetRef;
+  assert.deepEqual(
+    routeChoices(cat, [xlsxRef]).map((r) => r.id),
+    ['spreadsheet', 'use-in-tool'],
+  );
+
+  await executeOfficeAssetRoute(
+    { assets: { bytes: async () => xlsxBytes } } as unknown as Parameters<typeof executeOfficeAssetRoute>[0],
+    xlsxRef,
+    'spreadsheet',
+  );
+  const stagedSheet = takePendingSpreadsheetFile();
+  assert.ok(stagedSheet);
+  assert.equal(stagedSheet.name, 'Scores.xlsx');
+
+  const opened = await openTabularAssetInTool(
+    { assets: { bytes: async () => xlsxBytes } } as unknown as Parameters<typeof openTabularAssetInTool>[0],
+    xlsxRef,
+    { toolId: 'scorecard' },
+  );
+  assert.equal(opened, true);
+  assert.deepEqual(takePendingToolSeed('scorecard'), {
+    criteria: {
+      columns: ['Criterion', 'Score', 'Evidence'],
+      rows: [['Security', '0.9', 'SOC2 audited']],
+    },
+  });
+});

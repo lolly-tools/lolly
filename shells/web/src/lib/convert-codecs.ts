@@ -66,8 +66,16 @@ export function targetsFor(kind: string): Target[] {
       return [{ id: 'html', label: 'HTML document (.html)', ext: 'html', mime: 'text/html' }, { id: 'rtf', label: 'RTF document (.rtf)', ext: 'rtf', mime: 'application/rtf' }, { id: 'docx', label: 'Word document (.docx)', ext: 'docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }, { id: 'odt', label: 'OpenDocument text (.odt)', ext: 'odt', mime: 'application/vnd.oasis.opendocument.text' }];
     case 'pdf':
       return [MD_OUT, { id: 'pdf-split', label: 'Separate PDFs for every page (.zip)', ext: 'zip', mime: 'application/zip' }, { id: 'pdf-pages-png', label: 'PNG images for every page (.zip)', ext: 'zip', mime: 'application/zip' }, { id: 'pdf-clean', label: 'PDF · remove descriptive metadata', ext: 'pdf', mime: 'application/pdf' }, { id: 'pdf-optimize', label: 'PDF · structural compression', ext: 'pdf', mime: 'application/pdf' }];
-    case 'pptx': case 'docx':
+    case 'pptx':
       return [MD_OUT];
+    case 'docx':
+      return [
+        MD_OUT,
+        { id: 'html', label: 'HTML document (.html)', ext: 'html', mime: 'text/html' },
+        { id: 'odt', label: 'OpenDocument text (.odt)', ext: 'odt', mime: 'application/vnd.oasis.opendocument.text' },
+        { id: 'rtf', label: 'RTF document (.rtf)', ext: 'rtf', mime: 'application/rtf' },
+        { id: 'txt', label: 'Plain text (.txt)', ext: 'txt', mime: 'text/plain' },
+      ];
     default: return [];
   }
 }
@@ -127,7 +135,7 @@ export function detectKind(bytes: Uint8Array, file: File): string {
   if (/\.csv$/i.test(file.name) || /^text\/csv/.test(file.type)) return 'csv';
   if (/\.json$/i.test(file.name) || (/^application\/json/.test(file.type) && /^\s*[[{]/.test(head))) return 'json';
   if (/^image\//.test(file.type) || /\.(png|jpe?g|webp|gif|avif|bmp|heic|heif|tiff?)$/i.test(file.name) || needsSharedDecoder(bytes)) return 'raster';
-  if (/\.(txt|md|markdown)$/i.test(file.name)) return 'text';
+  if (/\.(txt|md|markdown)$/i.test(file.name) || /^text\/(?:plain|markdown)/i.test(file.type)) return 'text';
   // A video for the AV column. The kind is a coarse gate; the real capability check is
   // probeVideo (mediabunny), which refuses anything the copy engines cannot read.
   if (/^video\//.test(file.type) || /\.(mp4|m4v|mov|qt|mkv|webm)$/i.test(file.name)) return 'video';
@@ -212,10 +220,34 @@ export async function convert(bytes: Uint8Array, kind: string, target: Target, f
   // Documents → Markdown. The office packages go through the shared extractor (lazy:
   // it pulls fflate + the engine readers); a document that carried images comes back
   // as a zip of the markdown plus its media/ files, which the caller names .zip.
-  if (kind === 'pptx' || kind === 'docx') {
+  if (kind === 'pptx') {
     const { officeToMarkdown, markdownDownload } = await import('../lib/office-text.ts');
     const content = await officeToMarkdown(bytes, file.name);
-    return markdownDownload(content, kind === 'pptx' ? 'deck.md' : 'doc.md');
+    return markdownDownload(content, 'deck.md');
+  }
+  if (kind === 'docx') {
+    const title = file.name.replace(/\.docx$/i, '').trim() || 'document';
+    if (target.id === 'md') {
+      const { docxToMarkdown, markdownDownload } = await import('../lib/office-text.ts');
+      return markdownDownload(await docxToMarkdown(bytes), 'doc.md');
+    }
+    if (target.id === 'html') {
+      const [{ docxToHtml }, { wrapBodyAsStandaloneHtml }] = await Promise.all([
+        import('../lib/office-text.ts'),
+        import('./text-doc-export.ts'),
+      ]);
+      const { html } = await docxToHtml(bytes);
+      return new Blob([wrapBodyAsStandaloneHtml(html, title)], { type: target.mime });
+    }
+    const [{ docxToMarkdown }, mod] = await Promise.all([
+      import('../lib/office-text.ts'),
+      import('./text-doc-export.ts'),
+    ]);
+    const { markdown } = await docxToMarkdown(bytes);
+    if (target.id === 'odt') return mod.mdToOdtBlob(markdown, title);
+    if (target.id === 'rtf') return new Blob([mod.mdToRtf(markdown)], { type: target.mime });
+    if (target.id === 'txt') return new Blob([mod.mdToPlainText(markdown)], { type: target.mime });
+    throw new Error('Unsupported Word document conversion.');
   }
   if (kind === 'text') {
     if (bytes.byteLength > 4 * 1024 * 1024) throw new Error('Text conversion supports files of up to 4 MiB.');
@@ -225,7 +257,7 @@ export async function convert(bytes: Uint8Array, kind: string, target: Target, f
     const title = file.name.replace(/\.[^.]+$/, '');
     if (target.id === 'html') return new Blob([mod.mdToStandaloneHtml(text, title)], { type: target.mime });
     if (target.id === 'rtf') return new Blob([mod.mdToRtf(text)], { type: target.mime });
-    if (target.id === 'docx') return mod.mdToDocxBlob(text, title);
+    if (target.id === 'docx') return mod.mdToRichDocxBlob(text, title);
     if (target.id === 'odt') return mod.mdToOdtBlob(text, title);
     throw new Error('Unsupported text document conversion.');
   }

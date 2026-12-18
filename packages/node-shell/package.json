@@ -22,6 +22,7 @@
     "./geometry-clipping-node": "./src/geometry-clipping-node.ts",
     "./geometry-clip.wasm": "./wasm/geometry-kernel/geometry-clip.wasm",
     "./asset-bytes": "./src/asset-bytes.ts",
+    "./doc-blocks": "./src/doc-blocks.ts",
     "./hook-worker": "./src/hook-worker.ts",
     ".": "./src/index.ts",
     "./file-operations": "./src/file-operations.ts",

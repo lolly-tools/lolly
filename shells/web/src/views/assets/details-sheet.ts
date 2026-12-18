@@ -988,7 +988,7 @@ export function wireSheetEvents(dt: DetailsCtx): void {
           const monoStack = rootStyle.getPropertyValue('--font-mono').trim();
           if (fmt === 'html') await host.export.download(new Blob([mod.mdToStandaloneHtml(text, base, { fontStack, monoStack })], { type: 'text/html' }), `${base}.html`);
           else if (fmt === 'rtf') await host.export.download(new Blob([mod.mdToRtf(text)], { type: 'application/rtf' }), `${base}.rtf`);
-          else if (fmt === 'docx') await host.export.download(await mod.mdToDocxBlob(text, base), `${base}.docx`);
+          else if (fmt === 'docx') await host.export.download(mod.mdToRichDocxBlob(text, base), `${base}.docx`);
           else if (fmt === 'odt') await host.export.download(await mod.mdToOdtBlob(text, base), `${base}.odt`);
         }
       } catch {

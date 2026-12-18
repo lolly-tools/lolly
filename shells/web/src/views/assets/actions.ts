@@ -11,7 +11,28 @@ import { t } from '../../i18n.ts';
 import { LOFI_TUNE_FORMAT, lofiTuneFromMeta } from '../../lib/lofi-tune.ts';
 import { musicEditorHash } from '../../lib/neurospicy-lofi.ts';
 import { workspaceTemplateOf } from '../../lib/workspace-templates.ts';
+import {
+  executeOfficeAssetRoute,
+  officeAssetRouteChoices,
+  officeFormatOf,
+  type OfficeAssetRoute,
+} from '../picker-office.ts';
 import { bindOp, type CatCtx } from './context.ts';
+
+function catalogHasTool(cat: CatCtx, toolId: string): boolean {
+  const list = (
+    globalThis as {
+      window?: {
+        __toolIndex?: { tools?: Array<{ id: string; capabilities?: string[]; requires?: string[] }> };
+      };
+    }
+  ).window?.__toolIndex?.tools;
+  if (!list?.length) return true;
+  const entry = list.find((tool) => tool.id === toolId);
+  if (!entry) return false;
+  if (!cat.host) return true;
+  return toolSupport(entry, cat.host.capabilities, presentApis(cat.host)).status === 'ok';
+}
 
 export function selection(cat: CatCtx): AssetRef[] {
   const refs = [...cat.selected].map(id => cat.assetById.get(id));
@@ -57,11 +78,14 @@ export async function openAssetInUnpack(host: Pick<HostV1, 'assets'>, ref: Asset
  * The app's own editors for `refs`. A saved tune opens in the music generator with
  * its recipe, and a PDF, SVG, AI or PSD file from any source opens in Unpack.
  */
-export function routeChoices(_cat: CatCtx, refs: AssetRef[]): RouteChoice[] {
+export function routeChoices(cat: CatCtx, refs: AssetRef[]): RouteChoice[] {
   if (refs.length !== 1) return [];
   const ref = refs[0]!;
   if (unpackFormatOf(ref)) {
     return [{ id: 'unpack', label: t('Open in Unpack'), icon: icon('document'), hash: '#/unpack' }];
+  }
+  if (officeFormatOf(ref)) {
+    return officeAssetRouteChoices(ref, (id) => catalogHasTool(cat, id));
   }
   if (ref.type !== 'audio' || ref.format !== LOFI_TUNE_FORMAT) return [];
   const recipe = lofiTuneFromMeta(ref.meta?.lofi);
@@ -115,6 +139,15 @@ export function openWith(cat: CatCtx, refs: AssetRef[], anchor?: HTMLElement): v
           try {
             await openAssetInUnpack(cat.host, refs[0]!);
             if (cat.mounted) location.hash = route.hash;
+          } catch (error) { announce(error instanceof Error ? error.message : t('Could not open this asset.'), { assertive: true }); }
+          return;
+        }
+        if (['doc-studio', 'write', 'spreadsheet', 'use-in-tool'].includes(route.id)) {
+          try {
+            await executeOfficeAssetRoute(cat.host, refs[0]!, route.id as OfficeAssetRoute['id'], {
+              hasTool: (id) => catalogHasTool(cat, id),
+              isCurrent: () => cat.mounted,
+            });
           } catch (error) { announce(error instanceof Error ? error.message : t('Could not open this asset.'), { assertive: true }); }
           return;
         }

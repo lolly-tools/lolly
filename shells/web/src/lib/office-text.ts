@@ -93,12 +93,13 @@ export function markdownDownload(content: OfficeContent, mdName: string): Blob {
 
 // ── the editor projection (images inlined) ────────────────────────────────────
 
-/** Formats a browser paints from a data: URI. EMF/WMF metafiles and svg are left
- *  out: the first two are unpaintable, and an inlined SVG document is markup the
- *  editor would then hold. */
+/** Formats a browser paints safely from an `<img src="data:...">` URI. EMF/WMF
+ *  metafiles are left out because browsers cannot paint them; SVG inside `<img src>`
+ *  is script-inert and round-trips through `domToRichDoc`. */
 const MEDIA_MIME: Record<string, string> = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp',
+  tif: 'image/tiff', tiff: 'image/tiff', svg: 'image/svg+xml',
 };
 /** A single image bigger than this stays out of the document. */
 const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
@@ -106,12 +107,28 @@ const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
  *  rather than exhausting the heap on an image-heavy document. */
 const TOTAL_MEDIA_CHARS = 64 * 1024 * 1024;
 
+function bytesToBase64DataUrl(bytes: Uint8Array, mime: string): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return `data:${mime};base64,${btoa(bin)}`;
+}
+
 function dataUrl(m: OfficeMedia): string | null {
   const mime = MEDIA_MIME[(/\.([a-z0-9]+)$/i.exec(m.name)?.[1] ?? '').toLowerCase()];
   if (!mime || m.bytes.length > MAX_MEDIA_BYTES) return null;
-  let bin = '';
-  for (let i = 0; i < m.bytes.length; i += 8192) bin += String.fromCharCode(...m.bytes.subarray(i, i + 8192));
-  return `data:${mime};base64,${btoa(bin)}`;
+  return bytesToBase64DataUrl(m.bytes, mime);
+}
+
+/** Convert an image `Blob` (or `blob:` fetch result) into a persistent `data:` URL
+ *  so Doc Studio documents never store ephemeral `blob:` URLs that break on reload. */
+export async function blobToPersistentImageDataUrl(blob: Blob, fallbackName = ''): Promise<string | null> {
+  if (!blob.size || blob.size > MAX_MEDIA_BYTES) return null;
+  const ext = (/\.([a-z0-9]+)$/i.exec(fallbackName)?.[1] ?? '').toLowerCase();
+  const rawType = blob.type.split(';')[0]?.trim().toLowerCase() ?? '';
+  const mime = rawType.startsWith('image/') ? rawType : (MEDIA_MIME[ext] ?? '');
+  if (!mime) return null;
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return bytesToBase64DataUrl(bytes, mime);
 }
 
 /**
@@ -122,15 +139,23 @@ function dataUrl(m: OfficeMedia): string | null {
  * exhausted the heap (the discipline deck-editor's makeMediaResolver documents).
  * An unresolvable image drops to an empty ref, which htmlFromBlocks omits.
  */
-export async function docxToHtml(bytes: Uint8Array): Promise<{ html: string; dropped: number; sourceAuthor?: string }> {
+export async function docxToHtml(
+  bytes: Uint8Array,
+  opts?: { persistMedia?: (media: OfficeMedia) => Promise<string | null> },
+): Promise<{ html: string; dropped: number; sourceAuthor?: string }> {
   const { blocks, media, sourceAuthor } = await readDocxFile(bytes);
   const urls = new Map<string, string>();
   let chars = 0;
   let dropped = 0;
   for (const m of media) {
-    const url = chars > TOTAL_MEDIA_CHARS ? null : dataUrl(m);
+    let url: string | null = null;
+    if (opts?.persistMedia) {
+      url = await opts.persistMedia(m).catch(() => null);
+      if (url?.startsWith('blob:')) url = null;
+    }
+    if (!url) url = chars > TOTAL_MEDIA_CHARS ? null : dataUrl(m);
     if (!url) { dropped++; continue; }
-    chars += url.length;
+    if (url.startsWith('data:')) chars += url.length;
     urls.set(m.name, url);
   }
   const inlined = blocks.map((b) => (b.type === 'image' ? { ...b, ref: urls.get(b.ref) ?? '' } : b));

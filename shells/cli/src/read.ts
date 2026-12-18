@@ -84,11 +84,11 @@ function asCliError(err: unknown): unknown {
 }
 
 async function readSource(source: string): Promise<{ bytes: Uint8Array; name: string }> {
-  if (!source) throw usageError('lolly read needs a deck: a .pptx, a .pdf or a Photoshop .psd file, or - for standard input.', 'MISSING_ARGUMENT');
+  if (!source) throw usageError('lolly read needs a file: a .pptx, .docx, .xlsx, .pdf or Photoshop .psd file, or - for standard input.', 'MISSING_ARGUMENT');
   if (source !== '-') {
     const info = await stat(resolve(process.cwd(), source)).catch(() => null);
     if (info?.isDirectory()) {
-      throw usageError(`${source} is a folder; lolly read takes one deck file (.pptx, .pdf, .psd) or - for standard input.`, 'SOURCE_IS_FOLDER');
+      throw usageError(`${source} is a folder; lolly read takes one deck file (.pptx, .docx, .xlsx, .pdf, .psd) or - for standard input.`, 'SOURCE_IS_FOLDER');
     }
   }
   const bytes = source === '-' ? new Uint8Array(await readStdin()) : new Uint8Array(await readFile(resolve(process.cwd(), source)));
