@@ -414,7 +414,7 @@ export async function newSlideFromArchetype(
   fc.selection = new Set(fc.stageEl?.dataset?.designViewMode === 'slide' ? [] : [frameId]);
   fc.select.commit(nextBoxes);
   fc.chromeSync.renderChrome();
-  fc.editorState.focusArtboardWhenPainted(frameId);
+  fc.editorState?.focusArtboardWhenPainted?.(frameId);
   return frameId;
 }
 

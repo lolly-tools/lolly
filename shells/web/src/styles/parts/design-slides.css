@@ -369,11 +369,15 @@
   width: 100%;
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--ui-color-focus-ring);
+  border: 1px solid var(--ui-color-border-default);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
   font: inherit;
   font-size: var(--ui-type-meta);
+}
+.dsn-rename-input:focus {
+  border-color: var(--ui-color-focus-ring);
+  outline: none;
 }
 
 .dsn-more {
