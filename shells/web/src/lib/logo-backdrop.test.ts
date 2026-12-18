@@ -66,6 +66,31 @@ test('parseCssColor handles hex, rgb/rgba, hsl, oklch, oklab, color(srgb) and gr
 
   const darkGrad = parseGradientColor('linear-gradient(180deg, #0b1220 0%, #111827 100%)');
   assert.ok(darkGrad && relativeLuminance(darkGrad.r, darkGrad.g, darkGrad.b) < 0.03);
+
+  // WebKit CSS Color 4/5 functional serialization (e.g. color(srgb-linear ...)) falls back to the 1x1 2D canvas parser when doc is provided.
+  const dom = new JSDOM('<!doctype html><html><body></body></html>');
+  const doc = dom.window.document;
+  const origCreateElement = doc.createElement.bind(doc);
+  doc.createElement = ((tag: string) => {
+    if (tag.toLowerCase() === 'canvas') {
+      let currentStyle = '#00000000';
+      const fakeCtx = {
+        get fillStyle() { return currentStyle; },
+        set fillStyle(val: string) { currentStyle = val; },
+        clearRect() {},
+        fillRect() {},
+        getImageData() {
+          if (currentStyle === '#123456') return { data: new Uint8ClampedArray([0x12, 0x34, 0x56, 255]) };
+          if (currentStyle === 'color(srgb-linear 0.9 0.8 0.2)') return { data: new Uint8ClampedArray([242, 230, 130, 255]) };
+          return { data: new Uint8ClampedArray([0, 0, 0, 0]) };
+        },
+      };
+      return { width: 1, height: 1, getContext: () => fakeCtx } as unknown as HTMLCanvasElement;
+    }
+    return origCreateElement(tag);
+  }) as typeof doc.createElement;
+  assert.equal(parseCssColor('color(srgb-linear 0.9 0.8 0.2)'), null, 'unhandled functional color without doc is not prematurely cached as null');
+  assert.deepEqual(parseCssColor('color(srgb-linear 0.9 0.8 0.2)', doc), { r: 242, g: 230, b: 130, a: 1 });
 });
 
 test('compositeLayers alpha-blends translucent overlays top-down over the base surface', () => {

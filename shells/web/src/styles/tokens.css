@@ -966,24 +966,8 @@ html[data-ui-depth="flat"] {
   --ui-effect-liquid-glass-icon: inset 0 1px 0.5px hsl(0 0% 100% / 0.18), inset 0 -1px 1px hsl(0 0% 0% / 0.32), 0 0 0 0.5px hsl(0 0% 100% / 0.10), 0 4px 12px -2px hsl(0 0% 0% / 0.32);
 }
 
-html[data-liquid-glass="off"] {
-  --ui-liquid-glass-bg: hsl(var(--card));
-  --ui-liquid-glass-panel-bg: hsl(var(--card));
-  --ui-liquid-glass-lens: hsl(var(--muted));
-  --ui-liquid-glass-icon-bg: hsl(var(--muted));
-  --ui-liquid-glass-blur: none;
-  --ui-liquid-glass-panel-blur: none;
-  --ui-liquid-glass-icon-blur: none;
-  --ui-effect-liquid-glass: var(--edge), var(--shadow-2);
-  --ui-effect-liquid-glass-bar: var(--edge);
-  --ui-effect-liquid-glass-panel: var(--edge), var(--shadow-3);
-  --ui-effect-liquid-glass-lens: var(--edge);
-  --ui-effect-liquid-glass-icon: var(--edge);
-}
-
 @media (prefers-reduced-transparency: reduce) {
   :root,
-  html[data-liquid-glass="off"],
   [data-theme="light"],
   [data-theme="dark"],
   [data-theme="brand"] {

@@ -10,11 +10,12 @@
  *     user-agent detection, so Safari on Apple devices, older macOS releases,
  *     Windows, Linux, and Android never render the setting.
  *   - Effective preference (`localStorage['lolly-liquid-glass']`, default On when
- *     unset; `'0'` when explicitly Off on this device) controls both native
- *     UIKit/AppKit glass bars (`data-native-view-tabs`) and Lolly's CSS glass
- *     surfaces (`data-apple-glass="1"` vs `data-liquid-glass="off"`), without
- *     touching `data-native-titlebar="mac"` (window dragging and traffic-light
- *     clearance), themes, tool canvases, exports, or OS accessibility settings.
+ *     unset; `'0'` when explicitly Off on this device) controls native UIKit and
+ *     AppKit glass bars (`data-native-view-tabs`) and Apple-only extra glass
+ *     surfaces (`data-apple-glass="1"` vs `data-liquid-glass="off"`), falling
+ *     back to standard borderless Lolly controls without touching
+ *     `data-native-titlebar="mac"` (window dragging and traffic-light clearance),
+ *     themes, tool canvases, exports, or OS accessibility settings.
  */
 
 export type LiquidGlassPlatform = 'mac' | 'ios';

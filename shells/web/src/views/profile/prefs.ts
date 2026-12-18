@@ -85,7 +85,7 @@ export const liquidGlassRow = (pv: ProfileViewCtx, on: boolean): string => {
   if (!isLiquidGlassCapable(typeof document !== 'undefined' ? document : null)) {
     return '';
   }
-  const tip = helpTip(t('Use Liquid Glass for Lolly\'s navigation and controls. Turn off for solid Lolly controls.'));
+  const tip = helpTip(t('Use native Liquid Glass for Lolly\'s navigation and controls. Turn off to use standard Lolly controls.'));
   const ctlId = 'liquid-glass-pref';
   const checked = on ? ' checked' : '';
   const label = t('Liquid Glass');

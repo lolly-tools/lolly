@@ -323,16 +323,19 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
   if (hit !== undefined) return hit;
 
   let parsed: Rgba | null = null;
+  let handled = false;
   if (s in NAMED_COLORS) {
     parsed = NAMED_COLORS[s] ?? null;
+    handled = true;
   } else if (s.startsWith('#')) {
     parsed = parseHexColor(s);
+    handled = true;
   } else if (s.startsWith('rgb(') || s.startsWith('rgba(')) {
     const open = s.indexOf('(');
     const close = s.lastIndexOf(')');
     if (close > open) {
       const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
-      if (coords.length >= 3) {
+      if (coords.length >= 3 && !coords[0]!.includes('from')) {
         const a = parseAlphaToken(alpha);
         parsed = a <= 0 ? null : {
           r: parseChannel255(coords[0]!),
@@ -340,6 +343,7 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
           b: parseChannel255(coords[2]!),
           a,
         };
+        handled = true;
       }
     }
   } else if (s.startsWith('hsl(') || s.startsWith('hsla(')) {
@@ -347,7 +351,7 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
     const close = s.lastIndexOf(')');
     if (close > open) {
       const { coords, alpha } = splitFuncArgs(s.slice(open + 1, close));
-      if (coords.length >= 3) {
+      if (coords.length >= 3 && !coords[0]!.includes('from')) {
         const a = parseAlphaToken(alpha);
         parsed = a <= 0 ? null : hslToRgba(
           parseHueDegrees(coords[0]!),
@@ -355,6 +359,7 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
           Number.parseFloat(coords[2]!),
           a,
         );
+        handled = true;
       }
     }
   } else if (s.startsWith('oklch(') || s.startsWith('oklab(')) {
@@ -381,6 +386,7 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
             parsed = oklabToRgba(L, aLab, bLab, a);
           }
         }
+        handled = true;
       }
     }
   } else if (s.startsWith('color(')) {
@@ -391,17 +397,18 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
       const spaceEnd = body.search(/\s/);
       const space = body.slice(0, spaceEnd);
       const { coords, alpha } = splitFuncArgs(body.slice(spaceEnd + 1));
-      if (coords.length === 3 && (space === 'srgb' || space === 'display-p3')) {
+      if (coords.length === 3 && (space === 'srgb' || space === 'display-p3') && !coords[0]!.includes('from')) {
         const a = parseAlphaToken(alpha);
         const chan = (tok: string): number => (
           tok.endsWith('%') ? clampByte((Number.parseFloat(tok) / 100) * 255) : clampByte(Number.parseFloat(tok) * 255)
         );
         parsed = a <= 0 ? null : { r: chan(coords[0]!), g: chan(coords[1]!), b: chan(coords[2]!), a };
+        handled = true;
       }
     }
   }
 
-  if (!parsed && doc && !s.startsWith('#') && !s.includes('(')) {
+  if (!handled && doc && !s.startsWith('var(') && !s.startsWith('url(')) {
     const canvas = getPixelCanvas(doc);
     const ctx = canvas?.getContext('2d', { willReadFrequently: true });
     if (ctx) {
@@ -413,14 +420,17 @@ export function parseCssColor(raw: string, doc?: Document): Rgba | null {
         const px = ctx.getImageData(0, 0, 1, 1).data;
         const a = (px[3] ?? 0) / 255;
         if (a > 0) parsed = { r: px[0] ?? 0, g: px[1] ?? 0, b: px[2] ?? 0, a };
+        handled = true;
       } catch {
         parsed = null;
       }
     }
   }
 
-  if (colorCache.size >= COLOR_CACHE_LIMIT) colorCache.clear();
-  colorCache.set(s, parsed);
+  if (parsed !== null || handled) {
+    if (colorCache.size >= COLOR_CACHE_LIMIT) colorCache.clear();
+    colorCache.set(s, parsed);
+  }
   return parsed;
 }
 

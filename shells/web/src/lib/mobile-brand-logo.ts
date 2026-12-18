@@ -228,12 +228,16 @@ function baseSurfacePolarity(look: string): SurfaceLook {
  * adapt contrast smoothly when dark or light content scrolls underneath the mark.
  * Auto-cleans when `topbarEl` is detached on navigation.
  */
+const VIEW_TAB_SAMPLE_OFFSETS = [0.25, 0.5, 0.75] as const;
+const VIEWPORT_SETTLE_DELAYS_MS = [140, 340] as const;
+
 export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLogoHost): () => void {
   const doc = topbarEl.ownerDocument;
   const win = doc.defaultView;
   let disposed = false;
   let generation = 0;
   let rafId = 0;
+  const settleTimers: Array<ReturnType<typeof setTimeout>> = [];
   let facts: MobileLogoFacts | null = null;
   let urls = new Map<string, Promise<string | null>>();
   let slot: HTMLElement | null = topbarEl.querySelector<HTMLElement>(':scope > .mobile-brand-logo');
@@ -242,11 +246,19 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   let monoPolarity: SurfaceLook | null = null;
   let hadAdaptiveTabs = false;
 
+  const clearSettleTimers = (): void => {
+    while (settleTimers.length > 0) {
+      const timer = settleTimers.pop();
+      if (timer !== undefined) clearTimeout(timer);
+    }
+  };
+
   const cancelScheduledSample = (): void => {
     if (rafId !== 0 && win && typeof win.cancelAnimationFrame === 'function') {
       win.cancelAnimationFrame(rafId);
     }
     rafId = 0;
+    clearSettleTimers();
   };
 
   const removeSlot = (): void => {
@@ -303,18 +315,13 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     }
   };
 
-  // Sample each tab at its label. A light card can sit under just half the strip.
+  // Sample each tab across its icon and label so a narrow card gutter at 0.5 does not hide light cards underneath.
   const sampleViewTabs = (): void => {
-    const rawAdaptive =
-      win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() ||
-      win?.getComputedStyle(doc.documentElement).getPropertyValue('--view-tab-adaptive').trim() ||
-      '';
-    const adaptive = rawAdaptive === '1';
-    if (!adaptive && !hadAdaptiveTabs) return;
-    const themeLook = baseSurfacePolarity(lookNow(doc));
     const jelly = doc.querySelector<HTMLElement>('.jelly-nav-wrap:not([hidden])');
-    let nav = topbarEl.querySelector<HTMLElement>('.view-toggle');
-    let exclude: Element | null = topbarEl;
+    let nav =
+      topbarEl.querySelector<HTMLElement>('.view-toggle') ??
+      doc.querySelector<HTMLElement>('#view .gallery-topbar .view-toggle');
+    let exclude: Element | null = nav?.closest('.gallery-topbar') ?? topbarEl;
     if (jelly?.getClientRects().length) {
       nav = jelly;
       exclude = jelly;
@@ -323,6 +330,14 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       exclude = nav?.closest('footer') ?? null;
     }
     if (!nav || nav.hasAttribute('inert') || !nav.getClientRects().length) return;
+    const rawAdaptive =
+      win?.getComputedStyle(nav).getPropertyValue('--view-tab-adaptive').trim() ||
+      win?.getComputedStyle(topbarEl).getPropertyValue('--view-tab-adaptive').trim() ||
+      win?.getComputedStyle(doc.documentElement).getPropertyValue('--view-tab-adaptive').trim() ||
+      '';
+    const adaptive = rawAdaptive === '1';
+    if (!adaptive && !hadAdaptiveTabs) return;
+    const themeLook = baseSurfacePolarity(lookNow(doc));
     const tabs = nav === jelly
       ? jelly.querySelector('jelly-segmented')?.shadowRoot?.querySelectorAll<HTMLElement>('button.segment')
       : nav.querySelectorAll<HTMLElement>('.view-toggle-opt');
@@ -331,7 +346,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     for (const tab of tabs) {
       let ink = '';
       if (adaptive) {
-        const lum = sampleBackdropLuminance(doc, tab.getBoundingClientRect(), exclude, themeLook, [0.5]);
+        const lum = sampleBackdropLuminance(doc, tab.getBoundingClientRect(), exclude, themeLook, VIEW_TAB_SAMPLE_OFFSETS);
         if (lum === null) continue;
         // Keep the previous ink near the point where black and white text have equal contrast.
         const wasLight = tab.dataset.contrastInk === 'light' || (!tab.dataset.contrastInk && themeLook === 'dark');
@@ -460,6 +475,20 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   const isElementNode = (value: EventTarget | null): value is Element =>
     isDomNode(value) && value.nodeType === 1;
 
+  const scheduleViewportSettle = (): void => {
+    if (disposed) return;
+    if (!topbarEl.isConnected) { teardown(); return; }
+    clearSettleTimers();
+    for (const delay of VIEWPORT_SETTLE_DELAYS_MS) {
+      const timer = setTimeout(() => {
+        const idx = settleTimers.indexOf(timer);
+        if (idx !== -1) settleTimers.splice(idx, 1);
+        scheduleSample();
+      }, delay);
+      settleTimers.push(timer);
+    }
+  };
+
   const onScrollOrResize = (event?: Event): void => {
     if (!topbarEl.isConnected) { teardown(); return; }
     if (
@@ -475,6 +504,13 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
       if (!nearTop && !nearBottom) return;
     }
     scheduleSample();
+    scheduleViewportSettle();
+  };
+
+  const onViewportOrTouchSettle = (): void => {
+    if (!topbarEl.isConnected) { teardown(); return; }
+    scheduleSample();
+    scheduleViewportSettle();
   };
 
   const onMediaLoad = (event: Event): void => {
@@ -504,8 +540,12 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
     themes?.disconnect();
     doc.removeEventListener('scroll', onScrollOrResize, true);
     doc.removeEventListener('scrollend', onScrollOrResize, true);
+    doc.removeEventListener('touchend', onViewportOrTouchSettle, true);
+    doc.removeEventListener('touchcancel', onViewportOrTouchSettle, true);
     doc.removeEventListener('load', onMediaLoad, true);
     win?.removeEventListener('resize', onScrollOrResize);
+    win?.visualViewport?.removeEventListener('resize', onViewportOrTouchSettle);
+    win?.visualViewport?.removeEventListener('scroll', onViewportOrTouchSettle);
     win?.removeEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
     for (const ev of NAV_EVENTS) win?.removeEventListener(ev, onNavigate);
     removeSlot();
@@ -625,8 +665,12 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   doc.addEventListener('scroll', onScrollOrResize, { capture: true, passive: true });
   doc.addEventListener('scrollend', onScrollOrResize, { capture: true, passive: true });
+  doc.addEventListener('touchend', onViewportOrTouchSettle, { capture: true, passive: true });
+  doc.addEventListener('touchcancel', onViewportOrTouchSettle, { capture: true, passive: true });
   doc.addEventListener('load', onMediaLoad, true);
   win?.addEventListener('resize', onScrollOrResize, { passive: true });
+  win?.visualViewport?.addEventListener('resize', onViewportOrTouchSettle, { passive: true });
+  win?.visualViewport?.addEventListener('scroll', onViewportOrTouchSettle, { passive: true });
   win?.addEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
   for (const ev of NAV_EVENTS) win?.addEventListener(ev, onNavigate);
 
