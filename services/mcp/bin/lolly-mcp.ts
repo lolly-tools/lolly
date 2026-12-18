@@ -9,7 +9,7 @@
  */
 
 import { dispatch } from '../src/server.ts';
-import { unsupportedNodeMessage } from '@lolly-tools/node-shell/node-patch-level';
+import { parseBoundedJson, unsupportedNodeMessage } from '@lolly-tools/node-shell/node-patch-level';
 import { LiveBridge } from '../src/live-bridge.ts';
 import type { JsonRpcRequest } from '../src/protocol.ts';
 
@@ -52,7 +52,7 @@ process.stdin.on('end', async () => {
 async function handleLine(line: string): Promise<void> {
   let req: JsonRpcRequest;
   try {
-    req = JSON.parse(line) as JsonRpcRequest;
+    req = parseBoundedJson(line) as JsonRpcRequest;
   } catch {
     process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n');
     return;

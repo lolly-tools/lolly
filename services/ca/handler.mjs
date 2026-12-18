@@ -270,13 +270,34 @@ function redirectUriFor(req, provider) {
   return `${proto}://${host}/api/ca/callback/${provider}`;
 }
 
+const MAX_JSON_DEPTH = 64;
+
+function parseBoundedCaJson(text) {
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (inString) {
+      if (code === 0x5c) i += 1;
+      else if (code === 0x22) inString = false;
+      continue;
+    }
+    if (code === 0x22) inString = true;
+    else if (code === 0x7b || code === 0x5b) {
+      depth += 1;
+      if (depth > MAX_JSON_DEPTH) throw new SyntaxError('JSON nesting depth exceeded');
+    } else if ((code === 0x7d || code === 0x5d) && depth > 0) depth -= 1;
+  }
+  return JSON.parse(text);
+}
+
 // JSON body with a 64 KB cap. Vercel's Node helpers may have pre-parsed the
 // body onto req.body; the raw-stream path covers server.mjs and tests.
 async function readJsonBody(req) {
   if (req.body !== undefined && req.body !== null) {
     if (Buffer.isBuffer(req.body) || typeof req.body === 'string') {
       if (Buffer.byteLength(req.body) > BODY_CAP) throw Object.assign(new Error('request body too large'), { statusCode: 413 });
-      try { return JSON.parse(String(req.body)); } catch { return null; }
+      try { return parseBoundedCaJson(String(req.body)); } catch { return null; }
     }
     if (Buffer.byteLength(JSON.stringify(req.body)) > BODY_CAP) throw Object.assign(new Error('request body too large'), { statusCode: 413 });
     return req.body;
@@ -288,7 +309,7 @@ async function readJsonBody(req) {
     if (size > BODY_CAP) throw Object.assign(new Error('request body too large'), { statusCode: 413 });
     chunks.push(chunk);
   }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || 'null'); } catch { return null; }
+  try { return parseBoundedCaJson(Buffer.concat(chunks).toString('utf8') || 'null'); } catch { return null; }
 }
 
 function writeResult(res, result, cors = {}) {

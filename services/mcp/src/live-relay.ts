@@ -8,6 +8,7 @@ import type { LiveToolBridge } from './live.ts';
 import { clientIp, readBody } from './gateway.ts';
 import { dispatch } from './server.ts';
 import { validRequest, validateHttpHeaders } from './negotiation.ts';
+import { parseBoundedJson } from '@lolly-tools/node-shell/node-patch-level';
 
 const json = (res: ServerResponse, status: number, value: unknown): void => {
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(value));
@@ -59,8 +60,8 @@ export function createLiveRelay(env: NodeJS.ProcessEnv = process.env) {
         const times = (attempts.get(ip) ?? []).filter(time => time > now - 60_000);
         if (times.length >= 10 || (!attempts.has(ip) && attempts.size >= 10_000)) { json(res, 429, { error: 'Too many invitations. Try again in a minute.' }); return true; }
         times.push(now); attempts.set(ip, times);
-        const value = JSON.parse(await readBody(req, 8192));
-        if (!value || typeof value.documentId !== 'string' || !/^doc:[a-zA-Z0-9-]{1,128}$/.test(value.documentId) || !['edit', 'read'].includes(value.permission)) { json(res, 400, { error: 'An invitation needs a documentId and edit or read permission.' }); return true; }
+        const value = parseBoundedJson(await readBody(req, 8192)) as { documentId?: unknown; permission?: unknown } | null;
+        if (!value || typeof value.documentId !== 'string' || !/^doc:[a-zA-Z0-9-]{1,128}$/.test(value.documentId) || (value.permission !== 'edit' && value.permission !== 'read')) { json(res, 400, { error: 'An invitation needs a documentId and edit or read permission.' }); return true; }
         const grant = broker.mint(value.documentId, origin, value.permission);
         json(res, 201, { token: grant.token, editorToken: grant.editorToken, expiresAt: grant.expiresAt }); return true;
       }
@@ -71,7 +72,7 @@ export function createLiveRelay(env: NodeJS.ProcessEnv = process.env) {
         const parsed = parseLiveRequest(raw);
         json(res, 200, parsed.ok ? await broker.request(grant, parsed.request) : parsed.reply); return true;
       }
-      const request: unknown = JSON.parse(raw);
+      const request: unknown = parseBoundedJson(raw);
       if (!validRequest(request)) { json(res, 400, { error: 'Invalid JSON-RPC request.' }); return true; }
       const negotiation = validateHttpHeaders(request, req.headers);
       if (negotiation) { json(res, 400, negotiation); return true; }
@@ -95,7 +96,7 @@ export function createLiveRelay(env: NodeJS.ProcessEnv = process.env) {
         ws.once('message', bytes => {
           clearTimeout(timer);
           let token: unknown;
-          try { const data = Array.isArray(bytes) ? Buffer.concat(bytes) : Buffer.from(bytes as ArrayBuffer); if (data.length > 4096) throw new Error('Too large'); token = JSON.parse(data.toString()).editorToken; } catch { ws.close(1008, 'Invalid attachment'); return; }
+          try { const data = Array.isArray(bytes) ? Buffer.concat(bytes) : Buffer.from(bytes as ArrayBuffer); if (data.length > 4096) throw new Error('Too large'); token = (parseBoundedJson(data.toString()) as { editorToken?: unknown } | null)?.editorToken; } catch { ws.close(1008, 'Invalid attachment'); return; }
           const grant = typeof token === 'string' ? broker.attach(token, origin!, ws) : undefined;
           if (!grant) { ws.close(1008, 'Invitation ended'); return; }
           ws.send(JSON.stringify({ type: 'attached', documentId: grant.documentId }));

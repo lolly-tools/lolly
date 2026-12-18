@@ -62,7 +62,7 @@ jobs:
           version: 11.26.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '^24.22.1'
+          node-version: '^24.24.0'
           cache: pnpm
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
       - name: Install packaging tools

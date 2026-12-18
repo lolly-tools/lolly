@@ -51,7 +51,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '^26.12.1'
+          node-version: '^26.15.1'
           cache: pnpm
       - name: Install pinned dependencies
         timeout-minutes: 5
@@ -89,7 +89,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '^26.12.1'
+          node-version: '^26.15.1'
           cache: pnpm
       - name: Install pinned dependencies
         timeout-minutes: 5
@@ -136,7 +136,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '^26.12.1'
+          node-version: '^26.15.1'
           cache: pnpm
       - name: Install pinned dependencies
         timeout-minutes: 5
@@ -164,7 +164,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '^26.12.1'
+          node-version: '^26.15.1'
           cache: pnpm
       - name: Install pinned dependencies
         timeout-minutes: 5

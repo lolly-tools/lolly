@@ -1806,12 +1806,31 @@ function redirectUriFor(req, provider) {
   const proto = forwarded || (/^(localhost|127\.)/.test(host) ? "http" : "https");
   return `${proto}://${host}/api/ca/callback/${provider}`;
 }
+var MAX_JSON_DEPTH = 64;
+function parseBoundedCaJson(text) {
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (inString) {
+      if (code === 92) i += 1;
+      else if (code === 34) inString = false;
+      continue;
+    }
+    if (code === 34) inString = true;
+    else if (code === 123 || code === 91) {
+      depth += 1;
+      if (depth > MAX_JSON_DEPTH) throw new SyntaxError("JSON nesting depth exceeded");
+    } else if ((code === 125 || code === 93) && depth > 0) depth -= 1;
+  }
+  return JSON.parse(text);
+}
 async function readJsonBody(req) {
   if (req.body !== void 0 && req.body !== null) {
     if (Buffer.isBuffer(req.body) || typeof req.body === "string") {
       if (Buffer.byteLength(req.body) > BODY_CAP) throw Object.assign(new Error("request body too large"), { statusCode: 413 });
       try {
-        return JSON.parse(String(req.body));
+        return parseBoundedCaJson(String(req.body));
       } catch {
         return null;
       }
@@ -1827,7 +1846,7 @@ async function readJsonBody(req) {
     chunks.push(chunk);
   }
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "null");
+    return parseBoundedCaJson(Buffer.concat(chunks).toString("utf8") || "null");
   } catch {
     return null;
   }

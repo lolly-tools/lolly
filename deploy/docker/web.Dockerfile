@@ -5,7 +5,7 @@
 # Supply the reviewed source SHA, profile and public pin as build arguments.
 # No dependency installation, compiler or private signing material runs here.
 
-FROM node:26-bookworm@sha256:b7087bc4d973034b30854b378ba107f9fab622b47514cb7e2592e41b8bab8d49 AS verify
+FROM node:26-bookworm@sha256:6b66aa7127c32ec7d85f8848f27144d574d5a8dae9616489ade726b912329eae AS verify
 WORKDIR /src
 ARG LOLLY_PROFILE=lolly-start
 ARG LOLLY_RELEASE_SOURCE

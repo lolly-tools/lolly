@@ -56,14 +56,15 @@ The script installs these for you when it can; here's what it needs and how to g
 |---|---|---|
 | **Package manager** | [Homebrew](https://brew.sh) | `zypper` (built in) |
 | **git** | `brew install git` (or Xcode CLT) | `sudo zypper install git` |
-| **Node** 22.23.4+, 24.22.1+ or 26.12.1+ | `brew install node@22` | `sudo zypper install nodejs22 npm22` |
+| **Node** 22.23.5+, 24.22.3+ or 26.15.1+ | `brew install node@22` | `sudo zypper install nodejs22 npm22` |
 
-**Why these releases?** Node's own Brotli decoder, which `fetch` uses on compressed
-responses, had an out-of-bounds write (CVE-2026-111497). It is fixed in Node **22.23.4**,
-**24.22.1** and **26.12.1**, and Lolly no longer accepts an older release of any line: the
-packages' `engines` field is `^22.23.4 || ^24.22.1 || >=26.12.1`, `pnpm install` refuses
-anything outside it, and the CLI, the TUI and the MCP server refuse to start. Nodes 23 and
-25 never got the fix. `.nvmrc` selects **26** for development and primary CI.
+**Why these releases?** Older Node releases carry known V8 `JSON.parse` (CVE-2026-143945 on
+Node 26 below 26.15.1), TLS/HTTP/2 (CVE-2026-123864) and Brotli decoder (CVE-2026-111497)
+flaws. They are fixed in Node **22.23.5**, **24.22.3** and **26.15.1**, and Lolly no longer
+accepts an older release of any line: the packages' `engines` field is
+`^22.23.5 || ^24.22.3 || >=26.15.1`, `pnpm install` refuses anything outside that range,
+and the CLI, the TUI, the CA and the MCP server refuse to start. Nodes 23 and 25 never got
+the fixes. `.nvmrc` selects **26** for development and primary CI.
 
 If your distro's packaged Node is older than that, use [**nvm**](https://github.com/nvm-sh/nvm),
 which honours `.nvmrc`:

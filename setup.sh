@@ -18,10 +18,10 @@
 set -euo pipefail
 
 # ── config ──────────────────────────────────────────────────────────────────────
-# Node must carry the Brotli fix for CVE-2026-111497 (package.json engines): 22.23.4 or
-# later on Node 22, 24.22.1 or later on Node 24, or 26.12.1 or later. Every one of those
-# also runs the repo's TypeScript sources directly. `.nvmrc` selects 26.
-NODE_FLOOR_WORDS="22.23.4+ on Node 22, 24.22.1+ on Node 24, or 26.12.1+"
+# Node must carry the V8 JSON.parse, TLS, HTTP/2 and Brotli fixes (package.json engines):
+# 22.23.5 or later on Node 22, 24.22.3 or later on Node 24, or 26.15.1 or later. Every one
+# of those also runs the repo's TypeScript sources directly. `.nvmrc` selects 26.
+NODE_FLOOR_WORDS="22.23.5+ on Node 22, 24.22.3+ on Node 24, or 26.15.1+"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 WITH_SUSE=0
@@ -108,9 +108,9 @@ node_ok() {
   have node || return 1
   local maj min pat; maj="$(node_major)"; min="$(node_minor)"; pat="$(node_patch)"
   case "$maj" in
-    22) node_at_least "$min" "$pat" 23 4 ;;
-    24) node_at_least "$min" "$pat" 22 1 ;;
-    26) node_at_least "$min" "$pat" 12 1 ;;
+    22) node_at_least "$min" "$pat" 23 5 ;;
+    24) node_at_least "$min" "$pat" 22 3 ;;
+    26) node_at_least "$min" "$pat" 15 1 ;;
     *) [ "$maj" -gt 26 ] ;;
   esac
 }

@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:c9726f54-22cf-4a19-8d0f-a2d326f70f75",
+  "serialNumber": "urn:uuid:aec1b8b3-2cfb-42bb-86d1-7105c4347ad1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-16T05:08:26.096Z",
+    "timestamp": "2026-12-18T12:27:58.368Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -24652,10 +24652,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40hono/node-server@2.0.12",
+      "bom-ref": "pkg:npm/%40hono/node-server@2.1.13",
       "name": "@hono/node-server",
-      "version": "2.0.12",
-      "purl": "pkg:npm/%40hono/node-server@2.0.12",
+      "version": "2.1.13",
+      "purl": "pkg:npm/%40hono/node-server@2.1.13",
       "scope": "excluded",
       "licenses": [
         {
@@ -24667,7 +24667,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "796a5062bebbb6a24b79a49497443e4eabae61f51d4e26e9389954315d857d43fbf8aa820b94ee7e7c279572fa9a86d90496c601845ded9bc404309b2c89e386"
+          "content": "fc6ba74828a684928c9afde3444cece6a9350e55b18c44edcb196ab1005212c1bb2d451e5690f6544c2b0ec0aa5388dd79d468767849a4e1d6ffae22ba09d08b"
         }
       ],
       "properties": [
@@ -25631,49 +25631,22 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40modelcontextprotocol/client@2.2.0",
+      "bom-ref": "pkg:npm/%40modelcontextprotocol/client@2.5.0",
       "name": "@modelcontextprotocol/client",
-      "version": "2.2.0",
-      "purl": "pkg:npm/%40modelcontextprotocol/client@2.2.0",
+      "version": "2.5.0",
+      "purl": "pkg:npm/%40modelcontextprotocol/client@2.5.0",
       "scope": "excluded",
       "licenses": [
         {
           "license": {
-            "id": "MIT"
+            "id": "Apache-2.0"
           }
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2f10a8bbf092610e9dc049e384b658d0a9c4b9cf15e1427720440297fb91db21e86d240811d24a52528b458445e62e45a91187cb578aeee9dedda0160c72ed8a"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40modelcontextprotocol/core@2.2.0",
-      "name": "@modelcontextprotocol/core",
-      "version": "2.2.0",
-      "purl": "pkg:npm/%40modelcontextprotocol/core@2.2.0",
-      "scope": "excluded",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "88b866a6b466588f04728b0e037c15bf0c36db3d3636482a855e1f047e9ffe875006c8bbc6725cd071a68b6d7258efbf88ac36cb3a95135dbb6619dae7ff895f"
+          "content": "b62991043fe47c2718b0ba28f085689da34998cc791c705eef8829742a92859c329245bd5f28545dbbcee8ce85ab5298aecddb3a727c54ac37ea18e2f254ac71"
         }
       ],
       "properties": [
@@ -25701,6 +25674,33 @@
         {
           "alg": "SHA-512",
           "content": "cfc4012aa75f5cb3f390b42e1b8c69f21ad510c9b53d9d4883130ddac31b26216200a3965e7033a205e7d96e1aa880653f579ae94e728aa56abaf50d3350a3e9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40modelcontextprotocol/core@2.5.0",
+      "name": "@modelcontextprotocol/core",
+      "version": "2.5.0",
+      "purl": "pkg:npm/%40modelcontextprotocol/core@2.5.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ae711c66dc999bf4cb6f48e679e1e9ab8bd1185a945a3c31ffa26b969dc1778d710080c3e95dbb87c13ee79d5b23a3634480726cdef8754039ad674a94a783e0"
         }
       ],
       "properties": [
@@ -29805,10 +29805,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/css-what@7.0.0",
+      "bom-ref": "pkg:npm/css-what@8.1.0",
       "name": "css-what",
-      "version": "7.0.0",
-      "purl": "pkg:npm/css-what@7.0.0",
+      "version": "8.1.0",
+      "purl": "pkg:npm/css-what@8.1.0",
       "scope": "excluded",
       "licenses": [
         {
@@ -29820,7 +29820,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c03e68cf9c626cc38f1f3cb5dc2c869a8801de985dbdc0da079b745bf36be59d8efda81c07c6303b3e9ed8bb29d74a4d0f30680cef6755add11acff606db691d"
+          "content": "3fb54cab6eb937cf9081bf28e9d3e9c8682ae283daf242da2ca39a750bdae5393e2703c02d7461f5322a3775389a8c57248505acc15b82a83d0f9e05b96a4681"
         }
       ],
       "properties": [
@@ -31581,10 +31581,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/fast-uri@3.1.8",
+      "bom-ref": "pkg:npm/fast-uri@3.1.9",
       "name": "fast-uri",
-      "version": "3.1.8",
-      "purl": "pkg:npm/fast-uri@3.1.8",
+      "version": "3.1.9",
+      "purl": "pkg:npm/fast-uri@3.1.9",
       "scope": "required",
       "licenses": [
         {
@@ -31596,7 +31596,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "19932d6544cd4693952040a85f02cd652e7150613e99535b4c1f21ffb4708764c559c05088fcd3832662d39045f543192a42c9bfc5c14494e553bce0f3e65f32"
+          "content": "852ff45addd86b4e37a0a5ecd2c231acca4a4084d784c2c8ad500a2978b8828cc60bdbfb6115959d7219ce334f4ced3633d05dc4b096a8ad7245780dce257225"
         }
       ]
     },
@@ -31998,10 +31998,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/hono@4.13.7",
+      "bom-ref": "pkg:npm/hono@4.13.27",
       "name": "hono",
-      "version": "4.13.7",
-      "purl": "pkg:npm/hono@4.13.7",
+      "version": "4.13.27",
+      "purl": "pkg:npm/hono@4.13.27",
       "scope": "excluded",
       "licenses": [
         {
@@ -32013,7 +32013,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "73cfe017d69cf18efcfda804c55a1cc8b7af811f89969341e38e0fcb41525fca49a0f75851f53345c5ed604606c2dea5d7da8895564f37931fb30f6315286641"
+          "content": "e42eb05f83f7788a50a44edb2cdbb9103f74e2af4eaca3cfe03917065bbf3c05b6d37df6b6d4e2fdb6d917d8f93c2eb483b8e44b17ba04ece407a5cb722ab699"
         }
       ],
       "properties": [
@@ -34463,10 +34463,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/protobufjs@7.6.5",
+      "bom-ref": "pkg:npm/protobufjs@7.6.6",
       "name": "protobufjs",
-      "version": "7.6.5",
-      "purl": "pkg:npm/protobufjs@7.6.5",
+      "version": "7.6.6",
+      "purl": "pkg:npm/protobufjs@7.6.6",
       "scope": "required",
       "licenses": [
         {
@@ -34478,7 +34478,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fc53c3d2751cf631faadf1638e2f4806a3b3e297121370ac4f59bb129e8c75bd0bc5250c8fc86097a1a898ebd9ce936902aa866970343f7552ad92c5cc8850af"
+          "content": "7580d67634a5e5135bed280fc4641c454f86b6f3fbb367e992b634af8df63dc388699d3fac17311199d037aee226116e422570ef9e090e83ebb8f08d746b1b8e"
         }
       ]
     },
@@ -35302,27 +35302,6 @@
         {
           "alg": "SHA-512",
           "content": "9749460cf1b3dd0bc26a4cdc71cadaf55d0e897eb8f4d498e0fa2d26d4b1f762629fdd30fd966a4ebb21d7e534eaf8c1734adf953afed45fe1545cf768edcca9"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/semver@7.8.5",
-      "name": "semver",
-      "version": "7.8.5",
-      "purl": "pkg:npm/semver@7.8.5",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "63bfca0ec6fc2e3a28669c1aa86cae94ee8342592c8029dc7211c693eb19218e1206f52870c044147e54af57c8e1d57e26f974c3a723bee71a222e34a6e462a0"
         }
       ]
     },
