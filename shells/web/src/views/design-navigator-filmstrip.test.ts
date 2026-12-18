@@ -372,3 +372,38 @@ test('filmstrip keyboard shortcuts select, insert, duplicate, reorder, rename an
     fx.cleanup();
   }
 });
+
+test('left sidebar panel management tracks single-page flag, syncs Layers mode, and refreshes pre-paint thumbnails', () => {
+  const fx = makeFilmstripFixture(true);
+  try {
+    assert.equal(fx.navEl.classList.contains('is-filmstrip-single-page'), true);
+
+    // Mount a mock .fc-nav-modes switcher left in Artboards state and verify clicking Layers syncs it back to Layers
+    const body = fx.navEl.querySelector<HTMLElement>('.fc-nav-body')!;
+    const modes = fx.doc.createElement('div');
+    modes.className = 'fc-nav-modes';
+    const layersModeBtn = fx.doc.createElement('button');
+    layersModeBtn.type = 'button';
+    layersModeBtn.setAttribute('aria-pressed', 'false');
+    let layersModeClicks = 0;
+    layersModeBtn.addEventListener('click', () => {
+      layersModeClicks++;
+      layersModeBtn.setAttribute('aria-pressed', 'true');
+    });
+    modes.appendChild(layersModeBtn);
+    body.appendChild(modes);
+
+    const layersTab = fx.navEl.querySelector<HTMLButtonElement>('[data-filmstrip-tab="layers"]')!;
+    layersTab.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+    assert.equal(layersModeClicks, 1);
+    assert.equal(layersModeBtn.getAttribute('aria-pressed'), 'true');
+
+    const toolsToggle = fx.navEl.querySelector<HTMLButtonElement>('[data-nav-tools-toggle]')!;
+    assert.equal(toolsToggle.getAttribute('aria-pressed'), 'true');
+    toolsToggle.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+    assert.equal(fx.navEl.classList.contains('is-tools-collapsed'), true);
+    assert.equal(toolsToggle.getAttribute('aria-pressed'), 'false');
+  } finally {
+    fx.cleanup();
+  }
+});

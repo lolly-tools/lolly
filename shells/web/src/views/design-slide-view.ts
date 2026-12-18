@@ -516,6 +516,7 @@ export function mountDesignSlideWorkspace(
   filmstrip = mountDesignSlideFilmstrip({
     navEl: opts.navEl,
     stageEl: opts.stageEl,
+    canvasEl: opts.canvasEl,
     model: opts.fullDesign.model,
     pages: opts.fullDesign.pages,
     selection: opts.fullDesign.selection,

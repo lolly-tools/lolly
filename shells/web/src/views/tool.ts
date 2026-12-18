@@ -26,6 +26,7 @@ import '../styles/parts/tool.css';
 import '../styles/parts/editor.css';
 import '../styles/parts/design-topbar.css';
 import '../styles/parts/design-navigator.css';
+import '../styles/parts/design-slides.css';
 import '../styles/parts/design-inspector.css';
 import '../styles/parts/design-guides.css';
 import '../styles/parts/document.css';

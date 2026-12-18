@@ -47,6 +47,7 @@ import '../styles/parts/editor.css'; // .stage-nav (the tool canvas's zoom HUD) 
 // route), so without these three imports its four specimens rendered with no
 // styles at all - bare buttons, an unframed navigator, an empty export sheet.
 import '../styles/parts/design-navigator.css';
+import '../styles/parts/design-slides.css';
 import '../styles/parts/panel.css';
 import '../styles/parts/design-inspector.css';
 import '../styles/parts/timeline.css';

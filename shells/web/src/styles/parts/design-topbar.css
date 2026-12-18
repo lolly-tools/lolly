@@ -93,7 +93,8 @@
   width: auto;
   min-height: 30px;
   padding: var(--sp-2) var(--sp-3);
-  border: 1px solid transparent;
+  border: 0;
+  border-width: 0;
   border-radius: var(--ui-radius-control);
   background: transparent;
   color: inherit;
@@ -131,9 +132,13 @@
 }
 
 .dtb-split {     box-shadow: var(--ui-effect-bevel);display: inline-flex; align-items: stretch; border-radius: var(--ui-radius-control); overflow: hidden;    background: var(--ui-color-surface-muted); }
-.dtb-split .dtb-btn { border: 0; border-radius: 0; }
+.dtb-split .dtb-btn { border: 0; border-width: 0; border-radius: 0; }
 .dtb-split-main { padding-inline-end: var(--sp-3); }
-.dtb-split .dtb-split-caret { padding-inline: var(--sp-2); border-inline-start: 1px solid color-mix(in oklab, var(--ui-color-border-default), transparent 70%); }
+.dtb-split .dtb-split-caret { padding-inline: var(--sp-2); border-width: 0; }
+
+.design-topbar :is(button, .tools-home, .home-fab, .profile-link) {
+  border-width: 0;
+}
 .dtb-split .dtb-split-caret .dtb-ic svg { width: calc(14px * var(--a11y-fs)); height: calc(14px * var(--a11y-fs)); }
 
 .design-topbar .dtb-tool-title {
