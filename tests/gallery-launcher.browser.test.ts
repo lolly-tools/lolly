@@ -128,7 +128,7 @@ test('personal launcher reorders tiles, groups into folders, persists across rel
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x + 24, y, { steps: 6 });
-      await page.locator('.launcher-drag-ghost').waitFor();
+      await page.locator('.launcher-drag-ghost, [data-drag-status-pill]').waitFor();
       await page.keyboard.press('Escape');
       await page.mouse.up();
       assert.deepEqual(await readRefs(), utilRefs, 'Escape restores the utility dragged by its title');

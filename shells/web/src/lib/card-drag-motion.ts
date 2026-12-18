@@ -32,7 +32,7 @@ export function rejectActiveBrowseDrop(): void {
   activeBrowseDrag?.rejectDrop();
 }
 
-function mountStaticDragPill(doc: Document, name: string, count: number) {
+function mountStaticDragPill(doc: Document, name: string, count: number, pointerType = 'mouse', nativeDrag = false) {
   const pill = doc.createElement('div');
   pill.className = 'drag-verb-pill';
   pill.setAttribute('data-drag-status-pill', '');
@@ -40,6 +40,10 @@ function mountStaticDragPill(doc: Document, name: string, count: number) {
   const base = count > 1 ? `${name} (${count})` : name;
   pill.textContent = base;
   doc.body.append(pill);
+  const keepHeldTouch = (event: TouchEvent) => {
+    if (event.touches.length === 1 && event.cancelable) event.preventDefault();
+  };
+  if (pointerType === 'touch' && !nativeDrag) doc.addEventListener('touchmove', keepHeldTouch, { passive: false });
   let lastAnnounced = '';
   return {
     visible(show: boolean) {
@@ -55,7 +59,8 @@ function mountStaticDragPill(doc: Document, name: string, count: number) {
       }
     },
     move() { /* Static under reduced motion: zero floating card movement. */ },
-    finish() {
+    finish(_destination?: HTMLElement | null) {
+      doc.removeEventListener('touchmove', keepHeldTouch);
       pill.remove();
     },
   };
@@ -73,7 +78,7 @@ function selectionCount(doc: Document, count: number): HTMLElement {
 export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string, count = 1, nativeDrag = false) {
   const doc = source.ownerDocument;
   if (!motionAllowed()) {
-    return mountStaticDragPill(doc, name, count);
+    return mountStaticDragPill(doc, name, count, pointerType, nativeDrag);
   }
   const win = doc.defaultView!;
   const rect = source.getBoundingClientRect();
@@ -255,7 +260,7 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
 
   const { clientX: x, clientY: y } = event;
   const lift = reduced
-    ? mountStaticDragPill(doc, title, count)
+    ? mountStaticDragPill(doc, title, count, touch ? 'touch' : 'mouse', true)
     : liftCard(card, art.cloneNode(true), title, x, y, touch ? 'touch' : 'mouse', count, true);
   let marker: HTMLElement | null = null;
   if (!reduced) {

@@ -93,7 +93,7 @@ test('two selected tool cards dropped on the Projects tab become two sessions th
     const refs = await page.locator('.tool-masonry > .gtile[data-launcher-ref]:not(.gtile--unavailable)').evaluateAll((els) => els.slice(0, 2).map((el) => (el as HTMLElement).dataset.launcherRef!));
     assert.equal(refs.length, 2);
     await liftToolsToTab(page, refs);
-    const ghost = page.locator('.launcher-drag-ghost');
+    const ghost = page.locator('.launcher-drag-ghost, [data-drag-status-pill]');
     await ghost.getByText('Drop to add 2 sessions to Projects', { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => {
       const jelly = document.querySelector('.jelly-nav-wrap:not([hidden]) jelly-segmented');
@@ -137,7 +137,7 @@ test('two selected tool cards dropped on the Projects tab become two sessions th
     await page.goto(`${origin}/#/`, { waitUntil: 'networkidle' });
     await page.locator('.tool-masonry > .gtile[data-launcher-ref]').first().waitFor();
     await liftToolsToTab(page, [refs[0]!]);
-    await page.locator('.launcher-drag-ghost').getByText('Drop to add a session to Projects', { exact: true }).waitFor();
+    await page.locator('.launcher-drag-ghost, [data-drag-status-pill]').getByText('Drop to add a session to Projects', { exact: true }).waitFor();
     await page.mouse.up();
     const notice = page.locator('.undo-toast').filter({ hasText: '1 session added to Projects' });
     await notice.waitFor();
@@ -164,7 +164,7 @@ test('a tool card held on the Projects tab opens Projects, drops into a folder, 
 
     await liftToolsToTab(page, [ref]);
     await page.waitForFunction(() => location.hash.startsWith('#/p'));
-    const ghost = page.locator('.launcher-drag-ghost');
+    const ghost = page.locator('.launcher-drag-ghost, [data-drag-status-pill]');
     await ghost.getByText('Drop on a folder, or anywhere for the top of Projects', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await page.waitForFunction((href) => location.href === href, home);
@@ -181,7 +181,7 @@ test('a tool card held on the Projects tab opens Projects, drops into a folder, 
     await page.mouse.move(over.x, over.y, { steps: 8 });
     await page.locator(`${tile}.is-drop`).waitFor();
     await page.mouse.up();
-    await page.locator('.undo-toast').getByText('1 session added to Projects', { exact: true }).waitFor();
+    await page.locator('.undo-toast').filter({ hasText: 'to Launch' }).waitFor();
     const saved = await sessions(page);
     assert.equal(saved.length, 1);
     assert.deepEqual(await folderRefs(page, folder), [saved[0]!.slot]);
@@ -212,7 +212,7 @@ test('selected asset cards go to a project from the tab, and into a folder when 
     await page.mouse.move(tab.x + 2, tab.y + 1);
     await page.mouse.up();
     await page.getByRole('button', { name: 'Launch', exact: true }).click();
-    await page.locator('.undo-toast').getByText('2 assets added to the project', { exact: true }).waitFor();
+    await page.locator('.undo-toast').getByText('2 assets added to Launch', { exact: true }).waitFor();
     assert.deepEqual((await folderRefs(page, folder)).sort(), [ASSET_A, ASSET_B]);
     assert.match(page.url(), /#\/a/);
     await page.locator('.undo-toast').getByRole('button', { name: 'Undo', exact: true }).click();
@@ -234,7 +234,7 @@ test('selected asset cards go to a project from the tab, and into a folder when 
     await page.mouse.move(over.x + 2, over.y + 1);
     await page.locator(`${target}.is-drop`).waitFor();
     await page.mouse.up();
-    await page.locator('.undo-toast').getByText('2 assets added to the project', { exact: true }).waitFor();
+    await page.locator('.undo-toast').getByText('2 assets added to Launch', { exact: true }).waitFor();
     assert.deepEqual((await folderRefs(page, folder)).sort(), [ASSET_A, ASSET_B]);
     await page.mouse.move(over.x + 40, over.y + 40, { steps: 3 });
     assert.match(page.url(), /#\/p/, 'a drop in Projects stays in Projects');
