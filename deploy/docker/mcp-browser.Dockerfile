@@ -6,7 +6,7 @@
 # Supply LOLLY_WEB_BASE at runtime and qualify Chromium's sandbox on the target.
 # No anonymous access or sandbox bypass is enabled by this image.
 
-FROM node:26-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS build
+FROM node:26-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e AS build
 WORKDIR /src
 RUN apt-get update && apt-get install --no-install-recommends -y ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -56,7 +56,7 @@ RUN env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD node services/mcp/scripts/install-br
 RUN rm -rf services/mcp/deploy services/mcp/test
 
 # ── runtime stage ───────────────────────────────────────────────────────────
-FROM node:26-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS runtime
+FROM node:26-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e AS runtime
 WORKDIR /app
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/lolly-browsers
 ENV NODE_ENV=production

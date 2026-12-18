@@ -23,6 +23,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isIP } from 'node:net';
 import { allowedOrigin, validRequest, validateHttpHeaders, modernRequest } from './negotiation.ts';
 import { ERR, fail, ok } from './protocol.ts';
+import { parseBoundedJson } from '@lolly-tools/node-shell/node-patch-level';
 import { dispatch } from './server.ts';
 import type { JsonRpcRequest } from './protocol.ts';
 import { matchRenderGetPath, renderGet } from './render-get.ts';
@@ -309,7 +310,7 @@ export function createGateway(env: NodeJS.ProcessEnv = process.env, options: { o
       if (refusal) return send(res, refusal);
       if (!String(req.headers['content-type'] ?? '').toLowerCase().startsWith('application/json')) return send(res, { status: 415, json: { error: 'Use application/json.' } });
       let message: unknown;
-      try { message = JSON.parse(await readBody(req, LIVE_LIMITS.maxRequestBytes)); }
+      try { message = parseBoundedJson(await readBody(req, LIVE_LIMITS.maxRequestBytes)); }
       catch (error) { return send(res, bodyFailure(error, 'body is not JSON')); }
       if (!validRequest(message)) return send(res, { status: 400, json: fail(null, ERR.INVALID_REQUEST, 'Invalid JSON-RPC request') });
       const headerError = validateHttpHeaders(message, req.headers);
@@ -378,7 +379,7 @@ export function createGateway(env: NodeJS.ProcessEnv = process.env, options: { o
       const refusal = await limited(limiter, 'oauth', clientIp(req, env), positiveInt(env.LOLLY_OAUTH_RPM, 30));
       if (refusal) return send(res, refusal);
       let body: Record<string, unknown> = {};
-      try { body = JSON.parse((await readBody(req, OAUTH_BODY_MAX)) || '{}'); }
+      try { body = parseBoundedJson((await readBody(req, OAUTH_BODY_MAX)) || '{}') as Record<string, unknown>; }
       catch (error) { return send(res, bodyFailure(error, 'body is not JSON')); }
       return send(res, await register(body, env));
     }
@@ -438,7 +439,7 @@ export function createGateway(env: NodeJS.ProcessEnv = process.env, options: { o
         res.writeHead(400, { ...CORS, 'content-type': 'application/json' }); res.end(); return;
       }
       let msg: JsonRpcRequest;
-      try { msg = JSON.parse(raw || 'null') as JsonRpcRequest; }
+      try { msg = parseBoundedJson(raw || 'null') as JsonRpcRequest; }
       catch { res.writeHead(200, { ...CORS, 'content-type': 'application/json' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })); return; }
       // Private resources are opt-in for long-lived hosts, never a shared anonymous
       // bucket. Scope uses the already-verified bearer hash, not caller JSON.

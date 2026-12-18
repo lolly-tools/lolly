@@ -205140,7 +205140,7 @@ var package_default = {
   type: "module",
   main: "src/index.ts",
   engines: {
-    node: "^22.23.4 || ^24.22.1 || >=26.12.1"
+    node: "^22.23.5 || ^24.22.3 || >=26.15.1"
   },
   bin: {
     "lolly-mcp": "./bin/lolly-mcp.ts"
@@ -205239,6 +205239,40 @@ function allowedOrigin(origin, canonical3, extra = "") {
   } catch {
     return false;
   }
+}
+
+// packages/node-shell/src/node-patch-level.ts
+var BROTLI_FIXED_NODE = Object.freeze({
+  22: [22, 23, 5],
+  24: [24, 22, 3],
+  26: [26, 15, 1]
+});
+var MAX_JSON_NESTING_DEPTH = 128;
+function assertJsonNestingDepth(text15, maxDepth = MAX_JSON_NESTING_DEPTH) {
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < text15.length; i++) {
+    const code = text15.charCodeAt(i);
+    if (inString) {
+      if (code === 92) i += 1;
+      else if (code === 34) inString = false;
+      continue;
+    }
+    if (code === 34) {
+      inString = true;
+    } else if (code === 123 || code === 91) {
+      depth += 1;
+      if (depth > maxDepth) {
+        throw new SyntaxError(`JSON nesting depth exceeds maximum (${maxDepth})`);
+      }
+    } else if (code === 125 || code === 93) {
+      if (depth > 0) depth -= 1;
+    }
+  }
+}
+function parseBoundedJson(text15, maxDepth = MAX_JSON_NESTING_DEPTH) {
+  assertJsonNestingDepth(text15, maxDepth);
+  return JSON.parse(text15);
 }
 
 // services/mcp/src/tools.ts
@@ -230405,7 +230439,7 @@ function createGateway(env = process.env, options2 = {}) {
       if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) return send(res, { status: 415, json: { error: "Use application/json." } });
       let message2;
       try {
-        message2 = JSON.parse(await readBody(req, LIVE_LIMITS.maxRequestBytes));
+        message2 = parseBoundedJson(await readBody(req, LIVE_LIMITS.maxRequestBytes));
       } catch (error2) {
         return send(res, bodyFailure(error2, "body is not JSON"));
       }
@@ -230480,7 +230514,7 @@ function createGateway(env = process.env, options2 = {}) {
       if (refusal3) return send(res, refusal3);
       let body = {};
       try {
-        body = JSON.parse(await readBody(req, OAUTH_BODY_MAX) || "{}");
+        body = parseBoundedJson(await readBody(req, OAUTH_BODY_MAX) || "{}");
       } catch (error2) {
         return send(res, bodyFailure(error2, "body is not JSON"));
       }
@@ -230550,7 +230584,7 @@ function createGateway(env = process.env, options2 = {}) {
       }
       let msg3;
       try {
-        msg3 = JSON.parse(raw || "null");
+        msg3 = parseBoundedJson(raw || "null");
       } catch {
         res.writeHead(200, { ...CORS, "content-type": "application/json" });
         res.end(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }));

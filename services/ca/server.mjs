@@ -10,6 +10,17 @@ import { createCaHandler } from './handler.mjs';
 import { configuredProviders } from './lib/oidc.mjs';
 import { issuerMode } from './lib/managed-enroll.mjs';
 
+const nodeParts = /^v?(\d+)\.(\d+)\.(\d+)/.exec(process.versions.node);
+if (nodeParts) {
+  const [maj, min, pat] = [Number(nodeParts[1]), Number(nodeParts[2]), Number(nodeParts[3])];
+  const floor = maj === 22 ? [23, 5] : maj === 24 ? [22, 3] : maj === 26 ? [15, 1] : null;
+  const ok = floor ? min > floor[0] || (min === floor[0] && pat >= floor[1]) : maj > 26;
+  if (!ok) {
+    console.error(`lolly-ca: Node ${maj}.${min}.${pat} is no longer accepted (CVE-2026-143945, CVE-2026-123864, CVE-2026-111497). Use Node 22.23.5+, 24.22.3+, or 26.15.1+.`);
+    process.exit(1);
+  }
+}
+
 const port = Number(process.env.PORT || 8787);
 
 const configured = configuredProviders(process.env);
