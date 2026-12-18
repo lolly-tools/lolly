@@ -405,10 +405,14 @@
     {
       "id": "delivery.data-downloads",
       "kind": "delivery",
-      "title": "Spreadsheet view downloads: the current grid as CSV, TSV, XLSX or JSON",
+      "title": "Spreadsheet view and table input downloads: the current grid as CSV, TSV, XLSX or JSON",
       "status": "not-assessed",
-      "code": ["shells/web/src/views/data.ts"],
-      "note": "Writes the grid as it stands after editing. The rows can come from someone else's dataset, and a data source's licence is not recorded (import.data), so a dataset's attribution or share-alike terms do not travel."
+      "code": [
+        "shells/web/src/views/data.ts",
+        "shells/web/src/views/table-file-io.ts",
+        "shells/web/src/views/table-workbench.ts"
+      ],
+      "note": "Writes the grid or table input as it stands after editing. The rows can come from someone else's dataset, and a data source's licence is not recorded (import.data), so a dataset's attribution or share-alike terms do not travel."
     },
     {
       "id": "delivery.learning-course",
