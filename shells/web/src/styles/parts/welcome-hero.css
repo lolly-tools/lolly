@@ -144,11 +144,89 @@ html[data-ui-depth="flat"] .welcome-hero-card {
    Each swatch is a target-sized button drawing a smaller disc, so the discs
    sit close while a finger still has room. */
 .welcome-hero-act--well { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
-/* Lolly Demo: Start making and the quiet links share the row under the colours. */
+/* Lolly Demo: Edit this design and the quiet links share the row under the colours. */
 .welcome-hero-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-8); }
-.welcome-hero-well { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-7); }
+.welcome-hero-well { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-6); }
 .welcome-hero-swatches { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-inline-start: calc(var(--wh-swatch-inset) * -1); }
 .welcome-hero-well { --wh-swatch-size: calc(28px * var(--a11y-fs)); --wh-swatch-inset: calc((var(--ui-size-target) - var(--wh-swatch-size)) / 2); }
+
+/* Live mini poster specimen mirroring brand-starter beside the colour swatches. */
+.welcome-specimen {
+  --wh-poster-bg: var(--wh-specimen, var(--ui-color-action-primary));
+  display: inline-flex;
+  align-self: center;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: scale var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.welcome-specimen:hover { scale: 1.04; }
+.welcome-specimen:active { scale: .98; }
+.welcome-specimen-canvas {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  inline-size: calc(88px * var(--a11y-fs));
+  block-size: calc(64px * var(--a11y-fs));
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--wh-poster-bg);
+  box-shadow: var(--bevel), var(--ui-edge-faint), var(--ui-elevation-control);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.welcome-specimen-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 6px 7px 8px;
+}
+.welcome-specimen-kicker,
+.welcome-specimen-foot {
+  display: block;
+  block-size: 2.5px;
+  inline-size: 62%;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, #ffffff 68%, var(--wh-poster-bg));
+}
+.welcome-specimen-foot { inline-size: 74%; opacity: .82; }
+.welcome-specimen-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.welcome-specimen-line {
+  display: block;
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+}
+.welcome-specimen-line--1 { inline-size: 92%; }
+.welcome-specimen-line--2 { inline-size: 78%; }
+.welcome-specimen-line--3 { inline-size: 64%; }
+.welcome-specimen-art {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(155deg, color-mix(in oklab, var(--wh-poster-bg) 52%, #ffffff), color-mix(in oklab, var(--wh-poster-bg) 78%, #0f172a));
+}
+.welcome-specimen-orb {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 8px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--wh-poster-bg) 28%, #fde68a);
+  box-shadow: var(--ui-elevation-control);
+}
+.welcome-specimen-arc {
+  position: absolute;
+  inset-block-end: -8px;
+  inset-inline-start: -6px;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--wh-poster-bg) 62%, #ffffff);
+  opacity: .88;
+}
 .welcome-hero-swatch {
   position: relative;
   box-sizing: border-box;
@@ -315,7 +393,9 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   .welcome-hero-card.is-settling,
   .welcome-hero-link,
   .welcome-hero-swatch::before,
-  .welcome-hero-close::before { transition: none; }
+  .welcome-hero-close::before,
+  .welcome-specimen,
+  .welcome-specimen-canvas { transition: none; }
 }
 html[data-a11y-motion="reduce"] .welcome-hero.is-drawing .whm-swirl,
 html[data-a11y-motion="reduce"] .welcome-hero.is-drawing .whm-candy,
@@ -323,7 +403,9 @@ html[data-a11y-motion="reduce"] .welcome-hero.is-drawing .whm-stick { animation:
 html[data-a11y-motion="reduce"] .welcome-hero-card.is-settling,
 html[data-a11y-motion="reduce"] .welcome-hero-link,
 html[data-a11y-motion="reduce"] .welcome-hero-swatch::before,
-html[data-a11y-motion="reduce"] .welcome-hero-close::before { transition: none; }
+html[data-a11y-motion="reduce"] .welcome-hero-close::before,
+html[data-a11y-motion="reduce"] .welcome-specimen,
+html[data-a11y-motion="reduce"] .welcome-specimen-canvas { transition: none; }
 
 /* A phone: the mark beside the sentence at the sentence's two-line height, the
    close on the same row, the button across the card in reach of a thumb, and the

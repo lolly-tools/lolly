@@ -513,3 +513,42 @@ test('Ask Lolly fallback does not inflate match count when zero content hits mat
   assert.equal(rows().length, 1);
   clearSearchBar();
 });
+
+test('inside a project folder (#/p/<id>), Spotlight scopes to In {Folder} first and switches to Search all projects in 1 click', async () => {
+  const { rememberFolderScopeName } = await import('../lib/search/folder-scope.ts');
+  resetProviders();
+  rememberFolderScopeName('winter-2026', 'Winter campaign 2026');
+  registerProvider({
+    id: 'projects',
+    search: async () => [
+      { icon: '', title: 'Harbour press final', subtitle: 'QR Code · Winter campaign 2026', href: '#/tool/qr-code?slot=w1', score: 90, folderIds: ['winter-2026'], folderBadge: 'Winter campaign 2026' },
+      { icon: '', title: 'Harbour press final', subtitle: 'QR Code · Summer 2025', href: '#/tool/qr-code?slot=s1', score: 90, folderIds: ['summer-2025'], folderBadge: 'Summer 2025' },
+    ],
+  });
+  registerProvider(fakeProvider('tools', 1));
+  dom.window.location.hash = '#/p/winter-2026';
+  applySearchBarRoute('search', 'projects');
+  try {
+    type('harbour');
+    await settle();
+    assert.equal(isOpen(), true);
+    const scopeBar = panel()!.querySelector<HTMLElement>('[data-spotlight-scope-bar]')!;
+    assert.equal(scopeBar.hidden, false);
+    assert.equal(scopeBar.querySelector('[data-scope-mode="folder"]')?.textContent, 'In Winter campaign 2026');
+    assert.deepEqual(groupLabels(), ['In Winter campaign 2026']);
+    const seeAllLocal = panel()!.querySelector<HTMLElement>('.spotlight-see-all:not(.spotlight-scope-switch)')!;
+    assert.equal(seeAllLocal.dataset.href, '#/p/winter-2026?q=harbour', 'See all stays inside the open folder');
+    const switchRow = panel()!.querySelector<HTMLElement>('[data-spotlight-scope="all"]')!;
+    assert.ok(switchRow, 'keyboard-reachable Search all projects action row at foot of folder results');
+
+    // Switch to all projects via the action row
+    switchRow.click();
+    await settle();
+    assert.deepEqual(groupLabels(), ['In Winter campaign 2026', 'Other folders', 'Tools']);
+    const badges = [...panel()!.querySelectorAll<HTMLElement>('.spotlight-opt-badge')].map((b) => b.textContent);
+    assert.deepEqual(badges, ['Summer 2025']);
+  } finally {
+    clearSearchBar();
+    dom.window.location.hash = '';
+  }
+});

@@ -12,6 +12,7 @@ import { visibleViewTab } from '../components/view-toggle.ts';
 import { createFolderStore, type FolderHost } from '../folders.ts';
 import { t, tRaw } from '../i18n.ts';
 import { planCopies } from './plan-copies.ts';
+import { acceptActiveBrowseDrop, rejectActiveBrowseDrop, setActiveBrowseDragVerb } from './card-drag-motion.ts';
 import { showUndoToast } from './undo-toast.ts';
 
 export const TAB_HOLD_MS = 700;
@@ -76,15 +77,33 @@ async function usableFolder(host: ProjectsDropHost, folderId: string | null): Pr
   return folder && !folder.link ? folderId : null;
 }
 
-function added(message: string, undo: () => Promise<void>): void {
+function added(message: string, undo: () => Promise<void>, openHref = PROJECTS_HASH): void {
   refreshProjects?.();
   announce(message);
   showUndoToast({
     message,
     undo: async () => { await undo(); refreshProjects?.(); },
     acceptLabel: t('Open'),
-    onAccept: () => { if (!window.location.hash.startsWith(PROJECTS_HASH)) window.location.hash = PROJECTS_HASH; },
+    onAccept: () => { if (window.location.hash !== openHref) window.location.hash = openHref; },
   });
+}
+
+function rejectToast(message: string): void {
+  rejectActiveBrowseDrop();
+  announce(message, { assertive: true });
+  showUndoToast({
+    message,
+    actionLabel: t('Dismiss'),
+    undo: () => {},
+    duration: 4000,
+  });
+}
+
+function targetFolderName(el: HTMLElement | null): string {
+  const title = el?.querySelector('.tile-title')?.textContent?.trim() || el?.textContent?.trim();
+  if (title) return title;
+  const openHead = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('.projects-head h2')?.textContent?.trim() : '';
+  return openHead || t('Folder');
 }
 
 /** Save one session per tool card. A linked folder cannot hold one, so those go to the top. */
@@ -100,12 +119,19 @@ export async function addToolSessions(on: object, cards: readonly ToolCard[], fo
     if (dest) await store.moveItem(item.slot, dest, 'session');
   }
   const slots = plan.map((item) => item.slot);
-  added(plan.length === 1 ? t('1 session added to Projects') : tRaw('{n} sessions added to Projects', { n: plan.length }), async () => {
+  const destFolder = dest ? await store.get(dest) : null;
+  const openHref = dest ? `${PROJECTS_HASH}/${encodeURIComponent(dest)}` : PROJECTS_HASH;
+  const msg = destFolder
+    ? (plan.length === 1
+      ? tRaw('Added “{name}” to {folder}', { name: String(plan[0]!.data.__label || cards[0]!.name), folder: destFolder.name })
+      : tRaw('{n} sessions added to {folder}', { n: plan.length, folder: destFolder.name }))
+    : (plan.length === 1 ? t('1 session added to Projects') : tRaw('{n} sessions added to Projects', { n: plan.length }));
+  added(msg, async () => {
     for (const slot of slots) {
       if (dest) await store.removeItem(dest, slot).catch(() => {});
       await host.state.delete(slot).catch(() => {});
     }
-  });
+  }, openHref);
   return slots;
 }
 
@@ -116,9 +142,14 @@ export async function addAssetLinks(on: object, ids: readonly string[], folderId
   const fresh = [...new Set(ids)].filter((id) => !before.has(id));
   for (const id of fresh) await store.addItem(folderId, { type: 'image', ref: id });
   if (!fresh.length) { announce(t('Already in this project')); return 0; }
-  added(fresh.length === 1 ? t('1 asset added to the project') : tRaw('{n} assets added to the project', { n: fresh.length }), async () => {
+  const folder = await store.get(folderId);
+  const openHref = `${PROJECTS_HASH}/${encodeURIComponent(folderId)}`;
+  const msg = folder
+    ? (fresh.length === 1 ? tRaw('1 asset added to {folder}', { folder: folder.name }) : tRaw('{n} assets added to {folder}', { n: fresh.length, folder: folder.name }))
+    : (fresh.length === 1 ? t('1 asset added to the project') : tRaw('{n} assets added to the project', { n: fresh.length }));
+  added(msg, async () => {
     for (const id of fresh) await store.removeItem(folderId, id).catch(() => {});
-  });
+  }, openHref);
   return fresh.length;
 }
 
@@ -192,8 +223,13 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
       clearTimeout(folderTimer);
       over = el;
       const id = folderOfTarget(el);
-      if (!el || id === undefined) { over = null; return; }
+      if (!el || id === undefined) {
+        over = null;
+        held.lift?.caption(t('Drop on a folder, or anywhere for the top of Projects'));
+        return;
+      }
       el.classList.add('is-drop');
+      held.lift?.caption(id ? t('Add to {folder}', { folder: targetFolderName(el) }) : t('Add to Projects'));
       folderTimer = setTimeout(() => { window.location.hash = id ? `${PROJECTS_HASH}/${encodeURIComponent(id)}` : PROJECTS_HASH; }, FOLDER_HOLD_MS);
     };
     const end = (): void => {
@@ -351,22 +387,39 @@ export function wireAssetFolderDrops(root: HTMLElement, on: object, openFolder: 
     if (!carriesAsset(event)) return;
     const dest = destOf(event);
     light(dest.el);
-    if (!dest.folder) return;
+    if (!dest.folder) {
+      setActiveBrowseDragVerb(null);
+      return;
+    }
+    setActiveBrowseDragVerb(t('Add to {folder}', { folder: targetFolderName(dest.el) }));
     event.preventDefault();
     event.stopPropagation();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
   }, { capture: true, signal });
-  root.addEventListener('dragleave', (event) => { if (!root.contains(event.relatedTarget as Node | null)) light(null); }, { capture: true, signal });
+  root.addEventListener('dragleave', (event) => {
+    if (!root.contains(event.relatedTarget as Node | null)) {
+      light(null);
+      setActiveBrowseDragVerb(null);
+    }
+  }, { capture: true, signal });
   root.addEventListener('drop', (event) => {
     if (!carriesAsset(event)) return;
     const dest = destOf(event);
     light(null);
+    setActiveBrowseDragVerb(null);
     event.preventDefault();
     event.stopPropagation();
     const ids = draggedAssetIds(event.dataTransfer);
-    if (!dest.folder) { announce(t('Drop on a folder to add assets to that project')); return; }
+    if (!dest.folder) {
+      rejectToast(t('Drop onto a project folder to add this asset'));
+      return;
+    }
+    acceptActiveBrowseDrop(dest.el);
     void usableFolder(host, dest.folder).then((folder) => {
-      if (!folder) { announce(t('Shared projects take copies. Use Add to project in Assets.')); return; }
+      if (!folder) {
+        rejectToast(t('Shared projects take copies. Use Add to project in Assets.'));
+        return;
+      }
       return addAssetLinks(host, ids, folder);
     });
   }, { capture: true, signal });

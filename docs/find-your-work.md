@@ -27,7 +27,7 @@ In a [work collab](/info/collaborate.html#collabs-through-lolly-work-optional), 
 
 1. Press **Home** at the top left of the tool.
 2. Open the **Projects** tab at the top of the home screen (the folder icon on a phone).
-3. Everything you saved to **My library** is on the first screen. Each project is a folder. To search every folder, type in **Search all projects…** at the foot of the screen.
+3. Everything you saved to **My library** is on the first screen. Each project is a folder: folders containing artwork show a live mosaic preview (drawing from sub-folders when the top level holds only folders), while empty folders show a clean folder icon. To search, type in the search bar at the foot of the screen; when you are inside a folder, Spotlight starts scoped to **In *Folder*** with a one-click **Search all projects** switch.
 
 An item takes the file name you typed in the export panel. With no file name, it takes its tool's name, such as **QR Code**. Opening the item brings back every setting. To save new work, see [Saving & continuing](/info/using.html#saving-continuing).
 
@@ -48,14 +48,14 @@ root. The alt says so. Revisit (and re-caption) if the pipeline gains a
 storage-seeding hook.
 -->
 
-- <!--i:folder--> **Folders that nest.** Put saved sessions in folders, and folders inside folders, to any depth. Create or rename a folder, or drag a tile onto a folder to move the tile. A breadcrumb takes you back up. Sessions saved without a folder are at the **Projects** root.
+- <!--i:folder--> **Folders that nest.** Put saved sessions in folders, and folders inside folders, to any depth. Create or rename a folder, or drag a tile onto a folder to move the tile. While you drag, the lifted card shows the live destination verb (**Move to *Folder***, **Add to *Folder***, **New folder with *Name***, **Duplicate** or **Render**), or a static status pill when **Reduce motion** is on. An invalid drop returns the card smoothly to its place with a message explaining why, and a completed move shows a confirmation with **Open** and **Undo**. A breadcrumb takes you back up. Sessions saved without a folder are at the **Projects** root.
 - <!--i:clock--> **Sort your own way.** **View options**, the sliders button at the top right, offers **Grid**, **Card** or **List** and sorts by **Name**, **Date added**, **Last modified** (the default), **Size** and, inside a folder, **By tool**. Folders always come first. Sessions and folders are each sorted within their own group.
 - <!--i:document--> **File new work straight in.** **New asset** opens the shared picker. Choose **Templates** to start from a saved template. Open the template to edit, or press **+ Add** to save a new creation at once.
 - <!--i:checklist--> **Multi-select (desktop).** Tick a tile's checkbox, drag a selection box across empty space or **Shift/Cmd-click**. For a tile's context menu, **right-click** the tile. The selection bar offers **Render selection**, **Move to…**, **New folder** and **Delete** (to Trash). Its **Edit together** opens two to eight single-tool sessions side by side under one sidebar. **Edit as sheet** opens a selection of any size or mix as rows in the batch grid.
 - <!--i:download--> **Render a whole folder or selection.** **Render folder** exports every saved session in a folder and its sub-folders as one nested `.zip`. **Render selection** does the same for a multi-selection. A single session renders to its own file.
 - <!--i:link--> **Jump straight to a tool's saved work.** Tick one or more tools on the Tools gallery and choose **View sessions** from the selection bar. Projects then shows only the sessions made with those tools. **Clear** brings back the full view.
 - <!--i:link--> **Share a saved session.** Right-click a session (on a phone, press **•••** on its tile) and choose **Share link**. The link reopens the session with the same settings. Pictures from your device do not travel with a link. For the full Share dialog, see [Sharing your work](/info/using.html#sharing-your-work).
-- <!--i:pentool--> **Rename or copy one.** The same menu has **Rename**, **Duplicate** (a copy in the same folder) and **Move to…**.
+- <!--i:pentool--> **Rename or copy one.** The same menu has **Rename**, **Duplicate** (a copy in the same folder, with an immediate **Open** confirmation) and **Move to…** (with **Open** and **Undo**).
 
 ![The View options popover in Projects: Layout with Grid and List, and Sort by set to Last modified, beside a button that reverses the order](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
 <!--

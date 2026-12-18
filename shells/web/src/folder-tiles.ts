@@ -281,11 +281,10 @@ export interface FolderTileOpts {
  */
 export function folderTile(folder: { id: string; name: string; items?: readonly unknown[]; color?: string; emoji?: string; updatedAt?: string }, { memberPreviews = [], count, selectable = false, selected = false, starred = false, href, shared }: FolderTileOpts = {}): string {
   count = count ?? folder.items?.length ?? 0;
-  const cells = memberPreviews.slice(0, 4).map(p => {
+  const visual = memberPreviews.filter((p) => p.batch || hasPicture(p)).slice(0, 4);
+  const cells = visual.map(p => {
     if (p.batch) return `<span class="folder-cell folder-cell--batch" aria-hidden="true">${PACKAGE_ICON}</span>`;
-    return hasPicture(p)
-      ? previewImg(p, 'class="folder-cell" alt="" loading="lazy" decoding="async"', 'folder-cell folder-cell--empty')
-      : `<span class="folder-cell folder-cell--empty" aria-hidden="true"></span>`;
+    return previewImg(p, 'class="folder-cell" alt="" loading="lazy" decoding="async"', 'folder-cell folder-cell--empty');
   }).join('');
   // A folder-SHAPED cover (plans/133 WP-1): a tabbed silhouette so containers
   // read differently from the sessions' 4/3 document cards, tinted by the

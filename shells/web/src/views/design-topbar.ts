@@ -141,6 +141,12 @@ export interface DesignTopbarOpts {
     subscribe(cb: () => void): () => void;
   };
   share?: Pick<import('./export-share.ts').SharePanelHandle, 'isOpen' | 'toggle' | 'subscribe'>;
+  /** 1-click recipient preview beside Share, shown whenever >= 1 recipient field is exposed. */
+  recipientPreview?: {
+    count(): number;
+    open(): void;
+    subscribe?(cb: () => void): () => void;
+  };
   /** Open the presenter. `at` is a frame id to start on; `speaker` opens speaker view. */
   present(o?: { at?: string; speaker?: boolean; production?: boolean }): void;
   /** Open the export sheet (today's render popup), on `format` when one is named. */
@@ -450,6 +456,15 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   const searchBtn = mkBtn('search', `${t('Search')} (⌘K / ⌃Space)`, icon('search'), { cls: 'dtb-search' });
   searchBtn.setAttribute('data-spotlight-open', '');
   right.appendChild(searchBtn);
+
+  const previewRecipientBtn = opts.recipientPreview
+    ? mkBtn('preview-recipient', t('Preview as recipient'), icon('eye'), { text: t('Preview as recipient') })
+    : null;
+  if (previewRecipientBtn) {
+    previewRecipientBtn.hidden = opts.recipientPreview!.count() < 1;
+    previewRecipientBtn.addEventListener('click', () => opts.recipientPreview?.open());
+    right.appendChild(previewRecipientBtn);
+  }
 
   const shareBtn = mkBtn('share', t('Share'), icon('share'), { text: t('Share') });
   // The share-link meter fills this button as the link grows (lib/url-budget-gauge.ts).
@@ -827,7 +842,13 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
         btn.classList.toggle('is-active', on);
       }
     }
-    if (timelineVisibilityChanged || viewVisibilityChanged) syncDensity();
+    let recipientVisibilityChanged = false;
+    if (previewRecipientBtn && opts.recipientPreview) {
+      const hidePreview = opts.recipientPreview.count() < 1 || density === 'min' || density === 'phone';
+      recipientVisibilityChanged = previewRecipientBtn.hidden !== hidePreview;
+      previewRecipientBtn.hidden = hidePreview;
+    }
+    if (timelineVisibilityChanged || viewVisibilityChanged || recipientVisibilityChanged) syncDensity();
   }
 
   /**
@@ -866,6 +887,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   // A click on the control pane's tab strip changes which panel is on screen.
   const unsubTab = onDockTabChange(syncToggles);
   const unsubShare = opts.share?.subscribe(syncToggles);
+  const unsubRecipient = opts.recipientPreview?.subscribe?.(syncToggles);
 
   // ── density: the bar folds by its OWN width, never by the viewport ─────────────
   // The sidebars and the right dock steal width from the bar, so a viewport media
@@ -895,6 +917,9 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     centre.hidden = folded;
     moreBtn.hidden = !folded;
     searchBtn.hidden = d === 'min' || d === 'phone';
+    if (previewRecipientBtn && opts.recipientPreview) {
+      previewRecipientBtn.hidden = opts.recipientPreview.count() < 1 || d === 'min' || d === 'phone';
+    }
     shareBtn.hidden = !opts.share || d === 'min' || d === 'phone';
     presentMenuBtn.hidden = d === 'min' || d === 'phone';
     compactUndo.hidden = d !== 'phone';
@@ -959,6 +984,9 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     rows.push({ label: t('Navigator'), glyph: icon('dock'), checked: () => navigator.isOpen(), run: () => navigator.toggle() });
     if (inspector) rows.push({ label: t('Inspector'), glyph: icon('sliders'), checked: () => inspector.isOpen(), closeOnSelect: true, run: () => inspector.toggle() });
     if (density === 'min' || density === 'phone') {
+      if (opts.recipientPreview && opts.recipientPreview.count() >= 1) {
+        rows.push({ label: t('Preview as recipient'), glyph: icon('eye'), closeOnSelect: true, run: () => opts.recipientPreview?.open() });
+      }
       if (opts.share) rows.push({ label: t('Share'), glyph: icon('share'), checked: opts.share.isOpen, closeOnSelect: true, run: opts.share.toggle });
       rows.push(...presentRows());
     }
@@ -1002,6 +1030,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
       ro?.disconnect();
       try { unsubZoom(); } catch { /* a fake port may not return one */ }
       unsubShare?.();
+      unsubRecipient?.();
       try { unsubDock?.(); } catch { /* same */ }
       unsubTab();
       if (lastReserve !== priorReserve) {

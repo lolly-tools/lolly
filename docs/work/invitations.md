@@ -129,10 +129,10 @@ nothing, and removing and re-adding them never brings back a dismissed message. 
 may send at most 200 of these messages a day. Past that, the person is still added and the
 audit row records the message as held.
 
-**The message to send.** The response includes `link`, the project's address in Lolly
+**The message to send and landing preview.** The response includes `link`, the project's address in Lolly
 (`<baseUrl>/#/team/project/<projectId>`, or `<appUrl>/...` when `instance.appUrl` is set), and
 `message`: the workspace name, the inviter's name, the sign-ins on offer and
-`instance.inviteNote`. Each invited address gets **Copy invite message** in the People panel:
+`instance.inviteNote`. Before you send the link, the invite sheet previews what the recipient sees first on the landing screen alongside a ready-to-copy message. Each invited address gets **Copy invite message** in the People panel:
 the inviter, the project and the role, the invite link on its own line, which sign-ins to use
 ("Sign in as … with Google or GitHub."), "Open the link to set your password." when the link
 may set one, the end date and the invite note. Someone who is already a member can use the

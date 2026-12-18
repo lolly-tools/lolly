@@ -276,3 +276,33 @@ test('the armed-tool hint sits at the TOP of the stage, clear of the chrome row'
     `${top![1]}px would put the chip inside the top chrome row the object bar owns`);
   assert.match(rule![0], /left:\s*50%/, 'and centred, like every other stage chip');
 });
+
+test('single text or image selection with Design rules exposes 1-click Make editable for recipient on .fc-ctxbar', async () => {
+  const { recipientCtxHtml, recipientPropertyOf } = await import('./free-canvas/recipient-expose.ts');
+  const { setDesignToolDraft, newDesignToolDraft } = await import('../lib/design-tool-draft.ts');
+  const fakeRuntime = {} as Parameters<typeof setDesignToolDraft>[0];
+  const fakeFc = {
+    cfg: { idField: 'id', kindField: 'kind', textField: 'text', imageField: 'image' },
+    rules: { toggleRecipientField: () => true },
+    runtime: fakeRuntime,
+  } as unknown as Parameters<typeof recipientPropertyOf>[0];
+  const boxes = [
+    { id: 'h1', kind: 'text', text: 'Autumn showcase' },
+    { id: 'p1', kind: 'image', image: 'lolly/demo/sample-photo' },
+  ];
+  const unexposed = recipientCtxHtml(fakeFc, boxes, [0], true, false, false, false);
+  assert.match(unexposed, /data-cact="expose-input"/);
+  assert.match(unexposed, /aria-pressed="false"/);
+  assert.match(unexposed, /Make editable for recipient/);
+
+  const draft = newDesignToolDraft([{ id: 'v1', label: 'Poster', width: 800, height: 600, background: '#fff', boxes }], 'Poster');
+  draft.inputs.push({
+    input: { id: 'h1', label: 'Headline', type: 'text', default: 'Autumn showcase' },
+    targets: [{ variantId: 'v1', layerId: 'h1', property: 'text' }],
+  });
+  setDesignToolDraft(fakeRuntime, draft);
+  const exposed = recipientCtxHtml(fakeFc, boxes, [0], true, false, false, false);
+  assert.match(exposed, /aria-pressed="true"/);
+  assert.match(exposed, /Editable for recipient/);
+  assert.equal(recipientCtxHtml(fakeFc, boxes, [0, 1], true, true, false, false), '', 'multi-selection omits single-layer recipient toggle');
+});

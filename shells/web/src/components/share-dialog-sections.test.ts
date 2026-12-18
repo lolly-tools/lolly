@@ -318,3 +318,43 @@ test('personal fields require a review choice and can be removed again', () => {
   checkbox.checked = false; checkbox.dispatchEvent(new Event('change'));
   assert.equal(new URL(field.value).searchParams.has('name'), false);
 });
+
+test('recipient landing preview updates live with link flags, exposed fields, and available outcome pills', async () => {
+  _clearShareSectionsForTests();
+  registerShareSection(async () => createShareSection('Invite an agent', 'aiSpark', { className: 'example-agent' }).section);
+  let fieldEditsOpened = 0;
+  const container = document.createElement('div');
+  document.body.replaceChildren(container);
+  mountSharePanel(container, {
+    toolId: 'design',
+    baseParts: ['title=Autumn'],
+    manifest: { render: { formats: ['png'] } },
+    exposedInputCount: 2,
+    onRequestFieldEdits: () => { fieldEditsOpened++; },
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const preview = container.querySelector<HTMLElement>('[data-share-landing-preview]')!;
+  assert.ok(preview);
+  assert.match(preview.textContent ?? '', /Guided input form \(2 editable fields\)/);
+  assert.match(preview.textContent ?? '', /Changes stay with the recipient unless you use a team review link or live collab/);
+
+  const fullCb = container.querySelector<HTMLInputElement>('[data-flag="full"]')!;
+  fullCb.checked = true;
+  fullCb.dispatchEvent(new dom.window.Event('change'));
+  assert.match(preview.textContent ?? '', /Fullscreen artwork preview/);
+
+  fullCb.checked = false;
+  fullCb.dispatchEvent(new dom.window.Event('change'));
+  const exportCb = container.querySelector<HTMLInputElement>('[data-flag="export"]')!;
+  exportCb.checked = true;
+  exportCb.dispatchEvent(new dom.window.Event('change'));
+  assert.match(preview.textContent ?? '', /Export download prompt/);
+
+  const outcomes = [...container.querySelectorAll<HTMLButtonElement>('[data-share-outcome]')].map((b) => b.dataset.shareOutcome);
+  assert.deepEqual(outcomes, ['copy', 'fields', 'agent']);
+  container.querySelector<HTMLButtonElement>('[data-share-outcome="agent"]')!.click();
+  assert.equal(container.querySelector<HTMLDetailsElement>('.example-agent')!.open, true);
+  container.querySelector<HTMLButtonElement>('[data-share-outcome="fields"]')!.click();
+  assert.equal(fieldEditsOpened, 1);
+  _clearShareSectionsForTests();
+});

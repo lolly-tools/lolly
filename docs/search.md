@@ -66,6 +66,11 @@ Matching ignores case and accents, so `cafe` finds "Café". Search does not list
 
 On the Tools gallery, Utilities, Assets and Projects, the grid filters as you type. In Settings and the guides, the screen behind does not change. On every screen, the group for that screen comes first in the panel and shows more rows. The Tools, Utilities, Projects and Assets groups end with a **See all in …** row that opens a full results view.
 
+**Folder-scoped search in Projects.** When you open Spotlight while browsing inside a project folder (`#/p/<folderId>` or a team project subfolder), Spotlight defaults to **In *Folder*** and shows a scope bar at the top with **In *Folder*** and **Search all projects**:
+
+- Matches from that folder and its sub-folders lead under **In *Folder***, and **See all in *Folder*** keeps you inside that folder with the filter applied.
+- Press **Search all projects** in the scope bar (or select the keyboard-reachable **Search all projects** row below the folder matches) to search every folder. When the current folder has no matches, Spotlight notes **No matches in *Folder*** and lists matches from **Other folders** below, each badged with its folder path even on narrow phone screens.
+
 ![the search panel open above the bar, with results grouped by kind for a typed query, the tools grid behind it already filtered to match](/t/url-shot?url=%2F%23%2F&width=1440&height=820&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&drive=press%3Ac%7Con%3D.gallery-search%3Bpress%3Ah%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3At%3Bwait%3A900&walker=1&format=svg&dark=1&filename=srch-spotlight-results)
 
 Every result is a link you can bookmark or paste. A tool opens at `#/tool/<id>`, and `#/settings?tab=<device|brand|caps|activity>` opens Settings on that tab. A **Projects** result points at a saved slot on this device (`#/tool/<tool>?slot=…`), so that link works only on this device.

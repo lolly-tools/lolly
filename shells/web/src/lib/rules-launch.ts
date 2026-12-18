@@ -15,6 +15,11 @@ export function registerRulesEditor(runtime: Runtime, open: (name?: string) => v
   return () => editors.delete(runtime);
 }
 
+export function openRulesEditorFor(runtime: Runtime): (() => void) | undefined {
+  const open = editors.get(runtime);
+  return open ? () => open() : undefined;
+}
+
 export function rulesCopySeed(
   values: Record<string, unknown>,
   name: string

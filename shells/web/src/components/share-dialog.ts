@@ -32,6 +32,7 @@ import { toLollyAppLink } from '../lib/deep-link.ts';
 import { appPathname } from '../lib/any-site.ts';
 import { flushAddressWrites } from '../lib/url-state.ts';
 import { unrecordedWarning } from '../lib/unrecorded-notice.ts';
+import { mountShareLandingCue, readExposedFieldCount, type ShareLandingHandle } from './share-landing-preview.ts';
 
 /** The `.lolly` download vehicle (plans/114 Wave 2). Supplied by the tool view, which
  *  has the host + session the link builder never sees. `build(includeLicensed)` returns
@@ -178,6 +179,10 @@ export interface ShareDialogOpts {
   /** The link that reopens this document from the copy saved on this device. Offered,
    *  and labelled as such, only when the document is too large for a link. */
   deviceLink?: string;
+  /** Number of exposed recipient fields when explicitly supplied; otherwise read from `document()`. */
+  exposedInputCount?: number;
+  /** Optional opener for the recipient field rules editor ("Request field edits" outcome pill). */
+  onRequestFieldEdits?: () => void;
 }
 
 /**
@@ -246,7 +251,7 @@ function shareOption(title: string, control: string, description: string, attrib
 }
 
 function renderShareSurface(
-  { toolId, baseParts: initialParts = [], personalFields = [], manifest = {}, currentFormat = '', title = 'Share this tool', fidelity, lolly, document: readDocument, deviceLink }: ShareDialogOpts,
+  { toolId, baseParts: initialParts = [], personalFields = [], manifest = {}, currentFormat = '', title = 'Share this tool', fidelity, lolly, document: readDocument, deviceLink, exposedInputCount, onRequestFieldEdits }: ShareDialogOpts,
   mount: (content: string) => { el: HTMLElement; close(): void },
   autofocus: boolean,
   sectionStates?: Map<string, boolean>,
@@ -374,7 +379,14 @@ function renderShareSurface(
 
   const field       = dialog.querySelector<HTMLInputElement>('.share-link-field')!;
   const fullCb      = dialog.querySelector<HTMLInputElement>('[data-flag="full"]');
+  const nostageCb   = dialog.querySelector<HTMLInputElement>('[data-flag="nostage"]');
+  const exportCb    = dialog.querySelector<HTMLInputElement>('[data-flag="export"]');
   const optionsCb   = dialog.querySelector<HTMLInputElement>('[data-flag="options"]');
+  const landingCue = mountShareLandingCue(dialog, {
+    ...(onRequestFieldEdits
+      ? { onRequestFieldEdits: () => { modal.close(); onRequestFieldEdits(); } }
+      : {}),
+  });
   const optionsRow  = dialog.querySelector<HTMLElement>('[data-options-row]');
   // On-visit flags and pin-version share the Link options disclosure.
   const checkboxes  = [...dialog.querySelectorAll<HTMLInputElement>('input[data-flag]')];
@@ -470,7 +482,22 @@ function renderShareSurface(
     return parts;
   };
 
+  const syncLandingCue = () => {
+    const exposed = exposedInputCount ?? readExposedFieldCount(readDocument);
+    landingCue.update({
+      tooLarge,
+      hasDeviceLink: Boolean(deviceLink),
+      encrypted: !!encryptCb?.checked,
+      fullscreen: !!fullCb?.checked,
+      nostage: !!nostageCb?.checked,
+      autoDownload: !!exportCb?.checked,
+      exportExpanded: !!optionsCb?.checked && !optionsCb.disabled,
+      exposedFields: exposed,
+    });
+  };
+
   const refresh = () => {
+    syncLandingCue();
     deviceNote.hidden = !(tooLarge && deviceLink);
     for (const btn of linkOnlyBtns) btn.toggleAttribute('disabled', tooLarge);
     if (encryptCb) encryptCb.disabled = tooLarge;
@@ -688,7 +715,8 @@ function renderShareSurface(
   if (autofocus) { field.focus(); field.select(); }
   else dialog.querySelector<HTMLElement>('.share-dialog-actions')!.hidden = true;
 
-  mountRegisteredSections(dialog, { toolId, baseParts, currentFormat: currentFmt, copy: copyText, close: () => modal.close(), ...(readDocument ? { document: readDocument } : {}), ...(lolly ? { file: async () => { const built = await lolly.build(); return { blob: built.blob, filename: built.filename }; } } : {}) }, states);
+  mountRegisteredSections(dialog, { toolId, baseParts, currentFormat: currentFmt, copy: copyText, close: () => modal.close(), ...(readDocument ? { document: readDocument } : {}), ...(lolly ? { file: async () => { const built = await lolly.build(); return { blob: built.blob, filename: built.filename }; } } : {}) }, states, landingCue);
+  landingCue.syncOutcomes();
 
   return dialog;
 }
@@ -709,7 +737,7 @@ function renderShareSurface(
  * other section, and a lead section when the dialog has no own link row to lead,
  * goes after the dialog's own rows, where they always went.
  */
-function mountRegisteredSections(dialog: HTMLElement, ctx: ShareSectionContext, states: Map<string, boolean>): void {
+function mountRegisteredSections(dialog: HTMLElement, ctx: ShareSectionContext, states: Map<string, boolean>, landingCue?: ShareLandingHandle): void {
   const extraHost = dialog.querySelector<HTMLElement>('[data-extra-sections]');
   const builders = shareSectionBuilders();
   if (!extraHost || !builders.length) return;
@@ -738,6 +766,7 @@ function mountRegisteredSections(dialog: HTMLElement, ctx: ShareSectionContext, 
       const section = disclosureForRegisteredSection(node);
       restoreSectionStates(section, states);
       mountShareSection(hostFor(placement), section, shareSectionOrder(build));
+      landingCue?.syncOutcomes();
     };
     try {
       const built = build(placement === 'lead' ? { ...ctx, placement } : ctx);

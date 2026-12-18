@@ -18,6 +18,7 @@ import { bindOp, type FcCtx } from './context.ts';
 import { fieldFocusToken } from '../../lib/collab-field-focus.ts';
 import { endCanvasCost, startCanvasCost } from '../../lib/canvas-feedback.ts';
 import { setHidden } from '../../lib/steady-dom.ts';
+import { adaptTouchSamplePrompt } from './sample-prompt.ts';
 
 /** How long the view rests after a pan or zoom before the full sync it put off. */
 export const VIEW_SETTLE_MS = 150;
@@ -112,6 +113,7 @@ export function renderChrome(fc: FcCtx): void {
   // Keep the selected connector's highlight + inspector tracking any box move,
   // pan/zoom, or edit (drops the selection if its edge/box has gone).
   if (fc.selectedEdges.size) fc.edges.refreshEdgeChrome();
+  adaptTouchSamplePrompt(fc.canvasEl, Boolean(fc.editing));
   emitActiveArtboard(fc);
   endCanvasCost('chrome-sync', started, 'full');
 }

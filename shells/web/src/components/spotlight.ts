@@ -32,6 +32,11 @@ import {
   type SearchProvider,
 } from '../lib/search/registry.ts';
 import {
+  folderScopeDisplayName,
+  hitInFolderScope,
+  parseProjectFolderScope,
+} from '../lib/search/folder-scope.ts';
+import {
   toolGuideHref,
   toolGuideLabel,
   toolGuideRows,
@@ -96,11 +101,16 @@ let inited = false;
 let backdropEl: HTMLElement | null = null;
 let panelEl: HTMLElement | null = null;
 let headEl: HTMLElement | null = null;
+let scopeBarEl: HTMLElement | null = null;
+let scopeFolderBtn: HTMLButtonElement | null = null;
+let scopeAllBtn: HTMLButtonElement | null = null;
 let modalInputEl: HTMLInputElement | null = null;
 let modalClearBtn: HTMLButtonElement | null = null;
 let footEl: HTMLElement | null = null;
 let isOpen = false;
 let modalMode = false;
+let folderScopeGlobal = false;
+let lastScopeMatchId: string | null = null;
 let activeIndex = -1;
 let queryId = 0;
 let lastRaw: string | null = null;
@@ -200,6 +210,39 @@ function ensurePanel(): HTMLElement {
 
   head.append(searchGlyph, input, clear, escBtn);
 
+  const scopeBar = document.createElement('div');
+  scopeBar.className = 'spotlight-scope-bar';
+  scopeBar.setAttribute('data-spotlight-scope-bar', '');
+  scopeBar.setAttribute('role', 'group');
+  scopeBar.setAttribute('aria-label', t('Search scope'));
+  scopeBar.hidden = true;
+
+  const folderPill = document.createElement('button');
+  folderPill.type = 'button';
+  folderPill.className = 'spotlight-scope-pill is-active';
+  folderPill.setAttribute('data-scope-mode', 'folder');
+  folderPill.setAttribute('aria-pressed', 'true');
+
+  const allPill = document.createElement('button');
+  allPill.type = 'button';
+  allPill.className = 'spotlight-scope-pill';
+  allPill.setAttribute('data-scope-mode', 'all');
+  allPill.setAttribute('aria-pressed', 'false');
+
+  scopeBar.append(folderPill, allPill);
+  scopeBar.addEventListener('pointerdown', (e) => e.preventDefault());
+  scopeBar.addEventListener('mousedown', (e) => e.preventDefault());
+  folderPill.addEventListener('click', () => {
+    if (!folderScopeGlobal) return;
+    folderScopeGlobal = false;
+    onQueryChanged(lastRaw ?? (modalMode ? input.value : getSearchBarValue()));
+  });
+  allPill.addEventListener('click', () => {
+    if (folderScopeGlobal) return;
+    folderScopeGlobal = true;
+    onQueryChanged(lastRaw ?? (modalMode ? input.value : getSearchBarValue()));
+  });
+
   const list = document.createElement('div');
   list.className = 'spotlight-list';
   list.id = LISTBOX_ID;
@@ -219,7 +262,7 @@ function ensurePanel(): HTMLElement {
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
 
-  panel.append(head, list, foot, status);
+  panel.append(head, scopeBar, list, foot, status);
 
   // Keep focus in whichever combobox input owns the session when clicking options.
   list.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -266,6 +309,9 @@ function ensurePanel(): HTMLElement {
   backdropEl = backdrop;
   panelEl = panel;
   headEl = head;
+  scopeBarEl = scopeBar;
+  scopeFolderBtn = folderPill;
+  scopeAllBtn = allPill;
   modalInputEl = input;
   modalClearBtn = clear;
   footEl = foot;
@@ -367,8 +413,10 @@ function close(opts: { restoreFocus?: boolean } = {}): void {
   returnFocusEl = null;
   isOpen = false;
   modalMode = false;
+  folderScopeGlobal = false;
   activeIndex = -1;
   queryId++;
+  if (scopeBarEl) scopeBarEl.hidden = true;
   if (panelEl) {
     panelEl.hidden = true;
     panelEl.classList.remove('spotlight-panel--modal');
@@ -405,6 +453,11 @@ function move(delta: 1 | -1): void {
 }
 
 function activate(row: HTMLElement, newTab: boolean): void {
+  if (row.dataset.spotlightScope === 'all') {
+    folderScopeGlobal = true;
+    onQueryChanged(lastRaw ?? (modalMode ? modalInputEl?.value : getSearchBarValue()) ?? '');
+    return;
+  }
   const href = row.dataset.href;
   if (!href) return;
   close();
@@ -437,21 +490,35 @@ function activate(row: HTMLElement, newTab: boolean): void {
   spotlightSeams.navigate(href);
 }
 
-function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean): string {
+function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean, showFolderBadge = false): string {
   // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; a hit that fails it is dropped, never painted
+  const badge = showFolderBadge && hit.folderBadge
+    ? `<span class="spotlight-opt-badge">${escape(hit.folderBadge)}</span>`
+    : '';
   return `<div class="spotlight-opt${own ? ' spotlight-opt--own' : ''}" role="option" id="spotlight-opt-${n}" aria-selected="false" data-group="${gid}" data-href="${escape(hit.href)}" data-sfx="navigate">
     <span class="spotlight-opt-icon" aria-hidden="true">${hit.icon}</span>
     <span class="spotlight-opt-text">
       <span class="spotlight-opt-title">${escape(hit.title)}</span>${hit.subtitle ? `
       <span class="spotlight-opt-sub">${escape(hit.subtitle)}</span>` : ''}
-    </span>
+    </span>${badge}
+  </div>`;
+}
+
+function seeAllViewHtml(viewLabel: string, href: string, n: number): string {
+  // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; an unsafe see-all target drops the row
+  return `<div class="spotlight-opt spotlight-see-all" role="option" id="spotlight-opt-${n}" aria-selected="false" data-href="${escape(href)}" data-sfx="navigate">
+    <span class="spotlight-opt-title">${t('See all in {view}', { view: viewLabel })}</span>
+    <span class="spotlight-see-all-arrow" aria-hidden="true">→</span>
   </div>`;
 }
 
 function seeAllHtml(gid: SearchGroupId, href: string, n: number): string {
-  // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in renderResults() before this runs; an unsafe see-all target drops the row
-  return `<div class="spotlight-opt spotlight-see-all" role="option" id="spotlight-opt-${n}" aria-selected="false" data-href="${escape(href)}" data-sfx="navigate">
-    <span class="spotlight-opt-title">${t('See all in {view}', { view: t(GROUP_LABELS[gid]) })}</span>
+  return seeAllViewHtml(t(GROUP_LABELS[gid]), href, n);
+}
+
+function searchAllProjectsRowHtml(n: number): string {
+  return `<div class="spotlight-opt spotlight-see-all spotlight-scope-switch" role="option" id="spotlight-opt-${n}" aria-selected="false" data-spotlight-scope="all">
+    <span class="spotlight-opt-title">${t('Search all projects')}</span>
     <span class="spotlight-see-all-arrow" aria-hidden="true">→</span>
   </div>`;
 }
@@ -500,6 +567,7 @@ function activeToolIdFromLocation(): string | null {
 /** Paint the modal palette's zero-query Quick Jump view (contextual tool guides + core destinations). */
 function renderZeroState(id: number): void {
   ensurePanel();
+  if (scopeBarEl) scopeBarEl.hidden = true;
   const quickPlaces: SearchHit[] = [
     { icon: icon('tool'), title: t('Tools'), subtitle: t('Create with Lolly tools'), href: '#/', score: 10 },
     { icon: icon('zap'), title: t('Utilities'), subtitle: t('Quick file and media utilities'), href: '#/utilities', score: 9 },
@@ -560,10 +628,87 @@ function renderResults(
   ownGroup?: SearchGroupId,
 ): void {
   ensurePanel();
+  const folderScope = parseProjectFolderScope(globalThis.location?.hash ?? '');
+  if (scopeBarEl && scopeFolderBtn && scopeAllBtn) {
+    if (folderScope) {
+      const folderName = folderScopeDisplayName(folderScope);
+      scopeFolderBtn.textContent = t('In {folder}', { folder: folderName });
+      scopeFolderBtn.classList.toggle('is-active', !folderScopeGlobal);
+      scopeFolderBtn.setAttribute('aria-pressed', String(!folderScopeGlobal));
+      scopeAllBtn.textContent = t('Search all projects');
+      scopeAllBtn.classList.toggle('is-active', folderScopeGlobal);
+      scopeAllBtn.setAttribute('aria-pressed', String(folderScopeGlobal));
+      scopeBarEl.hidden = false;
+    } else {
+      scopeBarEl.hidden = true;
+    }
+  }
+
   let html = '';
   let n = 0;
   let contentTotal = 0;
   let hasFallback = false;
+
+  if (folderScope) {
+    const folderName = folderScopeDisplayName(folderScope);
+    const allProjectHits = navigableHits(hitsByGroup.get('projects') ?? []);
+    const localHits = allProjectHits.filter((h) => hitInFolderScope(h, folderScope)).slice(0, OWN_GROUP_CAP);
+    const otherHits = allProjectHits.filter((h) => !hitInFolderScope(h, folderScope)).slice(0, OWN_GROUP_CAP);
+
+    if (!folderScopeGlobal && localHits.length > 0) {
+      contentTotal += localHits.length;
+      html += `<div class="spotlight-group-label spotlight-group-label--own" role="presentation">${t('In {folder}', { folder: folderName })}</div>`;
+      for (const hit of localHits) html += rowHtml(hit, n++, 'projects', true);
+      const localSeeAll = folderScope.seeAllHref(trimmed);
+      if (safeHref(localSeeAll)) html += seeAllViewHtml(folderName, localSeeAll, n++);
+      html += searchAllProjectsRowHtml(n++);
+      setListMarkup(html, tn('1 result', '{n} results', { n: contentTotal }));
+      activeIndex = -1;
+      open();
+      setSearchBarExpanded(true, null);
+      setModalExpanded(true, null);
+      return;
+    }
+
+    if (localHits.length > 0) {
+      contentTotal += localHits.length;
+      html += `<div class="spotlight-group-label spotlight-group-label--own" role="presentation">${t('In {folder}', { folder: folderName })}</div>`;
+      for (const hit of localHits) html += rowHtml(hit, n++, 'projects', true);
+      const localSeeAll = folderScope.seeAllHref(trimmed);
+      if (safeHref(localSeeAll)) html += seeAllViewHtml(folderName, localSeeAll, n++);
+    } else {
+      html += `<div class="spotlight-empty">${t('No matches in {folder}', { folder: folderName })}</div>`;
+    }
+
+    if (otherHits.length > 0) {
+      contentTotal += otherHits.length;
+      html += `<div class="spotlight-group-label" role="presentation">${t('Other folders')}</div>`;
+      for (const hit of otherHits) html += rowHtml(hit, n++, 'projects', false, true);
+      const globalSeeAll = GROUP_SEE_ALL.projects?.(trimmed) ?? '';
+      if (globalSeeAll && safeHref(globalSeeAll)) html += seeAllHtml('projects', globalSeeAll, n++);
+    }
+
+    for (const gid of order) {
+      if (gid === 'projects') continue;
+      const hits = navigableHits(hitsByGroup.get(gid) ?? []);
+      if (!hits.length) continue;
+      const isFallback = gid === 'ask';
+      if (isFallback) hasFallback = true;
+      else contentTotal += hits.length;
+      if (!isFallback) html += `<div class="spotlight-group-label" role="presentation">${t(GROUP_LABELS[gid])}</div>`;
+      for (const hit of hits) html += rowHtml(hit, n++, gid, false);
+      const seeAll = GROUP_SEE_ALL[gid];
+      const seeAllHref = seeAll ? seeAll(trimmed) : '';
+      if (seeAllHref && safeHref(seeAllHref)) html += seeAllHtml(gid, seeAllHref, n++);
+    }
+    setListMarkup(html, tn('1 result', '{n} results', { n: contentTotal }));
+    activeIndex = -1;
+    open();
+    setSearchBarExpanded(true, null);
+    setModalExpanded(true, null);
+    return;
+  }
+
   for (const gid of order) {
     const hits = navigableHits(hitsByGroup.get(gid) ?? []);
     if (!hits.length) continue;
@@ -593,6 +738,11 @@ function renderResults(
 
 /** The debounced query path (also the chord's and a clear's entry point). */
 function onQueryChanged(raw: string): void {
+  const curScopeId = parseProjectFolderScope(globalThis.location?.hash ?? '')?.matchId ?? null;
+  if (curScopeId !== lastScopeMatchId) {
+    lastScopeMatchId = curScopeId;
+    folderScopeGlobal = false;
+  }
   lastRaw = raw;
   const trimmed = raw.trim();
   if (fold(trimmed).length < MIN_QUERY_LENGTH) {
@@ -613,8 +763,12 @@ function onQueryChanged(raw: string): void {
   const provs = searchProviders().filter((p) => order.includes(p.id));
   const settle = async (p: SearchProvider): Promise<[SearchGroupId, SearchHit[]]> => {
     try {
-      const hits = await p.search(tokens, capFor(p.id), trimmed);
-      return [p.id, [...hits].sort((a, b) => b.score - a.score).slice(0, capFor(p.id))];
+      const cap = capFor(p.id);
+      const hits = await p.search(tokens, cap, trimmed);
+      if (curScopeId && p.id === 'projects') {
+        return [p.id, [...hits]];
+      }
+      return [p.id, [...hits].sort((a, b) => b.score - a.score).slice(0, cap)];
     } catch {
       return [p.id, []];
     }

@@ -133,3 +133,32 @@ test('a failing host yields empty, never a throw', async () => {
   });
   assert.deepEqual(await broken.search(tokenize('badge'), 8), []);
 });
+
+test('folder mosaic helpers ignore unrendered blank sessions, fall back to subfolder artwork, and show glyph when unillustrated', async () => {
+  const { collectFolderMosaicPreviews, resolveVisualMemberPreview } = await import('../../../views/projects-folder-previews.ts');
+  const { folderTile } = await import('../../../folder-tiles.ts');
+  const entries = new Map([
+    ['unrendered', { slot: 'unrendered', toolId: 'qr-code', thumb: null }],
+    ['rendered', { slot: 'rendered', toolId: 'qr-code', thumb: 'data:image/png;base64,AAA' }],
+  ]);
+  const images = new Map<string, never>();
+  const previewOf = (ref: string) => resolveVisualMemberPreview(ref, entries, images);
+  assert.equal(previewOf('unrendered'), null, 'unrendered session must not emit a blank mosaic cell');
+  assert.ok(previewOf('rendered'), 'rendered session emits a picture preview');
+
+  const tree = [
+    { id: 'root-camp', name: 'Campaigns', parentId: null, items: [{ type: 'session' as const, ref: 'unrendered' }], createdAt: '2026-01-01', updatedAt: '2026-01-02' },
+    { id: 'child-winter', name: 'Winter', parentId: 'root-camp', items: [{ type: 'session' as const, ref: 'rendered' }], createdAt: '2026-01-01', updatedAt: '2026-01-02' },
+    { id: 'empty-camp', name: 'Drafts', parentId: null, items: [{ type: 'session' as const, ref: 'unrendered' }], createdAt: '2026-01-01', updatedAt: '2026-01-02' },
+  ];
+  const campPreviews = collectFolderMosaicPreviews(tree[0]!, tree, previewOf);
+  assert.equal(campPreviews.length, 1, 'falls back to descendant subfolder artwork');
+  const campHtml = folderTile(tree[0]!, { memberPreviews: campPreviews });
+  assert.match(campHtml, /folder-mosaic/);
+  assert.doesNotMatch(campHtml, /folder-cell--empty/);
+
+  // Even if a caller passes an unrendered MemberPreview directly to folderTile, 0 pictures renders .folder-cover-glyph instead of blank slabs
+  const draftHtml = folderTile(tree[2]!, { memberPreviews: [{ slot: 'unrendered', thumb: null }] });
+  assert.match(draftHtml, /folder-cover-glyph/);
+  assert.doesNotMatch(draftHtml, /folder-mosaic/);
+});

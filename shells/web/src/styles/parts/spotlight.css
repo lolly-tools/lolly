@@ -155,6 +155,54 @@
 html:is([data-a11y-motion="reduce"], [data-perf-ui]) .spotlight-anim { animation: none; }
 
 /* The listbox: internal scroll, the panel's max-height is set inline. */
+.spotlight-scope-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-6) 0;
+}
+.spotlight-scope-bar[hidden] { display: none; }
+.spotlight-scope-pill {
+  padding: 4px 11px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--ui-color-text-default) 8%, transparent);
+  color: var(--ui-color-text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.spotlight-scope-pill:hover {
+  color: var(--ui-color-text-default);
+}
+.spotlight-scope-pill.is-active {
+  background: color-mix(in oklab, hsl(var(--primary)) 18%, transparent);
+  color: hsl(var(--primary-text));
+  font-weight: 650;
+}
+.spotlight-opt-badge {
+  flex: 0 1 auto;
+  max-width: 48%;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--ui-color-text-default) 9%, transparent);
+  color: var(--ui-color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-scope-pill { transition: none; }
+}
+html[data-a11y-motion="reduce"] .spotlight-scope-pill { transition: none; }
+
 .spotlight-list {
   overflow-y: auto;
   min-height: 0;

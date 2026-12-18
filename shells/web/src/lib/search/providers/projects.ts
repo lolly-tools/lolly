@@ -30,6 +30,7 @@ import {
   buildFolderHaystack, buildSessionHaystack, matchesHaystack, sessionOpenHref,
 } from '../projects-source.ts';
 import type { SearchHit, SearchProvider } from '../registry.ts';
+import { parseProjectFolderScope, rememberFolderScopeName } from '../folder-scope.ts';
 import { getSessionSource, readSourceProjects, readSourceSessions } from '../../session-source.ts';
 import { isOwnProject } from '../../team-project-listing.ts';
 
@@ -94,8 +95,10 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
     await Promise.all(Array.from({ length: Math.min(4, got.items.length) }, async () => {
       while (current() && index < got.items.length) {
         const project = got.items[index++]!;
+        const teamKey = `team:${project.id}`;
+        rememberFolderScopeName(teamKey, project.name);
         const score = matchesHaystack(buildFolderHaystack(project.name), tokens);
-        if (score) hits.push({ title: project.name, subtitle: t('Shared project'), icon: icon('folderUsers'), href: `#/p?team=${encodeURIComponent(project.id)}`, score });
+        if (score) hits.push({ title: project.name, subtitle: t('Shared project'), icon: icon('folderUsers'), href: `#/p?team=${encodeURIComponent(project.id)}`, score, folderIds: [teamKey], folderBadge: project.name });
         // Documents are read only for the person's own shared projects, so a project
         // shared with everyone on a large workspace costs no request per project.
         if (!isOwnProject(project)) continue;
@@ -103,7 +106,7 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
         if (!sessions.ok || !current()) continue;
         for (const session of sessions.items) {
           const score = matchesHaystack(buildFolderHaystack(`${session.label || ''} ${nameOf(session.toolId)} ${session.toolId} ${project.name}`), tokens);
-          if (score) hits.push({ title: session.label || nameOf(session.toolId), subtitle: `${t('Shared project')} · ${project.name} · ${nameOf(session.toolId)}`, icon: icon('history'), href: `#/team/${encodeURIComponent(session.id)}`, score });
+          if (score) hits.push({ title: session.label || nameOf(session.toolId), subtitle: `${t('Shared project')} · ${project.name} · ${nameOf(session.toolId)}`, icon: icon('history'), href: `#/team/${encodeURIComponent(session.id)}`, score, folderIds: [teamKey], folderBadge: project.name });
         }
       }
     }));
@@ -119,7 +122,10 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
       const names = toolNames();
       const nameOf = (id: string): string => names.get(id) || id || t('Saved session');
       const ownerByRef = new Map<string, Folder>();
-      for (const f of folders) for (const it of f.items) ownerByRef.set(it.ref, f);
+      for (const f of folders) {
+        rememberFolderScopeName(f.id, f.name);
+        for (const it of f.items) ownerByRef.set(it.ref, f);
+      }
       return {
         folders,
         folderRows: folders.map((folder) => ({ folder, haystack: buildFolderHaystack(folder.name, (folder as { tags?: string[] }).tags) })),
@@ -150,19 +156,30 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
       const shared = await sharedHits(tokens, snap.nameOf);
       // Score everything, sort, THEN build only the sliced hits (the subtitle's
       // folderPath walk is per-hit work that shouldn't run for losers).
-      const scored: Array<{ score: number; hit: () => SearchHit }> = [];
-      for (const hit of shared) scored.push({ score: hit.score, hit: () => hit });
+      const activeScope = parseProjectFolderScope(globalThis.location?.hash ?? '');
+      const scored: Array<{ score: number; inScope: boolean; hit: () => SearchHit }> = [];
+      for (const hit of shared) {
+        const inScope = Boolean(activeScope && hit.folderIds?.includes(activeScope.matchId));
+        scored.push({ score: hit.score, inScope, hit: () => hit });
+      }
       for (const { folder, haystack } of snap.folderRows) {
         const score = matchesHaystack(haystack, tokens);
         if (score > 0) {
+          const chain = folderPath(snap.folders, folder.id);
+          const chainIds = chain.map((f) => f.id);
+          const parentBadge = chain.length > 1 ? chain.slice(0, -1).map((f) => f.name).join(' / ') : '';
+          const inScope = Boolean(activeScope && chainIds.includes(activeScope.matchId) && folder.id !== activeScope.matchId);
           scored.push({
             score,
+            inScope,
             hit: () => ({
               icon: folderGlyph,
               title: folder.name,
               subtitle: t('Project'),
               href: `#/p/${encodeURIComponent(folder.id)}`,
               score,
+              folderIds: chainIds,
+              ...(parentBadge ? { folderBadge: parentBadge } : {}),
             }),
           });
         }
@@ -170,25 +187,37 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
       for (const { entry, batch, haystack } of snap.sessions) {
         const score = matchesHaystack(haystack, tokens);
         if (score > 0) {
+          const owner = snap.ownerByRef.get(entry.slot);
+          const chain = owner ? folderPath(snap.folders, owner.id) : [];
+          const chainIds = chain.map((f) => f.id);
+          const inScope = Boolean(activeScope && chainIds.includes(activeScope.matchId));
           scored.push({
             score,
+            inScope,
             hit: () => {
               const toolName = snap.nameOf(entry.toolId);
-              const owner = snap.ownerByRef.get(entry.slot);
-              const path = owner ? folderPath(snap.folders, owner.id).map((f) => f.name).join(' / ') : '';
+              const path = chain.map((f) => f.name).join(' / ');
               return {
                 icon: sessionGlyph,
                 title: entry.label || entry.filename || toolName,
                 subtitle: path ? `${toolName} · ${path}` : toolName,
                 href: sessionOpenHref(entry, batch),
                 score,
+                folderIds: chainIds,
+                ...(path ? { folderBadge: path } : { folderBadge: t('My library') }),
               };
             },
           });
         }
       }
       scored.sort((a, b) => b.score - a.score);
-      return scored.slice(0, Math.max(0, limit)).map((x) => x.hit());
+      const cap = Math.max(0, limit);
+      if (activeScope) {
+        const local = scored.filter((x) => x.inScope).slice(0, cap).map((x) => x.hit());
+        const other = scored.filter((x) => !x.inScope).slice(0, cap).map((x) => x.hit());
+        return [...local, ...other];
+      }
+      return scored.slice(0, cap).map((x) => x.hit());
     },
   };
 }

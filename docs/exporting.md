@@ -31,12 +31,13 @@ Three paths produce a file. Most tools **render the canvas**. Text and data form
 
 ![Three export paths converge on a finished file: render the canvas, generate text or data from content, or transform a picked file on device.](/info/diagrams/concepts/three-export-paths.svg)
 
-A tool's author picks which actions the export panel offers. The default set is Copy, Download and Save.
+A tool's author picks which actions the export panel offers. Quick Export leads with one primary download button, followed by a single everyday row and a quiet disclosure for library and batch actions:
 
-- <!--i:download--> **Download** saves the file. If you cannot find it afterwards, see [Find a file you downloaded](/info/find-your-work.html#find-a-file-you-downloaded).
-- <!--i:photos--> **Copy** puts the image on your clipboard. Where a browser cannot copy images, Copy downloads the file instead and tells you.
-- <!--i:folder--> **Save** keeps the current design in Projects and never downloads a file. **Save as**, beside **Download**, asks where (see [Saving and continuing](/info/using.html#saving-continuing)).
-- <!--i:link--> **Share** opens the Share dialog: a link that reproduces the design, the on-visit toggles (fullscreen, export panel, download or copy on open) and an optional **Shortest link** that packs the state into a compact token (see [URL Mode](/info/url-mode.html)).
+- <!--i:download--> **Download *FORMAT*** (such as **Download PNG** or **Download SVG**) renders and downloads the file. Once the download finishes, the delivery line below keeps the actual exported file name (`name.ext`) visible alongside **Retry download**. If you cannot find the file afterwards, see [Find a file you downloaded](/info/find-your-work.html#find-a-file-you-downloaded).
+- <!--i:photos--> **Copy** puts the output on your clipboard and switches to **Copied** only after the clipboard write succeeds (reporting a clear notice if the browser refuses clipboard access). Where a browser cannot copy images, Copy downloads the file instead and tells you.
+- <!--i:folder--> **Keep editable** saves the current editable session to Projects without downloading a file.
+- <!--i:link--> **Share** opens the Share dialog: a link that reproduces the design, a live preview of what the recipient sees first, quick-jump outcome pills, the on-visit toggles (fullscreen, export panel, download or copy on open) and an optional **Shortest link** that packs the state into a compact token (see [URL Mode](/info/url-mode.html)).
+- <!--i:layers--> **More ways to save and reuse** folds out **Save to Projects folder…** (choose or create a project folder, or save a template), **Save output to Assets** (file the rendered image into your Assets library) and **Make many versions** (open this design as Row 1 in [Lolly Batch](/info/batch.html)).
 
 **Send to**, a card in the export panel, sends the file to a service you connected. After a send to Google Drive, Nextcloud, an S3 bucket, Dropbox or OneDrive, **Create a share link** can make a link there with no second upload. The Share dialog's **Share through your cloud** section sends a `.lolly` file and makes its link in one step. The link panel shows who can open the link, where the file lives and when the link expires. **Links you've shared**, in the Share dialog, lets you stop sharing. Nextcloud links can have a password and an expiry date. S3 links last 1 to 7 days and cannot be stopped early. Lolly keeps no copy of the file and no sign-in token on a server. [Privacy](/info/privacy.html#every-network-request-the-app-can-make) lists what each service receives.
 

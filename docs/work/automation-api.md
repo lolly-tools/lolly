@@ -455,7 +455,7 @@ export LW_TOKEN=lwt_...
 lw mcp config --base https://work.example.com
 ```
 
-`lw mcp config` prints paste-ready settings for your MCP client. The settings name the `LW_TOKEN` variable and never hold the token. The console shows the same settings when you mint a service token.
+`lw mcp config` prints paste-ready settings for your MCP client. The settings reference the `LW_TOKEN` variable and never hold the raw secret. When you mint a service token in the console, the confirmation sheet shows the same `/api/v1/mcp` configuration alongside the 3-path endpoint guide (`/api/workspace/mcp` for personal document, project or account invitations versus `/api/v1/mcp` for service tokens) and a one-click **Test this connection** button that verifies `/api/v1/discovery/me` and MCP tool listing with the new token before you close the dialog.
 
 | Tool | What it does | Route | Reached with |
 |---|---|---|---|

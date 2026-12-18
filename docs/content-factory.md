@@ -19,7 +19,7 @@ Choose a template in **Table** to start a row, or use **Make many versions** in 
 
 ### 2. Matrix
 
-Choose **Rows** and **Columns** to group versions by tool, channel, locale, size or format. Try **Channel** by **Locale** to see which languages each channel covers. An empty intersection shows a missing combination. Use **+** there to add a version, or select an existing version to edit its row in Table.
+Choose **Rows** and **Columns** to group versions by tool, channel, locale, size or format. Try **Channel** by **Locale** to see which languages each channel covers. An empty intersection shows a missing combination. Use **+** there to add a version, select an existing version to edit its row in Table, or select two to eight cells and choose **Edit side by side** to compare and tune those variations together in [Multi-edit](/info/batch.html#edit-several-saved-designs-together).
 
 ### 3. Exceptions
 

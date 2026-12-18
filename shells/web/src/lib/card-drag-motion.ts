@@ -1,11 +1,64 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { announce } from '../a11y.ts';
 import { visibleViewTab } from '../components/view-toggle.ts';
 import { writeIconFileDrag, writeProviderFileDrag } from './asset-file-drag.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 
 function motionAllowed(): boolean {
   return !prefersReducedMotion() && !document.documentElement.hasAttribute('data-perf-ui');
+}
+
+interface ActiveBrowseDrag {
+  setVerb(text: string | null): void;
+  acceptDrop(destination?: HTMLElement | null): void;
+  rejectDrop(): void;
+}
+
+let activeBrowseDrag: ActiveBrowseDrag | null = null;
+
+/** Update the live destination verb caption on the currently dragged card or reduced-motion status pill. */
+export function setActiveBrowseDragVerb(text: string | null): void {
+  activeBrowseDrag?.setVerb(text);
+}
+
+/** Signal that the active browse drag drop was accepted by a valid target. */
+export function acceptActiveBrowseDrop(destination?: HTMLElement | null): void {
+  activeBrowseDrag?.acceptDrop(destination);
+}
+
+/** Signal that the active browse drag drop was rejected so the card returns to its origin. */
+export function rejectActiveBrowseDrop(): void {
+  activeBrowseDrag?.rejectDrop();
+}
+
+function mountStaticDragPill(doc: Document, name: string, count: number) {
+  const pill = doc.createElement('div');
+  pill.className = 'drag-verb-pill';
+  pill.setAttribute('data-drag-status-pill', '');
+  pill.setAttribute('aria-hidden', 'true');
+  const base = count > 1 ? `${name} (${count})` : name;
+  pill.textContent = base;
+  doc.body.append(pill);
+  let lastAnnounced = '';
+  return {
+    visible(show: boolean) {
+      pill.hidden = !show;
+    },
+    caption(text: string | null) {
+      const next = text ?? base;
+      if (pill.textContent !== next) pill.textContent = next;
+      pill.classList.toggle('is-armed', text !== null);
+      if (text && text !== lastAnnounced) {
+        lastAnnounced = text;
+        if (typeof globalThis.requestAnimationFrame === 'function') announce(text);
+      }
+    },
+    move() { /* Static under reduced motion: zero floating card movement. */ },
+    finish() {
+      pill.remove();
+    },
+  };
 }
 
 function selectionCount(doc: Document, count: number): HTMLElement {
@@ -19,6 +72,9 @@ function selectionCount(doc: Document, count: number): HTMLElement {
 /** Only the artwork travels. The original card continues to own focus and its drop slot. */
 export function liftCard(source: HTMLElement, art: Node, name: string, x: number, y: number, pointerType: string, count = 1, nativeDrag = false) {
   const doc = source.ownerDocument;
+  if (!motionAllowed()) {
+    return mountStaticDragPill(doc, name, count);
+  }
   const win = doc.defaultView!;
   const rect = source.getBoundingClientRect();
   const width = Math.min(rect.width, 210);
@@ -191,34 +247,63 @@ function dropButtonAt(
 function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): boolean {
   const doc = card.ownerDocument;
   const win = doc.defaultView!;
-  if (!motionAllowed() && event.isTrusted) return false;
+  const reduced = !motionAllowed();
   const touch = !event.isTrusted || win.matchMedia?.('(pointer: coarse)').matches;
   const art = card.querySelector<HTMLElement>('.cat-tile-fig, .folder-cover, .tile-cover');
   const title = card.querySelector('.cat-tile-name, .tile-title')?.textContent?.trim();
   if (!art || !title) return false;
 
   const { clientX: x, clientY: y } = event;
-  const lift = liftCard(card, art.cloneNode(true), title, x, y, touch ? 'touch' : 'mouse', count, true);
-  const marker = doc.createElement('div');
-  marker.className = 'browse-drag-marker';
-  marker.inert = true;
-  marker.setAttribute('aria-hidden', 'true');
-  marker.style.left = x + 'px';
-  marker.style.top = y + 'px';
-  marker.append(art.cloneNode(true));
-  doc.body.append(marker);
-  event.dataTransfer!.setDragImage(marker, -8, -8);
-  win.setTimeout(() => marker.remove(), 0);
+  const lift = reduced
+    ? mountStaticDragPill(doc, title, count)
+    : liftCard(card, art.cloneNode(true), title, x, y, touch ? 'touch' : 'mouse', count, true);
+  let marker: HTMLElement | null = null;
+  if (!reduced) {
+    marker = doc.createElement('div');
+    marker.className = 'browse-drag-marker';
+    marker.inert = true;
+    marker.setAttribute('aria-hidden', 'true');
+    marker.style.left = x + 'px';
+    marker.style.top = y + 'px';
+    marker.append(art.cloneNode(true));
+    doc.body.append(marker);
+    event.dataTransfer!.setDragImage(marker, -8, -8);
+    win.setTimeout(() => marker?.remove(), 0);
+  }
 
   const controller = new win.AbortController();
   const listeners = { capture: true, signal: controller.signal };
   let drop: DragEvent | null = null;
   let destination: HTMLElement | null = null;
+  let accepted: boolean | null = null;
+  let rejected = false;
+
+  const handle: ActiveBrowseDrag = {
+    setVerb(text) {
+      lift.caption(text);
+    },
+    acceptDrop(dest) {
+      if (!rejected) {
+        accepted = true;
+        if (dest) destination = dest;
+      }
+    },
+    rejectDrop() {
+      rejected = true;
+      accepted = false;
+    },
+  };
+  activeBrowseDrag = handle;
+
   function finish() {
     if (controller.signal.aborted) return;
     controller.abort();
-    marker.remove();
-    lift.finish(drop?.defaultPrevented ? destination : card);
+    if (activeBrowseDrag === handle) activeBrowseDrag = null;
+    marker?.remove();
+    const attrAccepted = destination?.dataset.dropAccepted === '1';
+    if (attrAccepted && destination) delete destination.dataset.dropAccepted;
+    const landed = !rejected && (accepted ?? (attrAccepted || Boolean(drop?.defaultPrevented && destination)));
+    lift.finish(landed ? destination : card);
   }
   const tabEl = visibleViewTab('projects');
   const projectsTab = { el: tabEl, box: tabEl ? tabEl.getBoundingClientRect() : null };
@@ -254,7 +339,7 @@ function carryBrowseCard(event: DragEvent, card: HTMLElement, count: number): bo
   doc.addEventListener('pointerdown', finish, listeners);
   win.addEventListener('pagehide', finish, listeners);
   queueMicrotask(() => { if (event.defaultPrevented) finish(); });
-  return true;
+  return !reduced;
 }
 
 /** Preserve the system drag across windows. The visible card supplies its image and grab point. */
@@ -277,7 +362,7 @@ export function startCardDrag(event: DragEvent, card: HTMLElement, effect: 'copy
   // Native dragend goes to the initiating element, even when it is a nested grip.
   const lift = card.animate([{ scale: '1' }, { scale: '.97' }], { duration: 140, fill: 'forwards', easing: 'ease-out' });
   const release = () => {
-    const scale = getComputedStyle(card).scale;
+    const scale = card.ownerDocument.defaultView?.getComputedStyle(card).scale || '1';
     lift.cancel();
     if (card.isConnected && motionAllowed()) card.animate([{ scale }, { scale: '1' }], { duration: 160, easing: 'ease-out' });
   };

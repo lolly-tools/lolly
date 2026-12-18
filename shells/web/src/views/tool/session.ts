@@ -1734,7 +1734,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
                 zoomDocked: () => isDocked('zoom') && !edgeDockCollapsed(),
                 subscribe: (cb) => onDockChange(cb),
               },
-              share: sharePanel,
+              share: sharePanel, recipientPreview: design.recipientPreview,
               present: (o) => {
                 void openPresenter(o);
               },

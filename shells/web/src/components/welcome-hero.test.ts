@@ -58,13 +58,15 @@ test('the greeting opens at the top of the gallery, one sentence and one action'
   assert.doesNotMatch(hero()!.textContent ?? '', /stays on this device|What we store|One colour is enough/);
   assert.equal(hero()!.querySelectorAll('.welcome-hero-go').length, 1, 'one primary action');
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'make');
+  assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Edit this design');
+  assert.ok(hero()!.querySelector('.welcome-specimen'), 'shows the mini poster specimen');
   assert.equal(hero()!.querySelector('.fauna-slot'), null, 'one thing to look at: the mark, no drawing beside the action');
   assert.equal(document.querySelector('dialog'), null, 'no modal');
   closeWelcomeHero();
   await done;
 });
 
-test('a blank install is offered Design System Setup, and Lolly Demo Start making', async () => {
+test('a blank install is offered Design System Setup, and Lolly Demo Edit this design', async () => {
   await fresh();
   const done = showWelcomeHero(gallery(), { audience: 'blank' });
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'brand');
@@ -95,26 +97,38 @@ test('a blank install with a host to install through is offered colours in place
   await done;
 });
 
-test('Lolly Demo keeps Start making and offers the colours above the button', async () => {
+test('Lolly Demo keeps Edit this design and offers the colours and live specimen above the button', async () => {
   await fresh();
   const brandHost = {} as NonNullable<Parameters<typeof showWelcomeHero>[1]['brandHost']>;
   const done = showWelcomeHero(gallery(), { audience: 'demo', brandHost });
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'make');
+  assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Edit this design');
   assert.equal(hero()!.querySelectorAll('.welcome-hero-swatch[data-colour]').length, 5);
+  assert.ok(hero()!.querySelector('.welcome-specimen'));
+  const card = hero()!.querySelector<HTMLElement>('.welcome-hero-card')!;
+  const blueSwatch = hero()!.querySelector<HTMLElement>('.welcome-hero-swatch[data-colour="#2F62C9"]')!;
+  blueSwatch.dispatchEvent(new dom.window.Event('focusin', { bubbles: true }));
+  assert.equal(card.style.getPropertyValue('--wh-specimen'), '#2F62C9', 'focusing or hovering a swatch updates the specimen live');
   assert.ok(hero()!.querySelector('button[data-well-own]'));
   assert.equal(hero()!.querySelector('.welcome-hero-link[data-choice="brand"]'), null, 'the row replaces the Make it yours link');
   closeWelcomeHero();
   await done;
 });
 
-test('Start making opens Design and settles the welcome', async () => {
+test('Edit this design or clicking the mini poster specimen opens Design and settles the welcome', async () => {
   await fresh();
-  const done = showWelcomeHero(gallery(), { audience: 'demo' });
-  click('[data-choice="make"]');
+  let done = showWelcomeHero(gallery(), { audience: 'demo' });
+  click('.welcome-hero-go[data-choice="make"]');
   assert.equal(await done, 'make');
-  assert.equal(location.hash, '#/tool/design?template=brand-starter', 'Design, on the lorikeet poster');
+  assert.equal(location.hash, '#/tool/design?template=brand-starter', 'Design, on the starter poster');
   assert.equal(hero(), null);
   assert.equal(isWelcomeDismissed(), true);
+
+  await fresh();
+  done = showWelcomeHero(gallery(), { audience: 'demo' });
+  click('.welcome-specimen');
+  assert.equal(await done, 'make');
+  assert.equal(location.hash, '#/tool/design?template=brand-starter');
 });
 
 test('the close button and Escape dismiss for good', async () => {
@@ -236,4 +250,22 @@ test('the language chip shows only when the detected language may be wrong', () 
   assert.equal(languageMayBeWrong(), false);
   Object.defineProperty(dom.window.navigator, 'languages', { value: ['de-DE', 'en'], configurable: true });
   assert.equal(languageMayBeWrong(), true);
+});
+
+test('touch coarse pointer swaps Double-click sample canvas instruction to Double-tap', async () => {
+  const { adaptTouchSamplePrompt } = await import('../views/free-canvas/sample-prompt.ts');
+  const canvas = document.createElement('div');
+  canvas.innerHTML = '<div class="lolly-box"><div class="lolly-box-text">Double-click any text to edit it. Every colour and typeface here comes from your brand.</div></div>';
+  const prevMatch = globalThis.matchMedia;
+  try {
+    globalThis.matchMedia = ((q: string) => ({ matches: false, media: q })) as unknown as typeof globalThis.matchMedia;
+    adaptTouchSamplePrompt(canvas, false);
+    assert.match(canvas.textContent ?? '', /Double-click any text/);
+
+    globalThis.matchMedia = ((q: string) => ({ matches: q === '(pointer: coarse)', media: q })) as unknown as typeof globalThis.matchMedia;
+    adaptTouchSamplePrompt(canvas, false);
+    assert.match(canvas.textContent ?? '', /Double-tap any text/);
+  } finally {
+    globalThis.matchMedia = prevMatch;
+  }
 });

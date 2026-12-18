@@ -248,10 +248,11 @@ projects and direct messages:
 ## Who changed what
 
 Project rows in `GET /api/v1/projects` have `updatedAt` and `updatedByName`: the newest of the
-last session save and the last rename, visibility or archive change, and the name of the person
-who made that change (`null` when nobody has changed the project since it was created). Session rows in
-`GET /api/v1/projects/:id/sessions` have `updatedByName` beside `updatedBy`. Lolly shows these
-in its lists, so a team working one after another can see who saved last.
+last session save and the last rename, visibility or archive change, and the human display name of the person
+who made that change (`null` when nobody has changed the project since creation). Session rows in
+`GET /api/v1/projects/:id/sessions` carry `updatedByName` beside `updatedBy`, and both the console's Projects view and Lolly's Team projects rows display that human `Updated by` name rather than a raw internal id.
+
+Each session row in a Work project offers a direct **Open** action for editors and managers (or **View** for viewers and commenters) that opens `<app>/#/team/<sessionId>` directly without copying a link first, and pressing **Back to project** inside the tool returns you straight to that project and subfolder with your scroll position restored.
 
 <!--i:eti-link-->
 ## Team links

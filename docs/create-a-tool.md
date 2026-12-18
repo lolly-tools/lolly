@@ -50,7 +50,9 @@ For new artwork, choose the design system before you compose, then use its fonts
 <!--i:eti-sliders-->
 ## Choose the inputs
 
-Select a text or image object and choose **Use as input** from its action menu. The inspector offers the same action for text, images and supported colours. In **Rules**, select an object and choose **Make editable**. All other artwork stays fixed.
+Select a text or image object on the Design canvas and press **Make editable for recipient** right on the floating selection bar (it switches to **Editable for recipient** while exposed; press again to fix that layer), or choose **Use as input** from the layer's action menu. The inspector offers **Make editable for recipient** for text, images and supported colours. In **Rules**, select an object and choose **Make editable**. All other artwork stays fixed.
+
+As soon as at least one layer is exposed, **Preview as recipient** appears beside **Share** in Design's top bar so you can test the exact recipient form in one click and return straight to your selection and zoom when you close the preview.
 
 - Select several objects with Shift-click or a marquee. Alt-click cycles through overlapping objects and selects inside groups.
 - **Tool setup → Find content** lists text and images by layer and artboard, and **Editable areas** shows or hides their outlines.
@@ -131,8 +133,8 @@ Typing, input controls and open dialogs keep their normal shortcuts. To move or 
 
 On a Lolly Work instance with field requests enabled, a partner can edit selected fields in a browser, including on a phone. The changes return to the same team document.
 
-1. Open the artwork in Design. On the headline's action menu, choose **Use as input**. Repeat for the image. Give each field a label your partner will recognise. An image field must allow uploads to accept a replacement photo.
-2. In Rules, choose **Share .lolly** and open **Request changes from a partner**. For a new design, choose a team project, name the document and select **Save to project**. If you added fields to an existing team design, select **Save fields to this design**. In a live collab, new rules can be shared in a project copy.
+1. Open the artwork in Design. Select the headline and press **Make editable for recipient** on the selection bar (or choose **Use as input** from its action menu). Repeat for the image, then press **Preview as recipient** beside **Share** in the top bar to check the form. Give each field a label your partner will recognise. An image field must allow uploads to accept a replacement photo.
+2. Open **Share** (or choose **Share .lolly** in Rules) and pick the **Request field edits** quick-jump pill to jump straight to **Request changes from a partner**. Above the sections, Share's live recipient preview confirms what screen opens first for the recipient and whether edits return to your shared document. For a new design, choose a team project, name the document and select **Save to project**. If you added fields to an existing team design, select **Save fields to this design**. In a live collab, new rules can be shared in a project copy.
 3. Tick the fields to send. Choose **Review before applying** to approve each response, or **Apply to the shared document** to let the partner save directly. Select **Create field link** and send the copied link to your partner.
 4. The partner opens the link, enters their name if asked, and sees the current headline and photo. They can type a headline, choose a replacement photo, or leave either field as it is. The form shows the allowed image formats and any minimum dimensions. They finish with **Send for review** or **Save changes**.
 5. For a response that needs approval, open **Review responses** from the field-link section. Compare the saved and proposed values side by side. **Accept changes** applies the response to the document. **Decline** keeps the existing artwork.

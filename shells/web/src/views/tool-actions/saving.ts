@@ -36,9 +36,9 @@ export const exportCompleted = (ta: ActionsCtx, action?: 'save'): void => {
 // <jelly-button>; the `save-btn` class stays for the icon-collapse @container
 // rules, which are class-keyed, and carries no box paint of its own.
 export const saveBtnHtml = (ta: ActionsCtx) =>
-  { const { SAVE_SVG } = ta; return jellyActive()
-    ? `<jelly-button variant="platinum" data-action="save" data-sfx="save" class="save-btn" title="Save to your library">${SAVE_SVG}<span data-save-label>Save</span></jelly-button>`
-    : `<button data-action="save" data-sfx="save" class="save-btn" title="Save to your library">${SAVE_SVG}<span data-save-label>Save</span></button>`; };
+  { const { SAVE_SVG } = ta; const label = t('Keep editable'); const tip = t('Save editable copy to Projects'); return jellyActive()
+    ? `<jelly-button variant="platinum" data-action="save" data-sfx="save" class="save-btn" title="${tip}" label="${label}">${SAVE_SVG}<span data-save-label>${label}</span></jelly-button>`
+    : `<button type="button" data-action="save" data-sfx="save" class="save-btn" title="${tip}">${SAVE_SVG}<span data-save-label>${label}</span></button>`; };
 // The exact payload a save persists - live input values plus the `__` markers
 // (tool identity + export settings). Shared by performSave and the "Make
 // variants" action so a variant is byte-for-byte a normal saved session, except
@@ -52,7 +52,7 @@ export const keptSnapshot = (ta: ActionsCtx) => historyRedact(sessionSnapshot(ta
 function restoreSaveButton(btn: HTMLButtonElement): void {
   const label = btn.querySelector<HTMLElement>('[data-save-label]') ?? btn;
   setTimeout(() => {
-    label.textContent = 'Save';
+    label.textContent = t('Keep editable');
     btn.toggleAttribute('disabled', false);
     delete btn.dataset.saving;
   }, 1500);
@@ -251,7 +251,7 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
     surface.hidden = false;
     ta.deliveryUnmount = mountDownloadRecovery(surface, result, {
       ready: tRaw('{name} ready.', { name }),
-      saved: t('Saved.'),
+      saved: tRaw('Saved {name}.', { name }),
     });
   }
   await result.retry();

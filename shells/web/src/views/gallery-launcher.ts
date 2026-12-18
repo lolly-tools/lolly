@@ -17,6 +17,7 @@
  */
 
 import { cardSlotRect, liftCard, moveCardSlots, syncCardOrder } from '../lib/card-drag-motion.ts';
+import { tRaw } from '../i18n.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { droppedOutside, updateDragOut, updateDropTarget, type LauncherDragOut, type LauncherDropTarget } from './gallery-launcher-leave.ts';
 import { icon } from '../lib/icons.ts';
@@ -1426,6 +1427,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function clearDropGroupHighlight(): void {
     highlightedDrop?.classList.remove('is-launcher-drop-group');
     highlightedDrop = null;
+    if (drag && !drag.onTarget && !drag.outside) drag.lift?.caption(null);
   }
 
   function liftPointerDrag(state: ActiveDragState): void {
@@ -1499,15 +1501,13 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       }
     }
 
-    if (!hoveredEl || !hoveredRect || state.refs.includes(hoveredEl.dataset.launcherRef ?? '')) {
-      if (state.dwellTimer !== null) {
-        clearTimeout(state.dwellTimer);
-        state.dwellTimer = null;
-      }
-      state.dwellTargetKey = null;
-      state.pendingGroupTarget = null;
-      state.armedGroupTarget = null;
+    const cancelCenterDwell = (): void => {
+      if (state.dwellTimer !== null) { clearTimeout(state.dwellTimer); state.dwellTimer = null; }
+      state.dwellTargetKey = null; state.pendingGroupTarget = null; state.armedGroupTarget = null;
       clearDropGroupHighlight();
+    };
+    if (!hoveredEl || !hoveredRect || state.refs.includes(hoveredEl.dataset.launcherRef ?? '')) {
+      cancelCenterDwell();
       return;
     }
 
@@ -1526,30 +1526,22 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       state.pendingGroupTarget = hoveredSlot;
       if (state.dwellTargetKey !== targetKey) {
         if (state.dwellTimer !== null) clearTimeout(state.dwellTimer);
-        state.dwellTargetKey = targetKey;
-        state.armedGroupTarget = null;
+        state.dwellTargetKey = targetKey; state.armedGroupTarget = null;
         clearDropGroupHighlight();
         const targetNode = hoveredEl;
         state.dwellTimer = setTimeout(() => {
           if (drag !== state || state.dwellTargetKey !== targetKey) return;
-          state.armedGroupTarget = hoveredSlot;
-          clearDropGroupHighlight();
-          highlightedDrop = targetNode;
-          targetNode.classList.add('is-launcher-drop-group');
+          state.armedGroupTarget = hoveredSlot; clearDropGroupHighlight();
+          highlightedDrop = targetNode; targetNode.classList.add('is-launcher-drop-group');
+          const destName = resolveSlotLabel(hoveredSlot);
+          state.lift?.caption(hoveredSlot.kind === 'group' ? tRaw('Move to {folder}', { folder: destName }) : tRaw('New folder with {name}', { name: destName }));
         }, groupDwellMs);
       }
       return;
     }
 
     // Outer edges: cancel center dwell and preview/commit slot reorder.
-    if (state.dwellTimer !== null) {
-      clearTimeout(state.dwellTimer);
-      state.dwellTimer = null;
-    }
-    state.dwellTargetKey = null;
-    state.pendingGroupTarget = null;
-    state.armedGroupTarget = null;
-    clearDropGroupHighlight();
+    cancelCenterDwell();
 
     const slots = entries.map((entry) => entry.el);
     const sourceIdx = slots.findIndex((el) => {
