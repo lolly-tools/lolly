@@ -60,8 +60,8 @@ export function createLiveRelay(env: NodeJS.ProcessEnv = process.env) {
         const times = (attempts.get(ip) ?? []).filter(time => time > now - 60_000);
         if (times.length >= 10 || (!attempts.has(ip) && attempts.size >= 10_000)) { json(res, 429, { error: 'Too many invitations. Try again in a minute.' }); return true; }
         times.push(now); attempts.set(ip, times);
-        const value = parseBoundedJson(await readBody(req, 8192)) as Record<string, unknown> | null;
-        if (!value || typeof value.documentId !== 'string' || !/^doc:[a-zA-Z0-9-]{1,128}$/.test(value.documentId) || !['edit', 'read'].includes(value.permission)) { json(res, 400, { error: 'An invitation needs a documentId and edit or read permission.' }); return true; }
+        const value = parseBoundedJson(await readBody(req, 8192)) as { documentId?: unknown; permission?: unknown } | null;
+        if (!value || typeof value.documentId !== 'string' || !/^doc:[a-zA-Z0-9-]{1,128}$/.test(value.documentId) || (value.permission !== 'edit' && value.permission !== 'read')) { json(res, 400, { error: 'An invitation needs a documentId and edit or read permission.' }); return true; }
         const grant = broker.mint(value.documentId, origin, value.permission);
         json(res, 201, { token: grant.token, editorToken: grant.editorToken, expiresAt: grant.expiresAt }); return true;
       }
