@@ -978,11 +978,11 @@ function ensureCrossWindowStorageSync(doc: Document, win: Window): void {
   };
 }
 
-function cancelScheduledSync(win: Window = typeof window !== 'undefined' ? window : (globalThis as unknown as Window)): void {
+function cancelScheduledSync(win: Window | null = typeof window !== 'undefined' ? window : null): void {
   if (rafHandle !== null) {
     if (rafUsesTimeout) {
       clearTimeout(rafHandle as ReturnType<typeof setTimeout>);
-    } else if (typeof win.cancelAnimationFrame === 'function') {
+    } else if (win && typeof win.cancelAnimationFrame === 'function') {
       win.cancelAnimationFrame(rafHandle as number);
     } else if (typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(rafHandle as number);
