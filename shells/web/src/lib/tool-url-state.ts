@@ -18,7 +18,7 @@ export function inputParamIds(query: string, model: readonly InputModelItem[]): 
 export const RESULT_CONTEXT_PARAMS = ['meta', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'fps', 'seconds', 'wait', 'codec', 'vq', 'ds', 'designv'] as const;
 
 /** Shell navigation belongs in the address, outside packed content and Share. */
-export const WORKSPACE_PARAMS = ['_ui', '_sel', '_t', '_panel', '_view', '_dialog', '_appearance', '_nav', '_inspector', 'lang', 'full', 'options', 'present', 's', 'kiosk', 'slot'] as const;
+export const WORKSPACE_PARAMS = ['_ui', '_sel', '_t', '_panel', '_view', '_viewMode', '_dialog', '_appearance', '_nav', '_inspector', 'lang', 'full', 'options', 'present', 's', 'kiosk', 'slot'] as const;
 
 /** Replace only workspace keys; an explicit empty value still counts as state. */
 export function copyWorkspaceParams(target: URLSearchParams, source: URLSearchParams): void {

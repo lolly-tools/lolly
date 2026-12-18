@@ -246,10 +246,10 @@ function makeSlideViewFixture(opts: {
   };
 }
 
-test('auto-defaults to slide mode on slides intent, respects explicit and ?_view overrides, and wires topbar switcher', () => {
+test('defaults to 2D canvas, respects explicit and ?_viewMode overrides, and wires topbar switcher', () => {
   assert.equal(resolveDesignViewMode({ intent: 'general' }), 'canvas');
-  assert.equal(resolveDesignViewMode({ intent: 'slides' }), 'slide');
-  assert.equal(resolveDesignViewMode({ intent: 'slides', explicit: 'canvas' }), 'canvas');
+  assert.equal(resolveDesignViewMode({ intent: 'slides' }), 'canvas');
+  assert.equal(resolveDesignViewMode({ intent: 'slides', explicit: 'slide' }), 'slide');
   assert.equal(resolveDesignViewMode({ intent: 'general', urlParam: 'scroll' }), 'scroll');
   assert.equal(designViewModeVisible('general', [{ kind: 'frame' }]), false);
   assert.equal(designViewModeVisible('slides', [{ kind: 'frame' }]), true);
@@ -260,10 +260,10 @@ test('auto-defaults to slide mode on slides intent, respects explicit and ?_view
     assert.equal(fx.controller.getMode(), 'canvas');
     assert.equal(fx.stageEl.dataset.designViewMode, undefined);
 
-    // Switching outcome to slides auto-defaults to slide view when user has not picked a view mode
+    // Multi-frame documents keep 2D canvas until the user chooses Slide or Scroll
     fx.setIntent('slides');
-    assert.equal(fx.controller.getMode(), 'slide');
-    assert.equal(fx.stageEl.dataset.designViewMode, 'slide');
+    assert.equal(fx.controller.getMode(), 'canvas');
+    assert.equal(fx.stageEl.dataset.designViewMode, undefined);
 
     // Mount topbar with viewMode port and verify Slide / Scroll / Canvas buttons switch modes
     const topbar = mountDesignTopbar({
@@ -297,8 +297,14 @@ test('auto-defaults to slide mode on slides intent, respects explicit and ?_view
     const slideBtn = topbar.el.querySelector<HTMLButtonElement>('[data-topbar="view-slide"]')!;
     const scrollBtn = topbar.el.querySelector<HTMLButtonElement>('[data-topbar="view-scroll"]')!;
     const canvasBtn = topbar.el.querySelector<HTMLButtonElement>('[data-topbar="view-canvas"]')!;
+    assert.equal(canvasBtn.getAttribute('aria-pressed'), 'true');
+    assert.equal(slideBtn.getAttribute('aria-pressed'), 'false');
+
+    slideBtn.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+    assert.equal(fx.controller.getMode(), 'slide');
+    assert.equal(fx.getLastUrlMode(), 'slide');
+    assert.equal(fx.stageEl.dataset.designViewMode, 'slide');
     assert.equal(slideBtn.getAttribute('aria-pressed'), 'true');
-    assert.equal(scrollBtn.getAttribute('aria-pressed'), 'false');
 
     scrollBtn.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
     assert.equal(fx.controller.getMode(), 'scroll');
@@ -316,7 +322,7 @@ test('auto-defaults to slide mode on slides intent, respects explicit and ?_view
 });
 
 test('slide mode marks active page, suspends during export holds, and steps 1D on unzoomed wheel and keys', () => {
-  const fx = makeSlideViewFixture({ intent: 'slides' });
+  const fx = makeSlideViewFixture({ intent: 'slides', savedViewMode: 'slide' });
   try {
     assert.equal(fx.controller.getMode(), 'slide');
     assert.equal(fx.stageEl.dataset.designViewMode, 'slide');

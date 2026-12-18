@@ -43,8 +43,8 @@ export function validDesignViewMode(value: unknown): DesignViewMode | null {
   return null;
 }
 
-export function defaultDesignViewMode(intent: DesignIntent): DesignViewMode {
-  return intent === 'slides' ? 'slide' : 'canvas';
+export function defaultDesignViewMode(_intent: DesignIntent): DesignViewMode {
+  return 'canvas';
 }
 
 export interface ResolveDesignViewModeOpts {
@@ -70,9 +70,9 @@ export function designViewModeVisible(intent: DesignIntent, boxes: unknown): boo
   return false;
 }
 
-/** Default the navigator column to its slide filmstrip tab in slide workflows. */
-export function designFilmstripActive(intent: DesignIntent, viewMode: DesignViewMode): boolean {
-  return viewMode === 'slide' || viewMode === 'scroll' || intent === 'slides';
+/** Default the navigator column to its slide filmstrip tab in slide and scroll view modes. */
+export function designFilmstripActive(_intent: DesignIntent, viewMode: DesignViewMode): boolean {
+  return viewMode === 'slide' || viewMode === 'scroll';
 }
 
 export interface DesignOutcome {

@@ -1854,11 +1854,11 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
               designSlides = mountDesignSlideWorkspace({
                 stageEl, canvasEl, navEl: designNav.el, design, fullDesign: design, stageZoom: tview.stageZoom,
                 getIntent: () => tview.designIntent, savedViewMode: tview.initialValues.__workspace_view_mode,
-                urlViewParam: urlFlags.get('_view'),
+                urlViewParam: urlFlags.get('_viewMode'),
                 quietWrite: (boxes) => { void runtime.setInputNoHistory?.(design.model.blockId, boxes as InputValue); },
                 canEdit: () => !tview.collabHandle || tview.collabHandle.role === 'writer',
                 narrationEnabled: () => designNarrationEnabled(tview.designIntent),
-                onUrlChange: (mode) => { tview.designViewMode = mode; updateRouteParams({ _view: mode }); },
+                onUrlChange: (mode) => { tview.designViewMode = mode; updateRouteParams({ _viewMode: mode }); },
                 onChange: () => { tview.designViewMode = designSlides?.slideView.explicitMode() ?? null; },
                 onSyncTopbar: () => designTopbar?.sync(),
               });
