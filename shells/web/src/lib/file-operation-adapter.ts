@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 import { executeFileOperationV1, type FileOperationRequestV1 } from '@lolly-tools/core/file-operation-v1';
-import { imageDimensions, extractFileMetadata, sfntKind } from '@lolly/engine';
+import { imageDimensions, extractFileMetadata, sfntKind, sniffContainer } from '@lolly/engine';
 import { safeFileName, type FileFactsV1 } from '@lolly-tools/core/file-v1';
 import { DEFAULT_IMAGE_OPTIONS, conversionFindings, sha256Bytes, validateImageOptions, validateConvertFiles } from './file-conversion.ts';
 import { carriesDetails, convertFindings } from './convert-options.ts';
 import type { FileOperationFindingV1 } from '@lolly-tools/core/file-v1';
 import { isJxl } from '../../../../engine/src/jxl.ts';
-import { convert, detectKind, targetsForSource, type Target } from './convert-codecs.ts';
+import { convert, detectKind, sniffOfficeZip, targetsForSource, type Target } from './convert-codecs.ts';
 
 /** The tracks a container copy would lose, in words: `the AAC sound track (WebM cannot carry it)`. */
 export function droppedTrackList(tracks: ReadonlyArray<{ kind: string; codec: string | null; action: string; reason?: string }>, container: string): string {
@@ -58,7 +58,8 @@ export async function runWebFileOperation(file: File, request: FileOperationRequ
       if (operation.operation !== 'convert') throw new Error('This adapter supports the convert operation.');
       const options = { ...DEFAULT_IMAGE_OPTIONS, ...operation.options }; validateImageOptions(options);
       const bytes = new Uint8Array(await source.arrayBuffer());
-      const kind = detectKind(bytes, source);
+      let kind = detectKind(bytes, source);
+      if (kind === 'unknown' && sniffContainer(bytes) === 'zip') kind = await sniffOfficeZip(bytes);
       const target = (await targetsForSource(kind, bytes, signal)).find(t => t.id === operation.target) as Target | undefined;
       if (!target) throw new Error(`Conversion to ${operation.target} is not supported for this file.`);
       const blob = await convert(bytes, kind, target, source, options, signal, (message) => findings.push({ code: 'conversion-note', severity: 'info', message: message.slice(0, 4096) }));

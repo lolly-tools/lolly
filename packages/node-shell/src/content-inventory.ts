@@ -33,23 +33,62 @@
  * without it can still pass its own.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import {
-  activeContentWarnings, compileFaithful, framePreviewSvg, inventoryFromSource, ooxmlActiveContent, readPptx,
-  type ActiveContentV1, type InventoryMediaInputV1, type InventoryNotesParaInputV1, type InventoryRecognizerV1,
+  ENGINE_VERSION,
+  activeContentWarnings,
+  censusDeck,
+  compileFaithful,
+  framePreviewSvg,
+  inventoryFromSource,
+  isDocx,
+  ooxmlActiveContent,
+  openXlsx,
+  readDocx,
+  readPptx,
+  type ActiveContentV1,
+  type DocBlock,
+  type DocInline,
+  type DocTableCell,
+  type InventoryMediaInputV1,
+  type InventoryNotesParaInputV1,
+  type InventoryRecognizerV1,
+  type XlsxCellFormatter,
+  type XlsxRecalculator,
 } from '@lolly/engine';
-import type { ContentInventoryV1, DeckCensusV1, InventoryCropV1, SourceDeckV1 } from '@lolly-tools/core';
+import { createCalcEngine, xlsxRecalculator } from '../../../engine/src/calc.ts';
+import type {
+  ContentInventoryV1,
+  DeckCensusV1,
+  InventoryCropV1,
+  InventorySourceKindV1,
+  SlideSourceV1,
+  SourceDeckV1,
+  SourceObjectV1,
+  SourceParaV1,
+  SourceRunV1,
+  SourceWarningV1,
+} from '@lolly-tools/core';
 
+import { compileGridcraftCalc, createGridcraftCalcRunner } from './gridcraft-calc.ts';
 import { OCR_MODELS } from './ml/ocr-models.ts';
 import { pdfActiveContent } from './pdf-active-content.ts';
 import { inflatePptx } from './pptx.ts';
 import type { FlattenedOcrV1 } from './rebrand/flattened.ts';
-import { MEDIA_REF_PREFIX, pictureDimensions, readDeck, type PipelineMediaV1, type RebrandXmlParserV1 } from './rebrand/pipeline.ts';
+import {
+  MEDIA_REF_PREFIX,
+  RebrandPipelineError,
+  pictureDimensions,
+  readDeck,
+  type PipelineMediaV1,
+  type RebrandXmlParserV1,
+} from './rebrand/pipeline.ts';
 import { nodeRebrandFs, writeAtomic } from './rebrand-project-store.ts';
 import { rasterizeSvgToPng } from './raster.ts';
+import { createXlsxNumfmtKernel } from './xlsx-numfmt.ts';
 
 export interface ReadInventoryInputV1 {
   bytes: Uint8Array;
@@ -268,10 +307,431 @@ async function drawThumbnails(
   return out;
 }
 
+let cachedXlsxHelpers: Promise<{ formatCell?: XlsxCellFormatter; recalc?: XlsxRecalculator }> | null = null;
+
+function loadNodeXlsxHelpers(): Promise<{ formatCell?: XlsxCellFormatter; recalc?: XlsxRecalculator }> {
+  cachedXlsxHelpers ??= (async () => {
+    let formatCell: XlsxCellFormatter | undefined;
+    let recalc: XlsxRecalculator | undefined;
+    try {
+      const wasm = new Uint8Array(await readFile(new URL('../wasm/xlsx-numfmt/xlsx-numfmt.wasm', import.meta.url)));
+      formatCell = (await createXlsxNumfmtKernel(wasm)).formatCell;
+    } catch { /* optional formatter */ }
+    try {
+      const wasm = new Uint8Array(await readFile(new URL('../wasm/gridcraft-calc/gridcraft-calc.wasm', import.meta.url)));
+      const mod = await compileGridcraftCalc(wasm);
+      const engine = createCalcEngine(createGridcraftCalcRunner(mod), () => ({ now: Date.now(), seed: 0 }));
+      recalc = xlsxRecalculator(engine);
+    } catch { /* optional recalculator */ }
+    return { ...(formatCell ? { formatCell } : {}), ...(recalc ? { recalc } : {}) };
+  })();
+  return cachedXlsxHelpers;
+}
+
+const EXT_MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  bmp: 'image/bmp',
+  tif: 'image/tiff',
+  tiff: 'image/tiff',
+  svg: 'image/svg+xml',
+  emf: 'image/emf',
+  wmf: 'image/wmf',
+  avif: 'image/avif',
+  heic: 'image/heic',
+};
+
+function mimeFromPartName(name: string): string {
+  const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? '';
+  return EXT_MIME[ext] ?? 'application/octet-stream';
+}
+
+function docInlinesToRuns(
+  inlines: readonly DocInline[],
+  flags: { bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sizePt?: number; href?: string } = {},
+  depth = 0,
+): SourceRunV1[] {
+  if (depth > 20) return [];
+  const out: SourceRunV1[] = [];
+  for (const node of inlines) {
+    switch (node.type) {
+      case 'text':
+        if (node.text) {
+          out.push({
+            text: node.text,
+            ...(flags.bold ? { bold: true } : {}),
+            ...(flags.italic ? { italic: true } : {}),
+            ...(flags.underline ? { underline: true } : {}),
+            ...(flags.strike ? { strike: true } : {}),
+            ...(flags.sizePt ? { sizePt: flags.sizePt } : {}),
+            ...(flags.href ? { href: flags.href } : {}),
+          });
+        }
+        break;
+      case 'code':
+        if (node.text) {
+          out.push({
+            text: node.text,
+            font: 'monospace',
+            fontProvenance: 'literal',
+            ...(flags.bold ? { bold: true } : {}),
+            ...(flags.italic ? { italic: true } : {}),
+            ...(flags.sizePt ? { sizePt: flags.sizePt } : {}),
+          });
+        }
+        break;
+      case 'br':
+        out.push({ text: '\n' });
+        break;
+      case 'footnoteRef':
+        out.push({ text: `[${node.id}]` });
+        break;
+      case 'strong':
+        out.push(...docInlinesToRuns(node.inlines, { ...flags, bold: true }, depth + 1));
+        break;
+      case 'em':
+        out.push(...docInlinesToRuns(node.inlines, { ...flags, italic: true }, depth + 1));
+        break;
+      case 'underline':
+        out.push(...docInlinesToRuns(node.inlines, { ...flags, underline: true }, depth + 1));
+        break;
+      case 'strike':
+        out.push(...docInlinesToRuns(node.inlines, { ...flags, strike: true }, depth + 1));
+        break;
+      case 'link':
+        out.push(...docInlinesToRuns(node.inlines, { ...flags, href: node.href }, depth + 1));
+        break;
+    }
+  }
+  return out;
+}
+
+function docCellText(cell: DocTableCell): string {
+  return docInlinesToRuns(cell.inlines).map((r) => r.text).join('').replace(/\s+/g, ' ').trim();
+}
+
+const HEADING_SIZES_PT = [28, 22, 18, 16, 14, 13] as const;
+
+function readDocxAsSource(
+  parts: Record<string, Uint8Array>,
+  bytes: Uint8Array,
+  name: string,
+  parseXml: RebrandXmlParserV1,
+  maxMediaBytes: number,
+): { source: SourceDeckV1; census: DeckCensusV1; media: Map<string, PipelineMediaV1>; active: ActiveContentV1 } {
+  const active = ooxmlActiveContent(Object.keys(parts));
+  let parsed: ReturnType<typeof readDocx>;
+  try {
+    parsed = readDocx(parts, parseXml);
+  } catch (err) {
+    throw new RebrandPipelineError('source.unreadable', `${name}: ${(err as Error).message}`);
+  }
+  const media = new Map<string, PipelineMediaV1>();
+  const mediaRefByName = new Map<string, { ref: string; mime: string }>();
+  const warnings: SourceWarningV1[] = [];
+  for (const m of parsed.media) {
+    const partBytes = parts[m.path];
+    if (!(partBytes instanceof Uint8Array) || partBytes.length === 0) continue;
+    if (partBytes.length > maxMediaBytes) {
+      warnings.push({ code: 'media-skipped', message: `Image ${m.name} exceeds the media byte limit and was omitted.` });
+      continue;
+    }
+    const sha = sha256Hex(partBytes);
+    const ref = `${MEDIA_REF_PREFIX}${sha}`;
+    const mime = mimeFromPartName(m.name);
+    if (!media.has(ref)) media.set(ref, { bytes: partBytes, mime });
+    mediaRefByName.set(m.name, { ref, mime });
+  }
+  if (parsed.truncated) {
+    warnings.push({ code: 'nodes-truncated', message: 'The Word document exceeded the reader element cap and was truncated.' });
+  }
+
+  const pageWidth = 794;
+  const pageHeight = 1123;
+  const objects: SourceObjectV1[] = [];
+  const readingOrder: string[] = [];
+  let yCursor = 48;
+  const pushObj = (partial: Omit<SourceObjectV1, 'id' | 'fingerprint' | 'box' | 'readingIndex'> & { heightPx?: number }): void => {
+    const idx = objects.length;
+    const id = `doc.${idx}`;
+    const h = partial.heightPx ?? 48;
+    const box = { x: 64, y: Math.min(pageHeight - 48, yCursor), w: pageWidth - 128, h, rot: 0 };
+    yCursor = Math.min(pageHeight - 24, yCursor + h + 12);
+    const { heightPx: _drop, ...rest } = partial;
+    const fp = sha256Hex(new TextEncoder().encode(`${id}:${JSON.stringify(rest)}`)).slice(0, 16);
+    objects.push({
+      ...rest,
+      id,
+      fingerprint: fp,
+      box,
+      readingIndex: idx,
+    });
+    readingOrder.push(id);
+  };
+
+  for (const block of parsed.blocks as DocBlock[]) {
+    switch (block.type) {
+      case 'heading': {
+        const sizePt = HEADING_SIZES_PT[Math.min(6, Math.max(1, block.level)) - 1] ?? 16;
+        const runs = docInlinesToRuns(block.inlines, { bold: true, sizePt });
+        if (runs.length) {
+          pushObj({
+            kind: 'text',
+            origin: 'slide',
+            fidelity: { state: 'editable' },
+            placeholder: block.level === 1 ? 'title' : 'subTitle',
+            text: { paras: [{ runs }] },
+            heightPx: 40,
+          });
+        }
+        break;
+      }
+      case 'para':
+      case 'quote': {
+        const runs = docInlinesToRuns(block.inlines, block.type === 'quote' ? { italic: true } : {});
+        if (runs.length) {
+          pushObj({
+            kind: 'text',
+            origin: 'slide',
+            fidelity: { state: 'editable' },
+            placeholder: 'body',
+            text: { paras: [{ runs }] },
+          });
+        }
+        break;
+      }
+      case 'list': {
+        const paras: SourceParaV1[] = block.items
+          .map((item) => ({
+            lvl: item.level,
+            bullet: (block.ordered ? 'number' : 'bullet') as 'number' | 'bullet',
+            runs: docInlinesToRuns(item.inlines),
+          }))
+          .filter((p) => p.runs.length > 0);
+        if (paras.length) {
+          pushObj({
+            kind: 'text',
+            origin: 'slide',
+            fidelity: { state: 'editable' },
+            placeholder: 'body',
+            text: { paras },
+          });
+        }
+        break;
+      }
+      case 'code': {
+        const paras: SourceParaV1[] = block.text.split('\n').map((line) => ({
+          runs: [{ text: line, font: 'monospace', fontProvenance: 'literal' as const }],
+        }));
+        pushObj({
+          kind: 'text',
+          origin: 'slide',
+          fidelity: { state: 'editable' },
+          placeholder: 'body',
+          text: { paras },
+        });
+        break;
+      }
+      case 'table': {
+        const rows = [
+          ...(block.header ? [block.header.map(docCellText)] : []),
+          ...block.rows.map((row) => row.map(docCellText)),
+        ];
+        if (rows.length) {
+          pushObj({
+            kind: 'table',
+            origin: 'slide',
+            fidelity: { state: 'editable' },
+            table: rows,
+            heightPx: Math.min(320, rows.length * 28),
+          });
+        }
+        break;
+      }
+      case 'image': {
+        const hit = mediaRefByName.get(block.ref);
+        if (hit) {
+          pushObj({
+            kind: 'pic',
+            origin: 'slide',
+            fidelity: { state: 'raster-preserved' },
+            media: hit.ref,
+            mediaMime: hit.mime,
+            ...(block.alt ? { alt: block.alt } : {}),
+            heightPx: 160,
+          });
+        }
+        break;
+      }
+      case 'footnote': {
+        const runs = docInlinesToRuns([{ type: 'text', text: `[${block.id}] ` }, ...block.inlines]);
+        if (runs.length) {
+          pushObj({
+            kind: 'text',
+            origin: 'slide',
+            fidelity: { state: 'editable' },
+            placeholder: 'ftr',
+            text: { paras: [{ runs }] },
+            heightPx: 28,
+          });
+        }
+        break;
+      }
+    }
+  }
+
+  const hash = `sha256:${sha256Hex(bytes)}`;
+  const docTitle = parsed.coreProps?.title?.trim() || undefined;
+  const slide: SlideSourceV1 = {
+    id: 'doc',
+    index: 0,
+    width: pageWidth,
+    height: pageHeight,
+    background: {},
+    objects,
+    readingOrder,
+    warnings: [],
+    origin: { kind: 'docx' },
+  };
+  const source: SourceDeckV1 = {
+    version: 1,
+    source: {
+      kind: 'docx',
+      hash,
+      lineageId: hash,
+      instanceId: randomUUID(),
+      name,
+      bytes: bytes.length,
+      pageCount: 1,
+      ...(docTitle ? { title: docTitle } : {}),
+    },
+    slides: [slide],
+    fonts: [],
+    warnings,
+    reader: { name: 'lolly/docx-read', version: ENGINE_VERSION },
+  };
+  return { source, census: censusDeck(source), media, active };
+}
+
+async function readXlsxAsSource(
+  parts: Record<string, Uint8Array>,
+  bytes: Uint8Array,
+  name: string,
+): Promise<{ source: SourceDeckV1; census: DeckCensusV1; media: Map<string, PipelineMediaV1>; active: ActiveContentV1 }> {
+  const active = ooxmlActiveContent(Object.keys(parts));
+  let book: ReturnType<typeof openXlsx>;
+  try {
+    book = openXlsx(bytes);
+  } catch (err) {
+    throw new RebrandPipelineError('source.unreadable', `${name}: ${(err as Error).message}`);
+  }
+  const helpers = await loadNodeXlsxHelpers();
+  const sheetList = book.sheets();
+  if (!sheetList.length) {
+    throw new RebrandPipelineError('source.unreadable', `${name}: workbook contains no worksheets.`);
+  }
+  const pageWidth = 1280;
+  const pageHeight = 720;
+  const slides: SlideSourceV1[] = [];
+  const warnings: SourceWarningV1[] = [];
+  const XLSX_INVENTORY_ROW_LIMIT = 50_000;
+
+  for (const [pos, info] of sheetList.entries()) {
+    const slideId = `sheet-${pos + 1}`;
+    const objects: SourceObjectV1[] = [];
+    const readingOrder: string[] = [];
+    const titleId = `${slideId}.0`;
+    objects.push({
+      id: titleId,
+      fingerprint: sha256Hex(new TextEncoder().encode(`${titleId}:${info.name}`)).slice(0, 16),
+      kind: 'text',
+      box: { x: 48, y: 32, w: pageWidth - 96, h: 40, rot: 0 },
+      origin: 'slide',
+      fidelity: { state: 'editable' },
+      placeholder: 'title',
+      readingIndex: 0,
+      text: { paras: [{ runs: [{ text: info.name, bold: true, sizePt: 20 }] }] },
+    });
+    readingOrder.push(titleId);
+
+    try {
+      const read = book.read({
+        sheet: info.index,
+        limit: XLSX_INVENTORY_ROW_LIMIT,
+        ...(helpers.formatCell ? { formatCell: helpers.formatCell } : {}),
+        ...(helpers.recalc ? { recalc: helpers.recalc, recalcWhen: 'missing' as const } : {}),
+      });
+      if (read.rows.length > 0) {
+        const tableId = `${slideId}.1`;
+        objects.push({
+          id: tableId,
+          fingerprint: sha256Hex(new TextEncoder().encode(`${tableId}:${read.rows.length}`)).slice(0, 16),
+          kind: 'table',
+          box: { x: 48, y: 88, w: pageWidth - 96, h: pageHeight - 128, rot: 0 },
+          origin: 'slide',
+          fidelity: { state: 'editable' },
+          readingIndex: 1,
+          table: read.rows,
+        });
+        readingOrder.push(tableId);
+      }
+      if (read.truncated) {
+        warnings.push({
+          code: 'nodes-truncated',
+          message: `Worksheet "${info.name}" exceeded ${XLSX_INVENTORY_ROW_LIMIT} rows and was truncated.`,
+        });
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/has no cells/i.test(msg)) {
+        throw new RebrandPipelineError('source.unreadable', `${name} (${info.name}): ${msg}`);
+      }
+    }
+
+    slides.push({
+      id: slideId,
+      index: pos,
+      width: pageWidth,
+      height: pageHeight,
+      background: {},
+      objects,
+      readingOrder,
+      warnings: [],
+      origin: { kind: 'docx', layoutName: info.name },
+    });
+  }
+
+  const hash = `sha256:${sha256Hex(bytes)}`;
+  const source: SourceDeckV1 = {
+    version: 1,
+    source: {
+      kind: 'docx',
+      hash,
+      lineageId: hash,
+      instanceId: randomUUID(),
+      name,
+      bytes: bytes.length,
+      pageCount: slides.length,
+    },
+    slides,
+    fonts: [],
+    warnings,
+    reader: { name: 'lolly/xlsx-import', version: ENGINE_VERSION },
+  };
+  return { source, census: censusDeck(source), media: new Map(), active };
+}
+
+function hasZipPartCaseInsensitive(parts: Record<string, Uint8Array>, targetLower: string): boolean {
+  return Object.keys(parts).some((k) => k.toLowerCase() === targetLower);
+}
+
 /**
- * Read a deck into a content inventory. Throws `RebrandPipelineError` (from the
- * reader: `source.unreadable`, `source.encrypted`, `source.too-large`) or
- * `ContentInventoryError` (`media.exists`, `media.unwritable`).
+ * Read a deck, Word document, or Excel workbook into a content inventory. Throws
+ * `RebrandPipelineError` (`source.unreadable`, `source.encrypted`, `source.too-large`)
+ * or `ContentInventoryError` (`media.exists`, `media.unwritable`).
  */
 export async function readContentInventory(input: ReadInventoryInputV1): Promise<ReadInventoryResultV1> {
   input.signal?.throwIfAborted();
@@ -280,46 +740,78 @@ export async function readContentInventory(input: ReadInventoryInputV1): Promise
   }
   if (input.mediaDir) await checkMediaDir(input.mediaDir);
   const parseXml = input.parseXml ?? (await inventoryXmlParser());
-  const read = await readDeck({
-    bytes: input.bytes,
-    name: input.name,
-    parseXml,
-    ...(input.maxMediaBytes !== undefined ? { maxMediaBytes: input.maxMediaBytes } : {}),
-    ...(input.ocr ? { ocr: input.ocr } : {}),
-    ...(input.ocr && input.ocrModel ? { ocrModel: input.ocrModel } : {}),
-    ...(!input.ocr && input.ocrMissing ? { ocrMissing: input.ocrMissing } : {}),
-    ...(input.signal ? { signal: input.signal } : {}),
-  });
-  const { source, census } = read;
+  const isZip =
+    input.bytes.length >= 4 &&
+    input.bytes[0] === 0x50 &&
+    input.bytes[1] === 0x4b &&
+    input.bytes[2] === 0x03 &&
+    input.bytes[3] === 0x04;
 
+  let zipParts: Record<string, Uint8Array> | null = null;
+  let inventoryKindOverride: InventorySourceKindV1 | undefined;
+  let source: SourceDeckV1;
+  let census: DeckCensusV1;
+  let baseMedia: Map<string, PipelineMediaV1>;
   let notesParas: Array<InventoryNotesParaInputV1[] | undefined> | undefined;
   let crops: Map<string, InventoryCropV1> | undefined;
   let svgParts: Map<string, Uint8Array> | undefined;
   const warnings: Array<{ code: string; message: string }> = [];
   let active: ActiveContentV1 = {};
-  if (source.source.kind === 'pptx') {
+
+  if (isZip) {
     try {
-      const parts = await inflatePptx(input.bytes);
-      active = ooxmlActiveContent(Object.keys(parts));
-      const extras = pptxExtras(parts, parseXml, source);
-      notesParas = extras.notesParas;
-      crops = extras.crops;
-      svgParts = extras.svgs;
+      zipParts = await inflatePptx(input.bytes);
     } catch (err) {
-      // The deck already read once; a second pass that fails costs only the notes
-      // structure and the crops, so it is reported rather than fatal.
-      warnings.push({ code: 'notes-structure-unavailable', message: `The notes paragraphs and picture crops could not be read again: ${(err as Error).message}` });
+      throw new RebrandPipelineError('source.unreadable', `${input.name}: ${(err as Error).message}`);
     }
-  } else if (source.source.kind === 'pdf') {
-    active = await pdfActiveContent(input.bytes);
+  }
+
+  if (zipParts && isDocx(zipParts)) {
+    const docxRead = readDocxAsSource(zipParts, input.bytes, input.name, parseXml, input.maxMediaBytes ?? 64 * 1024 * 1024);
+    source = docxRead.source;
+    census = docxRead.census;
+    baseMedia = docxRead.media;
+    active = docxRead.active;
+    inventoryKindOverride = 'docx';
+  } else if (zipParts && hasZipPartCaseInsensitive(zipParts, 'xl/workbook.xml')) {
+    const xlsxRead = await readXlsxAsSource(zipParts, input.bytes, input.name);
+    source = xlsxRead.source;
+    census = xlsxRead.census;
+    baseMedia = xlsxRead.media;
+    active = xlsxRead.active;
+    inventoryKindOverride = 'xlsx';
+  } else {
+    const read = await readDeck({
+      bytes: input.bytes,
+      name: input.name,
+      parseXml,
+      ...(input.maxMediaBytes !== undefined ? { maxMediaBytes: input.maxMediaBytes } : {}),
+      ...(input.ocr ? { ocr: input.ocr } : {}),
+      ...(input.ocr && input.ocrModel ? { ocrModel: input.ocrModel } : {}),
+      ...(!input.ocr && input.ocrMissing ? { ocrMissing: input.ocrMissing } : {}),
+      ...(input.signal ? { signal: input.signal } : {}),
+    });
+    source = read.source;
+    census = read.census;
+    baseMedia = new Map(read.media);
+    if (source.source.kind === 'pptx') {
+      try {
+        const parts = zipParts ?? (await inflatePptx(input.bytes));
+        active = ooxmlActiveContent(Object.keys(parts));
+        const extras = pptxExtras(parts, parseXml, source);
+        notesParas = extras.notesParas;
+        crops = extras.crops;
+        svgParts = extras.svgs;
+      } catch (err) {
+        warnings.push({ code: 'notes-structure-unavailable', message: `The notes paragraphs and picture crops could not be read again: ${(err as Error).message}` });
+      }
+    } else if (source.source.kind === 'pdf') {
+      active = await pdfActiveContent(input.bytes);
+    }
   }
   warnings.push(...activeContentWarnings(active));
 
-  // A drawing is reported as its SVG: the package's own part when the deck is a
-  // pptx, else the copy the reader kept on the object. Several drawings that share
-  // one raster stand-in stay apart this way. An SVG over the media cap is not held,
-  // and the raster stands in.
-  const media = new Map(read.media);
+  const media = new Map(baseMedia);
   const vectors = new Map<string, string>();
   const maxSvg = input.maxMediaBytes ?? 64 * 1024 * 1024;
   for (const slide of source.slides) {
@@ -399,6 +891,7 @@ export async function readContentInventory(input: ReadInventoryInputV1): Promise
   }
 
   const inventory = inventoryFromSource(source, census, {
+    ...(inventoryKindOverride ? { kind: inventoryKindOverride } : {}),
     name: input.name,
     sha256: sha256Hex(input.bytes),
     bytes: input.bytes.length,

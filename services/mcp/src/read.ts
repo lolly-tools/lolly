@@ -129,7 +129,7 @@ export const READ_OUTPUT_SCHEMA: Schema = {
 
 const FILE_ARG = {
   type: 'object',
-  description: 'The deck: a .pptx, a PDF or a Photoshop document (.psd).',
+  description: 'The document or deck: a .pptx, .docx, .xlsx, PDF or Photoshop document (.psd).',
   properties: {
     base64: { type: 'string', description: 'The file bytes, base64-encoded.' },
     name: { type: 'string', description: 'The file name, e.g. quarterly.pptx.' },
@@ -168,17 +168,22 @@ export async function deckSlideCount(bytes: Uint8Array): Promise<number | null> 
   }
 }
 
-/** The name a deck sent without one gets, from its bytes: deck.pdf, deck.psd or deck.pptx. */
+/** The name a file sent without one gets, from its header bytes. */
 export function deckFallbackName(bytes: Uint8Array): string {
   if (isPdf(bytes)) return 'deck.pdf';
   if (bytes[0] === 0x38 && bytes[1] === 0x42 && bytes[2] === 0x50 && bytes[3] === 0x53) return 'deck.psd';
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+    const head = new TextDecoder('latin1').decode(bytes.subarray(0, 24576));
+    if (/word\/document\.xml/i.test(head)) return 'document.docx';
+    if (/xl\/workbook\.xml/i.test(head)) return 'workbook.xlsx';
+  }
   return 'deck.pptx';
 }
 
 /** The base64 bytes of a file argument, best-effort, for naming a file sent without a name. */
 function peekBytes(value: unknown): Uint8Array {
   const b64 = value && typeof value === 'object' && typeof (value as { base64?: unknown }).base64 === 'string' ? (value as { base64: string }).base64 : '';
-  return Uint8Array.from(Buffer.from(b64.replace(/\s/g, '').slice(0, 1400), 'base64'));
+  return Uint8Array.from(Buffer.from(b64.replace(/\s/g, '').slice(0, 32768), 'base64'));
 }
 
 export const READ_TOOL_DEF = {

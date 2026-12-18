@@ -1067,7 +1067,15 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     // `✓ … → clean.png` for a file that held JPEG bytes and exited 0 - a mislabelled
     // file is worse than an error, and this is the last release in which the flag can
     // change meaning.
-    if (format ?? paramFormat) {
+    const askedTransformFormat = (
+      format ??
+      paramFormat ??
+      (outputPath && /\.docx$/i.test(outputPath) ? 'docx' : undefined)
+    )?.toLowerCase();
+    const canWriteDocx =
+      askedTransformFormat === 'docx' &&
+      (tool.manifest.id === 'write' || tool.manifest.id === 'text-helper');
+    if ((format ?? paramFormat) && !canWriteDocx) {
       const asked = format ?? paramFormat;
       const spelled = format ? `--export=${asked}` : `--format=${asked}`;
       // If the tool declares its OWN `format` input (convert-image does), the reserved
@@ -1091,7 +1099,20 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     let bytes: Uint8Array;
     let suggestedName: string | undefined;
     let usedTransformBrowser = false;
-    try {
+    if (canWriteDocx) {
+      const { markdownToRichDocx } = await import('@lolly-tools/node-shell/doc-blocks');
+      const model = runtime.getModel();
+      const bodyText = String(model.find((m) => m.id === 'body')?.value ?? '');
+      let sourceTitle: string | undefined;
+      try {
+        const rawSrc = JSON.parse(String(model.find((m) => m.id === 'source')?.value ?? '{}')) as { name?: unknown };
+        if (typeof rawSrc?.name === 'string' && rawSrc.name.trim()) {
+          sourceTitle = rawSrc.name.replace(/\.[^.]+$/, '').trim() || undefined;
+        }
+      } catch { /* ignore invalid JSON */ }
+      bytes = markdownToRichDocx(bodyText, { ...(sourceTitle ? { title: sourceTitle } : {}) });
+      suggestedName = `${sourceTitle || tool.manifest.id}.docx`;
+    } else try {
       const res = await runtime.exportFile(password ? { password } : {});
       if (Array.isArray(res)) {
         // Batch (a `multiple` file input): the shell streams ONE artifact, so fold

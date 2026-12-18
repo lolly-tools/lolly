@@ -1309,6 +1309,36 @@ async function noteDesignOps(opts: object, ingredients: readonly import('@lolly-
         strip('data-lolly-paint');
         if (format !== 'penpot') strip('data-lolly-bind');
       }
+      if (format === 'docx') {
+        const [{ domToRichDoc }, { writeDocx }] = await Promise.all([
+          import('@lolly-tools/node-shell/doc-blocks'),
+          import('@lolly/engine'),
+        ]);
+        const { title, blocks, media } = await domToRichDoc(node);
+        const m = opts.meta;
+        const srcAuthor =
+          node.getAttribute?.('data-source-author') ||
+          node.querySelector?.('[data-source-author]')?.getAttribute('data-source-author') ||
+          undefined;
+        const bytes = writeDocx({
+          ...(title ? { title } : {}),
+          blocks,
+          media,
+          meta:
+            m || srcAuthor
+              ? {
+                  description: m?.description,
+                  source: m?.source,
+                  contact: m?.contact,
+                  author: m?.author,
+                  sourceAuthor: srcAuthor,
+                }
+              : null,
+        });
+        return new Blob([bytes as BlobPart], {
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        });
+      }
       if (format === 'html') {
         if (opts.portableDocument || opts.sourceDocument?.toolId === 'design') throw Object.assign(new Error('Portable HTML with embedded fonts needs a browser.'), { code: 'NEEDS_BROWSER' });
         // Strip any template <script> (editor-runtime helpers - e.g. a canvas
@@ -1995,6 +2025,7 @@ function mimeFor(format: string): string {
     case 'exr': return 'image/x-exr';
     case 'hdr': return 'image/vnd.radiance';
     case 'json': return 'application/json';
+    case 'docx': return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     // A rondocode song's canonical record is JSON (engine/src/rondo-source.ts).
     case 'rondo': return 'application/json';
     default: return 'application/octet-stream';

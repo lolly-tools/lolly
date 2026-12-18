@@ -352,12 +352,43 @@ test('readToolZip: a manifest the schema rejects never reaches the installer', a
   await assert.rejects(readToolZip(toolZip({ 'tool.json': JSON.stringify(noId) })), /failed validation/);
 });
 
-test('a Word document leads with content extraction and never reaches Design', () => {
+test('a Word document leads with Doc Studio, offers Write, Convert and Library, and never reaches Design', async () => {
   const s = sniff({ docx: true });
   const list = dropChooserChoices(s, ctx());
-  assert.equal(leader(list), 'extract');
+  assert.equal(leader(list), 'doc-studio');
+  assert.deepEqual(
+    list.slice(0, 4).map((c) => c.id),
+    ['doc-studio', 'write', 'convert', 'library'],
+  );
   assert.ok(!list.some((c) => c.id === 'design'), 'a .docx is a zip, but Design cannot open one');
   assert.equal(dropChooserMessage(s, 'report.docx', ctx()), '“report.docx” is a Word document.');
+
+  // Without Doc Studio in the catalog, Write takes the primary slot; without either, Convert leads.
+  const noDocStudio = dropChooserChoices(s, ctx({ has: (id) => id !== 'doc-studio' }));
+  assert.equal(leader(noDocStudio), 'write');
+  const noTools = dropChooserChoices(s, ctx({ has: () => false }));
+  assert.equal(leader(noTools), 'convert');
+
+  // Handoff helpers stage the pending .docx file and title seed cleanly.
+  const { openDocxInDocStudio, takePendingDocxFile, officeGridToHtmlTable, seedForTableTool } = await import('./drop-router-office.ts');
+  const { setPendingToolSeed, takePendingToolSeed } = await import('./drop-router.ts');
+  const file = new File([new Uint8Array([1, 2, 3])], 'Quarterly Review.docx');
+  let routed = '';
+  openDocxInDocStudio(file, setPendingToolSeed, (hash) => { routed = hash; });
+  assert.equal(routed, '#/tool/doc-studio');
+  assert.equal(takePendingDocxFile(), file);
+  assert.equal(takePendingDocxFile(), null);
+  assert.deepEqual(takePendingToolSeed('doc-studio'), { docTitle: 'Quarterly Review' });
+
+  const tableHtml = officeGridToHtmlTable({ columns: ['Plan', 'Price <USD>'], rows: [['Pro', '$29']] });
+  assert.match(tableHtml, /<th><p>Price &lt;USD&gt;<\/p><\/th>/);
+  assert.match(tableHtml, /<td><p>\$29<\/p><\/td>/);
+  assert.deepEqual(seedForTableTool('pricing-table', { columns: ['Feature', 'Pro'], rows: [['SSO', 'yes']] }), {
+    data: { columns: ['Feature', 'Pro'], rows: [['SSO', 'yes']] },
+  });
+  assert.deepEqual(seedForTableTool('chart', { columns: ['Month', 'Users'], rows: [['Jan', '120']] }), {
+    data: 'Month,Users\nJan,120',
+  });
 });
 
 // ── the chooser's doors for a deck ─────────────────────────────────────────────

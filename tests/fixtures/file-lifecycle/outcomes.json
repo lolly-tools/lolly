@@ -207,12 +207,19 @@
   "libreoffice-docx": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | extract,verify"
+        "drop-chooser | What should Lolly do with this file? | doc-studio,write,convert,library,verify"
+      ],
+      "chose": "library",
+      "stored": {
+        "data/docx": 1
+      },
+      "said": [
+        "Added 1 file to your library."
       ]
     },
     "picker": {
       "stored": {
-        "raster/bin": 1
+        "data/docx": 1
       }
     },
     "utility-input": {
@@ -223,17 +230,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | extract,verify"
+        "drop-chooser | What should Lolly do with this file? | doc-studio,write,convert,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | extract,verify"
+        "drop-chooser | What should Lolly do with this file? | doc-studio,write,convert,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | extract,verify"
+        "drop-chooser | What should Lolly do with this file? | doc-studio,write,convert,library,verify"
       ]
     },
     "desktop-verb": {
@@ -241,12 +248,12 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | extract,verify"
+        "drop-chooser | What should Lolly do with this file? | doc-studio,write,convert,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | extract,verify"
+        "drop-chooser | What should Lolly do with this file? | doc-studio,write,convert,library,verify"
       ]
     }
   },

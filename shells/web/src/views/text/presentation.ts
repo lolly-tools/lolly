@@ -32,7 +32,7 @@ export function downloadText(ctx: TextContext, text: string, name: string): void
         const exportText = await import('../../lib/text-doc-export.ts');
         blob =
           format === 'docx'
-            ? await exportText.mdToDocxBlob(text, base)
+            ? exportText.mdToRichDocxBlob(text, base)
             : format === 'odt'
               ? await exportText.mdToOdtBlob(text, base)
               : format === 'rtf'

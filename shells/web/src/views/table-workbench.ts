@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import '../components/token-workspace.css';
+import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { InputModelItem, TableValue } from '../../../../engine/src/inputs.ts';
 import { parseTableText } from '../../../../engine/src/table-text.ts';
 import {
@@ -14,6 +15,12 @@ import { mountDataGrid, type DataGridHandle } from '../components/data-grid.ts';
 import { mountModal } from '../components/modal.ts';
 import { htmlTableToTsv } from '../lib/table-paste.ts';
 import { t } from '../i18n.ts';
+import {
+  TABLE_FILE_ACCEPT,
+  buildTableExportPayload,
+  importTableFromFile,
+  isSupportedTableFile,
+} from './table-file-io.ts';
 import '../styles/parts/table-workbench.css';
 
 interface Options {
@@ -21,6 +28,7 @@ interface Options {
   commit(value: TableValue): Promise<void>;
   preview?(id: string, value: string): Promise<void>;
   diagnostics?(): string;
+  host?: Pick<HostV1, 'export'>;
 }
 
 /** A shared semantic table editor; all field roles come from the input model. */
@@ -430,17 +438,40 @@ export function openTableWorkbench(opts: Options): void {
         source.value = text;
       }
     });
+    const loadImportedTable = async (f: File): Promise<void> => {
+      if (f.size > 8_000_000) {
+        say(t('Choose an Excel, CSV or TSV file under 8 MB.'));
+        return;
+      }
+      if (/\.xlsx$/i.test(f.name) || /spreadsheetml/i.test(f.type)) {
+        const table = await importTableFromFile(f);
+        if (!table) return;
+        const lines = [table.columns, ...table.rows].map((row) =>
+          row.map((cell) => (cell ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t'),
+        );
+        source.value = lines.join('\n');
+        return;
+      }
+      source.value = await f.text();
+    };
     const file = document.createElement('input');
     file.type = 'file';
-    file.accept = '.csv,.tsv,.txt';
-    file.setAttribute('aria-label', t('Import CSV or TSV'));
+    file.accept = `${TABLE_FILE_ACCEPT},.txt`;
+    file.setAttribute('aria-label', t('Import Excel, CSV or TSV'));
     file.addEventListener('change', () => {
       const f = file.files?.[0];
-      if (f && f.size <= 5_000_000)
-        void f.text().then((text) => {
-          source.value = text;
-        });
-      else say(t('Choose a CSV or TSV file under 5 MB.'));
+      if (f) void loadImportedTable(f).catch((err: unknown) => say((err as Error).message));
+    });
+    importer.addEventListener('dragover', (e) => {
+      e.preventDefault();
+    });
+    importer.addEventListener('drop', (e) => {
+      const f = [...(e.dataTransfer?.files ?? [])].find(
+        (cand) => isSupportedTableFile(cand) || /\.txt$/i.test(cand.name),
+      );
+      if (!f) return;
+      e.preventDefault();
+      void loadImportedTable(f).catch((err: unknown) => say((err as Error).message));
     });
     importer.append(file);
     const preview = document.createElement('div');
@@ -499,6 +530,15 @@ export function openTableWorkbench(opts: Options): void {
     });
     source.focus();
   });
+  for (const fmt of ['xlsx', 'csv'] as const) {
+    button(toolbar, fmt === 'xlsx' ? 'Export .xlsx' : 'Export .csv', async () => {
+      const { blob, filename } = buildTableExportPayload(value, fmt, spec.title);
+      if (opts.host?.export?.download) {
+        await opts.host.export.download(blob, filename);
+      }
+      say(`${t('Exported')} ${filename}`);
+    });
+  }
   renderGrid();
   renderForm();
   say(`${value.rows.length} ${t('rows')}`);

@@ -30,6 +30,14 @@ import { Plugin } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import DOMPurify from 'dompurify';
 import { PageBreak, mountPageGuides } from './doc-pages.ts';
+import { isFileDrag } from '../lib/drop-early.ts';
+import {
+  DOCX_UPLOAD_MIME,
+  docxTitleFromFilename,
+  officeGridToHtmlTable,
+  readOfficeTableInteractive,
+  takePendingDocxFile,
+} from '../lib/drop-router-office.ts';
 import { looksLikeMarkdown, mdToHtml } from '../lib/markdown.ts';
 import { mountColorField } from '../components/color-field.ts';
 import { mountBodyPopover } from '../components/body-popover.ts';
@@ -468,16 +476,21 @@ export function initDocEditor(opts: DocEditorOpts): { destroy(hold?: (paint: () 
 
   // The shared registry glyph, not another inline SVG (primitive-guards R3).
   const bImportDocx = btn('fc-cbtn', icon('document'), t('Import Word doc'));
-  // Hidden input lives inside the ribbon, so destroy()'s ribbonDock.remove() takes it.
+  const bImportSheet = btn('fc-cbtn', icon('table'), t('Import table (.xlsx / .csv)'));
+  // Hidden inputs live inside the ribbon, so destroy()'s ribbonDock.remove() takes them.
   const docxInput = doc.createElement('input');
   docxInput.type = 'file';
-  docxInput.accept = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  docxInput.accept = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,.csv,.tsv,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   docxInput.hidden = true;
+  const sheetInput = doc.createElement('input');
+  sheetInput.type = 'file';
+  sheetInput.accept = '.xlsx,.csv,.tsv,text/csv,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  sheetInput.hidden = true;
 
   const sep = (): HTMLElement => el('span', 'fc-sep-v');
   ribbon.append(styleSel, fontSel, sep(), bBold, bItal, bUnder, bStrike, colorWrap, bClear, sep(),
     bUl, bOl, bQuote, bAlignL, bAlignC, bAlignR, sep(), lhSel, lsSel, sep(), bTable, bImage, bPageBreak,
-    sep(), bImportDocx, docxInput);
+    sep(), bImportDocx, bImportSheet, docxInput, sheetInput);
 
   // A second row of TABLE controls, shown only when the caret is inside a table.
   const tbar = el('div', 'doc-ribbon doc-tablebar');
@@ -570,40 +583,112 @@ export function initDocEditor(opts: DocEditorOpts): { destroy(hold?: (paint: () 
   on(bBorder, 'click', () => cycleTableAttr('border', TABLE_BORDERS, editor.getAttributes('table').border ?? 'grid'));
   on(bPad, 'click', () => cycleTableAttr('pad', TABLE_PADS, editor.getAttributes('table').pad ?? 'normal'));
 
+  // Convert ephemeral blob: URLs from user-library picks into persistent data: URLs
+  // so inline images survive reloads and saved sessions.
+  const persistImageUrl = async (rawUrl: string): Promise<string> => {
+    if (!rawUrl.startsWith('blob:')) return rawUrl;
+    try {
+      const res = await fetch(rawUrl);
+      if (!res.ok) return rawUrl;
+      const { blobToPersistentImageDataUrl } = await import('../lib/office-text.ts');
+      return (await blobToPersistentImageDataUrl(await res.blob())) ?? rawUrl;
+    } catch {
+      return rawUrl;
+    }
+  };
+
   // Image / Lolly insert via the host picker (Library / Tools tab / paste-a-link / upload).
   on(bImage, 'click', async () => {
     const pick = host.assets?.pick;
     if (!pick) return;
     const ref = await pick({ title: 'Insert an image or Lolly', type: 'image', allowUpload: true, editTool: opts.editTool }).catch(() => null);
     const url = ref?.url;
-    if (url) editor.chain().focus().setImage({ src: url }).run();
+    if (url) {
+      const persistent = await persistImageUrl(url);
+      editor.chain().focus().setImage({ src: persistent }).run();
+    }
   });
 
   // Insert an explicit page break (the export hook starts a fresh page on it).
   on(bPageBreak, 'click', () => chain().insertContent({ type: 'pageBreak' }).run());
 
-  // Import a Word document (plans/139): docx-read → the engine's HTML projection →
-  // the editor, in ONE chained transaction so a single undo takes the import back.
-  // Images arrive as data URLs, memoised per part and budgeted inside docxToHtml.
-  // The sanitise is the same belt-and-braces pass the Markdown paste path runs.
-  on(bImportDocx, 'click', () => docxInput.click());
-  on(docxInput, 'change', () => {
-    const file = (docxInput.files ?? [])[0];
-    docxInput.value = '';   // re-picking the same file must fire `change` again
-    if (!file) return;
-    void (async () => {
+  // Import a Word document (.docx), a spreadsheet table (.xlsx / .csv / .tsv), or a dropped image.
+  const importOfficeOrMediaFile = async (file: File): Promise<void> => {
+    const isDocx = /\.docx$/i.test(file.name) || file.type === DOCX_UPLOAD_MIME;
+    const isTable = /\.(xlsx|csv|tsv)$/i.test(file.name)
+      || /^(?:text\/(?:csv|tab-separated-values)|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)$/i.test(file.type);
+    if (isDocx) {
       try {
         const { docxToHtml } = await import('../lib/office-text.ts');
         const { html, dropped, sourceAuthor } = await docxToHtml(new Uint8Array(await file.arrayBuffer()));
         editor.chain().focus().setContent(DOMPurify.sanitize(html)).run();
-        // The source document's own author → the tool's sourceAuthor input, so
-        // the re-export credits both authors when they differ (plans/144 G6).
+        const curTitle = String(runtime.getModel().find((m) => m.id === 'docTitle')?.value ?? '');
+        if (!curTitle || curTitle === 'Untitled document') {
+          try { void runtime.setInput('docTitle', docxTitleFromFilename(file.name)); } catch { /* ignore */ }
+        }
         if (sourceAuthor) { try { void runtime.setInput('sourceAuthor', sourceAuthor); } catch { /* older manifest without the input */ } }
+        commitNow();
         if (dropped) announce(t('Some images in that document could not be imported.'));
       } catch (e) {
         announce((e as Error)?.message || t('Could not read that Word document.'), { assertive: true });
       }
-    })();
+      return;
+    }
+    if (isTable) {
+      try {
+        const grid = await readOfficeTableInteractive(new Uint8Array(await file.arrayBuffer()), file.name);
+        if (!grid) return;
+        const cleanTable = DOMPurify.sanitize(officeGridToHtmlTable(grid));
+        editor.chain().focus().insertContent(cleanTable).run();
+        commitNow();
+        announce(t('Inserted table.'));
+      } catch (e) {
+        announce((e as Error)?.message || t('Could not import that table.'), { assertive: true });
+      }
+      return;
+    }
+    if (file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name)) {
+      const { blobToPersistentImageDataUrl } = await import('../lib/office-text.ts');
+      const src = await blobToPersistentImageDataUrl(file, file.name);
+      if (src) {
+        editor.chain().focus().setImage({ src }).run();
+        commitNow();
+      }
+    }
+  };
+
+  on(bImportDocx, 'click', () => docxInput.click());
+  on(bImportSheet, 'click', () => sheetInput.click());
+  on(docxInput, 'change', () => {
+    const file = (docxInput.files ?? [])[0];
+    docxInput.value = '';
+    if (file) void importOfficeOrMediaFile(file);
+  });
+  on(sheetInput, 'change', () => {
+    const file = (sheetInput.files ?? [])[0];
+    sheetInput.value = '';
+    if (file) void importOfficeOrMediaFile(file);
+  });
+  on(surface, 'dragover', (ev) => {
+    const de = ev as DragEvent;
+    if (!isFileDrag(de)) return;
+    de.preventDefault();
+    if (de.dataTransfer) de.dataTransfer.dropEffect = 'copy';
+  });
+  on(surface, 'drop', (ev) => {
+    const de = ev as DragEvent;
+    if (!isFileDrag(de)) return;
+    const files = [...(de.dataTransfer?.files ?? [])];
+    const match = files.find((f) =>
+      /\.(docx|xlsx|csv|tsv|png|jpe?g|gif|webp|bmp|svg)$/i.test(f.name)
+      || f.type === DOCX_UPLOAD_MIME
+      || f.type.startsWith('image/')
+      || /^(?:text\/(?:csv|tab-separated-values)|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)$/i.test(f.type),
+    );
+    if (!match) return;
+    de.preventDefault();
+    de.stopPropagation();
+    void importOfficeOrMediaFile(match);
   });
 
   // ── left rail (Undo/Redo · Export · Save · Page setup) ────────────────────────
@@ -709,6 +794,8 @@ export function initDocEditor(opts: DocEditorOpts): { destroy(hold?: (paint: () 
   stageEl.appendChild(ribbonDock);
   stageEl.appendChild(tbarDock);
   refresh();
+  const pendingDocx = takePendingDocxFile();
+  if (pendingDocx) void importOfficeOrMediaFile(pendingDocx);
 
   // Wrapped ribbon rows and table controls reserve their actual height.
   const syncRibbonSpace = (): void => {

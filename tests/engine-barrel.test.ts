@@ -1924,6 +1924,16 @@ const EXPECTED: readonly string[] = [
   'tokenColorVar',
   'unpackTokenSync',
   'unwrapChartPayload',
+  // Additive multi-sheet workbook reader and writer exports.
+  'ReadXlsxOpts',
+  'ReadXlsxResult',
+  'XlsxCell',
+  'XlsxSheet',
+  'XlsxSheetInfo',
+  'XlsxWorkbook',
+  'XlsxWorkbookOptions',
+  'openXlsx',
+  'writeXlsxWorkbook',
 ];
 
 function barrelNames(): string[] {

@@ -197,7 +197,7 @@ test('malformed inventories are refused', () => {
   const cases: Array<[string, unknown]> = [
     ['wrong version', { ...clone(FULL), version: 'lolly/content-inventory-v2' }],
     ['unknown top-level key', { ...clone(FULL), thumbnails: [] }],
-    ['an unknown source kind', { ...clone(FULL), source: { ...FULL.source, kind: 'docx' } }],
+    ['an unknown source kind', { ...clone(FULL), source: { ...FULL.source, kind: 'epub' } }],
     ['a zero-width slide', { ...clone(FULL), source: { ...FULL.source, width: 0 } }],
     ['a short sha256', { ...clone(FULL), source: { ...FULL.source, sha256: 'abc' } }],
     ['slide number 0', slideWith((s) => { s.number = 0; })],

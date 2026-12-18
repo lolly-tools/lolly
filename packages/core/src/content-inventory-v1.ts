@@ -24,7 +24,7 @@
 export const CONTENT_INVENTORY_VERSION = 'lolly/content-inventory-v1' as const;
 
 /** The source formats the reader can inventory. */
-export const INVENTORY_SOURCE_KINDS = ['pptx', 'pdf', 'psd'] as const;
+export const INVENTORY_SOURCE_KINDS = ['pptx', 'pdf', 'psd', 'docx', 'xlsx'] as const;
 export type InventorySourceKindV1 = (typeof INVENTORY_SOURCE_KINDS)[number];
 
 /** A text frame's role, from the census. `other` when the census has no role for the frame. */

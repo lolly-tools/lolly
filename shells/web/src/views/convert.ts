@@ -202,7 +202,7 @@ export async function mountConvert(viewEl: HTMLElement, host: HostV1, params = '
       ${platHeaderHtml(t('Convert'), t('Convert, resize and check a copy of your file on this device. Images, fonts, video, documents and data, up to 20 files of 128 MB each.'))}
       ${platDropHtml({
         className: 'convert-drop', icon: 'convert', lead: t('Drop files here'), choose: t('Choose files…'), ariaLabel: t('Drop a file to convert'),
-        input: '<input type="file" hidden multiple data-file accept=".ttf,.otf,.woff,.woff2,.svg,.svgz,image/*,.heic,.heif,.tif,.tiff,video/*,.mp4,.mov,.mkv,.webm,.pdf,.pptx,.docx,.xlsx,.csv,.tsv,.json">',
+        input: '<input type="file" hidden multiple data-file accept=".ttf,.otf,.woff,.woff2,.svg,.svgz,image/*,.heic,.heif,.tif,.tiff,video/*,.mp4,.mov,.mkv,.webm,.pdf,.pptx,.docx,.xlsx,.csv,.tsv,.json,.md,.markdown,.txt,text/markdown,text/plain">',
       })}
       <div class="convert-result" data-result hidden></div>
       <section class="convert-result convert-history" data-history aria-label="${t('Recent file operations')}"></section>
