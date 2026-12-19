@@ -63,10 +63,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1544,
-      "largestFunctionLines": 1019,
+      "lines": 1560,
+      "largestFunctionLines": 1017,
       "importFanIn": 0,
-      "importFanOut": 146,
+      "importFanOut": 148,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {

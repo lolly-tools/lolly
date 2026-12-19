@@ -47,7 +47,9 @@ import { appPathname } from './lib/any-site.ts';
 import { applyIframeModeAttr, forwardDeckKeys, isIframeMode } from './lib/iframe-mode.ts';
 import { hydrateChromeFollow } from './lib/chrome-follow.ts';
 import { computeViewportInsets } from './lib/viewport-insets.ts';
-import { initI18n, loadedLang } from './i18n.ts';
+import { guardRenderTab } from './lib/render-tab.ts';
+import { recordInterruption } from './lib/jobs.ts';
+import { initI18n, loadedLang, tRaw } from './i18n.ts';
 import { hydrateSfxMuted, hydrateSfxShape, hydrateSfxVolume, installGlobalSfx, playSfx } from './lib/sfx.ts';
 import { hydrateFeatureFlags, flagEnabledSync, isFlagOnSync, applyPerfUi, perfUiOn, PERFORMANCE_UI_FLAG } from './feature-flags.ts';
 import { perfUiAutoPending } from './lib/perf-ui-auto-state.ts';
@@ -1398,10 +1400,28 @@ async function prepareBootArrival(): Promise<(() => Promise<void>) | undefined> 
   return protectTeamReturn(window);
 }
 
+function startBootRenderTabGuard(): () => boolean {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  let interrupted = false;
+  guardRenderTab(window, navigation?.type === 'reload' || ('wasDiscarded' in document && document.wasDiscarded === true),
+    () => { interrupted = true; });
+  return () => interrupted;
+}
+
+function wireRouteButtons(): void {
+  document.querySelectorAll<HTMLElement>('[data-route]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const r = btn.dataset.route;
+      window.location.hash = r === 'gallery' ? '' : `#/${r}`;
+    });
+  });
+}
+
 async function boot(): Promise<void> {
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
+  const renderInterrupted = startBootRenderTabGuard();
   const restoreTeam = await prepareBootArrival();
   // The gallery's code is a graph of about 58 chunks that the first navigate() used to
   // request only after every await below (713 ms of a 2,063 ms cold phone boot, plan
@@ -1785,6 +1805,9 @@ async function boot(): Promise<void> {
     // in English. Attached HERE, not at the continuation below, so the rejection is
     // never momentarily unhandled.
     .catch((err: unknown) => { console.error('Language init failed - staying in English:', err); });
+  if (renderInterrupted()) void i18nReady.then(() => {
+    recordInterruption(tRaw('Interrupted render'), tRaw('Work in this tab stopped. Start a new run.'));
+  });
   // An unsupported-environment card painted before the interface language arrived is
   // in English; paint it again in the person's language once that has loaded.
   void i18nReady.then(() => { if (webGpuStop && loadedLang() !== 'en') showWebGpuCard(); });
@@ -2409,13 +2432,7 @@ async function boot(): Promise<void> {
   window.addEventListener('lolly:remount', () => { navigate(host, { force: true }).catch(console.error); });
   // The footer's Open button was wired before the first navigate; its chooser can route now.
   markRoutesListening();
-
-  document.querySelectorAll<HTMLElement>('[data-route]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const r = btn.dataset.route;
-      window.location.hash = r === 'gallery' ? '' : `#/${r}`;
-    });
-  });
+  wireRouteButtons();
 }
 
 // A `lang` override rides either routing form - #/tool/id?lang=de (hash) or

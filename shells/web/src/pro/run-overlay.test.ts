@@ -143,3 +143,23 @@ test('failed row entries expose clickable data-jump-row buttons that invoke onJu
   jumpButtons[1]!.click();
   assert.deepEqual(jumped, [3]);
 });
+
+test('retry keeps the frozen source row, group and revision after edits to the grid', async () => {
+  const mount = freshMount();
+  const source = { uid: 'original-7', toolId: 'qr-code', values: { title: 'First' } };
+  const pending = runBatchWithProgress(host, [source], { mount, zipBaseName: 'frozen' });
+  source.uid = 'changed';
+  source.values.title = 'Later';
+  const output = await pending;
+  assert.equal(output.results[0]?.row.values.title, 'First');
+  assert.ok(Object.isFrozen(output.results[0]?.row.values));
+  const first = jobsSnapshot().find(j => j.capture?.childId === 'original-7')!;
+  assert.equal(first.phase, 'failed');
+  mount.querySelector<HTMLButtonElement>('[data-action="pro-retry"]')!.click();
+  await new Promise(resolve => setImmediate(resolve));
+  const retry = jobsSnapshot().find(j => j.capture?.childId === 'original-7' && j.attempt === 2)!;
+  assert.equal(retry.capture?.revision, first.capture?.revision);
+  assert.equal(retry.capture?.groupId, first.capture?.groupId);
+  assert.equal(retry.phase, 'failed');
+  assert.equal(isBatchRunActive(), false);
+});
