@@ -63,8 +63,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1545,
-      "largestFunctionLines": 1020,
+      "lines": 1544,
+      "largestFunctionLines": 1019,
       "importFanIn": 0,
       "importFanOut": 146,
       "typeEscapes": 40

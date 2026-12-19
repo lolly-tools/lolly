@@ -150,11 +150,8 @@ export async function mountRequest(view: HTMLElement & { _cleanup?: () => void }
         const file = await result.blob();
         if (!current(n)) return;
         if (!file.size || !/^(application\/pdf|image\/(png|jpeg|webp))$/.test(file.type)) return failure(view, 502, null, retry);
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(file);
-        a.download = task.title;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+        const { anchorSave } = await import('../bridge/anchor-save.ts');
+        anchorSave(file, task.title);
         card(view, task.title, tRaw('Download requested. Check your downloads.'));
       } else {
         const receipt = await result.json().catch(() => null);

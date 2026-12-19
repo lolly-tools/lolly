@@ -1403,12 +1403,11 @@ async function boot(): Promise<void> {
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
   const restoreTeam = await prepareBootArrival();
-  const resolvedRoute = parseRoute();
   // The gallery's code is a graph of about 58 chunks that the first navigate() used to
   // request only after every await below (713 ms of a 2,063 ms cold phone boot, plan
   // 371). Start it now for a route that shows the gallery; navigate()'s own import
   // reuses this one. Not awaited, and still a lazy chunk: nothing joins the boot chunk.
-  if (resolvedRoute.name === 'gallery' || resolvedRoute.name === 'utilities') void import('./views/gallery.ts').catch(() => {});
+  if (bootRoute.name === 'gallery' || bootRoute.name === 'utilities') void import('./views/gallery.ts').catch(() => {});
   watchCardActivation();
   mountViewAsBanner(document, () => stopViewAs(instanceFetch));
   installToolByteVerification();
