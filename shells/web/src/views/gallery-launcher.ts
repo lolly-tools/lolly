@@ -19,7 +19,11 @@
 import { cardSlotRect, liftCard, moveCardSlots, syncCardOrder } from '../lib/card-drag-motion.ts';
 import { tRaw } from '../i18n.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
-import { droppedOutside, updateDragOut, updateDropTarget, type LauncherDragOut, type LauncherDropTarget } from './gallery-launcher-leave.ts';
+import {
+  clearLauncherPlayState, createLauncherClickGuard, droppedOutside,
+  markLauncherDropTarget, markLauncherLift, markLauncherReturned,
+  updateDragOut, updateDropTarget, type LauncherDragOut, type LauncherDropTarget,
+} from './gallery-launcher-leave.ts';
 import { icon } from '../lib/icons.ts';
 import { copyUtilityDualToneVars } from '../lib/utility-icons.ts';
 import {
@@ -90,6 +94,8 @@ export interface GalleryLauncherOptions {
   getItemMeta?: (ref: LauncherItemRef) => LauncherItemMeta | undefined;
   isEnabled?: () => boolean;
   onDragMove?: () => void;
+  /** Called when a stationary touch/pen hold lifts and releases without dragging. */
+  onStationaryHold?: (ref: string, el: HTMLElement, coords: { x: number; y: number }) => void;
   /**
    * Lets a mouse drag leave the window with a card. `label` returns the line the
    * lifted card shows while the pointer is outside (null when this card has no file
@@ -468,6 +474,36 @@ function appendLauncherIconOrMonogram(
   cell.append(mono);
 }
 
+function renderCarryHud(doc: Document, hudEl: HTMLElement, name: string, tr: (key: string) => string): void {
+  const makeSep = (): HTMLElement => {
+    const sep = doc.createElement('span');
+    sep.className = 'launcher-carry-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    sep.textContent = '·';
+    return sep;
+  };
+  const makeBtn = (act: string, label: string): HTMLButtonElement => {
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'launcher-carry-btn';
+    btn.dataset.carryAct = act;
+    btn.textContent = label;
+    return btn;
+  };
+  const titleEl = doc.createElement('span');
+  titleEl.className = 'launcher-carry-title';
+  titleEl.textContent = `${tr('Carry')}: ${name}`;
+  const hintEl = doc.createElement('span');
+  hintEl.className = 'launcher-carry-hint';
+  hintEl.textContent = tr('Arrows/D-Pad: Move');
+  hudEl.replaceChildren(
+    titleEl, makeSep(), hintEl, makeSep(),
+    makeBtn('drop', tr('Enter/A: Drop')), makeSep(),
+    makeBtn('group', tr('G/X: Group')), makeSep(),
+    makeBtn('cancel', tr('Esc/B: Cancel')),
+  );
+}
+
 export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLauncherController {
   const { gridEl, surface = 'tools', host } = opts;
   const doc = gridEl.ownerDocument;
@@ -480,7 +516,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   let layout: ToolLauncherLayoutV1 = normalizeLauncherLayout(opts.initialLayout);
   let destroyed = false;
-  let suppressNextClick = false;
+  const clickGuard = createLauncherClickGuard();
 
   const tileByRef = new Map<LauncherItemRef, HTMLElement>();
   const watchedTiles = new WeakSet<HTMLElement>();
@@ -1006,42 +1042,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   function updateCarryHud(): void {
     if (!carry) return;
-    const name = resolveSlotLabel(carry.slot);
-    const makeSep = (): HTMLElement => {
-      const sep = doc.createElement('span');
-      sep.className = 'launcher-carry-sep';
-      sep.setAttribute('aria-hidden', 'true');
-      sep.textContent = '·';
-      return sep;
-    };
-    const makeBtn = (act: string, label: string): HTMLButtonElement => {
-      const btn = doc.createElement('button');
-      btn.type = 'button';
-      btn.className = 'launcher-carry-btn';
-      btn.dataset.carryAct = act;
-      btn.textContent = label;
-      return btn;
-    };
-
-    const titleEl = doc.createElement('span');
-    titleEl.className = 'launcher-carry-title';
-    titleEl.textContent = `${tr('Carry')}: ${name}`;
-
-    const hintEl = doc.createElement('span');
-    hintEl.className = 'launcher-carry-hint';
-    hintEl.textContent = tr('Arrows/D-Pad: Move');
-
-    carry.hudEl.replaceChildren(
-      titleEl,
-      makeSep(),
-      hintEl,
-      makeSep(),
-      makeBtn('drop', tr('Enter/A: Drop')),
-      makeSep(),
-      makeBtn('group', tr('G/X: Group')),
-      makeSep(),
-      makeBtn('cancel', tr('Esc/B: Cancel')),
-    );
+    renderCarryHud(doc, carry.hudEl, resolveSlotLabel(carry.slot), tr);
   }
 
   function parseRefToSlot(rawRef: string): { slot: LauncherSlotV1; groupId: string | null } | null {
@@ -1268,6 +1269,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   function onDocumentKeyDown(e: KeyboardEvent): void {
     if (destroyed) return;
+    clickGuard.onKeyDown(e.key);
 
     if (drag && e.key === 'Escape') {
       e.preventDefault();
@@ -1426,6 +1428,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   function clearDropGroupHighlight(): void {
     highlightedDrop?.classList.remove('is-launcher-drop-group');
+    clearLauncherPlayState(highlightedDrop);
     highlightedDrop = null;
     if (drag && !drag.onTarget && !drag.outside) drag.lift?.caption(null);
   }
@@ -1439,10 +1442,11 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     if (slot.kind === 'item' && selection?.has(slot.ref)) {
       state.refs = lastResolved.flatMap(slot => slot.kind === 'item' ? [slot.ref] : slot.visibleItems).filter(ref => selection.has(ref));
     }
-    suppressNextClick = true;
+    clickGuard.arm(state.sourceEl);
     gridEl.classList.remove('reveal-armed');
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
+    markLauncherLift(state.sourceEl, `${tr('Carrying')} ${resolveSlotLabel(slot)}`, doc.defaultView);
     if (state.inPopoverGroupId) openPopover?.backdropEl.classList.add('is-dragging-member');
 
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
@@ -1456,6 +1460,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     invalidateDragRectCache();
     openPopover?.backdropEl.classList.remove('is-dragging-member');
     state.sourceEl.classList.remove('is-launcher-drag-source');
+    clearLauncherPlayState(state.sourceEl);
     gridEl.classList.remove('is-launcher-dragging');
     state.lift?.finish(destination);
     state.lift = null;
@@ -1483,6 +1488,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
     opts.dropTarget?.leave();
     cleanupDragUi(state, revertLayout ? state.sourceEl : null);
+    if (revertLayout && state.lifted) markLauncherReturned(state.sourceEl, () => focusSlotElement(state.sourceSlot));
   }
 
   function updateMainGridHover(state: ActiveDragState, x: number, y: number): void {
@@ -1534,7 +1540,9 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
           state.armedGroupTarget = hoveredSlot; clearDropGroupHighlight();
           highlightedDrop = targetNode; targetNode.classList.add('is-launcher-drop-group');
           const destName = resolveSlotLabel(hoveredSlot);
-          state.lift?.caption(hoveredSlot.kind === 'group' ? tRaw('Move to {folder}', { folder: destName }) : tRaw('New folder with {name}', { name: destName }));
+          const verb = hoveredSlot.kind === 'group' ? tRaw('Move to {folder}', { folder: destName }) : tRaw('New folder with {name}', { name: destName });
+          markLauncherDropTarget(targetNode, verb, doc.defaultView);
+          state.lift?.caption(verb);
         }, groupDwellMs);
       }
       return;
@@ -1619,7 +1627,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   }
 
   function onPointerDown(ev: Event): void {
-    suppressNextClick = false;
+    clickGuard.clear();
     if (destroyed || carry || !enabled()) return;
     if (isInteractiveControl(ev.target)) return;
     const pt = readPointerEvent(ev);
@@ -1723,7 +1731,11 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (!state.lifted) return;
     if ((state.pointerType === 'touch' || state.pointerType === 'pen') && travel <= DRAG_SLOP_PX) {
-      if (doc.querySelector('.ctx-menu')) suppressNextClick = false;
+      if (doc.querySelector('.ctx-menu')) clickGuard.clear();
+      else if (opts.onStationaryHold) {
+        opts.onStationaryHold(state.sourceSlot.kind === 'group' ? `group:${state.sourceSlot.id}` : state.sourceSlot.ref, state.sourceEl, { x: pt.clientX, y: pt.clientY });
+        clickGuard.armStationaryHold(state.sourceEl);
+      }
       return;
     }
 
@@ -1761,12 +1773,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   }
 
   function onGridClickCapture(ev: MouseEvent): void {
-    if (suppressNextClick) {
-      suppressNextClick = false;
-      ev.preventDefault();
-      ev.stopPropagation();
-      return;
-    }
+    if (clickGuard.shouldSwallow(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
 
     if (carry) {
       ev.preventDefault();
@@ -1880,6 +1887,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   const onViewportChange = (): void => {
     if (drag?.lifted) invalidateDragRectCache();
   };
+  const onOrientationChange = (): void => { if (drag && (drag.pointerType === 'touch' || drag.pointerType === 'pen')) abortPointerDrag(true); };
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
   gridEl.addEventListener('click', onGridClickCapture, true);
@@ -1890,6 +1898,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   doc.addEventListener('keydown', onDocumentKeyDown, true);
   doc.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
   doc.defaultView?.addEventListener('resize', onViewportChange, { passive: true });
+  doc.defaultView?.addEventListener('orientationchange', onOrientationChange);
 
   function harvest(): void {
     harvestDomTiles();
@@ -1930,6 +1939,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      clickGuard.clear();
       abortPointerDrag(false);
       if (carry) {
         carry.hudEl.remove();
@@ -1946,6 +1956,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       doc.removeEventListener('keydown', onDocumentKeyDown, true);
       doc.removeEventListener('scroll', onViewportChange, true);
       doc.defaultView?.removeEventListener('resize', onViewportChange);
+      doc.defaultView?.removeEventListener('orientationchange', onOrientationChange);
       liveRegion.remove();
     },
   };
