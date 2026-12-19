@@ -401,7 +401,7 @@ function primaryFocusOf(
 }
 
 function isCardVisible(el: HTMLElement): boolean {
-  if (el.hidden || el.closest('[hidden], [inert]')) return false;
+  if (el.hidden || el.classList.contains('is-filtered') || el.closest('[hidden], [inert], .is-filtered')) return false;
   if (typeof el.getClientRects === 'function') {
     const rects = el.getClientRects();
     // In browsers a display:none element has 0 client rects; jsdom returns 0 for all elements.
@@ -457,6 +457,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     if (!savedTabIndex.has(el)) {
       savedTabIndex.set(el, el.getAttribute('tabindex'));
       managedEls.add(el);
+      el.setAttribute('data-play-roving', '1');
     }
     if (el.getAttribute('tabindex') !== value) el.setAttribute('tabindex', value);
   };
@@ -627,7 +628,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
 
   const MO = (doc.defaultView as (Window & { MutationObserver?: typeof MutationObserver }) | null)?.MutationObserver;
   const mo = typeof MO === 'function' ? new MO(() => syncRovingTabIndex()) : null;
-  mo?.observe(gridEl, { childList: true });
+  mo?.observe(gridEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
   syncRovingTabIndex();
 
@@ -668,6 +669,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
         const orig = savedTabIndex.get(el);
         if (orig === null || orig === undefined) el.removeAttribute('tabindex');
         else el.setAttribute('tabindex', orig);
+        el.removeAttribute('data-play-roving');
         savedTabIndex.delete(el);
       }
       managedEls.clear();
@@ -859,6 +861,8 @@ export interface PlayStripOpts {
   onEscape?(): void;
   /** Called when Hide hints is pressed so focus does not fall to body. */
   returnFocus?(): void;
+  /** Called immediately after Show controls unhides the strip (e.g. to re-check dock obstruction). */
+  onShow?(): void;
 }
 
 export interface PlayStripHandle {
@@ -1016,8 +1020,11 @@ export function mountPlayStrip(container: HTMLElement, opts: PlayStripOpts): Pla
 
   const onRestoreClick = (): void => {
     setHiddenState(false);
-    safeAnnounce(t('Controls shown'));
-    primaryBtn.focus({ preventScroll: true });
+    opts.onShow?.();
+    if (!strip.hidden) {
+      safeAnnounce(t('Controls shown'));
+      primaryBtn.focus({ preventScroll: true });
+    }
   };
 
   const onStripKeyDown = (e: KeyboardEvent): void => {

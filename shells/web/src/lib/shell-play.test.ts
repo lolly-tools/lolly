@@ -170,7 +170,7 @@ test('optional haptics adapter is strictly a no-op when unsupported or disabled 
   assert.equal(playHaptic('lift', { win: fakeNativeWin, now: 600 }), false);
 });
 
-test('keyboard grid navigation moves across cards with Arrows, opens on Enter, returns on Escape, and isolates text inputs', () => {
+test('keyboard grid navigation moves across cards with Arrows, opens on Enter, returns on Escape, and isolates text inputs', async () => {
   document.body.innerHTML = '';
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
@@ -271,6 +271,14 @@ test('keyboard grid navigation moves across cards with Arrows, opens on Enter, r
   assert.equal(getPlayState(a), 'pressed');
   document.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: 20, clientY: 60 }));
   assert.equal(getPlayState(a), null);
+
+  // Filtering out the currently active roving card via .is-filtered automatically promotes a visible card to tabindex="0".
+  linkA.focus();
+  assert.equal(linkA.getAttribute('tabindex'), '0');
+  a.classList.add('is-filtered');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(linkB.getAttribute('tabindex'), '0', 'next visible card becomes tabbable when active card is filtered out');
+  a.classList.remove('is-filtered');
 
   nav.destroy();
   assert.equal(grid.hasAttribute('data-play-grid'), false);

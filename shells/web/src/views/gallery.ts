@@ -77,7 +77,7 @@ import { resolveFirstRunToolIds, resolveFirstRunUtilityEntries } from '../lib/or
 import { loadHiddenTools, saveHiddenTools } from '../lib/hidden-tools.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
 import { galleryToProjects } from './gallery-to-projects.ts';
-import { mountGalleryPlay, type GalleryPlayHandle } from './gallery-play.ts';
+import { attachGalleryPlay, gallerySheetHead, openGalleryOptionsMenu } from './gallery-play.ts';
 import { mountModal } from '../components/modal.ts';
 import type { PickerHost } from './picker.ts';
 import { announce } from '../a11y.ts';
@@ -607,6 +607,25 @@ function wireGallerySelectionDots(gallery: HTMLElement | null | undefined, selec
   });
 }
 
+/** Warm the matching lazy editor chunk for a pinned tool so offline boot succeeds. */
+function warmEditorChunk(layout: string | undefined): void {
+  if (layout === 'editor') void import('./free-canvas.ts').catch(() => {});
+  else if (layout === 'document') void import('./doc-editor.ts').catch(() => {});
+  else if (layout === 'deck') void import('./deck-editor.ts').catch(() => {});
+}
+
+/** Convert a catalog tool into a featured-strip entry (utility tools lead with their icon). */
+function toFeaturedEntry(t: GalleryTool): FeaturedEntry {
+  const iconHero = t.category === 'utility';
+  const featured = t.featured ?? { blurb: t.description };
+  return {
+    id: t.id, name: t.name, icon: iconHero ? utilityToolIcon(t.id, t.icon) : t.icon, version: t.version, galleryPreview: !iconHero,
+    formats: coverFormats(t), status: t.status,
+    examples: iconHero ? undefined : t.examples,
+    featured: iconHero && featured.variants ? { ...featured, variants: undefined } : featured,
+  };
+}
+
 export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts: GalleryMountOpts = {}): Promise<void> {
   if (!opts.only && redirectToDefaultView()) return;
   document.title = opts.only ? 'Utilities - Lolly' : 'Lolly';
@@ -756,16 +775,11 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // "unavailable" tools, which can't mount here - same gate as pinnableIds).
   const copyableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
   const galleryScope = opts.only === 'utility' ? 'gallery-utilities' : 'gallery-tools';
-  const galleryOriginHash = opts.only === 'utility' ? '#/u' : '#/tools';
-  const toProjects = galleryToProjects(
-    host,
-    (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)),
-    {
-      scope: galleryScope,
-      originHash: galleryOriginHash,
-      tileOf: (ref) => viewEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${cssEscape(ref)}"]`) ?? undefined,
-    },
-  );
+  const toProjects = galleryToProjects(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)), {
+    scope: galleryScope,
+    originHash: opts.only === 'utility' ? '#/u' : '#/tools',
+    tileOf: (ref) => viewEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${cssEscape(ref)}"]`) ?? undefined,
+  });
 
   // The floating selection bar (lib/bulk-bar.ts - shared with projects/catalog).
   // Labels are smart toggles read at sync time: all-favourited → Unfavourite, etc.
@@ -818,16 +832,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     else bulkMod?.syncBulkBar(viewEl, bulkBarCfg);
   };
 
-  // Editor-layout tools mount an extra lazy view chunk (free-canvas / doc-editor /
-  // deck-editor - see views/tool.ts). Warm the matching import when a tool is
-  // pinned, and once per gallery mount for already-pinned tools, so the chunk
-  // lands in the SW's cache-first bucket and a pinned editor tool still boots
-  // offline. import() promises are cached, so repeats are free.
-  const warmEditorChunk = (layout: string | undefined): void => {
-    if (layout === 'editor') void import('./free-canvas.ts').catch(() => {});
-    else if (layout === 'document') void import('./doc-editor.ts').catch(() => {});
-    else if (layout === 'deck') void import('./deck-editor.ts').catch(() => {});
-  };
   if (pinnedTools.size) {
     void pinnedRenderLayouts().then(layouts => layouts.forEach(warmEditorChunk)).catch(() => {});
   }
@@ -836,28 +840,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // Utilities grid, the one place those tiles exist.
   const favCount = (): number => index.tools.filter(t => favourites.has(t.id) && !hidden.has(t.category) && !hiddenTools.has(t.id)).length
     + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))).length : 0);
-
-  // A catalog tool → a featured-strip entry. A tool with no manifest `featured` block
-  // (a favourited plain tool) still gets one, falling back to its description as the
-  // blurb - the same shape the Utilities strip uses.
-  // Utility tools lead with their ICON, not a preview: every utility's resting
-  // state is the same empty drop area, so a strip of them is indistinguishable
-  // screenshots. Dropping preview + examples leaves the row's always-present
-  // icon fallback (.ftile-iconfill) as the tile art, which is what tells the
-  // utilities apart. (Revisit if utility tiles ever get a "after a file went
-  // through" look worth showing.)
-  const toFeaturedEntry = (t: GalleryTool): FeaturedEntry => {
-    const iconHero = t.category === 'utility';
-    const featured = t.featured ?? { blurb: t.description };
-    return {
-      id: t.id, name: t.name, icon: iconHero ? utilityToolIcon(t.id, t.icon) : t.icon, version: t.version, galleryPreview: !iconHero,
-      formats: coverFormats(t), status: t.status,
-      examples: iconHero ? undefined : t.examples,
-      // `featured.variants` is the pre-`examples` alias resolveExamples() still
-      // honours, so an icon-hero entry must shed it too or the looks come back.
-      featured: iconHero && featured.variants ? { ...featured, variants: undefined } : featured,
-    };
-  };
 
   const firstRunSpec = () => (profile?.favourites !== undefined || isProgrammeMember())
     ? null
@@ -1156,15 +1138,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       singleHtml: (tgt) => tileMenuHtml(tgt.ref),
       bulkHtml: () => bulkMenuHtml(),
       presentation: 'sheet',
-      head: (tgt, kind) => {
-        if (kind !== 'single' || !tgt) return null;
-        if (tgt.ref.startsWith('group:')) {
-          const title = tgt.tile?.querySelector('.launcher-group-title')?.textContent?.trim();
-          return title ? { name: title } : null;
-        }
-        const name = isViewRef(tgt.ref) ? viewByRef(tgt.ref)?.name : toolById.get(tgt.ref)?.name;
-        return name ? { name } : null;
-      },
+      head: (tgt, kind) => gallerySheetHead(tgt, kind, (ref) => (isViewRef(ref) ? viewByRef(ref)?.name : toolById.get(ref)?.name)),
       onAction: (act, tgt) => { void onMenuAction(act, tgt?.ref ?? null); },
     });
     ctxMenuRef = ctxMenu;
@@ -1586,14 +1560,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       }),
       isEnabled: isLauncherGestureEnabled,
       onDragMove: () => ctxMenuRef?.close(),
-      onStationaryHold: (ref, tile, coords) => {
-        if (!ctxMenuRef) return;
-        if (!ref.startsWith('group:') && selected.size > 1 && selected.has(ref)) {
-          ctxMenuRef.openBulkAt(coords.x, coords.y, null);
-        } else {
-          ctxMenuRef.openAt(coords.x, coords.y, { ref, tile }, null);
-        }
-      },
+      onStationaryHold: (ref, tile, coords) => openGalleryOptionsMenu(ctxMenuRef, selected, ref, tile, coords),
       dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
       onCloseGroup: () => placeGalleryBulkBar(viewEl, viewEl.querySelector('.gallery')),
       onOpenGroup: (_groupId, popoverGridEl) => {
@@ -1617,26 +1584,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     });
     cleanups.push(() => launcher?.destroy());
   }
-  let galleryPlay: GalleryPlayHandle | null = null;
-  if (masonry) {
-    galleryPlay = mountGalleryPlay({
-      viewEl,
-      gridEl: masonry,
-      scope: galleryScope,
-      canAddToProjects: (ref) => toProjects.canAdd([ref]),
-      onAddToProjects: (ref, tile) => toProjects.add([ref], null, { sourceEl: tile }),
-      onOpenOptions: (ref, tile, coords, anchor) => {
-        if (!ctxMenuRef) return;
-        if (!ref.startsWith('group:') && selected.size > 1 && selected.has(ref)) {
-          ctxMenuRef.openBulkAt(coords.x, coords.y, anchor ?? null);
-        } else {
-          ctxMenuRef.openAt(coords.x, coords.y, { ref, tile }, anchor ?? null);
-        }
-      },
-      isTouchShortcutSuppressed: () => isLauncherGestureEnabled(),
-    });
-    cleanups.push(() => galleryPlay?.destroy());
-  }
+  const galleryPlay = attachGalleryPlay(masonry, cleanups, {
+    viewEl,
+    scope: galleryScope,
+    canAddToProjects: (ref) => toProjects.canAdd([ref]),
+    onAddToProjects: (ref, tile) => toProjects.add([ref], null, { sourceEl: tile }),
+    onOpenOptions: (ref, tile, coords, anchor) => openGalleryOptionsMenu(ctxMenuRef, selected, ref, tile, coords, anchor ?? null),
+    isTouchShortcutSuppressed: () => isLauncherGestureEnabled(),
+  });
   const utilTones = mountUtilityDualTones(viewEl, host, () => launcher?.refreshPreviews());
   cleanups.push(() => utilTones.destroy());
 
@@ -1769,6 +1724,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // Re-apply the selection highlight - render() rebuilds tiles unselected, and a
     // filter pass may have moved tiles under a live selection.
     paintSelection();
+    galleryPlay?.sync();
     previewQueue.wake();
     if (shown === 0) {
       noResults.innerHTML = query

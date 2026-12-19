@@ -69,8 +69,9 @@
   }
 
   [data-play-state="busy"] {
-    outline: 2px dashed var(--play-busy-ring);
+    outline: 2px solid var(--play-busy-ring);
     outline-offset: 2px;
+    background-color: var(--ui-color-surface-muted);
     opacity: 0.78;
     cursor: progress;
   }

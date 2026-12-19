@@ -9,6 +9,7 @@
  */
 
 import { t } from '../i18n.ts';
+import type { ContextMenuSheetHead, ContextMenuTarget, TileContextMenuHandle } from '../lib/context-menu.ts';
 import {
   flashPlayState,
   mountPlayStrip,
@@ -19,6 +20,50 @@ import {
   type PlayStripContent,
   type PlayStripHandle,
 } from '../lib/shell-play.ts';
+
+/** Build the touch bottom-sheet head for a gallery tool, utility view, or launcher group. */
+export function gallerySheetHead(
+  tgt: ContextMenuTarget | null,
+  kind: 'single' | 'bulk' | 'background',
+  nameOf: (ref: string) => string | undefined,
+): ContextMenuSheetHead | null {
+  if (kind !== 'single' || !tgt) return null;
+  if (tgt.ref.startsWith('group:')) {
+    const title = tgt.tile?.querySelector('.launcher-group-title')?.textContent?.trim();
+    return title ? { name: title } : null;
+  }
+  const name = nameOf(tgt.ref);
+  return name ? { name } : null;
+}
+
+/** Open the gallery tile or bulk options menu / touch bottom sheet at a point. */
+export function openGalleryOptionsMenu(
+  ctxMenu: TileContextMenuHandle | null,
+  selected: ReadonlySet<string>,
+  ref: string,
+  tile: HTMLElement,
+  coords: { x: number; y: number },
+  anchor: HTMLElement | null = null,
+): void {
+  if (!ctxMenu) return;
+  if (!ref.startsWith('group:') && selected.size > 1 && selected.has(ref)) {
+    ctxMenu.openBulkAt(coords.x, coords.y, anchor);
+  } else {
+    ctxMenu.openAt(coords.x, coords.y, { ref, tile }, anchor);
+  }
+}
+
+/** Mount gallery playful controls onto `gridEl` if present and register teardown on `cleanups`. */
+export function attachGalleryPlay(
+  gridEl: HTMLElement | null,
+  cleanups: Array<() => void>,
+  opts: Omit<GalleryPlayOpts, 'gridEl'>,
+): GalleryPlayHandle | null {
+  if (!gridEl) return null;
+  const handle = mountGalleryPlay({ ...opts, gridEl });
+  cleanups.push(() => handle.destroy());
+  return handle;
+}
 
 export interface GalleryPlayOpts {
   /** Persistent view container for focus-out coordination. */

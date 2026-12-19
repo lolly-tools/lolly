@@ -265,7 +265,19 @@ test('denied or failed gallery-to-Projects drop returns focus to the originating
   flushUndoToasts();
   const { gridEl, qrTile, desktopTile } = buildGalleryDom();
 
-  // Case 1: Denied because item has no editable session (desktop-only / utility view).
+  // Case 1: Denied because item has no editable session (desktop-only / utility view),
+  // even while the card carries roving tabindex="-1" inside an opted-in play grid.
+  const play = mountGalleryPlay({
+    viewEl: document.getElementById('view')!,
+    gridEl,
+    scope: 'gallery-denied-roving',
+    canAddToProjects: (ref) => ref === 'qr-code',
+    onAddToProjects: () => {},
+    onOpenOptions: () => {},
+  });
+  qrTile.querySelector<HTMLElement>('.gtile-name')!.focus();
+  assert.equal(desktopTile.querySelector('.gtile-name')!.getAttribute('tabindex'), '-1', 'inactive desktop card carries roving tabindex -1');
+
   const okHost = fakeHost();
   const deniedFlow = galleryToProjects(okHost, (ref) => (ref === 'qr-code' ? { name: 'QR Code' } : undefined), {
     tileOf: (ref) => gridEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${ref}"]`) ?? undefined,
@@ -275,8 +287,10 @@ test('denied or failed gallery-to-Projects drop returns focus to the originating
   assert.match(deniedResult.reason ?? '', /no editable session/i);
   assert.equal(getPlayState(desktopTile), 'returned');
   assert.notEqual(document.activeElement, desktopTile.querySelector('.gcar-open'), 'never focuses aria-hidden preview link');
-  assert.equal(document.activeElement, desktopTile.querySelector('.gtile-name'));
+  assert.equal(document.activeElement, desktopTile.querySelector('.gtile-name'), 'restores focus to roving-managed card primary control');
+  assert.equal(desktopTile.querySelector('.gtile-name')!.getAttribute('tabindex'), '0', 'restored card becomes active roving tab stop');
   assert.match(document.querySelector('.undo-toast')?.textContent ?? '', /no editable session/i);
+  play.destroy();
   flushUndoToasts();
 
   // Case 2: Failed because storage/permission denied the save.
@@ -347,8 +361,8 @@ test('touch menu shortcut, hint dismissal/restore, and return-from-editor focus 
   localStorage.clear();
 });
 
-test('stationary touch long-press on the default launcher grid opens the card options menu', async () => {
-  const { gridEl, qrTile } = buildGalleryDom();
+test('stationary touch long-press on the default launcher grid opens the card options menu without swallowing keyboard or other-card clicks', async () => {
+  const { gridEl, qrTile, posterTile } = buildGalleryDom();
   const opened: Array<{ ref: string; x: number; y: number }> = [];
 
   const launcher = createGalleryLauncher({
@@ -364,6 +378,26 @@ test('stationary touch long-press on the default launcher grid opens the card op
   document.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, pointerId: 21, pointerType: 'touch', clientX: 62, clientY: 81 }));
 
   assert.deepEqual(opened, [{ ref: 'qr-code', x: 62, y: 81 }]);
+
+  // Keyboard click (detail === 0) on the card is never swallowed.
+  let qrKeyClicks = 0;
+  const qrLink = qrTile.querySelector<HTMLElement>('.gtile-name')!;
+  qrLink.addEventListener('click', (e) => { qrKeyClicks++; e.preventDefault(); });
+  const keyClick = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 });
+  qrLink.dispatchEvent(keyClick);
+  assert.equal(qrKeyClicks, 1, 'keyboard click reaches card link without being swallowed');
+
+  // Re-arm stationary hold and verify a click on another card is never swallowed either.
+  qrTile.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, pointerId: 22, pointerType: 'touch', clientX: 60, clientY: 80 }));
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  document.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, pointerId: 22, pointerType: 'touch', clientX: 61, clientY: 81 }));
+  let posterClicks = 0;
+  const posterLink = posterTile.querySelector<HTMLElement>('.gtile-name')!;
+  posterLink.addEventListener('click', (e) => { posterClicks++; e.preventDefault(); });
+  const otherClick = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+  posterLink.dispatchEvent(otherClick);
+  assert.equal(posterClicks, 1, 'other card click reaches link without being swallowed');
+
   launcher.destroy();
 });
 

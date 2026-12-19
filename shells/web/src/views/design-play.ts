@@ -161,6 +161,7 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
     storage: opts.storage,
     onEscape: returnFocusToBar,
     returnFocus: returnFocusToBar,
+    onShow: () => { syncDockPlacement(); },
   });
 
   const buildSecondary = (): PlayStripAction => {

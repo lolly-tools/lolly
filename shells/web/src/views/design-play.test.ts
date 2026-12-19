@@ -246,6 +246,26 @@ test('Design contextual strip repositions to avoid canvas selection handles and 
   assert.equal(strip.hidden, false);
   assert.equal(strip.dataset.playDock, 'bottom-end');
 
+  // Hide hints, place a handle in bottom-end while hidden, then click Show controls -> re-checks dock before showing!
+  const restore = stageEl.querySelector<HTMLButtonElement>('[data-play-restore-hints]')!;
+  strip.querySelector<HTMLButtonElement>('[data-play-hide-hints]')!.click();
+  assert.equal(strip.hidden, true);
+  assert.equal(restore.hidden, false);
+  const lateHandle = document.createElement('div');
+  lateHandle.className = 'fc-handle';
+  lateHandle.getBoundingClientRect = () => rectOf(920, 640, 16, 16);
+  stageEl.append(lateHandle);
+  restore.click();
+  assert.equal(strip.hidden, false);
+  assert.equal(strip.dataset.playDock, 'bottom-start', 'Show controls re-checks obstruction immediately on restore');
+
+  // If all 4 corners are obstructed while hidden, clicking Show controls keeps the strip hidden rather than covering handles.
+  strip.querySelector<HTMLButtonElement>('[data-play-hide-hints]')!.click();
+  stageEl.append(handle2, handle3, handle4);
+  restore.click();
+  assert.equal(strip.dataset.playObstructed, '1');
+  assert.equal(strip.hidden, true, 'Show controls never reveals strip over obstructed handles');
+
   bar.destroy();
   localStorage.clear();
 });

@@ -41,9 +41,16 @@ const ACCESSIBLE_ORIGIN_SELECTORS = [
 
 function isAccessibleOriginControl(el: HTMLElement): boolean {
   if (el.hidden) return false;
+  if (el.classList.contains('gcar-open')) return false;
   if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"], [hidden], [inert]')) return false;
-  if (el.getAttribute('tabindex') === '-1') return false;
   if (el.matches('button[disabled]')) return false;
+  // Allow legitimate primary links/controls carrying tabindex="-1" from roving grid tabindex,
+  // while still rejecting non-roving author-excluded tabindex="-1" elements.
+  if (el.getAttribute('tabindex') === '-1') {
+    const rovingManaged = el.getAttribute('data-play-roving') === '1';
+    const primaryCardControl = el.matches('.gtile-name, .ut-card') && Boolean(el.closest('[data-play-grid="on"]'));
+    if (!rovingManaged && !primaryCardControl) return false;
+  }
   return true;
 }
 
@@ -53,6 +60,7 @@ export function focusOriginTile(tile: HTMLElement | null | undefined): HTMLEleme
   for (const selector of ACCESSIBLE_ORIGIN_SELECTORS) {
     for (const candidate of tile.querySelectorAll<HTMLElement>(selector)) {
       if (!isAccessibleOriginControl(candidate)) continue;
+      if (candidate.getAttribute('tabindex') === '-1') candidate.setAttribute('tabindex', '0');
       if (typeof candidate.focus === 'function') {
         candidate.focus({ preventScroll: true });
         return candidate;
@@ -60,6 +68,7 @@ export function focusOriginTile(tile: HTMLElement | null | undefined): HTMLEleme
     }
   }
   if (isAccessibleOriginControl(tile) && typeof tile.focus === 'function') {
+    if (tile.getAttribute('tabindex') === '-1') tile.setAttribute('tabindex', '0');
     tile.focus({ preventScroll: true });
     return tile;
   }
@@ -75,8 +84,8 @@ function returnOriginTile(
   showToast: boolean,
 ): void {
   if (tile?.isConnected) {
-    flashPlayState(tile, 'returned', { label: reason });
     focusOriginTile(tile);
+    flashPlayState(tile, 'returned', { label: reason });
   } else if (primaryRef) {
     // Cross-route failure/denial after the gallery unmounted: store return record before navigating back.
     rememberGridReturn(scope, primaryRef, { state: 'returned', reason });
@@ -163,8 +172,8 @@ export function galleryToProjects(
             rememberGridReturn(scope, primaryRef, { state: 'returned', reason });
           }
           if (sourceTile?.isConnected) {
-            flashPlayState(sourceTile, 'returned', { label: reason });
             focusOriginTile(sourceTile);
+            flashPlayState(sourceTile, 'returned', { label: reason });
           }
           announce(reason);
         },
