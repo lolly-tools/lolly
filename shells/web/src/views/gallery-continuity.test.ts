@@ -140,3 +140,44 @@ test('remount reuses only a live URL for the same recipe, version and account', 
   assert.notEqual(account, await previewRecipeKey(recipe));
   setPreviewWorkspace('');
 });
+
+test('deck decode leases survive eviction and transfer to mounted pages before release', async t => {
+  const { hydratePaged } = await import('./gallery-paged-deck.ts');
+  const { dom, doc, car } = fixture();
+  const stop = retainPreviewImages(doc.body);
+  t.after(() => { stop(); dom.window.close(); resetPreviews(); });
+  const src = objectUrlFor('page', new Blob(['page']));
+  t.mock.method(previewSeams, 'pageCount', async () => 1);
+  t.mock.method(previewSeams, 'cached', async () => src);
+  dom.window.HTMLImageElement.prototype.decode = async () => {
+    for (let i = 0; i < 800; i++) objectUrlFor('page' + i, new Blob(['test']));
+    assert.ok(srcStillLive(src));
+  };
+  const host = {} as Parameters<typeof hydratePaged>[0];
+  assert.ok(await hydratePaged(host, car, 'book', tool, { storedOnly: true }));
+  assert.equal(car.querySelector('img')?.src, src);
+  assert.ok(srcStillLive(src));
+  car.remove();
+  await Promise.resolve();
+  assert.ok(!srcStillLive(src));
+});
+
+test('corrupt stored pages are forgotten and a fresh draw skips the stored set', async t => {
+  const { hydratePaged } = await import('./gallery-paged-deck.ts');
+  const { dom, car } = fixture();
+  t.after(() => { dom.window.close(); resetPreviews(); });
+  const bad = objectUrlFor('bad', new Blob(['bad']));
+  const reads = t.mock.method(previewSeams, 'pageCount', async () => 1);
+  t.mock.method(previewSeams, 'cached', async () => bad);
+  t.mock.method(previewSeams, 'renderPages', async () => [{}]);
+  t.mock.method(previewSeams, 'store', async () => 'fresh.svg');
+  dom.window.HTMLImageElement.prototype.decode = async function () {
+    if (this.src === bad) throw new Error('bad bytes');
+  };
+  const host = {} as Parameters<typeof hydratePaged>[0];
+  assert.equal(await hydratePaged(host, car, 'book', tool, { storedOnly: true }), false);
+  assert.ok(!srcStillLive(bad));
+  assert.ok(await hydratePaged(host, car, 'book', tool, { fresh: true }));
+  assert.equal(reads.mock.callCount(), 1);
+  assert.equal(car.querySelector('img')?.getAttribute('src'), 'fresh.svg');
+});

@@ -164,6 +164,7 @@ export async function setInstanceBase(url: string | null): Promise<void> {
     throw new Error('Remote tool catalogs are disabled on iOS.');
   }
   const next = url ? normalizeInstanceBase(url) : '';
+  setPreviewWorkspace(next);
   // The new choice is compared with the SAVED one. An instance set aside for this page
   // load (suspendInstanceBase) is still the saved choice, though `base` reads '' while
   // it is set aside: connecting to it again is the same instance, so the session the
@@ -184,7 +185,6 @@ export async function setInstanceBase(url: string | null): Promise<void> {
   }
   if (next) await db.put('profile', next, INSTANCE_KEY);
   else await db.delete('profile', INSTANCE_KEY);
-  setPreviewWorkspace(next);
   base = next;
   suspended = '';
   // Setting the instance aside dropped the session from memory only. Read it back for

@@ -34,7 +34,6 @@ export function setPreviewPrincipal(id: string, force = false): void {
 }
 export function setPreviewPolicy(value: string): void {
   if (policy === value) return;
-  const changed = !!policy;
   policy = value;
-  if (changed) resetPreviews();
+  resetPreviews();
 }

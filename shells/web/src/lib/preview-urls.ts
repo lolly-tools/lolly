@@ -38,6 +38,15 @@ export function retainPreviewUrl(url: string): () => void {
   };
 }
 
+const watchers = new WeakMap<Element, Set<(img: HTMLImageElement) => void>>();
+
+// Transfer a decode lease before the mutation observers get their first turn.
+export function retainPreviewImage(img: HTMLImageElement): void {
+  for (let root = img.parentElement; root; root = root.parentElement) {
+    watchers.get(root)?.forEach(update => { update(img); });
+  }
+}
+
 // Track actual consumers, including wrap copies and cards moved to a launcher.
 export function retainPreviewImages(root: HTMLElement): () => void {
   const leases = new Map<HTMLImageElement, { src: string; release(): void }>();
@@ -61,9 +70,13 @@ export function retainPreviewImages(root: HTMLElement): () => void {
       record.removedNodes.forEach(scan);
     }
   });
+  const updates = watchers.get(root) ?? new Set<typeof update>();
+  updates.add(update);
+  watchers.set(root, updates);
   scan(root);
   observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
   return () => {
+    updates.delete(update);
     observer.disconnect();
     for (const lease of leases.values()) lease.release();
     leases.clear();

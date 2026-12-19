@@ -193,12 +193,17 @@ test('placeBakedCovers bounds concurrent cover loads, prioritizes eager cards, a
     context: 'demo-ctx',
     fileFor: (tool: { id: string }) => `/catalog/previews/covers/${tool.id}.light.webp`,
   };
+  const scheduled = new WeakSet(slides);
   const placed = placeBakedCovers(
     baked,
     cars,
     (gcar) => ({ tool: { id: gcar.dataset.tool! }, look: { templateId: 'cover' }, index: 0 }),
     (target) => Promise.resolve(`#/tool/${target.tool.id}?template=cover`),
-    (gcar) => { missing.push(gcar.dataset.tool!); },
+    (gcar) => {
+      assert.equal(scheduled.has(gcar.querySelector<HTMLElement>('.gcar-slide--ex')!), false);
+      missing.push(gcar.dataset.tool!);
+    },
+    scheduled,
   );
 
   assert.equal(placed, 8);

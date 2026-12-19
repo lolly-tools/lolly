@@ -31,6 +31,8 @@ export { rasterFormatOf, displayFormatOf, coverFormats } from './preview-formats
 /** Where the picture comes from and goes: the preview store and the offscreen
  *  writer. Replaced in tests, which have no IndexedDB and no render stage. */
 export const previewSeams = {
+  pageCount: async (key: string) => (await import('./preview-cache.ts')).cachedPageCount(key),
+  renderPages: async (...args: Parameters<typeof import('./preview-render.ts').renderPagePictures>) => (await import('./preview-render.ts')).renderPagePictures(...args),
   cached: async (key: string): Promise<string | null> => (await import('./preview-cache.ts')).cachedPreview(key),
   store: async (key: string, picture: import('../bridge/preview-store.ts').PreparedPicture): Promise<string> => (await import('./preview-cache.ts')).storePreview(key, picture),
   render: async (...args: Parameters<typeof import('./preview-render.ts').renderLookPicture>) => (await import('./preview-render.ts')).renderLookPicture(...args),
@@ -202,25 +204,25 @@ export async function renderFeaturedPages(
   host: FeaturedHost,
   toolId: string,
   formats: readonly string[] | undefined,
-  opts: { storedOnly?: boolean } = {},
+  opts: { storedOnly?: boolean; fresh?: boolean } = {},
 ): Promise<string[] | null> {
   const primary = displayFormatOf(formats);
   if (!primary) throw new Error(`no displayable export format for ${toolId}`);
   const epoch = previewGeneration();
   const { previewContextDigest, previewRecipeKey, catalogToolVersion } = await import('./preview-recipe.ts');
-  const { cachedPreview, storePreview, cachedPageCount, storePageCount } = await import('./preview-cache.ts');
+  const { storePageCount } = await import('./preview-cache.ts');
   const context = await previewContextDigest(host);
   const version = catalogToolVersion(toolId);
   const countKey = await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: 'pages' });
   // The page count is kept as a tiny row of its own: a cached set needs no render
   // to know how many pages it has.
-  const known = await cachedPageCount(countKey);
+  const known = opts.fresh ? null : await previewSeams.pageCount(countKey);
   if (known) {
     // One page at a time: an SVG page becomes a data URL on the main thread
     // (lib/preview-urls.ts), so a long document read all at once held the page.
     const srcs: string[] = [];
     for (let page = 0; page < known; page++) {
-      const src = await cachedPreview(await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: page }));
+      const src = await previewSeams.cached(await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: page }));
       if (!src) break;
       srcs.push(src);
     }
@@ -228,21 +230,20 @@ export async function renderFeaturedPages(
   }
   // A read only: the pages are drawn later, when the page is at rest.
   if (opts.storedOnly) return null;
-  const { renderPagePictures } = await import('./preview-render.ts');
   let pictures: PreparedPicture[];
   try {
-    pictures = await renderPagePictures(host, toolId, primary);
+    pictures = await previewSeams.renderPages(host, toolId, primary);
   } catch (e) {
     const raster = rasterFormatOf(formats);
     if (primary !== 'svg' || !raster || raster === primary) throw e;
-    pictures = await renderPagePictures(host, toolId, raster);
+    pictures = await previewSeams.renderPages(host, toolId, raster);
   }
   if (context !== await previewContextDigest(host) || epoch !== previewGeneration()) throw new Error('Preview brand changed during rendering');
   const out: string[] = [];
   for (const [page, picture] of pictures.entries()) {
     const key = await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: page });
     if (epoch !== previewGeneration()) throw new Error('Preview cleared');
-    out.push(await storePreview(key, picture));
+    out.push(await previewSeams.store(key, picture));
   }
   if (epoch !== previewGeneration()) throw new Error('Preview cleared');
   await storePageCount(countKey, out.length);

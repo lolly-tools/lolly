@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { resetPreviews } from './preview-scope.ts';
 /**
  * Leaving an instance - the covenant's exit, client side, in one place.
  *
@@ -44,6 +45,7 @@ export async function countSessionsUsingInstanceTools(
  *  setInstanceBase). Best-effort throughout - a failed cache delete must not
  *  strand the person on an instance they asked to leave. */
 export async function leaveInstance(): Promise<void> {
+  resetPreviews();
   const scope = getInstanceBase() || 'same-origin';
   // The org seam's per-base caches (org/index.ts owns these keys; the shapes
   // are stable contracts there - absent entries are a no-op here).

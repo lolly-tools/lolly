@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { resetPreviews } from '../lib/preview-scope.ts';
 import { tRaw } from '../i18n.ts';
 
 const VIEW_AS_KEY = 'lolly-view-as';
@@ -101,6 +102,7 @@ async function deleteViewingDatabase(): Promise<void> {
 }
 
 export async function stopViewAs(fetchImpl: ViewAsFetch): Promise<void> {
+  resetPreviews();
   const state = viewingAs();
   // The tab stops being a view first, so the end request goes out as the admin
   // (a request that still carried the view would be refused as a write).
@@ -127,6 +129,7 @@ export async function stopViewAs(fetchImpl: ViewAsFetch): Promise<void> {
 let viewEnded = false;
 
 export function markViewEnded(doc: Document = document): void {
+  resetPreviews();
   viewEnded = true;
   const title = doc.querySelector('.view-as-banner-title');
   if (title) title.textContent = tRaw('This view has ended.');

@@ -39,7 +39,7 @@ import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { renderFeaturedVariant, renderMissingLook, isManifestLook, displayFormatOf, storedFeaturedVariant } from '../lib/featured-render.ts';
 import { toolSeedHref } from '../lib/seed-url.ts';
 import { previewGeneration } from '../lib/preview-scope.ts';
-import { retainPreviewUrl } from '../lib/preview-urls.ts';
+import { retainPreviewImage, retainPreviewImages, retainPreviewUrl } from '../lib/preview-urls.ts';
 import { posterBacking, rejectGalleryLook, DRAW_PRIORITY, galleryLookHref, heldGalleryLook, renderGalleryLook, storedGalleryLook } from '../lib/gallery-preview.ts';
 import { drawsEverywhere, lookDrawReach } from '../lib/preview-work-gate.ts';
 import { bakedCoverSet } from '../lib/gallery-covers.ts';
@@ -309,6 +309,7 @@ export function mountFeaturedRow(
 
   const ac = new AbortController();
   const { signal } = ac;
+  signal.addEventListener('abort', retainPreviewImages(track), { once: true });
   // The tiles' first-load intro (gallery.css, .featured--intro) belongs to this mount
   // only. Every tile starts it together, so the first one to finish ends it for all; a
   // tile added after that (the copies a window resize rebuilds) then appears without it.
@@ -373,7 +374,7 @@ export function mountFeaturedRow(
   // of the rotation (it was only the instant first-paint image, and may not suit the
   // current theme anyway).
   function rotationImgs(stage: Element): HTMLImageElement[] {
-    const ready = [...stage.querySelectorAll<HTMLImageElement>('.ftile-img')].filter(isReady);
+    const ready = [...stage.querySelectorAll<HTMLImageElement>('.ftile-img:not([data-outgoing])')].filter(isReady);
     const variants = ready.filter((i) => i.dataset.base === undefined);
     return variants.length ? variants : ready;
   }
@@ -385,8 +386,11 @@ export function mountFeaturedRow(
   // a look's seed URL has resolved. Each rendered look carries its URL on `data-seedhref` (set
   // in addVariantImage once toolSeedHref resolves).
   function refreshLinkHref(link: Element | null): void {
-    if (!(link instanceof HTMLAnchorElement)) return;
+    if (!link || !(link instanceof link.ownerDocument.defaultView!.HTMLAnchorElement)) return;
     const active = link.querySelector<HTMLImageElement>('.ftile-stage .ftile-img.is-active');
+    const label = link.dataset.baseLabel ?? link.getAttribute('aria-label') ?? '';
+    link.dataset.baseLabel = label;
+    link.setAttribute('aria-label', active?.title ? label + ', ' + active.title : label);
     link.setAttribute('href', active?.dataset.seedhref ?? link.dataset.basehref ?? link.getAttribute('href') ?? '');
   }
 
@@ -898,7 +902,7 @@ export function mountFeaturedRow(
     // leave it to its own click handling (the consumer's actions menu / the dot branch of
     // the capture click handler below), whatever the view mode / device. Skipping here
     // also keeps pressLink unset, so the pointerup deterministic-open never fires for it.
-    if ((e.target as Element | null)?.closest?.('.ftile-menu, .ftile-dot')) return;
+    if ((e.target as Element | null)?.closest?.('.ftile-menu, .ftile-dot, .ftile-retry')) return;
     // Drag-out mode: a mouse/pen press ON a tile is a click-to-open or the start of a
     // native drag-to-folder - never a pan grab. Yield to the browser (no preventDefault /
     // pointer capture / dragging state) so HTML5 drag can begin; panning stays available
@@ -1057,7 +1061,7 @@ export function mountFeaturedRow(
   viewport.addEventListener('click', (e) => {
     // Let a ⋯ menu-button click through untouched - it must reach the consumer's delegated
     // handler, and (in Cover Flow) must NOT be treated as a "centre this side cover" click.
-    if ((e.target as Element | null)?.closest?.('.ftile-menu')) return;
+    if ((e.target as Element | null)?.closest?.('.ftile-menu, .ftile-retry')) return;
     // An example dot picks that look directly - swallow the click so the wrapping
     // <a> doesn't also navigate. (The non-hijacking replacement for the old
     // vertical-scroll shift gesture.)
@@ -1244,7 +1248,11 @@ export function mountFeaturedRow(
   // leaves that tile with fewer looks.
   let ricId = 0;
   let themeRun = 0;
+  let pendingLoad: (() => void) | undefined;
   function queueVariants(): void {
+    if (ricId) { cancelRic(ricId); ricId = 0; }
+    if (pendingLoad) window.removeEventListener('load', pendingLoad);
+    pendingLoad = undefined;
     if (destroyed || perfUiOn() || (reduced && !entries.some(e => e.galleryPreview))) return;
     const run = ++themeRun;
     const darkTheme = currentTheme() !== 'light';
@@ -1277,7 +1285,30 @@ export function mountFeaturedRow(
       .filter(stage => stage.closest<HTMLElement>('.ftile')?.dataset.tool === id);
     const present = (job: VariantJob) => stages(job.id).every(stage => stage.querySelector(`img[data-look="${job.index}"]`));
     const eligible = new Set(jobs.map(job => job.id + ':' + job.index));
-    for (const id of new Set(jobs.map(job => job.id))) {
+    function reconcileStage(stage: HTMLElement, hasJobs: boolean): void {
+      if (!stage.querySelector('img[data-look]')) {
+        if (!hasJobs) stage.closest('.ftile')?.querySelector('.ftile-retry')?.remove();
+        return;
+      }
+      const outgoing = stage.querySelector('[data-outgoing]');
+      const imgs = rotationImgs(stage);
+      const replacement = imgs.find(img => img.dataset.look !== undefined);
+      if (outgoing && (replacement || !hasJobs)) {
+        outgoing.remove();
+        const next = replacement ?? imgs[0];
+        if (next) {
+          next.style.transition = 'none';
+          next.classList.add('is-active');
+          void next.offsetWidth;
+          next.style.transition = '';
+        } else stage.closest('.ftile')?.classList.remove('has-art');
+      }
+      const link = stage.parentElement!;
+      syncDots(link, imgs, imgs.findIndex(img => img.classList.contains('is-active')));
+      refreshLinkHref(link);
+      if (!hasJobs || replacement) stage.closest('.ftile')?.querySelector('.ftile-retry')?.remove();
+    }
+    for (const { id } of entries) {
       for (const stage of stages(id)) {
         for (const img of stage.querySelectorAll<HTMLImageElement>('img[data-look]')) {
           if (eligible.has(id + ':' + img.dataset.look)) {
@@ -1289,6 +1320,7 @@ export function mountFeaturedRow(
           }
           else img.remove();
         }
+        reconcileStage(stage, queued.has(id));
       }
     }
     const addVariantImage = async (job: VariantJob, src: string): Promise<void> => {
@@ -1313,17 +1345,12 @@ export function mountFeaturedRow(
         if (stale()) return;
         for (const { stage, img } of prepared) {
           if (!stage.isConnected || stage.querySelector(`[data-look="${job.index}"]`)) continue;
-          const outgoing = stage.querySelector('[data-outgoing]');
-          if (outgoing || !stage.querySelector('.ftile-img.is-active')) {
-            img.classList.add('is-active');
-            img.style.transition = 'none';
-          }
-          outgoing?.remove();
+          if (!stage.querySelector('.ftile-img.is-active')) img.classList.add('is-active');
           stage.append(img);
+          retainPreviewImage(img);
           if (job.look?.theme) img.dataset.backing = posterBacking(stage);
-          stage.closest('.ftile')?.querySelector('.ftile-retry')?.remove();
           markArt(img);
-          refreshLinkHref(stage.closest('.ftile-link'));
+          reconcileStage(stage, true);
         }
       } catch (error) {
         if (!stale()) rejectGalleryLook(src);
@@ -1469,18 +1496,32 @@ export function mountFeaturedRow(
     } else {
       // Other consumers keep their own queue, paused while their row is off-screen.
       let queueArmed = false;
+      let busy = false;
       const pumpQueue = (): void => {
-        if (destroyed || !onScreen || perfUiOn() || cfHolding) return;
+        if (stale()) return;
+        ricId = 0;
+        if (!onScreen || perfUiOn() || cfHolding) return;
         const job = jobs.shift();
         if (!job) return;
+        busy = true;
         void renderJob(job).finally(() => {
-          if (!destroyed && onScreen && !perfUiOn() && jobs.length) ricId = ric(pumpQueue);
+          busy = false;
+          if (!stale()) resumeQueue();
         });
       };
-      resumeQueue = (): void => { if (queueArmed && !destroyed && onScreen && !perfUiOn() && !cfHolding && jobs.length) ricId = ric(pumpQueue); };
-      const armQueue = (): void => { if (queueArmed || destroyed || !jobs.length) return; queueArmed = true; ricId = ric(pumpQueue); };
-      if (document.readyState === 'complete') ricId = ric(armQueue);
-      else window.addEventListener('load', () => ric(armQueue), { once: true, signal });
+      resumeQueue = (): void => {
+        if (queueArmed && !stale() && !busy && !ricId && onScreen && !perfUiOn() && !cfHolding && jobs.length) ricId = ric(pumpQueue);
+      };
+      const armQueue = (): void => {
+        if (queueArmed || stale()) return;
+        queueArmed = true;
+        resumeQueue();
+      };
+      if (document.readyState === 'complete') armQueue();
+      else {
+        pendingLoad = armQueue;
+        window.addEventListener('load', armQueue, { once: true, signal });
+      }
     }
   }
 

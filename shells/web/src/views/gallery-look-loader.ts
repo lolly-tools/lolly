@@ -233,6 +233,7 @@ export function placeBakedCovers<T extends CoverTarget>(
   targetOf: (gcar: HTMLElement, slide: HTMLElement) => T | null,
   hrefOf: (target: T) => Promise<string>,
   renderLive: (gcar: HTMLElement) => void,
+  scheduled: WeakSet<HTMLElement>,
 ): number {
   const high: HTMLElement[] = [];
   const rest: HTMLElement[] = [];
@@ -245,7 +246,11 @@ export function placeBakedCovers<T extends CoverTarget>(
     const slide = gcar.isConnected ? gcar.querySelector<HTMLElement>('.gcar-slide--ex') : null;
     const target = slide ? targetOf(gcar, slide) : null;
     const url = target ? baked.fileFor(target.tool, target.index, target.look.templateId) : null;
-    if (slide && target && url && placeBakedCover(gcar, slide, url, hrefOf(target), () => renderLive(gcar))) placed += 1;
+    if (slide && target && url && placeBakedCover(gcar, slide, url, hrefOf(target), () => {
+      // A queued read may have already returned while the baked file was pending.
+      scheduled.delete(targetSlide(slide));
+      renderLive(gcar);
+    })) placed += 1;
   }
   return placed;
 }

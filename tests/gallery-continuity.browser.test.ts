@@ -5,13 +5,13 @@ import { chromium } from 'playwright';
 
 const origin = process.env.LOLLY_GALLERY_TEST_URL;
 test('a warm gallery keeps the visible example and its destination together on every frame', {
-  skip: origin ? false : 'Requires a local Vite gallery', timeout: 90_000,
+  skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 90_000,
 }, async t => {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block', colorScheme: 'light' });
     const manifest = await page.request.get(origin + '/catalog/previews/covers.json');
-    if (!manifest.ok() || !(await manifest.json()).covers?.growth?.dark) return t.skip('Requires the demo Growth covers');
+    if (!manifest.ok() || !(await manifest.json()).covers?.growth?.dark) return t.skip('Requires the demo Growth cover fixture');
     await page.addInitScript(() => {
       const decode = HTMLImageElement.prototype.decode;
       const gate = new Promise<void>(resolve => window.addEventListener('release-cover', () => resolve(), { once: true }));

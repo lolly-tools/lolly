@@ -1379,10 +1379,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       if (slideFinished(slide) || !slide.isConnected) return;
       const target = targetSlide(slide);
       if (scheduled.has(target)) return;
-      scheduled.add(target);
       const i = Number(target.dataset.exIndex);
       const look = looks[i];
       if (!look) { markLookFailed(gcar, slide); return; }
+      scheduled.add(target);
       const valid = currentPoster(gcar, slide);
       const href = galleryLookHref(tool.id, look);
       let failedRead = false;
@@ -1420,7 +1420,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       scheduled.add(gcar);
       previewQueue.add(lookTask(previewQueue, gcar, () => previewPriority(gcar, false), {
         read: () => hydratePaged(host, gcar, toolId!, tool, { storedOnly: true }),
-        draw: () => hydratePaged(host, gcar, toolId!, tool), done: () => gcar.dataset.pagedDone === '1',
+        draw: () => hydratePaged(host, gcar, toolId!, tool, { fresh: true }), done: () => gcar.dataset.pagedDone === '1',
       }));
     }
   }
@@ -1440,7 +1440,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     const requested = baked;
     void requested?.then(set => {
       if (!mounted || !authorised() || !set || observer !== carouselObserver || requested !== baked) return;
-      if (placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel)) launcher?.refreshPreviews();
+      if (placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled)) launcher?.refreshPreviews();
     });
   }
   // With no pointer to hover, a card on the screen is the only sign of interest there is.

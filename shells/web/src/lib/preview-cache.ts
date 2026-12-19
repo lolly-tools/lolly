@@ -39,13 +39,14 @@ export function previewCacheCounts(): Readonly<typeof counts> { return counts; }
 
 /** An `<img>` source for a cached picture, or null on a miss. */
 export async function cachedPreview(recipe: string): Promise<string | null> {
+  const epoch = previewGeneration();
   const db = await database();
   if (!db) return null;
   try {
     const row = await db.get(PREVIEW_INDEX, cacheOwner(recipe)) as PreviewIndexRow | undefined;
-    if (!row) return null;
+    if (!row || epoch !== previewGeneration()) return null;
     const src = await pictureSrc(db, row.content);
-    if (!src) return null;
+    if (!src || epoch !== previewGeneration()) return null;
     counts.hits++;
     if (!row.usedAt || Date.now() - row.usedAt > DAY) void db.put(PREVIEW_INDEX, { ...row, usedAt: Date.now() }).catch(() => {});
     return src;
@@ -63,19 +64,25 @@ export async function storePreview(recipe: string, picture: PreparedPicture): Pr
       const tx = db.transaction([...PREVIEW_STORES], 'readwrite');
       await bindOwner(tx, cacheOwner(recipe), 'cache', picture);
       await tx.done;
+      if (epoch !== previewGeneration()) throw new Error('Preview cleared');
       counts.writes++;
       // Held to its limit as it grows, not only after a quota error: team and collab
       // tiles add an entry for every revision they show.
       if (counts.writes % 50 === 0) void sweepPreviewCache().catch(() => 0);
       const src = await pictureSrc(db, picture.ref.key);
+      if (epoch !== previewGeneration()) throw new Error('Preview cleared');
       if (src) return src;
     } catch (error) {
+      if (epoch !== previewGeneration()) throw error;
       if ((error as { name?: string })?.name === 'QuotaExceededError') void sweepPreviewCache(0).catch(() => 0);
       console.warn('[lolly:previews] A preview could not be kept; it is shown for this visit.', error);
     }
   }
   const { srcForBlob } = await import('./preview-urls.ts');
-  return srcForBlob(picture.ref.key, new Blob([picture.bytes.slice()], { type: picture.ref.type }));
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
+  const src = await srcForBlob(picture.ref.key, new Blob([picture.bytes.slice()], { type: picture.ref.type }));
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
+  return src;
 }
 
 /** Whether the cache holds no picture at all: a first visit, or one after "Clear tool
