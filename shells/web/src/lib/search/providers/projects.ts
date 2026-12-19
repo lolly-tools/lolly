@@ -90,6 +90,7 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
     const got = await readSourceProjects(source);
     if (!got.ok || !current()) return [];
     const hits: SearchHit[] = [];
+    const scope = parseProjectFolderScope(globalThis.location?.hash ?? '');
     let index = 0;
     // Bound concurrent metadata requests while searching every accessible folder.
     await Promise.all(Array.from({ length: Math.min(4, got.items.length) }, async () => {
@@ -101,12 +102,31 @@ export function createProjectsProvider(host: ProjectsSearchHost): SearchProvider
         if (score) hits.push({ title: project.name, subtitle: t('Shared project'), icon: icon('folderUsers'), href: `#/p?team=${encodeURIComponent(project.id)}`, score, folderIds: [teamKey], folderBadge: project.name });
         // Documents are read only for the person's own shared projects, so a project
         // shared with everyone on a large workspace costs no request per project.
-        if (!isOwnProject(project)) continue;
-        const sessions = await readSourceSessions(source, project.id);
+        const inActiveProject = scope?.projectId === project.id;
+        if (!isOwnProject(project) && !inActiveProject) continue;
+        const [sessions, folders] = await Promise.all([
+          readSourceSessions(source, project.id),
+          inActiveProject && source.files ? source.files.listFolders(project.id).catch(() => []) : [],
+        ]);
         if (!sessions.ok || !current()) continue;
+        const owners = new Map<string, string>();
+        const byId = new Map(folders.map(folder => [folder.id, folder]));
+        for (const folder of folders) {
+          for (const item of folder.items) if (item.kind === 'session') owners.set(item.ref, folder.id);
+        }
         for (const session of sessions.items) {
           const score = matchesHaystack(buildFolderHaystack(`${session.label || ''} ${nameOf(session.toolId)} ${session.toolId} ${project.name}`), tokens);
-          if (score) hits.push({ title: session.label || nameOf(session.toolId), subtitle: `${t('Shared project')} · ${project.name} · ${nameOf(session.toolId)}`, icon: icon('history'), href: `#/team/${encodeURIComponent(session.id)}`, score, folderIds: [teamKey], folderBadge: project.name });
+          if (!score) continue;
+          const folderIds = [teamKey];
+          let folderId = owners.get(session.id);
+          const folderBadge = (folderId && byId.get(folderId)?.name) || project.name;
+          const seen = new Set<string>();
+          while (folderId && !seen.has(folderId)) {
+            seen.add(folderId);
+            folderIds.push(`${teamKey}:${folderId}`);
+            folderId = byId.get(folderId)?.parentId ?? undefined;
+          }
+          hits.push({ title: session.label || nameOf(session.toolId), subtitle: `${t('Shared project')} · ${project.name} · ${nameOf(session.toolId)}`, icon: icon('history'), href: `#/team/${encodeURIComponent(session.id)}`, score, folderIds, folderBadge });
         }
       }
     }));

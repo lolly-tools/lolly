@@ -15,18 +15,6 @@ export interface ShareLandingState {
   nostage: boolean;
   autoDownload: boolean;
   exportExpanded: boolean;
-  exposedFields: number;
-}
-
-/** Count exposed recipient fields from a Share document snapshot (`__designTool`) or explicit count. */
-export function readExposedFieldCount(readDocument?: () => { inputs?: Record<string, unknown> }): number {
-  try {
-    const raw = readDocument?.()?.inputs?.__designTool;
-    const parsed = typeof raw === 'string' ? (JSON.parse(raw) as { inputs?: unknown[] }) : (raw as { inputs?: unknown[] } | undefined);
-    return Array.isArray(parsed?.inputs) ? parsed.inputs.length : 0;
-  } catch {
-    return 0;
-  }
 }
 
 export interface ShareLandingHandle {
@@ -105,12 +93,6 @@ export function mountShareLandingCue(
     )?.closest<HTMLElement>('details, section') ?? null;
   }
 
-  function findFieldsSection(): HTMLElement | null {
-    return dialog.querySelector<HTMLElement>(
-      '.tool-share, [data-share-section*="tool-share" i]',
-    )?.closest<HTMLElement>('details, section') ?? null;
-  }
-
   function syncOutcomes(): void {
     const items: Array<{ id: string; label: string; run: () => void }> = [
       {
@@ -128,16 +110,8 @@ export function mountShareLandingCue(
       },
     ];
 
-    const fieldsSection = findFieldsSection();
-    if (fieldsSection || opts.onRequestFieldEdits) {
-      items.push({
-        id: 'fields',
-        label: t('Request field edits'),
-        run: () => {
-          if (fieldsSection) revealSection(fieldsSection);
-          else opts.onRequestFieldEdits?.();
-        },
-      });
+    if (opts.onRequestFieldEdits) {
+      items.push({ id: 'fields', label: t('Request field edits'), run: opts.onRequestFieldEdits });
     }
 
     const collabSection = findCollabSection();
@@ -187,11 +161,6 @@ export function mountShareLandingCue(
       screen = t('Recipient sees: Export download prompt');
     } else if (state.exportExpanded) {
       screen = t('Recipient sees: Editable copy with Export open');
-    } else if (state.exposedFields > 0) {
-      const countText = state.exposedFields === 1
-        ? t('1 editable field')
-        : t('{count} editable fields', { count: String(state.exposedFields) });
-      screen = t('Recipient sees: Guided input form ({count})', { count: countText });
     } else {
       screen = t('Recipient sees: Editable copy in Lolly');
     }

@@ -67,6 +67,35 @@ test('shared folders and documents are discoverable by name and project context'
   } finally { off(); }
 });
 
+test('shared search in a subfolder includes its descendants and keeps siblings outside', async () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', { configurable: true, value: new URL('https://lolly.tools/#/p?team=event&folder=proofs') });
+  const off = registerSessionSource({
+    label: 'Workspace',
+    listProjects: async () => [{ id: 'event', name: 'Campaign' }],
+    listSessions: async () => ['nested', 'loose'].map(id => ({ id, toolId: 'qr-code', label: 'Registration QR' })),
+    fetchSession: async () => null,
+    files: {
+      listFolders: async () => [
+        { id: 'proofs', parentId: null, name: 'Proofs', items: [] },
+        { id: 'print', parentId: 'proofs', name: 'Print', items: [{ kind: 'session', ref: 'nested' }] },
+      ],
+      listFiles: async () => [], copyFile: async () => '', localSession: async () => null,
+    },
+  });
+  try {
+    const hits = await provider.search(tokenize('Registration QR'), 8);
+    assert.equal(hits[0]?.href, '#/team/nested');
+    assert.deepEqual(hits[0]?.folderIds, ['team:event', 'team:event:print', 'team:event:proofs']);
+    assert.equal(hits[0]?.folderBadge, 'Print');
+    assert.deepEqual(hits[1]?.folderIds, ['team:event']);
+  } finally {
+    off();
+    if (before) Object.defineProperty(globalThis, 'location', before);
+    else Reflect.deleteProperty(globalThis, 'location');
+  }
+});
+
 test('a source replaced during a shared search cannot disclose the former account’s results', async () => {
   let resolve!: (value: Array<{ id: string; name: string }>) => void;
   registerSessionSource({ label: 'Former account', listProjects: () => new Promise(r => { resolve = r; }), listSessions: async () => [], fetchSession: async () => null });
