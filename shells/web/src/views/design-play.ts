@@ -20,6 +20,8 @@ import {
 } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
 
+export type DesignPlayDock = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
+
 export interface DesignPlayOpts {
   /** The positioned `.tool-stage` holding the canvas and top bar. */
   stageEl: HTMLElement;
@@ -49,12 +51,93 @@ export interface DesignPlayHandle {
   destroy(): void;
 }
 
+const SELECTION_HANDLE_SELECTOR = '.fc-handle, .fc-sel-box, [data-selection-handle]';
+const DOCK_ORDER: readonly DesignPlayDock[] = ['bottom-end', 'bottom-start', 'top-end', 'top-start'];
+const HANDLE_CLEARANCE_PX = 12;
+
+interface RectBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+function rectsOverlap(a: RectBox, b: RectBox, pad = 0): boolean {
+  return (
+    a.left < b.right + pad &&
+    a.right + pad > b.left &&
+    a.top < b.bottom + pad &&
+    a.bottom + pad > b.top
+  );
+}
+
+function collectSelectionRects(stageEl: HTMLElement): RectBox[] {
+  const out: RectBox[] = [];
+  for (const el of stageEl.querySelectorAll<HTMLElement>(SELECTION_HANDLE_SELECTOR)) {
+    if (el.hidden || el.closest('[hidden], [inert]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+  }
+  return out;
+}
+
+function candidateStripRect(
+  stageRect: DOMRect,
+  topbarHeight: number,
+  stripW: number,
+  stripH: number,
+  dock: DesignPlayDock,
+): RectBox {
+  const edgePad = 12;
+  const topOffset = Math.max(topbarHeight, 44) + 8;
+  const left = dock.endsWith('start')
+    ? stageRect.left + edgePad
+    : stageRect.right - edgePad - stripW;
+  const top = dock.startsWith('top')
+    ? stageRect.top + topOffset
+    : stageRect.bottom - edgePad - stripH;
+  return { left, top, right: left + stripW, bottom: top + stripH };
+}
+
+/**
+ * Pick an unobstructed stage corner for the contextual strip, or null when every
+ * corner overlaps active canvas selection handles.
+ */
+export function resolveUnobstructedDesignDock(
+  stageEl: HTMLElement,
+  topbarEl: HTMLElement,
+  stripEl: HTMLElement,
+): DesignPlayDock | null {
+  const handles = collectSelectionRects(stageEl);
+  if (!handles.length) return 'bottom-end';
+
+  const stageRect = stageEl.getBoundingClientRect();
+  if (stageRect.width <= 0 || stageRect.height <= 0) return 'bottom-end';
+
+  const stripRect = stripEl.getBoundingClientRect();
+  const stripW = Math.min(stripRect.width > 0 ? stripRect.width : 280, Math.max(160, stageRect.width - 24));
+  const stripH = stripRect.height > 0 ? stripRect.height : 40;
+  const topbarH = topbarEl.getBoundingClientRect().height || topbarEl.offsetHeight || 48;
+
+  for (const dock of DOCK_ORDER) {
+    const box = candidateStripRect(stageRect, topbarH, stripW, stripH, dock);
+    // Reject a top corner that collides with the bottom edge of a very short viewport.
+    if (box.top < stageRect.top + topbarH - 2 || box.bottom > stageRect.bottom + 2) continue;
+    if (!handles.some((handle) => rectsOverlap(box, handle, HANDLE_CLEARANCE_PX))) {
+      return dock;
+    }
+  }
+  return null;
+}
+
 /**
  * Attach shared semantic states to `.design-topbar` buttons and mount a compact
  * contextual strip over unused stage chrome space.
  */
 export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
   const doc = opts.stageEl.ownerDocument;
+  const win = doc.defaultView;
   let focusedBtn: HTMLButtonElement | null = null;
   let pressedBtn: HTMLButtonElement | null = null;
   let typingActive = false;
@@ -87,7 +170,7 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
         run: () => {
           opts.zoom.fitSelection?.();
           flashPlayState(strip.el, 'committed');
-          playHaptic('commit', { win: doc.defaultView ?? undefined });
+          playHaptic('commit', { win: win ?? undefined });
         },
       };
     }
@@ -97,7 +180,7 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
         run: () => {
           opts.onSave?.();
           flashPlayState(strip.el, 'committed');
-          playHaptic('commit', { win: doc.defaultView ?? undefined });
+          playHaptic('commit', { win: win ?? undefined });
         },
       };
     }
@@ -143,8 +226,22 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
     };
   };
 
+  const syncDockPlacement = (): void => {
+    const dock = resolveUnobstructedDesignDock(opts.stageEl, opts.topbarEl, strip.el);
+    if (!dock) {
+      strip.el.dataset.playObstructed = '1';
+      strip.el.hidden = true;
+      return;
+    }
+    delete strip.el.dataset.playObstructed;
+    strip.el.dataset.playDock = dock;
+  };
+
   const sync = (): void => {
-    strip.update(buildContent());
+    const content = buildContent();
+    strip.update(content);
+    if (content && !strip.isHintsHidden()) syncDockPlacement();
+    else delete strip.el.dataset.playObstructed;
   };
 
   const clearPressed = (): void => {
@@ -166,7 +263,7 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
     if (!btn || btn.disabled || !opts.topbarEl.contains(btn)) return;
     clearPressed();
     flashPlayState(btn, 'committed', { durationMs: 260 });
-    playHaptic('tap', { win: doc.defaultView ?? undefined });
+    playHaptic('tap', { win: win ?? undefined });
   };
 
   const onTopbarFocusIn = (e: FocusEvent): void => {
@@ -199,6 +296,10 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
     }
   };
 
+  const onStageLayoutChange = (): void => {
+    if (!strip.el.hidden || strip.el.dataset.playObstructed === '1') sync();
+  };
+
   opts.topbarEl.addEventListener('pointerdown', onTopbarPointerDown);
   opts.topbarEl.addEventListener('click', onTopbarClick);
   opts.topbarEl.addEventListener('focusin', onTopbarFocusIn);
@@ -206,8 +307,10 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
   strip.el.addEventListener('focusout', onTopbarFocusOut);
   strip.restoreEl.addEventListener('focusout', onTopbarFocusOut);
   doc.addEventListener('pointerup', clearPressed, { passive: true });
+  doc.addEventListener('pointerup', onStageLayoutChange, { passive: true });
   doc.addEventListener('pointercancel', clearPressed, { passive: true });
   doc.addEventListener('focusin', onDocFocusIn, true);
+  win?.addEventListener('resize', onStageLayoutChange, { passive: true });
 
   return {
     strip,
@@ -223,8 +326,10 @@ export function mountDesignPlay(opts: DesignPlayOpts): DesignPlayHandle {
       strip.el.removeEventListener('focusout', onTopbarFocusOut);
       strip.restoreEl.removeEventListener('focusout', onTopbarFocusOut);
       doc.removeEventListener('pointerup', clearPressed);
+      doc.removeEventListener('pointerup', onStageLayoutChange);
       doc.removeEventListener('pointercancel', clearPressed);
       doc.removeEventListener('focusin', onDocFocusIn, true);
+      win?.removeEventListener('resize', onStageLayoutChange);
       strip.destroy();
     },
   };

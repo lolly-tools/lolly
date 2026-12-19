@@ -117,9 +117,32 @@
   .play-strip--stage {
     position: absolute;
     inset-inline-end: calc(var(--sp-4) + var(--safe-right));
+    inset-inline-start: auto;
+    top: auto;
     bottom: calc(var(--sp-4) + var(--safe-bottom) + var(--vv-bottom, 0px));
     z-index: 21;
     max-inline-size: min(520px, calc(100% - var(--sp-6) - var(--safe-left) - var(--safe-right)));
+  }
+
+  .play-strip--stage[data-play-dock="bottom-start"] {
+    inset-inline-start: calc(var(--sp-4) + var(--safe-left));
+    inset-inline-end: auto;
+    top: auto;
+    bottom: calc(var(--sp-4) + var(--safe-bottom) + var(--vv-bottom, 0px));
+  }
+
+  .play-strip--stage[data-play-dock="top-end"] {
+    inset-inline-end: calc(var(--sp-4) + var(--safe-right));
+    inset-inline-start: auto;
+    top: calc(var(--stage-reserve-top, var(--design-topbar-h, 52px)) + var(--sp-3));
+    bottom: auto;
+  }
+
+  .play-strip--stage[data-play-dock="top-start"] {
+    inset-inline-start: calc(var(--sp-4) + var(--safe-left));
+    inset-inline-end: auto;
+    top: calc(var(--stage-reserve-top, var(--design-topbar-h, 52px)) + var(--sp-3));
+    bottom: auto;
   }
 
   .play-strip__identity {
@@ -262,15 +285,6 @@
     outline-offset: 2px;
   }
 
-  /* Ensure the tile options button is keyboard-reachable on desktop too, not hover-only. */
-  .gtile:focus-within .gallery-card-menu,
-  .gtile[data-play-state="focused"] .gallery-card-menu,
-  .gtile[data-play-state="returned"] .gallery-card-menu {
-    display: inline-flex;
-    opacity: 1;
-    z-index: 3;
-  }
-
   /* Keep touch bottom sheets above safe areas AND the virtual keyboard. */
   .ctx-sheet {
     padding-block-end: calc(max(var(--sp-4), var(--safe-bottom)) + var(--vv-bottom, 0px));
@@ -324,6 +338,19 @@
     .play-strip-restore--stage {
       bottom: calc(var(--sp-2) + var(--safe-bottom) + var(--vv-bottom, 0px));
     }
+  }
+}
+
+@layer views {
+  /* Reveal the tile options button in @layer views so it outranks
+     gallery-launcher.css's `.gtile .gallery-card-menu { display: none; }` on
+     desktop keyboard focus (never hover-only). */
+  .gtile:focus-within .gallery-card-menu,
+  .gtile[data-play-state="focused"] .gallery-card-menu,
+  .gtile[data-play-state="returned"] .gallery-card-menu {
+    display: inline-flex;
+    opacity: 1;
+    z-index: 3;
   }
 }
 

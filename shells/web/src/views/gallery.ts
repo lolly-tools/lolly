@@ -755,10 +755,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // Tools we can spin fresh sessions from + edit in THIS shell (excludes desktop-only
   // "unavailable" tools, which can't mount here - same gate as pinnableIds).
   const copyableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
+  const galleryScope = opts.only === 'utility' ? 'gallery-utilities' : 'gallery-tools';
+  const galleryOriginHash = opts.only === 'utility' ? '#/u' : '#/tools';
   const toProjects = galleryToProjects(
     host,
     (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)),
     {
+      scope: galleryScope,
+      originHash: galleryOriginHash,
       tileOf: (ref) => viewEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${cssEscape(ref)}"]`) ?? undefined,
     },
   );
@@ -1581,7 +1585,16 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         tileOf: (id) => tileById.get(id),
       }),
       isEnabled: isLauncherGestureEnabled,
-      onDragMove: () => ctxMenuRef?.close(), dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
+      onDragMove: () => ctxMenuRef?.close(),
+      onStationaryHold: (ref, tile, coords) => {
+        if (!ctxMenuRef) return;
+        if (!ref.startsWith('group:') && selected.size > 1 && selected.has(ref)) {
+          ctxMenuRef.openBulkAt(coords.x, coords.y, null);
+        } else {
+          ctxMenuRef.openAt(coords.x, coords.y, { ref, tile }, null);
+        }
+      },
+      dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
       onCloseGroup: () => placeGalleryBulkBar(viewEl, viewEl.querySelector('.gallery')),
       onOpenGroup: (_groupId, popoverGridEl) => {
         placeGalleryBulkBar(viewEl, popoverGridEl.parentElement);
@@ -1609,7 +1622,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     galleryPlay = mountGalleryPlay({
       viewEl,
       gridEl: masonry,
-      scope: opts.only === 'utility' ? 'gallery-utilities' : 'gallery-tools',
+      scope: galleryScope,
       canAddToProjects: (ref) => toProjects.canAdd([ref]),
       onAddToProjects: (ref, tile) => toProjects.add([ref], null, { sourceEl: tile }),
       onOpenOptions: (ref, tile, coords, anchor) => {
@@ -1677,7 +1690,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     armPreviewReveal(masonry, animateReveal && !paintedFromSlim);
     armCarousels();   // covers first across the entire grid; extra templates remain lazy
     armMotion();      // motion previews: hover/focus on a mouse, the centered tile on touch
-    if (isReturning && firstPaint) galleryPlay?.restoreReturnFocus();
+    galleryPlay?.sync();
+    // Restore return focus for both Tools and Utilities (not gated on isReturning, which only tracks tool routes).
+    if (firstPaint) galleryPlay?.restoreReturnFocus();
     firstPaint = false;
     // Hand THIS grid to the mount that will upgrade it, if it is a slim paint (see
     // slimPaintedGrid). Nothing to hand on otherwise - the top of the mount already

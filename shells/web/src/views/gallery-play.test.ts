@@ -38,6 +38,7 @@ Object.defineProperty(globalThis, 'PointerEvent', { value: FakePointerEvent, con
 Object.defineProperty(dom.window, 'PointerEvent', { value: FakePointerEvent, configurable: true, writable: true });
 
 const { mountGalleryPlay } = await import('./gallery-play.ts');
+const { createGalleryLauncher } = await import('./gallery-launcher.ts');
 const { galleryToProjects } = await import('./gallery-to-projects.ts');
 const { getPlayState } = await import('../lib/shell-play.ts');
 const { flushUndoToasts } = await import('../lib/undo-toast.ts');
@@ -82,6 +83,9 @@ function buildGalleryDom() {
             <button type="button" class="tile-menu-btn gallery-card-menu" data-gallery-menu aria-label="Actions for Poster">Menu</button>
           </article>
           <article class="gtile gtile--unavailable" data-tool-id="desktop-only" data-select-ref="desktop-only">
+            <div class="gcar">
+              <a class="gcar-open" href="#/tool/desktop-only" tabindex="-1" aria-hidden="true"><img alt="" aria-hidden="true"></a>
+            </div>
             <div class="gtile-body">
               <span class="gtile-name" tabindex="0">Desktop Tool</span>
             </div>
@@ -148,10 +152,39 @@ test('gallery-to-Projects trip works via keyboard contextual strip with Open and
   assert.match(play.strip.el.querySelector('[data-play-action="primary"]')?.textContent ?? '', /Open/);
   assert.equal(play.strip.el.querySelector('[data-play-action="secondary"]')?.textContent, 'Add to Projects');
 
-  // ArrowRight moves to Poster (resumable) -> primary verb updates to Continue.
+  // Roving tabindex: Tab from focused QR Code exits the grid directly onto the strip's primary button for QR Code (not Poster!).
+  const tabbable = [...viewEl.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]')].filter(
+    (el) => !el.hidden && !el.closest('[hidden], [aria-hidden="true"], [inert]') && el.tabIndex >= 0,
+  );
+  const nextTabTarget = tabbable[tabbable.indexOf(qrLink) + 1];
+  assert.equal(nextTabTarget, play.strip.el.querySelector('[data-play-action="primary"]'), 'Tab from card reaches strip directly without changing card');
+  nextTabTarget!.focus();
+  assert.equal(play.strip.el.hidden, false, 'strip stays open when Tab moves focus into the strip');
+  assert.equal(play.strip.el.querySelector('[data-play-strip-name]')?.textContent, 'QR Code', 'strip preserves the originating card across Tab');
+
+  // Return to QR Code via Escape, then ArrowRight to Poster.
+  play.strip.el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement, qrLink);
+
+  // ArrowRight moves to Poster (resumable): focusing a.gtile-name advertises Open (matching Enter), NOT Continue.
+  let posterNewClicks = 0;
+  let posterResumeClicks = 0;
+  posterTile.querySelector('.gtile-name')!.addEventListener('click', (e) => { e.preventDefault(); posterNewClicks++; });
+  posterTile.querySelector('[data-resume]')!.addEventListener('click', () => { posterResumeClicks++; });
+
   qrLink.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
   assert.equal(document.activeElement, posterTile.querySelector('.gtile-name'));
-  assert.match(play.strip.el.querySelector('[data-play-action="primary"]')?.textContent ?? '', /Continue/);
+  assert.match(play.strip.el.querySelector('[data-play-action="primary"]')?.textContent ?? '', /Open/, 'new-session link advertises Open');
+  play.strip.el.querySelector<HTMLButtonElement>('[data-play-action="primary"]')?.click();
+  assert.equal(posterNewClicks, 1);
+  assert.equal(posterResumeClicks, 0);
+
+  // When the resume button itself is focused, the strip accurately advertises Continue and runs resume.
+  const resumeBtn = posterTile.querySelector<HTMLElement>('[data-resume]')!;
+  resumeBtn.focus();
+  assert.match(play.strip.el.querySelector('[data-play-action="primary"]')?.textContent ?? '', /Continue/, 'resume button advertises Continue');
+  play.strip.el.querySelector<HTMLButtonElement>('[data-play-action="primary"]')?.click();
+  assert.equal(posterResumeClicks, 1);
 
   // Trigger secondary action ("Add to Projects") -> saves session, marks committed, offers Undo and Open.
   play.strip.el.querySelector<HTMLButtonElement>('[data-play-action="secondary"]')?.click();
@@ -241,6 +274,7 @@ test('denied or failed gallery-to-Projects drop returns focus to the originating
   assert.equal(deniedResult.ok, false);
   assert.match(deniedResult.reason ?? '', /no editable session/i);
   assert.equal(getPlayState(desktopTile), 'returned');
+  assert.notEqual(document.activeElement, desktopTile.querySelector('.gcar-open'), 'never focuses aria-hidden preview link');
   assert.equal(document.activeElement, desktopTile.querySelector('.gtile-name'));
   assert.match(document.querySelector('.undo-toast')?.textContent ?? '', /no editable session/i);
   flushUndoToasts();
@@ -311,4 +345,151 @@ test('touch menu shortcut, hint dismissal/restore, and return-from-editor focus 
 
   remount.destroy();
   localStorage.clear();
+});
+
+test('stationary touch long-press on the default launcher grid opens the card options menu', async () => {
+  const { gridEl, qrTile } = buildGalleryDom();
+  const opened: Array<{ ref: string; x: number; y: number }> = [];
+
+  const launcher = createGalleryLauncher({
+    gridEl,
+    isEnabled: () => true,
+    timers: { holdMs: 25 },
+    getAvailableRefs: () => ['qr-code', 'poster'],
+    onStationaryHold: (ref, _el, coords) => opened.push({ ref, ...coords }),
+  });
+
+  qrTile.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, pointerId: 21, pointerType: 'touch', clientX: 60, clientY: 80 }));
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  document.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, pointerId: 21, pointerType: 'touch', clientX: 62, clientY: 81 }));
+
+  assert.deepEqual(opened, [{ ref: 'qr-code', x: 62, y: 81 }]);
+  launcher.destroy();
+});
+
+test('cross-route Projects cancel and failure preserve return focus across gallery unmount and remount', async () => {
+  sessionStorage.clear();
+  flushUndoToasts();
+  window.location.hash = '#/tools';
+
+  const { viewEl, gridEl } = buildGalleryDom();
+  const failingHost = fakeHost({ failSave: 'Read-only workspace' });
+  const toProjects = galleryToProjects(
+    failingHost,
+    (ref) => (ref === 'qr-code' ? { name: 'QR Code' } : undefined),
+    {
+      scope: 'gallery-tools-cross',
+      originHash: '#/tools',
+      tileOf: (ref) => gridEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${ref}"]`) ?? undefined,
+    },
+  );
+
+  // 1. Cross-route Escape cancel while gallery has unmounted on #/p.
+  const fakeLift = { caption: () => {}, move: () => {}, finish: () => {} };
+  toProjects.target.hover(1, 240, 520, () => ({ refs: ['qr-code'], lift: fakeLift, pointerId: 33 }));
+  await new Promise((resolve) => setTimeout(resolve, 730));
+  assert.equal(window.location.hash, '#/p');
+  // Simulate router unmounting the gallery while on Projects.
+  viewEl.innerHTML = '<div class="projects-view"></div>';
+
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(window.location.hash, '#/tools');
+
+  // Remount a fresh gallery DOM and restore focus.
+  const fresh1 = buildGalleryDom();
+  const play1 = mountGalleryPlay({
+    viewEl: fresh1.viewEl,
+    gridEl: fresh1.gridEl,
+    scope: 'gallery-tools-cross',
+    canAddToProjects: () => true,
+    onAddToProjects: () => {},
+    onOpenOptions: () => {},
+  });
+  const restored1 = play1.restoreReturnFocus();
+  assert.equal(restored1, fresh1.qrTile);
+  assert.equal(document.activeElement, fresh1.qrTile.querySelector('.gtile-name'));
+  assert.equal(getPlayState(fresh1.qrTile), 'returned');
+  play1.destroy();
+
+  // 2. Cross-route failed drop while gallery is unmounted navigates back and restores focus on remount.
+  window.location.hash = '#/p';
+  fresh1.viewEl.innerHTML = '<div class="projects-view"></div>';
+  const failedCross = await toProjects.add(['qr-code'], null);
+  assert.equal(failedCross.ok, false);
+  assert.equal(window.location.hash, '#/tools');
+
+  const fresh2 = buildGalleryDom();
+  const play2 = mountGalleryPlay({
+    viewEl: fresh2.viewEl,
+    gridEl: fresh2.gridEl,
+    scope: 'gallery-tools-cross',
+    canAddToProjects: () => true,
+    onAddToProjects: () => {},
+    onOpenOptions: () => {},
+  });
+  const restored2 = play2.restoreReturnFocus();
+  assert.equal(restored2, fresh2.qrTile);
+  assert.equal(document.activeElement, fresh2.qrTile.querySelector('.gtile-name'));
+  assert.equal(getPlayState(fresh2.qrTile), 'returned');
+  play2.destroy();
+  flushUndoToasts();
+});
+
+test('Utilities view restores return focus to utility view cards without relying on tool-only isReturning flag', () => {
+  sessionStorage.clear();
+  document.body.innerHTML = `
+    <div id="view">
+      <div class="gallery">
+        <div class="tool-masonry tool-masonry--utility" data-play-cols="2">
+          <article class="gtile gtile--utility gtile--view" data-view-card="verify" data-select-ref="view:verify">
+            <div class="gtile-body">
+              <a class="gtile-name" href="#/verify">Verify & Inspect</a>
+            </div>
+            <button type="button" class="tile-menu-btn gallery-card-menu" data-gallery-menu aria-label="Actions for Verify">Menu</button>
+          </article>
+          <article class="gtile gtile--utility gtile--view" data-view-card="unpack" data-select-ref="view:unpack">
+            <div class="gtile-body">
+              <a class="gtile-name" href="#/unpack">Unpack</a>
+            </div>
+            <button type="button" class="tile-menu-btn gallery-card-menu" data-gallery-menu aria-label="Actions for Unpack">Menu</button>
+          </article>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const viewEl = document.getElementById('view')!;
+  const gridEl = viewEl.querySelector<HTMLElement>('.tool-masonry')!;
+  const unpackTile = gridEl.querySelector<HTMLElement>('[data-view-card="unpack"]')!;
+  const unpackLink = unpackTile.querySelector<HTMLElement>('.gtile-name')!;
+
+  const firstMount = mountGalleryPlay({
+    viewEl,
+    gridEl,
+    scope: 'gallery-utilities',
+    canAddToProjects: () => false,
+    onAddToProjects: () => {},
+    onOpenOptions: () => {},
+  });
+  unpackLink.focus();
+  unpackLink.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  firstMount.destroy();
+
+  // Simulate returning from #/unpack to #/u (where main.ts does not set is-returning).
+  document.body.focus();
+  const secondMount = mountGalleryPlay({
+    viewEl,
+    gridEl,
+    scope: 'gallery-utilities',
+    canAddToProjects: () => false,
+    onAddToProjects: () => {},
+    onOpenOptions: () => {},
+  });
+  const restored = secondMount.restoreReturnFocus();
+  assert.equal(restored, unpackTile);
+  assert.equal(document.activeElement, unpackLink);
+  assert.equal(getPlayState(unpackTile), 'returned');
+  // One-shot: a later unrelated mount does not re-trigger stale focus restoration.
+  assert.equal(secondMount.restoreReturnFocus(), null);
+  secondMount.destroy();
 });

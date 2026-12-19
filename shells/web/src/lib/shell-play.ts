@@ -246,7 +246,15 @@ export function setPlayHintsHidden(hidden: boolean, storage?: Storage): void {
 
 // ── Return-focus memory across views ─────────────────────────────────────────
 
-const gridReturnMemory = new Map<string, string>();
+export interface GridReturnRecord {
+  ref: string;
+  at: number;
+  state?: 'returned';
+  reason?: string;
+}
+
+const DEFAULT_RETURN_TTL_MS = 15 * 60 * 1000;
+const gridReturnMemory = new Map<string, GridReturnRecord>();
 const GRID_RETURN_STORAGE_PREFIX = 'lolly-play-return:';
 
 function safeSessionStorage(): Storage | null {
@@ -257,39 +265,83 @@ function safeSessionStorage(): Storage | null {
   }
 }
 
-/** Remember which card reference opened an editor so returning focuses that same card. */
-export function rememberGridReturn(scope: string, ref: string): void {
+function parseStoredReturn(raw: string | null): GridReturnRecord | null {
+  if (!raw) return null;
+  if (raw.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<GridReturnRecord>;
+      if (typeof parsed.ref === 'string' && parsed.ref) {
+        return {
+          ref: parsed.ref,
+          at: typeof parsed.at === 'number' ? parsed.at : Date.now(),
+          state: parsed.state === 'returned' ? 'returned' : undefined,
+          reason: typeof parsed.reason === 'string' && parsed.reason ? parsed.reason : undefined,
+        };
+      }
+    } catch {
+      return null;
+    }
+  }
+  return { ref: raw, at: Date.now() };
+}
+
+/** Remember which card reference opened an editor or started a cross-route carry so returning focuses that same card. */
+export function rememberGridReturn(
+  scope: string,
+  ref: string,
+  opts: { state?: 'returned'; reason?: string; now?: number } = {},
+): void {
   if (!scope || !ref) return;
-  gridReturnMemory.set(scope, ref);
+  const record: GridReturnRecord = {
+    ref,
+    at: opts.now ?? Date.now(),
+    ...(opts.state ? { state: opts.state } : {}),
+    ...(opts.reason ? { reason: opts.reason } : {}),
+  };
+  gridReturnMemory.set(scope, record);
   try {
-    safeSessionStorage()?.setItem(`${GRID_RETURN_STORAGE_PREFIX}${scope}`, ref);
+    safeSessionStorage()?.setItem(`${GRID_RETURN_STORAGE_PREFIX}${scope}`, JSON.stringify(record));
   } catch { /* storage blocked */ }
 }
 
-/** Peek the stored return-focus ref for a grid scope without clearing the stored ref. */
-export function peekGridReturn(scope: string): string | null {
+/** Peek the stored return-focus record for a grid scope without clearing the stored record. */
+export function peekGridReturnRecord(scope: string, maxAgeMs = DEFAULT_RETURN_TTL_MS, now = Date.now()): GridReturnRecord | null {
   const mem = gridReturnMemory.get(scope);
-  if (mem) return mem;
+  if (mem) {
+    return maxAgeMs > 0 && now - mem.at > maxAgeMs ? null : mem;
+  }
   try {
-    return safeSessionStorage()?.getItem(`${GRID_RETURN_STORAGE_PREFIX}${scope}`) ?? null;
+    const stored = parseStoredReturn(safeSessionStorage()?.getItem(`${GRID_RETURN_STORAGE_PREFIX}${scope}`) ?? null);
+    if (!stored) return null;
+    return maxAgeMs > 0 && now - stored.at > maxAgeMs ? null : stored;
   } catch {
     return null;
   }
 }
 
-/** Read and clear the stored return-focus ref for a grid scope. */
-export function consumeGridReturn(scope: string): string | null {
-  const ref = peekGridReturn(scope);
+/** Peek the stored return-focus ref for a grid scope without clearing the stored ref. */
+export function peekGridReturn(scope: string): string | null {
+  return peekGridReturnRecord(scope)?.ref ?? null;
+}
+
+/** Read and clear the stored return-focus record for a grid scope. */
+export function consumeGridReturnRecord(scope: string, maxAgeMs = DEFAULT_RETURN_TTL_MS, now = Date.now()): GridReturnRecord | null {
+  const record = peekGridReturnRecord(scope, maxAgeMs, now);
   gridReturnMemory.delete(scope);
   try {
     safeSessionStorage()?.removeItem(`${GRID_RETURN_STORAGE_PREFIX}${scope}`);
   } catch { /* storage blocked */ }
-  return ref;
+  return record;
+}
+
+/** Read and clear the stored return-focus ref for a grid scope. */
+export function consumeGridReturn(scope: string): string | null {
+  return consumeGridReturnRecord(scope)?.ref ?? null;
 }
 
 // ── Opted-in keyboard grid navigation ────────────────────────────────────────
 
-const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_RAW = 'a[href], button:not([disabled]), [tabindex]';
 const ARROWS = new Set<string>(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
 const PRESS_SLOP_PX = 10;
 
@@ -307,24 +359,45 @@ export interface PlayGridNavOpts {
   /** Called when Escape is pressed from a card's primary focus target. Return true if handled. */
   onEscape?(card: HTMLElement, ref: string | null): boolean;
   /** Called when focus enters or leaves a card inside the grid. */
-  onFocusCard?(card: HTMLElement | null, ref: string | null, relatedTarget?: EventTarget | null): void;
+  onFocusCard?(card: HTMLElement | null, ref: string | null, relatedTarget?: EventTarget | null, focusedEl?: HTMLElement | null): void;
 }
 
 export interface PlayGridNavHandle {
-  /** Focus the card matching `ref` (or the remembered return ref) and flash returned state. */
+  /** Focus the card matching `ref` (or the remembered return record) and flash returned state. */
   restoreFocus(ref?: string | null): HTMLElement | null;
   /** Return the currently focused card inside this grid, if any. */
   focusedCard(): HTMLElement | null;
   /** Focus the primary control inside a specific card. */
-  focusCard(card: HTMLElement, opts?: { flashReturned?: boolean }): boolean;
+  focusCard(card: HTMLElement, opts?: { flashReturned?: boolean; reason?: string }): boolean;
+  /** Recompute roving tabindex after dynamic card renders or layout filters. */
+  syncRovingTabIndex(preferredCard?: HTMLElement | null): void;
   destroy(): void;
 }
 
-function primaryFocusOf(card: HTMLElement, primarySelector?: string): HTMLElement | null {
-  const preferred = primarySelector ? card.querySelector<HTMLElement>(primarySelector) : null;
-  if (preferred?.matches(FOCUSABLE)) return preferred;
-  if (card.matches(FOCUSABLE)) return card;
-  return card.querySelector<HTMLElement>(FOCUSABLE);
+function isAccessibleFocusCandidate(el: HTMLElement, managed: WeakMap<HTMLElement, string | null>): boolean {
+  if (el.hidden || el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"], [hidden], [inert]')) {
+    return false;
+  }
+  if (el.matches('button[disabled], input[disabled], select[disabled], textarea[disabled]')) return false;
+  if (el.getAttribute('tabindex') === '-1' && !managed.has(el)) return false;
+  return el.matches('a[href], button:not([disabled]), [tabindex]');
+}
+
+function primaryFocusOf(
+  card: HTMLElement,
+  primarySelector: string | undefined,
+  managed: WeakMap<HTMLElement, string | null>,
+): HTMLElement | null {
+  if (primarySelector) {
+    for (const candidate of card.querySelectorAll<HTMLElement>(primarySelector)) {
+      if (isAccessibleFocusCandidate(candidate, managed)) return candidate;
+    }
+  }
+  if (isAccessibleFocusCandidate(card, managed)) return card;
+  for (const candidate of card.querySelectorAll<HTMLElement>(FOCUSABLE_RAW)) {
+    if (isAccessibleFocusCandidate(candidate, managed)) return candidate;
+  }
+  return null;
 }
 
 function isCardVisible(el: HTMLElement): boolean {
@@ -361,8 +434,9 @@ function fallbackGridNeighbor(gridEl: HTMLElement, cards: readonly HTMLElement[]
 }
 
 /**
- * Wire opted-in keyboard grid navigation, pointer press feedback, and focus return.
- * Native buttons and links keep their default click and Enter behavior intact.
+ * Wire opted-in keyboard grid navigation with roving tabindex, pointer press
+ * feedback, and cross-view focus return. Native buttons and links keep their
+ * default click and Enter behavior intact.
  */
 export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): PlayGridNavHandle {
   const doc = gridEl.ownerDocument;
@@ -371,29 +445,77 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
 
   gridEl.setAttribute('data-play-grid', 'on');
 
+  const savedTabIndex = new WeakMap<HTMLElement, string | null>();
+  const managedEls = new Set<HTMLElement>();
+
+  let rovingCard: HTMLElement | null = null;
   let activeCard: HTMLElement | null = null;
   let pressedCard: HTMLElement | null = null;
   let pressStart: { x: number; y: number; pointerId: number } | null = null;
 
-  const focusCard = (card: HTMLElement, focusOpts: { flashReturned?: boolean } = {}): boolean => {
+  const setRovingTabIndex = (el: HTMLElement, value: '0' | '-1'): void => {
+    if (!savedTabIndex.has(el)) {
+      savedTabIndex.set(el, el.getAttribute('tabindex'));
+      managedEls.add(el);
+    }
+    if (el.getAttribute('tabindex') !== value) el.setAttribute('tabindex', value);
+  };
+
+  const visibleCards = (): HTMLElement[] =>
+    [...gridEl.querySelectorAll<HTMLElement>(opts.items)].filter(
+      (item) => isCardVisible(item) && Boolean(primaryFocusOf(item, opts.primary, savedTabIndex)),
+    );
+
+  const syncRovingTabIndex = (preferredCard?: HTMLElement | null): void => {
+    const cards = visibleCards();
+    if (!cards.length) {
+      rovingCard = null;
+      return;
+    }
+    if (preferredCard && cards.includes(preferredCard)) {
+      rovingCard = preferredCard;
+    } else if (!rovingCard?.isConnected || !cards.includes(rovingCard)) {
+      rovingCard = cards[0]!;
+    }
+    const activePrimary = primaryFocusOf(rovingCard, opts.primary, savedTabIndex);
+    for (const card of cards) {
+      if (isAccessibleFocusCandidate(card, savedTabIndex)) {
+        setRovingTabIndex(card, card === activePrimary ? '0' : '-1');
+      }
+      for (const el of card.querySelectorAll<HTMLElement>(FOCUSABLE_RAW)) {
+        if (!isAccessibleFocusCandidate(el, savedTabIndex)) continue;
+        setRovingTabIndex(el, el === activePrimary ? '0' : '-1');
+      }
+    }
+  };
+
+  const focusCard = (card: HTMLElement, focusOpts: { flashReturned?: boolean; reason?: string } = {}): boolean => {
     if (!card.isConnected) return false;
-    const target = primaryFocusOf(card, opts.primary);
+    const target = primaryFocusOf(card, opts.primary, savedTabIndex);
     if (!target) return false;
+    syncRovingTabIndex(card);
     target.focus({ preventScroll: true });
     card.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    if (focusOpts.flashReturned) flashPlayState(card, 'returned');
+    if (focusOpts.flashReturned) {
+      flashPlayState(card, 'returned', focusOpts.reason ? { label: focusOpts.reason, announce: true } : undefined);
+    }
     return true;
   };
 
-  const setFocusedCard = (next: HTMLElement | null, relatedTarget?: EventTarget | null): void => {
-    if (activeCard === next) return;
-    if (activeCard && getPlayState(activeCard) === 'focused') clearPlayState(activeCard);
+  const setFocusedCard = (
+    next: HTMLElement | null,
+    relatedTarget?: EventTarget | null,
+    focusedEl?: HTMLElement | null,
+  ): void => {
+    const changedCard = activeCard !== next;
+    if (changedCard && activeCard && getPlayState(activeCard) === 'focused') clearPlayState(activeCard);
     activeCard = next;
     if (next) {
+      syncRovingTabIndex(next);
       const state = getPlayState(next);
       if (!state || state === 'pressed' || state === 'returned') setPlayState(next, 'focused');
     }
-    opts.onFocusCard?.(next, next ? refOf(next) : null, relatedTarget);
+    opts.onFocusCard?.(next, next ? refOf(next) : null, relatedTarget, focusedEl ?? null);
   };
 
   const clearPressed = (): void => {
@@ -422,16 +544,17 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
       if (!nativeControl) {
         e.preventDefault();
         if (opts.onOpen) opts.onOpen(card, ref);
-        else primaryFocusOf(card, opts.primary)?.click();
+        else primaryFocusOf(card, opts.primary, savedTabIndex)?.click();
       }
       return;
     }
 
     if (e.key === 'Escape') {
-      const primary = primaryFocusOf(card, opts.primary);
+      const primary = primaryFocusOf(card, opts.primary, savedTabIndex);
       if (primary && target !== primary) {
         e.preventDefault();
         e.stopPropagation();
+        syncRovingTabIndex(card);
         primary.focus({ preventScroll: true });
         flashPlayState(card, 'returned');
         return;
@@ -444,9 +567,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     }
 
     if (!ARROWS.has(e.key) && e.key !== 'Home' && e.key !== 'End') return;
-    const cards = [...gridEl.querySelectorAll<HTMLElement>(opts.items)].filter(
-      (item) => isCardVisible(item) && primaryFocusOf(item, opts.primary),
-    );
+    const cards = visibleCards();
     if (!cards.length) return;
 
     let next: HTMLElement | null = null;
@@ -465,15 +586,15 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
   };
 
   const onFocusIn = (e: FocusEvent): void => {
-    const target = e.target as Element | null;
+    const target = e.target as HTMLElement | null;
     const card = target?.closest?.<HTMLElement>(opts.items) ?? null;
-    setFocusedCard(card && gridEl.contains(card) ? card : null);
+    setFocusedCard(card && gridEl.contains(card) ? card : null, null, target);
   };
 
   const onFocusOut = (e: FocusEvent): void => {
     const related = e.relatedTarget as Node | null;
     if (related && gridEl.contains(related)) return;
-    setFocusedCard(null, related);
+    setFocusedCard(null, related, null);
   };
 
   const onPointerDown = (e: PointerEvent): void => {
@@ -504,6 +625,12 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     if (ref) rememberGridReturn(scope, ref);
   };
 
+  const MO = (doc.defaultView as (Window & { MutationObserver?: typeof MutationObserver }) | null)?.MutationObserver;
+  const mo = typeof MO === 'function' ? new MO(() => syncRovingTabIndex()) : null;
+  mo?.observe(gridEl, { childList: true });
+
+  syncRovingTabIndex();
+
   gridEl.addEventListener('keydown', onKeyDown);
   gridEl.addEventListener('focusin', onFocusIn);
   gridEl.addEventListener('focusout', onFocusOut);
@@ -515,12 +642,14 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
   doc.addEventListener('scroll', clearPressed, { capture: true, passive: true });
 
   const restoreFocus = (explicitRef?: string | null): HTMLElement | null => {
-    const ref = explicitRef ?? consumeGridReturn(scope);
-    if (!ref) return null;
+    const record = explicitRef
+      ? { ref: explicitRef, at: Date.now() }
+      : consumeGridReturnRecord(scope);
+    if (!record) return null;
     const cards = [...gridEl.querySelectorAll<HTMLElement>(opts.items)];
-    const match = cards.find((card) => refOf(card) === ref && isCardVisible(card)) ?? null;
+    const match = cards.find((card) => refOf(card) === record.ref && isCardVisible(card)) ?? null;
     if (!match) return null;
-    focusCard(match, { flashReturned: true });
+    focusCard(match, { flashReturned: true, reason: record.reason });
     return match;
   };
 
@@ -528,10 +657,20 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     restoreFocus,
     focusedCard: () => (activeCard?.isConnected ? activeCard : null),
     focusCard,
+    syncRovingTabIndex,
     destroy() {
+      mo?.disconnect();
       clearPressed();
       if (activeCard && getPlayState(activeCard) === 'focused') clearPlayState(activeCard);
       activeCard = null;
+      rovingCard = null;
+      for (const el of managedEls) {
+        const orig = savedTabIndex.get(el);
+        if (orig === null || orig === undefined) el.removeAttribute('tabindex');
+        else el.setAttribute('tabindex', orig);
+        savedTabIndex.delete(el);
+      }
+      managedEls.clear();
       gridEl.removeAttribute('data-play-grid');
       gridEl.removeEventListener('keydown', onKeyDown);
       gridEl.removeEventListener('focusin', onFocusIn);
@@ -555,6 +694,8 @@ export interface TouchShortcutOpts {
   holdMs?: number;
   /** Movement slop in CSS px before cancelling as a scroll or drag (default 10px). */
   slopPx?: number;
+  /** Maximum window (ms) to swallow the single trailing synthetic click after activation (default 400ms). */
+  swallowWindowMs?: number;
   /** Optional dynamic guard (e.g. suppress when launcher drag owns long-press). */
   isSuppressed?(item: HTMLElement): boolean;
   /** Invoked when a stationary touch hold completes without scrolling or rotating. */
@@ -562,6 +703,7 @@ export interface TouchShortcutOpts {
 }
 
 const TOUCH_CONTROL_EXCLUSIONS = 'button, input, textarea, select, [data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play]';
+const OVERLAY_EXCLUSIONS = '[role="menu"], [role="dialog"], .ctx-menu, .ctx-sheet-host, [data-play-strip]';
 
 /**
  * Optional touch long-press shortcut that never fights scrolling, carousel swipes,
@@ -572,12 +714,28 @@ export function wireTouchShortcut(hostEl: HTMLElement, opts: TouchShortcutOpts):
   const win = doc.defaultView;
   const holdMs = opts.holdMs ?? 450;
   const slopPx = opts.slopPx ?? 10;
+  const swallowWindowMs = opts.swallowWindowMs ?? 400;
 
   let timer: ReturnType<typeof setTimeout> | null = null;
   let pointerId: number | null = null;
   let origin: { x: number; y: number } | null = null;
   let heldItem: HTMLElement | null = null;
-  let swallowClick = false;
+  let swallowTargetItem: HTMLElement | null = null;
+  let swallowTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearSwallow = (): void => {
+    if (swallowTimer !== null) {
+      clearTimeout(swallowTimer);
+      swallowTimer = null;
+    }
+    swallowTargetItem = null;
+  };
+
+  const armSwallow = (item: HTMLElement): void => {
+    clearSwallow();
+    swallowTargetItem = item;
+    swallowTimer = setTimeout(clearSwallow, swallowWindowMs);
+  };
 
   const cancel = (): void => {
     if (timer !== null) {
@@ -603,7 +761,7 @@ export function wireTouchShortcut(hostEl: HTMLElement, opts: TouchShortcutOpts):
     const item = target.closest<HTMLElement>(opts.itemSelector);
     if (!item || !hostEl.contains(item) || opts.isSuppressed?.(item)) return;
 
-    swallowClick = false;
+    clearSwallow();
     pointerId = e.pointerId;
     origin = { x: e.clientX, y: e.clientY };
     heldItem = item;
@@ -618,7 +776,7 @@ export function wireTouchShortcut(hostEl: HTMLElement, opts: TouchShortcutOpts):
       heldItem = null;
       if (!targetItem?.isConnected || !pos || opts.isSuppressed?.(targetItem)) return;
       if (getPlayState(targetItem) === 'pressed') clearPlayState(targetItem);
-      swallowClick = true;
+      armSwallow(targetItem);
       playHaptic('tap', { win: win ?? undefined });
       opts.onActivate(targetItem, pos);
     }, holdMs);
@@ -634,8 +792,18 @@ export function wireTouchShortcut(hostEl: HTMLElement, opts: TouchShortcutOpts):
   };
 
   const onClickCapture = (e: MouseEvent): void => {
-    if (!swallowClick) return;
-    swallowClick = false;
+    if (!swallowTargetItem) return;
+    // Never swallow keyboard activation (detail === 0) or clicks inside menus/sheets/buttons.
+    if (e.detail === 0) return;
+    const target = e.target as Element | null;
+    if (!target || target.closest(OVERLAY_EXCLUSIONS) || target.closest(TOUCH_CONTROL_EXCLUSIONS)) {
+      clearSwallow();
+      return;
+    }
+    const clickedItem = target.closest<HTMLElement>(opts.itemSelector);
+    const matchesHeld = clickedItem === swallowTargetItem;
+    clearSwallow();
+    if (!matchesHeld) return;
     e.preventDefault();
     e.stopPropagation();
   };
@@ -651,7 +819,7 @@ export function wireTouchShortcut(hostEl: HTMLElement, opts: TouchShortcutOpts):
 
   return () => {
     cancel();
-    swallowClick = false;
+    clearSwallow();
     hostEl.removeEventListener('pointerdown', onPointerDown);
     hostEl.removeEventListener('click', onClickCapture, true);
     doc.removeEventListener('pointermove', onPointerMove);

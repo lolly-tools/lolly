@@ -218,7 +218,7 @@ export interface Carry { refs: string[]; lift: CarriedLift | null; pointerId: nu
  */
 export function createProjectsTabDrop(
   drop: (refs: string[], folderId: string | null) => void,
-  hooks?: { onCancel?: (refs: string[]) => void },
+  hooks?: { onCancel?: (refs: string[], originHash: string) => void },
 ) {
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   const disarm = (): void => { clearTimeout(holdTimer); holdTimer = undefined; };
@@ -276,8 +276,9 @@ export function createProjectsTabDrop(
     const cancel = (): void => {
       end();
       held.lift?.finish();
+      // Record return focus before hashchange triggers gallery remount.
+      hooks?.onCancel?.(held.refs, origin);
       if (window.location.hash !== origin) window.location.hash = origin;
-      hooks?.onCancel?.(held.refs);
     };
     const onCancel = (event: PointerEvent): void => { if (event.pointerId === held.pointerId) cancel(); };
     const onRotate = (): void => { cancel(); };

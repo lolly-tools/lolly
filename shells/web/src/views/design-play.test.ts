@@ -178,3 +178,74 @@ test('Design contextual strip hides automatically during text editing so it neve
   bar.destroy();
   localStorage.clear();
 });
+
+test('Design contextual strip repositions to avoid canvas selection handles and hides when all corners are obstructed', () => {
+  localStorage.clear();
+  const { stageEl, bar } = mountFixture({ hasSelection: true });
+
+  const rectOf = (left: number, top: number, width: number, height: number): DOMRect => ({
+    x: left,
+    y: top,
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+    toJSON: () => ({}),
+  });
+
+  stageEl.getBoundingClientRect = () => rectOf(0, 0, 1000, 700);
+  bar.el.getBoundingClientRect = () => rectOf(0, 0, 1000, 48);
+
+  const strip = stageEl.querySelector<HTMLElement>('[data-play-strip]')!;
+  strip.getBoundingClientRect = () => rectOf(0, 0, 260, 40);
+
+  const exportBtn = bar.el.querySelector<HTMLButtonElement>('[data-topbar="export"]')!;
+  exportBtn.focus();
+  assert.equal(strip.hidden, false);
+  assert.equal(strip.dataset.playDock, 'bottom-end', 'defaults to bottom-end when no handles obstruct');
+
+  // Selection handle near bottom-end forces strip to bottom-start.
+  const handle1 = document.createElement('div');
+  handle1.className = 'fc-handle';
+  handle1.getBoundingClientRect = () => rectOf(920, 640, 16, 16);
+  stageEl.append(handle1);
+  bar.sync();
+  assert.equal(strip.hidden, false);
+  assert.equal(strip.dataset.playDock, 'bottom-start', 'moves clear of bottom-end handle');
+
+  // Second handle near bottom-start forces strip to top-end below topbar.
+  const handle2 = document.createElement('div');
+  handle2.className = 'fc-sel-box';
+  handle2.getBoundingClientRect = () => rectOf(20, 620, 180, 60);
+  stageEl.append(handle2);
+  bar.sync();
+  assert.equal(strip.hidden, false);
+  assert.equal(strip.dataset.playDock, 'top-end', 'moves clear of both bottom handles');
+
+  // Covering top-end and top-start too leaves no unobstructed corner -> strip collapses gracefully.
+  const handle3 = document.createElement('div');
+  handle3.setAttribute('data-selection-handle', 'tr');
+  handle3.getBoundingClientRect = () => rectOf(820, 60, 120, 40);
+  const handle4 = document.createElement('div');
+  handle4.setAttribute('data-selection-handle', 'tl');
+  handle4.getBoundingClientRect = () => rectOf(20, 60, 120, 40);
+  stageEl.append(handle3, handle4);
+  bar.sync();
+  assert.equal(strip.dataset.playObstructed, '1');
+  assert.equal(strip.hidden, true, 'hides rather than obscuring a selection handle');
+
+  // Removing handles restores strip cleanly.
+  handle1.remove();
+  handle2.remove();
+  handle3.remove();
+  handle4.remove();
+  bar.sync();
+  assert.equal(strip.dataset.playObstructed, undefined);
+  assert.equal(strip.hidden, false);
+  assert.equal(strip.dataset.playDock, 'bottom-end');
+
+  bar.destroy();
+  localStorage.clear();
+});

@@ -60,6 +60,7 @@ const {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLAY_CSS = readFileSync(join(HERE, '../styles/parts/shell-play.css'), 'utf8');
+const APP_CSS = readFileSync(join(HERE, '../styles/app.css'), 'utf8');
 
 function mkCard(id: string, name: string): HTMLElement {
   const article = document.createElement('article');
@@ -117,7 +118,11 @@ test('shell-play.css defines shared tokens, all seven states, reduced-motion sta
   assert.match(PLAY_CSS, /@media \(max-height: 500px\)/, 'supports landscape short viewports');
   assert.match(PLAY_CSS, /var\(--safe-bottom\)/, 'respects mobile safe area');
   assert.match(PLAY_CSS, /var\(--vv-bottom, 0px\)/, 'lifts above virtual keyboard');
-  assert.match(PLAY_CSS, /\.gtile:focus-within \.gallery-card-menu/, 'options button is not hover-only');
+  assert.match(PLAY_CSS, /@layer views\s*\{[\s\S]*\.gtile:focus-within \.gallery-card-menu/, 'desktop options button reveal sits in @layer views so it outranks gallery-launcher.css');
+  assert.ok(
+    APP_CSS.indexOf("./parts/gallery-launcher.css") < APP_CSS.indexOf("./parts/shell-play.css"),
+    'app.css imports shell-play.css after gallery-launcher.css so same-layer desktop options reveal wins',
+  );
 });
 
 test('optional haptics adapter is strictly a no-op when unsupported or disabled and fires only when both opt-in and supported', () => {
@@ -197,10 +202,15 @@ test('keyboard grid navigation moves across cards with Arrows, opens on Enter, r
 
   linkA.focus();
   assert.equal(getPlayState(a), 'focused');
+  assert.equal(linkA.getAttribute('tabindex'), '0', 'active card primary link is the single tab stop');
+  assert.equal(linkB.getAttribute('tabindex'), '-1', 'inactive card primary link has roving tabindex -1');
+  assert.equal(a.querySelector('[data-gallery-menu]')?.getAttribute('tabindex'), '-1', 'secondary control inside card stays out of roving tab ring');
 
   // ArrowRight moves A -> B, ArrowDown moves B -> D, ArrowLeft moves D -> C, Home -> A, End -> D.
   linkA.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
   assert.equal(document.activeElement, linkB);
+  assert.equal(linkB.getAttribute('tabindex'), '0', 'roving tabindex moves to newly focused card');
+  assert.equal(linkA.getAttribute('tabindex'), '-1');
   assert.equal(getPlayState(b), 'focused');
   assert.equal(getPlayState(a), null);
 
@@ -264,6 +274,8 @@ test('keyboard grid navigation moves across cards with Arrows, opens on Enter, r
 
   nav.destroy();
   assert.equal(grid.hasAttribute('data-play-grid'), false);
+  assert.equal(linkA.getAttribute('tabindex'), null, 'destroy restores original tabindex on links');
+  assert.equal(linkB.getAttribute('tabindex'), null);
   assert.ok(focusedRefs.includes('qr'));
   document.body.innerHTML = '';
 });
@@ -301,23 +313,58 @@ test('touch long-press shortcut activates when stationary and cancels cleanly on
   await new Promise((resolve) => setTimeout(resolve, 45));
   assert.equal(activations.length, 0, 'rotation cancels touch long-press');
 
-  // 4. Stationary hold activates and swallows only the trailing synthetic click.
+  // 4. Stationary hold activates and swallows only the trailing synthetic pointer click.
   card.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, pointerId: 4, pointerType: 'touch', clientX: 42, clientY: 64 }));
   await new Promise((resolve) => setTimeout(resolve, 45));
   assert.deepEqual(activations, [{ id: 'qr', x: 42, y: 64 }]);
 
   let nativeClicks = 0;
   card.querySelector('.gtile-name')!.addEventListener('click', () => { nativeClicks++; });
-  const trailingClick = new MouseEvent('click', { bubbles: true, cancelable: true });
-  card.querySelector('.gtile-name')!.dispatchEvent(trailingClick);
-  assert.equal(trailingClick.defaultPrevented, true, 'trailing click after long-press is swallowed');
-  assert.equal(nativeClicks, 0);
-
-  // Subsequent normal tap works normally.
-  card.querySelector('.gtile-name')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  // Keyboard activation (detail === 0) must never be swallowed.
+  const keyboardClick = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 });
+  card.querySelector('.gtile-name')!.dispatchEvent(keyboardClick);
+  assert.equal(keyboardClick.defaultPrevented, false, 'keyboard click is never swallowed');
   assert.equal(nativeClicks, 1);
 
+  // Synthetic pointer click (detail === 1) on the same card IS swallowed once.
+  const trailingClick = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+  card.querySelector('.gtile-name')!.dispatchEvent(trailingClick);
+  assert.equal(trailingClick.defaultPrevented, true, 'trailing pointer click after long-press is swallowed');
+  assert.equal(nativeClicks, 1);
+
+  // Subsequent normal tap works normally.
+  card.querySelector('.gtile-name')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  assert.equal(nativeClicks, 2);
+
+  // 5. If no synthetic click arrives within swallowWindowMs, swallow auto-clears and never eats a later tap.
+  const card2 = mkCard('chart', 'Chart');
+  grid.append(card2);
+  let card2Clicks = 0;
+  card2.querySelector('.gtile-name')!.addEventListener('click', () => { card2Clicks++; });
+
+  const unbindShort = wireTouchShortcut(grid, {
+    itemSelector: '.gtile',
+    holdMs: 25,
+    swallowWindowMs: 40,
+    onActivate: () => {},
+  });
   unbind();
+  card2.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: 10, clientY: 10 }));
+  await new Promise((resolve) => setTimeout(resolve, 35));
+  // Click on an UNRELATED card is never swallowed.
+  const otherCardClick = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+  card.querySelector('.gtile-name')!.dispatchEvent(otherCardClick);
+  assert.equal(otherCardClick.defaultPrevented, false, 'unrelated card click is never swallowed');
+
+  // Trigger again and wait past swallowWindowMs without emitting a trailing click.
+  card2.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, pointerId: 6, pointerType: 'touch', clientX: 10, clientY: 10 }));
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  const laterClick = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+  card2.querySelector('.gtile-name')!.dispatchEvent(laterClick);
+  assert.equal(laterClick.defaultPrevented, false, 'expired swallow window never eats later click');
+  assert.equal(card2Clicks, 1);
+
+  unbindShort();
   document.body.innerHTML = '';
 });
 

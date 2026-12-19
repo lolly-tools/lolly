@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Gallery playful controls: keyboard grid navigation, desktop contextual action
- * strip, return-from-editor focus restore, and conflict-safe touch shortcuts.
+ * Gallery playful controls: keyboard grid navigation with roving tabindex,
+ * desktop contextual action strip, return-from-editor focus restore, and
+ * conflict-safe touch shortcuts.
  *
  * Kept separate from views/gallery-tiles.ts so tile markup and preview lifecycle
  * remain untouched while Gallery gains shared shell-play states and controls.
@@ -43,9 +44,9 @@ export interface GalleryPlayOpts {
 export interface GalleryPlayHandle {
   readonly nav: PlayGridNavHandle;
   readonly strip: PlayStripHandle;
-  /** Restore focus to the card that opened the previous editor, if still present. */
+  /** Restore focus to the card that opened the previous editor or cancelled a cross-route drop. */
   restoreReturnFocus(explicitRef?: string | null): HTMLElement | null;
-  /** Refresh the contextual strip for whichever card currently holds focus. */
+  /** Refresh the contextual strip and roving tabindex after dynamic tile updates. */
   sync(): void;
   destroy(): void;
 }
@@ -67,20 +68,23 @@ function isUnavailableTile(tile: HTMLElement): boolean {
   return tile.classList.contains('gtile--unavailable') || tile.classList.contains('gtile--hiddenbox');
 }
 
-function isResumableTile(tile: HTMLElement): boolean {
-  return tile.classList.contains('gtile--resumable') && Boolean(tile.querySelector('[data-resume]'));
+function accessibleTileLink(tile: HTMLElement): HTMLElement | null {
+  for (const selector of ['a.gtile-name[href]', 'a[href]:not([aria-hidden="true"])', 'button:not([disabled]):not([aria-hidden="true"])']) {
+    const candidate = tile.querySelector<HTMLElement>(selector);
+    if (candidate && !candidate.closest('[aria-hidden="true"], [inert]')) return candidate;
+  }
+  return null;
 }
 
-function openTilePrimary(tile: HTMLElement, scope: string): void {
+function openFocusedTileAction(tile: HTMLElement, focusedControl: HTMLElement | null, scope: string): void {
   const ref = tileRefOf(tile);
   if (ref) rememberGridReturn(scope, ref);
-  const resumeBtn = isResumableTile(tile) ? tile.querySelector<HTMLElement>('[data-resume]') : null;
-  if (resumeBtn) {
-    resumeBtn.click();
+  // Match the exact action that pressing Enter on the focused control executes.
+  if (focusedControl?.isConnected && tile.contains(focusedControl) && focusedControl.matches('[data-resume]')) {
+    focusedControl.click();
     return;
   }
-  const link = tile.querySelector<HTMLElement>('a.gtile-name[href], a[href], button:not([disabled])');
-  link?.click();
+  accessibleTileLink(tile)?.click();
 }
 
 /**
@@ -93,6 +97,7 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
 
   let activeTile: HTMLElement | null = null;
   let activeRef: string | null = null;
+  let activeControl: HTMLElement | null = null;
 
   const returnFocusToActive = (): void => {
     if (!activeTile?.isConnected) return;
@@ -107,11 +112,16 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
     returnFocus: returnFocusToActive,
   });
 
-  const buildStripContent = (tile: HTMLElement | null, ref: string | null): PlayStripContent | null => {
+  const buildStripContent = (
+    tile: HTMLElement | null,
+    ref: string | null,
+    focusedControl: HTMLElement | null,
+  ): PlayStripContent | null => {
     if (!tile || !ref || !tile.isConnected || tile.classList.contains('gtile--hiddenbox')) return null;
     const name = tileNameOf(tile);
     const unavailable = isUnavailableTile(tile);
-    const resumable = isResumableTile(tile);
+    // Only advertise "Continue" when Enter on the focused control actually resumes a session.
+    const focusedResumes = Boolean(focusedControl?.isConnected && tile.contains(focusedControl) && focusedControl.matches('[data-resume]'));
     const canAdd = !unavailable && !ref.startsWith('group:') && opts.canAddToProjects(ref);
 
     const primary = unavailable
@@ -124,9 +134,9 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
           },
         }
       : {
-          label: resumable ? t('Continue') : t('Open'),
+          label: focusedResumes ? t('Continue') : t('Open'),
           keyHint: 'Enter',
-          run: () => openTilePrimary(tile, scope),
+          run: () => openFocusedTileAction(tile, focusedControl, scope),
         };
 
     const secondary = canAdd
@@ -151,7 +161,8 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
   };
 
   const syncStrip = (): void => {
-    strip.update(buildStripContent(activeTile, activeRef));
+    nav.syncRovingTabIndex(activeTile);
+    strip.update(buildStripContent(activeTile, activeRef, activeControl));
   };
 
   const nav = wirePlayGridNav(opts.gridEl, {
@@ -159,21 +170,23 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
     items: '.gtile',
     primary: '.gtile-name',
     refOf: tileRefOf,
-    onOpen: (card) => openTilePrimary(card, scope),
-    onFocusCard: (card, ref, relatedTarget) => {
+    onOpen: (card) => openFocusedTileAction(card, activeControl, scope),
+    onFocusCard: (card, ref, relatedTarget, focusedEl) => {
       if (card) {
         activeTile = card;
         activeRef = ref;
-        syncStrip();
+        activeControl = focusedEl ?? null;
+        strip.update(buildStripContent(activeTile, activeRef, activeControl));
         return;
       }
-      // Keep the strip alive when focus moves from a card into the strip itself.
+      // Keep the strip alive when focus moves from a card into the strip itself (e.g. via Tab).
       const nextNode = relatedTarget instanceof Node ? relatedTarget : null;
       const focusedNow = opts.viewEl.ownerDocument.activeElement;
       const inStrip = (node: Node | null) => Boolean(node && (strip.el.contains(node) || node === strip.restoreEl));
       if (inStrip(nextNode) || inStrip(focusedNow)) return;
       activeTile = null;
       activeRef = null;
+      activeControl = null;
       strip.update(null);
     },
   });
@@ -183,6 +196,7 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
     if (next && (opts.gridEl.contains(next) || strip.el.contains(next) || next === strip.restoreEl)) return;
     activeTile = null;
     activeRef = null;
+    activeControl = null;
     strip.update(null);
   };
   strip.el.addEventListener('focusout', onStripFocusOut);
@@ -211,7 +225,8 @@ export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
       if (restored) {
         activeTile = restored;
         activeRef = tileRefOf(restored);
-        syncStrip();
+        activeControl = opts.viewEl.ownerDocument.activeElement as HTMLElement | null;
+        strip.update(buildStripContent(activeTile, activeRef, activeControl));
       }
       return restored;
     },

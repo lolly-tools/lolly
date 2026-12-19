@@ -91,6 +91,8 @@ export interface GalleryLauncherOptions {
   getItemMeta?: (ref: LauncherItemRef) => LauncherItemMeta | undefined;
   isEnabled?: () => boolean;
   onDragMove?: () => void;
+  /** Called when a stationary touch/pen hold lifts and releases without dragging. */
+  onStationaryHold?: (ref: string, el: HTMLElement, coords: { x: number; y: number }) => void;
   /**
    * Lets a mouse drag leave the window with a card. `label` returns the line the
    * lifted card shows while the pointer is outside (null when this card has no file
@@ -1737,7 +1739,13 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
     if (!state.lifted) return;
     if ((state.pointerType === 'touch' || state.pointerType === 'pen') && travel <= DRAG_SLOP_PX) {
-      if (doc.querySelector('.ctx-menu')) suppressNextClick = false;
+      if (doc.querySelector('.ctx-menu')) {
+        suppressNextClick = false;
+      } else if (opts.onStationaryHold) {
+        const ref = state.sourceSlot.kind === 'group' ? `group:${state.sourceSlot.id}` : state.sourceSlot.ref;
+        opts.onStationaryHold(ref, state.sourceEl, { x: pt.clientX, y: pt.clientY });
+        setTimeout(() => { suppressNextClick = false; }, 400);
+      }
       return;
     }
 

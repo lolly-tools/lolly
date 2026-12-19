@@ -3,7 +3,7 @@
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import { addToolSessions, createProjectsTabDrop, type ToolCard } from '../lib/projects-tab-drop.ts';
-import { flashPlayState, playHaptic, setPlayState } from '../lib/shell-play.ts';
+import { flashPlayState, playHaptic, rememberGridReturn, setPlayState } from '../lib/shell-play.ts';
 import { showUndoToast } from '../lib/undo-toast.ts';
 
 /** What the card shows: the tool as it opens, with the inputs a preconfigured card carries. */
@@ -18,6 +18,10 @@ async function cardOf(id: string, tool: { name: string; openQuery?: string }): P
 export interface GalleryToProjectsOptions {
   /** Resolve a card element by ref so drag/menu trips show busy, committed, and returned states. */
   tileOf?(ref: string): HTMLElement | undefined;
+  /** Return-focus grid scope (e.g. 'gallery-tools' or 'gallery-utilities') for cross-route recovery. */
+  scope?: string;
+  /** Origin gallery hash to return to if a cross-route drop fails while on Projects. */
+  originHash?: string;
 }
 
 export interface GalleryToProjectsResult {
@@ -26,15 +30,60 @@ export interface GalleryToProjectsResult {
   reason?: string;
 }
 
-function focusOriginTile(tile: HTMLElement | null | undefined): void {
-  if (!tile?.isConnected) return;
-  const control = tile.querySelector<HTMLElement>('.gtile-name[href], .gtile-name[tabindex], a[href], button:not([disabled])') ?? tile;
-  if (typeof control.focus === 'function') control.focus({ preventScroll: true });
+const ACCESSIBLE_ORIGIN_SELECTORS = [
+  '.gtile-name[href]',
+  '.gtile-name[tabindex]',
+  '.ut-card',
+  'a[href]',
+  'button:not([disabled])',
+  '[tabindex]',
+] as const;
+
+function isAccessibleOriginControl(el: HTMLElement): boolean {
+  if (el.hidden) return false;
+  if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"], [hidden], [inert]')) return false;
+  if (el.getAttribute('tabindex') === '-1') return false;
+  if (el.matches('button[disabled]')) return false;
+  return true;
 }
 
-function returnOriginTile(tile: HTMLElement | null | undefined, reason: string, showToast: boolean): void {
-  flashPlayState(tile, 'returned', { label: reason });
-  focusOriginTile(tile);
+/** Focus the originating card's accessible primary control, skipping decorative hidden preview links. */
+export function focusOriginTile(tile: HTMLElement | null | undefined): HTMLElement | null {
+  if (!tile?.isConnected) return null;
+  for (const selector of ACCESSIBLE_ORIGIN_SELECTORS) {
+    for (const candidate of tile.querySelectorAll<HTMLElement>(selector)) {
+      if (!isAccessibleOriginControl(candidate)) continue;
+      if (typeof candidate.focus === 'function') {
+        candidate.focus({ preventScroll: true });
+        return candidate;
+      }
+    }
+  }
+  if (isAccessibleOriginControl(tile) && typeof tile.focus === 'function') {
+    tile.focus({ preventScroll: true });
+    return tile;
+  }
+  return null;
+}
+
+function returnOriginTile(
+  tile: HTMLElement | null | undefined,
+  primaryRef: string | undefined,
+  scope: string,
+  originHash: string | undefined,
+  reason: string,
+  showToast: boolean,
+): void {
+  if (tile?.isConnected) {
+    flashPlayState(tile, 'returned', { label: reason });
+    focusOriginTile(tile);
+  } else if (primaryRef) {
+    // Cross-route failure/denial after the gallery unmounted: store return record before navigating back.
+    rememberGridReturn(scope, primaryRef, { state: 'returned', reason });
+    if (originHash && typeof window !== 'undefined' && window.location.hash.startsWith('#/p') && window.location.hash !== originHash) {
+      window.location.hash = originHash;
+    }
+  }
   playHaptic('deny');
   announce(reason, { assertive: true });
   if (showToast) {
@@ -53,6 +102,9 @@ export function galleryToProjects(
   toolOf: (ref: string) => { name: string; openQuery?: string } | undefined,
   opts: GalleryToProjectsOptions = {},
 ) {
+  const scope = opts.scope ?? 'gallery-tools';
+  const originHash = opts.originHash ?? '#/tools';
+
   const resolveTile = (refs: readonly string[], explicit?: HTMLElement | null): HTMLElement | null => {
     if (explicit?.isConnected) return explicit;
     for (const ref of refs) {
@@ -68,6 +120,7 @@ export function galleryToProjects(
     callOpts: { sourceEl?: HTMLElement | null } = {},
   ): Promise<GalleryToProjectsResult> => {
     const sourceTile = resolveTile(refs, callOpts.sourceEl);
+    const primaryRef = refs[0];
     setPlayState(sourceTile, 'busy', { label: t('Adding to Projects') });
     try {
       const cards: ToolCard[] = [];
@@ -77,7 +130,7 @@ export function galleryToProjects(
       }
       if (!cards.length) {
         const reason = t('Could not add to Projects: this item has no editable session.');
-        returnOriginTile(sourceTile, reason, true);
+        returnOriginTile(sourceTile, primaryRef, scope, originHash, reason, true);
         return { ok: false, slots: [], reason };
       }
       const slots = await addToolSessions(host, cards, folderId);
@@ -90,7 +143,7 @@ export function galleryToProjects(
       const reason = detail
         ? t('Could not add to Projects: {reason}', { reason: detail })
         : t('Could not add to Projects.');
-      returnOriginTile(sourceTile, reason, true);
+      returnOriginTile(sourceTile, primaryRef, scope, originHash, reason, true);
       return { ok: false, slots: [], reason };
     }
   };
@@ -104,8 +157,15 @@ export function galleryToProjects(
         onCancel: (refs) => {
           const sourceTile = resolveTile(refs);
           const reason = t('Returned to gallery');
-          flashPlayState(sourceTile, 'returned', { label: reason });
-          focusOriginTile(sourceTile);
+          const primaryRef = refs[0];
+          if (primaryRef) {
+            // Persisted ahead of hashchange so a freshly remounted gallery restores focus to the same card.
+            rememberGridReturn(scope, primaryRef, { state: 'returned', reason });
+          }
+          if (sourceTile?.isConnected) {
+            flashPlayState(sourceTile, 'returned', { label: reason });
+            focusOriginTile(sourceTile);
+          }
           announce(reason);
         },
       },
