@@ -5,9 +5,9 @@
  *
  * main.ts parses the route and hands it here (lazy-loaded, so a deployment with no
  * control plane loads this only when someone follows such a link). The route is a
- * hand-off, not a view of its own:
+ * preview before entry:
  *
- *  - a signed-in member (the session source is registered): open the session with
+ *  - a signed-in member: preview the saved work, then check access again and open with
  *    org/team-open.ts, which arms the team origin and REPLACES this address with the
  *    tool's, so Back does not return to the link and open it a second time;
  *  - a gated instance and no session: boot never gets here, because the sign-in gate
@@ -35,13 +35,17 @@
  */
 import '../styles/parts/team-projects.css';
 import { commentId } from '@lolly-tools/core/canvas-review-v1';
-import { getSessionSource } from '../lib/session-source.ts';
+import { getSessionSource, type TeamSessionData } from '../lib/session-source.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { tRaw } from '../i18n.ts';
+import { setReviewTarget } from '../lib/review-target.ts';
+import { getInstanceBase } from '../lib/instance.ts';
+import { fetchTeamSession } from './session-source.ts';
+import { piecePreview } from './team-arrival.ts';
 import { orgSession } from './index.ts';
 import { isRecentlyAbsent, probeInstance } from './probe.ts';
 import { openTeamSession, teamOpenMessage } from './team-open.ts';
-import { card, noAccessCard, planTeamLink, signInAgainCard, teamLinkSessionId } from './team-link-shared.ts';
+import { card, noAccessCard, planTeamLink, signInAgainCard, teamLinkSessionId, watchArrival } from './team-link-shared.ts';
 
 // The id check, the plan and the card live in org/team-link-shared.ts, which the
 // project route imports too. The two pure helpers are re-exported for this route's tests.
@@ -64,6 +68,10 @@ export function teamLinkThread(hash: string | null | undefined): string {
 
 /** Mount the route. Resolves once the card is up; the open itself carries on after. */
 export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Promise<void> {
+  if (rawSessionId.startsWith('task/')) {
+    const { mountRequest } = await import('./task-arrival.ts');
+    return mountRequest(view, rawSessionId.slice(5));
+  }
   // `#/team/project/<projectId>` arrives here as the slug `project/<projectId>` (main.ts),
   // and opens the Team projects view on that project instead of a session.
   if (String(rawSessionId ?? '').startsWith('project/')) {
@@ -75,11 +83,15 @@ export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Pr
   const heading = tRaw('Team session');
   document.title = `${heading} - Lolly`;
   let cancelled = false;
-  (view as TeamLinkView)._cleanup = () => { cancelled = true; };
+  const stop = watchArrival(view, () => { cancelled = true; }, () => window.location.reload());
+  (view as TeamLinkView)._cleanup = () => { cancelled = true; stop(); };
   const linkHash = window.location.hash;
   const thread = teamLinkThread(linkHash);
 
-  const current = (): boolean => !cancelled && view.isConnected && window.location.hash === linkHash;
+  const base = getInstanceBase();
+  const source = getSessionSource();
+  const current = (): boolean => !cancelled && view.isConnected && window.location.hash === linkHash
+    && getInstanceBase() === base && getSessionSource() === source && principal === orgSession();
   const principal = orgSession();
   if (principal?.kind === 'guest' && sessionId && principal.guest.sessionRef === sessionId && typeof principal.guest.toolId === 'string') {
     const toolId = principal.guest.toolId;
@@ -91,7 +103,27 @@ export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Pr
         id: 'teamRetry', label: tRaw('Try again'), run: () => { void openGuest(); },
       });
     };
-    void openGuest();
+    const room = typeof principal.guest.sessionName === 'string' ? principal.guest.sessionName : sessionId;
+    const info = document.createElement('div');
+    const { peers, preview } = principal.guest;
+    if (typeof preview === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(preview)) {
+      const image = document.createElement('img');
+      image.src = preview;
+      image.alt = tRaw('Room preview');
+      image.style.width = '100%';
+      info.append(image);
+    }
+    const roster = document.createElement('p');
+    roster.textContent = Array.isArray(peers) && peers.length && peers.every(p => typeof p === 'string')
+      ? tRaw('Here now: {people}', { people: peers.join(', ') }) : tRaw('See who is here when you join.');
+    info.append(roster, tRaw('Check sync before closing the room.'));
+    card(view, room, tRaw('Join this room as a guest. Changes are live while connected.'),
+      { label: tRaw('Join room'), id: 'joinRoom', run: () => { if (current()) void openGuest(); } }, info);
+    const leave = document.createElement('a');
+    leave.href = '#/p';
+    leave.className = 'btn';
+    leave.textContent = tRaw('Leave without joining');
+    view.querySelector('.team-link > div')?.append(leave);
     return;
   }
 
@@ -136,22 +168,23 @@ export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Pr
   }
 
   const target = plan.sessionId;
-  const open = (): void => {
+  const open = (seen?: TeamSessionData): void => {
+    if (!current()) return;
     card(view, heading, tRaw('Opening the team session…'));
-    // Not awaited: the route resolves with the card up, and the open replaces this
-    // address with the tool's once the session has loaded, so the router is never asked
-    // to mount the tool while it is still mounting this route.
-    void openTeamSession(target, {
-      replace: true,
-      stillWanted: current,
-      // Handed over on every open, the one after an access answer too, so the thread
-      // is held for a fresh two minutes from this open.
-      ...(thread ? { thread } : {}),
-      // The session is on its way: take the card down, so it does not sit behind the
-      // tool's own loading state. A failure after this point still draws a card.
-      beforeNavigate: () => view.replaceChildren(),
-    }).then((got) => {
-      if (got.ok || got.status === -2 || cancelled) return;
+    if (thread) setReviewTarget(target, thread);
+    void fetchTeamSession(target).then(async result => {
+      if (!current()) return;
+      if (!result.ok) return result;
+      const { data } = result;
+      if (data.id && data.id !== target) return { ok: false, status: 404 };
+      if (!seen || seen.projectId !== data.projectId || seen.rev !== data.rev || seen.updatedAt !== data.updatedAt
+        || seen.myRole !== data.myRole || seen.toolId !== data.toolId) {
+        piecePreview(view, target, data, !!thread, current, () => open(data));
+        return;
+      }
+      return openTeamSession(target, { data, replace: true, stillWanted: current, beforeNavigate: () => view.replaceChildren() });
+    }).then(got => {
+      if (!got || got.ok || got.status === -2 || !current()) return;
       if (got.status === 403) {
         // The instance works out the session's project; an approval opens the
         // session from here.
@@ -167,7 +200,7 @@ export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Pr
         signInAgainCard(view, heading);
         return;
       }
-      card(view, heading, teamOpenMessage(got.status), { label: tRaw('Go to Projects'), href: '#/p' });
+      card(view, heading, teamOpenMessage(got.status), got.status === 0 ? { label: tRaw('Try again'), id: 'teamRetry', run: () => open() } : { label: tRaw('Go to Projects'), href: '#/p' });
     });
   };
   open();

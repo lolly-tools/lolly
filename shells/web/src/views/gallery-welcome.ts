@@ -2,6 +2,7 @@
 /** First-use guidance can resolve before gallery cards and previews load. */
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { activeDesignSystemRecord } from '../lib/design-system/active.ts';
+import { taskVisit } from '../lib/arrival-intent.ts';
 import { decideWelcome, isWelcomeDismissed } from '../lib/welcome-gate.ts';
 import { viewingAs } from '../org/view-as.ts';
 import { isWorkspaceTemplateRef, listWorkspaceTemplates, workspaceCompany, workspaceCompanySettled, workspaceGoverned, workspaceTemplateOf } from '../lib/workspace-templates.ts';
@@ -143,6 +144,7 @@ function rememberedAudience(): WelcomeAudience | null {
  * audience. Neither waits for anything, so neither can move the gallery later.
  */
 export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost & PickerHost, opts: { classic?: boolean } = {}): void {
+  if (taskVisit()) return;
   if (orgWelcomeCardOpen()) { adoptOrgWelcomeCard(root); return; }
   const orgNotice = orgWelcomeNotice();
   if (orgNotice.mode === 'none') return;
@@ -175,7 +177,7 @@ export function galleryWelcomeStep(
 ): Promise<WelcomeStep | null> {
   return decideWelcome(async (): Promise<WelcomeStep | null> => {
     // Viewing as a partner: no welcome, even with ?welcome, and nothing is recorded.
-    if (viewingAs()) return { unbranded: false };
+    if (taskVisit() || viewingAs()) return { unbranded: false };
     const orgNotice = orgWelcomeNotice();
     if (orgNotice.mode === 'none') {
       rememberAudience(null);

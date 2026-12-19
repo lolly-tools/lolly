@@ -18,6 +18,7 @@
  */
 import '../styles/parts/team-projects.css';
 import { instancePath } from '../lib/instance.ts';
+import { arrivalReturn } from '../lib/arrival-intent.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { announce } from '../a11y.ts';
 import { tRaw } from '../i18n.ts';
@@ -30,6 +31,7 @@ export function teamLinkSessionId(raw: string | null | undefined): string {
   let id = String(raw ?? '');
   try { id = decodeURIComponent(id); } catch { return ''; }
   id = id.trim();
+  if (id === '.' || id === '..') return '';
   return /^[A-Za-z0-9._~-]{1,200}$/.test(id) ? id : '';
 }
 
@@ -64,14 +66,14 @@ export const LOGIN_PATH = '/api/auth/login';
  *  safe link (a hostile path never reaches an href). Pure. */
 export function loginHref(loginPath: string, returnTo: string): string | null {
   const base = instancePath(loginPath);
-  const href = `${base}${base.includes('?') ? '&' : '?'}returnTo=${encodeURIComponent(returnTo)}`;
+  const href = `${base}${base.includes('?') ? '&' : '?'}returnTo=${encodeURIComponent(arrivalReturn(returnTo))}`;
   return safeHref(href) ? href : null;
 }
 
 /** Sign in again as another account: the instance's login with the account picker,
  *  coming back to `returnTo`. Pure. */
 export function switchAccountHref(returnTo: string): string {
-  return `${instancePath(LOGIN_PATH)}?prompt=select_account&returnTo=${encodeURIComponent(returnTo)}`;
+  return `${instancePath(LOGIN_PATH)}?prompt=select_account&returnTo=${encodeURIComponent(arrivalReturn(returnTo))}`;
 }
 
 /** The address on screen, for a sign-in to come back to. */
@@ -87,7 +89,7 @@ export function card(view: HTMLElement, heading: string, message: string, action
   wrap.className = 'team-link';
   wrap.style.cssText = 'min-height:60vh;display:flex;align-items:center;justify-content:center;padding:40px 16px';
   const box = document.createElement('div');
-  box.style.cssText = 'width:100%;max-width:26rem;text-align:center;background:hsl(var(--card));color:hsl(var(--card-foreground));border:1px solid hsl(var(--border));border-radius:var(--radius);padding:1.75rem 1.5rem';
+  box.style.cssText = 'width:100%;max-width:26rem;overflow-wrap:anywhere;text-align:center;background:hsl(var(--card));color:hsl(var(--card-foreground));border:1px solid hsl(var(--border));border-radius:var(--radius);padding:1.75rem 1.5rem';
   const h = document.createElement('h1');
   h.style.cssText = 'margin:0 0 .5rem;font-size:1.25rem;font-weight:750';
   h.textContent = heading;
@@ -157,7 +159,7 @@ const inboxWatch: InboxWatch = (fn) => {
 
 /** Use a different account: sign out of the instance, then sign in again with the
  *  account picker, coming back to this link. */
-function differentAccount(): HTMLElement {
+export function differentAccount(): HTMLElement {
   const wrap = document.createElement('div');
   wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:.4rem;margin-top:1.25rem';
   const b = document.createElement('button');
@@ -218,4 +220,45 @@ export function noAccessCard(view: HTMLElement, o: {
   }
   extra.append(differentAccount());
   card(view, o.heading, o.message, undefined, extra);
+}
+
+/** A suspended tab can return under another account. Drop the old pixels before
+ * asking Work for a fresh decision. Ignore routine config refreshes. */
+export function watchArrival(view: HTMLElement, invalidate: () => void, resume: () => void) {
+  let hidden = false;
+  const hide = () => {
+    if (hidden) return;
+    hidden = true;
+    invalidate();
+    view.replaceChildren();
+  };
+  const show = () => {
+    if (!hidden || document.hidden) return;
+    hidden = false;
+    resume();
+  };
+  const change = () => document.hidden ? hide() : show();
+  const switchUser = (event: StorageEvent) => {
+    if (event.key?.startsWith('lolly:org-config:')) {
+      try {
+        const sub = (raw: string | null) => {
+          const session = JSON.parse(raw || 'null')?.config?.session;
+          return session?.user?.sub ?? session?.sub;
+        };
+        if (event.newValue && sub(event.newValue) === sub(event.oldValue)) return;
+      } catch { /* Recheck an unreadable identity. */ }
+    } else if (event.key && !event.key.startsWith('lolly:signed-out:')) return;
+    hide();
+    window.location.reload();
+  };
+  document.addEventListener('visibilitychange', change);
+  window.addEventListener('pagehide', hide);
+  window.addEventListener('pageshow', show);
+  window.addEventListener('storage', switchUser);
+  return () => {
+    document.removeEventListener('visibilitychange', change);
+    window.removeEventListener('pagehide', hide);
+    window.removeEventListener('pageshow', show);
+    window.removeEventListener('storage', switchUser);
+  };
 }

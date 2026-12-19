@@ -54,6 +54,8 @@ export function deepLinkToHash(link: string): string | null {
   const rest = canonical.replace(SCHEME_RE, '').replace(HOST_RE, '');
   if (!rest || rest.length > MAX_LINK || /[\s<>"'\\]/.test(rest)) return null;
 
+  // Workspace routes are shell destinations, never embeddable tools.
+  if (/^(?:team|task)(?:\/|\?|$)/.test(rest)) return '#/' + rest.split('#')[0];
   const question = canonical.indexOf('?');
   const tool = parseToolUrl(question < 0 ? canonical : canonical.slice(0, question));
   if (tool) {

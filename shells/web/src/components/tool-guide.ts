@@ -29,6 +29,7 @@ import { escape } from '../utils.ts';
 import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
 import { jellyActive } from '../lib/jelly.ts';
+import { taskVisit } from '../lib/arrival-intent.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { viewingAs } from '../org/view-as.ts';
 import { toolGuideHref, toolGuideLabel, type ToolGuideRow } from '../lib/tool-guides.ts';
@@ -179,7 +180,7 @@ export function autoOpenToolGuide(manifest: GuideManifest): { close(): void } | 
   // every tool shot at once, since a capture context is always a fresh device.
   // Asking the pin beats seeding one id per tool - a new tool cannot drift out of
   // it. See lib/capture-neutral.ts.
-  if (captureNeutralPinned()) return null;
+  if (taskVisit() || captureNeutralPinned()) return null;
   // Not while viewing as a partner: opening it would mark the guide seen for this browser.
   if (viewingAs()) return null;
   if (guideSeen(id)) return null;

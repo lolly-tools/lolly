@@ -36,6 +36,7 @@ import {
   ensureInstallId, setInstallTag, setInstanceSession,
 } from '../lib/instance.ts';
 import { wireDeviceCodeSignIn } from './device-sign-in.ts';
+import { arrivalReturn } from '../lib/arrival-intent.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { noteCatalogRefused } from '../lib/catalog-access.ts';
 import { setFieldPolicies } from '../lib/field-policy.ts';
@@ -975,7 +976,7 @@ function loginUrl(loginPath: string): string {
   const sep = base.includes('?') ? '&' : '?';
   let picker = false;
   try { picker = localStorage.getItem(signedOutKey()) === '1'; } catch { /* storage unavailable - the plain link */ }
-  return `${base}${sep}returnTo=${encodeURIComponent(returnTo)}${picker ? '&prompt=select_account' : ''}`;
+  return `${base}${sep}returnTo=${encodeURIComponent(arrivalReturn(returnTo))}${picker ? '&prompt=select_account' : ''}`;
 }
 
 /**

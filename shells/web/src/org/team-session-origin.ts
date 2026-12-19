@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { mirrorScope, TEAM_ORIGIN_STORAGE_KEY } from '../lib/team-return.ts';
 import { consumeToolReload, toolAddressKey } from '../lib/tool-reload.ts';
 import type { TeamRole } from '../lib/session-source.ts';
 /**
@@ -179,7 +180,7 @@ let generation = 0;
 let loadTypeOverride: string | null = null;
 
 /** The one storage key (rule 4). sessionStorage: one tab, gone with the tab. */
-export const TEAM_ORIGIN_STORAGE_KEY = 'lolly:team-origin';
+export { TEAM_ORIGIN_STORAGE_KEY };
 
 /** The address bar's hash, or '' outside a browser. */
 function currentHash(): string {
@@ -255,7 +256,7 @@ function writeMirror(origin: TeamSessionOrigin | null): void {
   try {
     const s = storage();
     if (!s) return;
-    if (origin) s.setItem(TEAM_ORIGIN_STORAGE_KEY, JSON.stringify({ ...origin, hash: currentHash() }));
+    if (origin) s.setItem(TEAM_ORIGIN_STORAGE_KEY, JSON.stringify({ ...origin, ...mirrorScope(), hash: currentHash() }));
     else s.removeItem(TEAM_ORIGIN_STORAGE_KEY);
   } catch { /* storage blocked or full: the origin still lives for this page */ }
 }
@@ -265,7 +266,9 @@ function readMirror(): Armed | null {
   try {
     const raw = storage()?.getItem(TEAM_ORIGIN_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<TeamSessionOriginInput> & { hash?: unknown };
+    const parsed = JSON.parse(raw) as Partial<TeamSessionOriginInput> & { hash?: unknown; account?: unknown; instance?: unknown };
+    const scope = mirrorScope();
+    if (parsed.account !== scope.account || parsed.instance !== scope.instance) return null;
     const origin = normalise(parsed);
     return origin && typeof parsed.hash === 'string' ? { origin, hash: parsed.hash } : null;
   } catch {
