@@ -243,7 +243,7 @@ function terminate(e: JobEntry, status: 'done' | 'failed' | 'cancelled', phase?:
   // A queued job that never ran still needs its awaiter released.
   settleStarted(e);
   if (status !== 'cancelled' || !e.retainSlotOnCancel) e.ownsSlot = false;
-  if (!e.ownsSlot) scheduleprune(e);
+  if (!e.ownsSlot && phase !== 'interrupted') scheduleprune(e);
   // A retained cancellation still owns its slot even with a terminal status.
   pump();
   emit();
@@ -417,12 +417,18 @@ function record(e: JobEntry): Job {
   return e.job.capture ? snapshot(e) : e.job;
 }
 
-export function recordInterruption(title: string): void {
+export function recordInterruption(title: string, message: string): void {
   const handle = startJob({ title, heavy: false });
   const e = entries.find(x => x.job.id === handle.id);
   if (!e) return;
-  e.job.error = title;
+  e.job.error = message;
   terminate(e, 'failed', 'interrupted');
+}
+
+// Boot can take longer than the retention window. Start the clock on first display.
+export function interruptionShown(id: string): void {
+  const e = entries.find(x => x.job.id === id);
+  if (e?.job.phase === 'interrupted' && !e.pruneTimer) scheduleprune(e);
 }
 
 export function renderBusy(): boolean {
@@ -470,8 +476,22 @@ export function trackDelivery(handle: JobHandle, delivery: DeliveryResult): void
     if (e.job.status === 'done') scheduleprune(e);
     emit();
   };
-  e.unsubscribe = delivery.subscribe(update);
-  update();
+  const dispose = () => {
+    e.unsubscribe?.();
+    e.unsubscribe = undefined;
+    e.delivery = undefined;
+    if (e.cancelled || e.job.status === 'failed') return;
+    if (e.job.phase === 'saving') {
+      e.job.phase = 'cancelled';
+      if (e.job.status === 'done') scheduleprune(e);
+    } else if (e.job.phase === 'ready_to_save' || e.job.phase === 'waiting_for_you') {
+      e.job.phase = 'done';
+    }
+    emit();
+  };
+  e.unsubscribe = delivery.subscribe(update, dispose);
+  if (delivery.disposed) dispose();
+  else update();
 }
 
 export function saveJob(id: string): void {

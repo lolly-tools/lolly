@@ -1379,8 +1379,9 @@ function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGa
 
 async function boot(): Promise<void> {
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  let renderInterrupted = false;
   guardRenderTab(window, navigation?.type === 'reload' || ('wasDiscarded' in document && document.wasDiscarded === true),
-    () => recordInterruption(tRaw('Work in this tab stopped. Start a new run.')));
+    () => { renderInterrupted = true; });
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
@@ -1766,6 +1767,9 @@ async function boot(): Promise<void> {
     // in English. Attached HERE, not at the continuation below, so the rejection is
     // never momentarily unhandled.
     .catch((err: unknown) => { console.error('Language init failed - staying in English:', err); });
+  if (renderInterrupted) void i18nReady.then(() => {
+    recordInterruption(tRaw('Interrupted render'), tRaw('Work in this tab stopped. Start a new run.'));
+  });
   // An unsupported-environment card painted before the interface language arrived is
   // in English; paint it again in the person's language once that has loaded.
   void i18nReady.then(() => { if (webGpuStop && loadedLang() !== 'en') showWebGpuCard(); });

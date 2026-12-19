@@ -41,7 +41,7 @@ import '../styles/parts/job-toast.css';
 import { closeButtonHtml } from './close-button.ts';
 import { fmtBytes } from './format.ts';
 import { icon } from './icons.ts';
-import { subscribe, jobsSnapshot, cancelJob, promoteJob, retryJob, saveJob, type Job, type JobStatus } from './jobs.ts';
+import { subscribe, interruptionShown, jobsSnapshot, cancelJob, promoteJob, retryJob, saveJob, type Job, type JobStatus } from './jobs.ts';
 import { getFloatCluster } from './float-cluster.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isFlagOnSync, perfHudOn, WOBBLY_FLAG } from '../feature-flags.ts';
@@ -233,8 +233,11 @@ function render(all: readonly Job[]): void {
   lastSig = sig;
 
   const active = jobs.filter(isActive);
-  if (expanded) root.innerHTML = renderPanel(jobs);
-  else root.innerHTML = renderPill(active[0] ?? jobs[jobs.length - 1]!, jobs, active);
+  const head = active[0] ?? jobs[jobs.length - 1]!;
+  root.innerHTML = expanded ? renderPanel(jobs) : renderPill(head, jobs, active);
+  for (const job of expanded ? jobs : [head]) {
+    if (job.phase === 'interrupted') interruptionShown(job.id);
+  }
   patchProgress(jobs);
   // A dragged toast sits at explicit top/left; pill↔panel swaps change its size,
   // so re-clamp to keep the new box fully on-screen.

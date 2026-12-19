@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import {
-  __resetJobsForTest, cancelJob, captureData, jobsSnapshot, promoteJob, recordInterruption,
+  __resetJobsForTest, MAX_QUEUED_HEAVY_JOBS, RETENTION, cancelJob, captureData, jobsSnapshot, promoteJob, recordInterruption,
   resourceJobs, runJob, saveJob, schedulingActions, startJob, trackDelivery,
 } from './jobs.ts';
 import { guardRenderTab } from './render-tab.ts';
@@ -137,7 +138,7 @@ test('denied picker keeps bytes available, only one confirmed write changes the 
 });
 
 test('route changes and backgrounding keep work, reload reports an interruption once without a recipe', () => {
-  const report = () => recordInterruption('Stopped');
+  const report = () => recordInterruption('Interrupted render', 'Stopped');
   const stop = guardRenderTab(window, false, report);
   const leave = () => window.dispatchEvent(new dom.window.Event('beforeunload', { cancelable: true }));
   assert.equal(leave(), true);
@@ -217,4 +218,65 @@ test('rechecking permission prevents a retained file from leaving after access c
   assert.equal(calls, 1);
   assert.equal(result.state, 'failed');
   assert.ok(result.file);
+});
+
+test('disposing a pending save disarms the tab immediately and restarts pruning', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const stop = guardRenderTab(window, false, () => assert.fail());
+  t.after(stop);
+  const leave = () => window.dispatchEvent(new dom.window.Event('beforeunload', { cancelable: true }));
+  let finish!: () => void;
+  const delivery = new DeliveryResult({ blob: new Blob(), filename: 'a', label: 'a' },
+    async () => 'requested', () => new Promise(resolve => { finish = () => resolve('saved'); }));
+  const job = startJob({ title: 'download', capture });
+  trackDelivery(job, delivery);
+  job.finish();
+  const saving = delivery.save();
+  t.mock.timers.tick(RETENTION.ms + 1);
+  assert.equal(read(job.id).phase, 'saving');
+  assert.equal(leave(), false);
+  assert.equal(window.sessionStorage.getItem('lolly:render-in-progress'), '1');
+  delivery.dispose();
+  assert.equal(leave(), true);
+  assert.equal(window.sessionStorage.getItem('lolly:render-in-progress'), null);
+  assert.equal(read(job.id).phase, 'cancelled');
+  finish();
+  assert.equal(await saving, null);
+  assert.equal(read(job.id).phase, 'cancelled');
+  t.mock.timers.tick(RETENTION.ms);
+  assert.equal(jobsSnapshot().length, 0);
+});
+
+test('boot translates the interruption only after language initialization settles', () => {
+  const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+  assert.match(main, /const i18nReady = initI18n\([\s\S]*?i18nReady\.then\(\(\) => \{\s*recordInterruption\(tRaw\('Interrupted render'\), tRaw\('Work in this tab stopped\. Start a new run\.'\)\)/);
+});
+
+test('an interruption survives slow toast mounting and shows distinct title and instructions', async t => {
+  const { mountJobToast } = await import('./job-toast.ts');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const title = 'Interrupted render';
+  const note = 'Work in this tab stopped. Start a new run.';
+  recordInterruption(title, note);
+  t.mock.timers.tick(10000);
+  mountJobToast();
+  const toast = document.querySelector<HTMLElement>('.job-toast')!;
+  assert.equal(toast.hidden, false);
+  assert.equal(toast.querySelector('.job-pill-title')?.textContent, title);
+  toast.querySelector<HTMLButtonElement>('[data-act="expand"]')!.click();
+  assert.equal(toast.querySelector('.job-row-title')?.textContent, title);
+  assert.equal(toast.querySelector('.job-row-note')?.textContent, note);
+  t.mock.timers.tick(RETENTION.ms);
+  assert.equal(toast.hidden, true);
+});
+
+test('a cancelled coordinator rejects before child registration even with a full queue', async () => {
+  const parent = startJob({ title: 'rows', heavy: false, capture });
+  cancelJob(parent.id);
+  const attempt = () => runBatchChild(parent, capture, async () => assert.fail());
+  await assert.rejects(attempt(), { name: 'AbortError' });
+  assert.equal(jobsSnapshot().length, 1);
+  for (let i = 0; i <= MAX_QUEUED_HEAVY_JOBS; i++) startJob({ title: 'busy' });
+  await assert.rejects(attempt(), { name: 'AbortError' });
+  parent.settle();
 });

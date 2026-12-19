@@ -45,6 +45,7 @@ const children = new WeakMap<JobHandle, JobHandle>();
 export async function runBatchChild<T>(
   parent: JobHandle, capture: RenderCapture, work: () => Promise<T>, schedule?: Schedule,
 ): Promise<T> {
+  if (parent.cancelled) throw new DOMException('Cancelled', 'AbortError');
   const owner = resourceJobs().find(j => j.id === parent.id);
   if (!owner || owner.heavy || children.has(parent)) throw new Error('A free batch coordinator is required');
   const child = startJob({ title: owner.title, parentId: parent.id, quiet: true, capture, schedule });
