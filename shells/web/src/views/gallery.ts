@@ -36,7 +36,8 @@ import { canStartCollab, startCollab } from '../lib/collab-availability.ts';
 import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalog/sync.ts';
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
-import { renderFirstMinuteMarkup, syncFirstMinuteVisibility } from './gallery-first-minute.ts';
+import { renderFirstMinuteMarkup, renderResumeMarkup, resolveResumePiece, syncFirstMinuteVisibility, syncResumeVisibility } from './gallery-first-minute.ts';
+import { onAccountScopeChange } from '../lib/account-scope.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
@@ -953,6 +954,27 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const launcherSurface = opts.only === 'utility' ? 'utilities' : 'tools';
   const hasInitialLauncher = hasSavedLauncherOrder(profile, launcherSurface);
   const sortOptions = gallerySortKeys(opts.only === 'utility');
+  const deepLinkEarly = new URLSearchParams(opts.params || '');
+  const hasDirectLinkTask = Boolean(toolById.get(deepLinkEarly.get('tool') ?? deepLinkEarly.get('history') ?? ''));
+  const visibleTools = index.tools.filter(t => !hidden.has(t.category));
+  const resumePiece = resolveResumePiece({
+    only: opts.only,
+    hasDirectTask: hasDirectLinkTask,
+    savedEntries: sortedSaved,
+    tools: visibleTools,
+    hiddenTools,
+    capabilities: host.capabilities,
+  });
+  const resumeMarkup = resumePiece
+    ? renderResumeMarkup({
+        only: opts.only,
+        hasDirectTask: hasDirectLinkTask,
+        savedEntries: sortedSaved,
+        tools: visibleTools,
+        hiddenTools,
+        capabilities: host.capabilities,
+      })
+    : '';
   // Render shell. The pill bar + masonry are filled by render(); the footer
   // (Pro link, search, info link) is left exactly as before.
   viewEl.classList.add('has-masonry');
@@ -979,7 +1001,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
-        ${renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: index.tools.filter(t => !hidden.has(t.category)), hiddenTools, capabilities: host.capabilities, gtpl })}
+        ${resumeMarkup || renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: visibleTools, hiddenTools, capabilities: host.capabilities, gtpl })}
         ${homeShelvesHtml(opts.only)}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>
         <div class="tool-masonry${opts.only === 'utility' ? ' tool-masonry--utility' : ''}"${cardSizeAttr(cardSize)}${layoutAttr(browseLayout)}${densityAttr(browseDensity)}></div>
@@ -1058,6 +1080,21 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const gallery = masonry?.closest<HTMLElement>('.gallery');
 
   const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);
+  // Resume card controls: Resume opens the authorised saved piece; Browse moves focus straight to the grid.
+  const resumeLink = viewEl.querySelector<HTMLElement>('[data-resume-piece]');
+  resumeLink?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openResume(resumeLink, savedEntries);
+  });
+  viewEl.querySelector<HTMLElement>('[data-browse-gallery]')?.addEventListener('click', () => {
+    const target = masonry?.querySelector<HTMLElement>('.gtile a, .gtile [tabindex], .gtile') ?? masonry;
+    target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    target?.focus?.({ preventScroll: true });
+  });
+  // Drop any Resume card immediately if the signed-in account or org scope changes.
+  cleanups.push(onAccountScopeChange(() => {
+    viewEl.querySelector('[data-resume-card]')?.remove();
+  }));
   // False once this gallery is no longer the mounted view - a background job that
   // outlives it (pinSelection) checks this before touching the bar.
   let mounted = true;
@@ -1711,6 +1748,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       }
     }
     syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort);
+    syncResumeVisibility(viewEl, Boolean(query.trim()) || activeCat !== 'all');
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).
     const nHidden = hiddenInScope();
@@ -2189,9 +2227,16 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // components/welcome-dialog.ts) - no cleanup entry here, so the same-route
   // post-sync re-mount keeps it open without a flash. The decision and the open
   // dialog both hold lib/welcome-gate.ts, so boot-time maintenance waits for them.
-  const galleryRoot = viewEl.querySelector<HTMLElement>('.gallery'), welcomeHost = host as unknown as GalleryHost & PickerHost, classicWelcome = deepLink.get('welcome') === 'classic'; placeGalleryWelcome(galleryRoot, welcomeHost, { classic: classicWelcome });
+  const galleryRoot = viewEl.querySelector<HTMLElement>('.gallery'), welcomeHost = host as unknown as GalleryHost & PickerHost, classicWelcome = deepLink.get('welcome') === 'classic';
+  const welcomeContext = {
+    classic: classicWelcome,
+    only: opts.only,
+    hasDirectTask: Boolean(deepLinkTool),
+    hasAuthorisedWork: Boolean(resumePiece),
+  };
+  placeGalleryWelcome(galleryRoot, welcomeHost, welcomeContext);
   void (async () => {
-    const step = await galleryWelcomeStep(welcomeHost, () => !!galleryRoot?.isConnected, deepLink.has('welcome'), { classic: classicWelcome, root: () => galleryRoot });
+    const step = await galleryWelcomeStep(welcomeHost, () => !!galleryRoot?.isConnected, deepLink.has('welcome'), { ...welcomeContext, root: () => galleryRoot });
     if (!step || !galleryRoot?.isConnected) return;
     // Branded (or locked): no welcome to wait for, so the banner slot is free.
     // The branded intro strip that used to come first ("Your brand is loaded")

@@ -11,6 +11,7 @@ import * as welcome from '../components/welcome-dialog.ts';
 import { adoptWelcomeHero, closeWelcomeHero, showWelcomeHero, welcomeHeroClosed, welcomeHeroHolding, welcomeHeroOpen, type WelcomeAudience } from '../components/welcome-hero.ts';
 import { adoptOrgWelcomeCard, closeOrgWelcomeCard, orgWelcomeCardOpen, showOrgWelcomeCard } from '../components/org-welcome-card.ts';
 import { isOrgWelcomeDismissed, orgWelcomeNotice } from '../lib/org-first-experience.ts';
+import { currentAccountScope } from '../lib/account-scope.ts';
 import type { GalleryHost } from './gallery.ts';
 import type { PickerHost } from './picker.ts';
 import type { OneColourHost } from '../lib/design-system/one-colour.ts';
@@ -68,6 +69,7 @@ export async function galleryWelcomeAudience(host: GalleryHost, isCurrent: () =>
 
 async function welcomeDue(host: GalleryHost, isCurrent: () => boolean): Promise<WelcomeAudience | false> {
   try {
+    if (currentAccountScope().kind === 'guest') return false;
     if (orgWelcomeNotice().mode === 'none') return false;
     if (await host.tokens?.isLocked?.()) return false;
     // Someone the workspace puts in a company opens on its shelf, which their company
@@ -142,20 +144,33 @@ function rememberedAudience(): WelcomeAudience | null {
  * that, a visit after one that showed the greeting opens it from the remembered
  * audience. Neither waits for anything, so neither can move the gallery later.
  */
-export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost & PickerHost, opts: { classic?: boolean } = {}): void {
-  if (orgWelcomeCardOpen()) { adoptOrgWelcomeCard(root); return; }
-  const orgNotice = orgWelcomeNotice();
-  if (orgNotice.mode === 'none') return;
-  if (orgNotice.mode === 'custom') {
-    if (!root || viewingAs() || isOrgWelcomeDismissed()) return;
-    void showOrgWelcomeCard(root, orgNotice);
-    return;
-  }
-  if (welcomeHeroOpen()) { adoptWelcomeHero(root); return; }
-  if (!root || opts.classic || viewingAs() || isWelcomeDismissed()) return;
-  const audience = rememberedAudience();
-  if (!audience) return;
-  void showWelcomeHero(root, { audience, profileApi: host.profile, uploadHost: host, brandHost: brandHostOf(host) });
+export interface GalleryWelcomePlaceOpts {
+  classic?: boolean;
+  /** Non-empty when on a filtered/utility view such as #/u (direct utility link). */
+  only?: string;
+  /** True when a higher-precedence direct task (e.g., ?tool= or ?history=) is open. */
+  hasDirectTask?: boolean;
+  /** True when the returning visitor already has authorised saved work for this scope. */
+  hasAuthorisedWork?: boolean;
+}
+
+export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost & PickerHost, opts: GalleryWelcomePlaceOpts = {}): void {
+  try {
+    if (currentAccountScope().kind === 'guest' || opts.only || opts.hasDirectTask || opts.hasAuthorisedWork) return;
+    if (orgWelcomeCardOpen()) { adoptOrgWelcomeCard(root); return; }
+    const orgNotice = orgWelcomeNotice();
+    if (orgNotice.mode === 'none') return;
+    if (orgNotice.mode === 'custom') {
+      if (!root || viewingAs() || isOrgWelcomeDismissed()) return;
+      void showOrgWelcomeCard(root, orgNotice);
+      return;
+    }
+    if (welcomeHeroOpen()) { adoptWelcomeHero(root); return; }
+    if (!root || opts.classic || viewingAs() || isWelcomeDismissed()) return;
+    const audience = rememberedAudience();
+    if (!audience) return;
+    void showWelcomeHero(root, { audience, profileApi: host.profile, uploadHost: host, brandHost: brandHostOf(host) });
+  } catch { /* keep the rest of the gallery usable if greeting creation fails */ }
 }
 
 type WelcomeModule = typeof welcome;
@@ -171,11 +186,18 @@ type WelcomeStep =
  */
 export function galleryWelcomeStep(
   host: GalleryHost & PickerHost, isCurrent: () => boolean, force = false,
-  opts: { classic?: boolean; root?: () => HTMLElement | null } = {},
+  opts: GalleryWelcomePlaceOpts & { root?: () => HTMLElement | null } = {},
 ): Promise<WelcomeStep | null> {
   return decideWelcome(async (): Promise<WelcomeStep | null> => {
-    // Viewing as a partner: no welcome, even with ?welcome, and nothing is recorded.
-    if (viewingAs()) return { unbranded: false };
+    // Viewing as a partner or arriving as an invited guest: no welcome, and nothing recorded.
+    if (viewingAs() || currentAccountScope().kind === 'guest') return { unbranded: false };
+    // Higher-precedence task (direct utility link, deep-linked tool dialog, or returning
+    // visitor with authorised saved work): keep the welcome out of the way unless forced.
+    if (!force && (opts.only || opts.hasDirectTask || opts.hasAuthorisedWork)) {
+      closeOrgWelcomeCard();
+      closeWelcomeHero();
+      return { unbranded: false };
+    }
     const orgNotice = orgWelcomeNotice();
     if (orgNotice.mode === 'none') {
       rememberAudience(null);

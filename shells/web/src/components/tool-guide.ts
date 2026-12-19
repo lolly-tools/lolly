@@ -34,6 +34,7 @@ import { viewingAs } from '../org/view-as.ts';
 import { toolGuideHref, toolGuideLabel, type ToolGuideRow } from '../lib/tool-guides.ts';
 import { openDocsWindow } from './docs-window.ts';
 import { mountModal } from './modal.ts';
+import { listDismissedCues, resetDismissedCues } from '../lib/contextual-cues.ts';
 
 /** Tools whose guide has been auto-opened on this device, joined by `,`. */
 const SEEN_KEY = 'lolly-guide-seen';
@@ -100,6 +101,9 @@ export function showToolGuide(manifest: GuideManifest, docs: readonly ToolGuideR
 
   // With steps, the reader closes on "Got it"; a list of links alone closes on "Close".
   const done = guide ? t('Got it') : t('Close');
+  const showControlsBtn = listDismissedCues().length > 0
+    ? `<button type="button" class="btn btn--ghost tool-guide-show-controls" data-show-controls>${escape(t('Show controls'))}</button>`
+    : '';
   const content = `
     <div class="tool-guide-body">
       <h2 class="tool-guide-title">${escape(title)}</h2>
@@ -108,6 +112,7 @@ export function showToolGuide(manifest: GuideManifest, docs: readonly ToolGuideR
            ${tabbed ? `aria-labelledby="tool-guide-tab-0"` : ''}>${trackHtml(tracks[0]!)}</div>` : ''}
       ${guideRowsHtml(docs, !!guide)}
       <div class="tool-guide-actions">
+        ${showControlsBtn}
         ${jellyActive()
           ? `<jelly-button variant="platinum" class="tool-guide-done" label="${escape(done)}">${escape(done)}</jelly-button>`
           : `<button type="button" class="btn btn--primary tool-guide-done">${escape(done)}</button>`}
@@ -162,6 +167,10 @@ export function showToolGuide(manifest: GuideManifest, docs: readonly ToolGuideR
     });
   });
 
+  dialog.querySelector('[data-show-controls]')?.addEventListener('click', () => {
+    resetDismissedCues();
+    modal.close();
+  });
   dialog.querySelector('.tool-guide-done')?.addEventListener('click', () => modal.close());
   return { close: () => modal.close() };
 }

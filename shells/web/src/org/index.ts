@@ -421,6 +421,27 @@ import { homeHref, setHomeDestination } from '../lib/home-destination.ts';
 import { applyTheme, urlThemeOverride } from '../theme.ts';
 import { DEFAULT_VIEW_KEY } from '../lib/default-view.ts';
 import { setOrgFirstExperience, USER_THEME_SET_KEY, type OrgFirstExperience } from '../lib/org-first-experience.ts';
+import { setAccountScope } from '../lib/account-scope.ts';
+
+function syncAccountScope(): void {
+  const inst = getInstanceBase() || 'same-origin';
+  if (session?.kind === 'member') {
+    const orgId = orgConfigState?.instance?.name?.trim() || authState?.instanceName?.trim() || undefined;
+    setAccountScope({ kind: 'member', instance: inst, ...(orgId ? { orgId } : {}), subject: session.user.sub });
+    return;
+  }
+  if (session?.kind === 'guest') {
+    const g = session.guest;
+    const guestId = typeof g.id === 'string' && g.id.trim()
+      ? g.id.trim()
+      : typeof g.token === 'string' && g.token.trim()
+        ? g.token.trim()
+        : 'ephemeral';
+    setAccountScope({ kind: 'guest', instance: inst, guestId });
+    return;
+  }
+  setAccountScope(null);
+}
 
 /** Control-plane governance for one feature flag, or null when this control plane
  *  has no opinion on it. Consumed by feature-flags.ts to resolve the default and
@@ -626,6 +647,7 @@ async function forgetMemberHere(): Promise<void> {
   session = null;
   orgConfigState = null;
   setOrgFirstExperience(null);
+  syncAccountScope();
   setConnectedInstance(null);
   orgConfigEtag = null;
 }
@@ -1219,9 +1241,11 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
     if (getInstanceBase() !== askedOf) {
       session = null;
       authState = null;
+      syncAccountScope();
       finishAiProbe(false);
       return null;
     }
+    syncAccountScope();
     const isMember = session?.kind === 'member';
     setAgentInviteAvailability(isMember, auth.documentAgentPath);
     setAccountAgentAvailability(isMember, auth.accountAgentPath);
@@ -1280,6 +1304,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
         }
       }
       // Before boot's first navigate reads the address: first-use settings + home view.
+      syncAccountScope();
       applyFirstExperience(orgConfigState);
       applyHomeView(orgConfigState);
       applyProfilePolicy(orgConfigState);
@@ -1604,6 +1629,7 @@ export function _resetOrgForTests(): void {
   authState = null;
   setHomeDestination();
   setOrgFirstExperience(null);
+  setAccountScope(null);
   setAgentInviteAvailability(false, null);
   setAccountAgentAvailability(false, null);
   setConnectedInstance(null);

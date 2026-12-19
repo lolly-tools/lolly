@@ -64,6 +64,7 @@ import { holdWelcomeGate, markWelcomeDismissed } from '../lib/welcome-gate.ts';
 import { overlayAbsorbsPopstate } from '../lib/overlay-back.ts';
 import type { OneColourHost, OneColourResult } from '../lib/design-system/one-colour.ts';
 import { previewSpecimenColour, welcomeSpecimenMarkup } from './welcome-specimen.ts';
+import { setPendingStarterColour } from '../lib/starter-poster-fixture.ts';
 
 /** Who the greeting is for: a shipped design system to try, or a blank install to brand. */
 export type WelcomeAudience = 'demo' | 'blank';
@@ -151,6 +152,14 @@ function languageRow(open: boolean): string {
  * button comes last, so the first Tab stop after the navigation is the action; the
  * stylesheet puts it in the card's corner.
  */
+function safeSpecimenMarkup(picked: string | null): string {
+  try {
+    return welcomeSpecimenMarkup(picked);
+  } catch {
+    return '';
+  }
+}
+
 function wellMarkup(well: WellState): string {
   const off = well.busy ? ' disabled' : '';
   const picked = well.picked?.toLowerCase() ?? '';
@@ -164,7 +173,7 @@ function wellMarkup(well: WellState): string {
   const custom = `<button type="button" class="welcome-hero-swatch welcome-hero-swatch--own" data-well-own aria-haspopup="dialog" aria-expanded="false" aria-pressed="${!!own}" aria-label="${escapeHtml(t('Pick a colour'))}" title="${escapeHtml(t('Pick a colour'))}"${own ? ` style="--wh-swatch:${escapeHtml(picked)}"` : ''}${off}>${own ? '' : icon('palette', { size: 16 })}</button>`;
   return `<div class="welcome-hero-well" role="group" aria-labelledby="welcome-hero-title"${well.busy ? ' aria-busy="true"' : ''}>
       <div class="welcome-hero-swatches">${swatches}${custom}</div>
-      ${welcomeSpecimenMarkup(well.picked)}
+      ${safeSpecimenMarkup(well.picked)}
     </div>`;
 }
 
@@ -172,25 +181,29 @@ function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: b
   const start = `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="make"><span class="btn-label">${t('Edit this design')}</span></button>`;
   // Lolly Demo offers the colours and mini poster specimen above its Edit this design button.
   const primary = audience === 'demo'
-    ? (well ? `${wellMarkup(well)}<span class="welcome-hero-row">${start}` : `${welcomeSpecimenMarkup(null)}${start}`)
+    ? (well ? `${wellMarkup(well)}<span class="welcome-hero-row">${start}` : `${safeSpecimenMarkup(null)}${start}`)
     : well ? wellMarkup(well)
     : `<button type="button" class="btn btn--primary btn--labelled welcome-hero-go" data-choice="brand"><span class="btn-label">${t('Open Design System Setup →')}</span></button>`;
-  // With a colour chosen here the quiet links are the two ways on from that choice.
+  // With a colour chosen here, keep Undo and Bring a file available beside the next step.
   const chosen = !!well?.picked;
   const other = chosen
     ? `<button type="button" class="welcome-hero-link" data-choice="brand">${t('Open Design System Setup →')}</button>`
     : audience === 'demo'
     ? (well ? '' : `<button type="button" class="welcome-hero-link" data-choice="brand">${t('Open Design System Setup →')}</button>`)
     : `<button type="button" class="welcome-hero-link" data-choice="explore">${t('Explore the tools')}</button>`;
-  const file = chosen
+  const undo = chosen
     ? `<button type="button" class="welcome-hero-link" data-well-undo${well?.busy ? ' disabled' : ''}>${t('Undo')}</button>`
-    : withImport ? `<button type="button" class="welcome-hero-link" data-choice="import">${t('Bring a file')}</button>` : '';
+    : '';
+  const bringFile = withImport
+    ? `<button type="button" class="welcome-hero-link" data-choice="import">${t('Bring a file')}</button>`
+    : '';
+  const links = chosen ? [other, undo, bringFile] : [bringFile, other];
   return `
     ${markSvg()}
     <h2 class="welcome-hero-title" id="welcome-hero-title">${t('Make it yours')}</h2>
     <div class="welcome-hero-act${well ? ' welcome-hero-act--well' : ''}">
       ${primary}
-      <p class="welcome-hero-more">${(chosen ? [other, file] : [file, other]).filter(Boolean).join('<span class="welcome-hero-dot" aria-hidden="true">·</span>')}</p>${audience === 'demo' && well ? '</span>' : ''}
+      <p class="welcome-hero-more">${links.filter(Boolean).join('<span class="welcome-hero-dot" aria-hidden="true">·</span>')}</p>${audience === 'demo' && well ? '</span>' : ''}
     </div>
     ${languageMayBeWrong() || langsOpen ? `<p class="welcome-hero-quiet">${languageRow(langsOpen)}</p>` : ''}
     <button type="button" class="welcome-hero-close" data-choice="dismiss" aria-label="${t('Close the welcome')}">${icon('close', { size: 18 })}</button>`;
@@ -298,6 +311,8 @@ export function showWelcomeHero(
     // The colour row, on a blank install with a host to install through.
     const well: WellState | null = opts.brandHost ? { picked: null, busy: false } : null;
     let applied: OneColourResult | null = null;
+    let previewOnly = false;
+    let suppressFocusPreview = false;
     const el = document.createElement('section');
     el.className = 'welcome-hero';
     el.setAttribute('aria-labelledby', 'welcome-hero-title');
@@ -320,10 +335,13 @@ export function showWelcomeHero(
       try { localStorage.setItem(DRAWN_KEY, '1'); } catch { /* storage off: it draws again next time */ }
       releaseGate();
     };
-    const paint = (focus?: string): void => {
+    const paint = (focus?: string, paintOpts?: { previewOnFocus?: boolean }): void => {
       previewSpecimenColour(card, well?.picked ?? null);
       card.innerHTML = heroMarkup(audience, !!opts.uploadHost, langsOpen, well);
-      if (focus) card.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+      if (focus) {
+        suppressFocusPreview = paintOpts?.previewOnFocus === false;
+        try { card.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true }); } finally { suppressFocusPreview = false; }
+      }
     };
     paint();
     root?.prepend(el);
@@ -400,21 +418,35 @@ export function showWelcomeHero(
           return;
         }
         applied ??= result;
+        previewOnly = false;
         well.picked = hex;
         holding = true;
-      } catch { /* the starter stands; the row is ready for another press */ }
+      } catch {
+        // Offline or read-only brand host: keep the live specimen colour previewable with Undo.
+        if (audience === 'demo' && hex) {
+          previewOnly = true;
+          well.picked = hex;
+          holding = true;
+        }
+      }
       well.busy = false;
       if (el.isConnected || current) paint(`[data-colour="${hex}"], [data-well-own]`);
     };
     const undoColour = async (): Promise<void> => {
-      if (!well || well.busy || !applied) return;
+      if (!well || well.busy || (!applied && !previewOnly)) return;
       well.busy = true;
       paint();
       // The card stays held after Undo: the person is still using the card, whatever the
       // welcome decision makes of the install on the mount that follows.
-      try { await applied.undo(); applied = null; well.picked = null; } catch { /* the chosen colour stands */ }
+      try {
+        if (applied) await applied.undo();
+        applied = null;
+        previewOnly = false;
+        well.picked = null;
+        setPendingStarterColour(null);
+      } catch { /* the chosen colour stands */ }
       well.busy = false;
-      if (el.isConnected || current) paint('.welcome-hero-swatch');
+      if (el.isConnected || current) paint('.welcome-hero-swatch', { previewOnFocus: false });
     };
     // The palette button opens Lolly's own picker under it; Apply there is a colour press.
     const openPicker = async (button: HTMLElement): Promise<void> => {
@@ -432,6 +464,7 @@ export function showWelcomeHero(
       previewSpecimenColour(card, well?.picked ?? null);
     });
     card.addEventListener('focusin', (e) => {
+      if (suppressFocusPreview) return;
       const swatch = (e.target instanceof Element ? e.target : null)?.closest<HTMLElement>('[data-colour]');
       if (swatch?.dataset.colour) previewSpecimenColour(card, swatch.dataset.colour);
     });
@@ -470,9 +503,12 @@ export function showWelcomeHero(
       const chosen = target?.closest<HTMLElement>('[data-choice]');
       if (!chosen) return;
       const choice = chosen.dataset.choice as HeroChoice;
+      const carryColour = choice === 'make' && previewOnly && well?.picked ? well.picked : null;
       close(choice);
-      if (choice === 'make') window.location.hash = '#/tool/design?template=brand-starter';
-      else if (choice === 'brand') window.location.hash = '#/start';
+      if (choice === 'make') {
+        if (carryColour) setPendingStarterColour(carryColour);
+        window.location.hash = '#/tool/design?template=brand-starter';
+      } else if (choice === 'brand') window.location.hash = '#/start';
       else if (choice === 'import' && opts.uploadHost) openDropFilePicker(opts.uploadHost);
     });
     // Focus stays where the page put it: the band is part of the page, not a modal, so

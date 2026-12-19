@@ -252,6 +252,10 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
     ta.deliveryUnmount = mountDownloadRecovery(surface, result, {
       ready: tRaw('{name} ready.', { name }),
       saved: tRaw('Saved {name}.', { name }),
+      makeAnother: {
+        label: t('Make another'),
+        onClick: () => navigateTo('#/'),
+      },
     });
   }
   await result.retry();

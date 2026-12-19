@@ -744,6 +744,57 @@ export function dropChooserChoices(s: Sniff, ctx: ChooserContext): DialogChoice[
 }
 
 /**
+ * Decide whether a dropped or picked file can open directly in the best
+ * supported editor without a chooser dialog (Plan 423).
+ *
+ * Returns the route id to open directly, or null when a real format/editor
+ * choice changes the result and the person should be asked once.
+ */
+export function resolveDirectDropChoice(
+  s: Sniff,
+  choices: readonly DialogChoice[],
+  ctx: ChooserContext,
+): string | null {
+  if (!choices.length) return null;
+  if (choices.length === 1) return choices[0]!.id;
+
+  // Formats where different destinations produce materially different results must ask.
+  if (s.pdf || s.pptx || s.docx || s.layers || s.archive || s.tool || s.c2pa) return null;
+  if (s.design && s.designSystem) return null;
+  if (s.data && ctx.has('chart')) return null;
+  if (!ctx.single && ctx.allDecks) return null;
+
+  const hasChoice = (id: string): boolean => choices.some((c) => c.id === id);
+  if (ctx.single && s.animation && hasChoice('animation')) return 'animation';
+  if (ctx.single && s.designTemplate && !s.designSystem && hasChoice('design-template')) return 'design-template';
+  if (ctx.single && s.design && !s.designSystem && hasChoice('design')) return 'design';
+  if (ctx.single && s.designSystem && !s.design && hasChoice('design-system')) return 'design-system';
+  if (ctx.single && s.data && !ctx.has('chart') && hasChoice('spreadsheet')) return 'spreadsheet';
+  if (((ctx.single && (s.media || s.textDoc)) || (!ctx.single && ctx.allIngestable)) && hasChoice('library')) {
+    return 'library';
+  }
+  return null;
+}
+
+export interface PreservedDropOrigin {
+  files: readonly File[];
+  choice: string;
+  at: number;
+}
+
+let lastPreservedDrop: PreservedDropOrigin | null = null;
+
+/** Inspect the most recent dropped/picked original file handoff (originals stay untouched). */
+export function peekPreservedDropOrigin(): PreservedDropOrigin | null {
+  return lastPreservedDrop;
+}
+
+/** Clear the recorded drop origin (for teardown or tests). */
+export function clearPreservedDropOrigin(): void {
+  lastPreservedDrop = null;
+}
+
+/**
  * The sentence above the routes. The ladder is ordered by how much it tells the
  * user: "an archive" says almost nothing, so a zip the sniff can actually name
  * (a design-system pack) is named first - otherwise the file's real destination
@@ -1701,7 +1752,7 @@ export interface DropChooserHooks {
 export async function openDropChooser(
   files: File[],
   host: PickerHost,
-  opts: { superseded?: () => boolean; source?: 'drop' | 'share-target' } & DropChooserHooks = {},
+  opts: { superseded?: () => boolean; source?: 'drop' | 'share-target'; directRoute?: boolean } & DropChooserHooks = {},
 ): Promise<void> {
   if (!files.length) return;
   const picker = await import('../views/picker.ts');
@@ -1727,9 +1778,10 @@ export async function openDropChooser(
   const deckKind = single ? null : deckKindOf(files, picker.isPptxUpload, picker.isPdfUpload);
   const ctx: ChooserContext = { single, count: files.length, allIngestable, has: toolExists, ...(deckKind ? { allDecks: true, deckKind } : {}) };
   const choices = dropChooserChoices(s, ctx);
+  const directChoice = opts.directRoute === false ? null : resolveDirectDropChoice(s, choices, ctx);
   const message = dropChooserMessage(s, first.name, ctx);
 
-  const chosen = await choiceDialog({
+  const chosen = directChoice ?? await choiceDialog({
     title: single ? t('What should Lolly do with this file?') : t('What should Lolly do with these files?'),
     message,
     choices,
@@ -1739,6 +1791,7 @@ export async function openDropChooser(
     tag: 'drop-chooser',
   });
   if (!chosen) return;
+  lastPreservedDrop = { files: [...files], choice: chosen, at: Date.now() };
 
   // No model download sheet opens over the import the person just chose.
   const releaseOffers = await holdOffers();

@@ -35,6 +35,9 @@ export interface RecoveryCopy {
   ready: string;
   /** The line once a picker or native write has closed. */
   saved: string;
+  /** Optional post-success action (Plan 423: "Make another"). Shown only once a
+   *  download was requested or saved, never while failed or busy. */
+  makeAnother?: { label?: string; onClick: () => void };
 }
 
 function control(label: string, ariaLabel: string): HTMLButtonElement {
@@ -84,6 +87,11 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   const saveButton = canSave ? control(t('Save file…'), tRaw('Save {name}', { name: file.filename })) : null;
   const retryButton = control(t('Retry download'), tRaw('Download {name} again', { name: file.filename }));
   const revealButton = control(t('Show in folder'), tRaw('Show {name} in its folder', { name: file.filename }));
+  const makeAnotherLabel = copy.makeAnother ? (copy.makeAnother.label ?? t('Make another')) : null;
+  const makeAnotherButton = copy.makeAnother && makeAnotherLabel
+    ? control(makeAnotherLabel, makeAnotherLabel)
+    : null;
+  if (makeAnotherButton) makeAnotherButton.dataset.action = 'make-another';
 
   const paint = (): void => {
     const state = result.state;
@@ -110,6 +118,15 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
     if (saveButton) saveButton.disabled = locked;
     retryButton.disabled = locked;
     revealButton.disabled = locked;
+    if (makeAnotherButton) {
+      const showNext = (state === 'saved' || state === 'requested') && !result.disposed;
+      if (showNext) {
+        if (makeAnotherButton.parentNode !== recovery) recovery.append(makeAnotherButton);
+        makeAnotherButton.disabled = locked;
+      } else {
+        makeAnotherButton.remove();
+      }
+    }
   };
 
   // No await between the click and the picker: save() opens it synchronously.
@@ -117,9 +134,11 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   const onRetry = (): void => { void result.retry(); };
   // The shell's reveal reports its own failure; a rejection here must not go unhandled.
   const onReveal = (): void => { void result.receipt?.reveal?.().catch(() => {}); };
+  const onMakeAnother = (): void => { copy.makeAnother?.onClick(); };
   saveButton?.addEventListener('click', onSave);
   retryButton.addEventListener('click', onRetry);
   revealButton.addEventListener('click', onReveal);
+  makeAnotherButton?.addEventListener('click', onMakeAnother);
   const unsubscribe = result.subscribe(paint);
 
   recovery.append(message);
@@ -133,7 +152,9 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
     saveButton?.removeEventListener('click', onSave);
     retryButton.removeEventListener('click', onRetry);
     revealButton.removeEventListener('click', onReveal);
+    makeAnotherButton?.removeEventListener('click', onMakeAnother);
     revealButton.remove();
+    makeAnotherButton?.remove();
     label.remove();
     recovery.remove();
   };

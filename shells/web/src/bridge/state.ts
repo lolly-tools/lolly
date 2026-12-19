@@ -19,6 +19,7 @@ import {
   type PictureInput, type PreparedPicture, type SessionPreviewRef,
 } from './preview-store.ts';
 import { putStateRecord, deleteStateRecord, recordDataUrl, leanList, leanSizes, type StateListRow } from './state-rows.ts';
+import { currentAccountScopeKey } from '../lib/account-scope.ts';
 import type { RightsDecisionV1 } from '@lolly-tools/core/rights-v1';
 import type { StateAPI, StateEntry } from '@lolly-tools/core/host-v1';
 import type { RevisionHistoryAPI, RevisionStore } from './revision-history.ts';
@@ -80,6 +81,8 @@ export interface StateRecord {
   rightsDecisions?: RightsDecisionV1[];
   /** Preserved unknown manifest keys and zip parts from an opened .lolly archive. */
   retainedPackage?: RetainedPackageStateV1;
+  /** Account/organisation scope active when this session was saved (strict isolation). */
+  accountScope?: string;
 }
 
 /**
@@ -140,6 +143,8 @@ export type StateListEntry = StateEntry & {
   savedAt?: string;
   designSystem?: { id: string; label: string };
   member?: string;
+  /** Account/organisation scope stamped at save time for strict Resume isolation. */
+  accountScope?: string;
 };
 
 /** The web shell's state surface: HostV1's StateAPI plus shell extensions. */
@@ -256,6 +261,7 @@ function entryOfRecord(r: StateRecord): StateListEntry {
     ...(r.openedAt ? { openedAt: r.openedAt } : {}),
     ...(r.designSystem ? { designSystem: r.designSystem } : {}),
     ...(typeof r.data?.__member === 'string' && r.data.__member.trim() ? { member: r.data.__member.trim() } : {}),
+    ...(r.accountScope ? { accountScope: r.accountScope } : {}),
   };
 }
 
@@ -322,7 +328,8 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       ...(rightsDecisionSource ? { rightsDecisions: rightsDecisionSource }
         : prior?.rightsDecisions ? { rightsDecisions: prior.rightsDecisions } : {}),
       ...(retainedPackageSource ? { retainedPackage: retainedPackageSource }
-        : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {}) };
+        : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {}),
+      accountScope: currentAccountScopeKey() };
   };
   /** Write a record with no history: through the shared row writer when the
    *  preview store is here, else straight into `state` as before. */
