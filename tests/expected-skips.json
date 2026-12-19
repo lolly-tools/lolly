@@ -2159,6 +2159,13 @@
       "owner": "shells/web"
     },
     {
+      "file": "tests/invited-first-use.browser.test.ts",
+      "fullName": "a fresh phone profile opens the requested work before any gallery",
+      "reason": "set LOLLY_ARRIVAL_TEST_URL to a local Vite shell",
+      "capability": "environment",
+      "owner": "tests"
+    },
+    {
       "file": "tests/linux-desktop-integration.test.ts",
       "fullName": "aur: PKGBUILD pkgver matches tauri.conf.json version",
       "reason": "the Linux app is held by the WebGPU release gate, so the recipe stays on the last Linux release",

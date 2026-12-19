@@ -5,6 +5,7 @@ import test from 'node:test';
 import { chromium } from 'playwright';
 
 const origin = process.env.LOLLY_ARRIVAL_TEST_URL;
+const skipReason = origin ? false : 'set LOLLY_ARRIVAL_TEST_URL to a local Vite shell';
 const artwork = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR90AAAAASUVORK5CYII=';
 const arrivals = [
   ['partner', '#/task/partner', 'Submit for review'],
@@ -14,7 +15,7 @@ const arrivals = [
   ['blank', '#/', ''],
 ] as const;
 
-test('a fresh phone profile opens the requested work before any gallery', { skip: !origin }, async t => {
+test('a fresh phone profile opens the requested work before any gallery', { skip: skipReason }, async t => {
   assert.ok(origin && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname));
   const browser = await chromium.launch({ executablePath: chromium.executablePath(), args: ['--enable-unsafe-webgpu'] });
   t.after(() => browser.close());
