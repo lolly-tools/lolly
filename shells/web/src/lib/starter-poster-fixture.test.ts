@@ -32,19 +32,22 @@ test('createStarterPosterFixture returns deterministic offline poster boxes with
   assert.equal(starterHeadlineIdOf(boxes), STARTER_POSTER_HEADLINE_ID);
 });
 
-test('resolveTemplateSeed falls back deterministically offline for design:brand-starter and carries staged colour', async () => {
+test('resolveTemplateSeed falls back deterministically offline for design:brand-starter even when catalog metadata holds empty values {}', async () => {
   const host = { state: { list: async () => [], load: async () => null, save: async () => {}, delete: async () => {} } } as never;
   setPendingStarterColour('#2F62C9');
 
+  // Metadata-only synced catalog entries parse with `values: {}`; offline fetch returns null.
   const resolved = await resolveTemplateSeed(host, STARTER_POSTER_TEMPLATE_ID, {
     toolId: STARTER_POSTER_TOOL_ID,
-    fetchShipped: async () => null, // simulates offline or missing template fetch
+    templateMeta: [{ id: STARTER_POSTER_TEMPLATE_ID, name: 'Launch poster', category: 'Posters', values: {} }],
+    fetchShipped: async () => null,
   });
 
-  assert.ok(resolved, 'offline fallback resolves starter poster');
+  assert.ok(resolved, 'offline fallback resolves starter poster despite empty metadata values');
   assert.equal(resolved.toolId, 'design');
   assert.equal(resolved.name, 'Launch poster');
   const boxes = resolved.values.boxes as Array<Record<string, unknown>>;
+  assert.ok(Array.isArray(boxes) && boxes.length >= 4, 'fixture boxes are populated');
   const frame = boxes.find((b) => b.id === STARTER_POSTER_FRAME_ID);
   assert.equal(frame?.bg, '#2F62C9', 'carries the colour tried on the greeting');
   assert.equal(takePendingStarterColour(), null, 'staged starter colour is one-shot');

@@ -247,18 +247,33 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
   );
   ta.deliveryResult = result;
   const surface = el!.querySelector<HTMLElement>('[data-export-delivery]');
+  let lastAnnounced: string | null = null;
+  const emitDelivery = (): void => {
+    const ok = (result.state === 'saved' || result.state === 'requested') && result.lastOutcome !== 'cancelled';
+    const sig = `${result.state}:${result.lastOutcome ?? ''}:${ok ? 1 : 0}`;
+    if (sig === lastAnnounced) return;
+    lastAnnounced = sig;
+    el?.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok, state: result.state, cancelled: result.lastOutcome === 'cancelled' },
+    }));
+  };
+  const offDelivery = result.subscribe(emitDelivery);
   if (surface) {
     surface.hidden = false;
-    ta.deliveryUnmount = mountDownloadRecovery(surface, result, {
+    const unmountRecovery = mountDownloadRecovery(surface, result, {
       ready: tRaw('{name} ready.', { name }),
       saved: tRaw('Saved {name}.', { name }),
-      makeAnother: {
-        label: t('Make another'),
-        onClick: () => navigateTo('#/'),
-      },
     });
+    ta.deliveryUnmount = () => {
+      offDelivery();
+      unmountRecovery();
+    };
+  } else {
+    ta.deliveryUnmount = offDelivery;
   }
   await result.retry();
+  emitDelivery();
 }
 
 /** Save a rendered tool output directly to Assets and mount the shared Design handoff line. */
@@ -274,6 +289,10 @@ export async function saveExportToAssets(ta: ActionsCtx, blob: Blob, name: strin
       mountSavedToAssetsLine(surface, { ref, label: name });
     }
     exportCompleted(ta);
+    el?.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: true, state: 'saved', cancelled: false },
+    }));
   } catch (err) {
     announce(err instanceof Error ? err.message : t('Could not save to Assets.'), { assertive: true });
   }

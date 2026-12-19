@@ -2,14 +2,17 @@
 /**
  * Scoped first-piece contextual cue mounted inside Design for the starter poster
  * (Plan 423). Shows a device-appropriate headline edit cue, one relevant colour
- * adjustment with Undo, and Download. After a successful export, offers one
- * optional "Make another" action. Dismisses permanently per cue and reappears
+ * adjustment with Undo, and Download. After a confirmed successful export, offers
+ * one optional "Make another" action. Dismisses permanently per cue and reappears
  * when the user chooses "Show controls" from the help menu.
+ *
+ * Updates text, visibility and aria-pressed attributes in place rather than
+ * rebuilding innerHTML so keyboard focus never drops across modality switches,
+ * colour selection, Undo, or export completion.
  */
 import './first-piece-cue.css';
 import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
-import { escape as escapeHtml } from '../utils.ts';
 import {
   detectInputMode,
   dismissCue,
@@ -22,10 +25,16 @@ import { STARTER_ACCENT_SWATCHES } from '../lib/starter-poster-fixture.ts';
 
 export const FIRST_PIECE_CUE_ID = 'starter-headline';
 
+export interface ExportDeliveredDetail {
+  ok?: boolean;
+  state?: string;
+  cancelled?: boolean;
+}
+
 export interface FirstPieceCueOptions {
   /** Root element to attach the cue strip into (the tool view container). */
   root: HTMLElement;
-  /** Element that dispatches `lolly:export-complete` (typically actionsEl or viewEl). */
+  /** Element that dispatches `lolly:export-delivered` (typically actionsEl or viewEl). */
   eventsEl?: HTMLElement | null;
   /** Optional explicit input mode override (for tests or keyboard transitions). */
   inputMode?: CueInputMode;
@@ -35,7 +44,7 @@ export interface FirstPieceCueOptions {
   onUndo?: () => void;
   /** Trigger the tool's primary Download/export flow. */
   onDownload: () => void;
-  /** Optional action offered once after a successful download/export. */
+  /** Optional action offered once after a confirmed successful download/export. */
   onMakeAnother: () => void;
 }
 
@@ -57,42 +66,90 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
   el.setAttribute('role', 'region');
   el.setAttribute('aria-label', t('Starter poster controls'));
 
+  const textEl = doc.createElement('p');
+  textEl.className = 'first-piece-cue-text';
+  textEl.dataset.firstPieceText = '';
+
+  const swatchesEl = doc.createElement('div');
+  swatchesEl.className = 'first-piece-cue-swatches';
+  swatchesEl.setAttribute('role', 'group');
+  swatchesEl.setAttribute('aria-label', t('Poster colour'));
+
+  const swatchButtons: HTMLButtonElement[] = STARTER_ACCENT_SWATCHES.map((s) => {
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'first-piece-cue-swatch';
+    btn.dataset.firstPieceColour = s.hex;
+    btn.style.setProperty('--fpc-swatch', s.hex);
+    const label = t(s.label);
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.setAttribute('aria-pressed', 'false');
+    swatchesEl.appendChild(btn);
+    return btn;
+  });
+
+  const actionsEl = doc.createElement('div');
+  actionsEl.className = 'first-piece-cue-actions';
+
+  const undoBtn = doc.createElement('button');
+  undoBtn.type = 'button';
+  undoBtn.className = 'btn btn--ghost btn--sm';
+  undoBtn.dataset.firstPieceUndo = '';
+  undoBtn.textContent = t('Undo');
+  undoBtn.hidden = true;
+
+  const downloadBtn = doc.createElement('button');
+  downloadBtn.type = 'button';
+  downloadBtn.className = 'btn btn--primary btn--sm';
+  downloadBtn.dataset.firstPieceDownload = '';
+  downloadBtn.textContent = t('Download');
+
+  const makeAnotherBtn = doc.createElement('button');
+  makeAnotherBtn.type = 'button';
+  makeAnotherBtn.className = 'btn btn--ghost btn--sm';
+  makeAnotherBtn.dataset.firstPieceMakeAnother = '';
+  makeAnotherBtn.textContent = t('Make another');
+  makeAnotherBtn.hidden = true;
+
+  const closeBtn = doc.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'first-piece-cue-close';
+  closeBtn.dataset.firstPieceDismiss = '';
+  closeBtn.setAttribute('aria-label', t('Dismiss starter cue'));
+  closeBtn.title = t('Dismiss');
+  closeBtn.innerHTML = icon('close', { size: 16 });
+
+  actionsEl.append(undoBtn, downloadBtn, makeAnotherBtn, closeBtn);
+  el.append(textEl, swatchesEl, actionsEl);
+
   let mode: CueInputMode = opts.inputMode ?? detectInputMode();
   let pickedHex: string | null = null;
   let exported = false;
   let destroyed = false;
 
-  const paint = (): void => {
+  const sync = (): void => {
     if (destroyed) return;
     const dismissed = isCueDismissed(FIRST_PIECE_CUE_ID);
     el.hidden = dismissed;
     if (dismissed) return;
 
-    const cueLine = exported
+    textEl.textContent = exported
       ? t('Your poster is ready.')
       : headlineEditCueText(mode);
-    const swatches = STARTER_ACCENT_SWATCHES.map((s) => {
-      const active = pickedHex?.toLowerCase() === s.hex.toLowerCase();
-      return `<button type="button" class="first-piece-cue-swatch" data-first-piece-colour="${escapeHtml(s.hex)}" style="--fpc-swatch:${escapeHtml(s.hex)}" aria-label="${escapeHtml(t(s.label))}" title="${escapeHtml(t(s.label))}" aria-pressed="${active}"></button>`;
-    }).join('');
-    const undoBtn = pickedHex && opts.onUndo
-      ? `<button type="button" class="btn btn--ghost btn--sm" data-first-piece-undo>${escapeHtml(t('Undo'))}</button>`
-      : '';
-    const makeAnotherBtn = exported
-      ? `<button type="button" class="btn btn--ghost btn--sm" data-first-piece-make-another>${escapeHtml(t('Make another'))}</button>`
-      : '';
 
-    el.innerHTML = `
-      <p class="first-piece-cue-text" data-first-piece-text>${escapeHtml(cueLine)}</p>
-      <div class="first-piece-cue-swatches" role="group" aria-label="${escapeHtml(t('Poster colour'))}">
-        ${swatches}
-      </div>
-      <div class="first-piece-cue-actions">
-        ${undoBtn}
-        <button type="button" class="btn btn--primary btn--sm" data-first-piece-download>${escapeHtml(t('Download'))}</button>
-        ${makeAnotherBtn}
-        <button type="button" class="first-piece-cue-close" data-first-piece-dismiss aria-label="${escapeHtml(t('Dismiss starter cue'))}" title="${escapeHtml(t('Dismiss'))}">${icon('close', { size: 16 })}</button>
-      </div>`;
+    const activeLower = pickedHex?.toLowerCase() ?? '';
+    for (const btn of swatchButtons) {
+      const match = (btn.dataset.firstPieceColour ?? '').toLowerCase() === activeLower && activeLower !== '';
+      btn.setAttribute('aria-pressed', String(match));
+    }
+
+    const showUndo = Boolean(pickedHex && opts.onUndo);
+    if (!showUndo && doc.activeElement === undoBtn) {
+      (swatchButtons[0] ?? downloadBtn).focus({ preventScroll: true });
+    }
+    undoBtn.hidden = !showUndo;
+    makeAnotherBtn.hidden = !exported;
   };
 
   const onClick = (ev: Event): void => {
@@ -103,13 +160,13 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
       const hex = swatch.dataset.firstPieceColour;
       pickedHex = hex;
       opts.onAdjustColour(hex);
-      paint();
+      sync();
       return;
     }
     if (target.closest('[data-first-piece-undo]')) {
       pickedHex = null;
       opts.onUndo?.();
-      paint();
+      sync();
       return;
     }
     if (target.closest('[data-first-piece-download]')) {
@@ -122,24 +179,27 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
     }
     if (target.closest('[data-first-piece-dismiss]')) {
       dismissCue(FIRST_PIECE_CUE_ID);
-      paint();
+      sync();
     }
   };
 
-  const onExportComplete = (ev: Event): void => {
-    const detail = (ev as CustomEvent<unknown>).detail;
-    // Both explicit downloads/exports (undefined) and saves count as a completed output,
-    // though download is the primary starter goal.
-    if (detail === 'save') return;
-    exported = true;
-    paint();
+  const onExportDelivered = (ev: Event): void => {
+    const detail = (ev as CustomEvent<ExportDeliveredDetail | undefined>).detail;
+    if (!detail || typeof detail !== 'object') return;
+    const confirmed = detail.ok === true
+      && detail.cancelled !== true
+      && (detail.state === 'saved' || detail.state === 'requested');
+    if (confirmed) {
+      exported = true;
+      sync();
+    }
   };
 
   const onKeyDown = (ev: KeyboardEvent): void => {
     if (opts.inputMode) return;
     if (ev.key === 'Tab' && mode !== 'keyboard') {
       mode = 'keyboard';
-      paint();
+      sync();
     }
   };
 
@@ -148,35 +208,35 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
     const next: CueInputMode = ev.pointerType === 'touch' || ev.pointerType === 'pen' ? 'touch' : 'pointer';
     if (next !== mode) {
       mode = next;
-      paint();
+      sync();
     }
   };
 
   el.addEventListener('click', onClick);
-  opts.eventsEl?.addEventListener('lolly:export-complete', onExportComplete);
+  opts.eventsEl?.addEventListener('lolly:export-delivered', onExportDelivered);
   doc.addEventListener('keydown', onKeyDown, true);
   doc.addEventListener('pointerdown', onPointerDown, true);
-  const offCues = onCueStateChange(() => { paint(); });
+  const offCues = onCueStateChange(() => { sync(); });
 
-  paint();
+  sync();
   opts.root.appendChild(el);
 
   return {
     el,
     markExported() {
       exported = true;
-      paint();
+      sync();
     },
     setInputMode(next: CueInputMode) {
       mode = next;
-      paint();
+      sync();
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
       offCues();
       el.removeEventListener('click', onClick);
-      opts.eventsEl?.removeEventListener('lolly:export-complete', onExportComplete);
+      opts.eventsEl?.removeEventListener('lolly:export-delivered', onExportDelivered);
       doc.removeEventListener('keydown', onKeyDown, true);
       doc.removeEventListener('pointerdown', onPointerDown, true);
       el.remove();

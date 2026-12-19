@@ -10,6 +10,7 @@ globalThis.localStorage = dom.window.localStorage;
 globalThis.Element = dom.window.Element;
 globalThis.HTMLElement = dom.window.HTMLElement;
 globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.KeyboardEvent = dom.window.KeyboardEvent;
 const dlgProto = dom.window.HTMLDialogElement.prototype as HTMLDialogElement & { showModal?: () => void; close?: () => void };
 if (!dlgProto.showModal) {
   dlgProto.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); };
@@ -22,7 +23,7 @@ const { mountFirstPieceCue, FIRST_PIECE_CUE_ID } = await import('./first-piece-c
 const { _resetContextualCuesForTests, isCueDismissed, resetDismissedCues } = await import('../lib/contextual-cues.ts');
 const { showToolGuide } = await import('./tool-guide.ts');
 
-test('starter cue renders device-appropriate guidance, live colour adjustment with Undo, Download, and post-export Make another', () => {
+test('starter cue updates in place preserving focus, gates Make another on confirmed delivery, and restores via Show controls', () => {
   _resetContextualCuesForTests();
   document.body.innerHTML = '<div id="tool-view"><div id="actions"></div></div>';
   const root = document.getElementById('tool-view')!;
@@ -36,7 +37,6 @@ test('starter cue renders device-appropriate guidance, live colour adjustment wi
   const cue = mountFirstPieceCue({
     root,
     eventsEl: actionsEl,
-    inputMode: 'touch',
     onAdjustColour: (hex) => { applied.push(hex); },
     onUndo: () => { undos += 1; },
     onDownload: () => { downloads += 1; },
@@ -44,28 +44,55 @@ test('starter cue renders device-appropriate guidance, live colour adjustment wi
   });
 
   try {
-    assert.match(cue.el.querySelector('[data-first-piece-text]')?.textContent ?? '', /Double-tap the headline/i);
-    assert.equal(cue.el.querySelector('[data-first-piece-undo]'), null, 'Undo appears only after an adjustment');
-    assert.equal(cue.el.querySelector('[data-first-piece-make-another]'), null, 'Make another appears only after download');
+    const undoBtn = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-undo]')!;
+    const makeAnother = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-make-another]')!;
+    const blueSwatch = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-colour="#2F62C9"]')!;
+    const firstSwatch = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-colour]')!;
 
-    // Switch modality to keyboard and verify cue updates cleanly.
-    cue.setInputMode('keyboard');
+    assert.equal(undoBtn.hidden, true, 'Undo stays hidden before an adjustment');
+    assert.equal(makeAnother.hidden, true, 'Make another stays hidden before a confirmed download');
+
+    // Keyboard modality switch patches text in place without replacing focused controls.
+    blueSwatch.focus();
+    assert.equal(document.activeElement, blueSwatch);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     assert.match(cue.el.querySelector('[data-first-piece-text]')?.textContent ?? '', /Press Enter to edit/i);
+    assert.equal(document.activeElement, blueSwatch, 'keyboard focus stays on the swatch after modality update');
 
-    // One relevant adjustment + immediate Undo.
-    cue.el.querySelector<HTMLButtonElement>('[data-first-piece-colour="#2F62C9"]')!.click();
+    // Selecting a colour patches aria-pressed in place and preserves focus on the exact button.
+    blueSwatch.click();
     assert.deepEqual(applied, ['#2F62C9']);
-    const undoBtn = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-undo]');
-    assert.ok(undoBtn, 'Undo appears after choosing a poster colour');
+    assert.equal(blueSwatch.getAttribute('aria-pressed'), 'true');
+    assert.equal(undoBtn.hidden, false);
+    assert.equal(document.activeElement, blueSwatch, 'focus remains on the chosen swatch');
+
+    // Clicking Undo while focused on Undo moves focus cleanly to a visible swatch (never body).
+    undoBtn.focus();
     undoBtn.click();
     assert.equal(undos, 1);
+    assert.equal(undoBtn.hidden, true);
+    assert.equal(document.activeElement, firstSwatch, 'focus moves cleanly when Undo hides');
 
-    // Download action + export completion unlocks one optional Make another button.
+    // Failed or cancelled deliveries NEVER reveal Make another.
     cue.el.querySelector<HTMLButtonElement>('[data-first-piece-download]')!.click();
     assert.equal(downloads, 1);
-    actionsEl.dispatchEvent(new CustomEvent('lolly:export-complete', { bubbles: true }));
-    const makeAnother = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-make-another]');
-    assert.ok(makeAnother, 'Make another appears after a successful download');
+    actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: false, state: 'failed', cancelled: false },
+    }));
+    assert.equal(makeAnother.hidden, true, 'failed export never shows Make another');
+    actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: false, state: 'ready', cancelled: true },
+    }));
+    assert.equal(makeAnother.hidden, true, 'cancelled save never shows Make another');
+
+    // Confirmed successful delivery reveals Make another exactly once.
+    actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: true, state: 'saved', cancelled: false },
+    }));
+    assert.equal(makeAnother.hidden, false, 'confirmed download shows Make another');
     makeAnother.click();
     assert.equal(makeAnotherCalls, 1);
 

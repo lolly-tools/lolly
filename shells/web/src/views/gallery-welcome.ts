@@ -156,7 +156,7 @@ export interface GalleryWelcomePlaceOpts {
 
 export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost & PickerHost, opts: GalleryWelcomePlaceOpts = {}): void {
   try {
-    if (currentAccountScope().kind === 'guest' || opts.only || opts.hasDirectTask || opts.hasAuthorisedWork) return;
+    if (currentAccountScope().kind === 'guest' || opts.only || opts.hasDirectTask) return;
     if (orgWelcomeCardOpen()) { adoptOrgWelcomeCard(root); return; }
     const orgNotice = orgWelcomeNotice();
     if (orgNotice.mode === 'none') return;
@@ -165,6 +165,7 @@ export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost 
       void showOrgWelcomeCard(root, orgNotice);
       return;
     }
+    if (opts.hasAuthorisedWork) return;
     if (welcomeHeroOpen()) { adoptWelcomeHero(root); return; }
     if (!root || opts.classic || viewingAs() || isWelcomeDismissed()) return;
     const audience = rememberedAudience();
@@ -191,13 +192,14 @@ export function galleryWelcomeStep(
   return decideWelcome(async (): Promise<WelcomeStep | null> => {
     // Viewing as a partner or arriving as an invited guest: no welcome, and nothing recorded.
     if (viewingAs() || currentAccountScope().kind === 'guest') return { unbranded: false };
-    // Higher-precedence task (direct utility link, deep-linked tool dialog, or returning
-    // visitor with authorised saved work): keep the welcome out of the way unless forced.
-    if (!force && (opts.only || opts.hasDirectTask || opts.hasAuthorisedWork)) {
+    // Direct utility link or deep-linked tool dialog: keep any welcome out of the way unless forced.
+    if (!force && (opts.only || opts.hasDirectTask)) {
       closeOrgWelcomeCard();
       closeWelcomeHero();
       return { unbranded: false };
     }
+    // Always evaluate managed Work first-experience policy BEFORE suppressing generic
+    // onboarding for returning visitors, so an organisation's custom notice is never bypassed.
     const orgNotice = orgWelcomeNotice();
     if (orgNotice.mode === 'none') {
       rememberAudience(null);
@@ -215,6 +217,10 @@ export function galleryWelcomeStep(
       return { unbranded: true, welcome, closed, inPlace: true };
     }
     closeOrgWelcomeCard();
+    if (!force && opts.hasAuthorisedWork) {
+      closeWelcomeHero();
+      return { unbranded: false };
+    }
     const audience = await galleryWelcomeAudience(host, isCurrent);
     if (!audience) {
       // Not due (any more): a card opened from the last visit's answer goes, unsettled.

@@ -421,7 +421,7 @@ import { homeHref, setHomeDestination } from '../lib/home-destination.ts';
 import { applyTheme, urlThemeOverride } from '../theme.ts';
 import { DEFAULT_VIEW_KEY } from '../lib/default-view.ts';
 import { setOrgFirstExperience, USER_THEME_SET_KEY, type OrgFirstExperience } from '../lib/org-first-experience.ts';
-import { setAccountScope } from '../lib/account-scope.ts';
+import { markAccountSignedOut, setAccountScope } from '../lib/account-scope.ts';
 
 function syncAccountScope(): void {
   const inst = getInstanceBase() || 'same-origin';
@@ -647,6 +647,7 @@ async function forgetMemberHere(): Promise<void> {
   session = null;
   orgConfigState = null;
   setOrgFirstExperience(null);
+  markAccountSignedOut();
   syncAccountScope();
   setConnectedInstance(null);
   orgConfigEtag = null;

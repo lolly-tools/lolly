@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.tools/#/' });
+globalThis.localStorage = dom.window.localStorage;
+
+const {
   _resetAccountScopeForTests,
   accountScopeKey,
   currentAccountScope,
   currentAccountScopeKey,
+  filterAuthorisedSessions,
   isAccountScopeAuthorised,
   onAccountScopeChange,
+  POST_SIGNOUT_SCOPE_KEY,
   setAccountScope,
-} from './account-scope.ts';
+} = await import('./account-scope.ts');
 
-test('standalone local scope authorises local and legacy unstamped entries, never member or guest entries', () => {
+test('standalone local scope authorises local and legacy unstamped entries before any sign-out, never member or guest entries', () => {
   _resetAccountScopeForTests();
   assert.equal(currentAccountScope().kind, 'local');
   assert.equal(currentAccountScopeKey(), 'local');
@@ -22,7 +29,7 @@ test('standalone local scope authorises local and legacy unstamped entries, neve
   assert.equal(isAccountScopeAuthorised('guest:https%3A%2F%2Fwork.example::g1'), false);
 });
 
-test('signed-in member scope enforces strict per-account and per-org isolation', () => {
+test('signed-in member scope enforces strict per-account and per-org isolation and refuses unstamped legacy rows after sign-out', () => {
   _resetAccountScopeForTests();
   const aliceAcme = { kind: 'member' as const, instance: 'https://work.example', orgId: 'acme', subject: 'alice' };
   const bobAcme = { kind: 'member' as const, instance: 'https://work.example', orgId: 'acme', subject: 'bob' };
@@ -44,14 +51,25 @@ test('signed-in member scope enforces strict per-account and per-org isolation',
   assert.equal(isAccountScopeAuthorised(aliceKey), false);
   assert.equal(isAccountScopeAuthorised(bobKey), true);
 
-  // Sign out back to local: neither Bob's nor Alice's work leaks.
+  // Sign out back to local on a shared device: neither member rows NOR unstamped legacy rows may leak.
   setAccountScope(null);
+  assert.equal(localStorage.getItem(POST_SIGNOUT_SCOPE_KEY), '1');
   assert.equal(isAccountScopeAuthorised(aliceKey), false);
   assert.equal(isAccountScopeAuthorised(bobKey), false);
+  assert.equal(isAccountScopeAuthorised(undefined), false, 'legacy unstamped rows are refused after sign-out');
+  assert.equal(isAccountScopeAuthorised(''), false, 'blank-scope rows are refused after sign-out');
+  assert.equal(isAccountScopeAuthorised('local'), true, 'explicit local rows remain authorised');
+
+  const rows = [
+    { slot: 'legacy', accountScope: undefined },
+    { slot: 'alice', accountScope: aliceKey },
+    { slot: 'local-new', accountScope: 'local' },
+  ];
+  assert.deepEqual(filterAuthorisedSessions(rows).map((r) => r.slot), ['local-new']);
   _resetAccountScopeForTests();
 });
 
-test('invited guest scope never authorises prior device or member work and notifies listeners on transitions', () => {
+test('invited guest scope never authorises prior device, unstamped, or member work and notifies listeners on transitions', () => {
   _resetAccountScopeForTests();
   let changes = 0;
   const off = onAccountScopeChange(() => { changes += 1; });
@@ -59,6 +77,7 @@ test('invited guest scope never authorises prior device or member work and notif
     setAccountScope({ kind: 'guest', instance: 'https://work.example', guestId: 'inv-42' });
     assert.equal(changes, 1);
     assert.equal(isAccountScopeAuthorised(undefined), false);
+    assert.equal(isAccountScopeAuthorised(''), false);
     assert.equal(isAccountScopeAuthorised('local'), false);
     assert.equal(isAccountScopeAuthorised(currentAccountScopeKey()), false, 'guest sessions never resume prior work');
     setAccountScope(null);

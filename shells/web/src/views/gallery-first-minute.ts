@@ -169,11 +169,13 @@ export function resolveResumePiece(args: ResolveResumeArgs): ResumePiece | null 
 export function resumeCardMarkup(piece: ResumePiece): string {
   if (!safeHref(piece.href)) return '';
   const href = escapeHtml(piece.href);
-  const artMarkup = piece.thumb
+  const thumbMarkup = piece.thumb
     ? `<img class="resume-card-thumb" src="${escapeHtml(piece.thumb)}" alt="" decoding="async">`
-    : piece.icon
-      ? `<span class="tool-card-icon" aria-hidden="true">${piece.icon}</span>`
-      : '';
+    : '';
+  const iconMarkup = piece.icon
+    ? `<span class="tool-card-icon resume-card-icon" aria-hidden="true">${piece.icon}</span>`
+    : '';
+  const artMarkup = `${thumbMarkup}${iconMarkup}`;
 
   return `
     <aside class="first-minute-card resume-card" data-resume-card data-resume-slot="${escapeHtml(piece.slot)}" aria-label="${escapeHtml(t('Continue your last piece'))}">

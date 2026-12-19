@@ -121,7 +121,8 @@ export async function resolveTemplateSeed(
   const isStarterPoster = parsed.toolId === STARTER_POSTER_TOOL_ID && parsed.id === STARTER_POSTER_TEMPLATE_ID;
   if (isStarterPoster) {
     const accent = takePendingStarterColour();
-    if (!values) {
+    const hasBoxes = !!values && Array.isArray(values.boxes) && values.boxes.length > 0;
+    if (!values || Object.keys(values).length === 0 || !hasBoxes) {
       values = createStarterPosterFixture({ accent });
     } else if (accent) {
       values = withStarterAccentColour(values, accent);

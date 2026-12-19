@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Integration coverage for Plan 423 ("A first piece before a lesson"):
- * - First visit live colour try + Undo -> Edit this design -> selectable headline -> Download -> Make another
- * - Bring a file direct routing with original preserved (asking only when choice changes result)
- * - Returning visitor Resume + Browse with strict account/org scope isolation (no prior-account preview leak)
- * - Policy & precedence compliance: invited guest, managed deployment / locked shelf, blank starter,
- *   direct utility link, returning expert (preserving launcher order & shortcuts), and offline deterministic starter.
+ * - First visit live colour try + Undo -> Edit this design -> offline deterministic starter
+ *   (including metadata-only `{}` catalog entries) -> selectable headline -> confirmed Download -> single Make another
+ * - Bring a file routing: direct open with original preserved for unambiguous files, asking once
+ *   when choice changes result (including ordinary photos: Edit in Design vs Assets library)
+ * - Returning visitor Resume + Browse with strict account/org scope isolation across Resume, tiles,
+ *   history, sign-out (refusing legacy unstamped rows), and async save-race protection in bridge/state.ts
+ * - Policy & precedence compliance: invited guest, managed Work custom welcome notice (never bypassed
+ *   by saved work), locked shelf, blank starter, direct utility link, returning expert layout/shortcuts,
+ *   and hidePreviews accessibility rules.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.tools/#/' });
@@ -25,9 +30,10 @@ globalThis.CustomEvent = dom.window.CustomEvent;
 globalThis.Node = dom.window.Node;
 
 const { showWelcomeHero, closeWelcomeHero } = await import('../components/welcome-hero.ts');
+const { closeOrgWelcomeCard } = await import('../components/org-welcome-card.ts');
 const { galleryWelcomeStep, placeGalleryWelcome, WELCOME_AUDIENCE_KEY } = await import('./gallery-welcome.ts');
 const { renderFirstMinuteMarkup, renderResumeMarkup, resolveResumePiece } = await import('./gallery-first-minute.ts');
-const { _resetAccountScopeForTests, accountScopeKey, setAccountScope } = await import('../lib/account-scope.ts');
+const { _resetAccountScopeForTests, accountScopeKey, filterAuthorisedSessions, setAccountScope } = await import('../lib/account-scope.ts');
 const { _resetOrgFirstExperienceForTests, setOrgFirstExperience } = await import('../lib/org-first-experience.ts');
 const { resolveTemplateSeed } = await import('../lib/template-ref.ts');
 const {
@@ -39,14 +45,14 @@ const {
 } = await import('../lib/starter-poster-fixture.ts');
 const { mountFirstPieceCue } = await import('../components/first-piece-cue.ts');
 const { _resetContextualCuesForTests } = await import('../lib/contextual-cues.ts');
-const { mountDownloadRecovery } = await import('../lib/download-recovery.ts');
-const { DeliveryResult } = await import('../lib/delivery-result.ts');
+const { createStateAPI } = await import('../bridge/state.ts');
 const {
   clearPreservedDropOrigin,
   dropChooserChoices,
   openDropChooser,
   peekPreservedDropOrigin,
   resolveDirectDropChoice,
+  sniffFile,
   takePendingDesignImport,
 } = await import('../lib/drop-router.ts');
 const { createGalleryLauncher } = await import('./gallery-launcher.ts');
@@ -54,11 +60,12 @@ const wt = await import('../lib/workspace-templates.ts');
 
 import type { GalleryTool } from './gallery.ts';
 import type { ChooserContext, Sniff } from '../lib/drop-router.ts';
+import type { StateDb, StateRecord } from '../bridge/state.ts';
 
 const TOOLS: GalleryTool[] = [
-  { id: 'design', name: 'Lolly Design', category: 'designer', formats: ['png', 'svg'] } as unknown as GalleryTool,
-  { id: 'qr-code', name: 'QR Code', category: 'everyone', formats: ['svg', 'png'] } as unknown as GalleryTool,
-  { id: 'trim', name: 'Trim', category: 'utility', formats: ['mp4'] } as unknown as GalleryTool,
+  { id: 'design', name: 'Lolly Design', category: 'designer', formats: ['png', 'svg'], icon: '<svg></svg>' } as unknown as GalleryTool,
+  { id: 'qr-code', name: 'QR Code', category: 'everyone', formats: ['svg', 'png'], icon: '<svg></svg>' } as unknown as GalleryTool,
+  { id: 'trim', name: 'Trim', category: 'utility', formats: ['mp4'], icon: '<svg></svg>' } as unknown as GalleryTool,
 ];
 
 const NOTHING: Sniff = {
@@ -73,6 +80,7 @@ const chooserCtx = (over: Partial<ChooserContext> = {}): ChooserContext => ({
 
 async function resetEnv(): Promise<void> {
   closeWelcomeHero();
+  closeOrgWelcomeCard(false, false);
   localStorage.clear();
   _resetAccountScopeForTests();
   _resetOrgFirstExperienceForTests();
@@ -88,12 +96,11 @@ async function resetEnv(): Promise<void> {
   }
 }
 
-test('first visit flow: live colour try + Undo, Edit this design -> offline deterministic starter with selectable headline -> Download -> Make another', async () => {
+test('first visit flow: live colour try + Undo, Edit this design -> offline deterministic starter with {} metadata -> selectable headline -> confirmed Download -> single Make another', async () => {
   await resetEnv();
   document.body.innerHTML = '<div class="gallery"></div>';
   const root = document.querySelector<HTMLElement>('.gallery')!;
 
-  // Stub brandHost whose registry is offline/unavailable so specimen preview fallback + Undo runs cleanly.
   const offlineBrandHost = {
     designSystems: { active: async () => { throw new Error('offline'); } },
     tokens: { raw: async () => null },
@@ -105,14 +112,14 @@ test('first visit flow: live colour try + Undo, Edit this design -> offline dete
   assert.ok(root.querySelector('[data-choice="make"]'), 'shows Edit this design');
   assert.ok(root.querySelector('[data-choice="import"]'), 'shows Bring a file');
 
-  // 1. Live colour try updates the specimen and exposes immediate Undo while keeping Bring a file.
+  // 1. Live colour try updates specimen and exposes immediate Undo while keeping Bring a file.
   root.querySelector<HTMLButtonElement>('.welcome-hero-swatch[data-colour="#39734D"]')!.click();
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(card.style.getPropertyValue('--wh-specimen'), '#39734D');
   assert.ok(root.querySelector('[data-well-undo]'), 'immediate Undo offered');
   assert.ok(root.querySelector('[data-choice="import"]'), 'Bring a file remains available');
 
-  // 2. Undo reverts the colour immediately.
+  // 2. Undo reverts colour immediately.
   root.querySelector<HTMLButtonElement>('[data-well-undo]')!.click();
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(card.style.getPropertyValue('--wh-specimen'), '');
@@ -125,10 +132,11 @@ test('first visit flow: live colour try + Undo, Edit this design -> offline dete
   assert.equal(await heroDone, 'make');
   assert.equal(location.hash, '#/tool/design?template=brand-starter');
 
-  // 4. Inside Design offline: deterministic starter fixture resolves with carried colour and selectable headline.
+  // 4. Offline with metadata-only `{}` catalog entry: deterministic starter fixture resolves with carried colour and selectable headline.
   const stubStateHost = { state: { list: async () => [], load: async () => null, save: async () => {}, delete: async () => {} } } as never;
   const resolved = await resolveTemplateSeed(stubStateHost, STARTER_POSTER_TEMPLATE_ID, {
     toolId: STARTER_POSTER_TOOL_ID,
+    templateMeta: [{ id: STARTER_POSTER_TEMPLATE_ID, name: 'Launch poster', category: 'Posters', values: {} }],
     fetchShipped: async () => null,
   });
   assert.ok(resolved);
@@ -136,58 +144,66 @@ test('first visit flow: live colour try + Undo, Edit this design -> offline dete
   assert.equal(boxes.find((b) => b.id === STARTER_POSTER_FRAME_ID)?.bg, '#8551C8');
   assert.equal(starterHeadlineIdOf(boxes), STARTER_POSTER_HEADLINE_ID);
 
-  // 5. Download delivery recovery and first-piece cue both offer one optional Make another after success.
-  document.body.innerHTML = '<div id="tool"><div id="actions"><div id="delivery"></div></div></div>';
+  // 5. Starter cue shows single Make another ONLY after a confirmed delivery (never on cancel/fail).
+  document.body.innerHTML = '<div id="tool"><div id="actions"></div></div>';
   const toolRoot = document.getElementById('tool')!;
   const actionsEl = document.getElementById('actions')!;
-  const deliveryEl = document.getElementById('delivery')!;
   let navigated = 0;
-  let downloaded = 0;
 
-  const result = new DeliveryResult(
-    { blob: new Blob(['png-bytes'], { type: 'image/png' }), filename: 'launch-poster.png', label: 'PNG' },
-    async () => { downloaded += 1; return 'requested'; },
-    null,
-  );
-  const unmountRecovery = mountDownloadRecovery(deliveryEl, result, {
-    ready: 'launch-poster.png ready.',
-    saved: 'Saved launch-poster.png.',
-    makeAnother: { label: 'Make another', onClick: () => { navigated += 1; } },
-  });
   const cue = mountFirstPieceCue({
     root: toolRoot,
     eventsEl: actionsEl,
     inputMode: 'pointer',
     onAdjustColour: () => {},
     onUndo: () => {},
-    onDownload: () => {
-      void result.retry().then(() => {
-        actionsEl.dispatchEvent(new CustomEvent('lolly:export-complete', { bubbles: true }));
-      });
-    },
+    onDownload: () => {},
     onMakeAnother: () => { navigated += 1; },
   });
 
   try {
-    assert.equal(deliveryEl.querySelector('[data-action="make-another"]'), null, 'no Make another before download');
-    cue.el.querySelector<HTMLButtonElement>('[data-first-piece-download]')!.click();
-    await new Promise((r) => setTimeout(r, 20));
-    assert.equal(downloaded, 1);
-    const recoveryNext = deliveryEl.querySelector<HTMLButtonElement>('[data-action="make-another"]');
-    const cueNext = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-make-another]');
-    assert.ok(recoveryNext, 'delivery bar offers Make another after download');
-    assert.ok(cueNext, 'starter cue offers Make another after download');
-    cueNext.click();
+    const makeAnother = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-make-another]')!;
+    assert.equal(makeAnother.hidden, true);
+    actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: false, state: 'failed', cancelled: false },
+    }));
+    assert.equal(makeAnother.hidden, true, 'failed delivery does not show Make another');
+    actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: true, state: 'requested', cancelled: false },
+    }));
+    assert.equal(makeAnother.hidden, false, 'confirmed delivery shows single Make another');
+    assert.equal(document.querySelectorAll('[data-first-piece-make-another], [data-action="make-another"]').length, 1);
+    makeAnother.click();
     assert.equal(navigated, 1);
   } finally {
     cue.destroy();
-    unmountRecovery();
-    result.dispose();
   }
 });
 
-test('Bring a file / drop routing opens best supported editor directly with original preserved, asking only when choice changes result', async () => {
+test('Bring a file / drop routing opens unambiguous files directly with original preserved, and asks when choice changes result (including photos)', async () => {
   await resetEnv();
+  const pickerStub = { isPptxUpload: () => false, isPdfUpload: () => false };
+
+  // Ordinary photo sniffs as canvasMedia, offers Edit in Design + Assets library, and asks once.
+  const photo = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'portrait.jpg', { type: 'image/jpeg' });
+  const photoSniff = await sniffFile(photo, true, pickerStub);
+  assert.equal(photoSniff.media, true);
+  assert.equal(photoSniff.canvasMedia, true);
+  const photoChoices = dropChooserChoices(photoSniff, chooserCtx({ allIngestable: true }));
+  assert.equal(photoChoices[0]?.id, 'design-media', 'Edit in Design leads for a dropped photo');
+  assert.ok(photoChoices.some((c) => c.id === 'library'), 'Add to your library sits beside it');
+  assert.equal(resolveDirectDropChoice(photoSniff, photoChoices, chooserCtx({ allIngestable: true })), null, 'ordinary photo asks because Design vs library changes the result');
+
+  // Library-only asset (font/mesh/rondo) routes directly to library with zero chooser.
+  const fontFile = new File([new Uint8Array([0, 1, 0, 0])], 'brand.ttf');
+  const fontSniff = await sniffFile(fontFile, true, pickerStub);
+  assert.equal(fontSniff.media, true);
+  assert.equal(fontSniff.canvasMedia, false);
+  assert.equal(
+    resolveDirectDropChoice(fontSniff, dropChooserChoices(fontSniff, chooserCtx({ allIngestable: true })), chooserCtx({ allIngestable: true })),
+    'library',
+  );
 
   // Direct routes (single clear best editor, no redundant chooser):
   const directCases: Array<{ name: string; s: Sniff; ctx?: Partial<ChooserContext>; expected: string }> = [
@@ -196,7 +212,6 @@ test('Bring a file / drop routing opens best supported editor directly with orig
     { name: 'token doc (.json)', s: sniff({ designSystem: true }), expected: 'design-system' },
     { name: 'design template json', s: sniff({ designTemplate: true }), expected: 'design-template' },
     { name: 'csv without chart tool', s: sniff({ data: true }), ctx: { has: (id) => id !== 'chart' }, expected: 'spreadsheet' },
-    { name: 'plain photo without C2PA', s: sniff({ media: true }), expected: 'library' },
     { name: 'plain text doc without C2PA', s: sniff({ textDoc: true }), expected: 'library' },
     { name: 'multi-file media drop', s: sniff({ media: true }), ctx: { single: false, count: 3, allIngestable: true }, expected: 'library' },
   ];
@@ -208,13 +223,14 @@ test('Bring a file / drop routing opens best supported editor directly with orig
 
   // Ambiguous routes (choice materially changes the result -> must ask once):
   const askCases: Array<{ name: string; s: Sniff; ctx?: Partial<ChooserContext> }> = [
+    { name: 'ordinary photo with Design present', s: sniff({ media: true, canvasMedia: true }) },
     { name: '.penpot (Design vs Design System)', s: sniff({ design: true, designSystem: true }) },
     { name: 'PDF (Design vs Rebrand vs Compress vs Library)', s: sniff({ pdf: true }) },
     { name: 'PPTX (Design vs Rebrand vs Markdown)', s: sniff({ pptx: true }) },
     { name: 'DOCX (Doc Studio vs Write vs Convert)', s: sniff({ docx: true }) },
     { name: 'PSD layers (Darkroom vs Design vs Flatten)', s: sniff({ layers: true, psd: true }) },
     { name: 'CSV when Chart exists (Spreadsheet vs Chart)', s: sniff({ data: true }) },
-    { name: 'C2PA media (Verify vs Library)', s: sniff({ media: true, c2pa: true }) },
+    { name: 'C2PA media (Verify vs Library)', s: sniff({ media: true, canvasMedia: false, c2pa: true }) },
     { name: 'plain zip archive', s: sniff({ archive: true, design: true }) },
     { name: 'zipped tool folder', s: sniff({ archive: true, tool: true }) },
     { name: 'design-system pack zip', s: sniff({ archive: true, designSystem: true }) },
@@ -237,7 +253,52 @@ test('Bring a file / drop routing opens best supported editor directly with orig
   assert.equal(peekPreservedDropOrigin()?.files[0], svgFile);
 });
 
-test('returning visitor sees Resume + Browse and NEVER sees a prior account preview across account/org switches or sign-out', async () => {
+test('bridge/state.ts captures accountScope before async awaits and prevents cross-scope save races or overwrites', async () => {
+  await resetEnv();
+  const alice = { kind: 'member' as const, instance: 'https://work.example', orgId: 'acme', subject: 'alice' };
+  const bob = { kind: 'member' as const, instance: 'https://work.example', orgId: 'acme', subject: 'bob' };
+  const store = new Map<string, StateRecord>();
+
+  let releaseGet!: () => void;
+  let holdGet = false;
+  const db: StateDb = {
+    async put(_store, record) { store.set(record.slot, record); },
+    async get(storeName, key) {
+      if (storeName === 'state' && holdGet) {
+        await new Promise<void>((r) => { releaseGet = r; });
+      }
+      return storeName === 'state' ? store.get(key) : undefined;
+    },
+    async getAll() { return [...store.values()]; },
+    async delete(_store, slot) { store.delete(slot); },
+  };
+  const state = createStateAPI(db);
+
+  // 1. Alice saves her slot cleanly.
+  setAccountScope(alice);
+  await state.save('design:shared-slot', { __toolId: 'design', __label: 'Alice Draft', headline: 'Secret' }, 'data:image/png;base64,QUxJQ0U=');
+  assert.equal(store.get('design:shared-slot')?.accountScope, accountScopeKey(alice));
+  assert.equal(store.get('design:shared-slot')?.thumb, 'data:image/png;base64,QUxJQ0U=');
+
+  // 2. Bob attempting to save into Alice's slot must NOT overwrite Alice's record or carry Alice's preview.
+  setAccountScope(bob);
+  await state.save('design:shared-slot', { __toolId: 'design', __label: 'Bob Attempt', headline: 'Secret' }, null);
+  assert.equal(store.get('design:shared-slot')?.label, 'Alice Draft', 'cross-scope save refuses to overwrite another account slot');
+  assert.equal(store.get('design:shared-slot')?.accountScope, accountScopeKey(alice));
+
+  // 3. Mid-save account switch race: Alice starts saving a new slot, switches to Bob before async db work resolves -> stale save aborts.
+  setAccountScope(alice);
+  holdGet = true;
+  const inflight = state.save('design:race-slot', { __toolId: 'design', __label: 'In-flight Alice' }, 'data:image/png;base64,UkFDRQ==');
+  await new Promise((r) => setTimeout(r, 10));
+  setAccountScope(bob);
+  holdGet = false;
+  releaseGet();
+  await inflight;
+  assert.equal(store.has('design:race-slot'), false, 'save aborted when account scope changed mid-save');
+});
+
+test('returning visitor Resume, tiles, and History enforce strict account/org scope isolation including post-sign-out legacy refusal', async () => {
   await resetEnv();
 
   const aliceScope = { kind: 'member' as const, instance: 'https://work.example', orgId: 'acme', subject: 'alice' };
@@ -263,11 +324,18 @@ test('returning visitor sees Resume + Browse and NEVER sees a prior account prev
       accountScope: bobKey,
     },
     {
+      slot: 'design:legacy-unstamped',
+      toolId: 'design',
+      label: 'Pre-migration Legacy Entry',
+      thumb: 'data:image/png;base64,TEVHQUNZ',
+      updatedAt: '2026-12-18T12:00:00Z',
+    },
+    {
       slot: 'design:local-poster',
       toolId: 'design',
       label: 'Local Poster',
       thumb: 'data:image/png;base64,TE9DQUw=',
-      updatedAt: '2026-12-18T12:00:00Z',
+      updatedAt: '2026-12-17T12:00:00Z',
       accountScope: 'local',
     },
   ];
@@ -280,38 +348,43 @@ test('returning visitor sees Resume + Browse and NEVER sees a prior account prev
     programmeMember: false,
   };
 
-  // Member Alice sees ONLY Alice's piece with Resume + Browse.
+  // Member Alice sees ONLY Alice's entries across Resume, tiles, and History.
   setAccountScope(aliceScope);
-  const alicePiece = resolveResumePiece(baseArgs);
-  assert.equal(alicePiece?.slot, 'design:alice-secret');
-  assert.equal(alicePiece?.thumb, 'data:image/png;base64,QUxJQ0U=');
+  assert.deepEqual(filterAuthorisedSessions(savedEntries).map((e) => e.slot), ['design:alice-secret']);
+  assert.equal(resolveResumePiece(baseArgs)?.slot, 'design:alice-secret');
   const aliceHtml = renderResumeMarkup(baseArgs);
   assert.match(aliceHtml, />Resume</);
   assert.match(aliceHtml, />Browse</);
-  assert.doesNotMatch(aliceHtml, /Bob Event QR|Local Poster/);
+  assert.match(aliceHtml, /resume-card-icon/, 'renders icon fallback alongside thumbnail for hidePreviews');
+  assert.doesNotMatch(aliceHtml, /Bob Event QR|Local Poster|Pre-migration Legacy/);
 
-  // Switch to Member Bob: Alice's newer secret piece and thumbnail NEVER leak!
+  // Switch to Member Bob: Alice's secret piece and thumbnail NEVER leak.
   setAccountScope(bobScope);
-  const bobPiece = resolveResumePiece(baseArgs);
-  assert.equal(bobPiece?.slot, 'qr-code:bob-event');
+  assert.deepEqual(filterAuthorisedSessions(savedEntries).map((e) => e.slot), ['qr-code:bob-event']);
   const bobHtml = renderResumeMarkup(baseArgs);
-  assert.doesNotMatch(bobHtml, /Alice Confidential|QUxJQ0U=/, 'prior account preview never leaks to next account');
+  assert.doesNotMatch(bobHtml, /Alice Confidential|QUxJQ0U=/);
   assert.match(bobHtml, /Bob Event QR/);
 
-  // Sign out to local: neither Alice nor Bob leaks; only local piece appears.
+  // Sign out to local: member rows AND legacy unstamped rows are BOTH refused; only explicit local row appears.
   setAccountScope(null);
-  const localPiece = resolveResumePiece(baseArgs);
-  assert.equal(localPiece?.slot, 'design:local-poster');
+  assert.deepEqual(filterAuthorisedSessions(savedEntries).map((e) => e.slot), ['design:local-poster']);
   const localHtml = renderResumeMarkup(baseArgs);
-  assert.doesNotMatch(localHtml, /Alice Confidential|Bob Event QR|QUxJQ0U=|Qk9C/);
+  assert.doesNotMatch(localHtml, /Alice Confidential|Bob Event QR|Pre-migration Legacy|QUxJQ0U=|Qk9C|TEVHQUNZ/);
+  assert.match(localHtml, /Local Poster/);
 
-  // Invited guest: NEVER sees any Resume piece or preview.
+  // Invited guest: NEVER sees any session in Resume, tiles, or History.
   setAccountScope({ kind: 'guest', instance: 'https://work.example', guestId: 'guest-99' });
+  assert.deepEqual(filterAuthorisedSessions(savedEntries), []);
   assert.equal(resolveResumePiece(baseArgs), null);
   assert.equal(renderResumeMarkup(baseArgs), '');
+
+  // Verify gallery.css hides .resume-card-thumb and reveals .resume-card-icon under data-a11y-previews="hidden".
+  const galleryCss = readFileSync(new URL('../styles/parts/gallery.css', import.meta.url), 'utf8');
+  assert.match(galleryCss, /html\[data-a11y-previews="hidden"\]\s+\.resume-card-thumb\s*\{\s*display:\s*none;/);
+  assert.match(galleryCss, /html\[data-a11y-previews="hidden"\]\s+\.resume-card-thumb\s*\+\s*\.resume-card-icon\s*\{\s*display:\s*inline-flex;/);
 });
 
-test('policy & precedence compliance: invited guest, managed deployment/locked shelf, blank starter, direct utility link, and returning expert', async () => {
+test('policy & precedence compliance: invited guest, managed Work custom welcome notice (never bypassed by saved work), blank starter, direct utility link, and returning expert', async () => {
   await resetEnv();
   const demoHost = {
     tokens: { isLocked: async () => false, activeRecord: async () => ({ source: { kind: 'shipped' }, label: 'Lolly Demo', headId: 'lolly/tokens/demo' }) },
@@ -331,7 +404,17 @@ test('policy & precedence compliance: invited guest, managed deployment/locked s
   assert.equal(document.querySelector('.welcome-hero'), null);
   setAccountScope(null);
 
-  // 2. Managed deployment / Work first-experience policy: mode === 'none' suppresses welcome; custom firstPiece honoured.
+  // 2. Managed Work custom welcome policy is honoured EVEN when the returning visitor has saved work!
+  setOrgFirstExperience({ welcome: { mode: 'custom', title: 'Summit brand update', body: 'Use the 2027 palette.' } });
+  placeGalleryWelcome(galleryRoot, demoHost, { hasAuthorisedWork: true });
+  assert.ok(document.querySelector('.org-welcome-card'), 'custom Work notice mounts even when returning visitor has saved work');
+  closeOrgWelcomeCard(false, false);
+  const customStep = await galleryWelcomeStep(demoHost, () => true, false, { hasAuthorisedWork: true, root: () => galleryRoot });
+  assert.equal(customStep?.unbranded, true);
+  assert.ok(document.querySelector('.org-welcome-card'), 'galleryWelcomeStep never bypasses managed custom welcome notice');
+  closeOrgWelcomeCard(false, false);
+
+  // 3. Managed Work policy mode === 'none' suppresses welcome; custom firstPiece honoured.
   setOrgFirstExperience({ welcome: { mode: 'none' }, firstPiece: { mode: 'custom', toolId: 'qr-code' } });
   assert.deepEqual(await galleryWelcomeStep(demoHost, () => true, false, { root: () => galleryRoot }), { unbranded: false });
   assert.match(renderFirstMinuteMarkup({
@@ -339,7 +422,7 @@ test('policy & precedence compliance: invited guest, managed deployment/locked s
   }), /data-first-minute="qr-code"/);
   setOrgFirstExperience(null);
 
-  // 3. Direct utility link (#/u) or deep-linked tool dialog: welcome and Resume both stand aside.
+  // 4. Direct utility link (#/u) or deep-linked tool dialog: welcome and Resume both stand aside.
   localStorage.setItem(WELCOME_AUDIENCE_KEY, 'demo');
   placeGalleryWelcome(galleryRoot, demoHost, { only: 'utility' });
   assert.equal(document.querySelector('.welcome-hero'), null, 'direct utility link never interrupted by welcome');
@@ -351,14 +434,14 @@ test('policy & precedence compliance: invited guest, managed deployment/locked s
     tools: TOOLS, hiddenTools: new Set(), capabilities: undefined, programmeMember: false,
   }), null);
 
-  // 4. Blank starter receives blank welcome step when policy permits.
+  // 5. Blank starter receives blank welcome step when policy permits.
   localStorage.clear();
   const blankStep = await galleryWelcomeStep(blankHost, () => true, false, { root: () => galleryRoot });
   assert.equal(blankStep?.unbranded, true);
   assert.ok(document.querySelector('.welcome-hero'));
   closeWelcomeHero();
 
-  // 5. Returning expert: hasAuthorisedWork suppresses first-visit welcome; launcher personal order & shortcuts stay intact.
+  // 6. Returning expert: hasAuthorisedWork suppresses generic first-visit welcome; launcher personal order & shortcuts stay intact.
   localStorage.clear();
   assert.deepEqual(
     await galleryWelcomeStep(demoHost, () => true, false, { hasAuthorisedWork: true, root: () => galleryRoot }),

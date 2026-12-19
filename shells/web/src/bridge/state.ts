@@ -19,7 +19,13 @@ import {
   type PictureInput, type PreparedPicture, type SessionPreviewRef,
 } from './preview-store.ts';
 import { putStateRecord, deleteStateRecord, recordDataUrl, leanList, leanSizes, type StateListRow } from './state-rows.ts';
-import { currentAccountScopeKey } from '../lib/account-scope.ts';
+import {
+  accountScopeKey,
+  currentAccountScope,
+  currentAccountScopeKey,
+  isAccountScopeAuthorised,
+  type AccountScopeIdentity,
+} from '../lib/account-scope.ts';
 import type { RightsDecisionV1 } from '@lolly-tools/core/rights-v1';
 import type { StateAPI, StateEntry } from '@lolly-tools/core/host-v1';
 import type { RevisionHistoryAPI, RevisionStore } from './revision-history.ts';
@@ -297,8 +303,19 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
     }
     return { preview: prepared };
   };
-  const makeRecord = async (slot: string, data: SavedStateData, picture: PictureInput, at?: string, saved: SavedAtRule = 'auto', holds: Array<() => void> = []): Promise<StateRecord> => {
+  const priorMatchesScope = (prior: StateRecord | undefined, scope: AccountScopeIdentity, scopeKey: string): boolean => {
+    if (!prior) return true;
+    if (prior.accountScope) return prior.accountScope === scopeKey;
+    return isAccountScopeAuthorised(undefined, scope);
+  };
+  const makeRecord = async (slot: string, data: SavedStateData, picture: PictureInput, at?: string, saved: SavedAtRule = 'auto', holds: Array<() => void> = []): Promise<StateRecord | null> => {
+    // Capture the active account/org scope BEFORE any async work so a sign-out or
+    // account switch mid-save can never stamp or overwrite another account's slot.
+    const capturedScope = currentAccountScope();
+    const capturedScopeKey = accountScopeKey(capturedScope);
     const prior = await db.get('state', slot).catch(() => undefined);
+    if (!priorMatchesScope(prior, capturedScope, capturedScopeKey)) return null;
+    if (currentAccountScopeKey() !== capturedScopeKey) return null;
     const now = at ?? new Date().toISOString();
     const priorSaved = prior ? prior.savedAt ?? prior.updatedAt : undefined;
     const sameWork = !!prior && workOf(prior.data) === workOf(data);
@@ -313,11 +330,13 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       ? (sessionPreviewRef(prior) ? { preview: sessionPreviewRef(prior)! } : prior.thumb ? { thumb: prior.thumb } : null)
       : null;
     const pictureFields = given ?? carried;
+    const dsStamp = await activeDesignSystemStamp(db);
+    if (currentAccountScopeKey() !== capturedScopeKey) return null;
     return { slot, toolId: data.__toolId, toolVersion: data.__toolVersion, label: data.__label,
       data, thumb: pictureFields?.thumb ?? null, ...(pictureFields?.preview ? { preview: pictureFields.preview } : {}),
       updatedAt: now, createdAt: prior?.createdAt ?? now, openedAt: prior?.openedAt,
       ...(savedAt ? { savedAt } : {}),
-      ...sessionVersionStamp(), ...(await activeDesignSystemStamp(db)),
+      ...sessionVersionStamp(), ...dsStamp,
       // Carried from the prior record when nothing is mounted (a save from the
       // Projects view re-writes a session this tab never opened), so re-saving
       // never quietly strips the set the work was drawn with.
@@ -329,7 +348,7 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
         : prior?.rightsDecisions ? { rightsDecisions: prior.rightsDecisions } : {}),
       ...(retainedPackageSource ? { retainedPackage: retainedPackageSource }
         : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {}),
-      accountScope: currentAccountScopeKey() };
+      accountScope: capturedScopeKey };
   };
   /** Write a record with no history: through the shared row writer when the
    *  preview store is here, else straight into `state` as before. */
@@ -340,6 +359,7 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
     await tx.done;
   };
   const write = async (record: StateRecord): Promise<void> => {
+    if (record.accountScope && currentAccountScopeKey() !== record.accountScope) return;
     if (revisions) await revisions.replace(record);
     else await writePlain(record);
   };
@@ -347,14 +367,23 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
     ...(revisions ? { history: {
       ...revisions,
       // A draft or an automatic checkpoint is not a save: the record keeps its save time.
-      recovery: { ...revisions.recovery, save: async (slot, data, options) => revisions.recovery.write(await makeRecord(slot, data, null, undefined, 'carry'), options) },
-      checkpoint: async (slot, data, options) => revisions.commit(await makeRecord(slot, data, null, undefined, options.reason === 'save' ? 'now' : 'carry'), options),
+      recovery: { ...revisions.recovery, save: async (slot, data, options) => {
+        const record = await makeRecord(slot, data, null, undefined, 'carry');
+        if (!record) throw new Error('Account scope changed before draft save completed.');
+        return revisions.recovery.write(record, options);
+      } },
+      checkpoint: async (slot, data, options) => {
+        const record = await makeRecord(slot, data, null, undefined, options.reason === 'save' ? 'now' : 'carry');
+        if (!record) throw new Error('Account scope changed before checkpoint completed.');
+        return revisions.commit(record, options);
+      },
     } satisfies RevisionHistoryAPI } : {}),
     async save(slot, data, picture = null) {
       // The picture's bytes are held until the record that points at them is written.
       const holds: Array<() => void> = [];
       try {
         const record = await makeRecord(slot, data, picture, undefined, 'auto', holds);
+        if (!record) return;
         await write(record);
         redrawIfRefused(record, picture);
       } finally { for (const release of holds) release(); }
@@ -366,6 +395,7 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       const holds: Array<() => void> = [];
       try {
         const record = await makeRecord(slot, data, picture, at, saved ? { time: saved } : 'auto', holds);
+        if (!record) return;
         await write(record);
         redrawIfRefused(record, picture);
       } finally { for (const release of holds) release(); }

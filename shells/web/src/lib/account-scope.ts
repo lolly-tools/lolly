@@ -8,6 +8,8 @@
  */
 import { getInstanceBase } from './instance.ts';
 
+export const POST_SIGNOUT_SCOPE_KEY = 'lolly:post-signout-scope';
+
 export interface AccountScopeIdentity {
   kind: 'local' | 'member' | 'guest';
   /** Instance origin/base, or 'local' when standalone. */
@@ -23,6 +25,7 @@ export interface AccountScopeIdentity {
 const LOCAL_SCOPE: AccountScopeIdentity = { kind: 'local', instance: 'local' };
 
 let activeScope: AccountScopeIdentity = LOCAL_SCOPE;
+let signedOutInMemory = false;
 const listeners = new Set<() => void>();
 
 function norm(value: string | null | undefined): string {
@@ -37,8 +40,29 @@ function sameScope(a: AccountScopeIdentity, b: AccountScopeIdentity): boolean {
     && (a.guestId ?? '') === (b.guestId ?? '');
 }
 
+function isPostSignOut(): boolean {
+  if (signedOutInMemory) return true;
+  try {
+    return globalThis.localStorage?.getItem(POST_SIGNOUT_SCOPE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Record that an authenticated account signed out on this device so legacy
+ * unstamped records cannot leak into the post-sign-out local session.
+ */
+export function markAccountSignedOut(): void {
+  signedOutInMemory = true;
+  try {
+    globalThis.localStorage?.setItem(POST_SIGNOUT_SCOPE_KEY, '1');
+  } catch { /* storage unavailable: in-memory guard still holds */ }
+}
+
 /** Update the active account/org scope (called by org/index.ts on session transitions). */
 export function setAccountScope(next: AccountScopeIdentity | null | undefined): void {
+  const prev = activeScope;
   const normalized: AccountScopeIdentity = !next || next.kind === 'local'
     ? LOCAL_SCOPE
     : {
@@ -48,7 +72,10 @@ export function setAccountScope(next: AccountScopeIdentity | null | undefined): 
         ...(norm(next.subject) ? { subject: norm(next.subject) } : {}),
         ...(norm(next.guestId) ? { guestId: norm(next.guestId) } : {}),
       };
-  if (sameScope(activeScope, normalized)) return;
+  if (prev.kind === 'member' && normalized.kind === 'local') {
+    markAccountSignedOut();
+  }
+  if (sameScope(prev, normalized)) return;
   activeScope = normalized;
   for (const fn of listeners) fn();
 }
@@ -85,14 +112,15 @@ export function currentAccountScopeKey(): string {
 
 /**
  * Whether a saved session stamped with `entryScope` is authorised to appear in
- * Resume or preview surfaces for `scope`.
+ * Resume, gallery tiles, previews, or history for `scope`.
  *
  * Strict isolation rules:
  * - Invited guests never see prior device or member work.
  * - Signed-in members only see entries explicitly stamped for their exact
  *   instance + org + subject (never unstamped or other-account entries).
- * - Standalone/local visitors only see local or unstamped entries (never
- *   signed-in member or guest entries left behind on a shared device).
+ * - Standalone/local visitors see explicitly `local`-stamped entries, and
+ *   legacy unstamped entries ONLY when no authenticated member has signed out
+ *   on this device (preventing pre-migration member rows from leaking after sign-out).
  */
 export function isAccountScopeAuthorised(
   entryScope: string | null | undefined,
@@ -104,11 +132,25 @@ export function isAccountScopeAuthorised(
     if (!scope.subject) return false;
     return stamped !== '' && stamped === accountScopeKey(scope);
   }
-  return stamped === '' || stamped === 'local';
+  if (stamped === 'local') return true;
+  if (stamped === '') return !isPostSignOut();
+  return false;
 }
 
-/** Test-only reset back to standalone local scope. */
+/** Filter any list of session rows to only those authorised for the active account/org scope. */
+export function filterAuthorisedSessions<T extends { accountScope?: string | null }>(
+  entries: readonly T[],
+  scope: AccountScopeIdentity = activeScope,
+): T[] {
+  return entries.filter((entry) => isAccountScopeAuthorised(entry.accountScope, scope));
+}
+
+/** Test-only reset back to standalone local scope (clears post-sign-out marker too). */
 export function _resetAccountScopeForTests(): void {
   activeScope = LOCAL_SCOPE;
+  signedOutInMemory = false;
   listeners.clear();
+  try {
+    globalThis.localStorage?.removeItem(POST_SIGNOUT_SCOPE_KEY);
+  } catch { /* ignore */ }
 }

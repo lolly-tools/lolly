@@ -37,7 +37,7 @@ import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalo
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
 import { renderFirstMinuteMarkup, renderResumeMarkup, resolveResumePiece, syncFirstMinuteVisibility, syncResumeVisibility } from './gallery-first-minute.ts';
-import { onAccountScopeChange } from '../lib/account-scope.ts';
+import { isAccountScopeAuthorised, onAccountScopeChange } from '../lib/account-scope.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
@@ -675,8 +675,11 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // the first paint waits on nothing new. Unreadable ones leave the shipped counts as they were.
     createUserTemplateStore(host).list().catch((): UserTemplate[] => []),
   ]);
-  // Trashed sessions (projects Trash, `__trash__:` slots) never list here.
-  const savedEntries = savedEntriesRaw.filter(e => !isHiddenSlot(e.slot));
+  // Trashed sessions (projects Trash, `__trash__:` slots) and sessions belonging to
+  // another account/org scope never list in Resume, tool tiles, or History.
+  const savedEntries = savedEntriesRaw.filter(
+    e => !isHiddenSlot(e.slot) && isAccountScopeAuthorised((e as { accountScope?: string }).accountScope),
+  );
 
   // Per-tool saved sessions (newest first), batch sessions excluded - they have
   // no toolId and resume into #/pro, so they're not a tool's history.
@@ -1091,9 +1094,17 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     target?.focus?.({ preventScroll: true });
   });
-  // Drop any Resume card immediately if the signed-in account or org scope changes.
+  // Purge all session-derived UI immediately if the signed-in account or org scope changes.
   cleanups.push(onAccountScopeChange(() => {
     viewEl.querySelector('[data-resume-card]')?.remove();
+    savedEntries.length = 0;
+    sortedSaved.length = 0;
+    entriesByTool.clear();
+    syncHistoryFab(viewEl.querySelector<HTMLButtonElement>('.history-fab'), 0);
+    if (mounted) {
+      render();
+      window.dispatchEvent(new Event('lolly:remount'));
+    }
   }));
   // False once this gallery is no longer the mounted view - a background job that
   // outlives it (pinSelection) checks this before touching the bar.

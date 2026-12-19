@@ -385,10 +385,17 @@ export interface Sniff {
   backup?: boolean;
   /** A Design JSON template or authoring file carrying boxes plus fields or responsive rules. */
   designTemplate?: boolean;
+  /** Ordinary photo/video/audio media that Design can open on a canvas as well as storing in Assets. */
+  canvasMedia?: boolean;
 }
 
 const isMediaFile = (f: File): boolean =>
   /^(image|video|audio)\//.test(f.type) || MEDIA_EXT_RE.test(f.name) || LIBRARY_ASSET_EXT_RE.test(f.name);
+
+const isCanvasMediaFile = (f: File): boolean =>
+  !LIBRARY_ASSET_EXT_RE.test(f.name) && !RONDO_EXT_RE.test(f.name) && !/\.(svg|svgz|psd|psb|xcf)$/i.test(f.name)
+  && (/^(?:image|video|audio)\//i.test(f.type)
+    || /\.(png|apng|jpe?g|webp|avif|gif|bmp|jxl|heic|heif|mp4|webm|mov|mp3|wav|ogg|flac|m4a)$/i.test(f.name));
 
 /**
  * True when a zip's head lists the parts a design-system container is made of.
@@ -573,7 +580,9 @@ export async function sniffFile(file: File, deep: boolean, picker: Pick<PickerMo
     && (TEXT_DROP_RE.test(file.name) || /^text\//i.test(file.type));
   // A PSD/XCF often carries an image/* MIME - the layered routes own it, not
   // the plain media ones (the library route still exists, as a flatten).
-  return { animation, design, designTemplate, pdf, pptx, docx, media: (isMediaFile(file) || !!head && (await import('../../../../engine/src/jxl.ts')).isJxl(head)) && !layers && !designTemplate, c2pa, layers, psd, archive, designSystem, lolly, textDoc, tool, data, backup };
+  const media = (isMediaFile(file) || !!head && (await import('../../../../engine/src/jxl.ts')).isJxl(head)) && !layers && !designTemplate;
+  const canvasMedia = media && !design && !animation && !pdf && !pptx && !archive && !lolly && !backup && isCanvasMediaFile(file);
+  return { animation, design, designTemplate, pdf, pptx, docx, media, canvasMedia, c2pa, layers, psd, archive, designSystem, lolly, textDoc, tool, data, backup };
 }
 
 const toolExists = (id: string): boolean =>
@@ -725,6 +734,9 @@ export function dropChooserChoices(s: Sniff, ctx: ChooserContext): DialogChoice[
     choices.push({ id: 'spreadsheet', label: t('Open in Spreadsheet'), primary: !choices.some((c) => c.primary) });
     if (ctx.has('chart')) choices.push({ id: 'chart', label: t('Chart the data') });
   }
+  if (single && s.canvasMedia && !s.design && !s.pdf && !s.pptx && !s.layers && !s.animation && has('design')) {
+    choices.push({ id: 'design-media', label: t('Edit in Design'), primary: choices.length === 0 });
+  }
   if ((single && (s.media || s.textDoc) && !s.pdf && !s.pptx) || (!single && allIngestable)) {
     choices.push({ id: 'library', label: t('Add to your library'), primary: choices.length === 0 });
   }
@@ -763,6 +775,18 @@ export function resolveDirectDropChoice(
   if (s.design && s.designSystem) return null;
   if (s.data && ctx.has('chart')) return null;
   if (!ctx.single && ctx.allDecks) return null;
+  // Ordinary photos/media can open in Design OR store in Assets - ask once when Design exists.
+  if (
+    ctx.single
+    && !s.animation
+    && !s.design
+    && !s.designTemplate
+    && !s.designSystem
+    && (s.canvasMedia === true || (s.media && s.canvasMedia === undefined))
+    && ctx.has('design')
+  ) {
+    return null;
+  }
 
   const hasChoice = (id: string): boolean => choices.some((c) => c.id === id);
   if (ctx.single && s.animation && hasChoice('animation')) return 'animation';
@@ -770,7 +794,11 @@ export function resolveDirectDropChoice(
   if (ctx.single && s.design && !s.designSystem && hasChoice('design')) return 'design';
   if (ctx.single && s.designSystem && !s.design && hasChoice('design-system')) return 'design-system';
   if (ctx.single && s.data && !ctx.has('chart') && hasChoice('spreadsheet')) return 'spreadsheet';
-  if (((ctx.single && (s.media || s.textDoc)) || (!ctx.single && ctx.allIngestable)) && hasChoice('library')) {
+  if (ctx.single && s.textDoc && hasChoice('library')) return 'library';
+  if (ctx.single && s.media && (s.canvasMedia === false || !ctx.has('design')) && hasChoice('library')) {
+    return 'library';
+  }
+  if (!ctx.single && ctx.allIngestable && hasChoice('library')) {
     return 'library';
   }
   return null;
@@ -1847,6 +1875,10 @@ export async function openDropChooser(
       }
       case 'design':
         pendingDesign = { file: first, scenes: false };
+        routeToConsumer('#/tool/design', onToolRoute('design'));
+        break;
+      case 'design-media':
+        pendingDesign = { file: first, scenes: false, media: true };
         routeToConsumer('#/tool/design', onToolRoute('design'));
         break;
       case 'rebrand':

@@ -1887,6 +1887,15 @@ html[data-a11y-previews="hidden"] .published-card-media .published-card-icon { d
   border-radius: var(--radius-sm);
   flex: 0 0 auto;
 }
+.resume-card-thumb + .resume-card-icon {
+  display: none;
+}
+html[data-a11y-previews="hidden"] .resume-card-thumb {
+  display: none;
+}
+html[data-a11y-previews="hidden"] .resume-card-thumb + .resume-card-icon {
+  display: inline-flex;
+}
 .resume-card-actions {
   display: inline-flex;
   align-items: center;
