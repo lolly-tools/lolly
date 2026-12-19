@@ -6,6 +6,57 @@
  */
 import type { CarriedLift } from '../lib/projects-tab-drop.ts';
 import type { LauncherItemRef, LauncherSlotV1 } from '../lib/launcher-store.ts';
+import { clearPlayState, flashPlayState, playHaptic, setPlayState } from '../lib/shell-play.ts';
+
+const MENU_OVERLAY_SELECTOR = '[role="menu"], .ctx-menu, .ctx-sheet-host, [data-play-strip]';
+
+/** Scoped click suppressor for pointer drags and stationary touch holds. */
+export function createLauncherClickGuard() {
+  let active = false;
+  let fromHold = false;
+  let originEl: HTMLElement | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const clear = (): void => {
+    active = false;
+    fromHold = false;
+    originEl = null;
+    if (timer !== null) { clearTimeout(timer); timer = null; }
+  };
+  return {
+    arm(el: HTMLElement): void { clear(); active = true; originEl = el; },
+    armStationaryHold(el: HTMLElement, ms = 400): void { clear(); active = true; fromHold = true; originEl = el; timer = setTimeout(clear, ms); },
+    clear,
+    onKeyDown(key: string): void { if (active && (key === 'Enter' || key === ' ')) clear(); },
+    shouldSwallow(ev: MouseEvent): boolean {
+      if (!active) return false;
+      if (fromHold && ev.detail === 0) return false;
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (target?.closest(MENU_OVERLAY_SELECTOR)) { clear(); return false; }
+      const matchesOrigin = !originEl || Boolean(target && originEl.contains(target));
+      clear();
+      return matchesOrigin;
+    },
+  };
+}
+
+export function markLauncherLift(el: HTMLElement, label: string, win: Window | null): void {
+  setPlayState(el, 'carrying', { label });
+  playHaptic('lift', { win: win ?? undefined });
+}
+
+export function markLauncherDropTarget(el: HTMLElement, label: string, win: Window | null): void {
+  setPlayState(el, 'valid-target', { label });
+  playHaptic('target', { win: win ?? undefined });
+}
+
+export function clearLauncherPlayState(el: HTMLElement | null | undefined): void {
+  clearPlayState(el);
+}
+
+export function markLauncherReturned(el: HTMLElement, focus: () => void): void {
+  focus();
+  flashPlayState(el, 'returned');
+}
 
 export interface LauncherDragOut { label(ref: LauncherItemRef): string | null; drop(ref: LauncherItemRef): void }
 

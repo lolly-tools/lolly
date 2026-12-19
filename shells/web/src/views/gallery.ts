@@ -81,6 +81,7 @@ import { resolveFirstRunToolIds, resolveFirstRunUtilityEntries } from '../lib/or
 import { loadHiddenTools, saveHiddenTools } from '../lib/hidden-tools.ts';
 import type { BulkBarConfig } from '../lib/bulk-bar.ts';
 import { galleryToProjects } from './gallery-to-projects.ts';
+import { attachGalleryPlay, gallerySheetHead, openGalleryOptionsMenu } from './gallery-play.ts';
 import { mountModal } from '../components/modal.ts';
 import type { PickerHost } from './picker.ts';
 import { announce } from '../a11y.ts';
@@ -288,7 +289,6 @@ function dimText(tool: GalleryTool | undefined): string {
 // zero dependency on the removable /pro folder.
 import { isBatchSlot } from '../lib/batch-slots.ts';
 import { captureNeutralPinned, settleForCapture } from '../lib/capture-neutral.ts';
-import { wireArrowNav } from '../lib/arrow-nav.ts';
 import { appPathname } from '../lib/any-site.ts';
 import { holdEarlyDrops } from '../lib/drop-early.ts';
 
@@ -443,9 +443,6 @@ function createGalleryLifecycle(viewEl: HTMLElement) {
   previewQueue.setPaused(true); // Wait for the welcome decision before rendering behind it.
   cleanups.push(() => previewQueue.destroy());
   cleanups.push(holdWhileBusy(previewQueue));   // no render starts while the person scrolls or types
-  // Arrow keys walk the cards once one has focus (lib/arrow-nav.ts), landing on each
-  // card's name link, so browsing never means tabbing through every dot and "+ New".
-  cleanups.push(wireArrowNav(viewEl, { items: '.gtile', primary: '.gtile-name' }));
   // What a card looks like before its preview is drawn. A Back from a tool that is still
   // opening shows the old snapshot until this gallery looks the same (view-fade.ts
   // viewSettled, which reads this attribute), so no card shows empty at the swap.
@@ -775,6 +772,25 @@ function createGalleryPosters(ctx: {
   return { armCarousels, patchTheme, disconnect: () => carouselObserver?.disconnect() };
 }
 
+/** Warm the matching lazy editor chunk for a pinned tool so offline boot succeeds. */
+function warmEditorChunk(layout: string | undefined): void {
+  if (layout === 'editor') void import('./free-canvas.ts').catch(() => {});
+  else if (layout === 'document') void import('./doc-editor.ts').catch(() => {});
+  else if (layout === 'deck') void import('./deck-editor.ts').catch(() => {});
+}
+
+/** Convert a catalog tool into a featured-strip entry (utility tools lead with their icon). */
+function toFeaturedEntry(t: GalleryTool): FeaturedEntry {
+  const iconHero = t.category === 'utility';
+  const featured = t.featured ?? { blurb: t.description };
+  return {
+    id: t.id, name: t.name, icon: iconHero ? utilityToolIcon(t.id, t.icon) : t.icon, version: t.version, galleryPreview: !iconHero,
+    formats: coverFormats(t), status: t.status,
+    examples: iconHero ? undefined : t.examples,
+    featured: iconHero && featured.variants ? { ...featured, variants: undefined } : featured,
+  };
+}
+
 export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts: GalleryMountOpts = {}): Promise<void> {
   if (!opts.only && redirectToDefaultView()) return;
   const generation = previewGeneration();
@@ -925,7 +941,12 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // Tools we can spin fresh sessions from + edit in THIS shell (excludes desktop-only
   // "unavailable" tools, which can't mount here - same gate as pinnableIds).
   const copyableIds = (): string[] => selectedToolIds().filter(id => !unavailableIds.has(id));
-  const toProjects = galleryToProjects(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)));
+  const galleryScope = opts.only === 'utility' ? 'gallery-utilities' : 'gallery-tools';
+  const toProjects = galleryToProjects(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)), {
+    scope: galleryScope,
+    originHash: opts.only === 'utility' ? '#/u' : '#/tools',
+    tileOf: (ref) => viewEl.querySelector<HTMLElement>(`.gtile[data-select-ref="${cssEscape(ref)}"]`) ?? undefined,
+  });
 
   // The floating selection bar (lib/bulk-bar.ts - shared with projects/catalog).
   // Labels are smart toggles read at sync time: all-favourited → Unfavourite, etc.
@@ -978,16 +999,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     else bulkMod?.syncBulkBar(viewEl, bulkBarCfg);
   };
 
-  // Editor-layout tools mount an extra lazy view chunk (free-canvas / doc-editor /
-  // deck-editor - see views/tool.ts). Warm the matching import when a tool is
-  // pinned, and once per gallery mount for already-pinned tools, so the chunk
-  // lands in the SW's cache-first bucket and a pinned editor tool still boots
-  // offline. import() promises are cached, so repeats are free.
-  const warmEditorChunk = (layout: string | undefined): void => {
-    if (layout === 'editor') void import('./free-canvas.ts').catch(() => {});
-    else if (layout === 'document') void import('./doc-editor.ts').catch(() => {});
-    else if (layout === 'deck') void import('./deck-editor.ts').catch(() => {});
-  };
   if (pinnedTools.size) {
     void pinnedRenderLayouts().then(layouts => layouts.forEach(warmEditorChunk)).catch(() => {});
   }
@@ -996,28 +1007,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // Utilities grid, the one place those tiles exist.
   const favCount = (): number => index.tools.filter(t => favourites.has(t.id) && !hidden.has(t.category) && !hiddenTools.has(t.id)).length
     + (opts.only === 'utility' ? utilityViews(speechOk).filter(v => favourites.has(viewFavKey(v.id)) && !hiddenTools.has(viewFavKey(v.id))).length : 0);
-
-  // A catalog tool → a featured-strip entry. A tool with no manifest `featured` block
-  // (a favourited plain tool) still gets one, falling back to its description as the
-  // blurb - the same shape the Utilities strip uses.
-  // Utility tools lead with their ICON, not a preview: every utility's resting
-  // state is the same empty drop area, so a strip of them is indistinguishable
-  // screenshots. Dropping preview + examples leaves the row's always-present
-  // icon fallback (.ftile-iconfill) as the tile art, which is what tells the
-  // utilities apart. (Revisit if utility tiles ever get a "after a file went
-  // through" look worth showing.)
-  const toFeaturedEntry = (t: GalleryTool): FeaturedEntry => {
-    const iconHero = t.category === 'utility';
-    const featured = t.featured ?? { blurb: t.description };
-    return {
-      id: t.id, name: t.name, icon: iconHero ? utilityToolIcon(t.id, t.icon) : t.icon, version: t.version, galleryPreview: !iconHero,
-      formats: coverFormats(t), status: t.status,
-      examples: iconHero ? undefined : t.examples,
-      // `featured.variants` is the pre-`examples` alias resolveExamples() still
-      // honours, so an icon-hero entry must shed it too or the looks come back.
-      featured: iconHero && featured.variants ? { ...featured, variants: undefined } : featured,
-    };
-  };
 
   const firstRunSpec = () => (profile?.favourites !== undefined || isProgrammeMember())
     ? null
@@ -1299,7 +1288,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // same-origin; a right-click landing in that sliver just no-ops that once. ctxMod backs
   // tileMenuHtml/bulkMenuHtml's menuItemHtml, which only run via the callbacks below.
   let ctxMod: typeof import('../lib/context-menu.ts') | null = null;
-  let ctxMenuRef: { close(): void } | null = null;
+  let ctxMenuRef: import('../lib/context-menu.ts').TileContextMenuHandle | null = null;
   void import('../lib/context-menu.ts').then((m) => {
     // Boot mounts the gallery twice in quick succession (the first paint, then the
     // catalog-sync remount). A first mount torn down before this chunk arrived used to
@@ -1316,6 +1305,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       isBulkTarget: (ref) => !ref.startsWith('group:') && selected.size > 1 && selected.has(ref),
       singleHtml: (tgt) => tileMenuHtml(tgt.ref),
       bulkHtml: () => bulkMenuHtml(),
+      presentation: 'sheet',
+      head: (tgt, kind) => gallerySheetHead(tgt, kind, (ref) => (isViewRef(ref) ? viewByRef(ref)?.name : toolById.get(ref)?.name)),
       onAction: (act, tgt) => { void onMenuAction(act, tgt?.ref ?? null); },
     });
     ctxMenuRef = ctxMenu;
@@ -1663,7 +1654,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         tileOf: (id) => tileById.get(id),
       }),
       isEnabled: isLauncherGestureEnabled,
-      onDragMove: () => ctxMenuRef?.close(), dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
+      onDragMove: () => ctxMenuRef?.close(),
+      onStationaryHold: (ref, tile, coords) => openGalleryOptionsMenu(ctxMenuRef, selected, ref, tile, coords),
+      dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
       onCloseGroup: () => placeGalleryBulkBar(viewEl, viewEl.querySelector('.gallery')),
       onOpenGroup: (_groupId, popoverGridEl) => {
         placeGalleryBulkBar(viewEl, popoverGridEl.parentElement);
@@ -1686,6 +1679,14 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     });
     cleanups.push(() => launcher?.destroy());
   }
+  const galleryPlay = attachGalleryPlay(masonry, cleanups, {
+    viewEl,
+    scope: galleryScope,
+    canAddToProjects: (ref) => toProjects.canAdd([ref]),
+    onAddToProjects: (ref, tile) => toProjects.add([ref], null, { sourceEl: tile }),
+    onOpenOptions: (ref, tile, coords, anchor) => openGalleryOptionsMenu(ctxMenuRef, selected, ref, tile, coords, anchor ?? null),
+    isTouchShortcutSuppressed: () => isLauncherGestureEnabled(),
+  });
   const utilTones = mountUtilityDualTones(viewEl, host, () => launcher?.refreshPreviews());
   cleanups.push(() => utilTones.destroy());
 
@@ -1739,6 +1740,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     armPreviewReveal(masonry, animateReveal && !paintedFromSlim);
     armCarousels();   // covers first across the entire grid; extra templates remain lazy
     armMotion();      // motion previews: hover/focus on a mouse, the centered tile on touch
+    galleryPlay?.sync();
+    // Restore return focus for both Tools and Utilities (not gated on isReturning, which only tracks tool routes).
+    if (firstPaint) galleryPlay?.restoreReturnFocus();
     firstPaint = false;
     // Hand THIS grid to the mount that will upgrade it, if it is a slim paint (see
     // slimPaintedGrid). Nothing to hand on otherwise - the top of the mount already
@@ -1815,6 +1819,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // Re-apply the selection highlight - render() rebuilds tiles unselected, and a
     // filter pass may have moved tiles under a live selection.
     paintSelection();
+    galleryPlay?.sync();
     previewQueue.wake();
     if (shown === 0) {
       noResults.innerHTML = query

@@ -56,6 +56,7 @@ import { attachShareMeter } from '../lib/url-budget-gauge.ts';
 import type { NarrationActions } from './design-ports.ts';
 import type { DesignViewMode } from './design-workspace.ts';
 import { mountRollingDigits } from '../components/rolling-digits.ts';
+import { mountDesignPlay } from './design-play.ts';
 
 /**
  * Every capability the bar needs, injected. Nothing is imported from the editor:
@@ -499,6 +500,19 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
   }
 
   opts.stageEl.appendChild(root);
+
+  const designPlay = mountDesignPlay({
+    stageEl: opts.stageEl,
+    topbarEl: root,
+    toolName: opts.toolName,
+    zoom: opts.zoom,
+    history: {
+      undo: () => opts.history.undo(),
+      canUndo: () => !undoBtn.disabled,
+    },
+    exportSheet: () => opts.exportSheet(),
+    onSave: opts.onSave,
+  });
 
   // ── menus ───────────────────────────────────────────────────────────────────
   // Deliberately NOT free-canvas's spawnPopover: importing it would drag the whole
@@ -1012,6 +1026,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
     syncDock();
     const framed = opts.hasFrames();
     fitArtBtn.disabled = !framed;
+    designPlay.sync();
     measure();
   }
 
@@ -1039,6 +1054,7 @@ export function mountDesignTopbar(opts: DesignTopbarOpts): DesignTopbar {
         opts.canvasEl.dispatchEvent(new Event('canvas-resize'));
       }
       document.documentElement.style.removeProperty('--design-topbar-h');
+      designPlay.destroy();
       root.remove();
     },
   };
