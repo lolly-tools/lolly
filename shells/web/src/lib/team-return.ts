@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { validArrivalId } from './arrival-intent.ts';
 import { toolAddressKey } from './tool-reload.ts';
 import { getInstanceBase } from './instance.ts';
 import { getSessionSource } from './session-source.ts';
@@ -18,7 +19,7 @@ export function protectTeamReturn(win: Window) {
   try { saved = JSON.parse(win.sessionStorage.getItem(TEAM_ORIGIN_STORAGE_KEY) || 'null'); }
   catch { return; }
   if (typeof saved?.hash !== 'string' || toolAddressKey(saved.hash) !== toolAddressKey(address)
-    || typeof saved.sessionId !== 'string' || !/^[\w.~-]{1,200}$/.test(saved.sessionId)) return;
+    || typeof saved.sessionId !== 'string' || !validArrivalId(saved.sessionId)) return;
   const target = '#/team/' + saved.sessionId;
   win.history.replaceState(win.history.state, '', '/' + target);
   return async () => {

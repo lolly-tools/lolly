@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
+function ceremonyPath(path: string) {
+  return /^(#\/join(?:-reply)?)(?:\/|$)/.exec(path)?.[1];
+}
+
+export function validArrivalId(id: string): boolean {
+  return id !== '.' && id !== '..' && /^[\w.~-]{1,200}$/.test(id);
+}
+
 /** Classify the destination, never the person's rights. Work resolves those on each read. */
 export function arrivalIntent(hash: string) {
   const [path = '', query] = hash.split('?');
-  if (/^#\/join(?:-reply)?$/.test(path)) return 'room';
+  if (ceremonyPath(path)) return 'room';
   if (/^#\/task(?:\/|$)/.test(path)) return 'request';
   if (/^#\/team\/project(?:\/|$)/.test(path) ||
     (/^#\/(?:projects|p)$/.test(path) && new URLSearchParams(query).has('team'))) return 'project';
@@ -25,20 +33,20 @@ export function prepareArrival(win: Window): void {
   const route = !hash || hash === '#/' ? '#' + pathname + search : hash;
   if (!arrivalIntent(route)) return;
   visiting = true;
-  const [path = '', raw] = route.split('?');
+  const [original = '', raw] = route.split('?');
+  const path = ceremonyPath(original);
   const query = new URLSearchParams(raw);
-  if (path === '#/join' || path === '#/join-reply') {
-    const field = path === '#/join' ? 'inv' : 'ans';
+  if (path) {
+    const field = path === '#/join' ? 'inv' : query.has('ans') ? 'ans' : 'sig';
     if (query.has(field)) {
       const ref = crypto.randomUUID();
-      const value = JSON.stringify({ path, token: query.get(field), until: Date.now() + lifetime });
+      const value = JSON.stringify({ path, field, token: query.get(field), until: Date.now() + lifetime });
       pending = { ref, value };
       try { win.sessionStorage.setItem(key(ref), value); } catch { /* in memory only */ }
       query.set('ref', ref);
     }
   }
-  if (route.startsWith('#/p?') || route.startsWith('#/projects?')) return;
-  const safe = arrivalReturn('/' + path + '?' + query);
+  const safe = arrivalReturn('/' + (path ?? original) + '?' + query);
   if (safe !== pathname + search + hash) win.history.replaceState(win.history.state, '', safe);
 }
 
@@ -46,16 +54,18 @@ export function prepareArrival(win: Window): void {
  * invitation, never an invitation to start a different task. */
 export function ceremonyParams(win: Window, path: string, params: string): string {
   const ref = new URLSearchParams(params).get('ref');
-  if (ref === null) return '';
-  const field = path === '#/join' ? 'inv' : 'ans';
+  const route = ceremonyPath(path);
+  if (!route || ref === null) return '';
+  const field = route === '#/join' ? 'inv' : 'ans';
   if (handle.test(ref)) {
     try {
       const stored = pending?.ref === ref ? pending.value : win.sessionStorage.getItem(key(ref));
       const item = JSON.parse(stored || 'null');
-      if (item?.path === path && item.until > Date.now() && typeof item.token === 'string') {
+      if (item?.path === route && item.until > Date.now() && typeof item.token === 'string') {
         pending = { ref, value: stored ?? '' };
         try { win.sessionStorage.removeItem(key(ref)); } catch { /* tab storage blocked */ }
-        return new URLSearchParams({ [field]: item.token }).toString();
+        const name = field === 'ans' && item.field === 'sig' ? 'sig' : field;
+        return new URLSearchParams({ [name]: item.token }).toString();
       }
       win.sessionStorage.removeItem(key(ref));
     } catch { /* unavailable after return */ }
@@ -69,11 +79,12 @@ export function arrivalReturn(address: string): string {
   if (/^\/l\//.test(address) || /[?&]deep-link=/.test(address.split('#')[0] ?? '')) return '/';
   if (!arrivalIntent(hash)) return address;
   const [encoded = '', raw] = hash.split('?');
-  let path = encoded;
+  let path = ceremonyPath(encoded) ?? encoded;
   if (encoded.startsWith('#/team/') || encoded.startsWith('#/task/')) {
     try { path = decodeURIComponent(encoded); } catch { return encoded.startsWith('#/task/') ? '/#/task/' : '/#/team/'; }
   }
-  if (/^#\/(team|task)\//.test(path) && !/^#\/(?:team\/(?:project\/)?|task\/)[\w.~-]{1,200}$/.test(path)) {
+  const prefix = /^#\/(?:team\/(?:project\/)?|task\/)/.exec(path)?.[0];
+  if (prefix && !validArrivalId(path.slice(prefix.length))) {
     return path.startsWith('#/task/') ? '/#/task/' : '/#/team/';
   }
   const params = new URLSearchParams(raw);

@@ -10,7 +10,7 @@ Object.assign(globalThis, { window: win, document: win.document, location: win.l
 const { arrivalIntent, arrivalReturn, ceremonyParams, prepareArrival, taskVisit } = await import('../lib/arrival-intent.ts');
 const { deepLinkToHash } = await import('../lib/deep-link.ts');
 const { galleryWelcomeStep } = await import('../views/gallery-welcome.ts');
-const { switchAccountHref, loginHref } = await import('./team-link-shared.ts');
+const { switchAccountHref, loginHref, watchArrival } = await import('./team-link-shared.ts');
 const { mountRequest, readRequest, requestScope } = await import('./task-arrival.ts');
 const { protectTeamReturn, TEAM_ORIGIN_STORAGE_KEY } = await import('../lib/team-return.ts');
 const { registerSessionSource } = await import('../lib/session-source.ts');
@@ -84,6 +84,74 @@ test('private ceremony survives login and account selection through a tab refere
   assert.equal(arrivalReturn('/l/invite/secret'), '/');
   assert.equal(arrivalReturn('/?deep-link=bad&inv=secret'), '/');
   assert.doesNotMatch(JSON.stringify(calls.map(c => c.mock.calls)), /sensitive|secret/);
+});
+
+test('join variants keep only a tab reference and recover the original ceremony field', () => {
+  for (const [path, field, canonical] of [
+    ['#/join/', 'inv', '#/join'], ['#/join/x', 'inv', '#/join'],
+    ['#/join-reply/', 'ans', '#/join-reply'], ['#/join-reply/x', 'sig', '#/join-reply'],
+    ['#/join-reply', 'sig', '#/join-reply'], ['#/join-reply', 'ans', '#/join-reply'],
+  ] as const) {
+    const raw = path + '?' + field + '=SECRET%2Bvalue&inv=ignored&sig=ignored';
+    assert.equal(arrivalIntent(raw), 'room');
+    assert.equal(arrivalReturn('/' + raw), '/' + canonical);
+    visit(raw);
+    const [route, params] = location.hash.split('?');
+    assert.equal(route, canonical);
+    assert.match(params!, /^ref=[a-f0-9-]{36}$/);
+    assert.doesNotMatch(location.href + JSON.stringify(win.history.state) + switchAccountHref('/' + raw), /SECRET|ignored/);
+    visit('#/join?inv=other');
+    assert.equal(ceremonyParams(window, canonical, params!), field + '=SECRET%2Bvalue');
+  }
+  assert.equal(arrivalIntent('#/joining'), null);
+});
+
+test('team project list arrivals strip extra search and hash credentials', () => {
+  for (const path of ['p', 'projects']) {
+    for (const address of ['?inv=SECRET#/' + path + '?team=p1', '#/' + path + '?team=p1&token=SECRET',
+      path + '?team=p1&token=SECRET']) {
+      visit(address);
+      assert.equal(location.href, location.origin + '/#/' + path + '?team=p1');
+    }
+  }
+});
+
+test('dot segments cannot become task, project or saved session destinations', () => {
+  const hash = '#/tool/design?title=private';
+  for (const sessionId of ['.', '..']) {
+    for (const id of [sessionId, sessionId.replaceAll('.', '%2E')]) {
+      assert.equal(arrivalReturn('/#/team/' + id), '/#/team/');
+      assert.equal(arrivalReturn('/#/team/project/' + id), '/#/team/');
+      assert.equal(arrivalReturn('/#/task/' + id), '/#/task/');
+    }
+    visit(hash);
+    sessionStorage.setItem(TEAM_ORIGIN_STORAGE_KEY, JSON.stringify({ hash, sessionId }));
+    assert.equal(protectTeamReturn(window), undefined);
+    assert.equal(location.hash, hash);
+  }
+  sessionStorage.removeItem(TEAM_ORIGIN_STORAGE_KEY);
+});
+
+test('org cache changes clear previews before reload unless both identities match', () => {
+  const known = JSON.stringify({ config: { session: { user: { sub: 'a' } } } });
+  const unknown = JSON.stringify({ config: {} });
+  const key = 'lolly:org-config:instance';
+  const events: string[] = [];
+  const tab = Object.assign(new win.EventTarget(), {
+    location: { reload: () => events.push(view.textContent || 'cleared') },
+  });
+  Object.assign(globalThis, { window: tab });
+  try {
+    for (const newValue of [unknown, null, known]) {
+      view.textContent = 'preview';
+      const stop = watchArrival(view, () => events.push('invalidated'), () => {});
+      tab.dispatchEvent(new win.StorageEvent('storage', { key, oldValue: known, newValue: known }));
+      assert.equal(view.textContent, 'preview');
+      tab.dispatchEvent(new win.StorageEvent('storage', { key, oldValue: '{"config":{"inboxUnread":1}}', newValue }));
+      assert.deepEqual(events.splice(0), ['invalidated', 'cleared']);
+      stop();
+    }
+  } finally { Object.assign(globalThis, { window: win }); }
 });
 
 test('reject unsupported actions and discard unrecognised credentials before rendering', () => {
@@ -186,6 +254,8 @@ test('native startup claims only the task and hands other events back exactly on
   const file = { kind: 'openFile', value: '123' };
   const ios = await mobileArrival(window, async () => [file, { kind: 'deepLink', value: 'lolly://team/project/p' }]);
   assert.equal(ios, '#/team/project/p');
+  const https = await mobileArrival(window, async () => [{ kind: 'deepLink', value: 'https://instance.test/team/s#/' }]);
+  assert.equal(https, '#/team/s');
   assert.deepEqual(takeMobileEvents(), [file]);
   assert.deepEqual(takeMobileEvents(), []);
   const android = { LollyShare: { pendingDeepLink: () => 'https://instance.test/#/task/abc' } };

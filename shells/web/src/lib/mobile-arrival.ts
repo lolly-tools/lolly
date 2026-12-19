@@ -20,7 +20,7 @@ export async function mobileArrival(win: Window, invoke = tauriInvoke()): Promis
       if (!hash && /^https?:\/\//i.test(event.value)) {
         try {
           const url = new URL(event.value);
-          hash = url.hash || '#' + url.pathname + url.search;
+          hash = !url.hash || url.hash === '#/' ? '#' + url.pathname + url.search : url.hash;
         } catch { continue; }
       }
       if (hash && arrivalIntent(hash)) { destination = hash; continue; }

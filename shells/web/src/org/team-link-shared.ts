@@ -18,7 +18,7 @@
  */
 import '../styles/parts/team-projects.css';
 import { instancePath } from '../lib/instance.ts';
-import { arrivalReturn } from '../lib/arrival-intent.ts';
+import { arrivalReturn, validArrivalId } from '../lib/arrival-intent.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { announce } from '../a11y.ts';
 import { tRaw } from '../i18n.ts';
@@ -31,8 +31,7 @@ export function teamLinkSessionId(raw: string | null | undefined): string {
   let id = String(raw ?? '');
   try { id = decodeURIComponent(id); } catch { return ''; }
   id = id.trim();
-  if (id === '.' || id === '..') return '';
-  return /^[A-Za-z0-9._~-]{1,200}$/.test(id) ? id : '';
+  return validArrivalId(id) ? id : '';
 }
 
 /** What the route should do, decided from what this shell knows. Pure. */
@@ -245,7 +244,8 @@ export function watchArrival(view: HTMLElement, invalidate: () => void, resume: 
           const session = JSON.parse(raw || 'null')?.config?.session;
           return session?.user?.sub ?? session?.sub;
         };
-        if (event.newValue && sub(event.newValue) === sub(event.oldValue)) return;
+        const next = sub(event.newValue);
+        if (next && next === sub(event.oldValue)) return;
       } catch { /* Recheck an unreadable identity. */ }
     } else if (event.key && !event.key.startsWith('lolly:signed-out:')) return;
     hide();
