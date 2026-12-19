@@ -1379,20 +1379,36 @@ function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGa
     .then(async () => { try { await mergeInstalledToolsIntoIndex(); } catch { /* no installed tools / no index yet */ } });
 }
 
-async function boot(): Promise<void> {
+/** The route a hover/press is aimed at: the first path segment of the nearest
+ *  link's hash (an `<a href>` or a jelly-button's `data-href`), else a
+ *  `[data-route]` control's own value. Null when the target is neither. */
+function intentRoute(el: Element): string | null {
+  const link = el.closest<HTMLElement>('a[href], [data-href]');
+  const href = link?.getAttribute('href') ?? link?.getAttribute('data-href') ?? '';
+  const hash = href.slice(href.indexOf('#') + 1);
+  const seg = href.includes('#') ? hash.split('?')[0]?.split('/').filter(Boolean)[0] : undefined;
+  return seg ?? el.closest<HTMLElement>('[data-route]')?.dataset.route ?? null;
+}
+
+async function prepareBootArrival(): Promise<(() => Promise<void>) | undefined> {
   const launchLink = new URLSearchParams(location.search).get('deep-link');
   const destination = launchLink ? deepLinkToHash(launchLink)
     : isTauriMobileShell() ? await import('./lib/mobile-arrival.ts').then(m => m.mobileArrival(window)).catch(() => null) : null;
   if (destination && arrivalIntent(destination)) history.replaceState(history.state, '', '/' + destination);
-  const restoreTeam = protectTeamReturn(window);
+  return protectTeamReturn(window);
+}
+
+async function boot(): Promise<void> {
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
+  const restoreTeam = await prepareBootArrival();
+  const resolvedRoute = parseRoute();
   // The gallery's code is a graph of about 58 chunks that the first navigate() used to
   // request only after every await below (713 ms of a 2,063 ms cold phone boot, plan
   // 371). Start it now for a route that shows the gallery; navigate()'s own import
   // reuses this one. Not awaited, and still a lazy chunk: nothing joins the boot chunk.
-  if (bootRoute.name === 'gallery' || bootRoute.name === 'utilities') void import('./views/gallery.ts').catch(() => {});
+  if (resolvedRoute.name === 'gallery' || resolvedRoute.name === 'utilities') void import('./views/gallery.ts').catch(() => {});
   watchCardActivation();
   mountViewAsBanner(document, () => stopViewAs(instanceFetch));
   installToolByteVerification();
@@ -2356,16 +2372,6 @@ async function boot(): Promise<void> {
     warmSecondary.set('p', projects);
     for (const k of ['a', 'assets', 'c', 'catalog']) warmSecondary.set(k, catalog);
   }
-  /** The route a hover/press is aimed at: the first path segment of the nearest
-   *  link's hash (an `<a href>` or a jelly-button's `data-href`), else a
-   *  `[data-route]` control's own value. Null when the target is neither. */
-  const intentRoute = (el: Element): string | null => {
-    const link = el.closest<HTMLElement>('a[href], [data-href]');
-    const href = link?.getAttribute('href') ?? link?.getAttribute('data-href') ?? '';
-    const hash = href.slice(href.indexOf('#') + 1);
-    const seg = href.includes('#') ? hash.split('?')[0]?.split('/').filter(Boolean)[0] : undefined;
-    return seg ?? el.closest<HTMLElement>('[data-route]')?.dataset.route ?? null;
-  };
   const views = new Set(warmSecondary.values()).size;
   const warmedViews = new Set<() => void>();
   let toolWarmed = false;
