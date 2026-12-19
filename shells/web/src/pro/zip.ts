@@ -359,9 +359,10 @@ export async function saveBlob(blob: Blob, filename: string): Promise<void> {
  */
 export async function saveSequential(
   files: Array<{ name: string; blob: Blob }>,
-  { delayMs = 600, onSaved }: { delayMs?: number; onSaved?: (done: number, total: number) => void } = {},
+  { delayMs = 600, onSaved, beforeSave }: { beforeSave?: () => boolean; delayMs?: number; onSaved?: (done: number, total: number) => void } = {},
 ): Promise<void> {
   for (let i = 0; i < files.length; i++) {
+    if (beforeSave && !beforeSave()) return;
     await saveBlob(files[i]!.blob, files[i]!.name);
     onSaved?.(i + 1, files.length);
     if (i < files.length - 1) {

@@ -72,7 +72,7 @@ import {
 } from '@lolly/engine';
 import { packGifAlpha } from './gif-alpha.ts';
 import type { LosslessTrimCtx, LosslessTrimResult } from './lossless-trim.ts';
-import { startJob, type JobHandle } from './jobs.ts';
+import { startJob, cancelJob, jobPhase, type Schedule, type JobHandle } from './jobs.ts';
 import { DerivedCreditError, STAMPABLE_FORMATS, derivedRights, type DerivedSource } from './derived-asset.ts';
 import { t, tRaw } from '../i18n.ts';
 import type {
@@ -391,6 +391,11 @@ export async function runFramePipeline(
         return { cancelled: true };
       }
       const out = await op(frame);
+      if (ctx.isCancelled?.()) {
+        await writer.abort('cancelled');
+        await reader.close();
+        return { cancelled: true };
+      }
       await writer.write(out);
       done++;
       ctx.onProgress?.(done, total);
@@ -1412,6 +1417,7 @@ export interface VideoStampOpts {
 }
 
 export interface VideoJobDeps {
+  permitted?: () => boolean;
   openReader?: (blob: Blob, fps: number, range?: VideoRange) => Promise<VideoFrameReader>;
   openMatteWriter?: (format: 'webp' | 'png' | 'gif', fps: number) => VideoFrameWriter;
   /** The transparent-VIDEO writer (matte → alpha WebM/Matroska with sound). */
@@ -1602,7 +1608,7 @@ export async function transcodeVideo(
  * stamp and the user-asset save around it.
  */
 export async function runVideoJob(
-  host: VideoJobHost, req: VideoJobRequest, ctx: PipelineCtx & { signal?: AbortSignal } = {}, deps: VideoJobDeps = {},
+  host: VideoJobHost, req: VideoJobRequest, ctx: PipelineCtx & { signal?: AbortSignal; onSaving?: () => void } = {}, deps: VideoJobDeps = {},
 ): Promise<AssetRef | null> {
   const fetchBytes = deps.fetchBytes ?? defaultFetchBytes;
   const { blob: sourceBlob, bytes: sourceBytes } = await fetchBytes(req.source);
@@ -1677,6 +1683,10 @@ export async function runVideoJob(
     const now = Date.now();
     const { id, name } = videoJobIds(req.op, req.sourceName, outFormat, now);
     const aiGenerated = prov.aiGenerated ?? req.aiGeneratedSource;
+    if (ctx.isCancelled?.()) return null;
+    ctx.onSaving?.();
+    if (deps.permitted && !deps.permitted()) throw new DOMException('Access denied', 'NotAllowedError');
+    if (ctx.isCancelled?.()) return null;
     await host.assets._uploadUserAsset({
       id,
       type: assetType,
@@ -1929,35 +1939,56 @@ export async function probeVideoJob(
  */
 export function runVideoJobAsJob(
   host: VideoJobHost, req: VideoJobRequest,
-  hooks: { onComplete?: (ref: AssetRef) => void; onError?: (err: unknown) => void } = {},
+  hooks: { schedule?: Schedule; onComplete?: (ref: AssetRef) => void; onError?: (err: unknown) => void } = {},
   deps: VideoJobDeps = {},
 ): JobHandle {
+  req = structuredClone(req);
+  const revision = crypto.randomUUID();
+  let original: Blob | undefined = req.source instanceof Blob ? req.source : undefined;
+  const load = async (source: VideoJobSource) => {
+    if (original) return defaultFetchBytes(original);
+    const loaded = await (deps.fetchBytes ?? defaultFetchBytes)(source);
+    original = loaded.blob;
+    return loaded;
+  };
   const title = req.op === 'matte' ? t('Removing background')
     : req.op === 'crop' ? t('Cropping video')
     : req.op === 'grade' ? t('Grading video')
     : req.op === 'trim' ? t('Trimming video')
     : t('Upscaling video');
-  const controller = new AbortController();
-  const job = startJob({ title, cancel: () => controller.abort() });
-  void (async (): Promise<void> => {
-    try {
-      await job.started;
-      if (job.cancelled) return;
-      const ref = await runVideoJob(host, req, {
-        signal: controller.signal,
-        isCancelled: () => job.cancelled,
-        onProgress: (done, total) => job.progress(done, total),
-      }, deps);
-      if (job.cancelled) return;
-      if (ref) { job.finish(ref); hooks.onComplete?.(ref); }
-      else job.finish();
-    } catch (err) {
-      if (job.cancelled || (err as Error | null)?.name === 'AbortError') return;
-      job.fail(err);
-      hooks.onError?.(err);
-    } finally {
-      job.settle();
-    }
-  })();
-  return job;
+  const start = (attempt: number): JobHandle => {
+    const controller = new AbortController();
+    const job = startJob({ title, cancel: () => controller.abort(), schedule: attempt === 1 ? hooks.schedule : undefined,
+      capture: { revision, destination: 'library', attempt, settings: { op: req.op, range: req.range, params: req[req.op] } },
+      // A URL that could not be read has no pinned bytes to retry.
+      canRetry: () => !!original,
+      retry: () => start(attempt + 1),
+    });
+    void (async (): Promise<void> => {
+      try {
+        await job.started;
+        if (job.cancelled) return;
+        if (deps.permitted && !deps.permitted()) throw new DOMException('Access denied', 'NotAllowedError');
+        jobPhase(job, 'rendering');
+        const ref = await runVideoJob(host, req, {
+          onSaving: () => jobPhase(job, 'saving'),
+          signal: controller.signal,
+          isCancelled: () => job.cancelled,
+          onProgress: (done, total) => job.progress(done, total),
+        }, { ...deps, fetchBytes: load });
+        if (job.cancelled) return;
+        if (ref) { jobPhase(job, 'saved'); job.finish(ref); hooks.onComplete?.(ref); }
+        else cancelJob(job.id);
+      } catch (err) {
+        if (job.cancelled) return;
+        if ((err as Error | null)?.name === 'AbortError') { cancelJob(job.id); return; }
+        job.fail(err);
+        hooks.onError?.(err);
+      } finally {
+        job.settle();
+      }
+    })();
+    return job;
+  };
+  return start(1);
 }

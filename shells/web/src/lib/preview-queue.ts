@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { directExportActive, observeExports } from '../bridge/export-progress.ts';
+import { renderBusy, subscribe } from './jobs.ts';
 import { previewDeadline } from './preview-deadline.ts';
 /**
  * One serial idle queue shared by the gallery grid and featured strips.
@@ -51,7 +53,14 @@ export function createPreviewQueue(
   /** Short holds from moving strips (a Cover Flow swipe), counted so two strips and
    *  the welcome dialog's setPaused never release each other's pause. */
   let holds = 0;
-  const halted = (): boolean => destroyed || paused || holds > 0;
+  const exporting = () => directExportActive() || renderBusy();
+  const halted = (): boolean => destroyed || paused || holds > 0 || exporting();
+  const sync = () => {
+    if (exporting()) { cancel?.(); cancel = undefined; }
+    else wake();
+  };
+  const unsubscribe = subscribe(sync);
+  const stopObserving = observeExports(sync);
 
   function waitForGate(): void {
     if (gateWait || !drawGate) return;
@@ -114,7 +123,7 @@ export function createPreviewQueue(
         wake();
       };
     },
-    destroy(): void { destroyed = true; tasks = []; cancel?.(); cancel = undefined; },
+    destroy(): void { unsubscribe(); stopObserving(); destroyed = true; tasks = []; cancel?.(); cancel = undefined; },
   };
 }
 

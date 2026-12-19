@@ -19,6 +19,7 @@
  * owns that). Lazy-loaded, like matte-dialog / extract-audio.
  */
 import { mountModal } from '../components/modal.ts';
+import { videoSchedule, videoScheduleHtml } from '../lib/video-schedule.ts';
 import { escapeHtml } from '../lib/html.ts';
 import { t, tRaw } from '../i18n.ts';
 import {
@@ -174,6 +175,7 @@ export function openVideoJobDialog(host: VideoJobHost, opts: VideoJobDialogOpts)
       ${modelNote}
       <p class="modal-msg vjob-estimate" data-estimate aria-live="polite"></p>
       <p class="modal-msg vjob-status" data-status role="status" aria-live="polite" hidden></p>
+      ${videoScheduleHtml()}
       <div class="modal-actions">
         <button type="button" class="btn" data-act="cancel">${escapeHtml(t('Cancel'))}</button>
         <button type="button" class="btn btn--primary" data-act="go" disabled>${escapeHtml(t('Run'))}</button>
@@ -371,6 +373,7 @@ export function openVideoJobDialog(host: VideoJobHost, opts: VideoJobDialogOpts)
       goBtn.disabled = true;
       // Kick off the background job; the global toast owns progress from here.
       runVideoJobAsJob(host, buildRequest(), {
+        schedule: videoSchedule(el),
         onComplete: (ref) => opts.onComplete?.(ref),
         onError: (err) => host.log?.('error', 'Video job failed', { error: String(err) }),
       });
