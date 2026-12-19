@@ -44,7 +44,9 @@ import { appPathname } from './lib/any-site.ts';
 import { applyIframeModeAttr, forwardDeckKeys, isIframeMode } from './lib/iframe-mode.ts';
 import { hydrateChromeFollow } from './lib/chrome-follow.ts';
 import { computeViewportInsets } from './lib/viewport-insets.ts';
-import { initI18n, loadedLang } from './i18n.ts';
+import { guardRenderTab } from './lib/render-tab.ts';
+import { recordInterruption } from './lib/jobs.ts';
+import { initI18n, loadedLang, tRaw } from './i18n.ts';
 import { hydrateSfxMuted, hydrateSfxShape, hydrateSfxVolume, installGlobalSfx, playSfx } from './lib/sfx.ts';
 import { hydrateFeatureFlags, flagEnabledSync, isFlagOnSync, applyPerfUi, perfUiOn, PERFORMANCE_UI_FLAG } from './feature-flags.ts';
 import { perfUiAutoPending } from './lib/perf-ui-auto-state.ts';
@@ -1375,10 +1377,30 @@ function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGa
     .then(async () => { try { await mergeInstalledToolsIntoIndex(); } catch { /* no installed tools / no index yet */ } });
 }
 
+/** The route a hover/press is aimed at: the first path segment of the nearest
+ *  link's hash (an `<a href>` or a jelly-button's `data-href`), else a
+ *  `[data-route]` control's own value. Null when the target is neither. */
+function intentRoute(el: Element): string | null {
+  const link = el.closest<HTMLElement>('a[href], [data-href]');
+  const href = link?.getAttribute('href') ?? link?.getAttribute('data-href') ?? '';
+  const hash = href.slice(href.indexOf('#') + 1);
+  const seg = href.includes('#') ? hash.split('?')[0]?.split('/').filter(Boolean)[0] : undefined;
+  return seg ?? el.closest<HTMLElement>('[data-route]')?.dataset.route ?? null;
+}
+
+function startBootRenderTabGuard(): () => boolean {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  let interrupted = false;
+  guardRenderTab(window, navigation?.type === 'reload' || ('wasDiscarded' in document && document.wasDiscarded === true),
+    () => { interrupted = true; });
+  return () => interrupted;
+}
+
 async function boot(): Promise<void> {
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
+  const renderInterrupted = startBootRenderTabGuard();
   // The gallery's code is a graph of about 58 chunks that the first navigate() used to
   // request only after every await below (713 ms of a 2,063 ms cold phone boot, plan
   // 371). Start it now for a route that shows the gallery; navigate()'s own import
@@ -1761,6 +1783,9 @@ async function boot(): Promise<void> {
     // in English. Attached HERE, not at the continuation below, so the rejection is
     // never momentarily unhandled.
     .catch((err: unknown) => { console.error('Language init failed - staying in English:', err); });
+  if (renderInterrupted()) void i18nReady.then(() => {
+    recordInterruption(tRaw('Interrupted render'), tRaw('Work in this tab stopped. Start a new run.'));
+  });
   // An unsupported-environment card painted before the interface language arrived is
   // in English; paint it again in the person's language once that has loaded.
   void i18nReady.then(() => { if (webGpuStop && loadedLang() !== 'en') showWebGpuCard(); });
@@ -2346,16 +2371,6 @@ async function boot(): Promise<void> {
     warmSecondary.set('p', projects);
     for (const k of ['a', 'assets', 'c', 'catalog']) warmSecondary.set(k, catalog);
   }
-  /** The route a hover/press is aimed at: the first path segment of the nearest
-   *  link's hash (an `<a href>` or a jelly-button's `data-href`), else a
-   *  `[data-route]` control's own value. Null when the target is neither. */
-  const intentRoute = (el: Element): string | null => {
-    const link = el.closest<HTMLElement>('a[href], [data-href]');
-    const href = link?.getAttribute('href') ?? link?.getAttribute('data-href') ?? '';
-    const hash = href.slice(href.indexOf('#') + 1);
-    const seg = href.includes('#') ? hash.split('?')[0]?.split('/').filter(Boolean)[0] : undefined;
-    return seg ?? el.closest<HTMLElement>('[data-route]')?.dataset.route ?? null;
-  };
   const views = new Set(warmSecondary.values()).size;
   const warmedViews = new Set<() => void>();
   let toolWarmed = false;
