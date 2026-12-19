@@ -12,7 +12,6 @@
  */
 import './first-piece-cue.css';
 import { t } from '../i18n.ts';
-import { icon } from '../lib/icons.ts';
 import {
   detectInputMode,
   dismissCue,
@@ -118,7 +117,19 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
   closeBtn.dataset.firstPieceDismiss = '';
   closeBtn.setAttribute('aria-label', t('Dismiss starter cue'));
   closeBtn.title = t('Dismiss');
-  closeBtn.innerHTML = icon('close', { size: 16 });
+  const closeSvg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  closeSvg.setAttribute('width', '16');
+  closeSvg.setAttribute('height', '16');
+  closeSvg.setAttribute('viewBox', '0 0 24 24');
+  closeSvg.setAttribute('fill', 'none');
+  closeSvg.setAttribute('stroke', 'currentColor');
+  closeSvg.setAttribute('stroke-width', '2');
+  closeSvg.setAttribute('stroke-linecap', 'round');
+  closeSvg.setAttribute('aria-hidden', 'true');
+  const closePath = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+  closePath.setAttribute('d', 'M18 6L6 18M6 6l12 12');
+  closeSvg.appendChild(closePath);
+  closeBtn.appendChild(closeSvg);
 
   actionsEl.append(undoBtn, downloadBtn, makeAnotherBtn, closeBtn);
   el.append(textEl, swatchesEl, actionsEl);
