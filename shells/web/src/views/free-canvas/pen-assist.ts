@@ -18,7 +18,7 @@ import { snapPoint } from '../free-canvas-math.ts';
 import type { AABB as MathAABB, Box } from '../free-canvas-math.ts';
 import { boxOutlineKind } from '../vector-ops.ts';
 import type { AuthoredPath } from '@lolly/engine';
-import { decodePathContours, denormNodes, encodePathField, localToFrame, penCommitFromNative, penFrame } from '../free-canvas-pen.ts';
+import { closesOnClick, decodePathContours, denormNodes, encodePathField, localToFrame, penCommitFromNative, penFrame } from '../free-canvas-pen.ts';
 import { angleNeighbour, constrainAngle, pathToNative, resumableEnd, retractHandles, reversePath, withNodeLines } from '../free-canvas-pen-ops.ts';
 import { announce } from '../../a11y.ts';
 import { t } from '../../i18n.ts';
@@ -77,12 +77,15 @@ export function drawPoint(fc: FcCtx, e: Mods, nat: Point): Point {
   return snapWithNodes(fc, nat, e.altKey, nodes, new Set<number>());
 }
 
-/** The live end of the segment under the cursor while drawing: stepped under Shift, so the
- *  preview shows the segment the next click will place. */
-export function cursorPoint(fc: FcCtx, nat: Point, shift: boolean): Point {
-  const nodes = fc.penDraft?.nodes ?? [];
-  const last = nodes[nodes.length - 1];
-  return shift && last ? constrainAngle(last, nat) : nat;
+/** Preview the same close target or snapped point that a press here would use. */
+export function cursorPoint(fc: FcCtx, nat: Point, mods: Mods): Point & { closes?: boolean } {
+  const draft = fc.penDraft;
+  if (draft && closesOnClick(draft.nodes, nat.x, nat.y, fc.penTool.penTol())) {
+    fc.gestures.clearGuides();
+    const first = draft.nodes[0]!;
+    return { x: first.x, y: first.y, closes: true };
+  }
+  return drawPoint(fc, mods, nat);
 }
 
 /** A handle pulled out while drawing, as an offset from its node, stepped under Shift. */

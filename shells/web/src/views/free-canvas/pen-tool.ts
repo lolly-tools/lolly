@@ -862,18 +862,13 @@ export function paintPen(fc: FcCtx): void {
     body += `<path d="${escapeText(d)}" fill="none" stroke="currentColor" stroke-width="${fc.connectors.cf2(sw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   if (fc.penDraft) {
-    // The cursor is included as a real node, so the preview is what committing here
-    // would actually produce - for a hyperbezier that means the WHOLE run re-solves,
-    // which is the honest picture and the reason the warm start matters.
-    const preview: AuthoredPath = fc.penCursor
-      ? {
-          ...fc.penDraft,
-          nodes: [
-            ...fc.penDraft.nodes,
-            { x: fc.penCursor.x, y: fc.penCursor.y, continuity: defaultContinuity(fc.penDraft.kind) },
-          ],
-        }
-      : fc.penDraft;
+    let preview = fc.penDraft;
+    if (fc.penCursor?.closes) {
+      preview = { ...preview, closed: true };
+    } else if (fc.penCursor) {
+      const node = { x: fc.penCursor.x, y: fc.penCursor.y, continuity: defaultContinuity(preview.kind) };
+      preview = { ...preview, nodes: [...preview.nodes, node] };
+    }
     const d = penPathD(fc, preview);
     if (d)
       body += `<path d="${escapeText(d)}" fill="none" stroke="currentColor" stroke-width="${fc.connectors.cf2(sw)}" stroke-linejoin="round" stroke-linecap="round"/>`;

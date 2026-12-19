@@ -687,7 +687,7 @@ export const onStagePointerMove = (fc: FcCtx, e: any): void => {
     typeof e.clientX === 'number' &&
     !e.buttons
   ) {
-    fc.penCursor = fc.penAssist.cursorPoint(fc.stage.clientToNative(e.clientX, e.clientY), !!e.shiftKey);
+    fc.penCursor = fc.penAssist.cursorPoint(fc.stage.clientToNative(e.clientX, e.clientY), e);
     fc.penTool.paintPen();
     return;
   }

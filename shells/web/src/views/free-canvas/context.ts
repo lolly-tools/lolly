@@ -165,7 +165,7 @@ export interface FcCtx {
   hoverRaf: number;
   lastMenuAt: Point;
   penDraft: AuthoredPath | null;
-  penCursor: Point | null;
+  penCursor: (Point & { closes?: boolean }) | null;
   penEdit: { id: string; path: AuthoredPath; parts: PenPart[]; frame: PenFrame } | null;
   penSel: Set<number>;
   penHandleSel: Set<string>;
