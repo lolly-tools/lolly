@@ -768,10 +768,12 @@ export function resolveDirectDropChoice(
   ctx: ChooserContext,
 ): string | null {
   if (!choices.length) return null;
+  // Archives and tool packages can write multiple entries or install code; always confirm first.
+  if (s.archive || s.tool) return null;
   if (choices.length === 1) return choices[0]!.id;
 
   // Formats where different destinations produce materially different results must ask.
-  if (s.pdf || s.pptx || s.docx || s.layers || s.archive || s.tool || s.c2pa) return null;
+  if (s.pdf || s.pptx || s.docx || s.layers || s.c2pa) return null;
   if (s.design && s.designSystem) return null;
   if (s.data && ctx.has('chart')) return null;
   if (!ctx.single && ctx.allDecks) return null;
