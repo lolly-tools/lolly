@@ -26,6 +26,12 @@ export function beginDirectExport(): () => void {
   };
 }
 
+export async function withDirectExport<T>(fn: () => Promise<T>): Promise<T> {
+  const end = beginDirectExport();
+  try { return await fn(); }
+  finally { end(); }
+}
+
 type Report = { phase: 'start' | 'progress'; done?: number; total?: number };
 type ExportWindow = Window & { __lollyExportProgress?: (report: Report) => Promise<void> };
 
