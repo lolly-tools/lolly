@@ -29,7 +29,7 @@ export function openDropFilePicker(host: PickerHost, opts: { ready?: Promise<unk
     if (!files.length) return;
     void Promise.resolve(opts.ready)
       .then(() => import('./drop-router.ts'))
-      .then(router => router.openDropChooser(files, host));
+      .then(router => router.openDropChooser(files, host, { directRoute: true }));
   });
   input.addEventListener('cancel', done);
   input.click();

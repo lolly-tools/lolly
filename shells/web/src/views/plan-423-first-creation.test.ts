@@ -253,7 +253,7 @@ test('Bring a file / drop routing opens unambiguous files directly with original
   // End-to-end openDropChooser with a pure SVG opens Design directly without mounting a dialog, preserving original File.
   (window as unknown as { __toolIndex?: { tools: Array<{ id: string }> } }).__toolIndex = { tools: [{ id: 'design' }] };
   const svgFile = new File(['<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>'], 'mark.svg', { type: 'image/svg+xml' });
-  await openDropChooser([svgFile], {} as never);
+  await openDropChooser([svgFile], {} as never, { directRoute: true });
   assert.equal(document.querySelector('dialog'), null, 'no chooser dialog opened for unambiguous SVG');
   assert.equal(location.hash, '#/tool/design', 'routed directly to Design');
   const handedOff = takePendingDesignImport();

@@ -1808,7 +1808,7 @@ export async function openDropChooser(
   const deckKind = single ? null : deckKindOf(files, picker.isPptxUpload, picker.isPdfUpload);
   const ctx: ChooserContext = { single, count: files.length, allIngestable, has: toolExists, ...(deckKind ? { allDecks: true, deckKind } : {}) };
   const choices = dropChooserChoices(s, ctx);
-  const directChoice = opts.directRoute === false ? null : resolveDirectDropChoice(s, choices, ctx);
+  const directChoice = opts.directRoute === true ? resolveDirectDropChoice(s, choices, ctx) : null;
   const chosen = directChoice ?? await choiceDialog({
     title: single ? t('What should Lolly do with this file?') : t('What should Lolly do with these files?'),
     message: dropChooserMessage(s, first.name, ctx),
@@ -2113,7 +2113,7 @@ const ATTACHED = new WeakMap<HTMLElement, () => void>();
 export function attachDropRouter(rootEl: HTMLElement, host: PickerHost, hooks: DropChooserHooks = {}): () => void {
   ATTACHED.get(rootEl)?.();
   const route = (files: File[]): void => {
-    if (files.length) void (async () => { if (!(await hooks.direct?.(files))) await openDropChooser(files, host, hooks); })();
+    if (files.length) void (async () => { if (!(await hooks.direct?.(files))) await openDropChooser(files, host, { ...hooks, directRoute: true }); })();
   };
   const ac = new AbortController();
   const { signal } = ac;
