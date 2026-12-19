@@ -53,19 +53,19 @@
   [data-play-state="focused"] {
     outline: 2px solid var(--play-focus-ring);
     outline-offset: var(--play-focus-offset);
-    box-shadow: var(--play-focus-halo);
+    box-shadow: var(--ui-effect-focus-halo);
   }
 
   [data-play-state="carrying"] {
     transform: translate3d(0, var(--play-lift-y), 0) scale(var(--play-lift-scale));
-    box-shadow: 0 0 0 2px var(--play-target-ring), var(--play-depth-lifted);
+    box-shadow: 0 0 0 2px var(--play-target-ring), var(--ui-elevation-floating);
   }
 
   [data-play-state="valid-target"] {
     outline: 2.5px solid var(--play-target-ring);
     outline-offset: 2px;
     background-color: var(--play-target-surface);
-    box-shadow: var(--play-depth-target);
+    box-shadow: var(--ui-elevation-sheet);
   }
 
   [data-play-state="busy"] {
@@ -80,13 +80,13 @@
     outline: 2.5px solid var(--play-commit-ring);
     outline-offset: 2px;
     background-color: var(--play-commit-surface);
-    box-shadow: var(--play-focus-halo), var(--play-depth-idle);
+    box-shadow: var(--ui-effect-focus-halo), var(--ui-elevation-control);
   }
 
   [data-play-state="returned"] {
     outline: 2.5px solid var(--play-return-ring);
     outline-offset: var(--play-focus-offset);
-    box-shadow: var(--play-focus-halo);
+    box-shadow: var(--ui-effect-focus-halo);
   }
 
   /* ── Compact contextual action strip ──────────────────────────────────────── */
@@ -262,7 +262,7 @@
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     color: var(--ui-color-text-muted);
-    box-shadow: var(--play-depth-idle);
+    box-shadow: var(--ui-elevation-control);
     font: inherit;
     font-size: var(--fs-xs);
     font-weight: 600;
