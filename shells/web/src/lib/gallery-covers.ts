@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { onPreviewReset } from './preview-scope.ts';
 /**
  * Covers baked at build time, so a first visit paints without rendering anything.
  *
@@ -51,6 +52,7 @@ export async function coverContextHash(signature: string): Promise<string> {
 }
 
 let manifestPromise: Promise<BakedCoverManifest | null> | null = null;
+onPreviewReset(() => { manifestPromise = null; });
 function loadManifest(): Promise<BakedCoverManifest | null> {
   manifestPromise ??= instanceFetch(instancePath(COVERS_MANIFEST_PATH))
     .then((r) => (r.ok ? r.json() as Promise<BakedCoverManifest> : null))

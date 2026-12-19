@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { setPreviewWorkspace } from './preview-scope.ts';
 /**
  * Instance base - point this installed shell at a REMOTE Lolly deployment for
  * its catalog + tools (first-run instance choice). '' (the default) means the
@@ -121,7 +122,7 @@ let suspended = '';
  */
 export function suspendInstanceBase(): string {
   const was = base;
-  if (was) { suspended = was; base = ''; instanceSession = null; }
+  if (was) { setPreviewWorkspace(''); suspended = was; base = ''; instanceSession = null; }
   return was;
 }
 
@@ -183,6 +184,7 @@ export async function setInstanceBase(url: string | null): Promise<void> {
   }
   if (next) await db.put('profile', next, INSTANCE_KEY);
   else await db.delete('profile', INSTANCE_KEY);
+  setPreviewWorkspace(next);
   base = next;
   suspended = '';
   // Setting the instance aside dropped the session from memory only. Read it back for
@@ -245,6 +247,7 @@ export function initInstanceBase(): Promise<void> {
     } catch {
       base = ''; // unreadable/invalid - fall back to bundled content
     }
+    setPreviewWorkspace(base);
     await initPackStore();
   })();
   return initPromise;
@@ -253,6 +256,7 @@ export function initInstanceBase(): Promise<void> {
 /** TEST-ONLY: set the in-memory base without persistence (unit tests have no
  *  IndexedDB). Same pattern as the engine's exported-mutable HOOK_BUDGET_MS. */
 export function _setBaseForTests(value: string): void {
+  setPreviewWorkspace(value);
   base = value;
 }
 
@@ -260,6 +264,7 @@ export function _setBaseForTests(value: string): void {
  *  and forget what this module holds in memory, as a fresh page load would. */
 export function _setProfileDbForTests(open: (() => Promise<ProfileDb>) | null): void {
   openProfileDb = open ?? openDB;
+  setPreviewWorkspace('');
   base = '';
   suspended = '';
   instanceSession = null;

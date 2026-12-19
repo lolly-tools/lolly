@@ -56,13 +56,17 @@ import { firstRunBannerMarkup } from './first-run-banner.ts';
 import { viewTopbarHtml, mountViewTopbar, historyFabHtml, syncHistoryFab } from '../components/view-topbar.ts';
 import { mountFeaturedRow, resolveExamples } from '../components/featured-row.ts';
 import { armMotionPreviews, playMotionIn, stopMotionIn } from '../lib/preview-media.ts';
-import { galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
+import { targetSlide, reconcileSlides } from './gallery-poster.ts';
+import { retainPreviewImages } from '../lib/preview-urls.ts';
+import { previewGeneration, onPreviewReset } from '../lib/preview-scope.ts';
+import { catalogRefused } from '../lib/catalog-access.ts';
+import { heldGalleryLook, galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
 import { holdWhileBusy } from '../lib/preview-queue.ts';
 import { galleryWelcomeStep, placeGalleryWelcome } from './gallery-welcome.ts';
 import { redirectToDefaultView } from '../lib/default-view.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
 import { bakedCoverSet } from '../lib/gallery-covers.ts';
-import { createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
+import { pruneGalleryLoads, currentPoster, createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
 import { hydratePaged } from './gallery-paged-deck.ts';
 import { renderFeaturedVariant, coverFormats, displayFormatOf } from '../lib/featured-render.ts';
 import { currentTheme } from '../theme.ts';
@@ -417,14 +421,14 @@ export interface GalleryMountOpts {
   params?: string;
 }
 
-function observeGalleryTheme(theme: { dark: boolean }, refreshFeatured: () => void, render: () => void): () => void {
-  render();
+function observeGalleryTheme(theme: { dark: boolean }, patch: () => void): () => void {
+  let appearance = currentTheme();
   const observer = new MutationObserver(() => {
-    const dark = currentTheme() !== 'light';
-    if (dark === theme.dark) return;
-    theme.dark = dark;
-    refreshFeatured();
-    render();
+    const next = currentTheme();
+    if (appearance === next) return;
+    appearance = next;
+    theme.dark = next !== 'light';
+    patch();
   });
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   return () => observer.disconnect();
@@ -612,6 +616,8 @@ function wireGallerySelectionDots(gallery: HTMLElement | null | undefined, selec
 
 export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts: GalleryMountOpts = {}): Promise<void> {
   if (!opts.only && redirectToDefaultView()) return;
+  const generation = previewGeneration();
+  const authorised = () => generation === previewGeneration() && !catalogRefused();
   document.title = opts.only ? 'Utilities - Lolly' : 'Lolly';
   holdEarlyDrops(viewEl); // a file dropped before the drop router loads waits for it (see below)
   // #/?q=<text> restores a handed-off search (plans/99 section 2c): raw for the field's
@@ -1062,6 +1068,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // outlives it (pinSelection) checks this before touching the bar.
   let mounted = true;
   cleanups.push(() => { mounted = false; });
+  cleanups.push(retainPreviewImages(viewEl));
 
   // A single punchy, bassy, breathy "ahhh" on arrival at the gallery - one-shot (no loop),
   // gesture-gated, silent when sound is off. Cancel on leave so a pending one can't fire elsewhere.
@@ -1153,7 +1160,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     ctxMenuRef = ctxMenu;
     cleanups.push(wireGalleryCardMenus(viewEl, selected, ctxMenu));
     // The favourites strip's own tile menu: Open / Unfavourite / Share (gallery-strip-menu.ts).
-    if (!featuredMount) return;
+    if (!featuredMount || !authorised()) return;
     const stripMenu = wireStripMenu(m, {
       host: featuredMount, tileAt: (x, y) => featuredHandle?.tileAt(x, y) ?? null,
       nameOf: (ref) => isViewRef(ref) ? viewByRef(ref)?.name : toolById.get(ref)?.name,
@@ -1174,7 +1181,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // instance first. Called on mount and again whenever favourites change (a starred tool
   // joins the strip). Toggles `has-featured` so the layout collapses if the strip empties.
   function mountFeatured(entries: FeaturedEntry[]): void {
-    if (!featuredMount) return;
+    if (!featuredMount || !authorised()) return;
     featuredHandle?.destroy();
     const shown = favStripOn ? entries : [];
     if (!shown.length) featuredMount.replaceChildren();   // destroy() leaves the markup for a re-mount to rewrite
@@ -1352,7 +1359,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   function previewPriority(gcar: HTMLElement, cover: boolean): number | null {
     return perfUiOn() ? null : galleryPreviewPriority(gcar, cover, captureNeutralPinned(), gcar.hasAttribute(CAR_WANTED_ATTR));
   }
+  const scheduled = new WeakSet<HTMLElement>();
   function queueCarousel(gcar: HTMLElement): void {
+    if (!mounted || !authorised() || gcar.hasAttribute('data-retired')) return;
     const toolId = gcar.dataset.tool;
     const tool = toolId ? toolById.get(toolId) : undefined;
     if (!tool) return;
@@ -1366,38 +1375,74 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (perfUiOn()) { gcar.classList.add('has-art'); stripCarouselNav(gcar); return; }
     const looks = resolveExamples(tool);
     const slides = [...gcar.querySelectorAll<HTMLElement>('.gcar-slide--ex')];
-    const renderSlide = async (slide: HTMLElement): Promise<void> => {
-      const i = Number(slide.dataset.exIndex);
+    slides.forEach((slide, position) => {
+      if (slideFinished(slide) || !slide.isConnected) return;
+      const target = targetSlide(slide);
+      if (scheduled.has(target)) return;
+      scheduled.add(target);
+      const i = Number(target.dataset.exIndex);
       const look = looks[i];
       if (!look) { markLookFailed(gcar, slide); return; }
-      await loadGalleryLook(gcar, slide, async () => {
-        const [thumb, href] = await Promise.all([
-          renderGalleryLook(host, tool, i, look), galleryLookHref(tool.id, look),
-        ]);
-        return { thumb, href };
+      const valid = currentPoster(gcar, slide);
+      const href = galleryLookHref(tool.id, look);
+      let failedRead = false;
+      const task = lookTask(previewQueue, gcar, () => previewPriority(gcar, position === 0 || targetSlide(slide) !== slide), {
+        read: async () => {
+          let found = false;
+          const read = (skipBaked: boolean) => readStoredLook(gcar, slide, async () => {
+            const thumb = await storedGalleryLook(host, tool, i, look, skipBaked);
+            found = !!thumb;
+            return thumb;
+          }, () => href);
+          if (await read(false)) return true;
+          if (!found) return false;
+          failedRead = true;
+          return read(true);
+        },
+        draw: async () => {
+          if (!valid()) return;
+          await loadGalleryLook(gcar, slide, async () => ({
+            thumb: await renderGalleryLook(host, tool, i, look, failedRead), href: await href,
+          }), 30_000, () => { scheduled.delete(target); queueCarousel(gcar); });
+        },
+        done: () => !valid() || slideFinished(slide),
       });
-    };
-    // A stored look is read first; a missing one is drawn when the page is at rest (lookTask).
-    slides.forEach((slide, i) => previewQueue.add(withHeldLook(gcar, slide, tool.id, i, lookTask(previewQueue, gcar, () => previewPriority(gcar, i === 0), {
-      read: () => readStoredLook(gcar, slide, async () => (looks[i] ? storedGalleryLook(host, tool, i, looks[i]!) : null), () => galleryLookHref(tool.id, looks[i])),
-      draw: () => renderSlide(slide), done: () => slideFinished(slide),
-    }))));
+      previewQueue.add(withHeldLook(gcar, slide, heldGalleryLook(host, tool, i, look), href, {
+        ...task, stale: () => {
+          if (valid() && !slideFinished(slide)) return false;
+          scheduled.delete(target);
+          return true;
+        },
+      }));
+    });
     // A paged document also gets its single cover before we export the full deck.
-    if (gcar.dataset.paged === '1') previewQueue.add(lookTask(previewQueue, gcar, () => previewPriority(gcar, false), {
-      read: () => hydratePaged(host, gcar, toolId!, tool, { storedOnly: true }),
-      draw: () => hydratePaged(host, gcar, toolId!, tool), done: () => gcar.dataset.pagedDone === '1',
-    }));
+    if (gcar.dataset.paged === '1' && !scheduled.has(gcar) && gcar.isConnected) {
+      scheduled.add(gcar);
+      previewQueue.add(lookTask(previewQueue, gcar, () => previewPriority(gcar, false), {
+        read: () => hydratePaged(host, gcar, toolId!, tool, { storedOnly: true }),
+        draw: () => hydratePaged(host, gcar, toolId!, tool), done: () => gcar.dataset.pagedDone === '1',
+      }));
+    }
   }
 
   // The tool and first look of a card, for the baked cover pass (gallery-look-loader.ts).
   const coverTarget = (gcar: HTMLElement, slide: HTMLElement) => {
     const tool = gcar.dataset.tool ? toolById.get(gcar.dataset.tool) : undefined;
-    const index = Number(slide.dataset.exIndex);
+    const index = Number(targetSlide(slide).dataset.exIndex);
     const look = tool ? resolveExamples(tool)[index] : undefined;
     return tool && look ? { tool, look, index } : null;
   };
 
   let carouselObserver: IntersectionObserver | null = null;
+  let baked = captureNeutralPinned() ? null : bakedCoverSet(host);
+  function placeNearby(nearby: HTMLElement[]): void {
+    const observer = carouselObserver;
+    const requested = baked;
+    void requested?.then(set => {
+      if (!mounted || !authorised() || !set || observer !== carouselObserver || requested !== baked) return;
+      if (placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel)) launcher?.refreshPreviews();
+    });
+  }
   // With no pointer to hover, a card on the screen is the only sign of interest there is.
   const hoverless = typeof matchMedia === 'function' && !matchMedia('(hover: hover)').matches;
   function armCarousels(): void {
@@ -1408,18 +1453,13 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     cars.forEach(queueCarousel);
     // Signed catalogs fetch and verify a cover before assigning its image src.
     // Native image lazy loading therefore cannot keep distant cards off the network.
-    const baked = captureNeutralPinned() ? null : bakedCoverSet(host);
-    const placeNearby = (nearby: HTMLElement[]): void => {
-      const observer = carouselObserver;
-      void baked?.then(set => {
-        if (set && observer === carouselObserver && placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel)) launcher?.refreshPreviews();
-      });
-    };
     // The observer wakes parked work as a card approaches, and on a touch screen marks
     // the cards in view as wanted.
     if (typeof IntersectionObserver !== 'undefined') {
       carouselObserver = new IntersectionObserver((entries) => {
-        placeNearby(entries.filter(entry => entry.isIntersecting).map(entry => entry.target as HTMLElement));
+        const nearby = entries.filter(entry => entry.isIntersecting).map(entry => entry.target as HTMLElement);
+        nearby.forEach(queueCarousel);
+        placeNearby(nearby);
         if (hoverless) for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio >= 0.5) wantLooks(entry.target as HTMLElement);
         previewQueue.wake();
       }, { rootMargin: '250px 0px', threshold: [0, 0.5] });
@@ -1599,7 +1639,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // on mount and when the underlying tool SET changes (a saved session deleted). Search
   // / category / sort / direction go through applyView() instead - nodes stay live.
   function render(): void {
-    if (!masonry) return;
+    if (!masonry || !authorised()) return;
     // View-backed tiles lead the utility grid; they carry no data-tool-id, so the
     // sort pass below (which re-appends tool tiles in order) leaves them in place
     // at the front rather than shuffling them among the tools.
@@ -2151,7 +2191,51 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     if (act === 'hide') { await hideOne(ref); }
   }
 
-  cleanups.push(observeGalleryTheme(theme, refreshFeatured, render), registerGalleryUpgrader(viewEl, { masonry, only: opts.only, host, theme, index, toolById, nameById, orderById, grouped, hidden, visibleCats, unavailableIds, allTools, searchFields, tileById, gtpl, hadFeatured: featuredEntries.length > 0, featuredCountNow: () => featuredEntriesNow().length, latestByTool, primaryFmt, prefetchTool, armCarousels, armMotion, refreshFeatured, onUpgraded: () => { slimPaintedGrid = null; if (query || sortKey === 'format' || sortKey === 'az' || sortKey === 'za') { tileOrderDirty = true; sortedOrderKey = ''; applyView(); } } }));
+  function patchTheme(): void {
+    if (!mounted || !authorised() || opts.only) return;
+    baked = captureNeutralPinned() ? null : bakedCoverSet(host);
+    featuredHandle?.refreshTheme();
+    for (const [id, tile] of tileById) {
+      const tool = toolById.get(id);
+      if (!tool?.examples?.some(v => v.theme) || unavailableIds.has(id)) continue;
+      const car = tile.querySelector<HTMLElement>('.gcar');
+      const template = document.createElement('template');
+      template.innerHTML = cardMarkup(tool, latestByTool(id), host.capabilities, theme.dark);
+      const next = template.content.querySelector<HTMLElement>('.gcar');
+      if (!next) continue;
+      if (car) {
+        reconcileSlides(car, next);
+        queueCarousel(car);
+      } else {
+        tile.querySelector('.gtile-tile')?.replaceWith(next);
+        tile.classList.add('gtile--has-preview');
+        wireCarousel(next);
+        queueCarousel(next);
+      }
+      const changed = car ?? next;
+      if (carouselObserver) {
+        carouselObserver.unobserve(changed);
+        carouselObserver.observe(changed);
+      } else placeNearby([changed]);
+    }
+    previewQueue.wake();
+  }
+  const retire = (): void => {
+    carouselObserver?.disconnect();
+    previewQueue.destroy();
+    featuredHandle?.destroy();
+    for (const tile of tileById.values()) tile.querySelector('.gcar')?.setAttribute('data-retired', '');
+    pruneGalleryLoads(viewEl.ownerDocument);
+  };
+  cleanups.push(retire, onPreviewReset(() => {
+    retire();
+    for (const tile of tileById.values()) tile.querySelector('.gcar')?.replaceChildren();
+    featuredMount?.replaceChildren();
+    launcher?.refreshPreviews();
+  }));
+  if (!authorised()) { retire(); featuredMount?.replaceChildren(); return; }
+  render();
+  cleanups.push(observeGalleryTheme(theme, patchTheme), registerGalleryUpgrader(viewEl, { masonry, only: opts.only, host, theme, index, toolById, nameById, orderById, grouped, hidden, visibleCats, unavailableIds, allTools, searchFields, tileById, gtpl, hadFeatured: featuredEntries.length > 0, featuredCountNow: () => featuredEntriesNow().length, latestByTool, primaryFmt, prefetchTool, armCarousels, armMotion, refreshFeatured, onUpgraded: () => { slimPaintedGrid = null; if (query || sortKey === 'format' || sortKey === 'az' || sortKey === 'za') { tileOrderDirty = true; sortedOrderKey = ''; applyView(); } } }));
 
   // Restore the gallery dialog named by this address. Unknown tool ids open nothing.
   const deepLink = new URLSearchParams(opts.params || '');

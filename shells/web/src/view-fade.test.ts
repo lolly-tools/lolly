@@ -338,3 +338,14 @@ test('a second tab press while the browser holds the outgoing frame follows the 
     window.location.hash = '';
   }
 });
+
+test('an account change also removes a retiring gallery snapshot', async () => {
+  const { resetPreviews } = await import('./lib/preview-scope.ts');
+  const view = galleryView();
+  view.querySelector('.gtile')!.innerHTML = '<div class="gcar"><img src="private.svg"></div>';
+  const handle = beginViewFade(view, { hold: true })!;
+  assert.ok(document.querySelector('.view-fade .gcar img'));
+  resetPreviews();
+  assert.equal(document.querySelector('.view-fade'), null);
+  handle.commit();
+});

@@ -752,3 +752,37 @@ test('gallery mobile CSS keeps free vertical momentum scroll and fluid card caro
   assert.doesNotMatch(css, /scroll-snap-stop:\s*always/, 'card preview slides must not hard-stop every flick');
   assert.match(css, /\.gcar-track\s*\{[^}]*touch-action:\s*pan-x pan-y/);
 });
+
+test('a static featured tile filters before limiting and swaps its original-index link after decode', async t => {
+  const { previewSeams } = await import('../lib/featured-render.ts');
+  const tasks: Array<{ run(): Promise<void> }> = [];
+  const queue = { add: (task: typeof tasks[number]) => tasks.push(task), wake() {} } as unknown as PreviewQueue;
+  const f = fixture(t, 'gallery', true, 1, undefined, false, {
+    previewQueue: queue,
+    entries: [{ id: 'ink', name: 'Ink', formats: ['svg'], galleryPreview: true, featured: { blurb: '' }, examples: [
+      { theme: 'dark', values: {}, label: 'Night' }, { theme: 'light', values: {}, label: 'Day' },
+    ] }],
+  });
+  const win = f.mount.ownerDocument.defaultView!;
+  Object.assign(globalThis, { HTMLAnchorElement: win.HTMLAnchorElement });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'HTMLAnchorElement'); });
+  t.mock.method(previewSeams, 'cached', async () => 'data:image/svg+xml,preview');
+  win.HTMLImageElement.prototype.decode = async () => {};
+  await tasks.shift()!.run();
+  const stage = f.mount.querySelector('.ftile-stage')!;
+  const day = stage.querySelector('img')!;
+  assert.equal(day.dataset.look, '1');
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  win.HTMLImageElement.prototype.decode = () => gate;
+  f.mount.ownerDocument.documentElement.dataset.theme = 'dark';
+  f.handle.refreshTheme();
+  const pending = tasks.shift()!.run();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stage.querySelector('img'), day);
+  release();
+  await pending;
+  assert.equal(stage.querySelector('img')?.dataset.look, '0');
+  assert.equal(stage.querySelector('img')?.title, 'Night');
+  assert.equal(stage.closest('a')?.getAttribute('href'), stage.querySelector('img')?.dataset.seedhref);
+});

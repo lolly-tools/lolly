@@ -2,7 +2,10 @@
 import { markLookFailed, markLookReady } from './gallery-carousel.ts';
 import { previewDeadline } from '../lib/preview-deadline.ts';
 import type { BakedCoverSet } from '../lib/gallery-covers.ts';
-import { heldGalleryLook, lookDrawPriority, lookReadPriority } from '../lib/gallery-preview.ts';
+import { previewGeneration } from '../lib/preview-scope.ts';
+import { retainPreviewUrl } from '../lib/preview-urls.ts';
+import { commitPoster, offerRetry, targetSlide } from './gallery-poster.ts';
+import { rejectGalleryLook, lookDrawPriority, lookReadPriority } from '../lib/gallery-preview.ts';
 import { checkLookStore } from '../lib/featured-render.ts';
 import { drawsEverywhere, lookDrawAllowed, watchPreviewBattery, watchPreviewInput, whenLookDrawMayResume } from '../lib/preview-work-gate.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
@@ -17,12 +20,13 @@ const pendingBaked = new WeakSet<HTMLImageElement>();
 export const MAX_CONCURRENT_BAKED_COVERS = 4;
 
 interface ActiveBakedLoad {
-  gcar: HTMLElement;
+  valid: () => boolean;
   img: HTMLImageElement;
   cleanup: () => void;
 }
 
 interface QueuedBakedLoad {
+  valid: () => boolean;
   highPriority: boolean;
   start: () => boolean;
 }
@@ -45,10 +49,17 @@ function poolFor(doc: Document): BakedLoadPool {
 
 function pruneBakedPool(pool: BakedLoadPool): void {
   for (const [request, entry] of pool.active) {
-    if (!entry.gcar.isConnected || imageRequest.get(entry.img) !== request) {
+    if (!entry.valid() || imageRequest.get(entry.img) !== request) {
       entry.cleanup();
     }
   }
+}
+
+export function pruneGalleryLoads(doc: Document): void {
+  const pool = bakedPools.get(doc);
+  if (!pool) return;
+  pool.queue = pool.queue.filter(item => item.valid());
+  drainBakedPool(pool);
 }
 
 function drainBakedPool(pool: BakedLoadPool): void {
@@ -69,40 +80,59 @@ function enqueueBakedLoad(pool: BakedLoadPool, item: QueuedBakedLoad): void {
   }
 }
 
-/** A failed or stalled preview releases the serial queue and stays visibly failed. */
+export function currentPoster(gcar: HTMLElement, slide: HTMLElement): () => boolean {
+  const generation = previewGeneration();
+  const target = targetSlide(slide);
+  return () => generation === previewGeneration() && gcar.isConnected && gcar.contains(slide)
+    && !gcar.hasAttribute('data-retired') && targetSlide(slide) === target;
+}
+
 export async function loadGalleryLook(
   gcar: HTMLElement,
   slide: HTMLElement,
   render: () => Promise<{ thumb: string; href: string }>,
   timeoutMs = 30_000,
-): Promise<void> {
-  const img = slide.querySelector<HTMLImageElement>('.gcar-img');
-  // A cover held from before a repaint (showHeldLook) is a stand-in: the render replaces the held picture.
-  if (!gcar.isConnected || !img || pendingBaked.has(img) || (img.getAttribute('src') && img.dataset.held === undefined)) return;
+  retry?: () => void,
+  reading = false,
+): Promise<boolean> {
+  const target = targetSlide(slide);
+  const img = target.querySelector<HTMLImageElement>('.gcar-img');
+  const valid = currentPoster(gcar, slide);
+  if (!valid() || !img || slideFinished(slide)) return true;
   const request = Symbol();
   imageRequest.set(img, request);
-  const current = (): boolean => gcar.isConnected && imageRequest.get(img) === request;
+  const current = (): boolean => valid() && imageRequest.get(img) === request;
+  let release: (() => void) | undefined;
   const work = async (): Promise<void> => {
     const { thumb, href } = await render();
     if (!current()) return;
     if (!thumb) throw new Error('Preview unavailable');
-    img.decoding = 'async';
-    img.src = thumb;
-    await img.decode();
+    const candidate = gcar.ownerDocument.createElement('img');
+    candidate.className = 'gcar-img';
+    candidate.alt = '';
+    candidate.setAttribute('aria-hidden', 'true');
+    candidate.decoding = 'async';
+    release = retainPreviewUrl(thumb);
+    candidate.src = thumb;
+    try { await candidate.decode(); } catch (error) {
+      if (current()) rejectGalleryLook(thumb);
+      throw error;
+    }
     if (!current()) return;
-    delete img.dataset.held;
-    slide.querySelector('a')?.setAttribute('href', href);
+    commitPoster(slide, candidate, href);
     markLookReady(gcar, slide);
   };
   try {
     await previewDeadline(work(), timeoutMs);
+    return true;
   } catch {
-    if (current()) {
-      imageRequest.delete(img);
-      img.removeAttribute('src');
-      markLookFailed(gcar, slide);
-    }
-  }
+    if (!current()) return true;
+    imageRequest.delete(img);
+    if (reading) return false;
+    if (!slide.classList.contains('is-loaded')) markLookFailed(gcar, slide);
+    if (retry) offerRetry(slide, retry);
+    return false;
+  } finally { release?.(); }
 }
 
 /**
@@ -119,28 +149,33 @@ export function placeBakedCover(
   href: Promise<string>,
   onMissing: () => void,
 ): boolean {
-  const img = slide.querySelector<HTMLImageElement>('.gcar-img');
-  if (!gcar.isConnected || !img || pendingBaked.has(img) || (img.getAttribute('src') && img.dataset.held === undefined)) return false;
+  const valid = currentPoster(gcar, slide);
+  const img = targetSlide(slide).querySelector<HTMLImageElement>('.gcar-img');
+  if (!valid() || !img || slideFinished(slide)) return false;
+  const candidate = img.dataset.held !== undefined || !img.isConnected
+    ? gcar.ownerDocument.createElement('img') : img;
+  candidate.className = 'gcar-img';
+  candidate.alt = '';
+  candidate.setAttribute('aria-hidden', 'true');
   const pool = poolFor(gcar.ownerDocument);
-  pruneBakedPool(pool);
+  pruneGalleryLoads(gcar.ownerDocument);
   const request = Symbol();
   imageRequest.set(img, request);
-  delete img.dataset.held;
   pendingBaked.add(img);
   const highPriority = img.getAttribute('fetchpriority') === 'high';
   // A card far down the page fetches its file when the page gets there, not on arrival.
-  if (!highPriority) img.loading = 'lazy';
-  img.decoding = 'async';
+  if (!highPriority && candidate === img) candidate.loading = 'lazy';
+  candidate.decoding = 'async';
 
   const start = (): boolean => {
-    if (!gcar.isConnected || imageRequest.get(img) !== request) {
+    if (!valid() || imageRequest.get(img) !== request) {
       pendingBaked.delete(img);
       return false;
     }
     const cleanup = (): void => {
       pendingBaked.delete(img);
-      img.removeEventListener('load', loaded);
-      img.removeEventListener('error', failed);
+      candidate.removeEventListener('load', loaded);
+      candidate.removeEventListener('error', failed);
       pool.active.delete(request);
     };
     const stop = (): void => {
@@ -150,25 +185,31 @@ export function placeBakedCover(
     };
     const loaded = (): void => {
       stop();
-      if (!gcar.isConnected || imageRequest.get(img) !== request) return;
-      void href.then((target) => slide.querySelector('a')?.setAttribute('href', target)).catch(() => { /* the default route stays */ });
-      markLookReady(gcar, slide);
+      if (!valid() || imageRequest.get(img) !== request) return;
+      const ready = typeof candidate.decode === 'function'
+        ? Promise.all([href, candidate.decode()]).then(([target]) => target) : href;
+      void ready.then(target => {
+        if (!valid() || imageRequest.get(img) !== request) return;
+        commitPoster(slide, candidate, target);
+        markLookReady(gcar, slide);
+      }).catch(failed);
     };
     const failed = (): void => {
       stop();
-      if (!gcar.isConnected || imageRequest.get(img) !== request) return;
-      img.removeAttribute('src');
+      if (!valid() || imageRequest.get(img) !== request) return;
+      candidate.removeAttribute('src');
       onMissing();
     };
-    pool.active.set(request, { gcar, img, cleanup });
-    img.addEventListener('load', loaded);
-    img.addEventListener('error', failed);
-    img.src = url;
+    pool.active.set(request, { valid, img, cleanup });
+    candidate.addEventListener('load', loaded);
+    candidate.addEventListener('error', failed);
+    candidate.src = url;
+    if (candidate.complete && candidate.naturalWidth && candidate.getAttribute('src') === url) loaded();
     return true;
   };
 
   if (pool.active.size < MAX_CONCURRENT_BAKED_COVERS) start();
-  else enqueueBakedLoad(pool, { highPriority, start });
+  else enqueueBakedLoad(pool, { valid, highPriority, start });
   return true;
 }
 
@@ -209,34 +250,38 @@ export function placeBakedCovers<T extends CoverTarget>(
   return placed;
 }
 
-/**
- * Put a cover held from before a repaint (lib/gallery-preview.ts heldGalleryLook) on a
- * slide. The tile then shows the last picture while the new one is drawn. loadGalleryLook
- * replaces the held picture, or takes the picture off if the new draw fails.
- */
-export async function showHeldLook(gcar: HTMLElement, slide: HTMLElement, thumb: string): Promise<void> {
+export async function showHeldLook(gcar: HTMLElement, slide: HTMLElement, thumb: string, href?: string): Promise<void> {
   const img = slide.querySelector<HTMLImageElement>('.gcar-img');
-  if (!gcar.isConnected || !img || img.getAttribute('src')) return;
+  const valid = currentPoster(gcar, slide);
+  if (!valid() || !img || img.getAttribute('src') || pendingBaked.has(img) || targetSlide(slide) !== slide) return;
   img.dataset.held = '';
   img.decoding = 'async';
   img.src = thumb;
-  try { await img.decode(); } catch { return; }
-  if (gcar.isConnected && img.dataset.held !== undefined && img.getAttribute('src') === thumb) markLookReady(gcar, slide);
+  try { await img.decode(); } catch {
+    if (valid() && img.isConnected) {
+      rejectGalleryLook(thumb);
+      img.removeAttribute('src');
+      delete img.dataset.held;
+    }
+    return;
+  }
+  if (valid() && img.isConnected && img.dataset.held !== undefined && img.getAttribute('src') === thumb) {
+    commitPoster(slide, img, href ?? slide.querySelector('a')?.getAttribute('href') ?? '');
+    markLookReady(gcar, slide);
+  }
 }
 
-/**
- * Hand a slide's render job to the queue, first putting up the cover drawn for that
- * look earlier in this visit, if there is one (a design system or theme change).
- */
-export function withHeldLook<T>(gcar: HTMLElement, slide: HTMLElement, toolId: string, index: number, job: T): T {
-  const held = heldGalleryLook(toolId, index);
-  if (held) void showHeldLook(gcar, slide, held);
+export function withHeldLook<T>(gcar: HTMLElement, slide: HTMLElement, held: Promise<string | null>, href: Promise<string>, job: T): T {
+  const valid = currentPoster(gcar, slide);
+  void Promise.all([held, href]).then(([thumb, link]) => {
+    if (thumb && valid()) return showHeldLook(gcar, slide, thumb, link);
+  }).catch(() => {});
   return job;
 }
 
 /** A slide that already shows a finished picture (a held stand-in does not count). */
 export function slideFinished(slide: HTMLElement): boolean {
-  const img = slide.querySelector<HTMLImageElement>('.gcar-img');
+  const img = targetSlide(slide).querySelector<HTMLImageElement>('.gcar-img');
   return !!img && (pendingBaked.has(img) || (!!img.getAttribute('src') && img.dataset.held === undefined));
 }
 
@@ -246,10 +291,11 @@ export function slideFinished(slide: HTMLElement): boolean {
  */
 export async function readStoredLook(gcar: HTMLElement, slide: HTMLElement, stored: () => Promise<string | null>, href: () => Promise<string>): Promise<boolean> {
   if (slideFinished(slide)) return true;
+  const valid = currentPoster(gcar, slide);
   const thumb = await stored().catch(() => null);
+  if (!valid()) return true;
   if (!thumb) return false;
-  await loadGalleryLook(gcar, slide, async () => ({ thumb, href: await href() }));
-  return true;
+  return loadGalleryLook(gcar, slide, async () => ({ thumb, href: await href() }), 30_000, undefined, true);
 }
 
 /**

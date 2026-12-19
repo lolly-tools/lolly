@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { previewGeneration, resetPreviews } from './preview-scope.ts';
 /**
  * The cache side of the preview store (plan 373, section 5.7): pictures that can
  * be drawn again from a recipe (gallery covers, template previews, published,
@@ -54,7 +55,9 @@ export async function cachedPreview(recipe: string): Promise<string | null> {
 /** Store a picture under its recipe and return its `<img>` source. On a database
  *  without the preview store the picture is still shown, just not kept. */
 export async function storePreview(recipe: string, picture: PreparedPicture): Promise<string> {
+  const epoch = previewGeneration();
   const db = await database();
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
   if (db) {
     try {
       const tx = db.transaction([...PREVIEW_STORES], 'readwrite');
@@ -138,6 +141,7 @@ export async function sweepPreviewCache(budget?: number): Promise<number> {
 /** Empty the cache (Settings > Storage "Clear tool previews"). Saved work keeps
  *  its pictures: only cache rows go. */
 export async function clearPreviewCache(): Promise<void> {
+  resetPreviews();
   await sweepPreviewCache(-1);
 }
 

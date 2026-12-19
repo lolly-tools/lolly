@@ -193,3 +193,44 @@ test('upgradeMountedGallery patches slim tiles in place without replacing viewEl
     (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup?.();
   }
 });
+
+test('scope loss clears a mounted poster synchronously and rejects an outstanding decode', async () => {
+  const { loadGalleryLook, showHeldLook } = await import('./gallery-look-loader.ts');
+  const { setPreviewPrincipal, setPreviewPolicy } = await import('../lib/preview-scope.ts');
+  const { _setBaseForTests } = await import('../lib/instance.ts');
+  const { noteCatalogRefused, resetCatalogAccessForTests } = await import('../lib/catalog-access.ts');
+  const { clearPreviewCache } = await import('../lib/preview-cache.ts');
+  const view = document.getElementById('view')! as HTMLElement & { _cleanup?: () => void };
+  const win = window as unknown as { __toolIndex?: unknown };
+  win.__toolIndex = { tools: [{ id: 'poster', name: 'Poster', category: 'designer', formats: ['svg'] }] };
+  setPreviewPolicy('allowed');
+  try {
+    for (const revoke of [
+      () => setPreviewPolicy('restricted'), () => setPreviewPrincipal('member'),
+      () => setPreviewPrincipal('other'), () => setPreviewPrincipal(''),
+      () => _setBaseForTests('https://other.example'), clearPreviewCache, noteCatalogRefused,
+    ]) {
+      await mountGallery(view, fakeHost() as unknown as Parameters<typeof mountGallery>[1]);
+      const car = view.querySelector<HTMLElement>('.gcar')!;
+      const slide = car.querySelector<HTMLElement>('.gcar-slide')!;
+      dom.window.HTMLImageElement.prototype.decode = async () => {};
+      await showHeldLook(car, slide, 'old.svg', '#old');
+      assert.ok(car.querySelector('.is-loaded img[src]'));
+      let release!: () => void;
+      const gate = new Promise<void>(resolve => { release = resolve; });
+      dom.window.HTMLImageElement.prototype.decode = () => gate;
+      const pending = loadGalleryLook(car, slide, async () => ({ thumb: 'late.svg', href: '#late' }));
+      await Promise.resolve();
+      const cleared = revoke();
+      assert.equal(view.querySelector('.gcar img[src]'), null);
+      release();
+      await Promise.all([pending, cleared]);
+      assert.equal(view.querySelector('.gcar img[src], a[href="#late"]'), null);
+      view._cleanup?.();
+    }
+  } finally {
+    view._cleanup?.();
+    resetCatalogAccessForTests();
+    _setBaseForTests('');
+  }
+});

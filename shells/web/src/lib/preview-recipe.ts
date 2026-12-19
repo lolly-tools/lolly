@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { previewScope } from './preview-scope.ts';
 /**
  * What decides a preview render, and its key (plan 373, section 5.3).
  *
@@ -155,7 +156,7 @@ export function canonicalJson(value: unknown): string {
 
 /** The key a cached preview is stored under: 32 hex characters. */
 export function previewRecipeKey(recipe: PreviewRecipe): Promise<string> {
-  return shortHash(canonicalJson({ v: RECIPE_VERSION, size: 'tile', ...recipe }));
+  return shortHash(canonicalJson({ v: RECIPE_VERSION, size: 'tile', access: previewScope(), ...recipe }));
 }
 
 /** The catalog version of a tool, when the index is in memory. */

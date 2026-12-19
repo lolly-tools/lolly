@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { previewGeneration } from './preview-scope.ts';
 /**
  * Gallery, featured and template previews, drawn through the real export path and
  * kept in the one preview store (plan 373).
@@ -109,14 +110,18 @@ export async function renderFeaturedVariant(
   values: Record<string, unknown>,
   keyPrefix = 'featured',
   previewTimeMs?: number,
+  fresh = false,
 ): Promise<string> {
+  const epoch = previewGeneration();
   const primary = displayFormatOf(formats);
   if (!primary) throw new Error(`no displayable export format for ${toolId}`);
   const scope = keyPrefix.startsWith('template@') ? keyPrefix.slice('template@'.length) : undefined;
   const { key, context, tokenSelection } = await lookRecipe(host, toolId, values, previewTimeMs, scope);
-  const hit = await previewSeams.cached(key);
+  const hit = fresh ? null : await previewSeams.cached(key);
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
   if (hit) return hit;
-  const running = inflight.get(key);
+  const request = epoch + key;
+  const running = inflight.get(request);
   if (running) return running;
   const job = (async () => {
     const vw = Number((values as { width?: unknown }).width);
@@ -136,11 +141,11 @@ export async function renderFeaturedVariant(
     }
     // The brand changed while this rendered: the picture belongs to the old one.
     const { previewContextDigest } = await import('./preview-recipe.ts');
-    if (context !== await previewContextDigest(host)) throw new Error('Preview brand changed during rendering');
+    if (context !== await previewContextDigest(host) || epoch !== previewGeneration()) throw new Error('Preview brand changed during rendering');
     return previewSeams.store(key, picture);
   })();
-  inflight.set(key, job);
-  try { return await job; } finally { inflight.delete(key); }
+  inflight.set(request, job);
+  try { return await job; } finally { inflight.delete(request); }
 }
 
 /**
@@ -201,6 +206,7 @@ export async function renderFeaturedPages(
 ): Promise<string[] | null> {
   const primary = displayFormatOf(formats);
   if (!primary) throw new Error(`no displayable export format for ${toolId}`);
+  const epoch = previewGeneration();
   const { previewContextDigest, previewRecipeKey, catalogToolVersion } = await import('./preview-recipe.ts');
   const { cachedPreview, storePreview, cachedPageCount, storePageCount } = await import('./preview-cache.ts');
   const context = await previewContextDigest(host);
@@ -231,9 +237,14 @@ export async function renderFeaturedPages(
     if (primary !== 'svg' || !raster || raster === primary) throw e;
     pictures = await renderPagePictures(host, toolId, raster);
   }
-  if (context !== await previewContextDigest(host)) throw new Error('Preview brand changed during rendering');
+  if (context !== await previewContextDigest(host) || epoch !== previewGeneration()) throw new Error('Preview brand changed during rendering');
   const out: string[] = [];
-  for (const [page, picture] of pictures.entries()) out.push(await storePreview(await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: page }), picture));
+  for (const [page, picture] of pictures.entries()) {
+    const key = await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: page });
+    if (epoch !== previewGeneration()) throw new Error('Preview cleared');
+    out.push(await storePreview(key, picture));
+  }
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
   await storePageCount(countKey, out.length);
   return out;
 }

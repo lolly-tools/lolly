@@ -38,7 +38,9 @@ import { perfUiOn, subscribePerfUi } from '../feature-flags.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
 import { renderFeaturedVariant, renderMissingLook, isManifestLook, displayFormatOf, storedFeaturedVariant } from '../lib/featured-render.ts';
 import { toolSeedHref } from '../lib/seed-url.ts';
-import { DRAW_PRIORITY, galleryLookHref, heldGalleryLook, renderGalleryLook, storedGalleryLook } from '../lib/gallery-preview.ts';
+import { previewGeneration } from '../lib/preview-scope.ts';
+import { retainPreviewUrl } from '../lib/preview-urls.ts';
+import { posterBacking, rejectGalleryLook, DRAW_PRIORITY, galleryLookHref, heldGalleryLook, renderGalleryLook, storedGalleryLook } from '../lib/gallery-preview.ts';
 import { drawsEverywhere, lookDrawReach } from '../lib/preview-work-gate.ts';
 import { bakedCoverSet } from '../lib/gallery-covers.ts';
 import { playSfx } from '../lib/sfx.ts';
@@ -122,6 +124,7 @@ interface VariantJob {
 
 export interface FeaturedRowHandle {
   /** Pause/resume all motion (the gallery hides the row during search/filter). */
+  refreshTheme(): void;
   setVisible(visible: boolean): void;
   /** Switch between the Gallery strip and the Cover Flow player-select. */
   setViewMode(mode: FeaturedViewMode): void;
@@ -506,7 +509,7 @@ export function mountFeaturedRow(
 
   // The current UI theme decides which transparent-background looks are legible (a
   // reverse/white look on a light tile - or a dark look on a dark tile - would vanish).
-  const darkTheme = currentTheme() !== 'light';
+  const generation = previewGeneration();
 
   // Pause signals for the AMBIENT drift only (drag + inertia are user-driven and
   // ignore these). The drift runs only when ALL are clear.
@@ -1240,12 +1243,17 @@ export function mountFeaturedRow(
   // its second - the row enriches evenly. Serial, on idle, cached; a failure just
   // leaves that tile with fewer looks.
   let ricId = 0;
-  if (!perfUiOn() && (!reduced || entries.some(e => e.galleryPreview))) {
+  let themeRun = 0;
+  function queueVariants(): void {
+    if (destroyed || perfUiOn() || (reduced && !entries.some(e => e.galleryPreview))) return;
+    const run = ++themeRun;
+    const darkTheme = currentTheme() !== 'light';
+    const stale = () => destroyed || !track.isConnected || generation !== previewGeneration() || run !== themeRun;
     const jobs: VariantJob[] = [];
     const perTool = entries.map((e) => {
       const fmt = displayFormatOf(e.formats);
       const looks = fmt ? resolveExamples(e) : [];
-      return { entry: e, id: e.id, formats: e.formats, canRender: !!fmt, variants: reduced ? (e.galleryPreview ? looks.slice(0, 1) : []) : looks };
+      return { entry: e, id: e.id, formats: e.formats, canRender: !!fmt, variants: reduced && !e.galleryPreview ? [] : looks };
     });
     const maxV = perTool.reduce((m, t) => Math.max(m, t.variants.length), 0);
     const queued = new Map<string, number>();
@@ -1259,44 +1267,68 @@ export function mountFeaturedRow(
         // stable whichever looks the theme filters in/out.
         if (v.theme && (v.theme === 'dark') !== darkTheme) continue;
         const count = queued.get(t.id) ?? 0;
-        if (count >= STRIP_LOOKS_MAX) continue;
+        if (count >= (reduced ? 1 : STRIP_LOOKS_MAX)) continue;
         queued.set(t.id, count + 1);
         jobs.push({ id: t.id, formats: t.formats, index: i, values: v.values, look: v, tool: t.entry });
       }
     }
 
-    const addVariantImage = async (job: VariantJob, src: string, held = false): Promise<void> => {
-      // Append to the original tile AND its clone, so both stay in sync as they drift.
-      const added: HTMLImageElement[] = [];
-      track.querySelectorAll<HTMLElement>(`.ftile[data-tool="${CSS.escape(job.id)}"] .ftile-stage`).forEach((stage) => {
-        const img = document.createElement('img');
-        img.className = stage.querySelector('.ftile-img.is-active') ? 'ftile-img' : 'ftile-img is-active';
-        img.alt = '';
-        img.setAttribute('aria-hidden', 'true');
-        img.draggable = false;
-        // A pre-rendered look is a manifest URL (fetched, and able to 404); a live render
-        // is a data-URL that decodes synchronously-ish. Either way the ticker rotates it
-        // in once ready - only the first kind needs the error handler's re-render, so only
-        // that kind carries its job.
-        if (isManifestLook(src)) lookJob.set(img, job);
-        // A cover held from before a repaint is marked, so the new draw replaces this picture.
-        if (held) img.dataset.held = String(job.index);
-        img.src = src;
-        stage.appendChild(img);
-        added.push(img);
-      });
-      // Precompute this look's seeded open URL once (shared by the tile + its wrap-clone) so
-      // clicking the tile while this look is on screen opens the tool in this exact style - 
-      // matching the gallery carousels. advanceStage points the tile's <a> at whichever look
-      // is active; if this one is already showing when its URL resolves, refresh it now. A
-      // failed build just leaves the default route (toolSeedHref falls back to it).
-      void (job.tool?.galleryPreview ? galleryLookHref(job.id, job.look) : toolSeedHref(job.id, job.values)).then((href) => {
-        for (const img of added) {
-          img.dataset.seedhref = href;
-          if (img.classList.contains('is-active')) refreshLinkHref(img.closest('.ftile-link'));
+    const stages = (id: string) => [...track.querySelectorAll<HTMLElement>('.ftile-stage')]
+      .filter(stage => stage.closest<HTMLElement>('.ftile')?.dataset.tool === id);
+    const present = (job: VariantJob) => stages(job.id).every(stage => stage.querySelector(`img[data-look="${job.index}"]`));
+    const eligible = new Set(jobs.map(job => job.id + ':' + job.index));
+    for (const id of new Set(jobs.map(job => job.id))) {
+      for (const stage of stages(id)) {
+        for (const img of stage.querySelectorAll<HTMLImageElement>('img[data-look]')) {
+          if (eligible.has(id + ':' + img.dataset.look)) {
+            delete img.dataset.outgoing;
+            img.style.backgroundColor = '';
+          } else if (img.classList.contains('is-active')) {
+            img.dataset.outgoing = '';
+            img.style.backgroundColor = img.dataset.backing ?? '';
+          }
+          else img.remove();
         }
-      });
-      await Promise.all(added.map(img => img.decode().catch(() => {})));
+      }
+    }
+    const addVariantImage = async (job: VariantJob, src: string): Promise<void> => {
+      if (stale() || present(job)) return;
+      const release = retainPreviewUrl(src);
+      try {
+        const href = await (job.tool?.galleryPreview ? galleryLookHref(job.id, job.look) : toolSeedHref(job.id, job.values));
+        const prepared = await Promise.all(stages(job.id).map(async stage => {
+          const img = document.createElement('img');
+          img.className = 'ftile-img';
+          img.alt = '';
+          img.setAttribute('aria-hidden', 'true');
+          img.draggable = false;
+          img.dataset.look = String(job.index);
+          img.dataset.seedhref = href;
+          if (job.look?.label) img.title = job.look.label;
+          if (isManifestLook(src)) lookJob.set(img, job);
+          img.src = src;
+          await img.decode();
+          return { stage, img };
+        }));
+        if (stale()) return;
+        for (const { stage, img } of prepared) {
+          if (!stage.isConnected || stage.querySelector(`[data-look="${job.index}"]`)) continue;
+          const outgoing = stage.querySelector('[data-outgoing]');
+          if (outgoing || !stage.querySelector('.ftile-img.is-active')) {
+            img.classList.add('is-active');
+            img.style.transition = 'none';
+          }
+          outgoing?.remove();
+          stage.append(img);
+          if (job.look?.theme) img.dataset.backing = posterBacking(stage);
+          stage.closest('.ftile')?.querySelector('.ftile-retry')?.remove();
+          markArt(img);
+          refreshLinkHref(stage.closest('.ftile-link'));
+        }
+      } catch (error) {
+        if (!stale()) rejectGalleryLook(src);
+        throw error;
+      } finally { release(); }
     };
 
     // A look whose manifest file 404'd: render it live and re-append it. Once per look,
@@ -1307,47 +1339,67 @@ export function mountFeaturedRow(
     const retried = new Set<string>();
     retryLook = (job: VariantJob): void => {
       const key = `${job.id}:${job.index}`;
-      if (destroyed || retried.has(key)) return;
+      if (stale() || retried.has(key)) return;
       retried.add(key);
       void renderMissingLook(host, job.id, job.formats, job.index, job.values)
-        .then(async (thumb) => { if (!destroyed) await addVariantImage(job, thumb); })
+        .then(async (thumb) => { if (!stale()) await addVariantImage(job, thumb); })
         .catch((e) => host.log?.('warn', `Featured look missing and re-render failed for ${job.id}`, { error: String((e as { message?: unknown })?.message ?? e) }));
     };
 
-    /** Put a finished look on its tile: replace a held cover in place (the tile and its
-     *  wrap copies), or add the look. */
-    const showJob = async (job: VariantJob, thumb: string): Promise<void> => {
-      const stale = [...track.querySelectorAll<HTMLImageElement>(`.ftile[data-tool="${CSS.escape(job.id)}"] .ftile-img[data-held="${job.index}"]`)];
-      for (const img of stale) { img.src = thumb; delete img.dataset.held; }
-      if (!stale.length) await addVariantImage(job, thumb);
-    };
+    const failed = new Set<VariantJob>();
     const renderJob = async (job: VariantJob): Promise<void> => {
-      if (destroyed) return;
+      if (stale() || present(job)) return;
       try {
         const thumb = await (job.tool?.galleryPreview && job.look
-          ? renderGalleryLook(host, job.tool, job.index, job.look)
+          ? renderGalleryLook(host, job.tool, job.index, job.look, failed.has(job))
           : renderFeaturedVariant(host, job.id, job.formats, job.index, job.values));
-        if (destroyed) return;
-        await showJob(job, thumb);
+        if (stale() || present(job)) return;
+        await addVariantImage(job, thumb);
       } catch (e) {
+        if (stale()) return;
+        for (const stage of stages(job.id)) {
+          const tile = stage.closest<HTMLElement>('.ftile');
+          if (!tile || tile.querySelector('.ftile-retry') || stage.querySelector('.is-active:not([data-outgoing])')) continue;
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'btn btn--sm ftile-retry';
+          retry.textContent = t('Retry');
+          retry.setAttribute('aria-label', t('Preview unavailable') + '. ' + t('Retry'));
+          retry.onclick = event => {
+            event.stopPropagation();
+            retry.remove();
+            queueVariants();
+          };
+          tile.append(retry);
+        }
         host.log?.('warn', `Featured variant failed for ${job.id}`, { error: String(e) });
       }
     };
     /** Show the look if it is stored; false when it still has to be drawn. */
     const readJob = async (job: VariantJob): Promise<boolean> => {
-      if (destroyed) return true;
+      if (stale() || present(job)) return true;
       const thumb = await (job.tool?.galleryPreview && job.look
         ? storedGalleryLook(host, job.tool, job.index, job.look)
         : storedFeaturedVariant(host, job.id, job.formats, job.values)).catch(() => null);
       if (!thumb) return false;
-      if (!destroyed) await showJob(job, thumb);
+      try { await addVariantImage(job, thumb); }
+      catch {
+        failed.add(job);
+        if (job.tool?.galleryPreview && job.look && !stale()) {
+          const stored = await storedGalleryLook(host, job.tool, job.index, job.look, true).catch(() => null);
+          if (stored) return addVariantImage(job, stored).then(() => true, () => false);
+        }
+        return false;
+      }
       return true;
     };
     // A cover drawn earlier in this visit stands in until its new one is ready
     // (lib/gallery-preview.ts): a design system or theme change recolours tile by tile.
     for (const job of jobs) {
-      const kept = job.tool?.galleryPreview && job.look ? heldGalleryLook(job.id, job.index) : null;
-      if (kept) void addVariantImage(job, kept, true);
+      if (!present(job) && job.tool?.galleryPreview && job.look) {
+        void heldGalleryLook(host, job.tool, job.index, job.look)
+          .then(kept => kept ? addVariantImage(job, kept) : undefined).catch(() => {});
+      }
     }
     if (opts.previewQueue) {
       // Register the whole strip now so its extra templates cannot jump ahead
@@ -1380,6 +1432,7 @@ export function mountFeaturedRow(
       for (const job of jobs) {
         const cover = !firstByTool.has(job.id);
         firstByTool.add(job.id);
+        if (present(job)) continue;
         if (cover) coverJobs.push(job);
         const base = (): number | null => (perfUiOn() || !visible ? null : cover ? (onScreen ? 0 : 1) : onScreen && tileOnScreen(job.id) ? 2 : null);
         const drawAt = (): number | null => {
@@ -1391,11 +1444,11 @@ export function mountFeaturedRow(
         };
         queue.add({
           priority: base,
-          stale: () => destroyed || started.has(job),
+          stale: () => stale() || started.has(job),
           run: async () => {
             if (everywhere) { await startJob(job); return; }
             if (await readJob(job)) { started.add(job); return; }
-            queue.add({ draw: true, priority: drawAt, stale: () => destroyed || started.has(job), run: () => startJob(job) });
+            queue.add({ draw: true, priority: drawAt, stale: () => stale() || present(job) || started.has(job), run: () => startJob(job) });
           },
         });
       }
@@ -1404,9 +1457,11 @@ export function mountFeaturedRow(
       // A capture keeps its live renders, so its baselines hold.
       if (!captureNeutralPinned()) {
         void bakedCoverSet(host).then((baked) => {
-          if (!baked || destroyed || perfUiOn()) return;
+          if (!baked || stale() || perfUiOn()) return;
           for (const job of coverJobs) {
-            if (job.tool?.galleryPreview && job.look && baked.fileFor(job.tool, job.index, job.look.templateId)) void startJob(job);
+            if (job.tool?.galleryPreview && job.look && baked.fileFor(job.tool, job.index, job.look.templateId)) {
+              void readJob(job).then(ok => { if (ok) started.add(job); });
+            }
           }
         });
       }
@@ -1429,6 +1484,8 @@ export function mountFeaturedRow(
     }
   }
 
+  queueVariants();
+
   const unsubscribePerf = subscribePerfUi(on => {
     reduced = prefersReducedMotion() || captureNeutralPinned() || opts.staticStrip === true || on;
     coverflow = !on && requestedViewMode === 'coverflow';
@@ -1445,6 +1502,7 @@ export function mountFeaturedRow(
   });
 
   return {
+    refreshTheme: queueVariants,
     setVisible(v: boolean) {
       visible = v;
       opts.previewQueue?.wake();
@@ -1508,6 +1566,7 @@ export function mountFeaturedRow(
       return tiles.length > 0;
     },
     destroy() {
+      if (destroyed) return;
       destroyed = true;
       unsubscribePerf();
       ac.abort();

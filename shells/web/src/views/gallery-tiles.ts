@@ -272,8 +272,8 @@ export function cardMarkup(
     // One slide per template, or the tool's default state. Images arrive from
     // the active-brand render cache as the tile approaches the viewport.
     const exSlides = exampleLooks.map(({ v, i }, k) =>
-      `<li class="gcar-slide gcar-slide--ex" data-ex-index="${i}"${exampleLooks.length === 1 ? ' data-look-pending' : ''}${v.motion && v.templateId ? ` data-motion-template="${escapeHtml(v.templateId)}"` : ''}>
-         <a class="gcar-open" href="${openHref}" data-new-tool="${escapeHtml(tool.id)}" tabindex="-1" aria-hidden="true">
+      `<li class="gcar-slide gcar-slide--ex" data-ex-index="${i}"${v.theme ? ' data-ink' : ''}${exampleLooks.length === 1 ? ' data-look-pending' : ''}${v.motion && v.templateId ? ` data-motion-template="${escapeHtml(v.templateId)}"` : ''}>
+         <a class="gcar-open"${v.label ? ` title="${escapeHtml(v.label)}"` : ''} href="${openHref}" data-new-tool="${escapeHtml(tool.id)}" tabindex="-1" aria-hidden="true">
            <img class="gcar-img" alt="" aria-hidden="true"${eager && k === 0 ? ' fetchpriority="high"' : ''} decoding="async">
          </a>
          ${v.motion && v.templateId ? `<button type="button" class="btn btn--sm gcar-motion-play" data-motion-play aria-pressed="false">${escapeHtml(t('Preview animation'))}</button><span class="gcar-motion-label">${escapeHtml(v.label ?? '')}</span>` : ''}

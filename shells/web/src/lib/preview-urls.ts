@@ -18,19 +18,97 @@
  * SVG goes out as a `data:` URL, exactly as SVG thumbnails always did.
  */
 
+import { onPreviewReset, previewGeneration } from './preview-scope.ts';
+
+const consumers = new Map<string, number>();
+
+export function retainPreviewUrl(url: string): () => void {
+  if (!url.startsWith('blob:') || !srcStillLive(url)) return () => {};
+  consumers.set(url, (consumers.get(url) ?? 0) + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const remaining = (consumers.get(url) ?? 1) - 1;
+    if (remaining) consumers.set(url, remaining);
+    else {
+      consumers.delete(url);
+      for (const [key, entry] of leaving) if (entry.url === url) expire(key);
+    }
+  };
+}
+
+// Track actual consumers, including wrap copies and cards moved to a launcher.
+export function retainPreviewImages(root: HTMLElement): () => void {
+  const leases = new Map<HTMLImageElement, { src: string; release(): void }>();
+  const update = (img: HTMLImageElement): void => {
+    const src = root.contains(img) ? img.getAttribute('src') : null;
+    const old = leases.get(img);
+    if (old?.src === src) return;
+    old?.release();
+    leases.delete(img);
+    if (src?.startsWith('blob:')) leases.set(img, { src, release: retainPreviewUrl(src) });
+  };
+  const scan = (node: Node): void => {
+    if (!(node instanceof root.ownerDocument.defaultView!.Element)) return;
+    if (node instanceof root.ownerDocument.defaultView!.HTMLImageElement) update(node);
+    else node.querySelectorAll('img').forEach(update);
+  };
+  const observer = new root.ownerDocument.defaultView!.MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') scan(record.target);
+      record.addedNodes.forEach(scan);
+      record.removedNodes.forEach(scan);
+    }
+  });
+  scan(root);
+  observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+  return () => {
+    observer.disconnect();
+    for (const lease of leases.values()) lease.release();
+    leases.clear();
+  };
+}
+
 const LIMIT = 300;
 const GRACE_MS = 30_000;
 
 const live = new Map<string, string>();
 const leaving = new Map<string, { url: string; timer: ReturnType<typeof setTimeout> }>();
 
+function expire(key: string): void {
+  const entry = leaving.get(key);
+  if (!entry || consumers.has(entry.url)) return;
+  clearTimeout(entry.timer);
+  leaving.delete(key);
+  URL.revokeObjectURL(entry.url);
+}
+
+export function forgetPreviewUrl(src: string): void {
+  for (const [key, url] of live) if (url === src) {
+    live.delete(key);
+    if (url.startsWith('blob:')) revokeLater(url, url);
+  }
+  for (const [key, entry] of leaving) if (entry.url === src) {
+    // A rejected URL must never be resurrected by its content key.
+    if (consumers.has(src) && key !== src) {
+      clearTimeout(entry.timer);
+      leaving.delete(key);
+      revokeLater(src, src);
+    } else expire(key);
+  }
+}
+
 function revokeLater(key: string, url: string): void {
-  const timer = setTimeout(() => {
-    leaving.delete(key);
-    try { URL.revokeObjectURL(url); } catch { /* already gone */ }
-  }, GRACE_MS);
+  const timer = setTimeout(() => expire(key), GRACE_MS);
   (timer as { unref?: () => void }).unref?.();
   leaving.set(key, { url, timer });
+  if (leaving.size > LIMIT + consumers.size) {
+    for (const candidate of leaving.keys()) {
+      expire(candidate);
+      if (leaving.size <= LIMIT + consumers.size) break;
+    }
+  }
 }
 
 /** An `<img>` source for a stored picture: a `data:` URL for SVG (see the header),
@@ -39,7 +117,9 @@ export async function srcForBlob(key: string, blob: Blob): Promise<string> {
   const held = heldObjectUrl(key);
   if (held) return held;
   if (blob.type === 'image/svg+xml') {
+    const epoch = previewGeneration();
     const url = await svgDataUrl(blob);
+    if (epoch !== previewGeneration()) throw new Error('Preview cleared');
     live.set(key, url);
     trim();
     return url;
@@ -102,7 +182,7 @@ export function objectUrlFor(key: string, blob: Blob): string {
   const held = live.get(key);
   if (held) { live.delete(key); live.set(key, held); return held; }
   const back = leaving.get(key);
-  if (back) { clearTimeout(back.timer); leaving.delete(key); live.set(key, back.url); return back.url; }
+  if (back) { clearTimeout(back.timer); leaving.delete(key); live.set(key, back.url); trim(); return back.url; }
   const url = URL.createObjectURL(blob);
   live.set(key, url);
   trim();
@@ -125,6 +205,7 @@ export function objectUrlCount(): number {
 export function revokeAllObjectUrls(): void {
   for (const url of live.values()) { if (url.startsWith('blob:')) try { URL.revokeObjectURL(url); } catch { /* gone */ } }
   for (const { url, timer } of leaving.values()) { clearTimeout(timer); try { URL.revokeObjectURL(url); } catch { /* gone */ } }
+  consumers.clear();
   live.clear();
   leaving.clear();
 }
@@ -135,3 +216,5 @@ export function srcStillLive(src: string): boolean {
   for (const { url } of leaving.values()) if (url === src) return true;
   return false;
 }
+
+onPreviewReset(revokeAllObjectUrls);

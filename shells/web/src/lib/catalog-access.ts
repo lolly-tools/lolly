@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { resetPreviews } from './preview-scope.ts';
 /**
  * Catalog access: a refused catalog read means "signed out", never "offline".
  *
@@ -53,6 +54,7 @@ export function catalogRefused(): boolean {
 export function noteCatalogRefused(): void {
   const base = getInstanceBase();
   refusedBase = base;
+  resetPreviews();
   try { localStorage.setItem(refusedKey(base), '1'); } catch { /* storage off: this page load only */ }
 }
 

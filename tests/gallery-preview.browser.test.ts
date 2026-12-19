@@ -304,6 +304,10 @@ test('transparent covers switch ink and open targets with the live gallery theme
       for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack', 'lolly-capture-neutral']) localStorage.setItem(key, '1');
     });
     await page.goto(`${origin}/?theme=light#/`, { waitUntil: 'domcontentloaded' });
+    // A launcher can keep hidden tiles detached until the user reveals them.
+    await page.locator('.gtile[data-tool-id="snippet"] .gcar').waitFor();
+    const reveal = page.getByRole('button', { name: /^Show hidden tools/ });
+    if (await reveal.isVisible()) await reveal.click();
     const sources = new Map<string, string>();
     for (const theme of ['light', 'dark', 'brand', 'light']) {
       await page.evaluate(async theme => {
@@ -313,8 +317,6 @@ test('transparent covers switch ink and open targets with the live gallery theme
       }, theme);
       const expected = `#/tool/wordmark?template=brand-starter${theme === 'light' ? '' : '-dark'}`;
       await page.waitForFunction(href => document.querySelector('.gtile[data-tool-id="wordmark"] .gcar-open')?.getAttribute('href') === href, expected);
-      const reveal = page.getByRole('button', { name: /^Show hidden tools/ });
-      if (await reveal.isVisible()) await reveal.click();
       const tile = page.locator('.gtile[data-tool-id="wordmark"]');
       const img = tile.locator('.gcar-img').first();
       await tile.locator('.gcar-slide.is-loaded').first().waitFor();
