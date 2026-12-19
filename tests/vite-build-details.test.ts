@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildDetails, formatBuildRelease, resolveBuildDetails } from '../scripts/vite-build-details.ts';
+import { pathToFileURL } from 'node:url';
+import { buildDetails, formatBuildRelease, isReleaseTag, resolveBuildDetails } from '../scripts/vite-build-details.ts';
 
 function runGit(cwd: string, args: string[]): void {
   execFileSync('git', args, {
@@ -31,6 +32,15 @@ function writeWebPackageVersion(dir: string, version: string): void {
   mkdirSync(join(dir, 'shells', 'web'), { recursive: true });
   writeFileSync(join(dir, 'shells', 'web', 'package.json'), JSON.stringify({ name: '@lolly/web', version }, null, 2));
 }
+
+test('isReleaseTag accepts strict SemVer release tags and rejects non-release tags', () => {
+  for (const valid of ['v1.3.0', 'v2.3.1', 'v0.0.1', 'v1.3.0-rc.1', 'v2.0.0-beta.2']) {
+    assert.equal(isReleaseTag(valid), true, valid);
+  }
+  for (const invalid of ['v2-experiment', 'v1.3-beta', 'v1.3.0_backup', 'v1.3.0.1', 'v01.2.3', '1.3.0', 'release-1.3.0']) {
+    assert.equal(isReleaseTag(invalid), false, invalid);
+  }
+});
 
 test('formatBuildRelease formats exact release tags cleanly', () => {
   assert.equal(
@@ -62,6 +72,21 @@ test('formatBuildRelease marks exact release tags as + dev when dirty or running
   assert.equal(
     formatBuildRelease({ describedTag: 'v1.3.0-0-g7b6552bdad', dirty: false, development: true }),
     '1.3.0 + dev',
+  );
+});
+
+test('formatBuildRelease ignores non-release described tags and respects explicitRelease', () => {
+  assert.equal(
+    formatBuildRelease({ describedTag: 'v2-experiment-0-gabcdef1234', packageVersion: '1.3.0' }),
+    '1.3.0',
+  );
+  assert.equal(
+    formatBuildRelease({ describedTag: 'v1.3.0_backup-0-gabcdef1234', packageVersion: '1.3.0', dirty: true }),
+    '1.3.0 + dev',
+  );
+  assert.equal(
+    formatBuildRelease({ explicitRelease: '2.3.1 + dev', describedTag: 'v1.3.0-0-g7b6552bdad', packageVersion: '1.3.0' }),
+    '2.3.1 + dev',
   );
 });
 
@@ -111,6 +136,66 @@ test('resolveBuildDetails distinguishes exact tags, commits ahead, dirty tracked
   assert.notEqual(aheadBuild.revision, exactBuild.revision);
 });
 
+test('resolveBuildDetails ignores non-release tags on newer commits in favour of valid SemVer releases', t => {
+  const repo = makeTempDir(t);
+  writeWebPackageVersion(repo, '1.3.0');
+  runGit(repo, ['init']);
+  runGit(repo, ['add', '.']);
+  runGit(repo, ['commit', '-m', 'Release 1.3.0']);
+  runGit(repo, ['tag', 'v1.3.0']);
+  runGit(repo, ['tag', 'v1.3.0_backup']);
+
+  // Non-semver tag sharing the release commit must not hide the exact release.
+  assert.equal(resolveBuildDetails(repo, 'Web', { command: 'build', env: {} }).release, '1.3.0');
+
+  // Non-release tags on newer commits must not override v1.3.0.
+  writeFileSync(join(repo, 'note.txt'), 'experiment 1\n');
+  runGit(repo, ['add', 'note.txt']);
+  runGit(repo, ['commit', '-m', 'Experiment commit']);
+  runGit(repo, ['tag', 'v2-experiment']);
+  assert.equal(resolveBuildDetails(repo, 'Web', { command: 'build', env: {} }).release, '1.3.0 + dev');
+
+  writeFileSync(join(repo, 'note.txt'), 'experiment 2\n');
+  runGit(repo, ['add', 'note.txt']);
+  runGit(repo, ['commit', '-m', 'Backup tag commit']);
+  runGit(repo, ['tag', 'v1.3.0.1']);
+  runGit(repo, ['tag', 'v9.9.9_draft']);
+  assert.equal(resolveBuildDetails(repo, 'Web', { command: 'build', env: {} }).release, '1.3.0 + dev');
+});
+
+test('resolveBuildDetails handles shallow clones without misreporting post-release commits and honours LOLLY_BUILD_RELEASE', t => {
+  const origin = makeTempDir(t);
+  writeWebPackageVersion(origin, '2.3.1');
+  runGit(origin, ['init']);
+  runGit(origin, ['add', '.']);
+  runGit(origin, ['commit', '-m', 'Release 2.3.1']);
+  runGit(origin, ['tag', 'v2.3.1']);
+
+  writeFileSync(join(origin, 'post.txt'), 'after release\n');
+  runGit(origin, ['add', 'post.txt']);
+  runGit(origin, ['commit', '-m', 'Post-release commit']);
+
+  // Shallow clone without tags of a post-release commit cannot verify HEAD is on v2.3.1.
+  const shallowPost = join(makeTempDir(t), 'clone');
+  runGit(origin, ['clone', '--depth=1', '--no-tags', pathToFileURL(origin).href, shallowPost]);
+  assert.equal(resolveBuildDetails(shallowPost, 'Web', { command: 'build', env: {} }).release, '2.3.1 + dev');
+
+  // Explicit LOLLY_BUILD_RELEASE override works in shallow CI compile jobs.
+  assert.equal(
+    resolveBuildDetails(shallowPost, 'Web', { command: 'build', env: { LOLLY_BUILD_RELEASE: '2.3.1' } }).release,
+    '2.3.1',
+  );
+  assert.equal(
+    resolveBuildDetails(shallowPost, 'Web', { command: 'build', env: { LOLLY_BUILD_RELEASE: '2.3.1 + dev' } }).release,
+    '2.3.1 + dev',
+  );
+
+  // Shallow clone directly on a release tag keeps the clean tag version.
+  const shallowTagged = join(makeTempDir(t), 'tagged');
+  runGit(origin, ['clone', '--depth=1', '--branch', 'v2.3.1', pathToFileURL(origin).href, shallowTagged]);
+  assert.equal(resolveBuildDetails(shallowTagged, 'Web', { command: 'build', env: {} }).release, '2.3.1');
+});
+
 test('resolveBuildDetails falls back to shells/web/package.json when git metadata or tags are unavailable', t => {
   const noGitDir = makeTempDir(t);
   writeWebPackageVersion(noGitDir, '2.3.1');
@@ -128,9 +213,9 @@ test('resolveBuildDetails falls back to shells/web/package.json when git metadat
   runGit(untaggedRepo, ['add', '.']);
   runGit(untaggedRepo, ['commit', '-m', 'Initial untagged commit']);
 
-  assert.equal(resolveBuildDetails(untaggedRepo, 'Web', { command: 'build' }).release, '2.3.1');
+  assert.equal(resolveBuildDetails(untaggedRepo, 'Web', { command: 'build', env: {} }).release, '2.3.1');
   writeFileSync(join(untaggedRepo, 'shells', 'web', 'package.json'), JSON.stringify({ name: '@lolly/web', version: '2.3.1', dirty: true }));
-  assert.equal(resolveBuildDetails(untaggedRepo, 'Web', { command: 'build' }).release, '2.3.1 + dev');
+  assert.equal(resolveBuildDetails(untaggedRepo, 'Web', { command: 'build', env: {} }).release, '2.3.1 + dev');
 });
 
 test('buildDetails Vite plugin defines JSON-encoded payload including release', t => {
@@ -148,4 +233,11 @@ test('buildDetails Vite plugin defines JSON-encoded payload including release', 
   assert.equal(parsed.shell, 'Mobile');
   assert.equal(parsed.release, '2.3.1');
   assert.equal(parsed.development, false);
+});
+
+test('release-frontend workflow resolves build_release with full tag history and passes LOLLY_BUILD_RELEASE to compile', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/release-frontend.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /fetch-tags:\s*true/);
+  assert.match(workflow, /build_release:\s*\$\{\{\s*steps\.plan\.outputs\.build_release\s*\}\}/);
+  assert.match(workflow, /LOLLY_BUILD_RELEASE:\s*\$\{\{\s*needs\.plan\.outputs\.build_release\s*\}\}/);
 });

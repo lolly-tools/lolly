@@ -97,6 +97,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       source: ${{ steps.plan.outputs.source }}
+      build_release: ${{ steps.plan.outputs.build_release }}
     steps:
       - name: Check the environment, commit and sequence inputs
         env:
@@ -123,6 +124,7 @@ jobs:
         with:
           ref: ${{ inputs.source || github.sha }}
           fetch-depth: 0
+          fetch-tags: true
           filter: blob:none
           sparse-checkout: scripts
           persist-credentials: false
@@ -145,7 +147,9 @@ jobs:
           if [ -n "$SOURCE_INPUT" ]; then git merge-base --is-ancestor "$source" refs/remotes/origin/main; fi
           # Every native and app build keeps the release pin (the preview pin is checked in its own environment).
           if [ "$SIGNING_ENVIRONMENT" = release-catalog-signing ]; then node scripts/check-signing-scope.ts; fi
+          build_release=$(node --input-type=module -e 'import{resolveBuildDetails}from"./scripts/vite-build-details.ts";console.log(resolveBuildDetails(process.cwd(),"Web",{command:"build"}).release)')
           echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "build_release=$build_release" >> "$GITHUB_OUTPUT"
 
   source-catalog:
     needs: plan
@@ -229,6 +233,7 @@ jobs:
       - name: Compile frontend
         env:
           FRONTEND_TARGET: ${{ inputs.target }}
+          LOLLY_BUILD_RELEASE: ${{ needs.plan.outputs.build_release }}
           LOLLY_RELEASE_FRONTEND_PHASE: build
           VITE_LIVE_RELAY: ${{ inputs.live_relay }}
           VITE_CONNECTOR_ORIGINS: ${{ inputs.connector_origins }}
