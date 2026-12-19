@@ -13,6 +13,7 @@ import { createFolderStore, type FolderHost } from '../folders.ts';
 import { t, tRaw } from '../i18n.ts';
 import { planCopies } from './plan-copies.ts';
 import { acceptActiveBrowseDrop, rejectActiveBrowseDrop, setActiveBrowseDragVerb } from './card-drag-motion.ts';
+import { clearPlayState, playHaptic, setPlayState } from './shell-play.ts';
 import { showUndoToast } from './undo-toast.ts';
 
 export const TAB_HOLD_MS = 700;
@@ -190,10 +191,16 @@ let litTab: HTMLElement | null = null;
 /** The tab takes the same ring a folder takes. Its jelly form lives in a shadow root, so the ring is set inline. */
 function lightTab(tab: HTMLElement | null): void {
   if (litTab === tab) return;
-  if (litTab) { litTab.removeAttribute('data-drop-over'); litTab.style.removeProperty('box-shadow'); }
+  if (litTab) {
+    litTab.removeAttribute('data-drop-over');
+    clearPlayState(litTab);
+    litTab.style.removeProperty('box-shadow');
+  }
   litTab = tab;
   if (!tab) return;
   tab.setAttribute('data-drop-over', '');
+  setPlayState(tab, 'valid-target', { label: t('Add to Projects') });
+  playHaptic('target');
   if (tab.getRootNode() instanceof ShadowRoot) tab.style.setProperty('box-shadow', 'var(--ring-focus-strong)');
 }
 
@@ -209,7 +216,10 @@ export interface Carry { refs: string[]; lift: CarriedLift | null; pointerId: nu
  * A pointer drag answers to the Projects tab through this. `drop` receives the
  * cards and the folder they were released on (null for the top of Projects).
  */
-export function createProjectsTabDrop(drop: (refs: string[], folderId: string | null) => void) {
+export function createProjectsTabDrop(
+  drop: (refs: string[], folderId: string | null) => void,
+  hooks?: { onCancel?: (refs: string[]) => void },
+) {
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   const disarm = (): void => { clearTimeout(holdTimer); holdTimer = undefined; };
 
@@ -219,7 +229,10 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
     let over: HTMLElement | null = null;
     const hover = (el: HTMLElement | null): void => {
       if (over === el) return;
-      over?.classList.remove('is-drop');
+      if (over) {
+        over.classList.remove('is-drop');
+        clearPlayState(over);
+      }
       clearTimeout(folderTimer);
       over = el;
       const id = folderOfTarget(el);
@@ -229,7 +242,10 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
         return;
       }
       el.classList.add('is-drop');
-      held.lift?.caption(id ? t('Add to {folder}', { folder: targetFolderName(el) }) : t('Add to Projects'));
+      const verb = id ? t('Add to {folder}', { folder: targetFolderName(el) }) : t('Add to Projects');
+      setPlayState(el, 'valid-target', { label: verb });
+      playHaptic('target');
+      held.lift?.caption(verb);
       folderTimer = setTimeout(() => { window.location.hash = id ? `${PROJECTS_HASH}/${encodeURIComponent(id)}` : PROJECTS_HASH; }, FOLDER_HOLD_MS);
     };
     const end = (): void => {
@@ -238,6 +254,7 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
       document.removeEventListener('pointerup', onUp, true);
       document.removeEventListener('pointercancel', onCancel, true);
       document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('orientationchange', onRotate);
     };
     const targetAt = (x: number, y: number): HTMLElement | null =>
       document.elementsFromPoint(x, y).map((el) => el.closest<HTMLElement>(FOLDER_TARGETS)).find((el) => el && folderOfTarget(el) !== undefined) ?? null;
@@ -260,8 +277,10 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
       end();
       held.lift?.finish();
       if (window.location.hash !== origin) window.location.hash = origin;
+      hooks?.onCancel?.(held.refs);
     };
     const onCancel = (event: PointerEvent): void => { if (event.pointerId === held.pointerId) cancel(); };
+    const onRotate = (): void => { cancel(); };
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
@@ -272,6 +291,7 @@ export function createProjectsTabDrop(drop: (refs: string[], folderId: string | 
     document.addEventListener('pointerup', onUp, true);
     document.addEventListener('pointercancel', onCancel, true);
     document.addEventListener('keydown', onKey, true);
+    window.addEventListener('orientationchange', onRotate);
     held.lift?.caption(t('Drop on a folder, or anywhere for the top of Projects'));
     announce(t('Projects opened. Drop on a folder, or press Escape to go back.'));
     window.location.hash = PROJECTS_HASH;

@@ -1,0 +1,227 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Gallery playful controls: keyboard grid navigation, desktop contextual action
+ * strip, return-from-editor focus restore, and conflict-safe touch shortcuts.
+ *
+ * Kept separate from views/gallery-tiles.ts so tile markup and preview lifecycle
+ * remain untouched while Gallery gains shared shell-play states and controls.
+ */
+
+import { t } from '../i18n.ts';
+import {
+  flashPlayState,
+  mountPlayStrip,
+  rememberGridReturn,
+  wirePlayGridNav,
+  wireTouchShortcut,
+  type PlayGridNavHandle,
+  type PlayStripContent,
+  type PlayStripHandle,
+} from '../lib/shell-play.ts';
+
+export interface GalleryPlayOpts {
+  /** Persistent view container for focus-out coordination. */
+  viewEl: HTMLElement;
+  /** The opted-in masonry/card grid (`.tool-masonry`). */
+  gridEl: HTMLElement;
+  /** Host element where the contextual strip and Show controls pill mount. */
+  stripHost?: HTMLElement;
+  /** Return-focus scope key (separate for Tools vs Utilities). */
+  scope?: string;
+  /** Optional storage override for hint visibility persistence in tests. */
+  storage?: Storage;
+  /** Whether a tile reference can be added as an editable session in Projects. */
+  canAddToProjects(ref: string): boolean;
+  /** Run the gallery-to-Projects flow for one tile. */
+  onAddToProjects(ref: string, tile: HTMLElement): unknown;
+  /** Open the tile's options menu / touch bottom sheet. */
+  onOpenOptions(ref: string, tile: HTMLElement, coords: { x: number; y: number }, anchor?: HTMLElement | null): void;
+  /** Suppress the fallback touch long-press when launcher drag already owns touch hold. */
+  isTouchShortcutSuppressed?(tile: HTMLElement): boolean;
+}
+
+export interface GalleryPlayHandle {
+  readonly nav: PlayGridNavHandle;
+  readonly strip: PlayStripHandle;
+  /** Restore focus to the card that opened the previous editor, if still present. */
+  restoreReturnFocus(explicitRef?: string | null): HTMLElement | null;
+  /** Refresh the contextual strip for whichever card currently holds focus. */
+  sync(): void;
+  destroy(): void;
+}
+
+function tileRefOf(tile: HTMLElement): string | null {
+  if (tile.dataset.launcherGroup) return `group:${tile.dataset.launcherGroup}`;
+  return tile.dataset.selectRef ?? tile.dataset.toolId ?? tile.dataset.viewCard ?? null;
+}
+
+function tileNameOf(tile: HTMLElement): string {
+  return (
+    tile.querySelector('.gtile-name, .launcher-group-title')?.textContent?.trim() ||
+    tile.getAttribute('aria-label')?.trim() ||
+    t('Tool')
+  );
+}
+
+function isUnavailableTile(tile: HTMLElement): boolean {
+  return tile.classList.contains('gtile--unavailable') || tile.classList.contains('gtile--hiddenbox');
+}
+
+function isResumableTile(tile: HTMLElement): boolean {
+  return tile.classList.contains('gtile--resumable') && Boolean(tile.querySelector('[data-resume]'));
+}
+
+function openTilePrimary(tile: HTMLElement, scope: string): void {
+  const ref = tileRefOf(tile);
+  if (ref) rememberGridReturn(scope, ref);
+  const resumeBtn = isResumableTile(tile) ? tile.querySelector<HTMLElement>('[data-resume]') : null;
+  if (resumeBtn) {
+    resumeBtn.click();
+    return;
+  }
+  const link = tile.querySelector<HTMLElement>('a.gtile-name[href], a[href], button:not([disabled])');
+  link?.click();
+}
+
+/**
+ * Mount shared playful controls onto a gallery grid.
+ * Keeps native card links, buttons, and click paths intact when effects are off.
+ */
+export function mountGalleryPlay(opts: GalleryPlayOpts): GalleryPlayHandle {
+  const scope = opts.scope ?? 'gallery-tools';
+  const stripHost = opts.stripHost ?? opts.viewEl.querySelector<HTMLElement>('.gallery') ?? opts.viewEl;
+
+  let activeTile: HTMLElement | null = null;
+  let activeRef: string | null = null;
+
+  const returnFocusToActive = (): void => {
+    if (!activeTile?.isConnected) return;
+    nav.focusCard(activeTile, { flashReturned: true });
+  };
+
+  const strip = mountPlayStrip(stripHost, {
+    ariaLabel: t('Card controls'),
+    placement: 'fixed',
+    storage: opts.storage,
+    onEscape: returnFocusToActive,
+    returnFocus: returnFocusToActive,
+  });
+
+  const buildStripContent = (tile: HTMLElement | null, ref: string | null): PlayStripContent | null => {
+    if (!tile || !ref || !tile.isConnected || tile.classList.contains('gtile--hiddenbox')) return null;
+    const name = tileNameOf(tile);
+    const unavailable = isUnavailableTile(tile);
+    const resumable = isResumableTile(tile);
+    const canAdd = !unavailable && !ref.startsWith('group:') && opts.canAddToProjects(ref);
+
+    const primary = unavailable
+      ? {
+          label: t('Options'),
+          run: () => {
+            const btn = tile.querySelector<HTMLElement>('[data-gallery-menu]');
+            const rect = (btn ?? tile).getBoundingClientRect();
+            opts.onOpenOptions(ref, tile, { x: rect.right, y: rect.bottom }, btn);
+          },
+        }
+      : {
+          label: resumable ? t('Continue') : t('Open'),
+          keyHint: 'Enter',
+          run: () => openTilePrimary(tile, scope),
+        };
+
+    const secondary = canAdd
+      ? {
+          label: t('Add to Projects'),
+          run: () => { void opts.onAddToProjects(ref, tile); },
+        }
+      : {
+          label: t('Options'),
+          run: () => {
+            const btn = tile.querySelector<HTMLElement>('[data-gallery-menu]');
+            const rect = (btn ?? tile).getBoundingClientRect();
+            opts.onOpenOptions(ref, tile, { x: rect.right, y: rect.bottom }, btn);
+          },
+        };
+
+    return {
+      name,
+      primary,
+      secondary,
+    };
+  };
+
+  const syncStrip = (): void => {
+    strip.update(buildStripContent(activeTile, activeRef));
+  };
+
+  const nav = wirePlayGridNav(opts.gridEl, {
+    scope,
+    items: '.gtile',
+    primary: '.gtile-name',
+    refOf: tileRefOf,
+    onOpen: (card) => openTilePrimary(card, scope),
+    onFocusCard: (card, ref, relatedTarget) => {
+      if (card) {
+        activeTile = card;
+        activeRef = ref;
+        syncStrip();
+        return;
+      }
+      // Keep the strip alive when focus moves from a card into the strip itself.
+      const nextNode = relatedTarget instanceof Node ? relatedTarget : null;
+      const focusedNow = opts.viewEl.ownerDocument.activeElement;
+      const inStrip = (node: Node | null) => Boolean(node && (strip.el.contains(node) || node === strip.restoreEl));
+      if (inStrip(nextNode) || inStrip(focusedNow)) return;
+      activeTile = null;
+      activeRef = null;
+      strip.update(null);
+    },
+  });
+
+  const onStripFocusOut = (e: FocusEvent): void => {
+    const next = e.relatedTarget as Node | null;
+    if (next && (opts.gridEl.contains(next) || strip.el.contains(next) || next === strip.restoreEl)) return;
+    activeTile = null;
+    activeRef = null;
+    strip.update(null);
+  };
+  strip.el.addEventListener('focusout', onStripFocusOut);
+  strip.restoreEl.addEventListener('focusout', onStripFocusOut);
+
+  const unbindTouch = wireTouchShortcut(opts.gridEl, {
+    itemSelector: '.gtile[data-select-ref], .gtile[data-launcher-group]',
+    isSuppressed: (tile) => {
+      if (tile.classList.contains('is-launcher-drag-source')) return true;
+      if (opts.gridEl.classList.contains('is-launcher-dragging')) return true;
+      return Boolean(opts.isTouchShortcutSuppressed?.(tile));
+    },
+    onActivate: (tile, coords) => {
+      const ref = tileRefOf(tile);
+      if (!ref) return;
+      flashPlayState(tile, 'committed', { durationMs: 220 });
+      opts.onOpenOptions(ref, tile, coords, null);
+    },
+  });
+
+  return {
+    nav,
+    strip,
+    restoreReturnFocus: (explicitRef?: string | null) => {
+      const restored = nav.restoreFocus(explicitRef);
+      if (restored) {
+        activeTile = restored;
+        activeRef = tileRefOf(restored);
+        syncStrip();
+      }
+      return restored;
+    },
+    sync: syncStrip,
+    destroy() {
+      unbindTouch();
+      strip.el.removeEventListener('focusout', onStripFocusOut);
+      strip.restoreEl.removeEventListener('focusout', onStripFocusOut);
+      nav.destroy();
+      strip.destroy();
+    },
+  };
+}

@@ -17,6 +17,7 @@
  */
 
 import { cardSlotRect, liftCard, moveCardSlots, syncCardOrder } from '../lib/card-drag-motion.ts';
+import { clearPlayState, flashPlayState, playHaptic, setPlayState } from '../lib/shell-play.ts';
 import { tRaw } from '../i18n.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
 import { droppedOutside, updateDragOut, updateDropTarget, type LauncherDragOut, type LauncherDropTarget } from './gallery-launcher-leave.ts';
@@ -1425,7 +1426,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   const invalidateDragRectCache = (): void => dragRectCache.invalidate();
 
   function clearDropGroupHighlight(): void {
-    highlightedDrop?.classList.remove('is-launcher-drop-group');
+    if (highlightedDrop) {
+      highlightedDrop.classList.remove('is-launcher-drop-group');
+      clearPlayState(highlightedDrop);
+    }
     highlightedDrop = null;
     if (drag && !drag.onTarget && !drag.outside) drag.lift?.caption(null);
   }
@@ -1443,6 +1447,8 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     gridEl.classList.remove('reveal-armed');
     gridEl.classList.add('is-launcher-dragging');
     state.sourceEl.classList.add('is-launcher-drag-source');
+    setPlayState(state.sourceEl, 'carrying', { label: `${tr('Carrying')} ${resolveSlotLabel(slot)}` });
+    playHaptic('lift', { win: doc.defaultView ?? undefined });
     if (state.inPopoverGroupId) openPopover?.backdropEl.classList.add('is-dragging-member');
 
     const art = slot.kind === 'item' ? buildMosaicCell(slot.ref)
@@ -1456,6 +1462,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     invalidateDragRectCache();
     openPopover?.backdropEl.classList.remove('is-dragging-member');
     state.sourceEl.classList.remove('is-launcher-drag-source');
+    clearPlayState(state.sourceEl);
     gridEl.classList.remove('is-launcher-dragging');
     state.lift?.finish(destination);
     state.lift = null;
@@ -1483,6 +1490,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     }
     opts.dropTarget?.leave();
     cleanupDragUi(state, revertLayout ? state.sourceEl : null);
+    if (revertLayout && state.lifted) {
+      flashPlayState(state.sourceEl, 'returned');
+      focusSlotElement(state.sourceSlot);
+    }
   }
 
   function updateMainGridHover(state: ActiveDragState, x: number, y: number): void {
@@ -1534,7 +1545,10 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
           state.armedGroupTarget = hoveredSlot; clearDropGroupHighlight();
           highlightedDrop = targetNode; targetNode.classList.add('is-launcher-drop-group');
           const destName = resolveSlotLabel(hoveredSlot);
-          state.lift?.caption(hoveredSlot.kind === 'group' ? tRaw('Move to {folder}', { folder: destName }) : tRaw('New folder with {name}', { name: destName }));
+          const verb = hoveredSlot.kind === 'group' ? tRaw('Move to {folder}', { folder: destName }) : tRaw('New folder with {name}', { name: destName });
+          setPlayState(targetNode, 'valid-target', { label: verb });
+          playHaptic('target', { win: doc.defaultView ?? undefined });
+          state.lift?.caption(verb);
         }, groupDwellMs);
       }
       return;
@@ -1880,6 +1894,11 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   const onViewportChange = (): void => {
     if (drag?.lifted) invalidateDragRectCache();
   };
+  const onOrientationChange = (): void => {
+    if (drag && (drag.pointerType === 'touch' || drag.pointerType === 'pen')) {
+      abortPointerDrag(true);
+    }
+  };
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
   gridEl.addEventListener('click', onGridClickCapture, true);
@@ -1890,6 +1909,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   doc.addEventListener('keydown', onDocumentKeyDown, true);
   doc.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
   doc.defaultView?.addEventListener('resize', onViewportChange, { passive: true });
+  doc.defaultView?.addEventListener('orientationchange', onOrientationChange);
 
   function harvest(): void {
     harvestDomTiles();
@@ -1946,6 +1966,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
       doc.removeEventListener('keydown', onDocumentKeyDown, true);
       doc.removeEventListener('scroll', onViewportChange, true);
       doc.defaultView?.removeEventListener('resize', onViewportChange);
+      doc.defaultView?.removeEventListener('orientationchange', onOrientationChange);
       liveRegion.remove();
     },
   };
