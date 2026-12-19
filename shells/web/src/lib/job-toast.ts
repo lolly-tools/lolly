@@ -41,7 +41,7 @@ import '../styles/parts/job-toast.css';
 import { closeButtonHtml } from './close-button.ts';
 import { fmtBytes } from './format.ts';
 import { icon } from './icons.ts';
-import { subscribe, jobsSnapshot, cancelJob, type Job, type JobStatus } from './jobs.ts';
+import { subscribe, jobsSnapshot, cancelJob, promoteJob, retryJob, saveJob, type Job, type JobStatus } from './jobs.ts';
 import { getFloatCluster } from './float-cluster.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isFlagOnSync, perfHudOn, WOBBLY_FLAG } from '../feature-flags.ts';
@@ -194,6 +194,9 @@ function onClick(e: MouseEvent): void {
   const act = el.dataset.act;
   if (act === 'expand') { expanded = true; render(jobsSnapshot()); }
   else if (act === 'collapse') { expanded = false; render(jobsSnapshot()); }
+  else if (act === 'promote' && el.dataset.id) promoteJob(el.dataset.id);
+  else if (act === 'retry' && el.dataset.id) retryJob(el.dataset.id);
+  else if (act === 'save' && el.dataset.id) saveJob(el.dataset.id);
   else if (act === 'cancel') { const id = el.dataset.id; if (id) cancelJob(id); }
 }
 
@@ -206,7 +209,7 @@ const isIndef = (j: Job): boolean => !j.progress || j.progress.total <= 0;
 /** A signature of everything that changes DOM STRUCTURE (not the progress numbers,
  *  which patch in place) - so a per-frame progress tick keeps its width transition. */
 function structureSig(jobs: readonly Job[]): string {
-  return `${expanded ? 'E' : 'C'}|${jobs.map(j => `${j.id}:${j.status}:${isIndef(j) ? 'i' : 'd'}:${j.cancellable ? 'x' : ''}`).join(',')}`;
+  return `${expanded ? 'E' : 'C'}|${jobs.map(j => `${j.id}:${j.phase}:${j.actions.join()}:${isIndef(j) ? 'i' : 'd'}:${j.cancellable ? 'x' : ''}`).join(',')}`;
 }
 
 function render(all: readonly Job[]): void {
@@ -251,7 +254,7 @@ function patchProgress(jobs: readonly Job[]): void {
     const count = root.querySelector<HTMLElement>(`[data-count="${cssId(j.id)}"]`);
     if (count) count.textContent = countText(j);
     const note = root.querySelector<HTMLElement>(`[data-note="${cssId(j.id)}"]`);
-    if (note) note.textContent = j.progress?.note ?? '';
+    if (note) note.textContent = j.phase === 'queued' ? phaseWord(j) : j.progress?.note || (j.capture ? phaseWord(j) : '');
   }
 }
 
@@ -280,9 +283,18 @@ function cancelBtnHtml(j: Job): string {
   return closeButtonHtml({ size: 'sm', className: 'job-x', label: tRaw('Cancel job'), attrs: { 'data-act': 'cancel', 'data-id': j.id, title: tRaw('Cancel job') } });
 }
 
-const STATUS_WORD: Record<Exclude<JobStatus, 'running'>, string> = {
-  queued: 'Queued', done: 'Done', failed: 'Failed', cancelled: 'Cancelled',
-};
+function phaseWord(j: Job): string {
+  return t(({ queued: 'Queued', preparing: 'Preparing', rendering: 'Rendering', saving: 'Saving',
+    ready_to_save: 'Ready to save', waiting_for_you: 'Waiting for you', saved: 'Saved',
+    done: 'Done', failed: 'Failed', cancelled: 'Cancelled', interrupted: 'Interrupted' })[j.phase]);
+}
+
+function actionHtml(j: Job): string {
+  return j.actions.map(action => {
+    const label = action === 'promote' ? t('Queue next') : action === 'retry' ? t('Retry') : action === 'save' ? t('Save') : '';
+    return label ? `<button type="button" class="btn btn--sm" data-act="${action}" data-id="${ESC(j.id)}">${ESC(label)}</button>` : '';
+  }).join('');
+}
 
 function renderPill(head: Job, jobs: readonly Job[], active: readonly Job[]): string {
   const count = jobs.length > 1
@@ -291,7 +303,7 @@ function renderPill(head: Job, jobs: readonly Job[], active: readonly Job[]): st
   // Active head → title + bar; a lingering finished head → title + a status word.
   const body = isActive(head)
     ? `${barHtml(head)}`
-    : `<span class="job-row-status job-row-status--${head.status}">${ESC(t(STATUS_WORD[head.status as Exclude<JobStatus, 'running'>] ?? 'Done'))}</span>`;
+    : `<span class="job-row-status job-row-status--${head.status}">${ESC(phaseWord(head))}</span>`;
   return `<div class="job-pill">
     <button type="button" class="job-pill-main" data-act="expand" aria-label="${ESC(tRaw('Show job details'))}" aria-expanded="false">
       <span class="job-pill-title">${ESC(head.title)}</span>
@@ -306,18 +318,18 @@ function rowHtml(j: Job): string {
   if (isActive(j)) {
     return `<li class="job-row">
       <span class="job-row-title">${ESC(j.title)}</span>
-      ${cancelBtnHtml(j)}
+      ${cancelBtnHtml(j)}${actionHtml(j)}
       <span class="job-row-bar-wrap">${barHtml(j)}</span>
       <span class="job-row-meta"><span class="job-row-note" data-note="${ESC(j.id)}">${ESC(j.progress?.note ?? '')}</span><span class="job-row-count" data-count="${ESC(j.id)}">${ESC(countText(j))}</span></span>
     </li>`;
   }
-  const word = STATUS_WORD[j.status as Exclude<JobStatus, 'running'>] ?? 'Done';
+  const word = phaseWord(j);
   const detail = j.status === 'failed' && j.error ? `<span class="job-row-note">${ESC(j.error)}</span>`
     : j.status === 'done' ? resultLinkHtml(j)
     : '';
   return `<li class="job-row">
     <span class="job-row-title">${ESC(j.title)}</span>
-    <span class="job-row-meta"><span class="job-row-status job-row-status--${j.status}">${ESC(t(word))}</span>${detail}</span>
+    <span class="job-row-meta"><span class="job-row-status job-row-status--${j.status}">${ESC(word)}</span>${detail}${actionHtml(j)}</span>
   </li>`;
 }
 
@@ -405,7 +417,7 @@ function fireCompletionNotices(jobs: readonly Job[]): void {
   for (const j of jobs) {
     seen.add(j.id);
     const prev = lastStatus.get(j.id);
-    if (j.status === 'done' && (prev === 'running' || prev === 'queued')) notifyDone(j);
+    if (j.status === 'done' && j.phase !== 'waiting_for_you' && (prev === 'running' || prev === 'queued')) notifyDone(j);
     lastStatus.set(j.id, j.status);
   }
   for (const id of [...lastStatus.keys()]) if (!seen.has(id)) lastStatus.delete(id);

@@ -1196,3 +1196,43 @@ test('runVideoJob matte webm: refuses (throws) where this browser cannot encode 
     assert.equal(uploaded.length, 0, 'and nothing is saved');
   } finally { restore(); }
 });
+
+test('video retries reuse captured settings and bytes, with fresh access checks before each write', async () => {
+  const { runVideoJobAsJob } = await import('./video-jobs.ts');
+  const { jobsSnapshot, retryJob } = await import('./jobs.ts');
+  const { host, uploaded } = fakeHost();
+  const req = { op: 'trim' as const, source: 'original', sourceName: 'clip', trim: { fps: 15, bitrate: 1000000 } };
+  const reads: string[] = [];
+  let allowed = true;
+  const deps = {
+    ...baseDeps({ calls: [] }, null, fakeWriter()),
+    permitted: () => allowed,
+    fetchBytes: async (source: string) => {
+      reads.push(source);
+      return { blob: new Blob([source]), bytes: new Uint8Array([1]) };
+    },
+    stamp: async (_host: unknown, blob: Blob) => { allowed = reads.length === 0; return blob; },
+  };
+  const first = runVideoJobAsJob(host as never, req, {}, deps as never);
+  req.source = 'edited';
+  req.trim.fps = 60;
+  await new Promise(resolve => setImmediate(resolve));
+  const row = (id: string) => jobsSnapshot().find(j => j.id === id)!;
+  assert.equal(row(first.id).phase, 'failed');
+  assert.equal(uploaded.length, 0);
+  assert.deepEqual(reads, ['original']);
+  const denied = retryJob(first.id)!;
+  assert.equal(retryJob(first.id), undefined);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(row(denied.id).phase, 'failed');
+  allowed = true;
+  deps.stamp = async (_host, blob) => blob;
+  const retry = retryJob(denied.id)!;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(row(retry.id).phase, 'saved');
+  assert.equal(row(retry.id).attempt, 3);
+  assert.equal(row(retry.id).capture?.revision, row(first.id).capture?.revision);
+  assert.deepEqual(row(retry.id).capture?.settings.params, { fps: 15, bitrate: 1000000 });
+  assert.deepEqual(reads, ['original']);
+  assert.equal(uploaded.length, 1);
+});

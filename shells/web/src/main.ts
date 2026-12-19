@@ -44,7 +44,9 @@ import { appPathname } from './lib/any-site.ts';
 import { applyIframeModeAttr, forwardDeckKeys, isIframeMode } from './lib/iframe-mode.ts';
 import { hydrateChromeFollow } from './lib/chrome-follow.ts';
 import { computeViewportInsets } from './lib/viewport-insets.ts';
-import { initI18n, loadedLang } from './i18n.ts';
+import { guardRenderTab } from './lib/render-tab.ts';
+import { recordInterruption } from './lib/jobs.ts';
+import { initI18n, loadedLang, tRaw } from './i18n.ts';
 import { hydrateSfxMuted, hydrateSfxShape, hydrateSfxVolume, installGlobalSfx, playSfx } from './lib/sfx.ts';
 import { hydrateFeatureFlags, flagEnabledSync, isFlagOnSync, applyPerfUi, perfUiOn, PERFORMANCE_UI_FLAG } from './feature-flags.ts';
 import { perfUiAutoPending } from './lib/perf-ui-auto-state.ts';
@@ -1376,6 +1378,9 @@ function startBootCatalog(host: Awaited<ReturnType<typeof createBridge>>, coldGa
 }
 
 async function boot(): Promise<void> {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  guardRenderTab(window, navigation?.type === 'reload' || ('wasDiscarded' in document && document.wasDiscarded === true),
+    () => recordInterruption(tRaw('Work in this tab stopped. Start a new run.')));
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');

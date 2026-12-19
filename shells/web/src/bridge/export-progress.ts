@@ -2,6 +2,30 @@
 /** Optional progress reporting for a Node shell driving this browser. */
 import type { ExportOpts } from './export-shared.ts';
 
+// Direct downloads keep their fast path. A nested export still holds previews
+// until the last format has finished reading the live stage.
+let renders = 0;
+const observers = new Set<() => void>();
+export function directExportActive(): boolean { return renders > 0; }
+export function observeExports(fn: () => void): () => void {
+  observers.add(fn);
+  return () => { observers.delete(fn); };
+}
+function changed(): void {
+  for (const fn of observers) {
+    try { fn(); } catch { /* Observers cannot fail an export. */ }
+  }
+}
+export function beginDirectExport(): () => void {
+  if (++renders === 1) changed();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    if (--renders === 0) changed();
+  };
+}
+
 type Report = { phase: 'start' | 'progress'; done?: number; total?: number };
 type ExportWindow = Window & { __lollyExportProgress?: (report: Report) => Promise<void> };
 

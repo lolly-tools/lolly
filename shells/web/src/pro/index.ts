@@ -81,8 +81,8 @@ import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
 import { isBatchFile } from './file-source.ts';
 import { chooseSourceAssetField } from './source-asset.ts';
-import { runBatchWithProgress } from './run-overlay.ts';
-import { startBatchExport, isBatchRunActive } from '../lib/batch-job.ts';
+import { runBatchWithProgress, batchMountBusy } from './run-overlay.ts';
+import { startBatchExport } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
 import { openRowsInMultiEdit } from './open-in-multi.ts';
 import { mountBatchTokenSection } from './token-links.ts';
@@ -1547,14 +1547,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     if (state.running || kitPanel?.isBusy()) return;
     const kitErrors = await kitPanel?.validate() ?? [];
     if (kitErrors.length) { showProgress(`<p role="alert">${kitErrors.map(escape).join(' ')}</p>`); return; }
-    // `state.running` only knows about runs THIS grid started. A retry launched from the
-    // previous run's overlay is a second run that this flag never saw, and two runs
-    // sharing the offscreen stage and the same progress mount is the failure mode the
-    // overlay's lock exists for - so ask the overlay too, not just ourselves.
-    if (isBatchRunActive()) {
-      showProgress(`<p class="pro-progress-msg">${escape(t('An export is still running. Start this one when it finishes.'))}</p>`);
-      return;
-    }
+    // An overlay retry can still own this panel. Other views have their own
+    // panels and share the heavy queue, so they need no global refusal.
+    if (batchMountBusy(progressEl)) { activityEl.open = true; return; }
     closeBulkPopover();
 
     // `srcIndex` maps each renderable row back to its position in state.rows - which IS
@@ -1570,7 +1565,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // With a size set chosen, every row is drawn at each of its sizes (plan 377), and each
     // copy keeps the grid's row number.
     const sizes = state.sizeSet ? sizeSets.find(set => set.id === state.sizeSet)?.sizes ?? [] : [];
-    const scoped = rowActions.scope().map(row => ({ ...row, values: structuredClone(row.values) }));
+    const scoped = structuredClone(rowActions.scope());
     const runRows = sizes.length ? rowsAtSizes(scoped, sizes) : scoped;
     if (sizes.length) for (const row of scoped) for (const size of sizes) sourcePositions.set(`${row.uid}#${size.id}`, sourcePositions.get(row.uid)!);
     const runSettings = { format: state.format, unit: state.unit, dpi: state.dpi,
@@ -1612,15 +1607,15 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // (plans/140 S5) - one merged PDF, one row's pages after another.
     const allPdf = renderable.length > 1 &&
       renderable.every(r => { const f = (r as { format?: string }).format || runSettings.format; return f === 'pdf' || f === 'pdf-cmyk'; });
-    const { ok, strongPassword, zipLock, combinePdf } = await askExportLock(`${renderable.length} file${renderable.length === 1 ? '' : 's'}`, true, { offerCombine: allPdf });
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const zipBase = state.zipName.trim().replace(/\.zip$/i, '') || `lolly-batch-${stamp}`;
+    const { ok, strongPassword, zipLock, combinePdf, schedule } = await askExportLock(`${renderable.length} file${renderable.length === 1 ? '' : 's'}`, true, { offerCombine: allPdf, downloadName: zipBase, selection: renderable.map(row => row.filename || row.toolId) });
     if (!ok) return;                          // cancelled
 
     // Author details ride into the zip manifest only when the user has opted in
     // (Profile → "Use my details"); otherwise the [ Author Information ] block is
     // dropped. The CSV is the exact settings that produced these files - 
     // re-importable to reproduce or tweak the run (Sessions ▸ Upload CSV).
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    const zipBase = state.zipName.trim().replace(/\.zip$/i, '') || `lolly-batch-${stamp}`;
     const profile = await host.profile?.get?.().catch(() => null);
     const author = profile?.useDetails ? profile : null;
     const csv = batchToCsv(renderable as unknown as Parameters<typeof batchToCsv>[0], runSettings);
@@ -1629,17 +1624,16 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // from the grid, the global toast owns its progress and cancel, and the run lock it
     // holds is released by the JOB ending - not by this view's `_cleanup`, which used to
     // leave the lock stuck on and refuse every later run with no way to clear it.
+    const capture = { revision: crypto.randomUUID(), settings: runSettings, destination: zipBase + (combinePdf ? '.pdf' : '.zip') };
     startBatchExport(tRaw('Rendering {n} files', { n: renderable.length }), async (job) => {
-      // The grid is disabled from the moment the run's TURN comes, not from the moment
-      // it is queued: a job cancelled while still waiting behind another one never calls
-      // this back, and a `running` flag set outside it would strand the grid disabled.
+      // The coordinator owns this panel. Only its rows and packaging use the heavy slot.
       activityEl.open = true;
       state.running = true;
       state.cancelRequested = false;
       renderGrid();
       try {
         return await runBatchWithProgress(host, renderable, {
-          job,
+          job, capture, schedule,
           mount: progressEl,
           ...runSettings,
           zipBaseName: zipBase,
@@ -1668,7 +1662,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         reportFatal(err);
         throw err;
       }
-    });
+    }, { coordinator: true, capture });
   }
 
   function showProgress(html: string) { activityEl.open = true; progressEl.hidden = false; progressEl.innerHTML = html; }

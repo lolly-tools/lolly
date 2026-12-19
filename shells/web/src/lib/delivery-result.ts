@@ -47,6 +47,7 @@ export interface PreparedFile {
   /** The exact bytes that were (or will be) handed to the browser. Never rebuilt. */
   readonly blob: Blob;
   readonly filename: string;
+  readonly permitted?: () => boolean;
   /** What this file IS, in the user's words ("Export from 12:04"). Shown beside the
    *  retry so a retry cannot pass for a newer export of edits made since. */
   readonly label: string;
@@ -150,6 +151,7 @@ export class DeliveryResult {
     this.#set('saving', null);
     let outcome: DeliveryOutcome | null = null;
     try {
+      if (file.permitted && !file.permitted()) throw new DOMException('Access denied', 'NotAllowedError');
       const report = await fn(file.blob, file.filename);
       if (this.#disposed) return null;
       outcome = outcomeOf(report);

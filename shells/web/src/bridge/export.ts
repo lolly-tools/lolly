@@ -95,7 +95,7 @@ import { rasterStyle, coverRasterStyle } from './export-raster-style.ts';
 import { DESIGN_STILL_RASTER_FORMATS, designExportRouteFields } from '../../../../engine/src/design-export-route.ts';
 import { outlineSvgTextRuns } from './export-svg-text-runs.ts';
 import { buildLinearGradientEl, buildRadialGradientEl } from './export-gradients.ts';
-import { assertExportReady, browserExportProgress } from './export-progress.ts';
+import { assertExportReady, browserExportProgress, beginDirectExport } from './export-progress.ts';
 import { _exportNotice } from './export-notice.ts';
 
 export { videoSupport, cmykTiffSupport, tiffSupport } from './format-support.ts';
@@ -212,6 +212,7 @@ export function createExportAPI(host: WebHost) {
       // two lines (snapshotMotion walks the tree) would suspend frame thumbnails
       // for the rest of the session, with nothing logged and nothing to reset it.
       const resumeThumbRasters = suspendNodeRasters();
+      const endExport = beginDirectExport();
       try {
         // Suspending stops the NEXT shot. It cannot cancel the one already inside
         // the library, which cannot be cancelled. Wait for it, with a bound, or
@@ -220,6 +221,7 @@ export function createExportAPI(host: WebHost) {
         // In step with the live page's fallback fonts, and one card note for what they drew.
         return await withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node);
       } finally {
+        endExport();
         restoreMotion();
         resumeThumbRasters();
         restoreHidden();
