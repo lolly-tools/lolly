@@ -641,7 +641,7 @@
   "shells/web/src/lib/audio-transport.ts": 1,
   "shells/web/src/lib/background-delivery.ts": 1,
   "shells/web/src/lib/batch-job.test.ts": 1,
-  "shells/web/src/lib/batch-job.ts": 2,
+  "shells/web/src/lib/batch-job.ts": 1,
   "shells/web/src/lib/batch-slots.ts": 1,
   "shells/web/src/lib/beam-pack.test.ts": 3,
   "shells/web/src/lib/beam-pack.ts": 23,

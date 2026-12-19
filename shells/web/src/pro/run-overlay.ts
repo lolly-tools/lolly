@@ -27,14 +27,17 @@ import { escapeHtml } from '../lib/util/escape.ts';
 import { t } from '../i18n.ts';
 import { releaseDeliveryFor } from '../lib/download-recovery.ts';
 import { deliverBatchFile, releaseBackgroundDelivery } from '../lib/background-delivery.ts';
-import { isBatchRunActive, startBatchJob, releaseBatchJob } from '../lib/batch-job.ts';
-import type { JobHandle } from '../lib/jobs.ts';
+import { isBatchRunActive, startBatchJob, releaseBatchJob, runBatchChild } from '../lib/batch-job.ts';
+import { type JobHandle, type RenderCapture, type Schedule, captureData, jobPhase, trackDelivery, cancelJob } from '../lib/jobs.ts';
 import { buildZip, saveSequential } from './zip.ts';
 import { QUIPS, quipLines } from './quips.ts';
 import { buildPreflightReport, collectUnmade, rowLabel, type SkippedLike } from './manifest.ts';
 import type { BatchRow, BatchFile, BatchResult, BatchNotes, RowNotes } from './batch.ts';
 import { ENGINE_VERSION, type ZipTier } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+
+const busyMounts = new WeakSet<HTMLElement>();
+export function batchMountBusy(mount: HTMLElement): boolean { return busyMounts.has(mount); }
 
 /** Profile fields the zip credit block uses. */
 interface BatchAuthor {
@@ -46,6 +49,9 @@ interface BatchAuthor {
 
 /** Options for a batch run + delivery (see the JSDoc on runBatchWithProgress). */
 interface RunBatchProgressOpts<F = unknown> {
+  capture?: RenderCapture;
+  schedule?: Schedule;
+  permitted?: () => boolean;
   /**
    * Where to render the progress shell. OPTIONAL: with no mount the shell is built
    * into a detached node and the global job toast (lib/job-toast.ts) is the run's
@@ -246,9 +252,17 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   // its handle in and keeps ownership of the terminal state; a bare call (the Retry
   // button, a test) claims a job of its own here - and only that path refuses, because
   // an inherited job IS the run currently holding the slot.
+  rows = captureData(rows);
+  opts = { ...opts };
   const inheritedJob = opts.job;
-  if (!inheritedJob && isBatchRunActive()) throw new Error('A batch run is already in progress - wait for it to finish.');
-  const job = inheritedJob ?? startBatchJob(opts.jobTitle || t('Rendering batch'));
+  if ((opts.mount && batchMountBusy(opts.mount)) || (!inheritedJob && isBatchRunActive())) throw new Error('A batch run is already in progress - wait for it to finish.');
+  const capture = opts.capture ?? (!inheritedJob ? {
+    revision: crypto.randomUUID(), settings: { format, unit, dpi, profile, bleed, marks }, destination: zipBaseName,
+  } : undefined);
+  const job = inheritedJob ?? startBatchJob(opts.jobTitle || t('Rendering batch'), { coordinator: true, capture });
+  const checkAccess = () => {
+    if (opts.permitted && !opts.permitted()) throw new DOMException('Access denied', 'NotAllowedError');
+  };
   // No mount → the shell is built detached and the global job toast is the visible
   // channel (see RunBatchProgressOpts.mount).
   const mount = opts.mount ?? document.createElement('div');
@@ -256,8 +270,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   const total = rows.length;
   let cancelRequested = false;
   // Two ways to stop: this overlay's own Cancel button and the toast's ✕ (which flips
-  // job.cancelled). Both stop further renders; whatever already rendered is still
-  // delivered, which is what the overlay's Cancel has always done.
+  // job.cancelled). Keep completed rows and discard any late render.
   const isCancelled = (): boolean => cancelRequested || job.cancelled;
 
   // A row is named to a human by something it CARRIES - its filename or its tool. The
@@ -445,7 +458,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   };
   // One Cancel listener, bound once to the stable button, so even a long batch
   // stays cancellable.
-  cancelBtn.addEventListener('click', () => { cancelRequested = true; cancelBtn.disabled = true; });
+  cancelBtn.addEventListener('click', () => { cancelRequested = true; cancelJob(job.id); cancelBtn.disabled = true; });
 
   // Shuffle the quips and rotate one every few seconds (re-triggering the CSS
   // fade on each swap). Just for fun while a big batch grinds away.
@@ -460,12 +473,17 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     quipEl.style.animation = 'none'; void quipEl.offsetWidth; quipEl.style.animation = '';
   };
   paintQuip();
+  busyMounts.add(mount);
   const quipTimer = setInterval(() => { qi = (qi + 1) % order.length; paintQuip(); }, 4200);
 
   // An OWNED job is this run's to finish; an inherited one belongs to the wrapper that
   // started it (lib/batch-job.ts), which finishes it after its own delivery step.
   const settle = (r: RunBatchProgressResult<F>): RunBatchProgressResult<F> => {
-    if (!inheritedJob) job.finish(r);
+    if (!inheritedJob) {
+      const failed = r.results.find(row => !row.ok);
+      if (!r.files.length && failed && !failed.ok) job.fail(failed.error);
+      else job.finish(r);
+    }
     return r;
   };
   try {
@@ -491,12 +509,18 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       return ` <span class="pro-progress-eta">${esc(etaLabel)}</span>`;
     };
 
+    jobPhase(job, 'rendering');
     const { files, results } = await runBatch<F>(rows, host, {
       // Combine-as-one renders rows UNLOCKED: an R6-locked member can't be
       // page-copied. The merged document (or a fallback's members) is locked below.
       format, unit, dpi, pathAware, strongPassword: combinePdf ? undefined : strongPassword,
       profile, bleed, marks, notes,
       isCancelled,
+      scheduleRow: capture ? (row, index, render) => runBatchChild(job, {
+        ...capture, groupId: capture.groupId ?? capture.revision,
+        childId: row.uid ?? String(srcRow(index)),
+        settings: { ...capture.settings, format: row.format ?? format, width: row.outWidth, height: row.outHeight },
+      }, () => { checkAccess(); return render(); }, index === 0 ? opts.schedule : undefined) : undefined,
       onProgress: (p) => {
         if (p.status === 'rendering') { draw(`<strong>Rendering ${done + 1} / ${total}…</strong>${formatEtaSuffix(done)}`); return; }
         // A cancel renders NOTHING - counting it as done over-reported "Rendered n / total"
@@ -610,6 +634,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
           // the time the button can be clicked, and reporting into a finished job is a
           // silent no-op - the retry would render with no progress anywhere.
           job: undefined,
+          capture: capture && { ...capture, attempt: (capture.attempt ?? 1) + 1 },
           jobTitle: t('Retrying failed rows'),
           // Its OWN zip: the first was saveBlob'd before this button could exist, so
           // merging is impossible and pretending otherwise is the trap.
@@ -643,6 +668,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       });
     };
 
+    if (isCancelled()) return settle({ files, results, cancelled: true });
     if (opts.saveFiles && !files.length && !isCancelled()) throw new Error(unmade[0]?.reason || 'No file was produced.');
     if (files.length === 0) {
       draw(`<strong>No files produced.</strong>`);
@@ -651,6 +677,8 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       return settle({ files, results, cancelled: isCancelled() });
     }
 
+    checkAccess();
+    jobPhase(job, 'saving');
     onBatchRendered?.(files); // host-injected usage metric (see main.js)
 
     if (opts.saveFiles) {
@@ -665,6 +693,10 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     let delivered = false;
     let zipName: string | undefined;
     job.progress(done, total, t('Packaging the download…'));
+
+    const packageFiles = <T>(work: () => Promise<T>): Promise<T> => capture
+      ? runBatchChild(job, { ...capture, groupId: capture.groupId ?? capture.revision, childId: 'package' }, work)
+      : work();
 
     // Single-PDF delivery (plans/140 S5): merge the finished PDFs into one
     // document, pages in batch order. Any failure or a non-PDF member falls back
@@ -684,13 +716,15 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       } else {
         try {
           const { combinePdfs } = await import('./zip.ts');
-          let pdf = await combinePdfs(files);
+          let pdf = await packageFiles(() => combinePdfs(files));
           if (strongPassword) {
             const { encryptPdfStrong } = await import('../bridge/export.ts');
             pdf = await encryptPdfStrong(pdf, strongPassword);
           }
           const pdfName = `${zipBaseName}.pdf`;
-          await deliverBatchFile(mount, deliveryLine(), { blob: pdf, filename: pdfName, label: pdfName }, host);
+          if (isCancelled()) return settle({ files, results, cancelled: true });
+          checkAccess();
+          trackDelivery(job, await deliverBatchFile(mount, deliveryLine(), { blob: pdf, filename: pdfName, label: pdfName, permitted: opts.permitted }, host));
           delivered = true;
           zipName = pdfName;
           appendLog(`<li class="pro-log-skip">Combined document: per-file Content Credentials ride the zip delivery, not a merged PDF.</li>`);
@@ -698,6 +732,8 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
           announce?.(`Batch complete - ${files.length} row${files.length === 1 ? '' : 's'} in one PDF${tail}.`);
           if (!isCancelled()) playSfx(total > 1 ? 'fanfare' : 'victory');
         } catch (mergeErr) {
+          if (isCancelled()) return settle({ files, results, cancelled: true });
+          checkAccess();
           appendLog(`<li class="pro-log-skip">Couldn't combine into one PDF (${esc(String((mergeErr as { message?: unknown }).message ?? mergeErr))}) - delivering the zip instead.</li>`);
           await relockPdfs();
         }
@@ -705,11 +741,13 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     }
 
     if (!delivered) try {
-      const zip = await buildZip(files, { zipName: `${zipBaseName}.zip`, author, csv, zipLock, password: strongPassword, unmade, noted, runNotes, retryOf, preflight });
+      const zip = await packageFiles(() => buildZip(files, { zipName: `${zipBaseName}.zip`, author, csv, zipLock, password: strongPassword, unmade, noted, runNotes, retryOf, preflight }));
       const archiveName = `${zipBaseName}.zip`;
       // The retained archive is the one just built - locked, if a lock was asked for -
       // so a retry re-hands it without collecting the password again or rebuilding.
-      await deliverBatchFile(mount, deliveryLine(), { blob: zip, filename: archiveName, label: archiveName }, host);
+      if (isCancelled()) return settle({ files, results, cancelled: true });
+      checkAccess();
+      trackDelivery(job, await deliverBatchFile(mount, deliveryLine(), { blob: zip, filename: archiveName, label: archiveName, permitted: opts.permitted }, host));
       delivered = true;
       zipName = archiveName;
       draw(`<strong>Done - ${files.length} file${files.length === 1 ? '' : 's'} in one zip${tail}.</strong>`);
@@ -718,6 +756,8 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       // "ta-da" for a lone render (matching the single-session download path).
       if (!isCancelled()) playSfx(total > 1 ? 'fanfare' : 'victory');
     } catch (zipErr) {
+      if (isCancelled()) return settle({ files, results, cancelled: true });
+      checkAccess();
       const msg = esc(String((zipErr as { message?: unknown }).message ?? zipErr));
       if (zipLock && strongPassword) {
         // A lock was requested - NEVER fall back to unencrypted sequential downloads,
@@ -726,13 +766,16 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         appendLog(`<li class="pro-log-err">Couldn't build the password-protected zip (${msg}) - nothing was delivered. Try again, or export fewer files at once.</li>`);
         draw(`<strong>Couldn't build the password-protected zip - nothing was saved.</strong>`);
         announce?.('Encrypted download failed; nothing was saved.');
+        throw zipErr;
       } else {
         appendLog(`<li class="pro-log-skip">Zip failed (${msg}); downloading files individually…</li>`);
         draw(`<strong>Downloading ${files.length} files individually…</strong>`);
         await saveSequential(files, {
           delayMs: 600,
+          beforeSave: () => { checkAccess(); return !isCancelled(); },
           onSaved: (n, tot) => draw(`<strong>Saving ${n} / ${tot}…</strong>`),
         });
+        if (isCancelled()) return settle({ files, results, cancelled: true });
         delivered = true;
         // Individual anchor downloads: each was REQUESTED, and there is no single
         // archive to retain, so say exactly that - never "downloaded".
@@ -747,7 +790,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     // the helper dedupes and honours the profile toggle. `results` push a
     // successful row's outcome in the same order `files` are appended, so the
     // ok-rows line up with the members positionally.
-    if (delivered) {
+    if (delivered && !isCancelled() && (!opts.permitted || opts.permitted())) {
       const okRows = results.filter((r): r is Extract<typeof r, { ok: true }> => r.ok).map(r => r.row);
       const members = files.map((f, i) => ({ blob: f.blob, name: f.name, format: f.fmt, toolId: okRows[i]?.toolId ?? 'render' }));
       void (async () => {
@@ -765,6 +808,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     if (!inheritedJob) job.fail(err);
     throw err;
   } finally {
+    busyMounts.delete(mount);
     clearInterval(quipTimer); // never leave the rotator running
     if (!inheritedJob) releaseBatchJob(job);
   }
