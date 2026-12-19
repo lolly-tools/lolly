@@ -235,9 +235,30 @@ test('buildDetails Vite plugin defines JSON-encoded payload including release', 
   assert.equal(parsed.development, false);
 });
 
-test('release-frontend workflow resolves build_release with full tag history and passes LOLLY_BUILD_RELEASE to compile', () => {
+test('release-frontend workflow resolves build_release with full tag history and guards older commits without resolveBuildDetails', t => {
   const workflow = readFileSync(new URL('../.github/workflows/release-frontend.yml', import.meta.url), 'utf8');
   assert.match(workflow, /fetch-tags:\s*true/);
   assert.match(workflow, /build_release:\s*\$\{\{\s*steps\.plan\.outputs\.build_release\s*\}\}/);
   assert.match(workflow, /LOLLY_BUILD_RELEASE:\s*\$\{\{\s*needs\.plan\.outputs\.build_release\s*\}\}/);
+
+  const cmdMatch = /build_release=\$\(node --input-type=module -e '([^']+)'\)/.exec(workflow);
+  assert.ok(cmdMatch?.[1], 'workflow should compute build_release via node --input-type=module');
+  const script = cmdMatch[1];
+
+  // Older ancestor commit before scripts/vite-build-details.ts existed.
+  const emptyDir = makeTempDir(t);
+  assert.equal(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: emptyDir, encoding: 'utf8' }).trim(), '');
+
+  // Older ancestor commit where scripts/vite-build-details.ts did not export resolveBuildDetails.
+  const legacyDir = makeTempDir(t);
+  mkdirSync(join(legacyDir, 'scripts'), { recursive: true });
+  writeFileSync(join(legacyDir, 'scripts', 'vite-build-details.ts'), 'export function buildDetails() { return { name: "lolly-build-details" }; }\n');
+  assert.equal(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: legacyDir, encoding: 'utf8' }).trim(), '');
+
+  // Current revision resolves the release label cleanly.
+  const currentOutput = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: new URL('..', import.meta.url),
+    encoding: 'utf8',
+  }).trim();
+  assert.match(currentOutput, /^\d+\.\d+\.\d+/);
 });

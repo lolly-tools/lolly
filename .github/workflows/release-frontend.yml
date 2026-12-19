@@ -147,7 +147,7 @@ jobs:
           if [ -n "$SOURCE_INPUT" ]; then git merge-base --is-ancestor "$source" refs/remotes/origin/main; fi
           # Every native and app build keeps the release pin (the preview pin is checked in its own environment).
           if [ "$SIGNING_ENVIRONMENT" = release-catalog-signing ]; then node scripts/check-signing-scope.ts; fi
-          build_release=$(node --input-type=module -e 'import{resolveBuildDetails}from"./scripts/vite-build-details.ts";console.log(resolveBuildDetails(process.cwd(),"Web",{command:"build"}).release)')
+          build_release=$(node --input-type=module -e 'const mod=await import("./scripts/vite-build-details.ts").catch(()=>null);console.log(typeof mod?.resolveBuildDetails==="function"?mod.resolveBuildDetails(process.cwd(),"Web",{command:"build"}).release:"")')
           echo "source=$source" >> "$GITHUB_OUTPUT"
           echo "build_release=$build_release" >> "$GITHUB_OUTPUT"
 
