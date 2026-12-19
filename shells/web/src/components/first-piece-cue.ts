@@ -50,8 +50,8 @@ export interface FirstPieceCueOptions {
 
 export interface FirstPieceCueHandle {
   el: HTMLElement;
-  /** Record that an export/download succeeded so the optional Make another action appears. */
-  markExported: () => void;
+  /** Record that an export/download succeeded (`saved` = confirmed write, `requested` = download started). */
+  markExported: (state?: 'saved' | 'requested') => void;
   /** Switch the displayed input modality cue (touch, pointer, or keyboard). */
   setInputMode: (mode: CueInputMode) => void;
   /** Remove the cue element and all listeners. */
@@ -125,7 +125,7 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
 
   let mode: CueInputMode = opts.inputMode ?? detectInputMode();
   let pickedHex: string | null = null;
-  let exported = false;
+  let deliveryState: 'idle' | 'requested' | 'saved' = 'idle';
   let destroyed = false;
 
   const sync = (): void => {
@@ -134,9 +134,11 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
     el.hidden = dismissed;
     if (dismissed) return;
 
-    textEl.textContent = exported
-      ? t('Your poster is ready.')
-      : headlineEditCueText(mode);
+    textEl.textContent = deliveryState === 'saved'
+      ? t('Saved.')
+      : deliveryState === 'requested'
+        ? t('Download started.')
+        : headlineEditCueText(mode);
 
     const activeLower = pickedHex?.toLowerCase() ?? '';
     for (const btn of swatchButtons) {
@@ -149,7 +151,7 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
       (swatchButtons[0] ?? downloadBtn).focus({ preventScroll: true });
     }
     undoBtn.hidden = !showUndo;
-    makeAnotherBtn.hidden = !exported;
+    makeAnotherBtn.hidden = deliveryState === 'idle';
   };
 
   const onClick = (ev: Event): void => {
@@ -186,11 +188,18 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
   const onExportDelivered = (ev: Event): void => {
     const detail = (ev as CustomEvent<ExportDeliveredDetail | undefined>).detail;
     if (!detail || typeof detail !== 'object') return;
-    const confirmed = detail.ok === true
-      && detail.cancelled !== true
-      && (detail.state === 'saved' || detail.state === 'requested');
-    if (confirmed) {
-      exported = true;
+    if (detail.ok === true && detail.cancelled !== true && detail.state === 'saved') {
+      deliveryState = 'saved';
+      sync();
+      return;
+    }
+    if (detail.ok === true && detail.cancelled !== true && detail.state === 'requested') {
+      deliveryState = 'requested';
+      sync();
+      return;
+    }
+    if (detail.ok === false || detail.cancelled === true || detail.state === 'failed') {
+      deliveryState = 'idle';
       sync();
     }
   };
@@ -223,8 +232,8 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
 
   return {
     el,
-    markExported() {
-      exported = true;
+    markExported(state: 'saved' | 'requested' = 'saved') {
+      deliveryState = state;
       sync();
     },
     setInputMode(next: CueInputMode) {

@@ -28,8 +28,16 @@ globalThis.Event = dom.window.Event;
 globalThis.KeyboardEvent = dom.window.KeyboardEvent;
 globalThis.CustomEvent = dom.window.CustomEvent;
 globalThis.Node = dom.window.Node;
+const dlgProto = dom.window.HTMLDialogElement.prototype as HTMLDialogElement & { showModal?: () => void; close?: () => void };
+if (!dlgProto.showModal) {
+  dlgProto.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); };
+}
+if (!dlgProto.close) {
+  dlgProto.close = function close(this: HTMLDialogElement) { this.removeAttribute('open'); };
+}
 
 const { showWelcomeHero, closeWelcomeHero } = await import('../components/welcome-hero.ts');
+const { openSavedSessionsDialog } = await import('../components/recents-dialog.ts');
 const { closeOrgWelcomeCard } = await import('../components/org-welcome-card.ts');
 const { galleryWelcomeStep, placeGalleryWelcome, WELCOME_AUDIENCE_KEY } = await import('./gallery-welcome.ts');
 const { renderFirstMinuteMarkup, renderResumeMarkup, resolveResumePiece } = await import('./gallery-first-minute.ts');
@@ -296,6 +304,35 @@ test('bridge/state.ts captures accountScope before async awaits and prevents cro
   releaseGet();
   await inflight;
   assert.equal(store.has('design:race-slot'), false, 'save aborted when account scope changed mid-save');
+
+  // 4. Fail-closed ownership check: unreadable ownership lookup aborts save rather than assuming empty.
+  setAccountScope(bob);
+  const failingDb: StateDb = {
+    async put(_store, record) { store.set(record.slot, record); },
+    async get() { throw new Error('idb read failed'); },
+    async getAll() { return []; },
+    async delete() {},
+  };
+  await createStateAPI(failingDb).save('design:shared-slot', { __toolId: 'design', __label: 'Should Not Overwrite' }, null);
+  assert.equal(store.get('design:shared-slot')?.label, 'Alice Draft', 'failed ownership read fails closed');
+
+  // 5. Write-time atomic check: if another scope claims the slot between makeRecord's initial read and write(), write() aborts.
+  setAccountScope(bob);
+  let gets = 0;
+  const racingDb: StateDb = {
+    async put(_store, record) { store.set(record.slot, record); },
+    async get(storeName, key) {
+      if (storeName !== 'state') return undefined;
+      gets += 1;
+      // First read sees empty; before write() re-verifies ownership, Alice has claimed the slot.
+      if (gets === 1) return undefined;
+      return { slot: key, toolId: 'design', toolVersion: '1.0.0', label: 'Alice Concurrent', data: {}, thumb: null, updatedAt: '2026-12-20T00:00:00Z', accountScope: accountScopeKey(alice) };
+    },
+    async getAll() { return [...store.values()]; },
+    async delete() {},
+  };
+  await createStateAPI(racingDb).save('design:concurrent-slot', { __toolId: 'design', __label: 'Bob Concurrent' }, null);
+  assert.equal(store.has('design:concurrent-slot'), false, 'write-time ownership re-check blocks concurrent cross-scope overwrite');
 });
 
 test('returning visitor Resume, tiles, and History enforce strict account/org scope isolation including post-sign-out legacy refusal', async () => {
@@ -371,6 +408,18 @@ test('returning visitor Resume, tiles, and History enforce strict account/org sc
   const localHtml = renderResumeMarkup(baseArgs);
   assert.doesNotMatch(localHtml, /Alice Confidential|Bob Event QR|Pre-migration Legacy|QUxJQ0U=|Qk9C|TEVHQUNZ/);
   assert.match(localHtml, /Local Poster/);
+
+  // Open History/Recents dialog as Alice: filters out Bob/local rows AND closes immediately on account switch!
+  setAccountScope(aliceScope);
+  await openSavedSessionsDialog(savedEntries, (id) => id);
+  const openHistory = document.querySelector<HTMLDialogElement>('dialog[data-history-dialog]');
+  assert.ok(openHistory, 'History/Recents dialog opened for Alice');
+  assert.match(openHistory.innerHTML, /design%3Aalice-secret|design/);
+  assert.doesNotMatch(openHistory.innerHTML, /bob-event|local-poster|legacy-unstamped/);
+
+  // Switching to Bob closes the already-open History dialog immediately so Alice's rows cannot linger.
+  setAccountScope(bobScope);
+  assert.equal(document.querySelector('dialog[data-history-dialog][open]'), null, 'open History dialog closes immediately on account switch');
 
   // Invited guest: NEVER sees any session in Resume, tiles, or History.
   setAccountScope({ kind: 'guest', instance: 'https://work.example', guestId: 'guest-99' });

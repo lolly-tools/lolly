@@ -214,3 +214,31 @@ export function syncResumeVisibility(root: ParentNode, hide: boolean): void {
   resume.hidden = hide;
 }
 
+/** Build either the returning-visitor Resume card or the configured first-minute card. */
+export function renderGalleryEntryMarkup(
+  resumeArgs: ResolveResumeArgs,
+  firstMinuteArgs: ResolveFirstMinuteArgs,
+): { hasResume: boolean; html: string } {
+  const piece = resolveResumePiece(resumeArgs);
+  if (piece) return { hasResume: true, html: resumeCardMarkup(piece) };
+  return { hasResume: false, html: renderFirstMinuteMarkup(firstMinuteArgs) };
+}
+
+/** Wire Resume + Browse controls on a mounted gallery without bloating mountGallery. */
+export function wireResumeCard(
+  viewEl: HTMLElement,
+  masonry: HTMLElement | null,
+  onResume: (el: HTMLElement) => void,
+): void {
+  const resumeLink = viewEl.querySelector<HTMLElement>('[data-resume-piece]');
+  resumeLink?.addEventListener('click', (e) => {
+    e.preventDefault();
+    onResume(resumeLink);
+  });
+  viewEl.querySelector<HTMLElement>('[data-browse-gallery]')?.addEventListener('click', () => {
+    const target = masonry?.querySelector<HTMLElement>('.gtile a, .gtile [tabindex], .gtile') ?? masonry;
+    target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    target?.focus?.({ preventScroll: true });
+  });
+}
+

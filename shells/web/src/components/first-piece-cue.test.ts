@@ -87,12 +87,21 @@ test('starter cue updates in place preserving focus, gates Make another on confi
     }));
     assert.equal(makeAnother.hidden, true, 'cancelled save never shows Make another');
 
-    // Confirmed successful delivery reveals Make another exactly once.
+    // Browser download request shows honest "Download started." copy (never claims "Saved.").
+    actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
+      bubbles: true,
+      detail: { ok: true, state: 'requested', cancelled: false },
+    }));
+    assert.equal(cue.el.querySelector('[data-first-piece-text]')?.textContent, 'Download started.');
+    assert.equal(makeAnother.hidden, false, 'download started shows Make another');
+
+    // Confirmed File System Access / native save updates copy to "Saved.".
     actionsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', {
       bubbles: true,
       detail: { ok: true, state: 'saved', cancelled: false },
     }));
-    assert.equal(makeAnother.hidden, false, 'confirmed download shows Make another');
+    assert.equal(cue.el.querySelector('[data-first-piece-text]')?.textContent, 'Saved.');
+    assert.equal(makeAnother.hidden, false, 'confirmed save shows Make another');
     makeAnother.click();
     assert.equal(makeAnotherCalls, 1);
 

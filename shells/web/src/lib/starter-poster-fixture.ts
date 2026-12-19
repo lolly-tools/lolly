@@ -63,6 +63,12 @@ export function takePendingStarterColour(): string | null {
   return colour;
 }
 
+type StarterBox = { [key: string]: InputValue | undefined };
+
+function isStarterBox(value: InputValue | undefined): value is StarterBox {
+  return !!value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Uint8Array);
+}
+
 /**
  * Apply an accent colour override to a poster template's frame box without
  * mutating the input object.
@@ -73,13 +79,13 @@ export function withStarterAccentColour(
 ): Record<string, InputValue> {
   const clean = accent && HEX_COLOUR_RE.test(accent.trim()) ? accent.trim() : null;
   if (!clean || !Array.isArray(values.boxes)) return values;
-  const boxes = (values.boxes as Array<Record<string, unknown>>).map((box) => {
-    if (box && (box.id === STARTER_POSTER_FRAME_ID || box.kind === 'frame')) {
+  const boxes: InputValue[] = values.boxes.map((box) => {
+    if (isStarterBox(box) && (box.id === STARTER_POSTER_FRAME_ID || box.kind === 'frame')) {
       return { ...box, bg: clean };
     }
-    return { ...box };
+    return isStarterBox(box) ? { ...box } : box;
   });
-  return { ...values, boxes: boxes as unknown as InputValue };
+  return { ...values, boxes };
 }
 
 /**
@@ -89,96 +95,95 @@ export function withStarterAccentColour(
 export function createStarterPosterFixture(opts: { accent?: string | null } = {}): Record<string, InputValue> {
   const cleanAccent = opts.accent && HEX_COLOUR_RE.test(opts.accent.trim()) ? opts.accent.trim() : null;
   const bg = cleanAccent ?? 'var(--brand-primary, #1e293b)';
-  return {
-    boxes: [
-      {
-        id: STARTER_POSTER_FRAME_ID,
-        kind: 'frame',
-        x: 0,
-        y: 0,
-        w: 1600,
-        h: 1200,
-        rot: 0,
-        shape: 'rect',
-        bg,
-        clipChildren: true,
-        name: 'Launch poster',
-      },
-      {
-        id: 'picture',
-        kind: 'image',
-        x: 880,
-        y: 0,
-        w: 720,
-        h: 1200,
-        rot: 0,
-        shape: 'rect',
-        image: OFFLINE_STARTER_POSTER_SVG,
-        fit: 'cover',
-        frame: STARTER_POSTER_FRAME_ID,
-      },
-      {
-        id: 'kicker',
-        kind: 'text',
-        x: 88,
-        y: 92,
-        w: 720,
-        h: 60,
-        rot: 0,
-        shape: 'rect',
-        text: 'Northline Studio',
-        fg: 'var(--brand-on-primary, #ffffff)',
-        fontSize: 40,
-        align: 'left',
-        valign: 'top',
-        weight: '400',
-        font: 'sans',
-        lineHeight: 1.04,
-        pad: 0,
-        frame: STARTER_POSTER_FRAME_ID,
-      },
-      {
-        id: STARTER_POSTER_HEADLINE_ID,
-        kind: 'text',
-        x: 88,
-        y: 330,
-        w: 760,
-        h: 520,
-        rot: 0,
-        shape: 'rect',
-        text: 'Make the\nnext thing\nbeautiful.',
-        fg: 'var(--brand-on-primary, #ffffff)',
-        fontSize: 132,
-        align: 'left',
-        valign: 'top',
-        weight: '500',
-        font: 'display',
-        lineHeight: 1.04,
-        pad: 0,
-        frame: STARTER_POSTER_FRAME_ID,
-      },
-      {
-        id: 'date',
-        kind: 'text',
-        x: 88,
-        y: 1040,
-        w: 720,
-        h: 60,
-        rot: 0,
-        shape: 'rect',
-        text: 'Spring launch, 14 March',
-        fg: 'var(--brand-on-primary, #ffffff)',
-        fontSize: 40,
-        align: 'left',
-        valign: 'top',
-        weight: '400',
-        font: 'sans',
-        lineHeight: 1.04,
-        pad: 0,
-        frame: STARTER_POSTER_FRAME_ID,
-      },
-    ] as unknown as InputValue,
-  };
+  const boxes: StarterBox[] = [
+    {
+      id: STARTER_POSTER_FRAME_ID,
+      kind: 'frame',
+      x: 0,
+      y: 0,
+      w: 1600,
+      h: 1200,
+      rot: 0,
+      shape: 'rect',
+      bg,
+      clipChildren: true,
+      name: 'Launch poster',
+    },
+    {
+      id: 'picture',
+      kind: 'image',
+      x: 880,
+      y: 0,
+      w: 720,
+      h: 1200,
+      rot: 0,
+      shape: 'rect',
+      image: OFFLINE_STARTER_POSTER_SVG,
+      fit: 'cover',
+      frame: STARTER_POSTER_FRAME_ID,
+    },
+    {
+      id: 'kicker',
+      kind: 'text',
+      x: 88,
+      y: 92,
+      w: 720,
+      h: 60,
+      rot: 0,
+      shape: 'rect',
+      text: 'Northline Studio',
+      fg: 'var(--brand-on-primary, #ffffff)',
+      fontSize: 40,
+      align: 'left',
+      valign: 'top',
+      weight: '400',
+      font: 'sans',
+      lineHeight: 1.04,
+      pad: 0,
+      frame: STARTER_POSTER_FRAME_ID,
+    },
+    {
+      id: STARTER_POSTER_HEADLINE_ID,
+      kind: 'text',
+      x: 88,
+      y: 330,
+      w: 760,
+      h: 520,
+      rot: 0,
+      shape: 'rect',
+      text: 'Make the\nnext thing\nbeautiful.',
+      fg: 'var(--brand-on-primary, #ffffff)',
+      fontSize: 132,
+      align: 'left',
+      valign: 'top',
+      weight: '500',
+      font: 'display',
+      lineHeight: 1.04,
+      pad: 0,
+      frame: STARTER_POSTER_FRAME_ID,
+    },
+    {
+      id: 'date',
+      kind: 'text',
+      x: 88,
+      y: 1040,
+      w: 720,
+      h: 60,
+      rot: 0,
+      shape: 'rect',
+      text: 'Spring launch, 14 March',
+      fg: 'var(--brand-on-primary, #ffffff)',
+      fontSize: 40,
+      align: 'left',
+      valign: 'top',
+      weight: '400',
+      font: 'sans',
+      lineHeight: 1.04,
+      pad: 0,
+      frame: STARTER_POSTER_FRAME_ID,
+    },
+  ];
+  return { boxes };
 }
 
 /**

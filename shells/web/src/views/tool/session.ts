@@ -50,7 +50,50 @@ import { madeWithLine } from '../../lib/made-with.ts';
 import { holdUntilGone } from '../../lib/markup-leave.ts';
 import { mountToolSiteEditor } from '../tool-site-tools.ts';
 import { captureNeutralPinned } from '../../lib/capture-neutral.ts';
-import { STARTER_POSTER_FRAME_ID, STARTER_POSTER_TEMPLATE_ID, starterHeadlineIdOf } from '../../lib/starter-poster-fixture.ts';
+import { STARTER_POSTER_TEMPLATE_ID, starterHeadlineIdOf, withStarterAccentColour } from '../../lib/starter-poster-fixture.ts';
+
+function isStarterPosterMount(tview: ToolViewCtx): boolean {
+  return tview.toolId === 'design'
+    && tview.templateParam === STARTER_POSTER_TEMPLATE_ID
+    && !tview.slot
+    && !tview.isPresent
+    && !isIframeMode()
+    && !captureNeutralPinned();
+}
+
+function resolveStarterDeepLink(tview: ToolViewCtx) {
+  const parsed = { ...tview.templatePose, ...parseEditorState(tview.urlFlags) };
+  if (isStarterPosterMount(tview) && !parsed.select?.length) {
+    const boxes = tview.runtime.getModel().find((i) => i.id === 'boxes')?.value;
+    const headlineId = starterHeadlineIdOf(boxes);
+    if (headlineId) parsed.select = [headlineId];
+  }
+  return parsed;
+}
+
+function maybeMountStarterPosterCue(tview: ToolViewCtx): void {
+  if (!isStarterPosterMount(tview)) return;
+  const { viewEl, actionsEl, runtime, renderFab, mountLifecycle } = tview;
+  void import('../../components/first-piece-cue.ts').then(({ mountFirstPieceCue }) => {
+    if (!viewEl.isConnected) return;
+    const cue = mountFirstPieceCue({
+      root: viewEl,
+      eventsEl: actionsEl,
+      onAdjustColour: (hex) => {
+        const current = runtime.getModel().find((i) => i.id === 'boxes')?.value;
+        if (!Array.isArray(current)) return;
+        const updated = withStarterAccentColour({ boxes: current }, hex).boxes;
+        if (!updated) return;
+        tview.session.markUserDirty('boxes');
+        void runtime.setInput('boxes', updated);
+      },
+      onUndo: () => { tview.history.undoHistory(); },
+      onDownload: () => { renderFab?.click(); },
+      onMakeAnother: () => { navigateTo('#/'); },
+    });
+    mountLifecycle.add('starter poster cue', () => cue.destroy());
+  }).catch(() => { /* cue is progressive enhancement; canvas remains usable */ });
+}
 
 async function createPageController(tview: ToolViewCtx) {
   if (tview.runtime.manifest.id !== 'design') return undefined;
@@ -1475,24 +1518,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
           frame: frameCfg,
           // Restore workspace selection and timeline state through the editor's
           // public UI channel. Live changes stay in the address and outside Share.
-          // When entering the starter poster, pre-select its headline so typing or
-          // double-clicking/double-tapping edits right away (Plan 423).
-          deepLink: (() => {
-            const parsed = { ...tview.templatePose, ...parseEditorState(urlFlags) };
-            const isStarterOpen =
-              toolId === 'design'
-              && templateParam === STARTER_POSTER_TEMPLATE_ID
-              && !slot
-              && !isPresent
-              && !isIframeMode()
-              && !captureNeutralPinned();
-            if (isStarterOpen && !parsed.select?.length) {
-              const boxes = runtime.getModel().find((i) => i.id === 'boxes')?.value;
-              const headlineId = starterHeadlineIdOf(boxes);
-              if (headlineId) parsed.select = [headlineId];
-            }
-            return parsed;
-          })(),
+          deepLink: resolveStarterDeepLink(tview),
           // Document-info panel: read/write the export/save name, plus at-a-glance
           // details. Name binds to the export bar's filename field (the canonical
           // save name); last-edited reads the resumed session's timestamp if any.
@@ -1636,37 +1662,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
           pageController.bind(fc);
           fc.design.pages = pageController.port;
           mountLifecycle.add('design pages', () => pageController.destroy());
-        }
-        // Scoped first-piece contextual cue for the starter poster (Plan 423).
-        if (
-          toolId === 'design'
-          && templateParam === STARTER_POSTER_TEMPLATE_ID
-          && !slot
-          && !isPresent
-          && !isIframeMode()
-          && !captureNeutralPinned()
-        ) {
-          void import('../../components/first-piece-cue.ts').then(({ mountFirstPieceCue }) => {
-            if (!viewEl.isConnected) return;
-            const cue = mountFirstPieceCue({
-              root: viewEl,
-              eventsEl: actionsEl,
-              onAdjustColour: (hex) => {
-                const boxes = runtime.getModel().find((i) => i.id === 'boxes')?.value;
-                if (!Array.isArray(boxes)) return;
-                const next = (boxes as Array<Record<string, unknown>>).map((b) =>
-                  b && (b.id === STARTER_POSTER_FRAME_ID || b.kind === 'frame') ? { ...b, bg: hex } : b,
-                );
-                tview.session.markUserDirty('boxes');
-                void runtime.setInput('boxes', next as unknown as InputValue);
-              },
-              onUndo: () => { tview.history.undoHistory(); },
-              onDownload: () => { renderFab?.click(); },
-              onMakeAnother: () => { navigateTo('#/'); },
-            });
-            mountLifecycle.add('starter poster cue', () => cue.destroy());
-          }).catch(() => { /* cue is progressive enhancement; canvas remains usable */ });
-        }
+        } maybeMountStarterPosterCue(tview);
         // The Design chrome: top bar, navigator, inspector and slide workspace (plan 179).
         const chromeReady = Promise.all([
           import('../design-topbar.ts'),

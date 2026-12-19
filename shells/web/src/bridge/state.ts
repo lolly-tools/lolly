@@ -308,12 +308,30 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
     if (prior.accountScope) return prior.accountScope === scopeKey;
     return isAccountScopeAuthorised(undefined, scope);
   };
-  const makeRecord = async (slot: string, data: SavedStateData, picture: PictureInput, at?: string, saved: SavedAtRule = 'auto', holds: Array<() => void> = []): Promise<StateRecord | null> => {
+  /** Read an existing record fail-closed: an unreadable store returns `{ ok: false }`
+   *  instead of pretending the slot is empty. */
+  const readPriorFailClosed = async (slot: string): Promise<{ ok: true; prior: StateRecord | undefined } | { ok: false }> => {
+    try {
+      return { ok: true, prior: await db.get('state', slot) };
+    } catch {
+      return { ok: false };
+    }
+  };
+  const makeRecord = async (
+    slot: string,
+    data: SavedStateData,
+    picture: PictureInput,
+    at?: string,
+    saved: SavedAtRule = 'auto',
+    holds: Array<() => void> = [],
+  ): Promise<{ record: StateRecord; scope: AccountScopeIdentity; scopeKey: string } | null> => {
     // Capture the active account/org scope BEFORE any async work so a sign-out or
     // account switch mid-save can never stamp or overwrite another account's slot.
     const capturedScope = currentAccountScope();
     const capturedScopeKey = accountScopeKey(capturedScope);
-    const prior = await db.get('state', slot).catch(() => undefined);
+    const read = await readPriorFailClosed(slot);
+    if (!read.ok) return null;
+    const prior = read.prior;
     if (!priorMatchesScope(prior, capturedScope, capturedScopeKey)) return null;
     if (currentAccountScopeKey() !== capturedScopeKey) return null;
     const now = at ?? new Date().toISOString();
@@ -332,7 +350,7 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
     const pictureFields = given ?? carried;
     const dsStamp = await activeDesignSystemStamp(db);
     if (currentAccountScopeKey() !== capturedScopeKey) return null;
-    return { slot, toolId: data.__toolId, toolVersion: data.__toolVersion, label: data.__label,
+    const record: StateRecord = { slot, toolId: data.__toolId, toolVersion: data.__toolVersion, label: data.__label,
       data, thumb: pictureFields?.thumb ?? null, ...(pictureFields?.preview ? { preview: pictureFields.preview } : {}),
       updatedAt: now, createdAt: prior?.createdAt ?? now, openedAt: prior?.openedAt,
       ...(savedAt ? { savedAt } : {}),
@@ -349,43 +367,64 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       ...(retainedPackageSource ? { retainedPackage: retainedPackageSource }
         : prior?.retainedPackage ? { retainedPackage: prior.retainedPackage } : {}),
       accountScope: capturedScopeKey };
+    return { record, scope: capturedScope, scopeKey: capturedScopeKey };
   };
-  /** Write a record with no history: through the shared row writer when the
-   *  preview store is here, else straight into `state` as before. */
-  const writePlain = async (record: StateRecord): Promise<void> => {
-    if (!full) { await db.put('state', indexSavedWork(record)); return; }
+  /** Write a record with no history: verify ownership atomically inside the write
+   *  transaction right before putStateRecord so concurrent cross-account writes cannot race. */
+  const writePlain = async (record: StateRecord, scope: AccountScopeIdentity, scopeKey: string): Promise<boolean> => {
+    if (!full) {
+      const latest = await readPriorFailClosed(record.slot);
+      if (!latest.ok || !priorMatchesScope(latest.prior, scope, scopeKey) || currentAccountScopeKey() !== scopeKey) return false;
+    }
+    if (!full) { await db.put('state', indexSavedWork(record)); return true; }
     const tx = full.transaction(scopeFor(full, ['state']), 'readwrite');
+    const latest = await tx.objectStore('state').get(record.slot) as StateRecord | undefined;
+    if (!priorMatchesScope(latest, scope, scopeKey) || currentAccountScopeKey() !== scopeKey) {
+      await tx.done;
+      return false;
+    }
     await putStateRecord(tx, record);
     await tx.done;
+    return true;
   };
-  const write = async (record: StateRecord): Promise<void> => {
-    if (record.accountScope && currentAccountScopeKey() !== record.accountScope) return;
-    if (revisions) await revisions.replace(record);
-    else await writePlain(record);
+  const write = async (record: StateRecord, scope: AccountScopeIdentity, scopeKey: string): Promise<boolean> => {
+    if (currentAccountScopeKey() !== scopeKey) return false;
+    if (revisions) {
+      const latest = await readPriorFailClosed(record.slot);
+      if (!latest.ok || !priorMatchesScope(latest.prior, scope, scopeKey)) return false;
+      if (currentAccountScopeKey() !== scopeKey) return false;
+      await revisions.replace(record);
+      return true;
+    }
+    return writePlain(record, scope, scopeKey);
   };
   return {
     ...(revisions ? { history: {
       ...revisions,
       // A draft or an automatic checkpoint is not a save: the record keeps its save time.
       recovery: { ...revisions.recovery, save: async (slot, data, options) => {
-        const record = await makeRecord(slot, data, null, undefined, 'carry');
-        if (!record) throw new Error('Account scope changed before draft save completed.');
-        return revisions.recovery.write(record, options);
+        const prepared = await makeRecord(slot, data, null, undefined, 'carry');
+        if (!prepared || currentAccountScopeKey() !== prepared.scopeKey) {
+          throw new Error('Account scope changed before draft save completed.');
+        }
+        return revisions.recovery.write(prepared.record, options);
       } },
       checkpoint: async (slot, data, options) => {
-        const record = await makeRecord(slot, data, null, undefined, options.reason === 'save' ? 'now' : 'carry');
-        if (!record) throw new Error('Account scope changed before checkpoint completed.');
-        return revisions.commit(record, options);
+        const prepared = await makeRecord(slot, data, null, undefined, options.reason === 'save' ? 'now' : 'carry');
+        if (!prepared || currentAccountScopeKey() !== prepared.scopeKey) {
+          throw new Error('Account scope changed before checkpoint completed.');
+        }
+        return revisions.commit(prepared.record, options);
       },
     } satisfies RevisionHistoryAPI } : {}),
     async save(slot, data, picture = null) {
       // The picture's bytes are held until the record that points at them is written.
       const holds: Array<() => void> = [];
       try {
-        const record = await makeRecord(slot, data, picture, undefined, 'auto', holds);
-        if (!record) return;
-        await write(record);
-        redrawIfRefused(record, picture);
+        const prepared = await makeRecord(slot, data, picture, undefined, 'auto', holds);
+        if (!prepared) return;
+        const wrote = await write(prepared.record, prepared.scope, prepared.scopeKey);
+        if (wrote) redrawIfRefused(prepared.record, picture);
       } finally { for (const release of holds) release(); }
     },
 
@@ -394,10 +433,10 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
       const saved = savedAt && Number.isFinite(Date.parse(savedAt)) ? savedAt : at;
       const holds: Array<() => void> = [];
       try {
-        const record = await makeRecord(slot, data, picture, at, saved ? { time: saved } : 'auto', holds);
-        if (!record) return;
-        await write(record);
-        redrawIfRefused(record, picture);
+        const prepared = await makeRecord(slot, data, picture, at, saved ? { time: saved } : 'auto', holds);
+        if (!prepared) return;
+        const wrote = await write(prepared.record, prepared.scope, prepared.scopeKey);
+        if (wrote) redrawIfRefused(prepared.record, picture);
       } finally { for (const release of holds) release(); }
     },
 

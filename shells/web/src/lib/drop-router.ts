@@ -1807,19 +1807,13 @@ export async function openDropChooser(
   const ctx: ChooserContext = { single, count: files.length, allIngestable, has: toolExists, ...(deckKind ? { allDecks: true, deckKind } : {}) };
   const choices = dropChooserChoices(s, ctx);
   const directChoice = opts.directRoute === false ? null : resolveDirectDropChoice(s, choices, ctx);
-  const message = dropChooserMessage(s, first.name, ctx);
-
   const chosen = directChoice ?? await choiceDialog({
     title: single ? t('What should Lolly do with this file?') : t('What should Lolly do with these files?'),
-    message,
+    message: dropChooserMessage(s, first.name, ctx),
     choices,
-    // Scopes closeConfirmDialogs so a rapid next drop/share only supersedes a
-    // still-open chooser of THIS kind - never an unrelated confirm/prompt dialog
-    // open elsewhere in the app (see initShareTargetIngest's poll()).
     tag: 'drop-chooser',
   });
-  if (!chosen) return;
-  lastPreservedDrop = { files: [...files], choice: chosen, at: Date.now() };
+  if (!chosen) return; lastPreservedDrop = { files: [...files], choice: chosen, at: Date.now() };
 
   // No model download sheet opens over the import the person just chose.
   const releaseOffers = await holdOffers();
