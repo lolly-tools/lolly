@@ -750,9 +750,9 @@ function createGalleryPosters(ctx: {
       const tool = toolById.get(id);
       if (!tool?.examples?.some(v => v.theme) || unavailableIds.has(id)) continue;
       const car = tile.querySelector<HTMLElement>('.gcar');
-      const template = document.createElement('template');
-      template.innerHTML = cardMarkup(tool, latestByTool(id), host.capabilities, theme.dark);
-      const next = template.content.querySelector<HTMLElement>('.gcar');
+      const Parser = document.defaultView?.DOMParser ?? DOMParser;
+      const parsed = new Parser().parseFromString(cardMarkup(tool, latestByTool(id), host.capabilities, theme.dark), 'text/html');
+      const next = parsed.body.querySelector<HTMLElement>('.gcar');
       if (!next) continue;
       if (car) {
         reconcileSlides(car, next);

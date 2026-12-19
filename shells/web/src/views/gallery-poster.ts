@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { posterBacking } from '../lib/gallery-preview.ts';
 import { t } from '../i18n.ts';
-import { carouselDotsMarkup, syncCarState } from './gallery-carousel.ts';
+import { syncCarState } from './gallery-carousel.ts';
 
 const candidates = new WeakMap<HTMLElement, HTMLElement>();
 
@@ -78,7 +78,8 @@ export function reconcileSlides(car: HTMLElement, next: HTMLElement): void {
   if (previous.length !== ordered.length) {
     const focused = car.querySelector('.gcar-dot:focus');
     car.querySelector('.gcar-dots')?.remove();
-    car.insertAdjacentHTML('beforeend', carouselDotsMarkup(ordered.length));
+    const dots = next.querySelector('.gcar-dots');
+    if (dots) car.append(car.ownerDocument.adoptNode(dots));
     if (focused) (car.querySelectorAll<HTMLElement>('.gcar-dot')[slot] ?? car.closest('.gtile')?.querySelector<HTMLElement>('.gtile-name'))?.focus({ preventScroll: true });
   }
   if (slot !== active) track.scrollLeft = slot * track.clientWidth;
