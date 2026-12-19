@@ -322,6 +322,7 @@ test('personal fields require a review choice and can be removed again', () => {
 test('recipient landing preview updates live with link flags, exposed fields, and available outcome pills', async () => {
   _clearShareSectionsForTests();
   registerShareSection(async () => createShareSection('Invite an agent', 'aiSpark', { className: 'example-agent' }).section);
+  registerShareSection(async () => createShareSection('Reusable tool', 'aiSpark', { className: 'tool-share' }).section);
   let fieldEditsOpened = 0;
   const container = document.createElement('div');
   document.body.replaceChildren(container);
@@ -329,13 +330,13 @@ test('recipient landing preview updates live with link flags, exposed fields, an
     toolId: 'design',
     baseParts: ['title=Autumn'],
     manifest: { render: { formats: ['png'] } },
-    exposedInputCount: 2,
+    document: () => ({ inputs: { __designTool: { inputs: [{ id: 'title' }, { id: 'photo' }] } } }),
     onRequestFieldEdits: () => { fieldEditsOpened++; },
   });
   await new Promise((resolve) => setTimeout(resolve, 0));
   const preview = container.querySelector<HTMLElement>('[data-share-landing-preview]')!;
   assert.ok(preview);
-  assert.match(preview.textContent ?? '', /Guided input form \(2 editable fields\)/);
+  assert.match(preview.textContent ?? '', /Editable copy in Lolly/);
   assert.match(preview.textContent ?? '', /Changes stay with the recipient unless you use a team review link or live collab/);
 
   const fullCb = container.querySelector<HTMLInputElement>('[data-flag="full"]')!;

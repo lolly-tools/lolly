@@ -32,7 +32,7 @@ import { toLollyAppLink } from '../lib/deep-link.ts';
 import { appPathname } from '../lib/any-site.ts';
 import { flushAddressWrites } from '../lib/url-state.ts';
 import { unrecordedWarning } from '../lib/unrecorded-notice.ts';
-import { mountShareLandingCue, readExposedFieldCount, type ShareLandingHandle } from './share-landing-preview.ts';
+import { mountShareLandingCue, type ShareLandingHandle } from './share-landing-preview.ts';
 
 /** The `.lolly` download vehicle (plans/114 Wave 2). Supplied by the tool view, which
  *  has the host + session the link builder never sees. `build(includeLicensed)` returns
@@ -179,8 +179,6 @@ export interface ShareDialogOpts {
   /** The link that reopens this document from the copy saved on this device. Offered,
    *  and labelled as such, only when the document is too large for a link. */
   deviceLink?: string;
-  /** Number of exposed recipient fields when explicitly supplied; otherwise read from `document()`. */
-  exposedInputCount?: number;
   /** Optional opener for the recipient field rules editor ("Request field edits" outcome pill). */
   onRequestFieldEdits?: () => void;
 }
@@ -251,7 +249,7 @@ function shareOption(title: string, control: string, description: string, attrib
 }
 
 function renderShareSurface(
-  { toolId, baseParts: initialParts = [], personalFields = [], manifest = {}, currentFormat = '', title = 'Share this tool', fidelity, lolly, document: readDocument, deviceLink, exposedInputCount, onRequestFieldEdits }: ShareDialogOpts,
+  { toolId, baseParts: initialParts = [], personalFields = [], manifest = {}, currentFormat = '', title = 'Share this tool', fidelity, lolly, document: readDocument, deviceLink, onRequestFieldEdits }: ShareDialogOpts,
   mount: (content: string) => { el: HTMLElement; close(): void },
   autofocus: boolean,
   sectionStates?: Map<string, boolean>,
@@ -483,7 +481,6 @@ function renderShareSurface(
   };
 
   const syncLandingCue = () => {
-    const exposed = exposedInputCount ?? readExposedFieldCount(readDocument);
     landingCue.update({
       tooLarge,
       hasDeviceLink: Boolean(deviceLink),
@@ -492,7 +489,6 @@ function renderShareSurface(
       nostage: !!nostageCb?.checked,
       autoDownload: !!exportCb?.checked,
       exportExpanded: !!optionsCb?.checked && !optionsCb.disabled,
-      exposedFields: exposed,
     });
   };
 

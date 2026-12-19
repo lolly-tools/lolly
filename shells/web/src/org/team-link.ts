@@ -38,6 +38,7 @@ import { commentId } from '@lolly-tools/core/canvas-review-v1';
 import { getSessionSource } from '../lib/session-source.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { tRaw } from '../i18n.ts';
+import { orgSession } from './index.ts';
 import { isRecentlyAbsent, probeInstance } from './probe.ts';
 import { openTeamSession, teamOpenMessage } from './team-open.ts';
 import { card, noAccessCard, planTeamLink, signInAgainCard, teamLinkSessionId } from './team-link-shared.ts';
@@ -77,6 +78,22 @@ export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Pr
   (view as TeamLinkView)._cleanup = () => { cancelled = true; };
   const linkHash = window.location.hash;
   const thread = teamLinkThread(linkHash);
+
+  const current = (): boolean => !cancelled && view.isConnected && window.location.hash === linkHash;
+  const principal = orgSession();
+  if (principal?.kind === 'guest' && sessionId && principal.guest.sessionRef === sessionId && typeof principal.guest.toolId === 'string') {
+    const toolId = principal.guest.toolId;
+    const openGuest = async () => {
+      card(view, heading, tRaw('Opening the team session…'));
+      const opened = await import('./guest-team-link.ts')
+        .then(m => m.openGuestTeamLink(sessionId, toolId, current)).catch(() => false);
+      if (!opened && current()) card(view, heading, tRaw('Could not join the live session. Try again or ask the sender for a new invitation.'), {
+        id: 'teamRetry', label: tRaw('Try again'), run: () => { void openGuest(); },
+      });
+    };
+    void openGuest();
+    return;
+  }
 
   const hasSource = !!getSessionSource();
   let loginPath: string | null | undefined;
@@ -119,7 +136,6 @@ export async function mountTeamLink(view: HTMLElement, rawSessionId: string): Pr
   }
 
   const target = plan.sessionId;
-  const current = (): boolean => !cancelled && view.isConnected && window.location.hash === linkHash;
   const open = (): void => {
     card(view, heading, tRaw('Opening the team session…'));
     // Not awaited: the route resolves with the card up, and the open replaces this
