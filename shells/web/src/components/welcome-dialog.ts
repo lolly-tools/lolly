@@ -325,7 +325,7 @@ export function showWelcomeDialog(profileApi?: WebProfileAPI, uploadHost?: Picke
         if (choice === 'brand') window.location.hash = '#/start';
         // Both doors persist the dismissal in onClose above - a cancelled file
         // picker still counted as engaging with the fork (audit 167 F-A5).
-        if (choice === 'import' && uploadHost) openDropFilePicker(uploadHost);
+        if (choice === 'import' && uploadHost) openDropFilePicker(uploadHost, { directRoute: true });
       }
       // Backdrop dismissal is handled by mountModal (cancelValue: 'dismiss').
     });

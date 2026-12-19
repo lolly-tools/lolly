@@ -15,7 +15,7 @@ const UNIVERSAL_ACCEPT =
  * navigate, so a caller whose button is on screen before the shell listens for
  * navigation passes a promise that settles once the shell does.
  */
-export function openDropFilePicker(host: PickerHost, opts: { ready?: Promise<unknown> } = {}): void {
+export function openDropFilePicker(host: PickerHost, opts: { ready?: Promise<unknown>; directRoute?: boolean } = {}): void {
   const input = document.createElement('input');
   input.type = 'file';
   input.multiple = true;
@@ -29,7 +29,7 @@ export function openDropFilePicker(host: PickerHost, opts: { ready?: Promise<unk
     if (!files.length) return;
     void Promise.resolve(opts.ready)
       .then(() => import('./drop-router.ts'))
-      .then(router => router.openDropChooser(files, host, { directRoute: true }));
+      .then(router => router.openDropChooser(files, host, opts.directRoute ? { directRoute: true } : {}));
   });
   input.addEventListener('cancel', done);
   input.click();

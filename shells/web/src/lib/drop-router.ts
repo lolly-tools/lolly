@@ -2113,7 +2113,7 @@ const ATTACHED = new WeakMap<HTMLElement, () => void>();
 export function attachDropRouter(rootEl: HTMLElement, host: PickerHost, hooks: DropChooserHooks = {}): () => void {
   ATTACHED.get(rootEl)?.();
   const route = (files: File[]): void => {
-    if (files.length) void (async () => { if (!(await hooks.direct?.(files))) await openDropChooser(files, host, { ...hooks, directRoute: true }); })();
+    if (files.length) void (async () => { if (!(await hooks.direct?.(files))) await openDropChooser(files, host, hooks); })();
   };
   const ac = new AbortController();
   const { signal } = ac;

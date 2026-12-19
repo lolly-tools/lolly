@@ -509,7 +509,7 @@ export function showWelcomeHero(
         if (carryColour) setPendingStarterColour(carryColour);
         window.location.hash = '#/tool/design?template=brand-starter';
       } else if (choice === 'brand') window.location.hash = '#/start';
-      else if (choice === 'import' && opts.uploadHost) openDropFilePicker(opts.uploadHost);
+      else if (choice === 'import' && opts.uploadHost) openDropFilePicker(opts.uploadHost, { directRoute: true });
     });
     // Focus stays where the page put it: the band is part of the page, not a modal, so
     // the keyboard reaches its action in reading order, first after the navigation.
