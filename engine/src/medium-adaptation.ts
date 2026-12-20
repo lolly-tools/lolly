@@ -3254,21 +3254,31 @@ function adaptSlidesMedium(
       ...(venue ? [`Venue: ${venue}`] : []),
       ...(dateSummary ? [`When: ${dateSummary}`] : []),
     ];
-    const ctaHeadingLines = wrapTextLines(ctaHeading, Math.max(14, Math.floor(ctaLayout.textW / (ctaLayout.headFont * 0.6))));
-    const ctaBodyLines = ctaBodySource.flatMap((part) => wrapTextLines(part, ctaBodyChars));
+    const ctaHeadingLines = wrapTextLines(ctaHeading, Math.max(14, Math.floor(ctaLayout.textW / (ctaLayout.headFont * 0.6)))).slice(0, 3);
+    const allCtaBodyLines = ctaBodySource.flatMap((part) => wrapTextLines(part, ctaBodyChars));
+    const ctaMaxLines = maxBodyLinesForLayout(ctaLayout, ctaHeadingLines.length);
     const ctaNotes = url
       ? `Share the registration link: ${url}.`
       : 'Share registration instructions or add an event URL.';
-    const slideIdx = slides.length;
-    slides.push({
-      index: slideIdx,
-      role: 'cta',
-      heading: ctaHeading,
-      headingLines: ctaHeadingLines,
-      bodyLines: ctaBodyLines,
-      speakerNotes: ctaNotes,
-      readingOrder: [`slide-${slideIdx + 1}-heading`, `slide-${slideIdx + 1}-body`],
-    });
+
+    for (let i = 0; i < allCtaBodyLines.length; i += ctaMaxLines) {
+      const chunk = allCtaBodyLines.slice(i, i + ctaMaxLines);
+      const pageNum = Math.floor(i / ctaMaxLines) + 1;
+      const heading = pageNum === 1 ? ctaHeading : `${ctaHeading} (${pageNum})`;
+      const headingLines = pageNum === 1
+        ? ctaHeadingLines
+        : wrapTextLines(heading, Math.max(14, Math.floor(ctaLayout.textW / (ctaLayout.headFont * 0.6)))).slice(0, 3);
+      const slideIdx = slides.length;
+      slides.push({
+        index: slideIdx,
+        role: 'cta',
+        heading,
+        headingLines,
+        bodyLines: chunk,
+        speakerNotes: pageNum === 1 ? ctaNotes : `Continue registration details: ${chunk.join(' ')}`,
+        readingOrder: [`slide-${slideIdx + 1}-heading`, `slide-${slideIdx + 1}-body`],
+      });
+    }
   }
 
   // Evaluate Plan 430 document readiness across EVERY actual slide and its rendered objects.
@@ -4306,7 +4316,10 @@ export function buildMediumReferenceSvg(dest: AdaptedDestinationV1, slideIndex =
       .map((line, i) => `<text x="${layout.svgTextX}" y="${layout.headTopY + i * layout.headLineStep}" text-anchor="${layout.svgTextAnchor}" direction="${out.direction}" font-family="sans-serif" font-size="${layout.headFont}" font-weight="700" fill="${SLIDE_PROOF_INK}">${escapeXml(line)}</text>`)
       .join('');
     const bodyStartY = layout.headTopY + slide.headingLines.length * layout.headLineStep + Math.round(layout.bodyFont * 0.8);
+    const maxBodyBottomY = layout.footerY - Math.round(layout.creditFont * 1.4);
+    const maxFitLines = Math.max(1, Math.floor((maxBodyBottomY - bodyStartY) / layout.bodyLineStep) + 1);
     const bodySvg = slide.bodyLines
+      .slice(0, maxFitLines)
       .map((line, i) => `<text x="${layout.svgTextX}" y="${bodyStartY + i * layout.bodyLineStep}" text-anchor="${layout.svgTextAnchor}" direction="${out.direction}" font-family="sans-serif" font-size="${layout.bodyFont}" fill="${SLIDE_PROOF_BODY}">${escapeXml(line)}</text>`)
       .join('');
 
@@ -4316,7 +4329,8 @@ export function buildMediumReferenceSvg(dest: AdaptedDestinationV1, slideIndex =
       const panelTop = layout.marginY + Math.round(layout.metaFont * 1.5);
       const panelH = Math.max(80, layout.contentH - Math.round(layout.metaFont * 3.5));
       const labelFont = Math.max(11, Math.round(22 * layout.scale));
-      const labelLines = wrapTextLines(`Photo: ${photoLabel}`, Math.max(12, Math.floor(layout.panelW / (labelFont * 0.6)))).slice(0, 4);
+      const maxLabelLines = Math.max(1, Math.min(4, Math.floor((panelH * 0.7) / (labelFont * 1.35))));
+      const labelLines = wrapTextLines(`Photo: ${photoLabel}`, Math.max(12, Math.floor(layout.panelW / (labelFont * 0.6)))).slice(0, maxLabelLines);
       const labelStartY = panelTop + Math.round(panelH / 2) - Math.round(((labelLines.length - 1) * labelFont * 1.3) / 2);
       const labelSvg = labelLines
         .map((ln, idx) => `<text x="${layout.panelX + Math.round(layout.panelW / 2)}" y="${labelStartY + idx * Math.round(labelFont * 1.35)}" text-anchor="middle" font-family="sans-serif" font-size="${labelFont}" fill="#334">${escapeXml(ln)}</text>`)
@@ -4327,9 +4341,15 @@ export function buildMediumReferenceSvg(dest: AdaptedDestinationV1, slideIndex =
       const boxTop = layout.marginY + Math.round(layout.contentH * 0.25);
       const boxH = Math.round(layout.contentH * 0.45);
       const linkFont = Math.max(11, Math.round(22 * layout.scale));
-      const urlLines = wrapTextLines(out.fields.url, Math.max(12, Math.floor((layout.panelW - 24) / (linkFont * 0.62)))).slice(0, 4);
+      const lineStep = Math.round(linkFont * 1.4);
+      const urlStartY = boxTop + Math.round(boxH * 0.46);
+      const maxUrlLines = Math.max(1, Math.min(4, Math.floor((boxTop + boxH - urlStartY - 6) / lineStep) + 1));
+      const wrappedUrl = wrapTextLines(out.fields.url, Math.max(12, Math.floor((layout.panelW - 24) / (linkFont * 0.62))));
+      const urlLines = wrappedUrl.length > maxUrlLines
+        ? [...wrappedUrl.slice(0, maxUrlLines - 1), `${wrappedUrl[maxUrlLines - 1]!.slice(0, Math.max(4, wrappedUrl[maxUrlLines - 1]!.length - 3))}...`]
+        : wrappedUrl;
       const urlSvg = urlLines
-        .map((ln, idx) => `<text x="${layout.panelX + Math.round(layout.panelW / 2)}" y="${boxTop + Math.round(boxH * 0.46) + idx * Math.round(linkFont * 1.4)}" text-anchor="middle" font-family="monospace" font-size="${linkFont}" fill="#1f4e5f">${escapeXml(ln)}</text>`)
+        .map((ln, idx) => `<text x="${layout.panelX + Math.round(layout.panelW / 2)}" y="${urlStartY + idx * lineStep}" text-anchor="middle" font-family="monospace" font-size="${linkFont}" fill="#1f4e5f">${escapeXml(ln)}</text>`)
         .join('');
       sidePanelSvg = `<rect x="${layout.panelX}" y="${boxTop}" width="${layout.panelW}" height="${boxH}" rx="${Math.max(4, Math.round(10 * layout.scale))}" fill="#ffffff" stroke="${SLIDE_PROOF_INK}" stroke-width="${Math.max(1, Math.round(2 * layout.scale))}"/>`
         + `<text x="${layout.panelX + Math.round(layout.panelW / 2)}" y="${boxTop + Math.round(boxH * 0.26)}" text-anchor="middle" font-family="sans-serif" font-size="${Math.max(11, Math.round(20 * layout.scale))}" font-weight="700" fill="${SLIDE_PROOF_INK}">EVENT LINK</text>`
@@ -4520,9 +4540,12 @@ function evaluateDestination(
     resolvedValues = deepClone(opts.overrideValues);
   } else if (opts?.preserveValues || dest.mode === 'copy') {
     resolvedValues = deepClone(dest.resolvedValues);
-    // Apply nested overrides on detached copies (e.g. zonedDates.start, photo.alt)
+    // Apply nested overrides on detached copies using ONLY the detached snapshot baseline (never live source!).
     if (Object.keys(dest.overrides).some((k) => k.startsWith('zonedDates.'))) {
-      const mergedDates = applyNestedOverrides(resolvedValues.zonedDates ?? source.zonedDates, dest.overrides, 'zonedDates');
+      const baseDates = dest.mode === 'copy'
+        ? (resolvedValues.zonedDates ?? dest.detachedSnapshot?.zonedDates ?? dest.detachedSnapshot?.__detachedZonedDates)
+        : (resolvedValues.zonedDates ?? source.zonedDates);
+      const mergedDates = applyNestedOverrides(baseDates, dest.overrides, 'zonedDates');
       resolvedValues.zonedDates = mergedDates;
       if (dest.fieldMappings.some((m) => m.targetInput === 'dateSummary')) {
         resolvedValues.dateSummary = formatHumanDateSummary(readZonedDates(mergedDates));
@@ -4691,11 +4714,15 @@ function applyMutationWithDeliveryPolicy(
 
   const decision = opts.deliveryDecision ?? 'keep-delivered-as-is';
   if (decision === 'detach-copy') {
+    const snap = deepClone(dest.resolvedValues);
+    if (!('zonedDates' in snap) && source.zonedDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(source.zonedDates, dest.overrides, 'zonedDates'));
+    }
     const detached: AdaptedDestinationV1 = {
       ...deepClone(dest),
       mode: 'copy',
       detachedAtRevision: dest.sourceRevision,
-      detachedSnapshot: deepClone(dest.resolvedValues),
+      detachedSnapshot: snap,
       detachedOverrideKeys: Object.keys(dest.overrides),
       delivery: {
         ...deepClone(dest.delivery),
@@ -4952,11 +4979,15 @@ export function createDestinationPreset(
 
   const evaluated = evaluateDestination(source, { ...skeleton, mode: 'linked' });
   if (mode === 'copy') {
+    const snap = deepClone(evaluated.resolvedValues);
+    if (!('zonedDates' in snap) && source.zonedDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(source.zonedDates, evaluated.overrides, 'zonedDates'));
+    }
     const copied: AdaptedDestinationV1 = {
       ...evaluated,
       mode: 'copy',
       detachedAtRevision: source.revision,
-      detachedSnapshot: deepClone(evaluated.resolvedValues),
+      detachedSnapshot: snap,
       detachedOverrideKeys: Object.keys(evaluated.overrides),
     };
     const digest = computeSemanticDigest(copied);
@@ -5774,11 +5805,27 @@ export function setDestinationOverride(
           ...(opts.updatedAt ? { updatedAt: opts.updatedAt } : {}),
           ...(opts.note ? { note: opts.note } : {}),
         };
+        const isSameRevisionUnpinnedHeld = isHeldDestination(dest)
+          && base.mode === 'linked'
+          && base.snapshotPinned !== true
+          && base.sourceRevision === story.source.revision
+          && dest.delivery.pendingSourceRevision === undefined;
+
+        // Same-revision language override on an unpinned held linked destination re-localizes
+        // identically to fresh evaluation so promotion + offline reopen stay semantically identical (B2).
+        if (key === 'language' && isSameRevisionUnpinnedHeld) {
+          return evaluateDestination(story.source, base);
+        }
+
         if (base.mode === 'copy' || isHeldDestination(dest) || base.snapshotPinned === true) {
           // Mutate ONLY the target field on the preserved baseline so unapproved source changes never sneak in!
           const nextValues = deepClone(base.resolvedValues);
           if (key.startsWith('zonedDates.')) {
-            const mergedDates = applyNestedOverrides(nextValues.zonedDates ?? story.source.zonedDates, base.overrides, 'zonedDates');
+            // Detached copies MUST base nested date overrides on detachedSnapshot, never live story.source (B5).
+            const baseDates = base.mode === 'copy'
+              ? (base.detachedSnapshot?.zonedDates ?? base.detachedSnapshot?.__detachedZonedDates ?? nextValues.zonedDates)
+              : (nextValues.zonedDates ?? story.source.zonedDates);
+            const mergedDates = applyNestedOverrides(baseDates, base.overrides, 'zonedDates');
             nextValues.zonedDates = mergedDates;
             if (base.fieldMappings.some((m) => m.targetInput === 'dateSummary')) {
               nextValues.dateSummary = formatHumanDateSummary(readZonedDates(mergedDates));
@@ -5922,7 +5969,36 @@ export function clearDestinationOverride(
         if (mapping) delete base.overrides[mapping.sourceField];
         if (base.mode === 'copy') {
           const nextValues = deepClone(base.resolvedValues);
-          if (base.detachedSnapshot && key in base.detachedSnapshot) {
+          if (key.startsWith('zonedDates.')) {
+            const hasRemainingDateOverrides = Object.keys(base.overrides).some((k) => k.startsWith('zonedDates.'));
+            const snapDates = base.detachedSnapshot?.zonedDates ?? base.detachedSnapshot?.__detachedZonedDates;
+            if (hasRemainingDateOverrides) {
+              const mergedDates = applyNestedOverrides(snapDates, base.overrides, 'zonedDates');
+              if (base.fieldMappings.some((m) => m.targetInput === 'zonedDates')) {
+                nextValues.zonedDates = mergedDates;
+              } else {
+                delete nextValues.zonedDates;
+              }
+              if (base.fieldMappings.some((m) => m.targetInput === 'dateSummary')) {
+                nextValues.dateSummary = formatHumanDateSummary(readZonedDates(mergedDates));
+              }
+            } else {
+              if (base.detachedSnapshot && 'zonedDates' in base.detachedSnapshot) {
+                nextValues.zonedDates = deepClone(base.detachedSnapshot.zonedDates);
+              } else {
+                delete nextValues.zonedDates;
+              }
+              if (base.detachedSnapshot && 'dateSummary' in base.detachedSnapshot) {
+                nextValues.dateSummary = deepClone(base.detachedSnapshot.dateSummary);
+              }
+            }
+          } else if (key.startsWith('photo.')) {
+            const hasRemainingPhotoOverrides = Object.keys(base.overrides).some((k) => k.startsWith('photo.'));
+            const snapPhoto = base.detachedSnapshot?.photo;
+            nextValues.photo = hasRemainingPhotoOverrides
+              ? applyNestedOverrides(snapPhoto, base.overrides, 'photo')
+              : deepClone(snapPhoto);
+          } else if (base.detachedSnapshot && key in base.detachedSnapshot) {
             nextValues[key] = deepClone(base.detachedSnapshot[key]);
           }
           return evaluateDestination(story.source, base, {
@@ -5960,11 +6036,15 @@ export function detachDestination(story: LinkedStoryV1, destinationId: string): 
   const nextDestinations = story.destinations.map((dest) => {
     if (dest.id !== destinationId) return deepClone(dest);
     if (dest.mode === 'copy') return deepClone(dest);
+    const snap = deepClone(dest.resolvedValues);
+    if (!('zonedDates' in snap) && story.source.zonedDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(story.source.zonedDates, dest.overrides, 'zonedDates'));
+    }
     const copied: AdaptedDestinationV1 = {
       ...deepClone(dest),
       mode: 'copy',
       detachedAtRevision: story.source.revision,
-      detachedSnapshot: deepClone(dest.resolvedValues),
+      detachedSnapshot: snap,
       detachedOverrideKeys: Object.keys(dest.overrides),
     };
     const digest = computeSemanticDigest(copied);

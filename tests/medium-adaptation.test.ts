@@ -1377,3 +1377,127 @@ test('Codex review B1-B6 & polish regressions: tampered candidate HTML/SVG regen
   assert.ok(isWebAdaptation(wp.adaptation) && wp.adaptation.fields.photo?.src === undefined, 'invalid photo URL stripped from Web fields.photo');
   assert.ok(isStructuredDataAdaptation(dp.adaptation) && dp.adaptation.interchange.fields.photo?.src === undefined, 'invalid photo URL stripped from interchange fields.photo');
 });
+
+test('Codex Round 2 regressions: same-revision language override promotion parity (B2), 640x360 512-char URL CTA viewport bounds (B4), and detached copy zonedDates.start override & clear isolation (B5)', () => {
+  // 1) B2: Promote same-revision Arabic language override on published English Slides, Web, and Structured Data ->
+  // post-promotion and post-serialize/reopen outputs match semantically (compareSemanticOutputs.equivalent === true)!
+  let langStory = createLinkedStory({
+    eventId: 'r2-lang-promote',
+    revisionTimestampIso: '2026-05-01T12:00:00.000Z',
+    title: 'Summit',
+    caption: 'English summary',
+    venue: 'Berlin Hall',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T12:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+    translations: {
+      ar: { title: 'قمة', caption: 'ملخص عربي', venue: 'قاعة برلين' },
+    },
+  }, [
+    { id: 's-pub', medium: 'slides', delivery: { status: 'published' } },
+    { id: 'w-pub', medium: 'web', delivery: { status: 'published' } },
+    { id: 'd-pub', medium: 'data', delivery: { status: 'published' } },
+  ]);
+
+  for (const id of ['s-pub', 'w-pub', 'd-pub']) {
+    langStory = setDestinationOverride(langStory, id, 'language', 'ar');
+    const cand = (langStory.destinations.find((d) => d.id === id)!.delivery.candidateRevisions ?? [])[0]!;
+    assert.ok(cand, `${id} recorded language override candidate`);
+    langStory = commitCandidateRevision(langStory, id, cand.candidateId, { nextStatus: 'ready' });
+  }
+
+  const sLang = langStory.destinations.find((d) => d.id === 's-pub')!;
+  const wLang = langStory.destinations.find((d) => d.id === 'w-pub')!;
+  const dLang = langStory.destinations.find((d) => d.id === 'd-pub')!;
+  assert.ok(isSlidesAdaptation(sLang.adaptation) && sLang.adaptation.fields.title === 'قمة' && sLang.adaptation.direction === 'rtl');
+  assert.ok(isWebAdaptation(wLang.adaptation) && wLang.adaptation.fields.title === 'قمة' && wLang.adaptation.direction === 'rtl');
+  assert.ok(isStructuredDataAdaptation(dLang.adaptation) && dLang.adaptation.jsonLd.name === 'قمة' && dLang.adaptation.direction === 'rtl');
+
+  const reopenedLang = parseLinkedStory(JSON.stringify(serializeLinkedStory(langStory)));
+  assert.equal(compareSemanticOutputs(langStory, reopenedLang).equivalent, true, 'promoted same-revision language override is semantically identical after reopen');
+
+  // 2) B4: 512-char URL on a 640x360 slide -> CTA paginates and EVERY <text y="..."> stays strictly within [0, 360]!
+  const longUrl = `https://lolly.tools/events/${'a'.repeat(485)}`;
+  assert.equal(longUrl.length, 512);
+  const narrowStory = createLinkedStory({
+    eventId: 'r2-cta-bounds',
+    title: 'Narrow Viewport Deck',
+    venue: 'Studio 1',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'UTC' },
+    url: longUrl,
+    language: 'en',
+  }, [{ id: 's-narrow', medium: 'slides', options: { aspectRatio: '16:9', width: 640 } }]);
+
+  const narrowDest = narrowStory.destinations[0]!;
+  assert.ok(isSlidesAdaptation(narrowDest.adaptation));
+  assert.equal(narrowDest.adaptation.width, 640);
+  assert.equal(narrowDest.adaptation.height, 360);
+  assert.ok(narrowDest.adaptation.slides.filter((s) => s.role === 'cta').length >= 2, 'long 512-char URL paginates CTA slides');
+  for (let i = 0; i < narrowDest.adaptation.slides.length; i++) {
+    const svg = buildMediumReferenceSvg(narrowDest, i)!;
+    const ys = [...svg.matchAll(/<text[^>]*\by="(\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+    assert.ok(ys.length > 0, `slide ${i + 1} has rendered text`);
+    for (const y of ys) {
+      assert.ok(y >= 0 && y <= 360, `slide ${i + 1} text y=${y} must stay within [0, 360]`);
+    }
+  }
+
+  // 3) B5: Detached June copy + source updated to December -> overriding zonedDates.start keeps June's end & Europe/Berlin,
+  // and clearing zonedDates.start restores the exact June snapshot across Slides, Web, and Structured Data!
+  let juneStory = createLinkedStory({
+    eventId: 'r2-detached-date',
+    title: 'June Gathering',
+    venue: 'Berlin Garden',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T12:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+  }, [
+    { id: 's-copy', medium: 'slides' },
+    { id: 'w-copy', medium: 'web' },
+    { id: 'd-copy', medium: 'data' },
+  ]);
+
+  const origS = juneStory.destinations.find((d) => d.id === 's-copy')!;
+  const origW = juneStory.destinations.find((d) => d.id === 'w-copy')!;
+  const origD = juneStory.destinations.find((d) => d.id === 'd-copy')!;
+  assert.ok(isSlidesAdaptation(origS.adaptation));
+  assert.ok(isWebAdaptation(origW.adaptation));
+  assert.ok(isStructuredDataAdaptation(origD.adaptation));
+  const origSummary = origS.adaptation.fields.dateSummary;
+  const origStart = origD.adaptation.jsonLd.startDate;
+  const origEnd = origD.adaptation.jsonLd.endDate;
+
+  for (const id of ['s-copy', 'w-copy', 'd-copy']) {
+    juneStory = detachDestination(juneStory, id);
+  }
+
+  // Update shared source to December in America/New_York
+  juneStory = applySourceChange(juneStory, {
+    zonedDates: { start: '2026-12-20T18:00', end: '2026-12-20T21:00', timeZone: 'America/New_York' },
+  }).story;
+
+  // Override ONLY zonedDates.start on each detached copy -> must keep June end (12:00) and Europe/Berlin!
+  for (const id of ['s-copy', 'w-copy', 'd-copy']) {
+    juneStory = setDestinationOverride(juneStory, id, 'zonedDates.start', '2026-06-12T11:00');
+  }
+  const sMod = juneStory.destinations.find((d) => d.id === 's-copy')!;
+  const wMod = juneStory.destinations.find((d) => d.id === 'w-copy')!;
+  const dMod = juneStory.destinations.find((d) => d.id === 'd-copy')!;
+  assert.ok(isSlidesAdaptation(sMod.adaptation));
+  assert.ok(isWebAdaptation(wMod.adaptation));
+  assert.ok(isStructuredDataAdaptation(dMod.adaptation));
+  assert.ok(sMod.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'slides copy kept June end & Europe/Berlin');
+  assert.equal(sMod.adaptation.fields.dateSummary.includes('New_York'), false);
+  assert.ok(wMod.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'web copy kept June end & Europe/Berlin');
+  assert.equal(dMod.adaptation.jsonLd.startDate, '2026-06-12T11:00:00+02:00');
+  assert.equal(dMod.adaptation.jsonLd.endDate, '2026-06-12T12:00:00+02:00');
+
+  // Clear zonedDates.start override -> restores exact original June snapshot across all 3 mediums!
+  for (const id of ['s-copy', 'w-copy', 'd-copy']) {
+    juneStory = clearDestinationOverride(juneStory, id, 'zonedDates.start');
+  }
+  const sClr = juneStory.destinations.find((d) => d.id === 's-copy')!;
+  const wClr = juneStory.destinations.find((d) => d.id === 'w-copy')!;
+  const dClr = juneStory.destinations.find((d) => d.id === 'd-copy')!;
+  assert.ok(isSlidesAdaptation(sClr.adaptation) && sClr.adaptation.fields.dateSummary === origSummary, 'slides copy restored exact June snapshot');
+  assert.ok(isWebAdaptation(wClr.adaptation) && wClr.adaptation.fields.dateSummary === origSummary, 'web copy restored exact June snapshot');
+  assert.ok(isStructuredDataAdaptation(dClr.adaptation) && dClr.adaptation.jsonLd.startDate === origStart && dClr.adaptation.jsonLd.endDate === origEnd, 'data copy restored exact June snapshot');
+});
