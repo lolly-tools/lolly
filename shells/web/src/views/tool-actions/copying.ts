@@ -8,6 +8,7 @@
  * from renderActions() by scripts/split-closure.ts.
  */
 import { announce } from '../../a11y.js';
+import { sendInformation } from '../../components/creative-history.ts';
 import { mountBodyPopover } from '../../components/body-popover.ts';
 import { t } from '../../i18n.ts';
 import { icon } from '../../lib/icons.ts';
@@ -172,6 +173,7 @@ export function renderSendTargets(ta: ActionsCtx, fmt: string): void {
         </div>
       </div>`
     : '';
+  box.querySelector('[data-send-body]')?.prepend(sendInformation(offered, !!el?.querySelector('[data-action="download"]')));
   // The container outlives its contents (it is emitted unconditionally so late
   // registration has somewhere to land), so it carries the empty state itself: no
   // destination for this format ⇒ nothing in the panel, exactly as when the row

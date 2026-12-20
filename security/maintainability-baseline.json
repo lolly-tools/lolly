@@ -168,8 +168,8 @@
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {
-      "lines": 2450,
-      "largestFunctionLines": 1869,
+      "lines": 2439,
+      "largestFunctionLines": 1852,
       "importFanIn": 3,
       "importFanOut": 66,
       "typeEscapes": 1
