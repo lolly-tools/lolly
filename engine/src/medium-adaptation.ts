@@ -14,6 +14,7 @@
  */
 
 import type { CampaignBomV1 } from '@lolly-tools/core/campaign-bom-v1';
+import { readiness } from './production/readiness.ts';
 import {
   collectDocumentConstraints,
   extractObjectText,
@@ -26,6 +27,7 @@ import {
 export const MEDIUM_ADAPTATION_FORMAT = 'lolly/medium-adaptation-v1' as const;
 export const MEDIUM_ADAPTATION_VERSION = 1 as const;
 export const SPOKEN_SUMMARY_HOOK_FORMAT = 'lolly/spoken-summary-hook-v1' as const;
+export const EVENT_INTERCHANGE_FORMAT = 'lolly/event-interchange-v1' as const;
 export const DEFAULT_DESIGN_TEMPLATE_VERSION = '1.53.1' as const;
 
 export const MEDIUM_ADAPTATION_LIMITS = {
@@ -44,6 +46,9 @@ export const KNOWN_MEDIUM_KINDS = [
   'phone-story',
   'calendar',
   'spoken-summary',
+  'slides',
+  'web',
+  'data',
 ] as const;
 
 export type KnownMediumKind = (typeof KNOWN_MEDIUM_KINDS)[number];
@@ -397,6 +402,210 @@ export interface SpokenSummaryAdaptationOutput {
   };
 }
 
+export interface SlidesMediumOptions {
+  aspectRatio?: '16:9' | '4:3';
+  width?: number;
+  height?: number;
+  includeQrSlide?: boolean;
+  includeCredit?: boolean;
+  maxCharsPerLine?: number;
+}
+
+export interface PresentationSlideFrame {
+  index: number;
+  role: 'cover' | 'details' | 'cta';
+  heading: string;
+  headingLines: string[];
+  bodyLines: string[];
+  speakerNotes: string;
+  readingOrder: string[];
+}
+
+export interface SlidesReadinessFacts {
+  target: 'document';
+  readingOrderComplete: boolean;
+  headingsBeforeBody: boolean;
+  rtlHeadingVerified: boolean;
+  missingImageAlt: boolean;
+  reducedMotionFallback: 'static-slides';
+  slideCount: number;
+  readinessReport: {
+    blocked: boolean;
+    passedCount: number;
+    findingsCount: number;
+    rules: string[];
+  };
+}
+
+export interface SlidesAdaptationOutput {
+  kind: 'slides';
+  aspectRatio: '16:9' | '4:3';
+  width: number;
+  height: number;
+  unit: 'px';
+  direction: TextDirection;
+  textAlign: 'left' | 'right';
+  language: string;
+  reducedMotionFallback: 'static-slides';
+  slides: PresentationSlideFrame[];
+  speakerNotes: string[];
+  readiness: SlidesReadinessFacts;
+  warnings: string[];
+  fields: {
+    title: string;
+    subtitle: string;
+    caption: string;
+    venue: string;
+    dateSummary: string;
+    url: string;
+    credit: string;
+    photo?: EventPhotoRefV1;
+  };
+}
+
+export interface WebMediumOptions {
+  siteName?: string;
+  twitterHandle?: string;
+  includeMetaTags?: boolean;
+}
+
+export interface WebMetaTag {
+  property?: string;
+  name?: string;
+  content: string;
+}
+
+export interface WebAdaptationOutput {
+  kind: 'web';
+  language: string;
+  direction: TextDirection;
+  canonicalUrl: string;
+  cardHtml: string;
+  metaTags: WebMetaTag[];
+  metaHtml: string;
+  readingOrder: string[];
+  accessibility: {
+    lang: string;
+    dir: TextDirection;
+    imageAlt: string;
+    missingImageAlt: boolean;
+    readingOrder: string[];
+  };
+  warnings: string[];
+  fields: {
+    title: string;
+    subtitle: string;
+    caption: string;
+    venue: string;
+    dateSummary: string;
+    url: string;
+    credit: string;
+    photo?: EventPhotoRefV1;
+  };
+}
+
+export interface StructuredDataMediumOptions {
+  organizerName?: string;
+  eventAttendanceMode?: 'OfflineEventAttendanceMode' | 'OnlineEventAttendanceMode' | 'MixedEventAttendanceMode';
+  eventStatus?: 'EventScheduled' | 'EventRescheduled' | 'EventPostponed' | 'EventCancelled';
+}
+
+export interface SchemaOrgEventJsonLd {
+  '@context': 'https://schema.org';
+  '@type': 'Event';
+  identifier: string;
+  name: string;
+  alternateName?: string;
+  description?: string;
+  inLanguage: string;
+  startDate?: string;
+  endDate?: string;
+  eventStatus: string;
+  eventAttendanceMode?: string;
+  location?: {
+    '@type': 'Place';
+    name: string;
+  };
+  url?: string;
+  image?: {
+    '@type': 'ImageObject';
+    url?: string;
+    contentUrl?: string;
+    caption?: string;
+    creditText?: string;
+  };
+  organizer?: {
+    '@type': 'Organization';
+    name: string;
+  };
+  creditText?: string;
+}
+
+export interface EventInterchangePayloadV1 {
+  schema: typeof EVENT_INTERCHANGE_FORMAT;
+  version: 1;
+  eventId: string;
+  sourceRevision: number;
+  sourceRevisionTimestampIso: string;
+  language: string;
+  direction: TextDirection;
+  overrideFields: string[];
+  resolvedRange: ResolvedEventDateRange;
+  fields: {
+    title: string;
+    subtitle: string;
+    caption: string;
+    venue: string;
+    url: string;
+    credit: string;
+    photo?: EventPhotoRefV1;
+  };
+  jsonLd: SchemaOrgEventJsonLd;
+}
+
+export interface StructuredDataAdaptationOutput {
+  kind: 'data';
+  language: string;
+  direction: TextDirection;
+  resolvedRange: ResolvedEventDateRange;
+  readyForJsonLd: boolean;
+  missingRequiredFields: string[];
+  missingRecommendedFields: string[];
+  jsonLd: SchemaOrgEventJsonLd;
+  jsonLdText: string;
+  jsonLdScript: string;
+  interchange: EventInterchangePayloadV1;
+  interchangeText: string;
+  warnings: string[];
+}
+
+export type MediumOutputCategory =
+  | 'digital-2d'
+  | 'structured'
+  | 'audio-text'
+  | 'physical'
+  | 'spatial'
+  | 'assistive';
+
+export type MediumSupportStatus = 'supported' | 'spec-required';
+
+export interface MediumReferenceSpec {
+  id: string;
+  label: string;
+  category: MediumOutputCategory;
+  supportStatus: MediumSupportStatus;
+  /** Physical, angular, temporal, or tactile unit specification. */
+  units: string;
+  /** Meaning of geometry, layers, tags, or encoding for this medium. */
+  semantics: string;
+  /** Hardware, player, embosser, press, or viewing constraints. */
+  deviceConstraints: readonly string[];
+  /** Reference proof artifact required before support may be claimed. */
+  referenceProof: string;
+  /** Explicit checklist still required when supportStatus is 'spec-required'. */
+  requiredBeforeSupport?: readonly string[];
+}
+
 export interface UnknownMediumAdaptationOutput {
   kind: string;
   preserved: true;
@@ -409,6 +618,9 @@ export type MediumAdaptationOutput =
   | PhoneStoryAdaptationOutput
   | CalendarAdaptationOutput
   | SpokenSummaryAdaptationOutput
+  | SlidesAdaptationOutput
+  | WebAdaptationOutput
+  | StructuredDataAdaptationOutput
   | UnknownMediumAdaptationOutput;
 
 /** Type guard for PrintAdaptationOutput. */
@@ -429,6 +641,21 @@ export function isCalendarAdaptation(output: MediumAdaptationOutput): output is 
 /** Type guard for SpokenSummaryAdaptationOutput. */
 export function isSpokenSummaryAdaptation(output: MediumAdaptationOutput): output is SpokenSummaryAdaptationOutput {
   return output.kind === 'spoken-summary' && !('preserved' in output);
+}
+
+/** Type guard for SlidesAdaptationOutput. */
+export function isSlidesAdaptation(output: MediumAdaptationOutput): output is SlidesAdaptationOutput {
+  return output.kind === 'slides' && !('preserved' in output);
+}
+
+/** Type guard for WebAdaptationOutput. */
+export function isWebAdaptation(output: MediumAdaptationOutput): output is WebAdaptationOutput {
+  return output.kind === 'web' && !('preserved' in output);
+}
+
+/** Type guard for StructuredDataAdaptationOutput. */
+export function isStructuredDataAdaptation(output: MediumAdaptationOutput): output is StructuredDataAdaptationOutput {
+  return output.kind === 'data' && !('preserved' in output);
 }
 
 /** Type guard for UnknownMediumAdaptationOutput. */
@@ -555,9 +782,11 @@ export type ValidationFindingCode =
   | 'unknown-dependency'
   | 'invalid-timezone'
   | 'invalid-calendar-url'
+  | 'invalid-web-url'
   | 'missing-destination-data'
   | 'unresolved-override-conflict'
-  | 'unknown-medium-preserved';
+  | 'unknown-medium-preserved'
+  | 'reference-proof-required';
 
 export interface LinkedStoryValidationFinding {
   code: ValidationFindingCode;
@@ -1738,6 +1967,46 @@ export function defaultFieldMappingsForMedium(
         { targetInput: 'credit', sourceField: 'credit', label: 'Photo credit' },
         { targetInput: 'language', sourceField: 'language', label: 'Spoken language' },
       ];
+    case 'slides': {
+      const mappings: FieldMappingEntryV1[] = [
+        { targetInput: 'title', sourceField: 'title', label: 'Deck title', required: true },
+        { targetInput: 'subtitle', sourceField: 'subtitle', label: 'Cover subtitle' },
+        { targetInput: 'caption', sourceField: 'caption', label: 'Details & schedule copy' },
+        { targetInput: 'venue', sourceField: 'venue', label: 'Venue' },
+        { targetInput: 'dateSummary', sourceField: 'zonedDates', label: 'Event date & time' },
+        { targetInput: 'url', sourceField: 'url', label: 'CTA / QR link' },
+        { targetInput: 'photo', sourceField: 'photo', label: 'Cover photo' },
+        { targetInput: 'language', sourceField: 'language', label: 'Language' },
+      ];
+      if (options?.includeCredit !== false) {
+        mappings.push({ targetInput: 'credit', sourceField: 'credit', label: 'Photo credit' });
+      }
+      return mappings;
+    }
+    case 'web':
+      return [
+        { targetInput: 'title', sourceField: 'title', label: 'Card heading', required: true },
+        { targetInput: 'subtitle', sourceField: 'subtitle', label: 'Subheading' },
+        { targetInput: 'caption', sourceField: 'caption', label: 'Card description' },
+        { targetInput: 'venue', sourceField: 'venue', label: 'Venue' },
+        { targetInput: 'dateSummary', sourceField: 'zonedDates', label: 'Event date & time' },
+        { targetInput: 'url', sourceField: 'url', label: 'Canonical event URL' },
+        { targetInput: 'photo', sourceField: 'photo', label: 'Card image' },
+        { targetInput: 'credit', sourceField: 'credit', label: 'Photo credit' },
+        { targetInput: 'language', sourceField: 'language', label: 'Page language' },
+      ];
+    case 'data':
+      return [
+        { targetInput: 'title', sourceField: 'title', label: 'Event name', required: true },
+        { targetInput: 'subtitle', sourceField: 'subtitle', label: 'Alternate name' },
+        { targetInput: 'caption', sourceField: 'caption', label: 'Event description' },
+        { targetInput: 'venue', sourceField: 'venue', label: 'Location / venue' },
+        { targetInput: 'zonedDates', sourceField: 'zonedDates', label: 'ISO-8601 zoned dates', required: true },
+        { targetInput: 'url', sourceField: 'url', label: 'Event URL' },
+        { targetInput: 'photo', sourceField: 'photo', label: 'Image object' },
+        { targetInput: 'credit', sourceField: 'credit', label: 'Credit / organizer' },
+        { targetInput: 'language', sourceField: 'language', label: 'inLanguage' },
+      ];
     default:
       return [];
   }
@@ -1753,13 +2022,21 @@ function defaultLabelForMedium(medium: MediumKind): string {
       return 'Calendar invitation';
     case 'spoken-summary':
       return 'Spoken summary & transcript';
+    case 'slides':
+      return 'Presentation slides';
+    case 'web':
+      return 'Web event card & meta';
+    case 'data':
+      return 'Structured data (JSON-LD)';
     default:
       return `Custom medium (${medium})`;
   }
 }
 
 function defaultEngineKindForMedium(medium: MediumKind): DestinationEngineKind {
-  if (medium === 'calendar' || medium === 'spoken-summary') return 'engine-native';
+  if (medium === 'calendar' || medium === 'spoken-summary' || medium === 'web' || medium === 'data') {
+    return 'engine-native';
+  }
   return 'catalog-tool';
 }
 
@@ -1769,10 +2046,16 @@ function defaultToolIdForMedium(medium: MediumKind): string {
       return 'design';
     case 'phone-story':
       return 'design';
+    case 'slides':
+      return 'design';
     case 'calendar':
       return 'engine:calendar-ics';
     case 'spoken-summary':
       return 'engine:spoken-summary';
+    case 'web':
+      return 'engine:web-embed';
+    case 'data':
+      return 'engine:structured-data';
     default:
       return `medium-${medium}`;
   }
@@ -1780,8 +2063,215 @@ function defaultToolIdForMedium(medium: MediumKind): string {
 
 function defaultTemplateVersionForMedium(medium: MediumKind, toolId: string): string {
   if (toolId === 'design') return DEFAULT_DESIGN_TEMPLATE_VERSION;
-  if (medium === 'calendar' || medium === 'spoken-summary') return '1.0.0';
+  if (medium === 'calendar' || medium === 'spoken-summary' || medium === 'web' || medium === 'data') {
+    return '1.0.0';
+  }
   return '1.0.0';
+}
+
+// ── Physical, spatial, and assistive reference-proof capability registry ─────
+
+/**
+ * Capability and reference-proof registry (Plan 428 Slice 2).
+ *
+ * Physical, spatial, and assistive outputs must specify units, semantics,
+ * device constraints, and a verified reference proof before claiming support.
+ * Categories that do not yet have a verified proof stay `spec-required`.
+ */
+export const MEDIUM_REFERENCE_REGISTRY: readonly MediumReferenceSpec[] = [
+  {
+    id: 'print',
+    label: 'Print piece',
+    category: 'physical',
+    supportStatus: 'supported',
+    units: 'mm or in (trim, bleed, safe margin)',
+    semantics: 'Trim box, bleed box, safe area, crop marks, and CMYK/sRGB separation intent',
+    deviceConstraints: ['Minimum 300 DPI print raster floor', 'CMYK/sRGB colour profile', 'Trim and bleed marks'],
+    referenceProof: 'Proportional SVG print proof and PDF/CMYK Batch seed',
+  },
+  {
+    id: 'phone-story',
+    label: 'Phone vertical story',
+    category: 'digital-2d',
+    supportStatus: 'supported',
+    units: 'px (9:16 vertical frame with top/bottom/side safe zones)',
+    semantics: 'Reflowed headline, paginated caption frames, reading pacing, and static reduced-motion fallback',
+    deviceConstraints: ['9:16 aspect ratio', 'Player chrome top/bottom safe zones', 'Static frame fallback'],
+    referenceProof: 'Per-frame 9:16 SVG reference proof and Design multi-page document',
+  },
+  {
+    id: 'calendar',
+    label: 'Calendar invitation',
+    category: 'structured',
+    supportStatus: 'supported',
+    units: 'ISO-8601 wall time + named IANA timezone -> RFC-5545 UTC instants',
+    semantics: 'RFC-5545 VCALENDAR/VEVENT with DST gap/fold disambiguation and all-day VALUE=DATE support',
+    deviceConstraints: ['75-octet CRLF line folding', 'Strict http/https URL and BCP-47 language validation'],
+    referenceProof: 'Valid RFC-5545 .ics payload with deterministic UTC DTSTART/DTEND',
+  },
+  {
+    id: 'spoken-summary',
+    label: 'Spoken summary & transcript',
+    category: 'audio-text',
+    supportStatus: 'supported',
+    units: 'words per minute and estimated speech seconds',
+    semantics: 'Linear spoken script, transcript lines, locale tag, and photo alt description for Plan 430',
+    deviceConstraints: ['Explicit missing image alt warning', 'BCP-47 locale and writing direction'],
+    referenceProof: 'lolly/spoken-summary-hook-v1 transcript payload',
+  },
+  {
+    id: 'slides',
+    label: 'Presentation slides',
+    category: 'digital-2d',
+    supportStatus: 'supported',
+    units: 'px (16:9 or 4:3 widescreen canvas)',
+    semantics: 'Cover, details/schedule, and CTA/QR slides with speaker notes, reading order, and Plan 430 document readiness',
+    deviceConstraints: ['16:9 safe frame margins', 'Heading-before-body reading order', 'Static reduced-motion slides'],
+    referenceProof: 'Per-slide proportional 16:9 SVG proof and Plan 430 document readiness report',
+  },
+  {
+    id: 'web',
+    label: 'Web event card & meta',
+    category: 'digital-2d',
+    supportStatus: 'supported',
+    units: 'semantic HTML5 + OpenGraph / Twitter meta tags',
+    semantics: 'Escaped event article card, BCP-47 lang and dir attributes, reading order, and social preview meta tags',
+    deviceConstraints: ['Strict HTML and attribute escaping', 'http/https canonical URL validation', 'Accessible image alt check'],
+    referenceProof: 'Sanitized HTML event card and meta snippet previewed without unsafe innerHTML',
+  },
+  {
+    id: 'data',
+    label: 'Structured data (JSON-LD)',
+    category: 'structured',
+    supportStatus: 'supported',
+    units: 'ISO-8601 timezone-offset timestamps + Schema.org Event vocabulary',
+    semantics: 'Deterministic Schema.org Event JSON-LD and lolly/event-interchange-v1 with override provenance',
+    deviceConstraints: ['Script-safe JSON-LD escaping', 'Required Schema.org name and startDate validation'],
+    referenceProof: 'Round-trippable JSON-LD and interchange JSON payload',
+  },
+  {
+    id: 'physical-packaging',
+    label: 'Packaging dieline (physical)',
+    category: 'physical',
+    supportStatus: 'spec-required',
+    units: 'mm (cut, crease, perforation, glue-flap, and substrate caliper tolerances)',
+    semantics: 'Structural dieline spot layers (cut/crease/varnish) registered to artwork panels and fold orientation',
+    deviceConstraints: ['Die-cutter tolerance bounds', 'Substrate thickness and grain direction', 'Overprint/spot plate rules'],
+    referenceProof: 'Verified dieline PDF/X-4 proof with panel fold-order and tolerance check',
+    requiredBeforeSupport: [
+      'Dieline spot-layer semantics (cut, crease, bleed, glue)',
+      'Substrate caliper and fold-compensation units',
+      'Verified PDF/X-4 dieline reference proof',
+    ],
+  },
+  {
+    id: 'physical-signage',
+    label: 'Large-format signage (physical)',
+    category: 'physical',
+    supportStatus: 'spec-required',
+    units: 'mm / m (viewing distance and minimum x-height scale)',
+    semantics: 'Wayfinding hierarchy, tile seam overlap, and grommet/hem exclusion margins',
+    deviceConstraints: ['Viewing-distance legibility floor', 'Tile seam overlap and bleed', 'Substrate hardware safe zones'],
+    referenceProof: 'Scaled signage proof with viewing-distance legibility and hem-zone check',
+    requiredBeforeSupport: [
+      'Viewing-distance to x-height unit curve',
+      'Hardware/grommet exclusion semantics',
+      'Scaled tiled reference proof',
+    ],
+  },
+  {
+    id: 'spatial-ar',
+    label: 'Spatial / AR display (spatial)',
+    category: 'spatial',
+    supportStatus: 'spec-required',
+    units: 'm (real-world metres, 6DoF anchor pose, and angular arcminutes)',
+    semantics: 'World-anchored spatial frame with occlusion bounds, lighting adaptation, and static 2D fallback',
+    deviceConstraints: ['Comfortable field-of-view bounds', 'Angular font legibility floor', 'Thermal and frame-rate budget'],
+    referenceProof: 'Calibrated spatial scene proof verifying angular legibility and anchor drift bounds',
+    requiredBeforeSupport: [
+      'Metre and angular-legibility unit specification',
+      'Anchor, occlusion, and 2D fallback semantics',
+      'Calibrated spatial reference proof',
+    ],
+  },
+  {
+    id: 'assistive-braille-tactile',
+    label: 'Braille & tactile graphic (assistive)',
+    category: 'assistive',
+    supportStatus: 'spec-required',
+    units: 'mm (dot height, dot pitch, and cell spacing per Marburg Medium / ISO 17049)',
+    semantics: 'Language-specific Braille contraction table, simplified tactile contours, and linear reading order',
+    deviceConstraints: ['Embosser dot height and cell pitch', 'Minimum tactile line separation', 'Sheet size and paper weight (gsm)'],
+    referenceProof: 'Verified BRF/PEF embosser proof checked against target language Braille table',
+    requiredBeforeSupport: [
+      'ISO 17049 / Marburg Medium tactile unit constraints',
+      'Language Braille translation table semantics',
+      'Verified BRF/PEF embosser reference proof',
+    ],
+  },
+  {
+    id: 'assistive-easy-read',
+    label: 'Easy Read edition (assistive)',
+    category: 'assistive',
+    supportStatus: 'spec-required',
+    units: 'words-per-sentence budget and paired concept-illustration layout grid',
+    semantics: 'Plain-language sentence rules, glossary terms, and left-image/right-text (or mirrored RTL) reading pairs',
+    deviceConstraints: ['Maximum sentence length and syllable/vocabulary review', 'Minimum 14pt sans-serif floor', 'Human review sign-off'],
+    referenceProof: 'Reviewed Easy Read reference proof with readability metrics and human sign-off',
+    requiredBeforeSupport: [
+      'Plain-language sentence and glossary semantics',
+      'Typography and paired-illustration layout constraints',
+      'Human-reviewed reference proof',
+    ],
+  },
+];
+
+const MEDIUM_REFERENCE_MAP = new Map<string, MediumReferenceSpec>(
+  MEDIUM_REFERENCE_REGISTRY.map((spec) => [spec.id, spec]),
+);
+
+/** Look up a medium's capability and reference-proof specification. */
+export function getMediumReferenceSpec(mediumId: string): MediumReferenceSpec | undefined {
+  return MEDIUM_REFERENCE_MAP.get(mediumId.trim());
+}
+
+/** List medium reference specifications, optionally filtered by category or support status. */
+export function listMediumReferenceSpecs(
+  filter?: { category?: MediumOutputCategory; supportStatus?: MediumSupportStatus },
+): MediumReferenceSpec[] {
+  return MEDIUM_REFERENCE_REGISTRY.filter((spec) => {
+    if (filter?.category && spec.category !== filter.category) return false;
+    if (filter?.supportStatus && spec.supportStatus !== filter.supportStatus) return false;
+    return true;
+  }).map((spec) => ({
+    ...spec,
+    deviceConstraints: [...spec.deviceConstraints],
+    ...(spec.requiredBeforeSupport ? { requiredBeforeSupport: [...spec.requiredBeforeSupport] } : {}),
+  }));
+}
+
+/** True only when a medium is registered as supported with a verified reference proof. */
+export function isMediumSupportedWithProof(mediumId: string): boolean {
+  const spec = MEDIUM_REFERENCE_MAP.get(mediumId.trim());
+  return Boolean(spec && spec.supportStatus === 'supported');
+}
+
+/**
+ * Validate that a candidate physical, spatial, or assistive medium specification
+ * declares units, semantics, device constraints, and a reference proof before
+ * support may be claimed.
+ */
+export function validateReferenceSpecForCategory(
+  spec: Partial<MediumReferenceSpec>,
+): { valid: boolean; missing: string[] } {
+  const missing: string[] = [];
+  if (!isNonEmptyString(spec.units)) missing.push('units');
+  if (!isNonEmptyString(spec.semantics)) missing.push('semantics');
+  if (!Array.isArray(spec.deviceConstraints) || spec.deviceConstraints.filter(isNonEmptyString).length === 0) {
+    missing.push('deviceConstraints');
+  }
+  if (!isNonEmptyString(spec.referenceProof)) missing.push('referenceProof');
+  return { valid: missing.length === 0, missing };
 }
 
 // ── Grapheme-safe wrapping & medium adaptation engines ───────────────────────
@@ -2423,6 +2913,710 @@ function adaptSpokenSummaryMedium(
   };
 }
 
+/** Escape HTML text and attribute values strictly to prevent XSS/injection. */
+export function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/** Validate an HTTP/HTTPS URL for Web and Structured Data outputs (rejects scripts and control chars). */
+export function sanitizeWebUrl(raw: unknown): { valid: boolean; url: string; warning?: string } {
+  if (typeof raw !== 'string') return { valid: true, url: '' };
+  if (hasControlChar(raw)) {
+    return {
+      valid: false,
+      url: '',
+      warning: 'URL rejected because it contains control characters or line breaks.',
+    };
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return { valid: true, url: '' };
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      valid: false,
+      url: '',
+      warning: `URL "${trimmed}" is not a valid absolute URL.`,
+    };
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return {
+      valid: false,
+      url: '',
+      warning: `URL scheme "${parsed.protocol}" is not permitted; use http or https.`,
+    };
+  }
+  const serialized = parsed.href;
+  if (hasControlChar(serialized)) {
+    return {
+      valid: false,
+      url: '',
+      warning: 'URL serialization contained control characters and was rejected.',
+    };
+  }
+  return { valid: true, url: serialized };
+}
+
+/** Validate a BCP-47 language tag strictly, falling back to "en" with a warning if malformed. */
+export function sanitizeLanguageTagStrict(lang?: string): { tag: string; valid: boolean; warning?: string } {
+  const cleaned = (lang ?? '').trim().replaceAll('_', '-');
+  if (!cleaned) return { tag: 'en', valid: true };
+  if (STRICT_BCP47_RE.test(cleaned)) return { tag: cleaned, valid: true };
+  return {
+    tag: 'en',
+    valid: false,
+    warning: `Language tag "${cleaned}" is not a valid BCP-47 tag; using "en" fallback.`,
+  };
+}
+
+/** Escape JSON text so it can be embedded safely inside a <script type="application/ld+json"> tag. */
+export function escapeJsonLdScript(jsonText: string): string {
+  return jsonText
+    .replaceAll('<', '\\u003c')
+    .replaceAll('>', '\\u003e')
+    .replaceAll('&', '\\u0026')
+    .replaceAll('\u2028', '\\u2028')
+    .replaceAll('\u2029', '\\u2029');
+}
+
+function formatIsoWithOffset(zoned: ResolvedZonedDateTime): string {
+  if (zoned.offsetMinutes === 0) return `${zoned.localIso}Z`;
+  const sign = zoned.offsetMinutes >= 0 ? '+' : '-';
+  const abs = Math.abs(zoned.offsetMinutes);
+  const hh = Math.floor(abs / 60);
+  const mm = abs % 60;
+  return `${zoned.localIso}${sign}${pad2(hh)}:${pad2(mm)}`;
+}
+
+function adaptSlidesMedium(
+  revision: number,
+  values: Record<string, unknown>,
+  translationStatus: TranslationStatusV1,
+  rawOptions?: Record<string, unknown>,
+): { output: SlidesAdaptationOutput; missingPrompts: MissingDataPromptV1[] } {
+  const num = (v: unknown, fb: number): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : fb);
+  const warnings: string[] = [];
+  const aspectRatio: '16:9' | '4:3' = rawOptions?.aspectRatio === '4:3' ? '4:3' : '16:9';
+  const width = Math.round(clamp(num(rawOptions?.width, 1920), 640, 3840));
+  const expectedHeight = aspectRatio === '4:3'
+    ? Math.round((width * 3) / 4)
+    : Math.round((width * 9) / 16);
+  const requestedHeight = rawOptions?.height !== undefined
+    ? Math.round(num(rawOptions.height, expectedHeight))
+    : expectedHeight;
+  let height = expectedHeight;
+  if (Math.abs(requestedHeight - expectedHeight) > 2) {
+    warnings.push(`Adjusted slide height from ${requestedHeight}px to ${expectedHeight}px to preserve ${aspectRatio} aspect ratio.`);
+  } else {
+    height = requestedHeight;
+  }
+
+  const maxChars = Math.round(clamp(num(rawOptions?.maxCharsPerLine, 44), 24, 72));
+  const includeQrSlide = rawOptions?.includeQrSlide !== false;
+
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === 'string'
+    ? values.dateSummary
+    : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const url = cleanString(values.url);
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+
+  const hasPhoto = Boolean(photo && (photo.assetId || photo.src));
+  const missingImageAlt = hasPhoto && !isNonEmptyString(photo?.alt);
+
+  const coverHeadingLines = wrapTextLines(title || 'Untitled presentation', Math.max(18, Math.floor(maxChars * 0.7)));
+  const coverBodySource = [subtitle, dateSummary, venue].filter(Boolean);
+  const coverBodyLines = coverBodySource.flatMap((line) => wrapTextLines(line, maxChars));
+  const coverNotes = [
+    title ? `Introduce ${title}.` : 'Introduce the event.',
+    subtitle ? subtitle : '',
+    dateSummary ? `Date and time: ${dateSummary}.` : '',
+    venue ? `Venue: ${venue}.` : '',
+    photo?.alt ? `Cover image shows: ${photo.alt}.` : '',
+    credit ? `Photo credit: ${credit}.` : '',
+  ].filter(Boolean).join(' ');
+
+  const coverOrder = [
+    'cover-title',
+    ...(coverBodyLines.length > 0 ? ['cover-body'] : []),
+    ...(hasPhoto ? ['cover-photo'] : []),
+    ...(credit ? ['cover-credit'] : []),
+  ];
+
+  const detailsParts = [
+    ...(dateSummary ? [`When: ${dateSummary}`] : []),
+    ...(venue ? [`Where: ${venue}`] : []),
+    ...(caption ? [caption] : []),
+  ];
+  const detailsBodyLines = detailsParts.length > 0
+    ? detailsParts.flatMap((part) => wrapTextLines(part, maxChars))
+    : ['Add schedule, venue, or event summary details.'];
+  const detailsNotes = [
+    'Walk through the event schedule and location.',
+    dateSummary ? `Confirm time: ${dateSummary}.` : '',
+    venue ? `Confirm venue: ${venue}.` : '',
+    caption ? caption : '',
+  ].filter(Boolean).join(' ');
+
+  const slides: PresentationSlideFrame[] = [
+    {
+      index: 0,
+      role: 'cover',
+      heading: title || 'Untitled presentation',
+      headingLines: coverHeadingLines,
+      bodyLines: coverBodyLines,
+      speakerNotes: coverNotes,
+      readingOrder: coverOrder,
+    },
+    {
+      index: 1,
+      role: 'details',
+      heading: 'Details & schedule',
+      headingLines: ['Details & schedule'],
+      bodyLines: detailsBodyLines,
+      speakerNotes: detailsNotes,
+      readingOrder: ['details-heading', 'details-body'],
+    },
+  ];
+
+  if (includeQrSlide) {
+    const ctaHeading = url ? 'Register & scan QR' : 'Next steps';
+    const ctaBodySource = [
+      url || 'Add an event URL to display a QR code and registration link.',
+      ...(venue ? [`Venue: ${venue}`] : []),
+      ...(dateSummary ? [`When: ${dateSummary}`] : []),
+    ];
+    const ctaBodyLines = ctaBodySource.flatMap((part) => wrapTextLines(part, maxChars));
+    const ctaNotes = url
+      ? `Invite attendees to register or scan the QR code for ${url}.`
+      : 'Share registration instructions or add an event URL for a QR code.';
+    slides.push({
+      index: 2,
+      role: 'cta',
+      heading: ctaHeading,
+      headingLines: wrapTextLines(ctaHeading, Math.max(18, Math.floor(maxChars * 0.7))),
+      bodyLines: ctaBodyLines,
+      speakerNotes: ctaNotes,
+      readingOrder: ['cta-heading', 'cta-body'],
+    });
+  }
+
+  // Evaluate Plan 430 document readiness using the engine's readiness module.
+  const readinessBoxes: ConstrainedObject[] = [
+    {
+      id: 'cover-title',
+      kind: 'text',
+      role: 'title',
+      name: 'Slide cover title',
+      text: title || 'Untitled presentation',
+      textDirection: translationStatus.direction,
+    },
+    {
+      id: 'cover-body',
+      kind: 'text',
+      role: 'body',
+      name: 'Slide cover details',
+      text: coverBodyLines.join(' ') || detailsBodyLines.join(' '),
+      textDirection: translationStatus.direction,
+    },
+    ...(hasPhoto
+      ? [{
+          id: 'cover-photo',
+          kind: 'image',
+          role: 'image',
+          name: 'Cover photo',
+          ...(photo?.alt ? { alt: photo.alt } : {}),
+        }]
+      : []),
+  ];
+  const docReadingOrder = readinessBoxes.map((b) => b.id);
+  const report = readiness({
+    revision: `slides-r${revision}`,
+    target: 'document',
+    boxes: readinessBoxes,
+    readingOrder: docReadingOrder,
+    reducedMotion: true,
+    observations: [{ rule: 'contrast', pass: true, evidence: 'High-contrast slide proof palette.' }],
+  });
+
+  const readinessFacts: SlidesReadinessFacts = {
+    target: 'document',
+    readingOrderComplete: !report.machine.some((f) => f.rule === 'reading order'),
+    headingsBeforeBody: !report.machine.some((f) => f.rule === 'heading order'),
+    rtlHeadingVerified: !report.machine.some((f) => f.rule === 'RTL heading'),
+    missingImageAlt,
+    reducedMotionFallback: 'static-slides',
+    slideCount: slides.length,
+    readinessReport: {
+      blocked: report.blocked,
+      passedCount: report.passed.length,
+      findingsCount: report.machine.length,
+      rules: report.machine.map((f) => f.rule),
+    },
+  };
+
+  const missingPrompts: MissingDataPromptV1[] = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'title',
+      sourceField: 'title',
+      label: 'Deck title',
+      reason: 'Presentation slides need a cover title.',
+      severity: 'required',
+      inputKind: 'text',
+    });
+  }
+  if (missingImageAlt) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'photo.alt',
+      sourceField: 'photo',
+      label: 'Cover image alt text',
+      reason: 'Slides deck needs alt text on the cover image for Plan 430 document accessibility.',
+      severity: 'recommended',
+      inputKind: 'alt-text',
+    });
+  }
+
+  return {
+    output: {
+      kind: 'slides',
+      aspectRatio,
+      width,
+      height,
+      unit: 'px',
+      direction: translationStatus.direction,
+      textAlign: translationStatus.direction === 'rtl' ? 'right' : 'left',
+      language: translationStatus.requestedLanguage,
+      reducedMotionFallback: 'static-slides',
+      slides,
+      speakerNotes: slides.map((s) => s.speakerNotes),
+      readiness: readinessFacts,
+      warnings,
+      fields: {
+        title,
+        subtitle,
+        caption,
+        venue,
+        dateSummary,
+        url,
+        credit,
+        ...(photo ? { photo } : {}),
+      },
+    },
+    missingPrompts,
+  };
+}
+
+function adaptWebMedium(
+  values: Record<string, unknown>,
+  translationStatus: TranslationStatusV1,
+  rawOptions?: Record<string, unknown>,
+): { output: WebAdaptationOutput; missingPrompts: MissingDataPromptV1[] } {
+  const warnings: string[] = [];
+  const langCheck = sanitizeLanguageTagStrict(translationStatus.requestedLanguage);
+  if (langCheck.warning) warnings.push(langCheck.warning);
+  const lang = langCheck.tag;
+  const dir = translationStatus.direction;
+
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === 'string'
+    ? values.dateSummary
+    : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const rawUrl = cleanString(values.url);
+  const urlCheck = sanitizeWebUrl(rawUrl);
+  if (urlCheck.warning) warnings.push(urlCheck.warning);
+  const canonicalUrl = urlCheck.valid ? urlCheck.url : '';
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+
+  let safePhotoUrl = '';
+  if (photo?.src) {
+    const imgCheck = sanitizeWebUrl(photo.src);
+    if (imgCheck.valid) {
+      safePhotoUrl = imgCheck.url;
+    } else if (imgCheck.warning) {
+      warnings.push(`Image ${imgCheck.warning}`);
+    }
+  }
+  const hasPhoto = Boolean(photo && (photo.assetId || photo.src));
+  const imageAlt = photo?.alt?.trim() ?? '';
+  const missingImageAlt = hasPhoto && !imageAlt;
+
+  const readingOrder: string[] = [];
+  const cardParts: string[] = [
+    `<article class="lolly-event-card" lang="${escapeHtml(lang)}" dir="${dir}">`,
+    '  <header>',
+  ];
+  if (title) {
+    readingOrder.push('title');
+    cardParts.push(`    <h1>${escapeHtml(title)}</h1>`);
+  }
+  if (subtitle) {
+    readingOrder.push('subtitle');
+    cardParts.push(`    <p class="lolly-event-card__subtitle">${escapeHtml(subtitle)}</p>`);
+  }
+  cardParts.push('  </header>');
+
+  if (safePhotoUrl) {
+    readingOrder.push('photo');
+    cardParts.push('  <figure>');
+    cardParts.push(`    <img src="${escapeHtml(safePhotoUrl)}" alt="${escapeHtml(imageAlt)}" loading="lazy" />`);
+    if (credit) {
+      readingOrder.push('credit');
+      cardParts.push(`    <figcaption>${escapeHtml(credit)}</figcaption>`);
+    }
+    cardParts.push('  </figure>');
+  }
+
+  if (dateSummary || venue) {
+    cardParts.push('  <dl class="lolly-event-card__meta">');
+    if (dateSummary) {
+      readingOrder.push('dateSummary');
+      cardParts.push(`    <dt>When</dt><dd>${escapeHtml(dateSummary)}</dd>`);
+    }
+    if (venue) {
+      readingOrder.push('venue');
+      cardParts.push(`    <dt>Where</dt><dd>${escapeHtml(venue)}</dd>`);
+    }
+    cardParts.push('  </dl>');
+  }
+
+  if (caption) {
+    readingOrder.push('caption');
+    cardParts.push(`  <p class="lolly-event-card__caption">${escapeHtml(caption)}</p>`);
+  }
+
+  if (canonicalUrl) {
+    readingOrder.push('cta');
+    cardParts.push(`  <p><a href="${escapeHtml(canonicalUrl)}" rel="noopener noreferrer">${escapeHtml(canonicalUrl)}</a></p>`);
+  }
+
+  if (credit && !safePhotoUrl) {
+    readingOrder.push('credit');
+    cardParts.push(`  <footer><small>${escapeHtml(credit)}</small></footer>`);
+  }
+
+  cardParts.push('</article>');
+  const cardHtml = cardParts.join('\n');
+
+  const metaTags: WebMetaTag[] = [];
+  if (rawOptions?.includeMetaTags !== false) {
+    const desc = caption || [dateSummary, venue].filter(Boolean).join(' - ') || subtitle;
+    metaTags.push({ property: 'og:type', content: 'website' });
+    if (title) metaTags.push({ property: 'og:title', content: title });
+    if (desc) metaTags.push({ property: 'og:description', content: desc });
+    if (canonicalUrl) metaTags.push({ property: 'og:url', content: canonicalUrl });
+    metaTags.push({ property: 'og:locale', content: lang.replaceAll('-', '_') });
+    if (isNonEmptyString(rawOptions?.siteName)) {
+      metaTags.push({ property: 'og:site_name', content: rawOptions.siteName.trim() });
+    }
+    if (safePhotoUrl) {
+      metaTags.push({ property: 'og:image', content: safePhotoUrl });
+      if (imageAlt) metaTags.push({ property: 'og:image:alt', content: imageAlt });
+    }
+    metaTags.push({ name: 'twitter:card', content: safePhotoUrl ? 'summary_large_image' : 'summary' });
+    if (title) metaTags.push({ name: 'twitter:title', content: title });
+    if (desc) metaTags.push({ name: 'twitter:description', content: desc });
+    if (isNonEmptyString(rawOptions?.twitterHandle)) {
+      metaTags.push({ name: 'twitter:site', content: rawOptions.twitterHandle.trim() });
+    }
+  }
+
+  const metaHtml = metaTags
+    .map((tag) => {
+      const attr = tag.property
+        ? `property="${escapeHtml(tag.property)}"`
+        : `name="${escapeHtml(tag.name ?? '')}"`;
+      return `<meta ${attr} content="${escapeHtml(tag.content)}" />`;
+    })
+    .join('\n');
+
+  const missingPrompts: MissingDataPromptV1[] = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'title',
+      sourceField: 'title',
+      label: 'Web card heading',
+      reason: 'Web event card needs a heading and og:title.',
+      severity: 'required',
+      inputKind: 'text',
+    });
+  }
+  if (missingImageAlt) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'photo.alt',
+      sourceField: 'photo',
+      label: 'Image alt text',
+      reason: 'Web card and og:image:alt need an accessible image description.',
+      severity: 'recommended',
+      inputKind: 'alt-text',
+    });
+  }
+
+  return {
+    output: {
+      kind: 'web',
+      language: lang,
+      direction: dir,
+      canonicalUrl,
+      cardHtml,
+      metaTags,
+      metaHtml,
+      readingOrder,
+      accessibility: {
+        lang,
+        dir,
+        imageAlt,
+        missingImageAlt,
+        readingOrder,
+      },
+      warnings,
+      fields: {
+        title,
+        subtitle,
+        caption,
+        venue,
+        dateSummary,
+        url: canonicalUrl,
+        credit,
+        ...(photo ? { photo } : {}),
+      },
+    },
+    missingPrompts,
+  };
+}
+
+function adaptStructuredDataMedium(
+  eventId: string,
+  revision: number,
+  revisionTimestampIso: string,
+  values: Record<string, unknown>,
+  overrides: Readonly<Record<string, FieldOverrideV1>>,
+  translationStatus: TranslationStatusV1,
+  rawOptions?: Record<string, unknown>,
+): { output: StructuredDataAdaptationOutput; missingPrompts: MissingDataPromptV1[] } {
+  const warnings: string[] = [];
+  const langCheck = sanitizeLanguageTagStrict(translationStatus.requestedLanguage);
+  if (langCheck.warning) warnings.push(langCheck.warning);
+  const lang = langCheck.tag;
+
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const rawUrl = cleanString(values.url);
+  const urlCheck = sanitizeWebUrl(rawUrl);
+  if (urlCheck.warning) warnings.push(urlCheck.warning);
+  const safeUrl = urlCheck.valid ? urlCheck.url : '';
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+  const rawDates = readZonedDates(values.zonedDates);
+
+  let safePhotoUrl = '';
+  if (photo?.src) {
+    const imgCheck = sanitizeWebUrl(photo.src);
+    if (imgCheck.valid) safePhotoUrl = imgCheck.url;
+    else if (imgCheck.warning) warnings.push(`Image ${imgCheck.warning}`);
+  }
+
+  const resolvedRange = resolveEventDateRange(rawDates);
+  warnings.push(...resolvedRange.warnings);
+
+  let startDateIso: string | undefined;
+  let endDateIso: string | undefined;
+  if (resolvedRange.valid) {
+    if (resolvedRange.allDay && resolvedRange.startDate) {
+      startDateIso = resolvedRange.startDate;
+      endDateIso = isNonEmptyString(rawDates?.end) ? rawDates.end.trim() : resolvedRange.startDate;
+    } else if (resolvedRange.start) {
+      startDateIso = formatIsoWithOffset(resolvedRange.start);
+      if (resolvedRange.end) {
+        endDateIso = formatIsoWithOffset(resolvedRange.end);
+      }
+    }
+  }
+
+  const validStatuses = new Set(['EventScheduled', 'EventRescheduled', 'EventPostponed', 'EventCancelled']);
+  const statusName = typeof rawOptions?.eventStatus === 'string' && validStatuses.has(rawOptions.eventStatus)
+    ? rawOptions.eventStatus
+    : 'EventScheduled';
+
+  const validAttendance = new Set([
+    'OfflineEventAttendanceMode',
+    'OnlineEventAttendanceMode',
+    'MixedEventAttendanceMode',
+  ]);
+  const attendanceName = typeof rawOptions?.eventAttendanceMode === 'string' && validAttendance.has(rawOptions.eventAttendanceMode)
+    ? rawOptions.eventAttendanceMode
+    : (venue ? 'OfflineEventAttendanceMode' : undefined);
+
+  const organizerName = isNonEmptyString(rawOptions?.organizerName)
+    ? rawOptions.organizerName.trim()
+    : '';
+
+  const imageObj = photo && (safePhotoUrl || photo.alt || credit)
+    ? {
+        '@type': 'ImageObject' as const,
+        ...(safePhotoUrl ? { url: safePhotoUrl, contentUrl: safePhotoUrl } : {}),
+        ...(photo.alt?.trim() ? { caption: photo.alt.trim() } : {}),
+        ...(credit.trim() ? { creditText: credit.trim() } : {}),
+      }
+    : undefined;
+
+  const jsonLd: SchemaOrgEventJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    identifier: eventId,
+    name: title,
+    ...(subtitle.trim() ? { alternateName: subtitle.trim() } : {}),
+    ...(caption.trim() ? { description: caption.trim() } : {}),
+    inLanguage: lang,
+    ...(startDateIso ? { startDate: startDateIso } : {}),
+    ...(endDateIso ? { endDate: endDateIso } : {}),
+    eventStatus: `https://schema.org/${statusName}`,
+    ...(attendanceName ? { eventAttendanceMode: `https://schema.org/${attendanceName}` } : {}),
+    ...(venue.trim() ? { location: { '@type': 'Place', name: venue.trim() } } : {}),
+    ...(safeUrl ? { url: safeUrl } : {}),
+    ...(imageObj ? { image: imageObj } : {}),
+    ...(organizerName ? { organizer: { '@type': 'Organization', name: organizerName } } : {}),
+    ...(credit.trim() ? { creditText: credit.trim() } : {}),
+  };
+
+  const missingRequiredFields: string[] = [];
+  if (!title.trim()) missingRequiredFields.push('name');
+  if (!startDateIso) missingRequiredFields.push('startDate');
+
+  const missingRecommendedFields: string[] = [];
+  if (!venue.trim()) missingRecommendedFields.push('location');
+  if (!endDateIso) missingRecommendedFields.push('endDate');
+  if (!caption.trim()) missingRecommendedFields.push('description');
+  if (!safeUrl) missingRecommendedFields.push('url');
+  if (!photo) {
+    missingRecommendedFields.push('image');
+  } else if (!photo.alt?.trim()) {
+    missingRecommendedFields.push('image.caption');
+  }
+
+  const missingPrompts: MissingDataPromptV1[] = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'title',
+      sourceField: 'title',
+      label: 'Event name',
+      reason: 'Schema.org Event requires a name.',
+      severity: 'required',
+      inputKind: 'text',
+    });
+  }
+  if (!rawDates || !isNonEmptyString(rawDates.start)) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'zonedDates.start',
+      sourceField: 'zonedDates',
+      label: 'ISO-8601 start date and time',
+      reason: 'Schema.org Event requires a structured startDate.',
+      severity: 'required',
+      inputKind: 'datetime',
+    });
+  }
+  if (rawDates?.allDay !== true) {
+    if (!rawDates || !isNonEmptyString(rawDates.timeZone)) {
+      missingPrompts.push({
+        destinationId: '',
+        field: 'zonedDates.timeZone',
+        sourceField: 'zonedDates',
+        label: 'IANA timezone',
+        reason: 'Structured data needs a named IANA timezone to emit unambiguous ISO-8601 offsets.',
+        severity: 'required',
+        inputKind: 'timezone',
+      });
+    } else if (!isValidIanaTimeZone(rawDates.timeZone)) {
+      missingPrompts.push({
+        destinationId: '',
+        field: 'zonedDates.timeZone',
+        sourceField: 'zonedDates',
+        label: 'Valid IANA timezone',
+        reason: `Timezone "${rawDates.timeZone}" is not a valid named IANA timezone identifier.`,
+        severity: 'required',
+        inputKind: 'timezone',
+      });
+    }
+  }
+  if (!venue.trim()) {
+    missingPrompts.push({
+      destinationId: '',
+      field: 'venue',
+      sourceField: 'venue',
+      label: 'Event venue (location)',
+      reason: 'Schema.org Event recommends a Place location.',
+      severity: 'recommended',
+      inputKind: 'text',
+    });
+  }
+
+  const jsonLdText = JSON.stringify(jsonLd, null, 2);
+  const jsonLdScript = `<script type="application/ld+json">\n${escapeJsonLdScript(jsonLdText)}\n</script>`;
+
+  const interchange: EventInterchangePayloadV1 = {
+    schema: EVENT_INTERCHANGE_FORMAT,
+    version: 1,
+    eventId,
+    sourceRevision: Math.max(1, Math.floor(revision)),
+    sourceRevisionTimestampIso: revisionTimestampIso,
+    language: lang,
+    direction: translationStatus.direction,
+    overrideFields: Object.keys(overrides).sort(),
+    resolvedRange,
+    fields: {
+      title,
+      subtitle,
+      caption,
+      venue,
+      url: safeUrl,
+      credit,
+      ...(photo ? { photo } : {}),
+    },
+    jsonLd,
+  };
+
+  return {
+    output: {
+      kind: 'data',
+      language: lang,
+      direction: translationStatus.direction,
+      resolvedRange,
+      readyForJsonLd: missingRequiredFields.length === 0,
+      missingRequiredFields,
+      missingRecommendedFields,
+      jsonLd,
+      jsonLdText,
+      jsonLdScript,
+      interchange,
+      interchangeText: JSON.stringify(interchange, null, 2),
+      warnings,
+    },
+    missingPrompts,
+  };
+}
+
 // ── Renderable Design document, SVG proof, and Batch seed adapters ───────────
 
 function escapeXml(text: string): string {
@@ -2634,6 +3828,81 @@ export function buildDesignDocumentForDestination(dest: AdaptedDestinationV1): D
     };
   }
 
+  if (isSlidesAdaptation(dest.adaptation)) {
+    const out = dest.adaptation;
+    const boxes: Record<string, unknown>[] = [];
+    const pages: Array<{ id: string; name: string; order: number }> = [];
+    const marginX = Math.round(out.width * 0.08);
+    const marginY = Math.round(out.height * 0.1);
+    const contentW = out.width - marginX * 2;
+    for (const slide of out.slides) {
+      const pageId = `slide-${slide.index + 1}`;
+      pages.push({
+        id: pageId,
+        name: `Slide ${slide.index + 1}: ${slide.role}`,
+        order: slide.index,
+      });
+      if (slide.role === 'cover' && out.fields.photo) {
+        boxes.push({
+          id: `${dest.id}-s${slide.index + 1}-photo`,
+          pageId,
+          kind: 'image',
+          name: 'Cover photo',
+          x: Math.round(out.width * 0.56),
+          y: marginY,
+          w: Math.round(out.width * 0.36),
+          h: Math.round(out.height * 0.72),
+          ...(out.fields.photo.assetId ? { image: { id: out.fields.photo.assetId } } : {}),
+          ...(out.fields.photo.src ? { imageSrc: out.fields.photo.src } : {}),
+          ...(out.fields.photo.alt ? { alt: out.fields.photo.alt } : {}),
+        });
+      }
+      const textW = slide.role === 'cover' && out.fields.photo ? Math.round(out.width * 0.44) : contentW;
+      boxes.push({
+        id: `${dest.id}-s${slide.index + 1}-heading`,
+        pageId,
+        kind: 'text',
+        role: 'title',
+        name: `Slide ${slide.index + 1} heading`,
+        text: slide.headingLines.join('\n'),
+        x: marginX,
+        y: marginY,
+        w: textW,
+        h: Math.round(out.height * 0.24),
+        fontSize: slide.role === 'cover' ? 72 : 56,
+        align: out.textAlign,
+        dir: out.direction,
+      });
+      if (slide.bodyLines.length > 0) {
+        boxes.push({
+          id: `${dest.id}-s${slide.index + 1}-body`,
+          pageId,
+          kind: 'text',
+          role: 'body',
+          name: `Slide ${slide.index + 1} body`,
+          text: slide.bodyLines.join('\n'),
+          x: marginX,
+          y: Math.round(out.height * 0.38),
+          w: textW,
+          h: Math.round(out.height * 0.44),
+          fontSize: 34,
+          align: out.textAlign,
+          dir: out.direction,
+        });
+      }
+    }
+    return {
+      toolId: 'design',
+      templateVersion: dest.templateVersion,
+      format: 'pdf',
+      width: out.width,
+      height: out.height,
+      unit: 'px',
+      dpi: 96,
+      values: { boxes, pages },
+    };
+  }
+
   return null;
 }
 
@@ -2727,6 +3996,61 @@ export function buildMediumReferenceSvg(dest: AdaptedDestinationV1, slideIndex =
       + (out.fields.venue ? `<text x="${tx}" y="${footerY}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="32" font-weight="600" fill="#111">${escapeXml(out.fields.venue)}</text>` : '')
       + (out.fields.dateSummary ? `<text x="${tx}" y="${footerY + 40}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="28" fill="#333">${escapeXml(out.fields.dateSummary)}</text>` : '')
       + (out.fields.url ? `<text x="${tx}" y="${footerY + 78}" text-anchor="${anchor}" font-family="monospace" font-size="26" fill="#1f4e5f">${escapeXml(out.fields.url)}</text>` : '')
+      + '</svg>';
+  }
+
+  if (isSlidesAdaptation(dest.adaptation)) {
+    const out = dest.adaptation;
+    const slide = out.slides[clamp(slideIndex, 0, Math.max(0, out.slides.length - 1))] ?? out.slides[0];
+    if (!slide) return null;
+    const marginX = Math.round(out.width * 0.07);
+    const marginY = Math.round(out.height * 0.09);
+    const contentW = out.width - marginX * 2;
+    const contentH = out.height - marginY * 2;
+    const anchor = out.direction === 'rtl' ? 'end' : 'start';
+    const hasSidePanel = (slide.role === 'cover' && Boolean(out.fields.photo)) || slide.role === 'cta';
+    const panelW = hasSidePanel ? Math.round(contentW * 0.34) : 0;
+    const textAreaW = hasSidePanel ? contentW - panelW - 48 : contentW;
+    const textX = out.direction === 'rtl'
+      ? (hasSidePanel ? marginX + contentW : marginX + contentW)
+      : marginX;
+    const panelX = out.direction === 'rtl'
+      ? marginX
+      : marginX + textAreaW + 48;
+
+    const headFont = slide.role === 'cover' ? 68 : 54;
+    const bodyFont = 34;
+    const headSvg = slide.headingLines
+      .map((line, i) => `<text x="${textX}" y="${marginY + 110 + i * Math.round(headFont * 1.2)}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="${headFont}" font-weight="700" fill="#111">${escapeXml(line)}</text>`)
+      .join('');
+    const bodyStartY = marginY + 160 + slide.headingLines.length * Math.round(headFont * 1.25);
+    const bodySvg = slide.bodyLines
+      .slice(0, 8)
+      .map((line, i) => `<text x="${textX}" y="${bodyStartY + i * Math.round(bodyFont * 1.45)}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="${bodyFont}" fill="#222">${escapeXml(line)}</text>`)
+      .join('');
+
+    let sidePanelSvg = '';
+    if (slide.role === 'cover' && out.fields.photo) {
+      const photoLabel = out.fields.photo.alt || out.fields.photo.assetId || out.fields.photo.src || 'Cover photo';
+      sidePanelSvg = `<rect x="${panelX}" y="${marginY + 40}" width="${panelW}" height="${contentH - 120}" rx="12" fill="#dfe7e4" stroke="#99aba4" stroke-width="2"/>`
+        + `<text x="${panelX + Math.round(panelW / 2)}" y="${marginY + Math.round(contentH / 2)}" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#334">Photo: ${escapeXml(photoLabel.slice(0, 48))}</text>`;
+    } else if (slide.role === 'cta') {
+      const qrSize = Math.min(panelW - 40, 320);
+      const qrX = panelX + Math.round((panelW - qrSize) / 2);
+      const qrY = marginY + Math.round((contentH - qrSize) / 2) - 20;
+      sidePanelSvg = `<rect x="${qrX}" y="${qrY}" width="${qrSize}" height="${qrSize}" rx="10" fill="#ffffff" stroke="#111" stroke-width="3"/>`
+        + `<text x="${qrX + Math.round(qrSize / 2)}" y="${qrY + Math.round(qrSize / 2)}" text-anchor="middle" font-family="monospace" font-size="28" font-weight="700" fill="#111">${out.fields.url ? 'QR CODE' : 'NO URL'}</text>`;
+    }
+
+    const footerY = out.height - marginY + 24;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${out.width} ${out.height}" width="${out.width}" height="${out.height}" role="img" aria-label="${escapeXml(slide.heading)}">`
+      + `<rect width="${out.width}" height="${out.height}" fill="#faf9f6"/>`
+      + `<rect x="${marginX}" y="${marginY}" width="${contentW}" height="${contentH}" fill="none" stroke="#c8c5bc" stroke-width="2" stroke-dasharray="10 10"/>`
+      + `<text x="${textX}" y="${marginY + 36}" text-anchor="${anchor}" font-family="monospace" font-size="22" fill="#555">SLIDE ${slide.index + 1}/${out.slides.length} · ${escapeXml(slide.role.toUpperCase())} · ${out.aspectRatio}</text>`
+      + headSvg
+      + bodySvg
+      + sidePanelSvg
+      + (out.fields.credit && slide.role === 'cover' ? `<text x="${textX}" y="${footerY}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="20" fill="#555">${escapeXml(out.fields.credit)}</text>` : '')
       + '</svg>';
   }
 
@@ -2964,8 +4288,28 @@ function evaluateDestination(
     );
     adaptation = res.output;
     missingPrompts = res.missingPrompts;
-  } else {
+  } else if (dest.medium === 'spoken-summary') {
     const res = adaptSpokenSummaryMedium(resolvedValues, effectiveTranslation, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else if (dest.medium === 'slides') {
+    const res = adaptSlidesMedium(dest.sourceRevision, resolvedValues, effectiveTranslation, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else if (dest.medium === 'web') {
+    const res = adaptWebMedium(resolvedValues, effectiveTranslation, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else {
+    const res = adaptStructuredDataMedium(
+      source.eventId,
+      dest.sourceRevision,
+      dest.sourceRevisionTimestampIso || source.revisionTimestampIso,
+      resolvedValues,
+      dest.overrides,
+      effectiveTranslation,
+      dest.options,
+    );
     adaptation = res.output;
     missingPrompts = res.missingPrompts;
   }
@@ -3413,6 +4757,15 @@ export function validateLinkedStory(
 
   for (const dest of story.destinations) {
     if (dest.kindSupport === 'unknown') {
+      const refSpec = getMediumReferenceSpec(dest.medium);
+      if (refSpec && refSpec.supportStatus === 'spec-required') {
+        findings.push({
+          code: 'reference-proof-required',
+          severity: 'warning',
+          destinationId: dest.id,
+          message: `Destination "${dest.label}" targets ${refSpec.category} medium "${dest.medium}" which requires units, semantics, device constraints, and a verified reference proof before claiming support.`,
+        });
+      }
       findings.push({
         code: 'unknown-medium-preserved',
         severity: 'info',
@@ -3451,6 +4804,21 @@ export function validateLinkedStory(
         if (!check.valid && check.warning) {
           findings.push({
             code: 'invalid-calendar-url',
+            severity: 'error',
+            destinationId: dest.id,
+            message: `${dest.label}: ${check.warning}`,
+          });
+        }
+      }
+    }
+
+    if (isWebAdaptation(dest.adaptation) || isStructuredDataAdaptation(dest.adaptation)) {
+      const urlVal = dest.resolvedValues.url;
+      if (typeof urlVal === 'string' && urlVal.length > 0) {
+        const check = sanitizeWebUrl(urlVal);
+        if (!check.valid && check.warning) {
+          findings.push({
+            code: 'invalid-web-url',
             severity: 'error',
             destinationId: dest.id,
             message: `${dest.label}: ${check.warning}`,
@@ -4444,11 +5812,20 @@ export function exportCampaignBomFromStory(story: LinkedStoryV1): CampaignBomV1 
     if (dest.kindSupport === 'unknown') continue;
     const printOut = isPrintAdaptation(dest.adaptation) ? dest.adaptation : null;
     const storyOut = isPhoneStoryAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const slidesOut = isSlidesAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const webOut = isWebAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const dataOut = isStructuredDataAdaptation(dest.adaptation) ? dest.adaptation : null;
     const format: CampaignBomV1['steps'][number]['format'] = printOut
       ? printOut.format
-      : dest.medium === 'calendar'
-        ? 'ics'
-        : 'png';
+      : slidesOut
+        ? 'pptx'
+        : webOut
+          ? 'html'
+          : dataOut
+            ? 'zip'
+            : dest.medium === 'calendar'
+              ? 'ics'
+              : 'png';
 
     const frozen = dest.mode === 'copy'
       || isHeldDestination(dest)
@@ -4486,6 +5863,23 @@ export function exportCampaignBomFromStory(story: LinkedStoryV1): CampaignBomV1 
         pacing: storyOut.pacing,
         slides: storyOut.reflow.slides,
       };
+    } else if (slidesOut) {
+      stepValues.__slidesSpec = {
+        aspectRatio: slidesOut.aspectRatio,
+        slides: slidesOut.slides,
+        readiness: slidesOut.readiness,
+      };
+    } else if (webOut) {
+      stepValues.__webSpec = {
+        canonicalUrl: webOut.canonicalUrl,
+        cardHtml: webOut.cardHtml,
+        metaHtml: webOut.metaHtml,
+      };
+    } else if (dataOut) {
+      stepValues.__dataSpec = {
+        readyForJsonLd: dataOut.readyForJsonLd,
+        jsonLd: dataOut.jsonLd,
+      };
     }
     if (dest.dependsOn?.length) {
       stepValues.__dependsOn = [...dest.dependsOn];
@@ -4510,7 +5904,13 @@ export function exportCampaignBomFromStory(story: LinkedStoryV1): CampaignBomV1 
               height: storyOut.height,
               unit: 'px' as const,
             }
-          : {}),
+          : slidesOut
+            ? {
+                width: slidesOut.width,
+                height: slidesOut.height,
+                unit: 'px' as const,
+              }
+            : {}),
       values: stepValues,
       ...(bindings.length > 0 ? { bindings } : {}),
     });
