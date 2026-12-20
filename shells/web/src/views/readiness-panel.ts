@@ -22,37 +22,66 @@ function audioText(meta: unknown) {
   return '';
 }
 
-export function readingCopy(input: Rendition) {
+type ReadingBlock = { tag: 'h1' | 'h2' | 'p'; dir?: string; text: string };
+
+function readingBlocks(input: Rendition): ReadingBlock[] {
   const seen = new Set<string>();
   const boxes = (input.boxes ?? []).filter(b => !b.hidden);
   const order = new Map(input.readingOrder?.map((id, index) => [id, index]));
-  const parts = boxes.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity)).map(b => {
-    if (String(b.group).startsWith(CAPTION_GROUP_PREFIX)) return '';
-    if (b.kind === 'image' && b.decorative === true) return '';
+  const blocks: ReadingBlock[] = [
+    { tag: 'h1', text: t('Reading draft') },
+    { tag: 'p', text: t('Author review needed. Check layer order, missing visuals and wording against the original.') },
+  ];
+  for (const b of boxes.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity))) {
+    if (String(b.group).startsWith(CAPTION_GROUP_PREFIX)) continue;
+    if (b.kind === 'image' && b.decorative === true) continue;
     if (b.kind === 'image') {
       const alt = [b.altText, b.alt].map(v => typeof v === 'string' ? v.trim() : '').find(Boolean);
-      return '<p dir="auto">' + escapeHtml(alt || t('[Author review needed] Describe image ') + b.id) + '</p>';
+      blocks.push({ tag: 'p', dir: 'auto', text: alt || t('[Author review needed] Describe image ') + b.id });
+      continue;
     }
-    if (b.kind !== 'text') return '';
+    if (b.kind !== 'text') continue;
     if (b.textStory && (input.textDocument || b.textDocument)) {
-      if (seen.has(b.textStory)) return '';
+      if (seen.has(b.textStory)) continue;
       seen.add(b.textStory);
     }
     const dir = b.textDirection === 'rtl' || b.textDirection === 'ltr' ? b.textDirection : 'auto';
     const tag = ['title', 'heading'].includes(b.role ?? '') ? 'h2' : 'p';
-    return '<' + tag + ' dir="' + dir + '">' + escapeHtml(extractObjectText(b, input.textDocument)) + '</' + tag + '>';
-  });
+    blocks.push({ tag, dir, text: extractObjectText(b, input.textDocument) });
+  }
   const scripts = boxes.filter(b => b.kind === 'audio' && !enabled(b.mute))
     .map(b => audioText((b.image as { meta?: unknown })?.meta)).filter(Boolean);
   if (scripts.length || (input.target === 'story' && input.audio !== 'silent')) {
-    parts.push('<h2>' + escapeHtml(t('Speech and captions')) + '</h2><p>'
-      + escapeHtml(t('[Author review needed] Write out the audio in order. Include relevant sounds.')) + '</p><p>'
-      + escapeHtml(t('[Start time] to [End time] [Speaker] [Words or sound]')) + '</p>');
-    for (const script of scripts) parts.push('<p dir="auto">' + escapeHtml(script) + '</p>');
+    blocks.push(
+      { tag: 'h2', text: t('Speech and captions') },
+      { tag: 'p', text: t('[Author review needed] Write out the audio in order. Include relevant sounds.') },
+      { tag: 'p', text: t('[Start time] to [End time] [Speaker] [Words or sound]') },
+    );
+    for (const script of scripts) blocks.push({ tag: 'p', dir: 'auto', text: script });
   }
-  return '<article style="background:white;color:black;font-size:1.5rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;padding:1em"><h1>'
-    + escapeHtml(t('Reading draft')) + '</h1><p>' + escapeHtml(t('Author review needed. Check layer order, missing visuals and wording against the original.'))
-    + '</p>' + parts.join('') + '</article>';
+  return blocks;
+}
+
+export function readingCopy(input: Rendition) {
+  const parts = readingBlocks(input).map(b =>
+    '<' + b.tag + (b.dir ? ' dir="' + b.dir + '"' : '') + '>' + escapeHtml(b.text) + '</' + b.tag + '>');
+  return '<article style="background:white;color:black;font-size:1.5rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;padding:1em">'
+    + parts.join('') + '</article>';
+}
+
+function readingCopyArticle(input: Rendition) {
+  const article = document.createElement('article');
+  Object.assign(article.style, {
+    background: 'white', color: 'black', fontSize: '1.5rem', lineHeight: '1.6',
+    whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', padding: '1em',
+  });
+  for (const b of readingBlocks(input)) {
+    const el = document.createElement(b.tag);
+    if (b.dir) el.dir = b.dir;
+    el.textContent = b.text;
+    article.append(el);
+  }
+  return article;
 }
 
 export function showLayer(root: HTMLElement, id: string) {
@@ -137,7 +166,9 @@ export function openReadiness(ta: ActionsCtx) {
       label + ' ' + report.machine.filter(f => f.category === key).length);
     status.textContent = [format, report.target, ...counts, t('Layout only. Review meaning and order yourself.')].join(' · ');
     const details = document.createElement('details');
-    details.innerHTML = '<summary>' + report.passed.length + ' ' + escapeHtml(t('checks passed')) + '</summary>' + escapeHtml(report.passed.join(', '));
+    const summary = document.createElement('summary');
+    summary.textContent = report.passed.length + ' ' + t('checks passed');
+    details.append(summary, document.createTextNode(report.passed.join(', ')));
     body.append(details);
     if (report.target === 'story') {
       const guide = document.createElement('p');
@@ -152,8 +183,8 @@ export function openReadiness(ta: ActionsCtx) {
       await refresh();
     });
     const preview = document.createElement('section');
-    function reveal(html: string) {
-      preview.innerHTML = html;
+    function reveal(...nodes: Node[]) {
+      preview.replaceChildren(...nodes);
       preview.tabIndex = -1;
       preview.focus();
     }
@@ -176,9 +207,15 @@ export function openReadiness(ta: ActionsCtx) {
           const before = input.boxes!.find(b => b.id === f.objectId)!;
           const previous = remedy === 'rtl' ? (before.textDirection || t('Default direction'))
             : [before.fg || t('Default colour'), before.bg || t('Default background')].join(' / ');
-          reveal('<h3>' + escapeHtml(f.objectName) + '</h3><p>' + escapeHtml(previous) + ' → ' + escapeHtml(remedy === 'rtl' ? t('Set right-to-left direction') : t('Set black text on white'))
-            + '</p><p ' + (remedy === 'rtl' ? 'dir="rtl"' : 'style="color:black;background:white"') + '>'
-            + escapeHtml(extractObjectText(box, input.textDocument)) + '</p>');
+          const heading = document.createElement('h3');
+          heading.textContent = f.objectName;
+          const change = document.createElement('p');
+          change.textContent = previous + ' → ' + (remedy === 'rtl' ? t('Set right-to-left direction') : t('Set black text on white'));
+          const sample = document.createElement('p');
+          if (remedy === 'rtl') sample.dir = 'rtl';
+          else { sample.style.color = 'black'; sample.style.background = 'white'; }
+          sample.textContent = extractObjectText(box, input.textDocument);
+          reveal(heading, change, sample);
           button(preview, t('Apply and recheck'), async () => {
             current();
             const boxes = structuredClone(input.boxes);
@@ -195,7 +232,7 @@ export function openReadiness(ta: ActionsCtx) {
     button(body, t('Make accessible version'), () => {
       current();
       const copy = readingCopy(input);
-      reveal(copy);
+      reveal(readingCopyArticle(input));
       button(preview, t('Save reading draft'), async () => {
         current();
         await save('<!doctype html><html lang="' + escapeHtml(document.documentElement.lang || 'en') + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reading draft</title><body>' + copy + '</body></html>',
