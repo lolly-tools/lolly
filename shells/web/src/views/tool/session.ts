@@ -51,6 +51,7 @@ import { holdUntilGone } from '../../lib/markup-leave.ts';
 import { mountToolSiteEditor } from '../tool-site-tools.ts';
 import { captureNeutralPinned } from '../../lib/capture-neutral.ts';
 import { STARTER_POSTER_TEMPLATE_ID, starterHeadlineIdOf, withStarterAccentColour } from '../../lib/starter-poster-fixture.ts';
+import type { DesignCanvasPorts } from '../design-ports.ts';
 
 function isStarterPosterMount(tview: ToolViewCtx): boolean {
   return tview.toolId === 'design'
@@ -93,6 +94,73 @@ function maybeMountStarterPosterCue(tview: ToolViewCtx): void {
     });
     mountLifecycle.add('starter poster cue', () => cue.destroy());
   }).catch(() => { /* cue is progressive enhancement; canvas remains usable */ });
+}
+
+function maybeMountDesignContextualBar(
+  tview: ToolViewCtx,
+  stageEl: HTMLElement,
+  canvasEl: HTMLElement,
+  design: DesignCanvasPorts,
+  setInspectorOpen: (open: boolean) => void,
+  getInspector: () => { reveal(section: 'document' | 'artboard' | 'object' | 'text' | 'image'): void } | null,
+  exportSheet: () => void,
+): void {
+  if (tview.isPresent || isIframeMode() || captureNeutralPinned()) return;
+  const { viewEl, mountLifecycle } = tview;
+  void import('./contextual-actions-mount.ts').then(({ mountDesignContextualActions }) => {
+    if (!viewEl.isConnected || mountLifecycle.disposed) return;
+    const handle = mountDesignContextualActions({
+      stageEl,
+      canvasEl,
+      toolId: tview.toolId,
+      toolName: tview.tool.manifest.name,
+      design,
+      canUndo: () => tview.inputHistory.canUndo(),
+      canRedo: () => tview.inputHistory.canRedo(),
+      undo: () => { tview.history.undoHistory(); },
+      redo: () => { tview.history.redoHistory(); },
+      canEdit: () => !tview.collabHandle || tview.collabHandle.role === 'writer',
+      fitAll: () => { tview.stageZoom?.fit(); },
+      fitSelection: () => { tview.stageZoom?.fitSelection(); },
+      exportSheet,
+      openInspector: (section) => {
+        setInspectorOpen(true);
+        if (section) getInspector()?.reveal(section);
+      },
+      getCanvasPosition: () => {
+        const view = tview.stageZoom?.viewState?.();
+        const zoom = view?.scale ?? tview.stageZoom?.actual();
+        return typeof zoom === 'number' && zoom > 0
+          ? {
+            zoom,
+            panX: view?.x ?? 0,
+            panY: view?.y ?? 0,
+            scrollLeft: stageEl.scrollLeft,
+            scrollTop: stageEl.scrollTop,
+          }
+          : null;
+      },
+      restoreCanvasPosition: (pos) => {
+        if (
+          typeof pos.zoom === 'number' && pos.zoom > 0
+          && typeof pos.panX === 'number' && typeof pos.panY === 'number'
+          && tview.stageZoom?.applyView
+        ) {
+          tview.stageZoom.applyView({ scale: pos.zoom, x: pos.panX, y: pos.panY });
+        } else if (typeof pos.zoom === 'number' && pos.zoom > 0) {
+          tview.stageZoom?.zoomTo(pos.zoom);
+        }
+        if (typeof pos.scrollLeft === 'number') stageEl.scrollLeft = pos.scrollLeft;
+        if (typeof pos.scrollTop === 'number') stageEl.scrollTop = pos.scrollTop;
+      },
+      resolveFont: (style, text) => resolveDesignFont(tview, {
+        fontFamily: style.font,
+        fontWeight: style.weight == null ? undefined : String(style.weight),
+        fontStyle: style.italic ? 'italic' : 'normal',
+      }, text),
+    });
+    mountLifecycle.add('design contextual actions', () => handle.destroy());
+  }).catch(() => { /* progressive enhancement; direct menus remain usable */ });
 }
 
 async function createPageController(tview: ToolViewCtx) {
@@ -2022,7 +2090,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             // every toggle reading `aria-pressed="false"` over an open column: a screen
             // reader told the panel was off while it was on, and the pressed styling never
             // painted. One sync here, once all three exist, with the real state.
-            tview.syncDesignIntentChrome();
+            tview.syncDesignIntentChrome(); maybeMountDesignContextualBar(tview, stageEl, canvasEl, design, setInspectorOpen, () => designInspector, () => { renderFab?.click(); });
 
             const prevChromeCleanup = viewEl._cleanup;
             viewEl._cleanup = () => {

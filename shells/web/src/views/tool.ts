@@ -25,6 +25,7 @@ import '../styles/parts/panel.css';
 import '../styles/parts/tool.css';
 import '../styles/parts/editor.css';
 import '../styles/parts/design-topbar.css';
+import '../styles/parts/contextual-actions.css';
 import '../styles/parts/design-navigator.css';
 import '../styles/parts/design-slides.css';
 import '../styles/parts/design-inspector.css';
@@ -70,6 +71,8 @@ import { openDocumentOps } from './tool/open-document.ts';
 import { stageKitOps } from './tool/stage-kit.ts';
 import { releasePageWatch } from '../lib/page-fallback-watch.ts';
 import { restoreRenderFocusOnArrival } from './tool-render-mode.ts';
+import { captureNeutralPinned } from '../lib/capture-neutral.ts';
+import { isIframeMode } from '../lib/iframe-mode.ts';
 export type { IdentityStatus, EmbedDescribe, WebToolHost, ToolRuntime, PanelEl, PrintMarks, ExportDefaults, ActionsApi, ExportExperience, RunExportOpts } from './tool/shared.ts';
 
 
@@ -612,6 +615,10 @@ async function mountToolInto(
       },
     },
   );
+  const utilityHost = tview.sidebarEl?.querySelector<HTMLElement>('.sidebar-body') ?? null;
+  if (!tview.designChrome && !tview.documentLayout && !tview.deckLayout && !tview.tool.manifest.designTool && utilityHost && !tview.isPresent && !isIframeMode() && !captureNeutralPinned()) {
+    mountUtilityContextualBar(tview, utilityHost);
+  }
   const cleanup = viewEl._cleanup;
   viewEl._cleanup = () => {
     // A connected-session remount leaves the old DOM in place while hydrating.
@@ -625,6 +632,51 @@ async function mountToolInto(
     stopDurable?.();
     cleanup?.();
   };
+}
+
+/**
+ * Mount the same progressive contextual controls, safe play, and local How do I
+ * on non-Design tools/utilities (Plan 424 second-tool parity). Reads real
+ * declared inputs from the runtime model and previews via non-persisting
+ * `setInputNoHistory` without pushing undo history or dirtying saved work.
+ */
+function mountUtilityContextualBar(tview: ToolViewCtx, stageEl: HTMLElement): void {
+  const { viewEl, runtime, mountLifecycle } = tview;
+  void import('./tool/contextual-actions-mount.ts').then(({ createUtilityRuntimeBridge, mountUtilityContextualActions }) => {
+    if (!viewEl.isConnected || mountLifecycle.disposed) return;
+    const bridge = createUtilityRuntimeBridge(
+      {
+        getModel: () => runtime.getModel(),
+        setInput: (id, val) => runtime.setInput(id, val as Parameters<typeof runtime.setInput>[1]),
+        setInputNoHistory: runtime.setInputNoHistory
+          ? (id, val) => runtime.setInputNoHistory?.(id, val as Parameters<typeof runtime.setInput>[1])
+          : undefined,
+        subscribe: (cb) => runtime.subscribe(() => cb()),
+      },
+      { markUserDirty: (id) => tview.session.markUserDirty(id) },
+    );
+
+    const handle = mountUtilityContextualActions({
+      stageEl,
+      toolId: tview.toolId,
+      toolName: tview.tool.manifest.name,
+      getRevision: bridge.getRevision,
+      getInputs: bridge.getInputs,
+      subscribe: bridge.subscribe,
+      canUndo: () => tview.inputHistory.canUndo(),
+      undo: () => { tview.history.undoHistory(); },
+      exportPiece: () => {
+        if (tview.renderFab) tview.renderFab.click();
+        else tview.actionsEl?.querySelector<HTMLButtonElement>('[data-action="download"], .btn--primary')?.click();
+      },
+      preview: bridge.preview,
+      onCommitVariation: bridge.onCommitVariation,
+    });
+    handle.el.dataset.ctxDock = 'inline';
+    handle.tryVariations.el.dataset.ctxDock = 'inline';
+    handle.howDoI.el.dataset.ctxDock = 'inline';
+    mountLifecycle.add('utility contextual actions', () => handle.destroy());
+  }).catch(() => { /* progressive enhancement; direct sidebar controls remain usable */ });
 }
 
 // makeFetchFile is imported from bridge/tool-loader.ts - the one shared implementation
