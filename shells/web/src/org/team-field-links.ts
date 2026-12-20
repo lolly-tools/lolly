@@ -6,10 +6,10 @@ import { getSessionSource } from '../lib/session-source.ts';
 import { activeTeamSessionOrigin, teamSessionLive, type TeamSessionOrigin } from './team-session-origin.ts';
 
 interface FieldOption { id: string; label: string }
-interface FieldOptions { rev: number; fields: FieldOption[] }
+interface FieldOptions { guided?: number; rev: number; fields: FieldOption[] }
 
 /** The employee builds the link from the saved team master. Older instances omit this section. */
-export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, copy: (value: string) => Promise<void>, inline = false): Promise<boolean> {
+export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, copy: (value: string) => Promise<void>, inline = false, guided?: readonly string[]): Promise<boolean> {
   const path = '/api/v1/sessions/' + encodeURIComponent(sessionId);
   let options: FieldOptions;
   try {
@@ -19,6 +19,11 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
   } catch { return false; }
   if (!options.fields?.length || !Number.isInteger(options.rev) || activeTeamSessionOrigin('design')?.sessionId !== sessionId) return false;
 
+  if (guided) {
+    if (activeTeamSessionOrigin('design')?.rev !== options.rev) return false;
+    options.fields = options.fields.filter(field => guided.includes(field.id));
+    if (!guided.length || new Set(options.fields.map(f => f.id)).size !== guided.length) return false;
+  }
   const form = document.createElement('form');
   const fields = document.createElement('fieldset');
   const legend = document.createElement('legend');
@@ -31,6 +36,7 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
     toggle.name = 'field';
     toggle.value = field.id;
     toggle.checked = true;
+    toggle.disabled = !!guided;
     label.append(toggle, ' ', field.label);
     fields.append(label);
   }
@@ -59,7 +65,7 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
     event.preventDefault();
     if (make.disabled || activeTeamSessionOrigin('design')?.sessionId !== sessionId) return;
     const data = new FormData(form);
-    const ids = data.getAll('field');
+    const ids = guided ?? data.getAll('field');
     if (!ids.length) { status.textContent = tRaw('Choose at least one field.'); return; }
     if (!link.hidden && link.value) {
       try { await copy(link.value); status.textContent = tRaw('Link copied.'); }
@@ -70,7 +76,7 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
     try {
       const res = await instanceFetch(instancePath('/api/v1/links'), {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ kind: 'guest-edit', fieldRevision: options.rev, target: { toolId: 'design', sessionId, fieldRequest: { ids, mode: data.get('mode') } } }),
+        body: JSON.stringify({ kind: 'guest-edit', ...(guided ? { ttlHours: 24, ...(options.guided === 1 ? { guided: 1 } : {}) } : {}), fieldRevision: options.rev, target: { toolId: 'design', sessionId, fieldRequest: { ids, mode: guided ? 'review' : data.get('mode') } } }),
       });
       if (!res.ok) {
         status.textContent = res.status === 409 ? tRaw('The design changed. Reopen Share to use its current fields.') : tRaw('The field link could not be created.');
@@ -84,6 +90,12 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
     } catch { status.textContent = tRaw('The field link could not be created.'); }
     finally { make.disabled = false; fields.disabled = false; choice.disabled = false; }
   });
+  if (guided && options.guided !== 1) {
+    const note = document.createElement('p');
+    note.textContent = tRaw('This Work instance uses its standard field form. The live preview and revision receipt may differ.');
+    form.append(note);
+  }
+  choice.hidden = !!guided;
   form.append(fields, choice, make, link, status);
   if (inline) {
     parent.replaceChildren(form, review);
@@ -101,6 +113,7 @@ export async function addTeamFieldLinks(parent: HTMLElement, sessionId: string, 
 
 /** Offer a link for the rules the designer is looking at, including edits to an existing master. */
 export async function showAuthoringFieldLinks(opts: {
+  guided?: readonly string[];
   parent: HTMLElement; origin: TeamSessionOrigin; copy(value: string): Promise<void>;
   currentRules(): unknown; justSaved: boolean; save(button: HTMLButtonElement): Promise<void>;
   copyMaster?: () => void;
@@ -133,7 +146,7 @@ export async function showAuthoringFieldLinks(opts: {
         return;
       }
     }
-    if (current() && await addTeamFieldLinks(slot, origin.sessionId, opts.copy, true)) return;
+    if (current() && await addTeamFieldLinks(slot, origin.sessionId, opts.copy, true, opts.guided)) return;
   } catch { /* The designer can retry after a connection failure. */ }
   if (current()) slot.textContent = tRaw('The saved fields could not be loaded. Reopen Share to try again.');
 }

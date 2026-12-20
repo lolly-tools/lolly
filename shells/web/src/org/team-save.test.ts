@@ -695,3 +695,75 @@ test('a changed field on an existing master must be saved before the partner rec
   assert.equal(writes[0]?.url, '/api/v1/sessions/master');
   assert.equal(picker.querySelector<HTMLInputElement>('[name=field]')?.value, 'photo');
 });
+
+test('guided links retain only selected IDs and review mode despite altered controls', async t => {
+  reset();
+  const nativeForm = globalThis.FormData;
+  globalThis.FormData = dom.window.FormData as typeof FormData;
+  t.after(() => { globalThis.FormData = nativeForm; });
+  registerSessionSource(createInstanceSessionSource('Acme', () => ({ sharing: { fieldRequests: true } })));
+  router = url => {
+    if (url.endsWith('/api/v1/projects')) return json({ projects: [{ id: 'p1', name: 'Studio', myRole: 'editor' }] });
+    if (url.endsWith('/projects/p1/sessions')) return json({ id: 'master', rev: 1 }, 201);
+    if (url.endsWith('/master/field-options')) return json({ rev: 1, fields: ['headline', 'photo', 'secret'].map(id => ({ id, label: id })) });
+    return json({ url: 'https://instance.test/l/partner' }, 201);
+  };
+  consumeTeamSessionOrigin('design');
+  const ctx = { ...ctxFor(() => ({ inputs: { __designTool: { inputs: [] } }, label: 'Poster' })), toolId: 'design' };
+  const picker = mount(buildTeamShareSection(ctx, undefined, { ids: ['headline', 'photo'] }));
+  await settle();
+  click(picker, '[data-act="team-save-new"]');
+  await settle();
+  assert.doesNotMatch(picker.textContent!, /secret/);
+  picker.querySelector<HTMLInputElement>('input[value="live"]')!.checked = true;
+  const extra = document.createElement('input');
+  extra.name = 'field';
+  extra.value = 'secret';
+  const form = picker.querySelector('form')!;
+  form.append(extra);
+  form.dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
+  await settle();
+  assert.deepEqual(writes.at(-1)?.body, { kind: 'guest-edit', ttlHours: 24, fieldRevision: 1,
+    target: { toolId: 'design', sessionId: 'master', fieldRequest: { ids: ['headline', 'photo'], mode: 'review' } } });
+});
+
+test('designer names the two fields, tries the scoped form and reuses the private copy', async t => {
+  reset();
+  const { openGuidedSharing } = await import('../views/guided-sharing.ts');
+  const { mountDocumentScope } = await import('../lib/document-scope.ts');
+  const { designSessionFields } = await import('../../../../engine/src/design-tool/session-fields.ts');
+  const boxes = [
+    { id: 'a', kind: 'text', name: 'Headline', text: 'Summit', fontSize: 20, w: 320, h: 50 },
+    { id: 'b', kind: 'image', name: 'Photo', image: null },
+    { id: 'c', kind: 'text', name: 'Secret', text: 'Internal contact', hidden: true },
+  ] as const;
+  const view = document.querySelector<HTMLElement>('main')!;
+  t.after(mountDocumentScope({ toolId: 'design', view, document: () => ({ inputs: { boxes } }),
+    unsaved: () => false, saveOnDevice: async () => false }));
+  const runtime = { getModel: () => [{ id: 'boxes', value: boxes }] } as unknown as import('../../../../engine/src/runtime.ts').Runtime;
+  const local = new Map<string,Record<string,unknown>>();
+  const host = { state: { save: async (key: string, data: Record<string,unknown>) => local.set(key, data),
+    load: async (key: string) => local.get(key) } } as unknown as import('@lolly-tools/core/host-v1').HostV1;
+  openGuidedSharing({ surface: 'design', toolId: 'design', toolName: 'Poster', revision: 'r',
+    selection: boxes, allObjects: boxes, commands: {} }, runtime, host, view);
+  const dialog = document.querySelector<HTMLDialogElement>('.guided-author')!;
+  assert.doesNotMatch(dialog.outerHTML, /Internal contact|Secret/);
+  const name = dialog.querySelector<HTMLInputElement>('[aria-label="Guest label for Headline"]')!;
+  name.value = 'Your title';
+  name.dispatchEvent(new dom.window.Event('input'));
+  assert.match(dialog.querySelector('form')!.textContent!, /Your title/);
+  assert.equal(dialog.querySelectorAll('form input').length, 2);
+  const text = dialog.querySelector<HTMLInputElement>('form input')!;
+  text.value = 'My example';
+  text.dispatchEvent(new dom.window.Event('input'));
+  assert.match(dialog.querySelector('form')!.textContent!, /My example/);
+  const press = (name: string) => [...dialog.querySelectorAll('button')].find(b => b.textContent === name)!.click();
+  press('Save private setup');
+  await settle();
+  const saved = [...local.values()][0]!;
+  assert.deepEqual(designSessionFields(saved).map(f => [f.input.label, f.value]), [['Your title', 'Summit'], ['Photo', null]]);
+  assert.equal(writes.length, 0);
+  press('Send for edits');
+  await settle();
+  assert.match(dialog.textContent!, /Sign in to a Work project/);
+});

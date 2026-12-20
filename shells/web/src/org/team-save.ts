@@ -303,7 +303,7 @@ async function busy<T>(btn: HTMLButtonElement, label: string, work: () => Promis
  * never imports org/index.ts, which lazy-loads it, so the two stay out of a cycle.
  * Without a reader there is no invite policy and "People" is not offered.
  */
-export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () => InviteConfig | null = () => null, purpose: 'team' | 'field-request' = 'team'): HTMLElement | null {
+export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () => InviteConfig | null = () => null, purpose: 'team' | 'field-request' | { ids: readonly string[]; saved?(): void } = 'team'): HTMLElement | null {
   const writer = getSessionSource()?.write;
   const toolId = ctx.toolId;
   if (!writer || !toolId) return null;
@@ -394,9 +394,10 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
   const renderOrigin = (origin: TeamSessionOrigin, outcome?: SaveOutcome | null): void => {
     const seq = ++renderSeq;
     body.replaceChildren();
-    if (purpose === 'field-request') {
+    if (purpose !== 'team') {
+      if (typeof purpose === 'object' && outcome && !outcome.error) purpose.saved?.();
       void import('./team-field-links.ts').then(m => m.showAuthoringFieldLinks({
-        parent: body, origin, copy: ctx.copy, currentRules: () => ctx.document?.().inputs.__designTool,
+        parent: body, origin, copy: ctx.copy, guided: typeof purpose === 'object' ? purpose.ids : undefined, currentRules: () => ctx.document?.().inputs.__designTool,
         justSaved: !!outcome && !outcome.error,
         save: async (save) => {
           const line = statusLine();

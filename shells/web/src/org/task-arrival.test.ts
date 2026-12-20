@@ -305,3 +305,134 @@ test('a successful HTTP response without a receipt cannot confirm delivery', asy
   assert.match(view.textContent!, /could not confirm/);
   view._cleanup?.();
 });
+
+const { guidedDesign } = await import('../lib/guided-design.ts');
+const { recipientForm } = await import('../components/guided-recipient.ts');
+const { fieldProblem, readGuidedFields } = await import('../lib/guided-sharing.ts');
+const selection = [
+  { id: 'a', name: 'Headline', kind: 'text', text: 'Summit', w: 200, h: 32, fontSize: 20 },
+  { id: 'b', name: 'Photo', kind: 'image', image: { url: task.artwork, account: 'private' } },
+  { id: 'c', name: 'Secret', kind: 'text', text: 'private', hidden: true },
+] as const;
+const design = () => guidedDesign({ surface: 'design', toolId: 'design', toolName: 'Design', revision: '3',
+  selection, allObjects: selection, commands: {} });
+const guided = () => ({ ...task, guided: 1, requester: 'Ana', expiresAt: Date.now() + 3600000,
+  fields: [...design().fields, { id: 'locked', type: 'text' as const, label: 'Fixed', value: 'Safe', editable: false }] });
+
+test('designer preview uses just selected field data and enforces fit and photo format', () => {
+  const { fields, check, draft } = design();
+  assert.deepEqual(draft.inputs.map(f => f.targets[0]!.layerId), ['a', 'b']);
+  assert.doesNotMatch(JSON.stringify(fields), /private|Secret|account/);
+  assert.equal(check({ headline: 'New' }), '');
+  assert.ok(check({ secret: 'No' }));
+  assert.equal(fieldProblem(fields[1]!, task.artwork), '');
+  assert.ok(fieldProblem(fields[1]!, 'https://private.test/asset'));
+  assert.equal(readGuidedFields([{ ...fields[1]!, value: 'javascript:bad' }]), null);
+  const form = recipientForm(guided(), { check });
+  const text = form.querySelector('input')!;
+  text.value = 'many words '.repeat(8);
+  text.dispatchEvent(new win.Event('input'));
+  assert.match(form.textContent!, /Shorten/);
+  assert.ok(form.querySelector('button.btn--primary')!.hasAttribute('disabled'));
+  assert.equal(form.querySelectorAll('img').length, 3);
+});
+
+test('signed-out phone task reviews changed fields and resubmits only surviving edits once', async () => {
+  Object.defineProperty(win, 'innerWidth', { value: 390, configurable: true });
+  const original = guided();
+  await open(original);
+  try {
+    assert.match(view.textContent!, /Requested by Ana/);
+    assert.equal(view.querySelectorAll('input:enabled').length, 2);
+    edit('Guest');
+    const locked = view.querySelector<HTMLInputElement>('input:disabled')!;
+    locked.disabled = false;
+    locked.value = 'forged';
+    locked.dispatchEvent(new win.Event('input'));
+    const latest = structuredClone(original);
+    latest.revision++;
+    latest.fields[0]!.value = 'Changed';
+    latest.fields[2]!.editable = true;
+    latest.fields.push({ ...latest.fields[0]!, id: 'added', label: 'Unrelated' });
+    const writes: Record<string,unknown>[] = [];
+    globalThis.fetch = async (_, init) => {
+      if (init?.method !== 'POST') return json(latest);
+      const payload = JSON.parse(String(init.body));
+      writes.push(payload);
+      return json({ submissionId: payload.submissionId, responseId: 'R-32', revision: 5, nextOwner: 'Reviewer' });
+    };
+    const double = async () => {
+      const form = view.querySelector('form')!;
+      for (let i = 0; i < 2; i++) form.dispatchEvent(new win.Event('submit', { cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 20));
+    };
+    await double();
+    assert.equal(writes.length, 0);
+    assert.match(view.textContent!, /Changed/);
+    assert.doesNotMatch(view.textContent!, /forged|Unrelated/);
+    assert.equal(input().value, 'Guest');
+    await double();
+    assert.deepEqual(writes.map(w => [w.revision, w.fields]), [[4, { headline: 'Guest' }]]);
+    assert.match(view.textContent!, /revision 5.*Reviewer.*R-32/);
+  } finally { view._cleanup?.(); }
+});
+
+test('an expired guided task reveals no fields', async () => {
+  await open({ ...guided(), expiresAt: Date.now() - 1 });
+  assert.match(view.textContent!, /expired/);
+  assert.equal(view.querySelector('form'), null);
+  view._cleanup?.();
+});
+
+test('required words and multi-layer targets cannot enter the invitation', () => {
+  const ctx = { surface: 'design', toolId: 'design', toolName: 'Design', revision: '3',
+    selection, allObjects: selection, commands: {} } as const;
+  const protectedDesign = guidedDesign({ ...ctx, managedRules: [
+    { tier: 'required', objectId: 'a', id: 'legal', kind: 'words', expected: { text: 'Summit' } },
+  ] });
+  assert.deepEqual(protectedDesign.fields.map(f => f.id), ['photo']);
+  const { draft } = design();
+  draft.inputs[0]!.targets.push({ layerId: 'c', property: 'text', variantId: 'artboard' });
+  assert.deepEqual(guidedDesign(ctx, draft).fields.map(f => f.id), ['photo']);
+});
+
+test('a photo retry after a lost receipt reuses the submission ID and the stored review', async () => {
+  const request = guided();
+  await open(request);
+  const review = new Map<string,string>();
+  const attempts: string[] = [];
+  try {
+    Object.assign(globalThis, { FileReader: win.FileReader, Image: class {
+      naturalWidth = 100;
+      naturalHeight = 100;
+      async decode() {}
+    } });
+    const file = new win.File([new Uint8Array([1, 2, 3])], 'new.png', { type: 'image/png' });
+    const input = view.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(input, 'files', { value: [file] });
+    input.dispatchEvent(new win.Event('change'));
+    await new Promise(resolve => setTimeout(resolve, 25));
+    const replacement = 'data:image/png;base64,AQID';
+    assert.ok(view.querySelector('img[src="' + replacement + '"]'));
+    globalThis.fetch = async (_, init) => {
+      if (init?.method !== 'POST') return json(request);
+      const { fields, submissionId, revision } = JSON.parse(String(init.body));
+      attempts.push(submissionId);
+      if (revision !== request.revision || Object.keys(fields).some(id => !request.fields.some(f => f.editable && f.id === id))) return json({}, 403);
+      if (!review.has(submissionId)) review.set(submissionId, JSON.stringify(fields));
+      if (attempts.length === 1) return json({ submissionId: 'someone-else', revision: 5, nextOwner: 'Rae', responseId: 'wrong' });
+      return json({ submissionId, revision: 5, nextOwner: 'Rae', responseId: 'verified' });
+    };
+    const send = async () => {
+      view.querySelector<HTMLButtonElement>('button.btn--primary')!.click();
+      await new Promise(resolve => setTimeout(resolve, 20));
+    };
+    await send();
+    assert.doesNotMatch(view.textContent!, /Saved revision/);
+    await send();
+    assert.equal(attempts.length, 2);
+    assert.equal(attempts[0], attempts[1]);
+    assert.deepEqual([...review.values()].map(v => JSON.parse(v)), [{ photo: replacement }]);
+    assert.match(view.textContent!, /Saved revision 5.*verified/);
+  } finally { view._cleanup?.(); }
+});

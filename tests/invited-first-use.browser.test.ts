@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 const origin = process.env.LOLLY_ARRIVAL_TEST_URL;
 const skipReason = origin ? false : 'set LOLLY_ARRIVAL_TEST_URL to a local Vite shell';
-const artwork = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR90AAAAASUVORK5CYII=';
+const artwork = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 const arrivals = [
   ['partner', '#/task/partner', 'Submit for review'],
   ['service', '#/task/service', 'Submit'],
@@ -67,4 +67,44 @@ test('a fresh phone profile opens the requested work before any gallery', { skip
     }
     await page.close();
   }
+});
+
+test('a signed-out phone replaces the photo and submits one revision for the next reviewer', { skip: skipReason }, async t => {
+  assert.ok(origin && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname));
+  const browser = await chromium.launch({ executablePath: chromium.executablePath() });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  const task = {
+    guided: 1, kind: 'partner', subject: 'guest', workspace: 'studio', object: 'poster', action: 'review',
+    organisation: 'Summit', requester: 'Ana', recipient: 'Rae', title: 'Summit poster', purpose: 'Update the poster',
+    artwork, revision: 7, expiresAt: Date.now() + 3600000, fields: [
+      { id: 'headline', label: 'Event title', type: 'text', required: true, maxLength: 20, editable: true, value: 'Summit' },
+      { id: 'photo', label: 'Event photo', type: 'image', editable: true, value: '' },
+    ],
+  };
+  const writes: unknown[] = [];
+  await page.route('**/api/**', route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/api/auth/config') return route.fulfill({ json: { mode: 'open', provider: 'oidc', loginPath: '/api/auth/login' } });
+    if (path !== '/api/v1/tasks/poster') return route.fulfill({ status: 404, json: {} });
+    if (request.method() === 'GET') return route.fulfill({ json: task });
+    const data = request.postDataJSON();
+    writes.push(data.fields);
+    return route.fulfill({ json: { submissionId: data.submissionId, revision: 8, responseId: 'R-8', nextOwner: 'Rae' } });
+  });
+  await page.goto(origin + '/#/task/poster', { waitUntil: 'domcontentloaded' });
+  const button = page.getByRole('button', { name: 'Submit', exact: true });
+  await button.waitFor();
+  assert.equal(await page.locator('.team-link').evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  assert.equal(await page.locator('.gallery, .tool-stage').count(), 0);
+  await page.getByLabel('Event title').fill('Too long for this headline');
+  assert.equal(await button.isDisabled(), true);
+  await page.getByLabel('Event title').fill('Friday');
+  await page.getByLabel('Event photo').setInputFiles({ name: 'photo.png', mimeType: 'image/png',
+    buffer: Buffer.from(artwork.split(',')[1]!, 'base64') });
+  await page.getByRole('img', { name: 'Event photo' }).waitFor();
+  await button.tap();
+  await page.getByText(/revision 8.*Rae.*R-8/).waitFor();
+  assert.deepEqual(writes, [{ headline: 'Friday', photo: artwork }]);
 });

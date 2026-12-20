@@ -56,6 +56,7 @@ export interface DesignContextualMountOpts {
   toolId: string;
   toolName: string;
   design: DesignCanvasPorts;
+  guidedShare?(ctx: ActionContext): Promise<void>;
   canUndo(): boolean;
   canRedo(): boolean;
   undo(): void;
@@ -798,6 +799,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
   const handle = mountContextualActions({
     stageEl: opts.stageEl,
     registry: opts.registry,
+    guidedShare: opts.guidedShare,
     storage: opts.storage,
     getContext,
     getRevision,

@@ -53,6 +53,7 @@ export interface ContextualActionsOpts {
   /** Optional shared registry (defaults to a fresh canonical ActionRegistry). */
   registry?: ActionRegistry;
   /** Live read of the current surface, selection, revision, and command ports. */
+  guidedShare?(ctx: ActionContext): Promise<void>;
   getContext(): ActionContext;
   /** Live revision id used by Try variations to detect concurrent/remote updates. */
   getRevision?(): string;
@@ -396,6 +397,17 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   const unregisterWhatStays = registry.get('keep-manage')
     ? null
     : registerWhatStaysActions(registry, { storage: opts.storage });
+  const guided = opts.guidedShare;
+  const unregisterGuided = guided && !registry.get('guided-share') ? registry.register({
+    id: 'guided-share', scope: 'selection', alsoScopes: ['text', 'photo'], group: 'contextual',
+    label: t('Let someone change this'), effect: t('Choose fields for a guest to edit.'),
+    keywords: ['share', 'guest', 'headline', 'photo'], phrases: ['request edits', 'let someone change this'],
+    undoSemantics: 'non-mutating', icon: 'share',
+    availability: ctx => ctx.surface === 'design' && ctx.canEdit !== false &&
+      ctx.selection.some(item => !item.hidden && !item.locked && ['text', 'image'].includes(item.kind))
+      ? { available: true } : { available: false, reason: t('Select unlocked text or a photo in Design.') },
+    async run(ctx) { await guided(ctx); return { applied: true, mutated: false }; },
+  }) : undefined;
   const initialExpanded = readDetailsExpandedPref(opts.storage);
 
   const root = doc.createElement('section');
@@ -640,6 +652,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
       ca.destroyed = true;
       doc.removeEventListener('keydown', onDocKeyDown);
       root.removeEventListener('keydown', onRootKeyDown);
+      unregisterGuided?.();
       unregisterWhatStays?.();
       keepMenu.destroy();
       tryVariations.destroy();
