@@ -163,6 +163,23 @@
     color: var(--ui-color-text-muted);
   }
 
+  .ifid-compare-img,
+  .ifid-compare-svg {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 120px;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+  }
+
+  .ifid-compare-note {
+    margin: 0;
+    font-size: var(--ui-type-help);
+    line-height: 1.4;
+    color: var(--ui-color-text-muted);
+  }
+
   .ifid-phase-tabs {
     display: flex;
     flex-wrap: wrap;

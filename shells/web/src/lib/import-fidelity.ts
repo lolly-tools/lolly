@@ -59,6 +59,13 @@ export interface FontSubstitutionPreview {
   summary: string;
 }
 
+export interface RecordedFontSubstitution {
+  sourceFont: string;
+  replacementFont: string;
+  affectedObjectIds: string[];
+  at: string;
+}
+
 export interface FontSubstitutionState {
   initialBoxes: EditableDesignBox[];
   initialReport: ImportFidelityReport;
@@ -66,12 +73,9 @@ export interface FontSubstitutionState {
   sourceFontById: Record<string, string>;
   currentBoxes: EditableDesignBox[];
   currentReport: ImportFidelityReport;
-  appliedSubstitutions: Array<{
-    sourceFont: string;
-    replacementFont: string;
-    affectedObjectIds: string[];
-    at: string;
-  }>;
+  appliedSubstitutions: RecordedFontSubstitution[];
+  /** Retained across native undo so native redo restores resolved/undo state accurately. */
+  knownSubstitutions: RecordedFontSubstitution[];
   canUndoToInitial: boolean;
 }
 
@@ -645,17 +649,19 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
     input.boxes.forEach((box, index) => {
       if (box.flattenedArtwork !== true && box.flattenedPreview !== true) return;
       const label = box.name || box.id || `Artwork ${index + 1}`;
+      const pageIndex = typeof box.pageIndex === 'number' && box.pageIndex >= 0 ? box.pageIndex : 0;
+      const pageLabel = box.pageLabel || `Page ${pageIndex + 1}`;
       findings.push({
-        id: `finding:flattened-artwork:${slugPart(box.id || String(index))}`,
+        id: `finding:flattened-artwork:${pageIndex}:${slugPart(box.id || String(index))}`,
         phase: 'import',
         status: 'preserved',
         severity: 'warning',
         code: 'flattened-artwork',
         reason: `"${label}" was kept as preserved artwork because its vector path or paint cannot be edited directly as a native shape.`,
         locator: {
-          id: `page:0/layer:${slugPart(box.id || String(index))}`,
-          pageIndex: 0,
-          pageLabel: 'Page 1',
+          id: `page:${pageIndex}/layer:${slugPart(box.id || String(index))}`,
+          pageIndex,
+          pageLabel,
           objectId: box.id,
           objectName: label,
         },
@@ -675,6 +681,8 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
           String(box.font ?? '').toLowerCase() === family.toLowerCase()),
     );
     const first = matching[0];
+    const pageIndex = typeof first?.pageIndex === 'number' && first.pageIndex >= 0 ? first.pageIndex : 0;
+    const pageLabel = first?.pageLabel || `Page ${pageIndex + 1}`;
     findings.push({
       id: `finding:font:${slugPart(family)}`,
       phase: 'import',
@@ -684,8 +692,8 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
       reason: `Font "${family}" is not installed on this device. Choose a replacement font across all matching objects.`,
       locator: {
         id: `font:${slugPart(family)}`,
-        pageIndex: 0,
-        pageLabel: 'Page 1',
+        pageIndex,
+        pageLabel,
         ...(first?.id ? { objectId: first.id } : {}),
         objectName: first?.name || family,
       },
@@ -700,7 +708,8 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
   }
 
   (input.designFindings ?? []).forEach((item, index) => {
-    const matched = findMatchingBoxForName(input.boxes, item.object);
+    const pageScoped = input.boxes.filter((b) => b.pageIndex === undefined || b.pageIndex === item.page);
+    const matched = findMatchingBoxForName(pageScoped, item.object) ?? findMatchingBoxForName(input.boxes, item.object);
     const isFixed = item.kind === 'fixed';
     findings.push({
       id: `finding:design:${item.page}:${index}`,
@@ -854,6 +863,7 @@ export function createFontSubstitutionSession(
     currentBoxes: cloneBoxes(frozenBoxes),
     currentReport: structuredClone(frozenReport),
     appliedSubstitutions: [],
+    knownSubstitutions: [],
     canUndoToInitial: false,
   };
 }
@@ -932,19 +942,25 @@ export function applyFontSubstitution(
     findings: nextFindings,
     summary: summarizeImportFidelity(nextFindings),
   };
+  const recorded: RecordedFontSubstitution = {
+    sourceFont,
+    replacementFont,
+    affectedObjectIds: [...preview.affectedObjectIds],
+    at: now,
+  };
+  const nextKnown = [
+    ...state.knownSubstitutions.filter((s) => s.sourceFont.trim().toLowerCase() !== targetLower),
+    recorded,
+  ];
   const nextState: FontSubstitutionState = {
     ...state,
     currentBoxes: cloneBoxes(nextBoxes),
     currentReport: structuredClone(nextReport),
     appliedSubstitutions: [
-      ...state.appliedSubstitutions,
-      {
-        sourceFont,
-        replacementFont,
-        affectedObjectIds: [...preview.affectedObjectIds],
-        at: now,
-      },
+      ...state.appliedSubstitutions.filter((s) => s.sourceFont.trim().toLowerCase() !== targetLower),
+      recorded,
     ],
+    knownSubstitutions: nextKnown,
     canUndoToInitial: true,
   };
   return {
@@ -988,33 +1004,46 @@ export function undoToInitialImport(
 
 /**
  * Keeps font substitution session state aligned with live canvas boxes after
- * native canvas undo/redo (for example Cmd+Z through fc.history).
+ * native canvas undo AND redo (for example Cmd+Z then Cmd+Shift+Z through
+ * fc.history), using knownSubstitutions so redo restores resolved state.
  */
 export function reconcileFontSessionWithLiveBoxes(
   state: FontSubstitutionState,
   liveBoxes: readonly EditableDesignBox[],
 ): FontSubstitutionState {
-  if (state.appliedSubstitutions.length === 0) {
+  const candidates = state.knownSubstitutions.length > 0 ? state.knownSubstitutions : state.appliedSubstitutions;
+  if (candidates.length === 0) {
     return { ...state, currentBoxes: cloneBoxes(liveBoxes) };
   }
   const byId = new Map(liveBoxes.map((b) => [b.id, b]));
-  const stillActive = state.appliedSubstitutions.filter((sub) =>
+  const active = candidates.filter((sub) =>
     sub.affectedObjectIds.some((id) => {
       const box = byId.get(id);
       if (!box) return false;
       return String(box.font ?? '') === sub.replacementFont && String(box.font ?? '') !== String(state.initialFontById[id] ?? '');
     }),
   );
-  if (stillActive.length === state.appliedSubstitutions.length) {
-    return { ...state, currentBoxes: cloneBoxes(liveBoxes) };
-  }
-  const activeFonts = new Set(stillActive.map((s) => s.sourceFont.trim().toLowerCase()));
+  const activeByFont = new Map(active.map((s) => [s.sourceFont.trim().toLowerCase(), s]));
   const nextFindings = state.initialReport.findings.map((finding) => {
-    if (finding.code === 'missing-font' && finding.sourceFont && activeFonts.has(finding.sourceFont.trim().toLowerCase())) {
-      const latest = state.currentReport.findings.find((f) => f.id === finding.id);
-      return latest ? structuredClone(latest) : structuredClone(finding);
+    if (finding.code === 'missing-font' && finding.sourceFont) {
+      const matched = activeByFont.get(finding.sourceFont.trim().toLowerCase());
+      if (matched) {
+        const count = matched.affectedObjectIds.length;
+        return {
+          ...structuredClone(finding),
+          appliedFont: matched.replacementFont,
+          resolved: true,
+          resolution: {
+            action: 'substitute' as const,
+            detail: `Substituted "${matched.sourceFont}" with "${matched.replacementFont}" across ${count} object${count === 1 ? '' : 's'}.`,
+            at: matched.at,
+          },
+        };
+      }
+      return structuredClone(finding);
     }
-    return structuredClone(finding);
+    const existing = state.currentReport.findings.find((f) => f.id === finding.id);
+    return existing ? structuredClone(existing) : structuredClone(finding);
   });
   const nextReport: ImportFidelityReport = {
     ...state.currentReport,
@@ -1025,8 +1054,8 @@ export function reconcileFontSessionWithLiveBoxes(
     ...state,
     currentBoxes: cloneBoxes(liveBoxes),
     currentReport: nextReport,
-    appliedSubstitutions: stillActive,
-    canUndoToInitial: stillActive.length > 0,
+    appliedSubstitutions: active,
+    canUndoToInitial: active.length > 0,
   };
 }
 
@@ -1045,13 +1074,20 @@ function sanitizeLocator(locator: ImportFidelityLocator): ImportFidelityLocator 
 function sanitizeFindingForSharing(finding: ImportFidelityFinding): ImportFidelityFinding {
   return {
     ...finding,
+    id: stripPrivatePaths(finding.id),
     reason: stripPrivatePaths(finding.reason),
     locator: sanitizeLocator(finding.locator),
-    affectedCapabilities: [...finding.affectedCapabilities],
+    affectedCapabilities: finding.affectedCapabilities.map((cap) => stripPrivatePaths(cap)),
     actions: finding.actions.map((action) => ({
       ...action,
+      label: stripPrivatePaths(action.label),
       ...(action.disabledReason ? { disabledReason: stripPrivatePaths(action.disabledReason) } : {}),
+      ...(action.sourceFont ? { sourceFont: stripPrivatePaths(action.sourceFont) } : {}),
+      ...(action.externalRefId ? { externalRefId: stripPrivatePaths(action.externalRefId) } : {}),
     })),
+    ...(finding.sourceFont ? { sourceFont: stripPrivatePaths(finding.sourceFont) } : {}),
+    ...(finding.appliedFont ? { appliedFont: stripPrivatePaths(finding.appliedFont) } : {}),
+    ...(finding.externalRefId ? { externalRefId: stripPrivatePaths(finding.externalRefId) } : {}),
     ...(finding.externalRef
       ? { externalRef: /^file:/i.test(finding.externalRef) ? safeDisplayName(finding.externalRef) : stripPrivatePaths(finding.externalRef) }
       : {}),
@@ -1072,10 +1108,10 @@ export function sanitizeImportReportForSharing(
   const findings = report.findings.map(sanitizeFindingForSharing);
   return {
     schemaVersion: 1,
-    id: report.id,
+    id: stripPrivatePaths(report.id),
     createdAt: report.createdAt,
     format: report.format,
-    adapter: report.adapter,
+    adapter: stripPrivatePaths(report.adapter),
     source: {
       displayName: safeDisplayName(report.source.displayName),
       mediaType: report.source.mediaType,

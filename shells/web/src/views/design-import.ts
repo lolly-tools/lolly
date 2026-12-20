@@ -508,9 +508,11 @@ export function sanitizeSvg(svgText: string): SVGSVGElement | null {
   const svg = doc.querySelector('svg');
   if (!svg) return null;
 
-  // 1) Drop executable / escape-hatch elements entirely. <style> can pull external
-  //    resources via @import / url(...), so it goes too - we only read geometry + paint.
-  svg.querySelectorAll('script, foreignObject, style').forEach((n) => n.remove());
+  // 1) Drop executable, escape-hatch, and SVG animation elements entirely.
+  //    <style> can pull external resources via @import / url(...), and SVG
+  //    animation elements (<set>, <animate>, etc.) can mutate href/xlink:href
+  //    or styles to external URLs once mounted.
+  svg.querySelectorAll('script, foreignObject, style, animate, set, animateTransform, animateMotion, mpath').forEach((n) => n.remove());
 
   // 2) Walk every element: strip on* handlers, and any href/src that is not
   //    a data: URI or a local #fragment. This is the essential PRIVACY
@@ -535,7 +537,7 @@ export function sanitizeSvg(svgText: string): SVGSVGElement | null {
         if (!safe) el.removeAttribute(attr.name);
         continue;
       }
-      if (CSS_URL_ATTRS.has(name) && /url\s*\(/i.test(attr.value)) {
+      if (CSS_URL_ATTRS.has(name)) {
         const { cleaned, strippedUrls } = scrubExternalCssUrls(attr.value);
         if (strippedUrls.length > 0) {
           if (name === 'style') el.setAttribute(attr.name, cleaned);

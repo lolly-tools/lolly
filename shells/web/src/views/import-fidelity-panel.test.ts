@@ -375,7 +375,7 @@ test('regression #6 & #4: Preview preserves the chosen replacement font option, 
 
 test('regression #3: design-import sanitizeSvg strips external CSS url(...) in inline styles and presentation attributes before mount', async () => {
   const { sanitizeSvg } = await import('./design-import.ts');
-  const hostile = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
+  const hostile = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="300">
     <defs><linearGradient id="localGrad"><stop offset="0" stop-color="#fff"/></linearGradient></defs>
     <rect id="r1" width="100" height="100" fill="url(https://tracker.example.invalid/p.svg#g)" style="background-image: url('https://tracker.example.invalid/bg.png'); filter: url(//evil.example.invalid/f.svg#x); mask: url(#localGrad)"/>
     <rect id="r2" width="50" height="50" fill="url(#localGrad)"/>
@@ -519,4 +519,170 @@ test('regression #1, #2, #5, #8: live import-fidelity bridge preserves edits, sy
   assert.ok(scenesIdx > 0 && artboardsIdx > scenesIdx);
   assert.match(menusSrc.slice(scenesIdx, artboardsIdx), /attachImportFidelity\([\s\S]*flattenedPreviewOnly:\s*true/);
   assert.match(menusSrc.slice(artboardsIdx, artboardsIdx + 6000), /attachImportFidelity\(/);
+});
+
+test('round-2 #1: design-import sanitizeSvg strips CSS backslash-escaped url(...) and SVG animation elements before mount', async () => {
+  const { sanitizeSvg } = await import('./design-import.ts');
+  const hostile = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="300">
+    <image id="img1" href="#local">
+      <set attributeName="href" to="https://evil.example.invalid/set.png"/>
+      <animate attributeName="xlink:href" values="https://evil.example.invalid/anim.png"/>
+    </image>
+    <rect id="r1" style="background-image: \\75 rl('https://evil.example.invalid/css.png'); filter: u\\72 l(//evil.example.invalid/f.svg#x)"/>
+    <use id="u1" href="https://evil.example.invalid/ext.svg#s"/>
+    <feImage id="fe1" xlink:href="https://evil.example.invalid/fe.png"/>
+  </svg>`;
+  const svgEl = sanitizeSvg(hostile);
+  assert.ok(svgEl);
+  assert.equal(svgEl.querySelectorAll('set, animate, animateTransform, animateMotion, mpath').length, 0);
+  assert.equal(svgEl.querySelector('#u1')?.getAttribute('href'), null);
+  assert.equal(svgEl.querySelector('#fe1')?.getAttribute('xlink:href'), null);
+  const r1Style = svgEl.querySelector('#r1')?.getAttribute('style') || '';
+  assert.equal(r1Style.includes('evil.example.invalid'), false);
+});
+
+test('round-2 #3, #4, #5, #6: live bridge supports native redo, multi-page locator scoping, office failure findings, and real visual comparison', async () => {
+  const { attachImportFidelity, disposeImportFidelity } = await import('./free-canvas/import-fidelity-bridge.ts');
+
+  document.body.replaceChildren();
+  const stageEl = document.createElement('div');
+  document.body.appendChild(stageEl);
+
+  let liveBoxes: Array<Record<string, unknown>> = [
+    { id: 'frame-1', kind: 'frame', name: 'Slide 1', order: 0, x: 0, y: 0, w: 800, h: 450 },
+    { id: 's1-title', kind: 'text', frame: 'frame-1', name: 'Title', text: 'Intro', font: 'sans', sourceFont: 'SlidePro', x: 20, y: 20, w: 200, h: 40 },
+    { id: 'frame-2', kind: 'frame', name: 'Slide 2', order: 1, x: 900, y: 0, w: 800, h: 450 },
+    { id: 's2-title', kind: 'text', frame: 'frame-2', name: 'Title', text: 'Details', font: 'sans', sourceFont: 'SlidePro', x: 920, y: 20, w: 200, h: 40 },
+    { id: 's2-crest', kind: 'image', frame: 'frame-2', name: 'Crest', flattenedArtwork: true, x: 940, y: 100, w: 120, h: 120 },
+  ];
+  const undoStack: Array<{ token: object; boxes: Array<Record<string, unknown>> }> = [];
+  const redoStack: Array<{ token: object; boxes: Array<Record<string, unknown>> }> = [];
+  const runtimeSubs = new Set<() => void>();
+  const focusedArtboards: string[] = [];
+  const notify = () => {
+    for (const fn of runtimeSubs) fn();
+  };
+
+  const fc = {
+    disposed: false,
+    stageEl,
+    nameField: 'name',
+    cfg: { idField: 'id', kindField: 'kind' },
+    frameCfg: { frameField: 'frame', frameKind: 'frame', orderField: 'order' },
+    importMap: { fonts: { knownFamilies: ['sans', 'display'], defaultFamily: 'sans' }, seedColors: { boxBg: undefined, textFg: undefined, imageBg: undefined } },
+    fontOptions: [
+      { value: 'sans', label: 'Brand Sans' },
+      { value: 'display', label: 'Brand Display' },
+    ],
+    selection: new Set<string>(),
+    host: { export: { download: async () => {} } },
+    document: {
+      focusArtboard(id: string) {
+        focusedArtboards.push(id);
+      },
+    },
+    runtime: {
+      subscribe(fn: () => void) {
+        runtimeSubs.add(fn);
+        return () => runtimeSubs.delete(fn);
+      },
+    },
+    history: {
+      top() {
+        return undoStack.length ? undoStack[undoStack.length - 1]!.token : null;
+      },
+      undo() {
+        const entry = undoStack.pop();
+        if (entry) {
+          redoStack.push({ token: {}, boxes: structuredClone(liveBoxes) });
+          liveBoxes = structuredClone(entry.boxes);
+          notify();
+        }
+      },
+      redo() {
+        const entry = redoStack.pop();
+        if (entry) {
+          undoStack.push({ token: {}, boxes: structuredClone(liveBoxes) });
+          liveBoxes = structuredClone(entry.boxes);
+          notify();
+        }
+      },
+    },
+    select: {
+      idOf: (b: Record<string, unknown>, i: number) => String(b?.id ?? i),
+      getBoxes: () => liveBoxes,
+      commit(next: Array<Record<string, unknown>>) {
+        undoStack.push({ token: {}, boxes: structuredClone(liveBoxes) });
+        redoStack.length = 0;
+        liveBoxes = structuredClone(next);
+        notify();
+      },
+      notifySelection() {},
+    },
+    chromeSync: { renderChrome() {} },
+    stage: { flash() {} },
+  };
+
+  // Corrupt PPTX bytes must emit a visible analysis-incomplete finding instead of silently returning quiet [].
+  const corruptPptx = new Blob([new Uint8Array([0x00, 0x01, 0x02, 0x03])], {
+    type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  });
+  Object.defineProperty(corruptPptx, 'name', { value: 'large-deck.pptx' });
+
+  const pptxReport = await attachImportFidelity(fc as never, {
+    file: corruptPptx,
+    boxes: liveBoxes as never,
+    fontSubstitutions: ['SlidePro'],
+  });
+  assert.ok(pptxReport);
+  assert.equal(pptxReport.summary.quiet, false);
+  assert.ok(pptxReport.findings.some((f) => f.code === 'analysis-incomplete'), 'office analysis failure must be reported visibly');
+
+  // Round-2 #4: Slide 2 flattened artwork must carry Slide 2's pageIndex (1) and pageLabel ('Slide 2'), not Page 1.
+  const crestFinding = pptxReport.findings.find((f) => f.code === 'flattened-artwork' && f.locator.objectId === 's2-crest');
+  assert.ok(crestFinding);
+  assert.equal(crestFinding.locator.pageIndex, 1);
+  assert.equal(crestFinding.locator.pageLabel, 'Slide 2');
+
+  // Open drawer and click Slide 2's flattened finding -> focuses Slide 2 artboard and renders real SVG comparison with highlight!
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-open]')!.click();
+  stageEl.querySelector<HTMLButtonElement>(`[data-ifid-select-finding="${crestFinding.id}"]`)!.click();
+  assert.deepEqual(focusedArtboards, ['frame-2']);
+  assert.equal(fc.selection.has('s2-crest'), true);
+  assert.ok(stageEl.querySelector('.ifid-compare-svg'), 'live bridge must render real visual layout SVG in comparison slot');
+  assert.ok(stageEl.querySelector('[data-ifid-highlight="s2-crest"]'), 'selected finding object must be highlighted in comparison SVG');
+
+  // Round-2 #3: Apply font substitution -> native undo -> native redo restores resolved & Undo state.
+  const fontItem = stageEl.querySelector('[data-finding-id="finding:font:slidepro"]')!;
+  fontItem.querySelector<HTMLButtonElement>('[data-ifid-action="substitute"]')!.click();
+  const select = stageEl.querySelector<HTMLSelectElement>('.ifid-font-repair select')!;
+  select.value = 'display';
+  select.dispatchEvent(new Event('change'));
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-font-apply]')!.click();
+  await Promise.resolve();
+  assert.ok(stageEl.querySelector('[data-ifid-undo-initial]'));
+
+  fc.history.undo();
+  assert.equal(stageEl.querySelector('[data-ifid-undo-initial]'), null);
+
+  fc.history.redo();
+  assert.ok(stageEl.querySelector('[data-ifid-undo-initial]'), 'native redo must restore panel undo & resolved state');
+
+  disposeImportFidelity(fc as never);
+
+  // Round-2 #6: SVG source renders a real sanitized <img> preview inside the source comparison slot.
+  const svgFile = new Blob(
+    ['<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><text id="s1-title" font-family="SlidePro">Hi</text></svg>'],
+    { type: 'image/svg+xml' },
+  );
+  Object.defineProperty(svgFile, 'name', { value: 'preview.svg' });
+  await attachImportFidelity(fc as never, {
+    file: svgFile,
+    boxes: liveBoxes as never,
+    fontSubstitutions: ['SlidePro'],
+  });
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-open]')!.click();
+  const sourceImg = stageEl.querySelector<HTMLImageElement>('.ifid-compare-img');
+  assert.ok(sourceImg?.src.startsWith('data:image/svg+xml;charset=utf-8,'));
+  disposeImportFidelity(fc as never);
 });

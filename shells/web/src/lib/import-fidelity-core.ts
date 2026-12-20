@@ -237,6 +237,9 @@ export interface EditableDesignBox {
   sourceFont?: string;
   flattenedPreview?: boolean;
   flattenedArtwork?: boolean;
+  pageIndex?: number;
+  pageLabel?: string;
+  frameId?: string;
   [key: string]: unknown;
 }
 
@@ -648,32 +651,69 @@ export function createImportFidelityReport(input: {
 
 const EXTERNAL_URI_RE = /^(?:https?:|\/\/|file:|ftp:)/i;
 const CSS_URL_RE = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)/gi;
+const CSS_IMPORT_RE = /@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s;)]+))[^;]*;?/gi;
+const SVG_ANIM_PAIR_RE = /<(animate|set|animateTransform|animateMotion|mpath)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+const SVG_ANIM_SELF_RE = /<(animate|set|animateTransform|animateMotion|mpath)\b([^>]*)\/>/gi;
 
 export interface CssUrlScrubResult {
   cleaned: string;
   strippedUrls: string[];
 }
 
+/** Decode CSS Syntax Level 3 backslash escapes and strip CSS comments. */
+export function decodeCssEscapes(input: string): string {
+  if (!input) return input;
+  const noComments = input.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (!noComments.includes('\\')) return noComments;
+  return noComments
+    .replace(/\\([0-9a-fA-F]{1,6})[ \t\r\n\f]?/g, (_full, hex: string) => {
+      const code = Number.parseInt(hex, 16);
+      if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return '\uFFFD';
+      return String.fromCodePoint(code);
+    })
+    .replace(/\\([^\r\n\f])/g, '$1');
+}
+
 /**
- * Strip external CSS url(...) references while preserving local #fragment and
- * embedded data: URIs. Used by both untrusted markup inspection and the live
- * SVG sanitizer before any node is mounted into the document.
+ * Strip external CSS url(...) and @import references, including CSS backslash-
+ * escaped spellings such as `\75 rl(...)` or `u\72 l(...)`, while preserving
+ * local #fragment and embedded data: URIs. Used by both untrusted markup
+ * inspection and the live SVG sanitizer before mounting into the document.
  */
 export function scrubExternalCssUrls(value: string): CssUrlScrubResult {
   const strippedUrls: string[] = [];
-  if (!value || !/url\s*\(/i.test(value)) return { cleaned: value, strippedUrls };
-  const cleaned = value.replace(CSS_URL_RE, (full, dq?: string, sq?: string, bare?: string) => {
+  if (!value) return { cleaned: value, strippedUrls };
+  const decoded = decodeCssEscapes(value);
+  const hasUrlOrImport = /url\s*\(|@import\b|image-set\s*\(/i.test(decoded);
+  if (!hasUrlOrImport) return { cleaned: value, strippedUrls };
+
+  // Scrub on the decoded form so escaped url(...) / @import cannot evade matching.
+  let cleaned = decoded.replace(CSS_IMPORT_RE, (full, dq?: string, sq?: string, bare?: string) => {
+    const raw = (dq ?? sq ?? bare ?? '').trim();
+    if (!raw) return full;
+    strippedUrls.push(raw);
+    return '';
+  });
+  cleaned = cleaned.replace(CSS_URL_RE, (full, dq?: string, sq?: string, bare?: string) => {
     const raw = (dq ?? sq ?? bare ?? '').trim();
     if (!raw || raw.startsWith('#') || /^data:/i.test(raw)) return full;
     strippedUrls.push(raw);
     return 'none';
   });
+  // If no external URL was found, preserve the original unescaped value unless
+  // backslash escapes were present (normalize escaped safe syntax too).
+  if (strippedUrls.length === 0 && !value.includes('\\') && !value.includes('/*')) {
+    return { cleaned: value, strippedUrls };
+  }
   return { cleaned, strippedUrls };
 }
 
 export interface UntrustedSvgInspection {
   sanitizedMarkup: string;
-  strippedConstructs: Array<{ kind: 'script' | 'foreignObject' | 'event-handler' | 'javascript-uri'; detail: string }>;
+  strippedConstructs: Array<{
+    kind: 'script' | 'foreignObject' | 'event-handler' | 'javascript-uri' | 'svg-animation';
+    detail: string;
+  }>;
   externalRefs: ExternalReferenceRecord[];
 }
 
@@ -709,6 +749,26 @@ export function inspectUntrustedSvgMarkup(svgMarkup: string, pageIndex = 0): Unt
     strippedConstructs.push({ kind: 'foreignObject', detail: 'Removed <foreignObject> embedded HTML.' });
     return '';
   });
+
+  // Strip SVG animation elements that can mutate href/xlink:href/style to external URLs at runtime.
+  const inspectAnimAttrs = (tag: string, attrs: string): void => {
+    strippedConstructs.push({
+      kind: 'svg-animation',
+      detail: `Removed SVG animation element <${tag}>.`,
+    });
+    for (const urlMatch of attrs.matchAll(/(?:https?:|\/\/|file:|ftp:)[^\s"'<>);]+/gi)) {
+      pushExternalRef(urlMatch[0]!, 'image', `Animated <${tag}> reference`);
+    }
+  };
+  sanitized = sanitized.replace(SVG_ANIM_PAIR_RE, (_full, tag: string, attrs: string) => {
+    inspectAnimAttrs(tag, attrs);
+    return '';
+  });
+  sanitized = sanitized.replace(SVG_ANIM_SELF_RE, (_full, tag: string, attrs: string) => {
+    inspectAnimAttrs(tag, attrs);
+    return '';
+  });
+
   sanitized = sanitized.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, (match) => {
     const attr = match.trim().split('=')[0] || 'on*';
     strippedConstructs.push({ kind: 'event-handler', detail: `Removed inline event handler ${attr}.` });
@@ -730,16 +790,7 @@ export function inspectUntrustedSvgMarkup(svgMarkup: string, pageIndex = 0): Unt
     },
   );
 
-  // Neutralize @import inside <style> blocks.
-  sanitized = sanitized.replace(
-    /@import\s+(?:url\(\s*)?['"]?((?:https?:|\/\/|file:)[^'"\s)]+)['"]?\s*\)?[^;]*;/gi,
-    (_full, url: string) => {
-      pushExternalRef(url.trim(), 'stylesheet', 'External stylesheet');
-      return '';
-    },
-  );
-
-  // Neutralize external url(...) inside <style> blocks and inline style/presentation attributes.
+  // Neutralize @import and external url(...) (including CSS escape spellings) in <style> blocks.
   sanitized = sanitized.replace(
     /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
     (_full, openTag: string, cssBody: string, closeTag: string) => {
@@ -754,7 +805,6 @@ export function inspectUntrustedSvgMarkup(svgMarkup: string, pageIndex = 0): Unt
     /\s+(style|fill|stroke|filter|clip-path|mask|marker|marker-start|marker-mid|marker-end|cursor)\s*=\s*("([^"]*)"|'([^']*)')/gi,
     (full, attrName: string, _quoted: string, dq?: string, sq?: string) => {
       const rawValue = dq ?? sq ?? '';
-      if (!/url\s*\(/i.test(rawValue)) return full;
       const scrubbed = scrubExternalCssUrls(rawValue);
       if (scrubbed.strippedUrls.length === 0) return full;
       for (const url of scrubbed.strippedUrls) {

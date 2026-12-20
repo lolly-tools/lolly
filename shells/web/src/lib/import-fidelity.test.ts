@@ -791,3 +791,90 @@ test('regression #7: private paths containing spaces and locator.objectId path s
   assert.equal(json.includes('/Users/Alice'), false);
   assert.equal(shared.findings[0]!.locator.objectId, 'layer1.png');
 });
+
+test('round-2 #1: CSS backslash-escaped url(...) and SVG animation elements are neutralized and flagged in untrusted SVG inspection', () => {
+  const escaped = scrubExternalCssUrls(
+    'background: \\75 rl("https://evade.example.invalid/a.png"); filter: u\\72 l(//evade2.example.invalid/b.svg#f); mask: ur/*comment*/l(#local-ok);',
+  );
+  assert.equal(escaped.strippedUrls.length, 2);
+  assert.equal(escaped.cleaned.includes('evade.example.invalid'), false);
+  assert.equal(escaped.cleaned.includes('evade2.example.invalid'), false);
+  assert.equal(escaped.cleaned.includes('url(#local-ok)'), true);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">
+    <image id="pic" href="#local">
+      <set attributeName="href" to="https://beacon.example.invalid/set.png"/>
+      <animate attributeName="xlink:href" values="https://beacon.example.invalid/anim.png"/>
+    </image>
+    <rect id="box" style="background: \\75 rl(https://beacon.example.invalid/css.png)">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360"/>
+    </rect>
+    <use href="https://beacon.example.invalid/sprite.svg#icon"/>
+    <feImage xlink:href="https://beacon.example.invalid/filter.png"/>
+  </svg>`;
+  const inspected = inspectUntrustedSvgMarkup(svg);
+  assert.equal(inspected.sanitizedMarkup.includes('<set'), false);
+  assert.equal(inspected.sanitizedMarkup.includes('<animate'), false);
+  assert.equal(inspected.sanitizedMarkup.includes('<animateTransform'), false);
+  assert.equal(inspected.sanitizedMarkup.includes('beacon.example.invalid'), false);
+  assert.ok(inspected.strippedConstructs.some((c) => c.kind === 'svg-animation'));
+  assert.ok(inspected.externalRefs.length >= 5);
+  assert.ok(inspected.externalRefs.every((r) => !r.authorized && !r.fetched));
+});
+
+test('round-2 #2: shared reports strip private paths from sourceFont, appliedFont, actions[].sourceFont, and all finding strings', () => {
+  const boxes: EditableDesignBox[] = [
+    {
+      id: 'b1',
+      kind: 'text',
+      name: 'Title',
+      text: 'Hello',
+      font: 'C:\\Users\\Alice\\Private Fonts\\Fallback.otf',
+      sourceFont: '/Users/Alice/Private/Family.ttf',
+    },
+  ];
+  const report = buildDesignImportFidelityReport({
+    fileName: '/Users/Alice/Private/poster.svg',
+    localPath: '/Users/Alice/Private/poster.svg',
+    boxes,
+    fontSubstitutions: ['/Users/Alice/Private/Family.ttf'],
+  });
+  report.findings[0]!.actions[0]!.label = 'Substitute /Users/Alice/Private/Family.ttf';
+
+  const shared = sanitizeImportReportForSharing(report);
+  const serialized = JSON.stringify(shared);
+  assert.equal(shared.findings[0]!.sourceFont, 'Family.ttf');
+  assert.equal(shared.findings[0]!.appliedFont, 'Fallback.otf');
+  assert.equal(shared.findings[0]!.actions[0]!.sourceFont, 'Family.ttf');
+  assert.equal(serialized.includes('/Users/Alice'), false);
+  assert.equal(serialized.includes('C:\\\\Users\\\\Alice'), false);
+  assert.equal(serialized.includes('Private'), false);
+});
+
+test('round-2 #3: reconcileFontSessionWithLiveBoxes restores resolved state and repair undo after native undo followed by native redo', () => {
+  const initialBoxes: EditableDesignBox[] = [
+    { id: 't1', kind: 'text', name: 'Title', text: 'Hi', font: 'sans', sourceFont: 'DeckSerif' },
+  ];
+  const report = buildDesignImportFidelityReport({
+    fileName: 'deck.svg',
+    boxes: initialBoxes,
+    fontSubstitutions: ['DeckSerif'],
+  });
+  const session = createFontSubstitutionSession(initialBoxes, report);
+  const applied = applyFontSubstitution(session, 'DeckSerif', 'display', undefined, initialBoxes);
+  assert.equal(applied.state.canUndoToInitial, true);
+  assert.equal(applied.report.summary.attentionCount, 0);
+
+  // Native undo reverts font to "sans".
+  const afterUndo = reconcileFontSessionWithLiveBoxes(applied.state, initialBoxes);
+  assert.equal(afterUndo.canUndoToInitial, false);
+  assert.equal(afterUndo.currentReport.summary.attentionCount, 1);
+  assert.equal(afterUndo.currentReport.findings[0]!.resolved, undefined);
+
+  // Native redo re-applies font "display".
+  const afterRedo = reconcileFontSessionWithLiveBoxes(afterUndo, applied.boxes);
+  assert.equal(afterRedo.canUndoToInitial, true);
+  assert.equal(afterRedo.currentReport.summary.attentionCount, 0);
+  assert.equal(afterRedo.currentReport.findings[0]!.resolved, true);
+  assert.equal(afterRedo.currentReport.findings[0]!.appliedFont, 'display');
+});
