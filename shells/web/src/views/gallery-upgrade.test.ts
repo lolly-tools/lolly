@@ -160,6 +160,7 @@ test('upgradeMountedGallery patches slim tiles in place without replacing viewEl
           status: 'official',
           icon: '<svg></svg>',
           formats: ['svg'],
+          anim: '/tools/badge/card.webm',
         },
       ],
     };
@@ -179,6 +180,10 @@ test('upgradeMountedGallery patches slim tiles in place without replacing viewEl
     assert.equal(posterTileBefore.querySelector<HTMLElement>('.gtile-tpl')?.hidden, false);
     assert.ok(posterTileBefore.querySelector('.gcar'), 'placeholder visual upgraded to .gcar carousel');
     assert.equal(posterTileBefore.classList.contains('gtile--has-preview'), true);
+    const badgeSlide = badgeTileBefore.querySelector<HTMLElement>('.gcar-slide');
+    assert.equal(badgeSlide?.dataset.motion, 'video', 'slim-to-full upgrade preserves catalog video preview');
+    assert.equal(badgeSlide?.dataset.motionSrc, '/tools/badge/card.webm');
+    assert.ok(badgeSlide?.querySelector('[data-motion-play]'), 'upgraded video tile gets Play preview control');
 
     // Structural change (new tool added) must return false so boot falls back to forced re-mount.
     win.__toolIndex = {

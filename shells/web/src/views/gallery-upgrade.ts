@@ -100,7 +100,6 @@ function runGalleryUpgrade(ctx: GalleryUpgradeContext): boolean {
     .map(tool => ({
       ...tool,
       preview: undefined,
-      anim: undefined,
       examples: galleryPreviewLooks(tool),
     }));
 
@@ -114,7 +113,7 @@ function runGalleryUpgrade(ctx: GalleryUpgradeContext): boolean {
     if (prev.id !== next.id) return false;
     // A populated carousel cannot acquire another recipe under its old pixels.
     if (ctx.tileById.get(prev.id)?.querySelector('.gcar') &&
-      (prev.version !== next.version || prev.paged !== next.paged ||
+      (prev.version !== next.version || prev.paged !== next.paged || prev.anim !== next.anim ||
        JSON.stringify(prev.examples) !== JSON.stringify(next.examples))) return false;
     if ((prev.category ?? 'other') !== (next.category ?? 'other')) return false;
     const prevUnavail = ctx.unavailableIds.has(prev.id);

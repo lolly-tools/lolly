@@ -114,9 +114,10 @@ test('performance mode stops live media; pointer and touch previews require the 
   button.click();
   assert.equal(root.querySelector('video'), null);
   setFlagMirror('perf-ui', false); applyPerfUi(false);
-  assert.equal(root.firstElementChild, original, 'restores the same card, with its handlers intact');
-  assert.equal(root.querySelector('[data-motion-preview-control]'), null);
+  assert.ok(root.querySelector('[data-motion-preview-control]'), 'explicit Play remains reachable for keyboard-only desktop users while motion is enabled');
   arm.destroy();
+  assert.equal(root.firstElementChild, original, 'destroy restores the same card, with its handlers intact');
+  assert.equal(root.querySelector('[data-motion-preview-control]'), null);
 });
 
 /** One tile: a card wrapper holding exactly one preview element, which is the shape the
@@ -430,22 +431,51 @@ test('verified preview elements remain blank until approved bytes arrive and sho
   root.remove();
 });
 
-test('motion previews hold still while the WebGPU startup check runs, then a hovered fine-pointer tile plays', async () => {
+test('motion previews hold still while the WebGPU startup check runs, then only the actually hovered tile plays', async () => {
   reset();
   hoverCapable = true;
   document.documentElement.setAttribute('data-webgpu-pending', '');
   assert.equal(motionPreviewsSuppressed(), true, 'held while the check runs');
-  const near = tile(motionVideoThumb('/near.mp4', 'cat-thumb'));
-  const video = near.querySelector('video')!;
-  const origClosest = video.closest.bind(video);
-  video.closest = (sel: string) => (sel === ':hover' ? near : origClosest(sel));
+  const first = tile(motionVideoThumb('/first.mp4', 'cat-thumb'));
+  const second = tile(motionVideoThumb('/second.mp4', 'cat-thumb'));
+  // Simulate document.body matching :hover (pointer over empty space) while ONLY second is hovered.
+  const origMatches = dom.window.Element.prototype.matches;
+  const secondVideo = second.querySelector('video')!;
+  dom.window.Element.prototype.matches = function matches(this: Element, sel: string) {
+    if (sel === ':hover') return this === document.body || this === second || this === secondVideo;
+    return origMatches.call(this, sel);
+  };
+  try {
+    const arm = armMotionPreviews(document.body);
+    second.dispatchEvent(new dom.window.Event('pointerover', { bubbles: true }));
+    assert.equal(played.length, 0, 'the hovered tile waits for the check');
+    document.documentElement.removeAttribute('data-webgpu-pending');
+    await new Promise(resolve => setTimeout(resolve, 0)); // the attribute observer's delivery
+    assert.equal(motionPreviewsSuppressed(), false);
+    assert.deepEqual(played.map(v => v.getAttribute('src')), ['/second.mp4'], 'only the genuinely hovered tile plays, not the first tile via ancestor :hover');
+    assert.ok(first.isConnected);
+    arm.destroy();
+  } finally {
+    dom.window.Element.prototype.matches = origMatches;
+  }
+  reset();
+});
+
+test('desktop fine-pointer surfaces mount explicit Play controls for keyboard-only users and remove them when motion is disabled', async () => {
+  reset();
+  hoverCapable = true;
+  const { setMotionPreviewsEnabled } = await import('./motion-preview-gate.ts');
+  const card = tile(motionVideoThumb('/desk.mp4', 'cat-thumb'));
   const arm = armMotionPreviews(document.body);
-  near.dispatchEvent(new dom.window.Event('pointerover', { bubbles: true }));
-  assert.equal(played.length, 0, 'the hovered tile waits for the check');
-  document.documentElement.removeAttribute('data-webgpu-pending');
-  await new Promise(resolve => setTimeout(resolve, 0)); // the attribute observer's delivery
-  assert.equal(motionPreviewsSuppressed(), false);
-  assert.deepEqual(played.map(v => v.getAttribute('src')), ['/near.mp4'], 'and plays once the check settles');
+  const btn = document.body.querySelector<HTMLButtonElement>('[data-motion-preview-control]');
+  assert.ok(btn, 'fine-pointer desktop mounts explicit Play button for keyboard users');
+  card.dispatchEvent(new dom.window.Event('focusin', { bubbles: true }));
+  assert.equal(played.length, 0, 'focusin never autoplays');
+  btn.click();
+  assert.equal(played.length, 1, 'explicit Play button starts playback');
+  setMotionPreviewsEnabled(false);
+  assert.equal(document.body.querySelector('[data-motion-preview-control]'), null, 'disabling motion removes explicit controls');
+  setMotionPreviewsEnabled(true);
   arm.destroy();
   reset();
 });

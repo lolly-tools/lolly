@@ -372,8 +372,7 @@ export function armMotionPreviews(root: Element, { hover = true, isCurrent = () 
   // Put a real button BESIDE a clickable card, never inside another button/link.
   // Reuse the original nodes so tile handlers, decoded posters and focus survive.
   const controls = new Map<HTMLElement, { button: HTMLButtonElement; wrap: HTMLElement; target: Element }>();
-  const needsExplicitControls = (): boolean =>
-    isMotionPreviewsEnabled(doc) && (perfUiOn() || !fine || isSaveDataEnabled() || isReducedMotion(doc));
+  const needsExplicitControls = (): boolean => isMotionPreviewsEnabled(doc);
   const syncControls = (on: boolean): void => {
     if (!on) {
       for (const [el, { button, wrap, target }] of controls) {
@@ -468,7 +467,12 @@ export function armMotionPreviews(root: Element, { hover = true, isCurrent = () 
     ? onStartupMotionResume(() => {
         if (!isCurrent() || motionPreviewsSuppressed()) return;
         const hovered = motionPreviewEls(root).find(el => {
-          try { return Boolean(el.closest(':hover')); } catch { return false; }
+          try {
+            const card = motionBox(el);
+            return el.matches(':hover') || (card !== root && card.matches(':hover'));
+          } catch {
+            return false;
+          }
         });
         if (hovered) setCurrent(hovered);
       })
