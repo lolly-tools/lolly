@@ -1,13 +1,31 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
-import { readBoxConstraints, type ConstrainedObject, type ProtectionConstraintV1 } from '../../../../engine/src/what-stays.ts';
+import {
+  WHAT_STAYS_BOX_FIELD,
+  readBoxConstraints,
+  type ConstrainedObject,
+  type ProtectionConstraintV1,
+} from '../../../../engine/src/what-stays.ts';
 import { XPREFS_SLOT_PREFIX } from './batch-slots.ts';
 import { currentAccountScopeKey } from './account-scope.ts';
 
 export interface OutputShape { format: string; unit: string; dpi: number; outWidth?: number; outHeight?: number }
+export interface SanitizedRuleAuthority {
+  source: string;
+  sourceKind: string;
+  whoMayChange: string;
+  ruleId: string;
+}
+export interface SanitizedRequiredRule {
+  id: string;
+  objectId: string;
+  kind: string;
+  tier: 'required';
+  authority?: SanitizedRuleAuthority;
+}
 export interface SetupProtections {
-  requiredConstraints: ProtectionConstraintV1[];
+  requiredConstraints: SanitizedRequiredRule[];
   lockedFieldIds?: string[];
 }
 export interface Setup extends OutputShape {
@@ -20,36 +38,108 @@ export interface Setup extends OutputShape {
   protections?: SetupProtections;
 }
 
-function parseBoxesValue(raw: unknown): ConstrainedObject[] {
-  if (typeof raw === 'string') {
-    try { raw = JSON.parse(raw); } catch { return []; }
-  }
-  return Array.isArray(raw) ? raw as ConstrainedObject[] : [];
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
-/** Extract Plan 426 required protection constraints from a row's values. */
+function parseBoxesValueStrict(raw: unknown): ConstrainedObject[] {
+  if (raw === undefined || raw === null || raw === '') return [];
+  let parsed: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error('Could not verify required protections: malformed boxes payload.');
+    }
+  }
+  if (!Array.isArray(parsed)) {
+    throw new Error('Could not verify required protections: malformed boxes payload.');
+  }
+  for (const box of parsed) {
+    if (!isPlainObject(box)) {
+      throw new Error('Could not verify required protections: malformed box entry.');
+    }
+    const env = box[WHAT_STAYS_BOX_FIELD];
+    if (env !== undefined && env !== null) {
+      if (!isPlainObject(env) || !Array.isArray(env.items) || env.items.some(item => !isPlainObject(item))) {
+        throw new Error('Could not verify required protections: malformed constraint payload.');
+      }
+    }
+  }
+  return parsed as ConstrainedObject[];
+}
+
+/**
+ * Strip personal text (`expected`, `label`) and arbitrary nested metadata (`extra`,
+ * unknown authority fields) so persisted protection metadata contains only
+ * privacy-safe enforcement fields.
+ */
+export function sanitizeRequiredRule(
+  rule: ProtectionConstraintV1 | SanitizedRequiredRule,
+): SanitizedRequiredRule | null {
+  if (rule?.tier !== 'required' || typeof rule.id !== 'string' || !rule.id.trim()
+    || typeof rule.objectId !== 'string' || !rule.objectId.trim()
+    || typeof rule.kind !== 'string' || !rule.kind.trim()) {
+    return null;
+  }
+  const out: SanitizedRequiredRule = {
+    id: rule.id.trim().slice(0, 120),
+    objectId: rule.objectId.trim().slice(0, 120),
+    kind: rule.kind.trim().slice(0, 80),
+    tier: 'required',
+  };
+  const auth = rule.authority;
+  if (auth && isPlainObject(auth)
+    && typeof auth.source === 'string'
+    && typeof auth.sourceKind === 'string'
+    && typeof auth.whoMayChange === 'string'
+    && typeof auth.ruleId === 'string') {
+    out.authority = {
+      source: auth.source.trim().slice(0, 120),
+      sourceKind: auth.sourceKind.trim().slice(0, 80),
+      whoMayChange: auth.whoMayChange.trim().slice(0, 120),
+      ruleId: auth.ruleId.trim().slice(0, 120),
+    };
+  }
+  return out;
+}
+
+/**
+ * Extract privacy-safe Plan 426 required protections from a row's values.
+ * Fails closed (throws) when serialized boxes or constraint envelopes are malformed.
+ */
 export function extractRowRequiredProtections(
   values: Record<string, unknown>,
-  extra?: SetupProtections,
+  extra?: { requiredConstraints?: readonly (ProtectionConstraintV1 | SanitizedRequiredRule)[]; lockedFieldIds?: readonly string[] },
+  manifest?: ToolManifest,
 ): SetupProtections {
-  const requiredConstraints: ProtectionConstraintV1[] = [];
+  const privateFieldIds = new Set(
+    (manifest?.inputs ?? [])
+      .filter(input => Boolean(input.sharePrivacy || input.bindToProfile || input.bindToMeta))
+      .map(input => input.id),
+  );
+  const requiredConstraints: SanitizedRequiredRule[] = [];
   const seen = new Set<string>();
-  const addRule = (rule: ProtectionConstraintV1) => {
-    if (rule?.tier !== 'required' || typeof rule.objectId !== 'string' || !rule.objectId) return;
-    const key = `${rule.objectId}\0${rule.kind}\0${rule.id}`;
+  const addRule = (rule: ProtectionConstraintV1 | SanitizedRequiredRule) => {
+    const clean = sanitizeRequiredRule(rule);
+    if (!clean || privateFieldIds.has(clean.objectId)) return;
+    const key = `${clean.objectId}\0${clean.kind}\0${clean.id}`;
     if (seen.has(key)) return;
     seen.add(key);
-    requiredConstraints.push(structuredClone(rule));
+    requiredConstraints.push(clean);
   };
-  const boxes = parseBoxesValue(values.boxes);
+  const boxes = parseBoxesValueStrict(values.boxes);
   for (let i = 0; i < boxes.length; i++) {
-    const box = boxes[i];
-    if (!box || typeof box !== 'object') continue;
+    const box = boxes[i]!;
     const id = typeof box.id === 'string' && box.id ? box.id : String(i);
     for (const item of readBoxConstraints(box, id).items) addRule(item);
   }
   for (const rule of extra?.requiredConstraints ?? []) addRule(rule);
-  const lockedFieldIds = [...new Set((extra?.lockedFieldIds ?? []).filter(id => typeof id === 'string' && id.trim()))];
+  const lockedFieldIds = [...new Set(
+    (extra?.lockedFieldIds ?? [])
+      .filter(id => typeof id === 'string' && id.trim() && !privateFieldIds.has(id.trim()))
+      .map(id => id.trim()),
+  )];
   return {
     requiredConstraints,
     ...(lockedFieldIds.length ? { lockedFieldIds } : {}),
@@ -76,10 +166,11 @@ export function singleRun<A extends unknown[]>(run: (...args: A) => Promise<void
 }
 
 export function setupFor(name: string, manifest: ToolManifest, digest: string | undefined, shape: OutputShape,
-  values: Record<string, unknown>, approved: Set<string>, protections?: SetupProtections): Setup {
+  values: Record<string, unknown>, approved: Set<string>,
+  protections?: { requiredConstraints?: readonly (ProtectionConstraintV1 | SanitizedRequiredRule)[]; lockedFieldIds?: readonly string[] }): Setup {
   const settings = reusableSettings(manifest, values, approved);
   const { format, unit, dpi, outWidth, outHeight } = shape;
-  const captured = extractRowRequiredProtections(values, protections);
+  const captured = extractRowRequiredProtections(values, protections, manifest);
   const hasProtections = captured.requiredConstraints.length > 0 || (captured.lockedFieldIds?.length ?? 0) > 0;
   return { name: name.trim().slice(0, 80), toolId: manifest.id, version: manifest.version, digest, pinned: false,
     format, unit, dpi, outWidth, outHeight, settings, ...(hasProtections ? { protections: captured } : {}) };

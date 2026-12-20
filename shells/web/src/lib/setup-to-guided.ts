@@ -17,14 +17,20 @@ import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { isUnit } from '../../../../engine/src/units.ts';
 import {
   isKnownConstraintKind,
-  type ManagedRuleAuthority,
   type ProtectionConstraintV1,
 } from '../../../../engine/src/what-stays.ts';
 import { tRaw } from '../i18n.ts';
 import { currentAccountScopeKey } from './account-scope.ts';
 import { GUIDED_SETUP_SLOT_PREFIX } from './batch-slots.ts';
 import { fieldProblem, raster, type GuidedField, type GuidedRequest } from './guided-sharing.ts';
-import type { OutputShape, Setup, SetupProtections } from './repeat-production.ts';
+import {
+  sanitizeRequiredRule,
+  type OutputShape,
+  type SanitizedRequiredRule,
+  type SanitizedRuleAuthority,
+  type Setup,
+  type SetupProtections,
+} from './repeat-production.ts';
 
 const GUIDED_ID_RE = /^[a-zA-Z][\w-]{0,79}$/;
 const FORMAT_RE = /^[a-z0-9][a-z0-9.+-]{0,23}$/i;
@@ -37,7 +43,7 @@ export interface LockedGuidedField {
   id: string;
   label: string;
   reason: string;
-  authority?: ManagedRuleAuthority;
+  authority?: SanitizedRuleAuthority;
 }
 
 export interface GuidedSelectionInput {
@@ -68,7 +74,7 @@ export interface PrivateGuidedSetupRecord {
     output: OutputShape;
     fixedSettings: Record<string, string | number | boolean>;
     lockedFieldIds: string[];
-    requiredConstraints: ProtectionConstraintV1[];
+    requiredConstraints: SanitizedRequiredRule[];
     fields: PrivateGuidedSetupField[];
   };
   [key: string]: unknown;
@@ -76,7 +82,7 @@ export interface PrivateGuidedSetupRecord {
 
 export interface SetupToGuidedOptions {
   /** Plan 426 protection constraints; required rules lock matching fields. */
-  constraints?: readonly ProtectionConstraintV1[];
+  constraints?: readonly (ProtectionConstraintV1 | SanitizedRequiredRule)[];
   /** Explicit field ids that must remain fixed and cannot be made editable. */
   lockedFieldIds?: ReadonlySet<string>;
   /** Artifact digest from the loaded tool, checked against setup.digest whenever either side has one. */
@@ -172,8 +178,8 @@ function isImageCandidate(input: InputSpec): boolean {
 function lockingConstraintFor(
   input: InputSpec,
   kind: 'text' | 'image',
-  constraints: readonly ProtectionConstraintV1[],
-): ProtectionConstraintV1 | undefined {
+  constraints: readonly SanitizedRequiredRule[],
+): SanitizedRequiredRule | undefined {
   return constraints.find(c =>
     c.objectId === input.id
     && c.tier === 'required'
@@ -267,16 +273,16 @@ function validateStoredProtections(raw: unknown): SetupProtections {
   if (!Array.isArray(obj.requiredConstraints)) {
     throw new Error(tRaw('Could not verify required protections for this setup.'));
   }
-  const requiredConstraints: ProtectionConstraintV1[] = [];
+  const requiredConstraints: SanitizedRequiredRule[] = [];
   for (const item of obj.requiredConstraints) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
       throw new Error(tRaw('Could not verify required protections for this setup.'));
     }
-    const rule = item as Record<string, unknown>;
-    if (typeof rule.id !== 'string' || typeof rule.objectId !== 'string' || typeof rule.kind !== 'string' || rule.tier !== 'required') {
+    const clean = sanitizeRequiredRule(item as ProtectionConstraintV1 | SanitizedRequiredRule);
+    if (!clean) {
       throw new Error(tRaw('Could not verify required protections for this setup.'));
     }
-    requiredConstraints.push(structuredClone(item as ProtectionConstraintV1));
+    requiredConstraints.push(clean);
   }
   const lockedFieldIds: string[] = [];
   if (obj.lockedFieldIds !== undefined) {
@@ -315,10 +321,21 @@ export function setupToGuidedDraft(
 
   const canonicalOutput = validateOutputShape(setup, manifest);
   const storedProtections = validateStoredProtections(setup.protections);
-  const constraints: ProtectionConstraintV1[] = [
-    ...storedProtections.requiredConstraints,
-    ...(opts.constraints ?? []).map(c => structuredClone(c)),
-  ];
+  const privateInputIds = new Set(
+    manifest.inputs
+      .filter(input => Boolean(input.sharePrivacy || input.bindToProfile || input.bindToMeta))
+      .map(input => input.id),
+  );
+  const constraints: SanitizedRequiredRule[] = [];
+  const seenRules = new Set<string>();
+  for (const rawRule of [...storedProtections.requiredConstraints, ...(opts.constraints ?? [])]) {
+    const clean = sanitizeRequiredRule(rawRule);
+    if (!clean || privateInputIds.has(clean.objectId)) continue;
+    const key = `${clean.objectId}\0${clean.kind}\0${clean.id}`;
+    if (seenRules.has(key)) continue;
+    seenRules.add(key);
+    constraints.push(clean);
+  }
   const explicitLocked = new Set<string>([
     ...(storedProtections.lockedFieldIds ?? []),
     ...(opts.lockedFieldIds ?? []),
@@ -370,23 +387,21 @@ export function setupToGuidedDraft(
 
     const lockedRule = lockingConstraintFor(input, kind, constraints);
     if (explicitLocked.has(input.id) || lockedRule) {
-      const reason = lockedRule?.label?.trim()
-        || lockedRule?.authority?.note?.trim()
-        || (lockedRule?.authority?.source ? tRaw('Locked by {source}.', { source: lockedRule.authority.source }) : tRaw('Protected by a required rule.'));
+      const reason = lockedRule?.authority?.source
+        ? tRaw('Locked by {source}.', { source: lockedRule.authority.source })
+        : tRaw('Protected by a required rule.');
       canonicalLockedFields.push({
         id: input.id,
         label,
         reason,
-        ...(lockedRule?.authority ? { authority: structuredClone(lockedRule.authority) } : {}),
+        ...(lockedRule?.authority ? { authority: { ...lockedRule.authority } } : {}),
       });
       canonicalLockedSamples.set(input.id, Object.freeze({
         id: input.id,
         label,
         type: kind,
         editable: false,
-        value: typeof lockedRule?.expected?.text === 'string' && kind === 'text'
-          ? lockedRule.expected.text
-          : safeSampleValue(input, kind),
+        value: safeSampleValue(input, kind),
         required: input.required,
         maxLength: kind === 'text' ? input.maxLength : undefined,
         formats: kind === 'image' ? ['png', 'jpeg', 'webp'] : undefined,
@@ -414,9 +429,10 @@ export function setupToGuidedDraft(
 
   const lockedIdSet = new Set(canonicalLockedFields.map(field => field.id));
   const canonicalStrippedIds = [...strippedSet];
-  const canonicalRequiredConstraints = constraints
-    .filter(c => c.tier === 'required')
-    .map(c => structuredClone(c));
+  const canonicalRequiredConstraints = constraints.map(c => ({
+    ...c,
+    ...(c.authority ? { authority: { ...c.authority } } : {}),
+  }));
   const sourceSetupName = setup.name.trim().slice(0, 80);
   const canonicalDigest = typeof setup.digest === 'string' && setup.digest ? setup.digest : undefined;
 

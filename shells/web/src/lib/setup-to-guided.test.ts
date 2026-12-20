@@ -522,8 +522,172 @@ test('B1 & B4 integration: wireSetups enforces Plan 426 protections, fails close
   assert.equal(getDeliveries(), 0);
   assert.equal(getRenders(), 0);
 
-  reopenedDialog.close();
+  const closeReopenedBtn = [...reopenedDialog.querySelectorAll('button')].find(b => b.textContent === 'Close')!;
+  closeReopenedBtn.click();
   reopenedDialog.remove();
   root.remove();
   menu.remove();
+});
+
+test('B1 regression: wireSetups without injected resolver enforces embedded box protections and fails closed on malformed boxes', async () => {
+  const { host } = makeHost();
+  const history = setupHistory(host.state);
+  const root = document.createElement('div');
+  const menu = document.createElement('div');
+  document.body.append(root, menu);
+
+  const validBox = {
+    id: 'legalLine',
+    kind: 'text',
+    keepConstraints: {
+      version: 1,
+      items: [{
+        id: 'req-legal',
+        objectId: 'legalLine',
+        kind: 'words',
+        tier: 'required',
+        expected: { text: 'Confidential legal words' },
+      }],
+    },
+  };
+  const rows: Array<{
+    uid: string;
+    filename: string;
+    toolId: string;
+    artifactDigest: string;
+    manifest: ToolManifest;
+    values: Record<string, unknown>;
+  }> = [{
+    uid: 'r1',
+    filename: 'card-1',
+    toolId: 'summit-card',
+    artifactDigest: 'sha256:abc',
+    manifest,
+    values: { heroTitle: 'Row headline', tone: '#30ba78', boxes: [validBox] },
+  }];
+
+  await history.write([
+    setupFor('Default Wiring', manifest, 'sha256:abc', defaults, { tone: '#30ba78' }, new Set(['tone'])),
+  ]);
+
+  // No custom resolveProtections injected.
+  wireSetups(
+    root,
+    menu,
+    host,
+    defaults,
+    () => rows,
+    () => {},
+    () => {},
+    () => false,
+    async () => ({ manifest, artifactDigest: 'sha256:abc' } as LoadedTool),
+  );
+
+  // 1. Valid embedded box protection locks legalLine without any custom resolver.
+  const trigger = menu.querySelector('button')!;
+  trigger.click();
+  await tick();
+  document.querySelector<HTMLButtonElement>('[aria-label="Share Default Wiring as guided form"]')!.click();
+  await tick();
+  const guidedDialog = document.querySelector<HTMLDialogElement>('dialog.guided-author')!;
+  assert.ok(guidedDialog);
+  assert.match(guidedDialog.textContent!, /Protected fields stay fixed and cannot be made editable: Legal notice/);
+  const closeBtn = [...guidedDialog.querySelectorAll('button')].find(b => b.textContent === 'Close')!;
+  closeBtn.click();
+  guidedDialog.remove();
+
+  // 2. Malformed serialized boxes payload fails closed and keeps Saved setups modal open.
+  rows[0]!.values.boxes = '{malformed-json';
+  trigger.click();
+  await tick();
+  document.querySelector<HTMLButtonElement>('[aria-label="Share Default Wiring as guided form"]')!.click();
+  await tick();
+  const setupsModal = document.querySelector<HTMLDialogElement>('dialog.repeat-review')!;
+  assert.equal(setupsModal.open, true);
+  assert.match(setupsModal.querySelector('[role="status"]')!.textContent!, /Could not verify required protections/);
+  assert.equal(document.querySelector('dialog.guided-author'), null);
+  setupsModal.close();
+  setupsModal.remove();
+
+  // 3. Malformed keepConstraints envelope also fails closed.
+  rows[0]!.values.boxes = [{ id: 'legalLine', keepConstraints: { version: 1, items: 'not-an-array' } }];
+  trigger.click();
+  await tick();
+  document.querySelector<HTMLButtonElement>('[aria-label="Share Default Wiring as guided form"]')!.click();
+  await tick();
+  const setupsModal2 = document.querySelector<HTMLDialogElement>('dialog.repeat-review')!;
+  assert.equal(setupsModal2.open, true);
+  assert.match(setupsModal2.querySelector('[role="status"]')!.textContent!, /Could not verify required protections/);
+  assert.equal(document.querySelector('dialog.guided-author'), null);
+  setupsModal2.close();
+  setupsModal2.remove();
+
+  root.remove();
+  menu.remove();
+});
+
+test('B3 regression: persisted SetupProtections and private guided records strip secret text, personal inputs, and arbitrary nested metadata', async () => {
+  const { host } = makeHost();
+  const history = setupHistory(host.state);
+
+  const rowValues = {
+    tone: '#30ba78',
+    boxes: [
+      {
+        id: 'legalLine',
+        kind: 'text',
+        keepConstraints: {
+          version: 1,
+          items: [{
+            id: 'req-legal',
+            objectId: 'legalLine',
+            kind: 'words',
+            tier: 'required',
+            label: 'SECRET_LABEL_888',
+            expected: { text: 'SECRET_WORDS_999' },
+            extra: { nested: { secretToken: 'NESTED_LEAK_777' } },
+            authority: {
+              source: 'Legal policy',
+              sourceKind: 'brand-policy',
+              whoMayChange: 'Brand team',
+              ruleId: 'L-1',
+              note: 'SECRET_NOTE_666',
+              customBag: { batchFileId: 'NESTED_AUTH_555' },
+            },
+          }],
+        },
+      },
+      {
+        id: 'personalNote',
+        kind: 'text',
+        keepConstraints: {
+          version: 1,
+          items: [{
+            id: 'req-personal',
+            objectId: 'personalNote',
+            kind: 'words',
+            tier: 'required',
+            expected: { text: 'PERSONAL_SECRET_444' },
+            extra: { secret: 'PERSONAL_EXTRA_333' },
+          }],
+        },
+      },
+    ],
+  };
+
+  const setup = setupFor('Clean Sync', manifest, 'sha256:abc', defaults, rowValues, new Set(['tone']));
+  await history.write([setup]);
+
+  const draft = setupToGuidedDraft(setup, manifest, { expectedDigest: 'sha256:abc' });
+  assert.deepEqual(draft.lockedFields.map(f => f.id), ['legalLine']);
+  const { record } = await savePrivateGuidedSetup(host.state, draft, draft.initial);
+
+  // Check ordinary sync collection (which includes session/__xprefs__:repeat-v1:*).
+  const synced = await collectLocalRecords({ host, storage: { getItem: () => null } as unknown as Storage } as never);
+  const syncJson = JSON.stringify([...synced.values()]);
+  const guidedJson = JSON.stringify(record);
+
+  const forbidden = /SECRET_WORDS_999|SECRET_LABEL_888|NESTED_LEAK_777|SECRET_NOTE_666|NESTED_AUTH_555|PERSONAL_SECRET_444|PERSONAL_EXTRA_333/;
+  assert.doesNotMatch(syncJson, forbidden);
+  assert.doesNotMatch(guidedJson, forbidden);
 });

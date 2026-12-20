@@ -5,6 +5,7 @@ import { mountModal } from '../components/modal.ts';
 import { tRaw as t } from '../i18n.ts';
 import {
   extractRowRequiredProtections,
+  reusableSettings,
   singleRun,
   remember,
   setupFor,
@@ -84,7 +85,7 @@ export function wireSetups(
     ) => {
       const liveRows = scope()
         .filter(row => row.toolId === setup.toolId)
-        .map(row => extractRowRequiredProtections(row.values));
+        .map(row => extractRowRequiredProtections(row.values, undefined, manifest));
       let resolved: SetupProtections | undefined;
       if (resolveProtections) {
         let result: SetupProtections | null;
@@ -225,19 +226,23 @@ export function wireSetups(
       save.append(t('Save the first row’s output settings and the fields you check. Sources stay in the sheet.'), name);
       const shape = { format: first.format || defaults.format, unit: first.unit || defaults.unit, dpi: first.dpi || defaults.dpi,
         outWidth: first.outWidth, outHeight: first.outHeight };
-      const available = setupFor('', manifest, first.artifactDigest, shape, first.values, new Set(Object.keys(first.values)));
-      for (const key of Object.keys(available.settings)) {
+      const availableSettings = reusableSettings(manifest, first.values, new Set(Object.keys(first.values)));
+      for (const key of Object.keys(availableSettings)) {
         const label = document.createElement('label');
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.onchange = () => { if (box.checked) approved.add(key); else approved.delete(key); };
-        label.append(box, (manifest.inputs.find(i => i.id === key)?.label || key) + ' · ' + available.settings[key]);
+        label.append(box, (manifest.inputs.find(i => i.id === key)?.label || key) + ' · ' + availableSettings[key]);
         save.append(label);
       }
       const submit = button(t('Save setup'), () => {
-        const setup = setupFor(name.value, manifest, first.artifactDigest, shape, first.values, approved);
-        if (!setup.name || entries.some(s => s.name === setup.name)) { status.textContent = t('Choose a new name.'); name.focus(); return; }
-        void update(remember(entries, setup)).catch(report);
+        try {
+          const setup = setupFor(name.value, manifest, first.artifactDigest, shape, first.values, approved);
+          if (!setup.name || entries.some(s => s.name === setup.name)) { status.textContent = t('Choose a new name.'); name.focus(); return; }
+          void update(remember(entries, setup)).catch(report);
+        } catch (error) {
+          report(error);
+        }
       });
       submit.disabled = true;
       save.append(submit);
