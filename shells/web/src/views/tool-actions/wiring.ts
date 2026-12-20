@@ -497,6 +497,9 @@ export function wireC2pa(ta: ActionsCtx): void {
   // the document dismiss listener is dropped in mountTool's cleanup). Hover
   // reveal is pure CSS.
   wireHelpTips(el);
+  el?.querySelector('[data-readiness]')?.addEventListener('click', async () => {
+    (await import('../readiness-panel.ts')).openReadiness(ta);
+  });
   wirePreflight(el); // the "Before you export" control opens its details modal
   linkHelpDescriptions(el);
   // The rights row (plan 253). Mounted after the C2PA control exists, because the

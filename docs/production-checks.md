@@ -10,6 +10,22 @@ Write the requirements once as a small JSON file. Then check the file in any of 
 
 The checks measure the delivered bytes. They do not approve the design, confirm that a statement is true or say whether AI made the file. Ordinary exports are unchanged; only a render that asks for a production check is held to the requirements.
 
+## Review a Design layout before download
+
+Open **Production checks** in Design's export panel and choose Print, Vertical story or Document. You can also download directly. Expand the passed checks for details. **Not checked** means there was too little evidence. Advice explains a possible problem. A mandatory policy failure blocks verification, and an unknown mandatory result also prevents verification.
+
+| Destination | What the layout can show | What to review yourself |
+|---|---|---|
+| Print | Physical bleed settings, raster resolution at the placed size on a single page, font coverage and text overflow on painted layers | Background beyond trim, actual press requirements, fallback faces and cropped glyphs in the proof |
+| Vertical story | Current layer positions against guides of 15% above and below and 5% on each side, known narration and linked caption groups | Player controls, motion across frames, speech on other tracks, wording, timing, sounds and the still alternative |
+| Document | Contrast on measurable backgrounds, layer order and coverage, right-to-left titles and image descriptions | Meaningful order, mixed-direction text, decorative images, complex backgrounds and tags in the finished file |
+
+Use **Show layer** to locate an object. For a low-contrast text layer or a right-to-left title, preview the proposed colour or direction, then choose **Apply and recheck**. **Undo change** restores the previous layout. Disabling a correction in the dialog leaves the finding visible. In Batch, repeated warnings appear together. For eligible raster rows, expand the sample before setting 300 DPI across the affected rows. The grid's Undo restores the previous settings. Raising output DPI cannot add detail to a small source image.
+
+**Make accessible version** prepares a separate, static HTML reading draft with large black text on white. Check the order and complete any prompts for missing visual descriptions, spoken words and captions. Keep the original alongside the draft. The draft does not carry the artwork or editable layer rules.
+
+Choose **Record review** to add a note for this revision and destination. Choose the exported file to compare its measurable properties with the current settings. **Save evidence** before closing the dialog. The JSON keeps the layout revision, machine findings and author notes separate. A file comparison adds the digest of the selected bytes and the checks that ran. A matching size alone cannot prove that a file came from this layout. Reviewers still need the exact file, and delivery must repeat any required checks. A local note cannot grant approval or certify accessibility.
+
 <!--i:eti-pen-->
 ## Write the requirements
 

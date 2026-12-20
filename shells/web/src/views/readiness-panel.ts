@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: MPL-2.0
+/** Optional Design review. A preview owns one revision and never writes until confirmation. */
+import { layoutPreview, readiness, type Remedy, type Rendition, type Target } from '../../../../engine/src/production/readiness.ts';
+import { extractObjectText } from '../../../../engine/src/what-stays.ts';
+import { exportRequestFromJob, verifyExport } from '../../../../engine/src/preflight-output.ts';
+import { mountModal } from '../components/modal.ts';
+import { escape as escapeHtml } from '../utils.ts';
+import { t } from '../i18n.ts';
+import { EXPORT_CHECK_MAX_BYTES } from './export-check.ts';
+import { collectReadiness, layerAt, snapshot } from './readiness-facts.ts';
+import type { ActionsCtx } from './tool-actions/context.ts';
+
+export function readingCopy(input: Rendition) {
+  const seen = new Set<string>();
+  const boxes = (input.boxes ?? []).filter(b => !b.hidden);
+  const order = new Map(input.readingOrder?.map((id, index) => [id, index]));
+  const parts = boxes.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity)).map(b => {
+    if (b.kind === 'image' && b.decorative === true) return '';
+    if (b.kind === 'image') return '<p dir="auto">' + escapeHtml(b.altText || b.alt || t('[Author review needed] Describe image ') + b.id) + '</p>';
+    if (b.kind !== 'text') return '';
+    if (b.textStory && seen.has(b.textStory)) return '';
+    if (b.textStory && input.textDocument) seen.add(b.textStory);
+    const tag = ['title', 'heading'].includes(b.role ?? '') ? 'h2' : 'p';
+    return '<' + tag + ' dir="auto">' + escapeHtml(extractObjectText(b, input.textDocument)) + '</' + tag + '>';
+  });
+  if (input.target === 'story' && input.audio !== 'silent') {
+    parts.push('<h2>' + escapeHtml(t('Speech and captions')) + '</h2><p>'
+      + escapeHtml(t('[Author review needed] Write out the audio in order. Include relevant sounds.')) + '</p><p>'
+      + escapeHtml(t('[Start time] to [End time] [Speaker] [Words or sound]')) + '</p>');
+  }
+  return '<article style="background:white;color:black;font-size:1.5rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;padding:1em"><h1>'
+    + escapeHtml(t('Reading draft')) + '</h1><p>' + escapeHtml(t('Author review needed. Check layer order, missing visuals and wording against the original.'))
+    + '</p>' + parts.join('') + '</article>';
+}
+
+export function showLayer(root: HTMLElement, id: string) {
+  const layer = layerAt(root, id);
+  if (!layer) return false;
+  const outline = layer.style.outline;
+  const tab = layer.getAttribute('tabindex');
+  layer.style.outline = '3px solid Highlight';
+  layer.tabIndex = -1;
+  layer.addEventListener('blur', () => {
+    layer.style.outline = outline;
+    if (tab === null) layer.removeAttribute('tabindex');
+    else layer.setAttribute('tabindex', tab);
+  }, { once: true });
+  layer.focus({ preventScroll: true });
+  layer.scrollIntoView?.({ behavior: 'instant', block: 'center', inline: 'center' });
+  return true;
+}
+
+export function openReadiness(ta: ActionsCtx) {
+  const { job } = snapshot(ta);
+  const modal = mountModal(`<div style="padding:1rem;overflow:auto;max-height:80dvh;overflow-wrap:anywhere;min-width:0">
+    <button type="button" class="btn" data-close>${escapeHtml(t('Close'))}</button>
+    <label>${escapeHtml(t('Destination'))} <select>
+      <option value="print">${escapeHtml(t('Print'))}</option><option value="story">${escapeHtml(t('Vertical story'))}</option>
+      <option value="document">${escapeHtml(t('Document'))}</option></select></label>
+    <p role="status" tabindex="-1"></p><div data-results></div></div>`,
+    { className: 'modal', animateEntrance: false, ariaLabel: t('Production checks'), initialFocus: el => el.querySelector('select') });
+  const root = modal.el;
+  const select = root.querySelector('select')!;
+  select.value = ta.formatRules.isAnimatedFmt(job.settings.format) ? 'story' : job.settings.size.width.unit !== 'px' ? 'print' : 'document';
+  const status = root.querySelector('p')!;
+  const body = root.querySelector<HTMLElement>('[data-results]')!;
+  const disabled = new Set<Remedy>();
+  const notes = new Map<string, ReturnType<typeof readiness>['human']>();
+  const undo: { key: string; boxes: Rendition['boxes'] }[] = [];
+  const write = (boxes: Rendition['boxes']) => ta.runtime.setInput('boxes', boxes as Parameters<typeof ta.runtime.setInput>[1]);
+  const save = (data: string, filename: string, type: string) => ta.host.export.download(new Blob([data], { type }), filename);
+  root.querySelector('[data-close]')!.addEventListener('click', () => modal.close());
+  const fail = () => { status.textContent = t('Check unavailable. Reopen production checks to try again.'); select.disabled = false; };
+  function button(parent: HTMLElement, label: string, action: () => void | Promise<void>) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'btn';
+    el.textContent = label;
+    el.style.cssText = 'white-space:normal;max-width:100%;height:auto;min-height:2.5rem;margin-block:.25rem;margin-inline-end:.5rem';
+    el.onclick = async () => {
+      el.disabled = true;
+      try { await action(); } catch { fail(); }
+      finally { el.disabled = false; }
+    };
+    parent.append(el);
+    return el;
+  }
+  async function refresh() {
+    select.disabled = true;
+    body.replaceChildren();
+    status.textContent = t('Checking the current layout…');
+    const { input, key, format } = await collectReadiness(ta, select.value as Target);
+    if (!root.isConnected) return;
+    const current = () => {
+      if (snapshot(ta).key !== key) throw new Error('Revision changed');
+    };
+    current();
+    select.disabled = false;
+    input.disabled = [...disabled];
+    const report = readiness(input);
+    const identity = input.revision + input.target;
+    report.human = notes.get(identity) ?? [];
+    const categories = { 'policy-block': t('Policy block'), advice: t('Advice'), 'check-not-run': t('Not checked') };
+    const counts = Object.entries(categories).map(([key, label]) =>
+      label + ' ' + report.machine.filter(f => f.category === key).length);
+    status.textContent = [format, report.target, ...counts, t('Layout only. Review meaning and order yourself.')].join(' · ');
+    status.focus();
+    const details = document.createElement('details');
+    details.innerHTML = '<summary>' + report.passed.length + ' ' + escapeHtml(t('checks passed')) + '</summary>' + escapeHtml(report.passed.join(', '));
+    body.append(details);
+    if (report.target === 'story') {
+      const guide = document.createElement('p');
+      guide.textContent = t('Story guides reserve 15% above and below and 5% on each side. Check the full video in the player.');
+      body.append(guide);
+    }
+    const last = undo.at(-1);
+    if (last?.key === key) button(body, t('Undo change'), async () => {
+      current();
+      await write(last.boxes);
+      undo.pop();
+      await refresh();
+    });
+    const preview = document.createElement('section');
+    function reveal(html: string) {
+      preview.innerHTML = html;
+      preview.tabIndex = -1;
+      preview.focus();
+    }
+    for (const f of report.machine) {
+      const row = document.createElement('p');
+      row.dir = 'auto';
+      row.textContent = [categories[f.category], f.objectName, f.rule, f.evidence].join(' · ');
+      body.append(row);
+      if (f.objectId && ta.canvasEl && layerAt(ta.canvasEl, f.objectId)) button(row, t('Show layer') + ' ' + f.objectName, () => {
+        current();
+        modal.close(undefined, { immediate: true });
+        showLayer(ta.canvasEl!, f.objectId);
+      });
+      for (const remedy of f.remedies) {
+        button(row, t('Preview change') + ' · ' + remedy, () => {
+          current();
+          const next = layoutPreview(input, f.objectId, remedy);
+          if (!next) return;
+          const box = next.find(b => b.id === f.objectId)!;
+          const before = input.boxes!.find(b => b.id === f.objectId)!;
+          const previous = remedy === 'rtl' ? (before.textDirection || t('Default direction'))
+            : [before.fg || t('Default colour'), before.bg || t('Default background')].join(' / ');
+          reveal('<h3>' + escapeHtml(f.objectName) + '</h3><p>' + escapeHtml(previous) + ' → ' + escapeHtml(remedy === 'rtl' ? t('Set right-to-left direction') : t('Set black text on white'))
+            + '</p><p ' + (remedy === 'rtl' ? 'dir="rtl"' : 'style="color:black;background:white"') + '>'
+            + escapeHtml(extractObjectText(box, input.textDocument)) + '</p>');
+          button(preview, t('Apply and recheck'), async () => {
+            current();
+            await write(next);
+            undo.push({ key: snapshot(ta).key, boxes: input.boxes });
+            await refresh();
+          });
+        });
+        button(row, t('Disable fix') + ' · ' + remedy, async () => { disabled.add(remedy); await refresh(); });
+      }
+    }
+    for (const remedy of disabled) button(body, t('Enable fix') + ' · ' + remedy, async () => { disabled.delete(remedy); await refresh(); });
+    button(body, t('Make accessible version'), () => {
+      current();
+      const copy = readingCopy(input);
+      reveal(copy);
+      button(preview, t('Save reading draft'), async () => {
+        current();
+        await save('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reading draft</title>' + copy,
+          'reading-draft.html', 'text/html');
+      });
+    });
+    body.append(preview);
+    const records = document.createElement('ul');
+    function showReviews() {
+      records.replaceChildren(...report.human.map(f => {
+        const item = document.createElement('li');
+        item.textContent = t('Author review') + ' · ' + f.evidence;
+        return item;
+      }));
+    }
+    body.append(records);
+    showReviews();
+    const reviewLabel = document.createElement('label');
+    reviewLabel.style.display = 'block';
+    reviewLabel.textContent = t('Author review for this revision');
+    const note = document.createElement('textarea');
+    note.setAttribute('aria-label', t('Author review note'));
+    note.placeholder = t('Author review note');
+    note.style.maxWidth = '100%';
+    reviewLabel.append(note);
+    body.append(reviewLabel);
+    button(body, t('Record review'), () => {
+      current();
+      if (!note.value.trim()) { note.focus(); return; }
+      report.human.push({ revision: report.revision, target: report.target, objectId: '', objectName: 'Output',
+        source: 'human-review', category: 'advice', severity: 'info', rule: 'author', evidence: note.value, remedies: [] });
+      notes.set(identity, report.human);
+      showReviews();
+      note.value = '';
+      status.textContent = t('Review recorded for this revision. Save evidence before closing.');
+    });
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.style.maxWidth = '100%';
+    const label = document.createElement('label');
+    label.style.display = 'block';
+    label.append(t('Recheck an exported file against these settings'), file);
+    body.append(label);
+    let delivery: Awaited<ReturnType<typeof verifyExport>> | undefined;
+    const checkedAt = new Date().toISOString();
+    const evidenceButton = button(body, t('Save evidence'), saveEvidence);
+    file.onchange = async () => {
+      delivery = undefined;
+      const blob = file.files?.[0];
+      evidenceButton.disabled = Boolean(blob);
+      if (!blob) { status.textContent = t('No file selected.'); return; }
+      status.textContent = t('Checking the selected file…');
+      try {
+        current();
+        if (blob.size > EXPORT_CHECK_MAX_BYTES) throw new Error('Size limit');
+        const result = await verifyExport(exportRequestFromJob(snapshot(ta).job, { format }), new Uint8Array(await blob.arrayBuffer()));
+        current();
+        if (!file.isConnected || file.files?.[0] !== blob) return;
+        delivery = result;
+        const gaps = result.checks.filter(c => c.state === 'unchecked').map(c => c.property);
+        status.textContent = [t('File settings only. Content needs review.'), ...result.findings.map(f => f.message),
+          ...(gaps.length ? [t('Not checked') + ' · ' + gaps.join(', ')] : [])].join(' ');
+      } catch {
+        if (file.isConnected && file.files?.[0] === blob) status.textContent = t('File check did not run.');
+      } finally {
+        if (file.files?.[0] === blob) evidenceButton.disabled = false;
+      }
+    };
+    async function saveEvidence() {
+      current();
+      const deliveryFindings = delivery?.findings.map(f => ({
+        revision: delivery!.output.sha256, target: input.target, objectId: '', objectName: 'File',
+        rule: f.id, source: 'machine', evidence: f.message, severity: f.severity,
+        category: f.needs ? 'check-not-run' : 'advice', remedies: [],
+      }));
+      await save(JSON.stringify({ ...report, format, checkedAt, deliveryFindings, delivery: delivery ?? 'check-not-run' }, null, 2),
+        'readiness.json', 'application/json');
+    }
+  }
+  select.onchange = () => void refresh().catch(fail);
+  void refresh().catch(fail);
+}
