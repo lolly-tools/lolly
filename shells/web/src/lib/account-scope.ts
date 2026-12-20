@@ -20,6 +20,8 @@ export interface AccountScopeIdentity {
   subject?: string;
   /** Ephemeral guest token or id when visiting via an invitation. */
   guestId?: string;
+  /** Random stamp for this visit so saved sessions never carry invitation tokens. */
+  guestVisit?: string;
 }
 
 const LOCAL_SCOPE: AccountScopeIdentity = { kind: 'local', instance: 'local' };
@@ -76,6 +78,7 @@ export function setAccountScope(next: AccountScopeIdentity | null | undefined): 
     markAccountSignedOut();
   }
   if (sameScope(prev, normalized)) return;
+  if (normalized.kind === 'guest') normalized.guestVisit = crypto.randomUUID();
   activeScope = normalized;
   for (const fn of listeners) fn();
 }
@@ -100,7 +103,7 @@ export function accountScopeKey(scope: AccountScopeIdentity = activeScope): stri
   const inst = encodeURIComponent(scope.instance || 'same-origin');
   const org = encodeURIComponent(scope.orgId ?? '');
   if (scope.kind === 'guest') {
-    return `guest:${inst}:${org}:${encodeURIComponent(scope.guestId || 'ephemeral')}`;
+    return `guest:${inst}:${org}:${scope.guestVisit ?? 'ephemeral'}`;
   }
   return `member:${inst}:${org}:${encodeURIComponent(scope.subject || 'anonymous')}`;
 }
@@ -135,6 +138,12 @@ export function isAccountScopeAuthorised(
   if (stamped === 'local') return true;
   if (stamped === '') return !isPostSignOut();
   return false;
+}
+
+export function canAccessProjectSession(entryScope: string | null | undefined): boolean {
+  return activeScope.kind === 'guest'
+    ? entryScope === currentAccountScopeKey()
+    : isAccountScopeAuthorised(entryScope);
 }
 
 /** Filter any list of session rows to only those authorised for the active account/org scope. */

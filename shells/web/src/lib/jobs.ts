@@ -33,8 +33,7 @@
  * common case; the raw handle stays for a worker-callback driver that reports
  * from outside a single async function.
  *
- * NO PERSISTENCE across reloads in v1 - a job dies with the tab. The toast says
- * so; nothing here writes to storage.
+ * Recovery and Work publish separate snapshots without reserving local slots.
  */
 
 import type { DeliveryResult } from './delivery-result.ts';
@@ -78,8 +77,16 @@ export interface JobProgress {
   unit?: 'bytes' | 'items';
 }
 
+export type TrayCommand = 'resume' | 'remove' | 'cancel' | 'retry' | 'download' | 'revoke';
+
 /** A registry record. Read-only to subscribers; the registry owns every write. */
 export interface Job {
+  readonly external?: {
+    badge: string;
+    summary: string;
+    commands: Partial<Record<TrayCommand, () => Promise<void>>>;
+    uploading?: boolean;
+  };
   readonly id: string;
   readonly title: string;
   /** Heavy jobs share ONE serial slot; light jobs run immediately. Default heavy. */
@@ -194,6 +201,13 @@ interface JobEntry {
 }
 
 const entries: JobEntry[] = [];
+const projections = new Map<string, Job>();
+
+export function projectRender(id: string, job?: Job): void {
+  if (job) projections.set(id, Object.freeze(job));
+  else if (!projections.delete(id)) return;
+  emit();
+}
 const listeners = new Set<JobsListener>();
 let seq = 0;
 
@@ -202,7 +216,7 @@ const isTerminal = (s: JobStatus): boolean => TERMINAL.has(s);
 
 /** Emit an immutable snapshot to every subscriber. Never throws out. */
 function emit(): void {
-  const snap = Object.freeze(entries.map(snapshot));
+  const snap = Object.freeze([...entries.map(snapshot), ...projections.values()]);
   for (const l of [...listeners]) {
     try { l(snap); } catch { /* a listener must never break the registry */ }
   }
@@ -577,7 +591,7 @@ export function repeatSettings(id: string): (() => JobHandle) | undefined {
 
 /** The current jobs, newest last, as an immutable snapshot. */
 export function jobsSnapshot(): readonly Job[] {
-  return Object.freeze(entries.map(record));
+  return Object.freeze([...entries.map(record), ...projections.values()]);
 }
 
 /** Jobs still queued or running - what the toast counts as "active". */
@@ -627,6 +641,7 @@ export function __resetJobsForTest(): void {
   for (const e of entries) { e.unsubscribe?.(); if (e.pruneTimer) clearTimeout(e.pruneTimer); }
   trayActive = false;
   entries.length = 0;
+  projections.clear();
   listeners.clear();
   seq = 0;
 }

@@ -17,11 +17,16 @@ import {
   computeRelinkDiff,
   createDestinationPreset,
   detachDestination,
+  escapeHtml,
   isCalendarAdaptation,
   isPhoneStoryAdaptation,
   isPrintAdaptation,
+  isSlidesAdaptation,
   isSpokenSummaryAdaptation,
+  isStructuredDataAdaptation,
   isUnknownAdaptation,
+  isWebAdaptation,
+  listMediumReferenceSpecs,
   planSourceChange,
   relinkDestination,
   resolveOverrideConflict,
@@ -99,6 +104,9 @@ const CORE_MEDIUM_PICKER: ReadonlyArray<{ kind: MediumKind; label: string; hint:
   { kind: 'phone-story', label: 'Phone vertical story', hint: '9:16 safe areas, text reflow, pacing' },
   { kind: 'calendar', label: 'Calendar invitation', hint: 'Structured time, IANA timezone, ICS' },
   { kind: 'spoken-summary', label: 'Spoken summary', hint: 'Transcript and audio hook (Plan 430)' },
+  { kind: 'slides', label: 'Presentation slides', hint: '16:9 deck, speaker notes, document readiness' },
+  { kind: 'web', label: 'Web card & meta', hint: 'Semantic HTML card, OpenGraph and Twitter meta' },
+  { kind: 'data', label: 'Structured data', hint: 'Schema.org Event JSON-LD and JSON interchange' },
 ];
 
 function formatValuePreview(val: unknown): string {
@@ -341,6 +349,197 @@ function buildSpokenSummaryPreview(dest: AdaptedDestinationV1): HTMLElement {
     el('div', 'ma-card__meta', `Plan 430 hook · ~${out.estimatedSpeechSeconds}s spoken · ${out.language}`),
     el('p', '', out.spokenSummary || t('No spoken text yet.')),
   );
+  return wrap;
+}
+
+function buildSlidesPreview(
+  dest: AdaptedDestinationV1,
+  activeSlideIndex: number,
+  onSelectSlide: (nextIndex: number) => void,
+  onDownloadSlide: (svgText: string, filename: string) => void,
+  onSendToBatch: (dest: AdaptedDestinationV1) => void,
+): HTMLElement {
+  const wrap = el('div', 'ma-preview');
+  if (!isSlidesAdaptation(dest.adaptation)) return wrap;
+  const out = dest.adaptation;
+  wrap.setAttribute('dir', out.direction);
+
+  const slides = out.slides;
+  const idx = Math.max(0, Math.min(activeSlideIndex, Math.max(0, slides.length - 1)));
+  const slide = slides[idx] ?? slides[0];
+
+  const frame = el('div', 'ma-slide-frame');
+  frame.setAttribute('dir', out.direction);
+  frame.style.aspectRatio = out.aspectRatio === '4:3' ? '4 / 3' : '16 / 9';
+  if (slide) {
+    frame.append(
+      el('div', 'ma-card__meta', `Slide ${idx + 1}/${slides.length} · ${slide.role} · ${out.aspectRatio} (${out.width}x${out.height}px)`),
+      el('strong', '', slide.headingLines.join(' ') || t('Untitled slide')),
+    );
+    for (const line of slide.bodyLines.slice(0, 5)) {
+      frame.append(el('div', 'ma-card__meta', line));
+    }
+    if (slide.role === 'cover' && out.fields.photo) {
+      const photoDesc = out.fields.photo.alt || out.fields.photo.assetId || out.fields.photo.src || t('Cover photo');
+      frame.append(el('div', 'ma-card__meta', `${t('Photo')}: ${photoDesc}`));
+    }
+    if (slide.role === 'cta' && out.fields.url) {
+      frame.append(el('div', 'ma-mono', `${t('Link')}: ${out.fields.url}`));
+    }
+  }
+  wrap.append(frame);
+
+  if (slide?.speakerNotes) {
+    wrap.append(el('div', 'ma-card__meta', `${t('Speaker notes')}: ${slide.speakerNotes}`));
+  }
+
+  const rpt = out.readiness.readinessReport;
+  const readinessParts = [`${rpt.passedCount} passed`];
+  if (rpt.failedCount > 0) readinessParts.push(`${rpt.failedCount} failed (${rpt.failed.join(', ')})`);
+  if (rpt.notRunCount > 0) readinessParts.push(`${rpt.notRunCount} not run (${rpt.notRun.join(', ')})`);
+  wrap.append(el('div', 'ma-card__meta', `Plan 430 document checks: ${readinessParts.join(' · ')} · Static slides fallback ready`));
+
+  const controls = el('div', 'ma-mode-row');
+  if (slides.length > 1) {
+    const prevBtn = el('button', 'btn btn--ghost btn--sm', t('Previous slide'));
+    prevBtn.type = 'button';
+    prevBtn.dataset.action = 'slides-prev-slide';
+    prevBtn.dataset.dest = dest.id;
+    prevBtn.disabled = idx <= 0;
+    prevBtn.addEventListener('click', () => onSelectSlide(idx - 1));
+
+    const nextBtn = el('button', 'btn btn--ghost btn--sm', t('Next slide'));
+    nextBtn.type = 'button';
+    nextBtn.dataset.action = 'slides-next-slide';
+    nextBtn.dataset.dest = dest.id;
+    nextBtn.disabled = idx >= slides.length - 1;
+    nextBtn.addEventListener('click', () => onSelectSlide(idx + 1));
+    controls.append(prevBtn, nextBtn);
+  }
+
+  const slideSvg = buildMediumReferenceSvg(dest, idx);
+  if (slideSvg) {
+    const dlBtn = el('button', 'btn btn--ghost btn--sm', t('Download slide (.svg)'));
+    dlBtn.type = 'button';
+    dlBtn.dataset.action = 'download-slide-svg';
+    dlBtn.dataset.dest = dest.id;
+    dlBtn.addEventListener('click', () => onDownloadSlide(slideSvg, `${dest.sourceEventId}-${dest.id}-slide-${idx + 1}.svg`));
+    controls.append(dlBtn);
+  }
+
+  const batchBtn = el('button', 'btn btn--ghost btn--sm', t('Send to Batch'));
+  batchBtn.type = 'button';
+  batchBtn.dataset.action = 'send-dest-batch';
+  batchBtn.dataset.dest = dest.id;
+  batchBtn.addEventListener('click', () => onSendToBatch(dest));
+  controls.append(batchBtn);
+  wrap.append(controls);
+
+  return wrap;
+}
+
+function buildWebPreview(
+  dest: AdaptedDestinationV1,
+  onDownloadHtml: (htmlText: string, filename: string) => void,
+): HTMLElement {
+  const wrap = el('div', 'ma-preview');
+  if (!isWebAdaptation(dest.adaptation)) return wrap;
+  const out = dest.adaptation;
+  wrap.setAttribute('dir', out.direction);
+
+  // Render preview strictly via textContent (zero innerHTML with untrusted text).
+  const card = el('div', 'ma-web-card');
+  card.setAttribute('lang', out.language);
+  card.setAttribute('dir', out.direction);
+  card.append(
+    el('strong', '', out.fields.title || t('Untitled web card')),
+    ...(out.fields.subtitle ? [el('div', 'ma-card__meta', out.fields.subtitle)] : []),
+    ...(out.fields.dateSummary ? [el('div', 'ma-card__meta', `${t('When')}: ${out.fields.dateSummary}`)] : []),
+    ...(out.fields.venue ? [el('div', 'ma-card__meta', `${t('Where')}: ${out.fields.venue}`)] : []),
+    ...(out.fields.caption ? [el('p', '', out.fields.caption)] : []),
+    ...(out.canonicalUrl ? [el('div', 'ma-mono', out.canonicalUrl)] : []),
+    ...(out.fields.credit ? [el('div', 'ma-card__meta', out.fields.credit)] : []),
+  );
+  wrap.append(
+    card,
+    el('div', 'ma-card__meta',
+      `lang="${out.language}" · dir="${out.direction}" · ${out.metaTags.length} meta tags · reading order: ${out.readingOrder.join(' -> ') || 'empty'}`),
+  );
+
+  for (const w of out.warnings) {
+    wrap.append(el('div', 'ma-card__meta', w));
+  }
+
+  const snippetDetails = el('details', 'ma-details');
+  const snippetPre = el('pre', 'ma-code-block');
+  snippetPre.textContent = `${out.metaHtml}\n\n${out.cardHtml}`.trim();
+  snippetDetails.append(el('summary', '', t('Escaped HTML & meta snippet')), snippetPre);
+  wrap.append(snippetDetails);
+
+  const dlBtn = el('button', 'btn btn--ghost btn--sm', t('Download HTML (.html)'));
+  dlBtn.type = 'button';
+  dlBtn.dataset.action = 'download-web-html';
+  dlBtn.dataset.dest = dest.id;
+  const fullHtml = `<!DOCTYPE html>\n<html lang="${escapeHtml(out.language)}" dir="${out.direction}">\n<head>\n<meta charset="utf-8" />\n${out.metaHtml}\n</head>\n<body>\n${out.cardHtml}\n</body>\n</html>\n`;
+  dlBtn.addEventListener('click', () => onDownloadHtml(fullHtml, `${dest.sourceEventId}-${dest.id}.html`));
+  wrap.append(dlBtn);
+
+  return wrap;
+}
+
+function buildStructuredDataPreview(
+  dest: AdaptedDestinationV1,
+  onDownloadText: (content: string, mime: string, filename: string, msg: string) => void,
+): HTMLElement {
+  const wrap = el('div', 'ma-preview');
+  if (!isStructuredDataAdaptation(dest.adaptation)) return wrap;
+  const out = dest.adaptation;
+  wrap.setAttribute('dir', out.direction);
+
+  const dl = el('dl', 'ma-cal-grid');
+  const addRow = (term: string, val: string, mono = false): void => {
+    dl.append(el('dt', '', term));
+    dl.append(el('dd', mono ? 'ma-mono' : '', val || t('Not set')));
+  };
+  addRow(t('Schema'), 'https://schema.org/Event', true);
+  addRow(t('Status'), out.readyForJsonLd ? t('Valid Schema.org Event') : `${t('Missing required')}: ${out.missingRequiredFields.join(', ')}`);
+  if (out.jsonLd.startDate) addRow(t('startDate'), out.jsonLd.startDate, true);
+  if (out.jsonLd.endDate) addRow(t('endDate'), out.jsonLd.endDate, true);
+  if (out.jsonLd.location?.name) addRow(t('location'), out.jsonLd.location.name);
+  addRow(t('inLanguage'), out.jsonLd.inLanguage, true);
+  if (out.missingRecommendedFields.length > 0) {
+    addRow(t('Optional missing'), out.missingRecommendedFields.join(', '));
+  }
+  wrap.append(dl);
+
+  for (const w of out.warnings) {
+    wrap.append(el('div', 'ma-card__meta', w));
+  }
+
+  const jsonDetails = el('details', 'ma-details');
+  const jsonPre = el('pre', 'ma-code-block');
+  jsonPre.textContent = out.jsonLdText;
+  jsonDetails.append(el('summary', '', t('Schema.org JSON-LD')), jsonPre);
+  wrap.append(jsonDetails);
+
+  const actions = el('div', 'ma-mode-row');
+  const ldBtn = el('button', 'btn btn--ghost btn--sm', t('Download JSON-LD (.jsonld)'));
+  ldBtn.type = 'button';
+  ldBtn.dataset.action = 'download-jsonld';
+  ldBtn.dataset.dest = dest.id;
+  ldBtn.addEventListener('click', () =>
+    onDownloadText(out.jsonLdText, 'application/ld+json;charset=utf-8', `${dest.sourceEventId}-${dest.id}.jsonld`, t('Downloaded Schema.org JSON-LD.')));
+
+  const dataBtn = el('button', 'btn btn--ghost btn--sm', t('Download interchange (.json)'));
+  dataBtn.type = 'button';
+  dataBtn.dataset.action = 'download-interchange-json';
+  dataBtn.dataset.dest = dest.id;
+  dataBtn.addEventListener('click', () =>
+    onDownloadText(out.interchangeText, 'application/json;charset=utf-8', `${dest.sourceEventId}-${dest.id}-interchange.json`, t('Downloaded event interchange JSON.')));
+
+  actions.append(ldBtn, dataBtn);
+  wrap.append(actions);
+
   return wrap;
 }
 
@@ -611,7 +810,7 @@ export function mountMediumAdaptation(
       batchBtn.type = 'button';
       batchBtn.dataset.action = 'open-batch';
       batchBtn.addEventListener('click', () => {
-        const firstDesign = story.destinations.find((d) => d.medium === 'print' || d.medium === 'phone-story');
+        const firstDesign = story.destinations.find((d) => d.medium === 'print' || d.medium === 'phone-story' || d.medium === 'slides');
         if (firstDesign) sendDestinationToBatch(firstDesign);
         else opts.onOpenBatch?.();
       });
@@ -750,6 +949,28 @@ export function mountMediumAdaptation(
     }
     pickerBar.append(pickerPills);
     destCol.append(pickerBar);
+
+    const specRequired = listMediumReferenceSpecs({ supportStatus: 'spec-required' });
+    if (specRequired.length > 0) {
+      const refDetails = el('details', 'ma-details');
+      refDetails.dataset.specRequiredOutputs = '';
+      refDetails.append(
+        el('summary', '', t('Physical, spatial & assistive outputs (reference spec required)')),
+      );
+      const specList = el('ul', 'ma-impact-list');
+      for (const spec of specRequired) {
+        const li = el('li', 'ma-impact-item');
+        li.dataset.refSpecId = spec.id;
+        li.append(
+          el('strong', '', `${spec.label} · ${spec.category} (${spec.supportStatus})`),
+          el('div', 'ma-card__meta', `${t('Units')}: ${spec.units}`),
+          el('div', 'ma-card__meta', `${t('Reference proof')}: ${spec.referenceProof}`),
+        );
+        specList.append(li);
+      }
+      refDetails.append(specList);
+      destCol.append(refDetails);
+    }
 
     if (impact && impact.changedFields.length > 0) {
       const impactPanel = el('section', 'ma-impact-panel');
@@ -972,6 +1193,25 @@ export function mountMediumAdaptation(
         ));
       } else if (isSpokenSummaryAdaptation(dest.adaptation)) {
         card.append(buildSpokenSummaryPreview(dest));
+      } else if (isSlidesAdaptation(dest.adaptation)) {
+        const curSlide = storySlideIndices.get(dest.id) ?? 0;
+        card.append(buildSlidesPreview(
+          dest,
+          curSlide,
+          (nextIdx) => {
+            storySlideIndices.set(dest.id, nextIdx);
+            render();
+          },
+          (svg, name) => downloadBlobText(svg, 'image/svg+xml;charset=utf-8', name, t('Downloaded presentation slide.')),
+          sendDestinationToBatch,
+        ));
+      } else if (isWebAdaptation(dest.adaptation)) {
+        card.append(buildWebPreview(
+          dest,
+          (html, name) => downloadBlobText(html, 'text/html;charset=utf-8', name, t('Downloaded web event card.')),
+        ));
+      } else if (isStructuredDataAdaptation(dest.adaptation)) {
+        card.append(buildStructuredDataPreview(dest, downloadBlobText));
       } else if (isUnknownAdaptation(dest.adaptation)) {
         card.append(el('div', 'ma-preview', dest.adaptation.note));
       }
@@ -1049,6 +1289,10 @@ export function mountMediumAdaptation(
               mergeDraft({ zonedDates: { start: effSource.zonedDates?.start ?? '', timeZone: val } });
             } else if (prompt.field === 'photo.alt') {
               mergeDraft({ photo: { alt: val } });
+            } else if (prompt.field === 'venue') {
+              mergeDraft({ venue: val });
+            } else if (prompt.field === 'title') {
+              mergeDraft({ title: val });
             } else {
               story = setDestinationOverride(story, dest.id, prompt.field, val);
               opts.onStoryChange?.(story);

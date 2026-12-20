@@ -27,6 +27,7 @@ function phaseText(phase: JobPhase) {
 }
 
 function summary(group: TrayGroup): string {
+  if (group.roots[0]?.external) return group.roots[0].external.summary;
   if (group.expired) return t('Output expired');
   const c = group.counts;
   const job = group.roots[0]!;
@@ -238,7 +239,7 @@ function groupCard(report: Report, confirm: () => Promise<boolean>) {
     const single = group.rows.length === 1 && group.rows[0]?.job === job;
     const name = groupNames.get(job.capture!) || group.title;
     label(title, name);
-    label(owner, group.location === 'work' ? t('Lolly Work') : t('This tab · Keep this tab open until you save.'));
+    label(owner, job.external?.badge ?? (group.location === 'work' ? t('Lolly Work') : t('This tab · Keep this tab open until you save.')));
     label(count, summary(group));
     progress.hidden = !group.active;
     progress.setAttribute('aria-label', phaseText(job.phase));
@@ -252,6 +253,16 @@ function groupCard(report: Report, confirm: () => Promise<boolean>) {
         output?.state === 'requested' ? t('Download requested. If blocked, save again.') :
         output?.state === 'saved' ? t('Saved') : job.progress?.note && group.active ? job.progress.note : ''));
     const items: Action[] = [];
+    if (job.external) {
+      const commands = job.external.commands;
+      const labels = { resume: t('Resume'), remove: t('Remove'), cancel: t('Cancel'), retry: t('Retry'), download: t('Download'), revoke: t('Revoke') };
+      for (const key of Object.keys(commands) as Array<keyof typeof commands>) {
+        if (commands[key]) items.push([labels[key], commands[key]]);
+      }
+      actions(controls, items, report);
+      sheet.list.hidden = true;
+      return;
+    }
     if (job.actions.includes('save') && output) items.push([t('Save ready'), () => output.canSave ? output.save() : output.retry()]);
     if (group.retryFailed) items.push([t('Retry failed'), group.retryFailed]);
     else if (!single && !group.active && !group.expired) {
@@ -299,7 +310,7 @@ function compact(groups: TrayGroup[], queue: string[]) {
     ? t('Rendering {name}', { name: title }) : title;
   const waiting = queue.filter(id => id !== job.id).length;
   if (head.active && waiting) return t('{name} · {n} waiting', { name, n: waiting });
-  if (job.phase === 'rendering' && head.rows[0]?.job === job) return name;
+  if (!job.external && job.phase === 'rendering' && head.rows[0]?.job === job) return name;
   return [name, summary(head)].join(' · ');
 }
 

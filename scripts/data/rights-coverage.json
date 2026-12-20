@@ -509,6 +509,7 @@
         "shells/web/src/pro/social-calendar.ts",
         "shells/web/src/pro/run-overlay.ts",
         "shells/web/src/pro/folder-export.ts",
+        "shells/web/src/lib/session-render.ts",
         "shells/web/src/lib/background-delivery.ts"
       ],
       "note": "Each row renders through the runtime with the session's recorded decisions, so a stampable row carries its credential. No per-output rights receipt is shown and the ZIP holds no credits index (plan 253, section 7.3). The finished file waits in the background delivery surface until it is saved or the next run starts."
