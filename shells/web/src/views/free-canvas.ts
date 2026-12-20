@@ -2102,6 +2102,14 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
           setCanvasSize(res.width, res.height, 'px');
         reportImported(boxes.length === 1 ? t('Imported 1 object.') : t('Imported {n} objects.', { n: boxes.length }), layoutFindingsNote(res.layoutFindings));
         await showImportedFontNotice(res.fontSubstitutions, canvasEl);
+        const { attachImportFidelity } = await import('./free-canvas/import-fidelity-bridge.ts');
+        await attachImportFidelity(fc, {
+          file: pendingImport.file,
+          boxes: fc.select.getBoxes(),
+          fontSubstitutions: res.fontSubstitutions,
+          layoutFindings: res.layoutFindings,
+          flattenedPreviewOnly: res.flattenedPreviewOnly,
+        });
         if (pendingImport.rules) { await fc.rules?.rememberSource(pendingImport.file); fc.rules?.open(); }
       } catch (err) {
         if (!fc.disposed)
@@ -2531,6 +2539,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
       fc.document.closeMorePanel();
       fc.edges.closeEdgePanel();
       fc.shortcutsModal?.close();
+      void import('./free-canvas/import-fidelity-bridge.ts').then((m) => m.disposeImportFidelity(fc)).catch(() => {});
       document.body.classList.remove('fc-manipulating');
     },
     uiState() {

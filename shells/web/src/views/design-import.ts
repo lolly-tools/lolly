@@ -80,6 +80,7 @@ import { alignBoxIds, penpotComponentThumb, type DesignTemplate, type DesignTemp
 import { installGoogleFont } from '../user-fonts.ts';
 import type { UserFontsHost } from '../user-fonts.ts';
 import { bustFontRegistry } from '../bridge/font-registry.ts';
+import { scrubExternalCssUrls } from '../lib/import-fidelity-core.ts';
 
 // A 2-D affine matrix (a,b,c,d,e,f), as read from getCTM / rebuilt for flatten transforms.
 interface Matrix { a: number; b: number; c: number; d: number; e: number; f: number; }
@@ -94,6 +95,8 @@ interface DesignImportResult {
   fontSubstitutions?: string[];
   /** Layouts a Penpot SVG declared but the import kept as positioned artwork. */
   layoutFindings?: LayoutFinding[];
+  /** True when the adapter fell back to a flattened preview picture instead of editable layers. */
+  flattenedPreviewOnly?: boolean;
   /** The map the boxes were finalized with, font vocabulary and all (Penpot
    *  binfile only). Additive: a caller that wants a SECOND pass over the same
    *  file (the components-as-templates pass) hands this back so the deck's
@@ -211,7 +214,11 @@ export async function parseDesignFile(
     const res = await importAffinity(buf, file, { host: host as never, warn, map, signal });
     const first = res.frames[0]!;
     if (res.frames.length > 1) warn(`Opened the first of ${res.frames.length} artboards. Import as artboards or scenes to keep all of them.`);
-    return { boxes: first.boxes, width: first.width, height: first.height, background: first.background } as DesignImportResult;
+    const flattenedPreviewOnly = res.mode === 'preview';
+    const boxes = flattenedPreviewOnly
+      ? first.boxes.map((box) => (box && typeof box === 'object' ? { ...box, flattenedPreview: true } : box))
+      : first.boxes;
+    return { boxes, width: first.width, height: first.height, background: first.background, ...(flattenedPreviewOnly ? { flattenedPreviewOnly: true } : {}) } as DesignImportResult;
   }
 
   // AutoCAD DXF (ASCII or binary): layers become groups of native paths and text boxes, and the
@@ -278,6 +285,7 @@ export interface DesignArtboardsResult {
   /** The page ground the source paints under every frame (a deck's theme colour). */
   background: string;
   map?: DesignMapOptions;
+  flattenedPreviewOnly?: boolean;
 }
 
 /**
@@ -342,7 +350,20 @@ export async function parseDesignArtboards(
   if (isAffinity(buf, file && (file as File).name)) {
     const { importAffinity } = await import('./affinity-import.ts');
     const res = await importAffinity(buf, file, { host: host as never, warn, map, signal });
-    return { frames: res.frames.map(f => ({ name: f.name, width: f.width, height: f.height, boxes: f.boxes, background: f.background })), background: '#ffffff' };
+    const flattenedPreviewOnly = res.mode === 'preview';
+    return {
+      frames: res.frames.map(f => ({
+        name: f.name,
+        width: f.width,
+        height: f.height,
+        boxes: flattenedPreviewOnly
+          ? f.boxes.map((box) => (box && typeof box === 'object' ? { ...box, flattenedPreview: true } : box))
+          : f.boxes,
+        background: f.background,
+      })),
+      background: '#ffffff',
+      ...(flattenedPreviewOnly ? { flattenedPreviewOnly: true } : {}),
+    };
   }
 
   if (isDxf(buf, file && (file as File).name)) return one(await parseDxfAsDesign(buf, { warn, map }) as DesignImportResult, baseName((file as File).name, 'drawing'));
@@ -471,7 +492,7 @@ function isIdml(files: Record<string, Uint8Array>): boolean {
  * executable or navigable. Returns the root <svg> element (belonging to a detached
  * document) or null if the text isn't parseable SVG.
  */
-function sanitizeSvg(svgText: string): SVGSVGElement | null {
+export function sanitizeSvg(svgText: string): SVGSVGElement | null {
   let doc: Document;
   try {
     doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
@@ -487,9 +508,11 @@ function sanitizeSvg(svgText: string): SVGSVGElement | null {
   const svg = doc.querySelector('svg');
   if (!svg) return null;
 
-  // 1) Drop executable / escape-hatch elements entirely. <style> can pull external
-  //    resources via @import / url(...), so it goes too - we only read geometry + paint.
-  svg.querySelectorAll('script, foreignObject, style').forEach((n) => n.remove());
+  // 1) Drop executable, escape-hatch, and SVG animation elements entirely.
+  //    <style> can pull external resources via @import / url(...), and SVG
+  //    animation elements (<set>, <animate>, etc.) can mutate href/xlink:href
+  //    or styles to external URLs once mounted.
+  svg.querySelectorAll('script, foreignObject, style, animate, set, animateTransform, animateMotion, mpath').forEach((n) => n.remove());
 
   // 2) Walk every element: strip on* handlers, and any href/src that is not
   //    a data: URI or a local #fragment. This is the essential PRIVACY
@@ -499,6 +522,10 @@ function sanitizeSvg(svgText: string): SVGSVGElement | null {
   //    embedded (data:) and internal (#id) refs survive; external images
   //    simply don't import (matching the on-device,
   //    nothing-leaves-the-device stance).
+  const CSS_URL_ATTRS = new Set([
+    'style', 'fill', 'stroke', 'filter', 'clip-path', 'mask',
+    'marker', 'marker-start', 'marker-mid', 'marker-end', 'cursor',
+  ]);
   const all = svg.querySelectorAll('*');
   const scrub = (el: Element) => {
     for (const attr of Array.from(el.attributes)) {
@@ -508,6 +535,15 @@ function sanitizeSvg(svgText: string): SVGSVGElement | null {
         const v = String(attr.value || '').trim();
         const safe = /^data:/i.test(v) || v.startsWith('#');
         if (!safe) el.removeAttribute(attr.name);
+        continue;
+      }
+      if (CSS_URL_ATTRS.has(name)) {
+        const { cleaned, strippedUrls } = scrubExternalCssUrls(attr.value);
+        if (strippedUrls.length > 0) {
+          if (name === 'style') el.setAttribute(attr.name, cleaned);
+          else if (cleaned.trim() === 'none') el.removeAttribute(attr.name);
+          else el.setAttribute(attr.name, cleaned);
+        }
       }
     }
   };
@@ -635,9 +671,11 @@ async function elementToNode(el: Element, tag: string, ctx: ElementCtx): Promise
   const rawFill = firstDefined(styleProp(el, 'fill'), el.getAttribute('fill'), inherited.fill);
   const fillIsUrl = typeof rawFill === 'string' && /^url\(/i.test(rawFill.trim());
 
+  const layerName = (el.getAttribute('data-name') || el.getAttribute('id') || '').trim();
   const base = {
     x: geom.x, y: geom.y, w: geom.w, h: geom.h, rot: geom.rot,
     opacity,
+    ...(layerName ? { layerName } : {}),
   };
 
   // --- Penpot per-element overrides (read before we branch on kind) ---
@@ -699,7 +737,19 @@ async function elementToNode(el: Element, tag: string, ctx: ElementCtx): Promise
       // The flattened SVG already bakes in the element's transform, so the image box
       // is an axis-aligned world rect with no extra rotation.
       const wb = worldBBox(bbox, m);
-      return { kind: 'image', x: wb.x, y: wb.y, w: wb.w, h: wb.h, rot: 0, opacity: base.opacity, image: ref, fit: 'fill' };
+      return {
+        kind: 'image',
+        x: wb.x,
+        y: wb.y,
+        w: wb.w,
+        h: wb.h,
+        rot: 0,
+        opacity: base.opacity,
+        image: ref,
+        fit: 'fill',
+        flattenedArtwork: true,
+        ...(layerName ? { layerName } : {}),
+      };
     }
     // Flatten failed → approximate as a solid box using the element's fill.
     return { kind: 'box', ...base, fill: colorOrEmpty(rawFill) };

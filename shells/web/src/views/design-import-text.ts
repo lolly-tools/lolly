@@ -19,7 +19,10 @@ export async function prepareSvgText(nodes: ImportedNode[], map?: DesignMapOptio
       node.pad = 0;
       const box = nodeToBox(node, map);
       const family = String(node.fontFamily ?? '').trim();
-      if (family && family.toLowerCase() !== box.font.toLowerCase()) remapped.add(family);
+      if (family && family.toLowerCase() !== box.font.toLowerCase()) {
+        remapped.add(family);
+        node.sourceFont = family;
+      }
       const roles: Record<string, string> = {
         sans: 'var(--font-brand, sans-serif)',
         mono: 'var(--font-mono, monospace)',

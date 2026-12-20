@@ -120,6 +120,8 @@ export interface DesignNode {
   fill?: unknown;
   grad?: unknown;
   fontFamily?: unknown;
+  sourceFont?: string;
+  flattenedArtwork?: boolean;
   fontWeight?: unknown;
   textAlign?: unknown;
   fontSize?: unknown;
@@ -481,6 +483,8 @@ export function nodeToBox(
     valign: kind === 'text' ? (seed.valign || 'top') : 'middle',
     weight,
     font,
+    ...(n.sourceFont ? { sourceFont: String(n.sourceFont) } : {}),
+    ...(n.flattenedArtwork ? { flattenedArtwork: true } : {}),
     lineHeight,
     ...(n.tracking != null ? { tracking: round2(num(n.tracking, 0)) } : {}),
     group: n.group != null && n.group !== '' ? String(n.group) : '',

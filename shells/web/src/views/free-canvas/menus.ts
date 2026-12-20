@@ -12,6 +12,7 @@ import type { Box } from '../free-canvas-math.ts';
 import { booleanBoxes, boxOutlineKind, simplifyBoxes } from '../vector-ops.ts';
 import type { BooleanOpName } from '../vector-ops.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import type { LayoutFinding } from '@lolly/engine';
 import type { InputValue } from '../../../../../engine/src/inputs.ts';
 import { mountEditorPanel, placeAtPoint, placeEditorPanel, placePanelBeside, positionEditorPopover, stageFoot } from '../free-canvas-popover.ts';
 import { escape as escapeText } from '../../utils.ts';
@@ -390,6 +391,13 @@ export async function importAsScenes(fc: FcCtx, f: File | Blob, setStatus: (m: s
   fc.selection = new Set<string>();
   fc.select.commit(all);
   fc.timeline.openTimeline();
+  const { attachImportFidelity } = await import('./import-fidelity-bridge.ts');
+  await attachImportFidelity(fc, {
+    file: f,
+    boxes: fc.select.getBoxes(),
+    flattenedPreviewOnly: true,
+    flattenedReason: t('Timed scenes were baked as still frames for timeline playback rather than editable layers.'),
+  });
   return scenes.length;
 }
 /**
@@ -412,6 +420,8 @@ export async function importAsArtboards(fc: FcCtx,
   let frames: ArtboardFrameInput[];
   let background: string | undefined;
   let layoutNote = '';
+  let layoutFindings: LayoutFinding[] = [];
+  let flattenedPreviewOnly = false;
   if (opts.frames) {
     // Pages a caller already holds as authored rows (the renovation handoff). No file
     // is read and no picker opens: everything below is the same layout the file path runs.
@@ -430,7 +440,9 @@ export async function importAsArtboards(fc: FcCtx,
     });
     frames = res.frames;
     background = res.background;
-    layoutNote = layoutFindingsNote(res.frames.flatMap((frame) => frame.layoutFindings ?? []));
+    layoutFindings = res.frames.flatMap((frame) => frame.layoutFindings ?? []);
+    layoutNote = layoutFindingsNote(layoutFindings);
+    flattenedPreviewOnly = res.flattenedPreviewOnly === true;
   }
   // A caller that handed over its own pages did not choose a file, so it is not told
   // about one.
@@ -517,6 +529,15 @@ export async function importAsArtboards(fc: FcCtx,
         : t('{n} pages had no size, so they were left out.', { n: missing })
     );
   if (layoutNote) opts.onLayoutNote?.(layoutNote);
+  if (f && !fc.disposed) {
+    const { attachImportFidelity } = await import('./import-fidelity-bridge.ts');
+    await attachImportFidelity(fc, {
+      file: f,
+      boxes: typeof fc.select?.getBoxes === 'function' ? fc.select.getBoxes() : rows,
+      layoutFindings,
+      flattenedPreviewOnly,
+    });
+  }
   return laid.length;
 }
 /**
@@ -876,6 +897,14 @@ export function openImportPanel(fc: FcCtx, anchor: HTMLElement): void {
         status.textContent = imported;
         const { showImportedFontNotice } = await import('../design-import-text.ts');
         await showImportedFontNotice(res.fontSubstitutions, fc.canvasEl);
+        const { attachImportFidelity } = await import('./import-fidelity-bridge.ts');
+        await attachImportFidelity(fc, {
+          file: f,
+          boxes: fc.select.getBoxes(),
+          fontSubstitutions: res.fontSubstitutions,
+          layoutFindings: res.layoutFindings,
+          flattenedPreviewOnly: res.flattenedPreviewOnly,
+        });
         if (componentCount > 0 && tplBox.checked) {
           // Never let the extra pass fail an import that already succeeded.
           try {
