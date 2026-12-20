@@ -24,6 +24,9 @@ export interface BatchSeedPayloadV1 {
   height?: number;
   unit?: string;
   dpi?: number;
+  bleed?: string;
+  marks?: string;
+  profile?: string;
   createdAt: number;
 }
 
@@ -37,6 +40,15 @@ export interface SeedTargetRow {
   outHeight?: number;
   unit?: string;
   dpi?: number;
+  bleed?: string;
+  marks?: string;
+  profile?: string;
+}
+
+export interface SeedRunPrintSettings {
+  bleed?: string;
+  marks?: string;
+  profile?: string;
 }
 
 function defaultSessionStorage(): Pick<Storage, 'getItem' | 'removeItem'> | null {
@@ -105,6 +117,9 @@ export function consumeBatchSeed(
     ...(typeof rec.height === 'number' && Number.isFinite(rec.height) && rec.height > 0 ? { height: rec.height } : {}),
     ...(typeof rec.unit === 'string' && ALLOWED_UNITS.has(rec.unit) ? { unit: rec.unit } : {}),
     ...(typeof rec.dpi === 'number' && Number.isFinite(rec.dpi) && rec.dpi > 0 ? { dpi: rec.dpi } : {}),
+    ...(typeof rec.bleed === 'string' && rec.bleed.trim() ? { bleed: rec.bleed.trim() } : {}),
+    ...(typeof rec.marks === 'string' && rec.marks.trim() ? { marks: rec.marks.trim() } : {}),
+    ...(typeof rec.profile === 'string' && rec.profile.trim() ? { profile: rec.profile.trim() } : {}),
     createdAt: typeof rec.createdAt === 'number' && Number.isFinite(rec.createdAt) ? rec.createdAt : 0,
   };
 }
@@ -117,6 +132,7 @@ export function applyBatchSeedToRow(
   row: SeedTargetRow,
   seed: BatchSeedPayloadV1,
   collapsed?: Set<string>,
+  runSettings?: SeedRunPrintSettings,
 ): boolean {
   if (!row.toolId || row.toolId !== seed.toolId) return false;
   const declaredIds = row.manifest
@@ -143,6 +159,18 @@ export function applyBatchSeedToRow(
   if (seed.height !== undefined) row.outHeight = seed.height;
   if (seed.unit && ALLOWED_UNITS.has(seed.unit)) row.unit = seed.unit;
   if (seed.dpi !== undefined) row.dpi = seed.dpi;
+  if (seed.bleed) {
+    row.bleed = seed.bleed;
+    if (runSettings) runSettings.bleed = seed.bleed;
+  }
+  if (seed.marks) {
+    row.marks = seed.marks;
+    if (runSettings) runSettings.marks = seed.marks;
+  }
+  if (seed.profile) {
+    row.profile = seed.profile;
+    if (runSettings) runSettings.profile = seed.profile;
+  }
 
   return true;
 }

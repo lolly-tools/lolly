@@ -1752,7 +1752,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     if (!row) { row = newRow(); state.rows.push(row); columns = renderGrid(); }
     await selectTemplate(row.uid, tool.name);
     const pendingSeed = row.toolId ? consumeBatchSeed(id, { hash: location.hash }) : null;
-    if (pendingSeed && applyBatchSeedToRow(row, pendingSeed, state.collapsed)) columns = renderGrid();
+    if (pendingSeed && applyBatchSeedToRow(row, pendingSeed, state.collapsed, state)) columns = renderGrid();
     return !!row.toolId;
   }
 

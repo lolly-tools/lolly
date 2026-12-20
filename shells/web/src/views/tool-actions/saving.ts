@@ -170,6 +170,14 @@ export async function performSave(ta: ActionsCtx,
     // duplicate (see activeSlot above). Set before filing so a fresh first-save is
     // both filed into its folder AND pinned as the active slot for later edits.
     ta.activeSlot = slot;
+    // Bind any linked story created on this unsaved runtime to its saved session slot
+    // so reopening the saved slot in a fresh runtime finds the same story (Plan 428).
+    try {
+      const { bindRuntimeEventIdToSlot } = await import('../../lib/medium-adaptation-store.ts');
+      await bindRuntimeEventIdToSlot(host.state, runtime, manifest.id, slot);
+    } catch {
+      /* best-effort slot binding */
+    }
     // File the session into a folder. The Save dialog passes an EXPLICIT `opts.folderId`
     // (a chosen project, or null = leave at library root - "No project"); when it is
     // absent (the plain button / programmatic saves) fall back to the folder the Projects

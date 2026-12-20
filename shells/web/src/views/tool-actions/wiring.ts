@@ -1852,7 +1852,24 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
     void repeatSource(ta.host, ta.manifest, ta.runtime.getModel()).then(source => {
       if (source && el.isConnected) navigateTo(stashToolBatchSeed(ta, undefined, source));
     }).catch(error => announce(String(error), { assertive: true }));
-  }, () => batch.click());
+  }, () => {
+    void Promise.all([
+      import('../medium-adaptation.ts'),
+      import('../../lib/what-stays-gate.ts'),
+    ]).then(([{ openMediumAdaptationDialog }, { managedRulesFromRuntime }]) => {
+      if (!el.isConnected) return;
+      const inheritedRequired = ta.manifest.id === 'design' ? managedRulesFromRuntime(ta.runtime) : [];
+      return openMediumAdaptationDialog({
+        host: ta.host,
+        manifest: ta.manifest,
+        model: ta.runtime.getModel(),
+        sessionKey: ta.activeSlot,
+        runtimeToken: ta.runtime,
+        inheritedRequired,
+        onOpenBatch: (hash) => { if (hash) navigateTo(hash); else batch.click(); },
+      });
+    }).catch(error => announce(String(error), { assertive: true }));
+  });
 
   // Cloud send destinations (the send-target seam). The card list is rebuilt
   // per format; ONE delegated click handler on the container survives the
