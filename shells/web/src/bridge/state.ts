@@ -155,6 +155,8 @@ export type StateListEntry = StateEntry & {
 
 /** The web shell's state surface: HostV1's StateAPI plus shell extensions. */
 export interface WebStateAPI extends StateAPI {
+  /** Device-only metadata, excluded from session lists and session transfers. */
+  renderRecipes?: import('../lib/render-recovery.ts').RecipeStore;
   /** Device-local history. Absent for ephemeral guests and native drivers until
    * they implement an atomic revision transaction. Never inferred from shell type. */
   history?: RevisionHistoryAPI;
@@ -399,6 +401,14 @@ export function createStateAPI(db: StateDb, revisions?: RevisionStore): WebState
     return writePlain(record, scope, scopeKey);
   };
   return {
+    ...(full ? { renderRecipes: {
+      async list(scope: string) {
+        const prefix = 'render-recipe:' + scope + ':';
+        return full.getAll('profile', IDBKeyRange.bound(prefix, prefix + '~'));
+      },
+      async put(row) { await full.put('profile', row, 'render-recipe:' + row.scope + ':' + row.id); },
+      async remove(scope, id) { await full.delete('profile', 'render-recipe:' + scope + ':' + id); },
+    } } : {}),
     ...(revisions ? { history: {
       ...revisions,
       // A draft or an automatic checkpoint is not a save: the record keeps its save time.

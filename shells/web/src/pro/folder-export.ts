@@ -84,6 +84,8 @@ interface ExportFolderOpts {
 
 /** Options for {@link renderSessionToFile}. */
 interface RenderSessionOpts {
+  validateSource?: (data: object) => Promise<void>;
+  deliver?: (blob: Blob, name: string) => Promise<void>;
   /** Store the finished files in the open project instead of delivering a download. */
   saveFiles?: (files: BatchFile[]) => Promise<void>;
   mount?: HTMLElement;
@@ -179,10 +181,11 @@ export async function exportFolderAsBatch(host: FolderExportHost, folder: Folder
  * @param {string} slot   host.state slot of the saved session
  * @param {object} opts   { mount, author, onBatchRendered }
  */
-export async function renderSessionToFile(host: FolderExportHost, slot: string, { mount, job, author = null, onBatchRendered, saveFiles }: RenderSessionOpts = {}) {
-  if (!saveFiles) releaseBackgroundDelivery();
+export async function renderSessionToFile(host: FolderExportHost, slot: string, { validateSource, deliver, mount, job, author = null, onBatchRendered, saveFiles }: RenderSessionOpts = {}) {
+  if (!saveFiles && !deliver) releaseBackgroundDelivery();
   const data = await host.state.load(slot);
   if (!data) throw new Error('This saved session could not be loaded.');
+  await validateSource?.(data);
   // A batch session expands to many rows → no single bare file; render its rows directly
   // under ONE label level (going via a same-named synthetic folder would double-nest the
   // label in the zip). Delivered as a zip by runBatchWithProgress.
@@ -218,6 +221,7 @@ export async function renderSessionToFile(host: FolderExportHost, slot: string, 
   // accepts "nowhere" - a single-session render is not a batch report.
   const { files } = await runBatch(renderable, host, { isCancelled: () => job?.cancelled === true, onProgress: () => {} });
   if (files.length === 0) throw new Error('No file was produced.');
+  if (job?.cancelled) return;
   onBatchRendered?.(files);
   const file = files[0]!;
   const name = file.name.replace(/^\d+-/, '');   // strip runBatch's sequence prefix → bare name
@@ -227,7 +231,8 @@ export async function renderSessionToFile(host: FolderExportHost, slot: string, 
   }
   // Retain before delivery, including jobs whose originating view has gone away.
   if (mount) mount.innerHTML = `<p class="pro-progress-msg" data-delivery></p>`;
-  await deliverBatchFile(mount, mount?.querySelector<HTMLElement>('[data-delivery]') ?? undefined,
+  if (deliver) await deliver(file.blob, name);
+  else await deliverBatchFile(mount, mount?.querySelector<HTMLElement>('[data-delivery]') ?? undefined,
     { blob: file.blob, filename: name, label: name }, host);
   // Auto-save the same credentialed bytes into the personal library ('renders'
   // tag). Best-effort + non-blocking, deduped + toggle-gated inside the helper.

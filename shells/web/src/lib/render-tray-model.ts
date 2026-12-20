@@ -164,7 +164,7 @@ export function selectRenderTray(jobs: readonly Job[]) {
   const visible = new Set(Array.from(roots.values()).flat().map(j => j.id));
   for (const job of jobs) {
     const key = job.parentId ?? job.id;
-    if (job.status === 'queued' && visible.has(key)) queue.push(key);
+    if (!job.external && job.status === 'queued' && visible.has(key)) queue.push(key);
   }
   const groups = Array.from(roots, ([id, list]) => groupOf(id, list, children.get(list[0]!.id) ?? []));
   const order = (g: TrayGroup) => {

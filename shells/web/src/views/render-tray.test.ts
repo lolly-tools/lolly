@@ -456,3 +456,66 @@ test('rejected retry admission restores both retry callbacks', async () => {
   await group().rows[0]!.retry!();
   assert.ok(jobsSnapshot().some(j => j.attempt === 2));
 });
+
+test('Work shows actual durability, queue and provider state with server controls only', async () => {
+  const { workAdapter } = await import('../org/work-render-adapter.ts');
+  const client = workAdapter(async () => Response.json({ instance: 'Studio', durability: 'ephemeral', delegation: false,
+    jobs: [{ id: 'remote', toolId: 'poster', format: 'png', sequence: 6, rendering: 'queued', distribution: 'unresolved',
+      queuePosition: 3, scheduled: '2026-12-23', capabilities: { cancel: true, retry: false, deliver: true } }] }), () => assert.fail());
+  await client.refresh();
+  find('.render-toggle').click();
+  const card = find('.render-group');
+  for (const word of ['Lolly Work','ephemeral','unresolved','Scheduled','queue position 3']) assert.ok(card.textContent.includes(word));
+  assert.deepEqual(Array.from(card.querySelectorAll('button'), b => b.textContent), ['Cancel']);
+  client.stop();
+  assert.equal(find('.render-tray').hidden, true);
+});
+
+test('a reopened bridge shows Resume, checks the missing source only on click and hides on account change', async () => {
+  const { mountSavedRenders } = await import('../lib/session-render.ts');
+  const { setAccountScope } = await import('../lib/account-scope.ts');
+  let reads = 0;
+  const state = {
+    renderRecipes: {
+      async list(scope: string) {
+        return [{ scope, id: 'interrupted', slot: 'gone', toolId: 'poster', revision: 'v2', settings: { format: 'pdf' },
+          groupId: 'one', phase: 'queued', timestamp: 123, destination: 'download' }];
+      },
+      async put() {},
+    },
+    async load() { reads++; return null; },
+    async list() { return []; },
+  };
+  const until = async (ready: () => boolean) => {
+    for (let i = 0; i < 100 && !ready(); i++) await new Promise(resolve => setTimeout(resolve, 5));
+    assert.ok(ready());
+  };
+  const unmount = mountSavedRenders({ state } as unknown as Parameters<typeof mountSavedRenders>[0]);
+  try {
+    await until(() => !find('.render-tray').hidden);
+    find('.render-toggle').click();
+    assert.equal(reads, 0);
+    press('Resume');
+    await until(() => find('.render-sheet').textContent.includes('missing or access revoked'));
+    assert.equal(reads, 1);
+    if (find('.render-sheet').hidden) find('.render-toggle').click();
+    assert.ok(find('.render-sheet').textContent.includes('Remove'));
+    setAccountScope({ kind: 'guest', instance: 'other', guestId: 'visitor' });
+    assert.equal(find('.render-tray').hidden, true);
+  } finally { unmount(); setAccountScope(null); }
+});
+
+test('Remove dismisses a rejected Work upload and refresh leaves it dismissed', async () => {
+  const { workAdapter } = await import('../org/work-render-adapter.ts');
+  const info = { instance: 'Studio', durability: 'ephemeral' as const, delegation: true, retentionDays: 7 };
+  const client = workAdapter(async (_, init) => init.method ? new Response(null, { status: 422 })
+    : Response.json({ ...info, jobs: [] }), () => assert.fail());
+  await client.refresh();
+  await client.send({ toolId: 'card', format: 'png', inputs: {} }, info);
+  assert.equal(jobsSnapshot()[0]!.status, 'failed');
+  find('.render-toggle').click();
+  press('Remove', find('.render-sheet'));
+  await client.refresh();
+  assert.deepEqual(jobsSnapshot(), []);
+  assert.equal(find('.render-tray').hidden, true);
+});
