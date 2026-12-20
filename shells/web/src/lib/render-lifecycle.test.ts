@@ -281,7 +281,11 @@ test('a cancelled coordinator rejects before child registration even with a full
   parent.settle();
 });
 
-test('background thumbnail renders skip withDirectExport so sibling posters cannot cancel motion previews', () => {
+test('background thumbnail renders skip withDirectExport so sibling posters cannot cancel motion previews', async () => {
+  const { directExportActive, withDirectExport } = await import('../bridge/export-progress.ts');
+  let sawBusy = false;
+  await withDirectExport(async () => { sawBusy = directExportActive(); }, true);
+  assert.equal(sawBusy, false);
   const bridge = readFileSync(new URL('../bridge/export.ts', import.meta.url), 'utf8');
-  assert.match(bridge, /opts\.thumbnail\s*\?\s*await runRender\(\)\s*:\s*await withDirectExport\(runRender\)/);
+  assert.match(bridge, /withDirectExport\([\s\S]{0,160}opts\.thumbnail\)/);
 });

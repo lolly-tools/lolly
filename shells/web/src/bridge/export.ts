@@ -218,11 +218,7 @@ export function createExportAPI(host: WebHost) {
         // its teardown clears the sandbox iframe and url cache from under THIS render.
         await drainNodeRasters();
         // In step with the live page's fallback fonts, and one card note for what they drew.
-        // Background thumbnail renders (opts.thumbnail) must not mark a foreground export
-        // active, otherwise sibling template posters stall the preview queue and cancel
-        // user-initiated motion previews on the chooser.
-        const runRender = () => withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node);
-        return opts.thumbnail ? await runRender() : await withDirectExport(runRender);
+        return await withDirectExport(() => withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node), opts.thumbnail);
       } finally {
         restoreMotion();
         resumeThumbRasters();
