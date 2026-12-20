@@ -242,6 +242,11 @@ export function mountKeepMenu(opts: {
   };
 
   const render = (ctx: ActionContext): void => {
+    const activeEl = doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
+    const focusedKind = activeEl && listEl.contains(activeEl)
+      ? activeEl.getAttribute('data-keep-kind') ?? activeEl.getAttribute('data-keep-toggle')
+      : null;
+
     listEl.textContent = '';
     noteEl.textContent = '';
     noteEl.hidden = true;
@@ -312,16 +317,19 @@ export function mountKeepMenu(opts: {
 
       info.append(labelRow, desc);
 
+      const propName = constraintKindLabel(kind);
       const toggleBtn = doc.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'ctx-btn';
       toggleBtn.setAttribute('data-keep-toggle', kind);
+      toggleBtn.setAttribute('data-keep-kind', kind);
       toggleBtn.setAttribute('aria-pressed', String(reqRules.length > 0 || personalActive));
 
       if (reqRules.length > 0) {
         toggleBtn.disabled = true;
         toggleBtn.setAttribute('aria-disabled', 'true');
         toggleBtn.textContent = t('Required');
+        toggleBtn.setAttribute('aria-label', t('{prop} (Required)', { prop: propName }));
         const auth = reqRules[0]?.authority;
         toggleBtn.title = auth
           ? t('Required by {source}. {who} may change this rule.', { source: auth.source, who: auth.whoMayChange })
@@ -330,18 +338,30 @@ export function mountKeepMenu(opts: {
         toggleBtn.disabled = true;
         toggleBtn.setAttribute('aria-disabled', 'true');
         toggleBtn.textContent = personalActive ? t('Pinned') : t('Off');
+        toggleBtn.setAttribute(
+          'aria-label',
+          personalActive
+            ? t('{prop} pinned (authoring turned off)', { prop: propName })
+            : t('{prop} off (authoring turned off)', { prop: propName }),
+        );
       } else {
         toggleBtn.textContent = personalActive ? t('Release') : t('Keep');
+        toggleBtn.setAttribute(
+          'aria-label',
+          personalActive
+            ? t('Release {prop}', { prop: propName })
+            : t('Keep {prop}', { prop: propName }),
+        );
         toggleBtn.addEventListener('click', () => {
           ctx.commands.toggleKeepConstraint?.(selectedIds, kind);
           safeAnnounce(
             personalActive
               ? t('Released personal {prop} pin on {name}. Undo to restore.', {
-                prop: constraintKindLabel(kind).toLowerCase(),
+                prop: propName.toLowerCase(),
                 name: firstLabel,
               })
               : t('Kept {prop} on {name}.', {
-                prop: constraintKindLabel(kind).toLowerCase(),
+                prop: propName.toLowerCase(),
                 name: firstLabel,
               }),
           );
@@ -367,6 +387,13 @@ export function mountKeepMenu(opts: {
       text.textContent = t('Preserved newer constraint "{kind}" (kept untouched).', { kind: unk.kind });
       row.appendChild(text);
       listEl.appendChild(row);
+    }
+
+    if (focusedKind) {
+      const restoreBtn = listEl.querySelector<HTMLButtonElement>(`[data-keep-kind="${focusedKind}"]`);
+      if (restoreBtn && !restoreBtn.disabled) {
+        restoreBtn.focus({ preventScroll: true });
+      }
     }
   };
 
@@ -511,13 +538,19 @@ export function renderConflictAndAlternatives(
   conflicts: readonly ConstraintConflict[],
   alternatives: readonly SafeAlternative[],
   opts: {
+    authoringEnabled?: boolean;
     onApplyAlternative?(alt: SafeAlternative): void;
   } = {},
 ): void {
   const doc = container.ownerDocument;
   container.textContent = '';
 
-  if (!conflicts.length && !alternatives.length) {
+  const authoringOn = opts.authoringEnabled !== false;
+  const visibleAlts = authoringOn
+    ? alternatives
+    : alternatives.filter((alt) => alt.kind !== 'release-personal');
+
+  if (!conflicts.length && !visibleAlts.length) {
     container.hidden = true;
     return;
   }
@@ -547,7 +580,7 @@ export function renderConflictAndAlternatives(
     container.appendChild(conflictWrap);
   }
 
-  if (alternatives.length > 0) {
+  if (visibleAlts.length > 0) {
     const altWrap = doc.createElement('div');
     altWrap.className = 'ctx-keep-alts';
     altWrap.setAttribute('data-what-stays-alternatives', '');
@@ -559,7 +592,7 @@ export function renderConflictAndAlternatives(
 
     const actions = doc.createElement('div');
     actions.className = 'ctx-keep-alts__actions';
-    for (const alt of alternatives) {
+    for (const alt of visibleAlts) {
       const btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'ctx-btn';
@@ -581,5 +614,5 @@ export function renderConflictAndAlternatives(
 export function summaryForContext(ctx: ActionContext): ActiveProtectionsSummary {
   const objects = documentObjectsForContext(ctx);
   const constraintSet = activeConstraintsForContext(ctx);
-  return summarizeActiveProtections(objects, constraintSet);
+  return summarizeActiveProtections(objects, constraintSet, ctx.textDocument);
 }

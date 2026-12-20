@@ -97,6 +97,7 @@ export function snapshotToConstrainedObject(item: SelectedItemSnapshot): Constra
     w: item.w,
     h: item.h,
     text: item.text,
+    ...(item.textStory ? { textStory: item.textStory } : {}),
     fontSize: item.fontSize,
     color: item.color,
     fg: item.color,

@@ -16,6 +16,7 @@ import {
   WHAT_STAYS_BOX_FIELD,
   collectDocumentConstraints,
   constraintKindLabel,
+  isKnownConstraintKind,
   readBoxConstraints,
   releasePersonalConstraint,
   remapBoxConstraintsForDuplicate,
@@ -27,6 +28,7 @@ import {
   type ProtectionConstraintV1,
   type SafeAlternative,
 } from '../../../../../engine/src/what-stays.ts';
+import { isWhatStaysAuthoringEnabled } from '../../lib/what-stays-controls.ts';
 import type {
   ActionContext,
   ActionRegistry,
@@ -279,6 +281,10 @@ function createDesignBoxPreview(canvasEl: HTMLElement): VariationPreviewAdapter 
       for (const [id, fields] of Object.entries(candidate.patch.boxPatches)) {
         const boxEl = canvasEl.querySelector<HTMLElement>(`[data-box-id="${id}"]`);
         if (!boxEl) continue;
+        if (typeof fields.x === 'number') stylePreview.set(boxEl, 'left', `${fields.x}px`);
+        if (typeof fields.y === 'number') stylePreview.set(boxEl, 'top', `${fields.y}px`);
+        if (typeof fields.w === 'number') stylePreview.set(boxEl, 'width', `${fields.w}px`);
+        if (typeof fields.h === 'number') stylePreview.set(boxEl, 'height', `${fields.h}px`);
         const textEl = boxEl.querySelector<HTMLElement>(':scope > .lolly-box-text') ?? boxEl;
         const imgEl = boxEl.querySelector<HTMLElement>('img');
         if (typeof fields.fontSize === 'number') {
@@ -287,8 +293,11 @@ function createDesignBoxPreview(canvasEl: HTMLElement): VariationPreviewAdapter 
         if (typeof fields.weight === 'number' || typeof fields.weight === 'string') {
           stylePreview.set(textEl, 'font-weight', String(fields.weight));
         }
-        if (typeof fields.color === 'string') {
-          stylePreview.set(textEl, 'color', fields.color);
+        const inkColor = typeof fields.fg === 'string'
+          ? fields.fg
+          : (typeof fields.color === 'string' ? fields.color : null);
+        if (inkColor) {
+          stylePreview.set(textEl, 'color', inkColor);
         }
         if (imgEl) {
           if (typeof fields.fit === 'string') {
@@ -403,7 +412,6 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
   const yField = cfg.yField || 'y';
   const wField = cfg.wField || 'w';
   const hField = cfg.hField || 'h';
-  let customPageBounds: PageBounds | null = null;
 
   // Async font coverage cache keyed by font|weight|sampleText.
   const fontMissingCache = new Map<string, boolean>();
@@ -476,6 +484,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         w: Number.isFinite(Number(b[wField])) ? Number(b[wField]) : undefined,
         h: Number.isFinite(Number(b[hField])) ? Number(b[hField]) : undefined,
         text: textVal,
+        ...(typeof b.textStory === 'string' && b.textStory ? { textStory: b.textStory } : {}),
         fontSize: Number.isFinite(fontSizeNum) && fontSizeNum > 0 ? fontSizeNum : undefined,
         fontFamily,
         fontMissing: kind === 'text' ? checkFontMissing(fontFamily, b[weightField], textVal) : false,
@@ -523,7 +532,6 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
   };
 
   const resolvePageBounds = (boxes: readonly Box[]): PageBounds => {
-    if (customPageBounds) return customPageBounds;
     if (opts.getPageBounds) return opts.getPageBounds();
     const frameKind = design.model.frame?.frameKind || 'frame';
     const activeFrameId = design.artboard?.active?.() || '';
@@ -540,8 +548,10 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
 
   const togglePersonalPin = (ids: readonly string[], kind: KnownConstraintKind): void => {
     if (!ids.length) return;
+    if (!isWhatStaysAuthoringEnabled(opts.storage)) return;
     const boxes = design.model.getBoxes();
     const inherited = opts.getManagedRules?.() ?? [];
+    const textDocument = design.model.getInput('textDocument');
     const idSet = new Set(ids);
     const allPinned = ids.every((id) => {
       const box = boxes.find((b, i) => String(b?.[idField] ?? i) === id);
@@ -558,7 +568,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
       const obj = toConstrainedObjects([box])[0]!;
       const result = allPinned
         ? releasePersonalConstraint(obj, kind, inherited)
-        : setPersonalConstraint(obj, kind);
+        : setPersonalConstraint(obj, kind, { textDocument });
       if (!result.changed) return box;
       changed = true;
       const updated = cloneBox(box);
@@ -580,6 +590,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     const boxes = design.model.getBoxes();
     const inherited = opts.getManagedRules?.() ?? [];
     if (alt.kind === 'release-personal' && alt.releasePersonal) {
+      if (!isWhatStaysAuthoringEnabled(opts.storage)) return false;
       const { objectId, kind } = alt.releasePersonal;
       let changed = false;
       const next = boxes.map((box, i) => {
@@ -604,6 +615,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     }
 
     let changed = false;
+    let resizedFrame = false;
     const frameKind = design.model.frame?.frameKind || 'frame';
     const activeFrameId = design.artboard?.active?.() || '';
     const next = boxes.map((box, i) => {
@@ -616,6 +628,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         copy[hField] = alt.proposedPage.height;
         updated = copy;
         changed = true;
+        resizedFrame = true;
       }
       const patch = alt.boxPatches?.[id];
       if (patch) {
@@ -627,10 +640,8 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
       }
       return updated;
     });
-    if (alt.proposedPage) {
-      customPageBounds = { ...alt.proposedPage };
-      changed = true;
-    }
+    // Fail honestly if a larger-page alternative has no real artboard frame to commit through undo history.
+    if (alt.proposedPage && !resizedFrame) return false;
     if (!changed) return false;
     design.model.commit(next, undefined, alt.label);
     return true;
@@ -668,6 +679,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
       currentRevision: getRevision,
       selection: snapshotSelection(),
       allObjects: toConstrainedObjects(boxes),
+      textDocument: design.model.getInput('textDocument'),
       managedRules: opts.getManagedRules?.() ?? [],
       pageBounds: resolvePageBounds(boxes),
       variationSeed: opts.variationSeed ?? opts.toolId,
@@ -775,6 +787,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         const check = validateConstraints(afterObjs, activeConstraints, {
           stage: 'variation',
           beforeObjects: beforeObjs,
+          textDocument: design.model.getInput('textDocument'),
           page: resolvePageBounds(boxes),
         });
         if (!check.valid) return false;
@@ -787,6 +800,8 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
       const targetIds = candidateTargetIds(candidate);
       if (!targetIds.length) return false;
       const boxes = design.model.getBoxes();
+      const inherited = opts.getManagedRules?.() ?? [];
+      const textDocument = design.model.getInput('textDocument');
       const allIds = new Set(allDocumentBoxes(design).map((b, i) => String(b?.[idField] ?? i)));
       const siblings: Box[] = [];
       for (const id of targetIds) {
@@ -795,24 +810,50 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         const sourceBox = comparedBoxesById.get(id)
           ?? boxes.find((b, i) => String(b?.[idField] ?? i) === id);
         if (!sourceBox) continue;
+        // Check whether duplicating with a +24px offset would violate a required position or unknown required rule.
+        const sourceConstraints = collectDocumentConstraints(
+          toConstrainedObjects([sourceBox]),
+          inherited.filter((r) => r.objectId === id),
+        );
+        const blocksOffsetDuplicate = sourceConstraints.constraints.some(
+          (c) => c.tier === 'required' && (c.kind === 'position' || !isKnownConstraintKind(c.kind)),
+        );
+        if (blocksOffsetDuplicate) return false;
+
         const patch = boxPatches?.[id] ?? {};
         const patched = applyBoxPatch(sourceBox, patch, patchFieldNames).box;
         const newId = mintUniqueBoxId(allIds);
         allIds.add(newId);
+        const nextX = Number(sourceBox[xField] ?? 0) + 24;
+        const nextY = Number(sourceBox[yField] ?? 0) + 24;
         const clone: Record<string, unknown> = { ...patched };
         clone[idField] = newId;
         clone[labelField] = siblingName;
         clone[lockedField] = false;
         // Detach from any locked parent group so the sibling copy is genuinely editable.
         if (typeof clone.group === 'string' && clone.group) delete clone.group;
-        clone[xField] = Number(sourceBox[xField] ?? 0) + 24;
-        clone[yField] = Number(sourceBox[yField] ?? 0) + 24;
+        clone[xField] = nextX;
+        clone[yField] = nextY;
         if (sourceBox[WHAT_STAYS_BOX_FIELD] !== undefined) {
           const remapped = remapBoxConstraintsForDuplicate(
             { ...(clone as ConstrainedObject), id: String(sourceBox[idField] ?? id) },
             newId,
+            { nextPosition: { x: nextX, y: nextY } },
           );
           clone[WHAT_STAYS_BOX_FIELD] = remapped[WHAT_STAYS_BOX_FIELD];
+        }
+        // Revalidate every sibling against required constraints before committing.
+        const siblingObj = toConstrainedObjects([clone as Box])[0]!;
+        const remappedInherited = inherited
+          .filter((r) => r.objectId === id)
+          .map((r) => ({ ...r, id: `${r.id}:copy:${newId}`, objectId: newId }));
+        const sibCheck = validateConstraints([siblingObj], remappedInherited, {
+          stage: 'variation',
+          beforeObjects: [{ ...toConstrainedObjects([sourceBox])[0]!, id: newId }],
+          textDocument,
+        });
+        if (!sibCheck.valid && sibCheck.blockingFindings.some((f) => f.tier === 'required')) {
+          return false;
         }
         siblings.push(clone as Box);
       }

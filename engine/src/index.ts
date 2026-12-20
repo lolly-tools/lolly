@@ -1524,7 +1524,7 @@ export type { DesignFrameRows, DesignPageDrawing, DesignPageSvg, DesignPageSvgHo
 export {
   WHAT_STAYS_SCHEMA_VERSION, WHAT_STAYS_BOX_FIELD, KNOWN_CONSTRAINT_KINDS,
   isKnownConstraintKind, isLogoLikeObject, meaningfulConstraintsForObject, constraintKindLabel,
-  readBoxConstraints, serializeBoxConstraints, collectDocumentConstraints, captureConstraintExpectation,
+  extractObjectText, readBoxConstraints, serializeBoxConstraints, collectDocumentConstraints, captureConstraintExpectation,
   setPersonalConstraint, releasePersonalConstraint, remapBoxConstraintsForDuplicate,
   explainConstraint, summarizeActiveProtections,
   visibleImageWindowPercent, isFocalSubjectVisible, estimateWrappedTextHeight,

@@ -26,15 +26,19 @@ import { test } from 'node:test';
 import {
   WHAT_STAYS_BOX_FIELD,
   WHAT_STAYS_SCHEMA_VERSION,
+  buildInputModel,
   collectDocumentConstraints,
   evaluateConstrainedVariants,
   explainConstraint,
+  extractObjectText,
   isFocalSubjectVisible,
   meaningfulConstraintsForObject,
+  parseUrlState,
   readBoxConstraints,
   releasePersonalConstraint,
   remapBoxConstraintsForDuplicate,
   serializeBoxConstraints,
+  serializeUrlState,
   setPersonalConstraint,
   summarizeActiveProtections,
   validateConstraints,
@@ -568,4 +572,405 @@ test('deterministic evaluation and CLI/web shared engine parity across reopen, d
   );
   assert.equal(docInvalid.ok, false, 'shared validateDocument blocks render when required legal line changed');
   assert.ok(docInvalid.errors.some((e) => e.path.includes('legal-line') && /Legal compliance template/.test(e.message)));
+});
+
+// ── Adversarial review regression tests (findings #1, #3, #4, #6, #7, #8, #10) ──
+
+test('review #1: recipients cannot remove, downgrade, or mutate embedded required rules or delete required boxes', () => {
+  const embeddedRequiredBox: ConstrainedObject = {
+    id: 'legal-embedded',
+    kind: 'text',
+    name: 'Legal Notice',
+    text: 'Mandatory regulatory notice.',
+    x: 40,
+    y: 500,
+    w: 600,
+    h: 40,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 1,
+      items: [
+        {
+          id: 'req-embedded-words',
+          objectId: 'legal-embedded',
+          kind: 'words',
+          tier: 'required',
+          expected: { text: 'Mandatory regulatory notice.' },
+          authority: LEGAL_AUTHORITY,
+        },
+      ],
+    },
+  };
+  const freeHeadline: ConstrainedObject = {
+    id: 'headline',
+    kind: 'text',
+    name: 'Headline',
+    text: 'Original',
+    x: 40,
+    y: 100,
+    w: 500,
+    h: 60,
+  };
+
+  const res = validateOperations(
+    [embeddedRequiredBox, freeHeadline],
+    [
+      { opId: 'wipe-null', objectId: 'legal-embedded', action: 'update', patch: { [WHAT_STAYS_BOX_FIELD]: null } },
+      {
+        opId: 'downgrade-tier',
+        objectId: 'legal-embedded',
+        action: 'update',
+        patch: {
+          [WHAT_STAYS_BOX_FIELD]: {
+            version: 1,
+            items: [{ id: 'req-embedded-words', objectId: 'legal-embedded', kind: 'words', tier: 'personal' }],
+          },
+        },
+      },
+      { opId: 'delete-required', objectId: 'legal-embedded', action: 'delete' },
+      { opId: 'valid-headline', objectId: 'headline', action: 'update', patch: { text: 'Updated Headline' } },
+    ],
+    { actor: { role: 'recipient', canOverrideRequired: false } },
+  );
+
+  assert.equal(res.valid, false);
+  assert.deepEqual(res.allowedOperations.map((o) => o.opId), ['valid-headline']);
+  assert.deepEqual(
+    res.blockedOperations.map((b) => b.opId),
+    ['wipe-null', 'downgrade-tier', 'delete-required'],
+    'all three tampering attempts are blocked while valid edit succeeds',
+  );
+  const finalLegal = res.resultingObjects.find((o) => o.id === 'legal-embedded');
+  assert.ok(finalLegal, 'required box was not deleted');
+  assert.equal(readBoxConstraints(finalLegal, 'legal-embedded').items[0]?.tier, 'required');
+});
+
+test('review #3: keepConstraints survives real Design URL serializeUrlState -> parseUrlState round-trip', () => {
+  const pinnedHeadline = setPersonalConstraint(
+    {
+      id: 'headline',
+      kind: 'text',
+      name: 'Headline',
+      text: 'Summit Keynote',
+      x: 40,
+      y: 120,
+      w: 600,
+      h: 90,
+      fontSize: 48,
+      fg: '#0c322c',
+    },
+    'words',
+  ).box;
+  const futureLogo: ConstrainedObject = {
+    id: 'logo',
+    kind: 'image',
+    name: 'Brand Logo',
+    x: 40,
+    y: 40,
+    w: 240,
+    h: 80,
+    fit: 'contain',
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 2,
+      envelopeTag: 'preserve-me',
+      items: [
+        {
+          id: 'req-logo-url',
+          objectId: 'logo',
+          kind: 'proportions',
+          tier: 'required',
+          expected: { aspectRatio: 3, disallowStretch: true },
+          authority: { ...BRAND_AUTHORITY, auditRef: 'AUD-42' },
+        },
+        {
+          id: 'unk-url',
+          objectId: 'logo',
+          kind: 'future-brand-safe-zone',
+          tier: 'personal',
+          marginMm: 5,
+        },
+      ],
+    },
+  };
+
+  const model = buildInputModel(DESIGN_MANIFEST, {
+    initial: { boxes: JSON.parse(JSON.stringify([pinnedHeadline, futureLogo])) },
+  });
+  const query = serializeUrlState(model);
+  assert.ok(decodeURIComponent(query).includes('keepConstraints'), 'serialized Design URL carries keepConstraints losslessly');
+  const parsed = parseUrlState(query, DESIGN_MANIFEST);
+  const roundTrippedBoxes = parsed.values.boxes as ConstrainedObject[];
+  assert.equal(roundTrippedBoxes.length, 2);
+
+  const headlineEnv = readBoxConstraints(roundTrippedBoxes[0], 'headline');
+  assert.equal(headlineEnv.items[0]?.kind, 'words');
+  assert.equal(headlineEnv.items[0]?.expected?.text, 'Summit Keynote');
+
+  const logoEnv = readBoxConstraints(roundTrippedBoxes[1], 'logo');
+  assert.equal(logoEnv.version, 2);
+  assert.equal(logoEnv.extra?.envelopeTag, 'preserve-me');
+  assert.equal(logoEnv.items.find((i) => i.id === 'req-logo-url')?.authority?.auditRef, 'AUD-42');
+  assert.equal(logoEnv.items.find((i) => i.id === 'unk-url')?.extra?.marginMm, 5);
+});
+
+test('review #4: unknown required constraints fail closed on deletion, mutation, and variation', () => {
+  const sealedObj: ConstrainedObject = {
+    id: 'seal-badge',
+    kind: 'box',
+    name: 'Certification Seal',
+    x: 40,
+    y: 40,
+    w: 140,
+    h: 140,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 2,
+      items: [
+        {
+          id: 'req-future-seal',
+          objectId: 'seal-badge',
+          kind: 'future-hologram-lock',
+          tier: 'required',
+          authority: {
+            source: 'Certification authority',
+            sourceKind: 'managed',
+            whoMayChange: 'Compliance officer',
+            ruleId: 'cert-seal-v2',
+          },
+        },
+      ],
+    },
+  };
+
+  // 1. Deleting an object with an unknown required rule MUST fail closed.
+  const delRes = validateOperations([sealedObj], [{ opId: 'del-seal', objectId: 'seal-badge', action: 'delete' }]);
+  assert.equal(delRes.valid, false);
+  assert.equal(delRes.blockedOperations[0]?.objectId, 'seal-badge');
+
+  // 2. Mutating an object with an unknown required rule MUST fail closed.
+  const mutRes = validateOperations(
+    [sealedObj],
+    [{ opId: 'move-seal', objectId: 'seal-badge', action: 'move', patch: { x: 200 } }],
+  );
+  assert.equal(mutRes.valid, false);
+  assert.equal(mutRes.findings.some((f) => f.code === 'unknown-required' && f.blocking), true);
+
+  // 3. Variants focused on an unknown-required object fail closed (no unverified mutations).
+  const varRes = evaluateConstrainedVariants({
+    objects: [sealedObj],
+    page: { width: 800, height: 600 },
+    seed: 'seal-seed',
+    focusObjectIds: ['seal-badge'],
+  });
+  assert.equal(varRes.status, 'conflict');
+  assert.equal(varRes.variants.length, 0);
+});
+
+test('review #6: Keep Words protects composed Design textDocument stories', () => {
+  const textDocument = JSON.stringify({
+    version: 1,
+    stories: [
+      {
+        version: 1,
+        id: 'story-legal',
+        revision: 1,
+        source: 'Approved composed legal copy.',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['legal-story-frame'],
+      },
+    ],
+    styles: [],
+    fonts: [],
+  });
+  const composedBox: ConstrainedObject = {
+    id: 'legal-story-frame',
+    kind: 'text',
+    name: 'Composed Legal',
+    text: '',
+    textStory: 'story-legal',
+    x: 40,
+    y: 480,
+    w: 600,
+    h: 60,
+    fontSize: 16,
+  };
+
+  assert.equal(extractObjectText(composedBox, textDocument), 'Approved composed legal copy.');
+  const pinned = setPersonalConstraint(composedBox, 'words', { textDocument }).box;
+  assert.equal(readBoxConstraints(pinned, 'legal-story-frame').items[0]?.expected?.text, 'Approved composed legal copy.');
+
+  const editedTextDocument = JSON.stringify({
+    version: 1,
+    stories: [
+      {
+        version: 1,
+        id: 'story-legal',
+        revision: 2,
+        source: 'Unauthorized composed edit.',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['legal-story-frame'],
+      },
+    ],
+    styles: [],
+    fonts: [],
+  });
+
+  const requiredStoryRule: ProtectionConstraintV1 = {
+    id: 'req-story-words',
+    objectId: 'legal-story-frame',
+    kind: 'words',
+    tier: 'required',
+    expected: { text: 'Approved composed legal copy.' },
+    authority: LEGAL_AUTHORITY,
+  };
+
+  const docCheck = validateDocument(
+    {
+      kind: 'inputs',
+      manifest: DESIGN_MANIFEST,
+      value: { boxes: [pinned], textDocument: editedTextDocument },
+    },
+    { constraintStage: 'save', inheritedRequired: [requiredStoryRule] },
+  );
+  assert.equal(docCheck.ok, false, 'composed textDocument edit violates required words rule');
+  assert.ok(docCheck.errors.some((e) => e.path.includes('legal-story-frame')));
+
+  const opCheck = validateOperations(
+    [pinned],
+    [{ opId: 'edit-story', objectId: 'legal-story-frame', action: 'update', textDocument: editedTextDocument }],
+    { textDocument, inheritedRequired: [requiredStoryRule] },
+  );
+  assert.equal(opCheck.valid, false);
+  assert.equal(opCheck.blockedOperations[0]?.objectId, 'legal-story-frame');
+});
+
+test('review #7: required rule supersedes a conflicting personal pin for the same object and kind', () => {
+  const boxWithStalePersonal: ConstrainedObject = {
+    id: 'legal-line',
+    kind: 'text',
+    name: 'Legal Line',
+    text: 'Approved 2026 Legal Text',
+    x: 40,
+    y: 520,
+    w: 600,
+    h: 40,
+    fontSize: 16,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 1,
+      items: [
+        {
+          id: 'personal:legal-line:words',
+          objectId: 'legal-line',
+          kind: 'words',
+          tier: 'personal',
+          enforcesAccessControl: false,
+          expected: { text: 'Old 2025 Draft Text' },
+        },
+      ],
+    },
+  };
+  const managed2026: ProtectionConstraintV1 = {
+    id: 'req-legal-2026',
+    objectId: 'legal-line',
+    kind: 'words',
+    tier: 'required',
+    expected: { text: 'Approved 2026 Legal Text' },
+    authority: LEGAL_AUTHORITY,
+  };
+
+  const res = validateConstraints([boxWithStalePersonal], [managed2026], {
+    stage: 'variation',
+    beforeObjects: [boxWithStalePersonal],
+  });
+  assert.equal(res.valid, true, 'required rule supersedes stale personal pin so valid managed text is not blocked');
+  assert.equal(res.blockingFindings.length, 0);
+});
+
+test('review #8: larger-page alternative is NOT offered when two overlapping position-pinned objects remain in conflict', () => {
+  const pinnedA = setPersonalConstraint(
+    { id: 'box-a', kind: 'box', name: 'Pinned Badge A', x: 40, y: 40, w: 200, h: 120 },
+    'position',
+  ).box;
+  const pinnedB = setPersonalConstraint(
+    { id: 'box-b', kind: 'box', name: 'Pinned Badge B', x: 100, y: 60, w: 200, h: 120 },
+    'position',
+  ).box;
+
+  const res = evaluateConstrainedVariants({
+    objects: [pinnedA, pinnedB],
+    page: { width: 800, height: 600 },
+    seed: 'overlap-seed',
+  });
+  assert.equal(res.status, 'conflict');
+  assert.equal(
+    res.safeAlternatives.some((a) => a.kind === 'larger-page'),
+    false,
+    'never publishes an invalid larger-page alternative when pinned positions still overlap',
+  );
+  assert.ok(
+    res.safeAlternatives.some((a) => a.kind === 'release-personal'),
+    'still offers undoable personal release where valid',
+  );
+});
+
+test('review #10: lossless preservation of unknown metadata, nested extra, authority keys, and >64 unknown entries', () => {
+  const manyUnknowns = Array.from({ length: 70 }, (_, i) => ({
+    id: `unk-${i}`,
+    objectId: 'hero',
+    kind: `future-rule-${i}`,
+    tier: 'personal',
+    extra: { originalNested: i },
+    customFlag: true,
+  }));
+  const hero: ConstrainedObject = {
+    id: 'hero',
+    kind: 'image',
+    name: 'Hero',
+    x: 40,
+    y: 40,
+    w: 400,
+    h: 300,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 3,
+      extra: { preservedEnvelopeExtra: 'yes' },
+      vendorMeta: { origin: 'future-client' },
+      items: [
+        {
+          id: 'req-logo-meta',
+          objectId: 'hero',
+          kind: 'proportions',
+          tier: 'required',
+          expected: { aspectRatio: 4 / 3, futureTolerance: 0.002 },
+          authority: {
+            source: 'Enterprise Brand',
+            sourceKind: 'brand-policy',
+            whoMayChange: 'Brand Admin',
+            ruleId: 'ent-1',
+            policyRevision: '2026.12',
+            ticketUrl: 'https://brand.example/rules/ent-1',
+          },
+        },
+        ...manyUnknowns,
+      ],
+    },
+  };
+
+  // Add and release an unrelated personal pin: all 70 unknown items, nested `extra`, and authority fields stay intact.
+  const afterAdd = setPersonalConstraint(hero, 'position').box;
+  const afterRelease = releasePersonalConstraint(afterAdd, 'position').box;
+  const serialized = afterRelease[WHAT_STAYS_BOX_FIELD] as Record<string, unknown>;
+  assert.deepEqual(serialized.extra, { preservedEnvelopeExtra: 'yes' }, 'literal envelope extra key not flattened');
+  assert.deepEqual(serialized.vendorMeta, { origin: 'future-client' }, 'unknown envelope key preserved');
+
+  const env = readBoxConstraints(afterRelease, 'hero');
+  assert.equal(env.items.length, 71, 'none of the 70 unknown entries were truncated');
+  const req = env.items.find((i) => i.id === 'req-logo-meta')!;
+  assert.equal(req.authority?.policyRevision, '2026.12', 'unknown authority keys preserved losslessly');
+  assert.equal(req.authority?.ticketUrl, 'https://brand.example/rules/ent-1');
+  const unk69 = env.items.find((i) => i.id === 'unk-69')!;
+  assert.deepEqual(unk69.extra?.extra, { originalNested: 69 }, 'nested item extra preserved without flattening');
 });

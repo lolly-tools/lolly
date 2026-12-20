@@ -76,7 +76,11 @@ export function validateDocument(
     const constraintCheck = validateConstraints(
       target.value.boxes as ConstrainedObject[],
       opts.inheritedRequired,
-      { stage: opts.constraintStage ?? 'save', inheritedRequired: opts.inheritedRequired },
+      {
+        stage: opts.constraintStage ?? 'save',
+        inheritedRequired: opts.inheritedRequired,
+        textDocument: target.value.textDocument,
+      },
     );
     for (const finding of constraintCheck.findings) {
       const issue = { path: `/boxes/${finding.objectId}/${WHAT_STAYS_BOX_FIELD}`, message: finding.message };

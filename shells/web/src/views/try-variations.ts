@@ -34,6 +34,7 @@ import { isTypingTarget } from '../lib/typing-target.ts';
 import {
   activeConstraintsForContext,
   documentObjectsForContext,
+  isWhatStaysAuthoringEnabled,
 } from '../lib/what-stays-controls.ts';
 import {
   renderConflictAndAlternatives,
@@ -1004,6 +1005,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       const evaluated = evaluateConstrainedVariants({
         objects,
         constraints: constraintSet,
+        textDocument: ctx.textDocument,
         page: ctx.pageBounds ?? { width: 1920, height: 1080 },
         seed: ctx.variationSeed ?? 'lolly-default',
         focusObjectIds: ctx.selection.length ? ctx.selection.map((s) => s.id) : undefined,
@@ -1030,9 +1032,11 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   };
 
   const renderProtectionChrome = (ctx: ActionContext): void => {
+    const authoringOn = ctx.whatStaysAuthoringEnabled ?? isWhatStaysAuthoringEnabled(opts.storage);
     renderWhatStaysSummary(summaryEl, ctx, summaryForContext(ctx), {
       storage: opts.storage,
       onReleasePersonal: (objectId, kind) => {
+        if (!authoringOn) return;
         if (opts.onReleasePersonalConstraint) {
           opts.onReleasePersonalConstraint(objectId, kind);
         } else {
@@ -1043,8 +1047,15 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       },
     });
     renderConflictAndAlternatives(conflictEl, activeConflicts, activeAlternatives, {
+      authoringEnabled: authoringOn,
       onApplyAlternative: (alt) => {
         const liveCtx = opts.getContext();
+        const liveAuthoringOn = liveCtx.whatStaysAuthoringEnabled ?? isWhatStaysAuthoringEnabled(opts.storage);
+        if (alt.kind === 'release-personal' && !liveAuthoringOn) {
+          actionError = t('Releasing Keep pins is currently turned off. Saved rules are still checked.');
+          renderAlerts(liveCtx);
+          return;
+        }
         const runAlt = opts.onApplySafeAlternative
           ? Promise.resolve(opts.onApplySafeAlternative(alt, liveCtx))
           : liveCtx.commands.applySafeAlternative
@@ -1240,6 +1251,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       const check = validateConstraints(afterObjs, activeConstraints, {
         stage: 'variation',
         beforeObjects: beforeObjs,
+        textDocument: ctx.textDocument,
         page: ctx.pageBounds,
       });
       if (!check.valid) {

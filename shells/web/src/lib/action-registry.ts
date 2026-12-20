@@ -88,6 +88,7 @@ export interface SelectedItemSnapshot {
   w?: number;
   h?: number;
   text?: string;
+  textStory?: string;
   fontSize?: number;
   fontFamily?: string;
   fontMissing?: boolean;
@@ -156,6 +157,8 @@ export interface ActionContext {
   selection: readonly SelectedItemSnapshot[];
   /** Full document objects for cross-object constraint evaluation (Plan 426). */
   allObjects?: readonly ConstrainedObject[];
+  /** Composed Design textDocument input for rich-text word protection (Plan 426). */
+  textDocument?: unknown;
   /** Inherited or managed required policy rules for this document (Plan 426). */
   managedRules?: readonly ProtectionConstraintV1[];
   /** Active page dimensions for layout-fit and conflict detection (Plan 426). */

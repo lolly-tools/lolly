@@ -63434,6 +63434,7 @@ function encodeBlocksCompact(items2, fields2, opts = {}) {
     if (!item2 || typeof item2 !== "object" || Array.isArray(item2)) return false;
     const row = item2;
     if (Object.hasOwn(row, "lineFields") && row.lineFields !== void 0) return true;
+    if (Object.hasOwn(row, "keepConstraints") && row.keepConstraints !== void 0) return true;
     return !hasLineField && typeof row.line === "string" && row.line.length > 0;
   })) return null;
   const cell2 = (s) => encodeURIComponent(s).replace(/~/g, "%7E");
@@ -68026,6 +68027,15 @@ var init_strip_metadata = __esm({
 function isRecord2(value2) {
   return Boolean(value2 && typeof value2 === "object" && !Array.isArray(value2));
 }
+function deepCloneValue(value2) {
+  if (value2 === null || typeof value2 !== "object") return value2;
+  if (Array.isArray(value2)) return value2.map((item2) => deepCloneValue(item2));
+  const out = {};
+  for (const [k, v] of Object.entries(value2)) {
+    out[k] = deepCloneValue(v);
+  }
+  return out;
+}
 function finiteNumber(value2, fallback = 0) {
   const n7 = typeof value2 === "string" && value2.trim() !== "" ? Number(value2) : value2;
   return typeof n7 === "number" && Number.isFinite(n7) ? n7 : fallback;
@@ -68040,15 +68050,51 @@ function clamp2(n7, lo, hi) {
 function round1(n7) {
   return Math.round(n7 * 10) / 10;
 }
-function objectLabel(obj3, fallbackId2) {
+function parseTextDocumentStories(raw) {
+  if (!raw) return [];
+  let doc = raw;
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("{")) return [];
+    try {
+      doc = JSON.parse(trimmed);
+    } catch {
+      return [];
+    }
+  }
+  if (!isRecord2(doc) || !Array.isArray(doc.stories)) return [];
+  const stories = [];
+  for (const entry2 of doc.stories) {
+    if (!isRecord2(entry2)) continue;
+    const id5 = typeof entry2.id === "string" ? entry2.id : "";
+    const source = typeof entry2.source === "string" ? entry2.source : "";
+    const frameIds = Array.isArray(entry2.frameIds) ? entry2.frameIds.filter((fid) => typeof fid === "string") : [];
+    if (id5 || frameIds.length) stories.push({ id: id5, source, frameIds });
+  }
+  return stories;
+}
+function extractObjectText(obj3, textDocument2) {
+  if (!obj3) return "";
+  const stories = parseTextDocumentStories(textDocument2 ?? obj3.textDocument);
+  if (stories.length > 0) {
+    const storyId = typeof obj3.textStory === "string" ? obj3.textStory.trim() : "";
+    if (storyId) {
+      const byStory = stories.find((s) => s.id === storyId);
+      if (byStory) return byStory.source;
+    }
+    if (obj3.id) {
+      const byFrame = stories.find((s) => s.frameIds.includes(obj3.id));
+      if (byFrame) return byFrame.source;
+    }
+  }
+  return typeof obj3.text === "string" ? obj3.text : "";
+}
+function objectLabel(obj3, fallbackId2, textDocument2) {
   const name = typeof obj3?.name === "string" ? obj3.name.trim() : "";
   if (name) return name;
-  const text15 = typeof obj3?.text === "string" ? obj3.text.trim() : "";
+  const text15 = extractObjectText(obj3, textDocument2).trim();
   if (text15) return text15.length > 32 ? `${text15.slice(0, 31)}...` : text15;
   return fallbackId2;
-}
-function objectTextOf(obj3) {
-  return typeof obj3?.text === "string" ? obj3.text : "";
 }
 function objectColorOf(obj3) {
   if (typeof obj3?.fg === "string" && obj3.fg.trim()) return obj3.fg.trim();
@@ -68065,10 +68111,11 @@ function normalizeFraming2(raw) {
 }
 function cloneExpectation(exp) {
   if (!exp) return void 0;
-  const out = { ...exp };
-  if (exp.position) out.position = { x: exp.position.x, y: exp.position.y };
-  if (exp.focalSubject) out.focalSubject = { ...exp.focalSubject };
-  return out;
+  return deepCloneValue(exp);
+}
+function cloneAuthority(auth) {
+  if (!auth) return void 0;
+  return deepCloneValue(auth);
 }
 function cloneConstraint(c) {
   return {
@@ -68079,8 +68126,8 @@ function cloneConstraint(c) {
     ...c.tier === "personal" ? { enforcesAccessControl: false } : {},
     ...c.label ? { label: c.label } : {},
     ...c.expected ? { expected: cloneExpectation(c.expected) } : {},
-    ...c.authority ? { authority: { ...c.authority } } : {},
-    ...c.extra ? { extra: { ...c.extra } } : {}
+    ...c.authority ? { authority: cloneAuthority(c.authority) } : {},
+    ...c.extra ? { extra: deepCloneValue(c.extra) } : {}
   };
 }
 function cloneObject(obj3) {
@@ -68092,11 +68139,29 @@ function cloneObject(obj3) {
       zoom: finiteNumber(obj3.imageFraming.zoom, 100)
     };
   }
-  if (isRecord2(obj3[WHAT_STAYS_BOX_FIELD])) {
-    const env = readBoxConstraints(obj3, obj3.id);
-    copy[WHAT_STAYS_BOX_FIELD] = serializeBoxConstraints(env);
+  if (obj3[WHAT_STAYS_BOX_FIELD] !== void 0) {
+    copy[WHAT_STAYS_BOX_FIELD] = deepCloneValue(obj3[WHAT_STAYS_BOX_FIELD]);
   }
   return copy;
+}
+function stableJson(value2) {
+  if (value2 === null || typeof value2 !== "object") return JSON.stringify(value2);
+  if (Array.isArray(value2)) return `[${value2.map((v) => stableJson(v)).join(",")}]`;
+  const rec2 = value2;
+  const keys2 = Object.keys(rec2).sort();
+  return `{${keys2.map((k) => `${JSON.stringify(k)}:${stableJson(rec2[k])}`).join(",")}}`;
+}
+function objectVisualDiffers(before, after, beforeTextDoc, afterTextDoc) {
+  if (!before || !after) return true;
+  const fields2 = ["x", "y", "w", "h", "rot", "fontSize", "fg", "color", "bg", "fill", "weight", "fit", "imgpos", "image", "imageSrc", "hidden", "locked", "textStory"];
+  for (const key2 of fields2) {
+    if (stableJson(before[key2] ?? null) !== stableJson(after[key2] ?? null)) return true;
+  }
+  if (stableJson(normalizeFraming2(before.imageFraming)) !== stableJson(normalizeFraming2(after.imageFraming))) {
+    return true;
+  }
+  if (extractObjectText(before, beforeTextDoc) !== extractObjectText(after, afterTextDoc)) return true;
+  return false;
 }
 function isKnownConstraintKind(kind) {
   return KNOWN_KIND_SET.has(kind);
@@ -68139,12 +68204,19 @@ function parseAuthority(raw) {
   if (!isRecord2(raw)) return void 0;
   const source = typeof raw.source === "string" && raw.source.trim() ? raw.source.trim() : "";
   const whoMayChange = typeof raw.whoMayChange === "string" && raw.whoMayChange.trim() ? raw.whoMayChange.trim() : "";
-  if (!source && !whoMayChange) return void 0;
   const skRaw = typeof raw.sourceKind === "string" ? raw.sourceKind : "managed";
   const sourceKind2 = skRaw === "brand-policy" || skRaw === "template" || skRaw === "managed" || skRaw === "recipient-policy" ? skRaw : "managed";
   const ruleId = typeof raw.ruleId === "string" && raw.ruleId.trim() ? raw.ruleId.trim() : "required-rule";
   const note2 = typeof raw.note === "string" && raw.note.trim() ? raw.note.trim() : void 0;
+  const extraFields = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k !== "source" && k !== "sourceKind" && k !== "whoMayChange" && k !== "ruleId" && k !== "note") {
+      extraFields[k] = deepCloneValue(v);
+    }
+  }
+  if (!source && !whoMayChange && Object.keys(extraFields).length === 0) return void 0;
   return {
+    ...extraFields,
     source: source || "Managed policy",
     sourceKind: sourceKind2,
     whoMayChange: whoMayChange || "Policy owner",
@@ -68182,7 +68254,7 @@ function parseExpectation(raw) {
       const n7 = optionalFinite(v);
       if (n7 !== void 0 && n7 > 0) out[k] = n7;
     } else {
-      out[k] = v;
+      out[k] = deepCloneValue(v);
     }
   }
   return Object.keys(out).length ? out : void 0;
@@ -68204,9 +68276,8 @@ function parseConstraintEntry(raw, fallbackObjectId, index2) {
     ruleId: id5
   } : void 0;
   const extra = {};
-  if (isRecord2(raw.extra)) Object.assign(extra, raw.extra);
   for (const [k, v] of Object.entries(raw)) {
-    if (!KNOWN_ITEM_KEYS.has(k)) extra[k] = v;
+    if (!KNOWN_ITEM_KEYS.has(k)) extra[k] = deepCloneValue(v);
   }
   return {
     id: id5,
@@ -68227,48 +68298,58 @@ function readBoxConstraints(box4, fallbackObjectId) {
     return { version: WHAT_STAYS_SCHEMA_VERSION, items: [] };
   }
   if (Array.isArray(raw)) {
-    const items3 = raw.slice(0, MAX_CONSTRAINTS_PER_BOX).map((entry2, idx) => parseConstraintEntry(entry2, boxId, idx)).filter((entry2) => entry2 !== null);
+    const items3 = raw.map((entry2, idx) => parseConstraintEntry(entry2, boxId, idx)).filter((entry2) => entry2 !== null);
     return { version: WHAT_STAYS_SCHEMA_VERSION, items: items3 };
   }
   const env = raw;
   const rawVersion = optionalFinite(env.version ?? env.v);
   const version = rawVersion && rawVersion >= 1 ? Math.floor(rawVersion) : WHAT_STAYS_SCHEMA_VERSION;
   const rawItems = Array.isArray(env.items) ? env.items : [];
-  const items2 = rawItems.slice(0, MAX_CONSTRAINTS_PER_BOX).map((entry2, idx) => {
+  const items2 = [];
+  const preservedRaw = [];
+  for (let idx = 0; idx < rawItems.length; idx++) {
+    const entry2 = rawItems[idx];
     const parsed = parseConstraintEntry(entry2, boxId, idx);
-    if (!parsed) return null;
-    return boxId ? { ...parsed, objectId: boxId } : parsed;
-  }).filter((entry2) => entry2 !== null);
+    if (!parsed) {
+      if (isRecord2(entry2)) preservedRaw.push(deepCloneValue(entry2));
+      continue;
+    }
+    items2.push(boxId ? { ...parsed, objectId: boxId } : parsed);
+  }
   const extra = {};
-  if (isRecord2(env.extra)) Object.assign(extra, env.extra);
   for (const [k, v] of Object.entries(env)) {
-    if (!KNOWN_ENVELOPE_KEYS.has(k) && k !== "extra") extra[k] = v;
+    if (!KNOWN_ENVELOPE_KEYS.has(k)) extra[k] = deepCloneValue(v);
   }
   return {
     version,
     items: items2,
-    ...Object.keys(extra).length ? { extra } : {}
+    ...Object.keys(extra).length ? { extra } : {},
+    ...preservedRaw.length ? { rawItems: preservedRaw } : {}
   };
 }
+function serializeConstraintItem(item2) {
+  const record69 = {
+    ...item2.extra ? deepCloneValue(item2.extra) : {},
+    id: item2.id,
+    objectId: item2.objectId,
+    kind: item2.kind,
+    tier: item2.tier
+  };
+  if (item2.tier === "personal") record69.enforcesAccessControl = false;
+  if (item2.label) record69.label = item2.label;
+  if (item2.expected) record69.expected = cloneExpectation(item2.expected);
+  if (item2.authority) record69.authority = cloneAuthority(item2.authority);
+  return record69;
+}
 function serializeBoxConstraints(envelope2) {
-  const items2 = envelope2.items.map((item2) => {
-    const record69 = {
-      ...item2.extra ?? {},
-      id: item2.id,
-      objectId: item2.objectId,
-      kind: item2.kind,
-      tier: item2.tier
-    };
-    if (item2.tier === "personal") record69.enforcesAccessControl = false;
-    if (item2.label) record69.label = item2.label;
-    if (item2.expected) record69.expected = cloneExpectation(item2.expected);
-    if (item2.authority) record69.authority = { ...item2.authority };
-    return record69;
-  });
+  const serializedItems = [
+    ...envelope2.items.map(serializeConstraintItem),
+    ...envelope2.rawItems ? envelope2.rawItems.map((raw) => deepCloneValue(raw)) : []
+  ];
   return {
-    ...envelope2.extra ?? {},
+    ...envelope2.extra ? deepCloneValue(envelope2.extra) : {},
     version: Math.max(WHAT_STAYS_SCHEMA_VERSION, Math.floor(envelope2.version || WHAT_STAYS_SCHEMA_VERSION)),
-    items: items2
+    items: serializedItems
   };
 }
 function sortConstraintsPrecedence(items2) {
@@ -68320,10 +68401,10 @@ function collectDocumentConstraints(boxes2, inheritedRequired = []) {
     warnings: warnings2
   };
 }
-function captureConstraintExpectation(obj3, kind, overrides = {}) {
+function captureConstraintExpectation(obj3, kind, overrides = {}, opts = {}) {
   if (kind === "words") {
     return {
-      text: overrides.text ?? objectTextOf(obj3),
+      text: overrides.text ?? extractObjectText(obj3, opts.textDocument),
       ...overrides
     };
   }
@@ -68355,7 +68436,9 @@ function captureConstraintExpectation(obj3, kind, overrides = {}) {
 function setPersonalConstraint(box4, kind, opts = {}) {
   const objectId = String(box4.id || "");
   const env = readBoxConstraints(box4, objectId);
-  const expected = captureConstraintExpectation(box4, kind, opts.expected);
+  const expected = captureConstraintExpectation(box4, kind, opts.expected, {
+    textDocument: opts.textDocument
+  });
   const constraint = {
     id: `personal:${objectId}:${kind}`,
     objectId,
@@ -68373,7 +68456,7 @@ function setPersonalConstraint(box4, kind, opts = {}) {
     ...env,
     items: nextItems
   });
-  const changed = !existed || JSON.stringify(existed.expected ?? {}) !== JSON.stringify(constraint.expected ?? {});
+  const changed = !existed || stableJson(existed.expected ?? {}) !== stableJson(constraint.expected ?? {});
   return { box: nextBox, constraint, changed };
 }
 function releasePersonalConstraint(box4, kind, inheritedRequired = []) {
@@ -68390,7 +68473,8 @@ function releasePersonalConstraint(box4, kind, inheritedRequired = []) {
   }
   const nextItems = env.items.filter((item2) => !(item2.tier === "personal" && item2.kind === kind));
   const nextBox = cloneObject(box4);
-  if (nextItems.length > 0 || env.extra && Object.keys(env.extra).length > 0) {
+  const hasPreservedMeta = nextItems.length > 0 || Boolean(env.extra && Object.keys(env.extra).length > 0) || Boolean(env.rawItems && env.rawItems.length > 0) || env.version > WHAT_STAYS_SCHEMA_VERSION;
+  if (hasPreservedMeta) {
     nextBox[WHAT_STAYS_BOX_FIELD] = serializeBoxConstraints({ ...env, items: nextItems });
   } else {
     delete nextBox[WHAT_STAYS_BOX_FIELD];
@@ -68401,18 +68485,27 @@ function releasePersonalConstraint(box4, kind, inheritedRequired = []) {
     ...requiredMatch ? { blockedByRequired: cloneConstraint(requiredMatch) } : {}
   };
 }
-function remapBoxConstraintsForDuplicate(box4, newObjectId) {
+function remapBoxConstraintsForDuplicate(box4, newObjectId, opts = {}) {
   const nextBox = cloneObject(box4);
   nextBox.id = newObjectId;
   const env = readBoxConstraints(box4, box4.id);
-  if (!env.items.length && !env.extra) return nextBox;
+  if (!env.items.length && !env.extra && !env.rawItems?.length) return nextBox;
   const remapped = {
     ...env,
-    items: env.items.map((item2) => ({
-      ...cloneConstraint(item2),
-      id: item2.tier === "personal" ? `personal:${newObjectId}:${item2.kind}` : `${item2.id}:copy:${newObjectId}`,
-      objectId: newObjectId
-    }))
+    items: env.items.map((item2) => {
+      const cloned = cloneConstraint(item2);
+      if (cloned.tier === "personal" && cloned.kind === "position" && opts.nextPosition) {
+        cloned.expected = {
+          ...cloned.expected ?? {},
+          position: { x: opts.nextPosition.x, y: opts.nextPosition.y }
+        };
+      }
+      return {
+        ...cloned,
+        id: cloned.tier === "personal" ? `personal:${newObjectId}:${cloned.kind}` : `${cloned.id}:copy:${newObjectId}`,
+        objectId: newObjectId
+      };
+    })
   };
   nextBox[WHAT_STAYS_BOX_FIELD] = serializeBoxConstraints(remapped);
   return nextBox;
@@ -68420,6 +68513,11 @@ function remapBoxConstraintsForDuplicate(box4, newObjectId) {
 function explainConstraint(constraint, objectName) {
   const target2 = objectName?.trim() || constraint.objectId || "this item";
   if (!isKnownConstraintKind(constraint.kind)) {
+    if (constraint.tier === "required") {
+      const source = constraint.authority?.source || "Managed policy";
+      const who = constraint.authority?.whoMayChange || "Policy owner";
+      return `Required by ${source}: unsupported constraint "${constraint.kind}" on "${target2}" (protected from unverified edits). ${who} may change this rule.`;
+    }
     return `Preserved constraint "${constraint.kind}" on "${target2}" from a newer version (kept untouched).`;
   }
   const actionPhrase = constraint.kind === "words" ? `keep words unchanged on "${target2}"` : constraint.kind === "proportions" ? `keep proportions on "${target2}"` : constraint.kind === "position" ? `keep position of "${target2}"` : `keep focal subject visible in "${target2}"`;
@@ -68430,7 +68528,7 @@ function explainConstraint(constraint, objectName) {
   }
   return `Personal pin: ${actionPhrase}.`;
 }
-function summarizeActiveProtections(objects, constraintSet) {
+function summarizeActiveProtections(objects, constraintSet, textDocument2) {
   const byId = /* @__PURE__ */ new Map();
   for (const obj3 of objects) {
     if (obj3?.id) byId.set(obj3.id, obj3);
@@ -68440,7 +68538,7 @@ function summarizeActiveProtections(objects, constraintSet) {
   const unknown2 = [];
   for (const c of constraintSet.constraints) {
     const obj3 = byId.get(c.objectId);
-    const name = objectLabel(obj3, c.objectId);
+    const name = objectLabel(obj3, c.objectId, textDocument2);
     const entry2 = {
       constraint: cloneConstraint(c),
       objectId: c.objectId,
@@ -68451,8 +68549,8 @@ function summarizeActiveProtections(objects, constraintSet) {
       ...c.authority?.source ? { source: c.authority.source } : {},
       ...c.authority?.whoMayChange ? { whoMayChange: c.authority.whoMayChange } : {}
     };
-    if (!isKnownConstraintKind(c.kind)) unknown2.push(entry2);
-    else if (c.tier === "required") required.push(entry2);
+    if (c.tier === "required") required.push(entry2);
+    else if (!isKnownConstraintKind(c.kind)) unknown2.push(entry2);
     else personal.push(entry2);
   }
   const totalCount = personal.length + required.length + unknown2.length;
@@ -68567,15 +68665,16 @@ function estimateWrappedTextHeight(text15, widthPx, fontSizePx, lineHeight = 1.2
   }
   return Math.ceil(totalLines * fontSizePx * lineHeight);
 }
-function effectiveRect(obj3) {
+function effectiveRect(obj3, textDocument2) {
   const x = finiteNumber(obj3.x, 0);
   const y = finiteNumber(obj3.y, 0);
   const w = Math.max(1, finiteNumber(obj3.w, 100));
   let h = Math.max(1, finiteNumber(obj3.h, 40));
-  if (obj3.kind === "text" && typeof obj3.text === "string" && obj3.text.trim()) {
+  const textContent = extractObjectText(obj3, textDocument2);
+  if (obj3.kind === "text" && textContent.trim()) {
     const fs = Math.max(8, finiteNumber(obj3.fontSize, 24));
     const lh = finiteNumber(obj3.lineHeight, 1.2);
-    const measured = estimateWrappedTextHeight(obj3.text, w, fs, lh);
+    const measured = estimateWrappedTextHeight(textContent, w, fs, lh);
     h = Math.max(h, measured);
   }
   return { x, y, w, h };
@@ -68585,6 +68684,8 @@ function rectsOverlap(a, b, margin = 0) {
 }
 function validateConstraints(afterObjects, constraintSetOrInherited, opts = { stage: "save" }) {
   const stage = opts.stage;
+  const beforeTextDoc = opts.beforeTextDocument ?? opts.textDocument;
+  const afterTextDoc = opts.textDocument;
   const beforeMap = /* @__PURE__ */ new Map();
   for (const b of opts.beforeObjects ?? []) {
     if (b?.id) beforeMap.set(b.id, b);
@@ -68622,29 +68723,20 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
   const actorRole = opts.actor?.role ?? "author";
   const canOverrideRequired = opts.actor?.canOverrideRequired === true;
   const ordered = sortConstraintsPrecedence(constraintSet.constraints);
+  const supersededByRequired = /* @__PURE__ */ new Set();
   for (const c of ordered) {
     const afterObj = afterMap.get(c.objectId);
     const beforeObj = beforeMap.get(c.objectId);
-    const objName = objectLabel(afterObj ?? beforeObj, c.objectId);
+    const objName = objectLabel(afterObj ?? beforeObj, c.objectId, afterTextDoc ?? beforeTextDoc);
     const isRequired = c.tier === "required";
-    const blocks = isRequired ? !canOverrideRequired : stage === "variation";
-    const authoritySuffix = isRequired && c.authority ? ` Required by ${c.authority.source} (${c.authority.whoMayChange} may change this rule).` : "";
-    if (!isKnownConstraintKind(c.kind)) {
-      findings.push({
-        code: "unknown-preserved",
-        severity: "info",
-        blocking: false,
-        stage,
-        tier: c.tier,
-        constraintId: c.id,
-        kind: c.kind,
-        objectId: c.objectId,
-        objectName: objName,
-        message: `Preserved unknown constraint "${c.kind}" on "${objName}" without modification.`,
-        ...c.authority ? { authority: c.authority } : {}
-      });
+    const pairKey = `${c.objectId}\0${c.kind}`;
+    if (isRequired) {
+      supersededByRequired.add(pairKey);
+    } else if (supersededByRequired.has(pairKey)) {
       continue;
     }
+    const blocks = isRequired ? !canOverrideRequired : stage === "variation";
+    const authoritySuffix = isRequired && c.authority ? ` Required by ${c.authority.source} (${c.authority.whoMayChange} may change this rule).` : "";
     if (!afterObj) {
       findings.push({
         code: "missing-object",
@@ -68661,9 +68753,42 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
       });
       continue;
     }
+    if (!isKnownConstraintKind(c.kind)) {
+      if (isRequired) {
+        const mutated = beforeObj ? objectVisualDiffers(beforeObj, afterObj, beforeTextDoc, afterTextDoc) : false;
+        const failClosed = mutated || stage === "variation";
+        findings.push({
+          code: failClosed ? "unknown-required" : "unknown-preserved",
+          severity: failClosed ? "error" : "info",
+          blocking: failClosed && !canOverrideRequired,
+          stage,
+          tier: c.tier,
+          constraintId: c.id,
+          kind: c.kind,
+          objectId: c.objectId,
+          objectName: objName,
+          message: failClosed ? `Cannot verify required constraint "${c.kind}" on "${objName}" in this version; edits to this object are blocked.${authoritySuffix}` : `Preserved unknown required constraint "${c.kind}" on "${objName}" without modification.${authoritySuffix}`,
+          ...c.authority ? { authority: c.authority } : {}
+        });
+      } else {
+        findings.push({
+          code: "unknown-preserved",
+          severity: "info",
+          blocking: false,
+          stage,
+          tier: c.tier,
+          constraintId: c.id,
+          kind: c.kind,
+          objectId: c.objectId,
+          objectName: objName,
+          message: `Preserved unknown constraint "${c.kind}" on "${objName}" without modification.`
+        });
+      }
+      continue;
+    }
     if (c.kind === "words") {
-      const expectedText = c.expected?.text ?? (beforeObj ? objectTextOf(beforeObj) : void 0);
-      const actualText = objectTextOf(afterObj);
+      const expectedText = c.expected?.text ?? (beforeObj ? extractObjectText(beforeObj, beforeTextDoc) : void 0);
+      const actualText = extractObjectText(afterObj, afterTextDoc);
       if (expectedText !== void 0 && actualText !== expectedText) {
         const blocksWords = isRequired ? !canOverrideRequired : stage === "variation" || actorRole === "author";
         findings.push({
@@ -68819,6 +68944,7 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
     const constraintsByObj = /* @__PURE__ */ new Map();
     for (const c of ordered) {
       if (!isKnownConstraintKind(c.kind)) continue;
+      if (c.tier === "personal" && supersededByRequired.has(`${c.objectId}\0${c.kind}`)) continue;
       const list4 = constraintsByObj.get(c.objectId) ?? [];
       list4.push(c);
       constraintsByObj.set(c.objectId, list4);
@@ -68826,7 +68952,7 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
     const activeObjs = afterObjects.filter((o) => !o.hidden && o.kind !== "frame");
     const rectById = /* @__PURE__ */ new Map();
     for (const obj3 of activeObjs) {
-      rectById.set(obj3.id, effectiveRect(obj3));
+      rectById.set(obj3.id, effectiveRect(obj3, afterTextDoc));
     }
     for (const obj3 of activeObjs) {
       const rect = rectById.get(obj3.id);
@@ -68835,7 +68961,7 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
       const primary = objConstraints[0];
       const overflowsPage = rect.x < -0.5 || rect.y < -0.5 || rect.x + rect.w > page3.width + 0.5 || rect.y + rect.h > page3.height + 0.5;
       if (overflowsPage && (objConstraints.length > 0 || obj3.kind === "text")) {
-        const name = objectLabel(obj3, obj3.id);
+        const name = objectLabel(obj3, obj3.id, afterTextDoc);
         findings.push({
           code: "layout-overflow",
           severity: hasReq ? "error" : "warning",
@@ -68866,8 +68992,8 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
         const both = [...ca, ...cb];
         const req = both.find((c) => c.tier === "required");
         const primary = req ?? both[0];
-        const nameA = objectLabel(a, a.id);
-        const nameB = objectLabel(b, b.id);
+        const nameA = objectLabel(a, a.id, afterTextDoc);
+        const nameB = objectLabel(b, b.id, afterTextDoc);
         findings.push({
           code: "constraint-conflict",
           severity: req ? "error" : "warning",
@@ -68895,28 +69021,80 @@ function validateConstraints(afterObjects, constraintSetOrInherited, opts = { st
     preservedUnknowns: constraintSet.preservedUnknowns
   };
 }
+function findTamperedRequiredRule(beforeBox, afterBox, objectId) {
+  if (!beforeBox) return null;
+  const beforeRequired = readBoxConstraints(beforeBox, objectId).items.filter((c) => c.tier === "required");
+  if (!beforeRequired.length) return null;
+  if (!afterBox) return beforeRequired[0];
+  const afterRequired = readBoxConstraints(afterBox, objectId).items.filter((c) => c.tier === "required");
+  for (const req of beforeRequired) {
+    const match = afterRequired.find(
+      (cand) => cand.id === req.id && cand.kind === req.kind && cand.tier === "required" && stableJson(cand.expected ?? null) === stableJson(req.expected ?? null) && stableJson(cand.authority ?? null) === stableJson(req.authority ?? null)
+    );
+    if (!match) return req;
+  }
+  return null;
+}
 function validateOperations(objects, operations, opts = {}) {
   const actor = opts.actor ?? { role: "recipient", canOverrideRequired: false };
   const inherited4 = opts.inheritedRequired ?? [];
   const working = objects.map(cloneObject);
+  let currentTextDoc = opts.textDocument;
   const allowedOperations = [];
   const blockedOperations = [];
   const allFindings = [];
   for (const op of operations) {
     const beforeSnap = working.map(cloneObject);
+    const preConstraints = collectDocumentConstraints(beforeSnap, inherited4);
     const candidate = working.map(cloneObject);
     const idx = candidate.findIndex((o) => o.id === op.objectId);
     const targetBefore = idx >= 0 ? candidate[idx] : void 0;
+    const nextTextDoc = op.textDocument !== void 0 ? op.textDocument : currentTextDoc;
     if (op.action === "delete") {
       if (idx >= 0) candidate.splice(idx, 1);
     } else if (idx >= 0 && op.patch) {
       const merged = { ...candidate[idx], ...op.patch };
       candidate[idx] = merged;
     }
-    const baseSet = collectDocumentConstraints(beforeSnap, inherited4);
-    const res = validateConstraints(candidate, baseSet, {
+    const targetAfter = op.action === "delete" ? void 0 : idx >= 0 ? candidate[idx] : void 0;
+    if (!actor.canOverrideRequired && op.action !== "delete") {
+      const tampered = findTamperedRequiredRule(targetBefore, targetAfter, op.objectId);
+      if (tampered) {
+        const objName = objectLabel(targetBefore, op.objectId, currentTextDoc);
+        const source = tampered.authority?.source || "Managed policy";
+        const who = tampered.authority?.whoMayChange || "Policy owner";
+        const message2 = `Cannot remove or alter required rule "${tampered.kind}" on "${objName}". Required by ${source} (${who} may change this rule).`;
+        allFindings.push({
+          code: "required-rule-tampered",
+          severity: "error",
+          blocking: true,
+          stage: "edit",
+          tier: "required",
+          constraintId: tampered.id,
+          kind: tampered.kind,
+          objectId: op.objectId,
+          objectName: objName,
+          message: message2,
+          ...tampered.authority ? { authority: tampered.authority } : {}
+        });
+        blockedOperations.push({
+          opId: op.opId,
+          objectId: op.objectId,
+          objectName: objName,
+          constraintId: tampered.id,
+          kind: tampered.kind,
+          tier: "required",
+          reason: message2,
+          ...tampered.authority ? { authority: tampered.authority } : {}
+        });
+        continue;
+      }
+    }
+    const res = validateConstraints(candidate, preConstraints, {
       stage: "edit",
       beforeObjects: beforeSnap,
+      beforeTextDocument: currentTextDoc,
+      textDocument: nextTextDoc,
       page: opts.page,
       actor,
       inheritedRequired: inherited4
@@ -68930,7 +69108,7 @@ function validateOperations(objects, operations, opts = {}) {
       blockedOperations.push({
         opId: op.opId,
         objectId: op.objectId,
-        objectName: objectLabel(targetBefore, op.objectId),
+        objectName: objectLabel(targetBefore, op.objectId, currentTextDoc),
         constraintId: first.constraintId,
         kind: first.kind,
         tier: first.tier,
@@ -68941,6 +69119,7 @@ function validateOperations(objects, operations, opts = {}) {
     }
     working.length = 0;
     working.push(...candidate);
+    currentTextDoc = nextTextDoc;
     allowedOperations.push(op);
   }
   return {
@@ -68968,20 +69147,25 @@ function mulberry322(seed) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-function stateFingerprint(objects, constraintSet, page3) {
+function stateFingerprint(objects, constraintSet, page3, textDocument2) {
   const parts = [`page:${page3.width}x${page3.height}`];
   for (const o of objects) {
     parts.push(
-      `${o.id}|${o.kind ?? ""}|${o.x ?? ""}|${o.y ?? ""}|${o.w ?? ""}|${o.h ?? ""}|${o.fontSize ?? ""}|${o.text ?? ""}|${o.fit ?? ""}|${o.imgpos ?? ""}|${JSON.stringify(o.imageFraming ?? null)}`
+      `${o.id}|${o.kind ?? ""}|${o.x ?? ""}|${o.y ?? ""}|${o.w ?? ""}|${o.h ?? ""}|${o.fontSize ?? ""}|${extractObjectText(o, textDocument2)}|${o.fit ?? ""}|${o.imgpos ?? ""}|${JSON.stringify(o.imageFraming ?? null)}`
     );
   }
   for (const c of constraintSet.constraints) {
-    parts.push(`${c.tier}:${c.objectId}:${c.kind}:${JSON.stringify(c.expected ?? null)}`);
+    parts.push(`${c.tier}:${c.objectId}:${c.kind}:${stableJson(c.expected ?? null)}`);
   }
   return parts.join("||");
 }
 function isPinned(constraints, objectId, kind) {
   return constraints.find((c) => c.objectId === objectId && c.kind === kind);
+}
+function hasUnknownRequired(constraints, objectId) {
+  return constraints.some(
+    (c) => c.objectId === objectId && c.tier === "required" && !isKnownConstraintKind(c.kind)
+  );
 }
 function applyPatchesToObjects(objects, boxPatches) {
   return objects.map((obj3) => {
@@ -68995,13 +69179,13 @@ function applyPatchesToObjects(objects, boxPatches) {
     return next2;
   });
 }
-function describePatchChanges(beforeObjects, boxPatches, keptSummary) {
+function describePatchChanges(beforeObjects, boxPatches, keptSummary, textDocument2) {
   const byId = new Map(beforeObjects.map((o) => [o.id, o]));
   const changes = [];
   for (const [id5, patch] of Object.entries(boxPatches)) {
     const before = byId.get(id5);
     if (!before) continue;
-    const name = objectLabel(before, id5);
+    const name = objectLabel(before, id5, textDocument2);
     const notes = [];
     const dx = patch.x !== void 0 ? round1(finiteNumber(patch.x) - finiteNumber(before.x)) : 0;
     const dy = patch.y !== void 0 ? round1(finiteNumber(patch.y) - finiteNumber(before.y)) : 0;
@@ -69054,7 +69238,7 @@ function describePatchChanges(beforeObjects, boxPatches, keptSummary) {
     movedSummary: `${movedPart}${keptPart}`.trim()
   };
 }
-function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
+function buildSafeAlternatives(objects, constraintSet, page3, baseValidation, textDocument2) {
   const alts = [];
   const byId = new Map(objects.map((o) => [o.id, o]));
   const focalFinding = baseValidation.findings.find((f) => f.code === "focal-subject-clipped");
@@ -69062,22 +69246,32 @@ function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
     const obj3 = byId.get(focalFinding.objectId);
     const c = constraintSet.constraints.find((x) => x.id === focalFinding.constraintId);
     const focal = c?.expected?.focalSubject ?? { x: 50, y: 50, radius: 12 };
-    if (obj3) {
-      alts.push({
-        id: `alt-adjust-crop-${obj3.id}`,
-        kind: "adjust-crop",
-        label: `Reframe "${focalFinding.objectName}" around focal subject`,
-        description: `Switches "${focalFinding.objectName}" to contain framing centred on (${focal.x}%, ${focal.y}%) so the subject stays visible while keeping required rules intact.`,
-        undoable: true,
-        keepsRequiredIntact: true,
-        boxPatches: {
-          [obj3.id]: {
-            fit: "contain",
-            imgpos: "center",
-            imageFraming: { x: focal.x, y: focal.y, zoom: 100 }
-          }
+    if (obj3 && !hasUnknownRequired(constraintSet.constraints, obj3.id)) {
+      const cropPatches = {
+        [obj3.id]: {
+          fit: "contain",
+          imgpos: "center",
+          imageFraming: { x: focal.x, y: focal.y, zoom: 100 }
         }
+      };
+      const testObjs = applyPatchesToObjects(objects, cropPatches);
+      const testVal = validateConstraints(testObjs, constraintSet, {
+        stage: "variation",
+        beforeObjects: objects,
+        textDocument: textDocument2,
+        page: page3
       });
+      if (testVal.valid) {
+        alts.push({
+          id: `alt-adjust-crop-${obj3.id}`,
+          kind: "adjust-crop",
+          label: `Reframe "${focalFinding.objectName}" around focal subject`,
+          description: `Switches "${focalFinding.objectName}" to contain framing centred on (${focal.x}%, ${focal.y}%) so the subject stays visible while keeping required rules intact.`,
+          undoable: true,
+          keepsRequiredIntact: true,
+          boxPatches: cropPatches
+        });
+      }
     }
   }
   const layoutFindings2 = baseValidation.findings.filter(
@@ -69091,16 +69285,16 @@ function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
     const movable = objects.filter((o) => !o.hidden && o.kind !== "frame");
     const pinnedRects = [];
     for (const o of movable) {
-      const r5 = effectiveRect(o);
+      const r5 = effectiveRect(o, textDocument2);
       neededW = Math.max(neededW, Math.ceil(r5.x + r5.w + 32));
       neededH = Math.max(neededH, Math.ceil(r5.y + r5.h + 32));
-      if (isPinned(constraintSet.constraints, o.id, "position")) {
+      if (isPinned(constraintSet.constraints, o.id, "position") || hasUnknownRequired(constraintSet.constraints, o.id)) {
         pinnedRects.push(r5);
       }
     }
     for (const o of movable) {
-      if (isPinned(constraintSet.constraints, o.id, "position")) continue;
-      const r5 = effectiveRect(o);
+      if (isPinned(constraintSet.constraints, o.id, "position") || hasUnknownRequired(constraintSet.constraints, o.id)) continue;
+      const r5 = effectiveRect(o, textDocument2);
       const collides = pinnedRects.some((pr) => rectsOverlap(r5, pr, 12));
       if (collides) {
         const lowestPinned = pinnedRects.reduce((acc, pr) => Math.max(acc, pr.y + pr.h), 0);
@@ -69116,18 +69310,28 @@ function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
       neededW = Math.ceil(neededW / 10) * 10;
       neededH = Math.ceil(neededH / 10) * 10;
     }
-    alts.push({
-      id: `alt-larger-page-${neededW}x${neededH}`,
-      kind: "larger-page",
-      label: `Use a larger page (${neededW}x${neededH}px)`,
-      description: `Expands the page to ${neededW}x${neededH}px so every kept object fits cleanly without breaking any required rule.`,
-      undoable: true,
-      keepsRequiredIntact: true,
-      proposedPage: { width: neededW, height: neededH },
-      ...Object.keys(reflowPatches).length ? { boxPatches: reflowPatches } : {}
+    const proposedPage = { width: neededW, height: neededH };
+    const testLargerObjs = applyPatchesToObjects(objects, reflowPatches);
+    const largerCheck = validateConstraints(testLargerObjs, constraintSet, {
+      stage: "variation",
+      beforeObjects: objects,
+      textDocument: textDocument2,
+      page: proposedPage
     });
+    if (largerCheck.valid) {
+      alts.push({
+        id: `alt-larger-page-${neededW}x${neededH}`,
+        kind: "larger-page",
+        label: `Use a larger page (${neededW}x${neededH}px)`,
+        description: `Expands the page to ${neededW}x${neededH}px so every kept object fits cleanly without breaking any required rule.`,
+        undoable: true,
+        keepsRequiredIntact: true,
+        proposedPage,
+        ...Object.keys(reflowPatches).length ? { boxPatches: reflowPatches } : {}
+      });
+    }
     for (const o of movable) {
-      if (o.kind !== "text") continue;
+      if (o.kind !== "text" || hasUnknownRequired(constraintSet.constraints, o.id)) continue;
       const fs = finiteNumber(o.fontSize, 24);
       const wordsPin = isPinned(constraintSet.constraints, o.id, "words");
       const minFs = wordsPin?.expected?.minFontSize ?? MIN_LEGIBLE_FONT_PX;
@@ -69139,14 +69343,15 @@ function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
           const testVal = validateConstraints(testObjs, constraintSet, {
             stage: "variation",
             beforeObjects: objects,
+            textDocument: textDocument2,
             page: page3
           });
           if (testVal.valid) {
             alts.push({
               id: `alt-tighten-text-${o.id}`,
               kind: "fit-unconstrained-text",
-              label: `Fit "${objectLabel(o, o.id)}" at ${smallerFs}px`,
-              description: `Reduces "${objectLabel(o, o.id)}" to ${smallerFs}px while keeping every word and required rule intact.`,
+              label: `Fit "${objectLabel(o, o.id, textDocument2)}" at ${smallerFs}px`,
+              description: `Reduces "${objectLabel(o, o.id, textDocument2)}" to ${smallerFs}px while keeping every word and required rule intact.`,
               undoable: true,
               keepsRequiredIntact: true,
               boxPatches: testPatches
@@ -69163,10 +69368,14 @@ function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
     for (const cid of candidateIds) {
       const c = constraintSet.constraints.find((item2) => item2.id === cid);
       if (c?.tier !== "personal" || !isKnownConstraintKind(c.kind)) continue;
+      const hasRequiredSame = constraintSet.constraints.some(
+        (item2) => item2.tier === "required" && item2.objectId === c.objectId && item2.kind === c.kind
+      );
+      if (hasRequiredSame) continue;
       const key2 = `${c.objectId}:${c.kind}`;
       if (seenPersonal.has(key2)) continue;
       seenPersonal.add(key2);
-      const name = objectLabel(byId.get(c.objectId), c.objectId);
+      const name = objectLabel(byId.get(c.objectId), c.objectId, textDocument2);
       alts.push({
         id: `alt-release-personal-${c.objectId}-${c.kind}`,
         kind: "release-personal",
@@ -69180,7 +69389,7 @@ function buildSafeAlternatives(objects, constraintSet, page3, baseValidation) {
   }
   return alts;
 }
-function buildConflicts(objects, constraintSet, validation) {
+function buildConflicts(objects, constraintSet, validation, textDocument2) {
   const byId = new Map(objects.map((o) => [o.id, o]));
   const conflicts = [];
   const seen = /* @__PURE__ */ new Set();
@@ -69200,7 +69409,7 @@ function buildConflicts(objects, constraintSet, validation) {
     conflicts.push({
       id: `conflict-${conflicts.length + 1}`,
       objectIds: objIds,
-      objectNames: objIds.map((id5) => objectLabel(byId.get(id5), id5)),
+      objectNames: objIds.map((id5) => objectLabel(byId.get(id5), id5, textDocument2)),
       constraintIds: cIds,
       tiers,
       message: f.message,
@@ -69214,25 +69423,27 @@ function evaluateConstrainedVariants(req) {
   const round15 = Math.max(0, Math.floor(req.round ?? 0));
   const seedStr = String(req.seed);
   const constraintSet = req.constraints ?? collectDocumentConstraints(req.objects, req.inheritedRequired);
-  const summary = summarizeActiveProtections(req.objects, constraintSet);
-  const fingerprint2 = stateFingerprint(req.objects, constraintSet, req.page);
+  const summary = summarizeActiveProtections(req.objects, constraintSet, req.textDocument);
+  const fingerprint2 = stateFingerprint(req.objects, constraintSet, req.page, req.textDocument);
   const prng = mulberry322(fnv1a32(`${fingerprint2}|seed:${seedStr}|dir:${req.direction ?? ""}|r:${round15}`));
   const baseValidation = validateConstraints(req.objects, constraintSet, {
     stage: "variation",
     beforeObjects: req.objects,
+    textDocument: req.textDocument,
     page: req.page
   });
   const focusSet = req.focusObjectIds?.length ? new Set(req.focusObjectIds) : null;
   const targets = req.objects.filter(
     (o) => !o.hidden && o.kind !== "frame" && (!focusSet || focusSet.has(o.id))
   );
+  const mutableTargets = targets.filter((o) => !hasUnknownRequired(constraintSet.constraints, o.id));
   const rawCandidates = [];
   const stepNudge = (round15 + 1) * 16 + Math.round(prng() * 8);
   const accentPalette = ["#0f5132", "#1d4ed8", "#111827", "#7c2d12", "#1e3a8a"];
   const pickAccent = (offset) => accentPalette[(Math.floor(prng() * accentPalette.length) + offset) % accentPalette.length];
   const buildBalancedShift = (id5, label6, description, direction2, dyFactor, fontScale, scaleFactor) => {
     const patches = {};
-    for (const obj3 of targets) {
+    for (const obj3 of mutableTargets) {
       const p = {};
       const posPin = isPinned(constraintSet.constraints, obj3.id, "position");
       const propPin = isPinned(constraintSet.constraints, obj3.id, "proportions");
@@ -69304,7 +69515,7 @@ function evaluateConstrainedVariants(req) {
   {
     const patches = {};
     const ink = pickAccent(round15);
-    for (const obj3 of targets) {
+    for (const obj3 of mutableTargets) {
       if (obj3.kind === "text") {
         const curInk = objectColorOf(obj3).toLowerCase();
         const nextInk = curInk === ink.toLowerCase() ? pickAccent(round15 + 1) : ink;
@@ -69334,7 +69545,7 @@ function evaluateConstrainedVariants(req) {
   }
   {
     const patches = {};
-    for (const obj3 of targets) {
+    for (const obj3 of mutableTargets) {
       if (obj3.kind !== "image") continue;
       const focalPin = isPinned(constraintSet.constraints, obj3.id, "focal-subject");
       const focal = focalPin?.expected?.focalSubject ?? { x: 50, y: 50, radius: 12 };
@@ -69364,13 +69575,14 @@ function evaluateConstrainedVariants(req) {
     if (validVariants.length >= limit3) break;
     if (!Object.keys(cand.boxPatches).length) continue;
     const patchedObjects = applyPatchesToObjects(req.objects, cand.boxPatches);
-    const sig2 = JSON.stringify(cand.boxPatches);
+    const sig2 = stableJson(cand.boxPatches);
     if (seenSignatures.has(sig2)) continue;
-    const { changes, movedSummary } = describePatchChanges(req.objects, cand.boxPatches, summary);
+    const { changes, movedSummary } = describePatchChanges(req.objects, cand.boxPatches, summary, req.textDocument);
     if (!changes.length) continue;
     const validation = validateConstraints(patchedObjects, constraintSet, {
       stage: "variation",
       beforeObjects: req.objects,
+      textDocument: req.textDocument,
       page: req.page
     });
     if (!validation.valid) continue;
@@ -69390,13 +69602,13 @@ function evaluateConstrainedVariants(req) {
     });
   }
   if (validVariants.length === 0) {
-    const conflicts = buildConflicts(req.objects, constraintSet, baseValidation);
+    const conflicts = buildConflicts(req.objects, constraintSet, baseValidation, req.textDocument);
     if (conflicts.length === 0) {
       const targetConstraints = constraintSet.constraints.filter(
-        (c) => targets.some((t) => t.id === c.objectId) && isKnownConstraintKind(c.kind)
+        (c) => targets.some((t) => t.id === c.objectId)
       );
       const primary = targetConstraints[0];
-      const names = targets.map((t) => objectLabel(t, t.id));
+      const names = targets.map((t) => objectLabel(t, t.id, req.textDocument));
       conflicts.push({
         id: "conflict-overconstrained",
         objectIds: targets.map((t) => t.id),
@@ -69407,20 +69619,13 @@ function evaluateConstrainedVariants(req) {
         authorities: targetConstraints.map((c) => c.authority).filter((a) => Boolean(a))
       });
     }
-    const safeAlternatives = buildSafeAlternatives(req.objects, constraintSet, req.page, baseValidation);
-    if (safeAlternatives.length === 0) {
-      const nextW = Math.ceil(req.page.width * 1.25 / 10) * 10;
-      const nextH = Math.ceil(req.page.height * 1.25 / 10) * 10;
-      safeAlternatives.push({
-        id: `alt-larger-page-${nextW}x${nextH}`,
-        kind: "larger-page",
-        label: `Use a larger page (${nextW}x${nextH}px)`,
-        description: `Expands the page to ${nextW}x${nextH}px to give constrained items room without breaking any required rule.`,
-        undoable: true,
-        keepsRequiredIntact: true,
-        proposedPage: { width: nextW, height: nextH }
-      });
-    }
+    const safeAlternatives = buildSafeAlternatives(
+      req.objects,
+      constraintSet,
+      req.page,
+      baseValidation,
+      req.textDocument
+    );
     return {
       status: "conflict",
       seed: seedStr,
@@ -69443,7 +69648,7 @@ function evaluateConstrainedVariants(req) {
     safeAlternatives: []
   };
 }
-var WHAT_STAYS_SCHEMA_VERSION, WHAT_STAYS_BOX_FIELD, KNOWN_CONSTRAINT_KINDS, KNOWN_KIND_SET, ASPECT_REL_TOLERANCE, POSITION_PX_TOLERANCE, MIN_LEGIBLE_FONT_PX, MAX_CONSTRAINTS_PER_BOX, KNOWN_ENVELOPE_KEYS, KNOWN_ITEM_KEYS;
+var WHAT_STAYS_SCHEMA_VERSION, WHAT_STAYS_BOX_FIELD, KNOWN_CONSTRAINT_KINDS, KNOWN_KIND_SET, ASPECT_REL_TOLERANCE, POSITION_PX_TOLERANCE, MIN_LEGIBLE_FONT_PX, KNOWN_ENVELOPE_KEYS, KNOWN_ITEM_KEYS;
 var init_what_stays = __esm({
   "engine/src/what-stays.ts"() {
     "use strict";
@@ -69459,7 +69664,6 @@ var init_what_stays = __esm({
     ASPECT_REL_TOLERANCE = 0.015;
     POSITION_PX_TOLERANCE = 0.5;
     MIN_LEGIBLE_FONT_PX = 14;
-    MAX_CONSTRAINTS_PER_BOX = 64;
     KNOWN_ENVELOPE_KEYS = /* @__PURE__ */ new Set(["version", "v", "items"]);
     KNOWN_ITEM_KEYS = /* @__PURE__ */ new Set([
       "id",
@@ -69469,8 +69673,7 @@ var init_what_stays = __esm({
       "enforcesAccessControl",
       "label",
       "expected",
-      "authority",
-      "extra"
+      "authority"
     ]);
   }
 });
@@ -69531,7 +69734,11 @@ function validateDocument(target2, opts = {}) {
     const constraintCheck = validateConstraints(
       target2.value.boxes,
       opts.inheritedRequired,
-      { stage: opts.constraintStage ?? "save", inheritedRequired: opts.inheritedRequired }
+      {
+        stage: opts.constraintStage ?? "save",
+        inheritedRequired: opts.inheritedRequired,
+        textDocument: target2.value.textDocument
+      }
     );
     for (const finding4 of constraintCheck.findings) {
       const issue2 = { path: `/boxes/${finding4.objectId}/${WHAT_STAYS_BOX_FIELD}`, message: finding4.message };
@@ -130892,12 +131099,12 @@ var init_rebrand_decisions = __esm({
 function unique2(ids3) {
   return [...new Set(ids3)];
 }
-function stableJson(value2) {
-  if (Array.isArray(value2)) return `[${value2.map(stableJson).join(",")}]`;
+function stableJson2(value2) {
+  if (Array.isArray(value2)) return `[${value2.map(stableJson2).join(",")}]`;
   if (value2 !== null && typeof value2 === "object") {
     const rec2 = value2;
     const keys2 = Object.keys(rec2).filter((key2) => rec2[key2] !== void 0).sort();
-    return `{${keys2.map((key2) => `${JSON.stringify(key2)}:${stableJson(rec2[key2])}`).join(",")}}`;
+    return `{${keys2.map((key2) => `${JSON.stringify(key2)}:${stableJson2(rec2[key2])}`).join(",")}}`;
   }
   return JSON.stringify(value2) ?? "null";
 }
@@ -131134,7 +131341,7 @@ function resetSlideDecisions(plan, slideIds, opts = {}) {
       if (object5 && reset.decision === void 0) forget.set(JSON.stringify([object5.fingerprint, slide.id]), slide.id);
       return reset;
     });
-    if (stableJson(next2) !== stableJson(slide)) touched.push(slide.id);
+    if (stableJson2(next2) !== stableJson2(slide)) touched.push(slide.id);
     return next2;
   });
   const decisions = plan.decisions.filter((memory) => {
@@ -131327,12 +131534,12 @@ function contrast2(a, b) {
   const ratio = contrastRatio(x, y);
   return Number.isFinite(ratio) ? ratio : 0;
 }
-function stableJson2(value2) {
-  if (Array.isArray(value2)) return `[${value2.map(stableJson2).join(",")}]`;
+function stableJson3(value2) {
+  if (Array.isArray(value2)) return `[${value2.map(stableJson3).join(",")}]`;
   if (value2 !== null && typeof value2 === "object") {
     const rec2 = value2;
     const keys2 = Object.keys(rec2).filter((key2) => rec2[key2] !== void 0).sort();
-    return `{${keys2.map((key2) => `${JSON.stringify(key2)}:${stableJson2(rec2[key2])}`).join(",")}}`;
+    return `{${keys2.map((key2) => `${JSON.stringify(key2)}:${stableJson3(rec2[key2])}`).join(",")}}`;
   }
   return JSON.stringify(value2) ?? "null";
 }
@@ -131649,7 +131856,7 @@ function mergeColors(current, solved) {
   const colors = current.map((row) => {
     const next2 = byUse.get(row.useId);
     if (!next2) return row;
-    if (stableJson2(next2) === stableJson2(row)) return row;
+    if (stableJson3(next2) === stableJson3(row)) return row;
     changed.push(row.useId);
     return next2;
   });
@@ -131682,7 +131889,7 @@ function setDeckTheme(plan, theme, opts = {}) {
   const designSystem2 = { ...plan.designSystem };
   if (next2) designSystem2.theme = next2;
   else delete designSystem2.theme;
-  const themeChanged = stableJson2(plan.designSystem.theme ?? null) !== stableJson2(next2 ?? null);
+  const themeChanged = stableJson3(plan.designSystem.theme ?? null) !== stableJson3(next2 ?? null);
   let colors = plan.colors;
   let changed = [];
   let issues = [];
@@ -175946,6 +176153,7 @@ __export(src_exports, {
   extractC2paStore: () => extractC2paStore,
   extractFileMetadata: () => extractFileMetadata,
   extractMarkdown: () => extractMarkdown,
+  extractObjectText: () => extractObjectText,
   extractPageText: () => extractPageText,
   extractPenpotProject: () => extractPenpotProject,
   extractPlainText: () => extractPlainText,

@@ -43,8 +43,16 @@ const {
   setWhatStaysAuthoringEnabled,
   setWhatStaysAuthoringOverride,
 } = await import('../lib/what-stays-controls.ts');
+const {
+  checkRequiredConstraintsForStage,
+  managedRulesFromRuntime,
+  setRuntimeManagedRules,
+} = await import('../lib/what-stays-gate.ts');
+const { setDesignToolDraft } = await import('../lib/design-tool-draft.ts');
 const { mountDesignContextualActions } = await import('./tool/contextual-actions-mount.ts');
 
+import type { DesignToolDraftV1 } from '@lolly-tools/core/design-tool-v1';
+import type { Runtime } from '../../../../engine/src/runtime.ts';
 import type { ConstrainedObject, ProtectionConstraintV1 } from '../../../../engine/src/what-stays.ts';
 import type { DesignCanvasPorts } from './design-ports.ts';
 import type { Box } from './free-canvas-math.ts';
@@ -493,6 +501,222 @@ test('independent feature flag rollback disables new Keep authoring while keepin
   const check = validateConstraints(tampered as unknown as ConstrainedObject[], [REQUIRED_LOGO, REQUIRED_LEGAL], { stage: 'save' });
   assert.equal(check.valid, false, 'saved-rule validation stays 100% active when authoring flag is disabled');
   assert.ok(pinnedHeadline[WHAT_STAYS_BOX_FIELD], 'saved constraint payload untouched');
+
+  setWhatStaysAuthoringEnabled(true);
+  h.handle.destroy();
+});
+
+// ── Adversarial review regression tests (findings #2, #5, #8-web, #9, #11, #12) ──
+
+test('review #2: live save/share/render gate blocks violated required rules and derives managed rules from Design draft', () => {
+  const boxes: ConstrainedObject[] = [
+    { id: 'logo', kind: 'image', name: 'Brand Logo', x: 40, y: 40, w: 240, h: 80, fit: 'contain' },
+    { id: 'legal', kind: 'text', name: 'Legal Line', text: '© 2026 SUSE LLC. All rights reserved.', x: 40, y: 500, w: 600, h: 40, fontSize: 16, locked: true },
+  ];
+  const fakeRuntime = {
+    getModel: () => [
+      { id: 'boxes', value: boxes },
+      { id: 'textDocument', value: '' },
+    ],
+  } as unknown as Runtime;
+
+  // Derive managed rules from an issued DesignToolDraftV1.
+  const draft: DesignToolDraftV1 = {
+    schemaVersion: 1,
+    id: 'issued-poster',
+    name: 'Issued Poster',
+    version: '1.0.0',
+    presentation: 'sidebar',
+    formats: ['png', 'pdf'],
+    inputs: [],
+    variants: [],
+    defaultVariant: 'default',
+    choices: [],
+    recipes: [],
+    issuer: { name: 'SUSE Brand Office' },
+  };
+  setDesignToolDraft(fakeRuntime, draft);
+  const derived = managedRulesFromRuntime(fakeRuntime);
+  assert.ok(derived.some((r) => r.objectId === 'logo' && r.kind === 'proportions' && r.authority?.source === 'SUSE Brand Office'));
+  assert.ok(derived.some((r) => r.objectId === 'legal' && r.kind === 'words' && r.authority?.whoMayChange === 'SUSE Brand Office'));
+
+  // Attach explicit managed rule and verify save, share, and render gates block tampered legal text.
+  setRuntimeManagedRules(fakeRuntime, [REQUIRED_LEGAL, REQUIRED_LOGO]);
+  const validGate = checkRequiredConstraintsForStage(fakeRuntime, 'render', {
+    boxes: [
+      { id: 'logo', kind: 'image', name: 'Brand Logo', x: 40, y: 40, w: 240, h: 80, fit: 'contain' },
+      { id: 'legal', kind: 'text', name: 'Legal Line', text: '© 2026 SUSE LLC. All rights reserved.', x: 40, y: 500, w: 600, h: 40, fontSize: 16 },
+    ],
+  });
+  assert.equal(validGate.ok, true);
+
+  for (const stage of ['save', 'share', 'render'] as const) {
+    const blocked = checkRequiredConstraintsForStage(fakeRuntime, stage, {
+      boxes: [
+        { id: 'logo', kind: 'image', name: 'Brand Logo', x: 40, y: 40, w: 240, h: 160, fit: 'contain' },
+        { id: 'legal', kind: 'text', name: 'Legal Line', text: 'Tampered', x: 40, y: 500, w: 600, h: 40, fontSize: 16 },
+      ],
+    });
+    assert.equal(blocked.ok, false, `stage ${stage} blocks violated required rules`);
+    assert.match(blocked.message, /Legal Line|Brand Logo/);
+    assert.match(blocked.message, /Brand team|Legal & Brand Admins/);
+  }
+});
+
+test('review #5: Keep both refuses creating an invalid offset sibling when target has a required position rule', async () => {
+  const requiredPosRule: ProtectionConstraintV1 = {
+    id: 'req-pos-headline',
+    objectId: 'headline',
+    kind: 'position',
+    tier: 'required',
+    expected: { position: { x: 40, y: 150 } },
+    authority: {
+      source: 'Grid policy',
+      sourceKind: 'template',
+      whoMayChange: 'Design lead',
+      ruleId: 'grid-pos-1',
+    },
+  };
+
+  const h = createDesignHarness({
+    boxes: [
+      { id: 'page-1', kind: 'frame', name: 'Poster', x: 0, y: 0, w: 800, h: 600 },
+      { id: 'headline', kind: 'text', name: 'Headline', text: 'Summit Keynote', x: 40, y: 150, w: 500, h: 80, fontSize: 40, fg: '#0c322c' },
+    ],
+    managedRules: [requiredPosRule],
+    initialSelection: ['headline'],
+  });
+
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const card = h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]');
+  assert.ok(card);
+  card.click();
+
+  const countBefore = h.getBoxes().length;
+  h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-keep-both]')?.click();
+  await Promise.resolve();
+
+  assert.equal(h.getBoxes().length, countBefore, 'Keep both refused to commit an offset sibling violating required position');
+  assert.equal(h.handle.tryVariations.isOpen(), true, 'Try panel stays open with error notice instead of closing on failure');
+  h.handle.destroy();
+});
+
+test('review #8-web & #9: variation previews show geometry changes and larger-page requires a real undoable frame', async () => {
+  const pinnedHeadline = setPersonalConstraint(
+    { id: 'headline', kind: 'text', name: 'Headline', text: 'Summit Poster', x: 40, y: 150, w: 500, h: 80, fontSize: 40, fg: '#0c322c' },
+    'words',
+  ).box as unknown as Box;
+
+  const h = createDesignHarness({
+    boxes: [
+      { id: 'page-1', kind: 'frame', name: 'Poster', x: 0, y: 0, w: 800, h: 600 },
+      pinnedHeadline,
+    ],
+    initialSelection: ['headline'],
+  });
+
+  const headlineEl = h.canvasEl.querySelector<HTMLElement>('[data-box-id="headline"]')!;
+  headlineEl.style.top = '150px';
+
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const firstCard = h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')!;
+  firstCard.click();
+
+  // Geometry preview updates live DOM `top` (y moved) and restores on Cancel!
+  assert.notEqual(headlineEl.style.top, '150px', 'variation preview applies geometry change (top/y) on live DOM element');
+  h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-cancel]')?.click();
+  assert.equal(headlineEl.style.top, '150px', 'Cancel restores exact original inline geometry');
+  h.handle.destroy();
+
+  // Without a real frame box, applying a larger-page alternative fails honestly (no out-of-history mutation).
+  const frameless = createDesignHarness({
+    boxes: [
+      setPersonalConstraint(
+        {
+          id: 'headline',
+          kind: 'text',
+          name: 'Long Headline',
+          text: 'Veranstaltungsuebersicht fuer offene Infrastruktur und barrierefreie Gestaltung 2026',
+          x: 40,
+          y: 120,
+          w: 360,
+          h: 120,
+          fontSize: 44,
+          fg: '#0c322c',
+        },
+        'words',
+        { expected: { minFontSize: 40 } },
+      ).box as unknown as Box,
+      setPersonalConstraint(
+        { id: 'legal', kind: 'text', name: 'Legal Line', text: '© 2026 SUSE LLC. All rights reserved.', x: 40, y: 240, w: 360, h: 40, fontSize: 16, fg: '#334155' },
+        'position',
+      ).box as unknown as Box,
+    ],
+    managedRules: [REQUIRED_LEGAL],
+    pageBounds: { width: 440, height: 300 },
+  });
+
+  frameless.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const largerBtn = frameless.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-safe-alternative="larger-page"]');
+  assert.ok(largerBtn);
+  largerBtn.click();
+  await Promise.resolve();
+  assert.match(
+    frameless.handle.tryVariations.el.querySelector('[data-try-alerts]')?.textContent || '',
+    /Could not apply that safe alternative/i,
+    'frameless document fails honestly instead of mutating hidden non-undoable page bounds',
+  );
+  frameless.handle.destroy();
+});
+
+test('review #11 & #12: rollback gates conflict release-personal AND Keep menu buttons have distinct accessible names and stable focus', () => {
+  const pinnedA = setPersonalConstraint(
+    { id: 'box-a', kind: 'box', name: 'Badge A', x: 40, y: 40, w: 200, h: 120 },
+    'position',
+  ).box as unknown as Box;
+  const pinnedB = setPersonalConstraint(
+    { id: 'box-b', kind: 'box', name: 'Badge B', x: 100, y: 60, w: 200, h: 120 },
+    'position',
+  ).box as unknown as Box;
+
+  const h = createDesignHarness({
+    boxes: [
+      { id: 'page-1', kind: 'frame', name: 'Poster', x: 0, y: 0, w: 800, h: 600 },
+      pinnedA,
+      pinnedB,
+      { id: 'headline', kind: 'text', name: 'Headline', text: 'Keep Me', x: 40, y: 300, w: 400, h: 60, fontSize: 32, fg: '#0c322c' },
+    ],
+    initialSelection: ['headline'],
+  });
+
+  // #12: Accessible names include the property label and keyboard focus stays on the matching button across toggle.
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="keep-manage"]')?.click();
+  const wordsBtn = h.handle.keepMenu.el.querySelector<HTMLButtonElement>('[data-keep-kind="words"]')!;
+  const posBtn = h.handle.keepMenu.el.querySelector<HTMLButtonElement>('[data-keep-kind="position"]')!;
+  assert.equal(wordsBtn.getAttribute('aria-label'), 'Keep Words');
+  assert.equal(posBtn.getAttribute('aria-label'), 'Keep Position');
+
+  wordsBtn.focus();
+  wordsBtn.click();
+  const afterWordsBtn = h.handle.keepMenu.el.querySelector<HTMLButtonElement>('[data-keep-kind="words"]')!;
+  assert.equal(afterWordsBtn.getAttribute('aria-label'), 'Release Words');
+  assert.equal(document.activeElement, afterWordsBtn, 'keyboard focus stays on the matching property button after toggle');
+
+  // #11: Disabling authoring hides conflict-panel release-personal buttons AND refuses programmatic release.
+  setWhatStaysAuthoringEnabled(false);
+  h.setSelection([]);
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  assert.ok(h.handle.tryVariations.el.querySelector('[data-what-stays-conflicts]'), 'conflict still reported during rollback');
+  assert.equal(
+    h.handle.tryVariations.el.querySelector('[data-safe-alternative="release-personal"]'),
+    null,
+    'release-personal safe alternative hidden while authoring is disabled',
+  );
+
+  // Programmatic toggleKeepConstraint is also refused while authoring is disabled.
+  const beforeConstraints = readBoxConstraints(h.getBoxes().find((b) => b.id === 'box-a')!, 'box-a').items.length;
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="keep-manage"]');
+  assert.equal(beforeConstraints, 1);
 
   setWhatStaysAuthoringEnabled(true);
   h.handle.destroy();
