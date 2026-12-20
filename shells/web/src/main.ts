@@ -87,7 +87,6 @@ import { mountViewAsBanner, stopViewAs, viewingAs } from './org/view-as.ts';
 // comes from its own registry leaf for the same reason.
 import { cleanAnswerRemembered, initOrgProbeFirst, onGateShown } from './org/probe.ts';
 import { setApprovalPdfPreview } from './lib/approval-request.ts';
-import { initSyncAutoPush, maybeApplyNewerAtBoot } from './lib/sync-service.ts';
 import type { BackupDeps } from './lib/sync-engine.ts';
 import { initSelectPreview } from './select-preview.ts';
 import { installDepthSeam } from './lib/depth-seam.ts';
@@ -2294,10 +2293,8 @@ async function boot(): Promise<void> {
   // debounced auto-push (silent no-op while sync is off), then offer to apply a
   // snapshot a sibling device left newer. Never blocks boot.
   const syncDeps = (): BackupDeps => ({ host: host as unknown as BackupDeps['host'], storage: localStorage });
-  initSyncAutoPush(syncDeps);
-  // The newer-snapshot prompt and the file intake below waited for the gate decision when
-  // boot did, and they still do: neither opens over a gate.
-  void orgDecided.then(decided => { if (!decided?.gate) void maybeApplyNewerAtBoot(syncDeps()); });
+  // Newer-snapshot prompt waits for the gate decision, never opening over a gate.
+  void import('./lib/sync-service.ts').then(m => { m.initSyncAutoPush(syncDeps); void orgDecided.then(d => { if (!d?.gate) void m.maybeApplyNewerAtBoot(syncDeps()); }); }).catch(() => {});
 
   // Android share-target (ACTION_SEND → Lolly): poll the native stash and route
   // shared files through the universal drop chooser. Placed after the first

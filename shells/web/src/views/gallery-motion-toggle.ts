@@ -10,7 +10,7 @@ import {
   subscribeMotionPreviewsEnabled,
   syncMotionPreviewsAttr,
 } from '../lib/motion-preview-gate.ts';
-import { escapeHtml } from '../utils.ts';
+import { escape as escapeHtml } from '../utils.ts';
 
 /**
  * Independent kill-switch checkbox markup for the Gallery View options popover.

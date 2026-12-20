@@ -32,7 +32,6 @@ import {
 import { previewContextSignature } from '../lib/preview-recipe.ts';
 import { onStartupMotionResume } from '../lib/startup-motion.ts';
 import type { TemplateMotion } from '../lib/template-motion.ts';
-import { escape as escapeHtml } from '../utils.ts';
 
 /** Deliberate desktop hover dwell before muted sample playback begins. */
 export const HOVER_DWELL_MS = 280;
