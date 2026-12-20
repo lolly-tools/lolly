@@ -70939,7 +70939,7 @@ function dedupeRoots(ts, sg, dirs) {
   }
   return out;
 }
-function intersectLineCubic(x0, y0, x1, y1, c, tol = EPS3, clamp13 = true) {
+function intersectLineCubic(x0, y0, x1, y1, c, tol = EPS3, clamp14 = true) {
   const dx = x1 - x0, dy = y1 - y0;
   const len2 = hypot(dx, dy);
   if (len2 < 1e-12) return [];
@@ -70958,7 +70958,7 @@ function intersectLineCubic(x0, y0, x1, y1, c, tol = EPS3, clamp13 = true) {
     const p = evalCubic(c, t);
     const u = ((p.x - x0) * dx + (p.y - y0) * dy) / (len2 * len2);
     if (u < -tol / len2 || u > 1 + tol / len2) continue;
-    out.push({ t1: clamp13 ? Math.min(1, Math.max(0, u)) : u, t2: t, x: p.x, y: p.y, dir: dirs[i] });
+    out.push({ t1: clamp14 ? Math.min(1, Math.max(0, u)) : u, t2: t, x: p.x, y: p.y, dir: dirs[i] });
   }
   return out;
 }
@@ -175061,6 +175061,2439 @@ var init_tabular_connector = __esm({
   }
 });
 
+// engine/src/medium-adaptation.ts
+function isPrintAdaptation(output) {
+  return output.kind === "print" && !("preserved" in output);
+}
+function isPhoneStoryAdaptation(output) {
+  return output.kind === "phone-story" && !("preserved" in output);
+}
+function isCalendarAdaptation(output) {
+  return output.kind === "calendar" && !("preserved" in output);
+}
+function isSpokenSummaryAdaptation(output) {
+  return output.kind === "spoken-summary" && !("preserved" in output);
+}
+function isUnknownAdaptation(output) {
+  return "preserved" in output && output.preserved === true;
+}
+function isRecord10(value2) {
+  return Boolean(value2 && typeof value2 === "object" && !Array.isArray(value2));
+}
+function deepClone(value2) {
+  return structuredClone(value2);
+}
+function readZonedDates(raw) {
+  if (!isRecord10(raw)) return void 0;
+  const start = typeof raw.start === "string" ? raw.start : "";
+  const end = typeof raw.end === "string" ? raw.end : void 0;
+  const timeZone = typeof raw.timeZone === "string" ? raw.timeZone : void 0;
+  const allDay = typeof raw.allDay === "boolean" ? raw.allDay : void 0;
+  const defaultDurationMinutes = typeof raw.defaultDurationMinutes === "number" && Number.isFinite(raw.defaultDurationMinutes) ? raw.defaultDurationMinutes : void 0;
+  if (!start && !end && !timeZone) return void 0;
+  return {
+    start,
+    ...end !== void 0 ? { end } : {},
+    ...timeZone !== void 0 ? { timeZone } : {},
+    ...allDay !== void 0 ? { allDay } : {},
+    ...defaultDurationMinutes !== void 0 ? { defaultDurationMinutes } : {}
+  };
+}
+function readPhotoRef(raw) {
+  if (!isRecord10(raw)) return void 0;
+  const assetId2 = typeof raw.assetId === "string" ? raw.assetId : void 0;
+  const src = typeof raw.src === "string" ? raw.src : void 0;
+  const alt = typeof raw.alt === "string" ? raw.alt : void 0;
+  const focalPoint = isRecord10(raw.focalPoint) && typeof raw.focalPoint.x === "number" && typeof raw.focalPoint.y === "number" ? { x: raw.focalPoint.x, y: raw.focalPoint.y } : void 0;
+  if (!assetId2 && !src && !alt && !focalPoint) return void 0;
+  return {
+    ...assetId2 !== void 0 ? { assetId: assetId2 } : {},
+    ...src !== void 0 ? { src } : {},
+    ...alt !== void 0 ? { alt } : {},
+    ...focalPoint ? { focalPoint } : {}
+  };
+}
+function stableJson4(value2) {
+  if (value2 === null || typeof value2 !== "object") return JSON.stringify(value2);
+  if (Array.isArray(value2)) return `[${value2.map((v) => stableJson4(v)).join(",")}]`;
+  const rec2 = value2;
+  const keys2 = Object.keys(rec2).filter((k) => rec2[k] !== void 0).sort();
+  return `{${keys2.map((k) => `${JSON.stringify(k)}:${stableJson4(rec2[k])}`).join(",")}}`;
+}
+function fnv1aHex(text15) {
+  let h1 = 2166136261;
+  let h2 = 2654435761;
+  for (let i = 0; i < text15.length; i++) {
+    const ch = text15.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 16777619);
+    h2 ^= ch + (i & 255);
+    h2 = Math.imul(h2, 2246822507);
+  }
+  const p1 = (h1 >>> 0).toString(16).padStart(8, "0");
+  const p2 = (h2 >>> 0).toString(16).padStart(8, "0");
+  return `${p1}${p2}`;
+}
+function clamp11(n7, lo, hi) {
+  return Math.max(lo, Math.min(hi, n7));
+}
+function cleanString(value2, maxLen = MEDIUM_ADAPTATION_LIMITS.maxTextChars) {
+  if (typeof value2 !== "string") return "";
+  return value2.length > maxLen ? value2.slice(0, maxLen) : value2;
+}
+function isNonEmptyString(value2) {
+  return typeof value2 === "string" && value2.trim().length > 0;
+}
+function pad2(n7) {
+  return String(Math.abs(Math.trunc(n7))).padStart(2, "0");
+}
+function pad42(n7) {
+  return String(Math.trunc(n7)).padStart(4, "0");
+}
+function formatOffsetLabel(offsetMinutes) {
+  const sign = offsetMinutes >= 0 ? "+" : "-";
+  const abs = Math.abs(offsetMinutes);
+  const hh = Math.floor(abs / 60);
+  const mm = abs % 60;
+  return `UTC${sign}${pad2(hh)}:${pad2(mm)}`;
+}
+function detectTextDirection(language, sampleText) {
+  const raw = (language ?? "").trim().toLowerCase();
+  if (raw) {
+    if (/(?:^|[-_])(arab|hebr|syrc|thaa|nkoo)(?:$|[-_])/i.test(raw)) return "rtl";
+    const primary = raw.split(/[-_]/)[0] ?? "";
+    if (RTL_LANG_PREFIXES.has(primary)) return "rtl";
+  }
+  if (sampleText && RTL_CHAR_RE.test(sampleText)) return "rtl";
+  return "ltr";
+}
+function normalizeLanguageTag(lang) {
+  const cleaned = (lang ?? "").trim();
+  return cleaned || "en";
+}
+function languageMatchKey(lang) {
+  return lang.trim().toLowerCase().replaceAll("_", "-");
+}
+function findTranslationForLanguage(source, requestedLanguage) {
+  const map = source.translations;
+  if (!map) return void 0;
+  const reqKey = languageMatchKey(requestedLanguage);
+  for (const [k, entry2] of Object.entries(map)) {
+    if (languageMatchKey(k) === reqKey) return entry2;
+  }
+  const reqPrimary = reqKey.split("-")[0];
+  if (!reqPrimary) return void 0;
+  for (const [k, entry2] of Object.entries(map)) {
+    if (languageMatchKey(k).split("-")[0] === reqPrimary) return entry2;
+  }
+  return void 0;
+}
+function resolveLocalizedStory(source, targetLanguage) {
+  const sourceLang = normalizeLanguageTag(source.language);
+  const requestedLang = normalizeLanguageTag(targetLanguage ?? sourceLang);
+  const sameLanguage = languageMatchKey(requestedLang) === languageMatchKey(sourceLang);
+  if (sameLanguage) {
+    const dir = source.direction ?? detectTextDirection(sourceLang, `${source.title} ${source.caption ?? ""}`);
+    return {
+      title: source.title,
+      subtitle: source.subtitle ?? "",
+      caption: source.caption ?? "",
+      venue: source.venue ?? "",
+      credit: source.credit ?? "",
+      ...source.photo ? { photo: deepClone(source.photo) } : {},
+      translationStatus: {
+        requestedLanguage: requestedLang,
+        resolvedLanguage: sourceLang,
+        direction: dir,
+        complete: true,
+        missingFields: [],
+        notices: []
+      }
+    };
+  }
+  const tr = findTranslationForLanguage(source, requestedLang);
+  const missingFields = [];
+  const notices = [];
+  const pick = (field3, baseValue, translated) => {
+    const base = baseValue ?? "";
+    if (!base.trim()) return translated?.trim() ?? "";
+    if (isNonEmptyString(translated)) return translated;
+    missingFields.push(field3);
+    notices.push(`Missing ${requestedLang} translation for ${field3}; showing ${sourceLang} fallback.`);
+    return base;
+  };
+  const title = pick("title", source.title, tr?.title);
+  const subtitle = pick("subtitle", source.subtitle, tr?.subtitle);
+  const caption = pick("caption", source.caption, tr?.caption);
+  const venue = pick("venue", source.venue, tr?.venue);
+  const credit = pick("credit", source.credit, tr?.credit);
+  let photo;
+  if (source.photo) {
+    const alt = pick("photoAlt", source.photo.alt, tr?.photoAlt);
+    photo = { ...deepClone(source.photo), ...alt ? { alt } : {} };
+  }
+  const hasAnyTranslated = Boolean(
+    tr && (isNonEmptyString(tr.title) || isNonEmptyString(tr.caption) || isNonEmptyString(tr.venue))
+  );
+  const resolvedLanguage = missingFields.length === 0 ? requestedLang : hasAnyTranslated ? `${requestedLang} (partial; fallback ${sourceLang})` : sourceLang;
+  const direction2 = detectTextDirection(requestedLang, `${title} ${caption}`);
+  return {
+    title,
+    subtitle,
+    caption,
+    venue,
+    credit,
+    ...photo ? { photo } : {},
+    translationStatus: {
+      requestedLanguage: requestedLang,
+      resolvedLanguage,
+      direction: direction2,
+      complete: missingFields.length === 0,
+      missingFields,
+      notices
+    }
+  };
+}
+function isValidIanaTimeZone(timeZone) {
+  if (!isNonEmptyString(timeZone)) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timeZone.trim() }).format(/* @__PURE__ */ new Date(0));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function partsInZone(epochMs, timeZone) {
+  const dtf = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  });
+  const parts = dtf.formatToParts(new Date(epochMs));
+  const num26 = (type) => {
+    const found = parts.find((p) => p.type === type)?.value ?? "0";
+    return Number.parseInt(found, 10);
+  };
+  const hour = num26("hour");
+  return {
+    year: num26("year"),
+    month: num26("month"),
+    day: num26("day"),
+    hour: hour === 24 ? 0 : hour,
+    minute: num26("minute"),
+    second: num26("second")
+  };
+}
+function sameWallParts(a, b) {
+  return a.year === b.year && a.month === b.month && a.day === b.day && a.hour === b.hour && a.minute === b.minute && a.second === b.second;
+}
+function offsetMinutesAt(epochMs, timeZone) {
+  const wholeSecMs = Math.floor(epochMs / 1e3) * 1e3;
+  const p = partsInZone(wholeSecMs, timeZone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  return Math.round((asUtc - wholeSecMs) / 6e4);
+}
+function formatLocalIso(p) {
+  return `${pad42(p.year)}-${pad2(p.month)}-${pad2(p.day)}T${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
+}
+function formatIcsLocalStamp(p) {
+  return `${pad42(p.year)}${pad2(p.month)}${pad2(p.day)}T${pad2(p.hour)}${pad2(p.minute)}${pad2(p.second)}`;
+}
+function formatIcsUtcStamp(epochMs) {
+  const d = new Date(epochMs);
+  return `${pad42(d.getUTCFullYear())}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
+}
+function resolveZonedDateTime(input, timeZone) {
+  const trimmed = input.trim();
+  const tz = timeZone.trim();
+  const warnings2 = [];
+  if (!isValidIanaTimeZone(tz)) {
+    return {
+      input: trimmed,
+      timeZone: tz,
+      valid: false,
+      epochMs: Number.NaN,
+      utcIso: "",
+      localIso: "",
+      offsetMinutes: 0,
+      offsetLabel: "UTC+00:00",
+      icsLocalStamp: "",
+      icsUtcStamp: "",
+      dstTransition: "none",
+      warnings: [`Unknown IANA timezone "${tz}".`]
+    };
+  }
+  if (ZONED_ISO_RE.test(trimmed)) {
+    const epochMs = Date.parse(trimmed);
+    if (Number.isNaN(epochMs)) {
+      return {
+        input: trimmed,
+        timeZone: tz,
+        valid: false,
+        epochMs: Number.NaN,
+        utcIso: "",
+        localIso: "",
+        offsetMinutes: 0,
+        offsetLabel: "UTC+00:00",
+        icsLocalStamp: "",
+        icsUtcStamp: "",
+        dstTransition: "none",
+        warnings: [`Invalid zoned timestamp "${trimmed}".`]
+      };
+    }
+    const localParts = partsInZone(epochMs, tz);
+    const offsetMinutes2 = offsetMinutesAt(epochMs, tz);
+    return {
+      input: trimmed,
+      timeZone: tz,
+      valid: true,
+      epochMs,
+      utcIso: new Date(epochMs).toISOString(),
+      localIso: formatLocalIso(localParts),
+      offsetMinutes: offsetMinutes2,
+      offsetLabel: formatOffsetLabel(offsetMinutes2),
+      icsLocalStamp: formatIcsLocalStamp(localParts),
+      icsUtcStamp: formatIcsUtcStamp(epochMs),
+      dstTransition: "none",
+      warnings: warnings2
+    };
+  }
+  const match = WALL_ISO_RE.exec(trimmed);
+  if (!match) {
+    return {
+      input: trimmed,
+      timeZone: tz,
+      valid: false,
+      epochMs: Number.NaN,
+      utcIso: "",
+      localIso: "",
+      offsetMinutes: 0,
+      offsetLabel: "UTC+00:00",
+      icsLocalStamp: "",
+      icsUtcStamp: "",
+      dstTransition: "none",
+      warnings: [`Unrecognized date/time format "${trimmed}".`]
+    };
+  }
+  const target2 = {
+    year: Number.parseInt(match[1], 10),
+    month: Number.parseInt(match[2], 10),
+    day: Number.parseInt(match[3], 10),
+    hour: match[4] ? Number.parseInt(match[4], 10) : 0,
+    minute: match[5] ? Number.parseInt(match[5], 10) : 0,
+    second: match[6] ? Number.parseInt(match[6], 10) : 0
+  };
+  if (target2.month < 1 || target2.month > 12 || target2.day < 1 || target2.day > 31 || target2.hour > 23 || target2.minute > 59 || target2.second > 59) {
+    return {
+      input: trimmed,
+      timeZone: tz,
+      valid: false,
+      epochMs: Number.NaN,
+      utcIso: "",
+      localIso: "",
+      offsetMinutes: 0,
+      offsetLabel: "UTC+00:00",
+      icsLocalStamp: "",
+      icsUtcStamp: "",
+      dstTransition: "none",
+      warnings: [`Out-of-range date/time components in "${trimmed}".`]
+    };
+  }
+  const targetAsUtc = Date.UTC(target2.year, target2.month - 1, target2.day, target2.hour, target2.minute, target2.second);
+  const offBefore = offsetMinutesAt(targetAsUtc - 18 * 36e5, tz);
+  const offAfter = offsetMinutesAt(targetAsUtc + 18 * 36e5, tz);
+  const candEarlier = targetAsUtc - offBefore * 6e4;
+  const candLater = targetAsUtc - offAfter * 6e4;
+  const matchEarlier = sameWallParts(partsInZone(candEarlier, tz), target2);
+  const matchLater = sameWallParts(partsInZone(candLater, tz), target2);
+  let resolvedMs;
+  let dstTransition = "none";
+  let ambiguousOffsets;
+  if (matchEarlier && matchLater && candEarlier !== candLater) {
+    resolvedMs = Math.min(candEarlier, candLater);
+    const otherMs = Math.max(candEarlier, candLater);
+    dstTransition = "fold";
+    const firstOff = offsetMinutesAt(resolvedMs, tz);
+    const secondOff = offsetMinutesAt(otherMs, tz);
+    ambiguousOffsets = [firstOff, secondOff];
+    warnings2.push(
+      `Local time ${formatLocalIso(target2)} occurs twice in ${tz} during daylight-saving fall-back (${formatOffsetLabel(firstOff)} and ${formatOffsetLabel(secondOff)}); using the first occurrence.`
+    );
+  } else if (matchEarlier) {
+    resolvedMs = candEarlier;
+  } else if (matchLater) {
+    resolvedMs = candLater;
+  } else {
+    resolvedMs = candEarlier;
+    dstTransition = "gap";
+    const shifted = partsInZone(resolvedMs, tz);
+    warnings2.push(
+      `Local time ${formatLocalIso(target2)} does not exist in ${tz} due to a daylight-saving spring-forward gap; adjusted to ${formatLocalIso(shifted)}.`
+    );
+  }
+  const resolvedParts = partsInZone(resolvedMs, tz);
+  const offsetMinutes = offsetMinutesAt(resolvedMs, tz);
+  return {
+    input: trimmed,
+    timeZone: tz,
+    valid: true,
+    epochMs: resolvedMs,
+    utcIso: new Date(resolvedMs).toISOString(),
+    localIso: formatLocalIso(resolvedParts),
+    offsetMinutes,
+    offsetLabel: formatOffsetLabel(offsetMinutes),
+    icsLocalStamp: formatIcsLocalStamp(resolvedParts),
+    icsUtcStamp: formatIcsUtcStamp(resolvedMs),
+    dstTransition,
+    ...ambiguousOffsets ? { ambiguousOffsets } : {},
+    warnings: warnings2
+  };
+}
+function resolveEventDateRange(zonedDates, fallbackDurationMinutes = 60) {
+  if (!zonedDates || !isNonEmptyString(zonedDates.start) || !isNonEmptyString(zonedDates.timeZone)) {
+    return {
+      valid: false,
+      ...zonedDates?.timeZone ? { timeZone: zonedDates.timeZone } : {},
+      crossesDstTransition: false,
+      offsetShiftMinutes: 0,
+      warnings: []
+    };
+  }
+  const tz = zonedDates.timeZone.trim();
+  const start = resolveZonedDateTime(zonedDates.start, tz);
+  if (!start.valid) {
+    return {
+      valid: false,
+      timeZone: tz,
+      start,
+      crossesDstTransition: false,
+      offsetShiftMinutes: 0,
+      warnings: [...start.warnings]
+    };
+  }
+  let end;
+  const warnings2 = [...start.warnings];
+  if (isNonEmptyString(zonedDates.end)) {
+    end = resolveZonedDateTime(zonedDates.end, tz);
+    warnings2.push(...end.warnings);
+    if (!end.valid) {
+      return {
+        valid: false,
+        timeZone: tz,
+        start,
+        end,
+        crossesDstTransition: false,
+        offsetShiftMinutes: 0,
+        warnings: warnings2
+      };
+    }
+  } else {
+    const durMin = Math.max(15, zonedDates.defaultDurationMinutes ?? fallbackDurationMinutes);
+    const endMs = start.epochMs + durMin * 6e4;
+    end = resolveZonedDateTime(new Date(endMs).toISOString(), tz);
+  }
+  if (end.epochMs < start.epochMs) {
+    warnings2.push("Event end time is earlier than start time.");
+    return {
+      valid: false,
+      timeZone: tz,
+      start,
+      end,
+      crossesDstTransition: start.offsetMinutes !== end.offsetMinutes,
+      offsetShiftMinutes: end.offsetMinutes - start.offsetMinutes,
+      warnings: warnings2
+    };
+  }
+  const durationMinutes = Math.round((end.epochMs - start.epochMs) / 6e4);
+  const offsetShiftMinutes = end.offsetMinutes - start.offsetMinutes;
+  const crossesDstTransition = offsetShiftMinutes !== 0;
+  if (crossesDstTransition) {
+    warnings2.push(
+      `Event spans a daylight-saving transition in ${tz} (${start.offsetLabel} to ${end.offsetLabel}; real duration ${durationMinutes} min).`
+    );
+  }
+  return {
+    valid: true,
+    timeZone: tz,
+    start,
+    end,
+    durationMinutes,
+    crossesDstTransition,
+    offsetShiftMinutes,
+    warnings: warnings2
+  };
+}
+function extractProtectedFieldsFromConstraints(constraints, objectFieldMap, boxes2, textDocument2) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const box4 of boxes2 ?? []) {
+    if (box4?.id) byId.set(box4.id, box4);
+  }
+  const out = [];
+  for (const c of constraints.constraints) {
+    const mappedField = objectFieldMap[c.objectId];
+    if (!mappedField) continue;
+    const box4 = byId.get(c.objectId);
+    const expectedText = c.expected?.text ?? (box4 ? extractObjectText(box4, textDocument2) : void 0);
+    out.push({
+      field: mappedField,
+      constraintId: c.id,
+      kind: c.kind,
+      tier: c.tier,
+      objectId: c.objectId,
+      ...expectedText !== void 0 ? { expectedText } : {},
+      ...c.authority ? { authority: deepClone(c.authority) } : {},
+      ...c.label ? { label: c.label } : {}
+    });
+  }
+  return out;
+}
+function protectedFieldsFromBoxes(boxes2, objectFieldMap, inheritedRequired = [], textDocument2) {
+  const set = collectDocumentConstraints(boxes2, inheritedRequired);
+  return extractProtectedFieldsFromConstraints(set, objectFieldMap, boxes2, textDocument2);
+}
+function defaultFieldMappingsForMedium(medium, options2) {
+  switch (medium) {
+    case "print":
+      return [
+        { targetInput: "title", sourceField: "title", label: "Headline", required: true },
+        { targetInput: "subtitle", sourceField: "subtitle", label: "Subheading" },
+        { targetInput: "caption", sourceField: "caption", label: "Body copy" },
+        { targetInput: "venue", sourceField: "venue", label: "Venue" },
+        { targetInput: "dateSummary", sourceField: "zonedDates", label: "Event date" },
+        { targetInput: "url", sourceField: "url", label: "Registration link / QR" },
+        { targetInput: "photo", sourceField: "photo", label: "Hero photo" },
+        { targetInput: "credit", sourceField: "credit", label: "Photo credit" },
+        { targetInput: "language", sourceField: "language", label: "Language" }
+      ];
+    case "phone-story": {
+      const mappings2 = [
+        { targetInput: "title", sourceField: "title", label: "Story headline", required: true },
+        { targetInput: "caption", sourceField: "caption", label: "Story caption" },
+        { targetInput: "venue", sourceField: "venue", label: "Venue tag" },
+        { targetInput: "dateSummary", sourceField: "zonedDates", label: "Date label" },
+        { targetInput: "url", sourceField: "url", label: "Link sticker URL" },
+        { targetInput: "photo", sourceField: "photo", label: "Background photo" },
+        { targetInput: "language", sourceField: "language", label: "Language" }
+      ];
+      if (options2?.includeCredit === true) {
+        mappings2.push({ targetInput: "credit", sourceField: "credit", label: "Photo credit" });
+      }
+      return mappings2;
+    }
+    case "calendar":
+      return [
+        { targetInput: "summary", sourceField: "title", label: "Event title", required: true },
+        { targetInput: "description", sourceField: "caption", label: "Event description" },
+        { targetInput: "location", sourceField: "venue", label: "Location / venue" },
+        { targetInput: "zonedDates", sourceField: "zonedDates", label: "Date, time & timezone", required: true },
+        { targetInput: "url", sourceField: "url", label: "Event URL" },
+        { targetInput: "language", sourceField: "language", label: "Language" }
+      ];
+    case "spoken-summary":
+      return [
+        { targetInput: "title", sourceField: "title", label: "Spoken title", required: true },
+        { targetInput: "subtitle", sourceField: "subtitle", label: "Spoken subheading" },
+        { targetInput: "caption", sourceField: "caption", label: "Summary text" },
+        { targetInput: "venue", sourceField: "venue", label: "Venue" },
+        { targetInput: "dateSummary", sourceField: "zonedDates", label: "Date & time" },
+        { targetInput: "photo", sourceField: "photo", label: "Visual description" },
+        { targetInput: "credit", sourceField: "credit", label: "Photo credit" },
+        { targetInput: "language", sourceField: "language", label: "Spoken language" }
+      ];
+    default:
+      return [];
+  }
+}
+function defaultLabelForMedium(medium) {
+  switch (medium) {
+    case "print":
+      return "Print piece";
+    case "phone-story":
+      return "Phone vertical story";
+    case "calendar":
+      return "Calendar invitation";
+    case "spoken-summary":
+      return "Spoken summary & transcript";
+    default:
+      return `Custom medium (${medium})`;
+  }
+}
+function defaultToolIdForMedium(medium) {
+  switch (medium) {
+    case "print":
+      return "design";
+    case "phone-story":
+      return "design";
+    case "calendar":
+      return "calendar-invite";
+    case "spoken-summary":
+      return "spoken-summary";
+    default:
+      return `medium-${medium}`;
+  }
+}
+function escapeIcsText2(s) {
+  return s.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+}
+function foldIcsLine2(line2) {
+  const te14 = new TextEncoder();
+  if (te14.encode(line2).length <= 75) return line2;
+  const parts = [];
+  let cur = "";
+  let curBytes = 0;
+  const limit3 = () => parts.length === 0 ? 75 : 74;
+  for (const ch of line2) {
+    const chLen = te14.encode(ch).length;
+    if (curBytes + chLen > limit3() && cur.length > 0) {
+      parts.push(parts.length === 0 ? cur : ` ${cur}`);
+      cur = ch;
+      curBytes = chLen;
+    } else {
+      cur += ch;
+      curBytes += chLen;
+    }
+  }
+  if (cur.length > 0) parts.push(parts.length === 0 ? cur : ` ${cur}`);
+  return parts.join("\r\n");
+}
+function formatHumanDateSummary(zonedDates) {
+  if (!zonedDates || !isNonEmptyString(zonedDates.start)) return "";
+  if (isNonEmptyString(zonedDates.timeZone) && isValidIanaTimeZone(zonedDates.timeZone)) {
+    const range = resolveEventDateRange(zonedDates);
+    if (range.valid && range.start) {
+      const startDate = range.start.localIso.slice(0, 10);
+      const startTime = range.start.localIso.slice(11, 16);
+      const endPart = range.end ? range.end.localIso.slice(0, 10) === startDate ? `-${range.end.localIso.slice(11, 16)}` : ` to ${range.end.localIso.slice(0, 10)} ${range.end.localIso.slice(11, 16)}` : "";
+      return `${startDate} ${startTime}${endPart} (${range.start.timeZone}, ${range.start.offsetLabel})`;
+    }
+  }
+  return zonedDates.end ? `${zonedDates.start} to ${zonedDates.end}` : zonedDates.start;
+}
+function wrapTextLines(text15, maxCharsPerLine) {
+  const clean3 = text15.replace(/\s+/g, " ").trim();
+  if (!clean3) return [];
+  const limit3 = Math.max(10, Math.floor(maxCharsPerLine));
+  const words4 = clean3.split(" ");
+  const lines = [];
+  let cur = "";
+  for (const word of words4) {
+    if (!cur) {
+      if (word.length <= limit3) {
+        cur = word;
+      } else {
+        for (let i = 0; i < word.length; i += limit3) {
+          const slice = word.slice(i, i + limit3);
+          if (i + limit3 < word.length) lines.push(slice);
+          else cur = slice;
+        }
+      }
+      continue;
+    }
+    if (cur.length + 1 + word.length <= limit3) {
+      cur = `${cur} ${word}`;
+    } else {
+      lines.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function countWords(text15) {
+  const clean3 = text15.trim();
+  if (!clean3) return 0;
+  return clean3.split(/\s+/).filter(Boolean).length;
+}
+function readPrintOptions(raw) {
+  const unit2 = raw?.unit === "in" ? "in" : "mm";
+  const defaultW = unit2 === "in" ? 8.5 : 210;
+  const defaultH = unit2 === "in" ? 11 : 297;
+  const defaultBleed = unit2 === "in" ? 0.125 : 3;
+  const defaultSafe = unit2 === "in" ? 0.5 : 12;
+  const num26 = (v, fb) => typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fb;
+  return {
+    unit: unit2,
+    trimWidth: num26(raw?.trimWidth, defaultW),
+    trimHeight: num26(raw?.trimHeight, defaultH),
+    bleed: typeof raw?.bleed === "number" && Number.isFinite(raw.bleed) && raw.bleed >= 0 ? raw.bleed : defaultBleed,
+    safeMargin: typeof raw?.safeMargin === "number" && Number.isFinite(raw.safeMargin) && raw.safeMargin >= 0 ? raw.safeMargin : defaultSafe,
+    dpi: Math.round(clamp11(num26(raw?.dpi, 300), 150, 1200)),
+    colorSpace: raw?.colorSpace === "srgb" ? "srgb" : "cmyk",
+    format: raw?.format === "pdf" ? "pdf" : "pdf-cmyk",
+    cropMarks: raw?.cropMarks !== false,
+    paperLabel: isNonEmptyString(raw?.paperLabel) ? raw.paperLabel.trim() : unit2 === "in" ? "US Letter" : "A4"
+  };
+}
+function adaptPrintMedium(values, translationStatus, rawOptions) {
+  const opts = readPrintOptions(rawOptions);
+  const fullWidth = Number((opts.trimWidth + opts.bleed * 2).toFixed(3));
+  const fullHeight = Number((opts.trimHeight + opts.bleed * 2).toFixed(3));
+  const inchesW = opts.unit === "in" ? fullWidth : fullWidth / 25.4;
+  const inchesH = opts.unit === "in" ? fullHeight : fullHeight / 25.4;
+  const pixelWidth = Math.round(inchesW * opts.dpi);
+  const pixelHeight = Math.round(inchesH * opts.dpi);
+  const safeW = Math.max(0, Number((opts.trimWidth - opts.safeMargin * 2).toFixed(3)));
+  const safeH = Math.max(0, Number((opts.trimHeight - opts.safeMargin * 2).toFixed(3)));
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === "string" ? values.dateSummary : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const url = cleanString(values.url);
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+  const missingPrompts = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "title",
+      sourceField: "title",
+      label: "Print headline",
+      reason: "Print piece needs a headline for the cover hierarchy.",
+      severity: "required",
+      inputKind: "text"
+    });
+  }
+  return {
+    output: {
+      kind: "print",
+      unit: opts.unit,
+      paperLabel: opts.paperLabel,
+      trimWidth: opts.trimWidth,
+      trimHeight: opts.trimHeight,
+      bleed: opts.bleed,
+      safeMargin: opts.safeMargin,
+      fullWidth,
+      fullHeight,
+      safeArea: {
+        x: opts.safeMargin,
+        y: opts.safeMargin,
+        width: safeW,
+        height: safeH
+      },
+      dpi: opts.dpi,
+      pixelWidth,
+      pixelHeight,
+      colorSpace: opts.colorSpace,
+      format: opts.format,
+      cropMarks: opts.cropMarks,
+      direction: translationStatus.direction,
+      language: translationStatus.requestedLanguage,
+      referenceProof: {
+        units: opts.unit,
+        semantics: `${opts.paperLabel} trim (${opts.trimWidth}x${opts.trimHeight} ${opts.unit}) with ${opts.bleed} ${opts.unit} bleed and ${opts.safeMargin} ${opts.unit} safe margin`,
+        deviceConstraints: [
+          `${opts.dpi} DPI print raster floor`,
+          `${opts.colorSpace.toUpperCase()} output separation`,
+          opts.cropMarks ? "Trim and bleed marks enabled" : "Trim marks disabled"
+        ],
+        proofTarget: `${opts.format}@${opts.dpi}dpi`
+      },
+      fields: {
+        title,
+        subtitle,
+        caption,
+        venue,
+        dateSummary,
+        url,
+        credit,
+        ...photo ? { photo } : {}
+      }
+    },
+    missingPrompts
+  };
+}
+function adaptPhoneStoryMedium(values, translationStatus, rawOptions) {
+  const num26 = (v, fb) => typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fb;
+  const width = Math.round(num26(rawOptions?.width, 1080));
+  const height = Math.round(num26(rawOptions?.height, 1920));
+  const safeTopPx = Math.round(num26(rawOptions?.safeTopPx, 250));
+  const safeBottomPx = Math.round(num26(rawOptions?.safeBottomPx, 340));
+  const safeSidePx = Math.round(num26(rawOptions?.safeSidePx, 72));
+  const maxCharsPerLine = Math.round(clamp11(num26(rawOptions?.maxCharsPerLine, 26), 14, 48));
+  const wordsPerSecond = clamp11(num26(rawOptions?.wordsPerSecond, 2.8), 1.5, 5);
+  const title = cleanString(values.title);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === "string" ? values.dateSummary : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const url = cleanString(values.url);
+  const photo = readPhotoRef(values.photo);
+  const credit = isNonEmptyString(values.credit) ? values.credit : void 0;
+  const headlineLines = wrapTextLines(title, Math.max(14, Math.floor(maxCharsPerLine * 0.72)));
+  const captionLines = wrapTextLines(caption, maxCharsPerLine);
+  const headlineFontPx = headlineLines.length <= 2 ? 76 : headlineLines.length <= 4 ? 62 : 52;
+  const bodyFontPx = captionLines.length <= 4 ? 42 : 34;
+  const maxBodyLinesPerSlide = 5;
+  const slides = [];
+  if (captionLines.length <= maxBodyLinesPerSlide) {
+    const words4 = countWords(`${title} ${caption} ${venue}`);
+    const durationSeconds = Number(clamp11(Math.ceil(words4 / wordsPerSecond) + 2, 5, 15).toFixed(1));
+    slides.push({
+      index: 0,
+      heading: title,
+      lines: captionLines,
+      durationSeconds
+    });
+  } else {
+    for (let i = 0; i < captionLines.length; i += maxBodyLinesPerSlide) {
+      const chunk7 = captionLines.slice(i, i + maxBodyLinesPerSlide);
+      const slideHeading = i === 0 ? title : `${title} (${slides.length + 1})`;
+      const words4 = countWords(`${slideHeading} ${chunk7.join(" ")}`);
+      const durationSeconds = Number(clamp11(Math.ceil(words4 / wordsPerSecond) + 2, 5, 12).toFixed(1));
+      slides.push({
+        index: slides.length,
+        heading: slideHeading,
+        lines: chunk7,
+        durationSeconds
+      });
+    }
+  }
+  const totalDurationSeconds = Number(
+    slides.reduce((sum, s) => sum + s.durationSeconds, 0).toFixed(1)
+  );
+  const missingPrompts = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "title",
+      sourceField: "title",
+      label: "Story headline",
+      reason: "Phone vertical story needs a short headline.",
+      severity: "required",
+      inputKind: "text"
+    });
+  }
+  return {
+    output: {
+      kind: "phone-story",
+      aspectRatio: "9:16",
+      width,
+      height,
+      unit: "px",
+      safeAreas: { topPx: safeTopPx, bottomPx: safeBottomPx, sidePx: safeSidePx },
+      contentBounds: {
+        x: safeSidePx,
+        y: safeTopPx,
+        width: Math.max(0, width - safeSidePx * 2),
+        height: Math.max(0, height - safeTopPx - safeBottomPx)
+      },
+      direction: translationStatus.direction,
+      textAlign: translationStatus.direction === "rtl" ? "right" : "left",
+      language: translationStatus.requestedLanguage,
+      reflow: {
+        headlineLines,
+        captionLines,
+        headlineFontPx,
+        bodyFontPx,
+        slides
+      },
+      pacing: {
+        totalDurationSeconds,
+        slideCount: slides.length,
+        wordsPerSecond,
+        reducedMotionFallback: "static-frames"
+      },
+      fields: {
+        title,
+        caption,
+        venue,
+        dateSummary,
+        url,
+        ...photo ? { photo } : {},
+        ...credit ? { credit } : {}
+      }
+    },
+    missingPrompts
+  };
+}
+function adaptCalendarMedium(eventId, revision, values, translationStatus, rawOptions) {
+  const defaultDur = typeof rawOptions?.defaultDurationMinutes === "number" && rawOptions.defaultDurationMinutes >= 15 ? rawOptions.defaultDurationMinutes : 60;
+  const prodId = isNonEmptyString(rawOptions?.prodId) ? rawOptions.prodId.trim() : "-//Lolly//Medium Adaptation 1.0//EN";
+  const summary = cleanString(values.summary ?? values.title);
+  const description = cleanString(values.description ?? values.caption);
+  const location4 = cleanString(values.location ?? values.venue);
+  const url = cleanString(values.url);
+  const rawDates = readZonedDates(values.zonedDates);
+  const missingPrompts = [];
+  if (!summary.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "summary",
+      sourceField: "title",
+      label: "Calendar event title",
+      reason: "Calendar invitation needs an event title (SUMMARY).",
+      severity: "required",
+      inputKind: "text"
+    });
+  }
+  if (!rawDates || !isNonEmptyString(rawDates.start)) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "zonedDates.start",
+      sourceField: "zonedDates",
+      label: "Start date and time",
+      reason: "Calendar invitation requires a structured start date and time.",
+      severity: "required",
+      inputKind: "datetime"
+    });
+  }
+  if (!rawDates || !isNonEmptyString(rawDates.timeZone)) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "zonedDates.timeZone",
+      sourceField: "zonedDates",
+      label: "IANA timezone",
+      reason: "Calendar invitation requires an IANA timezone (for example Europe/Berlin) so attendees get the right local time across daylight-saving changes.",
+      severity: "required",
+      inputKind: "timezone"
+    });
+  } else if (!isValidIanaTimeZone(rawDates.timeZone)) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "zonedDates.timeZone",
+      sourceField: "zonedDates",
+      label: "Valid IANA timezone",
+      reason: `Timezone "${rawDates.timeZone}" is not a valid IANA timezone identifier.`,
+      severity: "required",
+      inputKind: "timezone"
+    });
+  }
+  const resolvedRange = resolveEventDateRange(rawDates, defaultDur);
+  const readyForIcs = Boolean(summary.trim() && resolvedRange.valid && resolvedRange.start && resolvedRange.end && resolvedRange.timeZone);
+  if (!readyForIcs || !resolvedRange.start || !resolvedRange.end || !resolvedRange.timeZone) {
+    return {
+      output: {
+        kind: "calendar",
+        direction: translationStatus.direction,
+        language: translationStatus.requestedLanguage,
+        resolvedRange,
+        icsFields: null,
+        icsText: null,
+        readyForIcs: false
+      },
+      missingPrompts
+    };
+  }
+  const safeUid = `${eventId.replace(/[^a-zA-Z0-9._-]+/g, "-")}@lolly.tools`;
+  const icsFields = {
+    uid: safeUid,
+    sequence: Math.max(0, Math.floor(revision)),
+    summary,
+    description,
+    location: location4,
+    url: /^https?:\/\//i.test(url.trim()) ? url.trim() : "",
+    timeZone: resolvedRange.timeZone,
+    dtStart: resolvedRange.start.icsLocalStamp,
+    dtEnd: resolvedRange.end.icsLocalStamp,
+    dtStartUtc: resolvedRange.start.icsUtcStamp,
+    dtEndUtc: resolvedRange.end.icsUtcStamp,
+    language: translationStatus.requestedLanguage,
+    status: "CONFIRMED"
+  };
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    `PRODID:${escapeIcsText2(prodId)}`,
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${escapeIcsText2(icsFields.uid)}`,
+    `SEQUENCE:${icsFields.sequence}`,
+    `DTSTAMP:${icsFields.dtStartUtc}`,
+    `DTSTART;TZID=${escapeIcsText2(icsFields.timeZone)}:${icsFields.dtStart}`,
+    `DTEND;TZID=${escapeIcsText2(icsFields.timeZone)}:${icsFields.dtEnd}`,
+    `SUMMARY;LANGUAGE=${escapeIcsText2(icsFields.language)}:${escapeIcsText2(icsFields.summary)}`
+  ];
+  if (icsFields.location) {
+    lines.push(`LOCATION:${escapeIcsText2(icsFields.location)}`);
+  }
+  if (icsFields.description) {
+    lines.push(`DESCRIPTION:${escapeIcsText2(icsFields.description)}`);
+  }
+  if (icsFields.url) {
+    lines.push(`URL:${icsFields.url}`);
+  }
+  lines.push(`STATUS:${icsFields.status}`);
+  lines.push("END:VEVENT");
+  lines.push("END:VCALENDAR");
+  const icsText = `${lines.map(foldIcsLine2).join("\r\n")}\r
+`;
+  return {
+    output: {
+      kind: "calendar",
+      direction: translationStatus.direction,
+      language: translationStatus.requestedLanguage,
+      resolvedRange,
+      icsFields,
+      icsText,
+      readyForIcs: true
+    },
+    missingPrompts
+  };
+}
+function adaptSpokenSummaryMedium(values, translationStatus, rawOptions) {
+  const wpm = typeof rawOptions?.wordsPerMinute === "number" && rawOptions.wordsPerMinute >= 80 ? clamp11(rawOptions.wordsPerMinute, 80, 220) : 145;
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === "string" ? values.dateSummary : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+  const imageAlt = photo?.alt?.trim() ?? "";
+  const hasPhoto = Boolean(photo && (photo.assetId || photo.src));
+  const missingImageAlt = hasPhoto && !imageAlt;
+  const transcriptLines = [];
+  if (title.trim()) transcriptLines.push(title.trim());
+  if (subtitle.trim()) transcriptLines.push(subtitle.trim());
+  if (dateSummary.trim() || venue.trim()) {
+    transcriptLines.push([dateSummary.trim(), venue.trim()].filter(Boolean).join(" at "));
+  }
+  if (caption.trim()) transcriptLines.push(caption.trim());
+  if (imageAlt) transcriptLines.push(`Visual description: ${imageAlt}`);
+  if (credit.trim()) transcriptLines.push(`Photo credit: ${credit.trim()}`);
+  const spokenSummary = transcriptLines.join(". ");
+  const words4 = countWords(spokenSummary);
+  const estimatedSpeechSeconds = Number(Math.max(2, words4 / wpm * 60).toFixed(1));
+  const missingPrompts = [];
+  if (missingImageAlt) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "photo.alt",
+      sourceField: "photo",
+      label: "Image alt description",
+      reason: "Spoken summary needs a visual description for the event photo.",
+      severity: "recommended",
+      inputKind: "alt-text"
+    });
+  }
+  return {
+    output: {
+      kind: "spoken-summary",
+      hookFormat: SPOKEN_SUMMARY_HOOK_FORMAT,
+      readyForPlan430: true,
+      language: translationStatus.requestedLanguage,
+      direction: translationStatus.direction,
+      spokenSummary,
+      transcriptLines,
+      estimatedSpeechSeconds,
+      accessibility: {
+        imageAltDescription: imageAlt,
+        missingImageAlt,
+        localeTag: translationStatus.requestedLanguage,
+        direction: translationStatus.direction
+      }
+    },
+    missingPrompts
+  };
+}
+function sourceValueForField(source, localized, field3, targetInput) {
+  switch (field3) {
+    case "title":
+      return localized.title;
+    case "subtitle":
+      return localized.subtitle;
+    case "caption":
+      return localized.caption;
+    case "venue":
+      return localized.venue;
+    case "zonedDates":
+      return targetInput === "dateSummary" ? formatHumanDateSummary(source.zonedDates) : source.zonedDates ? deepClone(source.zonedDates) : void 0;
+    case "url":
+      return source.url ?? "";
+    case "photo":
+      return localized.photo ? deepClone(localized.photo) : void 0;
+    case "credit":
+      return localized.credit;
+    case "language":
+      return localized.translationStatus.requestedLanguage;
+  }
+}
+function collectEffectiveProtections(source, destProtections) {
+  const merged = {};
+  for (const p of source.protections ?? []) {
+    merged[p.field] = deepClone(p);
+  }
+  for (const [key2, p] of Object.entries(destProtections)) {
+    const existing2 = merged[key2];
+    if (!existing2 || p.tier === "required" || existing2.tier !== "required") {
+      merged[key2] = deepClone(p);
+    }
+  }
+  return merged;
+}
+function findProtectionForMapping(protections, mapping) {
+  return protections[mapping.targetInput] ?? protections[mapping.sourceField];
+}
+function computeSemanticDigest(dest) {
+  return fnv1aHex(stableJson4({
+    id: dest.id,
+    medium: dest.medium,
+    mode: dest.mode,
+    toolId: dest.toolId,
+    templateVersion: dest.templateVersion,
+    targetLanguage: dest.targetLanguage,
+    resolvedValues: dest.resolvedValues,
+    adaptation: dest.adaptation,
+    overrides: Object.fromEntries(
+      Object.entries(dest.overrides).map(([k, v]) => [k, { field: v.field, value: v.value, sourceField: v.sourceField }])
+    ),
+    protectedFields: dest.protectedFields,
+    deliveryStatus: dest.delivery.status
+  }));
+}
+function buildLineageForDestination(source, dest, semanticDigest) {
+  const project = `event:${source.eventId}`;
+  const hasEdits = Object.keys(dest.overrides).length > 0;
+  const action = dest.delivery.status === "delivered" || dest.delivery.status === "published" ? "delivered" : hasEdits ? "edited" : "derived";
+  return {
+    project,
+    revision: `${dest.id}@r${dest.sourceRevision}-${semanticDigest.slice(0, 8)}`,
+    origin: {
+      project,
+      revision: `${source.sourceToolId}@r${dest.sourceRevision}`
+    },
+    action,
+    medium: dest.medium,
+    mode: dest.mode,
+    sourceEventId: source.eventId,
+    sourceRevision: dest.sourceRevision,
+    templateVersion: dest.templateVersion,
+    assertion: "creator-statement",
+    destinationLabel: dest.label
+  };
+}
+function evaluateDestination(source, dest, opts) {
+  const kindSupport = KNOWN_MEDIUM_SET.has(dest.medium) ? "known" : "unknown";
+  const localized = resolveLocalizedStory(source, dest.targetLanguage ?? source.language);
+  const effectiveProtections = collectEffectiveProtections(source, dest.protectedFields);
+  let resolvedValues;
+  if (opts?.overrideValues) {
+    resolvedValues = deepClone(opts.overrideValues);
+  } else if (opts?.preserveValues || dest.mode === "copy") {
+    resolvedValues = deepClone(dest.resolvedValues);
+  } else {
+    resolvedValues = {};
+    for (const m2 of dest.fieldMappings) {
+      const ov = dest.overrides[m2.targetInput] ?? dest.overrides[m2.sourceField];
+      const prot = findProtectionForMapping(effectiveProtections, m2);
+      if (prot && prot.kind === "words") {
+        const preserved = prot.expectedText !== void 0 ? prot.expectedText : dest.resolvedValues[m2.targetInput] !== void 0 ? dest.resolvedValues[m2.targetInput] : sourceValueForField(source, localized, m2.sourceField, m2.targetInput);
+        resolvedValues[m2.targetInput] = deepClone(preserved);
+      } else if (ov) {
+        resolvedValues[m2.targetInput] = deepClone(ov.value);
+      } else {
+        resolvedValues[m2.targetInput] = sourceValueForField(source, localized, m2.sourceField, m2.targetInput);
+      }
+    }
+  }
+  let adaptation;
+  let missingPrompts = [];
+  if (kindSupport === "unknown") {
+    const rawPayload = isRecord10(dest.extra?.rawAdaptation) ? deepClone(dest.extra.rawAdaptation) : dest.adaptation.kind === dest.medium && "rawPayload" in dest.adaptation ? deepClone(dest.adaptation.rawPayload) : void 0;
+    adaptation = {
+      kind: dest.medium,
+      preserved: true,
+      note: `Medium "${dest.medium}" is not built into this version; its data is preserved untouched.`,
+      ...rawPayload ? { rawPayload } : {}
+    };
+  } else if (dest.medium === "print") {
+    const res = adaptPrintMedium(resolvedValues, localized.translationStatus, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else if (dest.medium === "phone-story") {
+    const res = adaptPhoneStoryMedium(resolvedValues, localized.translationStatus, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else if (dest.medium === "calendar") {
+    const res = adaptCalendarMedium(source.eventId, dest.sourceRevision, resolvedValues, localized.translationStatus, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else {
+    const res = adaptSpokenSummaryMedium(resolvedValues, localized.translationStatus, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  }
+  const scopedPrompts = missingPrompts.map((p) => ({ ...p, destinationId: dest.id }));
+  const nextBase = {
+    ...dest,
+    kindSupport,
+    resolvedValues,
+    adaptation,
+    missingPrompts: scopedPrompts,
+    translationStatus: localized.translationStatus
+  };
+  const semanticDigest = computeSemanticDigest(nextBase);
+  const lineage = buildLineageForDestination(source, nextBase, semanticDigest);
+  return {
+    ...nextBase,
+    lineage,
+    semanticDigest
+  };
+}
+function createDestinationPreset(source, input) {
+  const id5 = isNonEmptyString(input.id) ? input.id.trim() : `${input.medium}-1`;
+  const kindSupport = KNOWN_MEDIUM_SET.has(input.medium) ? "known" : "unknown";
+  const mode3 = input.mode === "copy" ? "copy" : "linked";
+  const fieldMappings = input.fieldMappings ? deepClone(input.fieldMappings) : defaultFieldMappingsForMedium(input.medium, input.options);
+  const delivery = {
+    status: input.delivery?.status ?? "draft",
+    ...deepClone(input.delivery ?? {})
+  };
+  const skeleton = {
+    id: id5,
+    medium: input.medium,
+    kindSupport,
+    label: isNonEmptyString(input.label) ? input.label.trim() : defaultLabelForMedium(input.medium),
+    mode: mode3,
+    toolId: isNonEmptyString(input.toolId) ? input.toolId.trim() : defaultToolIdForMedium(input.medium),
+    templateVersion: isNonEmptyString(input.templateVersion) ? input.templateVersion.trim() : "1.0.0",
+    sourceEventId: source.eventId,
+    sourceRevision: source.revision,
+    ...isNonEmptyString(input.targetLanguage) ? { targetLanguage: input.targetLanguage.trim() } : {},
+    ...input.dependsOn?.length ? { dependsOn: [...input.dependsOn] } : {},
+    fieldMappings,
+    ...input.options ? { options: deepClone(input.options) } : {},
+    overrides: input.overrides ? deepClone(input.overrides) : {},
+    overrideConflicts: [],
+    protectedFields: input.protectedFields ? deepClone(input.protectedFields) : {},
+    delivery,
+    resolvedValues: {},
+    adaptation: {
+      kind: input.medium,
+      preserved: true,
+      note: ""
+    },
+    missingPrompts: [],
+    translationStatus: {
+      requestedLanguage: normalizeLanguageTag(input.targetLanguage ?? source.language),
+      resolvedLanguage: normalizeLanguageTag(source.language),
+      direction: detectTextDirection(input.targetLanguage ?? source.language, source.title),
+      complete: true,
+      missingFields: [],
+      notices: []
+    },
+    lineage: {
+      project: `event:${source.eventId}`,
+      revision: `${id5}@r${source.revision}`,
+      origin: { project: `event:${source.eventId}`, revision: `${source.sourceToolId}@r${source.revision}` },
+      action: "derived",
+      medium: input.medium,
+      mode: mode3,
+      sourceEventId: source.eventId,
+      sourceRevision: source.revision,
+      templateVersion: isNonEmptyString(input.templateVersion) ? input.templateVersion.trim() : "1.0.0",
+      assertion: "creator-statement"
+    },
+    semanticDigest: "",
+    ...input.extra ? { extra: deepClone(input.extra) } : {}
+  };
+  const evaluated = evaluateDestination(source, { ...skeleton, mode: "linked" });
+  if (mode3 === "copy") {
+    const copied = {
+      ...evaluated,
+      mode: "copy",
+      detachedAtRevision: source.revision,
+      detachedSnapshot: deepClone(evaluated.resolvedValues)
+    };
+    const digest2 = computeSemanticDigest(copied);
+    return {
+      ...copied,
+      semanticDigest: digest2,
+      lineage: buildLineageForDestination(source, copied, digest2)
+    };
+  }
+  return evaluated;
+}
+function createLinkedStory(rawSource, destinations) {
+  const language = normalizeLanguageTag(rawSource.language);
+  const source = {
+    eventId: isNonEmptyString(rawSource.eventId) ? rawSource.eventId.trim() : "event-1",
+    revision: typeof rawSource.revision === "number" && Number.isFinite(rawSource.revision) && rawSource.revision >= 1 ? Math.floor(rawSource.revision) : 1,
+    sourceToolId: isNonEmptyString(rawSource.sourceToolId) ? rawSource.sourceToolId.trim() : "design",
+    sourceTemplateVersion: isNonEmptyString(rawSource.sourceTemplateVersion) ? rawSource.sourceTemplateVersion.trim() : "1.0.0",
+    title: cleanString(rawSource.title),
+    ...rawSource.subtitle !== void 0 ? { subtitle: cleanString(rawSource.subtitle) } : {},
+    ...rawSource.caption !== void 0 ? { caption: cleanString(rawSource.caption) } : {},
+    ...rawSource.venue !== void 0 ? { venue: cleanString(rawSource.venue) } : {},
+    ...rawSource.zonedDates ? { zonedDates: deepClone(rawSource.zonedDates) } : {},
+    ...rawSource.url !== void 0 ? { url: cleanString(rawSource.url) } : {},
+    ...rawSource.photo ? { photo: deepClone(rawSource.photo) } : {},
+    ...rawSource.credit !== void 0 ? { credit: cleanString(rawSource.credit) } : {},
+    language,
+    direction: rawSource.direction ?? detectTextDirection(language, `${rawSource.title} ${rawSource.caption ?? ""}`),
+    ...rawSource.translations ? { translations: deepClone(rawSource.translations) } : {},
+    ...rawSource.protections?.length ? { protections: deepClone(rawSource.protections) } : {},
+    ...rawSource.extra ? { extra: deepClone(rawSource.extra) } : {}
+  };
+  const presets = destinations ?? [
+    { id: "print-piece", medium: "print", label: "Print piece", mode: "linked" },
+    { id: "phone-story", medium: "phone-story", label: "Phone vertical story", mode: "linked" },
+    { id: "calendar-invite", medium: "calendar", label: "Calendar invitation", mode: "linked" }
+  ];
+  return {
+    schema: MEDIUM_ADAPTATION_FORMAT,
+    version: MEDIUM_ADAPTATION_VERSION,
+    source,
+    destinations: presets.map((p) => createDestinationPreset(source, p))
+  };
+}
+function validateLinkedStory(story, opts = {}) {
+  const findings = [];
+  const maxDestinations = opts.maxDestinations ?? MEDIUM_ADAPTATION_LIMITS.maxDestinations;
+  const maxChainDepth = opts.maxChainDepth ?? MEDIUM_ADAPTATION_LIMITS.maxChainDepth;
+  if (story.destinations.length > maxDestinations) {
+    findings.push({
+      code: "expansion-limit-exceeded",
+      severity: "error",
+      message: `Story has ${story.destinations.length} destinations, exceeding the limit of ${maxDestinations}.`
+    });
+  }
+  const translationCount = Object.keys(story.source.translations ?? {}).length;
+  if (translationCount > MEDIUM_ADAPTATION_LIMITS.maxTranslations) {
+    findings.push({
+      code: "expansion-limit-exceeded",
+      severity: "error",
+      message: `Story has ${translationCount} translations, exceeding the limit of ${MEDIUM_ADAPTATION_LIMITS.maxTranslations}.`
+    });
+  }
+  const availableSet = opts.availableTools ? opts.availableTools instanceof Set ? opts.availableTools : new Set(opts.availableTools) : null;
+  const byId = /* @__PURE__ */ new Map();
+  for (const dest of story.destinations) {
+    byId.set(dest.id, dest);
+  }
+  for (const dest of story.destinations) {
+    if (dest.kindSupport === "unknown") {
+      findings.push({
+        code: "unknown-medium-preserved",
+        severity: "info",
+        destinationId: dest.id,
+        message: `Destination "${dest.label}" uses unknown medium "${dest.medium}"; preserved untouched.`
+      });
+    }
+    const overrideCount = Object.keys(dest.overrides).length;
+    if (overrideCount > MEDIUM_ADAPTATION_LIMITS.maxOverridesPerDestination) {
+      findings.push({
+        code: "expansion-limit-exceeded",
+        severity: "error",
+        destinationId: dest.id,
+        message: `Destination "${dest.label}" has ${overrideCount} overrides, exceeding the limit of ${MEDIUM_ADAPTATION_LIMITS.maxOverridesPerDestination}.`
+      });
+    }
+    if (availableSet && !availableSet.has(dest.toolId)) {
+      findings.push({
+        code: "unavailable-tool",
+        severity: dest.mode === "copy" ? "warning" : "error",
+        destinationId: dest.id,
+        toolId: dest.toolId,
+        message: dest.mode === "copy" ? `Tool "${dest.toolId}" is unavailable for "${dest.label}", but the independent copy remains usable.` : `Tool "${dest.toolId}" is unavailable for linked destination "${dest.label}".`
+      });
+    }
+    for (const conflict of dest.overrideConflicts) {
+      if (conflict.status === "unresolved") {
+        findings.push({
+          code: "unresolved-override-conflict",
+          severity: "warning",
+          destinationId: dest.id,
+          message: `Unresolved override conflict on "${conflict.field}" in "${dest.label}".`
+        });
+      }
+    }
+    for (const prompt of dest.missingPrompts) {
+      findings.push({
+        code: prompt.inputKind === "timezone" && story.source.zonedDates?.timeZone ? "invalid-timezone" : "missing-destination-data",
+        severity: prompt.severity === "required" ? "warning" : "info",
+        destinationId: dest.id,
+        message: `${dest.label}: ${prompt.reason}`
+      });
+    }
+    for (const dep of dest.dependsOn ?? []) {
+      if (!byId.has(dep)) {
+        findings.push({
+          code: "unknown-dependency",
+          severity: "error",
+          destinationId: dest.id,
+          message: `Destination "${dest.label}" depends on unknown destination "${dep}".`
+        });
+      }
+    }
+  }
+  const color6 = /* @__PURE__ */ new Map();
+  const depthMemo = /* @__PURE__ */ new Map();
+  const stack = [];
+  const reportedCycles = /* @__PURE__ */ new Set();
+  const dfs = (id5) => {
+    const state = color6.get(id5) ?? 0;
+    if (state === 1) {
+      const idx = stack.indexOf(id5);
+      const cyclePath = [...stack.slice(Math.max(0, idx)), id5];
+      const key2 = cyclePath.join("->");
+      if (!reportedCycles.has(key2)) {
+        reportedCycles.add(key2);
+        findings.push({
+          code: "dependency-cycle",
+          severity: "error",
+          destinationId: id5,
+          cyclePath,
+          message: `Destination dependency cycle detected: ${cyclePath.join(" -> ")}.`
+        });
+      }
+      return 0;
+    }
+    if (state === 2) return depthMemo.get(id5) ?? 0;
+    color6.set(id5, 1);
+    stack.push(id5);
+    const dest = byId.get(id5);
+    let maxChild = 0;
+    for (const dep of dest?.dependsOn ?? []) {
+      if (!byId.has(dep)) continue;
+      maxChild = Math.max(maxChild, 1 + dfs(dep));
+    }
+    stack.pop();
+    color6.set(id5, 2);
+    depthMemo.set(id5, maxChild);
+    if (maxChild > maxChainDepth) {
+      findings.push({
+        code: "max-depth-exceeded",
+        severity: "error",
+        destinationId: id5,
+        message: `Destination "${dest?.label ?? id5}" dependency depth (${maxChild}) exceeds maximum depth ${maxChainDepth}.`
+      });
+    }
+    return maxChild;
+  };
+  for (const dest of story.destinations) {
+    if ((color6.get(dest.id) ?? 0) === 0) dfs(dest.id);
+  }
+  const errors = findings.filter((f) => f.severity === "error");
+  const warnings2 = findings.filter((f) => f.severity === "warning");
+  return {
+    valid: errors.length === 0,
+    findings,
+    errors,
+    warnings: warnings2
+  };
+}
+function storyFieldEquals(a, b) {
+  return stableJson4(a ?? null) === stableJson4(b ?? null);
+}
+function diffStorySourceFields(before, after) {
+  const changed = [];
+  for (const key2 of ALL_STORY_FIELDS) {
+    if (!storyFieldEquals(before[key2], after[key2])) {
+      changed.push(key2);
+    }
+  }
+  if (!storyFieldEquals(before.translations, after.translations)) {
+    const langs = /* @__PURE__ */ new Set([
+      ...Object.keys(before.translations ?? {}),
+      ...Object.keys(after.translations ?? {})
+    ]);
+    const fieldMap = {
+      title: "title",
+      subtitle: "subtitle",
+      caption: "caption",
+      venue: "venue",
+      credit: "credit",
+      photoAlt: "photo"
+    };
+    for (const lang of langs) {
+      const prevT = before.translations?.[lang];
+      const nextT = after.translations?.[lang];
+      for (const [tf, sf] of Object.entries(fieldMap)) {
+        if (!storyFieldEquals(prevT?.[tf], nextT?.[tf]) && !changed.includes(sf)) {
+          changed.push(sf);
+        }
+      }
+    }
+  }
+  return changed;
+}
+function buildNextSource(source, patch) {
+  const nextLang = patch.language !== void 0 ? normalizeLanguageTag(patch.language) : source.language;
+  const nextTitle = patch.title !== void 0 ? cleanString(patch.title) : source.title;
+  const nextCaption = patch.caption !== void 0 ? cleanString(patch.caption) : source.caption;
+  const next2 = {
+    ...deepClone(source),
+    ...deepClone(patch),
+    eventId: source.eventId,
+    revision: source.revision + 1,
+    language: nextLang,
+    title: nextTitle,
+    ...nextCaption !== void 0 ? { caption: nextCaption } : {}
+  };
+  next2.direction = patch.direction ?? detectTextDirection(next2.language, `${next2.title} ${next2.caption ?? ""}`);
+  return next2;
+}
+function planSourceChange(story, patch) {
+  const nextSource = buildNextSource(story.source, patch);
+  const changedFields = diffStorySourceFields(story.source, nextSource);
+  const changedSet = new Set(changedFields);
+  const destinations = [];
+  const invalidatedIds = [];
+  const unaffectedIds = [];
+  const detachedIds = [];
+  const requiresDeliveryDecisionIds = [];
+  const affectedApprovals = [];
+  const affectedQueuedRevisions = [];
+  for (const dest of story.destinations) {
+    if (dest.mode === "copy") {
+      detachedIds.push(dest.id);
+      destinations.push({
+        destinationId: dest.id,
+        label: dest.label,
+        medium: dest.medium,
+        mode: dest.mode,
+        status: "unchanged-detached",
+        deliveryStatus: dest.delivery.status,
+        requiresNewDeliveryDecision: false,
+        readFieldsAffected: [],
+        updatedFields: [],
+        skippedOverrides: [],
+        skippedProtected: [],
+        previewBefore: dest.adaptation,
+        previewAfter: dest.adaptation
+      });
+      continue;
+    }
+    if (dest.kindSupport === "unknown") {
+      unaffectedIds.push(dest.id);
+      destinations.push({
+        destinationId: dest.id,
+        label: dest.label,
+        medium: dest.medium,
+        mode: dest.mode,
+        status: "preserved-unknown",
+        deliveryStatus: dest.delivery.status,
+        requiresNewDeliveryDecision: false,
+        readFieldsAffected: [],
+        updatedFields: [],
+        skippedOverrides: [],
+        skippedProtected: [],
+        previewBefore: dest.adaptation,
+        previewAfter: dest.adaptation
+      });
+      continue;
+    }
+    const localizedBefore = resolveLocalizedStory(story.source, dest.targetLanguage ?? story.source.language);
+    const localizedAfter = resolveLocalizedStory(nextSource, dest.targetLanguage ?? nextSource.language);
+    const effectiveProtections = collectEffectiveProtections(nextSource, dest.protectedFields);
+    const readFieldsAffected = [];
+    const updatedFields = [];
+    const skippedOverrides = [];
+    const skippedProtected = [];
+    for (const m2 of dest.fieldMappings) {
+      if (!changedSet.has(m2.sourceField)) continue;
+      const beforeVal = sourceValueForField(story.source, localizedBefore, m2.sourceField, m2.targetInput);
+      const afterVal = sourceValueForField(nextSource, localizedAfter, m2.sourceField, m2.targetInput);
+      if (storyFieldEquals(beforeVal, afterVal)) continue;
+      if (!readFieldsAffected.includes(m2.sourceField)) readFieldsAffected.push(m2.sourceField);
+      const prot = findProtectionForMapping(effectiveProtections, m2);
+      if (prot && prot.kind === "words") {
+        skippedProtected.push({
+          targetInput: m2.targetInput,
+          sourceField: m2.sourceField,
+          constraintId: prot.constraintId,
+          tier: prot.tier,
+          preservedValue: prot.expectedText ?? dest.resolvedValues[m2.targetInput] ?? beforeVal,
+          incomingSourceValue: afterVal,
+          ...prot.authority ? { authority: deepClone(prot.authority) } : {}
+        });
+        continue;
+      }
+      const ov = dest.overrides[m2.targetInput] ?? dest.overrides[m2.sourceField];
+      if (ov) {
+        skippedOverrides.push({
+          targetInput: m2.targetInput,
+          sourceField: m2.sourceField,
+          retainedValue: deepClone(ov.value),
+          incomingSourceValue: afterVal,
+          ...ov.actor ? { actor: ov.actor } : {}
+        });
+        continue;
+      }
+      if (!updatedFields.includes(m2.sourceField)) updatedFields.push(m2.sourceField);
+    }
+    if (readFieldsAffected.length === 0) {
+      unaffectedIds.push(dest.id);
+      destinations.push({
+        destinationId: dest.id,
+        label: dest.label,
+        medium: dest.medium,
+        mode: dest.mode,
+        status: "unaffected",
+        deliveryStatus: dest.delivery.status,
+        requiresNewDeliveryDecision: false,
+        readFieldsAffected: [],
+        updatedFields: [],
+        skippedOverrides: [],
+        skippedProtected: [],
+        previewBefore: dest.adaptation,
+        previewAfter: dest.adaptation
+      });
+      continue;
+    }
+    if (updatedFields.length === 0) {
+      unaffectedIds.push(dest.id);
+      destinations.push({
+        destinationId: dest.id,
+        label: dest.label,
+        medium: dest.medium,
+        mode: dest.mode,
+        status: "skipped-by-protection-or-override",
+        deliveryStatus: dest.delivery.status,
+        requiresNewDeliveryDecision: false,
+        readFieldsAffected,
+        updatedFields: [],
+        skippedOverrides,
+        skippedProtected,
+        previewBefore: dest.adaptation,
+        previewAfter: dest.adaptation
+      });
+      continue;
+    }
+    const candidateDest = evaluateDestination(nextSource, {
+      ...dest,
+      sourceRevision: nextSource.revision
+    });
+    const needsDeliveryDecision = DELIVERY_HOLD_STATUSES.has(dest.delivery.status);
+    let affectedApproval;
+    let affectedQueuedRevision;
+    if (needsDeliveryDecision) {
+      requiresDeliveryDecisionIds.push(dest.id);
+      if (APPROVAL_HOLD_STATUSES.has(dest.delivery.status) || dest.delivery.approvalId) {
+        affectedApproval = {
+          destinationId: dest.id,
+          destinationLabel: dest.label,
+          deliveryStatus: dest.delivery.status,
+          ...dest.delivery.approvalId ? { approvalId: dest.delivery.approvalId } : {},
+          ...dest.delivery.approvedRevision !== void 0 ? { approvedRevision: dest.delivery.approvedRevision } : {},
+          ...dest.delivery.approverName ? { approverName: dest.delivery.approverName } : {},
+          changedFields: [...updatedFields],
+          actionRequired: "Review changed fields and request re-approval before shipping."
+        };
+        affectedApprovals.push(affectedApproval);
+      }
+      if (QUEUED_OR_SHIPPED_STATUSES.has(dest.delivery.status) || dest.delivery.scheduledJobId) {
+        affectedQueuedRevision = {
+          destinationId: dest.id,
+          destinationLabel: dest.label,
+          deliveryStatus: dest.delivery.status,
+          ...dest.delivery.scheduledJobId ? { scheduledJobId: dest.delivery.scheduledJobId } : {},
+          ...dest.delivery.scheduledAt ? { scheduledAt: dest.delivery.scheduledAt } : {},
+          ...dest.delivery.channel ? { channel: dest.delivery.channel } : {},
+          ...dest.delivery.destinationName ? { destinationName: dest.delivery.destinationName } : {},
+          ...dest.delivery.publishedUrl ? { publishedUrl: dest.delivery.publishedUrl } : {},
+          changedFields: [...updatedFields],
+          requiresNewDeliveryDecision: true,
+          message: `${dest.label} is ${dest.delivery.status} and will not change without a new delivery decision.`
+        };
+        affectedQueuedRevisions.push(affectedQueuedRevision);
+      }
+    } else {
+      invalidatedIds.push(dest.id);
+    }
+    destinations.push({
+      destinationId: dest.id,
+      label: dest.label,
+      medium: dest.medium,
+      mode: dest.mode,
+      status: needsDeliveryDecision ? "requires-delivery-decision" : "invalidated",
+      deliveryStatus: dest.delivery.status,
+      requiresNewDeliveryDecision: needsDeliveryDecision,
+      readFieldsAffected,
+      updatedFields,
+      skippedOverrides,
+      skippedProtected,
+      previewBefore: dest.adaptation,
+      previewAfter: candidateDest.adaptation,
+      ...affectedApproval ? { affectedApproval } : {},
+      ...affectedQueuedRevision ? { affectedQueuedRevision } : {}
+    });
+  }
+  const summaryParts = [];
+  if (invalidatedIds.length > 0) summaryParts.push(`${invalidatedIds.length} affected`);
+  if (requiresDeliveryDecisionIds.length > 0) summaryParts.push(`${requiresDeliveryDecisionIds.length} awaiting delivery decision`);
+  if (unaffectedIds.length > 0) summaryParts.push(`${unaffectedIds.length} unaffected`);
+  if (detachedIds.length > 0) summaryParts.push(`${detachedIds.length} detached`);
+  return {
+    eventId: story.source.eventId,
+    fromRevision: story.source.revision,
+    toRevision: nextSource.revision,
+    changedFields,
+    destinations,
+    invalidatedIds,
+    unaffectedIds,
+    detachedIds,
+    requiresDeliveryDecisionIds,
+    affectedApprovals,
+    affectedQueuedRevisions,
+    summary: summaryParts.length > 0 ? summaryParts.join(", ") : "No destination changes"
+  };
+}
+function applySourceChange(story, patch, opts = {}) {
+  const impact = planSourceChange(story, patch);
+  const nextSource = buildNextSource(story.source, patch);
+  const impactById = new Map(impact.destinations.map((d) => [d.destinationId, d]));
+  const nextDestinations = story.destinations.map((dest) => {
+    const itemImpact = impactById.get(dest.id);
+    if (!itemImpact) return deepClone(dest);
+    if (itemImpact.status === "unchanged-detached" || itemImpact.status === "preserved-unknown") {
+      return deepClone(dest);
+    }
+    if (itemImpact.status === "unaffected" || itemImpact.status === "skipped-by-protection-or-override") {
+      return deepClone(dest);
+    }
+    if (itemImpact.status === "requires-delivery-decision") {
+      const decision2 = opts.deliveryDecisions?.[dest.id] ?? "keep-delivered-as-is";
+      if (decision2 === "detach-copy") {
+        const detached = {
+          ...deepClone(dest),
+          mode: "copy",
+          detachedAtRevision: story.source.revision,
+          detachedSnapshot: deepClone(dest.resolvedValues),
+          delivery: {
+            ...deepClone(dest.delivery),
+            pendingDecision: "detach-copy",
+            lastDecisionNote: `Detached at revision ${story.source.revision} to keep delivered copy unchanged.`
+          }
+        };
+        const digest2 = computeSemanticDigest(detached);
+        return {
+          ...detached,
+          semanticDigest: digest2,
+          lineage: buildLineageForDestination(story.source, detached, digest2)
+        };
+      }
+      const queuedRevisionId = decision2 === "queue-new-revision" ? `${dest.id}-rev-${nextSource.revision}` : dest.delivery.queuedRevisionId;
+      return {
+        ...deepClone(dest),
+        delivery: {
+          ...deepClone(dest.delivery),
+          pendingSourceRevision: nextSource.revision,
+          pendingDecision: decision2,
+          ...queuedRevisionId ? { queuedRevisionId } : {},
+          lastDecisionNote: decision2 === "queue-new-revision" ? `Queued revision ${nextSource.revision} for explicit delivery without altering the live ${dest.delivery.status} output.` : decision2 === "request-reapproval" ? `Requested re-approval for revision ${nextSource.revision}; current ${dest.delivery.status} output remains unchanged.` : `Held at revision ${dest.sourceRevision}; requires a new delivery decision.`
+        }
+      };
+    }
+    return evaluateDestination(nextSource, {
+      ...deepClone(dest),
+      sourceRevision: nextSource.revision
+    });
+  });
+  return {
+    story: {
+      ...deepClone(story),
+      source: nextSource,
+      destinations: nextDestinations
+    },
+    impact
+  };
+}
+function setDestinationOverride(story, destinationId, field3, value2, opts = {}) {
+  const nextDestinations = story.destinations.map((dest) => {
+    if (dest.id !== destinationId) return deepClone(dest);
+    const cloned = deepClone(dest);
+    const mapping = cloned.fieldMappings.find((m2) => m2.targetInput === field3 || m2.sourceField === field3);
+    const key2 = mapping?.targetInput ?? field3;
+    const effectiveProtections = collectEffectiveProtections(story.source, cloned.protectedFields);
+    const prot = mapping ? findProtectionForMapping(effectiveProtections, mapping) : effectiveProtections[key2];
+    if (prot && prot.kind === "words" && prot.tier === "required") {
+      return cloned;
+    }
+    const existing2 = cloned.overrides[key2];
+    if (opts.detectConflict && existing2 && !storyFieldEquals(existing2.value, value2) && (existing2.actor !== opts.actor || existing2.updatedAt !== opts.updatedAt)) {
+      const localized = resolveLocalizedStory(story.source, cloned.targetLanguage ?? story.source.language);
+      const sourceVal = mapping ? sourceValueForField(story.source, localized, mapping.sourceField, mapping.targetInput) : void 0;
+      const conflictId = `conflict-${key2}-${cloned.overrideConflicts.length + 1}`;
+      cloned.overrideConflicts.push({
+        id: conflictId,
+        destinationId: cloned.id,
+        field: key2,
+        ...mapping ? { sourceField: mapping.sourceField } : {},
+        localValue: deepClone(existing2.value),
+        ...existing2.actor ? { localActor: existing2.actor } : {},
+        ...existing2.updatedAt ? { localUpdatedAt: existing2.updatedAt } : {},
+        incomingValue: deepClone(value2),
+        ...opts.actor ? { incomingActor: opts.actor } : {},
+        ...opts.updatedAt ? { incomingUpdatedAt: opts.updatedAt } : {},
+        sourceValue: sourceVal,
+        status: "unresolved"
+      });
+      return cloned;
+    }
+    cloned.overrides[key2] = {
+      field: key2,
+      ...mapping ? { sourceField: mapping.sourceField } : {},
+      value: deepClone(value2),
+      baseSourceRevision: story.source.revision,
+      ...opts.actor ? { actor: opts.actor } : {},
+      ...opts.updatedAt ? { updatedAt: opts.updatedAt } : {},
+      ...opts.note ? { note: opts.note } : {}
+    };
+    if (cloned.mode === "copy") {
+      cloned.resolvedValues[key2] = deepClone(value2);
+      return evaluateDestination(story.source, cloned, { preserveValues: true });
+    }
+    return evaluateDestination(story.source, cloned);
+  });
+  return {
+    ...deepClone(story),
+    destinations: nextDestinations
+  };
+}
+function mergeDestinationOverrides(story, destinationId, incomingOverrides) {
+  let current = deepClone(story);
+  for (const [key2, incoming] of Object.entries(incomingOverrides)) {
+    current = setDestinationOverride(current, destinationId, key2, incoming.value, {
+      actor: incoming.actor,
+      updatedAt: incoming.updatedAt,
+      note: incoming.note,
+      detectConflict: true
+    });
+  }
+  return current;
+}
+function resolveOverrideConflict(story, destinationId, conflictId, resolution2, manualValue) {
+  const nextDestinations = story.destinations.map((dest) => {
+    if (dest.id !== destinationId) return deepClone(dest);
+    const cloned = deepClone(dest);
+    const conflict = cloned.overrideConflicts.find((c) => c.id === conflictId);
+    if (!conflict) return cloned;
+    let chosenValue;
+    if (resolution2 === "keep-local") {
+      chosenValue = deepClone(conflict.localValue);
+      cloned.overrides[conflict.field] = {
+        field: conflict.field,
+        ...conflict.sourceField ? { sourceField: conflict.sourceField } : {},
+        value: chosenValue,
+        baseSourceRevision: story.source.revision,
+        ...conflict.localActor ? { actor: conflict.localActor } : {}
+      };
+    } else if (resolution2 === "take-incoming") {
+      chosenValue = deepClone(conflict.incomingValue);
+      cloned.overrides[conflict.field] = {
+        field: conflict.field,
+        ...conflict.sourceField ? { sourceField: conflict.sourceField } : {},
+        value: chosenValue,
+        baseSourceRevision: story.source.revision,
+        ...conflict.incomingActor ? { actor: conflict.incomingActor } : {}
+      };
+    } else if (resolution2 === "take-source") {
+      chosenValue = deepClone(conflict.sourceValue);
+      delete cloned.overrides[conflict.field];
+    } else {
+      chosenValue = deepClone(manualValue);
+      cloned.overrides[conflict.field] = {
+        field: conflict.field,
+        ...conflict.sourceField ? { sourceField: conflict.sourceField } : {},
+        value: chosenValue,
+        baseSourceRevision: story.source.revision
+      };
+    }
+    conflict.status = "resolved";
+    conflict.resolution = resolution2;
+    conflict.resolvedValue = chosenValue;
+    if (cloned.mode === "copy") {
+      cloned.resolvedValues[conflict.field] = chosenValue;
+      return evaluateDestination(story.source, cloned, { preserveValues: true });
+    }
+    return evaluateDestination(story.source, cloned);
+  });
+  return {
+    ...deepClone(story),
+    destinations: nextDestinations
+  };
+}
+function clearDestinationOverride(story, destinationId, field3) {
+  const nextDestinations = story.destinations.map((dest) => {
+    if (dest.id !== destinationId) return deepClone(dest);
+    const cloned = deepClone(dest);
+    const mapping = cloned.fieldMappings.find((m2) => m2.targetInput === field3 || m2.sourceField === field3);
+    const key2 = mapping?.targetInput ?? field3;
+    delete cloned.overrides[key2];
+    if (mapping) delete cloned.overrides[mapping.sourceField];
+    if (cloned.mode === "copy") return cloned;
+    return evaluateDestination(story.source, cloned);
+  });
+  return {
+    ...deepClone(story),
+    destinations: nextDestinations
+  };
+}
+function detachDestination(story, destinationId) {
+  const nextDestinations = story.destinations.map((dest) => {
+    if (dest.id !== destinationId) return deepClone(dest);
+    if (dest.mode === "copy") return deepClone(dest);
+    const copied = {
+      ...deepClone(dest),
+      mode: "copy",
+      detachedAtRevision: story.source.revision,
+      detachedSnapshot: deepClone(dest.resolvedValues)
+    };
+    const digest2 = computeSemanticDigest(copied);
+    return {
+      ...copied,
+      semanticDigest: digest2,
+      lineage: buildLineageForDestination(story.source, copied, digest2)
+    };
+  });
+  return {
+    ...deepClone(story),
+    destinations: nextDestinations
+  };
+}
+function computeRelinkDiff(story, destinationId) {
+  const dest = story.destinations.find((d) => d.id === destinationId);
+  if (!dest) {
+    throw new Error(`Destination "${destinationId}" not found.`);
+  }
+  const localized = resolveLocalizedStory(story.source, dest.targetLanguage ?? story.source.language);
+  const effectiveProtections = collectEffectiveProtections(story.source, dest.protectedFields);
+  const fields2 = [];
+  for (const m2 of dest.fieldMappings) {
+    const localValue = dest.resolvedValues[m2.targetInput];
+    const sourceValue = sourceValueForField(story.source, localized, m2.sourceField, m2.targetInput);
+    const snapValue = dest.detachedSnapshot?.[m2.targetInput];
+    const prot = findProtectionForMapping(effectiveProtections, m2);
+    if (prot && prot.kind === "words") {
+      fields2.push({
+        targetInput: m2.targetInput,
+        sourceField: m2.sourceField,
+        label: m2.label,
+        localValue: deepClone(localValue),
+        sourceValue: deepClone(sourceValue),
+        status: "protected",
+        recommendedChoice: "keep-as-override",
+        protectedBy: deepClone(prot)
+      });
+      continue;
+    }
+    if (storyFieldEquals(localValue, sourceValue)) {
+      fields2.push({
+        targetInput: m2.targetInput,
+        sourceField: m2.sourceField,
+        label: m2.label,
+        localValue: deepClone(localValue),
+        sourceValue: deepClone(sourceValue),
+        status: "same",
+        recommendedChoice: "accept-source"
+      });
+      continue;
+    }
+    const localEdited = snapValue !== void 0 && !storyFieldEquals(localValue, snapValue);
+    const sourceEdited = snapValue !== void 0 && !storyFieldEquals(sourceValue, snapValue);
+    const status = localEdited && sourceEdited ? "both-changed" : localEdited ? "local-changed" : "source-changed";
+    fields2.push({
+      targetInput: m2.targetInput,
+      sourceField: m2.sourceField,
+      label: m2.label,
+      localValue: deepClone(localValue),
+      sourceValue: deepClone(sourceValue),
+      status,
+      recommendedChoice: localEdited ? "keep-as-override" : "accept-source"
+    });
+  }
+  const diffCount = fields2.filter((f) => f.status !== "same").length;
+  const requiresNewDeliveryDecision = DELIVERY_HOLD_STATUSES.has(dest.delivery.status) && diffCount > 0;
+  return {
+    destinationId: dest.id,
+    label: dest.label,
+    ...dest.detachedAtRevision !== void 0 ? { detachedAtRevision: dest.detachedAtRevision } : {},
+    currentSourceRevision: story.source.revision,
+    deliveryStatus: dest.delivery.status,
+    requiresNewDeliveryDecision,
+    fields: fields2,
+    hasDifferences: diffCount > 0,
+    summary: diffCount === 0 ? "Copy matches current shared details." : `${diffCount} field${diffCount === 1 ? "" : "s"} differ from shared details.`
+  };
+}
+function relinkDestination(story, destinationId, opts = {}) {
+  const diff = computeRelinkDiff(story, destinationId);
+  const nextDestinations = story.destinations.map((dest) => {
+    if (dest.id !== destinationId) return deepClone(dest);
+    const cloned = deepClone(dest);
+    cloned.mode = "linked";
+    cloned.sourceRevision = story.source.revision;
+    delete cloned.detachedAtRevision;
+    delete cloned.detachedSnapshot;
+    for (const f of diff.fields) {
+      if (f.status === "same" || f.status === "protected") continue;
+      const choice3 = opts.fieldChoices?.[f.targetInput] ?? f.recommendedChoice;
+      if (choice3 === "keep-as-override") {
+        cloned.overrides[f.targetInput] = {
+          field: f.targetInput,
+          sourceField: f.sourceField,
+          value: deepClone(f.localValue),
+          baseSourceRevision: story.source.revision,
+          note: "Kept during relink"
+        };
+      } else {
+        delete cloned.overrides[f.targetInput];
+      }
+    }
+    return evaluateDestination(story.source, cloned);
+  });
+  return {
+    story: {
+      ...deepClone(story),
+      destinations: nextDestinations
+    },
+    diff
+  };
+}
+function buildCreativeHistoryEdges(story, opts = {}) {
+  const project = `event:${story.source.eventId}`;
+  const sourceRevision = `${story.source.sourceToolId}@r${story.source.revision}`;
+  const edges = [
+    {
+      project,
+      revision: sourceRevision,
+      scope: "project",
+      action: "source",
+      ...opts.actorName ? { actor: { kind: "creator", name: opts.actorName } } : {},
+      ...opts.at !== void 0 ? { at: opts.at } : {},
+      assertion: "creator-statement",
+      destination: story.source.title || story.source.eventId
+    }
+  ];
+  for (const dest of story.destinations) {
+    edges.push({
+      project: dest.lineage.project,
+      revision: dest.lineage.revision,
+      scope: "project",
+      origin: { ...dest.lineage.origin },
+      action: dest.lineage.action,
+      ...opts.actorName ? { actor: { kind: "creator", name: opts.actorName } } : {},
+      ...opts.at !== void 0 ? { at: opts.at } : {},
+      assertion: dest.lineage.assertion,
+      destination: `${dest.label} (${dest.medium}, ${dest.mode})`
+    });
+  }
+  return edges;
+}
+function exportCampaignBomFromStory(story) {
+  const steps = [];
+  for (const dest of story.destinations) {
+    if (dest.kindSupport === "unknown") continue;
+    const printOut = isPrintAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const storyOut = isPhoneStoryAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const format = printOut ? printOut.format : dest.medium === "calendar" ? "ics" : "png";
+    const bindings = dest.fieldMappings.filter((m2) => m2.sourceField !== "zonedDates" && m2.sourceField !== "photo").map((m2) => ({
+      input: m2.targetInput,
+      from: { $field: m2.sourceField }
+    }));
+    steps.push({
+      id: dest.id.replace(/[^a-zA-Z0-9_-]+/g, "_"),
+      name: dest.label,
+      role: "deliverable",
+      toolId: dest.toolId,
+      format,
+      ...printOut ? {
+        width: printOut.trimWidth,
+        height: printOut.trimHeight,
+        unit: printOut.unit,
+        dpi: printOut.dpi
+      } : storyOut ? {
+        width: storyOut.width,
+        height: storyOut.height,
+        unit: "px"
+      } : {},
+      values: deepClone(dest.resolvedValues),
+      bindings
+    });
+  }
+  return {
+    schema: "lolly/campaign-bom-v1",
+    version: 1,
+    id: story.source.eventId.replace(/[^a-zA-Z0-9._-]+/g, "-"),
+    name: story.source.title || story.source.eventId,
+    fields: [
+      { id: "title", label: "Title", type: "text", required: true, default: story.source.title },
+      { id: "subtitle", label: "Subtitle", type: "text", default: story.source.subtitle ?? "" },
+      { id: "caption", label: "Caption", type: "longtext", default: story.source.caption ?? "" },
+      { id: "venue", label: "Venue", type: "text", default: story.source.venue ?? "" },
+      { id: "url", label: "URL", type: "url", default: story.source.url ?? "" },
+      { id: "credit", label: "Photo credit", type: "text", default: story.source.credit ?? "" },
+      { id: "language", label: "Language", type: "text", default: story.source.language }
+    ],
+    steps
+  };
+}
+function serializeLinkedStory(story) {
+  const sourceOut = {
+    ...story.source.extra ? deepClone(story.source.extra) : {},
+    eventId: story.source.eventId,
+    revision: story.source.revision,
+    sourceToolId: story.source.sourceToolId,
+    sourceTemplateVersion: story.source.sourceTemplateVersion,
+    title: story.source.title,
+    ...story.source.subtitle !== void 0 ? { subtitle: story.source.subtitle } : {},
+    ...story.source.caption !== void 0 ? { caption: story.source.caption } : {},
+    ...story.source.venue !== void 0 ? { venue: story.source.venue } : {},
+    ...story.source.zonedDates ? { zonedDates: deepClone(story.source.zonedDates) } : {},
+    ...story.source.url !== void 0 ? { url: story.source.url } : {},
+    ...story.source.photo ? { photo: deepClone(story.source.photo) } : {},
+    ...story.source.credit !== void 0 ? { credit: story.source.credit } : {},
+    language: story.source.language,
+    ...story.source.direction ? { direction: story.source.direction } : {},
+    ...story.source.translations ? { translations: deepClone(story.source.translations) } : {},
+    ...story.source.protections ? { protections: deepClone(story.source.protections) } : {}
+  };
+  const destinationsOut = story.destinations.map((d) => ({
+    ...d.extra ? deepClone(d.extra) : {},
+    id: d.id,
+    medium: d.medium,
+    kindSupport: d.kindSupport,
+    label: d.label,
+    mode: d.mode,
+    toolId: d.toolId,
+    templateVersion: d.templateVersion,
+    sourceEventId: d.sourceEventId,
+    sourceRevision: d.sourceRevision,
+    ...d.targetLanguage ? { targetLanguage: d.targetLanguage } : {},
+    ...d.dependsOn?.length ? { dependsOn: [...d.dependsOn] } : {},
+    fieldMappings: deepClone(d.fieldMappings),
+    ...d.options ? { options: deepClone(d.options) } : {},
+    overrides: deepClone(d.overrides),
+    overrideConflicts: deepClone(d.overrideConflicts),
+    protectedFields: deepClone(d.protectedFields),
+    delivery: deepClone(d.delivery),
+    ...d.detachedAtRevision !== void 0 ? { detachedAtRevision: d.detachedAtRevision } : {},
+    ...d.detachedSnapshot ? { detachedSnapshot: deepClone(d.detachedSnapshot) } : {},
+    resolvedValues: deepClone(d.resolvedValues),
+    adaptation: deepClone(d.adaptation),
+    missingPrompts: deepClone(d.missingPrompts),
+    translationStatus: deepClone(d.translationStatus),
+    lineage: deepClone(d.lineage),
+    semanticDigest: d.semanticDigest
+  }));
+  return {
+    ...story.extra ? deepClone(story.extra) : {},
+    schema: MEDIUM_ADAPTATION_FORMAT,
+    version: Math.max(MEDIUM_ADAPTATION_VERSION, Math.floor(story.version || MEDIUM_ADAPTATION_VERSION)),
+    source: sourceOut,
+    destinations: destinationsOut
+  };
+}
+function parseLinkedStory(raw) {
+  const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+  if (!isRecord10(parsed)) {
+    throw new Error("Linked story payload must be a JSON object.");
+  }
+  const rawSource = isRecord10(parsed.source) ? parsed.source : parsed;
+  const sourceExtra = {};
+  for (const [k, v] of Object.entries(rawSource)) {
+    if (!KNOWN_SOURCE_KEYS.has(k) && k !== "schema" && k !== "version" && k !== "destinations") {
+      sourceExtra[k] = deepClone(v);
+    }
+  }
+  const language = normalizeLanguageTag(typeof rawSource.language === "string" ? rawSource.language : "en");
+  const title = cleanString(rawSource.title ?? "");
+  const caption = typeof rawSource.caption === "string" ? cleanString(rawSource.caption) : void 0;
+  const source = {
+    eventId: isNonEmptyString(rawSource.eventId) ? rawSource.eventId.trim() : "event-legacy",
+    revision: typeof rawSource.revision === "number" && Number.isFinite(rawSource.revision) && rawSource.revision >= 1 ? Math.floor(rawSource.revision) : 1,
+    sourceToolId: isNonEmptyString(rawSource.sourceToolId) ? rawSource.sourceToolId.trim() : "design",
+    sourceTemplateVersion: isNonEmptyString(rawSource.sourceTemplateVersion) ? rawSource.sourceTemplateVersion.trim() : "1.0.0",
+    title,
+    ...typeof rawSource.subtitle === "string" ? { subtitle: cleanString(rawSource.subtitle) } : {},
+    ...caption !== void 0 ? { caption } : {},
+    ...typeof rawSource.venue === "string" ? { venue: cleanString(rawSource.venue) } : {},
+    ...readZonedDates(rawSource.zonedDates) ? { zonedDates: readZonedDates(rawSource.zonedDates) } : {},
+    ...typeof rawSource.url === "string" ? { url: cleanString(rawSource.url) } : {},
+    ...readPhotoRef(rawSource.photo) ? { photo: readPhotoRef(rawSource.photo) } : {},
+    ...typeof rawSource.credit === "string" ? { credit: cleanString(rawSource.credit) } : {},
+    language,
+    direction: rawSource.direction === "rtl" || rawSource.direction === "ltr" ? rawSource.direction : detectTextDirection(language, `${title} ${caption ?? ""}`),
+    ...isRecord10(rawSource.translations) ? { translations: deepClone(rawSource.translations) } : {},
+    ...Array.isArray(rawSource.protections) ? { protections: deepClone(rawSource.protections) } : {},
+    ...Object.keys(sourceExtra).length > 0 ? { extra: sourceExtra } : {}
+  };
+  const rawDests = Array.isArray(parsed.destinations) ? parsed.destinations : [];
+  const destinations = [];
+  for (let i = 0; i < rawDests.length; i++) {
+    const rawDest = rawDests[i];
+    if (!isRecord10(rawDest)) continue;
+    const medium = isNonEmptyString(rawDest.medium) ? rawDest.medium.trim() : "unknown";
+    const kindSupport = KNOWN_MEDIUM_SET.has(medium) ? "known" : "unknown";
+    const destExtra = {};
+    for (const [k, v] of Object.entries(rawDest)) {
+      if (!KNOWN_DEST_KEYS.has(k)) destExtra[k] = deepClone(v);
+    }
+    if (kindSupport === "unknown" && isRecord10(rawDest.adaptation)) {
+      destExtra.rawAdaptation = deepClone(rawDest.adaptation);
+    }
+    const mode3 = rawDest.mode === "copy" ? "copy" : "linked";
+    const options2 = isRecord10(rawDest.options) ? deepClone(rawDest.options) : void 0;
+    const fieldMappings = Array.isArray(rawDest.fieldMappings) ? deepClone(rawDest.fieldMappings) : defaultFieldMappingsForMedium(medium, options2);
+    const delivery = isRecord10(rawDest.delivery) ? {
+      status: typeof rawDest.delivery.status === "string" ? rawDest.delivery.status : "draft",
+      ...deepClone(rawDest.delivery)
+    } : { status: "draft" };
+    const baseDest = {
+      id: isNonEmptyString(rawDest.id) ? rawDest.id.trim() : `${medium}-${i + 1}`,
+      medium,
+      kindSupport,
+      label: isNonEmptyString(rawDest.label) ? rawDest.label.trim() : defaultLabelForMedium(medium),
+      mode: mode3,
+      toolId: isNonEmptyString(rawDest.toolId) ? rawDest.toolId.trim() : defaultToolIdForMedium(medium),
+      templateVersion: isNonEmptyString(rawDest.templateVersion) ? rawDest.templateVersion.trim() : "1.0.0",
+      sourceEventId: isNonEmptyString(rawDest.sourceEventId) ? rawDest.sourceEventId.trim() : source.eventId,
+      sourceRevision: typeof rawDest.sourceRevision === "number" && Number.isFinite(rawDest.sourceRevision) ? Math.floor(rawDest.sourceRevision) : source.revision,
+      ...isNonEmptyString(rawDest.targetLanguage) ? { targetLanguage: rawDest.targetLanguage.trim() } : {},
+      ...Array.isArray(rawDest.dependsOn) ? { dependsOn: rawDest.dependsOn.filter((x) => isNonEmptyString(x)) } : {},
+      fieldMappings,
+      ...options2 ? { options: options2 } : {},
+      overrides: isRecord10(rawDest.overrides) ? deepClone(rawDest.overrides) : {},
+      overrideConflicts: Array.isArray(rawDest.overrideConflicts) ? deepClone(rawDest.overrideConflicts) : [],
+      protectedFields: isRecord10(rawDest.protectedFields) ? deepClone(rawDest.protectedFields) : {},
+      delivery,
+      ...typeof rawDest.detachedAtRevision === "number" ? { detachedAtRevision: rawDest.detachedAtRevision } : {},
+      ...isRecord10(rawDest.detachedSnapshot) ? { detachedSnapshot: deepClone(rawDest.detachedSnapshot) } : {},
+      resolvedValues: isRecord10(rawDest.resolvedValues) ? deepClone(rawDest.resolvedValues) : {},
+      adaptation: {
+        kind: medium,
+        preserved: true,
+        note: "",
+        ...kindSupport === "unknown" && isRecord10(rawDest.adaptation) ? { rawPayload: deepClone(rawDest.adaptation) } : {}
+      },
+      missingPrompts: [],
+      translationStatus: {
+        requestedLanguage: normalizeLanguageTag(typeof rawDest.targetLanguage === "string" ? rawDest.targetLanguage : source.language),
+        resolvedLanguage: source.language,
+        direction: detectTextDirection(typeof rawDest.targetLanguage === "string" ? rawDest.targetLanguage : source.language, source.title),
+        complete: true,
+        missingFields: [],
+        notices: []
+      },
+      lineage: {
+        project: `event:${source.eventId}`,
+        revision: `${medium}-${i + 1}@r${source.revision}`,
+        origin: { project: `event:${source.eventId}`, revision: `${source.sourceToolId}@r${source.revision}` },
+        action: "derived",
+        medium,
+        mode: mode3,
+        sourceEventId: source.eventId,
+        sourceRevision: source.revision,
+        templateVersion: "1.0.0",
+        assertion: "creator-statement"
+      },
+      semanticDigest: typeof rawDest.semanticDigest === "string" ? rawDest.semanticDigest : "",
+      ...Object.keys(destExtra).length > 0 ? { extra: destExtra } : {}
+    };
+    const preserveValues = mode3 === "copy" || Object.keys(baseDest.resolvedValues).length > 0 && DELIVERY_HOLD_STATUSES.has(delivery.status);
+    destinations.push(evaluateDestination(source, baseDest, { preserveValues }));
+  }
+  const topExtra = {};
+  for (const [k, v] of Object.entries(parsed)) {
+    if (!KNOWN_TOP_KEYS.has(k)) topExtra[k] = deepClone(v);
+  }
+  const version = typeof parsed.version === "number" && Number.isFinite(parsed.version) && parsed.version >= 1 ? Math.floor(parsed.version) : MEDIUM_ADAPTATION_VERSION;
+  return {
+    schema: MEDIUM_ADAPTATION_FORMAT,
+    version,
+    source,
+    destinations,
+    ...Object.keys(topExtra).length > 0 ? { extra: topExtra } : {}
+  };
+}
+function compareSemanticOutputs(before, after) {
+  const differences = [];
+  for (const key2 of ALL_STORY_FIELDS) {
+    if (!storyFieldEquals(before.source[key2], after.source[key2])) {
+      differences.push({
+        scope: "source",
+        field: key2,
+        before: before.source[key2],
+        after: after.source[key2],
+        message: `Source field "${key2}" differs semantically.`
+      });
+    }
+  }
+  const beforeMap = new Map(before.destinations.map((d) => [d.id, d]));
+  const afterMap = new Map(after.destinations.map((d) => [d.id, d]));
+  const allIds = /* @__PURE__ */ new Set([...beforeMap.keys(), ...afterMap.keys()]);
+  for (const id5 of allIds) {
+    const a = beforeMap.get(id5);
+    const b = afterMap.get(id5);
+    if (!a || !b) {
+      differences.push({
+        scope: "destination",
+        destinationId: id5,
+        field: "presence",
+        before: a ? a.label : null,
+        after: b ? b.label : null,
+        message: `Destination "${id5}" is missing on one side.`
+      });
+      continue;
+    }
+    if (a.mode !== b.mode) {
+      differences.push({
+        scope: "destination",
+        destinationId: id5,
+        field: "mode",
+        before: a.mode,
+        after: b.mode,
+        message: `Destination "${id5}" mode changed (${a.mode} vs ${b.mode}).`
+      });
+    }
+    if (a.delivery.status !== b.delivery.status) {
+      differences.push({
+        scope: "destination",
+        destinationId: id5,
+        field: "delivery.status",
+        before: a.delivery.status,
+        after: b.delivery.status,
+        message: `Destination "${id5}" delivery status changed (${a.delivery.status} vs ${b.delivery.status}).`
+      });
+    }
+    if (!storyFieldEquals(a.adaptation, b.adaptation)) {
+      differences.push({
+        scope: "destination",
+        destinationId: id5,
+        field: "adaptation",
+        before: a.adaptation,
+        after: b.adaptation,
+        message: `Destination "${id5}" adapted output differs semantically.`
+      });
+    }
+    if (a.semanticDigest !== b.semanticDigest) {
+      differences.push({
+        scope: "destination",
+        destinationId: id5,
+        field: "semanticDigest",
+        before: a.semanticDigest,
+        after: b.semanticDigest,
+        message: `Destination "${id5}" semantic digest differs (${a.semanticDigest} vs ${b.semanticDigest}).`
+      });
+    }
+  }
+  return {
+    equivalent: differences.length === 0,
+    differences
+  };
+}
+var MEDIUM_ADAPTATION_FORMAT, MEDIUM_ADAPTATION_VERSION, SPOKEN_SUMMARY_HOOK_FORMAT, MEDIUM_ADAPTATION_LIMITS, KNOWN_MEDIUM_KINDS, KNOWN_MEDIUM_SET, RTL_LANG_PREFIXES, RTL_CHAR_RE, DELIVERY_HOLD_STATUSES, APPROVAL_HOLD_STATUSES, QUEUED_OR_SHIPPED_STATUSES, ALL_STORY_FIELDS, WALL_ISO_RE, ZONED_ISO_RE, KNOWN_TOP_KEYS, KNOWN_SOURCE_KEYS, KNOWN_DEST_KEYS;
+var init_medium_adaptation = __esm({
+  "engine/src/medium-adaptation.ts"() {
+    "use strict";
+    init_what_stays();
+    MEDIUM_ADAPTATION_FORMAT = "lolly/medium-adaptation-v1";
+    MEDIUM_ADAPTATION_VERSION = 1;
+    SPOKEN_SUMMARY_HOOK_FORMAT = "lolly/spoken-summary-hook-v1";
+    MEDIUM_ADAPTATION_LIMITS = {
+      maxDestinations: 24,
+      maxChainDepth: 4,
+      maxOverridesPerDestination: 64,
+      maxTranslations: 32,
+      maxTextChars: 8e3
+    };
+    KNOWN_MEDIUM_KINDS = [
+      "print",
+      "phone-story",
+      "calendar",
+      "spoken-summary"
+    ];
+    KNOWN_MEDIUM_SET = new Set(KNOWN_MEDIUM_KINDS);
+    RTL_LANG_PREFIXES = /* @__PURE__ */ new Set([
+      "ar",
+      "he",
+      "iw",
+      "fa",
+      "ur",
+      "ps",
+      "sd",
+      "ug",
+      "yi",
+      "dv",
+      "ks",
+      "syr"
+    ]);
+    RTL_CHAR_RE = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+    DELIVERY_HOLD_STATUSES = /* @__PURE__ */ new Set([
+      "in-review",
+      "approved",
+      "queued",
+      "scheduled",
+      "published",
+      "delivered"
+    ]);
+    APPROVAL_HOLD_STATUSES = /* @__PURE__ */ new Set(["in-review", "approved"]);
+    QUEUED_OR_SHIPPED_STATUSES = /* @__PURE__ */ new Set([
+      "queued",
+      "scheduled",
+      "published",
+      "delivered"
+    ]);
+    ALL_STORY_FIELDS = [
+      "title",
+      "subtitle",
+      "caption",
+      "venue",
+      "zonedDates",
+      "url",
+      "photo",
+      "credit",
+      "language"
+    ];
+    WALL_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+    ZONED_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})$/i;
+    KNOWN_TOP_KEYS = /* @__PURE__ */ new Set(["schema", "version", "source", "destinations"]);
+    KNOWN_SOURCE_KEYS = /* @__PURE__ */ new Set([
+      "eventId",
+      "revision",
+      "sourceToolId",
+      "sourceTemplateVersion",
+      "title",
+      "subtitle",
+      "caption",
+      "venue",
+      "zonedDates",
+      "url",
+      "photo",
+      "credit",
+      "language",
+      "direction",
+      "translations",
+      "protections"
+    ]);
+    KNOWN_DEST_KEYS = /* @__PURE__ */ new Set([
+      "id",
+      "medium",
+      "kindSupport",
+      "label",
+      "mode",
+      "toolId",
+      "templateVersion",
+      "sourceEventId",
+      "sourceRevision",
+      "targetLanguage",
+      "dependsOn",
+      "fieldMappings",
+      "options",
+      "overrides",
+      "overrideConflicts",
+      "protectedFields",
+      "delivery",
+      "detachedAtRevision",
+      "detachedSnapshot",
+      "resolvedValues",
+      "adaptation",
+      "missingPrompts",
+      "translationStatus",
+      "lineage",
+      "semanticDigest"
+    ]);
+  }
+});
+
 // engine/src/index.ts
 var src_exports = {};
 __export(src_exports, {
@@ -175297,6 +177730,7 @@ __export(src_exports, {
   KF_Z_FIELD_CLAMP: () => KF_Z_FIELD_CLAMP,
   KNOWN_CONSTRAINT_KINDS: () => KNOWN_CONSTRAINT_KINDS,
   KNOWN_FINISHES: () => KNOWN_FINISHES,
+  KNOWN_MEDIUM_KINDS: () => KNOWN_MEDIUM_KINDS,
   KOKORO_DEFAULT_VOICE: () => KOKORO_DEFAULT_VOICE,
   KOKORO_MODEL_BYTES: () => KOKORO_MODEL_BYTES,
   KOKORO_MODEL_ID: () => KOKORO_MODEL_ID,
@@ -175347,6 +177781,9 @@ __export(src_exports, {
   MAX_VECTOR_PATH_CHARS_PER_DOCUMENT: () => MAX_VECTOR_PATH_CHARS_PER_DOCUMENT,
   MAX_VECTOR_ROWS_PER_FRAME: () => MAX_VECTOR_ROWS_PER_FRAME,
   MAX_VECTOR_ROWS_PER_OBJECT: () => MAX_VECTOR_ROWS_PER_OBJECT,
+  MEDIUM_ADAPTATION_FORMAT: () => MEDIUM_ADAPTATION_FORMAT,
+  MEDIUM_ADAPTATION_LIMITS: () => MEDIUM_ADAPTATION_LIMITS,
+  MEDIUM_ADAPTATION_VERSION: () => MEDIUM_ADAPTATION_VERSION,
   META_CARRY_FIELDS: () => META_CARRY_FIELDS,
   META_GROUP_LABEL: () => META_GROUP_LABEL,
   META_GROUP_ORDER: () => META_GROUP_ORDER,
@@ -175511,6 +177948,7 @@ __export(src_exports, {
   SMALL_SIZE_MIN_STROKE_PX: () => SMALL_SIZE_MIN_STROKE_PX,
   SMF_LIMITS: () => SMF_LIMITS,
   SMF_MAX_VLQ: () => SMF_MAX_VLQ,
+  SPOKEN_SUMMARY_HOOK_FORMAT: () => SPOKEN_SUMMARY_HOOK_FORMAT,
   SPOT_PLATE_FORMATS: () => SPOT_PLATE_FORMATS,
   SRGB_SOURCE: () => SRGB_SOURCE,
   STRICT_AMBIENT_GLOBALS: () => STRICT_AMBIENT_GLOBALS,
@@ -175689,6 +178127,7 @@ __export(src_exports, {
   applyPreparation: () => applyPreparation,
   applyPreparationMetadata: () => applyPreparationMetadata,
   applyProductionPatch: () => applyProductionPatch,
+  applySourceChange: () => applySourceChange,
   applySuggestion: () => applySuggestion,
   applySurfaceRuleToLogoSet: () => applySurfaceRuleToLogoSet,
   applyTextCleanup: () => applyTextCleanup,
@@ -175779,6 +178218,7 @@ __export(src_exports, {
   buildCarryExifTiff: () => buildCarryExifTiff,
   buildCmykPaletteMap: () => buildCmykPaletteMap,
   buildConnectorSvg: () => buildConnectorSvg,
+  buildCreativeHistoryEdges: () => buildCreativeHistoryEdges,
   buildDeckTheme: () => buildDeckTheme,
   buildDesignPdfStructure: () => buildDesignPdfStructure,
   buildEmbedUrl: () => buildEmbedUrl,
@@ -175868,6 +178308,7 @@ __export(src_exports, {
   classifyObject: () => classifyObject,
   cleanAudioPcm: () => cleanAudioPcm,
   cleanAudioPreview: () => cleanAudioPreview,
+  clearDestinationOverride: () => clearDestinationOverride,
   clipToGamut: () => clipToGamut,
   closeContour: () => closeContour,
   cmykCondition: () => cmykCondition,
@@ -175926,6 +178367,7 @@ __export(src_exports, {
   compareExport: () => compareExport,
   compareProductionMotion: () => compareProductionMotion,
   compareProductionPixels: () => compareProductionPixels,
+  compareSemanticOutputs: () => compareSemanticOutputs,
   compareSources: () => compareSources,
   compareThreeChecks: () => compareThreeChecks,
   compareVisualSources: () => compareVisualSources,
@@ -175946,6 +178388,7 @@ __export(src_exports, {
   composeText: () => composeText,
   computeCost: () => computeCost,
   computePrintGeometry: () => computePrintGeometry,
+  computeRelinkDiff: () => computeRelinkDiff,
   computeSealDigest: () => computeSealDigest,
   concatClips: () => concatClips,
   confirmIntentRecord: () => confirmIntentRecord,
@@ -175974,11 +178417,13 @@ __export(src_exports, {
   createDeepFrame: () => createDeepFrame,
   createDesignLayoutEvaluator: () => createDesignLayoutEvaluator,
   createDesignLayoutMeasurer: () => createDesignLayoutMeasurer,
+  createDestinationPreset: () => createDestinationPreset,
   createEnrollmentCsr: () => createEnrollmentCsr,
   createFontsAPI: () => createFontsAPI,
   createHookBudget: () => createHookBudget,
   createHookWorkerCore: () => createHookWorkerCore,
   createHostTextShaper: () => createHostTextShaper,
+  createLinkedStory: () => createLinkedStory,
   createLoudnessMeter: () => createLoudnessMeter,
   createPrepareAPI: () => createPrepareAPI,
   createRuntime: () => createRuntime,
@@ -176030,6 +178475,7 @@ __export(src_exports, {
   decomposeMatrix: () => decomposeMatrix,
   decontaminateEdgeColour: () => decontaminateEdgeColour,
   defaultColorCurve: () => defaultColorCurve,
+  defaultFieldMappingsForMedium: () => defaultFieldMappingsForMedium,
   defaultTextFrameSettings: () => defaultTextFrameSettings,
   defaultTrustAnchors: () => defaultTrustAnchors,
   defineTextStyle: () => defineTextStyle,
@@ -176118,9 +178564,11 @@ __export(src_exports, {
   designVisibleText: () => designVisibleText,
   designWritingScore: () => designWritingScore,
   desktopEntry: () => desktopEntry,
+  detachDestination: () => detachDestination,
   detachTextFrame: () => detachTextFrame,
   detectCodeLanguage: () => detectCodeLanguage,
   detectDelimiter: () => detectDelimiter,
+  detectTextDirection: () => detectTextDirection,
   detectTimelineFormat: () => detectTimelineFormat,
   detectWatermark: () => detectWatermark,
   detectWatermarkSearch: () => detectWatermarkSearch,
@@ -176211,6 +178659,7 @@ __export(src_exports, {
   explainConstraint: () => explainConstraint,
   exportActionSteps: () => exportActionSteps,
   exportBrandSkillFolder: () => exportBrandSkillFolder,
+  exportCampaignBomFromStory: () => exportCampaignBomFromStory,
   exportPenpotLayout: () => exportPenpotLayout,
   exportRequestFromJob: () => exportRequestFromJob,
   extractC2paFromPdf: () => extractC2paFromPdf,
@@ -176221,6 +178670,7 @@ __export(src_exports, {
   extractPageText: () => extractPageText,
   extractPenpotProject: () => extractPenpotProject,
   extractPlainText: () => extractPlainText,
+  extractProtectedFieldsFromConstraints: () => extractProtectedFieldsFromConstraints,
   extractSvgColors: () => extractSvgColors,
   extractXmpPacket: () => extractXmpPacket,
   extremaCubic: () => extremaCubic,
@@ -176444,6 +178894,7 @@ __export(src_exports, {
   isAxisAlignedMat: () => isAxisAlignedMat,
   isBakedRef: () => isBakedRef,
   isBmp: () => isBmp,
+  isCalendarAdaptation: () => isCalendarAdaptation,
   isColourwayLookId: () => isColourwayLookId,
   isConnectorRouteStyle: () => isConnectorRouteStyle,
   isCorrected: () => isCorrected,
@@ -176473,8 +178924,10 @@ __export(src_exports, {
   isNonAffineTransform: () => isNonAffineTransform,
   isOfficeSource: () => isOfficeSource,
   isPackAvailable: () => isPackAvailable,
+  isPhoneStoryAdaptation: () => isPhoneStoryAdaptation,
   isPhysical: () => isPhysical,
   isPptx: () => isPptx,
+  isPrintAdaptation: () => isPrintAdaptation,
   isProviderRef: () => isProviderRef,
   isPsd: () => isPsd,
   isRasterPhotoLook: () => isRasterPhotoLook,
@@ -176484,6 +178937,7 @@ __export(src_exports, {
   isRondoSongIngredient: () => isRondoSongIngredient,
   isSafeTokenPath: () => isSafeTokenPath,
   isShadowPlate: () => isShadowPlate,
+  isSpokenSummaryAdaptation: () => isSpokenSummaryAdaptation,
   isStrippableFormat: () => isStrippableFormat,
   isSurfaceAutoId: () => isSurfaceAutoId,
   isThemableIconSvg: () => isThemableIconSvg,
@@ -176491,7 +178945,9 @@ __export(src_exports, {
   isTokenValue: () => isTokenValue,
   isToolUrl: () => isToolUrl,
   isUnit: () => isUnit,
+  isUnknownAdaptation: () => isUnknownAdaptation,
   isUsableColourRoleId: () => isUsableColourRoleId,
+  isValidIanaTimeZone: () => isValidIanaTimeZone,
   isValidThemeId: () => isValidThemeId,
   isValidTreatmentId: () => isValidTreatmentId,
   isVersionAssetId: () => isVersionAssetId,
@@ -176602,6 +179058,7 @@ __export(src_exports, {
   memberHeadingLabel: () => memberHeadingLabel,
   memberIssues: () => memberIssues,
   memberMarkForGround: () => memberMarkForGround,
+  mergeDestinationOverrides: () => mergeDestinationOverrides,
   mergeDraftRulesIntoDoc: () => mergeDraftRulesIntoDoc,
   mergeTextCharacter: () => mergeTextCharacter,
   mergeTokenDocuments: () => mergeTokenDocuments,
@@ -176742,6 +179199,7 @@ __export(src_exports, {
   parseKf: () => parseKf,
   parseLayoutTrack: () => parseLayoutTrack,
   parseLearningModule: () => parseLearningModule,
+  parseLinkedStory: () => parseLinkedStory,
   parseLocatorPage: () => parseLocatorPage,
   parseLutText: () => parseLutText,
   parseMemberAssetId: () => parseMemberAssetId,
@@ -176867,6 +179325,7 @@ __export(src_exports, {
   planIconSet: () => planIconSet,
   planPdfStructure: () => planPdfStructure,
   planRepair: () => planRepair,
+  planSourceChange: () => planSourceChange,
   planSummary: () => planSummary,
   planSurfaceVariants: () => planSurfaceVariants,
   pngChunk: () => pngChunk,
@@ -176915,6 +179374,7 @@ __export(src_exports, {
   proposeScales: () => proposeScales,
   proposeTokenMapping: () => proposeTokenMapping,
   proposeTokenMode: () => proposeTokenMode,
+  protectedFieldsFromBoxes: () => protectedFieldsFromBoxes,
   psdBlendToCss: () => psdBlendToCss,
   psdGroupPathOf: () => psdGroupPathOf,
   psdRunsToMarkup: () => psdRunsToMarkup,
@@ -177003,6 +179463,7 @@ __export(src_exports, {
   relationMarkForGround: () => relationMarkForGround,
   relativeLuminance: () => relativeLuminance2,
   releasePersonalConstraint: () => releasePersonalConstraint,
+  relinkDestination: () => relinkDestination,
   remapBoxConstraintsForDuplicate: () => remapBoxConstraintsForDuplicate,
   remapDesignHierarchy: () => remapDesignHierarchy,
   remapDesignLayout: () => remapDesignLayout,
@@ -177041,9 +179502,12 @@ __export(src_exports, {
   resolveDesignLayoutFonts: () => resolveDesignLayoutFonts,
   resolveDesignPages: () => resolveDesignPages,
   resolveDesignVersion: () => resolveDesignVersion,
+  resolveEventDateRange: () => resolveEventDateRange,
   resolveGamutSource: () => resolveGamutSource,
   resolveIntent: () => resolveIntent,
+  resolveLocalizedStory: () => resolveLocalizedStory,
   resolveMemberPlaceholders: () => resolveMemberPlaceholders,
+  resolveOverrideConflict: () => resolveOverrideConflict,
   resolvePaintBindings: () => resolvePaintBindings,
   resolvePhotoLook: () => resolvePhotoLook,
   resolvePresentInteractDepth: () => resolvePresentInteractDepth,
@@ -177057,6 +179521,7 @@ __export(src_exports, {
   resolveTokenBinding: () => resolveTokenBinding,
   resolveTokenSelection: () => resolveTokenSelection,
   resolveVerdict: () => resolveVerdict,
+  resolveZonedDateTime: () => resolveZonedDateTime,
   restorePinnedFontFamilies: () => restorePinnedFontFamilies,
   restorePlanRows: () => restorePlanRows,
   restoreThemeRows: () => restoreThemeRows,
@@ -177145,6 +179610,7 @@ __export(src_exports, {
   serializeCurve: () => serializeCurve,
   serializeFxChain: () => serializeFxChain,
   serializeHdr: () => serializeHdr,
+  serializeLinkedStory: () => serializeLinkedStory,
   serializeMotionParams: () => serializeMotionParams,
   serializeTextDocument: () => serializeTextDocument,
   serializeUrlState: () => serializeUrlState,
@@ -177155,6 +179621,7 @@ __export(src_exports, {
   setColorTarget: () => setColorTarget,
   setColourRoles: () => setColourRoles,
   setDeckTheme: () => setDeckTheme,
+  setDestinationOverride: () => setDestinationOverride,
   setFontTarget: () => setFontTarget,
   setKfEaseTokens: () => setKfEaseTokens,
   setObjectText: () => setObjectText,
@@ -177408,6 +179875,7 @@ __export(src_exports, {
   validateDocument: () => validateDocument,
   validateEnrollmentChain: () => validateEnrollmentChain,
   validateEnrollmentCrl: () => validateEnrollmentCrl,
+  validateLinkedStory: () => validateLinkedStory,
   validateManagedCredential: () => validateManagedCredential,
   validateManifest: () => validateManifest,
   validateMotionBlur: () => validateMotionBlur,
@@ -177969,6 +180437,7 @@ var init_src2 = __esm({
     init_design_draw();
     init_design_page_svg();
     init_what_stays();
+    init_medium_adaptation();
   }
 });
 
@@ -198726,14 +201195,14 @@ function drawDeep(target2, layer) {
     let sa = 0;
     const rgb3 = [0, 0, 0];
     for (let k = 0; k < 4; k++) {
-      const id5 = ids3[k], wa = clamp11(src[id5 + 3]) * weights[k];
+      const id5 = ids3[k], wa = clamp12(src[id5 + 3]) * weights[k];
       sa += wa;
       for (let ch = 0; ch < 3; ch++) rgb3[ch] = rgb3[ch] + src[id5 + ch] * wa;
     }
     if (!sa) continue;
     for (let ch = 0; ch < 3; ch++) rgb3[ch] = rgb3[ch] / sa;
     sa *= opacity * (mask ? mask[y * target2.width + x] / 255 : 1);
-    const at2 = (y * target2.width + x) * 4, da = clamp11(dst[at2 + 3]), outA = blend2 === "plus-lighter" ? Math.min(1, sa + da) : sa + da * (1 - sa);
+    const at2 = (y * target2.width + x) * 4, da = clamp12(dst[at2 + 3]), outA = blend2 === "plus-lighter" ? Math.min(1, sa + da) : sa + da * (1 - sa);
     for (let ch = 0; ch < 3; ch++) {
       const back = dst[at2 + ch], front = rgb3[ch];
       const premul = blend2 === "plus-lighter" ? front * sa + back * da : (1 - sa) * da * back + (1 - da) * sa * front + sa * da * blendChannel(back, front, blend2);
@@ -198755,13 +201224,13 @@ function composeDeep(width, height, layers, space = "srgb-linear") {
 function resizeDeep(frame, width, height) {
   return composeDeep(width, height, [{ frame, matrix: [width / frame.width, 0, 0, height / frame.height, 0, 0] }], frame.space);
 }
-var clamp11, DEEP_BLENDS;
+var clamp12, DEEP_BLENDS;
 var init_deep_compose = __esm({
   "engine/src/deep-compose.ts"() {
     "use strict";
     init_pixels();
     init_deep_image();
-    clamp11 = (n7) => Math.max(0, Math.min(1, n7));
+    clamp12 = (n7) => Math.max(0, Math.min(1, n7));
     DEEP_BLENDS = ["source-over", "normal", "multiply", "screen", "overlay", "darken", "lighten", "difference", "exclusion", "plus-lighter"];
   }
 });
@@ -201458,14 +203927,14 @@ async function exportDesignLottie(opts, host) {
   const width = Math.round(lottieCompatNumber(frame?.w, lottieCompatNumber(opts.width, 1080))), height = Math.round(lottieCompatNumber(frame?.h, lottieCompatNumber(opts.height, 1080)));
   const ignored = boxes2.filter((box4) => box4.lane === "seq" && yes(box4.ignored) && authoredTime(box4.dur));
   const start = (box4) => {
-    const s = clamp12(lottieCompatNumber(box4.start), 0, 3600);
-    const removed = box4.lane === "seq" ? ignored.filter((other) => lottieCompatNumber(other.start) < s - 1e-6).reduce((sum, other) => sum + clamp12(lottieCompatNumber(other.dur), 0.1, 3600), 0) : 0;
+    const s = clamp13(lottieCompatNumber(box4.start), 0, 3600);
+    const removed = box4.lane === "seq" ? ignored.filter((other) => lottieCompatNumber(other.start) < s - 1e-6).reduce((sum, other) => sum + clamp13(lottieCompatNumber(other.dur), 0.1, 3600), 0) : 0;
     return Math.round(Math.max(0, s - removed) * 1e3);
   };
   const content2 = visible2.filter((box4) => box4.kind !== "frame" && !yes(box4.ignored) && (!frame || String(box4.frame) === String(frame.id)));
   const timed2 = content2.filter((box4) => box4.lane === "seq" || authoredTime(box4.start));
   const finite11 = timed2.filter((box4) => authoredTime(box4.dur));
-  const durationMs = finite11.length ? Math.max(...finite11.map((box4) => start(box4) + Math.round(clamp12(lottieCompatNumber(box4.dur), 0.1, 3600) * 1e3))) : 5e3;
+  const durationMs = finite11.length ? Math.max(...finite11.map((box4) => start(box4) + Math.round(clamp13(lottieCompatNumber(box4.dur), 0.1, 3600) * 1e3))) : 5e3;
   const layers = [];
   const fps = lottieCompatNumber(opts.fps, lottieCompatNumber(values.projectFps, 30));
   const motion = await readHostMotionTokens(host);
@@ -201493,9 +203962,9 @@ async function exportDesignLottie(opts, host) {
       w: Math.max(1, Math.round(lottieCompatNumber(box4.w, 1))),
       h: Math.max(1, Math.round(lottieCompatNumber(box4.h, 1))),
       rotation: Math.round(lottieCompatNumber(box4.rot) * 10) / 10,
-      opacity: clamp12(lottieCompatNumber(box4.opacity, 100), 0, 100) / 100,
+      opacity: clamp13(lottieCompatNumber(box4.opacity, 100), 0, 100) / 100,
       startMs: start(box4),
-      durationMs: authoredTime(box4.dur) ? Math.round(clamp12(lottieCompatNumber(box4.dur), 0.1, 3600) * 1e3) : durationMs - start(box4),
+      durationMs: authoredTime(box4.dur) ? Math.round(clamp13(lottieCompatNumber(box4.dur), 0.1, 3600) * 1e3) : durationMs - start(box4),
       kf: String(box4.kf ?? ""),
       content: { kind: "shape", shapes: [] }
     };
@@ -201509,7 +203978,7 @@ async function exportDesignLottie(opts, host) {
       const bytes3 = await host.assets.bytes(ref2);
       opts.signal?.throwIfAborted();
       const fit2 = box4.fit === "cover" ? "cover" : "contain";
-      if (ref2.type === "lottie") layer.content = { kind: "animation", animation: await applyLottieEdits(selectLottie(readLottie(bytes3), String(box4.animationId || ref2.meta?.lottieAnimationId || "") || void 0).animation, String(box4.animationEdits ?? "")), clipInMs: Math.round(clamp12(lottieCompatNumber(box4.clipIn), 0, 3600) * 1e3), speed: Math.round(clamp12(lottieCompatNumber(box4.speed, 1), 0.25, 4) * 100) / 100, fit: fit2 };
+      if (ref2.type === "lottie") layer.content = { kind: "animation", animation: await applyLottieEdits(selectLottie(readLottie(bytes3), String(box4.animationId || ref2.meta?.lottieAnimationId || "") || void 0).animation, String(box4.animationEdits ?? "")), clipInMs: Math.round(clamp13(lottieCompatNumber(box4.clipIn), 0, 3600) * 1e3), speed: Math.round(clamp13(lottieCompatNumber(box4.speed, 1), 0.25, 4) * 100) / 100, fit: fit2 };
       else {
         const mime2 = lottieImageMime(bytes3), size = imageDimensions(bytes3, mime2);
         if (!size || size.w * size.h > 32e6) throw new Error(`${layer.name}: unreadable image or image exceeds 32 million pixels.`);
@@ -201551,7 +204020,7 @@ async function exportDesignLottie(opts, host) {
   if (opts.rights?.onReceipt) opts.rights.onReceipt(await checkCompanionReadback(bytes2, opts.rights.plan, opts.rights.fingerprint));
   return new Blob([bytes2], { type: "application/zip+dotlottie" });
 }
-var yes, authoredTime, clamp12;
+var yes, authoredTime, clamp13;
 var init_design_lottie = __esm({
   "engine/src/design-lottie.ts"() {
     "use strict";
@@ -201572,7 +204041,7 @@ var init_design_lottie = __esm({
     init_sequence_marks();
     yes = (value2) => value2 === true || value2 === "true" || value2 === "1" || value2 === 1;
     authoredTime = (value2) => value2 !== "" && value2 != null && Number.isFinite(Number(value2));
-    clamp12 = (n7, lo, hi) => Math.max(lo, Math.min(n7, hi));
+    clamp13 = (n7, lo, hi) => Math.max(lo, Math.min(n7, hi));
   }
 });
 
@@ -217170,12 +219639,12 @@ var LAYOUT_MAPS = [
 var RESERVED_KEYS = ["__proto__", "constructor", "prototype"];
 var ARCHETYPE_WORDS = `one of ${ARCHETYPE_IDS.join(", ")}, or a layout library id in lower case letters, digits and dashes`;
 var has3 = (list4, value2) => typeof value2 === "string" && list4.includes(value2);
-function isRecord10(value2) {
+function isRecord11(value2) {
   return value2 !== null && typeof value2 === "object" && !Array.isArray(value2);
 }
 function classMapProblems(field3, value2, allowed, out) {
   if (value2 === void 0) return;
-  if (!isRecord10(value2)) {
+  if (!isRecord11(value2)) {
     out.push(`"${field3}" is an object from object class to value`);
     return;
   }
@@ -217186,7 +219655,7 @@ function classMapProblems(field3, value2, allowed, out) {
 }
 function presetProblems(value2) {
   const out = [];
-  if (!isRecord10(value2)) return ["a preset is a JSON object"];
+  if (!isRecord11(value2)) return ["a preset is a JSON object"];
   for (const key2 of Object.keys(value2)) {
     if (!has3(ENGINE_FIELDS, key2) && !has3(PEOPLE_FIELDS, key2)) out.push(`"${key2}" is not a preset field`);
   }
@@ -217198,7 +219667,7 @@ function presetProblems(value2) {
   }
   classMapProblems("actions", value2.actions, PLAN_ACTIONS, out);
   classMapProblems("review", value2.review, REVIEW_STATES, out);
-  if (isRecord10(value2.actions)) {
+  if (isRecord11(value2.actions)) {
     for (const [klass, action] of Object.entries(value2.actions)) {
       if (action === "replace" && has3(OBJECT_CLASSES, klass) && !REPLACEABLE_CLASSES.includes(klass)) {
         out.push(`"actions.${klass}" is replace, and only a logo has a replacement the first pass can name`);
@@ -217207,7 +219676,7 @@ function presetProblems(value2) {
   }
   const layout2 = value2.layout;
   if (layout2 !== void 0) {
-    if (!isRecord10(layout2)) {
+    if (!isRecord11(layout2)) {
       out.push('"layout" is an object');
     } else {
       for (const key2 of Object.keys(layout2)) {
@@ -217216,7 +219685,7 @@ function presetProblems(value2) {
       for (const [field3, keyWords] of LAYOUT_MAPS) {
         const map = layout2[field3];
         if (map === void 0) continue;
-        if (!isRecord10(map)) {
+        if (!isRecord11(map)) {
           out.push(`"layout.${field3}" is an object from ${keyWords} to archetype`);
           continue;
         }
@@ -217235,7 +219704,7 @@ function presetProblems(value2) {
   }
   const logo = value2.logo;
   if (logo !== void 0) {
-    if (!isRecord10(logo)) out.push('"logo" is an object with a "policy"');
+    if (!isRecord11(logo)) out.push('"logo" is an object with a "policy"');
     else {
       if (!has3(LOGO_POLICIES, logo.policy)) out.push(`"logo.policy" takes one of ${LOGO_POLICIES.join(", ")}`);
       if (logo.variantByBackground !== void 0 && typeof logo.variantByBackground !== "boolean") out.push('"logo.variantByBackground" is true or false');
@@ -217254,7 +219723,7 @@ function presetProblems(value2) {
     if (!Array.isArray(value2.lockedColors)) out.push('"lockedColors" is a list');
     else {
       value2.lockedColors.forEach((lock, index2) => {
-        if (!isRecord10(lock) || typeof lock.useId !== "string" || !lock.useId) out.push(`"lockedColors[${index2}].useId" is a colour use id`);
+        if (!isRecord11(lock) || typeof lock.useId !== "string" || !lock.useId) out.push(`"lockedColors[${index2}].useId" is a colour use id`);
         else if (typeof lock.to !== "string" || !HEX_PATTERN.test(lock.to)) out.push(`"lockedColors[${index2}].to" is a colour written #rrggbb`);
         else if (lock.toPath !== void 0 && typeof lock.toPath !== "string") out.push(`"lockedColors[${index2}].toPath" is a token path`);
       });
@@ -217280,7 +219749,7 @@ function toRenovationPreset(entry2) {
   return out;
 }
 function entriesOf(parsed) {
-  if (!isRecord10(parsed)) return null;
+  if (!isRecord11(parsed)) return null;
   if (Array.isArray(parsed.presets)) return parsed.version === PRESET_FILE_VERSION ? parsed.presets : null;
   return typeof parsed.id === "string" ? [parsed] : null;
 }
@@ -217308,7 +219777,7 @@ function sortEntries(entries, where) {
   const bad = [];
   for (const entry2 of entries) {
     const problems = presetProblems(entry2);
-    const id5 = isRecord10(entry2) && typeof entry2.id === "string" ? entry2.id : void 0;
+    const id5 = isRecord11(entry2) && typeof entry2.id === "string" ? entry2.id : void 0;
     if (problems.length > 0) {
       bad.push({ ...where, ...id5 !== void 0 ? { id: id5 } : {}, problems });
       continue;
@@ -217327,7 +219796,7 @@ function sortEntries(entries, where) {
 }
 function packPresetFiles(roots2) {
   const index2 = readAssetIndex(roots2);
-  const assets = (index2.assets ?? []).filter((a) => isRecord10(a) && typeof a.id === "string");
+  const assets = (index2.assets ?? []).filter((a) => isRecord11(a) && typeof a.id === "string");
   return assets.filter((asset2) => asset2.deprecated !== true && asset2.type === "data" && PRESET_ASSET_TAGS.every((tag3) => Array.isArray(asset2.tags) && asset2.tags.includes(tag3))).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).map((asset2) => {
     let file = null;
     for (const format of asset2.formats ?? []) {

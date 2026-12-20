@@ -1839,7 +1839,11 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
     void repeatSource(ta.host, ta.manifest, ta.runtime.getModel()).then(source => {
       if (source && el.isConnected) navigateTo(stashToolBatchSeed(ta, undefined, source));
     }).catch(error => announce(String(error), { assertive: true }));
-  }, () => batch.click());
+  }, () => {
+    void import('../medium-adaptation.ts').then(({ openMediumAdaptationDialog }) => {
+      if (el.isConnected) openMediumAdaptationDialog({ host: ta.host, manifest: ta.manifest, model: ta.runtime.getModel(), onOpenBatch: () => batch.click() });
+    }).catch(error => announce(String(error), { assertive: true }));
+  });
 
   // Cloud send destinations (the send-target seam). The card list is rebuilt
   // per format; ONE delegated click handler on the container survives the

@@ -487,6 +487,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `lottie-sequence.ts` | Compile a frozen, resolved linear sequence without a player or a DOM. | no | indirect | – |
 | `mark-rules.ts` | A design system's rules for its own marks (plan 381). | yes | indirect | – |
 | `media-sniff.ts` | Pure, DOM-free media classification from header bytes. | yes | `tests/media-sniff.test.ts` | yes |
+| `medium-adaptation.ts` | Portable linked-story and medium-specific adaptation model (Plan 428). | yes | `tests/medium-adaptation.test.ts` | – |
 | `metadata.ts` | Export provenance: the generic authorship record embedded into every exported media file (platform-agnostic; no format/DOM knowledge here). | yes | `tests/metadata.test.ts` | – |
 | `midi.ts` | Standard MIDI File to ZzFXM. | yes | `tests/midi.test.ts` | yes |
 | `motion-cues.ts` | Versioned cue authoring compiled into ordinary Design layer timing. | yes | `tests/motion-cues.test.ts` | yes |
