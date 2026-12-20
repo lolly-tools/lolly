@@ -272,11 +272,11 @@ export function cardMarkup(
     // One slide per template, or the tool's default state. Images arrive from
     // the active-brand render cache as the tile approaches the viewport.
     const exSlides = exampleLooks.map(({ v, i }, k) =>
-      `<li class="gcar-slide gcar-slide--ex" data-ex-index="${i}"${v.theme ? ' data-ink' : ''}${exampleLooks.length === 1 ? ' data-look-pending' : ''}${v.motion && v.templateId ? ` data-motion-template="${escapeHtml(v.templateId)}"` : ''}>
+      `<li class="gcar-slide gcar-slide--ex" data-ex-index="${i}"${v.theme ? ' data-ink' : ''}${exampleLooks.length === 1 ? ' data-look-pending' : ''}${v.motion && v.templateId ? ` data-motion-template="${escapeHtml(v.templateId)}" data-motion-duration="${v.motion.durationMs}" data-motion-poster-ms="${v.motion.posterMs}"` : ''}>
          <a class="gcar-open"${v.label ? ` title="${escapeHtml(v.label)}"` : ''} href="${openHref}" data-new-tool="${escapeHtml(tool.id)}" tabindex="-1" aria-hidden="true">
            <img class="gcar-img" alt="" aria-hidden="true"${eager && k === 0 ? ' fetchpriority="high"' : ''} decoding="async">
          </a>
-         ${v.motion && v.templateId ? `<button type="button" class="btn btn--sm gcar-motion-play" data-motion-play aria-pressed="false">${escapeHtml(t('Preview animation'))}</button><span class="gcar-motion-label">${escapeHtml(v.label ?? '')}</span>` : ''}
+         ${v.motion && v.templateId ? `<button type="button" class="btn btn--sm gcar-motion-play" data-motion-play aria-pressed="false" aria-label="${escapeHtml(v.label ? tRaw('Play preview: {name}', { name: v.label }) : t('Play preview'))}">${escapeHtml(t('Play preview'))}</button><span class="gcar-motion-label">${escapeHtml(v.label ?? '')}</span>` : ''}
        </li>`).join('');
     // Dots come from the look COUNT, which the manifest knows before the first
     // render starts - so a cold tile says how many looks are coming and which one it is

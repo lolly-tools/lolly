@@ -58,6 +58,7 @@ import { verifiedResourceURL, isCatalogResourceURL } from '../catalog/tool-bytes
  */
 import { escape as escapeHtml } from '../utils.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
+import { claimActiveMotionPlayer } from './motion-preview-gate.ts';
 import { onStartupMotionResume, startupMotionHeld } from './startup-motion.ts';
 import { perfUiOn, subscribePerfUi } from '../feature-flags.ts';
 import { t } from '../i18n.ts';
@@ -147,6 +148,7 @@ const upgraded = new WeakMap<HTMLElement, HTMLVideoElement>();
  * both run, as would a picker tile opened over a gallery still playing underneath.
  */
 let playing: HTMLElement | null = null;
+let releaseSharedPlayer: (() => void) | null = null;
 const playButtons = new WeakMap<HTMLElement, HTMLButtonElement>();
 subscribePerfUi(on => { if (on && playing) stopMotionPreview(playing); });
 
@@ -166,6 +168,7 @@ function updatePlayButton(el: HTMLElement, on: boolean): void {
 export function playMotionPreview(el: HTMLElement, explicit = false): void {
   if (!explicit && motionPreviewsSuppressed()) return;
   if (playing && playing !== el) stopMotionPreview(playing);
+  releaseSharedPlayer = claimActiveMotionPlayer(() => { if (playing) stopMotionPreview(playing); });
   playing = el;
   updatePlayButton(el, true);
   // tagName, not `instanceof HTMLVideoElement`: the element belongs to the document's
@@ -222,7 +225,12 @@ function startVideo(video: HTMLVideoElement): void {
 /** Stop and REWIND this element's motion: leaving a tile must return it to its poster,
  *  not to a paused frame halfway through a loop. */
 export function stopMotionPreview(el: HTMLElement): void {
-  if (playing === el) playing = null;
+  if (playing === el) {
+    playing = null;
+    const release = releaseSharedPlayer;
+    releaseSharedPlayer = null;
+    release?.();
+  }
   updatePlayButton(el, false);
   if (el.tagName === 'VIDEO') {
     const v = el as HTMLVideoElement;

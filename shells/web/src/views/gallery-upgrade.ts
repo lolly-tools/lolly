@@ -15,7 +15,6 @@ import { presentApis } from '@lolly-tools/core/host-v1';
 import { getInjectedTools } from '../lib/injected-tools.ts';
 import { galleryPreviewLooks } from '../lib/gallery-preview.ts';
 import { displayFormatOf } from '../lib/featured-render.ts';
-import { playMotionIn, stopMotionIn } from '../lib/preview-media.ts';
 import { templateChip, templateSearchTerms } from './gallery-templates.ts';
 import { wireCarousel } from './gallery-carousel.ts';
 import { cardMarkup, galleryExampleLooks, templateChipLabel, type SavedEntry } from './gallery-tiles.ts';
@@ -252,11 +251,7 @@ function patchTileInPlace(tile: HTMLElement, tool: GalleryTool, ctx: GalleryUpgr
   tile.classList.add('gtile--has-preview');
   wireCarousel(newGcar);
   newGcar.querySelectorAll<HTMLElement>('[data-new-tool]').forEach(el => {
-    el.addEventListener('pointerenter', () => {
-      ctx.prefetchTool(el.dataset.newTool);
-      playMotionIn(el);
-    });
-    el.addEventListener('pointerleave', () => stopMotionIn(el));
+    el.addEventListener('pointerenter', () => { ctx.prefetchTool(el.dataset.newTool); });
     el.addEventListener('click', () => el.closest('.gtile')?.classList.add('is-navigating'));
   });
   return true;

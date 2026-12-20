@@ -57,7 +57,7 @@ import { holdFirstRunBanner, settleFirstRunBanner } from '../lib/first-run-promp
 import { firstRunBannerMarkup } from './first-run-banner.ts';
 import { viewTopbarHtml, mountViewTopbar, historyFabHtml, syncHistoryFab } from '../components/view-topbar.ts';
 import { mountFeaturedRow, resolveExamples } from '../components/featured-row.ts';
-import { armMotionPreviews, playMotionIn, stopMotionIn } from '../lib/preview-media.ts';
+import { galleryMotionToggleHtml, wireGalleryMotionToggle } from './gallery-motion-player.ts';
 import { targetSlide, reconcileSlides } from './gallery-poster.ts';
 import { retainPreviewImages } from '../lib/preview-urls.ts';
 import { previewGeneration, onPreviewReset } from '../lib/preview-scope.ts';
@@ -1125,7 +1125,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         popover: visibleCats.length ? `
           <div class="filter-popover view-options" id="filter-popover" role="group" aria-label="${escape(t('View options'))}" hidden>
             ${featuredEntries.length ? favouritesViewSection(featuredView, { show: favStripOn }) : ''}
-            ${viewOptionsSection(t('Layout'), layoutControlHtml('gallery-layout', browseLayout) + cardSizeHtml(cardSize, browseLayout === 'list') + densityHtml('gallery-density', browseDensity))}
+            ${viewOptionsSection(t('Layout'), layoutControlHtml('gallery-layout', browseLayout) + cardSizeHtml(cardSize, browseLayout === 'list') + densityHtml('gallery-density', browseDensity) + (opts.only ? '' : galleryMotionToggleHtml()))}
             ${sortSection('gallery-sort', sortOptions.map(k => ({ id: k, label: t(SORT_LABELS[k]) })), hasInitialLauncher ? 'custom' : 'recent', false)}
             ${viewOptionsSection(t('Filter'), `<div class="filter-pop-pills" aria-label="${escape(t('Filter tools by category'))}"></div>`)}
           </div>` : '',
@@ -1386,6 +1386,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     writeFavStripOn(cardSizeView, favStripOn);
     refreshFeatured();
   });
+  cleanups.push(wireGalleryMotionToggle(viewEl));
   // Landing state only: the strip is noise above a searched/filtered grid. It is KEPT
   // (collapsed to icon + text via .hide-previews) when previews are off - it doesn't
   // disappear, so the featured picks stay reachable.
@@ -1520,20 +1521,10 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   cleanups.push(disconnect);
   if (masonry) cleanups.push(wireLookInterest(masonry, () => previewQueue.wake()));
 
-  // Motion previews (plans/155 WP-5.3). hover:false because the tile's own pointerenter
-  // hook (wireCards) already drives hover - this arm covers keyboard focus everywhere and,
-  // on a device with no hover, the centered-tile observer. Re-armed on each full paint
-  // because innerHTML replaced the elements the previous observer held.
-  let motionPreviews: { destroy(): void } | null = null;
-  // The animated TEMPLATE covers are their own arm (views/gallery-templates.ts): a
-  // lazy chunk, an epoch guard, and a cleanup this one calls beside its own.
+  // Motion previews (plan 420): one dedicated player per visible shell.
   const tplMotion = templateMotionPreviews(host);
-  function armMotion(): void {
-    tplMotion.arm(masonry);
-    motionPreviews?.destroy();
-    motionPreviews = masonry ? armMotionPreviews(masonry, { hover: false }) : null;
-  }
-  cleanups.push(() => { motionPreviews?.destroy(); tplMotion.destroy(); });
+  const armMotion = (): void => { tplMotion.arm(masonry); };
+  cleanups.push(() => { tplMotion.destroy(); });
 
   // Open a tool seeded with one of its manifest example looks - the first-visit path where
   // the preview the user clicked (or is watching) becomes the tool's opening configuration.
@@ -1840,17 +1831,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // Example preview strips: arrows, dots, and pause-on-interaction. Re-wired each
     // render since innerHTML replaced the elements the prior listeners were bound to.
     container.querySelectorAll<HTMLElement>('.gcar').forEach(wireCarousel);
-    // Hover on a tile's open affordance means the same thing twice: prefetch the tool's
-    // files, and (plans/155 WP-5.3) start its motion preview if it has one. Both ride this
-    // ONE listener rather than a second hover listener stacked on the same element - the
-    // pointer-fine half of the playback policy, with armMotionPreviews below covering
-    // keyboard focus and the touch case. pointerleave stops and rewinds.
+    // Prefetch tool files on hover; gallery-motion-player owns deliberate hover dwell.
     container.querySelectorAll<HTMLElement>('[data-new-tool]').forEach(el => {
-      el.addEventListener('pointerenter', () => {
-        prefetchTool(el.dataset.newTool);
-        playMotionIn(el);
-      });
-      el.addEventListener('pointerleave', () => stopMotionIn(el));
+      el.addEventListener('pointerenter', () => { prefetchTool(el.dataset.newTool); });
       el.addEventListener('click', () => el.closest('.gtile')?.classList.add('is-navigating'));
     });
     // Resume the latest session (the hero preview).
@@ -2268,7 +2251,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   }));
   if (!authorised()) { retire(); featuredMount?.replaceChildren(); return; }
   render();
-  cleanups.push(observeGalleryTheme(theme, () => { if (!opts.only) patchTheme(); }), registerGalleryUpgrader(viewEl, { masonry, only: opts.only, host, theme, index, toolById, nameById, orderById, grouped, hidden, visibleCats, unavailableIds, allTools, searchFields, tileById, gtpl, hadFeatured: featuredEntries.length > 0, featuredCountNow: () => featuredEntriesNow().length, latestByTool, primaryFmt, prefetchTool, armCarousels, armMotion, refreshFeatured, onUpgraded: () => { slimPaintedGrid = null; if (query || sortKey === 'format' || sortKey === 'az' || sortKey === 'za') { tileOrderDirty = true; sortedOrderKey = ''; applyView(); } } }));
+  cleanups.push(observeGalleryTheme(theme, () => { if (!opts.only) { tplMotion.stop(); patchTheme(); } }), registerGalleryUpgrader(viewEl, { masonry, only: opts.only, host, theme, index, toolById, nameById, orderById, grouped, hidden, visibleCats, unavailableIds, allTools, searchFields, tileById, gtpl, hadFeatured: featuredEntries.length > 0, featuredCountNow: () => featuredEntriesNow().length, latestByTool, primaryFmt, prefetchTool, armCarousels, armMotion, refreshFeatured, onUpgraded: () => { slimPaintedGrid = null; if (query || sortKey === 'format' || sortKey === 'az' || sortKey === 'za') { tileOrderDirty = true; sortedOrderKey = ''; applyView(); } } }));
 
   // Restore the gallery dialog named by this address. Unknown tool ids open nothing.
   const deepLink = new URLSearchParams(opts.params || '');

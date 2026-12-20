@@ -621,7 +621,7 @@ export function wirePlayGridNav(gridEl: HTMLElement, opts: PlayGridNavOpts): Pla
     const target = e.target as Element | null;
     const card = target?.closest?.<HTMLElement>(opts.items);
     if (!card || !gridEl.contains(card)) return;
-    if (target?.closest('[data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play]')) return;
+    if (target?.closest('[data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play], [data-motion-controls], [data-motion-action]')) return;
     const ref = refOf(card);
     if (ref) rememberGridReturn(scope, ref);
   };
@@ -704,7 +704,7 @@ export interface TouchShortcutOpts {
   onActivate(item: HTMLElement, coords: { x: number; y: number }): void;
 }
 
-const TOUCH_CONTROL_EXCLUSIONS = 'button, input, textarea, select, [data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play]';
+const TOUCH_CONTROL_EXCLUSIONS = 'button, input, textarea, select, [data-gallery-menu], .tile-check, .gcar-dot, [data-motion-play], [data-motion-controls], [data-motion-action]';
 const OVERLAY_EXCLUSIONS = '[role="menu"], [role="dialog"], .ctx-menu, .ctx-sheet-host, [data-play-strip]';
 
 /**
