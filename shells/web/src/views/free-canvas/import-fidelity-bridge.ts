@@ -65,6 +65,12 @@ interface PageMeta {
   frameId: string;
 }
 
+function boxIdOf(fc: FcCtx, box: Box, index: number): string {
+  if (typeof fc.select?.idOf === 'function') return fc.select.idOf(box, index);
+  const raw = box[fc.cfg.idField];
+  return typeof raw === 'string' ? raw : '';
+}
+
 function resolvePageMap(fc: FcCtx, boxes: readonly Box[]): Map<string, PageMeta> {
   const map = new Map<string, PageMeta>();
   const frameKind = fc.frameCfg?.frameKind;
@@ -76,7 +82,7 @@ function resolvePageMap(fc: FcCtx, boxes: readonly Box[]): Map<string, PageMeta>
   const frames: Array<{ id: string; label: string; order: number; seq: number }> = [];
   boxes.forEach((box, index) => {
     if (String(box[kindField] ?? '') !== frameKind) return;
-    const id = fc.select.idOf(box, index) || `frame-${frames.length + 1}`;
+    const id = boxIdOf(fc, box, index) || `frame-${frames.length + 1}`;
     const rawOrder = Number(box[orderField]);
     const order = Number.isFinite(rawOrder) ? rawOrder : frames.length;
     const rawLabel = box[nameField];
@@ -97,7 +103,7 @@ function toEditableBoxes(fc: FcCtx, boxes: readonly Box[]): EditableDesignBox[] 
   const pageByFrameId = resolvePageMap(fc, boxes);
 
   return boxes.map((box, index) => {
-    const id = fc.select.idOf(box, index) || `box-${index + 1}`;
+    const id = boxIdOf(fc, box, index) || `box-${index + 1}`;
     const rawKind = box[kindField];
     const ownFrame = pageByFrameId.get(id);
     const parentFrameId = typeof box[frameField] === 'string' ? String(box[frameField]) : '';
@@ -518,7 +524,7 @@ export async function attachImportFidelity(
     await saveImportFidelitySessionBinding(options.sessionStore, options.sessionKey, report);
   }
 
-  if (report.summary.quiet) {
+  if (report.summary.quiet || !fc.stageEl) {
     return report;
   }
 

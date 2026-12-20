@@ -533,7 +533,7 @@ export async function importAsArtboards(fc: FcCtx,
     const { attachImportFidelity } = await import('./import-fidelity-bridge.ts');
     await attachImportFidelity(fc, {
       file: f,
-      boxes: fc.select.getBoxes(),
+      boxes: typeof fc.select?.getBoxes === 'function' ? fc.select.getBoxes() : rows,
       layoutFindings,
       flattenedPreviewOnly,
     });
