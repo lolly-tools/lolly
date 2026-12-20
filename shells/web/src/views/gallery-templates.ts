@@ -159,36 +159,61 @@ export function infoTemplates(gt: GalleryTemplates, toolId: string): InfoTemplat
   };
 }
 
-/** One mount's arm of the animated template covers: re-armed on every full paint. */
+/** One mount's arm of the gallery motion previews: re-armed on every full paint. */
 export interface TemplateMotionHandle {
   /** Arm the motion previews in a freshly painted grid (a null grid arms nothing). */
   arm: (grid: HTMLElement | null) => void;
+  /** Stop any active preview playback immediately without tearing down the arm. */
+  stop: () => void;
   destroy: () => void;
 }
 
 /**
- * Motion previews for the Design template covers (plans/155 WP-5.3). The preview code
- * and the template file reader are both lazy chunks, so an epoch counter says whether the
- * paint that asked for them is still the current one by the time they resolve.
+ * Motion previews for the gallery grid (plan 420). Uses the dedicated
+ * gallery-motion-player module with one active player per visible shell,
+ * desktop hover dwell, explicit Play/Pause/Replay/Open controls, and lazy
+ * template loading only on playback intent.
  */
-export function templateMotionPreviews(host: GalleryHost): TemplateMotionHandle {
-  let cleanup: (() => void) | undefined;
+export function templateMotionPreviews(
+  host: GalleryHost,
+  openExample?: (toolId: string, exIndex: number, tile?: HTMLElement | null) => Promise<void>,
+): TemplateMotionHandle {
+  let handle: import('./gallery-motion-player.ts').GalleryMotionHandle | undefined;
   let epoch = 0;
+  const onOpenExample = openExample
+    ? (href: string, slide: HTMLElement): void => {
+        const tile = slide.closest<HTMLElement>('.gtile');
+        const raw = slide.dataset.exIndex;
+        if (tile?.dataset.toolId && raw !== undefined && !Number.isNaN(Number(raw))) {
+          void openExample(tile.dataset.toolId, Number(raw), tile);
+        } else {
+          window.location.hash = href;
+        }
+      }
+    : undefined;
   return {
     arm(grid) {
-      cleanup?.();
+      handle?.destroy();
+      handle = undefined;
       const mine = ++epoch;
-      if (!grid?.querySelector('[data-motion-template]')) return;
+      if (!grid?.querySelector('[data-motion-template], [data-motion]')) return;
       const root = grid;
-      void Promise.all([import('../lib/template-motion-preview.ts'), import('./template-chooser.ts')]).then(([{ armTemplateMotion }, { fetchTemplateFile }]) => {
+      void import('./gallery-motion-player.ts').then(({ armGalleryMotion }) => {
         if (!root.isConnected || mine !== epoch) return;
-        cleanup = armTemplateMotion(root, { host, toolId: 'design', card: '[data-motion-template]', media: '.gcar-open',
-          id: card => card.dataset.motionTemplate,
-          async load(id) { const file = await fetchTemplateFile('design', id); return file?.motion ? { values: file.values, motion: file.motion } : null; },
+        handle = armGalleryMotion(root, {
+          host,
+          toolId: 'design',
+          onOpenExample,
+          async loadTemplate(id) {
+            const { fetchTemplateFile } = await import('./template-chooser.ts');
+            const file = await fetchTemplateFile('design', id);
+            return file?.motion ? { values: file.values, motion: file.motion } : null;
+          },
         });
       });
     },
-    destroy() { epoch++; cleanup?.(); },
+    stop() { handle?.stop(); },
+    destroy() { epoch++; handle?.destroy(); handle = undefined; },
   };
 }
 

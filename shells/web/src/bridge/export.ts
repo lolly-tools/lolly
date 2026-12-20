@@ -218,7 +218,7 @@ export function createExportAPI(host: WebHost) {
         // its teardown clears the sandbox iframe and url cache from under THIS render.
         await drainNodeRasters();
         // In step with the live page's fallback fonts, and one card note for what they drew.
-        return await withDirectExport(() => withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node));
+        return await withDirectExport(() => withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node), Boolean(opts.thumbnail || opts.suppressForegroundBusy));
       } finally {
         restoreMotion();
         resumeThumbRasters();

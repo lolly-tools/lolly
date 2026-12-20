@@ -26,7 +26,8 @@ export function beginDirectExport(): () => void {
   };
 }
 
-export async function withDirectExport<T>(fn: () => Promise<T>): Promise<T> {
+export async function withDirectExport<T>(fn: () => Promise<T>, background = false): Promise<T> {
+  if (background) return await fn();
   const end = beginDirectExport();
   try { return await fn(); }
   finally { end(); }

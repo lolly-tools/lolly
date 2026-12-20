@@ -58,6 +58,16 @@ import { verifiedResourceURL, isCatalogResourceURL } from '../catalog/tool-bytes
  */
 import { escape as escapeHtml } from '../utils.ts';
 import { prefersReducedMotion } from './a11y-prefs.ts';
+import {
+  canExplicitPlayMotion,
+  claimActiveMotionPlayer,
+  isForegroundRenderBusy,
+  isMotionPreviewsEnabled,
+  isReducedMotion,
+  isSaveDataEnabled,
+  observeForegroundRenderBusy,
+  subscribeMotionPreviewsEnabled,
+} from './motion-preview-gate.ts';
 import { onStartupMotionResume, startupMotionHeld } from './startup-motion.ts';
 import { perfUiOn, subscribePerfUi } from '../feature-flags.ts';
 import { t } from '../i18n.ts';
@@ -86,7 +96,14 @@ export function motionKind(src: string): MotionKind {
  * (startup-motion.ts).
  */
 export function motionPreviewsSuppressed(): boolean {
-  if (perfUiOn() || prefersReducedMotion() || startupMotionHeld()) return true;
+  if (
+    !isMotionPreviewsEnabled()
+    || perfUiOn()
+    || prefersReducedMotion()
+    || isSaveDataEnabled()
+    || isForegroundRenderBusy()
+    || startupMotionHeld()
+  ) return true;
   return typeof document !== 'undefined' && document.documentElement.dataset.a11yPreviews === 'hidden';
 }
 
@@ -147,8 +164,11 @@ const upgraded = new WeakMap<HTMLElement, HTMLVideoElement>();
  * both run, as would a picker tile opened over a gallery still playing underneath.
  */
 let playing: HTMLElement | null = null;
+let releaseSharedPlayer: (() => void) | null = null;
 const playButtons = new WeakMap<HTMLElement, HTMLButtonElement>();
 subscribePerfUi(on => { if (on && playing) stopMotionPreview(playing); });
+subscribeMotionPreviewsEnabled(enabled => { if (!enabled && playing) stopMotionPreview(playing); });
+observeForegroundRenderBusy(() => { if (isForegroundRenderBusy() && playing) stopMotionPreview(playing); });
 
 function updatePlayButton(el: HTMLElement, on: boolean): void {
   const button = playButtons.get(el);
@@ -164,8 +184,9 @@ function updatePlayButton(el: HTMLElement, on: boolean): void {
  * observer both drive the same element without fighting.
  */
 export function playMotionPreview(el: HTMLElement, explicit = false): void {
-  if (!explicit && motionPreviewsSuppressed()) return;
+  if (explicit ? !canExplicitPlayMotion(el.ownerDocument) : motionPreviewsSuppressed()) return;
   if (playing && playing !== el) stopMotionPreview(playing);
+  releaseSharedPlayer = claimActiveMotionPlayer(() => { if (playing) stopMotionPreview(playing); });
   playing = el;
   updatePlayButton(el, true);
   // tagName, not `instanceof HTMLVideoElement`: the element belongs to the document's
@@ -222,7 +243,12 @@ function startVideo(video: HTMLVideoElement): void {
 /** Stop and REWIND this element's motion: leaving a tile must return it to its poster,
  *  not to a paused frame halfway through a loop. */
 export function stopMotionPreview(el: HTMLElement): void {
-  if (playing === el) playing = null;
+  if (playing === el) {
+    playing = null;
+    const release = releaseSharedPlayer;
+    releaseSharedPlayer = null;
+    release?.();
+  }
   updatePlayButton(el, false);
   if (el.tagName === 'VIDEO') {
     const v = el as HTMLVideoElement;
@@ -328,6 +354,8 @@ function motionBox(el: HTMLElement): Element {
  * a focus that plays nothing is a preview a keyboard user can never see.
  */
 export function armMotionPreviews(root: Element, { hover = true, isCurrent = () => true }: MotionArmOpts = {}): { destroy(): void } {
+  const doc = root.ownerDocument;
+  const fine = pointerFine();
   let current: HTMLElement | null = null;
   let explicitObserver: IntersectionObserver | undefined;
   const stopExplicit = (): void => {
@@ -335,11 +363,16 @@ export function armMotionPreviews(root: Element, { hover = true, isCurrent = () 
     if (current) stopMotionPreview(current);
     current = null;
   };
-  const onVisibility = (): void => { if (root.ownerDocument.hidden) stopExplicit(); };
-  root.ownerDocument.addEventListener('visibilitychange', onVisibility);
+  const onVisibility = (): void => { if (doc.hidden) stopExplicit(); };
+  doc.addEventListener('visibilitychange', onVisibility);
+  const onReduced = (): void => { if (isReducedMotion(doc)) stopExplicit(); };
+  const mm = doc.defaultView?.matchMedia ?? (typeof matchMedia === 'function' ? matchMedia : undefined);
+  const reducedMql = typeof mm === 'function' ? mm('(prefers-reduced-motion: reduce)') : null;
+  reducedMql?.addEventListener?.('change', onReduced);
   // Put a real button BESIDE a clickable card, never inside another button/link.
   // Reuse the original nodes so tile handlers, decoded posters and focus survive.
   const controls = new Map<HTMLElement, { button: HTMLButtonElement; wrap: HTMLElement; target: Element }>();
+  const needsExplicitControls = (): boolean => isMotionPreviewsEnabled(doc);
   const syncControls = (on: boolean): void => {
     if (!on) {
       for (const [el, { button, wrap, target }] of controls) {
@@ -372,7 +405,7 @@ export function armMotionPreviews(root: Element, { hover = true, isCurrent = () 
     for (const [el, control] of controls) {
       if (control.button !== button) continue;
       event.preventDefault(); event.stopImmediatePropagation();
-      if (!isCurrent()) return;
+      if (!isCurrent() || !canExplicitPlayMotion(doc)) return;
       if (playing === el) stopExplicit();
       else {
         stopExplicit(); current = el; playMotionPreview(el, true);
@@ -387,10 +420,17 @@ export function armMotionPreviews(root: Element, { hover = true, isCurrent = () 
     }
   };
   root.addEventListener('click', onClick, true);
-  syncControls(perfUiOn());
-  const unsubscribePerf = subscribePerfUi(on => {
+  syncControls(needsExplicitControls());
+  const unsubscribePerf = subscribePerfUi(() => {
     stopExplicit();
-    syncControls(on);
+    syncControls(needsExplicitControls());
+  });
+  const unsubscribeToggle = subscribeMotionPreviewsEnabled(enabled => {
+    if (!enabled) stopExplicit();
+    syncControls(needsExplicitControls());
+  });
+  const unsubscribeBusy = observeForegroundRenderBusy(() => {
+    if (isForegroundRenderBusy()) stopExplicit();
   });
   const setCurrent = (next: HTMLElement | null): void => {
     if (next && motionPreviewsSuppressed()) return;
@@ -400,70 +440,56 @@ export function armMotionPreviews(root: Element, { hover = true, isCurrent = () 
     if (next) playMotionPreview(next);
   };
 
-  const onOver = (e: Event): void => setCurrent(motionElFor(root, e.target));
+  const onOver = (e: Event): void => {
+    const pe = e as PointerEvent;
+    if (pe.pointerType && pe.pointerType !== 'mouse') return;
+    setCurrent(motionElFor(root, e.target));
+  };
   const onOut = (e: Event): void => {
     // relatedTarget is where the pointer went. Still inside the same card (crossing from
     // the image onto its caption) is not a leave.
-    const to = (e as PointerEvent).relatedTarget;
+    const pe = e as PointerEvent;
+    if (pe.pointerType === 'touch') return;
+    const to = pe.relatedTarget;
     if (!perfUiOn() && motionElFor(root, to) !== current) setCurrent(null);
   };
-  const onFocusIn = (e: Event): void => setCurrent(motionElFor(root, e.target));
   const onFocusOut = (e: Event): void => {
     if (!perfUiOn() && motionElFor(root, (e as FocusEvent).relatedTarget) !== current) setCurrent(null);
   };
 
-  const fine = pointerFine();
   if (hover && fine) {
     root.addEventListener('pointerover', onOver);
     root.addEventListener('pointerout', onOut);
   }
-  root.addEventListener('focusin', onFocusIn);
   root.addEventListener('focusout', onFocusOut);
 
-  let io: IntersectionObserver | null = null;
-  let unhold = (): void => {};
-  if (!fine && typeof IntersectionObserver === 'function') {
-    const elOf = new Map<Element, HTMLElement>();
-    const visible = new Set<Element>();
-    const pickCentered = (): void => {
-      if (!isCurrent() || perfUiOn()) return;
-      const mid = (root.ownerDocument?.defaultView?.innerHeight ?? 0) / 2;
-      let best: Element | null = null;
-      let bestDist = Infinity;
-      for (const box of visible) {
-        const r = box.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - mid);
-        if (d < bestDist) { bestDist = d; best = box; }
-      }
-      setCurrent(best ? elOf.get(best) ?? null : null);
-    };
-    io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) visible.add(e.target);
-        else visible.delete(e.target);
-      }
-      pickCentered();
-    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
-    for (const el of motionPreviewEls(root)) {
-      const box = motionBox(el);
-      elOf.set(box, el);
-      io.observe(box);
-    }
-    // A centred tile passed over while the startup check held motion plays once it settles.
-    unhold = onStartupMotionResume(pickCentered);
-  }
+  const unhold = hover && fine
+    ? onStartupMotionResume(() => {
+        if (!isCurrent() || motionPreviewsSuppressed()) return;
+        const hovered = motionPreviewEls(root).find(el => {
+          try {
+            const card = motionBox(el);
+            return el.matches(':hover') || (card !== root && card.matches(':hover'));
+          } catch {
+            return false;
+          }
+        });
+        if (hovered) setCurrent(hovered);
+      })
+    : (): void => {};
 
   return {
     destroy() {
       unsubscribePerf();
-      root.ownerDocument.removeEventListener('visibilitychange', onVisibility);
+      unsubscribeToggle();
+      unsubscribeBusy();
+      reducedMql?.removeEventListener?.('change', onReduced);
+      doc.removeEventListener('visibilitychange', onVisibility);
       stopExplicit();
       root.removeEventListener('click', onClick, true);
       root.removeEventListener('pointerover', onOver);
       root.removeEventListener('pointerout', onOut);
-      root.removeEventListener('focusin', onFocusIn);
       root.removeEventListener('focusout', onFocusOut);
-      io?.disconnect();
       unhold();
       if (current) stopMotionPreview(current);
       current = null;

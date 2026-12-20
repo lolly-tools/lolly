@@ -280,3 +280,12 @@ test('a cancelled coordinator rejects before child registration even with a full
   await assert.rejects(attempt(), { name: 'AbortError' });
   parent.settle();
 });
+
+test('background thumbnail renders skip withDirectExport so sibling posters cannot cancel motion previews', async () => {
+  const { directExportActive, withDirectExport } = await import('../bridge/export-progress.ts');
+  let sawBusy = false;
+  await withDirectExport(async () => { sawBusy = directExportActive(); }, true);
+  assert.equal(sawBusy, false);
+  const bridge = readFileSync(new URL('../bridge/export.ts', import.meta.url), 'utf8');
+  assert.match(bridge, /withDirectExport\([\s\S]{0,180}opts\.thumbnail \|\| opts\.suppressForegroundBusy/);
+});

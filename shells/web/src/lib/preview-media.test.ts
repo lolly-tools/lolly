@@ -88,7 +88,7 @@ function reset(): void {
 }
 
 test('performance mode stops live media; pointer and touch previews require the explicit button', () => {
-  reset(); hoverCapable = false;
+  reset(); hoverCapable = true;
   const root = document.createElement('section');
   root.innerHTML = `<button class="card">${previewMedia(POSTER, 'preview', undefined, false, WEBM)}</button>`;
   document.body.append(root);
@@ -101,9 +101,7 @@ test('performance mode stops live media; pointer and touch previews require the 
   assert.equal(root.querySelector('video'), null);
   assert.equal(img.hidden, false);
   playMotionPreview(img);
-  const observer = observers[0]!;
-  observer.cb([...observer.targets].map(target => ({ target, isIntersecting: true })));
-  assert.equal(played.length, 1, 'neither hover entry points nor centered touch autoplay');
+  assert.equal(played.length, 1, 'automatic hover play stays suppressed in performance mode');
   const button = root.querySelector<HTMLButtonElement>('[data-motion-preview-control]')!;
   assert.ok(button);
   assert.equal(button.parentElement?.closest('button, a'), null, 'no nested interactive control');
@@ -116,9 +114,10 @@ test('performance mode stops live media; pointer and touch previews require the 
   button.click();
   assert.equal(root.querySelector('video'), null);
   setFlagMirror('perf-ui', false); applyPerfUi(false);
-  assert.equal(root.firstElementChild, original, 'restores the same card, with its handlers intact');
-  assert.equal(root.querySelector('[data-motion-preview-control]'), null);
+  assert.ok(root.querySelector('[data-motion-preview-control]'), 'explicit Play remains reachable for keyboard-only desktop users while motion is enabled');
   arm.destroy();
+  assert.equal(root.firstElementChild, original, 'destroy restores the same card, with its handlers intact');
+  assert.equal(root.querySelector('[data-motion-preview-control]'), null);
 });
 
 /** One tile: a card wrapper holding exactly one preview element, which is the shape the
@@ -323,17 +322,21 @@ test('pointer-fine: hovering a tile plays it, leaving stops it, and only one pla
   arm.destroy();
 });
 
-test('keyboard focus plays a tile on every device, including one with no hover', () => {
+test('keyboard focus never autoplays on any device (plan 420 explicit Play)', () => {
   reset();
   hoverCapable = false;
   const card = tile(motionVideoThumb('/a.mp4', 'cat-thumb'));
   const arm = armMotionPreviews(document.body);
   card.dispatchEvent(new dom.window.Event('focusin', { bubbles: true }));
-  assert.equal(played.length, 1, 'focus is intent even where hover does not exist');
+  assert.equal(played.length, 0, 'keyboard focus does not autoplay');
+  const btn = document.body.querySelector<HTMLButtonElement>('[data-motion-preview-control]')!;
+  assert.ok(btn, 'explicit Play button is mounted for coarse/touch surfaces');
+  btn.click();
+  assert.equal(played.length, 1, 'explicit Play starts playback');
   arm.destroy();
 });
 
-test('hover:false leaves hover to the surface own hook (the gallery prefetch listener)', () => {
+test('hover:false leaves hover to the surface own hook and never autoplays on focus', () => {
   reset();
   hoverCapable = true;
   const card = tile(motionVideoThumb('/a.mp4', 'cat-thumb'));
@@ -341,7 +344,7 @@ test('hover:false leaves hover to the surface own hook (the gallery prefetch lis
   card.dispatchEvent(new dom.window.Event('pointerover', { bubbles: true }));
   assert.equal(played.length, 0, 'no delegated hover, so no double play');
   card.dispatchEvent(new dom.window.Event('focusin', { bubbles: true }));
-  assert.equal(played.length, 1, 'focus is still wired');
+  assert.equal(played.length, 0, 'focus never autoplays');
   arm.destroy();
 });
 
@@ -361,45 +364,39 @@ test('destroy stops whatever is playing and disconnects the observer', () => {
 
 // ── the arm: coarse / touch ─────────────────────────────────────────────────
 
-test('coarse: only the most-centered visible tile plays, and it hands over on scroll', () => {
+test('coarse: touch never autoplays on scroll and uses explicit Play with off-screen release', () => {
   reset();
   hoverCapable = false;
   const near = tile(motionVideoThumb('/near.mp4', 'cat-thumb'));
   const far = tile(motionVideoThumb('/far.mp4', 'cat-thumb'));
-  // window.innerHeight is 768 in jsdom, so the viewport middle is 384.
-  const rect = (top: number) => () => ({ top, height: 100, bottom: top + 100, left: 0, right: 0, width: 100, x: 0, y: top, toJSON() {} });
-  near.getBoundingClientRect = rect(330) as never;   // centre 380, 4px off the middle
-  far.getBoundingClientRect = rect(600) as never;    // centre 650
 
   const arm = armMotionPreviews(document.body);
-  assert.equal(observers.length, 1, 'one observer for the whole surface, not one per tile');
-  const io = observers[0]!;
-  assert.deepEqual([...io.targets], [near, far], 'it watches the CARD boxes, not the media');
+  assert.equal(observers.length, 0, 'no scroll-centered autoplay observer on touch');
+  assert.equal(played.length, 0, 'nothing autoplays before explicit tap');
 
-  io.cb([{ target: near, isIntersecting: true }, { target: far, isIntersecting: true }]);
-  assert.deepEqual(played.map(v => v.getAttribute('src')), ['/near.mp4'], 'one at a time');
+  const [btnNear, btnFar] = [...document.body.querySelectorAll<HTMLButtonElement>('[data-motion-preview-control]')];
+  assert.ok(btnNear && btnFar);
+  btnNear.click();
+  assert.deepEqual(played.map(v => v.getAttribute('src')), ['/near.mp4'], 'explicit tap starts one preview');
+  assert.equal(observers.length, 1, 'active explicit preview observes visibility for scroll-away release');
+  observers[0]!.cb([...observers[0]!.targets].map(target => ({ target, isIntersecting: false })));
+  assert.equal(btnNear.getAttribute('aria-pressed'), 'false', 'scrolling off-screen stops explicit playback');
 
-  // Scrolled on: the far tile is now the centered one and takes over.
-  near.getBoundingClientRect = rect(-90) as never;
-  far.getBoundingClientRect = rect(340) as never;
-  io.cb([{ target: near, isIntersecting: false }]);
+  btnFar.click();
   assert.deepEqual(played.map(v => v.getAttribute('src')), ['/near.mp4', '/far.mp4']);
-
-  io.cb([{ target: far, isIntersecting: false }]);
-  assert.equal(played.length, 2, 'nothing left visible, nothing new started');
   arm.destroy();
-  assert.equal(io.disconnected, true);
+  assert.equal(observers.at(-1)!.disconnected, true);
+  assert.equal(near.isConnected && far.isConnected, true);
 });
 
 test('a stale surface never starts a preview after it closed', () => {
   reset();
   hoverCapable = false;
-  const card = tile(motionVideoThumb('/a.mp4', 'cat-thumb'));
-  card.getBoundingClientRect = (() => ({ top: 300, height: 100, bottom: 400, left: 0, right: 0, width: 100, x: 0, y: 300, toJSON() {} })) as never;
+  tile(motionVideoThumb('/a.mp4', 'cat-thumb'));
   let live = true;
   const arm = armMotionPreviews(document.body, { isCurrent: () => live });
   live = false;
-  observers[0]!.cb([{ target: card, isIntersecting: true }]);
+  document.body.querySelector<HTMLButtonElement>('[data-motion-preview-control]')!.click();
   assert.equal(played.length, 0);
   arm.destroy();
 });
@@ -434,20 +431,87 @@ test('verified preview elements remain blank until approved bytes arrive and sho
   root.remove();
 });
 
-test('motion previews hold still while the WebGPU startup check runs, then the centred tile plays', async () => {
+test('motion previews hold still while the WebGPU startup check runs, then only the actually hovered tile plays', async () => {
   reset();
-  hoverCapable = false;
+  hoverCapable = true;
   document.documentElement.setAttribute('data-webgpu-pending', '');
   assert.equal(motionPreviewsSuppressed(), true, 'held while the check runs');
-  const near = tile(motionVideoThumb('/near.mp4', 'cat-thumb'));
-  near.getBoundingClientRect = (() => ({ top: 330, height: 100, bottom: 430, left: 0, right: 0, width: 100, x: 0, y: 330, toJSON() {} })) as never;
+  const first = tile(motionVideoThumb('/first.mp4', 'cat-thumb'));
+  const second = tile(motionVideoThumb('/second.mp4', 'cat-thumb'));
+  // Simulate document.body matching :hover (pointer over empty space) while ONLY second is hovered.
+  const origMatches = dom.window.Element.prototype.matches;
+  const secondVideo = second.querySelector('video')!;
+  dom.window.Element.prototype.matches = function matches(this: Element, sel: string) {
+    if (sel === ':hover') return this === document.body || this === second || this === secondVideo;
+    return origMatches.call(this, sel);
+  };
+  try {
+    const arm = armMotionPreviews(document.body);
+    second.dispatchEvent(new dom.window.Event('pointerover', { bubbles: true }));
+    assert.equal(played.length, 0, 'the hovered tile waits for the check');
+    document.documentElement.removeAttribute('data-webgpu-pending');
+    await new Promise(resolve => setTimeout(resolve, 0)); // the attribute observer's delivery
+    assert.equal(motionPreviewsSuppressed(), false);
+    assert.deepEqual(played.map(v => v.getAttribute('src')), ['/second.mp4'], 'only the genuinely hovered tile plays, not the first tile via ancestor :hover');
+    assert.ok(first.isConnected);
+    arm.destroy();
+  } finally {
+    dom.window.Element.prototype.matches = origMatches;
+  }
+  reset();
+});
+
+test('desktop fine-pointer surfaces mount explicit Play controls for keyboard-only users and remove them when motion is disabled', async () => {
+  reset();
+  hoverCapable = true;
+  const { setMotionPreviewsEnabled } = await import('./motion-preview-gate.ts');
+  const card = tile(motionVideoThumb('/desk.mp4', 'cat-thumb'));
   const arm = armMotionPreviews(document.body);
-  observers[0]!.cb([{ target: near, isIntersecting: true }]);
-  assert.equal(played.length, 0, 'the centred tile waits for the check');
-  document.documentElement.removeAttribute('data-webgpu-pending');
-  await new Promise(resolve => setTimeout(resolve, 0)); // the attribute observer's delivery
-  assert.equal(motionPreviewsSuppressed(), false);
-  assert.deepEqual(played.map(v => v.getAttribute('src')), ['/near.mp4'], 'and plays once the check settles');
+  const btn = document.body.querySelector<HTMLButtonElement>('[data-motion-preview-control]');
+  assert.ok(btn, 'fine-pointer desktop mounts explicit Play button for keyboard users');
+  card.dispatchEvent(new dom.window.Event('focusin', { bubbles: true }));
+  assert.equal(played.length, 0, 'focusin never autoplays');
+  btn.click();
+  assert.equal(played.length, 1, 'explicit Play button starts playback');
+  setMotionPreviewsEnabled(false);
+  assert.equal(document.body.querySelector('[data-motion-preview-control]'), null, 'disabling motion removes explicit controls');
+  setMotionPreviewsEnabled(true);
+  arm.destroy();
+  reset();
+});
+
+test('picker/preview-media obeys motion kill switch, Save-Data, and foreground render pressure', async () => {
+  reset();
+  hoverCapable = true;
+  const { setMotionPreviewsEnabled } = await import('./motion-preview-gate.ts');
+  const { beginRender } = await import('./render-busy.ts');
+  const card = tile(motionVideoThumb('/a.mp4', 'cat-thumb'));
+  const video = card.querySelector('video')!;
+  const arm = armMotionPreviews(document.body);
+
+  // Kill switch stops playback and refuses even explicit playback.
+  card.dispatchEvent(new dom.window.Event('pointerover', { bubbles: true }));
+  assert.equal(played.length, 1);
+  setMotionPreviewsEnabled(false);
+  playMotionPreview(video, true);
+  assert.equal(played.length, 1, 'explicit play cannot restart when motion kill switch is off');
+  setMotionPreviewsEnabled(true);
+
+  // Foreground render pressure stops playback and refuses explicit restart.
+  const endRender = beginRender();
+  playMotionPreview(video, false);
+  playMotionPreview(video, true);
+  assert.equal(played.length, 1, 'foreground render pressure blocks preview-media playback');
+  endRender();
+
+  // Save-Data suppresses hover autoplay while allowing explicit Play.
+  Object.defineProperty(dom.window.navigator, 'connection', { configurable: true, value: { saveData: true } });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
+  playMotionPreview(video, false);
+  assert.equal(played.length, 1, 'Save-Data suppresses automatic playback');
+  playMotionPreview(video, true);
+  assert.equal(played.length, 2, 'explicit Play still works under Save-Data');
+  Object.defineProperty(dom.window.navigator, 'connection', { configurable: true, value: { saveData: false } });
   arm.destroy();
   reset();
 });

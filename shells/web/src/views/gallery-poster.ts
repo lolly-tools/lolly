@@ -19,6 +19,14 @@ export function commitPoster(slide: HTMLElement, img: HTMLImageElement, href: st
     slide.dataset.exIndex = next.dataset.exIndex!;
     if (next.dataset.motionTemplate) slide.dataset.motionTemplate = next.dataset.motionTemplate;
     else delete slide.dataset.motionTemplate;
+    if (next.dataset.motionDuration) slide.dataset.motionDuration = next.dataset.motionDuration;
+    else delete slide.dataset.motionDuration;
+    if (next.dataset.motionPosterMs) slide.dataset.motionPosterMs = next.dataset.motionPosterMs;
+    else delete slide.dataset.motionPosterMs;
+    if (next.dataset.motion) slide.dataset.motion = next.dataset.motion;
+    else delete slide.dataset.motion;
+    if (next.dataset.motionSrc) slide.dataset.motionSrc = next.dataset.motionSrc;
+    else delete slide.dataset.motionSrc;
     slide.replaceChildren(...next.childNodes);
     slide.toggleAttribute('data-ink', next.hasAttribute('data-ink'));
     candidates.delete(slide);

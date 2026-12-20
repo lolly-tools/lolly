@@ -58,6 +58,8 @@ export interface ExportOpts {
   scale?: number;
   quality?: number;
   background?: string;
+  /** True for background thumbnail/composed sub-renders that must not trip foreground export pressure. */
+  suppressForegroundBusy?: boolean;
   watermark?: boolean;
   filename?: string;
   /** Linux-package options (plan 197 M6): when the format is 'rpm' or 'tar.gz',

@@ -190,7 +190,7 @@ function isInteractiveControl(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return Boolean(
     target.closest(
-      '.tile-check, [data-gallery-menu], .launcher-folder-ungroup, .launcher-folder-close, input, textarea, select, [data-motion-play]',
+      '.tile-check, [data-gallery-menu], .launcher-folder-ungroup, .launcher-folder-close, input, textarea, select, [data-motion-play], [data-motion-controls], [data-motion-action]',
     ),
   );
 }

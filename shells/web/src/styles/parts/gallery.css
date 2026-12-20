@@ -2612,3 +2612,117 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
   inset: auto 0.5rem 0.5rem auto;
   z-index: 2;
 }
+
+/* ── Gallery motion previews (plan 420) ──────────────────────────────────────
+   The static poster stays underneath at z-index 0; the moving layer sits over
+   it and fades in only once the first frame is ready. Playback progress is a
+   thin top bar distinct from the bottom carousel example dots (.gcar-dots). */
+.gcar-slide[data-motion-template] .gcar-open,
+.gcar-slide[data-motion-playing="true"] .gcar-open,
+.gcar-slide:has([data-motion]) .gcar-open,
+.gtile[data-motion-playing="true"] .gtile-hero {
+  position: relative;
+}
+.gcar-motion-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ui-motion-feedback);
+}
+.gcar-motion-layer[data-motion-ready="true"] {
+  opacity: 1;
+}
+.gcar-motion-video,
+.gcar-motion-raster {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.gcar-motion-play {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: calc(var(--sp-5) + var(--sp-2));
+  z-index: 3;
+  min-height: 36px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-overlay);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-edge-default), var(--ui-elevation-control);
+}
+.gcar-motion-play[hidden],
+.gcar-motion-controls[hidden],
+.gcar-motion-btn[hidden] {
+  display: none;
+}
+.gcar-motion-label {
+  position: absolute;
+  left: var(--sp-3);
+  top: var(--sp-3);
+  z-index: 2;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-overlay);
+  color: var(--ui-color-text-default);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  pointer-events: none;
+}
+.gcar-motion-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 4;
+  background: color-mix(in oklab, var(--ui-color-text-default) 18%, transparent);
+  pointer-events: none;
+}
+.gcar-motion-progress-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ui-color-action-primary);
+}
+.gcar-motion-controls {
+  position: absolute;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: calc(var(--sp-5) + var(--sp-2));
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.gcar-motion-btn,
+.gcar-motion-open {
+  min-height: 36px;
+  font-size: var(--fs-xs);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-overlay);
+  color: var(--ui-color-text-default);
+  box-shadow: var(--ui-edge-default), var(--ui-elevation-control);
+  text-decoration: none;
+}
+.gcar-motion-open {
+  margin-inline-start: auto;
+}
+@media (pointer: coarse) {
+  .gcar-motion-play,
+  .gcar-motion-btn,
+  .gcar-motion-open {
+    min-height: 44px;
+  }
+}
+html[data-motion-previews="off"] :is(.gcar-motion-play, .gcar-motion-controls, .gcar-motion-progress, .gcar-motion-layer) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gcar-motion-layer { transition: none; }
+}
+html[data-a11y-motion="reduce"] .gcar-motion-layer { transition: none; }
