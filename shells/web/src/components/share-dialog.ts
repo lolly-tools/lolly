@@ -385,6 +385,7 @@ function renderShareSurface(
       ? { onRequestFieldEdits: () => { modal.close(); onRequestFieldEdits(); } }
       : {}),
   });
+  dialog.addEventListener('lolly:share-outcome', event => landingCue.requestOutcome((event as CustomEvent).detail));
   const optionsRow  = dialog.querySelector<HTMLElement>('[data-options-row]');
   // On-visit flags and pin-version share the Link options disclosure.
   const checkboxes  = [...dialog.querySelectorAll<HTMLInputElement>('input[data-flag]')];

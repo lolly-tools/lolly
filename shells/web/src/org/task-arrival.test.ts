@@ -436,3 +436,64 @@ test('a photo retry after a lost receipt reuses the submission ID and the stored
     assert.match(view.textContent!, /Saved revision 5.*verified/);
   } finally { view._cleanup?.(); }
 });
+
+test('guided photos exclude required logo proportions and selection IDs are unique', () => {
+  const headline = { ...selection[0], name: '2026 Headline' };
+  const photo = { ...selection[1], name: '_Photo' };
+  const boxes = [photo, headline, { ...headline, id: 'long', name: 'x'.repeat(81) }];
+  const ctx = { surface: 'design', toolId: 'design', toolName: 'Design', revision: '3',
+    selection: [headline, headline], allObjects: boxes, commands: {} } as const;
+  const result = guidedDesign(ctx, undefined, { boxes: JSON.stringify(boxes) });
+  assert.deepEqual(result.fields.map(f => f.label), ['2026 Headline', '_Photo']);
+  assert.deepEqual(result.initial, [result.fields[0]]);
+  assert.equal(result.draft.inputs.length, 2);
+  assert.equal(result.check({}), '');
+  const protectedDesign = guidedDesign({ ...ctx, managedRules: [
+    { tier: 'required', objectId: 'b', id: 'logo', kind: 'proportions', expected: { aspectRatio: 2 } },
+  ] });
+  assert.deepEqual(protectedDesign.fields.map(f => f.type), ['text']);
+});
+
+test('guided retries keep edits and submission identity on transient and validation errors', async t => {
+  const request = guided();
+  await open(request);
+  t.after(() => view._cleanup?.());
+  edit('Friday');
+  const ids = new Set<string>();
+  for (const status of [503, 408, 429, 400, 422]) {
+    globalThis.fetch = async (_, init) => {
+      if (init?.method !== 'POST') return json(request);
+      ids.add(JSON.parse(String(init.body)).submissionId);
+      return json({}, status);
+    };
+    await submit();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(input().value, 'Friday');
+    assert.equal(view.querySelector('fieldset')!.disabled, false);
+    assert.match(view.querySelector('form [role=status]')!.textContent!, status === 400 || status === 422 ? /field values/ : /try again/);
+  }
+  assert.equal(ids.size, 1);
+});
+
+test('guided refresh and submission explain a wrong account', async t => {
+  t.after(() => view._cleanup?.());
+  for (const post of [false, true]) {
+    const request = guided();
+    await open(request);
+    edit('Friday');
+    globalThis.fetch = async (_, init) => post && init?.method !== 'POST' ? json(request) : json({ error: { code: 'WRONG_ACCOUNT' } }, 403);
+    await submit();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(view.textContent!, /This invitation belongs to another account/);
+  }
+});
+
+test('a larger minimum discards the carried photo and unsafe previews never load', () => {
+  const previous = guided();
+  const edits = new Map([['photo', 'data:image/png;base64,AQID']]);
+  const form = recipientForm({ ...previous, artwork: 'https://example.invalid/photo',
+    fields: previous.fields.map(f => f.id === 'photo' ? { ...f, minWidth: 200 } : f) }, { edits, previous });
+  assert.equal(edits.size, 0);
+  assert.match(form.textContent!, /Choose your photo again/);
+  assert.equal(form.querySelector('img[src^="https:"]'), null);
+});

@@ -7,27 +7,36 @@ import { isKnownConstraintKind, validateConstraints, type ConstrainedObject } fr
 import { activeConstraintsForContext, documentObjectsForContext } from './what-stays-controls.ts';
 import type { ActionContext } from './action-registry.ts';
 import { raster, type GuidedField } from './guided-sharing.ts';
+import { parseDesignBoxes } from './what-stays-gate.ts';
 import { tRaw } from '../i18n.ts';
 
 /** Keep the master and its other rules private. Only fields go to the sample renderer. */
 export function guidedDesign(ctx: ActionContext, saved?: DesignToolDraftV1, inputs: Record<string,unknown> = {}) {
-  const objects = documentObjectsForContext(ctx);
+  const selection = new Map(ctx.selection.map(item => [item.id, item]));
+  const objects = documentObjectsForContext({ ...ctx, selection: [...selection.values()] });
   const hierarchy = designHierarchyIndex(objects);
-  const constraints = activeConstraintsForContext(ctx);
-  const variants = designVariants(Array.isArray(inputs.boxes) ? inputs.boxes : [...objects],
+  const constraints = activeConstraintsForContext({ ...ctx, allObjects: objects });
+  const boxes = parseDesignBoxes(inputs.boxes) ?? [...objects];
+  const variants = designVariants(boxes,
     ctx.pageBounds?.width ?? 1920, ctx.pageBounds?.height ?? 1080, String(inputs.background || '#ffffff'),
     ctx.textDocument, inputs.layoutTracks);
   const draft = saved ? structuredClone(saved) : newDesignToolDraft(variants);
   draft.variants = variants;
-  const values = { ...inputs, boxes: inputs.boxes ?? objects, textDocument: ctx.textDocument, __designTool: draft };
+  const values = { ...inputs, boxes, textDocument: ctx.textDocument, __designTool: draft };
   const fields: GuidedField[] = [];
-  for (const item of ctx.selection) {
+  const initial = new Set<string>();
+  const byId = new Map(objects.map(item => [item.id, item]));
+  const candidates = new Set([...selection.keys(), ...byId.keys()]);
+  for (const key of candidates) {
+    const item = byId.get(key);
+    if (!item || selection.get(key)?.locked || selection.get(key)?.hidden) continue;
     const { id, kind } = item;
     if (ctx.canEdit === false || saved?.sourceTool || item.hidden || item.locked || !hierarchy.byId.has(id) ||
       (kind !== 'image' && kind !== 'text') || hierarchy.flags.get(id)?.hidden || hierarchy.flags.get(id)?.locked) continue;
-    if (constraints.constraints.some(c => c.objectId === id && c.tier === 'required' && (!isKnownConstraintKind(c.kind) || c.kind === 'words' || c.kind === 'focal-subject'))) continue;
+    if (constraints.constraints.some(c => c.objectId === id && c.tier === 'required' && (kind === 'image' || !isKnownConstraintKind(c.kind) || c.kind === 'words' || c.kind === 'focal-subject'))) continue;
     if (objects.filter(o => o.id === id || (item.textStory && o.textStory === item.textStory)).length !== 1) continue;
-    const binding = makeDesignInput(draft, id, kind);
+    const candidate = { ...draft, inputs: [...draft.inputs] };
+    const binding = makeDesignInput(candidate, id, kind);
     if (binding?.targets.length !== 1 || binding.common || binding.approved?.length) continue;
     const { input } = binding;
     if (input.showIf || input.bindToProfile || input.sharePrivacy === 'personal') continue;
@@ -35,6 +44,8 @@ export function guidedDesign(ctx: ActionContext, saved?: DesignToolDraftV1, inpu
     if (kind === 'image' ? input.type !== 'asset' || !input.allowUpload : !['text','longtext'].includes(input.type)) continue;
     const formats = binding.image?.formats?.filter(x => ['png','jpeg','webp'].includes(x));
     if (formats && !formats.length) continue;
+    draft.inputs = candidate.inputs;
+    if (selection.has(id)) initial.add(input.id);
     fields.push({ id: input.id, label: String(input.label || (kind === 'image' ? 'Photo' : 'Headline')), type: kind,
       editable: true, value: '',
       width: item.w, height: item.h, fontSize: binding.text?.min ?? item.fontSize,
@@ -68,5 +79,5 @@ export function guidedDesign(ctx: ActionContext, saved?: DesignToolDraftV1, inpu
       return result.blockingFindings[0]?.message ?? '';
     } catch { return tRaw('Check the design rules before sharing.'); }
   }
-  return { fields: allowed, draft, check };
+  return { fields: allowed, initial: allowed.filter(f => initial.has(f.id)).slice(0, 2), draft, check, boxes };
 }

@@ -2,7 +2,7 @@
 import { tRaw } from '../i18n.ts';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { readGuidedFields, type GuidedField } from '../lib/guided-sharing.ts';
-import { recipientForm } from '../components/guided-recipient.ts';
+import { GuidedValidationError, recipientForm } from '../components/guided-recipient.ts';
 import { card } from './team-link-shared.ts';
 import { readRequest } from './task-request.ts';
 import { viewingAs } from './view-as.ts';
@@ -25,15 +25,22 @@ function identity(t: Task) {
 
 /** The task id locates the invitation. Work owns its scope, atomic revision check and submission IDs. */
 export function mountGuidedTask(view: HTMLElement, path: string, body: unknown, current: () => boolean,
-  fail: (status: number) => void, exit: () => void) {
+  fail: (status: number, code: unknown) => void, exit: () => void) {
   let timer: ReturnType<typeof setTimeout>;
   let active = true;
   const dispose = () => { active = false; clearTimeout(timer); };
   const valid = () => current() && active;
-  function refuse(status: number) {
+  function refuse(status: number, code: unknown = null) {
     if (!valid()) return;
     dispose();
-    fail(status);
+    fail(status, code);
+  }
+  async function failed(response: Response) {
+    const { status } = response;
+    if (status >= 500 || status === 408 || status === 429) throw new Error();
+    if (status === 400 || status === 422) throw new GuidedValidationError(tRaw('Check your field values and try again.'));
+    const err = status === 403 ? await response.json().catch(() => null) : null;
+    refuse(status, err?.error?.code ?? null);
   }
   const initial = parse(body);
   if (!initial) { refuse(404); return dispose; }
@@ -49,9 +56,10 @@ export function mountGuidedTask(view: HTMLElement, path: string, body: unknown, 
     let payload = '', submissionId = '';
     async function refresh(conflict: boolean) {
       const response = await instanceFetch(instancePath(path), { cache: 'no-store', redirect: 'error' });
-      const next = response.ok && parse(await response.json());
+      if (!response.ok) { await failed(response); return false; }
+      const next = parse(await response.json());
       if (!valid()) return false;
-      if (!next) { refuse(response.ok ? 404 : response.status); return false; }
+      if (!next) { refuse(404); return false; }
       if (viewingAs() || identity(next) !== identity(task)) { refuse(403); return false; }
       if (next.revision < task.revision) { refuse(409); return false; }
       // Never gain fields on refresh, even if the response now advertises more.
@@ -81,7 +89,7 @@ export function mountGuidedTask(view: HTMLElement, path: string, body: unknown, 
       });
       if (!valid()) return;
       if (result.status === 409) { await refresh(true); return; }
-      if (!result.ok) return refuse(result.status);
+      if (!result.ok) return failed(result);
       const receipt = await result.json();
       if (!valid()) return;
       if (receipt?.submissionId !== submissionId || !Number.isSafeInteger(receipt.revision) || receipt.revision < revision ||

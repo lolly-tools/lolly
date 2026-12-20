@@ -403,7 +403,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
           const line = statusLine();
           body.append(line.node);
           const result = await trackSave(origin.toolId, () => saveChanges(save, line));
-          if (result && !result.error) show();
+          if (result && !result.error) show(result);
         },
         copyMaster: canSave ? () => renderFresh(null, origin) : undefined,
       }));

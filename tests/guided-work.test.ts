@@ -7,7 +7,14 @@ import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 const work = process.env.LOLLY_GUIDED_WORK_ROOT;
-test('Work enforces Design bindings and a second project member reads the reviewed revision', { skip: !work }, async () => {
+test('Work enforces Design bindings and a second project member reads the reviewed revision', { skip: work ? false : 'set LOLLY_GUIDED_WORK_ROOT to a Work checkout' }, async t => {
+  for (const key of ['window', 'document', 'location']) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    t.after(() => {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    });
+  }
   const load = (file: string) => import(pathToFileURL(resolve(work!, 'server/src', file)).href);
   const { createMemoryStore } = await load('store/memory.ts');
   const { canSeeProject } = await load('rbac/project-access.ts');

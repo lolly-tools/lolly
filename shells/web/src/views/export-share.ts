@@ -121,7 +121,14 @@ export function mountExportShare(root: HTMLElement, options: () => ShareDialogOp
   };
   const isOpen = (): boolean => panel?.isVisible() ?? false;
   const toggle = (): void => { if (isOpen()) panel?.close(); else open(); };
-  const onOpen = (event: Event): void => { event.preventDefault(); open(); };
+  const onOpen = (event: Event): void => {
+    event.preventDefault();
+    open();
+    const outcome = (event as CustomEvent).detail?.outcome;
+    if (outcome === 'copy' || outcome === 'collab') {
+      body.querySelector('.export-share-surface')?.dispatchEvent(new CustomEvent('lolly:share-outcome', { detail: outcome }));
+    }
+  };
   const onChange = (): void => {
     if (panel && !refreshFrame) refreshFrame = requestAnimationFrame(() => { refreshFrame = 0; if (panel) refresh(); });
   };

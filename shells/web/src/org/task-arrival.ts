@@ -90,7 +90,7 @@ export async function mountRequest(view: HTMLElement & { _cleanup?: () => void }
         if (previous) return failure(view, 409, null, retry);
         const { mountGuidedTask } = await import('./guided-task.ts');
         if (current(n)) disposeGuided = mountGuidedTask(view, path, body, () => current(n),
-          status => failure(view, status, null, retry), () => addExit(view));
+          (status, code) => failure(view, status, code, retry), () => addExit(view));
         return;
       }
       const task = readRequest(body);

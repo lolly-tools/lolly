@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { fieldProblem, imageTypes, scopedChanges, type GuidedRequest } from '../lib/guided-sharing.ts';
+import { raster, fieldProblem, imageTypes, scopedChanges, type GuidedRequest } from '../lib/guided-sharing.ts';
 import { tRaw } from '../i18n.ts';
 
 import '../styles/parts/guided-sharing.css';
@@ -27,12 +27,14 @@ async function readPhoto(file: File, width = 0, height = 0) {
 
 function show(slot: HTMLElement, name: string, value: string, image: boolean) {
   if (!image) { slot.textContent = value; return; }
-  if (!value) { slot.textContent = tRaw('No photo'); return; }
+  if (!raster(value)) { slot.textContent = tRaw('No photo'); return; }
   const img = document.createElement('img');
   img.alt = name;
   img.src = value;
   slot.replaceChildren(img);
 }
+
+export class GuidedValidationError extends Error {}
 
 export function recipientForm(request: GuidedRequest, opts: {
   edits?: Map<string,string>;
@@ -80,6 +82,9 @@ export function recipientForm(request: GuidedRequest, opts: {
       if (!now?.editable) {
         if (old.editable) review.append(line('p', tRaw('A field is no longer editable. Its changes were discarded.')));
         continue;
+      }
+      if (now.type === 'image' && ((now.minWidth ?? 0) > (old.minWidth ?? 0) || (now.minHeight ?? 0) > (old.minHeight ?? 0)) && edits.delete(now.id)) {
+        review.append(line('p', tRaw('The minimum size for {field} increased. Choose your photo again.', { field: now.label })));
       }
       if (old.value !== now.value) {
         review.append(line('strong', now.label));
@@ -130,6 +135,7 @@ export function recipientForm(request: GuidedRequest, opts: {
           paint();
         } catch {
           input.value = '';
+          input.setAttribute('aria-invalid', 'true');
           errors.set(field.id, tRaw('Choose a readable photo under 2 MB that meets the size requirements.'));
           update();
         } finally { input.disabled = false; }
@@ -167,10 +173,10 @@ export function recipientForm(request: GuidedRequest, opts: {
     if (send.disabled || !opts.submit) return;
     busy = controls.disabled = send.disabled = true;
     try { await opts.submit(changes); }
-    catch {
+    catch (error) {
       busy = controls.disabled = false;
       update();
-      status.textContent = tRaw('Could not confirm submission. Check your connection and try again.');
+      status.textContent = error instanceof GuidedValidationError ? error.message : tRaw('Could not confirm submission. Check your connection and try again.');
     }
   };
   return form;
