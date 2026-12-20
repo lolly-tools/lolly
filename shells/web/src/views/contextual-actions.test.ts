@@ -161,6 +161,7 @@ function createHarness(opts: {
 
   const handle = mountContextualActions({
     stageEl,
+    guidedShare: async ctx => { calls.push("guided:" + ctx.selection.map(item => item.id).join(",")); },
     getContext,
     getRevision: () => revision,
     preview: {
@@ -1231,4 +1232,18 @@ test('round-2 regressions: utility preview Apply without false drift, Design no-
   const realResult = applyBoxPatch(boxes2[1]!, { fit: 'cover', imgpos: 'top', imageFraming: null }, fieldNames);
   assert.equal(realResult.changed, true, 'applyBoxPatch detects real imgpos change');
   assert.equal(realResult.box.imgpos, 'top');
+});
+
+test('guided sharing follows the current Design selection without changing history', async () => {
+  const h = createHarness();
+  for (const ids of [['headline'], ['hero-photo'], ['headline', 'hero-photo']]) {
+    h.setSelection(ids);
+    const action = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="guided-share"]');
+    assert.equal(action?.textContent?.trim(), 'Let someone change this');
+    action!.click();
+    await Promise.resolve();
+    assert.equal(h.calls.at(-1), 'guided:' + ids.join(','));
+  }
+  assert.equal(h.undoDepth, 0);
+  h.handle.destroy();
 });

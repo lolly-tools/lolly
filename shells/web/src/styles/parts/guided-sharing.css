@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
+  .guided {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .guided :is(section, fieldset) {
+    min-inline-size: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    padding: .75rem;
+  }
+  .guided :is(label, strong, img) { display: block; margin-block: .5rem; }
+  .guided img { max-width: 100%; max-height: 12rem; object-fit: contain; }
+  .guided :is(.btn, .field-input) { width: 100%; min-height: 44px; font-size: 1rem; white-space: normal; }
+  .guided p { margin: 0; }
+  .guided-author h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; }
+  .guided-author p { color: var(--ui-color-text-muted); font-size: var(--fs-sm); line-height: 1.5; }
+  .guided-author { padding: var(--sp-8); font-family: var(--font-brand); width: min(32rem, 94vw); max-height: 90dvh; overflow-y: auto; }
+}
+@layer a11y {
+  .guided :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}

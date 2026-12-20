@@ -45,10 +45,17 @@ function cloneJson<T>(value: T): T {
   }
 }
 
+export function parseDesignBoxes(raw: unknown): ConstrainedObject[] | undefined {
+  if (typeof raw === 'string') {
+    try { raw = JSON.parse(raw); } catch { return undefined; }
+  }
+  return Array.isArray(raw) ? raw : undefined;
+}
+
 function readRuntimeBoxesAndText(runtime: Runtime): { boxes: ConstrainedObject[]; textDocument: unknown } {
   const model = runtime.getModel();
   const rawBoxes = model.find((i) => i.id === 'boxes')?.value;
-  const boxes = Array.isArray(rawBoxes) ? cloneJson(rawBoxes as ConstrainedObject[]) : [];
+  const boxes = cloneJson(parseDesignBoxes(rawBoxes) ?? []);
   const textDocument = cloneJson(model.find((i) => i.id === 'textDocument')?.value);
   return { boxes, textDocument };
 }
@@ -274,10 +281,10 @@ export function checkRequiredConstraintsForStage(
   const rawBoxes = opts.boxes !== undefined
     ? opts.boxes
     : model.find((i) => i.id === 'boxes')?.value;
-  if (!Array.isArray(rawBoxes)) {
+  const boxes = parseDesignBoxes(rawBoxes);
+  if (!boxes) {
     return { ok: true, findings: [], message: '' };
   }
-  const boxes = rawBoxes as ConstrainedObject[];
   const managedRules = opts.managedRules ?? managedRulesFromRuntime(runtime);
   const hasEmbedded = boxes.some(
     (b) => b && typeof b === 'object' && Object.hasOwn(b, WHAT_STAYS_BOX_FIELD) && b[WHAT_STAYS_BOX_FIELD] != null,

@@ -119,6 +119,10 @@ function maybeMountDesignContextualBar(
       toolId: tview.toolId,
       toolName: tview.tool.manifest.name,
       design,
+      guidedShare: async ctx => {
+        const { openGuidedSharing } = await import('../guided-sharing.ts');
+        if (viewEl.isConnected && !mountLifecycle.disposed && tview.actionsEl) openGuidedSharing(ctx, tview.runtime, tview.host, tview.actionsEl);
+      },
       getManagedRules: () => managedRulesFromRuntime(tview.runtime),
       canUndo: () => tview.inputHistory.canUndo(),
       canRedo: () => tview.inputHistory.canRedo(),

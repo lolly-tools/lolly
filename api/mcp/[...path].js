@@ -102389,8 +102389,8 @@ function makeDesignInput(draft, layerId, property4, opts = {}) {
   if (existing2) return existing2;
   const colour = property4 === "fg" || property4 === "fill";
   const base = String(b.name || (property4 === "text" ? "Text" : property4 === "image" ? "Image" : "Object")) + (colour ? " colour" : "");
-  let id5 = base.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^\d|_$/g, "") || "content";
-  if (["image", "text", "font", "background"].includes(id5)) id5 = `editable_${id5}`;
+  let id5 = base.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "") || "content";
+  if (!/^[a-z]/.test(id5) || ["image", "text", "font", "background"].includes(id5)) id5 = `editable_${id5}`;
   const ids3 = new Set(draft.inputs.map((f4) => f4.input.id));
   while (ids3.has(id5)) id5 += "_2";
   const story = v.textDocument?.stories.find((story2) => story2.id === b.textStory), character = story ? textStyleResolver(v.textDocument).character(story, story.paragraphs[0], 0) : void 0;

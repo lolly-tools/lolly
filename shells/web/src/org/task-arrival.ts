@@ -5,48 +5,8 @@ import { watchArrival, card, differentAccount, signInAgainCard, teamLinkSessionI
 import { viewingAs } from './view-as.ts';
 import { orgSession } from './index.ts';
 
-type Field = { id: string; label: string; value: string; editable: boolean };
-interface RequestTask {
-  kind: 'partner' | 'service';
-  organisation: string;
-  title: string;
-  purpose: string;
-  recipient: string;
-  action: 'review' | 'submit' | 'download';
-  artwork?: string;
-  fields: Field[];
-  // A non-secret, server-issued account or guest identity, never a bearer token.
-  subject: string;
-  workspace: string;
-  object: string;
-  revision: number;
-}
-
-const label = (x: unknown): x is string => typeof x === 'string' && !!x.trim();
-const artwork = (x: unknown): x is string => typeof x === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(x);
-
-/** Project the server response onto the fields the visitor may see. */
-export function readRequest(value: unknown): RequestTask | null {
-  if (!value || typeof value !== 'object') return null;
-  const { kind, organisation, title, purpose, recipient, action, artwork: image, fields,
-    subject, workspace, object, revision } = value as RequestTask;
-  if (kind === 'partner' ? action !== 'review' || !artwork(image)
-    : kind !== 'service' || (action !== 'download' && action !== 'submit')) return null;
-  if (![organisation, title, purpose, recipient, subject, workspace, object].every(label)
-    || !Number.isSafeInteger(revision) || revision < 0 || !Array.isArray(fields)) return null;
-  const ids = new Set<string>();
-  const visible: Field[] = [];
-  for (const field of fields) {
-    if (!field || !label(field.id) || ids.has(field.id) || !label(field.label)
-      || typeof field.value !== 'string' || typeof field.editable !== 'boolean') return null;
-    const { id, label: name, value: text, editable } = field;
-    ids.add(id);
-    visible.push({ id, label: name, value: text, editable });
-  }
-  if (kind === 'partner' && !visible.some(f => f.editable)) return null;
-  return { kind, organisation, title, purpose, recipient, action, fields: visible, subject, workspace, object, revision,
-    ...(artwork(image) ? { artwork: image } : {}) };
-}
+import { label, readRequest, type RequestTask } from './task-request.ts';
+export { readRequest };
 
 export function requestScope(instance: string, id: string, task: RequestTask): string {
   return JSON.stringify([instance, id, task.subject, task.workspace, task.object, task.revision, task.kind, task.action, task.recipient]);
@@ -113,8 +73,9 @@ export async function mountRequest(view: HTMLElement & { _cleanup?: () => void }
     && view.isConnected && base === getInstanceBase() && person === orgSession();
   const title = tRaw('Shared task');
   const retry = () => { void load(); };
-  const stop = watchArrival(view, () => { ++generation; }, retry);
-  view._cleanup = () => { stopped = true; stop(); };
+  let disposeGuided: (() => void) | undefined;
+  const stop = watchArrival(view, () => { ++generation; disposeGuided?.(); }, retry);
+  view._cleanup = () => { stopped = true; disposeGuided?.(); stop(); };
 
   async function load(previous?: string) {
     const n = ++generation;
@@ -125,6 +86,13 @@ export async function mountRequest(view: HTMLElement & { _cleanup?: () => void }
       const body = await res.json().catch(() => null);
       if (!current(n)) return;
       if (!res.ok) return failure(view, res.status, body?.error?.code, retry);
+      if (body?.guided !== undefined || body?.expiresAt !== undefined || body?.fields?.some?.((f: { type?: string }) => f?.type === 'image')) {
+        if (previous) return failure(view, 409, null, retry);
+        const { mountGuidedTask } = await import('./guided-task.ts');
+        if (current(n)) disposeGuided = mountGuidedTask(view, path, body, () => current(n),
+          (status, code) => failure(view, status, code, retry), () => addExit(view));
+        return;
+      }
       const task = readRequest(body);
       if (!task) return failure(view, 404, null, retry);
       const identity = requestScope(base || location.origin, id, task);
