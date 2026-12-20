@@ -25,6 +25,7 @@ import '../styles/parts/panel.css';
 import '../styles/parts/tool.css';
 import '../styles/parts/editor.css';
 import '../styles/parts/design-topbar.css';
+import '../styles/parts/contextual-actions.css';
 import '../styles/parts/design-navigator.css';
 import '../styles/parts/design-slides.css';
 import '../styles/parts/design-inspector.css';

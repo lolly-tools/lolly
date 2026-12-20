@@ -1,0 +1,766 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Integration tests for Plan 424:
+ *   - Progressive contextual controls (none / text / photo / mixed / utility)
+ *   - Typing while shortcuts are active (never triggers command shortcuts)
+ *   - Missing fonts, locked items, long translated labels
+ *   - Saved expanded-controls preference + focus & canvas position restoration
+ *   - Safe play (Try variations): zero preview writes, hold-to-compare &
+ *     persistent Compare toggle, More like this after choosing a direction,
+ *     remote revision change guard, Keep both named sibling, single-step Apply
+ *     + Undo, and exact Cancel restoration
+ *   - Local "How do I" command finder with highlight-control & honest reasons
+ *
+ * Run directly:
+ *   node --import ./tests/css-stub.mjs --test shells/web/src/views/contextual-actions.test.ts
+ */
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  url: 'https://lolly.tools/#/tool/design',
+});
+for (const key of [
+  'window', 'document', 'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement',
+  'HTMLTextAreaElement', 'Element', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent',
+  'FocusEvent', 'DOMParser', 'localStorage', 'getComputedStyle',
+] as const) {
+  Object.defineProperty(globalThis, key, { value: dom.window[key], configurable: true, writable: true });
+}
+
+class FakePointerEvent extends dom.window.MouseEvent {
+  pointerId: number;
+  pointerType: string;
+  isPrimary: boolean;
+  constructor(
+    type: string,
+    init: MouseEventInit & { pointerId?: number; pointerType?: string; isPrimary?: boolean } = {},
+  ) {
+    super(type, init);
+    this.pointerId = init.pointerId ?? 1;
+    this.pointerType = init.pointerType ?? 'mouse';
+    this.isPrimary = init.isPrimary ?? true;
+  }
+}
+Object.defineProperty(globalThis, 'PointerEvent', { value: FakePointerEvent, configurable: true, writable: true });
+Object.defineProperty(dom.window, 'PointerEvent', { value: FakePointerEvent, configurable: true, writable: true });
+
+const {
+  CTX_DETAILS_EXPANDED_KEY,
+  mountContextualActions,
+} = await import('./contextual-actions.ts');
+const { createActionRegistry } = await import('../lib/action-registry.ts');
+const { mountDesignContextualActions, mountUtilityContextualActions } = await import('./tool/contextual-actions-mount.ts');
+
+import type {
+  ActionContext,
+  CanvasPositionSnapshot,
+  SelectedItemSnapshot,
+} from '../lib/action-registry.ts';
+import type { DesignCanvasPorts } from './design-ports.ts';
+import type { Box } from './free-canvas-math.ts';
+import type { VariationCandidate } from './try-variations.ts';
+
+interface FakeDocItem extends SelectedItemSnapshot {
+  weight?: number;
+}
+
+function createHarness(opts: {
+  surface?: 'design' | 'utility';
+  toolId?: string;
+  toolName?: string;
+  items?: FakeDocItem[];
+  initialSelection?: string[];
+  canEdit?: boolean;
+  initialExpanded?: boolean;
+} = {}) {
+  document.body.innerHTML = '';
+  localStorage.clear();
+  if (opts.initialExpanded) localStorage.setItem(CTX_DETAILS_EXPANDED_KEY, '1');
+
+  const stageEl = document.createElement('div');
+  stageEl.className = 'tool-stage';
+  document.body.appendChild(stageEl);
+
+  let items: FakeDocItem[] = (opts.items ?? [
+    { id: 'headline', kind: 'text', name: 'Summit Headline', text: 'Open Source Summit', fontSize: 48, color: '#0c322c' },
+    { id: 'hero-photo', kind: 'image', name: 'Hero Photo', imageSrc: 'summit.jpg', fit: 'contain' },
+  ]).map((item) => ({ ...item }));
+
+  let selectionIds: string[] = [...(opts.initialSelection ?? [])];
+  let revision = 'rev-1';
+  let canvasPos: CanvasPositionSnapshot = { zoom: 1.25, panX: 40, panY: -20 };
+  const undoStack: Array<{ items: FakeDocItem[]; revision: string }> = [];
+  const calls: string[] = [];
+  const previewLog: Array<{ candidateId: string | null; showingOriginal: boolean }> = [];
+  let previewRestored = 0;
+  let commitCount = 0;
+  let saveCount = 0;
+  const siblings: Array<{ name: string; candidate: VariationCandidate }> = [];
+
+  const pushUndo = (): void => {
+    undoStack.push({
+      items: items.map((item) => ({ ...item })),
+      revision,
+    });
+  };
+
+  const undo = (): void => {
+    const prev = undoStack.pop();
+    if (!prev) return;
+    items = prev.items.map((item) => ({ ...item }));
+    revision = prev.revision;
+    calls.push('undo');
+    handle.sync();
+  };
+
+  const getContext = (): ActionContext => ({
+    toolId: opts.toolId ?? (opts.surface === 'utility' ? 'qr-code' : 'design'),
+    toolName: opts.toolName ?? (opts.surface === 'utility' ? 'QR Code' : 'Summit Poster'),
+    surface: opts.surface ?? 'design',
+    revision,
+    currentRevision: () => revision,
+    selection: items.filter((item) => selectionIds.includes(item.id)),
+    canUndo: undoStack.length > 0,
+    canRedo: false,
+    canEdit: opts.canEdit ?? true,
+    getCanvasPosition: () => ({ ...canvasPos }),
+    restoreCanvasPosition: (pos) => {
+      canvasPos = { ...pos };
+      calls.push(`restoreCanvas:${pos.zoom ?? ''}:${pos.panX ?? ''}:${pos.panY ?? ''}`);
+    },
+    commands: {
+      exportPiece: () => { calls.push('export'); },
+      fitAll: () => { calls.push('fitAll'); },
+      fitSelection: () => { calls.push('fitSelection'); },
+      undo,
+      editWords: (ids) => { calls.push(`editWords:${ids.join(',')}`); },
+      changeTextSize: (ids) => { calls.push(`changeTextSize:${ids.join(',')}`); },
+      changeTextColor: (ids) => { calls.push(`changeTextColor:${ids.join(',')}`); },
+      replacePhoto: (ids) => { calls.push(`replacePhoto:${ids.join(',')}`); },
+      cropPhoto: (ids) => { calls.push(`cropPhoto:${ids.join(',')}`); },
+      fitPhoto: (ids, mode) => { calls.push(`fitPhoto:${ids.join(',')}:${mode ?? ''}`); },
+      duplicateSelection: (ids) => { calls.push(`duplicate:${ids.join(',')}`); },
+      alignSelection: (ids) => { calls.push(`align:${ids.join(',')}`); },
+      openInspector: (section) => { calls.push(`inspector:${section ?? ''}`); },
+    },
+  });
+
+  const handle = mountContextualActions({
+    stageEl,
+    getContext,
+    getRevision: () => revision,
+    preview: {
+      show(cand, showingOriginal) {
+        previewLog.push({ candidateId: cand?.id ?? null, showingOriginal });
+      },
+      restore() {
+        previewRestored += 1;
+      },
+    },
+    onCommitVariation(candidate) {
+      pushUndo();
+      commitCount += 1;
+      saveCount += 1;
+      const boxPatches = candidate.patch.boxPatches ?? {};
+      items = items.map((item) => {
+        const patch = boxPatches[item.id];
+        if (!patch) return item;
+        return {
+          ...item,
+          ...(typeof patch.fontSize === 'number' ? { fontSize: patch.fontSize } : {}),
+          ...(typeof patch.color === 'string' ? { color: patch.color } : {}),
+          ...(typeof patch.weight === 'number' ? { weight: patch.weight } : {}),
+          ...(patch.fit === 'cover' || patch.fit === 'contain' || patch.fit === 'fill' ? { fit: patch.fit } : {}),
+        };
+      });
+      revision = `rev-${commitCount + 1}`;
+      calls.push(`commit:${candidate.id}`);
+    },
+    onKeepBothVariation(candidate, siblingName) {
+      pushUndo();
+      commitCount += 1;
+      saveCount += 1;
+      siblings.push({ name: siblingName, candidate });
+      const orig = items.find((item) => selectionIds.includes(item.id));
+      const patch = orig ? candidate.patch.boxPatches?.[orig.id] : undefined;
+      items = [
+        ...items,
+        {
+          ...(orig ?? { id: 'piece', kind: 'box' }),
+          id: `sibling-${siblings.length}`,
+          name: siblingName,
+          locked: false,
+          ...(typeof patch?.fontSize === 'number' ? { fontSize: patch.fontSize } : {}),
+          ...(typeof patch?.color === 'string' ? { color: patch.color } : {}),
+        },
+      ];
+      revision = `rev-sibling-${siblings.length}`;
+      calls.push(`keepBoth:${siblingName}`);
+    },
+    onRestoreSelection(ids) {
+      selectionIds = [...ids];
+      calls.push(`restoreSel:${ids.join(',')}`);
+    },
+  });
+
+  return {
+    stageEl,
+    handle,
+    calls,
+    previewLog,
+    siblings,
+    get items() { return items; },
+    get selectionIds() { return selectionIds; },
+    get revision() { return revision; },
+    get canvasPos() { return canvasPos; },
+    get commitCount() { return commitCount; },
+    get saveCount() { return saveCount; },
+    get previewRestored() { return previewRestored; },
+    get undoDepth() { return undoStack.length; },
+    setSelection(ids: string[]) { selectionIds = [...ids]; handle.sync(); },
+    setRevision(next: string) { revision = next; },
+    setCanvasPos(pos: CanvasPositionSnapshot) { canvasPos = { ...pos }; },
+    undo,
+  };
+}
+
+test('progressive contextual controls adapt to none, text, photo, mixed selection, and a second utility tool', () => {
+  const h = createHarness({ initialSelection: [] });
+
+  // 1. Nothing selected: piece identity + primary Export action + Fit piece
+  assert.equal(h.handle.el.getAttribute('data-ctx-scope'), 'none');
+  assert.equal(h.handle.el.querySelector('[data-ctx-title]')?.textContent, 'Summit Poster');
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="piece-export"]'));
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="text-edit-words"]'), null);
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="photo-replace"]'), null);
+
+  // 2. Select text: Words, Size, Colour appear directly
+  h.setSelection(['headline']);
+  assert.equal(h.handle.el.getAttribute('data-ctx-scope'), 'text');
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="text-edit-words"]'));
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="text-size"]'));
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="text-colour"]'));
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="photo-replace"]'), null);
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="text-colour"]')?.click();
+  assert.ok(h.calls.includes('changeTextColor:headline'));
+
+  // 3. Select photo: Replace, Crop, Fit appear directly
+  h.setSelection(['hero-photo']);
+  assert.equal(h.handle.el.getAttribute('data-ctx-scope'), 'photo');
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="photo-replace"]'));
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="photo-crop"]'));
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="photo-fit"]'));
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="text-colour"]'), null);
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="photo-fit"]')?.click();
+  assert.ok(h.calls.includes('fitPhoto:hero-photo:cover'));
+
+  // 4. Conflicting mixed selection (text + photo): withholds conflicting single-kind controls honestly
+  h.setSelection(['headline', 'hero-photo']);
+  assert.equal(h.handle.el.getAttribute('data-ctx-scope'), 'selection');
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="text-edit-words"]'), null);
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="photo-replace"]'), null);
+  assert.ok(h.handle.el.querySelector('[data-ctx-action="selection-duplicate"]'));
+  const notice = h.handle.el.querySelector<HTMLElement>('[data-ctx-notice]');
+  assert.equal(notice?.hidden, false);
+  assert.match(notice?.textContent ?? '', /Mixed selection/i);
+  h.handle.destroy();
+
+  // 5. Same gestures on a second tool (simple utility: QR Code)
+  const stage2 = document.createElement('div');
+  document.body.appendChild(stage2);
+  let exported = 0;
+  const utilHandle = mountUtilityContextualActions({
+    stageEl: stage2,
+    toolId: 'qr-code',
+    toolName: 'QR Code',
+    getRevision: () => 'qr-1',
+    canUndo: () => false,
+    undo: () => {},
+    exportPiece: () => { exported += 1; },
+  });
+  assert.equal(utilHandle.el.getAttribute('data-ctx-scope'), 'utility');
+  assert.equal(utilHandle.el.querySelector('[data-ctx-title]')?.textContent, 'QR Code');
+  utilHandle.el.querySelector<HTMLButtonElement>('[data-ctx-action="piece-export"]')?.click();
+  assert.equal(exported, 1);
+  // Same Try and How do I gestures exist in the second tool
+  assert.ok(utilHandle.el.querySelector('[data-ctx-action="safe-play-try"]'));
+  assert.ok(utilHandle.el.querySelector('[data-ctx-action="how-do-i"]'));
+  assert.ok(utilHandle.el.querySelector('[data-ctx-expand]'));
+  utilHandle.destroy();
+});
+
+test('typing while shortcuts are active never triggers command shortcuts, while expert chords pass through', () => {
+  const h = createHarness({ initialSelection: ['headline'] });
+
+  const textInput = document.createElement('input');
+  textInput.type = 'text';
+  const textarea = document.createElement('textarea');
+  const editable = document.createElement('div');
+  editable.setAttribute('contenteditable', 'true');
+  h.stageEl.append(textInput, textarea, editable);
+
+  // Typing '?' inside input, textarea, or contenteditable must NOT open How do I
+  for (const field of [textInput, textarea, editable]) {
+    field.focus();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true }));
+    assert.equal(h.handle.howDoI.isOpen(), false, 'typing "?" inside a field must not open How do I');
+  }
+
+  // Pressing '?' outside typing fields opens How do I
+  const exportBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-expand]')!;
+  exportBtn.focus();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true }));
+  assert.equal(h.handle.howDoI.isOpen(), true);
+
+  // Typing inside How do I search box must NEVER leak bare canvas keys to window
+  let leakedToWindow = 0;
+  const onWinKey = (e: KeyboardEvent): void => {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) leakedToWindow += 1;
+  };
+  window.addEventListener('keydown', onWinKey);
+  const hdiInput = h.handle.howDoI.el.querySelector<HTMLInputElement>('[data-hdi-input]')!;
+  hdiInput.focus();
+  hdiInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', bubbles: true, cancelable: true }));
+  hdiInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+  assert.equal(leakedToWindow, 0, 'typing in How do I must not trigger bare window/canvas shortcuts');
+
+  // Expert keyboard shortcut (Alt+3 / Cmd+Z) still propagates past contextual bar to window
+  let expertChordSeen = 0;
+  const onExpert = (e: KeyboardEvent): void => {
+    if ((e.altKey && e.code === 'Digit3') || (e.metaKey && e.key === 'z')) expertChordSeen += 1;
+  };
+  window.addEventListener('keydown', onExpert);
+  exportBtn.focus();
+  exportBtn.dispatchEvent(new KeyboardEvent('keydown', { key: '3', code: 'Digit3', altKey: true, bubbles: true }));
+  exportBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true }));
+  assert.equal(expertChordSeen, 2, 'expert keyboard shortcuts must remain intact');
+
+  window.removeEventListener('keydown', onWinKey);
+  window.removeEventListener('keydown', onExpert);
+  h.handle.destroy();
+});
+
+test('missing fonts and locked items never hide required warnings or bypass locks', async () => {
+  const h = createHarness({
+    items: [
+      {
+        id: 'locked-headline',
+        kind: 'text',
+        name: 'Approved Legal Line',
+        text: 'All rights reserved',
+        fontSize: 32,
+        fontFamily: 'Brand Serif Pro',
+        fontMissing: true,
+        locked: true,
+      },
+    ],
+    initialSelection: ['locked-headline'],
+    initialExpanded: false,
+  });
+
+  // Even with details collapsed, BOTH missing font and lock warnings are visible
+  assert.equal(h.handle.isDetailsExpanded(), false);
+  const warningsEl = h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')!;
+  assert.equal(warningsEl.hidden, false);
+  assert.match(warningsEl.textContent ?? '', /Approved Legal Line.*locked/i);
+  assert.match(warningsEl.textContent ?? '', /Brand Serif Pro.*missing/i);
+
+  // Clicking Colour on a locked item refuses execution and never mutates
+  const colourBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="text-colour"]')!;
+  assert.equal(colourBtn.getAttribute('aria-disabled'), 'true');
+  colourBtn.click();
+  await Promise.resolve();
+  assert.equal(h.calls.filter((c) => c.startsWith('changeTextColor')).length, 0);
+
+  // Opening Try variations on a locked item shows warnings and blocks Apply (never bypasses lock)
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  assert.equal(h.handle.tryVariations.isOpen(), true);
+  const firstCard = h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')!;
+  firstCard.click();
+  const applyBtn = h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')!;
+  assert.equal(applyBtn.disabled, true, 'Apply must be disabled on locked items');
+  applyBtn.click();
+  assert.equal(h.commitCount, 0, 'locked item cannot be overwritten via Try Apply');
+
+  // Keep both IS allowed so the person can make an editable sibling copy without bypassing the lock on the original
+  const keepBothBtn = h.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-keep-both]')!;
+  assert.equal(keepBothBtn.disabled, false);
+  keepBothBtn.click();
+  await Promise.resolve();
+  assert.equal(h.siblings.length, 1);
+  assert.equal(h.items[0]?.locked, true, 'original locked item remains untouched and locked');
+
+  h.handle.destroy();
+});
+
+test('expanded controls persist per user preference and closing restores focus and canvas position', () => {
+  const h = createHarness({ initialSelection: ['headline'], initialExpanded: false });
+  const expandBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-expand]')!;
+  const detailsEl = h.handle.el.querySelector<HTMLElement>('[data-ctx-details]')!;
+
+  assert.equal(detailsEl.hidden, true);
+  expandBtn.focus();
+  expandBtn.click();
+  assert.equal(h.handle.isDetailsExpanded(), true);
+  assert.equal(detailsEl.hidden, false);
+  assert.equal(localStorage.getItem(CTX_DETAILS_EXPANDED_KEY), '1');
+
+  // Simulate canvas moving while inspecting production controls
+  h.setCanvasPos({ zoom: 2.0, panX: 180, panY: 95 });
+
+  // Focus a detail control and press Escape to close: restores both focus and exact canvas position
+  const detailBtn = detailsEl.querySelector<HTMLButtonElement>('[data-ctx-action="selection-align"]')!;
+  detailBtn.focus();
+  detailBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(h.handle.isDetailsExpanded(), false);
+  assert.equal(detailsEl.hidden, true);
+  assert.equal(document.activeElement, expandBtn, 'closing details restores focus to originating trigger');
+  assert.deepEqual(h.canvasPos, { zoom: 1.25, panX: 40, panY: -20 }, 'closing details restores canvas position');
+  h.handle.destroy();
+
+  // Preference persists across remount when saved expanded
+  const h2 = createHarness({ initialSelection: ['headline'], initialExpanded: true });
+  assert.equal(h2.handle.isDetailsExpanded(), true);
+  assert.equal(h2.handle.el.querySelector<HTMLElement>('[data-ctx-details]')?.hidden, false);
+  h2.handle.destroy();
+});
+
+test('Try variations: zero preview writes, hold & toggle Compare, More like this, remote-change guard, Apply+Undo, Keep both, and Cancel', async () => {
+  const h = createHarness({ initialSelection: ['headline'] });
+  const tryBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')!;
+  tryBtn.focus();
+  tryBtn.click();
+
+  const tv = h.handle.tryVariations;
+  assert.equal(tv.isOpen(), true);
+  assert.equal(tv.candidates().length, 3, 'shows up to 3 genuine alternatives');
+
+  // More like this is hidden until a direction is chosen
+  const moreLikeBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-more-like]')!;
+  assert.equal(moreLikeBtn.hidden, true);
+
+  // Pick alternative 1 -> previews in disposable view with ZERO writes
+  const cards = [...tv.el.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
+  assert.equal(cards.length, 3);
+  cards[0]!.click();
+  assert.equal(moreLikeBtn.hidden, false, 'More like this appears once a direction is chosen');
+  assert.equal(moreLikeBtn.disabled, false);
+  assert.equal(h.commitCount, 0, 'zero writes while selecting a variation');
+  assert.equal(h.saveCount, 0, 'zero saves while previewing');
+  assert.equal(h.previewLog.at(-1)?.showingOriginal, false);
+
+  // Persistent Compare toggle switches to original and stays toggled
+  const toggleBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-compare-toggle]')!;
+  toggleBtn.click();
+  assert.equal(tv.isComparing(), true);
+  assert.equal(toggleBtn.getAttribute('aria-pressed'), 'true');
+  assert.equal(h.previewLog.at(-1)?.showingOriginal, true);
+  toggleBtn.click();
+  assert.equal(tv.isComparing(), false);
+  assert.equal(toggleBtn.getAttribute('aria-pressed'), 'false');
+
+  // Hold-to-compare shows original on pointerdown and returns to variation on pointerup
+  const holdBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-compare-hold]')!;
+  holdBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, button: 0 }));
+  assert.equal(tv.isComparing(), true);
+  assert.equal(h.previewLog.at(-1)?.showingOriginal, true);
+  holdBtn.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, button: 0 }));
+  assert.equal(tv.isComparing(), false);
+  assert.equal(h.previewLog.at(-1)?.showingOriginal, false);
+
+  // Click More like this -> deterministic refinements in chosen direction, still ZERO writes
+  const beforeIds = tv.candidates().map((c) => c.id);
+  moreLikeBtn.click();
+  const afterIds = tv.candidates().map((c) => c.id);
+  assert.equal(afterIds.length, 3);
+  assert.notDeepEqual(afterIds, beforeIds);
+  assert.equal(h.commitCount, 0, 'More like this still makes zero writes to saved work');
+  assert.equal(h.saveCount, 0);
+
+  // Remote change during compare blocks silent Apply and offers Refresh
+  h.setRevision('rev-remote-99');
+  tv.notifyRevisionChange('rev-remote-99');
+  assert.equal(tv.hasRemoteChange(), true);
+  const applyBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-apply]')!;
+  const refreshBtn = tv.el.querySelector<HTMLButtonElement>('[data-try-refresh]')!;
+  assert.equal(applyBtn.disabled, true, 'Apply blocked after remote revision change');
+  assert.equal(refreshBtn.hidden, false, 'Refresh offered after remote revision change');
+  assert.match(tv.el.querySelector('[data-try-alerts]')?.textContent ?? '', /changed elsewhere/i);
+  applyBtn.click();
+  assert.equal(h.commitCount, 0, 'blocked Apply never overwrites remote changes');
+
+  // Cancel restores exact prior selection, undo state, focus, and canvas position with zero writes
+  h.setCanvasPos({ zoom: 3.0, panX: 999, panY: 999 });
+  tv.el.querySelector<HTMLButtonElement>('[data-try-cancel]')!.click();
+  assert.equal(tv.isOpen(), false);
+  assert.equal(h.commitCount, 0);
+  assert.equal(h.undoDepth, 0, 'undo stack untouched on Cancel');
+  assert.deepEqual(h.selectionIds, ['headline'], 'prior selection restored');
+  assert.deepEqual(h.canvasPos, { zoom: 1.25, panX: 40, panY: -20 }, 'prior canvas position restored');
+  assert.equal(document.activeElement, tryBtn, 'prior focus restored');
+
+  // Reopen, pick variation, Apply commits ONCE through normal undo history, and Undo restores exact prior state
+  const origFontSize = h.items[0]!.fontSize;
+  tryBtn.click();
+  tv.el.querySelector<HTMLButtonElement>('[data-try-card]')!.click();
+  tv.el.querySelector<HTMLButtonElement>('[data-try-apply]')!.click();
+  await Promise.resolve();
+  assert.equal(tv.isOpen(), false);
+  assert.equal(h.commitCount, 1, 'Apply commits exactly once');
+  assert.equal(h.undoDepth, 1, 'Apply records one undo step');
+  assert.notEqual(h.items[0]!.fontSize, origFontSize, 'variation applied to document');
+
+  h.undo();
+  assert.equal(h.items[0]!.fontSize, origFontSize, 'Undo cleanly restores exact prior state after committing one variation');
+  assert.equal(h.undoDepth, 0);
+
+  // Reopen, pick variation, Keep both creates a named sibling while keeping original intact
+  const originalBeforeSibling = { ...h.items[0]! };
+  tryBtn.click();
+  const chosenCard = tv.el.querySelector<HTMLButtonElement>('[data-try-card]')!;
+  chosenCard.click();
+  const chosenLabel = tv.selectedCandidate()!.label;
+  tv.el.querySelector<HTMLButtonElement>('[data-try-keep-both]')!.click();
+  await Promise.resolve();
+  assert.equal(h.siblings.length, 1);
+  assert.equal(h.siblings[0]!.name, `Summit Headline (${chosenLabel})`);
+  assert.deepEqual(h.items[0], originalBeforeSibling, 'original item stays untouched when keeping both');
+  assert.ok(h.items.some((item) => item.name === `Summit Headline (${chosenLabel})`));
+
+  h.handle.destroy();
+});
+
+test('local "How do I" finder matches phrases, highlights live controls, and explains unavailability honestly', () => {
+  const h = createHarness({ initialSelection: [] });
+
+  // Open How do I via button
+  const helpBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="how-do-i"]')!;
+  helpBtn.focus();
+  helpBtn.click();
+  assert.equal(h.handle.howDoI.isOpen(), true);
+
+  const input = h.handle.howDoI.el.querySelector<HTMLInputElement>('[data-hdi-input]')!;
+
+  // 1. "make this fit" matches Fit piece to view, shows effect, and highlights its live control
+  input.value = 'make this fit';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  const fitRow = h.handle.howDoI.el.querySelector<HTMLElement>('[data-hdi-item="piece-fit"]');
+  assert.ok(fitRow, 'matches piece-fit for "make this fit"');
+  assert.match(fitRow.querySelector('[data-hdi-effect]')?.textContent ?? '', /whole piece/i);
+  fitRow.querySelector<HTMLButtonElement>('[data-hdi-highlight="piece-fit"]')?.click();
+  const liveFitBtn = h.handle.el.querySelector<HTMLElement>('[data-ctx-action="piece-fit"]')!;
+  assert.equal(liveFitBtn.getAttribute('data-ctx-highlight'), '1', 'highlights live control in DOM');
+
+  // 2. "replace photo" while nothing is selected shows honest unavailability reason
+  input.value = 'replace photo';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  const replaceRow = h.handle.howDoI.el.querySelector<HTMLElement>('[data-hdi-item="photo-replace"]');
+  assert.ok(replaceRow, 'matches photo-replace even when unavailable');
+  assert.equal(replaceRow.getAttribute('data-hdi-unavailable'), '1');
+  assert.match(replaceRow.querySelector('[data-hdi-reason]')?.textContent ?? '', /select a photo/i);
+  assert.equal(replaceRow.querySelector('[data-hdi-run]')?.getAttribute('aria-disabled'), 'true');
+
+  // 3. Highlighting a detail-tier command auto-expands More controls so the control is reachable
+  h.setSelection(['headline']);
+  input.value = 'align';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  const alignRow = h.handle.howDoI.el.querySelector<HTMLElement>('[data-hdi-item="selection-align"]');
+  assert.ok(alignRow);
+  alignRow.querySelector<HTMLButtonElement>('[data-hdi-highlight="selection-align"]')?.click();
+  assert.equal(h.handle.isDetailsExpanded(), true, 'highlighting a detail control reveals it');
+  assert.equal(
+    h.handle.el.querySelector('[data-ctx-action="selection-align"]')?.getAttribute('data-ctx-highlight'),
+    '1',
+  );
+
+  // 4. Escape closes How do I and restores focus to trigger
+  h.handle.howDoI.el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(h.handle.howDoI.isOpen(), false);
+  assert.equal(document.activeElement, helpBtn);
+
+  h.handle.destroy();
+});
+
+test('long translated labels render cleanly without losing accessible names or throwing', () => {
+  const longGermanLabel = 'Veranstaltungsplakat-Überschrift für die internationale Open-Source-Gemeinschaftskonferenz 2026';
+  const longActionLabel = 'Ausgewählte Typografie-Einstellungen und Farbkontraste direkt im Entwurf anpassen';
+
+  const registry = createActionRegistry();
+  registry.register({
+    id: 'long-i18n-action',
+    scope: 'text',
+    label: longActionLabel,
+    effect: 'Zeigt lange übersetzte Beschriftungen vollständig ohne abgeschnittene Steuerelemente an.',
+    group: 'contextual',
+    keywords: ['typografie', 'farbkontraste', 'entwurf'],
+    phrases: ['typografie anpassen'],
+    undoSemantics: 'non-mutating',
+    availability: () => ({ available: true }),
+    run: () => ({ applied: true }),
+  });
+
+  document.body.innerHTML = '';
+  const stageEl = document.createElement('div');
+  document.body.appendChild(stageEl);
+
+  const handle = mountContextualActions({
+    stageEl,
+    registry,
+    getContext: () => ({
+      toolId: 'design',
+      toolName: longGermanLabel,
+      surface: 'design',
+      revision: 'rev-i18n',
+      selection: [{ id: 't1', kind: 'text', name: longGermanLabel, text: longGermanLabel, fontSize: 44 }],
+      commands: {
+        exportPiece: () => {},
+        editWords: () => {},
+        changeTextSize: () => {},
+        changeTextColor: () => {},
+      },
+    }),
+  });
+
+  assert.equal(handle.el.querySelector('[data-ctx-title]')?.textContent, longGermanLabel);
+  const longBtn = handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="long-i18n-action"]')!;
+  assert.ok(longBtn);
+  assert.equal(longBtn.getAttribute('aria-label'), longActionLabel);
+  assert.equal(longBtn.textContent, longActionLabel);
+
+  // Diacritic folding in local How do I matches "typografie" cleanly
+  const matches = handle.howDoI.search('typografie anpassen');
+  assert.equal(matches[0]?.record.id, 'long-i18n-action');
+  handle.destroy();
+});
+
+test('mountDesignContextualActions bridges DesignCanvasPorts with disposable DOM preview and single-step commit', async () => {
+  document.body.innerHTML = '';
+  localStorage.clear();
+  const stageEl = document.createElement('div');
+  const canvasEl = document.createElement('div');
+  const boxEl = document.createElement('div');
+  boxEl.setAttribute('data-box-id', 'b1');
+  const textEl = document.createElement('div');
+  textEl.className = 'lolly-box-text';
+  textEl.style.fontSize = '40px';
+  textEl.style.color = '#0c322c';
+  boxEl.appendChild(textEl);
+  canvasEl.appendChild(boxEl);
+  stageEl.appendChild(canvasEl);
+  document.body.appendChild(stageEl);
+
+  let boxes: Box[] = [
+    { id: 'b1', kind: 'text', name: 'Headline', text: 'Hello', fontSize: 40, fg: '#0c322c', x: 20, y: 20 },
+  ];
+  let sel = ['b1'];
+  const selListeners = new Set<(ids: string[]) => void>();
+  const modelListeners = new Set<() => void>();
+  let commits = 0;
+
+  const fakeDesign: DesignCanvasPorts = {
+    selection: {
+      get: () => sel,
+      set: (ids: string[]) => {
+        sel = [...ids];
+        for (const cb of selListeners) cb(sel);
+      },
+      onChange: (cb: (ids: string[]) => void) => {
+        selListeners.add(cb);
+        return () => { selListeners.delete(cb); };
+      },
+    },
+    artboard: {
+      active: () => '',
+      focus: () => {},
+      onChange: () => () => {},
+    },
+    thumb: () => document.createElement('div'),
+    model: {
+      blockId: 'boxes',
+      cfg: { idField: 'id', kindField: 'kind', xField: 'x', yField: 'y', wField: 'w', hField: 'h', rotationField: 'rot', textColorField: 'fg', fontSizeField: 'fontSize' } as DesignCanvasPorts['model']['cfg'],
+      frame: null,
+      getBoxes: () => boxes,
+      commit: (next: Box[]) => {
+        commits += 1;
+        boxes = next;
+        for (const cb of modelListeners) cb();
+      },
+      setField: (ids: string[], field: string, value: unknown) => {
+        commits += 1;
+        boxes = boxes.map((b) => (ids.includes(String(b.id)) ? { ...b, [field]: value } as Box : b));
+        for (const cb of modelListeners) cb();
+      },
+      subscribe: (cb: () => void) => {
+        modelListeners.add(cb);
+        return () => { modelListeners.delete(cb); };
+      },
+      getInput: () => undefined,
+      setInput: () => {},
+    },
+    navigatorActions: {
+      duplicateFrame: () => {},
+      deleteFrame: () => {},
+      addArtboardAfter: () => {},
+    },
+    inspectorActions: {
+      pickImage: () => {},
+      openGradient: () => {},
+      arrange: () => {},
+      openTimeline: () => {},
+      openStudio: () => {},
+    },
+    fonts: { options: () => [], weights: () => [] },
+    fields: [],
+    activeFrameId: () => '',
+    activeFrameRect: () => null,
+    contentRect: () => null,
+    selectionRect: () => null,
+    openLollyMenu: () => {},
+    toggleTimeline: () => {},
+    isTimelineOpen: () => false,
+    toggleFramesPanel: () => {},
+    isFramesPanelOpen: () => false,
+    setColumnWidths: () => {},
+    setInspector: () => {},
+  };
+
+  const handle = mountDesignContextualActions({
+    stageEl,
+    canvasEl,
+    toolId: 'design',
+    toolName: 'Lolly Design',
+    design: fakeDesign,
+    canUndo: () => commits > 0,
+    canRedo: () => false,
+    undo: () => {},
+    redo: () => {},
+    fitAll: () => {},
+    fitSelection: () => {},
+    exportSheet: () => {},
+    openInspector: () => {},
+  });
+
+  // Preview via Try variations mutates live DOM style ONLY, zero commits
+  handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  assert.equal(commits, 0, 'preview makes zero model commits');
+  assert.notEqual(textEl.style.fontSize, '40px', 'disposable DOM style preview updates live element');
+
+  // Cancel restores exact DOM style attribute with zero commits
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-cancel]')?.click();
+  assert.equal(commits, 0);
+  assert.equal(textEl.style.fontSize, '40px', 'DOM style restored byte-for-byte on cancel');
+
+  // Apply commits once to model
+  handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')?.click();
+  await Promise.resolve();
+  assert.equal(commits, 1, 'Apply commits once through Design model port');
+  assert.notEqual(boxes[0]!.fontSize, 40);
+
+  handle.destroy();
+});

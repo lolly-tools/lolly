@@ -1,0 +1,278 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Unit tests for the shared Plan 424 action record registry and local plain-English
+ * "How do I" phrase matcher (no LLM, deterministic).
+ *
+ * Run directly:
+ *   node --import ./tests/css-stub.mjs --test shells/web/src/lib/action-registry.test.ts
+ */
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  collectContextWarnings,
+  createActionRegistry,
+  isMixedSelection,
+  normalizeLocalQuery,
+  resolveActionScope,
+  type ActionContext,
+  type ActionRecord,
+} from './action-registry.ts';
+import {
+  formatSiblingName,
+  generateDeterministicVariations,
+} from '../views/try-variations.ts';
+
+function makeContext(overrides: Partial<ActionContext> = {}): ActionContext {
+  return {
+    toolId: 'design',
+    toolName: 'Summit Poster',
+    surface: 'design',
+    revision: 'rev-1',
+    selection: [],
+    canUndo: true,
+    canRedo: false,
+    canEdit: true,
+    commands: {
+      exportPiece: () => {},
+      fitAll: () => {},
+      fitSelection: () => {},
+      undo: () => {},
+      redo: () => {},
+      editWords: () => {},
+      changeTextSize: () => {},
+      changeTextColor: () => {},
+      replacePhoto: () => {},
+      cropPhoto: () => {},
+      fitPhoto: () => {},
+      duplicateSelection: () => {},
+      alignSelection: () => {},
+      openInspector: () => {},
+      openTryVariations: () => {},
+      openHowDoI: () => {},
+      toggleDetails: () => {},
+    },
+    ...overrides,
+  };
+}
+
+test('resolveActionScope distinguishes none, text, photo, mixed selection, and utility', () => {
+  assert.equal(resolveActionScope(makeContext({ selection: [] })), 'none');
+  assert.equal(
+    resolveActionScope(makeContext({ selection: [{ id: 't1', kind: 'text', text: 'Hello' }] })),
+    'text',
+  );
+  assert.equal(
+    resolveActionScope(makeContext({ selection: [{ id: 'p1', kind: 'image', imageSrc: 'hero.jpg' }] })),
+    'photo',
+  );
+  const mixed = makeContext({
+    selection: [
+      { id: 't1', kind: 'text', text: 'Hello' },
+      { id: 'p1', kind: 'image', imageSrc: 'hero.jpg' },
+    ],
+  });
+  assert.equal(resolveActionScope(mixed), 'selection');
+  assert.equal(isMixedSelection(mixed), true);
+  assert.equal(resolveActionScope(makeContext({ surface: 'utility', toolId: 'qr-code', toolName: 'QR Code' })), 'utility');
+});
+
+test('forScope returns progressive controls matching scope and hides detail tier until expanded', () => {
+  const registry = createActionRegistry();
+
+  const noneActions = registry.forScope(makeContext({ selection: [] }), { includeDetails: false });
+  const noneIds = noneActions.map((a) => a.record.id);
+  assert.ok(noneIds.includes('piece-export'), 'nothing selected includes primary Export');
+  assert.ok(noneIds.includes('piece-fit'), 'nothing selected includes Fit piece');
+  assert.ok(!noneIds.includes('edit-undo'), 'detail tier hidden when details collapsed');
+  assert.ok(!noneIds.includes('text-edit-words'), 'text actions absent when nothing selected');
+
+  const textActions = registry.forScope(
+    makeContext({ selection: [{ id: 'h1', kind: 'text', text: 'Summit 2026', fontSize: 56 }] }),
+    { includeDetails: false },
+  );
+  const textIds = textActions.map((a) => a.record.id);
+  assert.ok(textIds.includes('text-edit-words'));
+  assert.ok(textIds.includes('text-size'));
+  assert.ok(textIds.includes('text-colour'));
+  assert.ok(!textIds.includes('photo-replace'));
+
+  const photoActions = registry.forScope(
+    makeContext({ selection: [{ id: 'img1', kind: 'image', imageSrc: 'photo.png', fit: 'cover' }] }),
+    { includeDetails: false },
+  );
+  const photoIds = photoActions.map((a) => a.record.id);
+  assert.ok(photoIds.includes('photo-replace'));
+  assert.ok(photoIds.includes('photo-crop'));
+  assert.ok(photoIds.includes('photo-fit'));
+  assert.ok(!photoIds.includes('text-edit-words'));
+
+  const expandedPhoto = registry.forScope(
+    makeContext({ selection: [{ id: 'img1', kind: 'image' }] }),
+    { includeDetails: true },
+  );
+  assert.ok(expandedPhoto.some((a) => a.record.id === 'selection-align'), 'expanded includes detail actions');
+});
+
+test('prerequisites enforce locks, conflicting selections, and view-only access without bypassing', async () => {
+  const registry = createActionRegistry();
+  let mutated = 0;
+
+  // Locked text item refuses edits honestly and never invokes command.
+  const lockedCtx = makeContext({
+    selection: [{ id: 't1', kind: 'text', name: 'Approved headline', locked: true }],
+    commands: {
+      ...makeContext().commands,
+      changeTextColor: () => { mutated += 1; },
+      changeTextSize: () => { mutated += 1; },
+    },
+  });
+  const lockedColor = await registry.execute('text-colour', lockedCtx);
+  assert.equal(lockedColor.executed, false);
+  assert.equal(lockedColor.availability.available, false);
+  if (!lockedColor.availability.available) {
+    assert.equal(lockedColor.availability.blockedBy, 'lock');
+    assert.match(lockedColor.availability.reason, /locked/i);
+  }
+  assert.equal(mutated, 0, 'locked command must never execute');
+
+  // Conflicting mixed selection explains why text-only and photo-only commands are unavailable.
+  const mixedCtx = makeContext({
+    selection: [
+      { id: 't1', kind: 'text', text: 'Headline' },
+      { id: 'p1', kind: 'image', imageSrc: 'hero.jpg' },
+    ],
+  });
+  const textRes = await registry.execute('text-colour', mixedCtx);
+  assert.equal(textRes.executed, false);
+  assert.equal(textRes.availability.available, false);
+  if (!textRes.availability.available) {
+    assert.equal(textRes.availability.blockedBy, 'conflict');
+    assert.match(textRes.availability.reason, /mixes different item types/i);
+  }
+
+  const photoRes = await registry.execute('photo-replace', mixedCtx);
+  assert.equal(photoRes.executed, false);
+  assert.equal(photoRes.availability.available, false);
+  if (!photoRes.availability.available) {
+    assert.equal(photoRes.availability.blockedBy, 'conflict');
+    assert.match(photoRes.availability.reason, /photo/i);
+  }
+
+  // Multi-text selection refuses single-layer inline words edit honestly.
+  const multiText = makeContext({
+    selection: [
+      { id: 't1', kind: 'text', text: 'One' },
+      { id: 't2', kind: 'text', text: 'Two' },
+    ],
+  });
+  const editWords = await registry.execute('text-edit-words', multiText);
+  assert.equal(editWords.executed, false);
+  assert.equal(editWords.availability.available, false);
+});
+
+test('collectContextWarnings surfaces required missing-font, lock, and remote-revision notices', () => {
+  const ctx = makeContext({
+    revision: 'rev-1',
+    currentRevision: () => 'rev-2',
+    selection: [
+      { id: 't1', kind: 'text', name: 'Hero title', locked: true, fontFamily: 'SUSE Display', fontMissing: true },
+    ],
+  });
+  const warnings = collectContextWarnings(ctx);
+  assert.equal(warnings.length, 3);
+  assert.ok(warnings.every((w) => w.required === true));
+  assert.ok(warnings.some((w) => w.tone === 'lock' && /Hero title/.test(w.text)));
+  assert.ok(warnings.some((w) => /SUSE Display/.test(w.text) && /missing/i.test(w.text)));
+  assert.ok(warnings.some((w) => /updated elsewhere/i.test(w.text)));
+});
+
+test('local plain-English "How do I" matcher resolves everyday phrases without a model', () => {
+  const registry = createActionRegistry();
+  assert.deepEqual(normalizeLocalQuery('How do I change color?'), ['edit', 'colour']);
+  assert.deepEqual(normalizeLocalQuery('make this fit!'), ['fit']);
+
+  // "make this fit" on a photo selection prioritises photo-fit
+  const photoCtx = makeContext({ selection: [{ id: 'img1', kind: 'image', fit: 'contain' }] });
+  const fitPhotoMatches = registry.matchQuery('make this fit', photoCtx);
+  assert.ok(fitPhotoMatches.length > 0);
+  assert.equal(fitPhotoMatches[0]!.record.id, 'photo-fit');
+  assert.equal(fitPhotoMatches[0]!.availability.available, true);
+
+  // "make this fit" with nothing selected prioritises piece-fit
+  const noneFitMatches = registry.matchQuery('make this fit', makeContext({ selection: [] }));
+  assert.ok(noneFitMatches.length > 0);
+  assert.equal(noneFitMatches[0]!.record.id, 'piece-fit');
+
+  // "change colour" and US spelling "change color" both match text-colour
+  const textCtx = makeContext({ selection: [{ id: 't1', kind: 'text', text: 'Hello' }] });
+  const ukMatches = registry.matchQuery('change colour', textCtx);
+  const usMatches = registry.matchQuery('change color', textCtx);
+  assert.equal(ukMatches[0]!.record.id, 'text-colour');
+  assert.equal(usMatches[0]!.record.id, 'text-colour');
+
+  // "replace photo" when nothing is selected still matches AND gives an honest unavailability reason
+  const replaceWhenEmpty = registry.matchQuery('replace photo', makeContext({ selection: [] }));
+  assert.ok(replaceWhenEmpty.length > 0);
+  assert.equal(replaceWhenEmpty[0]!.record.id, 'photo-replace');
+  assert.equal(replaceWhenEmpty[0]!.availability.available, false);
+  if (!replaceWhenEmpty[0]!.availability.available) {
+    assert.match(replaceWhenEmpty[0]!.availability.reason, /select a photo/i);
+  }
+});
+
+test('register allows Plan 426/427 extensions to share the same registry and unregister cleanly', async () => {
+  const registry = createActionRegistry();
+  let ran = false;
+  const custom: ActionRecord = {
+    id: 'protect-logo-shape',
+    scope: 'selection',
+    alsoScopes: ['photo'],
+    label: 'Keep logo shape',
+    effect: 'Lock aspect ratio while exploring layouts.',
+    group: 'contextual',
+    keywords: ['protect', 'logo', 'shape', 'keep'],
+    phrases: ['keep logo shape', 'protect logo'],
+    undoSemantics: 'reversible-toggle',
+    availability: () => ({ available: true }),
+    run: () => {
+      ran = true;
+      return { applied: true, mutated: true };
+    },
+  };
+  const off = registry.register(custom);
+  assert.equal(registry.get('protect-logo-shape')?.label, 'Keep logo shape');
+
+  const hits = registry.matchQuery('keep logo shape', makeContext({ selection: [{ id: 'p1', kind: 'image' }] }));
+  assert.equal(hits[0]?.record.id, 'protect-logo-shape');
+  const res = await registry.execute('protect-logo-shape', makeContext({ selection: [{ id: 'p1', kind: 'image' }] }));
+  assert.equal(res.executed, true);
+  assert.equal(ran, true);
+
+  off();
+  assert.equal(registry.get('protect-logo-shape'), undefined);
+});
+
+test('generateDeterministicVariations yields up to 3 genuine, repeatable alternatives without mutating input', () => {
+  const textCtx = makeContext({
+    selection: [{ id: 'h1', kind: 'text', text: 'Summit', fontSize: 48, color: '#0c322c' }],
+  });
+  const snapshotBefore = JSON.stringify(textCtx.selection);
+
+  const firstRun = generateDeterministicVariations(textCtx);
+  const secondRun = generateDeterministicVariations(textCtx);
+  assert.equal(firstRun.length, 3);
+  assert.deepEqual(firstRun, secondRun, 'variations must be strictly deterministic');
+  assert.equal(new Set(firstRun.map((v) => v.id)).size, 3, 'all 3 alternatives are distinct');
+  assert.equal(new Set(firstRun.map((v) => v.direction)).size, 3, 'initial round offers 3 distinct directions');
+  assert.equal(JSON.stringify(textCtx.selection), snapshotBefore, 'generator never mutates source selection');
+
+  // Refining along a chosen direction produces fresh deterministic alternatives in round 1
+  const moreLike = generateDeterministicVariations(textCtx, { direction: 'bold-scale', round: 1 });
+  assert.equal(moreLike.length, 3);
+  assert.ok(moreLike.every((v) => v.direction === 'bold-scale' && v.round === 1));
+  assert.notDeepEqual(moreLike.map((v) => v.id), firstRun.map((v) => v.id));
+
+  // Sibling naming avoids em dashes and stays plain English
+  assert.equal(formatSiblingName('Summit Headline', 'Bolder scale'), 'Summit Headline (Bolder scale)');
+});
