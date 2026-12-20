@@ -68,6 +68,7 @@ export interface TeamSessionRef {
  *  The identity fields are optional because a source may not know them; when a
  *  source does, `rev` is what a later save must quote back (see updateSession). */
 export interface TeamSessionData {
+  assignment?: { purpose: string; piece?: 'slide'; approvedArtwork?: string };
   toolId: string;
   toolVersion?: string;
   inputs: Record<string, unknown>;

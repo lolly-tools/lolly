@@ -33,6 +33,7 @@ async function getJson<T>(path: string): Promise<T | null> {
 
 /** The server structure of one full session (plans/08 section 6b). */
 interface SessionBody {
+  assignment?: TeamSessionData['assignment'];
   id?: string;
   projectId?: string;
   toolId?: string;
@@ -58,6 +59,12 @@ export function sessionDataFromBody(body: unknown): TeamSessionData | null {
   const b = body as SessionBody;
   if (typeof b.toolId !== 'string' || !b.toolId || !b.inputs || typeof b.inputs !== 'object') return null;
   const out: TeamSessionData = { toolId: b.toolId, inputs: b.inputs };
+  const task = b.assignment;
+  if (task && typeof task.purpose === 'string' && task.purpose.trim()) {
+    const art = task.approvedArtwork;
+    out.assignment = { purpose: task.purpose.trim(), ...(task.piece === 'slide' ? { piece: 'slide' } : {}),
+      ...(typeof art === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(art) ? { approvedArtwork: art } : {}) };
+  }
   if (typeof b.toolVersion === 'string') out.toolVersion = b.toolVersion;
   if (b.meta && typeof b.meta === 'object') out.meta = b.meta;
   if (typeof b.id === 'string' && b.id) out.id = b.id;
@@ -98,7 +105,7 @@ export type TeamSessionFetch =
 export async function fetchTeamSession(sessionId: string): Promise<TeamSessionFetch> {
   let res: Response;
   try {
-    res = await instanceFetch(instancePath(`/api/v1/sessions/${encodeURIComponent(sessionId)}`));
+    res = await instanceFetch(instancePath(`/api/v1/sessions/${encodeURIComponent(sessionId)}`), { cache: 'no-store' });
   } catch {
     return { ok: false, status: 0 };
   }
@@ -180,7 +187,7 @@ export type TeamProjectFetch =
 export async function fetchTeamProjectSessions(projectId: string): Promise<TeamProjectFetch> {
   let res: Response;
   try {
-    res = await instanceFetch(instancePath(`/api/v1/projects/${encodeURIComponent(projectId)}/sessions`));
+    res = await instanceFetch(instancePath(`/api/v1/projects/${encodeURIComponent(projectId)}/sessions`), { cache: 'no-store' });
   } catch {
     return { ok: false, status: 0 };
   }

@@ -62,7 +62,7 @@ export async function routeEvents(raw: unknown, env: LinuxDesktopEnv): Promise<v
       } else if (kind === 'deepLink') {
         const hash = deepLinkToHash(value);
         if (hash) env.navigate?.(hash);
-        else console.warn('[desktop] ignoring malformed deep link', value);
+        else console.warn('[desktop] ignoring malformed deep link');
       } else if (kind === 'openFile' || kind === 'hotfolderFile' || kind === 'openUtilityFile') {
         const bytes = (await env.invoke('desktop_read_file', { path: value })) as unknown;
         if (!(bytes instanceof Array) && !(bytes instanceof Uint8Array)) continue;

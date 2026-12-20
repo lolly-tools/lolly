@@ -8,7 +8,7 @@
  * (org/team-link-shared.ts):
  *
  *  - a signed-in member: check the project can be read (a 404 and a 403 say which, in
- *    plain words), then go on to Projects with the Team projects dialog
+ *    plain words), show recent work, or continue to Projects with the Team projects dialog
  *    (org/team-projects.ts) open on that project, through the session source's
  *    project request (lib/session-source.ts). The card stays only for a failure. A
  *    403 offers Ask for access and Use a different account, and opens the project
@@ -20,12 +20,13 @@
  *
  * Every string reaches the page through textContent.
  */
+import { projectLink, recentWork } from './team-arrival.ts';
 import { getSessionSource, requestSourceProject } from '../lib/session-source.ts';
 import { currentAddress } from '../lib/url-state.ts';
 import { canGoBack, getPrevView } from '../lib/back-nav.ts';
 import { tRaw } from '../i18n.ts';
 import { isRecentlyAbsent, probeInstance } from './probe.ts';
-import { canAskForAccess, card, noAccessCard, planTeamLink, signInAgainCard, teamLinkSessionId } from './team-link-shared.ts';
+import { canAskForAccess, card, noAccessCard, planTeamLink, signInAgainCard, teamLinkSessionId, watchArrival } from './team-link-shared.ts';
 import { teamOpenMessage } from './team-open.ts';
 import { fetchTeamProjectSessions } from './session-source.ts';
 
@@ -80,12 +81,14 @@ export async function mountTeamProjectLink(view: HTMLElement, rawProjectId: stri
   const heading = tRaw('Team project');
   document.title = `${heading} - Lolly`;
   let cancelled = false;
-  (view as RouteView)._cleanup = () => { cancelled = true; };
+  const stop = watchArrival(view, () => { cancelled = true; }, () => window.location.reload());
+  (view as RouteView)._cleanup = () => { cancelled = true; stop(); };
   const linkHash = window.location.hash;
   const rawFileId = new URLSearchParams(linkHash.split('?')[1] ?? '').get('file');
   const fileId = teamLinkSessionId(rawFileId);
 
-  const hasSource = !!getSessionSource();
+  const source = getSessionSource();
+  const hasSource = !!source;
   let loginPath: string | null | undefined;
   let unreachable = false;
   if (projectId && !hasSource) {
@@ -123,7 +126,7 @@ export async function mountTeamProjectLink(view: HTMLElement, rawProjectId: stri
   }
 
   const target = plan.projectId;
-  const current = (): boolean => !cancelled && view.isConnected && window.location.hash === linkHash;
+  const current = (): boolean => !cancelled && getSessionSource() === source && view.isConnected && window.location.hash === linkHash;
   const open = (): void => {
     card(view, heading, tRaw('Opening the team project…'));
     // Not awaited, as for a session link: the route resolves with the card up, and the
@@ -164,6 +167,19 @@ export async function mountTeamProjectLink(view: HTMLElement, rawProjectId: stri
         }
         view.replaceChildren();
         window.location.replace(`#/p?team=${encodeURIComponent(target)}&tab=files&file=${encodeURIComponent(fileId)}`);
+        return;
+      }
+      if (got.sessions.length && source) {
+        recentWork(view, target, got.sessions);
+        const all = document.createElement('a');
+        all.href = projectLink(target);
+        all.className = 'btn';
+        all.textContent = tRaw('Show project');
+        view.querySelector('.team-link > div')?.append(all);
+        void source.listProjects().then(rows => {
+          const title = view.querySelector('h1');
+          if (current() && title) title.textContent = rows.find(row => row.id === target)?.name ?? target;
+        }).catch(() => {});
         return;
       }
       requestSourceProject(target);

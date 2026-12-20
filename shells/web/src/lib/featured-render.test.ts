@@ -127,3 +127,14 @@ test('a look is drawn in a format its own values can export, not the first the t
     assert.deepEqual(drawn, ['png', 'svg'], 'the raster-only look is drawn as PNG, the vector look stays SVG');
   } finally { store.restore(); }
 });
+
+test('team previews isolate identical artwork from other scopes and the gallery', async () => {
+  const store = fakeStore();
+  try {
+    for (const scope of ['team:one', 'team:two', 'team:one', 'gallery']) {
+      await renderFeaturedVariant(host, 'demo', ['svg'], 0, VALUES, scope);
+    }
+    assert.equal(store.calls.renders, 3);
+    assert.equal(store.kept.size, 3);
+  } finally { store.restore(); }
+});
