@@ -878,3 +878,50 @@ test('round-2 #3: reconcileFontSessionWithLiveBoxes restores resolved state and 
   assert.equal(afterRedo.currentReport.findings[0]!.resolved, true);
   assert.equal(afterRedo.currentReport.findings[0]!.appliedFont, 'display');
 });
+
+test('round-3 #1: image-set(...) and -webkit-image-set(...) external string URLs are stripped while data: URIs survive', () => {
+  const res = scrubExternalCssUrls(
+    'background-image: image-set("https://cdn.example.invalid/a.png" 1x, "https://cdn.example.invalid/a@2x.png" 2x); list-style-image: -webkit-image-set("https://cdn.example.invalid/b.webp" 1x);',
+  );
+  assert.equal(res.strippedUrls.length, 3);
+  assert.equal(res.cleaned.includes('cdn.example.invalid'), false);
+
+  const safe = scrubExternalCssUrls('background-image: image-set("data:image/png;base64,AAAA" 1x);');
+  assert.equal(safe.strippedUrls.length, 0);
+  assert.equal(safe.cleaned.includes('data:image/png;base64,AAAA'), true);
+});
+
+test('round-3 #2 & #4: finding/locator IDs strip private paths before slugifying, designFindings stay page-scoped, and layoutFindings inherit matched page', () => {
+  const boxes: EditableDesignBox[] = [
+    { id: 's1-card', kind: 'box', name: 'Hero', pageIndex: 0, pageLabel: 'Slide 1' },
+    { id: 's2-layout', kind: 'box', name: 'GridBlock', pageIndex: 1, pageLabel: 'Slide 2' },
+    { id: 's2-text', kind: 'text', name: 'Title', text: 'Hi', font: 'sans', sourceFont: '/Users/Alice/SecretProject/Font.ttf', pageIndex: 1, pageLabel: 'Slide 2' },
+  ];
+  const report = buildDesignImportFidelityReport({
+    fileName: '/Users/Alice/SecretProject/deck.svg',
+    boxes,
+    fontSubstitutions: ['/Users/Alice/SecretProject/Font.ttf'],
+    designFindings: [{ page: 1, kind: 'review', object: 'Hero', message: 'Check crop on slide 2.' }],
+    layoutFindings: [{ id: 'GridBlock', code: 'fixed-layout', message: 'Grid became fixed.' }],
+  });
+
+  // #2: No private path segments leak into slugged finding.id or locator.id!
+  const fontFinding = report.findings.find((f) => f.code === 'missing-font')!;
+  assert.equal(fontFinding.id, 'finding:font:font-ttf');
+  assert.equal(fontFinding.locator.id, 'font:font-ttf');
+  const shared = sanitizeImportReportForSharing(report);
+  const json = JSON.stringify(shared);
+  assert.equal(json.toLowerCase().includes('secretproject'), false);
+  assert.equal(json.toLowerCase().includes('alice'), false);
+
+  // #4: Design finding on page 1 must NOT match 'Hero' on page 0.
+  const designFinding = report.findings.find((f) => f.code === 'design-review-needed')!;
+  assert.equal(designFinding.locator.pageIndex, 1);
+  assert.equal(designFinding.locator.objectId, undefined, 'must not fall back across pages to slide 1');
+
+  // #4: Layout finding inherits Slide 2 from matched box instead of hardcoding Page 1.
+  const layoutFinding = report.findings.find((f) => f.code === 'fixed-layout')!;
+  assert.equal(layoutFinding.locator.pageIndex, 1);
+  assert.equal(layoutFinding.locator.pageLabel, 'Slide 2');
+  assert.equal(layoutFinding.locator.objectId, 's2-layout');
+});

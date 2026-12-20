@@ -249,10 +249,54 @@ function mergeAnalyzerFindings(
   return out;
 }
 
+function cloneLiveStageSvg(
+  canvasEl: HTMLElement | undefined,
+  boxes: readonly EditableDesignBox[],
+  selectedFinding: ImportFidelityFinding | null,
+): SVGSVGElement | null {
+  const liveSvg = canvasEl?.querySelector?.('svg');
+  if (!liveSvg) return null;
+  const clone = liveSvg.cloneNode(true) as SVGSVGElement;
+  clone.querySelectorAll('script, foreignObject, animate, set, animateTransform, animateMotion, mpath').forEach((n) => {
+    n.remove();
+  });
+  clone.setAttribute('class', 'ifid-compare-svg');
+  clone.setAttribute('data-ifid-live-clone', 'true');
+  clone.setAttribute('role', 'img');
+  clone.setAttribute('aria-label', 'Live imported canvas preview');
+
+  const selectedId = selectedFinding?.locator.objectId;
+  if (selectedId) {
+    const matchedNode = clone.querySelector(`[data-box-id="${selectedId}"]`) ?? clone.querySelector(`[id="${selectedId}"]`);
+    if (matchedNode) {
+      matchedNode.setAttribute('data-ifid-highlight', selectedId);
+    } else {
+      const box = boxes.find((b) => b.id === selectedId);
+      if (box && typeof box.x === 'number' && typeof box.y === 'number') {
+        const marker = document.createElementNS(SVG_NS, 'rect');
+        marker.setAttribute('x', String(box.x));
+        marker.setAttribute('y', String(box.y));
+        marker.setAttribute('width', String(typeof box.w === 'number' && box.w > 0 ? box.w : 120));
+        marker.setAttribute('height', String(typeof box.h === 'number' && box.h > 0 ? box.h : 40));
+        marker.setAttribute('fill', 'none');
+        marker.setAttribute('stroke', '#2563eb');
+        marker.setAttribute('stroke-width', '4');
+        marker.setAttribute('data-ifid-highlight', selectedId);
+        clone.appendChild(marker);
+      }
+    }
+  }
+  return clone;
+}
+
 function buildLiveCanvasPreviewSvg(
+  canvasEl: HTMLElement | undefined,
   boxes: readonly EditableDesignBox[],
   selectedFinding: ImportFidelityFinding | null,
 ): SVGSVGElement {
+  const cloned = cloneLiveStageSvg(canvasEl, boxes, selectedFinding);
+  if (cloned) return cloned;
+
   const targetPage = selectedFinding?.locator.pageIndex;
   const hasMultiPage = boxes.some((b) => typeof b.pageIndex === 'number' && b.pageIndex > 0);
   const visible =
@@ -292,7 +336,7 @@ function buildLiveCanvasPreviewSvg(
   svg.setAttribute('aria-label', 'Imported layout preview');
 
   const selectedId = selectedFinding?.locator.objectId;
-  for (const box of drawn.slice(0, 60)) {
+  for (const box of drawn) {
     const x = typeof box.x === 'number' ? box.x : 0;
     const y = typeof box.y === 'number' ? box.y : 0;
     const w = typeof box.w === 'number' && box.w > 0 ? box.w : 120;
@@ -308,6 +352,15 @@ function buildLiveCanvasPreviewSvg(
     rect.setAttribute('stroke-width', isSelected ? String(Math.max(3, vbW * 0.01)) : String(Math.max(1, vbW * 0.003)));
     if (isSelected) rect.setAttribute('data-ifid-highlight', box.id);
     svg.appendChild(rect);
+    if (typeof box.text === 'string' && box.text.trim()) {
+      const label = document.createElementNS(SVG_NS, 'text');
+      label.setAttribute('x', String(x + 4));
+      label.setAttribute('y', String(y + Math.min(h * 0.7, 20)));
+      label.setAttribute('font-size', String(Math.max(10, Math.min(24, h * 0.5))));
+      label.setAttribute('fill', typeof box.fg === 'string' && box.fg ? box.fg : '#0f172a');
+      label.textContent = box.text.trim().slice(0, 32);
+      svg.appendChild(label);
+    }
   }
 
   return svg;
@@ -341,7 +394,7 @@ function renderSourceComparisonSlot(
   const kb = Math.max(1, Math.round(report.retention.byteLength / 1024));
   const pageHint = selectedFinding?.locator.pageLabel ? ` · ${selectedFinding.locator.pageLabel}` : '';
   const sha = report.retention.sha256 ? ` · SHA-256 ${report.retention.sha256.slice(0, 8)}` : '';
-  meta.textContent = `${report.capabilities.label} (${kb} KB${pageHint}${sha}). Original bytes are retained; use Retrieve original to inspect in its authoring app.`;
+  meta.textContent = `Browser-side visual rendering of ${report.capabilities.label} originals (${kb} KB${pageHint}${sha}) is not available inline, so no pixel diff was computed. Original bytes are retained; use Retrieve original to inspect in its authoring app.`;
   slot.appendChild(meta);
 }
 
@@ -482,7 +535,7 @@ export async function attachImportFidelity(
     availableFonts,
     renderComparison({ originalSlot, importedSlot, finding }) {
       renderSourceComparisonSlot(originalSlot, fontSession.currentReport, bytes, finding);
-      importedSlot.replaceChildren(buildLiveCanvasPreviewSvg(toEditableBoxes(fc, fc.select.getBoxes()), finding));
+      importedSlot.replaceChildren(buildLiveCanvasPreviewSvg(fc.canvasEl, toEditableBoxes(fc, fc.select.getBoxes()), finding));
     },
     onSelectObject(objectId) {
       if (!objectId || fc.disposed) return;
@@ -515,7 +568,16 @@ export async function attachImportFidelity(
     },
     onUndoToInitialImport() {
       const currentTop = fc.history?.top?.() ?? null;
-      if (lastAppliedHistoryTop !== null && currentTop === lastAppliedHistoryTop && typeof fc.history?.undo === 'function') {
+      // Only pop a single native history entry when exactly one font
+      // substitution was applied and no later edit sits above that entry. When
+      // 2+ font substitutions were applied sequentially, restore all repaired
+      // boxes to their initial imported fonts atomically in one commit.
+      if (
+        fontSession.appliedSubstitutions.length === 1 &&
+        lastAppliedHistoryTop !== null &&
+        currentTop === lastAppliedHistoryTop &&
+        typeof fc.history?.undo === 'function'
+      ) {
         lastAppliedHistoryTop = null;
         fc.history.undo();
         const postUndoLive = toEditableBoxes(fc, fc.select.getBoxes());

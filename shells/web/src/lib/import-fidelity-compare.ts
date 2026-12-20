@@ -13,6 +13,7 @@ import {
   createImportFidelityReport,
   defaultRetentionState,
   inspectUntrustedSvgMarkup,
+  stripPrivatePaths,
   type EditableDesignBox,
   type ExternalReferenceRecord,
   type ImportFidelityFinding,
@@ -161,7 +162,7 @@ function partToText(value: Uint8Array | string | undefined): string {
 }
 
 function slug(value: string): string {
-  return value
+  return stripPrivatePaths(value)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'item';

@@ -652,6 +652,7 @@ export function createImportFidelityReport(input: {
 const EXTERNAL_URI_RE = /^(?:https?:|\/\/|file:|ftp:)/i;
 const CSS_URL_RE = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)/gi;
 const CSS_IMPORT_RE = /@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s;)]+))[^;]*;?/gi;
+const CSS_IMAGE_SET_RE = /(?:-webkit-)?image-set\s*\(/gi;
 const SVG_ANIM_PAIR_RE = /<(animate|set|animateTransform|animateMotion|mpath)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
 const SVG_ANIM_SELF_RE = /<(animate|set|animateTransform|animateMotion|mpath)\b([^>]*)\/>/gi;
 
@@ -674,34 +675,94 @@ export function decodeCssEscapes(input: string): string {
     .replace(/\\([^\r\n\f])/g, '$1');
 }
 
+function isSafeCssRef(raw: string): boolean {
+  const trimmed = raw.trim();
+  return !trimmed || trimmed.startsWith('#') || /^data:/i.test(trimmed);
+}
+
+/** Scrub external string literals and url(...) inside image-set(...) / -webkit-image-set(...). */
+function scrubImageSetCalls(css: string, strippedUrls: string[]): string {
+  CSS_IMAGE_SET_RE.lastIndex = 0;
+  let out = '';
+  let cursor = 0;
+  for (let match = CSS_IMAGE_SET_RE.exec(css); match !== null; match = CSS_IMAGE_SET_RE.exec(css)) {
+    const start = match.index;
+    const argsStart = start + match[0].length;
+    let depth = 1;
+    let i = argsStart;
+    let quote = '';
+    while (i < css.length && depth > 0) {
+      const ch = css[i]!;
+      if (quote) {
+        if (ch === quote && css[i - 1] !== '\\') quote = '';
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === '(') {
+        depth += 1;
+      } else if (ch === ')') {
+        depth -= 1;
+      }
+      i += 1;
+    }
+    const end = i;
+    const body = css.slice(argsStart, depth === 0 ? end - 1 : end);
+    const localStripped: string[] = [];
+
+    // Inspect url(...) inside image-set.
+    for (const urlMatch of body.matchAll(CSS_URL_RE)) {
+      const raw = (urlMatch[1] ?? urlMatch[2] ?? urlMatch[3] ?? '').trim();
+      if (!isSafeCssRef(raw)) localStripped.push(raw);
+    }
+    // Inspect bare quoted string URLs inside image-set("https://..." 1x, ...), excluding type("image/...").
+    const bodyWithoutType = body.replace(/type\s*\(\s*(?:"[^"]*"|'[^']*')\s*\)/gi, '');
+    const bodyWithoutUrl = bodyWithoutType.replace(CSS_URL_RE, '');
+    for (const strMatch of bodyWithoutUrl.matchAll(/"([^"]*)"|'([^']*)'/g)) {
+      const raw = (strMatch[1] ?? strMatch[2] ?? '').trim();
+      if (raw && !isSafeCssRef(raw)) localStripped.push(raw);
+    }
+
+    out += css.slice(cursor, start);
+    if (localStripped.length > 0) {
+      strippedUrls.push(...localStripped);
+      out += 'none';
+    } else {
+      out += css.slice(start, end);
+    }
+    cursor = end;
+    CSS_IMAGE_SET_RE.lastIndex = end;
+  }
+  out += css.slice(cursor);
+  return out;
+}
+
 /**
- * Strip external CSS url(...) and @import references, including CSS backslash-
- * escaped spellings such as `\75 rl(...)` or `u\72 l(...)`, while preserving
- * local #fragment and embedded data: URIs. Used by both untrusted markup
- * inspection and the live SVG sanitizer before mounting into the document.
+ * Strip external CSS url(...), image-set(...), -webkit-image-set(...), and
+ * @import references, including CSS backslash-escaped spellings such as
+ * `\75 rl(...)` or `u\72 l(...)`, while preserving local #fragment and
+ * embedded data: URIs. Used by both untrusted markup inspection and the live
+ * SVG sanitizer before mounting into the document.
  */
 export function scrubExternalCssUrls(value: string): CssUrlScrubResult {
   const strippedUrls: string[] = [];
   if (!value) return { cleaned: value, strippedUrls };
   const decoded = decodeCssEscapes(value);
-  const hasUrlOrImport = /url\s*\(|@import\b|image-set\s*\(/i.test(decoded);
+  const hasUrlOrImport = /url\s*\(|@import\b|(?:-webkit-)?image-set\s*\(/i.test(decoded);
   if (!hasUrlOrImport) return { cleaned: value, strippedUrls };
 
-  // Scrub on the decoded form so escaped url(...) / @import cannot evade matching.
+  // Scrub on the decoded form so escaped url(...) / image-set(...) / @import cannot evade matching.
   let cleaned = decoded.replace(CSS_IMPORT_RE, (full, dq?: string, sq?: string, bare?: string) => {
     const raw = (dq ?? sq ?? bare ?? '').trim();
     if (!raw) return full;
     strippedUrls.push(raw);
     return '';
   });
+  cleaned = scrubImageSetCalls(cleaned, strippedUrls);
   cleaned = cleaned.replace(CSS_URL_RE, (full, dq?: string, sq?: string, bare?: string) => {
     const raw = (dq ?? sq ?? bare ?? '').trim();
-    if (!raw || raw.startsWith('#') || /^data:/i.test(raw)) return full;
+    if (isSafeCssRef(raw)) return full;
     strippedUrls.push(raw);
     return 'none';
   });
-  // If no external URL was found, preserve the original unescaped value unless
-  // backslash escapes were present (normalize escaped safe syntax too).
   if (strippedUrls.length === 0 && !value.includes('\\') && !value.includes('/*')) {
     return { cleaned: value, strippedUrls };
   }

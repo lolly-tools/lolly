@@ -651,15 +651,16 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
       const label = box.name || box.id || `Artwork ${index + 1}`;
       const pageIndex = typeof box.pageIndex === 'number' && box.pageIndex >= 0 ? box.pageIndex : 0;
       const pageLabel = box.pageLabel || `Page ${pageIndex + 1}`;
+      const safeSlug = slugPart(stripPrivatePaths(box.id || String(index)));
       findings.push({
-        id: `finding:flattened-artwork:${pageIndex}:${slugPart(box.id || String(index))}`,
+        id: `finding:flattened-artwork:${pageIndex}:${safeSlug}`,
         phase: 'import',
         status: 'preserved',
         severity: 'warning',
         code: 'flattened-artwork',
         reason: `"${label}" was kept as preserved artwork because its vector path or paint cannot be edited directly as a native shape.`,
         locator: {
-          id: `page:${pageIndex}/layer:${slugPart(box.id || String(index))}`,
+          id: `page:${pageIndex}/layer:${safeSlug}`,
           pageIndex,
           pageLabel,
           objectId: box.id,
@@ -683,15 +684,16 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
     const first = matching[0];
     const pageIndex = typeof first?.pageIndex === 'number' && first.pageIndex >= 0 ? first.pageIndex : 0;
     const pageLabel = first?.pageLabel || `Page ${pageIndex + 1}`;
+    const safeFamilySlug = slugPart(stripPrivatePaths(family));
     findings.push({
-      id: `finding:font:${slugPart(family)}`,
+      id: `finding:font:${safeFamilySlug}`,
       phase: 'import',
       status: 'approximated',
       severity: 'warning',
       code: 'missing-font',
       reason: `Font "${family}" is not installed on this device. Choose a replacement font across all matching objects.`,
       locator: {
-        id: `font:${slugPart(family)}`,
+        id: `font:${safeFamilySlug}`,
         pageIndex,
         pageLabel,
         ...(first?.id ? { objectId: first.id } : {}),
@@ -707,9 +709,12 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
     });
   }
 
+  const boxesCarryPageIndex = input.boxes.some((b) => typeof b.pageIndex === 'number');
   (input.designFindings ?? []).forEach((item, index) => {
-    const pageScoped = input.boxes.filter((b) => b.pageIndex === undefined || b.pageIndex === item.page);
-    const matched = findMatchingBoxForName(pageScoped, item.object) ?? findMatchingBoxForName(input.boxes, item.object);
+    const pageScoped = boxesCarryPageIndex
+      ? input.boxes.filter((b) => b.pageIndex === item.page)
+      : input.boxes;
+    const matched = findMatchingBoxForName(pageScoped, item.object);
     const isFixed = item.kind === 'fixed';
     findings.push({
       id: `finding:design:${item.page}:${index}`,
@@ -721,8 +726,8 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
       locator: {
         id: `page:${item.page}/item:${index}`,
         pageIndex: item.page,
-        pageLabel: `Page ${item.page + 1}`,
-        objectId: matched?.id,
+        pageLabel: matched?.pageLabel || `Page ${item.page + 1}`,
+        ...(matched?.id ? { objectId: matched.id } : {}),
         objectName: item.object || matched?.name || `Page ${item.page + 1}`,
       },
       affectedCapabilities: isFixed ? ['vector-editing', 'clip-path'] : ['appearance', 'layout'],
@@ -734,18 +739,20 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
   (input.layoutFindings ?? []).forEach((lf, index) => {
     const label = lf.id || `Layout ${index + 1}`;
     const matched = findMatchingBoxForName(input.boxes, label);
+    const pageIndex = typeof matched?.pageIndex === 'number' && matched.pageIndex >= 0 ? matched.pageIndex : 0;
+    const pageLabel = matched?.pageLabel || `Page ${pageIndex + 1}`;
     findings.push({
-      id: `finding:layout:${index}`,
+      id: `finding:layout:${pageIndex}:${index}`,
       phase: 'import',
       status: 'approximated',
       severity: 'warning',
       code: lf.code || 'layout-fixed',
       reason: lf.message || `Layout rules on "${label}" became fixed positions.`,
       locator: {
-        id: `page:0/layout:${index}`,
-        pageIndex: 0,
-        pageLabel: 'Page 1',
-        objectId: matched?.id,
+        id: `page:${pageIndex}/layout:${index}`,
+        pageIndex,
+        pageLabel,
+        ...(matched?.id ? { objectId: matched.id } : {}),
         objectName: label,
       },
       affectedCapabilities: ['auto-layout', 'responsive-flow'],
@@ -1071,12 +1078,34 @@ function sanitizeLocator(locator: ImportFidelityLocator): ImportFidelityLocator 
   };
 }
 
+function sanitizeSluggedId(rawId: string, safeHint?: string, prefix?: string): string {
+  const stripped = stripPrivatePaths(rawId);
+  if (safeHint && prefix && stripped.startsWith(prefix)) {
+    return `${prefix}${slugPart(stripPrivatePaths(safeHint))}`;
+  }
+  return stripped.replace(/(?:^|(?<=[:/]))(?:c-)?(?:users|home|private|var|tmp|volumes)-[a-z0-9-]+/gi, (segment) => {
+    const parts = segment.split('-').filter(Boolean);
+    return parts.slice(-2).join('-') || 'item';
+  });
+}
+
 function sanitizeFindingForSharing(finding: ImportFidelityFinding): ImportFidelityFinding {
+  const safeSourceFont = finding.sourceFont ? stripPrivatePaths(finding.sourceFont) : undefined;
+  const safeLocator = sanitizeLocator(finding.locator);
+  const safeLocatorId =
+    safeSourceFont && safeLocator.id.startsWith('font:')
+      ? `font:${slugPart(safeSourceFont)}`
+      : sanitizeSluggedId(safeLocator.id);
+  const safeFindingId =
+    safeSourceFont && finding.id.startsWith('finding:font:')
+      ? `finding:font:${slugPart(safeSourceFont)}`
+      : sanitizeSluggedId(finding.id);
+
   return {
     ...finding,
-    id: stripPrivatePaths(finding.id),
+    id: safeFindingId,
     reason: stripPrivatePaths(finding.reason),
-    locator: sanitizeLocator(finding.locator),
+    locator: { ...safeLocator, id: safeLocatorId },
     affectedCapabilities: finding.affectedCapabilities.map((cap) => stripPrivatePaths(cap)),
     actions: finding.actions.map((action) => ({
       ...action,
@@ -1085,7 +1114,7 @@ function sanitizeFindingForSharing(finding: ImportFidelityFinding): ImportFideli
       ...(action.sourceFont ? { sourceFont: stripPrivatePaths(action.sourceFont) } : {}),
       ...(action.externalRefId ? { externalRefId: stripPrivatePaths(action.externalRefId) } : {}),
     })),
-    ...(finding.sourceFont ? { sourceFont: stripPrivatePaths(finding.sourceFont) } : {}),
+    ...(safeSourceFont ? { sourceFont: safeSourceFont } : {}),
     ...(finding.appliedFont ? { appliedFont: stripPrivatePaths(finding.appliedFont) } : {}),
     ...(finding.externalRefId ? { externalRefId: stripPrivatePaths(finding.externalRefId) } : {}),
     ...(finding.externalRef

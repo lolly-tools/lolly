@@ -686,3 +686,125 @@ test('round-2 #3, #4, #5, #6: live bridge supports native redo, multi-page locat
   assert.ok(sourceImg?.src.startsWith('data:image/svg+xml;charset=utf-8,'));
   disposeImportFidelity(fc as never);
 });
+
+test('round-3 #1, #3, #5: sanitizeSvg strips image-set external strings, multi-font Undo restores ALL fonts, and live stage SVG clone renders in comparison', async () => {
+  const { sanitizeSvg } = await import('./design-import.ts');
+  const { attachImportFidelity, disposeImportFidelity } = await import('./free-canvas/import-fidelity-bridge.ts');
+
+  // #1: live sanitizeSvg strips image-set("https://..." 1x) external strings.
+  const imgSetSvg = sanitizeSvg(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">
+      <rect id="r1" style="background-image: image-set('https://evil.example.invalid/1x.png' 1x, 'https://evil.example.invalid/2x.png' 2x)"/>
+    </svg>`,
+  );
+  assert.ok(imgSetSvg);
+  assert.equal((imgSetSvg.querySelector('#r1')?.getAttribute('style') || '').includes('evil.example.invalid'), false);
+
+  // #3 & #5: multi-font sequential substitution + live canvas SVG clone comparison.
+  document.body.replaceChildren();
+  const stageEl = document.createElement('div');
+  const canvasEl = document.createElement('div');
+  const liveSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  liveSvg.setAttribute('viewBox', '0 0 400 200');
+  const g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g1.setAttribute('data-box-id', 't1');
+  liveSvg.appendChild(g1);
+  canvasEl.appendChild(liveSvg);
+  document.body.append(stageEl, canvasEl);
+
+  let liveBoxes: Array<Record<string, unknown>> = [
+    { id: 't1', kind: 'text', name: 'Headline', text: 'Title', font: 'sans', sourceFont: 'FontA', x: 10, y: 10, w: 150, h: 40 },
+    { id: 't2', kind: 'text', name: 'Caption', text: 'Sub', font: 'sans', sourceFont: 'FontB', x: 10, y: 70, w: 150, h: 30 },
+  ];
+  const undoStack: Array<{ token: object; boxes: Array<Record<string, unknown>> }> = [];
+  const runtimeSubs = new Set<() => void>();
+  const notify = () => {
+    for (const fn of runtimeSubs) fn();
+  };
+
+  const fc = {
+    disposed: false,
+    stageEl,
+    canvasEl,
+    cfg: { idField: 'id', kindField: 'kind' },
+    importMap: { fonts: { knownFamilies: ['sans', 'display', 'mono'], defaultFamily: 'sans' }, seedColors: { boxBg: undefined, textFg: undefined, imageBg: undefined } },
+    fontOptions: [
+      { value: 'display', label: 'Brand Display' },
+      { value: 'mono', label: 'Brand Mono' },
+    ],
+    selection: new Set<string>(),
+    host: { export: { download: async () => {} } },
+    runtime: {
+      subscribe(fn: () => void) {
+        runtimeSubs.add(fn);
+        return () => runtimeSubs.delete(fn);
+      },
+    },
+    history: {
+      top() {
+        return undoStack.length ? undoStack[undoStack.length - 1]!.token : null;
+      },
+      undo() {
+        const entry = undoStack.pop();
+        if (entry) {
+          liveBoxes = structuredClone(entry.boxes);
+          notify();
+        }
+      },
+    },
+    select: {
+      idOf: (b: Record<string, unknown>, i: number) => String(b?.id ?? i),
+      getBoxes: () => liveBoxes,
+      commit(next: Array<Record<string, unknown>>) {
+        undoStack.push({ token: {}, boxes: structuredClone(liveBoxes) });
+        liveBoxes = structuredClone(next);
+        notify();
+      },
+      notifySelection() {},
+    },
+    chromeSync: { renderChrome() {} },
+    stage: { flash() {} },
+  };
+
+  const pptxBlob = new Blob([new Uint8Array([0x00, 0x01])], {
+    type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  });
+  Object.defineProperty(pptxBlob, 'name', { value: 'multi-font.pptx' });
+
+  await attachImportFidelity(fc as never, {
+    file: pptxBlob,
+    boxes: liveBoxes as never,
+    fontSubstitutions: ['FontA', 'FontB'],
+  });
+
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-open]')!.click();
+
+  // #5: Cloned live stage SVG rendered in comparison slot AND binary original explicitly notes no pixel diff.
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-select-finding="finding:font:fonta"]')!.click();
+  assert.ok(stageEl.querySelector('[data-ifid-live-clone="true"]'), 'must clone rendered live stage SVG');
+  assert.ok(stageEl.querySelector('[data-ifid-highlight="t1"]'), 'must highlight selected box in live stage clone');
+  assert.match(stageEl.querySelector('.ifid-compare-note')?.textContent || '', /no pixel diff/i);
+
+  // #3: Apply FontA -> display, then Apply FontB -> mono, then click "Undo to initial import" -> BOTH revert to "sans"!
+  const itemA = stageEl.querySelector('[data-finding-id="finding:font:fonta"]')!;
+  itemA.querySelector<HTMLButtonElement>('[data-ifid-action="substitute"]')!.click();
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-font-apply]')!.click();
+  await Promise.resolve();
+  assert.equal(liveBoxes[0]!.font, 'display');
+
+  const itemB = stageEl.querySelector('[data-finding-id="finding:font:fontb"]')!;
+  itemB.querySelector<HTMLButtonElement>('[data-ifid-action="substitute"]')!.click();
+  const selB = stageEl.querySelector<HTMLSelectElement>('.ifid-font-repair select')!;
+  selB.value = 'mono';
+  selB.dispatchEvent(new Event('change'));
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-font-apply]')!.click();
+  await Promise.resolve();
+  assert.equal(liveBoxes[1]!.font, 'mono');
+
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-undo-initial]')!.click();
+  await Promise.resolve();
+  assert.equal(liveBoxes[0]!.font, 'sans', 'first font substitution must be reverted too');
+  assert.equal(liveBoxes[1]!.font, 'sans', 'second font substitution must be reverted too');
+
+  disposeImportFidelity(fc as never);
+});
