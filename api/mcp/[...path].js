@@ -175221,6 +175221,15 @@ function isCalendarAdaptation(output) {
 function isSpokenSummaryAdaptation(output) {
   return output.kind === "spoken-summary" && !("preserved" in output);
 }
+function isSlidesAdaptation(output) {
+  return output.kind === "slides" && !("preserved" in output);
+}
+function isWebAdaptation(output) {
+  return output.kind === "web" && !("preserved" in output);
+}
+function isStructuredDataAdaptation(output) {
+  return output.kind === "data" && !("preserved" in output);
+}
 function isUnknownAdaptation(output) {
   return "preserved" in output && output.preserved === true;
 }
@@ -175962,6 +175971,46 @@ function defaultFieldMappingsForMedium(medium, options2) {
         { targetInput: "credit", sourceField: "credit", label: "Photo credit" },
         { targetInput: "language", sourceField: "language", label: "Spoken language" }
       ];
+    case "slides": {
+      const mappings2 = [
+        { targetInput: "title", sourceField: "title", label: "Deck title", required: true },
+        { targetInput: "subtitle", sourceField: "subtitle", label: "Cover subtitle" },
+        { targetInput: "caption", sourceField: "caption", label: "Details & schedule copy" },
+        { targetInput: "venue", sourceField: "venue", label: "Venue" },
+        { targetInput: "dateSummary", sourceField: "zonedDates", label: "Event date & time" },
+        { targetInput: "url", sourceField: "url", label: "CTA / QR link" },
+        { targetInput: "photo", sourceField: "photo", label: "Cover photo" },
+        { targetInput: "language", sourceField: "language", label: "Language" }
+      ];
+      if (options2?.includeCredit !== false) {
+        mappings2.push({ targetInput: "credit", sourceField: "credit", label: "Photo credit" });
+      }
+      return mappings2;
+    }
+    case "web":
+      return [
+        { targetInput: "title", sourceField: "title", label: "Card heading", required: true },
+        { targetInput: "subtitle", sourceField: "subtitle", label: "Subheading" },
+        { targetInput: "caption", sourceField: "caption", label: "Card description" },
+        { targetInput: "venue", sourceField: "venue", label: "Venue" },
+        { targetInput: "dateSummary", sourceField: "zonedDates", label: "Event date & time" },
+        { targetInput: "url", sourceField: "url", label: "Canonical event URL" },
+        { targetInput: "photo", sourceField: "photo", label: "Card image" },
+        { targetInput: "credit", sourceField: "credit", label: "Photo credit" },
+        { targetInput: "language", sourceField: "language", label: "Page language" }
+      ];
+    case "data":
+      return [
+        { targetInput: "title", sourceField: "title", label: "Event name", required: true },
+        { targetInput: "subtitle", sourceField: "subtitle", label: "Alternate name" },
+        { targetInput: "caption", sourceField: "caption", label: "Event description" },
+        { targetInput: "venue", sourceField: "venue", label: "Location / venue" },
+        { targetInput: "zonedDates", sourceField: "zonedDates", label: "ISO-8601 zoned dates", required: true },
+        { targetInput: "url", sourceField: "url", label: "Event URL" },
+        { targetInput: "photo", sourceField: "photo", label: "Image object" },
+        { targetInput: "credit", sourceField: "credit", label: "Credit / organizer" },
+        { targetInput: "language", sourceField: "language", label: "inLanguage" }
+      ];
     default:
       return [];
   }
@@ -175976,12 +176025,20 @@ function defaultLabelForMedium(medium) {
       return "Calendar invitation";
     case "spoken-summary":
       return "Spoken summary & transcript";
+    case "slides":
+      return "Presentation slides";
+    case "web":
+      return "Web event card & meta";
+    case "data":
+      return "Structured data (JSON-LD)";
     default:
       return `Custom medium (${medium})`;
   }
 }
 function defaultEngineKindForMedium(medium) {
-  if (medium === "calendar" || medium === "spoken-summary") return "engine-native";
+  if (medium === "calendar" || medium === "spoken-summary" || medium === "web" || medium === "data") {
+    return "engine-native";
+  }
   return "catalog-tool";
 }
 function defaultToolIdForMedium(medium) {
@@ -175990,18 +176047,58 @@ function defaultToolIdForMedium(medium) {
       return "design";
     case "phone-story":
       return "design";
+    case "slides":
+      return "design";
     case "calendar":
       return "engine:calendar-ics";
     case "spoken-summary":
       return "engine:spoken-summary";
+    case "web":
+      return "engine:web-embed";
+    case "data":
+      return "engine:structured-data";
     default:
       return `medium-${medium}`;
   }
 }
 function defaultTemplateVersionForMedium(medium, toolId) {
   if (toolId === "design") return DEFAULT_DESIGN_TEMPLATE_VERSION;
-  if (medium === "calendar" || medium === "spoken-summary") return "1.0.0";
+  if (medium === "calendar" || medium === "spoken-summary" || medium === "web" || medium === "data") {
+    return "1.0.0";
+  }
   return "1.0.0";
+}
+function cloneReferenceSpec(spec) {
+  return {
+    ...spec,
+    deviceConstraints: [...spec.deviceConstraints],
+    ...spec.requiredBeforeSupport ? { requiredBeforeSupport: [...spec.requiredBeforeSupport] } : {}
+  };
+}
+function getMediumReferenceSpec(mediumId) {
+  const spec = MEDIUM_REFERENCE_MAP.get(mediumId.trim());
+  return spec ? cloneReferenceSpec(spec) : void 0;
+}
+function listMediumReferenceSpecs(filter) {
+  return MEDIUM_REFERENCE_REGISTRY.filter((spec) => {
+    if (filter?.category && spec.category !== filter.category) return false;
+    if (filter?.supportStatus && spec.supportStatus !== filter.supportStatus) return false;
+    return true;
+  }).map(cloneReferenceSpec);
+}
+function isMediumSupportedWithProof(mediumId) {
+  const spec = MEDIUM_REFERENCE_MAP.get(mediumId.trim());
+  return Boolean(spec && spec.supportStatus === "supported");
+}
+function validateReferenceSpecForCategory(spec) {
+  const missing = [];
+  if (!isNonEmptyString(spec.units)) missing.push("units");
+  if (!isNonEmptyString(spec.semantics)) missing.push("semantics");
+  if (!Array.isArray(spec.deviceConstraints) || spec.deviceConstraints.filter(isNonEmptyString).length === 0) {
+    missing.push("deviceConstraints");
+  }
+  if (!isNonEmptyString(spec.referenceProof)) missing.push("referenceProof");
+  return { valid: missing.length === 0, missing };
 }
 function escapeIcsText2(s) {
   return s.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
@@ -176548,6 +176645,777 @@ function adaptSpokenSummaryMedium(values, translationStatus, rawOptions) {
     missingPrompts
   };
 }
+function escapeHtml(text15) {
+  return text15.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+function sanitizeWebUrl(raw) {
+  if (typeof raw !== "string") return { valid: true, url: "" };
+  if (hasControlChar(raw)) {
+    return {
+      valid: false,
+      url: "",
+      warning: "URL rejected because it contains control characters or line breaks."
+    };
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return { valid: true, url: "" };
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      valid: false,
+      url: "",
+      warning: `URL "${trimmed}" is not a valid absolute URL.`
+    };
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return {
+      valid: false,
+      url: "",
+      warning: `URL scheme "${parsed.protocol}" is not permitted; use http or https.`
+    };
+  }
+  const serialized = parsed.href;
+  if (hasControlChar(serialized)) {
+    return {
+      valid: false,
+      url: "",
+      warning: "URL serialization contained control characters and was rejected."
+    };
+  }
+  return { valid: true, url: serialized };
+}
+function sanitizeLanguageTagStrict(lang) {
+  const cleaned = (lang ?? "").trim().replaceAll("_", "-");
+  if (!cleaned) return { tag: "en", valid: true };
+  if (STRICT_BCP47_RE.test(cleaned)) return { tag: cleaned, valid: true };
+  return {
+    tag: "en",
+    valid: false,
+    warning: `Language tag "${cleaned}" is not a valid BCP-47 tag; using "en" fallback.`
+  };
+}
+function escapeJsonLdScript(jsonText) {
+  return jsonText.replaceAll("<", "\\u003c").replaceAll(">", "\\u003e").replaceAll("&", "\\u0026").replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
+}
+function formatIsoWithOffset(zoned) {
+  if (zoned.offsetMinutes === 0) return `${zoned.localIso}Z`;
+  const sign = zoned.offsetMinutes >= 0 ? "+" : "-";
+  const abs = Math.abs(zoned.offsetMinutes);
+  const hh = Math.floor(abs / 60);
+  const mm = abs % 60;
+  return `${zoned.localIso}${sign}${pad2(hh)}:${pad2(mm)}`;
+}
+function relativeLuminanceHex(hex4) {
+  const m2 = /^#([0-9a-f]{6})$/i.exec(hex4.trim());
+  if (!m2) return null;
+  const n7 = Number.parseInt(m2[1], 16);
+  const chan2 = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * chan2(n7 >> 16 & 255) + 0.7152 * chan2(n7 >> 8 & 255) + 0.0722 * chan2(n7 & 255);
+}
+function contrastRatioHex(fgHex, bgHex) {
+  const l1 = relativeLuminanceHex(fgHex);
+  const l2 = relativeLuminanceHex(bgHex);
+  if (l1 === null || l2 === null) return null;
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return Number(((hi + 0.05) / (lo + 0.05)).toFixed(2));
+}
+function computeSlideLayout(width, height, role, hasSidePanel, direction2) {
+  const scale = Math.min(width / 1920, height / 1080);
+  const marginX = Math.round(width * 0.07);
+  const marginY = Math.round(height * 0.09);
+  const contentW = width - marginX * 2;
+  const contentH = height - marginY * 2;
+  const gap2 = Math.max(16, Math.round(48 * scale));
+  const panelW = hasSidePanel ? Math.round(contentW * 0.34) : 0;
+  const textW = hasSidePanel ? Math.max(120, contentW - panelW - gap2) : contentW;
+  const panelX = direction2 === "rtl" ? marginX : marginX + textW + gap2;
+  const textLeft = direction2 === "rtl" && hasSidePanel ? marginX + panelW + gap2 : marginX;
+  const textRight = textLeft + textW;
+  const svgTextX = direction2 === "rtl" ? textRight : textLeft;
+  const headFont = Math.max(18, Math.round((role === "cover" ? 68 : 54) * scale));
+  const bodyFont = Math.max(13, Math.round(34 * scale));
+  const metaFont = Math.max(11, Math.round(22 * scale));
+  const creditFont = Math.max(10, Math.round(20 * scale));
+  const headLineStep = Math.round(headFont * 1.22);
+  const bodyLineStep = Math.round(bodyFont * 1.45);
+  const headTopY = marginY + Math.round(metaFont * 2.2) + headFont;
+  const footerY = marginY + contentH - Math.round(creditFont * 0.4);
+  return {
+    scale,
+    marginX,
+    marginY,
+    contentW,
+    contentH,
+    gap: gap2,
+    panelW,
+    panelX,
+    textLeft,
+    textRight,
+    textW,
+    svgTextX,
+    svgTextAnchor: "start",
+    headFont,
+    bodyFont,
+    metaFont,
+    creditFont,
+    headLineStep,
+    bodyLineStep,
+    headTopY,
+    footerY
+  };
+}
+function maxBodyLinesForLayout(layout2, headLineCount) {
+  const bodyStartY = layout2.headTopY + headLineCount * layout2.headLineStep + Math.round(layout2.bodyFont * 0.8);
+  const maxBottomY = layout2.footerY - Math.round(layout2.creditFont * 2);
+  const usableH = Math.max(layout2.bodyLineStep * 2, maxBottomY - bodyStartY);
+  return Math.max(2, Math.floor(usableH / layout2.bodyLineStep));
+}
+function adaptSlidesMedium(revision, values, translationStatus, rawOptions) {
+  const num26 = (v, fb) => typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fb;
+  const warnings2 = [];
+  const aspectRatio = rawOptions?.aspectRatio === "4:3" ? "4:3" : "16:9";
+  const width = Math.round(clamp11(num26(rawOptions?.width, 1920), 640, 3840));
+  const expectedHeight = aspectRatio === "4:3" ? Math.round(width * 3 / 4) : Math.round(width * 9 / 16);
+  const requestedHeight = rawOptions?.height !== void 0 ? Math.round(num26(rawOptions.height, expectedHeight)) : expectedHeight;
+  let height = expectedHeight;
+  if (Math.abs(requestedHeight - expectedHeight) > 2) {
+    warnings2.push(`Adjusted slide height from ${requestedHeight}px to ${expectedHeight}px to preserve ${aspectRatio} aspect ratio.`);
+  } else {
+    height = requestedHeight;
+  }
+  const includeCtaSlide = rawOptions?.includeQrSlide !== false;
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === "string" ? values.dateSummary : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const url = cleanString(values.url);
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+  const hasPhoto = Boolean(photo && (photo.assetId || photo.src));
+  const missingImageAlt = hasPhoto && !isNonEmptyString(photo?.alt);
+  const coverLayout = computeSlideLayout(width, height, "cover", hasPhoto, translationStatus.direction);
+  const detailsLayout = computeSlideLayout(width, height, "details", false, translationStatus.direction);
+  const ctaLayout = computeSlideLayout(width, height, "cta", Boolean(url), translationStatus.direction);
+  const defaultBodyChars = Math.max(18, Math.floor(detailsLayout.textW / (detailsLayout.bodyFont * 0.58)));
+  const maxChars = rawOptions?.maxCharsPerLine !== void 0 ? Math.round(clamp11(num26(rawOptions.maxCharsPerLine, defaultBodyChars), 16, 72)) : Math.round(clamp11(defaultBodyChars, 18, 56));
+  const coverHeadChars = Math.max(12, Math.floor(coverLayout.textW / (coverLayout.headFont * 0.6)));
+  const coverBodyChars = Math.max(16, Math.min(maxChars, Math.floor(coverLayout.textW / (coverLayout.bodyFont * 0.58))));
+  const coverHeadingLines = wrapTextLines(title || "Untitled presentation", coverHeadChars);
+  const coverBodySource = [subtitle, dateSummary, venue].filter(Boolean);
+  const allCoverBodyLines = coverBodySource.flatMap((line2) => wrapTextLines(line2, coverBodyChars));
+  const coverMaxLines = maxBodyLinesForLayout(coverLayout, coverHeadingLines.length);
+  const coverBodyLines = allCoverBodyLines.slice(0, coverMaxLines);
+  const overflowCoverLines = allCoverBodyLines.slice(coverMaxLines);
+  const coverNotes = [
+    title ? `Introduce ${title}.` : "Introduce the event.",
+    subtitle ? subtitle : "",
+    dateSummary ? `Date and time: ${dateSummary}.` : "",
+    venue ? `Venue: ${venue}.` : "",
+    photo?.alt ? `Cover image shows: ${photo.alt}.` : "",
+    credit ? `Photo credit: ${credit}.` : ""
+  ].filter(Boolean).join(" ");
+  const coverOrder = [
+    "slide-1-heading",
+    ...coverBodyLines.length > 0 ? ["slide-1-body"] : [],
+    ...hasPhoto ? ["slide-1-photo"] : [],
+    ...credit ? ["slide-1-credit"] : []
+  ];
+  const slides = [
+    {
+      index: 0,
+      role: "cover",
+      heading: title || "Untitled presentation",
+      headingLines: coverHeadingLines,
+      bodyLines: coverBodyLines,
+      speakerNotes: coverNotes,
+      readingOrder: coverOrder
+    }
+  ];
+  const detailsParts = [
+    ...overflowCoverLines,
+    ...dateSummary ? [`When: ${dateSummary}`] : [],
+    ...venue ? [`Where: ${venue}`] : [],
+    ...caption ? [caption] : []
+  ];
+  const allDetailsLines = detailsParts.length > 0 ? detailsParts.flatMap((part) => wrapTextLines(part, maxChars)) : ["Add schedule, venue, or event summary details."];
+  const detailsMaxLines = maxBodyLinesForLayout(detailsLayout, 1);
+  const detailsNotesBase = [
+    "Walk through the event schedule and location.",
+    dateSummary ? `Confirm time: ${dateSummary}.` : "",
+    venue ? `Confirm venue: ${venue}.` : "",
+    caption ? caption : ""
+  ].filter(Boolean).join(" ");
+  for (let i = 0; i < allDetailsLines.length; i += detailsMaxLines) {
+    const chunk7 = allDetailsLines.slice(i, i + detailsMaxLines);
+    const pageNum = Math.floor(i / detailsMaxLines) + 1;
+    const heading = pageNum === 1 ? "Details & schedule" : `Details & schedule (${pageNum})`;
+    const slideIdx = slides.length;
+    slides.push({
+      index: slideIdx,
+      role: "details",
+      heading,
+      headingLines: wrapTextLines(heading, Math.max(16, Math.floor(detailsLayout.textW / (detailsLayout.headFont * 0.6)))),
+      bodyLines: chunk7,
+      speakerNotes: pageNum === 1 ? detailsNotesBase : `Continue event details: ${chunk7.join(" ")}`,
+      readingOrder: [`slide-${slideIdx + 1}-heading`, `slide-${slideIdx + 1}-body`]
+    });
+  }
+  if (includeCtaSlide) {
+    const ctaHeading = url ? "Registration & event link" : "Next steps";
+    const ctaBodyChars = Math.max(16, Math.min(maxChars, Math.floor(ctaLayout.textW / (ctaLayout.bodyFont * 0.58))));
+    const ctaBodySource = [
+      url ? `Event link: ${url}` : "Add an event URL to share registration details.",
+      ...venue ? [`Venue: ${venue}`] : [],
+      ...dateSummary ? [`When: ${dateSummary}`] : []
+    ];
+    const ctaHeadingLines = wrapTextLines(ctaHeading, Math.max(14, Math.floor(ctaLayout.textW / (ctaLayout.headFont * 0.6)))).slice(0, 3);
+    const allCtaBodyLines = ctaBodySource.flatMap((part) => wrapTextLines(part, ctaBodyChars));
+    const ctaMaxLines = maxBodyLinesForLayout(ctaLayout, ctaHeadingLines.length);
+    const ctaNotes = url ? `Share the registration link: ${url}.` : "Share registration instructions or add an event URL.";
+    for (let i = 0; i < allCtaBodyLines.length; i += ctaMaxLines) {
+      const chunk7 = allCtaBodyLines.slice(i, i + ctaMaxLines);
+      const pageNum = Math.floor(i / ctaMaxLines) + 1;
+      const heading = pageNum === 1 ? ctaHeading : `${ctaHeading} (${pageNum})`;
+      const headingLines2 = pageNum === 1 ? ctaHeadingLines : wrapTextLines(heading, Math.max(14, Math.floor(ctaLayout.textW / (ctaLayout.headFont * 0.6)))).slice(0, 3);
+      const slideIdx = slides.length;
+      slides.push({
+        index: slideIdx,
+        role: "cta",
+        heading,
+        headingLines: headingLines2,
+        bodyLines: chunk7,
+        speakerNotes: pageNum === 1 ? ctaNotes : `Continue registration details: ${chunk7.join(" ")}`,
+        readingOrder: [`slide-${slideIdx + 1}-heading`, `slide-${slideIdx + 1}-body`]
+      });
+    }
+  }
+  const readinessBoxes = [];
+  const docReadingOrder = [];
+  let perSlideHeadingOrderOk = true;
+  for (const slide of slides) {
+    const headingId = `slide-${slide.index + 1}-heading`;
+    const bodyId = `slide-${slide.index + 1}-body`;
+    readinessBoxes.push({
+      id: headingId,
+      kind: "text",
+      role: "title",
+      name: `Slide ${slide.index + 1} heading`,
+      text: slide.heading,
+      textDirection: translationStatus.direction
+    });
+    docReadingOrder.push(headingId);
+    if (slide.bodyLines.length > 0) {
+      readinessBoxes.push({
+        id: bodyId,
+        kind: "text",
+        role: "body",
+        name: `Slide ${slide.index + 1} body`,
+        text: slide.bodyLines.join(" "),
+        textDirection: translationStatus.direction
+      });
+      docReadingOrder.push(bodyId);
+    }
+    if (slide.role === "cover" && hasPhoto) {
+      const photoId = `slide-${slide.index + 1}-photo`;
+      readinessBoxes.push({
+        id: photoId,
+        kind: "image",
+        role: "image",
+        name: "Cover photo",
+        ...photo?.alt ? { alt: photo.alt } : {}
+      });
+      docReadingOrder.push(photoId);
+    }
+    if (slide.role === "cover" && credit) {
+      const creditId = `slide-${slide.index + 1}-credit`;
+      readinessBoxes.push({
+        id: creditId,
+        kind: "text",
+        role: "caption",
+        name: "Photo credit",
+        text: credit,
+        textDirection: translationStatus.direction
+      });
+      docReadingOrder.push(creditId);
+    }
+    const hPos = slide.readingOrder.indexOf(headingId);
+    const bPos = slide.readingOrder.indexOf(bodyId);
+    if (hPos < 0 || bPos >= 0 && hPos > bPos) {
+      perSlideHeadingOrderOk = false;
+    }
+  }
+  const measuredContrast = contrastRatioHex(SLIDE_PROOF_INK, SLIDE_PROOF_BG);
+  const contrastObs = measuredContrast !== null ? [{
+    rule: "contrast",
+    pass: measuredContrast >= 4.5,
+    evidence: `Measured slide proof ink ${SLIDE_PROOF_INK} on ${SLIDE_PROOF_BG}: ${measuredContrast}:1 (threshold 4.5:1).`
+  }] : [];
+  const report4 = readiness({
+    revision: `slides-r${revision}`,
+    target: "document",
+    boxes: readinessBoxes,
+    readingOrder: docReadingOrder,
+    reducedMotion: true,
+    observations: contrastObs
+  });
+  const failedFindings = report4.machine.filter((f) => f.category !== "check-not-run");
+  const notRunFindings = report4.machine.filter((f) => f.category === "check-not-run");
+  const statusForRule = (ruleName) => {
+    if (failedFindings.some((f) => f.rule === ruleName)) return "failed";
+    if (notRunFindings.some((f) => f.rule === ruleName)) return "not-run";
+    if (report4.passed.some((p) => p === ruleName || p.startsWith(`${ruleName} /`))) return "passed";
+    return "not-run";
+  };
+  const readingOrderStatus = statusForRule("reading order");
+  const headingOrderStatus = !perSlideHeadingOrderOk ? "failed" : statusForRule("heading order");
+  const rtlHeadingStatus = statusForRule("RTL heading");
+  const contrastStatus = statusForRule("contrast");
+  const imageAltStatus = hasPhoto ? statusForRule("alternative text") : "not-run";
+  const readinessFacts = {
+    target: "document",
+    readingOrderComplete: readingOrderStatus === "passed",
+    headingsBeforeBody: headingOrderStatus === "passed",
+    rtlHeadingVerified: rtlHeadingStatus === "passed",
+    missingImageAlt,
+    reducedMotionFallback: "static-slides",
+    slideCount: slides.length,
+    checks: {
+      readingOrder: readingOrderStatus,
+      headingOrder: headingOrderStatus,
+      rtlHeading: rtlHeadingStatus,
+      contrast: contrastStatus,
+      imageAlt: imageAltStatus
+    },
+    ...measuredContrast !== null ? { contrastRatio: measuredContrast } : {},
+    readinessReport: {
+      blocked: report4.blocked,
+      passedCount: report4.passed.length,
+      findingsCount: report4.machine.length,
+      failedCount: failedFindings.length,
+      notRunCount: notRunFindings.length,
+      passed: [...report4.passed],
+      failed: failedFindings.map((f) => f.rule),
+      notRun: notRunFindings.map((f) => f.rule),
+      rules: report4.machine.map((f) => f.rule)
+    }
+  };
+  const missingPrompts = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "title",
+      sourceField: "title",
+      label: "Deck title",
+      reason: "Presentation slides need a cover title.",
+      severity: "required",
+      inputKind: "text"
+    });
+  }
+  if (missingImageAlt) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "photo.alt",
+      sourceField: "photo",
+      label: "Cover image alt text",
+      reason: "Slides deck needs alt text on the cover image for Plan 430 document accessibility.",
+      severity: "recommended",
+      inputKind: "alt-text"
+    });
+  }
+  return {
+    output: {
+      kind: "slides",
+      aspectRatio,
+      width,
+      height,
+      unit: "px",
+      direction: translationStatus.direction,
+      textAlign: translationStatus.direction === "rtl" ? "right" : "left",
+      language: translationStatus.requestedLanguage,
+      reducedMotionFallback: "static-slides",
+      slides,
+      speakerNotes: slides.map((s) => s.speakerNotes),
+      readiness: readinessFacts,
+      warnings: warnings2,
+      fields: {
+        title,
+        subtitle,
+        caption,
+        venue,
+        dateSummary,
+        url,
+        credit,
+        ...photo ? { photo } : {}
+      }
+    },
+    missingPrompts
+  };
+}
+function adaptWebMedium(values, translationStatus, rawOptions) {
+  const warnings2 = [];
+  const langCheck = sanitizeLanguageTagStrict(translationStatus.requestedLanguage);
+  if (langCheck.warning) warnings2.push(langCheck.warning);
+  const lang = langCheck.tag;
+  const dir = translationStatus.direction;
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const dateSummary = typeof values.dateSummary === "string" ? values.dateSummary : formatHumanDateSummary(readZonedDates(values.dateSummary));
+  const rawUrl = cleanString(values.url);
+  const urlCheck = sanitizeWebUrl(rawUrl);
+  if (urlCheck.warning) warnings2.push(urlCheck.warning);
+  const canonicalUrl = urlCheck.valid ? urlCheck.url : "";
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+  let safePhotoUrl = "";
+  if (photo?.src) {
+    const imgCheck = sanitizeWebUrl(photo.src);
+    if (imgCheck.valid) {
+      safePhotoUrl = imgCheck.url;
+    } else if (imgCheck.warning) {
+      warnings2.push(`Image ${imgCheck.warning}`);
+    }
+  }
+  const hasPhoto = Boolean(photo && (photo.assetId || photo.src));
+  const imageAlt = photo?.alt?.trim() ?? "";
+  const missingImageAlt = hasPhoto && !imageAlt;
+  const readingOrder4 = [];
+  const cardParts = [
+    `<article class="lolly-event-card" lang="${escapeHtml(lang)}" dir="${dir}">`,
+    "  <header>"
+  ];
+  if (title) {
+    readingOrder4.push("title");
+    cardParts.push(`    <h1>${escapeHtml(title)}</h1>`);
+  }
+  if (subtitle) {
+    readingOrder4.push("subtitle");
+    cardParts.push(`    <p class="lolly-event-card__subtitle">${escapeHtml(subtitle)}</p>`);
+  }
+  cardParts.push("  </header>");
+  if (safePhotoUrl) {
+    readingOrder4.push("photo");
+    cardParts.push("  <figure>");
+    cardParts.push(`    <img src="${escapeHtml(safePhotoUrl)}" alt="${escapeHtml(imageAlt)}" loading="lazy" />`);
+    if (credit) {
+      readingOrder4.push("credit");
+      cardParts.push(`    <figcaption>${escapeHtml(credit)}</figcaption>`);
+    }
+    cardParts.push("  </figure>");
+  }
+  if (dateSummary || venue) {
+    cardParts.push('  <dl class="lolly-event-card__meta">');
+    if (dateSummary) {
+      readingOrder4.push("dateSummary");
+      cardParts.push(`    <dt>When</dt><dd>${escapeHtml(dateSummary)}</dd>`);
+    }
+    if (venue) {
+      readingOrder4.push("venue");
+      cardParts.push(`    <dt>Where</dt><dd>${escapeHtml(venue)}</dd>`);
+    }
+    cardParts.push("  </dl>");
+  }
+  if (caption) {
+    readingOrder4.push("caption");
+    cardParts.push(`  <p class="lolly-event-card__caption">${escapeHtml(caption)}</p>`);
+  }
+  if (canonicalUrl) {
+    readingOrder4.push("cta");
+    cardParts.push(`  <p><a href="${escapeHtml(canonicalUrl)}" rel="noopener noreferrer">${escapeHtml(canonicalUrl)}</a></p>`);
+  }
+  if (credit && !safePhotoUrl) {
+    readingOrder4.push("credit");
+    cardParts.push(`  <footer><small>${escapeHtml(credit)}</small></footer>`);
+  }
+  cardParts.push("</article>");
+  const cardHtml = cardParts.join("\n");
+  const metaTags = [];
+  if (rawOptions?.includeMetaTags !== false) {
+    const desc = caption || [dateSummary, venue].filter(Boolean).join(" - ") || subtitle;
+    metaTags.push({ property: "og:type", content: "website" });
+    if (title) metaTags.push({ property: "og:title", content: title });
+    if (desc) metaTags.push({ property: "og:description", content: desc });
+    if (canonicalUrl) metaTags.push({ property: "og:url", content: canonicalUrl });
+    metaTags.push({ property: "og:locale", content: lang.replaceAll("-", "_") });
+    if (isNonEmptyString(rawOptions?.siteName)) {
+      metaTags.push({ property: "og:site_name", content: rawOptions.siteName.trim() });
+    }
+    if (safePhotoUrl) {
+      metaTags.push({ property: "og:image", content: safePhotoUrl });
+      if (imageAlt) metaTags.push({ property: "og:image:alt", content: imageAlt });
+    }
+    metaTags.push({ name: "twitter:card", content: safePhotoUrl ? "summary_large_image" : "summary" });
+    if (title) metaTags.push({ name: "twitter:title", content: title });
+    if (desc) metaTags.push({ name: "twitter:description", content: desc });
+    if (isNonEmptyString(rawOptions?.twitterHandle)) {
+      metaTags.push({ name: "twitter:site", content: rawOptions.twitterHandle.trim() });
+    }
+  }
+  const metaHtml = metaTags.map((tag3) => {
+    const attr7 = tag3.property ? `property="${escapeHtml(tag3.property)}"` : `name="${escapeHtml(tag3.name ?? "")}"`;
+    return `<meta ${attr7} content="${escapeHtml(tag3.content)}" />`;
+  }).join("\n");
+  const missingPrompts = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "title",
+      sourceField: "title",
+      label: "Web card heading",
+      reason: "Web event card needs a heading and og:title.",
+      severity: "required",
+      inputKind: "text"
+    });
+  }
+  if (missingImageAlt) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "photo.alt",
+      sourceField: "photo",
+      label: "Image alt text",
+      reason: "Web card and og:image:alt need an accessible image description.",
+      severity: "recommended",
+      inputKind: "alt-text"
+    });
+  }
+  const sanitizedPhoto = photo ? {
+    ...photo.assetId ? { assetId: photo.assetId } : {},
+    ...safePhotoUrl ? { src: safePhotoUrl } : {},
+    ...photo.alt ? { alt: photo.alt } : {},
+    ...photo.focalPoint ? { focalPoint: photo.focalPoint } : {}
+  } : void 0;
+  const exportPhoto = sanitizedPhoto && (sanitizedPhoto.assetId || sanitizedPhoto.src || sanitizedPhoto.alt) ? sanitizedPhoto : void 0;
+  return {
+    output: {
+      kind: "web",
+      language: lang,
+      direction: dir,
+      canonicalUrl,
+      cardHtml,
+      metaTags,
+      metaHtml,
+      readingOrder: readingOrder4,
+      accessibility: {
+        lang,
+        dir,
+        imageAlt,
+        missingImageAlt,
+        readingOrder: readingOrder4
+      },
+      warnings: warnings2,
+      fields: {
+        title,
+        subtitle,
+        caption,
+        venue,
+        dateSummary,
+        url: canonicalUrl,
+        credit,
+        ...exportPhoto ? { photo: exportPhoto } : {}
+      }
+    },
+    missingPrompts
+  };
+}
+function adaptStructuredDataMedium(eventId, revision, revisionTimestampIso, values, overrides, translationStatus, rawOptions) {
+  const warnings2 = [];
+  const langCheck = sanitizeLanguageTagStrict(translationStatus.requestedLanguage);
+  if (langCheck.warning) warnings2.push(langCheck.warning);
+  const lang = langCheck.tag;
+  const title = cleanString(values.title);
+  const subtitle = cleanString(values.subtitle);
+  const caption = cleanString(values.caption);
+  const venue = cleanString(values.venue);
+  const rawUrl = cleanString(values.url);
+  const urlCheck = sanitizeWebUrl(rawUrl);
+  if (urlCheck.warning) warnings2.push(urlCheck.warning);
+  const safeUrl2 = urlCheck.valid ? urlCheck.url : "";
+  const credit = cleanString(values.credit);
+  const photo = readPhotoRef(values.photo);
+  const rawDates = readZonedDates(values.zonedDates);
+  let safePhotoUrl = "";
+  if (photo?.src) {
+    const imgCheck = sanitizeWebUrl(photo.src);
+    if (imgCheck.valid) safePhotoUrl = imgCheck.url;
+    else if (imgCheck.warning) warnings2.push(`Image ${imgCheck.warning}`);
+  }
+  const resolvedRange = resolveEventDateRange(rawDates);
+  warnings2.push(...resolvedRange.warnings);
+  let startDateIso;
+  let endDateIso;
+  if (resolvedRange.valid) {
+    if (resolvedRange.allDay && resolvedRange.startDate) {
+      startDateIso = resolvedRange.startDate;
+      endDateIso = isNonEmptyString(rawDates?.end) ? rawDates.end.trim() : resolvedRange.startDate;
+    } else if (resolvedRange.start) {
+      startDateIso = formatIsoWithOffset(resolvedRange.start);
+      if (resolvedRange.end) {
+        endDateIso = formatIsoWithOffset(resolvedRange.end);
+      }
+    }
+  }
+  const validStatuses = /* @__PURE__ */ new Set(["EventScheduled", "EventRescheduled", "EventPostponed", "EventCancelled"]);
+  const statusName = typeof rawOptions?.eventStatus === "string" && validStatuses.has(rawOptions.eventStatus) ? rawOptions.eventStatus : "EventScheduled";
+  const validAttendance = /* @__PURE__ */ new Set([
+    "OfflineEventAttendanceMode",
+    "OnlineEventAttendanceMode",
+    "MixedEventAttendanceMode"
+  ]);
+  const attendanceName = typeof rawOptions?.eventAttendanceMode === "string" && validAttendance.has(rawOptions.eventAttendanceMode) ? rawOptions.eventAttendanceMode : venue ? "OfflineEventAttendanceMode" : void 0;
+  const organizerName = isNonEmptyString(rawOptions?.organizerName) ? rawOptions.organizerName.trim() : "";
+  const imageObj = photo && (safePhotoUrl || photo.alt || credit) ? {
+    "@type": "ImageObject",
+    ...safePhotoUrl ? { url: safePhotoUrl, contentUrl: safePhotoUrl } : {},
+    ...photo.alt?.trim() ? { caption: photo.alt.trim() } : {},
+    ...credit.trim() ? { creditText: credit.trim() } : {}
+  } : void 0;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    identifier: eventId,
+    name: title,
+    ...subtitle.trim() ? { alternateName: subtitle.trim() } : {},
+    ...caption.trim() ? { description: caption.trim() } : {},
+    inLanguage: lang,
+    ...startDateIso ? { startDate: startDateIso } : {},
+    ...endDateIso ? { endDate: endDateIso } : {},
+    eventStatus: `https://schema.org/${statusName}`,
+    ...attendanceName ? { eventAttendanceMode: `https://schema.org/${attendanceName}` } : {},
+    ...venue.trim() ? { location: { "@type": "Place", name: venue.trim() } } : {},
+    ...safeUrl2 ? { url: safeUrl2 } : {},
+    ...imageObj ? { image: imageObj } : {},
+    ...organizerName ? { organizer: { "@type": "Organization", name: organizerName } } : {},
+    ...credit.trim() ? { creditText: credit.trim() } : {}
+  };
+  const missingRequiredFields = [];
+  if (!title.trim()) missingRequiredFields.push("name");
+  if (!startDateIso) missingRequiredFields.push("startDate");
+  const missingRecommendedFields = [];
+  if (!venue.trim()) missingRecommendedFields.push("location");
+  if (!endDateIso) missingRecommendedFields.push("endDate");
+  if (!caption.trim()) missingRecommendedFields.push("description");
+  if (!safeUrl2) missingRecommendedFields.push("url");
+  if (!photo) {
+    missingRecommendedFields.push("image");
+  } else if (!photo.alt?.trim()) {
+    missingRecommendedFields.push("image.caption");
+  }
+  const missingPrompts = [];
+  if (!title.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "title",
+      sourceField: "title",
+      label: "Event name",
+      reason: "Schema.org Event requires a name.",
+      severity: "required",
+      inputKind: "text"
+    });
+  }
+  const isInferredAllDay = resolvedRange.allDay === true || rawDates?.allDay === true;
+  if (!rawDates || !isNonEmptyString(rawDates.start)) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "zonedDates.start",
+      sourceField: "zonedDates",
+      label: "ISO-8601 start date and time",
+      reason: "Schema.org Event requires a structured startDate.",
+      severity: "required",
+      inputKind: "datetime"
+    });
+  } else if (!resolvedRange.valid) {
+    if (!isInferredAllDay && (!isNonEmptyString(rawDates.timeZone) || !isValidIanaTimeZone(rawDates.timeZone))) {
+      missingPrompts.push({
+        destinationId: "",
+        field: "zonedDates.timeZone",
+        sourceField: "zonedDates",
+        label: isNonEmptyString(rawDates.timeZone) ? "Valid IANA timezone" : "IANA timezone",
+        reason: isNonEmptyString(rawDates.timeZone) ? `Timezone "${rawDates.timeZone}" is not a valid named IANA timezone identifier.` : "Structured data needs a named IANA timezone to emit unambiguous ISO-8601 offsets.",
+        severity: "required",
+        inputKind: "timezone"
+      });
+    } else {
+      missingPrompts.push({
+        destinationId: "",
+        field: "zonedDates.start",
+        sourceField: "zonedDates",
+        label: "Valid ISO-8601 start date and time",
+        reason: resolvedRange.warnings[0] ?? `Start date "${rawDates.start}" could not be resolved into a valid ISO-8601 date.`,
+        severity: "required",
+        inputKind: "datetime"
+      });
+    }
+  }
+  if (!venue.trim()) {
+    missingPrompts.push({
+      destinationId: "",
+      field: "venue",
+      sourceField: "venue",
+      label: "Event venue (location)",
+      reason: "Schema.org Event recommends a Place location.",
+      severity: "recommended",
+      inputKind: "text"
+    });
+  }
+  const sanitizedPhoto = photo ? {
+    ...photo.assetId ? { assetId: photo.assetId } : {},
+    ...safePhotoUrl ? { src: safePhotoUrl } : {},
+    ...photo.alt ? { alt: photo.alt } : {},
+    ...photo.focalPoint ? { focalPoint: photo.focalPoint } : {}
+  } : void 0;
+  const exportPhoto = sanitizedPhoto && (sanitizedPhoto.assetId || sanitizedPhoto.src || sanitizedPhoto.alt) ? sanitizedPhoto : void 0;
+  const jsonLdText = JSON.stringify(jsonLd, null, 2);
+  const jsonLdScript = `<script type="application/ld+json">
+${escapeJsonLdScript(jsonLdText)}
+</script>`;
+  const interchange = {
+    schema: EVENT_INTERCHANGE_FORMAT,
+    version: 1,
+    eventId,
+    sourceRevision: Math.max(1, Math.floor(revision)),
+    sourceRevisionTimestampIso: revisionTimestampIso,
+    language: lang,
+    direction: translationStatus.direction,
+    overrideFields: Object.keys(overrides).sort(),
+    resolvedRange,
+    fields: {
+      title,
+      subtitle,
+      caption,
+      venue,
+      url: safeUrl2,
+      credit,
+      ...exportPhoto ? { photo: exportPhoto } : {}
+    },
+    jsonLd
+  };
+  return {
+    output: {
+      kind: "data",
+      language: lang,
+      direction: translationStatus.direction,
+      resolvedRange,
+      readyForJsonLd: missingRequiredFields.length === 0,
+      missingRequiredFields,
+      missingRecommendedFields,
+      jsonLd,
+      jsonLdText,
+      jsonLdScript,
+      interchange,
+      interchangeText: JSON.stringify(interchange, null, 2),
+      warnings: warnings2
+    },
+    missingPrompts
+  };
+}
 function escapeXml3(text15) {
   return text15.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
@@ -176745,6 +177613,116 @@ function buildDesignDocumentForDestination(dest) {
       values: { boxes: boxes2, pages }
     };
   }
+  if (isSlidesAdaptation(dest.adaptation)) {
+    const out = dest.adaptation;
+    const boxes2 = [];
+    const pages = [];
+    for (const slide of out.slides) {
+      const pageId = `slide-${slide.index + 1}`;
+      const hasSidePanel = slide.role === "cover" && Boolean(out.fields.photo) || slide.role === "cta" && Boolean(out.fields.url);
+      const layout2 = computeSlideLayout(out.width, out.height, slide.role, hasSidePanel, out.direction);
+      pages.push({
+        id: pageId,
+        name: `Slide ${slide.index + 1}: ${slide.role}`,
+        order: slide.index,
+        ...slide.speakerNotes ? { notes: slide.speakerNotes } : {}
+      });
+      if (slide.role === "cover" && out.fields.photo) {
+        boxes2.push({
+          id: `${dest.id}-s${slide.index + 1}-photo`,
+          pageId,
+          kind: "image",
+          name: "Cover photo",
+          x: layout2.panelX,
+          y: layout2.marginY + Math.round(layout2.metaFont * 1.5),
+          w: layout2.panelW,
+          h: Math.max(80, layout2.contentH - Math.round(layout2.metaFont * 3.5)),
+          ...out.fields.photo.assetId ? { image: { id: out.fields.photo.assetId } } : {},
+          ...out.fields.photo.src ? { imageSrc: out.fields.photo.src } : {},
+          ...out.fields.photo.alt ? { alt: out.fields.photo.alt } : {}
+        });
+      }
+      const headH = Math.max(layout2.headLineStep, slide.headingLines.length * layout2.headLineStep + Math.round(layout2.headFont * 0.4));
+      boxes2.push({
+        id: `${dest.id}-s${slide.index + 1}-heading`,
+        pageId,
+        kind: "text",
+        role: "title",
+        name: `Slide ${slide.index + 1} heading`,
+        text: slide.headingLines.join("\n"),
+        x: layout2.textLeft,
+        y: layout2.headTopY - layout2.headFont,
+        w: layout2.textW,
+        h: headH,
+        fontSize: layout2.headFont,
+        align: out.textAlign,
+        dir: out.direction
+      });
+      if (slide.bodyLines.length > 0) {
+        const bodyY = layout2.headTopY + slide.headingLines.length * layout2.headLineStep + Math.round(layout2.bodyFont * 0.3);
+        boxes2.push({
+          id: `${dest.id}-s${slide.index + 1}-body`,
+          pageId,
+          kind: "text",
+          role: "body",
+          name: `Slide ${slide.index + 1} body`,
+          text: slide.bodyLines.join("\n"),
+          x: layout2.textLeft,
+          y: bodyY,
+          w: layout2.textW,
+          h: Math.max(layout2.bodyLineStep, slide.bodyLines.length * layout2.bodyLineStep + Math.round(layout2.bodyFont * 0.5)),
+          fontSize: layout2.bodyFont,
+          align: out.textAlign,
+          dir: out.direction
+        });
+      }
+      if (slide.role === "cta" && out.fields.url) {
+        boxes2.push({
+          id: `${dest.id}-s${slide.index + 1}-link`,
+          pageId,
+          kind: "text",
+          role: "caption",
+          name: "Registration link callout",
+          text: `Event link
+${out.fields.url}`,
+          x: layout2.panelX,
+          y: layout2.marginY + Math.round(layout2.contentH * 0.28),
+          w: layout2.panelW,
+          h: Math.round(layout2.contentH * 0.4),
+          fontSize: Math.max(12, Math.round(layout2.bodyFont * 0.85)),
+          align: out.textAlign,
+          dir: out.direction
+        });
+      }
+      if (slide.role === "cover" && out.fields.credit) {
+        boxes2.push({
+          id: `${dest.id}-s${slide.index + 1}-credit`,
+          pageId,
+          kind: "text",
+          role: "caption",
+          name: "Photo credit",
+          text: out.fields.credit,
+          x: layout2.textLeft,
+          y: layout2.footerY - layout2.creditFont,
+          w: layout2.textW,
+          h: Math.round(layout2.creditFont * 1.6),
+          fontSize: layout2.creditFont,
+          align: out.textAlign,
+          dir: out.direction
+        });
+      }
+    }
+    return {
+      toolId: "design",
+      templateVersion: dest.templateVersion,
+      format: "pdf",
+      width: out.width,
+      height: out.height,
+      unit: "px",
+      dpi: 96,
+      values: { boxes: boxes2, pages }
+    };
+  }
   return null;
 }
 function buildMediumReferenceSvg(dest, slideIndex = 0) {
@@ -176791,6 +177769,42 @@ function buildMediumReferenceSvg(dest, slideIndex = 0) {
     const footerY = out.contentBounds.y + out.contentBounds.height - 90;
     const photoBg = out.fields.photo ? `<rect width="${out.width}" height="${out.height}" fill="#e6eeeb"/><text x="${tx}" y="${out.safeAreas.topPx + 24}" text-anchor="${anchor}" font-family="sans-serif" font-size="24" fill="#465">Photo: ${escapeXml3(out.fields.photo.alt || out.fields.photo.assetId || out.fields.photo.src || "Background")}</text>` : `<rect width="${out.width}" height="${out.height}" fill="#f7f7f5"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${out.width} ${out.height}" width="${out.width}" height="${out.height}" role="img" aria-label="${escapeXml3(slide.heading || "Phone story frame")}">` + photoBg + `<rect x="0" y="0" width="${out.width}" height="${out.safeAreas.topPx}" fill="#000000" fill-opacity="0.08"/><rect x="0" y="${out.height - out.safeAreas.bottomPx}" width="${out.width}" height="${out.safeAreas.bottomPx}" fill="#000000" fill-opacity="0.08"/><rect x="${out.contentBounds.x}" y="${out.contentBounds.y}" width="${out.contentBounds.width}" height="${out.contentBounds.height}" fill="none" stroke="#6c757d" stroke-width="2" stroke-dasharray="12 12"/>` + headSvg + bodySvg + (out.fields.venue ? `<text x="${tx}" y="${footerY}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="32" font-weight="600" fill="#111">${escapeXml3(out.fields.venue)}</text>` : "") + (out.fields.dateSummary ? `<text x="${tx}" y="${footerY + 40}" text-anchor="${anchor}" direction="${out.direction}" font-family="sans-serif" font-size="28" fill="#333">${escapeXml3(out.fields.dateSummary)}</text>` : "") + (out.fields.url ? `<text x="${tx}" y="${footerY + 78}" text-anchor="${anchor}" font-family="monospace" font-size="26" fill="#1f4e5f">${escapeXml3(out.fields.url)}</text>` : "") + "</svg>";
+  }
+  if (isSlidesAdaptation(dest.adaptation)) {
+    const out = dest.adaptation;
+    const slide = out.slides[clamp11(slideIndex, 0, Math.max(0, out.slides.length - 1))] ?? out.slides[0];
+    if (!slide) return null;
+    const hasSidePanel = slide.role === "cover" && Boolean(out.fields.photo) || slide.role === "cta" && Boolean(out.fields.url);
+    const layout2 = computeSlideLayout(out.width, out.height, slide.role, hasSidePanel, out.direction);
+    const headSvg = slide.headingLines.map((line2, i) => `<text x="${layout2.svgTextX}" y="${layout2.headTopY + i * layout2.headLineStep}" text-anchor="${layout2.svgTextAnchor}" direction="${out.direction}" font-family="sans-serif" font-size="${layout2.headFont}" font-weight="700" fill="${SLIDE_PROOF_INK}">${escapeXml3(line2)}</text>`).join("");
+    const bodyStartY = layout2.headTopY + slide.headingLines.length * layout2.headLineStep + Math.round(layout2.bodyFont * 0.8);
+    const maxBodyBottomY = layout2.footerY - Math.round(layout2.creditFont * 1.4);
+    const maxFitLines = Math.max(1, Math.floor((maxBodyBottomY - bodyStartY) / layout2.bodyLineStep) + 1);
+    const bodySvg = slide.bodyLines.slice(0, maxFitLines).map((line2, i) => `<text x="${layout2.svgTextX}" y="${bodyStartY + i * layout2.bodyLineStep}" text-anchor="${layout2.svgTextAnchor}" direction="${out.direction}" font-family="sans-serif" font-size="${layout2.bodyFont}" fill="${SLIDE_PROOF_BODY}">${escapeXml3(line2)}</text>`).join("");
+    let sidePanelSvg = "";
+    if (slide.role === "cover" && out.fields.photo) {
+      const photoLabel = out.fields.photo.alt || out.fields.photo.assetId || out.fields.photo.src || "Cover photo";
+      const panelTop = layout2.marginY + Math.round(layout2.metaFont * 1.5);
+      const panelH = Math.max(80, layout2.contentH - Math.round(layout2.metaFont * 3.5));
+      const labelFont = Math.max(11, Math.round(22 * layout2.scale));
+      const maxLabelLines = Math.max(1, Math.min(4, Math.floor(panelH * 0.7 / (labelFont * 1.35))));
+      const labelLines = wrapTextLines(`Photo: ${photoLabel}`, Math.max(12, Math.floor(layout2.panelW / (labelFont * 0.6)))).slice(0, maxLabelLines);
+      const labelStartY = panelTop + Math.round(panelH / 2) - Math.round((labelLines.length - 1) * labelFont * 1.3 / 2);
+      const labelSvg = labelLines.map((ln, idx) => `<text x="${layout2.panelX + Math.round(layout2.panelW / 2)}" y="${labelStartY + idx * Math.round(labelFont * 1.35)}" text-anchor="middle" font-family="sans-serif" font-size="${labelFont}" fill="#334">${escapeXml3(ln)}</text>`).join("");
+      sidePanelSvg = `<rect x="${layout2.panelX}" y="${panelTop}" width="${layout2.panelW}" height="${panelH}" rx="${Math.max(4, Math.round(12 * layout2.scale))}" fill="#dfe7e4" stroke="#99aba4" stroke-width="${Math.max(1, Math.round(2 * layout2.scale))}"/>` + labelSvg;
+    } else if (slide.role === "cta" && out.fields.url) {
+      const boxTop = layout2.marginY + Math.round(layout2.contentH * 0.25);
+      const boxH = Math.round(layout2.contentH * 0.45);
+      const linkFont = Math.max(11, Math.round(22 * layout2.scale));
+      const lineStep = Math.round(linkFont * 1.4);
+      const urlStartY = boxTop + Math.round(boxH * 0.46);
+      const maxUrlLines = Math.max(1, Math.min(4, Math.floor((boxTop + boxH - urlStartY - 6) / lineStep) + 1));
+      const wrappedUrl = wrapTextLines(out.fields.url, Math.max(12, Math.floor((layout2.panelW - 24) / (linkFont * 0.62))));
+      const urlLines = wrappedUrl.length > maxUrlLines ? [...wrappedUrl.slice(0, maxUrlLines - 1), `${wrappedUrl[maxUrlLines - 1].slice(0, Math.max(4, wrappedUrl[maxUrlLines - 1].length - 3))}...`] : wrappedUrl;
+      const urlSvg = urlLines.map((ln, idx) => `<text x="${layout2.panelX + Math.round(layout2.panelW / 2)}" y="${urlStartY + idx * lineStep}" text-anchor="middle" font-family="monospace" font-size="${linkFont}" fill="#1f4e5f">${escapeXml3(ln)}</text>`).join("");
+      sidePanelSvg = `<rect x="${layout2.panelX}" y="${boxTop}" width="${layout2.panelW}" height="${boxH}" rx="${Math.max(4, Math.round(10 * layout2.scale))}" fill="#ffffff" stroke="${SLIDE_PROOF_INK}" stroke-width="${Math.max(1, Math.round(2 * layout2.scale))}"/><text x="${layout2.panelX + Math.round(layout2.panelW / 2)}" y="${boxTop + Math.round(boxH * 0.26)}" text-anchor="middle" font-family="sans-serif" font-size="${Math.max(11, Math.round(20 * layout2.scale))}" font-weight="700" fill="${SLIDE_PROOF_INK}">EVENT LINK</text>` + urlSvg;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${out.width} ${out.height}" width="${out.width}" height="${out.height}" role="img" aria-label="${escapeXml3(slide.heading)}"><rect width="${out.width}" height="${out.height}" fill="${SLIDE_PROOF_BG}"/><rect x="${layout2.marginX}" y="${layout2.marginY}" width="${layout2.contentW}" height="${layout2.contentH}" fill="none" stroke="#c8c5bc" stroke-width="${Math.max(1, Math.round(2 * layout2.scale))}" stroke-dasharray="${Math.max(4, Math.round(10 * layout2.scale))} ${Math.max(4, Math.round(10 * layout2.scale))}"/><text x="${layout2.svgTextX}" y="${layout2.marginY + Math.round(layout2.metaFont * 1.4)}" text-anchor="${layout2.svgTextAnchor}" direction="${out.direction}" font-family="monospace" font-size="${layout2.metaFont}" fill="${SLIDE_PROOF_MUTED}">SLIDE ${slide.index + 1}/${out.slides.length} \xB7 ${escapeXml3(slide.role.toUpperCase())} \xB7 ${out.aspectRatio}</text>` + headSvg + bodySvg + sidePanelSvg + (out.fields.credit && slide.role === "cover" ? `<text x="${layout2.svgTextX}" y="${layout2.footerY}" text-anchor="${layout2.svgTextAnchor}" direction="${out.direction}" font-family="sans-serif" font-size="${layout2.creditFont}" fill="${SLIDE_PROOF_MUTED}">${escapeXml3(out.fields.credit)}</text>` : "") + "</svg>";
   }
   return null;
 }
@@ -176893,17 +177907,29 @@ function buildLineageForDestination(source, dest, semanticDigest) {
 }
 function evaluateDestination(source, dest, opts) {
   const kindSupport = KNOWN_MEDIUM_SET.has(dest.medium) ? "known" : "unknown";
-  const localized = resolveLocalizedStory(source, dest.targetLanguage ?? source.language);
-  const effectiveTranslation = opts?.preserveTranslationStatus ? deepClone(dest.translationStatus) : localized.translationStatus;
+  const langOverrideVal = isNonEmptyString(dest.overrides.language?.value) ? dest.overrides.language.value.trim() : void 0;
+  const effectiveRequestedLang = langOverrideVal ?? dest.targetLanguage ?? source.language;
+  const localized = resolveLocalizedStory(source, effectiveRequestedLang);
+  let effectiveTranslation = opts?.preserveTranslationStatus ? deepClone(dest.translationStatus) : localized.translationStatus;
   const allPolicies = collectAllEffectivePolicies(source, dest);
   const protectedFields = summarizeProtectedFieldsMap(allPolicies);
+  let effectiveZonedDatesSnapshot = readZonedDates(dest.extra?.__effectiveZonedDates);
   let resolvedValues;
   if (opts?.overrideValues) {
     resolvedValues = deepClone(opts.overrideValues);
+    const fromOverride = readZonedDates(resolvedValues.zonedDates);
+    if (fromOverride) effectiveZonedDatesSnapshot = fromOverride;
   } else if (opts?.preserveValues || dest.mode === "copy") {
     resolvedValues = deepClone(dest.resolvedValues);
     if (Object.keys(dest.overrides).some((k) => k.startsWith("zonedDates."))) {
-      resolvedValues.zonedDates = applyNestedOverrides(resolvedValues.zonedDates, dest.overrides, "zonedDates");
+      const baseDates = dest.mode === "copy" ? resolvedValues.zonedDates ?? dest.detachedSnapshot?.zonedDates ?? dest.detachedSnapshot?.__detachedZonedDates ?? dest.extra?.__effectiveZonedDates : resolvedValues.zonedDates ?? dest.extra?.__effectiveZonedDates ?? (dest.sourceRevision === source.revision ? source.zonedDates : void 0);
+      const mergedDates = applyNestedOverrides(baseDates, dest.overrides, "zonedDates");
+      resolvedValues.zonedDates = mergedDates;
+      const parsedMerged = readZonedDates(mergedDates);
+      if (parsedMerged) effectiveZonedDatesSnapshot = parsedMerged;
+      if (dest.fieldMappings.some((m2) => m2.targetInput === "dateSummary")) {
+        resolvedValues.dateSummary = formatHumanDateSummary(parsedMerged);
+      }
     }
     if (Object.keys(dest.overrides).some((k) => k.startsWith("photo."))) {
       resolvedValues.photo = applyNestedOverrides(resolvedValues.photo, dest.overrides, "photo");
@@ -176920,8 +177946,16 @@ function evaluateDestination(source, dest, opts) {
         resolvedValues[m2.targetInput] = deepClone(ov.value);
       } else {
         let baseVal = sourceValueForField(source, localized, m2.sourceField, m2.targetInput);
-        if (m2.sourceField === "zonedDates" && m2.targetInput === "zonedDates") {
-          baseVal = applyNestedOverrides(baseVal, dest.overrides, "zonedDates");
+        if (m2.sourceField === "zonedDates") {
+          const hasNestedDates = Object.keys(dest.overrides).some((k) => k.startsWith("zonedDates."));
+          const mergedDates = hasNestedDates ? applyNestedOverrides(source.zonedDates, dest.overrides, "zonedDates") : source.zonedDates ? deepClone(source.zonedDates) : void 0;
+          const parsedMerged = readZonedDates(mergedDates);
+          if (parsedMerged) effectiveZonedDatesSnapshot = parsedMerged;
+          if (m2.targetInput === "zonedDates") {
+            baseVal = mergedDates;
+          } else if (m2.targetInput === "dateSummary" && hasNestedDates) {
+            baseVal = formatHumanDateSummary(parsedMerged);
+          }
         } else if (m2.sourceField === "photo") {
           baseVal = applyNestedOverrides(baseVal, dest.overrides, "photo");
         }
@@ -176929,15 +177963,28 @@ function evaluateDestination(source, dest, opts) {
       }
     }
   }
+  if (opts?.preserveTranslationStatus && isNonEmptyString(resolvedValues.language)) {
+    const resolvedLangStr = resolvedValues.language.trim();
+    if (languageMatchKey(resolvedLangStr) !== languageMatchKey(effectiveTranslation.requestedLanguage)) {
+      const sampleText = `${cleanString(resolvedValues.title ?? resolvedValues.summary)} ${cleanString(resolvedValues.caption ?? resolvedValues.description)}`;
+      effectiveTranslation = {
+        ...effectiveTranslation,
+        requestedLanguage: resolvedLangStr,
+        resolvedLanguage: resolvedLangStr,
+        direction: detectTextDirection(resolvedLangStr, sampleText)
+      };
+    }
+  }
   let adaptation;
   let missingPrompts = [];
   if (kindSupport === "unknown") {
-    const rawPayload = isRecord10(dest.extra?.__rawAdaptation) ? deepClone(dest.extra.__rawAdaptation) : isUnknownAdaptation(dest.adaptation) && dest.adaptation.rawPayload ? deepClone(dest.adaptation.rawPayload) : void 0;
+    const hasExtraRaw = Boolean(dest.extra && "__rawAdaptation" in dest.extra && dest.extra.__rawAdaptation !== void 0);
+    const rawPayload = hasExtraRaw ? deepClone(dest.extra.__rawAdaptation) : isUnknownAdaptation(dest.adaptation) && dest.adaptation.rawPayload !== void 0 ? deepClone(dest.adaptation.rawPayload) : void 0;
     adaptation = {
       kind: dest.medium,
       preserved: true,
       note: `Medium "${dest.medium}" is not built into this version; its data is preserved untouched.`,
-      ...rawPayload ? { rawPayload } : {}
+      ...rawPayload !== void 0 ? { rawPayload } : {}
     };
   } else if (dest.medium === "print") {
     const res = adaptPrintMedium(resolvedValues, effectiveTranslation, dest.options);
@@ -176958,12 +178005,33 @@ function evaluateDestination(source, dest, opts) {
     );
     adaptation = res.output;
     missingPrompts = res.missingPrompts;
-  } else {
+  } else if (dest.medium === "spoken-summary") {
     const res = adaptSpokenSummaryMedium(resolvedValues, effectiveTranslation, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else if (dest.medium === "slides") {
+    const res = adaptSlidesMedium(dest.sourceRevision, resolvedValues, effectiveTranslation, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else if (dest.medium === "web") {
+    const res = adaptWebMedium(resolvedValues, effectiveTranslation, dest.options);
+    adaptation = res.output;
+    missingPrompts = res.missingPrompts;
+  } else {
+    const res = adaptStructuredDataMedium(
+      source.eventId,
+      dest.sourceRevision,
+      dest.sourceRevisionTimestampIso || source.revisionTimestampIso,
+      resolvedValues,
+      dest.overrides,
+      effectiveTranslation,
+      dest.options
+    );
     adaptation = res.output;
     missingPrompts = res.missingPrompts;
   }
   const scopedPrompts = missingPrompts.map((p) => ({ ...p, destinationId: dest.id }));
+  const nextExtra = effectiveZonedDatesSnapshot ? { ...dest.extra ? deepClone(dest.extra) : {}, __effectiveZonedDates: deepClone(effectiveZonedDatesSnapshot) } : dest.extra;
   const nextBase = {
     ...dest,
     kindSupport,
@@ -176972,7 +178040,8 @@ function evaluateDestination(source, dest, opts) {
     resolvedValues,
     adaptation,
     missingPrompts: scopedPrompts,
-    translationStatus: effectiveTranslation
+    translationStatus: effectiveTranslation,
+    ...nextExtra ? { extra: nextExtra } : {}
   };
   const semanticDigest = computeSemanticDigest(nextBase);
   const lineage = buildLineageForDestination(source, nextBase, semanticDigest);
@@ -176991,11 +178060,16 @@ function applyMutationWithDeliveryPolicy(source, dest, reason2, buildCandidate, 
   }
   const decision2 = opts.deliveryDecision ?? "keep-delivered-as-is";
   if (decision2 === "detach-copy") {
+    const snap = deepClone(dest.resolvedValues);
+    const heldDates = dest.resolvedValues.zonedDates ?? dest.detachedSnapshot?.zonedDates ?? dest.detachedSnapshot?.__detachedZonedDates ?? dest.extra?.__effectiveZonedDates ?? (dest.sourceRevision === source.revision && !isHeldDestination(dest) ? source.zonedDates : void 0);
+    if (!("zonedDates" in snap) && heldDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(heldDates, dest.overrides, "zonedDates"));
+    }
     const detached = {
       ...deepClone(dest),
       mode: "copy",
       detachedAtRevision: dest.sourceRevision,
-      detachedSnapshot: deepClone(dest.resolvedValues),
+      detachedSnapshot: snap,
       detachedOverrideKeys: Object.keys(dest.overrides),
       delivery: {
         ...deepClone(dest.delivery),
@@ -177066,6 +178140,11 @@ function commitCandidateRevision(story, destinationId, candidateId, opts = {}) {
     if (!candidate) {
       throw new Error(`Candidate revision "${candidateId}" not found on destination "${destinationId}".`);
     }
+    if (dest.kindSupport === "known" && isRecord10(candidate.adaptation) && candidate.adaptation.kind !== dest.medium) {
+      throw new Error(
+        `Candidate revision "${candidateId}" medium "${String(candidate.adaptation.kind)}" does not match destination medium "${dest.medium}".`
+      );
+    }
     const basePromoted = {
       ...deepClone(dest),
       mode: candidate.mode ?? dest.mode,
@@ -177087,7 +178166,8 @@ function commitCandidateRevision(story, destinationId, candidateId, opts = {}) {
         candidateRevisions: (dest.delivery.candidateRevisions ?? []).filter((c) => c.candidateId !== candidateId)
       }
     };
-    if (candidate.snapshotPinned) {
+    const shouldPin = candidate.snapshotPinned === true || candidate.sourceRevision < story.source.revision;
+    if (shouldPin) {
       basePromoted.snapshotPinned = true;
     } else {
       delete basePromoted.snapshotPinned;
@@ -177108,15 +178188,10 @@ function commitCandidateRevision(story, destinationId, candidateId, opts = {}) {
       delete basePromoted.detachedSnapshot;
       delete basePromoted.detachedOverrideKeys;
     }
-    const effectivePolicies = collectAllEffectivePolicies(story.source, basePromoted);
-    basePromoted.protectedPolicies = effectivePolicies;
-    basePromoted.protectedFields = summarizeProtectedFieldsMap(effectivePolicies);
-    const digest2 = computeSemanticDigest(basePromoted);
-    return {
-      ...basePromoted,
-      semanticDigest: digest2,
-      lineage: buildLineageForDestination(story.source, basePromoted, digest2)
-    };
+    return evaluateDestination(story.source, basePromoted, {
+      overrideValues: basePromoted.resolvedValues,
+      preserveTranslationStatus: true
+    });
   });
   return { ...deepClone(story), destinations: nextDestinations };
 }
@@ -177189,11 +178264,15 @@ function createDestinationPreset(source, input) {
   };
   const evaluated = evaluateDestination(source, { ...skeleton, mode: "linked" });
   if (mode3 === "copy") {
+    const snap = deepClone(evaluated.resolvedValues);
+    if (!("zonedDates" in snap) && source.zonedDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(source.zonedDates, evaluated.overrides, "zonedDates"));
+    }
     const copied = {
       ...evaluated,
       mode: "copy",
       detachedAtRevision: source.revision,
-      detachedSnapshot: deepClone(evaluated.resolvedValues),
+      detachedSnapshot: snap,
       detachedOverrideKeys: Object.keys(evaluated.overrides)
     };
     const digest2 = computeSemanticDigest(copied);
@@ -177278,6 +178357,15 @@ function validateLinkedStory(story, opts = {}) {
   }
   for (const dest of story.destinations) {
     if (dest.kindSupport === "unknown") {
+      const refSpec = getMediumReferenceSpec(dest.medium);
+      if (refSpec && refSpec.supportStatus === "spec-required") {
+        findings.push({
+          code: "reference-proof-required",
+          severity: "warning",
+          destinationId: dest.id,
+          message: `Destination "${dest.label}" targets ${refSpec.category} medium "${dest.medium}" which requires units, semantics, device constraints, and a verified reference proof before claiming support.`
+        });
+      }
       findings.push({
         code: "unknown-medium-preserved",
         severity: "info",
@@ -177310,6 +178398,20 @@ function validateLinkedStory(story, opts = {}) {
         if (!check2.valid && check2.warning) {
           findings.push({
             code: "invalid-calendar-url",
+            severity: "error",
+            destinationId: dest.id,
+            message: `${dest.label}: ${check2.warning}`
+          });
+        }
+      }
+    }
+    if (isWebAdaptation(dest.adaptation) || isStructuredDataAdaptation(dest.adaptation)) {
+      const urlVal = dest.resolvedValues.url;
+      if (typeof urlVal === "string" && urlVal.length > 0) {
+        const check2 = sanitizeWebUrl(urlVal);
+        if (!check2.valid && check2.warning) {
+          findings.push({
+            code: "invalid-web-url",
             severity: "error",
             destinationId: dest.id,
             message: `${dest.label}: ${check2.warning}`
@@ -177744,10 +178846,28 @@ function applySourceChange(story, patch, opts = {}) {
     impact
   };
 }
+function isSupportedOverrideField(dest, field3) {
+  if (dest.kindSupport === "unknown") return isNonEmptyString(field3);
+  if (dest.fieldMappings.some((m2) => m2.targetInput === field3 || m2.sourceField === field3)) {
+    return true;
+  }
+  if (field3.startsWith("zonedDates.")) {
+    const sub = field3.slice("zonedDates.".length);
+    return SUPPORTED_ZONED_DATE_SUBKEYS.has(sub) && dest.fieldMappings.some((m2) => m2.sourceField === "zonedDates");
+  }
+  if (field3.startsWith("photo.")) {
+    const sub = field3.slice("photo.".length);
+    return SUPPORTED_PHOTO_SUBKEYS.has(sub) && dest.fieldMappings.some((m2) => m2.sourceField === "photo");
+  }
+  return false;
+}
 function setDestinationOverride(story, destinationId, field3, value2, opts = {}) {
   assertNoDuplicateDestinationIds(story);
   const nextDestinations = story.destinations.map((dest) => {
     if (dest.id !== destinationId) return deepClone(dest);
+    if (!isSupportedOverrideField(dest, field3)) {
+      return deepClone(dest);
+    }
     const mapping = dest.fieldMappings.find((m2) => m2.targetInput === field3 || m2.sourceField === field3);
     const key2 = field3.includes(".") ? field3 : mapping?.targetInput ?? field3;
     const allPolicies = collectAllEffectivePolicies(story.source, dest);
@@ -177800,10 +178920,19 @@ function setDestinationOverride(story, destinationId, field3, value2, opts = {})
           ...opts.updatedAt ? { updatedAt: opts.updatedAt } : {},
           ...opts.note ? { note: opts.note } : {}
         };
+        const isSameRevisionUnpinnedHeld = isHeldDestination(dest) && base.mode === "linked" && base.snapshotPinned !== true && base.sourceRevision === story.source.revision && dest.delivery.pendingSourceRevision === void 0;
+        if (key2 === "language" && isSameRevisionUnpinnedHeld) {
+          return evaluateDestination(story.source, base);
+        }
         if (base.mode === "copy" || isHeldDestination(dest) || base.snapshotPinned === true) {
           const nextValues = deepClone(base.resolvedValues);
           if (key2.startsWith("zonedDates.")) {
-            nextValues.zonedDates = applyNestedOverrides(nextValues.zonedDates, base.overrides, "zonedDates");
+            const baseDates = base.mode === "copy" ? base.detachedSnapshot?.zonedDates ?? base.detachedSnapshot?.__detachedZonedDates ?? base.extra?.__effectiveZonedDates ?? nextValues.zonedDates : nextValues.zonedDates ?? base.extra?.__effectiveZonedDates ?? (base.sourceRevision === story.source.revision ? story.source.zonedDates : void 0);
+            const mergedDates = applyNestedOverrides(baseDates, base.overrides, "zonedDates");
+            nextValues.zonedDates = mergedDates;
+            if (base.fieldMappings.some((m2) => m2.targetInput === "dateSummary")) {
+              nextValues.dateSummary = formatHumanDateSummary(readZonedDates(mergedDates));
+            }
           } else if (key2.startsWith("photo.")) {
             nextValues.photo = applyNestedOverrides(nextValues.photo, base.overrides, "photo");
           } else {
@@ -177915,7 +179044,34 @@ function clearDestinationOverride(story, destinationId, field3, opts = {}) {
         if (mapping) delete base.overrides[mapping.sourceField];
         if (base.mode === "copy") {
           const nextValues = deepClone(base.resolvedValues);
-          if (base.detachedSnapshot && key2 in base.detachedSnapshot) {
+          if (key2.startsWith("zonedDates.")) {
+            const hasRemainingDateOverrides = Object.keys(base.overrides).some((k) => k.startsWith("zonedDates."));
+            const snapDates = base.detachedSnapshot?.zonedDates ?? base.detachedSnapshot?.__detachedZonedDates;
+            if (hasRemainingDateOverrides) {
+              const mergedDates = applyNestedOverrides(snapDates, base.overrides, "zonedDates");
+              if (base.fieldMappings.some((m2) => m2.targetInput === "zonedDates")) {
+                nextValues.zonedDates = mergedDates;
+              } else {
+                delete nextValues.zonedDates;
+              }
+              if (base.fieldMappings.some((m2) => m2.targetInput === "dateSummary")) {
+                nextValues.dateSummary = formatHumanDateSummary(readZonedDates(mergedDates));
+              }
+            } else {
+              if (base.detachedSnapshot && "zonedDates" in base.detachedSnapshot) {
+                nextValues.zonedDates = deepClone(base.detachedSnapshot.zonedDates);
+              } else {
+                delete nextValues.zonedDates;
+              }
+              if (base.detachedSnapshot && "dateSummary" in base.detachedSnapshot) {
+                nextValues.dateSummary = deepClone(base.detachedSnapshot.dateSummary);
+              }
+            }
+          } else if (key2.startsWith("photo.")) {
+            const hasRemainingPhotoOverrides = Object.keys(base.overrides).some((k) => k.startsWith("photo."));
+            const snapPhoto = base.detachedSnapshot?.photo;
+            nextValues.photo = hasRemainingPhotoOverrides ? applyNestedOverrides(snapPhoto, base.overrides, "photo") : deepClone(snapPhoto);
+          } else if (base.detachedSnapshot && key2 in base.detachedSnapshot) {
             nextValues[key2] = deepClone(base.detachedSnapshot[key2]);
           }
           return evaluateDestination(story.source, base, {
@@ -177949,11 +179105,16 @@ function detachDestination(story, destinationId) {
   const nextDestinations = story.destinations.map((dest) => {
     if (dest.id !== destinationId) return deepClone(dest);
     if (dest.mode === "copy") return deepClone(dest);
+    const snap = deepClone(dest.resolvedValues);
+    const heldDates = dest.resolvedValues.zonedDates ?? dest.detachedSnapshot?.zonedDates ?? dest.detachedSnapshot?.__detachedZonedDates ?? dest.extra?.__effectiveZonedDates ?? (dest.sourceRevision === story.source.revision && !isHeldDestination(dest) ? story.source.zonedDates : void 0);
+    if (!("zonedDates" in snap) && heldDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(heldDates, dest.overrides, "zonedDates"));
+    }
     const copied = {
       ...deepClone(dest),
       mode: "copy",
       detachedAtRevision: story.source.revision,
-      detachedSnapshot: deepClone(dest.resolvedValues),
+      detachedSnapshot: snap,
       detachedOverrideKeys: Object.keys(dest.overrides)
     };
     const digest2 = computeSemanticDigest(copied);
@@ -178116,7 +179277,10 @@ function exportCampaignBomFromStory(story) {
     if (dest.kindSupport === "unknown") continue;
     const printOut = isPrintAdaptation(dest.adaptation) ? dest.adaptation : null;
     const storyOut = isPhoneStoryAdaptation(dest.adaptation) ? dest.adaptation : null;
-    const format = printOut ? printOut.format : dest.medium === "calendar" ? "ics" : "png";
+    const slidesOut = isSlidesAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const webOut = isWebAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const dataOut = isStructuredDataAdaptation(dest.adaptation) ? dest.adaptation : null;
+    const format = printOut ? printOut.format : slidesOut ? "pdf" : webOut ? "html" : dataOut ? "zip" : dest.medium === "calendar" ? "ics" : "png";
     const frozen = dest.mode === "copy" || isHeldDestination(dest) || dest.snapshotPinned === true || Boolean(dest.targetLanguage && languageMatchKey(dest.targetLanguage) !== languageMatchKey(story.source.language));
     const allPolicies = collectAllEffectivePolicies(story.source, dest);
     const bindings = frozen ? [] : dest.fieldMappings.filter((m2) => {
@@ -178144,6 +179308,23 @@ function exportCampaignBomFromStory(story) {
         pacing: storyOut.pacing,
         slides: storyOut.reflow.slides
       };
+    } else if (slidesOut) {
+      stepValues.__slidesSpec = {
+        aspectRatio: slidesOut.aspectRatio,
+        slides: slidesOut.slides,
+        readiness: slidesOut.readiness
+      };
+    } else if (webOut) {
+      stepValues.__webSpec = {
+        canonicalUrl: webOut.canonicalUrl,
+        cardHtml: webOut.cardHtml,
+        metaHtml: webOut.metaHtml
+      };
+    } else if (dataOut) {
+      stepValues.__dataSpec = {
+        readyForJsonLd: dataOut.readyForJsonLd,
+        jsonLd: dataOut.jsonLd
+      };
     }
     if (dest.dependsOn?.length) {
       stepValues.__dependsOn = [...dest.dependsOn];
@@ -178162,6 +179343,10 @@ function exportCampaignBomFromStory(story) {
       } : storyOut ? {
         width: storyOut.width,
         height: storyOut.height,
+        unit: "px"
+      } : slidesOut ? {
+        width: slidesOut.width,
+        height: slidesOut.height,
         unit: "px"
       } : {},
       values: stepValues,
@@ -178213,7 +179398,8 @@ function serializeLinkedStory(story) {
         if (k !== "__rawAdaptation") cleanExtra[k] = deepClone(v);
       }
     }
-    const wireAdaptation = d.kindSupport === "unknown" ? isUnknownAdaptation(d.adaptation) && d.adaptation.rawPayload ? deepClone(d.adaptation.rawPayload) : isRecord10(d.extra?.__rawAdaptation) ? deepClone(d.extra.__rawAdaptation) : deepClone(d.adaptation) : deepClone(d.adaptation);
+    const hasExtraRaw = Boolean(d.extra && "__rawAdaptation" in d.extra && d.extra.__rawAdaptation !== void 0);
+    const wireAdaptation = d.kindSupport === "unknown" ? isUnknownAdaptation(d.adaptation) && d.adaptation.rawPayload !== void 0 ? deepClone(d.adaptation.rawPayload) : hasExtraRaw ? deepClone(d.extra.__rawAdaptation) : deepClone(d.adaptation) : deepClone(d.adaptation);
     return {
       ...cleanExtra,
       id: d.id,
@@ -178284,13 +179470,83 @@ function parseTranslationStatus(raw, fallback) {
   const notices = Array.isArray(raw.notices) ? raw.notices.filter((n7) => typeof n7 === "string") : fallback.notices;
   return { requestedLanguage, resolvedLanguage, direction: direction2, complete, missingFields, notices };
 }
-function parseDeliveryState(raw) {
+function parseDeliveryState(raw, ctx) {
   if (!isRecord10(raw)) return { status: "draft" };
   const status = typeof raw.status === "string" && VALID_DELIVERY_STATUSES.has(raw.status) ? raw.status : "draft";
-  return {
+  const base = {
     ...deepClone(raw),
     status
   };
+  if (Array.isArray(raw.candidateRevisions) && ctx) {
+    const validatedCandidates = [];
+    for (let i = 0; i < raw.candidateRevisions.length; i++) {
+      const item2 = raw.candidateRevisions[i];
+      if (!isRecord10(item2) || !isNonEmptyString(item2.candidateId)) continue;
+      if (ctx.destSkeleton.kindSupport === "known" && isRecord10(item2.adaptation) && typeof item2.adaptation.kind === "string" && item2.adaptation.kind !== ctx.destSkeleton.medium) {
+        continue;
+      }
+      const candRev = typeof item2.sourceRevision === "number" && Number.isFinite(item2.sourceRevision) && item2.sourceRevision >= 1 ? Math.floor(item2.sourceRevision) : ctx.destSkeleton.sourceRevision;
+      const candTs = isNonEmptyString(item2.sourceRevisionTimestampIso) ? sanitizeRevisionIso(item2.sourceRevisionTimestampIso) : ctx.destSkeleton.sourceRevisionTimestampIso;
+      const candMode = item2.mode === "copy" ? "copy" : "linked";
+      const candReason = typeof item2.reason === "string" && VALID_CANDIDATE_REASONS.has(item2.reason) ? item2.reason : "source-change";
+      const candSync = typeof item2.decisionSyncState === "string" && VALID_DECISION_SYNC_STATES.has(item2.decisionSyncState) ? item2.decisionSyncState : "local-proposal";
+      const candOverrides = parseOverrides(item2.overrides, candRev);
+      const candConflicts = parseOverrideConflicts(item2.overrideConflicts, ctx.destSkeleton.id);
+      const candTranslation = parseTranslationStatus(item2.translationStatus, ctx.fallbackTranslation);
+      const candResolved = isRecord10(item2.resolvedValues) ? deepClone(item2.resolvedValues) : {};
+      const candReleased = Array.isArray(item2.releasedPersonalProtections) ? item2.releasedPersonalProtections.filter((x) => isNonEmptyString(x)) : void 0;
+      const rebuilt = ctx.destSkeleton.kindSupport === "known" ? evaluateDestination(
+        ctx.source,
+        {
+          ...deepClone(ctx.destSkeleton),
+          mode: candMode,
+          sourceRevision: candRev,
+          sourceRevisionTimestampIso: candTs,
+          overrides: candOverrides,
+          overrideConflicts: candConflicts,
+          ...candReleased?.length ? { releasedPersonalProtections: candReleased } : {},
+          translationStatus: candTranslation
+        },
+        {
+          overrideValues: candResolved,
+          preserveTranslationStatus: true
+        }
+      ) : null;
+      const candAdaptation = rebuilt ? rebuilt.adaptation : {
+        kind: ctx.destSkeleton.medium,
+        preserved: true,
+        note: `Medium "${ctx.destSkeleton.medium}" is not built into this version; its data is preserved untouched.`,
+        ...item2.adaptation !== void 0 ? { rawPayload: deepClone(item2.adaptation) } : {}
+      };
+      validatedCandidates.push({
+        candidateId: item2.candidateId.trim(),
+        sourceRevision: candRev,
+        sourceRevisionTimestampIso: candTs,
+        createdAt: isNonEmptyString(item2.createdAt) ? sanitizeRevisionIso(item2.createdAt) : candTs,
+        reason: candReason,
+        mode: candMode,
+        ...item2.snapshotPinned === true ? { snapshotPinned: true } : {},
+        ...typeof item2.detachedAtRevision === "number" ? { detachedAtRevision: Math.floor(item2.detachedAtRevision) } : {},
+        ...isRecord10(item2.detachedSnapshot) ? { detachedSnapshot: deepClone(item2.detachedSnapshot) } : {},
+        ...Array.isArray(item2.detachedOverrideKeys) ? { detachedOverrideKeys: item2.detachedOverrideKeys.filter((x) => isNonEmptyString(x)) } : {},
+        resolvedValues: candResolved,
+        adaptation: candAdaptation,
+        overrides: candOverrides,
+        overrideConflicts: candConflicts,
+        ...candReleased?.length ? { releasedPersonalProtections: candReleased } : {},
+        translationStatus: rebuilt ? rebuilt.translationStatus : candTranslation,
+        semanticDigest: rebuilt ? rebuilt.semanticDigest : typeof item2.semanticDigest === "string" ? item2.semanticDigest : "",
+        ...typeof item2.decision === "string" && VALID_DECISION_KINDS.has(item2.decision) ? { decision: item2.decision } : {},
+        decisionSyncState: candSync,
+        ...isNonEmptyString(item2.workReferenceId) ? { workReferenceId: item2.workReferenceId.trim() } : {},
+        ...typeof item2.note === "string" ? { note: item2.note } : {}
+      });
+    }
+    base.candidateRevisions = validatedCandidates;
+  } else if (raw.candidateRevisions !== void 0 && !Array.isArray(raw.candidateRevisions)) {
+    delete base.candidateRevisions;
+  }
+  return base;
 }
 function parseOverrides(raw, fallbackRevision) {
   if (!isRecord10(raw)) return {};
@@ -178411,7 +179667,7 @@ function parseLinkedStory(raw) {
     for (const [k, v] of Object.entries(rawDest)) {
       if (!KNOWN_DEST_KEYS.has(k)) destExtra[k] = deepClone(v);
     }
-    if (kindSupport === "unknown" && isRecord10(rawDest.adaptation)) {
+    if (kindSupport === "unknown" && rawDest.adaptation !== void 0) {
       destExtra.__rawAdaptation = deepClone(rawDest.adaptation);
     }
     const id5 = isNonEmptyString(rawDest.id) ? rawDest.id.trim() : `${medium}-${i + 1}`;
@@ -178420,7 +179676,6 @@ function parseLinkedStory(raw) {
     const templateVersion = isNonEmptyString(rawDest.templateVersion) ? rawDest.templateVersion.trim() : defaultTemplateVersionForMedium(medium, toolId);
     const options2 = isRecord10(rawDest.options) ? deepClone(rawDest.options) : void 0;
     const fieldMappings = parseFieldMappings(rawDest.fieldMappings, defaultFieldMappingsForMedium(medium, options2));
-    const delivery = parseDeliveryState(rawDest.delivery);
     const policies = parseProtectedPolicies(rawDest.protectedPolicies, rawDest.protectedFields);
     const fallbackTranslation = {
       requestedLanguage: normalizeLanguageTag(typeof rawDest.targetLanguage === "string" ? rawDest.targetLanguage : source.language),
@@ -178455,7 +179710,7 @@ function parseLinkedStory(raw) {
       protectedFields: summarizeProtectedFieldsMap(policies),
       protectedPolicies: policies,
       ...Array.isArray(rawDest.releasedPersonalProtections) ? { releasedPersonalProtections: rawDest.releasedPersonalProtections.filter((x) => isNonEmptyString(x)) } : {},
-      delivery,
+      delivery: { status: "draft" },
       ...typeof rawDest.detachedAtRevision === "number" ? { detachedAtRevision: rawDest.detachedAtRevision } : {},
       ...isRecord10(rawDest.detachedSnapshot) ? { detachedSnapshot: deepClone(rawDest.detachedSnapshot) } : {},
       ...Array.isArray(rawDest.detachedOverrideKeys) ? { detachedOverrideKeys: rawDest.detachedOverrideKeys.filter((x) => isNonEmptyString(x)) } : {},
@@ -178464,7 +179719,7 @@ function parseLinkedStory(raw) {
         kind: medium,
         preserved: true,
         note: "",
-        ...isRecord10(destExtra.__rawAdaptation) ? { rawPayload: deepClone(destExtra.__rawAdaptation) } : {}
+        ..."__rawAdaptation" in destExtra ? { rawPayload: deepClone(destExtra.__rawAdaptation) } : {}
       },
       missingPrompts: [],
       translationStatus: storedTranslation,
@@ -178483,6 +179738,12 @@ function parseLinkedStory(raw) {
       semanticDigest: typeof rawDest.semanticDigest === "string" ? rawDest.semanticDigest : "",
       ...Object.keys(destExtra).length > 0 ? { extra: destExtra } : {}
     };
+    const delivery = parseDeliveryState(rawDest.delivery, {
+      source,
+      destSkeleton: baseDest,
+      fallbackTranslation
+    });
+    baseDest.delivery = delivery;
     const isFrozen = mode3 === "copy" || Object.keys(baseDest.resolvedValues).length > 0 && (DELIVERY_HOLD_STATUSES.has(delivery.status) || baseDest.snapshotPinned === true);
     const hasStoredTranslation = isRecord10(rawDest.translationStatus);
     destinations.push(
@@ -178581,14 +179842,16 @@ function compareSemanticOutputs(before, after) {
     differences
   };
 }
-var MEDIUM_ADAPTATION_FORMAT, MEDIUM_ADAPTATION_VERSION, SPOKEN_SUMMARY_HOOK_FORMAT, DEFAULT_DESIGN_TEMPLATE_VERSION, MEDIUM_ADAPTATION_LIMITS, KNOWN_MEDIUM_KINDS, KNOWN_MEDIUM_SET, VALID_DELIVERY_STATUSES, DELIVERY_HOLD_STATUSES, APPROVAL_HOLD_STATUSES, QUEUED_OR_SHIPPED_STATUSES, RTL_LANG_PREFIXES, RTL_CHAR_RE, VALID_STORY_FIELDS_SET, ALL_STORY_FIELDS, STRICT_BCP47_RE, NAMED_IANA_TZ_RE, DATE_ONLY_RE, WALL_ISO_RE, ZONED_ISO_RE, KNOWN_TOP_KEYS, KNOWN_SOURCE_KEYS, KNOWN_DEST_KEYS;
+var MEDIUM_ADAPTATION_FORMAT, MEDIUM_ADAPTATION_VERSION, SPOKEN_SUMMARY_HOOK_FORMAT, EVENT_INTERCHANGE_FORMAT, DEFAULT_DESIGN_TEMPLATE_VERSION, MEDIUM_ADAPTATION_LIMITS, KNOWN_MEDIUM_KINDS, KNOWN_MEDIUM_SET, VALID_DELIVERY_STATUSES, DELIVERY_HOLD_STATUSES, APPROVAL_HOLD_STATUSES, QUEUED_OR_SHIPPED_STATUSES, RTL_LANG_PREFIXES, RTL_CHAR_RE, VALID_STORY_FIELDS_SET, ALL_STORY_FIELDS, STRICT_BCP47_RE, NAMED_IANA_TZ_RE, DATE_ONLY_RE, WALL_ISO_RE, ZONED_ISO_RE, RAW_MEDIUM_REFERENCE_REGISTRY, MEDIUM_REFERENCE_REGISTRY, MEDIUM_REFERENCE_MAP, SLIDE_PROOF_BG, SLIDE_PROOF_INK, SLIDE_PROOF_BODY, SLIDE_PROOF_MUTED, SUPPORTED_ZONED_DATE_SUBKEYS, SUPPORTED_PHOTO_SUBKEYS, KNOWN_TOP_KEYS, KNOWN_SOURCE_KEYS, KNOWN_DEST_KEYS, VALID_CANDIDATE_REASONS, VALID_DECISION_KINDS, VALID_DECISION_SYNC_STATES;
 var init_medium_adaptation = __esm({
   "engine/src/medium-adaptation.ts"() {
     "use strict";
+    init_readiness();
     init_what_stays();
     MEDIUM_ADAPTATION_FORMAT = "lolly/medium-adaptation-v1";
     MEDIUM_ADAPTATION_VERSION = 1;
     SPOKEN_SUMMARY_HOOK_FORMAT = "lolly/spoken-summary-hook-v1";
+    EVENT_INTERCHANGE_FORMAT = "lolly/event-interchange-v1";
     DEFAULT_DESIGN_TEMPLATE_VERSION = "1.53.1";
     MEDIUM_ADAPTATION_LIMITS = {
       maxDestinations: 24,
@@ -178604,7 +179867,10 @@ var init_medium_adaptation = __esm({
       "print",
       "phone-story",
       "calendar",
-      "spoken-summary"
+      "spoken-summary",
+      "slides",
+      "web",
+      "data"
     ];
     KNOWN_MEDIUM_SET = new Set(KNOWN_MEDIUM_KINDS);
     VALID_DELIVERY_STATUSES = /* @__PURE__ */ new Set([
@@ -178674,6 +179940,172 @@ var init_medium_adaptation = __esm({
     DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
     WALL_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
     ZONED_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})$/i;
+    RAW_MEDIUM_REFERENCE_REGISTRY = [
+      {
+        id: "print",
+        label: "Print piece",
+        category: "physical",
+        supportStatus: "supported",
+        units: "mm or in (trim, bleed, safe margin)",
+        semantics: "Trim box, bleed box, safe area, crop marks, and CMYK/sRGB separation intent",
+        deviceConstraints: Object.freeze(["Minimum 300 DPI print raster floor", "CMYK/sRGB colour profile", "Trim and bleed marks"]),
+        referenceProof: "Proportional SVG print proof and PDF/CMYK Batch seed"
+      },
+      {
+        id: "phone-story",
+        label: "Phone vertical story",
+        category: "digital-2d",
+        supportStatus: "supported",
+        units: "px (9:16 vertical frame with top/bottom/side safe zones)",
+        semantics: "Reflowed headline, paginated caption frames, reading pacing, and static reduced-motion fallback",
+        deviceConstraints: Object.freeze(["9:16 aspect ratio", "Player chrome top/bottom safe zones", "Static frame fallback"]),
+        referenceProof: "Per-frame 9:16 SVG reference proof and Design multi-page document"
+      },
+      {
+        id: "calendar",
+        label: "Calendar invitation",
+        category: "structured",
+        supportStatus: "supported",
+        units: "ISO-8601 wall time + named IANA timezone -> RFC-5545 UTC instants",
+        semantics: "RFC-5545 VCALENDAR/VEVENT with DST gap/fold disambiguation and all-day VALUE=DATE support",
+        deviceConstraints: Object.freeze(["75-octet CRLF line folding", "Strict http/https URL and BCP-47 language validation"]),
+        referenceProof: "Valid RFC-5545 .ics payload with deterministic UTC DTSTART/DTEND"
+      },
+      {
+        id: "spoken-summary",
+        label: "Spoken summary & transcript",
+        category: "audio-text",
+        supportStatus: "supported",
+        units: "words per minute and estimated speech seconds",
+        semantics: "Linear spoken script, transcript lines, locale tag, and photo alt description for Plan 430",
+        deviceConstraints: Object.freeze(["Explicit missing image alt warning", "BCP-47 locale and writing direction"]),
+        referenceProof: "lolly/spoken-summary-hook-v1 transcript payload"
+      },
+      {
+        id: "slides",
+        label: "Presentation slides",
+        category: "digital-2d",
+        supportStatus: "supported",
+        units: "px (16:9 or 4:3 widescreen canvas)",
+        semantics: "Cover, details/schedule, and CTA slides with speaker notes, reading order, and Plan 430 document readiness",
+        deviceConstraints: Object.freeze(["16:9 or 4:3 safe frame margins", "Heading-before-body reading order", "Static reduced-motion slides"]),
+        referenceProof: "Per-slide proportional SVG proof and Plan 430 document readiness report"
+      },
+      {
+        id: "web",
+        label: "Web event card & meta",
+        category: "digital-2d",
+        supportStatus: "supported",
+        units: "semantic HTML5 + OpenGraph / Twitter meta tags",
+        semantics: "Escaped event article card, BCP-47 lang and dir attributes, reading order, and social preview meta tags",
+        deviceConstraints: Object.freeze(["Strict HTML and attribute escaping", "http/https canonical URL validation", "Accessible image alt check"]),
+        referenceProof: "Sanitized HTML event card and meta snippet previewed without unsafe innerHTML"
+      },
+      {
+        id: "data",
+        label: "Structured data (JSON-LD)",
+        category: "structured",
+        supportStatus: "supported",
+        units: "ISO-8601 timezone-offset timestamps + Schema.org Event vocabulary",
+        semantics: "Deterministic Schema.org Event JSON-LD and lolly/event-interchange-v1 with override provenance",
+        deviceConstraints: Object.freeze(["Script-safe JSON-LD escaping", "Required Schema.org name and startDate validation"]),
+        referenceProof: "Round-trippable JSON-LD and interchange JSON payload"
+      },
+      {
+        id: "physical-packaging",
+        label: "Packaging dieline (physical)",
+        category: "physical",
+        supportStatus: "spec-required",
+        units: "mm (cut, crease, perforation, glue-flap, and substrate caliper tolerances)",
+        semantics: "Structural dieline spot layers (cut/crease/varnish) registered to artwork panels and fold orientation",
+        deviceConstraints: Object.freeze(["Die-cutter tolerance bounds", "Substrate thickness and grain direction", "Overprint/spot plate rules"]),
+        referenceProof: "Verified dieline PDF/X-4 proof with panel fold-order and tolerance check",
+        requiredBeforeSupport: Object.freeze([
+          "Dieline spot-layer semantics (cut, crease, bleed, glue)",
+          "Substrate caliper and fold-compensation units",
+          "Verified PDF/X-4 dieline reference proof"
+        ])
+      },
+      {
+        id: "physical-signage",
+        label: "Large-format signage (physical)",
+        category: "physical",
+        supportStatus: "spec-required",
+        units: "mm / m (viewing distance and minimum x-height scale)",
+        semantics: "Wayfinding hierarchy, tile seam overlap, and grommet/hem exclusion margins",
+        deviceConstraints: Object.freeze(["Viewing-distance legibility floor", "Tile seam overlap and bleed", "Substrate hardware safe zones"]),
+        referenceProof: "Scaled signage proof with viewing-distance legibility and hem-zone check",
+        requiredBeforeSupport: Object.freeze([
+          "Viewing-distance to x-height unit curve",
+          "Hardware/grommet exclusion semantics",
+          "Scaled tiled reference proof"
+        ])
+      },
+      {
+        id: "spatial-ar",
+        label: "Spatial / AR display (spatial)",
+        category: "spatial",
+        supportStatus: "spec-required",
+        units: "m (real-world metres, 6DoF anchor pose, and angular arcminutes)",
+        semantics: "World-anchored spatial frame with occlusion bounds, lighting adaptation, and static 2D fallback",
+        deviceConstraints: Object.freeze(["Comfortable field-of-view bounds", "Angular font legibility floor", "Thermal and frame-rate budget"]),
+        referenceProof: "Calibrated spatial scene proof verifying angular legibility and anchor drift bounds",
+        requiredBeforeSupport: Object.freeze([
+          "Metre and angular-legibility unit specification",
+          "Anchor, occlusion, and 2D fallback semantics",
+          "Calibrated spatial reference proof"
+        ])
+      },
+      {
+        id: "assistive-braille-tactile",
+        label: "Braille & tactile graphic (assistive)",
+        category: "assistive",
+        supportStatus: "spec-required",
+        units: "mm (dot height, dot pitch, and cell spacing per Marburg Medium / ISO 17049)",
+        semantics: "Language-specific Braille contraction table, simplified tactile contours, and linear reading order",
+        deviceConstraints: Object.freeze(["Embosser dot height and cell pitch", "Minimum tactile line separation", "Sheet size and paper weight (gsm)"]),
+        referenceProof: "Verified BRF/PEF embosser proof checked against target language Braille table",
+        requiredBeforeSupport: Object.freeze([
+          "ISO 17049 / Marburg Medium tactile unit constraints",
+          "Language Braille translation table semantics",
+          "Verified BRF/PEF embosser reference proof"
+        ])
+      },
+      {
+        id: "assistive-easy-read",
+        label: "Easy Read edition (assistive)",
+        category: "assistive",
+        supportStatus: "spec-required",
+        units: "words-per-sentence budget and paired concept-illustration layout grid",
+        semantics: "Plain-language sentence rules, glossary terms, and left-image/right-text (or mirrored RTL) reading pairs",
+        deviceConstraints: Object.freeze(["Maximum sentence length and syllable/vocabulary review", "Minimum 14pt sans-serif floor", "Human review sign-off"]),
+        referenceProof: "Reviewed Easy Read reference proof with readability metrics and human sign-off",
+        requiredBeforeSupport: Object.freeze([
+          "Plain-language sentence and glossary semantics",
+          "Typography and paired-illustration layout constraints",
+          "Human-reviewed reference proof"
+        ])
+      }
+    ];
+    MEDIUM_REFERENCE_REGISTRY = Object.freeze(
+      RAW_MEDIUM_REFERENCE_REGISTRY.map((entry2) => Object.freeze(entry2))
+    );
+    MEDIUM_REFERENCE_MAP = new Map(
+      MEDIUM_REFERENCE_REGISTRY.map((spec) => [spec.id, spec])
+    );
+    SLIDE_PROOF_BG = "#faf9f6";
+    SLIDE_PROOF_INK = "#111111";
+    SLIDE_PROOF_BODY = "#222222";
+    SLIDE_PROOF_MUTED = "#555555";
+    SUPPORTED_ZONED_DATE_SUBKEYS = /* @__PURE__ */ new Set([
+      "start",
+      "end",
+      "timeZone",
+      "allDay",
+      "defaultDurationMinutes",
+      "disambiguation"
+    ]);
+    SUPPORTED_PHOTO_SUBKEYS = /* @__PURE__ */ new Set(["assetId", "src", "alt", "focalPoint"]);
     KNOWN_TOP_KEYS = /* @__PURE__ */ new Set(["schema", "version", "source", "destinations"]);
     KNOWN_SOURCE_KEYS = /* @__PURE__ */ new Set([
       "eventId",
@@ -178726,6 +180158,25 @@ var init_medium_adaptation = __esm({
       "translationStatus",
       "lineage",
       "semanticDigest"
+    ]);
+    VALID_CANDIDATE_REASONS = /* @__PURE__ */ new Set([
+      "source-change",
+      "override",
+      "override-clear",
+      "conflict-resolution",
+      "relink"
+    ]);
+    VALID_DECISION_KINDS = /* @__PURE__ */ new Set([
+      "queue-new-revision",
+      "request-reapproval",
+      "keep-delivered-as-is",
+      "detach-copy"
+    ]);
+    VALID_DECISION_SYNC_STATES = /* @__PURE__ */ new Set([
+      "local-proposal",
+      "submitted-to-work",
+      "confirmed",
+      "detached"
     ]);
   }
 });
@@ -178878,6 +180329,7 @@ __export(src_exports, {
   EPUB_READ_MAX_TITLE_CHARS: () => EPUB_READ_MAX_TITLE_CHARS,
   EPUB_READ_MAX_TOTAL_BYTES: () => EPUB_READ_MAX_TOTAL_BYTES,
   ESTIMATE_LINE_HEIGHT: () => ESTIMATE_LINE_HEIGHT,
+  EVENT_INTERCHANGE_FORMAT: () => EVENT_INTERCHANGE_FORMAT,
   EXAMPLE_RATECARD_DIGEST: () => EXAMPLE_RATECARD_DIGEST,
   EXTREMES_CONTRAST_FLOOR: () => EXTREMES_CONTRAST_FLOOR,
   FALLBACK_BRAND_FACE: () => FALLBACK_BRAND_FACE,
@@ -179021,6 +180473,7 @@ __export(src_exports, {
   MEDIUM_ADAPTATION_FORMAT: () => MEDIUM_ADAPTATION_FORMAT,
   MEDIUM_ADAPTATION_LIMITS: () => MEDIUM_ADAPTATION_LIMITS,
   MEDIUM_ADAPTATION_VERSION: () => MEDIUM_ADAPTATION_VERSION,
+  MEDIUM_REFERENCE_REGISTRY: () => MEDIUM_REFERENCE_REGISTRY,
   META_CARRY_FIELDS: () => META_CARRY_FIELDS,
   META_GROUP_LABEL: () => META_GROUP_LABEL,
   META_GROUP_ORDER: () => META_GROUP_ORDER,
@@ -179880,6 +181333,8 @@ __export(src_exports, {
   enforceContinuity: () => enforceContinuity,
   enrollmentProofMessage: () => enrollmentProofMessage,
   enumerateSvgLayers: () => enumerateSvgLayers,
+  escapeHtml: () => escapeHtml,
+  escapeJsonLdScript: () => escapeJsonLdScript,
   escapeMarkup: () => escapeMarkup,
   estimateWrappedTextHeight: () => estimateWrappedTextHeight,
   evalChannel: () => evalChannel,
@@ -180010,6 +181465,7 @@ __export(src_exports, {
   generateSchemeAccents: () => generateSchemeAccents,
   generateTokenRecipe: () => generateTokenRecipe,
   generatedSongSpec: () => generatedSongSpec,
+  getMediumReferenceSpec: () => getMediumReferenceSpec,
   glyphSetOf: () => glyphSetOf,
   gmProgramFor: () => gmProgramFor,
   gradSpecToPenpot: () => gradSpecToPenpot,
@@ -180161,6 +181617,7 @@ __export(src_exports, {
   isLang: () => isLang,
   isLineCubic: () => isLineCubic,
   isLogoLikeObject: () => isLogoLikeObject,
+  isMediumSupportedWithProof: () => isMediumSupportedWithProof,
   isMemberAutoId: () => isMemberAutoId,
   isNamedColor: () => isNamedColor,
   isNeutralFraming: () => isNeutralFraming,
@@ -180180,8 +181637,10 @@ __export(src_exports, {
   isRondoSongIngredient: () => isRondoSongIngredient,
   isSafeTokenPath: () => isSafeTokenPath,
   isShadowPlate: () => isShadowPlate,
+  isSlidesAdaptation: () => isSlidesAdaptation,
   isSpokenSummaryAdaptation: () => isSpokenSummaryAdaptation,
   isStrippableFormat: () => isStrippableFormat,
+  isStructuredDataAdaptation: () => isStructuredDataAdaptation,
   isSurfaceAutoId: () => isSurfaceAutoId,
   isThemableIconSvg: () => isThemableIconSvg,
   isTilted: () => isTilted,
@@ -180195,6 +181654,7 @@ __export(src_exports, {
   isValidTreatmentId: () => isValidTreatmentId,
   isVersionAssetId: () => isVersionAssetId,
   isVersionSlug: () => isVersionSlug,
+  isWebAdaptation: () => isWebAdaptation,
   isXcf: () => isXcf,
   isZzfxmRef: () => isZzfxmRef,
   issueLeafCert: () => issueLeafCert,
@@ -180251,6 +181711,7 @@ __export(src_exports, {
   lineToCubic: () => lineToCubic,
   linearToSrgb: () => linearToSrgb3,
   linkTextFrames: () => linkTextFrames,
+  listMediumReferenceSpecs: () => listMediumReferenceSpecs,
   listXlsxSheets: () => listXlsxSheets,
   liveDesignNode: () => liveDesignNode,
   loadIntentTools: () => loadIntentTools,
@@ -180816,6 +182277,8 @@ __export(src_exports, {
   samplePresentInteractAuto: () => samplePresentInteractAuto,
   sanitizeAppliedTokens: () => sanitizeAppliedTokens,
   sanitizeCalendarUrl: () => sanitizeCalendarUrl,
+  sanitizeLanguageTagStrict: () => sanitizeLanguageTagStrict,
+  sanitizeWebUrl: () => sanitizeWebUrl,
   satisfiesRange: () => satisfiesRange,
   savedCommunication: () => savedCommunication,
   savedMember: () => savedMember,
@@ -181129,6 +182592,7 @@ __export(src_exports, {
   validateOperations: () => validateOperations,
   validatePreparationRules: () => validatePreparationRules,
   validateRateCard: () => validateRateCard,
+  validateReferenceSpecForCategory: () => validateReferenceSpecForCategory,
   validateSampleTimes: () => validateSampleTimes,
   valueText: () => valueText,
   vectorChartEvidence: () => vectorChartEvidence,

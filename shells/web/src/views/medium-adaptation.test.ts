@@ -9,6 +9,9 @@ import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import {
   createLinkedStory,
   isCalendarAdaptation,
+  isSlidesAdaptation,
+  isStructuredDataAdaptation,
+  isWebAdaptation,
   setDestinationOverride,
 } from '../../../../engine/src/medium-adaptation.ts';
 import { creativeHistory } from '../lib/creative-history.ts';
@@ -465,4 +468,88 @@ test('R2 regressions: runtime-to-slot continuity, immediate reopen awaits pendin
   assert.ok(errBox && /Tool "design" is unavailable/i.test(errBox.textContent ?? ''), 'missing design tool honestly surfaced from real catalog index');
   opened.close();
   await clearToolIndexCache();
+});
+
+test('Plan 428 Slice 2 web UI: destination picker toggles Slides, Web, and Structured Data, escapes XSS safely without innerHTML, downloads outputs, and shows spec-required outputs', async () => {
+  const { host, downloads } = createMemoryHost();
+  const container = document.createElement('div');
+  document.body.append(container);
+
+  const story = createLinkedStory({
+    eventId: 'ui-s2-evt',
+    title: 'Design <script>alert(1)</script> Summit',
+    subtitle: 'Widescreen & semantic outputs',
+    caption: 'Hands-on session with safe escaping.',
+    venue: 'Hall B, Berlin',
+    zonedDates: { start: '2026-10-25T02:30', end: '2026-10-25T05:00', timeZone: 'Europe/Berlin' },
+    url: 'https://lolly.tools/s2-summit',
+    photo: { src: 'https://lolly.tools/s2.jpg', alt: 'Main stage' },
+    credit: 'Photo: Ada',
+    language: 'en',
+  });
+
+  const handle = mountMediumAdaptation(container, { host, story });
+  await handle.flushPersistence();
+
+  // Destination picker exposes Slides, Web, and Structured Data pills
+  const slidesPill = container.querySelector<HTMLButtonElement>('[data-pick-medium="slides"]')!;
+  const webPill = container.querySelector<HTMLButtonElement>('[data-pick-medium="web"]')!;
+  const dataPill = container.querySelector<HTMLButtonElement>('[data-pick-medium="data"]')!;
+  assert.ok(slidesPill && webPill && dataPill, 'Slice 2 medium pills are present in destination picker');
+
+  // Spec-required physical/spatial/assistive disclosure is shown honestly
+  const specBox = container.querySelector('[data-spec-required-outputs]');
+  assert.ok(specBox?.querySelector('[data-ref-spec-id="spatial-ar"]'), 'spatial-ar listed as spec-required');
+  assert.ok(specBox?.querySelector('[data-ref-spec-id="assistive-braille-tactile"]'), 'braille listed as spec-required');
+
+  // Add Slides, Web, and Structured Data via picker
+  slidesPill.click();
+  webPill.click();
+  dataPill.click();
+  await handle.flushPersistence();
+
+  const updated = handle.getStory();
+  const slidesDest = updated.destinations.find((d) => d.medium === 'slides')!;
+  const webDest = updated.destinations.find((d) => d.medium === 'web')!;
+  const dataDest = updated.destinations.find((d) => d.medium === 'data')!;
+  assert.ok(isSlidesAdaptation(slidesDest.adaptation));
+  assert.ok(isWebAdaptation(webDest.adaptation));
+  assert.ok(isStructuredDataAdaptation(dataDest.adaptation));
+
+  // Zero <script> elements injected into the DOM by the Web card or JSON-LD previews!
+  assert.equal(container.querySelectorAll('script').length, 0, 'no script elements injected into preview DOM');
+
+  // Navigate slide deck and download slide SVG, web HTML, JSON-LD, and interchange JSON
+  container.querySelector<HTMLButtonElement>(`[data-action="slides-next-slide"][data-dest="${slidesDest.id}"]`)!.click();
+  container.querySelector<HTMLButtonElement>(`[data-action="download-slide-svg"][data-dest="${slidesDest.id}"]`)!.click();
+  container.querySelector<HTMLButtonElement>(`[data-action="download-web-html"][data-dest="${webDest.id}"]`)!.click();
+  container.querySelector<HTMLButtonElement>(`[data-action="download-jsonld"][data-dest="${dataDest.id}"]`)!.click();
+  container.querySelector<HTMLButtonElement>(`[data-action="download-interchange-json"][data-dest="${dataDest.id}"]`)!.click();
+  await new Promise((r) => setImmediate(r));
+
+  assert.ok(downloads.some((d) => d.filename.endsWith('-slide-2.svg') && d.text.includes('<svg')));
+  assert.ok(downloads.some((d) => d.filename.endsWith('.html') && d.text.includes('&lt;script&gt;')));
+  assert.ok(downloads.some((d) => d.filename.endsWith('.jsonld') && d.text.includes('https://schema.org')));
+  assert.ok(downloads.some((d) => d.filename.endsWith('-interchange.json') && d.text.includes('lolly/event-interchange-v1')));
+
+  // Offline reopen preserves all 6 destinations semantically + Plan 431 lineage includes all new mediums
+  const reopened = await reopenLinkedStoryOffline(host.state, 'ui-s2-evt', handle.getStory());
+  assert.equal(reopened.comparison?.equivalent, true);
+  const edges = linkedStoryHistoryEdges(reopened.story!);
+  assert.equal(edges.length, 7);
+
+  // 4:3 slides preview respects 4 / 3 aspect ratio instead of forcing 16 / 9
+  const story43 = createLinkedStory({ eventId: 'ui-43', title: '4:3 Deck' }, [
+    { id: 'slides-43', medium: 'slides', options: { aspectRatio: '4:3', width: 800 } },
+  ]);
+  const c43 = document.createElement('div');
+  document.body.append(c43);
+  const h43 = mountMediumAdaptation(c43, { host, story: story43 });
+  const frame43 = c43.querySelector<HTMLElement>('.ma-slide-frame')!;
+  assert.equal(frame43.style.aspectRatio, '4 / 3');
+  h43.destroy();
+  c43.remove();
+
+  handle.destroy();
+  container.remove();
 });

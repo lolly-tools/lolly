@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_DESIGN_TEMPLATE_VERSION,
+  EVENT_INTERCHANGE_FORMAT,
+  KNOWN_MEDIUM_KINDS,
   MEDIUM_ADAPTATION_FORMAT,
+  MEDIUM_REFERENCE_REGISTRY,
   SPOKEN_SUMMARY_HOOK_FORMAT,
   applySourceChange,
   buildBatchSeedForDestination,
@@ -17,14 +20,22 @@ import {
   createDestinationPreset,
   createLinkedStory,
   detachDestination,
+  escapeHtml,
+  escapeJsonLdScript,
   expandCampaignBom,
   exportCampaignBomFromStory,
+  getMediumReferenceSpec,
   isCalendarAdaptation,
+  isMediumSupportedWithProof,
   isPhoneStoryAdaptation,
   isPrintAdaptation,
+  isSlidesAdaptation,
   isSpokenSummaryAdaptation,
+  isStructuredDataAdaptation,
   isUnknownAdaptation,
   isValidIanaTimeZone,
+  isWebAdaptation,
+  listMediumReferenceSpecs,
   mergeDestinationOverrides,
   parseLinkedStory,
   planSourceChange,
@@ -35,9 +46,12 @@ import {
   resolveOverrideConflict,
   resolveZonedDateTime,
   sanitizeCalendarUrl,
+  sanitizeLanguageTagStrict,
+  sanitizeWebUrl,
   serializeLinkedStory,
   setDestinationOverride,
   validateLinkedStory,
+  validateReferenceSpecForCategory,
   wrapTextLines,
   type ConstrainedObject,
   type LinkedStoryV1,
@@ -837,4 +851,688 @@ test('R2 regressions: promoted description override never leaks held venue on re
   const expandedCalCell = expandedUnaffected.cells.find((c) => c.stepId === 'cal-1')!;
   assert.equal(expandedCalCell.values.location, 'Row Hall', 'unaffected linked calendar retains venue BOM binding');
   assert.equal(expandedCalCell.values.summary, 'Row', 'unaffected linked calendar retains title BOM binding');
+});
+
+test('Plan 428 Slice 2: Slides 16:9 deck, speaker notes, SVG proof, Design doc, RTL, Plan 426 protection, and Plan 430 readiness', () => {
+  assert.ok(KNOWN_MEDIUM_KINDS.includes('slides'));
+  assert.ok(KNOWN_MEDIUM_KINDS.includes('web'));
+  assert.ok(KNOWN_MEDIUM_KINDS.includes('data'));
+
+  let story = createLinkedStory({
+    eventId: 'deck-summit-2026',
+    revisionTimestampIso: '2026-05-10T10:00:00.000Z',
+    title: 'Open Design Summit 2026',
+    subtitle: 'Craft across every medium',
+    caption: 'Workshops, live demos, and open community sessions.',
+    venue: 'Hall A, Kraftwerk Berlin',
+    zonedDates: { start: '2026-06-12T18:00', end: '2026-06-12T21:00', timeZone: 'Europe/Berlin' },
+    url: 'https://lolly.tools/summit-2026',
+    photo: { assetId: 'assets/summit-hero', alt: 'Stage lights illuminating the main hall' },
+    credit: 'Photo: Ada Lovelace',
+    language: 'en',
+    translations: {
+      ar: {
+        title: 'قمة التصميم المفتوح ٢٠٢٦',
+        subtitle: 'الحرفة عبر كل الوسائط',
+        caption: 'ورش عمل وعروض حية.',
+        venue: 'القاعة أ، برلين',
+        credit: 'تصوير: آدا',
+        photoAlt: 'أضواء المسرح في القاعة الرئيسية',
+      },
+    },
+    protections: [{
+      field: 'title',
+      constraintId: 'req-deck-title',
+      kind: 'words',
+      tier: 'required',
+      expectedText: 'Open Design Summit 2026',
+    }],
+  }, [
+    { id: 'slides-en', medium: 'slides', label: 'Presentation slides', mode: 'linked' },
+    { id: 'slides-ar', medium: 'slides', label: 'Arabic slides', mode: 'linked', targetLanguage: 'ar', options: { includeCredit: false } },
+  ]);
+
+  const slidesEn = story.destinations.find((d) => d.id === 'slides-en')!;
+  assert.ok(isSlidesAdaptation(slidesEn.adaptation));
+  assert.equal(slidesEn.adaptation.aspectRatio, '16:9');
+  assert.equal(slidesEn.adaptation.width, 1920);
+  assert.equal(slidesEn.adaptation.height, 1080);
+  assert.equal(slidesEn.adaptation.reducedMotionFallback, 'static-slides');
+  assert.equal(slidesEn.adaptation.slides.length, 3);
+  assert.deepEqual(slidesEn.adaptation.slides.map((s) => s.role), ['cover', 'details', 'cta']);
+  assert.equal(slidesEn.adaptation.speakerNotes.length, 3);
+  assert.equal(slidesEn.adaptation.readiness.target, 'document');
+  assert.equal(slidesEn.adaptation.readiness.readingOrderComplete, true);
+  assert.equal(slidesEn.adaptation.readiness.headingsBeforeBody, true);
+  assert.equal(slidesEn.adaptation.readiness.missingImageAlt, false);
+
+  // Proportional 16:9 SVG proof + Design multi-page document + Batch seed
+  const coverSvg = buildMediumReferenceSvg(slidesEn, 0);
+  const ctaSvg = buildMediumReferenceSvg(slidesEn, 2);
+  assert.ok(coverSvg?.includes('viewBox="0 0 1920 1080"') && coverSvg.includes('Open Design Summit 2026'));
+  assert.ok(ctaSvg?.includes('EVENT LINK') && ctaSvg.includes('https://lolly.tools/summit-2026'));
+  assert.equal(ctaSvg?.includes('QR CODE'), false, 'CTA SVG does not advertise nonexistent scannable QR code');
+  const doc = buildDesignDocumentForDestination(slidesEn);
+  assert.ok(doc && doc.values.pages.length === 3 && doc.width === 1920 && doc.height === 1080);
+  assert.ok(doc.values.boxes.some((b) => b.name === 'Photo credit' && b.text === 'Photo: Ada Lovelace'), 'Design output preserves visible photo credit');
+  assert.ok((doc.values.pages[0] as { notes?: string }).notes?.includes('Open Design Summit 2026'), 'Design output preserves speaker notes');
+  const seed = buildBatchSeedForDestination(slidesEn);
+  assert.ok(seed && seed.toolId === 'design' && seed.width === 1920 && seed.format === 'pdf');
+
+  // RTL Arabic deck checks: title is protected to English by Plan 426, so RTL heading check is honestly not-run
+  const slidesAr = story.destinations.find((d) => d.id === 'slides-ar')!;
+  assert.ok(isSlidesAdaptation(slidesAr.adaptation));
+  assert.equal(slidesAr.adaptation.direction, 'rtl');
+  assert.equal(slidesAr.adaptation.textAlign, 'right');
+  assert.equal(slidesAr.adaptation.readiness.checks.rtlHeading, 'not-run');
+
+  // Unprotected Arabic heading runs and passes the RTL heading check
+  const arPure = createLinkedStory({ eventId: 'ar-deck', title: 'قمة التصميم المفتوح', language: 'ar' }, [{ id: 's-ar', medium: 'slides' }]);
+  const sArPure = arPure.destinations[0]!;
+  assert.ok(isSlidesAdaptation(sArPure.adaptation));
+  assert.equal(sArPure.adaptation.readiness.checks.rtlHeading, 'passed');
+  assert.equal(sArPure.adaptation.readiness.rtlHeadingVerified, true);
+
+  // Local override preserved on venue-only change; slides-ar has its own Arabic venue translation so stays unaffected
+  story = setDestinationOverride(story, 'slides-en', 'caption', 'Custom workshop agenda for slides');
+  const venuePlan = planSourceChange(story, { venue: 'Hall D, Berlin' });
+  assert.deepEqual(venuePlan.invalidatedIds, ['slides-en']);
+  assert.deepEqual(venuePlan.unaffectedIds, ['slides-ar']);
+  story = applySourceChange(story, { venue: 'Hall D, Berlin' }).story;
+  const enAfterVenue = story.destinations.find((d) => d.id === 'slides-en')!;
+  assert.ok(isSlidesAdaptation(enAfterVenue.adaptation));
+  assert.equal(enAfterVenue.adaptation.fields.venue, 'Hall D, Berlin');
+  assert.equal(enAfterVenue.adaptation.fields.caption, 'Custom workshop agenda for slides');
+
+  const creditPlan = planSourceChange(story, { credit: 'Photo: Grace Hopper' });
+  assert.deepEqual(creditPlan.invalidatedIds, ['slides-en']);
+  assert.deepEqual(creditPlan.unaffectedIds, ['slides-ar']);
+
+  // Plan 426 required title protection blocks silent rewrite
+  const titlePlan = planSourceChange(story, { title: 'Unauthorized Rewrite' });
+  assert.equal(titlePlan.destinations.find((d) => d.destinationId === 'slides-en')?.status, 'skipped-by-protection-or-override');
+});
+
+test('Plan 428 Slice 2: Web semantic HTML card + meta tags strictly escape XSS, validate URLs & BCP-47, and support RTL', () => {
+  assert.equal(escapeHtml('<script>"\'&</script>'), '&lt;script&gt;&quot;&#39;&amp;&lt;/script&gt;');
+  assert.equal(sanitizeWebUrl('javascript:alert(1)').valid, false);
+  assert.equal(sanitizeWebUrl('https://lolly.tools/event?a=1').valid, true);
+  assert.equal(sanitizeLanguageTagStrict('en-12').valid, false);
+  assert.equal(sanitizeLanguageTagStrict('ar-EG').valid, true);
+
+  const story = createLinkedStory({
+    eventId: 'web-xss-test',
+    title: 'Design <script>alert(1)</script> "Summit"',
+    subtitle: 'Sub & <b>bold</b>',
+    caption: 'Meet us at <img src=x onerror=alert(1)>',
+    venue: 'Hall "A" & <B>',
+    zonedDates: { start: '2026-06-12T18:00', end: '2026-06-12T20:00', timeZone: 'Europe/Berlin' },
+    url: 'javascript:alert(1)',
+    photo: { src: 'javascript:evil()', alt: 'Alt "quoted" <tag>' },
+    credit: 'Photo: <script>x</script>',
+    language: 'en-12',
+  }, [
+    { id: 'web-bad', medium: 'web' },
+    { id: 'web-ar', medium: 'web', targetLanguage: 'ar' },
+  ]);
+
+  const webBad = story.destinations.find((d) => d.id === 'web-bad')!;
+  assert.ok(isWebAdaptation(webBad.adaptation));
+  assert.equal(webBad.adaptation.language, 'en', 'malformed BCP-47 falls back to en');
+  assert.equal(webBad.adaptation.canonicalUrl, '', 'javascript: URL rejected');
+  assert.equal(webBad.adaptation.cardHtml.includes('<script>'), false, 'zero unescaped script tags in cardHtml');
+  assert.equal(webBad.adaptation.cardHtml.includes('<img'), false, 'zero unescaped img tags in cardHtml');
+  assert.equal(webBad.adaptation.cardHtml.includes('javascript:'), false, 'zero javascript: URLs in cardHtml');
+  assert.equal(webBad.adaptation.metaHtml.includes('<script>'), false, 'zero unescaped script tags in metaHtml');
+  assert.ok(webBad.adaptation.cardHtml.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(webBad.adaptation.cardHtml.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(webBad.adaptation.warnings.length >= 2);
+
+  // Validator surfaces invalid-web-url error
+  const val = validateLinkedStory(story);
+  assert.ok(val.errors.some((e) => e.code === 'invalid-web-url' && e.destinationId === 'web-bad'));
+
+  // Valid HTTPS URL + RTL Arabic card
+  const safeStory = createLinkedStory({
+    eventId: 'web-safe',
+    title: 'قمة التصميم',
+    caption: 'وصف الحدث',
+    venue: 'برلين',
+    url: 'https://lolly.tools/ar-summit',
+    photo: { src: 'https://lolly.tools/hero.jpg', alt: 'صورة المسرح' },
+    language: 'ar',
+  }, [{ id: 'web-1', medium: 'web' }]);
+  const webOk = safeStory.destinations[0]!;
+  assert.ok(isWebAdaptation(webOk.adaptation));
+  assert.equal(webOk.adaptation.direction, 'rtl');
+  assert.ok(webOk.adaptation.cardHtml.includes('lang="ar" dir="rtl"'));
+  assert.ok(webOk.adaptation.cardHtml.includes('href="https://lolly.tools/ar-summit"'));
+  assert.ok(webOk.adaptation.metaTags.some((m) => m.property === 'og:image' && m.content === 'https://lolly.tools/hero.jpg'));
+  assert.ok(webOk.adaptation.metaTags.some((m) => m.property === 'og:image:alt' && m.content === 'صورة المسرح'));
+  assert.equal(webOk.adaptation.accessibility.missingImageAlt, false);
+});
+
+test('Plan 428 Slice 2: Structured Data (Schema.org Event JSON-LD + interchange) handles DST, XSS script escaping, validation, overrides, delivery hold, detach/relink, and lineage', async () => {
+  assert.equal(escapeJsonLdScript('</script><script>'), '\\u003c/script\\u003e\\u003cscript\\u003e');
+
+  // DST fall-back transition in America/New_York (2026-11-01 01:30 EDT -04:00 -> 01:30 EST -05:00 = 60 min)
+  let story = createLinkedStory({
+    eventId: 'data-dst-2026',
+    revisionTimestampIso: '2026-10-15T09:00:00.000Z',
+    title: 'Night Owl </script><script>alert(1)</script>',
+    caption: 'Late-night craft session across DST.',
+    venue: 'Studio 4, New York',
+    zonedDates: {
+      start: '2026-11-01T01:30',
+      timeZone: 'America/New_York',
+      defaultDurationMinutes: 60,
+    },
+    url: 'https://lolly.tools/night-owl',
+    photo: { src: 'https://lolly.tools/night.jpg', alt: 'Studio lamps' },
+    credit: 'Photo: Lin',
+    language: 'en-US',
+  }, [
+    { id: 'data-live', medium: 'data', options: { organizerName: 'Lolly Guild' } },
+    { id: 'data-held', medium: 'data', delivery: { status: 'published', publishedAt: '2026-10-16T00:00:00Z' } },
+  ]);
+
+  story = setDestinationOverride(story, 'data-live', 'caption', 'Local JSON-LD override description');
+
+  const dataLive = story.destinations.find((d) => d.id === 'data-live')!;
+  assert.ok(isStructuredDataAdaptation(dataLive.adaptation));
+  assert.equal(dataLive.adaptation.readyForJsonLd, true);
+  assert.deepEqual(dataLive.adaptation.missingRequiredFields, []);
+  assert.equal(dataLive.adaptation.jsonLd['@context'], 'https://schema.org');
+  assert.equal(dataLive.adaptation.jsonLd['@type'], 'Event');
+  assert.equal(dataLive.adaptation.jsonLd.startDate, '2026-11-01T01:30:00-04:00');
+  assert.equal(dataLive.adaptation.jsonLd.endDate, '2026-11-01T01:30:00-05:00');
+  assert.equal(dataLive.adaptation.jsonLd.inLanguage, 'en-US');
+  assert.equal(dataLive.adaptation.jsonLd.location?.name, 'Studio 4, New York');
+  assert.equal(dataLive.adaptation.jsonLd.organizer?.name, 'Lolly Guild');
+  assert.equal(dataLive.adaptation.jsonLd.description, 'Local JSON-LD override description');
+  assert.equal(dataLive.adaptation.interchange.schema, EVENT_INTERCHANGE_FORMAT);
+  assert.deepEqual(dataLive.adaptation.interchange.overrideFields, ['caption']);
+  assert.equal(dataLive.adaptation.jsonLdScript.includes('</script><script>'), false, 'script breakout escaped in jsonLdScript');
+  assert.ok(dataLive.adaptation.jsonLdScript.includes('\\u003c/script\\u003e'));
+
+  // Missing required & recommended fields reported honestly
+  const incomplete = createLinkedStory({ eventId: 'data-empty', title: '' }, [{ id: 'd-inc', medium: 'data' }]);
+  const dInc = incomplete.destinations[0]!;
+  assert.ok(isStructuredDataAdaptation(dInc.adaptation));
+  assert.equal(dInc.adaptation.readyForJsonLd, false);
+  assert.deepEqual(dInc.adaptation.missingRequiredFields, ['name', 'startDate']);
+  assert.ok(dInc.adaptation.missingRecommendedFields.includes('location'));
+  assert.ok(dInc.adaptation.missingRecommendedFields.includes('url'));
+
+  // Delivery hold on data-held: venue update records candidate revision without mutating published JSON-LD
+  story = applySourceChange(story, { venue: 'Studio 9, Brooklyn' }).story;
+  const liveAfter = story.destinations.find((d) => d.id === 'data-live')!;
+  const heldAfter = story.destinations.find((d) => d.id === 'data-held')!;
+  assert.ok(isStructuredDataAdaptation(liveAfter.adaptation));
+  assert.ok(isStructuredDataAdaptation(heldAfter.adaptation));
+  assert.equal(liveAfter.adaptation.jsonLd.location?.name, 'Studio 9, Brooklyn');
+  assert.equal(liveAfter.adaptation.jsonLd.description, 'Local JSON-LD override description', 'local override kept on venue change');
+  assert.equal(heldAfter.adaptation.jsonLd.location?.name, 'Studio 4, New York', 'published JSON-LD unchanged');
+  assert.equal((heldAfter.delivery.candidateRevisions ?? []).length, 1);
+
+  // Detach & relink diff on data-live
+  story = detachDestination(story, 'data-live');
+  story = applySourceChange(story, { venue: 'Studio 12, Queens' }).story;
+  const relinkDiff = computeRelinkDiff(story, 'data-live');
+  assert.equal(relinkDiff.fields.find((f) => f.targetInput === 'venue')?.status, 'source-changed');
+  assert.equal(relinkDiff.fields.find((f) => f.targetInput === 'caption')?.recommendedChoice, 'keep-as-override');
+  story = relinkDestination(story, 'data-live').story;
+  const relinkedData = story.destinations.find((d) => d.id === 'data-live')!;
+  assert.ok(isStructuredDataAdaptation(relinkedData.adaptation));
+  assert.equal(relinkedData.adaptation.jsonLd.location?.name, 'Studio 12, Queens');
+  assert.equal(relinkedData.adaptation.jsonLd.description, 'Local JSON-LD override description');
+
+  // Offline round-trip + semantic equivalence + Plan 431 lineage + Campaign BOM
+  const reopened = parseLinkedStory(JSON.stringify(serializeLinkedStory(story)));
+  assert.equal(compareSemanticOutputs(story, reopened).equivalent, true);
+
+  const edges = buildCreativeHistoryEdges(story);
+  assert.equal(edges.length, 3);
+  assert.ok(edges.some((e) => e.destination?.includes('(data, linked)')));
+
+  const bom = exportCampaignBomFromStory(story);
+  assert.ok(bom.steps.some((s) => s.id === 'data-live' && s.format === 'zip'));
+});
+
+test('Plan 428 Slice 2: Physical, spatial, and assistive reference-proof registry gates unverified mediums honestly and preserves backward compatibility', () => {
+  assert.ok(MEDIUM_REFERENCE_REGISTRY.length >= 10);
+
+  // Built-in mediums are supported with proofs
+  for (const id of ['print', 'phone-story', 'calendar', 'spoken-summary', 'slides', 'web', 'data']) {
+    assert.equal(isMediumSupportedWithProof(id), true, `${id} is supported with reference proof`);
+  }
+
+  // Physical (non-print), spatial, and assistive outputs are explicitly spec-required, never claimed supported
+  const specRequired = listMediumReferenceSpecs({ supportStatus: 'spec-required' });
+  assert.ok(specRequired.some((s) => s.category === 'physical' && s.id === 'physical-packaging'));
+  assert.ok(specRequired.some((s) => s.category === 'spatial' && s.id === 'spatial-ar'));
+  assert.ok(specRequired.some((s) => s.category === 'assistive' && s.id === 'assistive-braille-tactile'));
+  for (const spec of specRequired) {
+    assert.equal(isMediumSupportedWithProof(spec.id), false, `${spec.id} must not claim support`);
+    assert.equal(validateReferenceSpecForCategory(spec).valid, true, `${spec.id} defines full proof contract`);
+  }
+  assert.equal(getMediumReferenceSpec('spatial-ar')?.supportStatus, 'spec-required');
+
+  // validateReferenceSpecForCategory flags missing fields
+  const incompleteSpec = validateReferenceSpecForCategory({ units: 'mm', semantics: 'Cut layer' });
+  assert.equal(incompleteSpec.valid, false);
+  assert.deepEqual(incompleteSpec.missing, ['deviceConstraints', 'referenceProof']);
+
+  // Requesting a spec-required medium in a story preserves payload verbatim AND emits reference-proof-required warning
+  const spatialStory = createLinkedStory({ eventId: 'spatial-check', title: 'Spatial Test' }, [
+    { id: 'ar-1', medium: 'spatial-ar', label: 'AR Kiosk' },
+  ]);
+  const arDest = spatialStory.destinations[0]!;
+  assert.equal(arDest.kindSupport, 'unknown');
+  assert.ok(isUnknownAdaptation(arDest.adaptation));
+  const val = validateLinkedStory(spatialStory);
+  assert.ok(val.warnings.some((w) => w.code === 'reference-proof-required' && w.destinationId === 'ar-1'));
+
+  // Backward compatibility: older saved LinkedStoryV1 without slides/web/data loads cleanly
+  const legacyPayload = {
+    schema: MEDIUM_ADAPTATION_FORMAT,
+    version: 1,
+    source: {
+      eventId: 'legacy-evt-1',
+      revision: 2,
+      title: 'Legacy Poster',
+      venue: 'Old Hall',
+      language: 'en',
+    },
+    destinations: [
+      { id: 'print-piece', medium: 'print', mode: 'linked', resolvedValues: { title: 'Legacy Poster', venue: 'Old Hall' } },
+      { id: 'phone-story', medium: 'phone-story', mode: 'copy', resolvedValues: { title: 'Legacy Poster', venue: 'Old Hall' } },
+    ],
+  };
+  const parsedLegacy = parseLinkedStory(JSON.stringify(legacyPayload));
+  assert.equal(parsedLegacy.destinations.length, 2);
+  assert.ok(isPrintAdaptation(parsedLegacy.destinations[0]!.adaptation));
+  assert.ok(isPhoneStoryAdaptation(parsedLegacy.destinations[1]!.adaptation));
+});
+
+test('Codex review B1-B6 & polish regressions: tampered candidate HTML/SVG regeneration, out-of-order promotion pinning, honest slide readiness, 4:3/640px/long-copy/RTL slides, language & zonedDates overrides, inferred all-day & malformed dates, frozen registry, arbitrary unknown JSON, sanitized photo URLs, consistent slides BOM format', async () => {
+  // B1: Tampered serialized candidate HTML/SVG is regenerated on parseLinkedStory & commitCandidateRevision,
+  // mismatched medium discriminator is rejected, and missingPrompts are recalculated on promotion!
+  let b1Story = createLinkedStory({
+    eventId: 'b1-tamper',
+    title: 'Safe Title',
+    venue: 'Hall 1',
+    url: 'https://lolly.tools/safe',
+    language: 'en',
+  }, [
+    { id: 'web-pub', medium: 'web', delivery: { status: 'published' } },
+    { id: 'slides-pub', medium: 'slides', delivery: { status: 'published' } },
+  ]);
+  b1Story = applySourceChange(b1Story, { venue: 'Hall 2' }).story;
+
+  const wireB1 = serializeLinkedStory(b1Story);
+  const wireWeb = (wireB1.destinations as Array<Record<string, unknown>>).find((d) => d.id === 'web-pub')!;
+  const wireWebCands = (wireWeb.delivery as Record<string, unknown>).candidateRevisions as Array<Record<string, unknown>>;
+  // Tamper with candidate's serialized cardHtml & metaHtml + add a mismatched-medium candidate
+  (wireWebCands[0]!.adaptation as Record<string, unknown>).cardHtml = '<script>alert("pwned")</script>';
+  (wireWebCands[0]!.adaptation as Record<string, unknown>).metaHtml = '<script>evil()</script>';
+  wireWebCands.push({
+    candidateId: 'mismatch-cand',
+    sourceRevision: 2,
+    reason: 'source-change',
+    mode: 'linked',
+    resolvedValues: { title: 'Spoofed' },
+    adaptation: { kind: 'slides', slides: [] },
+    overrides: {},
+    overrideConflicts: [],
+    translationStatus: { requestedLanguage: 'en', resolvedLanguage: 'en', direction: 'ltr', complete: true, missingFields: [], notices: [] },
+    semanticDigest: 'deadbeef',
+    decisionSyncState: 'local-proposal',
+  });
+
+  const wireSlides = (wireB1.destinations as Array<Record<string, unknown>>).find((d) => d.id === 'slides-pub')!;
+  const wireSlideCands = (wireSlides.delivery as Record<string, unknown>).candidateRevisions as Array<Record<string, unknown>>;
+  (wireSlideCands[0]!.resolvedValues as Record<string, unknown>).title = '';
+
+  const parsedB1 = parseLinkedStory(JSON.stringify(wireB1));
+  const parsedWebCands = parsedB1.destinations.find((d) => d.id === 'web-pub')!.delivery.candidateRevisions ?? [];
+  assert.equal(parsedWebCands.length, 1, 'mismatched-medium candidate rejected during deserialization');
+  assert.ok(isWebAdaptation(parsedWebCands[0]!.adaptation));
+  assert.equal(parsedWebCands[0]!.adaptation.cardHtml.includes('<script>'), false, 'tampered candidate cardHtml regenerated safely');
+  assert.equal(parsedWebCands[0]!.adaptation.metaHtml.includes('<script>'), false, 'tampered candidate metaHtml regenerated safely');
+
+  // Also verify commitCandidateRevision itself rejects mismatched discriminator and recalculates missingPrompts
+  const committedWeb = commitCandidateRevision(parsedB1, 'web-pub', parsedWebCands[0]!.candidateId);
+  const liveWeb = committedWeb.destinations.find((d) => d.id === 'web-pub')!;
+  assert.ok(isWebAdaptation(liveWeb.adaptation));
+  assert.equal(liveWeb.adaptation.cardHtml.includes('<script>'), false);
+
+  const slideCandId = (parsedB1.destinations.find((d) => d.id === 'slides-pub')!.delivery.candidateRevisions ?? [])[0]!.candidateId;
+  const committedSlides = commitCandidateRevision(parsedB1, 'slides-pub', slideCandId);
+  const liveSlides = committedSlides.destinations.find((d) => d.id === 'slides-pub')!;
+  assert.ok(liveSlides.missingPrompts.some((p) => p.field === 'title'), 'missingPrompts recalculated on candidate promotion');
+
+  const directMismatch = structuredClone(parsedB1);
+  (directMismatch.destinations.find((d) => d.id === 'web-pub')!.delivery.candidateRevisions ?? []).push({
+    ...parsedWebCands[0]!,
+    candidateId: 'direct-mismatch',
+    adaptation: { kind: 'print' } as never,
+  });
+  assert.throws(() => commitCandidateRevision(directMismatch, 'web-pub', 'direct-mismatch'), /does not match destination medium/i);
+
+  // B2: Multiple pending revisions -> promote older rev 2 while source is at rev 3 -> reopen offline & BOM stay at rev 2!
+  let b2Story = createLinkedStory({
+    eventId: 'b2-ooo-promote',
+    revisionTimestampIso: '2026-01-01T00:00:00.000Z',
+    title: 'Summit',
+    venue: 'Hall 1',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'UTC' },
+    language: 'en',
+  }, [{ id: 'data-pub', medium: 'data', delivery: { status: 'published' } }]);
+
+  b2Story = applySourceChange(b2Story, { venue: 'Hall 2', revisionTimestampIso: '2026-02-01T00:00:00.000Z' }).story; // rev 2
+  b2Story = applySourceChange(b2Story, { venue: 'Hall 3', revisionTimestampIso: '2026-03-01T00:00:00.000Z' }).story; // rev 3
+  assert.equal(b2Story.source.revision, 3);
+
+  const candsB2 = b2Story.destinations[0]!.delivery.candidateRevisions ?? [];
+  assert.equal(candsB2.length, 2);
+  const candRev2 = candsB2.find((c) => c.sourceRevision === 2)!;
+  const promotedRev2 = commitCandidateRevision(b2Story, 'data-pub', candRev2.candidateId, { nextStatus: 'ready' });
+  assert.equal(promotedRev2.destinations[0]!.snapshotPinned, true, 'older promoted revision is snapshotPinned');
+
+  const reopenedB2 = parseLinkedStory(JSON.stringify(serializeLinkedStory(promotedRev2)));
+  const reopenedData = reopenedB2.destinations[0]!;
+  assert.ok(isStructuredDataAdaptation(reopenedData.adaptation));
+  assert.equal(reopenedData.sourceRevision, 2);
+  assert.equal(reopenedData.adaptation.jsonLd.location?.name, 'Hall 2', 'reopen preserves rev 2 venue and never drifts to rev 3');
+  assert.equal(reopenedData.lineage.sourceRevision, 2);
+  assert.equal(compareSemanticOutputs(promotedRev2, reopenedB2).equivalent, true);
+
+  const bomB2 = exportCampaignBomFromStory(reopenedB2);
+  const expandedB2 = await expandCampaignBom(bomB2, { rows: [{ id: 'r1', title: 'Summit', venue: 'Hall 3' }] });
+  assert.equal(expandedB2.cells[0]!.values.venue, 'Hall 2', 'BOM expansion respects pinned rev 2 snapshot');
+
+  // B3 & B4: Honest slide readiness (English RTL check is not-run, Arabic RTL check is passed, contrast is measured),
+  // 4:3 + 640px narrow width + long-copy pagination + RTL SVG anchoring inside bounds + consistent BOM format 'pdf'!
+  const longCaption = Array.from({ length: 18 }, (_, i) => `Session block ${i + 1}: hands-on studio workshop and peer review.`).join(' ');
+  const b4Story = createLinkedStory({
+    eventId: 'b4-slides',
+    title: 'Compact 4:3 Summit',
+    caption: longCaption,
+    venue: 'Main Hall',
+    url: 'https://lolly.tools/compact',
+    photo: { assetId: 'assets/hero', alt: 'Stage view' },
+    credit: 'Photo: Ada',
+    language: 'en',
+  }, [
+    { id: 'slides-43', medium: 'slides', options: { aspectRatio: '4:3', width: 640 } },
+    { id: 'slides-rtl', medium: 'slides', targetLanguage: 'ar' },
+  ]);
+
+  const s43 = b4Story.destinations.find((d) => d.id === 'slides-43')!;
+  assert.ok(isSlidesAdaptation(s43.adaptation));
+  assert.equal(s43.adaptation.aspectRatio, '4:3');
+  assert.equal(s43.adaptation.width, 640);
+  assert.equal(s43.adaptation.height, 480);
+  assert.ok(s43.adaptation.slides.length > 3, 'long copy paginates onto continuation details slides instead of dropping lines');
+  assert.equal(s43.adaptation.readiness.checks.rtlHeading, 'not-run', 'English deck honestly marks RTL heading check as not-run');
+  assert.equal(s43.adaptation.readiness.rtlHeadingVerified, false);
+  assert.equal(s43.adaptation.readiness.checks.contrast, 'passed');
+  assert.ok((s43.adaptation.readiness.contrastRatio ?? 0) >= 15, 'real WCAG contrast ratio measured');
+  const s43Svg = buildMediumReferenceSvg(s43, 0)!;
+  assert.ok(s43Svg.includes('viewBox="0 0 640 480"'));
+  assert.equal(s43Svg.includes('font-size="68"'), false, 'narrow 640px slide scales font size down proportionally');
+
+  const sRtl = b4Story.destinations.find((d) => d.id === 'slides-rtl')!;
+  const sRtlSvg = buildMediumReferenceSvg(sRtl, 0)!;
+  assert.ok(sRtlSvg.includes('direction="rtl"') && sRtlSvg.includes('text-anchor="start"'), 'RTL SVG anchors inside canvas bounds');
+
+  const bomSlides = exportCampaignBomFromStory(b4Story);
+  assert.equal(bomSlides.steps.find((s) => s.id === 'slides-43')?.format, 'pdf', 'Campaign BOM matches Batch seed format (pdf)');
+
+  // B5: Language override & nested zonedDates.start override propagate to Slides, Web, and Structured Data; unsupported keys rejected!
+  let b5Story = createLinkedStory({
+    eventId: 'b5-overrides',
+    title: 'Override Check',
+    venue: 'Hall 1',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+  }, [
+    { id: 's-ov', medium: 'slides' },
+    { id: 'w-ov', medium: 'web' },
+    { id: 'd-ov', medium: 'data' },
+  ]);
+
+  b5Story = setDestinationOverride(b5Story, 's-ov', 'language', 'ar');
+  b5Story = setDestinationOverride(b5Story, 'w-ov', 'language', 'ar');
+  b5Story = setDestinationOverride(b5Story, 'd-ov', 'language', 'ar');
+  b5Story = setDestinationOverride(b5Story, 's-ov', 'zonedDates.start', '2026-07-01T14:00');
+  b5Story = setDestinationOverride(b5Story, 's-ov', 'zonedDates.end', '2026-07-01T15:00');
+  b5Story = setDestinationOverride(b5Story, 'w-ov', 'zonedDates.start', '2026-07-01T14:00');
+  b5Story = setDestinationOverride(b5Story, 'w-ov', 'zonedDates.end', '2026-07-01T15:00');
+  b5Story = setDestinationOverride(b5Story, 'd-ov', 'zonedDates.start', '2026-07-01T14:00');
+  b5Story = setDestinationOverride(b5Story, 'd-ov', 'zonedDates.end', '2026-07-01T15:00');
+  // Unsupported key must NOT be recorded as a ghost override
+  b5Story = setDestinationOverride(b5Story, 'w-ov', 'nonexistentField', 'ghost');
+
+  const sOv = b5Story.destinations.find((d) => d.id === 's-ov')!;
+  const wOv = b5Story.destinations.find((d) => d.id === 'w-ov')!;
+  const dOv = b5Story.destinations.find((d) => d.id === 'd-ov')!;
+  assert.ok(isSlidesAdaptation(sOv.adaptation) && sOv.adaptation.language === 'ar' && sOv.adaptation.direction === 'rtl');
+  assert.ok(sOv.adaptation.fields.dateSummary.includes('2026-07-01'));
+  assert.ok(isWebAdaptation(wOv.adaptation) && wOv.adaptation.language === 'ar' && wOv.adaptation.direction === 'rtl');
+  assert.ok(wOv.adaptation.fields.dateSummary.includes('2026-07-01'));
+  assert.equal(wOv.overrides.nonexistentField, undefined, 'unsupported override key rejected');
+  assert.ok(isStructuredDataAdaptation(dOv.adaptation) && dOv.adaptation.language === 'ar' && dOv.adaptation.direction === 'rtl');
+  assert.ok(dOv.adaptation.jsonLd.startDate?.startsWith('2026-07-01T14:00:00'));
+
+  // B6: Inferred all-day date-only event has readyForJsonLd: true and ZERO timezone prompt; malformed nonempty date emits start prompt!
+  const b6AllDay = createLinkedStory({
+    eventId: 'b6-allday',
+    title: 'All Day Event',
+    venue: 'Hall A',
+    zonedDates: { start: '2026-12-12' },
+  }, [{ id: 'd-allday', medium: 'data' }]);
+  const dAllDay = b6AllDay.destinations[0]!;
+  assert.ok(isStructuredDataAdaptation(dAllDay.adaptation));
+  assert.equal(dAllDay.adaptation.readyForJsonLd, true);
+  assert.equal(dAllDay.missingPrompts.some((p) => p.field === 'zonedDates.timeZone'), false, 'inferred all-day emits no timezone prompt');
+
+  const b6BadDate = createLinkedStory({
+    eventId: 'b6-baddate',
+    title: 'Bad Date Event',
+    venue: 'Hall A',
+    zonedDates: { start: '2026-02-30T10:00', timeZone: 'UTC' },
+  }, [{ id: 'd-bad', medium: 'data' }]);
+  const dBad = b6BadDate.destinations[0]!;
+  assert.ok(isStructuredDataAdaptation(dBad.adaptation));
+  assert.equal(dBad.adaptation.readyForJsonLd, false);
+  assert.ok(dBad.missingPrompts.some((p) => p.field === 'zonedDates.start' && p.severity === 'required'), 'malformed nonempty date emits actionable start prompt');
+
+  // Polish: Defensive copy / frozen registry, arbitrary JSON unknown payload (array & primitive), and sanitized photo URLs!
+  const specCopy = getMediumReferenceSpec('spatial-ar')!;
+  specCopy.supportStatus = 'supported';
+  assert.equal(getMediumReferenceSpec('spatial-ar')?.supportStatus, 'spec-required', 'mutating returned spec cannot alter registry');
+  assert.equal(isMediumSupportedWithProof('spatial-ar'), false);
+
+  const wireArr = serializeLinkedStory(sampleStory());
+  (wireArr.destinations as Array<Record<string, unknown>>).push({
+    id: 'future-arr',
+    medium: 'future-array-medium',
+    adaptation: [1, 'two', { three: true }],
+  });
+  const parsedArr = parseLinkedStory(JSON.stringify(wireArr));
+  const reserArr = serializeLinkedStory(parsedArr);
+  const outArr = (reserArr.destinations as Array<Record<string, unknown>>).find((d) => d.id === 'future-arr')!;
+  assert.deepEqual(outArr.adaptation, [1, 'two', { three: true }], 'arbitrary array unknown payload preserved verbatim');
+
+  const unsafePhotoStory = createLinkedStory({
+    eventId: 'unsafe-photo',
+    title: 'Photo Check',
+    photo: { src: 'javascript:evil()', alt: 'Desc' },
+    zonedDates: { start: '2026-06-12T10:00', timeZone: 'UTC' },
+  }, [{ id: 'w-p', medium: 'web' }, { id: 'd-p', medium: 'data' }]);
+  const wp = unsafePhotoStory.destinations[0]!;
+  const dp = unsafePhotoStory.destinations[1]!;
+  assert.ok(isWebAdaptation(wp.adaptation) && wp.adaptation.fields.photo?.src === undefined, 'invalid photo URL stripped from Web fields.photo');
+  assert.ok(isStructuredDataAdaptation(dp.adaptation) && dp.adaptation.interchange.fields.photo?.src === undefined, 'invalid photo URL stripped from interchange fields.photo');
+});
+
+test('Codex Round 2 regressions: same-revision language override promotion parity (B2), 640x360 512-char URL CTA viewport bounds (B4), and detached copy zonedDates.start override & clear isolation (B5)', () => {
+  // 1) B2: Promote same-revision Arabic language override on published English Slides, Web, and Structured Data ->
+  // post-promotion and post-serialize/reopen outputs match semantically (compareSemanticOutputs.equivalent === true)!
+  let langStory = createLinkedStory({
+    eventId: 'r2-lang-promote',
+    revisionTimestampIso: '2026-05-01T12:00:00.000Z',
+    title: 'Summit',
+    caption: 'English summary',
+    venue: 'Berlin Hall',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T12:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+    translations: {
+      ar: { title: 'قمة', caption: 'ملخص عربي', venue: 'قاعة برلين' },
+    },
+  }, [
+    { id: 's-pub', medium: 'slides', delivery: { status: 'published' } },
+    { id: 'w-pub', medium: 'web', delivery: { status: 'published' } },
+    { id: 'd-pub', medium: 'data', delivery: { status: 'published' } },
+  ]);
+
+  for (const id of ['s-pub', 'w-pub', 'd-pub']) {
+    langStory = setDestinationOverride(langStory, id, 'language', 'ar');
+    const cand = (langStory.destinations.find((d) => d.id === id)!.delivery.candidateRevisions ?? [])[0]!;
+    assert.ok(cand, `${id} recorded language override candidate`);
+    langStory = commitCandidateRevision(langStory, id, cand.candidateId, { nextStatus: 'ready' });
+  }
+
+  const sLang = langStory.destinations.find((d) => d.id === 's-pub')!;
+  const wLang = langStory.destinations.find((d) => d.id === 'w-pub')!;
+  const dLang = langStory.destinations.find((d) => d.id === 'd-pub')!;
+  assert.ok(isSlidesAdaptation(sLang.adaptation) && sLang.adaptation.fields.title === 'قمة' && sLang.adaptation.direction === 'rtl');
+  assert.ok(isWebAdaptation(wLang.adaptation) && wLang.adaptation.fields.title === 'قمة' && wLang.adaptation.direction === 'rtl');
+  assert.ok(isStructuredDataAdaptation(dLang.adaptation) && dLang.adaptation.jsonLd.name === 'قمة' && dLang.adaptation.direction === 'rtl');
+
+  const reopenedLang = parseLinkedStory(JSON.stringify(serializeLinkedStory(langStory)));
+  assert.equal(compareSemanticOutputs(langStory, reopenedLang).equivalent, true, 'promoted same-revision language override is semantically identical after reopen');
+
+  // 2) B4: 512-char URL on a 640x360 slide -> CTA paginates and EVERY <text y="..."> stays strictly within [0, 360]!
+  const longUrl = `https://lolly.tools/events/${'a'.repeat(485)}`;
+  assert.equal(longUrl.length, 512);
+  const narrowStory = createLinkedStory({
+    eventId: 'r2-cta-bounds',
+    title: 'Narrow Viewport Deck',
+    venue: 'Studio 1',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'UTC' },
+    url: longUrl,
+    language: 'en',
+  }, [{ id: 's-narrow', medium: 'slides', options: { aspectRatio: '16:9', width: 640 } }]);
+
+  const narrowDest = narrowStory.destinations[0]!;
+  assert.ok(isSlidesAdaptation(narrowDest.adaptation));
+  assert.equal(narrowDest.adaptation.width, 640);
+  assert.equal(narrowDest.adaptation.height, 360);
+  assert.ok(narrowDest.adaptation.slides.filter((s) => s.role === 'cta').length >= 2, 'long 512-char URL paginates CTA slides');
+  for (let i = 0; i < narrowDest.adaptation.slides.length; i++) {
+    const svg = buildMediumReferenceSvg(narrowDest, i)!;
+    const ys = [...svg.matchAll(/<text[^>]*\by="(\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+    assert.ok(ys.length > 0, `slide ${i + 1} has rendered text`);
+    for (const y of ys) {
+      assert.ok(y >= 0 && y <= 360, `slide ${i + 1} text y=${y} must stay within [0, 360]`);
+    }
+  }
+
+  // 3) B5: Detached June copy + source updated to December -> overriding zonedDates.start keeps June's end & Europe/Berlin,
+  // and clearing zonedDates.start restores the exact June snapshot across Slides, Web, and Structured Data!
+  let juneStory = createLinkedStory({
+    eventId: 'r2-detached-date',
+    title: 'June Gathering',
+    venue: 'Berlin Garden',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T12:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+  }, [
+    { id: 's-copy', medium: 'slides' },
+    { id: 'w-copy', medium: 'web' },
+    { id: 'd-copy', medium: 'data' },
+  ]);
+
+  const origS = juneStory.destinations.find((d) => d.id === 's-copy')!;
+  const origW = juneStory.destinations.find((d) => d.id === 'w-copy')!;
+  const origD = juneStory.destinations.find((d) => d.id === 'd-copy')!;
+  assert.ok(isSlidesAdaptation(origS.adaptation));
+  assert.ok(isWebAdaptation(origW.adaptation));
+  assert.ok(isStructuredDataAdaptation(origD.adaptation));
+  const origSummary = origS.adaptation.fields.dateSummary;
+  const origStart = origD.adaptation.jsonLd.startDate;
+  const origEnd = origD.adaptation.jsonLd.endDate;
+
+  for (const id of ['s-copy', 'w-copy', 'd-copy']) {
+    juneStory = detachDestination(juneStory, id);
+  }
+
+  // Update shared source to December in America/New_York
+  juneStory = applySourceChange(juneStory, {
+    zonedDates: { start: '2026-12-20T18:00', end: '2026-12-20T21:00', timeZone: 'America/New_York' },
+  }).story;
+
+  // Override ONLY zonedDates.start on each detached copy -> must keep June end (12:00) and Europe/Berlin!
+  for (const id of ['s-copy', 'w-copy', 'd-copy']) {
+    juneStory = setDestinationOverride(juneStory, id, 'zonedDates.start', '2026-06-12T11:00');
+  }
+  const sMod = juneStory.destinations.find((d) => d.id === 's-copy')!;
+  const wMod = juneStory.destinations.find((d) => d.id === 'w-copy')!;
+  const dMod = juneStory.destinations.find((d) => d.id === 'd-copy')!;
+  assert.ok(isSlidesAdaptation(sMod.adaptation));
+  assert.ok(isWebAdaptation(wMod.adaptation));
+  assert.ok(isStructuredDataAdaptation(dMod.adaptation));
+  assert.ok(sMod.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'slides copy kept June end & Europe/Berlin');
+  assert.equal(sMod.adaptation.fields.dateSummary.includes('New_York'), false);
+  assert.ok(wMod.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'web copy kept June end & Europe/Berlin');
+  assert.equal(dMod.adaptation.jsonLd.startDate, '2026-06-12T11:00:00+02:00');
+  assert.equal(dMod.adaptation.jsonLd.endDate, '2026-06-12T12:00:00+02:00');
+
+  // Clear zonedDates.start override -> restores exact original June snapshot across all 3 mediums!
+  for (const id of ['s-copy', 'w-copy', 'd-copy']) {
+    juneStory = clearDestinationOverride(juneStory, id, 'zonedDates.start');
+  }
+  const sClr = juneStory.destinations.find((d) => d.id === 's-copy')!;
+  const wClr = juneStory.destinations.find((d) => d.id === 'w-copy')!;
+  const dClr = juneStory.destinations.find((d) => d.id === 'd-copy')!;
+  assert.ok(isSlidesAdaptation(sClr.adaptation) && sClr.adaptation.fields.dateSummary === origSummary, 'slides copy restored exact June snapshot');
+  assert.ok(isWebAdaptation(wClr.adaptation) && wClr.adaptation.fields.dateSummary === origSummary, 'web copy restored exact June snapshot');
+  assert.ok(isStructuredDataAdaptation(dClr.adaptation) && dClr.adaptation.jsonLd.startDate === origStart && dClr.adaptation.jsonLd.endDate === origEnd, 'data copy restored exact June snapshot');
+
+  // 4) Codex Round 3 B5 regression: published June -> applySourceChange(December) -> detachDestination ->
+  // setDestinationOverride('zonedDates.start', '2026-06-12T11:00') -> commitCandidateRevision keeps June end & Europe/Berlin!
+  let pubJune = createLinkedStory({
+    eventId: 'r3-pub-detach-date',
+    title: 'Published June Summit',
+    venue: 'Berlin Hall',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T12:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+  }, [
+    { id: 's-pub-june', medium: 'slides', delivery: { status: 'published' } },
+    { id: 'w-pub-june', medium: 'web', delivery: { status: 'published' } },
+  ]);
+
+  pubJune = applySourceChange(pubJune, {
+    zonedDates: { start: '2026-12-20T18:00', end: '2026-12-20T21:00', timeZone: 'America/New_York' },
+  }).story;
+
+  for (const id of ['s-pub-june', 'w-pub-june']) {
+    pubJune = detachDestination(pubJune, id);
+    pubJune = setDestinationOverride(pubJune, id, 'zonedDates.start', '2026-06-12T11:00');
+    const cands = pubJune.destinations.find((d) => d.id === id)!.delivery.candidateRevisions ?? [];
+    const ovCand = cands.find((c) => c.reason === 'override')!;
+    assert.ok(ovCand, `${id} recorded override candidate on published detached copy`);
+    pubJune = commitCandidateRevision(pubJune, id, ovCand.candidateId, { nextStatus: 'ready' });
+  }
+
+  const sPubProm = pubJune.destinations.find((d) => d.id === 's-pub-june')!;
+  const wPubProm = pubJune.destinations.find((d) => d.id === 'w-pub-june')!;
+  assert.ok(isSlidesAdaptation(sPubProm.adaptation));
+  assert.ok(isWebAdaptation(wPubProm.adaptation));
+  assert.ok(sPubProm.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'published detached slides kept June end & Europe/Berlin');
+  assert.equal(sPubProm.adaptation.fields.dateSummary.includes('New_York'), false);
+  assert.ok(wPubProm.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'published detached web kept June end & Europe/Berlin');
+  assert.equal(wPubProm.adaptation.fields.dateSummary.includes('New_York'), false);
 });
