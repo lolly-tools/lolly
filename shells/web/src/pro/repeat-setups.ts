@@ -59,6 +59,17 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
       changed();
       modal.close();
     });
+    const shareGuided = singleRun(async (setup: Setup) => {
+      const { manifest, artifactDigest } = await load(setup.toolId);
+      if (manifest.version !== setup.version || artifactDigest !== setup.digest) {
+        throw new Error(t('Template changed. Review and save a new setup.'));
+      }
+      if (!el.open || busy() || account !== currentAccountScopeKey()) return;
+      const { openSetupGuidedDialog } = await import('../components/setup-guided-dialog.ts');
+      if (!el.open || busy() || account !== currentAccountScopeKey()) return;
+      modal.close(undefined, { immediate: true });
+      openSetupGuidedDialog(setup, manifest, host, { expectedDigest: artifactDigest });
+    });
     async function update(next: Setup[]) {
       await history.write(next);
       draw(next);
@@ -69,8 +80,12 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
       list.replaceChildren();
       for (const setup of next) {
         const line = document.createElement('p');
+        const guidedBtn = button(t('Share as guided form...'), () => { void shareGuided(setup).catch(report); });
+        guidedBtn.setAttribute('aria-label', t('Share {name} as guided form', { name: setup.name }));
         line.append(button(t('Reopen') + ' · ' + setup.name, () => { void apply(setup).catch(report); }),
           ' ' + setup.toolId + ' · ' + setup.format + ' ',
+          guidedBtn,
+          ' ',
           button(setup.pinned ? t('Unpin') : t('Pin'), () => {
             try { void update(remember(entries, { ...setup, pinned: !setup.pinned })).catch(report); } catch (error) { report(error); }
           }));
