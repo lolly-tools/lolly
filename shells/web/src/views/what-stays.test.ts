@@ -18,7 +18,10 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -44,6 +47,7 @@ const {
   setWhatStaysAuthoringOverride,
 } = await import('../lib/what-stays-controls.ts');
 const {
+  captureRuntimeConstraintBaseline,
   checkRequiredConstraintsForStage,
   managedRulesFromRuntime,
   setRuntimeManagedRules,
@@ -62,6 +66,7 @@ function createDesignHarness(opts: {
   managedRules?: ProtectionConstraintV1[];
   initialSelection?: string[];
   pageBounds?: { width: number; height: number };
+  activeFrameId?: string | null;
 }) {
   document.body.innerHTML = '';
   localStorage.clear();
@@ -114,7 +119,10 @@ function createDesignHarness(opts: {
       },
     },
     artboard: {
-      active: () => String(boxes.find((b) => b.kind === 'frame')?.id ?? ''),
+      active: () => {
+        if (opts.activeFrameId !== undefined) return opts.activeFrameId ?? '';
+        return String(boxes.find((b) => b.kind === 'frame')?.id ?? '');
+      },
       focus: () => {},
       onChange: () => () => {},
     },
@@ -720,4 +728,198 @@ test('review #11 & #12: rollback gates conflict release-personal AND Keep menu b
 
   setWhatStaysAuthoringEnabled(true);
   h.handle.destroy();
+});
+
+// ── Round-2 Codex adversarial review regression tests (#2, #3, #6) ──
+
+test('round-2 #2: baseline-anchored managed & embedded required rules catch live edits, deletions, and stripped envelopes', () => {
+  const initialBoxes: ConstrainedObject[] = [
+    { id: 'logo', kind: 'image', name: 'Brand Logo', x: 40, y: 40, w: 240, h: 80, fit: 'contain' },
+    { id: 'legal', kind: 'text', name: 'Locked Legal', text: 'Original Locked Legal', x: 40, y: 480, w: 600, h: 40, fontSize: 16, locked: true },
+    {
+      id: 'embedded-legal',
+      kind: 'text',
+      name: 'Embedded Legal',
+      text: 'Embedded Mandatory Line',
+      x: 40,
+      y: 530,
+      w: 600,
+      h: 40,
+      fontSize: 16,
+      [WHAT_STAYS_BOX_FIELD]: {
+        version: 1,
+        items: [
+          {
+            id: 'req-emb-words',
+            objectId: 'embedded-legal',
+            kind: 'words',
+            tier: 'required',
+            expected: { text: 'Embedded Mandatory Line' },
+            authority: {
+              source: 'Compliance Policy',
+              sourceKind: 'managed',
+              whoMayChange: 'Compliance Team',
+              ruleId: 'comp-1',
+            },
+          },
+        ],
+      },
+    },
+  ];
+
+  let liveBoxes: ConstrainedObject[] = structuredClone(initialBoxes);
+  const runtime = {
+    getModel: () => [
+      { id: 'boxes', value: liveBoxes },
+      { id: 'textDocument', value: '' },
+    ],
+  } as unknown as Runtime;
+
+  const draft: DesignToolDraftV1 = {
+    schemaVersion: 1,
+    id: 'issued-baseline-test',
+    name: 'Issued Baseline Test',
+    version: '1.0.0',
+    presentation: 'sidebar',
+    formats: ['png'],
+    inputs: [],
+    variants: [],
+    defaultVariant: 'default',
+    choices: [],
+    recipes: [],
+    issuer: { name: 'SUSE Brand Office' },
+  };
+  setDesignToolDraft(runtime, draft);
+  captureRuntimeConstraintBaseline(runtime);
+
+  // Baseline passes cleanly before edits.
+  assert.equal(checkRequiredConstraintsForStage(runtime, 'save').ok, true);
+
+  // Now mutate live boxes: edit locked legal text, distort logo, and DELETE the embedded required box.
+  liveBoxes = [
+    { id: 'logo', kind: 'image', name: 'Brand Logo', x: 40, y: 40, w: 240, h: 200, fit: 'contain' },
+    { id: 'legal', kind: 'text', name: 'Locked Legal', text: 'Tampered Legal Copy', x: 40, y: 480, w: 600, h: 40, fontSize: 16, locked: true },
+  ];
+
+  // Derived rules stay anchored to initial baseline, NOT live mutated boxes.
+  const rules = managedRulesFromRuntime(runtime);
+  const legalRule = rules.find((r) => r.objectId === 'legal' && r.kind === 'words');
+  assert.equal(legalRule?.expected?.text, 'Original Locked Legal', 'locked text rule stays anchored to load baseline');
+  assert.ok(rules.some((r) => r.objectId === 'embedded-legal' && r.tier === 'required'), 'deleted embedded required rule still enforced from baseline');
+
+  for (const stage of ['save', 'share', 'render'] as const) {
+    const res = checkRequiredConstraintsForStage(runtime, stage);
+    assert.equal(res.ok, false, `stage ${stage} blocks edits and deletions against baseline`);
+    assert.ok(res.findings.some((f) => f.objectId === 'legal'), `stage ${stage} flags edited locked legal`);
+    assert.ok(res.findings.some((f) => f.objectId === 'logo'), `stage ${stage} flags stretched logo`);
+    assert.ok(res.findings.some((f) => f.objectId === 'embedded-legal' && f.code === 'missing-object'), `stage ${stage} flags deleted embedded required box`);
+  }
+
+  // Stripping keepConstraints without editing text is ALSO caught against the baseline!
+  liveBoxes = structuredClone(initialBoxes).map((b) =>
+    b.id === 'embedded-legal' ? { ...b, [WHAT_STAYS_BOX_FIELD]: null } : b,
+  );
+  const strippedRes = checkRequiredConstraintsForStage(runtime, 'save');
+  assert.equal(strippedRes.ok, false, 'wiping embedded keepConstraints is blocked on save');
+  assert.ok(strippedRes.findings.some((f) => f.code === 'required-rule-tampered' && f.objectId === 'embedded-legal'));
+});
+
+test('round-2 #3: scoped saves, URL-triggered exports, and ordinary Share dialog all invoke the required-constraint gate', () => {
+  const webSrc = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const savingSrc = readFileSync(join(webSrc, 'views', 'tool-actions', 'saving.ts'), 'utf8');
+  const gatePos = savingSrc.indexOf("checkRequiredConstraintsForStage(runtime, 'save')");
+  const scopedPos = savingSrc.indexOf('saveInDocumentScope(manifest.id)');
+  assert.ok(gatePos > 0 && scopedPos > 0 && gatePos < scopedPos, 'saving.ts checks required constraints BEFORE scoped saveInScope branch');
+
+  const exportingSrc = readFileSync(join(webSrc, 'views', 'tool', 'exporting.ts'), 'utf8');
+  const linkStart = exportingSrc.indexOf('export async function linkExport(');
+  const linkGate = exportingSrc.indexOf("checkRequiredConstraintsForStage(runtime, 'render')", linkStart);
+  const linkExportCall = exportingSrc.indexOf('await runtime.export(', linkStart);
+  assert.ok(linkStart > 0 && linkGate > linkStart && linkGate < linkExportCall, 'linkExport checks required constraints BEFORE runtime.export');
+
+  const sharedSrc = readFileSync(join(webSrc, 'views', 'tool', 'shared.ts'), 'utf8');
+  const shareStart = sharedSrc.indexOf('export function showShareDialog(');
+  const shareGate = sharedSrc.indexOf("checkRequiredConstraintsForStage(runtime, 'share')", shareStart);
+  const openSharePos = sharedSrc.indexOf('openShareDialog(', shareStart);
+  assert.ok(shareStart > 0 && shareGate > shareStart && openSharePos > shareStart, 'showShareDialog checks required constraints before opening Share dialog');
+  assert.match(sharedSrc.slice(shareStart, shareGate + 260), /if \(!gate\.ok\) \{\s*announce\(gate\.message\);\s*return;\s*\}/);
+
+  const sessionSrc = readFileSync(join(webSrc, 'views', 'tool', 'session.ts'), 'utf8');
+  assert.match(sessionSrc, /captureRuntimeConstraintBaseline\(tview\.runtime\)/, 'session mount captures immutable constraint baseline on load');
+});
+
+test('round-2 #6: larger-page resizes ONLY the active unlocked frame, refuses ambiguous/locked frames, and revalidates before commit', async () => {
+  const conflictBoxes = (opts: { frame1Locked?: boolean; twoFrames?: boolean } = {}): Box[] => {
+    const headline = setPersonalConstraint(
+      {
+        id: 'headline',
+        kind: 'text',
+        name: 'Long Headline',
+        text: 'Veranstaltungsuebersicht fuer offene Infrastruktur und barrierefreie Gestaltung 2026',
+        x: 40,
+        y: 120,
+        w: 360,
+        h: 120,
+        fontSize: 44,
+        fg: '#0c322c',
+      },
+      'words',
+      { expected: { minFontSize: 40 } },
+    ).box as unknown as Box;
+    const legal = setPersonalConstraint(
+      { id: 'legal', kind: 'text', name: 'Legal Line', text: '© 2026 SUSE LLC. All rights reserved.', x: 40, y: 240, w: 360, h: 40, fontSize: 16, fg: '#334155' },
+      'position',
+    ).box as unknown as Box;
+    const frames: Box[] = [
+      { id: 'page-1', kind: 'frame', name: 'Poster 1', x: 0, y: 0, w: 440, h: 300, ...(opts.frame1Locked ? { locked: true } : {}) },
+      ...(opts.twoFrames ? [{ id: 'page-2', kind: 'frame', name: 'Poster 2', x: 500, y: 0, w: 440, h: 300 } as Box] : []),
+    ];
+    return [...frames, headline, legal];
+  };
+
+  // (a) Two frames with page-1 active: ONLY page-1 is resized; page-2 stays untouched.
+  const hTwoActive = createDesignHarness({
+    boxes: conflictBoxes({ twoFrames: true }),
+    managedRules: [REQUIRED_LEGAL],
+    activeFrameId: 'page-1',
+  });
+  hTwoActive.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const btnA = hTwoActive.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-safe-alternative="larger-page"]');
+  assert.ok(btnA);
+  btnA.click();
+  await Promise.resolve();
+  assert.ok(Number(hTwoActive.getBoxes().find((b) => b.id === 'page-1')?.h) > 300, 'active frame page-1 resized');
+  assert.equal(Number(hTwoActive.getBoxes().find((b) => b.id === 'page-2')?.h), 300, 'secondary frame page-2 left untouched');
+  hTwoActive.handle.destroy();
+
+  // (b) Two frames with NO active frame and ambiguous ownership: refused (neither frame resized).
+  const hAmbiguous = createDesignHarness({
+    boxes: conflictBoxes({ twoFrames: true }),
+    managedRules: [REQUIRED_LEGAL],
+    activeFrameId: '',
+  });
+  hAmbiguous.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const btnB = hAmbiguous.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-safe-alternative="larger-page"]');
+  assert.ok(btnB);
+  btnB.click();
+  await Promise.resolve();
+  assert.equal(Number(hAmbiguous.getBoxes().find((b) => b.id === 'page-1')?.h), 300, 'ambiguous frame page-1 NOT resized');
+  assert.equal(Number(hAmbiguous.getBoxes().find((b) => b.id === 'page-2')?.h), 300, 'ambiguous frame page-2 NOT resized');
+  assert.match(hAmbiguous.handle.tryVariations.el.querySelector('[data-try-alerts]')?.textContent || '', /Could not apply that safe alternative/i);
+  hAmbiguous.handle.destroy();
+
+  // (c) Active frame is locked: refused (never bypasses frame lock).
+  const hLocked = createDesignHarness({
+    boxes: conflictBoxes({ frame1Locked: true }),
+    managedRules: [REQUIRED_LEGAL],
+    activeFrameId: 'page-1',
+  });
+  hLocked.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const btnC = hLocked.handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-safe-alternative="larger-page"]');
+  assert.ok(btnC);
+  btnC.click();
+  await Promise.resolve();
+  assert.equal(Number(hLocked.getBoxes().find((b) => b.id === 'page-1')?.h), 300, 'locked active frame NOT resized');
+  assert.match(hLocked.handle.tryVariations.el.querySelector('[data-try-alerts]')?.textContent || '', /Could not apply that safe alternative/i);
+  hLocked.handle.destroy();
 });

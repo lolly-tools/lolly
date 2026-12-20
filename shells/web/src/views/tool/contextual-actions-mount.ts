@@ -615,14 +615,51 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     }
 
     let changed = false;
-    let resizedFrame = false;
+    let targetFrameId: string | null = null;
     const frameKind = design.model.frame?.frameKind || 'frame';
+    const frameField = design.model.frame?.frameField || 'frame';
     const activeFrameId = design.artboard?.active?.() || '';
+    const pages = design.pages ? design.pages.get() : [];
+    const lockedIds = effectiveLockedIds(boxes, pages, lockedField, idField);
+
+    if (alt.proposedPage) {
+      const frames = boxes.filter((b) => b && String(b[kindField] ?? '') === frameKind);
+      if (activeFrameId) {
+        const activeFrame = frames.find((f, idx) => String(f[idField] ?? idx) === activeFrameId);
+        targetFrameId = activeFrame ? String(activeFrame[idField] ?? '') : null;
+      } else if (frames.length === 1) {
+        targetFrameId = String(frames[0]?.[idField] ?? '');
+      } else if (frames.length > 1) {
+        // Resolve a unique owning frame when patched/selected items share one frame parent.
+        const refIds = new Set([
+          ...Object.keys(alt.boxPatches ?? {}),
+          ...design.selection.get(),
+        ]);
+        const owners = new Set<string>();
+        for (const b of boxes) {
+          if (!b) continue;
+          const id = String(b[idField] ?? '');
+          if (refIds.size > 0 && !refIds.has(id)) continue;
+          const owner = typeof b[frameField] === 'string' && b[frameField] ? String(b[frameField]) : '';
+          if (owner) owners.add(owner);
+        }
+        if (owners.size === 1) {
+          const [onlyOwner] = owners;
+          if (onlyOwner && frames.some((f) => String(f[idField] ?? '') === onlyOwner)) {
+            targetFrameId = onlyOwner;
+          }
+        }
+      }
+      // Refuse if no unambiguous unlocked target frame exists (never resize every frame or bypass locks).
+      if (!targetFrameId || lockedIds.has(targetFrameId)) return false;
+    }
+
+    let resizedFrame = false;
     const next = boxes.map((box, i) => {
       if (!box) return box;
       const id = String(box[idField] ?? i);
       let updated = box;
-      if (alt.proposedPage && String(box[kindField] ?? '') === frameKind && (!activeFrameId || id === activeFrameId)) {
+      if (alt.proposedPage && id === targetFrameId) {
         const copy = cloneBox(updated);
         copy[wField] = alt.proposedPage.width;
         copy[hField] = alt.proposedPage.height;
@@ -632,6 +669,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
       }
       const patch = alt.boxPatches?.[id];
       if (patch) {
+        if (lockedIds.has(id)) return box;
         const applied = applyBoxPatch(updated, patch, patchFieldNames);
         if (applied.changed) {
           updated = applied.box;
@@ -643,6 +681,21 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     // Fail honestly if a larger-page alternative has no real artboard frame to commit through undo history.
     if (alt.proposedPage && !resizedFrame) return false;
     if (!changed) return false;
+
+    // Revalidate the actual resized/patched box array against active constraints BEFORE committing.
+    const beforeObjs = toConstrainedObjects(boxes);
+    const afterObjs = toConstrainedObjects(next);
+    const activeConstraints = collectDocumentConstraints(beforeObjs, inherited);
+    if (activeConstraints.constraints.length > 0) {
+      const check = validateConstraints(afterObjs, activeConstraints, {
+        stage: 'variation',
+        beforeObjects: beforeObjs,
+        textDocument: design.model.getInput('textDocument'),
+        page: alt.proposedPage ?? resolvePageBounds(next),
+      });
+      if (!check.valid) return false;
+    }
+
     design.model.commit(next, undefined, alt.label);
     return true;
   };

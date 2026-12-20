@@ -15,6 +15,7 @@ import type { ExportAudio } from '../../bridge/audio-envelope.ts';
 import { promptDialog } from '../../components/confirm-dialog.ts';
 import type { ToolDesignSystemRegistry } from '../tool-design-system-context.ts';
 import { t } from '../../i18n.ts';
+import { announce } from '../../a11y.ts';
 import { urlProfileValue } from '../../lib/press-profile-embed.ts';
 import { openShareDialog } from '../../components/share-dialog.ts';
 import type { ShareDialogLolly } from '../../components/share-dialog.ts';
@@ -861,8 +862,24 @@ export function showShareDialog(
   // Sharing starts from the latest address: a write still settling goes out now.
   flushAddressWrites();
   if (exportScope && !exportScope.dispatchEvent(new CustomEvent('lolly:share-open', { cancelable: true }))) return;
-  updateRouteParams({ _dialog: 'share', share: null });
-  openShareDialog({ ...shareDialogOptions(runtime, exportScope, manifest, lolly), onClose: () => { if (exportScope?.isConnected) updateRouteParams({ _dialog: null }); } });
+  const openNow = (): void => {
+    updateRouteParams({ _dialog: 'share', share: null });
+    openShareDialog({ ...shareDialogOptions(runtime, exportScope, manifest, lolly), onClose: () => { if (exportScope?.isConnected) updateRouteParams({ _dialog: null }); } });
+  };
+  if (manifest.id === 'design') {
+    const wasConnected = Boolean(exportScope?.isConnected);
+    void import('../../lib/what-stays-gate.ts').then(({ checkRequiredConstraintsForStage }) => {
+      if (wasConnected && !exportScope?.isConnected) return;
+      const gate = checkRequiredConstraintsForStage(runtime, 'share');
+      if (!gate.ok) {
+        announce(gate.message);
+        return;
+      }
+      openNow();
+    });
+    return;
+  }
+  openNow();
 }
 
 /** The document as a save elsewhere sends it (the Share dialog's sections, the scope

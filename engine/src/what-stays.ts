@@ -31,7 +31,7 @@ export type ConstraintActorRole = 'author' | 'editor' | 'recipient';
 export interface ManagedRuleAuthority {
   /** Human-readable origin, e.g. "Brand policy" or "Legal template". */
   source: string;
-  sourceKind: 'brand-policy' | 'template' | 'managed' | 'recipient-policy';
+  sourceKind: 'brand-policy' | 'template' | 'managed' | 'recipient-policy' | (string & {});
   /** Plain-English owner who may alter this required rule. */
   whoMayChange: string;
   ruleId: string;
@@ -473,20 +473,14 @@ function stableJson(value: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableJson(rec[k])}`).join(',')}}`;
 }
 
-function objectVisualDiffers(
+function objectSnapshotDiffers(
   before: ConstrainedObject | undefined,
   after: ConstrainedObject | undefined,
   beforeTextDoc?: unknown,
   afterTextDoc?: unknown,
 ): boolean {
   if (!before || !after) return true;
-  const fields = ['x', 'y', 'w', 'h', 'rot', 'fontSize', 'fg', 'color', 'bg', 'fill', 'weight', 'fit', 'imgpos', 'image', 'imageSrc', 'hidden', 'locked', 'textStory'];
-  for (const key of fields) {
-    if (stableJson(before[key] ?? null) !== stableJson(after[key] ?? null)) return true;
-  }
-  if (stableJson(normalizeFraming(before.imageFraming)) !== stableJson(normalizeFraming(after.imageFraming))) {
-    return true;
-  }
+  if (stableJson(before) !== stableJson(after)) return true;
   if (extractObjectText(before, beforeTextDoc) !== extractObjectText(after, afterTextDoc)) return true;
   return false;
 }
@@ -554,10 +548,10 @@ function parseAuthority(raw: unknown): ManagedRuleAuthority | undefined {
   const whoMayChange = typeof raw.whoMayChange === 'string' && raw.whoMayChange.trim()
     ? raw.whoMayChange.trim()
     : '';
-  const skRaw = typeof raw.sourceKind === 'string' ? raw.sourceKind : 'managed';
+  // Preserve unfamiliar sourceKind strings verbatim for forward compatibility.
   const sourceKind: ManagedRuleAuthority['sourceKind'] =
-    skRaw === 'brand-policy' || skRaw === 'template' || skRaw === 'managed' || skRaw === 'recipient-policy'
-      ? skRaw
+    typeof raw.sourceKind === 'string' && raw.sourceKind.trim()
+      ? raw.sourceKind.trim()
       : 'managed';
   const ruleId = typeof raw.ruleId === 'string' && raw.ruleId.trim() ? raw.ruleId.trim() : 'required-rule';
   const note = typeof raw.note === 'string' && raw.note.trim() ? raw.note.trim() : undefined;
@@ -583,6 +577,7 @@ function parseAuthority(raw: unknown): ManagedRuleAuthority | undefined {
 function parseExpectation(raw: unknown): ConstraintExpectation | undefined {
   if (!isRecord(raw)) return undefined;
   const out: ConstraintExpectation = {};
+  const rawOut: Record<string, unknown> = out;
   for (const [k, v] of Object.entries(raw)) {
     if (k === 'text' && typeof v === 'string') {
       out.text = v;
@@ -594,23 +589,30 @@ function parseExpectation(raw: unknown): ConstraintExpectation | undefined {
     } else if (k === 'position' && isRecord(v)) {
       const x = optionalFinite(v.x);
       const y = optionalFinite(v.y);
-      if (x !== undefined && y !== undefined) out.position = { x, y };
+      if (x !== undefined && y !== undefined) {
+        out.position = { ...(deepCloneValue(v) as Record<string, unknown>), x, y } as { x: number; y: number };
+      } else {
+        rawOut[k] = deepCloneValue(v);
+      }
     } else if (k === 'focalSubject' && isRecord(v)) {
       const x = optionalFinite(v.x);
       const y = optionalFinite(v.y);
       const radius = optionalFinite(v.radius);
       if (x !== undefined && y !== undefined) {
         out.focalSubject = {
+          ...(deepCloneValue(v) as Record<string, unknown>),
           x: clamp(x, 0, 100),
           y: clamp(y, 0, 100),
           ...(radius !== undefined ? { radius: clamp(radius, 0, 50) } : {}),
-        };
+        } as FocalSubjectRegion;
+      } else {
+        rawOut[k] = deepCloneValue(v);
       }
     } else if (k === 'minWidth' || k === 'minHeight' || k === 'minFontSize') {
       const n = optionalFinite(v);
       if (n !== undefined && n > 0) out[k] = n;
     } else {
-      out[k] = deepCloneValue(v);
+      rawOut[k] = deepCloneValue(v);
     }
   }
   return Object.keys(out).length ? out : undefined;
@@ -673,7 +675,11 @@ export function readBoxConstraints(
   }
   if (Array.isArray(raw)) {
     const items = raw
-      .map((entry, idx) => parseConstraintEntry(entry, boxId, idx))
+      .map((entry, idx) => {
+        const parsed = parseConstraintEntry(entry, boxId, idx);
+        if (!parsed) return null;
+        return boxId ? { ...parsed, objectId: boxId } : parsed;
+      })
       .filter((entry): entry is ProtectionConstraintV1 => entry !== null);
     return { version: WHAT_STAYS_SCHEMA_VERSION, items };
   }
@@ -1290,6 +1296,33 @@ export function validateConstraints(
   const ordered = sortConstraintsPrecedence(constraintSet.constraints);
   const supersededByRequired = new Set<string>();
 
+  // Verify embedded required rules present in beforeObjects were not stripped,
+  // downgraded, or redirected onto another objectId.
+  if (!canOverrideRequired && opts.beforeObjects) {
+    for (const [id, beforeObj] of beforeMap) {
+      const afterObj = afterMap.get(id);
+      if (!afterObj) continue;
+      const tampered = findTamperedRequiredRule(beforeObj, afterObj, id);
+      if (!tampered) continue;
+      const objName = objectLabel(beforeObj, id, beforeTextDoc);
+      const source = tampered.authority?.source || 'Managed policy';
+      const who = tampered.authority?.whoMayChange || 'Policy owner';
+      findings.push({
+        code: 'required-rule-tampered',
+        severity: 'error',
+        blocking: true,
+        stage,
+        tier: 'required',
+        constraintId: tampered.id,
+        kind: tampered.kind,
+        objectId: id,
+        objectName: objName,
+        message: `Cannot remove or alter required rule "${tampered.kind}" on "${objName}". Required by ${source} (${who} may change this rule).`,
+        ...(tampered.authority ? { authority: tampered.authority } : {}),
+      });
+    }
+  }
+
   for (const c of ordered) {
     const afterObj = afterMap.get(c.objectId);
     const beforeObj = beforeMap.get(c.objectId);
@@ -1338,7 +1371,7 @@ export function validateConstraints(
     if (!isKnownConstraintKind(c.kind)) {
       if (isRequired) {
         const mutated = beforeObj
-          ? objectVisualDiffers(beforeObj, afterObj, beforeTextDoc, afterTextDoc)
+          ? objectSnapshotDiffers(beforeObj, afterObj, beforeTextDoc, afterTextDoc)
           : false;
         const failClosed = mutated || stage === 'variation';
         findings.push({
@@ -1632,6 +1665,22 @@ export function validateConstraints(
   };
 }
 
+function readRawConstraintItems(box: ConstrainedObject | undefined): ProtectionConstraintV1[] {
+  const raw = box ? box[WHAT_STAYS_BOX_FIELD] : undefined;
+  if (!raw || typeof raw !== 'object') return [];
+  const rawList = Array.isArray(raw)
+    ? raw
+    : (isRecord(raw) && Array.isArray(raw.items) ? raw.items : []);
+  const out: ProtectionConstraintV1[] = [];
+  for (let i = 0; i < rawList.length; i++) {
+    const entry = rawList[i];
+    if (!isRecord(entry)) continue;
+    const parsed = parseConstraintEntry(entry, '', i);
+    if (parsed) out.push(parsed);
+  }
+  return out;
+}
+
 function findTamperedRequiredRule(
   beforeBox: ConstrainedObject | undefined,
   afterBox: ConstrainedObject | undefined,
@@ -1642,13 +1691,16 @@ function findTamperedRequiredRule(
   if (!beforeRequired.length) return null;
   if (!afterBox) return beforeRequired[0]!;
 
-  const afterRequired = readBoxConstraints(afterBox, objectId).items.filter((c) => c.tier === 'required');
+  // Inspect raw entries WITHOUT rewriting objectId so array-form or object-form
+  // redirection of a required rule onto another objectId is caught and rejected.
+  const afterRawRequired = readRawConstraintItems(afterBox).filter((c) => c.tier === 'required');
   for (const req of beforeRequired) {
-    const match = afterRequired.find(
+    const match = afterRawRequired.find(
       (cand) =>
         cand.id === req.id
         && cand.kind === req.kind
         && cand.tier === 'required'
+        && (cand.objectId === '' || cand.objectId === objectId)
         && stableJson(cand.expected ?? null) === stableJson(req.expected ?? null)
         && stableJson(cand.authority ?? null) === stableJson(req.authority ?? null),
     );
@@ -1737,6 +1789,23 @@ export function validateOperations(
     }
 
     // 2. Validate against the PRE-operation constraint set (never trusting post-patch policy).
+    const preBaselineRes = op.textDocument !== undefined
+      ? validateConstraints(beforeSnap, preConstraints, {
+        stage: 'edit',
+        beforeObjects: beforeSnap,
+        beforeTextDocument: currentTextDoc,
+        textDocument: currentTextDoc,
+        page: opts.page,
+        actor,
+        inheritedRequired: inherited,
+      })
+      : null;
+    const preBlockingKeys = new Set(
+      (preBaselineRes?.blockingFindings ?? []).map(
+        (f) => `${f.code}\0${f.constraintId}\0${f.objectId}`,
+      ),
+    );
+
     const res = validateConstraints(candidate, preConstraints, {
       stage: 'edit',
       beforeObjects: beforeSnap,
@@ -1747,22 +1816,29 @@ export function validateOperations(
       inheritedRequired: inherited,
     });
 
-    // Only required-rule blocking findings targeting this operation stop execution.
-    const relevantBlocking = res.blockingFindings.filter(
-      (f) => f.tier === 'required' && (
-        f.objectId === op.objectId
-        || f.conflictingObjectIds?.includes(op.objectId)
-      ),
-    );
+    // Required blocking findings targeting this operation stop execution.
+    // When an operation updates document-wide `textDocument`, also catch ANY newly
+    // introduced required violation on another object in the document.
+    const relevantBlocking = res.blockingFindings.filter((f) => {
+      if (f.tier !== 'required') return false;
+      if (f.objectId === op.objectId || f.conflictingObjectIds?.includes(op.objectId)) return true;
+      if (op.textDocument !== undefined) {
+        return !preBlockingKeys.has(`${f.code}\0${f.constraintId}\0${f.objectId}`);
+      }
+      return false;
+    });
 
     allFindings.push(...res.findings);
 
     if (relevantBlocking.length > 0) {
       const first = relevantBlocking[0]!;
+      const failingObj = candidate.find((o) => o.id === first.objectId)
+        ?? beforeSnap.find((o) => o.id === first.objectId)
+        ?? targetBefore;
       blockedOperations.push({
         opId: op.opId,
-        objectId: op.objectId,
-        objectName: objectLabel(targetBefore, op.objectId, currentTextDoc),
+        objectId: first.objectId,
+        objectName: objectLabel(failingObj, first.objectId, currentTextDoc),
         constraintId: first.constraintId,
         kind: first.kind,
         tier: first.tier,

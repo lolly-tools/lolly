@@ -103,6 +103,14 @@ export async function performSave(ta: ActionsCtx,
   const btn = (saveBtnEl ??
     el?.querySelector('[data-action="save"]')) as HTMLButtonElement | null;
   if (!btn || btn.dataset.saving) return false;
+  if (manifest.id === 'design') {
+    const { checkRequiredConstraintsForStage } = await import('../../lib/what-stays-gate.ts');
+    const gate = checkRequiredConstraintsForStage(runtime, 'save');
+    if (!gate.ok) {
+      announce(gate.message);
+      return false;
+    }
+  }
   const scoped = opts?.device ? null : saveInDocumentScope(manifest.id);
   if (scoped) return saveInScope(ta, btn, scoped);
   const label = btn.querySelector<HTMLElement>('[data-save-label]') ?? btn;
@@ -115,17 +123,6 @@ export async function performSave(ta: ActionsCtx,
     // session) so a re-save updates it in place; only mint a new slot the first time.
     const slot = ta.activeSlot || `${manifest.id}:${Date.now()}`;
     const data = ta.automaticHistory ? keptSnapshot(ta) : sessionSnapshot(ta);
-    if (manifest.id === 'design') {
-      const { checkRequiredConstraintsForStage } = await import('../../lib/what-stays-gate.ts');
-      const gate = checkRequiredConstraintsForStage(runtime, 'save', { boxes: data.boxes, textDocument: data.textDocument });
-      if (!gate.ok) {
-        label.textContent = idle;
-        btn.toggleAttribute('disabled', false);
-        delete btn.dataset.saving;
-        announce(gate.message);
-        return false;
-      }
-    }
     // Durable FIRST. The thumbnail is best-effort decoration, but it used to be
     // AWAITED ahead of the write - so in a throttled tab (hidden or occluded:
     // rAF frozen, waitForQuiescence stalled) the put trailed the click by up to

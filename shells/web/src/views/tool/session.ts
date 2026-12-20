@@ -110,8 +110,9 @@ function maybeMountDesignContextualBar(
   void Promise.all([
     import('./contextual-actions-mount.ts'),
     import('../../lib/what-stays-gate.ts'),
-  ]).then(([{ mountDesignContextualActions }, { managedRulesFromRuntime }]) => {
+  ]).then(([{ mountDesignContextualActions }, { captureRuntimeConstraintBaseline, managedRulesFromRuntime }]) => {
     if (!viewEl.isConnected || mountLifecycle.disposed) return;
+    captureRuntimeConstraintBaseline(tview.runtime);
     const handle = mountDesignContextualActions({
       stageEl,
       canvasEl,

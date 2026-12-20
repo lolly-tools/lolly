@@ -974,3 +974,378 @@ test('review #10: lossless preservation of unknown metadata, nested extra, autho
   const unk69 = env.items.find((i) => i.id === 'unk-69')!;
   assert.deepEqual(unk69.extra?.extra, { originalNested: 69 }, 'nested item extra preserved without flattening');
 });
+
+// ── Round-2 Codex adversarial review regression tests (#1, #4, #5, #7) ──
+
+test('round-2 #1: array-form and object-form patches cannot redirect a required rule onto another objectId', () => {
+  const embeddedLegal: ConstrainedObject = {
+    id: 'legal-embedded',
+    kind: 'text',
+    name: 'Legal Notice',
+    text: 'Mandatory regulatory notice.',
+    x: 40,
+    y: 500,
+    w: 600,
+    h: 40,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 1,
+      items: [
+        {
+          id: 'req-embedded-words',
+          objectId: 'legal-embedded',
+          kind: 'words',
+          tier: 'required',
+          expected: { text: 'Mandatory regulatory notice.' },
+          authority: LEGAL_AUTHORITY,
+        },
+      ],
+    },
+  };
+  const headline: ConstrainedObject = {
+    id: 'headline',
+    kind: 'text',
+    name: 'Headline',
+    text: 'Launch Title',
+    x: 40,
+    y: 100,
+    w: 500,
+    h: 60,
+  };
+
+  const opRes = validateOperations(
+    [embeddedLegal, headline],
+    [
+      {
+        opId: 'redirect-array-form',
+        objectId: 'legal-embedded',
+        action: 'update',
+        patch: {
+          [WHAT_STAYS_BOX_FIELD]: [
+            {
+              id: 'req-embedded-words',
+              objectId: 'headline',
+              kind: 'words',
+              tier: 'required',
+              expected: { text: 'Mandatory regulatory notice.' },
+              authority: LEGAL_AUTHORITY,
+            },
+          ],
+        },
+      },
+      {
+        opId: 'redirect-object-form',
+        objectId: 'legal-embedded',
+        action: 'update',
+        patch: {
+          [WHAT_STAYS_BOX_FIELD]: {
+            version: 1,
+            items: [
+              {
+                id: 'req-embedded-words',
+                objectId: 'headline',
+                kind: 'words',
+                tier: 'required',
+                expected: { text: 'Mandatory regulatory notice.' },
+                authority: LEGAL_AUTHORITY,
+              },
+            ],
+          },
+        },
+      },
+    ],
+    { actor: { role: 'recipient', canOverrideRequired: false } },
+  );
+
+  assert.equal(opRes.valid, false);
+  assert.deepEqual(
+    opRes.blockedOperations.map((b) => b.opId),
+    ['redirect-array-form', 'redirect-object-form'],
+    'both array-form and object-form required-rule redirections are rejected',
+  );
+  assert.ok(opRes.findings.every((f) => f.code === 'required-rule-tampered'));
+
+  // Direct stage validation with beforeObjects also catches stripped or redirected embedded rules even if text stays unchanged.
+  const strippedBox: ConstrainedObject = { ...embeddedLegal, [WHAT_STAYS_BOX_FIELD]: null };
+  const strippedCheck = validateConstraints(
+    [strippedBox, headline],
+    collectDocumentConstraints([embeddedLegal, headline]),
+    { stage: 'save', beforeObjects: [embeddedLegal, headline] },
+  );
+  assert.equal(strippedCheck.valid, false);
+  assert.ok(strippedCheck.blockingFindings.some((f) => f.code === 'required-rule-tampered' && f.objectId === 'legal-embedded'));
+});
+
+test('round-2 #4: unknown required rule fails closed on ANY object mutation including opacity and custom metadata', () => {
+  const sealedObj: ConstrainedObject = {
+    id: 'seal-badge',
+    kind: 'box',
+    name: 'Certification Seal',
+    x: 40,
+    y: 40,
+    w: 140,
+    h: 140,
+    opacity: 1,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 2,
+      items: [
+        {
+          id: 'req-future-seal',
+          objectId: 'seal-badge',
+          kind: 'future-hologram-lock',
+          tier: 'required',
+          authority: {
+            source: 'Certification authority',
+            sourceKind: 'managed',
+            whoMayChange: 'Compliance officer',
+            ruleId: 'cert-seal-v2',
+          },
+        },
+      ],
+    },
+  };
+
+  const untouched = validateConstraints([sealedObj], collectDocumentConstraints([sealedObj]), {
+    stage: 'save',
+    beforeObjects: [sealedObj],
+  });
+  assert.equal(untouched.valid, true, 'untouched object with unknown required rule passes save');
+
+  const opRes = validateOperations(
+    [sealedObj],
+    [
+      { opId: 'hide-via-opacity', objectId: 'seal-badge', action: 'update', patch: { opacity: 0 } },
+      { opId: 'custom-meta-edit', objectId: 'seal-badge', action: 'update', patch: { customMeta: 'tampered' } },
+    ],
+    { actor: { role: 'recipient', canOverrideRequired: false } },
+  );
+  assert.equal(opRes.valid, false);
+  assert.deepEqual(
+    opRes.blockedOperations.map((b) => b.opId),
+    ['hide-via-opacity', 'custom-meta-edit'],
+    'opacity and custom metadata edits on an unknown-required object fail closed',
+  );
+  assert.ok(opRes.findings.some((f) => f.code === 'unknown-required' && f.blocking));
+});
+
+test('round-2 #5: cross-object textDocument story mutation targeting another box is blocked and identifies the protected box', () => {
+  const originalTextDoc = JSON.stringify({
+    version: 1,
+    stories: [
+      {
+        version: 1,
+        id: 'story-legal',
+        revision: 1,
+        source: 'Approved composed legal copy.',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['legal-story-frame'],
+      },
+      {
+        version: 1,
+        id: 'story-headline',
+        revision: 1,
+        source: 'Draft Headline',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['headline'],
+      },
+    ],
+    styles: [],
+    fonts: [],
+  });
+  const tamperedTextDoc = JSON.stringify({
+    version: 1,
+    stories: [
+      {
+        version: 1,
+        id: 'story-legal',
+        revision: 2,
+        source: 'Sneaky cross-object legal overwrite.',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['legal-story-frame'],
+      },
+      {
+        version: 1,
+        id: 'story-headline',
+        revision: 2,
+        source: 'Updated Headline',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['headline'],
+      },
+    ],
+    styles: [],
+    fonts: [],
+  });
+  const safeHeadlineDoc = JSON.stringify({
+    version: 1,
+    stories: [
+      {
+        version: 1,
+        id: 'story-legal',
+        revision: 1,
+        source: 'Approved composed legal copy.',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['legal-story-frame'],
+      },
+      {
+        version: 1,
+        id: 'story-headline',
+        revision: 2,
+        source: 'Safe Headline Edit',
+        paragraphs: [],
+        breaks: [],
+        spans: [],
+        inlines: [],
+        frameIds: ['headline'],
+      },
+    ],
+    styles: [],
+    fonts: [],
+  });
+
+  const legalBox: ConstrainedObject = {
+    id: 'legal-story-frame',
+    kind: 'text',
+    name: 'Composed Legal',
+    text: '',
+    textStory: 'story-legal',
+    x: 40,
+    y: 480,
+    w: 600,
+    h: 60,
+    fontSize: 16,
+  };
+  const headlineBox: ConstrainedObject = {
+    id: 'headline',
+    kind: 'text',
+    name: 'Headline',
+    text: '',
+    textStory: 'story-headline',
+    x: 40,
+    y: 80,
+    w: 600,
+    h: 80,
+    fontSize: 36,
+  };
+  const requiredStoryRule: ProtectionConstraintV1 = {
+    id: 'req-story-words',
+    objectId: 'legal-story-frame',
+    kind: 'words',
+    tier: 'required',
+    expected: { text: 'Approved composed legal copy.' },
+    authority: LEGAL_AUTHORITY,
+  };
+
+  const res = validateOperations(
+    [legalBox, headlineBox],
+    [
+      {
+        opId: 'sneaky-story-overwrite',
+        objectId: 'headline',
+        action: 'update',
+        patch: { fontSize: 40 },
+        textDocument: tamperedTextDoc,
+      },
+      {
+        opId: 'safe-headline-story',
+        objectId: 'headline',
+        action: 'update',
+        patch: { fontSize: 38 },
+        textDocument: safeHeadlineDoc,
+      },
+    ],
+    {
+      textDocument: originalTextDoc,
+      inheritedRequired: [requiredStoryRule],
+      actor: { role: 'recipient', canOverrideRequired: false },
+    },
+  );
+
+  assert.equal(res.valid, false);
+  assert.deepEqual(res.blockedOperations.map((b) => b.opId), ['sneaky-story-overwrite']);
+  assert.equal(res.blockedOperations[0]?.objectId, 'legal-story-frame', 'reports the protected legal box, not headline');
+  assert.equal(res.blockedOperations[0]?.authority?.whoMayChange, LEGAL_AUTHORITY.whoMayChange);
+  assert.deepEqual(res.allowedOperations.map((o) => o.opId), ['safe-headline-story']);
+  assert.equal(res.resultingObjects.find((o) => o.id === 'headline')?.fontSize, 38);
+});
+
+test('round-2 #7: unknown authority sourceKind and nested expected keys survive unrelated pin updates losslessly', () => {
+  const photo: ConstrainedObject = {
+    id: 'partner-hero',
+    kind: 'image',
+    name: 'Partner Hero',
+    x: 40,
+    y: 40,
+    w: 400,
+    h: 300,
+    [WHAT_STAYS_BOX_FIELD]: {
+      version: 2,
+      items: [
+        {
+          id: 'req-partner-pos',
+          objectId: 'partner-hero',
+          kind: 'position',
+          tier: 'required',
+          expected: {
+            position: { x: 40, y: 40, anchorGrid: 'baseline-8pt', tolerancePx: 2 },
+          },
+          authority: {
+            source: 'Partner Co-Marketing Agreement',
+            sourceKind: 'partner-contract-v2',
+            whoMayChange: 'Partner Counsel',
+            ruleId: 'pc-9',
+            contractId: 'C-88',
+          },
+        },
+        {
+          id: 'req-partner-focal',
+          objectId: 'partner-hero',
+          kind: 'focal-subject',
+          tier: 'required',
+          expected: {
+            focalSubject: { x: 50, y: 45, radius: 14, subjectId: 'face-1', detectorVersion: 3 },
+          },
+          authority: {
+            source: 'Partner Co-Marketing Agreement',
+            sourceKind: 'partner-contract-v2',
+            whoMayChange: 'Partner Counsel',
+            ruleId: 'pc-10',
+          },
+        },
+      ],
+    },
+  };
+
+  // Add and release an unrelated personal proportions pin.
+  const added = setPersonalConstraint(photo, 'proportions').box;
+  const released = releasePersonalConstraint(added, 'proportions').box;
+  const env = readBoxConstraints(released, 'partner-hero');
+
+  const posRule = env.items.find((i) => i.id === 'req-partner-pos')!;
+  assert.equal(posRule.authority?.sourceKind, 'partner-contract-v2', 'unknown sourceKind preserved verbatim');
+  assert.equal(posRule.authority?.contractId, 'C-88');
+  assert.deepEqual(posRule.expected?.position, { x: 40, y: 40, anchorGrid: 'baseline-8pt', tolerancePx: 2 });
+
+  const focalRule = env.items.find((i) => i.id === 'req-partner-focal')!;
+  assert.equal(focalRule.authority?.sourceKind, 'partner-contract-v2');
+  assert.deepEqual(focalRule.expected?.focalSubject, {
+    x: 50,
+    y: 45,
+    radius: 14,
+    subjectId: 'face-1',
+    detectorVersion: 3,
+  });
+});
