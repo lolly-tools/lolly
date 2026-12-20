@@ -791,11 +791,11 @@ test('mountDesignContextualActions bridges DesignCanvasPorts with disposable DOM
 });
 
 test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parity, unique ULIDs, remote-safe Keep both, async missing fonts, radiogroup focus/arrows, selection order, utility inputs, and timeline reserve CSS', async () => {
-  // ── #11: contextual-actions.css clears --stage-reserve-bottom so timeline is never obscured ──
+  // ── #11: contextual-actions.css clears --stage-reserve-top so topbar, timeline, composed bar, and capture controls stay unobstructed ──
   const cssPath = join(dirname(fileURLToPath(import.meta.url)), '../styles/parts/contextual-actions.css');
   const cssText = readFileSync(cssPath, 'utf8');
-  assert.match(cssText, /\.ctx-bar\s*\{[^}]*--stage-reserve-bottom/s, '.ctx-bar offsets above --stage-reserve-bottom');
-  assert.match(cssText, /\.ctx-try,\s*\.ctx-hdi\s*\{[^}]*--stage-reserve-bottom/s, 'Try/How-do-I panels offset above --stage-reserve-bottom');
+  assert.match(cssText, /\.ctx-bar\s*\{[^}]*--stage-reserve-top/s, '.ctx-bar offsets below --stage-reserve-top');
+  assert.match(cssText, /\.ctx-try,\s*\.ctx-hdi\s*\{[^}]*--stage-reserve-top/s, 'Try/How-do-I panels offset below --stage-reserve-top');
 
   // ── #4: ULID minting never collides after deletions ──
   const existing = new Set(['b1', 'b2']);

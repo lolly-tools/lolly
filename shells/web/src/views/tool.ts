@@ -615,8 +615,9 @@ async function mountToolInto(
       },
     },
   );
-  if (!tview.designChrome && !tview.documentLayout && !tview.deckLayout && tview.stageEl && !tview.isPresent && !isIframeMode() && !captureNeutralPinned()) {
-    mountUtilityContextualBar(tview, tview.stageEl);
+  const utilityHost = tview.sidebarEl?.querySelector<HTMLElement>('.sidebar-body') ?? null;
+  if (!tview.designChrome && !tview.documentLayout && !tview.deckLayout && !tview.tool.manifest.designTool && utilityHost && !tview.isPresent && !isIframeMode() && !captureNeutralPinned()) {
+    mountUtilityContextualBar(tview, utilityHost);
   }
   const cleanup = viewEl._cleanup;
   viewEl._cleanup = () => {
@@ -671,6 +672,9 @@ function mountUtilityContextualBar(tview: ToolViewCtx, stageEl: HTMLElement): vo
       preview: bridge.preview,
       onCommitVariation: bridge.onCommitVariation,
     });
+    handle.el.dataset.ctxDock = 'inline';
+    handle.tryVariations.el.dataset.ctxDock = 'inline';
+    handle.howDoI.el.dataset.ctxDock = 'inline';
     mountLifecycle.add('utility contextual actions', () => handle.destroy());
   }).catch(() => { /* progressive enhancement; direct sidebar controls remain usable */ });
 }

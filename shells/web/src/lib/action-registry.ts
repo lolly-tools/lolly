@@ -542,7 +542,7 @@ export function buildDefaultActionRecords(): readonly ActionRecord[] {
       id: 'piece-export',
       scope: 'none',
       alsoScopes: ['utility'],
-      label: t('Export'),
+      label: t('Export piece'),
       effect: t('Download or share the finished piece.'),
       group: 'primary',
       icon: 'download',
