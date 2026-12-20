@@ -4,32 +4,45 @@
  *
  * Converts only approved, non-private reusable settings and unlocked manifest fields
  * into candidate recipient fields with friendly labels. Personal row values, file
- * handles, per-row overrides, and private profile/meta bindings are strictly excluded.
- * Plan 426 locked/required rules keep protected fields fixed so they cannot be made
- * editable. Saving a private reusable setup never publishes as a team tool, and
- * previewing or reopening never runs a batch or delivers files.
+ * handles, per-row overrides, and private profile/meta/conditional bindings are
+ * strictly excluded. Plan 426 locked/required rules keep protected fields fixed so
+ * they cannot be made editable. Saving a private reusable setup stays device-local
+ * (account-scoped and excluded from device sync), never publishes as a team tool,
+ * and previewing or reopening never runs a batch or delivers files.
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import { parseColor } from '../../../../engine/src/css-color.ts';
 import type { InputSpec } from '../../../../engine/src/inputs.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
+import { isUnit } from '../../../../engine/src/units.ts';
 import {
   isKnownConstraintKind,
   type ManagedRuleAuthority,
   type ProtectionConstraintV1,
 } from '../../../../engine/src/what-stays.ts';
 import { tRaw } from '../i18n.ts';
+import { currentAccountScopeKey } from './account-scope.ts';
+import { GUIDED_SETUP_SLOT_PREFIX } from './batch-slots.ts';
 import { fieldProblem, raster, type GuidedField, type GuidedRequest } from './guided-sharing.ts';
-import { reusableSettings, type OutputShape, type Setup } from './repeat-production.ts';
+import type { OutputShape, Setup, SetupProtections } from './repeat-production.ts';
 
 const GUIDED_ID_RE = /^[a-zA-Z][\w-]{0,79}$/;
-const MAX_GUIDED_FIELDS = 24;
+const FORMAT_RE = /^[a-z0-9][a-z0-9.+-]{0,23}$/i;
 const IMAGE_ACCEPT_RE = /image\/|\.(png|jpe?g|webp)\b/i;
+const IMAGE_ASSET_TYPE_RE = /^(image|photo|raster|picture|artwork|logo)$/i;
+export const MAX_GUIDED_SELECTION = 24;
+const MAX_PRIVATE_GUIDED_SETUPS = 20;
 
 export interface LockedGuidedField {
   id: string;
   label: string;
   reason: string;
   authority?: ManagedRuleAuthority;
+}
+
+export interface GuidedSelectionInput {
+  id: string;
+  label?: string;
 }
 
 export interface PrivateGuidedSetupField {
@@ -46,6 +59,7 @@ export interface PrivateGuidedSetupRecord {
   __toolVersion: string;
   __label: string;
   __guidedSetup: {
+    id: string;
     kind: 'private-reusable-setup';
     publishesAsTeamTool: false;
     teamReviewRequired: true;
@@ -54,6 +68,7 @@ export interface PrivateGuidedSetupRecord {
     output: OutputShape;
     fixedSettings: Record<string, string | number | boolean>;
     lockedFieldIds: string[];
+    requiredConstraints: ProtectionConstraintV1[];
     fields: PrivateGuidedSetupField[];
   };
   [key: string]: unknown;
@@ -64,30 +79,67 @@ export interface SetupToGuidedOptions {
   constraints?: readonly ProtectionConstraintV1[];
   /** Explicit field ids that must remain fixed and cannot be made editable. */
   lockedFieldIds?: ReadonlySet<string>;
-  /** Expected artifact digest from the loaded tool, checked against setup.digest. */
+  /** Artifact digest from the loaded tool, checked against setup.digest whenever either side has one. */
   expectedDigest?: string;
 }
 
 export interface SetupGuidedDraft {
-  sourceSetupName: string;
-  toolId: string;
-  version: string;
-  digest?: string;
-  output: OutputShape;
-  fixedSettings: Record<string, string | number | boolean>;
-  fields: GuidedField[];
-  initial: GuidedField[];
-  lockedFields: LockedGuidedField[];
-  fixedSummary: string[];
-  strippedIds: string[];
-  publishesAsTeamTool: false;
-  autoRunsBatch: false;
+  readonly sourceSetupName: string;
+  readonly toolId: string;
+  readonly version: string;
+  readonly digest?: string;
+  readonly output: OutputShape;
+  readonly fixedSettings: Record<string, string | number | boolean>;
+  readonly fields: GuidedField[];
+  readonly initial: GuidedField[];
+  readonly lockedFields: LockedGuidedField[];
+  readonly fixedSummary: string[];
+  readonly strippedIds: string[];
+  readonly publishesAsTeamTool: false;
+  readonly autoRunsBatch: false;
   check(changes: Record<string, string>, selectedIds?: ReadonlySet<string>): string;
   buildPreviewRequest(
-    selectedFields: readonly GuidedField[],
+    selectedFields: readonly GuidedSelectionInput[],
     opts?: { requester?: string; recipient?: string; ttlMs?: number; includeLocked?: boolean },
-  ): GuidedRequest;
-  buildPrivateReusableSetup(selectedFields: readonly GuidedField[], label?: string): PrivateGuidedSetupRecord;
+  ): GuidedRequest & { omittedLockedCount: number };
+  buildPrivateReusableSetup(selectedFields: readonly GuidedSelectionInput[], label?: string): PrivateGuidedSetupRecord;
+}
+
+function cloneField(field: Readonly<GuidedField>): GuidedField {
+  return {
+    id: field.id,
+    label: field.label,
+    value: field.value,
+    editable: field.editable,
+    type: field.type,
+    ...(field.required !== undefined ? { required: field.required } : {}),
+    ...(field.maxLength !== undefined ? { maxLength: field.maxLength } : {}),
+    ...(field.width !== undefined ? { width: field.width } : {}),
+    ...(field.height !== undefined ? { height: field.height } : {}),
+    ...(field.fontSize !== undefined ? { fontSize: field.fontSize } : {}),
+    ...(field.minWidth !== undefined ? { minWidth: field.minWidth } : {}),
+    ...(field.minHeight !== undefined ? { minHeight: field.minHeight } : {}),
+    ...(field.formats ? { formats: [...field.formats] } : {}),
+  };
+}
+
+function cloneLockedField(field: Readonly<LockedGuidedField>): LockedGuidedField {
+  return {
+    id: field.id,
+    label: field.label,
+    reason: field.reason,
+    ...(field.authority ? { authority: structuredClone(field.authority) } : {}),
+  };
+}
+
+function cloneOutput(output: Readonly<OutputShape>): OutputShape {
+  return {
+    format: output.format,
+    unit: output.unit,
+    dpi: output.dpi,
+    ...(output.outWidth !== undefined ? { outWidth: output.outWidth } : {}),
+    ...(output.outHeight !== undefined ? { outHeight: output.outHeight } : {}),
+  };
 }
 
 function friendlyLabel(input: InputSpec): string {
@@ -103,7 +155,11 @@ function friendlyLabel(input: InputSpec): string {
 }
 
 function isImageCandidate(input: InputSpec): boolean {
-  if (input.type === 'asset') return input.allowUpload !== false;
+  if (input.type === 'asset') {
+    if (input.allowUpload === false) return false;
+    const assetType = typeof input.assetType === 'string' ? input.assetType.trim() : '';
+    return !assetType || IMAGE_ASSET_TYPE_RE.test(assetType);
+  }
   if (input.type === 'file') {
     const accept = input.accept;
     if (!accept || (Array.isArray(accept) && !accept.length)) return true;
@@ -130,19 +186,112 @@ function safeSampleValue(input: InputSpec, kind: 'text' | 'image'): string {
   return raster(input.default) ? input.default : '';
 }
 
-function sanitizeOutputShape(setup: OutputShape): OutputShape {
-  const out: OutputShape = {
-    format: setup.format,
-    unit: setup.unit,
-    dpi: setup.dpi,
-  };
-  if (typeof setup.outWidth === 'number' && Number.isFinite(setup.outWidth) && setup.outWidth > 0) {
-    out.outWidth = setup.outWidth;
+function normalizeFormat(format: string): string {
+  return format.toLowerCase() === 'jpg' ? 'jpeg' : format.toLowerCase();
+}
+
+function validateOutputShape(setup: unknown, manifest: ToolManifest): OutputShape {
+  if (!setup || typeof setup !== 'object') {
+    throw new Error(tRaw('Saved setup has invalid output settings.'));
   }
-  if (typeof setup.outHeight === 'number' && Number.isFinite(setup.outHeight) && setup.outHeight > 0) {
-    out.outHeight = setup.outHeight;
+  const raw = setup as Record<string, unknown>;
+  if (typeof raw.format !== 'string' || !FORMAT_RE.test(raw.format)) {
+    throw new Error(tRaw('Saved setup has an invalid output format.'));
+  }
+  const allowedFormats = manifest.render?.formats;
+  if (Array.isArray(allowedFormats) && allowedFormats.length) {
+    const want = normalizeFormat(raw.format);
+    if (!allowedFormats.some(fmt => normalizeFormat(fmt) === want)) {
+      throw new Error(tRaw('Saved setup has an unsupported output format.'));
+    }
+  }
+  if (typeof raw.unit !== 'string' || !isUnit(raw.unit)) {
+    throw new Error(tRaw('Saved setup has an invalid output unit.'));
+  }
+  if (typeof raw.dpi !== 'number' || !Number.isFinite(raw.dpi) || raw.dpi <= 0 || raw.dpi > 2400) {
+    throw new Error(tRaw('Saved setup has an invalid DPI value.'));
+  }
+  const out: OutputShape = {
+    format: raw.format,
+    unit: raw.unit,
+    dpi: raw.dpi,
+  };
+  if (raw.outWidth !== undefined) {
+    if (typeof raw.outWidth !== 'number' || !Number.isFinite(raw.outWidth) || raw.outWidth <= 0) {
+      throw new Error(tRaw('Saved setup has an invalid output width.'));
+    }
+    out.outWidth = raw.outWidth;
+  }
+  if (raw.outHeight !== undefined) {
+    if (typeof raw.outHeight !== 'number' || !Number.isFinite(raw.outHeight) || raw.outHeight <= 0) {
+      throw new Error(tRaw('Saved setup has an invalid output height.'));
+    }
+    out.outHeight = raw.outHeight;
   }
   return out;
+}
+
+function validateReusableSettingValue(input: InputSpec, value: unknown): string | number | boolean | undefined {
+  if (input.type === 'boolean') {
+    return typeof value === 'boolean' ? value : undefined;
+  }
+  if (input.type === 'number') {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+    if (typeof input.min === 'number' && value < input.min) return undefined;
+    if (typeof input.max === 'number' && value > input.max) return undefined;
+    return value;
+  }
+  if (input.type === 'select') {
+    if (typeof value !== 'string') return undefined;
+    if (Array.isArray(input.options) && input.options.length) {
+      const allowed = input.options.some(option =>
+        option.value === value || (Array.isArray(option.aliases) && option.aliases.includes(value)),
+      );
+      if (!allowed) return undefined;
+    }
+    return value;
+  }
+  if (input.type === 'color') {
+    if (typeof value !== 'string' || !value.trim() || value.length > 120) return undefined;
+    return parseColor(value) ? value : undefined;
+  }
+  return undefined;
+}
+
+function validateStoredProtections(raw: unknown): SetupProtections {
+  if (raw === undefined) return { requiredConstraints: [] };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(tRaw('Could not verify required protections for this setup.'));
+  }
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.requiredConstraints)) {
+    throw new Error(tRaw('Could not verify required protections for this setup.'));
+  }
+  const requiredConstraints: ProtectionConstraintV1[] = [];
+  for (const item of obj.requiredConstraints) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error(tRaw('Could not verify required protections for this setup.'));
+    }
+    const rule = item as Record<string, unknown>;
+    if (typeof rule.id !== 'string' || typeof rule.objectId !== 'string' || typeof rule.kind !== 'string' || rule.tier !== 'required') {
+      throw new Error(tRaw('Could not verify required protections for this setup.'));
+    }
+    requiredConstraints.push(structuredClone(item as ProtectionConstraintV1));
+  }
+  const lockedFieldIds: string[] = [];
+  if (obj.lockedFieldIds !== undefined) {
+    if (!Array.isArray(obj.lockedFieldIds) || obj.lockedFieldIds.some(id => typeof id !== 'string' || !id.trim())) {
+      throw new Error(tRaw('Could not verify required protections for this setup.'));
+    }
+    lockedFieldIds.push(...obj.lockedFieldIds);
+  }
+  return { requiredConstraints, ...(lockedFieldIds.length ? { lockedFieldIds } : {}) };
+}
+
+function digestsMatch(setupDigest: string | undefined, expectedDigest: string | undefined): boolean {
+  const left = typeof setupDigest === 'string' && setupDigest ? setupDigest : undefined;
+  const right = typeof expectedDigest === 'string' && expectedDigest ? expectedDigest : undefined;
+  return left === right;
 }
 
 /**
@@ -154,27 +303,38 @@ export function setupToGuidedDraft(
   manifest: ToolManifest,
   opts: SetupToGuidedOptions = {},
 ): SetupGuidedDraft {
+  if (!setup || typeof setup !== 'object' || typeof setup.name !== 'string') {
+    throw new Error(tRaw('Saved setup is invalid.'));
+  }
   if (setup.toolId !== manifest.id) {
     throw new Error(tRaw('This setup belongs to a different template.'));
   }
-  if (setup.version !== manifest.version || (opts.expectedDigest !== undefined && setup.digest !== opts.expectedDigest)) {
+  if (setup.version !== manifest.version || !digestsMatch(setup.digest, opts.expectedDigest)) {
     throw new Error(tRaw('Template changed. Review and save a new setup.'));
   }
 
-  const constraints = opts.constraints ?? [];
-  const explicitLocked = opts.lockedFieldIds ?? new Set<string>();
-  const rawSettings = setup.settings && typeof setup.settings === 'object' ? setup.settings : {};
-  const fixedSettings = reusableSettings(manifest, rawSettings, new Set(Object.keys(rawSettings)));
+  const canonicalOutput = validateOutputShape(setup, manifest);
+  const storedProtections = validateStoredProtections(setup.protections);
+  const constraints: ProtectionConstraintV1[] = [
+    ...storedProtections.requiredConstraints,
+    ...(opts.constraints ?? []).map(c => structuredClone(c)),
+  ];
+  const explicitLocked = new Set<string>([
+    ...(storedProtections.lockedFieldIds ?? []),
+    ...(opts.lockedFieldIds ?? []),
+  ]);
 
+  const rawSettings = setup.settings && typeof setup.settings === 'object' && !Array.isArray(setup.settings)
+    ? setup.settings as Record<string, unknown>
+    : {};
+
+  const canonicalFixedSettings: Record<string, string | number | boolean> = {};
   const strippedSet = new Set<string>();
-  for (const key of Object.keys(rawSettings)) {
-    if (!Object.hasOwn(fixedSettings, key)) strippedSet.add(key);
-  }
-
-  const fields: GuidedField[] = [];
-  const lockedFields: LockedGuidedField[] = [];
-  const lockedFieldSamples = new Map<string, GuidedField>();
-  const fixedSummary: string[] = [];
+  const canonicalFields: GuidedField[] = [];
+  const canonicalFieldsById = new Map<string, Readonly<GuidedField>>();
+  const canonicalLockedFields: LockedGuidedField[] = [];
+  const canonicalLockedSamples = new Map<string, Readonly<GuidedField>>();
+  const canonicalFixedSummary: string[] = [];
   const seenIds = new Set<string>();
 
   for (const input of manifest.inputs) {
@@ -187,8 +347,16 @@ export function setupToGuidedDraft(
 
     const label = friendlyLabel(input);
 
-    if (Object.hasOwn(fixedSettings, input.id)) {
-      fixedSummary.push(label + ': ' + String(fixedSettings[input.id]));
+    if (['color', 'number', 'select', 'boolean'].includes(input.type)) {
+      if (Object.hasOwn(rawSettings, input.id)) {
+        const validated = validateReusableSettingValue(input, rawSettings[input.id]);
+        if (validated !== undefined) {
+          canonicalFixedSettings[input.id] = validated;
+          canonicalFixedSummary.push(label + ': ' + String(validated));
+        } else {
+          strippedSet.add(input.id);
+        }
+      }
       continue;
     }
 
@@ -205,13 +373,13 @@ export function setupToGuidedDraft(
       const reason = lockedRule?.label?.trim()
         || lockedRule?.authority?.note?.trim()
         || (lockedRule?.authority?.source ? tRaw('Locked by {source}.', { source: lockedRule.authority.source }) : tRaw('Protected by a required rule.'));
-      lockedFields.push({
+      canonicalLockedFields.push({
         id: input.id,
         label,
         reason,
-        ...(lockedRule?.authority ? { authority: lockedRule.authority } : {}),
+        ...(lockedRule?.authority ? { authority: structuredClone(lockedRule.authority) } : {}),
       });
-      lockedFieldSamples.set(input.id, {
+      canonicalLockedSamples.set(input.id, Object.freeze({
         id: input.id,
         label,
         type: kind,
@@ -222,12 +390,11 @@ export function setupToGuidedDraft(
         required: input.required,
         maxLength: kind === 'text' ? input.maxLength : undefined,
         formats: kind === 'image' ? ['png', 'jpeg', 'webp'] : undefined,
-      });
+      }));
       continue;
     }
 
-    if (fields.length >= MAX_GUIDED_FIELDS) continue;
-    fields.push({
+    const field: GuidedField = Object.freeze({
       id: input.id,
       label,
       type: kind,
@@ -237,16 +404,26 @@ export function setupToGuidedDraft(
       maxLength: kind === 'text' ? input.maxLength : undefined,
       formats: kind === 'image' ? ['png', 'jpeg', 'webp'] : undefined,
     });
+    canonicalFields.push(field);
+    canonicalFieldsById.set(field.id, field);
   }
 
-  const candidateById = new Map(fields.map(field => [field.id, field]));
-  const lockedIdSet = new Set(lockedFields.map(field => field.id));
-  const output = sanitizeOutputShape(setup);
+  for (const key of Object.keys(rawSettings)) {
+    if (!Object.hasOwn(canonicalFixedSettings, key)) strippedSet.add(key);
+  }
+
+  const lockedIdSet = new Set(canonicalLockedFields.map(field => field.id));
+  const canonicalStrippedIds = [...strippedSet];
+  const canonicalRequiredConstraints = constraints
+    .filter(c => c.tier === 'required')
+    .map(c => structuredClone(c));
+  const sourceSetupName = setup.name.trim().slice(0, 80);
+  const canonicalDigest = typeof setup.digest === 'string' && setup.digest ? setup.digest : undefined;
 
   function check(changes: Record<string, string>, selectedIds?: ReadonlySet<string>): string {
     for (const [id, value] of Object.entries(changes)) {
       if (lockedIdSet.has(id)) return tRaw('This field is fixed.');
-      const candidate = candidateById.get(id);
+      const candidate = canonicalFieldsById.get(id);
       if (!candidate || (selectedIds && !selectedIds.has(id))) return tRaw('This field is fixed.');
       const issue = fieldProblem(candidate, value);
       if (issue) return issue;
@@ -254,61 +431,67 @@ export function setupToGuidedDraft(
     return '';
   }
 
-  function resolveSelected(selectedFields: readonly GuidedField[]): GuidedField[] {
+  function resolveSelected(selectedFields: readonly GuidedSelectionInput[]): GuidedField[] {
     const out: GuidedField[] = [];
     const used = new Set<string>();
     for (const entry of selectedFields) {
-      if (used.has(entry.id) || lockedIdSet.has(entry.id)) continue;
-      const base = candidateById.get(entry.id);
+      if (!entry || typeof entry.id !== 'string' || used.has(entry.id) || lockedIdSet.has(entry.id)) continue;
+      const base = canonicalFieldsById.get(entry.id);
       if (!base) continue;
       used.add(base.id);
+      const customLabel = typeof entry.label === 'string' ? entry.label.trim().slice(0, 80) : '';
       out.push({
-        ...base,
-        label: entry.label.trim() || base.label,
+        ...cloneField(base),
+        label: customLabel || base.label,
         editable: true,
       });
-      if (out.length >= MAX_GUIDED_FIELDS) break;
+    }
+    if (out.length > MAX_GUIDED_SELECTION) {
+      throw new Error(tRaw('Choose up to {max} fields for a guided form.', { max: MAX_GUIDED_SELECTION }));
     }
     return out;
   }
 
   function buildPreviewRequest(
-    selectedFields: readonly GuidedField[],
+    selectedFields: readonly GuidedSelectionInput[],
     previewOpts: { requester?: string; recipient?: string; ttlMs?: number; includeLocked?: boolean } = {},
-  ): GuidedRequest {
+  ): GuidedRequest & { omittedLockedCount: number } {
     const editable = resolveSelected(selectedFields);
-    const locked = previewOpts.includeLocked
-      ? [...lockedFieldSamples.values()].slice(0, Math.max(0, MAX_GUIDED_FIELDS - editable.length))
-      : [];
+    const allLocked = previewOpts.includeLocked ? [...canonicalLockedSamples.values()].map(cloneField) : [];
+    const lockedLimit = Math.max(0, MAX_GUIDED_SELECTION - editable.length);
+    const shownLocked = allLocked.slice(0, lockedLimit);
     return {
       requester: previewOpts.requester ?? tRaw('Sample designer'),
       recipient: previewOpts.recipient ?? tRaw('Sample designer'),
       expiresAt: Date.now() + (previewOpts.ttlMs ?? 86400000),
-      fields: [...editable, ...locked],
+      fields: [...editable, ...shownLocked],
+      omittedLockedCount: allLocked.length - shownLocked.length,
     };
   }
 
-  function buildPrivateReusableSetup(selectedFields: readonly GuidedField[], label?: string): PrivateGuidedSetupRecord {
+  function buildPrivateReusableSetup(selectedFields: readonly GuidedSelectionInput[], label?: string): PrivateGuidedSetupRecord {
     const editable = resolveSelected(selectedFields);
     if (!editable.length) {
       throw new Error(tRaw('Choose at least one field before saving a private setup.'));
     }
-    const baseName = (label ?? setup.name).trim() || manifest.name || manifest.id;
+    const baseName = (label ?? sourceSetupName).trim() || manifest.name || manifest.id;
     const finalLabel = tRaw('{name} (private setup)', { name: baseName });
     return {
-      ...fixedSettings,
+      ...canonicalFixedSettings,
       __toolId: manifest.id,
       __toolVersion: manifest.version,
       __label: finalLabel,
       __guidedSetup: {
+        id: crypto.randomUUID(),
         kind: 'private-reusable-setup',
         publishesAsTeamTool: false,
         teamReviewRequired: true,
-        sourceSetupName: setup.name,
-        ...(setup.digest ? { digest: setup.digest } : {}),
-        output,
-        fixedSettings: { ...fixedSettings },
+        sourceSetupName,
+        ...(canonicalDigest ? { digest: canonicalDigest } : {}),
+        output: cloneOutput(canonicalOutput),
+        fixedSettings: { ...canonicalFixedSettings },
         lockedFieldIds: [...lockedIdSet],
+        requiredConstraints: canonicalRequiredConstraints.map(c => structuredClone(c)),
         fields: editable.map(field => ({
           id: field.id,
           label: field.label,
@@ -322,17 +505,17 @@ export function setupToGuidedDraft(
   }
 
   return {
-    sourceSetupName: setup.name,
-    toolId: manifest.id,
-    version: manifest.version,
-    ...(setup.digest ? { digest: setup.digest } : {}),
-    output,
-    fixedSettings,
-    fields,
-    initial: fields.slice(0, 2),
-    lockedFields,
-    fixedSummary,
-    strippedIds: [...strippedSet],
+    get sourceSetupName() { return sourceSetupName; },
+    get toolId() { return manifest.id; },
+    get version() { return manifest.version; },
+    get digest() { return canonicalDigest; },
+    get output() { return cloneOutput(canonicalOutput); },
+    get fixedSettings() { return { ...canonicalFixedSettings }; },
+    get fields() { return canonicalFields.map(cloneField); },
+    get initial() { return canonicalFields.slice(0, 2).map(cloneField); },
+    get lockedFields() { return canonicalLockedFields.map(cloneLockedField); },
+    get fixedSummary() { return [...canonicalFixedSummary]; },
+    get strippedIds() { return [...canonicalStrippedIds]; },
     publishesAsTeamTool: false,
     autoRunsBatch: false,
     check,
@@ -342,22 +525,115 @@ export function setupToGuidedDraft(
 }
 
 /**
- * Persist a private reusable guided setup via host.state (never localStorage).
- * Saving a private setup never publishes a team tool and never triggers export.
+ * Account-scoped, sync-excluded storage for device-local private guided setups.
+ * Uses GUIDED_SETUP_SLOT_PREFIX so entries stay hidden from ordinary session
+ * lists and are excluded from device sync.
+ */
+export function privateGuidedSetupHistory(state: HostV1['state']) {
+  const scope = currentAccountScopeKey();
+  const key = GUIDED_SETUP_SLOT_PREFIX + 'v1:' + encodeURIComponent(scope);
+  return {
+    key,
+    async read(): Promise<PrivateGuidedSetupRecord[]> {
+      if (scope !== currentAccountScopeKey()) return [];
+      const data = await state.load(key);
+      if (!data || typeof data !== 'object' || !('setups' in data) || !Array.isArray(data.setups)) return [];
+      return data.setups
+        .filter((item): item is PrivateGuidedSetupRecord =>
+          Boolean(
+            item
+            && typeof item === 'object'
+            && '__guidedSetup' in item
+            && (item as PrivateGuidedSetupRecord).__guidedSetup?.kind === 'private-reusable-setup',
+          ),
+        )
+        .slice(0, MAX_PRIVATE_GUIDED_SETUPS)
+        .map(item => structuredClone(item));
+    },
+    async write(setups: PrivateGuidedSetupRecord[]) {
+      if (scope !== currentAccountScopeKey()) throw new Error(tRaw('Account changed.'));
+      const bounded = setups.slice(0, MAX_PRIVATE_GUIDED_SETUPS);
+      if (bounded.length) await state.save(key, { setups: bounded });
+      else await state.delete(key);
+    },
+  };
+}
+
+/**
+ * Persist a private reusable guided setup via host.state under a sync-excluded,
+ * account-scoped slot (never localStorage). Never publishes as a team tool and
+ * never triggers export or delivery.
  */
 export async function savePrivateGuidedSetup(
   state: HostV1['state'],
   draft: SetupGuidedDraft,
-  selectedFields: readonly GuidedField[],
+  selectedFields: readonly GuidedSelectionInput[],
   label?: string,
 ): Promise<{ key: string; record: PrivateGuidedSetupRecord }> {
-  if (selectedFields.some(f => !f.label.trim())) {
+  if (selectedFields.some(f => typeof f.label === 'string' && !f.label.trim())) {
     throw new Error(tRaw('Give each selected field a label.'));
   }
   const record = draft.buildPrivateReusableSetup(selectedFields, label);
-  const key = draft.toolId + ':' + crypto.randomUUID();
-  await state.save(key, record);
-  const verified = await state.load(key);
-  if (!verified) throw new Error(tRaw('Could not save a private setup on this device.'));
-  return { key, record };
+  const history = privateGuidedSetupHistory(state);
+  const existing = await history.read();
+  const next = [record, ...existing.filter(item => item.__label !== record.__label)].slice(0, MAX_PRIVATE_GUIDED_SETUPS);
+  await history.write(next);
+  const verified = await history.read();
+  if (!verified.some(item => item.__guidedSetup.id === record.__guidedSetup.id)) {
+    throw new Error(tRaw('Could not save a private setup on this device.'));
+  }
+  return { key: history.key, record };
+}
+
+/**
+ * Reopen and revalidate a saved private reusable guided setup against the
+ * current manifest, artifact digest, and Plan 426 protections. Fails closed on
+ * template/digest drift or malformed records and never triggers batch or export.
+ */
+export function reopenPrivateGuidedSetup(
+  record: PrivateGuidedSetupRecord,
+  manifest: ToolManifest,
+  opts: SetupToGuidedOptions = {},
+): { draft: SetupGuidedDraft; initialSelection: GuidedSelectionInput[] } {
+  if (!record || typeof record !== 'object' || !record.__guidedSetup || record.__guidedSetup.kind !== 'private-reusable-setup') {
+    throw new Error(tRaw('Saved private guided setup is invalid.'));
+  }
+  const meta = record.__guidedSetup;
+  if (meta.publishesAsTeamTool !== false || !Array.isArray(meta.fields) || !meta.fields.length) {
+    throw new Error(tRaw('Saved private guided setup is invalid.'));
+  }
+  const savedProtections = validateStoredProtections({
+    requiredConstraints: meta.requiredConstraints ?? [],
+    lockedFieldIds: meta.lockedFieldIds ?? [],
+  });
+  const reconstructed: Setup = {
+    name: meta.sourceSetupName,
+    toolId: record.__toolId,
+    version: record.__toolVersion,
+    ...(meta.digest ? { digest: meta.digest } : {}),
+    pinned: false,
+    format: meta.output?.format,
+    unit: meta.output?.unit,
+    dpi: meta.output?.dpi,
+    ...(meta.output?.outWidth !== undefined ? { outWidth: meta.output.outWidth } : {}),
+    ...(meta.output?.outHeight !== undefined ? { outHeight: meta.output.outHeight } : {}),
+    settings: meta.fixedSettings && typeof meta.fixedSettings === 'object' ? { ...meta.fixedSettings } : {},
+    protections: savedProtections,
+  };
+  const draft = setupToGuidedDraft(reconstructed, manifest, opts);
+  const eligible = new Set(draft.fields.map(field => field.id));
+  const initialSelection: GuidedSelectionInput[] = [];
+  const seen = new Set<string>();
+  for (const field of meta.fields) {
+    if (!field || typeof field.id !== 'string' || seen.has(field.id) || !eligible.has(field.id)) continue;
+    seen.add(field.id);
+    initialSelection.push({
+      id: field.id,
+      label: typeof field.label === 'string' && field.label.trim() ? field.label.trim().slice(0, 80) : undefined,
+    });
+  }
+  if (!initialSelection.length) {
+    throw new Error(tRaw('No editable fields from this saved setup remain unlocked.'));
+  }
+  return { draft, initialSelection };
 }

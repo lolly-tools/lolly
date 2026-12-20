@@ -106,6 +106,15 @@ export const isMusicSlot = (slot: unknown): slot is string =>
  */
 export const MUSIC_TOOL_ID = MUSIC_SLOT_PREFIX.slice(0, -1);
 
+/**
+ * Private reusable guided setups (Plan 425 to Plan 427): `__guidedsetup__:v1:<scope>`.
+ * Device-local only: hidden from ordinary session lists and excluded from device sync.
+ */
+export const GUIDED_SETUP_SLOT_PREFIX = '__guidedsetup__:';
+export const isGuidedSetupSlot = (slot: unknown): boolean =>
+  typeof slot === 'string' && slot.startsWith(GUIDED_SETUP_SLOT_PREFIX);
+
 export const isHiddenSlot = (slot: unknown): boolean =>
   isTrashedSlot(slot) || isTemplateSlot(slot) || isExportPrefsSlot(slot) || isDesignSystemSlot(slot) || isRebrandSlot(slot)
-  || isDiscardedSlot(slot) || isJournalSlot(slot) || (typeof slot === 'string' && slot.startsWith('__projectcopy__:'));
+  || isDiscardedSlot(slot) || isJournalSlot(slot) || isGuidedSetupSlot(slot)
+  || (typeof slot === 'string' && slot.startsWith('__projectcopy__:'));

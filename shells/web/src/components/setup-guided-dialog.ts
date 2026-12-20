@@ -11,8 +11,11 @@ import { currentAccountScopeKey, onAccountScopeChange } from '../lib/account-sco
 import type { GuidedField } from '../lib/guided-sharing.ts';
 import type { Setup } from '../lib/repeat-production.ts';
 import {
+  MAX_GUIDED_SELECTION,
   savePrivateGuidedSetup,
   setupToGuidedDraft,
+  type GuidedSelectionInput,
+  type SetupGuidedDraft,
   type SetupToGuidedOptions,
 } from '../lib/setup-to-guided.ts';
 import { line, recipientForm } from './guided-recipient.ts';
@@ -20,14 +23,17 @@ import { mountModal } from './modal.ts';
 
 let active = false;
 
-export function openSetupGuidedDialog(
-  setup: Setup,
-  manifest: ToolManifest,
+export interface OpenSetupGuidedDraftOptions {
+  initialSelection?: readonly GuidedSelectionInput[];
+  onSaved?: () => void;
+}
+
+export function openSetupGuidedDraftDialog(
+  draft: SetupGuidedDraft,
   host: HostV1,
-  opts: SetupToGuidedOptions = {},
+  opts: OpenSetupGuidedDraftOptions = {},
 ): HTMLDialogElement | null {
   if (active) return null;
-  const draft = setupToGuidedDraft(setup, manifest, opts);
   const title = tRaw('Share as guided form');
   const account = currentAccountScopeKey();
   let unsubscribe = () => {};
@@ -68,7 +74,17 @@ export function openSetupGuidedDialog(
   const choices = document.createElement('fieldset');
   choices.append(line('legend', tRaw('Choose fields and name them for your guest')));
 
-  const selected = new Set<GuidedField>(draft.initial);
+  const candidateFields = draft.fields;
+  const initialMap = opts.initialSelection
+    ? new Map(opts.initialSelection.map(entry => [entry.id, entry.label]))
+    : new Map(draft.initial.map(entry => [entry.id, entry.label]));
+  for (const field of candidateFields) {
+    const customLabel = initialMap.get(field.id);
+    if (typeof customLabel === 'string' && customLabel.trim()) field.label = customLabel.trim();
+  }
+  const selected = new Set<GuidedField>(candidateFields.filter(field => initialMap.has(field.id)));
+  const previewEdits = new Map<string, string>();
+
   const preview = document.createElement('details');
   preview.open = true;
   const sample = document.createElement('div');
@@ -78,33 +94,93 @@ export function openSetupGuidedDialog(
   const status = line('p', '');
   status.setAttribute('role', 'status');
 
+  const saveBtn = button(tRaw('Save private reusable setup'), async () => {
+    if (account !== currentAccountScopeKey()) {
+      status.textContent = tRaw('Account changed. Reopen this dialog to save.');
+      return;
+    }
+    const chosen = [...selected];
+    if (!chosen.length || chosen.length > MAX_GUIDED_SELECTION || chosen.some(f => !f.label.trim())) {
+      status.textContent = tRaw('Choose up to 24 fields and give each a label.');
+      return;
+    }
+    saveBtn.disabled = true;
+    try {
+      const { record } = await savePrivateGuidedSetup(host.state, draft, chosen);
+      status.textContent = tRaw('Saved locally as "{name}". This is a private reusable setup, not a published team tool.', {
+        name: record.__label,
+      });
+      opts.onSaved?.();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : tRaw('Could not save a private setup on this device.');
+    } finally {
+      syncSaveDisabled();
+    }
+  });
+  saveBtn.className = 'btn btn--primary';
+
+  const closeBtn = button(tRaw('Close'), close);
+
+  function syncSaveDisabled() {
+    const chosen = [...selected];
+    saveBtn.disabled = !chosen.length || chosen.length > MAX_GUIDED_SELECTION || chosen.some(f => !f.label.trim());
+  }
+
   function refresh() {
     const chosen = [...selected];
+    const selectedIds = new Set(chosen.map(f => f.id));
+    for (const key of [...previewEdits.keys()]) {
+      if (!selectedIds.has(key)) previewEdits.delete(key);
+    }
     const names = chosen.map(f => f.label.trim()).filter(Boolean);
-    status.textContent = names.length < chosen.length ? tRaw('Give each selected field a label.') : '';
+    const overLimit = chosen.length > MAX_GUIDED_SELECTION;
+    status.textContent = overLimit
+      ? tRaw('Choose up to {max} fields for a guided form.', { max: MAX_GUIDED_SELECTION })
+      : names.length < chosen.length
+        ? tRaw('Give each selected field a label.')
+        : '';
     summary.textContent = names.length
       ? tRaw('Recipients can edit {names}. Approved setup settings and protected rules stay fixed. Previewing never runs a batch or delivers files.', {
         names: names.join(', '),
       })
       : tRaw('Select at least one unlocked text or photo field to preview the recipient form.');
-    const selectedIds = new Set(chosen.map(f => f.id));
+    syncSaveDisabled();
+
+    if (overLimit) {
+      sample.replaceChildren(line('p', tRaw('Uncheck extra fields so at most {max} are selected.', { max: MAX_GUIDED_SELECTION })));
+      return;
+    }
     if (chosen.length || draft.lockedFields.length) {
-      sample.replaceChildren(
-        recipientForm(
-          draft.buildPreviewRequest(chosen, { includeLocked: draft.lockedFields.length > 0 }),
-          { check: changes => draft.check(changes, selectedIds) },
-        ),
-      );
+      const request = draft.buildPreviewRequest(chosen, { includeLocked: draft.lockedFields.length > 0 });
+      const parts: Node[] = [
+        recipientForm(request, {
+          edits: previewEdits,
+          check: changes => draft.check(changes, selectedIds),
+        }),
+      ];
+      if (request.omittedLockedCount > 0) {
+        parts.push(
+          line(
+            'p',
+            tRaw('{n} additional protected fields also stay fixed and are omitted from this compact preview.', {
+              n: request.omittedLockedCount,
+            }),
+          ),
+        );
+      }
+      sample.replaceChildren(...parts);
     } else {
       sample.replaceChildren(line('p', tRaw('No editable recipient fields are available for this setup.')));
     }
   }
 
-  for (const field of draft.fields) {
+  let firstCheckbox: HTMLInputElement | null = null;
+  for (const field of candidateFields) {
     const row = line('label', field.label);
     const toggle = document.createElement('input');
     toggle.type = 'checkbox';
     toggle.checked = selected.has(field);
+    if (!firstCheckbox) firstCheckbox = toggle;
     row.prepend(toggle);
 
     const name = document.createElement('input');
@@ -127,7 +203,7 @@ export function openSetupGuidedDialog(
     choices.append(row, name);
   }
 
-  if (!draft.fields.length) {
+  if (!candidateFields.length) {
     choices.append(line('p', tRaw('This template has no unlocked text or photo fields for a guided form.')));
   }
 
@@ -149,30 +225,6 @@ export function openSetupGuidedDialog(
     );
   }
 
-  const saveBtn = button(tRaw('Save private reusable setup'), async () => {
-    if (account !== currentAccountScopeKey()) {
-      status.textContent = tRaw('Account changed. Reopen this dialog to save.');
-      return;
-    }
-    const chosen = [...selected];
-    if (!chosen.length || chosen.length > 24 || chosen.some(f => !f.label.trim())) {
-      status.textContent = tRaw('Choose up to 24 fields and give each a label.');
-      return;
-    }
-    saveBtn.disabled = true;
-    try {
-      const { record } = await savePrivateGuidedSetup(host.state, draft, chosen);
-      status.textContent = tRaw('Saved locally as "{name}". This is a private reusable setup, not a published team tool.', {
-        name: record.__label,
-      });
-    } catch (error) {
-      status.textContent = error instanceof Error ? error.message : tRaw('Could not save a private setup on this device.');
-    } finally {
-      saveBtn.disabled = false;
-    }
-  });
-  saveBtn.className = 'btn btn--primary';
-
   const publishNote = line(
     'p',
     tRaw('Saving keeps a private reusable setup on this device. Publishing as a team tool is separate and requires the usual team review.'),
@@ -188,8 +240,20 @@ export function openSetupGuidedDialog(
     status,
     saveBtn,
     publishNote,
-    button(tRaw('Close'), close),
+    closeBtn,
   );
   refresh();
+  (firstCheckbox ?? closeBtn).focus();
   return modal.el;
+}
+
+export function openSetupGuidedDialog(
+  setup: Setup,
+  manifest: ToolManifest,
+  host: HostV1,
+  opts: SetupToGuidedOptions = {},
+): HTMLDialogElement | null {
+  if (active) return null;
+  const draft = setupToGuidedDraft(setup, manifest, opts);
+  return openSetupGuidedDraftDialog(draft, host);
 }

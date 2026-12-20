@@ -1,18 +1,64 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { mountModal } from '../components/modal.ts';
 import { tRaw as t } from '../i18n.ts';
-import { singleRun, remember, setupFor, setupHistory, type OutputShape, type Setup } from '../lib/repeat-production.ts';
+import {
+  extractRowRequiredProtections,
+  singleRun,
+  remember,
+  setupFor,
+  setupHistory,
+  type OutputShape,
+  type Setup,
+  type SetupProtections,
+} from '../lib/repeat-production.ts';
+import {
+  privateGuidedSetupHistory,
+  reopenPrivateGuidedSetup,
+  setupToGuidedDraft,
+  type PrivateGuidedSetupRecord,
+} from '../lib/setup-to-guided.ts';
 import { getTool } from './render-export.ts';
 import { button, type Candidate } from './repeat-review.ts';
 import { chooseSourceAssetField } from './source-asset.ts';
 import { currentAccountScopeKey, onAccountScopeChange } from '../lib/account-scope.ts';
 
-export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, defaults: OutputShape,
-  scope: () => Candidate[], before: () => void, changed: () => void, busy: () => boolean, load = getTool) {
+export type SetupProtectionResolver = (
+  setup: { toolId: string; version: string; digest?: string },
+  manifest: ToolManifest,
+) => Promise<SetupProtections | null> | SetupProtections | null;
+
+function mergeProtections(sources: Array<SetupProtections | undefined>): {
+  constraints: SetupProtections['requiredConstraints'];
+  lockedFieldIds: Set<string>;
+} {
+  const constraints: SetupProtections['requiredConstraints'] = [];
+  const lockedFieldIds = new Set<string>();
+  for (const source of sources) {
+    if (!source) continue;
+    for (const rule of source.requiredConstraints) constraints.push(rule);
+    for (const id of source.lockedFieldIds ?? []) lockedFieldIds.add(id);
+  }
+  return { constraints, lockedFieldIds };
+}
+
+export function wireSetups(
+  root: HTMLElement,
+  menu: HTMLElement,
+  host: HostV1,
+  defaults: OutputShape,
+  scope: () => Candidate[],
+  before: () => void,
+  changed: () => void,
+  busy: () => boolean,
+  load = getTool,
+  resolveProtections?: SetupProtectionResolver,
+) {
   const open = (shortcut = false) => {
     if (busy()) return;
     const history = setupHistory(host.state);
+    const guidedHistory = privateGuidedSetupHistory(host.state);
     const account = currentAccountScopeKey();
     const rows = scope();
     const targets = rows.filter(r => r.toolId || r.sourceAssetId);
@@ -25,11 +71,34 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
     const el = modal.el;
     el.querySelector('h2')!.textContent = t('Saved setups');
     const status = el.querySelector('p')!;
-    const report = (error: unknown) => { status.textContent = String(error); };
+    const report = (error: unknown) => { status.textContent = error instanceof Error ? error.message : String(error); };
     const list = el.querySelector('div')!;
     list.append(button(t('Close'), () => modal.close()));
     const save = el.querySelector('section')!;
     let entries: Setup[] = [];
+    let guidedEntries: PrivateGuidedSetupRecord[] = [];
+
+    const collectProtections = async (
+      setup: { toolId: string; version: string; digest?: string },
+      manifest: ToolManifest,
+    ) => {
+      const liveRows = scope()
+        .filter(row => row.toolId === setup.toolId)
+        .map(row => extractRowRequiredProtections(row.values));
+      let resolved: SetupProtections | undefined;
+      if (resolveProtections) {
+        let result: SetupProtections | null;
+        try {
+          result = await resolveProtections(setup, manifest);
+        } catch {
+          throw new Error(t('Could not verify required protections for this setup.'));
+        }
+        if (!result) throw new Error(t('Could not verify required protections for this setup.'));
+        resolved = result;
+      }
+      return mergeProtections([...liveRows, resolved]);
+    };
+
     const apply = singleRun(async (setup: Setup) => {
       if (targets.some(row => row.toolId && row.toolId !== setup.toolId)) throw new Error(t('Select rows with the same template.'));
       const { manifest, artifactDigest } = await load(setup.toolId);
@@ -59,24 +128,55 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
       changed();
       modal.close();
     });
+
     const shareGuided = singleRun(async (setup: Setup) => {
       const { manifest, artifactDigest } = await load(setup.toolId);
-      if (manifest.version !== setup.version || artifactDigest !== setup.digest) {
-        throw new Error(t('Template changed. Review and save a new setup.'));
-      }
       if (!el.open || busy() || account !== currentAccountScopeKey()) return;
-      const { openSetupGuidedDialog } = await import('../components/setup-guided-dialog.ts');
+      const { constraints, lockedFieldIds } = await collectProtections(setup, manifest);
+      const draft = setupToGuidedDraft(setup, manifest, {
+        expectedDigest: artifactDigest,
+        constraints,
+        lockedFieldIds,
+      });
+      const { openSetupGuidedDraftDialog } = await import('../components/setup-guided-dialog.ts');
       if (!el.open || busy() || account !== currentAccountScopeKey()) return;
       modal.close(undefined, { immediate: true });
-      openSetupGuidedDialog(setup, manifest, host, { expectedDigest: artifactDigest });
+      openSetupGuidedDraftDialog(draft, host);
     });
+
+    const reopenGuided = singleRun(async (record: PrivateGuidedSetupRecord) => {
+      const { manifest, artifactDigest } = await load(record.__toolId);
+      if (!el.open || busy() || account !== currentAccountScopeKey()) return;
+      const { constraints, lockedFieldIds } = await collectProtections(
+        { toolId: record.__toolId, version: record.__toolVersion, digest: record.__guidedSetup.digest },
+        manifest,
+      );
+      const { draft, initialSelection } = reopenPrivateGuidedSetup(record, manifest, {
+        expectedDigest: artifactDigest,
+        constraints,
+        lockedFieldIds,
+      });
+      const { openSetupGuidedDraftDialog } = await import('../components/setup-guided-dialog.ts');
+      if (!el.open || busy() || account !== currentAccountScopeKey()) return;
+      modal.close(undefined, { immediate: true });
+      openSetupGuidedDraftDialog(draft, host, { initialSelection });
+    });
+
     async function update(next: Setup[]) {
       await history.write(next);
-      draw(next);
+      draw(next, guidedEntries);
       status.textContent = t('Saved setups updated.');
     }
-    function draw(next: Setup[]) {
+
+    async function updateGuided(next: PrivateGuidedSetupRecord[]) {
+      await guidedHistory.write(next);
+      draw(entries, next);
+      status.textContent = t('Private guided setups updated.');
+    }
+
+    function draw(next: Setup[], nextGuided: PrivateGuidedSetupRecord[] = guidedEntries) {
       entries = next;
+      guidedEntries = nextGuided;
       list.replaceChildren();
       for (const setup of next) {
         const line = document.createElement('p');
@@ -91,10 +191,30 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
           }));
         list.append(line);
       }
+      if (nextGuided.length) {
+        const heading = document.createElement('h3');
+        heading.textContent = t('Private guided setups');
+        list.append(heading);
+        for (const record of nextGuided) {
+          const line = document.createElement('p');
+          const reopenBtn = button(t('Reopen guided form') + ' · ' + record.__label, () => {
+            void reopenGuided(record).catch(report);
+          });
+          reopenBtn.setAttribute('aria-label', t('Reopen guided form {name}', { name: record.__label }));
+          const removeBtn = button(t('Remove'), () => {
+            void updateGuided(guidedEntries.filter(entry => entry.__guidedSetup.id !== record.__guidedSetup.id)).catch(report);
+          });
+          line.append(reopenBtn, ' ', removeBtn);
+          list.append(line);
+        }
+      }
       if (next.some(s => !s.pinned)) list.append(button(t('Clear unpinned history'), () => { void update(entries.filter(s => s.pinned)).catch(report); }));
       if (next.length) list.append(button(t('Clear all setups'), () => { void update([]).catch(report); }));
       list.append(button(t('Close'), () => modal.close()));
     }
+
+    const loadAll = () => Promise.all([history.read(), guidedHistory.read()]);
+
     if (first?.manifest) {
       const manifest = first.manifest;
       const name = document.createElement('input');
@@ -121,10 +241,10 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
       });
       submit.disabled = true;
       save.append(submit);
-      void history.read().then(items => { draw(items); submit.disabled = false; }).catch(report);
+      void loadAll().then(([items, guided]) => { draw(items, guided); submit.disabled = false; }).catch(report);
       name.focus();
-    } else void history.read().then(items => {
-      draw(items);
+    } else void loadAll().then(([items, guided]) => {
+      draw(items, guided);
       const pin = items.find(item => item.pinned);
       if (shortcut && pin && targets.length === 1 && !first?.sourceAssetId) return apply(pin);
       list.querySelector('button')?.focus();

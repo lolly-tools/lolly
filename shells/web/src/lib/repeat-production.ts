@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
+import { readBoxConstraints, type ConstrainedObject, type ProtectionConstraintV1 } from '../../../../engine/src/what-stays.ts';
 import { XPREFS_SLOT_PREFIX } from './batch-slots.ts';
 import { currentAccountScopeKey } from './account-scope.ts';
 
 export interface OutputShape { format: string; unit: string; dpi: number; outWidth?: number; outHeight?: number }
+export interface SetupProtections {
+  requiredConstraints: ProtectionConstraintV1[];
+  lockedFieldIds?: string[];
+}
 export interface Setup extends OutputShape {
   name: string;
   toolId: string;
@@ -12,6 +17,43 @@ export interface Setup extends OutputShape {
   digest?: string;
   pinned: boolean;
   settings: Record<string, string | number | boolean>;
+  protections?: SetupProtections;
+}
+
+function parseBoxesValue(raw: unknown): ConstrainedObject[] {
+  if (typeof raw === 'string') {
+    try { raw = JSON.parse(raw); } catch { return []; }
+  }
+  return Array.isArray(raw) ? raw as ConstrainedObject[] : [];
+}
+
+/** Extract Plan 426 required protection constraints from a row's values. */
+export function extractRowRequiredProtections(
+  values: Record<string, unknown>,
+  extra?: SetupProtections,
+): SetupProtections {
+  const requiredConstraints: ProtectionConstraintV1[] = [];
+  const seen = new Set<string>();
+  const addRule = (rule: ProtectionConstraintV1) => {
+    if (rule?.tier !== 'required' || typeof rule.objectId !== 'string' || !rule.objectId) return;
+    const key = `${rule.objectId}\0${rule.kind}\0${rule.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    requiredConstraints.push(structuredClone(rule));
+  };
+  const boxes = parseBoxesValue(values.boxes);
+  for (let i = 0; i < boxes.length; i++) {
+    const box = boxes[i];
+    if (!box || typeof box !== 'object') continue;
+    const id = typeof box.id === 'string' && box.id ? box.id : String(i);
+    for (const item of readBoxConstraints(box, id).items) addRule(item);
+  }
+  for (const rule of extra?.requiredConstraints ?? []) addRule(rule);
+  const lockedFieldIds = [...new Set((extra?.lockedFieldIds ?? []).filter(id => typeof id === 'string' && id.trim()))];
+  return {
+    requiredConstraints,
+    ...(lockedFieldIds.length ? { lockedFieldIds } : {}),
+  };
 }
 
 export function reusableSettings(manifest: ToolManifest, values: Record<string, unknown>, approved?: Set<string>) {
@@ -34,11 +76,13 @@ export function singleRun<A extends unknown[]>(run: (...args: A) => Promise<void
 }
 
 export function setupFor(name: string, manifest: ToolManifest, digest: string | undefined, shape: OutputShape,
-  values: Record<string, unknown>, approved: Set<string>): Setup {
+  values: Record<string, unknown>, approved: Set<string>, protections?: SetupProtections): Setup {
   const settings = reusableSettings(manifest, values, approved);
   const { format, unit, dpi, outWidth, outHeight } = shape;
+  const captured = extractRowRequiredProtections(values, protections);
+  const hasProtections = captured.requiredConstraints.length > 0 || (captured.lockedFieldIds?.length ?? 0) > 0;
   return { name: name.trim().slice(0, 80), toolId: manifest.id, version: manifest.version, digest, pinned: false,
-    format, unit, dpi, outWidth, outHeight, settings };
+    format, unit, dpi, outWidth, outHeight, settings, ...(hasProtections ? { protections: captured } : {}) };
 }
 
 export function remember(list: Setup[], setup: Setup): Setup[] {
