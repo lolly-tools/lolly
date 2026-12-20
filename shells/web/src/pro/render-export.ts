@@ -429,7 +429,7 @@ type ExportStage = HTMLDivElement & { _lottieCleanup?: () => void };
 /** Render one row to a file. A render that is not a preview counts as busy
  *  (lib/render-busy.ts), so idle preview work waits until the render ends. */
 export async function renderRowToBlob(row: BatchRow, host: HostV1, opts: RenderRowOpts = {}): Promise<RenderRowResult> {
-  const end = opts.thumbnail ? null : (await import('../lib/render-busy.ts')).beginRender();
+  const end = (opts.thumbnail || opts.composeStack?.length) ? null : (await import('../lib/render-busy.ts')).beginRender();
   const fileUrls: string[] = [];
   try {
     return await renderRowToBlobOnce(row, host, opts, fileUrls);
@@ -532,10 +532,11 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     // watermark:false + embedMeta:false so an embedded child isn't stamped); batch
     // rows leave them undefined so runtime.export keeps its normal defaults. The
     // design-system record is the exception: off unless asked (RenderRowOpts.madeWith).
-    const exportOpts: { signal?: AbortSignal; width?: string | number; height?: string | number; dpi?: number; watermark?: boolean; embedMeta?: boolean; thumbnail?: boolean; convertPaths?: boolean; strongPassword?: string; wait?: number; duration?: number; fps?: number; c2pa?: boolean; imprint?: boolean; madeWith?: boolean; colorProfile?: string; bleed?: string; cropMarks?: boolean; registrationMarks?: boolean; bleedMarks?: boolean; colorBars?: boolean; provenance?: boolean } = { width: outW, height: outH, dpi, signal, madeWith: madeWith === true };
+    const exportOpts: { signal?: AbortSignal; width?: string | number; height?: string | number; dpi?: number; watermark?: boolean; embedMeta?: boolean; thumbnail?: boolean; suppressForegroundBusy?: boolean; convertPaths?: boolean; strongPassword?: string; wait?: number; duration?: number; fps?: number; c2pa?: boolean; imprint?: boolean; madeWith?: boolean; colorProfile?: string; bleed?: string; cropMarks?: boolean; registrationMarks?: boolean; bleedMarks?: boolean; colorBars?: boolean; provenance?: boolean } = { width: outW, height: outH, dpi, signal, madeWith: madeWith === true };
     if (watermark !== undefined) exportOpts.watermark = watermark;
     if (embedMeta !== undefined) exportOpts.embedMeta = embedMeta;
     if (thumbnail !== undefined) exportOpts.thumbnail = thumbnail;
+    if (thumbnail || composeStack?.length) exportOpts.suppressForegroundBusy = true;
     // An SVG displayed as an image cannot use the page's installed brand fonts. A child
     // composed into another tool is one too, at any quality: its box is an <img>, so live
     // text there draws in whatever the viewer's machine has, and only a machine with the

@@ -287,5 +287,5 @@ test('background thumbnail renders skip withDirectExport so sibling posters cann
   await withDirectExport(async () => { sawBusy = directExportActive(); }, true);
   assert.equal(sawBusy, false);
   const bridge = readFileSync(new URL('../bridge/export.ts', import.meta.url), 'utf8');
-  assert.match(bridge, /withDirectExport\([\s\S]{0,160}opts\.thumbnail\)/);
+  assert.match(bridge, /withDirectExport\([\s\S]{0,180}opts\.thumbnail \|\| opts\.suppressForegroundBusy/);
 });
