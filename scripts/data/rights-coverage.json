@@ -411,7 +411,8 @@
       "code": [
         "shells/web/src/views/data.ts",
         "shells/web/src/views/table-file-io.ts",
-        "shells/web/src/views/table-workbench.ts"
+        "shells/web/src/views/table-workbench.ts",
+        "shells/web/src/views/medium-adaptation.ts"
       ],
       "note": "Writes the grid or table input as it stands after editing. The rows can come from someone else's dataset, and a data source's licence is not recorded (import.data), so a dataset's attribution or share-alike terms do not travel."
     },

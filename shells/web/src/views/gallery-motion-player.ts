@@ -26,7 +26,6 @@ import {
   isMotionPreviewsEnabled,
   isReducedMotion,
   observeForegroundRenderBusy,
-  setMotionPreviewsEnabled,
   subscribeMotionPreviewsEnabled,
   syncMotionPreviewsAttr,
 } from '../lib/motion-preview-gate.ts';
@@ -254,36 +253,7 @@ function cardHiddenOrFiltered(card: HTMLElement): boolean {
   return false;
 }
 
-/**
- * Independent kill-switch checkbox markup for the Gallery View options popover.
- * Disabling motion previews stops playback without affecting Plan 419 posters.
- */
-export function galleryMotionToggleHtml(): string {
-  const checked = isMotionPreviewsEnabled() ? ' checked' : '';
-  return `<label class="filter-pop-check">`
-    + `<input type="checkbox" class="field-check" data-gallery-motion-toggle${checked}>`
-    + `<span>${escapeHtml(t('Motion previews'))}</span></label>`;
-}
-
-/** Wire the View options motion-preview checkbox inside `root`. */
-export function wireGalleryMotionToggle(root: HTMLElement): () => void {
-  const doc = root.ownerDocument;
-  syncMotionPreviewsAttr(doc);
-  const input = root.querySelector<HTMLInputElement>('[data-gallery-motion-toggle]');
-  if (!input) return () => {};
-  input.checked = isMotionPreviewsEnabled(doc);
-  const onChange = (): void => {
-    setMotionPreviewsEnabled(input.checked, doc);
-  };
-  const unsubscribe = subscribeMotionPreviewsEnabled(enabled => {
-    input.checked = enabled;
-  });
-  input.addEventListener('change', onChange);
-  return () => {
-    input.removeEventListener('change', onChange);
-    unsubscribe();
-  };
-}
+export { galleryMotionToggleHtml, wireGalleryMotionToggle } from './gallery-motion-toggle.ts';
 
 /**
  * Arm the Plan 420 motion preview player across `root` (a gallery grid or
