@@ -7,26 +7,48 @@ import { mountModal } from '../components/modal.ts';
 import { escape as escapeHtml } from '../utils.ts';
 import { t } from '../i18n.ts';
 import { EXPORT_CHECK_MAX_BYTES } from './export-check.ts';
-import { collectReadiness, layerAt, snapshot } from './readiness-facts.ts';
+import { collectReadiness, enabled, layerAt, snapshot } from './readiness-facts.ts';
 import type { ActionsCtx } from './tool-actions/context.ts';
+
+import { CAPTION_GROUP_PREFIX, transcriptWordsOf, ttsWordsOf } from './timeline-captions.ts';
+
+function audioText(meta: unknown) {
+  const data = meta as { transcript?: unknown; tts?: unknown } | undefined;
+  for (const [entry, words] of [[data?.transcript, transcriptWordsOf(meta)], [data?.tts, ttsWordsOf(meta)]] as const) {
+    const value = typeof entry === 'string' ? entry : (entry as { text?: unknown })?.text;
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (words) return words.map(w => w.text).join(' ');
+  }
+  return '';
+}
 
 export function readingCopy(input: Rendition) {
   const seen = new Set<string>();
   const boxes = (input.boxes ?? []).filter(b => !b.hidden);
   const order = new Map(input.readingOrder?.map((id, index) => [id, index]));
   const parts = boxes.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity)).map(b => {
+    if (String(b.group).startsWith(CAPTION_GROUP_PREFIX)) return '';
     if (b.kind === 'image' && b.decorative === true) return '';
-    if (b.kind === 'image') return '<p dir="auto">' + escapeHtml(b.altText || b.alt || t('[Author review needed] Describe image ') + b.id) + '</p>';
+    if (b.kind === 'image') {
+      const alt = [b.altText, b.alt].map(v => typeof v === 'string' ? v.trim() : '').find(Boolean);
+      return '<p dir="auto">' + escapeHtml(alt || t('[Author review needed] Describe image ') + b.id) + '</p>';
+    }
     if (b.kind !== 'text') return '';
-    if (b.textStory && seen.has(b.textStory)) return '';
-    if (b.textStory && input.textDocument) seen.add(b.textStory);
+    if (b.textStory && (input.textDocument || b.textDocument)) {
+      if (seen.has(b.textStory)) return '';
+      seen.add(b.textStory);
+    }
+    const dir = b.textDirection === 'rtl' || b.textDirection === 'ltr' ? b.textDirection : 'auto';
     const tag = ['title', 'heading'].includes(b.role ?? '') ? 'h2' : 'p';
-    return '<' + tag + ' dir="auto">' + escapeHtml(extractObjectText(b, input.textDocument)) + '</' + tag + '>';
+    return '<' + tag + ' dir="' + dir + '">' + escapeHtml(extractObjectText(b, input.textDocument)) + '</' + tag + '>';
   });
-  if (input.target === 'story' && input.audio !== 'silent') {
+  const scripts = boxes.filter(b => b.kind === 'audio' && !enabled(b.mute))
+    .map(b => audioText((b.image as { meta?: unknown })?.meta)).filter(Boolean);
+  if (scripts.length || (input.target === 'story' && input.audio !== 'silent')) {
     parts.push('<h2>' + escapeHtml(t('Speech and captions')) + '</h2><p>'
       + escapeHtml(t('[Author review needed] Write out the audio in order. Include relevant sounds.')) + '</p><p>'
       + escapeHtml(t('[Start time] to [End time] [Speaker] [Words or sound]')) + '</p>');
+    for (const script of scripts) parts.push('<p dir="auto">' + escapeHtml(script) + '</p>');
   }
   return '<article style="background:white;color:black;font-size:1.5rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;padding:1em"><h1>'
     + escapeHtml(t('Reading draft')) + '</h1><p>' + escapeHtml(t('Author review needed. Check layer order, missing visuals and wording against the original.'))
@@ -36,19 +58,25 @@ export function readingCopy(input: Rendition) {
 export function showLayer(root: HTMLElement, id: string) {
   const layer = layerAt(root, id);
   if (!layer) return false;
-  const outline = layer.style.outline;
   const tab = layer.getAttribute('tabindex');
-  layer.style.outline = '3px solid Highlight';
   layer.tabIndex = -1;
-  layer.addEventListener('blur', () => {
-    layer.style.outline = outline;
+  const restore = () => {
     if (tab === null) layer.removeAttribute('tabindex');
     else layer.setAttribute('tabindex', tab);
-  }, { once: true });
+  };
   layer.focus({ preventScroll: true });
+  if (document.activeElement !== layer) { restore(); return false; }
+  layer.addEventListener('blur', restore, { once: true });
   layer.scrollIntoView?.({ behavior: 'instant', block: 'center', inline: 'center' });
   return true;
 }
+
+interface ReadinessSessionState {
+  disabled: Set<Remedy>;
+  notes: Map<string, ReturnType<typeof readiness>['human']>;
+  undo: { key: string; boxes: Rendition['boxes'] }[];
+}
+const sessions = new WeakMap<ActionsCtx, ReadinessSessionState>();
 
 export function openReadiness(ta: ActionsCtx) {
   const { job } = snapshot(ta);
@@ -61,16 +89,19 @@ export function openReadiness(ta: ActionsCtx) {
     { className: 'modal', animateEntrance: false, ariaLabel: t('Production checks'), initialFocus: el => el.querySelector('select') });
   const root = modal.el;
   const select = root.querySelector('select')!;
-  select.value = ta.formatRules.isAnimatedFmt(job.settings.format) ? 'story' : job.settings.size.width.unit !== 'px' ? 'print' : 'document';
+  select.value = ta.formatRules.isAnimatedFmt(job.settings.format) ? 'story' : (job.settings.size?.width?.unit ?? 'px') !== 'px' ? 'print' : 'document';
   const status = root.querySelector('p')!;
   const body = root.querySelector<HTMLElement>('[data-results]')!;
-  const disabled = new Set<Remedy>();
-  const notes = new Map<string, ReturnType<typeof readiness>['human']>();
-  const undo: { key: string; boxes: Rendition['boxes'] }[] = [];
+  let session = sessions.get(ta);
+  if (!session) {
+    session = { disabled: new Set(), notes: new Map(), undo: [] };
+    sessions.set(ta, session);
+  }
+  const { disabled, notes, undo } = session;
   const write = (boxes: Rendition['boxes']) => ta.runtime.setInput('boxes', boxes as Parameters<typeof ta.runtime.setInput>[1]);
   const save = (data: string, filename: string, type: string) => ta.host.export.download(new Blob([data], { type }), filename);
   root.querySelector('[data-close]')!.addEventListener('click', () => modal.close());
-  const fail = () => { status.textContent = t('Check unavailable. Reopen production checks to try again.'); select.disabled = false; };
+  const fail = () => { status.textContent = t('Check unavailable. Reopen production checks to try again.'); select.removeAttribute('aria-busy'); };
   function button(parent: HTMLElement, label: string, action: () => void | Promise<void>) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -86,16 +117,17 @@ export function openReadiness(ta: ActionsCtx) {
     return el;
   }
   async function refresh() {
-    select.disabled = true;
+    select.setAttribute('aria-busy', 'true');
     body.replaceChildren();
     status.textContent = t('Checking the current layout…');
     const { input, key, format } = await collectReadiness(ta, select.value as Target);
     if (!root.isConnected) return;
+    if (select.value !== input.target) { await refresh(); return; }
     const current = () => {
       if (snapshot(ta).key !== key) throw new Error('Revision changed');
     };
     current();
-    select.disabled = false;
+    select.removeAttribute('aria-busy');
     input.disabled = [...disabled];
     const report = readiness(input);
     const identity = input.revision + input.target;
@@ -104,7 +136,6 @@ export function openReadiness(ta: ActionsCtx) {
     const counts = Object.entries(categories).map(([key, label]) =>
       label + ' ' + report.machine.filter(f => f.category === key).length);
     status.textContent = [format, report.target, ...counts, t('Layout only. Review meaning and order yourself.')].join(' · ');
-    status.focus();
     const details = document.createElement('details');
     details.innerHTML = '<summary>' + report.passed.length + ' ' + escapeHtml(t('checks passed')) + '</summary>' + escapeHtml(report.passed.join(', '));
     body.append(details);
@@ -150,8 +181,10 @@ export function openReadiness(ta: ActionsCtx) {
             + escapeHtml(extractObjectText(box, input.textDocument)) + '</p>');
           button(preview, t('Apply and recheck'), async () => {
             current();
+            const boxes = structuredClone(input.boxes);
             await write(next);
-            undo.push({ key: snapshot(ta).key, boxes: input.boxes });
+            await ta.runtime.whenSettled();
+            undo.push({ key: snapshot(ta).key, boxes });
             await refresh();
           });
         });
@@ -165,7 +198,7 @@ export function openReadiness(ta: ActionsCtx) {
       reveal(copy);
       button(preview, t('Save reading draft'), async () => {
         current();
-        await save('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reading draft</title>' + copy,
+        await save('<!doctype html><html lang="' + escapeHtml(document.documentElement.lang || 'en') + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reading draft</title><body>' + copy + '</body></html>',
           'reading-draft.html', 'text/html');
       });
     });
@@ -236,12 +269,14 @@ export function openReadiness(ta: ActionsCtx) {
       const deliveryFindings = delivery?.findings.map(f => ({
         revision: delivery!.output.sha256, target: input.target, objectId: '', objectName: 'File',
         rule: f.id, source: 'machine', evidence: f.message, severity: f.severity,
-        category: f.needs ? 'check-not-run' : 'advice', remedies: [],
+        category: f.needs ? 'check-not-run' : f.severity === 'error' ? 'policy-block' : 'advice', remedies: [],
       }));
-      await save(JSON.stringify({ ...report, format, checkedAt, deliveryFindings, delivery: delivery ?? 'check-not-run' }, null, 2),
+      await save(JSON.stringify({ profile: 'lolly/readiness-evidence-v1', ...report, format, checkedAt, deliveryFindings, delivery: delivery ?? 'check-not-run' }, null, 2),
         'readiness.json', 'application/json');
     }
   }
-  select.onchange = () => void refresh().catch(fail);
+  select.onchange = () => {
+    if (!select.hasAttribute('aria-busy')) void refresh().catch(fail);
+  };
   void refresh().catch(fail);
 }

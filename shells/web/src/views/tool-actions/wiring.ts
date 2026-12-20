@@ -497,8 +497,18 @@ export function wireC2pa(ta: ActionsCtx): void {
   // the document dismiss listener is dropped in mountTool's cleanup). Hover
   // reveal is pure CSS.
   wireHelpTips(el);
-  el?.querySelector('[data-readiness]')?.addEventListener('click', async () => {
-    (await import('../readiness-panel.ts')).openReadiness(ta);
+  const checks = el?.querySelector<HTMLButtonElement>('[data-readiness]');
+  checks?.addEventListener('click', async () => {
+    if (checks.disabled) return;
+    checks.disabled = true;
+    try {
+      const panel = await import('../readiness-panel.ts');
+      if (checks.isConnected) panel.openReadiness(ta);
+    } catch {
+      announce(t('Production checks could not open. Try again.'), { assertive: true });
+    } finally {
+      checks.disabled = false;
+    }
   });
   wirePreflight(el); // the "Before you export" control opens its details modal
   linkHelpDescriptions(el);

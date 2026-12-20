@@ -63,3 +63,23 @@ test('document preview preserves approved words and constraints. Fix switches le
   assert.equal(layoutPreview({ ...input, boxes: [headline, headline] }, 'title', 'rtl'), undefined);
   assert.equal(layoutPreview({ ...input, boxes: [{ ...headline, locked: true }] }, 'title', 'rtl'), undefined);
 });
+
+test('inherited unknown rules block verification and layout changes without claiming a measured failure', () => {
+  const inheritedRequired = [{ id: 'managed', tier: 'required' as const, kind: 'future', objectId: 'title' }];
+  const input = { ...print, inheritedRequired };
+  const result = readiness(input);
+  assert.equal(result.blocked, true);
+  assert.equal(result.machine.find(f => f.rule === 'unknown-preserved')?.category, 'check-not-run');
+  assert.equal(layoutPreview(input, 'title', 'contrast'), undefined);
+  const personal = readiness({ ...print, boxes: [{ ...headline, keepConstraints: {
+    version: 1, items: [{ ...inheritedRequired[0], tier: 'personal' }],
+  } }] });
+  assert.equal(personal.blocked, false);
+  assert.equal(personal.machine.find(f => f.rule === 'unknown-preserved')?.category, 'check-not-run');
+});
+
+test('a heading after body text needs order review', () => {
+  const report = readiness({ revision: '1', target: 'document', readingOrder: ['body', 'title'],
+    boxes: [{ ...headline, role: 'heading' }, { kind: 'text', id: 'body', role: 'body' }] });
+  assert.equal(report.machine.find(f => f.rule === 'heading order')?.objectId, 'title');
+});

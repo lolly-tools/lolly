@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Destination checks for a specific rendition, with separate author observations and reversible layout previews. */
-import { extractObjectText, validateConstraints, validateOperations, type ConstrainedObject } from '../what-stays.ts';
+import { extractObjectText, validateConstraints, validateOperations, type ConstrainedObject, type ProtectionConstraintV1 } from '../what-stays.ts';
 import type { ProductionReport } from './types.ts';
 
 export type Target = 'print' | 'story' | 'document';
-export type Remedy = 'contrast' | 'rtl' | 'dpi';
+export type Remedy = 'contrast' | 'rtl';
 export interface Observation {
   rule: string;
   objectId?: string;
@@ -31,6 +31,7 @@ export interface Rendition {
   boxes?: ConstrainedObject[];
   textDocument?: unknown;
   observations?: Observation[];
+  inheritedRequired?: readonly ProtectionConstraintV1[];
   policy?: ProductionReport;
   disabled?: readonly Remedy[];
   audio?: 'silent' | 'speech';
@@ -51,11 +52,11 @@ export function layoutPreview(input: Rendition, id: string, remedy: Remedy) {
   const matches = boxes.filter(b => b.id === id);
   const box = matches[0];
   if (!id || !box || matches.length !== 1 || box.locked || box.hidden || box.kind !== 'text'
-    || remedy === 'dpi' || input.disabled?.includes(remedy)) return;
+    || input.disabled?.includes(remedy)) return;
   const patch = patches[remedy];
   if (Object.entries(patch).every(([key, value]) => box[key] === value)) return;
   const result = validateOperations(boxes, [{ objectId: id, opId: remedy, action: 'update', patch }],
-    { textDocument: input.textDocument });
+    { textDocument: input.textDocument, inheritedRequired: input.inheritedRequired });
   if (!result.valid || result.blockedOperations.length) return;
   return boxes.map(b => b === box ? { ...box, ...patch } : b);
 }
@@ -73,7 +74,7 @@ export function readiness(input: Rendition) {
     if (mandatory) blocked = true;
     const unknown = pass !== false;
     const supported = !unknown && remedy && !input.disabled?.includes(remedy)
-      && (remedy === 'dpi' || layoutPreview(input, objectId, remedy));
+      && layoutPreview(input, objectId, remedy);
     machine.push({ target, revision, objectId, objectName: names.get(objectId) || objectId || 'Output',
       rule, evidence, source: 'machine', remedies: supported && remedy ? [remedy] : [],
       severity: mandatory ? 'error' : unknown ? 'info' : 'warn',
@@ -84,9 +85,10 @@ export function readiness(input: Rendition) {
   for (const o of input.observations ?? []) check(o);
   if (!boxes) check({ rule: 'layers', evidence: 'Layer data unavailable.' });
   else {
-    const constraints = validateConstraints(boxes, undefined, { stage: 'render', textDocument });
+    const constraints = validateConstraints(boxes, input.inheritedRequired, { stage: 'render', textDocument });
     for (const f of constraints.findings) check({ rule: f.code, objectId: f.objectId,
-      evidence: f.message, mandatory: f.blocking, pass: false });
+      evidence: f.message, mandatory: f.code === 'unknown-preserved' ? f.tier === 'required' : f.blocking,
+      pass: f.code === 'unknown-preserved' ? undefined : false });
   }
   if (target === 'print') {
     for (const rule of ['bleed', 'image DPI', 'fonts', 'overflow']) {
@@ -110,11 +112,11 @@ export function readiness(input: Rendition) {
     const content = visible.filter(b => ['text', 'image'].includes(b.kind ?? ''));
     const order = input.readingOrder;
     const ids = new Set(order);
-    const heading = content.find(b => b.role === 'title');
+    const heading = content.find(b => ['title', 'heading'].includes(b.role ?? ''));
     const body = content.find(b => b.role === 'body');
     if (order && heading && body && ids.has(heading.id) && ids.has(body.id)) {
       check({ rule: 'heading order', objectId: heading.id, pass: order.indexOf(heading.id) < order.indexOf(body.id),
-        evidence: 'The body comes before the title. Check the reading sequence.' });
+        evidence: 'The body comes before the heading. Check the reading sequence.' });
     }
     check({ rule: 'reading order', pass: !order || !content.length ? undefined :
       order.length === content.length && ids.size === order.length && content.every(b => ids.has(b.id)) && new Set(content.map(b => b.id)).size === content.length,
