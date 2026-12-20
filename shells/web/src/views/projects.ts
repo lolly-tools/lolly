@@ -2431,7 +2431,10 @@ export async function mountProjects(
     // It is what the toast (and a desktop notification) says while this view is gone.
     const entry = entryBySlot().get(slot);
     const label = entry?.label || entry?.filename || toolName(entry?.toolId ?? '');
-    launchSavedSessionRender(host, slot, label, entry?.toolId, closeMenu, authorForExport, opts.onBatchRendered);
+    if (!isBatchSlot(slot) && entry?.toolId) { closeMenu(); void import('../lib/session-render.ts').then(m => m.renderSaved(host, slot, label, opts.onBatchRendered)).catch(e => announce(String(e), { assertive: true })); return; }
+    startRenderJob(tRaw('Rendering {name}', { name: label }), async (job) =>
+      (await import('../pro/folder-export.ts')).renderSessionToFile(host, slot, { job, author: authorForExport(), onBatchRendered: opts.onBatchRendered }),
+    );
   }
 
   // ── bulk actions over the current multi-selection ───────────────────────────
@@ -2760,25 +2763,4 @@ export async function mountProjects(
   void shared.refresh();
   // A team project link asked Projects to open that project.
   openRequestedTeamProject(teamDoor);
-}
-
-function launchSavedSessionRender(
-  host: HostV1,
-  slot: string,
-  label: string,
-  toolId: string | undefined,
-  closeMenu: () => void,
-  authorForExport: () => string | undefined,
-  onBatchRendered?: (files: BatchFile[]) => void,
-): void {
-  if (!isBatchSlot(slot) && toolId) {
-    closeMenu();
-    void import('../lib/session-render.ts').then(m => m.renderSaved(host, slot, label, onBatchRendered))
-      .catch(error => announce(String(error), { assertive: true }));
-    return;
-  }
-  startRenderJob(tRaw('Rendering {name}', { name: label }), async (job) => {
-    const { renderSessionToFile } = await import('../pro/folder-export.ts');
-    return renderSessionToFile(host, slot, { job, author: authorForExport(), onBatchRendered });
-  });
 }
