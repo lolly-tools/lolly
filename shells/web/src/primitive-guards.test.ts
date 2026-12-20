@@ -1595,7 +1595,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/tool-actions/video.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool-actions/sequence.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool-actions/markup.ts': 3,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
-  'views/tool-actions/copying.ts': 4,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
+  'views/tool-actions/copying.ts': 3,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/tool-actions/audio.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   // 9 → 11, 2026-08-27: the table input's ghost-row promotion (a blank placeholder row
   // that gains content becomes real in place, without waiting for the panel rebuild).
