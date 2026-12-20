@@ -82411,6 +82411,8 @@ function nodeToBox(node, opts) {
     valign: kind === "text" ? seed.valign || "top" : "middle",
     weight,
     font,
+    ...n7.sourceFont ? { sourceFont: String(n7.sourceFont) } : {},
+    ...n7.flattenedArtwork ? { flattenedArtwork: true } : {},
     lineHeight,
     ...n7.tracking != null ? { tracking: round2(num5(n7.tracking, 0)) } : {},
     group: n7.group != null && n7.group !== "" ? String(n7.group) : "",
