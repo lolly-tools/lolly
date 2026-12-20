@@ -71,7 +71,7 @@ render.
   endpoints under `/.well-known/`. For HTML-layout tools
   (`design`, `chart`), large files or heavy automation, use the CLI.
 
-### The 28 tools
+### The 29 tools
 
 These tools are available on every connection. An authenticated file scope adds
 the tools described under **Scoped file tools** below.
@@ -103,6 +103,7 @@ the tools described under **Scoped file tools** below.
 | `lolly_bom` | `mode`, `bom` | Preview, render or export an `.ics` schedule for a Campaign Bill of Materials (`CampaignBomV1`), returning Release Packet sidecars and rendered resources. |
 | `lolly_redact` | `file` | Destroy regions of an image/SVG/PDF. Rebuilds and re-checks; a failed check returns no file. |
 | `lolly_verify` | `file` | Verify a file's Content Credentials: made with Lolly, who signed, changed since export. |
+| `lolly_chat_edit` | `toolId` or `draftId`, optional `patch` | Start a draft or change only the inputs in the patch. Returns a link and a PNG preview unless `textOnly` is true. |
 | `lolly_look` | `toolId` or `file` | The render with a labelled grid in document units, or one `region` enlarged. For looking; not an export. |
 | `lolly_sample_color` | `points` | Colours at points, each with the nearest design-system colour and its ΔE (0.02 is just noticeable). |
 | `lolly_trace_edges` | `toolId` or `file` | Edges as polylines in document units, longest first; `asDesignLayers` adds a ready Design path layer per line. |
@@ -186,6 +187,7 @@ single-process HTTP gateway; fetching the link needs the same MCP bearer token.
 
 Read-only context, no render:
 
+- `ui://lolly/chat-edit.html` provides the controls for `lolly_chat_edit` in MCP Apps clients.
 - `lolly://skill`: the overall Lolly skill.
 - `lolly://skill/{path}`: a shared reference, such as
   `lolly://skill/reference/design-system.md`.

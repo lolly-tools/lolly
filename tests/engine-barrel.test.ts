@@ -949,6 +949,8 @@ const EXPECTED: readonly string[] = [
   'buildExportMeta',
   'buildHomeTarball',
   'buildInputModel',
+  'resolveChatInputs',
+  'updateInput',
   'buildLinuxPack',
   'buildLollyDurablePayload',
   'buildPptxParts',

@@ -680,6 +680,14 @@
       "note": "system export packs the active terminal design system, with its fonts, logos and tokens, into one file. Not traced for rights: no credits file and no licence check (delivery.brand-pack-export is the app's route). The same command saves token candidates and design context reports."
     },
     {
+      "id": "delivery.mcp-chat-preview",
+      "kind": "delivery",
+      "title": "MCP lolly_chat_edit draft preview",
+      "status": "not-assessed",
+      "code": ["services/mcp/src/chat.ts"],
+      "note": "Public drafts use lolly_look and invited drafts use the instance preview. Neither path checks the PNG for embedded credits. Text-only replies omit the preview."
+    },
+    {
       "id": "delivery.mcp-render",
       "kind": "delivery",
       "title": "MCP lolly_render, browser-free tier",
