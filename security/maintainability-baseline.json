@@ -42,7 +42,7 @@
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1561,
+      "lines": 1625,
       "largestFunctionLines": 185,
       "importFanIn": 26,
       "importFanOut": 42,
@@ -63,8 +63,8 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1560,
-      "largestFunctionLines": 1017,
+      "lines": 1558,
+      "largestFunctionLines": 1015,
       "importFanIn": 0,
       "importFanOut": 148,
       "typeEscapes": 40
@@ -84,10 +84,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/design-import.ts": {
-      "lines": 1911,
+      "lines": 1958,
       "largestFunctionLines": 145,
       "importFanIn": 5,
-      "importFanOut": 17,
+      "importFanOut": 18,
       "typeEscapes": 68
     },
     "shells/web/src/views/design-inspector.ts": {
@@ -119,10 +119,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1978,
+      "lines": 1995,
       "largestFunctionLines": 1526,
       "importFanIn": 1,
-      "importFanOut": 87,
+      "importFanOut": 88,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
@@ -147,10 +147,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1938,
+      "lines": 1939,
       "largestFunctionLines": 2528,
       "importFanIn": 1,
-      "importFanOut": 66,
+      "importFanOut": 67,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
@@ -161,10 +161,10 @@
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1686,
+      "lines": 1800,
       "largestFunctionLines": 1483,
       "importFanIn": 1,
-      "importFanOut": 73,
+      "importFanOut": 78,
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {

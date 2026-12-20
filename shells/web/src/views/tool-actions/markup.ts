@@ -984,7 +984,8 @@ export function buildPrintAndRows(ta: ActionsCtx): void {
         </label>${notesHandoutTip.button}</div>${notesHandoutTip.pop}
       </div>`
       : ''; ta.notesHandoutRow = notesHandoutRow;
-  const preflightRow = preflightRowHtml({ force: isDesignTool }); ta.preflightRow = preflightRow;
+  const preflightRow = preflightRowHtml({ force: isDesignTool }) + (isDesignTool
+    ? `<button type="button" class="btn" aria-haspopup="dialog" data-readiness>${escapeText(t('Production checks'))}</button>` : ''); ta.preflightRow = preflightRow;
   // Tier 3.6 - "Cost, worked out from your rate card". After preflight (it consumes
   // preflight's counts) and above the buttons. Chrome only: data-export-hide, never a
   // pixel of the export. Rendered only for a costable job with a card and canShowMoney.

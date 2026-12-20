@@ -57,7 +57,7 @@ import { holdFirstRunBanner, settleFirstRunBanner } from '../lib/first-run-promp
 import { firstRunBannerMarkup } from './first-run-banner.ts';
 import { viewTopbarHtml, mountViewTopbar, historyFabHtml, syncHistoryFab } from '../components/view-topbar.ts';
 import { mountFeaturedRow, resolveExamples } from '../components/featured-row.ts';
-import { galleryMotionToggleHtml, wireGalleryMotionToggle } from './gallery-motion-player.ts';
+import { galleryMotionToggleHtml, wireGalleryMotionToggle } from './gallery-motion-toggle.ts';
 import { targetSlide, reconcileSlides } from './gallery-poster.ts';
 import { retainPreviewImages } from '../lib/preview-urls.ts';
 import { previewGeneration, onPreviewReset } from '../lib/preview-scope.ts';

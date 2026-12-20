@@ -1607,6 +1607,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     }
     rowErrors.clear();
 
+    if (renderable.length > 1 && !await (await import('./readiness.ts')).reviewRows(plan, state.rows, state.dpi,
+      recordHistory, () => { columns = renderGrid(); void runBatchFlow().catch(reportFatal); }, !sizes.length)) return;
+
     // Ask before committing to the render (a batch can be large) and always offer the
     // whole-download lock + optional AES-256 password - it protects EVERY member (incl.
     // image-only batches) and R6-locks any PDFs inside. Blank password = no lock; cancel aborts.

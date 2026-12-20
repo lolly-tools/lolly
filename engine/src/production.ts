@@ -7,3 +7,4 @@ export * from './production/report.ts';
 export * from './production/repair.ts';
 export * from './production/collect.ts';
 export * from './production/motion.ts';
+export * from './production/readiness.ts';
