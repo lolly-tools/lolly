@@ -37,7 +37,8 @@ import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalo
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
 import { taskVisit } from '../lib/arrival-intent.ts';
-import { renderFirstMinuteMarkup, syncFirstMinuteVisibility } from './gallery-first-minute.ts';
+import { renderGalleryEntryMarkup, syncFirstMinuteVisibility, syncResumeVisibility, wireResumeCard } from './gallery-first-minute.ts';
+import { isAccountScopeAuthorised, onAccountScopeChange } from '../lib/account-scope.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
@@ -858,8 +859,8 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // the first paint waits on nothing new. Unreadable ones leave the shipped counts as they were.
     createUserTemplateStore(host).list().catch((): UserTemplate[] => []),
   ]);
-  // Trashed sessions (projects Trash, `__trash__:` slots) never list here.
-  const savedEntries = savedEntriesRaw.filter(e => !isHiddenSlot(e.slot));
+  // Trashed sessions (`__trash__:`) and cross-account sessions never list here.
+  const savedEntries = savedEntriesRaw.filter(e => !isHiddenSlot(e.slot) && isAccountScopeAuthorised((e as { accountScope?: string }).accountScope));
 
   // Per-tool saved sessions (newest first), batch sessions excluded - they have
   // no toolId and resume into #/pro, so they're not a tool's history.
@@ -1109,7 +1110,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   let favStripOn = readFavStripOn(cardSizeView);
   const launcherSurface = opts.only === 'utility' ? 'utilities' : 'tools';
   const hasInitialLauncher = hasSavedLauncherOrder(profile, launcherSurface);
-  const sortOptions = gallerySortKeys(opts.only === 'utility');
+  const sortOptions = gallerySortKeys(opts.only === 'utility'), visibleTools = index.tools.filter(t => !hidden.has(t.category)), deepLinkEarly = new URLSearchParams(opts.params || ''), entryBanner = taskVisit() ? { hasResume: false, html: '' } : renderGalleryEntryMarkup({ only: opts.only, hasDirectTask: Boolean(toolById.get(deepLinkEarly.get('tool') ?? deepLinkEarly.get('history') ?? '')), savedEntries: sortedSaved, tools: visibleTools, hiddenTools, capabilities: host.capabilities }, { only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: visibleTools, hiddenTools, capabilities: host.capabilities, gtpl });
   // Render shell. The pill bar + masonry are filled by render(); the footer
   // (Pro link, search, info link) is left exactly as before.
   viewEl.classList.add('has-masonry');
@@ -1136,7 +1137,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
       ${visibleCats.length === 0 ? galleryEmptyHtml(index.tools.length === 0) : `
         <div class="featured-mount"></div>
-        ${taskVisit() ? '' : renderFirstMinuteMarkup({ only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: index.tools.filter(t => !hidden.has(t.category)), hiddenTools, capabilities: host.capabilities, gtpl })}
+        ${entryBanner.html}
         ${homeShelvesHtml(opts.only)}
         <p class="gallery-search-status visually-hidden" role="status" aria-live="polite"></p>
         <div class="tool-masonry${opts.only === 'utility' ? ' tool-masonry--utility' : ''}"${cardSizeAttr(cardSize)}${layoutAttr(browseLayout)}${densityAttr(browseDensity)}></div>
@@ -1214,7 +1215,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
   const gallery = masonry?.closest<HTMLElement>('.gallery');
 
-  const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);
+  const { cleanups, previewQueue } = createGalleryLifecycle(viewEl); wireResumeCard(viewEl, masonry, (el) => openResume(el, savedEntries)); cleanups.push(onAccountScopeChange(() => purgeGalleryScope(viewEl, savedEntries, sortedSaved, entriesByTool, () => mounted && render())));
   // False once this gallery is no longer the mounted view - a background job that
   // outlives it (pinSelection) checks this before touching the bar.
   let mounted = true;
@@ -1810,7 +1811,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         utilTones?.stamp();
       }
     }
-    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort);
+    syncFirstMinuteVisibility(viewEl, browseLayout !== 'grid' || savedEntries.length > 0 || gtpl.own.length > 0 || Boolean(query.trim()) || activeCat !== 'all' || nonDefaultSort); syncResumeVisibility(viewEl, Boolean(query.trim()) || activeCat !== 'all');
     // The Show-hidden box: last in the grid, only while this view's scope has hidden
     // tiles, label flipping with the reveal. Plain text (see its creation above).
     const nHidden = hiddenInScope();
@@ -2305,9 +2306,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // components/welcome-dialog.ts) - no cleanup entry here, so the same-route
   // post-sync re-mount keeps it open without a flash. The decision and the open
   // dialog both hold lib/welcome-gate.ts, so boot-time maintenance waits for them.
-  const galleryRoot = viewEl.querySelector<HTMLElement>('.gallery'), welcomeHost = host as unknown as GalleryHost & PickerHost, classicWelcome = deepLink.get('welcome') === 'classic'; placeGalleryWelcome(galleryRoot, welcomeHost, { classic: classicWelcome });
+  const galleryRoot = viewEl.querySelector<HTMLElement>('.gallery'), welcomeHost = host as unknown as GalleryHost & PickerHost, classicWelcome = deepLink.get('welcome') === 'classic', welcomeContext = { classic: classicWelcome, only: opts.only, hasDirectTask: Boolean(deepLinkTool), hasAuthorisedWork: entryBanner.hasResume }; placeGalleryWelcome(galleryRoot, welcomeHost, welcomeContext);
   void (async () => {
-    const step = await galleryWelcomeStep(welcomeHost, () => !!galleryRoot?.isConnected, deepLink.has('welcome'), { classic: classicWelcome, root: () => galleryRoot });
+    const step = await galleryWelcomeStep(welcomeHost, () => !!galleryRoot?.isConnected, deepLink.has('welcome'), { ...welcomeContext, root: () => galleryRoot });
     if (!step || !galleryRoot?.isConnected) return;
     // Branded (or locked): no welcome to wait for, so the banner slot is free.
     // The branded intro strip that used to come first ("Your brand is loaded")
@@ -2826,6 +2827,32 @@ interface ShowHistoryDialogOpts {
   onClose?(): void;
 }
 
+/** Purge session-derived gallery state and close open History dialogs on account scope change. */
+function purgeGalleryScope(
+  viewEl: HTMLElement,
+  savedEntries: unknown[],
+  sortedSaved: unknown[],
+  entriesByTool: Map<string, SavedEntry[]>,
+  rerenderIfMounted: () => unknown,
+): void {
+  closeOpenHistoryDialogs(viewEl.ownerDocument ?? document);
+  viewEl.querySelector('[data-resume-card]')?.remove();
+  savedEntries.length = 0;
+  sortedSaved.length = 0;
+  entriesByTool.clear();
+  syncHistoryFab(viewEl.querySelector<HTMLButtonElement>('.history-fab'), 0);
+  if (rerenderIfMounted()) window.dispatchEvent(new Event('lolly:remount'));
+}
+
+/** Close any open History or Recents modal dialogs (called on account/org scope changes). */
+export function closeOpenHistoryDialogs(doc: Document = document): void {
+  for (const dlg of doc.querySelectorAll<HTMLDialogElement>('dialog[data-history-dialog], dialog.tool-history-dialog[open], dialog.recents-modal[open], dialog.history-dialog[open]')) {
+    if (typeof dlg.close === 'function') dlg.close();
+    dlg.removeAttribute('open');
+    dlg.remove();
+  }
+}
+
 function showHistoryDialog(tool: GalleryTool | undefined, entries: SavedEntry[], sizes: Record<string, number>, host: GalleryHost, { onDelete, onRestore, onClose }: ShowHistoryDialogOpts = {}): void {
   if (!tool) return;
   const dismissUrl = recordGalleryDialog(tool.id, true);
@@ -2849,10 +2876,13 @@ function showHistoryDialog(tool: GalleryTool | undefined, entries: SavedEntry[],
         <button type="button" class="btn meta-dialog-close">${t('Close')}</button>
       </div>
     </div>`;
+  let offScope: (() => void) | null = null;
   const modal = mountModal(content, {
     className: 'tool-meta-dialog tool-history-dialog',
-    onClose: () => { dismissUrl(); if (changed) onClose?.(); },
+    onClose: () => { offScope?.(); offScope = null; dismissUrl(); if (changed) onClose?.(); },
   });
+  modal.el.dataset.historyDialog = '1';
+  offScope = onAccountScopeChange(() => modal.close());
   modal.el.setAttribute('aria-labelledby', 'tool-history-title');
   modal.el.querySelectorAll('.meta-dialog-close').forEach(b => b.addEventListener('click', () => modal.close()));
 

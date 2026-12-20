@@ -40,6 +40,7 @@ export interface StateListRow {
   openedAt?: string;
   designSystem?: { id: string; label: string };
   member?: string;
+  accountScope?: string;
   /** The record still carries a `thumb` too large to copy into this row. */
   legacyThumb?: true;
   /** Rough stored size of the record without its picture, for `sizes()`. */
@@ -79,6 +80,7 @@ export function leanRow(record: StateRecord, bytes = recordBytes(record)): State
     ...(record.openedAt ? { openedAt: record.openedAt } : {}),
     ...(record.designSystem ? { designSystem: record.designSystem } : {}),
     ...(rawMember ? { member: rawMember } : {}),
+    ...(record.accountScope ? { accountScope: record.accountScope } : {}),
     ...(bytes > 0 ? { bytes } : {}),
   };
 }

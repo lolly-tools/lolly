@@ -22,6 +22,13 @@ import type { InputValue } from '../../../../engine/src/inputs.ts';
 import { fetchTemplateSeed, parseTemplates, templateValuesById, type TemplateVariant } from './template-source.ts';
 import { createUserTemplateStore, type UserTemplate, type UserTemplateHost } from './user-templates.ts';
 import { fetchWorkspaceValues, getWorkspaceTemplate, isWorkspaceTemplateRef, type MetadataHost, type WorkspaceTemplate } from './workspace-templates.ts';
+import {
+  createStarterPosterFixture,
+  STARTER_POSTER_TEMPLATE_ID,
+  STARTER_POSTER_TOOL_ID,
+  takePendingStarterColour,
+  withStarterAccentColour,
+} from './starter-poster-fixture.ts';
 
 export type TemplateRef = string;
 
@@ -110,9 +117,19 @@ export async function resolveTemplateSeed(
   const meta = parseTemplates(opts.templateMeta).find(v => v.id === parsed.id);
   const read = opts.fetchShipped ?? fetchTemplateSeed;
   const fetched = await read(parsed.toolId, parsed.id, opts.presetId ?? null);
-  const values = fetched ?? templateValuesById(opts.templateMeta, parsed.id, opts.presetId ?? null);
+  let values = fetched ?? templateValuesById(opts.templateMeta, parsed.id, opts.presetId ?? null);
+  const isStarterPoster = parsed.toolId === STARTER_POSTER_TOOL_ID && parsed.id === STARTER_POSTER_TEMPLATE_ID;
+  if (isStarterPoster) {
+    const accent = takePendingStarterColour();
+    const hasBoxes = !!values && Array.isArray(values.boxes) && values.boxes.length > 0;
+    if (!values || Object.keys(values).length === 0 || !hasBoxes) {
+      values = createStarterPosterFixture({ accent });
+    } else if (accent) {
+      values = withStarterAccentColour(values, accent);
+    }
+  }
   if (!values) return null;
-  return { ref: parsed, toolId: parsed.toolId, name: meta?.name, values };
+  return { ref: parsed, toolId: parsed.toolId, name: meta?.name ?? (isStarterPoster ? 'Launch poster' : undefined), values };
 }
 
 /**

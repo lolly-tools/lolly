@@ -2,7 +2,7 @@
   "phone-photo-exif": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -25,17 +25,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -43,19 +43,19 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
   "phone-clip-hevc": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -78,17 +78,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -96,12 +96,12 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
@@ -154,7 +154,7 @@
   "c2patool-signed": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -177,17 +177,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -195,12 +195,12 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
@@ -260,7 +260,7 @@
   "libjxl-pq-gradient": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "said": [
@@ -278,17 +278,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -296,19 +296,19 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
   "icc-srgb-png": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -331,17 +331,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -349,19 +349,19 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
   "hdr-pq-png": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -388,17 +388,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -406,19 +406,19 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
   "apng-two-frames": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -441,17 +441,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -459,12 +459,12 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
@@ -570,7 +570,7 @@
   "cjk-name-png": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -593,17 +593,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -611,12 +611,12 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
@@ -925,7 +925,7 @@
   "png-as-jpg": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "stored": {
@@ -948,17 +948,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {
@@ -966,12 +966,12 @@
     },
     "ios-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "android-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     }
   },
@@ -2233,7 +2233,7 @@
   "oversize-clip": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ],
       "chose": "library",
       "said": [
@@ -2251,17 +2251,17 @@
     },
     "pwa-launch": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "pwa-share": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-open": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | library,verify"
+        "drop-chooser | What should Lolly do with this file? | design-media,library,verify"
       ]
     },
     "desktop-verb": {

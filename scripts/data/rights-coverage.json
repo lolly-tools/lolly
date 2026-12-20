@@ -820,6 +820,15 @@
       "note": "Not traced for rights evidence. Layers become assets."
     },
     {
+      "id": "import.design-media",
+      "kind": "import",
+      "title": "Open dropped photo or media in Design",
+      "status": "not-assessed",
+      "routes": ["design-media"],
+      "code": ["shells/web/src/lib/drop-router.ts"],
+      "note": "Preserves the dropped source file and opens it in Design; not yet traced for rights evidence."
+    },
+    {
       "id": "import.design-files",
       "kind": "import",
       "title": "Design import: Figma, Penpot, Illustrator, InDesign, Affinity, Lottie, Premiere and Edit in Design",

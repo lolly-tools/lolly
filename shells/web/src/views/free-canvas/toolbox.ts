@@ -17,6 +17,7 @@ import { SVG, icon } from '../free-canvas-icons.ts';
 import { slotGlyphs, type PopItem } from './shared.ts';
 import { mountCompactAddSheetTabs } from './add-sheet-assets.ts';
 import { bindOp, type FcCtx } from './context.ts';
+import { listDismissedCues, resetDismissedCues } from '../../lib/contextual-cues.ts';
 
 /** A bottom sheet falls back into the tab bar before it goes; every other popover, and a
  *  sheet that another sheet is replacing, goes at once. Removal waits for the fall to end
@@ -377,6 +378,13 @@ export function buildToolbar(fc: FcCtx): void {
           icon: icon(SVG.help),
           key: 'guide',
           run: () => guide(),
+        });
+      if (listDismissedCues().length > 0)
+        items.push({
+          label: t('Show controls'),
+          icon: icon(SVG.help),
+          key: 'show-controls',
+          run: () => resetDismissedCues(),
         });
       // Back to the Start chooser (plans/142 WP-1) - the "start a document from
       // something" group. The pick applies through the tool's own

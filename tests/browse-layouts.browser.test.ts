@@ -304,11 +304,12 @@ test('Tools Card: the retired Yours shelf stays absent even with saved sessions,
       assert.equal(await page.locator('.yours-shelf').count(), 0, 'retired Yours shelf never renders');
       const at = await page.evaluate(() => {
         const view = document.querySelector('#view')!.getBoundingClientRect();
-        const nudge = document.querySelector<HTMLElement>('.personalize-nudge:not([hidden])');
-        const nudgeRect = nudge && getComputedStyle(nudge).position !== 'fixed' ? nudge.getBoundingClientRect() : null;
+        const banners = [...document.querySelectorAll<HTMLElement>('.personalize-nudge:not([hidden]), .first-minute-card:not([hidden])')]
+          .filter(el => getComputedStyle(el).position !== 'fixed' && el.getClientRects().length > 0)
+          .map(el => el.getBoundingClientRect());
         const first = [...document.querySelectorAll('.tool-masonry .gtile:not(.is-filtered)')].find(el => el.getClientRects().length)!;
-        return nudgeRect
-          ? { gap: first.getBoundingClientRect().top - nudgeRect.bottom, clearance: nudgeRect.top - view.top }
+        return banners.length
+          ? { gap: first.getBoundingClientRect().top - banners[banners.length - 1]!.bottom, clearance: banners[0]!.top - view.top }
           : { gap: 0, clearance: first.getBoundingClientRect().top - view.top };
       });
       assert.ok(at.gap >= 0 && at.gap <= 24, `at ${width}px the first card row starts ${at.gap}px below any in-flow banner`);

@@ -13,6 +13,7 @@ import type { SessionPreviewRef } from '../bridge/preview-store.ts';
 import { escape } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
 import { closeButtonHtml } from '../lib/close-button.ts';
+import { filterAuthorisedSessions, onAccountScopeChange } from '../lib/account-scope.ts';
 import { mountModal } from './modal.ts';
 
 /** A saved session offered for one-click resume (plans/142 W4): the slot's
@@ -74,6 +75,7 @@ export async function openRecentsDialog(opts: { savedCount?: number; sessions?: 
   } catch { /* sessions rail is best-effort - the hand-off below still stands */ }
 
   const saved = opts.savedCount ?? 0;
+  let offScope: (() => void) | null = null;
   const modal = mountModal(`
     <div class="recents-dialog">
       <div class="recents-dialog-head">
@@ -86,7 +88,9 @@ export async function openRecentsDialog(opts: { savedCount?: number; sessions?: 
         ? tRaw('Manage {n} saved sessions in Projects', { n: saved })
         : t('Open Projects')}</a>
     </div>`,
-  { className: 'tool-meta-dialog recents-modal' });
+  { className: 'tool-meta-dialog recents-modal', onClose: () => { offScope?.(); offScope = null; } });
+  modal.el.dataset.historyDialog = '1';
+  offScope = onAccountScopeChange(() => modal.close());
   // Any navigation out of the dialog (a reopen tile, the Projects hand-off)
   // closes it - the destination view takes over.
   modal.el.addEventListener('click', (e) => {
@@ -96,7 +100,7 @@ export async function openRecentsDialog(opts: { savedCount?: number; sessions?: 
 }
 
 /** A saved-session row as the gallery and Projects hold it (host.state.list()). */
-interface SavedRow { slot: string; toolId?: string; filename?: string | null; thumb?: string | null; preview?: SessionPreviewRef | null; updatedAt?: string }
+interface SavedRow { slot: string; toolId?: string; filename?: string | null; thumb?: string | null; preview?: SessionPreviewRef | null; updatedAt?: string; accountScope?: string | null }
 
 /**
  * The avatar menu's "Saved sessions" item, the same on every view that offers it
@@ -105,7 +109,7 @@ interface SavedRow { slot: string; toolId?: string; filename?: string | null; th
  */
 export async function openSavedSessionsDialog(rows: readonly SavedRow[], toolName: (toolId: string) => string): Promise<void> {
   const { isHiddenSlot } = await import('../lib/batch-slots.ts');
-  const visible = rows.filter(r => !isHiddenSlot(r.slot))
+  const visible = filterAuthorisedSessions(rows.filter(r => !isHiddenSlot(r.slot)))
     .sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
   await openRecentsDialog({
     savedCount: visible.length,
