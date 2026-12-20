@@ -85,7 +85,7 @@ import { runBatchWithProgress, batchMountBusy } from './run-overlay.ts';
 import { startBatchExport } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
 import { currentAccountScopeKey } from '../lib/account-scope.ts';
-import { productionRows, singleRun } from '../lib/repeat-production.ts';
+import { extractRowRequiredProtections, productionRows, singleRun } from '../lib/repeat-production.ts';
 import { wireSetups } from './repeat-setups.ts';
 import { review } from './repeat-review.ts';
 import { openRowsInMultiEdit } from './open-in-multi.ts';
@@ -1446,7 +1446,31 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const fileInput = viewEl.querySelector<HTMLInputElement>('#pro-csv-file')!;
   viewEl.querySelector('[data-add-blank]')!.addEventListener('click', () => addRows(10));
   const moreActions = viewEl.querySelector<HTMLElement>('#pro-more-actions')!;
-  wireSetups(viewEl, moreActions, host, state, rowActions.scope, recordHistory, () => { columns = renderGrid(); }, () => state.running || !!state.kit);
+  wireSetups(
+    viewEl,
+    moreActions,
+    host,
+    state,
+    rowActions.scope,
+    recordHistory,
+    () => { columns = renderGrid(); },
+    () => state.running || !!state.kit,
+    undefined,
+    (setup, manifest) => {
+      const requiredConstraints = [];
+      const lockedFieldIds = new Set<string>();
+      for (const row of state.rows) {
+        if (row.toolId !== setup.toolId) continue;
+        const found = extractRowRequiredProtections(row.values, undefined, manifest);
+        requiredConstraints.push(...found.requiredConstraints);
+        for (const id of found.lockedFieldIds ?? []) lockedFieldIds.add(id);
+      }
+      return {
+        requiredConstraints,
+        ...(lockedFieldIds.size ? { lockedFieldIds: [...lockedFieldIds] } : {}),
+      };
+    },
+  );
   for (const panel of [moreActions, viewEl.querySelector<HTMLElement>('[data-selected-actions]')!]) {
     panel.addEventListener('beforetoggle', event => {
       if ((event as ToggleEvent).newState !== 'open') return;

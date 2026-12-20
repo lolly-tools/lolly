@@ -35,7 +35,7 @@ import { rowPictureDataUrl, type PictureState } from './session-picture.ts';
 import { PREF_KEYS, type exportBackup } from '../data-transfer.ts';
 import { packBackupAsset, unpackBackupAsset } from './backup-asset-record.ts';
 import { sessionSavedAt } from './backup-sessions.ts';
-import { isDiscardedSlot, isHiddenSlot, isJournalSlot } from './batch-slots.ts';
+import { isDiscardedSlot, isGuidedSetupSlot, isHiddenSlot, isJournalSlot } from './batch-slots.ts';
 import { mergeProfileRecords } from './profile-merge.ts';
 import { sha256Hex } from './sync-keys.ts';
 import { FROZEN_PREFIX } from '../bridge/version-assets-contract.ts';
@@ -156,8 +156,8 @@ export async function collectLocalRecords(deps: RecordDeps, only?: ReadonlySet<s
 
   for (const row of await host.state.list()) {
     // Discarded edits stay with their history, on this device.
-    // Unsaved-edit journal entries stay with the tabs that wrote them, on this device.
-    if (isDiscardedSlot(row.slot) || isJournalSlot(row.slot) || !want('session', row.slot)) continue;
+    // Unsaved-edit journal entries and private guided setups stay on this device.
+    if (isDiscardedSlot(row.slot) || isJournalSlot(row.slot) || isGuidedSetupSlot(row.slot) || !want('session', row.slot)) continue;
     const data = await host.state.load(row.slot);
     if (!data) continue;
     // The picture travels as the data URL the record always carried, rebuilt from
