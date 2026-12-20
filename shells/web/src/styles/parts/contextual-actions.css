@@ -5,8 +5,8 @@
   .ctx-bar {
     position: absolute;
     inset-inline: calc(var(--sp-4) + var(--safe-left)) calc(var(--sp-4) + var(--safe-right));
-    top: calc(var(--stage-reserve-top, var(--design-topbar-h, 52px)) + var(--sp-2));
-    bottom: auto;
+    top: auto;
+    bottom: calc(var(--stage-reserve-bottom, 0px) + var(--sp-3) + var(--safe-bottom) + var(--vv-bottom, 0px));
     z-index: 22;
     display: flex;
     flex-direction: column;
@@ -24,6 +24,10 @@
     box-shadow: var(--ui-edge-default), var(--ui-elevation-floating);
     font-size: var(--fs-sm);
     line-height: 1.35;
+  }
+
+  .tool-stage:has(.fc-composed-bar:not([hidden])) .ctx-bar:not([data-ctx-dock="inline"]) {
+    display: none;
   }
 
   .tool-layout:not(.is-editor) .ctx-bar[data-ctx-dock="inline"],
@@ -230,8 +234,8 @@
   .ctx-hdi {
     position: absolute;
     inset-inline: calc(var(--sp-4) + var(--safe-left)) calc(var(--sp-4) + var(--safe-right));
-    top: calc(var(--stage-reserve-top, var(--design-topbar-h, 52px)) + 4.75rem);
-    bottom: auto;
+    top: auto;
+    bottom: calc(var(--stage-reserve-bottom, 0px) + 5.5rem + var(--safe-bottom) + var(--vv-bottom, 0px));
     z-index: 24;
     display: flex;
     flex-direction: column;
