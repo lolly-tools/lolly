@@ -2294,7 +2294,7 @@ async function boot(): Promise<void> {
   // snapshot a sibling device left newer. Never blocks boot.
   const syncDeps = (): BackupDeps => ({ host: host as unknown as BackupDeps['host'], storage: localStorage });
   // Newer-snapshot prompt waits for the gate decision, never opening over a gate.
-  void import('./lib/sync-service.ts').then(m => { m.initSyncAutoPush(syncDeps); void orgDecided.then(d => { if (!d?.gate) void m.maybeApplyNewerAtBoot(syncDeps()); }); }).catch(() => {});
+  void import('./lib/sync-service.ts').then(({ initSyncAutoPush, maybeApplyNewerAtBoot }) => { initSyncAutoPush(syncDeps); void orgDecided.then(decided => { if (!decided?.gate) void maybeApplyNewerAtBoot(syncDeps()); }); }).catch(() => {});
 
   // Android share-target (ACTION_SEND → Lolly): poll the native stash and route
   // shared files through the universal drop chooser. Placed after the first
