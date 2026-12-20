@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 import { mountModal } from '../components/modal.ts';
-import { t } from '../i18n.ts';
+import { onAccountScopeChange } from '../lib/account-scope.ts';
+import { t, tRaw } from '../i18n.ts';
+
+export function previewTitle(name: string, uid: string, rows: readonly { uid: string }[],
+  position = rows.findIndex(row => row.uid === uid)) {
+  return position < 0 ? null : tRaw('{name}, row {n}', { name, n: position + 1 });
+}
 
 /** Keep the sheet mounted while the tool renders the row in an ephemeral frame. */
 export function openRowPreview(route: string, title: string, onClose: () => void, image?: (signal: AbortSignal) => Promise<Blob>): () => void {
@@ -14,11 +20,13 @@ export function openBatchFrame(src: string, title: string, closeLabel: string, o
     className: 'pro-preview-dialog',
     ariaLabel: title,
     onClose() {
+      unsubscribe();
       controller.abort();
       if (imageUrl) URL.revokeObjectURL(imageUrl);
       onClose?.();
     },
   });
+  const unsubscribe = onAccountScopeChange(() => dialog.close(undefined, { immediate: true }));
   dialog.el.querySelector('h2')!.textContent = title;
   const close = dialog.el.querySelector('button')!;
   close.textContent = closeLabel;

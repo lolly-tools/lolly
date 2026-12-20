@@ -35,6 +35,7 @@ export interface SessionRow {
   kitOutputId?: string;
   toolId: string;
   artifactDigest?: string;
+  templateVersion?: string;
   values: Record<string, InputValue>;
   manifest: ToolManifest | null;
   format?: string;
@@ -82,6 +83,7 @@ export interface SnapshotRow {
   kitOutputId?: string;
   toolId: string;
   artifactDigest?: string;
+  templateVersion?: string;
   values: Record<string, InputValue>;
   format?: string;
   filename?: string;
@@ -168,6 +170,7 @@ export function snapshotFromState(state: SessionStateInput): BatchSnapshot {
         ...(r.kitOutputId ? { kitOutputId: r.kitOutputId } : {}),
         toolId: r.toolId,
         artifactDigest: r.artifactDigest,
+        ...(r.manifest?.version ? { templateVersion: r.templateVersion ?? r.manifest.version } : {}),
         values: r.values ?? {},
         format: r.format,
         filename: r.filename,
@@ -209,6 +212,7 @@ export async function rowsFromSnapshot<R extends SessionRow>(
     if (r.sourceAssetId) row.sourceAssetId = r.sourceAssetId;
     if (r.sourceSlot) row.sourceSlot = r.sourceSlot;
     row.artifactDigest = r.artifactDigest;
+    if (r.templateVersion) row.templateVersion = r.templateVersion;
     if (r.kitOutputId) row.kitOutputId = r.kitOutputId;
     row.values = r.values ?? {};
     if (r.format) row.format = r.format;

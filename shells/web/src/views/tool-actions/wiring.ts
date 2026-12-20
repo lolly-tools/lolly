@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { afterExport, repeatSource } from '../../components/make-another.ts';
 import { needsShareReview, shareUrlState } from '../../lib/share-privacy.ts';
 /**
  * actions bar: event wiring, done at mount.
@@ -1831,9 +1832,14 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
   el.querySelector<HTMLButtonElement>('[data-action="add-sticker"]')?.addEventListener('click', function () {
     void runMobileSurfaceAction(this, 'sticker');
   });
-  el.querySelector<HTMLButtonElement>('[data-action="open-in-batch"]')?.addEventListener('click', () => {
-    navigateTo(stashToolBatchSeed(ta));
-  });
+  const batch = el.querySelector<HTMLButtonElement>('[data-action="open-in-batch"]');
+  batch?.addEventListener('click', () => navigateTo(stashToolBatchSeed(ta)));
+  const delivery = el.querySelector<HTMLElement>('[data-export-delivery]');
+  if (batch && delivery) afterExport(el, delivery, () => {
+    void repeatSource(ta.host, ta.manifest, ta.runtime.getModel()).then(source => {
+      if (source && el.isConnected) navigateTo(stashToolBatchSeed(ta, undefined, source));
+    }).catch(error => announce(String(error), { assertive: true }));
+  }, () => batch.click());
 
   // Cloud send destinations (the send-target seam). The card list is rebuilt
   // per format; ONE delegated click handler on the container survives the
@@ -1853,6 +1859,7 @@ const BATCH_SEED_CAP_BYTES = 64 * 1024;
 export function stashToolBatchSeed(
   ta: Pick<ActionsCtx, 'el' | 'manifest' | 'runtime' | 'formatEl' | 'filenameInputEl'>,
   storage?: Pick<Storage, 'setItem'> | null,
+  fresh?: Record<string, unknown>,
 ): string {
   const model = ta.runtime.getModel();
   const entries: Array<{ key: string; val: unknown; bytes: number }> = [];
@@ -1869,16 +1876,19 @@ export function stashToolBatchSeed(
       /* skip non-JSON values */
     }
   };
-  for (const item of model) pushField(item.id, item.value);
+  for (const item of model) {
+    if (!fresh || (!item.bindToProfile && !item.bindToMeta && !item.sharePrivacy && ['color', 'number', 'select', 'boolean'].includes(item.type))) pushField(item.id, item.value);
+  }
   if (ta.runtime.tokenSelection) pushField('__tokenSelection', ta.runtime.tokenSelection);
-  const links = tokenRestoreRefsOf(model);
+  for (const [key, value] of Object.entries(fresh ?? {})) pushField(key, value);
+  const links = tokenRestoreRefsOf(fresh ? model.filter(item => entries.some(entry => entry.key === item.id)) : model);
   if (Object.keys(links).length > 0) pushField('__tokenLinks', links);
 
   const values: Record<string, unknown> = {};
   for (const e of entries) values[e.key] = e.val;
 
   const fmt = ta.formatEl?.value?.trim() || undefined;
-  const filename = ta.filenameInputEl?.value?.trim() || undefined;
+  const filename = fresh ? undefined : ta.filenameInputEl?.value?.trim() || undefined;
   const rawW = parseFloat(ta.el?.querySelector<HTMLInputElement>('[data-action="export-width"]')?.value ?? '');
   const rawH = parseFloat(ta.el?.querySelector<HTMLInputElement>('[data-action="export-height"]')?.value ?? '');
   const unit = ta.el?.querySelector<HTMLSelectElement>('[data-action="export-unit"]')?.value || undefined;
@@ -1898,8 +1908,13 @@ export function stashToolBatchSeed(
       createdAt: Date.now(),
     });
 
+  const designRepeat = fresh && ta.manifest.id === 'design';
   const bySizeDesc = [...entries].sort((a, b) => b.bytes - a.bytes);
   let json = buildJson();
+  if (designRepeat && (!values.boxes || enc.encode(json).byteLength > BATCH_SEED_CAP_BYTES ||
+    Object.keys(fresh).some(key => fresh[key] !== undefined && !(key in values)))) {
+    throw new Error(t('This design is too large for Batch. Change the images in Design.'));
+  }
   for (const candidate of bySizeDesc) {
     if (enc.encode(json).byteLength <= BATCH_SEED_CAP_BYTES) break;
     delete values[candidate.key];
@@ -1911,8 +1926,10 @@ export function stashToolBatchSeed(
       const target = storage !== undefined
         ? storage
         : (typeof globalThis.sessionStorage !== 'undefined' ? globalThis.sessionStorage : null);
+      if (!target && designRepeat) throw new Error();
       target?.setItem(BATCH_SEED_KEY, json);
     } catch {
+      if (designRepeat) throw new Error(t('Could not open this document in Batch. Change the images in Design.'));
       /* quota or restricted storage - fall back to tool-only URL seed */
     }
   }

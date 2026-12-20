@@ -10,16 +10,25 @@ export function isBatchFile(value: unknown): value is { batchFileId: string; nam
     && 'name' in value && typeof value.name === 'string';
 }
 
+export function hasBatchFile(value: unknown) {
+  return Array.isArray(value) ? value.some(isBatchFile) : isBatchFile(value);
+}
+
 export async function resolveBatchFiles(host: HostV1, manifest: ToolManifest, values: Record<string, InputValue>, urls: string[]) {
   const resolved = { ...values };
   for (const input of manifest.inputs) {
     const source = values[input.id];
-    if (input.type !== 'file' || !isBatchFile(source)) continue;
-    const ref = await host.assets.get(source.batchFileId);
-    const file = await readInputFile(host, ref, input);
-    file.url = URL.createObjectURL(new Blob([file.bytes as BlobPart], { type: file.mime }));
-    urls.push(file.url);
-    resolved[input.id] = input.multiple ? [file] : file;
+    if (source === undefined || input.type !== 'file' || !hasBatchFile(source)) continue;
+    const files: InputValue[] = [];
+    for (const item of input.multiple && Array.isArray(source) ? source : [source]) {
+      if (!isBatchFile(item)) { files.push(item); continue; }
+      const ref = await host.assets.get(item.batchFileId);
+      const file = await readInputFile(host, ref, input);
+      file.url = URL.createObjectURL(new Blob([file.bytes as BlobPart], { type: file.mime }));
+      urls.push(file.url);
+      files.push(file);
+    }
+    resolved[input.id] = input.multiple ? files : files[0]!;
   }
   return resolved;
 }

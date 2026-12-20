@@ -72,6 +72,7 @@ test('event kit saves links, reopens, exports correct formats and retries identi
     assert.ok(last && last.y < 844 && last.y + last.height > 0, 'all outputs can be reached');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.locator('#pro-render').click();
+    await page.getByRole('button', { name: 'Continue to export settings' }).click();
     const downloading = page.waitForEvent('download', { timeout: 90_000 });
     await page.getByRole('dialog').getByRole('button', { name: 'Render', exact: true }).click();
     const downloaded = await downloading;
@@ -90,6 +91,7 @@ test('event kit saves links, reopens, exports correct formats and retries identi
     // The retained result must be the finished encrypted archive, with no
     // second password prompt and no regeneration when delivery is retried.
     await page.locator('#pro-render').click();
+    await page.getByRole('button', { name: 'Continue to export settings' }).click();
     await page.locator('.export-lock-pw').fill('local-test-password');
     const lockedDownload = page.waitForEvent('download', { timeout: 90_000 });
     await page.getByRole('dialog').getByRole('button', { name: 'Render', exact: true }).click();

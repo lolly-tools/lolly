@@ -23,6 +23,9 @@ test('reopen resolves the durable ID, enforces the field limits and preserves th
     assert.deepEqual(file?.bytes, bytes);
     assert.equal(file?.url, urls[0]);
     assert.deepEqual(values.model, { batchFileId: 'user/duck', name: 'Duck.glb' });
+    const pair = await resolveBatchFiles(host, manifest, { model: [values.model, values.model] }, urls);
+    assert.deepEqual((pair.model as InputFile[]).map(item => item.url), urls.slice(1));
+    assert.equal(urls.length, 3);
     field.maxSize = 3;
     await assert.rejects(resolveBatchFiles(host, manifest, values, urls), /file limit/);
     field.maxSize = 4;

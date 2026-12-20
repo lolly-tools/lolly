@@ -79,15 +79,19 @@ import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
-import { isBatchFile } from './file-source.ts';
+import { hasBatchFile } from './file-source.ts';
 import { chooseSourceAssetField } from './source-asset.ts';
 import { runBatchWithProgress, batchMountBusy } from './run-overlay.ts';
 import { startBatchExport } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
+import { currentAccountScopeKey } from '../lib/account-scope.ts';
+import { productionRows, singleRun } from '../lib/repeat-production.ts';
+import { wireSetups } from './repeat-setups.ts';
+import { review } from './repeat-review.ts';
 import { openRowsInMultiEdit } from './open-in-multi.ts';
 import { mountBatchTokenSection } from './token-links.ts';
 import { rowPreviewRoute } from './row-preview.ts';
-import { openRowPreview } from './row-preview-dialog.ts';
+import { openRowPreview, previewTitle } from './row-preview-dialog.ts';
 import { printSheetCellUrl } from '../lib/print-sheet-cell.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -163,6 +167,7 @@ interface GridRow {
   uid: string;
   toolId: string;
   artifactDigest?: string;
+  templateVersion?: string;
   manifest: ToolManifest | null;
   values: Record<string, any>;
   format?: string;
@@ -678,6 +683,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       row.savedSession = false;
       row.artifactDigest = loaded.artifactDigest;
       row.manifest = loaded.manifest;
+      row.templateVersion = loaded.manifest.version;
       // Drop values that no longer correspond to an input on the new tool, while keeping social schedule metadata.
       const ids = new Set((loaded.manifest.inputs ?? []).map((i: any) => i.id));
       row.values = Object.fromEntries(Object.entries(row.values).filter(([k]) => ids.has(k) || SOCIAL_SCHEDULE_KEY_SET.has(k)));
@@ -1409,7 +1415,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   toSheetBtn.addEventListener('click', () => {
     const cells: { art: { id: string } }[] = [];
     const rows = rowActions.scope();
-    if (rows.some(row => Object.values(row.values).some(isBatchFile))) {
+    if (rows.some(row => Object.values(row.values).some(hasBatchFile))) {
       announce(t('Export file-backed rows as images before placing them in Print Sheet.'));
       return;
     }
@@ -1440,6 +1446,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const fileInput = viewEl.querySelector<HTMLInputElement>('#pro-csv-file')!;
   viewEl.querySelector('[data-add-blank]')!.addEventListener('click', () => addRows(10));
   const moreActions = viewEl.querySelector<HTMLElement>('#pro-more-actions')!;
+  wireSetups(viewEl, moreActions, host, state, rowActions.scope, recordHistory, () => { columns = renderGrid(); }, () => state.running || !!state.kit);
   for (const panel of [moreActions, viewEl.querySelector<HTMLElement>('[data-selected-actions]')!]) {
     panel.addEventListener('beforetoggle', event => {
       if ((event as ToggleEvent).newState !== 'open') return;
@@ -1484,13 +1491,13 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
 
   // ── Preview, CSV, paste ─────────────────────────────────────────────────────
   let closePreview: (() => void) | undefined;
-  function openPreview(uid: string) {
-    const row = rowByUid(uid);
+  function openPreview(uid: string, row = rowByUid(uid), position?: number) {
     if (!row?.manifest) return;
+    const title = previewTitle(row.manifest.name, row.uid, state.rows, position);
+    if (!title) return;
     const route = rowPreviewRoute({ ...row, values: rowRenderValues(row) }, row.manifest, state);
-    const title = tRaw('{name}, row {n}', { name: row.manifest.name, n: state.rows.indexOf(row) + 1 });
     closePreview?.();
-    const image = Object.values(row.values).some(isBatchFile)
+    const image = Object.values(row.values).some(hasBatchFile)
       ? async (signal: AbortSignal) => (await renderRowToBlob(row, host, { format: 'png', width: row.outWidth, height: row.outHeight, unit: row.unit && isUnit(row.unit) ? row.unit : undefined, signal })).blob
       : undefined;
     closePreview = openRowPreview(route, title, () => { closePreview = undefined; }, image);
@@ -1543,7 +1550,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   // ── Batch run + delivery ────────────────────────────────────────────────────
-  async function runBatchFlow() {
+  const runBatchFlow = singleRun(async (correction?: string, onCorrected?: () => void) => {
+    const account = currentAccountScopeKey();
+    const permitted = () => account === currentAccountScopeKey();
     if (state.running || kitPanel?.isBusy()) return;
     const kitErrors = await kitPanel?.validate() ?? [];
     if (kitErrors.length) { showProgress(`<p role="alert">${kitErrors.map(escape).join(' ')}</p>`); return; }
@@ -1552,24 +1561,22 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     if (batchMountBusy(progressEl)) { activityEl.open = true; return; }
     closeBulkPopover();
 
-    // `srcIndex` maps each renderable row back to its position in state.rows - which IS
-    // the grid's visible numbering, so it is the only thing that lets the overlay and the
-    // zip manifest say "row 7" and mean the row the user is looking at. planBatch
-    // compacts; nothing may re-filter `renderable` between here and the run.
-    // The pre-pass. STATIC ONLY: it never mounts, renders or exports - it maps each
-    // row to a PreflightJob and runs the engine's rules over it, so the user is told
-    // what is wrong with row 7 BEFORE 200 rows render. The run-level settings handed
-    // in are the same four the run itself is given below, which is what makes the
-    // findings about the settings the render will actually use.
     const sourcePositions = new Map(state.rows.map((row, index) => [row.uid, index]));
     // With a size set chosen, every row is drawn at each of its sizes (plan 377), and each
     // copy keeps the grid's row number.
     const sizes = state.sizeSet ? sizeSets.find(set => set.id === state.sizeSet)?.sizes ?? [] : [];
-    const scoped = structuredClone(rowActions.scope());
-    const runRows = sizes.length ? rowsAtSizes(scoped, sizes) : scoped;
+    const scoped = structuredClone(correction ? state.rows : rowActions.scope());
+    const candidates = productionRows(sizes.length ? rowsAtSizes(scoped, sizes) : scoped, correction);
+    if (correction && !candidates.length) throw new Error(t('The original row or size is no longer in this sheet.'));
     if (sizes.length) for (const row of scoped) for (const size of sizes) sourcePositions.set(`${row.uid}#${size.id}`, sourcePositions.get(row.uid)!);
     const runSettings = { format: state.format, unit: state.unit, dpi: state.dpi,
       profile: state.profile || undefined, bleed: state.bleed || undefined, marks: state.marks || undefined };
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const zipBase = (state.zipName.trim().replace(/\.zip$/i, '') || `lolly-batch-${stamp}`) + (correction ? '-corrected-' + stamp : '');
+    const runRows = await review(candidates, runSettings, host, zipBase + '.zip',
+      uid => openPreview(uid, candidates.find(row => row.uid === uid), sourcePositions.get(uid)),
+      uid => jumpToSourceRow((sourcePositions.get(uid) ?? 0) + 1), () => renderBtn.isConnected && permitted(), !!correction);
+    if (!runRows.length || !permitted()) return;
     const { check, runFindings } = await createBatchRowCheck(runRows, host, runSettings);
     const plan = await planBatch<Finding>(runRows, { check: (row, index, ctx) => check(row, index, { ...ctx, srcIndex: sourcePositions.get(row.uid!)! }) });
     const { renderable, skipped, findings } = plan;
@@ -1607,10 +1614,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // (plans/140 S5) - one merged PDF, one row's pages after another.
     const allPdf = renderable.length > 1 &&
       renderable.every(r => { const f = (r as { format?: string }).format || runSettings.format; return f === 'pdf' || f === 'pdf-cmyk'; });
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    const zipBase = state.zipName.trim().replace(/\.zip$/i, '') || `lolly-batch-${stamp}`;
     const { ok, strongPassword, zipLock, combinePdf, schedule } = await askExportLock(`${renderable.length} file${renderable.length === 1 ? '' : 's'}`, true, { offerCombine: allPdf, downloadName: zipBase, selection: renderable.map(row => row.filename || row.toolId) });
-    if (!ok) return;                          // cancelled
+    if (!ok || !permitted() || !renderBtn.isConnected) return;
 
     // Author details ride into the zip manifest only when the user has opted in
     // (Profile → "Use my details"); otherwise the [ Author Information ] block is
@@ -1624,6 +1629,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     // from the grid, the global toast owns its progress and cancel, and the run lock it
     // holds is released by the JOB ending - not by this view's `_cleanup`, which used to
     // leave the lock stuck on and refuse every later run with no way to clear it.
+    if (!permitted() || !renderBtn.isConnected) return;
     const capture = { revision: crypto.randomUUID(), settings: runSettings, destination: zipBase + (combinePdf ? '.pdf' : '.zip') };
     startBatchExport(tRaw('Rendering {n} files', { n: renderable.length }), async (job) => {
       // The coordinator owns this panel. Only its rows and packaging use the heavy slot.
@@ -1632,8 +1638,12 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       state.cancelRequested = false;
       renderGrid();
       try {
-        return await runBatchWithProgress(host, renderable, {
-          job, capture, schedule,
+        const result = await runBatchWithProgress(host, renderable, {
+          job, capture, schedule, permitted,
+          corrected: async (uid, replaced) => {
+            if (!renderBtn.isConnected) throw new Error(t('Open the sheet and select the corrected row.'));
+            await runBatchFlow(uid, replaced);
+          },
           mount: progressEl,
           ...runSettings,
           zipBaseName: zipBase,
@@ -1655,6 +1665,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
           announce: srAnnounce,
           strongPassword, zipLock, combinePdf,
         });
+        if (!result.cancelled && result.results[0]?.ok) onCorrected?.();
+        return result;
       } catch (err) {
         // The grid's own recovery still runs (clear `running`, say what happened in the
         // docked panel); rethrowing hands the SAME failure to the job, which is the only
@@ -1663,7 +1675,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         throw err;
       }
     }, { coordinator: true, capture });
-  }
+  });
 
   function showProgress(html: string) { activityEl.open = true; progressEl.hidden = false; progressEl.innerHTML = html; }
 
@@ -1677,6 +1689,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   // ── Cleanup (called by the router on navigation away) ───────────────────────
   kitPanel = mountKitPanel(viewEl, host, state, { newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
   factoryLenses = mountFactoryLenses(viewEl, host, state, {
+    selection: { ids: rowActions.selection.ids, sync: rowActions.sync },
     newRow,
     loadManifest: async (id) => (await getTool(id).catch(() => null))?.manifest ?? null,
     getSizeSets: () => sizeSets,
@@ -1704,6 +1717,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const rows = await rowsFromRefs(host, opts.seedRefs);
     if (rows.length) {
       await applySnapshot({ rows });
+      if (state.rows.every(row => row.sourceSlot)) for (const row of state.rows) rowActions.selection.ids.add(row.uid);
+      rowActions.sync();
       showProgress(`<p class="pro-progress-msg">Opened ${rows.length} row${rows.length === 1 ? '' : 's'} from your selection.</p>`);
     } else {
       showProgress(`<p class="pro-progress-msg pro-log-err">Nothing to open as a sheet from that selection.</p>`);

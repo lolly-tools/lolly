@@ -41,6 +41,7 @@ import { composeSocialPostText } from '../lib/send-target.ts';
 import { openUnifiedThreadsDrawer } from '../lib/workspace-social.ts';
 import { planBatch } from './batch.ts';
 import { syncProHasRows } from './chrome.ts';
+import { matrixSelection, type MatrixSelection } from './matrix-selection.ts';
 import { canOpenInMultiEdit, openRowsInMultiEdit } from './open-in-multi.ts';
 import { createBatchRowCheck, type BatchRunSettings } from './preflight-rows.ts';
 import {
@@ -607,6 +608,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     getSizeSets(): readonly ResolvedSizeSetV1[];
     onRowsReplaced(): void;
     onFocusRow(uid: string): void;
+    selection?: MatrixSelection;
     onStatusMessage(msg: string, isError?: boolean): void;
     renderRowForPublish?: (uid: string) => Promise<RenderedDeliverablePayload | null>;
     connectorFetch?: typeof fetch;
@@ -824,6 +826,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     );
     header.append(controls);
     const allActiveRows = state.rows.filter((r) => Boolean(r.toolId));
+    const selectCell = matrixSelection(header, allActiveRows, deps.selection, state.running, rows => { void openRowsInMultiEdit(rows, host.state); });
     if (canOpenInMultiEdit(allActiveRows)) {
       const multiAllBtn = doc.createElement('button');
       multiAllBtn.type = 'button';
@@ -967,6 +970,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
           const cellGroup = cell.rows
             .map((m) => rowByUid.get(m.uid))
             .filter((r): r is R => Boolean(r?.toolId));
+          selectCell?.(cellActions, cellGroup, `${rk} · ${ck}`);
           if (canOpenInMultiEdit(cellGroup)) {
             const cellMultiBtn = doc.createElement('button');
             cellMultiBtn.type = 'button';

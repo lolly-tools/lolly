@@ -52,7 +52,7 @@ test('batch selection scopes edits and exports, survives paging, and recovers re
     await page.getByRole('checkbox', { name: 'Select row 52', exact: true }).click({ modifiers: ['Shift'] });
     assert.equal(await page.locator('[data-selection-count]').textContent(), '4 selected');
     assert.equal(await page.locator('[data-select-row]:checked').count(), 2);
-    assert.equal(await page.locator('#pro-render').textContent(), 'Render selected (4)');
+    assert.equal(await page.locator('#pro-render').textContent(), 'Apply to selected (4)');
     await page.locator('#pro-menu').click();
     const [rangeDownload] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export-csv]').click()]);
     const rangeCsv = await readFile((await rangeDownload.path())!, 'utf8');
@@ -61,6 +61,7 @@ test('batch selection scopes edits and exports, survives paging, and recovers re
     assert.match(rangeCsv, /https:\/\/example.org\/52/);
     assert.doesNotMatch(rangeCsv, /https:\/\/example.org\/53/);
     await page.locator('#pro-render').click();
+    await page.getByRole('button', { name: 'Continue to export settings' }).click();
     const [zipDownload] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.locator('.modal [data-act="ok"]').click()]);
     const zip = unzipSync(new Uint8Array(await readFile((await zipDownload.path())!)));
     assert.equal(Object.keys(zip).filter(name => name.endsWith('.svg')).length, 4);
@@ -101,7 +102,7 @@ test('batch selection scopes edits and exports, survives paging, and recovers re
     await mobileInput.evaluate(el => el.scrollIntoView({ block: 'nearest', inline: 'center' }));
     await mobileInput.dblclick();
     assert.equal(await mobileInput.evaluate(el => el === document.activeElement), true, 'inputs remain reachable beside the selection gutter on mobile');
-    assert.equal(await page.locator('#pro-render').textContent(), 'Render selected (125)', 'cell editing preserves the row selection used by export actions');
+    assert.equal(await page.locator('#pro-render').textContent(), 'Apply to selected (125)', 'cell editing preserves the row selection used by export actions');
     await page.locator('#pro-menu').click();
     assert.equal(await page.locator('[data-fmt-trigger]').isVisible(), true);
     await page.locator('#pro-menu').click();

@@ -193,12 +193,19 @@ test('the actual batch runner keeps errors, separates retry attempts and silence
   const announcements: string[] = [];
   const host = { log: () => {}, export: { download: () => assert.fail() } } as never;
   const rows = ['one', 'two'].map(uid => ({ toolId: 'missing', uid, values: { text: 'Original' } }));
-  await runBatchWithProgress(host, rows, { mount, zipBaseName: 'Event', announce: s => announcements.push(s) });
+  const corrected: string[] = [];
+  await runBatchWithProgress(host, rows, { mount, zipBaseName: 'Event', announce: s => announcements.push(s),
+    corrected: async uid => { corrected.push(uid); },
+  });
   rows[1]!.uid = 'edited';
   assert.equal(mount.hidden, true);
   assert.deepEqual(announcements, []);
   find('.render-toggle').click();
   assert.match(find('.render-count').textContent, /2 needs attention/);
+  press('Review corrected row', find('[data-index="1"]'));
+  await tick();
+  assert.deepEqual(corrected, ['two']);
+  assert.equal(jobsSnapshot().filter(j => j.parentId).length, 2);
   press('Retry', find('[data-index="1"]'));
   await tick();
   const attempts = jobsSnapshot().filter(j => j.parentId && j.attempt === 2);

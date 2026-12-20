@@ -25,6 +25,7 @@ export interface ExportRow {
   uid?: string;
   toolId: string | undefined;
   artifactDigest?: string;
+  templateVersion?: string;
   values: Record<string, unknown>;
   format?: string;
   filename?: string;
@@ -45,6 +46,7 @@ interface BatchSessionRow {
   sourceAssetId?: string;
   toolId: string;
   artifactDigest?: string;
+  templateVersion?: string;
   values?: Record<string, unknown>;
   format?: string;
   filename?: string;
@@ -78,6 +80,7 @@ interface StoredSession {
   __batch?: unknown;
   __label?: string;
   __toolId?: string;
+  __toolVersion?: string;
   __toolArtifact?: string;
   __export_filename?: string;
   __export_format?: string;
@@ -178,6 +181,7 @@ export function rowFromToolSession(data: StoredSession, pathParts: string[] = []
     toolId: data.__toolId,
     savedSession: true,
     artifactDigest: data.__toolArtifact,
+    ...(data.__toolVersion ? { templateVersion: data.__toolVersion } : {}),
     values,
     format: data.__export_format || undefined,
     filename: pathParts.length ? [...pathParts, leaf].join('/') : (data.__export_filename || undefined),
@@ -217,6 +221,7 @@ export function rowFromBatchRow(r: BatchSessionRow, pathParts: string[], runDefa
     ...(r.sourceAssetId ? { sourceAssetId: r.sourceAssetId } : {}),
     savedSession: true,
     artifactDigest: r.artifactDigest,
+    ...(r.templateVersion ? { templateVersion: r.templateVersion } : {}),
     values: r.values ?? {},
     format: r.format,
     filename: [...pathParts, leaf].join('/'),

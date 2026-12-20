@@ -28,7 +28,9 @@ import { t } from '../i18n.ts';
 import { releaseDeliveryFor } from '../lib/download-recovery.ts';
 import { deliverBatchFile, releaseBackgroundDelivery } from '../lib/background-delivery.ts';
 import { isBatchRunActive, startBatchJob, releaseBatchJob, runBatchChild } from '../lib/batch-job.ts';
-import { attachRenderBatch, isRaster, revisionPath, type RenderBatch } from '../lib/render-tray-model.ts';
+import { getTool } from './render-export.ts';
+import { posterBudget, reusableSettings } from '../lib/repeat-production.ts';
+import { markCorrected, attachRenderBatch, isRaster, revisionPath, type RenderBatch } from '../lib/render-tray-model.ts';
 import { DeliveryResult, type PreparedFile } from '../lib/delivery-result.ts';
 import { deliverFile, chooseLocationDeliver } from '../lib/deliver-file.ts';
 import { captureBatchJob, inRenderTray, jobsSnapshot, refreshJob, type JobHandle, type RenderCapture, type Schedule, captureData, jobPhase, trackDelivery, cancelJob } from '../lib/jobs.ts';
@@ -70,6 +72,7 @@ interface RunBatchProgressOpts<F = unknown> {
   job?: JobHandle;
   /** Title for the job this run starts for itself. Ignored when `job` is supplied. */
   jobTitle?: string;
+  corrected?: (uid: string, replaced: () => void) => Promise<void>;
   format?: string;
   unit?: string;
   dpi?: number;
@@ -294,6 +297,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   // not plan, and runner space IS source space.
   const srcRow = (i: number): number => (srcIndex?.[i] ?? i) + 1;
 
+  const keepPoster = posterBudget();
   const batch: RenderBatch = {
     permitted: opts.permitted,
     rows: rows.map((row, index) => ({
@@ -568,7 +572,16 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
             row.title = p.name;
             row.phase = 'done';
             row.revisionPath = revisionPath(p.url);
-            if (!strongPassword && isRaster(p.blob)) row.poster = p.blob;
+            if (!strongPassword && isRaster(p.blob) && keepPoster(p.blob)) {
+              row.poster = p.blob;
+            }
+            const source = p.row;
+            if (opts.corrected && !strongPassword && !source.artifactDigest) row.makeTool = async () => {
+              const { launchRulesCopy } = await import('../lib/rules-launch.ts');
+              const { manifest } = await getTool(source.toolId);
+              checkAccess();
+              await launchRulesCopy(source.toolId, reusableSettings(manifest, source.values), p.name);
+            };
           } else {
             row.phase = p.status === 'error' ? 'failed' : p.status;
             if (p.status === 'error') row.error = p.error;
@@ -724,7 +737,14 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       };
       if (failedResults.length) {
         batch.retryFailed = () => rerun(failedResults.filter(r => batch.rows[r.index]?.retry));
-        for (const failed of failedResults) batch.rows[failed.index]!.retry = () => rerun([failed]);
+        for (const failed of failedResults) {
+          const row = batch.rows[failed.index]!;
+          row.retry = () => rerun([failed]);
+          if (opts.corrected) row.corrected = () => { checkAccess(); return opts.corrected!(row.id, () => {
+            markCorrected(batch, row);
+            refreshJob(job.id);
+          }); };
+        }
       }
     }
     const offerRetry = () => {

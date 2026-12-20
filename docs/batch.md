@@ -38,9 +38,17 @@ Open the **Projects** view and press **Batch** in its header. The grid starts wi
 
 **Set the output.** **Export settings** beside **Render** holds the ZIP file name, default format, units and DPI. You can also export the rows as CSV or send them to a print sheet here. A row with its own format, size or file name keeps its own setting.
 
-**Render.** **Render** exports every template row into one `.zip`. With rows selected, **Render selected**, **Export selected CSV** and **Print selected rows** act on those rows only. Clear the selection to work on the whole batch again. **Batch activity** reports each import and render, and folds away.
+**Render.** **Render** exports every template row into one `.zip`. With several rows selected, **Apply to selected**, **Export selected CSV** and **Print selected rows** act on those rows only. Clear the selection to work on the whole batch again. **Batch activity** reports each import and render, and folds away.
 
 **Keep the batch.** **Sessions** saves every row of the grid as a named batch session, whatever is selected. The session reopens from Projects. **Folders…** in the same menu opens a Projects folder as rows, one per saved session; each file name carries its folder path.
+
+**Repeat a setup.** After a download, **Make another** in the Export panel offers two starting points for tools that support Batch. **Same settings with a different file** keeps the output settings and asks for a source when the template accepts files or assets. **A different use for this piece** brings the current design into Batch so you can change the size or format.
+
+In Batch, select the rows you want to work on. Open **More actions → Saved setups** or press **Alt+Shift+R**. Name the setup and check which settings to keep from the first row. A setup keeps the template version, format, dimensions, unit, DPI and the settings you check. Save a Batch session if you also need the original content.
+
+**Pin** keeps up to ten setups alongside the ten most recent unpinned setups. Clear unpinned history or all setups from the same menu. On a blank sheet the shortcut opens the first pinned setup. Reopening changes the sheet without rendering or downloading files.
+
+**Apply to selected** shows the file names, sizes and expected count. Preview the longest text and two other samples when available. Rename or uncheck rows for this run, or choose **Edit row** to change the sheet. Check a changed template before including the row. After a failure, **Retry** uses the original revision. To use a correction, edit the row in the same sheet and choose **Review corrected row** in the render tray. This makes a separate package for that output.
 
 ::: details Selecting rows and cells
 Select rows with their checkboxes, or Shift-click a checkbox for a range. The header checkbox selects the current page, and **Select all *N* rows** takes the rows on other pages too. Selections stay as you move between pages. **Edit input**, **Duplicate** and **Remove** act on the selected rows, and **Undo remove** restores the rows removed last. With two to eight rows selected, **Edit side by side** opens those variations as live cards in Multi-edit. From a focused cell, Shift+Space selects that row and Escape clears the selection.

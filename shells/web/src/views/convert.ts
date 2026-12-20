@@ -248,7 +248,11 @@ export async function mountConvert(viewEl: HTMLElement, host: HostV1, params = '
   });
   fileInput.addEventListener('change', () => { const files = Array.from(fileInput.files ?? []); fileInput.value = ''; if (files.length) void onFiles(files); });
 
+  let nextSettings: import('./convert-workbench.ts').RepeatImage | undefined;
+  fileInput.addEventListener('cancel', () => { nextSettings = undefined; });
   async function onFiles(files: File[]): Promise<void> {
+    const previous = nextSettings;
+    nextSettings = undefined;
     const current = ++generation;
     if (result.querySelector('.convert-output')) {
       const confirmed = await confirmDialog({ title: t('Start a new batch?'), message: isTauriShell() ? t('Completed copies remain in Recent file operations on this device. Your originals are never changed.') : t('Completed copies remain in Recent file operations in this browser. Your originals are never changed.'), confirmLabel: t('Start new batch'), danger: false });
@@ -278,7 +282,10 @@ export async function mountConvert(viewEl: HTMLElement, host: HostV1, params = '
         sources.push({ bytes, file, kind, targets });
       }
       if (current !== generation) return;
-      cleanupWorkbench = mountConvertWorkbench(result, sources, host);
+      cleanupWorkbench = mountConvertWorkbench(result, sources, host, previous?.target, settings => {
+        nextSettings = settings;
+        fileInput.click();
+      }, previous);
       drop.classList.add('has-files');
     } catch (error) {
       if (current !== generation) return;

@@ -90,7 +90,7 @@ function maybeMountStarterPosterCue(tview: ToolViewCtx): void {
       },
       onUndo: () => { tview.history.undoHistory(); },
       onDownload: () => { renderFab?.click(); },
-      onMakeAnother: () => { navigateTo('#/'); },
+      onMakeAnother: () => navigateTo('#/'),
     });
     mountLifecycle.add('starter poster cue', () => cue.destroy());
   }).catch(() => { /* cue is progressive enhancement; canvas remains usable */ });
