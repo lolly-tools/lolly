@@ -1500,4 +1500,39 @@ test('Codex Round 2 regressions: same-revision language override promotion parit
   assert.ok(isSlidesAdaptation(sClr.adaptation) && sClr.adaptation.fields.dateSummary === origSummary, 'slides copy restored exact June snapshot');
   assert.ok(isWebAdaptation(wClr.adaptation) && wClr.adaptation.fields.dateSummary === origSummary, 'web copy restored exact June snapshot');
   assert.ok(isStructuredDataAdaptation(dClr.adaptation) && dClr.adaptation.jsonLd.startDate === origStart && dClr.adaptation.jsonLd.endDate === origEnd, 'data copy restored exact June snapshot');
+
+  // 4) Codex Round 3 B5 regression: published June -> applySourceChange(December) -> detachDestination ->
+  // setDestinationOverride('zonedDates.start', '2026-06-12T11:00') -> commitCandidateRevision keeps June end & Europe/Berlin!
+  let pubJune = createLinkedStory({
+    eventId: 'r3-pub-detach-date',
+    title: 'Published June Summit',
+    venue: 'Berlin Hall',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T12:00', timeZone: 'Europe/Berlin' },
+    language: 'en',
+  }, [
+    { id: 's-pub-june', medium: 'slides', delivery: { status: 'published' } },
+    { id: 'w-pub-june', medium: 'web', delivery: { status: 'published' } },
+  ]);
+
+  pubJune = applySourceChange(pubJune, {
+    zonedDates: { start: '2026-12-20T18:00', end: '2026-12-20T21:00', timeZone: 'America/New_York' },
+  }).story;
+
+  for (const id of ['s-pub-june', 'w-pub-june']) {
+    pubJune = detachDestination(pubJune, id);
+    pubJune = setDestinationOverride(pubJune, id, 'zonedDates.start', '2026-06-12T11:00');
+    const cands = pubJune.destinations.find((d) => d.id === id)!.delivery.candidateRevisions ?? [];
+    const ovCand = cands.find((c) => c.reason === 'override')!;
+    assert.ok(ovCand, `${id} recorded override candidate on published detached copy`);
+    pubJune = commitCandidateRevision(pubJune, id, ovCand.candidateId, { nextStatus: 'ready' });
+  }
+
+  const sPubProm = pubJune.destinations.find((d) => d.id === 's-pub-june')!;
+  const wPubProm = pubJune.destinations.find((d) => d.id === 'w-pub-june')!;
+  assert.ok(isSlidesAdaptation(sPubProm.adaptation));
+  assert.ok(isWebAdaptation(wPubProm.adaptation));
+  assert.ok(sPubProm.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'published detached slides kept June end & Europe/Berlin');
+  assert.equal(sPubProm.adaptation.fields.dateSummary.includes('New_York'), false);
+  assert.ok(wPubProm.adaptation.fields.dateSummary.includes('2026-06-12 11:00-12:00 (Europe/Berlin'), 'published detached web kept June end & Europe/Berlin');
+  assert.equal(wPubProm.adaptation.fields.dateSummary.includes('New_York'), false);
 });

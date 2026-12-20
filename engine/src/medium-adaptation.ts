@@ -4535,20 +4535,26 @@ function evaluateDestination(
   const allPolicies = collectAllEffectivePolicies(source, dest);
   const protectedFields = summarizeProtectedFieldsMap(allPolicies);
 
+  let effectiveZonedDatesSnapshot: EventZonedDatesV1 | undefined = readZonedDates(dest.extra?.__effectiveZonedDates);
+
   let resolvedValues: Record<string, unknown>;
   if (opts?.overrideValues) {
     resolvedValues = deepClone(opts.overrideValues);
+    const fromOverride = readZonedDates(resolvedValues.zonedDates);
+    if (fromOverride) effectiveZonedDatesSnapshot = fromOverride;
   } else if (opts?.preserveValues || dest.mode === 'copy') {
     resolvedValues = deepClone(dest.resolvedValues);
     // Apply nested overrides on detached copies using ONLY the detached snapshot baseline (never live source!).
     if (Object.keys(dest.overrides).some((k) => k.startsWith('zonedDates.'))) {
       const baseDates = dest.mode === 'copy'
-        ? (resolvedValues.zonedDates ?? dest.detachedSnapshot?.zonedDates ?? dest.detachedSnapshot?.__detachedZonedDates)
-        : (resolvedValues.zonedDates ?? source.zonedDates);
+        ? (resolvedValues.zonedDates ?? dest.detachedSnapshot?.zonedDates ?? dest.detachedSnapshot?.__detachedZonedDates ?? dest.extra?.__effectiveZonedDates)
+        : (resolvedValues.zonedDates ?? dest.extra?.__effectiveZonedDates ?? (dest.sourceRevision === source.revision ? source.zonedDates : undefined));
       const mergedDates = applyNestedOverrides(baseDates, dest.overrides, 'zonedDates');
       resolvedValues.zonedDates = mergedDates;
+      const parsedMerged = readZonedDates(mergedDates);
+      if (parsedMerged) effectiveZonedDatesSnapshot = parsedMerged;
       if (dest.fieldMappings.some((m) => m.targetInput === 'dateSummary')) {
-        resolvedValues.dateSummary = formatHumanDateSummary(readZonedDates(mergedDates));
+        resolvedValues.dateSummary = formatHumanDateSummary(parsedMerged);
       }
     }
     if (Object.keys(dest.overrides).some((k) => k.startsWith('photo.'))) {
@@ -4572,11 +4578,15 @@ function evaluateDestination(
         let baseVal = sourceValueForField(source, localized, m.sourceField, m.targetInput);
         if (m.sourceField === 'zonedDates') {
           const hasNestedDates = Object.keys(dest.overrides).some((k) => k.startsWith('zonedDates.'));
+          const mergedDates = hasNestedDates
+            ? applyNestedOverrides(source.zonedDates, dest.overrides, 'zonedDates')
+            : (source.zonedDates ? deepClone(source.zonedDates) : undefined);
+          const parsedMerged = readZonedDates(mergedDates);
+          if (parsedMerged) effectiveZonedDatesSnapshot = parsedMerged;
           if (m.targetInput === 'zonedDates') {
-            baseVal = applyNestedOverrides(baseVal, dest.overrides, 'zonedDates');
+            baseVal = mergedDates;
           } else if (m.targetInput === 'dateSummary' && hasNestedDates) {
-            const mergedDates = applyNestedOverrides(source.zonedDates, dest.overrides, 'zonedDates');
-            baseVal = formatHumanDateSummary(readZonedDates(mergedDates));
+            baseVal = formatHumanDateSummary(parsedMerged);
           }
         } else if (m.sourceField === 'photo') {
           baseVal = applyNestedOverrides(baseVal, dest.overrides, 'photo');
@@ -4662,6 +4672,9 @@ function evaluateDestination(
   }
 
   const scopedPrompts = missingPrompts.map((p) => ({ ...p, destinationId: dest.id }));
+  const nextExtra = effectiveZonedDatesSnapshot
+    ? { ...(dest.extra ? deepClone(dest.extra) : {}), __effectiveZonedDates: deepClone(effectiveZonedDatesSnapshot) }
+    : dest.extra;
   const nextBase: AdaptedDestinationV1 = {
     ...dest,
     kindSupport,
@@ -4671,6 +4684,7 @@ function evaluateDestination(
     adaptation,
     missingPrompts: scopedPrompts,
     translationStatus: effectiveTranslation,
+    ...(nextExtra ? { extra: nextExtra } : {}),
   };
   const semanticDigest = computeSemanticDigest(nextBase);
   const lineage = buildLineageForDestination(source, nextBase, semanticDigest);
@@ -4715,8 +4729,13 @@ function applyMutationWithDeliveryPolicy(
   const decision = opts.deliveryDecision ?? 'keep-delivered-as-is';
   if (decision === 'detach-copy') {
     const snap = deepClone(dest.resolvedValues);
-    if (!('zonedDates' in snap) && source.zonedDates) {
-      snap.__detachedZonedDates = deepClone(applyNestedOverrides(source.zonedDates, dest.overrides, 'zonedDates'));
+    const heldDates = dest.resolvedValues.zonedDates
+      ?? dest.detachedSnapshot?.zonedDates
+      ?? dest.detachedSnapshot?.__detachedZonedDates
+      ?? dest.extra?.__effectiveZonedDates
+      ?? (dest.sourceRevision === source.revision && !isHeldDestination(dest) ? source.zonedDates : undefined);
+    if (!('zonedDates' in snap) && heldDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(heldDates, dest.overrides, 'zonedDates'));
     }
     const detached: AdaptedDestinationV1 = {
       ...deepClone(dest),
@@ -5821,10 +5840,10 @@ export function setDestinationOverride(
           // Mutate ONLY the target field on the preserved baseline so unapproved source changes never sneak in!
           const nextValues = deepClone(base.resolvedValues);
           if (key.startsWith('zonedDates.')) {
-            // Detached copies MUST base nested date overrides on detachedSnapshot, never live story.source (B5).
+            // Detached copies and held destinations MUST base nested date overrides on their own frozen dates, never live story.source (B5).
             const baseDates = base.mode === 'copy'
-              ? (base.detachedSnapshot?.zonedDates ?? base.detachedSnapshot?.__detachedZonedDates ?? nextValues.zonedDates)
-              : (nextValues.zonedDates ?? story.source.zonedDates);
+              ? (base.detachedSnapshot?.zonedDates ?? base.detachedSnapshot?.__detachedZonedDates ?? base.extra?.__effectiveZonedDates ?? nextValues.zonedDates)
+              : (nextValues.zonedDates ?? base.extra?.__effectiveZonedDates ?? (base.sourceRevision === story.source.revision ? story.source.zonedDates : undefined));
             const mergedDates = applyNestedOverrides(baseDates, base.overrides, 'zonedDates');
             nextValues.zonedDates = mergedDates;
             if (base.fieldMappings.some((m) => m.targetInput === 'dateSummary')) {
@@ -6037,8 +6056,13 @@ export function detachDestination(story: LinkedStoryV1, destinationId: string): 
     if (dest.id !== destinationId) return deepClone(dest);
     if (dest.mode === 'copy') return deepClone(dest);
     const snap = deepClone(dest.resolvedValues);
-    if (!('zonedDates' in snap) && story.source.zonedDates) {
-      snap.__detachedZonedDates = deepClone(applyNestedOverrides(story.source.zonedDates, dest.overrides, 'zonedDates'));
+    const heldDates = dest.resolvedValues.zonedDates
+      ?? dest.detachedSnapshot?.zonedDates
+      ?? dest.detachedSnapshot?.__detachedZonedDates
+      ?? dest.extra?.__effectiveZonedDates
+      ?? (dest.sourceRevision === story.source.revision && !isHeldDestination(dest) ? story.source.zonedDates : undefined);
+    if (!('zonedDates' in snap) && heldDates) {
+      snap.__detachedZonedDates = deepClone(applyNestedOverrides(heldDates, dest.overrides, 'zonedDates'));
     }
     const copied: AdaptedDestinationV1 = {
       ...deepClone(dest),
