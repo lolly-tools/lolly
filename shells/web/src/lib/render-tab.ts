@@ -20,7 +20,7 @@ export function guardRenderTab(target: Window, restored: boolean, interrupted: (
   const sync = (jobs: ReturnType<typeof jobsSnapshot>) => {
     const active = jobs.some(j => j.location === 'this-tab' && (j.capture || j.heavy) &&
       (j.status === 'queued' || j.status === 'running' || j.phase === 'saving'));
-    const protect = active || hasUnsavedTrayOutputs(jobs);
+    const protect = active || jobs.some(j => j.external?.uploading) || hasUnsavedTrayOutputs(jobs);
     if (armed !== protect) {
       armed = protect;
       if (armed) target.addEventListener('beforeunload', warn);

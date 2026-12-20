@@ -2431,6 +2431,12 @@ export async function mountProjects(
     // It is what the toast (and a desktop notification) says while this view is gone.
     const entry = entryBySlot().get(slot);
     const label = entry?.label || entry?.filename || toolName(entry?.toolId ?? '');
+    if (!isBatchSlot(slot) && entry?.toolId) {
+      closeMenu();
+      void import('../lib/session-render.ts').then(m => m.renderSaved(host, slot, label, opts.onBatchRendered))
+        .catch(error => announce(String(error), { assertive: true }));
+      return;
+    }
     startRenderJob(tRaw('Rendering {name}', { name: label }), async (job) => {
       const { renderSessionToFile } = await import('../pro/folder-export.ts');
       return renderSessionToFile(host, slot, { job, author: authorForExport(), onBatchRendered: opts.onBatchRendered });

@@ -6,6 +6,9 @@ let principal = '';
 let policy = '';
 const listeners = new Set<() => void>();
 
+export function previewSessionMatches(base: string, subject: string): boolean {
+  return workspace === base && principal === subject;
+}
 export function previewGeneration(): number { return generation; }
 export function previewScope(): string | undefined {
   return workspace || principal ? JSON.stringify([workspace, principal, policy]) : undefined;

@@ -1590,7 +1590,10 @@ async function boot(): Promise<void> {
   // downstream of a user gesture that is many seconds away, and mountJobToast's own
   // last line is `render(jobsSnapshot())` - so a job somehow started first is picked
   // up by the mount rather than missed by it.
-  onWindowLoad(() => { void welcomeSettled().then(() => import('./views/render-tray.ts')).then(m => m.mountJobSurfaces()); });
+  onWindowLoad(() => { void welcomeSettled().then(() => import('./views/render-tray.ts')).then(async m => {
+    m.mountJobSurfaces();
+    (await import('./lib/session-render.ts')).mountSavedRenders(host);
+  }); });
 
   // Gliding focus reticle & W3C Gamepad spatial driver (lib/gamepad-focus.ts).
   // Deferred off the boot bundle until the first navigation key or controller connection.
