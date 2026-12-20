@@ -876,6 +876,13 @@ export function openImportPanel(fc: FcCtx, anchor: HTMLElement): void {
         status.textContent = imported;
         const { showImportedFontNotice } = await import('../design-import-text.ts');
         await showImportedFontNotice(res.fontSubstitutions, fc.canvasEl);
+        const { attachImportFidelity } = await import('./import-fidelity-bridge.ts');
+        await attachImportFidelity(fc, {
+          file: f,
+          boxes: fc.select.getBoxes(),
+          fontSubstitutions: res.fontSubstitutions,
+          layoutFindings: res.layoutFindings,
+        });
         if (componentCount > 0 && tplBox.checked) {
           // Never let the extra pass fail an import that already succeeded.
           try {

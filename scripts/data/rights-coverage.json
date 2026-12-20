@@ -282,7 +282,8 @@
         "shells/web/src/org/team-project-actions.ts",
         "shells/web/src/org/team-project-assets.ts",
         "shells/web/src/views/timeline-panel/clips.ts",
-        "shells/web/src/views/design-rules-recovery.ts"
+        "shells/web/src/views/design-rules-recovery.ts",
+        "shells/web/src/views/free-canvas/import-fidelity-bridge.ts"
       ],
       "note": "Hands over stored bytes exactly as kept. Sending a stored file is still a delivery (plan 253, section 7.3), and none of these evaluates source terms or adds a credit."
     },
