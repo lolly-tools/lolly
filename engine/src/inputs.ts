@@ -1100,3 +1100,19 @@ export function sameInputNotices(a: InputNoticeMap, b: InputNoticeMap): boolean 
   if (ka.length !== Object.keys(b).length) return false;
   return ka.every(id => b[id] !== undefined && b[id]!.tone === a[id]!.tone && b[id]!.text === a[id]!.text);
 }
+
+interface ChatSelection {
+  chatInputs?: readonly string[];
+  lockedInputs?: readonly string[];
+}
+
+/** Later selections replace the order. Locks accumulate across every layer. */
+export function resolveChatInputs(model: InputModelItem[], ...layers: ChatSelection[]) {
+  const values = modelToValues(model);
+  const locked = new Set(layers.flatMap(layer => layer.lockedInputs ?? []));
+  const ids = layers.findLast(layer => layer.chatInputs)?.chatInputs ?? [];
+  return ids.flatMap(id => {
+    const input = model.find(item => item.id === id);
+    return input ? [{ ...input, label: input.label ?? id, visible: matchesShowIf(input.showIf, values), locked: locked.has(id) }] : [];
+  });
+}

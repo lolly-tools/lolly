@@ -53,6 +53,34 @@ origin negotiates gzip/Brotli for text over 1 KiB without changing decoded bytes
 Compressed responses weaken their ETag; they do not claim wire-byte equality
 with the uncompressed representation.
 
+### Editing QR links in chat
+
+Call `lolly_chat_edit` with `{"patch":{"url":"https://example.org/tickets"}}`.
+The response includes a PNG, the applied fields, an editor link and a draft ID.
+Send `{"draftId":"…","patch":{"color":"#102030"}}` to change just the ink.
+Set `textOnly` to omit the PNG. MCP Apps hosts can display the same tool through
+`ui://lolly/chat-edit.html`. The card never saves a master, submits or exports.
+
+A public draft starts from the active profile and optionally a built-in
+`templateId` and `presetId`. Its link contains public settings. Set
+`LOLLY_WEB_BASE` to the matching editor. The server keeps up to 256 public
+drafts in process for 30 minutes. Route follow-ups to the same process.
+The editor link still works after eviction or restart.
+
+For private work, mount a dedicated authenticated `createMcpHttpHandler` with
+a `workChat` resolver. Use the verified bearer principal to look up the same
+`WorkChat` object on each request. Return undefined for unknown invitations.
+The instance owns the draft, the same-origin editor path, the design system,
+the PNG preview callback and the invitation's allowed and locked fields.
+Use a separate draft for each invitation. Record expiry in Unix milliseconds,
+expire the object on revocation, and increment its revision for outside changes.
+The editor must enforce the invitation independently. The first call may
+use `{}`. No call can choose a different draft or widen its field scope.
+
+Tool, template and preset declarations may each supply `chatInputs` in display
+order (two to four declared IDs). The last list wins. All `lockedInputs` lists
+apply together. Only visible scalar fields can appear in the card.
+
 ### Private result downloads
 
 `LOLLY_MCP_PRIVATE_FILES=1`, a configured `LOLLY_MCP_TOKEN`, canonical

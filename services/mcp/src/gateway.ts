@@ -224,7 +224,13 @@ async function overBudget(budget: UsageBudget): Promise<Result | null> {
   }
 }
 
-export function createGateway(env: NodeJS.ProcessEnv = process.env, options: { onWrite?: WriteObserver; budget?: UsageBudget; resultFiles?: ResultFiles } = {}): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
+export function createGateway(env: NodeJS.ProcessEnv = process.env, options: {
+  onWrite?: WriteObserver;
+  budget?: UsageBudget;
+  resultFiles?: ResultFiles;
+  /** A dedicated Work endpoint resolves a verified principal to one invited session. */
+  workChat?: (principal: string) => import('./chat.ts').WorkChat | undefined;
+} = {}): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   const namespace = admissionNamespace(env);
   // Is the MCP configured to actually run on THIS deployment? It needs a shared
   // token / signing secret (or an explicit anonymous opt-in). A deployment with
@@ -449,8 +455,11 @@ export function createGateway(env: NodeJS.ProcessEnv = process.env, options: { o
       const headerError = msg.id === undefined ? null : validateHttpHeaders(msg, req.headers);
       if (headerError) { res.writeHead(400, { ...CORS, 'content-type': 'application/json' }); res.end(JSON.stringify(headerError)); return; }
       if (modern && !String(req.headers['content-type'] ?? '').toLowerCase().startsWith('application/json')) { res.writeHead(415, CORS); res.end(); return; }
-      const fileScope = privateFileScopeEnabled(env) && !open ? bearerPrincipal(typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined) ?? undefined : undefined;
-      const response = await dispatch(msg, { protocolVersion, fileScope, ...(fileScope ? { holdResult: async (bytes: Uint8Array, mime: string, name: string) => {
+      const chatPrincipal = !open ? bearerPrincipal(req.headers.authorization) : undefined;
+      const workChat = chatPrincipal && options.workChat ? options.workChat(chatPrincipal) : undefined;
+      if (options.workChat && !workChat) { res.writeHead(403, CORS); res.end(); return; }
+      const fileScope = privateFileScopeEnabled(env) && !workChat ? chatPrincipal ?? undefined : undefined;
+      const response = await dispatch(msg, { protocolVersion, workChat, fileScope, ...(fileScope ? { holdResult: async (bytes: Uint8Array, mime: string, name: string) => {
         const state = await budget.check();
         if (!state.ok) throw new Error('Private result budget is exhausted. Try the local CLI or wait for the next UTC day.');
         const finish = options.onWrite?.();

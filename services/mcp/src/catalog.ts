@@ -12,13 +12,18 @@ import { readFile } from 'node:fs/promises';
 import { loadTool } from '@lolly/engine';
 import { catalogIndexPath, fetchToolFile } from './paths.ts';
 
-export interface CatalogTemplatePreset {
+interface ChatPolicy {
+  chatInputs?: string[];
+  lockedInputs?: string[];
+}
+
+export interface CatalogTemplatePreset extends ChatPolicy {
   id: string;
   name: string;
   description?: string;
 }
 
-export interface CatalogTemplate {
+export interface CatalogTemplate extends ChatPolicy {
   id: string;
   name: string;
   category?: string;
@@ -134,9 +139,6 @@ export async function loadTemplateSeed(
   if (presetId && !TEMPLATE_ID_RE.test(presetId)) throw new Error(`Invalid presetId: ${presetId}.`);
   const template = (await listToolTemplates(toolId)).find((item) => item.id === templateId);
   if (!template) throw new Error(`Template not found: ${toolId}/${templateId}. Call lolly_describe_tool to list templates.`);
-  const preset = presetId ? template.presets?.find((item) => item.id === presetId) : undefined;
-  if (presetId && !preset) throw new Error(`Preset not found: ${toolId}/${templateId}/${presetId}. Call lolly_describe_tool to list presets.`);
-
   let raw: unknown;
   try {
     raw = JSON.parse(await fetchToolFile(`${toolId}/templates/${templateId}.json`));
@@ -144,11 +146,12 @@ export async function loadTemplateSeed(
     throw new Error(`Template could not be read: ${toolId}/${templateId} (${(error as Error).message}).`);
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`Template is malformed: ${toolId}/${templateId}.`);
-  const file = raw as { values?: unknown; presets?: unknown };
+  const file = raw as ChatPolicy & { values?: unknown; presets?: (CatalogTemplatePreset & { values?: unknown })[] };
   if (!file.values || typeof file.values !== 'object' || Array.isArray(file.values)) throw new Error(`Template has no values object: ${toolId}/${templateId}.`);
-  const overlay = presetId && Array.isArray(file.presets)
-    ? file.presets.find((item): item is { id: string; values?: unknown } => Boolean(item && typeof item === 'object' && (item as { id?: unknown }).id === presetId))?.values
-    : undefined;
+  // Retired presets still open by id but are omitted from the gallery index.
+  const selected = presetId ? file.presets?.find(item => item.id === presetId) : undefined;
+  if (presetId && !selected) throw new Error(`Preset not found: ${toolId}/${templateId}/${presetId}. Call lolly_describe_tool to list presets.`);
+  const overlay = selected?.values;
   if (presetId && (!overlay || typeof overlay !== 'object' || Array.isArray(overlay))) throw new Error(`Preset has no values object: ${toolId}/${templateId}/${presetId}.`);
   const baseValues: Record<string, unknown> = { ...(file.values as Record<string, unknown>) };
   for (const key of ['$fields', '$responsive', '$styles', '$theme', '$themes', '$communication', '__designTool'] as const) {
@@ -158,7 +161,7 @@ export async function loadTemplateSeed(
   }
   return {
     inputs: { ...baseValues, ...(overlay as Record<string, unknown> | undefined) },
-    template,
-    ...(preset ? { preset } : {}),
+    template: { ...template, chatInputs: file.chatInputs, lockedInputs: file.lockedInputs },
+    ...(selected ? { preset: { id: selected.id, name: selected.name, chatInputs: selected.chatInputs, lockedInputs: selected.lockedInputs } } : {}),
   };
 }

@@ -104,6 +104,7 @@ try {
     'make_tool',
     'redact',
     'verify',
+    'chat_edit',
     'look',
     'sample_color',
     'trace_edges',

@@ -177,6 +177,7 @@
       "duration": 3
     }
   },
+  "chatInputs": ["url", "color"],
   "inputs": [
     {
       "id": "mode",
