@@ -24,19 +24,30 @@ export function afterExport(root: HTMLElement, anchor: HTMLElement, same: () => 
   root.addEventListener('lolly:export-delivered', function delivered(event) {
     const result = (event as CustomEvent).detail;
     if (!result?.ok || result.cancelled || !['requested', 'saved'].includes(result.state)) return;
-    root.removeEventListener('lolly:export-delivered', delivered);
+    root.removeEventListener('lolly:export-delivered', delivered, true);
     const menu = makeAnother(anchor, same, adapt);
     root.addEventListener('lolly:make-another', event => {
-      const cue = (event as CustomEvent<HTMLElement>).detail;
-      if (cue) cue.after(menu);
-      menu.open = true;
-      menu.querySelector('button')?.focus();
+      const cue = (event as CustomEvent<HTMLElement | null>).detail;
+      if (cue) {
+        if (menu.parentElement !== cue) cue.append(menu);
+        event.preventDefault();
+      } else if (menu.parentElement !== anchor.parentElement) {
+        menu.open = false;
+        anchor.after(menu);
+      }
     });
-  });
+  }, { capture: true });
 }
 
 export async function repeatSource(host: import('@lolly-tools/core/host-v1').HostV1,
-  manifest: import('../../../../engine/src/loader.ts').ToolManifest) {
+  manifest: import('../../../../engine/src/loader.ts').ToolManifest,
+  model: readonly { id: string; value: unknown }[] = []) {
+  if (manifest.id === 'design') {
+    const document = Object.fromEntries(model.filter(item => ['boxes', 'pages', 'textDocument'].includes(item.id))
+      .map(item => [item.id, item.value]));
+    if (!Array.isArray(document.boxes)) throw new Error(t('Open the design to change its images.'));
+    return document;
+  }
   if (!manifest.inputs.some(field => field.type === 'file' || field.type === 'asset')) return {};
   const asset = await host.assets.pick({ title: t('Choose a different file'), allowUpload: true });
   if (!asset) return null;

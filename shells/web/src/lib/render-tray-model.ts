@@ -26,6 +26,14 @@ export interface RenderBatch {
   retryFailed?: () => void;
   repeat?: () => void;
 }
+export function markCorrected(batch: RenderBatch, row: RenderRow) {
+  row.retry = undefined;
+  row.corrected = undefined;
+  row.error = undefined;
+  row.phase = 'done';
+  if (!batch.rows.some(item => item.retry)) batch.retryFailed = undefined;
+}
+
 const batches = new WeakMap<RenderCapture, RenderBatch>();
 export function attachRenderBatch(capture: RenderCapture, batch: RenderBatch): void {
   batches.set(capture, batch);

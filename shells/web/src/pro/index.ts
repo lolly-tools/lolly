@@ -79,19 +79,19 @@ import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
-import { isBatchFile } from './file-source.ts';
+import { hasBatchFile } from './file-source.ts';
 import { chooseSourceAssetField } from './source-asset.ts';
 import { runBatchWithProgress, batchMountBusy } from './run-overlay.ts';
 import { startBatchExport } from '../lib/batch-job.ts';
 import { rowsForFolder, rowsFromRefs } from './folder-rows.ts';
 import { currentAccountScopeKey } from '../lib/account-scope.ts';
-import { productionRows } from '../lib/repeat-production.ts';
+import { productionRows, singleRun } from '../lib/repeat-production.ts';
 import { wireSetups } from './repeat-setups.ts';
 import { review } from './repeat-review.ts';
 import { openRowsInMultiEdit } from './open-in-multi.ts';
 import { mountBatchTokenSection } from './token-links.ts';
 import { rowPreviewRoute } from './row-preview.ts';
-import { openRowPreview } from './row-preview-dialog.ts';
+import { openRowPreview, previewTitle } from './row-preview-dialog.ts';
 import { printSheetCellUrl } from '../lib/print-sheet-cell.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
@@ -1415,7 +1415,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   toSheetBtn.addEventListener('click', () => {
     const cells: { art: { id: string } }[] = [];
     const rows = rowActions.scope();
-    if (rows.some(row => Object.values(row.values).some(isBatchFile))) {
+    if (rows.some(row => Object.values(row.values).some(hasBatchFile))) {
       announce(t('Export file-backed rows as images before placing them in Print Sheet.'));
       return;
     }
@@ -1491,12 +1491,13 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
 
   // ── Preview, CSV, paste ─────────────────────────────────────────────────────
   let closePreview: (() => void) | undefined;
-  function openPreview(uid: string, row = rowByUid(uid)) {
+  function openPreview(uid: string, row = rowByUid(uid), position?: number) {
     if (!row?.manifest) return;
+    const title = previewTitle(row.manifest.name, row.uid, state.rows, position);
+    if (!title) return;
     const route = rowPreviewRoute({ ...row, values: rowRenderValues(row) }, row.manifest, state);
-    const title = tRaw('{name}, row {n}', { name: row.manifest.name, n: state.rows.indexOf(row) + 1 });
     closePreview?.();
-    const image = Object.values(row.values).some(isBatchFile)
+    const image = Object.values(row.values).some(hasBatchFile)
       ? async (signal: AbortSignal) => (await renderRowToBlob(row, host, { format: 'png', width: row.outWidth, height: row.outHeight, unit: row.unit && isUnit(row.unit) ? row.unit : undefined, signal })).blob
       : undefined;
     closePreview = openRowPreview(route, title, () => { closePreview = undefined; }, image);
@@ -1549,7 +1550,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   // ── Batch run + delivery ────────────────────────────────────────────────────
-  async function runBatchFlow(correction?: string) {
+  const runBatchFlow = singleRun(async (correction?: string, onCorrected?: () => void) => {
     const account = currentAccountScopeKey();
     const permitted = () => account === currentAccountScopeKey();
     if (state.running || kitPanel?.isBusy()) return;
@@ -1573,7 +1574,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     const zipBase = (state.zipName.trim().replace(/\.zip$/i, '') || `lolly-batch-${stamp}`) + (correction ? '-corrected-' + stamp : '');
     const runRows = await review(candidates, runSettings, host, zipBase + '.zip',
-      uid => openPreview(uid, candidates.find(row => row.uid === uid)),
+      uid => openPreview(uid, candidates.find(row => row.uid === uid), sourcePositions.get(uid)),
       uid => jumpToSourceRow((sourcePositions.get(uid) ?? 0) + 1), () => renderBtn.isConnected && permitted(), !!correction);
     if (!runRows.length || !permitted()) return;
     const { check, runFindings } = await createBatchRowCheck(runRows, host, runSettings);
@@ -1637,11 +1638,11 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       state.cancelRequested = false;
       renderGrid();
       try {
-        return await runBatchWithProgress(host, renderable, {
+        const result = await runBatchWithProgress(host, renderable, {
           job, capture, schedule, permitted,
-          corrected: async uid => {
+          corrected: async (uid, replaced) => {
             if (!renderBtn.isConnected) throw new Error(t('Open the sheet and select the corrected row.'));
-            await runBatchFlow(uid);
+            await runBatchFlow(uid, replaced);
           },
           mount: progressEl,
           ...runSettings,
@@ -1664,6 +1665,8 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
           announce: srAnnounce,
           strongPassword, zipLock, combinePdf,
         });
+        if (!result.cancelled && result.results[0]?.ok) onCorrected?.();
+        return result;
       } catch (err) {
         // The grid's own recovery still runs (clear `running`, say what happened in the
         // docked panel); rethrowing hands the SAME failure to the job, which is the only
@@ -1672,7 +1675,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         throw err;
       }
     }, { coordinator: true, capture });
-  }
+  });
 
   function showProgress(html: string) { activityEl.open = true; progressEl.hidden = false; progressEl.innerHTML = html; }
 

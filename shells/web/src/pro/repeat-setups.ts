@@ -2,7 +2,7 @@
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { mountModal } from '../components/modal.ts';
 import { tRaw as t } from '../i18n.ts';
-import { remember, setupFor, setupHistory, type OutputShape, type Setup } from '../lib/repeat-production.ts';
+import { singleRun, remember, setupFor, setupHistory, type OutputShape, type Setup } from '../lib/repeat-production.ts';
 import { getTool } from './render-export.ts';
 import { button, type Candidate } from './repeat-review.ts';
 import { chooseSourceAssetField } from './source-asset.ts';
@@ -30,7 +30,7 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
     list.append(button(t('Close'), () => modal.close()));
     const save = el.querySelector('section')!;
     let entries: Setup[] = [];
-    async function apply(setup: Setup) {
+    const apply = singleRun(async (setup: Setup) => {
       if (targets.some(row => row.toolId && row.toolId !== setup.toolId)) throw new Error(t('Select rows with the same template.'));
       const { manifest, artifactDigest } = await load(setup.toolId);
       if (manifest.version !== setup.version || artifactDigest !== setup.digest) throw new Error(t('Template changed. Review and save a new setup.'));
@@ -40,19 +40,25 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
       const patches = [];
       const { format, unit, dpi, outWidth, outHeight } = setup;
       const { settings } = setupFor(setup.name, manifest, artifactDigest, setup, setup.settings, new Set(Object.keys(setup.settings)));
+      let selectedKey: string | undefined;
       for (const row of targets) {
-        const source = row.sourceAssetId && !row.toolId ? await chooseSourceAssetField(host, row.sourceAssetId, manifest) : undefined;
+        if (!el.open || account !== currentAccountScopeKey()) return;
+        const source = row.sourceAssetId && !row.toolId ? await chooseSourceAssetField(host, row.sourceAssetId, manifest, selectedKey) : undefined;
         if (row.sourceAssetId && !row.toolId && !source) throw new Error(t('Choose a compatible source.'));
-        patches.push({ row, data: { manifest, artifactDigest, toolId: setup.toolId, format, unit, dpi, outWidth, outHeight,
+        if (source) selectedKey = source.key;
+        patches.push({ row, data: { manifest, templateVersion: manifest.version, artifactDigest, toolId: setup.toolId, format, unit, dpi, outWidth, outHeight,
           values: { ...row.values, ...settings, ...(source ? { [source.key]: source.value } : {}) } } });
       }
       const current = new Set(scope());
       if (!el.open || busy() || account !== currentAccountScopeKey() || targets.some(row => !current.has(row))) return;
       before();
-      for (const { row, data } of patches) Object.assign(row, data);
+      for (const { row, data } of patches) {
+        Object.assign(row, data);
+        delete row.sourceAssetId;
+      }
       changed();
       modal.close();
-    }
+    });
     async function update(next: Setup[]) {
       await history.write(next);
       draw(next);
@@ -115,6 +121,8 @@ export function wireSetups(root: HTMLElement, menu: HTMLElement, host: HostV1, d
   trigger.title = t('Saved setups') + ' (Alt+Shift+R)';
   menu.append(trigger);
   root.addEventListener('keydown', event => {
+    if (event.defaultPrevented || root.ownerDocument.querySelector('dialog[open], [aria-modal="true"]') ||
+      (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))) return;
     if (event.altKey && event.shiftKey && event.code === 'KeyR' && !event.repeat) { event.preventDefault(); open(true); }
   });
 }

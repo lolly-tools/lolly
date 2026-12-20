@@ -123,3 +123,26 @@ test('starter cue updates in place preserving focus, gates Make another on confi
     _resetContextualCuesForTests();
   }
 });
+
+test('starter owns one repeat menu through export and teardown, with a fallback before arming', async () => {
+  const { afterExport } = await import('./make-another.ts');
+  _resetContextualCuesForTests();
+  document.body.innerHTML = '<main><section><p></p></section></main>';
+  const root = document.querySelector('main')!;
+  const eventsEl = root.querySelector('section')!;
+  let fallback = 0, repeats = 0;
+  const cue = mountFirstPieceCue({ root, eventsEl, onAdjustColour() {}, onDownload() {}, onMakeAnother() { fallback++; } });
+  cue.markExported();
+  const button = cue.el.querySelector<HTMLButtonElement>('[data-first-piece-make-another]')!;
+  button.click();
+  assert.equal(fallback, 1);
+  afterExport(eventsEl, eventsEl.querySelector('p')!, () => repeats++, () => {});
+  for (let i = 0; i < 2; i++) eventsEl.dispatchEvent(new CustomEvent('lolly:export-delivered', { detail: { ok: true, state: 'saved' } }));
+  assert.equal(button.hidden, true);
+  assert.equal(root.querySelectorAll('summary').length, 1);
+  cue.el.querySelector('summary')!.click();
+  cue.el.querySelector('details button')!.dispatchEvent(new dom.window.MouseEvent('click'));
+  assert.equal(repeats, 1);
+  cue.destroy();
+  assert.equal(root.querySelector('details'), null);
+});

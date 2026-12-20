@@ -8,7 +8,7 @@ import { tRaw } from '../i18n.ts';
 import { choiceDialog } from '../components/confirm-dialog.ts';
 
 /** Resolve a loose Projects file against the asset fields available on a new Batch row. */
-export async function chooseSourceAssetField(host: HostV1, sourceId: string, manifest: ToolManifest) {
+export async function chooseSourceAssetField(host: HostV1, sourceId: string, manifest: ToolManifest, selectedKey?: string) {
   const ref = await host.assets.get(sourceId);
   const fields = buildInputModel(manifest);
   const defaults = Object.fromEntries(fields.map(field => [field.id, field.value]));
@@ -26,11 +26,11 @@ export async function chooseSourceAssetField(host: HostV1, sourceId: string, man
   }
   const name = String(ref.meta?.name || ref.id);
   if (!eligible.length) throw new Error(tRaw('Choose a template with a field that accepts {name}.', { name }));
-  const key = eligible.length === 1 ? eligible[0]!.id : await choiceDialog({
+  const key = selectedKey ?? (eligible.length === 1 ? eligible[0]!.id : await choiceDialog({
     title: tRaw('Choose a field'),
     message: tRaw('Where should {name} appear?', { name }),
     choices: eligible.map(field => ({ id: field.id, label: field.label || field.id })),
-  });
+  }));
   const field = eligible.find(candidate => candidate.id === key);
   if (!field) return null;
   if (field.type === 'file') {

@@ -59,7 +59,7 @@ import type { Unit } from '../../../../engine/src/units.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { csvToMarks } from '../lib/print-marks-csv.ts';
 import { RASTER_DEFAULT_SCALE, SUPERSAMPLED_EXPORT_FORMATS } from '../bridge/export-scale.ts';
-import { printSettingsFor, type BatchPlan, type BatchRow, type PrintSettings } from './batch.ts';
+import { extFor, sanitizeSeg, printSettingsFor, type BatchPlan, type BatchRow, type PrintSettings } from './batch.ts';
 import { chooseFormat, getTool } from './render-export.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { fieldProblems, rowPage } from './design-fields.ts';
@@ -522,8 +522,12 @@ export function blockingProblems(plan: Pick<BatchPlan<Finding>, 'findings'>): st
 export function statedOutputName(row: BatchRow, format: string): string | null {
   const stem = row.filename?.trim().replace(/\.[a-z0-9]{1,5}$/i, '');
   if (!stem) return null;
-  const ext = format === 'jpeg' ? 'jpg' : format === 'pdf-cmyk' ? 'pdf' : format;
-  return `${stem}${row.size ? `-${row.size.id}` : ''}`.toLowerCase().replace(/[^\w./-]+/g, '-') + `.${ext}`;
+  return normalizedOutputName(stem, row, format);
+}
+
+export function normalizedOutputName(stem: string, row: BatchRow, format: string): string {
+  const base = stem + (row.size ? '-' + row.size.id : '');
+  return (sanitizeSeg(base.toLowerCase()) || 'render') + '.' + extFor(format);
 }
 
 /** How a size reads in a message: "Door card (148 × 210 mm)". */

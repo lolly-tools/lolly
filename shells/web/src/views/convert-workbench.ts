@@ -61,7 +61,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
         <p class="convert-eyebrow">${t('Original · unchanged')}</p>
         <h2 class="convert-name">${escapeHtml(first.file.name)}</h2>
         <p class="convert-facts">${fmtBytes(first.file.size)}${dimensions ? ` · ${dimensions.w} × ${dimensions.h} px` : ''}${sources.length > 1 ? ` · ${sources.length} ${t('files selected')}` : ''}</p>
-        ${fontSource ? '<dl class="convert-font-details" data-font-details hidden></dl>' : ''}
+        ${fontSource ? '<p class="convert-facts" data-font-output></p><dl class="convert-font-details" data-font-details hidden></dl>' : ''}
         ${sources.length > 1 ? `<details class="convert-file-list"><summary>${t('See selected files')}</summary><ul>${sources.map(s => `<li>${escapeHtml(s.file.name)} <span>${fmtBytes(s.file.size)}</span></li>`).join('')}</ul></details>` : ''}
       </section>
       <section class="convert-settings" aria-label="${t('Conversion settings')}">
@@ -150,9 +150,10 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     });
   }
   const showNotes = (): void => {
-    if (sources.length > 1) {
+    if (sources.length > 1 || fontSource) {
       const ext = targets.find(target => target.id === format.value)!.ext;
-      const names = plannedOutputs(ext, false);
+      const names = plannedOutputs(ext, !!fontOptions().subset);
+      if (fontSource) root.querySelector('[data-font-output]')!.textContent = names[0]!.outputName;
       root.querySelectorAll('.convert-file-list li').forEach((item, i) => {
         const entry = names[i]!;
         item.textContent = entry.file.name + ' → ' + entry.outputName + ' · ' + fmtBytes(entry.file.size);

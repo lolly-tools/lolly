@@ -356,6 +356,15 @@ describe('shells/web/pro ux-polish', () => {
     assert.equal(trimmedSeed.values.heading, 'Fits');
     assert.equal(trimmedSeed.values.url, undefined);
 
+    const design = { ...cardTa, manifest: { ...cardTa.manifest, id: 'design' }, runtime: {
+      ...cardTa.runtime, getModel: () => [{ id: 'author', type: 'select', bindToMeta: 'author', value: 'private' } as InputModelItem],
+    } };
+    const boxes = [{ id: 'headline', text: 'Poster' }];
+    stashToolBatchSeed(design, storage, { boxes });
+    const poster = consumeBatchSeed('design', { storage, hash: '#/pro?tool=design&seed=1' })!;
+    assert.deepEqual(poster.values, { boxes });
+    assert.throws(() => stashToolBatchSeed(design, storage, { boxes: [{ text: hugeText }] }), /too large/);
+
     // Utility manifest with render.export = false omits Make many versions
     const utilityManifest = {
       ...CARD_MANIFEST,

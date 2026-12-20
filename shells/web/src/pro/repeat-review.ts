@@ -5,10 +5,10 @@ import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { mountModal } from '../components/modal.ts';
 import { tRaw as t } from '../i18n.ts';
 import { collisions, samples, type OutputShape } from '../lib/repeat-production.ts';
-import { extFor, type BatchRow } from './batch.ts';
+import type { BatchRow } from './batch.ts';
 import { chooseFormat, getTool, isExportable } from './render-export.ts';
-import { missingRowField } from './model.ts';
-import { rowSize, toPreflightManifest } from './preflight-rows.ts';
+import { missingRowField, rowInputs } from './model.ts';
+import { normalizedOutputName, statedOutputName, rowSize, toPreflightManifest } from './preflight-rows.ts';
 import { onAccountScopeChange } from '../lib/account-scope.ts';
 import { isBatchFile } from './file-source.ts';
 
@@ -16,9 +16,8 @@ export interface Candidate extends BatchRow { uid: string; templateVersion?: str
 interface Check { format?: string; changed?: boolean; uid: string; name: string; issue: string; size: string }
 
 function outputName(row: Candidate, format: string) {
-  const stem = row.filename?.trim() ? row.filename.trim().replace(/\.[a-z0-9]{1,5}$/i, '') :
-    (row.manifest && deriveExportFilename(row.manifest, row.values)) ?? row.toolId;
-  return (stem + (row.size ? '-' + row.size.id : '')).replace(/[^\w.-]+/g, '-').replace(/-+$/, '') + '.' + extFor(format);
+  return statedOutputName(row, format) ?? normalizedOutputName(
+    (row.manifest && deriveExportFilename(row.manifest, row.values)) ?? row.toolId, row, format);
 }
 
 export async function inspect(row: Candidate, defaults: OutputShape, host: HostV1, load = getTool): Promise<Check> {
@@ -34,18 +33,22 @@ export async function inspect(row: Candidate, defaults: OutputShape, host: HostV
     const requested = row.format || defaults.format;
     const format = chooseFormat(manifest, requested);
     if (!isExportable(manifest) || format.replace(/^jpg$/, 'jpeg') !== requested.replace(/^jpg$/, 'jpeg')) return fail(t('Choose a supported format for this row.'));
-    const fields = Object.fromEntries(manifest.inputs.map(input => [input.id, values[input.id] ?? input.default]));
-    for (const input of manifest.inputs) {
+    const inputs = rowInputs(row);
+    const fields = Object.fromEntries(inputs.map(input => [input.id, values[input.id] ?? input.default]));
+    for (const input of inputs) {
       if (!matchesShowIf(input.showIf, fields)) continue;
       const source = values[input.id] ?? input.default;
       if (!input.bindToProfile && missingRowField(row, input)) {
         return fail(t('Missing source') + ' · ' + (input.label || input.id));
       }
       if (!source || (input.type !== 'asset' && input.type !== 'file')) continue;
-      const id = isBatchFile(source) ? source.batchFileId : typeof source === 'string' ? source :
-        typeof source === 'object' && 'id' in source ? source.id : null;
-      if (typeof id !== 'string') return fail(t('Choose the original file again.'));
-      if (!/^(https?:|data:|\/t\/)/.test(id) && !await host.assets.get(id)) return fail(t('Missing asset'));
+      for (const item of input.type === 'file' && input.multiple && Array.isArray(source) ? source : [source]) {
+        if (input.type === 'file' && item && typeof item === 'object' && 'bytes' in item && item.bytes instanceof Uint8Array) continue;
+        const id = isBatchFile(item) ? item.batchFileId : typeof item === 'string' ? item :
+          item && typeof item === 'object' && 'id' in item ? item.id : null;
+        if (typeof id !== 'string') return fail(t('Choose the original file again.'));
+        if (!/^(https?:|data:|\/t\/)/.test(id) && !await host.assets.get(id)) return fail(t('Missing asset'));
+      }
     }
     const name = outputName(row, format);
     const changed = !!row.templateVersion && row.templateVersion !== manifest.version;
@@ -80,7 +83,6 @@ export async function review<R extends Candidate>(rows: R[], defaults: OutputSha
     });
     const release = onAccountScopeChange(() => modal.close(undefined, { immediate: true }));
     const root = modal.el;
-    const explicit = new Set(rows.filter(row => row.filename?.trim()).map(row => row.uid));
     root.querySelector('h2')!.textContent = title;
     const included = new Set(checks.filter(c => !c.issue).map(c => c.uid));
     const overrides = new Map<string, string>();
@@ -113,8 +115,6 @@ export async function review<R extends Candidate>(rows: R[], defaults: OutputSha
         name.setAttribute('aria-label', t('File name') + ' · ' + check.name);
         name.oninput = () => {
           overrides.set(row.uid, name.value);
-          if (name.value.trim()) explicit.add(row.uid);
-          else explicit.delete(row.uid);
           check.name = outputName({ ...row, filename: name.value }, format);
           sync();
         };
@@ -123,6 +123,7 @@ export async function review<R extends Candidate>(rows: R[], defaults: OutputSha
           rename.setAttribute('aria-expanded', String(!name.hidden));
           if (!name.hidden) name.focus();
         });
+        rename.setAttribute('aria-expanded', 'false');
         rename.setAttribute('aria-label', t('Rename') + ' · ' + check.name);
         li.append(rename, name);
       }
@@ -133,7 +134,7 @@ export async function review<R extends Candidate>(rows: R[], defaults: OutputSha
     const byId = new Map(labels.map(entry => [entry.check.uid, entry]));
     function sync() {
       const selected = ready();
-      const duplicates = collisions(checks.filter(c => included.has(c.uid) && explicit.has(c.uid)));
+      const duplicates = collisions(checks.filter(c => included.has(c.uid)));
       let seq = 0;
       for (const { text, check } of labels) {
         const prefix = included.has(check.uid) ? String(++seq).padStart(Math.max(2, String(selected.length).length), '0') + '-' : '';

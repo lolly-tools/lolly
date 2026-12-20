@@ -28,8 +28,9 @@ import { t } from '../i18n.ts';
 import { releaseDeliveryFor } from '../lib/download-recovery.ts';
 import { deliverBatchFile, releaseBackgroundDelivery } from '../lib/background-delivery.ts';
 import { isBatchRunActive, startBatchJob, releaseBatchJob, runBatchChild } from '../lib/batch-job.ts';
-import { posterBudget } from '../lib/repeat-production.ts';
-import { attachRenderBatch, isRaster, revisionPath, type RenderBatch } from '../lib/render-tray-model.ts';
+import { getTool } from './render-export.ts';
+import { posterBudget, reusableSettings } from '../lib/repeat-production.ts';
+import { markCorrected, attachRenderBatch, isRaster, revisionPath, type RenderBatch } from '../lib/render-tray-model.ts';
 import { DeliveryResult, type PreparedFile } from '../lib/delivery-result.ts';
 import { deliverFile, chooseLocationDeliver } from '../lib/deliver-file.ts';
 import { captureBatchJob, inRenderTray, jobsSnapshot, refreshJob, type JobHandle, type RenderCapture, type Schedule, captureData, jobPhase, trackDelivery, cancelJob } from '../lib/jobs.ts';
@@ -71,7 +72,7 @@ interface RunBatchProgressOpts<F = unknown> {
   job?: JobHandle;
   /** Title for the job this run starts for itself. Ignored when `job` is supplied. */
   jobTitle?: string;
-  corrected?: (uid: string) => Promise<void>;
+  corrected?: (uid: string, replaced: () => void) => Promise<void>;
   format?: string;
   unit?: string;
   dpi?: number;
@@ -577,8 +578,9 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
             const source = p.row;
             if (opts.corrected && !strongPassword && !source.artifactDigest) row.makeTool = async () => {
               const { launchRulesCopy } = await import('../lib/rules-launch.ts');
+              const { manifest } = await getTool(source.toolId);
               checkAccess();
-              await launchRulesCopy(source.toolId, source.values, p.name);
+              await launchRulesCopy(source.toolId, reusableSettings(manifest, source.values), p.name);
             };
           } else {
             row.phase = p.status === 'error' ? 'failed' : p.status;
@@ -738,7 +740,10 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         for (const failed of failedResults) {
           const row = batch.rows[failed.index]!;
           row.retry = () => rerun([failed]);
-          if (opts.corrected) row.corrected = () => { checkAccess(); return opts.corrected!(row.id); };
+          if (opts.corrected) row.corrected = () => { checkAccess(); return opts.corrected!(row.id, () => {
+            markCorrected(batch, row);
+            refreshJob(job.id);
+          }); };
         }
       }
     }

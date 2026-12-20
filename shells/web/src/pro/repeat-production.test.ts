@@ -165,3 +165,152 @@ test('Matrix shares the sheet selection and opens only those row identities in M
   edit.click();
   assert.deepEqual(opened, [...ids]);
 });
+
+test('reusable settings exclude source text, private bindings, assets and file placeholders', async () => {
+  const { reusableSettings } = await import('../lib/repeat-production.ts');
+  const tool: ToolManifest = { ...manifest, inputs: [...manifest.inputs,
+    { id: 'profile', type: 'number', bindToProfile: 'firstname' },
+    { id: 'author', type: 'select', bindToMeta: 'author' },
+    { id: 'file', type: 'file' }, { id: 'stub', type: 'select' }] };
+  assert.deepEqual(reusableSettings(tool, { ...row(1).values, profile: 12, author: 'Private',
+    file: 'private.png', extra: 'secret', stub: { batchFileId: 'hidden' } }), { tone: '#ffffff' });
+});
+
+test('derived and explicit names collide after clearing Rename and normalize to the export stem', async () => {
+  const tool = { ...manifest, render: { ...manifest.render, filenameFrom: ['title'] } };
+  const rows = ['', 'Name 0.PNG'].map((filename, i) => ({ ...row(i), filename, manifest: tool, values: row(0).values }));
+  const pending = review(rows, defaults, host, 'out.zip', noop, noop, () => true, false, load);
+  await tick();
+  const proceed = document.querySelector<HTMLButtonElement>('footer button:last-child')!;
+  const toggle = document.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')[1]!;
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(proceed.disabled, true);
+  toggle.click();
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  const input = toggle.nextElementSibling as HTMLInputElement;
+  for (const value of ['distinct', '', '   ']) {
+    input.value = value;
+    input.dispatchEvent(new window.Event('input'));
+    assert.equal(proceed.disabled, value !== 'distinct');
+  }
+  press('Cancel');
+  assert.deepEqual(await pending, []);
+  assert.equal((await inspect({ ...row(1), filename: '!!!.png' }, defaults, host, load)).name, 'render.png');
+  assert.equal((await inspect({ ...row(1), filename: '' }, defaults, host, load)).name, 'summit.png');
+});
+
+test('preview titles use sheet positions for clones and sizes and scope changes abort the preview', async () => {
+  const { previewTitle, openBatchFrame } = await import('./row-preview-dialog.ts');
+  const { setAccountScope } = await import('../lib/account-scope.ts');
+  const rows = [row(9), row(2)];
+  const copy = structuredClone(rows[1]!);
+  assert.equal(previewTitle('Proof', copy.uid, rows), 'Proof, row 2');
+  assert.equal(previewTitle('Proof', copy.uid + '#wide', rows, 1), 'Proof, row 2');
+  assert.equal(previewTitle('Proof', 'gone', rows), null);
+  let closed = 0;
+  let signal: AbortSignal | undefined;
+  openBatchFrame('', 'Proof', 'Close', () => closed++, async s => { signal = s; return new Blob(); });
+  setAccountScope({ kind: 'member', instance: 'test', subject: 'other' });
+  setAccountScope(null);
+  assert.equal(signal?.aborted, true);
+  assert.equal(closed, 1);
+  assert.equal(document.querySelector('.pro-preview-dialog'), null);
+});
+
+test('short batches sample longest first and inspect every file and named Design field', async () => {
+  const { DESIGN_MANIFEST, noticeSession } = await import('./__fixtures__/design-notice.ts');
+  const { rowInputs } = await import('./model.ts');
+  const { repeatSource } = await import('../components/make-another.ts');
+  for (let n = 0; n <= 3; n++) {
+    const rows = Array.from({ length: n }, (_, i) => ({ values: { text: 'x'.repeat(i + 1) } }));
+    assert.equal(samples(rows)[0], rows.at(-1));
+    assert.equal(new Set(samples(rows)).size, n);
+  }
+  const tool: ToolManifest = { ...manifest, inputs: [{ type: 'file', id: 'files', multiple: true, required: true }] };
+  const files = ['a', 'b'].map(batchFileId => ({ batchFileId, name: 'file' }));
+  const candidate = { ...row(1), manifest: tool, values: { files } };
+  assert.equal((await inspect(candidate, defaults, host, load)).issue, '');
+  files[1]!.batchFileId = 'missing';
+  assert.match((await inspect(candidate, defaults, host, load)).issue, /Missing asset/);
+  const design = { uid: 'poster', toolId: 'design', manifest: DESIGN_MANIFEST, values: noticeSession() };
+  design.values[rowInputs(design)[0]!.id] = '';
+  assert.match((await inspect(design, defaults, host, load)).issue, /Missing source.*Headline/);
+  const seed = await repeatSource(host, DESIGN_MANIFEST, Object.entries(design.values).map(([id, value]) => ({ id, value })));
+  assert.deepEqual(seed?.boxes, design.values.boxes);
+});
+
+test('overlapping runs are ignored and a failed review releases the guard', async () => {
+  const { singleRun } = await import('../lib/repeat-production.ts');
+  let calls = 0;
+  const run = singleRun(async () => { calls++; await tick(); if (calls === 1) throw new Error('review'); });
+  const first = run();
+  await run();
+  await assert.rejects(first, /review/);
+  await run();
+  assert.equal(calls, 2);
+});
+
+test('corrected rows stop contributing retry actions and attention independently', async () => {
+  const { markCorrected, countsFor } = await import('../lib/render-tray-model.ts');
+  const batch = { retryFailed: noop, rows: ['a', 'b'].map(id => ({ id, title: id, phase: 'failed' as const,
+    error: 'broken', retry: noop, corrected: async () => {} })) };
+  markCorrected(batch, batch.rows[0]!);
+  assert.equal(batch.rows[0]!.retry, undefined);
+  assert.equal(batch.rows[0]!.corrected, undefined);
+  assert.equal(countsFor(batch.rows).attention, 1);
+  assert.equal(batch.retryFailed, noop);
+  markCorrected(batch, batch.rows[1]!);
+  assert.equal(batch.retryFailed, undefined);
+  assert.equal(countsFor(batch.rows).attention, 0);
+});
+
+test('Convert previews the selected font subset suffix', async () => {
+  const { mountConvertWorkbench } = await import('../views/convert-workbench.ts');
+  const root = document.createElement('div');
+  const cleanup = mountConvertWorkbench(root, [{ file: new File(['font'], 'Proof.ttf'), kind: 'ttf',
+    bytes: new Uint8Array(), targets: [{ id: 'woff', label: 'WOFF', ext: 'woff', mime: 'font/woff' }] }],
+    { ...host, fonts: { inspect: async () => null } } as unknown as HostV1);
+  const subset = root.querySelector<HTMLSelectElement>('[data-subset]')!;
+  for (const mode of ['latin', 'all']) {
+    subset.value = mode;
+    subset.dispatchEvent(new window.Event('change'));
+    assert.equal(root.querySelector('[data-font-output]')!.textContent, mode === 'latin' ? 'Proof-subset.woff' : 'Proof.woff');
+  }
+  cleanup();
+});
+
+test('setup shortcut respects typing and dialogs, reopening chooses once and updates all source rows once', async () => {
+  const tool: ToolManifest = { ...manifest, inputs: [{ id: 'front', type: 'asset' }, { id: 'back', type: 'asset' }] };
+  const history = setupHistory(host.state);
+  await history.write([setupFor('Two sides', tool, undefined, defaults, {}, new Set())]);
+  const root = document.createElement('section');
+  document.body.append(root);
+  root.innerHTML = '<input><textarea></textarea><div contenteditable="true"><span></span></div>';
+  const rows: import('./repeat-review.ts').Candidate[] = ['a', 'b'].map(uid => ({
+    uid, sourceAssetId: uid, toolId: '', values: {}, manifest: null, templateVersion: 'old',
+  }));
+  let loads = 0, changes = 0;
+  wireSetups(root, root, host, defaults, () => rows, noop, () => changes++, () => false,
+    async () => { loads++; return { manifest: tool } as LoadedTool; });
+  const shortcut = (el: Element) => el.dispatchEvent(new window.KeyboardEvent('keydown', {
+    altKey: true, shiftKey: true, code: 'KeyR', bubbles: true, cancelable: true,
+  }));
+  for (const el of root.querySelectorAll('input, textarea, span')) assert.ok(shortcut(el));
+  assert.equal(shortcut(root), false);
+  assert.ok(shortcut(root));
+  await tick();
+  press('Reopen · Two sides');
+  press('Reopen · Two sides');
+  await tick();
+  assert.equal(loads, 1);
+  document.querySelector<HTMLButtonElement>('[data-choice="back"]')!.click();
+  await tick();
+  assert.equal(changes, 1);
+  for (const item of rows) {
+    assert.equal(item.templateVersion, tool.version);
+    assert.equal('sourceAssetId' in item, false);
+    assert.deepEqual(item.values.back, { id: item.uid });
+  }
+  root.remove();
+  await history.write([]);
+});

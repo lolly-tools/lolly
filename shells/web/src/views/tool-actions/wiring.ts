@@ -1831,7 +1831,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
   batch?.addEventListener('click', () => navigateTo(stashToolBatchSeed(ta)));
   const delivery = el.querySelector<HTMLElement>('[data-export-delivery]');
   if (batch && delivery) afterExport(el, delivery, () => {
-    void repeatSource(ta.host, ta.manifest).then(source => {
+    void repeatSource(ta.host, ta.manifest, ta.runtime.getModel()).then(source => {
       if (source && el.isConnected) navigateTo(stashToolBatchSeed(ta, undefined, source));
     }).catch(error => announce(String(error), { assertive: true }));
   }, () => batch.click());
@@ -1872,7 +1872,7 @@ export function stashToolBatchSeed(
     }
   };
   for (const item of model) {
-    if (!fresh || (!item.bindToProfile && !item.sharePrivacy && ['color', 'number', 'select', 'boolean'].includes(item.type))) pushField(item.id, item.value);
+    if (!fresh || (!item.bindToProfile && !item.bindToMeta && !item.sharePrivacy && ['color', 'number', 'select', 'boolean'].includes(item.type))) pushField(item.id, item.value);
   }
   if (ta.runtime.tokenSelection) pushField('__tokenSelection', ta.runtime.tokenSelection);
   for (const [key, value] of Object.entries(fresh ?? {})) pushField(key, value);
@@ -1903,8 +1903,13 @@ export function stashToolBatchSeed(
       createdAt: Date.now(),
     });
 
+  const designRepeat = fresh && ta.manifest.id === 'design';
   const bySizeDesc = [...entries].sort((a, b) => b.bytes - a.bytes);
   let json = buildJson();
+  if (designRepeat && (!values.boxes || enc.encode(json).byteLength > BATCH_SEED_CAP_BYTES ||
+    Object.keys(fresh).some(key => fresh[key] !== undefined && !(key in values)))) {
+    throw new Error(t('This design is too large for Batch. Change the images in Design.'));
+  }
   for (const candidate of bySizeDesc) {
     if (enc.encode(json).byteLength <= BATCH_SEED_CAP_BYTES) break;
     delete values[candidate.key];
@@ -1916,8 +1921,10 @@ export function stashToolBatchSeed(
       const target = storage !== undefined
         ? storage
         : (typeof globalThis.sessionStorage !== 'undefined' ? globalThis.sessionStorage : null);
+      if (!target && designRepeat) throw new Error();
       target?.setItem(BATCH_SEED_KEY, json);
     } catch {
+      if (designRepeat) throw new Error(t('Could not open this document in Batch. Change the images in Design.'));
       /* quota or restricted storage - fall back to tool-only URL seed */
     }
   }

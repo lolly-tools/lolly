@@ -14,14 +14,28 @@ export interface Setup extends OutputShape {
   settings: Record<string, string | number | boolean>;
 }
 
-export function setupFor(name: string, manifest: ToolManifest, digest: string | undefined, shape: OutputShape,
-  values: Record<string, unknown>, approved: Set<string>): Setup {
+export function reusableSettings(manifest: ToolManifest, values: Record<string, unknown>, approved?: Set<string>) {
   const settings: Setup['settings'] = {};
   for (const field of manifest.inputs) {
-    if (!approved.has(field.id) || field.bindToProfile || field.sharePrivacy || field.bindToMeta || !['color', 'number', 'select', 'boolean'].includes(field.type)) continue;
+    if ((approved && !approved.has(field.id)) || field.bindToProfile || field.sharePrivacy || field.bindToMeta || !['color', 'number', 'select', 'boolean'].includes(field.type)) continue;
     const value = values[field.id];
     if (typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number') settings[field.id] = value;
   }
+  return settings;
+}
+
+export function singleRun<A extends unknown[]>(run: (...args: A) => Promise<void>) {
+  let busy = false;
+  return async (...args: A) => {
+    if (busy) return;
+    busy = true;
+    try { await run(...args); } finally { busy = false; }
+  };
+}
+
+export function setupFor(name: string, manifest: ToolManifest, digest: string | undefined, shape: OutputShape,
+  values: Record<string, unknown>, approved: Set<string>): Setup {
+  const settings = reusableSettings(manifest, values, approved);
   const { format, unit, dpi, outWidth, outHeight } = shape;
   return { name: name.trim().slice(0, 80), toolId: manifest.id, version: manifest.version, digest, pinned: false,
     format, unit, dpi, outWidth, outHeight, settings };
@@ -59,7 +73,7 @@ function longest(value: unknown): number {
 }
 
 export function samples<R extends { values: Record<string, unknown> }>(rows: R[]): R[] {
-  if (rows.length <= 3) return rows;
+  if (!rows.length) return rows;
   let max = -1, index = 0;
   rows.forEach((row, i) => {
     const length = longest(row.values);

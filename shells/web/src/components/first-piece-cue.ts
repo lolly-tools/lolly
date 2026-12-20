@@ -143,6 +143,9 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
     if (destroyed) return;
     const dismissed = isCueDismissed(FIRST_PIECE_CUE_ID);
     el.hidden = dismissed;
+    const placed = opts.eventsEl?.dispatchEvent(new CustomEvent('lolly:make-another', {
+      detail: !dismissed && deliveryState !== 'idle' ? el : null, cancelable: true,
+    })) === false;
     if (dismissed) return;
 
     textEl.textContent = deliveryState === 'saved'
@@ -162,7 +165,7 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
       (swatchButtons[0] ?? downloadBtn).focus({ preventScroll: true });
     }
     undoBtn.hidden = !showUndo;
-    makeAnotherBtn.hidden = deliveryState === 'idle';
+    makeAnotherBtn.hidden = placed || deliveryState === 'idle';
   };
 
   const onClick = (ev: Event): void => {

@@ -282,7 +282,7 @@ export function printSettingsFor(row: PrintSettings & { format?: string }, run: 
 const FMT_EXT: Record<string, string> ={ 'pdf-cmyk': 'pdf', jpeg: 'jpg', 'eps-cmyk': 'eps', 'svg-anim': 'svg', 'webp-anim': 'webp' };
 export const extFor = (fmt: string): string => FMT_EXT[fmt] ?? fmt;
 
-const sanitizeSeg = (s: string): string => s.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
+export const sanitizeSeg = (s: string): string => s.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
 
 /**
  * Ensure unique, filesystem-safe names within the zip. With `pathAware`, the
@@ -294,7 +294,7 @@ const sanitizeSeg = (s: string): string => s.replace(/[^\w.-]+/g, '-').replace(/
 function uniqueName(used: Set<string>, base: string, ext: string, pathAware = false): string {
   const safe = pathAware
     ? (base.split('/').map(sanitizeSeg).filter(Boolean).join('/') || 'render')
-    : (base.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'render');
+    : (sanitizeSeg(base) || 'render');
   let name = `${safe}.${ext}`;
   let n = 2;
   while (used.has(name)) name = `${safe}-${n++}.${ext}`;
