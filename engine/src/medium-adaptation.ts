@@ -444,6 +444,7 @@ export interface CandidateRevisionV1 {
   createdAt: string;
   reason: 'source-change' | 'override' | 'override-clear' | 'conflict-resolution' | 'relink';
   mode: DestinationMode;
+  snapshotPinned?: boolean;
   detachedAtRevision?: number;
   detachedSnapshot?: Record<string, unknown>;
   detachedOverrideKeys?: string[];
@@ -507,6 +508,8 @@ export interface AdaptedDestinationV1 {
   sourceRevision: number;
   /** Exact source revision timestamp that this destination's snapshot was evaluated against. */
   sourceRevisionTimestampIso: string;
+  /** True when a promoted candidate intentionally stays pinned to an older approved source snapshot. */
+  snapshotPinned?: boolean;
   targetLanguage?: string;
   dependsOn?: string[];
   fieldMappings: FieldMappingEntryV1[];
@@ -3047,6 +3050,9 @@ function applyMutationWithDeliveryPolicy(
   const candidateRevision = candidateDest.sourceRevision;
   const candidateTimestampIso = candidateDest.sourceRevisionTimestampIso || dest.sourceRevisionTimestampIso || source.revisionTimestampIso;
   const candidateId = `${dest.id}-cand-r${candidateRevision}-${candidateDest.semanticDigest.slice(0, 8)}`;
+  const candidateSnapshotPinned = reason === 'source-change' || reason === 'relink'
+    ? false
+    : (candidateRevision < source.revision || dest.delivery.pendingSourceRevision !== undefined || dest.snapshotPinned === true);
 
   const syncState: DecisionSyncState = opts.decisionSyncState
     ?? (opts.workReferenceId ? 'submitted-to-work' : 'local-proposal');
@@ -3068,6 +3074,7 @@ function applyMutationWithDeliveryPolicy(
     createdAt: source.revisionTimestampIso,
     reason,
     mode: candidateDest.mode,
+    ...(candidateSnapshotPinned ? { snapshotPinned: true } : {}),
     ...(candidateDest.detachedAtRevision !== undefined ? { detachedAtRevision: candidateDest.detachedAtRevision } : {}),
     ...(candidateDest.detachedSnapshot ? { detachedSnapshot: deepClone(candidateDest.detachedSnapshot) } : {}),
     ...(candidateDest.detachedOverrideKeys?.length ? { detachedOverrideKeys: [...candidateDest.detachedOverrideKeys] } : {}),
@@ -3151,6 +3158,12 @@ export function commitCandidateRevision(
         candidateRevisions: (dest.delivery.candidateRevisions ?? []).filter((c) => c.candidateId !== candidateId),
       },
     };
+
+    if (candidate.snapshotPinned) {
+      basePromoted.snapshotPinned = true;
+    } else {
+      delete basePromoted.snapshotPinned;
+    }
 
     if (candidate.releasedPersonalProtections?.length) {
       basePromoted.releasedPersonalProtections = [...candidate.releasedPersonalProtections];
@@ -3920,11 +3933,14 @@ export function applySourceChange(
       nextSource,
       dest,
       'source-change',
-      (base) => evaluateDestination(nextSource, {
-        ...base,
-        sourceRevision: nextSource.revision,
-        sourceRevisionTimestampIso: nextSource.revisionTimestampIso,
-      }),
+      (base) => {
+        delete base.snapshotPinned;
+        return evaluateDestination(nextSource, {
+          ...base,
+          sourceRevision: nextSource.revision,
+          sourceRevisionTimestampIso: nextSource.revisionTimestampIso,
+        });
+      },
       {
         deliveryDecision: opts.deliveryDecisions?.[dest.id],
         workReferenceId: opts.workReferences?.[dest.id],
@@ -4033,7 +4049,7 @@ export function setDestinationOverride(
           ...(opts.updatedAt ? { updatedAt: opts.updatedAt } : {}),
           ...(opts.note ? { note: opts.note } : {}),
         };
-        if (base.mode === 'copy' || isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
+        if (base.mode === 'copy' || isHeldDestination(dest) || base.snapshotPinned === true) {
           // Mutate ONLY the target field on the preserved baseline so unapproved source changes never sneak in!
           const nextValues = deepClone(base.resolvedValues);
           if (key.startsWith('zonedDates.')) {
@@ -4135,7 +4151,7 @@ export function resolveOverrideConflict(
         conflict.resolution = resolution;
         conflict.resolvedValue = chosenValue;
 
-        if (base.mode === 'copy' || isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
+        if (base.mode === 'copy' || isHeldDestination(dest) || base.snapshotPinned === true) {
           const nextValues = deepClone(base.resolvedValues);
           nextValues[conflict.field] = chosenValue;
           return evaluateDestination(story.source, base, {
@@ -4185,7 +4201,7 @@ export function clearDestinationOverride(
             preserveTranslationStatus: true,
           });
         }
-        if (isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
+        if (isHeldDestination(dest) || base.snapshotPinned === true) {
           const nextValues = deepClone(base.resolvedValues);
           if (mapping) {
             const localized = resolveLocalizedStory(story.source, base.targetLanguage ?? story.source.language);
@@ -4341,6 +4357,7 @@ export function relinkDestination(
         base.mode = 'linked';
         base.sourceRevision = story.source.revision;
         base.sourceRevisionTimestampIso = story.source.revisionTimestampIso;
+        delete base.snapshotPinned;
         delete base.detachedAtRevision;
         delete base.detachedSnapshot;
         delete base.detachedOverrideKeys;
@@ -4435,7 +4452,7 @@ export function exportCampaignBomFromStory(story: LinkedStoryV1): CampaignBomV1 
 
     const frozen = dest.mode === 'copy'
       || isHeldDestination(dest)
-      || dest.sourceRevision < story.source.revision
+      || dest.snapshotPinned === true
       || Boolean(dest.targetLanguage && languageMatchKey(dest.targetLanguage) !== languageMatchKey(story.source.language));
     const allPolicies = collectAllEffectivePolicies(story.source, dest);
 
@@ -4525,7 +4542,7 @@ const KNOWN_SOURCE_KEYS = new Set([
 ]);
 const KNOWN_DEST_KEYS = new Set([
   'id', 'medium', 'engineKind', 'kindSupport', 'label', 'mode', 'toolId', 'templateVersion',
-  'sourceEventId', 'sourceRevision', 'sourceRevisionTimestampIso', 'targetLanguage', 'dependsOn',
+  'sourceEventId', 'sourceRevision', 'sourceRevisionTimestampIso', 'snapshotPinned', 'targetLanguage', 'dependsOn',
   'fieldMappings', 'options', 'overrides', 'overrideConflicts',
   'protectedFields', 'protectedPolicies', 'releasedPersonalProtections',
   'delivery', 'detachedAtRevision', 'detachedSnapshot', 'detachedOverrideKeys',
@@ -4587,6 +4604,7 @@ export function serializeLinkedStory(story: LinkedStoryV1): Record<string, unkno
       sourceEventId: d.sourceEventId,
       sourceRevision: d.sourceRevision,
       sourceRevisionTimestampIso: d.sourceRevisionTimestampIso,
+      ...(d.snapshotPinned ? { snapshotPinned: true } : {}),
       ...(d.targetLanguage ? { targetLanguage: d.targetLanguage } : {}),
       ...(d.dependsOn?.length ? { dependsOn: [...d.dependsOn] } : {}),
       fieldMappings: deepClone(d.fieldMappings),
@@ -4857,6 +4875,7 @@ export function parseLinkedStory(raw: unknown): LinkedStoryV1 {
       sourceEventId: isNonEmptyString(rawDest.sourceEventId) ? rawDest.sourceEventId.trim() : source.eventId,
       sourceRevision: destRevision,
       sourceRevisionTimestampIso: destRevisionTimestampIso,
+      ...(rawDest.snapshotPinned === true ? { snapshotPinned: true } : {}),
       ...(isNonEmptyString(rawDest.targetLanguage) ? { targetLanguage: rawDest.targetLanguage.trim() } : {}),
       ...(Array.isArray(rawDest.dependsOn)
         ? { dependsOn: rawDest.dependsOn.filter((x): x is string => isNonEmptyString(x)) }
@@ -4902,9 +4921,9 @@ export function parseLinkedStory(raw: unknown): LinkedStoryV1 {
     };
 
     // Preserve frozen values AND frozen localization/direction for independent copies,
-    // held outputs, and promoted snapshots pinned behind the latest source revision!
+    // held outputs, and explicitly pinned promoted snapshots (not merely unaffected linked destinations!).
     const isFrozen = mode === 'copy'
-      || (Object.keys(baseDest.resolvedValues).length > 0 && (DELIVERY_HOLD_STATUSES.has(delivery.status) || destRevision < source.revision));
+      || (Object.keys(baseDest.resolvedValues).length > 0 && (DELIVERY_HOLD_STATUSES.has(delivery.status) || baseDest.snapshotPinned === true));
     const hasStoredTranslation = isRecord(rawDest.translationStatus);
     destinations.push(
       evaluateDestination(source, baseDest, {

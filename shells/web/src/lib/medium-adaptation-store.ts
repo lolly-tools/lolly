@@ -226,6 +226,37 @@ export async function resolveDurableEventId(
   return allocateDurableEventId('evt');
 }
 
+/**
+ * Persist an unsaved runtime's durable eventId under its newly saved session slot
+ * so closing the tool and reopening that saved slot with a fresh runtime keeps the
+ * same linked story. No-op when the runtime never created a linked story.
+ */
+export async function bindRuntimeEventIdToSlot(
+  state: HostV1['state'],
+  runtimeToken: object | null | undefined,
+  toolId: string,
+  slot: string | null | undefined,
+): Promise<string | null> {
+  if (!runtimeToken || !slot?.trim()) return null;
+  const runtimeEventId = runtimeDurableIds.get(runtimeToken);
+  if (!runtimeEventId) return null;
+  const key = sessionBindingKey(`${toolId}:${slot.trim()}`);
+  return enqueueWrite(state, async () => {
+    const existing = await state.load(key);
+    if (isRecord(existing) && typeof existing.eventId === 'string' && existing.eventId.trim()) {
+      return existing.eventId.trim();
+    }
+    const binding: SessionBindingRecord = {
+      version: 1,
+      eventId: runtimeEventId,
+      toolId,
+      createdAt: Date.now(),
+    };
+    await state.save(key, binding);
+    return runtimeEventId;
+  });
+}
+
 function readPhotoFromValue(value: unknown): EventPhotoRefV1 | undefined {
   if (typeof value === 'string' && value.trim()) {
     const trimmed = value.trim();

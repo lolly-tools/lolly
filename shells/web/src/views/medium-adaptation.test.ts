@@ -48,6 +48,7 @@ window.HTMLDialogElement.prototype.close = function () { this.open = false; };
 const { mountMediumAdaptation, openMediumAdaptationDialog } = await import('./medium-adaptation.ts');
 const { afterExport } = await import('../components/make-another.ts');
 const {
+  bindRuntimeEventIdToSlot,
   extractStoryFromToolSession,
   linkedStoryHistoryEdges,
   listLinkedStories,
@@ -370,6 +371,33 @@ test('R2 regressions: runtime-to-slot continuity, immediate reopen awaits pendin
   assert.equal(withSlot.existed, true, 'runtime-to-slot transition preserves existing story');
   assert.equal(withSlot.story.source.eventId, first.story.source.eventId);
   assert.equal(withSlot.story.destinations.find((d) => d.id === 'phone-story')?.overrides.caption?.value, 'Edited before first slot save');
+
+  // 1b) R3 regression (C1): unsaved runtime saves session to first slot, closes, and reopens with a FRESH runtime -> existed === true!
+  const unsavedRuntime = { runtimeMarker: 2 };
+  const unsavedFirst = await openOrCreateStoryForSession(delayedState, DESIGN_MANIFEST, model, {
+    runtimeToken: unsavedRuntime,
+  });
+  assert.equal(unsavedFirst.existed, false);
+  await saveLinkedStory(
+    delayedState,
+    setDestinationOverride(unsavedFirst.story, 'phone-story', 'caption', 'Persisted before close'),
+  );
+  // Simulate saving.ts writing the first saved slot before the tool closes
+  const boundId = await bindRuntimeEventIdToSlot(delayedState, unsavedRuntime, DESIGN_MANIFEST.id, 'slot-after-close');
+  assert.equal(boundId, unsavedFirst.story.source.eventId);
+
+  // Reopen the saved slot in a brand new runtime (fresh object token!)
+  const freshRuntime = { runtimeMarker: 3 };
+  const reopenedFresh = await openOrCreateStoryForSession(delayedState, DESIGN_MANIFEST, model, {
+    sessionKey: 'slot-after-close',
+    runtimeToken: freshRuntime,
+  });
+  assert.equal(reopenedFresh.existed, true, 'fresh runtime opening saved slot finds previously saved story');
+  assert.equal(reopenedFresh.story.source.eventId, unsavedFirst.story.source.eventId);
+  assert.equal(
+    reopenedFresh.story.destinations.find((d) => d.id === 'phone-story')?.overrides.caption?.value,
+    'Persisted before close',
+  );
 
   // 2) R2 #4b: Immediate reopen while a write is pending in the write queue awaits the write (never returns stale data!)
   let releasePendingWrite!: () => void;

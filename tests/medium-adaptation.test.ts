@@ -813,4 +813,28 @@ test('R2 regressions: promoted description override never leaks held venue on re
   const c2 = validLangStory.destinations[0]!;
   assert.ok(isCalendarAdaptation(c2.adaptation));
   assert.equal(c2.adaptation.icsFields?.language, 'es-419', 'valid UN M.49 region tag es-419 accepted');
+
+  // 6) R3 regression (C2/H6): unaffected linked calendar after credit-only source change keeps BOM bindings!
+  let unaffectedStory = createLinkedStory({
+    eventId: 'r3-credit-only',
+    title: 'Test',
+    venue: 'Old',
+    credit: 'Photo: One',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'UTC' },
+  }, [
+    { id: 'p-1', medium: 'print', mode: 'linked' },
+    { id: 'cal-1', medium: 'calendar', mode: 'linked' },
+  ]);
+  unaffectedStory = applySourceChange(unaffectedStory, { credit: 'Photo: Two' }).story;
+  const calUnaffected = unaffectedStory.destinations.find((d) => d.id === 'cal-1')!;
+  assert.equal(calUnaffected.sourceRevision, 1, 'unaffected calendar stays at rev 1');
+  assert.equal(calUnaffected.snapshotPinned, undefined, 'unaffected calendar is NOT marked snapshotPinned');
+
+  const unaffectedBom = exportCampaignBomFromStory(unaffectedStory);
+  const expandedUnaffected = await expandCampaignBom(unaffectedBom, {
+    rows: [{ id: 'r1', title: 'Row', venue: 'Row Hall', credit: 'Photo: Two' }],
+  });
+  const expandedCalCell = expandedUnaffected.cells.find((c) => c.stepId === 'cal-1')!;
+  assert.equal(expandedCalCell.values.location, 'Row Hall', 'unaffected linked calendar retains venue BOM binding');
+  assert.equal(expandedCalCell.values.summary, 'Row', 'unaffected linked calendar retains title BOM binding');
 });
