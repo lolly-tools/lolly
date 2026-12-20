@@ -525,6 +525,20 @@ export function saveJob(id: string): void {
 // The tray owns captured renders until explicit removal. Other jobs keep the
 // short toast lifetime. Neither retention policy reserves a scheduler slot.
 let trayActive = false;
+let trayUnsavedCheck: ((jobs: readonly Job[]) => boolean) | null = null;
+export function registerTrayUnsavedCheck(fn: (jobs: readonly Job[]) => boolean): void {
+  trayUnsavedCheck = fn;
+}
+export function hasUnsavedTrayOutputs(jobs: readonly Job[]): boolean {
+  if (!trayActive) return false;
+  if (trayUnsavedCheck) return trayUnsavedCheck(jobs);
+  for (const j of jobs) {
+    if (j.location !== 'this-tab' || !inRenderTray(j) || j.outputExpired) continue;
+    const d = jobDelivery(j.id);
+    if (d && !d.disposed && d.state !== 'saved') return true;
+  }
+  return false;
+}
 export function inRenderTray(job: Job): boolean {
   return trayActive && !!job.capture && !job.quiet && !job.parentId;
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { Job, JobPhase, RenderCapture } from './jobs.ts';
-import { jobDelivery, repeatSettings } from './jobs.ts';
+import { jobDelivery, registerTrayUnsavedCheck, repeatSettings } from './jobs.ts';
 import type { DeliveryResult } from './delivery-result.ts';
 
 export interface RenderRow {
@@ -164,3 +164,5 @@ export function selectRenderTray(jobs: readonly Job[]) {
   groups.sort((a, b) => order(a) - order(b));
   return { groups, queue };
 }
+
+registerTrayUnsavedCheck(jobs => selectRenderTray(jobs).groups.some(g => g.location === 'this-tab' && g.unsaved));

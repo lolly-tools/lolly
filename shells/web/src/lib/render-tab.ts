@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { selectRenderTray } from './render-tray-model.ts';
-import { renderTrayActive, jobsSnapshot, subscribe } from './jobs.ts';
+import { hasUnsavedTrayOutputs, jobsSnapshot, subscribe } from './jobs.ts';
 
 const marker = 'lolly:render-in-progress';
 
@@ -21,7 +20,7 @@ export function guardRenderTab(target: Window, restored: boolean, interrupted: (
   const sync = (jobs: ReturnType<typeof jobsSnapshot>) => {
     const active = jobs.some(j => j.location === 'this-tab' && (j.capture || j.heavy) &&
       (j.status === 'queued' || j.status === 'running' || j.phase === 'saving'));
-    const protect = active || (renderTrayActive() && selectRenderTray(jobs).groups.some(g => g.location === 'this-tab' && g.unsaved));
+    const protect = active || hasUnsavedTrayOutputs(jobs);
     if (armed !== protect) {
       armed = protect;
       if (armed) target.addEventListener('beforeunload', warn);
