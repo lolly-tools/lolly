@@ -12,6 +12,21 @@
  */
 
 import { designHierarchyIndex } from '../../../../../engine/src/design-hierarchy.ts';
+import {
+  WHAT_STAYS_BOX_FIELD,
+  collectDocumentConstraints,
+  constraintKindLabel,
+  readBoxConstraints,
+  releasePersonalConstraint,
+  remapBoxConstraintsForDuplicate,
+  setPersonalConstraint,
+  validateConstraints,
+  type ConstrainedObject,
+  type KnownConstraintKind,
+  type PageBounds,
+  type ProtectionConstraintV1,
+  type SafeAlternative,
+} from '../../../../../engine/src/what-stays.ts';
 import type {
   ActionContext,
   ActionRegistry,
@@ -31,6 +46,7 @@ import {
   type VariationCandidate,
   type VariationPreviewAdapter,
 } from '../try-variations.ts';
+import { syncCanvasPinBadges } from '../what-stays-ui.ts';
 
 export interface DesignContextualMountOpts {
   stageEl: HTMLElement;
@@ -53,6 +69,12 @@ export interface DesignContextualMountOpts {
   resolveFont?(style: { font?: string; weight?: string | number; italic?: boolean }, text: string): Promise<boolean>;
   /** Optional synchronous missing font family set (for immediate reads and tests). */
   missingFonts?(): ReadonlySet<string>;
+  /** Inherited or managed required policy rules for this Design document (Plan 426). */
+  getManagedRules?(): readonly ProtectionConstraintV1[];
+  /** Explicit page bounds override (defaults to active artboard/frame size). */
+  getPageBounds?(): PageBounds;
+  /** Deterministic variation seed override (defaults to tool id). */
+  variationSeed?: string | number;
   registry?: ActionRegistry;
   storage?: Storage;
 }
@@ -107,6 +129,8 @@ interface ExtendedBoxCfg {
   hiddenField?: string;
   xField?: string;
   yField?: string;
+  wField?: string;
+  hField?: string;
 }
 
 function boolVal(v: unknown): boolean {
@@ -305,7 +329,17 @@ function framingMatches(a: unknown, b: ImageFramingSpec | null): boolean {
 export function applyBoxPatch(
   box: Box,
   patch: Readonly<Record<string, unknown>>,
-  fields: { fontSizeField: string; colorField: string; weightField: string; fitField: string; imgPosField: string },
+  fields: {
+    fontSizeField: string;
+    colorField: string;
+    weightField: string;
+    fitField: string;
+    imgPosField: string;
+    xField?: string;
+    yField?: string;
+    wField?: string;
+    hField?: string;
+  },
 ): { box: Box; changed: boolean } {
   const mapped: Record<string, unknown> = cloneBox(box);
   let changed = false;
@@ -317,8 +351,13 @@ export function applyBoxPatch(
     }
   };
 
+  if ('x' in patch && typeof patch.x === 'number') setIfDifferent(fields.xField ?? 'x', patch.x);
+  if ('y' in patch && typeof patch.y === 'number') setIfDifferent(fields.yField ?? 'y', patch.y);
+  if ('w' in patch && typeof patch.w === 'number') setIfDifferent(fields.wField ?? 'w', patch.w);
+  if ('h' in patch && typeof patch.h === 'number') setIfDifferent(fields.hField ?? 'h', patch.h);
   if ('fontSize' in patch) setIfDifferent(fields.fontSizeField, patch.fontSize);
-  if ('color' in patch) setIfDifferent(fields.colorField, patch.color);
+  if ('fg' in patch) setIfDifferent(fields.colorField, patch.fg);
+  else if ('color' in patch) setIfDifferent(fields.colorField, patch.color);
   if ('weight' in patch) setIfDifferent(fields.weightField, patch.weight);
   if ('fit' in patch) setIfDifferent(fields.fitField, patch.fit);
   if ('imgpos' in patch) {
@@ -362,6 +401,9 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
   const labelField = design.model.frame?.labelField || 'name';
   const xField = cfg.xField || 'x';
   const yField = cfg.yField || 'y';
+  const wField = cfg.wField || 'w';
+  const hField = cfg.hField || 'h';
+  let customPageBounds: PageBounds | null = null;
 
   // Async font coverage cache keyed by font|weight|sampleText.
   const fontMissingCache = new Map<string, boolean>();
@@ -426,8 +468,13 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         id,
         kind,
         name: typeof b[labelField] === 'string' && b[labelField] ? b[labelField] : undefined,
+        role: typeof b.role === 'string' && b.role ? b.role : undefined,
         locked: lockedIds.has(id),
         hidden: boolVal(b[hiddenField]),
+        x: Number.isFinite(Number(b[xField])) ? Number(b[xField]) : undefined,
+        y: Number.isFinite(Number(b[yField])) ? Number(b[yField]) : undefined,
+        w: Number.isFinite(Number(b[wField])) ? Number(b[wField]) : undefined,
+        h: Number.isFinite(Number(b[hField])) ? Number(b[hField]) : undefined,
         text: textVal,
         fontSize: Number.isFinite(fontSizeNum) && fontSizeNum > 0 ? fontSizeNum : undefined,
         fontFamily,
@@ -435,12 +482,158 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         color: typeof b[colorField] === 'string' ? b[colorField] : undefined,
         fill: typeof b[fillField] === 'string' ? b[fillField] : undefined,
         imageSrc: typeof b[imageField] === 'string' ? b[imageField] : undefined,
+        naturalWidth: Number.isFinite(Number(b.naturalWidth)) ? Number(b.naturalWidth) : undefined,
+        naturalHeight: Number.isFinite(Number(b.naturalHeight)) ? Number(b.naturalHeight) : undefined,
         fit: normalizeFit(b[fitField]),
         imgpos: typeof b[imgPosField] === 'string' ? b[imgPosField] : undefined,
         imageFraming: normalizeFraming(b.imageFraming),
+        ...(b[WHAT_STAYS_BOX_FIELD] !== undefined ? { keepConstraints: b[WHAT_STAYS_BOX_FIELD] } : {}),
       });
     }
     return out;
+  };
+
+  const toConstrainedObjects = (boxes: readonly Box[]): ConstrainedObject[] => {
+    const out: ConstrainedObject[] = [];
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      if (!b) continue;
+      const id = String(b[idField] ?? i);
+      out.push({
+        ...b,
+        id,
+        kind: normalizeKind(String(b[kindField] ?? '')),
+        name: typeof b[labelField] === 'string' && b[labelField] ? b[labelField] : undefined,
+        text: typeof b[textField] === 'string' ? b[textField] : undefined,
+        x: Number.isFinite(Number(b[xField])) ? Number(b[xField]) : 0,
+        y: Number.isFinite(Number(b[yField])) ? Number(b[yField]) : 0,
+        w: Number.isFinite(Number(b[wField])) ? Number(b[wField]) : 100,
+        h: Number.isFinite(Number(b[hField])) ? Number(b[hField]) : 40,
+        fontSize: Number.isFinite(Number(b[fontSizeField])) ? Number(b[fontSizeField]) : undefined,
+        fg: typeof b[colorField] === 'string' ? b[colorField] : undefined,
+        color: typeof b[colorField] === 'string' ? b[colorField] : undefined,
+        fit: normalizeFit(b[fitField]),
+        imgpos: typeof b[imgPosField] === 'string' ? b[imgPosField] : undefined,
+        imageFraming: normalizeFraming(b.imageFraming) ?? null,
+        hidden: boolVal(b[hiddenField]),
+        locked: boolVal(b[lockedField]),
+      });
+    }
+    return out;
+  };
+
+  const resolvePageBounds = (boxes: readonly Box[]): PageBounds => {
+    if (customPageBounds) return customPageBounds;
+    if (opts.getPageBounds) return opts.getPageBounds();
+    const frameKind = design.model.frame?.frameKind || 'frame';
+    const activeFrameId = design.artboard?.active?.() || '';
+    const frameBox =
+      (activeFrameId ? boxes.find((b) => String(b?.[idField] ?? '') === activeFrameId) : undefined)
+      ?? boxes.find((b) => String(b?.[kindField] ?? '') === frameKind);
+    if (frameBox) {
+      const w = Number(frameBox[wField]);
+      const h = Number(frameBox[hField]);
+      if (Number.isFinite(w) && w > 0 && Number.isFinite(h) && h > 0) return { width: w, height: h };
+    }
+    return { width: 1920, height: 1080 };
+  };
+
+  const togglePersonalPin = (ids: readonly string[], kind: KnownConstraintKind): void => {
+    if (!ids.length) return;
+    const boxes = design.model.getBoxes();
+    const inherited = opts.getManagedRules?.() ?? [];
+    const idSet = new Set(ids);
+    const allPinned = ids.every((id) => {
+      const box = boxes.find((b, i) => String(b?.[idField] ?? i) === id);
+      if (!box) return false;
+      const env = readBoxConstraints(box, id);
+      return env.items.some((c) => c.tier === 'personal' && c.kind === kind);
+    });
+
+    let changed = false;
+    const next = boxes.map((box, i) => {
+      if (!box) return box;
+      const id = String(box[idField] ?? i);
+      if (!idSet.has(id)) return box;
+      const obj = toConstrainedObjects([box])[0]!;
+      const result = allPinned
+        ? releasePersonalConstraint(obj, kind, inherited)
+        : setPersonalConstraint(obj, kind);
+      if (!result.changed) return box;
+      changed = true;
+      const updated = cloneBox(box);
+      if (result.box[WHAT_STAYS_BOX_FIELD] !== undefined) {
+        (updated as Record<string, unknown>)[WHAT_STAYS_BOX_FIELD] = result.box[WHAT_STAYS_BOX_FIELD];
+      } else {
+        delete (updated as Record<string, unknown>)[WHAT_STAYS_BOX_FIELD];
+      }
+      return updated;
+    });
+    if (!changed) return;
+    const actionLabel = allPinned
+      ? `Release Keep ${constraintKindLabel(kind)}`
+      : `Keep ${constraintKindLabel(kind)}`;
+    design.model.commit(next, undefined, actionLabel);
+  };
+
+  const applySafeAlternative = (alt: SafeAlternative): boolean => {
+    const boxes = design.model.getBoxes();
+    const inherited = opts.getManagedRules?.() ?? [];
+    if (alt.kind === 'release-personal' && alt.releasePersonal) {
+      const { objectId, kind } = alt.releasePersonal;
+      let changed = false;
+      const next = boxes.map((box, i) => {
+        if (!box) return box;
+        const id = String(box[idField] ?? i);
+        if (id !== objectId) return box;
+        const obj = toConstrainedObjects([box])[0]!;
+        const res = releasePersonalConstraint(obj, kind, inherited);
+        if (!res.changed) return box;
+        changed = true;
+        const updated = cloneBox(box);
+        if (res.box[WHAT_STAYS_BOX_FIELD] !== undefined) {
+          (updated as Record<string, unknown>)[WHAT_STAYS_BOX_FIELD] = res.box[WHAT_STAYS_BOX_FIELD];
+        } else {
+          delete (updated as Record<string, unknown>)[WHAT_STAYS_BOX_FIELD];
+        }
+        return updated;
+      });
+      if (!changed) return false;
+      design.model.commit(next, undefined, alt.label);
+      return true;
+    }
+
+    let changed = false;
+    const frameKind = design.model.frame?.frameKind || 'frame';
+    const activeFrameId = design.artboard?.active?.() || '';
+    const next = boxes.map((box, i) => {
+      if (!box) return box;
+      const id = String(box[idField] ?? i);
+      let updated = box;
+      if (alt.proposedPage && String(box[kindField] ?? '') === frameKind && (!activeFrameId || id === activeFrameId)) {
+        const copy = cloneBox(updated);
+        copy[wField] = alt.proposedPage.width;
+        copy[hField] = alt.proposedPage.height;
+        updated = copy;
+        changed = true;
+      }
+      const patch = alt.boxPatches?.[id];
+      if (patch) {
+        const applied = applyBoxPatch(updated, patch, patchFieldNames);
+        if (applied.changed) {
+          updated = applied.box;
+          changed = true;
+        }
+      }
+      return updated;
+    });
+    if (alt.proposedPage) {
+      customPageBounds = { ...alt.proposedPage };
+      changed = true;
+    }
+    if (!changed) return false;
+    design.model.commit(next, undefined, alt.label);
+    return true;
   };
 
   const getRevision = (): string => documentDigest(design);
@@ -465,64 +658,77 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     }
   };
 
-  const getContext = (): ActionContext => ({
-    toolId: opts.toolId,
-    toolName: opts.toolName,
-    surface: 'design',
-    revision: getRevision(),
-    currentRevision: getRevision,
-    selection: snapshotSelection(),
-    canUndo: opts.canUndo(),
-    canRedo: opts.canRedo(),
-    canEdit: opts.canEdit ? opts.canEdit() : true,
-    getCanvasPosition: opts.getCanvasPosition,
-    restoreCanvasPosition: opts.restoreCanvasPosition,
-    commands: {
-      exportPiece: opts.exportSheet,
-      fitAll: opts.fitAll,
-      fitSelection: opts.fitSelection,
-      undo: opts.undo,
-      redo: opts.redo,
-      editWords: (ids) => {
-        if (ids[0]) design.inspectorActions.editText?.(ids[0]);
+  const getContext = (): ActionContext => {
+    const boxes = design.model.getBoxes();
+    return {
+      toolId: opts.toolId,
+      toolName: opts.toolName,
+      surface: 'design',
+      revision: getRevision(),
+      currentRevision: getRevision,
+      selection: snapshotSelection(),
+      allObjects: toConstrainedObjects(boxes),
+      managedRules: opts.getManagedRules?.() ?? [],
+      pageBounds: resolvePageBounds(boxes),
+      variationSeed: opts.variationSeed ?? opts.toolId,
+      canUndo: opts.canUndo(),
+      canRedo: opts.canRedo(),
+      canEdit: opts.canEdit ? opts.canEdit() : true,
+      getCanvasPosition: opts.getCanvasPosition,
+      restoreCanvasPosition: opts.restoreCanvasPosition,
+      commands: {
+        exportPiece: opts.exportSheet,
+        fitAll: opts.fitAll,
+        fitSelection: opts.fitSelection,
+        undo: opts.undo,
+        redo: opts.redo,
+        editWords: (ids) => {
+          if (ids[0]) design.inspectorActions.editText?.(ids[0]);
+        },
+        changeTextSize: (ids, nextSize) => {
+          if (typeof nextSize === 'number') {
+            design.model.setField([...ids], fontSizeField, nextSize);
+          } else {
+            opts.openInspector('text');
+          }
+        },
+        changeTextColor: (ids, color) => {
+          if (typeof color === 'string' && color) {
+            design.model.setField([...ids], colorField, color);
+          } else {
+            opts.openInspector('text');
+          }
+        },
+        replacePhoto: (ids) => {
+          if (design.inspectorActions.replaceImage) design.inspectorActions.replaceImage([...ids]);
+          else design.inspectorActions.pickImage([...ids]);
+        },
+        cropPhoto: () => {
+          opts.openInspector('image');
+        },
+        fitPhoto: (ids, mode) => {
+          design.model.setField([...ids], fitField, mode ?? 'cover');
+        },
+        duplicateSelection: () => {
+          design.inspectorActions.arrange('duplicate');
+        },
+        alignSelection: (_ids, op) => {
+          design.inspectorActions.arrange(op || 'centerH');
+        },
+        openInspector: (section) => {
+          opts.openInspector(section);
+        },
+        toggleKeepConstraint: (ids, kind) => {
+          togglePersonalPin(ids, kind);
+        },
+        applySafeAlternative: (alt) => {
+          applySafeAlternative(alt);
+        },
       },
-      changeTextSize: (ids, nextSize) => {
-        if (typeof nextSize === 'number') {
-          design.model.setField([...ids], fontSizeField, nextSize);
-        } else {
-          opts.openInspector('text');
-        }
-      },
-      changeTextColor: (ids, color) => {
-        if (typeof color === 'string' && color) {
-          design.model.setField([...ids], colorField, color);
-        } else {
-          opts.openInspector('text');
-        }
-      },
-      replacePhoto: (ids) => {
-        if (design.inspectorActions.replaceImage) design.inspectorActions.replaceImage([...ids]);
-        else design.inspectorActions.pickImage([...ids]);
-      },
-      cropPhoto: () => {
-        opts.openInspector('image');
-      },
-      fitPhoto: (ids, mode) => {
-        design.model.setField([...ids], fitField, mode ?? 'cover');
-      },
-      duplicateSelection: () => {
-        design.inspectorActions.arrange('duplicate');
-      },
-      alignSelection: (_ids, op) => {
-        design.inspectorActions.arrange(op || 'centerH');
-      },
-      openInspector: (section) => {
-        opts.openInspector(section);
-      },
-    },
-  });
+    };
+  };
 
-  const patchFieldNames = { fontSizeField, colorField, weightField, fitField, imgPosField };
+  const patchFieldNames = { fontSizeField, colorField, weightField, fitField, imgPosField, xField, yField, wField, hField };
 
   const handle = mountContextualActions({
     stageEl: opts.stageEl,
@@ -561,6 +767,18 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         return applied.box;
       });
       if (!changed) return false;
+      // Revalidate saved personal + required constraints before committing (Plan 426).
+      const beforeObjs = toConstrainedObjects(boxes);
+      const afterObjs = toConstrainedObjects(next);
+      const activeConstraints = collectDocumentConstraints(beforeObjs, opts.getManagedRules?.() ?? []);
+      if (activeConstraints.constraints.length > 0) {
+        const check = validateConstraints(afterObjs, activeConstraints, {
+          stage: 'variation',
+          beforeObjects: beforeObjs,
+          page: resolvePageBounds(boxes),
+        });
+        if (!check.valid) return false;
+      }
       design.model.commit(next, undefined, candidate.label);
       return true;
     },
@@ -589,6 +807,13 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         if (typeof clone.group === 'string' && clone.group) delete clone.group;
         clone[xField] = Number(sourceBox[xField] ?? 0) + 24;
         clone[yField] = Number(sourceBox[yField] ?? 0) + 24;
+        if (sourceBox[WHAT_STAYS_BOX_FIELD] !== undefined) {
+          const remapped = remapBoxConstraintsForDuplicate(
+            { ...(clone as ConstrainedObject), id: String(sourceBox[idField] ?? id) },
+            newId,
+          );
+          clone[WHAT_STAYS_BOX_FIELD] = remapped[WHAT_STAYS_BOX_FIELD];
+        }
         siblings.push(clone as Box);
       }
       if (!siblings.length) return false;
@@ -598,16 +823,32 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     onRestoreSelection: (ids) => {
       design.selection.set([...ids]);
     },
+    onReleasePersonalConstraint: (objectId, kind) => {
+      togglePersonalPin([objectId], kind);
+    },
+    onApplySafeAlternative: (alt) => applySafeAlternative(alt),
   });
   handleRef = handle;
 
+  const refreshCanvasPins = (): void => {
+    const boxes = design.model.getBoxes();
+    const constraintSet = collectDocumentConstraints(
+      toConstrainedObjects(boxes),
+      opts.getManagedRules?.() ?? [],
+    );
+    syncCanvasPinBadges(opts.canvasEl, design.selection.get(), constraintSet);
+  };
+  refreshCanvasPins();
+
   const unsubSel = design.selection.onChange(() => {
+    refreshCanvasPins();
     handle.sync();
   });
   const unsubModel = design.model.subscribe(() => {
     if (handle.tryVariations.isOpen()) {
       handle.tryVariations.notifyRevisionChange(getRevision());
     }
+    refreshCanvasPins();
     handle.sync();
   });
 
@@ -618,6 +859,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
       destroyed = true;
       unsubSel();
       unsubModel();
+      syncCanvasPinBadges(opts.canvasEl, [], { version: 1, constraints: [], preservedUnknowns: [], warnings: [] });
       origDestroy();
     },
   };

@@ -15,6 +15,13 @@ import { parseDimension, toPixels } from './units.ts';
 import { storeZip } from './zip.ts';
 import { stripMetadata } from './strip-metadata.ts';
 import { extractFileMetadata } from './file-metadata.ts';
+import {
+  WHAT_STAYS_BOX_FIELD,
+  validateConstraints,
+  type ConstrainedObject,
+  type ConstraintValidationStage,
+  type ProtectionConstraintV1,
+} from './what-stays.ts';
 
 export const DOCUMENT_API_VERSION = '1.0.0';
 export interface CompiledDocument { apiVersion: typeof DOCUMENT_API_VERSION; toolId: string; toolVersion: string; designVersion?: string; manifest: ToolManifest; model: InputModelItem[]; values: Record<string, unknown>; tokens?: Record<string, unknown>; hydrated: string; styles: string | null }
@@ -33,7 +40,14 @@ export async function compileDocument(tool: LoadedTool, inputs: Record<string, I
 
 export type ValidationTarget = { kind: 'manifest'; value: unknown } | { kind: 'inputs'; manifest: ToolManifest; value: Record<string, unknown> } | { kind: 'recipe'; manifest: ToolManifest; value: string } | { kind: 'document'; value: unknown };
 export interface DocumentValidationResult { ok: boolean; errors: ValidationIssue[]; warnings: ValidationIssue[] }
-export function validateDocument(target: ValidationTarget, opts: { fontFamilies?: readonly string[] } = {}): DocumentValidationResult {
+export function validateDocument(
+  target: ValidationTarget,
+  opts: {
+    fontFamilies?: readonly string[];
+    constraintStage?: ConstraintValidationStage;
+    inheritedRequired?: readonly ProtectionConstraintV1[];
+  } = {},
+): DocumentValidationResult {
   if (target.kind === 'manifest') { const r = validateManifest(target.value); return { ok: r.valid, errors: r.errors, warnings: [] }; }
   if (target.kind === 'recipe') { try { parseUrlState(target.value, target.manifest); return valid(); } catch (e) { return invalid('/', e); } }
   if (target.kind === 'document') {
@@ -59,6 +73,16 @@ export function validateDocument(target: ValidationTarget, opts: { fontFamilies?
       const message = row && typeof row === 'object' ? designOpacityFractionMessage((row as Record<string, unknown>).opacity) : null;
       if (message) warnings.push({ path: `/boxes/${index}/opacity`, message });
     });
+    const constraintCheck = validateConstraints(
+      target.value.boxes as ConstrainedObject[],
+      opts.inheritedRequired,
+      { stage: opts.constraintStage ?? 'save', inheritedRequired: opts.inheritedRequired },
+    );
+    for (const finding of constraintCheck.findings) {
+      const issue = { path: `/boxes/${finding.objectId}/${WHAT_STAYS_BOX_FIELD}`, message: finding.message };
+      if (finding.blocking) errors.push(issue);
+      else if (finding.severity === 'warning') warnings.push(issue);
+    }
   }
   return { ok: !errors.length, errors, warnings };
 }
@@ -111,6 +135,12 @@ function validateInputValue(input: InputSpec, value: unknown, path: string, erro
     value.forEach((row, index) => {
       if (!row || typeof row !== 'object' || Array.isArray(row)) { errors.push({ path: `${path}/${index}`, message: 'must be an object' }); return; }
       for (const [key, item] of Object.entries(row)) {
+        if (key === WHAT_STAYS_BOX_FIELD) {
+          if (item !== null && item !== undefined && typeof item !== 'object') {
+            errors.push({ path: `${path}/${index}/${key}`, message: 'must be an object' });
+          }
+          continue;
+        }
         const field = fields.get(key);
         if (!field) errors.push({ path: `${path}/${index}/${key}`, message: 'unknown field' });
         else validateInputValue(field, item, `${path}/${index}/${key}`, errors, fontFamilies);

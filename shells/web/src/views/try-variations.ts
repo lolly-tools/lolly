@@ -11,6 +11,13 @@
  * own/inherited locks, missing fonts, no-op commits, and remote changes.
  */
 
+import {
+  evaluateConstrainedVariants,
+  validateConstraints,
+  type ConstraintConflict,
+  type KnownConstraintKind,
+  type SafeAlternative,
+} from '../../../../engine/src/what-stays.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import {
@@ -24,6 +31,15 @@ import {
 import { icon, type IconName } from '../lib/icons.ts';
 import { flashPlayState, setPlayState } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
+import {
+  activeConstraintsForContext,
+  documentObjectsForContext,
+} from '../lib/what-stays-controls.ts';
+import {
+  renderConflictAndAlternatives,
+  renderWhatStaysSummary,
+  summaryForContext,
+} from './what-stays-ui.ts';
 
 export type VariationDirection = string;
 
@@ -73,6 +89,12 @@ export interface TryVariationsOpts {
   onKeepBoth?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): boolean | Promise<boolean>;
   /** Restore exact selection ids (in original order) on Cancel. */
   onRestoreSelection?(ids: readonly string[]): void;
+  /** Undoable release of a personal pin directly from the pre-Try summary (Plan 426). */
+  onReleasePersonalConstraint?(objectId: string, kind: KnownConstraintKind): void;
+  /** Apply a validated safe alternative when constraints conflict (Plan 426). */
+  onApplySafeAlternative?(alt: SafeAlternative, ctx: ActionContext): boolean | Promise<boolean>;
+  /** Optional storage override for feature-flag reads in tests. */
+  storage?: Storage;
   /** Lifecycle notification when the Try surface closes. */
   onClose?(outcome: 'applied' | 'kept-both' | 'cancelled'): void;
 }
@@ -640,6 +662,8 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   let savedCanvasPos: CanvasPositionSnapshot | null = null;
   let returnFocusEl: HTMLElement | null = null;
   let actionError: string | null = null;
+  let activeConflicts: readonly ConstraintConflict[] = [];
+  let activeAlternatives: readonly SafeAlternative[] = [];
   let destroyed = false;
 
   const root = doc.createElement('section');
@@ -680,6 +704,18 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   alertsEl.setAttribute('data-try-alerts', '');
   alertsEl.setAttribute('role', 'alert');
   alertsEl.hidden = true;
+
+  // Accessible "What stays" protection summary before previewing alternatives (Plan 426)
+  const summaryEl = doc.createElement('section');
+  summaryEl.className = 'ctx-keep-summary';
+  summaryEl.setAttribute('data-what-stays-summary', '');
+  summaryEl.hidden = true;
+
+  // Conflict details & safe alternatives when nothing fits under active constraints (Plan 426)
+  const conflictEl = doc.createElement('div');
+  conflictEl.className = 'ctx-keep-conflict-panel';
+  conflictEl.setAttribute('data-what-stays-conflict-panel', '');
+  conflictEl.hidden = true;
 
   // Candidate grid (up to 3 genuine alternatives)
   const listEl = doc.createElement('div');
@@ -748,7 +784,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   commitGroup.append(keepBothBtn, applyBtn);
   footer.append(compareGroup, commitGroup);
 
-  root.append(header, alertsEl, listEl, footer);
+  root.append(header, summaryEl, alertsEl, conflictEl, listEl, footer);
   opts.stageEl.appendChild(root);
 
   const currentCandidate = (): VariationCandidate | null =>
@@ -785,9 +821,11 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
 
     if (!items.length) {
       const ctx = opts.getContext();
-      statusEl.textContent = ctx.surface === 'utility'
-        ? t('No adjustable options are available to vary on this tool.')
-        : t('Select a text layer or photo to preview variations.');
+      statusEl.textContent = activeConflicts.length
+        ? t('Nothing fits without breaking active constraints. Review the conflict and safe alternatives below.')
+        : ctx.surface === 'utility'
+          ? t('No adjustable options are available to vary on this tool.')
+          : t('Select a text layer or photo to preview variations.');
     } else if (showingOriginal) {
       statusEl.textContent = cand
         ? t('Comparing with original')
@@ -953,6 +991,78 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     if (cand) selectCandidate(cand, { focusCard: true });
   });
 
+  const computeCandidates = (
+    ctx: ActionContext,
+    nextDirection: VariationDirection | undefined,
+    nextRound: number,
+  ): readonly VariationCandidate[] => {
+    activeConflicts = [];
+    activeAlternatives = [];
+    const constraintSet = activeConstraintsForContext(ctx);
+    if (!opts.generate && ctx.surface === 'design' && constraintSet.constraints.length > 0) {
+      const objects = documentObjectsForContext(ctx);
+      const evaluated = evaluateConstrainedVariants({
+        objects,
+        constraints: constraintSet,
+        page: ctx.pageBounds ?? { width: 1920, height: 1080 },
+        seed: ctx.variationSeed ?? 'lolly-default',
+        focusObjectIds: ctx.selection.length ? ctx.selection.map((s) => s.id) : undefined,
+        direction: nextDirection,
+        round: nextRound,
+        limit: MAX_VARIATIONS,
+      });
+      activeConflicts = evaluated.conflicts;
+      activeAlternatives = evaluated.safeAlternatives;
+      return evaluated.variants.map((v) => ({
+        id: v.id,
+        label: v.label,
+        description: v.description,
+        direction: v.direction,
+        round: v.round,
+        patch: {
+          targetIds: v.targetIds,
+          boxPatches: v.boxPatches,
+          summary: v.movedSummary,
+        },
+      }));
+    }
+    return generate(ctx, { direction: nextDirection, round: nextRound, limit: MAX_VARIATIONS }).slice(0, MAX_VARIATIONS);
+  };
+
+  const renderProtectionChrome = (ctx: ActionContext): void => {
+    renderWhatStaysSummary(summaryEl, ctx, summaryForContext(ctx), {
+      storage: opts.storage,
+      onReleasePersonal: (objectId, kind) => {
+        if (opts.onReleasePersonalConstraint) {
+          opts.onReleasePersonalConstraint(objectId, kind);
+        } else {
+          ctx.commands.toggleKeepConstraint?.([objectId], kind);
+        }
+        refreshCandidates(0, undefined);
+        safeAnnounce(t('Released personal pin. Variations refreshed. Undo to restore.'));
+      },
+    });
+    renderConflictAndAlternatives(conflictEl, activeConflicts, activeAlternatives, {
+      onApplyAlternative: (alt) => {
+        const liveCtx = opts.getContext();
+        const runAlt = opts.onApplySafeAlternative
+          ? Promise.resolve(opts.onApplySafeAlternative(alt, liveCtx))
+          : liveCtx.commands.applySafeAlternative
+            ? Promise.resolve(liveCtx.commands.applySafeAlternative(alt)).then(() => true)
+            : Promise.resolve(false);
+        void runAlt.then((applied) => {
+          if (!applied) {
+            actionError = t('Could not apply that safe alternative.');
+            renderAlerts(opts.getContext());
+            return;
+          }
+          refreshCandidates(0, undefined);
+          safeAnnounce(t('Applied safe alternative: {label}.', { label: alt.label }));
+        });
+      },
+    });
+  };
+
   const refreshCandidates = (nextRound: number, nextDirection?: VariationDirection): void => {
     const ctx = opts.getContext();
     baseRevision = opts.getRevision();
@@ -963,10 +1073,11 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     baseTargetName = ctx.selection[0]?.name?.trim() || ctx.toolName;
     baseLockedById = new Map(ctx.selection.map((item) => [item.id, item.locked === true]));
     opts.onCaptureBase?.(ctx, baseRevision);
-    items = generate(ctx, { direction: nextDirection, round: nextRound, limit: MAX_VARIATIONS }).slice(0, MAX_VARIATIONS);
+    items = computeCandidates(ctx, nextDirection, nextRound).slice(0, MAX_VARIATIONS);
     selectedId = nextDirection && items.length > 0 ? items[0]!.id : null;
     compareToggleOn = false;
     compareHoldOn = false;
+    renderProtectionChrome(ctx);
     renderCards(true);
     renderAlerts(ctx);
     syncButtons(ctx);
@@ -1082,10 +1193,11 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     const dir = chosenDirection;
     const ctx = opts.getContext();
     round += 1;
-    items = generate(ctx, { direction: dir, round, limit: MAX_VARIATIONS }).slice(0, MAX_VARIATIONS);
+    items = computeCandidates(ctx, dir, round).slice(0, MAX_VARIATIONS);
     selectedId = items[0]?.id ?? null;
     compareToggleOn = false;
     compareHoldOn = false;
+    renderProtectionChrome(ctx);
     renderCards(true);
     renderAlerts(ctx);
     syncButtons(ctx);
@@ -1116,6 +1228,28 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       syncButtons(ctx);
       safeAnnounce(t('Piece changed elsewhere. Refresh before applying, or choose Keep both.'), true);
       return;
+    }
+    // Revalidate saved personal + required constraints before committing (Plan 426).
+    const activeConstraints = activeConstraintsForContext(ctx);
+    if (ctx.surface === 'design' && activeConstraints.constraints.length > 0 && cand.patch.boxPatches) {
+      const beforeObjs = documentObjectsForContext(ctx);
+      const afterObjs = beforeObjs.map((o) => {
+        const patch = cand.patch.boxPatches?.[o.id];
+        return patch ? { ...o, ...patch } : o;
+      });
+      const check = validateConstraints(afterObjs, activeConstraints, {
+        stage: 'variation',
+        beforeObjects: beforeObjs,
+        page: ctx.pageBounds,
+      });
+      if (!check.valid) {
+        actionError = check.blockingFindings[0]?.message
+          ?? t('Cannot apply: this variation breaks an active constraint.');
+        renderAlerts(ctx);
+        syncButtons(ctx);
+        safeAnnounce(actionError, true);
+        return;
+      }
     }
     opts.preview.restore();
     void Promise.resolve(opts.onCommit(cand, ctx)).then((committed) => {

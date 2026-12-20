@@ -2,6 +2,7 @@
 import { validateDesignTool, type DesignToolDraftV1, type DesignToolFindingV1 } from '@lolly-tools/core/design-tool-v1';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { Runtime } from '../../../../engine/src/runtime.ts';
+import { validateConstraints, type ConstrainedObject } from '../../../../engine/src/what-stays.ts';
 import { mountModal } from '../components/modal.ts';
 import { DesignSourceReviewError } from '../lib/design-tool-source.ts';
 import { prepareDesignTool, designToolRights, DesignPreparationError } from '../lib/design-tool-compile.ts';
@@ -55,7 +56,15 @@ export function createRulesShare(opts: {
       try {
         candidate.name = modal.el.querySelector<HTMLInputElement>('[data-name]')!.value.trim();
         candidate.description = modal.el.querySelector<HTMLTextAreaElement>('[data-description]')!.value.trim();
-        issues = validateDesignTool(candidate); paintIssues();
+        issues = validateDesignTool(candidate);
+        const liveBoxes = opts.runtime.getModel().find((i) => i.id === 'boxes')?.value;
+        if (Array.isArray(liveBoxes)) {
+          const shareCheck = validateConstraints(liveBoxes as ConstrainedObject[], undefined, { stage: 'share' });
+          for (const f of shareCheck.blockingFindings) {
+            issues.push({ code: `what-stays:${f.code}`, message: f.message, layerId: f.objectId });
+          }
+        }
+        paintIssues();
         if (issues.length) { message.textContent = t('{n} issues to review before sharing.',{n:issues.length}); return false; }
         opts.checkSource(); message.textContent = t('Preparing fonts and images…');
         const previous = getDesignPublication(opts.runtime);
