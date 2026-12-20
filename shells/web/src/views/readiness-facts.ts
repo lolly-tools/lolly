@@ -98,8 +98,8 @@ export async function collectReadiness(ta: ActionsCtx, target: Target) {
         input.transcript = speech.every(s => !!transcriptWordsOf((s.image as { meta?: unknown })?.meta));
       }
       const unknownAudio = ta.audioSel?.value || visible.some(b => {
-        if (enabled(b.presentAudio)) return true;
         if (enabled(b.mute) || speech.includes(b)) return false;
+        if (enabled(b.presentAudio)) return true;
         return b.kind === 'audio' || b.kind === 'video' ||
           (b.kind === 'image' && (layers.get(b.id)?.querySelector('video') || videoAsset(b.image)));
       });

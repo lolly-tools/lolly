@@ -185,6 +185,12 @@ test('story distinguishes static photos, muted video, narration and unverified t
     assert.deepEqual(photo.observations, []);
     assert.equal((await collect({ kind: 'audio', group: 'narration:a', mute: value })).audio, 'speech');
   }
+  const narrated = await collect({ kind: 'audio', group: 'narration:a', presentAudio: true });
+  assert.equal(narrated.audio, 'speech');
+  assert.equal(narrated.observations?.some(o => o.rule === 'other audio'), false);
+  const mutedNarration = await collect({ kind: 'audio', group: 'narration:a', presentAudio: true, mute: true });
+  assert.equal(mutedNarration.audio, 'silent');
+  assert.deepEqual(mutedNarration.observations, []);
   assert.equal((await collect({ image: { meta: { mime: 'video/mp4' } } })).audio, undefined);
   canvasEl.lastElementChild!.innerHTML = '<video></video>';
   assert.equal((await collect({ mute: '0' })).audio, undefined);
