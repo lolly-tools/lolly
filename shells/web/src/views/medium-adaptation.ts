@@ -17,6 +17,7 @@ import {
   computeRelinkDiff,
   createDestinationPreset,
   detachDestination,
+  escapeHtml,
   isCalendarAdaptation,
   isPhoneStoryAdaptation,
   isPrintAdaptation,
@@ -366,6 +367,7 @@ function buildSlidesPreview(
 
   const frame = el('div', 'ma-slide-frame');
   frame.setAttribute('dir', out.direction);
+  frame.style.aspectRatio = out.aspectRatio === '4:3' ? '4 / 3' : '16 / 9';
   if (slide) {
     frame.append(
       el('div', 'ma-card__meta', `Slide ${idx + 1}/${slides.length} · ${slide.role} · ${out.aspectRatio} (${out.width}x${out.height}px)`),
@@ -379,7 +381,7 @@ function buildSlidesPreview(
       frame.append(el('div', 'ma-card__meta', `${t('Photo')}: ${photoDesc}`));
     }
     if (slide.role === 'cta' && out.fields.url) {
-      frame.append(el('div', 'ma-mono', `QR -> ${out.fields.url}`));
+      frame.append(el('div', 'ma-mono', `${t('Link')}: ${out.fields.url}`));
     }
   }
   wrap.append(frame);
@@ -388,10 +390,11 @@ function buildSlidesPreview(
     wrap.append(el('div', 'ma-card__meta', `${t('Speaker notes')}: ${slide.speakerNotes}`));
   }
 
-  const readinessSummary = out.readiness.readinessReport.findingsCount === 0
-    ? t('Plan 430 document checks passed')
-    : `${out.readiness.readinessReport.findingsCount} document readiness note(s): ${out.readiness.readinessReport.rules.join(', ')}`;
-  wrap.append(el('div', 'ma-card__meta', `${readinessSummary} · Static slides fallback ready`));
+  const rpt = out.readiness.readinessReport;
+  const readinessParts = [`${rpt.passedCount} passed`];
+  if (rpt.failedCount > 0) readinessParts.push(`${rpt.failedCount} failed (${rpt.failed.join(', ')})`);
+  if (rpt.notRunCount > 0) readinessParts.push(`${rpt.notRunCount} not run (${rpt.notRun.join(', ')})`);
+  wrap.append(el('div', 'ma-card__meta', `Plan 430 document checks: ${readinessParts.join(' · ')} · Static slides fallback ready`));
 
   const controls = el('div', 'ma-mode-row');
   if (slides.length > 1) {
@@ -474,7 +477,7 @@ function buildWebPreview(
   dlBtn.type = 'button';
   dlBtn.dataset.action = 'download-web-html';
   dlBtn.dataset.dest = dest.id;
-  const fullHtml = `<!DOCTYPE html>\n<html lang="${out.language}" dir="${out.direction}">\n<head>\n<meta charset="utf-8" />\n${out.metaHtml}\n</head>\n<body>\n${out.cardHtml}\n</body>\n</html>\n`;
+  const fullHtml = `<!DOCTYPE html>\n<html lang="${escapeHtml(out.language)}" dir="${out.direction}">\n<head>\n<meta charset="utf-8" />\n${out.metaHtml}\n</head>\n<body>\n${out.cardHtml}\n</body>\n</html>\n`;
   dlBtn.addEventListener('click', () => onDownloadHtml(fullHtml, `${dest.sourceEventId}-${dest.id}.html`));
   wrap.append(dlBtn);
 

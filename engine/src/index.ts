@@ -1572,7 +1572,7 @@ export type {
   PrintMediumOptions, PrintAdaptationOutput, PhoneStoryMediumOptions, StorySlideFrame,
   PhoneStoryAdaptationOutput, CalendarMediumOptions, CalendarIcsFields, CalendarAdaptationOutput,
   SpokenSummaryMediumOptions, SpokenSummaryAdaptationOutput,
-  SlidesMediumOptions, PresentationSlideFrame, SlidesReadinessFacts, SlidesAdaptationOutput,
+  SlidesMediumOptions, PresentationSlideFrame, ReadinessCheckStatus, SlidesReadinessFacts, SlidesAdaptationOutput,
   WebMediumOptions, WebMetaTag, WebAdaptationOutput,
   StructuredDataMediumOptions, SchemaOrgEventJsonLd, EventInterchangePayloadV1, StructuredDataAdaptationOutput,
   MediumOutputCategory, MediumSupportStatus, MediumReferenceSpec,

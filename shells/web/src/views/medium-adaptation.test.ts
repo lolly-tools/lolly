@@ -538,6 +538,18 @@ test('Plan 428 Slice 2 web UI: destination picker toggles Slides, Web, and Struc
   const edges = linkedStoryHistoryEdges(reopened.story!);
   assert.equal(edges.length, 7);
 
+  // 4:3 slides preview respects 4 / 3 aspect ratio instead of forcing 16 / 9
+  const story43 = createLinkedStory({ eventId: 'ui-43', title: '4:3 Deck' }, [
+    { id: 'slides-43', medium: 'slides', options: { aspectRatio: '4:3', width: 800 } },
+  ]);
+  const c43 = document.createElement('div');
+  document.body.append(c43);
+  const h43 = mountMediumAdaptation(c43, { host, story: story43 });
+  const frame43 = c43.querySelector<HTMLElement>('.ma-slide-frame')!;
+  assert.equal(frame43.style.aspectRatio, '4 / 3');
+  h43.destroy();
+  c43.remove();
+
   handle.destroy();
   container.remove();
 });
