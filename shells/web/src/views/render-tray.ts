@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { tRaw as t } from '../i18n.ts';
 import { navigateTo } from '../nav.ts';
-import { getFloatCluster } from '../lib/float-cluster.ts';
 import { mountJobToast } from '../lib/job-toast.ts';
 import { registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
 import { onPreviewReset } from '../lib/preview-scope.ts';
@@ -313,7 +312,7 @@ export function mountRenderTray(confirm = confirmDiscard) {
   panel.append(header, message, body);
   panel.hidden = true;
   root.append(toggle, panel, live);
-  getFloatCluster().append(root);
+  document.body.append(root);
   const cards = new Map<string, ReturnType<typeof groupCard>>();
   const milestones = new Map<string, string>();
   let overlay: OverlayEntry | undefined;

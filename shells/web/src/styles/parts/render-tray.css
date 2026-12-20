@@ -16,7 +16,7 @@
 .render-toggle, .render-sheet {
   position: fixed;
   right: calc(var(--safe-right, 0px) + 1rem);
-  z-index: 9501;
+  z-index: 9500;
   background: var(--ui-color-surface-overlay);
   color: var(--ui-color-text-default);
   box-shadow: var(--ui-edge-faint), var(--ui-elevation-sheet);
@@ -31,7 +31,7 @@
   overflow-wrap: anywhere;
   border-radius: var(--ui-radius-pill);
 }
-.float-cluster:has(.job-toast:not([hidden])) .render-toggle { bottom: calc(var(--tray-bottom) + 7rem); }
+body:has(.job-toast:not([hidden])) .render-toggle { bottom: calc(var(--tray-bottom) + 7rem); }
 .render-sheet {
   top: calc(var(--safe-top, 0px) + 1rem);
   bottom: calc(var(--tray-bottom) + 1rem);
@@ -84,7 +84,7 @@
 .render-virtual .render-row { box-sizing: border-box; height: 9em; overflow: auto; }
 @media (max-width: 640px), (max-height: 480px) {
   .render-toggle { bottom: calc(var(--tray-bottom) + 4.5rem); }
-  .float-cluster:has(.job-toast:not([hidden])) .render-toggle { bottom: calc(var(--tray-bottom) + 12rem); }
+  body:has(.job-toast:not([hidden])) .render-toggle { bottom: calc(var(--tray-bottom) + 12rem); }
   .render-sheet {
     top: auto;
     bottom: var(--tray-bottom);

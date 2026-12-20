@@ -89,7 +89,8 @@ test('batch selection scopes edits and exports, survives paging, and recovers re
     assert.equal(await page.locator('[data-select-row]:checked').count(), 0);
     await page.locator('[data-select-page]').focus(); await page.keyboard.press('Control+a');
     assert.equal(await page.locator('[data-selection-count]').textContent(), '125 selected');
-    await page.locator('.pro-results > summary').click();
+    // Batch progress now lives in the shared render tray (plan 422) rather than duplicating .pro-results.
+    await page.locator('.render-toggle').waitFor({ state: 'visible' });
     await page.screenshot({ path: '/tmp/lolly-batch-desktop.png' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => document.documentElement.setAttribute('data-a11y-text', 'large'));
@@ -232,14 +233,14 @@ test('batch reuses the full format menu and copies and pastes rectangular cell r
     await page.locator('#pro-menu').click(); await page.locator('[data-fmt-trigger]').click();
     const panel = await page.locator('[data-fmt-panel]').boundingBox();
     assert.ok(panel && panel.x >= 0 && panel.x + panel.width <= 390);
-    const toast = await page.locator('.job-toast').boundingBox();
-    assert.ok(toast);
-    const overlap = { x: toast.x + toast.width / 2, y: toast.y + toast.height / 2 };
-    assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-fmt-panel]'), overlap), true, 'format choices remain clickable above the job notification');
+    const trayToggle = await page.locator('.render-toggle').boundingBox();
+    assert.ok(trayToggle, 'the render tray trigger is visible for the recent batch render');
+    const overlap = { x: trayToggle.x + trayToggle.width / 2, y: trayToggle.y + trayToggle.height / 2 };
+    assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-fmt-panel]'), overlap), true, 'format choices remain clickable above the render tray trigger');
     await page.screenshot({ path: '/tmp/lolly-batch-formats-mobile.png' });
     await page.locator('[data-fmt-close]').click();
     await page.locator('[data-fmt-panel]').waitFor({ state: 'detached' });
-    assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.job-toast'), overlap), true, 'closing formats restores access to the job notification');
+    assert.equal(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.render-toggle'), overlap), true, 'closing formats restores access to the render tray trigger');
     assert.deepEqual(errors, []);
   } finally { await context.close(); await closeBrowser(); }
 });
