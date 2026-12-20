@@ -13,6 +13,8 @@ export interface RenderRow {
   delivery?: DeliveryResult;
   job?: Job;
   retry?: () => void;
+  corrected?: () => Promise<void>;
+  makeTool?: () => Promise<void>;
 }
 
 /** A coordinator books only one heavy child at a time. Keep the unbooked

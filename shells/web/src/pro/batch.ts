@@ -280,7 +280,7 @@ export function printSettingsFor(row: PrintSettings & { format?: string }, run: 
 }
 
 const FMT_EXT: Record<string, string> ={ 'pdf-cmyk': 'pdf', jpeg: 'jpg', 'eps-cmyk': 'eps', 'svg-anim': 'svg', 'webp-anim': 'webp' };
-const extFor = (fmt: string): string => FMT_EXT[fmt] ?? fmt;
+export const extFor = (fmt: string): string => FMT_EXT[fmt] ?? fmt;
 
 const sanitizeSeg = (s: string): string => s.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
 

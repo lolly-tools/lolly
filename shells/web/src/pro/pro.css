@@ -1140,3 +1140,19 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 }
 
 }
+
+.repeat-review {
+  max-inline-size: min(42rem, 94vw);
+  max-block-size: 85dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.repeat-review :is(section, li, p, footer, [data-samples]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding-block: .375rem;
+}
+.repeat-review label { flex: 1 1 14rem; }
+.repeat-review .btn { white-space: normal; }

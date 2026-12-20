@@ -158,7 +158,7 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     }
     const ready = scope().filter(row => row.toolId && row.manifest).length;
     const render = q<HTMLButtonElement>('#pro-render');
-    render.textContent = n ? tRaw('Render selected ({n})', { n: ready }) : (ready ? tRaw('Render ({n})', { n: ready }) : t('Render'));
+    render.textContent = n > 1 ? tRaw('Apply to selected ({n})', { n }) : n ? tRaw('Render selected ({n})', { n: ready }) : (ready ? tRaw('Render ({n})', { n: ready }) : t('Render'));
     render.disabled = !ready || state.running;
     const csv = q<HTMLButtonElement>('[data-export-csv]');
     csv.textContent = n ? t('Export selected CSV') : t('Export CSV');

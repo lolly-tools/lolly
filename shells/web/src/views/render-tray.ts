@@ -116,6 +116,8 @@ function makeRow(report: Report) {
       if (output && output !== group.output && !output.busy && output.state !== 'saved') {
         items.push([t('Save'), () => output.canSave ? output.save() : output.retry()]);
       }
+      if (row.corrected && row.retry && !group.active) items.push([t('Review corrected row'), row.corrected]);
+      if (row.makeTool && !group.active) items.push([t('Create a tool from this copy'), row.makeTool]);
       if (row.retry && !group.active) items.push([t('Retry'), row.retry]);
       if (row.job?.actions.includes('retry')) items.push([t('Retry'), () => retry(row.job!.id)]);
     }

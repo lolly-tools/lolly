@@ -7,6 +7,7 @@ import { imageDimensions, sniffAnimatedRaster, storeZip } from '@lolly/engine';
 import { DEFAULT_IMAGE_OPTIONS, resizedDimensions } from '../lib/file-conversion.ts';
 import { MAX_SUBSET_CHARACTERS, canCarryDetails, convertFindings, fontDetails, subsetMode, subsetStatus, type ConvertOptions } from '../lib/convert-options.ts';
 import type { FontInspectionV1 } from '@lolly-tools/core/host-v1';
+import { makeAnother } from '../components/make-another.ts';
 import { fmtBytes } from '../lib/format.ts';
 import { escape as escapeHtml } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
@@ -23,7 +24,8 @@ import { DATA_SOURCE_KINDS, dataOptionsHtml, wireDataOptions } from './convert-d
 export interface ConvertSource { file: File; bytes: Uint8Array; kind: string; targets: Target[] }
 interface Completed { blob: Blob; name: string; report: FileOperationReportV1; operationId: string; original: File }
 
-export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[], host: HostV1, initialTarget?: string): () => void {
+export interface RepeatImage { target: string; edge?: string; quality?: string; background?: string; kb?: string }
+export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[], host: HostV1, initialTarget?: string, repeat?: (settings: RepeatImage) => void, previous?: RepeatImage): () => void {
   const first = sources[0]!;
   const imageSource = sources.every(s => ['raster', 'svg', 'svgz'].includes(s.kind));
   const dataSource = sources.length === 1 && DATA_SOURCE_KINDS.includes(first.kind);
@@ -90,7 +92,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
         <label class="convert-field" data-characters-field hidden>${t('Characters to keep')}<textarea data-characters rows="3" maxlength="${MAX_SUBSET_CHARACTERS}"></textarea></label>
         <p class="convert-notes" data-subset-note></p>` : ''}
         <div class="convert-notes" data-notes></div>
-        <div class="convert-actions"><button class="btn btn--primary" type="button" data-convert>${sources.length > 1 ? t('Convert files') : t('Create copy')}</button><button class="btn" type="button" data-stop hidden>${t('Cancel operation')}</button></div>
+        <div class="convert-actions"><button class="btn btn--primary" type="button" data-convert>${sources.length > 1 ? tRaw('Apply to selected ({n})', { n: sources.length }) : t('Create copy')}</button><button class="btn" type="button" data-stop hidden>${t('Cancel operation')}</button></div>
         <p class="convert-status" role="status" aria-live="polite" data-status>${t('On this device. Your original files are never overwritten.')}</p>
       </section>
     </div>
@@ -140,7 +142,22 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
   const detailOptions = (): Record<string, string | number | boolean> => keepDetails
     ? { keepDetails: keepDetails.checked, keepLocation: keepDetails.checked && keepLocation?.checked === true }
     : {};
+  function plannedOutputs(ext: string, subsetFont: boolean) {
+    const reserved = new Set(completed.map(item => item.name.normalize('NFC').toLowerCase()));
+    return sources.map(({ file }) => {
+      const requested = `${file.name.replace(/\.[^.]+$/, '') || 'converted'}${subsetFont ? '-subset' : ''}.${ext}`;
+      return { file, outputName: allocateFileName(requested, reserved) };
+    });
+  }
   const showNotes = (): void => {
+    if (sources.length > 1) {
+      const ext = targets.find(target => target.id === format.value)!.ext;
+      const names = plannedOutputs(ext, false);
+      root.querySelectorAll('.convert-file-list li').forEach((item, i) => {
+        const entry = names[i]!;
+        item.textContent = entry.file.name + ' → ' + entry.outputName + ' · ' + fmtBytes(entry.file.size);
+      });
+    }
     root.querySelector<HTMLElement>('[data-notes]')!.innerHTML = convertFindings(isJxl(first.bytes) ? 'jxl' : first.kind, format.value, data?.read() ?? { ...detailOptions(), ...fontOptions() }).map(f => `<p>${escapeHtml(t(f.message))}</p>`).join('');
     const lossy = ['jpeg', 'webp', 'avif', 'jxl'].includes(format.value);
     // Exact-byte JPEG paths and the SVG viewBox fit never resize or compress.
@@ -203,6 +220,14 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     if (quality) { quality.value = format.value === 'webp' ? '82' : '92'; quality.dispatchEvent(new Event('input')); }
     showNotes();
   }); });
+  const kb = root.querySelector<HTMLInputElement>('[data-target-bytes]');
+  if (previous && format.value === previous.target) {
+    if (edge && previous.edge) edge.value = previous.edge;
+    if (quality && previous.quality) { quality.value = previous.quality; quality.dispatchEvent(new Event('input')); }
+    if (background && previous.background) background.value = previous.background;
+    if (kb && previous.kb) kb.value = previous.kb;
+  }
+  let another: HTMLElement | undefined;
   showNotes();
   stopButton.addEventListener('click', () => { controller.abort(); stopButton.disabled = true; setStatus(t('Cancelling. Background image encoding stops immediately; other codecs stop at their next safe boundary. Completed files remain available.')); });
 
@@ -212,7 +237,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     const input = item.report.inputs[0]!;
     const delta = input.size ? Math.round((1 - facts.size / input.size) * 100) : 0;
     const card = document.createElement('article'); card.className = 'convert-output';
-    const preview = /^image\/(png|jpeg|webp|avif|svg\+xml)$/.test(item.blob.type) && facts.format !== 'svgz';
+    const preview = completed.length <= 3 && /^image\/(png|jpeg|webp|avif|svg\+xml)$/.test(item.blob.type) && facts.format !== 'svgz';
     card.innerHTML = `${preview ? `<div class="convert-output-preview"><img src="${urlFor(item.blob)}" alt="${t('Converted file preview')}"></div>` : ''}
       <div class="convert-output-info"><h3>${escapeHtml(item.name)}</h3><p>${fmtBytes(item.blob.size)}${facts.width ? ` · ${facts.width} × ${facts.height} px` : ''} · ${delta >= 0 ? `${delta}% ${t('smaller')}` : `${-delta}% ${t('larger')}`}</p>
       <div class="convert-actions"><button class="btn btn--primary" type="button" data-download>${t('Download')}</button>${saveFilePickerSupported() ? `<button class="btn" type="button" data-save>${t('Save as')}</button>` : ''}<button class="btn" type="button" data-report>${t('Download report')}</button><button class="btn" type="button" data-share hidden>${t('Share…')}</button></div>
@@ -246,7 +271,6 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     const options: ConvertOptions = { ...DEFAULT_IMAGE_OPTIONS, ...detailOptions(), ...fontOptions(), maxEdge: Number(edge?.value || 0), quality: Number(quality?.value || 92) / 100, background: background?.value || '#ffffff', targetBytes: Number(root.querySelector<HTMLInputElement>('[data-target-bytes]')?.value || 0) * 1024 };
     try { resizedDimensions(1, 1, options.maxEdge); } catch (e) { setStatus((e as Error).message); return; }
     // Keep prior results: a failed experiment must not discard a successful copy.
-    const reserved = new Set(completed.map(item => item.name.normalize('NFC').toLowerCase()));
     const target = targets.find(target => target.id === format.value)!;
     running = true; controller = new AbortController();
     const controls = Array.from(root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('.convert-settings input, .convert-settings select, .convert-settings button'));
@@ -259,9 +283,7 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     try {
       const store = await localFileOperations();
       // Persist ALL selected members before hashing, reserving or encoding any file.
-      const batch = await store.batches.create(sources.map(source => ({ file: source.file,
-        outputName: allocateFileName(`${source.file.name.replace(/\.[^.]+$/, '') || 'converted'}${options.subset ? '-subset' : ''}.${data?.zip() ? 'zip' : target.ext}`, reserved),
-      })), request);
+      const batch = await store.batches.create(plannedOutputs(data?.zip() ? 'zip' : target.ext, !!options.subset), request);
       heartbeat = setInterval(() => { void store.batches.heartbeat(batch.id).catch(() => {}); }, 30_000);
       for (let i = 0; i < sources.length; i++) {
         const source = sources[i]!;
@@ -307,6 +329,11 @@ export function mountConvertWorkbench(root: HTMLElement, sources: ConvertSource[
     }
     if (!active) return;
     setStatus(`${succeeded} ${t('ready')}${failed ? ` · ${failed} ${t('failed')}` : ''}${cancelled ? ` · ${cancelled} ${t('cancelled')}` : ''}. ${batchWarning || t('Review your copies below, then download or share.')}`);
+    if (succeeded && repeat && imageSource) {
+      another?.remove();
+      const settings = { target: target.id, edge: edge?.value, quality: quality?.value, background: background?.value, kb: kb?.value };
+      another = makeAnother(button.parentElement!, () => repeat(settings), () => format.focus());
+    }
     if (succeeded) root.querySelector<HTMLElement>('[data-completed]')?.scrollIntoView({ behavior: 'auto', block: 'nearest' });
   });
   root.querySelector('[data-batch-report]')!.addEventListener('click', () => { void host.export.download(new Blob([JSON.stringify(fileBatchReportV1(reports), null, 2)], { type: 'application/json' }), 'conversion-batch.report.json').catch(error => setStatus(String(error))); });
