@@ -212,3 +212,23 @@ test("the raster rule's verdict is kept with the stored picture, and a stored pi
   await tx.done;
   assert.deepEqual((await db.get('preview-blobs', picture.ref.key) as { verdict?: unknown }).verdict, { writer: 1, encoding: 'webp', difference: 4 });
 });
+
+test('a reset during the blob read cannot mint an old workspace URL', async () => {
+  const { resetPreviews } = await import('../lib/preview-scope.ts');
+  const { objectUrlCount } = await import('../lib/preview-urls.ts');
+  const { db } = setup();
+  const picture = await prepared(png('late'));
+  const tx = db.transaction([...store.PREVIEW_STORES], 'readwrite');
+  await store.bindOwner(tx, store.cacheOwner('late'), 'cache', picture);
+  await tx.done;
+  const delayed = {
+    objectStoreNames: db.objectStoreNames,
+    get: async (name: string, key: string) => {
+      const row = await db.get(name, key);
+      resetPreviews();
+      return row;
+    },
+  } as unknown as IDBPDatabase;
+  assert.equal(await store.pictureSrc(delayed, picture.ref.key), null);
+  assert.equal(objectUrlCount(), 0);
+});

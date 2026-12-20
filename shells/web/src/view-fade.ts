@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { onPreviewReset } from './lib/preview-scope.ts';
+import { retainPreviewImages } from './lib/preview-urls.ts';
 /**
  * Cross-view fade - hides the blank frame between one view being torn down and
  * the next being painted.
@@ -230,6 +232,7 @@ export function viewSettled(view: HTMLElement, place: ViewPlace = { scrollY: 0 }
 // The one snapshot currently on screen. A second navigation that starts before the
 // first fade finishes drops the earlier overlay instantly so fades never stack.
 interface Snapshot {
+  release?: () => void;
   overlay: HTMLDivElement;
   /** Route signature of the view the snapshot was taken from. */
   source?: string;
@@ -241,6 +244,18 @@ interface Snapshot {
   owner: object;
 }
 let active: Snapshot | null = null;
+
+// A gallery can still be on screen during navigation after its mount retired.
+function removeSnapshot(snap: Snapshot): void {
+  clearTimeout(snap.timer);
+  snap.release?.();
+  snap.overlay.remove();
+  if (active === snap) active = null;
+}
+
+onPreviewReset(() => {
+  if (active?.release) removeSnapshot(active);
+});
 
 /** Hide every part of the snapshot except the top bar and the elements that contain the bar. */
 function takeOutOfPaint(snap: Snapshot): void {
@@ -279,10 +294,9 @@ function handleFor(snap: Snapshot, owner: object, instant: boolean): ViewFade {
       clearTimeout(snap.timer);
       const { overlay } = snap;
       // Superseded by a newer navigation's fade - just drop this snapshot.
-      if (active !== snap) { overlay.remove(); return; }
+      if (active !== snap) { removeSnapshot(snap); return; }
       const done = (): void => {
-        overlay.remove();
-        if (active === snap) active = null;
+        removeSnapshot(snap);
       };
       // A view put back by a Back swaps at once (and reduced motion, should it change
       // while a snapshot is up).
@@ -354,7 +368,7 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
 
   // A still-running fade from a previous navigation: drop it now so overlays can't
   // pile up (each is a full-viewport layer - two would double-composite the chrome).
-  if (active) { clearTimeout(active.timer); active.overlay.remove(); active = null; }
+  if (active) removeSnapshot(active);
 
   // Pin the snapshot over exactly the box #view occupied, at the viewport top.
   const rect = view.getBoundingClientRect();
@@ -410,6 +424,7 @@ export function beginViewFade(view: HTMLElement, options: ViewFadeOptions = {}):
   overlay.scrollTop = scrollY;
   for (const { strip, left } of strips) strip.scrollLeft = left;
   const snap: Snapshot = { overlay, source: options.source, scrollY, gone: [], owner: {} };
+  if (overlay.querySelector('.gcar, .ftile')) snap.release = retainPreviewImages(overlay);
   active = snap;
   return handleFor(snap, snap.owner, false);
 }

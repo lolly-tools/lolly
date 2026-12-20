@@ -104,12 +104,17 @@ test('a baked cover replaces a cover held from before a repaint', async () => {
   const s = bakedStrip();
   s.img.decode = async () => {};
   await showHeldLook(s.gcar, s.slide, 'held.svg');
+  const doc = s.dom.window.document;
+  const create = doc.createElement.bind(doc);
+  const candidate = create('img');
+  doc.createElement = () => candidate;
   assert.equal(placeBakedCover(s.gcar, s.slide, '/covers/demo.webp', Promise.resolve('#x'), () => {}), true);
-  assert.equal(s.img.getAttribute('src'), '/covers/demo.webp');
-  s.fire('load');
-  assert.equal(s.img.dataset.held, undefined, 'the baked file is a finished picture');
-  await loadGalleryLook(s.gcar, s.slide, async () => ({ thumb: 'again.svg', href: '#again' }));
-  assert.equal(s.img.getAttribute('src'), '/covers/demo.webp', 'the queue does not draw the look again');
+  assert.equal(s.img.getAttribute('src'), 'held.svg');
+  candidate.dispatchEvent(new s.dom.window.Event('load'));
+  await Promise.resolve();
+  assert.equal(s.slide.querySelector('img'), candidate);
+  assert.equal(candidate.dataset.held, undefined);
+  assert.ok(slideFinished(s.slide));
   s.dom.window.close();
 });
 
@@ -124,16 +129,17 @@ test('a held cover shows at once and the new render replaces the held picture', 
   assert.equal(img.getAttribute('src'), 'held.svg');
   assert.equal(img.dataset.held, '', 'marked as a stand-in');
   // A slide with a finished picture is left alone; a held picture is not finished.
+  dom.window.HTMLImageElement.prototype.decode = async () => {};
   await loadGalleryLook(gcar, slide, async () => ({ thumb: 'fresh.svg', href: '#fresh' }));
-  assert.equal(img.getAttribute('src'), 'fresh.svg');
-  assert.equal(img.dataset.held, undefined);
+  assert.equal(slide.querySelector('img')?.getAttribute('src'), 'fresh.svg');
+  assert.equal(slide.querySelector('img')?.dataset.held, undefined);
   assert.equal(slide.querySelector('a')?.getAttribute('href'), '#fresh');
   await loadGalleryLook(gcar, slide, async () => ({ thumb: 'again.svg', href: '#again' }));
-  assert.equal(img.getAttribute('src'), 'fresh.svg', 'a finished picture is not drawn twice');
+  assert.equal(slide.querySelector('img')?.getAttribute('src'), 'fresh.svg', 'a finished picture is not drawn twice');
   dom.window.close();
 });
 
-test('a held cover comes off when the new render fails', async () => {
+test('a valid held cover survives a failed refresh with Retry', async () => {
   const { showHeldLook } = await import('./gallery-look-loader.ts');
   const dom = new JSDOM(`<div class="gcar"><ol class="gcar-track"><li class="gcar-slide"><a href="#old"><img class="gcar-img"></a></li></ol>${carouselDotsMarkup(1)}</div>`);
   const gcar = dom.window.document.querySelector<HTMLElement>('.gcar')!;
@@ -141,9 +147,12 @@ test('a held cover comes off when the new render fails', async () => {
   const img = slide.querySelector('img')!;
   img.decode = async () => {};
   await showHeldLook(gcar, slide, 'held.svg');
-  await loadGalleryLook(gcar, slide, async () => { throw new Error('no render'); });
-  assert.equal(img.hasAttribute('src'), false, 'the old colours do not stay as if they were current');
-  assert.ok(slide.classList.contains('is-failed'));
+  let retries = 0;
+  await loadGalleryLook(gcar, slide, async () => { throw new Error('no render'); }, 100, () => { retries++; });
+  assert.equal(img.getAttribute('src'), 'held.svg');
+  assert.ok(slide.classList.contains('is-loaded'));
+  slide.querySelector('button')!.click();
+  assert.equal(retries, 1);
   dom.window.close();
 });
 
@@ -184,12 +193,17 @@ test('placeBakedCovers bounds concurrent cover loads, prioritizes eager cards, a
     context: 'demo-ctx',
     fileFor: (tool: { id: string }) => `/catalog/previews/covers/${tool.id}.light.webp`,
   };
+  const scheduled = new WeakSet(slides);
   const placed = placeBakedCovers(
     baked,
     cars,
     (gcar) => ({ tool: { id: gcar.dataset.tool! }, look: { templateId: 'cover' }, index: 0 }),
     (target) => Promise.resolve(`#/tool/${target.tool.id}?template=cover`),
-    (gcar) => { missing.push(gcar.dataset.tool!); },
+    (gcar) => {
+      assert.equal(scheduled.has(gcar.querySelector<HTMLElement>('.gcar-slide--ex')!), false);
+      missing.push(gcar.dataset.tool!);
+    },
+    scheduled,
   );
 
   assert.equal(placed, 8);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { resetPreviews } from './preview-scope.ts';
 /**
  * "Clear all my data" (plan 277 P2, decided 2026-09-27: "we should clear all,
  * removing models, caches etc. Fix this in the app rather than re-writing the
@@ -288,6 +289,7 @@ async function clearAppDatabase(db: ClearableDb, errors: string[]): Promise<stri
  * whose `_clearAll` removes saved sessions a shell keeps outside the browser.
  */
 export async function clearAllLollyData(opts: { state?: ClearableState; env?: Partial<ClearAllEnv> } = {}): Promise<ClearAllReport> {
+  resetPreviews();
   const env: ClearAllEnv = { ...browserEnv(), ...opts.env };
   const report: ClearAllReport = { stores: [], databases: [], serviceWorkers: [], caches: [], files: [], localKeys: 0, sessionKeys: 0, cleared: [], tabs: { seen: 0, ready: 0 }, errors: [], failedSteps: [] };
   const step = async (label: string, run: () => Promise<void>): Promise<void> => {

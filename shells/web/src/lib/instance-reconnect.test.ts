@@ -128,3 +128,22 @@ test('a stored session that belongs to another origin is not taken up on reconne
   assert.equal(cookieOf(requests.at(-1)), null);
   await setInstanceSession(null);
 });
+
+test('workspace, initial policy and leave invalidate pictures before storage completes', async ctx => {
+  nativeShell(ctx);
+  profileStore();
+  const { previewGeneration, setPreviewPolicy } = await import('./preview-scope.ts');
+  const { leaveInstance } = await import('./instance-leave.ts');
+  const before = previewGeneration();
+  const connecting = setInstanceBase('https://new.example');
+  assert.ok(previewGeneration() > before);
+  await connecting;
+  const connected = previewGeneration();
+  setPreviewPolicy('limited');
+  assert.equal(previewGeneration(), connected + 1);
+  setPreviewPolicy('limited');
+  assert.equal(previewGeneration(), connected + 1);
+  const leaving = leaveInstance();
+  assert.ok(previewGeneration() > connected + 1);
+  await leaving;
+});

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { setPreviewWorkspace } from './preview-scope.ts';
 /**
  * Instance base - point this installed shell at a REMOTE Lolly deployment for
  * its catalog + tools (first-run instance choice). '' (the default) means the
@@ -121,7 +122,7 @@ let suspended = '';
  */
 export function suspendInstanceBase(): string {
   const was = base;
-  if (was) { suspended = was; base = ''; instanceSession = null; }
+  if (was) { setPreviewWorkspace(''); suspended = was; base = ''; instanceSession = null; }
   return was;
 }
 
@@ -163,6 +164,7 @@ export async function setInstanceBase(url: string | null): Promise<void> {
     throw new Error('Remote tool catalogs are disabled on iOS.');
   }
   const next = url ? normalizeInstanceBase(url) : '';
+  setPreviewWorkspace(next);
   // The new choice is compared with the SAVED one. An instance set aside for this page
   // load (suspendInstanceBase) is still the saved choice, though `base` reads '' while
   // it is set aside: connecting to it again is the same instance, so the session the
@@ -245,6 +247,7 @@ export function initInstanceBase(): Promise<void> {
     } catch {
       base = ''; // unreadable/invalid - fall back to bundled content
     }
+    setPreviewWorkspace(base);
     await initPackStore();
   })();
   return initPromise;
@@ -253,6 +256,7 @@ export function initInstanceBase(): Promise<void> {
 /** TEST-ONLY: set the in-memory base without persistence (unit tests have no
  *  IndexedDB). Same pattern as the engine's exported-mutable HOOK_BUDGET_MS. */
 export function _setBaseForTests(value: string): void {
+  setPreviewWorkspace(value);
   base = value;
 }
 
@@ -260,6 +264,7 @@ export function _setBaseForTests(value: string): void {
  *  and forget what this module holds in memory, as a fresh page load would. */
 export function _setProfileDbForTests(open: (() => Promise<ProfileDb>) | null): void {
   openProfileDb = open ?? openDB;
+  setPreviewWorkspace('');
   base = '';
   suspended = '';
   instanceSession = null;
