@@ -300,8 +300,8 @@ export function openApprovalDialog(ctx: ApprovalRequestContext, limits?: ExportR
   const submitBtn = dialog.querySelector<HTMLButtonElement>('[data-act="submit"]')!;
   const cancelBtn = dialog.querySelector<HTMLButtonElement>('[data-act="cancel"]')!;
 
-  let historyPanel = approvalHistory(!!artifact);
-  errEl.before(historyPanel);
+  const recipient = document.createTextNode(t('The reviewer you select'));
+  errEl.before(approvalHistory(!!artifact, recipient));
   const setError = (msg: string): void => { errEl.textContent = msg; errEl.hidden = false; announce(msg, { assertive: true }); };
   const clearError = (): void => { errEl.hidden = true; errEl.textContent = ''; };
 
@@ -349,9 +349,7 @@ export function openApprovalDialog(ctx: ApprovalRequestContext, limits?: ExportR
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-approver-id]');
     if (!btn) return;
     chosen = btn.dataset.approverId ?? null;
-    const next = approvalHistory(!!artifact, btn.textContent ?? '');
-    historyPanel.replaceWith(next);
-    historyPanel = next;
+    recipient.data = btn.textContent || t('The reviewer you select');
     submitBtn.disabled = !chosen || tooLarge;
     if (!tooLarge) clearError();
     renderList();

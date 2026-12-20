@@ -40,10 +40,12 @@ export function attachFileHistory(root: Element | null, report: VerifyReport, ma
     found: report.found,
     integrityChecked: report.state === 'valid' && hasHashVerdict(report) && !hashFailed(report),
     sources: !!report.ingredients?.length, edits: !!report.history?.length || !!report.claim?.actions?.length,
-    automation: !!report.aiGenerated, approval: !!report.approval, template: report.approval?.covers === 'template',
+    automation: !!report.aiGenerated || !!report.aiDisclosure || !!report.aiDisclosures?.length,
+    approval: !!report.approval, template: report.approval?.covers === 'template',
   });
   const targets = new Map([
-    ['Credential integrity', '.valid-checks-panel'],
+    ['Credential integrity', '.valid-checks-panel:not([data-pdf-a11y])'],
+    ['Automation', '.valid-aidecl, [data-finding-section="ai"]'],
     ['Sources', '.valid-sources'],
     ['Edits', '.valid-steps'],
     ['Approval record', '[data-record-panel="approval"]'],

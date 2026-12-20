@@ -89,3 +89,16 @@ test('on-device and exempt outputs have no added credentials or byte changes', (
     assert.deepEqual(output, before);
   }
 });
+
+test('verified status depends only on visible, trimmed evidence', () => {
+  const read = (evidence: string | undefined, granted: boolean) =>
+    creativeHistory([{ ...delivery, evidence }], () => ({ evidence: granted })).revision(delivery)[0]!;
+  const hidden = read('receipt', false);
+  assert.deepEqual(hidden, read(undefined, false));
+  assert.equal(hidden.evidence, undefined);
+  assert.equal(hidden.assertion, 'unknown');
+  assert.deepEqual(read(' \t\n', true), hidden);
+  const visible = read(' receipt\n', true);
+  assert.equal(visible.evidence, 'receipt');
+  assert.equal(visible.assertion, 'verified');
+});

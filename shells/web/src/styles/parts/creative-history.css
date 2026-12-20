@@ -7,6 +7,10 @@
     box-shadow: var(--ui-edge-faint);
     border-radius: var(--radius);
   }
+  .export-send-row p.creative-history {
+    flex-basis: 100%;
+    margin: 0;
+  }
   .creative-history summary {
     cursor: pointer;
     padding-block: var(--ui-space-control-block);

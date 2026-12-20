@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -95,4 +96,55 @@ test('Send names credential requirements and only offers an available download',
   const targets = [{ label: 'Summit', requiresCredential: true }];
   assert.match(sendInformation(targets, true).textContent!, /metadata.*Summit requires a Content Credential.*Download/);
   assert.doesNotMatch(sendInformation(targets, false).textContent!, /Download/);
+});
+
+test('Automation links to single and multiple AI disclosures or the AI finding', async () => {
+  const disclosure = { modelName: 'Example' };
+  for (const facts of [{ aiDisclosure: disclosure }, { aiDisclosures: [disclosure, disclosure] },
+    { aiGenerated: { kind: 'generated' as const, sourceType: 'example' } }]) {
+    const root = setup();
+    const target = document.createElement('section');
+    if ('aiGenerated' in facts) target.dataset.findingSection = 'ai';
+    else target.className = 'valid-aidecl';
+    root.append(target);
+    attachFileHistory(root, { ...report, ...facts });
+    await expand(root.querySelector('details')!);
+    assert.match(root.textContent!, /Automation.*Creator statement/);
+    root.querySelector<HTMLButtonElement>('[aria-label="View evidence: Automation"]')!.click();
+    assert.equal(document.activeElement, target);
+  }
+  const root = setup();
+  attachFileHistory(root, { ...report, aiDisclosures: [] });
+  assert.doesNotMatch(root.textContent!, /Automation/);
+});
+
+test('Credential integrity skips PDF accessibility checks', async () => {
+  const root = setup();
+  root.innerHTML = '<div class="valid-checks-panel" data-pdf-a11y></div><div class="valid-checks-panel"></div>';
+  const integrity = root.lastElementChild;
+  attachFileHistory(root, report);
+  await expand(root.querySelector('details')!);
+  root.querySelector('button')!.click();
+  assert.equal(document.activeElement, integrity);
+});
+
+test('evidence buttons name their local action or credential claim', async () => {
+  const root = setup();
+  root.innerHTML = '<p class="valid-note--mine"></p><div class="valid-checks-panel"></div>';
+  attachFileHistory(root, report, { id: 'local', at: 100 });
+  await expand(root.querySelector('details')!);
+  assert.deepEqual([...root.querySelectorAll('button')].map(button => button.getAttribute('aria-label')),
+    ['View evidence: Local export match', 'View evidence: Credential integrity']);
+});
+
+test('Send note occupies a full flex row without paragraph margins', () => {
+  const root = setup();
+  root.className = 'export-send-row';
+  const note = sendInformation([], true);
+  root.append(note);
+  const css = readFileSync(new URL('../styles/parts/creative-history.css', import.meta.url), 'utf8');
+  const rule = css.match(/(\.export-send-row p\.creative-history)\s*\{([^}]+)\}/);
+  assert.ok(rule && note.matches(rule[1]!));
+  assert.match(rule[2]!, /flex-basis:\s*100%;/);
+  assert.match(rule[2]!, /margin:\s*0;/);
 });

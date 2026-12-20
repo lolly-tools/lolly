@@ -6,7 +6,7 @@ import '../styles/parts/creative-history.css';
 interface Transfer {
   destination: string;
   purpose: string;
-  recipient: string;
+  recipient: string | Text;
   included: string;
   localChoice: string;
 }
@@ -32,8 +32,9 @@ function disclosure(title: string) {
   return details;
 }
 
-function evidenceButton(target: HTMLElement) {
+function evidenceButton(target: HTMLElement, label: string) {
   const button = element('button', t('View evidence'));
+  button.setAttribute('aria-label', t('View evidence: {label}', { label }));
   button.type = 'button';
   button.className = 'btn';
   button.addEventListener('click', () => {
@@ -62,7 +63,11 @@ export function creativeHistoryPanel(options: {
     for (const [label, value] of [
       [t('Purpose'), transfer.purpose], [t('Recipient'), transfer.recipient],
       [t('Included data'), transfer.included], [t('Local choice'), transfer.localChoice],
-    ] as const) panel.append(element('p', label + ': ' + value));
+    ] as const) {
+      const line = element('p', label + ': ');
+      line.append(value);
+      panel.append(line);
+    }
   }
   const history = disclosure('History');
   const list = document.createElement('ul');
@@ -80,7 +85,7 @@ export function creativeHistoryPanel(options: {
       if (edge.action === 'delivered' || edge.action === 'exported') parts.push(edge.destination ?? t('Destination unknown'));
       const row = element('li', parts.filter(Boolean).join(' · '));
       const target = edge.evidence && options.evidence?.(edge.evidence);
-      if (target) row.append(' ', evidenceButton(target));
+      if (target) row.append(' ', evidenceButton(target, t(actions[edge.action])));
       list.append(row);
     }
     if (!edges.length) list.append(element('li', t('No local history available.')));
@@ -92,7 +97,7 @@ export function creativeHistoryPanel(options: {
     for (const claim of options.preview) {
       const row = element('p', t(claim.label) + ' · ' + t(assertions[claim.assertion]));
       const target = options.credentialEvidence?.(claim.label);
-      if (target) row.append(' ', evidenceButton(target));
+      if (target) row.append(' ', evidenceButton(target, t(claim.label)));
       history.append(row);
     }
   }
@@ -105,7 +110,7 @@ export function creativeHistoryPanel(options: {
   return { panel, refresh };
 }
 
-export function approvalHistory(hasFile: boolean, recipient?: string) {
+export function approvalHistory(hasFile: boolean, recipient?: string | Text) {
   return creativeHistoryPanel({
     read: () => [], preview: [],
     transfer: {

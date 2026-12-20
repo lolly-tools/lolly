@@ -31,11 +31,12 @@ export function creativeHistory(records: readonly HistoryEdge[], access: History
       const grant = access(record);
       if (!grant) continue;
       const actor = grant.actor && record.actor;
+      const evidence = grant.evidence ? record.evidence?.trim() || undefined : undefined;
       const edge: HistoryEdge = {
         ...ref(record), scope: 'project', action: record.action, at: record.at,
         actor: actor ? { kind: actor.kind, name: actor.name } : undefined,
-        evidence: grant.evidence ? record.evidence : undefined,
-        assertion: record.assertion === 'verified' && !record.evidence ? 'unknown' : record.assertion,
+        evidence,
+        assertion: record.assertion === 'verified' && !evidence ? 'unknown' : record.assertion,
         destination: grant.destination ? record.destination?.trim() || undefined : undefined,
         origin: record.origin && ref(record.origin),
       };
