@@ -1390,7 +1390,7 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
 }
 /* An example frame renders in lazily. The empty slide wears a flat --foreground tint
    (reads on both light and dark themes) as a static skeleton; the empty <img> stays
-   invisible until it decodes, then fades in. No animated shimmer - a moving
+   invisible until the poster decodes. No animated shimmer - a moving
    background-position gradient can't composite and repaints every unloaded slide every
    frame, which tanks scroll perf when many previews are pending. (The lead session
    frame carries a real src from the start, so it never wears the skeleton.) */
@@ -1408,12 +1408,8 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
 .featured--intro .ftile{ animation: ftile-fade 1s cubic-bezier(.3,.1,.1,1) both; }
 @keyframes ftile-fade {
   0% { opacity: 0; transform:scale(1.2)} }
-.gcar-slide--ex.is-loaded .gcar-img { animation: gcar-fade 1s ease both; }
-@keyframes gcar-fade {
-  0% { opacity: 0; transform:scale(1.05)} 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .featured--intro .ftile,
-  .gcar-slide--ex.is-loaded .gcar-img { animation: none; }
+  .featured--intro .ftile { animation: none; }
 }
 
 /* Multi-page tools (render.paged) render their pages as a STACK - the same visual language
@@ -1445,7 +1441,6 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
     scale(.8);
   transform-origin: 50% 60%;
   z-index: calc(40 - var(--d) * 10);
-  animation: gcar-fade .35s ease both;
 }
 .gcar-deck-card {
   position: absolute;
@@ -1462,9 +1457,6 @@ html[data-perf-ui] .gcar .gtile-iconfill-base svg { width: 36%; height: 36%; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, .28), 0 0 0 1px hsl(var(--foreground) / .10);*/
     filter: drop-shadow(2px 4px 6px #0002);
   }
-@media (prefers-reduced-motion: reduce) {
-  .gcar-deck-page { animation: none; }
-}
 
 /* Example controls stay visible during loading and on touch screens. */
 .gcar-slide.is-failed::after {
@@ -2578,3 +2570,10 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     drop-shadow(
         0px 1.5px 16px
         color-mix(in oklab, var(--ui-color-action-on-primary), transparent 40%));}
+
+.ftile-retry,
+.gcar-retry {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem auto;
+  z-index: 2;
+}

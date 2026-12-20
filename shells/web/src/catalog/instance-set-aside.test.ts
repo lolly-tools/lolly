@@ -80,5 +80,5 @@ test('sync sets the instance aside only on a trust failure and tries the bundled
   assert.match(body, /offerSetAsideInstance\(setAside, /);
   assert.match(body, /return syncCatalog\(host, onAssetsReady, maintenanceGate, signInRequired\)/);
   // The retry runs with no instance in use, so a second refusal cannot loop.
-  assert.match(readFileSync(new URL('../lib/instance.ts', import.meta.url), 'utf8'), /if \(was\) \{ suspended = was; base = ''; instanceSession = null; \}/);
+  assert.match(readFileSync(new URL('../lib/instance.ts', import.meta.url), 'utf8'), /if \(was\) \{ setPreviewWorkspace\(''\); suspended = was; base = ''; instanceSession = null; \}/);
 });

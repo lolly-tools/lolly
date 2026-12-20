@@ -4,7 +4,10 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { FeaturedVariant } from '../components/featured-row.ts';
 import { instanceFetch, instancePath } from './instance.ts';
 import { coverFormats, lookStoreEmpty, renderFeaturedVariant, storedFeaturedVariant } from './featured-render.ts';
-import { srcStillLive } from './preview-urls.ts';
+import { onPreviewReset, previewGeneration } from './preview-scope.ts';
+import { previewContextDigest } from './preview-recipe.ts';
+import { newWorkTokenSelection } from './colourway-seed.ts';
+import { forgetPreviewUrl, srcStillLive } from './preview-urls.ts';
 import { parseTemplateMotion, type TemplateMotion } from './template-motion.ts';
 import { toolSeedHref } from './seed-url.ts';
 import { bakedCover } from './gallery-covers.ts';
@@ -105,6 +108,15 @@ export function withGallerySize(values: Record<string, unknown>, size: unknown):
   return typeof width === 'number' && width > 0 && typeof height === 'number' && height > 0 ? { ...values, width, height } : values;
 }
 
+export function posterBacking(element: Element): string {
+  const win = element.ownerDocument.defaultView!;
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const color = win.getComputedStyle(node).backgroundColor;
+    if (color && color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') return color;
+  }
+  return win.getComputedStyle(element.ownerDocument.documentElement).colorScheme === 'dark' ? 'black' : 'white';
+}
+
 export async function galleryLookHref(toolId: string, look?: FeaturedVariant): Promise<string> {
   return look?.templateId
     ? `#/tool/${encodeURIComponent(toolId)}?template=${encodeURIComponent(look.templateId)}`
@@ -113,29 +125,44 @@ export async function galleryLookHref(toolId: string, look?: FeaturedVariant): P
       : `#/tool/${encodeURIComponent(toolId)}`;
 }
 
-/**
- * The last cover drawn for each look in this visit. When the design system or the theme
- * changes, the gallery mounts again and every cover has to be drawn again in the new
- * colours, which takes seconds. A tile shows the cover held here until its new one is
- * ready, so the gallery recolours tile by tile and never falls back to placeholders.
- */
+// The presentation can change without changing a look. A new mount must
+// nevertheless verify the complete recipe context before borrowing any pixels.
 const heldLooks = new Map<string, string>();
-const heldKey = (toolId: string, index: number): string => `${toolId}\u0000${index}`;
+async function heldKey(host: HostV1, tool: GalleryPreviewSource, index: number, look: FeaturedVariant): Promise<string> {
+  const epoch = previewGeneration();
+  const [context, colourway] = await Promise.all([previewContextDigest(host), newWorkTokenSelection(host)]);
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
+  return JSON.stringify([epoch, context, colourway, tool.id, tool.version, index, look.templateId, look.values, look.motion]);
+}
 
-/** The cover last drawn for this look in this visit, or null on a first draw. An
- *  object URL the reader has since revoked (lib/preview-urls.ts) is not offered:
- *  the new draw finds the look in the store again. */
-export function heldGalleryLook(toolId: string, index: number): string | null {
-  const held = heldLooks.get(heldKey(toolId, index)) ?? null;
-  return held?.startsWith('blob:') && !srcStillLive(held) ? null : held;
+function remember(key: string, thumb: string): void {
+  heldLooks.delete(key);
+  heldLooks.set(key, thumb);
+  if (heldLooks.size > 300) heldLooks.delete(heldLooks.keys().next().value!);
+}
+
+export async function heldGalleryLook(host: HostV1, tool: GalleryPreviewSource, index: number, look: FeaturedVariant): Promise<string | null> {
+  if (!heldLooks.size) return null;
+  const key = await heldKey(host, tool, index, look);
+  const held = heldLooks.get(key);
+  if (!held || (held.startsWith('blob:') && !srcStillLive(held))) return null;
+  return held;
+}
+
+export function rejectGalleryLook(src: string): void {
+  for (const [key, value] of heldLooks) if (value === src) heldLooks.delete(key);
+  forgetPreviewUrl(src);
 }
 
 export async function renderGalleryLook(
   host: HostV1, tool: GalleryPreviewSource,
-  index: number, look: FeaturedVariant,
+  index: number, look: FeaturedVariant, fresh = false,
 ): Promise<string> {
-  const thumb = await drawGalleryLook(host, tool, index, look);
-  if (thumb) heldLooks.set(heldKey(tool.id, index), thumb);
+  const epoch = previewGeneration();
+  const key = await heldKey(host, tool, index, look);
+  const thumb = await drawGalleryLook(host, tool, index, look, fresh);
+  if (epoch !== previewGeneration() || key !== await heldKey(host, tool, index, look)) throw new Error('Preview context changed');
+  if (thumb) remember(key, thumb);
   return thumb;
 }
 
@@ -147,16 +174,19 @@ export async function renderGalleryLook(
  */
 export async function storedGalleryLook(
   host: HostV1, tool: GalleryPreviewSource,
-  index: number, look: FeaturedVariant,
+  index: number, look: FeaturedVariant, skipBaked = false,
 ): Promise<string | null> {
-  const baked = await bakedCover(host, tool, index, look.templateId);
+  const epoch = previewGeneration();
+  const key = await heldKey(host, tool, index, look);
+  const baked = skipBaked ? null : await bakedCover(host, tool, index, look.templateId);
   const thumb = baked ?? await (async () => {
     // An empty store holds no look to find: skip the template file the recipe needs.
     if (await lookStoreEmpty()) return null;
     const { values, motion } = await lookInputs(tool, look);
     return storedFeaturedVariant(host, tool.id, coverFormats(tool), values, galleryScope(tool), motion?.posterMs);
   })();
-  if (thumb) heldLooks.set(heldKey(tool.id, index), thumb);
+  if (epoch !== previewGeneration() || key !== await heldKey(host, tool, index, look)) throw new Error('Preview context changed');
+  if (thumb) remember(key, thumb);
   return thumb;
 }
 
@@ -196,10 +226,14 @@ async function lookInputs(tool: GalleryPreviewSource, look: FeaturedVariant): Pr
 
 async function drawGalleryLook(
   host: HostV1, tool: GalleryPreviewSource,
-  index: number, look: FeaturedVariant,
+  index: number, look: FeaturedVariant, fresh = false,
 ): Promise<string> {
-  const baked = await bakedCover(host, tool, index, look.templateId);
+  const epoch = previewGeneration();
+  const baked = fresh ? null : await bakedCover(host, tool, index, look.templateId);
   if (baked) return baked;
   const { values, motion } = await lookInputs(tool, look);
-  return renderFeaturedVariant(host, tool.id, coverFormats(tool), look.templateId ?? index, values, galleryScope(tool), motion?.posterMs);
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
+  return renderFeaturedVariant(host, tool.id, coverFormats(tool), look.templateId ?? index, values, galleryScope(tool), motion?.posterMs, fresh);
 }
+
+onPreviewReset(() => { heldLooks.clear(); templateFiles.clear(); });

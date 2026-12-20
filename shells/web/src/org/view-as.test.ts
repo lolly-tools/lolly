@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { previewGeneration } from '../lib/preview-scope.ts';
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { JSDOM } from 'jsdom';
@@ -157,8 +158,10 @@ test('stopping still clears the tab when the server fails or database deletion b
 test('database deletion has a two second limit', async (ctx) => {
   ctx.mock.timers.enable({ apis: ['setTimeout'] });
   install('indexedDB', { deleteDatabase: () => ({}) });
+  const epoch = previewGeneration();
   const stopped = stopViewAs(async () => new Response(null, { status: 204 }));
   assert.equal(reloads, 0);
+  assert.ok(previewGeneration() > epoch);
   ctx.mock.timers.tick(2000);
   await stopped;
   assert.equal(reloads, 1);
@@ -187,7 +190,9 @@ test('the banner mounts once, measures its height, stays on Escape and reports a
   assert.equal(doc.documentElement.style.getPropertyValue('--view-as-h'), '83px');
   doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
   assert.equal(banner.isConnected, true);
+  const epoch = previewGeneration();
   markViewEnded(doc);
+  assert.ok(previewGeneration() > epoch);
   assert.equal(doc.querySelector('.view-as-banner-title')?.textContent, 'This view has ended.');
   doc.querySelector<HTMLButtonElement>('button')!.click();
   assert.equal(stops, 1);

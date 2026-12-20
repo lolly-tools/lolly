@@ -8,6 +8,8 @@
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { escape as esc } from '../utils.ts';
 import { renderFeaturedPages } from '../lib/featured-render.ts';
+import { forgetPreviewUrl, retainPreviewImage, retainPreviewUrl } from '../lib/preview-urls.ts';
+import { previewGeneration } from '../lib/preview-scope.ts';
 import { stripCarouselNav } from './gallery-carousel.ts';
 
 type PagedDeckHost = HostV1;
@@ -31,7 +33,8 @@ function deckPageFit(ar: number): { w: number; h: number } {
 // so its listeners survive; nav/dots are delegated off .gcar (see wireCarousel).
 // `storedOnly` reads pages already stored and draws nothing: false comes back when
 // the pages are still to draw, true once the card is done with (built, or failed).
-export async function hydratePaged(host: PagedDeckHost, gcar: HTMLElement, toolId: string, tool: PagedDeckTool, opts: { storedOnly?: boolean } = {}): Promise<boolean> {
+export async function hydratePaged(host: PagedDeckHost, gcar: HTMLElement, toolId: string, tool: PagedDeckTool, opts: { storedOnly?: boolean; fresh?: boolean } = {}): Promise<boolean> {
+  const epoch = previewGeneration();
   if (gcar.dataset.pagedDone === '1') return true;
   let urls: string[] | null;
   try {
@@ -43,7 +46,6 @@ export async function hydratePaged(host: PagedDeckHost, gcar: HTMLElement, toolI
   if (!urls) return false;
   const track = gcar.querySelector<HTMLElement>('.gcar-track');
   if (!gcar.isConnected || !track || !urls.length) return true;
-  gcar.dataset.pagedDone = '1';
   const openHref = `#/tool/${esc(toolId)}`;
   // Multi-page content reads as a swipeable STACK, not a flat carousel - the same
   // language as carousel-maker's featured card. Show the first few pages as an offset,
@@ -61,8 +63,26 @@ export async function hydratePaged(host: PagedDeckHost, gcar: HTMLElement, toolI
     // --d = depth: 0 = front (on top), higher = further back. Positioned + z-ordered in CSS.
     `<span class="gcar-deck-page" style="--d:${k}"><img class="gcar-deck-card" style="width:${seed.w.toFixed(2)}%;height:${seed.h.toFixed(2)}%" src="${u}" alt="" aria-hidden="true" decoding="async"></span>`,
   ).join('');
-  track.outerHTML =
+  const deck = gcar.ownerDocument.createElement('div');
+  deck.innerHTML =
     `<a class="gcar-open gcar-deck" href="${openHref}" data-new-tool="${esc(toolId)}" tabindex="-1" aria-hidden="true">${pages}</a>`;
+  const images = [...deck.querySelectorAll('img')];
+  const releases = shown.map(retainPreviewUrl);
+  try {
+    const decoded = await Promise.allSettled(images.map(async img => img.decode()));
+    if (epoch !== previewGeneration() || !gcar.isConnected || !gcar.contains(track) || gcar.hasAttribute('data-retired')) return true;
+    if (decoded.some(result => result.status === 'rejected')) {
+      decoded.forEach((result, i) => {
+        if (result.status === 'rejected') forgetPreviewUrl(shown[i]!);
+      });
+      return !opts.storedOnly;
+    }
+    gcar.dataset.pagedDone = '1';
+    track.replaceWith(...deck.childNodes);
+    images.forEach(retainPreviewImage);
+  } finally {
+    for (const release of releases) release();
+  }
   gcar.classList.add('has-art', 'gcar--deck');   // pages rendered → stop the waiting tracer
   // Correct each card to the decoded image's true aspect (authoritative - covers tools
   // whose rendered page differs from, or omits, its manifest size, incl. wide banners).

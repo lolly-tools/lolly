@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { previewGeneration } from '../lib/preview-scope.ts';
 /**
  * One preview store (plan 373): every picture of a tool render the web shell
  * keeps, stored once by the hash of its bytes.
@@ -298,11 +299,13 @@ export { PREVIEW_MAX_BYTES };
  *  for SVG, shared per content key (lib/preview-urls.ts). Null when the bytes are
  *  not here. */
 export async function pictureSrc(db: Pick<IDBPDatabase, 'get' | 'objectStoreNames'>, key: string): Promise<string | null> {
+  const epoch = previewGeneration();
   const { heldObjectUrl, srcForBlob } = await import('../lib/preview-urls.ts');
+  if (epoch !== previewGeneration()) return null;
   const held = heldObjectUrl(key);
   if (held) return held;
   const row = await readPictureRow(db, key);
-  return row ? srcForBlob(key, blobOfRow(row)) : null;
+  return row && epoch === previewGeneration() ? srcForBlob(key, blobOfRow(row)) : null;
 }
 
 /** The picture an owner holds as the data URL a pre-373 reader was handed, or null.
