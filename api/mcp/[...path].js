@@ -5859,17 +5859,17 @@ function parseCampaignBomV1(raw) {
   }
   topologicalBomSteps(steps);
   const schedule = raw.schedule !== void 0 ? parseScheduleEnvelopeV1(raw.schedule, "schedule") : void 0;
-  let patches;
+  let patches2;
   if (raw.patches !== void 0) {
     if (!isPlainRecord(raw.patches) || Object.keys(raw.patches).length > BOM_HARD_MAX_CELLS) {
       throw new Error("Invalid patches map.");
     }
-    patches = {};
+    patches2 = {};
     for (const [coord3, patchObj] of Object.entries(raw.patches)) {
       if (FORBIDDEN_KEYS.has(coord3) || !coord3.trim() || coord3.length > 240 || !isPlainRecord(patchObj)) {
         throw new Error(`Invalid patch entry for coordinate "${coord3}".`);
       }
-      patches[coord3] = structuredClone(patchObj);
+      patches2[coord3] = structuredClone(patchObj);
     }
   }
   return {
@@ -5885,7 +5885,7 @@ function parseCampaignBomV1(raw) {
     steps,
     ...matrix ? { matrix } : {},
     ...schedule ? { schedule } : {},
-    ...patches ? { patches } : {}
+    ...patches2 ? { patches: patches2 } : {}
   };
 }
 function validateReleasePacketV1(raw) {
@@ -69504,7 +69504,7 @@ function evaluateConstrainedVariants(req) {
   const accentPalette = ["#0f5132", "#1d4ed8", "#111827", "#7c2d12", "#1e3a8a"];
   const pickAccent = (offset) => accentPalette[(Math.floor(prng() * accentPalette.length) + offset) % accentPalette.length];
   const buildBalancedShift = (id5, label6, description, direction2, dyFactor, fontScale, scaleFactor) => {
-    const patches = {};
+    const patches2 = {};
     for (const obj3 of mutableTargets) {
       const p = {};
       const posPin = isPinned(constraintSet.constraints, obj3.id, "position");
@@ -69548,9 +69548,9 @@ function evaluateConstrainedVariants(req) {
         const nextY = clamp2(Math.round(curY + dyFactor * stepNudge), 16, Math.max(16, req.page.height - 48));
         if (nextY !== curY) p.y = nextY;
       }
-      if (Object.keys(p).length > 0) patches[obj3.id] = p;
+      if (Object.keys(p).length > 0) patches2[obj3.id] = p;
     }
-    return { id: id5, label: label6, description, direction: direction2, boxPatches: patches };
+    return { id: id5, label: label6, description, direction: direction2, boxPatches: patches2 };
   };
   rawCandidates.push(
     buildBalancedShift(
@@ -69575,25 +69575,25 @@ function evaluateConstrainedVariants(req) {
     )
   );
   {
-    const patches = {};
+    const patches2 = {};
     const ink = pickAccent(round15);
     for (const obj3 of mutableTargets) {
       if (obj3.kind === "text") {
         const curInk = objectColorOf(obj3).toLowerCase();
         const nextInk = curInk === ink.toLowerCase() ? pickAccent(round15 + 1) : ink;
-        patches[obj3.id] = { fg: nextInk, color: nextInk };
+        patches2[obj3.id] = { fg: nextInk, color: nextInk };
       } else if (obj3.kind === "image") {
         const focalPin = isPinned(constraintSet.constraints, obj3.id, "focal-subject");
         const propPin = isPinned(constraintSet.constraints, obj3.id, "proportions");
         if (focalPin) {
           const focal = focalPin.expected?.focalSubject ?? { x: 50, y: 50, radius: 12 };
-          patches[obj3.id] = {
+          patches2[obj3.id] = {
             fit: propPin ? "contain" : "cover",
             imgpos: "center",
             imageFraming: { x: focal.x, y: focal.y, zoom: 105 }
           };
         } else if (!propPin) {
-          patches[obj3.id] = { fit: obj3.fit === "cover" ? "contain" : "cover", imgpos: "center" };
+          patches2[obj3.id] = { fit: obj3.fit === "cover" ? "contain" : "cover", imgpos: "center" };
         }
       }
     }
@@ -69602,28 +69602,28 @@ function evaluateConstrainedVariants(req) {
       label: "Crisp contrast",
       description: "Refreshes tone and safe framing without disturbing kept positions or wording.",
       direction: "high-contrast",
-      boxPatches: patches
+      boxPatches: patches2
     });
   }
   {
-    const patches = {};
+    const patches2 = {};
     for (const obj3 of mutableTargets) {
       if (obj3.kind !== "image") continue;
       const focalPin = isPinned(constraintSet.constraints, obj3.id, "focal-subject");
       const focal = focalPin?.expected?.focalSubject ?? { x: 50, y: 50, radius: 12 };
-      patches[obj3.id] = {
+      patches2[obj3.id] = {
         fit: "contain",
         imgpos: "center",
         imageFraming: { x: focal.x, y: focal.y, zoom: 100 }
       };
     }
-    if (Object.keys(patches).length > 0) {
+    if (Object.keys(patches2).length > 0) {
       rawCandidates.push({
         id: `ws-safe-frame-${seedStr}-r${round15}`,
         label: "Safe full frame",
         description: "Keeps the full subject comfortably visible inside its frame.",
         direction: "fit-whole",
-        boxPatches: patches
+        boxPatches: patches2
       });
     }
   }
@@ -102389,8 +102389,8 @@ function makeDesignInput(draft, layerId, property4, opts = {}) {
   if (existing2) return existing2;
   const colour = property4 === "fg" || property4 === "fill";
   const base = String(b.name || (property4 === "text" ? "Text" : property4 === "image" ? "Image" : "Object")) + (colour ? " colour" : "");
-  let id5 = base.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^\d|_$/g, "") || "content";
-  if (["image", "text", "font", "background"].includes(id5)) id5 = `editable_${id5}`;
+  let id5 = base.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "") || "content";
+  if (!/^[a-z]/.test(id5) || ["image", "text", "font", "background"].includes(id5)) id5 = `editable_${id5}`;
   const ids3 = new Set(draft.inputs.map((f4) => f4.input.id));
   while (ids3.has(id5)) id5 += "_2";
   const story = v.textDocument?.stories.find((story2) => story2.id === b.textStory), character = story ? textStyleResolver(v.textDocument).character(story, story.paragraphs[0], 0) : void 0;
@@ -104217,16 +104217,16 @@ function lowerPatchSet(ctx, set, target2, pointer3) {
 function colourRefsFor(holder, row) {
   return !!holder.tokens && record28(row) && hasDesignColourRefs([row], COLOUR_FIELDS, "tokenLinks", false);
 }
-function applyAuthoredLayerPatches(rows3, patches, opts = {}) {
+function applyAuthoredLayerPatches(rows3, patches2, opts = {}) {
   const base = opts.pointer ?? "/layerPatches";
-  if (!Array.isArray(patches)) {
-    if (base === "/layerPatches") applyLayerPatches(rows3, patches, { pages: opts.pages });
+  if (!Array.isArray(patches2)) {
+    if (base === "/layerPatches") applyLayerPatches(rows3, patches2, { pages: opts.pages });
     throw new Error(`${base}: layerPatches must be an array.`);
   }
   let current = rows3.slice();
   const notes = [];
   let ctx;
-  patches.forEach((patch, index2) => {
+  patches2.forEach((patch, index2) => {
     const at2 = `${base}/${index2}`;
     let next2 = patch;
     const matches3 = record28(patch) ? current.filter((row) => record28(row) && row.id === patch.id) : [];
@@ -167491,6 +167491,152 @@ var init_collect = __esm({
   }
 });
 
+// engine/src/production/readiness.ts
+function layoutPreview(input, id5, remedy) {
+  const boxes2 = input.boxes ?? [];
+  const matches3 = boxes2.filter((b) => b.id === id5);
+  const box4 = matches3[0];
+  if (!id5 || !box4 || matches3.length !== 1 || box4.locked || box4.hidden || box4.kind !== "text" || input.disabled?.includes(remedy)) return;
+  const patch = patches[remedy];
+  if (Object.entries(patch).every(([key2, value2]) => box4[key2] === value2)) return;
+  const result = validateOperations(
+    boxes2,
+    [{ objectId: id5, opId: remedy, action: "update", patch }],
+    { textDocument: input.textDocument, inheritedRequired: input.inheritedRequired }
+  );
+  if (!result.valid || result.blockedOperations.length) return;
+  return boxes2.map((b) => b === box4 ? { ...box4, ...patch } : b);
+}
+function readiness(input) {
+  const { target: target2, revision, boxes: boxes2, textDocument: textDocument2, policy } = input;
+  if (!revision.trim()) throw new Error("Choose a revision before checking.");
+  const machine = [];
+  const passed = [];
+  const visible2 = boxes2?.filter((b) => !b.hidden) ?? [];
+  const names = new Map(visible2.map((b) => [b.id, b.name || b.id]));
+  let blocked2 = false;
+  function check2({ rule, objectId = "", evidence, mandatory, pass, remedy }) {
+    if (pass === true) {
+      passed.push(objectId ? rule + " / " + objectId : rule);
+      return;
+    }
+    if (mandatory) blocked2 = true;
+    const unknown2 = pass !== false;
+    const supported = !unknown2 && remedy && !input.disabled?.includes(remedy) && layoutPreview(input, objectId, remedy);
+    machine.push({
+      target: target2,
+      revision,
+      objectId,
+      objectName: names.get(objectId) || objectId || "Output",
+      rule,
+      evidence,
+      source: "machine",
+      remedies: supported && remedy ? [remedy] : [],
+      severity: mandatory ? "error" : unknown2 ? "info" : "warn",
+      category: unknown2 ? "check-not-run" : mandatory ? "policy-block" : "advice"
+    });
+  }
+  for (const c of policy?.checks ?? []) check2({
+    rule: c.id,
+    objectId: c.location,
+    mandatory: true,
+    pass: c.state === "undetermined" ? void 0 : c.state === "pass",
+    evidence: c.reason
+  });
+  for (const o of input.observations ?? []) check2(o);
+  if (!boxes2) check2({ rule: "layers", evidence: "Layer data unavailable." });
+  else {
+    const constraints = validateConstraints(boxes2, input.inheritedRequired, { stage: "render", textDocument: textDocument2 });
+    for (const f of constraints.findings) check2({
+      rule: f.code,
+      objectId: f.objectId,
+      evidence: f.message,
+      mandatory: f.code === "unknown-preserved" ? f.tier === "required" : f.blocking,
+      pass: f.code === "unknown-preserved" ? void 0 : false
+    });
+  }
+  if (target2 === "print") {
+    for (const rule of ["bleed", "image DPI", "fonts", "overflow"]) {
+      if (!input.observations?.some((o) => o.rule === rule)) check2({ rule, evidence: "No measurement available." });
+    }
+  }
+  if (target2 === "story") {
+    for (const b of visible2.filter((b2) => b2.kind === "text" || b2.role === "logo")) {
+      check2({
+        rule: "safe area",
+        objectId: b.id,
+        pass: Object.hasOwn(input.safe ?? {}, b.id) ? input.safe?.[b.id] : void 0,
+        evidence: "Keep important content inside the story guides to avoid player controls."
+      });
+    }
+    if (!input.audio) check2({ rule: "speech", evidence: "Speech unknown. Check captions and transcript." });
+    if (input.audio === "silent") passed.push("No speech captions required for silent content");
+    if (input.audio === "speech") {
+      check2({ rule: "captions", pass: input.captions, evidence: "Provide timed captions for speech." });
+      check2({ rule: "transcript", pass: input.transcript, evidence: "Include a transcript for readers." });
+    }
+    check2({ rule: "reduced motion", pass: input.reducedMotion, evidence: "Offer a still reading version." });
+  }
+  if (target2 === "document") {
+    const content2 = visible2.filter((b) => ["text", "image"].includes(b.kind ?? ""));
+    const order = input.readingOrder;
+    const ids3 = new Set(order);
+    const heading = content2.find((b) => ["title", "heading"].includes(b.role ?? ""));
+    const body = content2.find((b) => b.role === "body");
+    if (order && heading && body && ids3.has(heading.id) && ids3.has(body.id)) {
+      check2({
+        rule: "heading order",
+        objectId: heading.id,
+        pass: order.indexOf(heading.id) < order.indexOf(body.id),
+        evidence: "The body comes before the heading. Check the reading sequence."
+      });
+    }
+    check2({
+      rule: "reading order",
+      pass: !order || !content2.length ? void 0 : order.length === content2.length && ids3.size === order.length && content2.every((b) => ids3.has(b.id)) && new Set(content2.map((b) => b.id)).size === content2.length,
+      evidence: "Check that each layer occurs once and headings precede related text."
+    });
+    if (!input.observations?.some((o) => o.rule === "contrast")) check2({ rule: "contrast", evidence: "No colour measurement available." });
+    for (const b of content2) {
+      if (b.kind === "image") check2({
+        rule: "alternative text",
+        objectId: b.id,
+        pass: Boolean([b.altText, b.alt].some((value2) => typeof value2 === "string" && value2.trim())) || b.decorative === true,
+        evidence: "Describe the image or confirm that the image is decorative."
+      });
+      if (b.kind === "text" && ["title", "heading", "subtitle"].includes(b.role ?? "") && /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(extractObjectText(b, textDocument2))) {
+        check2({
+          rule: "RTL heading",
+          objectId: b.id,
+          pass: b.textDirection === "rtl",
+          evidence: "Check right-to-left punctuation and number placement.",
+          remedy: "rtl"
+        });
+      }
+    }
+  }
+  return {
+    revision,
+    target: target2,
+    blocked: blocked2,
+    machine,
+    passed,
+    reportSha256: policy?.reportSha256,
+    human: []
+  };
+}
+var patches;
+var init_readiness = __esm({
+  "engine/src/production/readiness.ts"() {
+    "use strict";
+    init_what_stays();
+    patches = {
+      contrast: { fg: "#000000", bg: "#ffffff" },
+      rtl: { textDirection: "rtl" }
+    };
+  }
+});
+
 // engine/src/production.ts
 var init_production = __esm({
   "engine/src/production.ts"() {
@@ -167502,6 +167648,7 @@ var init_production = __esm({
     init_repair();
     init_collect();
     init_motion();
+    init_readiness();
   }
 });
 
@@ -180087,6 +180234,7 @@ __export(src_exports, {
   layoutDesignText: () => layoutDesignText,
   layoutFindings: () => layoutFindings,
   layoutNamePrior: () => layoutNamePrior,
+  layoutPreview: () => layoutPreview,
   learningExportKey: () => learningExportKey,
   learningHandoff: () => learningHandoff,
   learningPath: () => learningPath,
@@ -180541,6 +180689,7 @@ __export(src_exports, {
   readXcf: () => readXcf,
   readXlsx: () => readXlsx,
   readZip: () => readZip,
+  readiness: () => readiness,
   readingOrder: () => readingOrder,
   readingOrderOf: () => readingOrderOf,
   rebrandPptxParts: () => rebrandPptxParts,

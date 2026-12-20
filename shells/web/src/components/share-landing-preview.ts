@@ -22,6 +22,7 @@ export interface ShareLandingHandle {
   outcomesEl: HTMLElement;
   update(state: ShareLandingState): void;
   syncOutcomes(): void;
+  requestOutcome(outcome: 'copy' | 'collab'): void;
 }
 
 export function mountShareLandingCue(
@@ -89,8 +90,14 @@ export function mountShareLandingCue(
 
   function findCollabSection(): HTMLElement | null {
     return dialog.querySelector<HTMLElement>(
-      '.share-private-collab, [data-share-section*="collab" i], [data-share-section*="team" i]',
+      '.share-private-collab, .share-work-collab, [data-share-section*="collab" i]',
     )?.closest<HTMLElement>('details, section') ?? null;
+  }
+
+  let pending: 'copy' | 'collab' | undefined;
+  function requestOutcome(outcome: 'copy' | 'collab') {
+    pending = outcome;
+    syncOutcomes();
   }
 
   function syncOutcomes(): void {
@@ -132,6 +139,11 @@ export function mountShareLandingCue(
       });
     }
 
+    const requested = items.find(item => item.id === pending);
+    if (requested) {
+      pending = undefined;
+      requested.run();
+    }
     outcomesEl.replaceChildren();
     if (items.length < 2) {
       outcomesEl.hidden = true;
@@ -167,5 +179,5 @@ export function mountShareLandingCue(
     firstScreen.textContent = screen;
   }
 
-  return { previewEl, outcomesEl, update, syncOutcomes };
+  return { previewEl, outcomesEl, update, syncOutcomes, requestOutcome };
 }

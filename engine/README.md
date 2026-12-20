@@ -546,8 +546,9 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `production/compare.ts` |  | no | `tests/compare.test.ts` | – |
 | `production/contract.ts` |  | no | indirect | – |
 | `production/motion.ts` | Encoded delivery requirements and explicitly sampled appearance coverage. | no | none | – |
+| `production/readiness.ts` | Destination checks for a specific rendition, with separate author observations and reversible layout previews. | no | `tests/readiness.test.ts` | – |
 | `production/repair.ts` |  | no | none | – |
-| `production/report.ts` |  | no | none | – |
+| `production/report.ts` |  | no | indirect | – |
 | `production/types.ts` | Scoped still-output contracts. | no | none | – |
 | `provenance-defaults.ts` | Whether an export carries provenance marks WHEN NOBODY SAID. | yes | `tests/provenance-defaults.test.ts` | – |
 | `psd-adjustments.ts` | Photoshop adjustment layers as values (plans/289 M3, item 5): Levels, Curves, Hue/Saturation, Brightness/Contrast, Exposure, Invert, Color Balance and Black & White, read from their tagged blocks. | no | `tests/psd-adjustments.test.ts` | – |

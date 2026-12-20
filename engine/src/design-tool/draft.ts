@@ -67,8 +67,8 @@ export function makeDesignInput(draft: DesignToolDraftV1, layerId: string, prope
   if (existing) return existing;
   const colour = property === 'fg' || property === 'fill';
   const base = String(b.name || (property === 'text' ? 'Text' : property === 'image' ? 'Image' : 'Object')) + (colour ? ' colour' : '');
-  let id = base.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^\d|_$/g, '') || 'content';
-  if (['image', 'text', 'font', 'background'].includes(id)) id = `editable_${id}`;
+  let id = base.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/_$/, '') || 'content';
+  if (!/^[a-z]/.test(id) || ['image', 'text', 'font', 'background'].includes(id)) id = `editable_${id}`;
   const ids = new Set(draft.inputs.map(f => f.input.id));
   while (ids.has(id)) id += '_2';
   const story=v.textDocument?.stories.find(story=>story.id===b.textStory),character=story?textStyleResolver(v.textDocument!).character(story,story.paragraphs[0]!,0):undefined;

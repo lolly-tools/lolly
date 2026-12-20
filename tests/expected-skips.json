@@ -2117,6 +2117,13 @@
       "owner": "tests"
     },
     {
+      "file": "tests/guided-work.test.ts",
+      "fullName": "Work enforces Design bindings and a second project member reads the reviewed revision",
+      "reason": "set LOLLY_GUIDED_WORK_ROOT to a Work checkout",
+      "capability": "environment",
+      "owner": "tests"
+    },
+    {
       "file": "tests/history-adapters.browser.test.ts",
       "fullName": "Snippet history retains an uploaded icon version after replacement and mobile history stays reachable",
       "reason": "LOLLY_HISTORY_TEST_URL not set (serve the web shell and point it here)",
@@ -2168,6 +2175,13 @@
     {
       "file": "tests/invited-first-use.browser.test.ts",
       "fullName": "a fresh phone profile opens the requested work before any gallery",
+      "reason": "set LOLLY_ARRIVAL_TEST_URL to a local Vite shell",
+      "capability": "environment",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/invited-first-use.browser.test.ts",
+      "fullName": "a signed-out phone replaces the photo and submits one revision for the next reviewer",
       "reason": "set LOLLY_ARRIVAL_TEST_URL to a local Vite shell",
       "capability": "environment",
       "owner": "tests"

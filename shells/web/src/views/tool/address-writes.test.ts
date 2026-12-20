@@ -171,3 +171,23 @@ test('a document too large for a link writes the pointer form, and only with a s
   assert.match(durable, /localHistorySlot\(tview\.host\.state, tview\.tool\.manifest\) === slot/, 'the slot a reload of this entry resumes');
   assert.match(read('views/tool/shared.ts'), /\.\.\.\(device \? \{ deviceLink: device \} : \{\}\)/, 'Share gets the device link');
 });
+
+test('guided Share focuses a late collab section and can switch the same panel to copy', async t => {
+  const { registerShareSection, _clearShareSectionsForTests } = await import('../../lib/share-sections.ts');
+  t.after(_clearShareSectionsForTests);
+  const root = document.createElement('div');
+  document.body.replaceChildren(root);
+  const section = document.createElement('section');
+  section.className = 'share-work-collab';
+  section.innerHTML = '<h3>Work together</h3><button>Join</button>';
+  registerShareSection(async () => section);
+  const share = mountExportShare(root, () => ({ toolId: 'design', baseParts: ['bx=a'] }));
+  t.after(() => share.destroy());
+  const open = (outcome: string) => root.dispatchEvent(new CustomEvent('lolly:share-open', { cancelable: true, detail: { outcome } }));
+  assert.equal(open('collab'), false);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.activeElement?.textContent, 'Join');
+  assert.ok(document.activeElement?.closest('details')?.open);
+  assert.equal(open('copy'), false);
+  assert.equal(document.activeElement, document.querySelector('.share-link-field'));
+});

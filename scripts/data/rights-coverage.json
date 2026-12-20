@@ -400,7 +400,7 @@
       "kind": "delivery",
       "title": "Text and text asset exports (Markdown, HTML, RTF, DOCX, ODT)",
       "status": "not-assessed",
-      "code": ["shells/web/src/views/text.ts", "shells/web/src/views/text/presentation.ts", "shells/web/src/views/assets/details-sheet.ts", "shells/web/src/lib/text-doc-export.ts"],
+      "code": ["shells/web/src/views/text.ts", "shells/web/src/views/text/presentation.ts", "shells/web/src/views/assets/details-sheet.ts", "shells/web/src/lib/text-doc-export.ts", "shells/web/src/views/readiness-panel.ts"],
       "note": "Text the person wrote or kept as an asset. No source record exists for quoted text, and nothing is inferred from a quotation or a name (plan 253, section 6.2)."
     },
     {
