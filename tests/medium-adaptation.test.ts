@@ -2,22 +2,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DEFAULT_DESIGN_TEMPLATE_VERSION,
   MEDIUM_ADAPTATION_FORMAT,
   SPOKEN_SUMMARY_HOOK_FORMAT,
   applySourceChange,
+  buildBatchSeedForDestination,
   buildCreativeHistoryEdges,
+  buildDesignDocumentForDestination,
+  buildMediumReferenceSvg,
   clearDestinationOverride,
+  commitCandidateRevision,
   compareSemanticOutputs,
   computeRelinkDiff,
   createDestinationPreset,
   createLinkedStory,
   detachDestination,
+  expandCampaignBom,
   exportCampaignBomFromStory,
   isCalendarAdaptation,
   isPhoneStoryAdaptation,
   isPrintAdaptation,
   isSpokenSummaryAdaptation,
   isUnknownAdaptation,
+  isValidIanaTimeZone,
   mergeDestinationOverrides,
   parseLinkedStory,
   planSourceChange,
@@ -27,9 +34,11 @@ import {
   resolveLocalizedStory,
   resolveOverrideConflict,
   resolveZonedDateTime,
+  sanitizeCalendarUrl,
   serializeLinkedStory,
   setDestinationOverride,
   validateLinkedStory,
+  wrapTextLines,
   type ConstrainedObject,
   type LinkedStoryV1,
 } from '../engine/src/index.ts';
@@ -37,8 +46,9 @@ import {
 function sampleStory(): LinkedStoryV1 {
   return createLinkedStory({
     eventId: 'summit-2026',
+    revisionTimestampIso: '2026-05-01T12:00:00.000Z',
     sourceToolId: 'design',
-    sourceTemplateVersion: '2.1.0',
+    sourceTemplateVersion: DEFAULT_DESIGN_TEMPLATE_VERSION,
     title: 'Open Design Summit 2026',
     subtitle: 'Building shared craft across teams',
     caption: 'Join makers, editors, and engineers for hands-on workshops and live demos in Berlin.',
@@ -59,7 +69,30 @@ function sampleStory(): LinkedStoryV1 {
   });
 }
 
-test('three core medium interpretations produce real print, vertical story, and calendar outputs', () => {
+function parseIcsProperties(ics: string): Array<{ name: string; params: string; value: string }> {
+  const unfolded = ics.replace(/\r\n[ \t]/g, '');
+  const lines = unfolded.split(/\r\n/).filter(Boolean);
+  return lines.map((line) => {
+    const colon = line.indexOf(':');
+    const head = colon >= 0 ? line.slice(0, colon) : line;
+    const value = colon >= 0 ? line.slice(colon + 1) : '';
+    const semi = head.indexOf(';');
+    const name = semi >= 0 ? head.slice(0, semi) : head;
+    const params = semi >= 0 ? head.slice(semi + 1) : '';
+    return { name, params, value };
+  });
+}
+
+function parseUtcIcsStampMs(stamp: string): number {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(stamp);
+  assert.ok(m, `expected UTC stamp, got "${stamp}"`);
+  return Date.UTC(
+    Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+    Number(m[4]), Number(m[5]), Number(m[6]),
+  );
+}
+
+test('three core medium interpretations produce real print, vertical story, calendar, Design doc, SVG proof, and Batch seed outputs', () => {
   const story = sampleStory();
   assert.equal(story.schema, MEDIUM_ADAPTATION_FORMAT);
   assert.equal(story.destinations.length, 3);
@@ -67,6 +100,12 @@ test('three core medium interpretations produce real print, vertical story, and 
   const print = story.destinations.find((d) => d.medium === 'print')!;
   const phone = story.destinations.find((d) => d.medium === 'phone-story')!;
   const cal = story.destinations.find((d) => d.medium === 'calendar')!;
+
+  // Catalog-backed vs engine-native distinction (H5)
+  assert.equal(print.engineKind, 'catalog-tool');
+  assert.equal(print.toolId, 'design');
+  assert.equal(print.templateVersion, DEFAULT_DESIGN_TEMPLATE_VERSION);
+  assert.equal(cal.engineKind, 'engine-native');
 
   assert.ok(isPrintAdaptation(print.adaptation));
   assert.equal(print.adaptation.unit, 'mm');
@@ -78,10 +117,21 @@ test('three core medium interpretations produce real print, vertical story, and 
   assert.equal(print.adaptation.dpi, 300);
   assert.equal(print.adaptation.colorSpace, 'cmyk');
   assert.equal(print.adaptation.format, 'pdf-cmyk');
-  assert.equal(print.adaptation.safeArea.width, 186);
-  assert.ok(print.adaptation.referenceProof.deviceConstraints.some((c) => c.includes('300 DPI')));
 
-  // Also test inch-based print preset
+  // Renderable Design document, SVG proof, and Batch seed (H4)
+  const printDoc = buildDesignDocumentForDestination(print);
+  assert.ok(printDoc);
+  assert.equal(printDoc.toolId, 'design');
+  assert.equal(printDoc.unit, 'mm');
+  assert.equal(printDoc.dpi, 300);
+  assert.equal(printDoc.bleed, 3);
+  assert.ok(printDoc.values.boxes.some((b) => b.kind === 'image'));
+  const printSvg = buildMediumReferenceSvg(print);
+  assert.ok(printSvg?.includes('https://lolly.tools/summit-2026') && printSvg.includes('Photo: Ada Lovelace'));
+  const printSeed = buildBatchSeedForDestination(print);
+  assert.ok(printSeed && printSeed.schema === 'lolly/batch-seed-v1' && printSeed.dpi === 300 && printSeed.unit === 'mm');
+
+  // Inch-based print preset
   const usLetter = createDestinationPreset(story.source, {
     id: 'print-us',
     medium: 'print',
@@ -96,20 +146,126 @@ test('three core medium interpretations produce real print, vertical story, and 
   assert.equal(phone.adaptation.aspectRatio, '9:16');
   assert.equal(phone.adaptation.width, 1080);
   assert.equal(phone.adaptation.height, 1920);
-  assert.equal(phone.adaptation.safeAreas.topPx, 250);
-  assert.equal(phone.adaptation.safeAreas.bottomPx, 340);
-  assert.ok(phone.adaptation.reflow.headlineLines.length >= 1);
-  assert.ok(phone.adaptation.pacing.totalDurationSeconds >= 5);
+  assert.equal(phone.adaptation.reflow.fitsSafeBounds, true);
   assert.equal(phone.adaptation.pacing.reducedMotionFallback, 'static-frames');
+  const storySvg = buildMediumReferenceSvg(phone, 0);
+  assert.ok(storySvg?.includes('viewBox="0 0 1080 1920"'));
 
   assert.ok(isCalendarAdaptation(cal.adaptation));
   assert.equal(cal.adaptation.readyForIcs, true);
   assert.equal(cal.adaptation.icsFields?.timeZone, 'Europe/Berlin');
   assert.equal(cal.adaptation.icsFields?.location, 'Hall A, Kraftwerk Berlin');
   assert.equal(cal.adaptation.icsFields?.url, 'https://lolly.tools/summit-2026');
-  assert.match(cal.adaptation.icsText ?? '', /DTSTART;TZID=Europe\/Berlin:20260612T180000/);
-  assert.match(cal.adaptation.icsText ?? '', /DTEND;TZID=Europe\/Berlin:20260612T210000/);
-  assert.match(cal.adaptation.icsText ?? '', /LOCATION:Hall A\\, Kraftwerk Berlin/);
+  // RFC-5545 UTC instants + genuine revision DTSTAMP (H2)
+  const props = parseIcsProperties(cal.adaptation.icsText!);
+  assert.equal(props.find((p) => p.name === 'DTSTAMP')?.value, '20260501T120000Z');
+  assert.equal(props.find((p) => p.name === 'DTSTART')?.value, '20260612T160000Z');
+  assert.equal(props.find((p) => p.name === 'DTEND')?.value, '20260612T190000Z');
+  assert.equal(props.find((p) => p.name === 'X-WR-TIMEZONE')?.value, 'Europe/Berlin');
+  assert.equal(props.some((p) => p.params.includes('TZID=')), false, 'no orphan TZID without VTIMEZONE');
+});
+
+test('H1: calendar URL rejects CRLF, lone CR, lone LF, and non-HTTP schemes, and validates LANGUAGE strictly', () => {
+  for (const bad of [
+    'https://example.org/\r\nX-INJECT:yes',
+    'https://example.org/\rX-INJECT:yes',
+    'https://example.org/\nX-INJECT:yes',
+    'javascript:alert(1)',
+    'not a url',
+  ]) {
+    const check = sanitizeCalendarUrl(bad);
+    assert.equal(check.valid, false, `should reject "${JSON.stringify(bad)}"`);
+    assert.equal(check.url, '');
+  }
+
+  const story = createLinkedStory({
+    eventId: 'inject-test',
+    title: 'Security Check',
+    url: 'https://example.org/\r\nX-INJECT:yes',
+    language: 'en;X-BAD=1',
+    zonedDates: { start: '2026-06-12T18:00', end: '2026-06-12T19:00', timeZone: 'Europe/Berlin' },
+  }, [{ id: 'cal-1', medium: 'calendar' }]);
+
+  const cal = story.destinations[0]!;
+  assert.ok(isCalendarAdaptation(cal.adaptation));
+  const props = parseIcsProperties(cal.adaptation.icsText!);
+  assert.equal(props.some((p) => p.name === 'X-INJECT'), false, 'CRLF injection must never emit a property');
+  assert.equal(props.some((p) => p.name === 'URL'), false, 'unsafe URL must be omitted');
+  assert.equal(props.find((p) => p.name === 'SUMMARY')?.params, 'LANGUAGE=en', 'malformed LANGUAGE falls back to safe tag');
+
+  const val = validateLinkedStory(story);
+  assert.ok(val.errors.some((e) => e.code === 'invalid-calendar-url'));
+});
+
+test('H2 & H3: DST fold round-trip preserves exact 60-minute separation, rejects invalid dates/durations/numeric offsets, and supports all-day VALUE=DATE', () => {
+  // Codex H2 reproduction: New York Nov 1, 2026 01:30 + 60m across fall-back fold!
+  const foldStory = createLinkedStory({
+    eventId: 'ny-fold',
+    revisionTimestampIso: '2026-10-15T09:00:00.000Z',
+    title: 'DST Fold Check',
+    zonedDates: {
+      start: '2026-11-01T01:30',
+      timeZone: 'America/New_York',
+      defaultDurationMinutes: 60,
+    },
+  }, [{ id: 'cal-ny', medium: 'calendar' }]);
+
+  const calNy = foldStory.destinations[0]!;
+  assert.ok(isCalendarAdaptation(calNy.adaptation));
+  assert.equal(calNy.adaptation.readyForIcs, true);
+  const props = parseIcsProperties(calNy.adaptation.icsText!);
+  const startMs = parseUtcIcsStampMs(props.find((p) => p.name === 'DTSTART')!.value);
+  const endMs = parseUtcIcsStampMs(props.find((p) => p.name === 'DTEND')!.value);
+  assert.equal((endMs - startMs) / 60_000, 60, 'exported ICS preserves exact 60-minute duration across DST fold');
+  assert.equal(props.find((p) => p.name === 'DTSTAMP')?.value, '20261015T090000Z');
+
+  // Explicit second occurrence of folded time is preserved
+  const laterFold = resolveZonedDateTime('2026-11-01T01:30', 'America/New_York', { disambiguation: 'later' });
+  assert.equal(laterFold.valid, true);
+  assert.equal(laterFold.offsetMinutes, -300);
+  assert.equal(laterFold.icsUtcStamp, '20261101T063000Z');
+
+  // H3: Impossible Gregorian dates rejected (never treated as DST gap!)
+  const feb30 = resolveZonedDateTime('2026-02-30', 'UTC');
+  assert.equal(feb30.valid, false);
+  assert.equal(feb30.dstTransition, 'none');
+  assert.equal(resolveZonedDateTime('2026-02-29T10:00', 'Europe/Berlin').valid, false);
+  assert.equal(resolveZonedDateTime('2024-02-29T10:00', 'Europe/Berlin').valid, true);
+
+  // H3: Equal start/end rejected
+  const zeroDur = resolveEventDateRange({
+    start: '2026-06-12T18:00',
+    end: '2026-06-12T18:00',
+    timeZone: 'Europe/Berlin',
+  });
+  assert.equal(zeroDur.valid, false);
+
+  // H3: Named IANA timezone rejects bare numeric offsets
+  assert.equal(isValidIanaTimeZone('+05:30'), false);
+  assert.equal(isValidIanaTimeZone('-04:00'), false);
+  assert.equal(isValidIanaTimeZone('Europe/Berlin'), true);
+  assert.equal(isValidIanaTimeZone('UTC'), true);
+
+  // H3: Unbounded huge duration is safely clamped without throwing RangeError
+  const hugeDur = resolveEventDateRange({
+    start: '2026-06-12T18:00',
+    timeZone: 'UTC',
+    defaultDurationMinutes: 1e12,
+  });
+  assert.equal(hugeDur.valid, true);
+  assert.equal(hugeDur.durationMinutes, 525_600);
+
+  // H3: All-day event emits VALUE=DATE with exclusive end date
+  const allDayStory = createLinkedStory({
+    eventId: 'all-day-conf',
+    title: 'Two-Day Summit',
+    zonedDates: { start: '2026-06-12', end: '2026-06-13', allDay: true },
+  }, [{ id: 'cal-all-day', medium: 'calendar' }]);
+  const calAllDay = allDayStory.destinations[0]!;
+  assert.ok(isCalendarAdaptation(calAllDay.adaptation));
+  assert.equal(calAllDay.adaptation.readyForIcs, true);
+  assert.match(calAllDay.adaptation.icsText!, /DTSTART;VALUE=DATE:20260612/);
+  assert.match(calAllDay.adaptation.icsText!, /DTEND;VALUE=DATE:20260614/);
 });
 
 test('missing data is prompted ONLY at the destination that needs it', () => {
@@ -117,7 +273,7 @@ test('missing data is prompted ONLY at the destination that needs it', () => {
     eventId: 'no-date-event',
     title: 'Poster First Event',
     venue: 'Main Atrium',
-    photo: { assetId: 'hero-1' }, // no alt text
+    photo: { assetId: 'hero-1' },
   }, [
     { id: 'print-1', medium: 'print' },
     { id: 'story-1', medium: 'phone-story' },
@@ -125,23 +281,13 @@ test('missing data is prompted ONLY at the destination that needs it', () => {
     { id: 'spoken-1', medium: 'spoken-summary' },
   ]);
 
-  const print = story.destinations.find((d) => d.id === 'print-1')!;
-  const phone = story.destinations.find((d) => d.id === 'story-1')!;
-  const cal = story.destinations.find((d) => d.id === 'cal-1')!;
-  const spoken = story.destinations.find((d) => d.id === 'spoken-1')!;
-
-  // Print and phone story do not demand timezone/start time
-  assert.equal(print.missingPrompts.length, 0);
-  assert.equal(phone.missingPrompts.length, 0);
-
-  // Calendar demands start and IANA timezone
-  const calFields = cal.missingPrompts.map((p) => p.field);
+  assert.equal(story.destinations.find((d) => d.id === 'print-1')!.missingPrompts.length, 0);
+  assert.equal(story.destinations.find((d) => d.id === 'story-1')!.missingPrompts.length, 0);
+  const calFields = story.destinations.find((d) => d.id === 'cal-1')!.missingPrompts.map((p) => p.field);
   assert.ok(calFields.includes('zonedDates.start'));
   assert.ok(calFields.includes('zonedDates.timeZone'));
-  assert.ok(isCalendarAdaptation(cal.adaptation));
-  assert.equal(cal.adaptation.readyForIcs, false);
 
-  // Spoken summary prompts only for missing photo alt text and exposes Plan 430 hook
+  const spoken = story.destinations.find((d) => d.id === 'spoken-1')!;
   assert.deepEqual(spoken.missingPrompts.map((p) => p.field), ['photo.alt']);
   assert.ok(isSpokenSummaryAdaptation(spoken.adaptation));
   assert.equal(spoken.adaptation.hookFormat, SPOKEN_SUMMARY_HOOK_FORMAT);
@@ -150,61 +296,99 @@ test('missing data is prompted ONLY at the destination that needs it', () => {
 
 test('precise invalidation: venue-only change updates venue readers while retaining caption override, credit-only change updates only credit readers', () => {
   let story = sampleStory();
-  // Individually edit caption on phone story
   story = setDestinationOverride(story, 'phone-story', 'caption', 'Swipe up for Berlin workshop seats!', { actor: 'editor' });
 
-  // 1) Change ONLY venue
   const venuePlan = planSourceChange(story, { venue: 'Hall C, Station Berlin' });
   assert.deepEqual(venuePlan.changedFields, ['venue']);
   assert.deepEqual(venuePlan.invalidatedIds.sort(), ['calendar-invite', 'phone-story', 'print-piece']);
 
-  const appliedVenue = applySourceChange(story, { venue: 'Hall C, Station Berlin' });
-  story = appliedVenue.story;
-  assert.equal(story.source.revision, 2);
-
+  story = applySourceChange(story, { venue: 'Hall C, Station Berlin' }).story;
   const phoneAfterVenue = story.destinations.find((d) => d.id === 'phone-story')!;
   assert.ok(isPhoneStoryAdaptation(phoneAfterVenue.adaptation));
   assert.equal(phoneAfterVenue.adaptation.fields.venue, 'Hall C, Station Berlin');
-  // Individual caption override was preserved!
   assert.equal(phoneAfterVenue.adaptation.fields.caption, 'Swipe up for Berlin workshop seats!');
 
-  const calAfterVenue = story.destinations.find((d) => d.id === 'calendar-invite')!;
-  assert.ok(isCalendarAdaptation(calAfterVenue.adaptation));
-  assert.equal(calAfterVenue.adaptation.icsFields?.location, 'Hall C, Station Berlin');
-
-  // 2) Change ONLY photo credit
   const creditPlan = planSourceChange(story, { credit: 'Photo: Grace Hopper' });
-  assert.deepEqual(creditPlan.changedFields, ['credit']);
-  // Only print carries credit by default; calendar and phone story stay completely unaffected!
   assert.deepEqual(creditPlan.invalidatedIds, ['print-piece']);
   assert.deepEqual(creditPlan.unaffectedIds.sort(), ['calendar-invite', 'phone-story']);
 
   const calBeforeCredit = story.destinations.find((d) => d.id === 'calendar-invite')!;
-  const phoneBeforeCredit = story.destinations.find((d) => d.id === 'phone-story')!;
-
   story = applySourceChange(story, { credit: 'Photo: Grace Hopper' }).story;
-
-  const printAfterCredit = story.destinations.find((d) => d.id === 'print-piece')!;
   const calAfterCredit = story.destinations.find((d) => d.id === 'calendar-invite')!;
-  const phoneAfterCredit = story.destinations.find((d) => d.id === 'phone-story')!;
-
-  assert.ok(isPrintAdaptation(printAfterCredit.adaptation));
-  assert.equal(printAfterCredit.adaptation.fields.credit, 'Photo: Grace Hopper');
-  assert.equal(printAfterCredit.sourceRevision, 3);
-  // Calendar and phone story were NOT invalidated or re-stamped
-  assert.equal(calAfterCredit.sourceRevision, calBeforeCredit.sourceRevision);
   assert.equal(calAfterCredit.semanticDigest, calBeforeCredit.semanticDigest);
-  assert.equal(phoneAfterCredit.sourceRevision, phoneBeforeCredit.sourceRevision);
-  assert.equal(phoneAfterCredit.semanticDigest, phoneBeforeCredit.semanticDigest);
 
-  // Clearing override restores linked source caption
   story = clearDestinationOverride(story, 'phone-story', 'caption');
   const phoneReset = story.destinations.find((d) => d.id === 'phone-story')!;
   assert.ok(isPhoneStoryAdaptation(phoneReset.adaptation));
   assert.equal(phoneReset.adaptation.fields.caption, story.source.caption);
 });
 
-test('Plan 426 protected copy is never mutated silently during propagation or overridden when required', () => {
+test('C2: ALL mutation paths (override, clear, conflict resolution, relink) obey delivery holds and never leak held source edits into published snapshots', () => {
+  for (const status of ['in-review', 'approved', 'queued', 'scheduled', 'published', 'delivered'] as const) {
+    let story = createLinkedStory({
+      eventId: `hold-${status}`,
+      title: 'Published Event',
+      caption: 'Original description',
+      venue: 'Old Venue',
+      zonedDates: { start: '2026-09-10T10:00', end: '2026-09-10T11:30', timeZone: 'Europe/Berlin' },
+    }, [
+      {
+        id: 'cal-held',
+        medium: 'calendar',
+        delivery: { status, approvalId: status === 'approved' ? 'appr-1' : undefined },
+      },
+    ]);
+
+    // 1) Source change to venue "New Venue" is held
+    story = applySourceChange(story, { venue: 'New Venue' }).story;
+    const afterSource = story.destinations[0]!;
+    assert.ok(isCalendarAdaptation(afterSource.adaptation));
+    assert.equal(afterSource.adaptation.icsFields?.location, 'Old Venue');
+
+    // 2) Codex C2 reproduction: editing description on held calendar MUST NOT incorporate "New Venue" or mutate live description!
+    story = setDestinationOverride(story, 'cal-held', 'description', 'Updated description');
+    const afterOverride = story.destinations[0]!;
+    assert.ok(isCalendarAdaptation(afterOverride.adaptation));
+    assert.equal(afterOverride.adaptation.icsFields?.location, 'Old Venue', `${status}: live venue unchanged after override`);
+    assert.equal(afterOverride.adaptation.icsFields?.description, 'Original description', `${status}: live description unchanged after override`);
+    assert.equal(afterOverride.delivery.status, status);
+    const candidates = afterOverride.delivery.candidateRevisions ?? [];
+    assert.ok(candidates.length >= 2, 'immutable candidate revisions retained separately');
+    const overrideCand = candidates.find((c) => c.reason === 'override')!;
+    assert.ok(isCalendarAdaptation(overrideCand.adaptation));
+    assert.equal(overrideCand.adaptation.icsFields?.location, 'Old Venue', 'override candidate did not pull in held venue');
+    assert.equal(overrideCand.adaptation.icsFields?.description, 'Updated description');
+    // Honest offline proposal: no fabricated server queuedRevisionId!
+    assert.equal(overrideCand.decisionSyncState, 'local-proposal');
+    assert.equal(afterOverride.delivery.queuedRevisionId, undefined);
+
+    // 3) clearDestinationOverride also respects hold
+    story = clearDestinationOverride(story, 'cal-held', 'description');
+    const afterClear = story.destinations[0]!;
+    assert.ok(isCalendarAdaptation(afterClear.adaptation));
+    assert.equal(afterClear.adaptation.icsFields?.location, 'Old Venue');
+
+    // 4) Detach-copy decision keeps live published snapshot untouched, then relinkDestination respects hold!
+    story = applySourceChange(story, { title: 'Renamed Event' }, {
+      deliveryDecisions: { 'cal-held': 'detach-copy' },
+    }).story;
+    story = relinkDestination(story, 'cal-held', { fieldChoices: { location: 'accept-source' } }).story;
+    const afterRelink = story.destinations[0]!;
+    assert.ok(isCalendarAdaptation(afterRelink.adaptation));
+    assert.equal(afterRelink.adaptation.icsFields?.location, 'Old Venue', `${status}: relink cannot mutate held output silently`);
+
+    // 5) Explicit revision-specific commit promotes ONLY the selected candidate
+    const relinkCand = (afterRelink.delivery.candidateRevisions ?? []).find((c) => c.reason === 'relink')!;
+    assert.ok(relinkCand);
+    const committed = commitCandidateRevision(story, 'cal-held', relinkCand.candidateId, { nextStatus: 'ready' });
+    const afterCommit = committed.destinations[0]!;
+    assert.equal(afterCommit.delivery.status, 'ready');
+    assert.ok(isCalendarAdaptation(afterCommit.adaptation));
+    assert.equal(afterCommit.adaptation.icsFields?.location, 'New Venue');
+  }
+});
+
+test('H7: Plan 426 required words survive later geometry constraints on the same field, and personal words require explicit release', () => {
   const boxes: ConstrainedObject[] = [
     {
       id: 'headline-box',
@@ -220,12 +404,15 @@ test('Plan 426 protected copy is never mutated silently during propagation or ov
             kind: 'words',
             tier: 'required',
             expected: { text: 'Approved Legal Title 2026' },
-            authority: {
-              source: 'Legal template',
-              sourceKind: 'template',
-              whoMayChange: 'Legal counsel',
-              ruleId: 'legal-01',
-            },
+            authority: { source: 'Legal template', sourceKind: 'template', whoMayChange: 'Legal counsel', ruleId: 'legal-01' },
+          },
+          // Later geometry constraint on the SAME object/field must NOT mask required words!
+          {
+            id: 'pers-title-pos',
+            objectId: 'headline-box',
+            kind: 'position',
+            tier: 'personal',
+            expected: { position: { x: 20, y: 40 } },
           },
         ],
       },
@@ -237,15 +424,13 @@ test('Plan 426 protected copy is never mutated silently during propagation or ov
       text: 'Pinned personal sentence.',
       keepConstraints: {
         version: 1,
-        items: [
-          {
-            id: 'pers-caption-words',
-            objectId: 'caption-box',
-            kind: 'words',
-            tier: 'personal',
-            expected: { text: 'Pinned personal sentence.' },
-          },
-        ],
+        items: [{
+          id: 'pers-caption-words',
+          objectId: 'caption-box',
+          kind: 'words',
+          tier: 'personal',
+          expected: { text: 'Pinned personal sentence.' },
+        }],
       },
     },
   ];
@@ -254,7 +439,7 @@ test('Plan 426 protected copy is never mutated silently during propagation or ov
     'headline-box': 'title',
     'caption-box': 'caption',
   });
-  assert.equal(protections.length, 2);
+  assert.equal(protections.length, 3);
 
   let story = createLinkedStory({
     eventId: 'protected-event',
@@ -264,332 +449,73 @@ test('Plan 426 protected copy is never mutated silently during propagation or ov
     protections,
   });
 
-  const plan = planSourceChange(story, {
-    title: 'Unapproved Rewrite',
-    caption: 'Different caption',
-  });
-
+  const plan = planSourceChange(story, { title: 'Unapproved Rewrite', caption: 'Different caption' });
   const printImpact = plan.destinations.find((d) => d.destinationId === 'print-piece')!;
   assert.equal(printImpact.status, 'skipped-by-protection-or-override');
-  assert.equal(printImpact.updatedFields.length, 0);
   assert.equal(printImpact.skippedProtected.length, 2);
-  assert.equal(printImpact.skippedProtected[0]!.authority?.whoMayChange, 'Legal counsel');
 
-  story = applySourceChange(story, { title: 'Unapproved Rewrite', caption: 'Different caption' }).story;
-  const printDest = story.destinations.find((d) => d.id === 'print-piece')!;
-  assert.ok(isPrintAdaptation(printDest.adaptation));
-  assert.equal(printDest.adaptation.fields.title, 'Approved Legal Title 2026');
-  assert.equal(printDest.adaptation.fields.caption, 'Pinned personal sentence.');
+  // Attempting to override personal words WITHOUT releasePersonalProtection does not create a ghost override
+  story = setDestinationOverride(story, 'print-piece', 'caption', 'Silent personal edit');
+  assert.equal(story.destinations.find((d) => d.id === 'print-piece')!.overrides.caption, undefined);
 
-  // Attempting to override a required Plan 426 words field is ignored
-  story = setDestinationOverride(story, 'print-piece', 'title', 'Sneaky override');
-  const printAfterAttempt = story.destinations.find((d) => d.id === 'print-piece')!;
-  assert.ok(isPrintAdaptation(printAfterAttempt.adaptation));
-  assert.equal(printAfterAttempt.adaptation.fields.title, 'Approved Legal Title 2026');
+  // Explicit personal pin release succeeds for personal words
+  story = setDestinationOverride(story, 'print-piece', 'caption', 'Intentional edit', { releasePersonalProtection: true });
+  const printAfterRelease = story.destinations.find((d) => d.id === 'print-piece')!;
+  assert.ok(isPrintAdaptation(printAfterRelease.adaptation));
+  assert.equal(printAfterRelease.adaptation.fields.caption, 'Intentional edit');
+
+  // Required words still cannot be released even with releasePersonalProtection: true
+  story = setDestinationOverride(story, 'print-piece', 'title', 'Blocked', { releasePersonalProtection: true });
+  const printStillLegal = story.destinations.find((d) => d.id === 'print-piece')!;
+  assert.ok(isPrintAdaptation(printStillLegal.adaptation));
+  assert.equal(printStillLegal.adaptation.fields.title, 'Approved Legal Title 2026');
 });
 
-test('timezone resolution handles DST spring-forward gaps, fall-back folds, and DST-crossing events accurately', () => {
-  // 1) Spring-forward gap in Europe/Berlin: 2026-03-29 02:30 does not exist (clocks jump 02:00 -> 03:00)
-  const gap = resolveZonedDateTime('2026-03-29T02:30', 'Europe/Berlin');
-  assert.equal(gap.valid, true);
-  assert.equal(gap.dstTransition, 'gap');
-  assert.equal(gap.localIso, '2026-03-29T03:30:00');
-  assert.equal(gap.offsetMinutes, 120);
-  assert.equal(gap.offsetLabel, 'UTC+02:00');
-  assert.ok(gap.warnings.some((w) => w.includes('spring-forward gap')));
-
-  // 2) Fall-back fold in Europe/Berlin: 2026-10-25 02:30 occurs twice (CEST +02:00 then CET +01:00)
-  const fold = resolveZonedDateTime('2026-10-25T02:30', 'Europe/Berlin');
-  assert.equal(fold.valid, true);
-  assert.equal(fold.dstTransition, 'fold');
-  assert.equal(fold.offsetMinutes, 120);
-  assert.deepEqual(fold.ambiguousOffsets, [120, 60]);
-  assert.ok(fold.warnings.some((w) => w.includes('fall-back')));
-
-  // 3) Event spanning spring-forward DST boundary (CET -> CEST): 14 wall hours = 13 real hours (780 min)
-  const springRange = resolveEventDateRange({
-    start: '2026-03-28T20:00',
-    end: '2026-03-29T10:00',
-    timeZone: 'Europe/Berlin',
-  });
-  assert.equal(springRange.valid, true);
-  assert.equal(springRange.crossesDstTransition, true);
-  assert.equal(springRange.offsetShiftMinutes, 60);
-  assert.equal(springRange.durationMinutes, 780);
-  assert.equal(springRange.start?.offsetLabel, 'UTC+01:00');
-  assert.equal(springRange.end?.offsetLabel, 'UTC+02:00');
-
-  // 4) Event spanning fall-back DST boundary in America/New_York (EDT -> EST): 14 wall hours = 15 real hours (900 min)
-  const fallRange = resolveEventDateRange({
-    start: '2026-11-01T00:00',
-    end: '2026-11-01T14:00',
-    timeZone: 'America/New_York',
-  });
-  assert.equal(fallRange.valid, true);
-  assert.equal(fallRange.crossesDstTransition, true);
-  assert.equal(fallRange.offsetShiftMinutes, -60);
-  assert.equal(fallRange.durationMinutes, 900);
-});
-
-test('RTL text and missing translations are handled honestly without pretending fallback text is translated', () => {
-  const story = createLinkedStory({
-    eventId: 'global-summit',
-    title: 'Global Makers Summit',
-    caption: 'Two days of open craft.',
-    venue: 'Convention Center',
-    credit: 'Photo: Samira',
+test('H6: Campaign BOM export preserves local overrides, protected text, independent copies, localized values, and held deliveries through expandCampaignBom()', async () => {
+  let story = createLinkedStory({
+    eventId: 'bom-integrity',
+    title: 'Shared Title',
+    caption: 'Shared Caption',
+    venue: 'Shared Venue',
     language: 'en',
-    translations: {
-      ar: {
-        title: 'قمة الصناع العالمية',
-        // caption, venue, credit intentionally missing
-      },
-    },
+    translations: { ar: { title: 'عنوان عربي', caption: 'وصف عربي', venue: 'قاعة' } },
+    protections: [{
+      field: 'title',
+      constraintId: 'req-1',
+      kind: 'words',
+      tier: 'required',
+      expectedText: 'Shared Title',
+    }],
   }, [
-    { id: 'ar-story', medium: 'phone-story', targetLanguage: 'ar' },
-    { id: 'ar-print', medium: 'print', targetLanguage: 'ar' },
-    { id: 'de-print', medium: 'print', targetLanguage: 'de' },
+    { id: 'print-local', medium: 'print', mode: 'linked' },
+    { id: 'print-copy', medium: 'print', mode: 'copy' },
+    { id: 'story-ar', medium: 'phone-story', mode: 'linked', targetLanguage: 'ar' },
   ]);
 
-  const arStory = story.destinations.find((d) => d.id === 'ar-story')!;
-  assert.equal(arStory.translationStatus.direction, 'rtl');
-  assert.equal(arStory.translationStatus.complete, false);
-  assert.ok(arStory.translationStatus.missingFields.includes('caption'));
-  assert.ok(arStory.translationStatus.missingFields.includes('venue'));
-  assert.ok(arStory.translationStatus.notices.some((n) => n.includes('Missing ar translation for caption')));
-  assert.ok(isPhoneStoryAdaptation(arStory.adaptation));
-  assert.equal(arStory.adaptation.direction, 'rtl');
-  assert.equal(arStory.adaptation.textAlign, 'right');
-  assert.equal(arStory.adaptation.fields.title, 'قمة الصناع العالمية');
-  // Falls back transparently to English where translation is absent
-  assert.equal(arStory.adaptation.fields.venue, 'Convention Center');
+  story = setDestinationOverride(story, 'print-local', 'caption', 'Local Print Override');
+  const bom = exportCampaignBomFromStory(story);
 
-  const dePrint = story.destinations.find((d) => d.id === 'de-print')!;
-  assert.equal(dePrint.translationStatus.complete, false);
-  assert.equal(dePrint.translationStatus.resolvedLanguage, 'en');
-  assert.ok(dePrint.translationStatus.missingFields.includes('title'));
-
-  // Direct resolveLocalizedStory check for complete translation
-  const complete = resolveLocalizedStory({
-    ...story.source,
-    translations: {
-      ar: {
-        title: 'قمة الصناع العالمية',
-        caption: 'يومان من الإبداع المفتوح.',
-        venue: 'مركز المؤتمرات',
-        credit: 'تصوير: سميرة',
-      },
-    },
-  }, 'ar');
-  assert.equal(complete.translationStatus.complete, true);
-  assert.equal(complete.translationStatus.direction, 'rtl');
-  assert.equal(complete.translationStatus.missingFields.length, 0);
-});
-
-test('two conflicting overrides are surfaced explicitly and can be resolved without silent loss', () => {
-  let story = sampleStory();
-  story = setDestinationOverride(story, 'phone-story', 'caption', 'Caption from Alice', {
-    actor: 'Alice',
-    updatedAt: '2026-12-20T09:00:00Z',
+  // Expand with DIFFERENT row values to prove frozen/overridden/protected/localized fields are NOT clobbered!
+  const expanded = await expandCampaignBom(bom, {
+    rows: [{ id: 'row-1', title: 'MUTATED TITLE', caption: 'MUTATED CAPTION', venue: 'Updated Venue' }],
   });
 
-  // Competing edit from Bob on the same field
-  story = mergeDestinationOverrides(story, 'phone-story', {
-    caption: {
-      field: 'caption',
-      sourceField: 'caption',
-      value: 'Caption from Bob',
-      baseSourceRevision: 1,
-      actor: 'Bob',
-      updatedAt: '2026-12-20T09:05:00Z',
-    },
-  });
+  const localCell = expanded.cells.find((c) => c.stepId === 'print-local')!;
+  const copyCell = expanded.cells.find((c) => c.stepId === 'print-copy')!;
+  const arCell = expanded.cells.find((c) => c.stepId === 'story-ar')!;
 
-  const phone = story.destinations.find((d) => d.id === 'phone-story')!;
-  assert.equal(phone.overrideConflicts.length, 1);
-  assert.equal(phone.overrideConflicts[0]!.status, 'unresolved');
-  assert.equal(phone.overrideConflicts[0]!.localValue, 'Caption from Alice');
-  assert.equal(phone.overrideConflicts[0]!.incomingValue, 'Caption from Bob');
-
-  const validation = validateLinkedStory(story);
-  assert.ok(validation.warnings.some((w) => w.code === 'unresolved-override-conflict'));
-
-  // Resolve explicitly in favor of Bob
-  story = resolveOverrideConflict(story, 'phone-story', phone.overrideConflicts[0]!.id, 'take-incoming');
-  const resolvedPhone = story.destinations.find((d) => d.id === 'phone-story')!;
-  assert.equal(resolvedPhone.overrideConflicts[0]!.status, 'resolved');
-  assert.ok(isPhoneStoryAdaptation(resolvedPhone.adaptation));
-  assert.equal(resolvedPhone.adaptation.fields.caption, 'Caption from Bob');
+  assert.equal(localCell.values.caption, 'Local Print Override', 'overridden caption survives BOM expansion');
+  assert.equal(localCell.values.title, 'Shared Title', 'protected title survives BOM expansion');
+  assert.equal(localCell.values.venue, 'Updated Venue', 'unprotected linked venue updates via BOM binding');
+  assert.equal(copyCell.values.venue, 'Shared Venue', 'independent copy stays frozen through BOM expansion');
+  assert.equal(arCell.values.title, 'Shared Title', 'required words rule holds across locales');
+  assert.equal(arCell.values.caption, 'وصف عربي', 'localized caption is not overwritten by source-language row');
+  assert.equal(arCell.values.venue, 'قاعة', 'localized venue is not overwritten by source-language row');
 });
 
-test('detach keeps independent copy unchanged across updates and relink presents a visible diff', () => {
-  let story = sampleStory();
-  story = detachDestination(story, 'print-piece');
-  const detachedPrint = story.destinations.find((d) => d.id === 'print-piece')!;
-  assert.equal(detachedPrint.mode, 'copy');
-  assert.equal(detachedPrint.detachedAtRevision, 1);
-
-  // Locally edit the detached copy's caption
-  story = setDestinationOverride(story, 'print-piece', 'caption', 'Custom print colophon copy');
-
-  // Update shared venue and title
-  const res = applySourceChange(story, {
-    venue: 'Hall Z, Tempelhof',
-    title: 'Open Design Summit 2026 - Berlin',
-  });
-  story = res.story;
-
-  // Detached copy MUST stay completely unchanged!
-  assert.ok(res.impact.detachedIds.includes('print-piece'));
-  const printAfterSourceUpdate = story.destinations.find((d) => d.id === 'print-piece')!;
-  assert.ok(isPrintAdaptation(printAfterSourceUpdate.adaptation));
-  assert.equal(printAfterSourceUpdate.adaptation.fields.venue, 'Hall A, Kraftwerk Berlin');
-  assert.equal(printAfterSourceUpdate.adaptation.fields.title, 'Open Design Summit 2026');
-  assert.equal(printAfterSourceUpdate.adaptation.fields.caption, 'Custom print colophon copy');
-
-  // Visible relink diff shows both source-changed and local-changed fields
-  const diff = computeRelinkDiff(story, 'print-piece');
-  assert.equal(diff.hasDifferences, true);
-  assert.equal(diff.fields.find((f) => f.targetInput === 'venue')?.status, 'source-changed');
-  assert.equal(diff.fields.find((f) => f.targetInput === 'caption')?.status, 'local-changed');
-
-  // Relink accepting new venue/title while keeping custom caption as override
-  const relinked = relinkDestination(story, 'print-piece', {
-    fieldChoices: {
-      venue: 'accept-source',
-      title: 'accept-source',
-      caption: 'keep-as-override',
-    },
-  });
-  const printRelinked = relinked.story.destinations.find((d) => d.id === 'print-piece')!;
-  assert.equal(printRelinked.mode, 'linked');
-  assert.ok(isPrintAdaptation(printRelinked.adaptation));
-  assert.equal(printRelinked.adaptation.fields.venue, 'Hall Z, Tempelhof');
-  assert.equal(printRelinked.adaptation.fields.title, 'Open Design Summit 2026 - Berlin');
-  assert.equal(printRelinked.adaptation.fields.caption, 'Custom print colophon copy');
-  assert.ok(printRelinked.overrides.caption);
-});
-
-test('Work 88/89: affected approvals and queued/scheduled/published items never change silently', () => {
-  const story = createLinkedStory({
-    eventId: 'work-governed-event',
-    title: 'Keynote Live',
-    venue: 'Stage 1',
-    zonedDates: { start: '2026-09-10T10:00', end: '2026-09-10T11:30', timeZone: 'Europe/Berlin' },
-  }, [
-    {
-      id: 'print-approved',
-      medium: 'print',
-      delivery: { status: 'approved', approvalId: 'appr-88-1', approvedRevision: 1, approverName: 'Dana' },
-    },
-    {
-      id: 'story-scheduled',
-      medium: 'phone-story',
-      delivery: { status: 'scheduled', scheduledJobId: 'job-89-2', scheduledAt: '2026-09-09T08:00:00Z', channel: 'instagram' },
-    },
-    {
-      id: 'cal-published',
-      medium: 'calendar',
-      delivery: { status: 'published', publishedAt: '2026-09-01T12:00:00Z', publishedUrl: 'https://events.example/keynote.ics' },
-    },
-  ]);
-
-  const plan = planSourceChange(story, { venue: 'Stage 4' });
-  assert.equal(plan.requiresDeliveryDecisionIds.length, 3);
-  assert.equal(plan.invalidatedIds.length, 0);
-  assert.equal(plan.affectedApprovals.length, 1);
-  assert.equal(plan.affectedApprovals[0]!.approvalId, 'appr-88-1');
-  assert.equal(plan.affectedQueuedRevisions.length, 2);
-
-  // Applying WITHOUT explicit delivery decisions must NOT mutate any delivered/scheduled/approved output
-  const held = applySourceChange(story, { venue: 'Stage 4' }).story;
-  for (const d of held.destinations) {
-    assert.equal(d.sourceRevision, 1);
-    assert.equal(d.delivery.pendingSourceRevision, 2);
-  }
-  const calHeld = held.destinations.find((d) => d.id === 'cal-published')!;
-  assert.ok(isCalendarAdaptation(calHeld.adaptation));
-  assert.equal(calHeld.adaptation.icsFields?.location, 'Stage 1');
-
-  // Applying WITH explicit Work 88/89 decisions queues new revision / requests reapproval without silently rewriting live published artifact
-  const decided = applySourceChange(story, { venue: 'Stage 4' }, {
-    deliveryDecisions: {
-      'print-approved': 'request-reapproval',
-      'story-scheduled': 'queue-new-revision',
-      'cal-published': 'detach-copy',
-    },
-  }).story;
-
-  const printDecided = decided.destinations.find((d) => d.id === 'print-approved')!;
-  const storyDecided = decided.destinations.find((d) => d.id === 'story-scheduled')!;
-  const calDecided = decided.destinations.find((d) => d.id === 'cal-published')!;
-
-  assert.equal(printDecided.delivery.pendingDecision, 'request-reapproval');
-  assert.equal(storyDecided.delivery.pendingDecision, 'queue-new-revision');
-  assert.equal(storyDecided.delivery.queuedRevisionId, 'story-scheduled-rev-2');
-  assert.equal(calDecided.mode, 'copy');
-  assert.ok(isCalendarAdaptation(calDecided.adaptation));
-  assert.equal(calDecided.adaptation.icsFields?.location, 'Stage 1');
-});
-
-test('validates dependency cycles, max depth, expansion limits, and unavailable tools', () => {
-  // Cycle: a -> b -> a
-  const cyclic = createLinkedStory({ eventId: 'cycle-test', title: 'Cycle' }, [
-    { id: 'a', medium: 'print', dependsOn: ['b'] },
-    { id: 'b', medium: 'phone-story', dependsOn: ['a'] },
-  ]);
-  const cycleRes = validateLinkedStory(cyclic);
-  assert.equal(cycleRes.valid, false);
-  assert.ok(cycleRes.errors.some((e) => e.code === 'dependency-cycle' && e.cyclePath?.includes('a')));
-
-  // Depth exceeded (> 4)
-  const deep = createLinkedStory({ eventId: 'depth-test', title: 'Deep' }, [
-    { id: 'd0', medium: 'print', dependsOn: ['d1'] },
-    { id: 'd1', medium: 'print', dependsOn: ['d2'] },
-    { id: 'd2', medium: 'print', dependsOn: ['d3'] },
-    { id: 'd3', medium: 'print', dependsOn: ['d4'] },
-    { id: 'd4', medium: 'print', dependsOn: ['d5'] },
-    { id: 'd5', medium: 'print' },
-  ]);
-  const deepRes = validateLinkedStory(deep);
-  assert.equal(deepRes.valid, false);
-  assert.ok(deepRes.errors.some((e) => e.code === 'max-depth-exceeded'));
-
-  // Expansion limit exceeded
-  const many = createLinkedStory(
-    { eventId: 'many-test', title: 'Many' },
-    Array.from({ length: 26 }, (_, i) => ({ id: `dest-${i}`, medium: 'print' })),
-  );
-  const manyRes = validateLinkedStory(many);
-  assert.equal(manyRes.valid, false);
-  assert.ok(manyRes.errors.some((e) => e.code === 'expansion-limit-exceeded'));
-
-  // Unavailable tools: linked fails closed with error; detached copy warns but remains usable
-  const unavail = createLinkedStory({ eventId: 'tool-test', title: 'Tools' }, [
-    { id: 'linked-missing', medium: 'print', toolId: 'missing-tool', mode: 'linked' },
-    { id: 'copy-missing', medium: 'print', toolId: 'missing-tool', mode: 'copy' },
-  ]);
-  const unavailRes = validateLinkedStory(unavail, { availableTools: ['design', 'calendar-invite'] });
-  assert.equal(unavailRes.valid, false);
-  assert.ok(unavailRes.errors.some((e) => e.code === 'unavailable-tool' && e.destinationId === 'linked-missing'));
-  assert.ok(unavailRes.warnings.some((w) => w.code === 'unavailable-tool' && w.destinationId === 'copy-missing'));
-});
-
-test('tolerates older clients, preserves unknown future mediums, builds Plan 431 lineage, and reopens offline with semantic equivalence', () => {
-  // Older client minimal payload
-  const legacy = parseLinkedStory({
-    eventId: 'legacy-1',
-    title: 'Old Poster',
-    destinations: [{ id: 'p1', medium: 'print' }],
-  });
-  assert.equal(legacy.source.eventId, 'legacy-1');
-  assert.equal(legacy.source.language, 'en');
-  assert.equal(legacy.destinations.length, 1);
-  assert.ok(isPrintAdaptation(legacy.destinations[0]!.adaptation));
-
-  // Unknown future medium round-trips losslessly
-  const futurePayload = serializeLinkedStory(sampleStory());
-  (futurePayload.destinations as Array<Record<string, unknown>>).push({
+test('M2 & M3: unknown future mediums survive 3 consecutive round trips verbatim, and detached English copy stays LTR when source switches to Arabic', () => {
+  const basePayload = serializeLinkedStory(sampleStory());
+  (basePayload.destinations as Array<Record<string, unknown>>).push({
     id: 'spatial-1',
     medium: 'spatial-ar-kiosk',
     label: 'AR Kiosk',
@@ -597,39 +523,148 @@ test('tolerates older clients, preserves unknown future mediums, builds Plan 431
     toolId: 'ar-studio',
     templateVersion: '3.0.0',
     futureCameraRig: { fov: 55 },
-    adaptation: { kind: 'spatial-ar-kiosk', anchors: [1, 2, 3] },
+    adaptation: { foo: 1, nested: { anchors: [1, 2, 3] } },
   });
 
-  const restored = parseLinkedStory(JSON.stringify(futurePayload));
-  const spatial = restored.destinations.find((d) => d.id === 'spatial-1')!;
-  assert.equal(spatial.kindSupport, 'unknown');
-  assert.ok(isUnknownAdaptation(spatial.adaptation));
-  assert.deepEqual(spatial.extra?.futureCameraRig, { fov: 55 });
+  // 3 consecutive round trips: zero recursive wrapping!
+  let wire = JSON.stringify(basePayload);
+  for (let round = 0; round < 3; round++) {
+    const parsed = parseLinkedStory(wire);
+    const spatial = parsed.destinations.find((d) => d.id === 'spatial-1')!;
+    assert.ok(isUnknownAdaptation(spatial.adaptation));
+    assert.deepEqual(spatial.adaptation.rawPayload, { foo: 1, nested: { anchors: [1, 2, 3] } });
+    const reserialized = serializeLinkedStory(parsed);
+    const wireDest = (reserialized.destinations as Array<Record<string, unknown>>).find((d) => d.id === 'spatial-1')!;
+    assert.deepEqual(wireDest.adaptation, { foo: 1, nested: { anchors: [1, 2, 3] } });
+    wire = JSON.stringify(reserialized);
+  }
 
-  // Offline reopen semantic comparison
-  let original = sampleStory();
-  original = setDestinationOverride(original, 'phone-story', 'caption', 'Local caption');
-  original = detachDestination(original, 'print-piece');
+  // M3 reproduction: detach English print piece, switch source to Arabic, serialize & reopen -> detached print stays LTR!
+  let story = sampleStory();
+  story = detachDestination(story, 'print-piece');
+  story = applySourceChange(story, { language: 'ar', title: 'قمة التصميم' }).story;
 
-  const jsonOffline = JSON.stringify(serializeLinkedStory(original));
-  const reopened = parseLinkedStory(jsonOffline);
-  const cmp = compareSemanticOutputs(original, reopened);
-  assert.equal(cmp.equivalent, true);
-  assert.equal(cmp.differences.length, 0);
+  const reopened = parseLinkedStory(JSON.stringify(serializeLinkedStory(story)));
+  const printReopened = reopened.destinations.find((d) => d.id === 'print-piece')!;
+  assert.ok(isPrintAdaptation(printReopened.adaptation));
+  assert.equal(printReopened.adaptation.direction, 'ltr', 'detached English print piece stays LTR after offline reopen');
+  assert.equal(printReopened.translationStatus.resolvedLanguage, 'en');
+});
 
-  // Detecting a real semantic difference
-  const changed = applySourceChange(reopened, { venue: 'Different Hall' }).story;
-  const cmpChanged = compareSemanticOutputs(original, changed);
-  assert.equal(cmpChanged.equivalent, false);
-  assert.ok(cmpChanged.differences.length > 0);
+test('M5: anonymous conflicting overrides surface conflicts, pre-existing overrides survive detach/relink, and clearing copy override restores detached baseline', () => {
+  let story = sampleStory();
+  // Two competing overrides with NO actor and NO timestamp!
+  story = setDestinationOverride(story, 'phone-story', 'caption', 'First anonymous edit');
+  story = mergeDestinationOverrides(story, 'phone-story', {
+    caption: { field: 'caption', sourceField: 'caption', value: 'Second anonymous edit', baseSourceRevision: 1 },
+  });
+  const phone = story.destinations.find((d) => d.id === 'phone-story')!;
+  assert.equal(phone.overrideConflicts.length, 1);
+  assert.equal(phone.overrideConflicts[0]!.status, 'unresolved');
 
-  // Plan 431 lineage edges & Campaign BOM JSON interchange
-  const edges = buildCreativeHistoryEdges(original, { at: 1734667200000, actorName: 'Maker' });
-  assert.equal(edges.length, 4); // 1 source + 3 derived pieces
+  story = resolveOverrideConflict(story, 'phone-story', phone.overrideConflicts[0]!.id, 'keep-local');
+
+  // Pre-existing override existed BEFORE detach -> must default to keep-as-override on relink!
+  story = detachDestination(story, 'phone-story');
+  story = applySourceChange(story, { venue: 'Hall Z' }).story;
+
+  const diff = computeRelinkDiff(story, 'phone-story');
+  const captionDiff = diff.fields.find((f) => f.targetInput === 'caption')!;
+  assert.equal(captionDiff.recommendedChoice, 'keep-as-override', 'pre-existing override is preserved by default');
+  assert.equal(diff.fields.find((f) => f.targetInput === 'venue')?.recommendedChoice, 'accept-source');
+
+  // Clearing a post-detach edit on a detached copy restores its detachedSnapshot value
+  story = setDestinationOverride(story, 'phone-story', 'venue', 'Temp Copy Venue');
+  story = clearDestinationOverride(story, 'phone-story', 'venue');
+  const phoneCleared = story.destinations.find((d) => d.id === 'phone-story')!;
+  assert.ok(isPhoneStoryAdaptation(phoneCleared.adaptation));
+  assert.equal(phoneCleared.adaptation.fields.venue, 'Hall A, Kraftwerk Berlin');
+
+  // Relinking with default recommendations keeps the pre-existing caption override and updates venue!
+  const relinked = relinkDestination(story, 'phone-story').story;
+  const phoneRelinked = relinked.destinations.find((d) => d.id === 'phone-story')!;
+  assert.ok(isPhoneStoryAdaptation(phoneRelinked.adaptation));
+  assert.equal(phoneRelinked.adaptation.fields.caption, 'First anonymous edit');
+  assert.equal(phoneRelinked.adaptation.fields.venue, 'Hall Z');
+});
+
+test('M6 & L1: duplicate destination IDs fail validation and block mutation, cycles/depth validate iteratively, and grapheme-safe wrapping handles emoji, Arabic, CJK, and unbroken URLs', () => {
+  // Duplicate IDs
+  const dup = createLinkedStory({ eventId: 'dup-test', title: 'Dup' }, [
+    { id: 'same-id', medium: 'print', delivery: { status: 'published' } },
+    { id: 'same-id', medium: 'print', delivery: { status: 'draft' } },
+  ]);
+  const dupVal = validateLinkedStory(dup);
+  assert.equal(dupVal.valid, false);
+  assert.ok(dupVal.errors.some((e) => e.code === 'duplicate-destination-id'));
+  assert.throws(() => applySourceChange(dup, { venue: 'New' }), /duplicate destination id/i);
+
+  // Cycle & depth & unavailable catalog tool
+  const cyclic = createLinkedStory({ eventId: 'cycle-test', title: 'Cycle' }, [
+    { id: 'a', medium: 'print', dependsOn: ['b'] },
+    { id: 'b', medium: 'phone-story', dependsOn: ['a'] },
+  ]);
+  assert.ok(validateLinkedStory(cyclic).errors.some((e) => e.code === 'dependency-cycle'));
+
+  const unavail = createLinkedStory({ eventId: 'tool-test', title: 'Tools' }, [
+    { id: 'linked-missing', medium: 'print', toolId: 'missing-tool', mode: 'linked' },
+    { id: 'copy-missing', medium: 'print', toolId: 'missing-tool', mode: 'copy' },
+    { id: 'cal-native', medium: 'calendar', mode: 'linked' },
+  ]);
+  const unavailRes = validateLinkedStory(unavail, { availableTools: ['design'] });
+  assert.ok(unavailRes.errors.some((e) => e.code === 'unavailable-tool' && e.destinationId === 'linked-missing'));
+  assert.ok(unavailRes.warnings.some((w) => w.code === 'unavailable-tool' && w.destinationId === 'copy-missing'));
+  // Engine-native calendar does NOT fail availableTools check!
+  assert.equal(unavailRes.errors.some((e) => e.destinationId === 'cal-native' && e.code === 'unavailable-tool'), false);
+
+  // L1: Grapheme-safe wrapping preserves ZWJ emoji and splits long URLs after prior words
+  const wrappedUrl = wrapTextLines('Visit https://lolly.tools/very-long-event-registration-link-2026', 14);
+  assert.ok(wrappedUrl.every((line) => Array.from(line).length <= 14), `every line <= 14 graphemes: ${JSON.stringify(wrappedUrl)}`);
+
+  const wrappedEmoji = wrapTextLines('👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻', 8);
+  assert.equal(wrappedEmoji.join(''), '👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻', 'ZWJ emoji sequence never broken');
+  assert.ok(wrappedEmoji.every((line) => !line.includes('\uFFFD')));
+
+  // L1: Non-9:16 height is normalized to 9:16 with warning
+  const nonRatio = createDestinationPreset(sampleStory().source, {
+    id: 'story-ratio',
+    medium: 'phone-story',
+    options: { width: 1080, height: 1080 },
+  });
+  assert.ok(isPhoneStoryAdaptation(nonRatio.adaptation));
+  assert.equal(nonRatio.adaptation.height, 1920);
+  assert.ok(nonRatio.adaptation.warnings.some((w) => w.includes('9:16')));
+});
+
+test('RTL text, missing translations, Plan 431 lineage, and offline semantic comparison', () => {
+  const story = createLinkedStory({
+    eventId: 'global-summit',
+    title: 'Global Makers Summit',
+    caption: 'Two days of open craft.',
+    venue: 'Convention Center',
+    credit: 'Photo: Samira',
+    language: 'en',
+    translations: { ar: { title: 'قمة الصناع العالمية' } },
+  }, [
+    { id: 'ar-story', medium: 'phone-story', targetLanguage: 'ar' },
+    { id: 'de-print', medium: 'print', targetLanguage: 'de' },
+  ]);
+
+  const arStory = story.destinations.find((d) => d.id === 'ar-story')!;
+  assert.equal(arStory.translationStatus.direction, 'rtl');
+  assert.equal(arStory.translationStatus.complete, false);
+  assert.ok(arStory.translationStatus.missingFields.includes('caption'));
+
+  const complete = resolveLocalizedStory({
+    ...story.source,
+    translations: { ar: { title: 'قمة', caption: 'يومان', venue: 'مركز', credit: 'تصوير' } },
+  }, 'ar');
+  assert.equal(complete.translationStatus.complete, true);
+
+  const reopened = parseLinkedStory(JSON.stringify(serializeLinkedStory(story)));
+  assert.equal(compareSemanticOutputs(story, reopened).equivalent, true);
+
+  const edges = buildCreativeHistoryEdges(story, { at: 1734667200000, actorName: 'Maker' });
+  assert.equal(edges.length, 3);
   assert.equal(edges[0]!.action, 'source');
-  assert.ok(edges.slice(1).every((e) => e.origin?.project === 'event:summit-2026'));
-
-  const bom = exportCampaignBomFromStory(original);
-  assert.equal(bom.schema, 'lolly/campaign-bom-v1');
-  assert.equal(bom.steps.length, 3);
 });

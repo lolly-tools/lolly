@@ -1,36 +1,52 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Offline state storage, tool-session extraction, and Plan 431 lineage adapter
- * for linked medium-specific outputs (Plan 428).
+ * Offline state storage, durable session-to-event identity, tool-session
+ * extraction, Batch seed handoff, and Plan 431 lineage adapter for linked
+ * medium-specific outputs (Plan 428).
  *
- * Persists stories through host.state only (never localStorage) so linked
- * stories and independent copies reopen identically offline.
+ * Persists stories through host.state only (never localStorage), serializes
+ * concurrent writes per state instance, evicts dropped story records cleanly,
+ * and loads existing stories before creating or saving so reopening never
+ * overwrites prior overrides, detached copies, or delivery records.
  */
 
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import {
+  DEFAULT_DESIGN_TEMPLATE_VERSION,
+  buildBatchSeedForDestination,
   buildCreativeHistoryEdges,
+  buildPatchFromSourceDiff,
   compareSemanticOutputs,
   createLinkedStory,
   detectTextDirection,
   parseLinkedStory,
   protectedFieldsFromBoxes,
   serializeLinkedStory,
+  type AdaptedDestinationV1,
   type DestinationPresetInput,
   type EventPhotoRefV1,
+  type EventStoryPatch,
   type EventStorySourceV1,
   type EventZonedDatesV1,
   type LinkedStoryV1,
   type ProtectedFieldPolicyV1,
   type SemanticComparisonResult,
 } from '../../../../engine/src/medium-adaptation.ts';
-import type { ConstrainedObject } from '../../../../engine/src/what-stays.ts';
+import {
+  extractObjectText,
+  type ConstrainedObject,
+  type ProtectionConstraintV1,
+} from '../../../../engine/src/what-stays.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
+import { BATCH_SEED_MAX_BYTES, BATCH_SEED_STORAGE_KEY } from '../pro/batch-seed.ts';
 import type { HistoryEdge } from './creative-history.ts';
 
 const STORY_KEY_PREFIX = 'medium-adaptation:v1:story:';
+const SESSION_BINDING_PREFIX = 'medium-adaptation:v1:session:';
 const STORY_INDEX_KEY = 'medium-adaptation:v1:index';
 const MAX_STORED_STORIES = 32;
+
+const CSS_COLOR_RE = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(.*\))$/i;
 
 export interface StoredStorySummary {
   eventId: string;
@@ -45,6 +61,13 @@ interface StoredStoryIndex {
   items: StoredStorySummary[];
 }
 
+interface SessionBindingRecord {
+  version: 1;
+  eventId: string;
+  toolId: string;
+  createdAt: number;
+}
+
 export interface OfflineReopenResult {
   story: LinkedStoryV1 | null;
   comparison?: SemanticComparisonResult;
@@ -57,8 +80,40 @@ export interface ToolModelEntryLike {
   value: unknown;
 }
 
+export interface ExtractStoryOptions {
+  eventId?: string;
+  language?: string;
+  destinations?: readonly DestinationPresetInput[];
+  inheritedRequired?: readonly ProtectionConstraintV1[];
+  toolVersions?: Readonly<Record<string, string>>;
+}
+
+export interface OpenOrCreateStoryResult {
+  story: LinkedStoryV1;
+  existed: boolean;
+  incomingSourcePatch: EventStoryPatch | null;
+}
+
+// Per-host.state write serializer so concurrent saves never lose index updates.
+const writeQueues = new WeakMap<object, Promise<void>>();
+// In-memory durable ID fallback for unsaved runtime objects (same tab before slot save).
+const runtimeDurableIds = new WeakMap<object, string>();
+let idCounter = 0;
+
+function enqueueWrite<T>(state: HostV1['state'], task: () => Promise<T>): Promise<T> {
+  const prev = writeQueues.get(state) ?? Promise.resolve();
+  const next = prev.catch(() => undefined).then(task);
+  const marker = next.then(() => undefined, () => undefined);
+  writeQueues.set(state, marker);
+  return next;
+}
+
 function storyKey(eventId: string): string {
   return `${STORY_KEY_PREFIX}${encodeURIComponent(eventId.trim() || 'event-1')}`;
+}
+
+function sessionBindingKey(sessionKey: string): string {
+  return `${SESSION_BINDING_PREFIX}${encodeURIComponent(sessionKey.trim())}`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -69,27 +124,81 @@ function readStringValue(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+/** Generate a collision-free opaque event ID (never derived from an ASCII title slug). */
+export function allocateDurableEventId(prefix = 'evt'): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  idCounter += 1;
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `${prefix}-${Date.now().toString(36)}-${idCounter.toString(36)}-${rand}`;
+}
+
+/**
+ * Resolve or allocate a durable eventId bound to an originating session key
+ * (such as a saved slot ID, document ID, or runtime handle). Identical titles,
+ * non-ASCII titles, and subsequent renames keep distinct, stable identities.
+ */
+export async function resolveDurableEventId(
+  state: HostV1['state'],
+  opts: {
+    explicitEventId?: string;
+    sessionKey?: string | null;
+    runtimeToken?: object | null;
+    toolId: string;
+  },
+): Promise<string> {
+  if (opts.explicitEventId?.trim()) return opts.explicitEventId.trim();
+
+  if (opts.sessionKey?.trim()) {
+    const key = sessionBindingKey(`${opts.toolId}:${opts.sessionKey.trim()}`);
+    return enqueueWrite(state, async () => {
+      const existing = await state.load(key);
+      if (isRecord(existing) && typeof existing.eventId === 'string' && existing.eventId.trim()) {
+        return existing.eventId.trim();
+      }
+      const allocated = allocateDurableEventId('evt');
+      const binding: SessionBindingRecord = {
+        version: 1,
+        eventId: allocated,
+        toolId: opts.toolId,
+        createdAt: Date.now(),
+      };
+      await state.save(key, binding);
+      return allocated;
+    });
+  }
+
+  if (opts.runtimeToken) {
+    const existing = runtimeDurableIds.get(opts.runtimeToken);
+    if (existing) return existing;
+    const allocated = allocateDurableEventId('evt');
+    runtimeDurableIds.set(opts.runtimeToken, allocated);
+    return allocated;
+  }
+
+  return allocateDurableEventId('evt');
+}
+
 function readPhotoFromValue(value: unknown): EventPhotoRefV1 | undefined {
   if (typeof value === 'string' && value.trim()) {
     const trimmed = value.trim();
+    if (CSS_COLOR_RE.test(trimmed)) return undefined;
     if (/^(?:https?:|data:|blob:|\/)/i.test(trimmed)) return { src: trimmed };
-    return { assetId: trimmed };
+    if (/^[a-z0-9_-]+\/[a-z0-9_./-]+$/i.test(trimmed)) return { assetId: trimmed };
+    return undefined;
   }
   if (!isRecord(value)) return undefined;
   const assetId = readStringValue(value.id ?? value.assetId);
   const src = readStringValue(value.src ?? value.url);
   const alt = readStringValue(value.alt);
+  if (assetId && CSS_COLOR_RE.test(assetId)) return undefined;
   if (!assetId && !src) return undefined;
   return {
     ...(assetId ? { assetId } : {}),
     ...(src ? { src } : {}),
     ...(alt ? { alt } : {}),
   };
-}
-
-function slugId(raw: string, fallback: string): string {
-  const cleaned = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
-  return cleaned || fallback;
 }
 
 function readDesignBoxes(value: unknown): ConstrainedObject[] {
@@ -104,43 +213,61 @@ function readDesignBoxes(value: unknown): ConstrainedObject[] {
   return out;
 }
 
+/**
+ * Infer a story field from a Design box's name, role, or ID.
+ * Checks `subtitle` strictly BEFORE `title` so `"subtitle"` never matches `"title"`.
+ */
 function inferFieldForBox(box: ConstrainedObject, index: number): keyof EventStorySourceV1 | null {
   const hint = `${String(box.name ?? '')} ${String(box.role ?? '')} ${box.id}`.toLowerCase();
-  if (/(headline|title|heading)/.test(hint)) return 'title';
-  if (/(subtitle|subhead|kicker)/.test(hint)) return 'subtitle';
-  if (/(venue|location|place|hall|room|address)/.test(hint)) return 'venue';
-  if (/(credit|photo\s*credit|attribution|byline)/.test(hint)) return 'credit';
-  if (/(caption|body|copy|description|summary)/.test(hint)) return 'caption';
+  if (/\b(subtitle|subhead|subheading|kicker)\b/.test(hint)) return 'subtitle';
+  if (/\b(headline|title|heading)\b/.test(hint)) return 'title';
+  if (/\b(venue|location|place|hall|room|address)\b/.test(hint)) return 'venue';
+  if (/\b(credit|photo\s*credit|attribution|byline)\b/.test(hint)) return 'credit';
+  if (/\b(caption|body|copy|description|summary)\b/.test(hint)) return 'caption';
   if (index === 0 && box.kind === 'text') return 'title';
   return null;
 }
 
 /**
  * Extract a LinkedStoryV1 from a mounted tool's manifest and input model,
- * carrying any Plan 426 protection constraints found on Design boxes.
+ * respecting manifest input types (never mistaking color inputs for photos),
+ * reading composed Design `textDocument` stories, and carrying both box-embedded
+ * and inherited Plan 426 protection constraints.
  */
 export function extractStoryFromToolSession(
-  manifest: Pick<ToolManifest, 'id' | 'name' | 'version'>,
+  manifest: Pick<ToolManifest, 'id' | 'name' | 'version'> & { inputs?: ToolManifest['inputs'] },
   model: readonly ToolModelEntryLike[],
-  opts: {
-    eventId?: string;
-    language?: string;
-    destinations?: readonly DestinationPresetInput[];
-  } = {},
+  opts: ExtractStoryOptions = {},
 ): LinkedStoryV1 {
-  const byId = new Map<string, unknown>();
-  for (const item of model) {
-    byId.set(item.id, item.value);
+  const manifestInputTypes = new Map<string, string>();
+  for (const spec of manifest.inputs ?? []) {
+    manifestInputTypes.set(spec.id, spec.type);
   }
 
-  const pickText = (keys: readonly string[]): string => {
-    for (const k of keys) {
-      const direct = readStringValue(byId.get(k));
-      if (direct) return direct;
+  const byId = new Map<string, ToolModelEntryLike>();
+  for (const item of model) {
+    byId.set(item.id, item);
+  }
+
+  const inputTypeOf = (item: ToolModelEntryLike): string | undefined =>
+    item.type ?? manifestInputTypes.get(item.id);
+
+  const isTextLikeInput = (item: ToolModelEntryLike): boolean => {
+    const tp = inputTypeOf(item);
+    return !tp || tp === 'text' || tp === 'textarea' || tp === 'select' || tp === 'url' || tp === 'date';
+  };
+
+  const pickExactText = (exactIds: readonly string[]): string => {
+    for (const id of exactIds) {
+      const entry = byId.get(id);
+      if (!entry || !isTextLikeInput(entry)) continue;
+      const val = readStringValue(entry.value);
+      if (val) return val;
     }
     for (const item of model) {
-      const lower = `${item.id} ${item.label ?? ''}`.toLowerCase();
-      if (keys.some((k) => lower.includes(k))) {
+      if (!isTextLikeInput(item)) continue;
+      const idLower = item.id.toLowerCase();
+      if (exactIds.includes(idLower)) {
         const val = readStringValue(item.value);
         if (val) return val;
       }
@@ -148,48 +275,33 @@ export function extractStoryFromToolSession(
     return '';
   };
 
-  let title = pickText(['title', 'headline', 'eventtitle', 'heading', 'name']);
-  let subtitle = pickText(['subtitle', 'subhead', 'kicker']);
-  let caption = pickText(['caption', 'body', 'description', 'copy', 'summary', 'quote', 'text']);
-  let venue = pickText(['venue', 'location', 'place', 'address']);
-  const url = pickText(['url', 'ctaurl', 'link', 'registrationurl', 'website']);
-  let credit = pickText(['credit', 'photocredit', 'attribution', 'photographer']);
-  const language = readStringValue(opts.language ?? byId.get('language') ?? byId.get('locale') ?? byId.get('lang')) || 'en';
+  let title = pickExactText(['title', 'headline', 'eventtitle', 'heading']);
+  let subtitle = pickExactText(['subtitle', 'subhead', 'subheading', 'kicker']);
+  let caption = pickExactText(['caption', 'body', 'description', 'copy', 'summary', 'quote', 'text']);
+  let venue = pickExactText(['venue', 'location', 'place', 'address']);
+  const url = pickExactText(['url', 'ctaurl', 'link', 'registrationurl', 'website']);
+  let credit = pickExactText(['credit', 'photocredit', 'attribution', 'photographer']);
+  const language = readStringValue(
+    opts.language ?? byId.get('language')?.value ?? byId.get('locale')?.value ?? byId.get('lang')?.value,
+  ) || 'en';
 
-  const start = pickText(['start', 'startdate', 'eventstart', 'datetime', 'date']);
-  const end = pickText(['end', 'enddate', 'eventend']);
-  const timeZone = pickText(['timezone', 'tz', 'iana']);
+  const start = pickExactText(['start', 'startdate', 'eventstart', 'startdatetime']);
+  const end = pickExactText(['end', 'enddate', 'eventend', 'enddatetime']);
+  const timeZone = pickExactText(['timezone', 'tz', 'iana']);
 
+  // Extract Design boxes (including composed textDocument stories) and real image boxes FIRST.
+  const boxes = readDesignBoxes(byId.get('boxes')?.value);
+  const textDocument = byId.get('textDocument')?.value;
   let photo: EventPhotoRefV1 | undefined;
-  for (const key of ['photo', 'image', 'hero', 'background', 'picture', 'media']) {
-    const candidate = readPhotoFromValue(byId.get(key));
-    if (candidate) {
-      photo = candidate;
-      break;
-    }
-  }
-  if (!photo) {
-    for (const item of model) {
-      if (item.type === 'asset' || item.type === 'file') {
-        const candidate = readPhotoFromValue(item.value);
-        if (candidate) {
-          photo = candidate;
-          break;
-        }
-      }
-    }
-  }
-
-  // Extract Design boxes text and Plan 426 protection constraints when adapting a Design document.
-  const boxes = readDesignBoxes(byId.get('boxes'));
   let protections: ProtectedFieldPolicyV1[] = [];
+
   if (boxes.length > 0) {
     const objectFieldMap: Record<string, string> = {};
     for (let i = 0; i < boxes.length; i++) {
       const box = boxes[i]!;
       const inferred = inferFieldForBox(box, i);
       if (inferred) objectFieldMap[box.id] = inferred;
-      const boxText = readStringValue(box.text);
+      const boxText = extractObjectText(box, textDocument).trim();
       if (inferred === 'title' && !title && boxText) title = boxText;
       if (inferred === 'subtitle' && !subtitle && boxText) subtitle = boxText;
       if (inferred === 'caption' && !caption && boxText) caption = boxText;
@@ -199,7 +311,25 @@ export function extractStoryFromToolSession(
         photo = readPhotoFromValue(box.image ?? box.imageSrc);
       }
     }
-    protections = protectedFieldsFromBoxes(boxes, objectFieldMap, [], byId.get('textDocument'));
+    protections = protectedFieldsFromBoxes(
+      boxes,
+      objectFieldMap,
+      opts.inheritedRequired ?? [],
+      textDocument,
+    );
+  }
+
+  // Only inspect declared asset/file inputs for non-Design tools (never color/text inputs like `background`!).
+  if (!photo) {
+    for (const item of model) {
+      const tp = inputTypeOf(item);
+      if (tp !== 'asset' && tp !== 'file') continue;
+      const candidate = readPhotoFromValue(item.value);
+      if (candidate) {
+        photo = candidate;
+        break;
+      }
+    }
   }
 
   if (!title) {
@@ -214,13 +344,21 @@ export function extractStoryFromToolSession(
       }
     : undefined;
 
-  const eventId = opts.eventId?.trim() || `${slugId(manifest.id, 'piece')}-${slugId(title, 'event')}`;
+  const eventId = opts.eventId?.trim() || allocateDurableEventId('evt');
+  const designVersion = opts.toolVersions?.design
+    ?? (manifest.id === 'design' && manifest.version ? manifest.version : DEFAULT_DESIGN_TEMPLATE_VERSION);
+
+  const destinations: readonly DestinationPresetInput[] = opts.destinations ?? [
+    { id: 'print-piece', medium: 'print', label: 'Print piece', mode: 'linked', toolId: 'design', templateVersion: designVersion },
+    { id: 'phone-story', medium: 'phone-story', label: 'Phone vertical story', mode: 'linked', toolId: 'design', templateVersion: designVersion },
+    { id: 'calendar-invite', medium: 'calendar', label: 'Calendar invitation', mode: 'linked' },
+  ];
 
   return createLinkedStory(
     {
       eventId,
       sourceToolId: manifest.id,
-      sourceTemplateVersion: manifest.version || '1.0.0',
+      sourceTemplateVersion: manifest.version || designVersion,
       title,
       ...(subtitle ? { subtitle } : {}),
       ...(caption ? { caption } : {}),
@@ -233,49 +371,86 @@ export function extractStoryFromToolSession(
       direction: detectTextDirection(language, `${title} ${caption}`),
       ...(protections.length > 0 ? { protections } : {}),
     },
-    opts.destinations,
+    destinations,
   );
 }
 
-/** Save a LinkedStoryV1 offline via host.state and update the bounded story index. */
+/**
+ * Load an existing saved story for this tool session BEFORE creating or saving.
+ * When a saved story already exists, preserves all overrides, detached copies,
+ * delivery records, and lineage, returning any source edits from the live tool
+ * as `incomingSourcePatch` so they reconcile through the Change-impact review.
+ */
+export async function openOrCreateStoryForSession(
+  state: HostV1['state'],
+  manifest: Pick<ToolManifest, 'id' | 'name' | 'version'> & { inputs?: ToolManifest['inputs'] },
+  model: readonly ToolModelEntryLike[],
+  opts: ExtractStoryOptions & {
+    sessionKey?: string | null;
+    runtimeToken?: object | null;
+  } = {},
+): Promise<OpenOrCreateStoryResult> {
+  const eventId = await resolveDurableEventId(state, {
+    explicitEventId: opts.eventId,
+    sessionKey: opts.sessionKey,
+    runtimeToken: opts.runtimeToken,
+    toolId: manifest.id,
+  });
+
+  const existing = await loadLinkedStory(state, eventId);
+  const extracted = extractStoryFromToolSession(manifest, model, { ...opts, eventId });
+
+  if (existing) {
+    const patch = buildPatchFromSourceDiff(existing.source, extracted.source);
+    const hasDiff = Object.keys(patch).length > 0;
+    return {
+      story: existing,
+      existed: true,
+      incomingSourcePatch: hasDiff ? patch : null,
+    };
+  }
+
+  return {
+    story: extracted,
+    existed: false,
+    incomingSourcePatch: null,
+  };
+}
+
+/** Save a LinkedStoryV1 offline via serialized host.state writes, evicting dropped index records cleanly. */
 export async function saveLinkedStory(
   state: HostV1['state'],
   story: LinkedStoryV1,
 ): Promise<void> {
-  const payload = serializeLinkedStory(story);
-  await state.save(storyKey(story.source.eventId), payload);
+  await enqueueWrite(state, async () => {
+    const payload = serializeLinkedStory(story);
+    await state.save(storyKey(story.source.eventId), payload);
 
-  const existing = await listLinkedStories(state);
-  const summary: StoredStorySummary = {
-    eventId: story.source.eventId,
-    title: story.source.title || story.source.eventId,
-    revision: story.source.revision,
-    updatedAt: Date.now(),
-    destinationCount: story.destinations.length,
-  };
-  const nextItems = [
-    summary,
-    ...existing.filter((item) => item.eventId !== story.source.eventId),
-  ].slice(0, MAX_STORED_STORIES);
+    const existing = await readIndexUnsafe(state);
+    const summary: StoredStorySummary = {
+      eventId: story.source.eventId,
+      title: story.source.title || story.source.eventId,
+      revision: story.source.revision,
+      updatedAt: Date.now(),
+      destinationCount: story.destinations.length,
+    };
+    const combined = [
+      summary,
+      ...existing.filter((item) => item.eventId !== story.source.eventId),
+    ];
+    const retained = combined.slice(0, MAX_STORED_STORIES);
+    const evicted = combined.slice(MAX_STORED_STORIES);
 
-  const indexRecord: StoredStoryIndex = { version: 1, items: nextItems };
-  await state.save(STORY_INDEX_KEY, indexRecord);
+    const indexRecord: StoredStoryIndex = { version: 1, items: retained };
+    await state.save(STORY_INDEX_KEY, indexRecord);
+
+    for (const stale of evicted) {
+      await state.delete(storyKey(stale.eventId));
+    }
+  });
 }
 
-/** Load a LinkedStoryV1 offline from host.state, tolerating older clients and unknown mediums. */
-export async function loadLinkedStory(
-  state: HostV1['state'],
-  eventId: string,
-): Promise<LinkedStoryV1 | null> {
-  const raw = await state.load(storyKey(eventId));
-  if (!raw) return null;
-  return parseLinkedStory(raw);
-}
-
-/** List stored linked stories from host.state. */
-export async function listLinkedStories(
-  state: HostV1['state'],
-): Promise<StoredStorySummary[]> {
+async function readIndexUnsafe(state: HostV1['state']): Promise<StoredStorySummary[]> {
   const raw = await state.load(STORY_INDEX_KEY);
   if (!isRecord(raw) || !Array.isArray(raw.items)) return [];
   const items: StoredStorySummary[] = [];
@@ -292,15 +467,34 @@ export async function listLinkedStories(
   return items;
 }
 
+/** Load a LinkedStoryV1 offline from host.state, tolerating older clients and unknown mediums. */
+export async function loadLinkedStory(
+  state: HostV1['state'],
+  eventId: string,
+): Promise<LinkedStoryV1 | null> {
+  const raw = await state.load(storyKey(eventId));
+  if (!raw) return null;
+  return parseLinkedStory(raw);
+}
+
+/** List stored linked stories from host.state. */
+export async function listLinkedStories(
+  state: HostV1['state'],
+): Promise<StoredStorySummary[]> {
+  return readIndexUnsafe(state);
+}
+
 /** Delete a stored linked story from host.state. */
 export async function deleteLinkedStory(
   state: HostV1['state'],
   eventId: string,
 ): Promise<void> {
-  await state.delete(storyKey(eventId));
-  const existing = await listLinkedStories(state);
-  const nextItems = existing.filter((item) => item.eventId !== eventId);
-  await state.save(STORY_INDEX_KEY, { version: 1, items: nextItems });
+  await enqueueWrite(state, async () => {
+    await state.delete(storyKey(eventId));
+    const existing = await readIndexUnsafe(state);
+    const nextItems = existing.filter((item) => item.eventId !== eventId);
+    await state.save(STORY_INDEX_KEY, { version: 1, items: nextItems });
+  });
 }
 
 /**
@@ -319,6 +513,30 @@ export async function reopenLinkedStoryOffline(
     story,
     comparison: compareSemanticOutputs(priorSnapshot, story),
   };
+}
+
+/**
+ * Stash an adapted Print or Phone destination's Design document and physical
+ * settings into `lolly:batch-seed-v1` so Batch receives the adapted output
+ * instead of discarding the adapted fields.
+ */
+export function stashAdaptedDestinationBatchSeed(
+  dest: AdaptedDestinationV1,
+  storage?: Pick<Storage, 'setItem'> | null,
+): string | null {
+  const payload = buildBatchSeedForDestination(dest);
+  if (!payload) return null;
+  const json = JSON.stringify(payload);
+  if (new TextEncoder().encode(json).byteLength > BATCH_SEED_MAX_BYTES) return null;
+  const target = storage !== undefined
+    ? storage
+    : (typeof globalThis.sessionStorage !== 'undefined' ? globalThis.sessionStorage : null);
+  try {
+    target?.setItem(BATCH_SEED_STORAGE_KEY, json);
+  } catch {
+    return null;
+  }
+  return `#/pro?tool=${encodeURIComponent(payload.toolId)}&seed=1`;
 }
 
 /** Map a LinkedStoryV1 into Plan 431 creativeHistory HistoryEdge records. */

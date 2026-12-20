@@ -1840,8 +1840,21 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
       if (source && el.isConnected) navigateTo(stashToolBatchSeed(ta, undefined, source));
     }).catch(error => announce(String(error), { assertive: true }));
   }, () => {
-    void import('../medium-adaptation.ts').then(({ openMediumAdaptationDialog }) => {
-      if (el.isConnected) openMediumAdaptationDialog({ host: ta.host, manifest: ta.manifest, model: ta.runtime.getModel(), onOpenBatch: () => batch.click() });
+    void Promise.all([
+      import('../medium-adaptation.ts'),
+      import('../../lib/what-stays-gate.ts'),
+    ]).then(([{ openMediumAdaptationDialog }, { managedRulesFromRuntime }]) => {
+      if (!el.isConnected) return;
+      const inheritedRequired = ta.manifest.id === 'design' ? managedRulesFromRuntime(ta.runtime) : [];
+      return openMediumAdaptationDialog({
+        host: ta.host,
+        manifest: ta.manifest,
+        model: ta.runtime.getModel(),
+        sessionKey: ta.activeSlot,
+        runtimeToken: ta.runtime,
+        inheritedRequired,
+        onOpenBatch: (hash) => { if (hash) navigateTo(hash); else batch.click(); },
+      });
     }).catch(error => announce(String(error), { assertive: true }));
   });
 

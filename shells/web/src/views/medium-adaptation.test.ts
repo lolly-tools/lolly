@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { JSDOM } from 'jsdom';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import {
   createLinkedStory,
   isCalendarAdaptation,
-  isPhoneStoryAdaptation,
-  isPrintAdaptation,
   setDestinationOverride,
 } from '../../../../engine/src/medium-adaptation.ts';
 import { creativeHistory } from '../lib/creative-history.ts';
+import { consumeBatchSeed } from '../pro/batch-seed.ts';
 
 registerHooks({
   load(url: string, ctx: unknown, next: (u: string, c: unknown) => unknown) {
@@ -27,6 +28,7 @@ Object.assign(globalThis, {
   window,
   document,
   location: window.location,
+  sessionStorage: window.sessionStorage,
   HTMLElement: window.HTMLElement,
   HTMLInputElement: window.HTMLInputElement,
   HTMLSelectElement: window.HTMLSelectElement,
@@ -48,9 +50,16 @@ const {
   extractStoryFromToolSession,
   linkedStoryHistoryEdges,
   listLinkedStories,
+  loadLinkedStory,
+  openOrCreateStoryForSession,
   reopenLinkedStoryOffline,
   saveLinkedStory,
+  stashAdaptedDestinationBatchSeed,
 } = await import('../lib/medium-adaptation-store.ts');
+
+const DESIGN_MANIFEST = JSON.parse(
+  readFileSync(new URL('../../../../community/design/tool.json', import.meta.url), 'utf8'),
+) as ToolManifest;
 
 function createMemoryHost() {
   const store = new Map<string, unknown>();
@@ -71,92 +80,181 @@ function createMemoryHost() {
   return { host, store, downloads };
 }
 
-test('Make another -> A different use for this piece opens visual destination picker and carries Plan 426 protections', async () => {
+test('C1: close and reopen preserves saved overrides, detached copies, and durable event identity across renames and identical/non-ASCII titles', async () => {
   const { host } = createMemoryHost();
+  const runtimeA = {};
+  const modelV1 = [
+    {
+      id: 'boxes',
+      value: [
+        { id: 'b1', kind: 'text', name: 'Headline', text: 'معرض التصميم' },
+        { id: 'b2', kind: 'text', name: 'Venue', text: 'Hall A' },
+      ],
+    },
+  ];
+
+  // 1) Open dialog first time -> edit phone caption & detach print piece -> close
+  const first = await openMediumAdaptationDialog({
+    host,
+    manifest: DESIGN_MANIFEST,
+    model: modelV1,
+    sessionKey: 'slot-poster-1',
+    runtimeToken: runtimeA,
+  });
+  await first.handle.flushPersistence();
+  const originalEventId = first.handle.getStory().source.eventId;
+
+  // Edit phone caption override via DOM
+  const phoneCard = first.dialog.querySelector('[data-dest-id="phone-story"]')!;
+  const captionInput = phoneCard.querySelector<HTMLInputElement>('[data-dest-field="caption"]')!;
+  captionInput.value = 'Custom saved phone caption';
+  captionInput.dispatchEvent(new window.Event('change'));
+
+  // Detach print piece
+  first.dialog.querySelector<HTMLButtonElement>('[data-action="detach"][data-dest="print-piece"]')!.click();
+  await first.handle.flushPersistence();
+  first.close();
+
+  // 2) Reopen from the SAME poster session AFTER renaming headline in Design -> prior work MUST survive!
+  const modelRenamed = [
+    {
+      id: 'boxes',
+      value: [
+        { id: 'b1', kind: 'text', name: 'Headline', text: 'معرض التصميم - النسخة الثانية' },
+        { id: 'b2', kind: 'text', name: 'Venue', text: 'Hall A' },
+      ],
+    },
+  ];
+  const reopened = await openMediumAdaptationDialog({
+    host,
+    manifest: DESIGN_MANIFEST,
+    model: modelRenamed,
+    sessionKey: 'slot-poster-1',
+    runtimeToken: runtimeA,
+  });
+
+  const restored = reopened.handle.getStory();
+  assert.equal(restored.source.eventId, originalEventId, 'durable eventId survives rename');
+  assert.equal(restored.destinations.find((d) => d.id === 'print-piece')?.mode, 'copy', 'detached print copy survived reopen');
+  assert.equal(
+    restored.destinations.find((d) => d.id === 'phone-story')?.overrides.caption?.value,
+    'Custom saved phone caption',
+    'phone caption override survived reopen',
+  );
+  // Incoming poster rename is surfaced in Change-impact review rather than clobbering saved work!
+  assert.ok(reopened.dialog.querySelector('[data-impact-review]'), 'poster edits reconcile via Change-impact review');
+  reopened.close();
+
+  // 3) Collision check: two distinct sessions with identical Arabic titles get distinct event IDs!
+  const otherA = await openOrCreateStoryForSession(host.state, DESIGN_MANIFEST, modelV1, { sessionKey: 'slot-arabic-1' });
+  const otherB = await openOrCreateStoryForSession(host.state, DESIGN_MANIFEST, modelV1, { sessionKey: 'slot-arabic-2' });
+  assert.notEqual(otherA.story.source.eventId, otherB.story.source.eventId, 'identical non-ASCII titles never collide');
+});
+
+test('M7, H5, H7, M8: real Design manifest ignores background color for photos, separates subtitle from title, reads textDocument and inherited rules, and preserves modal chrome', async () => {
+  const { host } = createMemoryHost();
+  const realModel = [
+    { id: 'background', value: '#ffffff' },
+    {
+      id: 'textDocument',
+      value: {
+        stories: [
+          { id: 'story-sub', source: 'Composed subtitle from textDocument', frameIds: ['box-sub'] },
+        ],
+      },
+    },
+    {
+      id: 'boxes',
+      value: [
+        { id: 'box-title', kind: 'text', name: 'Headline', text: 'Real Poster Title' },
+        { id: 'box-sub', kind: 'text', name: 'Subtitle', textStory: 'story-sub', text: '' },
+        { id: 'box-photo', kind: 'image', name: 'Hero photo', image: { id: 'assets/real-hero' } },
+      ],
+    },
+  ];
+
+  const inheritedRequired = [
+    {
+      id: 'org-title-lock',
+      objectId: 'box-title',
+      kind: 'words',
+      tier: 'required' as const,
+      expected: { text: 'Real Poster Title' },
+      authority: { source: 'Org policy', sourceKind: 'brand-policy', whoMayChange: 'Brand admin', ruleId: 'org-1' },
+    },
+  ];
+
+  const story = extractStoryFromToolSession(DESIGN_MANIFEST, realModel, { inheritedRequired });
+  assert.equal(story.source.title, 'Real Poster Title');
+  assert.equal(story.source.subtitle, 'Composed subtitle from textDocument', 'subtitle matched before title and read textDocument');
+  assert.equal(story.source.photo?.assetId, 'assets/real-hero', 'real image box extracted instead of #ffffff background color');
+  assert.equal(story.destinations.find((d) => d.id === 'print-piece')?.templateVersion, DESIGN_MANIFEST.version);
+  assert.ok(story.source.protections?.some((p) => p.field === 'title' && p.tier === 'required'));
+
+  // M8: Verify modal mounts into dedicated inner container without wiping modal-owned siblings (float cluster)
+  const opened = await openMediumAdaptationDialog({
+    host,
+    manifest: DESIGN_MANIFEST,
+    model: realModel,
+    inheritedRequired,
+  });
+  const floatSentinel = document.createElement('div');
+  floatSentinel.dataset.floatClusterSentinel = 'alive';
+  opened.dialog.append(floatSentinel);
+
+  // Trigger a re-render by staging a draft change -> float sentinel on modal.el must stay connected!
+  opened.handle.setDraftPatch({ venue: 'New Hall' });
+  assert.equal(opened.dialog.querySelector('[data-float-cluster-sentinel="alive"]'), floatSentinel, 'modal-owned children survive re-renders');
+  opened.close();
+});
+
+test('Make another -> A different use for this piece, M4 detached missing-data prompt, H4 SVG proofs + Batch seed transfer, H8 offline proposals, L2 eviction, and Plan 431 lineage', async () => {
+  const { host, store, downloads } = createMemoryHost();
   const root = document.createElement('section');
   const anchor = document.createElement('p');
   root.append(anchor);
   document.body.append(root);
 
-  const manifest = { id: 'design', name: 'Event Poster', version: '2.0.0' };
-  const model = [
-    {
-      id: 'boxes',
-      value: [
-        {
-          id: 'b-title',
-          kind: 'text',
-          name: 'Headline',
-          text: 'Community Open Day',
-          keepConstraints: {
-            version: 1,
-            items: [{
-              id: 'req-words-1',
-              objectId: 'b-title',
-              kind: 'words',
-              tier: 'required',
-              expected: { text: 'Community Open Day' },
-              authority: { source: 'Brand policy', sourceKind: 'brand-policy', whoMayChange: 'Brand owner', ruleId: 'bp-1' },
-            }],
-          },
-        },
-        { id: 'b-venue', kind: 'text', name: 'Venue', text: 'Hall B, Berlin' },
-        { id: 'b-credit', kind: 'text', name: 'Photo credit', text: 'Photo: Lin' },
-      ],
-    },
-  ];
-
-  let openedDialog: ReturnType<typeof openMediumAdaptationDialog> | null = null;
+  let openedPromise: ReturnType<typeof openMediumAdaptationDialog> | null = null;
   afterExport(root, anchor, () => {}, () => {
-    openedDialog = openMediumAdaptationDialog({ host, manifest, model });
+    openedPromise = openMediumAdaptationDialog({
+      host,
+      manifest: DESIGN_MANIFEST,
+      model: [{ id: 'boxes', value: [{ id: 'b1', kind: 'text', name: 'Headline', text: 'Autumn Craft Fair' }] }],
+    });
   });
 
   root.dispatchEvent(new window.CustomEvent('lolly:export-delivered', {
     detail: { state: 'saved', ok: true, cancelled: false },
   }));
-
-  const buttons = Array.from(root.querySelectorAll('button'));
-  const adaptBtn = buttons.find((b) => b.textContent === 'A different use for this piece');
-  assert.ok(adaptBtn, 'Make another exposes A different use for this piece');
+  const adaptBtn = Array.from(root.querySelectorAll('button')).find((b) => b.textContent === 'A different use for this piece');
+  assert.ok(adaptBtn);
   adaptBtn.click();
+  const opened = await openedPromise!;
+  assert.equal(opened.dialog.open, true);
 
-  assert.ok(openedDialog, 'dialog opened');
-  const dialog = (openedDialog as ReturnType<typeof openMediumAdaptationDialog>).dialog;
-  assert.equal(dialog.open, true);
-
-  // Visual picker shows all 3 core interpretations
-  assert.ok(dialog.querySelector('[data-medium="print"]'));
-  assert.ok(dialog.querySelector('[data-medium="phone-story"]'));
-  assert.ok(dialog.querySelector('[data-medium="calendar"]'));
-
-  // Missing-data prompts appear ONLY on Calendar (timezone/start), NOT Print or Phone story
-  assert.equal(dialog.querySelector('[data-medium="print"] [data-missing-prompts]'), null);
-  assert.equal(dialog.querySelector('[data-medium="phone-story"] [data-missing-prompts]'), null);
-  const calPrompts = dialog.querySelector('[data-medium="calendar"] [data-missing-prompts]');
-  assert.ok(calPrompts, 'Calendar prompts for missing start time and timezone');
-
-  // Plan 426 protected policy badge appears on protected Headline
-  assert.ok(dialog.querySelector('[data-protected-badge="title"]'));
-
-  (openedDialog as ReturnType<typeof openMediumAdaptationDialog>).close();
+  // M4: Detach Calendar before supplying start date, then fill start-date prompt -> updates ONLY detached calendar!
+  opened.dialog.querySelector<HTMLButtonElement>('[data-action="detach"][data-dest="calendar-invite"]')!.click();
+  const calStartPrompt = opened.dialog.querySelector<HTMLInputElement>('[data-dest-id="calendar-invite"] [data-missing-field="zonedDates.start"]')!;
+  calStartPrompt.value = '2026-10-25T10:00';
+  calStartPrompt.dispatchEvent(new window.Event('change'));
+  assert.equal(opened.handle.getStory().source.zonedDates, undefined, 'detached calendar prompt never mutates shared source');
+  assert.equal(
+    opened.handle.getStory().destinations.find((d) => d.id === 'calendar-invite')?.overrides['zonedDates.start']?.value,
+    '2026-10-25T10:00',
+  );
+  opened.close();
   root.remove();
-});
 
-test('override badges, precise change-impact review, Work 88/89 delivery decisions, detach/relink diff, and offline semantic reopen', async () => {
-  const { host, downloads } = createMemoryHost();
+  // H4 & H8: Full workspace test for SVG proof download, adapted Batch seed, offline Work proposal, and Plan 431 lineage
   const container = document.createElement('div');
   document.body.append(container);
-
   let story = createLinkedStory({
     eventId: 'berlin-event',
     title: 'Autumn Craft Fair',
-    caption: 'Original event description for all channels.',
+    caption: 'Line one of a longer event description that reflows cleanly across phone story frames for testing.',
     venue: 'Hall A, Berlin',
-    zonedDates: {
-      start: '2026-10-25T02:30',
-      end: '2026-10-25T05:00',
-      timeZone: 'Europe/Berlin',
-    },
+    zonedDates: { start: '2026-10-25T02:30', end: '2026-10-25T05:00', timeZone: 'Europe/Berlin' },
     url: 'https://lolly.tools/craft-fair',
     credit: 'Photo: Ada',
     language: 'en',
@@ -171,116 +269,65 @@ test('override badges, precise change-impact review, Work 88/89 delivery decisio
       delivery: { status: 'published', publishedAt: '2026-10-01T10:00:00Z', publishedUrl: 'https://lolly.tools/craft.ics' },
     },
   ]);
-
   story = setDestinationOverride(story, 'phone-story', 'caption', 'Custom phone story caption!');
 
-  const handle = mountMediumAdaptation(container, { host, story });
+  let receivedBatchHash: string | undefined;
+  const handle = mountMediumAdaptation(container, {
+    host,
+    story,
+    onOpenBatch: (hash) => { receivedBatchHash = hash; },
+  });
+  await handle.flushPersistence();
 
-  // Override badge is visible beside the affected caption field on phone-story
-  const phoneCard = container.querySelector('[data-dest-id="phone-story"]')!;
-  assert.ok(phoneCard.querySelector('[data-override-badge="caption"]'), 'override badge shown beside overridden field');
+  // Status bar reflects real saved state (L2)
+  assert.equal(container.querySelector('[role="status"]')?.getAttribute('data-persist-state'), 'saved');
 
-  // Download ICS from Calendar invitation uses host.export.download
-  const icsBtn = container.querySelector<HTMLButtonElement>('[data-action="download-ics"]')!;
-  assert.ok(icsBtn);
-  icsBtn.click();
+  // H4: Download print proof SVG + stash adapted print piece into Batch seed!
+  container.querySelector<HTMLButtonElement>('[data-action="download-print-proof"]')!.click();
   await new Promise((r) => setImmediate(r));
-  assert.equal(downloads.length, 1);
-  assert.equal(downloads[0]!.filename, 'berlin-event.ics');
-  assert.match(downloads[0]!.text, /DTSTART;TZID=Europe\/Berlin:20261025T023000/);
+  assert.ok(downloads.some((d) => d.filename.endsWith('-proof.svg') && d.text.includes('<svg')));
 
-  // 1) Draft a venue-only change -> inspect change-impact review
-  const impact = handle.setDraftPatch({ venue: 'Hall D, Berlin' });
-  assert.deepEqual(impact.changedFields, ['venue']);
-  const review = container.querySelector('[data-impact-review]')!;
-  assert.ok(review, 'change impact review panel is rendered');
-  assert.ok(review.querySelector('[data-impact-dest="print-piece"][data-impact-status="invalidated"]'));
-  assert.ok(review.querySelector('[data-impact-dest="phone-story"][data-impact-status="invalidated"]'));
-  assert.ok(review.querySelector('[data-impact-dest="calendar-invite"][data-impact-status="requires-delivery-decision"]'));
+  const printDest = handle.getStory().destinations.find((d) => d.id === 'print-piece')!;
+  const hash = stashAdaptedDestinationBatchSeed(printDest, window.sessionStorage);
+  assert.equal(hash, '#/pro?tool=design&seed=1');
+  const consumed = consumeBatchSeed('design', { storage: window.sessionStorage, hash: hash! });
+  assert.ok(consumed && consumed.unit === 'mm' && consumed.dpi === 300 && Array.isArray(consumed.values.boxes));
 
-  // Choose explicit Work 89 decision for published Calendar: queue-new-revision
-  const decisionSelect = review.querySelector<HTMLSelectElement>('[data-delivery-decision="calendar-invite"]')!;
-  assert.ok(decisionSelect);
-  decisionSelect.value = 'queue-new-revision';
-  decisionSelect.dispatchEvent(new window.Event('change'));
+  // Click Send to Batch on phone-story -> passes adapted hash
+  container.querySelector<HTMLButtonElement>('[data-action="send-dest-batch"][data-dest="phone-story"]')!.click();
+  assert.equal(receivedBatchHash, '#/pro?tool=design&seed=1');
 
-  // Apply changes
-  container.querySelector<HTMLButtonElement>('[data-action="apply-impact"]')!.click();
-  const afterVenue = handle.getStory();
-  const printAfter = afterVenue.destinations.find((d) => d.id === 'print-piece')!;
-  const phoneAfter = afterVenue.destinations.find((d) => d.id === 'phone-story')!;
-  const calAfter = afterVenue.destinations.find((d) => d.id === 'calendar-invite')!;
-
-  assert.ok(isPrintAdaptation(printAfter.adaptation));
-  assert.equal(printAfter.adaptation.fields.venue, 'Hall D, Berlin');
-  assert.ok(isPhoneStoryAdaptation(phoneAfter.adaptation));
-  assert.equal(phoneAfter.adaptation.fields.venue, 'Hall D, Berlin');
-  assert.equal(phoneAfter.adaptation.fields.caption, 'Custom phone story caption!');
-  // Published calendar was NOT mutated silently; it queued a revision instead
+  // H8: Venue change on published Calendar records an honest offline proposal (NO fabricated server queuedRevisionId!)
+  handle.setDraftPatch({ venue: 'Hall D, Berlin' });
+  await handle.applyDraft({ 'calendar-invite': 'queue-new-revision' });
+  const calAfter = handle.getStory().destinations.find((d) => d.id === 'calendar-invite')!;
   assert.ok(isCalendarAdaptation(calAfter.adaptation));
   assert.equal(calAfter.adaptation.icsFields?.location, 'Hall A, Berlin');
-  assert.equal(calAfter.delivery.pendingDecision, 'queue-new-revision');
-  assert.equal(calAfter.delivery.queuedRevisionId, 'calendar-invite-rev-2');
+  assert.equal(calAfter.delivery.queuedRevisionId, undefined, 'offline proposal never fabricates a server queue ID');
+  assert.equal(calAfter.delivery.decisionSyncState, 'local-proposal');
+  assert.ok((calAfter.delivery.candidateRevisions ?? []).length === 1);
+  assert.ok(container.querySelector('[data-candidate-revisions="calendar-invite"]'));
 
-  // 2) Detach print-piece, change photo credit, confirm detached copy stays unchanged
-  container.querySelector<HTMLButtonElement>('[data-action="detach"][data-dest="print-piece"]')!.click();
-  assert.equal(handle.getStory().destinations.find((d) => d.id === 'print-piece')?.mode, 'copy');
-
-  handle.setDraftPatch({ credit: 'Photo: Grace' });
-  handle.applyDraft();
-
-  const printStillOld = handle.getStory().destinations.find((d) => d.id === 'print-piece')!;
-  assert.ok(isPrintAdaptation(printStillOld.adaptation));
-  assert.equal(printStillOld.adaptation.fields.credit, 'Photo: Ada');
-
-  // 3) Relink with visible diff
-  container.querySelector<HTMLButtonElement>('[data-action="start-relink"][data-dest="print-piece"]')!.click();
-  const relinkDiffBox = container.querySelector('[data-relink-diff="print-piece"]')!;
-  assert.ok(relinkDiffBox, 'relink diff UI is visible');
-  assert.match(relinkDiffBox.textContent ?? '', /Photo: Ada/);
-  assert.match(relinkDiffBox.textContent ?? '', /Photo: Grace/);
-
-  relinkDiffBox.querySelector<HTMLButtonElement>('[data-action="confirm-relink"]')!.click();
-  const printRelinked = handle.getStory().destinations.find((d) => d.id === 'print-piece')!;
-  assert.equal(printRelinked.mode, 'linked');
-  assert.ok(isPrintAdaptation(printRelinked.adaptation));
-  assert.equal(printRelinked.adaptation.fields.credit, 'Photo: Grace');
-
-  // 4) Offline save and reopen with semantic comparison
-  await saveLinkedStory(host.state, handle.getStory());
-  const listed = await listLinkedStories(host.state);
-  assert.equal(listed.length, 1);
-  assert.equal(listed[0]!.eventId, 'berlin-event');
-
+  // Offline reopen & Plan 431 lineage
+  await handle.flushPersistence();
   const reopened = await reopenLinkedStoryOffline(host.state, 'berlin-event', handle.getStory());
-  assert.ok(reopened.story);
   assert.equal(reopened.comparison?.equivalent, true);
 
-  // 5) Plan 431 creativeHistory lineage integration
   const edges = linkedStoryHistoryEdges(reopened.story!, { at: 1734667200000, actorName: 'Maker' });
   const history = creativeHistory(edges, () => ({ actor: true, destination: true }));
-  const proj = history.project('event:berlin-event');
-  assert.equal(proj.total, 4);
-  const derived = history.derived({ project: 'event:berlin-event', revision: 'design@r3' });
-  assert.ok(derived.length >= 1, 'Plan 431 creativeHistory resolves derived pieces from source revision');
+  assert.equal(history.project('event:berlin-event').total, 4);
+
+  // L2: Serialized saves + index eviction deletes dropped story records cleanly
+  await Promise.all(
+    Array.from({ length: 35 }, (_, i) =>
+      saveLinkedStory(host.state, createLinkedStory({ eventId: `evict-${i}`, title: `Event ${i}` })),
+    ),
+  );
+  const listed = await listLinkedStories(host.state);
+  assert.equal(listed.length, 32, 'index stays bounded at 32 entries');
+  assert.equal(await loadLinkedStory(host.state, 'evict-0'), null, 'evicted story record deleted from state store');
+  assert.ok(store.size <= 35);
 
   handle.destroy();
   container.remove();
-});
-
-test('extractStoryFromToolSession handles missing fields gracefully and populates language/direction', () => {
-  const story = extractStoryFromToolSession(
-    { id: 'announcement', name: 'Arabic Announcement', version: '1.2.0' },
-    [
-      { id: 'headline', value: 'معرض التصميم المفتوح' },
-      { id: 'language', value: 'ar' },
-      { id: 'venue', value: 'القاعة الرئيسية' },
-    ],
-  );
-  assert.equal(story.source.language, 'ar');
-  assert.equal(story.source.direction, 'rtl');
-  const phone = story.destinations.find((d) => d.medium === 'phone-story')!;
-  assert.ok(isPhoneStoryAdaptation(phone.adaptation));
-  assert.equal(phone.adaptation.direction, 'rtl');
-  assert.equal(phone.adaptation.textAlign, 'right');
 });
