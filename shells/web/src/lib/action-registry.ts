@@ -46,11 +46,27 @@ export interface CanvasPositionSnapshot {
   scrollTop?: number;
 }
 
-export interface CropRect {
+export interface ImageFramingSpec {
   x: number;
   y: number;
-  w: number;
-  h: number;
+  zoom: number;
+}
+
+export interface UtilityInputOption {
+  value: string;
+  label: string;
+}
+
+export interface UtilityInputSnapshot {
+  id: string;
+  label: string;
+  control: string;
+  value: unknown;
+  options?: readonly UtilityInputOption[];
+  min?: number;
+  max?: number;
+  step?: number;
+  locked?: boolean;
 }
 
 export interface SelectedItemSnapshot {
@@ -67,7 +83,8 @@ export interface SelectedItemSnapshot {
   fill?: string;
   imageSrc?: string;
   fit?: 'cover' | 'contain' | 'fill';
-  crop?: CropRect;
+  imgpos?: string;
+  imageFraming?: ImageFramingSpec | null;
 }
 
 export interface ActionPreviewHandle {
@@ -119,6 +136,8 @@ export interface ActionContext {
   surface: 'design' | 'utility';
   revision: string;
   selection: readonly SelectedItemSnapshot[];
+  /** Declared runtime inputs for utility tools (used for genuine utility variations). */
+  utilityInputs?: readonly UtilityInputSnapshot[];
   warnings?: readonly ActionWarning[];
   canUndo?: boolean;
   canRedo?: boolean;
@@ -195,6 +214,18 @@ export interface ActionRegistry {
 }
 
 // ── Scope & prerequisite helpers ─────────────────────────────────────────────
+
+/** Match a keyboard event against an ActionRecord's structured shortcut spec. */
+export function matchesShortcutEvent(spec: ActionShortcutSpec, e: KeyboardEvent): boolean {
+  const wantMod = Boolean(spec.mod);
+  const hasMod = Boolean(e.metaKey || e.ctrlKey);
+  if (wantMod !== hasMod) return false;
+  if (Boolean(spec.alt) !== Boolean(e.altKey)) return false;
+  if (spec.shift !== undefined && Boolean(spec.shift) !== Boolean(e.shiftKey)) return false;
+  if (spec.code && e.code === spec.code) return true;
+  if (spec.key && e.key.toLowerCase() === spec.key.toLowerCase()) return true;
+  return false;
+}
 
 /** Resolve the active contextual scope from the current surface and selection. */
 export function resolveActionScope(ctx: ActionContext): ActionScope {
@@ -864,25 +895,54 @@ export function buildDefaultActionRecords(): readonly ActionRecord[] {
       },
     },
     {
+      id: 'open-inspector',
+      scope: 'none',
+      alsoScopes: ['text', 'photo', 'selection'],
+      label: t('Full inspector'),
+      effect: t('Open the full Inspector panel for detailed layer and document properties.'),
+      group: 'detail',
+      icon: 'sliders',
+      shortcut: 'Alt+3',
+      shortcutKey: { code: 'Digit3', alt: true, shift: false },
+      keywords: ['inspector', 'properties', 'panel', 'advanced', 'production', 'precision'],
+      phrases: ['open inspector', 'show inspector', 'show properties', 'full inspector'],
+      controlSelector: '[data-ctx-action="open-inspector"], [data-topbar="inspector"]',
+      undoSemantics: 'reversible-toggle',
+      availability: (ctx) => {
+        if (ctx.surface === 'utility') {
+          return { available: false, reason: t('The Inspector panel is available in Design layouts.'), blockedBy: 'capability' };
+        }
+        return ctx.commands.openInspector
+          ? { available: true }
+          : { available: false, reason: t('Inspector is not mounted here.'), blockedBy: 'capability' };
+      },
+      run: (ctx) => {
+        const scope = resolveActionScope(ctx);
+        const section = scope === 'text' ? 'text' : scope === 'photo' ? 'image' : scope === 'none' ? 'document' : 'object';
+        ctx.commands.openInspector?.(section);
+        return { applied: true, mutated: false };
+      },
+    },
+    {
       id: 'more-controls',
       scope: 'none',
       alsoScopes: ['text', 'photo', 'selection', 'utility'],
       label: t('More controls'),
-      effect: t('Expand detailed production controls and precision settings.'),
+      effect: t('Expand detailed production controls in the contextual bar.'),
       group: 'detail',
       icon: 'sliders',
-      shortcut: 'Alt+3',
-      keywords: ['more', 'controls', 'details', 'inspector', 'advanced', 'production', 'precision', 'settings'],
-      phrases: ['more controls', 'detailed controls', 'open inspector', 'show production controls', 'advanced settings'],
-      controlSelector: '[data-ctx-expand], [data-topbar="inspector"]',
+      shortcut: 'Alt+.',
+      shortcutKey: { code: 'Period', key: '.', alt: true, shift: false },
+      keywords: ['more', 'controls', 'details', 'advanced', 'production', 'precision', 'settings'],
+      phrases: ['more controls', 'detailed controls', 'show production controls', 'advanced settings'],
+      controlSelector: '[data-ctx-expand]',
       undoSemantics: 'reversible-toggle',
       availability: (ctx) =>
-        ctx.commands.toggleDetails || ctx.commands.openInspector
+        ctx.commands.toggleDetails
           ? { available: true }
           : { available: false, reason: t('Detailed controls are not available here.'), blockedBy: 'capability' },
       run: (ctx) => {
-        if (ctx.commands.toggleDetails) ctx.commands.toggleDetails(!ctx.detailsExpanded);
-        else ctx.commands.openInspector?.();
+        ctx.commands.toggleDetails?.(!ctx.detailsExpanded);
         return { applied: true, mutated: false };
       },
     },
@@ -894,8 +954,8 @@ export function buildDefaultActionRecords(): readonly ActionRecord[] {
       effect: t('Find a command in plain words, see what it does, and highlight its control.'),
       group: 'help',
       icon: 'help',
-      shortcut: '?',
-      shortcutKey: { key: '?' },
+      shortcut: 'Alt+/',
+      shortcutKey: { code: 'Slash', key: '/', alt: true, shift: false },
       keywords: ['how', 'help', 'find', 'command', 'search', 'guide'],
       phrases: ['how do i', 'find a command', 'show help', 'what can i do'],
       controlSelector: '[data-ctx-action="how-do-i"]',

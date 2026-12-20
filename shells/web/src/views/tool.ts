@@ -71,6 +71,9 @@ import { openDocumentOps } from './tool/open-document.ts';
 import { stageKitOps } from './tool/stage-kit.ts';
 import { releasePageWatch } from '../lib/page-fallback-watch.ts';
 import { restoreRenderFocusOnArrival } from './tool-render-mode.ts';
+import { captureNeutralPinned } from '../lib/capture-neutral.ts';
+import { isIframeMode } from '../lib/iframe-mode.ts';
+import type { InputValue } from '../../../../engine/src/inputs.js';
 export type { IdentityStatus, EmbedDescribe, WebToolHost, ToolRuntime, PanelEl, PrintMarks, ExportDefaults, ActionsApi, ExportExperience, RunExportOpts } from './tool/shared.ts';
 
 
@@ -613,6 +616,9 @@ async function mountToolInto(
       },
     },
   );
+  if (!tview.designChrome && !tview.documentLayout && !tview.deckLayout && tview.stageEl && !tview.isPresent && !isIframeMode() && !captureNeutralPinned()) {
+    mountUtilityContextualBar(tview, tview.stageEl);
+  }
   const cleanup = viewEl._cleanup;
   viewEl._cleanup = () => {
     // A connected-session remount leaves the old DOM in place while hydrating.
@@ -626,6 +632,92 @@ async function mountToolInto(
     stopDurable?.();
     cleanup?.();
   };
+}
+
+/**
+ * Mount the same progressive contextual controls, safe play, and local How do I
+ * on non-Design tools/utilities (Plan 424 second-tool parity). Reads real
+ * declared inputs from the runtime model and previews via non-persisting
+ * `setInputNoHistory` without pushing undo history or dirtying saved work.
+ */
+function mountUtilityContextualBar(tview: ToolViewCtx, stageEl: HTMLElement): void {
+  const { viewEl, runtime, mountLifecycle } = tview;
+  void import('./tool/contextual-actions-mount.ts').then(({ mountUtilityContextualActions, readUtilityInputSnapshots }) => {
+    if (!viewEl.isConnected || mountLifecycle.disposed) return;
+    let inPreview = false;
+    const savedPreviewOriginals = new Map<string, InputValue>();
+
+    const revisionDigest = (): string => {
+      const model = runtime.getModel();
+      return model.map((item) => `${item.id}=${JSON.stringify(item.value ?? null)}`).join('|');
+    };
+
+    const restorePreview = (): void => {
+      if (!savedPreviewOriginals.size) return;
+      const writer = runtime.setInputNoHistory;
+      inPreview = true;
+      try {
+        if (writer) {
+          for (const [id, val] of savedPreviewOriginals) {
+            void writer(id, val);
+          }
+        }
+      } finally {
+        savedPreviewOriginals.clear();
+        inPreview = false;
+      }
+    };
+
+    const handle = mountUtilityContextualActions({
+      stageEl,
+      toolId: tview.toolId,
+      toolName: tview.tool.manifest.name,
+      getRevision: revisionDigest,
+      getInputs: () => readUtilityInputSnapshots(runtime.getModel()),
+      subscribe: (cb) => runtime.subscribe(() => {
+        if (!inPreview) cb();
+      }),
+      canUndo: () => tview.inputHistory.canUndo(),
+      undo: () => { tview.history.undoHistory(); },
+      exportPiece: () => {
+        if (tview.renderFab) tview.renderFab.click();
+        else tview.actionsEl?.querySelector<HTMLButtonElement>('[data-action="download"], .btn--primary')?.click();
+      },
+      preview: {
+        show(candidate, showingOriginal) {
+          restorePreview();
+          if (showingOriginal || !candidate?.patch.inputPatches || !runtime.setInputNoHistory) return;
+          const model = runtime.getModel();
+          const byId = new Map(model.map((item) => [item.id, item.value]));
+          inPreview = true;
+          try {
+            for (const [id, nextVal] of Object.entries(candidate.patch.inputPatches)) {
+              if (!byId.has(id)) continue;
+              if (!savedPreviewOriginals.has(id)) savedPreviewOriginals.set(id, byId.get(id) as InputValue);
+              void runtime.setInputNoHistory(id, nextVal as InputValue);
+            }
+          } finally {
+            inPreview = false;
+          }
+        },
+        restore: restorePreview,
+      },
+      onCommitVariation: async (candidate) => {
+        const patches = candidate.patch.inputPatches;
+        if (!patches) return false;
+        const modelIds = new Set(runtime.getModel().map((item) => item.id));
+        let applied = false;
+        for (const [id, nextVal] of Object.entries(patches)) {
+          if (!modelIds.has(id)) continue;
+          tview.session.markUserDirty(id);
+          await runtime.setInput(id, nextVal as InputValue);
+          applied = true;
+        }
+        return applied;
+      },
+    });
+    mountLifecycle.add('utility contextual actions', () => handle.destroy());
+  }).catch(() => { /* progressive enhancement; direct sidebar controls remain usable */ });
 }
 
 // makeFetchFile is imported from bridge/tool-loader.ts - the one shared implementation

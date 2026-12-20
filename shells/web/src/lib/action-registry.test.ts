@@ -275,4 +275,59 @@ test('generateDeterministicVariations yields up to 3 genuine, repeatable alterna
 
   // Sibling naming avoids em dashes and stays plain English
   assert.equal(formatSiblingName('Summit Headline', 'Bolder scale'), 'Summit Headline (Bolder scale)');
+
+  // Design with nothing selected or mixed selection returns [] (never fictitious inputPatches)
+  assert.deepEqual(generateDeterministicVariations(makeContext({ selection: [] })), []);
+  assert.deepEqual(
+    generateDeterministicVariations(
+      makeContext({
+        selection: [
+          { id: 'h1', kind: 'text', text: 'Hi' },
+          { id: 'p1', kind: 'image' },
+        ],
+      }),
+    ),
+    [],
+  );
+
+  // Photo variations emit Design's real fit / imgpos / imageFraming fields (never unused crop)
+  const photoCtx = makeContext({ selection: [{ id: 'p1', kind: 'image', fit: 'contain' }] });
+  const photoVars = generateDeterministicVariations(photoCtx);
+  assert.equal(photoVars.length, 3);
+  const closer = photoVars.find((v) => v.direction === 'focal-crop')!;
+  const patch = closer.patch.boxPatches?.p1;
+  assert.ok(patch);
+  assert.equal(patch.fit, 'cover');
+  assert.equal(patch.imgpos, 'center');
+  assert.deepEqual(patch.imageFraming, { x: 50, y: 50, zoom: 120 });
+  assert.equal('crop' in patch, false, 'photo patches use real imageFraming, never fictitious crop');
+
+  // Utility variations derive strictly from real declared utilityInputs (no hard-coded QR keys)
+  const emptyUtility = makeContext({ surface: 'utility', toolId: 'custom-util', utilityInputs: [] });
+  assert.deepEqual(generateDeterministicVariations(emptyUtility), []);
+  const realUtility = makeContext({
+    surface: 'utility',
+    toolId: 'badge-maker',
+    utilityInputs: [
+      { id: 'shape', label: 'Shape', control: 'select', value: 'pill', options: [{ value: 'pill', label: 'Pill' }, { value: 'square', label: 'Square' }] },
+      { id: 'border', label: 'Border', control: 'checkbox', value: false },
+      { id: 'padding', label: 'Padding', control: 'range', value: 12, min: 0, max: 40, step: 4 },
+    ],
+  });
+  const utilVars = generateDeterministicVariations(realUtility);
+  assert.equal(utilVars.length, 3);
+  assert.deepEqual(utilVars[0]!.patch.inputPatches, { shape: 'square' });
+  assert.deepEqual(utilVars[1]!.patch.inputPatches, { border: true });
+  assert.deepEqual(utilVars[2]!.patch.inputPatches, { padding: 16 });
+});
+
+test('advertised keyboard shortcuts match real non-colliding bindings', () => {
+  const registry = createActionRegistry();
+  assert.equal(registry.get('how-do-i')?.shortcut, 'Alt+/');
+  assert.equal(registry.get('how-do-i')?.shortcutKey?.alt, true);
+  assert.equal(registry.get('how-do-i')?.shortcutKey?.code, 'Slash');
+  assert.equal(registry.get('more-controls')?.shortcut, 'Alt+.');
+  assert.equal(registry.get('more-controls')?.shortcutKey?.code, 'Period');
+  assert.equal(registry.get('open-inspector')?.shortcut, 'Alt+3');
+  assert.equal(registry.get('open-inspector')?.shortcutKey?.code, 'Digit3');
 });

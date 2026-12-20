@@ -16,6 +16,9 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 
@@ -52,7 +55,13 @@ const {
   mountContextualActions,
 } = await import('./contextual-actions.ts');
 const { createActionRegistry } = await import('../lib/action-registry.ts');
-const { mountDesignContextualActions, mountUtilityContextualActions } = await import('./tool/contextual-actions-mount.ts');
+const {
+  effectiveLockedIds,
+  mintUniqueBoxId,
+  mountDesignContextualActions,
+  mountUtilityContextualActions,
+  readUtilityInputSnapshots,
+} = await import('./tool/contextual-actions-mount.ts');
 
 import type {
   ActionContext,
@@ -178,6 +187,7 @@ function createHarness(opts: {
       });
       revision = `rev-${commitCount + 1}`;
       calls.push(`commit:${candidate.id}`);
+      return true;
     },
     onKeepBothVariation(candidate, siblingName) {
       pushUndo();
@@ -199,6 +209,7 @@ function createHarness(opts: {
       ];
       revision = `rev-sibling-${siblings.length}`;
       calls.push(`keepBoth:${siblingName}`);
+      return true;
     },
     onRestoreSelection(ids) {
       selectionIds = [...ids];
@@ -302,20 +313,32 @@ test('typing while shortcuts are active never triggers command shortcuts, while 
   editable.setAttribute('contenteditable', 'true');
   h.stageEl.append(textInput, textarea, editable);
 
-  // Typing '?' inside input, textarea, or contenteditable must NOT open How do I
+  // Typing Alt+/ inside input, textarea, or contenteditable must NOT open How do I
   for (const field of [textInput, textarea, editable]) {
     field.focus();
-    field.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true }));
-    assert.equal(h.handle.howDoI.isOpen(), false, 'typing "?" inside a field must not open How do I');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', altKey: true, bubbles: true, cancelable: true }));
+    assert.equal(h.handle.howDoI.isOpen(), false, 'typing Alt+/ inside a field must not open How do I');
   }
 
-  // Pressing '?' outside typing fields opens How do I
-  const exportBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-expand]')!;
-  exportBtn.focus();
+  // Bare '?' must NOT hijack Design's own shortcuts sheet
+  const expandBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-expand]')!;
+  expandBtn.focus();
   document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true }));
+  assert.equal(h.handle.howDoI.isOpen(), false, 'bare "?" stays free for Design shortcuts sheet');
+
+  // Pressing Alt+/ outside typing fields opens How do I via the shared ActionRegistry shortcut
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', altKey: true, bubbles: true, cancelable: true }));
   assert.equal(h.handle.howDoI.isOpen(), true);
 
-  // Typing inside How do I search box must NEVER leak bare canvas keys to window
+  // Pressing Alt+. outside typing fields toggles More controls via the shared ActionRegistry shortcut
+  h.handle.howDoI.close(true);
+  assert.equal(h.handle.isDetailsExpanded(), false);
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: '.', code: 'Period', altKey: true, bubbles: true, cancelable: true }));
+  assert.equal(h.handle.isDetailsExpanded(), true, 'Alt+. executes shared more-controls record');
+  h.handle.setDetailsExpanded(false, { restoreFocus: false, persist: false });
+
+  // Reopen How do I and verify typing inside search box never leaks bare canvas keys to window
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', altKey: true, bubbles: true, cancelable: true }));
   let leakedToWindow = 0;
   const onWinKey = (e: KeyboardEvent): void => {
     if (!e.metaKey && !e.ctrlKey && !e.altKey) leakedToWindow += 1;
@@ -333,9 +356,9 @@ test('typing while shortcuts are active never triggers command shortcuts, while 
     if ((e.altKey && e.code === 'Digit3') || (e.metaKey && e.key === 'z')) expertChordSeen += 1;
   };
   window.addEventListener('keydown', onExpert);
-  exportBtn.focus();
-  exportBtn.dispatchEvent(new KeyboardEvent('keydown', { key: '3', code: 'Digit3', altKey: true, bubbles: true }));
-  exportBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true }));
+  expandBtn.focus();
+  expandBtn.dispatchEvent(new KeyboardEvent('keydown', { key: '3', code: 'Digit3', altKey: true, bubbles: true }));
+  expandBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true }));
   assert.equal(expertChordSeen, 2, 'expert keyboard shortcuts must remain intact');
 
   window.removeEventListener('keydown', onWinKey);
@@ -763,4 +786,267 @@ test('mountDesignContextualActions bridges DesignCanvasPorts with disposable DOM
   assert.notEqual(boxes[0]!.fontSize, 40);
 
   handle.destroy();
+});
+
+test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parity, unique ULIDs, remote-safe Keep both, async missing fonts, radiogroup focus/arrows, selection order, utility inputs, and timeline reserve CSS', async () => {
+  // ── #11: contextual-actions.css clears --stage-reserve-bottom so timeline is never obscured ──
+  const cssPath = join(dirname(fileURLToPath(import.meta.url)), '../styles/parts/contextual-actions.css');
+  const cssText = readFileSync(cssPath, 'utf8');
+  assert.match(cssText, /\.ctx-bar\s*\{[^}]*--stage-reserve-bottom/s, '.ctx-bar offsets above --stage-reserve-bottom');
+  assert.match(cssText, /\.ctx-try,\s*\.ctx-hdi\s*\{[^}]*--stage-reserve-bottom/s, 'Try/How-do-I panels offset above --stage-reserve-bottom');
+
+  // ── #4: ULID minting never collides after deletions ──
+  const existing = new Set(['b1', 'b2']);
+  const id1 = mintUniqueBoxId(existing);
+  existing.add(id1);
+  const id2 = mintUniqueBoxId(existing);
+  assert.notEqual(id1, id2);
+  assert.ok(!id1.includes('copy-2'));
+
+  // ── #1, #2, #3, #4, #5, #6, #8, #9 on Design mount bridge ──
+  document.body.innerHTML = '';
+  localStorage.clear();
+  const stageEl = document.createElement('div');
+  const canvasEl = document.createElement('div');
+  const photoBoxEl = document.createElement('div');
+  photoBoxEl.setAttribute('data-box-id', 'photo-1');
+  const imgEl = document.createElement('img');
+  photoBoxEl.appendChild(imgEl);
+  canvasEl.appendChild(photoBoxEl);
+  stageEl.appendChild(canvasEl);
+  document.body.appendChild(stageEl);
+
+  let boxes: Box[] = [
+    { id: 'grp-locked', kind: 'group', name: 'Locked Group', locked: true },
+    { id: 'child-text', kind: 'text', name: 'Grouped Headline', group: 'grp-locked', text: 'Protected', fontSize: 44, font: 'MissingBrandSans', fg: '#0c322c', x: 10, y: 10 },
+    { id: 'free-text', kind: 'text', name: 'Unlocked Note', text: 'Free', fontSize: 32, fg: '#0c322c', x: 10, y: 80 },
+    { id: 'photo-1', kind: 'image', name: 'Summit Photo', image: 'photo.jpg', fit: 'contain', imgpos: 'center', x: 20, y: 20 },
+  ];
+  // Selection order intentionally differs from boxes array order (#8)
+  let sel = ['photo-1', 'free-text'];
+  const selListeners = new Set<(ids: string[]) => void>();
+  const modelListeners = new Set<() => void>();
+  let commits = 0;
+
+  // Inherited group lock detected cleanly (#1)
+  const lockedSet = effectiveLockedIds(boxes);
+  assert.equal(lockedSet.has('child-text'), true, 'child inherits lock from parent group');
+  assert.equal(lockedSet.has('free-text'), false);
+
+  const fakeDesign: DesignCanvasPorts = {
+    selection: {
+      get: () => sel,
+      set: (ids: string[]) => {
+        sel = [...ids];
+        for (const cb of selListeners) cb(sel);
+      },
+      onChange: (cb: (ids: string[]) => void) => {
+        selListeners.add(cb);
+        return () => { selListeners.delete(cb); };
+      },
+    },
+    artboard: { active: () => '', focus: () => {}, onChange: () => () => {} },
+    thumb: () => document.createElement('div'),
+    model: {
+      blockId: 'boxes',
+      cfg: {
+        idField: 'id', kindField: 'kind', xField: 'x', yField: 'y', wField: 'w', hField: 'h',
+        rotationField: 'rot', textColorField: 'fg', fontSizeField: 'fontSize', fontField: 'font',
+        fitField: 'fit', imgPosField: 'imgpos',
+      } as DesignCanvasPorts['model']['cfg'],
+      frame: null,
+      getBoxes: () => boxes,
+      commit: (next: Box[]) => {
+        commits += 1;
+        boxes = next;
+        for (const cb of modelListeners) cb();
+      },
+      setField: (ids: string[], field: string, value: unknown) => {
+        commits += 1;
+        boxes = boxes.map((b) => (ids.includes(String(b.id)) ? { ...b, [field]: value } as Box : b));
+        for (const cb of modelListeners) cb();
+      },
+      subscribe: (cb: () => void) => {
+        modelListeners.add(cb);
+        return () => { modelListeners.delete(cb); };
+      },
+      getInput: () => undefined,
+      setInput: () => {},
+    },
+    navigatorActions: { duplicateFrame: () => {}, deleteFrame: () => {}, addArtboardAfter: () => {} },
+    inspectorActions: { pickImage: () => {}, openGradient: () => {}, arrange: () => {}, openTimeline: () => {}, openStudio: () => {} },
+    fonts: { options: () => [], weights: () => [] },
+    fields: [],
+    activeFrameId: () => '',
+    activeFrameRect: () => null,
+    contentRect: () => null,
+    selectionRect: () => null,
+    openLollyMenu: () => {},
+    toggleTimeline: () => {},
+    isTimelineOpen: () => false,
+    toggleFramesPanel: () => {},
+    isFramesPanelOpen: () => false,
+    setColumnWidths: () => {},
+    setInspector: () => {},
+  };
+
+  let viewState = { zoom: 1.5, panX: 120, panY: -45, scrollLeft: 30, scrollTop: 60 };
+  const handle = mountDesignContextualActions({
+    stageEl,
+    canvasEl,
+    toolId: 'design',
+    toolName: 'Lolly Design',
+    design: fakeDesign,
+    canUndo: () => commits > 0,
+    canRedo: () => false,
+    undo: () => {},
+    redo: () => {},
+    fitAll: () => {},
+    fitSelection: () => {},
+    exportSheet: () => {},
+    openInspector: () => {},
+    getCanvasPosition: () => ({ ...viewState }),
+    restoreCanvasPosition: (pos) => {
+      viewState = {
+        zoom: pos.zoom ?? viewState.zoom,
+        panX: pos.panX ?? viewState.panX,
+        panY: pos.panY ?? viewState.panY,
+        scrollLeft: pos.scrollLeft ?? viewState.scrollLeft,
+        scrollTop: pos.scrollTop ?? viewState.scrollTop,
+      };
+    },
+    // Async font coverage resolver (#6)
+    resolveFont: async (style) => style.font !== 'MissingBrandSans',
+  });
+
+  // #8: Cancel restores exact selection insertion order AND pan/zoom/scroll view
+  handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  // Mixed selection produces 0 fictitious variations (#2)
+  assert.equal(handle.tryVariations.candidates().length, 0, 'mixed selection yields zero fictitious variations');
+  viewState = { zoom: 2.5, panX: 500, panY: 500, scrollLeft: 99, scrollTop: 99 };
+  fakeDesign.selection.set(['free-text']);
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-cancel]')?.click();
+  assert.deepEqual(sel, ['photo-1', 'free-text'], 'exact prior selection insertion order restored on Cancel');
+  assert.deepEqual(viewState, { zoom: 1.5, panX: 120, panY: -45, scrollLeft: 30, scrollTop: 60 }, 'zoom + pan + scroll restored on Cancel');
+
+  // #1 + #6: Select child inside locked group with missing font -> both lock AND missing-font warnings appear
+  fakeDesign.selection.set(['child-text']);
+  await Promise.resolve();
+  await Promise.resolve();
+  const warningsText = handle.el.querySelector('[data-ctx-warnings]')?.textContent ?? '';
+  assert.match(warningsText, /locked/i, 'inherited group lock surfaces warning');
+  assert.match(warningsText, /MissingBrandSans.*missing/i, 'async resolveFont surfaces missing-font warning');
+
+  // #1: Open Try on child-text (locked by parent group), switch selection to unlocked free-text while Try is open -> Apply MUST STILL REFUSE!
+  handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  fakeDesign.selection.set(['free-text']);
+  const applyBtn = handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')!;
+  applyBtn.click();
+  await Promise.resolve();
+  assert.equal(commits, 0, 'switching selection after opening Try cannot bypass target lock');
+  handle.tryVariations.close('cancelled');
+
+  // #3 + #9: Photo variations use real fit/imgpos/imageFraming, preview matches renderer, AND radiogroup keeps focus + arrow nav!
+  fakeDesign.selection.set(['photo-1']);
+  handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const cards = [...handle.tryVariations.el.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
+  assert.equal(cards.length, 3);
+  cards[0]!.focus();
+  cards[0]!.click();
+  assert.equal(document.activeElement, cards[0], 'clicking a variation card preserves focus on that exact button node');
+  // ArrowRight twice navigates to card 2 ("Closer crop") and keeps focus there
+  const listEl = handle.tryVariations.el.querySelector<HTMLElement>('[data-try-list]')!;
+  listEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement, cards[1]);
+  listEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  assert.equal(document.activeElement, cards[2]);
+  assert.equal(cards[2]!.getAttribute('aria-checked'), 'true');
+  assert.equal(cards[2]!.tabIndex, 0);
+  assert.equal(cards[0]!.tabIndex, -1);
+
+  // Disposable preview CSS matches community/design/hooks.js imgCss (#3)
+  assert.equal(imgEl.style.objectFit, 'cover');
+  assert.equal(imgEl.style.objectPosition, '50% 50%');
+  assert.equal(imgEl.style.transformOrigin, '50% 50%');
+  assert.equal(imgEl.style.transform, 'scale(1.2)');
+
+  // #5: Remote deletion of photo-1 during compare -> Apply blocked, Keep both clones from compared revision snapshot!
+  boxes = boxes.filter((b) => b.id !== 'photo-1');
+  for (const cb of modelListeners) cb();
+  assert.equal(handle.tryVariations.hasRemoteChange(), true);
+  assert.equal(handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')!.disabled, true);
+  handle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-keep-both]')!.click();
+  await Promise.resolve();
+  assert.equal(commits, 1, 'Keep both still creates named sibling from exact compared revision even after remote delete');
+  const createdSibling = boxes.find((b) => String(b.name ?? '').includes('Summit Photo'));
+  assert.ok(createdSibling, 'named sibling created from compared revision');
+  assert.equal(createdSibling.fit, 'cover');
+  assert.equal(createdSibling.imgpos, 'center');
+  assert.deepEqual(createdSibling.imageFraming, { x: 50, y: 50, zoom: 120 });
+
+  // #4: Repeat Keep both after deleting the first sibling -> ID is still fresh ULID, never colliding
+  const firstSiblingId = String(createdSibling.id);
+  boxes = boxes.filter((b) => b.id !== firstSiblingId);
+  const secondSiblingId = mintUniqueBoxId(new Set(boxes.map((b) => String(b.id))));
+  assert.notEqual(secondSiblingId, firstSiblingId);
+
+  handle.destroy();
+
+  // #10: Utility mount reads real declared runtime inputs and commits real updates
+  const utilStage = document.createElement('div');
+  document.body.appendChild(utilStage);
+  let utilModel = [
+    { id: 'style', label: 'Style', control: 'select', value: 'clean', options: [{ value: 'clean', label: 'Clean' }, { value: 'bold', label: 'Bold' }] },
+    { id: 'rounded', label: 'Rounded', control: 'checkbox', value: false },
+  ];
+  let utilCommits = 0;
+  const utilHandle = mountUtilityContextualActions({
+    stageEl: utilStage,
+    toolId: 'qr-code',
+    toolName: 'QR Code',
+    getRevision: () => JSON.stringify(utilModel),
+    getInputs: () => readUtilityInputSnapshots(utilModel),
+    canUndo: () => utilCommits > 0,
+    undo: () => {},
+    exportPiece: () => {},
+    onCommitVariation: (cand) => {
+      const patches = cand.patch.inputPatches;
+      if (!patches) return false;
+      utilCommits += 1;
+      utilModel = utilModel.map((m) => (m.id in patches ? { ...m, value: patches[m.id] as never } : m));
+      return true;
+    },
+  });
+  utilHandle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  assert.equal(utilHandle.tryVariations.candidates().length, 2, 'utility generates variations from its real declared inputs');
+  utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')?.click();
+  await Promise.resolve();
+  assert.equal(utilCommits, 1);
+  assert.equal(utilModel[0]!.value, 'bold', 'utility Apply committed the real declared input value');
+  utilHandle.destroy();
+
+  // #2: Returning false from onCommit keeps Try open and reports failure instead of announcing success
+  const noopStage = document.createElement('div');
+  document.body.appendChild(noopStage);
+  const noopHandle = mountContextualActions({
+    stageEl: noopStage,
+    getContext: () => ({
+      toolId: 'design',
+      toolName: 'Poster',
+      surface: 'design',
+      revision: 'rev-1',
+      selection: [{ id: 't1', kind: 'text', text: 'Title', fontSize: 40 }],
+      commands: { exportPiece: () => {} },
+    }),
+    onCommitVariation: () => false,
+  });
+  noopHandle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  noopHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  noopHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')?.click();
+  await Promise.resolve();
+  assert.equal(noopHandle.tryVariations.isOpen(), true, 'no-op commit keeps Try open instead of reporting success');
+  assert.match(noopHandle.tryVariations.el.querySelector('[data-try-alerts]')?.textContent ?? '', /No changes were applied/i);
+  noopHandle.destroy();
 });

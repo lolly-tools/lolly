@@ -128,12 +128,36 @@ function maybeMountDesignContextualBar(
         if (section) getInspector()?.reveal(section);
       },
       getCanvasPosition: () => {
-        const zoom = tview.stageZoom?.actual();
-        return typeof zoom === 'number' && zoom > 0 ? { zoom } : null;
+        const view = tview.stageZoom?.viewState?.();
+        const zoom = view?.scale ?? tview.stageZoom?.actual();
+        return typeof zoom === 'number' && zoom > 0
+          ? {
+            zoom,
+            panX: view?.x ?? 0,
+            panY: view?.y ?? 0,
+            scrollLeft: stageEl.scrollLeft,
+            scrollTop: stageEl.scrollTop,
+          }
+          : null;
       },
       restoreCanvasPosition: (pos) => {
-        if (typeof pos.zoom === 'number' && pos.zoom > 0) tview.stageZoom?.zoomTo(pos.zoom);
+        if (
+          typeof pos.zoom === 'number' && pos.zoom > 0
+          && typeof pos.panX === 'number' && typeof pos.panY === 'number'
+          && tview.stageZoom?.applyView
+        ) {
+          tview.stageZoom.applyView({ scale: pos.zoom, x: pos.panX, y: pos.panY });
+        } else if (typeof pos.zoom === 'number' && pos.zoom > 0) {
+          tview.stageZoom?.zoomTo(pos.zoom);
+        }
+        if (typeof pos.scrollLeft === 'number') stageEl.scrollLeft = pos.scrollLeft;
+        if (typeof pos.scrollTop === 'number') stageEl.scrollTop = pos.scrollTop;
       },
+      resolveFont: (style, text) => resolveDesignFont(tview, {
+        fontFamily: style.font,
+        fontWeight: style.weight == null ? undefined : String(style.weight),
+        fontStyle: style.italic ? 'italic' : 'normal',
+      }, text),
     });
     mountLifecycle.add('design contextual actions', () => handle.destroy());
   }).catch(() => { /* progressive enhancement; direct menus remain usable */ });

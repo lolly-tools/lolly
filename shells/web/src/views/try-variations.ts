@@ -7,7 +7,8 @@
  * hold-to-compare and a persistent Compare toggle, Keep both (named sibling),
  * single-step Apply through normal undo history, exact Cancel restoration
  * (selection, undo state, canvas position, focus), More like this after choosing
- * a direction, and guards against locks, missing fonts, and remote changes.
+ * a direction, roving radiogroup keyboard navigation, and strict guards against
+ * own/inherited locks, missing fonts, no-op commits, and remote changes.
  */
 
 import { announce } from '../a11y.ts';
@@ -18,6 +19,7 @@ import {
   resolveActionScope,
   type ActionContext,
   type CanvasPositionSnapshot,
+  type UtilityInputSnapshot,
 } from '../lib/action-registry.ts';
 import { icon, type IconName } from '../lib/icons.ts';
 import { flashPlayState, setPlayState } from '../lib/shell-play.ts';
@@ -26,6 +28,8 @@ import { isTypingTarget } from '../lib/typing-target.ts';
 export type VariationDirection = string;
 
 export interface VariationPatch {
+  /** Exact target box ids covered by `boxPatches`. */
+  targetIds?: readonly string[];
   /** Per-box field patches for Design canvas selections (read-only during preview). */
   boxPatches?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   /** Top-level input patches for utility tools (read-only during preview). */
@@ -59,11 +63,15 @@ export interface TryVariationsOpts {
     opts: { direction?: VariationDirection; round: number; limit: number },
   ): readonly VariationCandidate[];
   preview: VariationPreviewAdapter;
-  /** Commit the chosen variation ONCE through normal undo history. */
-  onCommit(candidate: VariationCandidate, ctx: ActionContext): void | Promise<void>;
-  /** Create a named sibling carrying the variation without mutating the original. */
-  onKeepBoth?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): void | Promise<void>;
-  /** Restore exact selection ids on Cancel. */
+  /** Called whenever a new base revision is snapshotted (open or Refresh). */
+  onCaptureBase?(ctx: ActionContext, revision: string): void;
+  /** Live lock check covering every patched target id (including inherited group locks). */
+  isCandidateLocked?(candidate: VariationCandidate, ctx: ActionContext): boolean;
+  /** Commit the chosen variation ONCE through normal undo history. Returns true iff a mutation occurred. */
+  onCommit(candidate: VariationCandidate, ctx: ActionContext): boolean | Promise<boolean>;
+  /** Create a named sibling from the compared revision without mutating the original. Returns true iff created. */
+  onKeepBoth?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): boolean | Promise<boolean>;
+  /** Restore exact selection ids (in original order) on Cancel. */
   onRestoreSelection?(ids: readonly string[]): void;
   /** Lifecycle notification when the Try surface closes. */
   onClose?(outcome: 'applied' | 'kept-both' | 'cancelled'): void;
@@ -106,6 +114,14 @@ export function formatSiblingName(baseName: string, variationLabel: string): str
   return `${cleanBase} (${cleanVar})`;
 }
 
+/** Return every target id referenced by a variation candidate. */
+export function candidateTargetIds(candidate: VariationCandidate | null): readonly string[] {
+  if (!candidate) return [];
+  if (candidate.patch.targetIds?.length) return candidate.patch.targetIds;
+  if (candidate.patch.boxPatches) return Object.keys(candidate.patch.boxPatches);
+  return [];
+}
+
 // ── Deterministic variation generators (no randomness, zero mutation) ────────
 
 function roundStep(round: number): number {
@@ -122,6 +138,8 @@ function textVariations(
   const baseSize = typeof first?.fontSize === 'number' && first.fontSize > 0 ? first.fontSize : 48;
   const baseColor = first?.color?.trim() || '#0c322c';
   const ids = ctx.selection.map((item) => item.id);
+  if (!ids.length) return [];
+
   const buildBoxPatches = (fields: Record<string, unknown>): Record<string, Record<string, unknown>> => {
     const out: Record<string, Record<string, unknown>> = {};
     for (const id of ids) out[id] = { ...fields };
@@ -138,7 +156,8 @@ function textVariations(
         direction: 'bold-scale',
         round: step,
         patch: {
-          boxPatches: buildBoxPatches({ fontSize: Math.round(baseSize * scales[0]!), weight: 700 }),
+          targetIds: ids,
+          boxPatches: buildBoxPatches({ fontSize: Math.round(baseSize * scales[0]!), weight: '700' }),
           summary: t('Headline scaled to {size}px bold.', { size: String(Math.round(baseSize * scales[0]!)) }),
         },
       },
@@ -149,7 +168,8 @@ function textVariations(
         direction: 'bold-scale',
         round: step,
         patch: {
-          boxPatches: buildBoxPatches({ fontSize: Math.round(baseSize * scales[1]!), weight: 800 }),
+          targetIds: ids,
+          boxPatches: buildBoxPatches({ fontSize: Math.round(baseSize * scales[1]!), weight: '800' }),
           summary: t('Headline scaled to {size}px display.', { size: String(Math.round(baseSize * scales[1]!)) }),
         },
       },
@@ -160,7 +180,8 @@ function textVariations(
         direction: 'bold-scale',
         round: step,
         patch: {
-          boxPatches: buildBoxPatches({ fontSize: Math.round(baseSize * scales[2]!), weight: 600 }),
+          targetIds: ids,
+          boxPatches: buildBoxPatches({ fontSize: Math.round(baseSize * scales[2]!), weight: '600' }),
           summary: t('Headline scaled to {size}px semibold.', { size: String(Math.round(baseSize * scales[2]!)) }),
         },
       },
@@ -179,6 +200,7 @@ function textVariations(
         direction: 'high-contrast',
         round: step,
         patch: {
+          targetIds: ids,
           boxPatches: buildBoxPatches({ color: palette[0]! }),
           summary: t('Text colour set to {color}.', { color: palette[0]! }),
         },
@@ -190,6 +212,7 @@ function textVariations(
         direction: 'high-contrast',
         round: step,
         patch: {
+          targetIds: ids,
           boxPatches: buildBoxPatches({ color: palette[1]! }),
           summary: t('Text colour set to {color}.', { color: palette[1]! }),
         },
@@ -201,6 +224,7 @@ function textVariations(
         direction: 'high-contrast',
         round: step,
         patch: {
+          targetIds: ids,
           boxPatches: buildBoxPatches({ color: palette[2]! }),
           summary: t('Text colour set to {color}.', { color: palette[2]! }),
         },
@@ -218,6 +242,7 @@ function textVariations(
         direction: 'compact-fit',
         round: step,
         patch: {
+          targetIds: ids,
           boxPatches: buildBoxPatches({ fontSize: Math.max(14, Math.round(baseSize * factors[0]!)) }),
           summary: t('Text sized to {size}px.', { size: String(Math.max(14, Math.round(baseSize * factors[0]!))) }),
         },
@@ -229,6 +254,7 @@ function textVariations(
         direction: 'compact-fit',
         round: step,
         patch: {
+          targetIds: ids,
           boxPatches: buildBoxPatches({ fontSize: Math.max(12, Math.round(baseSize * factors[1]!)) }),
           summary: t('Text sized to {size}px.', { size: String(Math.max(12, Math.round(baseSize * factors[1]!))) }),
         },
@@ -240,6 +266,7 @@ function textVariations(
         direction: 'compact-fit',
         round: step,
         patch: {
+          targetIds: ids,
           boxPatches: buildBoxPatches({ fontSize: Math.max(14, Math.round(baseSize * factors[2]!)) }),
           summary: t('Text sized to {size}px.', { size: String(Math.max(14, Math.round(baseSize * factors[2]!))) }),
         },
@@ -258,7 +285,8 @@ function textVariations(
       direction: 'bold-scale',
       round: step,
       patch: {
-        boxPatches: buildBoxPatches({ fontSize: biggerSize, weight: 700 }),
+        targetIds: ids,
+        boxPatches: buildBoxPatches({ fontSize: biggerSize, weight: '700' }),
         summary: t('Increases size to {size}px and bold weight.', { size: String(biggerSize) }),
       },
     },
@@ -269,6 +297,7 @@ function textVariations(
       direction: 'high-contrast',
       round: step,
       patch: {
+        targetIds: ids,
         boxPatches: buildBoxPatches({ color: contrastColor }),
         summary: t('Updates text colour to {color}.', { color: contrastColor }),
       },
@@ -280,6 +309,7 @@ function textVariations(
       direction: 'compact-fit',
       round: step,
       patch: {
+        targetIds: ids,
         boxPatches: buildBoxPatches({ fontSize: compactSize }),
         summary: t('Adjusts size to {size}px for cleaner line breaks.', { size: String(compactSize) }),
       },
@@ -287,6 +317,10 @@ function textVariations(
   ];
 }
 
+/**
+ * Photo framing variations using Design's real renderer fields (`fit`, `imgpos`,
+ * and `imageFraming: { x, y, zoom }` as read by `community/design/hooks.js`).
+ */
 function photoVariations(
   ctx: ActionContext,
   direction: VariationDirection | undefined,
@@ -294,6 +328,8 @@ function photoVariations(
 ): VariationCandidate[] {
   const step = roundStep(round);
   const ids = ctx.selection.map((item) => item.id);
+  if (!ids.length) return [];
+
   const buildBoxPatches = (fields: Record<string, unknown>): Record<string, Record<string, unknown>> => {
     const out: Record<string, Record<string, unknown>> = {};
     for (const id of ids) out[id] = { ...fields };
@@ -301,18 +337,24 @@ function photoVariations(
   };
 
   if (direction === 'focal-crop' && step > 0) {
-    const inset = Math.min(0.18, 0.06 + step * 0.03);
-    const span = Number((1 - inset * 2).toFixed(2));
+    const zoomCenter = Math.min(200, 120 + step * 15);
+    const zoomUpper = Math.min(200, 118 + step * 12);
+    const zoomWide = Math.min(180, 108 + step * 8);
     return [
       {
         id: `photo-crop-centre-r${step}`,
         label: t('Closer centre'),
-        description: t('Tightens equally around the middle of the photo.'),
+        description: t('Zooms in gently around the middle of the photo.'),
         direction: 'focal-crop',
         round: step,
         patch: {
-          boxPatches: buildBoxPatches({ fit: 'cover', crop: { x: inset, y: inset, w: span, h: span } }),
-          summary: t('Centred crop at {pct}% width.', { pct: String(Math.round(span * 100)) }),
+          targetIds: ids,
+          boxPatches: buildBoxPatches({
+            fit: 'cover',
+            imgpos: 'center',
+            imageFraming: { x: 50, y: 50, zoom: zoomCenter },
+          }),
+          summary: t('Centred framing at {pct}% zoom.', { pct: String(zoomCenter) }),
         },
       },
       {
@@ -322,19 +364,29 @@ function photoVariations(
         direction: 'focal-crop',
         round: step,
         patch: {
-          boxPatches: buildBoxPatches({ fit: 'cover', crop: { x: inset, y: 0.02, w: span, h: span } }),
-          summary: t('Upper-third focal crop.'),
+          targetIds: ids,
+          boxPatches: buildBoxPatches({
+            fit: 'cover',
+            imgpos: 'top',
+            imageFraming: { x: 50, y: 20, zoom: zoomUpper },
+          }),
+          summary: t('Upper-third framing at {pct}% zoom.', { pct: String(zoomUpper) }),
         },
       },
       {
         id: `photo-crop-wide-r${step}`,
         label: t('Wide frame'),
-        description: t('Trims top and bottom gently for a wider composition.'),
+        description: t('Keeps wider horizontal framing with a subtle zoom.'),
         direction: 'focal-crop',
         round: step,
         patch: {
-          boxPatches: buildBoxPatches({ fit: 'cover', crop: { x: 0.02, y: inset, w: 0.96, h: span } }),
-          summary: t('Wide horizontal framing.'),
+          targetIds: ids,
+          boxPatches: buildBoxPatches({
+            fit: 'cover',
+            imgpos: 'center',
+            imageFraming: { x: 50, y: 50, zoom: zoomWide },
+          }),
+          summary: t('Wide cover framing at {pct}% zoom.', { pct: String(zoomWide) }),
         },
       },
     ];
@@ -348,8 +400,9 @@ function photoVariations(
       direction: 'fill-frame',
       round: step,
       patch: {
-        boxPatches: buildBoxPatches({ fit: 'cover', crop: { x: 0, y: 0, w: 1, h: 1 } }),
-        summary: t('Sets photo fit to Cover.'),
+        targetIds: ids,
+        boxPatches: buildBoxPatches({ fit: 'cover', imgpos: 'center', imageFraming: null }),
+        summary: t('Sets photo fit to Cover centred.'),
       },
     },
     {
@@ -359,110 +412,136 @@ function photoVariations(
       direction: 'fit-whole',
       round: step,
       patch: {
-        boxPatches: buildBoxPatches({ fit: 'contain', crop: { x: 0, y: 0, w: 1, h: 1 } }),
+        targetIds: ids,
+        boxPatches: buildBoxPatches({ fit: 'contain', imgpos: 'center', imageFraming: null }),
         summary: t('Sets photo fit to Contain.'),
       },
     },
     {
       id: `photo-focal-crop-r${step}`,
       label: t('Closer crop'),
-      description: t('Steps closer to the subject with a clean centred crop.'),
+      description: t('Steps closer to the subject with a clean centred framing.'),
       direction: 'focal-crop',
       round: step,
       patch: {
-        boxPatches: buildBoxPatches({ fit: 'cover', crop: { x: 0.08, y: 0.08, w: 0.84, h: 0.84 } }),
-        summary: t('Applies a centred 84% crop.'),
-      },
-    },
-  ];
-}
-
-function generalVariations(
-  ctx: ActionContext,
-  direction: VariationDirection | undefined,
-  round: number,
-): VariationCandidate[] {
-  const step = roundStep(round);
-  const tag = direction ? `${direction}-r${step}` : `r${step}`;
-  const isUtility = ctx.surface === 'utility';
-  if (isUtility) {
-    return [
-      {
-        id: `utility-clean-${tag}`,
-        label: step > 0 ? t('Crisp quiet margin ({n})', { n: String(step + 1) }) : t('Crisp quiet margin'),
-        description: t('Adds clean breathing room around the generated output.'),
-        direction: direction || 'clean-margin',
-        round: step,
-        patch: {
-          inputPatches: { margin: 4 + step, contrast: 'high' },
-          summary: t('Sets quiet margin to {n} modules.', { n: String(4 + step) }),
-        },
-      },
-      {
-        id: `utility-high-contrast-${tag}`,
-        label: step > 0 ? t('High contrast ({n})', { n: String(step + 1) }) : t('High contrast'),
-        description: t('Maximises scan and print readability.'),
-        direction: direction || 'high-contrast',
-        round: step,
-        patch: {
-          inputPatches: { fg: '#0b1220', bg: '#ffffff', level: 'H' },
-          summary: t('Switches to dark ink on pure white with high error resilience.'),
-        },
-      },
-      {
-        id: `utility-compact-${tag}`,
-        label: step > 0 ? t('Compact frame ({n})', { n: String(step + 1) }) : t('Compact frame'),
-        description: t('Tightens padding for labels, badges, and small placements.'),
-        direction: direction || 'compact-frame',
-        round: step,
-        patch: {
-          inputPatches: { margin: Math.max(1, 2 - Math.min(1, step)), rounded: true },
-          summary: t('Uses compact framing with rounded corners.'),
-        },
-      },
-    ];
-  }
-
-  return [
-    {
-      id: `piece-balanced-${tag}`,
-      label: step > 0 ? t('Balanced spacing ({n})', { n: String(step + 1) }) : t('Balanced spacing'),
-      description: t('Opens gentle breathing room across the composition.'),
-      direction: direction || 'balanced-spacing',
-      round: step,
-      patch: {
-        inputPatches: { layoutPreset: 'balanced', spacingStep: step + 1 },
-        summary: t('Applies balanced layout spacing.'),
-      },
-    },
-    {
-      id: `piece-bold-focus-${tag}`,
-      label: step > 0 ? t('Bold focus ({n})', { n: String(step + 1) }) : t('Bold focus'),
-      description: t('Emphasises the main subject with stronger visual contrast.'),
-      direction: direction || 'bold-focus',
-      round: step,
-      patch: {
-        inputPatches: { layoutPreset: 'bold', contrastStep: step + 1 },
-        summary: t('Emphasises primary focal contrast.'),
-      },
-    },
-    {
-      id: `piece-clean-minimal-${tag}`,
-      label: step > 0 ? t('Clean minimal ({n})', { n: String(step + 1) }) : t('Clean minimal'),
-      description: t('Simplifies framing so the message reads at a glance.'),
-      direction: direction || 'clean-minimal',
-      round: step,
-      patch: {
-        inputPatches: { layoutPreset: 'minimal', trimStep: step + 1 },
-        summary: t('Applies clean minimal framing.'),
+        targetIds: ids,
+        boxPatches: buildBoxPatches({
+          fit: 'cover',
+          imgpos: 'center',
+          imageFraming: { x: 50, y: 50, zoom: 120 },
+        }),
+        summary: t('Applies Cover fit with 120% centred framing.'),
       },
     },
   ];
 }
 
 /**
+ * Utility variations derived strictly from real declared inputs on the running
+ * tool (never hard-coded to QR Code or invented field names).
+ */
+function utilityVariations(
+  ctx: ActionContext,
+  direction: VariationDirection | undefined,
+  round: number,
+): VariationCandidate[] {
+  const step = roundStep(round);
+  const inputs = (ctx.utilityInputs ?? []).filter((inp) => !inp.locked);
+  if (!inputs.length) return [];
+
+  const out: VariationCandidate[] = [];
+  const push = (cand: VariationCandidate): void => {
+    if (out.length < MAX_VARIATIONS && !out.some((x) => x.id === cand.id)) out.push(cand);
+  };
+
+  // If the user chose a specific input direction for "More like this", prioritise that input.
+  const ordered: UtilityInputSnapshot[] = direction
+    ? [...inputs.filter((inp) => inp.id === direction), ...inputs.filter((inp) => inp.id !== direction)]
+    : inputs;
+
+  for (const inp of ordered) {
+    if (out.length >= MAX_VARIATIONS) break;
+    if (inp.options && inp.options.length >= 2) {
+      const curStr = String(inp.value ?? '');
+      const others = inp.options.filter((opt) => opt.value !== curStr);
+      const offset = step % Math.max(1, others.length);
+      for (let i = 0; i < others.length && out.length < MAX_VARIATIONS; i++) {
+        const opt = others[(i + offset) % others.length]!;
+        push({
+          id: `util-${inp.id}-${opt.value}-r${step}`,
+          label: `${inp.label}: ${opt.label}`,
+          description: t('Switches {field} to {value}.', { field: inp.label, value: opt.label }),
+          direction: inp.id,
+          round: step,
+          patch: {
+            inputPatches: { [inp.id]: opt.value },
+            summary: t('Sets {field} to {value}.', { field: inp.label, value: opt.label }),
+          },
+        });
+        if (!direction) break;
+      }
+      continue;
+    }
+
+    if (inp.control === 'checkbox' || inp.control === 'toggle' || typeof inp.value === 'boolean') {
+      const next = !inp.value;
+      push({
+        id: `util-${inp.id}-${String(next)}-r${step}`,
+        label: next ? t('Enable {field}', { field: inp.label }) : t('Disable {field}', { field: inp.label }),
+        description: next
+          ? t('Turns on {field} for this output.', { field: inp.label })
+          : t('Turns off {field} for this output.', { field: inp.label }),
+        direction: inp.id,
+        round: step,
+        patch: {
+          inputPatches: { [inp.id]: next },
+          summary: t('{field}: {state}.', { field: inp.label, state: next ? t('On') : t('Off') }),
+        },
+      });
+      continue;
+    }
+
+    if ((inp.control === 'number' || inp.control === 'range' || typeof inp.value === 'number') && Number.isFinite(Number(inp.value))) {
+      const cur = Number(inp.value);
+      const delta = (inp.step && inp.step > 0 ? inp.step : Math.max(1, Math.round(Math.abs(cur) * 0.2) || 1)) * (step + 1);
+      const hi = inp.max !== undefined ? Math.min(inp.max, cur + delta) : cur + delta;
+      const lo = inp.min !== undefined ? Math.max(inp.min, cur - delta) : Math.max(0, cur - delta);
+      if (hi !== cur) {
+        push({
+          id: `util-${inp.id}-up-${hi}-r${step}`,
+          label: t('More {field} ({val})', { field: inp.label, val: String(hi) }),
+          description: t('Increases {field} from {from} to {to}.', { field: inp.label, from: String(cur), to: String(hi) }),
+          direction: inp.id,
+          round: step,
+          patch: {
+            inputPatches: { [inp.id]: hi },
+            summary: t('Sets {field} to {val}.', { field: inp.label, val: String(hi) }),
+          },
+        });
+      }
+      if (lo !== cur && (direction === inp.id || out.length < MAX_VARIATIONS)) {
+        push({
+          id: `util-${inp.id}-down-${lo}-r${step}`,
+          label: t('Less {field} ({val})', { field: inp.label, val: String(lo) }),
+          description: t('Decreases {field} from {from} to {to}.', { field: inp.label, from: String(cur), to: String(lo) }),
+          direction: inp.id,
+          round: step,
+          patch: {
+            inputPatches: { [inp.id]: lo },
+            summary: t('Sets {field} to {val}.', { field: inp.label, val: String(lo) }),
+          },
+        });
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
  * Pure, deterministic variation generator returning up to `limit` (max 3)
- * genuine alternatives for the current scope without mutating any state.
+ * genuine alternatives backed by real supported mutations, or `[]` when the
+ * current scope/selection has no supported variation targets.
  */
 export function generateDeterministicVariations(
   ctx: ActionContext,
@@ -475,7 +554,8 @@ export function generateDeterministicVariations(
   let list: VariationCandidate[];
   if (scope === 'text') list = textVariations(ctx, opts.direction, round);
   else if (scope === 'photo') list = photoVariations(ctx, opts.direction, round);
-  else list = generalVariations(ctx, opts.direction, round);
+  else if (scope === 'utility') list = utilityVariations(ctx, opts.direction, round);
+  else list = [];
 
   return list.slice(0, limit);
 }
@@ -496,8 +576,11 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   let compareToggleOn = false;
   let compareHoldOn = false;
   let initialSelectionIds: string[] = [];
+  let baseTargetName = '';
+  let baseLockedById = new Map<string, boolean>();
   let savedCanvasPos: CanvasPositionSnapshot | null = null;
   let returnFocusEl: HTMLElement | null = null;
+  let actionError: string | null = null;
   let destroyed = false;
 
   const root = doc.createElement('section');
@@ -614,6 +697,20 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
 
   const isComparing = (): boolean => compareToggleOn || compareHoldOn;
 
+  const isCandidateLocked = (cand: VariationCandidate | null, ctx: ActionContext): boolean => {
+    if (cand && opts.isCandidateLocked?.(cand, ctx)) return true;
+    const targets = candidateTargetIds(cand);
+    if (targets.length > 0) {
+      for (const id of targets) {
+        if (baseLockedById.get(id) === true) return true;
+        const liveItem = ctx.selection.find((item) => item.id === id);
+        if (liveItem?.locked === true) return true;
+      }
+      return false;
+    }
+    return lockedSelectionItems(ctx).length > 0;
+  };
+
   const checkRevisionDrift = (): boolean => {
     if (!openState) return false;
     const latest = opts.getRevision();
@@ -627,7 +724,12 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     const showingOriginal = !cand || isComparing();
     opts.preview.show(showingOriginal ? null : cand, showingOriginal);
 
-    if (showingOriginal) {
+    if (!items.length) {
+      const ctx = opts.getContext();
+      statusEl.textContent = ctx.surface === 'utility'
+        ? t('No adjustable options are available to vary on this tool.')
+        : t('Select a text layer or photo to preview variations.');
+    } else if (showingOriginal) {
       statusEl.textContent = cand
         ? t('Comparing with original')
         : t('Previewing original. Pick a variation to compare.');
@@ -644,11 +746,21 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     for (const warning of collectContextWarnings(ctx)) {
       messages.push({ tone: warning.tone, text: warning.text });
     }
+    const cand = currentCandidate();
+    if (cand && isCandidateLocked(cand, ctx) && !messages.some((m) => m.tone === 'lock')) {
+      messages.push({
+        tone: 'lock',
+        text: t('The variation target is locked. Unlock it in Layers before applying, or use Keep both to create an editable copy.'),
+      });
+    }
     if (remoteChanged) {
       messages.push({
         tone: 'error',
         text: t('This piece changed elsewhere while you were comparing. Refresh from latest before applying, or Keep both as a new copy.'),
       });
+    }
+    if (actionError) {
+      messages.push({ tone: 'error', text: actionError });
     }
     if (!messages.length) {
       alertsEl.hidden = true;
@@ -665,7 +777,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
 
   const syncButtons = (ctx: ActionContext): void => {
     const cand = currentCandidate();
-    const locked = lockedSelectionItems(ctx).length > 0;
+    const locked = isCandidateLocked(cand, ctx);
     const readOnly = ctx.canEdit === false;
     const hasChoice = cand !== null;
 
@@ -673,8 +785,8 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     compareHoldBtn.disabled = !hasChoice;
 
     // "More like this" only appears after a person has chosen a direction.
-    moreLikeBtn.hidden = !chosenDirection;
-    moreLikeBtn.disabled = !chosenDirection;
+    moreLikeBtn.hidden = !chosenDirection || !items.length;
+    moreLikeBtn.disabled = !chosenDirection || !items.length;
 
     refreshBtn.hidden = !remoteChanged;
 
@@ -692,7 +804,40 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     keepBothBtn.disabled = !hasChoice || readOnly;
   };
 
-  const renderCards = (): void => {
+  /** Update radio selection state and roving tabIndex IN PLACE so keyboard focus is preserved. */
+  const syncCardSelectionInPlace = (): void => {
+    const cards = [...listEl.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
+    const hasSelected = selectedId !== null && cards.some((c) => c.getAttribute('data-try-card') === selectedId);
+    cards.forEach((card, index) => {
+      const id = card.getAttribute('data-try-card');
+      const checked = hasSelected ? id === selectedId : false;
+      card.setAttribute('aria-checked', String(checked));
+      card.classList.toggle('is-selected', checked);
+      card.tabIndex = hasSelected ? (checked ? 0 : -1) : (index === 0 ? 0 : -1);
+    });
+  };
+
+  const selectCandidate = (cand: VariationCandidate, optsSel: { focusCard?: boolean } = {}): void => {
+    checkRevisionDrift();
+    actionError = null;
+    selectedId = cand.id;
+    chosenDirection = cand.direction;
+    compareToggleOn = false;
+    compareHoldOn = false;
+    syncCardSelectionInPlace();
+    const card = listEl.querySelector<HTMLButtonElement>(`[data-try-card="${cand.id}"]`);
+    if (card) {
+      if (optsSel.focusCard) card.focus({ preventScroll: true });
+      setPlayState(card, 'focused');
+    }
+    const freshCtx = opts.getContext();
+    renderAlerts(freshCtx);
+    syncButtons(freshCtx);
+    syncPreview();
+  };
+
+  const renderCards = (preserveFocus = false): void => {
+    const hadFocusInList = preserveFocus && doc.activeElement instanceof Node && listEl.contains(doc.activeElement);
     listEl.textContent = '';
     for (const cand of items) {
       const card = doc.createElement('button');
@@ -701,9 +846,6 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       card.setAttribute('role', 'radio');
       card.setAttribute('data-try-card', cand.id);
       card.setAttribute('data-try-direction', cand.direction);
-      const checked = cand.id === selectedId;
-      card.setAttribute('aria-checked', String(checked));
-      if (checked) card.classList.add('is-selected');
 
       const nameEl = doc.createElement('span');
       nameEl.className = 'ctx-try__card-name';
@@ -719,33 +861,54 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
 
       card.append(nameEl, descEl, summaryEl);
       card.addEventListener('click', () => {
-        checkRevisionDrift();
-        selectedId = cand.id;
-        chosenDirection = cand.direction;
-        compareToggleOn = false;
-        compareHoldOn = false;
-        const freshCtx = opts.getContext();
-        renderCards();
-        renderAlerts(freshCtx);
-        syncButtons(freshCtx);
-        syncPreview();
-        setPlayState(card, 'focused');
+        selectCandidate(cand);
       });
       listEl.appendChild(card);
     }
+    syncCardSelectionInPlace();
+    if (hadFocusInList) {
+      const focusTarget = listEl.querySelector<HTMLButtonElement>('[data-try-card][tabindex="0"]');
+      focusTarget?.focus({ preventScroll: true });
+    }
   };
+
+  // WAI-ARIA radiogroup arrow-key navigation (Left/Right/Up/Down/Home/End)
+  listEl.addEventListener('keydown', (e) => {
+    if (!items.length) return;
+    const cards = [...listEl.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
+    if (!cards.length) return;
+    const currentIdx = cards.findIndex((c) => c === doc.activeElement || c.getAttribute('data-try-card') === selectedId);
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % cards.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextIdx = currentIdx < 0 ? cards.length - 1 : (currentIdx - 1 + cards.length) % cards.length;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = cards.length - 1;
+    }
+    if (nextIdx < 0) return;
+    e.preventDefault();
+    const cand = items[nextIdx];
+    if (cand) selectCandidate(cand, { focusCard: true });
+  });
 
   const refreshCandidates = (nextRound: number, nextDirection?: VariationDirection): void => {
     const ctx = opts.getContext();
     baseRevision = opts.getRevision();
     remoteChanged = false;
+    actionError = null;
     round = nextRound;
     chosenDirection = nextDirection;
+    baseTargetName = ctx.selection[0]?.name?.trim() || ctx.toolName;
+    baseLockedById = new Map(ctx.selection.map((item) => [item.id, item.locked === true]));
+    opts.onCaptureBase?.(ctx, baseRevision);
     items = generate(ctx, { direction: nextDirection, round: nextRound, limit: MAX_VARIATIONS }).slice(0, MAX_VARIATIONS);
     selectedId = nextDirection && items.length > 0 ? items[0]!.id : null;
     compareToggleOn = false;
     compareHoldOn = false;
-    renderCards();
+    renderCards(true);
     renderAlerts(ctx);
     syncButtons(ctx);
     syncPreview();
@@ -769,6 +932,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     openState = false;
     compareToggleOn = false;
     compareHoldOn = false;
+    actionError = null;
     opts.preview.restore();
     root.hidden = true;
     if (outcome === 'cancelled') {
@@ -790,7 +954,11 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     refreshCandidates(0, undefined);
     const firstCard = listEl.querySelector<HTMLButtonElement>('[data-try-card]');
     (firstCard ?? closeBtn).focus({ preventScroll: true });
-    safeAnnounce(t('Try variations opened. Previewing up to three alternatives without saving.'));
+    safeAnnounce(
+      items.length
+        ? t('Try variations opened. Previewing up to three alternatives without saving.')
+        : statusEl.textContent || t('Try variations opened.'),
+    );
   };
 
   // Persistent Compare toggle
@@ -859,7 +1027,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     selectedId = items[0]?.id ?? null;
     compareToggleOn = false;
     compareHoldOn = false;
-    renderCards();
+    renderCards(true);
     renderAlerts(ctx);
     syncButtons(ctx);
     syncPreview();
@@ -872,14 +1040,16 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
     safeAnnounce(t('Variations refreshed from the latest revision.'));
   });
 
-  // Apply (single commit through normal undo history)
+  // Apply (single commit through normal undo history; checks live locks on patched targets)
   applyBtn.addEventListener('click', () => {
     const cand = currentCandidate();
     if (!cand) return;
     const ctx = opts.getContext();
-    if (lockedSelectionItems(ctx).length > 0 || ctx.canEdit === false) {
+    if (isCandidateLocked(cand, ctx) || ctx.canEdit === false) {
+      actionError = t('Cannot apply: the target item is locked. Unlock it in Layers or choose Keep both.');
       renderAlerts(ctx);
       syncButtons(ctx);
+      safeAnnounce(actionError, true);
       return;
     }
     if (checkRevisionDrift()) {
@@ -889,22 +1059,40 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       return;
     }
     opts.preview.restore();
-    void Promise.resolve(opts.onCommit(cand, ctx)).then(() => {
+    void Promise.resolve(opts.onCommit(cand, ctx)).then((committed) => {
+      if (!committed) {
+        actionError = t('No changes were applied because the target could not be updated.');
+        const freshCtx = opts.getContext();
+        renderAlerts(freshCtx);
+        syncButtons(freshCtx);
+        syncPreview();
+        safeAnnounce(actionError, true);
+        return;
+      }
       safeAnnounce(t('Applied variation: {name}. Undo to revert.', { name: cand.label }));
       close('applied');
     });
   });
 
-  // Keep both (creates a named sibling without mutating the original)
+  // Keep both (creates a named sibling from the compared revision without mutating the original)
   keepBothBtn.addEventListener('click', () => {
     const cand = currentCandidate();
     if (!cand || !opts.onKeepBoth) return;
     const ctx = opts.getContext();
     if (ctx.canEdit === false) return;
-    const baseName = ctx.selection[0]?.name?.trim() || ctx.toolName;
+    const baseName = baseTargetName || ctx.selection[0]?.name?.trim() || ctx.toolName;
     const siblingName = formatSiblingName(baseName, cand.label);
     opts.preview.restore();
-    void Promise.resolve(opts.onKeepBoth(cand, siblingName, ctx)).then(() => {
+    void Promise.resolve(opts.onKeepBoth(cand, siblingName, ctx)).then((created) => {
+      if (!created) {
+        actionError = t('Could not create a sibling copy from this variation.');
+        const freshCtx = opts.getContext();
+        renderAlerts(freshCtx);
+        syncButtons(freshCtx);
+        syncPreview();
+        safeAnnounce(actionError, true);
+        return;
+      }
       safeAnnounce(t('Kept both as "{name}".', { name: siblingName }));
       close('kept-both');
     });

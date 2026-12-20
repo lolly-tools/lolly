@@ -20,6 +20,7 @@ import {
   collectContextWarnings,
   createActionRegistry,
   isMixedSelection,
+  matchesShortcutEvent,
   resolveActionScope,
   type ActionContext,
   type ActionRecord,
@@ -50,17 +51,21 @@ export interface ContextualActionsOpts {
   getRevision?(): string;
   /** Disposable preview adapter for Try variations (zero writes during preview). */
   preview?: VariationPreviewAdapter;
-  /** Single-step commit callback for Try variations Apply. */
-  onCommitVariation?(candidate: VariationCandidate, ctx: ActionContext): void | Promise<void>;
-  /** Named sibling callback for Try variations Keep both. */
-  onKeepBothVariation?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): void | Promise<void>;
+  /** Snapshot base revision state when Try opens or refreshes. */
+  onCaptureVariationBase?(ctx: ActionContext, revision: string): void;
+  /** Check whether any target of `candidate` is locked (including inherited group locks). */
+  isVariationLocked?(candidate: VariationCandidate, ctx: ActionContext): boolean;
+  /** Single-step commit callback for Try variations Apply. Returns true iff mutated. */
+  onCommitVariation?(candidate: VariationCandidate, ctx: ActionContext): boolean | Promise<boolean>;
+  /** Named sibling callback for Try variations Keep both. Returns true iff created. */
+  onKeepBothVariation?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): boolean | Promise<boolean>;
   /** Restore selection ids when Try variations cancels. */
   onRestoreSelection?(ids: readonly string[]): void;
   /** Optional custom generator for deterministic Try variations. */
   generateVariations?: Parameters<typeof mountTryVariations>[0]['generate'];
   /** Optional storage override for the expanded-controls preference in tests. */
   storage?: Storage;
-  /** Enable the '?' shortcut to open local How do I (default true). */
+  /** Enable the shared local How do I shortcut (Alt+/, default true). */
   enableHelpShortcut?: boolean;
 }
 
@@ -312,25 +317,13 @@ function syncSurface(ca: ContextualActionsCtx): void {
     ca.noticeEl.textContent = '';
   }
 
-  // Detail-tier production controls (one predictable expansion away).
+  // Detail-tier production controls (one predictable expansion away, all from shared registry).
   ca.detailsBodyEl.textContent = '';
   const detailItems = evaluated.filter(
     (item) => item.record.group === 'detail' && item.record.id !== 'more-controls',
   );
   for (const item of detailItems) {
     ca.detailsBodyEl.appendChild(makeActionButton(ca, item, false));
-  }
-  if (ctx.commands.openInspector) {
-    const inspBtn = ca.doc.createElement('button');
-    inspBtn.type = 'button';
-    inspBtn.className = 'ctx-btn';
-    inspBtn.setAttribute('data-ctx-action', 'open-inspector');
-    inspBtn.textContent = t('Full inspector');
-    inspBtn.addEventListener('click', () => {
-      const section = scope === 'text' ? 'text' : scope === 'photo' ? 'image' : scope === 'none' ? 'document' : 'object';
-      ctx.commands.openInspector?.(section);
-    });
-    ca.detailsBodyEl.appendChild(inspBtn);
   }
 
   ca.detailsRowEl.hidden = !ca.detailsExpanded;
@@ -483,7 +476,9 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     getRevision: () => opts.getRevision?.() ?? opts.getContext().revision,
     generate: opts.generateVariations,
     preview: opts.preview ?? noopPreview,
-    onCommit: (cand, ctx) => opts.onCommitVariation?.(cand, ctx),
+    onCaptureBase: opts.onCaptureVariationBase,
+    isCandidateLocked: opts.isVariationLocked,
+    onCommit: (cand, ctx) => (opts.onCommitVariation ? opts.onCommitVariation(cand, ctx) : false),
     onKeepBoth: opts.onKeepBothVariation,
     onRestoreSelection: opts.onRestoreSelection,
     onClose: () => {
@@ -566,6 +561,25 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   };
   root.addEventListener('keydown', onRootKeyDown);
 
+  // Shared keyboard binding for More controls (Alt+.) read from the same ActionRegistry record.
+  const onDocKeyDown = (e: KeyboardEvent): void => {
+    if (ca.destroyed || e.defaultPrevented) return;
+    const spec = registry.get('more-controls')?.shortcutKey;
+    if (!spec || !matchesShortcutEvent(spec, e)) return;
+    const target = e.target as Element | null;
+    if (
+      isTypingTarget(target) ||
+      isTypingTarget(doc.activeElement) ||
+      target?.closest?.('[contenteditable]:not([contenteditable="false"])') ||
+      doc.activeElement?.closest?.('[contenteditable]:not([contenteditable="false"])')
+    ) return;
+    if (doc.querySelector('dialog[open], [role="menu"]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void registry.execute('more-controls', buildContext(ca));
+  };
+  doc.addEventListener('keydown', onDocKeyDown);
+
   syncSurface(ca);
 
   return {
@@ -578,6 +592,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     setDetailsExpanded: (expanded, setOpts) => setDetailsExpanded(ca, expanded, setOpts),
     destroy() {
       ca.destroyed = true;
+      doc.removeEventListener('keydown', onDocKeyDown);
       root.removeEventListener('keydown', onRootKeyDown);
       tryVariations.destroy();
       howDoI.destroy();

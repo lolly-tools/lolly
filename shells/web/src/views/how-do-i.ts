@@ -11,13 +11,14 @@
 
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
-import type {
-  ActionContext,
-  ActionMatch,
-  ActionRecord,
-  ActionRegistry,
-  ActionRunResult,
-  CanvasPositionSnapshot,
+import {
+  matchesShortcutEvent,
+  type ActionContext,
+  type ActionMatch,
+  type ActionRecord,
+  type ActionRegistry,
+  type ActionRunResult,
+  type CanvasPositionSnapshot,
 } from '../lib/action-registry.ts';
 import { flashPlayState } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
@@ -33,7 +34,7 @@ export interface HowDoIOpts {
   /** Optional callback invoked when a command runs from How do I. */
   onExecuted?(record: ActionRecord, result: ActionRunResult): void;
   onClose?(): void;
-  /** Listen for the '?' shortcut when not typing in a field (default true). */
+  /** Listen for the shared How do I shortcut (Alt+/) when not typing in a field (default true). */
   enableShortcut?: boolean;
 }
 
@@ -373,8 +374,8 @@ export function mountHowDoI(opts: HowDoIOpts): HowDoIHandle {
 
   const onDocKeyDown = (e: KeyboardEvent): void => {
     if (!enableShortcut || destroyed || e.defaultPrevented) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key !== '?') return;
+    const spec = opts.registry.get('how-do-i')?.shortcutKey ?? { code: 'Slash', key: '/', alt: true, shift: false };
+    if (!matchesShortcutEvent(spec, e)) return;
     const target = e.target as Element | null;
     // Typing in any text field NEVER triggers command shortcuts.
     if (isActiveTextInput(target, doc)) return;
