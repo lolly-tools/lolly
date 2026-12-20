@@ -59,7 +59,7 @@ class HttpError extends Error {
   }
 }
 
-export function workAdapter(fetcher: Transport, download: (blob: Blob, name: string) => void | Promise<unknown>) {
+export function workAdapter(fetcher: Transport, download: (blob: Blob, name: string) => unknown) {
   const accepted = new Map<string, Fact>();
   const badges = new Map<string, string>();
   const pending = new Map<string, { spec: RenderSpec; consent: Info; busy: boolean; recheck?: () => Promise<void> }>();
