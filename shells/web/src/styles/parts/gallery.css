@@ -199,6 +199,7 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
     margin: calc(4.4rem + var(--safe-top)) calc(.6rem + var(--safe-right)) 12px calc(.6rem + var(--safe-left));
     box-shadow: none;
   }
+  .gallery:not(.has-featured) .personalize-nudge:not([hidden]) ~ .first-minute-card { margin-top: 0; }
   .gallery:not(.has-featured) .personalize-nudge:not([hidden]) ~ .tool-masonry { padding-top: 0; }
 }
 
