@@ -62,6 +62,8 @@ export interface FontSubstitutionPreview {
 export interface FontSubstitutionState {
   initialBoxes: EditableDesignBox[];
   initialReport: ImportFidelityReport;
+  initialFontById: Record<string, string | undefined>;
+  sourceFontById: Record<string, string>;
   currentBoxes: EditableDesignBox[];
   currentReport: ImportFidelityReport;
   appliedSubstitutions: Array<{
@@ -74,6 +76,7 @@ export interface FontSubstitutionState {
 }
 
 export interface FontSubstitutionApplyResult {
+  applied: boolean;
   boxes: EditableDesignBox[];
   report: ImportFidelityReport;
   state: FontSubstitutionState;
@@ -86,9 +89,29 @@ export interface RetainSourceInput {
   bytes: Uint8Array;
   store?: SourceByteStore | null;
   allowRetention?: boolean;
+  /**
+   * True only when the retained key will be bound to a persistent session/piece
+   * record that can reopen after closing. When false, bytes are kept in memory
+   * for this session only (never orphaned in persistent storage) and recovery
+   * after closing is never promised.
+   */
+  hasPersistentReopenBinding?: boolean;
   maxRetentionBytes?: number;
   readOnly?: boolean;
   now?: string;
+}
+
+export interface SessionFidelityBinding {
+  sessionKey: string;
+  retentionKey: string | null;
+  report: SharedImportFidelityReport;
+  savedAt: string;
+}
+
+export interface SessionFidelityStore {
+  get(sessionKey: string): Promise<SessionFidelityBinding | null>;
+  set(sessionKey: string, binding: SessionFidelityBinding): Promise<void>;
+  delete(sessionKey: string): Promise<void>;
 }
 
 export type RetrieveOriginalResult =
@@ -320,6 +343,27 @@ export async function retainImportSource(input: RetainSourceInput): Promise<{
     };
   }
 
+  // Never write orphaned blobs into persistent storage or promise offline
+  // recovery when there is no persistent session binding to reopen them.
+  const canPersist = store.isPersistent() && input.hasPersistentReopenBinding !== false;
+  if (store.isPersistent() && input.hasPersistentReopenBinding === false) {
+    return {
+      retention: {
+        status: readOnlySource ? 'read-only-reference' : 'not-retained',
+        canRetrieveNow: false,
+        availableAfterClose: false,
+        byteLength: input.bytes.byteLength,
+        sha256,
+        storageKind: 'none',
+        reason: 'This session has no persistent reopen binding, so no copy was saved after closing.',
+        readOnlySource,
+        offlineCapable: false,
+        quotaDenied: false,
+      },
+      retentionKey: null,
+    };
+  }
+
   const key = `src:${sha256.slice(0, 16)}:${input.bytes.byteLength}`;
   try {
     await store.put({
@@ -330,8 +374,8 @@ export async function retainImportSource(input: RetainSourceInput): Promise<{
       sha256,
       storedAt: input.now ?? new Date().toISOString(),
     });
-    const persistent = store.isPersistent();
-    const offlineCapable = store.isOfflineCapable();
+    const persistent = canPersist;
+    const offlineCapable = persistent && store.isOfflineCapable();
     const retention: SourceRetentionState = {
       status: persistent ? 'retained-persistent' : 'retained-session-only',
       canRetrieveNow: true,
@@ -367,6 +411,57 @@ export async function retainImportSource(input: RetainSourceInput): Promise<{
       },
       retentionKey: null,
     };
+  }
+}
+
+export function createMemorySessionFidelityStore(): SessionFidelityStore {
+  const map = new Map<string, SessionFidelityBinding>();
+  return {
+    async get(sessionKey) {
+      const found = map.get(sessionKey);
+      return found ? structuredClone(found) : null;
+    },
+    async set(sessionKey, binding) {
+      map.set(sessionKey, structuredClone(binding));
+    },
+    async delete(sessionKey) {
+      map.delete(sessionKey);
+    },
+  };
+}
+
+export async function saveImportFidelitySessionBinding(
+  sessionStore: SessionFidelityStore,
+  sessionKey: string,
+  report: ImportFidelityReport,
+  now = new Date().toISOString(),
+): Promise<SessionFidelityBinding> {
+  const binding: SessionFidelityBinding = {
+    sessionKey,
+    retentionKey: report.retentionKey,
+    report: sanitizeImportReportForSharing(report),
+    savedAt: now,
+  };
+  await sessionStore.set(sessionKey, binding);
+  return binding;
+}
+
+export async function loadImportFidelitySessionBinding(
+  sessionStore: SessionFidelityStore,
+  sessionKey: string,
+): Promise<SessionFidelityBinding | null> {
+  return sessionStore.get(sessionKey);
+}
+
+export async function deleteImportFidelitySessionBinding(
+  sessionStore: SessionFidelityStore,
+  sourceStore: SourceByteStore | null,
+  sessionKey: string,
+): Promise<void> {
+  const existing = await sessionStore.get(sessionKey);
+  await sessionStore.delete(sessionKey);
+  if (existing?.retentionKey && sourceStore) {
+    await sourceStore.delete(existing.retentionKey);
   }
 }
 
@@ -544,6 +639,33 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
     });
   }
 
+  // Flattened artwork boxes (for example vector paths or gradient fills turned
+  // into SVG images) preserve appearance but are not natively editable layers.
+  if (!flattenedPreviewOnly) {
+    input.boxes.forEach((box, index) => {
+      if (box.flattenedArtwork !== true && box.flattenedPreview !== true) return;
+      const label = box.name || box.id || `Artwork ${index + 1}`;
+      findings.push({
+        id: `finding:flattened-artwork:${slugPart(box.id || String(index))}`,
+        phase: 'import',
+        status: 'preserved',
+        severity: 'warning',
+        code: 'flattened-artwork',
+        reason: `"${label}" was kept as preserved artwork because its vector path or paint cannot be edited directly as a native shape.`,
+        locator: {
+          id: `page:0/layer:${slugPart(box.id || String(index))}`,
+          pageIndex: 0,
+          pageLabel: 'Page 1',
+          objectId: box.id,
+          objectName: label,
+        },
+        affectedCapabilities: ['vector-editing', 'shape-editing'],
+        recoverability: 'appearance-only',
+        actions: buildStandardActions(['keep-appearance', 'retrieve-original'], retention),
+      });
+    });
+  }
+
   const uniqueMissingFonts = [...new Set((input.fontSubstitutions ?? []).map((f) => f.trim()).filter(Boolean))];
   for (const family of uniqueMissingFonts) {
     const matching = input.boxes.filter(
@@ -552,7 +674,7 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
         (String(box.sourceFont ?? '').toLowerCase() === family.toLowerCase() ||
           String(box.font ?? '').toLowerCase() === family.toLowerCase()),
     );
-    const first = matching[0] ?? input.boxes.find((b) => b.kind === 'text' || Boolean(b.text));
+    const first = matching[0];
     findings.push({
       id: `finding:font:${slugPart(family)}`,
       phase: 'import',
@@ -564,7 +686,7 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
         id: `font:${slugPart(family)}`,
         pageIndex: 0,
         pageLabel: 'Page 1',
-        objectId: first?.id,
+        ...(first?.id ? { objectId: first.id } : {}),
         objectName: first?.name || family,
       },
       affectedCapabilities: ['typography', 'line-breaks', 'text-metrics'],
@@ -627,7 +749,7 @@ export function buildDesignImportFidelityReport(input: BuildDesignImportReportIn
 
   const editableCount = flattenedPreviewOnly
     ? 0
-    : input.boxes.filter((b) => !b.flattenedPreview).length;
+    : input.boxes.filter((b) => !b.flattenedPreview && !b.flattenedArtwork).length;
 
   const mode: ImportModeKind = flattenedPreviewOnly
     ? 'flattened-preview'
@@ -693,14 +815,19 @@ function cloneBoxes(boxes: readonly EditableDesignBox[]): EditableDesignBox[] {
   return structuredClone(boxes) as EditableDesignBox[];
 }
 
-function matchesSourceFont(box: EditableDesignBox, sourceFont: string): boolean {
+function matchesSourceFont(
+  box: EditableDesignBox,
+  sourceFont: string,
+  sourceFontById?: Readonly<Record<string, string>>,
+): boolean {
   const target = sourceFont.trim().toLowerCase();
   if (!target) return false;
   const isText = box.kind === 'text' || (typeof box.text === 'string' && box.text.length > 0);
   if (!isText) return false;
+  const recorded = String(sourceFontById?.[box.id] ?? '').trim().toLowerCase();
   const declared = String(box.sourceFont ?? '').trim().toLowerCase();
   const current = String(box.font ?? '').trim().toLowerCase();
-  return declared === target || current === target;
+  return recorded === target || declared === target || current === target;
 }
 
 export function createFontSubstitutionSession(
@@ -709,9 +836,21 @@ export function createFontSubstitutionSession(
 ): FontSubstitutionState {
   const frozenBoxes = cloneBoxes(initialBoxes);
   const frozenReport = structuredClone(initialReport);
+  const initialFontById: Record<string, string | undefined> = {};
+  const sourceFontById: Record<string, string> = {};
+  for (const box of frozenBoxes) {
+    initialFontById[box.id] = typeof box.font === 'string' ? box.font : undefined;
+    if (typeof box.sourceFont === 'string' && box.sourceFont.trim()) {
+      sourceFontById[box.id] = box.sourceFont.trim();
+    } else if (typeof box.font === 'string' && box.font.trim()) {
+      sourceFontById[box.id] = box.font.trim();
+    }
+  }
   return {
     initialBoxes: frozenBoxes,
     initialReport: frozenReport,
+    initialFontById,
+    sourceFontById,
     currentBoxes: cloneBoxes(frozenBoxes),
     currentReport: structuredClone(frozenReport),
     appliedSubstitutions: [],
@@ -723,14 +862,16 @@ export function previewFontSubstitution(
   state: FontSubstitutionState,
   sourceFont: string,
   replacementFont: string,
+  liveBoxes?: readonly EditableDesignBox[],
 ): FontSubstitutionPreview {
+  const baseBoxes = liveBoxes ?? state.currentBoxes;
   const affectedObjectIds: string[] = [];
-  const previewBoxes = state.currentBoxes.map((box) => {
-    if (!matchesSourceFont(box, sourceFont)) return { ...box };
+  const previewBoxes = baseBoxes.map((box) => {
+    if (!matchesSourceFont(box, sourceFont, state.sourceFontById)) return { ...box };
     affectedObjectIds.push(box.id);
     return {
       ...box,
-      sourceFont: box.sourceFont ?? box.font ?? sourceFont,
+      sourceFont: box.sourceFont ?? state.sourceFontById[box.id] ?? box.font ?? sourceFont,
       font: replacementFont,
     };
   });
@@ -756,8 +897,19 @@ export function applyFontSubstitution(
   sourceFont: string,
   replacementFont: string,
   now = new Date().toISOString(),
+  liveBoxes?: readonly EditableDesignBox[],
 ): FontSubstitutionApplyResult {
-  const preview = previewFontSubstitution(state, sourceFont, replacementFont);
+  const preview = previewFontSubstitution(state, sourceFont, replacementFont, liveBoxes);
+  if (preview.affectedCount === 0) {
+    const unchangedBoxes = cloneBoxes(liveBoxes ?? state.currentBoxes);
+    return {
+      applied: false,
+      boxes: unchangedBoxes,
+      report: structuredClone(state.currentReport),
+      state: { ...state, currentBoxes: cloneBoxes(unchangedBoxes) },
+      affectedObjectIds: [],
+    };
+  }
   const nextBoxes = cloneBoxes(preview.previewBoxes);
   const targetLower = sourceFont.trim().toLowerCase();
   const nextFindings = state.currentReport.findings.map((finding) => {
@@ -765,16 +917,12 @@ export function applyFontSubstitution(
       return {
         ...finding,
         appliedFont: replacementFont,
-        resolved: preview.affectedCount > 0,
-        ...(preview.affectedCount > 0
-          ? {
-              resolution: {
-                action: 'substitute' as const,
-                detail: `Substituted "${sourceFont}" with "${replacementFont}" across ${preview.affectedCount} object${preview.affectedCount === 1 ? '' : 's'}.`,
-                at: now,
-              },
-            }
-          : {}),
+        resolved: true,
+        resolution: {
+          action: 'substitute' as const,
+          detail: `Substituted "${sourceFont}" with "${replacementFont}" across ${preview.affectedCount} object${preview.affectedCount === 1 ? '' : 's'}.`,
+          at: now,
+        },
       };
     }
     return finding;
@@ -800,6 +948,7 @@ export function applyFontSubstitution(
     canUndoToInitial: true,
   };
   return {
+    applied: true,
     boxes: nextBoxes,
     report: nextReport,
     state: nextState,
@@ -807,12 +956,25 @@ export function applyFontSubstitution(
   };
 }
 
-export function undoToInitialImport(state: FontSubstitutionState): {
+export function undoToInitialImport(
+  state: FontSubstitutionState,
+  liveBoxes?: readonly EditableDesignBox[],
+): {
   boxes: EditableDesignBox[];
   report: ImportFidelityReport;
   state: FontSubstitutionState;
 } {
-  const restoredBoxes = cloneBoxes(state.initialBoxes);
+  const substitutedIds = new Set(state.appliedSubstitutions.flatMap((entry) => entry.affectedObjectIds));
+  const restoredBoxes = liveBoxes
+    ? liveBoxes.map((box) => {
+        if (!substitutedIds.has(box.id)) return { ...box };
+        const initialFont = state.initialFontById[box.id];
+        return {
+          ...box,
+          ...(initialFont !== undefined ? { font: initialFont } : {}),
+        };
+      })
+    : cloneBoxes(state.initialBoxes);
   const restoredReport = structuredClone(state.initialReport);
   const nextState: FontSubstitutionState = {
     ...state,
@@ -824,12 +986,56 @@ export function undoToInitialImport(state: FontSubstitutionState): {
   return { boxes: restoredBoxes, report: restoredReport, state: nextState };
 }
 
+/**
+ * Keeps font substitution session state aligned with live canvas boxes after
+ * native canvas undo/redo (for example Cmd+Z through fc.history).
+ */
+export function reconcileFontSessionWithLiveBoxes(
+  state: FontSubstitutionState,
+  liveBoxes: readonly EditableDesignBox[],
+): FontSubstitutionState {
+  if (state.appliedSubstitutions.length === 0) {
+    return { ...state, currentBoxes: cloneBoxes(liveBoxes) };
+  }
+  const byId = new Map(liveBoxes.map((b) => [b.id, b]));
+  const stillActive = state.appliedSubstitutions.filter((sub) =>
+    sub.affectedObjectIds.some((id) => {
+      const box = byId.get(id);
+      if (!box) return false;
+      return String(box.font ?? '') === sub.replacementFont && String(box.font ?? '') !== String(state.initialFontById[id] ?? '');
+    }),
+  );
+  if (stillActive.length === state.appliedSubstitutions.length) {
+    return { ...state, currentBoxes: cloneBoxes(liveBoxes) };
+  }
+  const activeFonts = new Set(stillActive.map((s) => s.sourceFont.trim().toLowerCase()));
+  const nextFindings = state.initialReport.findings.map((finding) => {
+    if (finding.code === 'missing-font' && finding.sourceFont && activeFonts.has(finding.sourceFont.trim().toLowerCase())) {
+      const latest = state.currentReport.findings.find((f) => f.id === finding.id);
+      return latest ? structuredClone(latest) : structuredClone(finding);
+    }
+    return structuredClone(finding);
+  });
+  const nextReport: ImportFidelityReport = {
+    ...state.currentReport,
+    findings: nextFindings,
+    summary: summarizeImportFidelity(nextFindings),
+  };
+  return {
+    ...state,
+    currentBoxes: cloneBoxes(liveBoxes),
+    currentReport: nextReport,
+    appliedSubstitutions: stillActive,
+    canUndoToInitial: stillActive.length > 0,
+  };
+}
+
 function sanitizeLocator(locator: ImportFidelityLocator): ImportFidelityLocator {
   return {
     id: stripPrivatePaths(locator.id),
     pageIndex: locator.pageIndex,
     ...(locator.pageLabel ? { pageLabel: stripPrivatePaths(locator.pageLabel) } : {}),
-    ...(locator.objectId ? { objectId: locator.objectId } : {}),
+    ...(locator.objectId ? { objectId: stripPrivatePaths(locator.objectId) } : {}),
     ...(locator.objectName ? { objectName: stripPrivatePaths(locator.objectName) } : {}),
     ...(locator.sourceNodeId ? { sourceNodeId: stripPrivatePaths(locator.sourceNodeId) } : {}),
     ...(locator.archivePart ? { archivePart: stripPrivatePaths(locator.archivePart) } : {}),

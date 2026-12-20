@@ -25,6 +25,12 @@ export interface FontChoice {
   label: string;
 }
 
+export interface FontApplyPanelOutcome {
+  report: ImportFidelityReport;
+  applied: boolean;
+  affectedCount?: number;
+}
+
 export interface ImportFidelityPanelOptions {
   container: HTMLElement;
   report: ImportFidelityReport;
@@ -41,7 +47,11 @@ export interface ImportFidelityPanelOptions {
   onApplyFontSubstitution?: (
     sourceFont: string,
     replacementFont: string,
-  ) => Promise<ImportFidelityReport | undefined> | ImportFidelityReport | undefined;
+  ) =>
+    | Promise<ImportFidelityReport | FontApplyPanelOutcome | undefined>
+    | ImportFidelityReport
+    | FontApplyPanelOutcome
+    | undefined;
   onUndoToInitialImport?: () => Promise<ImportFidelityReport | undefined> | ImportFidelityReport | undefined;
   renderComparison?: (slots: { originalSlot: HTMLElement; importedSlot: HTMLElement; finding: ImportFidelityFinding | null }) => void;
 }
@@ -102,6 +112,7 @@ export function mountImportFidelityPanel(options: ImportFidelityPanelOptions): I
   let previewSummary = '';
   let openerEl: HTMLElement | null = null;
   let disposed = false;
+  const selectedReplacementByFinding = new Map<string, string>();
 
   const summaryEl = document.createElement('div');
   summaryEl.className = 'ifid-summary';
@@ -225,12 +236,23 @@ export function mountImportFidelityPanel(options: ImportFidelityPanelOptions): I
       opt.textContent = choice.label;
       select.appendChild(opt);
     }
+    const savedChoice = selectedReplacementByFinding.get(finding.id);
+    if (savedChoice && choices.some((c) => c.value === savedChoice)) {
+      select.value = savedChoice;
+    } else if (choices[0]) {
+      select.value = choices[0].value;
+      selectedReplacementByFinding.set(finding.id, choices[0].value);
+    }
+    select.addEventListener('change', () => {
+      selectedReplacementByFinding.set(finding.id, select.value);
+    });
     label.appendChild(select);
     row.appendChild(label);
 
     const previewBtn = makeButton('Preview');
     previewBtn.setAttribute('data-ifid-font-preview', '');
     previewBtn.addEventListener('click', () => {
+      selectedReplacementByFinding.set(finding.id, select.value);
       const result = options.onPreviewFontSubstitution?.(sourceFont, select.value);
       previewSummary =
         result?.summary || `Previewing "${select.value}" in place of "${sourceFont}".`;
@@ -241,13 +263,36 @@ export function mountImportFidelityPanel(options: ImportFidelityPanelOptions): I
     const applyBtn = makeButton('Apply to all matching', 'btn btn--primary');
     applyBtn.setAttribute('data-ifid-font-apply', '');
     applyBtn.addEventListener('click', () => {
+      const chosen = select.value;
+      selectedReplacementByFinding.set(finding.id, chosen);
       void (async () => {
-        const next = await options.onApplyFontSubstitution?.(sourceFont, select.value);
-        if (next) report = next;
+        const raw = await options.onApplyFontSubstitution?.(sourceFont, chosen);
+        let applied = true;
+        let affectedCount: number | undefined;
+        if (raw && 'applied' in raw) {
+          report = raw.report;
+          applied = raw.applied;
+          affectedCount = raw.affectedCount;
+        } else if (raw) {
+          report = raw;
+          const updated = raw.findings.find((f) => f.id === finding.id);
+          if (updated && !updated.resolved) applied = false;
+        } else {
+          applied = false;
+        }
+        if (!applied || affectedCount === 0) {
+          previewSummary = `No matching text objects were found for "${sourceFont}".`;
+          liveMessage = previewSummary;
+          render();
+          return;
+        }
         canUndoToInitial = true;
         previewSummary = '';
         activeFontRepairId = null;
-        liveMessage = `Replaced "${sourceFont}" with "${select.value}" across matching objects.`;
+        liveMessage =
+          affectedCount !== undefined
+            ? `Replaced "${sourceFont}" with "${chosen}" across ${affectedCount} object${affectedCount === 1 ? '' : 's'}.`
+            : `Replaced "${sourceFont}" with "${chosen}" across matching objects.`;
         render();
       })();
     });

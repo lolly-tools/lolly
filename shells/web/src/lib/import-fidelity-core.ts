@@ -236,6 +236,7 @@ export interface EditableDesignBox {
   image?: unknown;
   sourceFont?: string;
   flattenedPreview?: boolean;
+  flattenedArtwork?: boolean;
   [key: string]: unknown;
 }
 
@@ -547,11 +548,18 @@ export function buildStandardActions(
   });
 }
 
-const FILE_URI_RE = /file:\/\/\/?[^\s"'<>)]+/gi;
-const WINDOWS_PATH_RE = /\b[A-Za-z]:\\(?:[^\s"'<>|*?]+\\)*[^\s"'<>|*?]+/g;
-const UNC_PATH_RE = /\\\\[A-Za-z0-9._-]+\\[^\s"'<>|*?]+/g;
+// Match private filesystem paths including directory/file names with spaces.
+// Paths with a file extension stop right after the extension so trailing prose
+// ("...poster.svg after closing.") stays intact. Extensionless paths stop at
+// quotes, punctuation, or line breaks.
+const FILE_URI_RE =
+  /file:\/\/\/?(?:[^\r\n"'<>|*?]+?\.[A-Za-z0-9]{1,8}(?=$|[\s"'<>),;:!?])|[^\s"'<>)]+)/gi;
+const WINDOWS_PATH_RE =
+  /\b[A-Za-z]:\\(?:[^\r\n"'<>|*?]+?\.[A-Za-z0-9]{1,8}(?=$|[\s"'<>),;:!?])|[^\s"'<>|*?,;]+)/g;
+const UNC_PATH_RE =
+  /\\\\[A-Za-z0-9._-]+\\(?:[^\r\n"'<>|*?]+?\.[A-Za-z0-9]{1,8}(?=$|[\s"'<>),;:!?])|[^\s"'<>|*?,;]+)/g;
 const UNIX_PRIVATE_PATH_RE =
-  /(?:^|(?<=[\s"'(=:]))(?:\/(?:Users|home|private|var|tmp|Volumes|mnt|media|opt|root)\/[^\s"'<>),;]+|~\/[^\s"'<>),;]+)/g;
+  /(?:^|(?<=[\s"'(=:]))(?:\/(?:Users|home|private|var|tmp|Volumes|mnt|media|opt|root)\/|~\/)(?:[^\r\n"'<>|*?]+?\.[A-Za-z0-9]{1,8}(?=$|[\s"'<>),;:!?])|[^\r\n"'<>),;]+)/g;
 
 export function safeDisplayName(rawName: string): string {
   const cleaned = rawName.trim().replace(/^file:\/\//i, '');
@@ -639,6 +647,29 @@ export function createImportFidelityReport(input: {
 }
 
 const EXTERNAL_URI_RE = /^(?:https?:|\/\/|file:|ftp:)/i;
+const CSS_URL_RE = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)/gi;
+
+export interface CssUrlScrubResult {
+  cleaned: string;
+  strippedUrls: string[];
+}
+
+/**
+ * Strip external CSS url(...) references while preserving local #fragment and
+ * embedded data: URIs. Used by both untrusted markup inspection and the live
+ * SVG sanitizer before any node is mounted into the document.
+ */
+export function scrubExternalCssUrls(value: string): CssUrlScrubResult {
+  const strippedUrls: string[] = [];
+  if (!value || !/url\s*\(/i.test(value)) return { cleaned: value, strippedUrls };
+  const cleaned = value.replace(CSS_URL_RE, (full, dq?: string, sq?: string, bare?: string) => {
+    const raw = (dq ?? sq ?? bare ?? '').trim();
+    if (!raw || raw.startsWith('#') || /^data:/i.test(raw)) return full;
+    strippedUrls.push(raw);
+    return 'none';
+  });
+  return { cleaned, strippedUrls };
+}
 
 export interface UntrustedSvgInspection {
   sanitizedMarkup: string;
@@ -649,6 +680,25 @@ export interface UntrustedSvgInspection {
 export function inspectUntrustedSvgMarkup(svgMarkup: string, pageIndex = 0): UntrustedSvgInspection {
   const strippedConstructs: UntrustedSvgInspection['strippedConstructs'] = [];
   const externalRefs: ExternalReferenceRecord[] = [];
+  const pushExternalRef = (rawRef: string, defaultKind: ExternalReferenceRecord['kind'], labelPrefix: string): void => {
+    const index = externalRefs.length + 1;
+    const isFont = /\.(woff2?|ttf|otf)(\?|#|$)/i.test(rawRef);
+    const isCss = /\.css(\?|#|$)/i.test(rawRef);
+    const kind: ExternalReferenceRecord['kind'] = isFont ? 'font' : isCss ? 'stylesheet' : defaultKind;
+    externalRefs.push({
+      id: `ext-ref-${index}`,
+      locator: {
+        id: `page:${pageIndex}/external:${index}`,
+        pageIndex,
+        pageLabel: `Page ${pageIndex + 1}`,
+        objectName: `${labelPrefix} ${index}`,
+      },
+      kind,
+      rawRef,
+      authorized: false,
+      fetched: false,
+    });
+  };
   let sanitized = svgMarkup;
 
   sanitized = sanitized.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, () => {
@@ -673,46 +723,49 @@ export function inspectUntrustedSvgMarkup(svgMarkup: string, pageIndex = 0): Unt
         return '';
       }
       if (EXTERNAL_URI_RE.test(rawValue)) {
-        const index = externalRefs.length + 1;
-        const isFont = /\.(woff2?|ttf|otf)(\?|#|$)/i.test(rawValue);
-        const isCss = /\.css(\?|#|$)/i.test(rawValue);
-        externalRefs.push({
-          id: `ext-ref-${index}`,
-          locator: {
-            id: `page:${pageIndex}/external:${index}`,
-            pageIndex,
-            pageLabel: `Page ${pageIndex + 1}`,
-            objectName: `External reference ${index}`,
-          },
-          kind: isFont ? 'font' : isCss ? 'stylesheet' : 'image',
-          rawRef: rawValue,
-          authorized: false,
-          fetched: false,
-        });
+        pushExternalRef(rawValue, 'image', 'External reference');
         return '';
       }
       return full;
     },
   );
 
+  // Neutralize @import inside <style> blocks.
   sanitized = sanitized.replace(
     /@import\s+(?:url\(\s*)?['"]?((?:https?:|\/\/|file:)[^'"\s)]+)['"]?\s*\)?[^;]*;/gi,
     (_full, url: string) => {
-      const index = externalRefs.length + 1;
-      externalRefs.push({
-        id: `ext-ref-${index}`,
-        locator: {
-          id: `page:${pageIndex}/external:${index}`,
-          pageIndex,
-          pageLabel: `Page ${pageIndex + 1}`,
-          objectName: `External stylesheet ${index}`,
-        },
-        kind: 'stylesheet',
-        rawRef: url.trim(),
-        authorized: false,
-        fetched: false,
-      });
+      pushExternalRef(url.trim(), 'stylesheet', 'External stylesheet');
       return '';
+    },
+  );
+
+  // Neutralize external url(...) inside <style> blocks and inline style/presentation attributes.
+  sanitized = sanitized.replace(
+    /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
+    (_full, openTag: string, cssBody: string, closeTag: string) => {
+      const scrubbed = scrubExternalCssUrls(cssBody);
+      for (const url of scrubbed.strippedUrls) {
+        pushExternalRef(url, 'stylesheet', 'External CSS resource');
+      }
+      return `${openTag}${scrubbed.cleaned}${closeTag}`;
+    },
+  );
+  sanitized = sanitized.replace(
+    /\s+(style|fill|stroke|filter|clip-path|mask|marker|marker-start|marker-mid|marker-end|cursor)\s*=\s*("([^"]*)"|'([^']*)')/gi,
+    (full, attrName: string, _quoted: string, dq?: string, sq?: string) => {
+      const rawValue = dq ?? sq ?? '';
+      if (!/url\s*\(/i.test(rawValue)) return full;
+      const scrubbed = scrubExternalCssUrls(rawValue);
+      if (scrubbed.strippedUrls.length === 0) return full;
+      for (const url of scrubbed.strippedUrls) {
+        if (/^javascript:/i.test(url)) {
+          strippedConstructs.push({ kind: 'javascript-uri', detail: `Removed javascript: URL in ${attrName}.` });
+        } else {
+          pushExternalRef(url, 'image', `External ${attrName} resource`);
+        }
+      }
+      const quote = dq !== undefined ? '"' : "'";
+      return ` ${attrName}=${quote}${scrubbed.cleaned}${quote}`;
     },
   );
 

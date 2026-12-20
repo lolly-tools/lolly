@@ -21,21 +21,28 @@ import {
   buildUnsupportedFileReport,
   compareRasterBuffers,
   createFontSubstitutionSession,
+  createMemorySessionFidelityStore,
   createMemorySourceStore,
+  deleteImportFidelitySessionBinding,
   extractSemanticSnapshot,
   hashBytesSha256,
   inspectUntrustedSvgMarkup,
+  loadImportFidelitySessionBinding,
   previewFontSubstitution,
+  reconcileFontSessionWithLiveBoxes,
   relinkExternalFinding,
   retainImportSource,
   retrieveOriginalSource,
   runRoundTripComparison,
   sanitizeImportReportForSharing,
+  saveImportFidelitySessionBinding,
+  scrubExternalCssUrls,
   stripPrivatePaths,
   undoToInitialImport,
   type EditableDesignBox,
   type RasterBuffer,
 } from './import-fidelity.ts';
+import { nodeToBox } from '../../../../engine/src/design-map.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>');
 const parseXml = (xml: string): Document => new dom.window.DOMParser().parseFromString(xml, 'application/xml');
@@ -599,4 +606,188 @@ test('format capability registry covers layered design and office formats in bot
     assert.ok(cap.import.notes.length > 0);
   }
   assert.equal(FORMAT_CAPABILITIES.unknown.import.supported, false);
+});
+
+test('regression #1: live-box font substitution and undo preserve subsequent moves, edits, additions, and deletions, and reconcile with native undo', () => {
+  const initialBoxes: EditableDesignBox[] = [
+    { id: 't1', kind: 'text', name: 'Title', text: 'Original', font: 'sans', sourceFont: 'MissingPro', x: 10, y: 20 },
+    { id: 't2', kind: 'text', name: 'Body', text: 'Copy', font: 'sans', sourceFont: 'MissingPro', x: 10, y: 80 },
+    { id: 's1', kind: 'box', name: 'Card', x: 0, y: 0, bg: '#eeeeee' },
+  ];
+  const initialReport = buildDesignImportFidelityReport({
+    fileName: 'poster.svg',
+    boxes: initialBoxes,
+    fontSubstitutions: ['MissingPro'],
+  });
+  const session = createFontSubstitutionSession(initialBoxes, initialReport);
+
+  // User edits canvas BEFORE substituting fonts: moves t1, edits t1 text, deletes s1, adds a new box n1.
+  const liveAfterEdits: EditableDesignBox[] = [
+    { id: 't1', kind: 'text', name: 'Title', text: 'Edited Headline', font: 'sans', sourceFont: 'MissingPro', x: 140, y: 260 },
+    { id: 't2', kind: 'text', name: 'Body', text: 'Copy', font: 'sans', sourceFont: 'MissingPro', x: 10, y: 80 },
+    { id: 'n1', kind: 'box', name: 'New Badge', x: 300, y: 40, bg: '#00ff00' },
+  ];
+
+  const applied = applyFontSubstitution(session, 'MissingPro', 'display', undefined, liveAfterEdits);
+  assert.equal(applied.applied, true);
+  assert.equal(applied.boxes.length, 3);
+  assert.equal(applied.boxes[0]!.font, 'display');
+  assert.equal(applied.boxes[0]!.text, 'Edited Headline', 'subsequent text edit must survive font substitution');
+  assert.equal(applied.boxes[0]!.x, 140, 'subsequent move must survive font substitution');
+  assert.equal(applied.boxes[2]!.id, 'n1', 'subsequently added box must survive font substitution');
+  assert.equal(applied.boxes.some((b) => b.id === 's1'), false, 'deleted box must not be resurrected');
+
+  // User makes another edit AFTER substituting fonts, then clicks panel undo.
+  const liveAfterMoreEdits: EditableDesignBox[] = applied.boxes.map((b) =>
+    b.id === 't1' ? { ...b, y: 310 } : b,
+  );
+  const undone = undoToInitialImport(applied.state, liveAfterMoreEdits);
+  assert.equal(undone.boxes[0]!.font, 'sans', 'initial imported font is restored');
+  assert.equal(undone.boxes[0]!.y, 310, 'post-substitution move is preserved on live undo');
+  assert.equal(undone.boxes[0]!.text, 'Edited Headline');
+  assert.equal(undone.boxes[2]!.id, 'n1');
+
+  // Reconcile after native Cmd+Z reverts live box fonts back to initial fonts.
+  const revertedLive: EditableDesignBox[] = liveAfterEdits;
+  const reconciled = reconcileFontSessionWithLiveBoxes(applied.state, revertedLive);
+  assert.equal(reconciled.canUndoToInitial, false);
+  assert.equal(reconciled.currentReport.summary.attentionCount, 1);
+});
+
+test('regression #2: persistent retention requires a reopen binding and session bindings support offline reopen and clean deletion', async () => {
+  const bytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><text font-family="Missing">Hi</text></svg>');
+  const persistentStore = createMemorySourceStore({ persistent: true, offlineCapable: true });
+
+  // Without a persistent reopen binding, persistent store must NOT be written to or promised after close.
+  const ephemeral = await retainImportSource({
+    fileName: 'ephemeral.svg',
+    bytes,
+    store: persistentStore,
+    hasPersistentReopenBinding: false,
+  });
+  assert.equal(ephemeral.retention.availableAfterClose, false);
+  assert.equal(ephemeral.retentionKey, null);
+
+  // With a persistent session store + binding, report and retention key persist and reopen offline, then delete cleanly.
+  const bound = await retainImportSource({
+    fileName: 'bound.svg',
+    bytes,
+    store: persistentStore,
+    hasPersistentReopenBinding: true,
+  });
+  assert.equal(bound.retention.status, 'retained-persistent');
+  assert.equal(bound.retention.availableAfterClose, true);
+
+  const report = analyzeSvgDesignImport('<svg xmlns="http://www.w3.org/2000/svg"><text font-family="Missing">Hi</text></svg>', {
+    fileName: '/Users/alice/My Projects/bound.svg',
+    retention: bound.retention,
+    retentionKey: bound.retentionKey,
+  });
+  const sessionStore = createMemorySessionFidelityStore();
+  await saveImportFidelitySessionBinding(sessionStore, 'session-42', report);
+
+  const reopened = await loadImportFidelitySessionBinding(sessionStore, 'session-42');
+  assert.ok(reopened);
+  assert.equal(reopened.retentionKey, bound.retentionKey);
+  assert.equal(reopened.report.sanitizedForSharing, true);
+  assert.equal(reopened.report.source.displayName, 'bound.svg');
+
+  const retrieved = await retrieveOriginalSource(bound.retention, reopened.retentionKey, persistentStore, { offline: true });
+  assert.equal(retrieved.ok, true);
+
+  await deleteImportFidelitySessionBinding(sessionStore, persistentStore, 'session-42');
+  assert.equal(await loadImportFidelitySessionBinding(sessionStore, 'session-42'), null);
+  assert.equal(await persistentStore.get(bound.retentionKey!), null);
+});
+
+test('regression #3: inline style and presentation attribute external url(...) references are neutralized while keeping local #id and data: URIs', () => {
+  const scrubbed = scrubExternalCssUrls(
+    'background-image: url("https://tracker.example.invalid/px.png"); filter: url(#local-glow); mask: url(//evil.example.invalid/m.svg#m);',
+  );
+  assert.equal(scrubbed.strippedUrls.length, 2);
+  assert.equal(scrubbed.cleaned.includes('tracker.example.invalid'), false);
+  assert.equal(scrubbed.cleaned.includes('evil.example.invalid'), false);
+  assert.equal(scrubbed.cleaned.includes('url(#local-glow)'), true);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
+    <style>.bg { background: url(https://cdn.example.invalid/bg.png); }</style>
+    <rect id="r1" width="100" height="100" fill="url(https://cdn.example.invalid/p.svg#grad)" style="filter: url(//evil.example.invalid/f.svg#x); mask: url(#ok-mask)"/>
+  </svg>`;
+  const inspected = inspectUntrustedSvgMarkup(svg);
+  assert.equal(inspected.sanitizedMarkup.includes('cdn.example.invalid'), false);
+  assert.equal(inspected.sanitizedMarkup.includes('evil.example.invalid'), false);
+  assert.equal(inspected.sanitizedMarkup.includes('url(#ok-mask)'), true);
+  assert.equal(inspected.externalRefs.length, 3);
+  assert.ok(inspected.externalRefs.every((r) => !r.authorized && !r.fetched));
+});
+
+test('regression #4: nodeToBox preserves sourceFont, missing-font findings never target unrelated text boxes, and 0-match substitution refuses success', () => {
+  const box = nodeToBox({ kind: 'text', text: 'Hello', fontFamily: 'CustomFace', sourceFont: 'CustomFace', x: 0, y: 0, w: 100, h: 40 }, { id: 'b1' });
+  assert.equal((box as { sourceFont?: string }).sourceFont, 'CustomFace');
+
+  const unrelatedBoxes: EditableDesignBox[] = [
+    { id: 'unrelated-text', kind: 'text', name: 'Other Text', text: 'Unrelated', font: 'sans' },
+  ];
+  const report = buildDesignImportFidelityReport({
+    fileName: 'doc.svg',
+    boxes: unrelatedBoxes,
+    fontSubstitutions: ['NonExistentFont'],
+  });
+  assert.equal(report.findings[0]!.locator.objectId, undefined, 'must not point at an unrelated text box');
+
+  const session = createFontSubstitutionSession(unrelatedBoxes, report);
+  const res = applyFontSubstitution(session, 'NonExistentFont', 'display');
+  assert.equal(res.applied, false);
+  assert.deepEqual(res.affectedObjectIds, []);
+  assert.equal(res.state.canUndoToInitial, false);
+  assert.equal(res.report.findings[0]!.resolved, undefined);
+});
+
+test('regression #5: flattened vector/gradient artwork boxes are never reported as editable or quiet', () => {
+  const boxes: EditableDesignBox[] = [
+    { id: 'b1', kind: 'text', name: 'Title', text: 'Hello', font: 'sans' },
+    { id: 'b2', kind: 'image', name: 'Complex Crest', flattenedArtwork: true },
+  ];
+  const report = buildDesignImportFidelityReport({
+    fileName: 'crest.svg',
+    boxes,
+  });
+  assert.equal(report.summary.quiet, false);
+  assert.equal(report.editableLayerCount, 1);
+  assert.ok(report.findings.some((f) => f.code === 'flattened-artwork' && f.status === 'preserved' && f.locator.objectId === 'b2'));
+});
+
+test('regression #7: private paths containing spaces and locator.objectId path segments are fully stripped on shared output', () => {
+  assert.equal(
+    stripPrivatePaths('Opened /Users/Alice/My Projects/Client A/campaign poster.svg after closing.'),
+    'Opened campaign poster.svg after closing.',
+  );
+  assert.equal(
+    stripPrivatePaths('Saved C:\\Users\\Alice\\My Files\\Q4 Deck\\board deck.pptx for review.'),
+    'Saved board deck.pptx for review.',
+  );
+  assert.equal(
+    stripPrivatePaths('Linked file:///Users/Alice/My Pictures/hero photo.png in layer.'),
+    'Linked hero photo.png in layer.',
+  );
+  assert.equal(
+    stripPrivatePaths('Share \\\\corp-nas\\Client Shares\\Secret Folder\\brief.pdf failed.'),
+    'Share brief.pdf failed.',
+  );
+  assert.equal(
+    stripPrivatePaths('Home ~/My Documents/Private Client/notes.docx missing.'),
+    'Home notes.docx missing.',
+  );
+
+  const report = buildDesignImportFidelityReport({
+    fileName: '/Users/Alice/My Projects/Client A/poster.svg',
+    localPath: '/Users/Alice/My Projects/Client A/poster.svg',
+    boxes: [{ id: '/Users/Alice/My Projects/Client A/layer1.png', kind: 'image', name: 'Hero', flattenedArtwork: true }],
+  });
+  const shared = sanitizeImportReportForSharing(report);
+  const json = JSON.stringify(shared);
+  assert.equal(json.includes('My Projects'), false);
+  assert.equal(json.includes('Client A'), false);
+  assert.equal(json.includes('/Users/Alice'), false);
+  assert.equal(shared.findings[0]!.locator.objectId, 'layer1.png');
 });

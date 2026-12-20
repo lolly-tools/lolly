@@ -16,6 +16,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
 for (const key of [
   'window',
   'document',
+  'DOMParser',
   'HTMLElement',
   'HTMLButtonElement',
   'HTMLSelectElement',
@@ -285,4 +286,237 @@ test('phase filter separates import findings from export findings cleanly in the
   assert.equal(visible[0]!.getAttribute('data-finding-phase'), 'export');
 
   panel.dispose();
+});
+
+test('regression #6 & #4: Preview preserves the chosen replacement font option, and 0-match Apply refuses to announce success', async () => {
+  document.body.replaceChildren();
+  const stage = document.createElement('div');
+  document.body.appendChild(stage);
+
+  const initialBoxes: EditableDesignBox[] = [
+    { id: 'headline', kind: 'text', name: 'Headline', text: 'Hello', font: 'sans', sourceFont: 'BrandSerif' },
+  ];
+  const report = buildDesignImportFidelityReport({
+    fileName: 'card.svg',
+    boxes: initialBoxes,
+    fontSubstitutions: ['BrandSerif'],
+  });
+
+  let session = createFontSubstitutionSession(initialBoxes, report);
+  let appliedFont = '';
+  const panel = mountImportFidelityPanel({
+    container: stage,
+    report,
+    availableFonts: [
+      { value: 'sans', label: 'Brand Sans' },
+      { value: 'display', label: 'Brand Display' },
+      { value: 'mono', label: 'Brand Mono' },
+    ],
+    onPreviewFontSubstitution(src, repl) {
+      return previewFontSubstitution(session, src, repl);
+    },
+    onApplyFontSubstitution(src, repl) {
+      appliedFont = repl;
+      const res = applyFontSubstitution(session, src, repl);
+      session = res.state;
+      return { report: res.report, applied: res.applied, affectedCount: res.affectedObjectIds.length };
+    },
+  });
+
+  panel.open();
+  stage.querySelector<HTMLButtonElement>('[data-ifid-action="substitute"]')!.click();
+
+  // Select the 3rd option ("mono"), click Preview, and verify the selection does NOT reset to option 0.
+  const select = stage.querySelector<HTMLSelectElement>('.ifid-font-repair select')!;
+  select.value = 'mono';
+  select.dispatchEvent(new Event('change'));
+  stage.querySelector<HTMLButtonElement>('[data-ifid-font-preview]')!.click();
+
+  const selectAfterPreview = stage.querySelector<HTMLSelectElement>('.ifid-font-repair select')!;
+  assert.equal(selectAfterPreview.value, 'mono', 'Preview must keep the user-selected replacement font');
+
+  stage.querySelector<HTMLButtonElement>('[data-ifid-font-apply]')!.click();
+  await Promise.resolve();
+  assert.equal(appliedFont, 'mono');
+
+  panel.dispose();
+
+  // Now verify 0-match Apply refuses to announce success or enable undo.
+  document.body.replaceChildren();
+  const stage2 = document.createElement('div');
+  document.body.appendChild(stage2);
+  const emptyBoxes: EditableDesignBox[] = [
+    { id: 'other', kind: 'text', name: 'Other', text: 'Body', font: 'sans' },
+  ];
+  const unmatchedReport = buildDesignImportFidelityReport({
+    fileName: 'unmatched.svg',
+    boxes: emptyBoxes,
+    fontSubstitutions: ['GhostFont'],
+  });
+  let emptySession = createFontSubstitutionSession(emptyBoxes, unmatchedReport);
+  const panel2 = mountImportFidelityPanel({
+    container: stage2,
+    report: unmatchedReport,
+    onApplyFontSubstitution(src, repl) {
+      const res = applyFontSubstitution(emptySession, src, repl);
+      emptySession = res.state;
+      return { report: res.report, applied: res.applied, affectedCount: res.affectedObjectIds.length };
+    },
+  });
+  panel2.open();
+  stage2.querySelector<HTMLButtonElement>('[data-ifid-action="substitute"]')!.click();
+  stage2.querySelector<HTMLButtonElement>('[data-ifid-font-apply]')!.click();
+  await Promise.resolve();
+
+  assert.equal(stage2.querySelector('[data-ifid-undo-initial]'), null, '0-match apply must not offer Undo');
+  assert.match(stage2.querySelector('.ifid-live-status')?.textContent || '', /No matching text objects/i);
+  panel2.dispose();
+});
+
+test('regression #3: design-import sanitizeSvg strips external CSS url(...) in inline styles and presentation attributes before mount', async () => {
+  const { sanitizeSvg } = await import('./design-import.ts');
+  const hostile = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
+    <defs><linearGradient id="localGrad"><stop offset="0" stop-color="#fff"/></linearGradient></defs>
+    <rect id="r1" width="100" height="100" fill="url(https://tracker.example.invalid/p.svg#g)" style="background-image: url('https://tracker.example.invalid/bg.png'); filter: url(//evil.example.invalid/f.svg#x); mask: url(#localGrad)"/>
+    <rect id="r2" width="50" height="50" fill="url(#localGrad)"/>
+  </svg>`;
+  const svgEl = sanitizeSvg(hostile);
+  assert.ok(svgEl);
+  const r1 = svgEl.querySelector('#r1')!;
+  const r2 = svgEl.querySelector('#r2')!;
+  assert.equal(r1.getAttribute('fill'), null, 'external fill url() must be removed');
+  const styleVal = r1.getAttribute('style') || '';
+  assert.equal(styleVal.includes('tracker.example.invalid'), false);
+  assert.equal(styleVal.includes('evil.example.invalid'), false);
+  assert.equal(styleVal.includes('url(#localGrad)'), true, 'local #fragment url() must stay intact');
+  assert.equal(r2.getAttribute('fill'), 'url(#localGrad)');
+});
+
+test('regression #1, #2, #5, #8: live import-fidelity bridge preserves edits, syncs with native history undo, stays session-only without reopen binding, and covers multi-page imports', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { attachImportFidelity, disposeImportFidelity } = await import('./free-canvas/import-fidelity-bridge.ts');
+  const { createMemorySessionFidelityStore } = await import('../lib/import-fidelity.ts');
+
+  document.body.replaceChildren();
+  const stageEl = document.createElement('div');
+  document.body.appendChild(stageEl);
+
+  let liveBoxes: Array<Record<string, unknown>> = [
+    { id: 'headline', kind: 'text', name: 'headline', text: 'Summit', font: 'sans', sourceFont: 'MissingDisplay', x: 20, y: 30 },
+    { id: 'crest', kind: 'image', name: 'crest', flattenedArtwork: true, x: 100, y: 120 },
+  ];
+  const historyStack: Array<{ token: object; boxes: Array<Record<string, unknown>> }> = [];
+  const runtimeSubs = new Set<() => void>();
+  const notify = () => {
+    for (const fn of runtimeSubs) fn();
+  };
+
+  const fc = {
+    disposed: false,
+    stageEl,
+    cfg: { idField: 'id', kindField: 'kind' },
+    importMap: { fonts: { knownFamilies: ['sans', 'display', 'mono'], defaultFamily: 'sans' }, seedColors: { boxBg: undefined, textFg: undefined, imageBg: undefined } },
+    fontOptions: [
+      { value: 'sans', label: 'Brand Sans' },
+      { value: 'display', label: 'Brand Display' },
+    ],
+    selection: new Set<string>(),
+    host: { export: { download: async () => {} } },
+    runtime: {
+      subscribe(fn: () => void) {
+        runtimeSubs.add(fn);
+        return () => runtimeSubs.delete(fn);
+      },
+    },
+    history: {
+      top() {
+        return historyStack.length ? historyStack[historyStack.length - 1]!.token : null;
+      },
+      undo() {
+        const entry = historyStack.pop();
+        if (entry) {
+          liveBoxes = structuredClone(entry.boxes);
+          notify();
+        }
+      },
+    },
+    select: {
+      idOf: (b: Record<string, unknown>, i: number) => String(b?.id ?? i),
+      getBoxes: () => liveBoxes,
+      commit(next: Array<Record<string, unknown>>) {
+        historyStack.push({ token: {}, boxes: structuredClone(liveBoxes) });
+        liveBoxes = structuredClone(next);
+        notify();
+      },
+      notifySelection() {},
+    },
+    chromeSync: { renderChrome() {} },
+    stage: { flash() {} },
+  };
+
+  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600">
+    <text id="headline" font-family="MissingDisplay">Summit</text>
+    <image id="ext" href="https://cdn.example.invalid/x.png"/>
+  </svg>`;
+  const file = new Blob([svgContent], { type: 'image/svg+xml' });
+  Object.defineProperty(file, 'name', { value: 'summit.svg' });
+
+  // Without sessionStore/sessionKey -> ephemeral session-only retention (never promises after-close recovery).
+  const report = await attachImportFidelity(fc as never, {
+    file,
+    boxes: liveBoxes as never,
+    fontSubstitutions: ['MissingDisplay'],
+  });
+  assert.ok(report);
+  assert.equal(report.retention.status, 'retained-session-only');
+  assert.equal(report.retention.availableAfterClose, false);
+  assert.ok(report.findings.some((f) => f.code === 'flattened-artwork' && f.locator.objectId === 'crest'));
+  assert.ok(report.findings.some((f) => f.code === 'external-image-blocked'));
+
+  // Open drawer, move the box BEFORE substituting font, substitute font -> move must survive!
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-open]')!.click();
+  liveBoxes[0] = { ...liveBoxes[0]!, x: 250, text: 'Summit Edited' };
+
+  const fontItem = stageEl.querySelector('[data-finding-id="finding:font:missingdisplay"]')!;
+  fontItem.querySelector<HTMLButtonElement>('[data-ifid-action="substitute"]')!.click();
+  const select = stageEl.querySelector<HTMLSelectElement>('.ifid-font-repair select')!;
+  select.value = 'display';
+  select.dispatchEvent(new Event('change'));
+  stageEl.querySelector<HTMLButtonElement>('[data-ifid-font-apply]')!.click();
+  await Promise.resolve();
+
+  assert.equal(liveBoxes[0]!.font, 'display');
+  assert.equal(liveBoxes[0]!.x, 250, 'move before font substitution must be preserved');
+  assert.equal(liveBoxes[0]!.text, 'Summit Edited', 'text edit before font substitution must be preserved');
+
+  // Native history undo reverts font AND updates drawer undo state in sync.
+  fc.history.undo();
+  assert.equal(liveBoxes[0]!.font, 'sans');
+  assert.equal(stageEl.querySelector('[data-ifid-undo-initial]'), null, 'native undo must clear panel Undo state');
+
+  disposeImportFidelity(fc as never);
+
+  // With sessionStore + sessionKey -> persistent offline reopen binding works.
+  const persistentStore = createMemorySourceStore({ persistent: true, offlineCapable: true });
+  const sessionStore = createMemorySessionFidelityStore();
+  const boundReport = await attachImportFidelity(fc as never, {
+    file,
+    boxes: liveBoxes as never,
+    fontSubstitutions: ['MissingDisplay'],
+    store: persistentStore,
+    sessionStore,
+    sessionKey: 'doc-123',
+  });
+  assert.equal(boundReport?.retention.status, 'retained-persistent');
+  assert.equal(boundReport?.retention.availableAfterClose, true);
+  assert.ok(await sessionStore.get('doc-123'));
+  disposeImportFidelity(fc as never);
+
+  // Regression #8: verify multi-page importAsArtboards and importAsScenes wire attachImportFidelity.
+  const menusSrc = readFileSync(new URL('./free-canvas/menus.ts', import.meta.url), 'utf8');
+  const scenesIdx = menusSrc.indexOf('export async function importAsScenes(');
+  const artboardsIdx = menusSrc.indexOf('export async function importAsArtboards(');
+  assert.ok(scenesIdx > 0 && artboardsIdx > scenesIdx);
+  assert.match(menusSrc.slice(scenesIdx, artboardsIdx), /attachImportFidelity\([\s\S]*flattenedPreviewOnly:\s*true/);
+  assert.match(menusSrc.slice(artboardsIdx, artboardsIdx + 6000), /attachImportFidelity\(/);
 });

@@ -2108,6 +2108,7 @@ export function initFreeCanvas(opts: InitFreeCanvasOpts): FreeCanvasHandle {
           boxes: fc.select.getBoxes(),
           fontSubstitutions: res.fontSubstitutions,
           layoutFindings: res.layoutFindings,
+          flattenedPreviewOnly: res.flattenedPreviewOnly,
         });
         if (pendingImport.rules) { await fc.rules?.rememberSource(pendingImport.file); fc.rules?.open(); }
       } catch (err) {
