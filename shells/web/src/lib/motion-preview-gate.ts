@@ -143,6 +143,16 @@ export function isReducedMotion(doc?: Document): boolean {
   return prefersReducedMotion();
 }
 
+/** True when the document is hidden in a background tab. */
+export function isDocumentHidden(doc?: Document): boolean {
+  const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined);
+  if (!targetDoc) return false;
+  const visibility: string = targetDoc.visibilityState;
+  if (visibility === 'hidden') return true;
+  if (visibility === 'prerender') return false;
+  return targetDoc.hidden === true;
+}
+
 /** Whether deliberate desktop hover dwell may auto-play a muted preview sample. */
 export function canAutoPlayMotion(doc?: Document, nav?: Navigator): boolean {
   const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined);
@@ -151,7 +161,7 @@ export function canAutoPlayMotion(doc?: Document, nav?: Navigator): boolean {
   if (captureNeutralPinned() || startupMotionHeld()) return false;
   if (isForegroundRenderBusy()) return false;
   if (targetDoc) {
-    if (targetDoc.hidden || targetDoc.visibilityState === 'hidden') return false;
+    if (isDocumentHidden(targetDoc)) return false;
     if (targetDoc.documentElement.dataset.a11yPreviews === 'hidden') return false;
   }
   return true;
@@ -163,7 +173,7 @@ export function canExplicitPlayMotion(doc?: Document): boolean {
   if (!isMotionPreviewsEnabled(targetDoc)) return false;
   if (isForegroundRenderBusy()) return false;
   if (targetDoc) {
-    if (targetDoc.hidden || targetDoc.visibilityState === 'hidden') return false;
+    if (isDocumentHidden(targetDoc)) return false;
     if (targetDoc.documentElement.dataset.a11yPreviews === 'hidden') return false;
   }
   return true;

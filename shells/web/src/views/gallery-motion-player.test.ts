@@ -18,6 +18,8 @@ import {
   type MountedTemplateStage,
   type MotionTemplateEntry,
 } from './gallery-motion-player.ts';
+import { mountGalleryPlay } from './gallery-play.ts';
+import { commitPoster } from './gallery-poster.ts';
 import { cardMarkup } from './gallery-tiles.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.test/#/' });
@@ -1047,4 +1049,261 @@ test('30 play/stop cycles return decoder, observer, animation frame, and listene
 
   rootListeners.restore();
   docListeners.restore();
+});
+
+test('keyboard reachability under Plan 418 roving tabindex keeps active card motion controls tabbable and handles Escape', async () => {
+  resetAll();
+  const { grid, designTile, templateSlide, staticTile } = buildPilotGrid();
+  const tpl = makeTemplateHarness();
+  const clock = makeFrameClock();
+
+  const viewEl = doc.createElement('div');
+  grid.replaceWith(viewEl);
+  viewEl.append(grid);
+
+  const play = mountGalleryPlay({
+    viewEl,
+    gridEl: grid,
+    canAddToProjects: () => false,
+    onAddToProjects: () => {},
+    onOpenOptions: () => {},
+  });
+  const player = armGalleryMotion(grid, {
+    host: tpl.fakeHost,
+    loadTemplate: tpl.loadTemplate,
+    mountTemplate: tpl.mountTemplate,
+    now: clock.now,
+    raf: clock.raf,
+    cancelRaf: clock.cancelRaf,
+  });
+
+  // Focus the motion-capable card's primary link: Play preview on the active card gets tabindex="0".
+  const primary = designTile.querySelector<HTMLElement>('.gtile-name')!;
+  const playBtn = templateSlide.querySelector<HTMLButtonElement>('[data-motion-play]')!;
+  primary.focus();
+  primary.dispatchEvent(new win.FocusEvent('focusin', { bubbles: true }));
+  assert.equal(playBtn.getAttribute('tabindex'), '0', 'Play preview on active roving card is keyboard-reachable');
+  assert.equal(staticTile.querySelector<HTMLElement>('.gtile-name')?.getAttribute('tabindex'), '-1', 'inactive cards stay out of Tab order');
+
+  // Start playback and let Plan 418's MutationObserver re-sync roving tabindex.
+  playBtn.click();
+  await flushMicrotasks();
+  const controls = templateSlide.querySelector<HTMLElement>('[data-motion-controls]')!;
+  const pauseBtn = controls.querySelector<HTMLButtonElement>('[data-motion-action="pause"]')!;
+  const replayBtn = controls.querySelector<HTMLButtonElement>('[data-motion-action="replay"]')!;
+  const openLink = controls.querySelector<HTMLAnchorElement>('[data-motion-action="open"]')!;
+  assert.equal(pauseBtn.getAttribute('tabindex'), '0', 'Pause remains keyboard-reachable');
+  assert.equal(replayBtn.getAttribute('tabindex'), '0', 'Replay remains keyboard-reachable');
+  assert.equal(openLink.getAttribute('tabindex'), '0', 'Open this example remains keyboard-reachable');
+
+  // Escape stops playback in capture phase and returns focus to Play preview (not hijacked by Plan 418).
+  pauseBtn.focus();
+  pauseBtn.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(player.getState(), 'idle');
+  assert.equal(doc.activeElement, playBtn);
+
+  player.destroy();
+  play.destroy();
+});
+
+test('production gallery cardMarkup emits bounded video clip attributes for catalog tool.anim and survives Plan 419 poster commit', async () => {
+  resetAll();
+  const grid = doc.createElement('div');
+  grid.className = 'tool-masonry';
+  const audiogramTool = {
+    id: 'audiogram',
+    name: 'Audiogram',
+    description: 'Turn an audio clip into an animated waveform.',
+    status: 'official',
+    category: 'everyone',
+    formats: ['png', 'webm'],
+    anim: '/tools/audiogram/card.webm',
+    examples: [{ values: {} }],
+  };
+  grid.innerHTML = cardMarkup(audiogramTool, undefined, [], false);
+  doc.body.append(grid);
+
+  const slide = grid.querySelector<HTMLElement>('.gcar-slide')!;
+  assert.equal(slide.dataset.motion, 'video');
+  assert.equal(slide.dataset.motionSrc, '/tools/audiogram/card.webm');
+  assert.equal(slide.querySelector('[data-motion-play]')?.textContent, 'Play preview');
+  assert.equal(grid.querySelector('video'), null, 'zero <video> before interaction');
+
+  // Simulate Plan 419 committing a decoded poster image onto the slide.
+  const decodedImg = doc.createElement('img');
+  decodedImg.className = 'gcar-img';
+  decodedImg.src = 'https://lolly.test/posters/audiogram.png';
+  commitPoster(slide, decodedImg, '#/tool/audiogram');
+  assert.equal(slide.dataset.motion, 'video', 'Plan 419 commitPoster preserves data-motion');
+  assert.equal(slide.dataset.motionSrc, '/tools/audiogram/card.webm', 'Plan 419 commitPoster preserves data-motion-src');
+
+  const player = armGalleryMotion(grid);
+  slide.querySelector<HTMLButtonElement>('[data-motion-play]')!.click();
+  await flushMicrotasks();
+  const video = slide.querySelector<HTMLVideoElement>('video')!;
+  assert.ok(video, 'production cardMarkup video clip plays through the video driver');
+  assert.equal(video.muted, true);
+  assert.equal(decodedImg.hidden, false, 'Plan 419 poster stays visible underneath');
+  video.dispatchEvent(new win.Event('loadeddata'));
+  assert.equal(player.getState(), 'playing');
+
+  player.destroy();
+});
+
+test('Open this example carries the seeded template route and stays connected for delegated gallery click handlers', async () => {
+  resetAll();
+  const { grid, templateSlide } = buildPilotGrid();
+  const tpl = makeTemplateHarness();
+  const clock = makeFrameClock();
+
+  // Delegated gallery click listener without onOpenExample: verifies anchor stays connected during bubble phase.
+  let delegatedSlideIndex: string | undefined;
+  let delegatedToolId: string | undefined;
+  let delegatedHref: string | null = null;
+  grid.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    const slide = target.closest<HTMLElement>('.gcar-slide[data-ex-index]');
+    const tile = target.closest<HTMLElement>('.gtile');
+    if (slide && tile && target.closest('[data-motion-action="open"]')) {
+      e.preventDefault();
+      delegatedSlideIndex = slide.dataset.exIndex;
+      delegatedToolId = tile.dataset.toolId;
+      delegatedHref = target.closest<HTMLAnchorElement>('a')?.getAttribute('href') ?? null;
+    }
+  });
+
+  const player = armGalleryMotion(grid, {
+    host: tpl.fakeHost,
+    loadTemplate: tpl.loadTemplate,
+    mountTemplate: tpl.mountTemplate,
+    now: clock.now,
+    raf: clock.raf,
+    cancelRaf: clock.cancelRaf,
+  });
+
+  await player.play(templateSlide, 'explicit');
+  const openLink = templateSlide.querySelector<HTMLAnchorElement>('[data-motion-action="open"]')!;
+  assert.equal(openLink.getAttribute('href'), '#/tool/design?template=launch-snap', 'Open link carries seeded template route before poster commit');
+
+  openLink.click();
+  assert.equal(delegatedToolId, 'design', 'anchor stayed connected for delegated gallery click handler');
+  assert.equal(delegatedSlideIndex, '0');
+  assert.equal(delegatedHref, '#/tool/design?template=launch-snap');
+  await flushMicrotasks();
+  assert.equal(player.getState(), 'idle', 'playback stops cleanly after click dispatch');
+
+  player.destroy();
+});
+
+test('post-mount async contextSignature rejection destroys mounted stage and exits loading state cleanly', async () => {
+  resetAll();
+  const { grid, templateSlide, templatePoster } = buildPilotGrid();
+  const tpl = makeTemplateHarness();
+  let sigCalls = 0;
+  const player = armGalleryMotion(grid, {
+    host: tpl.fakeHost,
+    loadTemplate: tpl.loadTemplate,
+    mountTemplate: tpl.mountTemplate,
+    contextSignature: async () => {
+      sigCalls++;
+      if (sigCalls === 2) throw new Error('Token read failed mid-mount');
+      return 'sig-1';
+    },
+  });
+
+  await player.play(templateSlide, 'explicit');
+  assert.equal(sigCalls, 2);
+  assert.equal(tpl.mountCalls, 1);
+  assert.equal(tpl.liveStages, 0, 'mounted stage was destroyed on post-mount error');
+  assert.equal(player.getState(), 'idle', 'controls do not stay stuck in loading');
+  assert.equal(player.getStats().activeDecoders, 0);
+  assert.equal(templatePoster.hidden, false);
+
+  player.destroy();
+});
+
+test('Card and List compact layouts suppress hover playback and stop active playback when layout switches', async () => {
+  resetAll();
+  const { grid, clipSlide, clipPoster } = buildPilotGrid();
+  const player = armGalleryMotion(grid, { hoverDwellMs: 20 });
+
+  // Card layout hides controls: hover dwell and explicit play must not run.
+  grid.dataset.browseLayout = 'card';
+  clipSlide.dispatchEvent(makePointerEvent('pointerover', { pointerType: 'mouse' }));
+  await wait(45);
+  assert.equal(player.getState(), 'idle');
+  assert.equal(env.videoCreated, 0);
+  await player.play(clipSlide, 'explicit');
+  assert.equal(player.getState(), 'idle');
+
+  // Switch back to Grid, start playback, then switch to List mid-play: stops immediately.
+  delete grid.dataset.browseLayout;
+  await player.play(clipSlide, 'explicit');
+  clipSlide.querySelector<HTMLVideoElement>('video')!.dispatchEvent(new win.Event('loadeddata'));
+  assert.equal(player.getState(), 'playing');
+
+  grid.dataset.browseLayout = 'list';
+  await flushMicrotasks();
+  assert.equal(player.getState(), 'idle', 'switching to List stops playback immediately');
+  assert.equal(player.getStats().activeDecoders, 0);
+  assert.equal(clipPoster.hidden, false);
+
+  player.destroy();
+});
+
+test('raster replay enforces first-frame decode readiness and timeout; pause clears native raster decoder', async () => {
+  resetAll();
+  const grid = doc.createElement('div');
+  grid.className = 'tool-masonry';
+  grid.innerHTML = `<article class="gtile gtile--has-preview" data-tool-id="apng-demo"><div class="gcar has-art"><ol class="gcar-track"><li class="gcar-slide gcar-slide--ex is-loaded" data-ex-index="0" data-motion="raster" data-motion-src="https://lolly.test/clips/anim.png" data-motion-duration="1000"><a class="gcar-open" href="#/tool/apng-demo"><img class="gcar-img" src="https://lolly.test/posters/anim.png"></a></li></ol></div></article>`;
+  doc.body.append(grid);
+  const slide = grid.querySelector<HTMLElement>('.gcar-slide')!;
+  const poster = slide.querySelector<HTMLImageElement>('.gcar-img')!;
+  const clock = makeFrameClock();
+
+  const origDecode = win.HTMLImageElement.prototype.decode;
+  let nextDecode: (() => Promise<void>) = () => Promise.resolve();
+  win.HTMLImageElement.prototype.decode = function decode() { return nextDecode(); };
+
+  try {
+    const player = armGalleryMotion(grid, {
+      firstFrameTimeoutMs: 35,
+      now: clock.now,
+      raf: clock.raf,
+      cancelRaf: clock.cancelRaf,
+    });
+
+    // Initial play waits for decode before revealing.
+    let resolveFirst!: () => void;
+    nextDecode = () => new Promise<void>(resolve => { resolveFirst = resolve; });
+    const playPromise = player.play(slide, 'explicit');
+    await flushMicrotasks();
+    const layer = slide.querySelector<HTMLElement>('.gcar-motion-layer')!;
+    assert.equal(layer.dataset.motionReady, 'false', 'raster stays hidden until first frame decodes');
+    assert.equal(poster.hidden, false);
+    resolveFirst();
+    await playPromise;
+    assert.equal(layer.dataset.motionReady, 'true');
+    assert.equal(player.getState(), 'playing');
+
+    // Pause stops the native raster image decoder by clearing src.
+    player.pause();
+    assert.equal(player.getState(), 'paused');
+    assert.equal(layer.dataset.motionReady, 'false');
+    assert.equal(slide.querySelector<HTMLImageElement>('.gcar-motion-raster')?.hasAttribute('src'), false, 'paused raster clears src so native frames stop');
+
+    // Replay re-gates on first-frame readiness and honours timeout on stall.
+    nextDecode = () => new Promise<void>(() => {});
+    await player.replay();
+    assert.equal(player.getState(), 'loading', 'replay enters loading until decoded');
+    assert.equal(layer.dataset.motionReady, 'false', 'replay hides raster until first frame is ready');
+    await wait(55);
+    assert.equal(player.getState(), 'idle', 'stalled replay times out cleanly');
+    assert.equal(player.getStats().activeDecoders, 0);
+    assert.equal(poster.hidden, false);
+
+    player.destroy();
+  } finally {
+    win.HTMLImageElement.prototype.decode = origDecode;
+  }
 });

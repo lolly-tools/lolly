@@ -174,9 +174,23 @@ export interface TemplateMotionHandle {
  * desktop hover dwell, explicit Play/Pause/Replay/Open controls, and lazy
  * template loading only on playback intent.
  */
-export function templateMotionPreviews(host: GalleryHost): TemplateMotionHandle {
+export function templateMotionPreviews(
+  host: GalleryHost,
+  openExample?: (toolId: string, exIndex: number, tile?: HTMLElement | null) => Promise<void>,
+): TemplateMotionHandle {
   let handle: import('./gallery-motion-player.ts').GalleryMotionHandle | undefined;
   let epoch = 0;
+  const onOpenExample = openExample
+    ? (href: string, slide: HTMLElement): void => {
+        const tile = slide.closest<HTMLElement>('.gtile');
+        const raw = slide.dataset.exIndex;
+        if (tile?.dataset.toolId && raw !== undefined && !Number.isNaN(Number(raw))) {
+          void openExample(tile.dataset.toolId, Number(raw), tile);
+        } else {
+          window.location.hash = href;
+        }
+      }
+    : undefined;
   return {
     arm(grid) {
       handle?.destroy();
@@ -189,6 +203,7 @@ export function templateMotionPreviews(host: GalleryHost): TemplateMotionHandle 
         handle = armGalleryMotion(root, {
           host,
           toolId: 'design',
+          onOpenExample,
           async loadTemplate(id) {
             const { fetchTemplateFile } = await import('./template-chooser.ts');
             const file = await fetchTemplateFile('design', id);

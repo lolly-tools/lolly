@@ -219,12 +219,19 @@ function mediaHostOf(card: HTMLElement): HTMLElement {
 
 function openHrefOf(card: HTMLElement): string {
   const slideLink = card.querySelector<HTMLAnchorElement>('.gcar-open[href]');
-  if (slideLink) return slideLink.getAttribute('href') ?? '#/';
-  const tile = card.closest<HTMLElement>('.gtile');
-  const nameLink = tile?.querySelector<HTMLAnchorElement>('a.gtile-name[href]');
-  if (nameLink) return nameLink.getAttribute('href') ?? '#/';
-  const anyLink = card.querySelector<HTMLAnchorElement>('a[href]');
-  return anyLink?.getAttribute('href') ?? '#/';
+  let href = slideLink?.getAttribute('href') ?? '';
+  if (!href) {
+    const tile = card.closest<HTMLElement>('.gtile');
+    href = tile?.querySelector<HTMLAnchorElement>('a.gtile-name[href]')?.getAttribute('href') ?? '';
+  }
+  if (!href) {
+    href = card.querySelector<HTMLAnchorElement>('a[href]')?.getAttribute('href') ?? '#/';
+  }
+  const tplId = card.dataset.motionTemplate;
+  if (tplId && !href.includes('template=') && /^#\/tool\/[^?#]+$/.test(href)) {
+    return `${href}?template=${encodeURIComponent(tplId)}`;
+  }
+  return href;
 }
 
 function exampleLabelOf(card: HTMLElement): string {
@@ -235,8 +242,13 @@ function exampleLabelOf(card: HTMLElement): string {
   return label;
 }
 
+function isCompactLayout(card: HTMLElement): boolean {
+  const layout = card.closest<HTMLElement>('[data-browse-layout]')?.dataset.browseLayout;
+  return layout === 'card' || layout === 'list';
+}
+
 function cardHiddenOrFiltered(card: HTMLElement): boolean {
-  if (card.hidden || card.inert) return true;
+  if (card.hidden || card.inert || isCompactLayout(card)) return true;
   const tile = card.closest<HTMLElement>('.gtile');
   if (tile && (tile.hidden || tile.classList.contains('is-filtered'))) return true;
   return false;
@@ -558,30 +570,43 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       stop();
       return;
     }
-    const signature = await contextSig();
-    if (!isTicketLive(ticket, card, trigger)) return;
-    const entry = await opts.loadTemplate(templateId);
-    if (!entry || !isTicketLive(ticket, card, trigger)) {
-      if (epoch === ticket) stop();
-      return;
-    }
-    const mountFn = opts.mountTemplate
-      ?? (await import('../pro/render-export.ts')).mountTemplateMotion;
-    if (!isTicketLive(ticket, card, trigger)) return;
+    let signature = '';
+    let entry: MotionTemplateEntry | null = null;
     let mounted: MountedTemplateStage | undefined;
     try {
+      signature = await contextSig();
+      if (!isTicketLive(ticket, card, trigger)) {
+        if (epoch === ticket) stop();
+        return;
+      }
+      entry = await opts.loadTemplate(templateId);
+      if (!entry || !isTicketLive(ticket, card, trigger)) {
+        if (epoch === ticket) stop();
+        return;
+      }
+      const mountFn = opts.mountTemplate
+        ?? (await import('../pro/render-export.ts')).mountTemplateMotion;
+      if (!isTicketLive(ticket, card, trigger)) {
+        if (epoch === ticket) stop();
+        return;
+      }
       mounted = await mountFn(opts.host, toolId, entry.values);
+      const afterSig = await contextSig();
+      if (!isTicketLive(ticket, card, trigger) || signature !== afterSig) {
+        mounted.destroy();
+        mounted = undefined;
+        if (epoch === ticket) stop();
+        return;
+      }
     } catch {
+      if (mounted) {
+        try { mounted.destroy(); } catch { /* best-effort release */ }
+        mounted = undefined;
+      }
       if (epoch === ticket) {
         stop();
         setStatusNote(card, t('Preview could not load. Open the example directly.'));
       }
-      return;
-    }
-    const afterSig = await contextSig();
-    if (!isTicketLive(ticket, card, trigger) || signature !== afterSig) {
-      mounted.destroy();
-      if (epoch === ticket) stop();
       return;
     }
 
@@ -951,6 +976,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     let frameId = 0;
     let elapsedMs = 0;
     let lastTick = 0;
+    let runSeq = 0;
     const boundedMs = durationMs || defaultRasterDurationMs;
     let firstFrameTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -969,12 +995,18 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       }
     };
 
+    const freezeRaster = (): void => {
+      runSeq++;
+      clearFrameTimer();
+      stopLoop();
+      layer.dataset.motionReady = 'false';
+      img.removeAttribute('src');
+    };
+
     const destroyDriver = (): void => {
       if (destroyed) return;
       destroyed = true;
-      clearFrameTimer();
-      stopLoop();
-      img.removeAttribute('src');
+      freezeRaster();
       activeDecoders = Math.max(0, activeDecoders - 1);
     };
 
@@ -990,7 +1022,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       elapsedMs = Math.min(boundedMs, elapsedMs + delta);
       updateProgressUi(elapsedMs / boundedMs);
       if (elapsedMs >= boundedMs) {
-        layer.dataset.motionReady = 'false';
+        freezeRaster();
         state = 'ended';
         syncControlUi();
         return;
@@ -1009,56 +1041,68 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       frameId = scheduleFrame(tick);
     };
 
+    const loadAndReveal = async (): Promise<void> => {
+      const seq = ++runSeq;
+      stopLoop();
+      clearFrameTimer();
+      layer.dataset.motionReady = 'false';
+      state = 'loading';
+      syncControlUi();
+
+      let ready = false;
+      firstFrameTimer = setTimeout(() => {
+        if (!destroyed && !ready && seq === runSeq && epoch === ticket) {
+          stop();
+          setStatusNote(card, t('Preview timed out. Open the example directly.'));
+        }
+      }, firstFrameTimeoutMs);
+      (firstFrameTimer as { unref?: () => void }).unref?.();
+
+      img.removeAttribute('src');
+      img.src = resolvedSrc;
+      try {
+        if (typeof img.decode === 'function') await img.decode();
+        ready = true;
+        if (seq !== runSeq || destroyed || !isTicketLive(ticket, card, trigger)) {
+          clearFrameTimer();
+          if (!destroyed && seq === runSeq && epoch === ticket) stop();
+          return;
+        }
+        clearFrameTimer();
+        startLoop();
+      } catch {
+        clearFrameTimer();
+        if (!destroyed && seq === runSeq && epoch === ticket) {
+          stop();
+          setStatusNote(card, t('Preview could not load. Open the example directly.'));
+        }
+      }
+    };
+
     activeDriver = {
       kind: 'raster',
       pause() {
-        stopLoop();
-        layer.dataset.motionReady = 'false';
+        freezeRaster();
         state = 'paused';
         syncControlUi();
       },
       resume() {
         if (destroyed) return;
-        if (elapsedMs >= boundedMs) elapsedMs = 0;
-        startLoop();
+        elapsedMs = 0;
+        updateProgressUi(0);
+        void loadAndReveal();
       },
       replay() {
         if (destroyed) return;
         elapsedMs = 0;
         updateProgressUi(0);
-        img.src = '';
-        img.src = resolvedSrc;
-        startLoop();
+        void loadAndReveal();
       },
       destroy: destroyDriver,
     };
 
     watchCardVisibility(card);
-    let ready = false;
-    firstFrameTimer = setTimeout(() => {
-      if (!destroyed && !ready && epoch === ticket) {
-        stop();
-        setStatusNote(card, t('Preview timed out. Open the example directly.'));
-      }
-    }, firstFrameTimeoutMs);
-    (firstFrameTimer as { unref?: () => void }).unref?.();
-
-    img.src = resolvedSrc;
-    try {
-      if (typeof img.decode === 'function') await img.decode();
-      ready = true;
-      clearFrameTimer();
-      if (destroyed || !isTicketLive(ticket, card, trigger)) {
-        if (!destroyed && epoch === ticket) stop();
-        return;
-      }
-      startLoop();
-    } catch {
-      if (!destroyed && epoch === ticket) {
-        stop();
-        setStatusNote(card, t('Preview could not load. Open the example directly.'));
-      }
-    }
+    await loadAndReveal();
   };
 
   const play = async (card: HTMLElement, trigger: MotionTrigger = 'explicit'): Promise<void> => {
@@ -1133,8 +1177,8 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     if (pe.pointerType && pe.pointerType !== 'mouse') return;
     if (!isFineHoverPointer(win) || !canAutoPlayMotion(doc, win?.navigator)) return;
     const card = findMotionCard(root, event.target);
-    if (!card || card === activeCard) {
-      if (!card) clearHoverTimer();
+    if (!card || card === activeCard || cardHiddenOrFiltered(card)) {
+      if (!card || cardHiddenOrFiltered(card)) clearHoverTimer();
       return;
     }
     if (card === hoverCard) return;
@@ -1194,13 +1238,20 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     if (actionEl && root.contains(actionEl)) {
       const action = actionEl.dataset.motionAction;
       if (action === 'open') {
-        const href = (actionEl as HTMLAnchorElement).getAttribute('href') ?? '#/';
+        const me = event as MouseEvent;
         const slide = activeCard;
-        stop();
-        if (opts.onOpenExample && slide) {
+        const href = slide ? openHrefOf(slide) : ((actionEl as HTMLAnchorElement).getAttribute('href') ?? '#/');
+        (actionEl as HTMLAnchorElement).href = href;
+        const modified = me.button !== 0 || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey;
+        if (!modified && opts.onOpenExample && slide) {
           event.preventDefault();
           event.stopPropagation();
+          stop();
           opts.onOpenExample(href, slide);
+        } else {
+          // Leave the anchor connected through click bubbling so delegated gallery handlers
+          // or native modified-click navigation resolve the exact example before teardown.
+          queueMicrotask(() => { if (activeCard === slide) stop(); });
         }
         return;
       }
@@ -1236,6 +1287,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     const ke = event as KeyboardEvent;
     if (ke.key === 'Escape' && activeCard) {
       ke.preventDefault();
+      ke.stopPropagation();
       stop(true);
     }
   };
@@ -1310,7 +1362,12 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
         }
         if (activeCard && (!activeCard.isConnected || cardHiddenOrFiltered(activeCard))) stop();
       });
-      treeObserver.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+      treeObserver.observe(doc.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['hidden', 'class', 'data-browse-layout'],
+      });
     }
   }
 
@@ -1321,7 +1378,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
   root.addEventListener('touchend', onTouchEnd, { passive: true });
   root.addEventListener('click', onClickCapture, true);
   root.addEventListener('focusout', onFocusOut);
-  root.addEventListener('keydown', onKeyDown);
+  root.addEventListener('keydown', onKeyDown, true);
   doc.addEventListener('visibilitychange', onVisibilityChange);
 
   ensureButtons();
@@ -1344,7 +1401,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     root.removeEventListener('touchend', onTouchEnd);
     root.removeEventListener('click', onClickCapture, true);
     root.removeEventListener('focusout', onFocusOut);
-    root.removeEventListener('keydown', onKeyDown);
+    root.removeEventListener('keydown', onKeyDown, true);
     doc.removeEventListener('visibilitychange', onVisibilityChange);
     for (const btn of injectedButtons) btn.remove();
     injectedButtons.clear();

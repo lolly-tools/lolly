@@ -843,9 +843,9 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   const index: { tools: GalleryTool[] } = { tools: rawIndex.tools.filter(t => t.listed !== false && typeof t.templateId !== 'string').map(tool => ({
     ...tool,
     // Discovery artwork is rendered with this device's active tokens. Static
-    // posters, motion cards and historic session thumbnails may belong to another brand.
+    // posters and historic session thumbnails may belong to another brand;
+    // bounded tool motion clips stay deferred behind explicit Play or hover dwell.
     preview: undefined,
-    anim: undefined,
     examples: galleryPreviewLooks(tool),
   })) };
   const [savedEntriesRaw, profile, sessionSizes, pinnedTools, myTemplates] = await Promise.all([
@@ -1522,7 +1522,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   if (masonry) cleanups.push(wireLookInterest(masonry, () => previewQueue.wake()));
 
   // Motion previews (plan 420): one dedicated player per visible shell.
-  const tplMotion = templateMotionPreviews(host);
+  const tplMotion = templateMotionPreviews(host, openExample);
   const armMotion = (): void => { tplMotion.arm(masonry); };
   cleanups.push(() => { tplMotion.destroy(); });
 
