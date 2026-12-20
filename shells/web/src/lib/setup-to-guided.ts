@@ -568,7 +568,25 @@ export function privateGuidedSetupHistory(state: HostV1['state']) {
     },
     async write(setups: PrivateGuidedSetupRecord[]) {
       if (scope !== currentAccountScopeKey()) throw new Error(tRaw('Account changed.'));
-      const bounded = setups.slice(0, MAX_PRIVATE_GUIDED_SETUPS);
+      const bounded = setups.slice(0, MAX_PRIVATE_GUIDED_SETUPS).map(item => {
+        const meta = item.__guidedSetup;
+        const cleanRules = Array.isArray(meta?.requiredConstraints)
+          ? meta.requiredConstraints
+            .map(rule => sanitizeRequiredRule(rule))
+            .filter((rule): rule is SanitizedRequiredRule => rule !== null)
+          : [];
+        const cleanLocks = Array.isArray(meta?.lockedFieldIds)
+          ? [...new Set(meta.lockedFieldIds.filter(id => typeof id === 'string' && id.trim()).map(id => id.trim()))]
+          : [];
+        return {
+          ...item,
+          __guidedSetup: {
+            ...meta,
+            lockedFieldIds: cleanLocks,
+            requiredConstraints: cleanRules,
+          },
+        };
+      });
       if (bounded.length) await state.save(key, { setups: bounded });
       else await state.delete(key);
     },

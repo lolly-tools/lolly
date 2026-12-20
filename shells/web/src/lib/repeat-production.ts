@@ -61,8 +61,18 @@ function parseBoxesValueStrict(raw: unknown): ConstrainedObject[] {
     }
     const env = box[WHAT_STAYS_BOX_FIELD];
     if (env !== undefined && env !== null) {
-      if (!isPlainObject(env) || !Array.isArray(env.items) || env.items.some(item => !isPlainObject(item))) {
+      if (!isPlainObject(env) || !Array.isArray(env.items)) {
         throw new Error('Could not verify required protections: malformed constraint payload.');
+      }
+      for (const item of env.items) {
+        if (
+          !isPlainObject(item)
+          || (item.tier !== 'personal' && item.tier !== 'required')
+          || typeof item.id !== 'string' || !item.id.trim()
+          || typeof item.kind !== 'string' || !item.kind.trim()
+        ) {
+          throw new Error('Could not verify required protections: malformed constraint item.');
+        }
       }
     }
   }
@@ -183,6 +193,23 @@ export function remember(list: Setup[], setup: Setup): Setup[] {
   return [...pins, ...next.filter(entry => !entry.pinned).slice(0, 10)];
 }
 
+function sanitizePersistedProtections(protections: SetupProtections | undefined): SetupProtections | undefined {
+  if (!protections || !isPlainObject(protections)) return undefined;
+  const requiredConstraints = Array.isArray(protections.requiredConstraints)
+    ? protections.requiredConstraints
+      .map(rule => sanitizeRequiredRule(rule))
+      .filter((rule): rule is SanitizedRequiredRule => rule !== null)
+    : [];
+  const lockedFieldIds = Array.isArray(protections.lockedFieldIds)
+    ? [...new Set(protections.lockedFieldIds.filter(id => typeof id === 'string' && id.trim()).map(id => id.trim()))]
+    : [];
+  if (!requiredConstraints.length && !lockedFieldIds.length) return undefined;
+  return {
+    requiredConstraints,
+    ...(lockedFieldIds.length ? { lockedFieldIds } : {}),
+  };
+}
+
 export function setupHistory(state: HostV1['state']) {
   const scope = currentAccountScopeKey();
   const key = XPREFS_SLOT_PREFIX + 'repeat-v1:' + encodeURIComponent(scope);
@@ -193,7 +220,12 @@ export function setupHistory(state: HostV1['state']) {
     },
     async write(setups: Setup[]) {
       if (scope !== currentAccountScopeKey()) throw new Error('Account changed.');
-      if (setups.length) await state.save(key, { setups });
+      const sanitized = setups.slice(0, 20).map(entry => {
+        const cleanProtections = sanitizePersistedProtections(entry.protections);
+        const { protections: _drop, ...rest } = entry;
+        return cleanProtections ? { ...rest, protections: cleanProtections } : rest;
+      });
+      if (sanitized.length) await state.save(key, { setups: sanitized });
       else await state.delete(key);
     },
   };

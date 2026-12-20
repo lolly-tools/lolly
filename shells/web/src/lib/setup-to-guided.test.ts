@@ -691,3 +691,72 @@ test('B3 regression: persisted SetupProtections and private guided records strip
   assert.doesNotMatch(syncJson, forbidden);
   assert.doesNotMatch(guidedJson, forbidden);
 });
+
+test('B1 edge case: malformed constraint items (missing kind or bad tier string) fail closed', async () => {
+  const { extractRowRequiredProtections } = await import('./repeat-production.ts');
+
+  assert.throws(
+    () => extractRowRequiredProtections({
+      boxes: [{ id: 'legalLine', keepConstraints: { version: 1, items: [{ tier: 'required', id: 'req' }] } }],
+    }),
+    /Could not verify required protections/,
+  );
+
+  assert.throws(
+    () => extractRowRequiredProtections({
+      boxes: [{ id: 'legalLine', keepConstraints: { version: 1, items: [{ tier: 'required ', id: 'req', kind: 'words' }] } }],
+    }),
+    /Could not verify required protections/,
+  );
+});
+
+test('B3 edge case: history write boundaries sanitize older unsanitized records before persisting', async () => {
+  const { host, store } = makeHost();
+  const repeatStore = setupHistory(host.state);
+  const guidedStore = privateGuidedSetupHistory(host.state);
+
+  const dirtyRule = {
+    id: 'req-legal',
+    objectId: 'legalLine',
+    kind: 'words',
+    tier: 'required' as const,
+    label: 'OLD_SECRET_LABEL',
+    expected: { text: 'OLD_SECRET_WORDS' },
+    extra: { token: 'OLD_NESTED_EXTRA' },
+    authority: {
+      source: 'Legal policy',
+      sourceKind: 'brand-policy',
+      whoMayChange: 'Brand team',
+      ruleId: 'L-1',
+      note: 'OLD_SECRET_NOTE',
+      customBag: { nested: 'OLD_AUTH_LEAK' },
+    },
+  };
+
+  const legacySetup = {
+    ...setupFor('Legacy', manifest, 'sha256:abc', defaults, { tone: '#30ba78' }, new Set(['tone'])),
+    protections: {
+      requiredConstraints: [dirtyRule as unknown as import('./repeat-production.ts').SanitizedRequiredRule],
+      lockedFieldIds: ['legalLine'],
+    },
+  };
+  await repeatStore.write([legacySetup]);
+
+  const draft = setupToGuidedDraft(legacySetup, manifest, { expectedDigest: 'sha256:abc' });
+  const legacyGuided = draft.buildPrivateReusableSetup(draft.initial);
+  legacyGuided.__guidedSetup.requiredConstraints = [
+    dirtyRule as unknown as import('./repeat-production.ts').SanitizedRequiredRule,
+  ];
+  await guidedStore.write([legacyGuided]);
+
+  const allStoredJson = JSON.stringify([...store.values()]);
+  assert.doesNotMatch(
+    allStoredJson,
+    /OLD_SECRET_WORDS|OLD_SECRET_LABEL|OLD_NESTED_EXTRA|OLD_SECRET_NOTE|OLD_AUTH_LEAK/,
+  );
+  // Enforcement metadata itself is preserved.
+  const storedRepeat = await repeatStore.read();
+  assert.equal(storedRepeat[0]!.protections?.requiredConstraints[0]?.objectId, 'legalLine');
+  const storedGuided = await guidedStore.read();
+  assert.equal(storedGuided[0]!.__guidedSetup.requiredConstraints[0]?.objectId, 'legalLine');
+});
