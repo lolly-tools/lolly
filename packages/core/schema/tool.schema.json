@@ -726,6 +726,8 @@
         }
       }
     },
+    "chatInputs": { "$ref": "#/$defs/chatInputs" },
+    "lockedInputs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
     "inputs": {
       "type": "array",
       "description": "Declares user-facing inputs. The host generates UI from this. The template references inputs by id.",
@@ -1573,6 +1575,14 @@
     }
   },
   "$defs": {
+    "chatInputs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Ordered declared input ids offered in chat, subject to visibility, locks and invitation scope."
+    },
     "input": {
       "type": "object",
       "required": [
@@ -3084,6 +3094,8 @@
       ],
       "description": "One named starting point in the \"New from template\" chooser: an id, a display name, and (in the external per-template file) a full input seed. Two shapes validate against this def: the EXTERNAL file tools/<id>/templates/<tid>.json, which carries `values`; and the METADATA-ONLY entry the synced index carries, which strips `values` (hence `values` is optional). Like an exampleVariant's `values` but read directly into a fresh session rather than rendered as an illustrative preview.",
       "properties": {
+        "chatInputs": { "$ref": "#/$defs/chatInputs" },
+        "lockedInputs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "galleryTheme": {
           "type": "string",
           "enum": [
@@ -3187,6 +3199,8 @@
       ],
       "description": "One size or pace of a template: a values overlay merged over the template base. A different look is a template of its own.",
       "properties": {
+        "chatInputs": { "$ref": "#/$defs/chatInputs" },
+        "lockedInputs": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "kind": {
           "type": "string",
           "enum": ["size", "pace", "retired"],
