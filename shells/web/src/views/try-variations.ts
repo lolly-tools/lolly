@@ -275,6 +275,7 @@ function textVariations(
   }
 
   const contrastColor = baseColor.toLowerCase() === '#111827' ? '#0f5132' : '#111827';
+  const altColor = baseColor.toLowerCase() === '#1d4ed8' ? '#7c2d12' : '#1d4ed8';
   const biggerSize = Math.round(baseSize * 1.18);
   const compactSize = Math.max(14, Math.round(baseSize * 0.88));
   return [
@@ -312,6 +313,18 @@ function textVariations(
         targetIds: ids,
         boxPatches: buildBoxPatches({ fontSize: compactSize }),
         summary: t('Adjusts size to {size}px for cleaner line breaks.', { size: String(compactSize) }),
+      },
+    },
+    {
+      id: `text-accent-ink-r${step}`,
+      label: t('Accent ink'),
+      description: t('Gives the headline a distinct accent tone.'),
+      direction: 'high-contrast',
+      round: step,
+      patch: {
+        targetIds: ids,
+        boxPatches: buildBoxPatches({ color: altColor }),
+        summary: t('Updates text colour to {color}.', { color: altColor }),
       },
     },
   ];
@@ -433,6 +446,18 @@ function photoVariations(
         summary: t('Applies Cover fit with 120% centred framing.'),
       },
     },
+    {
+      id: `photo-top-focus-r${step}`,
+      label: t('Top focus'),
+      description: t('Anchors the upper subject cleanly inside the frame.'),
+      direction: 'focal-crop',
+      round: step,
+      patch: {
+        targetIds: ids,
+        boxPatches: buildBoxPatches({ fit: 'cover', imgpos: 'top', imageFraming: null }),
+        summary: t('Sets photo fit to Cover aligned top.'),
+      },
+    },
   ];
 }
 
@@ -538,10 +563,44 @@ function utilityVariations(
   return out;
 }
 
+function framingEqual(a: unknown, b: unknown): boolean {
+  const norm = (v: unknown): { x: number; y: number; zoom: number } | null => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    const rec = v as Record<string, unknown>;
+    const x = Number(rec.x);
+    const y = Number(rec.y);
+    const zoom = Number(rec.zoom);
+    return Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(zoom) ? { x, y, zoom } : null;
+  };
+  const na = norm(a);
+  const nb = norm(b);
+  if (!na && !nb) return true;
+  if (!na || !nb) return false;
+  return na.x === nb.x && na.y === nb.y && na.zoom === nb.zoom;
+}
+
+/** True when `candidate` would make zero change to every targeted selection item. */
+function isNoOpCandidate(ctx: ActionContext, candidate: VariationCandidate): boolean {
+  const boxPatches = candidate.patch.boxPatches;
+  if (!boxPatches) return false;
+  const byId = new Map(ctx.selection.map((item) => [item.id, item]));
+  for (const [id, patch] of Object.entries(boxPatches)) {
+    const item = byId.get(id);
+    if (!item) continue;
+    if ('fontSize' in patch && patch.fontSize !== item.fontSize) return false;
+    if ('color' in patch && String(patch.color ?? '').toLowerCase() !== String(item.color ?? '').toLowerCase()) return false;
+    if ('weight' in patch) return false;
+    if ('fit' in patch && (patch.fit ?? 'contain') !== (item.fit ?? 'contain')) return false;
+    if ('imgpos' in patch && String(patch.imgpos ?? 'center') !== String(item.imgpos || 'center')) return false;
+    if ('imageFraming' in patch && !framingEqual(patch.imageFraming, item.imageFraming)) return false;
+  }
+  return Object.keys(boxPatches).length > 0;
+}
+
 /**
  * Pure, deterministic variation generator returning up to `limit` (max 3)
- * genuine alternatives backed by real supported mutations, or `[]` when the
- * current scope/selection has no supported variation targets.
+ * genuine, non-no-op alternatives backed by real supported mutations, or `[]`
+ * when the current scope/selection has no supported variation targets.
  */
 export function generateDeterministicVariations(
   ctx: ActionContext,
@@ -557,7 +616,7 @@ export function generateDeterministicVariations(
   else if (scope === 'utility') list = utilityVariations(ctx, opts.direction, round);
   else list = [];
 
-  return list.slice(0, limit);
+  return list.filter((cand) => !isNoOpCandidate(ctx, cand)).slice(0, limit);
 }
 
 // ── UI controller ────────────────────────────────────────────────────────────

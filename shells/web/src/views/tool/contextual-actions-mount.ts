@@ -295,23 +295,48 @@ function createDesignBoxPreview(canvasEl: HTMLElement): VariationPreviewAdapter 
   };
 }
 
-function applyBoxPatch(
+function framingMatches(a: unknown, b: ImageFramingSpec | null): boolean {
+  const na = normalizeFraming(a) ?? null;
+  if (!na && !b) return true;
+  if (!na || !b) return false;
+  return na.x === b.x && na.y === b.y && na.zoom === b.zoom;
+}
+
+export function applyBoxPatch(
   box: Box,
   patch: Readonly<Record<string, unknown>>,
   fields: { fontSizeField: string; colorField: string; weightField: string; fitField: string; imgPosField: string },
-): Box {
+): { box: Box; changed: boolean } {
   const mapped: Record<string, unknown> = cloneBox(box);
-  if ('fontSize' in patch) mapped[fields.fontSizeField] = patch.fontSize;
-  if ('color' in patch) mapped[fields.colorField] = patch.color;
-  if ('weight' in patch) mapped[fields.weightField] = patch.weight;
-  if ('fit' in patch) mapped[fields.fitField] = patch.fit;
-  if ('imgpos' in patch) mapped[fields.imgPosField] = patch.imgpos;
-  if ('imageFraming' in patch) {
-    const framing = normalizeFraming(patch.imageFraming);
-    if (framing) mapped.imageFraming = { ...framing };
-    else delete mapped.imageFraming;
+  let changed = false;
+
+  const setIfDifferent = (key: string, nextVal: unknown): void => {
+    if (mapped[key] !== nextVal) {
+      mapped[key] = nextVal;
+      changed = true;
+    }
+  };
+
+  if ('fontSize' in patch) setIfDifferent(fields.fontSizeField, patch.fontSize);
+  if ('color' in patch) setIfDifferent(fields.colorField, patch.color);
+  if ('weight' in patch) setIfDifferent(fields.weightField, patch.weight);
+  if ('fit' in patch) setIfDifferent(fields.fitField, patch.fit);
+  if ('imgpos' in patch) {
+    const curPos = typeof mapped[fields.imgPosField] === 'string' && mapped[fields.imgPosField] ? mapped[fields.imgPosField] : 'center';
+    if (curPos !== patch.imgpos) {
+      mapped[fields.imgPosField] = patch.imgpos;
+      changed = true;
+    }
   }
-  return mapped as Box;
+  if ('imageFraming' in patch) {
+    const framing = normalizeFraming(patch.imageFraming) ?? null;
+    if (!framingMatches(mapped.imageFraming, framing)) {
+      if (framing) mapped.imageFraming = { ...framing };
+      else delete mapped.imageFraming;
+      changed = true;
+    }
+  }
+  return { box: mapped as Box, changed };
 }
 
 /**
@@ -353,7 +378,10 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
     if (!family) return false;
     if (opts.missingFonts?.().has(family)) return true;
     if (!opts.resolveFont) return false;
-    const sample = (text?.trim() || 'Aa').slice(0, 64);
+    // Deduplicate unique Unicode codepoints across the entire text so a missing
+    // glyph past character 64 is never truncated away.
+    const rawText = text?.trim() || 'Aa';
+    const sample = [...new Set(Array.from(rawText))].join('');
     const weightStr = weight == null ? '' : String(weight);
     const cacheKey = `${family}|${weightStr}|${sample}`;
     const cached = fontMissingCache.get(cacheKey);
@@ -527,8 +555,10 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
         const id = String(box[idField] ?? index);
         const patch = boxPatches[id];
         if (!patch) return box;
+        const applied = applyBoxPatch(box, patch, patchFieldNames);
+        if (!applied.changed) return box;
         changed = true;
-        return applyBoxPatch(box, patch, patchFieldNames);
+        return applied.box;
       });
       if (!changed) return false;
       design.model.commit(next, undefined, candidate.label);
@@ -548,7 +578,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
           ?? boxes.find((b, i) => String(b?.[idField] ?? i) === id);
         if (!sourceBox) continue;
         const patch = boxPatches?.[id] ?? {};
-        const patched = applyBoxPatch(sourceBox, patch, patchFieldNames);
+        const patched = applyBoxPatch(sourceBox, patch, patchFieldNames).box;
         const newId = mintUniqueBoxId(allIds);
         allIds.add(newId);
         const clone: Record<string, unknown> = { ...patched };
@@ -637,6 +667,122 @@ export function mountUtilityContextualActions(opts: UtilityContextualMountOpts):
     destroy() {
       unsub?.();
       origDestroy();
+    },
+  };
+}
+
+export interface UtilityRuntimeLike {
+  getModel(): readonly RuntimeModelInputLike[];
+  setInput(id: string, value: unknown): unknown;
+  setInputNoHistory?(id: string, value: unknown): unknown;
+  subscribe(cb: () => void): () => void;
+}
+
+export interface UtilityRuntimeBridge {
+  getRevision(): string;
+  getInputs(): readonly UtilityInputSnapshot[];
+  subscribe(cb: () => void): () => void;
+  preview: VariationPreviewAdapter;
+  onCommitVariation(candidate: VariationCandidate): Promise<boolean>;
+}
+
+/**
+ * Preview-safe bridge for non-Design tools/utilities backed by a live runtime.
+ * Transient preview values written via `setInputNoHistory` are masked out of
+ * `getRevision()` and `getInputs()` using `savedPreviewOriginals`, so Apply
+ * never mistakes its own preview for a remote change while real external edits
+ * still trigger drift detection.
+ */
+export function createUtilityRuntimeBridge(
+  runtime: UtilityRuntimeLike,
+  opts: { markUserDirty?(id: string): void } = {},
+): UtilityRuntimeBridge {
+  let inPreview = false;
+  const savedPreviewOriginals = new Map<string, unknown>();
+  const activePreviewValues = new Map<string, unknown>();
+
+  const underlyingValueOf = (item: RuntimeModelInputLike): unknown => {
+    if (!savedPreviewOriginals.has(item.id)) return item.value;
+    // If an external edit overwrote a previewed key, surface the live value so
+    // drift detection catches it instead of masking a real remote change.
+    if (activePreviewValues.has(item.id) && item.value !== activePreviewValues.get(item.id)) {
+      return item.value;
+    }
+    return savedPreviewOriginals.get(item.id);
+  };
+
+  const getRevision = (): string =>
+    runtime.getModel()
+      .map((item) => `${item.id}=${JSON.stringify(underlyingValueOf(item) ?? null)}`)
+      .join('|');
+
+  const getInputs = (): readonly UtilityInputSnapshot[] =>
+    readUtilityInputSnapshots(
+      runtime.getModel().map((item) => {
+        const val = underlyingValueOf(item);
+        return val === item.value ? item : { ...item, value: val };
+      }),
+    );
+
+  const restorePreview = (): void => {
+    if (!savedPreviewOriginals.size) return;
+    const writer = runtime.setInputNoHistory;
+    const liveById = new Map(runtime.getModel().map((item) => [item.id, item.value]));
+    inPreview = true;
+    try {
+      if (writer) {
+        for (const [id, val] of savedPreviewOriginals) {
+          // Only restore keys still holding our transient preview value (never clobber an external edit).
+          if (!activePreviewValues.has(id) || liveById.get(id) === activePreviewValues.get(id)) {
+            void writer(id, val);
+          }
+        }
+      }
+    } finally {
+      savedPreviewOriginals.clear();
+      activePreviewValues.clear();
+      inPreview = false;
+    }
+  };
+
+  return {
+    getRevision,
+    getInputs,
+    subscribe: (cb) => runtime.subscribe(() => {
+      if (!inPreview) cb();
+    }),
+    preview: {
+      show(candidate, showingOriginal) {
+        restorePreview();
+        if (showingOriginal || !candidate?.patch.inputPatches || !runtime.setInputNoHistory) return;
+        const byId = new Map(runtime.getModel().map((item) => [item.id, item.value]));
+        inPreview = true;
+        try {
+          for (const [id, nextVal] of Object.entries(candidate.patch.inputPatches)) {
+            if (!byId.has(id)) continue;
+            if (!savedPreviewOriginals.has(id)) savedPreviewOriginals.set(id, byId.get(id));
+            activePreviewValues.set(id, nextVal);
+            void runtime.setInputNoHistory(id, nextVal);
+          }
+        } finally {
+          inPreview = false;
+        }
+      },
+      restore: restorePreview,
+    },
+    onCommitVariation: async (candidate) => {
+      const patches = candidate.patch.inputPatches;
+      if (!patches) return false;
+      const byId = new Map(runtime.getModel().map((item) => [item.id, item.value]));
+      let applied = false;
+      for (const [id, nextVal] of Object.entries(patches)) {
+        if (!byId.has(id)) continue;
+        if (byId.get(id) === nextVal) continue;
+        opts.markUserDirty?.(id);
+        await runtime.setInput(id, nextVal);
+        applied = true;
+      }
+      return applied;
     },
   };
 }

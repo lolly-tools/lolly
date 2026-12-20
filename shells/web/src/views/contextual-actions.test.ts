@@ -56,6 +56,8 @@ const {
 } = await import('./contextual-actions.ts');
 const { createActionRegistry } = await import('../lib/action-registry.ts');
 const {
+  applyBoxPatch,
+  createUtilityRuntimeBridge,
   effectiveLockedIds,
   mintUniqueBoxId,
   mountDesignContextualActions,
@@ -952,17 +954,17 @@ test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parit
   handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
   const cards = [...handle.tryVariations.el.querySelectorAll<HTMLButtonElement>('[data-try-card]')];
   assert.equal(cards.length, 3);
+  // photo-1 is already 'contain', so no-op "Show whole photo" was filtered out:
+  // cards are [0] Fill frame, [1] Closer crop (120% framing), [2] Top focus.
   cards[0]!.focus();
   cards[0]!.click();
   assert.equal(document.activeElement, cards[0], 'clicking a variation card preserves focus on that exact button node');
-  // ArrowRight twice navigates to card 2 ("Closer crop") and keeps focus there
+  // ArrowRight navigates to card 1 ("Closer crop") and keeps focus there
   const listEl = handle.tryVariations.el.querySelector<HTMLElement>('[data-try-list]')!;
   listEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
   assert.equal(document.activeElement, cards[1]);
-  listEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-  assert.equal(document.activeElement, cards[2]);
-  assert.equal(cards[2]!.getAttribute('aria-checked'), 'true');
-  assert.equal(cards[2]!.tabIndex, 0);
+  assert.equal(cards[1]!.getAttribute('aria-checked'), 'true');
+  assert.equal(cards[1]!.tabIndex, 0);
   assert.equal(cards[0]!.tabIndex, -1);
 
   // Disposable preview CSS matches community/design/hooks.js imgCss (#3)
@@ -1049,4 +1051,184 @@ test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parit
   assert.equal(noopHandle.tryVariations.isOpen(), true, 'no-op commit keeps Try open instead of reporting success');
   assert.match(noopHandle.tryVariations.el.querySelector('[data-try-alerts]')?.textContent ?? '', /No changes were applied/i);
   noopHandle.destroy();
+});
+
+test('round-2 regressions: utility preview Apply without false drift, Design no-op diff rejection, and full-text missing-font detection past 64 chars', async () => {
+  // ── 1. Real utility runtime bridge (setInputNoHistory mutates live model) does NOT block Apply ──
+  const stage = document.createElement('div');
+  document.body.appendChild(stage);
+  const listeners = new Set<() => void>();
+  let liveModel = [
+    { id: 'style', label: 'Style', control: 'select', value: 'clean', options: [{ value: 'clean', label: 'Clean' }, { value: 'bold', label: 'Bold' }] },
+    { id: 'rounded', label: 'Rounded', control: 'checkbox', value: false },
+  ];
+  let committedWrites = 0;
+  let dirtyMarks = 0;
+  let previewWrites = 0;
+
+  const fakeRuntime = {
+    getModel: () => liveModel,
+    setInput: (id: string, value: unknown) => {
+      committedWrites += 1;
+      liveModel = liveModel.map((m) => (m.id === id ? { ...m, value: value as never } : m));
+      for (const cb of listeners) cb();
+    },
+    setInputNoHistory: (id: string, value: unknown) => {
+      previewWrites += 1;
+      liveModel = liveModel.map((m) => (m.id === id ? { ...m, value: value as never } : m));
+      for (const cb of listeners) cb();
+    },
+    subscribe: (cb: () => void) => {
+      listeners.add(cb);
+      return () => { listeners.delete(cb); };
+    },
+  };
+
+  const bridge = createUtilityRuntimeBridge(fakeRuntime, {
+    markUserDirty: () => { dirtyMarks += 1; },
+  });
+  const utilHandle = mountUtilityContextualActions({
+    stageEl: stage,
+    toolId: 'qr-code',
+    toolName: 'QR Code',
+    getRevision: bridge.getRevision,
+    getInputs: bridge.getInputs,
+    subscribe: bridge.subscribe,
+    canUndo: () => committedWrites > 0,
+    undo: () => {},
+    exportPiece: () => {},
+    preview: bridge.preview,
+    onCommitVariation: bridge.onCommitVariation,
+  });
+
+  // Open Try, pick a variation -> live preview updates via setInputNoHistory with zero committed writes or false drift
+  utilHandle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  assert.ok(previewWrites > 0, 'preview wrote through setInputNoHistory');
+  assert.equal(liveModel[0]!.value, 'bold', 'live model shows transient preview');
+  assert.equal(committedWrites, 0, 'zero committed writes during preview');
+  assert.equal(dirtyMarks, 0, 'zero dirty marks during preview');
+  assert.equal(utilHandle.tryVariations.hasRemoteChange(), false, 'own preview never triggers remote drift');
+
+  // Click Apply -> commits cleanly ONCE instead of blocking on false remote drift!
+  utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')?.click();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(utilHandle.tryVariations.isOpen(), false, 'Apply succeeds and closes Try cleanly');
+  assert.equal(committedWrites, 1, 'Apply committed once via runtime.setInput');
+  assert.equal(dirtyMarks, 1, 'Apply marked user dirty once');
+  assert.equal(liveModel[0]!.value, 'bold', 'final live model carries applied value');
+
+  // Reopen Try, preview a variation, then simulate a genuine external change -> MUST trigger drift and block Apply!
+  utilHandle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-card]')?.click();
+  fakeRuntime.setInput('rounded', true);
+  assert.equal(utilHandle.tryVariations.hasRemoteChange(), true, 'real external edit still triggers drift protection');
+  assert.equal(utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-apply]')!.disabled, true);
+  // Cancel restores only our previewed key without clobbering the external edit
+  utilHandle.tryVariations.el.querySelector<HTMLButtonElement>('[data-try-cancel]')?.click();
+  assert.equal(liveModel[1]!.value, true, 'external edit preserved after Cancel');
+  utilHandle.destroy();
+
+  // ── 2. Design no-op commit rejected + 3. Missing-font check scans glyphs past character 64 ──
+  const stage2 = document.createElement('div');
+  const canvas2 = document.createElement('div');
+  stage2.appendChild(canvas2);
+  document.body.appendChild(stage2);
+
+  const longTextWithLateUnsupportedGlyph = `${'A'.repeat(80)} \u2603`;
+  const boxes2: Box[] = [
+    { id: 't-long', kind: 'text', name: 'Long Copy', text: longTextWithLateUnsupportedGlyph, fontSize: 36, font: 'AsciiOnlyFont', fg: '#0c322c', x: 0, y: 0 },
+    { id: 'p-cover', kind: 'image', name: 'Already Cover', image: 'x.jpg', fit: 'cover', imgpos: 'center', x: 0, y: 0 },
+  ];
+  let sel2 = ['t-long'];
+  const selListeners2 = new Set<(ids: string[]) => void>();
+  let designCommits2 = 0;
+
+  const design2: DesignCanvasPorts = {
+    selection: {
+      get: () => sel2,
+      set: (ids: string[]) => { sel2 = [...ids]; for (const cb of selListeners2) cb(sel2); },
+      onChange: (cb: (ids: string[]) => void) => { selListeners2.add(cb); return () => { selListeners2.delete(cb); }; },
+    },
+    artboard: { active: () => '', focus: () => {}, onChange: () => () => {} },
+    thumb: () => document.createElement('div'),
+    model: {
+      blockId: 'boxes',
+      cfg: {
+        idField: 'id', kindField: 'kind', xField: 'x', yField: 'y', wField: 'w', hField: 'h',
+        rotationField: 'rot', textColorField: 'fg', fontSizeField: 'fontSize', fontField: 'font',
+        fitField: 'fit', imgPosField: 'imgpos',
+      } as DesignCanvasPorts['model']['cfg'],
+      frame: null,
+      getBoxes: () => boxes2,
+      commit: () => { designCommits2 += 1; },
+      setField: () => { designCommits2 += 1; },
+      subscribe: () => () => {},
+      getInput: () => undefined,
+      setInput: () => {},
+    },
+    navigatorActions: { duplicateFrame: () => {}, deleteFrame: () => {}, addArtboardAfter: () => {} },
+    inspectorActions: { pickImage: () => {}, openGradient: () => {}, arrange: () => {}, openTimeline: () => {}, openStudio: () => {} },
+    fonts: { options: () => [], weights: () => [] },
+    fields: [],
+    activeFrameId: () => '',
+    activeFrameRect: () => null,
+    contentRect: () => null,
+    selectionRect: () => null,
+    openLollyMenu: () => {},
+    toggleTimeline: () => {},
+    isTimelineOpen: () => false,
+    toggleFramesPanel: () => {},
+    isFramesPanelOpen: () => false,
+    setColumnWidths: () => {},
+    setInspector: () => {},
+  };
+
+  let seenSample = '';
+  const handle2 = mountDesignContextualActions({
+    stageEl: stage2,
+    canvasEl: canvas2,
+    toolId: 'design',
+    toolName: 'Lolly Design',
+    design: design2,
+    canUndo: () => false,
+    canRedo: () => false,
+    undo: () => {},
+    redo: () => {},
+    fitAll: () => {},
+    fitSelection: () => {},
+    exportSheet: () => {},
+    openInspector: () => {},
+    // Reject whenever the late snowman glyph (\u2603) appears anywhere in the text!
+    resolveFont: async (_style, sample) => {
+      seenSample = sample;
+      return !sample.includes('\u2603');
+    },
+  });
+
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.ok(seenSample.includes('\u2603'), 'font check receives glyphs beyond character 64');
+  assert.match(
+    handle2.el.querySelector('[data-ctx-warnings]')?.textContent ?? '',
+    /AsciiOnlyFont.*missing/i,
+    'missing-font warning surfaces for an unsupported glyph past char 64',
+  );
+
+  // Select photo already at centred cover: no-op "Fill frame" is omitted and every offered candidate causes a real change
+  design2.selection.set(['p-cover']);
+  handle2.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  const offered = handle2.tryVariations.candidates();
+  assert.equal(offered.length, 3);
+  assert.equal(offered.some((c) => c.id.startsWith('photo-fill-frame')), false, 'identical Fill frame no-op not offered');
+  assert.equal(designCommits2, 0);
+  handle2.destroy();
+
+  // Direct Design applyBoxPatch diff check returns changed: false on identical values and true on real changes
+  const fieldNames = { fontSizeField: 'fontSize', colorField: 'fg', weightField: 'weight', fitField: 'fit', imgPosField: 'imgpos' };
+  const noopResult = applyBoxPatch(boxes2[1]!, { fit: 'cover', imgpos: 'center', imageFraming: null }, fieldNames);
+  assert.equal(noopResult.changed, false, 'applyBoxPatch rejects identical no-op patch');
+  const realResult = applyBoxPatch(boxes2[1]!, { fit: 'cover', imgpos: 'top', imageFraming: null }, fieldNames);
+  assert.equal(realResult.changed, true, 'applyBoxPatch detects real imgpos change');
+  assert.equal(realResult.box.imgpos, 'top');
 });

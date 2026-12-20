@@ -302,6 +302,13 @@ test('generateDeterministicVariations yields up to 3 genuine, repeatable alterna
   assert.deepEqual(patch.imageFraming, { x: 50, y: 50, zoom: 120 });
   assert.equal('crop' in patch, false, 'photo patches use real imageFraming, never fictitious crop');
 
+  // Photo already at centred cover with no framing filters out the identical no-op "Fill frame"
+  const coverPhotoCtx = makeContext({ selection: [{ id: 'p1', kind: 'image', fit: 'cover', imgpos: 'center', imageFraming: null }] });
+  const coverVars = generateDeterministicVariations(coverPhotoCtx);
+  assert.equal(coverVars.length, 3);
+  assert.equal(coverVars.some((v) => v.id.startsWith('photo-fill-frame')), false, 'no-op Fill frame is filtered out');
+  assert.equal(coverVars.some((v) => v.id.startsWith('photo-top-focus')), true, 'replaces filtered no-op with genuine Top focus alternative');
+
   // Utility variations derive strictly from real declared utilityInputs (no hard-coded QR keys)
   const emptyUtility = makeContext({ surface: 'utility', toolId: 'custom-util', utilityInputs: [] });
   assert.deepEqual(generateDeterministicVariations(emptyUtility), []);
