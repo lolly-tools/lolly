@@ -48,6 +48,8 @@ export interface PreparedFile {
   readonly blob: Blob;
   readonly filename: string;
   readonly permitted?: () => boolean;
+  /** Local tool link frozen before export, when the inputs are shareable. */
+  readonly revisionPath?: string;
   /** What this file IS, in the user's words ("Export from 12:04"). Shown beside the
    *  retry so a retry cannot pass for a newer export of edits made since. */
   readonly label: string;

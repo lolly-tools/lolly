@@ -24,6 +24,8 @@
  */
 import './download-recovery.css';
 import { t, tRaw } from '../i18n.ts';
+import { openOutput } from './direct-render.ts';
+import { isRaster } from './render-tray-model.ts';
 import { DeliveryResult } from './delivery-result.ts';
 import type { Deliver, DeliveryReport, PreparedFile, SavedReceipt } from './delivery-result.ts';
 import { chooseLocationDeliver, deliverFile } from './deliver-file.ts';
@@ -79,6 +81,10 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   const message = document.createElement('span');
   message.className = 'download-recovery-message';
 
+  const open = isRaster(file.blob) && typeof URL.createObjectURL === 'function'
+    ? control(t('Open'), tRaw('Open {name}', { name: file.filename })) : null;
+  const onOpen = () => openOutput(result);
+  open?.addEventListener('click', onOpen);
   const canSave = result.canSave;
   // Save first where a location-choosing path exists: it is the one action that can
   // confirm the file. tRaw: these land in aria-label attributes and textContent
@@ -115,6 +121,7 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
         : t('If no file appears, check your browser’s download permissions or try a private window.');
     }
     const locked = result.busy || result.disposed;
+    if (open) open.disabled = locked;
     if (saveButton) saveButton.disabled = locked;
     retryButton.disabled = locked;
     revealButton.disabled = locked;
@@ -139,16 +146,18 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   retryButton.addEventListener('click', onRetry);
   revealButton.addEventListener('click', onReveal);
   makeAnotherButton?.addEventListener('click', onMakeAnother);
-  const unsubscribe = result.subscribe(paint);
+  const unsubscribe = result.subscribe(paint, paint);
 
   recovery.append(message);
   if (saveButton) recovery.append(saveButton);
   recovery.append(retryButton);
+  if (open) recovery.append(open);
   status.replaceChildren(summary, label, recovery);
   paint();
 
   return () => {
     unsubscribe();
+    open?.removeEventListener('click', onOpen);
     saveButton?.removeEventListener('click', onSave);
     retryButton.removeEventListener('click', onRetry);
     revealButton.removeEventListener('click', onReveal);

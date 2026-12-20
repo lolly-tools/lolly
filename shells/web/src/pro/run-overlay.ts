@@ -28,7 +28,10 @@ import { t } from '../i18n.ts';
 import { releaseDeliveryFor } from '../lib/download-recovery.ts';
 import { deliverBatchFile, releaseBackgroundDelivery } from '../lib/background-delivery.ts';
 import { isBatchRunActive, startBatchJob, releaseBatchJob, runBatchChild } from '../lib/batch-job.ts';
-import { type JobHandle, type RenderCapture, type Schedule, captureData, jobPhase, trackDelivery, cancelJob } from '../lib/jobs.ts';
+import { attachRenderBatch, isRaster, revisionPath, type RenderBatch } from '../lib/render-tray-model.ts';
+import { DeliveryResult, type PreparedFile } from '../lib/delivery-result.ts';
+import { deliverFile, chooseLocationDeliver } from '../lib/deliver-file.ts';
+import { captureBatchJob, inRenderTray, jobsSnapshot, refreshJob, type JobHandle, type RenderCapture, type Schedule, captureData, jobPhase, trackDelivery, cancelJob } from '../lib/jobs.ts';
 import { buildZip, saveSequential } from './zip.ts';
 import { QUIPS, quipLines } from './quips.ts';
 import { buildPreflightReport, collectUnmade, rowLabel, type SkippedLike } from './manifest.ts';
@@ -246,7 +249,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     profile, bleed, marks, srcIndex, notes, retryOf, skippedFindings, runFindings,
     noteText = defaultNoteText as (note: F) => string,
     noteTone = defaultNoteTone as (note: F) => 'info' | 'warn',
-    onRendered, onBatchRendered, onJumpToRow, announce, strongPassword, zipLock, combinePdf = false,
+    onRendered, onBatchRendered, onJumpToRow, strongPassword, zipLock, combinePdf = false,
   } = opts;
   // The batch slot. A caller whose job already covers row assembly and preflight hands
   // its handle in and keeps ownership of the terminal state; a bare call (the Retry
@@ -256,17 +259,23 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   opts = { ...opts };
   const inheritedJob = opts.job;
   if ((opts.mount && batchMountBusy(opts.mount)) || (!inheritedJob && isBatchRunActive())) throw new Error('A batch run is already in progress - wait for it to finish.');
-  const capture = opts.capture ?? (!inheritedJob ? {
+  const recipe = opts.capture ?? {
     revision: crypto.randomUUID(), settings: { format, unit, dpi, profile, bleed, marks }, destination: zipBaseName,
-  } : undefined);
+  };
+  const capture = inheritedJob ? opts.capture : recipe;
   const job = inheritedJob ?? startBatchJob(opts.jobTitle || t('Rendering batch'), { coordinator: true, capture });
   const checkAccess = () => {
     if (opts.permitted && !opts.permitted()) throw new DOMException('Access denied', 'NotAllowedError');
   };
   // No mount → the shell is built detached and the global job toast is the visible
   // channel (see RunBatchProgressOpts.mount).
-  const mount = opts.mount ?? document.createElement('div');
-  if (!opts.saveFiles) releaseBackgroundDelivery();
+  if (inheritedJob && !opts.saveFiles) captureBatchJob(job, recipe);
+  const owner = jobsSnapshot().find(j => j.id === job.id);
+  const tray = owner && inRenderTray(owner) ? owner.capture : undefined;
+  const announce = tray ? undefined : opts.announce;
+  const mount = (!tray && opts.mount) || document.createElement('div');
+  if (tray && opts.mount) opts.mount.hidden = true;
+  if (!tray && !opts.saveFiles) releaseBackgroundDelivery();
   const total = rows.length;
   let cancelRequested = false;
   // Two ways to stop: this overlay's own Cancel button and the toast's ✕ (which flips
@@ -284,6 +293,22 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
   // the user counted to; `srcIndex` is the only mapping back. Absent → the caller did
   // not plan, and runner space IS source space.
   const srcRow = (i: number): number => (srcIndex?.[i] ?? i) + 1;
+
+  const batch: RenderBatch = {
+    permitted: opts.permitted,
+    rows: rows.map((row, index) => ({
+      id: row.uid ?? String(srcRow(index)), title: rowLabel(row), phase: 'queued',
+    })),
+  };
+  if (tray) attachRenderBatch(tray, batch);
+  const prepare = (file: PreparedFile) => new DeliveryResult(file,
+    (blob, name) => deliverFile(host, blob, name), chooseLocationDeliver(host));
+  const deliver = async (file: PreparedFile) => {
+    if (!tray) return deliverBatchFile(mount, deliveryLine(), file, host);
+    const result = prepare(file);
+    await result.retry();
+    return result;
+  };
 
   // The opaque payload, flattened for display. Nothing else in this module reads a note.
   const linesOf = (n: RowNotes<F> | undefined): string[] =>
@@ -346,8 +371,8 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     });
   }
   if (skipNote) logEl.insertAdjacentHTML('beforeend', skipNote);
-  const draw = (head: string) => { headEl.innerHTML = head; };
-  const appendLog = (li: string) => logEl.insertAdjacentHTML('beforeend', li);
+  const draw = (head: string) => { if (!tray) headEl.innerHTML = head; };
+  const appendLog = (li: string) => { if (!tray) logEl.insertAdjacentHTML('beforeend', li); };
   // The delivery line (plans/236): the final file, retained, and the way back to it.
   // Separate from the headline, which reports what was GENERATED - a browser can
   // confirm the one but only ever request the other.
@@ -472,13 +497,28 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
     quipEl.innerHTML = quipLines(QUIPS[order[qi]!]!, total, Math.max(0, total - done)).map(l => `<span>${esc(l)}</span>`).join('');
     quipEl.style.animation = 'none'; void quipEl.offsetWidth; quipEl.style.animation = '';
   };
-  paintQuip();
+  if (!tray) paintQuip();
   busyMounts.add(mount);
-  const quipTimer = setInterval(() => { qi = (qi + 1) % order.length; paintQuip(); }, 4200);
+  const quipTimer = tray ? undefined : setInterval(() => { qi = (qi + 1) % order.length; paintQuip(); }, 4200);
+
+  function keepIndividualFiles(files: BatchFile[]) {
+    let index = 0;
+    for (const row of batch.rows) {
+      if (row.phase !== 'done') continue;
+      const file = files[index++]!;
+      row.delivery = prepare({ blob: file.blob, filename: file.name, label: file.name, permitted: opts.permitted });
+      row.delivery.subscribe(() => refreshJob(job.id));
+      row.phase = 'ready_to_save';
+    }
+  }
 
   // An OWNED job is this run's to finish; an inherited one belongs to the wrapper that
   // started it (lib/batch-job.ts), which finishes it after its own delivery step.
   const settle = (r: RunBatchProgressResult<F>): RunBatchProgressResult<F> => {
+    if (tray && r.cancelled && !strongPassword && !opts.saveFiles) {
+      keepIndividualFiles(r.files);
+      refreshJob(job.id);
+    }
     if (!inheritedJob) {
       const failed = r.results.find(row => !row.ok);
       if (!r.files.length && failed && !failed.ok) job.fail(failed.error);
@@ -499,7 +539,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
 
     const renderStartedAt = performance.now();
     const formatEtaSuffix = (completed: number): string => {
-      if (total < 5 || completed < 2 || completed >= total) return '';
+      if (tray || total < 5 || completed < 2 || completed >= total) return '';
       const elapsedMs = Math.max(1, performance.now() - renderStartedAt);
       const avgMs = elapsedMs / completed;
       const remSec = Math.max(1, Math.round(((total - completed) * avgMs) / 1000));
@@ -522,13 +562,29 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         settings: { ...capture.settings, format: row.format ?? format, width: row.outWidth, height: row.outHeight },
       }, () => { checkAccess(); return render(); }, index === 0 ? opts.schedule : undefined) : undefined,
       onProgress: (p) => {
-        if (p.status === 'rendering') { draw(`<strong>Rendering ${done + 1} / ${total}…</strong>${formatEtaSuffix(done)}`); return; }
+        if (tray) {
+          const row = batch.rows[p.index]!;
+          if (p.status === 'done') {
+            row.title = p.name;
+            row.phase = 'done';
+            row.revisionPath = revisionPath(p.url);
+            if (!strongPassword && isRaster(p.blob)) row.poster = p.blob;
+          } else {
+            row.phase = p.status === 'error' ? 'failed' : p.status;
+            if (p.status === 'error') row.error = p.error;
+          }
+        }
+        if (p.status === 'rendering') {
+          if (tray) refreshJob(job.id);
+          draw(`<strong>Rendering ${done + 1} / ${total}…</strong>${formatEtaSuffix(done)}`);
+          return;
+        }
         // A cancel renders NOTHING - counting it as done over-reported "Rendered n / total"
         // by one and over-filled the bar on every cancelled run.
         if (p.status === 'cancelled') { appendLog(`<li class="pro-log-skip">Cancelled</li>`); draw(`<strong>Rendered ${done} / ${total}</strong>`); return; }
         if (p.status === 'done') {
           const lines = linesOf(p.notes);
-          addCard(p.name, p.blob, p.fmt, p.ms, lines, toneOf(p.notes));
+          if (!tray) addCard(p.name, p.blob, p.fmt, p.ms, lines, toneOf(p.notes));
           if (lines.length) noted.push({ name: p.name, lines });
           timings.push({ name: p.name, ms: p.ms }); // preview card + per-asset timing for the chart
         }
@@ -568,7 +624,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
 
     // The queue is done rendering - plot every asset's render time, shortest → longest,
     // so the whole batch's timing reads at a glance (independent of the zip step below).
-    chartMount.innerHTML = renderTimeChart(timings);
+    if (!tray) chartMount.innerHTML = renderTimeChart(timings);
 
     // Rows that errored mid-run still produce no file - surface the count so a
     // "Done - 480 files" can't quietly hide 20 failures.
@@ -606,10 +662,73 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       runFindings: runFindings as readonly unknown[] | undefined,
     });
 
-    // A retry needs the rows themselves, which only exist on the failure arm of
-    // BatchResult and are garbage-collected at the end of every run today.
+    // A retry owns its frozen source rows and a new package. The original
+    // archive stays available without sending its successful members again.
+    const rerun = async (selection: typeof failedResults) => {
+      if (tray) checkAccess();
+      if (isBatchRunActive()) throw new Error(t('Wait for the other export to finish.'));
+      const retries = selection.map(r => batch.rows[r.index]!);
+      const previous = retries.map(row => row.retry);
+      const retryFailed = batch.retryFailed;
+      if (tray) {
+        for (const row of retries) row.retry = undefined;
+        if (!batch.rows.some(row => row.retry)) batch.retryFailed = undefined;
+      }
+      const retryRows = selection.map(r => r.row);
+      try {
+        return await runBatchWithProgress<F>(host, retryRows, {
+          ...opts, mount: tray ? undefined : opts.mount,
+          // A retry is its OWN job: this run's handle (inherited or not) is settled by
+          // the time the button can be clicked, and reporting into a finished job is a
+          // silent no-op - the retry would render with no progress anywhere.
+          job: undefined,
+          capture: { ...recipe, destination: zipBaseName + (combinePdf ? '-retry.pdf' : '-retry.zip'), attempt: (recipe.attempt ?? 1) + 1 },
+          jobTitle: t('Retrying failed rows'),
+          // Its OWN zip: the first was saveBlob'd before this button could exist, so
+          // merging is impossible and pretending otherwise is the trap.
+          zipBaseName: `${zipBaseName}-retry`,
+          retryOf: `${zipBaseName}.zip`,
+          // SOURCE row numbers are preserved, so a retried row is still "row 7", not
+          // "row 1" - the concrete reason index identity had to land before retry.
+          srcIndex: selection.map(r => srcIndex?.[r.index] ?? r.index),
+          notes: selection.map(r => r.notes),
+          // The skipped rows were reported by the first run; re-listing them would
+          // double-count them across two manifests. The CSV likewise describes the
+          // original run and is not re-derived here.
+          skipped: [],
+          // …and with them, their findings: a retry renders only the rows that
+          // FAILED, so a skipped row's diagnostics belong to the first package alone.
+          skippedFindings: [],
+          csv: undefined,
+          // strongPassword / zipLock ride along in ...opts UNCHANGED: a retry that
+          // silently shipped in cleartext is the same class of bug the zip branch
+          // already refuses.
+          onRendered: undefined,
+        });
+      } catch (error) {
+        if (tray) {
+          retries.forEach((row, i) => { row.retry = previous[i]; });
+          batch.retryFailed = retryFailed;
+          refreshJob(job.id);
+        }
+        throw error;
+      }
+    };
+    if (tray && !opts.saveFiles && !isCancelled()) {
+      batch.repeat = () => {
+        checkAccess();
+        return runBatchWithProgress(host, rows, {
+          ...opts, job: undefined, mount: undefined, onRendered: undefined, onJumpToRow: undefined,
+          capture: { ...tray, revision: crypto.randomUUID(), groupId: undefined, attempt: 1 },
+        });
+      };
+      if (failedResults.length) {
+        batch.retryFailed = () => rerun(failedResults.filter(r => batch.rows[r.index]?.retry));
+        for (const failed of failedResults) batch.rows[failed.index]!.retry = () => rerun([failed]);
+      }
+    }
     const offerRetry = () => {
-      if (!failedResults.length) return;
+      if (tray || !failedResults.length) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pro-btn';
@@ -627,36 +746,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
           return;
         }
         btn.disabled = true;
-        const retryRows = failedResults.map(r => r.row);
-        runBatchWithProgress<F>(host, retryRows, {
-          ...opts,
-          // A retry is its OWN job: this run's handle (inherited or not) is settled by
-          // the time the button can be clicked, and reporting into a finished job is a
-          // silent no-op - the retry would render with no progress anywhere.
-          job: undefined,
-          capture: capture && { ...capture, attempt: (capture.attempt ?? 1) + 1 },
-          jobTitle: t('Retrying failed rows'),
-          // Its OWN zip: the first was saveBlob'd before this button could exist, so
-          // merging is impossible and pretending otherwise is the trap.
-          zipBaseName: `${zipBaseName}-retry`,
-          retryOf: `${zipBaseName}.zip`,
-          // SOURCE row numbers are preserved, so a retried row is still "row 7", not
-          // "row 1" - the concrete reason index identity had to land before retry.
-          srcIndex: failedResults.map(r => srcIndex?.[r.index] ?? r.index),
-          notes: failedResults.map(r => r.notes),
-          // The skipped rows were reported by the first run; re-listing them would
-          // double-count them across two manifests. The CSV likewise describes the
-          // original run and is not re-derived here.
-          skipped: [],
-          // …and with them, their findings: a retry renders only the rows that
-          // FAILED, so a skipped row's diagnostics belong to the first package alone.
-          skippedFindings: [],
-          csv: undefined,
-          // strongPassword / zipLock ride along in ...opts UNCHANGED: a retry that
-          // silently shipped in cleartext is the same class of bug the zip branch
-          // already refuses.
-          onRendered: undefined,
-        }).catch(err => {
+        rerun(failedResults).catch(err => {
           btn.disabled = false;
           // The retry rebuilds `mount`, so this run's captured `logEl` may already be
           // detached - write into whatever log is live, and fall back to the mount.
@@ -724,7 +814,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
           const pdfName = `${zipBaseName}.pdf`;
           if (isCancelled()) return settle({ files, results, cancelled: true });
           checkAccess();
-          trackDelivery(job, await deliverBatchFile(mount, deliveryLine(), { blob: pdf, filename: pdfName, label: pdfName, permitted: opts.permitted }, host));
+          trackDelivery(job, await deliver({ blob: pdf, filename: pdfName, label: pdfName, permitted: opts.permitted }));
           delivered = true;
           zipName = pdfName;
           appendLog(`<li class="pro-log-skip">Combined document: per-file Content Credentials ride the zip delivery, not a merged PDF.</li>`);
@@ -747,7 +837,7 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
       // so a retry re-hands it without collecting the password again or rebuilding.
       if (isCancelled()) return settle({ files, results, cancelled: true });
       checkAccess();
-      trackDelivery(job, await deliverBatchFile(mount, deliveryLine(), { blob: zip, filename: archiveName, label: archiveName, permitted: opts.permitted }, host));
+      trackDelivery(job, await deliver({ blob: zip, filename: archiveName, label: archiveName, permitted: opts.permitted }));
       delivered = true;
       zipName = archiveName;
       draw(`<strong>Done - ${files.length} file${files.length === 1 ? '' : 's'} in one zip${tail}.</strong>`);
@@ -767,6 +857,9 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         draw(`<strong>Couldn't build the password-protected zip - nothing was saved.</strong>`);
         announce?.('Encrypted download failed; nothing was saved.');
         throw zipErr;
+      } else if (tray) {
+        // One gesture per file avoids a browser blocking a burst of downloads.
+        keepIndividualFiles(files);
       } else {
         appendLog(`<li class="pro-log-skip">Zip failed (${msg}); downloading files individually…</li>`);
         draw(`<strong>Downloading ${files.length} files individually…</strong>`);

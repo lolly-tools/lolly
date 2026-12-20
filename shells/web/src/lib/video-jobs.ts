@@ -1962,7 +1962,7 @@ export function runVideoJobAsJob(
       capture: { revision, destination: 'library', attempt, settings: { op: req.op, range: req.range, params: req[req.op] } },
       // A URL that could not be read has no pinned bytes to retry.
       canRetry: () => !!original,
-      retry: () => start(attempt + 1),
+      repeat: () => start(1), retry: () => start(attempt + 1),
     });
     void (async (): Promise<void> => {
       try {

@@ -41,7 +41,7 @@ import '../styles/parts/job-toast.css';
 import { closeButtonHtml } from './close-button.ts';
 import { fmtBytes } from './format.ts';
 import { icon } from './icons.ts';
-import { subscribe, interruptionShown, jobsSnapshot, cancelJob, promoteJob, retryJob, saveJob, type Job, type JobStatus } from './jobs.ts';
+import { inRenderTray, subscribe, interruptionShown, jobsSnapshot, cancelJob, promoteJob, retryJob, saveJob, type Job, type JobStatus } from './jobs.ts';
 import { getFloatCluster } from './float-cluster.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isFlagOnSync, perfHudOn, WOBBLY_FLAG } from '../feature-flags.ts';
@@ -214,10 +214,11 @@ function structureSig(jobs: readonly Job[]): string {
 
 function render(all: readonly Job[]): void {
   // A quiet job reports in its own view (lib/jobs.ts StartJobOpts.quiet).
-  const jobs = all.filter(j => !j.quiet);
+  const visible = all.filter(j => !j.quiet);
+  const jobs = visible.filter(j => !inRenderTray(j));
   if (!root) return;
-  maybeRequestPermission(jobs);
-  fireCompletionNotices(jobs);
+  maybeRequestPermission(visible);
+  fireCompletionNotices(visible);
 
   if (jobs.length === 0) {
     root.hidden = true;

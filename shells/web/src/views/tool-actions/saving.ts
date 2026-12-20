@@ -7,14 +7,16 @@
  * a value (an event listener), goes through `ta.<module>.<fn>`. Extracted verbatim
  * from renderActions() by scripts/split-closure.ts.
  */
-import { announce } from '../../a11y.js';
+import { announce } from '../../a11y.ts';
 import { t, tRaw } from '../../i18n.ts';
+import { retainInline } from '../../lib/direct-render.ts';
+import { trackDelivery, type JobHandle } from '../../lib/jobs.ts';
 import { DeliveryResult } from '../../lib/delivery-result.ts';
 import { chooseLocationDeliver, deliverFile } from '../../lib/deliver-file.ts';
 import { mountDownloadRecovery } from '../../lib/download-recovery.ts';
 import { mountSavedToAssetsLine, saveBlobToAssets } from '../../lib/return-to-shelf.ts';
 import { markSyncDirty } from '../../lib/sync-service.ts';
-import { navigateTo } from '../../nav.js';
+import { navigateTo } from '../../nav.ts';
 import { snapshotSession } from '../tool-session-snapshot.ts';
 import { pieceKit } from '../../lib/partner-kit-state.ts';
 import { historyRedact } from '../tool-history-adapters.ts';
@@ -236,16 +238,16 @@ export async function quickSaveFolder(ta: ActionsCtx): Promise<string | null> {
 /** Hand finished bytes to the export bar: the one delivery result and its recovery
  *  control. The bytes are retained before the first attempt, so a failed write leaves
  *  the same file available to retry. */
-export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, label: string): Promise<void> {
+export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, label: string, job?: JobHandle, revisionPath?: string): Promise<void> {
   const { el, host } = ta;
   ta.deliveryUnmount?.(); ta.deliveryUnmount = null;
   ta.deliveryResult?.dispose();
   const result = new DeliveryResult(
-    { blob, filename: name, label },
+    { blob, filename: name, label, revisionPath },
     (again, againName) => deliverFile(host, again, againName),
     chooseLocationDeliver(host),
   );
-  ta.deliveryResult = result;
+  if (!job) ta.deliveryResult = result;
   const surface = el!.querySelector<HTMLElement>('[data-export-delivery]');
   let lastAnnounced: string | null = null;
   const emitDelivery = (): void => {
@@ -258,6 +260,18 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
       detail: { ok, state: result.state, cancelled: result.lastOutcome === 'cancelled' },
     }));
   };
+  if (job) {
+    ta.deliveryResult = null;
+    if (surface) {
+      surface.replaceChildren();
+      surface.hidden = true;
+    }
+    trackDelivery(job, result);
+    await result.retry();
+    job.finish();
+    emitDelivery();
+    return;
+  }
   const offDelivery = result.subscribe(emitDelivery);
   if (surface) {
     surface.hidden = false;
@@ -298,8 +312,18 @@ export async function saveExportToAssets(ta: ActionsCtx, blob: Blob, name: strin
   }
 }
 
+/** Only navigation transfers an unconfirmed inline file to the tray. */
+export function releaseDelivery(ta: ActionsCtx) {
+  ta.deliveryUnmount?.();
+  ta.deliveryUnmount = null;
+  const result = ta.deliveryResult;
+  ta.deliveryResult = null;
+  if (result && (ta.experience.recordDeviceActivity === false || !retainInline(result))) result.dispose();
+}
+
 export function savingOps(ta: ActionsCtx) {
   return {
+    releaseDelivery: bindOp(ta, releaseDelivery),
     deliverToBar: bindOp(ta, deliverToBar),
     saveExportToAssets: bindOp(ta, saveExportToAssets),
     exportCompleted: bindOp(ta, exportCompleted),

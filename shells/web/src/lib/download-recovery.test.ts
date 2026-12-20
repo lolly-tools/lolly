@@ -386,3 +386,26 @@ test('web: the browser line is unchanged, and a receipt with no detail reads as 
     quiet.dispose();
   } finally { restore(); }
 });
+
+test('Open locks during delivery and detaches on recovery unmount', async () => {
+  const { restore } = withDom('<main></main>');
+  try {
+    const status = document.querySelector('main')!;
+    const result = new DeliveryResult({ label: 'A', filename: 'a.png', blob: new Blob(['a'], { type: 'image/png' }) }, async () => 'requested');
+    const release = mountDownloadRecovery(status, result, { ready: 'Ready', saved: 'Saved' });
+    const open = byText(status, 'Open')!;
+    const pending = result.retry();
+    assert.ok(open.disabled);
+    await pending;
+    assert.equal(open.disabled, false);
+    let opened = 0;
+    window.open = () => { opened++; return null; };
+    release();
+    open.click();
+    assert.equal(opened, 0);
+    const unmount = mountDownloadRecovery(status, result, { ready: 'Ready', saved: 'Saved' });
+    result.dispose();
+    assert.ok(byText(status, 'Open')!.disabled);
+    unmount();
+  } finally { restore(); }
+});

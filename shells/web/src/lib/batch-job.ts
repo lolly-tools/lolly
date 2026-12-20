@@ -8,7 +8,7 @@
  *
  * Keep this wrapper light so views can load the batch renderer on demand.
  */
-import { startJob, resourceJobs, type JobHandle, type RenderCapture, type Schedule, cancelJob, jobPhase } from './jobs.ts';
+import { inRenderTray, jobsSnapshot, startJob, resourceJobs, type JobHandle, type RenderCapture, type Schedule, cancelJob, jobPhase } from './jobs.ts';
 import { tRaw } from '../i18n.ts';
 
 /** Batch reservations, including cancelled runs that still own resources. */
@@ -112,7 +112,7 @@ export function startBatchExport(
         return;
       }
       job.finish(out ?? undefined);
-      announceDelivered(out);
+      if (!jobsSnapshot().some(j => j.id === job.id && inRenderTray(j))) announceDelivered(out);
     } catch (err) {
       // A cancel is not a failure: cancelJob() already put the job in its terminal
       // state, and the runner's abandoned work can surface as anything.
