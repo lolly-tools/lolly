@@ -129,14 +129,6 @@ async function execute(host: HostV1, ctx: Context, recipe: Recipe, mark: (phase:
   }
 }
 
-function download(blob: Blob, name: string) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-}
-
 function disconnect() {
   generation++;
   const previous = active;
@@ -173,7 +165,7 @@ async function connect(host: HostV1) {
     ctx.work = workAdapter((path, init) => {
       check(ctx);
       return instanceFetch(instancePath(path), init);
-    }, download);
+    }, (blob, name) => deliverFile(host, blob, name));
     await ctx.work.refresh();
   }
 }

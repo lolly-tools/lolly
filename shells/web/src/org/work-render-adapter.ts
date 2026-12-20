@@ -59,7 +59,7 @@ class HttpError extends Error {
   }
 }
 
-export function workAdapter(fetcher: Transport, download: (blob: Blob, name: string) => void) {
+export function workAdapter(fetcher: Transport, download: (blob: Blob, name: string) => void | Promise<unknown>) {
   const accepted = new Map<string, Fact>();
   const badges = new Map<string, string>();
   const pending = new Map<string, { spec: RenderSpec; consent: Info; busy: boolean; recheck?: () => Promise<void> }>();
@@ -137,7 +137,7 @@ export function workAdapter(fetcher: Transport, download: (blob: Blob, name: str
       check();
       const stem = f.toolId.replace(/[^a-z0-9_-]+/gi, '_') || 'render';
       const extension = f.format.replace(/[^a-z0-9]/gi, '') || 'bin';
-      if (accepted.get(id) === f) download(blob, stem + '.' + extension);
+      if (accepted.get(id) === f) await download(blob, stem + '.' + extension);
       return;
     }
     if (action === 'cancel') await request(path + '/cancel', {});
