@@ -42,9 +42,7 @@ Open the **Projects** view and press **Batch** in its header. The grid starts wi
 
 **Keep the batch.** **Sessions** saves every row of the grid as a named batch session, whatever is selected. The session reopens from Projects. **Folders…** in the same menu opens a Projects folder as rows, one per saved session; each file name carries its folder path.
 
-### Repeat a setup
-
-After a download, **Make another** in the Export panel offers two starting points for tools that support Batch. **Same settings with a different file** keeps the output settings and asks for a source when the template accepts files or assets. **A different use for this piece** brings the current design into Batch so you can change the size or format.
+**Repeat a setup.** After a download, **Make another** in the Export panel offers two starting points for tools that support Batch. **Same settings with a different file** keeps the output settings and asks for a source when the template accepts files or assets. **A different use for this piece** brings the current design into Batch so you can change the size or format.
 
 In Batch, select the rows you want to work on. Open **More actions → Saved setups** or press **Alt+Shift+R**. Name the setup and check which settings to keep from the first row. A setup keeps the template version, format, dimensions, unit, DPI and the settings you check. Save a Batch session if you also need the original content.
 

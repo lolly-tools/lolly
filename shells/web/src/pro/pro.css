@@ -1139,8 +1139,6 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
   .pro-selection-bar [data-selected-actions]:popover-open > * { justify-content: start; text-align: start; }
 }
 
-}
-
 .repeat-review {
   max-inline-size: min(42rem, 94vw);
   max-block-size: 85dvh;
@@ -1156,3 +1154,4 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 }
 .repeat-review label { flex: 1 1 14rem; }
 .repeat-review .btn { white-space: normal; }
+}
