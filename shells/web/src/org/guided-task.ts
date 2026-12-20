@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { recordHistory } from '../components/creative-history.ts';
+import { submissionEdge } from '../lib/creative-history-feeds.ts';
 import { tRaw } from '../i18n.ts';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { readGuidedFields, type GuidedField } from '../lib/guided-sharing.ts';
@@ -98,7 +100,8 @@ export function mountGuidedTask(view: HTMLElement, path: string, body: unknown, 
       }
       dispose();
       card(view, task.title, tRaw('Saved revision {revision}. Next owner is {owner}. Receipt {id}.',
-        { revision: String(receipt.revision), owner: receipt.nextOwner, id: receipt.responseId }));
+        { revision: String(receipt.revision), owner: receipt.nextOwner, id: receipt.responseId }), undefined, recordHistory(submissionEdge(
+          { project: object, revision: String(revision) }, task.fields, fields, receipt)));
       exit();
     } });
     card(view, task.title, task.purpose, undefined, form);

@@ -15,6 +15,9 @@
  */
 
 import type { KnownConstraintKind, SafeAlternative } from '../../../../engine/src/what-stays.ts';
+import { projectHistoryPanel } from '../components/creative-history.ts';
+import { automationEdge } from '../lib/creative-history-feeds.ts';
+import { summaryForContext } from './what-stays-ui.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import {
@@ -513,6 +516,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   let caRef: ContextualActionsCtx | null = null;
 
+  let lastVariation: HTMLElement | undefined;
   const tryVariations = mountTryVariations({
     stageEl: opts.stageEl,
     getContext: () => (caRef ? buildContext(caRef) : opts.getContext()),
@@ -522,6 +526,22 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     onCaptureBase: opts.onCaptureVariationBase,
     isCandidateLocked: opts.isVariationLocked,
     onCommit: (cand, ctx) => (opts.onCommitVariation ? opts.onCommitVariation(cand, ctx) : false),
+    onApplied(cand, ctx) {
+      const project = ctx.toolId;
+      const revision = opts.getRevision?.() ?? opts.getContext().revision;
+      const summary = summaryForContext(ctx);
+      const edit = automationEdge({ project, revision }, { project, revision: ctx.revision }, {
+        recipe: cand.label, evidence: cand.id, changed: [cand.patch.summary],
+        kept: [...summary.required, ...summary.personal].map(entry => entry.kindLabel),
+      });
+      lastVariation?.remove();
+      lastVariation = projectHistoryPanel({
+        project, records: () => [edit],
+        access: () => (opts.getRevision?.() ?? opts.getContext().revision) === revision && opts.getContext().toolId === project
+          ? { actor: true, evidence: true } : false,
+      }).panel;
+      detailsRowEl.append(lastVariation);
+    },
     onKeepBoth: opts.onKeepBothVariation,
     onRestoreSelection: opts.onRestoreSelection,
     onReleasePersonalConstraint: opts.onReleasePersonalConstraint,

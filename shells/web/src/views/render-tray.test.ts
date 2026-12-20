@@ -456,3 +456,27 @@ test('rejected retry admission restores both retry callbacks', async () => {
   await group().rows[0]!.retry!();
   assert.ok(jobsSnapshot().some(j => j.attempt === 2));
 });
+
+test('batch History exposes completed edits only while the capture is permitted', async () => {
+  const { automationEdge } = await import('../lib/creative-history-feeds.ts');
+  async function toggleHistory() {
+    const toggled = new Promise(resolve => find('.creative-history details').addEventListener('toggle', resolve, { once: true }));
+    find('.creative-history summary').click();
+    await toggled;
+  }
+  const job = startJob({ title: 'Posters', capture });
+  let allowed = true;
+  const history = automationEdge({ project: 'batch', revision: 'poster' }, { project: 'batch', revision: 'input' },
+    { kept: ['Logo'], changed: ['Size'], evidence: 'row' });
+  attachRenderBatch(jobsSnapshot()[0]!.capture!, {
+    rows: [{ id: 'row', title: 'Poster', phase: 'done', history }], permitted: () => allowed,
+  });
+  job.finish();
+  find('.render-toggle').click();
+  await toggleHistory();
+  assert.match(find('.creative-history').textContent, /Kept Logo.*Changed Size/);
+  allowed = false;
+  await toggleHistory();
+  await toggleHistory();
+  assert.doesNotMatch(find('.creative-history').textContent, /Logo|Size/);
+});

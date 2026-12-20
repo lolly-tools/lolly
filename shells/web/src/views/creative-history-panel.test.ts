@@ -148,3 +148,71 @@ test('Send note occupies a full flex row without paragraph margins', () => {
   assert.match(rule[2]!, /flex-basis:\s*100%;/);
   assert.match(rule[2]!, /margin:\s*0;/);
 });
+
+test('Verify reads loaded lineage only, filters it again on open and keeps credential preview separate', async t => {
+  const { importEdge, automationEdge, submissionEdge, approvalEdge, deliveryEdge } = await import('../lib/creative-history-feeds.ts');
+  const { buildUnsupportedFileReport } = await import('../lib/import-fidelity.ts');
+  const root = setup();
+  const request = t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected fetch'); });
+  const xhr = t.mock.method(document.defaultView!.XMLHttpRequest.prototype, 'open', () => { throw Error('unexpected XHR'); });
+  const project = 'internal-project';
+  const base = { project, revision: '1' };
+  const copy = { project, revision: '2' };
+  const final = { project, revision: '3' };
+  const original = buildUnsupportedFileReport({ fileName: 'private', byteLength: 1, localPath: '/Users/private' });
+  const records = [
+    importEdge(base, original),
+    automationEdge(copy, base, { kept: ['Logo'], changed: ['Size'], recipe: 'Hidden maker', evidence: 'recipe' }),
+    submissionEdge(copy, [{ id: 'a', label: '<img src=x>', value: '', editable: true, type: 'text' }],
+      { a: 'private' }, { responseId: 'response', revision: 3 }),
+    approvalEdge(final, { id: 'approval', state: 'approved' }),
+    deliveryEdge(final, { id: 'receipt', state: 'delivered', destination: 'Printer' }, 'verified'),
+  ];
+  const snapshot = structuredClone(records);
+  let allowed = true;
+  attachFileHistory(root, report, { slot: project, id: 'export', at: 0 }, {
+    records: () => records, access: () => allowed && { evidence: true, destination: true },
+  });
+  const [history, preview] = root.querySelectorAll('details');
+  await expand(history!);
+  await expand(preview!);
+  assert.match(history!.textContent!, /Source.*Automation.*Kept Logo.*Changed Size.*Submission.*<img src=x>.*Approval.*Creator statement.*Delivery.*Verified.*Printer/);
+  assert.equal(root.querySelector('img'), null);
+  assert.doesNotMatch(root.textContent!, /Hidden maker|internal-project|Users/);
+  assert.doesNotMatch(preview!.textContent!, /Printer|Size|Logo|Submission|response|private/);
+  await expand(history!);
+  allowed = false;
+  await expand(history!);
+  assert.doesNotMatch(history!.textContent!, /Printer|Size|Logo|Submission/);
+  root.replaceChildren();
+  assert.deepEqual(records, snapshot);
+  assert.deepEqual([request.mock.callCount(), xhr.mock.callCount()], [0, 0]);
+  attachFileHistory(root, report, undefined, { records: () => records, access: () => ({}), output: { privacy: 'on-device' } });
+  await expand(root.querySelector('details')!);
+  assert.match(root.textContent!, /No local history available/);
+  assert.doesNotMatch(root.textContent!, /Credential integrity|Approval record/);
+});
+
+test('Verify joins loaded Work decisions by session and exact bytes and forgets them on account change', async t => {
+  const { listApprovals, _resetApprovalsForTests } = await import('../org/approval-work.ts');
+  const { setAccountScope, _resetAccountScopeForTests } = await import('../lib/account-scope.ts');
+  const root = setup();
+  t.after(() => { _resetApprovalsForTests(); _resetAccountScopeForTests(); });
+  const row = (sessionId: string, sha256: string) => ({
+    id: 'private-review', state: 'approved', relation: 'mine',
+    exportReview: { sessionId, sha256, fingerprint: 'test', artifactUrl: '/private' },
+  });
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    approvals: [row('session', 'hash'), row('other', 'hash'), row('session', 'other')],
+  }));
+  await listApprovals();
+  attachFileHistory(root, { ...report, found: false }, { id: 'file', slot: 'session', contentHash: 'hash', at: 0 });
+  const history = root.querySelector('details')!;
+  await expand(history);
+  assert.equal(history.textContent!.match(/Approval/g)?.length, 1);
+  await expand(history);
+  setAccountScope({ kind: 'member', instance: 'example', subject: 'other' });
+  await expand(history);
+  assert.match(history.textContent!, /No local history/);
+  assert.equal(fetch.mock.callCount(), 1);
+});

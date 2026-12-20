@@ -4,6 +4,7 @@ import { jobDelivery, registerTrayUnsavedCheck, repeatSettings } from './jobs.ts
 import type { DeliveryResult } from './delivery-result.ts';
 
 export interface RenderRow {
+  history?: import('./creative-history.ts').HistoryEdge;
   id: string;
   title: string;
   phase: JobPhase;

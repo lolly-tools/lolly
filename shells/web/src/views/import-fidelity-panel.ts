@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { recordHistory } from '../components/creative-history.ts';
+import { importEdge } from '../lib/creative-history-feeds.ts';
 /**
  * Visual comparison and repair drawer for import fidelity reports (Plan 429).
  *
@@ -466,7 +468,7 @@ export function mountImportFidelityPanel(options: ImportFidelityPanelOptions): I
       retActions.appendChild(undoBtn);
     }
     retentionBanner.append(retTitle, retCopy, retActions);
-    body.appendChild(retentionBanner);
+    body.append(retentionBanner, recordHistory(importEdge({ project: report.id, revision: report.id }, report), retentionBanner));
 
     // Visual comparison area.
     const compare = document.createElement('div');

@@ -130,6 +130,8 @@ function errorMessage(response: Response, body: DeliveryWire | ErrorWire | null)
 
 function outcome(destination: OrgDeliveryDestination, delivery: DeliveryWire): SendOutcome {
   return {
+    receipt: { id: delivery.id, state: delivery.state,
+      destination: delivery.destinationId === destination.id ? destination.label : undefined },
     ...(delivery.url ? { url: delivery.url } : {}),
     label: delivery.state === 'delivered'
       ? `Delivered to ${destination.label}`
