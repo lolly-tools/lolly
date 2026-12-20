@@ -121,6 +121,7 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
         : t('If no file appears, check your browser’s download permissions or try a private window.');
     }
     const locked = result.busy || result.disposed;
+    if (open) open.disabled = locked;
     if (saveButton) saveButton.disabled = locked;
     retryButton.disabled = locked;
     revealButton.disabled = locked;
@@ -145,7 +146,7 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   retryButton.addEventListener('click', onRetry);
   revealButton.addEventListener('click', onReveal);
   makeAnotherButton?.addEventListener('click', onMakeAnother);
-  const unsubscribe = result.subscribe(paint);
+  const unsubscribe = result.subscribe(paint, paint);
 
   recovery.append(message);
   if (saveButton) recovery.append(saveButton);
@@ -156,6 +157,7 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
 
   return () => {
     unsubscribe();
+    open?.removeEventListener('click', onOpen);
     saveButton?.removeEventListener('click', onSave);
     retryButton.removeEventListener('click', onRetry);
     revealButton.removeEventListener('click', onReveal);

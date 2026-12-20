@@ -2,13 +2,14 @@
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { __resetJobsForTest, jobsSnapshot, jobPhase, startJob, trackDelivery, type JobHandle } from '../lib/jobs.ts';
+import { __resetJobsForTest, jobsSnapshot, subscribe, jobPhase, startJob, trackDelivery, type JobHandle } from '../lib/jobs.ts';
 import { attachRenderBatch, selectRenderTray, type RenderRow } from '../lib/render-tray-model.ts';
 import { DeliveryResult } from '../lib/delivery-result.ts';
 
 const dom = new JSDOM('<main></main>', { url: 'https://lolly.tools/' });
 const globals: Record<string, unknown> = globalThis;
-Object.assign(globals, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
+Object.assign(globals, { window: dom.window, document: dom.window.document, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement,
+  requestAnimationFrame: (fn: FrameRequestCallback) => { fn(0); return 1; },
   Event: dom.window.Event, CustomEvent: dom.window.CustomEvent });
 const { mountRenderTray } = await import('./render-tray.ts');
 const { mountJobToast } = await import('../lib/job-toast.ts');
@@ -219,7 +220,12 @@ test('a transfer from the inline bar stays silent and opens the captured revisio
   globals.history = dom.window.history;
   try {
     find('.render-toggle').click();
+    const target = find('main');
+    target.hidden = false;
+    target.tabIndex = -1;
+    target.focus();
     press('Open revision');
+    assert.equal(document.activeElement, target);
     assert.equal(dom.window.location.search, '?title=Original&format=png');
   } finally { delete globals.history; }
 });
@@ -293,4 +299,153 @@ test('drag changes the same pending order as buttons, and cancelling a group lea
   assert.match(b!.textContent, /Cancelled/);
   active.finish();
   assert.equal(jobsSnapshot().find(j => j.id === earlier.id)?.status, 'running');
+});
+
+test('replacement disposes inline files, a slow export clears the bar and navigation retains only the last file', async () => {
+  dom.window.HTMLCanvasElement.prototype.getContext = () => null;
+  const { deliverToBar, releaseDelivery, saveExportToAssets } = await import('./tool-actions/saving.ts');
+  const el = document.createElement('div');
+  el.innerHTML = '<div data-export-delivery></div>';
+  const surface = el.firstElementChild as HTMLElement;
+  const ta = { el, host: { assets: { add: async () => ({ id: 'asset', type: 'image' }) }, export: { download: async () => {} } }, experience: {} } as unknown as Parameters<typeof deliverToBar>[0];
+  const send = async (name: string, job?: JobHandle) => {
+    await deliverToBar(ta, new Blob([name], { type: 'image/png' }), name, name, job);
+    return ta.deliveryResult;
+  };
+  const first = await send('first.png');
+  const second = await send('second.png');
+  assert.ok(first?.disposed);
+  assert.equal(jobsSnapshot().length, 0);
+  assert.match(surface.textContent, /second.png ready/);
+  assert.equal(await send('slow.png', startJob({ title: 'Slow', capture })), null);
+  assert.ok(second?.disposed);
+  assert.ok(surface.hidden);
+  assert.equal(surface.textContent, '');
+  const inline = await send('inline.png');
+  await saveExportToAssets(ta, new Blob(['asset']), 'asset.png');
+  assert.ok(inline?.disposed);
+  assert.match(surface.textContent, /Saved asset.png to Assets/);
+  await send('last.png');
+  releaseDelivery(ta);
+  assert.deepEqual(jobsSnapshot().map(j => j.title), ['Slow', 'last.png']);
+});
+
+test('inherited batch without child captures publishes each rendering row', async () => {
+  const { runBatchWithProgress } = await import('../pro/run-overlay.ts');
+  const job = startJob({ title: 'Folder' });
+  const active = new Set<string>();
+  const off = subscribe(jobs => {
+    for (const row of selectRenderTray(jobs).groups[0]?.rows ?? []) {
+      if (row.phase === 'rendering') active.add(row.id);
+    }
+  });
+  try {
+    const rows = ['a', 'b'].map(uid => ({ uid, toolId: 'missing', values: {} }));
+    await runBatchWithProgress({ log: () => {} } as never, rows, { job, zipBaseName: 'Folder' });
+    assert.deepEqual([...active], ['a', 'b']);
+  } finally { off(); job.finish(); }
+});
+
+test('group actions keep their declared order and focused button after completion', () => {
+  const job = startJob({ title: 'Batch', capture, cancel: () => {} });
+  attachRenderBatch(jobsSnapshot()[0]!.capture!, {
+    rows: [{ id: 'a', title: 'A', phase: 'failed' }], retryFailed: () => {},
+  });
+  find('.render-toggle').click();
+  const controls = find('.render-group > .render-controls');
+  const rename = controls.lastElementChild as HTMLElement;
+  rename.focus();
+  job.finish();
+  assert.deepEqual(Array.from(controls.children, b => b.textContent), ['Retry failed', 'Rename group', 'Remove']);
+  assert.equal(document.activeElement, rename);
+});
+
+test('removing the last group moves focus to main', () => {
+  find('main').hidden = false;
+  startJob({ title: 'Last', capture }).finish();
+  find('.render-toggle').click();
+  find('.render-group > .render-controls button').focus();
+  press('Remove');
+  assert.equal(document.activeElement, find('main'));
+});
+
+test('scrolled rows follow measured height and lose virtual gaps when the list shrinks', () => {
+  const job = startJob({ title: 'Large', capture });
+  const rows: RenderRow[] = Array.from({ length: 500 }, (_, i) => ({ id: String(i), title: String(i), phase: 'done' }));
+  attachRenderBatch(jobsSnapshot()[0]!.capture!, { rows });
+  find('.render-toggle').click();
+  const list = find('.render-list');
+  list.scrollTop = 28000;
+  list.dispatchEvent(new Event('scroll'));
+  Object.defineProperty(list.firstElementChild!, 'offsetHeight', { value: 224 });
+  window.dispatchEvent(new Event('resize'));
+  assert.ok(list.querySelector('[data-index="125"]'));
+  assert.ok(list.children.length < 20);
+  list.scrollTop = 1120;
+  list.dispatchEvent(new Event('scroll'));
+  rows.length = 20;
+  job.finish();
+  assert.equal(list.style.getPropertyValue('--render-tail'), '');
+  assert.ok(Array.from(list.children).every(row => !(row as HTMLElement).style.marginBlockStart));
+});
+
+test('a queued head counts only the other waiting jobs', () => {
+  startJob({ title: 'Hidden', quiet: true });
+  startJob({ title: 'First', capture });
+  assert.equal(find('.render-toggle').textContent, 'First · Waiting');
+  startJob({ title: 'Next', capture });
+  assert.equal(find('.render-toggle').textContent, 'First · 1 waiting');
+});
+
+test('duplicate Remove prompts are suppressed and a pending confirmation cannot discard a saving file', async () => {
+  const job = startJob({ title: 'File', capture });
+  let finish!: () => void;
+  const write = new Promise<'saved'>(resolve => { finish = () => resolve('saved'); });
+  const output = new DeliveryResult({ filename: 'a', label: 'A', blob: new Blob() }, () => write);
+  trackDelivery(job, output);
+  job.finish();
+  find('.render-toggle').click();
+  allow = true;
+  press('Remove');
+  press('Remove');
+  press('Save ready');
+  await tick();
+  assert.equal(asked, 1);
+  assert.equal(output.disposed, false);
+  assert.equal(jobsSnapshot().length, 1);
+  finish();
+  await tick();
+});
+
+test('completion announces the edited group name', async () => {
+  const job = startJob({ title: 'Batch', capture });
+  attachRenderBatch(jobsSnapshot()[0]!.capture!, { rows: [{ id: 'a', title: 'A', phase: 'done' }] });
+  find('.render-toggle').click();
+  dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  await import('../components/confirm-dialog.ts');
+  press('Rename group');
+  await tick();
+  assert.equal(find('.render-sheet > .render-note').textContent, '');
+  (find('.modal-input') as HTMLInputElement).value = 'Holiday';
+  find('[data-act="ok"]').click();
+  await tick();
+  job.finish();
+  assert.match(find('.render-tray [aria-live]').textContent, /^Holiday · /);
+});
+
+test('rejected retry admission restores both retry callbacks', async () => {
+  const { runBatchWithProgress } = await import('../pro/run-overlay.ts');
+  const settings: Record<string, unknown> = {};
+  const rows = [{ toolId: 'missing', uid: 'original', values: {} }];
+  await runBatchWithProgress({ log: () => {} } as never, rows, { zipBaseName: 'Event', capture: { ...capture, settings } });
+  const group = () => selectRenderTray(jobsSnapshot()).groups[0]!;
+  const before = group();
+  settings.invalid = new Map();
+  await assert.rejects(async () => before.retryFailed!(), /plain data/);
+  assert.equal(group().retryFailed, before.retryFailed);
+  assert.equal(group().rows[0]!.retry, before.rows[0]!.retry);
+  delete settings.invalid;
+  await group().rows[0]!.retry!();
+  assert.ok(jobsSnapshot().some(j => j.attempt === 2));
 });

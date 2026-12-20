@@ -574,7 +574,11 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
             if (p.status === 'error') row.error = p.error;
           }
         }
-        if (p.status === 'rendering') { draw(`<strong>Rendering ${done + 1} / ${total}…</strong>${formatEtaSuffix(done)}`); return; }
+        if (p.status === 'rendering') {
+          if (tray) refreshJob(job.id);
+          draw(`<strong>Rendering ${done + 1} / ${total}…</strong>${formatEtaSuffix(done)}`);
+          return;
+        }
         // A cancel renders NOTHING - counting it as done over-reported "Rendered n / total"
         // by one and over-filled the bar on every cancelled run.
         if (p.status === 'cancelled') { appendLog(`<li class="pro-log-skip">Cancelled</li>`); draw(`<strong>Rendered ${done} / ${total}</strong>`); return; }
@@ -660,43 +664,55 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
 
     // A retry owns its frozen source rows and a new package. The original
     // archive stays available without sending its successful members again.
-    const rerun = (selection: typeof failedResults) => {
+    const rerun = async (selection: typeof failedResults) => {
       if (tray) checkAccess();
       if (isBatchRunActive()) throw new Error(t('Wait for the other export to finish.'));
+      const retries = selection.map(r => batch.rows[r.index]!);
+      const previous = retries.map(row => row.retry);
+      const retryFailed = batch.retryFailed;
       if (tray) {
-        for (const r of selection) batch.rows[r.index]!.retry = undefined;
+        for (const row of retries) row.retry = undefined;
         if (!batch.rows.some(row => row.retry)) batch.retryFailed = undefined;
       }
       const retryRows = selection.map(r => r.row);
-      return runBatchWithProgress<F>(host, retryRows, {
-        ...opts, mount: tray ? undefined : opts.mount,
-        // A retry is its OWN job: this run's handle (inherited or not) is settled by
-        // the time the button can be clicked, and reporting into a finished job is a
-        // silent no-op - the retry would render with no progress anywhere.
-        job: undefined,
-        capture: { ...recipe, destination: zipBaseName + (combinePdf ? '-retry.pdf' : '-retry.zip'), attempt: (recipe.attempt ?? 1) + 1 },
-        jobTitle: t('Retrying failed rows'),
-        // Its OWN zip: the first was saveBlob'd before this button could exist, so
-        // merging is impossible and pretending otherwise is the trap.
-        zipBaseName: `${zipBaseName}-retry`,
-        retryOf: `${zipBaseName}.zip`,
-        // SOURCE row numbers are preserved, so a retried row is still "row 7", not
-        // "row 1" - the concrete reason index identity had to land before retry.
-        srcIndex: selection.map(r => srcIndex?.[r.index] ?? r.index),
-        notes: selection.map(r => r.notes),
-        // The skipped rows were reported by the first run; re-listing them would
-        // double-count them across two manifests. The CSV likewise describes the
-        // original run and is not re-derived here.
-        skipped: [],
-        // …and with them, their findings: a retry renders only the rows that
-        // FAILED, so a skipped row's diagnostics belong to the first package alone.
-        skippedFindings: [],
-        csv: undefined,
-        // strongPassword / zipLock ride along in ...opts UNCHANGED: a retry that
-        // silently shipped in cleartext is the same class of bug the zip branch
-        // already refuses.
-        onRendered: undefined,
-      });
+      try {
+        return await runBatchWithProgress<F>(host, retryRows, {
+          ...opts, mount: tray ? undefined : opts.mount,
+          // A retry is its OWN job: this run's handle (inherited or not) is settled by
+          // the time the button can be clicked, and reporting into a finished job is a
+          // silent no-op - the retry would render with no progress anywhere.
+          job: undefined,
+          capture: { ...recipe, destination: zipBaseName + (combinePdf ? '-retry.pdf' : '-retry.zip'), attempt: (recipe.attempt ?? 1) + 1 },
+          jobTitle: t('Retrying failed rows'),
+          // Its OWN zip: the first was saveBlob'd before this button could exist, so
+          // merging is impossible and pretending otherwise is the trap.
+          zipBaseName: `${zipBaseName}-retry`,
+          retryOf: `${zipBaseName}.zip`,
+          // SOURCE row numbers are preserved, so a retried row is still "row 7", not
+          // "row 1" - the concrete reason index identity had to land before retry.
+          srcIndex: selection.map(r => srcIndex?.[r.index] ?? r.index),
+          notes: selection.map(r => r.notes),
+          // The skipped rows were reported by the first run; re-listing them would
+          // double-count them across two manifests. The CSV likewise describes the
+          // original run and is not re-derived here.
+          skipped: [],
+          // …and with them, their findings: a retry renders only the rows that
+          // FAILED, so a skipped row's diagnostics belong to the first package alone.
+          skippedFindings: [],
+          csv: undefined,
+          // strongPassword / zipLock ride along in ...opts UNCHANGED: a retry that
+          // silently shipped in cleartext is the same class of bug the zip branch
+          // already refuses.
+          onRendered: undefined,
+        });
+      } catch (error) {
+        if (tray) {
+          retries.forEach((row, i) => { row.retry = previous[i]; });
+          batch.retryFailed = retryFailed;
+          refreshJob(job.id);
+        }
+        throw error;
+      }
     };
     if (tray && !opts.saveFiles && !isCancelled()) {
       batch.repeat = () => {

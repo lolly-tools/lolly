@@ -54,10 +54,14 @@ function button(text: string, fn: () => void) {
 // Keep the actual controls alive across ticks, including the focused button.
 function actions(node: HTMLElement, items: Action[], report: Report) {
   const old = new Map(Array.from(node.querySelectorAll('button'), b => [b.textContent, b]));
-  for (const [name, run] of items) {
+  for (const [index, [name, run]] of items.entries()) {
     const control = old.get(name) ?? button(name, () => {});
     old.delete(name);
-    if (!control.parentNode) node.append(control);
+    if (node.children[index] !== control) {
+      const focused = document.activeElement === control;
+      node.insertBefore(control, node.children[index] ?? null);
+      if (focused) control.focus({ preventScroll: true });
+    }
     control.onclick = async () => {
       try { await run(); }
       catch (error) { report(error instanceof Error ? error.message : t('Try again.')); }
@@ -137,7 +141,11 @@ function contactSheet(report: Report) {
     const count = group.rows.length;
     const virtual = count > 30;
     list.classList.toggle('render-virtual', virtual);
-    const start = virtual ? Math.max(0, Math.min(count - 1, Math.floor(list.scrollTop / pitch) - 3)) : 0;
+    if (!virtual) list.style.removeProperty('--render-tail');
+    const sample = list.querySelector<HTMLElement>('.render-row');
+    if (virtual && sample) pitch = sample.offsetHeight || pitch;
+    const offset = Math.min(list.scrollTop, Math.max(0, count * pitch - list.clientHeight));
+    const start = virtual ? Math.max(0, Math.floor(offset / pitch) - 3) : 0;
     const end = virtual ? Math.min(count, start + Math.ceil((list.clientHeight || 480) / pitch) + 7) : count;
     for (const [i, row] of mounted) {
       if (i < count && ((i >= start && i < end) || row.node.contains(document.activeElement))) continue;
@@ -158,11 +166,13 @@ function contactSheet(report: Report) {
         list.insertBefore(row.node, after ?? null);
         mounted.set(i, row);
       }
+      if (!virtual) row.node.style.marginBlockStart = '';
       row.node.setAttribute('aria-setsize', String(count));
       row.update(group.rows[i]!, group);
     }
     if (!virtual) return;
-    pitch = mounted.get(start)?.node.offsetHeight || pitch;
+    // On first mount there was no row to measure before computing the window.
+    if (!sample && mounted.get(start)?.node.offsetHeight) return paint();
     let last = -1;
     for (const child of Array.from(list.children)) {
       const index = Number(child.getAttribute('data-index'));
@@ -170,6 +180,7 @@ function contactSheet(report: Report) {
       last = index;
     }
     list.style.setProperty('--render-tail', (count - last - 1) * pitch + 'px');
+    if (list.scrollTop !== offset) list.scrollTop = offset;
   }
   list.onscroll = paint;
   list.onkeydown = event => {
@@ -250,6 +261,8 @@ function groupCard(report: Report, confirm: () => Promise<boolean>) {
     }]);
     if (!group.active) items.push([t('Remove'), async () => {
       if (group.unsaved && !await confirm()) return;
+      const current = selectRenderTray(jobsSnapshot()).groups.find(g => g.id === group.id);
+      if (!current || current.active || current.output?.busy) return;
       for (const root of group.roots) dismissJob(root.id);
       output?.dispose();
       for (const row of group.rows) row.delivery?.dispose();
@@ -266,12 +279,20 @@ function compact(groups: TrayGroup[], queue: string[]) {
   const title = groupNames.get(job.capture!) || head.title;
   const name = job.phase === 'rendering' && job.capture?.destination === 'download'
     ? t('Rendering {name}', { name: title }) : title;
-  if (head.active && queue.length) return t('{name} · {n} waiting', { name, n: queue.length });
+  const waiting = queue.filter(id => id !== job.id).length;
+  if (head.active && waiting) return t('{name} · {n} waiting', { name, n: waiting });
   if (job.phase === 'rendering' && head.rows[0]?.job === job) return name;
   return [name, summary(head)].join(' · ');
 }
 
 export function mountRenderTray(confirm = confirmDiscard) {
+  let confirming = false;
+  async function confirmOnce() {
+    if (confirming) return false;
+    confirming = true;
+    try { return await confirm(); }
+    finally { confirming = false; }
+  }
   const root = element('div', 'render-tray');
   const panel = element('aside', 'render-sheet');
   panel.id = 'render-sheet';
@@ -301,13 +322,13 @@ export function mountRenderTray(confirm = confirmDiscard) {
     cards.clear();
     body.replaceChildren();
   }
-  function show(open: boolean) {
+  function show(open: boolean, restoreFocus = true) {
     panel.hidden = !open;
     toggle.hidden = open;
     toggle.setAttribute('aria-expanded', String(open));
     if (open) {
-      const dismiss = () => { overlay?.disown(); show(false); };
-      overlay = registerOverlay({ nav: dismiss, pop: dismiss });
+      const dismiss = (restore: boolean) => { overlay?.disown(); show(false, restore); };
+      overlay = registerOverlay({ nav: () => dismiss(false), pop: () => dismiss(true) });
       render(jobsSnapshot());
       close.focus();
     } else {
@@ -315,7 +336,7 @@ export function mountRenderTray(confirm = confirmDiscard) {
       overlay = undefined;
       label(message, '');
       release();
-      toggle.focus({ preventScroll: true });
+      if (restoreFocus && !root.hidden) toggle.focus({ preventScroll: true });
     }
   }
   panel.onkeydown = event => {
@@ -332,6 +353,13 @@ export function mountRenderTray(confirm = confirmDiscard) {
       cards.get(id)?.card.remove();
       cards.delete(id);
     }
+    if (!groups.length && root.contains(document.activeElement)) {
+      const main = document.querySelector<HTMLElement>('#view, main');
+      if (main) {
+        if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+        main.focus({ preventScroll: true });
+      }
+    }
     root.hidden = !groups.length;
     if (!groups.length) { label(live, ''); if (!panel.hidden) show(false); return; }
     label(toggle, compact(groups, queue));
@@ -342,10 +370,10 @@ export function mountRenderTray(confirm = confirmDiscard) {
         const previous = milestones.get(group.id);
         milestones.set(group.id, milestone);
         const alreadyReported = group.roots[0]?.recovered && (!previous || previous === 'active');
-        if (!alreadyReported) announcements.push(group.title + ' · ' + summary(group));
+        if (!alreadyReported) announcements.push((groupNames.get(group.roots[0]!.capture!) || group.title) + ' · ' + summary(group));
       }
       if (panel.hidden) continue;
-      const card = cards.get(group.id) ?? groupCard(report, confirm);
+      const card = cards.get(group.id) ?? groupCard(report, confirmOnce);
       cards.set(group.id, card);
       if (body.children[index] !== card.card) {
         const focused = document.activeElement as HTMLElement | null;
