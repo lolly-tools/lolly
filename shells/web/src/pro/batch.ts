@@ -136,7 +136,7 @@ export type BatchResult<F = unknown> =
 export type BatchProgress<F = unknown> =
   | (BatchRowRef & { total: number; status: 'cancelled' })
   | (BatchRowRef & { total: number; status: 'rendering'; row: BatchRow })
-  | (BatchRowRef & BatchRowNotes<F> & { total: number; status: 'done'; row: BatchRow; name: string; blob: Blob; fmt: string; ms: number })
+  | (BatchRowRef & BatchRowNotes<F> & { total: number; status: 'done'; row: BatchRow; name: string; url: string; blob: Blob; fmt: string; ms: number })
   | (BatchRowRef & BatchRowNotes<F> & { total: number; status: 'error'; row: BatchRow; error: string });
 
 /**
@@ -398,7 +398,7 @@ export async function runBatch<F = unknown>(
       if (isCancelled?.()) { onProgress?.({ index: i, total, status: 'cancelled' }); break; }
       files.push({ name, blob, ms, fmt, url }); // fmt distinguishes pdf-cmyk from pdf; url = reopen-in-Lolly link
       results.push({ index: i, row, ok: true, name, size: blob.size, ms, notes: notesFor(i) });
-      onProgress?.({ index: i, total, status: 'done', row, name, blob, fmt, ms, notes: notesFor(i) });
+      onProgress?.({ index: i, total, status: 'done', row, name, url, blob, fmt, ms, notes: notesFor(i) });
       playSfx('ding'); // a quiet, satisfying "one done" - fires for EVERY render path through runBatch
     } catch (err) {
       if (isCancelled?.()) { onProgress?.({ index: i, total, status: 'cancelled' }); break; }

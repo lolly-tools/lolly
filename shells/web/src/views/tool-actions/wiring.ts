@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { shareUrlState } from '../../lib/share-privacy.ts';
+import { needsShareReview, shareUrlState } from '../../lib/share-privacy.ts';
 /**
  * actions bar: event wiring, done at mount.
  *
@@ -16,6 +16,7 @@ import { CENTRE_LOW } from '../../bridge/audio-envelope.ts';
 import { _exportNotice, _setExportNoticeSink } from '../../bridge/export-notice.ts';
 import { linkHelpDescriptions, wireHelpTips } from '../../components/help-tip.js';
 import { t, tRaw } from '../../i18n.ts';
+import { directRender } from '../../lib/direct-render.ts';
 import { deliverBatchFile, releaseBackgroundDelivery } from '../../lib/background-delivery.ts';
 import { approvalPdfPreview, approvalWantsArtifact, openApprovalRequest } from '../../lib/approval-request.ts';
 import { isAudioFormat as isAudioFmt } from '../../lib/audio-encode.js';
@@ -757,7 +758,8 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         // on a disabled button with no signal. Show progress and tell assistive tech.
         btn.textContent = 'Exporting…';
       }
-      announce('Exporting…');
+      const direct = forReview || liveTake || experience.recordDeviceActivity === false ? undefined : directRender(manifest.name, fmt);
+      if (!direct) announce('Exporting…');
 
       // Surface the export-quality degradations the bridge would otherwise only
       // console.log (host.log is console-only): the frame rate was lowered to fit the
@@ -1224,14 +1226,20 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         // vouch for. A later retry re-hands those bytes; it never re-renders, re-stamps
         // provenance, re-encrypts a ZIP or records a revision (the history and library
         // writes further down run once, for the export, not for a retry).
+        const model = direct && runtime.getModel();
+        const { w, h } = ta.dims.rawDims();
+        const revisionPath = model && !model.some(input => needsShareReview(input) || input.type === 'file')
+          ? `/t/${manifest.id}?${shareUrlState(model, { format: fmt, width: w, height: h, unit: ta.refresh.dimUnit(), dpi: ta.dims.dimDpi(), tokenSelection: runtime.tokenSelection })}`
+          : undefined;
         const deliver = async (blob: Blob, name: string): Promise<void> => {
           if (forReview) { reviewFile = { blob, name }; return; }
-          if (!el?.isConnected) {
+          const job = direct?.delivery(!el?.isConnected);
+          if (!el?.isConnected && !job) {
             await deliverBatchFile(undefined, undefined, { blob, filename: name, label: name }, host);
             return;
           }
           const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          await ta.saving.deliverToBar(blob, name, tRaw('{name} · exported {time}', { name, time }));
+          await ta.saving.deliverToBar(blob, name, tRaw('{name} · exported {time}', { name, time }), job, revisionPath);
         };
         const framePages = framePick.kind === 'page' ? [pageEls[framePick.index]!] : pageEls;
         const notesHandout =
@@ -1635,7 +1643,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
           btn.removeAttribute('aria-busy');
           restoreDownload();
           btn.toggleAttribute('disabled', false);
-          announce(t('Export cancelled'));
+          if (!direct?.failed()) announce(t('Export cancelled'));
           return;
         }
         console.error('Export failed:', err);
@@ -1650,7 +1658,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
               ? raw
               : 'Export failed - try again';
         btn.textContent = why;
-        announce(why, { assertive: true });
+        if (!direct?.failed(why)) announce(why, { assertive: true });
         setTimeout(() => {
           restoreDownload();
           btn.toggleAttribute('disabled', false);
@@ -1660,6 +1668,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         // Save As is armed before the shared render begins. If the render fails
         // before host.export.download consumes it, never let that one-shot choice
         // leak into a later ordinary Download.
+        direct?.close();
         desktopExport?.cancelSaveAs();
         // The staged click deck goes back exactly (plans/184 R3) - before anything else
         // reads the canvas, and whether the export finished, failed or was cancelled.
@@ -1672,7 +1681,6 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
       btn.removeAttribute('aria-busy');
       restoreDownload();
       btn.toggleAttribute('disabled', false);
-      if (!forReview) announce('Export complete');
       // (b) A calm, visible line on the card for each degradation, honest not alarmed.
       if (degradeNote && degradedNotes.length) {
         degradeNote.textContent = degradedNotes.join(' ');

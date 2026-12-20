@@ -19,6 +19,7 @@
  * owns that). Lazy-loaded, like matte-dialog / extract-audio.
  */
 import { mountModal } from '../components/modal.ts';
+import { renderTrayActive } from '../lib/jobs.ts';
 import { videoSchedule, videoScheduleHtml } from '../lib/video-schedule.ts';
 import { escapeHtml } from '../lib/html.ts';
 import { t, tRaw } from '../i18n.ts';
@@ -377,6 +378,7 @@ export function openVideoJobDialog(host: VideoJobHost, opts: VideoJobDialogOpts)
         onComplete: (ref) => opts.onComplete?.(ref),
         onError: (err) => host.log?.('error', 'Video job failed', { error: String(err) }),
       });
+      if (renderTrayActive()) { finish(); return; }
       showStatus(t('Working in the background. It will appear in Assets when it’s done.'));
       // Let the message land, then close: the toast takes it from here.
       setTimeout(finish, 900);

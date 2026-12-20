@@ -24,6 +24,8 @@
  */
 import './download-recovery.css';
 import { t, tRaw } from '../i18n.ts';
+import { openOutput } from './direct-render.ts';
+import { isRaster } from './render-tray-model.ts';
 import { DeliveryResult } from './delivery-result.ts';
 import type { Deliver, DeliveryReport, PreparedFile, SavedReceipt } from './delivery-result.ts';
 import { chooseLocationDeliver, deliverFile } from './deliver-file.ts';
@@ -79,6 +81,10 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   const message = document.createElement('span');
   message.className = 'download-recovery-message';
 
+  const open = isRaster(file.blob) && typeof URL.createObjectURL === 'function'
+    ? control(t('Open'), tRaw('Open {name}', { name: file.filename })) : null;
+  const onOpen = () => openOutput(result);
+  open?.addEventListener('click', onOpen);
   const canSave = result.canSave;
   // Save first where a location-choosing path exists: it is the one action that can
   // confirm the file. tRaw: these land in aria-label attributes and textContent
@@ -144,6 +150,7 @@ export function mountDownloadRecovery(status: HTMLElement, result: DeliveryResul
   recovery.append(message);
   if (saveButton) recovery.append(saveButton);
   recovery.append(retryButton);
+  if (open) recovery.append(open);
   status.replaceChildren(summary, label, recovery);
   paint();
 

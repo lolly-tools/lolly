@@ -90,7 +90,9 @@ export interface Job {
   readonly quiet?: boolean;
   readonly parentId?: string;
   readonly capture?: RenderCapture;
-  readonly location: 'this-tab';
+  readonly recovered?: boolean;
+  outputExpired?: boolean;
+  readonly location: 'this-tab' | 'work';
   readonly attempt: number;
   readonly actions: readonly JobAction[];
   phase: JobPhase;
@@ -129,9 +131,12 @@ export interface JobHandle {
 }
 
 export interface StartJobOpts {
+  /** An inline surface has already announced this result. */
+  recovered?: boolean;
   parentId?: string;
   capture?: RenderCapture;
   schedule?: Schedule;
+  repeat?: () => JobHandle;
   retry?: () => JobHandle;
   canRetry?: () => boolean;
   /** Shown in the toast. Callers pass a `t()`-localized string. */
@@ -172,6 +177,7 @@ export const RETENTION = { ms: 6000 };
 
 interface JobEntry {
   job: Job;
+  repeat?: () => JobHandle;
   retry?: () => JobHandle;
   canRetry?: () => boolean;
   delivery?: DeliveryResult;
@@ -262,8 +268,10 @@ function settle(e: JobEntry): void {
 /** Drop a terminal job from the list after the retention window. */
 function scheduleprune(e: JobEntry): void {
   if (e.pruneTimer) clearTimeout(e.pruneTimer);
+  e.pruneTimer = undefined;
   if (e.job.phase === 'saving' && e.delivery && !e.delivery.disposed) return;
   if (e.dismissed) { drop(e); return; }
+  if (inRenderTray(e.job)) return;
   const ms = Math.max(0, RETENTION.ms);
   e.pruneTimer = setTimeout(() => {
     drop(e);
@@ -303,6 +311,7 @@ export function startJob(opts: StartJobOpts): JobHandle {
     heavy,
     cancellable: typeof opts.cancel === 'function',
     ...(opts.quiet ? { quiet: true } : {}),
+    ...(opts.recovered ? { recovered: true } : {}),
     parentId: opts.parentId,
     capture: opts.capture && captureData(opts.capture),
     attempt: opts.capture?.attempt ?? 1,
@@ -313,7 +322,7 @@ export function startJob(opts: StartJobOpts): JobHandle {
     progress: null,
     createdAt: Date.now(),
   };
-  const entry: JobEntry = { job, retry: opts.retry, canRetry: opts.canRetry, cancel: opts.cancel, resolveStarted, startedSettled: false, cancelled: false, ownsSlot: false, retainSlotOnCancel: opts.retainSlotOnCancel !== false };
+  const entry: JobEntry = { job, repeat: opts.repeat, retry: opts.retry, canRetry: opts.canRetry, cancel: opts.cancel, resolveStarted, startedSettled: false, cancelled: false, ownsSlot: false, retainSlotOnCancel: opts.retainSlotOnCancel !== false };
   const pending = heavy && opts.schedule === 'queue_next' ? entries.findIndex(e => e.job.status === 'queued') : -1;
   if (pending < 0) entries.push(entry);
   else entries.splice(pending, 0, entry);
@@ -439,6 +448,17 @@ export function schedulingActions(): readonly Schedule[] {
   return [heavyBusy() ? 'queue_next' : 'render_now', 'add_to_queue'];
 }
 
+/** Move only waiting reservations. A coordinator moves its one pending child. */
+export function moveQueuedJob(id: string, target: string): void {
+  const position = (key: string) => entries.findIndex(({ job }) =>
+    job.status === 'queued' && (job.id === key || job.parentId === key));
+  const from = position(id);
+  const to = position(target);
+  if (from < 0 || to < 0 || from === to) return;
+  entries.splice(to, 0, ...entries.splice(from, 1));
+  emit();
+}
+
 export function promoteJob(id: string): void {
   const i = entries.findIndex(e => (e.job.id === id || e.job.parentId === id) && e.job.status === 'queued');
   const first = entries.findIndex(e => e.job.status === 'queued');
@@ -469,6 +489,7 @@ export function trackDelivery(handle: JobHandle, delivery: DeliveryResult): void
   if (e?.job.status !== 'running') return;
   e.unsubscribe?.();
   e.delivery = delivery;
+  e.job.outputExpired = false;
   const update = () => {
     if (e.cancelled || e.job.status === 'failed' || delivery.disposed) return;
     e.job.phase = delivery.state === 'saved' ? 'saved' : delivery.state === 'saving' ? 'saving'
@@ -486,6 +507,7 @@ export function trackDelivery(handle: JobHandle, delivery: DeliveryResult): void
       if (e.job.status === 'done') scheduleprune(e);
     } else if (e.job.phase === 'ready_to_save' || e.job.phase === 'waiting_for_you') {
       e.job.phase = 'done';
+      e.job.outputExpired = true;
     }
     emit();
   };
@@ -498,6 +520,45 @@ export function saveJob(id: string): void {
   const e = entries.find(x => x.job.id === id);
   if (!e?.delivery || !snapshot(e).actions.includes('save')) return;
   void (e.delivery.canSave ? e.delivery.save() : e.delivery.retry());
+}
+
+// The tray owns captured renders until explicit removal. Other jobs keep the
+// short toast lifetime. Neither retention policy reserves a scheduler slot.
+let trayActive = false;
+export function inRenderTray(job: Job): boolean {
+  return trayActive && !!job.capture && !job.quiet && !job.parentId;
+}
+
+export function setRenderTrayActive(active: boolean): void {
+  trayActive = active;
+  for (const e of entries) {
+    if (e.job.capture && !e.job.quiet && isTerminal(e.job.status) && !e.ownsSlot) scheduleprune(e);
+  }
+  emit();
+}
+
+export function renderTrayActive(): boolean { return trayActive; }
+
+/** Folder exports only know their render settings after asynchronous preflight.
+ * Keep their existing heavy reservation when handing them to the tray. */
+export function captureBatchJob(handle: JobHandle, capture: RenderCapture): void {
+  const entry = entries.find(e => e.job.id === handle.id);
+  if (!trayActive || !entry || entry.job.capture || entry.job.quiet || isTerminal(entry.job.status)) return;
+  Object.assign(entry.job, { capture: captureData(capture) });
+  emit();
+}
+
+export function refreshJob(id: string): void {
+  if (entries.some(e => e.job.id === id)) emit();
+}
+
+export function jobDelivery(id: string): DeliveryResult | undefined {
+  return entries.find(e => e.job.id === id)?.delivery;
+}
+
+export function repeatSettings(id: string): (() => JobHandle) | undefined {
+  const e = entries.find(x => x.job.id === id);
+  return e?.job.status === 'done' ? e.repeat : undefined;
 }
 
 /** The current jobs, newest last, as an immutable snapshot. */
@@ -550,6 +611,7 @@ function errText(err: unknown): string {
 /** Test-only: drop every job and listener, and clear pending prune timers. */
 export function __resetJobsForTest(): void {
   for (const e of entries) { e.unsubscribe?.(); if (e.pruneTimer) clearTimeout(e.pruneTimer); }
+  trayActive = false;
   entries.length = 0;
   listeners.clear();
   seq = 0;

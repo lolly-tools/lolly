@@ -9,6 +9,8 @@
  */
 import { announce } from '../../a11y.js';
 import { t, tRaw } from '../../i18n.ts';
+import { retainInline } from '../../lib/direct-render.ts';
+import { trackDelivery, type JobHandle } from '../../lib/jobs.ts';
 import { DeliveryResult } from '../../lib/delivery-result.ts';
 import { chooseLocationDeliver, deliverFile } from '../../lib/deliver-file.ts';
 import { mountDownloadRecovery } from '../../lib/download-recovery.ts';
@@ -236,16 +238,16 @@ export async function quickSaveFolder(ta: ActionsCtx): Promise<string | null> {
 /** Hand finished bytes to the export bar: the one delivery result and its recovery
  *  control. The bytes are retained before the first attempt, so a failed write leaves
  *  the same file available to retry. */
-export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, label: string): Promise<void> {
+export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, label: string, job?: JobHandle, revisionPath?: string): Promise<void> {
   const { el, host } = ta;
   ta.deliveryUnmount?.(); ta.deliveryUnmount = null;
   ta.deliveryResult?.dispose();
   const result = new DeliveryResult(
-    { blob, filename: name, label },
+    { blob, filename: name, label, revisionPath },
     (again, againName) => deliverFile(host, again, againName),
     chooseLocationDeliver(host),
   );
-  ta.deliveryResult = result;
+  if (!job) ta.deliveryResult = result;
   const surface = el!.querySelector<HTMLElement>('[data-export-delivery]');
   let lastAnnounced: string | null = null;
   const emitDelivery = (): void => {
@@ -258,6 +260,13 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
       detail: { ok, state: result.state, cancelled: result.lastOutcome === 'cancelled' },
     }));
   };
+  if (job) {
+    trackDelivery(job, result);
+    await result.retry();
+    job.finish();
+    emitDelivery();
+    return;
+  }
   const offDelivery = result.subscribe(emitDelivery);
   if (surface) {
     surface.hidden = false;
@@ -268,6 +277,7 @@ export async function deliverToBar(ta: ActionsCtx, blob: Blob, name: string, lab
     ta.deliveryUnmount = () => {
       offDelivery();
       unmountRecovery();
+      if (ta.experience.recordDeviceActivity !== false && retainInline(result)) ta.deliveryResult = null;
     };
   } else {
     ta.deliveryUnmount = offDelivery;
