@@ -1228,7 +1228,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   'views/assets/downloads.ts': 1,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
   'views/assets/swatch-set.ts': 1,   // 2026-10-19: the swatch format menu - menuItemHtml rows (label and reason escape()d there), the count and the fit notes through escape(), icons from the fixed registry; the same body-popover pattern as actions.ts Open with
   'views/assets/swatch-details.ts': 1,   // 2026-10-19: the swatch sheet's chart - renderSliceChart (lib/oklch-slice.ts) markup, numeric geometry plus the swatch label through its escapeHtml, the same injection the brand editor and the Colour Lab make
-  'lib/job-toast.ts': 2,   // +2 2026-08-17 (plan 124 WP-F): the pill + panel innerHTML - title/note/id/count all ESC()d
+  'lib/job-toast.ts': 1,   // The pill and panel share one innerHTML assignment.
   'lib/perf-hud.ts': 1,    // +1 2026-08-18 (perf-hud flag): root.innerHTML = scaffold() - only icon() glyphs + tRaw() strings, no interpolated values; the live FPS number is written via textContent, not markup
   'views/video-job-dialog.ts': 1, // +1 2026-08-18 (plan 124 WP-G): the Resolution <select> rebuild (resSel.innerHTML) - resOptionHtml() emits a numeric px value + an escapeHtml()d "{px}p" label, no user text
   'views/grade-inline.ts': 1, // +1 2026-08-20: the still-grade mode's work.innerHTML - static controls; every interpolation is escapeHtml()d (t() labels, the whitelisted PRESET_LUTS ids/labels, format values)

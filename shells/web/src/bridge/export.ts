@@ -95,7 +95,7 @@ import { rasterStyle, coverRasterStyle } from './export-raster-style.ts';
 import { DESIGN_STILL_RASTER_FORMATS, designExportRouteFields } from '../../../../engine/src/design-export-route.ts';
 import { outlineSvgTextRuns } from './export-svg-text-runs.ts';
 import { buildLinearGradientEl, buildRadialGradientEl } from './export-gradients.ts';
-import { assertExportReady, browserExportProgress } from './export-progress.ts';
+import { assertExportReady, browserExportProgress, withDirectExport } from './export-progress.ts';
 import { _exportNotice } from './export-notice.ts';
 
 export { videoSupport, cmykTiffSupport, tiffSupport } from './format-support.ts';
@@ -218,7 +218,7 @@ export function createExportAPI(host: WebHost) {
         // its teardown clears the sandbox iframe and url cache from under THIS render.
         await drainNodeRasters();
         // In step with the live page's fallback fonts, and one card note for what they drew.
-        return await withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node);
+        return await withDirectExport(() => withFallbackFonts(() => renderFormat(node, format, browserExportProgress(opts)), node));
       } finally {
         restoreMotion();
         resumeThumbRasters();

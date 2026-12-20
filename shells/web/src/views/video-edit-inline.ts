@@ -43,6 +43,7 @@
  */
 
 import '../styles/parts/asset-shared.css';
+import { videoSchedule, videoScheduleHtml } from '../lib/video-schedule.ts';
 import { escapeHtml } from '../lib/html.ts';
 import { t, tRaw } from '../i18n.ts';
 import { applyGrainVignette, applyLutFrame, GRAIN_REF_LONG_EDGE, parseLutText, type GradeLut } from '@lolly/engine';
@@ -417,6 +418,7 @@ export async function mountInlineVideoEdit(host: VideoJobHost, env: VideoEditInl
         <p class="cat-vid-note">${escapeHtml(t('Drag either end of the strip to choose what is kept. The frame shows the cut as you drag.'))}</p>
         <label class="field-toggle cat-vid-snap"><input type="checkbox" class="field-check" data-snap> ${escapeHtml(t('Snap to a keyframe for an instant, lossless trim'))}</label>
       </div>
+      ${videoScheduleHtml()}
       <p class="cat-vid-error" data-error hidden></p>
       <p class="cat-vid-refusal" data-refusal hidden></p>
     </div>`;
@@ -1185,6 +1187,7 @@ export async function mountInlineVideoEdit(host: VideoJobHost, env: VideoEditInl
       const req = buildRequest();
       const { runVideoJobAsJob } = await import('../lib/video-jobs.ts');
       runVideoJobAsJob(host, req, {
+        schedule: videoSchedule(work),
         onComplete: (made) => {
           // The mode is long gone by now; the catalog treats a ref as
           // "refresh the grid", so a landing job is never a surprise modal.

@@ -160,6 +160,7 @@ export function notesFromFindings<F>(
 
 /** Options controlling a batch run. */
 export interface RunBatchOpts<F = unknown> {
+  scheduleRow?: <T>(row: BatchRow, index: number, render: () => Promise<T>) => Promise<T>;
   format?: string;
   unit?: string;
   dpi?: number;
@@ -313,7 +314,7 @@ function uniqueName(used: Set<string>, base: string, ext: string, pathAware = fa
 export async function runBatch<F = unknown>(
   rows: BatchRow[],
   host: HostV1,
-  { format, unit, dpi, onProgress, isCancelled, pathAware = false, strongPassword, imprint, profile, bleed, marks, notes }: RunBatchOpts<F> = {},
+  { format, unit, dpi, scheduleRow, onProgress, isCancelled, pathAware = false, strongPassword, imprint, profile, bleed, marks, notes }: RunBatchOpts<F> = {},
 ): Promise<{ files: BatchFile[]; results: BatchResult<F>[] }> {
   const files: BatchFile[] = [];
   const results: BatchResult<F>[] = [];
@@ -370,13 +371,14 @@ export async function runBatch<F = unknown>(
       const printed: BatchRow = { ...row, ...printSettingsFor(row, { profile, bleed, marks }, format) };
       const t0 = Date.now();
       // A tune kept from the music generator renders to audio, as its own Download does.
-      const { blob, format: fmt, url } = isMusicRow(row)
+      const render = async () => isMusicRow(row)
         ? await (await import('../lib/music-render.ts')).renderMusicFile(host, String(row.values?.params ?? ''))
         : await renderRowToBlob(printed as Parameters<typeof renderRowToBlob>[0], host, {
           format: row.format || format, width: row.outWidth, height: row.outHeight, unit: rowUnit as NonNullable<Parameters<typeof renderRowToBlob>[2]>['unit'], dpi: rowDpi, strongPassword, imprint,
           // The page this row draws (`s`), and the size it draws it at (plan 377).
           page: rowPage(row), size: row.size,
         });
+      const { blob, format: fmt, url } = await (scheduleRow ? scheduleRow(row, i, render) : render());
       const ms = Date.now() - t0; // render time, surfaced in the zip manifest
       // Per-row filename wins for the stem (extension stripped - we add the
       // format's); else the tool id. Either way it's prefixed with the row number
@@ -393,11 +395,13 @@ export async function runBatch<F = unknown>(
         ? `${stem.slice(0, slash + 1)}${seq}-${stem.slice(slash + 1)}`
         : `${seq}-${stem}`;
       const name = uniqueName(usedNames, base, extFor(fmt), pathAware);
+      if (isCancelled?.()) { onProgress?.({ index: i, total, status: 'cancelled' }); break; }
       files.push({ name, blob, ms, fmt, url }); // fmt distinguishes pdf-cmyk from pdf; url = reopen-in-Lolly link
       results.push({ index: i, row, ok: true, name, size: blob.size, ms, notes: notesFor(i) });
       onProgress?.({ index: i, total, status: 'done', row, name, blob, fmt, ms, notes: notesFor(i) });
       playSfx('ding'); // a quiet, satisfying "one done" - fires for EVERY render path through runBatch
     } catch (err) {
+      if (isCancelled?.()) { onProgress?.({ index: i, total, status: 'cancelled' }); break; }
       // `err` is unknown in a strict catch; read `.message` off it exactly as the
       // JS did (cast is erased, runtime behaviour unchanged).
       results.push({ index: i, row, ok: false, error: String((err as { message?: unknown })?.message ?? err), notes: notesFor(i) });

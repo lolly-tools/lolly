@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { setPreviewPrincipal, setPreviewPolicy } from '../lib/preview-scope.ts';
 /**
  * org/ - the single seam through which a deployment's OPTIONAL control plane
  * talks to this shell.
@@ -636,6 +637,7 @@ export async function signOutOfInstance(): Promise<boolean> {
 /** What a sign-out forgets on this device (see signOutOfInstance), once the instance has
  *  ended the session: the team-document origins first (plan 75 G17), then the member. */
 async function forgetMemberHere(): Promise<void> {
+  setPreviewPrincipal('', true);
   unregisterWorkspaceSocial?.();
   unregisterWorkspaceSocial = null;
   stopCampaignCalendar();
@@ -1247,6 +1249,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       return null;
     }
     syncAccountScope();
+    setPreviewPrincipal(session?.kind === 'member' ? session.user.sub : session?.kind === 'guest' ? crypto.randomUUID() : '');
     const isMember = session?.kind === 'member';
     setAgentInviteAvailability(isMember, auth.documentAgentPath);
     setAccountAgentAvailability(isMember, auth.accountAgentPath);
@@ -1306,6 +1309,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       }
       // Before boot's first navigate reads the address: first-use settings + home view.
       syncAccountScope();
+      setPreviewPolicy(JSON.stringify([orgConfigState?.instance, orgConfigState?.tools, orgConfigState?.can, orgConfigState?.partner]));
       applyFirstExperience(orgConfigState);
       applyHomeView(orgConfigState);
       applyProfilePolicy(orgConfigState);

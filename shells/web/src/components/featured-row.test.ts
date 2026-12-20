@@ -752,3 +752,105 @@ test('gallery mobile CSS keeps free vertical momentum scroll and fluid card caro
   assert.doesNotMatch(css, /scroll-snap-stop:\s*always/, 'card preview slides must not hard-stop every flick');
   assert.match(css, /\.gcar-track\s*\{[^}]*touch-action:\s*pan-x pan-y/);
 });
+
+test('a static featured tile filters before limiting and swaps its original-index link after decode', async t => {
+  const { previewSeams } = await import('../lib/featured-render.ts');
+  const tasks: Array<{ run(): Promise<void> }> = [];
+  const queue = { add: (task: typeof tasks[number]) => tasks.push(task), wake() {} } as unknown as PreviewQueue;
+  const f = fixture(t, 'gallery', true, 1, undefined, false, {
+    previewQueue: queue,
+    entries: [{ id: 'ink', name: 'Ink', formats: ['svg'], galleryPreview: true, featured: { blurb: '' }, examples: [
+      { theme: 'dark', values: {}, label: 'Night' }, { theme: 'light', values: {}, label: 'Day' },
+    ] }],
+  });
+  const win = f.mount.ownerDocument.defaultView!;
+  Object.assign(globalThis, { HTMLAnchorElement: win.HTMLAnchorElement });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'HTMLAnchorElement'); });
+  t.mock.method(previewSeams, 'cached', async () => 'data:image/svg+xml,preview');
+  win.HTMLImageElement.prototype.decode = async () => {};
+  Object.defineProperties(win.HTMLImageElement.prototype, { complete: { value: true }, naturalWidth: { value: 120 } });
+  await tasks.shift()!.run();
+  const stage = f.mount.querySelector('.ftile-stage')!;
+  const day = stage.querySelector('img')!;
+  assert.equal(day.dataset.look, '1');
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  win.HTMLImageElement.prototype.decode = () => gate;
+  f.mount.ownerDocument.documentElement.dataset.theme = 'dark';
+  f.handle.refreshTheme();
+  const pending = tasks.shift()!.run();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stage.querySelector('img'), day);
+  release();
+  await pending;
+  assert.equal(stage.querySelector('img')?.dataset.look, '0');
+  assert.equal(stage.querySelector('img')?.title, 'Night');
+  assert.equal(stage.closest('a')?.getAttribute('href'), stage.querySelector('img')?.dataset.seedhref);
+});
+
+for (const mode of ['gallery', 'coverflow'] as const) {
+  test(mode + ' lets a side tile Retry receive a pointer click without opening the tool', t => {
+    const f = fixture(t, mode);
+    const button = document.createElement('button');
+    button.className = 'ftile-retry';
+    f.mount.querySelector('.ftile:not(.is-centred)')!.append(button);
+    let retries = 0;
+    button.onclick = () => { retries++; };
+    for (const type of ['pointerdown', 'pointerup']) f.pointer(type, 80, 16, 100, { pointerType: 'mouse' }, button);
+    button.click();
+    assert.equal(retries, 1);
+    assert.deepEqual(f.opened, []);
+  });
+}
+
+test('theme refresh promotes a decoded neutral look and clears a tile with no eligible looks', t => {
+  const day = { theme: 'light' as const, values: {}, label: 'Day' };
+  const f = fixture(t, 'gallery', false, 2, undefined, false, {
+    entries: ['both', 'only'].map(id => ({
+      id, name: id, formats: ['svg'], featured: { blurb: '' },
+      examples: id === 'both' ? [day, { values: {}, label: 'Neutral' }] : [day],
+    })),
+  });
+  const both = f.mount.querySelector<HTMLElement>('[data-tool="both"] .ftile-stage')!;
+  const only = f.mount.querySelector<HTMLElement>('[data-tool="only"] .ftile-stage')!;
+  for (const stage of [both, only]) {
+    stage.innerHTML = '<img class="ftile-img is-active" data-look="0" data-seedhref="#day">';
+    if (stage === both) stage.insertAdjacentHTML('beforeend', '<img class="ftile-img" data-look="1" data-seedhref="#neutral" title="Neutral">');
+    for (const img of stage.querySelectorAll('img')) Object.defineProperties(img, { complete: { value: true }, naturalWidth: { value: 120 } });
+  }
+  document.documentElement.dataset.theme = 'dark';
+  f.handle.refreshTheme();
+  assert.equal(both.querySelector<HTMLImageElement>('.is-active')?.dataset.look, '1');
+  assert.equal(both.querySelector<HTMLImageElement>('.is-active')?.style.transition, '');
+  assert.equal(both.closest('a')?.hash, '#neutral');
+  assert.match(both.closest('a')!.getAttribute('aria-label')!, /Neutral/);
+  assert.equal(both.closest('a')?.querySelectorAll('.ftile-dot').length, 0);
+  assert.equal(only.querySelector('img'), null);
+  assert.equal(f.mount.querySelector('[data-outgoing]'), null);
+});
+
+test('theme toggles leave one idle callback before and after window load', t => {
+  const callbacks = new Map<number, IdleRequestCallback>();
+  let id = 0;
+  const original = ['requestIdleCallback', 'cancelIdleCallback'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  globalThis.requestIdleCallback = callback => { callbacks.set(++id, callback); return id; };
+  globalThis.cancelIdleCallback = key => { callbacks.delete(key); };
+  t.after(() => {
+    for (const [key, descriptor] of original) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  });
+  const f = fixture(t, 'gallery', false, 1, undefined, false, {
+    entries: [{ id: 'ink', name: 'Ink', formats: ['svg'], featured: { blurb: '' }, examples: [{ values: {} }] }],
+  });
+  f.handle.refreshTheme();
+  f.handle.refreshTheme();
+  Object.defineProperty(document, 'readyState', { value: 'complete' });
+  window.dispatchEvent(new window.Event('load'));
+  assert.equal(callbacks.size, 1);
+  const first = id;
+  f.handle.refreshTheme();
+  assert.equal(callbacks.size, 1);
+  assert.ok(!callbacks.has(first));
+});

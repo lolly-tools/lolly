@@ -8,7 +8,7 @@
  *
  * Keep this wrapper light so views can load the batch renderer on demand.
  */
-import { startJob, resourceJobs, type JobHandle } from './jobs.ts';
+import { startJob, resourceJobs, type JobHandle, type RenderCapture, type Schedule, cancelJob, jobPhase } from './jobs.ts';
 import { tRaw } from '../i18n.ts';
 
 /** Batch reservations, including cancelled runs that still own resources. */
@@ -26,10 +26,47 @@ export function isBatchRunActive(): boolean {
  * {@link startBatchExport}, which does that dance; this is for the runner's own
  * un-wrapped path (pro/run-overlay.ts's Retry).
  */
-export function startBatchJob(title: string): JobHandle {
-  const job = startJob({ title, retainSlotOnCancel: true, cancel: () => { /* cooperative - the runner polls job.cancelled */ } });
+export interface BatchOptions {
+  coordinator?: boolean;
+  capture?: RenderCapture;
+  schedule?: Schedule;
+}
+
+export function startBatchJob(title: string, options: BatchOptions = {}): JobHandle {
+  const job = startJob({ title, heavy: !options.coordinator, capture: options.capture, schedule: options.schedule,
+    cancel: () => { const child = children.get(job); if (child) cancelJob(child.id); } });
   batchJobIds.add(job.id);
   return job;
+}
+
+const children = new WeakMap<JobHandle, JobHandle>();
+
+/** Only a light coordinator may await a heavy child. Keep one pending row per batch. */
+export async function runBatchChild<T>(
+  parent: JobHandle, capture: RenderCapture, work: () => Promise<T>, schedule?: Schedule,
+): Promise<T> {
+  if (parent.cancelled) throw new DOMException('Cancelled', 'AbortError');
+  const owner = resourceJobs().find(j => j.id === parent.id);
+  if (!owner || owner.heavy || children.has(parent)) throw new Error('A free batch coordinator is required');
+  const child = startJob({ title: owner.title, parentId: parent.id, quiet: true, capture, schedule });
+  children.set(parent, child);
+  try {
+    if (parent.cancelled) cancelJob(child.id);
+    await child.started;
+    if (child.cancelled) throw new DOMException('Cancelled', 'AbortError');
+    jobPhase(child, 'rendering');
+    if (parent.cancelled) throw new DOMException('Cancelled', 'AbortError');
+    const result = await work();
+    if (child.cancelled) throw new DOMException('Cancelled', 'AbortError');
+    child.finish();
+    return result;
+  } catch (error) {
+    child.fail(error);
+    throw error;
+  } finally {
+    children.delete(parent);
+    child.settle();
+  }
 }
 
 /** Drop a settled job from the batch registry. Safe to call more than once. */
@@ -42,6 +79,8 @@ export function releaseBatchJob(job: JobHandle): void {
 export interface BatchExportOutcome {
   /** The delivered zip's filename, when the run packaged one. */
   zipName?: string;
+  files?: unknown[];
+  results?: { ok: boolean; error?: string }[];
   /** A single bare file's name (the one-session render path). */
   name?: string;
 }
@@ -53,21 +92,25 @@ export interface BatchExportOutcome {
  * assembly and preflight too - anything it throws fails the JOB, which is the
  * only failure surface that survives the initiating view.
  *
- * Returns the handle immediately; the work continues in the background. Two
- * exports started in a row do not race: jobs are heavy, so the second waits its
- * turn in the process-wide serial queue instead of sharing the offscreen stage.
+ * Legacy runners render inline under one heavy reservation. A coordinator
+ * instead books each render with runBatchChild and never holds that slot.
  */
 export function startBatchExport(
   title: string,
   run: (job: JobHandle) => Promise<unknown>,
+  options: BatchOptions = {},
 ): JobHandle {
-  const job = startBatchJob(title);
+  const job = startBatchJob(title, options);
   void (async (): Promise<void> => {
     try {
       await job.started;
       if (job.cancelled) return;
       const out = await run(job) as BatchExportOutcome | null | undefined;
       if (job.cancelled) return;
+      if (out?.files?.length === 0 && out.results?.some(row => !row.ok)) {
+        job.fail(out.results.find(row => !row.ok)?.error);
+        return;
+      }
       job.finish(out ?? undefined);
       announceDelivered(out);
     } catch (err) {

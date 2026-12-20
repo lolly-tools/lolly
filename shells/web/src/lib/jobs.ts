@@ -37,6 +37,37 @@
  * so; nothing here writes to storage.
  */
 
+import type { DeliveryResult } from './delivery-result.ts';
+
+export type Schedule = 'render_now' | 'queue_next' | 'add_to_queue';
+export type JobAction = Schedule | 'promote' | 'cancel' | 'retry' | 'save';
+export type JobPhase = 'queued' | 'preparing' | 'rendering' | 'saving' | 'waiting_for_you'
+  | 'ready_to_save' | 'saved' | 'failed' | 'cancelled' | 'interrupted' | 'done';
+
+export interface RenderCapture {
+  readonly revision: string;
+  readonly settings: Readonly<Record<string, unknown>>;
+  readonly destination: string;
+  readonly groupId?: string;
+  readonly childId?: string;
+  readonly attempt?: number;
+}
+
+/** Capture plain render data only. Keep handles, passwords and callbacks out of metadata. */
+export function captureData<T>(value: T): T {
+  const copy = structuredClone(value);
+  function freeze(item: unknown): void {
+    if (!item || typeof item !== 'object' || Object.isFrozen(item)) return;
+    if (!Array.isArray(item) && Object.getPrototypeOf(item) !== Object.prototype) {
+      throw new TypeError('Render metadata must be plain data');
+    }
+    Object.freeze(item);
+    for (const child of Object.values(item)) freeze(child);
+  }
+  freeze(copy);
+  return copy;
+}
+
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
 
 /** A job's latest progress. `total <= 0` means indeterminate (no known end). */
@@ -57,6 +88,12 @@ export interface Job {
   readonly cancellable: boolean;
   /** The caller shows this job's progress in its own view, so the toast leaves it out. */
   readonly quiet?: boolean;
+  readonly parentId?: string;
+  readonly capture?: RenderCapture;
+  readonly location: 'this-tab';
+  readonly attempt: number;
+  readonly actions: readonly JobAction[];
+  phase: JobPhase;
   status: JobStatus;
   /** null until the first progress() call - the toast shows an indeterminate bar. */
   progress: JobProgress | null;
@@ -92,6 +129,11 @@ export interface JobHandle {
 }
 
 export interface StartJobOpts {
+  parentId?: string;
+  capture?: RenderCapture;
+  schedule?: Schedule;
+  retry?: () => JobHandle;
+  canRetry?: () => boolean;
   /** Shown in the toast. Callers pass a `t()`-localized string. */
   title: string;
   /** Invoked (once) by cancelJob(id) - abort the underlying work here. */
@@ -130,6 +172,10 @@ export const RETENTION = { ms: 6000 };
 
 interface JobEntry {
   job: Job;
+  retry?: () => JobHandle;
+  canRetry?: () => boolean;
+  delivery?: DeliveryResult;
+  unsubscribe?: () => void;
   cancel?: () => void;
   resolveStarted: () => void;
   startedSettled: boolean;
@@ -150,8 +196,7 @@ const isTerminal = (s: JobStatus): boolean => TERMINAL.has(s);
 
 /** Emit an immutable snapshot to every subscriber. Never throws out. */
 function emit(): void {
-  const snap = entries.map(e => e.job);
-  Object.freeze(snap);
+  const snap = Object.freeze(entries.map(snapshot));
   for (const l of [...listeners]) {
     try { l(snap); } catch { /* a listener must never break the registry */ }
   }
@@ -171,6 +216,7 @@ function pump(): void {
   const next = entries.find(e => e.job.heavy && e.job.status === 'queued');
   if (!next) return;
   next.job.status = 'running';
+  next.job.phase = 'preparing';
   next.ownsSlot = true;
   settleStarted(next);
   emit();
@@ -184,14 +230,20 @@ function settleStarted(e: JobEntry): void {
 }
 
 /** Mark terminal; retained cancellation keeps its slot until the driver settles. */
-function terminate(e: JobEntry, status: 'done' | 'failed' | 'cancelled'): void {
+function terminate(e: JobEntry, status: 'done' | 'failed' | 'cancelled', phase?: 'interrupted'): void {
   if (isTerminal(e.job.status)) return;
   e.job.status = status;
+  try {
+    if (status !== 'failed' || (e.canRetry && !e.canRetry())) e.retry = undefined;
+  } catch { e.retry = undefined; }
+  e.canRetry = undefined;
+  if (status !== 'done') e.job.phase = phase ?? status;
+  else if (!e.delivery && e.job.phase !== 'saved') e.job.phase = 'done';
   e.job.endedAt = Date.now();
   // A queued job that never ran still needs its awaiter released.
   settleStarted(e);
   if (status !== 'cancelled' || !e.retainSlotOnCancel) e.ownsSlot = false;
-  if (!e.ownsSlot) scheduleprune(e);
+  if (!e.ownsSlot && phase !== 'interrupted') scheduleprune(e);
   // A retained cancellation still owns its slot even with a terminal status.
   pump();
   emit();
@@ -210,11 +262,11 @@ function settle(e: JobEntry): void {
 /** Drop a terminal job from the list after the retention window. */
 function scheduleprune(e: JobEntry): void {
   if (e.pruneTimer) clearTimeout(e.pruneTimer);
+  if (e.job.phase === 'saving' && e.delivery && !e.delivery.disposed) return;
   if (e.dismissed) { drop(e); return; }
   const ms = Math.max(0, RETENTION.ms);
   e.pruneTimer = setTimeout(() => {
-    const i = entries.indexOf(e);
-    if (i >= 0) { entries.splice(i, 1); emit(); }
+    drop(e);
   }, ms);
   // Don't keep a headless process alive just to prune a finished job.
   (e.pruneTimer as { unref?: () => void }).unref?.();
@@ -222,6 +274,7 @@ function scheduleprune(e: JobEntry): void {
 
 /** Take a job off the list now. */
 function drop(e: JobEntry): void {
+  e.unsubscribe?.();
   if (e.pruneTimer) clearTimeout(e.pruneTimer);
   e.pruneTimer = undefined;
   const i = entries.indexOf(e);
@@ -250,16 +303,25 @@ export function startJob(opts: StartJobOpts): JobHandle {
     heavy,
     cancellable: typeof opts.cancel === 'function',
     ...(opts.quiet ? { quiet: true } : {}),
+    parentId: opts.parentId,
+    capture: opts.capture && captureData(opts.capture),
+    attempt: opts.capture?.attempt ?? 1,
+    location: 'this-tab',
+    get actions() { return jobActions(entry, false); },
+    phase: 'queued',
     status: 'queued',
     progress: null,
     createdAt: Date.now(),
   };
-  const entry: JobEntry = { job, cancel: opts.cancel, resolveStarted, startedSettled: false, cancelled: false, ownsSlot: false, retainSlotOnCancel: opts.retainSlotOnCancel !== false };
-  entries.push(entry);
+  const entry: JobEntry = { job, retry: opts.retry, canRetry: opts.canRetry, cancel: opts.cancel, resolveStarted, startedSettled: false, cancelled: false, ownsSlot: false, retainSlotOnCancel: opts.retainSlotOnCancel !== false };
+  const pending = heavy && opts.schedule === 'queue_next' ? entries.findIndex(e => e.job.status === 'queued') : -1;
+  if (pending < 0) entries.push(entry);
+  else entries.splice(pending, 0, entry);
 
   // A light job never queues; a heavy job runs now only if the slot is idle.
   if (!heavy) {
     job.status = 'running';
+    job.phase = 'preparing';
     entry.ownsSlot = true;
     settleStarted(entry);
     emit();
@@ -274,6 +336,7 @@ export function startJob(opts: StartJobOpts): JobHandle {
     get cancelled() { return entry.cancelled; },
     progress(done: number, total: number, note?: string, unit?: 'bytes' | 'items'): void {
       if (isTerminal(job.status)) return;
+      if (job.phase === 'preparing') job.phase = 'rendering';
       job.progress = { done, total, ...(note ? { note } : {}), ...(unit ? { unit } : {}) };
       emit();
     },
@@ -331,19 +394,125 @@ export function subscribe(listener: JobsListener): () => void {
   return () => { listeners.delete(listener); };
 }
 
+function jobActions(e: JobEntry, pendingChild: boolean): readonly JobAction[] {
+  const j = e.job;
+  const actions: JobAction[] = [];
+  if (j.status === 'queued' || pendingChild) actions.push('promote');
+  if (!isTerminal(j.status) && j.cancellable) actions.push('cancel');
+  if (j.status === 'failed' && e.retry) actions.push('retry');
+  if (j.status === 'done' && e.delivery && !e.delivery.disposed && !e.delivery.busy &&
+      (j.phase === 'ready_to_save' || j.phase === 'waiting_for_you')) actions.push('save');
+  return Object.freeze(actions);
+}
+
+function snapshot(e: JobEntry): Job {
+  const j = e.job;
+  const pendingChild = !j.heavy && j.status === 'running' && entries.some(x => x.job.parentId === j.id && x.job.status === 'queued');
+  return Object.freeze({ ...j, phase: pendingChild ? 'queued' : j.phase, actions: jobActions(e, pendingChild), progress: j.progress && Object.freeze({ ...j.progress }) });
+}
+
+// Legacy consumers retain a record and read its live fields after later events.
+// Captured renders and subscriber events expose point-in-time snapshots.
+function record(e: JobEntry): Job {
+  return e.job.capture ? snapshot(e) : e.job;
+}
+
+export function recordInterruption(title: string, message: string): void {
+  const handle = startJob({ title, heavy: false });
+  const e = entries.find(x => x.job.id === handle.id);
+  if (!e) return;
+  e.job.error = message;
+  terminate(e, 'failed', 'interrupted');
+}
+
+// Boot can take longer than the retention window. Start the clock on first display.
+export function interruptionShown(id: string): void {
+  const e = entries.find(x => x.job.id === id);
+  if (e?.job.phase === 'interrupted' && !e.pruneTimer) scheduleprune(e);
+}
+
+export function renderBusy(): boolean {
+  return entries.some(e => (e.job.heavy || e.job.capture) && (e.ownsSlot || e.job.status === 'queued'));
+}
+
+export function schedulingActions(): readonly Schedule[] {
+  return [heavyBusy() ? 'queue_next' : 'render_now', 'add_to_queue'];
+}
+
+export function promoteJob(id: string): void {
+  const i = entries.findIndex(e => (e.job.id === id || e.job.parentId === id) && e.job.status === 'queued');
+  const first = entries.findIndex(e => e.job.status === 'queued');
+  if (i <= first) return;
+  entries.splice(first, 0, ...entries.splice(i, 1));
+  emit();
+}
+
+export function retryJob(id: string): JobHandle | undefined {
+  const e = entries.find(x => x.job.id === id && x.job.status === 'failed');
+  if (!e?.retry || heavyBusy() && entries.filter(x => x.job.status === 'queued').length >= MAX_QUEUED_HEAVY_JOBS) return;
+  const retry = e.retry;
+  e.retry = undefined;
+  try { return retry(); }
+  catch (error) { e.retry = retry; throw error; }
+}
+
+export function jobPhase(handle: JobHandle, phase: 'rendering' | 'saving' | 'saved'): void {
+  const e = entries.find(x => x.job.id === handle.id);
+  if (e?.job.status !== 'running') return;
+  e.job.phase = phase;
+  emit();
+}
+
+/** A delivery can change after rendering settles. Only the writer confirms a save. */
+export function trackDelivery(handle: JobHandle, delivery: DeliveryResult): void {
+  const e = entries.find(x => x.job.id === handle.id);
+  if (e?.job.status !== 'running') return;
+  e.unsubscribe?.();
+  e.delivery = delivery;
+  const update = () => {
+    if (e.cancelled || e.job.status === 'failed' || delivery.disposed) return;
+    e.job.phase = delivery.state === 'saved' ? 'saved' : delivery.state === 'saving' ? 'saving'
+      : delivery.state === 'failed' || delivery.lastOutcome === 'cancelled' ? 'waiting_for_you' : 'ready_to_save';
+    if (e.job.status === 'done') scheduleprune(e);
+    emit();
+  };
+  const dispose = () => {
+    e.unsubscribe?.();
+    e.unsubscribe = undefined;
+    e.delivery = undefined;
+    if (e.cancelled || e.job.status === 'failed') return;
+    if (e.job.phase === 'saving') {
+      e.job.phase = 'cancelled';
+      if (e.job.status === 'done') scheduleprune(e);
+    } else if (e.job.phase === 'ready_to_save' || e.job.phase === 'waiting_for_you') {
+      e.job.phase = 'done';
+    }
+    emit();
+  };
+  e.unsubscribe = delivery.subscribe(update, dispose);
+  if (delivery.disposed) dispose();
+  else update();
+}
+
+export function saveJob(id: string): void {
+  const e = entries.find(x => x.job.id === id);
+  if (!e?.delivery || !snapshot(e).actions.includes('save')) return;
+  void (e.delivery.canSave ? e.delivery.save() : e.delivery.retry());
+}
+
 /** The current jobs, newest last, as an immutable snapshot. */
 export function jobsSnapshot(): readonly Job[] {
-  return Object.freeze(entries.map(e => e.job));
+  return Object.freeze(entries.map(record));
 }
 
 /** Jobs still queued or running - what the toast counts as "active". */
 export function activeJobs(): readonly Job[] {
-  return entries.filter(e => e.job.status === 'queued' || e.job.status === 'running').map(e => e.job);
+  return entries.filter(e => e.job.status === 'queued' || e.job.status === 'running').map(record);
 }
 
 /** Jobs with a booked turn or resources still owned while cancellation settles. */
 export function resourceJobs(): readonly Job[] {
-  return entries.filter(e => e.job.status === 'queued' || e.ownsSlot).map(e => e.job);
+  return entries.filter(e => e.job.status === 'queued' || e.ownsSlot).map(record);
 }
 
 /**
@@ -380,7 +549,7 @@ function errText(err: unknown): string {
 
 /** Test-only: drop every job and listener, and clear pending prune timers. */
 export function __resetJobsForTest(): void {
-  for (const e of entries) if (e.pruneTimer) clearTimeout(e.pruneTimer);
+  for (const e of entries) { e.unsubscribe?.(); if (e.pruneTimer) clearTimeout(e.pruneTimer); }
   entries.length = 0;
   listeners.clear();
   seq = 0;
