@@ -36,9 +36,15 @@ function edit(text: string) {
   input().value = text;
   input().dispatchEvent(new win.Event('input'));
 }
+async function settled() {
+  const deadline = Date.now() + 2000;
+  while (Date.now() < deadline && view.textContent?.includes('Checking access')) {
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+}
 async function submit() {
   view.querySelector('form')!.dispatchEvent(new win.Event('submit', { cancelable: true }));
-  for (let i = 0; i < 100 && view.textContent?.includes('Checking access'); ++i) await new Promise(resolve => setImmediate(resolve));
+  await settled();
 }
 
 test('blank start stays eligible, the first explicit destination suppresses the greeting for this page only', async () => {
@@ -268,7 +274,7 @@ test('backgrounding drops the preview before checking for revocation on return',
   assert.equal(view.childElementCount, 0);
   globalThis.fetch = async () => json({ error: { code: 'REVOKED' } }, 403);
   win.dispatchEvent(new win.Event('pageshow'));
-  await new Promise(resolve => setImmediate(resolve));
+  await settled();
   assert.match(view.textContent!, /withdrawn/);
   assert.equal(view.querySelector('input, img'), null);
   view._cleanup?.();
@@ -285,7 +291,10 @@ test('view as cannot restore real partner inputs or send a response', async () =
     assert.equal(view.querySelector('input:not([readonly])'), null);
     assert.doesNotMatch(view.innerHTML, /Private|view-only/);
     assert.match(view.textContent!, /Preview only/);
-  } finally { sessionStorage.removeItem('lolly-view-as'); }
+  } finally {
+    sessionStorage.removeItem('lolly-view-as');
+    view._cleanup?.();
+  }
 });
 
 test('a successful HTTP response without a receipt cannot confirm delivery', async () => {
