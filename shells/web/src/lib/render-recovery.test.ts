@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { recovery, type Recipe, type RecipeStore } from './render-recovery.ts';
+import { UnrecoverableSourceError, recovery, type Recipe, type RecipeStore } from './render-recovery.ts';
 import { jobsSnapshot, __resetJobsForTest } from './jobs.ts';
 
 afterEach(__resetJobsForTest);
@@ -64,10 +64,11 @@ test('scope reset hides recipes synchronously and invalidates retained controls'
 
 test('missing source and expired output can be cleared without a second save', async () => {
   const { store, locks, rows } = device();
-  const tab = recovery('account', store, locks, async () => { throw new Error('Access revoked'); });
+  const tab = recovery('account', store, locks, async () => { throw new UnrecoverableSourceError('Access revoked'); });
   await tab.refresh();
   await assert.rejects(jobsSnapshot()[0]!.external!.commands.resume!(), /revoked/);
   assert.match(jobsSnapshot()[0]!.external!.summary, /revoked/);
+  assert.equal(jobsSnapshot()[0]!.external!.commands.resume, undefined);
   await jobsSnapshot()[0]!.external!.commands.remove!();
   rows.set(recipe.id, { ...recipe, phase: 'saving' });
   await tab.refresh();
@@ -104,4 +105,18 @@ test('bridge metadata survives recreation without entering session listings or a
   assert.deepEqual(await reopened.renderRecipes!.list(recipe.scope), [recipe]);
   await reopened.renderRecipes!.remove(recipe.scope, recipe.id);
   assert.deepEqual(await state.renderRecipes!.list(recipe.scope), []);
+});
+
+test('offline Resume keeps a retry available and a successful retry clears the recipe', async () => {
+  const { store, locks, rows } = device();
+  let attempts = 0;
+  const tab = recovery('account', store, locks, async () => {
+    if (++attempts === 1) throw new TypeError('offline');
+  });
+  await tab.refresh();
+  await assert.rejects(jobsSnapshot()[0]!.external!.commands.resume!(), /offline/);
+  await tab.refresh();
+  await jobsSnapshot()[0]!.external!.commands.resume!();
+  assert.equal(attempts, 2);
+  assert.equal(rows.size, 0);
 });

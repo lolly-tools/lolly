@@ -126,3 +126,62 @@ test('a changed permission blocks resubmission after a lost request', async () =
   assert.equal(sent, 1);
   assert.equal(jobsSnapshot()[0]?.status, 'failed');
 });
+
+const ready = { ...fact, state: 'succeeded', result: { href: '/api/v1/renders/123/output/default' },
+  capabilities: { revoke: true, download: true } };
+
+for (const missing of ['404', 'empty']) {
+  test('revoke clears a removed job on ' + missing, async () => {
+    let revoked = false;
+    const client = workAdapter(async (_, init) => {
+      if (init.method) { revoked = true; return new Response(null, { status: 204 }); }
+      if (!revoked) return page([ready]);
+      return missing === '404' ? new Response(null, { status: 404 }) : page();
+    }, () => assert.fail());
+    await client.refresh();
+    await jobsSnapshot()[0]!.external!.commands.revoke!();
+    assert.equal(jobsSnapshot().length, 0);
+  });
+}
+
+test('revoke preserves a newer unavailable status across stale lookup and refresh', async () => {
+  let revoked = false;
+  const client = workAdapter(async (_, init) => {
+    if (init.method) {
+      revoked = true;
+      await client.refresh();
+      revoked = false;
+      return Response.json({ revoked: true });
+    }
+    return page([revoked ? { ...ready, statusSeq: 5, result: null, capabilities: {} } : ready]);
+  }, () => assert.fail());
+  await client.refresh();
+  await jobsSnapshot()[0]!.external!.commands.revoke!();
+  await client.refresh();
+  assert.match(jobsSnapshot()[0]!.external!.summary, /Output unavailable/);
+  assert.deepEqual(jobsSnapshot()[0]!.external!.commands, {});
+});
+
+test('defaults are disclosed and download names exclude path and control characters', async () => {
+  assert.match(disclosure(info, { ...spec, inputs: {} }).join(' '), /card · defaults/);
+  let filename = '';
+  const client = workAdapter(async path => path === ready.result.href ? new Response('bytes')
+    : page([{ ...ready, toolId: '../card\\name', format: 'p/ng\n' }]), (_, name) => { filename = name; });
+  await client.refresh();
+  await jobsSnapshot()[0]!.external!.commands.download!();
+  assert.equal(filename, '_card_name.png');
+});
+
+test('revoke keeps the job when lookup reports a null result and ignores replay', async () => {
+  let revoked = false;
+  const client = workAdapter(async (_, init) => {
+    if (init.method) { revoked = true; return new Response(null, { status: 204 }); }
+    return page([revoked ? { ...ready, statusSeq: 5, result: null, capabilities: {} } : ready]);
+  }, () => assert.fail());
+  await client.refresh();
+  await jobsSnapshot()[0]!.external!.commands.revoke!();
+  revoked = false;
+  await client.refresh();
+  assert.match(jobsSnapshot()[0]!.external!.summary, /Output unavailable/);
+  assert.deepEqual(jobsSnapshot()[0]!.external!.commands, {});
+});

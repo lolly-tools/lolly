@@ -39,7 +39,7 @@ import { groupSelectionInFolder, wireGroupDrop } from './projects-folder-create.
 import { createFolderStore, childFolders, folderPath, descendantFolderIds, FOLDER_COLORS } from '../folders.ts';
 import type { Folder, FolderItem, TrashEntry, ProjectTemplate } from '../folders.ts';
 import { PTPL_SLOT_PREFIX, isHiddenSlot, MUSIC_SLOT_PREFIX } from '../lib/batch-slots.ts';
-import { filterAuthorisedSessions } from '../lib/account-scope.ts';
+import { canAccessProjectSession } from '../lib/account-scope.ts';
 import { noteSessionOpen } from '../lib/open-intent.ts';
 import { instantiateBlueprint } from './projects-blueprint.ts';
 import { createTrash } from '../lib/trash.ts';
@@ -369,7 +369,7 @@ export async function mountProjects(
     ]);
     // Trashed sessions keep their state records under `__trash__:` slots, project
     // templates theirs under `__ptpl__:` - neither is a browsable tile.
-    entries = filterAuthorisedSessions(entries.filter(e => !isHiddenSlot(e.slot)));
+    entries = entries.filter(e => !isHiddenSlot(e.slot) && canAccessProjectSession(e.accountScope));
     // The tile needs a count; the Trash dialog does the full pass when it opens,
     // so this skips re-reading every saved record a second time.
     trashEntries = await trash.list({ sessions: false }).catch(() => []);

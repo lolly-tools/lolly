@@ -25,6 +25,8 @@ export async function digest(data: unknown) {
   return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('');
 }
 
+export class UnrecoverableSourceError extends Error {}
+
 type Run = (row: Recipe, mark: (phase: Recipe['phase']) => Promise<void>) => Promise<void>;
 
 // The browser owns this lease until the callback settles or its realm dies.
@@ -58,15 +60,15 @@ export function recovery(scope: string, store: RecipeStore, locks: LockManager, 
         await mark('queued');
         hide(id);
         await driver(row, mark);
-        await store.remove(scope, id);
+        if (!stopped) await store.remove(scope, id);
       } catch (error) {
-        if (!stopped && !initial) show(latest, error instanceof Error ? error.message : 'Cannot resume this session.');
+        if (!stopped && !initial) show(latest, error instanceof Error ? error : new Error('Cannot resume this session.'));
         if (!stopped && initial && latest.phase !== 'saving') await store.remove(scope, id);
         throw error;
       }
     });
   }
-  function show(row: Recipe, problem?: string) {
+  function show(row: Recipe, problem?: Error) {
     const id = key(row.id);
     const expired = row.phase === 'saving';
     visible.add(row.id);
@@ -75,8 +77,8 @@ export function recovery(scope: string, store: RecipeStore, locks: LockManager, 
       capture: captureData({ revision: row.revision, settings: row.settings, destination: row.destination, groupId: row.groupId }),
       location: 'this-tab', recovered: true, heavy: false, cancellable: false, progress: null,
       actions: [], attempt: 1, phase: 'interrupted', status: 'failed',
-      external: { badge: 'This device', summary: expired ? 'Output expired. Check your downloads.' : problem ?? 'Interrupted. Resume renders the saved revision again.',
-        commands: { ...(!expired && !problem ? { resume: () => claim(row.id) } : {}), remove: () => claim(row.id, undefined, true) } },
+      external: { badge: 'This device', summary: expired ? 'Output expired. Check your downloads.' : problem?.message ?? 'Interrupted. Resume renders the saved revision again.',
+        commands: { ...(!expired && !(problem instanceof UnrecoverableSourceError) ? { resume: () => claim(row.id) } : {}), remove: () => claim(row.id, undefined, true) } },
     });
   }
   return {

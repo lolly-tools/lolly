@@ -3,12 +3,12 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { WebStateAPI } from '../bridge/state.ts';
 import type { BatchFile } from '../pro/batch.ts';
 import type { workAdapter } from '../org/work-render-adapter.ts';
-import { currentAccountScope, currentAccountScopeKey, isAccountScopeAuthorised, onAccountScopeChange } from './account-scope.ts';
+import { currentAccountScope, currentAccountScopeKey, canAccessProjectSession, onAccountScopeChange } from './account-scope.ts';
 import { getInstanceBase, instanceFetch, instancePath } from './instance.ts';
 import { catalogRefused } from './catalog-access.ts';
 import { onPreviewReset, previewSessionMatches } from './preview-scope.ts';
 import { exportAffordance, getExportPolicy } from './export-policy.ts';
-import { digest, recovery, type Recipe } from './render-recovery.ts';
+import { digest, recovery, UnrecoverableSourceError, type Recipe } from './render-recovery.ts';
 import { startBatchJob, releaseBatchJob } from './batch-job.ts';
 import { DeliveryResult } from './delivery-result.ts';
 import { deliverFile, chooseLocationDeliver } from './deliver-file.ts';
@@ -35,8 +35,8 @@ async function source(host: HostV1, slot: string, ctx: Context, expected?: Recip
   const data = await state.load(slot);
   const entry = (await state.list()).find(item => item.slot === slot);
   check(ctx);
-  if (!entry || !data?.__toolId || data.__batch || !isAccountScopeAuthorised(entry.accountScope)) {
-    throw new Error('Saved session missing or access revoked.');
+  if (!entry || !data?.__toolId || data.__batch || !canAccessProjectSession(entry.accountScope)) {
+    throw new UnrecoverableSourceError('Saved session missing or access revoked.');
   }
   const toolId = data.__toolId;
   const { getTool, chooseFormat, isExportable } = await import('../pro/render-export.ts');
@@ -46,11 +46,11 @@ async function source(host: HostV1, slot: string, ctx: Context, expected?: Recip
   const format = chooseFormat(manifest, row.format);
   const policy = getExportPolicy();
   if (!isExportable(manifest) || exportAffordance(policy, toolId) !== 'download' || policy?.formatsFor(toolId)?.includes(format) === false) {
-    throw new Error('Export permission unavailable.');
+    throw new UnrecoverableSourceError('Export permission unavailable.');
   }
   const revision = await digest([data, manifest.version]);
   if (expected && (revision !== expected.revision || expected.scope !== ctx.scope || toolId !== expected.toolId || format !== expected.settings.format)) {
-    throw new Error('The saved revision changed. Render the current session from Projects.');
+    throw new UnrecoverableSourceError('The saved revision changed. Render the current session from Projects.');
   }
   check(ctx);
   return { data, row, manifest, toolId, format, revision };
@@ -76,7 +76,7 @@ async function execute(host: HostV1, ctx: Context, recipe: Recipe, mark: (phase:
         const value = row.values[input.id];
         if (input.type !== 'asset' || !value) continue;
         const id = typeof value === 'string' ? value : (value as { id?: string }).id;
-        if (!id || !await host.assets.get(id)) throw new Error('A source asset is missing or inaccessible.');
+        if (!id || !await host.assets.get(id)) throw new UnrecoverableSourceError('A source asset is missing or inaccessible.');
       }
       check(ctx);
       if (job.cancelled) throw new Error('Cancelled.');
@@ -86,7 +86,7 @@ async function execute(host: HostV1, ctx: Context, recipe: Recipe, mark: (phase:
     const { renderSessionToFile } = await import('../pro/folder-export.ts');
     await renderSessionToFile(host, recipe.slot, { job, onBatchRendered,
       async validateSource(data) {
-        if (await digest([data, await validate()]) !== recipe.revision) throw new Error('Saved revision changed.');
+        if (await digest([data, await validate()]) !== recipe.revision) throw new UnrecoverableSourceError('Saved revision changed.');
         check(ctx);
       },
       async deliver(blob, filename) {
@@ -155,12 +155,13 @@ async function connect(host: HostV1) {
   disconnect();
   const epoch = generation;
   const account = currentAccountScope();
-  if (catalogRefused() || account.kind === 'guest' || !previewSessionMatches(getInstanceBase(), account.subject ?? '')) return;
+  if (catalogRefused() || (account.kind !== 'guest' && !previewSessionMatches(getInstanceBase(), account.subject ?? ''))) return;
   if (account.kind === 'member' && (!account.subject || account.instance !== (getInstanceBase() || 'same-origin'))) return;
   const id = identity();
   const ctx: Context = { jobIds: new Set(), identity: id, scope: await digest(id) };
   if (epoch !== generation || identity() !== id) return;
   active = ctx;
+  if (account.kind === 'guest') return;
   const store = (host.state as WebStateAPI).renderRecipes;
   if (store && navigator.locks) {
     ctx.local = recovery(ctx.scope, store, navigator.locks, (recipe, mark) => execute(host, ctx, recipe, mark));

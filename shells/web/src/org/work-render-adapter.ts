@@ -45,7 +45,7 @@ export function disclosure(info: Info, spec: RenderSpec) {
   return [
     info.instance + ' · ' + info.durability,
     info.durability === 'ephemeral' ? 'A restart can lose this render.' : 'Keep this tab open until Work confirms durable acceptance.',
-    'Inputs leaving this device for ' + spec.toolId + ' · ' + Object.keys(spec.inputs).join(', '),
+    'Inputs leaving this device for ' + spec.toolId + ' · ' + (Object.keys(spec.inputs).join(', ') || 'defaults'),
     'Output · ' + spec.format + ' · Private download from Lolly Work',
     info.retentionDays ? 'Eligible for expiry after ' + info.retentionDays + ' days.' : 'No automatic expiry specified.',
   ];
@@ -114,26 +114,30 @@ export function workAdapter(fetcher: Transport, download: (blob: Blob, name: str
     });
     return true;
   }
-  async function lookup(id: string) {
+  async function lookup(id: string, afterRevoke = false) {
     try {
       const page = await read<Page>(maker + '&id=' + encodeURIComponent(id));
       const fact = page.jobs.find(f => f.id === id);
-      if (fact && apply(page, fact)) return accepted.get(id)!;
+      if (!fact && afterRevoke) { forget(id); return; }
+      if (fact && (apply(page, fact) || afterRevoke)) return accepted.get(id);
     } catch (error) {
       if (error instanceof HttpError && [401,403,404].includes(error.status)) forget(id);
+      if (afterRevoke && error instanceof HttpError && error.status === 404) return;
       throw error;
     }
     throw new Error('Work status changed. Try again.');
   }
   async function perform(id: string, action: Command) {
     const f = await lookup(id);
-    if (!f.capabilities[action] || accepted.get(id) !== f) throw new Error('Action unavailable.');
+    if (!f?.capabilities[action] || accepted.get(id) !== f) throw new Error('Action unavailable.');
     const path = '/api/v1/renders/' + encodeURIComponent(id);
     if (action === 'download') {
       if (!f.result || f.result.href !== path + '/output/default') throw new Error('Output unavailable.');
       const blob = await (await request(f.result.href)).blob();
       check();
-      if (accepted.get(id)?.capabilities.download) download(blob, f.toolId + '.' + f.format);
+      const stem = f.toolId.replace(/[^a-z0-9_-]+/gi, '_') || 'render';
+      const extension = f.format.replace(/[^a-z0-9]/gi, '') || 'bin';
+      if (accepted.get(id) === f) download(blob, stem + '.' + extension);
       return;
     }
     if (action === 'cancel') await request(path + '/cancel', {});
@@ -144,17 +148,17 @@ export function workAdapter(fetcher: Transport, download: (blob: Blob, name: str
         apply(ack, ack.job);
       } else {
         await request(url, {});
-        forget(id);
       }
     }
-    await lookup(id);
+    await lookup(id, action === 'revoke');
   }
   function progress(id: string, spec: RenderSpec, summary: string, waiting = true) {
     projectRender(uploading(id), {
       id: uploading(id), title: spec.toolId + ' · ' + spec.format, location: 'work', heavy: false, cancellable: false,
       phase: waiting ? 'preparing' : 'failed', status: waiting ? 'running' : 'failed', progress: null, createdAt: Date.now(), attempt: 1,
       capture: captureData({ revision: id, settings: { format: spec.format }, destination: 'Private download' }),
-      actions: [], external: { badge: 'Lolly Work', summary, uploading: waiting, commands: {} },
+      actions: [], external: { badge: 'Lolly Work', summary, uploading: waiting,
+        commands: waiting ? {} : { remove: async () => { failed.delete(id); projectRender(uploading(id)); } } },
     });
   }
   async function submit(id: string, reconcile: boolean) {
@@ -225,6 +229,7 @@ export function workAdapter(fetcher: Transport, download: (blob: Blob, name: str
       for (const id of accepted.keys()) forget(id);
       for (const id of [...pending.keys(), ...failed]) projectRender(uploading(id));
       pending.clear();
+      failed.clear();
     },
   };
 }

@@ -504,3 +504,18 @@ test('a reopened bridge shows Resume, checks the missing source only on click an
     assert.equal(find('.render-tray').hidden, true);
   } finally { unmount(); setAccountScope(null); }
 });
+
+test('Remove dismisses a rejected Work upload and refresh leaves it dismissed', async () => {
+  const { workAdapter } = await import('../org/work-render-adapter.ts');
+  const info = { instance: 'Studio', durability: 'ephemeral' as const, delegation: true, retentionDays: 7 };
+  const client = workAdapter(async (_, init) => init.method ? new Response(null, { status: 422 })
+    : Response.json({ ...info, jobs: [] }), () => assert.fail());
+  await client.refresh();
+  await client.send({ toolId: 'card', format: 'png', inputs: {} }, info);
+  assert.equal(jobsSnapshot()[0]!.status, 'failed');
+  find('.render-toggle').click();
+  press('Remove', find('.render-sheet'));
+  await client.refresh();
+  assert.deepEqual(jobsSnapshot(), []);
+  assert.equal(find('.render-tray').hidden, true);
+});
