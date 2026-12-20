@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
+import { protectTeamReturn } from './lib/team-return.ts';
+import { deepLinkToHash } from './lib/deep-link.ts';
+import { arrivalIntent, ceremonyParams, prepareArrival } from './lib/arrival-intent.ts';
 import { cancelUrlFileOpening, consumeUrlFileOpening, fetchUrlFileOpening, stageUrlFileOpening } from './lib/open-file-url.ts';
 import type { RegisterFontsHost } from './lib/register-user-fonts.ts';
 import { installToolByteVerification } from './catalog/tool-bytes.ts';
@@ -388,7 +391,8 @@ let routeLoading: ViewLoading | null = null;
 function announceRoute(route: Route): void {
   // The team route carries two links: a session (#/team/<id>) and a project
   // (#/team/project/<id>), which the page itself calls "Team project".
-  const label = route.name === 'team' && route.slug.startsWith('project/') ? 'Team project' : ROUTES[route.name]?.label;
+  const label = route.name === 'team' && route.slug.startsWith('project/') ? 'Team project'
+    : route.name === 'team' && route.slug.startsWith('task/') ? 'Shared task' : ROUTES[route.name]?.label;
   announce(`${label ?? 'Page'} loaded`);
 }
 
@@ -1023,14 +1027,14 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     // encoder and the ceremony dialog have no business on any other route. ---
     case 'join': {
       const { mountJoinRoute } = await navigationModule(import('./collab/join-route.ts'), navigation);
-      await mountJoinRoute(view, host as unknown as Parameters<typeof mountJoinRoute>[1], route.params ?? '');
+      await mountJoinRoute(view, host as unknown as Parameters<typeof mountJoinRoute>[1], ceremonyParams(window, '#/join', route.params ?? ''));
       break;
     }
     case 'join-reply': {
       // No host: this tab hands a payload to the tab that owns the ceremony and gets
       // out of the way - it opens no connection and reads no profile of its own.
       const { mountJoinReplyRoute } = await navigationModule(import('./collab/join-route.ts'), navigation);
-      await mountJoinReplyRoute(view, route.params ?? '');
+      await mountJoinReplyRoute(view, ceremonyParams(window, '#/join-reply', route.params ?? ''));
       break;
     }
     case 'team': {
@@ -1388,6 +1392,14 @@ function intentRoute(el: Element): string | null {
   return seg ?? el.closest<HTMLElement>('[data-route]')?.dataset.route ?? null;
 }
 
+async function prepareBootArrival(): Promise<(() => Promise<void>) | undefined> {
+  const launchLink = new URLSearchParams(location.search).get('deep-link');
+  const destination = launchLink ? deepLinkToHash(launchLink)
+    : isTauriMobileShell() ? await import('./lib/mobile-arrival.ts').then(m => m.mobileArrival(window)).catch(() => null) : null;
+  if (destination && arrivalIntent(destination)) history.replaceState(history.state, '', '/' + destination);
+  return protectTeamReturn(window);
+}
+
 function startBootRenderTabGuard(): () => boolean {
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   let interrupted = false;
@@ -1396,11 +1408,21 @@ function startBootRenderTabGuard(): () => boolean {
   return () => interrupted;
 }
 
+function wireRouteButtons(): void {
+  document.querySelectorAll<HTMLElement>('[data-route]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const r = btn.dataset.route;
+      window.location.hash = r === 'gallery' ? '' : `#/${r}`;
+    });
+  });
+}
+
 async function boot(): Promise<void> {
   // Capture export intent before mounting can rewrite the address.
   const bootRoute = parseRoute();
   const scriptedExport = new URLSearchParams('params' in bootRoute ? bootRoute.params ?? '' : '').has('export');
   const renderInterrupted = startBootRenderTabGuard();
+  const restoreTeam = await prepareBootArrival();
   // The gallery's code is a graph of about 58 chunks that the first navigate() used to
   // request only after every await below (713 ms of a 2,063 ms cold phone boot, plan
   // 371). Start it now for a route that shows the gallery; navigate()'s own import
@@ -2093,6 +2115,7 @@ async function boot(): Promise<void> {
   }
   const org = paintBeforeProbe ? null : await orgPromise;
   if (org?.gate) { settleWelcomeDecision(); return; }
+  if (restoreTeam) await restoreTeam();
   // What waits for the gate decision: now on the waiting path, on the answer otherwise.
   const orgDecided = paintBeforeProbe ? orgPromise : Promise.resolve(org);
   // Pictures written before the one preview store (plan 373) move into it a few
@@ -2409,13 +2432,7 @@ async function boot(): Promise<void> {
   window.addEventListener('lolly:remount', () => { navigate(host, { force: true }).catch(console.error); });
   // The footer's Open button was wired before the first navigate; its chooser can route now.
   markRoutesListening();
-
-  document.querySelectorAll<HTMLElement>('[data-route]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const r = btn.dataset.route;
-      window.location.hash = r === 'gallery' ? '' : `#/${r}`;
-    });
-  });
+  wireRouteButtons();
 }
 
 // A `lang` override rides either routing form - #/tool/id?lang=de (hash) or
@@ -2490,6 +2507,7 @@ function retiredViewRedirect(url: string): Route {
 }
 
 function parseRoute(): Route {
+  prepareArrival(window);
   const hash = window.location.hash.slice(1);
 
   if (hash && hash !== '/') {
@@ -2594,6 +2612,7 @@ function parseRoute(): Route {
     if (parts[0] === 'open' && !parts[1]) return { name: 'open', params: query || '' };
     // A team session link (plan 74): #/team/<sessionId>, or a team project link,
     // #/team/project/<projectId> (slug 'project/<id>'). org/team-link.ts validates the id.
+    if (parts[0] === 'task') return { name: 'team', slug: 'task/' + (parts[1] ?? '') };
     if (parts[0] === 'team') return { name: 'team', slug: parts[1] === 'project' ? `project/${parts[2] ?? ''}` : (parts[1] ?? ''), params: query || '' };
     // The gallery itself (#/?q=… keeps its query - the search field seeds from it),
     // and the fall-through for any unrecognised hash path.

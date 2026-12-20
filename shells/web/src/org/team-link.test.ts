@@ -389,3 +389,59 @@ test('a thread link turned away (403): an answer that gives access more than two
     _resetOrgForTests();
   }
 });
+
+test('a named assignment previews the approved reference and checks access again before editing', async () => {
+  let allowed = true;
+  await member(url => {
+    if (url === '/api/v1/projects') return json({ projects: [{ id: 'p', name: 'Summit' }] });
+    if (url === '/api/v1/sessions/sess-1') return allowed ? json({
+      id: 'sess-1', projectId: 'p', toolId: 'design', inputs: {}, meta: { label: 'Welcome slide' }, rev: 7, myRole: 'editor',
+      assignment: { purpose: 'Prepare the opening slide.', piece: 'slide', approvedArtwork: 'data:image/png;base64,AAAA' },
+    }) : json({}, 403);
+    return json({}, 404);
+  });
+  await mountTeamLink(view(), 'sess-1');
+  await settle();
+  assert.match(view().textContent!, /Summit/);
+  assert.match(view().textContent!, /Prepare the opening slide/);
+  assert.equal(view().querySelector('img')?.alt, 'Latest approved reference');
+  const action = view().querySelector<HTMLButtonElement>('[data-open-piece]')!;
+  assert.equal(action.textContent, 'Edit slide');
+  allowed = false;
+  action.click();
+  await settle();
+  assert.equal(view().querySelector('img'), null);
+  assert.match(view().textContent!, /do not have access/);
+  assert.equal(pendingTeamSessionOrigin(), null);
+  _resetOrgForTests();
+});
+
+test('a project link offers recent authorised pieces without assuming an assignment', async () => {
+  await member(url => url === '/api/v1/projects/p/sessions' ? json({ sessions: [
+    { id: 'a', label: 'Earlier', updatedAt: '2026-01-01' }, { id: 'b', label: 'Latest', updatedAt: '2026-12-01' },
+  ] }) : json({ projects: [{ id: 'p', name: 'Summit' }] }));
+  dom.window.location.hash = '#/team/project/p';
+  await mountTeamLink(view(), 'project/p');
+  await settle();
+  assert.equal(view().querySelector('h1')?.textContent, 'Summit');
+  assert.deepEqual(Array.from(view().querySelectorAll('nav a'), a => a.textContent), ['Latest', 'Earlier']);
+  assert.equal(view().querySelector('nav a')?.getAttribute('href'), '#/team/b');
+  assert.equal(view().querySelector('img, [data-open-piece]'), null);
+  _resetOrgForTests();
+});
+
+test('a guest sees the named room and can leave without opening a socket', async () => {
+  reset();
+  _resetOrgForTests();
+  router = url => url.includes('/api/auth/config') ? json({ mode: 'gated', loginPath: '/login' })
+    : json({ kind: 'guest', guest: { sessionRef: 'sess-1', toolId: 'design', sessionName: 'Studio', peers: ['Rae', 'Ana'], preview: 'data:image/png;base64,AAAA' } });
+  await initOrg();
+  await mountTeamLink(view(), 'sess-1');
+  assert.match(view().textContent!, /Studio/);
+  assert.match(view().textContent!, /live while connected/);
+  assert.match(view().textContent!, /Rae, Ana/);
+  assert.equal(view().querySelector('img')?.alt, 'Room preview');
+  assert.equal(view().querySelector('button')?.textContent, 'Join room');
+  assert.equal(view().querySelector('a')?.textContent, 'Leave without joining');
+  _resetOrgForTests();
+});

@@ -71,6 +71,11 @@ export function lookStoreEmpty(): Promise<boolean> {
 // one promise; evicted on settle so failures retry.
 const inflight = new Map<string, Promise<string>>();
 
+function previewScope(prefix: string): string | undefined {
+  if (prefix.startsWith('team:')) return prefix;
+  return prefix.startsWith('template@') ? prefix.slice('template@'.length) : undefined;
+}
+
 /** The recipe key of one look (exported for tests). */
 export async function lookRecipe(host: FeaturedHost, toolId: string, values: Record<string, unknown>, previewTimeMs?: number, scope?: string): Promise<{ key: string; context: string; tokenSelection: unknown }> {
   const { previewContextDigest, previewRecipeKey, catalogToolVersion } = await import('./preview-recipe.ts');
@@ -117,7 +122,7 @@ export async function renderFeaturedVariant(
   const epoch = previewGeneration();
   const primary = displayFormatOf(formats);
   if (!primary) throw new Error(`no displayable export format for ${toolId}`);
-  const scope = keyPrefix.startsWith('template@') ? keyPrefix.slice('template@'.length) : undefined;
+  const scope = previewScope(keyPrefix);
   const { key, context, tokenSelection } = await lookRecipe(host, toolId, values, previewTimeMs, scope);
   const hit = fresh ? null : await previewSeams.cached(key);
   if (epoch !== previewGeneration()) throw new Error('Preview cleared');
@@ -166,7 +171,7 @@ export async function storedFeaturedVariant(
   previewTimeMs?: number,
 ): Promise<string | null> {
   if (!displayFormatOf(formats) || await storeEmpty) return null;
-  const scope = keyPrefix.startsWith('template@') ? keyPrefix.slice('template@'.length) : undefined;
+  const scope = previewScope(keyPrefix);
   const { key } = await lookRecipe(host, toolId, values, previewTimeMs, scope);
   return previewSeams.cached(key);
 }

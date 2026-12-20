@@ -66,6 +66,7 @@ import {
   takePendingDocxFile,
 } from './drop-router-office.ts';
 import { noteOpenIntent } from './open-intent.ts';
+import { takeMobileEvents } from './mobile-arrival.ts';
 import { deepLinkToHash } from './deep-link.ts';
 import { tauriInvoke } from './nearby-boot.ts';
 import { isEncryptedSnapshot } from './snapshot-crypto.ts';
@@ -2366,7 +2367,7 @@ export function routeDeliveredLink(raw: string): void {
   if (/^(?:web\+)?lolly:/i.test(raw)) {
     const hash = deepLinkToHash(raw);
     if (hash) routeToConsumer(hash, window.location.hash === hash);
-    else console.warn('[deep-link] ignoring malformed lolly:// link', raw);
+    else console.warn('[deep-link] ignoring malformed lolly:// link');
     return;
   }
   let u: URL;
@@ -2419,6 +2420,9 @@ export function initDeepLinkIntake(host: PickerHost): void {
   if (handed) routeDeliveredLink(handed);
   const bridge = (window as unknown as { LollyShare?: Partial<LollyLinkBridge> }).LollyShare;
   if (typeof bridge?.pendingDeepLink === 'function') {
+    for (const event of takeMobileEvents()) {
+      if (event.kind === 'deepLink' && typeof event.value === 'string') routeDeliveredLink(event.value);
+    }
     const link = bridge as LollyLinkBridge;
     const poll = (): void => {
       const raw = link.pendingDeepLink();
@@ -2435,7 +2439,8 @@ export function initDeepLinkIntake(host: PickerHost): void {
   const tick = (): void => {
     if (draining) return;
     draining = true;
-    void invoke('mobile_poll_events')
+    const waiting = takeMobileEvents();
+    void (waiting.length ? Promise.resolve(waiting) : invoke('mobile_poll_events'))
       .then(async (raw) => {
         if (!Array.isArray(raw)) return;
         for (const e of raw as Array<{ kind?: unknown; value?: unknown }>) {

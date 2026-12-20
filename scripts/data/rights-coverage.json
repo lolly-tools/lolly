@@ -1163,6 +1163,14 @@
       "status": "not-assessed",
       "code": ["shells/cli/src/kit.ts"],
       "note": "The marks are copied byte for byte, with the owner's usage statement and the page's address and revision beside them. No licence is interpreted, no open licence or own-work record is written, and no credit file is made. What a piece that places a kit's mark carries is not assessed."
+    },
+    {
+      "id": "delivery.task-arrival-download",
+      "kind": "delivery",
+      "title": "Shared task arrival download via anchorSave",
+      "status": "not-assessed",
+      "code": ["shells/web/src/org/task-arrival.ts"],
+      "note": "Delivers a server-produced file from a public or invited task response via anchorSave; rights and credits depend on the server response and are not assessed client-side."
     }
   ],
   "exportFormats": {

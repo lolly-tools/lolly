@@ -2,6 +2,7 @@
 /** First-use guidance can resolve before gallery cards and previews load. */
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { activeDesignSystemRecord } from '../lib/design-system/active.ts';
+import { taskVisit } from '../lib/arrival-intent.ts';
 import { decideWelcome, isWelcomeDismissed } from '../lib/welcome-gate.ts';
 import { viewingAs } from '../org/view-as.ts';
 import { isWorkspaceTemplateRef, listWorkspaceTemplates, workspaceCompany, workspaceCompanySettled, workspaceGoverned, workspaceTemplateOf } from '../lib/workspace-templates.ts';
@@ -69,7 +70,7 @@ export async function galleryWelcomeAudience(host: GalleryHost, isCurrent: () =>
 
 async function welcomeDue(host: GalleryHost, isCurrent: () => boolean): Promise<WelcomeAudience | false> {
   try {
-    if (currentAccountScope().kind === 'guest') return false;
+    if (taskVisit() || currentAccountScope().kind === 'guest') return false;
     if (orgWelcomeNotice().mode === 'none') return false;
     if (await host.tokens?.isLocked?.()) return false;
     // Someone the workspace puts in a company opens on its shelf, which their company
@@ -156,7 +157,7 @@ export interface GalleryWelcomePlaceOpts {
 
 export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost & PickerHost, opts: GalleryWelcomePlaceOpts = {}): void {
   try {
-    if (currentAccountScope().kind === 'guest' || opts.only || opts.hasDirectTask) return;
+    if (taskVisit() || currentAccountScope().kind === 'guest' || opts.only || opts.hasDirectTask) return;
     if (orgWelcomeCardOpen()) { adoptOrgWelcomeCard(root); return; }
     const orgNotice = orgWelcomeNotice();
     if (orgNotice.mode === 'none') return;
@@ -190,8 +191,8 @@ export function galleryWelcomeStep(
   opts: GalleryWelcomePlaceOpts & { root?: () => HTMLElement | null } = {},
 ): Promise<WelcomeStep | null> {
   return decideWelcome(async (): Promise<WelcomeStep | null> => {
-    // Viewing as a partner or arriving as an invited guest: no welcome, and nothing recorded.
-    if (viewingAs() || currentAccountScope().kind === 'guest') return { unbranded: false };
+    // Viewing as a partner or arriving on a task / invited guest visit: no welcome, and nothing recorded.
+    if (taskVisit() || viewingAs() || currentAccountScope().kind === 'guest') return { unbranded: false };
     // Direct utility link or deep-linked tool dialog: keep any welcome out of the way unless forced.
     if (!force && (opts.only || opts.hasDirectTask)) {
       closeOrgWelcomeCard();

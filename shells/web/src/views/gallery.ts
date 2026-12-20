@@ -36,6 +36,7 @@ import { canStartCollab, startCollab } from '../lib/collab-availability.ts';
 import { syncCatalog, prefetchAssetsById, defaultHiddenToolIds } from '../catalog/sync.ts';
 import { shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
+import { taskVisit } from '../lib/arrival-intent.ts';
 import { renderGalleryEntryMarkup, syncFirstMinuteVisibility, syncResumeVisibility, wireResumeCard } from './gallery-first-minute.ts';
 import { isAccountScopeAuthorised, onAccountScopeChange } from '../lib/account-scope.ts';
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
@@ -1101,7 +1102,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // shows, nothing else does, and the answer to that is async (token discovery).
   // Placed ahead of the content so the phone-width nudge reads as an in-flow
   // card at the top of the gallery (A4); the privacy strip is fixed either way.
-  const firstRunBanner = firstRunBannerMarkup(profile, isProgrammeMember());
+  const firstRunBanner = taskVisit() ? '' : firstRunBannerMarkup(profile, isProgrammeMember());
 
   const cardSizeView = opts.only ? 'utilities' : 'tools', cardSize = readCardSize(cardSizeView);
   let browseLayout = readLayout(cardSizeView, opts.params, GALLERY_LAYOUTS);
@@ -1109,7 +1110,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   let favStripOn = readFavStripOn(cardSizeView);
   const launcherSurface = opts.only === 'utility' ? 'utilities' : 'tools';
   const hasInitialLauncher = hasSavedLauncherOrder(profile, launcherSurface);
-  const sortOptions = gallerySortKeys(opts.only === 'utility'), visibleTools = index.tools.filter(t => !hidden.has(t.category)), deepLinkEarly = new URLSearchParams(opts.params || ''), entryBanner = renderGalleryEntryMarkup({ only: opts.only, hasDirectTask: Boolean(toolById.get(deepLinkEarly.get('tool') ?? deepLinkEarly.get('history') ?? '')), savedEntries: sortedSaved, tools: visibleTools, hiddenTools, capabilities: host.capabilities }, { only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: visibleTools, hiddenTools, capabilities: host.capabilities, gtpl });
+  const sortOptions = gallerySortKeys(opts.only === 'utility'), visibleTools = index.tools.filter(t => !hidden.has(t.category)), deepLinkEarly = new URLSearchParams(opts.params || ''), entryBanner = taskVisit() ? { hasResume: false, html: '' } : renderGalleryEntryMarkup({ only: opts.only, hasDirectTask: Boolean(toolById.get(deepLinkEarly.get('tool') ?? deepLinkEarly.get('history') ?? '')), savedEntries: sortedSaved, tools: visibleTools, hiddenTools, capabilities: host.capabilities }, { only: opts.only, savedCount: savedEntries.length, userTemplateCount: gtpl.own.length, tools: visibleTools, hiddenTools, capabilities: host.capabilities, gtpl });
   // Render shell. The pill bar + masonry are filled by render(); the footer
   // (Pro link, search, info link) is left exactly as before.
   viewEl.classList.add('has-masonry');
