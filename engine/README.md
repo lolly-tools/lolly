@@ -753,6 +753,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `web-embed.ts` | Web page boxes (plan 288): what a Design box may frame, and in what form. | no | `tests/web-embed.test.ts` | – |
 | `webp-anim-decode.ts` | Animated WebP demuxer - pure, DOM-free, platform-agnostic. | yes | `tests/webp-anim-decode.test.ts` | – |
 | `webp-anim.ts` | Animated WebP packer - pure, DOM-free, platform-agnostic. | yes | `tests/webp-anim.test.ts` | – |
+| `what-stays.ts` | Portable, versioned protection constraints and deterministic constrained variant evaluation shared across web, Tauri, and CLI shells (Plan 426). | yes | `tests/what-stays.test.ts` | – |
 | `wmf.ts` | WMF (Windows Metafile, 16-bit) emitter - pure, DOM-free, platform-agnostic. | yes | `tests/wmf.test.ts` | – |
 | `x509-read.ts` | Shared X.509 parsing and certificate signature verification. | no | none | – |
 | `x509.ts` | DER / X.509 authority - pure, DOM-free (globalThis.crypto only; browsers and Node 18+). | yes | `tests/x509.test.ts` | yes |

@@ -13,6 +13,13 @@
 import { t } from '../i18n.ts';
 import type { IconName } from './icons.ts';
 import { fold, scoreHaystack, tokenize, type SearchField } from './search/match.ts';
+import type {
+  ConstrainedObject,
+  KnownConstraintKind,
+  PageBounds,
+  ProtectionConstraintV1,
+  SafeAlternative,
+} from '../../../../engine/src/what-stays.ts';
 
 export type ActionScope = 'none' | 'text' | 'photo' | 'selection' | 'utility';
 
@@ -73,18 +80,27 @@ export interface SelectedItemSnapshot {
   id: string;
   kind: 'text' | 'image' | 'frame' | 'box' | 'path' | 'other';
   name?: string;
+  role?: string;
   locked?: boolean;
   hidden?: boolean;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
   text?: string;
+  textStory?: string;
   fontSize?: number;
   fontFamily?: string;
   fontMissing?: boolean;
   color?: string;
   fill?: string;
   imageSrc?: string;
+  naturalWidth?: number;
+  naturalHeight?: number;
   fit?: 'cover' | 'contain' | 'fill';
   imgpos?: string;
   imageFraming?: ImageFramingSpec | null;
+  keepConstraints?: unknown;
 }
 
 export interface ActionPreviewHandle {
@@ -126,6 +142,9 @@ export interface ActionCommandPorts {
   openInspector?(section?: 'document' | 'artboard' | 'object' | 'text' | 'image'): void;
   openTryVariations?(): void;
   openHowDoI?(): void;
+  openKeepMenu?(): void;
+  toggleKeepConstraint?(ids: readonly string[], kind: KnownConstraintKind): void;
+  applySafeAlternative?(alt: SafeAlternative): void | Promise<void>;
   toggleDetails?(expanded?: boolean): void;
   revealControl?(actionId: string): boolean;
 }
@@ -136,6 +155,18 @@ export interface ActionContext {
   surface: 'design' | 'utility';
   revision: string;
   selection: readonly SelectedItemSnapshot[];
+  /** Full document objects for cross-object constraint evaluation (Plan 426). */
+  allObjects?: readonly ConstrainedObject[];
+  /** Composed Design textDocument input for rich-text word protection (Plan 426). */
+  textDocument?: unknown;
+  /** Inherited or managed required policy rules for this document (Plan 426). */
+  managedRules?: readonly ProtectionConstraintV1[];
+  /** Active page dimensions for layout-fit and conflict detection (Plan 426). */
+  pageBounds?: PageBounds;
+  /** Deterministic seed for constrained variant evaluation (Plan 426). */
+  variationSeed?: string | number;
+  /** Independent authoring toggle; saved-rule validation stays active when false. */
+  whatStaysAuthoringEnabled?: boolean;
   /** Declared runtime inputs for utility tools (used for genuine utility variations). */
   utilityInputs?: readonly UtilityInputSnapshot[];
   warnings?: readonly ActionWarning[];

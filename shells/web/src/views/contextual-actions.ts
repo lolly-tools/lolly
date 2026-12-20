@@ -14,6 +14,7 @@
  *   - Safe play ("Try") and local "How do I" share the same ActionRegistry.
  */
 
+import type { KnownConstraintKind, SafeAlternative } from '../../../../engine/src/what-stays.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import {
@@ -31,6 +32,7 @@ import {
 import { icon, type IconName } from '../lib/icons.ts';
 import { flashPlayState, setPlayState } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
+import { registerWhatStaysActions } from '../lib/what-stays-controls.ts';
 import { mountHowDoI, type HowDoIHandle } from './how-do-i.ts';
 import {
   mountTryVariations,
@@ -38,6 +40,11 @@ import {
   type VariationCandidate,
   type VariationPreviewAdapter,
 } from './try-variations.ts';
+import {
+  mountKeepMenu,
+  renderSelectionPinIndicator,
+  type KeepMenuHandle,
+} from './what-stays-ui.ts';
 
 export const CTX_DETAILS_EXPANDED_KEY = 'lolly-ctx-details-expanded';
 
@@ -61,6 +68,10 @@ export interface ContextualActionsOpts {
   onKeepBothVariation?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): boolean | Promise<boolean>;
   /** Restore selection ids when Try variations cancels. */
   onRestoreSelection?(ids: readonly string[]): void;
+  /** Undoable release of a personal pin directly from the pre-Try summary (Plan 426). */
+  onReleasePersonalConstraint?(objectId: string, kind: KnownConstraintKind): void;
+  /** Apply a validated safe alternative when constraints conflict (Plan 426). */
+  onApplySafeAlternative?(alt: SafeAlternative, ctx: ActionContext): boolean | Promise<boolean>;
   /** Optional custom generator for deterministic Try variations. */
   generateVariations?: Parameters<typeof mountTryVariations>[0]['generate'];
   /** Optional storage override for the expanded-controls preference in tests. */
@@ -74,6 +85,7 @@ export interface ContextualActionsHandle {
   readonly registry: ActionRegistry;
   readonly tryVariations: TryVariationsHandle;
   readonly howDoI: HowDoIHandle;
+  readonly keepMenu: KeepMenuHandle;
   sync(): void;
   isDetailsExpanded(): boolean;
   setDetailsExpanded(expanded: boolean, opts?: { restoreFocus?: boolean; persist?: boolean }): void;
@@ -87,6 +99,7 @@ interface ContextualActionsCtx {
   root: HTMLElement;
   identityEl: HTMLElement;
   scopeBadgeEl: HTMLElement;
+  pinSlotEl: HTMLElement;
   warningsEl: HTMLElement;
   primaryRowEl: HTMLElement;
   detailsRowEl: HTMLElement;
@@ -97,6 +110,7 @@ interface ContextualActionsCtx {
   noticeEl: HTMLElement;
   tryVariations: TryVariationsHandle;
   howDoI: HowDoIHandle;
+  keepMenu: KeepMenuHandle;
   detailsExpanded: boolean;
   detailsCanvasPos: CanvasPositionSnapshot | null;
   detailsReturnFocus: HTMLElement | null;
@@ -155,11 +169,19 @@ function buildContext(ca: ContextualActionsCtx): ActionContext {
       ...raw.commands,
       openTryVariations: raw.commands.openTryVariations ?? (() => {
         ca.howDoI.close(false);
+        ca.keepMenu.close(false);
         ca.tryVariations.open(ca.tryBtn);
       }),
       openHowDoI: raw.commands.openHowDoI ?? (() => {
         ca.tryVariations.close('cancelled');
+        ca.keepMenu.close(false);
         ca.howDoI.open(ca.helpBtn);
+      }),
+      openKeepMenu: raw.commands.openKeepMenu ?? (() => {
+        ca.howDoI.close(false);
+        const keepBtn = ca.root.querySelector<HTMLElement>('[data-ctx-action="keep-manage"]');
+        if (ca.keepMenu.isOpen()) ca.keepMenu.close(true);
+        else ca.keepMenu.open(keepBtn);
       }),
       toggleDetails: (next?: boolean) => {
         setDetailsExpanded(ca, next ?? !ca.detailsExpanded, { restoreFocus: true, persist: true });
@@ -296,6 +318,8 @@ function syncSurface(ca: ContextualActionsCtx): void {
   ca.identityEl.textContent = summary.title;
   ca.identityEl.title = summary.title;
   ca.scopeBadgeEl.textContent = summary.badge;
+  renderSelectionPinIndicator(ca.pinSlotEl, ctx);
+  ca.keepMenu.sync(ctx);
 
   // Warnings are rendered independently of detailsExpanded so required warnings are never hidden.
   renderWarnings(ca, ctx);
@@ -369,6 +393,9 @@ function setDetailsExpanded(
 export function mountContextualActions(opts: ContextualActionsOpts): ContextualActionsHandle {
   const doc = opts.stageEl.ownerDocument;
   const registry = opts.registry ?? createActionRegistry();
+  const unregisterWhatStays = registry.get('keep-manage')
+    ? null
+    : registerWhatStaysActions(registry, { storage: opts.storage });
   const initialExpanded = readDetailsExpandedPref(opts.storage);
 
   const root = doc.createElement('section');
@@ -398,7 +425,11 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   const identityEl = doc.createElement('span');
   identityEl.className = 'ctx-bar__title';
   identityEl.setAttribute('data-ctx-title', '');
-  identityGroup.append(scopeBadgeEl, identityEl);
+  const pinSlotEl = doc.createElement('span');
+  pinSlotEl.className = 'ctx-bar__pins';
+  pinSlotEl.setAttribute('data-keep-pin-slot', '');
+  pinSlotEl.hidden = true;
+  identityGroup.append(scopeBadgeEl, identityEl, pinSlotEl);
 
   const primaryRowEl = doc.createElement('div');
   primaryRowEl.className = 'ctx-bar__actions';
@@ -481,7 +512,19 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     onCommit: (cand, ctx) => (opts.onCommitVariation ? opts.onCommitVariation(cand, ctx) : false),
     onKeepBoth: opts.onKeepBothVariation,
     onRestoreSelection: opts.onRestoreSelection,
+    onReleasePersonalConstraint: opts.onReleasePersonalConstraint,
+    onApplySafeAlternative: opts.onApplySafeAlternative,
+    storage: opts.storage,
     onClose: () => {
+      if (caRef) syncSurface(caRef);
+    },
+  });
+
+  const keepMenu = mountKeepMenu({
+    parentEl: root,
+    getContext: () => (caRef ? buildContext(caRef) : opts.getContext()),
+    storage: opts.storage,
+    onChanged: () => {
       if (caRef) syncSurface(caRef);
     },
   });
@@ -511,6 +554,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     root,
     identityEl,
     scopeBadgeEl,
+    pinSlotEl,
     warningsEl,
     primaryRowEl,
     detailsRowEl,
@@ -521,6 +565,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     noticeEl,
     tryVariations,
     howDoI,
+    keepMenu,
     detailsExpanded: initialExpanded,
     detailsCanvasPos: null,
     detailsReturnFocus: null,
@@ -587,6 +632,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     registry,
     tryVariations,
     howDoI,
+    keepMenu,
     sync: () => syncSurface(ca),
     isDetailsExpanded: () => ca.detailsExpanded,
     setDetailsExpanded: (expanded, setOpts) => setDetailsExpanded(ca, expanded, setOpts),
@@ -594,6 +640,8 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
       ca.destroyed = true;
       doc.removeEventListener('keydown', onDocKeyDown);
       root.removeEventListener('keydown', onRootKeyDown);
+      unregisterWhatStays?.();
+      keepMenu.destroy();
       tryVariations.destroy();
       howDoI.destroy();
       root.remove();

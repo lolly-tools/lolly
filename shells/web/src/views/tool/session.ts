@@ -107,14 +107,19 @@ function maybeMountDesignContextualBar(
 ): void {
   if (tview.isPresent || isIframeMode() || captureNeutralPinned()) return;
   const { viewEl, mountLifecycle } = tview;
-  void import('./contextual-actions-mount.ts').then(({ mountDesignContextualActions }) => {
+  void Promise.all([
+    import('./contextual-actions-mount.ts'),
+    import('../../lib/what-stays-gate.ts'),
+  ]).then(([{ mountDesignContextualActions }, { captureRuntimeConstraintBaseline, managedRulesFromRuntime }]) => {
     if (!viewEl.isConnected || mountLifecycle.disposed) return;
+    captureRuntimeConstraintBaseline(tview.runtime);
     const handle = mountDesignContextualActions({
       stageEl,
       canvasEl,
       toolId: tview.toolId,
       toolName: tview.tool.manifest.name,
       design,
+      getManagedRules: () => managedRulesFromRuntime(tview.runtime),
       canUndo: () => tview.inputHistory.canUndo(),
       canRedo: () => tview.inputHistory.canRedo(),
       undo: () => { tview.history.undoHistory(); },

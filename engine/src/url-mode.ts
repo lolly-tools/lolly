@@ -1229,6 +1229,7 @@ export function encodeBlocksCompact(
     if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
     const row = item as Record<string, unknown>;
     if (Object.hasOwn(row, 'lineFields') && row.lineFields !== undefined) return true;
+    if (Object.hasOwn(row, 'keepConstraints') && row.keepConstraints !== undefined) return true;
     return !hasLineField && typeof row.line === 'string' && row.line.length > 0;
   })) return null;
   const cell = (s: string): string => encodeURIComponent(s).replace(/~/g, '%7E');

@@ -467,6 +467,237 @@
       padding-inline: var(--sp-4);
     }
   }
+
+  /* ── Plan 426: Keep pins, menu, pre-Try summary, and conflicts ───────────── */
+  .ctx-bar__pins {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1);
+    min-inline-size: 0;
+  }
+
+  .ctx-keep-pin,
+  .ctx-canvas-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: 2px var(--sp-2);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-color-surface-raised);
+    color: var(--ui-color-text-default);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .ctx-keep-pin--personal,
+  .ctx-canvas-pin--personal {
+    border-color: var(--ui-color-border-default);
+    background: var(--ui-color-selection-surface);
+    color: var(--ui-color-text-accent);
+  }
+
+  .ctx-keep-pin--personal:hover {
+    border-color: var(--ui-color-selection-border);
+  }
+
+  .ctx-keep-pin--required,
+  .ctx-canvas-pin--required {
+    border-color: var(--ui-color-text-default);
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-text-default);
+  }
+
+  .ctx-canvas-pin {
+    position: absolute;
+    inset-block-start: var(--sp-1);
+    inset-inline-end: var(--sp-1);
+    z-index: 4;
+    pointer-events: none;
+    box-shadow: var(--ui-elevation-control);
+  }
+
+  .ctx-keep-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface-raised);
+  }
+
+  .ctx-keep-menu__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+
+  .ctx-keep-menu__title {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--ui-color-text-default);
+  }
+
+  .ctx-keep-menu__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .ctx-keep-menu__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface-canvas);
+  }
+
+  .ctx-keep-menu__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 180px;
+    min-inline-size: 0;
+  }
+
+  .ctx-keep-menu__label-row {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1);
+  }
+
+  .ctx-keep-menu__prop {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--ui-color-text-default);
+  }
+
+  .ctx-keep-menu__desc,
+  .ctx-keep-menu__note {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--ui-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .ctx-keep-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px var(--sp-2);
+    border-radius: var(--ui-radius-pill);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+  }
+
+  .ctx-keep-badge--personal {
+    background: var(--ui-color-selection-surface);
+    color: var(--ui-color-text-accent);
+  }
+
+  .ctx-keep-badge--required {
+    background: var(--ui-color-surface-muted);
+    color: var(--ui-color-text-default);
+    border: 1px solid var(--ui-color-border-default);
+  }
+
+  .ctx-keep-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface-raised);
+  }
+
+  .ctx-keep-summary__lead {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--ui-color-text-default);
+  }
+
+  .ctx-keep-summary__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ctx-keep-summary__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-xs);
+    color: var(--ui-color-text-default);
+    overflow-wrap: anywhere;
+  }
+
+  .ctx-keep-summary__release {
+    margin-inline-start: auto;
+  }
+
+  .ctx-keep-conflict-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .ctx-keep-conflicts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    padding: var(--sp-2);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface-muted);
+  }
+
+  .ctx-keep-conflict__msg {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--ui-color-text-default);
+    overflow-wrap: anywhere;
+  }
+
+  .ctx-keep-alts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border: 1px solid var(--ui-color-border-default);
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface-raised);
+  }
+
+  .ctx-keep-alts__title {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--ui-color-text-default);
+  }
+
+  .ctx-keep-alts__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
 }
 
 @layer a11y {
@@ -477,7 +708,11 @@
 
   html[data-a11y-contrast="high"] .ctx-bar,
   html[data-a11y-contrast="high"] .ctx-try,
-  html[data-a11y-contrast="high"] .ctx-hdi {
+  html[data-a11y-contrast="high"] .ctx-hdi,
+  html[data-a11y-contrast="high"] .ctx-keep-menu,
+  html[data-a11y-contrast="high"] .ctx-keep-summary,
+  html[data-a11y-contrast="high"] .ctx-keep-conflicts,
+  html[data-a11y-contrast="high"] .ctx-keep-alts {
     background: var(--ui-color-surface-overlay);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -487,7 +722,11 @@
   @media (forced-colors: active) {
     .ctx-bar,
     .ctx-try,
-    .ctx-hdi {
+    .ctx-hdi,
+    .ctx-keep-menu,
+    .ctx-keep-summary,
+    .ctx-keep-pin,
+    .ctx-canvas-pin {
       background: Canvas;
       color: CanvasText;
       border: 2px solid ButtonText;

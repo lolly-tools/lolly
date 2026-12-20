@@ -103,6 +103,14 @@ export async function performSave(ta: ActionsCtx,
   const btn = (saveBtnEl ??
     el?.querySelector('[data-action="save"]')) as HTMLButtonElement | null;
   if (!btn || btn.dataset.saving) return false;
+  if (manifest.id === 'design') {
+    const { checkRequiredConstraintsForStage } = await import('../../lib/what-stays-gate.ts');
+    const gate = checkRequiredConstraintsForStage(runtime, 'save');
+    if (!gate.ok) {
+      announce(gate.message);
+      return false;
+    }
+  }
   const scoped = opts?.device ? null : saveInDocumentScope(manifest.id);
   if (scoped) return saveInScope(ta, btn, scoped);
   const label = btn.querySelector<HTMLElement>('[data-save-label]') ?? btn;

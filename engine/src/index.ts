@@ -1521,3 +1521,22 @@ export { compileDesignDraw, compileDesignRow, layoutDesignDrawText, outlineDesig
 export type { DesignDrawCompileOpts, DesignDrawPage, DrawBox, DrawFinding, DrawOp, DrawPaint, DrawShape, DrawShapeOp, DrawStroke, DrawWords } from './design-draw.ts';
 export { designFrames, designPageDrawing, designPageSvg, designPagesPdf, drawDesignPagesPdf } from './design-page-svg.ts';
 export type { DesignFrameRows, DesignPageDrawing, DesignPageSvg, DesignPageSvgHost, DesignPageSvgOptions, DesignPdfPlacement } from './design-page-svg.ts';
+export {
+  WHAT_STAYS_SCHEMA_VERSION, WHAT_STAYS_BOX_FIELD, KNOWN_CONSTRAINT_KINDS,
+  isKnownConstraintKind, isLogoLikeObject, meaningfulConstraintsForObject, constraintKindLabel,
+  extractObjectText, readBoxConstraints, serializeBoxConstraints, collectDocumentConstraints, captureConstraintExpectation,
+  setPersonalConstraint, releasePersonalConstraint, remapBoxConstraintsForDuplicate,
+  explainConstraint, summarizeActiveProtections,
+  visibleImageWindowPercent, isFocalSubjectVisible, estimateWrappedTextHeight,
+  validateConstraints, validateOperations, evaluateConstrainedVariants,
+} from './what-stays.ts';
+export type {
+  KnownConstraintKind, ConstraintKind, ConstraintTier, ConstraintValidationStage, ConstraintActorRole,
+  ManagedRuleAuthority, FocalSubjectRegion, ConstraintExpectation, ProtectionConstraintV1,
+  BoxConstraintsEnvelopeV1, ConstraintSetV1, PageBounds, ImageFramingValue, ConstrainedObject,
+  ConstraintFindingCode, ConstraintFinding, ConstraintValidationResult,
+  ObjectOperation, BlockedOperationReport, OperationValidationResult,
+  ProtectionSummaryEntry, ActiveProtectionsSummary, VariantChangeEntry,
+  ConstrainedVariant, ConstraintConflict, SafeAlternativeKind, SafeAlternative,
+  EvaluateVariantsRequest, EvaluateVariantsResult, ValidateConstraintsOpts,
+} from './what-stays.ts';

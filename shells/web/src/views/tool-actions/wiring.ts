@@ -974,6 +974,11 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         // we discard its result.
         const exportAbort = new AbortController();
         const cancelExport = (): void => exportAbort.abort();
+        if (manifest.id === 'design') {
+          const { checkRequiredConstraintsForStage } = await import('../../lib/what-stays-gate.ts');
+          const gate = checkRequiredConstraintsForStage(runtime, 'render');
+          if (!gate.ok) throw new Error(gate.message);
+        }
         // The live brand palette (host.tokens, cached) - not the tokenless PALETTE
         // fallback - so CMYK ink substitution always matches the active profile's
         // real brand (SUSE's measured inks, or whichever catalog is mounted).

@@ -465,6 +465,11 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
           if (!((urlHeight ?? 0) > 0)) expOpts.height = page.offsetHeight;
         }
         if (page && tview.toolId === 'design') Object.assign(expOpts, designFrameExportSize(page, Object.fromEntries(runtime.getModel().map(input => [input.id, input.value])), fmt, tview.urlDpi));
+        if (tview.toolId === 'design') {
+          const { checkRequiredConstraintsForStage } = await import('../../lib/what-stays-gate.ts');
+          const gate = checkRequiredConstraintsForStage(runtime, 'render');
+          if (!gate.ok) throw new Error(gate.message);
+        }
         const blob = await runtime.export(page ?? exportTargetNode(exportSourceNode), fmt, expOpts);
         await tview.host.export.download(blob, `${name}.${extFor(fmt, blob)}`);
       } finally { documentExport?.destroy(); }
