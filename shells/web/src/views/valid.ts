@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { attachFileHistory, localExportLookup, type LocalExportMatch } from './creative-history-panel.ts';
 import { handleVerifyFileAction } from './valid-file-actions.ts';
 import { mountProductionVerify } from './valid-production.ts';
 import { forensicPanelHtml, mountForensicVerify } from './valid-forensics.ts';
@@ -272,7 +273,6 @@ const deviceNote = (inner: string): string =>
 // credential claims we KNOW this exact file left this browser, and can reopen the
 // tool with the exact state it was downloaded with (the entry's reopen query).
 // Local knowledge only - independent of (and shown regardless of) the C2PA verdict.
-interface LocalExportMatch { href: string; at: number }
 const mineNote = (mine: LocalExportMatch): string =>
   `<div class="valid-note valid-note--mine">
     <span class="valid-note-ic" aria-hidden="true">${svgIcon('userCheck')}</span>
@@ -1918,28 +1918,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
     }
   }
 
-  // "You made this here": match the checked bytes back to this device's own export
-  // history by SHA-256 (the contentHash recordExport stores at download time). The
-  // history is read once per mount; no hashing at all when no entry carries a hash
-  // (pre-hash records, insecure contexts). Best-effort - never fails a verify.
-  let exportsByHash: Map<string, { href: string; at: number }> | null = null;
-  async function localExportByHash(bytes: Uint8Array): Promise<LocalExportMatch | undefined> {
-    try {
-      if (!exportsByHash) {
-        const { listExports, exportReopenHref } = await import('../lib/export-history.ts');
-        // listExports is newest-first; reverse so a re-downloaded file's NEWEST
-        // record wins the Map (last set for a duplicate hash).
-        exportsByHash = new Map((await listExports(24))
-          .filter((e) => e.contentHash)
-          .reverse()
-          .map((e) => [e.contentHash!, { href: exportReopenHref(e), at: e.at }]));
-      }
-      if (!exportsByHash.size) return undefined;
-      const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
-      const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-      return exportsByHash.get(hex);
-    } catch { return undefined; }
-  }
+  const localExportByHash = localExportLookup();
 
   // Decode a raster file to RGBA once and run every pixel-domain check on it:
   // the engine's Lolly-Imprint detector, plus chi-square LSB steganalysis for
@@ -2606,6 +2585,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
       reportEl.querySelector('.valid-reports-list')!.innerHTML = report
         ? renderReportBody(file.name, report, meta, makePreview(file, report, snippet), 0, watermark, mine, seal, notesFor(report, 0), textSignals, ocrReady)
         : `<p class="valid-busy">${t('Could not check this file: {message}', { message: error! })}</p>`;
+      if (report) attachFileHistory(reportEl.querySelector('.valid-reports-list'), report, mine);
       void prefillClaim();  // fill the claim form's author/contact from the opted-in profile
       // Audible verdict, as two composable signals: the spooky ghost "hoooo" marks
       // AI-generated content, the bright "signing" chirps mark an intact Lolly make.
@@ -2746,6 +2726,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
         card.dataset.batchCredential = report.found ? '1' : '0';
         card.innerHTML = `<summary class="valid-item-summary">${summaryInner(file.name, report, meta, watermark, seal, mine)}</summary>` +
           `<div class="valid-item-body">${renderReportBody(file.name, report, meta, makePreview(file, report, snippet), i, watermark, mine, seal, notesFor(report, i), textSignals, ocrReady)}</div>`;
+        attachFileHistory(card.querySelector('.valid-item-body'), report, mine);
         if (cardTone === 'good') batchCounts.good++;
         else if (cardTone === 'bad' || cardTone === 'warn') batchCounts.attention++;
         if (card.dataset.batchAi === '1') batchCounts.ai++;
@@ -3019,6 +3000,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
     if (activeFiles.length === 1) {
       const listWrap = reportEl.querySelector<HTMLElement>('.valid-reports-list');
       if (listWrap) listWrap.innerHTML = bodyHtml;
+      if (res.report) attachFileHistory(listWrap, res.report, res.mine);
     } else {
       const card = reportEl.querySelector<HTMLDetailsElement>(`[data-card-index="${i}"]`);
       if (card && res.report) {
@@ -3026,6 +3008,7 @@ export async function mountValid(viewEl: HTMLElement, host: HostV1, params = '')
         card.className = `valid-item is-${cardTone}`;
         card.innerHTML = `<summary class="valid-item-summary">${summaryInner(file.name, res.report, res.meta, res.watermark, res.seal, res.mine)}</summary>` +
           `<div class="valid-item-body">${bodyHtml}</div>`;
+        attachFileHistory(card.querySelector('.valid-item-body'), res.report, res.mine);
         card.open = true;
       }
     }

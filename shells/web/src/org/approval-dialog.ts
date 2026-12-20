@@ -30,6 +30,7 @@ import { t, tRaw } from '../i18n.ts';
 import { escape } from '../utils.ts';
 import { announce } from '../a11y.ts';
 import { fmtBytes } from '../lib/format.ts';
+import { approvalHistory } from '../components/creative-history.ts';
 import { ApprovalArtifactError, artifactChecksum, artifactFormat, sendApprovalFile } from './approval-artifact.ts';
 
 // ── Contract types (the server product's documented shapes) ───────────────────
@@ -299,6 +300,8 @@ export function openApprovalDialog(ctx: ApprovalRequestContext, limits?: ExportR
   const submitBtn = dialog.querySelector<HTMLButtonElement>('[data-act="submit"]')!;
   const cancelBtn = dialog.querySelector<HTMLButtonElement>('[data-act="cancel"]')!;
 
+  const recipient = document.createTextNode(t('The reviewer you select'));
+  errEl.before(approvalHistory(!!artifact, recipient));
   const setError = (msg: string): void => { errEl.textContent = msg; errEl.hidden = false; announce(msg, { assertive: true }); };
   const clearError = (): void => { errEl.hidden = true; errEl.textContent = ''; };
 
@@ -346,6 +349,7 @@ export function openApprovalDialog(ctx: ApprovalRequestContext, limits?: ExportR
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-approver-id]');
     if (!btn) return;
     chosen = btn.dataset.approverId ?? null;
+    recipient.data = btn.textContent || t('The reviewer you select');
     submitBtn.disabled = !chosen || tooLarge;
     if (!tooLarge) clearError();
     renderList();

@@ -126,6 +126,20 @@ function servingApprovers(postStatus = 201, postBody: unknown = ''): void {
   };
 }
 
+test('changing reviewers preserves both open history disclosures', async () => {
+  reset();
+  servingApprovers();
+  openApprovalDialog({ toolId: 'event-badge' });
+  await tick();
+  const dialog = document.querySelector('dialog.approval-dialog')!;
+  for (const details of dialog.querySelectorAll<HTMLDetailsElement>('.creative-history details')) details.open = true;
+  for (const { id, name } of APPROVERS.approvers) {
+    dialog.querySelector<HTMLButtonElement>(`[data-approver-id="${id}"]`)!.click();
+    assert.ok(dialog.querySelector('.creative-history')!.textContent!.includes('Recipient: ' + name));
+    assert.equal(dialog.querySelectorAll('.creative-history details[open]').length, 2);
+  }
+});
+
 test('open → fetches approvers, shows step name, lists eligible people', async () => {
   reset();
   servingApprovers();
