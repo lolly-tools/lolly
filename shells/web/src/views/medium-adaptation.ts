@@ -45,6 +45,7 @@ import { mountModal } from '../components/modal.ts';
 import { t } from '../i18n.ts';
 import { approvalWork } from '../lib/approval-request.ts';
 import {
+  discoverAvailableCatalogToolIds,
   openOrCreateStoryForSession,
   reopenLinkedStoryOffline,
   saveLinkedStory,
@@ -1239,12 +1240,15 @@ export interface OpenMediumAdaptationFromToolOptions {
 export async function openMediumAdaptationDialog(
   opts: OpenMediumAdaptationFromToolOptions,
 ): Promise<{ dialog: HTMLDialogElement; handle: MediumAdaptationHandle; close: () => void }> {
-  const loaded = await openOrCreateStoryForSession(opts.host.state, opts.manifest, opts.model, {
-    eventId: opts.explicitEventId,
-    sessionKey: opts.sessionKey,
-    runtimeToken: opts.runtimeToken,
-    inheritedRequired: opts.inheritedRequired,
-  });
+  const [loaded, discoveredTools] = await Promise.all([
+    openOrCreateStoryForSession(opts.host.state, opts.manifest, opts.model, {
+      eventId: opts.explicitEventId,
+      sessionKey: opts.sessionKey,
+      runtimeToken: opts.runtimeToken,
+      inheritedRequired: opts.inheritedRequired,
+    }),
+    opts.availableTools ? Promise.resolve([...opts.availableTools]) : discoverAvailableCatalogToolIds(opts.manifest.id),
+  ]);
 
   let handle: MediumAdaptationHandle | null = null;
   const modal = mountModal<void>('', {
@@ -1267,7 +1271,7 @@ export async function openMediumAdaptationDialog(
     host: opts.host,
     story: loaded.story,
     initialDraftPatch: loaded.incomingSourcePatch,
-    availableTools: opts.availableTools ?? [opts.manifest.id, 'design'],
+    availableTools: discoveredTools,
     workAdapter: opts.workAdapter,
     skipInitialSave: loaded.existed,
     onOpenBatch: (hash) => {

@@ -176507,9 +176507,10 @@ function buildDesignDocumentForDestination(dest) {
       dpi: out.dpi,
       bleed: out.bleed,
       cropMarks: out.cropMarks,
+      colorSpace: out.colorSpace,
       values: {
         boxes: boxes2,
-        pages: [{ id: "page-1", name: out.paperLabel, w: out.trimWidth, h: out.trimHeight, bleed: out.bleed }]
+        pages: [{ id: "page-1", name: out.paperLabel, order: 0 }]
       }
     };
   }
@@ -176522,9 +176523,7 @@ function buildDesignDocumentForDestination(dest) {
       pages.push({
         id: pageId,
         name: `Slide ${slide.index + 1} (${slide.durationSeconds}s)`,
-        w: out.width,
-        h: out.height,
-        durationSeconds: slide.durationSeconds
+        order: slide.index
       });
       if (out.fields.photo) {
         boxes2.push({
@@ -176651,6 +176650,9 @@ function buildMediumReferenceSvg(dest, slideIndex = 0) {
 function buildBatchSeedForDestination(dest) {
   const doc = buildDesignDocumentForDestination(dest);
   if (!doc) return null;
+  const bleedStr = doc.bleed !== void 0 && doc.bleed > 0 && (doc.unit === "mm" || doc.unit === "in") ? `${doc.bleed}${doc.unit}` : void 0;
+  const marksStr = doc.cropMarks ? bleedStr ? "crop,bleed" : "crop" : void 0;
+  const profileStr = doc.colorSpace === "cmyk" ? "fogra39" : void 0;
   return {
     schema: "lolly/batch-seed-v1",
     toolId: doc.toolId,
@@ -176661,6 +176663,9 @@ function buildBatchSeedForDestination(dest) {
     height: doc.height,
     unit: doc.unit,
     dpi: doc.dpi,
+    ...bleedStr ? { bleed: bleedStr } : {},
+    ...marksStr ? { marks: marksStr } : {},
+    ...profileStr ? { profile: profileStr } : {},
     createdAt: Date.now()
   };
 }
@@ -176799,7 +176804,7 @@ function evaluateDestination(source, dest, opts) {
     const res = adaptCalendarMedium(
       source.eventId,
       dest.sourceRevision,
-      source.revisionTimestampIso,
+      dest.sourceRevisionTimestampIso || source.revisionTimestampIso,
       resolvedValues,
       effectiveTranslation,
       dest.options
@@ -176861,17 +176866,26 @@ function applyMutationWithDeliveryPolicy(source, dest, reason2, buildCandidate, 
   }
   const candidateDest = buildCandidate(deepClone(dest));
   const existingCandidates = deepClone(dest.delivery.candidateRevisions ?? []);
-  const candidateId = `${dest.id}-cand-r${source.revision}-${candidateDest.semanticDigest.slice(0, 8)}`;
+  const candidateRevision = candidateDest.sourceRevision;
+  const candidateTimestampIso = candidateDest.sourceRevisionTimestampIso || dest.sourceRevisionTimestampIso || source.revisionTimestampIso;
+  const candidateId = `${dest.id}-cand-r${candidateRevision}-${candidateDest.semanticDigest.slice(0, 8)}`;
   const syncState = opts.decisionSyncState ?? (opts.workReferenceId ? "submitted-to-work" : "local-proposal");
-  const note2 = decision2 === "queue-new-revision" ? syncState === "local-proposal" ? `Offline proposal recorded for revision ${source.revision} (awaiting Work delivery sync); live ${dest.delivery.status} output is unchanged.` : `Submitted revision ${source.revision} to Work delivery queue without altering the live ${dest.delivery.status} output.` : decision2 === "request-reapproval" ? syncState === "local-proposal" ? `Offline re-approval proposal recorded for revision ${source.revision} (awaiting Work sync); current ${dest.delivery.status} output is unchanged.` : `Submitted re-approval request for revision ${source.revision}; current ${dest.delivery.status} output is unchanged.` : `Held at revision ${dest.sourceRevision}; candidate ${candidateId} awaits an explicit delivery decision.`;
+  const note2 = decision2 === "queue-new-revision" ? syncState === "local-proposal" ? `Offline proposal recorded for revision ${candidateRevision} (awaiting Work delivery sync); live ${dest.delivery.status} output is unchanged.` : `Submitted revision ${candidateRevision} to Work delivery queue without altering the live ${dest.delivery.status} output.` : decision2 === "request-reapproval" ? syncState === "local-proposal" ? `Offline re-approval proposal recorded for revision ${candidateRevision} (awaiting Work sync); current ${dest.delivery.status} output is unchanged.` : `Submitted re-approval request for revision ${candidateRevision}; current ${dest.delivery.status} output is unchanged.` : `Held at revision ${dest.sourceRevision}; candidate ${candidateId} awaits an explicit delivery decision.`;
   const newCandidate = {
     candidateId,
-    sourceRevision: source.revision,
+    sourceRevision: candidateRevision,
+    sourceRevisionTimestampIso: candidateTimestampIso,
     createdAt: source.revisionTimestampIso,
     reason: reason2,
+    mode: candidateDest.mode,
+    ...candidateDest.detachedAtRevision !== void 0 ? { detachedAtRevision: candidateDest.detachedAtRevision } : {},
+    ...candidateDest.detachedSnapshot ? { detachedSnapshot: deepClone(candidateDest.detachedSnapshot) } : {},
+    ...candidateDest.detachedOverrideKeys?.length ? { detachedOverrideKeys: [...candidateDest.detachedOverrideKeys] } : {},
     resolvedValues: deepClone(candidateDest.resolvedValues),
     adaptation: deepClone(candidateDest.adaptation),
     overrides: deepClone(candidateDest.overrides),
+    overrideConflicts: deepClone(candidateDest.overrideConflicts),
+    ...candidateDest.releasedPersonalProtections?.length ? { releasedPersonalProtections: [...candidateDest.releasedPersonalProtections] } : {},
     translationStatus: deepClone(candidateDest.translationStatus),
     semanticDigest: candidateDest.semanticDigest,
     decision: decision2,
@@ -176896,16 +176910,20 @@ function applyMutationWithDeliveryPolicy(source, dest, reason2, buildCandidate, 
   };
 }
 function commitCandidateRevision(story, destinationId, candidateId, opts = {}) {
+  assertNoDuplicateDestinationIds(story);
   const nextDestinations = story.destinations.map((dest) => {
     if (dest.id !== destinationId) return deepClone(dest);
     const candidate = (dest.delivery.candidateRevisions ?? []).find((c) => c.candidateId === candidateId);
     if (!candidate) {
       throw new Error(`Candidate revision "${candidateId}" not found on destination "${destinationId}".`);
     }
-    const promoted = {
+    const basePromoted = {
       ...deepClone(dest),
+      mode: candidate.mode ?? dest.mode,
       sourceRevision: candidate.sourceRevision,
+      sourceRevisionTimestampIso: candidate.sourceRevisionTimestampIso || dest.sourceRevisionTimestampIso || story.source.revisionTimestampIso,
       overrides: deepClone(candidate.overrides),
+      overrideConflicts: deepClone(candidate.overrideConflicts ?? dest.overrideConflicts),
       resolvedValues: deepClone(candidate.resolvedValues),
       adaptation: deepClone(candidate.adaptation),
       translationStatus: deepClone(candidate.translationStatus),
@@ -176920,11 +176938,30 @@ function commitCandidateRevision(story, destinationId, candidateId, opts = {}) {
         candidateRevisions: (dest.delivery.candidateRevisions ?? []).filter((c) => c.candidateId !== candidateId)
       }
     };
-    const digest2 = computeSemanticDigest(promoted);
+    if (candidate.releasedPersonalProtections?.length) {
+      basePromoted.releasedPersonalProtections = [...candidate.releasedPersonalProtections];
+    } else {
+      delete basePromoted.releasedPersonalProtections;
+    }
+    if (basePromoted.mode === "copy") {
+      basePromoted.detachedAtRevision = candidate.detachedAtRevision ?? candidate.sourceRevision;
+      basePromoted.detachedSnapshot = deepClone(candidate.detachedSnapshot ?? candidate.resolvedValues);
+      if (candidate.detachedOverrideKeys?.length) {
+        basePromoted.detachedOverrideKeys = [...candidate.detachedOverrideKeys];
+      }
+    } else {
+      delete basePromoted.detachedAtRevision;
+      delete basePromoted.detachedSnapshot;
+      delete basePromoted.detachedOverrideKeys;
+    }
+    const effectivePolicies = collectAllEffectivePolicies(story.source, basePromoted);
+    basePromoted.protectedPolicies = effectivePolicies;
+    basePromoted.protectedFields = summarizeProtectedFieldsMap(effectivePolicies);
+    const digest2 = computeSemanticDigest(basePromoted);
     return {
-      ...promoted,
+      ...basePromoted,
       semanticDigest: digest2,
-      lineage: buildLineageForDestination(story.source, promoted, digest2)
+      lineage: buildLineageForDestination(story.source, basePromoted, digest2)
     };
   });
   return { ...deepClone(story), destinations: nextDestinations };
@@ -176956,6 +176993,7 @@ function createDestinationPreset(source, input) {
     templateVersion,
     sourceEventId: source.eventId,
     sourceRevision: source.revision,
+    sourceRevisionTimestampIso: source.revisionTimestampIso,
     ...isNonEmptyString(input.targetLanguage) ? { targetLanguage: input.targetLanguage.trim() } : {},
     ...input.dependsOn?.length ? { dependsOn: [...input.dependsOn] } : {},
     fieldMappings,
@@ -177435,7 +177473,8 @@ function planSourceChange(story, patch) {
     }
     const candidateDest = evaluateDestination(nextSource, {
       ...dest,
-      sourceRevision: nextSource.revision
+      sourceRevision: nextSource.revision,
+      sourceRevisionTimestampIso: nextSource.revisionTimestampIso
     });
     const needsDeliveryDecision = isHeldDestination(dest);
     let affectedApproval;
@@ -177527,7 +177566,11 @@ function applySourceChange(story, patch, opts = {}) {
       nextSource,
       dest,
       "source-change",
-      (base) => evaluateDestination(nextSource, { ...base, sourceRevision: nextSource.revision }),
+      (base) => evaluateDestination(nextSource, {
+        ...base,
+        sourceRevision: nextSource.revision,
+        sourceRevisionTimestampIso: nextSource.revisionTimestampIso
+      }),
       {
         deliveryDecision: opts.deliveryDecisions?.[dest.id],
         workReferenceId: opts.workReferences?.[dest.id],
@@ -177600,7 +177643,7 @@ function setDestinationOverride(story, destinationId, field3, value2, opts = {})
           ...opts.updatedAt ? { updatedAt: opts.updatedAt } : {},
           ...opts.note ? { note: opts.note } : {}
         };
-        if (base.mode === "copy" || isHeldDestination(dest)) {
+        if (base.mode === "copy" || isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
           const nextValues = deepClone(base.resolvedValues);
           if (key2.startsWith("zonedDates.")) {
             nextValues.zonedDates = applyNestedOverrides(nextValues.zonedDates, base.overrides, "zonedDates");
@@ -177682,7 +177725,7 @@ function resolveOverrideConflict(story, destinationId, conflictId, resolution2, 
         conflict.status = "resolved";
         conflict.resolution = resolution2;
         conflict.resolvedValue = chosenValue;
-        if (base.mode === "copy" || isHeldDestination(dest)) {
+        if (base.mode === "copy" || isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
           const nextValues = deepClone(base.resolvedValues);
           nextValues[conflict.field] = chosenValue;
           return evaluateDestination(story.source, base, {
@@ -177723,7 +177766,7 @@ function clearDestinationOverride(story, destinationId, field3, opts = {}) {
             preserveTranslationStatus: true
           });
         }
-        if (isHeldDestination(dest)) {
+        if (isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
           const nextValues = deepClone(base.resolvedValues);
           if (mapping) {
             const localized = resolveLocalizedStory(story.source, base.targetLanguage ?? story.source.language);
@@ -177847,6 +177890,7 @@ function relinkDestination(story, destinationId, opts = {}) {
       (base) => {
         base.mode = "linked";
         base.sourceRevision = story.source.revision;
+        base.sourceRevisionTimestampIso = story.source.revisionTimestampIso;
         delete base.detachedAtRevision;
         delete base.detachedSnapshot;
         delete base.detachedOverrideKeys;
@@ -177915,7 +177959,7 @@ function exportCampaignBomFromStory(story) {
     const printOut = isPrintAdaptation(dest.adaptation) ? dest.adaptation : null;
     const storyOut = isPhoneStoryAdaptation(dest.adaptation) ? dest.adaptation : null;
     const format = printOut ? printOut.format : dest.medium === "calendar" ? "ics" : "png";
-    const frozen = dest.mode === "copy" || isHeldDestination(dest) || Boolean(dest.targetLanguage && languageMatchKey(dest.targetLanguage) !== languageMatchKey(story.source.language));
+    const frozen = dest.mode === "copy" || isHeldDestination(dest) || dest.sourceRevision < story.source.revision || Boolean(dest.targetLanguage && languageMatchKey(dest.targetLanguage) !== languageMatchKey(story.source.language));
     const allPolicies = collectAllEffectivePolicies(story.source, dest);
     const bindings = frozen ? [] : dest.fieldMappings.filter((m2) => {
       if (m2.sourceField === "zonedDates" || m2.sourceField === "photo") return false;
@@ -177950,7 +177994,7 @@ function exportCampaignBomFromStory(story) {
       id: dest.id.replace(/[^a-zA-Z0-9_-]+/g, "_"),
       name: dest.label,
       role: "deliverable",
-      toolId: dest.toolId,
+      toolId: dest.toolId.replace(/[^a-zA-Z0-9._-]+/g, "-"),
       format,
       ...printOut ? {
         width: printOut.trimWidth,
@@ -178024,6 +178068,7 @@ function serializeLinkedStory(story) {
       templateVersion: d.templateVersion,
       sourceEventId: d.sourceEventId,
       sourceRevision: d.sourceRevision,
+      sourceRevisionTimestampIso: d.sourceRevisionTimestampIso,
       ...d.targetLanguage ? { targetLanguage: d.targetLanguage } : {},
       ...d.dependsOn?.length ? { dependsOn: [...d.dependsOn] } : {},
       fieldMappings: deepClone(d.fieldMappings),
@@ -178208,9 +178253,7 @@ function parseLinkedStory(raw) {
       if (!KNOWN_DEST_KEYS.has(k)) destExtra[k] = deepClone(v);
     }
     if (kindSupport === "unknown" && isRecord10(rawDest.adaptation)) {
-      const candidate = rawDest.adaptation;
-      const unwrapped = candidate.preserved === true && isRecord10(candidate.rawPayload) ? candidate.rawPayload : candidate;
-      destExtra.__rawAdaptation = deepClone(unwrapped);
+      destExtra.__rawAdaptation = deepClone(rawDest.adaptation);
     }
     const id5 = isNonEmptyString(rawDest.id) ? rawDest.id.trim() : `${medium}-${i + 1}`;
     const mode3 = rawDest.mode === "copy" ? "copy" : "linked";
@@ -178230,6 +178273,7 @@ function parseLinkedStory(raw) {
     };
     const storedTranslation = parseTranslationStatus(rawDest.translationStatus, fallbackTranslation);
     const destRevision = typeof rawDest.sourceRevision === "number" && Number.isFinite(rawDest.sourceRevision) ? Math.floor(rawDest.sourceRevision) : source.revision;
+    const destRevisionTimestampIso = isNonEmptyString(rawDest.sourceRevisionTimestampIso) ? sanitizeRevisionIso(rawDest.sourceRevisionTimestampIso) : source.revisionTimestampIso;
     const baseDest = {
       id: id5,
       medium,
@@ -178241,6 +178285,7 @@ function parseLinkedStory(raw) {
       templateVersion,
       sourceEventId: isNonEmptyString(rawDest.sourceEventId) ? rawDest.sourceEventId.trim() : source.eventId,
       sourceRevision: destRevision,
+      sourceRevisionTimestampIso: destRevisionTimestampIso,
       ...isNonEmptyString(rawDest.targetLanguage) ? { targetLanguage: rawDest.targetLanguage.trim() } : {},
       ...Array.isArray(rawDest.dependsOn) ? { dependsOn: rawDest.dependsOn.filter((x) => isNonEmptyString(x)) } : {},
       fieldMappings,
@@ -178278,7 +178323,7 @@ function parseLinkedStory(raw) {
       semanticDigest: typeof rawDest.semanticDigest === "string" ? rawDest.semanticDigest : "",
       ...Object.keys(destExtra).length > 0 ? { extra: destExtra } : {}
     };
-    const isFrozen = mode3 === "copy" || Object.keys(baseDest.resolvedValues).length > 0 && DELIVERY_HOLD_STATUSES.has(delivery.status);
+    const isFrozen = mode3 === "copy" || Object.keys(baseDest.resolvedValues).length > 0 && (DELIVERY_HOLD_STATUSES.has(delivery.status) || destRevision < source.revision);
     const hasStoredTranslation = isRecord10(rawDest.translationStatus);
     destinations.push(
       evaluateDestination(source, baseDest, {
@@ -178464,7 +178509,7 @@ var init_medium_adaptation = __esm({
       "credit",
       "language"
     ];
-    STRICT_BCP47_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+    STRICT_BCP47_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*$/;
     NAMED_IANA_TZ_RE = /^(?:UTC|GMT|Etc\/[A-Za-z0-9_+-]+|[A-Za-z_]+\/[A-Za-z0-9_+.-]+(?:\/[A-Za-z0-9_+.-]+)?)$/;
     DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
     WALL_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
@@ -178500,6 +178545,7 @@ var init_medium_adaptation = __esm({
       "templateVersion",
       "sourceEventId",
       "sourceRevision",
+      "sourceRevisionTimestampIso",
       "targetLanguage",
       "dependsOn",
       "fieldMappings",

@@ -38,6 +38,7 @@ import {
   type ProtectionConstraintV1,
 } from '../../../../engine/src/what-stays.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
+import { primeToolIndexSync, readFullToolIndexJson } from '../catalog/tool-index-cache.ts';
 import { BATCH_SEED_MAX_BYTES, BATCH_SEED_STORAGE_KEY } from '../pro/batch-seed.ts';
 import type { HistoryEdge } from './creative-history.ts';
 
@@ -108,6 +109,45 @@ function enqueueWrite<T>(state: HostV1['state'], task: () => Promise<T>): Promis
   return next;
 }
 
+/** Wait for any pending serialized writes on `state` to settle before reading. */
+export async function awaitPendingWrites(state: HostV1['state']): Promise<void> {
+  const pending = writeQueues.get(state);
+  if (pending) await pending;
+}
+
+/**
+ * Discover actually available catalog tool IDs from the web shell's tool index
+ * cache (without fabricating unlisted tools such as `design`).
+ */
+export async function discoverAvailableCatalogToolIds(currentToolId?: string): Promise<string[]> {
+  const ids = new Set<string>();
+  if (currentToolId?.trim()) ids.add(currentToolId.trim());
+  try {
+    const fullJson = await readFullToolIndexJson();
+    if (fullJson) {
+      const parsed: unknown = JSON.parse(fullJson);
+      if (isRecord(parsed) && Array.isArray(parsed.tools)) {
+        for (const entry of parsed.tools) {
+          if (isRecord(entry) && typeof entry.id === 'string' && entry.id.trim()) {
+            ids.add(entry.id.trim());
+          }
+        }
+        return [...ids];
+      }
+    }
+  } catch {
+    /* fall through to slim cache */
+  }
+  const { full, slim } = primeToolIndexSync();
+  const tools = full?.tools ?? slim?.tools ?? [];
+  for (const entry of tools) {
+    if (entry && typeof entry.id === 'string' && entry.id.trim()) {
+      ids.add(entry.id.trim());
+    }
+  }
+  return [...ids];
+}
+
 function storyKey(eventId: string): string {
   return `${STORY_KEY_PREFIX}${encodeURIComponent(eventId.trim() || 'event-1')}`;
 }
@@ -155,9 +195,15 @@ export async function resolveDurableEventId(
     return enqueueWrite(state, async () => {
       const existing = await state.load(key);
       if (isRecord(existing) && typeof existing.eventId === 'string' && existing.eventId.trim()) {
-        return existing.eventId.trim();
+        const id = existing.eventId.trim();
+        if (opts.runtimeToken) runtimeDurableIds.set(opts.runtimeToken, id);
+        return id;
       }
-      const allocated = allocateDurableEventId('evt');
+      // If this runtime already created a story before saving to its first slot,
+      // promote and persist THAT exact eventId under the new slot binding!
+      const runtimeExisting = opts.runtimeToken ? runtimeDurableIds.get(opts.runtimeToken) : undefined;
+      const allocated = runtimeExisting ?? allocateDurableEventId('evt');
+      if (opts.runtimeToken) runtimeDurableIds.set(opts.runtimeToken, allocated);
       const binding: SessionBindingRecord = {
         version: 1,
         eventId: allocated,
@@ -467,20 +513,22 @@ async function readIndexUnsafe(state: HostV1['state']): Promise<StoredStorySumma
   return items;
 }
 
-/** Load a LinkedStoryV1 offline from host.state, tolerating older clients and unknown mediums. */
+/** Load a LinkedStoryV1 offline from host.state after flushing any pending writes. */
 export async function loadLinkedStory(
   state: HostV1['state'],
   eventId: string,
 ): Promise<LinkedStoryV1 | null> {
+  await awaitPendingWrites(state);
   const raw = await state.load(storyKey(eventId));
   if (!raw) return null;
   return parseLinkedStory(raw);
 }
 
-/** List stored linked stories from host.state. */
+/** List stored linked stories from host.state after flushing any pending writes. */
 export async function listLinkedStories(
   state: HostV1['state'],
 ): Promise<StoredStorySummary[]> {
+  await awaitPendingWrites(state);
   return readIndexUnsafe(state);
 }
 

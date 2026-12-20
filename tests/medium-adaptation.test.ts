@@ -668,3 +668,149 @@ test('RTL text, missing translations, Plan 431 lineage, and offline semantic com
   assert.equal(edges.length, 3);
   assert.equal(edges[0]!.action, 'source');
 });
+
+test('R2 regressions: promoted description override never leaks held venue on reopen or BOM expansion; promoted relink/conflict/personal-release retain full state; held DTSTAMP stays immutable; duplicate IDs blocked in commitCandidateRevision; verbatim wrapper-shaped unknown payload; rejects en-12', async () => {
+  // 1) Critical C2 + H2: published calendar venue Old -> source venue New (held) -> promote description override ONLY
+  let story = createLinkedStory({
+    eventId: 'r2-promote-leak',
+    revisionTimestampIso: '2026-01-01T00:00:00.000Z',
+    title: 'Keynote',
+    caption: 'Old description',
+    venue: 'Old',
+    zonedDates: { start: '2026-09-10T10:00', end: '2026-09-10T11:00', timeZone: 'Europe/Berlin' },
+  }, [
+    { id: 'cal-pub', medium: 'calendar', delivery: { status: 'published' } },
+  ]);
+
+  const initialCal = story.destinations[0]!;
+  assert.ok(isCalendarAdaptation(initialCal.adaptation));
+  assert.equal(initialCal.adaptation.icsFields?.dtStampUtc, '20260101T000000Z');
+
+  // Unapproved source change to venue 'New' at later timestamp
+  story = applySourceChange(story, {
+    venue: 'New',
+    revisionTimestampIso: '2026-02-01T00:00:00.000Z',
+  }).story;
+
+  // R2 #3: Held calendar DTSTAMP and semantic digest MUST stay unchanged after serialize -> parse!
+  const heldBeforeReopen = story.destinations[0]!;
+  const heldReopened = parseLinkedStory(JSON.stringify(serializeLinkedStory(story))).destinations[0]!;
+  assert.ok(isCalendarAdaptation(heldReopened.adaptation));
+  assert.equal(heldReopened.adaptation.icsFields?.dtStampUtc, '20260101T000000Z', 'held DTSTAMP unchanged on reopen');
+  assert.equal(heldReopened.semanticDigest, heldBeforeReopen.semanticDigest, 'held semantic digest unchanged on reopen');
+
+  // Override ONLY description, then promote ONLY the description override candidate!
+  story = setDestinationOverride(story, 'cal-pub', 'description', 'Edited description');
+  const descCand = (story.destinations[0]!.delivery.candidateRevisions ?? []).find((c) => c.reason === 'override')!;
+  assert.ok(descCand);
+  const promoted = commitCandidateRevision(story, 'cal-pub', descCand.candidateId, { nextStatus: 'ready' });
+
+  // R2 #1a: After serialize -> parseLinkedStory, promoted calendar MUST STILL have venue 'Old' (never leak 'New')!
+  const reopenedPromoted = parseLinkedStory(JSON.stringify(serializeLinkedStory(promoted)));
+  const calAfterReopen = reopenedPromoted.destinations[0]!;
+  assert.ok(isCalendarAdaptation(calAfterReopen.adaptation));
+  assert.equal(calAfterReopen.adaptation.icsFields?.location, 'Old', 'reopen must not leak unapproved venue New');
+  assert.equal(calAfterReopen.adaptation.icsFields?.description, 'Edited description');
+  assert.equal(calAfterReopen.adaptation.icsFields?.dtStampUtc, '20260101T000000Z');
+
+  // R2 #1b: Campaign BOM expansion of promoted story MUST ALSO retain venue 'Old'!
+  const bom = exportCampaignBomFromStory(promoted);
+  const expanded = await expandCampaignBom(bom, {
+    rows: [{ id: 'r1', title: 'Keynote', caption: 'Old description', venue: 'New' }],
+  });
+  assert.equal(expanded.cells[0]!.values.location, 'Old', 'BOM expansion must not leak unapproved venue New');
+
+  // 2) R2 #2: Candidate promotion preserves relink mode, resolved conflicts, and released personal protection across reopen!
+  let s2 = createLinkedStory({
+    eventId: 'r2-mutation-state',
+    title: 'Original Personal Title',
+    caption: 'Cap',
+    venue: 'Hall 1',
+    protections: [{
+      field: 'title',
+      constraintId: 'pers-title',
+      kind: 'words',
+      tier: 'personal',
+      expectedText: 'Original Personal Title',
+    }],
+  }, [
+    { id: 'p-relink', medium: 'print', mode: 'copy', delivery: { status: 'approved' } },
+    { id: 'p-conflict', medium: 'print', mode: 'linked', delivery: { status: 'approved' } },
+    { id: 'p-personal', medium: 'print', mode: 'linked', delivery: { status: 'approved' } },
+  ]);
+
+  // 2a) Relink candidate promotion switches mode to 'linked' and persists across reopen
+  s2 = relinkDestination(s2, 'p-relink').story;
+  const relinkCand = (s2.destinations.find((d) => d.id === 'p-relink')!.delivery.candidateRevisions ?? [])[0]!;
+  s2 = commitCandidateRevision(s2, 'p-relink', relinkCand.candidateId);
+  const s2Reopened1 = parseLinkedStory(JSON.stringify(serializeLinkedStory(s2)));
+  assert.equal(s2Reopened1.destinations.find((d) => d.id === 'p-relink')?.mode, 'linked', 'promoted relink persists linked mode');
+
+  // 2b) Conflict resolution candidate promotion persists conflict as 'resolved' across reopen
+  let sConflict = createLinkedStory({ eventId: 'r2-conf', title: 'T', caption: 'C' }, [
+    { id: 'p-c', medium: 'print', mode: 'linked', overrides: { caption: { field: 'caption', sourceField: 'caption', value: 'V1', baseSourceRevision: 1 } }, delivery: { status: 'approved' } },
+  ]);
+  sConflict = mergeDestinationOverrides(sConflict, 'p-c', {
+    caption: { field: 'caption', sourceField: 'caption', value: 'V2', baseSourceRevision: 1 },
+  });
+  const confId = sConflict.destinations[0]!.overrideConflicts[0]!.id;
+  sConflict = resolveOverrideConflict(sConflict, 'p-c', confId, 'take-incoming');
+  const confCand = (sConflict.destinations[0]!.delivery.candidateRevisions ?? [])[0]!;
+  sConflict = commitCandidateRevision(sConflict, 'p-c', confCand.candidateId);
+  const sConflictReopened = parseLinkedStory(JSON.stringify(serializeLinkedStory(sConflict)));
+  assert.equal(sConflictReopened.destinations[0]!.overrideConflicts[0]!.status, 'resolved', 'promoted conflict stays resolved on reopen');
+
+  // 2c) Released personal protection promotion persists across reopen
+  s2 = setDestinationOverride(s2, 'p-personal', 'title', 'Released Title', { releasePersonalProtection: true });
+  const persCand = (s2.destinations.find((d) => d.id === 'p-personal')!.delivery.candidateRevisions ?? [])[0]!;
+  s2 = commitCandidateRevision(s2, 'p-personal', persCand.candidateId);
+  const s2Reopened2 = parseLinkedStory(JSON.stringify(serializeLinkedStory(s2)));
+  const pPers = s2Reopened2.destinations.find((d) => d.id === 'p-personal')!;
+  assert.ok(isPrintAdaptation(pPers.adaptation));
+  assert.equal(pPers.adaptation.fields.title, 'Released Title', 'released personal pin survives reopen after promotion');
+
+  // 3) R2 #7 (M6): commitCandidateRevision rejects duplicate destination IDs!
+  const dupStory = createLinkedStory({ eventId: 'r2-dup-commit', title: 'Dup' }, [
+    { id: 'dup', medium: 'print', delivery: { status: 'published', candidateRevisions: [descCand] } },
+    { id: 'dup', medium: 'print', delivery: { status: 'published', candidateRevisions: [descCand] } },
+  ]);
+  assert.throws(() => commitCandidateRevision(dupStory, 'dup', descCand.candidateId), /duplicate destination id/i);
+
+  // 4) R2 #8a (M2): Verbatim unknown payload shaped like a wrapper keeps ALL properties untouched!
+  const wireWrapper = serializeLinkedStory(sampleStory());
+  const wrapperLikePayload = { kind: 'future', preserved: true, rawPayload: { foo: 1 }, extra: 123 };
+  (wireWrapper.destinations as Array<Record<string, unknown>>).push({
+    id: 'future-wrapper',
+    medium: 'future',
+    label: 'Future Wrapper',
+    mode: 'linked',
+    toolId: 'future-tool',
+    templateVersion: '4.0.0',
+    adaptation: wrapperLikePayload,
+  });
+  const parsedWrap = parseLinkedStory(JSON.stringify(wireWrapper));
+  const serializedWrap = serializeLinkedStory(parsedWrap);
+  const outWrapDest = (serializedWrap.destinations as Array<Record<string, unknown>>).find((d) => d.id === 'future-wrapper')!;
+  assert.deepEqual(outWrapDest.adaptation, wrapperLikePayload, 'wrapper-shaped future payload preserved verbatim');
+
+  // 5) R2 #8b (H1): Strict BCP-47 rejects malformed 2-digit region tag "en-12" while keeping valid "es-419" and "zh-Hans-CN"
+  const badLangStory = createLinkedStory({
+    eventId: 'r2-lang',
+    title: 'Lang Check',
+    language: 'en-12',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'UTC' },
+  }, [{ id: 'c1', medium: 'calendar' }]);
+  const c1 = badLangStory.destinations[0]!;
+  assert.ok(isCalendarAdaptation(c1.adaptation));
+  assert.equal(c1.adaptation.icsFields?.language, 'en', 'malformed BCP-47 en-12 rejected and falls back to en');
+
+  const validLangStory = createLinkedStory({
+    eventId: 'r2-lang-ok',
+    title: 'Lang OK',
+    language: 'es-419',
+    zonedDates: { start: '2026-06-12T10:00', end: '2026-06-12T11:00', timeZone: 'UTC' },
+  }, [{ id: 'c2', medium: 'calendar' }]);
+  const c2 = validLangStory.destinations[0]!;
+  assert.ok(isCalendarAdaptation(c2.adaptation));
+  assert.equal(c2.adaptation.icsFields?.language, 'es-419', 'valid UN M.49 region tag es-419 accepted');
+});

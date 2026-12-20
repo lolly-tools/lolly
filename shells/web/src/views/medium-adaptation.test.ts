@@ -12,7 +12,8 @@ import {
   setDestinationOverride,
 } from '../../../../engine/src/medium-adaptation.ts';
 import { creativeHistory } from '../lib/creative-history.ts';
-import { consumeBatchSeed } from '../pro/batch-seed.ts';
+import { applyBatchSeedToRow, consumeBatchSeed } from '../pro/batch-seed.ts';
+import { _setToolIndexCacheForTests, clearToolIndexCache, writeFullToolIndexJson } from '../catalog/tool-index-cache.ts';
 
 registerHooks({
   load(url: string, ctx: unknown, next: (u: string, c: unknown) => unknown) {
@@ -330,4 +331,110 @@ test('Make another -> A different use for this piece, M4 detached missing-data p
 
   handle.destroy();
   container.remove();
+});
+
+test('R2 regressions: runtime-to-slot continuity, immediate reopen awaits pending save, print Batch seed propagates bleed/marks/profile, and real catalog availability check flags missing design tool', async () => {
+  // 1) R2 #4a: Unsaved runtime -> save story -> reopen same runtime with first saved slot -> existed === true!
+  let saveGateResolve: (() => void) | null = null;
+  const backing = new Map<string, unknown>();
+  const delayedState = {
+    load: async (key: string) => (backing.has(key) ? structuredClone(backing.get(key)) : null) as never,
+    save: async (key: string, data: unknown) => {
+      if (saveGateResolve && key.includes(':story:')) {
+        await new Promise<void>((r) => {
+          const orig = saveGateResolve!;
+          saveGateResolve = () => { orig(); r(); };
+        });
+      }
+      backing.set(key, structuredClone(data));
+    },
+    delete: async (key: string) => { backing.delete(key); },
+    list: async () => [],
+  } as HostV1['state'];
+
+  const liveRuntime = { runtimeMarker: 1 };
+  const model = [{ id: 'boxes', value: [{ id: 'b1', kind: 'text', name: 'Headline', text: 'Draft Poster' }] }];
+
+  const first = await openOrCreateStoryForSession(delayedState, DESIGN_MANIFEST, model, {
+    runtimeToken: liveRuntime,
+  });
+  assert.equal(first.existed, false);
+  const editedStory = setDestinationOverride(first.story, 'phone-story', 'caption', 'Edited before first slot save');
+  await saveLinkedStory(delayedState, editedStory);
+
+  // Now poster is saved into its first slot ('slot-first-save') and reopened with the same runtimeToken!
+  const withSlot = await openOrCreateStoryForSession(delayedState, DESIGN_MANIFEST, model, {
+    sessionKey: 'slot-first-save',
+    runtimeToken: liveRuntime,
+  });
+  assert.equal(withSlot.existed, true, 'runtime-to-slot transition preserves existing story');
+  assert.equal(withSlot.story.source.eventId, first.story.source.eventId);
+  assert.equal(withSlot.story.destinations.find((d) => d.id === 'phone-story')?.overrides.caption?.value, 'Edited before first slot save');
+
+  // 2) R2 #4b: Immediate reopen while a write is pending in the write queue awaits the write (never returns stale data!)
+  let releasePendingWrite!: () => void;
+  const writeHold = new Promise<void>((r) => { releasePendingWrite = r; });
+  const slowStore = new Map<string, unknown>();
+  const raceState = {
+    load: async (key: string) => (slowStore.has(key) ? structuredClone(slowStore.get(key)) : null) as never,
+    save: async (key: string, data: unknown) => {
+      if (key.includes(':story:') && slowStore.has(key)) await writeHold;
+      slowStore.set(key, structuredClone(data));
+    },
+    delete: async (key: string) => { slowStore.delete(key); },
+    list: async () => [],
+  } as HostV1['state'];
+
+  const base = createLinkedStory({ eventId: 'race-evt', title: 'Initial Title' });
+  await saveLinkedStory(raceState, base);
+  const updated = setDestinationOverride(base, 'phone-story', 'caption', 'Fresh in-flight edit');
+  const pendingSave = saveLinkedStory(raceState, updated);
+  const immediateRead = loadLinkedStory(raceState, 'race-evt');
+  releasePendingWrite();
+  const [_, loadedAfterRace] = await Promise.all([pendingSave, immediateRead]);
+  assert.equal(
+    loadedAfterRace?.destinations.find((d) => d.id === 'phone-story')?.overrides.caption?.value,
+    'Fresh in-flight edit',
+    'immediate reopen awaited pending write and never returned stale values',
+  );
+
+  // 3) R2 #5 (H4): Print Batch handoff propagates bleed, crop marks, profile, and strict Design page shape {id, name, order}
+  const printStory = createLinkedStory({ eventId: 'print-seed-evt', title: 'Print Event', venue: 'Hall 1' });
+  const printDest = printStory.destinations.find((d) => d.id === 'print-piece')!;
+  const hash = stashAdaptedDestinationBatchSeed(printDest, window.sessionStorage);
+  assert.equal(hash, '#/pro?tool=design&seed=1');
+  const seed = consumeBatchSeed('design', { storage: window.sessionStorage, hash: hash! })!;
+  assert.equal(seed.bleed, '3mm');
+  assert.equal(seed.marks, 'crop,bleed');
+  assert.equal(seed.profile, 'fogra39');
+  assert.deepEqual(seed.values.pages, [{ id: 'page-1', name: 'A4', order: 0 }]);
+
+  const batchRow: import('../pro/batch-seed.ts').SeedTargetRow = { toolId: 'design', manifest: DESIGN_MANIFEST, values: {} };
+  const batchRunState: import('../pro/batch-seed.ts').SeedRunPrintSettings = {};
+  assert.equal(applyBatchSeedToRow(batchRow, seed, new Set(), batchRunState), true);
+  assert.equal(batchRow.bleed, '3mm');
+  assert.equal(batchRow.marks, 'crop,bleed');
+  assert.equal(batchRow.profile, 'fogra39');
+  assert.equal(batchRunState.bleed, '3mm');
+  assert.equal(batchRunState.marks, 'crop,bleed');
+  assert.equal(batchRunState.profile, 'fogra39');
+
+  // 4) R2 #6 (H5): Dialog discovers actual catalog tools instead of assuming 'design' is installed
+  _setToolIndexCacheForTests(null);
+  await clearToolIndexCache();
+  await writeFullToolIndexJson(
+    JSON.stringify({ tools: [{ id: 'qr-code', name: 'QR Code' }] }),
+    { tools: [{ id: 'qr-code', name: 'QR Code' }] } as never,
+    { writeSlim: false },
+  );
+  const { host: catHost } = createMemoryHost();
+  const opened = await openMediumAdaptationDialog({
+    host: catHost,
+    manifest: { id: 'qr-code', name: 'QR Code', version: '1.0.0' },
+    model: [{ id: 'title', value: 'QR Event' }],
+  });
+  const errBox = opened.dialog.querySelector('[data-validation-errors]');
+  assert.ok(errBox && /Tool "design" is unavailable/i.test(errBox.textContent ?? ''), 'missing design tool honestly surfaced from real catalog index');
+  opened.close();
+  await clearToolIndexCache();
 });

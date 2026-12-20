@@ -440,11 +440,18 @@ export function isUnknownAdaptation(output: MediumAdaptationOutput): output is U
 export interface CandidateRevisionV1 {
   candidateId: string;
   sourceRevision: number;
+  sourceRevisionTimestampIso: string;
   createdAt: string;
   reason: 'source-change' | 'override' | 'override-clear' | 'conflict-resolution' | 'relink';
+  mode: DestinationMode;
+  detachedAtRevision?: number;
+  detachedSnapshot?: Record<string, unknown>;
+  detachedOverrideKeys?: string[];
   resolvedValues: Record<string, unknown>;
   adaptation: MediumAdaptationOutput;
   overrides: Record<string, FieldOverrideV1>;
+  overrideConflicts: OverrideConflictV1[];
+  releasedPersonalProtections?: string[];
   translationStatus: TranslationStatusV1;
   semanticDigest: string;
   decision?: DeliveryDecisionKind;
@@ -498,6 +505,8 @@ export interface AdaptedDestinationV1 {
   templateVersion: string;
   sourceEventId: string;
   sourceRevision: number;
+  /** Exact source revision timestamp that this destination's snapshot was evaluated against. */
+  sourceRevisionTimestampIso: string;
   targetLanguage?: string;
   dependsOn?: string[];
   fieldMappings: FieldMappingEntryV1[];
@@ -726,9 +735,10 @@ export interface DesignDocumentPayload {
   dpi: number;
   bleed?: number;
   cropMarks?: boolean;
+  colorSpace?: 'cmyk' | 'srgb';
   values: {
     boxes: Record<string, unknown>[];
-    pages: Record<string, unknown>[];
+    pages: Array<{ id: string; name: string; order: number }>;
   };
 }
 
@@ -742,6 +752,9 @@ export interface BatchSeedTransferPayload {
   height?: number;
   unit?: string;
   dpi?: number;
+  bleed?: string;
+  marks?: string;
+  profile?: string;
   createdAt: number;
 }
 
@@ -806,7 +819,7 @@ function hasControlChar(text: string): boolean {
   }
   return false;
 }
-const STRICT_BCP47_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+const STRICT_BCP47_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*$/;
 const NAMED_IANA_TZ_RE = /^(?:UTC|GMT|Etc\/[A-Za-z0-9_+-]+|[A-Za-z_]+\/[A-Za-z0-9_+.-]+(?:\/[A-Za-z0-9_+.-]+)?)$/;
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const WALL_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
@@ -2525,9 +2538,10 @@ export function buildDesignDocumentForDestination(dest: AdaptedDestinationV1): D
       dpi: out.dpi,
       bleed: out.bleed,
       cropMarks: out.cropMarks,
+      colorSpace: out.colorSpace,
       values: {
         boxes,
-        pages: [{ id: 'page-1', name: out.paperLabel, w: out.trimWidth, h: out.trimHeight, bleed: out.bleed }],
+        pages: [{ id: 'page-1', name: out.paperLabel, order: 0 }],
       },
     };
   }
@@ -2535,15 +2549,13 @@ export function buildDesignDocumentForDestination(dest: AdaptedDestinationV1): D
   if (isPhoneStoryAdaptation(dest.adaptation)) {
     const out = dest.adaptation;
     const boxes: Record<string, unknown>[] = [];
-    const pages: Record<string, unknown>[] = [];
+    const pages: Array<{ id: string; name: string; order: number }> = [];
     for (const slide of out.reflow.slides) {
       const pageId = `slide-${slide.index + 1}`;
       pages.push({
         id: pageId,
         name: `Slide ${slide.index + 1} (${slide.durationSeconds}s)`,
-        w: out.width,
-        h: out.height,
-        durationSeconds: slide.durationSeconds,
+        order: slide.index,
       });
       if (out.fields.photo) {
         boxes.push({
@@ -2718,10 +2730,17 @@ export function buildMediumReferenceSvg(dest: AdaptedDestinationV1, slideIndex =
   return null;
 }
 
-/** Build a `lolly/batch-seed-v1` payload carrying adapted Design document inputs and physical settings into Batch. */
+/** Build a `lolly/batch-seed-v1` payload carrying adapted Design document inputs and print production settings into Batch. */
 export function buildBatchSeedForDestination(dest: AdaptedDestinationV1): BatchSeedTransferPayload | null {
   const doc = buildDesignDocumentForDestination(dest);
   if (!doc) return null;
+  const bleedStr = doc.bleed !== undefined && doc.bleed > 0 && (doc.unit === 'mm' || doc.unit === 'in')
+    ? `${doc.bleed}${doc.unit}`
+    : undefined;
+  const marksStr = doc.cropMarks
+    ? (bleedStr ? 'crop,bleed' : 'crop')
+    : undefined;
+  const profileStr = doc.colorSpace === 'cmyk' ? 'fogra39' : undefined;
   return {
     schema: 'lolly/batch-seed-v1',
     toolId: doc.toolId,
@@ -2732,6 +2751,9 @@ export function buildBatchSeedForDestination(dest: AdaptedDestinationV1): BatchS
     height: doc.height,
     unit: doc.unit,
     dpi: doc.dpi,
+    ...(bleedStr ? { bleed: bleedStr } : {}),
+    ...(marksStr ? { marks: marksStr } : {}),
+    ...(profileStr ? { profile: profileStr } : {}),
     createdAt: Date.now(),
   };
 }
@@ -2932,7 +2954,7 @@ function evaluateDestination(
     const res = adaptCalendarMedium(
       source.eventId,
       dest.sourceRevision,
-      source.revisionTimestampIso,
+      dest.sourceRevisionTimestampIso || source.revisionTimestampIso,
       resolvedValues,
       effectiveTranslation,
       dest.options,
@@ -3022,29 +3044,40 @@ function applyMutationWithDeliveryPolicy(
   // Evaluate candidate cleanly against a clone without touching `dest`.
   const candidateDest = buildCandidate(deepClone(dest));
   const existingCandidates = deepClone(dest.delivery.candidateRevisions ?? []);
-  const candidateId = `${dest.id}-cand-r${source.revision}-${candidateDest.semanticDigest.slice(0, 8)}`;
+  const candidateRevision = candidateDest.sourceRevision;
+  const candidateTimestampIso = candidateDest.sourceRevisionTimestampIso || dest.sourceRevisionTimestampIso || source.revisionTimestampIso;
+  const candidateId = `${dest.id}-cand-r${candidateRevision}-${candidateDest.semanticDigest.slice(0, 8)}`;
 
   const syncState: DecisionSyncState = opts.decisionSyncState
     ?? (opts.workReferenceId ? 'submitted-to-work' : 'local-proposal');
 
   const note = decision === 'queue-new-revision'
     ? (syncState === 'local-proposal'
-      ? `Offline proposal recorded for revision ${source.revision} (awaiting Work delivery sync); live ${dest.delivery.status} output is unchanged.`
-      : `Submitted revision ${source.revision} to Work delivery queue without altering the live ${dest.delivery.status} output.`)
+      ? `Offline proposal recorded for revision ${candidateRevision} (awaiting Work delivery sync); live ${dest.delivery.status} output is unchanged.`
+      : `Submitted revision ${candidateRevision} to Work delivery queue without altering the live ${dest.delivery.status} output.`)
     : decision === 'request-reapproval'
       ? (syncState === 'local-proposal'
-        ? `Offline re-approval proposal recorded for revision ${source.revision} (awaiting Work sync); current ${dest.delivery.status} output is unchanged.`
-        : `Submitted re-approval request for revision ${source.revision}; current ${dest.delivery.status} output is unchanged.`)
+        ? `Offline re-approval proposal recorded for revision ${candidateRevision} (awaiting Work sync); current ${dest.delivery.status} output is unchanged.`
+        : `Submitted re-approval request for revision ${candidateRevision}; current ${dest.delivery.status} output is unchanged.`)
       : `Held at revision ${dest.sourceRevision}; candidate ${candidateId} awaits an explicit delivery decision.`;
 
   const newCandidate: CandidateRevisionV1 = {
     candidateId,
-    sourceRevision: source.revision,
+    sourceRevision: candidateRevision,
+    sourceRevisionTimestampIso: candidateTimestampIso,
     createdAt: source.revisionTimestampIso,
     reason,
+    mode: candidateDest.mode,
+    ...(candidateDest.detachedAtRevision !== undefined ? { detachedAtRevision: candidateDest.detachedAtRevision } : {}),
+    ...(candidateDest.detachedSnapshot ? { detachedSnapshot: deepClone(candidateDest.detachedSnapshot) } : {}),
+    ...(candidateDest.detachedOverrideKeys?.length ? { detachedOverrideKeys: [...candidateDest.detachedOverrideKeys] } : {}),
     resolvedValues: deepClone(candidateDest.resolvedValues),
     adaptation: deepClone(candidateDest.adaptation),
     overrides: deepClone(candidateDest.overrides),
+    overrideConflicts: deepClone(candidateDest.overrideConflicts),
+    ...(candidateDest.releasedPersonalProtections?.length
+      ? { releasedPersonalProtections: [...candidateDest.releasedPersonalProtections] }
+      : {}),
     translationStatus: deepClone(candidateDest.translationStatus),
     semanticDigest: candidateDest.semanticDigest,
     decision,
@@ -3076,7 +3109,9 @@ function applyMutationWithDeliveryPolicy(
 
 /**
  * Explicitly promote a specific reviewed `candidateId` after a confirmed
- * revision-specific delivery/approval decision.
+ * revision-specific delivery/approval decision. Applies the candidate's full
+ * mutation state (mode, conflicts, released personal pins, base revision, and
+ * revision timestamp) atomically while enforcing duplicate-ID safeguards.
  */
 export function commitCandidateRevision(
   story: LinkedStoryV1,
@@ -3088,16 +3123,20 @@ export function commitCandidateRevision(
     note?: string;
   } = {},
 ): LinkedStoryV1 {
+  assertNoDuplicateDestinationIds(story);
   const nextDestinations = story.destinations.map((dest) => {
     if (dest.id !== destinationId) return deepClone(dest);
     const candidate = (dest.delivery.candidateRevisions ?? []).find((c) => c.candidateId === candidateId);
     if (!candidate) {
       throw new Error(`Candidate revision "${candidateId}" not found on destination "${destinationId}".`);
     }
-    const promoted: AdaptedDestinationV1 = {
+    const basePromoted: AdaptedDestinationV1 = {
       ...deepClone(dest),
+      mode: candidate.mode ?? dest.mode,
       sourceRevision: candidate.sourceRevision,
+      sourceRevisionTimestampIso: candidate.sourceRevisionTimestampIso || dest.sourceRevisionTimestampIso || story.source.revisionTimestampIso,
       overrides: deepClone(candidate.overrides),
+      overrideConflicts: deepClone(candidate.overrideConflicts ?? dest.overrideConflicts),
       resolvedValues: deepClone(candidate.resolvedValues),
       adaptation: deepClone(candidate.adaptation),
       translationStatus: deepClone(candidate.translationStatus),
@@ -3112,11 +3151,34 @@ export function commitCandidateRevision(
         candidateRevisions: (dest.delivery.candidateRevisions ?? []).filter((c) => c.candidateId !== candidateId),
       },
     };
-    const digest = computeSemanticDigest(promoted);
+
+    if (candidate.releasedPersonalProtections?.length) {
+      basePromoted.releasedPersonalProtections = [...candidate.releasedPersonalProtections];
+    } else {
+      delete basePromoted.releasedPersonalProtections;
+    }
+
+    if (basePromoted.mode === 'copy') {
+      basePromoted.detachedAtRevision = candidate.detachedAtRevision ?? candidate.sourceRevision;
+      basePromoted.detachedSnapshot = deepClone(candidate.detachedSnapshot ?? candidate.resolvedValues);
+      if (candidate.detachedOverrideKeys?.length) {
+        basePromoted.detachedOverrideKeys = [...candidate.detachedOverrideKeys];
+      }
+    } else {
+      delete basePromoted.detachedAtRevision;
+      delete basePromoted.detachedSnapshot;
+      delete basePromoted.detachedOverrideKeys;
+    }
+
+    const effectivePolicies = collectAllEffectivePolicies(story.source, basePromoted);
+    basePromoted.protectedPolicies = effectivePolicies;
+    basePromoted.protectedFields = summarizeProtectedFieldsMap(effectivePolicies);
+
+    const digest = computeSemanticDigest(basePromoted);
     return {
-      ...promoted,
+      ...basePromoted,
       semanticDigest: digest,
-      lineage: buildLineageForDestination(story.source, promoted, digest),
+      lineage: buildLineageForDestination(story.source, basePromoted, digest),
     };
   });
   return { ...deepClone(story), destinations: nextDestinations };
@@ -3161,6 +3223,7 @@ export function createDestinationPreset(
     templateVersion,
     sourceEventId: source.eventId,
     sourceRevision: source.revision,
+    sourceRevisionTimestampIso: source.revisionTimestampIso,
     ...(isNonEmptyString(input.targetLanguage) ? { targetLanguage: input.targetLanguage.trim() } : {}),
     ...(input.dependsOn?.length ? { dependsOn: [...input.dependsOn] } : {}),
     fieldMappings,
@@ -3737,6 +3800,7 @@ export function planSourceChange(
     const candidateDest = evaluateDestination(nextSource, {
       ...dest,
       sourceRevision: nextSource.revision,
+      sourceRevisionTimestampIso: nextSource.revisionTimestampIso,
     });
 
     const needsDeliveryDecision = isHeldDestination(dest);
@@ -3856,7 +3920,11 @@ export function applySourceChange(
       nextSource,
       dest,
       'source-change',
-      (base) => evaluateDestination(nextSource, { ...base, sourceRevision: nextSource.revision }),
+      (base) => evaluateDestination(nextSource, {
+        ...base,
+        sourceRevision: nextSource.revision,
+        sourceRevisionTimestampIso: nextSource.revisionTimestampIso,
+      }),
       {
         deliveryDecision: opts.deliveryDecisions?.[dest.id],
         workReferenceId: opts.workReferences?.[dest.id],
@@ -3965,8 +4033,8 @@ export function setDestinationOverride(
           ...(opts.updatedAt ? { updatedAt: opts.updatedAt } : {}),
           ...(opts.note ? { note: opts.note } : {}),
         };
-        if (base.mode === 'copy' || isHeldDestination(dest)) {
-          // Mutate ONLY the target field on the preserved baseline so held source changes never sneak in!
+        if (base.mode === 'copy' || isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
+          // Mutate ONLY the target field on the preserved baseline so unapproved source changes never sneak in!
           const nextValues = deepClone(base.resolvedValues);
           if (key.startsWith('zonedDates.')) {
             nextValues.zonedDates = applyNestedOverrides(nextValues.zonedDates, base.overrides, 'zonedDates');
@@ -4067,7 +4135,7 @@ export function resolveOverrideConflict(
         conflict.resolution = resolution;
         conflict.resolvedValue = chosenValue;
 
-        if (base.mode === 'copy' || isHeldDestination(dest)) {
+        if (base.mode === 'copy' || isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
           const nextValues = deepClone(base.resolvedValues);
           nextValues[conflict.field] = chosenValue;
           return evaluateDestination(story.source, base, {
@@ -4117,7 +4185,7 @@ export function clearDestinationOverride(
             preserveTranslationStatus: true,
           });
         }
-        if (isHeldDestination(dest)) {
+        if (isHeldDestination(dest) || base.sourceRevision < story.source.revision) {
           const nextValues = deepClone(base.resolvedValues);
           if (mapping) {
             const localized = resolveLocalizedStory(story.source, base.targetLanguage ?? story.source.language);
@@ -4272,6 +4340,7 @@ export function relinkDestination(
       (base) => {
         base.mode = 'linked';
         base.sourceRevision = story.source.revision;
+        base.sourceRevisionTimestampIso = story.source.revisionTimestampIso;
         delete base.detachedAtRevision;
         delete base.detachedSnapshot;
         delete base.detachedOverrideKeys;
@@ -4366,6 +4435,7 @@ export function exportCampaignBomFromStory(story: LinkedStoryV1): CampaignBomV1 
 
     const frozen = dest.mode === 'copy'
       || isHeldDestination(dest)
+      || dest.sourceRevision < story.source.revision
       || Boolean(dest.targetLanguage && languageMatchKey(dest.targetLanguage) !== languageMatchKey(story.source.language));
     const allPolicies = collectAllEffectivePolicies(story.source, dest);
 
@@ -4408,7 +4478,7 @@ export function exportCampaignBomFromStory(story: LinkedStoryV1): CampaignBomV1 
       id: dest.id.replace(/[^a-zA-Z0-9_-]+/g, '_'),
       name: dest.label,
       role: 'deliverable',
-      toolId: dest.toolId,
+      toolId: dest.toolId.replace(/[^a-zA-Z0-9._-]+/g, '-'),
       format,
       ...(printOut
         ? {
@@ -4455,7 +4525,7 @@ const KNOWN_SOURCE_KEYS = new Set([
 ]);
 const KNOWN_DEST_KEYS = new Set([
   'id', 'medium', 'engineKind', 'kindSupport', 'label', 'mode', 'toolId', 'templateVersion',
-  'sourceEventId', 'sourceRevision', 'targetLanguage', 'dependsOn',
+  'sourceEventId', 'sourceRevision', 'sourceRevisionTimestampIso', 'targetLanguage', 'dependsOn',
   'fieldMappings', 'options', 'overrides', 'overrideConflicts',
   'protectedFields', 'protectedPolicies', 'releasedPersonalProtections',
   'delivery', 'detachedAtRevision', 'detachedSnapshot', 'detachedOverrideKeys',
@@ -4516,6 +4586,7 @@ export function serializeLinkedStory(story: LinkedStoryV1): Record<string, unkno
       templateVersion: d.templateVersion,
       sourceEventId: d.sourceEventId,
       sourceRevision: d.sourceRevision,
+      sourceRevisionTimestampIso: d.sourceRevisionTimestampIso,
       ...(d.targetLanguage ? { targetLanguage: d.targetLanguage } : {}),
       ...(d.dependsOn?.length ? { dependsOn: [...d.dependsOn] } : {}),
       fieldMappings: deepClone(d.fieldMappings),
@@ -4743,13 +4814,9 @@ export function parseLinkedStory(raw: unknown): LinkedStoryV1 {
       if (!KNOWN_DEST_KEYS.has(k)) destExtra[k] = deepClone(v);
     }
 
-    // Unwrap any legacy wrapper from older serialization while keeping true wire payload verbatim.
+    // Store unknown future adaptation wire object completely verbatim (never heuristically unwrap properties).
     if (kindSupport === 'unknown' && isRecord(rawDest.adaptation)) {
-      const candidate = rawDest.adaptation;
-      const unwrapped = candidate.preserved === true && isRecord(candidate.rawPayload)
-        ? candidate.rawPayload
-        : candidate;
-      destExtra.__rawAdaptation = deepClone(unwrapped);
+      destExtra.__rawAdaptation = deepClone(rawDest.adaptation);
     }
 
     const id = isNonEmptyString(rawDest.id) ? rawDest.id.trim() : `${medium}-${i + 1}`;
@@ -4774,6 +4841,9 @@ export function parseLinkedStory(raw: unknown): LinkedStoryV1 {
     const destRevision = typeof rawDest.sourceRevision === 'number' && Number.isFinite(rawDest.sourceRevision)
       ? Math.floor(rawDest.sourceRevision)
       : source.revision;
+    const destRevisionTimestampIso = isNonEmptyString(rawDest.sourceRevisionTimestampIso)
+      ? sanitizeRevisionIso(rawDest.sourceRevisionTimestampIso)
+      : source.revisionTimestampIso;
 
     const baseDest: AdaptedDestinationV1 = {
       id,
@@ -4786,6 +4856,7 @@ export function parseLinkedStory(raw: unknown): LinkedStoryV1 {
       templateVersion,
       sourceEventId: isNonEmptyString(rawDest.sourceEventId) ? rawDest.sourceEventId.trim() : source.eventId,
       sourceRevision: destRevision,
+      sourceRevisionTimestampIso: destRevisionTimestampIso,
       ...(isNonEmptyString(rawDest.targetLanguage) ? { targetLanguage: rawDest.targetLanguage.trim() } : {}),
       ...(Array.isArray(rawDest.dependsOn)
         ? { dependsOn: rawDest.dependsOn.filter((x): x is string => isNonEmptyString(x)) }
@@ -4830,9 +4901,10 @@ export function parseLinkedStory(raw: unknown): LinkedStoryV1 {
       ...(Object.keys(destExtra).length > 0 ? { extra: destExtra } : {}),
     };
 
-    // Preserve frozen values AND frozen localization/direction for independent copies and held outputs!
+    // Preserve frozen values AND frozen localization/direction for independent copies,
+    // held outputs, and promoted snapshots pinned behind the latest source revision!
     const isFrozen = mode === 'copy'
-      || (Object.keys(baseDest.resolvedValues).length > 0 && DELIVERY_HOLD_STATUSES.has(delivery.status));
+      || (Object.keys(baseDest.resolvedValues).length > 0 && (DELIVERY_HOLD_STATUSES.has(delivery.status) || destRevision < source.revision));
     const hasStoredTranslation = isRecord(rawDest.translationStatus);
     destinations.push(
       evaluateDestination(source, baseDest, {
