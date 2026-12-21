@@ -487,6 +487,18 @@ const STYLE_PRESETS = {
     lineWidth: 2, titleSize: 30, titleWeight: 650, labelSize: 17,
     tickCount: 7, legendMono: true, differentiate: 'both',
   },
+  signal: {
+    titleSize: 42, titleWeight: 800, labelWeight: 600, labelSize: 21,
+    showValues: true, valueWeight: 700, valueSize: 21, showGrid: false,
+    cornerRadius: 0, barPadding: 0.18, lineWidth: 5, shadow: 'none',
+    legendRadius: 0, sliceGap: 3, donutRadius: 0.58,
+  },
+  orbit: {
+    titleSize: 38, titleWeight: 700, labelSize: 20, showValues: true,
+    valueSize: 20, cornerRadius: 22, barPadding: 0.32, lineWidth: 4,
+    showPoints: true, pointSize: 10, legendRadius: 20, shadow: 'none',
+    sliceGap: 5, donutRadius: 0.72,
+  },
   poster: {
     showGrid: false, showAxes: false, showValues: true, shadow: 'soft',
     cornerRadius: 12, lineWidth: 6, pointSize: 16, titleSize: 50,
@@ -549,6 +561,8 @@ function buildConfig(inp, dirty, canvasSize) {
 
   const cfg = {
     chartType:      String(inp.chartType || 'bar'),
+    spotlight: inp.spotlight === true && ['orbit', 'signal'].includes(inp.chartStyle)
+      && (inp.renderMode || 'vector') === 'vector' && ['bar', 'bar-horizontal', 'donut', 'pie'].includes(inp.chartType || 'bar'),
     chartStyle:     String(inp.chartStyle || 'brand-default'),
     stackMode:      String(inp.stackMode || 'grouped'),
     curve:          String(inp.curve || 'monotone'),
@@ -1631,6 +1645,8 @@ function makeChartSpec(data, cfg) {
     ? { enabled: cfg.motionPreset !== 'none', preset: cfg.motionPreset === 'arc' ? 'orbit' : cfg.motionPreset, duration: cfg.animSpeed, loop: 'loop', easing: cfg.animEase, poster: cfg._scenePoster != null ? cfg._scenePoster : 0.22 }
     : cfg.frameColumn && data.frames && data.frames.length >= 2
       ? { enabled: true, preset: 'by-frame-field', duration: cfg.animSpeed, loop: cfg.animDirection === 'bounce' ? 'bounce' : 'loop', easing: cfg.animEase, poster: 0, frameField: 'frame' }
+      : cfg.spotlight
+        ? { enabled: true, preset: 'stagger', duration: 6, loop: 'loop', easing: 'smooth', poster: 1 }
       : isPlot && cfg.plotMotionPreset !== 'none'
         ? { enabled: true, preset: cfg.plotMotionPreset, duration: cfg.animSpeed, loop: 'loop', easing: cfg.animEase, poster: 1 }
       : { enabled: false, preset: 'none', duration: cfg.animSpeed, loop: 'once', easing: cfg.animEase, poster: 0 };
@@ -3798,6 +3814,7 @@ function beforeExport(ctx) {
     const node = exportNode(ctx); if (!node) return;
     const vector = ctx.format === 'svg' || ctx.format === 'svgz' || ctx.format === 'pdf';
     const svg = node.matches && node.matches('#d3-svg') ? node : node.querySelector('#d3-svg');
+    if (svg && svg.__lollySpotlight && !['webm', 'mp4', 'gif', 'apng', 'webp-anim'].includes(ctx.format)) svg.__lollySpotlight(true);
     if (vector && svg && typeof svg.__lollyBuildSmil === 'function') svg.__lollyBuildSmil();
 
     const wrap = node.matches && node.matches('[data-chart3d-wrap]') ? node : node.querySelector('[data-chart3d-wrap]');
@@ -3828,6 +3845,7 @@ function afterExport(ctx) {
   try {
     const node = exportNode(ctx); if (!node) return;
     const svg = node.matches && node.matches('#d3-svg') ? node : node.querySelector('#d3-svg');
+    if (svg && svg.__lollySpotlight) svg.__lollySpotlight(false);
     if (svg && typeof svg.__lollyRestoreLive === 'function') svg.__lollyRestoreLive();
 
     const wrap = node.matches && node.matches('[data-chart3d-wrap]') ? node : node.querySelector('[data-chart3d-wrap]');

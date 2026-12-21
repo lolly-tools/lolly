@@ -42,7 +42,7 @@
    }
   },
   "chart": {
-   "version": "1.31.1",
+   "version": "1.32.0",
    "light": {
     "templateId": "brand-bars",
     "file": "/catalog/previews/covers/chart.light.svg"
@@ -185,7 +185,7 @@
    }
   },
   "gradient": {
-   "version": "1.4.2",
+   "version": "1.5.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/gradient.light.webp"
@@ -316,7 +316,7 @@
    }
   },
   "booth-studio": {
-   "version": "0.4.1",
+   "version": "0.5.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/booth-studio.light.webp"

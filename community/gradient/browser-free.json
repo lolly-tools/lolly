@@ -2,14 +2,14 @@
   "version": 1,
   "tool": {
     "id": "gradient",
-    "version": "1.4.2",
-    "digest": "e61e832d46b63ac24a3b7492e6d79f998e2a225fc0f3faf5db1069872a9c2757"
+    "version": "1.5.0",
+    "digest": "32565ddaebed10d7cd0c75b40a09b4d2bc02d8476db50d6d738868f2160b616d"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-12-17",
+    "date": "2026-12-21",
     "profile": "lolly-demo",
-    "webShell": "5883df8ed46ca837c16b7cde0634bdcb89de794c",
+    "webShell": "31cf4fd2c4b28ba9b0fb19b92bbaaed7bafdac55",
     "renderers": {
       "resvg": "2.6.2",
       "engine": "1.409.0",

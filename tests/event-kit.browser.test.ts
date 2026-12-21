@@ -27,6 +27,11 @@ test('event kit saves links, reopens, exports correct formats and retries identi
     await page.keyboard.press('Escape');
     await page.locator('[popovertarget="pro-more-actions"]').click();
     await page.locator('#pro-event-kit').click();
+    await page.locator('[data-kit-pieces] summary').click();
+    const look = page.locator('[data-kit-look]');
+    await look.selectOption('orbit');
+    const chart = page.locator('.kit-piece-links a[href*="/chart?"]');
+    assert.match(await chart.getAttribute('href') ?? '', /chartStyle=orbit/);
     const title = page.locator('[data-kit-field="title"]');
     await title.fill('An evening of ideas'); await title.press('Tab');
     const url = page.locator('[data-kit-field="url"]');
@@ -45,6 +50,7 @@ test('event kit saves links, reopens, exports correct formats and retries identi
     await page.goto(`${origin}/#/batch?session=${encodeURIComponent(slot!)}`);
     await title.waitFor();
     assert.equal(await title.inputValue(), 'An evening of ideas');
+    assert.equal(await look.inputValue(), 'orbit');
     await page.locator('[data-kit-output="social"] summary').click();
     assert.equal(await override.inputValue(), 'Social edition');
     await page.locator('[data-kit-link="social/title"]').check();
@@ -74,7 +80,7 @@ test('event kit saves links, reopens, exports correct formats and retries identi
     await page.locator('#pro-render').click();
     await page.getByRole('button', { name: 'Continue to export settings' }).click();
     const downloading = page.waitForEvent('download', { timeout: 90_000 });
-    await page.getByRole('dialog').getByRole('button', { name: 'Render', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Render now', exact: true }).click();
     const downloaded = await downloading;
     const bytes = await readFile((await downloaded.path())!);
     const files = unzipSync(bytes);
@@ -94,7 +100,7 @@ test('event kit saves links, reopens, exports correct formats and retries identi
     await page.getByRole('button', { name: 'Continue to export settings' }).click();
     await page.locator('.export-lock-pw').fill('local-test-password');
     const lockedDownload = page.waitForEvent('download', { timeout: 90_000 });
-    await page.getByRole('dialog').getByRole('button', { name: 'Render', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Render now', exact: true }).click();
     const locked = await readFile((await (await lockedDownload).path())!);
     assert.equal(locked.readUInt16LE(8), 99, 'WinZip AES method');
     assert.equal(locked.readUInt16LE(6) & 1, 1, 'encrypted entry flag');

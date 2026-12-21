@@ -554,6 +554,16 @@
         "glyph": "M4 4v16h16M4 8h2M4 12h2M4 16h2M10 17v-4M14 17V8M18 17v-7"
       },
       {
+        "value": "signal",
+        "label": "Signal",
+        "glyph": "M3 4h12M18 4h3M4 20h3V12H4zM10 20h3V8h-3zM16 20h3V10h-3z"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit",
+        "glyph": "M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M19 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4"
+      },
+      {
         "value": "poster",
         "label": "Poster",
         "glyph": "M5 20v-9h5v9zM14 20V4h5v16z"
@@ -3760,6 +3770,27 @@
         "scatter"
       ]
     }
+  },
+  {
+    "id": "spotlight",
+    "type": "boolean",
+    "section": "Animation",
+    "label": "Spotlight each category",
+    "default": false,
+    "showIf": {
+      "renderMode": "vector",
+      "chartType": [
+        "bar",
+        "bar-horizontal",
+        "donut",
+        "pie"
+      ],
+      "chartStyle": [
+        "signal",
+        "orbit"
+      ]
+    },
+    "help": "Highlight each category in turn, then show the full chart. A frame column takes priority."
   },
   {
     "id": "frameColumn",

@@ -1,7 +1,7 @@
 {
   "id": "booth-studio",
   "name": "Booth",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "engineVersion": "^1.0.0",
   "status": "experimental",
   "singleInstance": true,
@@ -63,6 +63,51 @@
           "label": "Kiosk (totem and counter)"
         }
       ]
+    },
+    {
+      "id": "eventLook",
+      "label": "Panel artwork",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Panel names"
+        },
+        {
+          "value": "signal",
+          "label": "Signal"
+        },
+        {
+          "value": "orbit",
+          "label": "Orbit"
+        }
+      ],
+      "help": "Fills empty panels. Your artwork stays in place."
+    },
+    {
+      "id": "eventName",
+      "type": "text",
+      "label": "Event name",
+      "default": "",
+      "showIf": {
+        "eventLook": [
+          "signal",
+          "orbit"
+        ]
+      }
+    },
+    {
+      "id": "standLabel",
+      "type": "text",
+      "label": "Stand number or message",
+      "default": "",
+      "showIf": {
+        "eventLook": [
+          "signal",
+          "orbit"
+        ]
+      }
     },
     {
       "id": "structure",

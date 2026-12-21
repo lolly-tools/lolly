@@ -1,17 +1,84 @@
 {
   "id": "countdown-timer",
   "name": "Countdown",
-  "description": "A focused countdown with a live progress ring. Click to pause.",
-  "version": "1.0.1",
-  "engineVersion": "^1.0.0",
+  "description": "Run a live timer or make a branded countdown video for an event.",
+  "version": "1.1.0",
+  "engineVersion": "^1.356.0",
   "status": "official",
   "category": "utility",
-  "tags": ["timer", "productivity", "utility"],
+  "tags": [
+    "timer",
+    "productivity",
+    "utility"
+  ],
   "render": {
-    "width": 1080,
-    "height": 1080,
-    "formats": ["html"],
-    "export": false
+    "width": 1600,
+    "height": 900,
+    "formats": [
+      "html",
+      "png",
+      "webm",
+      "mp4"
+    ],
+    "video": {
+      "duration": 10,
+      "wait": 0
+    },
+    "when": {
+      "input": "timerMode",
+      "value": "live",
+      "set": {
+        "export": false,
+        "webPreview": true,
+        "actions": [
+          "save"
+        ]
+      }
+    }
   },
-  "inputs": []
+  "inputs": [
+    {
+      "id": "timerMode",
+      "label": "Use",
+      "type": "select",
+      "default": "live",
+      "options": [
+        {
+          "value": "live",
+          "label": "Live timer"
+        },
+        {
+          "value": "clip",
+          "label": "Opening video"
+        }
+      ],
+      "help": "The opening video counts down the export duration. Choose the length when you export."
+    },
+    {
+      "id": "eventLook",
+      "label": "Timer style",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic"
+        },
+        {
+          "value": "signal",
+          "label": "Signal"
+        },
+        {
+          "value": "orbit",
+          "label": "Orbit"
+        }
+      ]
+    },
+    {
+      "id": "eventName",
+      "type": "text",
+      "label": "Event title",
+      "default": ""
+    }
+  ]
 }

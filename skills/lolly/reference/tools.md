@@ -100,7 +100,7 @@ On-device file utilities: bytes in, bytes out. Most take the user's own file
 | `compress-pdf` | Compress | utility | pdf | - | - | Shrink a PDF by recompressing its images - on your device. |
 | `contrast-check` | Contrast | utility | svg, penpot, png, pdf, csv, json, jpg, webp, avif | - | - | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to… |
 | `convert-image` | Convert Image | utility | webp, jpg, png, avif | - | - | Turn HEIC, TIFF or any photo into WebP, JPEG or PNG - on your device. |
-| `countdown-timer` | Countdown | utility | html | - | - | A focused countdown with a live progress ring. |
+| `countdown-timer` | Countdown | utility | html, png, webm, mp4 | - | - | Run a live timer or make a branded countdown video for an event. |
 | `font-convert` | Convert Font | utility | ttf, otf, woff | - | - | Convert a font between TrueType, OpenType and WOFF - on your device. |
 | `jump` | Jump | utility | html | - | - | A one-link landing page: your links, heading, portrait and colours - and the whole page lives inside the link you share. |
 | `pages` | Pages | utility | pdf, zip | - | - | Reorder, rotate, extract, delete, merge or split PDF pages, compress or sign a PDF, or turn images into a PDF, on you… |

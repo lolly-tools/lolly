@@ -282,7 +282,7 @@ test('manifest: mode select carries per-option formats, all subsets of render.fo
 // so Batch columns keep their order, and each shows only in that method.
 test('manifest: the Field inputs follow seed, show only in Field, and keep Backdrop\'s definitions', async () => {
   const ids = manifest.inputs.map((i: { id: string }) => i.id) as string[];
-  const added = ['effect', 'background', 'brandInfluence', 'intensity', 'density', 'scale', 'rotation', 'fieldSpeed', 'phase'];
+  const added = ['eventLook', 'speakerSide', 'effect', 'background', 'brandInfluence', 'intensity', 'density', 'scale', 'rotation', 'fieldSpeed', 'phase'];
   assert.deepEqual(ids.slice(ids.indexOf('seed') + 1), added);
   const backdrop = JSON.parse(await readFile(join(ROOT, 'community', 'backdrop', 'tool.json'), 'utf8'));
   const old = new Map(backdrop.inputs.map((i: { id: string }) => [i.id, i])) as Map<string, Record<string, unknown>>;

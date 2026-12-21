@@ -277,7 +277,11 @@
     ctx.fillStyle = cfg.panelBase;
     ctx.fillRect(0, 0, s.w, s.h);
 
-    if (!img) { drawPlaceholder(ctx, s, p); return c; }
+    if (!img) {
+      if (cfg.eventLook !== 'classic' && !cfg.panels[p.role]) drawPanelArt(ctx, s, p.role);
+      else drawPlaceholder(ctx, s, p);
+      return c;
+    }
 
     // Fit is per-panel (the sidebar's icon-toggle on each image slot), so read it
     // off the slot rather than a global.
@@ -304,6 +308,61 @@
   // affordance ("click to add"), because this art is captured verbatim by every
   // export - a hint would ship inside the sponsor's PNG. Discoverability comes
   // from the hover highlight and the sidebar's Panels list instead.
+  // Painted on the actual panel texture so artwork follows the camera and lights.
+  function drawPanelArt(ctx, s, role) {
+    var w = s.w, h = s.h, short = Math.min(w, h);
+    var vars = getComputedStyle(canvas);
+    function swatch(key, fallback) {
+      var c = vars.getPropertyValue('--brand-' + key).trim();
+      return /^#([a-f0-9]{3}|[a-f0-9]{6})$/i.test(c) ? c : fallback;
+    }
+    var primary = swatch('primary', cfg.panelBase), secondary = swatch('secondary', primary);
+    var dark = swatch('text', '#151515');
+    var band = role === 'header' || role === 'counter', side = /Wing$/.test(role);
+    var bg = role === 'floor' ? cfg.panelBase : band ? primary : side ? secondary : dark;
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    var pixel = ctx.getImageData(0, 0, 1, 1).data;
+    function lin(v) { v /= 255; return v < .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }
+    var lum = .2126 * lin(pixel[0]) + .7152 * lin(pixel[1]) + .0722 * lin(pixel[2]);
+    var ink = lum > .18 ? '#000000' : '#ffffff';
+    var hasLabel = band || role === 'backWall' || role === 'screen' || role === 'tower';
+    ctx.save();
+    if (hasLabel && role !== 'tower') {
+      ctx.beginPath(); ctx.rect(.67 * w, 0, .33 * w, h); ctx.clip();
+    }
+    var accent = band || side ? ink : primary;
+    ctx.fillStyle = accent; ctx.strokeStyle = accent;
+    ctx.globalAlpha = band ? .5 : side ? .65 : 1;
+    if (cfg.eventLook === 'orbit') {
+      for (var j = 0; j < 5; j++) {
+        ctx.lineWidth = short * (j === 1 ? .11 : .014);
+        ctx.beginPath(); ctx.arc(w, h, short * (.18 + j * .15), 0, 2 * Math.PI); ctx.stroke();
+      }
+    } else {
+      ctx.save(); ctx.translate(w, h); ctx.transform(1, 0, -.46, 1, 0, 0);
+      for (var i = 0; i < 4; i++) ctx.fillRect(-short * (.17 + .17 * i), -h, short * (.14 - .027 * i), h);
+      ctx.restore();
+    }
+    ctx.restore();
+    var label = role === 'counter' || role === 'tower' ? cfg.standLabel || cfg.eventName
+      : role === 'header' || (role === 'backWall' && cfg.design !== 'inline') || role === 'screen' ? cfg.eventName : '';
+    if (!label) return;
+    ctx.fillStyle = ink; ctx.textBaseline = 'middle';
+    if (role === 'tower') { ctx.translate(0, h); ctx.rotate(-Math.PI / 2); w = h; h = short; }
+    var words = label.split(/\s+/), split = 0, lines = [label];
+    ctx.font = '600 100px ' + LABEL_FONT;
+    if (w / h < 2 && words.length > 1) {
+      for (var k = 1; k < words.length; k++) {
+        var parts = [words.slice(0, k).join(' '), words.slice(k).join(' ')];
+        var max = Math.max(ctx.measureText(parts[0]).width, ctx.measureText(parts[1]).width);
+        if (!split || max < split) { lines = parts; split = max; }
+      }
+    }
+    var fit = Math.min(h * .52 / lines.length, w * 55 / Math.max(1, split || ctx.measureText(label).width));
+    ctx.font = '600 ' + fit + 'px ' + LABEL_FONT;
+    lines.forEach(function (line, n) { ctx.fillText(line, w * .065, h * (role === 'backWall' ? .24 : .5) + (n - (lines.length - 1) / 2) * fit); });
+  }
+
   function drawPlaceholder(ctx, s, p) {
     // Just a quiet name on the flat brand colour. An earlier pass drew a dashed
     // border here and the whole stand read as an unbuilt wireframe rather than an

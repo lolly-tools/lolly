@@ -134,7 +134,7 @@ test('every enrolled community tool has a fixture, or has nothing to keep', () =
   const covered = new Set([...fixtures.map(f => f.id), ...nothingToKeep.map(t => t.id)]);
   assert.deepEqual(enrolled.map(t => t.id).filter(id => !covered.has(id)), [], 'give the tool a hand-written fixture');
   assert.ok(fixtures.length >= 45, `${fixtures.length} fixtures`);
-  assert.deepEqual(nothingToKeep.map(t => t.id), ['countdown-timer']);
+  assert.deepEqual(nothingToKeep.map(t => t.id), []);
 });
 
 /** True once the tool's History control shows; false when the visit was sent home

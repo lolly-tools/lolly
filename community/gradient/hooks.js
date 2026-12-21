@@ -571,6 +571,19 @@ function computeField(a) {
     return 'radial-gradient(circle at ' + x.toFixed(0) + '% ' + y.toFixed(0) + '%,' + c + ' 0%,transparent 55%)';
   });
   var bg = pools.join(',') + ',linear-gradient(' + background + ',' + background + ')';
+  var frame = '';
+  if (a.eventLook === 'signal' || a.eventLook === 'orbit') {
+    var x = a.speakerSide === 'left' ? 28 : a.speakerSide === 'right' ? 72 : 50;
+    var origin = ' at ' + x + '% 54%,';
+    var ink = colors.find(function (c) { return c !== background; }) || colors[0];
+    var edge = colors[1] || ink;
+    var paint = a.eventLook === 'orbit'
+      ? 'radial-gradient(ellipse 38% 88%' + origin + background + ' 0% 65%,' + background + 'dc 87%,transparent 100%),'
+        + 'radial-gradient(ellipse 38% 88%' + origin + 'transparent 100%,' + ink + ' 100% 101%,transparent 101% 108%,' + edge + ' 108% 112%,transparent 112%)'
+      : 'linear-gradient(104deg,transparent ' + (x - 33) + '%,' + ink + ' ' + (x - 33) + '% ' + (x - 30) + '%,transparent ' + (x - 30) + '% ' + (x - 28) + '%,'
+        + background + ' ' + (x - 28) + '% ' + (x + 27) + '%,' + edge + ' ' + (x + 27) + '% ' + (x + 29) + '%,transparent ' + (x + 29) + '%)';
+    frame = '<div class="stage-frame" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:' + paint + '"></div>';
+  }
   // The wash is an inner layer at z-index -2 (styles.css), below the shader
   // canvas: Paper Shaders isolates the host and puts its canvas at z-index -1,
   // so a background on the host would paint over the shader.
@@ -578,7 +591,7 @@ function computeField(a) {
     dotsJson: '[]',
     meshJson: '',
     svgContent: '<div class="mg-field" data-field=\'' + cfg + '\'>'
-      + '<div class="mg-field-wash" style="background:' + bg + '"></div></div>',
+      + '<div class="mg-field-wash" style="background:' + bg + '"></div>' + frame + '</div>',
   };
 }
 
@@ -605,7 +618,7 @@ function compute(model) {
     a.pos1, a.pos2, a.pos3, a.pos4, a.pos5, a.pos6, a.spread, a.blur, a.grain, a.grainBlend, a.blend,
     a.animate, a.speed, a.distance, a.rows, a.cols, a.curvature, a.detail, a.meshData,
     a.flowSpeed, a.waveScale, a.waveAmp, a.angle, a.seed,
-    a.effect, a.background, a.brandInfluence, a.intensity, a.density, a.scale, a.rotation, a.fieldSpeed, a.phase]);
+    a.eventLook, a.speakerSide, a.effect, a.background, a.brandInfluence, a.intensity, a.density, a.scale, a.rotation, a.fieldSpeed, a.phase]);
   if (key === _memoKey) return _memoResult;
 
   var result;

@@ -5,7 +5,7 @@ description: "Operate the Lolly Booth tool (booth-studio) using its declared inp
 
 # Booth
 
-Tool ID: `booth-studio`. Tool version: `0.4.1`. Engine range: `^1.0.0`.
+Tool ID: `booth-studio`. Tool version: `0.5.0`. Engine range: `^1.0.0`.
 
 Dress a 3D event booth with sponsor artwork. Pick a booth design and render a still or a turntable for a sponsor pitch.
 
@@ -20,6 +20,9 @@ Required host APIs: none. Device capabilities: none.
 | ID | Type | URL alias |
 | --- | --- | --- |
 | design | select |  |
+| eventLook | select |  |
+| eventName | text |  |
+| standLabel | text |  |
 | structure | color |  |
 | panelBase | color |  |
 | backWall | asset |  |
