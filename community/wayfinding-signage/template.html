@@ -286,7 +286,7 @@
           {{#if heading}}<div class="way-heading">{{heading}}</div>{{/if}}
           <main class="way-list">
             {{#each directionsOut}}
-              <div class="way-row way-row--{{side}}" data-canvas-input="directions:{{bi}}" style="--row-accent: {{accent}}; --marker: {{marker}}; --marker-ink: {{markerInk}};">
+              <div class="way-row way-row--{{side}}" data-canvas-input="directions:{{bi}}" style="--row-accent: {{accent}};{{#if hasMarker}} --marker: {{marker}}; --marker-ink: {{markerInk}};{{/if}}">
                 <span class="way-arrow">{{#if hasMarker}}
                   <svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="{{glyph}}">
                     <path transform="rotate({{angle}} 50 50)" fill="currentColor" d="M15 44H63L44 25L53 16L87 50L53 84L44 75L63 56H15Z"/>

@@ -165,18 +165,18 @@
 <div class="ct-root ct-{{eventLook}} ct-{{timerMode}}" data-look="{{eventLook}}">
   {{#if (eq eventLook "signal")}}
     <svg class="ct-art" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="var(--brand-primary)" d="M0 0H304L0 696ZM1600 900h-304l304-696Z"/>
-      <path fill="var(--brand-secondary)" d="M338 0h58L0 900v-130ZM1262 900h-58L1600 0v130Z"/>
+      <path fill="var(--brand-primary, #30ba78)" d="M0 0H304L0 696ZM1600 900h-304l304-696Z"/>
+      <path fill="var(--brand-secondary, var(--brand-surface, white))" d="M338 0h58L0 900v-130ZM1262 900h-58L1600 0v130Z"/>
     </svg>
     <div class="ct-meter"><div></div></div>
   {{/if}}
   {{#if (eq eventLook "orbit")}}
     <svg class="ct-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-      <g stroke="var(--brand-primary)" transform="translate(800 484)">
+      <g stroke="var(--brand-primary, #30ba78)" transform="translate(800 484)">
         <circle r="355" stroke-width="7" stroke-dasharray="2 16"/>
         <circle r="475" stroke-width="2" opacity=".65"/>
         <circle r="545" stroke-width="84" opacity=".16"/>
-        <circle r="655" stroke-width="22" stroke="var(--brand-secondary)"/>
+        <circle r="655" stroke-width="22" stroke="var(--brand-secondary, var(--brand-surface, white))"/>
         <circle r="705" stroke-width="2"/>
       </g>
     </svg>
