@@ -14,6 +14,7 @@ import { requestDock, releaseDock, isDocked } from '../lib/edge-dock.ts';
 import { icon, type IconName } from '../lib/icons.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
+import { mountTooltips } from '../lib/tooltips.ts';
 import { announce } from '../a11y.ts';
 import './history-panel.css';
 
@@ -36,7 +37,7 @@ function iconButton(name: IconName, label: string): HTMLButtonElement {
   el.type = 'button';
   el.className = 'btn btn--ghost btn--sm revision-history-icon-btn';
   el.setAttribute('aria-label', label);
-  el.title = label;
+  el.setAttribute('data-tip', label);
   const glyph = iconNode(name);
   if (glyph) el.append(glyph);
   else el.textContent = label;
@@ -48,7 +49,7 @@ function actionIconButton(name: IconName, label: string, primary = false): HTMLB
   el.type = 'button';
   el.className = `btn btn--ghost btn--sm revision-history-action-btn${primary ? ' revision-history-action-btn--primary' : ''}`;
   el.setAttribute('aria-label', label);
-  el.title = label;
+  el.setAttribute('data-tip', label);
   const glyph = iconNode(name);
   const text = document.createElement('span');
   text.className = 'revision-history-sr';
@@ -191,10 +192,12 @@ export function openHistoryPanel(opts: {
     : opts.collab?.preview && opts.collab.durability !== 'durable'
       ? createHistoryPreviews(panel, id => opts.collab?.preview?.(id) ?? Promise.resolve(null))
       : undefined;
+  const releaseTooltips = mountTooltips(panel.ownerDocument);
   const onKey = (event: KeyboardEvent): void => { if (event.key === 'Escape') { event.preventDefault(); dispose(); } };
   const dispose = (): void => {
     if (closed) return;
     closed = true; request++;
+    releaseTooltips();
     unsubscribe?.(); recoveryView.dispose(); workflows?.dispose(); previews?.dispose(); fidelity?.clear();
     if (mobileBackground) mobileBackground.inert = backgroundWasInert;
     if (!opts.container && isDocked('history')) releaseDock('history', 'host');
@@ -286,7 +289,7 @@ export function openHistoryPanel(opts: {
     time.className = 'revision-history-time';
     time.dateTime = entry.at;
     time.textContent = shortTime(entry.at);
-    time.title = fullTime(entry.at);
+    time.setAttribute('data-tip', fullTime(entry.at));
     headline.append(time);
     if (isLatest) {
       const badge = document.createElement('span');
@@ -377,7 +380,7 @@ export function openHistoryPanel(opts: {
     time.className = 'revision-history-time';
     time.dateTime = entry.at;
     time.textContent = shortTime(entry.at);
-    time.title = fullTime(entry.at);
+    time.setAttribute('data-tip', fullTime(entry.at));
     headline.append(time);
     const label = document.createElement('strong');
     label.className = 'revision-history-title';
