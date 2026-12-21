@@ -1349,3 +1349,37 @@ test('color.chrome.accent leads the interface accent per theme and steps aside u
   const hcDark = find('html[data-a11y-contrast="high"][data-theme="dark"]');
   assert.ok(hcDark?.get('primary') && hcDark.get('primary') !== hexToHslTriple('#ffb547'));
 });
+
+test('the chosen colourway dresses both app themes without moving the white canvas', async () => {
+  const doc = JSON.parse(readFileSync(new URL('../../../brands/lolly-demo/catalog/assets/lolly/tokens/demo.json', import.meta.url), 'utf8'));
+  const tokens = {
+    resolve: async (ref: string, opts?: { theme?: string; selection?: Record<string, string> }) => createTokenSet(doc, opts).resolve(ref),
+    themes: async () => createTokenSet(doc).themes(),
+  };
+  const pages = [
+    ['spearmint', '#edf6e0', '#09141a'], ['morning', '#f9f7ef', '#15120c'],
+    ['spring', '#fff1ed', '#171013'], ['beach', '#f3f5f6', '#0c1414'],
+    ['afternoon', '#faf1e9', '#17110f'], ['midnight', '#f3f3f8', '#111218'],
+  ] as const;
+  for (const [colourway, day, night] of pages) {
+    const tk = chromeTokens(tokens, { colourway })!;
+    const chrome = await resolvePackChrome(tk, { toHex: tokenValueToHex, lc: apcaLcAbs });
+    assert.deepEqual(chrome.issues, []);
+    assert.equal(chrome.light?.page, day);
+    assert.equal(chrome.dark?.page, night);
+    assert.equal(chrome.light?.raised, '#ffffff');
+    assert.equal(chrome.brand, undefined, 'Brand stays constructed from both primaries');
+    assert.equal(tokenValueToHex(await tk.resolve('{color.semantic.surface}', { theme: 'light' })), '#ffffff');
+    assert.ok(contrastRatio(chrome.unsaved.light!, day) >= 3);
+  }
+});
+
+test('a pale control keeps its fill while its focus ring reads on the page and cards', () => {
+  const light = deriveChrome('light', { page: '#eef9f2', raised: '#ffffff' })!;
+  const primary = '#30ba78';
+  const css = chromeBrandCss({ primary, onPrimary: '#000000' }, SUSE_PAIR[1], { light, unsaved: {}, issues: [] });
+  const blocks = new Map(sheetBlocks(css));
+  const ring = hslTripleToHex(blocks.get(CHROME_SEL.light)!.get('ring')!)!;
+  assert.ok(css.includes('--primary: ' + hexToHslTriple(primary)));
+  for (const ground of [light.page, light.raised, light.muted]) assert.ok(contrastRatio(ring, ground) >= FOCUS_RING_RATIO);
+});

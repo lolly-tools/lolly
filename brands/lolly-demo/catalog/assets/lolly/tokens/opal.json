@@ -760,10 +760,16 @@
         }
       },
       "chrome": {
-        "$description": "The app's own chrome in the light look: Liquorice ink on Avocado, with Sugar for cards and menus. Muted and hover are left out, so the shell works them out from the page. Unsaved work is Honey deep, because Honey itself is too pale to read on a light page.",
+        "palette": {
+          "light": {
+            "page": { "$value": "#f5f5f5" },
+            "edge": { "$value": "#d2d2d2" }
+          }
+        },
+        "$description": "The app follows the selected colourway. The tool canvas keeps its own palette.",
         "page": {
-          "$value": "{color.brand.avocado}",
-          "$description": "The page: Avocado."
+          "$value": "{color.chrome.palette.light.page}",
+          "$description": "The app page for the selected colourway."
         },
         "raised": {
           "$value": "{color.brand.sugar}",
@@ -774,7 +780,7 @@
           "$description": "Menus, dialogs and popovers."
         },
         "edge": {
-          "$value": "{color.brand.pandanus}",
+          "$value": "{color.chrome.palette.light.edge}",
           "$description": "Hairlines and field edges."
         },
         "ink": {
@@ -905,29 +911,39 @@
         }
       },
       "chrome": {
-        "$description": "The app's own chrome in the dark look: Sugar ink on the Liquorice hull, with its raised surface and panel for cards and menus. Hover is left out, so the shell works it out from the page. Unsaved work is Honey.",
+        "palette": {
+          "dark": {
+            "page": { "$value": "{color.brand.liquorice}" },
+            "raised": { "$value": "{color.brand.liquorice-raised}" },
+            "overlay": { "$value": "{color.brand.liquorice-panel}" },
+            "muted": { "$value": "{color.brand.liquorice-panel}" },
+            "hover": { "$value": "#263239" },
+            "edge": { "$value": "{color.brand.basalt}" }
+          }
+        },
+        "$description": "The app follows the selected colourway. The tool canvas keeps its own palette.",
         "page": {
-          "$value": "{color.brand.liquorice}",
-          "$description": "The page: Liquorice."
+          "$value": "{color.chrome.palette.dark.page}",
+          "$description": "The app page for the selected colourway."
         },
         "raised": {
-          "$value": "{color.brand.liquorice-raised}",
+          "$value": "{color.chrome.palette.dark.raised}",
           "$description": "Cards, side panels and the top bar."
         },
         "overlay": {
-          "$value": "{color.brand.liquorice-panel}",
+          "$value": "{color.chrome.palette.dark.overlay}",
           "$description": "Menus, dialogs and popovers."
         },
         "muted": {
-          "$value": "{color.brand.liquorice-panel}",
+          "$value": "{color.chrome.palette.dark.muted}",
           "$description": "Wells, tracks and quiet fills."
         },
         "hover": {
-          "$value": "#263239",
+          "$value": "{color.chrome.palette.dark.hover}",
           "$description": "Hover: a step above the panel, so Pebble's secondary text keeps 4.5:1 on a hovered row."
         },
         "edge": {
-          "$value": "{color.brand.basalt}",
+          "$value": "{color.chrome.palette.dark.edge}",
           "$description": "Hairlines and field edges."
         },
         "ink": {
@@ -947,6 +963,22 @@
   },
   "colourway/spearmint": {
     "color": {
+      "chrome": {
+        "palette": {
+          "light": {
+            "page": { "$value": "{color.brand.avocado}" },
+            "edge": { "$value": "{color.brand.pandanus}" }
+          },
+          "dark": {
+            "page": { "$value": "{color.brand.liquorice}" },
+            "raised": { "$value": "{color.brand.liquorice-raised}" },
+            "overlay": { "$value": "{color.brand.liquorice-panel}" },
+            "muted": { "$value": "{color.brand.liquorice-panel}" },
+            "hover": { "$value": "#263239" },
+            "edge": { "$value": "{color.brand.basalt}" }
+          }
+        }
+      },
       "colourway": {
         "light": {
           "primary": {
@@ -1029,6 +1061,22 @@
   "colourway/morning": {
     "color": {
       "$type": "color",
+      "chrome": {
+        "palette": {
+          "light": {
+            "page": { "$value": "{color.brand.meringue}" },
+            "edge": { "$value": "#cfccc0" }
+          },
+          "dark": {
+            "page": { "$value": "#15120c" },
+            "raised": { "$value": "#201b0f" },
+            "overlay": { "$value": "#2b251a" },
+            "muted": { "$value": "#2b251a" },
+            "hover": { "$value": "#362f23" },
+            "edge": { "$value": "#433c30" }
+          }
+        }
+      },
       "colourway": {
         "light": {
           "primary": {
@@ -1111,6 +1159,22 @@
   "colourway/spring": {
     "color": {
       "$type": "color",
+      "chrome": {
+        "palette": {
+          "light": {
+            "page": { "$value": "#fff1ed" },
+            "edge": { "$value": "#d9c5bf" }
+          },
+          "dark": {
+            "page": { "$value": "#171013" },
+            "raised": { "$value": "#23181c" },
+            "overlay": { "$value": "#2e2226" },
+            "muted": { "$value": "#2e2226" },
+            "hover": { "$value": "#382c30" },
+            "edge": { "$value": "#45393d" }
+          }
+        }
+      },
       "colourway": {
         "light": {
           "primary": {
@@ -1193,6 +1257,22 @@
   "colourway/beach": {
     "color": {
       "$type": "color",
+      "chrome": {
+        "palette": {
+          "light": {
+            "page": { "$value": "#f3f5f6" },
+            "edge": { "$value": "#c7cacc" }
+          },
+          "dark": {
+            "page": { "$value": "#0c1414" },
+            "raised": { "$value": "#101e1e" },
+            "overlay": { "$value": "#1a2929" },
+            "muted": { "$value": "#1a2929" },
+            "hover": { "$value": "#243333" },
+            "edge": { "$value": "#314140" }
+          }
+        }
+      },
       "colourway": {
         "light": {
           "primary": {
@@ -1275,6 +1355,22 @@
   "colourway/afternoon": {
     "color": {
       "$type": "color",
+      "chrome": {
+        "palette": {
+          "light": {
+            "page": { "$value": "#faf1e9" },
+            "edge": { "$value": "#d2c5ba" }
+          },
+          "dark": {
+            "page": { "$value": "#17110f" },
+            "raised": { "$value": "#241815" },
+            "overlay": { "$value": "#2f231f" },
+            "muted": { "$value": "#2f231f" },
+            "hover": { "$value": "#3a2d29" },
+            "edge": { "$value": "#473a35" }
+          }
+        }
+      },
       "colourway": {
         "light": {
           "primary": {
@@ -1357,6 +1453,22 @@
   "colourway/midnight": {
     "color": {
       "$type": "color",
+      "chrome": {
+        "palette": {
+          "light": {
+            "page": { "$value": "#f3f3f8" },
+            "edge": { "$value": "#c8c8cf" }
+          },
+          "dark": {
+            "page": { "$value": "#111218" },
+            "raised": { "$value": "#191a26" },
+            "overlay": { "$value": "#242531" },
+            "muted": { "$value": "#242531" },
+            "hover": { "$value": "#2e2f3b" },
+            "edge": { "$value": "#3a3c49" }
+          }
+        }
+      },
       "colourway": {
         "light": {
           "primary": {

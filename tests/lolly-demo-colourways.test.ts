@@ -91,7 +91,7 @@ test('every colourway role links to a named Opal colour, never a bare value', ()
 });
 
 test('the canonical colourway resolves every token exactly as the single-lead pack did', () => {
-  // Two deliberate changes since the single-lead copy: the horizontal logo slots hold
+  // The page description now covers all six colourways. The horizontal logo slots hold
   // the wordmark now (tests/lolly-demo-wordmark.test.ts), and the K-only print builds
   // (K_ONLY_BUILDS, NO_SPOT), asserted on their own below.
   const print = (ext: unknown): { cmyk?: unknown; spot?: unknown } | undefined => (ext as { 'com.suse.lolly'?: { cmyk?: unknown; spot?: unknown } } | undefined)?.['com.suse.lolly'];
@@ -119,7 +119,8 @@ test('the canonical colourway resolves every token exactly as the single-lead pa
           assert.deepEqual([now.type, now.value, now.description ?? null, withoutPrint(now.extensions, keys)], [e.type, e.value, e.description ?? null, withoutPrint(e.extensions, keys)], at);
           continue;
         }
-        assert.deepEqual([now.type, now.value, now.description ?? null, now.extensions ?? null], [e.type, HDR_VALUES[e.path] ?? e.value, e.description ?? null, e.extensions ?? null], `${e.path} under ${JSON.stringify(selection)}`);
+        const description = e.path === 'color.chrome.page' ? 'The app page for the selected colourway.' : e.description ?? null;
+        assert.deepEqual([now.type, now.value, now.description ?? null, now.extensions ?? null], [e.type, HDR_VALUES[e.path] ?? e.value, description, e.extensions ?? null], `${e.path} under ${JSON.stringify(selection)}`);
       }
     }
   }
