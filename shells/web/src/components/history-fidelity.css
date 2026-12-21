@@ -1,6 +1,6 @@
 @layer components {
 .revision-history-entry:has(.revision-history-fidelity) { flex-wrap:wrap; }
-.revision-history-fidelity { flex-basis:100%; min-width:0; border-block-start:1px solid var(--ui-color-border-default); margin-block-start:var(--sp-2); padding-block-start:var(--sp-2); display:flex; flex-direction:column; gap:var(--sp-2); }
+.revision-history-fidelity { flex-basis:100%; min-width:0; margin-block-start:var(--sp-2); padding-block-start:var(--sp-2); display:flex; flex-direction:column; gap:var(--sp-2); }
 .revision-history-fidelity h3 { margin:0; font-size:var(--ui-type-label); }
 .revision-history-fidelity p,.revision-history-fidelity label { margin:0; font-size:var(--ui-type-caption); line-height:1.5; overflow-wrap:anywhere; }
 .revision-history-fidelity-summary { font-weight:bold; }
