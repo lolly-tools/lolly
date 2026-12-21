@@ -2,7 +2,7 @@
   "id": "brand-starter",
   "name": "Open cycle",
   "category": "Brand",
-  "description": "A five-step cycle that reads at a glance, on transparency.",
+  "description": "A four-step cycle on a transparent background.",
   "galleryCover": true,
   "values": {
     "diagramType": "cycle",
@@ -41,16 +41,7 @@
     "nodeText": "{color.semantic.text}",
     "look": "studio",
     "arrowHead": "open",
-    "arrows": [
-      {
-        "from": "discover",
-        "to": "build"
-      },
-      {
-        "from": "build",
-        "to": "share"
-      }
-    ],
+    "arrows": [],
     "title": ""
   }
 }

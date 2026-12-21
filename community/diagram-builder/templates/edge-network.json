@@ -1,0 +1,13 @@
+{
+  "id": "edge-network",
+  "name": "Edge network",
+  "category": "Looks",
+  "description": "A sensor sends data to the cloud and triggers alerts.",
+  "values": {
+    "look": "circuit",
+    "source": "text",
+    "diagramType": "process",
+    "flowDir": "right",
+    "dsl": "Sensor -> Edge\nEdge -> Cloud\nEdge -> Alerts"
+  }
+}

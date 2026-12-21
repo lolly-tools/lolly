@@ -159,6 +159,12 @@ on what you supply:
 - Changing `look` in the app reapplies its recipe and keeps authored colours;
   `resetLook` also clears global colour overrides. Cards and text stay.
 
+Use `minimal` for technical reference. For an illustrated overview, try
+`stack` or `circuit` with per-card `illustration` on wide, side-by-side cards.
+For a walkthrough, `story` numbers each process stage, including parallel steps.
+`sketch` and `garden` pair rough lines and vines with matching materials.
+Use `lineFinish` on solid links. Dashed and dotted links retain their pattern.
+
 The root `<svg>` of an export carries `data-diagram-look` for a modern look and no
 such attribute for Legacy, a quick check of what was drawn.
 <!-- /SHARE:diagram-look-rule -->
@@ -175,6 +181,11 @@ Looks (generated):
 | `studio` | Studio | Minimal with `connectionRoute` `curve`, `connectionPaint` `gradient`, `cardDepth` `1.5`, `lineDepth` `0.5`, `focalEmphasis` `first`, `surfaceHighlight` `1` |
 | `signal` | Signal · branch stripes | Minimal with `cardWidth` `232`, `labelSize` `19`, `labelWeight` `700`, `cardBorderWidth` `0`, `connectorWidth` `3`, `arrowWidth` `3`, `connectionRoute` `elbow`, `bendRadius` `6`, `focalEmphasis` `first` |
 | `orbit` | Orbit · curved connections | Minimal with `cardWidth` `232`, `labelSize` `19`, `labelWeight` `700`, `cardBorderWidth` `2`, `connectorWidth` `3`, `arrowWidth` `3`, `connectionRoute` `curve`, `connectionPaint` `gradient`, `bendRadius` `32`, `focalEmphasis` `first` |
+| `stack` | Stack · architecture | Minimal with `cardWidth` `248`, `rowGap` `84`, `siblingGap` `44`, `labelSize` `20`, `labelWeight` `700`, `cardBorderWidth` `1.5`, `connectorWidth` `4`, `arrowWidth` `4`, `gridBg` `isometric`, `connectionRoute` `elbow`, `bendRadius` `24`, `cardDepth` `1.5`, `cardMaterial` `tiles`, `cardShading` `extruded`, `lineFinish` `pipe`, `focalEmphasis` `first` |
+| `circuit` | Circuit · light trails | Minimal with `cardWidth` `248`, `rowGap` `84`, `siblingGap` `44`, `labelSize` `20`, `labelWeight` `700`, `cardBorderWidth` `2`, `connectorWidth` `4`, `arrowWidth` `4`, `gridBg` `grid`, `connectionRoute` `elbow`, `bendRadius` `4`, `cardMaterial` `chip`, `cardShading` `bevel`, `lineFinish` `glow`, `focalEmphasis` `first` |
+| `story` | Story · cut paper | Minimal with `cardWidth` `248`, `rowGap` `84`, `siblingGap` `44`, `labelSize` `22`, `labelWeight` `700`, `cardBorderWidth` `3`, `connectorWidth` `4`, `arrowWidth` `4`, `gridBg` `dots`, `connectionRoute` `curve`, `cardMaterial` `paper`, `cardShading` `offset`, `lineFinish` `rails`, `focalEmphasis` `first` |
+| `sketch` | Sketch · rough ink | Minimal with `cardWidth` `244`, `rowGap` `108`, `siblingGap` `44`, `labelSize` `20`, `labelWeight` `700`, `cardBorderWidth` `2`, `connectorWidth` `3`, `arrowWidth` `3`, `gridBg` `grid`, `connectionRoute` `curve`, `cardMaterial` `pencil`, `cardShading` `hatch`, `lineFinish` `ink` |
+| `garden` | Garden · growing vines | Minimal with `cardWidth` `244`, `rowGap` `108`, `siblingGap` `44`, `labelSize` `20`, `labelWeight` `700`, `cardBorderWidth` `2`, `connectorWidth` `3`, `arrowWidth` `3`, `connectionRoute` `curve`, `cardDepth` `0.75`, `cardMaterial` `leaf`, `lineFinish` `vine`, `focalEmphasis` `first` |
 | `legacy` | Legacy | No recipe: the manifest defaults, plus the Legacy-only controls |
 <!-- /GEN:diagram-looks -->
 
@@ -203,14 +214,14 @@ Manifest default for `look`: `legacy`.
 | `edgeColor` | `{color.semantic.primary}` | blank (follows the design system) |
 | `background` | `{color.semantic.surface}` | blank (follows the design system) |
 
-Same value in both: `cardScale`, `canvasPadding`, `arrowHeadSizing`, `theme`, `connectionRoute`, `connectionPaint`, `connectionForm`, `bendRadius`, `cardDepth`, `lineDepth`, `directionMarkers`, `focalEmphasis`, `surfaceHighlight`.
+Same value in both: `cardScale`, `canvasPadding`, `arrowHeadSizing`, `theme`, `connectionRoute`, `connectionPaint`, `connectionForm`, `bendRadius`, `cardDepth`, `lineDepth`, `directionMarkers`, `cardMaterial`, `cardShading`, `lineFinish`, `focalEmphasis`, `surfaceHighlight`.
 <!-- /GEN:diagram-defaults -->
 
 Controls that apply to some looks only (generated):
 
 <!-- GEN:diagram-look-controls -->
 - Legacy only: `diagramPreset`, `theme`, `density`, `branchColors`.
-- Every modern look: `linkMotion`, `nodes.emphasis`, `arrows.route`, `colourMode`, `focalEmphasis`, `cardDepth`, `radiusMode`, `importColours`, `resetLook`, `connectionRoute`, `bendRadius`, `directionMarkers`, `arrowHeadSizing`, `connectionPaint`, `gradientFrom`, `gradientTo`, `connectionForm`, `lineDepth`, `layerColumns`, `gradientToken`.
+- Every modern look: `lineFinish`, `linkMotion`, `nodes.emphasis`, `nodes.illustration`, `arrows.route`, `colourMode`, `focalEmphasis`, `cardMaterial`, `cardShading`, `cardDepth`, `radiusMode`, `importColours`, `resetLook`, `connectionRoute`, `bendRadius`, `directionMarkers`, `arrowHeadSizing`, `connectionPaint`, `gradientFrom`, `gradientTo`, `connectionForm`, `lineDepth`, `layerColumns`, `gradientToken`.
 - Only `studio`: `surfaceHighlight`.
 <!-- /GEN:diagram-look-controls -->
 
@@ -241,6 +252,7 @@ Cards, `nodes` (generated):
 | `endDate` | text | - | End date: yyyy-mm-dd, inclusive. | - | `diagramType` `gantt` |
 | `milestone` | boolean | `false` | Milestone: Draw a diamond on the start date instead of a bar. | - | `diagramType` `gantt` |
 | `emphasis` | select | `auto` | Emphasis | `auto`, `accent`, `quiet` | a modern look and any type but `pyramid`, `gantt` |
+| `illustration` | select | `auto` | Illustration: Shown on wide rectangular cards with side-by-side layout. | `auto`, `none`, `client`, `cloud`, `chip`, `tiles`, `shield`, `storage` | a modern look and any type but `pyramid`, `gantt` |
 <!-- /GEN:diagram-card-fields -->
 
 Connections, `arrows` (generated):

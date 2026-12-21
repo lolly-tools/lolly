@@ -21,7 +21,7 @@ export function dbCycle(nodes, S, inp, bb) {
     const d = 'M' + f2(p.x) + ' ' + f2(p.y) + (inp.cycleCurved === false ? 'L' : 'Q' + f2(cx) + ' ' + f2(cy) + ' ') + f2(q.x) + ' ' + f2(q.y);
     const route = { d: d, points: dbSample(d) }, gradient = !inp.edgeColor && inp.connectionPaint === 'gradient';
     const col = gradient || inp.connectionPaint === 'branch' ? n.accent : S.edgeColor, end = gradient ? target.accent : col;
-    behind += '<g' + dbCanvasAttrs('cycleCurved', n.label + ' → ' + target.label, 'cycleCurved connectionPaint arrowHead directionMarkers') + '>';
+    behind += '<g' + dbCanvasAttrs('cycleCurved', n.label + ' → ' + target.label, 'cycleCurved connectionPaint lineFinish arrowHead directionMarkers') + '>';
     behind += dbPaintRoute(route, col, end, S.arrowWidth, S.arrowStyle, S, gradient);
     behind += dbRouteHeads(route, {}, col, end, S.arrowWidth, S);
     behind += '<path d="' + esc(d) + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" data-export-hide=""/></g>';
@@ -93,7 +93,7 @@ export function dbProcess(nodes, rawEdges, S, dir) {
   const queue = []; indegree.forEach((degree, i) => { if (!degree) queue.push(i); });
   for (let q = 0; q < queue.length; q++) links[queue[q]].forEach((to) => { ranks[to] = Math.max(ranks[to], ranks[queue[q]] + spans[queue[q]]); if (--indegree[to] === 0) queue.push(to); });
   const rows = [];
-  nodes.forEach((n) => { const rank = ranks[component.get(n.id)] + local.get(n.id); if (!rows[rank]) rows[rank] = []; rows[rank].push(n); });
+  nodes.forEach((n) => { const rank = ranks[component.get(n.id)] + local.get(n.id); if (!rows[rank]) rows[rank] = []; n.stage = rank + 1; rows[rank].push(n); });
   let horizontal = dir === 'right', main = 0;
   rows.forEach((row) => {
     row.forEach((n) => { n.w = S.cardWidth; n.h = Math.max(n.measuredHeight, horizontal ? Math.max(next.get(n.id).length, incoming.get(n.id) || 0) * 18 + 24 : 0); });
@@ -222,7 +222,9 @@ export function dbRoute(A, B, S, boxes, fromFraction, toFraction, routeMode, lan
   else if (horizontal && Math.abs(B.cx - A.cx) < Math.max(A.hw, B.hw) && B.cy > A.cy + A.hh) { horizontal = false; forward = true; sideA = 'bottom'; sideB = 'top'; }
   else if (horizontal && Math.abs(B.cx - A.cx) < Math.max(A.hw, B.hw)) { sideA = 'right'; sideB = 'right'; }
   else if (!forward) { sideA = horizontal ? 'top' : 'left'; sideB = sideA; }
-  const gap = Math.max(5, S.arrowWidth * 2), a = dbPort(A, sideA, fromFraction, gap), b = dbPort(B, sideB, toFraction, gap);
+  const gap = (side) => Math.max(5, S.arrowWidth * 2) + (S.inp.cardShading === 'extruded' && side === 'bottom' ? 10
+    : ['offset', 'hatch'].includes(S.inp.cardShading) && (side === 'bottom' || side === 'right') ? 7 : 0);
+  const a = dbPort(A, sideA, fromFraction, gap(sideA)), b = dbPort(B, sideB, toFraction, gap(sideB));
   const landing = Math.max(16, clamp(3.5 * S.arrowWidth, 6, 10) + 6);
   const aa = { x: a.x + a.ux * landing, y: a.y + a.uy * landing }, bb = { x: b.x + b.ux * landing, y: b.y + b.uy * landing };
   const candidates = [], pad = 8 + Math.max(0, Number(S.inp.cardDepth)) * 5;

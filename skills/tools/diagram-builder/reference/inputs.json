@@ -34,12 +34,84 @@
         "label": "Orbit · curved connections"
       },
       {
+        "value": "stack",
+        "label": "Stack · architecture"
+      },
+      {
+        "value": "circuit",
+        "label": "Circuit · light trails"
+      },
+      {
+        "value": "story",
+        "label": "Story · cut paper"
+      },
+      {
+        "value": "sketch",
+        "label": "Sketch · rough ink"
+      },
+      {
+        "value": "garden",
+        "label": "Garden · growing vines"
+      },
+      {
         "value": "legacy",
         "label": "Legacy"
       }
     ],
-    "help": "Choose a coordinated look, then adjust its cards and connections below. Existing saved diagrams keep Legacy. SVG and PDF keep vector detail; PPTX contains artwork.",
-    "display": "segmented"
+    "help": "Choose a look, try a line finish, then mix materials and shading in Style."
+  },
+  {
+    "id": "lineFinish",
+    "label": "Line finish",
+    "type": "select",
+    "default": "plain",
+    "showIf": {
+      "look": [
+        "minimal",
+        "editorial",
+        "soft",
+        "flow",
+        "studio",
+        "signal",
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
+      ]
+    },
+    "options": [
+      {
+        "value": "plain",
+        "label": "Plain"
+      },
+      {
+        "value": "rails",
+        "label": "Double rail"
+      },
+      {
+        "value": "glow",
+        "label": "Light trail"
+      },
+      {
+        "value": "pipe",
+        "label": "Pipe with couplings"
+      },
+      {
+        "value": "ink",
+        "label": "Rough ink"
+      },
+      {
+        "value": "rope",
+        "label": "Twisted rope"
+      },
+      {
+        "value": "vine",
+        "label": "Growing vine"
+      }
+    ],
+    "help": "Applies to solid connections. Dashed and dotted lines keep their meaning."
   },
   {
     "id": "linkMotion",
@@ -55,7 +127,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     }
   },
@@ -535,7 +612,12 @@
             "flow",
             "studio",
             "signal",
-            "orbit"
+            "orbit",
+            "stack",
+            "circuit",
+            "story",
+            "sketch",
+            "garden"
           ],
           "diagramType": [
             "org",
@@ -562,6 +644,73 @@
             "label": "Standard card"
           }
         ]
+      },
+      {
+        "id": "illustration",
+        "type": "select",
+        "label": "Illustration",
+        "default": "auto",
+        "showIf": {
+          "look": [
+            "minimal",
+            "editorial",
+            "soft",
+            "flow",
+            "studio",
+            "signal",
+            "orbit",
+            "stack",
+            "circuit",
+            "story",
+            "sketch",
+            "garden"
+          ],
+          "diagramType": [
+            "org",
+            "mindmap",
+            "layercake",
+            "kanban",
+            "process",
+            "timeline",
+            "cycle",
+            "matrix"
+          ]
+        },
+        "options": [
+          {
+            "value": "auto",
+            "label": "Follow material"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          },
+          {
+            "value": "client",
+            "label": "Device"
+          },
+          {
+            "value": "cloud",
+            "label": "Cloud"
+          },
+          {
+            "value": "chip",
+            "label": "Processor"
+          },
+          {
+            "value": "tiles",
+            "label": "Layers"
+          },
+          {
+            "value": "shield",
+            "label": "Security"
+          },
+          {
+            "value": "storage",
+            "label": "Database"
+          }
+        ],
+        "help": "Shown on wide rectangular cards with side-by-side layout. An image overrides the illustration."
       }
     ],
     "default": [
@@ -784,7 +933,12 @@
             "flow",
             "studio",
             "signal",
-            "orbit"
+            "orbit",
+            "stack",
+            "circuit",
+            "story",
+            "sketch",
+            "garden"
           ]
         },
         "options": [
@@ -936,7 +1090,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     },
     "options": [
@@ -987,7 +1146,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "diagramType": [
         "org",
@@ -1013,6 +1177,122 @@
     "help": "Use equal emphasis for peer relationships. Individual cards can override this in their Emphasis setting."
   },
   {
+    "id": "cardMaterial",
+    "label": "Card material",
+    "type": "select",
+    "default": "plain",
+    "section": "Style",
+    "showIf": {
+      "look": [
+        "minimal",
+        "editorial",
+        "soft",
+        "flow",
+        "studio",
+        "signal",
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
+      ],
+      "diagramType": [
+        "org",
+        "mindmap",
+        "layercake",
+        "kanban",
+        "process",
+        "timeline",
+        "cycle",
+        "matrix"
+      ]
+    },
+    "options": [
+      {
+        "value": "plain",
+        "label": "Plain"
+      },
+      {
+        "value": "tiles",
+        "label": "Stacked tiles"
+      },
+      {
+        "value": "chip",
+        "label": "Circuit board"
+      },
+      {
+        "value": "paper",
+        "label": "Cut paper"
+      },
+      {
+        "value": "pencil",
+        "label": "Pencil"
+      },
+      {
+        "value": "leaf",
+        "label": "Leaf"
+      }
+    ],
+    "help": "Decorate rectangular cards. Paper numbers process stages, with the same number for parallel steps. A supplied image takes the place of the illustration."
+  },
+  {
+    "id": "cardShading",
+    "label": "Card shading",
+    "type": "select",
+    "default": "flat",
+    "section": "Style",
+    "showIf": {
+      "look": [
+        "minimal",
+        "editorial",
+        "soft",
+        "flow",
+        "studio",
+        "signal",
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
+      ],
+      "diagramType": [
+        "org",
+        "mindmap",
+        "layercake",
+        "kanban",
+        "process",
+        "timeline",
+        "cycle",
+        "matrix"
+      ]
+    },
+    "options": [
+      {
+        "value": "flat",
+        "label": "Flat"
+      },
+      {
+        "value": "extruded",
+        "label": "Raised sides"
+      },
+      {
+        "value": "bevel",
+        "label": "Bevel"
+      },
+      {
+        "value": "offset",
+        "label": "Offset ink"
+      },
+      {
+        "value": "hatch",
+        "label": "Hand hatching"
+      }
+    ],
+    "help": "Combine a hard edge or a bevel with Card depth for a softer shadow."
+  },
+  {
     "id": "cardDepth",
     "label": "Card depth",
     "type": "number",
@@ -1030,7 +1310,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     }
   },
@@ -1063,7 +1348,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     },
     "options": [
@@ -1179,6 +1469,10 @@
       {
         "value": "grid",
         "label": "Grid"
+      },
+      {
+        "value": "isometric",
+        "label": "Isometric"
       }
     ]
   },
@@ -1196,7 +1490,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     },
     "options": [
@@ -1226,7 +1525,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     },
     "help": "Restore this look’s spacing, colour inheritance and depth. Cards and text are kept."
@@ -1245,7 +1549,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "source": [
         "visual",
@@ -1304,7 +1613,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "connectionRoute": [
         "auto",
@@ -1326,7 +1640,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     },
     "options": [
@@ -1417,7 +1736,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "directionMarkers": [
         "infer",
@@ -1476,7 +1800,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ]
     },
     "options": [
@@ -1508,7 +1837,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "connectionPaint": "gradient"
     }
@@ -1527,7 +1861,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "connectionPaint": "gradient"
     }
@@ -1554,7 +1893,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "source": [
         "visual",
@@ -1658,7 +2002,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "arrowStyle": "solid"
     }
@@ -2059,7 +2408,12 @@
           "flow",
           "studio",
           "signal",
-          "orbit"
+          "orbit",
+          "stack",
+          "circuit",
+          "story",
+          "sketch",
+          "garden"
         ],
         "source": [
           "visual",
@@ -2081,7 +2435,12 @@
           "flow",
           "studio",
           "signal",
-          "orbit"
+          "orbit",
+          "stack",
+          "circuit",
+          "story",
+          "sketch",
+          "garden"
         ]
       }
     ],
@@ -2113,7 +2472,12 @@
         "flow",
         "studio",
         "signal",
-        "orbit"
+        "orbit",
+        "stack",
+        "circuit",
+        "story",
+        "sketch",
+        "garden"
       ],
       "connectionPaint": "gradient"
     },

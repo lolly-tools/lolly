@@ -1,8 +1,24 @@
 # Diagrams
 
-New diagrams start in Minimal. Editorial adds focal emphasis, Soft depth raises the cards, Flow adds colour transitions, and Studio combines these with shallow highlights. All five use the current design system. Legacy preserves the previous layout and appearance for existing links and saved diagrams.
+New diagrams start in Minimal. Editorial adds focal emphasis, Soft depth raises the cards, Flow adds colour transitions, and Studio combines these with shallow highlights. Signal and Orbit mark branches with stripes or rings. These looks use the current design system. Legacy preserves the previous layout and appearance for existing links and saved diagrams.
 
 Choose connection shape independently of direction markers. Rounded elbows can be headless or directed. The new open head has a 90-degree included angle, wings at 45 degrees to the shaft, rounded tips and a rounded join. Automatic sizing follows line weight. Ribbons have constant width and do not encode quantities.
+
+## Visual stories
+
+Keep Minimal for technical documentation. Try the following looks on the same content.
+
+- **Stack** uses raised tiles, a perspective grid and pipes with couplings. Try Cloud architecture for a ready-made example with device, gateway, storage and cloud illustrations.
+- **Circuit** uses cut corners, bevels and light trails. Choose Dark for a luminous network.
+- **Story** uses folded paper, bold offset shadows and double rails. Process badges follow the layout, so parallel steps share a number. Separate flows restart at one.
+- **Sketch** combines a second ink stroke with pencil outlines and hand hatching.
+- **Garden** combines leaf-shaped cards with vines that follow curved branches.
+
+Use **Line finish** to try any of these connections or twisted rope independently. Dashed and dotted connections retain their original pattern. **Pulse connections** adds movement on screen and in video. The printed diagram keeps its texture without needing motion.
+
+Mix **Card material** and **Card shading** in Style. Wide rectangular cards in the side-by-side layout have space for an illustration. In a visual diagram, choose one per card or select None. An image takes precedence. Narrow cards and fixed-position imports leave the space for the label.
+
+When the design system offers Light and Dark, the web editor uses its Mode control alongside Colourway. A saved colour mode opens as the corresponding document choice. Systems without both modes keep the local setting.
 
 ## Editing the diagram
 

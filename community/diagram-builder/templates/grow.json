@@ -1,0 +1,13 @@
+{
+  "id": "grow",
+  "name": "Grow a community",
+  "category": "Looks",
+  "description": "Follow the branches of a growing community.",
+  "values": {
+    "look": "garden",
+    "source": "text",
+    "diagramType": "process",
+    "flowDir": "right",
+    "dsl": "Start small -> Invite people\nInvite people -> Share skills\nInvite people -> Grow projects"
+  }
+}

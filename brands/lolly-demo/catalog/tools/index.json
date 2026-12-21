@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-21T02:53:47.170Z",
+  "generatedAt": "2026-12-21T09:22:37.184Z",
   "tools": [
     {
       "id": "3d",
@@ -5142,7 +5142,7 @@
       "id": "diagram-builder",
       "name": "Diagrams",
       "description": "Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV.",
-      "version": "1.9.0",
+      "version": "1.10.0",
       "status": "experimental",
       "category": "everyone",
       "tags": [
@@ -5252,15 +5252,110 @@
             "flowDir": "right",
             "dsl": "Discover -> Design -> Build -> Share"
           }
+        },
+        {
+          "label": "Stack",
+          "values": {
+            "look": "stack",
+            "source": "visual",
+            "diagramType": "process",
+            "flowDir": "right",
+            "nodes": [
+              {
+                "nodeId": "app",
+                "shape": "rounded",
+                "label": "App",
+                "illustration": "client"
+              },
+              {
+                "nodeId": "edge",
+                "shape": "rounded",
+                "label": "Gateway",
+                "illustration": "shield"
+              },
+              {
+                "nodeId": "compute",
+                "shape": "rounded",
+                "label": "Services",
+                "illustration": "tiles"
+              },
+              {
+                "nodeId": "store",
+                "shape": "rounded",
+                "label": "Storage",
+                "illustration": "storage"
+              },
+              {
+                "nodeId": "cloud",
+                "shape": "rounded",
+                "label": "Cloud",
+                "illustration": "cloud"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "app",
+                "to": "edge"
+              },
+              {
+                "from": "edge",
+                "to": "compute"
+              },
+              {
+                "from": "edge",
+                "to": "store"
+              },
+              {
+                "from": "compute",
+                "to": "cloud"
+              },
+              {
+                "from": "store",
+                "to": "cloud"
+              }
+            ]
+          }
+        },
+        {
+          "label": "Circuit",
+          "values": {
+            "look": "circuit",
+            "source": "text",
+            "diagramType": "process",
+            "flowDir": "right",
+            "dsl": "Sensor -> Edge\nEdge -> Cloud\nEdge -> Alerts"
+          }
+        },
+        {
+          "label": "Story",
+          "values": {
+            "look": "story",
+            "source": "text",
+            "diagramType": "process",
+            "flowDir": "right",
+            "dsl": "Pick a photo -> Add a caption -> Publish"
+          }
         }
       ],
       "templates": [
         {
+          "id": "architecture",
+          "name": "Cloud architecture",
+          "category": "Looks",
+          "description": "A gateway connects an app to services and storage."
+        },
+        {
           "id": "brand-starter",
           "name": "Open cycle",
           "category": "Brand",
-          "description": "A five-step cycle that reads at a glance, on transparency.",
+          "description": "A four-step cycle on a transparent background.",
           "galleryCover": true
+        },
+        {
+          "id": "edge-network",
+          "name": "Edge network",
+          "category": "Looks",
+          "description": "A sensor sends data to the cloud and triggers alerts."
         },
         {
           "id": "editorial-workflow",
@@ -5269,10 +5364,28 @@
           "description": "A four-step workflow in the Editorial look."
         },
         {
+          "id": "field-notes",
+          "name": "Field notes",
+          "category": "Looks",
+          "description": "An idea branches into two quick experiments."
+        },
+        {
           "id": "flow-workflow",
           "name": "Flow workflow",
           "category": "Looks",
           "description": "A four-step workflow in the Flow look."
+        },
+        {
+          "id": "grow",
+          "name": "Grow a community",
+          "category": "Looks",
+          "description": "Follow the branches of a growing community."
+        },
+        {
+          "id": "publish",
+          "name": "How to publish",
+          "category": "Looks",
+          "description": "Three numbered steps from a photo to a post."
         },
         {
           "id": "soft-workflow",

@@ -32,6 +32,22 @@ import { colourFieldOptions } from '../../lib/colour-role-swatches.ts';
 import { t } from '../../i18n.ts';
 import { sourceTokenUsage, toolTokenUsage, type ToolSources } from '../../lib/theme-relevance.ts';
 
+// Older tools can have a local mode which would otherwise win over every
+// document switch. Promote that choice once, retaining the other axes. An
+// unnamed group is valid, so never test the group id for truthiness.
+export function sharedModeChoice(groups: DocumentThemeGroup[], value: unknown, selection?: Record<string, string>) {
+  const modes = groups.filter(group => group.kind === 'mode');
+  if (modes.length !== 1) return null;
+  const group = modes[0]!;
+  const options = new Map(group.options.map(option => [option.id.toLowerCase(), option.id]));
+  if (!options.has('light') || !options.has('dark')) return null;
+  if (value === undefined || value === 'system') return { selection };
+  if (value !== 'light' && value !== 'dark') return null;
+  return { selection: { ...selection, [group.id]: options.get(value)! } };
+}
+
+export const sharedModeInputs = new WeakMap<object, string>();
+
 export interface ThemeSectionOpts {
   /** The mounted view, holding `#theme-section` and `#theme-section-body`. */
   root: ParentNode;

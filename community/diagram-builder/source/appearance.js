@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Tool data, assembled into hooks.js by scripts/build-diagram-hooks.ts.
-const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1, signal: 1, orbit: 1 };
+const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1, signal: 1, orbit: 1, stack: 1, circuit: 1, story: 1, sketch: 1, garden: 1 };
 const DB_BASE = {
   cardWidth: 208, cardScale: 1, rowGap: 76, siblingGap: 32,
   cornerRadius: 12, radiusMode: 'design', canvasPadding: 44, labelSize: 16, labelWeight: 600,
@@ -8,6 +8,7 @@ const DB_BASE = {
   arrowHead: 'open', arrowHeadSizing: 'auto', gridBg: 'none', theme: 'custom',
   connectionRoute: 'auto', connectionPaint: 'solid', connectionForm: 'line',
   bendRadius: 16, cardDepth: 0, lineDepth: 0, directionMarkers: 'infer',
+  cardMaterial: 'plain', cardShading: 'flat', lineFinish: 'plain',
   focalEmphasis: 'none', surfaceHighlight: 0
 };
 export function dbRecipe(look) {
@@ -30,6 +31,36 @@ export function dbRecipe(look) {
     recipe.bendRadius = look === 'signal' ? 6 : 32;
     recipe.cardBorderWidth = look === 'signal' ? 0 : 2;
     recipe.connectionPaint = look === 'signal' ? 'solid' : 'gradient';
+  }
+  if (look === 'stack' || look === 'circuit' || look === 'story') {
+    Object.assign(recipe, {
+      cardWidth: 248, labelSize: 20, labelWeight: 700, rowGap: 84, siblingGap: 44,
+      connectorWidth: 4, arrowWidth: 4, arrowHead: 'open', focalEmphasis: 'first'
+    });
+    if (look === 'stack') Object.assign(recipe, {
+      cardMaterial: 'tiles', cardShading: 'extruded', cardDepth: 1.5, gridBg: 'isometric',
+      connectionRoute: 'elbow', bendRadius: 24, lineFinish: 'pipe', cardBorderWidth: 1.5
+    });
+    if (look === 'circuit') Object.assign(recipe, {
+      cardMaterial: 'chip', cardShading: 'bevel', cardBorderWidth: 2, gridBg: 'grid',
+      connectionRoute: 'elbow', bendRadius: 4, lineFinish: 'glow'
+    });
+    if (look === 'story') Object.assign(recipe, {
+      cardMaterial: 'paper', cardShading: 'offset', cardBorderWidth: 3, labelSize: 22,
+      connectionRoute: 'curve', lineFinish: 'rails', gridBg: 'dots'
+    });
+  }
+  if (look === 'sketch' || look === 'garden') {
+    Object.assign(recipe, {
+      cardWidth: 244, labelSize: 20, rowGap: 108, siblingGap: 44, connectionRoute: 'curve',
+      connectorWidth: 3, arrowWidth: 3, labelWeight: 700, cardBorderWidth: 2
+    });
+    if (look === 'sketch') Object.assign(recipe, {
+      cardMaterial: 'pencil', cardShading: 'hatch', lineFinish: 'ink', gridBg: 'grid'
+    });
+    if (look === 'garden') Object.assign(recipe, {
+      cardMaterial: 'leaf', lineFinish: 'vine', focalEmphasis: 'first', cardDepth: 0.75
+    });
   }
   return recipe;
 }
@@ -89,6 +120,13 @@ export async function dbAppearance(inp) {
   let bg = color(inp.background, surface), card = color(inp.nodeFill, surface);
   if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, darkSurface ? 0.06 : 0.015);
   if (!inp.background && (inp.look === 'soft' || inp.look === 'studio')) bg = dbMix(surface, primary, darkSurface ? 0.025 : 0.045);
+  const night = inp.look === 'circuit' && darkSurface && ['org', 'mindmap', 'process', 'cycle'].includes(inp.diagramType);
+  if (night) {
+    if (!inp.background) bg = dbMix(primary, '#070d17', 0.82);
+    if (!inp.nodeFill) card = dbMix(primary, '#111a28', 0.68);
+    ink = dbMix(primary, '#ffffff', 0.91);
+  }
+  if (!inp.background && (inp.look === 'stack' || inp.look === 'story')) bg = dbMix(surface, secondary, inp.look === 'stack' ? 0.09 : 0.16);
   let font = 'sans-serif', mono = 'monospace';
   async function token(path) {
     try { return set ? set.resolve('{' + path + '}') : host.tokens?.resolve ? await host.tokens.resolve('{' + path + '}', opts) : null; }
@@ -145,6 +183,14 @@ export function dbStyle(S, inp, nodes) {
     S.cardPadV = Math.max(S.cardPadV, 22 * S.scale);
     if (!inp.edgeColor) S.edgeColor = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, S.brand.secondary, 3);
   }
+  if (['stack', 'circuit', 'story', 'sketch', 'garden'].includes(S.look)) {
+    S.cardPadV = Math.max(S.cardPadV, 20 * S.scale);
+    const ground = S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg;
+    const light = relLuminance(ground) < 0.25;
+    const accent = dbMix(S.brand.secondary, light ? '#ffffff' : '#10151d', light ? 0.35 : 0.38);
+    if (!inp.edgeColor) S.edgeColor = dbInk(ground, S.look === 'story' || S.look === 'sketch' ? S.nodeText : accent, 3);
+    if (!inp.nodeStroke) S.nodeStroke = S.edgeColor;
+  }
   S.bandPalette = [0.9, 0.84, 0.78, 0.72].map((t) => dbMix(S.brand.secondary, S.brand.surface, t));
   S.cornerRadius = inp.radiusMode === 'design' && S.brand.radius !== null ? clamp(S.brand.radius * (S.look === 'editorial' ? 0.45 : 1), 0, 28) : S.cornerRadius;
   if (nodes.length > 300) throw new Error('Use at most 300 cards per diagram.');
@@ -156,6 +202,6 @@ export function dbCanvasAttrs(ref, label, settings) {
 }
 export function dbCardAttrs(n, S) {
   const ref = S.sourceInput === 'nodes' ? 'nodes:' + n.idx : S.sourceInput;
-  const settings = S.sourceInput === 'nodes' ? ['label', 'detail', 'shape', 'fill', 'emphasis'].map((field) => ref + ':' + field).join(' ') : '';
-  return dbCanvasAttrs(ref, n.label || n.id, settings + ' cardDepth focalEmphasis surfaceHighlight');
+  const settings = S.sourceInput === 'nodes' ? ['label', 'detail', 'shape', 'fill', 'emphasis', 'illustration'].map((field) => ref + ':' + field).join(' ') : '';
+  return dbCanvasAttrs(ref, n.label || n.id, settings + ' cardMaterial cardShading cardDepth focalEmphasis surfaceHighlight');
 }

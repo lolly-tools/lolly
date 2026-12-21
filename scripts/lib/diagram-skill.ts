@@ -39,7 +39,7 @@ export interface DiagramManifest {
 }
 
 /** The looks that run a recipe. Legacy is the manifest's own defaults. */
-const MODERN_LOOKS = ['minimal', 'editorial', 'soft', 'flow', 'studio', 'signal', 'orbit'];
+const MODERN_LOOKS = ['minimal', 'editorial', 'soft', 'flow', 'studio', 'signal', 'orbit', 'stack', 'circuit', 'story', 'sketch', 'garden'];
 /** Global colours a recipe clears so that they follow the design system. */
 const INHERITED_COLOURS = ['nodeFill', 'nodeStroke', 'nodeText', 'edgeColor', 'background'];
 

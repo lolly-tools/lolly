@@ -48,5 +48,88 @@
       "flowDir": "right",
       "dsl": "Discover -> Design -> Build -> Share"
     }
+  },
+  {
+    "label": "Stack",
+    "values": {
+      "look": "stack",
+      "source": "visual",
+      "diagramType": "process",
+      "flowDir": "right",
+      "nodes": [
+        {
+          "nodeId": "app",
+          "shape": "rounded",
+          "label": "App",
+          "illustration": "client"
+        },
+        {
+          "nodeId": "edge",
+          "shape": "rounded",
+          "label": "Gateway",
+          "illustration": "shield"
+        },
+        {
+          "nodeId": "compute",
+          "shape": "rounded",
+          "label": "Services",
+          "illustration": "tiles"
+        },
+        {
+          "nodeId": "store",
+          "shape": "rounded",
+          "label": "Storage",
+          "illustration": "storage"
+        },
+        {
+          "nodeId": "cloud",
+          "shape": "rounded",
+          "label": "Cloud",
+          "illustration": "cloud"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "app",
+          "to": "edge"
+        },
+        {
+          "from": "edge",
+          "to": "compute"
+        },
+        {
+          "from": "edge",
+          "to": "store"
+        },
+        {
+          "from": "compute",
+          "to": "cloud"
+        },
+        {
+          "from": "store",
+          "to": "cloud"
+        }
+      ]
+    }
+  },
+  {
+    "label": "Circuit",
+    "values": {
+      "look": "circuit",
+      "source": "text",
+      "diagramType": "process",
+      "flowDir": "right",
+      "dsl": "Sensor -> Edge\nEdge -> Cloud\nEdge -> Alerts"
+    }
+  },
+  {
+    "label": "Story",
+    "values": {
+      "look": "story",
+      "source": "text",
+      "diagramType": "process",
+      "flowDir": "right",
+      "dsl": "Pick a photo -> Add a caption -> Publish"
+    }
   }
 ]

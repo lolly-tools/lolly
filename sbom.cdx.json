@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:81387b04-4e6c-4975-8b37-2fc1d70cb1b4",
+  "serialNumber": "urn:uuid:40585842-90bc-4708-8607-0637b1a728c5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-18T14:43:23.758Z",
+    "timestamp": "2026-12-21T09:30:15.564Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -27681,20 +27681,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40tauri-apps/cli@2.13.0",
+      "bom-ref": "pkg:npm/%40tauri-apps/cli@2.13.1",
       "name": "@tauri-apps/cli",
-      "version": "2.13.0",
-      "purl": "pkg:npm/%40tauri-apps/cli@2.13.0",
+      "version": "2.13.1",
+      "purl": "pkg:npm/%40tauri-apps/cli@2.13.1",
       "scope": "excluded",
-      "licenses": [
-        {
-          "expression": "Apache-2.0 OR MIT"
-        }
-      ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3613d4536e019cf7e87e17cf94f08914f1d51bdb15abb07857dcc60915c51215c578d9cbb63c271d20e8891dc85e8254ba6b0a77fabab0d2ec32bfebafcf0605"
+          "content": "bd667058a4289d8563f36296c4b5d77d8e2feb06a8e77b7ec85683bf07bec2276ca31ed4276c8997333f44a3c54728cd001920f514c6ea6ed0a6b999bb21e4ee"
         }
       ],
       "properties": [
@@ -36516,6 +36511,26 @@
         {
           "alg": "SHA-512",
           "content": "7787421ef7f02022a020c86333fcfb8de0dc9346fc8bf5b1fa05d728d3de27f9168b0b2c77c6f47ae1d5495d405cf25f9d3fd671321ac6cb9e5817a67b1529cf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/vite@8.4.4",
+      "name": "vite",
+      "version": "8.4.4",
+      "purl": "pkg:npm/vite@8.4.4",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5135c0caa10145cc09368e7adab7c58ab6f10431d1260ed16d81817520ec069f94c9942a73768e5f7f4c8b481ae203d3f13d3ff70f253136830bf4536893be45"
         }
       ],
       "properties": [

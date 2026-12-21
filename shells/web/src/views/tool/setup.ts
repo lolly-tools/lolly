@@ -50,7 +50,7 @@ import { readScene } from '../present-production/scene.ts';
 import { announce } from '../../a11y.ts';
 import { setupRecordControl } from '../record-control.ts';
 import { refreshSwatches, setSwatches } from '../../components/color-field.ts';
-import { refreshThemeSwatches } from './theme-section.ts';
+import { refreshThemeSwatches, sharedModeChoice, sharedModeInputs } from './theme-section.ts';
 import { playSfx } from '../../lib/sfx.ts';
 import { createNetAPI } from '../../bridge/net.ts';
 import { savedTokenSelection, withComposeSelection } from '../../lib/theme-choices.ts';
@@ -876,15 +876,36 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
     (fixedDesignFrames ? 0 : tview.urlHeight) || Number(tview.initialValues.__export_height) || undefined,
     tview.urlUnit || (tview.initialValues.__export_unit as string | undefined) || 'px',
   ) : null;
+  const modeId = (tview.tool.manifest.render as { themeModeInput?: string } | undefined)?.themeModeInput;
+  let selection = tview.openedSession.url.tokenSelection;
+  let sharedMode: string | undefined;
+  if (modeId && tview.host.tokens?.snapshot && tview.tool.manifest.inputs.some(i => i.id === modeId && i.type === 'select' && i.default === 'system')) {
+    const snapshot = await tview.host.tokens.snapshot().catch(() => null);
+    if (snapshot?.document) {
+      const { documentThemeGroups } = await import('../../lib/document-theme.ts');
+      const { toolTokenUsage } = await import('../../lib/theme-relevance.ts');
+      const current = selection ?? savedTokenSelection(tview.initialValues.__tokenSelection);
+      const groups = documentThemeGroups(snapshot.document, current, {
+        tokenAxes: tview.tool.manifest.tokenAxes, usage: toolTokenUsage(tview.tool),
+      });
+      const mapped = sharedModeChoice(groups, tview.initialValues[modeId], current);
+      if (mapped) {
+        sharedMode = modeId;
+        selection = mapped.selection;
+        delete tview.initialValues[modeId];
+      }
+    }
+  }
   const runtime: ToolRuntime = await createRuntime(tview.tool, tview.host, tview.initialValues, {
     savedSession: tview.openedSession.savedSession,
     progressiveInit,
     canvasSize,
     ...(toolId === 'design' ? { viewState: { pageId: 'page-1' } } : {}),
-    tokenSelection: tview.openedSession.url.tokenSelection,
+    tokenSelection: selection,
     communication: tview.openedSession.url.communication,
     ...(emojiStyle === undefined ? {} : { emojiStyle }),
   }); tview.runtime = runtime;
+  if (sharedMode) sharedModeInputs.set(runtime, sharedMode);
   // A locked policy value (and a choice whose current value is outside the
   // allowed set) goes into the runtime, not only onto the sidebar: the canvas,
   // the saved session and any link then carry the value the control shows.
