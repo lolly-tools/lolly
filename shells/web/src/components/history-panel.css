@@ -49,12 +49,14 @@
   padding: var(--sp-1);
   border: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--ui-color-text-muted);
 }
 
 .revision-history-icon-btn:hover:not(:disabled) {
   border-color: transparent;
   background: var(--ui-color-surface-muted);
+  box-shadow: none;
   color: var(--ui-color-text-default);
 }
 
@@ -319,7 +321,6 @@
   border-radius: var(--ui-radius-control);
   background: transparent;
   min-width: 0;
-  overflow: hidden;
   transition: background var(--ui-motion-feedback);
 }
 
@@ -473,6 +474,7 @@
   border: 0;
   border-radius: var(--ui-radius-control);
   background: transparent;
+  box-shadow: none;
   color: var(--ui-color-text-muted);
   box-sizing: border-box;
   cursor: pointer;
@@ -490,22 +492,26 @@
 .revision-history-action-toggle:hover {
   border-color: transparent;
   background: var(--ui-color-surface-muted);
+  box-shadow: none;
   color: var(--ui-color-text-default);
 }
 
 .revision-history-action-btn--primary {
   background: var(--ui-color-selection-surface);
+  box-shadow: none;
   color: var(--ui-color-text-accent);
 }
 
 .revision-history-action-btn--primary:hover:not(:disabled) {
   border-color: transparent;
   background: var(--ui-color-action-primary);
+  box-shadow: none;
   color: var(--ui-color-action-on-primary);
 }
 
 .revision-history-action-toggle:has(input:checked) {
   background: var(--ui-color-selection-surface);
+  box-shadow: none;
   color: var(--ui-color-text-accent);
 }
 
@@ -628,6 +634,7 @@
 .revision-history-pager .btn {
   border: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--ui-color-text-muted);
 }
 
@@ -635,6 +642,7 @@
 .revision-history-pager .btn:hover:not(:disabled) {
   border-color: transparent;
   background: var(--ui-color-surface-muted);
+  box-shadow: none;
   color: var(--ui-color-text-default);
 }
 
@@ -674,7 +682,11 @@ body:has(> .revision-history-mobile) #view { isolation: isolate; }
   .revision-history-card[open],
   .revision-history-action-btn:hover:not(:disabled),
   .revision-history-action-toggle:has(input:checked) {
-    outline: 1px solid Highlight;
+    border: 1px solid Highlight;
+  }
+  .revision-history-action-toggle:has(input:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
   .revision-history-entry::after {
     background: CanvasText;
