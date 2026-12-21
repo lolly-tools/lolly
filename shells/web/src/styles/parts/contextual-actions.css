@@ -15,13 +15,7 @@
     max-inline-size: min(860px, calc(100% - var(--sp-6) - var(--safe-left) - var(--safe-right)));
     margin-inline: auto;
     padding: var(--sp-1) var(--sp-2);
-    border: 0;
-    border-radius: var(--ui-radius-panel);
-    background: color-mix(in oklab, var(--ui-color-surface-raised) 88%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    backdrop-filter: blur(18px) saturate(1.25);
     color: var(--ui-color-text-default);
-    box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
     font-size: var(--fs-sm);
     line-height: 1.35;
   }
@@ -80,7 +74,7 @@
   }
 
   .tool-layout[data-sheet="full"] .ctx-bar:not([data-ctx-dock="inline"]),
-  .tool-layout[data-sheet="full"] .ctx-restore,
+  .tool-layout[data-sheet="full"] .ctx-restore:not([data-ctx-dock="inline"]),
   .tool-layout[data-sheet="full"] .ctx-try:not([data-ctx-dock="inline"]),
   .tool-layout[data-sheet="full"] .ctx-hdi:not([data-ctx-dock="inline"]) {
     display: none;
@@ -208,17 +202,23 @@
     inline-size: calc(34px * var(--a11y-fs, 1));
     block-size: calc(34px * var(--a11y-fs, 1));
     padding: 0;
-    border: 0;
     border-radius: var(--ui-radius-pill);
-    background: color-mix(in oklab, var(--ui-color-surface-raised) 88%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    backdrop-filter: blur(18px) saturate(1.25);
     color: var(--ui-color-text-muted);
-    box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
     cursor: pointer;
     transition:
       background-color var(--ui-motion-feedback) var(--ui-motion-standard),
       color var(--ui-motion-feedback) var(--ui-motion-standard);
+  }
+
+  .ctx-restore[data-ctx-dock="inline"] {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    margin-block-start: var(--sp-2);
+    background: var(--ui-color-surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--ui-edge-faint);
   }
 
   .ctx-restore[hidden] {
@@ -384,6 +384,8 @@
   /* ── Try variations & How do I floating panels ────────────────────────────── */
   .ctx-try,
   .ctx-hdi {
+    --surface-frosted-bg: color-mix(in oklab, var(--ui-color-surface-raised) 92%, transparent);
+    --surface-frosted-elevation: var(--ui-elevation-sheet);
     position: absolute;
     inset-inline: calc(var(--sp-4) + var(--safe-left)) calc(var(--sp-4) + var(--safe-right));
     top: auto;
@@ -397,14 +399,20 @@
     margin-inline: auto;
     padding: var(--sp-3);
     overflow-y: auto;
-    border: 0;
-    border-radius: var(--ui-radius-panel);
-    background: color-mix(in oklab, var(--ui-color-surface-raised) 92%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    backdrop-filter: blur(18px) saturate(1.25);
     color: var(--ui-color-text-default);
-    box-shadow: var(--ui-edge-faint), var(--ui-elevation-sheet);
     font-size: var(--fs-sm);
+  }
+
+  .ctx-try[data-ctx-anchor="top"]:not([data-ctx-dock="inline"]),
+  .ctx-hdi[data-ctx-anchor="top"]:not([data-ctx-dock="inline"]) {
+    top: calc(var(--stage-reserve-top, var(--design-topbar-h, 52px)) + var(--sp-3) + var(--safe-top));
+    bottom: auto;
+  }
+
+  .ctx-try[data-ctx-anchor="bottom"]:not([data-ctx-dock="inline"]),
+  .ctx-hdi[data-ctx-anchor="bottom"]:not([data-ctx-dock="inline"]) {
+    top: auto;
+    bottom: calc(var(--stage-reserve-bottom, 0px) + var(--sp-3) + var(--safe-bottom) + var(--vv-bottom, 0px));
   }
 
   .ctx-try[hidden],
@@ -622,6 +630,7 @@
       padding-inline: var(--sp-3);
     }
 
+    .ctx-bar__drag,
     .ctx-restore {
       inline-size: var(--ui-size-target);
       block-size: var(--ui-size-target);

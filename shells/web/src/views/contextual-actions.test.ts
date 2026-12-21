@@ -1251,40 +1251,59 @@ test('guided sharing follows the current Design selection without changing histo
   h.handle.destroy();
 });
 
-test('quick bar can be collapsed, dismissed with corner restore chip, moved with clamping, and have warnings dismissed', () => {
+test('quick bar collapse, dismiss/restore, drag-move clamping/keyboard, panel coordination, and warning dismissal rules', () => {
   const h = createHarness({
     items: [
       { id: 'headline', kind: 'text', name: 'Summit Headline', text: 'Open Source Summit', fontSize: 48, fontFamily: 'CustomMissingFace', fontMissing: true },
+      { id: 'subtitle', kind: 'text', name: 'Subtitle', text: 'Berlin 2026', fontSize: 28 },
     ],
     initialSelection: ['headline'],
   });
 
-  // 1. Warning dismissal hides only the dismissed warning strip
-  const warnBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-warning-dismiss]')!;
-  assert.ok(warnBtn, 'warning strip includes a dismiss button');
-  assert.equal(h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false);
-  warnBtn.click();
-  assert.equal(h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, true);
+  // m2: floating bar, restore chip, Try, and How do I all share .surface--frosted
+  assert.equal(h.handle.el.classList.contains('surface--frosted'), true);
+  assert.equal(h.handle.restoreEl.classList.contains('surface--frosted'), true);
+  assert.equal(h.handle.tryVariations.el.classList.contains('surface--frosted'), true);
+  assert.equal(h.handle.howDoI.el.classList.contains('surface--frosted'), true);
 
-  // 2. Collapse / expand toggles compact pill state and persists in sessionStorage
+  // M4: Required warnings (missing font) cannot be dismissed and stay visible even when collapsed
+  assert.equal(h.handle.el.querySelector('[data-ctx-warning-dismiss]'), null, 'required warning has no dismiss button');
+  assert.equal(h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false);
+
+  // 2. Collapse / expand toggles compact pill state, closes open panels, keeps required warnings, and persists in sessionStorage
   const collapseBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-collapse]')!;
   const primaryRow = h.handle.el.querySelector<HTMLElement>('[data-ctx-primary-row]')!;
-  assert.equal(h.handle.isCollapsed(), false);
-  assert.equal(collapseBtn.getAttribute('aria-expanded'), 'true');
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  assert.equal(h.handle.tryVariations.isOpen(), true);
   collapseBtn.click();
   assert.equal(h.handle.isCollapsed(), true);
   assert.equal(h.handle.el.getAttribute('data-ctx-collapsed'), '1');
   assert.equal(collapseBtn.getAttribute('aria-expanded'), 'false');
   assert.equal(primaryRow.hidden, true);
+  assert.equal(h.handle.tryVariations.isOpen(), false, 'M3: collapsing bar closes open Try panel');
+  assert.equal(h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false, 'M4: required warning stays visible while collapsed');
   assert.equal(sessionStorage.getItem(CTX_BAR_COLLAPSED_KEY), '1');
 
+  // M3: Opening How do I via Alt+/ and highlighting a control auto-expands the collapsed bar
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', altKey: true, bubbles: true, cancelable: true }));
+  assert.equal(h.handle.howDoI.isOpen(), true);
+  const hdiInput = h.handle.howDoI.el.querySelector<HTMLInputElement>('[data-hdi-input]')!;
+  hdiInput.value = 'change colour';
+  hdiInput.dispatchEvent(new Event('input', { bubbles: true }));
+  h.handle.howDoI.el.querySelector<HTMLButtonElement>('[data-hdi-highlight="text-colour"]')?.click();
+  assert.equal(h.handle.isCollapsed(), false, 'M3: highlighting a bar control expands collapsed bar');
+  assert.equal(h.handle.el.querySelector('[data-ctx-action="text-colour"]')?.getAttribute('data-ctx-highlight'), '1');
+  assert.equal(sessionStorage.getItem(CTX_BAR_COLLAPSED_KEY), '1', 'auto-reveal does not clobber user collapse pref');
+
+  // Re-collapse and expand explicitly to clear session pref
+  collapseBtn.click();
   collapseBtn.click();
   assert.equal(h.handle.isCollapsed(), false);
   assert.equal(h.handle.el.hasAttribute('data-ctx-collapsed'), false);
   assert.equal(primaryRow.hidden, false);
   assert.equal(sessionStorage.getItem(CTX_BAR_COLLAPSED_KEY), null);
 
-  // 3. Dismiss / restore hides the bar, reveals corner restore chip, and persists per session
+  // 3. Dismiss / restore hides the bar, closes open How do I, focuses corner restore chip, and persists per session
   const dismissBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-dismiss]')!;
   const restoreBtn = h.stageEl.querySelector<HTMLButtonElement>('[data-ctx-restore]')!;
   assert.equal(h.handle.isDismissed(), false);
@@ -1292,7 +1311,9 @@ test('quick bar can be collapsed, dismissed with corner restore chip, moved with
   dismissBtn.click();
   assert.equal(h.handle.isDismissed(), true);
   assert.equal(h.handle.el.hidden, true);
+  assert.equal(h.handle.howDoI.isOpen(), false, 'M3: dismissing bar closes open How do I');
   assert.equal(restoreBtn.hidden, false);
+  assert.equal(document.activeElement, restoreBtn, 'M3: dismissing bar focuses visible restore chip');
   assert.equal(sessionStorage.getItem(CTX_BAR_DISMISSED_KEY), '1');
 
   restoreBtn.click();
@@ -1301,43 +1322,106 @@ test('quick bar can be collapsed, dismissed with corner restore chip, moved with
   assert.equal(restoreBtn.hidden, true);
   assert.equal(sessionStorage.getItem(CTX_BAR_DISMISSED_KEY), null);
 
-  // 4. Drag-move clamps inside stage bounds and double-click resets position
-  let stageRect = { left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700, x: 0, y: 0, toJSON() {} };
+  // M2: inline docking mirrors data-ctx-dock="inline" onto restoreEl
+  h.handle.el.dataset.ctxDock = 'inline';
+  h.handle.sync();
+  assert.equal(h.handle.restoreEl.dataset.ctxDock, 'inline', 'M2: inline dock mirrors onto restoreEl');
+  delete h.handle.el.dataset.ctxDock;
+  h.handle.sync();
+  assert.equal(h.handle.restoreEl.hasAttribute('data-ctx-dock'), false);
+
+  // 4. Drag-move clamps inside stage + safe-area/reserve bounds, supports keyboard arrows + Home, and updates panel anchor (M1, M3, m1)
+  h.stageEl.style.setProperty('--stage-reserve-top', '52px');
+  h.stageEl.style.setProperty('--safe-top', '10px');
+  h.stageEl.style.setProperty('--safe-bottom', '12px');
+  h.stageEl.style.setProperty('--vv-bottom', '20px');
+  const stageRect = { left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700, x: 0, y: 0, toJSON() {} };
+  let barHeight = 40;
   h.stageEl.getBoundingClientRect = () => stageRect as DOMRect;
   h.handle.el.getBoundingClientRect = () => {
     const dx = Number.parseFloat(h.handle.el.style.getPropertyValue('--ctx-drag-x') || '0') || 0;
     const dy = Number.parseFloat(h.handle.el.style.getPropertyValue('--ctx-drag-y') || '0') || 0;
     return {
-      left: 300 + dx, top: 620 + dy, right: 700 + dx, bottom: 660 + dy,
-      width: 400, height: 40, x: 300 + dx, y: 620 + dy, toJSON() {},
+      left: 300 + dx, top: 620 + dy, right: 700 + dx, bottom: 620 + dy + barHeight,
+      width: 400, height: barHeight, x: 300 + dx, y: 620 + dy, toJSON() {},
     } as DOMRect;
   };
 
   const dragBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-drag]')!;
-  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 320, clientY: 640 }));
+  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerId: 1, clientX: 320, clientY: 640 }));
   assert.equal(h.handle.el.classList.contains('is-dragging'), true);
-  // Drag far off the top-left edge: should clamp to stage padding (left >= 8, top >= 8)
-  window.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, cancelable: true, clientX: -500, clientY: -500 }));
-  window.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: -500, clientY: -500 }));
+  // m1: secondary pointer during active drag is ignored
+  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerId: 2, isPrimary: false, clientX: 500, clientY: 500 }));
+  // Drag far off the top-left edge: minLeft = 8 => -292; minTop = 52 + 10 + 8 = 70 => 70 - 620 = -550
+  window.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 1, clientX: -500, clientY: -500 }));
+  window.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 1, clientX: -500, clientY: -500 }));
   assert.equal(h.handle.el.classList.contains('is-dragging'), false);
   assert.equal(h.handle.el.getAttribute('data-ctx-moved'), '1');
   assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-x'), '-292px');
-  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '-612px');
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '-550px');
+  // M3: bar dragged into upper half anchors Try/How-do-I at bottom
+  assert.equal(h.handle.tryVariations.el.getAttribute('data-ctx-anchor'), 'bottom');
+  assert.equal(h.handle.howDoI.el.getAttribute('data-ctx-anchor'), 'bottom');
 
-  // Shrinking the stage and firing resize re-clamps the bar inside the new bounds
-  stageRect = { left: 0, top: 0, right: 500, bottom: 500, width: 500, height: 500, x: 0, y: 0, toJSON() {} };
-  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 100 }));
-  window.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, cancelable: true, clientX: 900, clientY: 100 }));
-  window.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: 900, clientY: 100 }));
-  // maxLeft = 500 - 8 - 400 = 92 => offsetX = 92 - 300 = -208
-  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-x'), '-208px');
+  // M1: expanding bar height re-clamps on sync so bottom never passes safe/vv reserves
+  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerId: 3, clientX: 100, clientY: 100 }));
+  window.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 3, clientX: 100, clientY: 1200 }));
+  dragBtn.dispatchEvent(new FakePointerEvent('lostpointercapture', { bubbles: true, pointerId: 3 }));
+  assert.equal(h.handle.el.classList.contains('is-dragging'), false, 'm1: lostpointercapture ends drag');
+  // maxTop = 700 - 12 - 20 - 8 - 40 = 620 => offsetY = 0; now grow barHeight to 120 and sync
+  barHeight = 120;
+  // Move slightly right first so bar is marked moved
+  dragBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  h.handle.sync();
+  // maxTop = 700 - 12 - 20 - 8 - 120 = 540 => offsetY = 540 - 620 = -80
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '-80px', 'M1: sync re-clamps moved bar when height grows');
+  assert.equal(h.handle.tryVariations.el.getAttribute('data-ctx-anchor'), 'top', 'M3: lower-half moved bar anchors panels at top');
 
-  // Double-clicking the drag grip snaps back to centred dock position
-  dragBtn.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+  // m1: Home key resets position
+  dragBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
   assert.equal(h.handle.el.hasAttribute('data-ctx-moved'), false);
-  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-x'), '');
-  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '');
+  assert.equal(h.handle.tryVariations.el.hasAttribute('data-ctx-anchor'), false);
 
   h.handle.destroy();
   assert.equal(h.stageEl.querySelector('[data-ctx-restore]'), null, 'destroy removes restore chip');
+
+  // M4: Advisory (non-required) warning dismissal is selection-scoped, prunes when cleared, and transfers focus cleanly
+  const stageWarn = document.createElement('div');
+  document.body.appendChild(stageWarn);
+  let activeSelection = [{ id: 'a', kind: 'text' as const, text: 'A' }];
+  let showAdvisory = true;
+  const warnHandle = mountContextualActions({
+    stageEl: stageWarn,
+    getContext: () => ({
+      toolId: 'design',
+      toolName: 'Poster',
+      surface: 'design',
+      revision: 'rev-1',
+      selection: activeSelection,
+      warnings: showAdvisory
+        ? [{ id: 'adv-1', tone: 'warning', text: 'Advisory notice', required: false }]
+        : [],
+      commands: { exportPiece: () => {} },
+    }),
+  });
+  const advDismiss = warnHandle.el.querySelector<HTMLButtonElement>('[data-ctx-warning-dismiss="adv-1"]')!;
+  assert.ok(advDismiss, 'advisory warning includes dismiss button');
+  advDismiss.focus();
+  advDismiss.click();
+  assert.equal(warnHandle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, true);
+  assert.equal(document.activeElement, warnHandle.el.querySelector('[data-ctx-collapse]'), 'M4: focus moves to collapse button after last warning dismissed');
+
+  // Switching to another selection shows the advisory warning freshly
+  activeSelection = [{ id: 'b', kind: 'text' as const, text: 'B' }];
+  warnHandle.sync();
+  assert.equal(warnHandle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false, 'M4: warning dismissal is scoped per selection');
+
+  // Returning to selection A, clearing warning, then re-emitting it shows it freshly (pruned)
+  activeSelection = [{ id: 'a', kind: 'text' as const, text: 'A' }];
+  showAdvisory = false;
+  warnHandle.sync();
+  showAdvisory = true;
+  warnHandle.sync();
+  assert.equal(warnHandle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false, 'M4: cleared warning is pruned and reappears freshly');
+  warnHandle.destroy();
 });

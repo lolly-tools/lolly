@@ -673,6 +673,7 @@ function mountUtilityContextualBar(tview: ToolViewCtx, stageEl: HTMLElement): vo
       onCommitVariation: bridge.onCommitVariation,
     });
     handle.el.dataset.ctxDock = 'inline';
+    handle.restoreEl.dataset.ctxDock = 'inline';
     handle.tryVariations.el.dataset.ctxDock = 'inline';
     handle.howDoI.el.dataset.ctxDock = 'inline';
     mountLifecycle.add('utility contextual actions', () => handle.destroy());

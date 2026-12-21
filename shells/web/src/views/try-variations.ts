@@ -669,7 +669,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   let destroyed = false;
 
   const root = doc.createElement('section');
-  root.className = 'ctx-try';
+  root.className = 'ctx-try surface--frosted';
   root.hidden = true;
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', t('Try variations'));
@@ -1102,7 +1102,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       ctx.restoreCanvasPosition(savedCanvasPos);
     }
     savedCanvasPos = null;
-    if (returnFocusEl?.isConnected) {
+    if (returnFocusEl?.isConnected && !returnFocusEl.hidden && !returnFocusEl.closest('[hidden]')) {
       returnFocusEl.focus({ preventScroll: true });
       if (shouldFlashReturned) flashPlayState(returnFocusEl, 'returned');
     }

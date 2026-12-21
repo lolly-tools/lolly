@@ -131,7 +131,7 @@ interface ContextualActionsCtx {
   tryVariations: TryVariationsHandle;
   howDoI: HowDoIHandle;
   keepMenu: KeepMenuHandle;
-  dismissedWarningIds: Set<string>;
+  dismissedWarnings: Set<string>;
   detailsExpanded: boolean;
   barCollapsed: boolean;
   barDismissed: boolean;
@@ -302,18 +302,58 @@ function makeActionButton(ca: ContextualActionsCtx, item: EvaluatedAction, prima
   return btn;
 }
 
+function selectionWarningScope(ctx: ActionContext): string {
+  if (!ctx.selection.length) return `scope:${resolveActionScope(ctx)}`;
+  return `sel:${ctx.selection.map((item) => item.id).join(',')}`;
+}
+
+function syncPanelAnchor(ca: ContextualActionsCtx): void {
+  const isInline = ca.root.getAttribute('data-ctx-dock') === 'inline';
+  const panels = [ca.tryVariations.el, ca.howDoI.el];
+  if (isInline || !ca.drag.isMoved() || ca.barDismissed) {
+    for (const panel of panels) panel.removeAttribute('data-ctx-anchor');
+    return;
+  }
+  const stageRect = ca.opts.stageEl.getBoundingClientRect();
+  const barRect = ca.root.getBoundingClientRect();
+  if (stageRect.height <= 0) {
+    const offset = ca.drag.getOffset();
+    const anchor = offset.y < -80 ? 'bottom' : 'top';
+    for (const panel of panels) panel.setAttribute('data-ctx-anchor', anchor);
+    return;
+  }
+  const barCenterY = barRect.top + barRect.height / 2;
+  const stageCenterY = stageRect.top + stageRect.height / 2;
+  const anchor = barCenterY < stageCenterY ? 'bottom' : 'top';
+  for (const panel of panels) panel.setAttribute('data-ctx-anchor', anchor);
+}
+
 function renderWarnings(ca: ContextualActionsCtx, ctx: ActionContext): void {
   ca.warningsEl.textContent = '';
-  const warnings = collectContextWarnings(ctx).filter((w) => !ca.dismissedWarningIds.has(w.id));
-  if (!warnings.length || ca.barCollapsed) {
+  const allWarnings = collectContextWarnings(ctx);
+  const scopePrefix = `${selectionWarningScope(ctx)}::`;
+  const activeIds = new Set(allWarnings.map((w) => w.id));
+  // Prune dismissed keys for this selection whose warning is no longer active.
+  for (const key of ca.dismissedWarnings) {
+    if (key.startsWith(scopePrefix) && !activeIds.has(key.slice(scopePrefix.length))) {
+      ca.dismissedWarnings.delete(key);
+    }
+  }
+  const visibleWarnings = allWarnings.filter((w) => {
+    if (w.required === true) return true;
+    if (ca.barCollapsed) return false;
+    return !ca.dismissedWarnings.has(`${scopePrefix}${w.id}`);
+  });
+  if (!visibleWarnings.length) {
     ca.warningsEl.hidden = true;
     return;
   }
   ca.warningsEl.hidden = false;
-  for (const w of warnings) {
+  for (const w of visibleWarnings) {
     const item = ca.doc.createElement('div');
     item.className = `ctx-warning ctx-warning--${w.tone}`;
     item.setAttribute('data-ctx-warning-id', w.id);
+    if (w.required === true) item.setAttribute('data-ctx-warning-required', '1');
     const glyph = iconNode(ca.doc, w.tone === 'lock' ? 'lock' : 'alert', { size: 14 });
     if (glyph) item.appendChild(glyph);
     const text = ca.doc.createElement('span');
@@ -321,20 +361,30 @@ function renderWarnings(ca: ContextualActionsCtx, ctx: ActionContext): void {
     text.textContent = w.text;
     item.appendChild(text);
 
-    const closeBtn = ca.doc.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'close-btn close-btn--sm ctx-warning__dismiss';
-    closeBtn.setAttribute('data-ctx-warning-dismiss', w.id);
-    closeBtn.setAttribute('aria-label', t('Dismiss notice'));
-    closeBtn.title = t('Dismiss notice');
-    const closeGlyph = iconNode(ca.doc, 'close', { size: 13 });
-    if (closeGlyph) closeBtn.appendChild(closeGlyph);
-    closeBtn.addEventListener('click', () => {
-      ca.dismissedWarningIds.add(w.id);
-      renderWarnings(ca, buildContext(ca));
-      safeAnnounce(t('Notice dismissed.'));
-    });
-    item.appendChild(closeBtn);
+    // Required warnings (locks, missing fonts, remote changes) cannot be silenced.
+    if (w.required !== true) {
+      const closeBtn = ca.doc.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'close-btn close-btn--sm ctx-warning__dismiss';
+      closeBtn.setAttribute('data-ctx-warning-dismiss', w.id);
+      closeBtn.setAttribute('aria-label', t('Dismiss notice'));
+      closeBtn.title = t('Dismiss notice');
+      const closeGlyph = iconNode(ca.doc, 'close', { size: 13 });
+      if (closeGlyph) closeBtn.appendChild(closeGlyph);
+      closeBtn.addEventListener('click', () => {
+        const liveCtx = buildContext(ca);
+        ca.dismissedWarnings.add(`${selectionWarningScope(liveCtx)}::${w.id}`);
+        renderWarnings(ca, liveCtx);
+        const nextDismiss = ca.warningsEl.querySelector<HTMLButtonElement>('[data-ctx-warning-dismiss]');
+        const fallbackTarget = nextDismiss ?? ca.collapseBtn;
+        if (fallbackTarget.isConnected && !fallbackTarget.closest('[hidden]')) {
+          fallbackTarget.focus({ preventScroll: true });
+        }
+        ca.drag.clamp();
+        safeAnnounce(t('Notice dismissed.'));
+      });
+      item.appendChild(closeBtn);
+    }
     ca.warningsEl.appendChild(item);
   }
 }
@@ -441,8 +491,14 @@ function syncSurface(ca: ContextualActionsCtx): void {
 
   ca.root.hidden = ca.barDismissed;
   ca.restoreBtn.hidden = !ca.barDismissed;
+  const dockMode = ca.root.getAttribute('data-ctx-dock');
+  if (dockMode) ca.restoreBtn.setAttribute('data-ctx-dock', dockMode);
+  else ca.restoreBtn.removeAttribute('data-ctx-dock');
   if (ca.barDismissed) ca.root.setAttribute('data-ctx-dismissed', '1');
   else ca.root.removeAttribute('data-ctx-dismissed');
+
+  ca.drag.clamp();
+  syncPanelAnchor(ca);
 }
 
 function setBarCollapsed(
@@ -451,12 +507,21 @@ function setBarCollapsed(
   opts: { persist?: boolean } = {},
 ): void {
   ca.barCollapsed = collapsed;
-  if (collapsed) ca.keepMenu.close(false);
+  if (collapsed) {
+    ca.keepMenu.close(false);
+    ca.tryVariations.close('cancelled');
+    ca.howDoI.close(false);
+  }
   if (opts.persist !== false) {
     writeSessionFlag(CTX_BAR_COLLAPSED_KEY, collapsed, ca.opts.storage);
   }
   syncSurface(ca);
-  ca.drag.clamp();
+  if (collapsed && !ca.barDismissed) {
+    const active = ca.doc.activeElement;
+    if (!(active instanceof HTMLElement) || active.closest('[hidden]') || !ca.root.contains(active)) {
+      ca.collapseBtn.focus({ preventScroll: true });
+    }
+  }
   safeAnnounce(collapsed ? t('Quick bar collapsed.') : t('Quick bar expanded.'));
 }
 
@@ -468,6 +533,8 @@ function setBarDismissed(
   ca.barDismissed = dismissed;
   if (dismissed) {
     ca.keepMenu.close(false);
+    ca.tryVariations.close('cancelled');
+    ca.howDoI.close(false);
   }
   if (opts.persist !== false) {
     writeSessionFlag(CTX_BAR_DISMISSED_KEY, dismissed, ca.opts.storage);
@@ -477,7 +544,6 @@ function setBarDismissed(
     if (opts.restoreFocus !== false) ca.restoreBtn.focus({ preventScroll: true });
     safeAnnounce(t('Quick bar dismissed. Use Show quick bar to bring it back.'));
   } else {
-    ca.drag.clamp();
     if (opts.restoreFocus !== false) ca.collapseBtn.focus({ preventScroll: true });
     safeAnnounce(t('Quick bar restored.'));
   }
@@ -544,7 +610,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   const initialDismissed = readSessionFlag(CTX_BAR_DISMISSED_KEY, opts.storage);
 
   const root = doc.createElement('section');
-  root.className = 'ctx-bar';
+  root.className = 'ctx-bar surface--frosted';
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', t('Contextual actions'));
   root.setAttribute('data-contextual-actions', '');
@@ -566,8 +632,8 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   dragBtn.type = 'button';
   dragBtn.className = 'btn--icon ctx-bar__drag';
   dragBtn.setAttribute('data-ctx-drag', '');
-  dragBtn.setAttribute('aria-label', t('Move quick bar. Double-click to reset position.'));
-  dragBtn.title = t('Drag to move. Double-click to reset position.');
+  dragBtn.setAttribute('aria-label', t('Move quick bar (drag or use arrow keys; press Home to reset)'));
+  dragBtn.title = t('Drag or use arrow keys to move. Double-click or press Home to reset.');
   const gripGlyph = iconNode(doc, 'grip', { size: 14, filled: true });
   if (gripGlyph) dragBtn.appendChild(gripGlyph);
 
@@ -680,7 +746,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   const restoreBtn = doc.createElement('button');
   restoreBtn.type = 'button';
-  restoreBtn.className = 'ctx-restore';
+  restoreBtn.className = 'ctx-restore surface--frosted';
   restoreBtn.setAttribute('data-ctx-restore', '');
   restoreBtn.setAttribute('data-export-hide', '');
   restoreBtn.setAttribute('data-live-hide', '');
@@ -697,7 +763,13 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     stageEl: opts.stageEl,
     barEl: root,
     gripEl: dragBtn,
-    onReset: () => safeAnnounce(t('Quick bar position reset.')),
+    onMove: () => {
+      if (caRef) syncPanelAnchor(caRef);
+    },
+    onReset: () => {
+      if (caRef) syncPanelAnchor(caRef);
+      safeAnnounce(t('Quick bar position reset.'));
+    },
   });
 
   const noopPreview: VariationPreviewAdapter = {
@@ -757,14 +829,22 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     registry,
     getContext: () => (caRef ? buildContext(caRef) : opts.getContext()),
     locateControl: (record: ActionRecord) => {
+      if (!record.controlSelector) return null;
+      const inRoot = root.querySelector<HTMLElement>(record.controlSelector);
+      if (caRef && (inRoot || record.group === 'detail' || record.group === 'primary' || record.group === 'contextual')) {
+        if (caRef.barDismissed) setBarDismissed(caRef, false, { persist: false, restoreFocus: false });
+        if (caRef.barCollapsed) setBarCollapsed(caRef, false, { persist: false });
+      }
       if (caRef && record.group === 'detail' && !caRef.detailsExpanded) {
         setDetailsExpanded(caRef, true, { restoreFocus: false, persist: false });
       }
-      if (!record.controlSelector) return null;
       return root.querySelector<HTMLElement>(record.controlSelector)
         ?? opts.stageEl.querySelector<HTMLElement>(record.controlSelector);
     },
     enableShortcut: opts.enableHelpShortcut !== false,
+    onOpen: () => {
+      if (caRef) syncPanelAnchor(caRef);
+    },
     onExecuted: () => {
       if (caRef) syncSurface(caRef);
     },
@@ -796,7 +876,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     tryVariations,
     howDoI,
     keepMenu,
-    dismissedWarningIds: new Set(),
+    dismissedWarnings: new Set(),
     detailsExpanded: initialExpanded,
     barCollapsed: initialCollapsed,
     barDismissed: initialDismissed,
@@ -808,12 +888,14 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   tryBtn.addEventListener('click', () => {
     howDoI.close(false);
+    syncPanelAnchor(ca);
     setPlayState(tryBtn, 'focused');
     tryVariations.open(tryBtn);
   });
 
   helpBtn.addEventListener('click', () => {
     tryVariations.close('cancelled');
+    syncPanelAnchor(ca);
     if (howDoI.isOpen()) howDoI.close(true);
     else howDoI.open(helpBtn);
   });

@@ -228,6 +228,15 @@
     block-size: var(--ui-size-target);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .btn--icon {
+    transition: none;
+  }
+}
+html[data-a11y-motion="reduce"] .btn--icon,
+html[data-perf-ui] .btn--icon {
+  transition: none;
+}
 
 /* Close - the ONE cross button (lib/close-button.ts). Every control that closes,
    dismisses, clears or removes with a cross draws this glyph in this box, so a person

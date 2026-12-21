@@ -15,7 +15,9 @@ import {
   isGenericCssFontFamily,
   isMixedSelection,
   missingFontItems,
+  namedFontFamilies,
   normalizeLocalQuery,
+  parseFontFamilyList,
   resolveActionScope,
   type ActionContext,
   type ActionRecord,
@@ -341,10 +343,11 @@ test('advertised keyboard shortcuts match real non-colliding bindings', () => {
   assert.equal(registry.get('open-inspector')?.shortcutKey?.code, 'Digit3');
 });
 
-test('generic CSS font family keywords never trigger false missing-font warnings', () => {
+test('generic CSS font family keywords never trigger false missing-font warnings while quoted and mixed stacks are parsed accurately', () => {
   for (const kw of [
     'sans',
     'sans-serif',
+    'SANS-SERIF',
     'serif',
     'monospace',
     'cursive',
@@ -354,10 +357,13 @@ test('generic CSS font family keywords never trigger false missing-font warnings
     'ui-serif',
     'ui-monospace',
     'ui-rounded',
-    '"Sans"',
-    "'system-ui'",
+    'emoji',
+    'math',
+    'fangsong',
+    'system-ui, sans-serif',
   ]) {
-    assert.equal(isGenericCssFontFamily(kw), true, `${kw} is recognised as a generic CSS font keyword`);
+    assert.equal(isGenericCssFontFamily(kw), true, `${kw} is recognised as a generic CSS font keyword/stack`);
+    assert.deepEqual(namedFontFamilies(kw), [], `${kw} has no named font faces`);
     const ctx = makeContext({
       selection: [{ id: 't1', kind: 'text', text: 'Headline', fontFamily: kw, fontMissing: true }],
     });
@@ -368,6 +374,26 @@ test('generic CSS font family keywords never trigger false missing-font warnings
       `${kw} produces no missing-font warning`,
     );
   }
+
+  // Quoted family names like "serif" or 'monospace' are named faces per CSS spec, NOT generics.
+  for (const quoted of ['"serif"', "'monospace'"]) {
+    const parsed = parseFontFamilyList(quoted);
+    assert.equal(parsed[0]?.quoted, true);
+    assert.equal(parsed[0]?.generic, false);
+    assert.equal(isGenericCssFontFamily(quoted), false, `quoted ${quoted} is treated as a named font face`);
+    const ctx = makeContext({
+      selection: [{ id: 't-q', kind: 'text', text: 'Headline', fontFamily: quoted, fontMissing: true }],
+    });
+    assert.equal(missingFontItems(ctx).length, 1);
+  }
+
+  // Mixed stack extracts only the named face(s) for missing-font warnings.
+  assert.deepEqual(namedFontFamilies('"Missing Font", sans-serif'), ['Missing Font']);
+  const mixedStackCtx = makeContext({
+    selection: [{ id: 't-mix', kind: 'text', text: 'Headline', fontFamily: '"Missing Font", sans-serif', fontMissing: true }],
+  });
+  const mixedWarnings = collectContextWarnings(mixedStackCtx);
+  assert.ok(mixedWarnings.some((w) => w.id === 'font:Missing Font' && /"Missing Font"/.test(w.text)));
 
   // Real named font families that are absent still warn as expected.
   assert.equal(isGenericCssFontFamily('SUSE Display'), false);

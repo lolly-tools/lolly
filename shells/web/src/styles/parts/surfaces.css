@@ -43,10 +43,10 @@
 .surface--frosted {
   border: 0;
   border-radius: var(--ui-radius-panel);
-  background: color-mix(in oklab, var(--ui-color-surface-raised) 88%, transparent);
+  background: var(--surface-frosted-bg, color-mix(in oklab, var(--ui-color-surface-raised) 88%, transparent));
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
   backdrop-filter: blur(18px) saturate(1.25);
-  box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
+  box-shadow: var(--ui-edge-faint), var(--surface-frosted-elevation, var(--ui-elevation-floating));
 }
 
 /* Focus ring as a utility: the one focus treatment for composed surfaces and
