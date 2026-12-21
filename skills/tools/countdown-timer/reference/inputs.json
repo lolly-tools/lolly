@@ -1,1 +1,45 @@
-[]
+[
+  {
+    "id": "timerMode",
+    "label": "Use",
+    "type": "select",
+    "default": "live",
+    "options": [
+      {
+        "value": "live",
+        "label": "Live timer"
+      },
+      {
+        "value": "clip",
+        "label": "Opening video"
+      }
+    ],
+    "help": "The opening video counts down the export duration. Choose the length when you export."
+  },
+  {
+    "id": "eventLook",
+    "label": "Timer style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "signal",
+        "label": "Signal"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit"
+      }
+    ]
+  },
+  {
+    "id": "eventName",
+    "type": "text",
+    "label": "Event title",
+    "default": ""
+  }
+]

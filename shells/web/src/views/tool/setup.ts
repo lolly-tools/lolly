@@ -1030,6 +1030,9 @@ export function wrapSetInput(tview: ToolViewCtx): void {
       }
       endCanvasCost('history', started);
     }
+    // The incoming view records a mode change. A write from the outgoing view
+    // can finish after teardown and leave a second, unreachable history slot.
+    if (id === tview.tool.manifest.render.when?.input && runtime.getRender() !== tview.renderAtMount) return pending;
     return trackRevisionInput(pending, () => tview.revisionChanged());
   }, () => tview.applyingHistory, () => runtime.refresh());
 }

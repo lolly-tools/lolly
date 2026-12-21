@@ -434,6 +434,7 @@ void main() {
     if (s.valid) { start.dateTime = s.rawDate + 'T' + s.startText; end.dateTime = new Date(s.endMs).toISOString(); }
     var ending = el('span', 'ag-session-ending');
     ending.append(el('span', 'ag-time-divider', ' - '), end);
+    if (data.look === 'orbit') times.append(el('span', 'ag-time-ring'));
     times.append(start, ending);
     metaLine.append(times);
     if (showDate !== false) metaLine.append(el('p', 'ag-card-date', dayLabel(s.rawDate)));

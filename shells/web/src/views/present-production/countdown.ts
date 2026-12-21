@@ -35,10 +35,26 @@ export function countdownPresentation(scope: HTMLElement): PresentationContent |
       ring.setAttribute('stroke-dasharray', originalRing.getAttribute('stroke-dasharray') ?? String(2 * Math.PI * 80));
       svg.append(track, ring);
       const time = doc.createElement('div'); time.className = 'pr-countdown-time';
+      const look = source.dataset.look;
+      if (look === 'signal' || look === 'orbit') root.dataset.look = look;
+      const art = source.querySelector<SVGSVGElement>('.ct-art');
+      if (art) root.append(doc.importNode(art, true));
+      const title = source.querySelector('.ct-event')?.textContent;
+      if (title) {
+        const heading = doc.createElement('div');
+        heading.className = 'pr-countdown-title';
+        heading.textContent = title;
+        root.append(heading);
+      }
+      const meter = doc.createElement('div');
+      meter.className = 'pr-countdown-meter';
+      if (look === 'signal') root.append(meter);
       root.append(svg, time); host.replaceChildren(root);
       const off = subscribe(() => {
         time.textContent = text(); root.dataset.state = state();
-        ring.setAttribute('stroke-dashoffset', originalRing.getAttribute('stroke-dashoffset') ?? '0');
+        const offset = originalRing.getAttribute('stroke-dashoffset') ?? '0';
+        ring.setAttribute('stroke-dashoffset', offset);
+        meter.style.transform = 'scaleX(' + (1 - Number(offset) / (2 * Math.PI * 80)) + ')';
       });
       return () => { off(); root.remove(); };
     },

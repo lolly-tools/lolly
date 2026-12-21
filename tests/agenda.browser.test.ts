@@ -54,7 +54,7 @@ describe('Agenda browser presentation', { skip }, () => {
       ['2026-10-14','09:00','10:00','Designing a useful programme for people in every room','Maya Lindqvist','Design','Auditorium'],
       ['2026-10-14','10:00','11:00','Making accessible interfaces feel expressive and full of character','Ana Kovač','Practice','Studio 1'],
     ] };
-    for (const style of ['editorial','minimal','night','swiss','broadcast','gallery','festival','quiet']) {
+    for (const style of ['editorial','minimal','night','swiss','broadcast','gallery','festival','quiet','signal','orbit']) {
       for (const [width,height] of [[320,740],[390,844],[844,390],[768,1024]]) {
         const page = await open({style,sessions,brandLogo:false},width,height);
         try {
@@ -95,7 +95,7 @@ describe('Agenda browser presentation', { skip }, () => {
       return r!*.2126 + g!*.7152 + b!*.0722;
     }
     for (const accent of ['#008a57','#da1889','#00a886','#f9c140']) {
-      for (const style of ['festival','broadcast']) {
+      for (const style of ['festival','broadcast','signal']) {
         const tokens = {resolve:async (ref:string) => ({'color.semantic.primary':accent,'color.semantic.secondary':'#437bd3','color.semantic.surface':'#ffffff','color.semantic.text':'#14181f'} as Record<string,string>)[ref.replace(/[{}]/g,'')] || '', colors:async()=>[]};
         const page = await open({style},390,844,true,false,{tokens});
         try {

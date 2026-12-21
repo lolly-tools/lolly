@@ -1714,7 +1714,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   // ── Cleanup (called by the router on navigation away) ───────────────────────
-  kitPanel = mountKitPanel(viewEl, host, state, { newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
+  kitPanel = mountKitPanel(viewEl, host, state, { availableTools: ctx.toolById, newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
   factoryLenses = mountFactoryLenses(viewEl, host, state, {
     selection: { ids: rowActions.selection.ids, sync: rowActions.sync },
     newRow,

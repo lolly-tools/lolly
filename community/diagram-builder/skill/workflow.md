@@ -234,6 +234,8 @@ Declared formats, in manifest order. The render frame is 1600 × 1000 px.
 | `emf` | Yes | Outlined geometry; transparency flattened against the export background |
 | `pdf-cmyk` | No: browser tier | Vector geometry and outlined text, converted to CMYK |
 | `pptx` | No: browser tier | The diagram placed as artwork; no native editable shapes or connectors |
+| `mp4` | No: browser tier | Video with optional pulses on solid connections |
+| `webm` | No: browser tier | WebM video with the same optional pulses |
 <!-- /GEN:diagram-exports -->
 
 <!-- GEN:diagram-export-checks -->

@@ -727,6 +727,59 @@
     "help": "Deterministic variation - the same seed always makes the same waves. The shuffle button picks a new one."
   },
   {
+    "id": "eventLook",
+    "label": "Stage frame",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Full field"
+      },
+      {
+        "value": "signal",
+        "label": "Signal"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit"
+      }
+    ],
+    "section": "Method",
+    "showIf": {
+      "mode": "field"
+    }
+  },
+  {
+    "id": "speakerSide",
+    "label": "Speaker position",
+    "type": "select",
+    "default": "center",
+    "options": [
+      {
+        "value": "center",
+        "label": "Centre"
+      },
+      {
+        "value": "left",
+        "label": "Left"
+      },
+      {
+        "value": "right",
+        "label": "Right"
+      }
+    ],
+    "showIf": {
+      "mode": "field",
+      "eventLook": [
+        "signal",
+        "orbit"
+      ]
+    },
+    "help": "Keep the area behind the speaker calm while the edges move.",
+    "section": "Method"
+  },
+  {
     "id": "effect",
     "label": "Effect",
     "type": "select",

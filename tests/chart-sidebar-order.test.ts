@@ -117,7 +117,7 @@ test('every type and style option has a picture of its own', () => {
       seen.set(o.glyph!, where);
     }
   }
-  assert.equal(seen.size, 80);
+  assert.equal(seen.size, 82);
 });
 
 test('a control the chosen type never reads is hidden, and a hidden value still arrives', () => {

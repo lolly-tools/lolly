@@ -705,6 +705,62 @@
     "help": "Default colour for arrows and rules. A row with its own colour overrides the default."
   },
   {
+    "id": "signLook",
+    "label": "Sign style",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "signal",
+        "label": "Signal · route blocks"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit · round markers"
+      }
+    ],
+    "help": "Use the active palette for the frame and direction markers.",
+    "showIf": {
+      "kind": [
+        "direction",
+        "notice",
+        "hours",
+        "room",
+        "aisle",
+        "price",
+        "promotion"
+      ]
+    },
+    "section": "Treatment"
+  },
+  {
+    "id": "signMotion",
+    "label": "Animate the trim",
+    "type": "boolean",
+    "default": false,
+    "help": "Move the accent on screen signs and in their videos. Print sizes stay still.",
+    "section": "Treatment",
+    "showIf": {
+      "kind": [
+        "direction",
+        "notice",
+        "hours",
+        "room",
+        "aisle",
+        "price",
+        "promotion"
+      ],
+      "size": [
+        "screen-16x9",
+        "screen-portrait"
+      ]
+    }
+  },
+  {
     "id": "ground",
     "label": "Colour treatment",
     "type": "select",

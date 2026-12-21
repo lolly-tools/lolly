@@ -547,6 +547,14 @@
         "label": "Festival · colour tickets"
       },
       {
+        "value": "signal",
+        "label": "Signal · track bands"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit · round time markers"
+      },
+      {
         "value": "quiet",
         "label": "Quiet · open typography"
       }

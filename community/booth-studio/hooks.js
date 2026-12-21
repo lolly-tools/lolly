@@ -92,6 +92,9 @@ function compute(model) {
   var bgPos = (inp.bgPosition && typeof inp.bgPosition === 'object') ? inp.bgPosition : {};
 
   var cfg = {
+    eventLook: ['signal', 'orbit'].includes(inp.eventLook) ? inp.eventLook : 'classic',
+    eventName: String(inp.eventName || '').trim(),
+    standLabel: String(inp.standLabel || '').trim(),
     design: inp.design || 'corner',
     structure: inp.structure || '#1c1f26',
     panelBase: inp.panelBase || '#30ba78',

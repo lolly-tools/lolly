@@ -173,6 +173,8 @@ Looks (generated):
 | `soft` | Soft depth | Minimal with `cardDepth` `1` |
 | `flow` | Flow | Minimal with `connectionRoute` `curve`, `connectionPaint` `gradient`, `cardDepth` `0.5` |
 | `studio` | Studio | Minimal with `connectionRoute` `curve`, `connectionPaint` `gradient`, `cardDepth` `1.5`, `lineDepth` `0.5`, `focalEmphasis` `first`, `surfaceHighlight` `1` |
+| `signal` | Signal · branch stripes | Minimal with `cardWidth` `232`, `labelSize` `19`, `labelWeight` `700`, `cardBorderWidth` `0`, `connectorWidth` `3`, `arrowWidth` `3`, `connectionRoute` `elbow`, `bendRadius` `6`, `focalEmphasis` `first` |
+| `orbit` | Orbit · curved connections | Minimal with `cardWidth` `232`, `labelSize` `19`, `labelWeight` `700`, `cardBorderWidth` `2`, `connectorWidth` `3`, `arrowWidth` `3`, `connectionRoute` `curve`, `connectionPaint` `gradient`, `bendRadius` `32`, `focalEmphasis` `first` |
 | `legacy` | Legacy | No recipe: the manifest defaults, plus the Legacy-only controls |
 <!-- /GEN:diagram-looks -->
 
@@ -208,7 +210,7 @@ Controls that apply to some looks only (generated):
 
 <!-- GEN:diagram-look-controls -->
 - Legacy only: `diagramPreset`, `theme`, `density`, `branchColors`.
-- Every modern look: `nodes.emphasis`, `arrows.route`, `colourMode`, `focalEmphasis`, `cardDepth`, `radiusMode`, `importColours`, `resetLook`, `connectionRoute`, `bendRadius`, `directionMarkers`, `arrowHeadSizing`, `connectionPaint`, `gradientFrom`, `gradientTo`, `connectionForm`, `lineDepth`, `layerColumns`, `gradientToken`.
+- Every modern look: `linkMotion`, `nodes.emphasis`, `arrows.route`, `colourMode`, `focalEmphasis`, `cardDepth`, `radiusMode`, `importColours`, `resetLook`, `connectionRoute`, `bendRadius`, `directionMarkers`, `arrowHeadSizing`, `connectionPaint`, `gradientFrom`, `gradientTo`, `connectionForm`, `lineDepth`, `layerColumns`, `gradientToken`.
 - Only `studio`: `surfaceHighlight`.
 <!-- /GEN:diagram-look-controls -->
 
@@ -304,6 +306,8 @@ Declared formats, in manifest order. The render frame is 1600 × 1000 px.
 | `emf` | Yes | Outlined geometry; transparency flattened against the export background |
 | `pdf-cmyk` | No: browser tier | Vector geometry and outlined text, converted to CMYK |
 | `pptx` | No: browser tier | The diagram placed as artwork; no native editable shapes or connectors |
+| `mp4` | No: browser tier | Video with optional pulses on solid connections |
+| `webm` | No: browser tier | WebM video with the same optional pulses |
 <!-- /GEN:diagram-exports -->
 
 <!-- SHARE:diagram-export-checks -->

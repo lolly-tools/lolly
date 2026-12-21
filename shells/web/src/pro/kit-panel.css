@@ -5,6 +5,10 @@
 .kit-heading p, .kit-hint, .kit-status { color: hsl(var(--muted-foreground)); }
 .kit-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3, 1rem); margin-block: var(--space-4, 1.5rem); }
 .kit-field { display: flex; flex-direction: column; gap: var(--space-2, .5rem); min-width: 0; }
+.kit-pieces { margin-block: 1rem; }
+.kit-pieces summary { cursor: pointer; font-weight: 600; }
+.kit-pieces .kit-field { max-width: 16rem; }
+.kit-piece-links { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); margin-top: .75rem; }
 .kit-outputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4, 1.5rem); }
 .kit-outputs article { min-width: 0; }
 .kit-outputs img, .kit-preview-empty { display: block; width: 100%; height: 20rem; object-fit: contain; background: var(--surface-2, #8881); border-radius: var(--radius-md, .5rem); }

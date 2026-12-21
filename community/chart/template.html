@@ -320,6 +320,50 @@
      labels, loopMs, curT} and reads back {playing, scrubT} so a generic play/pause/
      scrub control can drive ANY animated tool without knowing its internals. When no
      transport is present the tool just free-runs. */
+  // Trace the active marks without altering their fills, scales or labels.
+  function spotlight() {
+    var marks = Array.from(plotEl.querySelectorAll('[data-spotlight]'));
+    var labels = Array.from(new Set(marks.map(function (m) { return m.dataset.spotlight; })));
+    if (labels.length < 2) return;
+    var index = new Map(labels.map(function (label, i) { return [label, i]; }));
+    var traces = marks.map(function (m) {
+      var outline = m.cloneNode(false);
+      outline.removeAttribute('data-spotlight');
+      outline.removeAttribute('data-recolor');
+      outline.removeAttribute('filter');
+      outline.setAttribute('aria-hidden', 'true');
+      outline.setAttribute('pointer-events', 'none');
+      outline.setAttribute('stroke', autoText(m.getAttribute('fill') || '#ffffff'));
+      outline.setAttribute('stroke-width', '5');
+      outline.setAttribute('stroke-linejoin', 'round');
+      outline.setAttribute('fill', 'none');
+      outline.setAttribute('opacity', '0');
+      m.after(outline);
+      return { outline: outline, index: index.get(m.dataset.spotlight) };
+    });
+    var clocks = [clockEl, svgEl].filter(Boolean);
+    var start = performance.now();
+    function paint(t) {
+      var pos = (t - .08) / .74 * labels.length;
+      traces.forEach(function (trace) {
+        var weight = clamp((.5 - Math.abs(pos - trace.index - .5)) * 4, 0, 1);
+        if (trace.weight !== weight) trace.outline.setAttribute('opacity', String(.85 * weight));
+        trace.weight = weight;
+      });
+    }
+    clocks.forEach(function (el) {
+      el.__lollyFrameRender = function (t, sec) { paint(sec ? t : 1); };
+      el.__lollyFrameRender.stillPose = true;
+    });
+    svgEl.__lollySpotlight = function (hold) { svgEl.__holdTrace = hold; if (hold) paint(1); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.a11yMotion === 'reduce') return;
+    function tick(now) {
+      if (!alive() || !svgEl.isConnected) return;
+      if (!svgEl.__holdTrace && !clocks.some(function (el) { return el.__lollyFrameDriven; })) paint((now - start) % 6000 / 6000);
+      ROOT.__d3Raf = requestAnimationFrame(tick);
+    }
+    ROOT.__d3Raf = requestAnimationFrame(tick);
+  }
   function startAnim(baseState, d3) {
     if (ROOT.__d3Raf) { cancelAnimationFrame(ROOT.__d3Raf); ROOT.__d3Raf = 0; }
     var data = baseState.data, cfg = baseState.cfg, frames = data.frames, labels = data.frameLabels || [];
@@ -327,6 +371,7 @@
       if (window.__lollyAnim) window.__lollyAnim.active = false;   // hide the transport
       [clockEl, svgEl].forEach(function (el) { if (el) delete el.__lollyFrameRender; });  // a static chart must not be export-driven
       svgEl.__lollyBuildSmil = null; svgEl.__lollyRestoreLive = null; svgEl.__lollySmilActive = false;   // clear a stale SMIL builder so a static SVG export stays static
+      if (cfg.spotlight) spotlight();
       return;
     }
     var nF = frames.length, stepMs = clamp(cfg.animSpeed || 1.5, 0.3, 8) * 1000, holdFrac = 0.35, loopMs = nF * stepMs;
@@ -645,7 +690,9 @@
     }
     /* Tag a mark so a click opens the brand-swatch recolour picker for its value. */
     var recolorEnabled = RECOLOR_CHARTS.indexOf(cfg.chartType) >= 0;
-    function tagMark(sel, label) { if (recolorEnabled && sel && label != null) sel.attr('data-recolor', String(label)); return sel; }
+    function tagMark(sel, label) {
+      if (cfg.spotlight && sel && label != null) sel.attr('data-spotlight', String(label));
+      if (recolorEnabled && sel && label != null) sel.attr('data-recolor', String(label)); return sel; }
     /* Apply the chosen drop shadow / glow to a mark (glow tints to the mark's own colour). */
     var shadowDefs = null, shadowCache = {};
     function markShadow(sel, col) {
@@ -680,6 +727,20 @@
     var PAD = Math.round(Math.min(W, H) * 0.045) + 16;
     /* A long title (a survey question, say) wraps to at most three lines and the
        band grows by the extra lines. A title that fits keeps the one-line layout. */
+    if (cfg.chartStyle === 'signal' || cfg.chartStyle === 'orbit') {
+      var stripe = catColorFn(3), rail = root.append('g').attr('aria-hidden', 'true');
+      var count = cfg.chartStyle === 'signal' ? 3 : 5;
+      for (var spot = 0; spot < count; spot++) {
+        if (cfg.chartStyle === 'signal') {
+          rail.append('rect').attr('x', [0, .66, .86][spot] * W).attr('y', 0)
+            .attr('width', [.65, .19, .14][spot] * W).attr('height', PAD * .23).attr('fill', stripe(spot));
+        } else {
+          rail.append('circle').attr('cx', PAD + spot * PAD * .42).attr('cy', PAD * .4)
+            .attr('r', PAD * .12).attr('stroke-width', PAD * .058).attr('stroke', stripe(spot % 3))
+            .attr('fill', spot === 0 ? stripe(0) : 'none');
+        }
+      }
+    }
     var titleSz = cfg.titleSize || 34;
     var titleLines = cfg.heading ? wrapToWidth(cfg.heading, W - 2 * PAD, titleSz, cfg.titleWeight, 3) : [];
     var titleLineH = Math.round(titleSz * 1.18);

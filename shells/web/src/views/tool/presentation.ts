@@ -38,10 +38,10 @@ function productionOptions(tview: ToolViewCtx, controlsWindow: Window): Producti
 /** Countdown is the second explicit source adapter; other utilities are not assumed capture-ready. */
 function mountCountdown(tview: ToolViewCtx): void {
   if (tview.toolId !== 'countdown-timer') return;
-  const cluster = tview.viewEl.querySelector('.gallery-topright');
-  if (!cluster) return;
+  const fields = tview.viewEl.querySelector('#tool-inputs');
+  if (!fields || !tview.noExport || tview.visitorPage) return;
   const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn--ghost';
-  button.textContent = t('Present with camera'); cluster.prepend(button);
+  button.textContent = t('Present with camera'); fields.after(button);
   let presenter: PresentController | null = null, opening = false;
   button.addEventListener('click', () => {
     if (presenter || opening) return;

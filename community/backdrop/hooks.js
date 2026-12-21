@@ -54,7 +54,7 @@ function compute(model) {
     phase: _clamp(_num(a.phase, 0), 0, 100),
   });
 
-  var key = cfg;
+  var key = JSON.stringify([cfg, a.eventLook, a.speakerSide]);
   if (key === _memoKey) return _memoResult;
 
   // Fallback wash: the swatches as soft radial pools over the background - an
@@ -65,6 +65,19 @@ function compute(model) {
     return 'radial-gradient(circle at ' + x.toFixed(0) + '% ' + y.toFixed(0) + '%,' + c + ' 0%,transparent 55%)';
   });
   var bg = pools.join(',') + ',linear-gradient(' + background + ',' + background + ')';
+  var frame = '';
+  if (a.eventLook === 'signal' || a.eventLook === 'orbit') {
+    var x = a.speakerSide === 'left' ? 28 : a.speakerSide === 'right' ? 72 : 50;
+    var origin = ' at ' + x + '% 54%,';
+    var ink = colors.find(function (c) { return c !== background; }) || colors[0];
+    var edge = colors[1] || ink;
+    var paint = a.eventLook === 'orbit'
+      ? 'radial-gradient(ellipse 38% 88%' + origin + background + ' 0% 65%,' + background + 'dc 87%,transparent 100%),'
+        + 'radial-gradient(ellipse 38% 88%' + origin + 'transparent 100%,' + ink + ' 100% 101%,transparent 101% 108%,' + edge + ' 108% 112%,transparent 112%)'
+      : 'linear-gradient(104deg,transparent ' + (x - 33) + '%,' + ink + ' ' + (x - 33) + '% ' + (x - 30) + '%,transparent ' + (x - 30) + '% ' + (x - 28) + '%,'
+        + background + ' ' + (x - 28) + '% ' + (x + 27) + '%,' + edge + ' ' + (x + 27) + '% ' + (x + 29) + '%,transparent ' + (x + 29) + '%)';
+    frame = '<div class="stage-frame" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:' + paint + '"></div>';
+  }
 
   _memoKey = key;
   // The wash lives on an inner layer at z-index -2 (styles.css), BELOW the
@@ -73,7 +86,7 @@ function compute(model) {
   // .bd-host itself would paint over the shader.
   _memoResult = {
     svgContent: '<div class="bd-host" data-bd=\'' + cfg + '\'>'
-      + '<div class="bd-wash" style="background:' + bg + '"></div></div>',
+      + '<div class="bd-wash" style="background:' + bg + '"></div>' + frame + '</div>',
   };
   return _memoResult;
 }

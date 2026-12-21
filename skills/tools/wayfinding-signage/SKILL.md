@@ -5,13 +5,13 @@ description: "Operate the Lolly Signage tool (wayfinding-signage) using its decl
 
 # Signage
 
-Tool ID: `wayfinding-signage`. Tool version: `1.6.0`. Engine range: `^1.358.0`.
+Tool ID: `wayfinding-signage`. Tool version: `1.7.0`. Engine range: `^1.358.0`.
 
 Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
-Declared output formats: pdf, pdf-cmyk, svg, penpot, dxf, png, jpg, webp, avif, tiff, cmyk-tiff, emf, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Declared output formats: pdf, pdf-cmyk, svg, penpot, dxf, png, jpg, webp, avif, tiff, cmyk-tiff, emf, mp4, webm, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 
 Required host APIs: none. Device capabilities: none.
 
@@ -53,6 +53,8 @@ Required host APIs: none. Device capabilities: none.
 | safetyMessage | longtext |  |
 | background | color |  |
 | accent | color |  |
+| signLook | select |  |
+| signMotion | boolean |  |
 | ground | select |  |
 | density | select |  |
 | layout | select |  |

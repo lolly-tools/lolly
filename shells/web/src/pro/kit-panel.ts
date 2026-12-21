@@ -6,9 +6,10 @@ import { fetchTemplateFile } from '../lib/template-source.ts';
 import { helpTip } from '../components/help-tip.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
-import { escape as escapeHtml } from '../utils.ts';
+import { escape as escapeHtml, safeHref } from '../utils.ts';
 import { getTool, renderRowToBlob } from './render-export.ts';
 import { commonInputKit, applyKit, boundValue, captureKitEdits, createKitRows, kitIssues, kitRowIssues, parseKitDefinition } from './kit-model.ts';
+import { eventPieces } from './event-pieces.ts';
 import type { KitState, KitRow } from './kit-model.ts';
 
 interface KitBatch<R extends KitRow> { kit?: KitState; rows: R[]; running: boolean; zipName: string }
@@ -17,7 +18,7 @@ export interface KitPanel { refresh(): void; dispose(): void; validate(): Promis
 /** One brief panel, with the existing batch grid and renderer as its editor/exporter. */
 export function mountKitPanel<R extends KitRow>(
   root: HTMLElement, host: HostV1, state: KitBatch<R>,
-  deps: { newRow(): R; changed(): void; save(): void },
+  deps: { availableTools?: ReadonlyMap<string, unknown>; newRow(): R; changed(): void; save(): void },
 ): KitPanel {
   const panel = root.querySelector<HTMLElement>('#pro-kit-host')!;
   const trigger = root.querySelector<HTMLButtonElement>('#pro-event-kit')!;
@@ -65,6 +66,11 @@ export function mountKitPanel<R extends KitRow>(
     panel.hidden = !kit && !error;
     if (!kit) { panel.textContent = error; return; }
     const frozen = busy || state.running;
+    const look = kit.brief.eventLook === 'orbit' ? 'orbit' : 'signal';
+    const pieces = kit.source === 'design:event-kit' && deps.availableTools
+      ? eventPieces(deps.availableTools, look, typeof kit.brief.title === 'string' ? kit.brief.title : '') : [];
+    const expanded = panel.querySelector<HTMLDetailsElement>('[data-kit-pieces]')?.open;
+    const lookFocused = panel.querySelector('[data-kit-look]') === document.activeElement;
     const messages = [error, ...issues()].filter(Boolean);
     const opened = new Set([...panel.querySelectorAll<HTMLDetailsElement>('details[open]')].map(el => el.dataset.kitOutput));
     const focused = document.activeElement;
@@ -84,6 +90,15 @@ export function mountKitPanel<R extends KitRow>(
       }).join('')}</div>
       <div class="kit-actions"><button type="button" class="btn btn--primary" data-kit-action="preview" ${frozen || messages.length ? 'disabled' : ''}>${busy ? t('Preparing previews…') : t('Preview all')}</button><button type="button" class="btn btn--ghost" data-kit-action="rows">${t('Show or hide batch rows')}</button></div>
       <p role="status" class="kit-status">${messages.map(escapeHtml).join(' ')} ${previews.size ? (fresh ? t('Previews are up to date.') : t('Details changed. Refresh the previews.')) : ''}</p>
+      ${pieces.length ? `<details class="kit-pieces" data-kit-pieces ${expanded ? 'open' : ''}>
+        <summary>${t('Create matching event pieces')}</summary>
+        <p class="kit-hint">${t('Choose a look and open a new piece with your event title. Each opens separately and stays out of the batch ZIP.')}</p>
+        <label class="kit-field">${t('Event style')}<select class="field-input" data-kit-look ${frozen ? 'disabled' : ''}>
+          <option value="signal" ${look === 'signal' ? 'selected' : ''}>Signal</option>
+          <option value="orbit" ${look === 'orbit' ? 'selected' : ''}>Orbit</option>
+        </select></label>
+        <div class="kit-piece-links">${pieces.map(piece => `<a class="btn btn--ghost btn--sm" href="${safeHref(piece.url) ? escapeHtml(piece.url) : '#'}" target="_blank" rel="noopener">${escapeHtml(t(piece.name))} ↗</a>`).join('')}</div>
+      </details>` : ''}
       <div class="kit-outputs">${kit.definition.outputs.map(o => {
         const row = state.rows.find(r => r.kitOutputId === o.id);
         const url = previews.get(o.id);
@@ -99,6 +114,7 @@ export function mountKitPanel<R extends KitRow>(
       const next = [...panel.querySelectorAll<HTMLInputElement>('input')].find(input => input.dataset[focusKey] === focusValue);
       next?.focus({ preventScroll: true });
     }
+    if (lookFocused) panel.querySelector<HTMLSelectElement>('[data-kit-look]')?.focus({ preventScroll: true });
     panel.scrollTop = scrollTop;
   };
   const edit = (fn: (kit: KitState) => void): void => {
@@ -111,6 +127,12 @@ export function mountKitPanel<R extends KitRow>(
   };
   const onChange = (event: Event): void => {
     const input = event.target;
+    if (input instanceof HTMLSelectElement && input.hasAttribute('data-kit-look') && state.kit && !busy && !state.running) {
+      state.kit.brief.eventLook = input.value === 'orbit' ? 'orbit' : 'signal';
+      deps.changed();
+      paint();
+      return;
+    }
     if (!(input instanceof HTMLInputElement)) return;
     if (input.dataset.kitField) edit(kit => { kit.brief[input.dataset.kitField!] = input.value; });
     else if (input.dataset.kitLink) edit(kit => {

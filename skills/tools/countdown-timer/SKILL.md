@@ -5,13 +5,13 @@ description: "Operate the Lolly Countdown tool (countdown-timer) using its decla
 
 # Countdown
 
-Tool ID: `countdown-timer`. Tool version: `1.0.1`. Engine range: `^1.0.0`.
+Tool ID: `countdown-timer`. Tool version: `1.1.0`. Engine range: `^1.356.0`.
 
-A focused countdown with a live progress ring. Click to pause.
+Run a live timer or make a branded countdown video for an event.
 
 Read the overall Lolly skill first. Describe this exact tool before composing inputs. Use only declared input IDs or URL aliases; validate structured values before rendering.
 
-Declared output formats: html. The connected surface may support a subset; check its capabilities.
+Declared output formats: html, png, webm, mp4, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
 
 Required host APIs: none. Device capabilities: none.
 
@@ -19,6 +19,9 @@ Required host APIs: none. Device capabilities: none.
 
 | ID | Type | URL alias |
 | --- | --- | --- |
+| timerMode | select |  |
+| eventLook | select |  |
+| eventName | text |  |
 
 Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
 

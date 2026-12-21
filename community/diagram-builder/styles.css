@@ -34,3 +34,15 @@ svg:not([data-diagram-look]) text.db-axis {
 }
 
 .db-warning { font-family: var(--font-brand, system-ui); font-size: 16px; line-height: 1.4; padding: 12px; color: var(--brand-text, #16202b); background: var(--brand-surface, #fff); }
+
+/* The solid route remains intact underneath this moving highlight. */
+@keyframes db-link-pulse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -120; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .db-pulse {
+    opacity: .44;
+    animation: db-link-pulse 3s linear infinite;
+  }
+}

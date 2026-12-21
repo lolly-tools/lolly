@@ -2138,13 +2138,6 @@
       "owner": "tests"
     },
     {
-      "file": "tests/history-adapters.browser.test.ts",
-      "fullName": "countdown-timer: a tool with nothing to keep files nothing and offers no History",
-      "reason": "LOLLY_HISTORY_TEST_URL not set (serve the web shell and point it here)",
-      "capability": "environment",
-      "owner": "tests"
-    },
-    {
       "file": "tests/history-round-trip.browser.test.ts",
       "fullName": "every document tool files nothing at defaults, then reopens as it was stored, in the real app",
       "reason": "LOLLY_HISTORY_TEST_URL not set (serve the web shell and point it here)",

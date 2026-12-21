@@ -906,6 +906,9 @@ async function computeSign(inputs, palette, canvasSize) {
 
   var sizeSpec = findSizeSpec(inputs.size);
   var isDigitalDisplay = sizeSpec.medium === 'screen';
+  var decorated = kind !== 'safety-notice' && kind !== 'funded-project'
+    && (inputs.signLook === 'signal' || inputs.signLook === 'orbit');
+  var signal = decorated && inputs.signLook === 'signal';
   var canvas = resolveCanvas(sizeSpec, canvasSize);
   var canvasW = canvas.w;
   var canvasH = canvas.h;
@@ -1025,13 +1028,23 @@ async function computeSign(inputs, palette, canvasSize) {
         var c = (typeof d.color === 'string' && d.color.trim()) ? d.color.trim() : accent;
         var label = (typeof d.label === 'string') ? d.label.trim() : '';
         var img = rowImage(d);
+        var marker = surfaceHex(c, palette.surfaceAccent);
+        var markerInk = surfaceInk(marker, [palette.surfaceOnAccent, palette.surfaceInk, palette.surfacePaper]);
+        if (surfaceContrast(markerInk, marker) < 4.5) {
+          marker = palette.surfaceInk;
+          markerInk = palette.surfacePaper;
+        }
         return {
           label: label,
           imageUrl: img ? img.url : '',
           imageAlt: label || (img && img.meta && img.meta.name) || 'Destination',
           glyph: GLYPHS[key],
+          angle: ['right','down-right','down','down-left','left','up-left','up','up-right'].indexOf(key) * 45,
+          hasMarker: decorated,
           side: (d.side === 'right') ? 'right' : 'left',
           accent: c,
+          marker: marker,
+          markerInk: markerInk,
           bi: x.i
         };
       });
@@ -1056,8 +1069,9 @@ async function computeSign(inputs, palette, canvasSize) {
 
       if (textRows.length > 0) {
         async function allRowsFit(sz) {
-          var arrowReserve = sz * 1.35 + Math.max(8, sz * 0.35);
-          var textW = cellW - arrowReserve;
+          var arrowReserve = sz * (decorated ? 1.6 : 1.35) + Math.max(8, sz * 0.35);
+          var textW = cellW - arrowReserve - (signal ? gapPx * 2 : 0);
+          if (shapeClass === 'banner') textW -= gapPx + 2;
           if (textW <= 0 || cellH < sz * 1.15) return false;
           for (var r = 0; r < textRows.length; r++) {
             var wrapped = await wrapTextLines(textRows[r].label, textW, sz, measureWidth);
@@ -1082,7 +1096,7 @@ async function computeSign(inputs, palette, canvasSize) {
           }
           labelPx = bestSz;
         }
-        arrowPx = Math.min(cellH * 0.72, labelPx * 1.45);
+        arrowPx = decorated ? Math.min(cellH * 0.82, labelPx * 1.6) : Math.min(cellH * 0.72, labelPx * 1.45);
         textSizesPx.label = round2(labelPx);
       } else {
         arrowPx = Math.min(cellH * 0.65, minDim * 0.12);
@@ -1551,6 +1565,8 @@ async function computeSign(inputs, palette, canvasSize) {
 
   return {
     kind: kind,
+    trimLook: decorated && !refused ? inputs.signLook : '',
+    trimMotion: isDigitalDisplay && inputs.signMotion && !refused && kind !== 'safety-notice' && kind !== 'funded-project',
     isDirection: kind === 'direction',
     isNotice: kind === 'notice',
     isHours: kind === 'hours',

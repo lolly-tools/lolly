@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Tool data, assembled into hooks.js by scripts/build-diagram-hooks.ts.
-const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1 };
+const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1, signal: 1, orbit: 1 };
 const DB_BASE = {
   cardWidth: 208, cardScale: 1, rowGap: 76, siblingGap: 32,
   cornerRadius: 12, radiusMode: 'design', canvasPadding: 44, labelSize: 16, labelWeight: 600,
@@ -19,6 +19,17 @@ export function dbRecipe(look) {
     recipe.cardDepth = look === 'studio' ? 1.5 : 0.5;
     recipe.lineDepth = look === 'studio' ? 0.5 : 0;
     if (look === 'studio') { recipe.focalEmphasis = 'first'; recipe.surfaceHighlight = 1; }
+  }
+  if (look === 'signal' || look === 'orbit') {
+    recipe.focalEmphasis = 'first';
+    recipe.cardWidth = 232;
+    recipe.labelSize = 19;
+    recipe.labelWeight = 700;
+    recipe.connectorWidth = recipe.arrowWidth = 3;
+    recipe.connectionRoute = look === 'signal' ? 'elbow' : 'curve';
+    recipe.bendRadius = look === 'signal' ? 6 : 32;
+    recipe.cardBorderWidth = look === 'signal' ? 0 : 2;
+    recipe.connectionPaint = look === 'signal' ? 'solid' : 'gradient';
   }
   return recipe;
 }
@@ -130,6 +141,10 @@ export function dbStyle(S, inp, nodes) {
   S.detailSize = Math.max(12, Math.round(S.labelSize * 0.8125)); S.detailLH = Math.round(S.detailSize * 1.38);
   S.labelLH = Math.round(S.labelSize * 1.375); S.cardPadV = Math.round(16 * S.scale);
   if (S.brand.space) S.cardPadV = clamp(S.brand.space * 4, 12, 20) * S.scale;
+  if (S.look === 'signal' || S.look === 'orbit') {
+    S.cardPadV = Math.max(S.cardPadV, 22 * S.scale);
+    if (!inp.edgeColor) S.edgeColor = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, S.brand.secondary, 3);
+  }
   S.bandPalette = [0.9, 0.84, 0.78, 0.72].map((t) => dbMix(S.brand.secondary, S.brand.surface, t));
   S.cornerRadius = inp.radiusMode === 'design' && S.brand.radius !== null ? clamp(S.brand.radius * (S.look === 'editorial' ? 0.45 : 1), 0, 28) : S.cornerRadius;
   if (nodes.length > 300) throw new Error('Use at most 300 cards per diagram.');

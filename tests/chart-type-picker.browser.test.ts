@@ -49,6 +49,7 @@ test('the chart type picker chooses Line from the keyboard', { skip: !origin, ti
     assert.equal(await live.getAttribute('aria-expanded'), 'false');
     assert.notEqual(await canvas.innerHTML(), before, 'the canvas drew the new type');
     assert.equal(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.inputId), 'chartType', 'focus is back on the trigger');
+    await page.locator('.option-picker-panel').waitFor({ state: 'detached', timeout: 2000 });
     assert.equal(await page.locator('.option-picker-panel').count(), 0, 'no panel is left on the page');
     await context.close();
   } finally {

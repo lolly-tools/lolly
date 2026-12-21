@@ -39,7 +39,7 @@ export interface DiagramManifest {
 }
 
 /** The looks that run a recipe. Legacy is the manifest's own defaults. */
-const MODERN_LOOKS = ['minimal', 'editorial', 'soft', 'flow', 'studio'];
+const MODERN_LOOKS = ['minimal', 'editorial', 'soft', 'flow', 'studio', 'signal', 'orbit'];
 /** Global colours a recipe clears so that they follow the design system. */
 const INHERITED_COLOURS = ['nodeFill', 'nodeStroke', 'nodeText', 'edgeColor', 'background'];
 
@@ -75,6 +75,8 @@ const EXPORT_NOTES: Record<string, string> = {
   pdf: 'Vector geometry and outlined text',
   'pdf-cmyk': 'Vector geometry and outlined text, converted to CMYK',
   penpot: 'Separate editable paths and text where the importer supports them; no connector or diagram semantics',
+  mp4: 'Video with optional pulses on solid connections',
+  webm: 'WebM video with the same optional pulses',
   pptx: 'The diagram placed as artwork; no native editable shapes or connectors',
   emf: 'Outlined geometry; transparency flattened against the export background',
   dxf: 'Technical path geometry; fills, gradients and depth are not kept',

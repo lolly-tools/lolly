@@ -265,6 +265,7 @@ Generated from `community/chart/tool.json`. Aliases are the `urlKey` column.
 | `reference` | `rf` | longtext | `""` | Axes & scale | Reference lines & bands |
 | `trend` | `tr` | select | `none` | Axes & scale | Trend / fit line |
 | `errorColumn` | `ec` | text | `""` | Axes & scale | Uncertainty / error |
+| `spotlight` | - | boolean | false | Animation | Spotlight each category |
 | `frameColumn` | `fc` | text | `""` | Animation | Frame / time |
 | `motionPreset` | `mp` | select | `none` | Animation | Scene motion |
 | `plotMotionPreset` | `psm` | select | `none` | Animation | Statistical motion |

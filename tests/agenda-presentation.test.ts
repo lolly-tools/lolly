@@ -172,7 +172,7 @@ test('a two-colour system stays two-colour in every programme style', async () =
     surface:'#f2e8cf', text:'#24364b', muted:'#24364b', edge:'#24364b',
   };
   const tokens = {resolve:async (ref:string) => slots[ref.replace(/[{}]/g,'').replace('color.semantic.','')] || '', colors:async()=>[]};
-  for (const style of ['editorial','minimal','night','swiss','broadcast','gallery','festival','quiet']) {
+  for (const style of ['editorial','minimal','night','swiss','broadcast','gallery','festival','quiet','signal','orbit']) {
     const r=await createRuntime(tool,baseHost({tokens}),{style,sessions:{columns,rows:[row]},brandLogo:false});
     const d=doc(r), allowed=new Set(['#24364b','#f2e8cf']);
     assert.equal(d.strictPalette,true);

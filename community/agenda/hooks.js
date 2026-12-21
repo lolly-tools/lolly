@@ -1031,7 +1031,7 @@ function boardJson(sessions, tracks, plenary, palette, frozen) {
 // ── the whole render ────────────────────────────────────────────────────────
 
 function build(model, args, palette) {
-  var style = ['editorial', 'minimal', 'night', 'swiss', 'broadcast', 'gallery', 'festival', 'quiet'].indexOf(args.style) >= 0 ? args.style : 'editorial';
+  var style = ['editorial', 'minimal', 'night', 'swiss', 'broadcast', 'gallery', 'festival', 'signal', 'orbit', 'quiet'].indexOf(args.style) >= 0 ? args.style : 'editorial';
   palette = Object.assign({}, palette, { strict: args.strictPalette !== false });
   if (style === 'night') {
     var night = palette.night;
@@ -1044,7 +1044,7 @@ function build(model, args, palette) {
     else if (!isDark(palette.paper)) palette = Object.assign({}, palette, { paper: palette.ink, ink: palette.paper, muted: palette.paper, edge: palette.paper });
   }
   var headerInk = paletteInk(palette.accent, palette, palette.onAccent);
-  var headerColour = style === 'broadcast' && contrastRatio(headerInk, palette.accent) >= 4.5 ? palette.accent : palette.paper;
+  var headerColour = (style === 'broadcast' || style === 'signal') && contrastRatio(headerInk, palette.accent) >= 4.5 ? palette.accent : palette.paper;
   headerInk = paletteInk(headerColour, palette, headerColour === palette.accent ? palette.onAccent : palette.ink);
   var plenary = wordOf(model, 'plenaryLabel', 'Plenary');
   var raw = readSessions(args.sessions);

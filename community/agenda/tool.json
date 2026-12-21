@@ -3,7 +3,7 @@
   "name": "Agenda",
   "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
   "a11yLabel": "{{default headingText \"Agenda\"}} - {{sessionCount}} sessions, {{trackCount}} tracks",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "event",
@@ -598,6 +598,14 @@
         {
           "value": "festival",
           "label": "Festival · colour tickets"
+        },
+        {
+          "value": "signal",
+          "label": "Signal · track bands"
+        },
+        {
+          "value": "orbit",
+          "label": "Orbit · round time markers"
         },
         {
           "value": "quiet",

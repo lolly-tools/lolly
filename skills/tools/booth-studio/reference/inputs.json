@@ -25,6 +25,51 @@
     ]
   },
   {
+    "id": "eventLook",
+    "label": "Panel artwork",
+    "type": "select",
+    "default": "classic",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Panel names"
+      },
+      {
+        "value": "signal",
+        "label": "Signal"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit"
+      }
+    ],
+    "help": "Fills empty panels. Your artwork stays in place."
+  },
+  {
+    "id": "eventName",
+    "type": "text",
+    "label": "Event name",
+    "default": "",
+    "showIf": {
+      "eventLook": [
+        "signal",
+        "orbit"
+      ]
+    }
+  },
+  {
+    "id": "standLabel",
+    "type": "text",
+    "label": "Stand number or message",
+    "default": "",
+    "showIf": {
+      "eventLook": [
+        "signal",
+        "orbit"
+      ]
+    }
+  },
+  {
     "id": "structure",
     "label": "Frame finish",
     "section": "Booth frame",

@@ -119,6 +119,13 @@
 .pr-framing-resize:disabled { display: none; }
 .pr-countdown { position: relative; width: 1280px; height: 720px; display: grid; place-items: center; background: var(--brand-text, #111); color: #fff; }
 .pr-countdown svg { position: absolute; width: 580px; height: 580px; transform: rotate(-90deg); }
+.pr-countdown svg.ct-art { inset: 0; width: 100%; height: 100%; transform: none; }
+.pr-countdown-title { position: absolute; top: 4%; width: 75%; text-align: center; font: 600 30px/1.1 var(--font-brand, system-ui); overflow-wrap: anywhere; text-wrap: balance; }
+.pr-countdown[data-look] .pr-countdown-time { position: relative; font-weight: 700; font-size: 130px; }
+.pr-countdown[data-look="signal"] svg:not(.ct-art) { display: none; }
+.pr-countdown-meter { position: absolute; inset: auto 9% 4%; height: 14px; background: var(--brand-primary); transform-origin: left; }
+.pr-countdown[data-look="orbit"] svg:not(.ct-art) { top: 12%; }
+.pr-countdown[data-look="orbit"] .pr-countdown-ring { stroke: var(--brand-primary); }
 .pr-countdown-track { stroke: rgba(255, 255, 255, 0.12); }
 .pr-countdown-ring { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
 .pr-countdown-time { font: 200 96px/1 var(--font-brand, system-ui, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }

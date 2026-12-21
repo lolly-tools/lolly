@@ -3,7 +3,7 @@
   "name": "Signage",
   "description": "Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.",
   "a11yLabel": "Sign for {{default eventName \"the venue\"}}{{#if heading}} - {{heading}}{{/if}}",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "engineVersion": "^1.358.0",
   "status": "official",
   "category": "everyone",
@@ -16,7 +16,8 @@
     "sectionIcons": { "Treatment": "paintbrush" },
     "width": 1240,
     "height": 1754,
-    "formats": ["pdf", "pdf-cmyk", "svg", "penpot", "dxf", "png", "jpg", "webp", "avif", "tiff", "cmyk-tiff", "emf"],
+    "formats": ["pdf", "pdf-cmyk", "svg", "penpot", "dxf", "png", "jpg", "webp", "avif", "tiff", "cmyk-tiff", "emf", "mp4", "webm"],
+    "video": { "duration": 6, "wait": 0 },
     "actions": ["copy", "download", "save"],
     "convertPaths": false,
     "transparentBg": false,
@@ -411,6 +412,29 @@
       "type": "color",
       "default": "{color.semantic.secondary}",
       "help": "Default colour for arrows and rules. A row with its own colour overrides the default."
+    },
+    {
+      "id": "signLook",
+      "label": "Sign style",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        {"value": "classic", "label": "Classic"},
+        {"value": "signal", "label": "Signal · route blocks"},
+        {"value": "orbit", "label": "Orbit · round markers"}
+      ],
+      "help": "Use the active palette for the frame and direction markers.",
+      "showIf": { "kind": ["direction", "notice", "hours", "room", "aisle", "price", "promotion"] },
+      "section": "Treatment"
+    },
+    {
+      "id": "signMotion",
+      "label": "Animate the trim",
+      "type": "boolean",
+      "default": false,
+      "help": "Move the accent on screen signs and in their videos. Print sizes stay still.",
+      "section": "Treatment",
+      "showIf": { "kind": ["direction", "notice", "hours", "room", "aisle", "price", "promotion"], "size": ["screen-16x9", "screen-portrait"] }
     },
     {
       "id": "ground",
