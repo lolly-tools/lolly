@@ -13,6 +13,7 @@ import { createCollabHistoryCapture, type CollabHistoryCapture } from '../lib/co
 import type { HistoryWireEntry } from '../collab/history-exchange.ts';
 import { historyParticipation, loadKept, type HistoryManifest } from './tool-history-adapters.ts';
 import { mountRevisionHistoryControl } from './tool-history-controls.ts';
+import { isPreviewDataUrl } from '../components/history-previews.ts';
 import { t } from '../i18n.ts';
 import { awaitsEmojiPins, stampMatchesStyle } from './tool-session-snapshot.ts';
 import type { EmojiStyleV1 } from '@lolly-tools/core';
@@ -153,6 +154,24 @@ async function capture(host: HostV1, canvas: HTMLElement | null, words?: () => r
   return (await writeRaster(blob).catch(() => null)) ?? writer.bytesPicture(blob);
 }
 
+/** Capture the live canvas on demand as a validated image data URL for History compare.
+ *  Never writes a checkpoint or mutates saved state. */
+export async function capturePreviewDataUrl(
+  host: HostV1,
+  canvas: HTMLElement | null,
+  words?: () => readonly string[]
+): Promise<string | null> {
+  const shot = await capture(host, canvas, words).catch(() => null);
+  if (!shot) return null;
+  if (typeof shot === 'string') return isPreviewDataUrl(shot) ? shot : null;
+  if ('bytes' in shot && shot.bytes instanceof Uint8Array && 'ref' in shot && shot.ref?.type) {
+    const { pictureDataUrl } = await import('../../../../engine/src/session-preview.ts');
+    const url = pictureDataUrl(shot.bytes, shot.ref.type, shot.form);
+    return isPreviewDataUrl(url) ? url : null;
+  }
+  return null;
+}
+
 /**
  * The automatic-history controller for one mounted tool. `el` is the export bar, whose
  * format, size and print controls are part of the document; a tool with no bar (Text
@@ -222,7 +241,10 @@ export function mountActionHistory(opts: {
     failure: message => { void import('../lib/undo-toast.ts').then(({ showUndoToast }) => showUndoToast({
       message, actionLabel: t('History'), undo: async () => {
         const { openHistoryPanel } = await import('../components/history-panel.ts');
-        openHistoryPanel({ state, slot: opts.getSlot, controller, currentSnapshot: opts.snapshot });
+        openHistoryPanel({
+          state, slot: opts.getSlot, controller, currentSnapshot: opts.snapshot,
+          currentPreview: () => capturePreviewDataUrl(opts.host, opts.canvas, opts.previewWords),
+        });
       },
     })); },
     saved: () => {
@@ -320,6 +342,7 @@ export function wireToolRevisionHistory(opts: {
   editorBar?: boolean;
   copyState?: WebStateAPI;
   currentSnapshot?: () => SavedStateData;
+  currentPreview?: () => Promise<string | null>;
   collaborating?: boolean;
   peer?: { list(): Promise<readonly HistoryWireEntry[]>; fetch(revisionId: string): Promise<SavedStateData> };
 }): { open(): Promise<void>; dispose(): void } {

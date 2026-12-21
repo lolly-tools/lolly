@@ -98,6 +98,8 @@ export function openHistoryPanel(opts: {
   copyState?: WebStateAPI;
   /** Captured on an explicit Compare with current action, never an autosave. */
   currentSnapshot?: () => SavedStateData;
+  /** On-demand visual preview of the live canvas for Compare with current. */
+  currentPreview?: () => Promise<string | null>;
   container?: HTMLElement;
   onClose?: () => void;
   onNamed?: () => void;
@@ -173,7 +175,7 @@ export function openHistoryPanel(opts: {
     const live = opts.currentSnapshot && entry.slot === opts.slot?.();
     const value = live ? structuredClone(opts.currentSnapshot!()) : await opts.state.load(entry.slot);
     return value ? { identity: { id: `current:${entry.slot}`, kind: 'state', label: live ? t('Current creation') : t('Current saved state') }, content: { kind: 'structure', value } } : null;
-  }) : undefined;
+  }, opts.currentPreview ? async entry => (entry.slot === opts.slot?.() ? opts.currentPreview!() : null) : undefined) : undefined;
   if (workflows) controls.append(workflows.el);
   if (opts.collab) panel.append(note);
   if (saveVersion) panel.append(saveVersion.el);

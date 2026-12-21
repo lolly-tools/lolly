@@ -261,6 +261,8 @@ export interface ActionsApi {
    *  automatic history checkpoints, so History compares a version with this. The full
    *  `sessionState` stays the source for a download, rules, templates and collab. */
   keptSnapshot?: () => Record<string, unknown>;
+  /** On-demand raster preview of the live canvas for History compare. Never autosaves. */
+  currentPreview?: () => Promise<string | null>;
   /** The saved-session slot this panel writes to: the resumed session's slot, or
    *  the one the first save minted, or null before any save. Read by the Save
    *  dialog to preselect the project the session is ALREADY filed in (plans/142 W1). */

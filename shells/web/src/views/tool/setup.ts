@@ -1320,6 +1320,7 @@ export function mountActions(tview: ToolViewCtx): void {
     copyState: libraryHost.state as import('../../bridge/state.ts').WebStateAPI,
     // Compare with current reads what history checkpoints, so a file history does not keep is never a difference.
     slot: () => actionsApi?.getSlot?.() ?? null, controller: actionsApi?.history, currentSnapshot: actionsApi?.history ? actionsApi.keptSnapshot : actionsApi?.sessionState,
+    currentPreview: actionsApi?.currentPreview,
     collab: collabHandle?.history, collaborating: !!collabHandle || !!ephemeralState, root: viewEl, editorBar: tview.designChrome || tview.documentLayout, connected: () => viewEl.isConnected,
     ...(peerHistory ? { peer: peerHistory } : {}) }); tview.revisionPanel = revisionPanel;
   const _openRevisions = () => revisionPanel.open();
