@@ -68,6 +68,7 @@ export function validateManifest(manifest: unknown): ValidationResult {
   if (ok) for (const [index, input] of ((manifest as { inputs?: { type: string; tokenBindingsField?: string; fields?: { id: string; type?: string }[] }[] }).inputs ?? []).entries()) {
     if (input.tokenBindingsField && (input.type !== 'blocks' || !input.fields?.some(field => field.id === input.tokenBindingsField && (field.type ?? 'text') === 'text'))) errors.push({ path: `/inputs/${index}/tokenBindingsField`, message: 'must name a declared text sub-field of this blocks input' });
   }
+  if (ok) errors.push(...chatInputErrors(manifest as ChatDeclaration));
   if (ok) errors.push(...assetOpenErrors(manifest as { id: string; openWith?: AssetOpenIntentV1[]; inputs?: { id: string; type: string; multiple?: boolean }[] }));
   if (ok) errors.push(...renderWhenErrors(manifest as { render?: { when?: { input?: unknown } }; inputs?: { id: string }[] }));
   if (ok) errors.push(...renditionOfErrors(manifest as { renditionOf?: { input: string }; inputs?: { id: string; type: string }[] }));
@@ -103,4 +104,34 @@ function formatError(err: ErrorObject): ValidationIssue {
     message = `unknown property "${additionalProperty}"`;
   }
   return { path, message };
+}
+
+interface ChatDeclaration {
+  inputs?: { id: string }[];
+  chatInputs?: string[];
+  lockedInputs?: string[];
+  templates?: ChatDeclaration[];
+  presets?: ChatDeclaration[];
+}
+
+/** External template files and inline declarations use the same input namespace. */
+export function chatInputErrors(manifest: ChatDeclaration): ValidationIssue[] {
+  const ids = new Set(manifest.inputs?.map(input => input.id));
+  const errors: ValidationIssue[] = [];
+  function check(item: ChatDeclaration, path: string) {
+    for (const key of ['chatInputs', 'lockedInputs'] as const) {
+      const list = item?.[key];
+      if (list === undefined) continue;
+      if (!Array.isArray(list) || new Set(list).size !== list.length || list.some(id => !ids.has(id))
+        || (key === 'chatInputs' && (list.length < 2 || list.length > 4))) {
+        errors.push({ path: path + '/' + key, message: 'Use unique declared input ids and choose two to four for chat.' });
+      }
+    }
+  }
+  check(manifest, '');
+  if (Array.isArray(manifest.templates)) manifest.templates.forEach((template, i) => {
+    check(template, '/templates/' + i);
+    if (Array.isArray(template?.presets)) template.presets.forEach((preset, j) => { check(preset, `/templates/${i}/presets/${j}`); });
+  });
+  return errors;
 }

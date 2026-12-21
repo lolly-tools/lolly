@@ -355,6 +355,8 @@ export interface ToolGuide {
  * as `?template=<tid>&preset=<pid>`.
  */
 export interface TemplatePreset {
+  chatInputs?: string[];
+  lockedInputs?: string[];
   /** Stable id, unique within the template's `presets`. Permanent, like a tool id. */
   id: string;
   /** Display name shown on the chip. */
@@ -375,6 +377,8 @@ export interface TemplatePreset {
  * preset's) so templates cost nothing at rest however large a seed grows.
  */
 export interface TemplateVariant {
+  chatInputs?: string[];
+  lockedInputs?: string[];
   /** Lead the tools gallery with this editable template. At most one per theme. */
   galleryCover?: boolean;
   /** Choose suitable ink for transparent artwork; dark also serves the brand theme. */
@@ -401,6 +405,8 @@ export interface TemplateVariant {
  * same). `id` is a permanent contract: never rename or reuse it.
  */
 export interface ToolManifest {
+  chatInputs?: string[];
+  lockedInputs?: string[];
   openWith?: import('./asset-open-v1.ts').AssetOpenIntentV1[];
   designTool?: import('./design-tool-v1.ts').DesignToolPolicyV1;
   id: string;

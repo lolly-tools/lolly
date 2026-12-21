@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { chatInputErrors } from '../engine/src/validate.ts';
 import { assetOpenErrors } from '@lolly-tools/core/asset-open-v1';
 import { renditionOfErrors } from '@lolly-tools/core/rendition-v1';
 import { parseTemplateMotion } from '../shells/web/src/lib/template-motion.ts';
@@ -293,6 +294,7 @@ for (const dir of toolDirs) {
     continue;
   }
 
+  for (const issue of chatInputErrors(manifest)) errors.push(`[${dir}] ${issue.path} ${issue.message}`);
   for (const issue of assetOpenErrors(manifest)) errors.push(`[${dir}] ${issue.path} ${issue.message}`);
   for (const issue of renditionOfErrors(manifest)) errors.push(`[${dir}] ${issue.path} ${issue.message}`);
 
@@ -406,6 +408,7 @@ for (const dir of toolDirs) {
       }
       if (typeof t.id !== 'string' || !t.id) { errors.push(`[${dir}] template ${file}: missing/empty "id"`); continue; }
       if (typeof t.name !== 'string' || !t.name) errors.push(`[${dir}] template ${file}: missing/empty "name"`);
+      for (const issue of chatInputErrors({ inputs: manifest.inputs, templates: [t] })) errors.push(`[${dir}] ${file} ${issue.path} ${issue.message}`);
       if (t.galleryCover !== undefined && typeof t.galleryCover !== 'boolean') errors.push(`[${dir}] template ${file}: galleryCover must be a boolean`);
       if (t.gallerySize !== undefined && !(Number(t.gallerySize?.width) > 0 && Number(t.gallerySize?.height) > 0)) errors.push(`[${dir}] templates/${file}: gallerySize needs a positive width and height`);
       if (t.galleryTheme !== undefined && !['light', 'dark'].includes(t.galleryTheme)) errors.push(`[${dir}] template ${file}: galleryTheme must be light or dark`);

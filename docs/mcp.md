@@ -62,7 +62,7 @@ Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp
 }
 ```
 
-In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-eight tools):
+In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-nine tools):
 
 ```bash
 curl -s -X POST https://lolly.tools/api/mcp \
@@ -98,7 +98,7 @@ Then ask the agent to *"list the Lolly tools"* or *"render the wordmark tool as 
 }
 ```
 
-To check with `curl` (expect a JSON list of the twenty-eight tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
+To check with `curl` (expect a JSON list of the twenty-nine tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
 
 ```bash
 curl -s -X POST https://mcp.lolly.tools/mcp \
@@ -151,7 +151,7 @@ Lolly's own `/openapi.json` describes the render routes of a Lolly instance, whi
 
 ### On your own machine
 
-From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-eight tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
+From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-nine tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
 
 <!--i:eti-sparkles-->
 ## How an agent uses the server
@@ -179,7 +179,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 :::
 
 <!--i:eti-hammer-->
-## The twenty-eight tools
+## The twenty-nine tools
 
 **Discover and describe:**
 
@@ -225,6 +225,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 
 | Tool | Does |
 |---|---|
+| `lolly_chat_edit` | Start a draft or pass `draftId` and a `patch` with only the changed inputs. Returns a link and a PNG preview. Set `textOnly` to skip the preview. |
 | `lolly_look` | The render with a labelled grid, or one region enlarged to read small type. For looking only, never an export. |
 | `lolly_sample_color` | The colours at points, each compared with the active design system. |
 | `lolly_trace_edges` | The edges in a render or image as polylines in document units, longest first. |
@@ -456,6 +457,7 @@ The server also exposes read-only **MCP resources**, so agents need not guess as
 
 | Resource | Contents |
 |---|---|
+| `ui://lolly/chat-edit.html` | Interactive controls for `lolly_chat_edit` in clients that support MCP Apps. |
 | `lolly://skill` | The Lolly agent skill (Markdown): the shared workflows and design-system setup. |
 | `lolly://skill/{path}` | One reference or example file from that skill, such as `reference/design.md`. |
 | `lolly://tool/{id}/skill` | Guidance for one tool, matched to the tool revision this server runs, with its references and version. |

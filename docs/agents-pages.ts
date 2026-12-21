@@ -129,11 +129,11 @@ export const MCP_TOOLS: readonly string[] = [
   'lolly_list_tools', 'lolly_describe_tool', 'lolly_build_url', 'lolly_render',
   'lolly_transform', 'lolly_rebrand', 'lolly_read', 'lolly_check', 'lolly_measure_text', 'lolly_compose', 'lolly_inspect_tokens', 'lolly_resolve_intent', 'lolly_bom', 'lolly_unpack',
   'lolly_scaffold_tool', 'lolly_check_tool', 'lolly_make_tool', 'lolly_redact', 'lolly_verify',
-  'lolly_look', 'lolly_sample_color', 'lolly_trace_edges',
+  'lolly_chat_edit', 'lolly_look', 'lolly_sample_color', 'lolly_trace_edges',
 ];
 
 export const MCP_RESOURCES: readonly string[] = [
-  'lolly://catalog', 'lolly://assets', 'lolly://tokens', 'lolly://design-context',
+  'ui://lolly/chat-edit.html', 'lolly://catalog', 'lolly://assets', 'lolly://tokens', 'lolly://design-context',
   'lolly://skill', 'lolly://skill/{path}', 'lolly://tool/{id}/skill',
   'lolly://tool/{id}', 'lolly://tool/{id}/preview', 'lolly://asset/{id}',
   'lolly://design-system/skills', 'lolly://design-system/skill/{name}', 'lolly://design-system/skill/{name}/{path}',

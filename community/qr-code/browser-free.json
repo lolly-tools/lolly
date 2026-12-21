@@ -3,16 +3,16 @@
   "tool": {
     "id": "qr-code",
     "version": "2.12.1",
-    "digest": "2e6dbd395c67cd6b25baf484277a9a0868037e08c32918aaa157f4a90f202dc7"
+    "digest": "97178c826f473e0678cdfec89d3ab11398cfacbd6ba7fcc71b94d5a923e795ba"
   },
   "verdict": "resvg",
   "measured": {
-    "date": "2026-11-27",
+    "date": "2026-12-20",
     "profile": "lolly-demo",
-    "webShell": "f534b765291226c9b00f6c575043204a5dd88492",
+    "webShell": "f2b7c7ec54286701d3c64225350c7e7095f7fe31",
     "renderers": {
       "resvg": "2.6.2",
-      "engine": "1.358.0",
+      "engine": "1.409.0",
       "chromium": "153.0.8010.12"
     },
     "bands": {
