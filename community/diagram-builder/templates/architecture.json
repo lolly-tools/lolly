@@ -1,0 +1,66 @@
+{
+  "id": "architecture",
+  "name": "Cloud architecture",
+  "category": "Looks",
+  "description": "A gateway connects an app to services and storage.",
+  "values": {
+    "look": "stack",
+    "source": "visual",
+    "diagramType": "process",
+    "flowDir": "right",
+    "nodes": [
+      {
+        "nodeId": "app",
+        "shape": "rounded",
+        "label": "App",
+        "illustration": "client"
+      },
+      {
+        "nodeId": "edge",
+        "shape": "rounded",
+        "label": "Gateway",
+        "illustration": "shield"
+      },
+      {
+        "nodeId": "compute",
+        "shape": "rounded",
+        "label": "Services",
+        "illustration": "tiles"
+      },
+      {
+        "nodeId": "store",
+        "shape": "rounded",
+        "label": "Storage",
+        "illustration": "storage"
+      },
+      {
+        "nodeId": "cloud",
+        "shape": "rounded",
+        "label": "Cloud",
+        "illustration": "cloud"
+      }
+    ],
+    "arrows": [
+      {
+        "from": "app",
+        "to": "edge"
+      },
+      {
+        "from": "edge",
+        "to": "compute"
+      },
+      {
+        "from": "edge",
+        "to": "store"
+      },
+      {
+        "from": "compute",
+        "to": "cloud"
+      },
+      {
+        "from": "store",
+        "to": "cloud"
+      }
+    ]
+  }
+}

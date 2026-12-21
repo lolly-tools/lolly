@@ -133,7 +133,7 @@ test('solid links keep one path per colour run at video resolution', () => {
   assert.match(shaded, /#000070/);
 });
 test('every look uses portable geometry with live text and valid bounds', async () => {
-  for (const look of ['minimal', 'editorial', 'soft', 'flow', 'studio']) {
+  for (const look of ['minimal', 'editorial', 'soft', 'flow', 'studio', 'signal', 'orbit', 'stack', 'circuit', 'story', 'sketch', 'garden']) {
     const { dom, svg } = svgOf(await render({ look, source: 'text', diagramType: 'process', flowDir: 'right', dsl: 'Discover -> Build -> Share' }));
     assert.equal(svg.dataset.diagramLook, look);
     assert.equal(svg.querySelectorAll('[data-diagram-node]').length, 3);
@@ -269,4 +269,77 @@ test('Signal and Orbit keep brand type, authored fills and solid routes undernea
     assert.match(rt.getHydrated() as string, /fill="#abcdef"/);
     rt.destroy();
   }
+});
+
+test('illustrated looks are opt-in and support mixing materials, shading and finishes', async () => {
+  const runtime = await render();
+  for (const [look, cardMaterial, cardShading, lineFinish] of [
+    ['minimal', 'plain', 'flat', 'plain'],
+    ['stack', 'tiles', 'extruded', 'pipe'],
+    ['circuit', 'chip', 'bevel', 'glow'],
+    ['story', 'paper', 'offset', 'rails'],
+    ['sketch', 'pencil', 'hatch', 'ink'],
+    ['garden', 'leaf', 'flat', 'vine'],
+    ['minimal', 'plain', 'flat', 'plain'],
+  ] as const) {
+    await runtime.setInput('look', look);
+    const current = values(runtime);
+    assert.deepEqual([current.cardMaterial, current.cardShading, current.lineFinish], [cardMaterial, cardShading, lineFinish]);
+  }
+  const mixed = await render({ look: 'stack', cardMaterial: 'chip', cardShading: 'hatch', lineFinish: 'rope',
+    diagramType: 'process', nodes: [
+      { nodeId: 'a', label: 'Client', illustration: 'client' },
+      { nodeId: 'b', label: 'Cloud', illustration: 'cloud' },
+    ], arrows: [{ from: 'a', to: 'b' }] });
+  const restored = await render(parseUrlState(serializeUrlState(mixed.getModel()), tool.manifest).values);
+  assert.equal(restored.getHydrated(), mixed.getHydrated());
+  assert.equal((values(restored).nodes as Array<{ illustration: string }>)[1]?.illustration, 'cloud');
+});
+
+test('parallel paper stages share a badge, independent of the order of the incoming links', async () => {
+  const input = { look: 'story', source: 'text', diagramType: 'process', flowDir: 'right',
+    dsl: 'Start -> A\nStart -> B\nB -> End\nA -> End' };
+  const { dom, svg } = svgOf(await render(input));
+  const cards = [...svg.querySelectorAll('[data-diagram-node]')];
+  assert.deepEqual(cards.map(card => card.textContent), ['01Start', '02A', '02B', '03End']);
+  const landings = [...svg.querySelectorAll('[data-diagram-edge] [data-export-hide]')].slice(-2)
+    .map(path => api.dbSample(path.getAttribute('d')).at(-1).y);
+  assert.ok(landings[0] > landings[1], 'the lower branch lands below the upper branch');
+  dom.window.close();
+});
+
+test('line finishes follow the same path, leave semantic dashes alone and render deterministically', () => {
+  const d = 'M0 0C45 0 55 80 100 80';
+  const route = { d, points: api.dbSample(d) };
+  const draw = (lineFinish: string, pattern = 'solid') => api.dbPaintRoute(route, '#153868', '#153868', 3, pattern,
+    { inp: { lineFinish, linkMotion: true }, brand: { bg: '#ffffff' } }, false);
+  const renders = new Set<string>();
+  for (const finish of ['plain', 'ink', 'glow', 'pipe', 'rope', 'vine', 'rails']) {
+    const result = draw(finish);
+    assert.equal(result, draw(finish));
+    assert.ok(result.includes('d="' + d + '"'));
+    assert.doesNotMatch(result, /NaN|Infinity|<filter/);
+    assert.equal(draw(finish, 'dashed'), draw('plain', 'dashed'));
+    assert.equal(draw(finish, 'dotted'), draw('plain', 'dotted'));
+    renders.add(result);
+  }
+  assert.equal(renders.size, 7);
+});
+
+test('the presentation ground follows the page while the diagram keeps its own proportions', async () => {
+  const rt = await render({ look: 'circuit', source: 'text', diagramType: 'process', flowDir: 'right', dsl: 'Source -> Edge -> Cloud' });
+  let first = '';
+  for (const [width, height] of [[960, 540], [540, 960]] as const) {
+    await rt.setCanvasSize({ width, height });
+    const { dom, svg } = svgOf(rt);
+    const ground = svg.querySelector('[data-canvas-input="background"]');
+    assert.ok(ground);
+    assert.ok(Math.abs(Number(ground.getAttribute('width')) / Number(ground.getAttribute('height')) - width / height) < 0.001);
+    const card = svg.querySelector('[data-diagram-node]')!.outerHTML;
+    if (first) assert.equal(card, first);
+    first = card;
+    dom.window.close();
+  }
+  await rt.setInput('background', 'transparent');
+  assert.doesNotMatch(rt.getHydrated() as string, /data-canvas-input="background"/);
 });

@@ -141,7 +141,7 @@
    }
   },
   "diagram-builder": {
-   "version": "1.9.0",
+   "version": "1.10.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/diagram-builder.light.svg"

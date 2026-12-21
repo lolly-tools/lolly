@@ -202,3 +202,14 @@ test('a tool that names an input draws the choices right after that input\'s row
   assert.equal(root.querySelectorAll('.theme-choices-hosted').length, 0, 'a destroyed section leaves nothing behind');
   assert.equal(f.listeners.size, 0);
 });
+
+test('a local mode becomes the document choice without discarding the colourway', async () => {
+  const { sharedModeChoice } = await import('./theme-section.ts');
+  const initial = { colourway: 'pine', '': 'light' };
+  assert.deepEqual(sharedModeChoice([COLOURWAY, MODE], 'dark', initial), { selection: { colourway: 'pine', '': 'dark' } });
+  assert.deepEqual(sharedModeChoice([MODE], 'system', initial), { selection: initial });
+  assert.deepEqual(sharedModeChoice([{ ...MODE, id: 'mode' }], 'light'), { selection: { mode: 'light' } });
+  assert.equal(sharedModeChoice([COLOURWAY], 'light'), null);
+  assert.equal(sharedModeChoice([{ ...MODE, options: MODE.options.slice(1) }], 'light'), null);
+  assert.equal(sharedModeChoice([MODE, { ...MODE, id: 'alternate' }], 'dark'), null);
+});

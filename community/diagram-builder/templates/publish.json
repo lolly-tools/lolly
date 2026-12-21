@@ -1,0 +1,13 @@
+{
+  "id": "publish",
+  "name": "How to publish",
+  "category": "Looks",
+  "description": "Three numbered steps from a photo to a post.",
+  "values": {
+    "look": "story",
+    "source": "text",
+    "diagramType": "process",
+    "flowDir": "right",
+    "dsl": "Pick a photo -> Add a caption -> Publish"
+  }
+}

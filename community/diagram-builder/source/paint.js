@@ -51,7 +51,8 @@ export function dbShadow(d, amount, line, S, node) {
     const spread = i / layers * amount * blur / 2, alpha = 0.01 + (layers - i) * 0.002;
     if (node) {
       const expanded = shapeGeom(node.shape, node.x-spread, node.y-spread, node.w+2*spread, node.h+2*spread, Object.assign({},S,{cornerRadius:S.cornerRadius+spread}), colour, 0);
-      out += dbFill(expanded.outline, colour, alpha);
+      const custom = ['box','rounded'].includes(node.shape) && ['chip','leaf','pencil','paper'].includes(S.inp.cardMaterial);
+      out += dbFill(custom ? dbFace(node,S,-spread) : expanded.outline, colour, alpha);
     } else out += dbStroke(d, colour, Math.max(0.3, spread * 2), alpha);
   }
   out += dbFill(d, colour, line ? 0.04 : 0.05);
@@ -89,6 +90,65 @@ export function dbRamp(from, to, S) {
   }
   return Array.from({ length: 65 }, (_, i) => dbMix(from, to, i / 64));
 }
+// Resampled points are equally spaced along the route. Draw in the local
+// tangent frame so twists, leaves and joints turn with an elbow or curve.
+export function dbLineFrame(points, index) {
+  const a = points[Math.max(0,index-1)], b = points[Math.min(points.length-1,index+1)], p = points[index];
+  const length = Math.hypot(b.x-a.x,b.y-a.y) || 1, ux = (b.x-a.x)/length, uy = (b.y-a.y)/length;
+  return (x,y) => f2(p.x+x*ux-y*uy) + ' ' + f2(p.y+x*uy+y*ux);
+}
+export function dbFibre(points, width, finish, ramp) {
+  const last = points.length-1;
+  if (last < 2) return '';
+  const length = points[last].distance;
+  const colour = i => ramp[Math.round(i/last*(ramp.length-1))];
+  const dark = dbMix(ramp[0], '#071324', 0.42), light = dbMix(ramp[0], '#ffffff', 0.7);
+  let out = '';
+  if (finish === 'ink') {
+    // A seeded second pass retraces the line, tapering to its actual endpoints.
+    const seed = dbHash(JSON.stringify([points[0],points[last]]));
+    for (let pass = 0; pass < 2; pass++) {
+      let d = '';
+      for (let i = 0; i <= last; i++) {
+        const noise = ((dbHash(seed + '/' + pass + '/' + i) >> 8) % 1000) / 1000;
+        const taper = Math.min(1,i/4,(last-i)/4);
+        const drift = (pass ? -2.4 : 1.8) + noise * 1.5 + 1.2*Math.sin(points[i].distance/11 + pass);
+        d += (i ? 'L' : 'M') + dbLineFrame(points,i)(0,drift*taper);
+      }
+      out += dbStroke(d, ramp[pass ? ramp.length-1 : 0], Math.min(1.4,width*0.42), pass ? 0.65 : 0.9);
+    }
+  } else if (finish === 'rope') {
+    const r = width/2 + 1.6;
+    const count = Math.min(64,Math.floor(length/Math.max(6,1.7*r)));
+    let twists = '', fibres = '';
+    for (let j = 0; j < count; j++) {
+      const p = dbLineFrame(points,Math.round(last*(j+0.5)/count));
+      const strand = dx => 'M'+p(dx-r*0.6,r)+'Q'+p(dx-r*0.65,-r*0.35)+' '+p(dx+r*0.6,-r);
+      twists += strand(0);
+      fibres += strand(2);
+    }
+    if (twists) out += dbStroke(twists,dark,1.7) + dbStroke(fibres,light,1.4);
+  } else if (finish === 'pipe' && length > 38) {
+    const unit = Math.min(1.5, (width + 4)/8), r = width/2+4*unit;
+    for (const fraction of length < 84 ? [0.5] : [0.22,0.78]) {
+      const i = Math.round(last*fraction), p = dbLineFrame(points,i);
+      const strip = (x,w,h,c) => dbFill('M'+p(x,-h)+'L'+p(x+w,-h)+'L'+p(x+w,h)+'L'+p(x,h)+'Z',c);
+      out += strip(-4*unit,8*unit,r,dark) + strip(-2.6*unit,5.2*unit,r-1,colour(i)) + strip(-2*unit,2*unit,r-1,light);
+    }
+  } else if (finish === 'vine') {
+    const count = Math.min(18,Math.floor((length-22)/23)), u = Math.min(1.15,0.59+width*0.14);
+    for (let j = 1; j <= count; j++) {
+      const i = Math.round(last*(length-10)/length*j/(count+1)), p = dbLineFrame(points,i);
+      const leaf = (x,y) => p(x*u,y*u*(j%2 ? 1 : -1));
+      const face = 'M'+leaf(-4,0)+'Q'+leaf(-6,12)+' '+leaf(10,15)+'Q'+leaf(11,4)+' '+leaf(-4,0)+'Z';
+      out += dbFill(face,colour(i));
+      out += dbFill('M'+leaf(-4,0)+'Q'+leaf(-6,12)+' '+leaf(10,15)+'Z',light,0.57);
+      out += dbStroke('M'+leaf(-5,-1)+'L'+leaf(6,11),light,1.1);
+    }
+  }
+  return out;
+}
+
 export function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
   let out = '';
   if (S.inp.lineDepth > 0 && style === 'solid') {
@@ -101,12 +161,29 @@ export function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
   const ground = S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg;
   const casing = gradient && ramp.some((c) => contrastRatio(relLuminance(c), relLuminance(ground)) < 3);
   if (casing && style === 'solid') out += dbStroke(route.d, S.edgeColor, width + 1.25);
+  let core = '';
+  const finish = style === 'solid' && S.inp.lineFinish;
+  if (finish === 'rope') {
+    out += dbStroke(route.d, dbMix(col, '#071324', 0.42), width+5);
+    out += dbStroke(route.d, dbMix(col, '#ffffff', 0.42), width+3);
+  } else if (finish === 'glow') {
+    for (let i = 4; i > 0; i--) out += dbStroke(route.d, col, width + i * 4, 0.06 + (4-i)*0.04);
+    core = dbStroke(route.d, '#ffffff', width * 0.4, 0.86);
+  } else if (finish === 'rails') {
+    core = dbStroke(route.d, ground, width * 1.12);
+    width *= 2.4;
+  } else if (finish === 'pipe') {
+    out += dbStroke(route.d, dbMix(col, '#091629', 0.5), width + 4);
+    out += dbStroke(route.d, col, width + 2);
+    core = dbStroke(route.d, '#ffffff', width * 0.5, 0.6);
+  }
+  if (['ink','pipe','rope','vine'].includes(finish)) core += dbFibre(points, width, finish, ramp);
   if (S.inp.linkMotion && width > 0 && style === 'solid') {
-    out += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
+    core += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
       + '" opacity="0" stroke-width="' + f2(width + 5) + '" stroke-linecap="round" stroke-dasharray="14 106" d="' + esc(route.d) + '"/>';
   }
   // A uniform ramp needs just one path, even on a long curved route.
-  if (style === 'solid' && ramp.every((c) => c === ramp[0])) return out + dbStroke(route.d, ramp[0], width);
+  if (style === 'solid' && ramp.every((c) => c === ramp[0])) return out + dbStroke(route.d, ramp[0], width) + core;
   if (style === 'dotted' && points.length > 1) {
     const total = points[points.length - 1].distance, count = Math.min(320, Math.max(1, Math.floor(total / Math.max(3, width * 3))));
     let index = 1;
@@ -135,7 +212,7 @@ export function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
     if (casing && style !== 'solid') out += dbStroke(d, S.edgeColor, width + 1.25);
     out += dbStroke(d, paint, width);
   }
-  return out;
+  return out + core;
 }
 export function dbEnvelope(points, width) {
   if (points.length < 2) return '';
@@ -182,15 +259,32 @@ export async function dbEdges(raw, nodeById, layerById, bg, bb, S) {
   Object.keys(nodeById).forEach((id) => { const box = anchorOf(id, nodeById, layerById); box.id = id; lookup.set(id, box); boxes.push(box); });
   Object.keys(layerById).forEach((id) => { if (!lookup.has(id)) lookup.set(id, anchorOf(id, nodeById, layerById)); });
   if (edges.length > 900) throw new Error('Use at most 900 connections per diagram.');
-  const fromCounts = new Map(), toCounts = new Map(), fromSeen = new Map(), toSeen = new Map();
-  edges.forEach((edge) => { const a = slug(edge.from), b = slug(edge.to); fromCounts.set(a,(fromCounts.get(a)||0)+1); toCounts.set(b,(toCounts.get(b)||0)+1); });
+  // Match ports to the opposite cards in visual order. Otherwise two thick
+  // incoming lines can cross at the last bend simply due to input order.
+  function fractions(start, end) {
+    const groups = new Map(), result = [];
+    const axis = S.routeDirection === 'right' ? 'cy' : 'cx';
+    edges.forEach((edge, index) => {
+      const id = slug(edge[start]);
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push({ index, pos: lookup.get(slug(edge[end]))?.[axis] || 0 });
+    });
+    groups.forEach((group) => {
+      const decorated = S.inp.lineFinish && S.inp.lineFinish !== 'plain';
+      if (decorated) group.sort((a,b) => a.pos-b.pos);
+      group.forEach(({ index }, i) => {
+        result[index] = decorated ? (i+0.5)/group.length : (i+1)/(group.length+1);
+      });
+    });
+    return result;
+  }
+  const starts = fractions('from','to'), ends = fractions('to','from');
   for (let i = 0; i < edges.length; i++) {
     const edge = edges[i], from = slug(edge.from), to = slug(edge.to), A = lookup.get(from), B = lookup.get(to);
     if (!A || !B) { unresolved++; continue; }
-    const fi = (fromSeen.get(from)||0)+1, ti = (toSeen.get(to)||0)+1; fromSeen.set(from,fi); toSeen.set(to,ti);
     let mode = edge.route && edge.route !== 'auto' ? edge.route : S.inp.connectionRoute;
     if (!mode || mode === 'auto') mode = S.diagramType === 'mindmap' ? 'curve' : 'elbow';
-    const route = dbRoute(A, B, S, boxes, fi/(fromCounts.get(from)+1), ti/(toCounts.get(to)+1), mode, i % 4, edge._auto);
+    const route = dbRoute(A, B, S, boxes, starts[i], ends[i], mode, i % 4, edge._auto);
     const node = nodeById[from], target = nodeById[to];
     const override = S.inp.importColours === 'brand' ? '' : edge.color;
     let col = color(override, color(S.inp.edgeColor, S.inp.connectionPaint === 'branch' ? node?.accent || S.edgeColor : S.edgeColor)), endCol = col;
@@ -200,7 +294,7 @@ export async function dbEdges(raw, nodeById, layerById, bg, bb, S) {
     const formWidth = S.inp.connectionForm === 'ribbon' ? Math.max(8, w * 5) : w;
     const style = edge.style || S.arrowStyle;
     const ref = S.sourceInput === 'nodes' ? Number.isInteger(edge._inputIndex) ? 'arrows:' + edge._inputIndex : 'connectionRoute' : S.sourceInput;
-    const settings = ref.startsWith('arrows:') ? ['label', 'style', 'color', 'head', 'route'].map((field) => ref + ':' + field).join(' ') : 'connectionRoute directionMarkers connectionPaint connectionForm';
+    const settings = ref.startsWith('arrows:') ? ['label', 'style', 'color', 'head', 'route'].map((field) => ref + ':' + field).join(' ') : 'connectionRoute directionMarkers connectionPaint connectionForm lineFinish';
     const attrs = dbCanvasAttrs(ref, (node?.label || from) + ' → ' + (target?.label || to), settings);
     out += '<g' + attrs + ' data-diagram-edge="' + esc(from + ':' + to + ':' + i) + '">' + dbPaintRoute(route, col, endCol, formWidth, style, S, gradient);
     out += '<path d="' + esc(route.d) + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" data-export-hide=""/>';

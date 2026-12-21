@@ -1,0 +1,13 @@
+{
+  "id": "field-notes",
+  "name": "Field notes",
+  "category": "Looks",
+  "description": "An idea branches into two quick experiments.",
+  "values": {
+    "look": "sketch",
+    "source": "text",
+    "diagramType": "process",
+    "flowDir": "right",
+    "dsl": "Idea -> Prototype\nPrototype -> Interviews\nPrototype -> Field test"
+  }
+}

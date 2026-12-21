@@ -94,6 +94,12 @@ on what you supply:
 - Changing `look` in the app reapplies its recipe and keeps authored colours;
   `resetLook` also clears global colour overrides. Cards and text stay.
 
+Use `minimal` for technical reference. For an illustrated overview, try
+`stack` or `circuit` with per-card `illustration` on wide, side-by-side cards.
+For a walkthrough, `story` numbers each process stage, including parallel steps.
+`sketch` and `garden` pair rough lines and vines with matching materials.
+Use `lineFinish` on solid links. Dashed and dotted links retain their pattern.
+
 The root `<svg>` of an export carries `data-diagram-look` for a modern look and no
 such attribute for Legacy, a quick check of what was drawn.
 <!-- /GEN:diagram-look-rule -->
@@ -121,7 +127,7 @@ Manifest default for `look`: `legacy`.
 | `edgeColor` | `{color.semantic.primary}` | blank (follows the design system) |
 | `background` | `{color.semantic.surface}` | blank (follows the design system) |
 
-Same value in both: `cardScale`, `canvasPadding`, `arrowHeadSizing`, `theme`, `connectionRoute`, `connectionPaint`, `connectionForm`, `bendRadius`, `cardDepth`, `lineDepth`, `directionMarkers`, `focalEmphasis`, `surfaceHighlight`.
+Same value in both: `cardScale`, `canvasPadding`, `arrowHeadSizing`, `theme`, `connectionRoute`, `connectionPaint`, `connectionForm`, `bendRadius`, `cardDepth`, `lineDepth`, `directionMarkers`, `cardMaterial`, `cardShading`, `lineFinish`, `focalEmphasis`, `surfaceHighlight`.
 <!-- /GEN:diagram-defaults -->
 
 ## Inventory and fidelity record

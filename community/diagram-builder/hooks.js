@@ -500,7 +500,7 @@ function normaliseNodes(rawNodes) {
     nodes.push({
       idx: i, id: id,
       shape: SHAPES[b.shape] ? b.shape : 'rounded',
-      label: label, detail: detail, emphasis: trim(b.emphasis),
+      label: label, detail: detail, emphasis: trim(b.emphasis), illustration: trim(b.illustration),
       parentId: slug(b.parent), layerId: slug(b.layer),
       fill: trim(b.fill),
       image: imgUrl,
@@ -2015,6 +2015,16 @@ function parseTable(text, mode) {
 
 // ── grid / dot background (real geometry, capped) ────────────────────────────────
 function gridBg(kind, vbX, vbY, vbW, vbH, col) {
+  if (kind === 'isometric') {
+    var lines = '', spacing = Math.max(32, (vbW + vbH) / 120);
+    for (var offset = -vbW / 2; offset <= vbH; offset += spacing) {
+      var start = Math.max(0, -2 * offset), end = Math.min(vbW, 2 * (vbH - offset));
+      var ys = f2(vbY + offset + start / 2), ye = f2(vbY + offset + end / 2);
+      lines += 'M' + f2(vbX + start) + ' ' + ys + 'L' + f2(vbX + end) + ' ' + ye;
+      lines += 'M' + f2(vbX + vbW - start) + ' ' + ys + 'L' + f2(vbX + vbW - end) + ' ' + ye;
+    }
+    return '<path d="' + lines + '" fill="none" stroke="' + esc(col) + '" stroke-width="0.7" opacity="0.13"/>';
+  }
   if (kind !== 'dots' && kind !== 'grid') return '';
   var step = 32, out = '', n = 0;
   var x0 = Math.floor(vbX / step) * step, y0 = Math.floor(vbY / step) * step, x1 = vbX + vbW, y1 = vbY + vbH;
@@ -2438,7 +2448,7 @@ function renderPikchrPrims(prims, S, bg, bb) {
   arr(prims).forEach(function (p) {
     if (p.kind === 'dot') { out += '<path d="' + circlePath(p.x, p.y, p.r) + '" fill="' + esc(p.color || S.edgeColor) + '"/>'; bb.add(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); return; }
     var pts = p.pts; if (!pts || pts.length < 2) return;
-    if (S.modern) out += '<g' + dbCanvasAttrs('pikchr', arr(p.labels).join(' ') || 'Connection', 'pikchr bendRadius connectionPaint arrowWidth arrowHead') + '>';
+    if (S.modern) out += '<g' + dbCanvasAttrs('pikchr', arr(p.labels).join(' ') || 'Connection', 'pikchr bendRadius connectionPaint lineFinish arrowWidth arrowHead') + '>';
     var col = color(S.modern && S.inp.importColours === 'brand' ? '' : p.color, S.edgeColor);
     var w = p.width > 0 ? p.width : (S.arrowWidth || 2);
     var s = Math.max(S.arrowHeadSize || 11, w * 4);
@@ -2501,7 +2511,7 @@ function renderPikchrPrims(prims, S, bg, bb) {
 }
 
 // ── compose the whole scene ─────────────────────────────────────────────────────
-async function buildDiagram(inp) {
+async function buildDiagram(inp, canvasSize) {
   var fonts = await resolvedFonts(); FONT = inp._brand ? inp._brand.font : fonts._fontBrand; FONT_MONO = inp._brand ? inp._brand.mono : fonts._fontMono;
   var mode = VALID_TYPES[inp.diagramType] ? inp.diagramType : 'org';
   var source = ['text', 'ascii', 'mermaid', 'dot', 'pikchr', 'table'].indexOf(inp.source) >= 0 ? inp.source : 'visual';
@@ -2689,7 +2699,7 @@ async function buildDiagram(inp) {
   });
 
   layout.autoEdges.forEach(function (d) {
-    if (S.modern) { edgesSvg += '<g' + dbCanvasAttrs('connectionRoute', 'Connection', 'connectionRoute connectionPaint connectorWidth') + '>' + dbAutoPath(d, S) + '<path d="' + esc(d) + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" data-export-hide=""/></g>'; return; }
+    if (S.modern) { edgesSvg += '<g' + dbCanvasAttrs('connectionRoute', 'Connection', 'connectionRoute connectionPaint lineFinish connectorWidth') + '>' + dbAutoPath(d, S) + '<path d="' + esc(d) + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" data-export-hide=""/></g>'; return; }
     edgesSvg += '<path d="' + d + '" fill="none" stroke="' + esc(S.edgeColor) + '" stroke-width="' + f2(S.connectorWidth) + '"/>';
   });
 
@@ -2715,8 +2725,17 @@ async function buildDiagram(inp) {
   if (title) { var tw = S.modern ? await S.measure(title, 26, 600) : textWidth(title, 26); bb.add(contentCx - tw / 2, contentMinY, tw, 0); }
 
   var pad = clamp(num(inp.canvasPadding, 44), 0, 200) + (S.modern ? 14 * Math.max(num(inp.cardDepth, 0), num(inp.lineDepth, 0)) + 4 : 0);
+  if (S.modern && ['extruded', 'offset', 'hatch'].includes(inp.cardShading)) pad += 10;
   var vbX = bb.minX - pad, vbY = contentMinY - pad - titleH;
   var vbW = (bb.maxX - bb.minX) + pad * 2, vbH = (bb.maxY - contentMinY) + pad * 2 + titleH;
+
+  // Extend the ground and grid to the selected page without stretching the diagram.
+  var framed = ['stack', 'circuit', 'story', 'sketch', 'garden'].includes(S.look);
+  if (framed && bg !== 'transparent' && canvasSize && canvasSize.width > 0 && canvasSize.height > 0) {
+    var ratio = clamp(canvasSize.width / canvasSize.height, 0.05, 20);
+    var extraW = Math.max(0, vbH * ratio - vbW), extraH = Math.max(0, vbW / ratio - vbH);
+    vbX -= extraW / 2; vbY -= extraH / 2; vbW += extraW; vbH += extraH;
+  }
 
   // Click-to-focus: a card jumps to whichever input is the active data source;
   // the background and title jump to their own sidebar controls.
@@ -2726,7 +2745,7 @@ async function buildDiagram(inp) {
   var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + f2(vbX) + ' ' + f2(vbY) + ' ' + f2(vbW) + ' ' + f2(vbH) + '"'
     + ' width="' + f2(vbW) + '" height="' + f2(vbH) + '"'
     + ' style="width:100%;height:auto;max-height:100%;display:block;" preserveAspectRatio="xMidYMid meet">';
-  if (S.look === 'signal' || S.look === 'orbit') out = out.replace('height:auto;', 'height:100%;');
+  if (framed || S.look === 'signal' || S.look === 'orbit') out = out.replace('height:auto;', 'height:100%;');
   if (S.modern) out = out.replace('<svg ', '<svg data-diagram-look="' + esc(S.look) + '" ');
   if (bg !== 'transparent') out += '<rect x="' + f2(vbX) + '" y="' + f2(vbY) + '" width="' + f2(vbW) + '" height="' + f2(vbH) + '" fill="' + esc(bg) + '" data-canvas-input="background" pointer-events="all"/>';
   out += gridBg(inp.gridBg, vbX, vbY, vbW, vbH, S.nodeStroke);
@@ -2861,7 +2880,7 @@ function resolvePatches(inp, changedId) {
 }
 
 // ── lifecycle ────────────────────────────────────────────────────────────────────
-async function compute(model, changedId) {
+async function compute(model, changedId, canvasSize) {
   _notes = [];
   await ensureBrandThemes();
   var inp = inputsFrom(model);
@@ -2870,7 +2889,7 @@ async function compute(model, changedId) {
   Object.keys(patch).forEach(function (k) { inp[k] = patch[k]; });
   if (DB_LOOKS[inp.look]) inp._brand = await dbAppearance(inp);
   var svg;
-  try { svg = await buildDiagram(inp); }
+  try { svg = await buildDiagram(inp, canvasSize); }
   catch (e) {
     if (host && host.log) host.log('warn', 'diagram-builder: build failed', { error: String(e) });
     note(e && e.message ? e.message : 'Check the diagram inputs.');
@@ -2882,10 +2901,10 @@ async function compute(model, changedId) {
   return Object.assign({ diagramSvg: svg, ganttWarning: warning }, patch);
 }
 
-function onInit(ctx) { return compute(ctx.model, null); }
+function onInit(ctx) { return compute(ctx.model, null, ctx.canvasSize); }
 function onInput(ctx) {
   if (ctx.id === '__tokens') forgetBrandThemes();
-  return compute(ctx.model, ctx.id);
+  return compute(ctx.model, ctx.id, ctx.canvasSize);
 }
 
 // Carry concrete font families in the template too: headless SVG has no CSS cascade.
@@ -2907,7 +2926,7 @@ async function resolvedFonts() {
 // Edit source/*.js, then run pnpm run build:diagram-hooks.
 // SPDX-License-Identifier: MPL-2.0
 // Tool data, assembled into hooks.js by scripts/build-diagram-hooks.ts.
-const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1, signal: 1, orbit: 1 };
+const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1, signal: 1, orbit: 1, stack: 1, circuit: 1, story: 1, sketch: 1, garden: 1 };
 const DB_BASE = {
   cardWidth: 208, cardScale: 1, rowGap: 76, siblingGap: 32,
   cornerRadius: 12, radiusMode: 'design', canvasPadding: 44, labelSize: 16, labelWeight: 600,
@@ -2915,6 +2934,7 @@ const DB_BASE = {
   arrowHead: 'open', arrowHeadSizing: 'auto', gridBg: 'none', theme: 'custom',
   connectionRoute: 'auto', connectionPaint: 'solid', connectionForm: 'line',
   bendRadius: 16, cardDepth: 0, lineDepth: 0, directionMarkers: 'infer',
+  cardMaterial: 'plain', cardShading: 'flat', lineFinish: 'plain',
   focalEmphasis: 'none', surfaceHighlight: 0
 };
 function dbRecipe(look) {
@@ -2937,6 +2957,36 @@ function dbRecipe(look) {
     recipe.bendRadius = look === 'signal' ? 6 : 32;
     recipe.cardBorderWidth = look === 'signal' ? 0 : 2;
     recipe.connectionPaint = look === 'signal' ? 'solid' : 'gradient';
+  }
+  if (look === 'stack' || look === 'circuit' || look === 'story') {
+    Object.assign(recipe, {
+      cardWidth: 248, labelSize: 20, labelWeight: 700, rowGap: 84, siblingGap: 44,
+      connectorWidth: 4, arrowWidth: 4, arrowHead: 'open', focalEmphasis: 'first'
+    });
+    if (look === 'stack') Object.assign(recipe, {
+      cardMaterial: 'tiles', cardShading: 'extruded', cardDepth: 1.5, gridBg: 'isometric',
+      connectionRoute: 'elbow', bendRadius: 24, lineFinish: 'pipe', cardBorderWidth: 1.5
+    });
+    if (look === 'circuit') Object.assign(recipe, {
+      cardMaterial: 'chip', cardShading: 'bevel', cardBorderWidth: 2, gridBg: 'grid',
+      connectionRoute: 'elbow', bendRadius: 4, lineFinish: 'glow'
+    });
+    if (look === 'story') Object.assign(recipe, {
+      cardMaterial: 'paper', cardShading: 'offset', cardBorderWidth: 3, labelSize: 22,
+      connectionRoute: 'curve', lineFinish: 'rails', gridBg: 'dots'
+    });
+  }
+  if (look === 'sketch' || look === 'garden') {
+    Object.assign(recipe, {
+      cardWidth: 244, labelSize: 20, rowGap: 108, siblingGap: 44, connectionRoute: 'curve',
+      connectorWidth: 3, arrowWidth: 3, labelWeight: 700, cardBorderWidth: 2
+    });
+    if (look === 'sketch') Object.assign(recipe, {
+      cardMaterial: 'pencil', cardShading: 'hatch', lineFinish: 'ink', gridBg: 'grid'
+    });
+    if (look === 'garden') Object.assign(recipe, {
+      cardMaterial: 'leaf', lineFinish: 'vine', focalEmphasis: 'first', cardDepth: 0.75
+    });
   }
   return recipe;
 }
@@ -2996,6 +3046,13 @@ async function dbAppearance(inp) {
   let bg = color(inp.background, surface), card = color(inp.nodeFill, surface);
   if (!inp.nodeFill && (inp.look === 'soft' || inp.look === 'studio')) card = dbMix(surface, ink, darkSurface ? 0.06 : 0.015);
   if (!inp.background && (inp.look === 'soft' || inp.look === 'studio')) bg = dbMix(surface, primary, darkSurface ? 0.025 : 0.045);
+  const night = inp.look === 'circuit' && darkSurface && ['org', 'mindmap', 'process', 'cycle'].includes(inp.diagramType);
+  if (night) {
+    if (!inp.background) bg = dbMix(primary, '#070d17', 0.82);
+    if (!inp.nodeFill) card = dbMix(primary, '#111a28', 0.68);
+    ink = dbMix(primary, '#ffffff', 0.91);
+  }
+  if (!inp.background && (inp.look === 'stack' || inp.look === 'story')) bg = dbMix(surface, secondary, inp.look === 'stack' ? 0.09 : 0.16);
   let font = 'sans-serif', mono = 'monospace';
   async function token(path) {
     try { return set ? set.resolve('{' + path + '}') : host.tokens?.resolve ? await host.tokens.resolve('{' + path + '}', opts) : null; }
@@ -3052,6 +3109,14 @@ function dbStyle(S, inp, nodes) {
     S.cardPadV = Math.max(S.cardPadV, 22 * S.scale);
     if (!inp.edgeColor) S.edgeColor = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, S.brand.secondary, 3);
   }
+  if (['stack', 'circuit', 'story', 'sketch', 'garden'].includes(S.look)) {
+    S.cardPadV = Math.max(S.cardPadV, 20 * S.scale);
+    const ground = S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg;
+    const light = relLuminance(ground) < 0.25;
+    const accent = dbMix(S.brand.secondary, light ? '#ffffff' : '#10151d', light ? 0.35 : 0.38);
+    if (!inp.edgeColor) S.edgeColor = dbInk(ground, S.look === 'story' || S.look === 'sketch' ? S.nodeText : accent, 3);
+    if (!inp.nodeStroke) S.nodeStroke = S.edgeColor;
+  }
   S.bandPalette = [0.9, 0.84, 0.78, 0.72].map((t) => dbMix(S.brand.secondary, S.brand.surface, t));
   S.cornerRadius = inp.radiusMode === 'design' && S.brand.radius !== null ? clamp(S.brand.radius * (S.look === 'editorial' ? 0.45 : 1), 0, 28) : S.cornerRadius;
   if (nodes.length > 300) throw new Error('Use at most 300 cards per diagram.');
@@ -3063,8 +3128,8 @@ function dbCanvasAttrs(ref, label, settings) {
 }
 function dbCardAttrs(n, S) {
   const ref = S.sourceInput === 'nodes' ? 'nodes:' + n.idx : S.sourceInput;
-  const settings = S.sourceInput === 'nodes' ? ['label', 'detail', 'shape', 'fill', 'emphasis'].map((field) => ref + ':' + field).join(' ') : '';
-  return dbCanvasAttrs(ref, n.label || n.id, settings + ' cardDepth focalEmphasis surfaceHighlight');
+  const settings = S.sourceInput === 'nodes' ? ['label', 'detail', 'shape', 'fill', 'emphasis', 'illustration'].map((field) => ref + ':' + field).join(' ') : '';
+  return dbCanvasAttrs(ref, n.label || n.id, settings + ' cardMaterial cardShading cardDepth focalEmphasis surfaceHighlight');
 }
 
 // SPDX-License-Identifier: MPL-2.0
@@ -3119,10 +3184,122 @@ async function dbWrap(text, width, size, weight, measure) {
   if (current.trim()) lines.push(current.trim());
   return lines;
 }
+// Keep the decorations within rectangular cards. Imported shapes keep their
+// ports and text boxes. A supplied image always gets the illustration space.
+function dbIllustration(n, S) {
+  return n.illustration && n.illustration !== 'auto' ? n.illustration : S.inp.cardMaterial;
+}
+function dbIllustrationWidth(n, S, w) {
+  if (n.image || !['box', 'rounded'].includes(n.shape) || !['tiles', 'chip', 'paper', 'client', 'cloud', 'storage', 'shield', 'leaf'].includes(dbIllustration(n,S))) return 0;
+  if (S.cardLayout !== 'row' || ['ascii', 'pikchr'].includes(S.sourceInput) || w - S.cardPadV * 2 < 144) return 0;
+  return Math.min(64, w * 0.27);
+}
+function dbFace(n, S, inset) {
+  const x = n.x + inset, y = n.y + inset, w = n.w - inset * 2, h = n.h - inset * 2;
+  const cut = Math.max(0, Math.min(15, n.w / 6, n.h / 4) - inset * 0.6);
+  const point = (a, b) => f2(x + a) + ' ' + f2(y + b);
+  if (S.inp.cardMaterial === 'leaf') {
+    const r = Math.min(40, h*0.48, w*0.3);
+    return 'M'+point(0,0)+'L'+point(w-r,0)+'Q'+point(w,0)+' '+point(w,r)+'L'+point(w,h)+'L'+point(r,h)+'Q'+point(0,h)+' '+point(0,h-r)+'Z';
+  }
+  if (S.inp.cardMaterial === 'pencil') {
+    return 'M'+point(1,2)+'Q'+point(w*0.38,-2)+' '+point(w-1,1)+'Q'+point(w-4,h*0.52)+' '+point(w,h-2)+'Q'+point(w*0.45,h+1)+' '+point(2,h)+'Q'+point(-1,h*0.42)+' '+point(1,2)+'Z';
+  }
+  if (S.inp.cardMaterial === 'chip') return 'M' + point(cut,0) + 'L' + point(w-cut,0) + 'L' + point(w,cut) + 'L' + point(w,h-cut) + 'L' + point(w-cut,h) + 'L' + point(cut,h) + 'L' + point(0,h-cut) + 'L' + point(0,cut) + 'Z';
+  if (S.inp.cardMaterial === 'paper') return 'M' + point(0,0) + 'L' + point(w-cut,0) + 'L' + point(w,cut) + 'L' + point(w,h) + 'L' + point(0,h) + 'Z';
+  return roundedRectPath(x, y, w, h, rectRx(n.shape, n.w, n.h, S) - inset);
+}
+function dbSide(d, fill, stroke, width, S) {
+  const shade = S.inp.cardShading;
+  if (shade !== 'extruded' && shade !== 'offset') return '';
+  const shifted = (x, y, colour) => '<g transform="translate(' + x + ' ' + y + ')">' + dbFill(d, colour) + (width ? dbStroke(d, stroke, width) : '') + '</g>';
+  if (shade === 'offset') return shifted(7, 7, stroke);
+  const side = dbMix(fill, stroke, 0.52);
+  return shifted(0, 10, dbMix(side, stroke, 0.38)) + shifted(0, 6, side) + shifted(0, 2, dbMix(fill, '#ffffff', 0.45));
+}
+function dbSurface(n, S, fill, stroke, width) {
+  let out = '';
+  if (S.inp.cardShading === 'bevel' && Math.min(n.w,n.h) > 22) {
+    const edge = dbFace(n, S, 3);
+    out += dbStroke(edge, dbMix(fill, '#ffffff', 0.38), 5);
+    out += '<g transform="translate(0 1.5)">' + dbStroke(edge, dbMix(fill, '#061225', 0.48), 3) + '</g>';
+    out += dbFill(dbFace(n, S, 5), fill);
+  }
+  if (S.inp.cardMaterial === 'pencil' && width) {
+    const x = n.x, y = n.y, r = x+n.w, b = y+n.h;
+    out += dbStroke('M'+f2(x-4)+' '+f2(y-1)+'L'+f2(r+3)+' '+f2(y+2)+'M'+f2(r+2)+' '+f2(y-4)+'L'+f2(r-2)+' '+f2(b+3)
+      +'M'+f2(r+4)+' '+f2(b+1)+'L'+f2(x-2)+' '+f2(b-2)+'M'+f2(x-1)+' '+f2(b+4)+'L'+f2(x+2)+' '+f2(y-4),stroke,width*0.52,0.8);
+  }
+  if (S.inp.cardMaterial === 'paper') {
+    const r = Math.min(15, n.w / 6, n.h / 4), x = n.x + n.w - r;
+    const fold = 'M' + f2(x) + ' ' + f2(n.y) + 'L' + f2(x) + ' ' + f2(n.y+r) + 'L' + f2(x+r) + ' ' + f2(n.y+r) + 'Z';
+    out += dbFill(fold, dbMix(fill, stroke, 0.35)) + (width ? dbStroke(fold, stroke, width * 0.75) : '');
+  }
+  if (S.inp.cardMaterial === 'chip' && n.w > 80) {
+    for (let i = 0; i < 3; i++) out += dbFill(roundedRectPath(n.x+n.w-44+i*8, n.y+n.h-11, 5, 3, 1), stroke, 1-i*0.27);
+  }
+  const space = dbIllustrationWidth(n,S,n.w);
+  if (!space) return out;
+  const x = n.x + S.cardPadV + space * 0.39, y = n.y + n.h / 2;
+  const art = dbIllustration(n, S);
+  const accent = dbInk(fill, relLuminance(fill) < 0.16 ? dbMix(n.accent, '#ffffff', 0.38) : n.accent, 3);
+  const tone = dbMix(accent, fill, 0.48);
+  out += '<g transform="translate(' + f2(x) + ' ' + f2(y) + ') scale(' + f2(Math.min(space/64, n.h/72)) + ')">';
+  if (art === 'leaf') {
+    out += dbFill('M-15 14Q-24 -24 22 -22Q21 17 -15 14Z',accent);
+    out += dbFill('M-15 14Q-24 -24 22 -22Q1 -9 -15 14Z',tone);
+    out += dbStroke('M-21 22Q-5 0 14 -15M-6 4L-6 -9M1 -3L11 -3',accent,2.5);
+    out += dbStroke('M-12 11Q-1 -2 14 -15M-6 4L-6 -9M1 -3L11 -3',fill,1.5);
+  } else if (art === 'client') {
+    out += dbFill(roundedRectPath(-23,-19,46,33,5), accent) + dbFill(roundedRectPath(-19,-15,38,25,2), fill);
+    out += dbFill('M-18 -14L8 -14L-15 9L-18 9Z', tone);
+    out += dbFill('M-5 13L5 13L7 19L-7 19Z', accent) + dbFill(roundedRectPath(-14,18,28,4,2), accent);
+  } else if (art === 'cloud') {
+    out += dbFill('M-14 16C-30 16 -31 -6 -17 -8C-14 -25 10 -25 14 -9C30 -9 31 16 15 16Z', accent);
+    out += dbStroke('M-13 -6C-11 -15 0 -18 6 -12', fill, 3, 0.75);
+  } else if (art === 'shield') {
+    out += dbFill('M0 -25L21 -17L20 0Q18 16 0 25Q-18 16 -20 0L-21 -17Z', accent);
+    out += dbFill('M0 -21L17 -15L16 0Q14 13 0 20Z', tone);
+    out += dbStroke('M-10 -1L-3 6L10 -8', dbInk(accent, fill, 4.5), 4);
+  } else if (art === 'storage') {
+    for (let i = 1; i >= -1; i--) {
+      const y = 13*i;
+      out += dbFill(roundedRectPath(-20,y-4,40,11,4), accent);
+      out += dbFill(circlePath(-13,y+1.5,2),fill) + dbFill(roundedRectPath(4,y,11,3,1.5),tone);
+    }
+  } else if (art === 'tiles') {
+    for (let i = 1; i >= -1; i--) {
+      out += '<g transform="translate(0 ' + (i*11-2) + ')">';
+      out += dbFill('M-24 0L0 12L0 18L-24 6Z', dbMix(accent, '#071326', 0.3));
+      out += dbFill('M24 0L0 12L0 18L24 6Z', accent);
+      out += dbFill('M-24 0L0 -12L24 0L0 12Z', i === -1 ? dbMix(accent, '#ffffff', 0.36) : tone);
+      out += dbFill('M-24 0L0 12L24 0L0 10Z', '#ffffff', 0.66) + '</g>';
+    }
+  } else if (art === 'chip') {
+    for (let t = -12; t <= 12; t += 8) {
+      out += dbStroke('M-23 ' + t + 'L23 ' + t, accent, 2.5) + dbStroke('M' + t + ' -23L' + t + ' 23', accent, 2.5);
+    }
+    out += dbFill(roundedRectPath(-18,-18,36,36,5), accent) + dbFill(roundedRectPath(-15,-15,30,30,3), fill);
+    out += dbFill(roundedRectPath(-10,-10,20,20,2), tone) + dbFill(roundedRectPath(-6,-6,12,12,1), accent);
+  } else {
+    let seal = '';
+    for (let i = 0; i < 32; i++) {
+      const a = i * Math.PI / 16, r = i % 2 ? 22 : 26;
+      seal += (i ? 'L' : 'M') + f2(Math.cos(a)*r) + ' ' + f2(Math.sin(a)*r);
+    }
+    out += dbFill(seal+'Z', accent);
+    if (n.stage) out += dbText(0, 7, String(n.stage).padStart(2,'0'), n.stage < 100 ? 21 : 16, 800, dbInk(accent, fill, 4.5), 'middle');
+    else out += dbFill('M0 -16L4 -4L16 0L4 4L0 16L-4 4L-16 0L-4 -4Z', fill);
+  }
+  return out + '</g>';
+}
+
 async function dbMeasureNodes(nodes, S) {
   S.measure = await dbTextMetrics(S);
   for (const n of nodes) {
     let cardWidth = n.w || S.cardWidth, width = cardWidth - 2 * S.cardPadV;
+    const illustration = dbIllustrationWidth(n,S,cardWidth);
+    width -= illustration;
     if (n.image && S.cardLayout === 'row') width -= S.rowImgSide + S.imgGap;
     if (n.shape === 'diamond') width = cardWidth * 0.5 - 2 * S.cardPadV;
     if (n.shape === 'hexagon') width -= 32;
@@ -3130,7 +3307,7 @@ async function dbMeasureNodes(nodes, S) {
     n.lines = await dbWrap(n.label, Math.max(40, width), S.labelSize, S.labelWeight, S.measure);
     n.details = await dbWrap(n.detail, Math.max(40, width), S.detailSize, 400, S.measure);
     n.textHeight = n.lines.length * S.labelLH + (n.details.length ? n.details.length * S.detailLH + 5 : 0);
-    n.measuredHeight = Math.max(60 * S.scale, 2 * S.cardPadV + (S.cardLayout === 'row' ? Math.max(S.rowImgSide, n.textHeight) : S.imgBand + n.textHeight));
+    n.measuredHeight = Math.max(illustration ? 88 * S.scale : 0, 60 * S.scale, 2 * S.cardPadV + (S.cardLayout === 'row' ? Math.max(S.rowImgSide, n.textHeight) : S.imgBand + n.textHeight));
     if (n.shape === 'diamond') n.measuredHeight = Math.max(2 * (n.textHeight + 2 * S.cardPadV), S.cardWidth * 0.65);
     if (n.shape === 'circle') n.measuredHeight = Math.max(n.measuredHeight, S.cardWidth);
   }
@@ -3146,18 +3323,31 @@ function dbCard(n, S) {
   const subtleLead = !focal && isLeadRoot && !n.fill && !S.inp.nodeFill && (S.look === 'minimal' || S.look === 'soft');
   if (!n.fill && !S.inp.nodeFill && S.look === 'flow') fill = dbMix(n.accent, S.nodeFill, isLeadRoot ? 0.82 : 0.9);
   if (!n.fill && !S.inp.nodeFill && S.look === 'signal') fill = dbMix(n.accent, S.nodeFill, 0.86);
+  if (!n.fill && !S.inp.nodeFill && S.look === 'garden') fill = dbMix(n.accent, S.nodeFill, 0.87);
+  if (!n.fill && !S.inp.nodeFill && S.look === 'story') fill = dbMix(n.accent, S.nodeFill, 0.78);
   if (!n.fill && !S.inp.nodeFill && focal) fill = S.brand.primary;
   const ink = dbInk(fill, S.nodeText, 4.5), detail = dbInk(fill, S.detailColor, 4.5);
   let stroke = color(n.stroke, S.nodeStroke);
   if (subtleLead && !n.stroke && !S.inp.nodeStroke) stroke = S.brand.primary;
   if (S.look === 'orbit' && !n.stroke && !S.inp.nodeStroke) stroke = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, n.accent, 3);
   const width = n.strokeWidth > 0 ? n.strokeWidth : (subtleLead ? Math.max(1.75, S.cardBorderWidth) : S.cardBorderWidth);
-  const geom = shapeGeom(n.shape, n.x, n.y, n.w, n.h, S, stroke, width), d = geom.outline;
+  const geom = shapeGeom(n.shape, n.x, n.y, n.w, n.h, S, stroke, width);
+  const panel = n.shape === 'box' || n.shape === 'rounded';
+  const d = panel && ['paper', 'chip', 'pencil', 'leaf'].includes(S.inp.cardMaterial) ? dbFace(n, S, 0) : geom.outline;
   let out = '<g' + dbCardAttrs(n, S) + ' data-diagram-node="' + esc(n.id) + '">';
   if (d) {
     out += dbShadow(d, S.inp.cardDepth, false, S, n);
+    if (panel && S.inp.cardShading === 'hatch') {
+      let lines = '';
+      const r = n.x+n.w, b = n.y+n.h;
+      for (let x = n.x+12; x <= r+6; x+=5) lines += 'M'+f2(x-9)+' '+f2(b+8)+'L'+f2(x+2)+' '+f2(b-3);
+      for (let y = n.y+6; y <= b; y+=5) lines += 'M'+f2(r-3)+' '+f2(y+10)+'L'+f2(r+7)+' '+f2(y);
+      out += dbStroke(lines,stroke,1.55,0.84);
+    }
+    out += dbSide(d, fill, stroke, width, S);
     out += dbFill(d, fill);
-    if (S.look === 'studio' && S.inp.surfaceHighlight > 0 && (n.shape === 'box' || n.shape === 'rounded' || n.shape === 'pill')) {
+    if (panel) out += dbSurface(n, S, fill, stroke, width);
+    if (S.look === 'studio' && !['paper','chip','leaf','pencil'].includes(S.inp.cardMaterial) && S.inp.surfaceHighlight > 0 && (n.shape === 'box' || n.shape === 'rounded' || n.shape === 'pill')) {
       const r = rectRx(n.shape, n.w, n.h, S);
       for (let i = 0; i < 10; i++) {
         const inset = 0.5 + i * 0.45;
@@ -3182,10 +3372,11 @@ function dbCard(n, S) {
   }
   out += geom.decor;
   const imageSide = n.image ? S.rowImgSide : 0;
-  const available = geom.tb.w - S.cardPadV * 2 - (imageSide ? imageSide + S.imgGap : 0);
+  const illustration = dbIllustrationWidth(n, S, n.w);
+  const available = geom.tb.w - illustration - S.cardPadV * 2 - (imageSide ? imageSide + S.imgGap : 0);
   const textHeight = n.textHeight || 0;
   if (textHeight > geom.tb.h - S.cardPadV || available < 40) note('Some cards need more space for their text. Increase the card width or source box size.');
-  const left = S.cardLayout === 'row', tx = left ? geom.tb.x + S.cardPadV + (imageSide ? imageSide + S.imgGap : 0) : n.x + n.w / 2;
+  const left = S.cardLayout === 'row', tx = left ? geom.tb.x + illustration + S.cardPadV + (imageSide ? imageSide + S.imgGap : 0) : n.x + n.w / 2;
   let ty = geom.tb.y + (geom.tb.h - textHeight) / 2;
   if (n.image) {
     let iw = left ? imageSide : Math.min(S.imgH, n.w - 2 * S.cardPadV), ih = iw;
@@ -3230,7 +3421,7 @@ function dbCycle(nodes, S, inp, bb) {
     const d = 'M' + f2(p.x) + ' ' + f2(p.y) + (inp.cycleCurved === false ? 'L' : 'Q' + f2(cx) + ' ' + f2(cy) + ' ') + f2(q.x) + ' ' + f2(q.y);
     const route = { d: d, points: dbSample(d) }, gradient = !inp.edgeColor && inp.connectionPaint === 'gradient';
     const col = gradient || inp.connectionPaint === 'branch' ? n.accent : S.edgeColor, end = gradient ? target.accent : col;
-    behind += '<g' + dbCanvasAttrs('cycleCurved', n.label + ' → ' + target.label, 'cycleCurved connectionPaint arrowHead directionMarkers') + '>';
+    behind += '<g' + dbCanvasAttrs('cycleCurved', n.label + ' → ' + target.label, 'cycleCurved connectionPaint lineFinish arrowHead directionMarkers') + '>';
     behind += dbPaintRoute(route, col, end, S.arrowWidth, S.arrowStyle, S, gradient);
     behind += dbRouteHeads(route, {}, col, end, S.arrowWidth, S);
     behind += '<path d="' + esc(d) + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" data-export-hide=""/></g>';
@@ -3302,7 +3493,7 @@ function dbProcess(nodes, rawEdges, S, dir) {
   const queue = []; indegree.forEach((degree, i) => { if (!degree) queue.push(i); });
   for (let q = 0; q < queue.length; q++) links[queue[q]].forEach((to) => { ranks[to] = Math.max(ranks[to], ranks[queue[q]] + spans[queue[q]]); if (--indegree[to] === 0) queue.push(to); });
   const rows = [];
-  nodes.forEach((n) => { const rank = ranks[component.get(n.id)] + local.get(n.id); if (!rows[rank]) rows[rank] = []; rows[rank].push(n); });
+  nodes.forEach((n) => { const rank = ranks[component.get(n.id)] + local.get(n.id); if (!rows[rank]) rows[rank] = []; n.stage = rank + 1; rows[rank].push(n); });
   let horizontal = dir === 'right', main = 0;
   rows.forEach((row) => {
     row.forEach((n) => { n.w = S.cardWidth; n.h = Math.max(n.measuredHeight, horizontal ? Math.max(next.get(n.id).length, incoming.get(n.id) || 0) * 18 + 24 : 0); });
@@ -3431,7 +3622,9 @@ function dbRoute(A, B, S, boxes, fromFraction, toFraction, routeMode, lane, tree
   else if (horizontal && Math.abs(B.cx - A.cx) < Math.max(A.hw, B.hw) && B.cy > A.cy + A.hh) { horizontal = false; forward = true; sideA = 'bottom'; sideB = 'top'; }
   else if (horizontal && Math.abs(B.cx - A.cx) < Math.max(A.hw, B.hw)) { sideA = 'right'; sideB = 'right'; }
   else if (!forward) { sideA = horizontal ? 'top' : 'left'; sideB = sideA; }
-  const gap = Math.max(5, S.arrowWidth * 2), a = dbPort(A, sideA, fromFraction, gap), b = dbPort(B, sideB, toFraction, gap);
+  const gap = (side) => Math.max(5, S.arrowWidth * 2) + (S.inp.cardShading === 'extruded' && side === 'bottom' ? 10
+    : ['offset', 'hatch'].includes(S.inp.cardShading) && (side === 'bottom' || side === 'right') ? 7 : 0);
+  const a = dbPort(A, sideA, fromFraction, gap(sideA)), b = dbPort(B, sideB, toFraction, gap(sideB));
   const landing = Math.max(16, clamp(3.5 * S.arrowWidth, 6, 10) + 6);
   const aa = { x: a.x + a.ux * landing, y: a.y + a.uy * landing }, bb = { x: b.x + b.ux * landing, y: b.y + b.uy * landing };
   const candidates = [], pad = 8 + Math.max(0, Number(S.inp.cardDepth)) * 5;
@@ -3593,7 +3786,8 @@ function dbShadow(d, amount, line, S, node) {
     const spread = i / layers * amount * blur / 2, alpha = 0.01 + (layers - i) * 0.002;
     if (node) {
       const expanded = shapeGeom(node.shape, node.x-spread, node.y-spread, node.w+2*spread, node.h+2*spread, Object.assign({},S,{cornerRadius:S.cornerRadius+spread}), colour, 0);
-      out += dbFill(expanded.outline, colour, alpha);
+      const custom = ['box','rounded'].includes(node.shape) && ['chip','leaf','pencil','paper'].includes(S.inp.cardMaterial);
+      out += dbFill(custom ? dbFace(node,S,-spread) : expanded.outline, colour, alpha);
     } else out += dbStroke(d, colour, Math.max(0.3, spread * 2), alpha);
   }
   out += dbFill(d, colour, line ? 0.04 : 0.05);
@@ -3631,6 +3825,65 @@ function dbRamp(from, to, S) {
   }
   return Array.from({ length: 65 }, (_, i) => dbMix(from, to, i / 64));
 }
+// Resampled points are equally spaced along the route. Draw in the local
+// tangent frame so twists, leaves and joints turn with an elbow or curve.
+function dbLineFrame(points, index) {
+  const a = points[Math.max(0,index-1)], b = points[Math.min(points.length-1,index+1)], p = points[index];
+  const length = Math.hypot(b.x-a.x,b.y-a.y) || 1, ux = (b.x-a.x)/length, uy = (b.y-a.y)/length;
+  return (x,y) => f2(p.x+x*ux-y*uy) + ' ' + f2(p.y+x*uy+y*ux);
+}
+function dbFibre(points, width, finish, ramp) {
+  const last = points.length-1;
+  if (last < 2) return '';
+  const length = points[last].distance;
+  const colour = i => ramp[Math.round(i/last*(ramp.length-1))];
+  const dark = dbMix(ramp[0], '#071324', 0.42), light = dbMix(ramp[0], '#ffffff', 0.7);
+  let out = '';
+  if (finish === 'ink') {
+    // A seeded second pass retraces the line, tapering to its actual endpoints.
+    const seed = dbHash(JSON.stringify([points[0],points[last]]));
+    for (let pass = 0; pass < 2; pass++) {
+      let d = '';
+      for (let i = 0; i <= last; i++) {
+        const noise = ((dbHash(seed + '/' + pass + '/' + i) >> 8) % 1000) / 1000;
+        const taper = Math.min(1,i/4,(last-i)/4);
+        const drift = (pass ? -2.4 : 1.8) + noise * 1.5 + 1.2*Math.sin(points[i].distance/11 + pass);
+        d += (i ? 'L' : 'M') + dbLineFrame(points,i)(0,drift*taper);
+      }
+      out += dbStroke(d, ramp[pass ? ramp.length-1 : 0], Math.min(1.4,width*0.42), pass ? 0.65 : 0.9);
+    }
+  } else if (finish === 'rope') {
+    const r = width/2 + 1.6;
+    const count = Math.min(64,Math.floor(length/Math.max(6,1.7*r)));
+    let twists = '', fibres = '';
+    for (let j = 0; j < count; j++) {
+      const p = dbLineFrame(points,Math.round(last*(j+0.5)/count));
+      const strand = dx => 'M'+p(dx-r*0.6,r)+'Q'+p(dx-r*0.65,-r*0.35)+' '+p(dx+r*0.6,-r);
+      twists += strand(0);
+      fibres += strand(2);
+    }
+    if (twists) out += dbStroke(twists,dark,1.7) + dbStroke(fibres,light,1.4);
+  } else if (finish === 'pipe' && length > 38) {
+    const unit = Math.min(1.5, (width + 4)/8), r = width/2+4*unit;
+    for (const fraction of length < 84 ? [0.5] : [0.22,0.78]) {
+      const i = Math.round(last*fraction), p = dbLineFrame(points,i);
+      const strip = (x,w,h,c) => dbFill('M'+p(x,-h)+'L'+p(x+w,-h)+'L'+p(x+w,h)+'L'+p(x,h)+'Z',c);
+      out += strip(-4*unit,8*unit,r,dark) + strip(-2.6*unit,5.2*unit,r-1,colour(i)) + strip(-2*unit,2*unit,r-1,light);
+    }
+  } else if (finish === 'vine') {
+    const count = Math.min(18,Math.floor((length-22)/23)), u = Math.min(1.15,0.59+width*0.14);
+    for (let j = 1; j <= count; j++) {
+      const i = Math.round(last*(length-10)/length*j/(count+1)), p = dbLineFrame(points,i);
+      const leaf = (x,y) => p(x*u,y*u*(j%2 ? 1 : -1));
+      const face = 'M'+leaf(-4,0)+'Q'+leaf(-6,12)+' '+leaf(10,15)+'Q'+leaf(11,4)+' '+leaf(-4,0)+'Z';
+      out += dbFill(face,colour(i));
+      out += dbFill('M'+leaf(-4,0)+'Q'+leaf(-6,12)+' '+leaf(10,15)+'Z',light,0.57);
+      out += dbStroke('M'+leaf(-5,-1)+'L'+leaf(6,11),light,1.1);
+    }
+  }
+  return out;
+}
+
 function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
   let out = '';
   if (S.inp.lineDepth > 0 && style === 'solid') {
@@ -3643,12 +3896,29 @@ function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
   const ground = S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg;
   const casing = gradient && ramp.some((c) => contrastRatio(relLuminance(c), relLuminance(ground)) < 3);
   if (casing && style === 'solid') out += dbStroke(route.d, S.edgeColor, width + 1.25);
+  let core = '';
+  const finish = style === 'solid' && S.inp.lineFinish;
+  if (finish === 'rope') {
+    out += dbStroke(route.d, dbMix(col, '#071324', 0.42), width+5);
+    out += dbStroke(route.d, dbMix(col, '#ffffff', 0.42), width+3);
+  } else if (finish === 'glow') {
+    for (let i = 4; i > 0; i--) out += dbStroke(route.d, col, width + i * 4, 0.06 + (4-i)*0.04);
+    core = dbStroke(route.d, '#ffffff', width * 0.4, 0.86);
+  } else if (finish === 'rails') {
+    core = dbStroke(route.d, ground, width * 1.12);
+    width *= 2.4;
+  } else if (finish === 'pipe') {
+    out += dbStroke(route.d, dbMix(col, '#091629', 0.5), width + 4);
+    out += dbStroke(route.d, col, width + 2);
+    core = dbStroke(route.d, '#ffffff', width * 0.5, 0.6);
+  }
+  if (['ink','pipe','rope','vine'].includes(finish)) core += dbFibre(points, width, finish, ramp);
   if (S.inp.linkMotion && width > 0 && style === 'solid') {
-    out += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
+    core += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
       + '" opacity="0" stroke-width="' + f2(width + 5) + '" stroke-linecap="round" stroke-dasharray="14 106" d="' + esc(route.d) + '"/>';
   }
   // A uniform ramp needs just one path, even on a long curved route.
-  if (style === 'solid' && ramp.every((c) => c === ramp[0])) return out + dbStroke(route.d, ramp[0], width);
+  if (style === 'solid' && ramp.every((c) => c === ramp[0])) return out + dbStroke(route.d, ramp[0], width) + core;
   if (style === 'dotted' && points.length > 1) {
     const total = points[points.length - 1].distance, count = Math.min(320, Math.max(1, Math.floor(total / Math.max(3, width * 3))));
     let index = 1;
@@ -3677,7 +3947,7 @@ function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
     if (casing && style !== 'solid') out += dbStroke(d, S.edgeColor, width + 1.25);
     out += dbStroke(d, paint, width);
   }
-  return out;
+  return out + core;
 }
 function dbEnvelope(points, width) {
   if (points.length < 2) return '';
@@ -3724,15 +3994,32 @@ async function dbEdges(raw, nodeById, layerById, bg, bb, S) {
   Object.keys(nodeById).forEach((id) => { const box = anchorOf(id, nodeById, layerById); box.id = id; lookup.set(id, box); boxes.push(box); });
   Object.keys(layerById).forEach((id) => { if (!lookup.has(id)) lookup.set(id, anchorOf(id, nodeById, layerById)); });
   if (edges.length > 900) throw new Error('Use at most 900 connections per diagram.');
-  const fromCounts = new Map(), toCounts = new Map(), fromSeen = new Map(), toSeen = new Map();
-  edges.forEach((edge) => { const a = slug(edge.from), b = slug(edge.to); fromCounts.set(a,(fromCounts.get(a)||0)+1); toCounts.set(b,(toCounts.get(b)||0)+1); });
+  // Match ports to the opposite cards in visual order. Otherwise two thick
+  // incoming lines can cross at the last bend simply due to input order.
+  function fractions(start, end) {
+    const groups = new Map(), result = [];
+    const axis = S.routeDirection === 'right' ? 'cy' : 'cx';
+    edges.forEach((edge, index) => {
+      const id = slug(edge[start]);
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push({ index, pos: lookup.get(slug(edge[end]))?.[axis] || 0 });
+    });
+    groups.forEach((group) => {
+      const decorated = S.inp.lineFinish && S.inp.lineFinish !== 'plain';
+      if (decorated) group.sort((a,b) => a.pos-b.pos);
+      group.forEach(({ index }, i) => {
+        result[index] = decorated ? (i+0.5)/group.length : (i+1)/(group.length+1);
+      });
+    });
+    return result;
+  }
+  const starts = fractions('from','to'), ends = fractions('to','from');
   for (let i = 0; i < edges.length; i++) {
     const edge = edges[i], from = slug(edge.from), to = slug(edge.to), A = lookup.get(from), B = lookup.get(to);
     if (!A || !B) { unresolved++; continue; }
-    const fi = (fromSeen.get(from)||0)+1, ti = (toSeen.get(to)||0)+1; fromSeen.set(from,fi); toSeen.set(to,ti);
     let mode = edge.route && edge.route !== 'auto' ? edge.route : S.inp.connectionRoute;
     if (!mode || mode === 'auto') mode = S.diagramType === 'mindmap' ? 'curve' : 'elbow';
-    const route = dbRoute(A, B, S, boxes, fi/(fromCounts.get(from)+1), ti/(toCounts.get(to)+1), mode, i % 4, edge._auto);
+    const route = dbRoute(A, B, S, boxes, starts[i], ends[i], mode, i % 4, edge._auto);
     const node = nodeById[from], target = nodeById[to];
     const override = S.inp.importColours === 'brand' ? '' : edge.color;
     let col = color(override, color(S.inp.edgeColor, S.inp.connectionPaint === 'branch' ? node?.accent || S.edgeColor : S.edgeColor)), endCol = col;
@@ -3742,7 +4029,7 @@ async function dbEdges(raw, nodeById, layerById, bg, bb, S) {
     const formWidth = S.inp.connectionForm === 'ribbon' ? Math.max(8, w * 5) : w;
     const style = edge.style || S.arrowStyle;
     const ref = S.sourceInput === 'nodes' ? Number.isInteger(edge._inputIndex) ? 'arrows:' + edge._inputIndex : 'connectionRoute' : S.sourceInput;
-    const settings = ref.startsWith('arrows:') ? ['label', 'style', 'color', 'head', 'route'].map((field) => ref + ':' + field).join(' ') : 'connectionRoute directionMarkers connectionPaint connectionForm';
+    const settings = ref.startsWith('arrows:') ? ['label', 'style', 'color', 'head', 'route'].map((field) => ref + ':' + field).join(' ') : 'connectionRoute directionMarkers connectionPaint connectionForm lineFinish';
     const attrs = dbCanvasAttrs(ref, (node?.label || from) + ' → ' + (target?.label || to), settings);
     out += '<g' + attrs + ' data-diagram-edge="' + esc(from + ':' + to + ':' + i) + '">' + dbPaintRoute(route, col, endCol, formWidth, style, S, gradient);
     out += '<path d="' + esc(route.d) + '" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" data-export-hide=""/>';
