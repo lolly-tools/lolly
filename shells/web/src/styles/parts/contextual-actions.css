@@ -7,12 +7,14 @@
     inset-inline: calc(var(--sp-4) + var(--safe-left)) calc(var(--sp-4) + var(--safe-right));
     top: auto;
     bottom: calc(var(--stage-reserve-bottom, 0px) + var(--sp-3) + var(--safe-bottom) + var(--vv-bottom, 0px));
-    z-index: 22;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
     inline-size: fit-content;
     max-inline-size: min(860px, calc(100% - var(--sp-6) - var(--safe-left) - var(--safe-right)));
+    max-block-size: max(2.5rem, calc(100% - var(--stage-reserve-top, var(--design-topbar-h, 52px)) - var(--stage-reserve-bottom, 0px) - var(--sp-4) - var(--safe-top) - var(--safe-bottom) - var(--vv-bottom, 0px)));
+    overflow-y: auto;
     margin-inline: auto;
     padding: var(--sp-1) var(--sp-2);
     color: var(--ui-color-text-default);
@@ -48,12 +50,28 @@
     inset: auto;
     inline-size: auto;
     max-inline-size: 100%;
+    max-block-size: none;
+    overflow-y: visible;
     margin: var(--sp-3) 0 0;
     z-index: auto;
     background: var(--ui-color-surface-raised);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: var(--ui-edge-faint);
+  }
+
+  @media (max-height: 440px) {
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__main {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__actions,
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__utility {
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
+    }
   }
 
   .ctx-bar[data-ctx-dock="inline"] .ctx-bar__drag {
@@ -194,7 +212,7 @@
     position: absolute;
     inset-inline-end: calc(var(--sp-4) + var(--safe-right));
     bottom: calc(var(--stage-reserve-bottom, 0px) + var(--sp-3) + var(--safe-bottom) + var(--vv-bottom, 0px));
-    z-index: 22;
+    z-index: 20;
     appearance: none;
     display: inline-flex;
     align-items: center;
