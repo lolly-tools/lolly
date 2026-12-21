@@ -379,6 +379,11 @@ var init_tool_schema = __esm({
               },
               description: "Section labels (input.section values) whose controls render in a denser 2-column grid instead of one control per row. A chrome-only presentation hint for input-dense pro tools; it never changes the input model, URL encoding, or determinism, and collapses back to one column on narrow panels/large-text. Wide controls (vector, blocks, textarea, asset, colour) still span the full width."
             },
+            themeModeInput: {
+              type: "string",
+              minLength: 1,
+              description: "A system/light/dark input superseded by the document mode. The web shell maps old values to the shared choice when the design system offers both modes. Otherwise the original input remains available."
+            },
             themeChoicesAfter: {
               type: "string",
               minLength: 1,
