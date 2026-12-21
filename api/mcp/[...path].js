@@ -153474,16 +153474,27 @@ function checkRoom(theme, room, opts = {}) {
     rows: rows3
   };
 }
+function colourwayPage(theme, surface, accent) {
+  if (!accent || theme === "brand" || surface.toLowerCase() !== (theme === "light" ? "#ffffff" : "#000000")) return null;
+  const lead = HEX4.test(accent) ? hexToOklch(accent) : null;
+  if (!lead || lead.c < 0.025) return null;
+  if (theme === "dark") return oklchToHex({ l: 0.185, c: Math.min(lead.c * 0.1, 0.015), h: lead.h });
+  const cool = lead.h >= 200 && lead.h <= 285;
+  const c = Math.min(lead.c * 0.1, 0.015) * (cool ? 0.35 : 1);
+  return oklchToHex({ l: 0.972, c, h: lead.h >= 315 ? 25 : lead.h });
+}
 function readInterfaceRoom(theme, sources, opts = {}) {
   if (sources.chrome.page) {
     const room2 = deriveRoom(theme, sources.chrome);
     return room2 ? { source: "stated", ...checkRoom(theme, room2, opts) } : null;
   }
   const surface = sources.semantic?.surface;
-  const page3 = surface ? derivedPage(theme, surface) : null;
+  const tint = surface && colourwayPage(theme, surface, sources.colourwayAccent);
+  const page3 = tint || (surface ? derivedPage(theme, surface) : null);
   if (!page3) return null;
   const room = deriveRoom(theme, {
     page: page3,
+    ...tint && theme === "light" ? { raised: "#ffffff" } : {},
     ...sources.semantic?.text ? { ink: sources.semantic.text } : {},
     ...sources.semantic?.muted ? { "muted-ink": sources.semantic.muted } : {}
   });
@@ -153531,8 +153542,11 @@ function interfaceRoomOf(doc, opts = {}) {
   const out = { rooms: [], issues: [] };
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) return out;
   const themes = ["light", "dark"];
+  let hasColourways = false;
   try {
-    if (createTokenSet(doc).themes().some((t) => t.name === "brand")) themes.push("brand");
+    const options2 = createTokenSet(doc).themes();
+    hasColourways = options2.filter((t) => t.kind === "colourway").length > 1;
+    if (options2.some((t) => t.name === "brand")) themes.push("brand");
   } catch {
     return out;
   }
@@ -153553,7 +153567,8 @@ function interfaceRoomOf(doc, opts = {}) {
       text: resolvedToHex(set.resolve("{color.semantic.text}")),
       muted: resolvedToHex(set.resolve("{color.semantic.muted}"))
     };
-    const reading = readInterfaceRoom(theme, { chrome, semantic }, opts);
+    const colourwayAccent = hasColourways && !chrome.page ? resolvedToHex(set.resolve("{color.chrome.accent}")) ?? resolvedToHex(set.resolve("{color.semantic.primary}")) : null;
+    const reading = readInterfaceRoom(theme, { chrome, semantic, colourwayAccent }, opts);
     if (!reading) continue;
     out.rooms.push(reading);
     if (reading.source === "stated" || reading.outcome === "refused") out.issues.push(...roomFindings(reading));

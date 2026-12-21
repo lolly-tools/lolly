@@ -1,7 +1,7 @@
 {
  "v": 1,
  "source": {
-  "fingerprint": "b347a2f7fb143f4fe5e14da4849ef3dc"
+  "fingerprint": "ac1f7c3f7c848296e0e7b70910badac2"
  },
  "contexts": {
   "239a8d2ff3ead1e51f23170ad0ba52c0": "light",
@@ -308,9 +308,11 @@
   "record": {
    "version": "1.5.0",
    "light": {
+    "templateId": "landscape-intro",
     "file": "/catalog/previews/covers/record.light.webp"
    },
    "dark": {
+    "templateId": "landscape-intro",
     "file": "/catalog/previews/covers/record.dark.webp"
    }
   },

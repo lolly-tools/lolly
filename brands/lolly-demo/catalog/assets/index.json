@@ -35,8 +35,8 @@
         {
           "format": "json",
           "url": "/catalog/assets/lolly/tokens/demo.json",
-          "checksum": "sha256-W7DYfRnIbIymWj1uQZxrQYKKST7/xtE62uJQuGSKddw=",
-          "size": 56684
+          "checksum": "sha256-1d2EkATKJWBzxbMe6lK2mprE+I+sdeGYHPR2fbyavZI=",
+          "size": 60165
         }
       ]
     },
@@ -55,8 +55,8 @@
         {
           "format": "json",
           "url": "/catalog/assets/lolly/tokens/opal.json",
-          "checksum": "sha256-W7DYfRnIbIymWj1uQZxrQYKKST7/xtE62uJQuGSKddw=",
-          "size": 56684
+          "checksum": "sha256-1d2EkATKJWBzxbMe6lK2mprE+I+sdeGYHPR2fbyavZI=",
+          "size": 60165
         }
       ],
       "deprecated": true,

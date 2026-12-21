@@ -99,3 +99,21 @@ test('designBrief adds interface.room only when a stated room is repaired or ref
   assert.match(brief.interface.room.issues[0]!, /^Light look: the muted ink #8a8a8a reads .* The app uses #[0-9a-f]{6} instead\.$/);
   assert.match(brief.interface.room.issues[1]!, /^Dark look: the page #fcfaf6 is too light for this look .* The app keeps its own room in this look\.$/);
 });
+
+test('only plain white or black without an app page takes a colourway tint', () => {
+  const light = (surface: string, colourwayAccent?: string) =>
+    readInterfaceRoom('light', { chrome: {}, semantic: { surface }, colourwayAccent })?.room;
+  assert.equal(light('#ffffff')?.page, '#ffffff');
+  assert.equal(light('#ffffff', '#111111')?.page, '#ffffff');
+  assert.equal(light('#ffffff', '#30ba78')?.page, '#eef9f2');
+  assert.equal(light('#ffffff', '#30ba78')?.raised, '#ffffff');
+  assert.equal(light('#ffffff', '#2453ff')?.page, '#f4f6f9');
+  assert.equal(light('#ffffff', '#da1889')?.page, '#fff2f1');
+  assert.deepEqual(light('#f5ecdc', '#2453ff'), light('#f5ecdc'));
+  assert.equal(light('#000000', '#30ba78'), undefined);
+  const semantic = { surface: '#000000' };
+  const colourwayAccent = '#30ba78';
+  const dark = readInterfaceRoom('dark', { chrome: {}, semantic, colourwayAccent });
+  assert.ok(dark?.room && dark.room.page !== '#000000');
+  assert.equal(readInterfaceRoom('dark', { chrome: { page: '#000000' }, semantic, colourwayAccent })?.room?.page, '#000000');
+});

@@ -139,7 +139,7 @@ export function chromeIssues(theme: ChromeThemeName, chrome: ChromeTheme, lc: Lc
 /** The tokens surface read here: brand-vars.ts's BrandTokens, which the web bridge answers. */
 export interface ChromeTokens {
   resolve(ref: string, opts?: { theme?: string }): Promise<unknown>;
-  themes?(): Promise<Array<{ name: string }>>;
+  themes?(): Promise<Array<{ name: string; kind?: string }>>;
 }
 
 /** What resolvePackChrome borrows from brand-vars.ts. */
@@ -193,16 +193,27 @@ export async function resolvePackChrome(tokens: ChromeTokens | undefined, measur
   const out: PackChrome = { unsaved: {}, accent: {}, rooms: [], issues: [] };
   if (!tokens) return out;
   const themes: ChromeThemeName[] = ['light', 'dark'];
+  let hasColourways = false;
   try {
-    if ((await tokens.themes?.())?.some((t) => t.name === 'brand')) themes.push('brand');
+    const options = await tokens.themes?.() ?? [];
+    hasColourways = options.filter(t => t.kind === 'colourway').length > 1;
+    if (options.some((t) => t.name === 'brand')) themes.push('brand');
   } catch { /* a document whose themes cannot be listed has no brand chrome */ }
-  const read = await Promise.all(themes.map((theme) => readSlots(tokens, theme, measures.toHex)));
+  const read = await Promise.all(themes.map(async (theme) => {
+    const slots = await readSlots(tokens, theme, measures.toHex);
+    let colourwayAccent = slots.raw.accent ?? null;
+    if (hasColourways && !slots.raw.page && !colourwayAccent) {
+      try { colourwayAccent = measures.toHex(await tokens.resolve('{color.semantic.primary}', { theme })); }
+      catch { /* A missing primary leaves the surface neutral. */ }
+    }
+    return { ...slots, colourwayAccent: hasColourways ? colourwayAccent : null };
+  }));
   themes.forEach((theme, i) => {
-    const { raw, semantic } = read[i] ?? { raw: {}, semantic: {} };
+    const { raw, semantic, colourwayAccent } = read[i]!;
     if (raw.unsaved) out.unsaved[theme] = raw.unsaved;
     if (raw.accent) out.accent![theme] = raw.accent;
     const { accent: _accent, unsaved: _unsaved, ...slots } = raw;
-    const reading = readInterfaceRoom(theme, { chrome: slots, semantic }, { lc: measures.lc });
+    const reading = readInterfaceRoom(theme, { chrome: slots, semantic, colourwayAccent }, { lc: measures.lc });
     if (!reading) return;
     out.rooms!.push(reading);
     if (reading.source === 'stated' || reading.outcome === 'refused') out.issues.push(...roomFindings(reading));

@@ -91,7 +91,8 @@ test('Lolly Demo as shipped: colours counted as Overview counts them, faces and 
     // 101 until Lolly Demo declared its colour roles (plans/352 R6): the colours on Partner
     // and Paper with their links, and Paper and Ink in each of the six colourways. 111 until
     // each role's values in the colourways counted with the role: seven names in two looks.
-    assert.equal(n('all'), '96');
+    // The app adds two light and six dark palette tokens, shared across the six colourways.
+    assert.equal(n('all'), '104');
     for (const id of ['color', 'type', 'logos', 'shape', 'more']) assert.ok(m.$(`[data-tk-sec="${id}"]`), id);
     assert.match(m.$('[data-tk-body="type"] .tk-empty')!.textContent!, /No typeface of your own yet\. Tools use the starter faces below until you choose one\./);
     assert.equal(m.el.querySelectorAll('[data-tk-body="type"] .tk-group .tk-row').length, 4, 'the four faces sit under the Starter head');

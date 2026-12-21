@@ -362,9 +362,11 @@ A design pack can set the app's room for each theme: the page, the cards and sid
 
 The app reads its colours in the canonical option of every theme group other than light and dark. For the colourway group, the app reads the colourway the person chose in **Settings → Appearance**. A design system with [colourways](/info/colourways.html) keeps the app on the person's colourway, or on its canonical lead, while a piece on the canvas uses another. Lolly's blank starter brand states a warm newsprint room this way in its light and dark sets. A design system with no `color.chrome.page` takes a room derived from its semantic surface, text and muted colours; a surface more than `0.1` OKLCH lightness outside the theme's band leaves that theme in Lolly's own room.
 
-**Product look, not marketing look.** The derived page always comes from the brand's surface at low chroma (`<= 0.02`), never from the lead colour. A strongly coloured ground tints every colour judged on the canvas beside the room. When a brand has both a marketing look and a product look, give the app the product look.
+**Keeping colour quiet around the canvas.** Lolly preserves the hue of a coloured surface and limits its OKLCH chroma to 0.02. When a design system offers several colourways and leaves the app page open, a pure white light surface or pure black dark surface can borrow a faint tint from the selected accent. Blues stay close to neutral in Light and pinks pick up a little warmth. The app can deepen a pale focus ring without changing the button fill. A declared page takes precedence.
 
-Lolly Demo's dark set shows the group in place:
+Lolly Demo links the page and edges to its selected colourway. Spearmint keeps Avocado, Morning uses Meringue, Spring uses a warm blush and Beach uses a near-neutral white. Cards and menus stay white in Light. In Dark the panels take a trace of the night accent. Brand uses the light primary for its surfaces and the dark primary for its accent.
+
+Here is a dark set with fixed surfaces like Lolly Demo's Spearmint colourway.
 
 ```json
 {

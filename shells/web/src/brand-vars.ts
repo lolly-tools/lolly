@@ -27,6 +27,7 @@
 // set is the UNION over every importer - touching it here drags createRuntime
 // (Handlebars) + loadTool/validate (Ajv) + c2pa onto first paint. See
 // scripts/check-bundle-budget.ts.
+import { walkInk } from '../../../engine/src/interface-room.ts';
 import { colorToHex, isAlias } from '../../../engine/src/tokens.ts';
 import { parseOklch, oklchToHex, hexToOklch, parseHex, contrastRatio } from '../../../engine/src/brand-derive.ts';
 // Already on the boot path: tokens.ts's colorToHex parses colours with these two.
@@ -1454,6 +1455,11 @@ function chromeSurfaceBlock(theme: ChromeThemeName, chrome: ChromeTheme, dangerR
   // primary when the design system sets one, else the static primary the
   // theme keeps.
   const fillHex = primary ?? STATIC_PRIMARY[theme];
+  // Keep the button fill. A pale accent can need a stronger keyboard focus outline.
+  if (primary && theme !== 'brand' && !visibleRing(primary, resting)) {
+    const ring = walkInk(primary, resting, FOCUS_RING_RATIO);
+    if (ring) decls.push(`  --ring: ${hexToHslTriple(ring)};`);
+  }
   const accent = accentTextDecl(fillHex, accentTextGrounds(resting, [chrome.hover], fillHex));
   if (accent) decls.push(accent);
   return `${CHROME_SEL[theme]} {\n${decls.join('\n')}\n}`;

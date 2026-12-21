@@ -11,8 +11,8 @@
  *   - Derived: no page is stated, so the page is the theme's `color.semantic.surface`
  *     at its own hue, its OKLCH lightness clamped into the theme's band and its
  *     chroma capped at DERIVED_PAGE_MAX_CHROMA. The page is the brand's surface at
- *     low chroma, never its lead colour: a strong ground tints every colour judged
- *     on the canvas. A surface more than DERIVED_PAGE_BAND_REACH outside the band
+ *     low chroma. Plain white or black may take a faint colourway tint. Keep
+ *     the canvas separate. A surface more than DERIVED_PAGE_BAND_REACH outside the band
  *     leaves the theme in Lolly's own room. The inks are `semantic.text` and
  *     `semantic.muted`.
  *
@@ -289,7 +289,22 @@ export function checkRoom(theme: RoomTheme, room: Room, opts: RoomCheckOptions =
 /** What a theme's room is read from: its `color.chrome.*` slots and three semantic slots. */
 export interface RoomSources {
   chrome: Partial<Record<RoomSlot, string>>;
+  /** Selected accent only when the design system offers a choice of colourways. */
+  colourwayAccent?: string | null;
   semantic?: { surface?: string | null; text?: string | null; muted?: string | null };
+}
+
+/** Only an uncoloured white or black ground borrows the accent. Preserve tinted paper,
+ *  dark brand grounds and monochrome palettes. Brand has its own stronger treatment. */
+function colourwayPage(theme: RoomTheme, surface: string, accent?: string | null): string | null {
+  if (!accent || theme === 'brand' || surface.toLowerCase() !== (theme === 'light' ? '#ffffff' : '#000000')) return null;
+  const lead = HEX.test(accent) ? hexToOklch(accent) : null;
+  if (!lead || lead.c < 0.025) return null;
+  if (theme === 'dark') return oklchToHex({ l: 0.185, c: Math.min(lead.c * 0.1, 0.015), h: lead.h });
+  // Ease blue towards neutral and warm pink towards peach on white.
+  const cool = lead.h >= 200 && lead.h <= 285;
+  const c = Math.min(lead.c * 0.1, 0.015) * (cool ? 0.35 : 1);
+  return oklchToHex({ l: 0.972, c, h: lead.h >= 315 ? 25 : lead.h });
 }
 
 /**
@@ -303,10 +318,12 @@ export function readInterfaceRoom(theme: RoomTheme, sources: RoomSources, opts: 
     return room ? { source: 'stated', ...checkRoom(theme, room, opts) } : null;
   }
   const surface = sources.semantic?.surface;
-  const page = surface ? derivedPage(theme, surface) : null;
+  const tint = surface && colourwayPage(theme, surface, sources.colourwayAccent);
+  const page = tint || (surface ? derivedPage(theme, surface) : null);
   if (!page) return null;
   const room = deriveRoom(theme, {
     page,
+    ...(tint && theme === 'light' ? { raised: '#ffffff' } : {}),
     ...(sources.semantic?.text ? { ink: sources.semantic.text } : {}),
     ...(sources.semantic?.muted ? { 'muted-ink': sources.semantic.muted } : {}),
   });
@@ -387,8 +404,11 @@ export function interfaceRoomOf(doc: unknown, opts: { lc?: LcMeasure } = {}): Do
   const out: DocumentRoomReport = { rooms: [], issues: [] };
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return out;
   const themes: RoomTheme[] = ['light', 'dark'];
+  let hasColourways = false;
   try {
-    if (createTokenSet(doc).themes().some((t) => t.name === 'brand')) themes.push('brand');
+    const options = createTokenSet(doc).themes();
+    hasColourways = options.filter(t => t.kind === 'colourway').length > 1;
+    if (options.some((t) => t.name === 'brand')) themes.push('brand');
   } catch { return out; }
   for (const theme of themes) {
     let set: ReturnType<typeof createTokenSet>;
@@ -403,7 +423,10 @@ export function interfaceRoomOf(doc: unknown, opts: { lc?: LcMeasure } = {}): Do
       text: resolvedToHex(set.resolve('{color.semantic.text}')),
       muted: resolvedToHex(set.resolve('{color.semantic.muted}')),
     };
-    const reading = readInterfaceRoom(theme, { chrome, semantic }, opts);
+    const colourwayAccent = hasColourways && !chrome.page
+      ? resolvedToHex(set.resolve('{color.chrome.accent}')) ?? resolvedToHex(set.resolve('{color.semantic.primary}'))
+      : null;
+    const reading = readInterfaceRoom(theme, { chrome, semantic, colourwayAccent }, opts);
     if (!reading) continue;
     out.rooms.push(reading);
     if (reading.source === 'stated' || reading.outcome === 'refused') out.issues.push(...roomFindings(reading));
