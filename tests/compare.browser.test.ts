@@ -126,6 +126,7 @@ test('History compares retained or current snapshots without changing saved or l
       return { state: await host.state.load('design:compare-test'), head: await history.head('design:compare-test'), live };
     });
     const entries = page.locator('.revision-history-entry'); await entries.first().waitFor();
+    await entries.nth(1).locator('summary').click();
     await entries.nth(1).getByRole('checkbox', { name: 'Compare', exact: true }).check();
     await page.getByRole('button', { name: 'Compare with current' }).click();
     await page.getByText('1 change found', { exact: true }).waitFor();

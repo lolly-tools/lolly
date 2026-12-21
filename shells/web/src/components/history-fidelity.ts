@@ -7,7 +7,7 @@ import { isTauriShell } from '../lib/instance-choice.ts';
 import './history-fidelity.css';
 
 const button = (label: string): HTMLButtonElement => {
-  const el = document.createElement('button'); el.type = 'button'; el.className = 'btn'; el.textContent = label; return el;
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'btn btn--ghost btn--sm'; el.textContent = label; return el;
 };
 const paragraph = (label: string): HTMLParagraphElement => {
   const el = document.createElement('p'); el.textContent = label; return el;

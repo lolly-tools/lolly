@@ -116,3 +116,96 @@ test('a viewer gets no Save version form and no restore', async () => {
     dialog.dispatchEvent(new dom.window.Event('cancel', { cancelable: true }));
   } finally { dispose(); container.remove(); }
 });
+
+test('local history renders a connected timeline with grouped header actions, progressive disclosure, smart titles and lazy thumbnails', async () => {
+  const container = document.createElement('div'); document.body.append(container);
+  const w = window as typeof window & { __toolIndex?: { tools?: Array<{ id: string; name: string }> } };
+  const prevIndex = w.__toolIndex;
+  w.__toolIndex = { tools: [{ id: 'design', name: 'Design' }] };
+  const localEntries = [
+    { id: 'rev_3', slot: 'design:1', documentId: 'doc1', parentId: 'rev_2', toolId: 'design', label: 'design', at: '2026-12-19T12:22:00Z', reason: 'automatic' as const, hash: 'h3', bytes: 10, assetRefs: [] },
+    { id: 'rev_2', slot: 'design:1', documentId: 'doc1', parentId: 'rev_1', toolId: 'design', label: 'design', milestone: 'Launch approved', at: '2026-12-19T12:10:00Z', reason: 'save' as const, hash: 'h2', bytes: 10, assetRefs: [] },
+    { id: 'rev_1', slot: 'design:1', documentId: 'doc1', parentId: null, toolId: 'design', label: 'Autumn campaign', at: '2026-12-17T12:00:00Z', reason: 'automatic' as const, hash: 'h1', bytes: 10, assetRefs: [] },
+  ];
+  const previewMap = new Map<string, string | null>([
+    ['rev_3', 'data:image/png;base64,AAAA'],
+    ['rev_2', null],
+    ['rev_1', null],
+  ]);
+  const state = {
+    load: async () => null,
+    save: async () => {},
+    history: {
+      list: async () => ({ entries: localEntries }),
+      read: async () => ({ __toolId: 'design' }),
+      preview: async (id: string) => previewMap.get(id) ?? null,
+      name: async () => {},
+      recovery: { list: async () => ({ entries: [] }), read: async () => null },
+    },
+  };
+  const dispose = openHistoryPanel({ container, state: state as never, slot: () => 'design:1' });
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    await new Promise<void>(resolve => setImmediate(resolve));
+
+    // Header groups Refresh and Close on the right with accessible names.
+    const headerActions = container.querySelector('.revision-history-header-actions')!;
+    assert.ok(headerActions);
+    const headerButtons = [...headerActions.querySelectorAll('button')].map(btn => btn.getAttribute('aria-label'));
+    assert.deepEqual(headerButtons, ['Refresh', 'Close']);
+
+    // Footer links sit in a compact footer bar.
+    assert.ok(container.querySelector('.revision-history-footer a[href="#/p"]'));
+
+    // Period headers show item counts and wrap entries inside .revision-history-timeline.
+    const periods = [...container.querySelectorAll('.revision-history-period')];
+    assert.equal(periods.length, 2);
+    assert.deepEqual(periods.map(p => p.querySelector('.revision-history-period-count')?.textContent), ['2', '1']);
+    assert.ok(periods.every(p => p.querySelector('.revision-history-timeline')));
+
+    // Latest entry is auto-expanded and marked data-latest; older entries start collapsed.
+    const rows = [...container.querySelectorAll<HTMLElement>('.revision-history-entry')];
+    assert.equal(rows.length, 3);
+    assert.equal(rows[0]!.dataset.latest, 'true');
+    assert.equal(rows[0]!.dataset.kind, 'automatic');
+    assert.equal(rows[1]!.dataset.latest, undefined);
+    assert.equal(rows[1]!.dataset.kind, 'milestone');
+    const cards = rows.map(row => row.querySelector<HTMLDetailsElement>('.revision-history-card')!);
+    assert.deepEqual(cards.map(card => card.open), [true, false, false]);
+
+    // Unnamed "design" creation does not repeat raw "design" in This creation scope.
+    const titles = rows.map(row => row.querySelector('.revision-history-title')?.textContent);
+    assert.deepEqual(titles, ['Automatic checkpoint', 'Launch approved', 'Autumn campaign']);
+
+    // Only the revision with a stored preview unhides its lazy thumbnail.
+    const thumbs = rows.map(row => row.querySelector<HTMLImageElement>('.revision-history-thumb')!);
+    assert.equal(thumbs[0]!.hidden, false);
+    assert.equal(thumbs[0]!.loading, 'lazy');
+    assert.equal(thumbs[1]!.hidden, true);
+    assert.equal(thumbs[1]!.hasAttribute('src'), false);
+
+    // Expanding a collapsed row reveals its details and Compare toggle.
+    cards[1]!.querySelector('summary')!.click();
+    assert.equal(cards[1]!.open, true);
+    const compareToggle = rows[1]!.querySelector('.revision-history-compare-toggle');
+    assert.ok(compareToggle);
+    const compareCheck = compareToggle.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    compareCheck.checked = true;
+    compareCheck.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(container.querySelector<HTMLElement>('.revision-history-compare')?.hidden, false);
+
+    // Switching scope to All history displays the friendly tool badge on every row.
+    const scope = container.querySelector<HTMLSelectElement>('.revision-history-scope')!;
+    scope.value = 'all';
+    scope.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const allRows = [...container.querySelectorAll<HTMLElement>('.revision-history-entry')];
+    assert.ok(allRows.every(row => [...row.querySelectorAll('.revision-history-badge')].some(b => b.textContent === 'Design')));
+    assert.equal(allRows[0]!.querySelector('.revision-history-title')?.textContent, 'Design');
+  } finally {
+    w.__toolIndex = prevIndex;
+    dispose();
+    container.remove();
+  }
+});

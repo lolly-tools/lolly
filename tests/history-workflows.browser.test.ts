@@ -34,6 +34,7 @@ test('milestones, comparison, filters and bounded paging work in the History pan
     await page.getByRole('button', { name: 'Keep milestone', exact: true }).click();
     await page.locator('.revision-history-entry strong', { hasText: 'Launch approved' }).waitFor();
     await page.locator('.revision-history-entry').nth(0).getByRole('checkbox', { name: 'Compare', exact: true }).check();
+    await page.locator('.revision-history-entry').nth(1).locator('summary').click();
     await page.locator('.revision-history-entry').nth(1).getByRole('checkbox', { name: 'Compare', exact: true }).check();
     await page.getByText('1 change found', { exact: true }).waitFor();
     assert.equal(await page.locator('.revision-history-comparison-pair figure').count(), 2);

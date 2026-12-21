@@ -1,59 +1,587 @@
 @layer components {
-.revision-history-panel { display:flex; flex-direction:column; gap:var(--ui-space-control-block);   min-height:0; height:100%; overflow:auto; background:var(--ui-color-surface-canvas); color:var(--ui-color-text-default); box-sizing:border-box; }
-.revision-history-panel > header { display:flex; align-items:center; justify-content:space-between; gap:var(--ui-space-control-block); position:sticky; top:0; z-index:1;   padding-block:var(--sp-2); }
-.revision-history-panel h2 { font-size:var(--ui-type-lead); margin:0; }
-.revision-history-status,.revision-history-note { font-size:var(--ui-type-caption); line-height:1.5; margin:0; }
-.revision-history-note { opacity:.7; }
-.revision-history-list { display:flex; flex-direction:column; gap:var(--ui-space-control-block); }
-.revision-history-entry { border:1px solid var(--ui-color-surface-overlay); border-radius:var(--ui-radius-control); padding:var(--ui-space-control-block); display:flex; gap:var(--ui-space-control-block); }
-.revision-history-entry > div { display:flex; flex-direction:column; gap:var(--sp-2); min-width:0; flex:1; }
-.revision-history-entry strong { overflow-wrap:anywhere; font-size:var(--ui-type-label); }
-.revision-history-entry time,.revision-history-entry span { font-size:var(--ui-type-caption); opacity:.75; }
-.revision-history-entry img { width:72px; height:64px; object-fit:contain; border-radius:var(--ui-radius-choice); background:var(--ui-color-surface-muted); }
-.revision-history-resume { font-size:var(--ui-type-caption); overflow-wrap:anywhere; }
-.revision-history-period { display:flex; flex-direction:column; }
-.revision-history-period > summary { cursor:pointer; font-size:var(--ui-type-label); padding-block:var(--ui-space-control-block); }
-.revision-history-period > article { margin-block-end:var(--ui-space-control-block); }
-.revision-history-workflows { display:flex; flex-direction:column; gap:var(--ui-space-control-block); }
-.revision-history-workflows details > :not(summary) { margin-block-start:var(--ui-space-control-block); }
-.revision-history-workflows input,.revision-history-workflows select { max-width:100%; box-sizing:border-box; }
-.revision-history-workflows input[type=search],.revision-history-workflows select { width:100%; }
-.revision-history-workflows summary,.revision-history-workflows label { font-size:var(--ui-type-label); }
-.revision-history-dates { display:flex; gap:var(--ui-space-control-block); }
-.revision-history-dates label { flex:1; min-width:0; }
-.revision-history-dates input { width:100%; }
-.revision-history-actions { display:flex; flex-wrap:wrap; gap:var(--ui-space-control-block); align-items:center; }
-.revision-history-actions label { font-size:var(--ui-type-caption); }
-.revision-history-actions form { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
-.revision-history-actions form input { width:100%; min-width:0; }
-.revision-history-compare { padding:var(--ui-space-control-block); border:1px solid var(--ui-color-border-default); border-radius:var(--ui-radius-control); font-size:var(--ui-type-caption); }
-.revision-history-compare li { overflow-wrap:anywhere; }
-.revision-history-comparison-pair { display:grid; grid-template-columns:1fr 1fr; gap:var(--ui-space-control-block); margin-block:var(--ui-space-control-block); }
-.revision-history-comparison-pair figure { min-width:0; margin:0; }
-.revision-history-comparison-pair img { display:block; width:100%; max-height:var(--preview-h-md,180px); object-fit:contain; background:var(--ui-color-surface-muted); }
-.revision-history-recovery h3 { font-size:var(--ui-type-label); margin:0 0 var(--ui-space-control-block); }
-.revision-history-draft { display:flex; flex-direction:column; gap:var(--sp-2); padding:var(--ui-space-control-block); border:1px solid var(--ui-color-border-default); border-radius:var(--ui-radius-control); }
-.revision-history-draft strong { font-size:var(--ui-type-label); overflow-wrap:anywhere; }
-.revision-history-draft time,.revision-history-draft p { font-size:var(--ui-type-caption); line-height:1.5; margin:0; opacity:.8; }
+.revision-history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-control-block);
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 var(--ui-space-control-inline) var(--ui-space-control-inline);
+  background: var(--ui-color-surface-canvas);
+  color: var(--ui-color-text-default);
+  box-sizing: border-box;
+}
+
+.revision-history-panel [hidden] { display: none; }
+
+/* ── Sticky Header ────────────────────────────────────────────────────────── */
+.revision-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: var(--sp-3) var(--sp-2);
+  background: var(--ui-color-surface-canvas);
+  border-block-end: 1px solid var(--ui-color-border-default);
+}
+
+.revision-history-panel h2 {
+  font-size: var(--ui-type-lead);
+  font-weight: var(--ui-type-weight-section);
+  line-height: 1.2;
+  margin: 0;
+  min-width: 0;
+}
+
+.revision-history-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.revision-history-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--ui-size-control);
+  min-height: var(--ui-size-control);
+  padding: var(--sp-1);
+}
+
+.revision-history-icon-btn svg {
+  width: var(--ui-size-icon-sm);
+  height: var(--ui-size-icon-sm);
+}
+
+/* ── Controls Strip (Scope & Find a version) ──────────────────────────────── */
+.revision-history-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.revision-history-scope {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.revision-history-status,
+.revision-history-note {
+  font-size: var(--ui-type-caption);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.revision-history-note { color: var(--ui-color-text-muted); }
+
+.revision-history-workflows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.revision-history-filter {
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-raised);
+}
+
+.revision-history-filter-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--ui-type-caption);
+  font-weight: var(--ui-type-weight-label);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-filter-summary::-webkit-details-marker { display: none; }
+
+.revision-history-filter-summary:hover,
+.revision-history-filter[open] > .revision-history-filter-summary {
+  color: var(--ui-color-text-default);
+}
+
+.revision-history-filter-summary > svg {
+  width: var(--ui-size-icon-sm);
+  height: var(--ui-size-icon-sm);
+  flex: none;
+}
+
+.revision-history-filter-summary > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.revision-history-filter-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-block-start: 1px solid var(--ui-color-border-default);
+}
+
+.revision-history-workflows input,
+.revision-history-workflows select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.revision-history-workflows input[type=search],
+.revision-history-workflows select { width: 100%; }
+
+.revision-history-workflows label { font-size: var(--ui-type-caption); }
+
+.revision-history-dates {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.revision-history-dates label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-dates input { width: 100%; }
+
+.revision-history-filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+}
+
+/* ── Connected Chronological Timeline ─────────────────────────────────────── */
+.revision-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.revision-history-empty {
+  margin: var(--sp-2) 0;
+  font-size: var(--ui-type-caption);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-period {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.revision-history-period-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-1);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--ui-type-caption);
+  font-weight: var(--ui-type-weight-label);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-period-summary::-webkit-details-marker { display: none; }
+
+.revision-history-period-summary:hover { color: var(--ui-color-text-default); }
+
+.revision-history-period-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.revision-history-period-count {
+  flex: none;
+  padding: 0 var(--sp-2);
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-type-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.revision-history-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--ui-color-text-muted);
+  transform: rotate(-90deg);
+  transition: transform var(--ui-motion-feedback);
+}
+
+.revision-history-chevron svg {
+  width: var(--ui-size-icon-sm);
+  height: var(--ui-size-icon-sm);
+}
+
+.revision-history-period[open] > .revision-history-period-summary > .revision-history-chevron,
+.revision-history-filter[open] > .revision-history-filter-summary > .revision-history-chevron,
+.revision-history-card[open] > .revision-history-row > .revision-history-chevron {
+  transform: rotate(0deg);
+}
+
+.revision-history-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each timeline item sits on a continuous vertical spine (logical inline-start for RTL). */
+.revision-history-entry {
+  position: relative;
+  padding-inline-start: 22px;
+  padding-block: var(--sp-1);
+  min-width: 0;
+}
+
+.revision-history-entry::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ui-color-border-default);
+}
+
+.revision-history-entry:first-child::before { top: 20px; }
+.revision-history-entry:last-child::before { bottom: auto; height: 20px; }
+.revision-history-entry:only-child::before { display: none; }
+
+/* Node dot centred on the 2px vertical rail. */
+.revision-history-entry::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 15px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--ui-radius-pill);
+  box-sizing: border-box;
+  border: 2px solid var(--ui-color-text-muted);
+  background: var(--ui-color-surface-canvas);
+}
+
+.revision-history-entry[data-kind="milestone"]::after,
+.revision-history-entry[data-kind="save"]::after {
+  border-color: var(--ui-color-action-primary);
+  background: var(--ui-color-action-primary);
+}
+
+.revision-history-entry[data-kind="restore"]::after {
+  border-color: var(--ui-color-action-primary);
+  background: var(--ui-color-surface-canvas);
+}
+
+.revision-history-entry[data-kind="recovery"]::after {
+  border-color: var(--ui-color-status-danger);
+  background: var(--ui-color-surface-canvas);
+}
+
+.revision-history-entry[data-latest="true"]::after {
+  border-color: var(--ui-color-action-primary);
+  background: var(--ui-color-action-primary);
+  box-shadow: var(--ui-effect-selection-ring-hover);
+}
+
+/* ── Expandable Event Card ────────────────────────────────────────────────── */
+.revision-history-card {
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-raised);
+  min-width: 0;
+  overflow: hidden;
+  transition: border-color var(--ui-motion-feedback);
+}
+
+.revision-history-card:hover {
+  border-color: var(--ui-color-text-muted);
+}
+
+.revision-history-card[open] {
+  border-color: var(--ui-color-selection-border);
+}
+
+.revision-history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  list-style: none;
+  min-width: 0;
+}
+
+.revision-history-row::-webkit-details-marker { display: none; }
+
+.revision-history-row:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.revision-history-thumb {
+  width: 44px;
+  height: 32px;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--ui-radius-choice);
+  border: 1px solid var(--ui-color-border-default);
+  background: var(--ui-color-surface-muted);
+}
+
+.revision-history-summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.revision-history-headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.revision-history-time {
+  font-size: var(--ui-type-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sp-2);
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--ui-type-help);
+  line-height: 1.5;
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-badge--accent {
+  background: var(--ui-color-selection-surface);
+  color: var(--ui-color-text-accent);
+  font-weight: var(--ui-type-weight-label);
+}
+
+.revision-history-title {
+  font-size: var(--ui-type-label);
+  font-weight: var(--ui-type-weight-label);
+  line-height: 1.3;
+  color: var(--ui-color-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.revision-history-card[open] .revision-history-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.revision-history-subtitle {
+  font-size: var(--ui-type-caption);
+  color: var(--ui-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Expanded Detail Drawer ───────────────────────────────────────────────── */
+.revision-history-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-block-start: 1px solid var(--ui-color-border-default);
+  background: var(--ui-color-surface-canvas);
+}
+
+.revision-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--ui-type-caption);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-meta time,
+.revision-history-meta span {
+  font-size: var(--ui-type-caption);
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-editor {
+  overflow-wrap: anywhere;
+}
+
+.revision-history-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.revision-history-actions {
+  display: contents;
+}
+
+.revision-history-actions form {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-1);
+}
+
+.revision-history-actions form input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.revision-history-compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-raised);
+  font-size: var(--ui-type-caption);
+  color: var(--ui-color-text-default);
+  cursor: pointer;
+}
+
+.revision-history-compare-toggle input {
+  margin: 0;
+  flex: none;
+}
+
+/* ── Compare, Recovery, Save Version, Pager & Footer ─────────────────────── */
+.revision-history-compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--ui-space-control-block);
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-raised);
+  font-size: var(--ui-type-caption);
+}
+
+.revision-history-compare p { margin: 0; }
+.revision-history-compare li { overflow-wrap: anywhere; }
+
+.revision-history-comparison-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+  margin-block: var(--sp-2);
+}
+
+.revision-history-comparison-pair figure { min-width: 0; margin: 0; }
+.revision-history-comparison-pair img { display: block; width: 100%; max-height: var(--preview-h-md, 180px); object-fit: contain; background: var(--ui-color-surface-muted); }
+
+.revision-history-recovery h3 {
+  font-size: var(--ui-type-caption);
+  font-weight: var(--ui-type-weight-label);
+  color: var(--ui-color-text-muted);
+  margin: 0 0 var(--sp-2);
+}
+
+.revision-history-draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--ui-space-control-block);
+  border: 1px solid var(--ui-color-border-default);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-color-surface-raised);
+}
+
+.revision-history-draft strong { font-size: var(--ui-type-label); overflow-wrap: anywhere; }
+.revision-history-draft time,
+.revision-history-draft p { font-size: var(--ui-type-caption); line-height: 1.45; margin: 0; color: var(--ui-color-text-muted); }
+
 /* Save version: an optional name and the button on one line, wrapping when narrow. */
-.revision-history-save { display:flex; flex-wrap:wrap; gap:var(--sp-2); align-items:center; }
-.revision-history-save input { flex:1 1 12rem; min-width:0; box-sizing:border-box; }
+.revision-history-save { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.revision-history-save input { flex: 1 1 10rem; min-width: 0; box-sizing: border-box; }
+
+.revision-history-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.revision-history-pager:not(:has(> :not([hidden]))) { display: none; }
+
+.revision-history-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-block-start: auto;
+  padding-block-start: var(--sp-3);
+  border-block-start: 1px solid var(--ui-color-border-default);
+}
+
 /* One version, larger, with its actions (components/history-version-preview.ts). */
-.history-version-preview { width:min(560px,92vw); }
-.history-version-figure { margin:0 0 var(--ui-space-control-block); }
-.history-version-figure img { display:block; width:100%; max-height:min(52vh,420px); object-fit:contain; border-radius:var(--ui-radius-control); background:var(--ui-color-surface-muted); }
-.history-version-facts { display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--ui-space-control-block); margin:0; font-size:var(--ui-type-caption); color:var(--ui-color-text-muted); }
-.history-version-facts .revision-history-editor { flex-basis:100%; overflow-wrap:anywhere; }
-.history-version-actions { flex-wrap:wrap; }
+.history-version-preview { width: min(560px, 92vw); }
+.history-version-figure { margin: 0 0 var(--ui-space-control-block); }
+.history-version-figure img { display: block; width: 100%; max-height: min(52vh, 420px); object-fit: contain; border-radius: var(--ui-radius-control); background: var(--ui-color-surface-muted); }
+.history-version-facts { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--ui-space-control-block); margin: 0; font-size: var(--ui-type-caption); color: var(--ui-color-text-muted); }
+.history-version-facts .revision-history-editor { flex-basis: 100%; overflow-wrap: anywhere; }
+.history-version-actions { flex-wrap: wrap; }
+
 /* The sheet reaches the screen edge; its column of controls stands inside a side the system holds. */
-.revision-history-mobile { position:fixed; inset:0 0 0 auto; width:min(100%,calc(380px + var(--safe-right))); padding-right:var(--safe-right); z-index:var(--ui-layer-overlay); box-shadow:var(--ui-elevation-sheet); overscroll-behavior:contain; padding-block-start:max(var(--ui-space-panel),var(--safe-top)); }
+.revision-history-mobile {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, calc(380px + var(--safe-right)));
+  padding-right: max(var(--ui-space-control-inline), var(--safe-right));
+  z-index: var(--ui-layer-overlay);
+  box-shadow: var(--ui-elevation-sheet);
+  overscroll-behavior: contain;
+  padding-block-start: max(var(--ui-space-panel), var(--safe-top));
+}
+
 /* Legacy fixed navigation sits above ordinary overlays. A full-height History
  * sheet owns this space until closed; don't leave an invisible focus target. */
-body:has(> .revision-history-mobile) .chrome-topleft { visibility:hidden; }
+body:has(> .revision-history-mobile) .chrome-topleft { visibility: hidden; }
 /* Keep legacy fixed editor controls below the sheet without escalating its
  * z-index. The panel also makes this background inert until it closes. */
-body:has(> .revision-history-mobile) #view { isolation:isolate; }
-@media(max-width:800px) {
-  .chrome-topleft:has(~ .app-history.has-detail) { visibility:hidden; }
+body:has(> .revision-history-mobile) #view { isolation: isolate; }
+
+@media (max-width: 800px) {
+  .chrome-topleft:has(~ .app-history.has-detail) { visibility: hidden; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .revision-history-chevron,
+  .revision-history-card { transition: none; }
+}
+
+html[data-a11y-motion="reduce"] .revision-history-chevron,
+html[data-a11y-motion="reduce"] .revision-history-card { transition: none; }
 }
