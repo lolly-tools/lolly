@@ -70,6 +70,7 @@ import { SWATCH_SECTION, swatchSetOps } from './assets/swatch-set.ts';
 import { userAssetsOps } from './assets/user-assets.ts';
 import { bulkOps } from './assets/bulk.ts';
 import { downloadsOps } from './assets/downloads.ts';
+import { damSendOps } from './assets/send-to-dam.ts';
 import { wiringOps } from './assets/wiring.ts';
 import { readCardSize, readFavStripOn } from '../components/view-options.ts';
 
@@ -116,6 +117,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   cat.userAssets = userAssetsOps(cat);
   cat.bulk = bulkOps(cat);
   cat.downloads = downloadsOps(cat);
+  cat.damSend = damSendOps(cat);
   cat.wiring = wiringOps(cat);
   cat.viewEl = viewEl;
   cat.hostIn = hostIn;
@@ -486,6 +488,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const tabDrop = new AbortController();
   wireBrowseTouchDrag(viewEl, '.cat-tile[data-id][draggable="true"]', tabDrop.signal);
   wireAssetTabDrop((ids) => { void cat.bulk.addToProject(ids); }, tabDrop.signal);
+  const unwireDamDrop = cat.damSend.wireDragDrop();
   // The ground behind the assets follows the app's light or dark scheme until the Dark
   // ground switch says otherwise, so a theme change while the view is open moves it too.
   const groundObserver = new MutationObserver(() => cat.wiring.syncAssetGround());
@@ -508,7 +511,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();
     cat.actionsPopover?.close();
-    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort();
+    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort(); unwireDamDrop();
     // Deferred deletions must not outlive the view that owns their Undo.
     flushUndoToasts();
     cancelArrivalAah();

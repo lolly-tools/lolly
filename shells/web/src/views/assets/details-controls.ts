@@ -9,6 +9,7 @@ import { catalogSubmitter } from '../../lib/catalog-submit.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { workspaceTemplateOf, type WorkspaceTemplate } from '../../lib/workspace-templates.ts';
 import { bindOp, type DetailsCtx } from './details-context.ts';
+import { damDetailsActionHtml } from './send-to-dam.ts';
 import { CHEVRON_RIGHT, CROP_ICON, DOWNLOAD_ICON, EYE_ICON, EYE_OFF_ICON, PENCIL_ICON, REPLACE_ICON, SHARE_ICON, STAR_ICON, TAG_ICON, TRASH_ICON, emojiPackMeta, startableTemplate } from './shared.ts';
 
 interface EditAction {
@@ -94,6 +95,7 @@ export function sidebarHtml(dt: DetailsCtx): string {
     button('share', t('Copy link'), SHARE_ICON, 'cat-act-share'),
     canMobileSurface ? button('pin-widget', t('Pin to widget'), icon('pin'), 'cat-act-pin-widget') : '',
     canMobileSurface ? button('add-sticker', t('Add to stickers'), icon('smile'), 'cat-act-add-sticker') : '',
+    damDetailsActionHtml(ref),
     !shared || ref.meta?.projectFileId ? button('send', t('Send to…'), icon('upload'), 'cat-act-send') : '',
     !shared ? button('prepare', t('Prepare for sharing'), icon('shield')) : '',
   ].join('');

@@ -35,9 +35,15 @@ import type { wiringOps } from './wiring.ts';
 
 import type { CatalogSourceStatus } from '../../lib/asset-source-tree.ts';
 import type { sourcesOps } from './sources.ts';
+export interface DamSendOps {
+  openConfirmDialog(ref: AssetRef, destinationId?: string, dropTargetEl?: HTMLElement | null): void;
+  enhanceSourcesRail(root: HTMLElement): void;
+  wireDragDrop(): () => void;
+}
 export interface CatCtx {
   projects?: ReturnType<typeof import('./projects.ts').projectsOps>;
   remote?: ReturnType<typeof import('./remote.ts').remoteOps>;
+  damSend?: DamSendOps;
   preview?: AssetPreviewOptions;
   detailsOpening?: boolean;
   sourceSelection: string; sourcesOpen: boolean; sourcesToggled?: boolean; sourceExpanded: Set<string>; sourceStatuses: CatalogSourceStatus[]; sourceCanManage: boolean; sourceDispose?: () => void; sourcePrefsKey?: string; sources: ReturnType<typeof sourcesOps>;

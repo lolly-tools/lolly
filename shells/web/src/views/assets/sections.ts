@@ -35,6 +35,7 @@ import { prepareAssetForVerify, setPendingVerify } from '../../lib/verify-handof
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { ASSET_PAGE_SIZE, CAT_ICONS, DOWNLOAD_ICON, emojiPackMeta, emojiPackSource, groundFlipped, showMoreHtml } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
+import { isMobileUploadsFirst, shouldLeadWithUploads } from './send-to-dam.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { layoutAttr, densityAttr } from '../../components/browse-layout.ts';
 import { cardSizeAttr } from '../../components/view-options.ts';
@@ -237,8 +238,17 @@ export const bodyHtml = (cat: CatCtx): string => {
   cat.assetPageItems.clear();
   return bodyMarkup(cat);
 };
-const bodyMarkup = (cat: CatCtx): string =>
-  cat.projects?.active() ? cat.projects.html() : `${cat.remote?.html() ?? ''}${cat.filters.assetsSectionHtml()}${(cat.query || cat.typeFilter !== 'all' || !['all', 'catalog'].includes(cat.sourceSelection ?? 'all')) ? '' : swatchesSectionHtml(cat) + fontsSectionHtml(cat)}`;
+const bodyMarkup = (cat: CatCtx): string => {
+  if (cat.projects?.active()) return cat.projects.html();
+  const remoteHtml = cat.remote?.html() ?? '';
+  const assetsHtml = cat.filters.assetsSectionHtml();
+  const refsHtml = (cat.query || cat.typeFilter !== 'all' || !['all', 'catalog'].includes(cat.sourceSelection ?? 'all'))
+    ? ''
+    : swatchesSectionHtml(cat) + fontsSectionHtml(cat);
+  return isMobileUploadsFirst(cat)
+    ? `${assetsHtml}${remoteHtml}${refsHtml}`
+    : `${remoteHtml}${assetsHtml}${refsHtml}`;
+};
 export const bulkBarHtml = (cat: CatCtx): string => { const { bulkBarCfg } = cat; return buildBulkBar(bulkBarCfg); };
 export function render(cat: CatCtx): void {
   const { viewEl } = cat;
@@ -249,7 +259,7 @@ export function render(cat: CatCtx): void {
         ${cat.tiles.catalogTopbarHtml()}
         <div class="filter-backdrop"${cat.viewOptsOpen ? '' : ' hidden'}></div>
         <h1 class="visually-hidden">${t('Assets')}</h1>
-        <div class="catalog-workspace"><div class="asset-sources-column"><aside class="asset-sources" aria-label="${t('Sources')}"></aside></div><div class="catalog-body">${bodyHtml(cat)}</div></div>
+        <div class="catalog-workspace"><div class="asset-sources-column"><aside class="asset-sources" aria-label="${t('Sources')}"></aside></div><div class="catalog-body"${shouldLeadWithUploads(cat.sourceSelection) ? ' data-mobile-uploads-first="true"' : ''}>${bodyHtml(cat)}</div></div>
         ${bulkBarHtml(cat)}
         ${cat.swatchSet.barHtml()}
       </div>`;
@@ -387,6 +397,8 @@ export function renderBody(cat: CatCtx): void {
   if (!body) { render(cat); return; }
   cat.projects?.sync(); cat.remote?.sync(); cat.remote?.reconcile(); cat.projects?.reconcile();
   cat.bulk.pruneSelection();
+  body.toggleAttribute('data-mobile-uploads-first', shouldLeadWithUploads(cat.sourceSelection));
+  if (shouldLeadWithUploads(cat.sourceSelection)) body.setAttribute('data-mobile-uploads-first', 'true');
   body.innerHTML = bodyHtml(cat);
   mountFavStrip(cat);
   cat.bulk.syncBulkBar();
@@ -414,8 +426,14 @@ export function renderShared(cat: CatCtx): boolean {
   const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
   if (!body || cat.projects?.active()) return false;
   const html = cat.remote?.html() ?? '';
-  body.querySelector(':scope > [data-shared-library]')?.remove();
-  if (html) body.insertAdjacentHTML('afterbegin', html);
+  const existing = body.querySelector(':scope > [data-shared-library]');
+  if (html) {
+    const assetsEl = !existing && isMobileUploadsFirst(cat) ? body.querySelector(':scope > .cat-assets') : null;
+    const target = existing ?? assetsEl ?? body;
+    const position: InsertPosition = existing || assetsEl ? 'afterend' : isMobileUploadsFirst(cat) ? 'beforeend' : 'afterbegin';
+    target.insertAdjacentHTML(position, html);
+  }
+  existing?.remove();
   cat.bulk.pruneSelection();
   cat.bulk.syncBulkBar();
   afterTilesAdded(cat);

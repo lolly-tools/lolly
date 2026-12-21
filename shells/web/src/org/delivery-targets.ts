@@ -208,7 +208,33 @@ export function createOrgDeliveryTarget(
   };
 }
 
+export interface ActiveOrgDeliveryTarget {
+  readonly destination: OrgDeliveryDestination;
+  readonly target: SendTarget;
+}
+
 let activeIds: string[] = [];
+let activeEntries: ActiveOrgDeliveryTarget[] = [];
+
+/** Whether an organisation delivery destination accepts the given file format. */
+export function orgDestinationAcceptsFormat(
+  destination: Pick<OrgDeliveryDestination, 'formats'>,
+  format: string,
+): boolean {
+  const normalized = format.trim().toLowerCase();
+  if (!normalized) return false;
+  return destination.formats.some((entry) => entry.trim().toLowerCase() === normalized);
+}
+
+/** Active organisation-owned delivery targets currently projected for the signed-in user. */
+export function listOrgDeliveryTargets(): readonly ActiveOrgDeliveryTarget[] {
+  return activeEntries.slice();
+}
+
+/** Look up an active organisation delivery target by destination id or registry id. */
+export function findOrgDeliveryTarget(id: string): ActiveOrgDeliveryTarget | undefined {
+  return activeEntries.find((entry) => entry.destination.id === id || entry.target.id === id);
+}
 
 /** Replace the active instance projection atomically from the registry's point
  * of view. Malformed descriptors are ignored; the server remains authoritative. */
@@ -218,6 +244,7 @@ export function applyOrgDeliveryTargets(
 ): void {
   for (const id of activeIds) unregisterSendTarget(id);
   activeIds = [];
+  activeEntries = [];
   if (!Array.isArray(destinations)) return;
   for (const destination of destinations) {
     if (!destination || !/^[a-z0-9][a-z0-9-]*$/i.test(destination.id)
@@ -225,8 +252,10 @@ export function applyOrgDeliveryTargets(
       || !Array.isArray(destination.formats) || !destination.formats.length
       || !Number.isFinite(destination.maxBytes) || destination.maxBytes <= 0) continue;
     const id = registryId(destination.id);
-    registerSendTarget(createOrgDeliveryTarget(destination, instanceName));
+    const target = createOrgDeliveryTarget(destination, instanceName);
+    registerSendTarget(target);
     activeIds.push(id);
+    activeEntries.push({ destination, target });
   }
 }
 

@@ -39,6 +39,7 @@ export function mount(cat: CatCtx): void {
   cat.sourceDispose = mountAssetSourceNavigation(root, tree, cat.sourceSelection, cat.sourceExpanded, cat.sourceStatuses, id => {
     cat.sourceSelection = id; updateRouteParams({ sourceNode: id === 'all' ? null : id }); cat.sections.renderBody();
   }, () => { if (cat.sourcePrefsKey) void cat.host.state.save(cat.sourcePrefsKey, { expanded: [...cat.sourceExpanded].slice(0, 256) }).catch(() => {}); });
+  cat.damSend?.enhanceSourcesRail(root);
   const actions = document.createElement('div'); actions.className = 'asset-source-actions';
   // Projects is a source in the tree above and a tab in the top bar, so the rail does
   // not offer a third way there.

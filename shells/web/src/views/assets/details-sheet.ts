@@ -33,6 +33,7 @@ import { destroyLottiePlayers, lottiePlayerFor, mountLottieMarker } from '../lot
 import { extractAssetMetadata, leavesOriginalUnread, metadataFromBytes, recordedMetadata } from '../../lib/asset-metadata.ts';
 import { mergeMetaRows, metaRow } from '../../lib/meta-rows.ts';
 import { approvedRow, openApprovedRequest } from './approved-row.ts';
+import { parseDamSendAction } from './send-to-dam.ts';
 import { formatMetaInstant } from '../../lib/meta-dates.ts';
 import { analyzeVerifyText } from '../valid-text.ts';
 import { categoryLabel, libCategory } from '../../lib/asset-category.ts';
@@ -1561,6 +1562,7 @@ export function wireSheetEvents(dt: DetailsCtx): void {
       openPreparation(host, [new File([bytes.slice().buffer as ArrayBuffer], filename)]);
     }
     else if (act === 'send') { await cat.downloads.openSendDialog(ref); }
+    else if (parseDamSendAction(act)) { cat.damSend?.openConfirmDialog(ref, parseDamSendAction(act)?.destinationId); }
     else if (act === 'darkroom') {
       // Refined edits happen in the Darkroom tool, seeded with THIS image. The
       // asset input takes the library id straight off the URL; every other input
