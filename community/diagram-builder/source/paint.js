@@ -101,6 +101,10 @@ export function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
   const ground = S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg;
   const casing = gradient && ramp.some((c) => contrastRatio(relLuminance(c), relLuminance(ground)) < 3);
   if (casing && style === 'solid') out += dbStroke(route.d, S.edgeColor, width + 1.25);
+  if (S.inp.linkMotion && width > 0 && style === 'solid') {
+    out += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
+      + '" opacity="0" stroke-width="' + f2(width + 5) + '" stroke-linecap="round" stroke-dasharray="14 106" d="' + esc(route.d) + '"/>';
+  }
   if (!gradient && style === 'solid') return out + dbStroke(route.d, col, width);
   if (style === 'dotted' && points.length > 1) {
     const total = points[points.length - 1].distance, count = Math.min(320, Math.max(1, Math.floor(total / Math.max(3, width * 3))));

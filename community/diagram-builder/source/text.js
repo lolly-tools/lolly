@@ -76,10 +76,12 @@ export function dbCard(n, S) {
   let fill = color(n.fill, S.nodeFill), focal = n.emphasis === 'accent' || (isLeadRoot && S.inp.focalEmphasis === 'first');
   const subtleLead = !focal && isLeadRoot && !n.fill && !S.inp.nodeFill && (S.look === 'minimal' || S.look === 'soft');
   if (!n.fill && !S.inp.nodeFill && S.look === 'flow') fill = dbMix(n.accent, S.nodeFill, isLeadRoot ? 0.82 : 0.9);
+  if (!n.fill && !S.inp.nodeFill && S.look === 'signal') fill = dbMix(n.accent, S.nodeFill, 0.86);
   if (!n.fill && !S.inp.nodeFill && focal) fill = S.brand.primary;
   const ink = dbInk(fill, S.nodeText, 4.5), detail = dbInk(fill, S.detailColor, 4.5);
   let stroke = color(n.stroke, S.nodeStroke);
   if (subtleLead && !n.stroke && !S.inp.nodeStroke) stroke = S.brand.primary;
+  if (S.look === 'orbit' && !n.stroke && !S.inp.nodeStroke) stroke = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, n.accent, 3);
   const width = n.strokeWidth > 0 ? n.strokeWidth : (subtleLead ? Math.max(1.75, S.cardBorderWidth) : S.cardBorderWidth);
   const geom = shapeGeom(n.shape, n.x, n.y, n.w, n.h, S, stroke, width), d = geom.outline;
   let out = '<g' + dbCardAttrs(n, S) + ' data-diagram-node="' + esc(n.id) + '">';
@@ -95,6 +97,17 @@ export function dbCard(n, S) {
       }
     }
     if (width > 0) out += dbStroke(d, stroke, width);
+    if ((S.look === 'signal' || S.look === 'orbit') && (n.shape === 'box' || n.shape === 'rounded') && n.h >= 40 && n.w >= 64) {
+      const motif = dbInk(fill, n.accent, 3);
+      const unit = Math.min(S.cardPadV / 12, n.h / 56, 1.5);
+      const cx = n.x + 7 * unit, cy = n.y + n.h / 2;
+      if (S.look === 'signal') {
+        const length = Math.min(n.h * 0.6, 48 * unit);
+        out += dbFill(roundedRectPath(cx - 3 * unit, cy - length / 2, 6 * unit, length, unit), motif);
+      } else {
+        out += dbFill(circlePath(cx, cy, 4 * unit), motif) + dbFill(circlePath(cx, cy, 2 * unit), fill);
+      }
+    }
     if (subtleLead && (n.shape === 'rounded' || n.shape === 'box') && n.w > 36) out += dbFill(roundedRectPath(n.x + 14, n.y + 1, Math.max(12, n.w - 28), 3, 1.5), S.brand.primary);
     if (S.look === 'editorial' && !focal && (n.shape === 'rounded' || n.shape === 'box')) out += dbFill(roundedRectPath(n.x + 1, n.y + 13, 3, Math.max(8, n.h - 26), 1.5), n.accent);
   }

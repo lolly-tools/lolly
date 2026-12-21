@@ -1253,7 +1253,7 @@ body[data-lolly-portable] .ag-screen {
   margin-bottom: calc(10 * var(--ag-u));
 }
 
-/* Eight treatments share the same reading order and design-system palette. */
+/* The treatments share the same reading order and design-system palette. */
 .ag-look-editorial { --ag-radius: 0px; }
 .ag-look-editorial .ag-screen-card {
   background: transparent;
@@ -1415,3 +1415,70 @@ body[data-lolly-portable] .ag-screen {
 .ag-track-label { font-weight: var(--ag-body-weight, 600); }
 .ag-session-start { font-weight: var(--ag-heading-weight, 700); }
 .ag-cell-name, .ag-lname { font-family: var(--ag-font-heading, var(--font-display, var(--font-brand, sans-serif))); font-weight: var(--ag-heading-weight, 600); }
+
+/* Track colour pairs are checked by the presentation before the cards are laid out. */
+.ag-look-signal .ag-screen-head,
+.ag-style-signal .ag-head {
+  background: var(--ag-header-paper);
+  color: var(--ag-header-ink);
+  padding: max(14px, calc(26px * var(--ag-scale, 1)));
+  border: 0;
+}
+.ag-look-signal .ag-screen-head h1 { max-width: none; }
+.ag-look-signal .ag-brand-logo {
+  background: var(--ag-paper);
+  object-position: center;
+  padding: max(5px, calc(10px * var(--ag-scale)));
+  top: max(8px, calc(16px * var(--ag-scale)));
+  right: max(8px, calc(16px * var(--ag-scale)));
+  border-radius: var(--ag-brand-radius, 4px);
+}
+.ag-style-signal .ag-sub { color: var(--ag-header-ink); }
+.ag-style-signal .ag-legend-item { background: var(--ag-paper); color: var(--ag-ink); }
+.ag-style-signal .ag-head-logo { background: var(--ag-paper); }
+.ag-look-signal .ag-screen-card {
+  border: 2px solid var(--track);
+  border-inline-start-width: max(6px, calc(14px * var(--ag-scale)));
+}
+.ag-look-signal .ag-session-time {
+  background: var(--track-fill);
+  color: var(--track-ink);
+  padding: .25em .55em;
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--ag-font-mono, var(--font-mono, monospace));
+}
+.ag-look-orbit .ag-screen-head,
+.ag-style-orbit .ag-head { border-bottom: max(2px, calc(4px * var(--ag-scale, 1))) solid var(--ag-accent); }
+.ag-look-orbit .ag-screen-card {
+  border: max(1px, calc(2px * var(--ag-scale))) solid var(--ag-rule);
+  border-radius: max(18px, calc(38px * var(--ag-scale)));
+}
+.ag-look-orbit .ag-session-time {
+  display: flex;
+  align-items: center;
+  column-gap: .45em;
+}
+.ag-look-orbit .ag-time-ring {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  border: .22em solid var(--track);
+  border-radius: 50%;
+}
+.ag-look-orbit .ag-track-label {
+  background: var(--track-fill);
+  color: var(--track-ink);
+  padding: .15em .7em;
+  border-radius: 2em;
+  width: fit-content;
+  max-width: 100%;
+}
+.ag-look-orbit .ag-track-label::before { display: none; }
+.ag-style-orbit .ag-lcell, .ag-style-orbit .ag-cell, .ag-style-orbit .ag-board-slot {
+  border-radius: calc(18 * var(--ag-u));
+  border: calc(2 * var(--ag-u)) solid var(--ag-c, var(--ag-accent));
+}
+.ag-style-signal .ag-lcell, .ag-style-signal .ag-cell, .ag-style-signal .ag-board-slot {
+  border-inline-start: calc(7 * var(--ag-u)) solid var(--ag-c, var(--ag-accent));
+}

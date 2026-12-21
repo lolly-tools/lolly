@@ -2726,6 +2726,7 @@ async function buildDiagram(inp) {
   var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + f2(vbX) + ' ' + f2(vbY) + ' ' + f2(vbW) + ' ' + f2(vbH) + '"'
     + ' width="' + f2(vbW) + '" height="' + f2(vbH) + '"'
     + ' style="width:100%;height:auto;max-height:100%;display:block;" preserveAspectRatio="xMidYMid meet">';
+  if (S.look === 'signal' || S.look === 'orbit') out = out.replace('height:auto;', 'height:100%;');
   if (S.modern) out = out.replace('<svg ', '<svg data-diagram-look="' + esc(S.look) + '" ');
   if (bg !== 'transparent') out += '<rect x="' + f2(vbX) + '" y="' + f2(vbY) + '" width="' + f2(vbW) + '" height="' + f2(vbH) + '" fill="' + esc(bg) + '" data-canvas-input="background" pointer-events="all"/>';
   out += gridBg(inp.gridBg, vbX, vbY, vbW, vbH, S.nodeStroke);
@@ -2906,7 +2907,7 @@ async function resolvedFonts() {
 // Edit source/*.js, then run pnpm run build:diagram-hooks.
 // SPDX-License-Identifier: MPL-2.0
 // Tool data, assembled into hooks.js by scripts/build-diagram-hooks.ts.
-const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1 };
+const DB_LOOKS = { minimal: 1, editorial: 1, soft: 1, flow: 1, studio: 1, signal: 1, orbit: 1 };
 const DB_BASE = {
   cardWidth: 208, cardScale: 1, rowGap: 76, siblingGap: 32,
   cornerRadius: 12, radiusMode: 'design', canvasPadding: 44, labelSize: 16, labelWeight: 600,
@@ -2925,6 +2926,17 @@ function dbRecipe(look) {
     recipe.cardDepth = look === 'studio' ? 1.5 : 0.5;
     recipe.lineDepth = look === 'studio' ? 0.5 : 0;
     if (look === 'studio') { recipe.focalEmphasis = 'first'; recipe.surfaceHighlight = 1; }
+  }
+  if (look === 'signal' || look === 'orbit') {
+    recipe.focalEmphasis = 'first';
+    recipe.cardWidth = 232;
+    recipe.labelSize = 19;
+    recipe.labelWeight = 700;
+    recipe.connectorWidth = recipe.arrowWidth = 3;
+    recipe.connectionRoute = look === 'signal' ? 'elbow' : 'curve';
+    recipe.bendRadius = look === 'signal' ? 6 : 32;
+    recipe.cardBorderWidth = look === 'signal' ? 0 : 2;
+    recipe.connectionPaint = look === 'signal' ? 'solid' : 'gradient';
   }
   return recipe;
 }
@@ -3036,6 +3048,10 @@ function dbStyle(S, inp, nodes) {
   S.detailSize = Math.max(12, Math.round(S.labelSize * 0.8125)); S.detailLH = Math.round(S.detailSize * 1.38);
   S.labelLH = Math.round(S.labelSize * 1.375); S.cardPadV = Math.round(16 * S.scale);
   if (S.brand.space) S.cardPadV = clamp(S.brand.space * 4, 12, 20) * S.scale;
+  if (S.look === 'signal' || S.look === 'orbit') {
+    S.cardPadV = Math.max(S.cardPadV, 22 * S.scale);
+    if (!inp.edgeColor) S.edgeColor = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, S.brand.secondary, 3);
+  }
   S.bandPalette = [0.9, 0.84, 0.78, 0.72].map((t) => dbMix(S.brand.secondary, S.brand.surface, t));
   S.cornerRadius = inp.radiusMode === 'design' && S.brand.radius !== null ? clamp(S.brand.radius * (S.look === 'editorial' ? 0.45 : 1), 0, 28) : S.cornerRadius;
   if (nodes.length > 300) throw new Error('Use at most 300 cards per diagram.');
@@ -3129,10 +3145,12 @@ function dbCard(n, S) {
   let fill = color(n.fill, S.nodeFill), focal = n.emphasis === 'accent' || (isLeadRoot && S.inp.focalEmphasis === 'first');
   const subtleLead = !focal && isLeadRoot && !n.fill && !S.inp.nodeFill && (S.look === 'minimal' || S.look === 'soft');
   if (!n.fill && !S.inp.nodeFill && S.look === 'flow') fill = dbMix(n.accent, S.nodeFill, isLeadRoot ? 0.82 : 0.9);
+  if (!n.fill && !S.inp.nodeFill && S.look === 'signal') fill = dbMix(n.accent, S.nodeFill, 0.86);
   if (!n.fill && !S.inp.nodeFill && focal) fill = S.brand.primary;
   const ink = dbInk(fill, S.nodeText, 4.5), detail = dbInk(fill, S.detailColor, 4.5);
   let stroke = color(n.stroke, S.nodeStroke);
   if (subtleLead && !n.stroke && !S.inp.nodeStroke) stroke = S.brand.primary;
+  if (S.look === 'orbit' && !n.stroke && !S.inp.nodeStroke) stroke = dbInk(S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg, n.accent, 3);
   const width = n.strokeWidth > 0 ? n.strokeWidth : (subtleLead ? Math.max(1.75, S.cardBorderWidth) : S.cardBorderWidth);
   const geom = shapeGeom(n.shape, n.x, n.y, n.w, n.h, S, stroke, width), d = geom.outline;
   let out = '<g' + dbCardAttrs(n, S) + ' data-diagram-node="' + esc(n.id) + '">';
@@ -3148,6 +3166,17 @@ function dbCard(n, S) {
       }
     }
     if (width > 0) out += dbStroke(d, stroke, width);
+    if ((S.look === 'signal' || S.look === 'orbit') && (n.shape === 'box' || n.shape === 'rounded') && n.h >= 40 && n.w >= 64) {
+      const motif = dbInk(fill, n.accent, 3);
+      const unit = Math.min(S.cardPadV / 12, n.h / 56, 1.5);
+      const cx = n.x + 7 * unit, cy = n.y + n.h / 2;
+      if (S.look === 'signal') {
+        const length = Math.min(n.h * 0.6, 48 * unit);
+        out += dbFill(roundedRectPath(cx - 3 * unit, cy - length / 2, 6 * unit, length, unit), motif);
+      } else {
+        out += dbFill(circlePath(cx, cy, 4 * unit), motif) + dbFill(circlePath(cx, cy, 2 * unit), fill);
+      }
+    }
     if (subtleLead && (n.shape === 'rounded' || n.shape === 'box') && n.w > 36) out += dbFill(roundedRectPath(n.x + 14, n.y + 1, Math.max(12, n.w - 28), 3, 1.5), S.brand.primary);
     if (S.look === 'editorial' && !focal && (n.shape === 'rounded' || n.shape === 'box')) out += dbFill(roundedRectPath(n.x + 1, n.y + 13, 3, Math.max(8, n.h - 26), 1.5), n.accent);
   }
@@ -3614,6 +3643,10 @@ function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
   const ground = S.brand.bg === 'transparent' ? S.brand.surface : S.brand.bg;
   const casing = gradient && ramp.some((c) => contrastRatio(relLuminance(c), relLuminance(ground)) < 3);
   if (casing && style === 'solid') out += dbStroke(route.d, S.edgeColor, width + 1.25);
+  if (S.inp.linkMotion && width > 0 && style === 'solid') {
+    out += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
+      + '" opacity="0" stroke-width="' + f2(width + 5) + '" stroke-linecap="round" stroke-dasharray="14 106" d="' + esc(route.d) + '"/>';
+  }
   if (!gradient && style === 'solid') return out + dbStroke(route.d, col, width);
   if (style === 'dotted' && points.length > 1) {
     const total = points[points.length - 1].distance, count = Math.min(320, Math.max(1, Math.floor(total / Math.max(3, width * 3))));

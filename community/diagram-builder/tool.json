@@ -3,7 +3,7 @@
   "name": "Diagrams",
   "description": "Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV.",
   "a11yLabel": "{{default title \"Untitled\"}} - {{diagramType}} diagram",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "engineVersion": "^1.0.0",
   "status": "experimental",
   "category": "everyone",
@@ -115,8 +115,11 @@
       "avif",
       "emf",
       "pdf-cmyk",
-      "pptx"
+      "pptx",
+      "mp4",
+      "webm"
     ],
+    "video": { "duration": 6, "wait": 0 },
     "actions": [
       "copy",
       "download",
@@ -156,12 +159,28 @@
           "label": "Studio"
         },
         {
+          "value": "signal",
+          "label": "Signal · branch stripes"
+        },
+        {
+          "value": "orbit",
+          "label": "Orbit · curved connections"
+        },
+        {
           "value": "legacy",
           "label": "Legacy"
         }
       ],
       "help": "Choose a coordinated look, then adjust its cards and connections below. Existing saved diagrams keep Legacy. SVG and PDF keep vector detail; PPTX contains artwork.",
       "display": "segmented"
+    },
+    {
+      "id": "linkMotion",
+      "label": "Pulse connections",
+      "type": "boolean",
+      "default": false,
+      "help": "A soft pulse follows the connector lines in the preview and video. Labels and arrowheads stay in place.",
+      "showIf": { "look": ["minimal", "editorial", "soft", "flow", "studio", "signal", "orbit"] }
     },
     {
       "id": "diagramPreset",
@@ -637,7 +656,9 @@
               "editorial",
               "soft",
               "flow",
-              "studio"
+              "studio",
+              "signal",
+              "orbit"
             ],
             "diagramType": [
               "org",
@@ -884,7 +905,9 @@
               "editorial",
               "soft",
               "flow",
-              "studio"
+              "studio",
+              "signal",
+              "orbit"
             ]
           },
           "options": [
@@ -1034,7 +1057,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       },
       "options": [
@@ -1083,7 +1108,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "diagramType": [
           "org",
@@ -1124,7 +1151,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       }
     },
@@ -1155,7 +1184,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       },
       "options": [
@@ -1286,7 +1317,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       },
       "options": [
@@ -1314,7 +1347,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       },
       "help": "Restore this look’s spacing, colour inheritance and depth. Cards and text are kept."
@@ -1331,7 +1366,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "source": [
           "visual",
@@ -1388,7 +1425,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "connectionRoute": [
           "auto",
@@ -1408,7 +1447,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       },
       "options": [
@@ -1497,7 +1538,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "directionMarkers": [
           "infer",
@@ -1554,7 +1597,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ]
       },
       "options": [
@@ -1584,7 +1629,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "connectionPaint": "gradient"
       }
@@ -1601,7 +1648,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "connectionPaint": "gradient"
       }
@@ -1626,7 +1675,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "source": [
           "visual",
@@ -1728,7 +1779,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "arrowStyle": "solid"
       }
@@ -2127,7 +2180,9 @@
             "editorial",
             "soft",
             "flow",
-            "studio"
+            "studio",
+            "signal",
+            "orbit"
           ],
           "source": [
             "visual",
@@ -2147,7 +2202,9 @@
             "editorial",
             "soft",
             "flow",
-            "studio"
+            "studio",
+            "signal",
+            "orbit"
           ]
         }
       ],
@@ -2177,7 +2234,9 @@
           "editorial",
           "soft",
           "flow",
-          "studio"
+          "studio",
+          "signal",
+          "orbit"
         ],
         "connectionPaint": "gradient"
       },

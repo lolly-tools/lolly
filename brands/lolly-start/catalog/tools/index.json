@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-10T13:03:14.140Z",
+  "generatedAt": "2026-12-21T00:53:43.259Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -10806,7 +10806,7 @@
       "id": "diagram-builder",
       "name": "Diagrams",
       "description": "Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV.",
-      "version": "1.8.3",
+      "version": "1.9.0",
       "status": "experimental",
       "category": "everyone",
       "tags": [
@@ -10853,7 +10853,9 @@
         "avif",
         "emf",
         "pdf-cmyk",
-        "pptx"
+        "pptx",
+        "mp4",
+        "webm"
       ],
       "width": 1600,
       "height": 1000,
@@ -11356,7 +11358,7 @@
       "id": "wayfinding-signage",
       "name": "Signage",
       "description": "Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready.",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "status": "official",
       "category": "everyone",
       "tags": [
@@ -11398,7 +11400,9 @@
         "avif",
         "tiff",
         "cmyk-tiff",
-        "emf"
+        "emf",
+        "mp4",
+        "webm"
       ],
       "width": 1240,
       "height": 1754,
@@ -11887,7 +11891,7 @@
       "id": "agenda",
       "name": "Agenda",
       "description": "Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars.",
-      "version": "1.6.1",
+      "version": "1.7.0",
       "status": "community",
       "category": "event",
       "tags": [

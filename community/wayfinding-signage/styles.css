@@ -50,3 +50,55 @@
   width: 100%;
   text-align: center;
 }
+
+/* Shape changes use the space reserved by the sign fitter. */
+.way-accent { position: relative; overflow: hidden; }
+.way-key, .way-glide {
+  position: absolute;
+  inset-block: 0;
+  width: 20%;
+  background: var(--on-accent);
+}
+.way-signal .way-key { left: 12%; }
+.way-orbit .way-key { left: 65%; border-radius: 999px; }
+.way-signal .way-heading, .way-orbit .way-heading { letter-spacing: -.035em; }
+.way-signal .way-row {
+  background: var(--marker);
+  color: var(--marker-ink);
+  padding-inline: var(--gap);
+  border: 0;
+  border-radius: var(--brand-radius, .25em);
+}
+.way-signal .way-row:has(.way-img) {
+  background: transparent;
+  outline: 2px solid var(--marker);
+  outline-offset: -2px;
+}
+.way-signal .way-arrow, .way-orbit .way-arrow {
+  display: grid;
+  place-items: center;
+  width: var(--arrow-px);
+  height: var(--arrow-px);
+  font-size: calc(var(--arrow-px) * .82);
+  background: var(--marker);
+  color: var(--marker-ink);
+  border-radius: var(--brand-radius, .12em);
+}
+.way-signal .way-row:not(:has(.way-img)) .way-arrow {
+  background: var(--marker-ink);
+  color: var(--marker);
+}
+.way-orbit .way-arrow { border-radius: 50%; }
+.way-signal .way-split-lead, .way-orbit .way-split-lead {
+  outline: max(2px, calc(var(--accent-h) * .2)) solid var(--accent);
+  outline-offset: calc(var(--gap) * .32);
+}
+.way-orbit .way-split-lead { border-radius: var(--gap); }
+.way-glide { display: none; }
+@keyframes way-travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(500%); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .way-glide { display: block; animation: way-travel 6s linear infinite; }
+}

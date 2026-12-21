@@ -236,3 +236,24 @@ test('per-card emphasis overrides the look and diamond text fits the actual inne
   assert.notEqual(fill('a'), fill('b'));
   dom.window.close();
 });
+
+test('Signal and Orbit keep brand type, authored fills and solid routes underneath optional motion', async () => {
+  const tokens = {
+    colors: async () => [{ path: 'color.semantic.primary', value: '#492d83' }],
+    resolve: async (path: string) => path === '{font.brand}' ? 'Example Sans' : null,
+  };
+  for (const look of ['signal', 'orbit']) {
+    const rt = await render({ look, source: 'text', dsl: 'Root\n  Child' }, { tokens });
+    const still = rt.getHydrated() as string;
+    assert.match(still, /font-family="Example Sans"/);
+    assert.match(still, /fill="#492d83"/);
+    assert.doesNotMatch(still, /db-pulse/);
+    await rt.setInput('linkMotion', true);
+    const moving = rt.getHydrated() as string;
+    assert.match(moving, /class="db-pulse"/);
+    assert.equal(moving.replace(/<path class="db-pulse"[^>]*\/>/g, ''), still);
+    await rt.setInput('nodeFill', '#abcdef');
+    assert.match(rt.getHydrated() as string, /fill="#abcdef"/);
+    rt.destroy();
+  }
+});

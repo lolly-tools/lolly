@@ -48,8 +48,8 @@
     {
       "version": 1,
       "toolId": "agenda",
-      "toolVersion": "1.6.1",
-      "toolVersionRange": "1.6.1",
+      "toolVersion": "1.7.0",
+      "toolVersionRange": "1.7.0",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -58,12 +58,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "a508c117cd8eefc4abd002348ac99c0d18605c979a61548aa5b3bb61e6ec87ea",
+          "sha256": "88ac20ea6fb358a67e6be7c2466eb7e797141a4ff1b0ea9205688d78a6899720",
           "bytes": 2513
         },
         "reference/inputs.json": {
-          "sha256": "8e4b35906e243aca6c54cee5424933be546af5456e29b7554841aeba2938735a",
-          "bytes": 21042
+          "sha256": "209eeb567d80ba1dd57b1e550fd25248b34b4ff1ec8876c9a518eed8ad8029d2",
+          "bytes": 21217
         },
         "reference/examples.json": {
           "sha256": "b280d1ed0c6f835a722062732b15410c6b22d6371d8ca668a0fe8b28bd117103",
@@ -656,7 +656,7 @@
     {
       "version": 1,
       "toolId": "diagram-builder",
-      "toolVersion": "1.8.3",
+      "toolVersion": "1.9.0",
       "toolVersionRange": "^1.8.1",
       "skillRevision": "1.1.0",
       "origin": "authored",
@@ -671,16 +671,16 @@
           "bytes": 1735
         },
         "reference/inputs.json": {
-          "sha256": "7cb980af7165910076e84098f0416e5167136dc426a968d8b7bb03fcaf67b059",
-          "bytes": 47018
+          "sha256": "bb99192de97bc5d76e207c8099bef2756c9ad8a510820ec61cb45d965785c7cd",
+          "bytes": 48321
         },
         "reference/examples.json": {
           "sha256": "eb09bff921a1ed67cc88c99aec8a8ad1c501e5078d9ab1b614d20128c7b880ac",
           "bytes": 1069
         },
         "skill/workflow.md": {
-          "sha256": "ef50eaeeae0d63692a89a2357b3e0474d2847b3b0d4a139b0cafa1c8418101b9",
-          "bytes": 15925
+          "sha256": "2c03f9703e60bb60208d9be6cd6ae30ea8779c0e03204518e01d4ea1ffed2f74",
+          "bytes": 16077
         }
       },
       "path": "diagram-builder/SKILL.md"
@@ -1746,8 +1746,8 @@
     {
       "version": 1,
       "toolId": "wayfinding-signage",
-      "toolVersion": "1.6.0",
-      "toolVersionRange": "1.6.0",
+      "toolVersion": "1.7.0",
+      "toolVersionRange": "1.7.0",
       "skillRevision": "1",
       "origin": "generated",
       "references": [
@@ -1755,12 +1755,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "c02314300dd7a2bca77a001490781b331fcb5fd8de6bca3f8c992d3db737e125",
-          "bytes": 2520
+          "sha256": "44b0c3a6d5d37c4b661a6f03e4cc6e28d5df9ff57429c207cf65adf4d55a4b1e",
+          "bytes": 2584
         },
         "reference/inputs.json": {
-          "sha256": "833a3d8c6f51ddf2fdbe079e967af8e399153e73dd6bf9b35f882002aba17570",
-          "bytes": 17649
+          "sha256": "6cdec7a972239ea603adc9de5454c2bcdf8b65f40c8d17264b35001e9dec115b",
+          "bytes": 18773
         }
       },
       "path": "wayfinding-signage/SKILL.md"
