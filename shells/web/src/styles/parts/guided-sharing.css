@@ -20,7 +20,13 @@
   .guided p { margin: 0; }
   .guided-author h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; }
   .guided-author p { color: var(--ui-color-text-muted); font-size: var(--fs-sm); line-height: 1.5; }
-  .guided-author { padding: var(--sp-8); font-family: var(--font-brand); width: min(32rem, 94vw); max-height: 90dvh; overflow-y: auto; }
+  .guided-author {
+    padding: var(--sp-8); font-family: var(--font-brand); width: min(32rem, 94vw);
+    inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right));
+    max-height: min(90dvh, 100dvh - var(--safe-top) - var(--safe-bottom));
+    overflow-y: auto;
+  }
 }
 @layer a11y {
   .guided :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
