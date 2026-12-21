@@ -7,9 +7,9 @@ import { deliverBlob } from '../lib/download-recovery.ts';
 import { icon, type IconName } from '../lib/icons.ts';
 import { mountModal } from './modal.ts';
 import { isPreviewDataUrl } from './history-previews.ts';
-import { summarizeHistoryDiff, type HistoryDiffSummary } from './history-diff-summary.ts';
+import { hasIdKeyedCollections, summarizeHistoryDiff, type HistoryDiffSummary } from './history-diff-summary.ts';
 import { compareElement as el } from './compare-elements.ts';
-import { t } from '../i18n.ts';
+import { t, tRaw } from '../i18n.ts';
 
 type VisualMode = 'swipe' | 'pair' | 'hold';
 
@@ -36,6 +36,14 @@ function iconNode(name: IconName): Element | null {
   return document.importNode(parsed, true);
 }
 
+/** Safe short version label: explicit milestone or timestamp, never raw document content. */
+function shortVersionLabel(entry: RevisionEntry | ComparisonSource): string {
+  if ('identity' in entry) return t('Current');
+  const milestone = entry.milestone?.trim();
+  if (milestone) return milestone.length > 28 ? `${milestone.slice(0, 27)}…` : milestone;
+  return new Date(entry.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
 /** Read only the selected immutable snapshots; missing history is an error. */
 export async function historyComparisonSource(history: Pick<RevisionHistoryAPI, 'read'>, entry: RevisionEntry): Promise<ComparisonSource> {
   const value = await history.read(entry.id);
@@ -46,18 +54,28 @@ export async function historyComparisonSource(history: Pick<RevisionHistoryAPI, 
   };
 }
 
-function makeFigure(preview: string | null, label: string, roleClass: string): HTMLElement {
+function makeFigure(
+  preview: string | null,
+  captionText: string,
+  roleClass: string,
+  onImageError?: () => void
+): HTMLElement {
   const figure = el('figure', undefined, roleClass);
+  const caption = el('figcaption', captionText);
   if (isPreviewDataUrl(preview)) {
     const image = el('img');
     image.src = preview;
-    image.alt = label;
+    image.alt = captionText;
     image.draggable = false;
+    image.addEventListener('error', () => {
+      image.replaceWith(el('p', t('Preview unavailable'), 'revision-history-compare-empty'));
+      onImageError?.();
+    }, { once: true });
     figure.append(image);
   } else {
     figure.append(el('p', t('No preview saved'), 'revision-history-compare-empty'));
   }
-  figure.append(el('figcaption', label));
+  figure.append(caption);
   return figure;
 }
 
@@ -70,15 +88,27 @@ function renderVisualStage(state: VisualState, onExpand?: () => void): HTMLEleme
   pair.dataset.mode = state.mode;
   pair.style.setProperty('--compare-split', `${state.split}%`);
 
-  const beforeFigure = makeFigure(state.beforePreview, t('Before'), 'revision-history-compare-before');
-  const afterFigure = makeFigure(state.afterPreview, t('After'), 'revision-history-compare-after');
-  pair.append(beforeFigure, afterFigure);
+  const beforeCaption = tRaw('Before · {label}', { label: state.beforeLabel });
+  const afterCaption = tRaw('After · {label}', { label: state.afterLabel });
 
+  let bar: HTMLElement | undefined;
   let slider: HTMLInputElement | undefined;
   let peekButton: HTMLButtonElement | undefined;
 
+  const degradeToPair = (): void => {
+    state.mode = 'pair';
+    pair.dataset.mode = 'pair';
+    delete pair.dataset.peeking;
+    if (bar) bar.hidden = true;
+    if (peekButton) peekButton.hidden = true;
+  };
+
+  const beforeFigure = makeFigure(state.beforePreview, beforeCaption, 'revision-history-compare-before', degradeToPair);
+  const afterFigure = makeFigure(state.afterPreview, afterCaption, 'revision-history-compare-after', degradeToPair);
+  pair.append(beforeFigure, afterFigure);
+
   if (bothValid) {
-    const bar = el('div', undefined, 'revision-history-compare-modes');
+    bar = el('div', undefined, 'revision-history-compare-modes');
     const group = el('div', undefined, 'revision-history-compare-mode-group');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', t('Comparison view'));
@@ -200,6 +230,14 @@ function renderVisualStage(state: VisualState, onExpand?: () => void): HTMLEleme
   return wrap;
 }
 
+function appendWarnings(target: HTMLElement, warnings: readonly string[]): void {
+  for (const text of warnings) {
+    const note = el('p', text, 'revision-history-compare-warning');
+    note.setAttribute('role', 'note');
+    target.append(note);
+  }
+}
+
 function renderSummaryList(summary: HistoryDiffSummary): HTMLElement | null {
   if (!summary.items.length) return null;
   const list = el('ul', undefined, 'revision-history-diff-list');
@@ -256,18 +294,22 @@ export async function mountHistoryComparison(
   ]);
   signal.throwIfAborted();
 
+  const beforeValInit = pair[0]!.content.kind === 'structure' ? pair[0]!.content.value : undefined;
+  const afterValInit = pair[1]!.content.kind === 'structure' ? pair[1]!.content.value : undefined;
+  const defaultIdAlign = before.toolId === 'design' || hasIdKeyedCollections(beforeValInit, afterValInit);
+
   const compareApi = opts.compareApi ?? { run: runComparison };
   const request: ComparisonRequest = {
     version: 1,
     before: pair[0]!,
     after: pair[1]!,
-    options: { ignoreRootMetadata: true },
+    options: { ignoreRootMetadata: true, ...(defaultIdAlign ? { arrayAlignment: 'id' as const } : {}) },
   };
   const visualState: VisualState = {
     beforePreview: previews[0] ?? null,
     afterPreview: previews[1] ?? null,
-    beforeLabel: before.milestone ?? before.label,
-    afterLabel: 'identity' in after ? after.identity.label : (after.milestone ?? after.label),
+    beforeLabel: shortVersionLabel(before),
+    afterLabel: shortVersionLabel(after),
     mode: isPreviewDataUrl(previews[0]) && isPreviewDataUrl(previews[1]) ? 'swipe' : 'pair',
     split: 50,
   };
@@ -282,18 +324,25 @@ export async function mountHistoryComparison(
   let latestResult: ComparisonResult | undefined;
   let latestSummary: HistoryDiffSummary | undefined;
   let closeModal: (() => void) | undefined;
+  let advancedOpen = false;
+  let restoreFocusTo: 'align' | 'swap' | null = null;
 
   const openLargerView = (): void => {
     closeModal?.();
     const title = t('Visual comparison');
-    const modal = mountModal<void>('', {
-      className: 'modal revision-history-compare-modal',
-      ariaLabel: title,
-      onClose: () => { closeModal = undefined; },
-    });
+    const fragment = document.createDocumentFragment();
     const head = el('header', undefined, 'revision-history-modal-header');
+    const titleWrap = el('div', undefined, 'revision-history-modal-titles');
     const heading = el('h2', title, 'modal-title');
-    const closeBtn = el('button', undefined, 'btn btn--ghost btn--sm revision-history-icon-btn');
+    const subtitle = el(
+      'p',
+      tRaw('Before · {before} vs After · {after}', { before: visualState.beforeLabel, after: visualState.afterLabel }),
+      'revision-history-modal-subtitle'
+    );
+    titleWrap.append(heading, subtitle);
+
+    let closeThisModal: (() => void) | undefined;
+    const closeBtn = el('button', undefined, 'btn btn--ghost btn--sm revision-history-icon-btn revision-history-compare-modal-close');
     closeBtn.type = 'button';
     const closeLabel = t('Close');
     closeBtn.setAttribute('aria-label', closeLabel);
@@ -301,19 +350,27 @@ export async function mountHistoryComparison(
     const closeGlyph = iconNode('close');
     if (closeGlyph) closeBtn.append(closeGlyph);
     else closeBtn.textContent = closeLabel;
-    closeBtn.addEventListener('click', () => modal.close());
-    head.append(heading, closeBtn);
+    closeBtn.addEventListener('click', () => closeThisModal?.());
+    head.append(titleWrap, closeBtn);
 
     const modalStage = renderVisualStage({ ...visualState });
-    modal.el.append(head, modalStage);
+    fragment.append(head, modalStage);
     if (latestSummary) {
       const box = el('div', undefined, 'revision-history-modal-summary');
       box.append(el('p', latestSummary.statusText, 'revision-history-compare-status'));
+      appendWarnings(box, latestSummary.warnings);
       const list = renderSummaryList(latestSummary);
       if (list) box.append(list);
-      modal.el.append(box);
+      fragment.append(box);
     }
-    closeModal = () => modal.close();
+
+    const modal = mountModal<void>(fragment, {
+      className: 'modal revision-history-compare-modal',
+      ariaLabel: title,
+      onClose: () => { closeModal = undefined; },
+    });
+    closeThisModal = () => modal.close();
+    closeModal = closeThisModal;
   };
 
   const paintStage = (): void => {
@@ -330,6 +387,7 @@ export async function mountHistoryComparison(
     const status = el('p', summary.statusText, 'revision-history-compare-status');
     status.setAttribute('role', 'status');
     summarySlot.replaceChildren(status);
+    appendWarnings(summarySlot, summary.warnings);
 
     const list = renderSummaryList(summary);
     if (list) summarySlot.append(list);
@@ -348,6 +406,8 @@ export async function mountHistoryComparison(
     }
 
     const advanced = el('details', undefined, 'revision-history-compare-advanced');
+    advanced.open = advancedOpen;
+    advanced.addEventListener('toggle', () => { advancedOpen = advanced.open; });
     advanced.append(el('summary', t('More details')));
     const advBody = el('div', undefined, 'revision-history-compare-advanced-body');
 
@@ -356,6 +416,8 @@ export async function mountHistoryComparison(
     alignCheck.type = 'checkbox';
     alignCheck.checked = request.options?.arrayAlignment === 'id';
     alignCheck.addEventListener('change', () => {
+      advancedOpen = true;
+      restoreFocusTo = 'align';
       request.options = { ...request.options, arrayAlignment: alignCheck.checked ? 'id' : 'position' };
       void runDiff();
     });
@@ -365,6 +427,8 @@ export async function mountHistoryComparison(
     const swapBtn = el('button', t('Swap sides'), 'btn btn--ghost btn--sm');
     swapBtn.type = 'button';
     swapBtn.addEventListener('click', () => {
+      advancedOpen = true;
+      restoreFocusTo = 'swap';
       [request.before, request.after] = [request.after, request.before];
       [visualState.beforePreview, visualState.afterPreview] = [visualState.afterPreview, visualState.beforePreview];
       [visualState.beforeLabel, visualState.afterLabel] = [visualState.afterLabel, visualState.beforeLabel];
@@ -385,6 +449,10 @@ export async function mountHistoryComparison(
     advBody.append(alignLabel, advActions);
     advanced.append(advBody);
     summarySlot.append(advanced);
+
+    if (restoreFocusTo === 'align') alignCheck.focus();
+    else if (restoreFocusTo === 'swap') swapBtn.focus();
+    restoreFocusTo = null;
   };
 
   const runDiff = async (): Promise<void> => {

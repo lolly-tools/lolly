@@ -555,19 +555,6 @@
   box-sizing: border-box;
 }
 
-@media (pointer: coarse) {
-  .revision-history-action-btn,
-  .revision-history-action-toggle {
-    width: var(--ui-size-target);
-    height: var(--ui-size-target);
-  }
-  .revision-history-mode-btn,
-  .revision-history-compare-peek,
-  .revision-history-compare-advanced > summary {
-    min-height: var(--ui-size-target);
-  }
-}
-
 /* ── Compare, Recovery, Save Version, Pager & Footer ─────────────────────── */
 .revision-history-compare {
   display: flex;
@@ -723,8 +710,9 @@
 
 .revision-history-comparison-pair[data-mode="swipe"],
 .revision-history-comparison-pair[data-mode="hold"] {
-  grid-template-columns: 1fr;
+  display: block;
   position: relative;
+  height: var(--preview-h-md, 180px);
   border-radius: var(--ui-radius-choice);
   overflow: hidden;
   background: var(--ui-color-surface-muted);
@@ -741,8 +729,21 @@
 
 .revision-history-comparison-pair[data-mode="swipe"] figure,
 .revision-history-comparison-pair[data-mode="hold"] figure {
-  grid-area: 1 / 1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 0;
+  background: var(--ui-color-surface-muted);
+}
+
+.revision-history-comparison-pair[data-mode="swipe"] img,
+.revision-history-comparison-pair[data-mode="hold"] img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
   background: transparent;
 }
 
@@ -859,6 +860,14 @@
 .revision-history-compare-status {
   font-weight: var(--ui-type-weight-label);
   color: var(--ui-color-text-default);
+}
+
+.revision-history-compare-warning {
+  padding: var(--sp-1) var(--sp-2);
+  border-inline-start: 3px solid var(--ui-color-text-muted);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-type-caption);
+  line-height: 1.4;
 }
 
 .revision-history-diff-list {
@@ -986,13 +995,32 @@
 
 .revision-history-modal-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-2);
 }
 
-.revision-history-compare-modal .revision-history-comparison-pair img {
-  max-height: min(62vh, 520px);
+.revision-history-modal-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.revision-history-modal-subtitle {
+  margin: 0;
+  font-size: var(--ui-type-caption);
+  color: var(--ui-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.revision-history-compare-modal .revision-history-comparison-pair[data-mode="swipe"],
+.revision-history-compare-modal .revision-history-comparison-pair[data-mode="hold"] {
+  height: min(56vh, 460px);
+}
+
+.revision-history-compare-modal .revision-history-comparison-pair[data-mode="pair"] img {
+  max-height: min(56vh, 460px);
 }
 
 .revision-history-modal-summary {
@@ -1089,6 +1117,28 @@ body:has(> .revision-history-mobile) #view { isolation: isolate; }
 
 @media (max-width: 800px) {
   .chrome-topleft:has(~ .app-history.has-detail) { visibility: hidden; }
+}
+
+@media (pointer: coarse) {
+  .revision-history-action-btn,
+  .revision-history-action-toggle {
+    width: var(--ui-size-target);
+    height: var(--ui-size-target);
+  }
+  .revision-history-expand-btn,
+  .revision-history-compare-modal-close {
+    min-width: var(--ui-size-target);
+    min-height: var(--ui-size-target);
+  }
+  .revision-history-mode-btn,
+  .revision-history-compare-peek,
+  .revision-history-compare-reveal,
+  .revision-history-compare-advanced > summary,
+  .revision-history-compare-advanced .btn,
+  .revision-history-compare-actions .btn,
+  .revision-history-compare-head .btn {
+    min-height: var(--ui-size-target);
+  }
 }
 
 @media (forced-colors: active) {

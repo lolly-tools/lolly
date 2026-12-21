@@ -12,10 +12,12 @@ export interface HistoryDiffItem {
 export interface HistoryDiffSummary {
   statusText: string;
   items: HistoryDiffItem[];
+  warnings: string[];
 }
 
 const CONTAINER_KEYS = new Set(['boxes', 'objects', 'elements', 'layers', 'frames', 'pages', 'slides']);
 const TEXT_PROPS = new Set(['text', 'content', 'html', 'title', 'subtitle', 'headline', 'caption', 'markdown', 'body', 'textDocument']);
+const NAME_PROPS = new Set(['name', 'label']);
 const MOVE_PROPS = new Set(['x', 'y', 'rot', 'rotation', 'angle', 'order', 'z', 'zIndex', 'flipX', 'flipY']);
 const RESIZE_PROPS = new Set(['w', 'h', 'width', 'height', 'scale', 'scaleX', 'scaleY', 'radius', 'rx', 'ry', 'padding']);
 const COLOUR_PROPS = new Set(['bg', 'fg', 'fill', 'stroke', 'color', 'colour', 'strokeColor', 'borderColor', 'backgroundColor', 'gradient', 'accent', 'tint']);
@@ -23,7 +25,9 @@ const TYPO_PROPS = new Set(['font', 'fontFamily', 'fontSize', 'weight', 'fontWei
 const OPACITY_PROPS = new Set(['opacity', 'alpha']);
 const STYLE_PROPS = new Set(['visible', 'hidden', 'blend', 'blendMode', 'shadow', 'blur', 'filter', 'strokeWidth', 'borderRadius', 'shape', 'style']);
 const BG_PROPS = new Set(['background', 'bgColor', 'canvasBg']);
-const CANVAS_PROPS = new Set(['canvasWidth', 'canvasHeight', 'documentUnit', 'documentDpi', 'width', 'height', 'size', 'aspect', 'aspectRatio', 'orientation', 'projectFps']);
+const CANVAS_PROPS = new Set(['canvasWidth', 'canvasHeight', 'documentUnit', 'documentDpi', 'width', 'height', 'size', 'aspect', 'aspectRatio', 'orientation']);
+const FPS_PROPS = new Set(['projectFps', 'fps', 'frameRate']);
+const TIMING_PROPS = new Set(['sequenceTiming', 'sequenceMarks', 'sequenceMotionBlur', 'autoAdvance', 'transition', 'narrationSpeed', 'narrationLeadInMs', 'narrationTailMs']);
 const ACRONYMS = new Set(['url', 'id', 'dpi', 'fps', 'rgb', 'cmyk', 'svg', 'qr', 'css', 'pdf', 'html', 'bg', 'fg']);
 const MAX_SUMMARY_ITEMS = 8;
 
@@ -40,6 +44,33 @@ function readPath(root: unknown, path: readonly (string | number)[]): unknown {
     cur = (cur as Record<string | number, unknown>)[seg];
   }
   return cur;
+}
+
+/** Check whether a snapshot contains collection arrays whose items carry unique string IDs. */
+export function hasIdKeyedCollections(beforeVal: unknown, afterVal: unknown): boolean {
+  const inspect = (node: unknown, depth = 0): boolean => {
+    if (depth > 4 || !isRecord(node)) return false;
+    for (const [key, val] of Object.entries(node)) {
+      if (CONTAINER_KEYS.has(key) && Array.isArray(val) && val.length > 0) {
+        const ids = new Set<string>();
+        let valid = true;
+        for (const item of val) {
+          if (!isRecord(item) || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)) {
+            valid = false;
+            break;
+          }
+          ids.add(item.id);
+        }
+        if (valid) return true;
+      }
+      if (isRecord(val) && inspect(val, depth + 1)) return true;
+      if (Array.isArray(val)) {
+        for (const el of val) if (isRecord(el) && inspect(el, depth + 1)) return true;
+      }
+    }
+    return false;
+  };
+  return inspect(beforeVal) || inspect(afterVal);
 }
 
 /** Turn a camelCase, snake_case or kebab-case key into a readable field label. */
@@ -59,7 +90,12 @@ export function humanizeFieldKey(key: string): string {
   return words.join(' ');
 }
 
-function itemNoun(container: string, item: unknown): { singular: string; plural: string } {
+interface Noun {
+  singular: string;
+  plural: string;
+}
+
+function itemNoun(container: string, item: unknown): Noun {
   if (container === 'pages') return { singular: 'page', plural: 'pages' };
   if (container === 'slides') return { singular: 'slide', plural: 'slides' };
   if (container === 'frames') return { singular: 'frame', plural: 'frames' };
@@ -75,13 +111,6 @@ function itemNoun(container: string, item: unknown): { singular: string; plural:
   if (kind === 'chart') return { singular: 'chart', plural: 'charts' };
   if (kind === 'group') return { singular: 'group', plural: 'groups' };
   return { singular: 'item', plural: 'items' };
-}
-
-function layerName(item: unknown): string | null {
-  if (!isRecord(item) || typeof item.name !== 'string') return null;
-  const trimmed = item.name.trim();
-  if (!trimmed) return null;
-  return trimmed.length > 24 ? `${trimmed.slice(0, 23)}…` : trimmed;
 }
 
 interface ItemMatch {
@@ -105,36 +134,43 @@ function findContainerMatch(path: readonly (string | number)[]): ItemMatch | nul
 }
 
 interface Buckets {
-  addedItems: Map<string, { singular: string; plural: string; count: number }>;
-  removedItems: Map<string, { singular: string; plural: string; count: number }>;
+  addedItems: Map<string, Noun & { count: number }>;
+  removedItems: Map<string, Noun & { count: number }>;
   textTargets: Set<string>;
-  movedTargets: Set<string>;
-  resizedTargets: Set<string>;
+  renamedTargets: Set<string>;
+  movedTargets: Map<string, Noun>;
+  resizedTargets: Map<string, Noun>;
   flags: Set<string>;
   fields: Map<string, { category: DiffCategory; text: string }>;
 }
 
-function bumpNoun(map: Map<string, { singular: string; plural: string; count: number }>, noun: { singular: string; plural: string }): void {
+function bumpNoun(map: Map<string, Noun & { count: number }>, noun: Noun): void {
   const existing = map.get(noun.singular);
   if (existing) existing.count++;
   else map.set(noun.singular, { ...noun, count: 1 });
 }
 
-function classifyPropChange(prop: string, targetKey: string, buckets: Buckets): void {
+function classifyPropChange(prop: string, targetKey: string, noun: Noun, buckets: Buckets): void {
   if (TEXT_PROPS.has(prop)) { buckets.textTargets.add(targetKey); return; }
-  if (MOVE_PROPS.has(prop)) { buckets.movedTargets.add(targetKey); return; }
-  if (RESIZE_PROPS.has(prop)) { buckets.resizedTargets.add(targetKey); return; }
+  if (NAME_PROPS.has(prop)) { buckets.renamedTargets.add(targetKey); return; }
+  if (MOVE_PROPS.has(prop)) { buckets.movedTargets.set(targetKey, noun); return; }
+  if (RESIZE_PROPS.has(prop)) { buckets.resizedTargets.set(targetKey, noun); return; }
+  if (BG_PROPS.has(prop)) { buckets.flags.add('background'); return; }
   if (COLOUR_PROPS.has(prop)) { buckets.flags.add('colour'); return; }
   if (TYPO_PROPS.has(prop)) { buckets.flags.add('typography'); return; }
   if (OPACITY_PROPS.has(prop)) { buckets.flags.add('opacity'); return; }
   if (STYLE_PROPS.has(prop)) { buckets.flags.add('style'); return; }
-  buckets.flags.add('style');
+  if (FPS_PROPS.has(prop)) { buckets.flags.add('fps'); return; }
+  if (TIMING_PROPS.has(prop)) { buckets.flags.add('timing'); return; }
+  buckets.flags.add('details');
 }
 
 function classifyFlatField(path: readonly (string | number)[], kind: ComparisonChange['kind'], buckets: Buckets): void {
   const first = String(path[0] ?? '');
   if (!first || first.startsWith('__')) return;
   if (BG_PROPS.has(first)) { buckets.flags.add('background'); return; }
+  if (FPS_PROPS.has(first)) { buckets.flags.add('fps'); return; }
+  if (TIMING_PROPS.has(first)) { buckets.flags.add('timing'); return; }
   if (CANVAS_PROPS.has(first)) { buckets.flags.add('canvas'); return; }
   const label = humanizeFieldKey(first);
   const lower = first.toLowerCase();
@@ -152,30 +188,26 @@ function classifyFlatField(path: readonly (string | number)[], kind: ComparisonC
   buckets.fields.set(first, { category, text: verb });
 }
 
-function formatTargetSummary(
-  targets: ReadonlySet<string>,
-  singleNamed: (name: string) => string,
-  singleAnon: string,
-  pluralText: (count: number) => string
-): string | null {
-  if (!targets.size) return null;
-  if (targets.size === 1) {
-    const only = [...targets][0]!;
-    if (only.startsWith('name:')) return singleNamed(only.slice(5));
-    return singleAnon;
+function formatMovedOrResized(map: ReadonlyMap<string, Noun>, verb: 'Moved' | 'Resized'): string | null {
+  if (!map.size) return null;
+  if (map.size === 1) {
+    const noun = [...map.values()][0]!;
+    return verb === 'Moved'
+      ? tRaw('Moved 1 {label}', { label: noun.singular })
+      : tRaw('Resized 1 {label}', { label: noun.singular });
   }
-  return pluralText(targets.size);
+  return verb === 'Moved'
+    ? tRaw('Moved {count} items', { count: map.size })
+    : tRaw('Resized {count} items', { count: map.size });
 }
 
 function collectSummaryItems(buckets: Buckets): HistoryDiffItem[] {
   const out: HistoryDiffItem[] = [];
-  const textLine = formatTargetSummary(
-    buckets.textTargets,
-    name => tRaw('Text changed in "{name}"', { name }),
-    t('Text changed'),
-    count => tRaw('Text changed in {count} items', { count })
-  );
-  if (textLine) out.push({ category: 'text', text: textLine });
+  if (buckets.textTargets.size === 1) {
+    out.push({ category: 'text', text: t('Text changed') });
+  } else if (buckets.textTargets.size > 1) {
+    out.push({ category: 'text', text: tRaw('Text changed in {count} layers', { count: buckets.textTargets.size }) });
+  }
 
   for (const noun of buckets.addedItems.values()) {
     const label = noun.count === 1 ? noun.singular : noun.plural;
@@ -186,20 +218,16 @@ function collectSummaryItems(buckets: Buckets): HistoryDiffItem[] {
     out.push({ category: 'items', text: tRaw('Removed {count} {label}', { count: noun.count, label }) });
   }
 
-  const movedLine = formatTargetSummary(
-    buckets.movedTargets,
-    name => tRaw('Moved "{name}"', { name }),
-    t('Moved 1 item'),
-    count => tRaw('Moved {count} items', { count })
-  );
+  if (buckets.renamedTargets.size === 1) {
+    out.push({ category: 'items', text: t('Layer renamed') });
+  } else if (buckets.renamedTargets.size > 1) {
+    out.push({ category: 'items', text: tRaw('Renamed {count} layers', { count: buckets.renamedTargets.size }) });
+  }
+
+  const movedLine = formatMovedOrResized(buckets.movedTargets, 'Moved');
   if (movedLine) out.push({ category: 'layout', text: movedLine });
 
-  const resizedLine = formatTargetSummary(
-    buckets.resizedTargets,
-    name => tRaw('Resized "{name}"', { name }),
-    t('Resized 1 item'),
-    count => tRaw('Resized {count} items', { count })
-  );
+  const resizedLine = formatMovedOrResized(buckets.resizedTargets, 'Resized');
   if (resizedLine) out.push({ category: 'layout', text: resizedLine });
 
   if (buckets.flags.has('background')) out.push({ category: 'style', text: t('Background changed') });
@@ -208,6 +236,9 @@ function collectSummaryItems(buckets: Buckets): HistoryDiffItem[] {
   if (buckets.flags.has('opacity')) out.push({ category: 'style', text: t('Opacity adjusted') });
   if (buckets.flags.has('style')) out.push({ category: 'style', text: t('Style updated') });
   if (buckets.flags.has('canvas')) out.push({ category: 'canvas', text: t('Canvas size changed') });
+  if (buckets.flags.has('fps')) out.push({ category: 'settings', text: t('Frame rate changed') });
+  if (buckets.flags.has('timing')) out.push({ category: 'settings', text: t('Timing updated') });
+  if (buckets.flags.has('details')) out.push({ category: 'settings', text: t('Details updated') });
 
   for (const field of buckets.fields.values()) out.push(field);
 
@@ -219,25 +250,38 @@ function collectSummaryItems(buckets: Buckets): HistoryDiffItem[] {
   ];
 }
 
+function collectWarnings(result: ComparisonResult): string[] {
+  const warnings: string[] = [];
+  if (result.completeness === 'partial' || result.detailsTruncated) {
+    warnings.push(t('Only part of the comparison is shown. Unlisted content may differ.'));
+  }
+  for (const message of result.limitations) {
+    if (message) warnings.push(t(message));
+  }
+  return warnings;
+}
+
 /** Turn a structured ComparisonResult into a calm, designer-readable summary.
- *  Never exposes confidential values from beforeValue or afterValue. */
+ *  Never exposes confidential values or user-authored layer names before opt-in disclosure. */
 export function summarizeHistoryDiff(beforeVal: unknown, afterVal: unknown, result: ComparisonResult): HistoryDiffSummary {
   const statusText = result.equality === 'different'
     ? tn('1 change found', '{n} changes found', { n: result.summary.total })
     : result.equality === 'identical-bytes' || result.equality === 'equivalent-content'
       ? t('No differences found')
       : t('Comparison incomplete');
+  const warnings = collectWarnings(result);
 
   if (result.equality !== 'different' || !result.changes.length) {
-    return { statusText, items: [] };
+    return { statusText, items: [], warnings };
   }
 
   const buckets: Buckets = {
     addedItems: new Map(),
     removedItems: new Map(),
     textTargets: new Set(),
-    movedTargets: new Set(),
-    resizedTargets: new Set(),
+    renamedTargets: new Set(),
+    movedTargets: new Map(),
+    resizedTargets: new Map(),
     flags: new Set(),
     fields: new Map(),
   };
@@ -250,16 +294,14 @@ export function summarizeHistoryDiff(beforeVal: unknown, afterVal: unknown, resu
       const targetObj = change.kind === 'removed'
         ? (readPath(beforeVal, match.itemPath) ?? readPath(afterVal, match.itemPath))
         : (readPath(afterVal, match.itemPath) ?? readPath(beforeVal, match.itemPath));
+      const noun = itemNoun(match.container, targetObj);
+      const key = `path:${match.itemPath.join('.')}`;
       if (!match.prop && (change.kind === 'added' || change.kind === 'removed')) {
-        const noun = itemNoun(match.container, targetObj);
         bumpNoun(change.kind === 'added' ? buckets.addedItems : buckets.removedItems, noun);
       } else if (!match.prop && change.kind === 'moved') {
-        const name = layerName(targetObj);
-        buckets.movedTargets.add(name ? `name:${name}` : `path:${match.itemPath.join('.')}`);
+        buckets.movedTargets.set(key, noun);
       } else if (match.prop) {
-        const name = layerName(targetObj);
-        const key = name ? `name:${name}` : `path:${match.itemPath.join('.')}`;
-        classifyPropChange(match.prop, key, buckets);
+        classifyPropChange(match.prop, key, noun, buckets);
       }
       continue;
     }
@@ -267,5 +309,5 @@ export function summarizeHistoryDiff(beforeVal: unknown, afterVal: unknown, resu
   }
 
   const items = collectSummaryItems(buckets);
-  return { statusText, items };
+  return { statusText, items, warnings };
 }
