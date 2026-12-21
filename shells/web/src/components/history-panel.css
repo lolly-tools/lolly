@@ -8,25 +8,21 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0 var(--ui-space-control-inline) var(--ui-space-control-inline);
-  background: var(--ui-color-surface-canvas);
+  background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
   box-sizing: border-box;
 }
 
 .revision-history-panel [hidden] { display: none; }
 
-/* ── Sticky Header ────────────────────────────────────────────────────────── */
+/* ── Header (transparent so it matches the dock or sheet surface seamlessly) ─ */
 .revision-history-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding-block: var(--sp-3) var(--sp-2);
-  background: var(--ui-color-surface-canvas);
-  border-block-end: 1px solid var(--ui-color-border-default);
+  padding-block: var(--sp-3) var(--sp-1);
+  background: transparent;
 }
 
 .revision-history-panel h2 {
@@ -51,6 +47,17 @@
   min-width: var(--ui-size-control);
   min-height: var(--ui-size-control);
   padding: var(--sp-1);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-icon-btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--ui-color-surface-muted);
+  box-shadow: none;
+  color: var(--ui-color-text-default);
 }
 
 .revision-history-icon-btn svg {
@@ -68,6 +75,12 @@
 .revision-history-scope {
   width: 100%;
   box-sizing: border-box;
+  border-color: transparent;
+  background-color: color-mix(in oklab, var(--ui-color-surface-muted) 55%, transparent);
+}
+
+.revision-history-scope:hover {
+  background-color: var(--ui-color-surface-muted);
 }
 
 .revision-history-status,
@@ -86,16 +99,22 @@
 }
 
 .revision-history-filter {
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-control);
-  background: var(--ui-color-surface-raised);
+  background: transparent;
+  transition: background var(--ui-motion-feedback);
+}
+
+.revision-history-filter[open] {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 45%, transparent);
 }
 
 .revision-history-filter-summary {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-2);
+  border-radius: var(--ui-radius-control);
   cursor: pointer;
   list-style: none;
   font-size: var(--ui-type-caption);
@@ -105,7 +124,11 @@
 
 .revision-history-filter-summary::-webkit-details-marker { display: none; }
 
-.revision-history-filter-summary:hover,
+.revision-history-filter-summary:hover {
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
+  color: var(--ui-color-text-default);
+}
+
 .revision-history-filter[open] > .revision-history-filter-summary {
   color: var(--ui-color-text-default);
 }
@@ -125,8 +148,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3) var(--sp-3);
-  border-block-start: 1px solid var(--ui-color-border-default);
+  padding: var(--sp-1) var(--sp-2) var(--sp-3);
 }
 
 .revision-history-workflows input,
@@ -241,11 +263,11 @@
   flex-direction: column;
 }
 
-/* Each timeline item sits on a continuous vertical spine (logical inline-start for RTL). */
+/* Each timeline item sits on a whisper-thin vertical spine (logical inline-start for RTL). */
 .revision-history-entry {
   position: relative;
-  padding-inline-start: 22px;
-  padding-block: var(--sp-1);
+  padding-inline-start: 20px;
+  padding-block: 2px;
   min-width: 0;
 }
 
@@ -255,73 +277,66 @@
   inset-inline-start: 6px;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background: var(--ui-color-border-default);
+  width: 1px;
+  background: color-mix(in oklab, var(--ui-color-text-muted) 22%, transparent);
 }
 
-.revision-history-entry:first-child::before { top: 20px; }
-.revision-history-entry:last-child::before { bottom: auto; height: 20px; }
+.revision-history-entry:first-child::before { top: 22px; }
+.revision-history-entry:last-child::before { bottom: auto; height: 22px; }
 .revision-history-entry:only-child::before { display: none; }
 
-/* Node dot centred on the 2px vertical rail. */
+/* Borderless node dot centred on the vertical spine. */
 .revision-history-entry::after {
   content: '';
   position: absolute;
-  inset-inline-start: 2px;
-  top: 15px;
-  width: 10px;
-  height: 10px;
+  inset-inline-start: 2.5px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
   border-radius: var(--ui-radius-pill);
-  box-sizing: border-box;
-  border: 2px solid var(--ui-color-text-muted);
-  background: var(--ui-color-surface-canvas);
+  background: color-mix(in oklab, var(--ui-color-text-muted) 42%, transparent);
 }
 
 .revision-history-entry[data-kind="milestone"]::after,
 .revision-history-entry[data-kind="save"]::after {
-  border-color: var(--ui-color-action-primary);
   background: var(--ui-color-action-primary);
 }
 
 .revision-history-entry[data-kind="restore"]::after {
-  border-color: var(--ui-color-action-primary);
-  background: var(--ui-color-surface-canvas);
+  background: color-mix(in oklab, var(--ui-color-action-primary) 65%, var(--ui-color-surface-canvas));
 }
 
 .revision-history-entry[data-kind="recovery"]::after {
-  border-color: var(--ui-color-status-danger);
-  background: var(--ui-color-surface-canvas);
+  background: var(--ui-color-status-danger);
 }
 
 .revision-history-entry[data-latest="true"]::after {
-  border-color: var(--ui-color-action-primary);
   background: var(--ui-color-action-primary);
   box-shadow: var(--ui-effect-selection-ring-hover);
 }
 
-/* ── Expandable Event Card ────────────────────────────────────────────────── */
+/* ── Expandable Event Row (borderless, tonal surface on hover/open) ───────── */
 .revision-history-card {
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-control);
-  background: var(--ui-color-surface-raised);
+  background: transparent;
   min-width: 0;
-  overflow: hidden;
-  transition: border-color var(--ui-motion-feedback);
+  transition: background var(--ui-motion-feedback);
 }
 
 .revision-history-card:hover {
-  border-color: var(--ui-color-text-muted);
+  background: color-mix(in oklab, var(--ui-color-surface-muted) 50%, transparent);
 }
 
 .revision-history-card[open] {
-  border-color: var(--ui-color-selection-border);
+  background: var(--ui-color-surface-raised);
 }
 
 .revision-history-row {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-2);
   cursor: pointer;
   list-style: none;
   min-width: 0;
@@ -342,7 +357,7 @@
   padding: 2px;
   box-sizing: border-box;
   border-radius: var(--ui-radius-choice);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   background: var(--ui-color-surface-muted);
 }
 
@@ -413,9 +428,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3) var(--sp-3);
-  border-block-start: 1px solid var(--ui-color-border-default);
-  background: var(--ui-color-surface-canvas);
+  padding: 0 var(--sp-2) var(--sp-2);
+  background: transparent;
 }
 
 .revision-history-meta {
@@ -457,13 +471,14 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-control);
-  background: var(--ui-color-surface-raised);
+  background: transparent;
+  box-shadow: none;
   color: var(--ui-color-text-muted);
   box-sizing: border-box;
   cursor: pointer;
-  transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback), color var(--ui-motion-feedback);
+  transition: background var(--ui-motion-feedback), color var(--ui-motion-feedback);
 }
 
 .revision-history-action-btn svg,
@@ -475,26 +490,28 @@
 
 .revision-history-action-btn:hover:not(:disabled),
 .revision-history-action-toggle:hover {
+  border-color: transparent;
   background: var(--ui-color-surface-muted);
-  border-color: var(--ui-color-text-muted);
+  box-shadow: none;
   color: var(--ui-color-text-default);
 }
 
 .revision-history-action-btn--primary {
   background: var(--ui-color-selection-surface);
-  border-color: var(--ui-color-selection-border);
+  box-shadow: none;
   color: var(--ui-color-text-accent);
 }
 
 .revision-history-action-btn--primary:hover:not(:disabled) {
+  border-color: transparent;
   background: var(--ui-color-action-primary);
-  border-color: var(--ui-color-action-primary);
+  box-shadow: none;
   color: var(--ui-color-action-on-primary);
 }
 
 .revision-history-action-toggle:has(input:checked) {
   background: var(--ui-color-selection-surface);
-  border-color: var(--ui-color-selection-border);
+  box-shadow: none;
   color: var(--ui-color-text-accent);
 }
 
@@ -552,7 +569,7 @@
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--ui-space-control-block);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-control);
   background: var(--ui-color-surface-raised);
   font-size: var(--ui-type-caption);
@@ -583,7 +600,7 @@
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--ui-space-control-block);
-  border: 1px solid var(--ui-color-border-default);
+  border: 0;
   border-radius: var(--ui-radius-control);
   background: var(--ui-color-surface-raised);
 }
@@ -608,10 +625,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
   margin-block-start: auto;
   padding-block-start: var(--sp-3);
-  border-block-start: 1px solid var(--ui-color-border-default);
+}
+
+.revision-history-footer .btn,
+.revision-history-pager .btn {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-color-text-muted);
+}
+
+.revision-history-footer .btn:hover:not(:disabled),
+.revision-history-pager .btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--ui-color-surface-muted);
+  box-shadow: none;
+  color: var(--ui-color-text-default);
 }
 
 /* One version, larger, with its actions (components/history-version-preview.ts). */
@@ -646,14 +678,31 @@ body:has(> .revision-history-mobile) #view { isolation: isolate; }
   .chrome-topleft:has(~ .app-history.has-detail) { visibility: hidden; }
 }
 
+@media (forced-colors: active) {
+  .revision-history-card[open],
+  .revision-history-action-btn:hover:not(:disabled),
+  .revision-history-action-toggle:has(input:checked) {
+    border: 1px solid Highlight;
+  }
+  .revision-history-action-toggle:has(input:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .revision-history-entry::after {
+    background: CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .revision-history-chevron,
+  .revision-history-filter,
   .revision-history-card,
   .revision-history-action-btn,
   .revision-history-action-toggle { transition: none; }
 }
 
 html[data-a11y-motion="reduce"] .revision-history-chevron,
+html[data-a11y-motion="reduce"] .revision-history-filter,
 html[data-a11y-motion="reduce"] .revision-history-card,
 html[data-a11y-motion="reduce"] .revision-history-action-btn,
 html[data-a11y-motion="reduce"] .revision-history-action-toggle { transition: none; }
