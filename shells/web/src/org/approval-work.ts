@@ -10,6 +10,7 @@
  *
  * Comments describe a generic "instance" capability, never a specific product.
  */
+import { currentAccountScopeKey } from '../lib/account-scope.ts';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import type { ApprovalFile, ApprovalStatus, SessionApproval } from '../lib/approval-request.ts';
 import { ApprovalArtifactError, artifactChecksum } from './approval-artifact.ts';
@@ -169,6 +170,7 @@ async function errorOf(res: Response): Promise<ApprovalArtifactError> {
 
 let rows: ApprovalRow[] | null = null;
 let rowsAt = 0;
+let rowsScope: string | undefined;
 let reading: Promise<ApprovalRow[]> | null = null;
 const listeners = new Set<() => void>();
 
@@ -176,11 +178,12 @@ const listeners = new Set<() => void>();
 function readApprovals(): Promise<ApprovalRow[]> {
   reading ??= (async () => {
     try {
+      const scope = currentAccountScopeKey();
       const res = await instanceFetch(instancePath('/api/v1/approvals'));
       if (!res.ok) throw await errorOf(res);
       const body = (await res.json()) as { approvals?: unknown };
       const next = Array.isArray(body.approvals) ? body.approvals.flatMap(row => rowFromBody(row) ?? []) : [];
-      rows = next; rowsAt = Date.now();
+      rowsScope = scope; rows = next; rowsAt = Date.now();
       for (const fn of listeners) { try { fn(); } catch { /* other readers still hear */ } }
       return next;
     } finally { reading = null; }
@@ -190,12 +193,12 @@ function readApprovals(): Promise<ApprovalRow[]> {
 
 /** This person's requests that carry a file. `maxAgeMs` 0 always asks. */
 export function listApprovals(maxAgeMs = 0): Promise<ApprovalRow[]> {
-  if (rows && maxAgeMs > 0 && Date.now() - rowsAt < maxAgeMs) return Promise.resolve(rows);
+  if (rows && rowsScope === currentAccountScopeKey() && maxAgeMs > 0 && Date.now() - rowsAt < maxAgeMs) return Promise.resolve(rows);
   return readApprovals();
 }
 
 /** The list as last read, without asking. */
-export const knownApprovals = (): readonly ApprovalRow[] => rows ?? [];
+export const knownApprovals = (): readonly ApprovalRow[] => rowsScope === currentAccountScopeKey() ? rows ?? [] : [];
 
 export function onApprovalsChange(fn: () => void): () => void {
   listeners.add(fn);

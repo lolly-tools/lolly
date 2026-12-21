@@ -34,6 +34,7 @@ import { withHost } from './host.ts';
 import { audioRunText, rondoCapsFor, songCredentialText } from './audio-runs.ts';
 import type { RenderOpts } from './render.ts';
 import { REBRAND_TOOL_DEF, callRebrand, isHostedServer } from './rebrand.ts';
+import { chatTool, editChat, type WorkChat } from './chat.ts';
 import { callLookTool, lookToolDefs, type LookRender } from './look.ts';
 import { READ_TOOL_DEF, callRead } from './read.ts';
 import { UNPACK_TOOL_DEF, callUnpack } from './unpack.ts';
@@ -58,6 +59,7 @@ export interface McpToolAnnotations {
 }
 
 export interface McpToolDef {
+  _meta?: { ui: { resourceUri: string } };
   name: string;
   title: string;
   description: string;
@@ -606,6 +608,7 @@ export const TOOL_DEFS: McpToolDef[] = [
       additionalProperties: false,
     },
   },
+  chatTool,
   ...lookToolDefs({
     toolId: RENDER_ARGS.toolId, inputs: RENDER_ARGS.inputs, template: TEMPLATE_ARGS,
     layerOperations: DESIGN_OPERATION_ARG, layerPatches: DESIGN_PATCH_ARG, file: FILE_ARG,
@@ -1137,7 +1140,8 @@ const resolveDesignForCheck: CheckDesignResolver = async (args) => {
   return { values: { ...resolved.inputs, boxes: model.find((item) => item.id === 'boxes')?.value ?? [] }, manifest: tool.manifest };
 };
 
-export async function callTool(name: string, args: Record<string, unknown>, holdResult?: HoldResult): Promise<ToolCallResult> {
+export async function callTool(name: string, args: Record<string, unknown>, holdResult?: HoldResult, workChat?: WorkChat): Promise<ToolCallResult> {
+  if (name === chatTool.name) return editChat(args, renderForLook, WEB_BASE, workChat);
   try {
     if (args.fields !== undefined && args.document !== undefined) {
       const document = inputObject(args.document);

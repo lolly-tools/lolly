@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { ImportFormatId, SourceRetentionStatus } from './import-fidelity-core.ts';
+
 /** Ephemeral view of retained records. Operational audit events have no input here. */
 export type Assertion = 'verified' | 'creator-statement' | 'unknown';
 export interface Revision { project: string; revision: string }
 export interface HistoryEdge extends Revision {
   scope: 'project';
   origin?: Revision;
-  action: 'source' | 'derived' | 'edited' | 'submitted' | 'automated' | 'approved' | 'revoked' | 'exported' | 'delivered';
-  actor?: { kind: 'creator' | 'guest' | 'reviewer' | 'service'; name?: string };
+  action: 'source' | 'derived' | 'edited' | 'submitted' | 'automated' | 'review' | 'rejected' | 'approved' | 'revoked' | 'exported' | 'delivered';
+  actor?: { kind: 'creator' | 'guest' | 'reviewer' | 'service' | 'automation'; name?: string };
   at?: number;
   evidence?: string;
   assertion: Assertion;
   destination?: string;
+  fidelity?: { format: ImportFormatId; retention: SourceRetentionStatus; preserved: number; repaired: number; lost: number; approximated: number };
+  kept?: readonly string[];
+  changed?: readonly string[];
 }
 
 /** The host resolves effective rights per record. Missing grants deny the whole row. */
@@ -32,12 +37,18 @@ export function creativeHistory(records: readonly HistoryEdge[], access: History
       if (!grant) continue;
       const actor = grant.actor && record.actor;
       const evidence = grant.evidence ? record.evidence?.trim() || undefined : undefined;
+      const destination = grant.destination ? record.destination?.trim() || undefined : undefined;
+      const decision = record.action === 'approved' || record.action === 'rejected';
       const edge: HistoryEdge = {
-        ...ref(record), scope: 'project', action: record.action, at: record.at,
+        ...ref(record), scope: 'project', action: decision && !evidence ? 'review' : record.action, at: record.at,
         actor: actor ? { kind: actor.kind, name: actor.name } : undefined,
         evidence,
-        assertion: record.assertion === 'verified' && !evidence ? 'unknown' : record.assertion,
-        destination: grant.destination ? record.destination?.trim() || undefined : undefined,
+        assertion: (!evidence && (decision || record.assertion === 'verified' || record.action === 'delivered'))
+          || (record.action === 'delivered' && !destination) ? 'unknown' : record.assertion,
+        destination,
+        fidelity: evidence && record.fidelity ? { ...record.fidelity } : undefined,
+        kept: evidence && record.kept ? [...record.kept] : undefined,
+        changed: evidence && record.changed ? [...record.changed] : undefined,
         origin: record.origin && ref(record.origin),
       };
       nodes.push(edge);

@@ -129,15 +129,20 @@ function errorMessage(response: Response, body: DeliveryWire | ErrorWire | null)
 }
 
 function outcome(destination: OrgDeliveryDestination, delivery: DeliveryWire): SendOutcome {
+  const receipt = {
+    id: delivery.id,
+    state: delivery.state,
+    destination: delivery.destinationId === destination.id ? destination.label : undefined,
+  };
   const url = delivery.url ? { url: delivery.url } : {};
   switch (delivery.state) {
     case 'delivered':
-      return { ...url, label: `Delivered to ${destination.label}` };
+      return { receipt, ...url, label: `Delivered to ${destination.label}` };
     case 'awaiting-approval':
-      return { ...url, label: `Approval requested for ${destination.label}` };
+      return { receipt, ...url, label: `Approval requested for ${destination.label}` };
     case 'queued':
     case 'delivering':
-      return { ...url, label: `Delivery to ${destination.label} is queued` };
+      return { receipt, ...url, label: `Delivery to ${destination.label} is queued` };
     case 'rejected':
     case 'cancelled':
       throw new Error(delivery.error || `This delivery was ${delivery.state}`);

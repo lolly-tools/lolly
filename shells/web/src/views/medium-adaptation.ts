@@ -45,11 +45,14 @@ import {
 } from '../../../../engine/src/medium-adaptation.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import type { ProtectionConstraintV1 } from '../../../../engine/src/what-stays.ts';
+import { projectHistoryPanel } from '../components/creative-history.ts';
+import { approvalEdge, deliveryEdge } from '../lib/creative-history-feeds.ts';
 import { announce } from '../a11y.ts';
 import { mountModal } from '../components/modal.ts';
 import { t } from '../i18n.ts';
 import { approvalWork } from '../lib/approval-request.ts';
 import {
+  linkedStoryHistoryEdges,
   discoverAvailableCatalogToolIds,
   openOrCreateStoryForSession,
   reopenLinkedStoryOffline,
@@ -1422,6 +1425,33 @@ export function mountMediumAdaptation(
         el('div', 'ma-mono', `revision: ${dest.lineage.revision}`),
         el('div', 'ma-mono', `template: ${dest.toolId}@${dest.templateVersion}`),
       );
+      const { project, revision } = dest.lineage;
+      const { delivery } = dest;
+      lineageDetails.append(projectHistoryPanel({
+        project,
+        records: () => {
+          const edges = linkedStoryHistoryEdges({ ...story, destinations: [dest] });
+          // The medium label identifies a design format, never a delivery recipient.
+          const copy = edges[1]!;
+          delete copy.destination;
+          if (copy.action === 'delivered') copy.action = 'derived';
+          if (delivery.approvalId || delivery.status === 'in-review' || delivery.status === 'approved') {
+            const approved = delivery.approvedRevision === dest.sourceRevision
+              && ['approved', 'scheduled', 'published', 'delivered'].includes(delivery.status)
+              && delivery.decisionSyncState !== 'local-proposal';
+            edges.push(approvalEdge({ project, revision }, {
+              id: delivery.approvalId ?? '', state: approved ? 'approved' : 'in_review',
+            }));
+          }
+          if (delivery.status === 'delivered' || delivery.status === 'published') {
+            edges.push(deliveryEdge({ project, revision }, {
+              id: delivery.publishedUrl ?? '', state: 'delivered', destination: delivery.destinationName,
+            }));
+          }
+          return edges;
+        },
+        access: () => ({ evidence: true, destination: true }),
+      }).panel);
       card.append(lineageDetails);
 
       grid.append(card);

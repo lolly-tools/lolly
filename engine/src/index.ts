@@ -70,7 +70,7 @@ export {
 } from './design-map-psd.ts';
 export type { LiveDesignNode, PsdDesignMapOptions, PsdDesignMapResult, PsdMappedImage } from './design-map-psd.ts';
 export { resolveRender, renderWhenMatches, RENDER_WHEN_KEYS } from './render-when.ts';
-export { buildInputModel, summarizeInputs, CREDENTIAL_READABLE_TYPES, normalizeTableValue, deriveExportFilename, matchesShowIf, tokenRestoreRefsOf, DEFAULT_FILE_MAX_BYTES, resolveSelectOptionValue } from './inputs.ts';
+export { resolveChatInputs, updateInput, buildInputModel, summarizeInputs, CREDENTIAL_READABLE_TYPES, normalizeTableValue, deriveExportFilename, matchesShowIf, tokenRestoreRefsOf, DEFAULT_FILE_MAX_BYTES, resolveSelectOptionValue } from './inputs.ts';
 export type { TableValue, TableColumnEditor, ShowIf, InputWriteOptions } from './inputs.ts';
 // Input notices (v1.358): a hook result's `inputNotices` key, shown under the input by the shell.
 export { readInputNotices, sameInputNotices } from './inputs.ts';

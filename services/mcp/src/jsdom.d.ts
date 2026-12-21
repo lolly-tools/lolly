@@ -4,7 +4,7 @@
 // shells/cli/src/jsdom.d.ts). This is an ambient module declaration.
 declare module 'jsdom' {
   export class JSDOM {
-    constructor(html?: string);
+    constructor(html?: string, options?: { runScripts: 'dangerously' });
     readonly window: Window & typeof globalThis;
   }
 }

@@ -92,7 +92,7 @@ test('org target posts exact bytes with an idempotency key and returns a receipt
     return json(201, { id: 'del_1', destinationId: 'press', state: 'delivered', url: 'https://files.example/card.png' });
   });
   const result = await target.send(payload);
-  assert.deepEqual(result, { url: 'https://files.example/card.png', label: 'Delivered to Press archive' });
+  assert.deepEqual(result, { url: 'https://files.example/card.png', label: 'Delivered to Press archive', receipt: { id: 'del_1', state: 'delivered', destination: 'Press archive' } });
   assert.equal(calls.length, 1);
   assert.equal(calls[0]!.url, '/api/v1/destinations/press/deliveries?name=launch-card&format=png');
   assert.equal(calls[0]!.init?.method, 'POST');
@@ -117,7 +117,7 @@ test('a second explicit send retries the idempotently returned failed record', a
       id: 'del_retry', destinationId: 'press', state: 'delivered',
     });
   });
-  assert.deepEqual(await target.send(payload), { label: 'Delivered to Press archive' });
+  assert.deepEqual(await target.send(payload), { label: 'Delivered to Press archive', receipt: { id: 'del_retry', state: 'delivered', destination: 'Press archive' } });
   assert.equal(calls.length, 2);
   assert.equal(calls[1], '/api/v1/deliveries/del_retry/retry');
 });
@@ -126,7 +126,7 @@ test('a review-bound destination reports approval without treating it as provide
   const target = createOrgDeliveryTarget(destination, 'Example Cooperative', async () => json(202, {
     id: 'del_review', destinationId: 'press', state: 'awaiting-approval', approvalId: 'apr_1',
   }));
-  assert.deepEqual(await target.send(payload), { label: 'Approval requested for Press archive' });
+  assert.deepEqual(await target.send(payload), { label: 'Approval requested for Press archive', receipt: { id: 'del_review', state: 'awaiting-approval', destination: 'Press archive' } });
 });
 
 test('server errors stay user-presentable and local size caps fail before network', async () => {

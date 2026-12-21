@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { recordHistory } from '../components/creative-history.ts';
+import { approvalEdge } from '../lib/creative-history-feeds.ts';
 /**
  * org/approval-review-sheet - one approval request, in the shell: the file, its facts,
  * who decided what, and what this person can do next. Opened from the notification
@@ -133,7 +135,8 @@ function mountSheet(row: ApprovalRow): void {
   const actions = node('div', 'approval-dialog-actions');
   const say = (words: string): void => { error.textContent = words; error.hidden = false; announce(words, { assertive: true }); };
   const clearSay = (): void => { error.hidden = true; error.textContent = ''; };
-  body.append(title, standing);
+  const review = approvalEdge({ project: row.exportReview.sessionId ?? row.id, revision: row.exportReview.sha256 }, row);
+  body.append(title, standing, recordHistory(review, standing));
 
   // The decisions so far, each with its reason. Earlier steps first.
   const history = row.actions.filter(a => a.comment || row.state === 'rejected' || row.relation === 'inbox');

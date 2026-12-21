@@ -86,6 +86,7 @@ export interface TryVariationsOpts {
   isCandidateLocked?(candidate: VariationCandidate, ctx: ActionContext): boolean;
   /** Commit the chosen variation ONCE through normal undo history. Returns true iff a mutation occurred. */
   onCommit(candidate: VariationCandidate, ctx: ActionContext): boolean | Promise<boolean>;
+  onApplied?(candidate: VariationCandidate, ctx: ActionContext): void;
   /** Create a named sibling from the compared revision without mutating the original. Returns true iff created. */
   onKeepBoth?(candidate: VariationCandidate, siblingName: string, ctx: ActionContext): boolean | Promise<boolean>;
   /** Restore exact selection ids (in original order) on Cancel. */
@@ -1274,6 +1275,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
         safeAnnounce(actionError, true);
         return;
       }
+      opts.onApplied?.(cand, ctx);
       safeAnnounce(t('Applied variation: {name}. Undo to revert.', { name: cand.label }));
       close('applied');
     });

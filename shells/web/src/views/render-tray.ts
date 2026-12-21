@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { tRaw as t } from '../i18n.ts';
+import { projectHistoryPanel } from '../components/creative-history.ts';
 import { navigateTo } from '../nav.ts';
 import { mountJobToast } from '../lib/job-toast.ts';
 import { registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
@@ -215,7 +216,23 @@ function groupCard(report: Report, confirm: () => Promise<boolean>) {
   const controls = element('div', 'render-controls');
   const sheet = contactSheet(report);
   card.append(title, owner, count, progress, note, controls, sheet.list);
+  let history: ReturnType<typeof projectHistoryPanel> | undefined;
+  let latest: TrayGroup;
   function update(group: TrayGroup, queue: string[]) {
+    latest = group;
+    const first = group.rows.find(row => row.history)?.history;
+    if (group.expired || !first) {
+      history?.panel.remove();
+      history = undefined;
+    } else if (!history) {
+      history = projectHistoryPanel({
+        project: first.project,
+        records: () => latest.rows.flatMap(row => row.history ?? []),
+        access: () => permitted(latest.permitted) ? { evidence: true, actor: true } : false,
+        evidence: () => sheet.list,
+      });
+      card.append(history.panel);
+    } else history.refresh();
     const job = group.roots[0]!;
     const index = queue.indexOf(job.id);
     const output = group.output;

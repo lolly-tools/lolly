@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { tRaw as t } from '../i18n.ts';
-import type { publicPreview, HistoryEdge, Assertion } from '../lib/creative-history.ts';
+import { currentAccountScopeKey } from '../lib/account-scope.ts';
+import { creativeHistory, publicPreview, type CredentialFacts, type HistoryAccess, type HistoryEdge, type Assertion } from '../lib/creative-history.ts';
 import '../styles/parts/creative-history.css';
 
 interface Transfer {
@@ -16,7 +17,7 @@ const assertions: Record<Assertion, string> = {
 };
 const actions: Record<HistoryEdge['action'], string> = {
   source: 'Source', derived: 'Derived copy', edited: 'Edit', submitted: 'Submission',
-  automated: 'Automation', approved: 'Approval', revoked: 'Access withdrawn',
+  review: 'Approval decision', rejected: 'Not approved', automated: 'Automation', approved: 'Approval', revoked: 'Access withdrawn',
   exported: 'Local export match', delivered: 'Delivery',
 };
 
@@ -81,7 +82,16 @@ export function creativeHistoryPanel(options: {
       if (edge.actor) parts.push(t(edge.actor.kind), edge.actor.name ?? '');
       if (edge.at != null && Number.isFinite(new Date(edge.at).valueOf())) parts.push(new Date(edge.at).toLocaleString());
       if (edge.origin) parts.push(t('From revision {revision}', { revision: edge.origin.revision }));
-      if (edge.action === 'derived' && !edge.origin) parts.push(t('Original unknown'));
+      if (edge.fidelity) {
+        const f = edge.fidelity;
+        parts.push(f.format.toUpperCase(), t('{preserved} preserved, {repaired} repaired, {lost} lost, {approx} approximated', {
+          preserved: String(f.preserved), repaired: String(f.repaired), lost: String(f.lost), approx: String(f.approximated),
+        }), f.retention === 'retained-persistent' ? t('Original retained')
+          : f.retention === 'retained-session-only' ? t('Original retained for this session') : t('Original bytes not retained'));
+      }
+      if (edge.kept?.length) parts.push(t('Kept {fields}', { fields: edge.kept.join(', ') }));
+      if (edge.changed?.length) parts.push(t('Changed {fields}', { fields: edge.changed.join(', ') }));
+      if (['derived', 'automated', 'submitted'].includes(edge.action) && !edge.origin) parts.push(t('Original unknown'));
       if (edge.action === 'delivered' || edge.action === 'exported') parts.push(edge.destination ?? t('Destination unknown'));
       const row = element('li', parts.filter(Boolean).join(' · '));
       const target = edge.evidence && options.evidence?.(edge.evidence);
@@ -133,4 +143,31 @@ export function sendInformation(targets: readonly { label: string; requiresCrede
   }
   note.append(' ', download ? t('Choose Download to keep a local copy instead.') : t('Close Send to keep working locally.'));
   return note;
+}
+
+/** Re-read the mounted records and current grants on every expansion. */
+export function projectHistoryPanel(options: {
+  project: string;
+  records: () => readonly HistoryEdge[];
+  access: HistoryAccess;
+  facts?: CredentialFacts;
+  output?: Parameters<typeof publicPreview>[1];
+  evidence?: (reference: string) => HTMLElement | null;
+}) {
+  const scope = currentAccountScopeKey();
+  return creativeHistoryPanel({
+    read: () => scope === currentAccountScopeKey()
+      ? creativeHistory(options.records(), options.access).project(options.project).nodes : [],
+    preview: publicPreview(options.facts, options.output),
+    evidence: options.evidence,
+  });
+}
+
+/** A single record already visible in the containing sheet. */
+export function recordHistory(edge: HistoryEdge, target?: HTMLElement) {
+  return projectHistoryPanel({
+    project: edge.project, records: () => [edge],
+    access: () => ({ actor: true, evidence: true, destination: true }),
+    evidence: () => target ?? null,
+  }).panel;
 }

@@ -3,11 +3,21 @@ import type { RevisionEntry } from '../bridge/revision-history.ts';
 import type { RevisionAssetReport, RevisionAssetReplacement, RevisionAssetStatus, RevisionFidelityAPI } from '../bridge/revision-fidelity.ts';
 import type { SavedStateData } from '../bridge/state.ts';
 import { t } from '../i18n.ts';
+import { icon, type IconName } from '../lib/icons.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
 import './history-fidelity.css';
 
+function iconNode(name: IconName): Element | null {
+  const markup = icon(name);
+  const parser = document.defaultView?.DOMParser ?? (globalThis as { DOMParser?: typeof DOMParser }).DOMParser;
+  if (!markup || !parser) return null;
+  const parsed = new parser().parseFromString(markup, 'image/svg+xml').documentElement;
+  if (!parsed || parsed.localName === 'parsererror' || parsed.getElementsByTagName('parsererror').length) return null;
+  return document.importNode(parsed, true);
+}
+
 const button = (label: string): HTMLButtonElement => {
-  const el = document.createElement('button'); el.type = 'button'; el.className = 'btn'; el.textContent = label; return el;
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'btn btn--ghost btn--sm'; el.textContent = label; return el;
 };
 const paragraph = (label: string): HTMLParagraphElement => {
   const el = document.createElement('p'); el.textContent = label; return el;
@@ -90,7 +100,16 @@ export function mountHistoryFidelity(api: RevisionFidelityAPI, openCopy: (entry:
   };
   return {
     action(entry, article) {
-      const trigger = button(t('Check assets')); trigger.disabled = busy;
+      const label = t('Check assets');
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'btn btn--ghost btn--sm revision-history-action-btn';
+      trigger.setAttribute('aria-label', label);
+      trigger.title = label;
+      const glyph = iconNode('checklist');
+      const sr = document.createElement('span'); sr.className = 'revision-history-sr'; sr.textContent = label;
+      if (glyph) trigger.append(glyph, sr); else trigger.textContent = label;
+      trigger.disabled = busy;
       trigger.setAttribute('aria-expanded', 'false'); buttons.add(trigger);
       trigger.addEventListener('click', async () => {
         if (active?.trigger === trigger) { dismiss(); return; }

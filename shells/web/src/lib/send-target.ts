@@ -177,6 +177,7 @@ export function composeSocialPostText(
 
 /** What a completed send gives the UI to show. */
 export interface SendOutcome {
+  receipt?: import('./creative-history-feeds.ts').DeliveryReceipt;
   /** Where the file landed, when the provider has a viewable URL. */
   url?: string;
   /** Short, already-localised link/status label ("Open in Google Drawings"). */
