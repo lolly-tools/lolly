@@ -68,6 +68,7 @@ import {
   decodePictureDataUrl, mayHaveLostPicture, pictureDataUrl, previewContentKey, previewFileExt, previewLinkName, previewRefFor,
   readPreviewLink, readPreviewLinks, readPreviewRef, sessionWorkKey, withPreviewLink, type SessionPreviewRef,
 } from '../../../engine/src/session-preview.ts';
+import type { Recipe } from '../../web/src/lib/render-recovery.ts';
 import type { SavedStateData, WebStateAPI } from '../../web/src/bridge/state.ts';
 import { preparePicture, type PictureInput, type PreparedPicture } from '../../web/src/bridge/preview-store.ts';
 
@@ -128,6 +129,21 @@ interface FsStateRecord {
 type ParsedRecord = Partial<FsStateRecord>;
 
 const STATE_DIR = 'saved-state';
+// The native atomic writer accepts direct children only. Keep recipes out of
+// the session scanner (including older releases) and never use raw ids as paths.
+const recipeName = /^render-[a-f0-9]{64}\.recipe$/;
+async function recipePath(scope: string, id: string) {
+  const key = new TextEncoder().encode(JSON.stringify([scope, id]));
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', key));
+  return STATE_DIR + '/render-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') + '.recipe';
+}
+
+function validRecipe(row: Recipe, scope: string) {
+  return row?.scope === scope && row.destination === 'download' && Number.isFinite(row.timestamp)
+    && ['queued', 'rendering', 'saving'].includes(row.phase)
+    && [row.id, row.groupId, row.toolId, row.slot, row.revision, row.settings?.format].every(v => typeof v === 'string' && v.length);
+}
+
 const PREVIEW_DIR = `${STATE_DIR}/previews`;
 /** Pictures let go of before a sweep of the picture files is due. */
 const SWEEP_AFTER = 20;
@@ -646,6 +662,30 @@ export function createFsStateAPI(fs: StateFs): WebStateAPI {
   }
 
   return {
+    renderRecipes: {
+      async list(scope) {
+        await ensureDir();
+        const rows: Recipe[] = [];
+        for (const name of await fs.readDirNames(STATE_DIR)) {
+          if (!recipeName.test(name)) continue;
+          const path = STATE_DIR + '/' + name;
+          try {
+            const row: Recipe = JSON.parse(await fs.readTextFile(path));
+            if (validRecipe(row, scope) && path === await recipePath(scope, row.id)) rows.push(row);
+          } catch { /* A damaged or concurrently removed recipe cannot hide the rest. */ }
+        }
+        return rows;
+      },
+      async put(row) {
+        await ensureDir();
+        await writeDocument(fs, await recipePath(row.scope, row.id), JSON.stringify(row));
+      },
+      async remove(scope, id) {
+        const path = await recipePath(scope, id);
+        if (await fs.exists(path)) await fs.remove(path);
+      },
+    },
+
     async save(slot, data, picture = null) {
       await writeRecord(slot, data, picture);
     },
@@ -753,7 +793,7 @@ export function createFsStateAPI(fs: StateFs): WebStateAPI {
       let names: string[];
       try { names = await fs.readDirNames(STATE_DIR); } catch { return; }
       for (const name of names) {
-        if (!name?.endsWith('.json')) continue;
+        if (!name?.endsWith('.json') && !recipeName.test(name)) continue;
         try { await fs.remove(`${STATE_DIR}/${name}`); } catch { /* keep clearing the rest */ }
       }
       let pictures: string[] = [];

@@ -14,7 +14,8 @@
   }
   .creative-history summary {
     cursor: pointer;
-    padding-block: var(--sp-1);
+    min-block-size: 44px;
+    padding-block: var(--ui-space-control-block);
     font-weight: 600;
   }
   .creative-history p { margin-block: var(--sp-1); }
