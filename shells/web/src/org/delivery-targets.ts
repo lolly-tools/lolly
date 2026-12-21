@@ -129,16 +129,26 @@ function errorMessage(response: Response, body: DeliveryWire | ErrorWire | null)
 }
 
 function outcome(destination: OrgDeliveryDestination, delivery: DeliveryWire): SendOutcome {
-  return {
-    receipt: { id: delivery.id, state: delivery.state,
-      destination: delivery.destinationId === destination.id ? destination.label : undefined },
-    ...(delivery.url ? { url: delivery.url } : {}),
-    label: delivery.state === 'delivered'
-      ? `Delivered to ${destination.label}`
-      : delivery.state === 'awaiting-approval'
-        ? `Approval requested for ${destination.label}`
-        : `Delivery to ${destination.label} is queued`,
+  const receipt = {
+    id: delivery.id,
+    state: delivery.state,
+    destination: delivery.destinationId === destination.id ? destination.label : undefined,
   };
+  const url = delivery.url ? { url: delivery.url } : {};
+  switch (delivery.state) {
+    case 'delivered':
+      return { receipt, ...url, label: `Delivered to ${destination.label}` };
+    case 'awaiting-approval':
+      return { receipt, ...url, label: `Approval requested for ${destination.label}` };
+    case 'queued':
+    case 'delivering':
+      return { receipt, ...url, label: `Delivery to ${destination.label} is queued` };
+    case 'rejected':
+    case 'cancelled':
+      throw new Error(delivery.error || `This delivery was ${delivery.state}`);
+    default:
+      throw new Error('The delivery service returned an unknown delivery state');
+  }
 }
 
 export function createOrgDeliveryTarget(
@@ -146,6 +156,20 @@ export function createOrgDeliveryTarget(
   instanceName: string,
   fetcher: OrgDeliveryFetch = instanceFetch,
 ): SendTarget {
+  const captureAuth = () => {
+    const epoch = projectionEpoch;
+    const base = getInstanceBase();
+    const scope = getSessionSource()?.scope ?? null;
+    const wasRegistered = activeEntries.some((entry) => entry.destination.id === destination.id);
+    return () => {
+      if (base !== getInstanceBase() || scope !== (getSessionSource()?.scope ?? null)) {
+        throw new Error('The connected workspace changed. Open the file again.');
+      }
+      if (wasRegistered && (projectionEpoch !== epoch || !activeEntries.some((entry) => entry.destination.id === destination.id))) {
+        throw new Error('Your account or workspace permissions changed. Sign in and try again.');
+      }
+    };
+  };
   const complete = async (response: Response, assertCurrent?: () => void): Promise<SendOutcome> => {
     const body = await readWire(response);
     if (!response.ok) throw new Error(errorMessage(response, body));
@@ -170,10 +194,7 @@ export function createOrgDeliveryTarget(
     sources: destination.projectFiles ? ['export', 'asset'] : ['export'],
     ...(destination.projectFiles ? { sendProjectFile: async (source: ProjectFileSendSource) => {
       if (!source.projectId || !source.fileId || !/^[a-f0-9]{64}$/.test(source.checksum)) throw new Error('Open the shared original again before sending');
-      const base = getInstanceBase(), workspace = getSessionSource();
-      const assertCurrent = () => {
-        if (base !== getInstanceBase() || workspace !== getSessionSource()) throw new Error('The connected workspace changed. Open the file again.');
-      };
+      const assertCurrent = captureAuth();
       const query = new URLSearchParams({ projectId: source.projectId, fileId: source.fileId, checksum: source.checksum });
       const key = `project-v1-${await sha256(new TextEncoder().encode(JSON.stringify([destination.id, source.projectId, source.fileId, source.checksum, source.name ?? null])))}`;
       assertCurrent();
@@ -190,6 +211,7 @@ export function createOrgDeliveryTarget(
       if (payload.bytes.byteLength > destination.maxBytes) {
         throw new Error(`${destination.label} accepts files up to ${destination.maxBytes} bytes`);
       }
+      const assertCurrent = captureAuth();
       const path = `/api/v1/destinations/${encodeURIComponent(destination.id)}/deliveries`;
       const notBefore = futureDeliverNotBefore(payload.schedule?.publishAt);
       const url = `${instancePath(path)}?name=${encodeURIComponent(payload.name)}&format=${encodeURIComponent(payload.format.toLowerCase())}${notBefore ? `&deliverNotBefore=${encodeURIComponent(notBefore)}` : ''}`;
@@ -200,17 +222,50 @@ export function createOrgDeliveryTarget(
         'idempotency-key': key,
         ...(editorialHeader ? { 'x-lolly-editorial': editorialHeader } : {}),
       };
+      assertCurrent();
       const response = await fetcher(url, {
         method: 'POST',
         headers,
         body: payload.bytes.slice().buffer as ArrayBuffer,
       });
-      return complete(response);
+      return complete(response, assertCurrent);
     },
   };
 }
 
+export interface ActiveOrgDeliveryTarget {
+  readonly destination: OrgDeliveryDestination;
+  readonly target: SendTarget;
+}
+
 let activeIds: string[] = [];
+let activeEntries: ActiveOrgDeliveryTarget[] = [];
+let projectionEpoch = 0;
+
+/** Monotonic counter incremented on every org delivery target projection change or clear. */
+export function orgDeliveryProjectionEpoch(): number {
+  return projectionEpoch;
+}
+
+/** Whether an organisation delivery destination accepts the given file format. */
+export function orgDestinationAcceptsFormat(
+  destination: Pick<OrgDeliveryDestination, 'formats'>,
+  format: string,
+): boolean {
+  const normalized = format.trim().toLowerCase();
+  if (!normalized) return false;
+  return destination.formats.some((entry) => entry.trim().toLowerCase() === normalized);
+}
+
+/** Active organisation-owned delivery targets currently projected for the signed-in user. */
+export function listOrgDeliveryTargets(): readonly ActiveOrgDeliveryTarget[] {
+  return activeEntries.slice();
+}
+
+/** Look up an active organisation delivery target by destination id or registry id. */
+export function findOrgDeliveryTarget(id: string): ActiveOrgDeliveryTarget | undefined {
+  return activeEntries.find((entry) => entry.destination.id === id || entry.target.id === id);
+}
 
 /** Replace the active instance projection atomically from the registry's point
  * of view. Malformed descriptors are ignored; the server remains authoritative. */
@@ -220,6 +275,8 @@ export function applyOrgDeliveryTargets(
 ): void {
   for (const id of activeIds) unregisterSendTarget(id);
   activeIds = [];
+  activeEntries = [];
+  projectionEpoch++;
   if (!Array.isArray(destinations)) return;
   for (const destination of destinations) {
     if (!destination || !/^[a-z0-9][a-z0-9-]*$/i.test(destination.id)
@@ -227,8 +284,10 @@ export function applyOrgDeliveryTargets(
       || !Array.isArray(destination.formats) || !destination.formats.length
       || !Number.isFinite(destination.maxBytes) || destination.maxBytes <= 0) continue;
     const id = registryId(destination.id);
-    registerSendTarget(createOrgDeliveryTarget(destination, instanceName));
+    const target = createOrgDeliveryTarget(destination, instanceName);
+    registerSendTarget(target);
     activeIds.push(id);
+    activeEntries.push({ destination, target });
   }
 }
 

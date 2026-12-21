@@ -145,3 +145,49 @@ test('server errors stay user-presentable and local size caps fail before networ
   await assert.rejects(tiny.send(payload), /up to 2 bytes/);
   assert.equal(calls, 1, 'oversize payload never leaves the device');
 });
+
+test('unknown delivery receipt states fail explicitly instead of reporting queued', async () => {
+  const target = createOrgDeliveryTarget(destination, 'Example Cooperative', async () => json(200, {
+    id: 'del_weird', destinationId: 'press', state: 'mystery-state',
+  }));
+  await assert.rejects(target.send(payload), /unknown delivery state/i);
+});
+
+test('revoking permissions while deliveryIdempotencyKey is awaiting or before retry aborts with zero unauthorized POSTs', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalDigest = globalThis.crypto.subtle.digest.bind(globalThis.crypto.subtle);
+  const calls: string[] = [];
+
+  // 1. Revoke permissions mid-idempotency-key computation: zero POSTs reach transport.
+  applyOrgDeliveryTargets([destination], 'Example Cooperative');
+  globalThis.fetch = async (url) => { calls.push(String(url)); return json(201, { id: 'del_1', state: 'delivered' }); };
+  const target = sendTargetsFor('png', 'export')[0]!;
+  let cleared = false;
+  globalThis.crypto.subtle.digest = (async (alg: AlgorithmIdentifier, data: BufferSource) => {
+    if (!cleared) { cleared = true; clearOrgDeliveryTargets(); }
+    return originalDigest(alg, data);
+  }) as typeof globalThis.crypto.subtle.digest;
+  try {
+    await assert.rejects(target.send(payload), /permissions changed/i);
+    assert.equal(calls.length, 0, 'no initial POST reaches transport after permission revocation');
+  } finally {
+    globalThis.crypto.subtle.digest = originalDigest;
+    clearOrgDeliveryTargets();
+  }
+
+  // 2. Revoke permissions between initial failed response and retry POST: zero retry POSTs.
+  applyOrgDeliveryTargets([destination], 'Example Cooperative');
+  const target2 = sendTargetsFor('png', 'export')[0]!;
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    clearOrgDeliveryTargets();
+    return json(200, { id: 'del_retry', destinationId: 'press', state: 'failed', error: 'outage' });
+  };
+  try {
+    await assert.rejects(target2.send(payload), /permissions changed/i);
+    assert.equal(calls.length, 1, 'initial POST ran once and retry POST was aborted');
+  } finally {
+    clearOrgDeliveryTargets();
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -40,6 +40,7 @@ import { bindOp, type CatCtx } from './context.ts';
 import { providerGroups } from '../assets-provider.ts';
 import { matchesType as matchesTypeRule, type TypeFilter } from '../assets-filter.ts';
 import { getSessionSource } from '../../lib/session-source.ts';
+import { damSendMenuHtml, parseDamSendAction } from './send-to-dam.ts';
 
 export const setOverrides = (cat: CatCtx, v: Record<string, string>) => { cat.overrides = v; cat.searchHaystack = null; };
 // ── multi-select gestures (marquee + Shift-range) ───────────────────────────
@@ -72,6 +73,7 @@ export function catTileMenuHtml(cat: CatCtx, id: string): string {
     menuItemHtml('download', icon('download'), t('Download…')),
     cat.actions.menuHtml([ref]),
     isUser ? menuItemHtml('saved-versions', icon('duplicate'), t('Saved versions…')) : '',
+    damSendMenuHtml(ref),
     menuItemHtml('send', icon('upload'), t('Send to…')),
     menuItemHtml('share', icon('link'), t('Copy link')),
     menuItemHtml('select', icon('check'), selected.has(id) ? t('Deselect') : t('Select')),
@@ -117,6 +119,8 @@ export async function onTileMenuAction(cat: CatCtx, act: string, id: string | nu
   if (act === 'open-with') { cat.actions.openWith([ref], viewEl.querySelector<HTMLElement>(`.cat-tile[data-id="${CSS.escape(ref.id)}"] .cat-tile-open`) ?? undefined); return; }
   if (act === 'convert') { await cat.actions.convert([ref]); return; }
   if (act === 'send') { await cat.downloads.openSendDialog(ref); return; }
+  const damSend = parseDamSendAction(act);
+  if (damSend) { cat.damSend?.openConfirmDialog(ref, damSend.destinationId); return; }
   if (act === 'share') {
     try { await navigator.clipboard.writeText(cat.sections.assetLink(ref)); announce(t('Link copied')); }
     catch { announce(t('Couldn’t copy the link'), { assertive: true }); }

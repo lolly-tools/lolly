@@ -51,6 +51,8 @@ export interface ModalOptions<T> {
   /** Class name(s) set on the `<dialog>` element, e.g. `'modal'`, `'share-dialog'`. */
   className: string;
   ariaLabel?: string;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
   /** Element to focus once mounted (called right after `showModal()`). Omit to
    *  leave focus wherever the browser's default (first autofocus/focusable) goes. */
   initialFocus?: (el: HTMLDialogElement) => HTMLElement | null | undefined;
@@ -184,12 +186,15 @@ function attachBottomSheetSwipe(dlg: HTMLDialogElement, onDismiss: () => void): 
   dlg.addEventListener('touchcancel', onTouchEnd, { passive: true });
 }
 
-export function mountModal<T = void>(content: string, opts: ModalOptions<T>): ModalHandle<T> {
+export function mountModal<T = void>(content: string | Node, opts: ModalOptions<T>): ModalHandle<T> {
   const dlg = document.createElement('dialog');
   dlg.className = opts.className;
   if (opts.ariaLabel) dlg.setAttribute('aria-label', opts.ariaLabel);
+  if (opts.ariaLabelledBy) dlg.setAttribute('aria-labelledby', opts.ariaLabelledBy);
+  if (opts.ariaDescribedBy) dlg.setAttribute('aria-describedby', opts.ariaDescribedBy);
   if (opts.animateEntrance === false) dlg.dataset.noEnter = '1';
-  dlg.innerHTML = content;
+  if (typeof content === 'string') dlg.innerHTML = content;
+  else dlg.append(content);
   (opts.container ?? document.body).appendChild(dlg);
 
   let settled = false;

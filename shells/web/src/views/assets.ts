@@ -70,6 +70,7 @@ import { SWATCH_SECTION, swatchSetOps } from './assets/swatch-set.ts';
 import { userAssetsOps } from './assets/user-assets.ts';
 import { bulkOps } from './assets/bulk.ts';
 import { downloadsOps } from './assets/downloads.ts';
+import { MOBILE_ASSETS_MAX_WIDTH, damSendOps } from './assets/send-to-dam.ts';
 import { wiringOps } from './assets/wiring.ts';
 import { readCardSize, readFavStripOn } from '../components/view-options.ts';
 
@@ -116,6 +117,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   cat.userAssets = userAssetsOps(cat);
   cat.bulk = bulkOps(cat);
   cat.downloads = downloadsOps(cat);
+  cat.damSend = damSendOps(cat);
   cat.wiring = wiringOps(cat);
   cat.viewEl = viewEl;
   cat.hostIn = hostIn;
@@ -486,6 +488,19 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   const tabDrop = new AbortController();
   wireBrowseTouchDrag(viewEl, '.cat-tile[data-id][draggable="true"]', tabDrop.signal);
   wireAssetTabDrop((ids) => { void cat.bulk.addToProject(ids); }, tabDrop.signal);
+  const unwireDamDrop = cat.damSend.wireDragDrop();
+  const mobileOrderMq = typeof window.matchMedia === 'function'
+    ? window.matchMedia(`(max-width: ${MOBILE_ASSETS_MAX_WIDTH}px)`)
+    : null;
+  const onMobileOrderChange = () => { if (cat.mounted) cat.sections.syncMobileUploadsOrder(); };
+  mobileOrderMq?.addEventListener?.('change', onMobileOrderChange);
+  const onBackgroundScroll = (e: Event) => {
+    if (!tileMenu.isOpen()) return;
+    const target = e.target as Node | null;
+    if (target instanceof Element && target.closest('.ctx-menu')) return;
+    tileMenu.close();
+  };
+  window.addEventListener('scroll', onBackgroundScroll, { capture: true, passive: true });
   // The ground behind the assets follows the app's light or dark scheme until the Dark
   // ground switch says otherwise, so a theme change while the view is open moves it too.
   const groundObserver = new MutationObserver(() => cat.wiring.syncAssetGround());
@@ -508,7 +523,9 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();
     cat.actionsPopover?.close();
-    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort();
+    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort(); unwireDamDrop();
+    mobileOrderMq?.removeEventListener?.('change', onMobileOrderChange);
+    window.removeEventListener('scroll', onBackgroundScroll, true);
     // Deferred deletions must not outlive the view that owns their Undo.
     flushUndoToasts();
     cancelArrivalAah();

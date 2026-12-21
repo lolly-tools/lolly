@@ -35,6 +35,7 @@ import { prepareAssetForVerify, setPendingVerify } from '../../lib/verify-handof
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { ASSET_PAGE_SIZE, CAT_ICONS, DOWNLOAD_ICON, emojiPackMeta, emojiPackSource, groundFlipped, showMoreHtml } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
+import { isMobileUploadsFirst } from './send-to-dam.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { layoutAttr, densityAttr } from '../../components/browse-layout.ts';
 import { cardSizeAttr } from '../../components/view-options.ts';
@@ -237,8 +238,17 @@ export const bodyHtml = (cat: CatCtx): string => {
   cat.assetPageItems.clear();
   return bodyMarkup(cat);
 };
-const bodyMarkup = (cat: CatCtx): string =>
-  cat.projects?.active() ? cat.projects.html() : `${cat.remote?.html() ?? ''}${cat.filters.assetsSectionHtml()}${(cat.query || cat.typeFilter !== 'all' || !['all', 'catalog'].includes(cat.sourceSelection ?? 'all')) ? '' : swatchesSectionHtml(cat) + fontsSectionHtml(cat)}`;
+const bodyMarkup = (cat: CatCtx): string => {
+  if (cat.projects?.active()) return cat.projects.html();
+  const remoteHtml = cat.remote?.html() ?? '';
+  const assetsHtml = cat.filters.assetsSectionHtml();
+  const refsHtml = (cat.query || cat.typeFilter !== 'all' || !['all', 'catalog'].includes(cat.sourceSelection ?? 'all'))
+    ? ''
+    : swatchesSectionHtml(cat) + fontsSectionHtml(cat);
+  return isMobileUploadsFirst(cat)
+    ? `${assetsHtml}${remoteHtml}${refsHtml}`
+    : `${remoteHtml}${assetsHtml}${refsHtml}`;
+};
 export const bulkBarHtml = (cat: CatCtx): string => { const { bulkBarCfg } = cat; return buildBulkBar(bulkBarCfg); };
 export function render(cat: CatCtx): void {
   const { viewEl } = cat;
@@ -410,12 +420,47 @@ export function renderBody(cat: CatCtx): void {
 // device tiles keep their elements and with them focus, hover and playing previews. The
 // section always leads the body. False when this body has no place for the section; the
 // caller then repaints the whole body.
+/** Reorder existing Assets sections in the DOM when crossing the mobile breakpoint, preserving nodes and focus. */
+export function syncMobileUploadsOrder(cat: CatCtx): void {
+  const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
+  if (!body || cat.projects?.active()) return;
+  const doc = body.ownerDocument;
+  const active = doc.activeElement as HTMLElement | null;
+  const prevFocus = active && typeof active.focus === 'function' && body.contains(active) ? active : null;
+  const uploadsFirst = isMobileUploadsFirst(cat);
+  const assetsEl = body.querySelector<HTMLElement>(':scope > .cat-assets, :scope > .cat-group--uploads');
+  const sharedEl = body.querySelector<HTMLElement>(':scope > [data-shared-library]');
+  if (assetsEl && sharedEl) {
+    const sharedBeforeAssets = Boolean(sharedEl.compareDocumentPosition(assetsEl) & sharedEl.DOCUMENT_POSITION_FOLLOWING);
+    if (uploadsFirst && sharedBeforeAssets) assetsEl.after(sharedEl);
+    else if (!uploadsFirst && !sharedBeforeAssets) body.prepend(sharedEl);
+  }
+  if (assetsEl?.classList.contains('cat-assets')) {
+    const uploadsEl = assetsEl.querySelector<HTMLElement>(':scope > .cat-group--uploads');
+    const providerEl = assetsEl.querySelector<HTMLElement>(':scope > .cat-provider-browser');
+    if (uploadsEl && providerEl) {
+      const providerBeforeUploads = Boolean(providerEl.compareDocumentPosition(uploadsEl) & providerEl.DOCUMENT_POSITION_FOLLOWING);
+      if (uploadsFirst && providerBeforeUploads) uploadsEl.after(providerEl);
+      else if (!uploadsFirst && !providerBeforeUploads) uploadsEl.before(providerEl);
+    }
+  }
+  if (prevFocus?.isConnected && doc.activeElement !== prevFocus) prevFocus.focus({ preventScroll: true });
+}
 export function renderShared(cat: CatCtx): boolean {
   const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
   if (!body || cat.projects?.active()) return false;
   const html = cat.remote?.html() ?? '';
-  body.querySelector(':scope > [data-shared-library]')?.remove();
-  if (html) body.insertAdjacentHTML('afterbegin', html);
+  const existing = body.querySelector(':scope > [data-shared-library]');
+  if (html) {
+    const assetsEl = !existing && isMobileUploadsFirst(cat)
+      ? body.querySelector(':scope > .cat-assets, :scope > .cat-group--uploads')
+      : null;
+    const target = existing ?? assetsEl ?? body;
+    const position: InsertPosition = existing || assetsEl ? 'afterend' : isMobileUploadsFirst(cat) ? 'beforeend' : 'afterbegin';
+    target.insertAdjacentHTML(position, html);
+  }
+  existing?.remove();
+  syncMobileUploadsOrder(cat);
   cat.bulk.pruneSelection();
   cat.bulk.syncBulkBar();
   afterTilesAdded(cat);
@@ -621,6 +666,7 @@ export function sectionsOps(cat: CatCtx) {
     disposeDropzone: bindOp(cat, disposeDropzone),
     renderBody: bindOp(cat, renderBody),
     renderShared: bindOp(cat, renderShared),
+    syncMobileUploadsOrder: bindOp(cat, syncMobileUploadsOrder),
     fillStorageChip: bindOp(cat, fillStorageChip),
     rerender: bindOp(cat, rerender),
     closeDetails: bindOp(cat, closeDetails),

@@ -29,6 +29,7 @@ import { getSessionSource } from '../../lib/session-source.ts';
 import { matchesAssetSource } from '../../lib/asset-source-tree.ts';
 import { providerBrowserHtml, providerGroups } from '../assets-provider.ts';
 import { actionButtonContent } from '../../components/action-button.ts';
+import { isMobileUploadsFirst } from './send-to-dam.ts';
 
 /** Search and selection use every record; only the expensive tile DOM is batched. */
 export function assetGridHtml(cat: CatCtx, group: string, items: AssetRef[]): string {
@@ -171,7 +172,7 @@ export function assetsSectionHtml(cat: CatCtx): string {
 
   const parts: string[] = [];
   const showUploads = userItems.length > 0 || !cat.query;
-  if (showUploads) parts.push(uploadsSectionHtml(cat, userItems));
+  const uploadsHtml = showUploads ? uploadsSectionHtml(cat, userItems) : '';
   const connectedGroups = providerGroups(catalogItems);
   for (const group of connectedGroups) {
     const items = sortAssets(group.items, cat.catSort, cat.catSortRev);
@@ -208,10 +209,15 @@ export function assetsSectionHtml(cat: CatCtx): string {
     parts.push(`<p class="cat-empty" role="status">${msg}${clearBtn}</p>`);
   }
 
+  const providerHtml = providerBrowserHtml(visibleAssets(cat), cat.query);
+  const leadHtml = isMobileUploadsFirst(cat)
+    ? `${uploadsHtml}${providerHtml}`
+    : `${providerHtml}${uploadsHtml}`;
+
   return `
       <section class="cat-assets">
         ${showStrip ? '<div class="cat-fav-strip"></div>' : ''}
-        ${providerBrowserHtml(visibleAssets(cat), cat.query)}${parts.join('')}
+        ${leadHtml}${parts.join('')}
       </section>`;
 }
 // Mount (or re-mount) the favourites strip into its placeholder using the shared

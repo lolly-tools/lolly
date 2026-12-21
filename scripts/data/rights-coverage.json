@@ -241,7 +241,8 @@
         "shells/web/src/lib/discord-send.ts",
         "shells/web/src/lib/linkedin-send.ts",
         "shells/web/src/lib/wallpaper-send.ts",
-        "shells/web/src/views/assets/downloads.ts"
+        "shells/web/src/views/assets/downloads.ts",
+        "shells/web/src/views/assets/send-to-dam.ts"
       ],
       "note": "From the export panel the bytes come through the tool export route, so a stampable format carries its credential. No destination has a capability profile: a provider accepting the upload is not evidence that a credit reached a reader (plan 253, section 8.2)."
     },
