@@ -179,6 +179,56 @@
   filter: brightness(0.94);
 }
 
+/* Quiet icon button - calm borderless icon control for toolbars, floating bars,
+   and panel headers (same wash discipline as .close-btn and .fc-nav-toggle). */
+.btn--icon {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: calc(28px * var(--a11y-fs, 1));
+  block-size: calc(28px * var(--a11y-fs, 1));
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-control);
+  background: transparent;
+  color: var(--ui-color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--ui-motion-feedback) var(--ui-motion-standard),
+    color var(--ui-motion-feedback) var(--ui-motion-standard);
+}
+.btn--icon > svg {
+  flex: none;
+  pointer-events: none;
+}
+.btn--icon:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-default);
+}
+.btn--icon[aria-pressed="true"],
+.btn--icon[aria-expanded="true"].is-active {
+  background: var(--ui-color-selection-surface);
+  color: var(--ui-color-text-default);
+}
+.btn--icon:focus-visible {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 2px;
+}
+.btn--icon:disabled,
+.btn--icon[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .btn--icon {
+    inline-size: var(--ui-size-target);
+    block-size: var(--ui-size-target);
+  }
+}
+
 /* Close - the ONE cross button (lib/close-button.ts). Every control that closes,
    dismisses, clears or removes with a cross draws this glyph in this box, so a person
    meets one close button. A call site keeps a class of its own for the button's

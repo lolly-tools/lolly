@@ -3,9 +3,10 @@
   .creative-history {
     min-inline-size: 0;
     overflow-wrap: anywhere;
-    padding: var(--ui-space-control-block);
-    box-shadow: var(--ui-edge-faint);
-    border-radius: var(--radius);
+    padding: var(--sp-2) var(--sp-3);
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 62%, transparent);
   }
   .export-send-row p.creative-history {
     flex-basis: 100%;
@@ -13,9 +14,19 @@
   }
   .creative-history summary {
     cursor: pointer;
-    padding-block: var(--ui-space-control-block);
+    padding-block: var(--sp-1);
     font-weight: 600;
   }
-  .creative-history p { margin-block: var(--ui-space-control-block); }
+  .creative-history p { margin-block: var(--sp-1); }
   .creative-history ul { padding-inline-start: 1.3em; }
+}
+@layer a11y {
+  html[data-a11y-contrast="high"] .creative-history {
+    border: 2px solid var(--ui-color-border-strong, var(--ui-color-text-default));
+  }
+  @media (forced-colors: active) {
+    .creative-history {
+      border: 2px solid ButtonText;
+    }
+  }
 }

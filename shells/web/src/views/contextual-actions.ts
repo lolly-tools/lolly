@@ -32,10 +32,11 @@ import {
   type CanvasPositionSnapshot,
   type EvaluatedAction,
 } from '../lib/action-registry.ts';
-import { icon, type IconName } from '../lib/icons.ts';
+import { icon, type IconName, type IconOpts } from '../lib/icons.ts';
 import { flashPlayState, setPlayState } from '../lib/shell-play.ts';
 import { isTypingTarget } from '../lib/typing-target.ts';
 import { registerWhatStaysActions } from '../lib/what-stays-controls.ts';
+import { attachCtxBarDrag, type CtxBarDragHandle } from './contextual-actions-drag.ts';
 import { mountHowDoI, type HowDoIHandle } from './how-do-i.ts';
 import {
   mountTryVariations,
@@ -50,6 +51,8 @@ import {
 } from './what-stays-ui.ts';
 
 export const CTX_DETAILS_EXPANDED_KEY = 'lolly-ctx-details-expanded';
+export const CTX_BAR_COLLAPSED_KEY = 'lolly-ctx-bar-collapsed';
+export const CTX_BAR_DISMISSED_KEY = 'lolly-ctx-bar-dismissed';
 
 export interface ContextualActionsOpts {
   stageEl: HTMLElement;
@@ -86,6 +89,7 @@ export interface ContextualActionsOpts {
 
 export interface ContextualActionsHandle {
   readonly el: HTMLElement;
+  readonly restoreEl: HTMLButtonElement;
   readonly registry: ActionRegistry;
   readonly tryVariations: TryVariationsHandle;
   readonly howDoI: HowDoIHandle;
@@ -93,6 +97,11 @@ export interface ContextualActionsHandle {
   sync(): void;
   isDetailsExpanded(): boolean;
   setDetailsExpanded(expanded: boolean, opts?: { restoreFocus?: boolean; persist?: boolean }): void;
+  isCollapsed(): boolean;
+  setCollapsed(collapsed: boolean, opts?: { persist?: boolean }): void;
+  isDismissed(): boolean;
+  setDismissed(dismissed: boolean, opts?: { persist?: boolean; restoreFocus?: boolean }): void;
+  resetPosition(): void;
   destroy(): void;
 }
 
@@ -101,6 +110,12 @@ interface ContextualActionsCtx {
   doc: Document;
   registry: ActionRegistry;
   root: HTMLElement;
+  restoreBtn: HTMLButtonElement;
+  dragBtn: HTMLButtonElement;
+  collapseBtn: HTMLButtonElement;
+  dismissBtn: HTMLButtonElement;
+  sepEl: HTMLElement;
+  utilityGroupEl: HTMLElement;
   identityEl: HTMLElement;
   scopeBadgeEl: HTMLElement;
   pinSlotEl: HTMLElement;
@@ -112,10 +127,14 @@ interface ContextualActionsCtx {
   tryBtn: HTMLButtonElement;
   helpBtn: HTMLButtonElement;
   noticeEl: HTMLElement;
+  drag: CtxBarDragHandle;
   tryVariations: TryVariationsHandle;
   howDoI: HowDoIHandle;
   keepMenu: KeepMenuHandle;
+  dismissedWarningIds: Set<string>;
   detailsExpanded: boolean;
+  barCollapsed: boolean;
+  barDismissed: boolean;
   detailsCanvasPos: CanvasPositionSnapshot | null;
   detailsReturnFocus: HTMLElement | null;
   destroyed: boolean;
@@ -127,6 +146,34 @@ function safeStorage(explicit?: Storage): Storage | null {
     return typeof localStorage !== 'undefined' ? localStorage : null;
   } catch {
     return null;
+  }
+}
+
+function safeSessionStorage(explicit?: Storage): Storage | null {
+  if (explicit) return explicit;
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function readSessionFlag(key: string, storage?: Storage): boolean {
+  try {
+    return safeSessionStorage(storage)?.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeSessionFlag(key: string, enabled: boolean, storage?: Storage): void {
+  try {
+    const store = safeSessionStorage(storage);
+    if (!store) return;
+    if (enabled) store.setItem(key, '1');
+    else store.removeItem(key);
+  } catch {
+    /* storage blocked */
   }
 }
 
@@ -155,8 +202,8 @@ function safeAnnounce(message: string): void {
   if (typeof globalThis.requestAnimationFrame === 'function') announce(message);
 }
 
-function iconNode(doc: Document, name: IconName): Element | null {
-  const markup = icon(name, { size: 15 });
+function iconNode(doc: Document, name: IconName, opts: IconOpts = { size: 15 }): Element | null {
+  const markup = icon(name, { size: 15, ...opts });
   const Parser = doc.defaultView?.DOMParser ?? (globalThis as { DOMParser?: typeof DOMParser }).DOMParser;
   if (!markup || !Parser) return null;
   const parsed = new Parser().parseFromString(markup, 'image/svg+xml').documentElement;
@@ -198,6 +245,8 @@ function buildContext(ca: ContextualActionsCtx): ActionContext {
 function revealActionControl(ca: ContextualActionsCtx, actionId: string): boolean {
   const record = ca.registry.get(actionId);
   if (!record) return false;
+  if (ca.barDismissed) setBarDismissed(ca, false, { persist: false, restoreFocus: false });
+  if (ca.barCollapsed) setBarCollapsed(ca, false, { persist: false });
   if (record.group === 'detail' && !ca.detailsExpanded) {
     setDetailsExpanded(ca, true, { restoreFocus: false, persist: false });
   }
@@ -255,8 +304,8 @@ function makeActionButton(ca: ContextualActionsCtx, item: EvaluatedAction, prima
 
 function renderWarnings(ca: ContextualActionsCtx, ctx: ActionContext): void {
   ca.warningsEl.textContent = '';
-  const warnings = collectContextWarnings(ctx);
-  if (!warnings.length) {
+  const warnings = collectContextWarnings(ctx).filter((w) => !ca.dismissedWarningIds.has(w.id));
+  if (!warnings.length || ca.barCollapsed) {
     ca.warningsEl.hidden = true;
     return;
   }
@@ -265,11 +314,27 @@ function renderWarnings(ca: ContextualActionsCtx, ctx: ActionContext): void {
     const item = ca.doc.createElement('div');
     item.className = `ctx-warning ctx-warning--${w.tone}`;
     item.setAttribute('data-ctx-warning-id', w.id);
-    const glyph = iconNode(ca.doc, w.tone === 'lock' ? 'lock' : 'alert');
+    const glyph = iconNode(ca.doc, w.tone === 'lock' ? 'lock' : 'alert', { size: 14 });
     if (glyph) item.appendChild(glyph);
     const text = ca.doc.createElement('span');
+    text.className = 'ctx-warning__text';
     text.textContent = w.text;
     item.appendChild(text);
+
+    const closeBtn = ca.doc.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'close-btn close-btn--sm ctx-warning__dismiss';
+    closeBtn.setAttribute('data-ctx-warning-dismiss', w.id);
+    closeBtn.setAttribute('aria-label', t('Dismiss notice'));
+    closeBtn.title = t('Dismiss notice');
+    const closeGlyph = iconNode(ca.doc, 'close', { size: 13 });
+    if (closeGlyph) closeBtn.appendChild(closeGlyph);
+    closeBtn.addEventListener('click', () => {
+      ca.dismissedWarningIds.add(w.id);
+      renderWarnings(ca, buildContext(ca));
+      safeAnnounce(t('Notice dismissed.'));
+    });
+    item.appendChild(closeBtn);
     ca.warningsEl.appendChild(item);
   }
 }
@@ -322,6 +387,7 @@ function syncSurface(ca: ContextualActionsCtx): void {
   ca.identityEl.textContent = summary.title;
   ca.identityEl.title = summary.title;
   ca.scopeBadgeEl.textContent = summary.badge;
+  ca.scopeBadgeEl.title = summary.title;
   renderSelectionPinIndicator(ca.pinSlotEl, ctx);
   ca.keepMenu.sync(ctx);
 
@@ -337,7 +403,9 @@ function syncSurface(ca: ContextualActionsCtx): void {
   }
 
   // Conflicting mixed-selection hint (honest, non-intrusive)
-  if (summary.mixedNote) {
+  if (ca.barCollapsed) {
+    ca.noticeEl.hidden = true;
+  } else if (summary.mixedNote) {
     ca.noticeEl.textContent = summary.mixedNote;
     ca.noticeEl.hidden = false;
   } else if (ca.noticeEl.getAttribute('data-sticky-error') !== '1') {
@@ -354,9 +422,65 @@ function syncSurface(ca: ContextualActionsCtx): void {
     ca.detailsBodyEl.appendChild(makeActionButton(ca, item, false));
   }
 
-  ca.detailsRowEl.hidden = !ca.detailsExpanded;
+  ca.primaryRowEl.hidden = ca.barCollapsed;
+  ca.sepEl.hidden = ca.barCollapsed;
+  ca.utilityGroupEl.hidden = ca.barCollapsed;
+  ca.detailsRowEl.hidden = ca.barCollapsed || !ca.detailsExpanded;
+
+  const expandLabel = ca.detailsExpanded ? t('Fewer controls') : t('More controls');
   ca.expandBtn.setAttribute('aria-expanded', String(ca.detailsExpanded));
-  ca.expandBtn.textContent = ca.detailsExpanded ? t('Fewer controls') : t('More controls');
+  ca.expandBtn.setAttribute('aria-label', expandLabel);
+  ca.expandBtn.title = `${expandLabel} (Alt+.)`;
+
+  const collapseLabel = ca.barCollapsed ? t('Expand quick bar') : t('Collapse quick bar');
+  ca.collapseBtn.setAttribute('aria-expanded', String(!ca.barCollapsed));
+  ca.collapseBtn.setAttribute('aria-label', collapseLabel);
+  ca.collapseBtn.title = collapseLabel;
+  if (ca.barCollapsed) ca.root.setAttribute('data-ctx-collapsed', '1');
+  else ca.root.removeAttribute('data-ctx-collapsed');
+
+  ca.root.hidden = ca.barDismissed;
+  ca.restoreBtn.hidden = !ca.barDismissed;
+  if (ca.barDismissed) ca.root.setAttribute('data-ctx-dismissed', '1');
+  else ca.root.removeAttribute('data-ctx-dismissed');
+}
+
+function setBarCollapsed(
+  ca: ContextualActionsCtx,
+  collapsed: boolean,
+  opts: { persist?: boolean } = {},
+): void {
+  ca.barCollapsed = collapsed;
+  if (collapsed) ca.keepMenu.close(false);
+  if (opts.persist !== false) {
+    writeSessionFlag(CTX_BAR_COLLAPSED_KEY, collapsed, ca.opts.storage);
+  }
+  syncSurface(ca);
+  ca.drag.clamp();
+  safeAnnounce(collapsed ? t('Quick bar collapsed.') : t('Quick bar expanded.'));
+}
+
+function setBarDismissed(
+  ca: ContextualActionsCtx,
+  dismissed: boolean,
+  opts: { persist?: boolean; restoreFocus?: boolean } = {},
+): void {
+  ca.barDismissed = dismissed;
+  if (dismissed) {
+    ca.keepMenu.close(false);
+  }
+  if (opts.persist !== false) {
+    writeSessionFlag(CTX_BAR_DISMISSED_KEY, dismissed, ca.opts.storage);
+  }
+  syncSurface(ca);
+  if (dismissed) {
+    if (opts.restoreFocus !== false) ca.restoreBtn.focus({ preventScroll: true });
+    safeAnnounce(t('Quick bar dismissed. Use Show quick bar to bring it back.'));
+  } else {
+    ca.drag.clamp();
+    if (opts.restoreFocus !== false) ca.collapseBtn.focus({ preventScroll: true });
+    safeAnnounce(t('Quick bar restored.'));
+  }
 }
 
 function setDetailsExpanded(
@@ -365,6 +489,10 @@ function setDetailsExpanded(
   opts: { restoreFocus?: boolean; persist?: boolean } = {},
 ): void {
   const changed = ca.detailsExpanded !== expanded;
+  if (expanded) {
+    if (ca.barDismissed) setBarDismissed(ca, false, { persist: false, restoreFocus: false });
+    if (ca.barCollapsed) setBarCollapsed(ca, false, { persist: false });
+  }
   if (expanded && !ca.detailsExpanded) {
     const ctx = ca.opts.getContext();
     ca.detailsCanvasPos = ctx.getCanvasPosition ? ctx.getCanvasPosition() : null;
@@ -412,6 +540,8 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     async run(ctx) { await guided(ctx); return { applied: true, mutated: false }; },
   }) : undefined;
   const initialExpanded = readDetailsExpandedPref(opts.storage);
+  const initialCollapsed = readSessionFlag(CTX_BAR_COLLAPSED_KEY, opts.storage);
+  const initialDismissed = readSessionFlag(CTX_BAR_DISMISSED_KEY, opts.storage);
 
   const root = doc.createElement('section');
   root.className = 'ctx-bar';
@@ -432,6 +562,15 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   const mainRow = doc.createElement('div');
   mainRow.className = 'ctx-bar__main';
 
+  const dragBtn = doc.createElement('button');
+  dragBtn.type = 'button';
+  dragBtn.className = 'btn--icon ctx-bar__drag';
+  dragBtn.setAttribute('data-ctx-drag', '');
+  dragBtn.setAttribute('aria-label', t('Move quick bar. Double-click to reset position.'));
+  dragBtn.title = t('Drag to move. Double-click to reset position.');
+  const gripGlyph = iconNode(doc, 'grip', { size: 14, filled: true });
+  if (gripGlyph) dragBtn.appendChild(gripGlyph);
+
   const identityGroup = doc.createElement('div');
   identityGroup.className = 'ctx-bar__identity';
   const scopeBadgeEl = doc.createElement('span');
@@ -450,13 +589,19 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   primaryRowEl.className = 'ctx-bar__actions';
   primaryRowEl.setAttribute('data-ctx-primary-row', '');
 
+  const sepEl = doc.createElement('span');
+  sepEl.className = 'ctx-bar__sep';
+  sepEl.setAttribute('aria-hidden', 'true');
+
   const utilityGroup = doc.createElement('div');
   utilityGroup.className = 'ctx-bar__utility';
 
   const tryBtn = doc.createElement('button');
   tryBtn.type = 'button';
-  tryBtn.className = 'ctx-btn';
+  tryBtn.className = 'ctx-btn ctx-btn--tonal';
   tryBtn.setAttribute('data-ctx-action', 'safe-play-try');
+  tryBtn.setAttribute('aria-label', t('Try'));
+  tryBtn.title = t('Preview layout and style ideas without changing saved work.');
   const sparkle = iconNode(doc, 'sparkle');
   if (sparkle) tryBtn.appendChild(sparkle);
   const tryLabel = doc.createElement('span');
@@ -466,25 +611,50 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   const helpBtn = doc.createElement('button');
   helpBtn.type = 'button';
-  helpBtn.className = 'ctx-btn ctx-btn--ghost';
+  helpBtn.className = 'btn--icon ctx-bar__icon-btn';
   helpBtn.setAttribute('data-ctx-action', 'how-do-i');
   helpBtn.setAttribute('aria-haspopup', 'dialog');
+  helpBtn.setAttribute('aria-label', t('How do I'));
+  helpBtn.title = `${t('How do I')} (Alt+/)`;
   const helpIcon = iconNode(doc, 'help');
   if (helpIcon) helpBtn.appendChild(helpIcon);
-  const helpLabel = doc.createElement('span');
-  helpLabel.className = 'ctx-btn__label';
-  helpLabel.textContent = t('How do I');
-  helpBtn.appendChild(helpLabel);
 
   const expandBtn = doc.createElement('button');
   expandBtn.type = 'button';
-  expandBtn.className = 'ctx-btn ctx-btn--ghost';
+  expandBtn.className = 'btn--icon ctx-bar__icon-btn';
   expandBtn.setAttribute('data-ctx-expand', '');
   expandBtn.setAttribute('aria-expanded', String(initialExpanded));
-  expandBtn.textContent = initialExpanded ? t('Fewer controls') : t('More controls');
+  expandBtn.setAttribute('aria-label', initialExpanded ? t('Fewer controls') : t('More controls'));
+  expandBtn.title = `${initialExpanded ? t('Fewer controls') : t('More controls')} (Alt+.)`;
+  const expandIcon = iconNode(doc, 'sliders');
+  if (expandIcon) expandBtn.appendChild(expandIcon);
 
   utilityGroup.append(tryBtn, helpBtn, expandBtn);
-  mainRow.append(identityGroup, primaryRowEl, utilityGroup);
+
+  const chromeGroup = doc.createElement('div');
+  chromeGroup.className = 'ctx-bar__chrome';
+
+  const collapseBtn = doc.createElement('button');
+  collapseBtn.type = 'button';
+  collapseBtn.className = 'btn--icon ctx-bar__collapse';
+  collapseBtn.setAttribute('data-ctx-collapse', '');
+  collapseBtn.setAttribute('aria-expanded', String(!initialCollapsed));
+  collapseBtn.setAttribute('aria-label', initialCollapsed ? t('Expand quick bar') : t('Collapse quick bar'));
+  collapseBtn.title = initialCollapsed ? t('Expand quick bar') : t('Collapse quick bar');
+  const collapseIcon = iconNode(doc, 'chevronDown', { size: 15 });
+  if (collapseIcon) collapseBtn.appendChild(collapseIcon);
+
+  const dismissBtn = doc.createElement('button');
+  dismissBtn.type = 'button';
+  dismissBtn.className = 'btn--icon ctx-bar__dismiss';
+  dismissBtn.setAttribute('data-ctx-dismiss', '');
+  dismissBtn.setAttribute('aria-label', t('Dismiss quick bar'));
+  dismissBtn.title = t('Dismiss quick bar');
+  const dismissIcon = iconNode(doc, 'close', { size: 14 });
+  if (dismissIcon) dismissBtn.appendChild(dismissIcon);
+
+  chromeGroup.append(collapseBtn, dismissBtn);
+  mainRow.append(dragBtn, identityGroup, primaryRowEl, sepEl, utilityGroup, chromeGroup);
 
   const noticeEl = doc.createElement('p');
   noticeEl.className = 'ctx-bar__notice';
@@ -507,7 +677,28 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   detailsRowEl.append(detailsHead, detailsBodyEl);
   root.append(warningsEl, mainRow, noticeEl, detailsRowEl);
-  opts.stageEl.appendChild(root);
+
+  const restoreBtn = doc.createElement('button');
+  restoreBtn.type = 'button';
+  restoreBtn.className = 'ctx-restore';
+  restoreBtn.setAttribute('data-ctx-restore', '');
+  restoreBtn.setAttribute('data-export-hide', '');
+  restoreBtn.setAttribute('data-live-hide', '');
+  restoreBtn.setAttribute('data-canvas-keys', 'off');
+  restoreBtn.setAttribute('aria-label', t('Show quick bar'));
+  restoreBtn.title = t('Show quick bar');
+  const restoreIcon = iconNode(doc, 'sparkle', { size: 15 });
+  if (restoreIcon) restoreBtn.appendChild(restoreIcon);
+  restoreBtn.hidden = !initialDismissed;
+
+  opts.stageEl.append(root, restoreBtn);
+
+  const drag = attachCtxBarDrag({
+    stageEl: opts.stageEl,
+    barEl: root,
+    gripEl: dragBtn,
+    onReset: () => safeAnnounce(t('Quick bar position reset.')),
+  });
 
   const noopPreview: VariationPreviewAdapter = {
     show() {},
@@ -584,6 +775,12 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     doc,
     registry,
     root,
+    restoreBtn,
+    dragBtn,
+    collapseBtn,
+    dismissBtn,
+    sepEl,
+    utilityGroupEl: utilityGroup,
     identityEl,
     scopeBadgeEl,
     pinSlotEl,
@@ -595,10 +792,14 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     tryBtn,
     helpBtn,
     noticeEl,
+    drag,
     tryVariations,
     howDoI,
     keepMenu,
+    dismissedWarningIds: new Set(),
     detailsExpanded: initialExpanded,
+    barCollapsed: initialCollapsed,
+    barDismissed: initialDismissed,
     detailsCanvasPos: null,
     detailsReturnFocus: null,
     destroyed: false,
@@ -619,6 +820,18 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   expandBtn.addEventListener('click', () => {
     setDetailsExpanded(ca, !ca.detailsExpanded, { restoreFocus: true, persist: true });
+  });
+
+  collapseBtn.addEventListener('click', () => {
+    setBarCollapsed(ca, !ca.barCollapsed, { persist: true });
+  });
+
+  dismissBtn.addEventListener('click', () => {
+    setBarDismissed(ca, true, { persist: true, restoreFocus: true });
+  });
+
+  restoreBtn.addEventListener('click', () => {
+    setBarDismissed(ca, false, { persist: true, restoreFocus: true });
   });
 
   const onRootKeyDown = (e: KeyboardEvent): void => {
@@ -661,6 +874,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
 
   return {
     el: root,
+    restoreEl: restoreBtn,
     registry,
     tryVariations,
     howDoI,
@@ -668,15 +882,22 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     sync: () => syncSurface(ca),
     isDetailsExpanded: () => ca.detailsExpanded,
     setDetailsExpanded: (expanded, setOpts) => setDetailsExpanded(ca, expanded, setOpts),
+    isCollapsed: () => ca.barCollapsed,
+    setCollapsed: (collapsed, setOpts) => setBarCollapsed(ca, collapsed, setOpts),
+    isDismissed: () => ca.barDismissed,
+    setDismissed: (dismissed, setOpts) => setBarDismissed(ca, dismissed, setOpts),
+    resetPosition: () => ca.drag.reset(),
     destroy() {
       ca.destroyed = true;
       doc.removeEventListener('keydown', onDocKeyDown);
       root.removeEventListener('keydown', onRootKeyDown);
+      drag.destroy();
       unregisterGuided?.();
       unregisterWhatStays?.();
       keepMenu.destroy();
       tryVariations.destroy();
       howDoI.destroy();
+      restoreBtn.remove();
       root.remove();
     },
   };

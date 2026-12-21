@@ -28,7 +28,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
 for (const key of [
   'window', 'document', 'HTMLElement', 'HTMLButtonElement', 'HTMLInputElement',
   'HTMLTextAreaElement', 'Element', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent',
-  'FocusEvent', 'DOMParser', 'localStorage', 'getComputedStyle',
+  'FocusEvent', 'DOMParser', 'localStorage', 'sessionStorage', 'getComputedStyle',
 ] as const) {
   Object.defineProperty(globalThis, key, { value: dom.window[key], configurable: true, writable: true });
 }
@@ -51,6 +51,8 @@ Object.defineProperty(globalThis, 'PointerEvent', { value: FakePointerEvent, con
 Object.defineProperty(dom.window, 'PointerEvent', { value: FakePointerEvent, configurable: true, writable: true });
 
 const {
+  CTX_BAR_COLLAPSED_KEY,
+  CTX_BAR_DISMISSED_KEY,
   CTX_DETAILS_EXPANDED_KEY,
   mountContextualActions,
 } = await import('./contextual-actions.ts');
@@ -89,6 +91,7 @@ function createHarness(opts: {
 } = {}) {
   document.body.innerHTML = '';
   localStorage.clear();
+  sessionStorage.clear();
   if (opts.initialExpanded) localStorage.setItem(CTX_DETAILS_EXPANDED_KEY, '1');
 
   const stageEl = document.createElement('div');
@@ -1246,4 +1249,95 @@ test('guided sharing follows the current Design selection without changing histo
   }
   assert.equal(h.undoDepth, 0);
   h.handle.destroy();
+});
+
+test('quick bar can be collapsed, dismissed with corner restore chip, moved with clamping, and have warnings dismissed', () => {
+  const h = createHarness({
+    items: [
+      { id: 'headline', kind: 'text', name: 'Summit Headline', text: 'Open Source Summit', fontSize: 48, fontFamily: 'CustomMissingFace', fontMissing: true },
+    ],
+    initialSelection: ['headline'],
+  });
+
+  // 1. Warning dismissal hides only the dismissed warning strip
+  const warnBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-warning-dismiss]')!;
+  assert.ok(warnBtn, 'warning strip includes a dismiss button');
+  assert.equal(h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false);
+  warnBtn.click();
+  assert.equal(h.handle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, true);
+
+  // 2. Collapse / expand toggles compact pill state and persists in sessionStorage
+  const collapseBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-collapse]')!;
+  const primaryRow = h.handle.el.querySelector<HTMLElement>('[data-ctx-primary-row]')!;
+  assert.equal(h.handle.isCollapsed(), false);
+  assert.equal(collapseBtn.getAttribute('aria-expanded'), 'true');
+  collapseBtn.click();
+  assert.equal(h.handle.isCollapsed(), true);
+  assert.equal(h.handle.el.getAttribute('data-ctx-collapsed'), '1');
+  assert.equal(collapseBtn.getAttribute('aria-expanded'), 'false');
+  assert.equal(primaryRow.hidden, true);
+  assert.equal(sessionStorage.getItem(CTX_BAR_COLLAPSED_KEY), '1');
+
+  collapseBtn.click();
+  assert.equal(h.handle.isCollapsed(), false);
+  assert.equal(h.handle.el.hasAttribute('data-ctx-collapsed'), false);
+  assert.equal(primaryRow.hidden, false);
+  assert.equal(sessionStorage.getItem(CTX_BAR_COLLAPSED_KEY), null);
+
+  // 3. Dismiss / restore hides the bar, reveals corner restore chip, and persists per session
+  const dismissBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-dismiss]')!;
+  const restoreBtn = h.stageEl.querySelector<HTMLButtonElement>('[data-ctx-restore]')!;
+  assert.equal(h.handle.isDismissed(), false);
+  assert.equal(restoreBtn.hidden, true);
+  dismissBtn.click();
+  assert.equal(h.handle.isDismissed(), true);
+  assert.equal(h.handle.el.hidden, true);
+  assert.equal(restoreBtn.hidden, false);
+  assert.equal(sessionStorage.getItem(CTX_BAR_DISMISSED_KEY), '1');
+
+  restoreBtn.click();
+  assert.equal(h.handle.isDismissed(), false);
+  assert.equal(h.handle.el.hidden, false);
+  assert.equal(restoreBtn.hidden, true);
+  assert.equal(sessionStorage.getItem(CTX_BAR_DISMISSED_KEY), null);
+
+  // 4. Drag-move clamps inside stage bounds and double-click resets position
+  let stageRect = { left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700, x: 0, y: 0, toJSON() {} };
+  h.stageEl.getBoundingClientRect = () => stageRect as DOMRect;
+  h.handle.el.getBoundingClientRect = () => {
+    const dx = Number.parseFloat(h.handle.el.style.getPropertyValue('--ctx-drag-x') || '0') || 0;
+    const dy = Number.parseFloat(h.handle.el.style.getPropertyValue('--ctx-drag-y') || '0') || 0;
+    return {
+      left: 300 + dx, top: 620 + dy, right: 700 + dx, bottom: 660 + dy,
+      width: 400, height: 40, x: 300 + dx, y: 620 + dy, toJSON() {},
+    } as DOMRect;
+  };
+
+  const dragBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-drag]')!;
+  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 320, clientY: 640 }));
+  assert.equal(h.handle.el.classList.contains('is-dragging'), true);
+  // Drag far off the top-left edge: should clamp to stage padding (left >= 8, top >= 8)
+  window.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, cancelable: true, clientX: -500, clientY: -500 }));
+  window.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: -500, clientY: -500 }));
+  assert.equal(h.handle.el.classList.contains('is-dragging'), false);
+  assert.equal(h.handle.el.getAttribute('data-ctx-moved'), '1');
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-x'), '-292px');
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '-612px');
+
+  // Shrinking the stage and firing resize re-clamps the bar inside the new bounds
+  stageRect = { left: 0, top: 0, right: 500, bottom: 500, width: 500, height: 500, x: 0, y: 0, toJSON() {} };
+  dragBtn.dispatchEvent(new FakePointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 100 }));
+  window.dispatchEvent(new FakePointerEvent('pointermove', { bubbles: true, cancelable: true, clientX: 900, clientY: 100 }));
+  window.dispatchEvent(new FakePointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: 900, clientY: 100 }));
+  // maxLeft = 500 - 8 - 400 = 92 => offsetX = 92 - 300 = -208
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-x'), '-208px');
+
+  // Double-clicking the drag grip snaps back to centred dock position
+  dragBtn.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+  assert.equal(h.handle.el.hasAttribute('data-ctx-moved'), false);
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-x'), '');
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '');
+
+  h.handle.destroy();
+  assert.equal(h.stageEl.querySelector('[data-ctx-restore]'), null, 'destroy removes restore chip');
 });

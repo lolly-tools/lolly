@@ -3,18 +3,19 @@
   .guided {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: .75rem;
+    gap: var(--sp-3);
     text-align: start;
     overflow-wrap: anywhere;
     min-width: 0;
   }
   .guided :is(section, fieldset) {
     min-inline-size: 0;
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    padding: .75rem;
+    border: 0;
+    border-radius: var(--ui-radius-panel);
+    background: color-mix(in oklab, var(--ui-color-surface-muted) 58%, transparent);
+    padding: var(--sp-3);
   }
-  .guided :is(label, strong, img) { display: block; margin-block: .5rem; }
+  .guided :is(label, strong, img) { display: block; margin-block: var(--sp-2); }
   .guided img { max-width: 100%; max-height: 12rem; object-fit: contain; }
   .guided :is(.btn, .field-input) { width: 100%; min-height: 44px; font-size: 1rem; white-space: normal; }
   .guided p { margin: 0; }
@@ -23,5 +24,13 @@
   .guided-author { padding: var(--sp-8); font-family: var(--font-brand); width: min(32rem, 94vw); max-height: 90dvh; overflow-y: auto; }
 }
 @layer a11y {
-  .guided :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .guided :focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+  html[data-a11y-contrast="high"] .guided :is(section, fieldset) {
+    border: 2px solid var(--ui-color-border-strong, var(--ui-color-text-default));
+  }
+  @media (forced-colors: active) {
+    .guided :is(section, fieldset) {
+      border: 2px solid ButtonText;
+    }
+  }
 }

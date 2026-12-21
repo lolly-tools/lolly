@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Smooth, bounds-clamped drag controller for the floating contextual bar.
+ *
+ * Moves `.ctx-bar` via CSS custom properties (`--ctx-drag-x`, `--ctx-drag-y`)
+ * applied to `translate3d(...)`, clamped inside `.tool-stage` safe bounds
+ * (respecting `--stage-reserve-top/bottom/left/right`), re-clamped on resize or
+ * layout changes, and resettable via double-click on the grip or `reset()`.
+ */
+
+export interface CtxBarDragOpts {
+  stageEl: HTMLElement;
+  barEl: HTMLElement;
+  gripEl: HTMLElement;
+  onReset?(): void;
+}
+
+export interface CtxBarDragHandle {
+  isMoved(): boolean;
+  getOffset(): { x: number; y: number };
+  clamp(): void;
+  reset(): void;
+  destroy(): void;
+}
+
+const EDGE_PAD = 8;
+
+function readPxProp(style: CSSStyleDeclaration | null, prop: string, fallback = 0): number {
+  if (!style) return fallback;
+  const raw = style.getPropertyValue(prop).trim();
+  if (!raw) return fallback;
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function clampValue(val: number, min: number, max: number): number {
+  if (min > max) return (min + max) / 2;
+  return Math.max(min, Math.min(max, val));
+}
+
+export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
+  const { stageEl, barEl, gripEl } = opts;
+  const win = stageEl.ownerDocument.defaultView;
+
+  let offsetX = 0;
+  let offsetY = 0;
+  let moved = false;
+  let dragging = false;
+  let activePointerId: number | null = null;
+  let startClientX = 0;
+  let startClientY = 0;
+  let startOffsetX = 0;
+  let startOffsetY = 0;
+  let naturalLeft = 0;
+  let naturalTop = 0;
+  let barW = 0;
+  let barH = 0;
+  let destroyed = false;
+
+  const isInline = (): boolean => barEl.getAttribute('data-ctx-dock') === 'inline';
+
+  const applyOffset = (x: number, y: number): void => {
+    offsetX = Math.round(x);
+    offsetY = Math.round(y);
+    moved = offsetX !== 0 || offsetY !== 0;
+    if (moved) {
+      barEl.setAttribute('data-ctx-moved', '1');
+      barEl.style.setProperty('--ctx-drag-x', `${offsetX}px`);
+      barEl.style.setProperty('--ctx-drag-y', `${offsetY}px`);
+    } else {
+      barEl.removeAttribute('data-ctx-moved');
+      barEl.style.removeProperty('--ctx-drag-x');
+      barEl.style.removeProperty('--ctx-drag-y');
+    }
+  };
+
+  const clampToStage = (rawX: number, rawY: number, natLeft: number, natTop: number, w: number, h: number): { x: number; y: number } => {
+    const stageRect = stageEl.getBoundingClientRect();
+    if (stageRect.width <= 0 || stageRect.height <= 0) {
+      return { x: rawX, y: rawY };
+    }
+    const stageStyle = win?.getComputedStyle ? win.getComputedStyle(stageEl) : null;
+    const reserveTop = readPxProp(stageStyle, '--stage-reserve-top', 0);
+    const reserveBottom = readPxProp(stageStyle, '--stage-reserve-bottom', 0);
+    const reserveLeft = readPxProp(stageStyle, '--stage-reserve-left', 0);
+    const reserveRight = readPxProp(stageStyle, '--stage-reserve-right', 0);
+
+    const minLeft = stageRect.left + reserveLeft + EDGE_PAD;
+    const maxLeft = stageRect.right - reserveRight - EDGE_PAD - w;
+    const minTop = stageRect.top + reserveTop + EDGE_PAD;
+    const maxTop = stageRect.bottom - reserveBottom - EDGE_PAD - h;
+
+    const clampedLeft = clampValue(natLeft + rawX, minLeft, maxLeft);
+    const clampedTop = clampValue(natTop + rawY, minTop, maxTop);
+    return {
+      x: clampedLeft - natLeft,
+      y: clampedTop - natTop,
+    };
+  };
+
+  const clampCurrent = (): void => {
+    if (destroyed || !moved || barEl.hidden || isInline()) return;
+    const barRect = barEl.getBoundingClientRect();
+    const natLeft = barRect.left - offsetX;
+    const natTop = barRect.top - offsetY;
+    const clamped = clampToStage(offsetX, offsetY, natLeft, natTop, barRect.width, barRect.height);
+    applyOffset(clamped.x, clamped.y);
+  };
+
+  const reset = (): void => {
+    dragging = false;
+    activePointerId = null;
+    barEl.classList.remove('is-dragging');
+    applyOffset(0, 0);
+    opts.onReset?.();
+  };
+
+  const endDrag = (e?: PointerEvent): void => {
+    if (!dragging) return;
+    if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+    dragging = false;
+    if (activePointerId !== null) {
+      try {
+        gripEl.releasePointerCapture?.(activePointerId);
+      } catch {
+        /* capture already released */
+      }
+    }
+    activePointerId = null;
+    barEl.classList.remove('is-dragging');
+  };
+
+  const onPointerMove = (e: PointerEvent): void => {
+    if (!dragging) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - startClientX;
+    const dy = e.clientY - startClientY;
+    const clamped = clampToStage(startOffsetX + dx, startOffsetY + dy, naturalLeft, naturalTop, barW, barH);
+    applyOffset(clamped.x, clamped.y);
+  };
+
+  const onPointerDown = (e: PointerEvent): void => {
+    if (destroyed || isInline() || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const barRect = barEl.getBoundingClientRect();
+    naturalLeft = barRect.left - offsetX;
+    naturalTop = barRect.top - offsetY;
+    barW = barRect.width;
+    barH = barRect.height;
+    startClientX = e.clientX;
+    startClientY = e.clientY;
+    startOffsetX = offsetX;
+    startOffsetY = offsetY;
+    dragging = true;
+    activePointerId = e.pointerId;
+    barEl.classList.add('is-dragging');
+    try {
+      gripEl.setPointerCapture?.(e.pointerId);
+    } catch {
+      /* jsdom or synthetic event */
+    }
+  };
+
+  const onDoubleClick = (e: MouseEvent): void => {
+    if (destroyed || isInline()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    reset();
+  };
+
+  const onGripKeyDown = (e: KeyboardEvent): void => {
+    if (destroyed || isInline()) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (moved) {
+        e.preventDefault();
+        reset();
+      }
+    }
+  };
+
+  const onResize = (): void => {
+    clampCurrent();
+  };
+
+  gripEl.addEventListener('pointerdown', onPointerDown);
+  gripEl.addEventListener('dblclick', onDoubleClick);
+  gripEl.addEventListener('keydown', onGripKeyDown);
+  win?.addEventListener('pointermove', onPointerMove);
+  win?.addEventListener('pointerup', endDrag);
+  win?.addEventListener('pointercancel', endDrag);
+  win?.addEventListener('resize', onResize);
+
+  return {
+    isMoved: () => moved,
+    getOffset: () => ({ x: offsetX, y: offsetY }),
+    clamp: clampCurrent,
+    reset,
+    destroy() {
+      destroyed = true;
+      endDrag();
+      gripEl.removeEventListener('pointerdown', onPointerDown);
+      gripEl.removeEventListener('dblclick', onDoubleClick);
+      gripEl.removeEventListener('keydown', onGripKeyDown);
+      win?.removeEventListener('pointermove', onPointerMove);
+      win?.removeEventListener('pointerup', endDrag);
+      win?.removeEventListener('pointercancel', endDrag);
+      win?.removeEventListener('resize', onResize);
+    },
+  };
+}

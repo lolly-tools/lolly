@@ -279,9 +279,31 @@ export function lockedSelectionItems(ctx: ActionContext): readonly SelectedItemS
   return ctx.selection.filter((item) => item.locked === true);
 }
 
+const GENERIC_CSS_FONT_FAMILIES = new Set([
+  'sans',
+  'sans-serif',
+  'serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-sans-serif',
+  'ui-serif',
+  'ui-monospace',
+  'ui-rounded',
+]);
+
+/** True when a font family name is a CSS generic family keyword rather than an installed face. */
+export function isGenericCssFontFamily(family: string | undefined): boolean {
+  const normalized = family?.trim().replace(/^['"]+|['"]+$/g, '').toLowerCase() ?? '';
+  return normalized.length > 0 && GENERIC_CSS_FONT_FAMILIES.has(normalized);
+}
+
 /** Collect selected text items whose declared font is missing on this device. */
 export function missingFontItems(ctx: ActionContext): readonly SelectedItemSnapshot[] {
-  return ctx.selection.filter((item) => item.kind === 'text' && item.fontMissing === true);
+  return ctx.selection.filter(
+    (item) => item.kind === 'text' && item.fontMissing === true && !isGenericCssFontFamily(item.fontFamily),
+  );
 }
 
 /**

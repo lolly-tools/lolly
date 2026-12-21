@@ -29,14 +29,15 @@ import {
   type SafeAlternative,
 } from '../../../../../engine/src/what-stays.ts';
 import { isWhatStaysAuthoringEnabled } from '../../lib/what-stays-controls.ts';
-import type {
-  ActionContext,
-  ActionRegistry,
-  CanvasPositionSnapshot,
-  ImageFramingSpec,
-  SelectedItemSnapshot,
-  UtilityInputOption,
-  UtilityInputSnapshot,
+import {
+  isGenericCssFontFamily,
+  type ActionContext,
+  type ActionRegistry,
+  type CanvasPositionSnapshot,
+  type ImageFramingSpec,
+  type SelectedItemSnapshot,
+  type UtilityInputOption,
+  type UtilityInputSnapshot,
 } from '../../lib/action-registry.ts';
 import { ulid } from '../../lib/row-id.ts';
 import type { DesignCanvasPorts } from '../design-ports.ts';
@@ -426,7 +427,7 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
 
   const checkFontMissing = (fontFamily: string | undefined, weight: unknown, text: string | undefined): boolean => {
     const family = fontFamily?.trim();
-    if (!family) return false;
+    if (!family || isGenericCssFontFamily(family)) return false;
     if (opts.missingFonts?.().has(family)) return true;
     if (!opts.resolveFont) return false;
     // Deduplicate unique Unicode codepoints across the entire text so a missing

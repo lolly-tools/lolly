@@ -12,7 +12,9 @@ import { test } from 'node:test';
 import {
   collectContextWarnings,
   createActionRegistry,
+  isGenericCssFontFamily,
   isMixedSelection,
+  missingFontItems,
   normalizeLocalQuery,
   resolveActionScope,
   type ActionContext,
@@ -337,4 +339,41 @@ test('advertised keyboard shortcuts match real non-colliding bindings', () => {
   assert.equal(registry.get('more-controls')?.shortcutKey?.code, 'Period');
   assert.equal(registry.get('open-inspector')?.shortcut, 'Alt+3');
   assert.equal(registry.get('open-inspector')?.shortcutKey?.code, 'Digit3');
+});
+
+test('generic CSS font family keywords never trigger false missing-font warnings', () => {
+  for (const kw of [
+    'sans',
+    'sans-serif',
+    'serif',
+    'monospace',
+    'cursive',
+    'fantasy',
+    'system-ui',
+    'ui-sans-serif',
+    'ui-serif',
+    'ui-monospace',
+    'ui-rounded',
+    '"Sans"',
+    "'system-ui'",
+  ]) {
+    assert.equal(isGenericCssFontFamily(kw), true, `${kw} is recognised as a generic CSS font keyword`);
+    const ctx = makeContext({
+      selection: [{ id: 't1', kind: 'text', text: 'Headline', fontFamily: kw, fontMissing: true }],
+    });
+    assert.equal(missingFontItems(ctx).length, 0, `${kw} never reports as missing font`);
+    assert.equal(
+      collectContextWarnings(ctx).some((w) => w.id.startsWith('font:')),
+      false,
+      `${kw} produces no missing-font warning`,
+    );
+  }
+
+  // Real named font families that are absent still warn as expected.
+  assert.equal(isGenericCssFontFamily('SUSE Display'), false);
+  const realMissing = makeContext({
+    selection: [{ id: 't2', kind: 'text', text: 'Headline', fontFamily: 'SUSE Display', fontMissing: true }],
+  });
+  assert.equal(missingFontItems(realMissing).length, 1);
+  assert.ok(collectContextWarnings(realMissing).some((w) => w.id === 'font:SUSE Display'));
 });
