@@ -11,6 +11,7 @@ import { forgetPreviewUrl, srcStillLive } from './preview-urls.ts';
 import { parseTemplateMotion, type TemplateMotion } from './template-motion.ts';
 import { toolSeedHref } from './seed-url.ts';
 import { bakedCover } from './gallery-covers.ts';
+import type { PreviewMeasure } from './preview-queue.ts';
 import { lookDrawReach } from './preview-work-gate.ts';
 
 export interface GalleryPreviewSource {
@@ -29,8 +30,9 @@ export interface GalleryPreviewSource {
  * visit used to draw every look of every nearby card, about 350 ms of main-thread work
  * each, for strips that most visitors never step through.
  */
-export function galleryPreviewPriority(card: HTMLElement, cover: boolean, capture: boolean, wanted = true): number | null {
-  const rect = (card.closest('.gtile') ?? card).getBoundingClientRect();
+export function galleryPreviewPriority(card: HTMLElement, cover: boolean, capture: boolean, wanted = true, measure?: PreviewMeasure): number | null {
+  if (!cover && !wanted && !capture && typeof IntersectionObserver !== 'undefined') return null;
+  const rect = cardRect(card, measure);
   if (!rect.width || !rect.height) return capture ? 3 : null;
   const near = rect.bottom >= -250 && rect.top <= window.innerHeight + 250;
   if (cover) return near ? 0 : 1;
@@ -45,12 +47,13 @@ export const DRAW_PRIORITY = 10;
 /** How far past the screen a stored look is read ahead, in screen heights. */
 const READ_AHEAD_SCREENS = 1.5;
 
-function cardRect(card: HTMLElement): DOMRect {
-  return (card.closest('.gtile') ?? card).getBoundingClientRect();
+function cardRect(card: HTMLElement, measure?: PreviewMeasure): DOMRect {
+  const tile = card.closest('.gtile') ?? card;
+  return measure ? measure(tile) : tile.getBoundingClientRect();
 }
 
-function cardOnScreen(card: HTMLElement): boolean {
-  const rect = cardRect(card);
+function cardOnScreen(card: HTMLElement, measure?: PreviewMeasure): boolean {
+  const rect = cardRect(card, measure);
   return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
 }
 
@@ -65,10 +68,10 @@ const WANTED_EXTRA = 0.5;
  * on the screen: on a touch screen a card stays "wanted" once it has been in view, and
  * the page can move it below the fold a moment later (the featured row arrives above).
  */
-export function lookReadPriority(card: HTMLElement, base: number | null): number | null {
-  if (base === WANTED_EXTRA) return cardOnScreen(card) ? base : null;
+export function lookReadPriority(card: HTMLElement, base: number | null, measure?: PreviewMeasure): number | null {
+  if (base === WANTED_EXTRA) return cardOnScreen(card, measure) ? base : null;
   if (base !== 1) return base;
-  const rect = cardRect(card);
+  const rect = cardRect(card, measure);
   const ahead = window.innerHeight * READ_AHEAD_SCREENS;
   return rect.bottom >= -ahead && rect.top <= window.innerHeight + ahead ? 1 : null;
 }
@@ -80,11 +83,11 @@ export function lookReadPriority(card: HTMLElement, base: number | null): number
  * lookDrawReach): on the screen itself when it asks for less work, nowhere under
  * Performance UI. Whether the page is at rest is the queue's question (its draw gate).
  */
-export function lookDrawPriority(card: HTMLElement, base: number | null): number | null {
+export function lookDrawPriority(card: HTMLElement, base: number | null, measure?: PreviewMeasure): number | null {
   if (base === null || base === 1) return null;
   const reach = lookDrawReach();
   if (reach === 'none') return null;
-  if ((reach === 'screen' || base === WANTED_EXTRA) && !cardOnScreen(card)) return null;
+  if ((reach === 'screen' || base === WANTED_EXTRA) && !cardOnScreen(card, measure)) return null;
   return DRAW_PRIORITY + base;
 }
 

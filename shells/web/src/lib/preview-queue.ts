@@ -11,9 +11,11 @@ import { previewDeadline } from './preview-deadline.ts';
  * at rest, and the device's own limits), and comes after every read the queue holds.
  * One task runs at a time, with an idle callback between tasks.
  */
+export type PreviewMeasure = (tile: Element) => DOMRect;
+
 export interface PreviewTask {
   /** Lower runs first; null parks the task until the view makes it relevant. */
-  priority(): number | null;
+  priority(measure: PreviewMeasure): number | null;
   stale?(): boolean;
   run(): Promise<void>;
   /** Draws a look that is not stored yet (see the header). */
@@ -75,16 +77,26 @@ export function createPreviewQueue(
     // template, including one that was waiting when this idle was requested.
     tasks = tasks.filter(task => !task.stale?.());
     const drawOk = !drawGate || drawGate.allowed();
+    // The cover and every alternate look share a tile. Measure once while
+    // choosing this job, then discard the positions before the next idle turn.
+    const rects = new Map<Element, DOMRect>();
+    const measure: PreviewMeasure = tile => {
+      const known = rects.get(tile);
+      if (known) return known;
+      const rect = tile.getBoundingClientRect();
+      rects.set(tile, rect);
+      return rect;
+    };
     let chosen = -1;
     let best = Infinity;
     tasks.forEach((task, i) => {
       if (task.draw && !drawOk) return;
-      const priority = task.priority();
+      const priority = task.priority(measure);
       if (priority === null) return;
       if (priority < best) { chosen = i; best = priority; }
     });
     if (chosen < 0 && !drawOk) {
-      if (tasks.some(task => task.draw && task.priority() !== null)) waitForGate();
+      if (tasks.some(task => task.draw && task.priority(measure) !== null)) waitForGate();
       return;
     }
     if (chosen < 0) return;

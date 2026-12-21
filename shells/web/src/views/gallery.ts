@@ -63,7 +63,7 @@ import { retainPreviewImages } from '../lib/preview-urls.ts';
 import { previewGeneration, onPreviewReset } from '../lib/preview-scope.ts';
 import { catalogRefused } from '../lib/catalog-access.ts';
 import { heldGalleryLook, galleryPreviewLooks, galleryLookHref, renderGalleryLook, storedGalleryLook, galleryPreviewPriority } from '../lib/gallery-preview.ts';
-import { holdWhileBusy } from '../lib/preview-queue.ts';
+import { holdWhileBusy, type PreviewMeasure } from '../lib/preview-queue.ts';
 import { galleryWelcomeStep, placeGalleryWelcome } from './gallery-welcome.ts';
 import { redirectToDefaultView } from '../lib/default-view.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
@@ -630,8 +630,8 @@ function createGalleryPosters(ctx: {
 
   // Finish covers before any extra template, across both gallery consumers. An extra
   // template waits until the person shows interest in its card (wireLookInterest).
-  function previewPriority(gcar: HTMLElement, cover: boolean): number | null {
-    return perfUiOn() ? null : galleryPreviewPriority(gcar, cover, captureNeutralPinned(), gcar.hasAttribute(CAR_WANTED_ATTR));
+  function previewPriority(gcar: HTMLElement, cover: boolean, measure: PreviewMeasure): number | null {
+    return perfUiOn() ? null : galleryPreviewPriority(gcar, cover, captureNeutralPinned(), gcar.hasAttribute(CAR_WANTED_ATTR), measure);
   }
   const scheduled = new WeakSet<HTMLElement>();
   function queueCarousel(gcar: HTMLElement): void {
@@ -660,7 +660,7 @@ function createGalleryPosters(ctx: {
       const valid = currentPoster(gcar, slide);
       const href = galleryLookHref(tool.id, look);
       let failedRead = false;
-      const task = lookTask(previewQueue, gcar, () => previewPriority(gcar, position === 0 || targetSlide(slide) !== slide), {
+      const task = lookTask(previewQueue, gcar, measure => previewPriority(gcar, position === 0 || targetSlide(slide) !== slide, measure), {
         read: async () => {
           let found = false;
           const read = (skipBaked: boolean) => readStoredLook(gcar, slide, async () => {
@@ -692,7 +692,7 @@ function createGalleryPosters(ctx: {
     // A paged document also gets its single cover before we export the full deck.
     if (gcar.dataset.paged === '1' && !scheduled.has(gcar) && gcar.isConnected) {
       scheduled.add(gcar);
-      previewQueue.add(lookTask(previewQueue, gcar, () => previewPriority(gcar, false), {
+      previewQueue.add(lookTask(previewQueue, gcar, measure => previewPriority(gcar, false, measure), {
         read: () => hydratePaged(host, gcar, toolId!, tool, { storedOnly: true }),
         draw: () => hydratePaged(host, gcar, toolId!, tool, { fresh: true }), done: () => gcar.dataset.pagedDone === '1',
       }));
@@ -707,6 +707,7 @@ function createGalleryPosters(ctx: {
     return tool && look ? { tool, look, index } : null;
   };
 
+  const distant = new WeakSet<Element>();
   let carouselObserver: IntersectionObserver | null = null;
   let baked = captureNeutralPinned() ? null : bakedCoverSet(host);
   function placeNearby(nearby: HTMLElement[]): void {
@@ -714,7 +715,9 @@ function createGalleryPosters(ctx: {
     const requested = baked;
     void requested?.then(set => {
       if (!ctx.active() || !set || observer !== carouselObserver || requested !== baked) return;
-      if (placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled)) ctx.refreshLauncher();
+      // A fast scroll can leave a card behind before the manifest arrives.
+      const current = nearby.filter(card => !distant.has(card));
+      if (placeBakedCovers(set, current, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled)) ctx.refreshLauncher();
     });
   }
   // With no pointer to hover, a card on the screen is the only sign of interest there is.
@@ -730,8 +733,16 @@ function createGalleryPosters(ctx: {
     // The observer wakes parked work as a card approaches, and on a touch screen marks
     // the cards in view as wanted.
     if (typeof IntersectionObserver !== 'undefined') {
-      carouselObserver = new IntersectionObserver((entries) => {
-        const nearby = entries.filter(entry => entry.isIntersecting).map(entry => entry.target as HTMLElement);
+      carouselObserver = new IntersectionObserver((entries, observer) => {
+        if (observer !== carouselObserver) return;
+        const nearby: HTMLElement[] = [];
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            distant.delete(entry.target);
+            nearby.push(entry.target as HTMLElement);
+          } else distant.add(entry.target);
+        }
+        if (nearby.length < entries.length) pruneGalleryLoads(masonry.ownerDocument, distant);
         nearby.forEach(queueCarousel);
         placeNearby(nearby);
         if (hoverless) for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio >= 0.5) wantLooks(entry.target as HTMLElement);

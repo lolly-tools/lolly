@@ -9,7 +9,7 @@ import { rejectGalleryLook, lookDrawPriority, lookReadPriority } from '../lib/ga
 import { checkLookStore } from '../lib/featured-render.ts';
 import { drawsEverywhere, lookDrawAllowed, watchPreviewBattery, watchPreviewInput, whenLookDrawMayResume } from '../lib/preview-work-gate.ts';
 import { captureNeutralPinned } from '../lib/capture-neutral.ts';
-import { createPreviewQueue, type PreviewQueue, type PreviewTask } from '../lib/preview-queue.ts';
+import { createPreviewQueue, type PreviewQueue, type PreviewTask, type PreviewMeasure } from '../lib/preview-queue.ts';
 
 // A baked file may arrive while a live render for the same slide is still waiting.
 const imageRequest = new WeakMap<HTMLImageElement, symbol>();
@@ -26,6 +26,8 @@ interface ActiveBakedLoad {
 }
 
 interface QueuedBakedLoad {
+  card: HTMLElement;
+  cancel: () => void;
   valid: () => boolean;
   highPriority: boolean;
   start: () => boolean;
@@ -55,10 +57,16 @@ function pruneBakedPool(pool: BakedLoadPool): void {
   }
 }
 
-export function pruneGalleryLoads(doc: Document): void {
+/** Drop waiting covers that left the prefetch area. Already started reads
+ * finish normally and the observer can request a skipped card again. */
+export function pruneGalleryLoads(doc: Document, distant?: WeakSet<Element>): void {
   const pool = bakedPools.get(doc);
   if (!pool) return;
-  pool.queue = pool.queue.filter(item => item.valid());
+  pool.queue = pool.queue.filter(item => {
+    if (item.valid() && !distant?.has(item.card)) return true;
+    item.cancel();
+    return false;
+  });
   drainBakedPool(pool);
 }
 
@@ -167,9 +175,14 @@ export function placeBakedCover(
   if (!highPriority && candidate === img) candidate.loading = 'lazy';
   candidate.decoding = 'async';
 
+  const cancel = (): void => {
+    if (imageRequest.get(img) !== request) return;
+    pendingBaked.delete(img);
+    imageRequest.delete(img);
+  };
   const start = (): boolean => {
     if (!valid() || imageRequest.get(img) !== request) {
-      pendingBaked.delete(img);
+      cancel();
       return false;
     }
     const cleanup = (): void => {
@@ -209,7 +222,7 @@ export function placeBakedCover(
   };
 
   if (pool.active.size < MAX_CONCURRENT_BAKED_COVERS) start();
-  else enqueueBakedLoad(pool, { valid, highPriority, start });
+  else enqueueBakedLoad(pool, { card: gcar, cancel, valid, highPriority, start });
   return true;
 }
 
@@ -311,17 +324,17 @@ export async function readStoredLook(gcar: HTMLElement, slide: HTMLElement, stor
  * galleryPreviewPriority. A capture or a cover bake draws at once, as before, so its
  * baselines and files hold.
  */
-export function lookTask(queue: Pick<PreviewQueue, 'add'>, card: HTMLElement, base: () => number | null, work: { read(): Promise<boolean>; draw(): Promise<unknown>; done(): boolean }): PreviewTask {
+export function lookTask(queue: Pick<PreviewQueue, 'add'>, card: HTMLElement, base: (measure: PreviewMeasure) => number | null, work: { read(): Promise<boolean>; draw(): Promise<unknown>; done(): boolean }): PreviewTask {
   const everywhere = drawsEverywhere(captureNeutralPinned());
   return {
-    priority: () => (everywhere ? base() : lookReadPriority(card, base())),
+    priority: measure => (everywhere ? base(measure) : lookReadPriority(card, base(measure), measure)),
     stale: () => !card.isConnected,
     run: async () => {
       if (everywhere) { await work.draw(); return; }
       if (await work.read()) return;
       queue.add({
         draw: true,
-        priority: () => lookDrawPriority(card, base()),
+        priority: measure => lookDrawPriority(card, base(measure), measure),
         stale: () => !card.isConnected || work.done(),
         run: async () => { await work.draw(); },
       });
