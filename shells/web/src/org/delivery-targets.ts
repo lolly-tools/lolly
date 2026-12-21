@@ -129,14 +129,21 @@ function errorMessage(response: Response, body: DeliveryWire | ErrorWire | null)
 }
 
 function outcome(destination: OrgDeliveryDestination, delivery: DeliveryWire): SendOutcome {
-  return {
-    ...(delivery.url ? { url: delivery.url } : {}),
-    label: delivery.state === 'delivered'
-      ? `Delivered to ${destination.label}`
-      : delivery.state === 'awaiting-approval'
-        ? `Approval requested for ${destination.label}`
-        : `Delivery to ${destination.label} is queued`,
-  };
+  const url = delivery.url ? { url: delivery.url } : {};
+  switch (delivery.state) {
+    case 'delivered':
+      return { ...url, label: `Delivered to ${destination.label}` };
+    case 'awaiting-approval':
+      return { ...url, label: `Approval requested for ${destination.label}` };
+    case 'queued':
+    case 'delivering':
+      return { ...url, label: `Delivery to ${destination.label} is queued` };
+    case 'rejected':
+    case 'cancelled':
+      throw new Error(delivery.error || `This delivery was ${delivery.state}`);
+    default:
+      throw new Error('The delivery service returned an unknown delivery state');
+  }
 }
 
 export function createOrgDeliveryTarget(
@@ -215,6 +222,12 @@ export interface ActiveOrgDeliveryTarget {
 
 let activeIds: string[] = [];
 let activeEntries: ActiveOrgDeliveryTarget[] = [];
+let projectionEpoch = 0;
+
+/** Monotonic counter incremented on every org delivery target projection change or clear. */
+export function orgDeliveryProjectionEpoch(): number {
+  return projectionEpoch;
+}
 
 /** Whether an organisation delivery destination accepts the given file format. */
 export function orgDestinationAcceptsFormat(
@@ -245,6 +258,7 @@ export function applyOrgDeliveryTargets(
   for (const id of activeIds) unregisterSendTarget(id);
   activeIds = [];
   activeEntries = [];
+  projectionEpoch++;
   if (!Array.isArray(destinations)) return;
   for (const destination of destinations) {
     if (!destination || !/^[a-z0-9][a-z0-9-]*$/i.test(destination.id)

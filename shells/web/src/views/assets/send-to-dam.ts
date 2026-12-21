@@ -2,8 +2,8 @@
 /**
  * Assets view: mobile ordering rules and permission-gated Send-to-DAM workflow.
  *
- * Keeps mobile uploads-first ordering, permitted organisation delivery target
- * matching, right-click/keyboard menu entries, drag-and-drop onto permitted
+ * Keeps mobile uploads-first ordering, verified asset origin and capability
+ * checks, right-click/keyboard menu entries, drag-and-drop onto permitted
  * targets, and the explicit confirmation + receipt dialog in one module.
  */
 import type { AssetRef } from '@lolly-tools/core/host-v1';
@@ -14,12 +14,15 @@ import { acceptActiveBrowseDrop, rejectActiveBrowseDrop, setActiveBrowseDragVerb
 import { menuItemHtml } from '../../lib/context-menu.ts';
 import { fmtBytes } from '../../lib/format.ts';
 import { icon } from '../../lib/icons.ts';
+import { getInstanceBase } from '../../lib/instance.ts';
 import { draggedAssetIds } from '../../lib/projects-tab-drop.ts';
-import { clearPlayState, flashPlayState, playHaptic, setPlayState } from '../../lib/shell-play.ts';
+import { getSessionSource } from '../../lib/session-source.ts';
+import { clearPlayState, flashPlayState, getPlayState, playHaptic, setPlayState } from '../../lib/shell-play.ts';
 import { showUndoToast } from '../../lib/undo-toast.ts';
 import {
   findOrgDeliveryTarget,
   listOrgDeliveryTargets,
+  orgDeliveryProjectionEpoch,
   orgDestinationAcceptsFormat,
   type ActiveOrgDeliveryTarget,
 } from '../../org/delivery-targets.ts';
@@ -30,6 +33,14 @@ import { downloadName } from './shared.ts';
 export const MOBILE_ASSETS_MAX_WIDTH = 768;
 export const DAM_SEND_ACTION_PREFIX = 'send-dam:';
 const ASSET_DRAG_TYPE = 'text/lolly-asset';
+const SHA256_RE = /^[a-f0-9]{64}$/;
+let confirmSeq = 0;
+
+/** Verified origin classification for Assets Send-to-DAM eligibility. */
+export type ClassifiedDamAsset =
+  | { kind: 'project-original'; ref: AssetRef; format: string; projectId: string; fileId: string; checksum: string }
+  | { kind: 'user-upload'; ref: AssetRef; format: string }
+  | { kind: 'none' };
 
 /** True on narrow mobile viewports where user uploads should lead above connected DAMs. */
 export function isMobileAssetsViewport(
@@ -51,14 +62,34 @@ export function isMobileUploadsFirst(
   return shouldLeadWithUploads(cat.sourceSelection) && isMobileAssetsViewport(win);
 }
 
-/** Only the user's own uploads/work and shared project originals may be sent to an organisation DAM. */
-export function isSendableUserAsset(ref: AssetRef | undefined): ref is AssetRef {
-  return !!ref && (ref.source === 'user' || typeof ref.meta?.projectFileId === 'string');
-}
-
 /** Normalised lowercase file format for an asset. */
 export function assetFormatOf(ref: AssetRef): string {
   return String(ref.format || ref.original?.format || '').trim().toLowerCase();
+}
+
+/** Classify an asset by its verified origin so library and federated DAM assets never gain send authority. */
+export function classifyDamAsset(ref: AssetRef | undefined): ClassifiedDamAsset {
+  if (!ref) return { kind: 'none' };
+  const format = assetFormatOf(ref);
+  if (!format) return { kind: 'none' };
+  if (ref.source === 'remote' && !ref.meta?.provider) {
+    const projectId = typeof ref.meta?.projectId === 'string' ? ref.meta.projectId : '';
+    const fileId = typeof ref.meta?.projectFileId === 'string' ? ref.meta.projectFileId : '';
+    const checksum = typeof ref.meta?.projectChecksum === 'string' ? ref.meta.projectChecksum : '';
+    if (getSessionSource() && projectId && fileId && SHA256_RE.test(checksum)) {
+      return { kind: 'project-original', ref, format, projectId, fileId, checksum };
+    }
+    return { kind: 'none' };
+  }
+  if (ref.source === 'user' && ref.id.startsWith('user/') && !ref.meta?.projectFileId && !ref.meta?.provider) {
+    return { kind: 'user-upload', ref, format };
+  }
+  return { kind: 'none' };
+}
+
+/** True when an asset has a verified sendable origin (user upload or shared project original). */
+export function isSendableUserAsset(ref: AssetRef | undefined): ref is AssetRef {
+  return classifyDamAsset(ref).kind !== 'none';
 }
 
 /** Permitted organisation delivery targets currently available to the signed-in user. */
@@ -66,30 +97,56 @@ export function permittedDamTargets(): readonly ActiveOrgDeliveryTarget[] {
   return listOrgDeliveryTargets().filter((entry) => entry.target.available());
 }
 
-/** Permitted organisation delivery targets whose accepted formats include this asset's format. */
-export function compatibleDamTargetsForAsset(ref: AssetRef | undefined): readonly ActiveOrgDeliveryTarget[] {
-  if (!isSendableUserAsset(ref)) return [];
-  const format = assetFormatOf(ref);
-  if (!format) return [];
-  return permittedDamTargets().filter((entry) => orgDestinationAcceptsFormat(entry.destination, format));
+/** Whether a permitted organisation destination supports the classified asset's origin, capability, and format. */
+export function targetAcceptsClassifiedAsset(
+  entry: ActiveOrgDeliveryTarget,
+  classified: ClassifiedDamAsset,
+): boolean {
+  if (classified.kind === 'none' || !entry.target.available()) return false;
+  if (!orgDestinationAcceptsFormat(entry.destination, classified.format)) return false;
+  if (classified.kind === 'project-original') {
+    return entry.destination.projectFiles === true
+      && typeof entry.target.sendProjectFile === 'function'
+      && Boolean(entry.target.sources?.includes('asset'));
+  }
+  return !entry.target.sources || entry.target.sources.includes('export');
 }
 
-/** Match a catalog source entry in the Sources rail to a permitted organisation delivery target. */
+/** Permitted organisation delivery targets compatible with this asset's verified origin, capability, and format. */
+export function compatibleDamTargetsForAsset(ref: AssetRef | undefined): readonly ActiveOrgDeliveryTarget[] {
+  const classified = classifyDamAsset(ref);
+  if (classified.kind === 'none') return [];
+  return permittedDamTargets().filter((entry) => targetAcceptsClassifiedAsset(entry, classified));
+}
+
+/** Match a catalog source node in the Sources rail to all matching permitted organisation delivery targets. */
+export function matchSourceNodeToDamTargets(
+  sourceId: string,
+  sourceLabel: string,
+  targets: readonly ActiveOrgDeliveryTarget[] = permittedDamTargets(),
+): readonly ActiveOrgDeliveryTarget[] {
+  const idLower = sourceId.trim().toLowerCase();
+  const labelLower = sourceLabel.trim().toLowerCase();
+  if (!idLower && !labelLower) return [];
+  const exact = targets.filter((entry) => entry.destination.id.toLowerCase() === idLower);
+  if (exact.length === 1) return exact;
+  return targets.filter((entry) =>
+    entry.destination.id.toLowerCase() === idLower
+    || entry.destination.kind.toLowerCase() === idLower
+    || (labelLower.length > 0 && entry.destination.label.trim().toLowerCase() === labelLower));
+}
+
+/** Match a catalog source node when the mapping to a single permitted destination is unambiguous. */
 export function matchSourceNodeToDamTarget(
   sourceId: string,
   sourceLabel: string,
   targets: readonly ActiveOrgDeliveryTarget[] = permittedDamTargets(),
 ): ActiveOrgDeliveryTarget | null {
-  const idLower = sourceId.trim().toLowerCase();
-  const labelLower = sourceLabel.trim().toLowerCase();
-  if (!idLower && !labelLower) return null;
-  return targets.find((entry) => entry.destination.id.toLowerCase() === idLower)
-    ?? targets.find((entry) => entry.destination.kind.toLowerCase() === idLower)
-    ?? targets.find((entry) => entry.destination.label.trim().toLowerCase() === labelLower)
-    ?? null;
+  const matches = matchSourceNodeToDamTargets(sourceId, sourceLabel, targets);
+  return matches.length === 1 ? matches[0]! : null;
 }
 
-/** Right-click / keyboard tile context menu item(s) for permitted DAM targets. Empty when unpermitted or incompatible. */
+/** Right-click / keyboard tile context menu item for permitted DAM targets. Empty when unpermitted or incompatible. */
 export function damSendMenuHtml(ref: AssetRef | undefined): string {
   const targets = compatibleDamTargetsForAsset(ref);
   if (!targets.length) return '';
@@ -135,6 +192,19 @@ function incompatibleFormatMessage(entry: ActiveOrgDeliveryTarget, format: strin
   });
 }
 
+function refusalReasonForTarget(entry: ActiveOrgDeliveryTarget, classified: ClassifiedDamAsset): string {
+  if (classified.kind === 'none') {
+    return t('Only signed Lolly uploads and shared project originals can be sent to a connected destination.');
+  }
+  if (!orgDestinationAcceptsFormat(entry.destination, classified.format)) {
+    return incompatibleFormatMessage(entry, classified.format);
+  }
+  if (classified.kind === 'project-original' && (!entry.destination.projectFiles || !entry.target.sendProjectFile)) {
+    return tRaw('{label} does not accept shared project originals.', { label: entry.destination.label });
+  }
+  return tRaw('{label} cannot accept this item.', { label: entry.destination.label });
+}
+
 function reportRefusal(message: string, targetEl?: HTMLElement | null): void {
   rejectActiveBrowseDrop();
   if (targetEl?.isConnected) flashPlayState(targetEl, 'returned', { label: message });
@@ -143,27 +213,43 @@ function reportRefusal(message: string, targetEl?: HTMLElement | null): void {
   showUndoToast({ message, actionLabel: t('Dismiss'), undo: () => {}, duration: 4000 });
 }
 
-async function deliverAssetToTarget(
+interface SessionSnapshot {
+  readonly epoch: number;
+  readonly base: string;
+  readonly sessionScope: string | null;
+}
+
+function captureSessionSnapshot(): SessionSnapshot {
+  return {
+    epoch: orgDeliveryProjectionEpoch(),
+    base: getInstanceBase(),
+    sessionScope: getSessionSource()?.scope ?? null,
+  };
+}
+
+function sessionStillMatches(snapshot: SessionSnapshot, destinationId: string): ActiveOrgDeliveryTarget | null {
+  if (orgDeliveryProjectionEpoch() !== snapshot.epoch) return null;
+  if (getInstanceBase() !== snapshot.base) return null;
+  if ((getSessionSource()?.scope ?? null) !== snapshot.sessionScope) return null;
+  const active = findOrgDeliveryTarget(destinationId);
+  return active?.target.available() ? active : null;
+}
+
+/** Verify that a user upload carries a valid Lolly C2PA export assertion on the exact bytes to be sent. */
+async function prepareVerifiedSignedUpload(
   cat: CatCtx,
   ref: AssetRef,
-  entry: ActiveOrgDeliveryTarget,
-): Promise<{ url?: string; label: string }> {
-  const format = assetFormatOf(ref);
-  const name = downloadName(ref, format || 'bin');
-  const projectId = typeof ref.meta?.projectId === 'string' ? ref.meta.projectId : '';
-  const fileId = typeof ref.meta?.projectFileId === 'string' ? ref.meta.projectFileId : '';
-  const checksum = typeof ref.meta?.projectChecksum === 'string' ? ref.meta.projectChecksum : '';
-  if (projectId && fileId && checksum && entry.target.sendProjectFile) {
-    return await entry.target.sendProjectFile({ projectId, fileId, checksum, name });
-  }
+): Promise<{ bytes: Uint8Array; mime: string } | { error: string }> {
   const blob = await cat.bulk.credentialedBytes(ref);
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  return await entry.target.send({
-    bytes,
-    name,
-    format,
-    mime: blob.type || 'application/octet-stream',
-  });
+  const { verifyC2pa } = await import('../../../../../engine/src/c2pa-verify.ts');
+  const report = await verifyC2pa(bytes);
+  if (!report.found || report.state !== 'valid' || !report.madeWithLolly || !report.environment) {
+    return {
+      error: t('Only signed Lolly exports can be sent directly from uploads. Export this item from a tool or copy it to a shared project first.'),
+    };
+  }
+  return { bytes, mime: blob.type || 'application/octet-stream' };
 }
 
 function renderStatusReceipt(statusEl: HTMLElement, out: { url?: string; label: string }): void {
@@ -181,61 +267,74 @@ function renderStatusReceipt(statusEl: HTMLElement, out: { url?: string; label: 
   statusEl.textContent = out.label;
 }
 
-/** Open the explicit confirmation dialog before sending a user asset to a permitted DAM target. */
+function resolveDialogChoices(
+  classified: ClassifiedDamAsset,
+  destinationIds?: readonly string[],
+): { choices: readonly ActiveOrgDeliveryTarget[]; error?: string } {
+  if (classified.kind === 'none') {
+    return { choices: [], error: t('Only signed Lolly uploads and shared project originals can be sent to a connected destination.') };
+  }
+  if (destinationIds?.length) {
+    const resolved = destinationIds.map((id) => findOrgDeliveryTarget(id)).filter((e): e is ActiveOrgDeliveryTarget => Boolean(e?.target.available()));
+    if (!resolved.length) return { choices: [], error: t('You do not have permission to send files to this destination.') };
+    const compatible = resolved.filter((entry) => targetAcceptsClassifiedAsset(entry, classified));
+    if (!compatible.length) return { choices: [], error: refusalReasonForTarget(resolved[0]!, classified) };
+    return { choices: compatible };
+  }
+  const choices = permittedDamTargets().filter((entry) => targetAcceptsClassifiedAsset(entry, classified));
+  if (!choices.length) {
+    return {
+      choices: [],
+      error: classified.kind === 'project-original'
+        ? t('No permitted connected destination accepts shared project originals in this format.')
+        : t('No permitted connected destination accepts this file format.'),
+    };
+  }
+  return { choices };
+}
+
+/** Open the explicit confirmation dialog before sending a verified asset to a permitted DAM target. */
 export function openConfirmDialog(
   cat: CatCtx,
   ref: AssetRef,
-  destinationId?: string,
+  destinationId?: string | readonly string[],
   dropTargetEl?: HTMLElement | null,
 ): void {
-  if (!isSendableUserAsset(ref)) {
-    reportRefusal(t('Only your uploads and shared project files can be sent to a connected destination.'), dropTargetEl);
+  const classified = classifyDamAsset(ref);
+  const idList = typeof destinationId === 'string' ? [destinationId] : destinationId;
+  const { choices, error } = resolveDialogChoices(classified, idList);
+  if (error || !choices.length || classified.kind === 'none') {
+    reportRefusal(error ?? t('No permitted connected destination accepts this item.'), dropTargetEl);
     return;
   }
-  const format = assetFormatOf(ref);
-  let choices: readonly ActiveOrgDeliveryTarget[];
-  if (destinationId) {
-    const found = findOrgDeliveryTarget(destinationId);
-    if (!found?.target.available()) {
-      reportRefusal(t('You do not have permission to send files to this destination.'), dropTargetEl);
-      return;
-    }
-    if (!orgDestinationAcceptsFormat(found.destination, format)) {
-      reportRefusal(incompatibleFormatMessage(found, format), dropTargetEl);
-      return;
-    }
-    choices = [found];
-  } else {
-    choices = compatibleDamTargetsForAsset(ref);
-    if (!choices.length) {
-      reportRefusal(t('No permitted connected destination accepts this file format.'), dropTargetEl);
-      return;
-    }
-  }
 
+  const snapshot = captureSessionSnapshot();
   let chosen = choices[0]!;
+  let inFlight = false;
+  let modalOpen = true;
+  let verifiedUpload: { bytes: Uint8Array; mime: string } | null = null;
   const doc = cat.viewEl.ownerDocument;
+  const seq = ++confirmSeq;
+  const titleId = `cat-dam-confirm-title-${seq}`;
+  const descId = `cat-dam-confirm-desc-${seq}`;
   const assetName = String(ref.meta?.name ?? ref.id);
   const sizeBytes = Number(ref.meta?.bytes ?? ref.meta?.size);
-  const fileMetaParts = [assetName, format ? format.toUpperCase() : '', Number.isFinite(sizeBytes) && sizeBytes > 0 ? fmtBytes(sizeBytes) : ''].filter(Boolean);
+  const fileMetaParts = [
+    assetName,
+    classified.format.toUpperCase(),
+    Number.isFinite(sizeBytes) && sizeBytes > 0 ? fmtBytes(sizeBytes) : '',
+  ].filter(Boolean);
 
-  cat.downloads.closeDownloadDialog();
-  const modal = mountModal('', {
-    className: 'cat-dl cat-dam-confirm',
-    initialFocus: (el) => el.querySelector<HTMLElement>('[data-dam-confirm]') ?? el.querySelector<HTMLElement>('[data-dam-cancel]'),
-    onClose: () => { cat.dlDialog = null; cat.dlModal = null; },
-  });
-  const dlg = modal.el;
-  cat.dlDialog = dlg;
-  cat.dlModal = modal;
-
+  const frag = doc.createDocumentFragment();
   const heading = doc.createElement('h2');
+  heading.id = titleId;
   heading.className = 'cat-dl-title';
   const fileInfo = doc.createElement('p');
   fileInfo.className = 'cat-dam-file';
   fileInfo.textContent = fileMetaParts.join(' · ');
 
   const disclosure = doc.createElement('p');
+  disclosure.id = descId;
   disclosure.className = 'cat-dam-disclosure';
 
   const status = doc.createElement('p');
@@ -257,15 +356,20 @@ export function openConfirmDialog(
     heading.textContent = choices.length === 1
       ? tRaw('Send to {label}', { label: chosen.destination.label })
       : t('Send to DAM');
-    disclosure.textContent = tRaw(
-      'This file will leave your device and be sent to {label} through your organisation. Destination access and approval rules apply.',
-      { label: chosen.destination.label },
-    );
+    disclosure.textContent = classified.kind === 'project-original'
+      ? tRaw(
+        'The shared project original will be sent to {label} through your organisation. Destination access and approval rules apply.',
+        { label: chosen.destination.label },
+      )
+      : tRaw(
+        'This signed Lolly export will leave your device and be sent to {label} through your organisation. Destination access and approval rules apply.',
+        { label: chosen.destination.label },
+      );
     confirmBtn.textContent = tRaw('Send to {label}', { label: chosen.destination.label });
   };
   syncLabels();
 
-  const bodyNodes: HTMLElement[] = [heading, fileInfo];
+  frag.append(heading, fileInfo);
   let picker: HTMLSelectElement | null = null;
   if (choices.length > 1) {
     const field = doc.createElement('label');
@@ -286,54 +390,134 @@ export function openConfirmDialog(
       syncLabels();
     });
     field.append(caption, picker);
-    bodyNodes.push(field);
+    frag.append(field);
   }
 
   const actions = doc.createElement('div');
   actions.className = 'cat-dl-actions';
   actions.append(cancelBtn, confirmBtn);
-  bodyNodes.push(disclosure, status, actions);
-  dlg.replaceChildren(...bodyNodes);
+  frag.append(disclosure, status, actions);
+
+  // For user uploads, verify the Lolly C2PA export assertion locally before enabling delivery.
+  if (classified.kind === 'user-upload') {
+    confirmBtn.disabled = true;
+    status.textContent = t('Checking Content Credential…');
+  }
+
+  cat.downloads.closeDownloadDialog();
+  const modal = mountModal(frag, {
+    className: 'cat-dl cat-dam-confirm',
+    ariaLabelledBy: titleId,
+    ariaDescribedBy: descId,
+    initialFocus: (el) => el.querySelector<HTMLElement>('[data-dam-cancel]'),
+    onClose: () => {
+      modalOpen = false;
+      if (cat.dlDialog === modal.el) { cat.dlDialog = null; cat.dlModal = null; }
+    },
+  });
+  const dlg = modal.el;
+  cat.dlDialog = dlg;
+  cat.dlModal = modal;
+
+  if (classified.kind === 'user-upload') {
+    void prepareVerifiedSignedUpload(cat, ref).then((checked) => {
+      if (!modalOpen || cat.dlDialog !== dlg) return;
+      if ('error' in checked) {
+        status.setAttribute('role', 'alert');
+        status.textContent = checked.error;
+        confirmBtn.disabled = true;
+        announce(checked.error, { assertive: true });
+        return;
+      }
+      verifiedUpload = checked;
+      status.textContent = '';
+      confirmBtn.disabled = false;
+    }).catch(() => {
+      if (!modalOpen || cat.dlDialog !== dlg) return;
+      const msg = t('Could not verify this file’s Content Credential. Delivery is unavailable.');
+      status.setAttribute('role', 'alert');
+      status.textContent = msg;
+      confirmBtn.disabled = true;
+      announce(msg, { assertive: true });
+    });
+  }
 
   cancelBtn.addEventListener('click', () => cat.downloads.closeDownloadDialog());
   confirmBtn.addEventListener('click', async () => {
-    if (confirmBtn.disabled) return;
-    const activeTarget = findOrgDeliveryTarget(chosen.destination.id);
-    if (!activeTarget?.target.available()) {
-      const msg = t('You no longer have permission to send files to this destination.');
+    if (confirmBtn.disabled || inFlight) return;
+    const activeTarget = sessionStillMatches(snapshot, chosen.destination.id);
+    if (!activeTarget || !targetAcceptsClassifiedAsset(activeTarget, classified)) {
+      const msg = t('Your account or workspace permissions changed. Close and try again.');
       status.setAttribute('role', 'alert');
       status.textContent = msg;
+      confirmBtn.disabled = true;
       announce(msg, { assertive: true });
       return;
     }
+    inFlight = true;
     confirmBtn.disabled = true;
     confirmBtn.setAttribute('aria-busy', 'true');
     if (picker) picker.disabled = true;
+    cancelBtn.textContent = t('Close');
     status.setAttribute('role', 'status');
     status.textContent = tRaw('Sending to {label}…', { label: activeTarget.destination.label });
     if (dropTargetEl?.isConnected) setPlayState(dropTargetEl, 'busy', { label: status.textContent });
+
     try {
-      const out = await deliverAssetToTarget(cat, ref, activeTarget);
-      if (cat.dlDialog !== dlg) return;
-      renderStatusReceipt(status, out);
-      confirmBtn.hidden = true;
-      cancelBtn.textContent = t('Close');
-      cancelBtn.focus();
+      let out: { url?: string; label: string };
+      if (classified.kind === 'project-original') {
+        const rechecked = sessionStillMatches(snapshot, chosen.destination.id);
+        if (!rechecked?.target.sendProjectFile) {
+          throw new Error(t('Your account or workspace permissions changed. Close and try again.'));
+        }
+        out = await rechecked.target.sendProjectFile({
+          projectId: classified.projectId,
+          fileId: classified.fileId,
+          checksum: classified.checksum,
+          name: downloadName(ref, classified.format),
+        });
+      } else {
+        const prepared = verifiedUpload ?? await prepareVerifiedSignedUpload(cat, ref);
+        if ('error' in prepared) throw new Error(prepared.error);
+        const rechecked = sessionStillMatches(snapshot, chosen.destination.id);
+        if (!rechecked) throw new Error(t('Your account or workspace permissions changed. Close and try again.'));
+        out = await rechecked.target.send({
+          bytes: prepared.bytes,
+          name: downloadName(ref, classified.format),
+          format: classified.format,
+          mime: prepared.mime,
+        });
+      }
+
+      if (modalOpen && cat.dlDialog === dlg) {
+        renderStatusReceipt(status, out);
+        confirmBtn.hidden = true;
+        cancelBtn.textContent = t('Close');
+        cancelBtn.focus();
+      } else {
+        showUndoToast({ message: out.label, actionLabel: t('Dismiss'), undo: () => {}, duration: 6000 });
+      }
       announce(out.label);
       if (dropTargetEl?.isConnected) flashPlayState(dropTargetEl, 'committed', { label: out.label });
       playHaptic('commit');
     } catch (err) {
-      if (cat.dlDialog !== dlg) return;
       const raw = err instanceof Error ? err.message.trim() : '';
       const msg = raw && raw.length <= 160 ? raw : t('Delivery failed. Try again.');
-      status.setAttribute('role', 'alert');
-      status.textContent = msg;
+      if (modalOpen && cat.dlDialog === dlg) {
+        status.setAttribute('role', 'alert');
+        status.textContent = msg;
+        confirmBtn.disabled = false;
+        confirmBtn.removeAttribute('aria-busy');
+        if (picker) picker.disabled = false;
+      } else {
+        showUndoToast({ message: msg, actionLabel: t('Dismiss'), undo: () => {}, duration: 6000 });
+      }
       announce(msg, { assertive: true });
       if (dropTargetEl?.isConnected) flashPlayState(dropTargetEl, 'returned', { label: msg });
       playHaptic('deny');
-      confirmBtn.disabled = false;
-      confirmBtn.removeAttribute('aria-busy');
-      if (picker) picker.disabled = false;
+    } finally {
+      inFlight = false;
+      if (dropTargetEl?.isConnected && getPlayState(dropTargetEl) === 'busy') clearPlayState(dropTargetEl);
     }
   });
 }
@@ -347,8 +531,9 @@ function sourceNodeProviderId(nodeId: string | undefined): string | null {
   return null;
 }
 
-/** Annotate matching connected providers in the Sources rail as drop targets for permitted DAMs. */
+/** Annotate matching connected providers in the Sources rail as drop targets for permitted DAMs (idempotent). */
 export function enhanceSourcesRail(cat: CatCtx, root: HTMLElement): void {
+  root.querySelector('.asset-source-destinations')?.remove();
   const targets = permittedDamTargets();
   if (!targets.length) return;
   const matchedIds = new Set<string>();
@@ -357,11 +542,18 @@ export function enhanceSourcesRail(cat: CatCtx, root: HTMLElement): void {
     if (!providerId) continue;
     const status = cat.sourceStatuses.find((s) => s.id === providerId);
     const label = status?.label ?? item.querySelector('.asset-source-row span')?.textContent?.trim() ?? providerId;
-    const match = matchSourceNodeToDamTarget(providerId, label, targets);
-    if (!match) continue;
-    matchedIds.add(match.destination.id);
-    item.dataset.damDropTarget = match.destination.id;
-    item.dataset.damDropLabel = match.destination.label;
+    const matches = matchSourceNodeToDamTargets(providerId, label, targets);
+    if (!matches.length) continue;
+    for (const m of matches) matchedIds.add(m.destination.id);
+    if (matches.length === 1) {
+      item.dataset.damDropTarget = matches[0]!.destination.id;
+      item.dataset.damDropLabel = matches[0]!.destination.label;
+      delete item.dataset.damDropTargets;
+    } else {
+      item.dataset.damDropTargets = matches.map((m) => m.destination.id).join(',');
+      item.dataset.damDropLabel = label;
+      delete item.dataset.damDropTarget;
+    }
     item.classList.add('is-dam-drop-target');
   }
   const extra = targets.filter((entry) => !matchedIds.has(entry.destination.id));
@@ -386,18 +578,42 @@ export function enhanceSourcesRail(cat: CatCtx, root: HTMLElement): void {
   root.append(box);
 }
 
-function mountDragDropTray(cat: CatCtx): HTMLElement | null {
-  const targets = permittedDamTargets();
+function resolveDropTargetElement(cat: CatCtx, el: Element | null): { targetEl: HTMLElement; destinationIds: string[]; label: string } | null {
+  const direct = el?.closest<HTMLElement>('[data-dam-drop-target], [data-dam-drop-targets]');
+  if (direct) {
+    const single = direct.dataset.damDropTarget;
+    const multi = direct.dataset.damDropTargets?.split(',').filter(Boolean) ?? [];
+    const destinationIds = single ? [single] : multi;
+    if (destinationIds.length) {
+      return { targetEl: direct, destinationIds, label: direct.dataset.damDropLabel || destinationIds[0]! };
+    }
+  }
+  const treeItem = el?.closest<HTMLElement>('[role="treeitem"][data-source-node]');
+  if (!treeItem) return null;
+  const providerId = sourceNodeProviderId(treeItem.dataset.sourceNode);
+  if (!providerId) return null;
+  const status = cat.sourceStatuses.find((s) => s.id === providerId);
+  const label = status?.label ?? treeItem.querySelector('.asset-source-row span')?.textContent?.trim() ?? providerId;
+  const matches = matchSourceNodeToDamTargets(providerId, label);
+  if (!matches.length) return null;
+  return {
+    targetEl: treeItem,
+    destinationIds: matches.map((m) => m.destination.id),
+    label: matches.length === 1 ? matches[0]!.destination.label : label,
+  };
+}
+
+function mountDragDropTray(cat: CatCtx, targets: readonly ActiveOrgDeliveryTarget[]): HTMLElement | null {
   if (!targets.length) return null;
   const railVisible = !cat.viewEl.querySelector<HTMLElement>('.asset-sources')?.hidden;
-  const railIds = new Set(
-    railVisible
-      ? [...cat.viewEl.querySelectorAll<HTMLElement>('.asset-sources [data-dam-drop-target]')]
-        .map((el) => el.dataset.damDropTarget ?? '')
-      : [],
-  );
-  const needTray = targets.some((entry) => !railIds.has(entry.destination.id));
-  if (!needTray) return null;
+  const railIds = new Set<string>();
+  if (railVisible) {
+    for (const el of cat.viewEl.querySelectorAll<HTMLElement>('.asset-sources [data-dam-drop-target], .asset-sources [data-dam-drop-targets]')) {
+      if (el.dataset.damDropTarget) railIds.add(el.dataset.damDropTarget);
+      for (const id of el.dataset.damDropTargets?.split(',').filter(Boolean) ?? []) railIds.add(id);
+    }
+  }
+  if (targets.every((entry) => railIds.has(entry.destination.id))) return null;
   const host = cat.viewEl.querySelector<HTMLElement>('.cat-group--uploads .cat-group-body')
     ?? cat.viewEl.querySelector<HTMLElement>('.catalog-body');
   if (!host) return null;
@@ -423,9 +639,11 @@ function mountDragDropTray(cat: CatCtx): HTMLElement | null {
   return tray;
 }
 
-/** Wire drag-and-drop from user asset tiles onto permitted DAM targets. Returns a teardown function. */
+/** Wire drag-and-drop from verified user/project asset tiles onto permitted DAM targets. */
 export function wireDragDrop(cat: CatCtx): () => void {
   let carryingTile: HTMLElement | null = null;
+  let carriedRef: AssetRef | null = null;
+  let carryingMultiple = false;
   let litTarget: HTMLElement | null = null;
   let tray: HTMLElement | null = null;
 
@@ -443,38 +661,58 @@ export function wireDragDrop(cat: CatCtx): () => void {
       clearPlayState(carryingTile);
       carryingTile = null;
     }
+    carriedRef = null;
+    carryingMultiple = false;
     tray?.remove();
     tray = null;
   };
 
   const onDragStart = (event: DragEvent) => {
     const tile = (event.target as HTMLElement | null)?.closest?.<HTMLElement>('.cat-tile[data-id]');
-    if (!tile || !permittedDamTargets().length) return;
-    const ref = tile.dataset.id ? cat.assetById.get(tile.dataset.id) : undefined;
-    if (!isSendableUserAsset(ref)) return;
+    if (!tile) return;
+    const id = tile.dataset.id ?? '';
+    const ref = id ? cat.assetById.get(id) : undefined;
+    carriedRef = ref ?? null;
+    carryingMultiple = Boolean(cat.selected?.size > 1 && cat.selected.has(id));
+    if (carryingMultiple) return;
+    const compatible = compatibleDamTargetsForAsset(ref);
+    if (!compatible.length || !ref) return;
     carryingTile = tile;
     const name = String(ref.meta?.name ?? ref.id);
     setPlayState(tile, 'carrying', { label: tRaw('Carrying {name}', { name }) });
     tray?.remove();
-    tray = mountDragDropTray(cat);
+    tray = mountDragDropTray(cat, compatible);
   };
 
   const onDragOver = (event: DragEvent) => {
     if (!event.dataTransfer?.types.includes(ASSET_DRAG_TYPE)) return;
-    const targetEl = (event.target as Element | null)?.closest<HTMLElement>('[data-dam-drop-target]');
-    if (!targetEl) { clearLit(); return; }
-    const destId = targetEl.dataset.damDropTarget ?? '';
-    const entry = findOrgDeliveryTarget(destId);
-    if (!entry?.target.available()) { clearLit(); return; }
+    const resolved = resolveDropTargetElement(cat, event.target as Element | null);
+    if (!resolved) { clearLit(); return; }
+    const activeEntries = resolved.destinationIds
+      .map((id) => findOrgDeliveryTarget(id))
+      .filter((e): e is ActiveOrgDeliveryTarget => Boolean(e?.target.available()));
+    if (!activeEntries.length) { clearLit(); return; }
     event.preventDefault();
     event.stopPropagation();
-    event.dataTransfer.dropEffect = 'copy';
-    if (litTarget !== targetEl) {
+
+    const ref = carriedRef ?? (() => {
+      const ids = draggedAssetIds(event.dataTransfer);
+      return ids.length === 1 ? cat.assetById.get(ids[0]!) : undefined;
+    })();
+    const classified = classifyDamAsset(ref);
+    const compatible = !carryingMultiple && activeEntries.some((entry) => targetAcceptsClassifiedAsset(entry, classified));
+    if (!compatible) {
+      event.dataTransfer.dropEffect = 'none';
       clearLit();
-      litTarget = targetEl;
-      targetEl.classList.add('is-drop');
-      const verb = tRaw('Send to {label}', { label: entry.destination.label });
-      setPlayState(targetEl, 'valid-target', { label: verb });
+      return;
+    }
+    event.dataTransfer.dropEffect = 'copy';
+    if (litTarget !== resolved.targetEl) {
+      clearLit();
+      litTarget = resolved.targetEl;
+      resolved.targetEl.classList.add('is-drop');
+      const verb = tRaw('Send to {label}', { label: resolved.label });
+      setPlayState(resolved.targetEl, 'valid-target', { label: verb });
       setActiveBrowseDragVerb(verb);
       playHaptic('target');
     }
@@ -489,31 +727,26 @@ export function wireDragDrop(cat: CatCtx): () => void {
 
   const onDrop = (event: DragEvent) => {
     if (!event.dataTransfer?.types.includes(ASSET_DRAG_TYPE)) return;
-    const targetEl = (event.target as Element | null)?.closest<HTMLElement>('[data-dam-drop-target]');
-    if (!targetEl) return;
+    const resolved = resolveDropTargetElement(cat, event.target as Element | null);
+    if (!resolved) return;
     event.preventDefault();
     event.stopPropagation();
-    const destId = targetEl.dataset.damDropTarget ?? '';
     const ids = draggedAssetIds(event.dataTransfer);
-    const ref = ids[0] ? cat.assetById.get(ids[0]) : undefined;
-    const keptTarget = targetEl.closest('.asset-sources') ? targetEl : null;
+    const keptTarget = resolved.targetEl.closest('.asset-sources') ? resolved.targetEl : null;
     clearCarry();
-    if (!isSendableUserAsset(ref)) {
-      reportRefusal(t('Only your uploads and shared project files can be sent to a connected destination.'), keptTarget);
+    if (ids.length > 1) {
+      reportRefusal(t('Drop one item at a time to send to a DAM, or use Send on each item.'), keptTarget);
       return;
     }
-    const entry = findOrgDeliveryTarget(destId);
-    if (!entry?.target.available()) {
-      reportRefusal(t('You do not have permission to send files to this destination.'), keptTarget);
-      return;
-    }
-    const format = assetFormatOf(ref);
-    if (!orgDestinationAcceptsFormat(entry.destination, format)) {
-      reportRefusal(incompatibleFormatMessage(entry, format), keptTarget);
+    const ref = ids[0] ? cat.assetById.get(ids[0]) : undefined;
+    const classified = classifyDamAsset(ref);
+    const { choices, error } = resolveDialogChoices(classified, resolved.destinationIds);
+    if (error || !choices.length || !ref) {
+      reportRefusal(error ?? t('You do not have permission to send files to this destination.'), keptTarget);
       return;
     }
     acceptActiveBrowseDrop(keptTarget);
-    openConfirmDialog(cat, ref, entry.destination.id, keptTarget);
+    openConfirmDialog(cat, ref, choices.map((c) => c.destination.id), keptTarget);
   };
 
   cat.viewEl.addEventListener('dragstart', onDragStart);

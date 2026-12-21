@@ -35,7 +35,7 @@ import { prepareAssetForVerify, setPendingVerify } from '../../lib/verify-handof
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { ASSET_PAGE_SIZE, CAT_ICONS, DOWNLOAD_ICON, emojiPackMeta, emojiPackSource, groundFlipped, showMoreHtml } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
-import { isMobileUploadsFirst, shouldLeadWithUploads } from './send-to-dam.ts';
+import { isMobileUploadsFirst } from './send-to-dam.ts';
 import { appPathname } from '../../lib/any-site.ts';
 import { layoutAttr, densityAttr } from '../../components/browse-layout.ts';
 import { cardSizeAttr } from '../../components/view-options.ts';
@@ -259,7 +259,7 @@ export function render(cat: CatCtx): void {
         ${cat.tiles.catalogTopbarHtml()}
         <div class="filter-backdrop"${cat.viewOptsOpen ? '' : ' hidden'}></div>
         <h1 class="visually-hidden">${t('Assets')}</h1>
-        <div class="catalog-workspace"><div class="asset-sources-column"><aside class="asset-sources" aria-label="${t('Sources')}"></aside></div><div class="catalog-body"${shouldLeadWithUploads(cat.sourceSelection) ? ' data-mobile-uploads-first="true"' : ''}>${bodyHtml(cat)}</div></div>
+        <div class="catalog-workspace"><div class="asset-sources-column"><aside class="asset-sources" aria-label="${t('Sources')}"></aside></div><div class="catalog-body">${bodyHtml(cat)}</div></div>
         ${bulkBarHtml(cat)}
         ${cat.swatchSet.barHtml()}
       </div>`;
@@ -397,8 +397,6 @@ export function renderBody(cat: CatCtx): void {
   if (!body) { render(cat); return; }
   cat.projects?.sync(); cat.remote?.sync(); cat.remote?.reconcile(); cat.projects?.reconcile();
   cat.bulk.pruneSelection();
-  body.toggleAttribute('data-mobile-uploads-first', shouldLeadWithUploads(cat.sourceSelection));
-  if (shouldLeadWithUploads(cat.sourceSelection)) body.setAttribute('data-mobile-uploads-first', 'true');
   body.innerHTML = bodyHtml(cat);
   mountFavStrip(cat);
   cat.bulk.syncBulkBar();
@@ -422,6 +420,28 @@ export function renderBody(cat: CatCtx): void {
 // device tiles keep their elements and with them focus, hover and playing previews. The
 // section always leads the body. False when this body has no place for the section; the
 // caller then repaints the whole body.
+/** Reorder existing Assets sections in the DOM when crossing the mobile breakpoint, preserving nodes and focus. */
+export function syncMobileUploadsOrder(cat: CatCtx): void {
+  const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
+  if (!body || cat.projects?.active()) return;
+  const uploadsFirst = isMobileUploadsFirst(cat);
+  const assetsEl = body.querySelector<HTMLElement>(':scope > .cat-assets');
+  const sharedEl = body.querySelector<HTMLElement>(':scope > [data-shared-library]');
+  if (assetsEl && sharedEl) {
+    const sharedBeforeAssets = Boolean(sharedEl.compareDocumentPosition(assetsEl) & sharedEl.DOCUMENT_POSITION_FOLLOWING);
+    if (uploadsFirst && sharedBeforeAssets) assetsEl.after(sharedEl);
+    else if (!uploadsFirst && !sharedBeforeAssets) body.prepend(sharedEl);
+  }
+  if (assetsEl) {
+    const uploadsEl = assetsEl.querySelector<HTMLElement>(':scope > .cat-group--uploads');
+    const providerEl = assetsEl.querySelector<HTMLElement>(':scope > .cat-provider-browser');
+    if (uploadsEl && providerEl) {
+      const providerBeforeUploads = Boolean(providerEl.compareDocumentPosition(uploadsEl) & providerEl.DOCUMENT_POSITION_FOLLOWING);
+      if (uploadsFirst && providerBeforeUploads) uploadsEl.after(providerEl);
+      else if (!uploadsFirst && !providerBeforeUploads) uploadsEl.before(providerEl);
+    }
+  }
+}
 export function renderShared(cat: CatCtx): boolean {
   const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
   if (!body || cat.projects?.active()) return false;
@@ -434,6 +454,7 @@ export function renderShared(cat: CatCtx): boolean {
     target.insertAdjacentHTML(position, html);
   }
   existing?.remove();
+  syncMobileUploadsOrder(cat);
   cat.bulk.pruneSelection();
   cat.bulk.syncBulkBar();
   afterTilesAdded(cat);
@@ -639,6 +660,7 @@ export function sectionsOps(cat: CatCtx) {
     disposeDropzone: bindOp(cat, disposeDropzone),
     renderBody: bindOp(cat, renderBody),
     renderShared: bindOp(cat, renderShared),
+    syncMobileUploadsOrder: bindOp(cat, syncMobileUploadsOrder),
     fillStorageChip: bindOp(cat, fillStorageChip),
     rerender: bindOp(cat, rerender),
     closeDetails: bindOp(cat, closeDetails),

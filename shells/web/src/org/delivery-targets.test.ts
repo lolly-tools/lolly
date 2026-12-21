@@ -145,3 +145,10 @@ test('server errors stay user-presentable and local size caps fail before networ
   await assert.rejects(tiny.send(payload), /up to 2 bytes/);
   assert.equal(calls, 1, 'oversize payload never leaves the device');
 });
+
+test('unknown delivery receipt states fail explicitly instead of reporting queued', async () => {
+  const target = createOrgDeliveryTarget(destination, 'Example Cooperative', async () => json(200, {
+    id: 'del_weird', destinationId: 'press', state: 'mystery-state',
+  }));
+  await assert.rejects(target.send(payload), /unknown delivery state/i);
+});

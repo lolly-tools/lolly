@@ -38,8 +38,10 @@ export function mount(cat: CatCtx): void {
   const shared = cat.projects?.tree(); if (shared) tree.splice(3, 0, shared);
   cat.sourceDispose = mountAssetSourceNavigation(root, tree, cat.sourceSelection, cat.sourceExpanded, cat.sourceStatuses, id => {
     cat.sourceSelection = id; updateRouteParams({ sourceNode: id === 'all' ? null : id }); cat.sections.renderBody();
-  }, () => { if (cat.sourcePrefsKey) void cat.host.state.save(cat.sourcePrefsKey, { expanded: [...cat.sourceExpanded].slice(0, 256) }).catch(() => {}); });
-  cat.damSend?.enhanceSourcesRail(root);
+  }, () => {
+    cat.damSend?.enhanceSourcesRail(root);
+    if (cat.sourcePrefsKey) void cat.host.state.save(cat.sourcePrefsKey, { expanded: [...cat.sourceExpanded].slice(0, 256) }).catch(() => {});
+  });
   const actions = document.createElement('div'); actions.className = 'asset-source-actions';
   // Projects is a source in the tree above and a tab in the top bar, so the rail does
   // not offer a third way there.

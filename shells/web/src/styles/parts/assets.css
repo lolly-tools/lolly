@@ -1283,20 +1283,6 @@ html[data-a11y-motion="reduce"] .catalog .cat-project-card { transition: none; }
 .cat-remote-controls label { display: inline-flex; align-items: center; gap: .5rem; }
 .cat-remote-controls .field-input { width: auto; min-height: 2.25rem; }
 
-/* Mobile: prioritise the person's own uploads and work above connected DAM sections. */
-@media (max-width: 768px) {
-  .catalog-body[data-mobile-uploads-first="true"] { display: flex; flex-direction: column; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-assets { order: 0; display: flex; flex-direction: column; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-remote[data-shared-library] { order: 1; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-group--ref,
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-group[data-group="fonts"] { order: 2; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-assets > .cat-fav-strip { order: 0; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-assets > .cat-group--uploads { order: 1; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-assets > .cat-provider-browser { order: 2; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-assets > .cat-group:not(.cat-group--uploads) { order: 3; }
-  .catalog-body[data-mobile-uploads-first="true"] > .cat-assets > .cat-empty { order: 4; }
-}
-
 /* Permission-gated Send-to-DAM drag targets and confirmation copy. */
 .cat-dam-drop-tray {
   display: flex;

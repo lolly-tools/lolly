@@ -641,6 +641,7 @@ async function forgetMemberHere(): Promise<void> {
   setPreviewPrincipal('', true);
   unregisterWorkspaceSocial?.();
   unregisterWorkspaceSocial = null;
+  clearOrgDeliveryTargets();
   stopCampaignCalendar();
   await forgetTeamOrigins();
   try { localStorage.removeItem(orgConfigKey()); } catch { /* storage unavailable - the copy expires on its TTL */ }
@@ -1300,7 +1301,7 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
       if (load.ok) {
         orgConfigState = load.config;
       } else {
-        const cached = readCachedOrgConfig();
+        const cached = readCachedOrgConfig(session?.kind === 'member' ? session.user.sub : undefined);
         if (cached) {
           orgConfigState = cached;                       // honour a still-fresh cached policy
         } else {
@@ -1593,14 +1594,15 @@ export async function initOrgWithAuth(auth: AuthConfig, askedOf = getInstanceBas
 // ── Resilient org-config cache (best-effort; makes a control-plane outage a non-event) ─
 
 /** One stored org-config record, keyed by instance base. */
-interface CachedOrgConfig { at: number; etag: string | null; config: OrgConfig }
+interface CachedOrgConfig { at: number; etag: string | null; sub?: string; config: OrgConfig }
 
 /** Persist a successfully-fetched org-config (and its ETag) so a later boot whose
  *  refetch fails can stand on it within ORG_CONFIG_TTL_MS. Best-effort - a storage
  *  error is swallowed (the live copy still governs this session). */
 function rememberOrgConfig(config: OrgConfig, etag: string | null): void {
   try {
-    const rec: CachedOrgConfig = { at: Date.now(), etag, config };
+    const sub = session?.kind === 'member' ? session.user.sub : undefined;
+    const rec: CachedOrgConfig = { at: Date.now(), etag, ...(sub ? { sub } : {}), config };
     localStorage.setItem(orgConfigKey(), JSON.stringify(rec));
   } catch { /* storage unavailable - nothing to fall back on later, that's fine */ }
 }
@@ -1608,7 +1610,7 @@ function rememberOrgConfig(config: OrgConfig, etag: string | null): void {
 /** The cached org-config when one is stored, well-formed, and still within the freshness
  *  TTL - else null (stale or past-TTL copies are never served, and an expired one is
  *  evicted). Restores the ETag alongside, so a subsequent conditional request is warm. */
-function readCachedOrgConfig(): OrgConfig | null {
+function readCachedOrgConfig(expectedSub?: string): OrgConfig | null {
   try {
     const raw = localStorage.getItem(orgConfigKey());
     if (!raw) return null;
@@ -1620,7 +1622,15 @@ function readCachedOrgConfig(): OrgConfig | null {
     }
     const config = rec.config;
     if (!config || typeof config.instance?.name !== 'string') return null;
+    const cachedSub = rec.sub ?? (config as { session?: { sub?: string } }).session?.sub;
+    if (expectedSub && cachedSub && cachedSub !== expectedSub) {
+      localStorage.removeItem(orgConfigKey());          // belongs to another member - never leak
+      return null;
+    }
     orgConfigEtag = rec.etag ?? orgConfigEtag;
+    if (expectedSub && !cachedSub && config.destinations?.length) {
+      return { ...config, destinations: undefined };
+    }
     return config;
   } catch {
     return null; // unreadable / malformed cache - behave as if there were none
@@ -1670,6 +1680,7 @@ export function _resetOrgForTests(): void {
   unregisterAccountChip = null;
   unregisterWorkspaceSocial?.();
   unregisterWorkspaceSocial = null;
+  clearOrgDeliveryTargets();
   stopCampaignCalendar();
   unregisterToolMount?.();
   unregisterToolMount = null;

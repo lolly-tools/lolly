@@ -7,9 +7,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { embedC2pa } from '../../../../../engine/src/c2pa.ts';
 
 const dom = new JSDOM('<!DOCTYPE html><body><main></main></body>', { url: 'https://lolly.test/#/a' });
 for (const key of [
@@ -26,7 +26,10 @@ Object.defineProperty(globalThis, 'requestAnimationFrame', { value: (cb: FrameRe
 Object.defineProperty(globalThis, 'IntersectionObserver', { value: class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }, configurable: true, writable: true });
 
 const { applyOrgDeliveryTargets, clearOrgDeliveryTargets } = await import('../../org/delivery-targets.ts');
+const { registerSessionSource } = await import('../../lib/session-source.ts');
+const { mountAssetSourceNavigation } = await import('../../components/asset-source-navigation.ts');
 const {
+  classifyDamAsset,
   compatibleDamTargetsForAsset,
   damDetailsActionHtml,
   damSendMenuHtml,
@@ -34,13 +37,35 @@ const {
   enhanceSourcesRail,
   isMobileUploadsFirst,
   matchSourceNodeToDamTarget,
+  matchSourceNodeToDamTargets,
   openConfirmDialog,
   wireDragDrop,
 } = await import('./send-to-dam.ts');
-const { bodyHtml, renderShared } = await import('./sections.ts');
+const { bodyHtml, renderShared, syncMobileUploadsOrder } = await import('./sections.ts');
 const { assetsSectionHtml } = await import('./filters.ts');
 const { catTileMenuHtml } = await import('./tiles.ts');
 import type { CatCtx } from './context.ts';
+
+/** Minimal valid 1x1 PNG for real C2PA signing/verification tests. */
+const TINY_PNG = Uint8Array.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89,
+  0x00, 0x00, 0x00, 0x0a, 0x49, 0x44, 0x41, 0x54,
+  0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4,
+  0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+]);
+
+let signedPngCache: Uint8Array | null = null;
+async function makeSignedLollyPng(): Promise<Uint8Array> {
+  if (signedPngCache) return signedPngCache;
+  signedPngCache = await embedC2pa(TINY_PNG, 'png', {
+    title: 'Launch Hero',
+    environment: { format: 'png', tool: 'poster', version: '1.0.0' },
+  });
+  return signedPngCache;
+}
 
 function userPng(id = 'user/raster/photo-1', name = 'Launch Hero'): AssetRef {
   return {
@@ -64,6 +89,18 @@ function userSvg(id = 'user/vector/logo-1', name = 'Vector Mark'): AssetRef {
   };
 }
 
+function sharedProjectPng(id = 'project/p1/f1', name = 'Shared Original.png'): AssetRef {
+  return {
+    id,
+    source: 'remote',
+    type: 'raster',
+    format: 'png',
+    url: '/api/v1/projects/p1/files/f1',
+    checksum: 'a'.repeat(64),
+    meta: { name, bytes: 8192, projectId: 'p1', projectFileId: 'f1', projectChecksum: 'a'.repeat(64) },
+  };
+}
+
 function libraryPng(id = 'lib/raster/brand-1', name = 'Brand Photo'): AssetRef {
   return {
     id,
@@ -79,9 +116,9 @@ function setViewportWidth(width: number): void {
   Object.defineProperty(window, 'innerWidth', { value: width, configurable: true, writable: true });
 }
 
-function makeDragEvent(type: string, data: Record<string, string>): Event {
+function makeDragEvent(type: string, data: Record<string, string>): Event & { dataTransfer: { dropEffect: string } } {
   const store = new Map(Object.entries(data));
-  const event = new Event(type, { bubbles: true, cancelable: true });
+  const event = new Event(type, { bubbles: true, cancelable: true }) as Event & { dataTransfer: { dropEffect: string } };
   Object.defineProperty(event, 'dataTransfer', {
     value: {
       types: [...store.keys()],
@@ -148,7 +185,9 @@ function makeOrderingCtx(assets: AssetRef[], sourceSelection = 'all'): CatCtx {
   return cat;
 }
 
-test('mobile viewport places Your uploads before Shared library and connected provider browser on Lolly Work', () => {
+const flush = async (ms = 25) => new Promise((r) => setTimeout(r, ms));
+
+test('mobile and desktop breakpoint transitions reorder actual DOM nodes in place', () => {
   const upload = userPng();
   const damAsset: AssetRef = {
     id: 'ext/dam/1',
@@ -161,42 +200,43 @@ test('mobile viewport places Your uploads before Shared library and connected pr
   setViewportWidth(390);
   const cat = makeOrderingCtx([upload, damAsset], 'all');
   assert.equal(isMobileUploadsFirst(cat), true);
-  const html = bodyHtml(cat);
-  const uploadsIdx = html.indexOf('data-group="your-uploads"');
-  const providerBrowserIdx = html.indexOf('cat-provider-browser');
-  const sharedIdx = html.indexOf('data-shared-library');
-  assert.ok(uploadsIdx >= 0, 'renders Your uploads section');
-  assert.ok(sharedIdx >= 0, 'renders Shared library section');
-  assert.ok(uploadsIdx < sharedIdx, 'Your uploads appears before Shared library on mobile');
-  if (providerBrowserIdx >= 0) {
-    assert.ok(uploadsIdx < providerBrowserIdx, 'Your uploads appears before connected provider browser on mobile');
+  cat.viewEl.innerHTML = `<div class="catalog-body">${bodyHtml(cat)}</div>`;
+  const body = cat.viewEl.querySelector('.catalog-body')!;
+  const assetsEl = body.querySelector(':scope > .cat-assets')!;
+  const sharedEl = body.querySelector(':scope > [data-shared-library]')!;
+  const uploadsEl = assetsEl.querySelector(':scope > .cat-group--uploads')!;
+  const providerEl = assetsEl.querySelector(':scope > .cat-provider-browser');
+  assert.equal(body.firstElementChild, assetsEl, 'Your uploads section leads DOM on mobile');
+  assert.equal(assetsEl.nextElementSibling, sharedEl, 'Shared library follows Your uploads on mobile');
+  if (providerEl) {
+    assert.ok(Boolean(uploadsEl.compareDocumentPosition(providerEl) & Node.DOCUMENT_POSITION_FOLLOWING), 'Your uploads precedes provider browser on mobile');
   }
 
-  // Dynamic renderShared on mobile inserts Shared library after .cat-assets.
-  cat.viewEl.innerHTML = `<div class="catalog-body" data-mobile-uploads-first="true"><section class="cat-assets"><section class="cat-group cat-group--uploads" data-group="your-uploads"></section></section></div>`;
-  assert.equal(renderShared(cat), true);
-  const body = cat.viewEl.querySelector('.catalog-body')!;
-  assert.equal(body.firstElementChild?.classList.contains('cat-assets'), true, 'Your uploads stays first after dynamic shared load on mobile');
-  assert.equal(body.lastElementChild?.hasAttribute('data-shared-library'), true, 'Shared library follows .cat-assets on mobile');
+  // Resize from mobile -> desktop: moves existing DOM nodes without recreating them.
+  setViewportWidth(1280);
+  syncMobileUploadsOrder(cat);
+  assert.equal(body.firstElementChild, sharedEl, 'Shared library leads DOM after resizing to desktop');
+  assert.equal(sharedEl.nextElementSibling, assetsEl, 'same .cat-assets node preserved on resize');
+  if (providerEl) {
+    assert.ok(Boolean(providerEl.compareDocumentPosition(uploadsEl) & Node.DOCUMENT_POSITION_FOLLOWING), 'provider browser precedes uploads on desktop');
+  }
 
-  // Explicit provider selection on mobile shows that provider first.
+  // Resize from desktop -> mobile: moves existing DOM nodes back.
+  setViewportWidth(390);
+  syncMobileUploadsOrder(cat);
+  assert.equal(body.firstElementChild, assetsEl, 'Your uploads leads DOM again after resizing back to mobile');
+  assert.equal(assetsEl.nextElementSibling, sharedEl);
+
+  // Dynamic renderShared preserves mobile order.
+  assert.equal(renderShared(cat), true);
+  assert.equal(body.firstElementChild, assetsEl);
+  assert.equal(assetsEl.nextElementSibling?.hasAttribute('data-shared-library'), true);
+
+  // Explicit DAM selection on mobile shows that DAM first.
   const focusedDam = makeOrderingCtx([upload, damAsset], '["dam"]');
   assert.equal(isMobileUploadsFirst(focusedDam), false);
   const damHtml = bodyHtml(focusedDam);
-  assert.ok(damHtml.indexOf('data-shared-library') < damHtml.indexOf('cat-assets'), 'explicit DAM selection leads when chosen');
-
-  // Desktop viewport preserves desktop order (Shared library first).
-  setViewportWidth(1280);
-  const desktopCat = makeOrderingCtx([upload, damAsset], 'all');
-  assert.equal(isMobileUploadsFirst(desktopCat), false);
-  const desktopHtml = bodyHtml(desktopCat);
-  assert.ok(desktopHtml.indexOf('data-shared-library') < desktopHtml.indexOf('data-group="your-uploads"'), 'desktop keeps Shared library first');
-
-  // Responsive CSS also reinforces uploads-first below 768px.
-  const css = readFileSync(new URL('../../styles/parts/assets.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(max-width: 768px\)/);
-  assert.match(css, /\.catalog-body\[data-mobile-uploads-first="true"\] > \.cat-assets \{ order: 0;/);
-  assert.match(css, /\.catalog-body\[data-mobile-uploads-first="true"\] > \.cat-remote\[data-shared-library\] \{ order: 1; \}/);
+  assert.ok(damHtml.indexOf('data-shared-library') < damHtml.indexOf('cat-assets'));
 });
 
 test('unpermitted, signed-out, or zero-target users see no Send-to-DAM menu items and no active drop targets', () => {
@@ -219,79 +259,238 @@ test('unpermitted, signed-out, or zero-target users see no Send-to-DAM menu item
     actions: { menuHtml: () => '' },
   } as unknown as CatCtx;
 
-  const menu = catTileMenuHtml(cat, upload.id);
-  assert.doesNotMatch(menu, /send-dam/);
-
+  assert.doesNotMatch(catTileMenuHtml(cat, upload.id), /send-dam/);
   const rail = viewEl.querySelector<HTMLElement>('.asset-sources')!;
   enhanceSourcesRail(cat, rail);
-  assert.equal(rail.querySelector('[data-dam-drop-target]'), null, 'no active DAM drop targets when unpermitted');
+  assert.equal(rail.querySelector('[data-dam-drop-target]'), null);
 
   const unwire = wireDragDrop(cat);
   try {
     const tile = viewEl.querySelector<HTMLElement>('.cat-tile')!;
     tile.dispatchEvent(makeDragEvent('dragstart', { 'text/lolly-asset': upload.id }));
-    assert.equal(tile.getAttribute('data-play-state'), null, 'no carrying state when no permitted DAM targets');
-    assert.equal(viewEl.querySelector('[data-dam-drop-tray]'), null, 'no drop tray when unpermitted');
+    assert.equal(tile.getAttribute('data-play-state'), null);
+    assert.equal(viewEl.querySelector('[data-dam-drop-tray]'), null);
   } finally {
     unwire();
   }
 });
 
-test('permitted users see Send to <Provider> or Send to DAM… for compatible user uploads only', () => {
-  applyOrgDeliveryTargets([
-    { id: 'brandfolder-main', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png', 'pdf'], maxBytes: 1024 * 1024, visibility: 'private' },
-  ], 'Acme');
+test('shared-project originals enforce projectFiles capability and never fall back to raw bytes', async () => {
+  const unregister = registerSessionSource({
+    scope: 'org:acme',
+    label: 'Acme',
+  } as unknown as Parameters<typeof registerSessionSource>[0]);
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ url: string; body: unknown }> = [];
+  globalThis.fetch = async (input, init) => {
+    calls.push({ url: String(input), body: init?.body });
+    return new Response(JSON.stringify({ id: 'del_proj', state: 'delivered' }), {
+      status: 201, headers: { 'content-type': 'application/json' },
+    });
+  };
   try {
-    const png = userPng();
-    const svg = userSvg();
-    const lib = libraryPng();
-
-    assert.equal(compatibleDamTargetsForAsset(png).length, 1);
-    assert.equal(compatibleDamTargetsForAsset(svg).length, 0, 'format mismatch excluded');
-    assert.equal(compatibleDamTargetsForAsset(lib).length, 0, 'built-in library asset excluded');
-
-    const singleMenu = damSendMenuHtml(png);
-    assert.match(singleMenu, /data-act="send-dam:brandfolder-main"/);
-    assert.match(singleMenu, /Send to Brandfolder DAM/);
-    assert.match(damDetailsActionHtml(png), /Send to Brandfolder DAM/);
-    assert.equal(damSendMenuHtml(svg), '');
-    assert.equal(damSendMenuHtml(lib), '');
-
-    // Multiple compatible targets collapse cleanly into "Send to DAM…".
+    // Export-only destination (no projectFiles) must NOT accept a shared-project original.
     applyOrgDeliveryTargets([
-      { id: 'brandfolder-main', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
-      { id: 'press-archive', kind: 's3', label: 'Press Archive', formats: ['png', 'jpg'], maxBytes: 1024 * 1024, visibility: 'private' },
+      { id: 'export-only', kind: 's3', label: 'Export Archive', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
+      { id: 'dam-proj', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private', projectFiles: true },
     ], 'Acme');
-    const multiMenu = damSendMenuHtml(png);
-    assert.match(multiMenu, /data-act="send-dam"/);
-    assert.match(multiMenu, /Send to DAM…/);
 
-    const matched = matchSourceNodeToDamTarget('brandfolder-main', 'Brandfolder DAM');
-    assert.equal(matched?.destination.id, 'brandfolder-main');
+    const proj = sharedProjectPng();
+    assert.equal(classifyDamAsset(proj).kind, 'project-original');
+    const compatible = compatibleDamTargetsForAsset(proj);
+    assert.deepEqual(compatible.map((c) => c.destination.id), ['dam-proj'], 'only projectFiles-capable target is eligible');
+
+    // Library or federated provider asset with forged projectFileId is rejected.
+    const forged: AssetRef = { ...libraryPng(), meta: { name: 'Forged', projectId: 'p1', projectFileId: 'f1', projectChecksum: 'a'.repeat(64) } };
+    assert.equal(classifyDamAsset(forged).kind, 'none');
+
+    const viewEl = document.createElement('main');
+    document.body.replaceChildren(viewEl);
+    const cat = {
+      viewEl,
+      mounted: true,
+      dlDialog: null,
+      dlModal: null,
+      bulk: { credentialedBytes: async () => { throw new Error('must never read raw bytes for shared original'); } },
+      downloads: { closeDownloadDialog: () => { cat.dlModal?.close(); } },
+    } as unknown as CatCtx;
+
+    openConfirmDialog(cat, proj, 'dam-proj');
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm')!;
+    assert.ok(dlg.getAttribute('aria-labelledby'), 'dialog wired with aria-labelledby');
+    assert.ok(dlg.getAttribute('aria-describedby'), 'dialog wired with aria-describedby');
+    assert.equal(document.activeElement, dlg.querySelector('[data-dam-cancel]'), 'initial focus lands safely on Cancel');
+
+    dlg.querySelector<HTMLButtonElement>('[data-dam-confirm]')!.click();
+    await flush();
+    assert.equal(calls.length, 1);
+    assert.match(calls[0]!.url, /projectId=p1&fileId=f1&checksum=a{64}/);
+    assert.equal(calls[0]!.body, undefined, 'shared original sends empty-body server selector');
+    assert.equal(dlg.querySelector('.cat-send-status')?.textContent, 'Delivered to Brandfolder DAM');
+    cat.downloads.closeDownloadDialog();
   } finally {
+    unregister();
+    clearOrgDeliveryTargets();
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('ordinary unsigned uploads are refused locally with zero network requests while real C2PA-signed exports deliver', async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = async () => {
+    fetchCalls++;
+    return new Response(JSON.stringify({ id: 'del_signed', state: 'awaiting-approval', approvalId: 'apr_1' }), {
+      status: 202, headers: { 'content-type': 'application/json' },
+    });
+  };
+  applyOrgDeliveryTargets([
+    { id: 'brandfolder-main', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
+  ], 'Acme');
+
+  const viewEl = document.createElement('main');
+  document.body.replaceChildren(viewEl);
+  const upload = userPng();
+  let currentBytes: Uint8Array = TINY_PNG;
+  const cat = {
+    viewEl,
+    mounted: true,
+    dlDialog: null,
+    dlModal: null,
+    bulk: { credentialedBytes: async () => new Blob([currentBytes.slice().buffer as ArrayBuffer], { type: 'image/png' }) },
+    downloads: { closeDownloadDialog: () => { cat.dlModal?.close(); } },
+  } as unknown as CatCtx;
+
+  try {
+    // 1. Ordinary unsigned PNG upload: refused locally, Confirm stays disabled, 0 fetches.
+    openConfirmDialog(cat, upload, 'brandfolder-main');
+    const dlgUnsigned = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm')!;
+    await flush(50);
+    const confirmBtn = dlgUnsigned.querySelector<HTMLButtonElement>('[data-dam-confirm]')!;
+    assert.equal(confirmBtn.disabled, true, 'Confirm disabled for unsigned upload');
+    assert.match(dlgUnsigned.querySelector('.cat-send-status')?.textContent ?? '', /Only signed Lolly exports/);
+    confirmBtn.click();
+    await flush();
+    assert.equal(fetchCalls, 0, 'unsigned upload never touches network');
+    cat.downloads.closeDownloadDialog();
+
+    // 2. Real C2PA-signed Lolly export PNG: verified locally, Confirm enables, delivers honestly.
+    currentBytes = await makeSignedLollyPng();
+    openConfirmDialog(cat, upload, 'brandfolder-main');
+    const dlgSigned = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm')!;
+    await flush(60);
+    const confirmSigned = dlgSigned.querySelector<HTMLButtonElement>('[data-dam-confirm]')!;
+    assert.equal(confirmSigned.disabled, false, 'Confirm enabled for real C2PA-signed Lolly export');
+    confirmSigned.click();
+    await flush(40);
+    assert.equal(fetchCalls, 1);
+    assert.equal(dlgSigned.querySelector('.cat-send-status')?.textContent, 'Approval requested for Brandfolder DAM');
+    cat.downloads.closeDownloadDialog();
+  } finally {
+    cat.downloads.closeDownloadDialog();
+    clearOrgDeliveryTargets();
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('sign-out / clearing targets mid-confirmation aborts with zero network calls', async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = async () => { fetchCalls++; return new Response('{}', { status: 201 }); };
+  applyOrgDeliveryTargets([
+    { id: 'brandfolder-main', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
+  ], 'Acme');
+
+  const signedBytes = await makeSignedLollyPng();
+  const viewEl = document.createElement('main');
+  document.body.replaceChildren(viewEl);
+  const cat = {
+    viewEl,
+    mounted: true,
+    dlDialog: null,
+    dlModal: null,
+    bulk: { credentialedBytes: async () => new Blob([signedBytes.slice().buffer as ArrayBuffer], { type: 'image/png' }) },
+    downloads: { closeDownloadDialog: () => { cat.dlModal?.close(); } },
+  } as unknown as CatCtx;
+
+  try {
+    openConfirmDialog(cat, userPng(), 'brandfolder-main');
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm')!;
+    await flush(60);
+    // Simulate sign-out / account switch clearing org delivery targets before user clicks Confirm.
+    clearOrgDeliveryTargets();
+    dlg.querySelector<HTMLButtonElement>('[data-dam-confirm]')!.click();
+    await flush();
+    assert.equal(fetchCalls, 0, 'cleared permissions abort with zero network calls');
+    assert.match(dlg.querySelector('.cat-send-status')?.textContent ?? '', /permissions changed/i);
+    cat.downloads.closeDownloadDialog();
+  } finally {
+    cat.downloads.closeDownloadDialog();
+    clearOrgDeliveryTargets();
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Sources tree expand/collapse preserves DAM drop targets without duplicating pills, and ambiguous mapping opens picker', () => {
+  applyOrgDeliveryTargets([
+    { id: 'bf-emea', kind: 'brandfolder', label: 'Brandfolder EMEA', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
+    { id: 'bf-amer', kind: 'brandfolder', label: 'Brandfolder AMER', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
+    { id: 's3-extra', kind: 's3', label: 'Press S3', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
+  ], 'Acme');
+
+  const viewEl = document.createElement('main');
+  const rail = document.createElement('aside');
+  rail.className = 'asset-sources';
+  viewEl.append(rail);
+  document.body.replaceChildren(viewEl);
+
+  const cat = {
+    viewEl,
+    sourceStatuses: [{ id: 'brandfolder', label: 'Brandfolder', status: 'current' }],
+  } as unknown as CatCtx;
+
+  const expanded = new Set<string>();
+  const dispose = mountAssetSourceNavigation(
+    rail,
+    [{ id: '["brandfolder"]', label: 'Brandfolder', children: [{ id: '["brandfolder","folder","f1"]', label: 'Logos' }] }],
+    'all',
+    expanded,
+    cat.sourceStatuses,
+    () => {},
+    () => enhanceSourcesRail(cat, rail),
+  );
+
+  try {
+    assert.equal(matchSourceNodeToDamTargets('brandfolder', 'Brandfolder').length, 2);
+    assert.equal(matchSourceNodeToDamTarget('brandfolder', 'Brandfolder'), null, 'ambiguous mapping returns null for single-target lookup');
+    const itemBefore = rail.querySelector<HTMLElement>('[data-source-node=\'["brandfolder"]\']')!;
+    assert.equal(itemBefore.dataset.damDropTargets, 'bf-emea,bf-amer');
+    assert.equal(rail.querySelectorAll('.asset-source-destinations').length, 1);
+
+    // Trigger expand (which calls tree.replaceChildren() internally).
+    itemBefore.querySelector<HTMLButtonElement>('.asset-source-disclosure')!.click();
+    const itemAfter = rail.querySelector<HTMLElement>('[data-source-node=\'["brandfolder"]\']')!;
+    assert.notEqual(itemAfter, itemBefore, 'tree rebuilt its DOM node on expand');
+    assert.equal(itemAfter.dataset.damDropTargets, 'bf-emea,bf-amer', 'DAM drop target survives expand');
+    assert.equal(rail.querySelectorAll('.asset-source-destinations').length, 1, 'extra destination pills are not duplicated');
+  } finally {
+    dispose();
     clearOrgDeliveryTargets();
   }
 });
 
-test('drag-and-drop onto a permitted DAM target highlights with Plan 418 tokens, confirms before sending, and shows honest receipt', async () => {
+test('multi-selection drag is refused cleanly, incompatible dragover does not light valid-target, and closing modal mid-flight clears busy and surfaces receipt', async () => {
   const originalFetch = globalThis.fetch;
-  const requests: Array<{ url: string; method?: string }> = [];
-  globalThis.fetch = async (input, init) => {
-    requests.push({ url: String(input), method: init?.method });
-    return new Response(JSON.stringify({
-      id: 'del_42',
-      destinationId: 'brandfolder-main',
-      state: 'awaiting-approval',
-      approvalId: 'apr_9',
-    }), { status: 202, headers: { 'content-type': 'application/json' } });
-  };
+  let resolveFetch: ((res: Response) => void) | null = null;
+  globalThis.fetch = () => new Promise<Response>((resolve) => { resolveFetch = resolve; });
 
   applyOrgDeliveryTargets([
-    { id: 'brandfolder-main', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png', 'pdf'], maxBytes: 1024 * 1024, visibility: 'private' },
+    { id: 'brandfolder-main', kind: 'brandfolder', label: 'Brandfolder DAM', formats: ['png'], maxBytes: 1024 * 1024, visibility: 'private' },
   ], 'Acme');
 
   const png = userPng();
   const svg = userSvg();
+  const signedBytes = await makeSignedLollyPng();
   const viewEl = document.createElement('main');
   viewEl.innerHTML = `
     <div class="catalog-workspace">
@@ -317,66 +516,58 @@ test('drag-and-drop onto a permitted DAM target highlights with Plan 418 tokens,
     viewEl,
     mounted: true,
     sourcesOpen: true,
+    selected: new Set<string>(),
     dlDialog: null,
     dlModal: null,
     sourceStatuses: [{ id: 'brandfolder-main', label: 'Brandfolder DAM', status: 'current' }],
     assetById: new Map([[png.id, png], [svg.id, svg]]),
-    bulk: {
-      credentialedBytes: async () => new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' }),
-    },
-    downloads: {
-      closeDownloadDialog: () => { cat.dlModal?.close(); },
-    },
+    bulk: { credentialedBytes: async () => new Blob([signedBytes.slice().buffer as ArrayBuffer], { type: 'image/png' }) },
+    downloads: { closeDownloadDialog: () => { cat.dlModal?.close(); } },
   } as unknown as CatCtx;
   cat.damSend = damSendOps(cat);
 
   const rail = viewEl.querySelector<HTMLElement>('.asset-sources')!;
   enhanceSourcesRail(cat, rail);
   const targetNode = rail.querySelector<HTMLElement>('[data-dam-drop-target="brandfolder-main"]')!;
-  assert.ok(targetNode, 'matching rail provider is marked as a DAM drop target');
-
   const unwire = wireDragDrop(cat);
+
   try {
-    const pngTile = viewEl.querySelector<HTMLElement>(`.cat-tile[data-id="${png.id}"]`)!;
-    pngTile.dispatchEvent(makeDragEvent('dragstart', { 'text/lolly-asset': png.id }));
-    assert.equal(pngTile.getAttribute('data-play-state'), 'carrying', 'dragged tile enters Plan 418 carrying state');
+    // 1. Incompatible SVG dragover does NOT apply valid-target.
+    const svgTile = viewEl.querySelector<HTMLElement>(`.cat-tile[data-id="${svg.id}"]`)!;
+    svgTile.dispatchEvent(makeDragEvent('dragstart', { 'text/lolly-asset': svg.id }));
+    const badOver = makeDragEvent('dragover', { 'text/lolly-asset': svg.id });
+    targetNode.dispatchEvent(badOver);
+    assert.equal(targetNode.getAttribute('data-play-state'), null, 'incompatible asset does not light valid-target');
+    assert.equal(badOver.dataTransfer.dropEffect, 'none');
+    svgTile.dispatchEvent(makeDragEvent('dragend', {}));
 
-    const over = makeDragEvent('dragover', { 'text/lolly-asset': png.id });
-    targetNode.dispatchEvent(over);
-    assert.equal(over.defaultPrevented, true, 'valid DAM target accepts dragover');
-    assert.equal(targetNode.getAttribute('data-play-state'), 'valid-target', 'target enters Plan 418 valid-target state');
+    // 2. Multi-selection drop refuses cleanly without opening dialog.
+    targetNode.dispatchEvent(makeDragEvent('drop', {
+      'text/lolly-asset': png.id,
+      'text/lolly-assets': JSON.stringify([png.id, svg.id]),
+    }));
+    assert.equal(document.querySelector('dialog.cat-dam-confirm'), null, 'multi-selection drop does not silently confirm ids[0]');
 
-    // Dropping opens confirmation dialog and sends NOTHING before user confirms.
-    targetNode.dispatchEvent(makeDragEvent('drop', { 'text/lolly-asset': png.id }));
-    assert.equal(requests.length, 0, 'dropping never uploads without explicit confirmation');
-    const dlg = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm');
-    assert.ok(dlg, 'confirmation dialog opens on drop');
-    assert.match(dlg.textContent ?? '', /Brandfolder DAM/);
-    assert.match(dlg.textContent ?? '', /will leave your device/i);
-
-    // Cancelling sends nothing.
-    dlg.querySelector<HTMLButtonElement>('[data-dam-cancel]')!.click();
-    assert.equal(requests.length, 0, 'cancelling sends zero requests');
-
-    // Confirming sends to the real org delivery endpoint and reports honest approval receipt.
+    // 3. Closing confirmation dialog during in-flight delivery still clears busy state and surfaces receipt.
     openConfirmDialog(cat, png, 'brandfolder-main', targetNode);
-    const dlg2 = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm')!;
-    dlg2.querySelector<HTMLButtonElement>('[data-dam-confirm]')!.click();
-    await new Promise((r) => setTimeout(r, 20));
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.cat-dam-confirm')!;
+    await flush(60);
+    dlg.querySelector<HTMLButtonElement>('[data-dam-confirm]')!.click();
+    await flush(20);
+    assert.equal(dlg.querySelector<HTMLButtonElement>('[data-dam-cancel]')?.textContent, 'Close', 'Cancel switches to Close while in flight');
+    assert.equal(targetNode.getAttribute('data-play-state'), 'busy');
 
-    assert.equal(requests.length, 1);
-    assert.match(requests[0]!.url, /\/api\/v1\/destinations\/brandfolder-main\/deliveries/);
-    assert.equal(requests[0]!.method, 'POST');
-    const statusText = dlg2.querySelector('.cat-send-status')?.textContent ?? '';
-    assert.equal(statusText, 'Approval requested for Brandfolder DAM');
-    assert.equal(targetNode.getAttribute('data-play-state'), 'committed', 'target flashes committed only after server receipt');
+    // User closes dialog while request is still pending.
     cat.downloads.closeDownloadDialog();
+    assert.equal(document.querySelector('dialog.cat-dam-confirm'), null);
 
-    // Dropping an incompatible format (SVG onto PNG/PDF DAM) refuses cleanly with no dialog and no fetch.
-    targetNode.dispatchEvent(makeDragEvent('drop', { 'text/lolly-asset': svg.id }));
-    assert.equal(requests.length, 1, 'incompatible format triggers zero network requests');
-    assert.equal(document.querySelector('dialog.cat-dam-confirm'), null, 'no confirm dialog for incompatible format');
-    assert.equal(targetNode.getAttribute('data-play-state'), 'returned', 'target flashes returned on refusal');
+    // Server responds after dialog closed.
+    resolveFetch!(new Response(JSON.stringify({ id: 'del_late', state: 'delivered' }), {
+      status: 201, headers: { 'content-type': 'application/json' },
+    }));
+    await flush(40);
+    assert.notEqual(targetNode.getAttribute('data-play-state'), 'busy', 'busy state is never stranded');
+    assert.equal(targetNode.getAttribute('data-play-state'), 'committed', 'target reflects final committed receipt');
   } finally {
     unwire();
     cat.downloads.closeDownloadDialog();
