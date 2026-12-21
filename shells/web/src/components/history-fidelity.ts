@@ -105,7 +105,7 @@ export function mountHistoryFidelity(api: RevisionFidelityAPI, openCopy: (entry:
       trigger.type = 'button';
       trigger.className = 'btn btn--ghost btn--sm revision-history-action-btn';
       trigger.setAttribute('aria-label', label);
-      trigger.title = label;
+      trigger.setAttribute('data-tip', label);
       const glyph = iconNode('checklist');
       const sr = document.createElement('span'); sr.className = 'revision-history-sr'; sr.textContent = label;
       if (glyph) trigger.append(glyph, sr); else trigger.textContent = label;

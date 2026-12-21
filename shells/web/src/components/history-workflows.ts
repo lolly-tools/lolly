@@ -100,7 +100,7 @@ export function mountHistoryWorkflows(history: RevisionHistoryAPI, changed: () =
       name.type = 'button';
       name.className = 'btn btn--ghost btn--sm revision-history-action-btn';
       name.setAttribute('aria-label', nameLabel);
-      name.title = nameLabel;
+      name.setAttribute('data-tip', nameLabel);
       const tagGlyph = iconNode('tag');
       const nameSr = document.createElement('span'); nameSr.className = 'revision-history-sr'; nameSr.textContent = nameLabel;
       if (tagGlyph) name.append(tagGlyph, nameSr); else name.textContent = nameLabel;
@@ -108,10 +108,10 @@ export function mountHistoryWorkflows(history: RevisionHistoryAPI, changed: () =
       const compareLabel = t('Compare');
       const checkLabel = document.createElement('label');
       checkLabel.className = 'revision-history-action-toggle';
-      checkLabel.title = compareLabel;
+      checkLabel.setAttribute('data-tip', compareLabel);
       const check = document.createElement('input');
       check.type = 'checkbox'; check.className = 'revision-history-toggle-input';
-      check.setAttribute('aria-label', compareLabel); check.title = compareLabel;
+      check.setAttribute('aria-label', compareLabel);
       check.checked = selected.has(entry.id);
       const compareGlyph = iconNode('panelLeft');
       const compareSr = document.createElement('span'); compareSr.className = 'revision-history-sr'; compareSr.textContent = compareLabel;
