@@ -490,13 +490,22 @@ if (first && /\\.(?:js|mjs|cjs)$/.test(first)) {
 }
 process.argv = [process.argv[0], entry, ...rest];
 
-import(pathToFileURL(entry).href).catch((err) => {
+// Node 26 SEA restricts dynamic import() inside the embedded launcher to built-ins,
+// so hand off through a disk-backed CJS shim via createRequire() where normal ESM
+// dynamic import() resolves file:// URLs across Node 22, 24, and 26+.
+const { createRequire } = require('node:module');
+const loadEsm = createRequire(path.join(home, 'package.json'))(path.join(home, 'dist', '_boot.cjs'));
+loadEsm(entry).catch((err) => {
   process.stderr.write('lolly: ' + ((err && err.stack) || err) + '\\n');
   process.exit(1);
 });
 `;
 
 const seaWork = mkdtempSync(join(tmpdir(), 'lolly-sea-'));
+writeFileSync(
+  join(LIB, 'dist', '_boot.cjs'),
+  "'use strict';\nconst { pathToFileURL } = require('node:url');\nmodule.exports = (entry) => import(pathToFileURL(entry).href);\n",
+);
 writeFileSync(join(seaWork, 'launcher.js'), LAUNCHER);
 writeFileSync(
   join(seaWork, 'sea-config.json'),
