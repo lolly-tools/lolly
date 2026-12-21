@@ -1442,9 +1442,11 @@ test('round-2 review regressions: canvas-resize re-clamp, Alt+/ mutual exclusion
   const dragBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-drag]')!;
   dragBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
   assert.equal(h.handle.el.getAttribute('data-ctx-moved'), '1');
-  // Now open a 200px bottom timeline reserve and dispatch canvas-resize
+  // Now open a 200px bottom timeline reserve and dispatch a non-bubbling canvas-resize on a child canvasEl
+  const childCanvas = document.createElement('div');
+  h.stageEl.appendChild(childCanvas);
   h.stageEl.style.setProperty('--stage-reserve-bottom', '200px');
-  window.dispatchEvent(new Event('canvas-resize'));
+  childCanvas.dispatchEvent(new Event('canvas-resize'));
   // maxTop = 700 - 200 - 8 - 40 = 452 => offsetY = 452 - 620 = -168
   assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '-168px', 'M1: canvas-resize re-clamps moved bar above new reserve');
 

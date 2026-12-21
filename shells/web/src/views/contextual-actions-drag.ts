@@ -246,7 +246,7 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
   gripEl.addEventListener('lostpointercapture', endDrag);
   gripEl.addEventListener('dblclick', onDoubleClick);
   gripEl.addEventListener('keydown', onGripKeyDown);
-  stageEl.addEventListener('canvas-resize', onResize);
+  stageEl.addEventListener('canvas-resize', onResize, true);
   win?.addEventListener('pointermove', onPointerMove);
   win?.addEventListener('pointerup', endDrag);
   win?.addEventListener('pointercancel', endDrag);
@@ -267,7 +267,7 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
       gripEl.removeEventListener('lostpointercapture', endDrag);
       gripEl.removeEventListener('dblclick', onDoubleClick);
       gripEl.removeEventListener('keydown', onGripKeyDown);
-      stageEl.removeEventListener('canvas-resize', onResize);
+      stageEl.removeEventListener('canvas-resize', onResize, true);
       win?.removeEventListener('pointermove', onPointerMove);
       win?.removeEventListener('pointerup', endDrag);
       win?.removeEventListener('pointercancel', endDrag);
