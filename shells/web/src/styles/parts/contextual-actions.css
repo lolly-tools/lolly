@@ -26,6 +26,20 @@
     display: none;
   }
 
+  /* In two-pane split layout the upright tool rail sits on one outer edge of the stage;
+     reserve its width so the floating contextual bar never clips or collides with it. */
+  html[data-layout="split"]:not([data-posture="tabletop"]) .tool-layout.is-editor .tool-stage .ctx-bar:not([data-ctx-dock="inline"]) {
+    max-inline-size: calc(100% - var(--sp-6) - var(--safe-left) - var(--safe-right) - 72px);
+    overflow-x: auto;
+  }
+  html[data-layout="split"]:not([data-posture="tabletop"]):not([data-hand="left"]):not([dir="rtl"]) .tool-layout.is-editor .tool-stage .ctx-bar:not([data-ctx-dock="inline"]) {
+    inset-inline-end: calc(var(--sp-4) + var(--safe-right) + 64px);
+  }
+  html[data-layout="split"]:not([data-posture="tabletop"])[data-hand="left"]:not([dir="rtl"]) .tool-layout.is-editor .tool-stage .ctx-bar:not([data-ctx-dock="inline"]),
+  html[data-layout="split"]:not([data-posture="tabletop"])[dir="rtl"]:not([data-hand="left"]) .tool-layout.is-editor .tool-stage .ctx-bar:not([data-ctx-dock="inline"]) {
+    inset-inline-start: calc(var(--sp-4) + var(--safe-left) + 64px);
+  }
+
   .ctx-bar[data-ctx-moved="1"]:not([data-ctx-dock="inline"]) {
     transform: translate3d(var(--ctx-drag-x, 0px), var(--ctx-drag-y, 0px), 0);
   }

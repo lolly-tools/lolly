@@ -728,7 +728,8 @@ html[data-layout="split"][data-posture="book"] .gallery-footer .gallery-nav-labe
    uses), and the outer edge is the right for a right hand in a left-to-right
    language or a left hand in a right-to-left one. */
 html[data-layout="split"]:not([data-posture="tabletop"]) .tool-layout.is-editor .tool-stage .fc-toolbar-dock {
-  top: var(--stage-reserve-top, 0px) !important;
+  top: max(var(--stage-reserve-top, 0px), var(--design-topbar-h, 54px)) !important;
+  z-index: 21;
   width: auto !important;
   left: auto !important;
   /* At the screen edge, also on a side the system holds. The status column a
@@ -736,6 +737,12 @@ html[data-layout="split"]:not([data-posture="tabletop"]) .tool-layout.is-editor 
      the top of that side, and the rail starts below, so the rail keeps the edge
      and the artwork keeps its width (Andy, 2026-11-21). */
   right: var(--sp-4) !important;
+}
+html[data-layout="split"]:not([data-posture="tabletop"]) .tool-layout.is-editor .tool-stage .fc-toolbar-dock:has(.color-popover:not([hidden])) {
+  z-index: 30;
+}
+html[data-layout="split"]:not([data-posture="tabletop"]) .tool-layout.is-editor .tool-stage .fc-toolbar:has(.color-popover:not([hidden])) {
+  overflow: visible;
 }
 html[data-layout="split"][data-hand="left"]:not([dir="rtl"]):not([data-posture="tabletop"]) .tool-layout.is-editor .tool-stage .fc-toolbar-dock,
 html[data-layout="split"][dir="rtl"]:not([data-hand="left"]):not([data-posture="tabletop"]) .tool-layout.is-editor .tool-stage .fc-toolbar-dock {

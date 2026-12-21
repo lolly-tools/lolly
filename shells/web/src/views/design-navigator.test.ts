@@ -1582,10 +1582,10 @@ test('the column is laid out INSIDE the docked bands, never under them', () => {
   // painted over, and `.fc-nav-toggle` (the only way back out of the collapsed rail)
   // swallowed no clicks at all: the bar was above it. The inspector column always got
   // this right, which is what made it read as an oversight rather than a choice.
-  // The band is a FIXED 54px, on purpose (Andy, 2026-10-14: "intentionally not a
-  // variable"): the column starts below the bar's own height whatever the bar measured.
+  // The band keeps a 54px floor and grows with --stage-reserve-top when the bar is
+  // taller (touch 44px controls, Liquid Glass padding, safe-area inset).
   const body = ruleBody(NAV_CSS, '.fc-nav');
-  assert.match(body, /top:\s*54px/, 'offset by the top bar\'s own band');
+  assert.match(body, /top:\s*max\(54px,\s*var\(--stage-reserve-top,\s*54px\)\)/, 'offset by the top bar\'s own band');
   assert.match(body, /bottom:\s*var\(--stage-reserve-bottom,\s*0px\)/, 'and by the docked timeline\'s');
 });
 
@@ -1659,7 +1659,7 @@ test('the rail docked as a left column starts below the top bar, like the naviga
   // its clicks: the label read as "ome" and elementFromPoint over it returned the dock
   // (Andy's screenshot, 2026-09-02). Same defect the navigator had, same fix.
   const body = ruleBody(EDITOR_CSS, '.tool-stage.has-tl-reserve .fc-toolbar-dock');
-  assert.match(body, /top:\s*54px/, 'the same fixed band as the navigator');
+  assert.match(body, /top:\s*max\(54px,\s*var\(--stage-reserve-top,\s*54px\)\)/, 'the same top-bar band as the navigator');
 });
 
 test('two edits to one board before the paint frame clone it once, after the paint', () => {

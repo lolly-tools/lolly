@@ -2110,11 +2110,15 @@ export function wireColorField(scope: HTMLElement, { onChange = () => {}, onInte
     // viewport bounds; the full panel can scroll on a short screen.
     const width = Math.min(Math.max(264, side ? side.width - 28 : Math.round(anchor.width)), Math.max(1, window.innerWidth - 16));
     const left = Math.max(8, Math.min(side ? side.left + 14 : anchor.left, window.innerWidth - width - 8));
-    const height = Math.min(measuredFullHeight(popover, width), window.innerHeight - 16);
+    // Keep the floating picker clear of the Design top bar when it opens upward
+    // from a lower control (for example, the split-layout rail swatch).
+    const topbarBottom = document.querySelector<HTMLElement>('.design-topbar')?.getBoundingClientRect().bottom ?? 0;
+    const minTop = Math.max(8, topbarBottom > 0 ? Math.ceil(topbarBottom) + 6 : 0);
+    const height = Math.min(measuredFullHeight(popover, width), Math.max(1, window.innerHeight - minTop - 8));
     const bottomLimit = Math.min(window.innerHeight, sidebar?.getBoundingClientRect().bottom ?? window.innerHeight);
     const openUp = bottomLimit - anchor.bottom < height + 10;
     const proposedTop = isFloat ? anchor.top : openUp ? anchor.top - 4 - height : anchor.bottom + 4;
-    const top = Math.max(8, Math.min(proposedTop, window.innerHeight - height - 8));
+    const top = Math.max(minTop, Math.min(proposedTop, window.innerHeight - height - 8));
     const docked = isFloat && Math.abs(top - anchor.top) < 1;
     const place = (dx: number, dy: number): void => {
       popover.style.cssText = `position:fixed;top:${Math.round(top - dy)}px;left:${Math.round(left - dx)}px;width:${width}px;max-height:${Math.max(1, window.innerHeight - top - 8)}px;right:auto;z-index:10001;${docked ? 'border-top-left-radius:0;' : ''}`;

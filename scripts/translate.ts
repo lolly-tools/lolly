@@ -620,7 +620,7 @@ function listToolManifests(): ToolManifestSlice[] {
 
 const TOOLS_CORPUS_CONTEXT = 'These are creative-tool catalog entries in a design-tool web app called Lolly - a short product name, a one-sentence description, and (sometimes) an even shorter marketing blurb shown on a gallery card. Keep translations as concise as the source.';
 
-async function runToolsCorpus(client: Anthropic | null, lang: Lang, cache: Cache, glossary: Glossary): Promise<{ translated: number; cached: number; failed: number }> {
+async function runToolsCorpus(client: Anthropic | null, lang: Lang, cache: Cache, glossary: Glossary, checkOnly = false): Promise<{ translated: number; cached: number; failed: number }> {
   const tools = listToolManifests();
   cache.tools ??= {};
   cache.tools[lang] ??= {};
@@ -679,6 +679,10 @@ async function runToolsCorpus(client: Anthropic | null, lang: Lang, cache: Cache
   // Overrides key as "toolId::field", always win, applied last.
   const overrides = loadOverrides('tools', lang);
   for (const [k, v] of Object.entries(overrides)) resolved.set(k, v);
+
+  if (checkOnly) {
+    return { translated: translatedCount, cached: cachedCount, failed: failedCount };
+  }
 
   let filesWritten = 0;
   for (const tool of tools) {
@@ -1740,7 +1744,7 @@ async function main(): Promise<void> {
   for (const id of corpusIds) {
     for (const l of targetLangs) {
       const { translated, cached, failed } = id === 'tools'
-        ? await runToolsCorpus(client, l, cache, glossary)
+        ? await runToolsCorpus(client, l, cache, glossary, check)
         : id === 'docs'
           ? await runDocsCorpus(client, l, cache, glossary, only)
           : await runCorpus(client, CORPORA[id]!, l, cache, glossary);

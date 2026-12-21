@@ -123,6 +123,8 @@
 .fc-insp .fc-row-lbl {
   flex: none;
   flex-basis: calc(var(--lp-label) + var(--ui-size-icon-sm) + var(--sp-2));
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: var(--ui-type-field);
   font-weight: var(--ui-type-weight-label);
   text-transform: uppercase;
@@ -147,6 +149,8 @@
    track's floor is a plain 40px: it is a rail, not a glyph, so it does not ride the
    type multiplier. */
 .fc-insp .fc-row .field-range { flex: 1 1 auto; min-width: 40px; }
+/* Leave half a thumb width beside the track so the 0-end thumb never overlaps the row label. */
+.fc-insp .fc-row .custom-slider[data-cs-for-range] { margin-inline: 8px; }
 /* The A- / A+ stepper is the size row's whole control, so its number fills it. */
 .fc-insp .fc-stepper .num-field { flex: 1 1 auto; }
 

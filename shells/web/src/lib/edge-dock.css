@@ -26,6 +26,10 @@ html[dir="rtl"] .edge-dock { --dock-safe-left: var(--safe-left); }
 .edge-dock-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden;  box-sizing: border-box; }
 .edge-dock-slot { min-height: 0; overflow: auto; position: relative; }
 .edge-dock-slot--fill { flex: 1 1 auto; }
+/* While a popover inside the dock is open, raise the column above the stage chrome
+   (.fc-nav, .design-topbar, .fc-toolbar-dock) so its fixed picker never paints behind
+   them. Resting z-index stays 2. */
+.edge-dock:has(:is(.color-popover, .fc-popover):not([hidden])) { z-index: 9500; }
 /* A tabbed column mounts every panel and shows one. Stated so the slot's own display
    rules can never beat the hidden attribute. */
 .edge-dock-slot[hidden] { display: none; }

@@ -660,3 +660,31 @@ test('Comments gets a full-height tab beside Inspector and releases only its own
     assert.equal(comments.parentElement, document.body);
   } finally { reset(); }
 });
+
+test('split/Duo occlusion guards keep popovers, top bar, tool rail, inspector sliders, and quick bar clear', () => {
+  const dockCss = readFileSync(new URL('./edge-dock.css', import.meta.url), 'utf8');
+  assert.match(dockCss, /\.edge-dock:has\(:is\(\.color-popover,\s*\.fc-popover\):not\(\[hidden\]\)\)\s*\{\s*z-index:\s*9500;\s*\}/,
+    'open dock popovers rise above stage chrome (.fc-nav, .design-topbar, .fc-toolbar-dock)');
+
+  const splitCss = readFileSync(new URL('../styles/parts/split.css', import.meta.url), 'utf8');
+  assert.match(splitCss, /top:\s*max\(var\(--stage-reserve-top,\s*0px\),\s*var\(--design-topbar-h,\s*54px\)\)\s*!important/,
+    'split rail clears the Design top bar before and after measurement');
+  assert.match(splitCss, /\.fc-toolbar-dock\s*\{[^}]*z-index:\s*21;/,
+    'resting split rail sits below the Design top bar (22)');
+  assert.match(splitCss, /\.fc-toolbar-dock:has\(\.color-popover:not\(\[hidden\]\)\)\s*\{\s*z-index:\s*30;/,
+    'split rail rises above the top bar only while its colour picker is open');
+  assert.match(splitCss, /\.fc-toolbar:has\(\.color-popover:not\(\[hidden\]\)\)\s*\{\s*overflow:\s*visible;/,
+    'open colour picker is not clipped by the scrollable split rail');
+
+  const ctxCss = readFileSync(new URL('../styles/parts/contextual-actions.css', import.meta.url), 'utf8');
+  assert.match(ctxCss, /html\[data-layout="split"\]:not\(\[data-posture="tabletop"\]\)[^}]*max-inline-size:[^}]*72px/,
+    'contextual quick bar reserves room for the upright split rail');
+
+  const inspCss = readFileSync(new URL('../styles/parts/design-inspector.css', import.meta.url), 'utf8');
+  assert.match(inspCss, /\.fc-insp \.fc-row \.custom-slider\[data-cs-for-range\]\s*\{\s*margin-inline:\s*8px;\s*\}/,
+    'inspector slider leaves room for the 0-end thumb beside the row label');
+
+  const colorFieldTs = readFileSync(new URL('../components/color-field.ts', import.meta.url), 'utf8');
+  assert.match(colorFieldTs, /const topbarBottom = document\.querySelector<HTMLElement>\('\.design-topbar'\)\?\.getBoundingClientRect\(\)\.bottom \?\? 0;/,
+    'floating colour picker clamps below the Design top bar');
+});
