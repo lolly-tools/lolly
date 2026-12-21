@@ -268,7 +268,10 @@ async function walkOne(t: TestContext, fixture: Fixture): Promise<void> {
     }, { slot: original.slot, key: fixture.key, value: fixture.second, table: fixture.edit === 'table' }, { timeout: 30_000, message: 'the second edit saved with two versions' });
     await page.locator('.app-history > header').getByRole('button', { name: 'Refresh', exact: true }).click();
     await page.locator('.app-history-row').getByRole('button', { name: 'Versions', exact: true }).click();
-    await page.locator('.revision-history-entry', { has: page.locator('strong', { hasText: 'Initial version' }) }).getByRole('button', { name: 'Open as a copy', exact: true }).click();
+    const initialRow = page.locator('.revision-history-entry', { has: page.locator('strong', { hasText: 'Initial version' }) });
+    const initialCard = initialRow.locator('details.revision-history-card');
+    if (await initialCard.evaluate(el => !(el as HTMLDetailsElement).open)) await initialCard.locator('summary').click();
+    await initialRow.getByRole('button', { name: 'Open as a copy', exact: true }).click();
     await page.locator(opener).first().waitFor({ timeout: 60_000 }); await dismiss(page);
     // A copy is renamed "<name> (copy)", so a document name is checked in the record below.
     const named = fixture.key === '__label' || fixture.key === '__export_filename';

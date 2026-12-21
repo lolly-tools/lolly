@@ -6,7 +6,7 @@ import type { HistoryWireEntry } from '../collab/history-exchange.ts';
 import { mountHistoryRecovery } from './history-recovery.ts';
 import { mountHistoryWorkflows } from './history-workflows.ts';
 import { mountHistoryFidelity } from './history-fidelity.ts';
-import { createHistoryPreviews } from './history-previews.ts';
+import { createHistoryPreviews, isPreviewDataUrl } from './history-previews.ts';
 import { contributorsText, mountVersionSave, openVersionPreview, versionReason, type VersionActions } from './history-version-preview.ts';
 import { navigateHistoryHref } from '../lib/history-navigation.ts';
 import type { AutomaticHistory } from '../views/automatic-history.ts';
@@ -169,8 +169,13 @@ export function openHistoryPanel(opts: {
   let before: string | undefined;
   let pageCursor: string | undefined;
   const pages: Array<string | undefined> = [];
+  // Durable Work collab previews download and render full versions on demand, so
+  // list rows only display a cheap stored preview URL when present and reserve
+  // `collab.preview()` for the explicit Preview dialog.
   const previews = history ? createHistoryPreviews(panel, id => history.preview(id))
-    : opts.collab?.preview ? createHistoryPreviews(panel, id => opts.collab?.preview?.(id) ?? Promise.resolve(null)) : undefined;
+    : opts.collab?.preview && opts.collab.durability !== 'durable'
+      ? createHistoryPreviews(panel, id => opts.collab?.preview?.(id) ?? Promise.resolve(null))
+      : undefined;
   const onKey = (event: KeyboardEvent): void => { if (event.key === 'Escape') { event.preventDefault(); dispose(); } };
   const dispose = (): void => {
     if (closed) return;
@@ -229,7 +234,8 @@ export function openHistoryPanel(opts: {
     if (!isToolOnly) return raw;
     return scope.value === 'all' ? toolDisplayName(entry.toolId) : reasonText;
   };
-  const row = (entry: RevisionEntry | CollabHistoryEntry, isLatest: boolean): HTMLElement => {
+  const row = (entry: RevisionEntry | CollabHistoryEntry, optsRow: { isLatest: boolean; expand: boolean }): HTMLElement => {
+    const { isLatest, expand } = optsRow;
     const reasonText = versionReason(entry.reason, opts.collab?.durability === 'durable');
     const titleText = rowTitle(entry, reasonText);
     const article = document.createElement('article');
@@ -239,7 +245,7 @@ export function openHistoryPanel(opts: {
 
     const card = document.createElement('details');
     card.className = 'revision-history-card';
-    card.open = isLatest;
+    card.open = expand;
 
     const summary = document.createElement('summary');
     summary.className = 'revision-history-row';
@@ -249,7 +255,12 @@ export function openHistoryPanel(opts: {
     image.alt = '';
     image.loading = 'lazy';
     image.hidden = true;
-    previews?.add(entry.id, article, image);
+    if ('preview' in entry && isPreviewDataUrl(entry.preview)) {
+      image.src = entry.preview;
+      image.hidden = false;
+    } else {
+      previews?.add(entry.id, article, image);
+    }
 
     const summaryBody = document.createElement('span');
     summaryBody.className = 'revision-history-summary-body';
@@ -423,6 +434,7 @@ export function openHistoryPanel(opts: {
       if (closed || token !== request) return;
       status.hidden = true;
       const periods = new Map<string, { group: HTMLDetailsElement; timeline: HTMLDivElement; count: HTMLSpanElement; total: number }>();
+      const unfiltered = !workflows?.active();
       let visibleIndex = 0;
       for (const entry of page.entries) {
         if (!opts.collab && 'slot' in entry && entry.slot.startsWith('__trash__:')) continue;
@@ -442,7 +454,8 @@ export function openHistoryPanel(opts: {
         }
         bucket.total++;
         bucket.count.textContent = String(bucket.total);
-        bucket.timeline.append(row(entry, visibleIndex === 0 && pages.length === 0));
+        const isFirstVisible = visibleIndex === 0 && pages.length === 0;
+        bucket.timeline.append(row(entry, { isLatest: isFirstVisible && unfiltered, expand: isFirstVisible }));
         visibleIndex++;
       }
       if (!list.childElementCount) {

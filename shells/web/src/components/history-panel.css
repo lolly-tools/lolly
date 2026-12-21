@@ -564,6 +564,7 @@
   box-shadow: var(--ui-elevation-sheet);
   overscroll-behavior: contain;
   padding-block-start: max(var(--ui-space-panel), var(--safe-top));
+  padding-block-end: max(var(--ui-space-control-inline), var(--safe-bottom));
 }
 
 /* Legacy fixed navigation sits above ordinary overlays. A full-height History

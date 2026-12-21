@@ -764,7 +764,10 @@ test('M4 versions: save a version, preview, restore with three people present, U
 
     // The preview shows the saved version larger, with what this editor may do.
     await openHistory(editor.page);
-    await historyRow(editor.page, name).getByRole('button', { name: 'Preview' }).click();
+    const editorRow = historyRow(editor.page, name);
+    const editorCard = editorRow.locator('details.revision-history-card');
+    if (await editorCard.evaluate(el => !(el as HTMLDetailsElement).open)) await editorCard.locator('summary').click();
+    await editorRow.getByRole('button', { name: 'Preview' }).click();
     const preview = editor.page.locator('.history-version-preview');
     await preview.waitFor();
     assert.equal(await preview.locator('.modal-title').textContent(), name);
@@ -804,7 +807,10 @@ test('M4 versions: save a version, preview, restore with three people present, U
 
     // A manager deletes the version for everyone, after a confirmation.
     await openHistory(owner.page);
-    await historyRow(owner.page, name).getByRole('button', { name: 'Preview' }).click();
+    const ownerRow = historyRow(owner.page, name);
+    const ownerCard = ownerRow.locator('details.revision-history-card');
+    if (await ownerCard.evaluate(el => !(el as HTMLDetailsElement).open)) await ownerCard.locator('summary').click();
+    await ownerRow.getByRole('button', { name: 'Preview' }).click();
     const managerPreview = owner.page.locator('.history-version-preview');
     await managerPreview.getByRole('button', { name: 'Delete version' }).click();
     const sure = owner.page.getByRole('dialog', { name: 'Delete this version?' });

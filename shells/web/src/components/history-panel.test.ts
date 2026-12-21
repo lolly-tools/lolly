@@ -54,16 +54,16 @@ test('Work versions show their reason, contributors, preview and the Save versio
   const saved: string[] = [];
   let lists = 0;
   const previews: string[] = [];
-  const version = (id: string, reason: CollabHistoryEntry['reason'], contributors?: CollabHistoryEntry['contributors']): CollabHistoryEntry => ({
+  const version = (id: string, reason: CollabHistoryEntry['reason'], contributors?: CollabHistoryEntry['contributors'], preview?: string): CollabHistoryEntry => ({
     id, documentId: 'session', toolId: 'design', label: reason === 'named' ? 'Final draft' : 'Spring poster', actor: { id: 'collab' },
-    revision: 1, reason, at: '2026-10-08T09:00:00Z', ...(contributors ? { contributors } : {}),
+    revision: 1, reason, at: '2026-10-08T09:00:00Z', ...(contributors ? { contributors } : {}), ...(preview ? { preview } : {}),
   });
   const dispose = openHistoryPanel({
     container, state: {} as never,
     collab: {
       scope: 'shared', durability: 'durable', canRestore: true, canSaveCopy: true,
       list: async () => { lists++; return { entries: [
-        version('ver_named', 'named', [{ id: 'u1', label: 'Ana' }, { id: 'guest' }]),
+        version('ver_named', 'named', [{ id: 'u1', label: 'Ana' }, { id: 'guest' }], 'data:image/png;base64,BBBB'),
         version('ver_restore', 'restore'), version('ver_auto', 'checkpoint', []),
       ] }; },
       read: async () => null,
@@ -80,7 +80,9 @@ test('Work versions show their reason, contributors, preview and the Save versio
       ['Edited by Collaboration', 'Automatic version'],
     ]);
     assert.ok(rows.every(row => [...row.querySelectorAll('button')].some(button => button.textContent === 'Preview')));
-    assert.deepEqual(previews.sort(), ['ver_auto', 'ver_named', 'ver_restore'], 'thumbnails load through the shared lazy previews');
+    assert.deepEqual(previews, [], 'durable collab list rows do not eagerly trigger full version preview renders');
+    assert.equal(rows[0]!.querySelector<HTMLImageElement>('.revision-history-thumb')?.hidden, false, 'stored entry.preview renders directly without network fetch');
+    assert.equal(rows[1]!.querySelector<HTMLImageElement>('.revision-history-thumb')?.hidden, true);
     const form = container.querySelector<HTMLFormElement>('.revision-history-save')!;
     assert.equal(form.hidden, false);
     form.querySelector('input')!.value = 'Launch';
@@ -91,6 +93,8 @@ test('Work versions show their reason, contributors, preview and the Save versio
     assert.equal(lists, 2, 'saving refreshes the list');
     assert.equal(container.querySelector('.revision-history-status')?.textContent, 'Version saved.');
     [...rows[0]!.querySelectorAll('button')].find(button => button.textContent === 'Preview')!.click();
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(previews, ['ver_named'], 'explicit Preview click loads the full version preview');
     const dialog = document.querySelector('dialog.history-version-preview')!;
     assert.equal(dialog.querySelector('h2')?.textContent, 'Final draft');
     dialog.dispatchEvent(new dom.window.Event('cancel', { cancelable: true }));
@@ -205,6 +209,45 @@ test('local history renders a connected timeline with grouped header actions, pr
     assert.equal(allRows[0]!.querySelector('.revision-history-title')?.textContent, 'Design');
   } finally {
     w.__toolIndex = prevIndex;
+    dispose();
+    container.remove();
+  }
+});
+
+test('filtered older results do not get the Latest badge while still expanding the first match', async () => {
+  const container = document.createElement('div'); document.body.append(container);
+  const olderMilestone = { id: 'rev_old', slot: 'design:1', documentId: 'doc1', parentId: null, toolId: 'design', label: 'design', milestone: 'Initial draft', at: '2026-12-10T10:00:00Z', reason: 'save' as const, hash: 'h0', bytes: 10, assetRefs: [] };
+  const newest = { id: 'rev_new', slot: 'design:1', documentId: 'doc1', parentId: 'rev_old', toolId: 'design', label: 'design', at: '2026-12-19T12:00:00Z', reason: 'automatic' as const, hash: 'h1', bytes: 10, assetRefs: [] };
+  const state = {
+    load: async () => null,
+    save: async () => {},
+    history: {
+      list: async (query?: { milestones?: boolean }) => ({ entries: query?.milestones ? [olderMilestone] : [newest, olderMilestone] }),
+      read: async () => ({ __toolId: 'design' }),
+      preview: async () => null,
+      name: async () => {},
+      recovery: { list: async () => ({ entries: [] }), read: async () => null },
+    },
+  };
+  const dispose = openHistoryPanel({ container, state: state as never, slot: () => 'design:1' });
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const firstUnfiltered = container.querySelector<HTMLElement>('.revision-history-entry')!;
+    assert.equal(firstUnfiltered.dataset.latest, 'true');
+    assert.ok([...firstUnfiltered.querySelectorAll('.revision-history-badge')].some(b => b.textContent === 'Latest'));
+
+    const milestoneCheck = container.querySelector<HTMLInputElement>('.revision-history-filter-check input[type="checkbox"]')!;
+    milestoneCheck.checked = true;
+    milestoneCheck.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await new Promise<void>(resolve => setTimeout(resolve, 300));
+    await new Promise<void>(resolve => setImmediate(resolve));
+
+    const filteredRow = container.querySelector<HTMLElement>('.revision-history-entry')!;
+    assert.equal(filteredRow.querySelector('.revision-history-title')?.textContent, 'Initial draft');
+    assert.equal(filteredRow.dataset.latest, undefined, 'filtered older version must not be marked Latest');
+    assert.equal([...filteredRow.querySelectorAll('.revision-history-badge')].some(b => b.textContent === 'Latest'), false);
+    assert.equal(filteredRow.querySelector<HTMLDetailsElement>('.revision-history-card')?.open, true, 'first matching result still opens for quick action');
+  } finally {
     dispose();
     container.remove();
   }
