@@ -93,6 +93,8 @@ export interface GalleryLauncherOptions {
   getHiddenRefs?: () => ReadonlySet<string>;
   getItemMeta?: (ref: LauncherItemRef) => LauncherItemMeta | undefined;
   isEnabled?: () => boolean;
+  /** Suspend new preview jobs until the lifted card is dropped or returned. */
+  holdPreviews?: () => () => void;
   onDragMove?: () => void;
   /** Called when a stationary touch/pen hold lifts and releases without dragging. */
   onStationaryHold?: (ref: string, el: HTMLElement, coords: { x: number; y: number }) => void;
@@ -254,6 +256,7 @@ interface ActiveDragState {
   originLayout: ToolLauncherLayoutV1;
   inPopoverGroupId: string | null;
   lifted: boolean;
+  resumePreviews?: () => void;
   holdTimer: ReturnType<typeof setTimeout> | null;
   dwellTimer: ReturnType<typeof setTimeout> | null;
   dwellTargetKey: string | null;
@@ -1436,6 +1439,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
   function liftPointerDrag(state: ActiveDragState): void {
     if (state.lifted || destroyed) return;
     state.lifted = true;
+    state.resumePreviews = opts.holdPreviews?.();
     invalidateDragRectCache();
     const slot = state.sourceSlot;
     const selection = opts.getSelectedRefs?.();
@@ -1462,6 +1466,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
     state.sourceEl.classList.remove('is-launcher-drag-source');
     clearLauncherPlayState(state.sourceEl);
     gridEl.classList.remove('is-launcher-dragging');
+    state.resumePreviews?.();
     state.lift?.finish(destination);
     state.lift = null;
   }
@@ -1884,9 +1889,7 @@ export function createGalleryLauncher(opts: GalleryLauncherOptions): GalleryLaun
 
   // ─── Wire Listeners & Initial Sync ──────────────────────────────────────────
 
-  const onViewportChange = (): void => {
-    if (drag?.lifted) invalidateDragRectCache();
-  };
+  const onViewportChange = (): void => { if (drag?.lifted) invalidateDragRectCache(); };
   const onOrientationChange = (): void => { if (drag && (drag.pointerType === 'touch' || drag.pointerType === 'pen')) abortPointerDrag(true); };
   gridEl.addEventListener('pointerdown', onPointerDown);
   gridEl.addEventListener('keydown', onContainerKeyDown);
