@@ -69,8 +69,9 @@ import {
   readPreviewLink, readPreviewLinks, readPreviewRef, sessionWorkKey, withPreviewLink, type SessionPreviewRef,
 } from '../../../engine/src/session-preview.ts';
 import type { Recipe } from '../../web/src/lib/render-recovery.ts';
-import type { SavedStateData, WebStateAPI } from '../../web/src/bridge/state.ts';
+import type { SavedStateData, StateRecord, WebStateAPI } from '../../web/src/bridge/state.ts';
 import { preparePicture, type PictureInput, type PreparedPicture } from '../../web/src/bridge/preview-store.ts';
+import { createFsRevisionHistory } from './revision-history-fs.ts';
 
 /**
  * The slice of a filesystem this module needs, paths relative to the app data dir.
@@ -661,7 +662,52 @@ export function createFsStateAPI(fs: StateFs): WebStateAPI {
     if (text || seen.size) { try { await writeDocument(fs, ORPHANS_FILE, text); } catch { /* the next walk starts the count again */ } }
   }
 
+  const readFullRecord = async (slot: string): Promise<StateRecord | null> => {
+    await ensureMigrated();
+    const path = slotPath(slot);
+    if (!await fs.exists(path)) return null;
+    try {
+      const raw = JSON.parse(await fs.readTextFile(path)) as ParsedRecord;
+      if (!raw || typeof raw !== 'object') return null;
+      return raw as unknown as StateRecord;
+    } catch {
+      return null;
+    }
+  };
+
+  const history = createFsRevisionHistory(fs, {
+    readRecord: readFullRecord,
+    async writeCurrentData(slot, data, opts) {
+      const prior = await readFullRecord(slot);
+      const keepPic = prior?.preview ?? prior?.thumb ?? null;
+      const at = opts.at || new Date().toISOString();
+      const savedAt = opts.reason === 'save' ? at : (prior?.savedAt ?? prior?.updatedAt ?? at);
+      await writeRecord(slot, { ...data, __toolId: opts.toolId }, keepPic, { updatedAt: at, savedAt });
+    },
+    async attachHeadPreview(slot, picture) {
+      const prior = await readFullRecord(slot);
+      if (!prior) return;
+      await writeRecord(slot, prior.data, picture, {
+        updatedAt: prior.updatedAt,
+        savedAt: prior.savedAt ?? prior.updatedAt,
+      });
+    },
+    async removeRecord(slot) {
+      await ensureMigrated();
+      await withSlot(slot, async () => {
+        const path = slotPath(slot);
+        if (!await fs.exists(path)) return;
+        let hadPicture = false;
+        try { hadPicture = !!sessionPreviewRef(JSON.parse(await fs.readTextFile(path)) as ParsedRecord); } catch { /* removed all the same */ }
+        await fs.remove(path);
+        if (hadPicture) pictureLeft();
+      });
+    },
+    writeDocument: (path, text) => writeDocument(fs, path, text),
+  });
+
   return {
+    history,
     renderRecipes: {
       async list(scope) {
         await ensureDir();
@@ -688,6 +734,7 @@ export function createFsStateAPI(fs: StateFs): WebStateAPI {
 
     async save(slot, data, picture = null) {
       await writeRecord(slot, data, picture);
+      await history.noteExternalWrite(slot);
     },
 
     // A backup import or a Trash move writes through here, keeping the session's
@@ -696,6 +743,7 @@ export function createFsStateAPI(fs: StateFs): WebStateAPI {
       const at = validTime(updatedAt);
       const saved = validTime(savedAt) ?? at;
       await writeRecord(slot, data, picture, at && saved ? { updatedAt: at, savedAt: saved } : undefined);
+      await history.noteExternalWrite(slot);
     },
 
     async picture(ref) {
@@ -801,6 +849,7 @@ export function createFsStateAPI(fs: StateFs): WebStateAPI {
       for (const name of pictures) {
         try { await fs.remove(`${PREVIEW_DIR}/${name}`); } catch { /* keep clearing the rest */ }
       }
+      await history.clearAll();
     },
 
     async sizes() {
