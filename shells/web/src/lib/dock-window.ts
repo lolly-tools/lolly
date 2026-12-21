@@ -15,6 +15,7 @@
  */
 // The frame's rules live with the reader window's, which this part was drawn from.
 import '../styles/parts/docs-window.css';
+import { keepPlace } from './keep-place.ts';
 import { closeButton } from './close-button.ts';
 import {
   type DockReleaseReason,
@@ -241,7 +242,9 @@ export function createDockWindow(opts: DockWindowOptions): DockWindow {
       const rect = currentRect();
       box = clampBox({ ...rect, x: rect.x - 28 });
       releaseAction = 'float';
-      releaseDock(opts.panelId, 'host');
+      // A panel opened from a dialog passes through the now detached dialog
+      // before the release callback moves it back into the document.
+      keepPlace([panel], () => releaseDock(opts.panelId, 'host'));
       return;
     }
     mode = 'floating';

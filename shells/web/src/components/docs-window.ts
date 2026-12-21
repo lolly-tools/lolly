@@ -33,7 +33,7 @@ import { createDockWindow, type DockWindow } from '../lib/dock-window.ts';
 import { docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsReading } from '../lib/docs-enhance.ts';
 import { ensureLandingStyles } from '../lib/docs-landing.ts';
-import { rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
+import { extractPathways, extractSidebar, rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
 import {
   fetchDocHtml,
   findDocFragment,
@@ -178,8 +178,7 @@ function onReaderClosed(): void {
   leaveAsk();
   readingCleanup?.();
   readingCleanup = null;
-  if (tocEl) tocEl.hidden = true;
-  if (tocBtn) tocBtn.setAttribute('aria-expanded', 'false');
+  setContentsOpen(false);
 }
 
 function expandToFullRoute(): boolean {
@@ -222,31 +221,71 @@ async function copyCurrentLink(): Promise<void> {
   }
 }
 
-function rebuildToc(article: HTMLElement): void {
+function setContentsOpen(open: boolean): void {
   if (!tocEl || !tocBtn) return;
-  tocEl.textContent = '';
-  tocEl.hidden = true;
-  tocBtn.setAttribute('aria-expanded', 'false');
+  tocEl.hidden = !open;
+  tocBtn.setAttribute('aria-expanded', String(open));
+  if (open) tocEl.scrollTop = 0;
+}
 
-  const headings = [...article.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter(
-    (h) => (h.textContent || '').trim().length > 0,
+function rebuildToc(doc?: Document, article?: HTMLElement): void {
+  if (!tocEl || !tocBtn) return;
+  setContentsOpen(false);
+  tocBtn.hidden = false;
+  const home = document.createElement('a');
+  home.href = docsAppHref('index');
+  home.textContent = t('Open the docs');
+  home.className = 'docs-win-home';
+  tocEl.replaceChildren(home);
+  if (!doc || !article) return;
+
+  const sections = extractPathways(doc);
+  if (sections) {
+    const links = sections.querySelectorAll('a.docs-pathway[href^="#/docs/"]');
+    sections.className = 'docs-win-sections';
+    sections.replaceChildren(...links);
+    tocEl.append(sections);
+  }
+
+  const rail = extractSidebar(doc);
+  if (rail) {
+    const pages = document.createElement('details');
+    const label = document.createElement('summary');
+    const section = rail.querySelector('.sidebar-pathway')?.textContent?.trim();
+    label.textContent = section ? [t('Pages'), section].join(' · ') : t('Pages');
+    for (const el of rail.querySelectorAll('script, .sidebar-chev, .sidebar-ic, .sidebar-pathway')) el.remove();
+    rail.className = 'docs-compact-list';
+    rail.querySelector('a.active')?.setAttribute('aria-current', 'page');
+    pages.append(label, rail);
+    tocEl.append(pages);
+  }
+
+  const headings = [...article.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]')].filter(
+    (h) => h.textContent?.trim(),
   );
-  tocBtn.hidden = headings.length === 0;
-  for (const h of headings) {
-    const id = h.id;
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'docs-win-toc-item';
-    item.dataset.level = h.tagName === 'H3' ? '3' : '2';
-    item.textContent = (h.textContent || '').trim();
-    item.addEventListener('click', () => {
-      if (tocEl) tocEl.hidden = true;
-      tocBtn?.setAttribute('aria-expanded', 'false');
-      scrollToHeading(article, id, 'smooth');
-      const cur = currentTarget();
-      if (cur) cur.heading = id;
-    });
-    tocEl.appendChild(item);
+  if (headings.length) {
+    const group = document.createElement('details');
+    group.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = t('On this page');
+    group.append(summary);
+    for (const h of headings) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'docs-win-toc-item';
+      item.dataset.level = h.tagName.slice(1);
+      item.textContent = h.textContent?.trim() ?? '';
+      item.addEventListener('click', () => {
+        setContentsOpen(false);
+        h.tabIndex = -1;
+        scrollToHeading(article, h.id, 'smooth');
+        h.focus({ preventScroll: true });
+        const cur = currentTarget();
+        if (cur) cur.heading = h.id;
+      });
+      group.append(item);
+    }
+    tocEl.append(group);
   }
 }
 
@@ -299,11 +338,8 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   readingCleanup?.();
   readingCleanup = null;
   leaveAsk();
-  if (tocEl) tocEl.hidden = true;
-  if (tocBtn) {
-    tocBtn.hidden = true;
-    tocBtn.setAttribute('aria-expanded', 'false');
-  }
+  setContentsOpen(false);
+  if (tocBtn) tocBtn.hidden = target.kind === 'ask';
   syncReaderChrome();
 
   if (target.kind === 'ask') {
@@ -315,6 +351,7 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   // The article's own title arrives with the page; until then the bar must not
   // keep the name of the page being left.
   docWin!.title.textContent = tRaw('Documentation');
+  rebuildToc();
   renderStatus(tRaw('Loading…'));
 
   const fetched = await fetchDocHtml({
@@ -374,12 +411,17 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
 
   readingCleanup = () => { disposeMarks(); disposeReading(); };
   bodyEl.replaceChildren(node);
-  rebuildToc(node);
+  const langAttr = doc.documentElement.lang || lang;
+  for (const el of [node, tocEl]) {
+    if (!el) continue;
+    el.lang = langAttr;
+    el.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+  }
+  rebuildToc(doc, node);
+  bodyEl.scrollTop = 0;
 
   if (target.heading) {
     scrollToHeading(node, target.heading, 'instant');
-  } else {
-    bodyEl.scrollTop = 0;
   }
 }
 
@@ -420,13 +462,16 @@ function ensureWindow(): DockWindow {
   tocBtn.setAttribute('aria-expanded', 'false');
   copyBtn = frame.button('copy-link', icon('link'), t('Copy link to article'));
   expandBtn = frame.button('expand', icon('expand'), t('Open full page'));
-  frame.tools.append(tocBtn, copyBtn, expandBtn);
+  frame.tools.append(copyBtn, expandBtn);
+  tocBtn.append(t('Contents'));
+  tocBtn.setAttribute('aria-controls', 'docs-win-contents');
 
   const toc = document.createElement('nav');
+  toc.id = 'docs-win-contents';
   toc.className = 'docs-win-toc';
   toc.setAttribute('aria-label', tRaw('Contents'));
   toc.hidden = true;
-  frame.head.after(toc);
+  frame.head.after(tocBtn, toc);
   tocEl = toc;
 
   backBtn.addEventListener('click', () => {
@@ -442,10 +487,14 @@ function ensureWindow(): DockWindow {
   });
 
   tocBtn.addEventListener('click', () => {
-    if (!tocEl || !tocBtn) return;
-    const nextHidden = !tocEl.hidden;
-    tocEl.hidden = nextHidden;
-    tocBtn.setAttribute('aria-expanded', String(!nextHidden));
+    setContentsOpen(toc.hidden);
+  });
+  frame.el.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || toc.hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setContentsOpen(false);
+    tocBtn?.focus();
   });
 
   copyBtn.addEventListener('click', () => {
@@ -457,7 +506,7 @@ function ensureWindow(): DockWindow {
   });
 
   // Intercept internal doc links and in-page anchors so reading stays inside the window.
-  frame.body.addEventListener('click', (e: MouseEvent) => {
+  frame.el.addEventListener('click', (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
     if (!a) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -478,6 +527,7 @@ function ensureWindow(): DockWindow {
     const parsedDoc = parseDocsAppHref(raw);
     if (parsedDoc) {
       e.preventDefault();
+      if (toc.contains(a)) tocBtn?.focus({ preventScroll: true });
       pushTarget(parsedDoc);
       void loadCurrentTarget();
       return;
