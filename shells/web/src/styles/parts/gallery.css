@@ -104,6 +104,8 @@ body:has(> .view-fade) .gallery-footer[data-persist-over-fade] {
    the profile pill it links to. Dismiss with × or "Not now", or follow the CTA to
    the profile opt-in. One-time (localStorage), never shown once opted in. Lives
    top-right so it never meets the bottom-pinned privacy strip. */
+/* Keep the first-visit prompt out of the reader until the person is done. */
+body:has(.docs-win:not([hidden])) .personalize-nudge { visibility: hidden; }
 .personalize-nudge {
   position: fixed;
   z-index: 99990; /* under the top-bar cluster (99999) so the bar always wins a touch */

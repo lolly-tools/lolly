@@ -52,6 +52,10 @@ const { isDocked } = await import('../lib/edge-dock.ts');
 
 const PAGES: Record<string, string> = {
   '/info/create/design.html': `<!doctype html><html><head><title>Design - Lolly</title></head><body>
+    <nav class="docs-pathways"><a class="docs-pathway active" href="/info/create/design.html">Create</a>
+      <a class="docs-pathway" href="/info/start/start.html">Start</a></nav>
+    <aside class="docs-sidebar"><a class="sidebar-pathway" href="/info/create/design.html">Create</a>
+      <a href="/info/create/exporting.html#pdf">Export</a></aside>
     <div class="docs-masthead"><h1>Design</h1></div>
     <main class="docs-content">
       <p>Welcome to Design.</p>
@@ -60,6 +64,7 @@ const PAGES: Record<string, string> = {
       <script>window.__ranScript = true;</script>
     </main>
   </body></html>`,
+  '/info/start/start.html': '<title>Start</title><main class="docs-content"><p>Welcome</p></main>',
   '/info/create/exporting.html': `<!doctype html><html><head><title>Exporting - Lolly</title></head><body>
     <div class="docs-masthead"><h1>Exporting</h1></div>
     <main class="docs-content">
@@ -270,7 +275,35 @@ test('Ask Lolly is a page of the same window: seeded once, asked in place, and B
   assert.equal(isDocked('docs'), true);
   assert.equal(document.querySelector('dialog[open]'), null);
   assert.equal(isDocsWindowOpen(), true);
-  closeDocsWindow();
+  panel.querySelector<HTMLAnchorElement>('.docs-win-ask a')!.click();
+  await tick();
+  const toggle = panel.querySelector<HTMLButtonElement>('[data-docs-act="toc"]')!;
+  const contents = panel.querySelector<HTMLElement>('.docs-win-toc')!;
+  toggle.click();
+  assert.equal(contents.hidden, false);
+  assert.equal(contents.querySelector('.docs-win-sections .active')?.textContent, 'Create');
+  contents.querySelector<HTMLAnchorElement>('.docs-compact-list a')!.click();
+  await tick();
+  assert.equal(panel.querySelector('.docs-win-title')!.textContent, 'Exporting');
+  assert.equal(contents.hidden, true);
+  assert.equal(isDocked('docs'), true);
+  panel.querySelector<HTMLButtonElement>('[data-docs-act="back"]')!.click();
+  await tick();
+  panel.querySelector<HTMLButtonElement>('[data-docs-act="dock"]')!.click();
+  assert.equal(isDocked('docs'), false);
+  toggle.click();
+  contents.querySelector<HTMLAnchorElement>('.docs-win-sections a:last-child')!.click();
+  await tick();
+  assert.equal(panel.querySelector('.docs-win-title')!.textContent, 'Start');
+  assert.equal(toggle.hidden, false, 'a page without headings still offers navigation');
+  toggle.click();
+  assert.ok(contents.querySelector('a[href="#/docs/index"]'));
+  toggle.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(contents.hidden, true);
+  assert.equal(document.activeElement, toggle);
+  assert.deepEqual(navigated, ['#/ask'], 'the outer route did not change');
+  panel.querySelector<HTMLButtonElement>('.docs-win-close')!.click();
+  assert.equal(isDocsWindowOpen(), false);
 
   mobile = true;
   assert.equal(openAskWindow('on a phone'), false, 'a phone keeps the routed view');

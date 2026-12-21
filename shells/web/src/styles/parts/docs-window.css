@@ -193,18 +193,69 @@
     height: var(--ui-size-icon-sm, 15px);
   }
 
-  /* Compact section jump bar under the header */
+  /* Only the article and its contents list scroll. A deep link must never
+     scroll the surrounding dock slot and take the header out of reach. */
+  .edge-dock-slot[data-slot="docs"] { overflow: clip; }
+  .docs-win-body { position: relative; container-type: inline-size; }
+
+  .docs-win > [data-docs-act="toc"] {
+    flex: none;
+    justify-content: flex-start;
+    gap: var(--sp-2);
+    width: auto;
+    height: auto;
+    min-height: 34px;
+    padding: var(--sp-1) var(--sp-3);
+    margin-inline: var(--sp-1);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ui-color-text-default);
+  }
+  .docs-win > [data-docs-act="toc"][aria-expanded="true"] { background: var(--ui-color-selection-surface); }
+  .docs-win [data-docs-act][hidden] { display: none; }
+  .docs-win-toc .docs-win-home,
+  .docs-win-sections a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    border-radius: var(--ui-radius-control);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+    color: var(--ui-color-text-default);
+    background: var(--ui-color-surface-muted);
+  }
+  .docs-win-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+    gap: var(--sp-1);
+    margin-block: var(--sp-1) var(--sp-2);
+  }
+  .docs-win-toc :is(.docs-win-home, .docs-pathway):hover,
+  .docs-win-sections a.active { background: var(--ui-color-selection-surface); }
+  .docs-win-toc summary,
+  .docs-win-toc .docs-compact-list .sidebar-label {
+    cursor: pointer;
+    margin: 0;
+    padding: var(--sp-2);
+    font-size: var(--fs-sm);
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 650;
+    color: var(--ui-color-text-default);
+  }
+  .docs-win-toc details { border-top: 1px solid var(--ui-color-border-default); }
+  .docs-win-toc :focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
+
   .docs-win-toc {
     flex: 0 0 auto;
-    max-height: 220px;
+    max-height: 62%;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--sp-2);
     background: var(--ui-color-surface-raised);
     border-bottom: 1px solid var(--ui-color-border-default);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
   }
 
   .docs-win-toc[hidden] {
@@ -224,12 +275,11 @@
     font-size: var(--fs-xs);
     line-height: 1.35;
     cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-height: 32px;
+    overflow-wrap: anywhere;
   }
 
-  .docs-win-toc-item[data-level="3"] {
+  .docs-win-toc-item:is([data-level="3"], [data-level="4"]) {
     padding-inline-start: var(--sp-5);
     color: var(--ui-color-text-muted);
   }
@@ -258,6 +308,14 @@
     flex-direction: column;
     overflow: hidden;
     padding: 0;
+  }
+
+}
+
+@layer views {
+  .docs-win-body .docs-content :is(h2, h3, h4)[id] { scroll-margin-top: var(--sp-4); }
+  @container (max-width: 36rem) {
+    .docs-win-body .docs-content .md-cols { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* Compact prose proportions so full /info articles read cleanly in a 340-480px companion pane */
