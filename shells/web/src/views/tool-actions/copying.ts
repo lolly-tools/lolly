@@ -8,7 +8,8 @@
  * from renderActions() by scripts/split-closure.ts.
  */
 import { announce } from '../../a11y.js';
-import { sendInformation } from '../../components/creative-history.ts';
+import { deliveryEdge } from '../../lib/creative-history-feeds.ts';
+import { recordHistory, sendInformation } from '../../components/creative-history.ts';
 import { mountBodyPopover } from '../../components/body-popover.ts';
 import { t } from '../../i18n.ts';
 import { icon } from '../../lib/icons.ts';
@@ -380,11 +381,19 @@ export function wireSendTargets(ta: ActionsCtx): void {
         // The driver's url is REMOTE-SOURCED (an upload service's response), so it
         // must pass the scheme gate before it renders as a link - a bad one
         // degrades to the plain label.
-        status.innerHTML =
-          out.url && safeHref(out.url)
-            ? // nosemgrep: lolly-href-escape-is-not-scheme-validation - safeHref()-gated in the guard above
-              `<a href="${escapeText(out.url)}" target="_blank" rel="noopener">${escapeText(out.label)}</a>`
-            : escapeText(out.label);
+        status.textContent = out.label;
+        if (out.url && safeHref(out.url)) {
+          const link = document.createElement('a');
+          link.href = out.url;
+          link.rel = 'noopener';
+          link.target = '_blank';
+          link.textContent = out.label;
+          status.replaceChildren(link);
+        }
+        if (out.receipt) {
+          const { id } = out.receipt;
+          status.append(recordHistory(deliveryEdge({ project: id, revision: id }, out.receipt)));
+        }
         void import('./share-after-send.ts').then((m) => m.offerShareLink(status, target, out, name.toLowerCase().endsWith(`.${fmt}`) ? name : `${name}.${fmt}`));
       }
       bumpMetric('filesRendered');

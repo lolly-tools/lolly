@@ -31,6 +31,8 @@ import { isBatchRunActive, startBatchJob, releaseBatchJob, runBatchChild } from 
 import { getTool } from './render-export.ts';
 import { posterBudget, reusableSettings } from '../lib/repeat-production.ts';
 import { markCorrected, attachRenderBatch, isRaster, revisionPath, type RenderBatch } from '../lib/render-tray-model.ts';
+import { projectHistoryPanel } from '../components/creative-history.ts';
+import { automationEdge } from '../lib/creative-history-feeds.ts';
 import { DeliveryResult, type PreparedFile } from '../lib/delivery-result.ts';
 import { deliverFile, chooseLocationDeliver } from '../lib/deliver-file.ts';
 import { captureBatchJob, inRenderTray, jobsSnapshot, refreshJob, type JobHandle, type RenderCapture, type Schedule, captureData, jobPhase, trackDelivery, cancelJob } from '../lib/jobs.ts';
@@ -596,6 +598,13 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
         // by one and over-filled the bar on every cancelled run.
         if (p.status === 'cancelled') { appendLog(`<li class="pro-log-skip">Cancelled</li>`); draw(`<strong>Rendered ${done} / ${total}</strong>`); return; }
         if (p.status === 'done') {
+          const rendered = batch.rows[p.index]!;
+          const project = recipe.revision;
+          rendered.history = automationEdge({ project, revision: p.name }, { project, revision: rendered.id }, {
+            recipe: p.row.toolId, evidence: rendered.id,
+            kept: [t('Source row {number}', { number: String(srcRow(p.index)) })],
+            changed: [t('Output {name}', { name: p.name })],
+          });
           const lines = linesOf(p.notes);
           if (!tray) addCard(p.name, p.blob, p.fmt, p.ms, lines, toneOf(p.notes));
           if (lines.length) noted.push({ name: p.name, lines });
@@ -637,7 +646,15 @@ export async function runBatchWithProgress<F = unknown>(host: HostV1, rows: Batc
 
     // The queue is done rendering - plot every asset's render time, shortest → longest,
     // so the whole batch's timing reads at a glance (independent of the zip step below).
-    if (!tray) chartMount.innerHTML = renderTimeChart(timings);
+    if (!tray) {
+      chartMount.innerHTML = renderTimeChart(timings);
+      chartMount.append(projectHistoryPanel({
+        project: recipe.revision,
+        records: () => batch.rows.flatMap(row => row.history ?? []),
+        access: () => opts.permitted && !opts.permitted() ? false : { actor: true, evidence: true },
+        evidence: () => chartMount,
+      }).panel);
+    }
 
     // Rows that errored mid-run still produce no file - surface the count so a
     // "Done - 480 files" can't quietly hide 20 failures.
