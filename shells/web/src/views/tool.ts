@@ -535,6 +535,7 @@ async function mountToolInto(
   if (tview.renderMount) {
     for (const id of tview.renderMount.edited) tview.dirtyParams.add(id);
     tview.session.markUserDirty(tview.tool.manifest.render.when?.input);
+    tview.revisionChanged();
     tview.session.syncUrl();
     restoreRenderFocusOnArrival(viewEl, () => tview.inputsEl, tview.renderMount.focusInput);
   }

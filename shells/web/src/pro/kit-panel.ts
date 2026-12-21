@@ -6,7 +6,7 @@ import { fetchTemplateFile } from '../lib/template-source.ts';
 import { helpTip } from '../components/help-tip.ts';
 import { t, tRaw } from '../i18n.ts';
 import { isTauriShell } from '../lib/instance-choice.ts';
-import { escape as escapeHtml } from '../utils.ts';
+import { escape as escapeHtml, safeHref } from '../utils.ts';
 import { getTool, renderRowToBlob } from './render-export.ts';
 import { commonInputKit, applyKit, boundValue, captureKitEdits, createKitRows, kitIssues, kitRowIssues, parseKitDefinition } from './kit-model.ts';
 import { eventPieces } from './event-pieces.ts';
@@ -97,7 +97,7 @@ export function mountKitPanel<R extends KitRow>(
           <option value="signal" ${look === 'signal' ? 'selected' : ''}>Signal</option>
           <option value="orbit" ${look === 'orbit' ? 'selected' : ''}>Orbit</option>
         </select></label>
-        <div class="kit-piece-links">${pieces.map(piece => `<a class="btn btn--ghost btn--sm" href="${escapeHtml(piece.url)}" target="_blank" rel="noopener">${escapeHtml(t(piece.name))} ↗</a>`).join('')}</div>
+        <div class="kit-piece-links">${pieces.map(piece => `<a class="btn btn--ghost btn--sm" href="${safeHref(piece.url) ? escapeHtml(piece.url) : '#'}" target="_blank" rel="noopener">${escapeHtml(t(piece.name))} ↗</a>`).join('')}</div>
       </details>` : ''}
       <div class="kit-outputs">${kit.definition.outputs.map(o => {
         const row = state.rows.find(r => r.kitOutputId === o.id);
