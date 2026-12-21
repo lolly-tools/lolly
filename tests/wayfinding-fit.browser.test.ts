@@ -83,7 +83,7 @@ test('direction markers fit the scaled preview and trim motion is screen-only', 
         canvas.style.width = w + 'px';
         canvas.style.height = Math.round(w * 9 / 16) + 'px';
         return [...canvas.querySelectorAll('.way-row,.way-label,.way')].filter(el => {
-          // Font ink can extend beyond a line box. The containing row must fit all of it.
+          // Font ink can extend beyond a line box. Check the text against the whole row.
           const row = el.closest('.way-row') ?? el;
           return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > row.clientHeight + 1;
         }).map(el => el.className);
