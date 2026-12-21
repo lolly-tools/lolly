@@ -276,3 +276,129 @@ test('M4: coarse-pointer media query appears after comparison rules so 44px targ
     assert.ok(coarseBlock.includes(selector), `coarse-pointer block enforces touch target for ${selector}`);
   }
 });
+
+test('M2: two unnamed revisions saved 30 seconds apart disambiguate captions before and after Swap sides', async () => {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const controller = new AbortController();
+  const revA: RevisionEntry = { ...entry, id: 'rev-1111', milestone: undefined, label: 'design', at: '2026-09-10T10:05:10Z' };
+  const revB: RevisionEntry = { ...entry, id: 'rev-2222', milestone: undefined, label: 'design', at: '2026-09-10T10:05:40Z' };
+  const history = {
+    read: async (id: string) => ({ __toolId: 'design', text: id }),
+    preview: async () => IMG_BEFORE,
+  } as unknown as RevisionHistoryAPI;
+  const dispose = await mountHistoryComparison(root, history, revA, revB, controller.signal, { compareApi: realCompareApi });
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const beforeSwap = [...root.querySelectorAll('.revision-history-comparison-pair figcaption')].map(c => c.textContent ?? '');
+    assert.equal(beforeSwap.length, 2);
+    const labelA = beforeSwap[0]!.replace(/^Before · /, '');
+    const labelB = beforeSwap[1]!.replace(/^After · /, '');
+    assert.notEqual(labelA, labelB, 'revisions 30s apart must have distinct labels');
+
+    const swapBtn = [...root.querySelectorAll<HTMLButtonElement>('.revision-history-compare-advanced button')].find(b => b.textContent === 'Swap sides')!;
+    swapBtn.click();
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const afterSwap = [...root.querySelectorAll('.revision-history-comparison-pair figcaption')].map(c => c.textContent ?? '');
+    assert.deepEqual(afterSwap, [`Before · ${labelB}`, `After · ${labelA}`]);
+  } finally {
+    dispose();
+    root.remove();
+  }
+});
+
+test('M3: 3d-studio subjects insertion before unchanged subject defaults to ID alignment and reports 1 change found', async () => {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const controller = new AbortController();
+  const studioEntry: RevisionEntry = { ...entry, toolId: '3d-studio', slot: '3d-studio:one' };
+  const history = {
+    read: async () => ({
+      __toolId: '3d-studio',
+      subjects: [{ id: 'sub-1', name: 'Hero', x: 0 }],
+    }),
+    preview: async () => null,
+  } as unknown as RevisionHistoryAPI;
+  const currentSource: ComparisonSource = {
+    identity: { id: 'current:3d-studio:one', kind: 'state', label: 'Current creation' },
+    content: {
+      kind: 'structure',
+      value: {
+        __toolId: '3d-studio',
+        subjects: [
+          { id: 'sub-2', name: 'Light', x: 10 },
+          { id: 'sub-1', name: 'Hero', x: 0 },
+        ],
+      },
+    },
+  };
+  const dispose = await mountHistoryComparison(root, history, studioEntry, currentSource, controller.signal, { compareApi: realCompareApi });
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(root.querySelector('.revision-history-compare-status')?.textContent, '1 change found');
+    const alignCheck = root.querySelector<HTMLInputElement>('.revision-history-compare-advanced input[type="checkbox"]')!;
+    assert.equal(alignCheck.checked, true);
+  } finally {
+    dispose();
+    root.remove();
+  }
+});
+
+test('Expand while Swap sides is in flight shows Comparing… then live-updates modal with post-swap summary', async () => {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const controller = new AbortController();
+  const history = {
+    read: async () => ({ __toolId: 'design', boxes: [{ id: 'b1', kind: 'shape', x: 0 }] }),
+    preview: async () => IMG_BEFORE,
+  } as unknown as RevisionHistoryAPI;
+  const currentSource: ComparisonSource = {
+    identity: { id: 'current:design:one', kind: 'state', label: 'Current creation' },
+    content: {
+      kind: 'structure',
+      value: {
+        __toolId: 'design',
+        boxes: [
+          { id: 'b1', kind: 'shape', x: 0 },
+          { id: 'b2', kind: 'image', x: 10 },
+        ],
+      },
+    },
+  };
+  let callCount = 0;
+  let releaseSecond: ((value: ComparisonResult) => void) | undefined;
+  const deferredApi: CompareAPI = {
+    run(request) {
+      callCount++;
+      const computed = compareSources(request);
+      if (callCount === 1) return Promise.resolve(computed);
+      return new Promise<ComparisonResult>(resolve => { releaseSecond = () => resolve(computed); });
+    },
+  };
+  const dispose = await mountHistoryComparison(root, history, entry, currentSource, controller.signal, {
+    currentPreview: async () => IMG_AFTER,
+    compareApi: deferredApi,
+  });
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual([...root.querySelectorAll('.revision-history-diff-item')].map(li => li.textContent), ['Added 1 image']);
+
+    // Click Swap sides (second compare stays pending), then immediately click Expand.
+    const swapBtn = [...root.querySelectorAll<HTMLButtonElement>('.revision-history-compare-advanced button')].find(b => b.textContent === 'Swap sides')!;
+    swapBtn.click();
+    root.querySelector<HTMLButtonElement>('.revision-history-expand-btn')!.click();
+
+    const modal = document.querySelector('dialog.revision-history-compare-modal')!;
+    assert.equal(modal.querySelector('.revision-history-compare-status')?.textContent, 'Comparing versions…');
+    assert.equal(modal.querySelector('.revision-history-diff-item'), null, 'stale pre-swap summary must not appear');
+
+    // Resolve the deferred post-swap comparison and confirm the open modal live-updates.
+    releaseSecond!({} as ComparisonResult);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(modal.querySelector('.revision-history-compare-status')?.textContent, '1 change found');
+    assert.deepEqual([...modal.querySelectorAll('.revision-history-diff-item')].map(li => li.textContent), ['Removed 1 image']);
+  } finally {
+    dispose();
+    root.remove();
+  }
+});

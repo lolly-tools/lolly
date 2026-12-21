@@ -46,27 +46,29 @@ function readPath(root: unknown, path: readonly (string | number)[]): unknown {
   return cur;
 }
 
-/** Check whether a snapshot contains collection arrays whose items carry unique string IDs. */
+/** Check whether either snapshot contains any array of objects with unique non-empty string IDs. */
 export function hasIdKeyedCollections(beforeVal: unknown, afterVal: unknown): boolean {
   const inspect = (node: unknown, depth = 0): boolean => {
-    if (depth > 4 || !isRecord(node)) return false;
-    for (const [key, val] of Object.entries(node)) {
-      if (CONTAINER_KEYS.has(key) && Array.isArray(val) && val.length > 0) {
+    if (depth > 3 || node == null || typeof node !== 'object') return false;
+    if (Array.isArray(node)) {
+      if (node.length > 0) {
         const ids = new Set<string>();
-        let valid = true;
-        for (const item of val) {
+        let allUniqueIds = true;
+        for (const item of node) {
           if (!isRecord(item) || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)) {
-            valid = false;
+            allUniqueIds = false;
             break;
           }
           ids.add(item.id);
         }
-        if (valid) return true;
+        if (allUniqueIds) return true;
       }
-      if (isRecord(val) && inspect(val, depth + 1)) return true;
-      if (Array.isArray(val)) {
-        for (const el of val) if (isRecord(el) && inspect(el, depth + 1)) return true;
-      }
+      for (const el of node) if (inspect(el, depth + 1)) return true;
+      return false;
+    }
+    for (const [key, val] of Object.entries(node)) {
+      if (key.startsWith('__')) continue;
+      if (inspect(val, depth + 1)) return true;
     }
     return false;
   };

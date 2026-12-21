@@ -37,11 +37,33 @@ function iconNode(name: IconName): Element | null {
 }
 
 /** Safe short version label: explicit milestone or timestamp, never raw document content. */
-function shortVersionLabel(entry: RevisionEntry | ComparisonSource): string {
+function shortVersionLabel(entry: RevisionEntry | ComparisonSource, includeSeconds = false): string {
   if ('identity' in entry) return t('Current');
   const milestone = entry.milestone?.trim();
   if (milestone) return milestone.length > 28 ? `${milestone.slice(0, 27)}…` : milestone;
-  return new Date(entry.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(entry.at).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(includeSeconds ? { second: '2-digit' } : {}),
+  });
+}
+
+function versionPairLabels(before: RevisionEntry, after: RevisionEntry | ComparisonSource): [string, string] {
+  let beforeLabel = shortVersionLabel(before);
+  let afterLabel = shortVersionLabel(after);
+  if (beforeLabel !== afterLabel) return [beforeLabel, afterLabel];
+  beforeLabel = shortVersionLabel(before, true);
+  afterLabel = shortVersionLabel(after, true);
+  if (beforeLabel !== afterLabel) return [beforeLabel, afterLabel];
+  const afterId = 'identity' in after ? after.identity.id : after.id;
+  const beforeSuffix = before.id.slice(-4);
+  const afterSuffix = afterId.slice(-4);
+  if (beforeSuffix && afterSuffix && beforeSuffix !== afterSuffix) {
+    return [`${beforeLabel} #${beforeSuffix}`, `${afterLabel} #${afterSuffix}`];
+  }
+  return [`${beforeLabel} (${t('older')})`, `${afterLabel} (${t('newer')})`];
 }
 
 /** Read only the selected immutable snapshots; missing history is an error. */
@@ -305,11 +327,12 @@ export async function mountHistoryComparison(
     after: pair[1]!,
     options: { ignoreRootMetadata: true, ...(defaultIdAlign ? { arrayAlignment: 'id' as const } : {}) },
   };
+  const [initialBeforeLabel, initialAfterLabel] = versionPairLabels(before, after);
   const visualState: VisualState = {
     beforePreview: previews[0] ?? null,
     afterPreview: previews[1] ?? null,
-    beforeLabel: shortVersionLabel(before),
-    afterLabel: shortVersionLabel(after),
+    beforeLabel: initialBeforeLabel,
+    afterLabel: initialAfterLabel,
     mode: isPreviewDataUrl(previews[0]) && isPreviewDataUrl(previews[1]) ? 'swipe' : 'pair',
     split: 50,
   };
@@ -323,7 +346,9 @@ export async function mountHistoryComparison(
   let generation = 0;
   let latestResult: ComparisonResult | undefined;
   let latestSummary: HistoryDiffSummary | undefined;
+  let latestError: string | undefined;
   let closeModal: (() => void) | undefined;
+  let syncOpenModal: (() => void) | undefined;
   let advancedOpen = false;
   let restoreFocusTo: 'align' | 'swap' | null = null;
 
@@ -334,11 +359,7 @@ export async function mountHistoryComparison(
     const head = el('header', undefined, 'revision-history-modal-header');
     const titleWrap = el('div', undefined, 'revision-history-modal-titles');
     const heading = el('h2', title, 'modal-title');
-    const subtitle = el(
-      'p',
-      tRaw('Before · {before} vs After · {after}', { before: visualState.beforeLabel, after: visualState.afterLabel }),
-      'revision-history-modal-subtitle'
-    );
+    const subtitle = el('p', undefined, 'revision-history-modal-subtitle');
     titleWrap.append(heading, subtitle);
 
     let closeThisModal: (() => void) | undefined;
@@ -353,24 +374,33 @@ export async function mountHistoryComparison(
     closeBtn.addEventListener('click', () => closeThisModal?.());
     head.append(titleWrap, closeBtn);
 
-    const modalStage = renderVisualStage({ ...visualState });
-    fragment.append(head, modalStage);
-    if (latestSummary) {
-      const box = el('div', undefined, 'revision-history-modal-summary');
-      box.append(el('p', latestSummary.statusText, 'revision-history-compare-status'));
-      appendWarnings(box, latestSummary.warnings);
-      const list = renderSummaryList(latestSummary);
-      if (list) box.append(list);
-      fragment.append(box);
-    }
+    const modalStageSlot = el('div', undefined, 'revision-history-stage-slot');
+    const modalSummaryBox = el('div', undefined, 'revision-history-modal-summary');
+    fragment.append(head, modalStageSlot, modalSummaryBox);
+
+    const sync = (): void => {
+      subtitle.textContent = tRaw('Before · {before} vs After · {after}', { before: visualState.beforeLabel, after: visualState.afterLabel });
+      modalStageSlot.replaceChildren(renderVisualStage({ ...visualState }));
+      modalSummaryBox.replaceChildren();
+      if (latestSummary) {
+        modalSummaryBox.append(el('p', latestSummary.statusText, 'revision-history-compare-status'));
+        appendWarnings(modalSummaryBox, latestSummary.warnings);
+        const list = renderSummaryList(latestSummary);
+        if (list) modalSummaryBox.append(list);
+      } else {
+        modalSummaryBox.append(el('p', latestError ?? t('Comparing versions…'), 'revision-history-compare-status'));
+      }
+    };
+    sync();
 
     const modal = mountModal<void>(fragment, {
       className: 'modal revision-history-compare-modal',
       ariaLabel: title,
-      onClose: () => { closeModal = undefined; },
+      onClose: () => { closeModal = undefined; syncOpenModal = undefined; },
     });
     closeThisModal = () => modal.close();
     closeModal = closeThisModal;
+    syncOpenModal = sync;
   };
 
   const paintStage = (): void => {
@@ -383,6 +413,8 @@ export async function mountHistoryComparison(
     const afterVal = request.after.content.kind === 'structure' ? request.after.content.value : undefined;
     const summary = summarizeHistoryDiff(beforeVal, afterVal, result);
     latestSummary = summary;
+    latestError = undefined;
+    syncOpenModal?.();
 
     const status = el('p', summary.statusText, 'revision-history-compare-status');
     status.setAttribute('role', 'status');
@@ -460,6 +492,9 @@ export async function mountHistoryComparison(
     const job = new AbortController();
     activeJob = job;
     const token = ++generation;
+    latestSummary = undefined;
+    latestError = undefined;
+    syncOpenModal?.();
     const loading = el('p', t('Comparing versions…'), 'revision-history-compare-status');
     loading.setAttribute('role', 'status');
     summarySlot.replaceChildren(loading);
@@ -472,6 +507,8 @@ export async function mountHistoryComparison(
       const msg = error instanceof Error && error.name === 'AbortError'
         ? t('Comparison cancelled.')
         : t('Could not compare these versions.');
+      latestError = msg;
+      syncOpenModal?.();
       const err = el('p', msg, 'revision-history-compare-status');
       err.setAttribute('role', 'status');
       summarySlot.replaceChildren(err);

@@ -129,8 +129,9 @@ test('M5: partial, truncated, and limitation results surface warnings', () => {
   assert.equal(summary.warnings[1], 'Nested binary payloads were skipped.');
 });
 
-test('hasIdKeyedCollections detects unique string-id arrays and rejects positional arrays', () => {
+test('hasIdKeyedCollections detects any ID-keyed array (including 3d-studio subjects) and rejects positional arrays', () => {
   assert.equal(hasIdKeyedCollections({ boxes: [{ id: 'a' }, { id: 'b' }] }, { boxes: [] }), true);
+  assert.equal(hasIdKeyedCollections({ subjects: [{ id: 'cube-1', kind: 'mesh' }] }, { subjects: [] }), true);
   assert.equal(hasIdKeyedCollections({ boxes: [{ x: 1 }, { x: 2 }] }, { boxes: [{ x: 3 }] }), false);
   assert.equal(hasIdKeyedCollections({ headline: 'hi' }, { headline: 'bye' }), false);
 });
