@@ -265,3 +265,43 @@ test('filtered older results do not get the Latest badge while still expanding t
     container.remove();
   }
 });
+
+test('selecting one version for Compare shows the named banner with Compare with current and Clear comparison', async () => {
+  const container = document.createElement('div'); document.body.append(container);
+  const entryOne = { id: 'rev_a', slot: 'design:1', documentId: 'doc1', parentId: null, toolId: 'design', label: 'design', milestone: 'Hero draft', at: '2026-12-18T10:00:00Z', reason: 'save' as const, hash: 'ha', bytes: 10, assetRefs: [] };
+  const state = {
+    load: async () => ({ __toolId: 'design', text: 'live' }),
+    save: async () => {},
+    history: {
+      list: async () => ({ entries: [entryOne] }),
+      read: async () => ({ __toolId: 'design', text: 'old' }),
+      preview: async () => 'data:image/png;base64,AAAA',
+      name: async () => {},
+      recovery: { list: async () => ({ entries: [] }), read: async () => null },
+    },
+  };
+  const dispose = openHistoryPanel({
+    container,
+    state: state as never,
+    slot: () => 'design:1',
+    currentSnapshot: () => ({ __toolId: 'design', text: 'live' }),
+    currentPreview: async () => 'data:image/png;base64,BBBB',
+  });
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const check = container.querySelector<HTMLInputElement>('.revision-history-toggle-input')!;
+    check.checked = true;
+    check.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await new Promise<void>(resolve => setImmediate(resolve));
+    const compare = container.querySelector<HTMLElement>('.revision-history-compare')!;
+    assert.equal(compare.hidden, false);
+    assert.equal(compare.querySelector('.revision-history-compare-prompt')?.textContent, 'Comparing "Hero draft"');
+    const buttons = [...compare.querySelectorAll('button')].map(b => b.textContent);
+    assert.ok(buttons.includes('Compare with current'));
+    assert.ok(buttons.includes('Clear comparison'));
+    assert.ok(compare.textContent?.includes('or pick another version below'));
+  } finally {
+    dispose();
+    container.remove();
+  }
+});

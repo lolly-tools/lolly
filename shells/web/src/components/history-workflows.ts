@@ -3,7 +3,7 @@ import type { RevisionEntry, RevisionHistoryAPI, RevisionQuery } from '../bridge
 import type { ComparisonSource } from '@lolly-tools/core/host-v1';
 import { mountHistoryComparison } from './history-comparison.ts';
 import { icon, type IconName } from '../lib/icons.ts';
-import { t } from '../i18n.ts';
+import { t, tRaw } from '../i18n.ts';
 
 const button = (label: string, extra = 'btn--ghost btn--sm'): HTMLButtonElement => {
   const el = document.createElement('button'); el.type = 'button'; el.className = `btn ${extra}`.trim(); el.textContent = t(label); return el;
@@ -19,7 +19,14 @@ function iconNode(name: IconName): Element | null {
 }
 
 /** Lazy History-only controls. Compare decodes at most the selected pair. */
-export function mountHistoryWorkflows(history: RevisionHistoryAPI, changed: () => void, error: (message: string) => void, onNamed?: () => void, current?: (entry: RevisionEntry) => Promise<ComparisonSource | null>) {
+export function mountHistoryWorkflows(
+  history: RevisionHistoryAPI,
+  changed: () => void,
+  error: (message: string) => void,
+  onNamed?: () => void,
+  current?: (entry: RevisionEntry) => Promise<ComparisonSource | null>,
+  currentPreview?: (entry: RevisionEntry) => Promise<string | null>
+) {
   const el = document.createElement('div'); el.className = 'revision-history-workflows';
   const filters = document.createElement('details'); filters.className = 'revision-history-filter';
   const summary = document.createElement('summary'); summary.className = 'revision-history-filter-summary';
@@ -68,22 +75,43 @@ export function mountHistoryWorkflows(history: RevisionHistoryAPI, changed: () =
     const request = ++generation;
     compare.hidden = !selected.size; compare.replaceChildren();
     if (!selected.size) return;
-    const info = document.createElement('p'); info.setAttribute('role', 'status');
-    info.textContent = selected.size < 2 ? t('Select one more version to compare.') : t('Comparing versions…');
+    const pair = [...selected.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+    const head = document.createElement('div'); head.className = 'revision-history-compare-head';
+    const info = document.createElement('p'); info.className = 'revision-history-compare-prompt'; info.setAttribute('role', 'status');
     const clear = button('Clear comparison');
     clear.addEventListener('click', () => { selected.clear(); for (const input of controls) input.checked = false; void showComparison(); });
-    compare.append(info, clear);
-    const pair = [...selected.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+    head.append(info, clear);
+    compare.append(head);
     if (selected.size < 2 && !useCurrent) {
-      if (current) { const now = button('Compare with current'); now.addEventListener('click', () => { void showComparison(true); }); compare.append(now); }
+      const chosen = pair[0]!;
+      const chosenTitle = chosen.milestone?.trim() || chosen.label.trim() || t('Selected version');
+      info.textContent = tRaw('Comparing "{name}"', { name: chosenTitle });
+      const actionRow = document.createElement('div'); actionRow.className = 'revision-history-compare-actions';
+      if (current) {
+        const now = button('Compare with current', 'btn--primary btn--sm');
+        now.addEventListener('click', () => { void showComparison(true); });
+        actionRow.append(now);
+      }
+      const hint = document.createElement('p'); hint.className = 'revision-history-compare-hint';
+      hint.textContent = current ? t('or pick another version below') : t('Pick another version below to compare.');
+      actionRow.append(hint);
+      compare.append(actionRow);
       return;
     }
+    info.textContent = t('Comparing versions…');
     const body = document.createElement('div'); compare.append(body);
     try {
       const after = useCurrent ? await current?.(pair[0]!) : pair[1];
       if (!after) throw new Error(t('The current creation is unavailable.'));
       if (closed || request !== generation) return;
-      disposeComparison = await mountHistoryComparison(body, history, pair[0]!, after, controller.signal);
+      disposeComparison = await mountHistoryComparison(
+        body,
+        history,
+        pair[0]!,
+        after,
+        controller.signal,
+        useCurrent && currentPreview ? { currentPreview: () => currentPreview(pair[0]!) } : undefined
+      );
       if (closed || request !== generation) { disposeComparison(); return; }
       info.textContent = '';
     } catch (failure) { if (!closed && request === generation) info.textContent = failure instanceof Error ? failure.message : t('Could not compare these versions.'); }

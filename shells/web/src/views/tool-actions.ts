@@ -14,7 +14,7 @@
 import type { ToolManifest } from '../../../../engine/src/loader.js';
 import { onExtensionsChanged } from '../lib/extensions.ts';
 import { marksToCsv } from '../lib/print-marks-csv.ts';
-import { documentWords, mountActionHistory } from './tool-revision-history.ts';
+import { capturePreviewDataUrl, documentWords, mountActionHistory } from './tool-revision-history.ts';
 import type { ActionsApi, ActionsExperience, ExportDefaults, ExportUnscaled, PanelEl, ToolRuntime, WebToolHost } from './tool.ts';
 import { c2paDefaultOn } from '../lib/c2pa-policy.ts';
 import { extFor, isCmykFmt, isPrintFmt, printEnabled, readBleed, readFinish, readMarks, spotsAsProcessChecked } from './tool-actions/shared.ts';
@@ -445,6 +445,11 @@ function renderActions(
     stopAudioPreview: ta.audio.stopAudioPreview,
     sessionState: ta.saving.sessionSnapshot,
     keptSnapshot: ta.saving.keptSnapshot,
+    currentPreview: () => capturePreviewDataUrl(
+      host,
+      canvasEl,
+      () => documentWords(manifest.inputs ?? [], new Map(runtime.getModel().map(item => [item.id, item.value])))
+    ),
     getSlot: () => ta.activeSlot,
     history: ta.automaticHistory,
     dispose: ta.preflight.disposeActions,
