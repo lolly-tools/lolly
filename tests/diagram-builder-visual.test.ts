@@ -343,3 +343,28 @@ test('the presentation ground follows the page while the diagram keeps its own p
   await rt.setInput('background', 'transparent');
   assert.doesNotMatch(rt.getHydrated() as string, /data-canvas-input="background"/);
 });
+
+test('a selected icon embeds its exact SVG bytes even when the asset URL has no extension', async () => {
+  const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><title>Étoile</title><circle cx="20" cy="20" r="12"/></svg>';
+  const bytes = new TextEncoder().encode(icon);
+  const assets = {
+    get: async (id: string) => ({ id, url: 'blob:chosen', type: 'icon', format: 'svg' }),
+    bytes: async (url: string) => {
+      assert.equal(url, 'blob:chosen');
+      return bytes;
+    },
+  };
+  for (const look of ['circuit', 'minimal', 'legacy']) {
+    const rt = await render({ look, nodes: [{ nodeId: 'gateway', label: 'Gateway', image: 'icon', illustration: 'shield' }] }, { assets });
+    const { dom, svg } = svgOf(rt);
+    assert.equal(svg.querySelector('image')?.getAttribute('href'), 'data:image/svg+xml;base64,' + Buffer.from(bytes).toString('base64'));
+    dom.window.close();
+  }
+});
+
+test('image embedding recognises SVG content and preserves a prepared raster display image', () => {
+  const encode = new Function('host', source + '; return cardImageUrl;')({});
+  const svg = new TextEncoder().encode('<?xml version="1.0"?>\n<svg viewBox="0 0 1 1"></svg>');
+  assert.match(encode(svg, false), /^data:image\/svg\+xml;base64,/);
+  assert.match(encode(Uint8Array.of(137, 80, 78, 71), true), /^data:image\/png;base64,/);
+});

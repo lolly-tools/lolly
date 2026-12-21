@@ -352,24 +352,33 @@ function shapeGeom(shape, x, y, w, h, S, strokeCol, strokeW) {
   return { outline: roundedRectPath(x, y, w, h, rectRx(shape, w, h, S)), decor: '', tb: full };
 }
 
-// ── card images: embed as a data URL + measure aspect (browser only) ────────────
-var _imgCache = {};
-function resolveImage(url) {
-  if (_imgCache[url]) return _imgCache[url];
+// Card images travel with the diagram. The byte bridge returns no MIME type,
+// and a prepared image can be a different format from its original asset.
+var _imgCache = new Map();
+function cardImageUrl(bytes, isSvg) {
+  var head = String.fromCharCode.apply(null, bytes.subarray(0, 1024));
+  var mime = 'application/octet-stream';
+  if (head.startsWith('\x89PNG')) mime = 'image/png';
+  else if (head.startsWith('\xff\xd8\xff')) mime = 'image/jpeg';
+  else if (head.startsWith('GIF8')) mime = 'image/gif';
+  else if (head.startsWith('RIFF') && head.slice(8,12) === 'WEBP') mime = 'image/webp';
+  else if (/^ftyp(avi[fs]|mif1)/.test(head.slice(4))) mime = 'image/avif';
+  else if (head.startsWith('BM')) mime = 'image/bmp';
+  else if (isSvg || /<svg[\s>]/i.test(head)) mime = 'image/svg+xml';
+  var binary = '';
+  for (var i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode.apply(null, bytes.subarray(i,i+32768));
+  return 'data:' + mime + ';base64,' + btoa(binary);
+}
+function resolveImage(url, isSvg) {
+  var key = (isSvg ? 'svg:' : 'image:') + url;
+  if (_imgCache.has(key)) return _imgCache.get(key);
   var p = (async function () {
     var dataUrl = url, aspect = 0;
     try {
-      if (String(url).indexOf('data:') !== 0 && (typeof fetch !== 'undefined' || (host.assets && host.assets.bytes))) {
-        // Portable read (v1.183) first; the page's fetch is the fallback.
-        var blob = (host.assets && host.assets.bytes)
-          ? new Blob([await host.assets.bytes(url)])
-          : await (await fetch(url)).blob();
-        dataUrl = await new Promise(function (res, rej) {
-          var fr = new FileReader();
-          fr.onload = function () { res(fr.result); };
-          fr.onerror = function () { rej(new Error('read failed')); };
-          fr.readAsDataURL(blob);
-        });
+      if (!/^data:/i.test(url) && host.assets && host.assets.bytes) {
+        dataUrl = cardImageUrl(await host.assets.bytes(url), isSvg);
+      } else if (isSvg) {
+        dataUrl = url.replace(/^data:application\/octet-stream([;,])/i, 'data:image/svg+xml$1');
       }
     } catch (e) { dataUrl = url; }
     try {
@@ -384,7 +393,10 @@ function resolveImage(url) {
     } catch (e) { aspect = 0; }
     return { dataUrl: dataUrl, aspect: aspect };
   })();
-  _imgCache[url] = p;
+  _imgCache.set(key, p);
+  p.then(function (result) {
+    if (result.dataUrl === url && !/^data:/i.test(url)) _imgCache.delete(key);
+  }, function () { _imgCache.delete(key); });
   return p;
 }
 
@@ -2590,7 +2602,7 @@ async function buildDiagram(inp, canvasSize) {
   S.rowImgSide = (S.cardLayout === 'row' && anyImage) ? S.imgH : 0;
   if (anyImage) {
     await Promise.all(nodes.filter(function (n) { return n.image; }).map(function (n) {
-      return resolveImage(n.image).then(function (r) { n.image = r.dataUrl; n._imgAspect = r.aspect; }, function () { });
+      return resolveImage(n.image, n._imgIsSvg).then(function (r) { n.image = r.dataUrl; n._imgAspect = r.aspect; }, function () { });
     }));
   }
 
