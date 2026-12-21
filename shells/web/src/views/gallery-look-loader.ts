@@ -26,6 +26,8 @@ interface ActiveBakedLoad {
 }
 
 interface QueuedBakedLoad {
+  card: HTMLElement;
+  cancel: () => void;
   valid: () => boolean;
   highPriority: boolean;
   start: () => boolean;
@@ -55,10 +57,16 @@ function pruneBakedPool(pool: BakedLoadPool): void {
   }
 }
 
-export function pruneGalleryLoads(doc: Document): void {
+/** Drop waiting covers that left the prefetch area. Already started reads
+ * finish normally and the observer can request a skipped card again. */
+export function pruneGalleryLoads(doc: Document, distant?: WeakSet<Element>): void {
   const pool = bakedPools.get(doc);
   if (!pool) return;
-  pool.queue = pool.queue.filter(item => item.valid());
+  pool.queue = pool.queue.filter(item => {
+    if (item.valid() && !distant?.has(item.card)) return true;
+    item.cancel();
+    return false;
+  });
   drainBakedPool(pool);
 }
 
@@ -167,9 +175,14 @@ export function placeBakedCover(
   if (!highPriority && candidate === img) candidate.loading = 'lazy';
   candidate.decoding = 'async';
 
+  const cancel = (): void => {
+    if (imageRequest.get(img) !== request) return;
+    pendingBaked.delete(img);
+    imageRequest.delete(img);
+  };
   const start = (): boolean => {
     if (!valid() || imageRequest.get(img) !== request) {
-      pendingBaked.delete(img);
+      cancel();
       return false;
     }
     const cleanup = (): void => {
@@ -209,7 +222,7 @@ export function placeBakedCover(
   };
 
   if (pool.active.size < MAX_CONCURRENT_BAKED_COVERS) start();
-  else enqueueBakedLoad(pool, { valid, highPriority, start });
+  else enqueueBakedLoad(pool, { card: gcar, cancel, valid, highPriority, start });
   return true;
 }
 

@@ -707,6 +707,7 @@ function createGalleryPosters(ctx: {
     return tool && look ? { tool, look, index } : null;
   };
 
+  const distant = new WeakSet<Element>();
   let carouselObserver: IntersectionObserver | null = null;
   let baked = captureNeutralPinned() ? null : bakedCoverSet(host);
   function placeNearby(nearby: HTMLElement[]): void {
@@ -714,7 +715,9 @@ function createGalleryPosters(ctx: {
     const requested = baked;
     void requested?.then(set => {
       if (!ctx.active() || !set || observer !== carouselObserver || requested !== baked) return;
-      if (placeBakedCovers(set, nearby, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled)) ctx.refreshLauncher();
+      // A fast scroll can leave a card behind before the manifest arrives.
+      const current = nearby.filter(card => !distant.has(card));
+      if (placeBakedCovers(set, current, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled)) ctx.refreshLauncher();
     });
   }
   // With no pointer to hover, a card on the screen is the only sign of interest there is.
@@ -730,8 +733,16 @@ function createGalleryPosters(ctx: {
     // The observer wakes parked work as a card approaches, and on a touch screen marks
     // the cards in view as wanted.
     if (typeof IntersectionObserver !== 'undefined') {
-      carouselObserver = new IntersectionObserver((entries) => {
-        const nearby = entries.filter(entry => entry.isIntersecting).map(entry => entry.target as HTMLElement);
+      carouselObserver = new IntersectionObserver((entries, observer) => {
+        if (observer !== carouselObserver) return;
+        const nearby: HTMLElement[] = [];
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            distant.delete(entry.target);
+            nearby.push(entry.target as HTMLElement);
+          } else distant.add(entry.target);
+        }
+        if (nearby.length < entries.length) pruneGalleryLoads(masonry.ownerDocument, distant);
         nearby.forEach(queueCarousel);
         placeNearby(nearby);
         if (hoverless) for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio >= 0.5) wantLooks(entry.target as HTMLElement);

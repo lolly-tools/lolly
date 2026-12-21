@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
-import { loadGalleryLook, MAX_CONCURRENT_BAKED_COVERS, placeBakedCover, placeBakedCovers, slideFinished } from './gallery-look-loader.ts';
+import { loadGalleryLook, MAX_CONCURRENT_BAKED_COVERS, placeBakedCover, placeBakedCovers, pruneGalleryLoads, slideFinished } from './gallery-look-loader.ts';
 import { carouselDotsMarkup } from './gallery-carousel.ts';
 
 test('a timed-out render stays failed when it eventually resolves', async () => {
@@ -263,4 +263,39 @@ test('placeBakedCovers bounds concurrent cover loads, prioritizes eager cards, a
   assert.equal(lateSlide.classList.contains('is-loaded'), true);
   assert.equal(imgs[7]!.hasAttribute('src'), false, 'failed queued cover clears src for live fallback');
   dom.window.close();
+});
+
+
+test('scrolling past waiting covers frees the next slot and lets those cards rejoin later', async () => {
+  const s = bakedStrip();
+  const doc = s.dom.window.document;
+  const cards = Array.from({ length: 13 }, () => {
+    const card = s.gcar.cloneNode(true) as HTMLElement;
+    doc.body.append(card);
+    const slide = card.querySelector<HTMLElement>('.gcar-slide')!;
+    const img = slide.querySelector('img')!;
+    return { card, slide, img };
+  });
+  const request = (i: number) => {
+    const { card, slide } = cards[i]!;
+    return placeBakedCover(card, slide, '/cover/' + i, Promise.resolve('#tool'), () => assert.fail('cancellation is not a missing file'));
+  };
+  for (let i = 0; i < 12; i++) assert.equal(request(i), true);
+  const distant = new WeakSet(cards.slice(0, 12).map(({ card }) => card));
+  pruneGalleryLoads(doc, distant);
+  assert.equal(cards.filter(({ img }) => img.hasAttribute('src')).length, 4, 'active loads are left alone');
+  assert.equal(slideFinished(cards[4]!.slide), false, 'the cancelled slide is available again');
+  assert.equal(request(12), true);
+  assert.equal(cards[12]!.img.hasAttribute('src'), false);
+  const finish = (i: number) => cards[i]!.img.dispatchEvent(new s.dom.window.Event('load'));
+  finish(0);
+  assert.equal(cards[12]!.img.getAttribute('src'), '/cover/12', 'the first free slot serves the new viewport');
+  distant.delete(cards[4]!.card);
+  assert.equal(request(4), true);
+  finish(1);
+  assert.equal(cards[4]!.img.getAttribute('src'), '/cover/4');
+  for (const i of [2, 3, 4, 12]) finish(i);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(cards[4]!.slide.classList.contains('is-loaded'), true);
+  s.dom.window.close();
 });
