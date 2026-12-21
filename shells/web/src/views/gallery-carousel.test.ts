@@ -212,7 +212,7 @@ test('the view builds its dots from the count, and clears pending where the look
   // by a search, or the whole grid in hide-previews mode) parks its render. A capture
   // waits for every look, so under the pin it renders last instead of never. The rule
   // lives in lib/gallery-preview.ts; the view passes the capture pin through.
-  assert.match(VIEW, /return perfUiOn\(\) \? null : galleryPreviewPriority\(gcar, cover, captureNeutralPinned\(\), gcar\.hasAttribute\(CAR_WANTED_ATTR\)\);/);
+  assert.match(VIEW, /return perfUiOn\(\) \? null : galleryPreviewPriority\(gcar, cover, captureNeutralPinned\(\), gcar\.hasAttribute\(CAR_WANTED_ATTR\), measure\);/);
   const boxless = { closest: () => null, getBoundingClientRect: () => ({ width: 0, height: 0, top: 0, bottom: 0 }) } as unknown as HTMLElement;
   assert.equal(galleryPreviewPriority(boxless, true, false), null, 'a hidden tile parks its render');
   assert.equal(galleryPreviewPriority(boxless, false, false), null);
@@ -231,7 +231,8 @@ test('an extra look is drawn only for a card the person has shown interest in', 
   const farDown = { closest: () => null, getBoundingClientRect: () => ({ width: 300, height: 300, top: 4000, bottom: 4300 }) } as unknown as HTMLElement;
   assert.equal(galleryPreviewPriority(onScreen, true, false, false), 0, 'a cover on the screen is first, wanted or not');
   assert.equal(galleryPreviewPriority(farDown, true, false, false), 1);
-  assert.equal(galleryPreviewPriority(onScreen, false, false, false), null, 'no interest: the look is not drawn');
+  const unexpectedMeasure = (): never => { throw new Error('measured an unwanted preview'); };
+  assert.equal(galleryPreviewPriority(onScreen, false, false, false, unexpectedMeasure), null, 'no interest: the look is not drawn');
   assert.equal(galleryPreviewPriority(onScreen, false, false, true), 0.5, 'asked for: ahead of covers far down the page and of ambient looks');
   assert.equal(galleryPreviewPriority(farDown, false, false, true), null, 'a wanted card that has left the screen waits');
   assert.equal(galleryPreviewPriority(onScreen, false, true, false), 2, 'a capture still draws every look');

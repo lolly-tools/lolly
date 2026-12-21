@@ -21,6 +21,33 @@ function fixture(timeoutMs = 60_000) {
   return { queue, pending, errors, step, drain };
 }
 
+test('alternate previews share a tile measurement only until the next scheduling pass', async () => {
+  const { queue, step, drain } = fixture();
+  let top = 0;
+  let reads = 0;
+  const tile = { getBoundingClientRect: () => { reads++; return { top }; } } as Element;
+  const chosen: string[] = [];
+  for (const look of ['cover', 'second', 'third']) {
+    queue.add({
+      priority: measure => measure(tile).top < 800 ? 0 : null,
+      run: async () => { chosen.push(look); },
+    });
+  }
+  await step();
+  assert.equal(reads, 1);
+  assert.deepEqual(chosen, ['cover']);
+  top = 1200;
+  await drain();
+  assert.equal(reads, 2);
+  assert.deepEqual(chosen, ['cover'], 'after scrolling the old tile is outside the viewport');
+  top = 100;
+  queue.wake();
+  await drain();
+  assert.deepEqual(chosen, ['cover', 'second', 'third']);
+  assert.equal(reads, 4);
+  queue.destroy();
+});
+
 test('visible covers, then off-screen covers, precede every extra template across consumers', async () => {
   const f = fixture(), seen: string[] = [];
   const add = (name: string, priority: number) => f.queue.add({ priority: () => priority, run: async () => { seen.push(name); } });

@@ -30,7 +30,7 @@ import { CoverflowGesture, CoverflowMotion, coverflowEventTime, coverflowHaptics
 import { mountCoverflow, type CoverflowHandle } from './coverflow.ts';
 import { showOpenAtRest } from '../lib/coverflow-open-rest.ts';
 import { featuredStartIndex, recordFeaturedActivity, type FeaturedCollection } from '../lib/featured-activity.ts';
-import type { PreviewQueue } from '../lib/preview-queue.ts';
+import type { PreviewMeasure, PreviewQueue } from '../lib/preview-queue.ts';
 import { escape } from '../utils.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { startupMotionHeld } from '../lib/startup-motion.ts';
@@ -1447,11 +1447,11 @@ export function mountFeaturedRow(
       // look at once, as before.
       const everywhere = drawsEverywhere(captureNeutralPinned());
       const queue = opts.previewQueue;
-      const tileOnScreen = (id: string): boolean => {
+      const tileOnScreen = (id: string, measure: PreviewMeasure): boolean => {
         for (const tile of track.querySelectorAll<HTMLElement>(`.ftile[data-tool="${CSS.escape(id)}"]`)) {
           // Cover Flow tucks the covers past its fan behind the centre and hides them.
           if (tile.style.visibility === 'hidden') continue;
-          const r = tile.getBoundingClientRect();
+          const r = measure(tile);
           if (r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) return true;
         }
         return false;
@@ -1461,12 +1461,12 @@ export function mountFeaturedRow(
         firstByTool.add(job.id);
         if (present(job)) continue;
         if (cover) coverJobs.push(job);
-        const base = (): number | null => (perfUiOn() || !visible ? null : cover ? (onScreen ? 0 : 1) : onScreen && tileOnScreen(job.id) ? 2 : null);
-        const drawAt = (): number | null => {
-          const at = base();
+        const base = (measure: PreviewMeasure): number | null => (perfUiOn() || !visible ? null : cover ? (onScreen ? 0 : 1) : onScreen && tileOnScreen(job.id, measure) ? 2 : null);
+        const drawAt = (measure: PreviewMeasure): number | null => {
+          const at = base(measure);
           const reach = lookDrawReach();
           if (at === null || !onScreen || reach === 'none') return null;
-          if (reach === 'screen' && !tileOnScreen(job.id)) return null;
+          if (reach === 'screen' && !tileOnScreen(job.id, measure)) return null;
           return DRAW_PRIORITY + at;
         };
         queue.add({
