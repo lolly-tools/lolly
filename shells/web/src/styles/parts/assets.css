@@ -1291,9 +1291,10 @@ html[data-a11y-motion="reduce"] .catalog .cat-project-card { transition: none; }
   gap: var(--sp-2);
   padding: var(--sp-3);
   margin-bottom: var(--sp-4);
-  border: 1px solid var(--ui-color-selection-border, hsl(var(--primary)));
+  border: 0;
   border-radius: var(--ui-radius-control, var(--radius));
   background: var(--ui-color-surface-raised, hsl(var(--card)));
+  box-shadow: var(--ui-elevation-floating);
 }
 .cat-dam-drop-tray-label {
   font-size: var(--fs-sm);
@@ -1306,17 +1307,16 @@ html[data-a11y-motion="reduce"] .catalog .cat-project-card { transition: none; }
   align-items: center;
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid var(--ui-color-border-default, hsl(var(--border)));
+  border: 0;
   border-radius: var(--ui-radius-control, var(--radius));
-  background: var(--ui-color-surface-default, hsl(var(--background)));
+  background: var(--ui-color-surface-muted, hsl(var(--muted)));
   color: var(--ui-color-text-default, hsl(var(--foreground)));
   font-size: var(--fs-sm);
   font-weight: 500;
 }
 .asset-source-destinations {
   margin-top: var(--sp-3);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--ui-color-border-default, hsl(var(--border)));
+  padding-top: var(--sp-2);
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
