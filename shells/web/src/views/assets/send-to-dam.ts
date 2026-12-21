@@ -644,6 +644,7 @@ export function wireDragDrop(cat: CatCtx): () => void {
   let carryingTile: HTMLElement | null = null;
   let carriedRef: AssetRef | null = null;
   let carryingMultiple = false;
+  let multiRefusalShown = false;
   let litTarget: HTMLElement | null = null;
   let tray: HTMLElement | null = null;
 
@@ -663,6 +664,7 @@ export function wireDragDrop(cat: CatCtx): () => void {
     }
     carriedRef = null;
     carryingMultiple = false;
+    multiRefusalShown = false;
     tray?.remove();
     tray = null;
   };
@@ -674,6 +676,7 @@ export function wireDragDrop(cat: CatCtx): () => void {
     const ref = id ? cat.assetById.get(id) : undefined;
     carriedRef = ref ?? null;
     carryingMultiple = Boolean(cat.selected?.size > 1 && cat.selected.has(id));
+    multiRefusalShown = false;
     if (carryingMultiple) return;
     const compatible = compatibleDamTargetsForAsset(ref);
     if (!compatible.length || !ref) return;
@@ -695,12 +698,19 @@ export function wireDragDrop(cat: CatCtx): () => void {
     event.preventDefault();
     event.stopPropagation();
 
-    const ref = carriedRef ?? (() => {
-      const ids = draggedAssetIds(event.dataTransfer);
-      return ids.length === 1 ? cat.assetById.get(ids[0]!) : undefined;
-    })();
+    const ids = draggedAssetIds(event.dataTransfer);
+    if (carryingMultiple || ids.length > 1) {
+      event.dataTransfer.dropEffect = 'none';
+      clearLit();
+      if (!multiRefusalShown) {
+        multiRefusalShown = true;
+        reportRefusal(t('Drop one item at a time to send to a DAM, or use Send on each item.'), resolved.targetEl);
+      }
+      return;
+    }
+    const ref = carriedRef ?? (ids.length === 1 ? cat.assetById.get(ids[0]!) : undefined);
     const classified = classifyDamAsset(ref);
-    const compatible = !carryingMultiple && activeEntries.some((entry) => targetAcceptsClassifiedAsset(entry, classified));
+    const compatible = activeEntries.some((entry) => targetAcceptsClassifiedAsset(entry, classified));
     if (!compatible) {
       event.dataTransfer.dropEffect = 'none';
       clearLit();
@@ -733,9 +743,12 @@ export function wireDragDrop(cat: CatCtx): () => void {
     event.stopPropagation();
     const ids = draggedAssetIds(event.dataTransfer);
     const keptTarget = resolved.targetEl.closest('.asset-sources') ? resolved.targetEl : null;
+    const alreadyRefused = multiRefusalShown;
     clearCarry();
     if (ids.length > 1) {
-      reportRefusal(t('Drop one item at a time to send to a DAM, or use Send on each item.'), keptTarget);
+      if (!alreadyRefused) {
+        reportRefusal(t('Drop one item at a time to send to a DAM, or use Send on each item.'), keptTarget);
+      }
       return;
     }
     const ref = ids[0] ? cat.assetById.get(ids[0]) : undefined;

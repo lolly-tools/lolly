@@ -424,15 +424,18 @@ export function renderBody(cat: CatCtx): void {
 export function syncMobileUploadsOrder(cat: CatCtx): void {
   const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
   if (!body || cat.projects?.active()) return;
+  const doc = body.ownerDocument;
+  const active = doc.activeElement as HTMLElement | null;
+  const prevFocus = active && typeof active.focus === 'function' && body.contains(active) ? active : null;
   const uploadsFirst = isMobileUploadsFirst(cat);
-  const assetsEl = body.querySelector<HTMLElement>(':scope > .cat-assets');
+  const assetsEl = body.querySelector<HTMLElement>(':scope > .cat-assets, :scope > .cat-group--uploads');
   const sharedEl = body.querySelector<HTMLElement>(':scope > [data-shared-library]');
   if (assetsEl && sharedEl) {
     const sharedBeforeAssets = Boolean(sharedEl.compareDocumentPosition(assetsEl) & sharedEl.DOCUMENT_POSITION_FOLLOWING);
     if (uploadsFirst && sharedBeforeAssets) assetsEl.after(sharedEl);
     else if (!uploadsFirst && !sharedBeforeAssets) body.prepend(sharedEl);
   }
-  if (assetsEl) {
+  if (assetsEl?.classList.contains('cat-assets')) {
     const uploadsEl = assetsEl.querySelector<HTMLElement>(':scope > .cat-group--uploads');
     const providerEl = assetsEl.querySelector<HTMLElement>(':scope > .cat-provider-browser');
     if (uploadsEl && providerEl) {
@@ -441,6 +444,7 @@ export function syncMobileUploadsOrder(cat: CatCtx): void {
       else if (!uploadsFirst && !providerBeforeUploads) uploadsEl.before(providerEl);
     }
   }
+  if (prevFocus?.isConnected && doc.activeElement !== prevFocus) prevFocus.focus({ preventScroll: true });
 }
 export function renderShared(cat: CatCtx): boolean {
   const body = cat.viewEl.querySelector<HTMLElement>('.catalog-body');
@@ -448,7 +452,9 @@ export function renderShared(cat: CatCtx): boolean {
   const html = cat.remote?.html() ?? '';
   const existing = body.querySelector(':scope > [data-shared-library]');
   if (html) {
-    const assetsEl = !existing && isMobileUploadsFirst(cat) ? body.querySelector(':scope > .cat-assets') : null;
+    const assetsEl = !existing && isMobileUploadsFirst(cat)
+      ? body.querySelector(':scope > .cat-assets, :scope > .cat-group--uploads')
+      : null;
     const target = existing ?? assetsEl ?? body;
     const position: InsertPosition = existing || assetsEl ? 'afterend' : isMobileUploadsFirst(cat) ? 'beforeend' : 'afterbegin';
     target.insertAdjacentHTML(position, html);

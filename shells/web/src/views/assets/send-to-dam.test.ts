@@ -237,6 +237,27 @@ test('mobile and desktop breakpoint transitions reorder actual DOM nodes in plac
   assert.equal(isMobileUploadsFirst(focusedDam), false);
   const damHtml = bodyHtml(focusedDam);
   assert.ok(damHtml.indexOf('data-shared-library') < damHtml.indexOf('cat-assets'));
+
+  // m6 + m7: Empty device library still reorders .cat-group--uploads above [data-shared-library]
+  // on breakpoint flip AND preserves keyboard focus on a control inside [data-shared-library].
+  setViewportWidth(1280);
+  const emptyCat = makeOrderingCtx([], 'all');
+  emptyCat.remote = {
+    browser: { supported: true },
+    html: () => '<section class="cat-remote" data-shared-library><h2>Shared library</h2><button type="button" id="shared-btn">Refresh</button></section>',
+  } as unknown as CatCtx['remote'];
+  emptyCat.viewEl.innerHTML = `<div class="catalog-body">${bodyHtml(emptyCat)}</div>`;
+  const emptyBody = emptyCat.viewEl.querySelector('.catalog-body')!;
+  const sharedBtn = emptyBody.querySelector<HTMLButtonElement>('#shared-btn')!;
+  sharedBtn.focus();
+  assert.equal(document.activeElement, sharedBtn);
+  assert.equal(emptyBody.firstElementChild?.hasAttribute('data-shared-library'), true);
+
+  setViewportWidth(390);
+  syncMobileUploadsOrder(emptyCat);
+  assert.equal(emptyBody.firstElementChild?.classList.contains('cat-group--uploads'), true, 'empty library puts uploads first on mobile');
+  assert.equal(emptyBody.firstElementChild?.nextElementSibling?.hasAttribute('data-shared-library'), true);
+  assert.equal(document.activeElement, sharedBtn, 'keyboard focus survives breakpoint DOM reorder');
 });
 
 test('unpermitted, signed-out, or zero-target users see no Send-to-DAM menu items and no active drop targets', () => {
@@ -541,12 +562,32 @@ test('multi-selection drag is refused cleanly, incompatible dragover does not li
     assert.equal(badOver.dataTransfer.dropEffect, 'none');
     svgTile.dispatchEvent(makeDragEvent('dragend', {}));
 
-    // 2. Multi-selection drop refuses cleanly without opening dialog.
-    targetNode.dispatchEvent(makeDragEvent('drop', {
+    // 2. Multi-selection dragover refuses accessibly ONCE per drag gesture without needing a drop event.
+    cat.selected.add(png.id);
+    cat.selected.add(svg.id);
+    const pngTile = viewEl.querySelector<HTMLElement>(`.cat-tile[data-id="${png.id}"]`)!;
+    pngTile.dispatchEvent(makeDragEvent('dragstart', {
       'text/lolly-asset': png.id,
       'text/lolly-assets': JSON.stringify([png.id, svg.id]),
     }));
-    assert.equal(document.querySelector('dialog.cat-dam-confirm'), null, 'multi-selection drop does not silently confirm ids[0]');
+    const multiOver1 = makeDragEvent('dragover', {
+      'text/lolly-asset': png.id,
+      'text/lolly-assets': JSON.stringify([png.id, svg.id]),
+    });
+    targetNode.dispatchEvent(multiOver1);
+    assert.equal(multiOver1.dataTransfer.dropEffect, 'none');
+    assert.equal(targetNode.getAttribute('data-play-state'), 'returned', 'multi-selection dragover surfaces refusal immediately');
+    const toastCountAfterFirst = document.querySelectorAll('.undo-toast, [role="status"], [role="alert"]').length;
+    // Repeated dragover within the same gesture does not spam duplicate toasts.
+    const multiOver2 = makeDragEvent('dragover', {
+      'text/lolly-asset': png.id,
+      'text/lolly-assets': JSON.stringify([png.id, svg.id]),
+    });
+    targetNode.dispatchEvent(multiOver2);
+    assert.equal(document.querySelectorAll('.undo-toast, [role="status"], [role="alert"]').length, toastCountAfterFirst);
+    assert.equal(document.querySelector('dialog.cat-dam-confirm'), null, 'multi-selection drag does not open confirm dialog');
+    pngTile.dispatchEvent(makeDragEvent('dragend', {}));
+    cat.selected.clear();
 
     // 3. Closing confirmation dialog during in-flight delivery still clears busy state and surfaces receipt.
     openConfirmDialog(cat, png, 'brandfolder-main', targetNode);
