@@ -66,6 +66,9 @@ test('plain Arrow keys walk 2D spatial focus across Tools, Assets, Projects and 
   // 1. #/ (Tools gallery): boot focus driver and walk 2D across cards + escape top row into chrome
   await page.goto(`${origin}#/`);
   await page.locator('.gtile a.gtile-name').first().waitFor({ timeout: 25_000 });
+  // The first card can appear before the launcher finishes replacing its initial grid.
+  // Let those requests settle before tracking focus across adjacent cards.
+  await page.waitForLoadState('networkidle');
   await shellSettled(page);
 
   // Trigger lazy focus driver boot if not yet loaded, then verify plain-arrow spatial step
