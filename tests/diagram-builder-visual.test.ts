@@ -16,7 +16,7 @@ const source = await readFile(new URL('diagram-builder/hooks.js', directory), 'u
 const tool = await loadTool('diagram-builder', path => readFile(new URL(path, directory), 'utf8'));
 const geom = makeGeomApi();
 const colour = makeColorApi();
-const api = new Function('host', `${source}; return { dbHead, dbRounded, dbSample, dbPort, dbRoute, dbHits, dbRamp, dbAppearance, dbAccent };`)({ color: colour });
+const api = new Function('host', `${source}; return { dbHead, dbRounded, dbSample, dbPort, dbRoute, dbHits, dbRamp, dbPaintRoute, dbAppearance, dbAccent };`)({ color: colour });
 const values = (runtime: Awaited<ReturnType<typeof createRuntime>>) => Object.fromEntries(runtime.getModel().map(item => [item.id, item.value]));
 async function render(initial: Parameters<typeof createRuntime>[2] = {}, overrides: Record<string, unknown> = {}) {
   return createRuntime(tool, baseHost({ geom, color: colour, ...overrides }), initial);
@@ -118,6 +118,19 @@ test('DTCG gradient stop positions affect the cumulative-distance ramp', () => {
   ] } } });
   assert.equal(ramp[16], '#00ff00');
   assert.equal(ramp[64], '#0000ff');
+});
+test('solid links keep one path per colour run at video resolution', () => {
+  const route = { d: 'M0 0L1200 0', points: [{ x: 0, y: 0 }, { x: 1200, y: 0 }] };
+  const state = { inp: { linkMotion: true }, brand: { bg: '#ffffff' } };
+  const link = (end: string) => api.dbPaintRoute(route, '#101010', end, 3, 'solid', state, true);
+  const flat = link('#101010');
+  assert.equal(flat.match(/<path /g)?.length, 2);
+  assert.match(flat, /class="db-pulse"/);
+  const shaded = link('#000070');
+  const count = shaded.match(/<path /g)?.length ?? 0;
+  assert.ok(count > 2 && count <= 66);
+  assert.match(shaded, /#101010/);
+  assert.match(shaded, /#000070/);
 });
 test('every look uses portable geometry with live text and valid bounds', async () => {
   for (const look of ['minimal', 'editorial', 'soft', 'flow', 'studio']) {

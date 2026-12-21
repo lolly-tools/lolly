@@ -3647,7 +3647,8 @@ function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
     out += '<path class="db-pulse" aria-hidden="true" pointer-events="none" fill="none" stroke="' + esc(col)
       + '" opacity="0" stroke-width="' + f2(width + 5) + '" stroke-linecap="round" stroke-dasharray="14 106" d="' + esc(route.d) + '"/>';
   }
-  if (!gradient && style === 'solid') return out + dbStroke(route.d, col, width);
+  // A uniform ramp needs just one path, even on a long curved route.
+  if (style === 'solid' && ramp.every((c) => c === ramp[0])) return out + dbStroke(route.d, ramp[0], width);
   if (style === 'dotted' && points.length > 1) {
     const total = points[points.length - 1].distance, count = Math.min(320, Math.max(1, Math.floor(total / Math.max(3, width * 3))));
     let index = 1;
@@ -3661,12 +3662,18 @@ function dbPaintRoute(route, col, endCol, width, style, S, gradient) {
     }
     return out;
   }
+  const paintAt = (i) => ramp[Math.round((i - 0.5) / (points.length - 1) * (ramp.length - 1))];
   const dash = style === 'dotted' ? width * 2.5 : Math.max(8, width * 5);
   for (let i = 1; i < points.length; i++) {
     const a = points[i-1], b = points[i], middle = (a.distance + b.distance) / 2;
     if (style !== 'solid' && Math.floor(middle / dash) % 2) continue;
-    const paint = ramp[Math.round((i - 0.5) / (points.length - 1) * (ramp.length - 1))];
-    const d = 'M' + f2(a.x) + ' ' + f2(a.y) + 'L' + f2(b.x) + ' ' + f2(b.y);
+    const paint = paintAt(i);
+    let d = 'M' + f2(a.x) + ' ' + f2(a.y) + 'L' + f2(b.x) + ' ' + f2(b.y);
+    // Each video frame visits every path. Join consecutive segments of the same colour.
+    while (style === 'solid' && i + 1 < points.length && paintAt(i + 1) === paint) {
+      const next = points[++i];
+      d += 'L' + f2(next.x) + ' ' + f2(next.y);
+    }
     if (casing && style !== 'solid') out += dbStroke(d, S.edgeColor, width + 1.25);
     out += dbStroke(d, paint, width);
   }
