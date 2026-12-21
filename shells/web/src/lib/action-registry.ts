@@ -42,7 +42,7 @@ export interface ActionWarning {
   id: string;
   tone: 'warning' | 'lock' | 'error';
   text: string;
-  required: true;
+  required?: boolean;
 }
 
 export interface CanvasPositionSnapshot {
@@ -279,9 +279,101 @@ export function lockedSelectionItems(ctx: ActionContext): readonly SelectedItemS
   return ctx.selection.filter((item) => item.locked === true);
 }
 
+const GENERIC_CSS_FONT_FAMILIES = new Set([
+  'sans',
+  'sans-serif',
+  'serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-sans-serif',
+  'ui-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'emoji',
+  'math',
+  'fangsong',
+]);
+
+export interface ParsedFontFamilyToken {
+  name: string;
+  quoted: boolean;
+  generic: boolean;
+}
+
+/**
+ * Parse a CSS `font-family` list with quote awareness.
+ * Quoted names (for example `"serif"`) are always treated as named faces;
+ * only unquoted CSS generic family keywords are marked `generic: true`.
+ */
+export function parseFontFamilyList(family: string | undefined): ParsedFontFamilyToken[] {
+  if (!family) return [];
+  const rawTokens: string[] = [];
+  let cur = '';
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < family.length; i++) {
+    const ch = family[i]!;
+    if (quote) {
+      if (ch === '\\' && i + 1 < family.length) {
+        cur += ch + family[i + 1]!;
+        i += 1;
+        continue;
+      }
+      cur += ch;
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      cur += ch;
+    } else if (ch === ',') {
+      rawTokens.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  rawTokens.push(cur);
+
+  const out: ParsedFontFamilyToken[] = [];
+  for (const raw of rawTokens) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const isDoubleQuoted = trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"');
+    const isSingleQuoted = trimmed.length >= 2 && trimmed.startsWith("'") && trimmed.endsWith("'");
+    const quoted = isDoubleQuoted || isSingleQuoted;
+    const name = quoted
+      ? trimmed.slice(1, -1).replace(/\\(['"\\])/g, '$1').trim()
+      : trimmed;
+    if (!name) continue;
+    out.push({
+      name,
+      quoted,
+      generic: !quoted && GENERIC_CSS_FONT_FAMILIES.has(name.toLowerCase()),
+    });
+  }
+  return out;
+}
+
+/** Extract only named (non-generic) font families from a CSS `font-family` stack. */
+export function namedFontFamilies(family: string | undefined): string[] {
+  return parseFontFamilyList(family)
+    .filter((tok) => !tok.generic)
+    .map((tok) => tok.name);
+}
+
+/** True when every token in a CSS `font-family` declaration is an unquoted generic keyword. */
+export function isGenericCssFontFamily(family: string | undefined): boolean {
+  const tokens = parseFontFamilyList(family);
+  return tokens.length > 0 && tokens.every((tok) => tok.generic);
+}
+
 /** Collect selected text items whose declared font is missing on this device. */
 export function missingFontItems(ctx: ActionContext): readonly SelectedItemSnapshot[] {
-  return ctx.selection.filter((item) => item.kind === 'text' && item.fontMissing === true);
+  return ctx.selection.filter(
+    (item) => item.kind === 'text' && item.fontMissing === true && !isGenericCssFontFamily(item.fontFamily),
+  );
 }
 
 /**
@@ -316,7 +408,12 @@ export function collectContextWarnings(ctx: ActionContext): readonly ActionWarni
 
   const missingFonts = missingFontItems(ctx);
   if (missingFonts.length > 0) {
-    const names = [...new Set(missingFonts.map((item) => item.fontFamily?.trim() || t('Unknown font')))];
+    const names = [...new Set(
+      missingFonts.flatMap((item) => {
+        const named = namedFontFamilies(item.fontFamily);
+        return named.length > 0 ? named : [item.fontFamily?.trim() || t('Unknown font')];
+      }),
+    )];
     push({
       id: `font:${names.join(',')}`,
       tone: 'warning',

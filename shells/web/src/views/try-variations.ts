@@ -99,6 +99,8 @@ export interface TryVariationsOpts {
   storage?: Storage;
   /** Lifecycle notification when the Try surface closes. */
   onClose?(outcome: 'applied' | 'kept-both' | 'cancelled'): void;
+  /** Fallback focus target if the original opener became hidden or disconnected. */
+  fallbackFocus?(): HTMLElement | null;
 }
 
 export interface TryVariationsHandle {
@@ -669,7 +671,7 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
   let destroyed = false;
 
   const root = doc.createElement('section');
-  root.className = 'ctx-try';
+  root.className = 'ctx-try surface--frosted';
   root.hidden = true;
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', t('Try variations'));
@@ -1102,9 +1104,14 @@ export function mountTryVariations(opts: TryVariationsOpts): TryVariationsHandle
       ctx.restoreCanvasPosition(savedCanvasPos);
     }
     savedCanvasPos = null;
-    if (returnFocusEl?.isConnected) {
-      returnFocusEl.focus({ preventScroll: true });
-      if (shouldFlashReturned) flashPlayState(returnFocusEl, 'returned');
+    const isVisible = (el: HTMLElement | null): el is HTMLElement =>
+      Boolean(el?.isConnected && !el.hidden && !el.closest('[hidden]'));
+    const target = isVisible(returnFocusEl)
+      ? returnFocusEl
+      : (opts.fallbackFocus?.() ?? null);
+    if (isVisible(target)) {
+      target.focus({ preventScroll: true });
+      if (shouldFlashReturned) flashPlayState(target, 'returned');
     }
     returnFocusEl = null;
   };

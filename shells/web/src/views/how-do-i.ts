@@ -33,7 +33,10 @@ export interface HowDoIOpts {
   onHighlight?(el: HTMLElement, record: ActionRecord): void;
   /** Optional callback invoked when a command runs from How do I. */
   onExecuted?(record: ActionRecord, result: ActionRunResult): void;
+  onOpen?(): void;
   onClose?(): void;
+  /** Fallback focus target if the original opener became hidden or disconnected. */
+  fallbackFocus?(): HTMLElement | null;
   /** Listen for the shared How do I shortcut (Alt+/) when not typing in a field (default true). */
   enableShortcut?: boolean;
 }
@@ -81,7 +84,7 @@ export function mountHowDoI(opts: HowDoIOpts): HowDoIHandle {
   let destroyed = false;
 
   const root = doc.createElement('section');
-  root.className = 'ctx-hdi';
+  root.className = 'ctx-hdi surface--frosted';
   root.hidden = true;
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', t('How do I'));
@@ -160,13 +163,17 @@ export function mountHowDoI(opts: HowDoIOpts): HowDoIHandle {
     }
   };
 
+  const isElementVisible = (el: HTMLElement | null): el is HTMLElement =>
+    Boolean(el?.isConnected && !el.hidden && !el.closest('[hidden]'));
+
   const resolveControlEl = (record: ActionRecord): HTMLElement | null => {
     const custom = opts.locateControl?.(record);
-    if (custom) return custom;
+    if (isElementVisible(custom ?? null)) return custom!;
     if (!record.controlSelector) return null;
     const inStage = opts.stageEl.querySelector<HTMLElement>(record.controlSelector);
-    if (inStage) return inStage;
-    return doc.querySelector<HTMLElement>(record.controlSelector);
+    if (isElementVisible(inStage)) return inStage;
+    const inDoc = doc.querySelector<HTMLElement>(record.controlSelector);
+    return isElementVisible(inDoc) ? inDoc : null;
   };
 
   const highlightAction = (id: string): boolean => {
@@ -324,9 +331,14 @@ export function mountHowDoI(opts: HowDoIOpts): HowDoIHandle {
       ctx.restoreCanvasPosition(savedCanvasPos);
     }
     savedCanvasPos = null;
-    if (restoreFocus && returnFocusEl?.isConnected) {
-      returnFocusEl.focus({ preventScroll: true });
-      flashPlayState(returnFocusEl, 'returned');
+    if (restoreFocus) {
+      const target = isElementVisible(returnFocusEl)
+        ? returnFocusEl
+        : (opts.fallbackFocus?.() ?? null);
+      if (isElementVisible(target)) {
+        target.focus({ preventScroll: true });
+        flashPlayState(target, 'returned');
+      }
     }
     returnFocusEl = null;
   };
@@ -345,6 +357,7 @@ export function mountHowDoI(opts: HowDoIOpts): HowDoIHandle {
     returnFocusEl = originEl ?? (doc.activeElement instanceof HTMLElement ? doc.activeElement : null);
     savedCanvasPos = ctx.getCanvasPosition ? ctx.getCanvasPosition() : null;
     openState = true;
+    opts.onOpen?.();
     root.hidden = false;
     input.value = initialQuery;
     renderResults(initialQuery);
