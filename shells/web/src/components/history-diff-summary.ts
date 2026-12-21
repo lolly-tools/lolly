@@ -248,7 +248,7 @@ function collectSummaryItems(buckets: Buckets): HistoryDiffItem[] {
   const hidden = out.length - (MAX_SUMMARY_ITEMS - 1);
   return [
     ...out.slice(0, MAX_SUMMARY_ITEMS - 1),
-    { category: 'settings', text: tn('and 1 more change', 'and {n} more changes', { n: hidden }) },
+    { category: 'settings', text: hidden === 1 ? t('and 1 more change') : t('and {n} more changes', { n: hidden }) },
   ];
 }
 
