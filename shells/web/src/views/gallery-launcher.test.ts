@@ -348,6 +348,34 @@ test('Carry Mode supports move, drop, Escape/B cancel rollback, and G/X group wi
   );
 });
 
+test('a lifted card holds previews once through the drag and releases them on every exit', (t) => {
+  const events: string[] = [];
+  const env = setupDom(t, DEFAULT_TILES, undefined, {
+    holdPreviews: () => {
+      events.push('hold');
+      return () => { events.push('resume'); };
+    },
+  });
+  const tile = env.originalNodes.get('qr-code')!;
+  mockRect(tile, 0, 0, 100, 100);
+  const doc = env.win.document;
+  const down = () => dispatchPointer(env.win, tile, 'pointerdown', { clientX: 50, clientY: 50 });
+  const point = { clientX: 75, clientY: 50 };
+  down();
+  dispatchPointer(env.win, doc, 'pointerup', point);
+  assert.deepEqual(events, [], 'an ordinary click leaves previews alone');
+  for (const exit of ['pointerup', 'pointercancel', 'Escape', 'destroy'] as const) {
+    down();
+    dispatchPointer(env.win, doc, 'pointermove', point);
+    dispatchPointer(env.win, doc, 'pointermove', point);
+    assert.deepEqual(events, ['hold']);
+    if (exit === 'destroy') env.launcher.destroy();
+    else if (exit === 'Escape') doc.dispatchEvent(new env.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    else dispatchPointer(env.win, doc, exit, point);
+    assert.deepEqual(events.splice(0), ['hold', 'resume'], exit);
+  }
+});
+
 test('pointer drag reorders on outer 28% edge, groups on 380ms center-44% dwell, and unfiles on 420ms drag outside popover', async (t) => {
   const env = setupDom(t);
   const tiles = () => [...env.gridEl.children] as HTMLElement[];

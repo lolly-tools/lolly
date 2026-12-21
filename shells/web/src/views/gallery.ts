@@ -1630,8 +1630,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   let wasLauncherView = false;
   const isLauncherGestureEnabled = (): boolean =>
     Boolean(launcher && canUseLauncherGrid() && (sortKey === 'custom' || (!launcher.hasPersonalOrder() && sortKey === 'recent' && sortDir === 'desc')));
-  const isLauncherLayoutActive = (): boolean =>
-    Boolean(launcher?.hasPersonalOrder() && canUseLauncherGrid() && sortKey === 'custom');
+  const isLauncherLayoutActive = (): boolean => Boolean(launcher?.hasPersonalOrder() && canUseLauncherGrid() && sortKey === 'custom');
   if (masonry) {
     launcher = mountGalleryLauncher(profile, launcherSurface, {
       gridEl: masonry,
@@ -1647,6 +1646,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
         tileOf: (id) => tileById.get(id),
       }),
       isEnabled: isLauncherGestureEnabled,
+      holdPreviews: previewQueue.hold,
       onDragMove: () => ctxMenuRef?.close(),
       onStationaryHold: (ref, tile, coords) => openGalleryOptionsMenu(ctxMenuRef, selected, ref, tile, coords),
       dragOut: toolDragOut(host, (ref) => (unavailableIds.has(ref) ? undefined : toolById.get(ref)?.name), announce), dropTarget: toProjects.target,
