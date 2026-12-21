@@ -43,6 +43,21 @@ function iconButton(name: IconName, label: string): HTMLButtonElement {
   return el;
 }
 
+function actionIconButton(name: IconName, label: string, primary = false): HTMLButtonElement {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = `btn btn--ghost btn--sm revision-history-action-btn${primary ? ' revision-history-action-btn--primary' : ''}`;
+  el.setAttribute('aria-label', label);
+  el.title = label;
+  const glyph = iconNode(name);
+  const text = document.createElement('span');
+  text.className = 'revision-history-sr';
+  text.textContent = label;
+  if (glyph) el.append(glyph, text);
+  else el.textContent = label;
+  return el;
+}
+
 function chevronSpan(className: string): HTMLSpanElement {
   const wrap = document.createElement('span');
   wrap.className = className;
@@ -222,7 +237,7 @@ export function openHistoryPanel(opts: {
     return line;
   };
   const previewButton = (entry: CollabHistoryEntry, openCopy: () => Promise<void>): HTMLButtonElement => {
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn--ghost btn--sm'; button.textContent = t('Preview');
+    const button = actionIconButton('eye', t('Preview'));
     button.addEventListener('click', () => { if (!closed) openVersionPreview({ collab: opts.collab!, entry, actions: versionActions, openCopy }); });
     return button;
   };
@@ -316,10 +331,9 @@ export function openHistoryPanel(opts: {
 
     const actionBar = document.createElement('div');
     actionBar.className = 'revision-history-action-bar';
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.className = 'btn btn--primary btn--sm';
-    copy.textContent = t('Open as a copy');
+    actionBar.setAttribute('role', 'toolbar');
+    actionBar.setAttribute('aria-label', t('Version actions'));
+    const copy = actionIconButton('duplicate', t('Open as a copy'), true);
     copy.hidden = opts.collab ? !opts.collab.canSaveCopy : false;
     const openCopy = async (): Promise<void> => {
       copy.disabled = true;
@@ -385,10 +399,9 @@ export function openHistoryPanel(opts: {
 
     const actionBar = document.createElement('div');
     actionBar.className = 'revision-history-action-bar';
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.className = 'btn btn--primary btn--sm';
-    copy.textContent = t('Open as a copy');
+    actionBar.setAttribute('role', 'toolbar');
+    actionBar.setAttribute('aria-label', t('Version actions'));
+    const copy = actionIconButton('duplicate', t('Open as a copy'), true);
     copy.addEventListener('click', async () => {
       // The payload is fetched (chunked, hash-verified) only on this explicit action.
       copy.disabled = true;

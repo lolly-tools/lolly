@@ -188,12 +188,19 @@ test('local history renders a connected timeline with grouped header actions, pr
     assert.equal(thumbs[1]!.hidden, true);
     assert.equal(thumbs[1]!.hasAttribute('src'), false);
 
-    // Expanding a collapsed row reveals its details and Compare toggle.
+    // Expanding a collapsed row reveals its details and compact icon action toolbar.
     cards[1]!.querySelector('summary')!.click();
     assert.equal(cards[1]!.open, true);
-    const compareToggle = rows[1]!.querySelector('.revision-history-compare-toggle');
+    const toolbar = rows[1]!.querySelector('.revision-history-action-bar')!;
+    assert.equal(toolbar.getAttribute('role'), 'toolbar');
+    const actionButtons = [...toolbar.querySelectorAll<HTMLButtonElement>('.revision-history-action-btn')];
+    assert.deepEqual(actionButtons.map(btn => btn.getAttribute('aria-label')), ['Open as a copy', 'Rename milestone']);
+    assert.deepEqual(actionButtons.map(btn => btn.title), ['Open as a copy', 'Rename milestone']);
+    const compareToggle = rows[1]!.querySelector<HTMLLabelElement>('.revision-history-action-toggle');
     assert.ok(compareToggle);
+    assert.equal(compareToggle.title, 'Compare');
     const compareCheck = compareToggle.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    assert.equal(compareCheck.getAttribute('aria-label'), 'Compare');
     compareCheck.checked = true;
     compareCheck.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await new Promise<void>(resolve => setImmediate(resolve));

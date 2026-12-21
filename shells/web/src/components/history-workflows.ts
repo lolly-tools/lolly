@@ -95,10 +95,28 @@ export function mountHistoryWorkflows(history: RevisionHistoryAPI, changed: () =
     actions(entry: RevisionEntry): HTMLElement {
       addTool(entry.toolId);
       const actions = document.createElement('div'); actions.className = 'revision-history-actions';
-      const name = button(entry.milestone ? 'Rename milestone' : 'Name version');
-      const checkLabel = document.createElement('label'), check = document.createElement('input');
-      checkLabel.className = 'revision-history-compare-toggle';
-      check.type = 'checkbox'; check.className = 'field-check'; check.checked = selected.has(entry.id); checkLabel.append(check, document.createTextNode(t('Compare'))); controls.add(check);
+      const nameLabel = t(entry.milestone ? 'Rename milestone' : 'Name version');
+      const name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'btn btn--ghost btn--sm revision-history-action-btn';
+      name.setAttribute('aria-label', nameLabel);
+      name.title = nameLabel;
+      const tagGlyph = iconNode('tag');
+      const nameSr = document.createElement('span'); nameSr.className = 'revision-history-sr'; nameSr.textContent = nameLabel;
+      if (tagGlyph) name.append(tagGlyph, nameSr); else name.textContent = nameLabel;
+
+      const compareLabel = t('Compare');
+      const checkLabel = document.createElement('label');
+      checkLabel.className = 'revision-history-action-toggle';
+      checkLabel.title = compareLabel;
+      const check = document.createElement('input');
+      check.type = 'checkbox'; check.className = 'revision-history-toggle-input';
+      check.setAttribute('aria-label', compareLabel); check.title = compareLabel;
+      check.checked = selected.has(entry.id);
+      const compareGlyph = iconNode('panelLeft');
+      const compareSr = document.createElement('span'); compareSr.className = 'revision-history-sr'; compareSr.textContent = compareLabel;
+      checkLabel.append(check, ...(compareGlyph ? [compareGlyph] : []), compareSr);
+      controls.add(check);
       check.addEventListener('change', () => {
         if (check.checked && [...selected.values()].some(other => other.documentId !== entry.documentId)) { check.checked = false; error(t('Choose versions of the same creation to compare.')); return; }
         if (check.checked && selected.size === 2) { check.checked = false; error(t('Clear the comparison or deselect a version before choosing another.')); return; }
@@ -118,7 +136,7 @@ export function mountHistoryWorkflows(history: RevisionHistoryAPI, changed: () =
           catch (failure) { error(failure instanceof Error ? failure.message : t('Could not name this version.')); save.disabled = false; }
         });
       });
-      actions.append(name, checkLabel); return actions;
+      actions.append(checkLabel, name); return actions;
     },
     dispose() { comparisonJob?.abort(); disposeComparison?.(); closed = true; generation++; clearTimeout(timer); selected.clear(); controls.clear(); compare.replaceChildren(); },
   };
