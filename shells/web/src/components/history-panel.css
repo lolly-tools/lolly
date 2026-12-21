@@ -8,24 +8,21 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0 var(--ui-space-control-inline) var(--ui-space-control-inline);
-  background: var(--ui-color-surface-canvas);
+  background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
   box-sizing: border-box;
 }
 
 .revision-history-panel [hidden] { display: none; }
 
-/* ── Sticky Header ────────────────────────────────────────────────────────── */
+/* ── Header (transparent so it matches the dock or sheet surface seamlessly) ─ */
 .revision-history-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding-block: var(--sp-3) var(--sp-2);
-  background: var(--ui-color-surface-canvas);
+  padding-block: var(--sp-3) var(--sp-1);
+  background: transparent;
 }
 
 .revision-history-panel h2 {
