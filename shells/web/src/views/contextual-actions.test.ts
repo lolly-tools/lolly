@@ -1425,3 +1425,131 @@ test('quick bar collapse, dismiss/restore, drag-move clamping/keyboard, panel co
   assert.equal(warnHandle.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false, 'M4: cleared warning is pruned and reappears freshly');
   warnHandle.destroy();
 });
+
+test('round-2 review regressions: canvas-resize re-clamp, Alt+/ mutual exclusion + focus fallback, and full font-family stack resolution', async () => {
+  // 1. M1: canvas-resize event re-clamps a moved bar when stage reserves change
+  const h = createHarness({ initialSelection: ['headline'] });
+  const stageRect = { left: 0, top: 0, right: 1000, bottom: 700, width: 1000, height: 700, x: 0, y: 0, toJSON() {} };
+  h.stageEl.getBoundingClientRect = () => stageRect as DOMRect;
+  h.handle.el.getBoundingClientRect = () => {
+    const dx = Number.parseFloat(h.handle.el.style.getPropertyValue('--ctx-drag-x') || '0') || 0;
+    const dy = Number.parseFloat(h.handle.el.style.getPropertyValue('--ctx-drag-y') || '0') || 0;
+    return {
+      left: 300 + dx, top: 620 + dy, right: 700 + dx, bottom: 660 + dy,
+      width: 400, height: 40, x: 300 + dx, y: 620 + dy, toJSON() {},
+    } as DOMRect;
+  };
+  const dragBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-drag]')!;
+  dragBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  assert.equal(h.handle.el.getAttribute('data-ctx-moved'), '1');
+  // Now open a 200px bottom timeline reserve and dispatch canvas-resize
+  h.stageEl.style.setProperty('--stage-reserve-bottom', '200px');
+  window.dispatchEvent(new Event('canvas-resize'));
+  // maxTop = 700 - 200 - 8 - 40 = 452 => offsetY = 452 - 620 = -168
+  assert.equal(h.handle.el.style.getPropertyValue('--ctx-drag-y'), '-168px', 'M1: canvas-resize re-clamps moved bar above new reserve');
+
+  // 2a. M3: Open Try -> focus collapse -> press Alt+/ -> Try closes and How do I opens (never simultaneous)
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="safe-play-try"]')?.click();
+  assert.equal(h.handle.tryVariations.isOpen(), true);
+  h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-collapse]')?.focus();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', altKey: true, bubbles: true, cancelable: true }));
+  assert.equal(h.handle.howDoI.isOpen(), true, 'Alt+/ opens How do I');
+  assert.equal(h.handle.tryVariations.isOpen(), false, 'M3: Alt+/ closes open Try panel');
+
+  // 2b. M3: Open How do I from a button that gets replaced on sync -> closing falls back to live visible control
+  h.handle.howDoI.close(false);
+  const colourBtn = h.handle.el.querySelector<HTMLButtonElement>('[data-ctx-action="text-colour"]')!;
+  colourBtn.focus();
+  h.handle.howDoI.open(colourBtn);
+  h.handle.sync(); // rebuilds primaryRowEl, disconnecting old colourBtn
+  assert.equal(colourBtn.isConnected, false);
+  h.handle.howDoI.close(true);
+  assert.equal(
+    document.activeElement,
+    h.handle.el.querySelector('[data-ctx-action="how-do-i"]'),
+    'M3: disconnected opener falls back to live visible How do I button',
+  );
+  h.handle.destroy();
+
+  // 3. M5: Full font-family stack passed to resolveFont and cached per full stack
+  const stage3 = document.createElement('div');
+  const canvas3 = document.createElement('div');
+  stage3.appendChild(canvas3);
+  document.body.appendChild(stage3);
+  const boxes3: Box[] = [
+    { id: 't1', kind: 'text', name: 'Stack A', text: 'Hello', fontSize: 32, font: '"Missing Font", "Available Fallback"', fg: '#000', x: 0, y: 0 },
+    { id: 't2', kind: 'text', name: 'Stack B', text: 'Hello', fontSize: 32, font: '"Missing Font", "Other Fallback"', fg: '#000', x: 0, y: 50 },
+  ];
+  let sel3 = ['t1'];
+  const selListeners3 = new Set<(ids: string[]) => void>();
+  const design3: DesignCanvasPorts = {
+    selection: {
+      get: () => sel3,
+      set: (ids: string[]) => { sel3 = [...ids]; for (const cb of selListeners3) cb(sel3); },
+      onChange: (cb: (ids: string[]) => void) => { selListeners3.add(cb); return () => { selListeners3.delete(cb); }; },
+    },
+    artboard: { active: () => '', focus: () => {}, onChange: () => () => {} },
+    thumb: () => document.createElement('div'),
+    model: {
+      blockId: 'boxes',
+      cfg: { idField: 'id', kindField: 'kind', xField: 'x', yField: 'y', wField: 'w', hField: 'h', rotationField: 'rot', fontField: 'font', fontSizeField: 'fontSize', textColorField: 'fg' } as DesignCanvasPorts['model']['cfg'],
+      frame: null,
+      getBoxes: () => boxes3,
+      commit: () => {},
+      setField: () => {},
+      subscribe: () => () => {},
+      getInput: () => undefined,
+      setInput: () => {},
+    },
+    navigatorActions: { duplicateFrame: () => {}, deleteFrame: () => {}, addArtboardAfter: () => {} },
+    inspectorActions: { pickImage: () => {}, openGradient: () => {}, arrange: () => {}, openTimeline: () => {}, openStudio: () => {} },
+    fonts: { options: () => [], weights: () => [] },
+    fields: [],
+    activeFrameId: () => '',
+    activeFrameRect: () => null,
+    contentRect: () => null,
+    selectionRect: () => null,
+    openLollyMenu: () => {},
+    toggleTimeline: () => {},
+    isTimelineOpen: () => false,
+    toggleFramesPanel: () => {},
+    isFramesPanelOpen: () => false,
+    setColumnWidths: () => {},
+    setInspector: () => {},
+  };
+  const seenFonts: string[] = [];
+  const handle3 = mountDesignContextualActions({
+    stageEl: stage3,
+    canvasEl: canvas3,
+    toolId: 'design',
+    toolName: 'Lolly Design',
+    design: design3,
+    canUndo: () => false,
+    canRedo: () => false,
+    undo: () => {},
+    redo: () => {},
+    fitAll: () => {},
+    fitSelection: () => {},
+    exportSheet: () => {},
+    openInspector: () => {},
+    resolveFont: async (style) => {
+      seenFonts.push(style.font ?? '');
+      return Boolean(style.font?.includes('Available Fallback'));
+    },
+  });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(seenFonts, ['"Missing Font", "Available Fallback"'], 'M5: passes full font-family stack to resolveFont');
+  assert.equal(handle3.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, true, 'M5: stack covered by Available Fallback emits no warning');
+
+  design3.selection.set(['t2']);
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(
+    seenFonts,
+    ['"Missing Font", "Available Fallback"', '"Missing Font", "Other Fallback"'],
+    'M5: stacks sharing a primary face cache separately',
+  );
+  assert.equal(handle3.el.querySelector<HTMLElement>('[data-ctx-warnings]')?.hidden, false, 'M5: uncovered second stack emits missing-font warning');
+  handle3.destroy();
+});

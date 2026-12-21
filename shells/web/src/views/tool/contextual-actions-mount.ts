@@ -426,26 +426,26 @@ export function mountDesignContextualActions(opts: DesignContextualMountOpts): C
   let comparedBoxesById = new Map<string, Box>();
 
   const checkFontMissing = (fontFamily: string | undefined, weight: unknown, text: string | undefined): boolean => {
-    const named = namedFontFamilies(fontFamily);
-    if (named.length === 0) return false;
+    const family = fontFamily?.trim();
+    const named = namedFontFamilies(family);
+    if (!family || named.length === 0) return false;
     const missingSet = opts.missingFonts?.();
-    if (missingSet && (named.some((name) => missingSet.has(name)) || (fontFamily ? missingSet.has(fontFamily.trim()) : false))) {
+    if (missingSet && (missingSet.has(family) || named.every((name) => missingSet.has(name)))) {
       return true;
     }
     if (!opts.resolveFont) return false;
-    const primaryFace = named[0]!;
     // Deduplicate unique Unicode codepoints across the entire text so a missing
     // glyph past character 64 is never truncated away.
     const rawText = text?.trim() || 'Aa';
     const sample = [...new Set(Array.from(rawText))].join('');
     const weightStr = weight == null ? '' : String(weight);
-    const cacheKey = `${primaryFace}|${weightStr}|${sample}`;
+    const cacheKey = `${family}|${weightStr}|${sample}`;
     const cached = fontMissingCache.get(cacheKey);
     if (cached !== undefined) return cached;
     if (!fontChecksInFlight.has(cacheKey)) {
       fontChecksInFlight.add(cacheKey);
       const styleWeight = typeof weight === 'number' || typeof weight === 'string' ? weight : undefined;
-      void opts.resolveFont({ font: primaryFace, weight: styleWeight }, sample)
+      void opts.resolveFont({ font: family, weight: styleWeight }, sample)
         .then((covered) => {
           fontChecksInFlight.delete(cacheKey);
           fontMissingCache.set(cacheKey, !covered);

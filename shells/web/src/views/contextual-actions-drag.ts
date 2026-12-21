@@ -246,10 +246,12 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
   gripEl.addEventListener('lostpointercapture', endDrag);
   gripEl.addEventListener('dblclick', onDoubleClick);
   gripEl.addEventListener('keydown', onGripKeyDown);
+  stageEl.addEventListener('canvas-resize', onResize);
   win?.addEventListener('pointermove', onPointerMove);
   win?.addEventListener('pointerup', endDrag);
   win?.addEventListener('pointercancel', endDrag);
   win?.addEventListener('resize', onResize);
+  win?.addEventListener('canvas-resize', onResize);
 
   return {
     isMoved: () => moved,
@@ -265,10 +267,12 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
       gripEl.removeEventListener('lostpointercapture', endDrag);
       gripEl.removeEventListener('dblclick', onDoubleClick);
       gripEl.removeEventListener('keydown', onGripKeyDown);
+      stageEl.removeEventListener('canvas-resize', onResize);
       win?.removeEventListener('pointermove', onPointerMove);
       win?.removeEventListener('pointerup', endDrag);
       win?.removeEventListener('pointercancel', endDrag);
       win?.removeEventListener('resize', onResize);
+      win?.removeEventListener('canvas-resize', onResize);
     },
   };
 }

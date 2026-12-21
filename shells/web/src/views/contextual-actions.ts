@@ -813,6 +813,13 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     onClose: () => {
       if (caRef) syncSurface(caRef);
     },
+    fallbackFocus: () => {
+      const visible = (el: HTMLElement | null): el is HTMLElement =>
+        Boolean(el?.isConnected && !el.hidden && !el.closest('[hidden]'));
+      if (visible(tryBtn)) return tryBtn;
+      if (visible(collapseBtn)) return collapseBtn;
+      return visible(restoreBtn) ? restoreBtn : null;
+    },
   });
 
   const keepMenu = mountKeepMenu({
@@ -843,10 +850,19 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     },
     enableShortcut: opts.enableHelpShortcut !== false,
     onOpen: () => {
+      tryVariations.close('cancelled');
+      keepMenu.close(false);
       if (caRef) syncPanelAnchor(caRef);
     },
     onExecuted: () => {
       if (caRef) syncSurface(caRef);
+    },
+    fallbackFocus: () => {
+      const visible = (el: HTMLElement | null): el is HTMLElement =>
+        Boolean(el?.isConnected && !el.hidden && !el.closest('[hidden]'));
+      if (visible(helpBtn)) return helpBtn;
+      if (visible(collapseBtn)) return collapseBtn;
+      return visible(restoreBtn) ? restoreBtn : null;
     },
   });
 

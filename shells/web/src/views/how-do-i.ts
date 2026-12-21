@@ -35,6 +35,8 @@ export interface HowDoIOpts {
   onExecuted?(record: ActionRecord, result: ActionRunResult): void;
   onOpen?(): void;
   onClose?(): void;
+  /** Fallback focus target if the original opener became hidden or disconnected. */
+  fallbackFocus?(): HTMLElement | null;
   /** Listen for the shared How do I shortcut (Alt+/) when not typing in a field (default true). */
   enableShortcut?: boolean;
 }
@@ -329,9 +331,14 @@ export function mountHowDoI(opts: HowDoIOpts): HowDoIHandle {
       ctx.restoreCanvasPosition(savedCanvasPos);
     }
     savedCanvasPos = null;
-    if (restoreFocus && isElementVisible(returnFocusEl)) {
-      returnFocusEl.focus({ preventScroll: true });
-      flashPlayState(returnFocusEl, 'returned');
+    if (restoreFocus) {
+      const target = isElementVisible(returnFocusEl)
+        ? returnFocusEl
+        : (opts.fallbackFocus?.() ?? null);
+      if (isElementVisible(target)) {
+        target.focus({ preventScroll: true });
+        flashPlayState(target, 'returned');
+      }
     }
     returnFocusEl = null;
   };
