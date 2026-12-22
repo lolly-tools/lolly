@@ -21,6 +21,7 @@
 
 import { parsePresenceFrame, type RtcInboundMessage, type RtcPresenceOutbound } from './rtc-transport.ts';
 import { isRecord } from '../lib/util/guards.ts';
+import { parseOutputMessage, serializeOutputMessage, type OutputMessage } from '../../../../engine/src/output-sync.ts';
 import type { NativeLane } from './native-transport.ts';
 
 const enc = new TextEncoder();
@@ -114,11 +115,22 @@ function decodeBeam(bytes: Uint8Array): RtcInboundMessage | null {
   return null;
 }
 
+export function encodeOutput(msg: OutputMessage): Uint8Array | null {
+  const json = serializeOutputMessage(msg);
+  return json ? enc.encode(json) : null;
+}
+
+export function decodeOutputFrame(bytes: Uint8Array): OutputMessage | null {
+  return parseOutputMessage(dec.decode(bytes));
+}
+
 /** Decode one inbound lane frame, or null if malformed (never throws). */
 export function decodeFrame(lane: NativeLane, bytes: Uint8Array): RtcInboundMessage | null {
   switch (lane) {
     case 'ops': return decodeOps(bytes);
     case 'presence': return decodePresence(bytes);
     case 'beam': return decodeBeam(bytes);
+    // Output frames are one-way receiver data and never enter the collab ops handle.
+    case 'output': return null;
   }
 }

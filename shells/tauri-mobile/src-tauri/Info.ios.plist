@@ -17,6 +17,15 @@
           <string>TaoSceneDelegate</string>
         </dict>
       </array>
+      <key>UIWindowSceneSessionRoleExternalDisplayNonInteractive</key>
+      <array>
+        <dict>
+          <key>UISceneConfigurationName</key>
+          <string>LollyOutputScene</string>
+          <key>UISceneDelegateClassName</key>
+          <string>LollyOutputSceneDelegate</string>
+        </dict>
+      </array>
     </dict>
   </dict>
   <key>CFBundleURLTypes</key>
