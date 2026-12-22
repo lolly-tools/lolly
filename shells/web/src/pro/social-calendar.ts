@@ -39,7 +39,7 @@ import type {
   LensRowShape,
   RowMetaSummary,
 } from './factory-lenses.ts';
-import { editorialFromMeta, renderSocialComposerPanel } from './social-calendar-composer.ts';
+import { slotResultsText, editorialFromMeta, renderSocialComposerPanel } from './social-calendar-composer.ts';
 import { saveBlob } from './zip.ts';
 
 export type CalendarSubView = 'agenda' | 'week' | 'month' | 'channels';
@@ -422,6 +422,7 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
         row.values.workCellKey = matched?.cellKey ?? slots[i]!.cellKey!;
         if (matched?.deliveryState) row.values.deliveryState = matched.deliveryState;
         if (matched?.publishedUrl) row.values.publishedUrl = matched.publishedUrl;
+        if (matched?.results) row.values.results = matched.results;
       });
       deps.onStatusMessage(`Synced ${activePairs.length} calendar slot(s) with Lolly Work campaign "${res.campaign.name}".`);
       deps.requestRepaint();
@@ -456,6 +457,9 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
         ...(item.editorial?.ctaLabel ? { ctaLabel: item.editorial.ctaLabel } : {}),
         ...(item.editorial?.utmUrl ? { utmUrl: item.editorial.utmUrl } : {}),
         ...(item.editorial?.hashtags?.length ? { hashtags: [...item.editorial.hashtags] } : {}),
+        ...(item.editorial?.aiGenerated ? { aiGenerated: true } : {}),
+        ...(item.editorial?.contentWarning ? { contentWarning: item.editorial.contentWarning } : {}),
+        ...(item.results ? { results: item.results } : {}),
         workCampaignId: item.campaignId || campaignId,
         workCellKey: item.cellKey,
       };
@@ -581,6 +585,13 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
       assigneeChip.className = 'pro-cal-chip';
       assigneeChip.textContent = meta.assignee.startsWith('@') ? meta.assignee : `@${meta.assignee}`;
       metaRow.append(assigneeChip);
+    }
+    const totals = slotResultsText(meta.results);
+    if (totals) {
+      const line = doc.createElement('span');
+      line.className = 'pro-cal-results';
+      line.textContent = totals;
+      metaRow.append(line);
     }
     if (meta.publishedUrl && /^https?:\/\//i.test(meta.publishedUrl) && safeHref(meta.publishedUrl)) {
       const pubLink = doc.createElement('a');
@@ -931,8 +942,11 @@ export function createSocialCalendarCoordinator<R extends LensRowShape>(
           channel: meta.channel,
         },
       });
-      const nextStatus: ScheduleStatusV1 = mode === 'schedule-work' ? 'scheduled' : 'published';
-      const nextDeliveryState = mode === 'schedule-work' ? 'queued' : 'delivered';
+      // A platform can still be processing a video, or a reviewer may have to answer first.
+      const receiptState = outcome.receipt?.state;
+      const waiting = mode === 'schedule-work' || (receiptState !== undefined && receiptState !== 'delivered');
+      const nextStatus: ScheduleStatusV1 = receiptState === 'awaiting-approval' ? 'in-review' : waiting ? 'scheduled' : 'published';
+      const nextDeliveryState = waiting ? receiptState ?? 'queued' : 'delivered';
       row.values.status = nextStatus;
       row.values.deliveryState = nextDeliveryState;
       if (outcome.url) row.values.publishedUrl = outcome.url;

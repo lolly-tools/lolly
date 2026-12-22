@@ -3,8 +3,8 @@
 Your team finishes a poster, and it has to reach the campaign archive or social feed exactly as approved.
 Delivery sends one finished Lolly export to a destination your organisation owns: S3-compatible
 storage (such as AWS S3, MinIO, Ceph RGW or Garage), WebDAV (including Nextcloud and ownCloud),
-an HMAC-signed HTTPS receiver, Brandfolder, Cloudinary, or a governed social channel (`bluesky`,
-`mastodon`, `linkedin` or `discord`).
+an HMAC-signed HTTPS receiver, Brandfolder, Cloudinary, or a social channel your organisation owns, from
+Instagram and YouTube to Mastodon and PeerTube.
 
 <!--i:eti-external-link-->
 ## How delivery differs from a source
@@ -46,10 +46,7 @@ into write authority, so the two keep separate contracts, registries and secrets
 | `cloudinary` | JSON `{ "apiKey", "apiSecret" }` | reads the original back and compares SHA-256 | no; an id collision is never replaced |
 | `optimizely-cmp` | OAuth client JSON `{ "clientId", "clientSecret" }` or `bearer:<token>` | uploads to the presigned CMP storage URL, creates the library asset (plus any Release Packet sidecar) and attaches to `taskId` when configured | no; assets and task attachments stay in Optimizely CMP |
 | `git-pr` | a GitHub or GitLab personal or project access token | commits the file (and optional Release Packet JSON) on a new branch and opens a pull or merge request, recording `commitSha`, `branch` and `prUrl` | close the pull or merge request and delete the branch on the forge |
-| `bluesky` | JSON `{ "service", "identifier", "appPassword" }` | uploads the media blob and records the AT Protocol post URI | no; feed posts are public publications |
-| `mastodon` | JSON `{ "server", "accessToken" }` | uploads media with alt text and records the status URL | no; status deletion stays in Mastodon |
-| `linkedin` | JSON `{ "accessToken", "authorUrn" }` | initialises upload, sends bytes and records the share URN | no; posts publish to the configured feed |
-| `discord` | an HTTPS Discord webhook URL | posts with `?wait=true` and records the attachment URL | no; channel messages stay under Discord moderation |
+| [social channels](#configure-governed-social-media-destinations) | see [provider options](configuration.md#delivery) | records the post id, and the post address when the platform gives one | no; delete the post on the platform |
 
 S3, WebDAV and signed HTTPS refuse redirects, and Brandfolder refuses API and upload redirects.
 S3 and WebDAV receipts record
@@ -339,19 +336,49 @@ Profile stay separate and remain available beside organisation targets.
   "formats": ["png", "jpg", "gif", "pdf"],
   "approvalChain": "social-signoff",
   "options": {
+    "authorUrn": "urn:li:organization:123456",
     "visibility": "PUBLIC"
   }
 }
 ```
 
-- `bluesky` posts images (`png`, `jpg`, `jpeg`, `webp`, `gif`, up to 1 MB) over AT Protocol XRPC,
-  attaching UTF-8 byte-slice rich-text facets for links and `#hashtags` plus image alt text.
-- `mastodon` uploads media with its `description` (alt text) to `/api/v2/media`, waits for async
-  processing when needed, and publishes a status up to 500 characters.
-- `linkedin` uploads images or documents (`pdf`, `pptx`, `docx`) to `/rest/images` or
-  `/rest/documents` and creates a post on `/rest/posts` with commentary up to 3,000 characters.
-- `discord` posts the signed file attachment and optional message copy (up to 2,000 characters) to
-  the configured HTTPS channel webhook.
+| Kind | Takes | Before the first post |
+|---|---|---|
+| `facebook` | images, `mp4` | a Page token, and Meta app review to post for other people's Pages |
+| `instagram` | `jpg`, `mp4` | a professional account and Meta app review |
+| `threads` | `png`, `jpg`, `mp4` | a Threads token and Meta app review |
+| `tiktok` | `mp4`, `webm`, `jpg`, `webp` | an app TikTok has audited; until then every post stays private |
+| `youtube` | `mp4`, `webm` | the `youtube.upload` and `youtube.readonly` scopes, and a Google API audit; until then uploads stay private |
+| `linkedin` | `png`, `jpg`, `gif`, `pdf`, `mp4` | the Community Management API for a company page |
+| `bluesky` | `png`, `jpg`, `webp`, up to 1 MB | an app password |
+| `mastodon` | images, `mp4`, `webm`, `mp3` | an access token; Pixelfed and GoToSocial use this kind too |
+| `peertube` | `mp4`, `webm` | an account on the server |
+| `misskey` | images, `mp4`, `webm`, `mp3` | an access token |
+| `lemmy` | images | an account on the server |
+| `discord` | images, `mp4`, `webm`, `pdf` | a channel webhook |
+
+- **Text limits.** Lolly Work trims a post to the platform's limit. Mastodon and Misskey servers
+  state their own, so Lolly Work asks the server.
+- **AI label and content warning.** `aiGenerated` sets the platform's own label on Instagram,
+  Threads, TikTok, YouTube and PeerTube. `contentWarning` uses the platform's own setting where
+  there is one, and opens the text of the post elsewhere.
+- **Files fetched by the platform.** Instagram, Threads, Facebook video and TikTok photos fetch
+  the file from Lolly Work, so `instance.baseUrl` must be a public HTTPS address. The signed
+  address works only while that delivery runs.
+- **Waiting for the platform.** A video that is still processing leaves the delivery `queued`.
+  Lolly Work looks again every 30 seconds and gives up after two hours.
+- **Tokens that change.** TikTok, Instagram and Threads replace a token when it is used. Set
+  `LW_CREDENTIAL_SECRET` so the new token can be stored sealed. TikTok does not work without this.
+- **Right account.** TikTok and YouTube credentials are matched to `openId` or `channelId` before
+  anything is sent.
+
+### See how a post did
+
+Lolly Work reads the public totals of each published post: views, likes, comments, shares, saves
+and clicks, as far as the platform reports them. The first read is 15 minutes after publishing,
+then hourly, slower after a day, and finished after 30 days. No names or audiences are kept.
+Totals show on the campaign calendar and in Batch. LinkedIn reports totals for a company page only,
+and needs `rw_organization_admin`. Set `delivery.results` to `false` to turn the reads off.
 
 ### Editorial sidecars, scheduled publishing and Content Calendar coordination
 
@@ -359,10 +386,11 @@ Social and campaign sends carry editorial copy alongside the signed media bytes:
 
 - **`x-lolly-editorial` header.** On `POST /api/v1/destinations/:id/deliveries`, the shell may send
   at most 8 KiB of base64url-encoded UTF-8 JSON containing `title`, `postCopy`, `altText`,
-  `ctaLabel`, `utmUrl`, `hashtags`, `channel`, `publishAt`, `timezone` and `embargoUntil`. Lolly
+  `ctaLabel`, `utmUrl`, `hashtags`, `aiGenerated`, `contentWarning`, `channel`, `publishAt`,
+  `timezone` and `embargoUntil`. Lolly
   Work validates and records this metadata in a `lolly/release-packet-v1` sidecar bound to the
   delivery's SHA-256 digest, then supplies the exact copy, alt text, hashtags and UTM URL to
-  `bluesky`, `mastodon`, `linkedin`, `discord` and `https` adapters.
+  the social and `https` adapters.
 - **Scheduled release (`deliverNotBefore`).** Passing `?deliverNotBefore=<ISO-8601>` stages the
   verified bytes in `queued` state (or `awaiting-approval` until its approval chain finishes). Lolly
   Work's delivery scheduler holds egress until `deliverNotBefore` arrives, then publishes the

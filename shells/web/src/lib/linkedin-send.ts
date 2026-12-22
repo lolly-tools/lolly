@@ -56,7 +56,7 @@ const SCOPES = 'openid profile w_member_social';
 
 /** Every versioned REST call carries this. One constant, so a version bump is
  *  one edit - LinkedIn dates its API and retires versions on a schedule. */
-export const LINKEDIN_VERSION = '202608';
+export const LINKEDIN_VERSION = '202611';
 
 /** The loopback ports the desktop leg may bind, in order. Each one must be
  *  registered on the LinkedIn app as `http://localhost:<port>/oauth-return`. */

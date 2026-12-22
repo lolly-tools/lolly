@@ -42,9 +42,11 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
   windows, `.ics` social calendar feeds and HMAC inbound webhook triggers (`/api/v1/triggers*`).
   Signed links that expire and that you can turn off, including guest links. See
   [Share renders and links](sharing.md) and [Render jobs and batches](renders.md).
-- **Delivery.** Send finished exports to 11 destination kinds: S3-compatible storage, WebDAV, a
+- **Delivery.** Send finished exports to 19 destination kinds: S3-compatible storage, WebDAV, a
   signed HTTPS receiver, Brandfolder, Cloudinary, Optimizely CMP, Git pull requests on GitHub or
-  GitLab, Bluesky, Mastodon, LinkedIn or Discord. Supports optional human approval, scheduled
+  GitLab, Facebook, Instagram, Threads, TikTok, YouTube, LinkedIn, Bluesky, Mastodon, PeerTube,
+  Misskey, Lemmy and Discord. The social adapters are tested against fixtures, not live accounts.
+  Supports optional human approval, scheduled
   releases (`deliverNotBefore`) and signed `lolly/release-packet-v1` editorial sidecars. See
   [Organisation delivery destinations](delivery.md).
 - **Approvals.** Ordered chains with `any`, quorum and `all` rules. Separation of duties.

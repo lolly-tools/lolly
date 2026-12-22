@@ -259,6 +259,10 @@ test('mastodon: send uploads media then posts the status, returning its url', as
   const post = calls.find(c => c.url.includes('/statuses'))!;
   const body = JSON.parse(String(post.init?.body)) as { media_ids: string[]; status: string };
   assert.deepEqual(body.media_ids, ['m1']);
+
+  await target.send({ bytes: new Uint8Array([1]), name: 'poster', format: 'png', mime: 'image/png', editorial: { postCopy: 'Hello', contentWarning: 'Flashing lights' } });
+  const warned = JSON.parse(String(calls.at(-1)!.init?.body)) as Record<string, unknown>;
+  assert.deepEqual([warned.status, warned.spoiler_text, warned.sensitive], ['Hello', 'Flashing lights', true]);
 });
 
 test('mastodon: a dead session reads as connect-again, and 413 as a size sentence', async () => {

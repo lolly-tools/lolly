@@ -570,9 +570,10 @@ No destination exists by default, so an unconfigured instance sends nothing anyw
 | Key | Default | What it does |
 |---|---|---|
 | `maxBytes` | `67108864` | instance-wide per-delivery cap (64 MiB) |
+| `results` | `true` | read public totals back for published posts; `false` turns the reads off |
 | `destinations` | `[]` | fixed, config-managed outbound targets |
 | `destinations[].id` | - | stable lowercase/dash id; also the `destination:<id>` RBAC resource |
-| `destinations[].kind` | - | `s3`, `webdav`, `https`, `brandfolder`, `cloudinary`, `optimizely-cmp`, `git-pr`, `bluesky`, `mastodon`, `linkedin`, or `discord` |
+| `destinations[].kind` | - | `s3`, `webdav`, `https`, `brandfolder`, `cloudinary`, `optimizely-cmp`, `git-pr`, `facebook`, `instagram`, `threads`, `tiktok`, `youtube`, `linkedin`, `bluesky`, `mastodon`, `peertube`, `misskey`, `lemmy` or `discord` |
 | `destinations[].label` | - | member-visible name |
 | `destinations[].credentialRef` | - | environment variable containing the write credential; never sent to a shell |
 | `destinations[].enabled` | `false` | kill switch; only explicitly enabled targets are visible or writable |
@@ -594,9 +595,17 @@ Provider options and credential forms:
 | `cloudinary` | `cloudName` (required), `region`, `folderMode` (`"dynamic"`), `assetFolder`, `publicIdPrefix` | JSON `{ "apiKey", "apiSecret" }` |
 | `optimizely-cmp` | `baseUrl` (default `https://api.cmp.optimizely.com`), `tokenUrl`, `uploadOrigins`, `folderId`, `taskId`, `labels` | OAuth client JSON or bearer token |
 | `git-pr` | `forge` (`"github"` or `"gitlab"`), `repository` (`"owner/repo"` or GitLab path), `projectId`, `baseBranch`, `pathPrefix`, `branchPrefix`, `apiBaseUrl`, `commitTitle`, `prTitle`, `prBody` | forge personal/project access token |
-| `bluesky` | `service` (AT Protocol PDS URL, optional), `maxBytes` | JSON `{ "service"?, "identifier", "appPassword" }` |
-| `mastodon` | `visibility` (`"public"`, `"unlisted"`, `"private"`) | JSON `{ "server", "accessToken" }` |
-| `linkedin` | `visibility` (`"PUBLIC"` or `"CONNECTIONS"`) | JSON `{ "accessToken", "authorUrn" }` |
+| `facebook` | `pageId` (required), `videoAs` (`"reel"` or `"video"`), `graphVersion` | Page access token |
+| `instagram` | `userId` (required), `login` (`"instagram"` or `"facebook"`), `graphVersion` | long-lived access token |
+| `threads` | `userId` (required) | long-lived access token |
+| `tiktok` | `openId` (required), `privacy` (default `"SELF_ONLY"`), `allowComments`, `allowDuet`, `allowStitch`, `ownBrand`, `paidPartnership` | JSON `{ "clientKey", "clientSecret", "refreshToken" }` |
+| `youtube` | `channelId` (required), `madeForKids` (required), `privacy` (default `"public"`), `categoryId`, `notifySubscribers` | OAuth client JSON `{ "clientId", "clientSecret", "refreshToken" }` |
+| `linkedin` | `authorUrn` (required), `visibility` (`"PUBLIC"` or `"CONNECTIONS"`) | access token or OAuth client JSON |
+| `bluesky` | `handle`, `serviceUrl` (default `https://bsky.social`), `maxBytes` | JSON `{ "identifier", "appPassword" }` |
+| `mastodon` | `instanceUrl` (required), `visibility` (`"public"`, `"unlisted"`, `"private"`), `maxChars` | access token |
+| `peertube` | `instanceUrl` (required), `channelId` (required), `privacy`, `licence`, `category` | JSON `{ "username", "password" }` |
+| `misskey` | `instanceUrl` (required), `visibility` (`"public"`, `"home"`, `"followers"`), `localOnly` | access token |
+| `lemmy` | `instanceUrl` (required), `community` (required) | JSON `{ "username", "password" }` |
 | `discord` | `username` (optional webhook display override) | HTTPS Discord webhook URL |
 
 For S3, `endpoint` selects MinIO, Ceph, Garage, UpCloud or another compatible store;

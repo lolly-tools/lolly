@@ -87,6 +87,8 @@ export const SOCIAL_SCHEDULE_KEYS = [
   'utmUrl',
   'hashtags',
   'firstComment',
+  'aiGenerated',
+  'contentWarning',
   'destinationId',
   'status',
   'assignee',

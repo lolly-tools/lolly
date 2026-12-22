@@ -203,6 +203,8 @@ describe('shells/web/pro social-calendar', () => {
           utmUrl: 'https://suse.com/summit?utm_source=linkedin',
           hashtags: ['SUSE', 'Linux'],
           firstComment: 'Slides in thread',
+          aiGenerated: true,
+          contentWarning: 'Flashing lights',
           destinationId: 'org:linkedin-main',
           status: 'scheduled',
           assignee: '@ada',
@@ -231,6 +233,8 @@ describe('shells/web/pro social-calendar', () => {
     assert.equal(meta.hasExplicitAltText, true);
     assert.deepEqual(meta.hashtags, ['SUSE', 'Linux']);
     assert.equal(meta.firstComment, 'Slides in thread');
+    assert.equal(meta.aiGenerated, true);
+    assert.equal(meta.contentWarning, 'Flashing lights');
     assert.equal(meta.destinationId, 'org:linkedin-main');
     assert.equal(meta.status, 'scheduled');
     assert.equal(meta.assignee, '@ada');
@@ -299,6 +303,7 @@ describe('shells/web/pro social-calendar', () => {
             cellKey: s.cellKey ?? `cell-${idx}`,
             toolId: s.toolId,
             format: s.format,
+            results: { views: 18_200, likes: 0 },
           })),
         };
       },
@@ -414,6 +419,27 @@ describe('shells/web/pro social-calendar', () => {
       await new Promise((r) => setTimeout(r, 15));
       assert.equal(syncedRequests.length, 1);
       assert.equal(syncedRequests[0]!.slots.length, 3);
+
+      assert.match(lensHost.querySelector('.pro-cal-results')?.textContent ?? '', /^Views 18[.,]2K · Likes 0$/i);
+
+      // LinkedIn has neither setting; Instagram has the AI label and Mastodon has the warning.
+      const shown = () => ['aiGenerated', 'contentWarning'].filter((f) => lensHost.querySelector(`[data-cal-field="${f}"]`));
+      const pickChannel = async (id: string) => {
+        const select = lensHost.querySelector<HTMLSelectElement>('[data-cal-field="channel"]')!;
+        select.value = id;
+        select.dispatchEvent(new window.Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 10));
+      };
+      assert.deepEqual(shown(), []);
+      await pickChannel('instagram');
+      assert.deepEqual(shown(), ['aiGenerated']);
+      const ai = lensHost.querySelector<HTMLInputElement>('[data-cal-field="aiGenerated"]')!;
+      ai.checked = true;
+      ai.dispatchEvent(new window.Event('change', { bubbles: true }));
+      assert.equal(patchedSlots.at(-1)!.patch.editorial?.aiGenerated, true);
+      await pickChannel('mastodon');
+      assert.deepEqual(shown(), ['contentWarning']);
+      await pickChannel('linkedin');
 
       // Post now -> compiles & signs C2PA row, sends with editorial, records publishedUrl & status
       const postNowBtn = lensHost.querySelector<HTMLButtonElement>('[data-cal-act="post-now"]')!;

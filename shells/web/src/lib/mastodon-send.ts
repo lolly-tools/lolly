@@ -32,7 +32,7 @@ import {
   cacheToken, cachedToken, getConnection, hasConnection, removeConnection, saveConnection,
 } from './provider-connections.ts';
 import { isTauriShell } from './instance-choice.ts';
-import { composeSocialPostText, type SendTarget } from './send-target.ts';
+import { composeSocialPostText, countGraphemes, type SendTarget } from './send-target.ts';
 
 const KIND = 'mastodon';
 const SCOPES = 'write:media write:statuses read:accounts';
@@ -139,7 +139,8 @@ export function mastodonSendTarget(): SendTarget {
       const { server, token } = await mastodonToken();
       const auth = { Authorization: `Bearer ${token}` };
       const mediaDescription = editorial?.altText || editorial?.title || name;
-      const statusText = composeSocialPostText(editorial, name, 500);
+      const warning = editorial?.contentWarning?.trim() ?? '';
+      const statusText = composeSocialPostText({ ...editorial, contentWarning: undefined }, name, 500 - countGraphemes(warning));
       const form = new FormData();
       form.append('file', new Blob([bytes as BlobPart], { type: mime || 'application/octet-stream' }), name);
       form.append('description', mediaDescription);
@@ -161,7 +162,7 @@ export function mastodonSendTarget(): SendTarget {
       const post = await providerFetch(`${server}/api/v1/statuses`, {
         method: 'POST',
         headers: { ...auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: statusText, media_ids: [media.id], visibility: 'public' }),
+        body: JSON.stringify({ status: statusText, media_ids: [media.id], visibility: 'public', ...(warning ? { spoiler_text: warning, sensitive: true } : {}) }),
       });
       if (!post.ok) throw new Error(t('Mastodon post failed ({status})', { status: post.status }));
       const status = await post.json() as { url?: string };

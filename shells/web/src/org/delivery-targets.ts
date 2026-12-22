@@ -83,6 +83,8 @@ export function encodeEditorialHeader(payload: Pick<SendPayload, 'editorial' | '
     const cleanTags = ed.hashtags.map((h) => h.trim()).filter(Boolean);
     if (cleanTags.length) body.hashtags = cleanTags;
   }
+  if (ed?.aiGenerated) body.aiGenerated = true;
+  if (ed?.contentWarning?.trim()) body.contentWarning = ed.contentWarning.trim();
   if (sch?.channel?.trim()) body.channel = sch.channel.trim();
   if (sch?.publishAt?.trim()) body.publishAt = sch.publishAt.trim();
   if (sch?.timezone?.trim()) body.timezone = sch.timezone.trim();
