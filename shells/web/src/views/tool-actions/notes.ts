@@ -245,7 +245,14 @@ export async function exportTunes(ta: ActionsCtx): Promise<TuneSource[]> {
   return prov.distinctTunes(tunes);
 }
 
-/** Paint the pre-export lines: which tunes the credential will record. Hidden when none. */
+/** The recordings the tool's own sound was cut from, read from the credential of that sound. */
+async function exportRecordings(ta: ActionsCtx): Promise<string[]> {
+  const fmt = ta.formatEl?.value || ta.initialFmt || '';
+  const id = ta.hasToolAudioInput && (ta.formatRules.isVideoFmt(fmt) || isAudioFmt(fmt)) ? ta.audio.toolAudioRef()?.id : undefined;
+  return id ? (await import('../../lib/recording-provenance.ts')).recordingsOfAsset(ta.host, id) : [];
+}
+
+/** Paint the pre-export lines: which tunes and recordings the credential will record. Hidden when none. */
 export async function fillSongNote(ta: ActionsCtx): Promise<void> {
   const slot = ta.el?.querySelector<HTMLElement>('[data-song-note]');
   if (!slot) return;
@@ -264,8 +271,11 @@ export async function fillSongNote(ta: ActionsCtx): Promise<void> {
     const prov = await import('../../lib/tune-provenance.ts');
     tuneLines = prov.tuneNoteLines(tunes, { withMaker: await prov.usesDetails(ta.host) });
   }
+  const recordings = on ? await exportRecordings(ta).catch(() => []) : [];
+  if (recordings.length) tuneLines.push((await import('../../lib/recording-provenance.ts')).recordingNoteLine(recordings));
   if (seq !== ta.songNoteSeq) return;
   ta.tuneNoteNames = tunes.map((tune) => tune.name);
+  ta.recordingNoteNames = recordings;
   if (!tuneLines.length) {
     slot.hidden = true;
     slot.replaceChildren();
@@ -295,13 +305,14 @@ export function scheduleSongNote(ta: ActionsCtx): void {
 
 /**
  * After an export: say what the delivered file's Content Credentials record about
- * its tunes, read from its bytes in one pass. Silent when the sheet
+ * its tunes and recordings, read from its bytes in one pass. Silent when the sheet
  * promised neither.
  */
 export async function reportSongRecord(ta: ActionsCtx, blob: Blob | null): Promise<void> {
   const slot = ta.el?.querySelector<HTMLElement>('[data-song-note]');
   const promisedTunes = ta.tuneNoteNames ?? [];
-  if (!slot || !blob || !promisedTunes.length) return;
+  const promisedRecordings = ta.recordingNoteNames ?? [];
+  if (!slot || !blob || !(promisedTunes.length || promisedRecordings.length)) return;
   const seq = (ta.songNoteSeq ?? 0) + 1;
   ta.songNoteSeq = seq;
   const prov = await import('../../lib/tune-provenance.ts');
@@ -318,6 +329,13 @@ export async function reportSongRecord(ta: ActionsCtx, blob: Blob | null): Promi
   if (promisedTunes.length && !recorded) say('guide-absent', prov.tuneNotCheckedLine());
   else if (promisedTunes.length && recorded) {
     const { found, missing } = prov.tuneRecordLines(promisedTunes, recorded.tunes);
+    if (found) say('guide-fact', found);
+    if (missing) say('guide-absent', missing);
+  }
+  if (promisedRecordings.length) {
+    const { recordingRecordLines } = await import('../../lib/recording-provenance.ts');
+    if (seq !== ta.songNoteSeq) return;
+    const { found, missing } = recorded ? recordingRecordLines(promisedRecordings, recorded.recordings) : { found: null, missing: t('Content Credentials not checked: file too large') };
     if (found) say('guide-fact', found);
     if (missing) say('guide-absent', missing);
   }

@@ -41,7 +41,8 @@
     .rec-moments li:is(.is-active, :focus-within, :has(:checked)) .rec-dash { margin-inline: 0; }
     .rec-moments li:is(.is-active, :focus-within, :has(:checked)) [data-length] { margin-inline-start: var(--sp-2); }
   }
-  .rec-foot { display: flex; align-items: center; gap: var(--sp-6); margin-top: var(--sp-6); font-size: var(--fs-md); }
+  .rec-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-6); margin-top: var(--sp-6); font-size: var(--fs-md); }
   .rec-foot label { display: inline-flex; align-items: center; gap: var(--sp-2); }
+  .rec-foot label[hidden] { display: none; }
   .rec-foot .btn { margin-inline-start: auto; }
 }

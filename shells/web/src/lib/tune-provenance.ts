@@ -37,6 +37,7 @@ import { TUNE_CREDIT, TUNE_LICENCE, tuneIngredient, type TuneOrigin } from '../.
 import { ENGINE_VERSION } from '../../../../engine/src/version.ts';
 import { LOFI_TUNE_FORMAT, lofiTuneBytes, lofiTuneFromBytes, lofiTuneFromMeta, type LofiTuneRecipe } from './lofi-tune.ts';
 import { lofiStationName } from './neurospicy-lofi.ts';
+import { recordingsCut } from './recording-provenance.ts';
 import { t, tRaw } from '../i18n.ts';
 
 /** `meta.madeIn` on a tune saved from the music generator. */
@@ -341,11 +342,11 @@ export const tuneNotCheckedLine = (): string => t('The tune record was not check
 export const MAX_READBACK_BYTES = 512 * 1024 * 1024;
 
 /**
- * The saved tunes the delivered file's Content Credentials
+ * The saved tunes and cut recordings the delivered file's Content Credentials
  * record, read from its bytes in one pass. `null` when the file was too large to read
  * back here; empty lists when it holds no valid credential.
  */
-export async function recordedSourceNames(blob: Blob): Promise<{ tunes: string[] } | null> {
+export async function recordedSourceNames(blob: Blob): Promise<{ tunes: string[]; recordings: string[] } | null> {
   if (blob.size > MAX_READBACK_BYTES) return null;
   try {
     const [{ verifyC2pa }, { isTuneIngredient }] = await Promise.all([
@@ -353,12 +354,12 @@ export async function recordedSourceNames(blob: Blob): Promise<{ tunes: string[]
       import('../../../../engine/src/tune-provenance.ts'),
     ]);
     const report = await verifyC2pa(new Uint8Array(await blob.arrayBuffer()));
-    if (report.state !== 'valid') return { tunes: [] };
+    if (report.state !== 'valid') return { tunes: [], recordings: [] };
     const records = report.ingredients ?? [];
     const titles = (keep: (r: (typeof records)[number]) => boolean): string[] => records.filter(keep).map((r) => r.title ?? '').filter(Boolean);
-    return { tunes: titles(isTuneIngredient) };
+    return { tunes: titles(isTuneIngredient), recordings: recordingsCut(report.history) };
   } catch {
-    return { tunes: [] };
+    return { tunes: [], recordings: [] };
   }
 }
 

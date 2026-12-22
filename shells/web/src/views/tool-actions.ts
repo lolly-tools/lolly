@@ -237,6 +237,7 @@ function renderActions(
   ta.genWavKey = '';
   ta.songWavUrl = null; // a saved tune's audition WAV, revoked when replaced
   ta.tuneNoteNames = []; // and the saved tunes
+  ta.recordingNoteNames = [];
   ta.songNoteSeq = 0;
   ta.songNoteTimer = null;
 

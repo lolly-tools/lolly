@@ -11,6 +11,8 @@ import { momentWords, type MomentSpan } from '../../../../engine/src/recording-m
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { formatCaptions } from '../lib/caption-format.ts';
 import type { DerivedHost } from '../lib/derived-asset.ts';
+import { recordingCutStep, recordingSource, type RecordingSource } from '../lib/recording-provenance.ts';
+import { t } from '../i18n.ts';
 
 /** Room around a cut, so the first and last sounds are whole. Never into a neighbouring word. */
 const LEAD_S = 0.1;
@@ -54,20 +56,33 @@ export function recordingName(file: File): string {
 
 interface Clip { cut: { start: number; end: number }; id: string; name: string }
 
+/** Sign one clip. Throws when nothing was written, so a promised credential is never missing. */
+async function signClip(host: RecordingHost, clip: Blob, source: RecordingSource, { cut, name }: Clip): Promise<Blob> {
+  const { stampDerivedC2pa } = await import('../bridge/export.ts');
+  const signed = await stampDerivedC2pa(host as HostV1, clip, 'wav', {
+    title: name, tool: 'Batch', actions: [recordingCutStep(source, cut)], ingredients: [source.ingredient],
+  });
+  // The same blob comes back when no credential was written.
+  if (signed === clip) throw new Error(t('Content Credentials could not be added'));
+  return signed;
+}
+
 /**
- * Cut every clip, then store them all or none. `live` is asked before each write, so work
+ * Cut and sign every clip, then store them all or none. `live` is asked before each write, so work
  * left behind by a change of account or recording stops without filling the library.
  */
-async function storeClips(host: RecordingHost, rec: Recording, clips: readonly Clip[], live: () => boolean): Promise<AssetRef[]> {
+async function storeClips(host: RecordingHost, rec: Recording, clips: readonly Clip[], sign: boolean, live: () => boolean): Promise<AssetRef[]> {
   const trim = host.media?.trim, upload = host.assets._uploadUserAsset;
   if (!trim || !upload) throw new Error('This shell cannot cut sound.');
   const check = (): void => { if (!live()) throw new DOMException('The recording was closed.', 'AbortError'); };
   const bytes = new Uint8Array(await rec.file.arrayBuffer());
+  const source = sign ? await recordingSource(rec.file, bytes) : null;
   const sounds: Array<{ blob: Blob; durationMs: number }> = [];
-  for (const { cut } of clips) {
+  for (const item of clips) {
     check();
-    const clip = await trim.call(host.media, bytes, { ...cut, audioOnly: 'wav', sourceName: rec.file.name, sourceMime: rec.file.type });
-    sounds.push({ blob: new Blob([clip.bytes as BlobPart], { type: clip.mime }), durationMs: Math.round(clip.durationAfter * 1000) });
+    const clip = await trim.call(host.media, bytes, { ...item.cut, audioOnly: 'wav', sourceName: rec.file.name, sourceMime: rec.file.type });
+    const blob = new Blob([clip.bytes as BlobPart], { type: clip.mime });
+    sounds.push({ blob: source ? await signClip(host, blob, source, item) : blob, durationMs: Math.round(clip.durationAfter * 1000) });
   }
   const refs: AssetRef[] = [], tried: string[] = [];
   try {
@@ -90,7 +105,7 @@ async function storeClips(host: RecordingHost, rec: Recording, clips: readonly C
 export async function momentRows<R extends MomentRow>(
   rec: Recording,
   spans: readonly MomentSpan[],
-  want: { quotes: boolean; audiograms: boolean },
+  want: { quotes: boolean; audiograms: boolean; credentials: boolean },
   deps: { host: RecordingHost; newRow(): R; loadManifest(id: string): Promise<ToolManifest>; now?: number; live?(): boolean },
 ): Promise<R[]> {
   const name = recordingName(rec.file);
@@ -111,7 +126,7 @@ export async function momentRows<R extends MomentRow>(
     const clips = spans.map((span, i): Clip => ({
       cut: momentCut(rec.words, span), id: `user/audio/${now}-${slug}-${number(i)}.wav`, name: `${name} ${number(i)}`,
     }));
-    const sounds = await storeClips(deps.host, rec, clips, deps.live ?? (() => true));
+    const sounds = await storeClips(deps.host, rec, clips, want.credentials, deps.live ?? (() => true));
     for (const [i, span] of spans.entries()) {
       const { cut } = clips[i]!;
       const lead = span.start - cut.start;

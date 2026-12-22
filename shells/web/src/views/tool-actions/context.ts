@@ -217,6 +217,8 @@ export interface ActionsCtx {
   songWavUrl: string | null;
   /** The saved tunes the export sheet last said the next export's credential records (notes.ts). */
   tuneNoteNames: string[];
+  /** The same for the recordings the tool's own sound was cut from. */
+  recordingNoteNames: string[];
   /** Bumped per song-note paint, so a slower earlier check never paints over a newer one. */
   songNoteSeq: number;
   /** Debounce for the song note after an input change. */

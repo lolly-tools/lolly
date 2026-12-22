@@ -129,7 +129,7 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
   const say = root.querySelector<HTMLElement>('.rec-say')!;
   const player = root.querySelector('audio')!;
   let playing = -1, stopAt = 0;
-  const want = { quotes: true, audiograms: !!host.media?.trim };
+  const want = { quotes: true, audiograms: !!host.media?.trim, credentials: true };
 
   const row = (i: number): HTMLElement | null => body.querySelector(`[data-moment="${i}"]`);
   const markPlaying = (i: number): void => {
@@ -181,16 +181,19 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
     const n = kept * (Number(want.quotes) + Number(want.audiograms));
     const button = body.querySelector<HTMLButtonElement>('[data-add]')!;
     button.disabled = !n || !!s.adding;
+    // Only a sound clip carries one.
+    const credentials = body.querySelector<HTMLElement>('[data-want="credentials"]')?.parentElement;
+    if (credentials) credentials.hidden = !want.audiograms;
     button.textContent = s.adding ? t('Adding…') : n ? t('Add {n}', { n: String(n) }) : t('Add');
   };
 
   const paintHeard = (s: Session): void => {
     if (!s.picks.length) { status.textContent = s.words.length ? t('No moments found') : t('No speech found'); return; }
     status.textContent = '';
-    const output = (id: 'quotes' | 'audiograms', label: string): string =>
+    const output = (id: keyof typeof want, label: string): string =>
       `<label><input type="checkbox" class="field-check" data-want="${id}"${want[id] ? ' checked' : ''}> ${label}</label>`;
     body.innerHTML = `<ol class="rec-moments" aria-label="${t('Moments')}">${s.picks.map(momentHtml).join('')}</ol>
-      <footer class="rec-foot">${output('quotes', t('Quotes'))}${host.media?.trim ? output('audiograms', t('Audiograms')) : ''}
+      <footer class="rec-foot">${output('quotes', t('Quotes'))}${host.media?.trim ? output('audiograms', t('Audiograms')) + output('credentials', t('Content Credentials')) : ''}
         <button type="button" class="btn btn--primary" data-add></button></footer>`;
     for (const i of s.picks.keys()) paintTimes(s, i);
     paintAdd(s);
