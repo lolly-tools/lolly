@@ -92,10 +92,10 @@ Sotto l'indicatore:
 Lolly memorizza nella cache solo le schermate che hai visitato. **Available offline** scarica le parti che ti serviranno, con un'unica barra di avanzamento, e queste continuano a funzionare senza connessione.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (ogni vista, editor e font, comprese le schermate che non hai mai aperto), il **Catalogue** (tutto, oppure **Choose by tag**) e **Guides & docs** (questa documentazione nella tua lingua, screenshot inclusi).
-- <!--i:cpu--> **AI models** - ogni modello sul dispositivo ha la propria riga con la dimensione: voci per il parlato, modelli di upscaling, rimozione dello sfondo, riconoscimento del testo, scansione approfondita di Lolly Verify, credenziale durevole, modello Rewriter, modello di corrispondenza per Ask, rilevatore di testo AI e voci per il canto. Un modello oltre 50 MB è contrassegnato come **large download**.
+- <!--i:cpu--> **AI models** - ogni modello sul dispositivo ha la propria riga con la dimensione: voci per il parlato, modelli di upscaling, rimozione dello sfondo, riconoscimento del testo, scansione approfondita di Lolly Verify, credenziale durevole, modello Rewriter, modello di corrispondenza per Ask, rilevatore di testo AI. Un modello oltre 50 MB è contrassegnato come **large download**.
 - <!--i:wrench--> **Tools** - ogni strumento si scarica singolarmente, oppure **Download all** scarica tutti gli strumenti. Una spunta indica che è pronto per l'uso offline.
 
-**Download everything** in alto scarica l'app, la parte del catalogo che hai scelto, le guide e tutti gli strumenti. Seleziona **Include all the AI models** per aggiungere i modelli, oppure scarica un modello dalla sua riga. Le voci per il canto si scaricano solo dalla propria riga. La policy di un'organizzazione può disattivare i download AI, e in quel caso le righe lo indicano.
+**Download everything** in alto scarica l'app, la parte del catalogo che hai scelto, le guide e tutti gli strumenti. Seleziona **Include all the AI models** per aggiungere i modelli, oppure scarica un modello dalla sua riga. La policy di un'organizzazione può disattivare i download AI, e in quel caso le righe lo indicano.
 
 I download riprendono da dove si sono fermati se li annulli o perdi la connessione. Quando torni online, si aggiornano e scaricano solo ciò che una versione ha cambiato. Se il browser non ha concesso l'archiviazione persistente, **Protect downloads** richiede quel permesso. Senza il permesso, il browser può eliminare i download quando vuole recuperare spazio.
 

@@ -17,7 +17,6 @@
     "@lolly-tools/audio-dock": "workspace:*",
     "@lolly-tools/core": "workspace:*",
     "@lolly-tools/node-shell": "workspace:*",
-    "@lolly-tools/rondo": "workspace:*",
     "@lolly/engine": "workspace:*",
     "@mediabunny/flac-encoder": "^1.66.7",
     "@pdf-lib/fontkit": "^1.1.1",

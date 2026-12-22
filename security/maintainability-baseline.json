@@ -35,14 +35,14 @@
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {
-      "lines": 1701,
+      "lines": 1689,
       "largestFunctionLines": 1001,
       "importFanIn": 6,
-      "importFanOut": 36,
+      "importFanOut": 35,
       "typeEscapes": 13
     },
     "shells/web/src/lib/drop-router.ts": {
-      "lines": 1625,
+      "lines": 1622,
       "largestFunctionLines": 185,
       "importFanIn": 26,
       "importFanOut": 42,
@@ -133,10 +133,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2328,
-      "largestFunctionLines": 1981,
+      "lines": 2285,
+      "largestFunctionLines": 1968,
       "importFanIn": 35,
-      "importFanOut": 78,
+      "importFanOut": 77,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {

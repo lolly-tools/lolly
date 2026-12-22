@@ -64,16 +64,6 @@
       "acceptRequired": false,
       "note": "The publisher states Apache-2.0 for the repository, including its ONNX exports."
     },
-    "sing": {
-      "licence": "OpenRAIL-M (Supertonic-3); Apache-2.0 (wav2vec2 vocabulary); none stated (rondocode-sing files)",
-      "url": "https://huggingface.co/Supertone/supertonic-3",
-      "upstream": { "repo": "Supertone/supertonic-3; facebook/wav2vec2-lv-60-espeak-cv-ft; hi-im-vijay/rondocode-sing", "revision": "3cadd1ee6394adea1bd021217a0e650ede09a323; ae45363bf3413b374fecd9dc8bc1df0e24c3b7f4; 528c7e4eaec2a0a71cb6f02c2169f16ee11c55b1" },
-      "convertedBy": "hi-im-vijay (rondocode-sing)",
-      "converterLicence": "none-stated",
-      "acceptRequired": true,
-      "note": "Supertone's OpenRAIL-M licence has use-based restrictions that bind anyone using the weights; its LICENSE.txt travels with the files. The wav2vec2 vocabulary is under Apache-2.0. The rondocode-sing repository states no licence and no provenance for ContentVec (vec-768.onnx) and the three voice-generator checkpoints (gen_barbara.onnx, gen_kizuna.onnx, gen_rise.onnx), so those four checkpoints are gated by default (sing.provenance-gated) pending Apache-2.0, MIT or OpenRAIL-M replacements.",
-      "offerLine": "Supertonic-3 is under OpenRAIL-M and wav2vec2 is under Apache-2.0; the four unverified voice checkpoints whose source states no licence are gated by default."
-    },
     "trustmark": {
       "licence": "MIT",
       "url": "https://github.com/adobe/trustmark",

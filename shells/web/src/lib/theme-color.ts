@@ -9,7 +9,7 @@
  * calls syncThemeColorMeta once its change is in place.
  *
  * A leaf module with no imports: brand-vars.ts reaches bundles that only want
- * its colour helpers (the Rondo editor frame reads the palette through it), and
+ * its colour helpers, and
  * importing theme.ts there would carry its icons, Jelly and feature flags along.
  */
 

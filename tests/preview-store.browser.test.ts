@@ -46,6 +46,7 @@ const SEED_V26 = async (png: string) => {
       state.createIndex('toolId', 'toolId'); state.createIndex('updatedAt', 'updatedAt'); state.createIndex('history', 'historyKey');
       for (const name of ['profile', 'asset-blob', 'catalog-meta', 'revision-payloads', 'revision-previews', 'revision-usage', 'revision-recovery-payloads']) db.createObjectStore(name);
       db.createObjectStore('asset-meta', { keyPath: 'id' }); db.createObjectStore('user-assets', { keyPath: 'id' });
+      db.createObjectStore('sing-models');
       db.createObjectStore('generated-previews', { keyPath: 'toolId' });
       db.createObjectStore('exports', { keyPath: 'id' }).createIndex('history', 'historyKey');
       db.createObjectStore('revision-documents', { keyPath: 'slot' });
@@ -150,6 +151,7 @@ test('version 26 to 27: the step adds empty stores and drops the old render cach
     }, seed);
     assert.equal(result.afterUpgrade.version, result.afterUpgrade.shipped);
     assert.ok(result.afterUpgrade.stores.includes('preview-blobs') && result.afterUpgrade.stores.includes('state-list'));
+    assert.ok(!result.afterUpgrade.stores.includes('sing-models'), 'retired voice cache is removed');
     assert.ok(!result.afterUpgrade.stores.includes('generated-previews'), 'the old render cache is dropped, not migrated');
     assert.equal(result.afterUpgrade.thumbs, 2, 'the upgrade itself changes no record');
     assert.equal(result.afterUpgrade.lean, 0, 'and builds no lean row');

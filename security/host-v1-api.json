@@ -60,7 +60,7 @@
     "AssetAddInput": {
       "module": "assets.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "0d9dc663dc7bd51a636f7c24e05909cc32de8455fdf491a2a18a57c117dfa655"
+      "sha256": "c2a0100deb9d161b55ab4a765dc9f68e17cc439985b370563f77ec5f9ac0547a"
     },
     "IngredientCredential": {
       "module": "assets.ts",
@@ -90,22 +90,22 @@
     "AudioAPI": {
       "module": "audio.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "bf7bc3a815722479e3726de0aade43bff44c6b5443fb42404ce75eba3aa1a301"
+      "sha256": "b20c9cf4f0a8c7486a40af1c0608232cde8e7661339c123466c9e16c27fe806b"
     },
     "AudioDecodeOpts": {
       "module": "audio.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "5ef68b4a9d3823ad4ad6dd4ca522b2a9938ef495ff63aa557593bcf4ed6c28d5"
+      "sha256": "89959142adf4034ea65e82220cbbd88e19d5dd181aa557cdf44deced785798aa"
     },
     "AudioFinding": {
       "module": "audio.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "e19c48ec635eedfa4268d0789164e8b4ccf7e4ffc416359d959a849913e386e0"
+      "sha256": "774684626b62051132920a656adc631cf1b16658fd4306b21f8da99a0cfb6e6e"
     },
     "AudioDecoded": {
       "module": "audio.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "dd33e250d283a78f0f21ad6d256a40194611ccce0317fdf25bdca254c3adbae2"
+      "sha256": "e0dbdd039886f2eea3e5197a935ed10108cf290529dd4883cd73fd2f686578c9"
     },
     "AudioRepairOpts": {
       "module": "audio.ts",
@@ -170,12 +170,7 @@
     "C2paSignOpts": {
       "module": "c2pa.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "0a948d47175c1cb7cfe187f0a86a1f5947955611b1467ab12cb916e24e79a65f"
-    },
-    "C2paRondoFile": {
-      "module": "c2pa.ts",
-      "kind": "InterfaceDeclaration",
-      "sha256": "bb23443758404c2d4c67192f9c721a099355f4cd872d64e1979b54a649755c07"
+      "sha256": "cd69fa730752653e9210d11c59146675e3af8870f3e51c079c612eeb8a6b76f6"
     },
     "C2paAPI": {
       "module": "c2pa.ts",
@@ -710,7 +705,7 @@
     "HostV1": {
       "module": "host.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "de9d73892a037be9937962d2a448db2891074bcb2936de23e5f845afdf110cbf"
+      "sha256": "5c6967f38135d1a08e1387b7af3fb6802a91d5d0b68fadeb44c27ea2a5994f49"
     },
     "Capability": {
       "module": "host.ts",
@@ -875,12 +870,12 @@
     "ModelFilesOpts": {
       "module": "models.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "0822b7d57d610036dfd1fd24f1bb06d2180b8ce7b9bfe8c227be74469a14545a"
+      "sha256": "df1b546fbcbfd98cb04476395dcd774bea7b3dd3b23ff150ba9b596e19f18b0b"
     },
     "ModelsAPI": {
       "module": "models.ts",
       "kind": "InterfaceDeclaration",
-      "sha256": "a9f59ced944a6bcd89d17621c47e889c9fd88f5480f8c4aebf8fa62a9ea80baf"
+      "sha256": "bbb1a6bae62d72f4f0d3a2b3cabb4712d4ec12a372c65864d5312bc1ea98b3d9"
     },
     "NetAPI": {
       "module": "net.ts",

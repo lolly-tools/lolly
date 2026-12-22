@@ -386,7 +386,6 @@ The **Lolly Theme swap** tool opens as **Keep the design**: [its address](/t/reb
 - **[Lolly Jump](/t/jump)** makes a one-link landing page with your links, heading, portrait and colours. The page lives inside the link you share.
 - **[Lolly Sandbox](/t/sandbox)** runs pasted HTML, CSS and JavaScript, or a JSX or TypeScript component, in a private offline sandbox.
 - **[Lolly Prompt Card](/t/prompt-card)** typesets a long prompt into one compact image for a multimodal model, since image input often costs less than the same words as text.
-- **[Lolly Rondocode](/t/rondocode)** plays music you write as code while you type. Export the song as audio with Content Credentials, as stems or as a MIDI file of its notes, or keep its source.
 
 ---
 

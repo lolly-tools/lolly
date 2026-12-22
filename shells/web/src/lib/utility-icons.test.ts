@@ -40,7 +40,6 @@ const UTILITY_TOOL_IDS = [
   'prompt-card',
   'rebrand-deck',
   'redact',
-  'rondocode',
   'sandbox',
   'scan-code',
   'screencap',

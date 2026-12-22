@@ -92,10 +92,10 @@ Bajo el medidor:
 Lolly solo almacena en caché las pantallas que has visitado. **Available offline** descarga las partes que necesitarás, con una única barra de progreso, y siguen funcionando sin conexión.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (todas las vistas, editores y fuentes, incluidas las pantallas que nunca has abierto), el **Catalogue** (entero, o **Choose by tag**) y **Guides & docs** (esta documentación en tu idioma, con capturas de pantalla incluidas).
-- <!--i:cpu--> **AI models** - cada modelo local en su propia fila con su tamaño: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector y Singing voices. Un modelo de más de 50 MB lleva la marca **large download**.
+- <!--i:cpu--> **AI models** - cada modelo local en su propia fila con su tamaño: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Un modelo de más de 50 MB lleva la marca **large download**.
 - <!--i:wrench--> **Tools** - cada herramienta se descarga por separado, o **Download all** descarga todas las herramientas. Una marca de verificación indica que está lista para usarse sin conexión.
 
-**Download everything**, en la parte superior, descarga la aplicación, la parte del catálogo que elegiste, las guías y todas las herramientas. Marca **Include all the AI models** para añadir los modelos, o descarga un modelo desde su propia fila. Las voces de canto solo se descargan desde su propia fila. La política de una organización puede desactivar las descargas de IA, y las filas lo indican.
+**Download everything**, en la parte superior, descarga la aplicación, la parte del catálogo que elegiste, las guías y todas las herramientas. Marca **Include all the AI models** para añadir los modelos, o descarga un modelo desde su propia fila. La política de una organización puede desactivar las descargas de IA, y las filas lo indican.
 
 Las descargas se reanudan donde se detuvieron si cancelas o pierdes la conexión. Al volver a conectarse, se actualizan y descargan solo lo que cambió en una versión. Si el navegador no ha concedido almacenamiento persistente, **Protect downloads** solicita ese permiso. Sin el permiso, el navegador puede borrar las descargas cuando necesite recuperar ese espacio.
 

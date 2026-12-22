@@ -92,10 +92,10 @@ Bên dưới thước đo:
 Lolly chỉ lưu vào bộ nhớ đệm những màn hình bạn đã truy cập. **Available offline** tải xuống các phần bạn sẽ cần, với một thanh tiến trình và chúng tiếp tục hoạt động khi không có kết nối.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (mọi chế độ xem, trình soạn thảo và phông chữ, kể cả những màn hình bạn chưa từng mở), **Catalogue** (toàn bộ hoặc **Choose by tag**) và **Guides & docs** (tài liệu này bằng ngôn ngữ của bạn, bao gồm cả ảnh chụp màn hình).
-- <!--i:cpu--> **AI models** - mỗi mô hình chạy trên thiết bị có một hàng riêng kèm dung lượng: giọng nói, mô hình phóng to ảnh, xóa nền, nhận dạng văn bản, quét chuyên sâu Lolly Verify, thông tin xác thực bền vững, mô hình viết lại, mô hình tìm phần khớp cho Ask, bộ phát hiện văn bản AI và giọng hát. Mô hình trên 50 MB được đánh dấu **large download**.
+- <!--i:cpu--> **AI models** - mỗi mô hình chạy trên thiết bị có một hàng riêng kèm dung lượng: giọng nói, mô hình phóng to ảnh, xóa nền, nhận dạng văn bản, quét chuyên sâu Lolly Verify, thông tin xác thực bền vững, mô hình viết lại, mô hình tìm phần khớp cho Ask, bộ phát hiện văn bản AI. Mô hình trên 50 MB được đánh dấu **large download**.
 - <!--i:wrench--> **Tools** - từng công cụ được tải riêng, hoặc **Download all** tải mọi công cụ. Dấu tích có nghĩa là đã sẵn sàng dùng ngoại tuyến.
 
-**Download everything** ở trên cùng tải ứng dụng, phạm vi danh mục bạn đã chọn, các hướng dẫn và mọi công cụ. Đánh dấu **Include all the AI models** để thêm các mô hình, hoặc tải một mô hình từ hàng riêng của nó. Giọng hát chỉ tải được từ hàng riêng. Chính sách của tổ chức có thể tắt việc tải AI, và khi đó các hàng sẽ cho biết điều này.
+**Download everything** ở trên cùng tải ứng dụng, phạm vi danh mục bạn đã chọn, các hướng dẫn và mọi công cụ. Đánh dấu **Include all the AI models** để thêm các mô hình, hoặc tải một mô hình từ hàng riêng của nó. Chính sách của tổ chức có thể tắt việc tải AI, và khi đó các hàng sẽ cho biết điều này.
 
 Các lượt tải xuống tiếp tục từ chỗ đã dừng nếu bạn hủy hoặc mất kết nối. Khi có mạng trở lại, chúng làm mới và chỉ tải những gì bản phát hành đã thay đổi. Nếu trình duyệt chưa cấp quyền lưu trữ lâu dài, **Protect downloads** sẽ xin quyền đó. Khi không có quyền này, trình duyệt có thể xóa nội dung đã tải xuống khi cần lấy lại dung lượng.
 

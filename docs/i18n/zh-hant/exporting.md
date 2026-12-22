@@ -302,7 +302,7 @@ Lolly Design 的點擊式簡報也能匯出成影片。Present 選單中的 **Ex
 
 有些工具可單獨匯出聲音。**Lolly Voice Recorder** 以即時音量表擷取麥克風錄音，並在你的裝置上編碼，儲存為 **MP3**、**WAV**、**M4A (AAC)** 或 **Opus (WebM)**。`wav`、`mp3`、`m4a` 與 `opus` 都是一般格式 id，因此音訊匯出和 PNG 一樣，可分享也可用指令碼操作。
 
-素材選擇器接受多種音訊格式作為背景配樂，從 MP3、FLAC 到 MIDI 與 tracker 模組；[格式](/info/formats.html)列出了完整清單。[Lolly Rondocode 歌曲](/info/rondocode.html)會依片段要求的長度播放。
+素材選擇器接受多種音訊格式作為背景配樂，從 MP3、FLAC 到 MIDI 與 tracker 模組；[格式](/info/formats.html)列出了完整清單。
 
 <!--i:eti-palette-->
 ## 色彩與 HDR
@@ -427,12 +427,12 @@ Lolly 隨附一個 CMYK 描述檔，依 Fogra 的 FOGRA39 特性化資料擬合�
 
 - **預設開啟。** 幾乎每個工具的 **C2PA Credentials** 卡片都已勾選。可為單次匯出取消勾選，或在連結中傳入 `c2pa=off`。檔案就不會帶有憑證，而內嵌帶憑證圖稿（例如目錄中的標誌）的 SVG，也會失去該圖稿的憑證。Lolly Imprint 與檔案的其他中繼資料會保留。工具可以在自己的 manifest 中選擇不加入。
 - **格式。** PDF（RGB 與 Print）、PNG 與 APNG、JPG、GIF、SVG 與 SVGZ、TIFF（RGB 與 Print）、WebP（靜態與動畫）、AVIF、MP4、WebM、HTML、Markdown、CSS，以及音訊容器 MP3、WAV、M4A、OGG/Opus 與 FLAC。ZIP 會為每個支援的成員加上憑證，Animated SVG 就是以這種方式取得憑證。MP4、AVIF 與 M4A 使用標準 BMFF 繫結，MP3 使用其 ID3v2 對應方式，因此 `c2patool` 與其他閱讀器都能驗證。WebM 與 OGG/Opus 尚無標準對應方式，因此 Lolly 以 Matroska 附件與 OpusTags 欄位攜帶 manifest，由 Lolly 自己的驗證器檢查。SVGZ 是壓縮的 SVG。C2PA 規範未定義壓縮形式，因此憑證會在壓縮前寫入 SVG。Lolly 的驗證器會直接讀取檔案；`c2patool` 則在檔案解壓縮（`gunzip`）後讀取相同的憑證。ICO、EPS、EMF、DXF、BMP、PPTX、Office 格式，以及其他文字與資料格式都沒有 C2PA 容器。
-- **記錄的內容。** 製作檔案的工具與應用程式、簽署時間，以及匯出檔案的宿主環境。對於匯出為圖片、SVG 或 PDF 的 Lolly Design 頁面，會記錄繪製頁面的渲染器（`tools.lolly.export` 聲明中的 `route`：`gpu` 代表 GPU 頁面渲染器，`operations` 代表以向量寫出的繪圖操作，`compatibility` 代表瀏覽器自己的渲染器），以及該渲染器的版本（`renderer`：GPU 配方、`design-draw-v` 及其版本，或 `dom-to-image` 與 `dom-walker`）。勾選 **Design system** 卡片時的[設計系統與配色方案](#the-design-system-record)。目前啟用的設定：選單選項、數值、開關與色彩會原樣記錄，所有輸入的文字（標題、姓名、備註、連結與日期）則只記錄指紋，因此檔案中不會有這些文字。繫結至個人資料的欄位、未啟用的控制項、瀏覽器版本與作業系統詳細資料都不會加入。只有在 Settings → Preferences → Your details 下開啟 **Use my details to create** 時，你的姓名與電子郵件才會以作者資料顯示。匯出中放入的來源會作為素材成分隨檔案傳遞。頁面上每張本身帶有 Content Credential 的圖片，都會被記錄為頁面的組成部分，連同該憑證與它宣告的任何 AI 來源類型。PNG、JPEG、WebP、AVIF、TIFF、SVG 或 PDF 都是如此；對於 GIF、APNG、動畫 WebP、MP4 或 WebM，只要圖片被繪入匯出範圍內至少一個影格，也是一樣。Darkroom、Filter 或 Asset Export 這類工具修改的那一張圖片，則會被記錄為檔案的父項，先記錄開啟圖片，再記錄工具對圖片做了什麼。其他素材成分包括表情符號這類[已署名作品](#source-credits)、影片或音訊匯出中的 [Lolly Rondocode 歌曲](/info/rondocode.html#songs-in-the-credential)，以及影片或音訊匯出中的[已儲存曲調](/info/generated-music.html#what-a-track-records)。每首已儲存曲調都有名稱、曲調記錄的授權（如果有）、配方的 SHA-256、引擎版本，以及演算法媒體標記。已儲存曲調的製作者（儲存時使用的個人資料名稱）與你的姓名一樣，只有在開啟 **Use my details to create** 時才會加入。也只有這時，匯出面板才會在匯出前顯示製作者。
+- **記錄的內容。** 製作檔案的工具與應用程式、簽署時間，以及匯出檔案的宿主環境。對於匯出為圖片、SVG 或 PDF 的 Lolly Design 頁面，會記錄繪製頁面的渲染器（`tools.lolly.export` 聲明中的 `route`：`gpu` 代表 GPU 頁面渲染器，`operations` 代表以向量寫出的繪圖操作，`compatibility` 代表瀏覽器自己的渲染器），以及該渲染器的版本（`renderer`：GPU 配方、`design-draw-v` 及其版本，或 `dom-to-image` 與 `dom-walker`）。勾選 **Design system** 卡片時的[設計系統與配色方案](#the-design-system-record)。目前啟用的設定：選單選項、數值、開關與色彩會原樣記錄，所有輸入的文字（標題、姓名、備註、連結與日期）則只記錄指紋，因此檔案中不會有這些文字。繫結至個人資料的欄位、未啟用的控制項、瀏覽器版本與作業系統詳細資料都不會加入。只有在 Settings → Preferences → Your details 下開啟 **Use my details to create** 時，你的姓名與電子郵件才會以作者資料顯示。匯出中放入的來源會作為素材成分隨檔案傳遞。頁面上每張本身帶有 Content Credential 的圖片，都會被記錄為頁面的組成部分，連同該憑證與它宣告的任何 AI 來源類型。PNG、JPEG、WebP、AVIF、TIFF、SVG 或 PDF 都是如此；對於 GIF、APNG、動畫 WebP、MP4 或 WebM，只要圖片被繪入匯出範圍內至少一個影格，也是一樣。Darkroom、Filter 或 Asset Export 這類工具修改的那一張圖片，則會被記錄為檔案的父項，先記錄開啟圖片，再記錄工具對圖片做了什麼。其他素材成分包括表情符號這類[已署名作品](#source-credits)、影片或音訊匯出中的[已儲存曲調](/info/generated-music.html#what-a-track-records)。每首已儲存曲調都有名稱、曲調記錄的授權（如果有）、配方的 SHA-256、引擎版本，以及演算法媒體標記。已儲存曲調的製作者（儲存時使用的個人資料名稱）與你的姓名一樣，只有在開啟 **Use my details to create** 時才會加入。也只有這時，匯出面板才會在匯出前顯示製作者。
 - **已記錄的核准。** 透過 [Lolly Work](/info/work-approvals.html#review-an-exported-file) 核准的檔案，可以在此憑證之上帶有第二份已簽署記錄：核准識別碼、決定日期，以及受審閱檔案的摘要值。它不包含姓名、電子郵件、群組、留言或核准鏈名稱。請求對話框預設勾選此選項，可為單次請求取消勾選，也可為整個實例關閉。它記錄簽署者曾聲明一項決定，不代表作品符合任何標準。
 - **從[意圖](/info/visual-intent.html#what-goes-in-the-file)製作的檔案所接到的要求。** 用途、呈現介面、工具、語言、規則與詞彙版本，以及意圖摘要值。場合、受眾、地區與提示詞只記錄指紋，除非執行該次渲染的人或代理程式要求記錄提示詞的文字。只有從意圖開始的渲染會帶有這項記錄。執行時會說明記錄了什麼，也可以選擇不加入記錄。
 - **收件者看到的內容。** Adobe 應用程式、`c2patool` 與 contentcredentials.org/verify 等 C2PA 工具會讀取 manifest 並顯示聲明。Lolly 使用在你的裝置上建立的金鑰簽署，而非信任清單中的憑證，因此檢視器會回報為*未驗證*的憑證。其結構與竄改偵測資訊有效，但沒有任何人為簽署者背書。若要改變這點，請在 Settings → Preferences → Content Credentials 下註冊**已驗證身分**；請見 [Content Credentials 身分](/info/content-credentials-identity.html)。
 - **檢查檔案。** 將任何檔案拖放到 [Lolly Verify](/#/verify)，或執行 `lolly validate <file>`，即可在裝置上取得報告，首先說明檔案是否由 Lolly 製作，以及之後是否被更改。Lolly Verify 也會檢查憑證以外的內容；請見 [Lolly Verify 檢查什麼](/info/what-verify-checks.html)。
-- **隱私。** 簽署金鑰為此次匯出建立，絕不離開你的裝置。聲明只包含來源證明中繼資料已帶有的內容。轉換你自己檔案的隱私工具程式不會加入憑證，而 *Lolly Strip Hidden Data* 會像移除其他中繼資料一樣移除 C2PA manifest。Rondocode 工具程式會製作新音訊，因此會簽署它寫出的內容（[Lolly Rondocode 歌曲](/info/rondocode.html#files-from-the-rondocode-utility)）。音樂產生器會簽署每個 WAV 或 M4A 下載。憑證會記錄音軌由 Lolly 的音樂產生器製作，以及音樂適用的授權 CC BY 4.0，並附上署名（[音軌記錄的內容](/info/generated-music.html#what-a-track-records)）。
+- **隱私。** 簽署金鑰為此次匯出建立，絕不離開你的裝置。聲明只包含來源證明中繼資料已帶有的內容。轉換你自己檔案的隱私工具程式不會加入憑證，而 *Lolly Strip Hidden Data* 會像移除其他中繼資料一樣移除 C2PA manifest。音樂產生器會簽署每個 WAV 或 M4A 下載。憑證會記錄音軌由 Lolly 的音樂產生器製作，以及音樂適用的授權 CC BY 4.0，並附上署名（[音軌記錄的內容](/info/generated-music.html#what-a-track-records)）。
 - **相互影響。** 密碼保護的 PDF 無論使用哪個層級，都無法帶有 Content Credentials。憑證最後才會加入，在 DPI、EXIF、色彩描述檔、PDF/X 中繼資料與印刷標記之後，對完成的位元組進行簽署。
 
 ### 來源署名
@@ -477,7 +477,7 @@ Lolly 提供兩種鎖定，都在你的裝置上完成。匯出面板的 **Passw
 | 向量 | `svg` · `svgz`（以 gzip 壓縮的 SVG）· `emf` · `wmf` · `eps` · `eps-cmyk`（EPS CMYK）· `dxf`（切割檔案） |
 | 頁面與文件 | `pdf` · `pdf-cmyk`（Print PDF）· `pptx`（PowerPoint）· `docx`（Word）· `odt`（OpenDocument Text）· `idml`（InDesign）· `penpot`（Penpot 設計檔案）· `scorm`（課程套件，一個 ZIP） |
 | 動態 | `gif` · `apng`（Animated PNG）· `webp-anim`（Animated WebP）· `svg-anim`（Animated SVG）· `webm` · `mp4` · `lottie`（dotLottie）· `premiere-xml`（Premiere XML + media） |
-| 音訊 | `wav` · `mp3` · `m4a` · `aac` · `opus` · `ogg` · `flac` · `mid`（MIDI 音符，來自 Lolly Rondocode） |
+| 音訊 | `wav` · `mp3` · `m4a` · `aac` · `opus` · `ogg` · `flac` |
 | 文字與資料 | `html` · `md` · `txt` · `json` · `csv` · `ics` · `vcf` · `srt` · `vtt` · `ttml` · `scc` · `css` · `scss` · `gpl`（GIMP 色盤） |
 | 組合包與套件 | `zip` · `rpm` 與 `tar.gz`（將渲染結果封裝到 Linux 套件中） |
 

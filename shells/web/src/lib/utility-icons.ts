@@ -190,10 +190,6 @@ const TOOL_SPECS: Readonly<Record<string, TwoToneSpec>> = {
     accent: ['<rect x="7.5" y="11.9" width="9" height="3.2" rx="0.7" class="util-icon-fill"/>'],
     accentBehind: true,
   },
-  rondocode: {
-    base: ['<path d="M7 6 3 12l4 6"/>', '<path d="M17 6l4 6-4 6"/>'],
-    accent: ['<path d="M13 16.5V8l3 1"/>', '<circle cx="11.2" cy="16.6" r="1.8"/>'],
-  },
   sandbox: {
     // Wide outer brackets so `<` and `>` leave generous breathing room around `/`.
     base: ['<path d="M7.5 7 2.5 12l5 5"/>', '<path d="M16.5 7l5 5-5 5"/>'],

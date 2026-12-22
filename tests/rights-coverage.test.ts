@@ -268,7 +268,7 @@ test('every CLI, TUI and MCP file that writes or returns bytes is a registered p
   assert.deepEqual(writing.filter(file => !registered.has(file)), [], `these files write or return bytes and no delivery path lists them. ${HOW}`);
 });
 
-/** Every name in an extension pattern such as /\.(jpe?g|tar\.gz)$/i or /\.rondo(?:\.json)?$/i. */
+/** Every name in an extension pattern such as /\.(jpe?g|tar\.gz)$/i or /\.track(?:\.json)?$/i. */
 function expandExtensions(alternative: string): string[] {
   const optionalSuffix = /^(.*)\(\?:\\\.([a-z0-9]+)\)\?$/.exec(alternative);
   if (optionalSuffix) return [...expandExtensions(optionalSuffix[1]!), ...expandExtensions(`${optionalSuffix[1]}\\.${optionalSuffix[2]}`)];

@@ -215,10 +215,6 @@
     "demo": 1,
     "northwind": 2
   },
-  "rondocode": {
-    "demo": 0,
-    "northwind": 0
-  },
   "sandbox": {
     "demo": 0,
     "northwind": 0

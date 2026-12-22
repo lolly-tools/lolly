@@ -58,8 +58,6 @@ Lolly 的網頁、桌面與行動應用程式都在裝置上執行完整的渲�
 
 部分工具，例如 **Lolly Strip Hidden Data**、**Compress** 與其他帶有 **Runs on your device** 標章的工具，會處理你提供的檔案。檔案會讀入記憶體，在裝置上轉換後提供下載。它絕不會上傳，因為整個過程沒有伺服器參與。這些工具可離線運作，輸出也不會帶有我們的浮水印或中繼資料。
 
-**Lolly Rondocode** 是唯一的例外，因為它會根據你的歌曲製作新的音訊，而非轉換你已有的檔案。它寫出的每個音訊檔案都帶有 Content Credentials，記錄歌曲並聲明任何由 AI 產生的歌聲。Export 面板會在匯出前說明這點，而 [Lolly Rondocode 歌曲](/info/rondocode.html#files-from-the-rondocode-utility)會確切列出記錄的內容。
-
 **Music generator** 也會製作新的音訊。從中下載的 WAV 或 M4A 一律帶有 Content Credentials，說明曲目由 Lolly 的音樂產生器製作，並載明音樂適用的授權 CC BY 4.0，附上署名 *使用 Lolly 製作的音樂 (https://lolly.tools)，CC BY 4.0*。從中儲存的曲調會記錄個人資料中的姓名作為作者（若個人資料有填姓名）、Lolly 與引擎的版本，以及該授權，這些都會顯示在 Assets 的曲調詳細資料中。該姓名會留在你的資料庫中：播放這首曲調的匯出檔，只有在 *Use my details* 開啟時才會加入姓名，而從音樂產生器下載的檔案不會帶有姓名。[曲目記錄哪些內容](/info/generated-music.html#what-a-track-records)列出每一項記錄。
 
 ![這些工具帶有的標章：Runs on your device，任何內容都不會上傳](/t/url-shot?url=%2F%23%2Ftool%2Ftext-helper&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%5Bdata-privacy%5D&dark=1&filename=pv-ondevice-badge)
@@ -216,7 +214,7 @@ AI 代理可以透過營運者執行的端點，以 Model Context Protocol 連�
 
 Lolly 可以將 **Content Credential** 封存到匯出檔中，讓任何人都能離線檢查檔案自離開 Lolly 後是否未曾改變。這項功能**預設開啟，且完全在本機執行**：簽署金鑰在你的裝置上建立，簽署也在離線狀態下進行。未註冊時，金鑰是一次性的，每次匯出都會建立新的金鑰組，之後即丟棄。註冊後，金鑰會長期保留，並以**不可匯出**的方式產生，因此連 Lolly 自己的程式碼都無法讀取，只能要求它簽署。無論哪種情況，它都不會離開你的裝置。
 
-[匯出](/info/exporting.html#content-credentials-c2pa)列出憑證記錄的內容：工具、時間、匯出所用介面的大類、只有在你開啟 *Use my details* 時才會記錄的姓名、匯出檔中放置的需署名作品、影片或音訊匯出檔播放的每首 Lolly Rondocode 歌曲（歌名、原始內容的雜湊值，以及 Lolly 沙箱如何渲染該歌曲），以及此類匯出檔播放的每首已儲存曲調（名稱、配方的雜湊值、引擎版本，以及曲調有記錄時的授權）。已儲存曲調的作者，也就是儲存曲調時記錄的姓名，只有在 *Use my details* 開啟時才會加入，因此關閉該開關時，也不會有姓名透過這種方式離開你的裝置。匯出面板會在匯出前列出這些歌曲與曲調，只有在姓名會被寫入時，才會顯示曲調作者。
+[匯出](/info/exporting.html#content-credentials-c2pa)列出憑證記錄的內容：工具、時間、匯出所用介面的大類、只有在你開啟 *Use my details* 時才會記錄的姓名、匯出檔中放置的需署名作品，以及此類匯出檔播放的每首已儲存曲調（名稱、配方的雜湊值、引擎版本，以及曲調有記錄時的授權）。已儲存曲調的作者，也就是儲存曲調時記錄的姓名，只有在 *Use my details* 開啟時才會加入，因此關閉該開關時，也不會有姓名透過這種方式離開你的裝置。匯出面板會在匯出前列出這些歌曲與曲調，只有在姓名會被寫入時，才會顯示曲調作者。
 
 憑證與檔案的中繼資料也會記錄繪製匯出內容所用的[設計系統與配色方案](/info/exporting.html#the-design-system-record)：設計系統的 id 與名稱、已發布版本，以及配色方案。設計系統名稱是擁有者輸入的文字，可能是客戶名稱，因此匯出面板的 **Design system** 卡片會在匯出前顯示確切文字。取消勾選卡片，或傳入 `_madewith=0` 或 `--no-madewith`，即可省略這些資料。
 

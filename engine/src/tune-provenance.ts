@@ -152,7 +152,7 @@ const publicUrl = (value: string | undefined): string | undefined =>
  * and the engine version that rendered it, and the maker and licence only when the
  * tune records them.
  *
- * As for a rondocode song, the digest travels as the ingredient's `instanceID`, not
+ * The digest travels as the ingredient's `instanceID`, not
  * as a hashed data reference: C2PA binds a data hash to a URL where those bytes can
  * be fetched, and a tune on someone's device has no such URL. For the same reason no
  * `tools.lolly.rights` record is attached (it needs a public source address), so the

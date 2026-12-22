@@ -403,7 +403,6 @@ const ARROW_OWNED_COMPOSITE_SELECTOR = [
   '.fc-chrome',
   '[data-stage-interactive]',
   '.studio3d-canvas',
-  '.rondo-editor',
   '.cm-editor',
   '.ProseMirror',
   'canvas[tabindex]',

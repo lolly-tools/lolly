@@ -19,7 +19,6 @@ test('catalog music lands in Music, by tag or by format', () => {
   // An upload has only generic tags; the format says what it is.
   assert.equal(libCategory(ref('audio', 'zzfxm', ['audio', 'neurospicy'])), 'music', 'a MIDI import');
   assert.equal(libCategory(ref('audio', 'mod', ['audio', 'neurospicy'])), 'music', 'a tracker upload');
-  assert.equal(libCategory(ref('audio', 'rondo', ['audio', 'neurospicy', 'rondocode'])), 'music', 'a rondocode song');
 });
 
 test('speech and sound effects get their own groups', () => {

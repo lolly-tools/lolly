@@ -13,9 +13,6 @@ export const AI_CAPABILITIES = [
   'ai-detect',
   'embedding',
   'watermark',
-  // Rondocode's sing() (plan 301 phase F): a managed policy must name it before
-  // the singing models download or reach a tool.
-  'sing',
   // Agents on this device (the desktop app's Ask an agent and Allow AI control): a
   // managed policy must name it before Lolly looks for agent CLIs, runs one, or
   // listens for a local agent. Unmanaged, each stays off until the person opts in.
@@ -156,7 +153,6 @@ export function aiOfflinePartAllowed(part: string): boolean {
     'ai-detect': 'ai-detect',
     verify: 'watermark',
     durable: 'watermark',
-    sing: 'sing',
   };
   const scope = scopes[part];
   return !scope || aiAllowed(scope);
@@ -273,7 +269,6 @@ export function modelCapability(path: string): AiCapability | null {
     embed: 'embedding',
     trustmark: 'watermark',
     contentseal: 'watermark',
-    sing: 'sing',
   };
   return known[dir ?? ''] ?? null;
 }

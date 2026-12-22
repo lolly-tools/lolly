@@ -84,7 +84,7 @@ export interface AssetsAPI {
 
 /** A file a tool hands to {@link AssetsAPI.add}. */
 export interface AssetAddInput {
-  /** File name with its extension, for example `acid.rondo.json` or `acid.wav`. The extension decides the format. */
+  /** File name with its extension, for example `acid.wav`. The extension decides the format. */
   name: string;
   bytes: Uint8Array;
   /** IANA media type, when the extension alone is ambiguous. */

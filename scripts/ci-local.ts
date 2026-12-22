@@ -157,8 +157,6 @@ export const LANES: Lane[] = [
     { name: 'Typecheck (tsc -p, every project)', cmd: 'pnpm run typecheck' },
     { name: 'Typecheck must not have skipped the Tauri shells', cmd: 'pnpm run typecheck:tauri --strict' },
     { name: 'Engine module map is current', cmd: 'node scripts/gen-engine-modules.ts --check' },
-    { name: 'Rondocode bundles drift', cmd: 'pnpm run check:rondo' },
-    { name: 'Rondocode editor drift', cmd: 'pnpm run check:rondo-editor' },
     { name: 'Engine purity', cmd: 'pnpm run check:engine-purity' },
     { name: 'Docs nav completeness', cmd: 'pnpm run check:docs-nav' },
     { name: 'Web shell large-file list is current', cmd: 'node scripts/gen-web-src-readme.ts --check' },

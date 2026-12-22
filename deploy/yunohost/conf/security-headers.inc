@@ -19,9 +19,7 @@
 # (engine/src/runtime.ts) so script-src carries 'unsafe-eval'. The directive doing
 # connect-src restricts browser requests to listed origins. Provider account access
 # still depends on provider permissions and deployment policy.
-# script-src also carries blob: for the Rondocode utility's editor, whose audio
-# engine is an AudioWorklet module made from a blob: URL in an opaque-origin frame
-# (worklets follow script-src, not worker-src).
+# Cached tool scripts can load from blob: URLs (catalog/tool-elements.ts).
 # The two Google Fonts hosts serve the opt-in brand-editor font picker and
 # lolli.li serves the on-device ML models; an instance that wants neither can
 # drop those hosts and the features fail closed. An install that keeps its models

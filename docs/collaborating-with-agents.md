@@ -97,7 +97,7 @@ In Chrome, Edge and other browsers that support site tools (`navigator.modelCont
 Open **[Settings](/info/create/dashboard.html)** (`#/settings`) to see what your device already runs natively and what you can pack for offline travel:
 
 - **Settings > This device** (`#/settings?tab=device`) gives a live, local readout of your browser, graphics adapter (WebGPU), memory, media codecs and built-in platform capabilities. Tasks backed by hardware and system APIs already on your machine need **`0 MB`** of extra model downloads.
-- **Settings > Preferences > Available offline** (`#/settings?focus=offline-section`) lists every optional, checksum-verified on-device AI model on its own row with its exact download size: **Speech voices**, **Upscaling models**, **Background removal**, **Text recognition**, **Rewriter model**, **Ask matching model** and **Singing voices**.
+- **Settings > Preferences > Available offline** (`#/settings?focus=offline-section`) lists every optional, checksum-verified on-device AI model on its own row with its exact download size: **Speech voices**, **Upscaling models**, **Background removal**, **Text recognition**, **Rewriter model** and **Ask matching model**.
 - Before boarding a plane or working from a venue with patchy Wi-Fi, download the tools, guides and specific model rows you want. Once cached, cutouts, speech to text, voiceover synthesis, image upscaling and **[Ask Lolly](/info/create/ask.html)** run with no internet connection at all.
 
 <!--i:eti-monitor-->
@@ -202,7 +202,7 @@ Creative teams rarely work alone with an assistant. In a shared Lolly Work sessi
 
 In regulated industries, creative leads should never have to guess which AI features are cleared for production work. Lolly Work administrators control a workspace-wide **[AI policy](/info/manage/work-ai-policy.html)** (`policy.ai`):
 
-- Managed AI starts **off by default** until an administrator enables reviewed capabilities (such as `speech`, speech recognition, `upscale`, `matte`, `ocr`, `depth`, `reword`, `sing` and `agents`).
+- Managed AI starts **off by default** until an administrator enables reviewed capabilities (such as `speech`, speech recognition, `upscale`, `matte`, `ocr`, `depth`, `reword` and `agents`).
 - Connected web and desktop apps hold a short 60-second policy lease. If an organisation disables `agents` or model downloads, **Ask an agent**, **Allow AI control** and unapproved model rows turn off cleanly across managed apps without breaking deterministic tools, templates or manual exports.
 - Every workspace agent connection, tool call and revocation is recorded in the console's **Agents** view and hash-chained audit log, attributed separately to the agent and the inviting member.
 
@@ -222,7 +222,7 @@ Collaborating with models and assistants in Lolly never means giving up visibili
 When you export a finished piece, Lolly checks asset licences and attaches **[Content Credentials](/info/trust/content-credentials-identity.html)** (C2PA) that state what happened without over-claiming or hiding AI involvement ([Generated once, rendered the same](/info/trust/ai-features.html)):
 
 - **Deterministic layout and plain cutouts stay plain edits.** Having an agent fill a chart's data table, adjust layer positions in Lolly Design, or remove a photo's background does **not** invent synthetic pixels. Lolly records the design system, colourway and any brand skills the agent followed (*Guided by*), without slapping a false "AI-generated image" badge onto human photography or vector typography.
-- **Invented media is disclosed automatically.** If a piece includes on-device synthetic speech, upscaled pixels, synthesised singing, model-rewritten copy you accepted, or an image generated in an outside model such as Gemini or OpenAI that entered Lolly with an AI credential, that ingredient chains into the export's Content Credentials so **[Lolly Verify](/#/verify)** reports its exact AI origin.
+- **Invented media is disclosed automatically.** If a piece includes on-device synthetic speech, upscaled pixels, model-rewritten copy you accepted, or an image generated in an outside model such as Gemini or OpenAI that entered Lolly with an AI credential, that ingredient chains into the export's Content Credentials so **[Lolly Verify](/#/verify)** reports its exact AI origin.
 - **Asset licences still guard the calendar and export.** Even when an agent assembles a campaign batch, Lolly checks every referenced photo, font, music track and partner logo against **[Creative rights and credits](/info/trust/creative-rights.html)** so required attributions travel with the file and expired assets are flagged before publication.
 
 <!--i:eti-map-pin-->

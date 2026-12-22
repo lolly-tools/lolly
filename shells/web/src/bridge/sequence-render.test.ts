@@ -551,7 +551,7 @@ test('contract: renderFormat folds the sink into the stamp after the render retu
   assert.match(exp, /if \(opts\.c2pa\) opts\._ingredientSink \?\?= \[\];/, 'and created before it, under c2pa only');
   const fold = strip(read('./export-shared.ts'));
   assert.ok(fold.includes('opts._ingredientSink.filter((i) => !have.has(i.activeLabel))'), 'walker bitmaps are deduped by manifest label');
-  // The song ingredients the mix records (plan 301) ride a sink of their own, folded
+  // Saved tune ingredients ride a sink of their own, folded
   // at the same point, one entry per instanceId.
   assert.ok(fold.includes('opts._sourceIngredientSink.filter((i) => !i.instanceId || !ids.has(i.instanceId))'), 'songs are listed once per instanceId');
   assert.match(exp, /if \(opts\.c2pa\) opts\._sourceIngredientSink \?\?= \[\];/, 'and created before it, under c2pa only');

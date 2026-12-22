@@ -92,10 +92,10 @@ Sound 스위치 아래의 슬라이더는 소리를 구성하는 요소를 정�
 Lolly는 방문한 화면만 캐시해요. **Available offline**은 필요한 부분을 하나의 진행률 막대로 다운로드하며, 다운로드한 부분은 연결이 없어도 계속 동작해요.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app**(아직 열어 보지 않은 화면을 포함한 모든 보기, 편집기, 글꼴), **Catalogue**(전체 또는 **Choose by tag**), **Guides & docs**(스크린샷을 포함한 사용자 언어의 이 문서)예요.
-- <!--i:cpu--> **AI models** - 기기에서 실행되는 각 모델이 크기와 함께 별도 행에 표시돼요. Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector, Singing voices가 있어요. 50 MB가 넘는 모델에는 **large download**가 표시돼요.
+- <!--i:cpu--> **AI models** - 기기에서 실행되는 각 모델이 크기와 함께 별도 행에 표시돼요. Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector가 있어요. 50 MB가 넘는 모델에는 **large download**가 표시돼요.
 - <!--i:wrench--> **Tools** - 도구를 각각 다운로드하거나 **Download all**로 모든 도구를 받아요. 체크 표시는 오프라인에서 쓸 준비가 됐다는 뜻이에요.
 
-맨 위의 **Download everything**은 앱, 선택한 범위의 카탈로그, 가이드, 모든 도구를 받아요. **Include all the AI models**를 선택해 모델을 추가하거나 각 모델의 행에서 다운로드하세요. 노래하는 음성은 해당 행에서만 다운로드할 수 있어요. 조직 정책에 따라 AI 다운로드가 꺼질 수 있으며, 이때는 각 행에 그 상태가 표시돼요.
+맨 위의 **Download everything**은 앱, 선택한 범위의 카탈로그, 가이드, 모든 도구를 받아요. **Include all the AI models**를 선택해 모델을 추가하거나 각 모델의 행에서 다운로드하세요. 조직 정책에 따라 AI 다운로드가 꺼질 수 있으며, 이때는 각 행에 그 상태가 표시돼요.
 
 취소하거나 연결이 끊겨도 다운로드는 멈춘 곳에서 이어져요. 다시 온라인이 되면 새 버전을 확인하고 릴리스에서 바뀐 것만 받아요. 브라우저가 영구 저장소를 허용하지 않았다면 **Protect downloads**가 그 권한을 요청해요. 권한이 없으면 브라우저가 공간을 확보하려고 다운로드를 삭제할 수 있어요.
 

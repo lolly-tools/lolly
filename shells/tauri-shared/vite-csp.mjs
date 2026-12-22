@@ -38,8 +38,7 @@ import { connectSources, parseConnectorOrigins } from '../../packages/core/src/c
 
 export const TAURI_CSP = [
   "default-src 'self' customprotocol: asset:",
-  // blob: is the Rondocode editor's AudioWorklet module, made from a blob: URL in
-  // its opaque-origin frame; worklets follow script-src, not worker-src.
+  // Cached tool scripts can load from blob: URLs (catalog/tool-elements.ts).
   "script-src 'self' blob: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'",
   "style-src 'self' blob: 'unsafe-inline'",
   `connect-src ${connectSources(parseConnectorOrigins(process.env.VITE_CONNECTOR_ORIGINS ?? ''), true)}`,

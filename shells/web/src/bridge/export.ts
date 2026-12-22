@@ -379,7 +379,7 @@ async function renderPreparedFormat(node: Element, format: string, opts: ExportO
   // stamp - a preview/thumbnail render never pays to decode + C2PA-scan embedded
   // images. Populated by the SVG/PDF walker (before its canvas re-encode), read below.
   if (opts.c2pa) opts._ingredientSink ??= [];
-  // Sources with no credential of their own that only the render meets (a rondocode
+  // Sources with no credential of their own that only the render meets (a saved
   // song the sequence mix played). A caller's own filled list is kept.
   if (opts.c2pa) opts._sourceIngredientSink ??= [];
   // A still raster paints the page's pictures into new pixels with no walk to read
@@ -399,8 +399,8 @@ async function renderPreparedFormat(node: Element, format: string, opts: ExportO
     let dimensions: string | undefined;
     try { dimensions = describeDimensions(exportDims(node, opts)); } catch { /* size is a nicety */ }
     // Merge the ingredients gathered during dispatch into the stamp: walker-collected
-    // bitmaps, and sources with no credential of their own such as a rondocode song
-    // in the soundtrack (plan 301). foldIngredientSinks (export-shared.ts) dedupes each.
+    // bitmaps, and sources with no credential of their own such as a saved song
+    // in the soundtrack. foldIngredientSinks (export-shared.ts) dedupes each.
     foldIngredientSinks(opts);
     const stamped = await stampC2pa(blob, key, opts, dimensions);
     await reportRightsReceipt(stamped, opts);

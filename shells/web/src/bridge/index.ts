@@ -572,8 +572,6 @@ export async function createBridge(): Promise<WebHost> {
     // Plan 342 K4: full R128 loudness and clip alignment, run by the audio worker.
     loudness: async (src, opts) => (await loadAudio()).loudness(src, opts),
     align: async (a, b, opts) => (await loadAudio()).align(a, b, opts),
-    // v1.246: PCM for any playable source, a rondocode song rendered in the `vm`
-    // class included. Listed here because a facade drops any method it forgets.
     decode: async (src, opts) => (await loadAudio()).decode(src, opts),
   } satisfies Required<NonNullable<WebHost['audio']>>;
 
@@ -721,13 +719,6 @@ export async function createBridge(): Promise<WebHost> {
     run: async (f, o) => callAiApi('ocr', loadOcr, (api, signal) => api.run(f, { ...o, signal: o?.signal ? AbortSignal.any([o.signal, signal]) : signal })),
   };
 
-  // Model files a tool may read (v1.246, plan 301 phase F): the singing models
-  // for the Rondocode editor frame. Lazy, so the offer sheet and the model fetcher
-  // stay off the boot chunk; `files` is the whole surface of bridge/models.ts.
-  host.models = {
-    files: async (family, paths, opts) => (await import('./models.ts')).modelFiles(family, paths, opts),
-  } satisfies Required<NonNullable<WebHost['models']>>;
-
   // Content Credentials signing (v1.85; widened v1.104). A lazy facade for the
   // same reason export is: the signer lives inside the 90 KB export bridge, and
   // nothing reaches it before an explicit user opt-in. `readIngredients` reads the
@@ -735,16 +726,6 @@ export async function createBridge(): Promise<WebHost> {
   // fresh authorship claim preserves them rather than orphaning them.
   host.c2pa = {
     sign: async (bytes, format, opts) => {
-      // A render of a rondocode song (plan 301): the engine words and writes its
-      // credential (engine/src/rondo-sign.ts), signed like a generated voice clip -
-      // the device identity when one is enrolled, else the ephemeral signer.
-      if (opts?.rondo) {
-        const { signRondoFile } = await import('../../../../engine/src/rondo-sign.ts');
-        const { song, name, ...facts } = opts.rondo;
-        let signer: unknown = null;
-        try { signer = await host.identity.signer(); } catch { /* the ephemeral signer below */ }
-        return signRondoFile(bytes, format, { song, name, facts, ...(signer ? { signer: signer as never } : {}) });
-      }
       const { signFreshC2pa } = await import('./export.ts');
       return signFreshC2pa(host, bytes, format, opts);
     },

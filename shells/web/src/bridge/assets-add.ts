@@ -4,7 +4,7 @@
  *
  * The file takes the ordinary upload ingest (views/picker.ts storeUserUpload, which
  * bridge/index.ts hands in as `store`, so this module imports nothing from views/),
- * so a `.rondo.json` becomes a song asset, a WAV becomes audio, and a duplicate of
+ * so a WAV becomes audio, and a duplicate of
  * something already in the library is offered back rather than stored twice.
  *
  * Three rules keep a tool from filling someone's library on its own:

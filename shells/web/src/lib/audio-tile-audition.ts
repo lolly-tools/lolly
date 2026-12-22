@@ -134,23 +134,6 @@ export function toggleTileAudition(root: ParentNode, ref: AssetRef): void {
     return;
   }
 
-  if (ref.format === 'rondo') {
-    void (async () => {
-      const r = await import('./rondo-render.ts');
-      const res = await fetch(ref.url);
-      if (!res.ok) throw new Error(String(res.status));
-      const src = r.sourceFromBytes(new Uint8Array(await res.arrayBuffer()));
-      if (!src) throw new Error('invalid rondo');
-      const { url } = await r.renderRondoToWavUrl({ code: src.code, lang: src.lang, name: src.name });
-      if (disposed || active !== session) { URL.revokeObjectURL(url); return; }
-      wavBlob = url;
-      session.wavBlob = url;
-      audio.src = url;
-      await audio.play();
-    })().catch(() => stopTileAudition());
-    return;
-  }
-
   audio.src = ref.url;
   void audio.play().catch(() => stopTileAudition());
 }

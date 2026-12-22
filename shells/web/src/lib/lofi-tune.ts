@@ -7,7 +7,7 @@
  * is the same tune every time, on every device.
  *
  * The format follows the other songs-as-data the library holds (ZzFXM songs, tracker
- * modules, rondocode songs): the Neurospicy player plays it live through
+ * modules): the Neurospicy player plays it live through
  * lib/lofi-station.ts, with the listener's drums and texture; the asset details, a
  * video's music bed and any tool reading audio render it to PCM or a WAV first.
  *

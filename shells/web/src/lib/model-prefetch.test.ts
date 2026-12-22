@@ -87,19 +87,6 @@ test('a model file past Chrome’s IndexedDB value ceiling is stored as a Blob, 
   assert.equal((big as Blob).size, IDB_ARRAYBUFFER_MAX + 1);
 });
 
-test('the singing part downloads every file but the fp32 fallbacks, the big files first', async () => {
-  const { singOfflineFiles } = await import('./model-prefetch.ts');
-  const { SING_FALLBACK_FILES, SING_FILE_BYTES, SING_PART_BYTES } = await import('./sing-models.ts');
-  const files = singOfflineFiles();
-  assert.equal(files.length, Object.keys(SING_FILE_BYTES).length - SING_FALLBACK_FILES.length);
-  for (const f of SING_FALLBACK_FILES) assert.ok(!files.includes(f), `${f} is on demand only`);
-  for (const v of ['kizuna', 'barbara', 'rise']) assert.ok(files.includes(`rondocode/gen_${v}.onnx`), `${v} rides with the part`);
-  assert.ok(files.includes('rondocode/phoneme-int8.onnx') && files.includes('rondocode/tts_vector_estimator-int8.onnx') && files.includes('rondocode/tts_vocoder-int8.onnx'));
-  assert.ok(files.includes('supertonic/LICENSE.txt') && files.includes('CREDITS.txt'), 'the licence and credits travel with the weights');
-  assert.equal(files[0], 'rondocode/vec-768.onnx');
-  assert.equal(SING_PART_BYTES, 1_218_137_628);
-});
-
 test('offline installation requires a successful write while an interactive tool can use in-memory bytes', async () => {
   const { createModelFetcher } = await import('./ort.ts');
   const original = globalThis.fetch;

@@ -376,8 +376,6 @@ export { readSmf, writeSmf, smfTimeDivision, smfTempo, smfTimeSignature, smfKeyS
 export type { SmfFile, SmfHeader, SmfEvent, SmfChannelEvent, SmfMetaEvent, SmfSysexEvent, SmfTrackChunk, SmfUnknownChunk, SmfLimits, SmfErrorCode, SmfWriteOptions, SmfTimeDivision, SmfChannelType, } from './smf.ts';
 export { notesToSmfFile, notesToMidiBytes, gmProgramFor, looksPercussive, voiceChannel, velocityToMidi } from './smf-export.ts';
 export type { MidiNote, MidiVoiceSpec, MidiExportOptions } from './smf-export.ts';
-export { rondoMusicToMidi } from './rondo-midi.ts';
-export type { RondoMusicInput } from './rondo-midi.ts';
 export { composeSong, PRESETS, SCALES, mulberry32, patternSeconds } from './zzfx-compose.ts';
 // The seed → spec draw behind `zzfxm:<seed>`. Engine-side so every shell composes
 // the SAME song from one id; the draw order is a frozen contract (see the fn).
@@ -387,22 +385,6 @@ export { generatedSongSpec } from './zzfx-compose.ts';
 // an asset id has to recognise it, and they must not each invent the rule.
 export { ZZFXM_SCHEME, isZzfxmRef, parseZzfxmRef, formatZzfxmRef } from './zzfxm-ref.ts';
 export type { ZzfxmRef } from './zzfxm-ref.ts';
-// A rondocode song as an asset: its file forms, its share links and canonical
-// bytes. Reading only; rendering is a shell's, through packages/rondo (vm class).
-export {
-  RONDO_ASSET_FORMAT, RONDO_FILE_SUFFIX, RONDO_MAX_SOURCE_BYTES, RONDO_SOURCE_SCHEMA_VERSION,
-  RondoSourceError, isRondoFileName, isRondoShareLink, rondoFileName, rondoFromBytes,
-  rondoFromFile, rondoFromShareLink, rondoSourceBytes,
-} from './rondo-source.ts';
-export type { RondoLang, RondoSourceV1 } from './rondo-source.ts';
-// What a file made from a song says about itself: the source ingredient and,
-// when the file holds synthesised singing, the AI declaration (Andy, 2026-10-08).
-export {
-  RONDOCODE_URL, RONDO_SINGING_MODELS, isRondoSongIngredient, rondoCreatedAction, rondoDeclaration,
-  rondoDigitalSourceType, rondoRecordedSentence, rondoRenderFacts, rondoSilentParts, rondoSongIngredient,
-  rondoSourceId, uniqueRondoIngredients,
-} from './rondo-provenance.ts';
-export type { RondoRenderFacts } from './rondo-provenance.ts';
 export type { SongSpec, Archetype, PresetName, ScaleName } from './zzfx-compose.ts';
 // Versioned design systems (plans/97 section 6a) - here for the same reason as the two
 // id schemes above: the head/version asset-id scheme, the discovery-exclusion

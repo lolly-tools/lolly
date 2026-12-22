@@ -1341,28 +1341,6 @@
     },
     {
       "version": 1,
-      "toolId": "rondocode",
-      "toolVersion": "1.1.0",
-      "toolVersionRange": "1.1.0",
-      "skillRevision": "1",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "c40c287c3902a6b6ab94ccda65eebe1bd5a874460b20229df130016f95bc200f",
-          "bytes": 1743
-        },
-        "reference/inputs.json": {
-          "sha256": "40e71b55c68711e86dea1a8cef80f22f2a5ea71e1921be75c271b87ae5718910",
-          "bytes": 1454
-        }
-      },
-      "path": "rondocode/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "sandbox",
       "toolVersion": "1.9.0",
       "toolVersionRange": "1.9.0",

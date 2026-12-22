@@ -92,10 +92,10 @@ Sub indicator:
 Lolly stochează în cache doar ecranele pe care le-ai vizitat. **Available offline** descarcă părțile de care vei avea nevoie, cu o singură bară de progres, iar ele continuă să funcționeze fără conexiune.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (fiecare vizualizare, editor și font, inclusiv ecrane pe care nu le-ai deschis niciodată), **Catalogue** (tot catalogul sau **Choose by tag**) și **Guides & docs** (această documentație în limba ta, inclusiv capturile de ecran).
-- <!--i:cpu--> **AI models** - fiecare model care rulează pe dispozitiv pe un rând propriu, cu dimensiunea lui: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector și Singing voices. Un model de peste 50 MB este marcat **large download**.
+- <!--i:cpu--> **AI models** - fiecare model care rulează pe dispozitiv pe un rând propriu, cu dimensiunea lui: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Un model de peste 50 MB este marcat **large download**.
 - <!--i:wrench--> **Tools** - fiecare instrument se descarcă separat sau **Download all** descarcă toate instrumentele. O bifă înseamnă că este gata de folosit offline.
 
-**Download everything** din partea de sus descarcă aplicația, partea de catalog pe care ai ales-o, ghidurile și toate instrumentele. Bifează **Include all the AI models** ca să adaugi modelele sau descarcă un model de pe rândul lui. Vocile pentru cântat se descarcă doar de pe rândul lor. Politica unei organizații poate dezactiva descărcările AI, iar rândurile indică atunci acest lucru.
+**Download everything** din partea de sus descarcă aplicația, partea de catalog pe care ai ales-o, ghidurile și toate instrumentele. Bifează **Include all the AI models** ca să adaugi modelele sau descarcă un model de pe rândul lui. Politica unei organizații poate dezactiva descărcările AI, iar rândurile indică atunci acest lucru.
 
 Descărcările se reiau de unde s-au oprit dacă anulezi sau pierzi conexiunea. Când revii online, se actualizează și descarcă doar ce s-a schimbat într-o versiune nouă. Dacă browserul nu a acordat permisiunea de stocare persistentă, **Protect downloads** o cere. Fără această permisiune, browserul poate șterge descărcările când are nevoie de spațiu.
 

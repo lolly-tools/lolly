@@ -3,7 +3,7 @@
 Every tool in the gallery, in alphabetical order. [Open Lolly](https://lolly.tools) to use one, or go back to the [README](README.md).
 
 <!-- tools-table:start -->
-The Lolly Start (blank brand) catalog ships **76 tools** today - 52 listed in the gallery, plus 24 unlisted tools (3D, Asset Export, Backdrop, Battlecards, Brief, Calendar, Claim, Compress, Convert Font, Convert Image, Email, Flow Chart, Link Card, Meeting Planner, Pricing, Sales Quote, Scan, Scorecard, Sign, Strip Hidden Data, Synth, Theme swap, Voice Recorder, Week). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
+The Lolly Start (blank brand) catalog ships **75 tools** today - 50 listed in the gallery, plus 25 unlisted tools (3D, Asset Export, Backdrop, Battlecards, Brief, Calendar, Claim, Compress, Convert Font, Convert Image, Email, Flow Chart, Link Card, Meeting Planner, Palette Lab, Pricing, Sales Quote, Scan, Scorecard, Sign, Strip Hidden Data, Synth, Theme swap, Voice Recorder, Week). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
 
 | Tool | What it makes |
 |---|---|
@@ -20,7 +20,7 @@ The Lolly Start (blank brand) catalog ships **76 tools** today - 52 listed in th
 | Chart | Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system. |
 | Clean | Clean a voice recording, trim edge silence and set its loudness on your device. |
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
-| Countdown | A focused countdown with a live progress ring. Click to pause. |
+| Countdown | Run a live timer or make a branded countdown video for an event. |
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |
 | Diagrams | Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV. |
@@ -37,14 +37,12 @@ The Lolly Start (blank brand) catalog ships **76 tools** today - 52 listed in th
 | Lottie Ad | Build animated ads from layered scenes, each carrying a Lottie motion asset, for any standard size. |
 | Markdown Slides | Turn Markdown or a JSON spec into a native, editable PowerPoint deck. Exports .pptx (editable), plus PDF and PNG. |
 | Pages | Reorder, rotate, extract, delete, merge or split PDF pages, compress or sign a PDF, or turn images into a PDF, on your device. |
-| Palette Lab | Grow a palette from one seed colour - harmony accents, OKLab ramps and WCAG/APCA readability badges, with DTCG tokens and CSV export. |
 | Print Sheet | Lay one design - or a whole pile of them - out n-up on A4, Letter or A3, across as many pages as it takes, with crop marks in the margin. |
 | Prompt Card | Typeset a long prompt into one image for a multimodal model - image input is often cheaper than the same words as text tokens. |
 | QR Code | Scannable codes of every kind: QR, Micro QR, Data Matrix, Aztec and PDF417 - plus retail and logistics barcodes from EAN-13 to MaxiCode. |
 | Quote | A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design. |
 | Record | Design your own top and tail cards, then record a clip and Lolly wraps them around it automatically. |
 | Redact | Black out sensitive content by rebuilding the file, then verify the output before it downloads, all on your device. |
-| Rondocode | Write music as code and hear it as you type. Export the song as audio with Content Credentials, as stems, as a MIDI file, or keep its source. |
 | Sandbox | Paste HTML, CSS, JS - or a JSX/TypeScript component - and watch it run in a private, offline sandbox. |
 | Screen Capture | Screenshot or record your screen, a window, or a browser tab. Drag on the canvas to crop - the export stays the exact pixels you captured. |
 | Signage | Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready. |

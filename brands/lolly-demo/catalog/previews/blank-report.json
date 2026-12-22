@@ -1031,26 +1031,6 @@
       "sparse": false
     },
     {
-      "file": "rondocode.svg",
-      "bytes": 44131,
-      "sha": "afa03eb046487850",
-      "stddev": 17.252,
-      "inkRatio": 0.04199,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 17.252,
-          "inkRatio": 0.04199
-        },
-        "black": {
-          "stddev": 17.252,
-          "inkRatio": 0.04199
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "sandbox.svg",
       "bytes": 5965,
       "sha": "a734f790c0ad89cd",

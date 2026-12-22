@@ -7,7 +7,7 @@
  * Built, not committed. The CLI and TUI run from source and build the script on
  * first use, once per process. The MCP function has no esbuild where it runs, so
  * scripts/build-mcp-fn.ts builds the script at bundle time and defines it in as
- * `__LOLLY_PAGE_WALK__`, the way it carries the rondocode stage.
+ * `__LOLLY_PAGE_WALK__`.
  *
  * The font registry is swapped for `page-walk-fonts.ts` and the fallback-font fill for
  * `page-walk-fill.ts` (see those files for why),

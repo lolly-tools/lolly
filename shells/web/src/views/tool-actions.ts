@@ -235,8 +235,7 @@ function renderActions(
   ta.genSeed = (Math.random() * 0x7fffffff) >>> 0;
   ta.genWavUrl = null; // cached preview WAV blob URL
   ta.genWavKey = '';
-  ta.songWavUrl = null; // a rondocode song's audition WAV, revoked when replaced
-  ta.songNoteNames = []; // the songs the sheet says the next credential records (notes.ts)
+  ta.songWavUrl = null; // a saved tune's audition WAV, revoked when replaced
   ta.tuneNoteNames = []; // and the saved tunes
   ta.songNoteSeq = 0;
   ta.songNoteTimer = null;
