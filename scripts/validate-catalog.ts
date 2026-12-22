@@ -95,6 +95,7 @@ import { BROWSER_FREE_FILE, browserFreeStatus, parseBrowserFreeRecord, readBrows
 // rather than re-stated: if the validator's idea of "this is a version asset" drifts
 // from the shells', it either passes a pack that cannot resolve or fails one that can.
 import { isVersionAssetId, readVersionIndex, DESIGN_VERSION_LATEST } from '../engine/src/design-version.ts';
+import { brandVoiceOf } from '../engine/src/brand-voice.ts';
 import { communicationsOf } from '../engine/src/communications.ts';
 import { brandSystemReadingOf } from '../engine/src/brand-system.ts';
 import { apcaContrast } from '../engine/src/color-tools.ts';
@@ -1474,6 +1475,9 @@ for (const asset of assetsIndex.assets) {
         }
         for (const problem of communicationsOf(doc).problems) {
           errors.push(`[asset ${asset.id}] communications${problem.pointer}: ${problem.message}`);
+        }
+        for (const problem of brandVoiceOf(doc).problems) {
+          errors.push(`[asset ${asset.id}] ${problem.pointer}: ${problem.message}`);
         }
         for (const problem of brandSystemReadingOf(doc).problems) {
           errors.push(`[asset ${asset.id}] brandSystem: ${problem.message}`);

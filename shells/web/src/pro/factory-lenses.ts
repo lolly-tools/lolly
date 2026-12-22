@@ -39,6 +39,7 @@ import {
   parseHashtagTokens,
   type SlotResults,
 } from '../lib/campaign-calendar.ts';
+import { loadVoiceChecker, voiceFindingsIn, voiceText } from '../lib/brand-voice.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
 import { composeSocialPostText } from '../lib/send-target.ts';
@@ -317,8 +318,8 @@ function scheduleIssuesForMeta(meta: RowMetaSummary, values: Record<string, unkn
 }
 
 /** What a translated row still needs: drafts nobody has read, failed checks and text that no longer fits. */
-export function translationIssues(row: LensRowShape, run: { unit: string }): RowExceptionIssue[] {
-  const texts = textsToReview(row);
+export function translationIssues(row: LensRowShape, run: { unit: string }, names: readonly string[] = []): RowExceptionIssue[] {
+  const texts = textsToReview(row, names);
   const labels = (state: string): string => texts.filter(text => text.state === state).map(text => text.label).join(', ');
   const issue = (code: string, message: string): RowExceptionIssue => ({ code: `translation.${code}`, tone: 'warn', message });
   const out: RowExceptionIssue[] = [];
@@ -361,6 +362,7 @@ export async function collectRowExceptions(
     }
   }
 
+  const voice = await loadVoiceChecker(host);
   const entries: RowExceptionEntry[] = [];
   let cleanCount = 0;
 
@@ -377,7 +379,9 @@ export async function collectRowExceptions(
         });
       }
     }
-    issues.push(...scheduleIssuesForMeta(meta, row.values ?? {}), ...translationIssues(row, runSettings));
+    issues.push(...scheduleIssuesForMeta(meta, row.values ?? {}), ...translationIssues(row, runSettings, voice?.names));
+    // The voice's words are in the source language, so they are not looked for in a translation.
+    if (voice && !rowTranslation(row)) for (const f of voiceFindingsIn(voice, row.manifest?.inputs ?? [], row.values ?? {})) issues.push({ code: f.code, tone: 'warn', message: voiceText(f) });
     if (issues.length > 0) entries.push({ meta, issues });
     else cleanCount++;
   }

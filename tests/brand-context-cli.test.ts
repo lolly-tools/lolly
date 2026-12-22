@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { brandContext } from '../engine/src/brand-context.ts';
+import { brandVoiceOf, withBrandVoice } from '../engine/src/brand-voice.ts';
 import { importSystemTokens } from '../shells/cli/src/system.ts';
 
 test('CLI reads downloaded context and checks a composition without changing terminal state', async () => {
@@ -28,5 +29,23 @@ test('CLI reads downloaded context and checks a composition without changing ter
     const future = join(dir, 'future.json');
     await writeFile(future, JSON.stringify({ format: 'lolly-design-context', version: 2, tokens: doc }));
     await assert.rejects(importSystemTokens(future), /no readable token document/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('lolly system voice reads a design system file and checks text against its voice', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lolly-voice-'));
+  try {
+    const file = join(dir, 'tokens.json'), copy = join(dir, 'copy.txt');
+    await writeFile(file, JSON.stringify(withBrandVoice({ color: { brand: { $type: 'color', $value: '#CC3322' } } }, { terms: [{ use: 'sign in', instead: ['login'] }] })));
+    await writeFile(copy, 'Welcome.\nPlease login.');
+    const run = (...args: string[]) => spawnSync(process.execPath, ['shells/cli/bin/lolly.ts', 'system', 'voice', ...args, `--file=${file}`], {
+      cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, LOLLY_STATE_DIR: join(dir, 'state') }, timeout: 60_000,
+    });
+    const found = run(copy);
+    assert.equal(found.status, 5, found.stderr);
+    assert.match(found.stdout, /2:8.*sign in/);
+    assert.equal(run('--text=Please sign in.').status, 0);
+    assert.deepEqual(brandVoiceOf((await importSystemTokens(file)).doc).voice, { terms: [{ use: 'sign in', instead: ['login'] }] });
+    assert.deepEqual((brandContext((await importSystemTokens(file)).doc) as { voice?: unknown }).voice, { terms: [{ use: 'sign in', instead: ['login'] }] });
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

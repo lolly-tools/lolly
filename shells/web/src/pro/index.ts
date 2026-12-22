@@ -78,6 +78,7 @@ import { blockingProblems, createBatchRowCheck, skippedFindings } from './prefli
 import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
 import { openTranslateDialog } from './translate-dialog.ts';
+import { loadVoiceChecker } from '../lib/brand-voice.ts';
 import { markSent, readTranslatorSheet, rowTranslation, translatorSheet } from './translate-rows.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
@@ -467,7 +468,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         srAnnounce(tRaw('Updated format on {n} rows', { n: updated }));
       }
     },
-    onTranslate: translateRows,
+    onTranslate: rows => { void translateRows(rows).catch(reportFatal); },
     onOpenMulti: (rows) => { void openRowsInMultiEdit(rows, host.state, { originFolderId: opts.originFolderId }); },
   });
 
@@ -1538,10 +1539,11 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   /** Translate: copies of the chosen rows in other languages (plan 439). */
-  function translateRows(rows: GridRow[]): void {
+  async function translateRows(rows: GridRow[]): Promise<void> {
+    const names = (await loadVoiceChecker(host))?.names ?? [];
     const chosen = rows.filter(row => rowTranslation(row));
     openTranslateDialog<GridRow>({
-      rows, names: [], newUid: () => newRow().uid,
+      rows, names, newUid: () => newRow().uid,
       add: (copies) => {
         recordHistory();
         state.rows = state.rows.flatMap(row => [row, ...copies.filter(copy => copy.after === row.uid).map(copy => copy.row)]);

@@ -1442,6 +1442,8 @@ export { designProofSheet } from './design-proof.ts';
 export type { DesignProofEntryV1, DesignProofFindingV1 } from './design-proof.ts';
 export type { DesignStageOptions, DesignStageResult, DesignStageFinding } from './design-stage.ts';
 export type { SizeSetsReading, SizeSetProblem, SizeRefusalKind } from './size-sets.ts';
+export { VOICE_CODES, VOICE_LIMITS, VOICE_MESSAGES, applyVoiceFinding, brandVoiceMarkdown, brandVoiceOf, brandVoiceReading, checkBrandVoice, compactVoice, voiceMessage, voiceReads, withBrandVoice } from './brand-voice.ts';
+export type { BrandVoiceProblem, BrandVoiceReading, BrandVoiceV1, VoiceAvoidV1, VoiceCode, VoiceFinding, VoiceInputSpec, VoiceMessageKey, VoiceTermV1 } from './brand-voice.ts';
 
 export { artboardLengthPx, designHasTimeline, designSizeTargets, resizeDesignArtboards, designPageExportSize, designPaperSizeFindings, designExportSizeNote } from './design-page-size.ts';
 export type { DesignSizeRequest } from './design-page-size.ts';

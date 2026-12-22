@@ -74,6 +74,7 @@ export const ROOM_ICONS: Record<StartArea, IconName> = {
   tokens: 'tokens',
   catalogue: 'folder',
   sound: 'music',
+  voice: 'speech',
   usage: 'clipboard',
   skills: 'graduationCap',
   versions: 'tag',

@@ -168,6 +168,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-system.ts` | Reads portable brand vocabulary and rule records without claiming enforcement. | yes | `tests/brand-system.test.ts` | – |
 | `brand-tiers.ts` | Sponsor and partner tier definitions (plan 386 M8). | yes | indirect | – |
 | `brand-treatments.ts` | Brand-derived photo treatments + icon duo themes. | yes | `tests/brand-treatments.test.ts` | – |
+| `brand-voice.ts` | Brand voice (plan 440): how a design system writes, and a check of a piece of text against that record. | yes | `tests/brand-voice.test.ts` | – |
 | `bridge/host-v1.ts` | Capability Bridge - v1 (re-export). | no | indirect | – |
 | `bytes.ts` | Shared byte-level primitives for the engine's binary/crypto format modules (c2pa, c2pa-verify, seal, x509, zip-crypto, pdf-crypto-r6, …). | yes | indirect | – |
 | `c2pa-approval.ts` | Recording an approval in a file's Content Credentials. | yes | indirect | – |
@@ -729,6 +730,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `tool-defaults.ts` | Read a design system's starting values without changing supplied work. | yes | `tests/tool-defaults.test.ts` | – |
 | `tool-token-axes.ts` | A tool's opt-out from a kind of theme group (plans/319, manifest `tokenAxes`). | yes | `tests/tool-token-axes.test.ts` | – |
 | `tool-url.ts` | Lolly tool-URL recognition. | yes | `tests/tool-url.test.ts` | – |
+| `translation-draft.ts` | Translation drafts (plan 439): what must come through a translation unchanged, a check of what came back, and the record of which drafts a person has read. | yes | `tests/translation-draft.test.ts` | – |
 | `trusted-sites.ts` | Trusted sites (plan 288 section 5.3): the entries a person, a brand or an organisation lists as "may be contacted without asking", and the one matcher every consumer shares (the Sandbox's fetch-and-inline, a Design web… | no | `tests/trusted-sites.test.ts` | – |
 | `trustmark.ts` | Adobe TrustMark: BCH data-layer decode (pure GF(2^7) math, DOM-free). | yes | `tests/trustmark.test.ts` | – |
 | `tune-provenance.test.ts` | tune-provenance.ts: a tune Lolly composed is algorithmic media and never an AI flag. | no | none | – |

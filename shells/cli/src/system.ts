@@ -43,7 +43,7 @@ Start with what you have. Setup is optional, and each source can be added later.
   Explore first    lolly list
   Make something   lolly qr-code --url=https://example.com --output=qr.svg
 
-Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | members | rules | skills | skill
+Design-system commands: lolly system status | list | use | import | add | export | publish | inspect | diff | generate | sync | members | rules | skills | skill | voice
 `;
 
 type Flags = Record<string, string>;
