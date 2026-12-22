@@ -33,12 +33,11 @@
 .pr-production:not(.pr-production-inpage) > .pr-hud,
 .pr-production:not(.pr-production-inpage) > .pr-tap,
 .pr-production:not(.pr-production-inpage) > .pr-note,
-.pr-production:not(.pr-production-inpage) > .pr-progress,
-.pr-production:not(.pr-production-inpage) > .pr-exit { display: none; }
+.pr-production:not(.pr-production-inpage) > .pr-progress { display: none; }
 .pr-stage.pr-production-inpage > .pr-speaker { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .pr-stage.pr-production-inpage > .pr-speaker.pr-speaker-production {
-  padding-top: calc(max(14px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)) + 48px);
-  padding-bottom: calc(max(18px, var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 16px);
+  padding-top: calc(max(14px, var(--safe-top, 0px)) + 48px);
+  padding-bottom: calc(max(18px, var(--safe-bottom, 0px)) + 16px);
 }
 .pr-program {
   position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
@@ -331,7 +330,7 @@
   left: 50%;
   /* Lifts clear of the soft keyboard (e.g. a notes/search field elsewhere in
      the deck leaves it focused); a no-op while --vv-bottom is 0px. */
-  bottom: calc(max(18px, var(--safe-bottom, 0px), env(safe-area-inset-bottom, 0px)) + var(--vv-bottom, 0px));
+  bottom: calc(max(18px, var(--safe-bottom, 0px)) + var(--vv-bottom, 0px));
   transform: translateX(-50%);
   z-index: 3;
   display: flex;
@@ -370,18 +369,22 @@
 .pr-hud-btn:focus-visible { outline: 2px solid var(--pr-accent); outline-offset: 2px; }
 .pr-hud-btn svg { width: 22px; height: 22px; }
 
-/* Always-reachable top-right Exit button, sitting above both HUD and speaker view. */
-.pr-exit {
+/* The controls in this window leave no room for the bar that holds Exit, so Exit stands at
+   the top. Everywhere else the bar's own button is the only one. */
+.pr-exit { display: none; }
+.pr-production-inpage > .pr-hud > .pr-hud-exit { display: none; }
+.pr-production-inpage > .pr-exit {
+  display: grid;
+  place-items: center;
   position: absolute;
-  top: calc(max(12px, var(--safe-top, 0px), env(safe-area-inset-top, 0px)));
-  right: calc(max(12px, var(--safe-right, 0px), env(safe-area-inset-right, 0px)));
+  top: calc(max(12px, var(--safe-top, 0px)));
+  right: calc(max(12px, var(--safe-right, 0px)));
   z-index: 7;
   width: 44px;
   height: 44px;
   background: rgba(12, 16, 24, 0.72);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   opacity: 1;
   transition: opacity var(--dur-base, 200ms) ease, background var(--dur-fast, 150ms) ease;
 }

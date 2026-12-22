@@ -637,7 +637,7 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
   const btnMute = deckSpeaks ? hudBtn('volumeOn', t('Mute narration')) : null;
   const btnSpeaker = hudBtn('monitor', t('Speaker view'));
   const btnOverview = hudBtn('grid', t('Overview'));
-  const btnExit = hudBtn('close', t('Exit presentation'));
+  const btnExit = hudBtn('close', t('Exit presentation')); btnExit.classList.add('pr-hud-exit');
   hud.append(btnPrev, counter, btnNext, ...(btnPause ? [btnPause] : []),
     ...(btnMute ? [btnMute] : []), btnSpeaker, btnOverview, btnExit);
   const btnTopExit = hudBtn('close', t('Exit presentation')); btnTopExit.classList.add('pr-exit'); stage.append(hud, btnTopExit);
