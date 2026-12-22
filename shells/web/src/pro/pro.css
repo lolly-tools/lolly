@@ -689,14 +689,14 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 .pro-tr { width: min(520px, 92vw); }
 .pro-tr-head { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
 .pro-tr-head .modal-title { flex: 1; margin: 0; }
-.pro-tr-from { display: flex; align-items: center; gap: .6rem; font-size: calc(.85rem * var(--a11y-fs)); }
+.pro-tr-from { display: flex; align-items: center; gap: .6rem; font-size: var(--fs-md); }
 .pro-tr-langs {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .1rem .75rem;
   max-height: min(46vh, 22rem); overflow-y: auto;
 }
-.pro-tr-langs label { display: flex; align-items: center; gap: .5rem; min-height: 2rem; cursor: pointer; font-size: calc(.875rem * var(--a11y-fs)); }
+.pro-tr-langs label { display: flex; align-items: center; gap: .5rem; min-height: 2rem; cursor: pointer; font-size: var(--fs-md); }
 .pro-tr-langs label[hidden] { display: none; }
-.pro-tr-status { min-height: 1.4em; margin: .75rem 0 0; font-size: calc(.8rem * var(--a11y-fs)); color: hsl(var(--muted-foreground)); }
+.pro-tr-status { min-height: 1.4em; margin: .75rem 0 0; font-size: var(--fs-sm); color: hsl(var(--muted-foreground)); }
 .pro-tr .modal-actions { margin-top: .5rem; align-items: center; }
 .pro-tr [data-go] { margin-left: auto; }
 
