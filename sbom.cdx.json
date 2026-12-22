@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:12ba9254-43ce-42c1-8aad-f9d563b70f0a",
+  "serialNumber": "urn:uuid:395373c4-b1ae-4fa4-86b0-9aa940fb758f",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-22T10:30:34.834Z",
+    "timestamp": "2026-12-22T22:39:06.218Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -27266,6 +27266,11 @@
       "version": "2.13.1",
       "purl": "pkg:npm/%40tauri-apps/cli@2.13.1",
       "scope": "excluded",
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
       "hashes": [
         {
           "alg": "SHA-512",
@@ -30603,10 +30608,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dom-serializer@2.0.0",
+      "bom-ref": "pkg:npm/dom-serializer@3.2.0",
       "name": "dom-serializer",
-      "version": "2.0.0",
-      "purl": "pkg:npm/dom-serializer@2.0.0",
+      "version": "3.2.0",
+      "purl": "pkg:npm/dom-serializer@3.2.0",
       "scope": "excluded",
       "licenses": [
         {
@@ -30618,7 +30623,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c08900af28aab7f9d5e4440aa90a68dd24e848e57d2740e76c9ab02bb5affd3adcf76cc801867816532ef893c55b50df185b7cd594c21a00c469b7df5de2f226"
+          "content": "a92c32db00480c011c12502b748be8d9321aadf589bb22abb663453d0e3797700378476f5f14dc9a314a6fe5f0fb5af2a250133102c2b1e7159f2a539c57872a"
         }
       ],
       "properties": [
@@ -30678,6 +30683,33 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/domelementtype@3.0.0",
+      "name": "domelementtype",
+      "version": "3.0.0",
+      "purl": "pkg:npm/domelementtype@3.0.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ba609089dde329b0e6563c7c8c6696eee532926e031147b2576d613f134ca369d5f79e438544e1c2ac8e203b6b79ea4fdf5865f385fb1b953d65fb16bc80773e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/domhandler@5.0.3",
       "name": "domhandler",
       "version": "5.0.3",
@@ -30694,6 +30726,33 @@
         {
           "alg": "SHA-512",
           "content": "720c25bffd621508859d4f7a5d78113a1f314de7adb272620ec4dced36022c577dfbf58d908a8f4f188cffca5277c548ae15c64dfd4dcb5ab586ab95a83241e7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/domhandler@6.0.1",
+      "name": "domhandler",
+      "version": "6.0.1",
+      "purl": "pkg:npm/domhandler@6.0.1",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "818cefb4cef666dc503b44f4e3c91de875926db18234e5307277d0d3572a209e17d8860a1451d9e662afad01137055f1b1139b66e94368a9b2fff47b4cfb6c06"
         }
       ],
       "properties": [
@@ -30724,10 +30783,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/domutils@3.2.2",
+      "bom-ref": "pkg:npm/domutils@4.1.2",
       "name": "domutils",
-      "version": "3.2.2",
-      "purl": "pkg:npm/domutils@3.2.2",
+      "version": "4.1.2",
+      "purl": "pkg:npm/domutils@4.1.2",
       "scope": "excluded",
       "licenses": [
         {
@@ -30739,7 +30798,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ea464ac946a3943baa9472955f5c3b832b258fd30f217cc8162cffac6bb7e6e0b5c0c8be90c850c06865e25b7dba70bd55bf4836763d677fd9037f8584048b6b"
+          "content": "a1282b2a1f4a686cb102c2524e1424b268001310b51fea67b3a8e247adca62c8663883bde8be66b7bed1c1c8ec553f52c911ff0328cb395a8e44ae3d1d0f9702"
         }
       ],
       "properties": [
@@ -30772,11 +30831,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/entities@4.5.0",
+      "bom-ref": "pkg:npm/entities@9.0.0",
       "name": "entities",
-      "version": "4.5.0",
-      "purl": "pkg:npm/entities@4.5.0",
-      "scope": "excluded",
+      "version": "9.0.0",
+      "purl": "pkg:npm/entities@9.0.0",
+      "scope": "required",
       "licenses": [
         {
           "license": {
@@ -30784,26 +30843,6 @@
           }
         }
       ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "5748631f87463e1f40a39a74328458e8156ab700a3873eaf2392d3f00279e47fb883dff8bdb1f1d48e787d2d17b9c94b8431c0acf40288c8c3c6368bf1f3f187"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/entities@9.0.0",
-      "name": "entities",
-      "version": "9.0.0",
-      "purl": "pkg:npm/entities@9.0.0",
-      "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -30876,10 +30915,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/es-toolkit@1.49.0",
+      "bom-ref": "pkg:npm/es-toolkit@1.53.2",
       "name": "es-toolkit",
-      "version": "1.49.0",
-      "purl": "pkg:npm/es-toolkit@1.49.0",
+      "version": "1.53.2",
+      "purl": "pkg:npm/es-toolkit@1.53.2",
       "scope": "required",
       "licenses": [
         {
@@ -30891,34 +30930,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1b9899e8f73f14d458feca0a6470be4f11830fcdeb1d40d7c73696846097e38bc0bffb4cb39e9632eb279bf28c34afa5b943ec800f54dbc706af8443952ccbda"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/es-toolkit@1.53.2",
-      "name": "es-toolkit",
-      "version": "1.53.2",
-      "purl": "pkg:npm/es-toolkit@1.53.2",
-      "scope": "excluded",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
           "content": "894a99f8d9701f88d4811997654c4506c57ff7beb64d011ad4ee085cb14198312354749c072b4abac797db7234faff52859e4c631131e9628dce6e883e77b1f2"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
         }
       ]
     },
@@ -35973,6 +35985,13 @@
       "version": "8.4.4",
       "purl": "pkg:npm/vite@8.4.4",
       "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "hashes": [
         {
           "alg": "SHA-512",
