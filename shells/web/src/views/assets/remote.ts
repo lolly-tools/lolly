@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /** A bounded shared-library page beside device assets, with retained explicit selections. */
 import { AssetBrowser, CatalogBrowseError, type BrowseFilters } from '../../catalog/browse.ts';
+import { watchSharedThumbs } from '../../lib/shared-thumbs.ts';
 import { getInstanceBase } from '../../lib/instance.ts';
 import { TYPE_FILTER_TYPES, parseCatQuery } from '../assets-filter.ts';
 import { escape as esc } from '../../utils.ts';
@@ -23,6 +24,15 @@ const answers = new Map<string, boolean>();
 
 export function remoteOps(cat: CatCtx) {
   const browser = new AssetBrowser();
+  let thumbGrid: Element | null = null;
+  let stopThumbs: (() => void) | undefined;
+  const mountThumbs = () => {
+    const grid = cat.viewEl.querySelector('.cat-remote .cat-grid');
+    if (grid === thumbGrid) return;
+    stopThumbs?.();
+    thumbGrid = grid;
+    stopThumbs = grid ? watchSharedThumbs(grid) : undefined;
+  };
   // An instance already known to have no shared library is neither asked nor shown again.
   if (answers.get(getInstanceBase()) === false) browser.supported = false;
   let signature = '', painted = '', disposed = false, timer: ReturnType<typeof setTimeout> | undefined;
@@ -124,7 +134,7 @@ export function remoteOps(cat: CatCtx) {
       ${browser.mode === 'live' ? `<button type="button" class="btn" data-shared-action="refresh">${t('Indexed browse')}</button>` : ''}</div>
       <p role="${error ? 'alert' : 'status'}">${esc(status)}</p>
       ${error ? `<button type="button" class="btn" data-shared-action="refresh">${t('Retry')}</button>` : ''}
-      ${!loading && page ? `<div class="cat-grid">${assetListHead(cat.catSort, cat.catSortRev)}${browser.refs.filter(ref => !cat.hiddenSet.has(ref.id)).map(cat.thumbs.assetTile).join('')}</div>
+      ${!loading && page ? `<div class="cat-grid">${assetListHead(cat.catSort, cat.catSortRev)}${browser.refs.filter(ref => !cat.hiddenSet.has(ref.id)).map(cat.thumbs.sharedTile).join('')}</div>
       ${browser.refs.length === 0 ? `<p>${t(page.complete === true ? 'No indexed assets match these filters.' : 'No results are available in the current listing.')}</p>` : ''}
       <div class="cat-remote-controls" aria-label="${t('Shared asset pages')}"><button type="button" class="btn" data-shared-action="previous"${browser.index > 0 && browser.mode === 'indexed' ? '' : ' disabled'}>${t('Previous page')}</button><span>${t('Page {page}', { page: browser.index + 1 })}</span><button type="button" class="btn" data-shared-action="next"${page.nextCursor ? '' : ' disabled'}>${t('Next page')}</button></div>` : ''}
       ${browser.refs.some(ref => cat.selected.has(ref.id) && cat.assetById.get(ref.id)?.version !== ref.version) ? `<p class="cat-remote-note">${t('A selected asset has changed. Clear and select it again to use the latest listing.')}</p>` : ''}
@@ -174,7 +184,7 @@ export function remoteOps(cat: CatCtx) {
     if (changed) { browser.refs = browser.refs.filter(ref => typeof ref.meta?.provider !== 'string' || allowed.has(ref.meta.provider)); browser.page = null; signature = ''; }
   };
   cat.viewEl.addEventListener('click', click); cat.viewEl.addEventListener('change', change);
-  return { browser, sync, html, reconcile, shared, load, tree, restrictSources,
-    dispose() { disposed = true; clearTimeout(timer); clearTimeout(pendingRefresh); browser.dispose(); cat.viewEl.removeEventListener('click', click); cat.viewEl.removeEventListener('change', change); },
+  return { browser, sync, html, mountThumbs, reconcile, shared, load, tree, restrictSources,
+    dispose() { stopThumbs?.(); disposed = true; clearTimeout(timer); clearTimeout(pendingRefresh); browser.dispose(); cat.viewEl.removeEventListener('click', click); cat.viewEl.removeEventListener('change', change); },
   };
 }

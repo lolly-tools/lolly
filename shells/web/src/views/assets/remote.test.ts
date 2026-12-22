@@ -17,7 +17,7 @@ const reply = (id: string, version?: string) => Response.json({ capabilities, as
 function fixture(paints: string[] = []): CatCtx {
   const cat: CatCtx = { viewEl: dom.window.document.querySelector('main')!, params: '', query: '', typeFilter: 'all', sourceSelection: 'all', sourceStatuses: [], hiddenSet: new Set(), selected: new Set(), assetById: new Map(), allAssets: [], mounted: true,
     sections: { renderBody() { paints.push('body'); cat.remote?.html(); }, renderShared() { paints.push('shared'); cat.remote?.html(); return true; }, closeDetails() {} },
-    sources: { mount() { paints.push('sources'); } }, filters: { typeBucketEmpty: () => false }, thumbs: { assetTile: (ref: AssetRef) => ref.id } } as unknown as CatCtx;
+    sources: { mount() { paints.push('sources'); } }, filters: { typeBucketEmpty: () => false }, thumbs: { sharedTile: (ref: AssetRef) => ref.id } } as unknown as CatCtx;
   return cat;
 }
 /** Let a load started by a timer finish: fetch stubs and body reads settle on later turns. */

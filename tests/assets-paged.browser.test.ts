@@ -116,3 +116,75 @@ test('shared Assets pages retain selections, exact filters, file choice and meta
     throw error;
   } finally { await context.close(); await closeBrowser(); }
 });
+
+test('shared photos prioritise the viewport and keep loaded pictures on reversal', {
+  skip: origin ? false : 'set LOLLY_ASSETS_TEST_URL or LOLLY_IMPORT_TEST_URL to a running web shell', timeout: 90_000,
+}, async () => {
+  assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  const source = { id: 'dam', label: 'Photos', status: 'current', count: 200 };
+  const reads: URL[] = [];
+  await page.route('**/api/v1/catalog/**', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/sources')) return route.fulfill({ json: { sources: [source], scope: 'fixture', canManage: false } });
+    const start = Number(url.searchParams.get('cursor'));
+    const assets = Array.from({ length: 100 }, (_, index) => {
+      const id = `ext/dam/item-${start + index}`;
+      return { id, name: id, provider: source.id, type: 'raster', tier: 'on-demand', version: '1234567890123456',
+        formats: ['png', 'thumb'].map(format => ({ format, url: `/catalog/${id}/${format}` })), meta: { providerLabel: source.label } };
+    });
+    return route.fulfill({ json: { assets, total: source.count, version: 'fixture', complete: true, sources: [source],
+      capabilities: { indexedFilters: ['q', 'source', 'types', 'scope'] }, nextCursor: start ? null : '100',
+      facets: { sources: [source], sections: [], collections: [], tags: [], types: [{ name: 'raster', count: 200 }], taxonomy: [] } } });
+  });
+  await page.route('**/catalog/assets/index.json*', route => route.fulfill({ json: { assets: [] } }));
+  await page.route('**/catalog/ext/**', route => {
+    reads.push(new URL(route.request().url()));
+    return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') });
+  });
+  const tiles = page.locator('.cat-remote .cat-tile');
+  const visit = async (i: number) => {
+    await tiles.nth(i).evaluate(tile => tile.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.waitForFunction(() => {
+      const visible = [...document.querySelectorAll('.cat-remote .cat-tile')].filter(tile => {
+        const rect = tile.getBoundingClientRect();
+        return rect.top < innerHeight && rect.bottom > 0;
+      });
+      return visible.length && visible.every(tile => tile.querySelector('img')?.naturalWidth);
+    });
+  };
+  try {
+    await page.goto(`${origin}/#/a`, { waitUntil: 'domcontentloaded' });
+    await visit(0);
+    assert.equal(await tiles.count(), 100);
+    await visit(60);
+    await page.waitForFunction(() => [...document.querySelectorAll('.cat-remote img[fetchpriority="low"]')].some(img => img.getBoundingClientRect().top >= innerHeight));
+    await visit(32);
+    await page.waitForFunction(() => [...document.querySelectorAll('.cat-remote img[fetchpriority="low"]')].some(img => {
+      const bottom = img.getBoundingClientRect().bottom;
+      return bottom <= 0 && bottom > -350;
+    }));
+    await visit(0);
+    assert.equal(reads.filter(url => url.pathname.endsWith('/item-0/thumb')).length, 1);
+    assert.ok(reads.length < 70, 'jumps skip distant rows');
+    await page.evaluate(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }));
+    await page.getByRole('button', { name: 'Next page', exact: true }).click();
+    await page.locator('.cat-remote [data-id="ext/dam/item-100"]').waitFor();
+    await visit(40);
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    assert.equal(await tiles.locator('img[fetchpriority="low"]').count(), 0, 'no speculation on Save-Data');
+    const endRender = await page.evaluateHandle(async () => {
+      const path = '/src/lib/render-busy.ts';
+      const finish = (await import(path)).beginRender();
+      Reflect.deleteProperty(navigator, 'connection');
+      return finish;
+    });
+    await visit(70);
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    assert.equal(await tiles.locator('img[fetchpriority="low"]').count(), 0, 'no speculation during export');
+    await endRender.evaluate(finish => finish());
+    assert.ok(reads.every(url => url.pathname.endsWith('/thumb') && url.searchParams.get('v') === '1234567890123456'));
+  } finally { await context.close(); await closeBrowser(); }
+});

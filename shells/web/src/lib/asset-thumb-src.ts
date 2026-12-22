@@ -66,6 +66,8 @@ export interface ThumbOptions {
   preferThumb?: boolean;
   /** CSS width for responsive previews; defaults suit grid, card and list tiles. */
   sizes?: string;
+  /** Shared grid only. The grid assigns src when a small provider picture comes into view. */
+  deferShared?: boolean;
 }
 
 function signedPreviews(ref: AssetRef): Array<{ url: string; width: number }> {
@@ -117,7 +119,10 @@ export function thumbImgHtml(ref: AssetRef, className: string, opts: ThumbOption
   const height = dimension(ref.height);
   const size = width && height ? ` width="${width}" height="${height}"` : '';
   if (fallback) installThumbFallback();
-  return `<img class="${escapeHtml(className)}" src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async"${size}`
+  const defer = opts.deferShared && ref.type === 'raster' && ref.meta?.provider
+    && text(ref.meta.thumbUrl) && text(ref.meta.thumbUrl) !== text(ref.url)
+    && opts.preferThumb !== false && !srcset && !isSvgRef(ref) && typeof IntersectionObserver === 'function';
+  return `<img class="${escapeHtml(className)}" ${defer ? 'data-shared-thumb' : 'src'}="${escapeHtml(src)}" alt="" loading="lazy" decoding="async"${size}`
     + `${srcset ? ` srcset="${escapeHtml(srcset)}" sizes="${escapeHtml(opts.sizes ?? '(max-width: 640px) 45vw, 320px')}"` : ''}`
     + `${fallback ? ` data-thumb-fallback="${escapeHtml(fallback)}"` : ''}>`;
 }
