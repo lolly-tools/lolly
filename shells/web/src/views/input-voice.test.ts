@@ -29,7 +29,7 @@ function panelOf(): HTMLElement {
   panel.innerHTML = `
     <label class="input-row" data-row="title"><span class="input-label"><span class="input-label-text">Title</span></span><input data-input-id="title"></label>
     <label class="input-row input-locked"><span class="input-label"><span class="input-label-text">Legal</span></span><input data-input-id="legal"></label>
-    <div class="blocks-input" data-input-id="rows"><div class="block-item" data-block-index="0"><div class="block-fields"><input class="block-field" data-field-id="line"><input class="block-field" type="number" data-field-id="size"></div></div></div>`;
+    <div class="blocks-input" data-input-id="rows"><div class="block-item" data-block-index="0"><div class="block-fields"><input class="block-field" data-field-id="rows:0:line"><input class="block-field" type="number" data-field-id="rows:0:size"></div></div></div>`;
   doc.body.replaceChildren(panel as unknown as Node);
   return panel as unknown as HTMLElement;
 }
@@ -88,4 +88,30 @@ test('sample text and half-typed words are left alone; a block field gets its ow
   assert.equal(notes(panel).length, 1, 'unchanged while the field has focus');
   await wait(700);
   assert.deepEqual(notes(panel).map((n) => n.dataset.voiceFor), ['title']);
+});
+
+test('a change that would not fit is not offered, and a word that grew since is left alone', async () => {
+  const panel = panelOf(), host = hostWith(voice);
+  const input = panel.querySelector<HTMLInputElement>('[data-input-id="title"]')!;
+  const items = (value: string) => [{ id: 'title', type: 'text', maxLength: 9, value }];
+  applyVoiceNotes(panel, items('my login!'), host);
+  await wait(50);
+  assert.deepEqual([...notes(panel)[0]!.children].map((n) => [n.tagName, n.textContent]), [['SPAN', 'login → sign in']]);
+  input.value = 'a login';
+  applyVoiceNotes(panel, items('a login'), host);
+  const button = notes(panel)[0]!.querySelector('button')!;
+  input.value = 'a logins';
+  button.click();
+  assert.equal(input.value, 'a logins');
+});
+
+test('a personal field, a credential and a personal block say nothing', async () => {
+  const panel = panelOf(), host = hostWith(voice);
+  panel.querySelector('[data-row="title"] input')!.setAttribute('data-input-id', 'wifiKey');
+  applyVoiceNotes(panel, [
+    { id: 'wifiKey', type: 'text', value: 'my login' },
+    { id: 'rows', type: 'blocks', sharePrivacy: 'personal', fields: [{ id: 'line' }], value: [{ line: 'my login' }] },
+  ], host);
+  await wait(50);
+  assert.equal(notes(panel).length, 0);
 });

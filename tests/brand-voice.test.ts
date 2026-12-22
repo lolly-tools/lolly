@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  applyVoiceFinding, brandVoiceMarkdown, brandVoiceOf, brandVoiceReading, checkBrandVoice, voiceMessage, voiceReads, withBrandVoice,
+  applyVoiceFinding, brandVoiceMarkdown, brandVoiceOf, brandVoiceReading, checkBrandVoice, isPrivateField, voiceMessage, voiceReads, withBrandVoice,
   type BrandVoiceV1,
 } from '../engine/src/brand-voice.ts';
 
@@ -21,7 +21,7 @@ const fixed = (text: string, v = voice): string => {
   for (let i = 0; i < 20; i++) {
     const f = checkBrandVoice(out, v).find(x => x.replacement !== undefined);
     if (!f) return out;
-    out = applyVoiceFinding(out, f)!;
+    out = applyVoiceFinding(out, f, v)!;
   }
   throw new Error('a fix raised another finding');
 };
@@ -33,7 +33,7 @@ test('a finding has an exact range, a stable code, a message and a replacement',
   assert.equal(text.slice(f!.index, f!.index + f!.length), 'login');
   assert.equal(voiceMessage(f!), 'Write “sign in”, not “login”.');
   assert.equal(voiceMessage(checkBrandVoice('Pure synergy', voice)[0]!), 'Avoid “synergy”. It says nothing.');
-  assert.equal(applyVoiceFinding('Please log out now.', f!), null, 'text that moved on is left alone');
+  assert.equal(applyVoiceFinding('Please log out now.', f!, voice), null, 'text that moved on is left alone');
 });
 
 test('a replacement takes the case the text was written in', () => {
@@ -95,7 +95,7 @@ test('canonical forms, odd spaces and curly apostrophes match, with ranges in th
   const nfd = 'A cafe\u0301 here';
   const [f] = checkBrandVoice(nfd, v);
   assert.equal(nfd.slice(f!.index, f!.index + f!.length), 'cafe\u0301');
-  assert.equal(applyVoiceFinding(nfd, f!), 'A coffee shop here');
+  assert.equal(applyVoiceFinding(nfd, f!, v), 'A coffee shop here');
   assert.deepEqual(said("I don't", v), ["voice.avoid|don't|do not"]);
   assert.deepEqual(said('to log\u00a0\n in', v), ['voice.avoid|log\u00a0\n in|sign in']);
   assert.deepEqual(said('İ😀 cafe 😀', v), ['voice.avoid|cafe|'], 'folding that changes length keeps the offsets right');
@@ -172,4 +172,70 @@ test('the Markdown escapes what a person typed', () => {
   assert.match(md, /- Write “a\\\|b”, not “\\<c\\>” or “d”\./);
   assert.match(md, /\n> One line # not a heading\n/);
   assert.match(md, /At most 20 words/);
+});
+
+test('a password, a key or a personal field is never read', () => {
+  for (const id of ['wifiKey', 'wifiSsid', 'password', 'apiToken', 'contactEmail', 'phone', 'handle']) {
+    assert.equal(isPrivateField({ id }), true, id);
+    assert.equal(voiceReads({ id, type: 'text' }, 'my login'), false, id);
+  }
+  assert.equal(isPrivateField({ id: 'a', sharePrivacy: 'personal' }), true);
+  assert.equal(isPrivateField({ id: 'a', bindToProfile: 'firstname' }), true);
+  assert.equal(voiceReads({ id: 'headline', type: 'text' }, 'my login'), true);
+});
+
+test('a suggestion for a word that has grown since is refused', () => {
+  const login: BrandVoiceV1 = { terms: [{ use: 'sign in', instead: ['login'] }] };
+  const [finding] = checkBrandVoice('my login', login);
+  assert.equal(applyVoiceFinding('my login', finding!, login), 'my sign in');
+  assert.equal(applyVoiceFinding('my logins', finding!, login), null);
+  assert.equal(applyVoiceFinding('oh login', finding!, login), 'oh sign in');
+});
+
+test('signs, explicit capitals and paths in other scripts', () => {
+  const say = (text: string, v: BrandVoiceV1): string[] => checkBrandVoice(text, v).map(f => `${f.found}>${f.replacement ?? ''}`);
+  const cpp: BrandVoiceV1 = { terms: [{ use: 'Rust', instead: ['C++'] }] };
+  assert.deepEqual(say('Use C++17 or C++, not C++.', cpp), ['C++>Rust', 'C++>Rust']);
+  assert.deepEqual(say('We write C++で and C++를', cpp).length, 2);
+  assert.deepEqual(say('C++ and C# but C', { avoid: [{ text: 'C' }] }), ['C>']);
+  assert.deepEqual(say('BUY A PHONE', { terms: [{ use: 'iPhone', instead: ['phone'] }] }), ['PHONE>iPhone']);
+  assert.deepEqual(say('BUY A PHONE', { terms: [{ use: 'handset', instead: ['phone'] }] }), ['PHONE>HANDSET']);
+  const city: BrandVoiceV1 = { avoid: [{ text: '東京', replace: '首都' }] };
+  assert.deepEqual(say('https://example.com/東京 https://東京.jp/a https://example.com/a/東京/b', city), []);
+  assert.deepEqual(say('東京はhttps://example.comです。東京', city).length, 2);
+});
+
+test('an approved longer replacement is not replaced again', () => {
+  const cloud: BrandVoiceV1 = { avoid: [{ text: 'cloud', replace: 'cloud platform' }] };
+  const [first] = checkBrandVoice('Our cloud', cloud);
+  const fixed = applyVoiceFinding('Our cloud', first!, cloud)!;
+  assert.equal(fixed, 'Our cloud platform');
+  assert.deepEqual(checkBrandVoice(fixed, cloud), []);
+});
+
+test('an edit keeps fields from a newer version, in the record and in its rows', () => {
+  const raw = JSON.parse('{"terms":[{"use":"sign in","instead":["login"],"since":2},{"use":"a","instead":["b"]}],"avoid":[{"text":"synergy","tag":"x"}],"tone":{"warm":1},"__proto__":{"own":1}}') as unknown;
+  const doc = { $extensions: { 'com.suse.lolly': { voice: raw } } };
+  const edited = brandVoiceOf(doc).voice!;
+  edited.terms![0]!.reason = 'Why';
+  const stored = (withBrandVoice(doc, edited).$extensions as typeof doc.$extensions)['com.suse.lolly'].voice as Record<string, unknown>;
+  assert.deepEqual(stored.terms, [{ use: 'sign in', instead: ['login'], reason: 'Why', since: 2 }, { use: 'a', instead: ['b'] }]);
+  assert.deepEqual(stored.avoid, [{ text: 'synergy', tag: 'x' }]);
+  assert.deepEqual(stored.tone, { warm: 1 });
+  assert.ok(Object.hasOwn(stored, '__proto__'));
+  const emptied = (withBrandVoice(doc, null).$extensions as typeof doc.$extensions)['com.suse.lolly'].voice as Record<string, unknown>;
+  assert.deepEqual(Object.keys(emptied).sort(), ['__proto__', 'tone']);
+});
+
+test('a hostile record or text stays inside its time and memory', () => {
+  const started = process.cpuUsage();
+  const terms = Array.from({ length: 500 }, () => ({ use: 'x', instead: Array.from({ length: 20 }, () => 'a') }));
+  assert.equal(checkBrandVoice('a '.repeat(1_000), { terms }).length, 200);
+  const nested = Array.from({ length: 60 }, (_, i) => ({ text: 'a '.repeat(i + 1).trim() }));
+  assert.equal(checkBrandVoice('a '.repeat(50_000), { avoid: nested }).length, 200);
+  checkBrandVoice(`${'!'.repeat(200_000)}x`, { maxSentenceWords: 20 });
+  checkBrandVoice(`${'."'.repeat(100_000)}x`, { maxSentenceWords: 20 });
+  // Processor time, because a shared machine stretches the clock. A quadratic scan takes minutes.
+  const spent = process.cpuUsage(started).user / 1000;
+  assert.ok(spent < 5_000, `${spent} ms`);
 });

@@ -58,7 +58,7 @@ function inVendorExtension(path: readonly string[]): boolean {
 
 /**
  * A voice is handed to agents as writing guidance, so every string in it is read. A flagged
- * row goes whole: a preferred term without its replacement would make the record unreadable.
+ * row goes whole, and a line break does not hide a sentence, because the Markdown joins lines: a preferred term without its replacement would make the record unreadable.
  */
 function scopedVoice(voice: unknown, path: readonly string[], leftOut: TokenTextLeftOutV1[]): unknown {
   if (!voice || typeof voice !== 'object' || Array.isArray(voice)) return voice;
@@ -67,7 +67,7 @@ function scopedVoice(voice: unknown, path: readonly string[], leftOut: TokenText
     if (!Array.isArray(rows)) continue;
     const kept = rows.filter((row, index) => {
       const texts = typeof row === 'string' ? [row] : row && typeof row === 'object' ? Object.values(row).flat() : [];
-      const code = texts.map(text => typeof text === 'string' ? hintOf(text) : null).find(Boolean);
+      const code = texts.map(text => typeof text === 'string' ? hintOf(text) ?? hintOf(text.replace(/\s+/g, ' ')) : null).find(Boolean);
       if (code) leftOut.push({ path: path.join('.'), field: `${key}.${index}`, code });
       return !code;
     });

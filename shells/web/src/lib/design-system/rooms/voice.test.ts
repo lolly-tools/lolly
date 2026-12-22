@@ -16,7 +16,7 @@ g.HTMLElement = dom.window.HTMLElement;
 g.Element = dom.window.Element;
 
 const { mountVoiceRoom } = await import('./voice.ts');
-const { draftOfVoice, limitOf, voiceOfDraft } = await import('../voice-draft.ts');
+const { draftOfVoice, limitOf, mergeVoice, voiceOfDraft } = await import('../voice-draft.ts');
 const { brandVoiceOf, withBrandVoice } = await import('../../../../../../engine/src/brand-voice.ts');
 type Options = Parameters<typeof mountVoiceRoom>[1];
 
@@ -24,8 +24,10 @@ const base = { color: { ink: { $type: 'color', $value: '#112233' } }, $extension
 function setUp(initial: unknown, readonly = false) {
   let current = structuredClone(initial);
   const checkpoints: string[] = [];
+  // The shell keeps the document it read until somebody drops the cache.
+  let cached: unknown;
   const host = {
-    tokens: { raw: async () => structuredClone(current), snapshot: async () => ({ document: structuredClone(current) }) },
+    tokens: { raw: async () => { cached ??= structuredClone(current); return structuredClone(cached); }, bust: () => { cached = undefined; }, snapshot: async () => ({ document: structuredClone(current) }) },
     brandAdoption: { capture: async () => ({}), prepare: async (_: unknown, next: { doc: unknown }) => next, commit: async (next: { doc: unknown }) => { current = structuredClone(next.doc); } },
   } as unknown as Options['host'];
   const studio = { load: async () => {}, checkpoint: async (label: string) => { checkpoints.push(label); return ''; } } as unknown as NonNullable<Options['studio']>;
@@ -37,7 +39,8 @@ function setUp(initial: unknown, readonly = false) {
     field.value = value;
     for (const name of ['input', 'change']) field.dispatchEvent(new dom.window.Event(name, { bubbles: true }) as unknown as Event);
   };
-  return { el, room, type, checkpoints, doc: () => current };
+  return { el, room, type, checkpoints, doc: () => current, /** A save from another tab: this one's cache does not hear of that. */
+    put: (next: unknown) => { current = structuredClone(next); } };
 }
 const settle = async (room: { settled(): Promise<void> }): Promise<void> => { await new Promise((done) => { setTimeout(done, 5); }); await room.settled(); };
 
@@ -85,4 +88,49 @@ test('a draft goes back as the record it came from, and an unfinished row stays 
   assert.deepEqual(voiceOfDraft(draft), voice);
   assert.equal(voiceOfDraft(draftOfVoice(null)), null);
   assert.deepEqual(['', 'x', '2', '400', '24.6'].map(limitOf), [null, null, 5, 100, 25]);
+});
+
+test('a voice that cannot be read is still there after the room is left', async () => {
+  const broken = { $extensions: { 'com.suse.lolly': { voice: { terms: 3, later: true } } } };
+  const { el, room, doc } = setUp(broken);
+  await settle(room);
+  assert.equal(el.querySelectorAll('button, input').length, 0);
+  room.suspend();
+  room.teardown();
+  await settle(room);
+  assert.deepEqual(doc(), broken);
+});
+
+test('the last edit is saved when the room closes under the cursor', async () => {
+  const { el, room, doc } = setUp(withBrandVoice(base, { names: ['openSUSE'] }));
+  await settle(room);
+  const field = el.querySelector<HTMLInputElement>('[data-voice="name"]')!;
+  field.value = 'Rancher';
+  field.dispatchEvent(new dom.window.Event('input', { bubbles: true }) as unknown as Event);
+  room.teardown();
+  await settle(room);
+  assert.deepEqual(brandVoiceOf(doc()).voice, { names: ['Rancher'] });
+});
+
+test('rows another tab saved stay, through this save and the next', async () => {
+  const { el, room, type, doc, put } = setUp(withBrandVoice(base, { names: ['openSUSE', 'Old'] }));
+  await settle(room);
+  put(withBrandVoice(doc(), { names: ['openSUSE', 'Old', 'Theirs'], maxSentenceWords: 20 }));
+  type('[data-voice="name"][data-index="1"]', 'Mine');
+  await settle(room);
+  assert.deepEqual(brandVoiceOf(doc()).voice, { names: ['openSUSE', 'Theirs', 'Mine'], maxSentenceWords: 20 });
+  el.querySelector<HTMLElement>('[data-voice-add="examples"]')!.click();
+  type('[data-voice="example"]', 'Short.');
+  await settle(room);
+  assert.deepEqual(brandVoiceOf(doc()).voice, { names: ['openSUSE', 'Theirs', 'Mine'], maxSentenceWords: 20, examples: ['Short.'] });
+  assert.deepEqual(mergeVoice({ names: ['a', 'b'] }, { names: ['a'] }, { names: ['a', 'b', 'c'] }), { names: ['a', 'c'] });
+});
+
+test('an edited row keeps its kind, and a stored comma does not split a phrase', () => {
+  const draft = draftOfVoice({ terms: [{ use: 'then', instead: ['x, y', 'z'] }], avoid: [{ text: 'utilise', replace: 'use' }] });
+  draft.words[0]!.reason = 'Why';
+  draft.words[1]!.reason = 'Plain';
+  assert.deepEqual(voiceOfDraft(draft), { terms: [{ use: 'then', instead: ['x, y', 'z'], reason: 'Why' }], avoid: [{ text: 'utilise', replace: 'use', reason: 'Plain' }] });
+  draft.words[0]!.avoid = 'x, y, z, w';
+  assert.deepEqual(voiceOfDraft(draft)!.terms![0]!.instead, ['x, y', 'z', 'w']);
 });

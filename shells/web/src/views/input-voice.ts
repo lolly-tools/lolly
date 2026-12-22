@@ -25,6 +25,8 @@ interface PanelState {
   drew: boolean;
   /** The text fields the last pass read, by the key their note carries. */
   fields: Map<string, HTMLElement>;
+  /** The most characters each of those fields takes. */
+  room: Map<string, number>;
   /** The field whose suggestion was taken from the keyboard. Focus goes to its next one, or back to the field. */
   returnTo?: string;
 }
@@ -51,7 +53,7 @@ export function applyInputNotes(panel: HTMLElement, notices: Parameters<typeof a
 export function applyVoiceNotes(panel: HTMLElement, model: readonly VoiceModelItem[], host: Pick<HostV1, 'tokens'>): void {
   const known = panels.get(panel);
   if (!known) {
-    const state: PanelState = { checker: null, model, drew: false, fields: new Map() };
+    const state: PanelState = { checker: null, model, drew: false, fields: new Map(), room: new Map() };
     panels.set(panel, state);
     void loadVoiceChecker(host).then((checker) => {
       state.checker = checker;
@@ -75,8 +77,10 @@ function paint(panel: HTMLElement, state: PanelState): void {
 
   const read = (key: string, control: HTMLElement, spec: VoiceInputSpec, value: unknown, put: (note: HTMLElement) => void): void => {
     if (control.closest('.input-locked, [inert]')) return;
+    const room = roomIn(control, spec);
     state.fields.set(key, control);
-    const findings = state.checker!.check(spec, value);
+    state.room.set(key, room);
+    const findings = state.checker!.check(spec, value).map((finding) => fitting(finding, value as string, room));
     if (!findings.length) return;
     let note = existing.get(key);
     if (!note) {
@@ -112,6 +116,18 @@ function paint(panel: HTMLElement, state: PanelState): void {
   (next ?? state.fields.get(key))?.focus();
 }
 
+/** The most characters a field takes. The engine cuts a longer value, so a longer change is not offered. */
+function roomIn(control: HTMLElement, spec: VoiceInputSpec): number {
+  return Math.min(...[spec.maxLength, control.getAttribute('maxlength'), control.dataset.maxlength].map(Number).filter((n) => n > 0), Infinity);
+}
+
+/** The finding, without its change where the result would not fit the field. */
+function fitting(finding: VoiceFinding, text: string, room: number): VoiceFinding {
+  if (finding.replacement === undefined || text.length - finding.length + finding.replacement.length <= room) return finding;
+  const { replacement: _none, ...rest } = finding;
+  return rest;
+}
+
 type Read = (key: string, control: HTMLElement, spec: VoiceInputSpec, value: unknown, put: (note: HTMLElement) => void) => void;
 
 function readBlocks(panel: HTMLElement, input: VoiceModelItem, read: Read): void {
@@ -122,7 +138,8 @@ function readBlocks(panel: HTMLElement, input: VoiceModelItem, read: Read): void
     const index = item.dataset.blockIndex!, values: unknown = input.value[Number(index)];
     if (!isRecord(values)) continue;
     for (const control of item.querySelectorAll<HTMLElement>('textarea.block-field, input.block-field:not([type], [list])')) {
-      const field = control.dataset.fieldId!, spec = specs.get(field);
+      // The panel writes `<input>:<row>:<field>` (tool-inputs.ts, blockField).
+      const field = control.dataset.fieldId!.slice(`${input.id}:${index}:`.length), spec = specs.get(field);
       // After the fields, never among them: a row's layout counts its fields.
       if (spec) read(`${input.id}.${index}.${field}`, control, blockFieldSpec(input, Number(index), spec), values[field], (note) => { item.append(note); });
     }
@@ -163,7 +180,7 @@ function take(key: string, finding: VoiceFinding, fromKeyboard: boolean, panel: 
   const control = state.fields.get(key);
   const field = control && (control.shadowRoot?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea') ?? control as HTMLInputElement | HTMLTextAreaElement);
   const next = field && state.checker?.apply(field.value, finding);
-  if (typeof next !== 'string') { paint(panel, state); return; }
+  if (typeof next !== 'string' || next.length > state.room.get(key)!) { paint(panel, state); return; }
   field!.value = next;
   if (fromKeyboard) state.returnTo = key;
   const FieldEvent = panel.ownerDocument.defaultView?.Event ?? Event;

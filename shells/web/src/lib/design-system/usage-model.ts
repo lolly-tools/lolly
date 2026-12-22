@@ -49,6 +49,9 @@ export function removeUsageRule(system: BrandSystemV1, id: string): BrandSystemV
 /** Capture before reading, then compare the reviewed head again inside commit. */
 export async function usageRevision(host: UsageHost) {
   const snapshot = await host.brandAdoption.capture();
+  // The document as it is stored now. A cached one may predate a save from another tab, and
+  // writing that back with a fresh revision would undo the other save without a conflict.
+  host.tokens.bust?.();
   const doc = await host.tokens.raw();
   return { snapshot, doc };
 }

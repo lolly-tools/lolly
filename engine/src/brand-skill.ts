@@ -498,8 +498,13 @@ export interface BrandSkillExportV1 {
 }
 
 const ENCODER = new TextEncoder();
-/** Where an exported folder holds the design system's voice. */
-const VOICE_REFERENCE = 'references/brand-voice.md';
+/** Where an exported folder holds the design system's voice: a name the brand's own files leave free. */
+function voiceReference(taken: readonly string[]): string {
+  const names = new Set(taken.map(path => path.toLowerCase()));
+  let path = 'references/brand-voice.md';
+  for (let n = 2; names.has(path); n++) path = `references/brand-voice-${n}.md`;
+  return path;
+}
 
 /**
  * A standards-conforming Agent Skills folder for one brand skill: `SKILL.md`, its
@@ -531,6 +536,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
       rewrites.push({ from: link.target, to });
     }
   }
+  const voicePath = input.voice ? voiceReference([...Object.keys(files), ...Object.keys(input.references ?? {}), ...Object.keys(input.extras ?? {})]) : null;
   const source = origin && input.asset.url ? `${origin}${input.asset.url}` : `asset:${input.asset.id}`;
   const metadata: Record<string, string> = {
     ...fm.metadata,
@@ -541,7 +547,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
     'lolly-sha256': input.sha256.replace(/^sha256:/, ''),
     'lolly-audience': input.meta.audience,
     ...(input.meta.generated ? { 'lolly-generated': 'true' } : {}),
-    ...(input.voice ? { 'lolly-voice': VOICE_REFERENCE } : {}),
+    ...(voicePath ? { 'lolly-voice': voicePath } : {}),
   };
   const fields: Record<string, string> = fm.present && !fm.errors.length
     ? { ...fm.fields, name }
@@ -550,7 +556,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
   files['SKILL.md'] = `${writeSkillFrontmatter(fields, metadata)}\n${body.replace(/^\r?\n/, '')}`;
   for (const [path, text] of Object.entries(input.references ?? {})) files[path] = text;
   for (const [path, bytes] of Object.entries(input.extras ?? {})) files[path] = bytes;
-  if (input.voice) files[VOICE_REFERENCE] = brandVoiceMarkdown(input.voice, 1);
+  if (input.voice && voicePath) files[voicePath] = brandVoiceMarkdown(input.voice, 1);
   files['lolly.json'] = `${JSON.stringify({
     format: 'lolly-brand-skill', version: 1,
     asset: input.asset.id, assetVersion: input.asset.version, name, label: input.asset.name ?? name,
@@ -560,7 +566,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
     ...(input.meta.owner ? { owner: input.meta.owner } : {}),
     ...(input.meta.maintainer ? { maintainer: input.meta.maintainer } : {}),
     note: 'This folder is a snapshot. The body is the brand\'s text; only the link targets listed in rewrites were changed. Run `lolly system skill check <folder>` to compare it with the design system\'s current revision.',
-    ...(input.voice ? { voice: VOICE_REFERENCE } : {}),
+    ...(voicePath ? { voice: voicePath } : {}),
     rewrites, heldBack,
     ...(input.coverage ? { coverage: input.coverage } : {}),
   }, null, 2)}\n`;

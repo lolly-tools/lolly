@@ -251,7 +251,7 @@ A value a tool's input does not take is refused with its path, and the rest appl
 - `maxSentenceWords` is a number from 5 to 100.
 - `examples` are for people and agents to read. Lolly checks nothing against them.
 
-Only whole words match, and links, email addresses and code are skipped. The results are suggestions: they never stop an export or change one. A token file, a `.lolly` file and a published brand page all include the voice with its reasons, so write nothing in the voice that is not for the people who receive those files. If one row cannot be read, Lolly ignores the voice and says which row is wrong.
+Only whole words match, and links, email addresses, code and personal fields are skipped. The results are suggestions: they never stop an export or change one. A token file, a `.lolly` file and a published brand page all include the voice with its reasons, so write nothing in the voice that is not for the people who receive those files. If one row cannot be read, Lolly ignores the voice and says which row is wrong.
 
 From a terminal, `lolly run logo-wall --sizes=notice --output=wall.svg` writes one file a size, named `wall-door-card.svg` and `wall-social-square.svg`.
 

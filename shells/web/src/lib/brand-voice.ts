@@ -29,7 +29,7 @@ export async function loadVoiceChecker(host: Pick<HostV1, 'tokens'>): Promise<Vo
     if (!voice) return null;
     return {
       check: (spec, value) => (engine.voiceReads(spec, value) ? engine.checkBrandVoice(value, voice) : []),
-      apply: engine.applyVoiceFinding,
+      apply: (text, finding) => engine.applyVoiceFinding(text, finding, voice),
       names: voice.names ?? [],
     };
   } catch {
@@ -46,10 +46,13 @@ export function voiceText({ messageKey, params }: VoiceFinding): string {
 
 type VoiceInput = VoiceInputSpec & { id: string; fields?: unknown };
 
-/** A block field's declaration with the text its row opened with, which is sample text like a single field's default. */
+/** A block field's declaration with the text its row opened with, which is sample text like a single field's default. What is personal about the block is personal in each field. */
 export function blockFieldSpec(input: VoiceInputSpec, index: number, field: Record<string, unknown>): VoiceInputSpec {
   const row: unknown = Array.isArray(input.default) ? input.default[index] : undefined;
-  return isRecord(row) ? { ...field, default: row[String(field.id)] ?? field.default } : field;
+  return {
+    ...field, sharePrivacy: field.sharePrivacy ?? input.sharePrivacy, bindToProfile: field.bindToProfile ?? input.bindToProfile,
+    default: isRecord(row) ? row[String(field.id)] ?? field.default : field.default,
+  };
 }
 
 /** Every finding in a set of input values, once per wording. Block rows are read field by field. */

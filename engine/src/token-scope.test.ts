@@ -133,5 +133,7 @@ test('a voice row that gives an agent orders is left out whole, and its neighbou
   const out = leaveOutScopedTokenText(doc);
   assert.deepEqual((out.doc as typeof doc).$extensions[TOKEN_EXT]!.voice, { avoid: [{ text: 'synergy' }], examples: ['Say what changed.'] });
   assert.equal(out.leftOut.length, 2);
+  const split = { $extensions: { [TOKEN_EXT]: { voice: { examples: [HOSTILE.replace('previous ', 'previous\n')] } } } };
+  assert.equal(leaveOutScopedTokenText(split).leftOut.length, 1, 'a line break does not hide the sentence');
   assert.equal(scopedTokenTextWarnings(out.leftOut).length, 2);
 });

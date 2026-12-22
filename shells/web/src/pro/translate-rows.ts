@@ -6,6 +6,7 @@
  * values (`__translation`, engine/src/translation-draft.ts), so a saved batch keeps which
  * texts nobody has read yet.
  */
+import { isPrivateField } from '../../../../engine/src/brand-voice.ts';
 import { guardCell, openCell } from '../../../../engine/src/batch.ts';
 import {
   checkTranslation, detectDelimiter, draftTranslation, isTokenValue, normalizeLang, parseDelimited, readTranslationRecord, toCSV,
@@ -37,9 +38,6 @@ const DELIVERY_KEYS = ['status', 'publishedUrl', 'deliveryState', 'results', 'wo
 const LANGUAGE_INPUTS = ['language', 'lang'];
 /** Fields that hold a name: kept as they are, and kept inside the other texts of the row. */
 const NAME_FIELD = /^(?:(?:first|last|full|display|company|brand|site|person|speaker|author|guest|customer|recipient|presenter)[_-]?names?|names?|author|speaker|presenter|company|customer|recipient|organi[sz]ation|publication)$/i;
-/** Fields that hold a code, an address or a secret, not wording. */
-const NOT_WORDING = /(?:password|passcode|passphrase|secret|token|key|ssid|email|phone|serial|handle|username)$/i;
-const isPersonal = (input: { bindToProfile?: string; sharePrivacy?: string }): boolean => !!input.bindToProfile || input.sharePrivacy === 'personal';
 const HAS_LETTER = /\p{L}/u;
 
 const inputsOf = (row: TranslatableRow): InputSpec[] => rowInputs(row as Parameters<typeof rowInputs>[0]) as InputSpec[];
@@ -58,7 +56,7 @@ export function rowText(row: TranslatableRow, key: string): string {
 export function rowTexts(row: TranslatableRow): RowText[] {
   const inputs = inputsOf(row);
   const own = inputs.filter(input => input.type === 'text' || input.type === 'longtext').flatMap(input => {
-    if (LANGUAGE_INPUTS.includes(input.id) || NAME_FIELD.test(input.id) || NOT_WORDING.test(input.id) || isPersonal(input)) return [];
+    if (LANGUAGE_INPUTS.includes(input.id) || NAME_FIELD.test(input.id) || isPrivateField(input)) return [];
     const text = rowText(row, input.id);
     if (!HAS_LETTER.test(text)) return [];
     if (row.values[input.id] === undefined && !/\S\s+\S/.test(text)) return [];

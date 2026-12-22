@@ -13,7 +13,7 @@ import { icon } from '../../icons.ts';
 import { roomHead } from '../room-head.ts';
 import type { StudioState } from '../studio-state.ts';
 import { usageRevision, type UsageHost } from '../usage-model.ts';
-import { draftOfVoice, limitOf, newWordRow, voiceOfDraft, type VoiceDraft } from '../voice-draft.ts';
+import { draftOfVoice, limitOf, mergeVoice, newWordRow, voiceOfDraft, type VoiceDraft } from '../voice-draft.ts';
 
 type Group = 'words' | 'names' | 'limit' | 'examples';
 const FIRST_LIMIT = '25';
@@ -61,7 +61,10 @@ function readHtml(voice: BrandVoiceV1): string {
 
 export function mountVoiceRoom(el: HTMLElement, opts: { host: UsageHost; readonly?: boolean; studio?: StudioState; changed?(): void }) {
   let draft: VoiceDraft = draftOfVoice(null);
-  let saved = '';
+  /** The record the draft was last level with, and the design system it belongs to. */
+  let base: BrandVoiceV1 | null = null, system: string | undefined;
+  /** False until a record was read, so a voice that could not be read is never written over. */
+  let editable = false;
   let disposed = false, checkpointed = false, sequence = 0;
   let saving: Promise<void> = Promise.resolve();
   const reasons = new Set<object>();
@@ -80,7 +83,8 @@ export function mountVoiceRoom(el: HTMLElement, opts: { host: UsageHost; readonl
     const current = ++sequence;
     try {
       await saving;
-      const doc = opts.readonly ? (await opts.host.tokens.snapshot()).document : await opts.host.tokens.raw();
+      const revision = opts.readonly ? null : await usageRevision(opts.host);
+      const doc = revision ? revision.doc : (await opts.host.tokens.snapshot()).document;
       if (disposed || current !== sequence) return;
       const reading = brandVoiceOf(doc);
       if (opts.readonly) {
@@ -88,34 +92,49 @@ export function mountVoiceRoom(el: HTMLElement, opts: { host: UsageHost; readonl
         if (reading.voice) render(readHtml(reading.voice)); else el.replaceChildren();
         return;
       }
+      // A save that failed leaves the words here, to be tried again.
+      if (editable && system === revision!.snapshot.activeId && unsaved()) return;
+      editable = reading.state !== 'unreadable';
       if (reading.state === 'unreadable') { render(`<p class="voice-quiet">${e(t('This voice could not be read, so it was left as it is.'))} ${e(reading.problems[0]?.message ?? '')}</p>`); return; }
+      system = revision!.snapshot.activeId;
       draft = draftOfVoice(reading.voice);
-      saved = JSON.stringify(reading.voice);
+      base = reading.voice;
       reasons.clear();
       paint();
     } catch (error) { if (!disposed && !opts.readonly) render(`<p class="voice-quiet">${e((error as Error).message)}</p>`); }
   }
 
-  /** Saves run one after another, each on the document as it is by then. */
+  const unsaved = (): boolean => JSON.stringify(voiceOfDraft(draft)) !== JSON.stringify(base);
+
+  /** Saves run one after another. Each takes the words as they are now and finishes after the room has closed. */
   function save(): void {
-    if (opts.readonly || !opts.studio) return;
-    const { studio } = opts;
+    if (opts.readonly || !opts.studio || !editable || disposed) return;
+    const { studio } = opts, mine = voiceOfDraft(draft);
     saving = saving.then(async () => {
-      const voice = voiceOfDraft(draft), next = JSON.stringify(voice);
-      if (next === saved || disposed) return;
+      if (JSON.stringify(mine) === JSON.stringify(base)) return;
       try {
-        const revision = await usageRevision(opts.host);
-        const candidate = await opts.host.brandAdoption.prepare(revision.snapshot, { doc: withBrandVoice(revision.doc, voice) });
-        await studio.load();
-        if (!checkpointed) await studio.checkpoint(t('Before editing writing'));
-        checkpointed = true;
-        await opts.host.brandAdoption.commit(candidate, { recovery: false });
-        await studio.load();
-        saved = next;
+        // A second go covers a save from another tab between the read and the write.
+        try { await store(mine, studio); } catch { await store(mine, studio); }
+        base = mine;
+        if (disposed) return;
         opts.changed?.();
         status(t('Saved'));
-      } catch (error) { status((error as Error).message); }
+      } catch (error) { if (!disposed) status((error as Error).message); }
     });
+  }
+
+  async function store(mine: BrandVoiceV1 | null, studio: StudioState): Promise<void> {
+    const revision = await usageRevision(opts.host);
+    if (revision.snapshot.activeId !== system) throw new Error(t('Another design system is in use now. Open Writing again.'));
+    const stored = brandVoiceOf(revision.doc);
+    if (stored.state === 'unreadable') throw new Error(t('This voice could not be read, so it was left as it is.'));
+    const candidate = await opts.host.brandAdoption.prepare(revision.snapshot, { doc: withBrandVoice(revision.doc, mergeVoice(base, mine, stored.voice)) });
+    await studio.load();
+    if (!checkpointed) await studio.checkpoint(t('Before editing writing'));
+    checkpointed = true;
+    await opts.host.brandAdoption.commit(candidate, { recovery: false });
+    system = revision.snapshot.record?.id;
+    await studio.load();
   }
 
   const add = (id: Group): void => {

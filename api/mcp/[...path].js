@@ -16413,13 +16413,13 @@ function readAssetRightsRecord(value2) {
 }
 function readGrants(values) {
   const grants = [];
-  const words4 = (value2) => Array.isArray(value2) ? value2.slice(0, 32).filter((item2) => typeof item2 === "string").map((item2) => item2.slice(0, 256)) : void 0;
+  const words5 = (value2) => Array.isArray(value2) ? value2.slice(0, 32).filter((item2) => typeof item2 === "string").map((item2) => item2.slice(0, 256)) : void 0;
   for (const value2 of values.slice(0, 16)) {
     if (!value2 || typeof value2 !== "object" || Array.isArray(value2)) continue;
     const row = value2;
     if (row.kind !== "public-licence" && row.kind !== "dedication" && row.kind !== "specific-permission" && row.kind !== "own-work") continue;
     if (typeof row.scope !== "string" || typeof row.asserted !== "boolean") continue;
-    const purposes = words4(row.purposes), recipients = words4(row.recipients);
+    const purposes = words5(row.purposes), recipients = words5(row.recipients);
     grants.push({
       kind: row.kind,
       scope: row.scope.slice(0, 1024),
@@ -44303,8 +44303,8 @@ function partnerWords(partner) {
   const company = partner?.company?.label;
   const programme = partner?.programme?.label;
   if (company) {
-    const words4 = programme ? `Partner: ${company} (${programme})` : `Partner: ${company}`;
-    return partner?.kit ? `${words4}, kit revision ${partner.kit.revision}` : words4;
+    const words5 = programme ? `Partner: ${company} (${programme})` : `Partner: ${company}`;
+    return partner?.kit ? `${words5}, kit revision ${partner.kit.revision}` : words5;
   }
   return programme ? `Partner programme: ${programme}` : "";
 }
@@ -46769,13 +46769,13 @@ var init_render_when = __esm({
 });
 
 // engine/src/captions.ts
-function groupWordsToCues(words4, opts = {}) {
+function groupWordsToCues(words5, opts = {}) {
   const maxChars = opts.maxChars ?? 42;
   const maxDurationS = opts.maxDurationS ?? 5;
   const gapS = opts.gapS ?? 0.6;
   const cues = [];
   let open3 = null;
-  for (const w of words4) {
+  for (const w of words5) {
     const text15 = w.text.trim();
     if (!text15) continue;
     if (open3) {
@@ -46799,7 +46799,7 @@ function groupWordsToCues(words4, opts = {}) {
   if (open3) cues.push(open3);
   return cues;
 }
-function cuesForSlide(words4, slideStartMs, slideEndMs, opts = {}) {
+function cuesForSlide(words5, slideStartMs, slideEndMs, opts = {}) {
   const startS = Number.isFinite(slideStartMs) ? Math.max(0, slideStartMs) / 1e3 : 0;
   const endS = Number.isFinite(slideEndMs) ? slideEndMs / 1e3 : 0;
   if (!(endS > startS)) return [];
@@ -46807,7 +46807,7 @@ function cuesForSlide(words4, slideStartMs, slideEndMs, opts = {}) {
   const minKeepS = Number.isFinite(opts.minKeepS) && opts.minKeepS > 0 ? opts.minKeepS : 0.05;
   const base = startS + offsetS;
   const out = [];
-  for (const c of groupWordsToCues(words4, opts)) {
+  for (const c of groupWordsToCues(words5, opts)) {
     const s = Math.max(startS, base + c.start);
     const e = Math.min(endS, base + c.end);
     if (!(e > s) || e - s < minKeepS) continue;
@@ -47247,12 +47247,12 @@ function sccToCues(text15, opts = {}) {
     if (!m2) throw new CaptionFormatError(`SCC line ${li + 1} is not a timecode followed by caption words.`);
     const start = timecodeToFrame(m2[1]);
     if (start === null) throw new CaptionFormatError(`SCC line ${li + 1} has an invalid timecode "${m2[1]}".`);
-    const words4 = (m2[2] ?? "").split(/[\t ]+/).filter(Boolean);
+    const words5 = (m2[2] ?? "").split(/[\t ]+/).filter(Boolean);
     if (start <= lastFrame) throw new CaptionFormatError(`SCC line ${li + 1} starts at or before the end of the previous line.`);
-    pairs2 += words4.length;
+    pairs2 += words5.length;
     if (pairs2 > SCC_LIMITS.maxPairs) throw new CaptionFormatError("The SCC file holds too much caption data.");
-    for (let wi = 0; wi < words4.length; wi++) {
-      const w = words4[wi];
+    for (let wi = 0; wi < words5.length; wi++) {
+      const w = words5[wi];
       if (!/^[0-9a-fA-F]{4}$/.test(w)) throw new CaptionFormatError(`SCC line ${li + 1} holds "${w.slice(0, 12)}", which is not a four digit hex word.`);
       const frame = start + wi;
       lastFrame = frame;
@@ -47492,10 +47492,10 @@ function cuesToScc(cues, opts = {}) {
   const frames = Array.from(timeline.keys()).sort((a, b) => a - b);
   const out = ["Scenarist_SCC V1.0", ""];
   let runStart = -1;
-  let words4 = [];
+  let words5 = [];
   const flushRun = () => {
-    if (words4.length) out.push(`${frameToTimecode(runStart, dropFrame)}	${words4.join(" ")}`, "");
-    words4 = [];
+    if (words5.length) out.push(`${frameToTimecode(runStart, dropFrame)}	${words5.join(" ")}`, "");
+    words5 = [];
   };
   let last = -2;
   for (const f of frames) {
@@ -47503,7 +47503,7 @@ function cuesToScc(cues, opts = {}) {
       flushRun();
       runStart = f;
     }
-    words4.push(hex4(timeline.get(f)));
+    words5.push(hex4(timeline.get(f)));
     last = f;
   }
   flushRun();
@@ -68720,14 +68720,14 @@ function estimateWrappedTextHeight(text15, widthPx, fontSizePx, lineHeight = 1.2
   const maxCharsPerLine = Math.max(4, Math.floor(safeW / avgCharW));
   let totalLines = 0;
   for (const para of clean3.split(/\r?\n/)) {
-    const words4 = para.trim().split(/\s+/).filter(Boolean);
-    if (!words4.length) {
+    const words5 = para.trim().split(/\s+/).filter(Boolean);
+    if (!words5.length) {
       totalLines += 1;
       continue;
     }
     let lines = 1;
     let currentLen = 0;
-    for (const word of words4) {
+    for (const word of words5) {
       if (word.length > maxCharsPerLine) {
         if (currentLen > 0) {
           lines += 1;
@@ -77528,6 +77528,22 @@ function brandVoiceOf(doc) {
   const ext = record17(doc) && record17(doc.$extensions) ? doc.$extensions[TOKEN_EXT] : void 0;
   return brandVoiceReading(record17(ext) ? ext.voice : void 0);
 }
+function unknownOf(raw, known4) {
+  const rest2 = { ...record17(raw) ? raw : {} };
+  for (const key2 of known4) delete rest2[key2];
+  return rest2;
+}
+function withUnknown(rows3, stored, known4, same2) {
+  const left = (Array.isArray(stored) ? stored : []).filter(record17).filter((raw) => Object.keys(unknownOf(raw, known4)).length);
+  const from = /* @__PURE__ */ new Map();
+  for (const test of same2) {
+    for (const row of rows3) {
+      const at2 = from.has(row) ? -1 : left.findIndex((raw) => test(row, raw));
+      if (at2 >= 0) from.set(row, left.splice(at2, 1)[0]);
+    }
+  }
+  return rows3.map((row) => from.has(row) ? { ...unknownOf(from.get(row), known4), ...row } : row);
+}
 function withBrandVoice(doc, voice) {
   const next2 = structuredClone(record17(doc) ? doc : {});
   const extensions3 = record17(next2.$extensions) ? next2.$extensions : {};
@@ -77536,10 +77552,22 @@ function withBrandVoice(doc, voice) {
   if (kept) {
     const reading = brandVoiceReading(kept);
     if (reading.state === "unreadable") throw new Error(reading.problems[0].message);
-    next2.$extensions = { ...extensions3, [TOKEN_EXT]: { ...vendor, voice: structuredClone(kept) } };
+    const old = record17(vendor.voice) ? vendor.voice : {};
+    if (kept.terms) {
+      const instead = (row, raw) => words(row.instead) === words(raw.instead);
+      const use = (row, raw) => words(row.use) === words(raw.use);
+      kept.terms = withUnknown(kept.terms, old.terms, KNOWN.terms, [(row, raw) => instead(row, raw) && use(row, raw), instead, use]);
+    }
+    if (kept.avoid) kept.avoid = withUnknown(kept.avoid, old.avoid, KNOWN.avoid, [(row, raw) => words(row.text) === words(raw.text)]);
+    next2.$extensions = { ...extensions3, [TOKEN_EXT]: { ...vendor, voice: structuredClone({ ...unknownOf(old, KNOWN.voice), ...kept }) } };
     return next2;
   }
   if (!Object.hasOwn(vendor, "voice")) return next2;
+  const rest2 = unknownOf(vendor.voice, KNOWN.voice);
+  if (Object.keys(rest2).length) {
+    vendor.voice = rest2;
+    return next2;
+  }
   delete vendor.voice;
   if (!Object.keys(vendor).length) delete extensions3[TOKEN_EXT];
   if (!Object.keys(extensions3).length) delete next2.$extensions;
@@ -77586,7 +77614,14 @@ function skipped(source) {
       read(index2, token2);
       continue;
     }
-    for (const run4 of token2.matchAll(/[!-~]+/g)) read(index2 + run4.index, run4[0]);
+    let done = 0;
+    for (const { 0: run4, index: at2 } of token2.matchAll(/[!-~]+/g)) {
+      if (at2 < done) continue;
+      const open3 = /:\/\/(?:$|[^/]*\/)|^www\.[^/]*\//i.test(run4);
+      const whole = open3 ? /^[^\p{P}\s]*(?:[!-~]+[^\p{P}\s]*)*/u.exec(token2.slice(at2))[0] : run4;
+      done = at2 + whole.length;
+      read(index2 + at2, whole);
+    }
   }
   for (const { 0: token2, index: index2 } of source.matchAll(/`[^`\n]*`|\{[^{}\n]*\}/g)) add4(index2, token2);
   return out;
@@ -77598,8 +77633,9 @@ function sentenceRanges(source) {
     if (text15.trim()) out.push([from2 + lead, from2 + text15.trimEnd().length]);
   };
   let from = 0;
-  for (const match of source.matchAll(/[\n\r]+|[。！？]+[”’」』）)]*|[.!?…؟।]+["'”’»)\]]*(?=\s|$)/gu)) {
+  for (const match of source.matchAll(/[\n\r]+|[。！？]+[”’」』）)]*|[.!?…؟।]+["'”’»)\]]*/gu)) {
     const to = match.index + match[0].length;
+    if (/^[.!?…؟।]/u.test(match[0]) && to < source.length && !/\s/.test(source[to])) continue;
     if (match[0].startsWith(".") && new RegExp("^\\s+\\p{Ll}", "u").test(source.slice(to, to + 8))) continue;
     push(from, to);
     from = to;
@@ -77618,19 +77654,25 @@ function wordCount(text15) {
   return count6;
 }
 function inCaseOf(found, asked, use, capitals) {
-  if (capitals && found === found.toUpperCase() && !isLower(found)) return use.toUpperCase();
+  if (capitals && found === found.toUpperCase() && !isLower(found)) return isLower(use.slice(after(use, 0).length)) && (isLower(use) || startsUpper(use)) ? use.toUpperCase() : use;
   if (!isLower(use) || !startsUpper(found) || startsUpper(asked)) return use;
-  const words4 = found.split(/\s+/);
-  return words4.length > 1 && words4.every(startsUpper) ? use.split(" ").map(upperFirst).join(" ") : upperFirst(use);
+  const words5 = found.split(/\s+/);
+  return words5.length > 1 && words5.every(startsUpper) ? use.split(" ").map(upperFirst).join(" ") : upperFirst(use);
 }
 function compile(voice) {
   const known4 = compiled.get(voice);
   if (known4) return known4;
   const phrases = [];
+  const seen = /* @__PURE__ */ new Set();
   const add4 = (asked, code, rank, use, reason2) => {
     const folded = foldedForm(asked);
     const same2 = use !== void 0 && strictForm(use) === strictForm(asked);
-    if (folded && !same2) phrases.push({ folded, asked, code, rank, caseOnly: use !== void 0 && foldedForm(use) === folded, ...use ? { use } : {}, ...reason2 ? { reason: reason2 } : {} });
+    const caseOnly = use !== void 0 && foldedForm(use) === folded;
+    const key2 = `${folded}
+${caseOnly ? strictForm(asked) : ""}`;
+    if (!folded || same2 || seen.has(key2)) return;
+    seen.add(key2);
+    phrases.push({ folded, asked, code, rank, caseOnly, ...use ? { use } : {}, ...reason2 ? { reason: reason2 } : {} });
   };
   for (const term of voice.terms ?? []) for (const asked of term.instead) add4(asked, "voice.term", 1, term.use, term.reason);
   for (const word of voice.avoid ?? []) add4(word.text, "voice.avoid", 2, word.replace, word.reason);
@@ -77639,13 +77681,19 @@ function compile(voice) {
     const folded = foldedForm(name);
     names.set(folded, (names.get(folded) ?? /* @__PURE__ */ new Set()).add(name));
   }
-  const result = { phrases, names, uses: (voice.terms ?? []).map((term) => foldedForm(term.use)), ...voice.maxSentenceWords ? { max: voice.maxSentenceWords } : {} };
+  const result = {
+    phrases,
+    names,
+    uses: new Set((voice.terms ?? []).map((term) => foldedForm(term.use))),
+    wider: new Set((voice.avoid ?? []).flatMap((word) => word.replace ? [foldedForm(word.replace)] : [])),
+    ...voice.maxSentenceWords ? { max: voice.maxSentenceWords } : {}
+  };
   compiled.set(voice, result);
   return result;
 }
 function checkBrandVoice(text15, voice) {
   if (!voice || !text15.trim()) return [];
-  const { phrases, names, uses, max } = compile(voice);
+  const { phrases, names, uses, wider, max } = compile(voice);
   const page3 = new Page(text15);
   const hits2 = [];
   const nameRanges = [];
@@ -77659,9 +77707,11 @@ function checkBrandVoice(text15, voice) {
       hits2.push({ code: "voice.name", index: from, length: to - from, found, messageKey: "replace", params: { use, found }, replacement: use, rank: 0 });
     }
   }
-  const useRanges = uses.flatMap((use) => page3.matches(use));
-  const covered = (from, to, caseOnly) => !caseOnly && useRanges.some(([a, b]) => a <= from && b >= to) || nameRanges.some(([a, b]) => a <= from && b >= to && b - a > to - from);
+  const around = (list3) => new Around(text15.length, [...list3].flatMap((use) => page3.matches(use)));
+  const inUse = around(uses), inWider = around(wider), inName = new Around(text15.length, nameRanges);
+  const covered = (from, to, caseOnly) => !caseOnly && (inUse.holds(from, to) || inWider.holdsMore(from, to)) || inName.holdsMore(from, to);
   for (const phrase of phrases) {
+    if (hits2.length >= MAX_HITS2) break;
     for (const [from, to] of page3.matches(phrase.folded)) {
       if (covered(from, to, phrase.caseOnly)) continue;
       const found = text15.slice(from, to), capitals = page3.inCapitals(from);
@@ -77683,7 +77733,13 @@ function checkBrandVoice(text15, voice) {
   }
   hits2.sort((a, b) => b.length - a.length || a.rank - b.rank || a.index - b.index);
   const kept = [];
-  for (const hit of hits2) if (!kept.some((k) => hit.index < k.index + k.length && hit.index + hit.length > k.index)) kept.push(hit);
+  const taken = new Uint8Array(text15.length);
+  for (const hit of hits2) {
+    const end = hit.index + hit.length;
+    if (taken[hit.index] || taken[end - 1]) continue;
+    taken.fill(1, hit.index, end);
+    kept.push(hit);
+  }
   const out = kept.map(({ rank: _rank, ...finding4 }) => finding4);
   if (max) {
     for (const [from, to] of page3.sentences()) {
@@ -77693,19 +77749,24 @@ function checkBrandVoice(text15, voice) {
   }
   return out.sort((a, b) => a.index - b.index || a.length - b.length).slice(0, MAX_FINDINGS);
 }
+function isPrivateField(spec) {
+  return spec.sharePrivacy === "personal" || !!spec.bindToProfile || typeof spec.id === "string" && /(?:password|passcode|passphrase|secret|token|key|ssid|email|phone|serial|handle|username)$/i.test(spec.id);
+}
 function voiceReads(spec, value2) {
   if (typeof value2 !== "string" || !value2.trim() || value2 === spec.default) return false;
   if (spec.type !== void 0 && spec.type !== "text" && spec.type !== "longtext") return false;
-  if (spec.pattern || spec.display || spec.dataSource || spec.tableEditor || spec.bindToProfile || spec.sharePrivacy) return false;
+  if (spec.pattern || spec.display || spec.dataSource || spec.tableEditor || isPrivateField(spec)) return false;
   return !/^\s*[{[<]|=>|<\/|[;{}][ \t]*(?:\n|$)/.test(value2);
 }
 function voiceMessage(finding4) {
   const line2 = VOICE_MESSAGES[finding4.messageKey].replace(/\{(\w+)\}/g, (_, key2) => String(finding4.params[key2] ?? ""));
   return finding4.reason ? `${line2} ${finding4.reason}` : line2;
 }
-function applyVoiceFinding(text15, finding4) {
+function applyVoiceFinding(text15, finding4, voice) {
   const end = finding4.index + finding4.length;
   if (finding4.replacement === void 0 || text15.slice(finding4.index, end) !== finding4.found) return null;
+  const stands = checkBrandVoice(text15, voice).some((now2) => now2.index === finding4.index && now2.length === finding4.length && now2.replacement === finding4.replacement);
+  if (!stands) return null;
   return text15.slice(0, finding4.index) + finding4.replacement + text15.slice(end);
 }
 function brandVoiceMarkdown(voice, level2 = 2) {
@@ -77720,7 +77781,7 @@ function brandVoiceMarkdown(voice, level2 = 2) {
   return `${out.join("\n").trimEnd()}
 `;
 }
-var VOICE_LIMITS, VOICE_CODES, VOICE_MESSAGES, record17, MAX_PROBLEMS2, plainMarks, strictForm, WORD, UNSPACED, KATAKANA, HANGUL, PARTICLES, before, after, Page, upperFirst, isLower, startsUpper, compiled, foldedForm, MAX_FINDINGS, cell;
+var VOICE_LIMITS, VOICE_CODES, VOICE_MESSAGES, record17, MAX_PROBLEMS2, KNOWN, words, plainMarks, strictForm, WORD, UNSPACED, KATAKANA, HANGUL, PARTICLES, before, after, MAX_MATCHES, MAX_HITS2, Page, upperFirst, isLower, startsUpper, compiled, foldedForm, MAX_FINDINGS, Around, cell;
 var init_brand_voice = __esm({
   "engine/src/brand-voice.ts"() {
     "use strict";
@@ -77743,6 +77804,8 @@ var init_brand_voice = __esm({
     };
     record17 = (value2) => !!value2 && typeof value2 === "object" && !Array.isArray(value2);
     MAX_PROBLEMS2 = 50;
+    KNOWN = { voice: ["terms", "avoid", "names", "maxSentenceWords", "examples"], terms: ["use", "instead", "reason"], avoid: ["text", "replace", "reason"] };
+    words = (value2) => JSON.stringify(Array.isArray(value2) ? value2.map((item2) => String(item2).trim()) : String(value2 ?? "").trim());
     plainMarks = (s) => s.replace(/[\u2018\u2019\u02BC\uFF07]/g, "'").replace(/[\u2010\u2011]/g, "-");
     strictForm = (s) => plainMarks(s.normalize("NFC")).replace(/\u00AD/g, "").replace(/\s+/g, " ").trim();
     WORD = /[\p{L}\p{N}\p{M}_]/u;
@@ -77781,16 +77844,21 @@ var init_brand_voice = __esm({
       return low >= 56320 && low <= 57343 && i > 1 ? s.slice(i - 2, i) : s[i - 1];
     };
     after = (s, i) => i < s.length ? String.fromCodePoint(s.codePointAt(i)) : "";
+    MAX_MATCHES = 5e3;
+    MAX_HITS2 = 2e4;
     Page = class {
       folded;
+      /** One byte for each unit of the text: 1 where nothing is read as writing. */
       skip;
+      #capitals = /* @__PURE__ */ new Map();
       #breaks;
       #sentences;
       source;
       constructor(source) {
         this.source = source;
         this.folded = fold2(source);
-        this.skip = skipped(source);
+        this.skip = new Uint8Array(source.length);
+        for (const [from, to] of skipped(source)) this.skip.fill(1, from, to);
       }
       /** Word breaks from the host's segmenter, or null where there is none and any position counts. */
       #breakAt(offset) {
@@ -77800,7 +77868,8 @@ var init_brand_voice = __esm({
         return this.#breaks === null || this.#breaks.has(offset);
       }
       #edge(inside2, outside, offset) {
-        if (!outside || !WORD.test(inside2) || !WORD.test(outside)) return true;
+        if (!outside || !WORD.test(outside)) return true;
+        if (!WORD.test(inside2)) return UNSPACED.test(outside) || HANGUL.test(outside);
         const a = UNSPACED.test(inside2), b = UNSPACED.test(outside);
         if (a !== b) return true;
         if (!a) return false;
@@ -77816,6 +77885,7 @@ var init_brand_voice = __esm({
         if (next2 === "'" && WORD.test(after(text15, to + 1))) {
           return name && after(text15, to + 1) === "s" && !WORD.test(after(text15, to + 2));
         }
+        if ((next2 === "#" || next2 === "+" && text15[to + 1] === "+") && WORD.test(last)) return false;
         if (HANGUL.test(next2)) {
           let run4 = to;
           while (run4 < text15.length && HANGUL.test(text15[run4])) run4++;
@@ -77823,15 +77893,20 @@ var init_brand_voice = __esm({
         }
         return this.#edge(last, next2, end[to - 1]);
       }
-      /** Every whole-word occurrence of an already folded phrase, as original ranges. */
+      /** Whole-word occurrences of an already folded phrase, as original ranges. More than any reader wants are left out. */
       matches(phrase, name = false) {
         const out = [];
         if (!phrase) return out;
         const { text: text15, start, end } = this.folded;
-        for (let i = text15.indexOf(phrase); i >= 0; i = text15.indexOf(phrase, i + 1)) {
+        let next2 = 0;
+        for (let i = text15.indexOf(phrase); i >= 0 && out.length < MAX_MATCHES; i = text15.indexOf(phrase, next2)) {
+          next2 = i + 1;
           if (!this.#whole(i, i + phrase.length, name)) continue;
           const range = [start[i], end[i + phrase.length - 1]];
-          if (!this.skip.some(([a, b]) => range[0] < b && range[1] > a)) out.push(range);
+          if (!this.skip.subarray(...range).includes(1)) {
+            out.push(range);
+            next2 = i + phrase.length;
+          }
         }
         return out;
       }
@@ -77841,8 +77916,20 @@ var init_brand_voice = __esm({
       }
       /** A heading set in capitals says nothing about how a name is spelled. */
       inCapitals(index2) {
-        const range = this.sentences().find(([a, b]) => index2 >= a && index2 < b);
-        return !!range && !new RegExp("\\p{Ll}", "u").test(this.source.slice(...range));
+        const all = this.sentences();
+        let low = 0, high = all.length;
+        while (low < high) {
+          const mid3 = low + high >> 1;
+          if (all[mid3][1] > index2) high = mid3;
+          else low = mid3 + 1;
+        }
+        const range = all[low];
+        if (!range || range[0] > index2) return false;
+        const known4 = this.#capitals.get(low);
+        if (known4 !== void 0) return known4;
+        const capitals = !new RegExp("\\p{Ll}", "u").test(this.source.slice(...range));
+        this.#capitals.set(low, capitals);
+        return capitals;
       }
       startsSentence(index2) {
         const from = Math.max(0, index2 - 40);
@@ -77863,6 +77950,22 @@ var init_brand_voice = __esm({
     compiled = /* @__PURE__ */ new WeakMap();
     foldedForm = (s) => fold2(s.trim()).text;
     MAX_FINDINGS = 200;
+    Around = class {
+      #reach;
+      #own;
+      constructor(size, ranges2) {
+        this.#reach = new Int32Array(size + 1);
+        for (const [from, to] of ranges2) this.#reach[from] = Math.max(this.#reach[from], to);
+        this.#own = this.#reach.slice();
+        for (let i = 1; i <= size; i++) this.#reach[i] = Math.max(this.#reach[i], this.#reach[i - 1]);
+      }
+      holds(from, to) {
+        return this.#reach[from] >= to;
+      }
+      holdsMore(from, to) {
+        return this.#own[from] > to || from > 0 && this.#reach[from - 1] >= to;
+      }
+    };
     cell = (value2) => value2.replace(/\s+/g, " ").replace(/[\\|`*_<>[\]]/g, (ch) => `\\${ch}`).trim();
   }
 });
@@ -78007,7 +78110,7 @@ function classifyBrandSkillLinks(links, assets, meta) {
   const named = [];
   for (const a of assets) for (const f of a.formats ?? []) {
     byUrl.set(f.url, a);
-    const w = words(f.url);
+    const w = words2(f.url);
     if (w.length >= 2 && !named.some((n7) => n7.asset.id === a.id)) named.push({ asset: a, words: w });
   }
   const approved = new Map((meta?.references ?? []).map((r5) => [r5.url, r5.asset]));
@@ -78025,7 +78128,7 @@ function classifyBrandSkillLinks(links, assets, meta) {
     if (/^https?:\/\//i.test(target2)) {
       const mapped = approved.get(target2);
       if (mapped) return { ...link, kind: "asset", asset: mapped, approved: true, ...urlOf(byId.get(mapped)) ? { assetUrl: urlOf(byId.get(mapped)) } : {} };
-      const linkWords = new Set(words(target2));
+      const linkWords = new Set(words2(target2));
       const hits2 = named.filter((n7) => n7.words.every((w) => linkWords.has(w))).sort((a, b) => b.words.length - a.words.length || a.asset.id.localeCompare(b.asset.id));
       const best = hits2.length && (hits2.length === 1 || hits2[0].words.length > hits2[1].words.length) ? hits2[0].asset.id : void 0;
       return { ...link, kind: "external", ...hits2.length ? { candidates: hits2.map((h) => h.asset.id) } : {}, ...best ? { proposed: best } : {} };
@@ -78138,6 +78241,12 @@ function brandSkillCoverageFacts(brief2) {
     houseRules: list3(brief2?.houseRules).filter((r5) => typeof r5.id === "string" && typeof r5.kind === "string").map((r5) => ({ id: r5.id, kind: r5.kind, ...typeof r5.label === "string" ? { label: r5.label } : {} }))
   };
 }
+function voiceReference(taken) {
+  const names = new Set(taken.map((path2) => path2.toLowerCase()));
+  let path = "references/brand-voice.md";
+  for (let n7 = 2; names.has(path); n7++) path = `references/brand-voice-${n7}.md`;
+  return path;
+}
 function exportBrandSkillFolder(input) {
   const fm = parseSkillFrontmatter(input.markdown);
   const name = isAgentSkillName(fm.fields.name) ? fm.fields.name : input.meta.name;
@@ -78163,6 +78272,7 @@ function exportBrandSkillFolder(input) {
       rewrites.push({ from: link.target, to });
     }
   }
+  const voicePath = input.voice ? voiceReference([...Object.keys(files), ...Object.keys(input.references ?? {}), ...Object.keys(input.extras ?? {})]) : null;
   const source = origin && input.asset.url ? `${origin}${input.asset.url}` : `asset:${input.asset.id}`;
   const metadata2 = {
     ...fm.metadata,
@@ -78173,7 +78283,7 @@ function exportBrandSkillFolder(input) {
     "lolly-sha256": input.sha256.replace(/^sha256:/, ""),
     "lolly-audience": input.meta.audience,
     ...input.meta.generated ? { "lolly-generated": "true" } : {},
-    ...input.voice ? { "lolly-voice": VOICE_REFERENCE } : {}
+    ...voicePath ? { "lolly-voice": voicePath } : {}
   };
   const fields2 = fm.present && !fm.errors.length ? { ...fm.fields, name } : { name, description: input.meta.description, ...input.asset.license ? { license: input.asset.license } : {} };
   if (!fields2.description?.trim() || fields2.description.length > SKILL_DESCRIPTION_MAX) fields2.description = input.meta.description;
@@ -78181,7 +78291,7 @@ function exportBrandSkillFolder(input) {
 ${body.replace(/^\r?\n/, "")}`;
   for (const [path, text15] of Object.entries(input.references ?? {})) files[path] = text15;
   for (const [path, bytes2] of Object.entries(input.extras ?? {})) files[path] = bytes2;
-  if (input.voice) files[VOICE_REFERENCE] = brandVoiceMarkdown(input.voice, 1);
+  if (input.voice && voicePath) files[voicePath] = brandVoiceMarkdown(input.voice, 1);
   files["lolly.json"] = `${JSON.stringify({
     format: "lolly-brand-skill",
     version: 1,
@@ -78200,7 +78310,7 @@ ${body.replace(/^\r?\n/, "")}`;
     ...input.meta.owner ? { owner: input.meta.owner } : {},
     ...input.meta.maintainer ? { maintainer: input.meta.maintainer } : {},
     note: "This folder is a snapshot. The body is the brand's text; only the link targets listed in rewrites were changed. Run `lolly system skill check <folder>` to compare it with the design system's current revision.",
-    ...input.voice ? { voice: VOICE_REFERENCE } : {},
+    ...voicePath ? { voice: voicePath } : {},
     rewrites,
     heldBack,
     ...input.coverage ? { coverage: input.coverage } : {}
@@ -78378,7 +78488,7 @@ function spreadExemplars(ids3, limit3 = 12) {
 function brandSkillFilesSize(files) {
   return Object.values(files).reduce((n7, v) => n7 + (typeof v === "string" ? ENCODER.encode(v).length : v.length), 0);
 }
-var FENCE, MD_LINK2, AUTOLINK, BARE_URL, SCOPE_PATTERNS, EXECUTABLE, words, GENERIC_FAMILIES, TYPE_WORDS, RULE_PATTERNS, UNCHECKED_PATTERNS, ENCODER, VOICE_REFERENCE, cell2;
+var FENCE, MD_LINK2, AUTOLINK, BARE_URL, SCOPE_PATTERNS, EXECUTABLE, words2, GENERIC_FAMILIES, TYPE_WORDS, RULE_PATTERNS, UNCHECKED_PATTERNS, ENCODER, cell2;
 var init_brand_skill = __esm({
   "engine/src/brand-skill.ts"() {
     "use strict";
@@ -78397,7 +78507,7 @@ var init_brand_skill = __esm({
       { code: "scope.execute", pattern: /\b(curl|wget)\b[^|\n]*\|\s*(ba|z)?sh\b|\b(run|execute)\s+(this|the following)\s+(command|script|code)\b|\b(run|execute)\b[^.\n]{0,40}\b(commands?|shell)\b|\b(run|execute)\s+`/i, message: "Asks the reader to run code. A brand skill is guidance, not a script." }
     ];
     EXECUTABLE = /\.(?:js|mjs|cjs|ts|mts|cts|jsx|tsx|py|pyc|sh|bash|zsh|fish|ps1|psm1|bat|cmd|exe|com|dll|so|dylib|rb|pl|php|lua|jar|class|wasm|bin|app|scr|vbs|applescript)$/i;
-    words = (url) => {
+    words2 = (url) => {
       const path = url.split(/[?#]/)[0];
       return (path.split("/").pop() ?? "").replace(/\.[a-z0-9]+$/i, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     };
@@ -78420,7 +78530,6 @@ var init_brand_skill = __esm({
       { topic: "logo position", test: (l) => /\b(default position|top-left|top left)\b/i.test(l) }
     ];
     ENCODER = new TextEncoder();
-    VOICE_REFERENCE = "references/brand-voice.md";
     cell2 = (v) => String(v ?? "").replace(/[\r\n|]/g, " ").trim();
   }
 });
@@ -88451,34 +88560,34 @@ function personalFinding(input) {
 function hiddenFinding(input) {
   const { meta } = input;
   const evidence = [];
-  const words4 = [];
+  const words5 = [];
   if (meta?.appended && !appendedIsExpected(meta.appended)) {
-    words4.push("Data after the end of the file");
+    words5.push("Data after the end of the file");
     evidence.push({ label: "Appended data", value: "Bytes follow the end of the container", source: "File structure", strength: "estimated" });
   }
   if (meta?.lsb?.suspicious) {
-    words4.push("Likely data hidden in the pixels");
+    words5.push("Likely data hidden in the pixels");
     evidence.push({ label: "Pixel analysis", value: "The lowest bits of the pixels look written to", source: "Pixel analysis on this device", strength: "estimated" });
   }
   for (const f of meta?.fields ?? []) {
     if (f.group === "structure" && f.sensitive && /hidden/i.test(f.label)) {
-      words4.push("Hidden text");
+      words5.push("Hidden text");
       evidence.push({ label: f.label, value: bounded(f.value), source: f.source ?? "Page content", strength: "estimated" });
     }
   }
   if (input.text?.invisible) {
-    words4.push("Invisible characters");
+    words5.push("Invisible characters");
     evidence.push({ label: "Invisible characters", value: `${input.text.invisible}`, source: "Text analysis on this device", strength: "estimated" });
   }
-  if (words4.length) {
+  if (words5.length) {
     return finding3(
       "hidden",
       "found",
       "warn",
       "estimated",
-      words4.length > 1 ? "{first} and {more} more" : "{first}",
+      words5.length > 1 ? "{first} and {more} more" : "{first}",
       "The file holds content that does not show when it is viewed.",
-      { vars: { first: words4[0], more: words4.length - 1 }, names: words4, evidence }
+      { vars: { first: words5[0], more: words5.length - 1 }, names: words5, evidence }
     );
   }
   if (!meta && !input.text) return finding3("hidden", "not-read", "quiet", "none", "Not read", "This file type\u2019s structure could not be read.");
@@ -92645,7 +92754,7 @@ function whereOf(rule, outcome) {
 function pdfAccessibilityRows(report4) {
   const rows3 = report4.rules.map((rule) => {
     const outcome = pdfAccessibilityOutcome(rule);
-    const words4 = PDF_ACCESSIBILITY_RULES[rule.id];
+    const words5 = PDF_ACCESSIBILITY_RULES[rule.id];
     const messages = [];
     let more = 0;
     for (const f of rule.findings) {
@@ -92661,8 +92770,8 @@ function pdfAccessibilityRows(report4) {
     return {
       id: rule.id,
       category: rule.category,
-      name: words4?.name ?? rule.id,
-      description: words4?.description ?? "A check this version of Lolly has no wording for.",
+      name: words5?.name ?? rule.id,
+      description: words5?.description ?? "A check this version of Lolly has no wording for.",
       outcome,
       where: whereOf(rule, outcome),
       notes,
@@ -96594,8 +96703,8 @@ function chatStructure(text15) {
     if (label6) {
       const name = label6[2].trim();
       const after2 = label6[3].trim();
-      const words4 = after2.split(/\s+/u).filter((w) => new RegExp("\\p{L}", "u").test(w)).length;
-      if (!CHAT_LABEL_STOP.test(name) && !CHAT_LABEL_STOP_WORD.test(name) && words4 >= 4 && !/^(?:[`<{[(]|https?:)/u.test(after2)) {
+      const words5 = after2.split(/\s+/u).filter((w) => new RegExp("\\p{L}", "u").test(w)).length;
+      if (!CHAT_LABEL_STOP.test(name) && !CHAT_LABEL_STOP_WORD.test(name) && words5 >= 4 && !/^(?:[`<{[(]|https?:)/u.test(after2)) {
         const from = label6[1] ? line2.indexOf(label6[1]) : line2.indexOf(name);
         const colon = line2.indexOf(":", line2.indexOf(name) + name.length);
         const close = /^(?:\*\*|__)/u.test(line2.slice(colon + 1)) ? 2 : 0;
@@ -96640,22 +96749,22 @@ function chatStructure(text15) {
     questions
   };
 }
-function triadThreshold(words4) {
-  if (words4 < 150) return 28;
-  if (words4 < 300) return 27;
+function triadThreshold(words5) {
+  if (words5 < 150) return 28;
+  if (words5 < 300) return 27;
   return 13;
 }
-function buildHeatmap(text15, findings, words4) {
-  if (words4.length < HEAT_MIN_WORDS) return void 0;
+function buildHeatmap(text15, findings, words5) {
+  if (words5.length < HEAT_MIN_WORDS) return void 0;
   const marks = [];
   for (const f of findings) {
     for (const s of f.spans ?? []) marks.push({ index: s.index, length: s.length, heat: f.heat });
   }
   const stride = HEAT_WINDOW_WORDS / 2;
   const cells = [];
-  for (let w = 0; w < words4.length; w += stride) {
-    const first = words4[w];
-    const lastWord = words4[Math.min(w + HEAT_WINDOW_WORDS, words4.length) - 1];
+  for (let w = 0; w < words5.length; w += stride) {
+    const first = words5[w];
+    const lastWord = words5[Math.min(w + HEAT_WINDOW_WORDS, words5.length) - 1];
     const start = first.index;
     const end = lastWord.index + lastWord.length;
     const size = Math.max(1, end - start);
@@ -96666,7 +96775,7 @@ function buildHeatmap(text15, findings, words4) {
     }
     const heat = Math.min(1, covered / size * 4);
     cells.push({ index: start, length: end - start, heat: Math.round(heat * 100) / 100 });
-    if (w + HEAT_WINDOW_WORDS >= words4.length) break;
+    if (w + HEAT_WINDOW_WORDS >= words5.length) break;
   }
   return cells.length >= 2 ? { windowWords: HEAT_WINDOW_WORDS, cells } : void 0;
 }
@@ -96904,10 +97013,10 @@ function analyzeTextSignals(text15, opts) {
   }
   findings.push(...boilerplateFindings);
   const proseText = comments ? comments.map((s) => text15.slice(s.index, s.index + s.length)).join("\n") : text15;
-  const words4 = wordCount2(proseText);
+  const words5 = wordCount2(proseText);
   const { total: letters3, latin } = letterStats(proseText);
   const looksEnglish = letters3 === 0 ? false : latin / letters3 >= 0.6;
-  const longEnough = words4 >= 25;
+  const longEnough = words5 >= 25;
   const heuristicFindings = [];
   if (looksEnglish && longEnough) {
     const struct = collectTells(AI_STRUCTURE, text15, inProse);
@@ -96974,12 +97083,12 @@ function analyzeTextSignals(text15, opts) {
     }
     if (docKind !== "code") {
       const emDashes = collect2(/\u2014/gu, text15);
-      if (emDashes.length >= 3 && emDashes.length / Math.max(1, words4) * 1e3 >= 15) {
+      if (emDashes.length >= 3 && emDashes.length / Math.max(1, words5) * 1e3 >= 15) {
         heuristicFindings.push({
           tier: "heuristic",
           kind: "em-dash-density",
           label: "Heavy em-dash use",
-          detail: `${emDashes.length} em-dashes in ${words4} words, a density common in AI prose.`,
+          detail: `${emDashes.length} em-dashes in ${words5} words, a density common in AI prose.`,
           weight: 1,
           heat: heatOf("em-dash-density"),
           spans: emDashes
@@ -97017,12 +97126,12 @@ function analyzeTextSignals(text15, opts) {
         });
       }
       const triads = collect2(new RegExp(LIST_TRIAD.source, LIST_TRIAD.flags), text15);
-      if (triads.length >= 4 && triads.length / Math.max(1, words4) * 1e3 > triadThreshold(words4)) {
+      if (triads.length >= 4 && triads.length / Math.max(1, words5) * 1e3 > triadThreshold(words5)) {
         heuristicFindings.push({
           tier: "heuristic",
           kind: "list-triads",
           label: "Dense three-part lists",
-          detail: `${triads.length} "X, Y and Z" lists in ${words4} words, more than ordinary writing of this length carries.`,
+          detail: `${triads.length} "X, Y and Z" lists in ${words5} words, more than ordinary writing of this length carries.`,
           weight: 1,
           heat: heatOf("list-triads"),
           spans: triads
@@ -97215,7 +97324,7 @@ function textFacts(text15) {
       }
     }
   }
-  const words4 = (visible2.match(/\S+/g) ?? []).length;
+  const words5 = (visible2.match(/\S+/g) ?? []).length;
   const sentences = (visible2.match(/[.!?](?=\s|$)/g) ?? []).length;
   const paragraphs2 = visible2.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length;
   const bulletLines = visible2.split("\n").filter((l) => /^\s*([-*•]|\d+[.)])\s+/u.test(l)).length;
@@ -97228,7 +97337,7 @@ function textFacts(text15) {
   }
   const byCount = (m2) => [...m2].sort((a, b) => b[1] - a[1]);
   return {
-    words: words4,
+    words: words5,
     sentences,
     paragraphs: paragraphs2,
     bulletLines,
@@ -97727,10 +97836,10 @@ function splitSentences(text15) {
 }
 function wrapLong(sentence) {
   if (sentence.length <= MAX_SENTENCE_CHARS) return [sentence];
-  const words4 = sentence.split(/\s+/);
+  const words5 = sentence.split(/\s+/);
   const chunks = [];
   let cur = "";
-  for (const w of words4) {
+  for (const w of words5) {
     if (w.length > MAX_SENTENCE_CHARS) {
       if (cur) {
         chunks.push(cur);
@@ -97765,12 +97874,12 @@ function phonemeTokenSpans(wordPhonemes) {
   }
   return spans;
 }
-function chunkByPhonemeLength(words4, wordPhonemes, maxChars = MAX_PHONEME_CHARS) {
+function chunkByPhonemeLength(words5, wordPhonemes, maxChars = MAX_PHONEME_CHARS) {
   const chunks = [];
   let curWords = [];
   let curPhonemes = [];
   let curLen = 0;
-  for (let i = 0; i < words4.length; i++) {
+  for (let i = 0; i < words5.length; i++) {
     const ph = wordPhonemes[i] ?? "";
     if (curWords.length > 0 && curLen + 1 + ph.length > maxChars) {
       chunks.push({ words: curWords, phonemes: curPhonemes });
@@ -97778,7 +97887,7 @@ function chunkByPhonemeLength(words4, wordPhonemes, maxChars = MAX_PHONEME_CHARS
       curPhonemes = [];
       curLen = 0;
     }
-    curWords.push(words4[i]);
+    curWords.push(words5[i]);
     curPhonemes.push(ph);
     curLen += (curWords.length > 1 ? 1 : 0) + ph.length;
   }
@@ -97805,42 +97914,42 @@ function concatClips(clips2, gapS, sampleRate) {
   let total = 0;
   for (const [i, clip4] of clips2.entries()) total += clip4.pcm.length + gaps[i];
   const pcm = new Float32Array(total);
-  const words4 = [];
+  const words5 = [];
   const audioStarts = [];
   const wordStarts = [];
   let offset = 0;
   for (const [i, clip4] of clips2.entries()) {
     offset += gaps[i];
     audioStarts.push(offset);
-    wordStarts.push(words4.length);
+    wordStarts.push(words5.length);
     pcm.set(clip4.pcm, offset);
     const t0 = offset / sampleRate;
-    for (const w of clip4.words) words4.push({ text: w.text, start: t0 + w.start, end: t0 + w.end });
+    for (const w of clip4.words) words5.push({ text: w.text, start: t0 + w.start, end: t0 + w.end });
     offset += clip4.pcm.length;
   }
   const segments = clips2.map((_, i) => ({
-    words: [wordStarts[i], wordStarts[i + 1] ?? words4.length],
+    words: [wordStarts[i], wordStarts[i + 1] ?? words5.length],
     samples: [audioStarts[i], audioStarts[i + 1] ?? total],
     gapAfter: gaps[i + 1] ?? 0
   }));
-  return { pcm, duration: total / sampleRate, words: words4, segments };
+  return { pcm, duration: total / sampleRate, words: words5, segments };
 }
 function endsSentence(word) {
   return /[.!?…]["”»)\]']*$/.test(word);
 }
-function deriveSegmentsFromWords(words4, sampleRate, minGapS = MIN_SEAM_GAP_S, totalSamples) {
-  if (words4.length === 0 || !(sampleRate > 0)) return null;
+function deriveSegmentsFromWords(words5, sampleRate, minGapS = MIN_SEAM_GAP_S, totalSamples) {
+  if (words5.length === 0 || !(sampleRate > 0)) return null;
   const ends = [];
   const seams = [];
-  for (let i = 0; i < words4.length - 1; i++) {
-    const here = words4[i];
-    const next2 = words4[i + 1];
+  for (let i = 0; i < words5.length - 1; i++) {
+    const here = words5[i];
+    const next2 = words5[i + 1];
     if (!endsSentence(here.text)) continue;
     if (!(next2.start - here.end >= minGapS)) return null;
     ends.push(i);
     seams.push(Math.round((here.end + next2.start) / 2 * sampleRate));
   }
-  const lastEnd = Math.max(0, Math.round(words4.at(-1).end * sampleRate));
+  const lastEnd = Math.max(0, Math.round(words5.at(-1).end * sampleRate));
   const total = totalSamples != null && totalSamples > lastEnd ? totalSamples : lastEnd;
   const out = [];
   let w0 = 0;
@@ -97851,7 +97960,7 @@ function deriveSegmentsFromWords(words4, sampleRate, minGapS = MIN_SEAM_GAP_S, t
     w0 = end + 1;
     s0 = seam;
   }
-  out.push({ words: [w0, words4.length], samples: [s0, Math.max(s0, total)], gapAfter: 0 });
+  out.push({ words: [w0, words5.length], samples: [s0, Math.max(s0, total)], gapAfter: 0 });
   return out;
 }
 function splitNum(match) {
@@ -97939,7 +98048,7 @@ function markSource(m2, word = "") {
 }
 function parseScriptMarks(text15, opts = {}) {
   const marks = [];
-  const words4 = [];
+  const words5 = [];
   const phrases = /* @__PURE__ */ new Set();
   let stripped = "";
   let seeded = "";
@@ -97969,7 +98078,7 @@ function parseScriptMarks(text15, opts = {}) {
     const sentinel2 = String.fromCodePoint(SENTINEL_BASE + marks.length);
     if (/\s/.test(word)) phrases.add(marks.length);
     marks.push(mark2);
-    words4.push(word);
+    words5.push(word);
     stripped += word;
     seeded += word.replace(/\s+/g, PHRASE_SPACE) + sentinel2;
   }
@@ -98001,7 +98110,7 @@ function parseScriptMarks(text15, opts = {}) {
       }
       if (ids3.some((id5) => phrases.has(id5))) phrased = true;
       spoken.push(bare);
-      lineParts2.push(lineToken(token2, marks, words4));
+      lineParts2.push(lineToken(token2, marks, words5));
     }
     if (spoken.length === 0) {
       carried = here.filter(({ id: id5 }) => marks[id5].kind !== "say").map(({ id: id5 }) => id5);
@@ -98019,7 +98128,7 @@ function parseScriptMarks(text15, opts = {}) {
   }
   return { sentences: out, stripped };
 }
-function lineToken(token2, marks, words4) {
+function lineToken(token2, marks, words5) {
   let out = "";
   let buf = "";
   const flush = () => {
@@ -98034,7 +98143,7 @@ function lineToken(token2, marks, words4) {
       if (mark2.kind === "say") {
         out += markSource(mark2, flush());
       } else {
-        out += flush() + markSource(mark2, words4[code - SENTINEL_BASE]);
+        out += flush() + markSource(mark2, words5[code - SENTINEL_BASE]);
       }
       continue;
     }
@@ -120787,10 +120896,10 @@ function findVectorArtwork(nodes, opts = {}) {
 function textRun2(n7) {
   if (n7?.kind !== "text" || typeof n7.text !== "string") return null;
   if (!finite3(n7.x) || !finite3(n7.y) || !finite3(n7.w) || !finite3(n7.h)) return null;
-  let words4 = 0;
+  let words5 = 0;
   const word = /\S+/g;
-  while (words4 < WORD_COUNT_CAP && word.exec(n7.text)) words4++;
-  if (!words4) return null;
+  while (words5 < WORD_COUNT_CAP && word.exec(n7.text)) words5++;
+  if (!words5) return null;
   const size = finite3(n7.fontSize) && n7.fontSize > 0 ? n7.fontSize : 12;
   return {
     box: { x: n7.x, y: n7.y, w: Math.max(0, n7.w), h: Math.max(0, n7.h, size) },
@@ -120798,7 +120907,7 @@ function textRun2(n7) {
     anchorX: n7.x,
     anchorY: n7.y + size * 0.8,
     size,
-    words: words4
+    words: words5
   };
 }
 function commonestTextSize(texts) {
@@ -120857,11 +120966,11 @@ function isPanel(members, rects, rect, texts) {
   const back = members[0];
   if (!big || !back || big.w * big.h < PANEL_COVER * rect.w * rect.h) return false;
   if (!(back._vectorPath ? back._vectorFill && back._vectorFill !== "none" : back.fill || back._gradient)) return false;
-  let words4 = 0;
+  let words5 = 0;
   for (const t of texts) {
     if (!contains2(big, t.anchorX, t.anchorY)) continue;
-    words4 += t.words;
-    if (words4 >= PANEL_MIN_WORDS) return true;
+    words5 += t.words;
+    if (words5 >= PANEL_MIN_WORDS) return true;
   }
   return false;
 }
@@ -121069,10 +121178,10 @@ function findHiddenTextInPages(pages, opts = {}) {
 }
 function describeHiddenText(findings) {
   if (!findings.length) return "";
-  const words4 = findings.reduce((a, f) => a + (f.text.match(/\S+/g) ?? []).length, 0);
+  const words5 = findings.reduce((a, f) => a + (f.text.match(/\S+/g) ?? []).length, 0);
   const pages = new Set(findings.map((f) => f.page ?? 0)).size;
   const where = pages > 1 ? ` across ${pages} pages` : "";
-  return `${words4} word${words4 === 1 ? "" : "s"} in ${findings.length} run${findings.length === 1 ? "" : "s"} sit behind opaque shapes${where} - present in the file, not visible on the page`;
+  return `${words5} word${words5 === 1 ? "" : "s"} in ${findings.length} run${findings.length === 1 ? "" : "s"} sit behind opaque shapes${where} - present in the file, not visible on the page`;
 }
 var OPAQUE_MIN, DEFAULT_MIN_COVERAGE, FULLY_HIDDEN, PDF_REDACTION_MAX_COVERS, PDF_REDACTION_MAX_NODES, PDF_REDACTION_MAX_PAGES, PDF_REDACTION_MAX_TEXT_CHARS;
 var init_pdf_redaction = __esm({
@@ -121555,8 +121664,8 @@ function appendLine(acc, next2) {
   return `${acc} ${next2}`;
 }
 function endsInOneFigure(text15) {
-  const words4 = text15.split(" ");
-  return FIGURE.test(words4[words4.length - 1]) && words4.filter((w) => FIGURE.test(w)).length === 1;
+  const words5 = text15.split(" ");
+  return FIGURE.test(words5[words5.length - 1]) && words5.filter((w) => FIGURE.test(w)).length === 1;
 }
 function startsBlock(prev, line2, leading2) {
   if (line2.baseline - prev.baseline > leading2 * PARA_GAP) return true;
@@ -121828,10 +121937,10 @@ function colourRoleThemeAccents(doc) {
   }
   return accents;
 }
-function roleWordsText(words4, own5) {
-  const label6 = String(words4.label).replace(/["\n\r]+/g, " ").trim().slice(0, MAX_ROLE_LABEL);
-  const about = typeof words4.description === "string" ? words4.description.replace(/\s*[\n\r]+\s*/g, " ").trim() : "";
-  const first = `Colour role ${words4.position} of ${words4.total} "${label6}"${about ? `. ${about}` : ""}`;
+function roleWordsText(words5, own5) {
+  const label6 = String(words5.label).replace(/["\n\r]+/g, " ").trim().slice(0, MAX_ROLE_LABEL);
+  const about = typeof words5.description === "string" ? words5.description.replace(/\s*[\n\r]+\s*/g, " ").trim() : "";
+  const first = `Colour role ${words5.position} of ${words5.total} "${label6}"${about ? `. ${about}` : ""}`;
   return own5 ? `${first}
 ${own5}` : first;
 }
@@ -123577,7 +123686,7 @@ function inpaintTelea(frame, mask, opts = {}) {
     const row = y * ww;
     for (let x = 0; x < ww; x++) {
       const li = row + x;
-      if (flags[li] !== KNOWN) continue;
+      if (flags[li] !== KNOWN2) continue;
       const touches = x > 0 && flags[li - 1] === INSIDE || x < ww - 1 && flags[li + 1] === INSIDE || y > 0 && flags[li - ww] === INSIDE || y < wh - 1 && flags[li + ww] === INSIDE;
       if (touches) heap.push(li);
     }
@@ -123616,7 +123725,7 @@ function inpaintTelea(frame, mask, opts = {}) {
       const qrow = qy * ww;
       const frow = (wy0 + qy) * width + wx0;
       for (let qx = qx0; qx <= qx1; qx++) {
-        if (flags[qrow + qx] !== KNOWN) continue;
+        if (flags[qrow + qx] !== KNOWN2) continue;
         const dx = x - qx;
         const d2 = dx * dx + dy * dy;
         if (d2 === 0 || d2 > r27) continue;
@@ -123657,7 +123766,7 @@ function inpaintTelea(frame, mask, opts = {}) {
   let nextTick = PROGRESS_STEP;
   while (heap.size > 0) {
     const li = heap.pop();
-    flags[li] = KNOWN;
+    flags[li] = KNOWN2;
     const x = li % ww;
     const y = (li - x) / ww;
     for (let q = 0; q < 4; q++) {
@@ -123701,11 +123810,11 @@ function inpaintTelea(frame, mask, opts = {}) {
   onProgress?.(filled2, total);
   return result;
 }
-var KNOWN, BAND, INSIDE, FAR_T, PROGRESS_STEP, GREY, DX, DY, THeap;
+var KNOWN2, BAND, INSIDE, FAR_T, PROGRESS_STEP, GREY, DX, DY, THeap;
 var init_inpaint = __esm({
   "engine/src/inpaint.ts"() {
     "use strict";
-    KNOWN = 0;
+    KNOWN2 = 0;
     BAND = 1;
     INSIDE = 2;
     FAR_T = 1e6;
@@ -125164,7 +125273,7 @@ function scopedVoice(voice, path, leftOut) {
     if (!Array.isArray(rows3)) continue;
     const kept = rows3.filter((row, index2) => {
       const texts = typeof row === "string" ? [row] : row && typeof row === "object" ? Object.values(row).flat() : [];
-      const code = texts.map((text15) => typeof text15 === "string" ? hintOf(text15) : null).find(Boolean);
+      const code = texts.map((text15) => typeof text15 === "string" ? hintOf(text15) ?? hintOf(text15.replace(/\s+/g, " ")) : null).find(Boolean);
       if (code) leftOut.push({ path: path.join("."), field: `${key2}.${index2}`, code });
       return !code;
     });
@@ -125203,8 +125312,8 @@ function walk3(node, path, leftOut, seen) {
       continue;
     }
     if (typeof value2 === "string") {
-      const words4 = key2 === "$description" || key2 === "description" || inVendorExtension(path) && (key2 === "label" || key2 === "name" && path.length === 2) || path.at(-2) === "$extensions" && path.at(-1) === TOKEN_EXT && key2 === "name" || inVendorExtension(path) && key2 === "wording" && path[2] === "marks";
-      const code = words4 ? hintOf(value2) : null;
+      const words5 = key2 === "$description" || key2 === "description" || inVendorExtension(path) && (key2 === "label" || key2 === "name" && path.length === 2) || path.at(-2) === "$extensions" && path.at(-1) === TOKEN_EXT && key2 === "name" || inVendorExtension(path) && key2 === "wording" && path[2] === "marks";
+      const code = words5 ? hintOf(value2) : null;
       if (!code) continue;
       if (key2 === "label" && typeof row.id === "string") {
         copy ??= copyOf(row);
@@ -127043,13 +127152,13 @@ function structureSearchIndex(library = SLIDE_STRUCTURE_LIBRARY) {
   }));
 }
 function searchStructures(query2, index2 = structureSearchIndex()) {
-  const words4 = searchTokens(query2);
+  const words5 = searchTokens(query2);
   const raw = query2.trim().toLowerCase();
-  if (words4.length === 0) return index2.map((e) => e.id);
+  if (words5.length === 0) return index2.map((e) => e.id);
   const scored = [];
   index2.forEach((entry2, order) => {
     let score2 = entry2.id === raw ? 100 : 0;
-    for (const word of words4) {
+    for (const word of words5) {
       if (entry2.nameTokens.includes(word)) score2 += 3;
       else if (entry2.tokens.includes(word)) score2 += 2;
       else if ([...entry2.nameTokens, ...entry2.tokens].some((t) => t.startsWith(word))) score2 += 1;
@@ -127185,7 +127294,7 @@ function evidenceMessage(evidence, index2, context) {
   const row = evidence[index2];
   if (!row) return reviewMessage("evidence.none", {});
   const value2 = row.value;
-  const words4 = evidence.find((one) => one.signal === "text-length" && typeof one.value === "number");
+  const words5 = evidence.find((one) => one.signal === "text-length" && typeof one.value === "number");
   switch (row.signal) {
     case "origin": {
       const origin = String(value2);
@@ -127225,7 +127334,7 @@ function evidenceMessage(evidence, index2, context) {
     }
     case "text-size": {
       const pt = typeof value2 === "number" ? Math.round(value2 * 10) / 10 : 0;
-      const n7 = words4 ? count2(words4.value) : 0;
+      const n7 = words5 ? count2(words5.value) : 0;
       if (n7 === 1) return reviewMessage("evidence.text-size.words.one", { count: 1, pt });
       if (n7 > 1) return reviewMessage("evidence.text-size.words.many", { count: n7, pt });
       return reviewMessage("evidence.text-size", { pt });
@@ -129072,8 +129181,8 @@ function markWordBeside(pic, slide, cornerShare) {
   return slide.objects.some((other) => {
     if (other.kind !== "text" || other === pic) return false;
     if ((cornerShare.get(other.id) ?? 0) <= GENERATOR_MARK_SHARE) return false;
-    const words4 = wordsOf(textOf6(other)).length;
-    if (words4 === 0 || words4 > GENERATOR_MARK_MAX_WORDS) return false;
+    const words5 = wordsOf(textOf6(other)).length;
+    if (words5 === 0 || words5 > GENERATOR_MARK_MAX_WORDS) return false;
     const a = pic.box;
     const b = other.box;
     const down = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -129552,7 +129661,7 @@ function layoutUnitsOf(frame, hypotheses) {
     const area2 = areaOf(box4);
     if (area2 <= 0) continue;
     const text15 = textOf6(object5);
-    const words4 = wordsOf(text15).length;
+    const words5 = wordsOf(text15).length;
     if (object5.origin === "raster-region" && object5.groupPath && object5.groupPath.length > 0) {
       const key2 = object5.groupPath[0];
       if (key2 !== object5.id) {
@@ -129563,7 +129672,7 @@ function layoutUnitsOf(frame, hypotheses) {
     }
     if (klass === "decoration") {
       const panel = object5.kind === "shape" || object5.kind === "vector";
-      if (panel && words4 === 0 && area2 >= LAYOUT_CONTAINER_MIN && area2 <= LAYOUT_CONTAINER_MAX) {
+      if (panel && words5 === 0 && area2 >= LAYOUT_CONTAINER_MIN && area2 <= LAYOUT_CONTAINER_MAX) {
         candidates2.push({ id: object5.id, box: box4, panel: false });
       }
       continue;
@@ -129574,13 +129683,13 @@ function layoutUnitsOf(frame, hypotheses) {
     else if (klass === "chart" && (object5.kind === "vector" || object5.kind === "pic")) kind = "chart";
     else if (object5.kind === "pic" || object5.media !== void 0 && object5.kind !== "text") kind = "pic";
     else if (object5.kind === "vector") kind = area2 >= LAYOUT_CONTENT_PICTURE ? "pic" : "shape";
-    else if (words4 > 0) kind = "text";
+    else if (words5 > 0) kind = "text";
     else if (object5.kind === "shape") kind = "shape";
     else if (PICTURE_CLASSES.has(klass)) kind = "pic";
     else continue;
     if (kind === "shape" && area2 < LAYOUT_TINY_SHAPE) continue;
     if (kind === "pic" && area2 < LAYOUT_CONTENT_PICTURE && !PICTURE_CLASSES.has(klass)) kind = "icon";
-    const unit2 = { id: object5.id, kind, box: roundBox2(box4), words: words4, maxPt: maxRunPt(object5) ?? 0 };
+    const unit2 = { id: object5.id, kind, box: roundBox2(box4), words: words5, maxPt: maxRunPt(object5) ?? 0 };
     units2.push(unit2);
     if (klass === "title" || klass === "subtitle") heading.add(object5.id);
     if (object5.origin === "raster-region") continue;
@@ -129706,10 +129815,10 @@ function segmentWords(segment3) {
   return segment3.split(/[-_]+|(?<=[a-z0-9])(?=[A-Z])/).map((word) => word.toLowerCase()).filter((word) => word.length > 0);
 }
 function readSegment(segment3) {
-  const words4 = segmentWords(segment3);
-  if (words4.length > 1 && words4[0] === "on") return { inkFor: words4.slice(1).join("-") };
-  for (let i = words4.length - 1; i >= 0; i -= 1) {
-    const word = words4[i] ?? "";
+  const words5 = segmentWords(segment3);
+  if (words5.length > 1 && words5[0] === "on") return { inkFor: words5.slice(1).join("-") };
+  for (let i = words5.length - 1; i >= 0; i -= 1) {
+    const word = words5[i] ?? "";
     if (INK_WORDS.has(word)) return { role: "ink" };
     if (GROUND_WORDS.has(word)) return { role: "bg" };
   }
@@ -133752,11 +133861,11 @@ function glyphRunsOf(items2) {
     const glyphs2 = [...open3.glyphs].sort((a, b) => a.x0 - b.x0);
     if (glyphs2.length >= 2 || labelGroup) {
       const { box: box4, baseline, ascent, fill: fill2, alpha } = open3.line;
-      const words4 = [];
+      const words5 = [];
       for (const g2 of glyphs2) {
-        const last = words4[words4.length - 1];
+        const last = words5[words5.length - 1];
         if (last && g2.x0 - last.x1 <= 0.22 * ascent) last.x1 = Math.max(last.x1, g2.x1);
-        else words4.push({ x0: g2.x0, x1: g2.x1 });
+        else words5.push({ x0: g2.x0, x1: g2.x1 });
       }
       const run4 = {
         kind: "glyph-run",
@@ -133765,8 +133874,8 @@ function glyphRunsOf(items2) {
         baseline: round32(baseline),
         ascent: round32(ascent),
         glyphs: glyphs2.length,
-        spaces: words4.length - 1,
-        words: words4.map((w) => ({ x: round32(w.x0), w: round32(w.x1 - w.x0) })),
+        spaces: words5.length - 1,
+        words: words5.map((w) => ({ x: round32(w.x0), w: round32(w.x1 - w.x0) })),
         glyphBoxes: glyphs2.map((g2) => ({ x: round32(g2.x0), y: round32(g2.y0), w: round32(g2.x1 - g2.x0), h: round32(g2.y1 - g2.y0) })),
         fill: fill2,
         labelGroup
@@ -134244,8 +134353,8 @@ function framePosition(index2, width, height) {
     y: Math.floor(at2 / FRAMES_PER_ROW) * (height + FRAME_GAP)
   };
 }
-function wordList(words4) {
-  return words4.length > 1 ? `${words4.slice(0, -1).join(", ")} and ${words4[words4.length - 1]}` : words4[0] ?? "";
+function wordList(words5) {
+  return words5.length > 1 ? `${words5.slice(0, -1).join(", ")} and ${words5[words5.length - 1]}` : words5[0] ?? "";
 }
 function formattingNotCarried(slideNumber, dropped) {
   return `The text on slide ${slideNumber} was carried without its ${wordList(dropped)}, which Design text has no place for.`;
@@ -134876,7 +134985,7 @@ function designTextFit(row) {
   const w = Math.max(0, rowNum(row, "w") - pad * 2);
   const h = rowNum(row, "h");
   const layout2 = layoutDesignText(text15, size, w);
-  const words4 = layout2.lines.map((runs2) => runs2.map((run4) => run4.text).join("").split(/\s+/).filter(Boolean).length);
+  const words5 = layout2.lines.map((runs2) => runs2.map((run4) => run4.text).join("").split(/\s+/).filter(Boolean).length);
   const lines = layout2.lines.length;
   const line2 = size * DESIGN_LINE_HEIGHT;
   const needed = round24(lines * line2 + pad * 2);
@@ -134889,7 +134998,7 @@ function designTextFit(row) {
   for (let i = 0; i < lines; i += 1) {
     const y0 = top + i * line2;
     if (y0 >= -0.5 && y0 + line2 <= h + 0.5) shown += 1;
-    else cut += words4[i] ?? 0;
+    else cut += words5[i] ?? 0;
   }
   return { lines, shown, needed, wordsCut: cut };
 }
@@ -136240,9 +136349,9 @@ function compileRenovated(input) {
     if (placement2.content !== "text" || placement2.corrected || paras.length < 2) return void 0;
     const [first, ...others] = paras;
     if (!first) return void 0;
-    const words4 = (list3) => list3.map((para) => para.runs.map((run4) => run4.text).join("")).join("\n").trim();
-    const headText = words4([first]);
-    const restText = words4(others);
+    const words5 = (list3) => list3.map((para) => para.runs.map((run4) => run4.text).join("")).join("\n").trim();
+    const headText = words5([first]);
+    const restText = words5(others);
     if (!headText || !restText) return void 0;
     const size = (list3) => Math.max(0, ...list3.flatMap((para) => para.runs.map((run4) => run4.sizePt ?? 0)));
     const bold = (list3) => list3.every((para) => para.runs.every((run4) => run4.bold === true || run4.text.trim() === ""));
@@ -136786,7 +136895,7 @@ function compileRenovated(input) {
     const authority = (p, role) => p.entry.role !== void 0 && p.entry.role === role ? 0 : p.listed ? 1 : 2;
     const consumed = slidePlan.layoutMatch?.structure === "text-and-callout" ? pourCallout(build2, slide, roled, assigned) : /* @__PURE__ */ new Set();
     const pictures = roled.filter((p) => !consumed.has(p) && needOf(p) === "image").sort((a, b) => authority(a, a.role) - authority(b, b.role) || b.object.box.w * b.object.box.h - a.object.box.w * a.object.box.h || byReading2(a, b));
-    let words4 = roled.filter((p) => !consumed.has(p) && needOf(p) !== "image").sort((a, b) => compareRole(a.role, b.role) || authority(a, a.role) - authority(b, b.role) || byReading2(a, b));
+    let words5 = roled.filter((p) => !consumed.has(p) && needOf(p) !== "image").sort((a, b) => compareRole(a.role, b.role) || authority(a, a.role) - authority(b, b.role) || byReading2(a, b));
     let leftovers = [];
     for (const placement2 of pictures) {
       const slot = freeSlot(build2, (s) => outsideCells(s) && s.kind === "image" && s.role === placement2.role) ?? freeSlot(build2, (s) => outsideCells(s) && s.kind === "image");
@@ -136794,13 +136903,13 @@ function compileRenovated(input) {
       else leftovers.push(placement2);
     }
     const peers = grouped ? [] : build2.slots.filter((slot) => slot.role === "body" && slot.kind === "text" && slot.group === void 0 && !slot.taken && slot.members.length === 0);
-    const bodyWords = words4.filter((p) => p.content === "text" && p.role === "body" && p.object.kind !== "table" && p.object.table === void 0);
+    const bodyWords = words5.filter((p) => p.content === "text" && p.role === "body" && p.object.kind !== "table" && p.object.table === void 0);
     if (peers.length >= 2 && bodyWords.length >= 2) {
       const distributed = new Set(bodyWords);
-      words4 = words4.filter((p) => !distributed.has(p));
+      words5 = words5.filter((p) => !distributed.has(p));
       leftovers.push(...distributeToPeers(build2, peers, bodyWords, assigned));
     }
-    for (const placement2 of words4) {
+    for (const placement2 of words5) {
       const role = placement2.role;
       const slot = role ? freeSlot(build2, (s) => outsideCells(s) && s.role === role && (placement2.content === "placeholder" || s.kind === "text")) : void 0;
       if (slot) assigned.set(placement2.object.id, takeSlot2(build2, slot, placement2));
@@ -140915,8 +141024,8 @@ function textSvg(op, opts) {
   const clip4 = `<svg x="${round26(box4.x)}" y="${round26(box4.y)}" width="${round26(box4.w)}" height="${round26(box4.h)}" viewBox="${round26(box4.x)} ${round26(box4.y)} ${round26(box4.w)} ${round26(box4.h)}" overflow="hidden">${out}</svg>`;
   return `${lead}${clip4}`;
 }
-function wordsSvg(op, words4, opts) {
-  const layout2 = words4.layout;
+function wordsSvg(op, words5, opts) {
+  const layout2 = words5.layout;
   if (!layout2?.lines.length) return "";
   const m2 = layout2.measure;
   const box4 = op.box;
@@ -140927,23 +141036,23 @@ function wordsSvg(op, words4, opts) {
     ({ box: inner, shape } = paddingArea(box4, op.shape, op.stroke));
   }
   const features = [
-    ...words4.spec.ligatures === false || m2.tracking !== 0 ? ['"liga" 0', '"clig" 0'] : [],
-    ...words4.spec.alternates ? ['"salt" 1'] : []
+    ...words5.spec.ligatures === false || m2.tracking !== 0 ? ['"liga" 0', '"clig" 0'] : [],
+    ...words5.spec.alternates ? ['"salt" 1'] : []
   ];
   const style = `white-space:pre${features.length ? `;font-feature-settings:${features.join(", ")}` : ""}`;
   let text15 = `<text font-size="${round26(m2.size)}" style="${svgEscape(style)}"${m2.tracking ? ` letter-spacing="${round26(m2.tracking)}"` : ""}>`;
   let shapes2 = "", live = false;
-  const ramp = words4.paint && words4.block ? wordsGradient(words4.paint, words4.block) : null;
-  const inkPaint = (ink) => ramp ? ` fill="${ramp.paint}"` : colorPaint("fill", ink, ink === words4.ink ? words4.inkOpacity : void 0);
-  const edge = words4.stroke;
+  const ramp = words5.paint && words5.block ? wordsGradient(words5.paint, words5.block) : null;
+  const inkPaint = (ink) => ramp ? ` fill="${ramp.paint}"` : colorPaint("fill", ink, ink === words5.ink ? words5.inkOpacity : void 0);
+  const edge = words5.stroke;
   const edgeAttrs = edge ? `${colorPaint("stroke", edge.color, edge.opacity)} stroke-width="${round26(edge.outside ? edge.width * 2 : edge.width)}"` : "";
   layout2.lines.forEach((line2, li) => {
     line2.runs.forEach((run4, ri) => {
-      const outline3 = words4.outlines?.[li]?.[ri];
+      const outline3 = words5.outlines?.[li]?.[ri];
       if (run4.text.trim()) opts.textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: outline3 != null ? "outlined" : "live" });
       if (outline3 !== void 0 && outline3 !== null) {
-        const ink2 = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
-        const underline = words4.underlines?.[li]?.[ri];
+        const ink2 = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words5.ink;
+        const underline = words5.underlines?.[li]?.[ri];
         const under = (own5) => {
           if (underline) for (const span2 of underline.spans) {
             const paint2 = span2.ink ?? ink2;
@@ -140956,9 +141065,9 @@ function wordsSvg(op, words4, opts) {
           if (edge?.outside) shapes2 += `<path d="${d}" fill="none"${edgeAttrs}/><path d="${d}"${inkPaint(ink2)}/>`;
           else shapes2 += `<path d="${d}"${inkPaint(ink2)}${edgeAttrs}/>`;
         } else if (outline3) {
-          shapes2 += `<path transform="translate(${round26(box4.x + line2.x + run4.x)} ${round26(box4.y + line2.baseline)})" d="${svgEscape(outline3)}"${colorPaint("fill", ink2, ink2 === words4.ink ? words4.inkOpacity : void 0)}/>`;
+          shapes2 += `<path transform="translate(${round26(box4.x + line2.x + run4.x)} ${round26(box4.y + line2.baseline)})" d="${svgEscape(outline3)}"${colorPaint("fill", ink2, ink2 === words5.ink ? words5.inkOpacity : void 0)}/>`;
         }
-        const strike = words4.strikes?.[li]?.[ri];
+        const strike = words5.strikes?.[li]?.[ri];
         if (strike && strike.width > 0) shapes2 += `<rect x="${round26(box4.x + line2.x + run4.x)}" y="${round26(box4.y + line2.baseline + strike.y)}" width="${round26(strike.width)}" height="${round26(strike.height)}"${inkPaint(ink2)}/>`;
         under(false);
         return;
@@ -140966,7 +141075,7 @@ function wordsSvg(op, words4, opts) {
       if (!run4.text) return;
       live = true;
       const deco = [run4.underline ? "underline" : "", run4.strike ? "line-through" : ""].filter(Boolean).join(" ");
-      const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
+      const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words5.ink;
       const shiftY = run4.shift === "sup" ? -0.35 * m2.size : run4.shift === "sub" ? 0.2 * m2.size : 0;
       const runFontSize = run4.scale !== void 0 ? ` font-size="${round26(m2.size * run4.scale)}"` : "";
       text15 += `<tspan x="${round26(box4.x + line2.x + run4.x)}" y="${round26(box4.y + line2.baseline + shiftY)}"${runFontSize} font-family="${svgEscape(run4.face.family)}" font-weight="${run4.face.weight}"${run4.face.italic ? ' font-style="italic"' : ""}${inkPaint(ink)}${edgeAttrs}${edge?.outside ? ' paint-order="stroke"' : ""}${deco ? ` text-decoration="${deco}"` : ""}>${svgEscape(run4.text)}</tspan>`;
@@ -141017,11 +141126,11 @@ function pictureSvg(op, picture, opts) {
   return picture.clip ? areaClip(picture.clip, own5) : own5;
 }
 function designDrawOpBody(op, opts) {
-  const words4 = op.words ? wordsSvg(op, op.words, opts) : "";
+  const words5 = op.words ? wordsSvg(op, op.words, opts) : "";
   const picture = op.picture ? pictureSvg(op, op.picture, opts) : "";
-  if (op.op === "image") return imageSvg(op, opts) + picture + words4;
-  if (op.op === "text") return textSvg(op, opts) + picture + words4;
-  return shapeSvg(op, opts) + picture + words4;
+  if (op.op === "image") return imageSvg(op, opts) + picture + words5;
+  if (op.op === "text") return textSvg(op, opts) + picture + words5;
+  return shapeSvg(op, opts) + picture + words5;
 }
 function designDrawOpSvg(op, opts) {
   return wrapOp(op, designDrawOpBody(op, opts));
@@ -142221,22 +142330,22 @@ async function layoutDesignDrawText(page3, shaper) {
     }
   }
 }
-function designTextBlock(box4, words4) {
-  const m2 = words4.layout.measure;
+function designTextBlock(box4, words5) {
+  const m2 = words5.layout.measure;
   const width = m2.availableWidth + m2.pad * 2;
   const border = Math.max(0, (m2.width - width) / 2);
   const client = m2.box ? m2.box.clientHeight : m2.height;
-  const valign = words4.spec.valign;
+  const valign = words5.spec.valign;
   const down = m2.box ? valign === "top" ? 0 : valign === "bottom" ? client - m2.height : (client - m2.height) / 2 : 0;
   return { x: box4.x + border, y: box4.y + border + down, w: width, h: m2.height };
 }
 async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
   const metrics = /* @__PURE__ */ new Map();
   for (const op of page3.ops) {
-    const words4 = op.words, layout2 = words4?.layout;
-    if (!words4 || !layout2) continue;
+    const words5 = op.words, layout2 = words5?.layout;
+    if (!words5 || !layout2) continue;
     const m2 = layout2.measure;
-    const features = [...words4.spec.ligatures === false || m2.tracking !== 0 ? ["liga=0", "clig=0"] : [], ...words4.spec.alternates ? ["salt=1"] : []];
+    const features = [...words5.spec.ligatures === false || m2.tracking !== 0 ? ["liga=0", "clig=0"] : [], ...words5.spec.alternates ? ["salt=1"] : []];
     const axesOf = (face) => face.variations ? Object.entries(face.variations).map(([axis, value2]) => `${axis}=${value2}`) : void 0;
     const r27 = (n7) => Math.round(n7 * 100) / 100;
     const sizeOf3 = (run4) => run4.scale !== void 0 ? r27(m2.size * run4.scale) : m2.size;
@@ -142285,9 +142394,9 @@ async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
       return out;
     };
     let decorated = false, missing2 = false;
-    words4.outlines = [];
-    delete words4.strikes;
-    delete words4.underlines;
+    words5.outlines = [];
+    delete words5.strikes;
+    delete words5.underlines;
     for (const line2 of layout2.lines) {
       const row = [];
       const strikes = [];
@@ -142344,19 +142453,19 @@ async function outlineDesignDrawText(page3, toPath, strikeMetrics) {
       const last = line2.runs.length - 1, band = hanging.length ? underlineGeometry(m2.size, op.box.y + line2.baseline) : null;
       if (hanging.length && (last < 0 || !band)) decorated = true;
       else if (band && row[last] !== null) {
-        const ink = (run4) => run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
+        const ink = (run4) => run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words5.ink;
         const lastInk = ink(line2.runs[last]);
         const pieces = hanging.map((run4) => ({ x: run4.x - line2.runs[last].x, width: run4.width, ...ink(run4) !== lastInk ? { ink: ink(run4) } : {} }));
         underlines[last] = { y: band.y, height: band.height, spans: [...underlines[last]?.spans ?? [], ...pieces] };
       }
-      words4.outlines.push(row);
-      if (line2.runs.some((run4) => run4.strike) || words4.strikes) {
-        words4.strikes ??= words4.outlines.slice(0, -1).map((r5) => r5.map(() => null));
-        words4.strikes.push(strikes);
+      words5.outlines.push(row);
+      if (line2.runs.some((run4) => run4.strike) || words5.strikes) {
+        words5.strikes ??= words5.outlines.slice(0, -1).map((r5) => r5.map(() => null));
+        words5.strikes.push(strikes);
       }
-      if (line2.runs.some((run4) => run4.underline) || hanging.length || words4.underlines) {
-        words4.underlines ??= words4.outlines.slice(0, -1).map((r5) => r5.map(() => null));
-        words4.underlines.push(underlines);
+      if (line2.runs.some((run4) => run4.underline) || hanging.length || words5.underlines) {
+        words5.underlines ??= words5.outlines.slice(0, -1).map((r5) => r5.map(() => null));
+        words5.underlines.push(underlines);
       }
     }
     if (decorated) page3.findings.push({ id: op.id, feature: "text-decoration" });
@@ -143058,7 +143167,7 @@ function penpotTokensJson(doc, selection) {
   const isTokenLeaf = (v) => isRec7(v) && ("$value" in v || "value" in v);
   const sets = /* @__PURE__ */ Object.create(null);
   const reserved = /* @__PURE__ */ new Set(["$themes", "$metadata", "$description", "$extensions", "$type", "$schema"]);
-  const words4 = penpotRoleWords(doc);
+  const words5 = penpotRoleWords(doc);
   const convert = (node, inherited4, at2) => {
     const out2 = /* @__PURE__ */ Object.create(null);
     let kept = 0;
@@ -143070,7 +143179,7 @@ function penpotTokensJson(doc, selection) {
         if (typeof mapped !== "string") continue;
         const leaf = { $value: "$value" in v ? v.$value : v.value, $type: mapped };
         const desc = v.$description ?? v.description;
-        const role = at2 === "color.semantic" ? words4?.get(k) : void 0;
+        const role = at2 === "color.semantic" ? words5?.get(k) : void 0;
         if (role) leaf.$description = roleWordsText(role, typeof desc === "string" && desc && !brandSkillScopeHints(desc).length ? desc : void 0);
         else if (typeof desc === "string" && desc) leaf.$description = desc;
         out2[k] = leaf;
@@ -149435,7 +149544,7 @@ async function runTextTool(request3, env) {
   const notes = [];
   let details;
   const lines = () => text15.split(/\r\n|\r|\n/);
-  const words4 = () => text15.replace(/([\p{Ll}\d])([\p{Lu}])/gu, "$1 $2").match(/[\p{L}\p{N}]+/gu) ?? [];
+  const words5 = () => text15.replace(/([\p{Ll}\d])([\p{Lu}])/gu, "$1 $2").match(/[\p{L}\p{N}]+/gu) ?? [];
   switch (operation) {
     case "identity":
       break;
@@ -149453,11 +149562,11 @@ async function runTextTool(request3, env) {
       break;
     case "kebab":
     case "snake":
-      out = words4().map((w) => w.toLowerCase()).join(operation === "kebab" ? "-" : "_");
+      out = words5().map((w) => w.toLowerCase()).join(operation === "kebab" ? "-" : "_");
       break;
     case "pascal":
     case "camel":
-      out = words4().map(
+      out = words5().map(
         (w, i) => i || operation === "pascal" ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()
       ).join("");
       break;
@@ -151766,7 +151875,7 @@ function textSettings(v) {
     align: choice2(v.wordAlign, ["left", "center", "right"], "center")
   };
 }
-function sourceFrom2(kindValue, picked, modelFormatValue, primitiveValue, where, allowEmpty = false, words4) {
+function sourceFrom2(kindValue, picked, modelFormatValue, primitiveValue, where, allowEmpty = false, words5) {
   const kind = choice2(kindValue, ["artwork", "model", "primitive", "text"], "primitive");
   const requestedFormat = choice2(
     modelFormatValue,
@@ -151780,14 +151889,14 @@ function sourceFrom2(kindValue, picked, modelFormatValue, primitiveValue, where,
   ) : requestedFormat;
   const modelFormat = namedFormat === "gltf" ? "glb" : namedFormat;
   if (kind === "text") {
-    const text15 = String(words4?.text ?? "").replace(/\r/g, "").split("\n").map((line2) => line2.trim()).join("\n").trim().slice(0, 200);
+    const text15 = String(words5?.text ?? "").replace(/\r/g, "").split("\n").map((line2) => line2.trim()).join("\n").trim().slice(0, 200);
     if (!text15 && !allowEmpty) throw new Error(`${where}Type the words to set.`);
     return {
       kind: "text",
       id: "",
       url: "",
       primitive: "badge",
-      text: { ...words4?.settings ?? textSettings({}), text: text15 }
+      text: { ...words5?.settings ?? textSettings({}), text: text15 }
     };
   }
   const source = {
@@ -152874,8 +152983,8 @@ function paintCover(row, kind, image, resolve9) {
   const both = bg === 1 || grad === 1 ? 1 : Number.isNaN(bg) || Number.isNaN(grad) ? Number.NaN : 1 - (1 - bg) * (1 - grad);
   return (kind === "path" || isSet(row.path) || blended(row) || num15(row.bgBlur) > 0) && both !== 0 ? Number.NaN : both;
 }
-function orList(words4) {
-  return words4.length <= 1 ? words4[0] ?? "" : `${words4.slice(0, -1).join(", ")} or ${words4[words4.length - 1]}`;
+function orList(words5) {
+  return words5.length <= 1 ? words5[0] ?? "" : `${words5.slice(0, -1).join(", ")} or ${words5[words5.length - 1]}`;
 }
 function turnedBounds(r5, rot, cx2, cy3) {
   if (!(rot % 360)) return r5;
@@ -153842,8 +153951,8 @@ function hex8(input) {
   return "#" + rgba2.slice(0, 3).map((n7) => n7.toString(16).padStart(2, "0")).join("");
 }
 function setInCapitals(text15, exempt) {
-  const words4 = (text15.replace(/\{[^|{}]+\|/g, "").match(new RegExp("\\p{L}+", "gu")) ?? []).filter((w) => !exempt.has(w));
-  const cased = words4.filter((w) => w !== w.toLowerCase() || w !== w.toUpperCase());
+  const words5 = (text15.replace(/\{[^|{}]+\|/g, "").match(new RegExp("\\p{L}+", "gu")) ?? []).filter((w) => !exempt.has(w));
+  const cased = words5.filter((w) => w !== w.toLowerCase() || w !== w.toUpperCase());
   if (!cased.length || cased.some((w) => w !== w.toUpperCase())) return false;
   return cased.filter((w) => w.length >= 3).length >= 2;
 }
@@ -155117,10 +155226,10 @@ function writeDesignMd(input) {
   if (rules.length) {
     body.push("", "## Do's and Don'ts", "");
     for (const rule of rules) {
-      const words4 = line(rule.label, 200);
-      if (!words4 || brandSkillScopeHints(`${words4} ${rule.description ?? ""}`).length) continue;
+      const words5 = line(rule.label, 200);
+      if (!words5 || brandSkillScopeHints(`${words5} ${rule.description ?? ""}`).length) continue;
       const note = line(rule.description, 400);
-      body.push(`- **${rule.requirement === "required" ? "Required" : "Advisory"}:** ${words4}.${note ? ` ${note}` : ""}`);
+      body.push(`- **${rule.requirement === "required" ? "Required" : "Advisory"}:** ${words5}.${note ? ` ${note}` : ""}`);
     }
   }
   return `${yaml.join("\n")}
@@ -155142,12 +155251,12 @@ function declaredRoleWords(doc, colors) {
     }))
   };
 }
-function colourRolesSection(doc, selection, variantWords, words4) {
+function colourRolesSection(doc, selection, variantWords, words5) {
   const block = colourRoleBlock(doc, selection);
   if (!block) return [];
   const lookIds = block.modes.map((m2) => m2.id);
   const head2 = ["Role", ...block.modes.map((m2) => m2.name.charAt(0).toUpperCase() + m2.name.slice(1)), "Lolly reads this as"];
-  const rows3 = words4.roles.map((role) => [
+  const rows3 = words5.roles.map((role) => [
     mdWords(role.label),
     ...lookIds.map((look3) => block.sameAs?.[look3]?.[role.id] ? `Same as ${mdWords(block.sameAs[look3][role.id])}` : block.looks[look3]?.[role.id] ?? ""),
     role.reads
@@ -155272,8 +155381,8 @@ function designVisibleText(boxes2, opts = {}) {
     for (const { row } of group.members) {
       const id5 = str7(row.id);
       if (!id5 || NOT_TEXT.has(str7(row.kind))) continue;
-      const words4 = str7(row.textStory) ? stories?.get(id5) ?? "" : plainOfDesignText(str7(row.text));
-      if (!words4.trim()) continue;
+      const words5 = str7(row.textStory) ? stories?.get(id5) ?? "" : plainOfDesignText(str7(row.text));
+      if (!words5.trim()) continue;
       if (hidden5(row)) {
         hiddenCount++;
         if (hiddenLayerIds.length < HIDDEN_ID_LIMIT) hiddenLayerIds.push(id5);
@@ -155281,13 +155390,13 @@ function designVisibleText(boxes2, opts = {}) {
       }
       if (truncated) continue;
       const lead = text15 ? JOIN : "";
-      if (text15.length + lead.length + words4.length > limit3) {
+      if (text15.length + lead.length + words5.length > limit3) {
         truncated = true;
         continue;
       }
       text15 += lead;
-      segments.push({ layerId: id5, ...group.artboardId ? { artboardId: group.artboardId } : {}, index: text15.length, length: words4.length });
-      text15 += words4;
+      segments.push({ layerId: id5, ...group.artboardId ? { artboardId: group.artboardId } : {}, index: text15.length, length: words5.length });
+      text15 += words5;
     }
   }
   return { text: text15, segments, hidden: hiddenCount, hiddenLayerIds, truncated };
@@ -155557,8 +155666,8 @@ function wrap(text15, chars) {
 function drawnLines(row, text15) {
   if (truthy3(row.plainText)) return text15.replace(/\r\n?/g, "\n").split("\n");
   return parseDesignText(text15).map((line2) => {
-    const words4 = line2.runs.map((run4) => run4.text).join("");
-    return line2.list === "number" ? `${line2.number}. ${words4}` : words4;
+    const words5 = line2.runs.map((run4) => run4.text).join("");
+    return line2.list === "number" ? `${line2.number}. ${words5}` : words5;
   });
 }
 function estimateLines(row, box4, text15) {
@@ -155576,11 +155685,11 @@ function estimateLines(row, box4, text15) {
   const top = valign === "top" ? box4.y + pad : valign === "bottom" ? box4.y + box4.height - pad - block : box4.y + (box4.height - block) / 2;
   const lines = [];
   visual.forEach((line2, i) => {
-    const words4 = line2.trim();
-    if (!words4) return;
+    const words5 = line2.trim();
+    if (!words5) return;
     const width = Math.min(inner, line2.length * advance);
     const x = align === "left" ? box4.x + pad : align === "right" ? box4.x + box4.width - pad - width : box4.x + (box4.width - width) / 2;
-    lines.push({ text: words4, box: { x, y: top + i * pitch, width, height: pitch } });
+    lines.push({ text: words5, box: { x, y: top + i * pitch, width, height: pitch } });
   });
   return { lines, size };
 }
@@ -155978,10 +156087,10 @@ var init_contract = __esm({
 
 // engine/src/forensic/text.ts
 function forensicLanguage(text15) {
-  const words4 = text15.toLowerCase().match(new RegExp("\\p{L}+", "gu")) ?? [];
-  if (words4.length < 50) return "too-short";
-  const en = words4.filter((w) => ENGLISH.has(w)), other = words4.filter((w) => OTHER.has(w));
-  return en.length / words4.length >= 0.08 && new Set(en).size >= 4 && en.length > other.length * 1.5 ? "english" : "other-or-uncertain";
+  const words5 = text15.toLowerCase().match(new RegExp("\\p{L}+", "gu")) ?? [];
+  if (words5.length < 50) return "too-short";
+  const en = words5.filter((w) => ENGLISH.has(w)), other = words5.filter((w) => OTHER.has(w));
+  return en.length / words5.length >= 0.08 && new Set(en).size >= 4 && en.length > other.length * 1.5 ? "english" : "other-or-uncertain";
 }
 function forensicTextWindows(text15, cap = 32) {
   if (!Number.isInteger(cap) || cap < 2 || cap > 128 || text15.length > 65536)
@@ -156150,7 +156259,7 @@ function forensicLayoutFindings(page3, method = "source-geometry") {
     if (!b || a.text.length > 100 || !a.text.trim()) continue;
     const ratio = (b.size ?? b.box.height) / Math.max(1, a.size ?? a.box.height);
     if (ratio < 1.5 || ratio > 6) continue;
-    const wa = words2(a.text), wb = words2(b.text), overlap2 = [...wa].filter((w) => wb.has(w)).length / Math.max(1, wa.size);
+    const wa = words3(a.text), wb = words3(b.text), overlap2 = [...wa].filter((w) => wb.has(w)).length / Math.max(1, wa.size);
     const redundant = overlap2 >= 0.6 && wa.size > 0;
     const excluded = /eyebrow|pre.heading|redundant information/i.test(page3.text);
     findings.push({
@@ -156181,12 +156290,12 @@ function forensicLayoutFindings(page3, method = "source-geometry") {
   }
   return findings;
 }
-var words2;
+var words3;
 var init_layout2 = __esm({
   "engine/src/forensic/layout.ts"() {
     "use strict";
     init_types();
-    words2 = (text15) => new Set(
+    words3 = (text15) => new Set(
       (text15.toLowerCase().match(new RegExp("\\p{L}{3,}", "gu")) ?? []).filter(
         (w) => !["the", "with", "and", "for", "our", "your"].includes(w)
       )
@@ -157059,9 +157168,9 @@ function normaliseFidelityText(text15) {
 function loose(text15) {
   return normaliseFidelityText(text15).toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").replace(new RegExp("(\\p{L})([iy])s(e|ed|es|ing|ation|ations|er|ers)(?= |$)", "gu"), "$1$2z$3").trim();
 }
-function countsOf(words4) {
+function countsOf(words5) {
   const counts = /* @__PURE__ */ new Map();
-  for (const w of words4) counts.set(w, (counts.get(w) ?? 0) + 1);
+  for (const w of words5) counts.set(w, (counts.get(w) ?? 0) + 1);
   return counts;
 }
 function similarity(a, b) {
@@ -157086,8 +157195,8 @@ function similarityOfCounts(a, aLength, b, bLength) {
 }
 function indexWords(lineWords) {
   const index2 = /* @__PURE__ */ new Map();
-  lineWords.forEach((words4, i) => {
-    for (const w of new Set(words4)) {
+  lineWords.forEach((words5, i) => {
+    for (const w of new Set(words5)) {
       const list3 = index2.get(w);
       if (list3) list3.push(i);
       else index2.set(w, [i]);
@@ -157100,8 +157209,8 @@ function drawnText(row, stories) {
   if (!text15.trim()) return [];
   if (truthy4(row.plainText) || str9(row.textStory)) return text15.split(/\r\n?|\n/);
   return parseDesignText(text15).map((line2) => {
-    const words4 = line2.runs.map((run4) => run4.text).join("");
-    return line2.list === "number" ? `${line2.number}. ${words4}` : words4;
+    const words5 = line2.runs.map((run4) => run4.text).join("");
+    return line2.list === "number" ? `${line2.number}. ${words5}` : words5;
   });
 }
 function storiesOf2(input) {
@@ -157141,12 +157250,12 @@ function makeArtboard(id5, name, lines, notes) {
   const wordAt = /* @__PURE__ */ new Map();
   const starts = [];
   const startLines = [];
-  lineWords.forEach((words4, i) => {
+  lineWords.forEach((words5, i) => {
     let at2 = lineStarts[i];
     if (at2 < 0) return;
     starts.push(at2);
     startLines.push(i);
-    for (const w of words4) {
+    for (const w of words5) {
       const list3 = wordAt.get(w);
       if (list3) list3.push(at2);
       else wordAt.set(w, [at2]);
@@ -157365,10 +157474,10 @@ function inOrderOnBoard(source, lines, raw, from, work = { left: Infinity }) {
   }
   return null;
 }
-function mostSimilarLine(words4, board, work) {
-  if (!words4.length || work.left <= 0) return null;
+function mostSimilarLine(words5, board, work) {
+  if (!words5.length || work.left <= 0) return null;
   const touched = [];
-  for (const [w, n7] of countsOf(words4)) {
+  for (const [w, n7] of countsOf(words5)) {
     const postings = board.wordLines.get(w) ?? [];
     work.left -= postings.length;
     for (const i of postings) {
@@ -157380,11 +157489,11 @@ function mostSimilarLine(words4, board, work) {
   touched.sort((a, b) => a - b);
   let best = null;
   for (const i of touched) {
-    const bound = 2 * board.tally[i] / (words4.length + board.lineWords[i].length);
+    const bound = 2 * board.tally[i] / (words5.length + board.lineWords[i].length);
     board.tally[i] = 0;
     if (bound < FIDELITY_EDIT_SIMILARITY || bound <= (best?.score ?? 0)) continue;
-    work.left -= words4.length + board.lineWords[i].length;
-    const score2 = similarity(words4, board.lineWords[i]);
+    work.left -= words5.length + board.lineWords[i].length;
+    const score2 = similarity(words5, board.lineWords[i]);
     if (score2 >= FIDELITY_EDIT_SIMILARITY && score2 > (best?.score ?? 0)) best = { score: score2, line: i };
   }
   return best;
@@ -157477,14 +157586,14 @@ function checkFidelity(inventory2, boxes2, opts = {}) {
   });
   const work = { left: MAX_MATCH_WORK };
   const targets = inventory2.slides.map((_slide, slideIndex) => {
-    const words4 = slideStrings[slideIndex].flatMap((s) => s.words);
-    const counts = countsOf(words4);
+    const words5 = slideStrings[slideIndex].flatMap((s) => s.words);
+    const counts = countsOf(words5);
     let target2 = -1;
     let bestScore = 0;
     boards.forEach((board2, i) => {
       if (work.left <= 0) return;
       work.left -= 1 + Math.min(counts.size, board2.wordCounts.size);
-      const score2 = similarityOfCounts(counts, words4.length, board2.wordCounts, board2.wordTotal) - (used.has(i) ? 0.01 : 0);
+      const score2 = similarityOfCounts(counts, words5.length, board2.wordCounts, board2.wordTotal) - (used.has(i) ? 0.01 : 0);
       if (score2 > bestScore) {
         bestScore = score2;
         target2 = i;
@@ -158504,7 +158613,7 @@ function paragraphLineFit(graph, start, end, room) {
   return { fits: natural - shrink <= room + 1e-3, cost: align === "justify" ? allowance > 1e-4 ? Math.abs(residual / allowance) ** 3 : Math.abs(residual) < 1e-3 ? 0 : 1e3 : (residual / Math.max(1, room)) ** 2 };
 }
 function chooseParagraphBreaks(graph, greedy) {
-  const { candidates: candidates2, settings, width, measure: measure3, words: words4 } = graph;
+  const { candidates: candidates2, settings, width, measure: measure3, words: words5 } = graph;
   const mode3 = settings.composition ?? "standard", short = settings.shortLastLine;
   if (mode3 === "standard" && !short?.enabled || greedy.length < 2) return { ends: greedy, limited: false };
   if (candidates2.length > 2048 || greedy.length > 128) return { ends: greedy, limited: true };
@@ -158533,8 +158642,8 @@ function chooseParagraphBreaks(graph, greedy) {
         if (mode3 === "standard" && greedy[line2] !== end) cost += 0.05;
         if (candidate.hyphen) cost += 0.035 + previous2.hyphens * 0.06;
         if (last && line2 > 0 && short?.enabled) {
-          const intentional = line2 === 1 && words4(0, final) <= 2;
-          if (!intentional && (words4(previous2.end, end) < short.words || natural < room * short.fraction)) cost += 4;
+          const intentional = line2 === 1 && words5(0, final) <= 2;
+          if (!intentional && (words5(previous2.end, end) < short.words || natural < room * short.fraction)) cost += 4;
         }
         cost += previous2.cost + 2e-3;
         const node = { end, hyphens, cost, previous: previous2 };
@@ -160313,9 +160422,9 @@ function figureText(text15) {
   const letters3 = t.replace(/[^\p{L}]/gu, "");
   return letters3.length <= 3 && t.split(/\s+/).length <= 3;
 }
-function shortLabel(text15, words4) {
+function shortLabel(text15, words5) {
   const bare = text15.trim().replace(/[.):]$/, "");
-  return bare.length >= 1 && bare.length <= 2 || words4 >= 1 && words4 <= 3 && bare.length <= 24;
+  return bare.length >= 1 && bare.length <= 2 || words5 >= 1 && words5 <= 3 && bare.length <= 24;
 }
 function unitFrom(raw, ctx) {
   const object5 = ctx.objectOf(raw.id);
@@ -160494,7 +160603,7 @@ function slideUnits(features, ctx) {
   }
   const cells = units2.filter((u) => u.kind === "text" && !heading(u.id));
   const headings = units2.filter((u) => heading(u.id) && u.kind === "text");
-  const words4 = units2.reduce((n7, u) => n7 + u.words, 0);
+  const words5 = units2.reduce((n7, u) => n7 + u.words, 0);
   const onTop = units2.filter((u) => area(u.box) < BACKGROUND_SHARE && !heading(u.id) && u.kind !== "shape" && u.kind !== "icon");
   const ground = onTop.some((u) => u.kind !== "text") || cards.length > 0 || onTop.reduce((n7, u) => n7 + u.words, 0) > CAPTION_WORDS;
   const loose2 = units2.filter((u) => !absorbed.has(u.id) && !heading(u.id) && !(ground && u.kind === "pic" && area(u.box) >= BACKGROUND_SHARE));
@@ -160511,7 +160620,7 @@ function slideUnits(features, ctx) {
       if (leadText.length > 0 && leadText.split(/\s+/).length <= 2) u.figure = true;
     }
   }
-  return { headings, body, rules, cells, raw, words: words4 };
+  return { headings, body, rules, cells, raw, words: words5 };
 }
 function clusterRows(units2) {
   const sorted = [...units2].sort((a, b) => cy(a.box) - cy(b.box) || compareCodeUnits(a.id, b.id));
@@ -160709,7 +160818,7 @@ function splitRead(units2) {
   const under = texts.filter((t) => !disjoint.includes(t) && yOverlapShare(t.box, pic.box) >= 0.3 && (onRight ? t.box.x < pic.box.x - 0.05 : t.box.x + t.box.w > pic.box.x + pic.box.w + 0.05));
   const beside = [...disjoint, ...under];
   if (beside.length === 0) return null;
-  const words4 = beside.reduce((n7, t) => n7 + t.words, 0);
+  const words5 = beside.reduce((n7, t) => n7 + t.words, 0);
   const share = area(pic.box);
   const penalty = under.length > 0 ? 0.15 : 0;
   const confidence = r26(0.5 + 0.3 * clamp0116((share - SPLIT_PICTURE) / 0.2) + 0.2 * clamp0116(beside.length / texts.length) - penalty);
@@ -160719,7 +160828,7 @@ function splitRead(units2) {
     side: side2,
     share: pct(share),
     texts: beside.length,
-    words: words4,
+    words: words5,
     over: under.length
   };
   const code = chart ? side2 === "right" ? "layout.reason.chart.right" : "layout.reason.chart.left" : under.length > 0 ? side2 === "right" ? "layout.reason.split.over.right" : "layout.reason.split.over.left" : side2 === "right" ? "layout.reason.split.right" : "layout.reason.split.left";
@@ -160886,8 +160995,8 @@ function wholeRead(su, quoted3) {
     return photo ? named("image-with-quote", 0.8, "layout.reason.quote.picture", { words: allWords, pictures }, 2) : named("quote", 0.85, "layout.reason.quote", { words: allWords }, 1);
   }
   if (picArea >= 0.6 && allWords <= 30 && (headings.length === 0 || picArea >= 0.9)) {
-    const words4 = texts.reduce((n7, u) => n7 + u.words, 0);
-    return named(words4 > 0 ? "full-image-caption" : "full-image", 0.9, "layout.reason.full-image", { share: pct(picArea), pictures }, pictures + charts + (texts.length > 0 ? 1 : 0));
+    const words5 = texts.reduce((n7, u) => n7 + u.words, 0);
+    return named(words5 > 0 ? "full-image-caption" : "full-image", 0.9, "layout.reason.full-image", { share: pct(picArea), pictures }, pictures + charts + (texts.length > 0 ? 1 : 0));
   }
   if (body.length === 0) return { kind: "heading", read: null };
   const captionLike = (u) => u.words <= 20 && u.maxPt <= 12;
@@ -161003,8 +161112,8 @@ function structureName(structure) {
     const noun = grid[1] ? across === 1 ? "picture" : "pictures" : across === 1 ? "box" : "boxes";
     return `${countWordCap(rows3)} ${rows3 === 1 ? "row" : "rows"} of ${countWord(across)} ${noun}`;
   }
-  const words4 = structure.split("-").map((part) => /^\d+$/.test(part) ? countWord(Number(part)) : part.replace(/\d+/g, (d) => ` ${countWord(Number(d))} `).trim());
-  const text15 = words4.join(" ").replace(/\s+/g, " ").trim();
+  const words5 = structure.split("-").map((part) => /^\d+$/.test(part) ? countWord(Number(part)) : part.replace(/\d+/g, (d) => ` ${countWord(Number(d))} `).trim());
+  const text15 = words5.join(" ").replace(/\s+/g, " ").trim();
   return text15.charAt(0).toUpperCase() + text15.slice(1);
 }
 function archetypeName(archetype) {
@@ -161458,7 +161567,7 @@ function chartToolOffer(object5) {
   return void 0;
 }
 function proposeFor(klass, object5) {
-  const words4 = object5 ? wordsOf3(object5) : 0;
+  const words5 = object5 ? wordsOf3(object5) : 0;
   switch (klass) {
     case "page-number":
     case "date":
@@ -161467,13 +161576,13 @@ function proposeFor(klass, object5) {
     case "template-furniture": {
       const picture = object5 !== void 0 && (object5.kind === "pic" || object5.kind === "vector");
       if (picture) return { proposal: "keep", review: "needs-attention", surplus: "tray" };
-      if (object5?.placeholder !== void 0 && words4 === 0 && object5.kind !== "pic") {
+      if (object5?.placeholder !== void 0 && words5 === 0 && object5.kind !== "pic") {
         return { proposal: "remove", review: "unreviewed" };
       }
       return { proposal: "keep", review: "needs-attention", role: "label" };
     }
     case "recurring-text":
-      return words4 > 0 ? { proposal: "keep", review: "needs-attention", role: "caption" } : { proposal: "remove", review: "unreviewed" };
+      return words5 > 0 ? { proposal: "keep", review: "needs-attention", role: "caption" } : { proposal: "remove", review: "unreviewed" };
     case "footer":
       return { proposal: "keep", review: "needs-attention", role: "caption" };
     case "known-logo":
@@ -162141,9 +162250,9 @@ function distance2(a, b) {
   return row[b.length];
 }
 function closestIds(master, id5) {
-  const words4 = new Set(id5.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+  const words5 = new Set(id5.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
   return master.archetypes.filter((a) => !a.variantOf).map((a) => {
-    const shared = a.id.split(/[^a-z0-9]+/).filter((w) => words4.has(w)).length;
+    const shared = a.id.split(/[^a-z0-9]+/).filter((w) => words5.has(w)).length;
     return { id: a.id, score: distance2(id5.toLowerCase(), a.id) - shared * 3 };
   }).sort((a, b) => a.score - b.score || a.id.localeCompare(b.id)).slice(0, 4).map((a) => a.id);
 }
@@ -166115,21 +166224,21 @@ function lineGlyphsOf(image, box4, text15) {
   }
   if (pieces.length === 0) return null;
   const heightCols = inkHeight / stride;
-  const words4 = [];
+  const words5 = [];
   chars.forEach((ch, k) => {
     if (!ch.trim()) return;
-    const last = words4[words4.length - 1];
+    const last = words5[words5.length - 1];
     if (last && last.e === k - 1) last.e = k;
-    else words4.push({ s: k, e: k });
+    else words5.push({ s: k, e: k });
   });
   const gaps = pieces.slice(1).map((p, k) => ({ k, width: p.a - (pieces[k]?.b ?? p.a) - 1 }));
   let ranges2 = null;
-  if (words4.length === 1) ranges2 = [{ a: pieces[0]?.a ?? 0, b: pieces[pieces.length - 1]?.b ?? 0, pieces }];
-  else if (words4.length > 1 && gaps.length >= words4.length - 1) {
+  if (words5.length === 1) ranges2 = [{ a: pieces[0]?.a ?? 0, b: pieces[pieces.length - 1]?.b ?? 0, pieces }];
+  else if (words5.length > 1 && gaps.length >= words5.length - 1) {
     const ranked = [...gaps].sort((p, q) => q.width - p.width || p.k - q.k);
-    const chosen = ranked.slice(0, words4.length - 1);
+    const chosen = ranked.slice(0, words5.length - 1);
     const narrowest = chosen[chosen.length - 1]?.width ?? 0;
-    const widestOther = ranked[words4.length - 1]?.width ?? 0;
+    const widestOther = ranked[words5.length - 1]?.width ?? 0;
     if (narrowest >= Math.max(1, GLYPH_WORD_GAP * heightCols) && narrowest >= GLYPH_WORD_GAP_RATIO * widestOther) {
       const cuts = new Set(chosen.map((g2) => g2.k));
       ranges2 = [];
@@ -166155,7 +166264,7 @@ function lineGlyphsOf(image, box4, text15) {
     }
   };
   if (ranges2) {
-    words4.forEach((word, n7) => {
+    words5.forEach((word, n7) => {
       const range = ranges2?.[n7];
       if (!range) return;
       if (range.pieces.length === word.e - word.s + 1) {
@@ -166175,8 +166284,8 @@ function lineGlyphsOf(image, box4, text15) {
       }
     });
   } else {
-    const first = words4[0]?.s ?? 0;
-    const last = words4[words4.length - 1]?.e ?? chars.length - 1;
+    const first = words5[0]?.s ?? 0;
+    const last = words5[words5.length - 1]?.e ?? chars.length - 1;
     spread(first, last, pieces[0]?.a ?? 0, pieces[pieces.length - 1]?.b ?? 0);
   }
   const keyOf4 = (c) => c[0] >> 4 << 8 | c[1] >> 4 << 4 | c[2] >> 4;
@@ -166332,7 +166441,7 @@ function lineGlyphsOf(image, box4, text15) {
     }
     k = e + 1;
   }
-  for (const word of words4) {
+  for (const word of words5) {
     const a = place2[word.s]?.a;
     const b = place2[word.e]?.b;
     if (a === void 0 || b === void 0) continue;
@@ -168326,7 +168435,7 @@ function forensicChunkSpans(text15, minWords = FORENSIC_CHUNK_MIN_WORDS, cap = F
   const chunks = [];
   let open3 = null;
   for (const s of forensicSegments(text15)) {
-    const w = words3(text15.slice(s.index, s.index + s.length));
+    const w = words4(text15.slice(s.index, s.index + s.length));
     if (!open3) open3 = { index: s.index, end: s.index + s.length, words: w };
     else {
       open3.end = s.index + s.length;
@@ -168434,7 +168543,7 @@ function forensicHeat(report4, pageId) {
     max: Math.max(0, ...segments.map((s) => s.heat), ...regionList.map((r5) => r5.heat))
   };
 }
-var FORENSIC_GUIDANCE_WEIGHT, FORENSIC_CHUNK_MIN_WORDS, FORENSIC_CHUNK_CAP, FORENSIC_CHUNK_VERSION, ABBREVIATIONS, words3, overlaps3, combine2;
+var FORENSIC_GUIDANCE_WEIGHT, FORENSIC_CHUNK_MIN_WORDS, FORENSIC_CHUNK_CAP, FORENSIC_CHUNK_VERSION, ABBREVIATIONS, words4, overlaps3, combine2;
 var init_heat = __esm({
   "engine/src/forensic/heat.ts"() {
     "use strict";
@@ -168451,7 +168560,7 @@ var init_heat = __esm({
         " "
       )
     );
-    words3 = (s) => (s.match(/\S+/g) ?? []).length;
+    words4 = (s) => (s.match(/\S+/g) ?? []).length;
     overlaps3 = (a, b) => a.index < b.index + b.length && b.index < a.index + a.length;
     combine2 = (strengths) => 1 - strengths.reduce((product, s) => product * (1 - Math.min(1, Math.max(0, s))), 1);
   }
@@ -169167,10 +169276,10 @@ function roleOf(object5, klass, plain, theme) {
     default:
       break;
   }
-  const words4 = plain.split(/\s+/).filter(Boolean).length;
+  const words5 = plain.split(/\s+/).filter(Boolean).length;
   if (plain.split("\n").length === 1 && NUMBER_MARKER2.test(plain)) return "label";
-  if (words4 > 0 && words4 <= LABEL_MAX_WORDS2 && plain.split("\n").length <= 2 && allCaps(object5)) return "label";
-  if (words4 > 0 && words4 <= CAPTION_MAX_WORDS && plain.split("\n").length <= 2) {
+  if (words5 > 0 && words5 <= LABEL_MAX_WORDS2 && plain.split("\n").length <= 2 && allCaps(object5)) return "label";
+  if (words5 > 0 && words5 <= CAPTION_MAX_WORDS && plain.split("\n").length <= 2) {
     const pt = largestPt(object5);
     if (URL_ONLY2.test(plain)) return "caption";
     if (CAPTION_LEAD.test(plain) && pt <= CAPTION_LEAD_MAX_PT) return "caption";
@@ -169325,8 +169434,8 @@ function inventoryFromSource(source, census, opts) {
     if (flattened) {
       for (const object5 of byReading2) {
         if (object5.kind !== "pic" || object5.hidden || object5.origin === "raster-region") continue;
-        const words4 = pictureTextOf(object5, classOf.get(object5.id), size, opts.recognizers);
-        if (words4) text15.push(words4);
+        const words5 = pictureTextOf(object5, classOf.get(object5.id), size, opts.recognizers);
+        if (words5) text15.push(words5);
       }
     }
     const pictures = [];
@@ -169820,8 +169929,8 @@ function extractMarkdown(extract) {
         parts.push(`> **Notes**
 ${block.text.split("\n").map((line2) => `> ${escapeMarkdown(line2)}`).join("\n")}`);
       } else if (block.text !== "") {
-        const words4 = escapeMarkdown(block.text);
-        parts.push(block.role === "title" ? `### ${words4.replace(/\n/g, " ")}` : words4.replace(/\n/g, "  \n"));
+        const words5 = escapeMarkdown(block.text);
+        parts.push(block.role === "title" ? `### ${words5.replace(/\n/g, " ")}` : words5.replace(/\n/g, "  \n"));
       }
       if (note) parts.push(`*(${note})*`);
     }
@@ -172028,12 +172137,12 @@ var init_design_layout_resources = __esm({
 // engine/src/design-limits.ts
 function longestText(sample, label6, max) {
   const source = typeof sample === "string" && sample.trim() ? sample : label6;
-  const words4 = source.trim().split(/\s+/).filter(Boolean);
-  if (!words4.length) return "W".repeat(max);
+  const words5 = source.trim().split(/\s+/).filter(Boolean);
+  if (!words5.length) return "W".repeat(max);
   let text15 = "";
-  for (let i = 0; text15.length <= max; i++) text15 += (text15 ? " " : "") + words4[i % words4.length];
+  for (let i = 0; text15.length <= max; i++) text15 += (text15 ? " " : "") + words5[i % words5.length];
   const cut = text15.slice(0, max);
-  return cut.endsWith(" ") ? `${cut.slice(0, -1)}${words4[0][0]}` : cut;
+  return cut.endsWith(" ") ? `${cut.slice(0, -1)}${words5[0][0]}` : cut;
 }
 function designFieldLongestValues(inputs) {
   const values = {};
@@ -172491,8 +172600,8 @@ Q
 `;
     };
     const wordsBody = (op) => {
-      const words4 = op.words, layout2 = words4?.layout;
-      if (!words4 || !layout2?.lines.length) return "";
+      const words5 = op.words, layout2 = words5?.layout;
+      if (!words5 || !layout2?.lines.length) return "";
       const box4 = op.box;
       const border = op.op === "shape" && op.stroke?.align === "inside" ? Math.min(op.stroke.width, box4.w / 2, box4.h / 2) : 0;
       let inner = { x: box4.x + border, y: box4.y + border, w: Math.max(0, box4.w - border * 2), h: Math.max(0, box4.h - border * 2) };
@@ -172502,7 +172611,7 @@ Q
 ${clipTo({ box: inner, shape })}`;
       for (const [li, line2] of layout2.lines.entries()) {
         for (const [ri, run4] of line2.runs.entries()) {
-          const d = words4.outlines?.[li]?.[ri];
+          const d = words5.outlines?.[li]?.[ri];
           if (d && run4.text.trim()) textReport?.add({ asked: run4.face.family, drawn: run4.face.family, how: "outlined" });
           if (emitHidden && run4.text.trim()) {
             const runSize = Math.max(1, (layout2.measure?.size || 12) * (run4.scale ?? 1));
@@ -172513,23 +172622,23 @@ ${clipTo({ box: inner, shape })}`;
             textReport?.setHiddenText?.(true);
           }
           if (d === void 0 || d === null) continue;
-          const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words4.ink;
-          const strike = words4.strikes?.[li]?.[ri];
-          const underline = words4.underlines?.[li]?.[ri];
+          const ink = run4.color && /^#[0-9a-fA-F]{3,8}$/.test(run4.color) ? run4.color : words5.ink;
+          const strike = words5.strikes?.[li]?.[ri];
+          const underline = words5.underlines?.[li]?.[ri];
           const pieces = underline?.spans.filter((s) => s.width > 0) ?? [];
           const rect = (s) => `${n6(s.x)} ${n6(underline?.y ?? 0)} ${n6(s.width)} ${n6(underline?.height ?? 0)} re`;
           const under = pieces.filter((s) => s.ink === void 0).map(rect).join(" ");
           const origin = `1 0 0 1 ${n6(box4.x + line2.x + run4.x)} ${n6(box4.y + line2.baseline)} cm
 `;
-          if (words4.stroke || words4.paint && words4.block) {
-            const edge = words4.stroke;
+          if (words5.stroke || words5.paint && words5.block) {
+            const edge = words5.stroke;
             const glyphs2 = d ? svgPath2(d) : "";
             const marks = `${under ? `${under} ` : ""}${glyphs2}${strike && strike.width > 0 ? `0 ${n6(strike.y)} ${n6(strike.width)} ${n6(strike.height)} re ` : ""}`;
-            const fill2 = !marks ? "" : words4.paint && words4.block ? `q
+            const fill2 = !marks ? "" : words5.paint && words5.block ? `q
 ${origin}${marks}W n
 1 0 0 1 ${n6(-(box4.x + line2.x + run4.x))} ${n6(-(box4.y + line2.baseline))} cm
-${gradientFill(words4.paint, words4.block)}Q
-` : `q ${opacityGs(ink === words4.ink ? words4.inkOpacity : void 0)}${color4(ink, "rg")} ${origin}${marks}f
+${gradientFill(words5.paint, words5.block)}Q
+` : `q ${opacityGs(ink === words5.ink ? words5.inkOpacity : void 0)}${color4(ink, "rg")} ${origin}${marks}f
 Q
 `;
             const line22 = edge && glyphs2 ? `q ${opacityGs(void 0, edge.opacity)}${color4(edge.color, "RG")} ${n6(edge.outside ? edge.width * 2 : edge.width)} w 0 j 4 M ${origin}${glyphs2}S
@@ -172537,19 +172646,19 @@ Q
 ` : "";
             out += edge?.outside ? line22 + fill2 : fill2 + line22;
             for (const s of pieces) {
-              if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words4.ink ? words4.inkOpacity : void 0)}${color4(s.ink, "rg")} ${origin}${rect(s)} f
+              if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words5.ink ? words5.inkOpacity : void 0)}${color4(s.ink, "rg")} ${origin}${rect(s)} f
 Q
 `;
             }
             continue;
           }
-          if (d || strike || under) out += `q ${opacityGs(ink === words4.ink ? words4.inkOpacity : void 0)}${color4(ink, "rg")} ${origin}${under ? `${under} f
+          if (d || strike || under) out += `q ${opacityGs(ink === words5.ink ? words5.inkOpacity : void 0)}${color4(ink, "rg")} ${origin}${under ? `${under} f
 ` : ""}${d ? `${svgPath2(d)}f
 ` : ""}${strike && strike.width > 0 ? `0 ${n6(strike.y)} ${n6(strike.width)} ${n6(strike.height)} re f
 ` : ""}Q
 `;
           for (const s of pieces) {
-            if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words4.ink ? words4.inkOpacity : void 0)}${color4(s.ink, "rg")} ${origin}${rect(s)} f
+            if (s.ink !== void 0) out += `q ${opacityGs(s.ink === words5.ink ? words5.inkOpacity : void 0)}${color4(s.ink, "rg")} ${origin}${rect(s)} f
 Q
 `;
           }
@@ -176408,7 +176517,7 @@ function wrapTextLines(text15, maxGraphemesPerLine) {
   const clean3 = text15.replace(/\s+/g, " ").trim();
   if (!clean3) return [];
   const limit3 = Math.max(8, Math.floor(maxGraphemesPerLine));
-  const words4 = clean3.split(" ");
+  const words5 = clean3.split(" ");
   const lines = [];
   let cur = "";
   let curLen = 0;
@@ -176424,7 +176533,7 @@ function wrapTextLines(text15, maxGraphemesPerLine) {
       }
     }
   };
-  for (const word of words4) {
+  for (const word of words5) {
     const wordLen = segmentGraphemes(word).length;
     if (!cur) {
       if (wordLen <= limit3) {
@@ -176615,8 +176724,8 @@ function adaptPhoneStoryMedium(values, translationStatus, rawOptions) {
   const maxBodyLinesPerSlide = Math.max(2, Math.min(6, Math.floor(usableBodyHeight / (bodyFontPx * 1.35))));
   const slides = [];
   if (allBodyLines.length <= maxBodyLinesPerSlide) {
-    const words4 = countWords(`${title} ${caption} ${venue}`);
-    const durationSeconds = Number(clamp11(Math.ceil(words4 / wordsPerSecond) + 2, 5, 15).toFixed(1));
+    const words5 = countWords(`${title} ${caption} ${venue}`);
+    const durationSeconds = Number(clamp11(Math.ceil(words5 / wordsPerSecond) + 2, 5, 15).toFixed(1));
     slides.push({
       index: 0,
       heading: headlineLines.join(" "),
@@ -176629,8 +176738,8 @@ function adaptPhoneStoryMedium(values, translationStatus, rawOptions) {
       const chunk7 = allBodyLines.slice(i, i + maxBodyLinesPerSlide);
       const slideHeading = i === 0 ? headlineLines.join(" ") : `${headlineLines[0] ?? title} (${slides.length + 1})`;
       const slideHeadLines = i === 0 ? headlineLines : wrapTextLines(slideHeading, Math.max(12, Math.floor(maxCharsPerLine * 0.8))).slice(0, 2);
-      const words4 = countWords(`${slideHeading} ${chunk7.join(" ")}`);
-      const durationSeconds = Number(clamp11(Math.ceil(words4 / wordsPerSecond) + 2, 5, 12).toFixed(1));
+      const words5 = countWords(`${slideHeading} ${chunk7.join(" ")}`);
+      const durationSeconds = Number(clamp11(Math.ceil(words5 / wordsPerSecond) + 2, 5, 12).toFixed(1));
       slides.push({
         index: slides.length,
         heading: slideHeading,
@@ -176884,8 +176993,8 @@ function adaptSpokenSummaryMedium(values, translationStatus, rawOptions) {
   if (imageAlt) transcriptLines.push(`Visual description: ${imageAlt}`);
   if (credit.trim()) transcriptLines.push(`Photo credit: ${credit.trim()}`);
   const spokenSummary = transcriptLines.join(". ");
-  const words4 = countWords(spokenSummary);
-  const estimatedSpeechSeconds = Number(Math.max(2, words4 / wpm * 60).toFixed(1));
+  const words5 = countWords(spokenSummary);
+  const estimatedSpeechSeconds = Number(Math.max(2, words5 / wpm * 60).toFixed(1));
   const missingPrompts = [];
   if (missingImageAlt) {
     missingPrompts.push({
@@ -189260,8 +189369,8 @@ async function reconstructFlattenedSlide(input) {
   }
   for (const block of liveBlocks) {
     if (block.lines.length !== 1 || !cornerBlock(block.box, picture)) continue;
-    const words4 = (block.lines[0]?.text ?? "").trim().split(/\s+/).length;
-    if (words4 > LOCKUP_MAX_WORDS2 || letters2(block.lines[0]?.text ?? "") < 2) continue;
+    const words5 = (block.lines[0]?.text ?? "").trim().split(/\s+/).length;
+    if (words5 > LOCKUP_MAX_WORDS2 || letters2(block.lines[0]?.text ?? "") < 2) continue;
     const mark2 = markBefore(canvas, picture, block.box, found.threshold);
     if (mark2) block.lockup = unionOf([mark2, block.box]);
   }
@@ -189542,8 +189651,8 @@ async function reconstructFlattenedSlide(input) {
         return n7 > 0 && sum / n7 >= BOLD_RATIO * usualWeight;
       };
       const heavyOf = (para) => {
-        const words4 = wordsOf6(block, typeset, para);
-        const usualHere = words4.length >= 2 ? weightedMedian(words4.map((w) => ({ r: w.stem, n: w.letters }))) : 0;
+        const words5 = wordsOf6(block, typeset, para);
+        const usualHere = words5.length >= 2 ? weightedMedian(words5.map((w) => ({ r: w.stem, n: w.letters }))) : 0;
         return (stem2, capitals) => stem2 !== null && usualHere > 0 && stem2 >= (capitals ? CAPITALS_BOLD_RATIO : WORD_BOLD_RATIO) * usualHere;
       };
       const styleOf = (line2) => styleIn(block, line2);
@@ -189932,18 +190041,18 @@ function lineParts(line2, piece, hex4, bold, glyphs2, heavy) {
     return ink !== null && channelsApart2(ink, hex4) > EMPHASIS_APART ? ink : hex4;
   });
   const wordOf = chars.map(() => -1);
-  const words4 = [];
+  const words5 = [];
   for (let k = 0; k < n7; ) {
     if (!solid(k)) {
       k++;
       continue;
     }
     const start = k;
-    while (k < n7 && solid(k)) wordOf[k++] = words4.length;
+    while (k < n7 && solid(k)) wordOf[k++] = words5.length;
     const word = chars.slice(start, k).join("");
-    words4.push({ heavy: heavy(glyphs2.stems[offset + start] ?? null, capitalsOnly(word)), letters: letters2(word) });
+    words5.push({ heavy: heavy(glyphs2.stems[offset + start] ?? null, capitalsOnly(word)), letters: letters2(word) });
   }
-  const heavyWord = words4.map((w, i) => bold || (w.letters >= WORD_MIN_LETTERS ? w.heavy : Boolean(words4[i - 1]?.heavy && words4[i + 1]?.heavy)));
+  const heavyWord = words5.map((w, i) => bold || (w.letters >= WORD_MIN_LETTERS ? w.heavy : Boolean(words5[i - 1]?.heavy && words5[i + 1]?.heavy)));
   const parts = [];
   chars.forEach((ch, k) => {
     const last = parts[parts.length - 1];
@@ -190204,7 +190313,7 @@ function joinAtSpace(left, right, overlapping = false) {
   }
   return `${l} ${r5}`;
 }
-function joinReadings(pieces, box4, words4 = []) {
+function joinReadings(pieces, box4, words5 = []) {
   const parts = pieces.flat();
   const chars = parts.reduce((n7, l) => n7 + l.text.trim().length, 0);
   const confidence = parts.reduce((sum, l) => sum + l.confidence * l.text.trim().length, 0) / Math.max(1, chars);
@@ -190220,7 +190329,7 @@ function joinReadings(pieces, box4, words4 = []) {
     }
     if (!own5) return;
     if (!text15) text15 = own5;
-    else if (k === 0 || words4[k - 1] !== false) text15 = joinAtSpace(text15, own5);
+    else if (k === 0 || words5[k - 1] !== false) text15 = joinAtSpace(text15, own5);
     else text15 = joinAtCut(text15, own5);
   });
   return { text: text15.replace(/\s+/g, " ").trim(), confidence, box: box4 };
@@ -191810,19 +191919,19 @@ function overlapShare2(reading, phrase) {
   return hit / read.length;
 }
 function splitPhrase(phrase, lines) {
-  const words4 = wordsOf5(phrase);
+  const words5 = wordsOf5(phrase);
   const k = lines.length;
   if (k === 1) return { parts: [phrase.replace(/\s+/g, " ").trim()], cost: distance3(lines[0], phrase) };
-  if (k > 8 || words4.length < k || words4.length > 60) return null;
-  const best = Array.from({ length: k + 1 }, () => new Array(words4.length + 1).fill(Infinity));
-  const from = Array.from({ length: k + 1 }, () => new Array(words4.length + 1).fill(-1));
+  if (k > 8 || words5.length < k || words5.length > 60) return null;
+  const best = Array.from({ length: k + 1 }, () => new Array(words5.length + 1).fill(Infinity));
+  const from = Array.from({ length: k + 1 }, () => new Array(words5.length + 1).fill(-1));
   best[0][0] = 0;
   for (let j = 1; j <= k; j++) {
-    for (let i2 = j; i2 <= words4.length - (k - j); i2++) {
+    for (let i2 = j; i2 <= words5.length - (k - j); i2++) {
       for (let s = j - 1; s < i2; s++) {
         const before2 = best[j - 1][s];
         if (!Number.isFinite(before2)) continue;
-        const cost = before2 + distance3(lines[j - 1], words4.slice(s, i2).join(" "));
+        const cost = before2 + distance3(lines[j - 1], words5.slice(s, i2).join(" "));
         if (cost < best[j][i2]) {
           best[j][i2] = cost;
           from[j][i2] = s;
@@ -191830,13 +191939,13 @@ function splitPhrase(phrase, lines) {
       }
     }
   }
-  const total = best[k][words4.length];
+  const total = best[k][words5.length];
   if (!Number.isFinite(total)) return null;
   const parts = [];
-  let i = words4.length;
+  let i = words5.length;
   for (let j = k; j > 0; j--) {
     const s = from[j][i];
-    parts.unshift(words4.slice(s, i).join(" "));
+    parts.unshift(words5.slice(s, i).join(" "));
     i = s;
   }
   return { parts, cost: total / k };
@@ -203019,8 +203128,8 @@ function aiDetectModel() {
 }
 function aiDetectEligible(text15) {
   const t = text15.slice(0, AI_DETECT_TEXT_CAP);
-  const words4 = t.split(/\s+/).filter(Boolean).length;
-  if (words4 < AI_DETECT_MIN_WORDS) return false;
+  const words5 = t.split(/\s+/).filter(Boolean).length;
+  if (words5 < AI_DETECT_MIN_WORDS) return false;
   const letters3 = t.match(new RegExp("\\p{L}", "gu"))?.length ?? 0;
   if (letters3 === 0) return false;
   const latin = t.match(new RegExp("\\p{Script=Latin}", "gu"))?.length ?? 0;
@@ -209751,8 +209860,8 @@ function markRunFindings(runs2, lookup4) {
   return { findings, notMeasured };
 }
 function markRuleText(rules) {
-  const words4 = rules.map((r5) => RULE_WORDS[r5]);
-  return words4.length ? ` against its ${words4.length > 1 ? `${words4.slice(0, -1).join(", ")} and ${words4[words4.length - 1]}` : words4[0]}` : ", which states no rules";
+  const words5 = rules.map((r5) => RULE_WORDS[r5]);
+  return words5.length ? ` against its ${words5.length > 1 ? `${words5.slice(0, -1).join(", ")} and ${words5[words5.length - 1]}` : words5[0]}` : ", which states no rules";
 }
 function ownMarkFindings(values, designSystem2, lookup4, catalog, themes, guestLogoIds) {
   const measure3 = markMeasureOf(values, catalog, guestLogoIds);
@@ -212112,7 +212221,7 @@ async function checkFile(bytes2, name, asked = {}) {
     throw new CheckInputError("input.unsupported", "The page cap must be a whole number from 1 to 100.");
   const kind = checkInputKind(name);
   if (!kind) throw new CheckInputError("input.unsupported", `lolly check reads a Design document (.json), a .lolly, or an export (.pdf, .pptx, .png, .jpg, .webp, .svg); ${name} is none of these.`);
-  const words4 = SURFACE_WORDS[opts.surface ?? "cli"];
+  const words5 = SURFACE_WORDS[opts.surface ?? "cli"];
   const strict = opts.strict === true;
   const isDocument = kind === "design" || kind === "lolly";
   const responsive2 = kind === "design" && opts.stagingError === void 0 ? responsiveDocumentOf(bytes2) : null;
@@ -212201,9 +212310,9 @@ async function checkFile(bytes2, name, asked = {}) {
     if (kitFailed) {
       families2.brand = familyState("failed", `The partner kit could not be checked: ${kitFailed}`);
     } else if (!ds && kit) {
-      take("brand", familyState("ran", `${words4.noDesignSystem} Only the partner kit was checked. ${kit.note}`), kit.findings);
+      take("brand", familyState("ran", `${words5.noDesignSystem} Only the partner kit was checked. ${kit.note}`), kit.findings);
     } else if (!ds) {
-      families2.brand = familyState("unavailable", `${words4.noDesignSystem}${opts.theme ? ` The theme "${opts.theme}" was not checked against one.` : ""}`);
+      families2.brand = familyState("unavailable", `${words5.noDesignSystem}${opts.theme ? ` The theme "${opts.theme}" was not checked against one.` : ""}`);
     } else {
       const lists = [];
       const reasons = [];
@@ -212359,7 +212468,7 @@ async function checkFile(bytes2, name, asked = {}) {
         fidelity = result.compared.fidelity;
         take("fidelity", familyState("ran", result.reason), result.compared.findings);
       }
-    } else families2.fidelity = familyState("skipped", words4.noSource);
+    } else families2.fidelity = familyState("skipped", words5.noSource);
   } else {
     const notDesign = "An export carries no Design layers; this family reads a Design document or a .lolly.";
     families2.structure = familyState("skipped", notDesign);
@@ -212369,7 +212478,7 @@ async function checkFile(bytes2, name, asked = {}) {
     );
     families2.brand = familyState("skipped", opts.theme ? `${notDesign} The theme "${opts.theme}" applies to a document only.` : notDesign);
     const pptxDs = kind === "pptx" ? opts.designSystem ?? null : null;
-    if (kind === "pptx" && !pptxDs) families2.brand = familyState("unavailable", words4.noDesignSystem);
+    if (kind === "pptx" && !pptxDs) families2.brand = familyState("unavailable", words5.noDesignSystem);
     if (pptxDs) {
       const themes = themeNamesOf(pptxDs.doc);
       if (opts.theme && themes.length && !themes.includes(opts.theme))
@@ -212406,7 +212515,7 @@ async function checkFile(bytes2, name, asked = {}) {
           code: "verify.text.unread",
           family: "verify",
           severity: "warn",
-          message: `${plural8(unread.length, "page")} ${unread.length === 1 ? "carries" : "carry"} no text layer, so the text checks did not run on ${unread.length === 1 ? "it" : "them"}. ${words4.unreadText}`,
+          message: `${plural8(unread.length, "page")} ${unread.length === 1 ? "carries" : "carry"} no text layer, so the text checks did not run on ${unread.length === 1 ? "it" : "them"}. ${words5.unreadText}`,
           needs: "unknown",
           ...unread.length === 1 ? { page: pages[0] } : {},
           evidence: { pages: pages.length > 20 ? `${pages.slice(0, 20).join(", ")} and ${pages.length - 20} more` : pages.join(", ") },
@@ -212435,7 +212544,7 @@ async function checkFile(bytes2, name, asked = {}) {
         fidelity = result.compared.fidelity;
         take("fidelity", familyState("ran", result.reason), result.compared.findings);
       }
-    } else families2.fidelity = familyState("skipped", source ? "A picture has no text frames to compare with a source." : words4.noSource);
+    } else families2.fidelity = familyState("skipped", source ? "A picture has no text frames to compare with a source." : words5.noSource);
   }
   const brandRecord = brandSystemReadingOf(designSystem2 ? opts.designSystem?.doc : void 0);
   for (const problem of brandRecord.problems) findings.push({
@@ -218775,13 +218884,13 @@ function createNodeSpeechAPI(opts = {}) {
       if (isAborted()) throw abortError2("speech synthesis aborted");
       const { sentence, line: line2 } = plan[i];
       const rate3 = Math.min(MAX_SPEECH_SPEED, Math.max(MIN_SPEECH_SPEED, sentence.speed ?? speed));
-      const words4 = sentence.tokens ?? splitWords(sentence.text);
+      const words5 = sentence.tokens ?? splitWords(sentence.text);
       const wordPhonemes = [];
-      for (const [w, word] of words4.entries()) {
+      for (const [w, word] of words5.entries()) {
         const say2 = sentence.pronunciations?.[w];
         wordPhonemes.push(say2 ? phonemesForWord(word, say2) : await phonemizeChunk(espeak, word, language));
       }
-      for (const chunk7 of chunkByPhonemeLength(words4, wordPhonemes)) {
+      for (const chunk7 of chunkByPhonemeLength(words5, wordPhonemes)) {
         if (isAborted()) throw abortError2("speech synthesis aborted");
         const phonemes = chunk7.phonemes.join(" ");
         const { input_ids } = tokenizer(phonemes, { truncation: true });
@@ -218852,13 +218961,13 @@ function createNodeSpeechAPI(opts = {}) {
           synthOpts.onProgress
         );
         const { clips: clips2, aligned } = clipsOf(pieces, gapsOf(sentences));
-        const { pcm, duration, words: words4, segments } = concatClips(clips2, SENTENCE_GAP_S, KOKORO_SAMPLE_RATE);
+        const { pcm, duration, words: words5, segments } = concatClips(clips2, SENTENCE_GAP_S, KOKORO_SAMPLE_RATE);
         return {
           pcm,
           sampleRate: KOKORO_SAMPLE_RATE,
           duration,
-          words: words4,
-          granularity: words4.length === 0 ? "none" : aligned ? "word" : "sentence",
+          words: words5,
+          granularity: words5.length === 0 ? "none" : aligned ? "word" : "sentence",
           segments: segmentsByLine(segments, pieces, sentences.length),
           script: sentences.map((s) => s.line)
         };
@@ -220922,10 +221031,10 @@ function credentialText(readback) {
   return `Content Credentials: in this file, ${selfSigned ? "self-signed, " : ""}valid for ${days} days.`;
 }
 function designRecordText(record70) {
-  const words4 = designRecordWords(record70, { skills: false, page: false });
+  const words5 = designRecordWords(record70, { skills: false, page: false });
   const guided = guidedByWords(record70?.brandSkills);
   const said = [
-    words4 && `Recorded the design system: ${words4}.`,
+    words5 && `Recorded the design system: ${words5}.`,
     guided && `Recorded as guided by: ${guided}.`,
     record70?.brandPage && `Recorded the brand page address: ${record70.brandPage}.`
   ].filter(Boolean);
