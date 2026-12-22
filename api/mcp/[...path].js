@@ -213870,13 +213870,13 @@ var package_default = {
     jsdom: "26.1.0",
     "@lolly-tools/core": "workspace:*",
     "@lolly-tools/node-shell": "workspace:*",
-    ws: "^8.23.2"
+    ws: "^8.23.4"
   },
   optionalDependencies: {
     "playwright-core": "^1.49.0"
   },
   devDependencies: {
-    "@modelcontextprotocol/inspector": "^2.18.0"
+    "@modelcontextprotocol/inspector": "^2.20.0"
   }
 };
 
