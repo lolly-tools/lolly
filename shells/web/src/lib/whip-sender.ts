@@ -37,7 +37,7 @@ export function validateWhipEndpoint(raw: string): URL | null {
 
 /** Resolve a WHIP `Location` response header safely against the ingest URL. */
 export function resolveWhipResourceUrl(endpoint: URL, locationHeader: string | null): URL | null {
-  if (!locationHeader || !locationHeader.trim()) return null;
+  if (!locationHeader?.trim()) return null;
   try {
     const resolved = new URL(locationHeader.trim(), endpoint);
     return validateWhipEndpoint(resolved.href);
