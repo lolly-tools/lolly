@@ -213,6 +213,7 @@ shells/web/public/info/docs-icons.*.svg
 shells/web/public/info/logos/
 shells/web/public/info/og/
 shells/web/public/info/shots/
+shells/web/public/info/docs/
 # The fingerprinted docs bundles (docs.<hash>.css and .js, a new name whenever the
 # docs CSS or JS changes) and the copies of docs/figures/formats-last* and eu-ai-act-*,
 # all written by build:info.

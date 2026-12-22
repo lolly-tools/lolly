@@ -164,7 +164,7 @@ test('Download skill (.zip) writes a linked Agent Skills folder; Copy as one fil
     await until(() => downloads.length === 1, 'the download');
     assert.equal(downloads[0]!.name, 'lolly-demo-brand.zip');
     const files = unzipSync(new Uint8Array(await downloads[0]!.blob.arrayBuffer()));
-    assert.deepEqual(Object.keys(files).sort(), ['lolly-demo-brand/SKILL.md', 'lolly-demo-brand/lolly.json']);
+    assert.deepEqual(Object.keys(files).sort(), ['lolly-demo-brand/SKILL.md', 'lolly-demo-brand/lolly.json', 'lolly-demo-brand/references/brand-voice.md']);
     const skill = new TextDecoder().decode(files['lolly-demo-brand/SKILL.md']);
     assert.match(skill, /^---\nname: "lolly-demo-brand"/);
     assert.match(skill, /lolly-source: "http:\/\/localhost\/catalog\/assets\/lolly\/skills\/brand\/SKILL\.md"/);
@@ -176,6 +176,8 @@ test('Download skill (.zip) writes a linked Agent Skills folder; Copy as one fil
     assert.match(el.querySelector('[data-skills-status]')!.textContent!, /Downloaded lolly-demo-brand\.zip/);
     el.querySelector<HTMLButtonElement>('[data-skill-copy]')!.click();
     await until(() => copied.length === 1, 'the copy');
-    assert.equal(copied[0], skill.replace(/\s+$/, '') + '\n', 'one file is the exported SKILL.md when there are no references');
+    const voice = new TextDecoder().decode(files['lolly-demo-brand/references/brand-voice.md']);
+    assert.ok(copied[0]!.startsWith(skill.replace(/\s+$/, '')), 'one file opens with the exported SKILL.md');
+    assert.ok(copied[0]!.includes(voice.trim()), 'and carries the brand voice page after');
   } finally { room.teardown(); el.remove(); }
 });
