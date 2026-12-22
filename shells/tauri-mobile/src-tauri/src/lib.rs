@@ -257,6 +257,7 @@ pub fn run() {
             remote_fetch::remote_fetch,
             page_scroll::page_scroll_settle,
             native_view_tabs::mobile_sync_view_tabs,
+            native_view_tabs::mobile_set_full_screen,
             mobile_poll_events,
             mobile_take_open_file,
             surfaces::mobile_surfaces_get_state,

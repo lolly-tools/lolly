@@ -50,6 +50,7 @@ import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
 import { announce } from '../a11y.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
+import { holdAppFullScreen, requestSystemFullScreen } from '../lib/full-screen.ts';
 import { mountLottiePlayers, destroyLottiePlayers, lottiePlayerFor } from './lottie-mount.ts';
 import { mountAnimSvgPlayers } from './anim-svg-mount.ts';
 import { createSequenceTime, DRIVE_FPS } from '../bridge/sequence-dom.ts';
@@ -716,7 +717,7 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
   let speakerDoc: Document = document;        // the document the panel lives in (popup or main)
   let speakerTimer: ReturnType<typeof setInterval> | null = null;
   let speakerStart = 0;
-  const ownedFullscreen = { v: false };
+  const ownedFullscreen = { v: false, releaseApp: () => {} };
   const production = opts.production ? mountPresentationProduction(stage, framesEl, opts.production, layoutScales, close) : null;
 
   // Lock page scroll while the modal deck is up; record to restore exactly.
@@ -1952,8 +1953,7 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
 
   // ---- Fullscreen --------------------------------------------------------------------
   function enterFullscreen(): void {
-    const req = stage.requestFullscreen?.bind(stage);
-    if (req) req().then(() => { ownedFullscreen.v = true; }).catch(() => { /* already fills the viewport */ });
+    requestSystemFullScreen(stage).then(() => { ownedFullscreen.v = true; }).catch(() => { if (!closed) ownedFullscreen.releaseApp = holdAppFullScreen(); }); // the stage already fills the viewport
   }
 
   // ---- Idle-hide chrome (woken by pointer, key, focus) -------------------------------
@@ -2143,6 +2143,7 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
     flushLeaving();
     closeSpeaker(); // stops the timer, the popup probe AND closes the second window / overlay
     htmlEl.style.overflow = prevOverflow;
+    ownedFullscreen.releaseApp();
     const exitFullscreen = ownedFullscreen.v && document.fullscreenElement ? document.exitFullscreen?.().catch(() => {}) : null;
     destroyLottiePlayers(stage); // reap OUR players only - lottie-web's global rAF ticks detached trees otherwise
     unmountWebFrames(stage); // blank each page first, so a playing video stops with the deck

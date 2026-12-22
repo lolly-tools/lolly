@@ -28,6 +28,7 @@ import {
   type ViewToggleKey,
 } from '../components/view-toggle.ts';
 import { t } from '../i18n.ts';
+import { APP_FULL_SCREEN_ATTR } from './full-screen.ts';
 import {
   isLiquidGlassEnabled,
   LIQUID_GLASS_ATTR,
@@ -768,6 +769,12 @@ export function computeNativeViewTabsState(
 } | null {
   const platform = platformOverride ?? readPlatform(doc);
   if (!platform) return null;
+  if (doc.documentElement.hasAttribute?.(APP_FULL_SCREEN_ATTR)) {
+    return {
+      platform, activeNav: null, hideFooterSearch: false, coveredActions: [],
+      state: buildHiddenNativeState(doc, win, readSearchSnapshot(doc).searchQuery, true),
+    };
+  }
 
   const rtl = doc.documentElement.dir === 'rtl';
   const dark = resolveDarkAppearance(doc, win);
@@ -1146,6 +1153,7 @@ function installNativeViewTabsSession(
       'data-ui-depth',
       'data-edge-dock',
       'data-browse-swap',
+      APP_FULL_SCREEN_ATTR,
       'style',
     ],
   });

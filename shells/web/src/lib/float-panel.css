@@ -66,6 +66,10 @@
 /* Fullscreen: the panel IS the screen, so the grips would resize nothing (they
    hide themselves) and the rounding would show black corners. */
 .floatp:fullscreen { border-radius: 0; width: 100% !important; height: 100% !important; }
+/* The same where the system gives no full screen: the panel fills the window, its bar below
+   the notch. */
+.floatp.is-full { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+.floatp.is-full > .panel-grip { display: none; }
 
 /* ── The placeholder ────────────────────────────────────────────────────────
    Holds the popped-out figure's exact box open so nothing on the page moves.
