@@ -266,6 +266,9 @@ test('url-mode: RESERVED set matches the documented reserved-param list', () => 
     '_text',
     '_comm',
     'member',
+    '_output',
+    '_bg',
+    '_channel',
   ];
   assert.deepEqual([...RESERVED].sort(), [...documented].sort());
 

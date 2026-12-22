@@ -24,7 +24,13 @@ import { expectedAppleProject, expectedAppleInfo, validateAppleDerivatives, vali
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runId = '4c3d9db0-f06e-4870-a75f-c4a2a1502bad';
 const identifier = productProbeIdentity(runId);
-const scene = { UIApplicationSupportsMultipleScenes: true, UISceneConfigurations: { UIWindowSceneSessionRoleApplication: [{ UISceneConfigurationName: 'TaoScene', UISceneDelegateClassName: 'TaoSceneDelegate' }] } };
+const scene = {
+  UIApplicationSupportsMultipleScenes: true,
+  UISceneConfigurations: {
+    UIWindowSceneSessionRoleApplication: [{ UISceneConfigurationName: 'TaoScene', UISceneDelegateClassName: 'TaoSceneDelegate' }],
+    UIWindowSceneSessionRoleExternalDisplayNonInteractive: [{ UISceneConfigurationName: 'LollyOutputScene', UISceneDelegateClassName: 'LollyOutputSceneDelegate' }],
+  },
+};
 const profile = { Platform: ['iOS'], ExpirationDate: '2035-01-01T00:00:00Z', ProvisionedDevices: ['test-physical-device'], DeveloperCertificates: ['dGVzdA=='],
   Entitlements: { 'application-identifier': 'TESTTEAM00.*', 'com.apple.developer.team-identifier': 'TESTTEAM00', 'get-task-allow': true } };
 const successful = (result: unknown) => ({ info: { outcome: 'success' }, result });

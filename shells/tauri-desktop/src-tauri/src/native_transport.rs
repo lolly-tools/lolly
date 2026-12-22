@@ -55,13 +55,13 @@ const MAX_FRAME_BYTES: usize = 80 * 1024;
 /// A handshake message is small; anything larger is hostile and a teardown.
 const MAX_HANDSHAKE_BYTES: usize = 4 * 1024;
 
-/// The three lanes the transport carries - the same set the RTC transport exposes
-/// (`rtc-transport.ts` `LANES`). Byte value rides inside the encrypted payload.
+/// The lanes the transport carries. Byte value rides inside the encrypted payload.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lane {
     Ops = 1,
     Presence = 2,
     Beam = 3,
+    Output = 4,
 }
 
 impl Lane {
@@ -70,6 +70,7 @@ impl Lane {
             1 => Some(Lane::Ops),
             2 => Some(Lane::Presence),
             3 => Some(Lane::Beam),
+            4 => Some(Lane::Output),
             _ => None, // 0 reserved; unknown ⇒ caller drops the frame
         }
     }
@@ -725,6 +726,7 @@ fn lane_name(lane: Lane) -> &'static str {
         Lane::Ops => "ops",
         Lane::Presence => "presence",
         Lane::Beam => "beam",
+        Lane::Output => "output",
     }
 }
 
@@ -733,6 +735,7 @@ fn lane_from_name(name: &str) -> Result<Lane, String> {
         "ops" => Ok(Lane::Ops),
         "presence" => Ok(Lane::Presence),
         "beam" => Ok(Lane::Beam),
+        "output" => Ok(Lane::Output),
         _ => Err("unknown lane".into()),
     }
 }

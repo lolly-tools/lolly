@@ -83,6 +83,11 @@
  *                  SVG, PDF, PDF (CMYK) and EMF; EPS, DXF and WMF always outline.
  *                  Absent, or any other value, keeps each format's default. The
  *                  CLI forwards this param to the browser tier. Read into `text`.
+ *   - `_output` - audience output surface mode (`clean`). Strips shell chrome for
+ *                  external displays, OBS browser sources and cast receivers.
+ *   - `_bg` - audience output background (`transparent` or strict hex colour).
+ *   - `_channel` - safe output sync channel id (`[a-zA-Z0-9._-]{1,64}`) pairing
+ *                  an operator surface with a clean receiver.
  *   - `width`/`w`, `height`/`h` - output dimensions (value in `unit`, default px)
  *   - `unit` - physical unit for width/height: px (default), mm, cm, in, pt
  *   - `dpi` - raster resolution for physical units (default 300; px → 96)
@@ -289,6 +294,7 @@ import type { PartnerKitAttachmentV1 } from '@lolly-tools/core/partner-kit-v1';
 import { readPartnerKitAttachment } from './partner-kit-attachment.ts';
 import { parseArtworkFinish, serializeArtworkFinish } from './artwork-finish.ts';
 import type { ArtworkFinish } from './artwork-finish.ts';
+import { isValidOutputChannel, normalizeOutputBg, parseOutputMode, type OutputBg, type OutputMode } from './output-sync.ts';
 
 /** Content Credentials toggle parsed from the `c2pa` param. */
 export interface C2paSetting {
@@ -489,6 +495,12 @@ export interface UrlState {
   /** How a vector export writes text (the `_text` param): `outline` or `live`.
    *  null ⇒ absent or any other value, which keeps each format's default. */
   text?: TextSetting | null;
+  /** Audience output mode (`_output=clean`) for clean display and stream surfaces. */
+  outputMode?: OutputMode | null;
+  /** Audience output background (`_bg=transparent` or strict hex colour). */
+  outputBg?: OutputBg | null;
+  /** Audience output state-sync channel id (`_channel=<id>`). */
+  outputChannel?: string | null;
 }
 
 /** The slice of an input model item serializeUrlState reads. */
@@ -592,7 +604,7 @@ export interface SerializeUrlOpts {
 // Param names that are NOT tool inputs (export/render controls). Exported so the
 // engine contract test can assert it stays in lock-step with the documented list
 // (the header comment above + docs/url-mode.md) and nothing drifts silently.
-export const RESERVED = new Set(['open', 'format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_finish', '_text', '_kit', '_comm', 'member']);
+export const RESERVED = new Set(['open', 'format', 'export', 'copy', 'slot', 'output', 'filename', '_v', 'width', 'height', 'w', 'h', 'unit', 'dpi', 'profile', 'password', 'bleed', 'marks', 'c2pa', 'imprint', 'durable', 'meta', 'hdr', 'depth', 'cuts', 'sampletimes', 'motionblur', 'seqrange', 'lang', 'designv', 'ds', 'full', 'iframe', 'options', 'nostage', 'template', 'preset', 'present', 's', 'kiosk', 'z', 'zx', 'fps', 'seconds', 'wait', 'codec', 'vq', 'emoji', 'emojifx', 'emojistyle', 'licence', '_themes', '_madewith', '_spots', '_finish', '_text', '_kit', '_comm', 'member', '_output', '_bg', '_channel']);
 // NOTE on the presentation-mode kiosk flag: it was the unreserved `loop` until
 // 2026-08-28 (plan 171 executed the rename inside the id-break window). `loop` is a
 // live *input* id in several tools (deck-builder, 3d, flythrough, digi-ad,
@@ -932,6 +944,9 @@ export function parseUrlState(searchParams: string | URLSearchParams, manifest: 
     member: readMember(params.get('member')),
     // How an EMF export writes text (see header). Opt-in: only `outline` counts.
     text: parseTextSetting(params.get('_text')),
+    outputMode: parseOutputMode(params.get('_output')),
+    outputBg: normalizeOutputBg(params.get('_bg')),
+    outputChannel: isValidOutputChannel(params.get('_channel')) ? params.get('_channel') : null,
   };
 }
 
