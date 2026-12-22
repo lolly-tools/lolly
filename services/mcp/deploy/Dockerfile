@@ -30,6 +30,7 @@ WORKDIR /app
 
 # 1) Manifests for every workspace (root package.json lists them all, so pnpm install --frozen-lockfile
 #    needs each package.json present) + the source the server actually loads.
+COPY patches ./patches
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY engine               engine
 COPY services/mcp         services/mcp

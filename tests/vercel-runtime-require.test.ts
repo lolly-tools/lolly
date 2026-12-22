@@ -61,3 +61,23 @@ test('every function runtime dependency loads under the Vercel Node flags', () =
   });
   assert.equal(res.status, 0, `a function dependency cannot load on Vercel's runtime:\n${res.stderr.trim()}`);
 });
+
+// jsdom 26 needs a synchronous CommonJS parser on Vercel. The pnpm patch adds
+// only that export. Rebuild from the installed ESM sources and compare every
+// byte, including the two licences, so the bundled copy cannot silently drift.
+test('the CommonJS parser shipped for jsdom is built from the lockfile sources', async () => {
+  const { build } = await import('esbuild');
+  const { createRequire } = await import('node:module');
+  const fromJsdom = createRequire(createRequire(import.meta.url).resolve('jsdom'));
+  const cjs = fromJsdom.resolve('parse5');
+  const parser = resolve(cjs, '../..');
+  const entities = resolve(createRequire(cjs).resolve('entities'), '../..');
+  const licences = [parser, entities].map(dir => readFileSync(resolve(dir, 'LICENSE'), 'utf8').trim());
+  const header = '/* Generated CommonJS entry for jsdom. See tests/vercel-runtime-require.test.ts.\n'
+    + licences.join('\n\n') + '\n*/';
+  const built = await build({
+    entryPoints: [resolve(parser, 'dist/index.js')], platform: 'node', target: 'node22',
+    bundle: true, format: 'cjs', banner: { js: header }, minify: true, lineLimit: 140, write: false,
+  });
+  assert.ok(readFileSync(cjs).equals(built.outputFiles[0]!.contents), 'rebuild the parse5 CommonJS patch from the pinned ESM source');
+});

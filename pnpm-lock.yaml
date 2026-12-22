@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  jsdom@26.1.0>parse5: ^8.1.1
+  jsdom@26.1.0>parse5: 8.1.1
   source-map-js: ^1.2.2
   proxy-addr: ^2.0.8
   '@modelcontextprotocol/client': ^2.3.0
@@ -27,6 +27,9 @@ overrides:
   '@huggingface/transformers>sharp': ^0.35.6
   '@huggingface/transformers>onnxruntime-node': ^1.30.0
   playwright-core: 1.63.0
+
+patchedDependencies:
+  parse5@8.1.1: 36456837543c21edbeb389244ba520861edc7b46083eb9fc97a4f6fa2878dbe5
 
 importers:
 
@@ -4681,7 +4684,7 @@ snapshots:
       https-proxy-agent: 7.0.6(supports-color@8.1.1)
       is-potential-custom-element-name: 1.0.1
       nwsapi: 2.2.27
-      parse5: 8.1.1
+      parse5: 8.1.1(patch_hash=36456837543c21edbeb389244ba520861edc7b46083eb9fc97a4f6fa2878dbe5)
       rrweb-cssom: 0.8.0
       saxes: 6.0.0
       symbol-tree: 3.2.4
@@ -4862,7 +4865,7 @@ snapshots:
 
   pako@3.0.3: {}
 
-  parse5@8.1.1:
+  parse5@8.1.1(patch_hash=36456837543c21edbeb389244ba520861edc7b46083eb9fc97a4f6fa2878dbe5):
     dependencies:
       entities: 9.0.0
 
