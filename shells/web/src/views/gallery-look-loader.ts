@@ -2,7 +2,7 @@
 import { markLookFailed, markLookReady } from './gallery-carousel.ts';
 import { previewDeadline } from '../lib/preview-deadline.ts';
 import type { BakedCoverSet } from '../lib/gallery-covers.ts';
-import { previewGeneration } from '../lib/preview-scope.ts';
+import { onPreviewReset, previewGeneration } from '../lib/preview-scope.ts';
 import { retainPreviewUrl } from '../lib/preview-urls.ts';
 import { commitPoster, offerRetry, targetSlide } from './gallery-poster.ts';
 import { rejectGalleryLook, lookDrawPriority, lookReadPriority } from '../lib/gallery-preview.ts';
@@ -15,6 +15,27 @@ import { createPreviewQueue, type PreviewQueue, type PreviewTask, type PreviewMe
 const imageRequest = new WeakMap<HTMLImageElement, symbol>();
 // The signed image loader assigns the native src only after checking the downloaded bytes.
 const pendingBaked = new WeakSet<HTMLImageElement>();
+
+// A recently unmounted gallery may still have the exact decoded file. Weak
+// references let the browser collect the old grid whenever memory is needed.
+// Only a fresh manifest match can supply this key. Never move a live or
+// temporarily hidden card's image, or reuse a rewritten signed source.
+const decoded = new Map<string, WeakRef<HTMLImageElement>>();
+onPreviewReset(() => decoded.clear());
+
+function rememberBaked(key: string, img: HTMLImageElement): void {
+  if (typeof WeakRef === 'undefined') return;
+  decoded.delete(key);
+  decoded.set(key, new WeakRef(img));
+  if (decoded.size > 300) decoded.delete(decoded.keys().next().value!);
+}
+
+function previousBaked(key: string, url: string, doc: Document): HTMLImageElement | undefined {
+  const old = decoded.get(key)?.deref();
+  if (!old || old.ownerDocument !== doc || old.isConnected || !old.closest('.gcar[data-retired]')) return;
+  if (!old.complete || !old.naturalWidth || old.getAttribute('src') !== url || old.hasAttribute('srcset')) return;
+  return old;
+}
 
 /** Maximum concurrent baked-cover reads per document so cold signed fetches do not stall in the connection pool. */
 export const MAX_CONCURRENT_BAKED_COVERS = 4;
@@ -156,10 +177,28 @@ export function placeBakedCover(
   url: string,
   href: Promise<string>,
   onMissing: () => void,
+  cacheKey?: string,
+  restoreOnly = false,
 ): boolean {
   const valid = currentPoster(gcar, slide);
   const img = targetSlide(slide).querySelector<HTMLImageElement>('.gcar-img');
   if (!valid() || !img || slideFinished(slide)) return false;
+  const previous = cacheKey ? previousBaked(cacheKey, url, gcar.ownerDocument) : undefined;
+  if (previous && cacheKey) {
+    const key = cacheKey;
+    const request = Symbol();
+    imageRequest.set(img, request);
+    pendingBaked.add(img);
+    void href.catch(() => null).then(target => {
+      pendingBaked.delete(img);
+      if (!valid() || imageRequest.get(img) !== request) return;
+      if (!target || previousBaked(key, url, gcar.ownerDocument) !== previous) { onMissing(); return; }
+      commitPoster(slide, previous, target);
+      markLookReady(gcar, slide);
+    });
+    return true;
+  }
+  if (restoreOnly) return false;
   const candidate = img.dataset.held !== undefined || !img.isConnected
     ? gcar.ownerDocument.createElement('img') : img;
   candidate.className = 'gcar-img';
@@ -204,6 +243,7 @@ export function placeBakedCover(
       void ready.then(target => {
         if (!valid() || imageRequest.get(img) !== request) return;
         commitPoster(slide, candidate, target);
+        if (cacheKey) rememberBaked(cacheKey, candidate);
         markLookReady(gcar, slide);
       }).catch(failed);
     };
@@ -247,12 +287,14 @@ export function placeBakedCovers<T extends CoverTarget>(
   hrefOf: (target: T) => Promise<string>,
   renderLive: (gcar: HTMLElement) => void,
   scheduled: WeakSet<HTMLElement>,
+  restoreOnly = false,
 ): number {
+  if (restoreOnly && !decoded.size) return 0;
   const high: HTMLElement[] = [];
   const rest: HTMLElement[] = [];
   for (const gcar of cars) {
     if (gcar.querySelector('.gcar-slide--ex .gcar-img')?.getAttribute('fetchpriority') === 'high') high.push(gcar);
-    else rest.push(gcar);
+    else if (!restoreOnly) rest.push(gcar);
   }
   let placed = 0;
   for (const gcar of [...high, ...rest]) {
@@ -263,7 +305,7 @@ export function placeBakedCovers<T extends CoverTarget>(
       // A queued read may have already returned while the baked file was pending.
       scheduled.delete(targetSlide(slide));
       renderLive(gcar);
-    })) placed += 1;
+    }, JSON.stringify([url, target.tool.id, target.tool.version, target.index, target.look.templateId]), restoreOnly)) placed += 1;
   }
   return placed;
 }
@@ -327,6 +369,7 @@ export async function readStoredLook(gcar: HTMLElement, slide: HTMLElement, stor
 export function lookTask(queue: Pick<PreviewQueue, 'add'>, card: HTMLElement, base: (measure: PreviewMeasure) => number | null, work: { read(): Promise<boolean>; draw(): Promise<unknown>; done(): boolean }): PreviewTask {
   const everywhere = drawsEverywhere(captureNeutralPinned());
   return {
+    coverRead: !everywhere,
     priority: measure => (everywhere ? base(measure) : lookReadPriority(card, base(measure), measure)),
     stale: () => !card.isConnected,
     run: async () => {
@@ -344,7 +387,7 @@ export function lookTask(queue: Pick<PreviewQueue, 'add'>, card: HTMLElement, ba
 
 /** The gallery's one preview queue: a stored look is read on the next idle moment, a
  *  missing one drawn only when the page is at rest (lib/preview-work-gate.ts), one at
- *  a time. */
+ *  draw at a time. */
 export function createLookQueue(): PreviewQueue {
   watchPreviewInput();
   watchPreviewBattery();

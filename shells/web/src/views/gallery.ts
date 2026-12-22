@@ -681,7 +681,7 @@ function createGalleryPosters(ctx: {
         },
         done: () => !valid() || slideFinished(slide),
       });
-      previewQueue.add(withHeldLook(gcar, slide, heldGalleryLook(host, tool, i, look), href, {
+      previewQueue.add(withHeldLook(gcar, slide, heldGalleryLook(host, tool, i, look, true), href, {
         ...task, stale: () => {
           if (valid() && !slideFinished(slide)) return false;
           scheduled.delete(target);
@@ -710,14 +710,14 @@ function createGalleryPosters(ctx: {
   const distant = new WeakSet<Element>();
   let carouselObserver: IntersectionObserver | null = null;
   let baked = captureNeutralPinned() ? null : bakedCoverSet(host);
-  function placeNearby(nearby: HTMLElement[]): void {
+  function placeNearby(nearby: HTMLElement[], restoreOnly = false): void {
     const observer = carouselObserver;
     const requested = baked;
     void requested?.then(set => {
       if (!ctx.active() || !set || observer !== carouselObserver || requested !== baked) return;
       // A fast scroll can leave a card behind before the manifest arrives.
       const current = nearby.filter(card => !distant.has(card));
-      if (placeBakedCovers(set, current, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled)) ctx.refreshLauncher();
+      if (placeBakedCovers(set, current, coverTarget, target => galleryLookHref(target.tool.id, target.look), queueCarousel, scheduled, restoreOnly)) ctx.refreshLauncher();
     });
   }
   // With no pointer to hover, a card on the screen is the only sign of interest there is.
@@ -748,6 +748,7 @@ function createGalleryPosters(ctx: {
         if (hoverless) for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio >= 0.5) wantLooks(entry.target as HTMLElement);
         previewQueue.wake();
       }, { rootMargin: '250px 0px', threshold: [0, 0.5] });
+      placeNearby(cars, true);
       cars.forEach(g => carouselObserver!.observe(g));
     } else placeNearby(cars);
   }

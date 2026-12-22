@@ -250,3 +250,31 @@ test('a draw for a card far from the screen stays parked, and a hold stops draws
   await f.fire(f.pending);
   assert.deepEqual(seen, ['draw']);
 });
+
+test('nearby stored covers share a bounded turn, draws and distant reads wait', async () => {
+  const f = fixture();
+  const seen: number[] = [];
+  let release!: () => void;
+  const blocked = new Promise<void>(resolve => { release = resolve; });
+  for (let i = 0; i < 7; i++) f.queue.add({
+    priority: () => i === 5 ? 1 : i === 6 ? 10 : 0,
+    coverRead: i < 6,
+    draw: i === 6,
+    run: async () => {
+      seen.push(i);
+      if (i === 1) await blocked;
+      if (i === 2) throw new Error('bad picture');
+    },
+  });
+  await f.step();
+  assert.deepEqual(seen, [0, 1, 2, 3]);
+  assert.equal(f.errors.length, 1);
+  assert.equal(f.pending.size, 0);
+  release();
+  await new Promise<void>(resolve => setImmediate(resolve));
+  await f.step();
+  assert.deepEqual(seen, [0, 1, 2, 3, 4]);
+  await f.drain();
+  assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6]);
+  f.queue.destroy();
+});

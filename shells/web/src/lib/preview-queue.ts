@@ -3,13 +3,14 @@ import { directExportActive, observeExports } from '../bridge/export-progress.ts
 import { renderBusy, subscribe } from './jobs.ts';
 import { previewDeadline } from './preview-deadline.ts';
 /**
- * One serial idle queue shared by the gallery grid and featured strips.
+ * One idle queue shared by the gallery grid and featured strips.
  *
  * Two kinds of task. Reading a look that is already stored (a baked file or the
  * preview store) runs on the next idle callback. Drawing a look that is not stored
  * yet (`draw: true`) also waits for the draw gate (lib/preview-work-gate.ts: the page
  * at rest, and the device's own limits), and comes after every read the queue holds.
- * One task runs at a time, with an idle callback between tasks.
+ * Draws are serial. Up to four equally urgent cover reads can share an
+ * idle turn so returning to a saved grid does not cost a frame per picture.
  */
 export type PreviewMeasure = (tile: Element) => DOMRect;
 
@@ -20,6 +21,8 @@ export interface PreviewTask {
   run(): Promise<void>;
   /** Draws a look that is not stored yet (see the header). */
   draw?: boolean;
+  /** A cover read that can share an idle turn. Never set on a renderer. */
+  coverRead?: boolean;
 }
 
 type Schedule = (callback: () => void) => () => void;
@@ -87,22 +90,32 @@ export function createPreviewQueue(
       rects.set(tile, rect);
       return rect;
     };
-    let chosen = -1;
+    const chosen: number[] = [];
     let best = Infinity;
+    let batchSize = 1;
     tasks.forEach((task, i) => {
       if (task.draw && !drawOk) return;
       const priority = task.priority(measure);
       if (priority === null) return;
-      if (priority < best) { chosen = i; best = priority; }
+      if (priority < best) {
+        chosen.length = 0;
+        chosen.push(i);
+        best = priority;
+        batchSize = best === 0 && task.coverRead && !task.draw ? 4 : 1;
+      } else if (priority === best && chosen.length < batchSize && task.coverRead && !task.draw) {
+        chosen.push(i);
+      }
     });
-    if (chosen < 0 && !drawOk) {
+    if (!chosen.length && !drawOk) {
       if (tasks.some(task => task.draw && task.priority(measure) !== null)) waitForGate();
       return;
     }
-    if (chosen < 0) return;
-    const task = tasks.splice(chosen, 1)[0]!;
+    if (!chosen.length) return;
+    const batch = chosen.map(i => tasks[i]!);
+    for (const i of chosen.reverse()) tasks.splice(i, 1);
     running = true;
-    void previewDeadline(Promise.resolve().then(() => task.run()), timeoutMs).catch(onError).finally(() => {
+    const run = (task: PreviewTask) => previewDeadline(Promise.resolve().then(() => task.run()), timeoutMs).catch(onError);
+    void Promise.all(batch.map(run)).finally(() => {
       running = false;
       wake();
     });
