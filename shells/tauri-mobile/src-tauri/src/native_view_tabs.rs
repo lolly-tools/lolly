@@ -31,6 +31,7 @@ extern "C" {
         json_len: usize,
     );
     fn lolly_ios_liquid_glass_pref_off() -> bool;
+    fn lolly_ios_set_full_screen(webview: *mut std::ffi::c_void, on: bool);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -269,6 +270,28 @@ pub async fn mobile_sync_view_tabs<R: Runtime>(
     #[cfg(not(target_os = "ios"))]
     {
         let _ = (window, clean);
+        Ok(())
+    }
+}
+
+/// Hide or show the clock and the home indicator while a page surface fills the app
+/// (shells/web/src/lib/full-screen.ts).
+#[tauri::command]
+pub async fn mobile_set_full_screen<R: Runtime>(
+    window: WebviewWindow<R>,
+    on: bool,
+) -> Result<(), String> {
+    #[cfg(target_os = "ios")]
+    {
+        window
+            .with_webview(move |webview| unsafe {
+                lolly_ios_set_full_screen(webview.inner(), on);
+            })
+            .map_err(|e| e.to_string())
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = (window, on);
         Ok(())
     }
 }

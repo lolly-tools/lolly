@@ -10,7 +10,7 @@
  *
  * THE SHOW. Expand grows the band in the page; Full screen gives it the whole screen (the
  * Fullscreen API, or a layer over the page where a browser cannot fullscreen an element,
- * as on an iPhone). Both open on MilkDrop, the Neurospicy player's visualiser
+ * as on an iPhone, and in the iPhone and iPad app: lib/full-screen.ts). Both open on MilkDrop, the Neurospicy player's visualiser
  * (lib/neurospicy-dock-host.ts createPageViz: the same presets, artist pack, brand
  * colours and preset cycle, reacting to this page's audio), unless the person prefers
  * reduced motion, when they open on the analyser and MilkDrop waits to be picked. Their
@@ -29,6 +29,7 @@ import { iconNode } from '../../lib/icon-node.ts';
 import { segHtml } from '../../lib/seg.ts';
 import { mountBodyPopover, type BodyPopoverHandle } from '../../components/body-popover.ts';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
+import { holdAppFullScreen, requestSystemFullScreen } from '../../lib/full-screen.ts';
 import { detectAudioRouteCaps, pickAudioOutputRoute } from '../../lib/audio-output-route.ts';
 import { nativeAudioRoutePicker } from '../../lib/output-session.ts';
 import { shuffleIconSvg } from '../../lib/genre-icons.ts';
@@ -114,6 +115,7 @@ export function wireVizStage(d: VizStageDeps): VizStage {
   let before: Size = 'band';
   /** Full screen drawn as a layer over the page, where the browser cannot fullscreen the band. */
   let layered = false;
+  let releaseApp: (() => void) | null = null;
   let destroyed = false;
   let viz: PageViz | null = null;
   let loading: Promise<PageViz | null> | null = null;
@@ -208,13 +210,18 @@ export function wireVizStage(d: VizStageDeps): VizStage {
   // ── full screen ─────────────────────────────────────────────────────────────
   function enterFull(): void {
     before = size;
-    if (document.fullscreenEnabled && typeof stage!.requestFullscreen === 'function') {
-      stage!.requestFullscreen().catch(() => { layered = true; setSize('full'); });
-    } else { layered = true; setSize('full'); }
+    requestSystemFullScreen(stage!).catch(() => {
+      if (destroyed) return;
+      layered = true;
+      releaseApp ??= holdAppFullScreen();
+      setSize('full');
+    });
   }
   function leaveFull(): void {
     if (document.fullscreenElement === stage) { void document.exitFullscreen(); return; }
     layered = false;
+    releaseApp?.();
+    releaseApp = null;
     setSize(before === 'full' ? 'band' : before);
   }
   const onFullscreen = (): void => {
@@ -342,6 +349,7 @@ export function wireVizStage(d: VizStageDeps): VizStage {
     },
     destroy: () => {
       destroyed = true;
+      releaseApp?.();
       clearTimeout(peekTimer);
       menuBody.close(); menuStage.close();
       resized.disconnect();

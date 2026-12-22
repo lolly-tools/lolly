@@ -1576,6 +1576,28 @@ private func ensureCoordinator(for webView: WKWebView) -> LollyLiquidGlassCoordi
     return created
 }
 
+/// Hide the clock and the home indicator while a page surface fills the app. The window's
+/// controller is tao's `TaoUIViewController`, which declares both setters.
+@_cdecl("lolly_ios_set_full_screen")
+public func lollyIosSetFullScreen(_ webViewPtr: UnsafeMutableRawPointer?, _ on: Bool) {
+    guard let webViewPtr = webViewPtr else { return }
+    let run = { @MainActor in
+        let webView = Unmanaged<WKWebView>.fromOpaque(webViewPtr).takeUnretainedValue()
+        var responder: UIResponder? = webView.next
+        while let current = responder, !(current is UIViewController) { responder = current.next }
+        guard let controller = responder as? UIViewController else { return }
+        for key in ["prefersStatusBarHidden", "prefersHomeIndicatorAutoHidden"] {
+            let setter = Selector("set" + key.prefix(1).uppercased() + key.dropFirst() + ":")
+            if controller.responds(to: setter) { controller.setValue(on, forKey: key) }
+        }
+    }
+    if Thread.isMainThread {
+        MainActor.assumeIsolated { run() }
+    } else {
+        DispatchQueue.main.async { run() }
+    }
+}
+
 @_cdecl("lolly_ios_liquid_glass_pref_off")
 public func lollyIosLiquidGlassPrefOff() -> Bool {
     UserDefaults.standard.bool(forKey: kLiquidGlassOffDefaultsKey)

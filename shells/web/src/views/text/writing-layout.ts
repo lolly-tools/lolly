@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Write's resizable panes, reading measure, active line and fullscreen workspace. */
+import { holdAppFullScreen, requestSystemFullScreen } from '../../lib/full-screen.ts';
 import { mountSplitter } from '../../lib/splitter.ts';
 import type { TextContext } from './context.ts';
 import './writing-layout.css';
@@ -101,9 +102,12 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
   const fullButton = root.querySelector<HTMLButtonElement>('[data-write-fullscreen]')!;
   const placeholder = document.createComment('Write workspace position');
   let active = false, hadFullscreen = false;
+  let releaseApp: (() => void) | null = null;
   const leave = (exitNative = true): void => {
     active = false;
     hadFullscreen = false;
+    releaseApp?.();
+    releaseApp = null;
     if (exitNative && document.fullscreenElement === root) void document.exitFullscreen().catch(() => {});
     root.classList.remove('write-distraction');
     bar.hidden = true;
@@ -120,7 +124,7 @@ export function mountWriterLayout(ctx: TextContext): WriterLayout {
     bar.hidden = false;
     fullButton.setAttribute('aria-pressed', 'true');
     // Keep the writing view available when the browser declines native fullscreen.
-    void root.requestFullscreen?.().catch(() => {});
+    void requestSystemFullScreen(root).catch(() => { if (active) releaseApp ??= holdAppFullScreen(); });
     editor.input.focus({ preventScroll: true });
     refresh();
   };
