@@ -623,6 +623,14 @@
       "note": "Not traced for rights. The pack carries the files the call sent as they are, files under assets/ included, with no rights record and no CREDITS.txt. The drawings lolly_check_tool returns are SVG or HTML text with no credential."
     },
     {
+      "id": "delivery.mcp-draw-icon",
+      "kind": "delivery",
+      "title": "An icon drawn from strokes over MCP (lolly_draw_icon), as SVG text and a PNG to check",
+      "status": "not-assessed",
+      "code": ["services/mcp/src/draw-icon.ts"],
+      "note": "The calling model supplies every stroke and no catalog work goes in. The SVG and the PNG carry no credential and do not state that a model drew the icon; the tool asks the agent to tell the person."
+    },
+    {
       "id": "delivery.cli-mix",
       "kind": "delivery",
       "title": "lolly mix: a design timeline's soundtrack as a WAV",

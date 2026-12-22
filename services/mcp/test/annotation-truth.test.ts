@@ -43,6 +43,7 @@ const EFFECTS: Readonly<Record<string, Effect>> = {
   lolly_read: 'read',
   lolly_unpack: 'read',
   lolly_scaffold_tool: 'read',
+  lolly_draw_icon: 'read',
   lolly_check_tool: 'read',
   files_list: 'read',
   files_report: 'read',
