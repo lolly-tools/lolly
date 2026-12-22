@@ -951,7 +951,7 @@
       "metadata": {
         "reads": [],
         "writes": [],
-        "preserves": "none",
+        "preserves": "n/a",
         "note": "Importing a .mid keeps the original bytes."
       }
     },
