@@ -348,7 +348,7 @@ Profile stay separate and remain available beside organisation targets.
 | `instagram` | `jpg`, `mp4` | a professional account and Meta app review |
 | `threads` | `png`, `jpg`, `mp4` | a Threads token and Meta app review |
 | `tiktok` | `mp4`, `webm`, `jpg`, `webp` | an app TikTok has audited; until then every post stays private |
-| `youtube` | `mp4`, `webm` | the `youtube.upload` and `youtube.readonly` scopes, and a Google API audit; until then uploads stay private |
+| `youtube` | `mp4`, `webm` | the `youtube.upload` and `youtube.readonly` scopes; Google audits an app that needs more than the default upload quota |
 | `linkedin` | `png`, `jpg`, `gif`, `pdf`, `mp4` | the Community Management API for a company page |
 | `bluesky` | `png`, `jpg`, `webp`, up to 1 MB | an app password |
 | `mastodon` | images, `mp4`, `webm`, `mp3` | an access token; Pixelfed and GoToSocial use this kind too |
