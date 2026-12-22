@@ -21,7 +21,8 @@ import {
 export interface ProductionOptions {
   content?: PresentationContent;
   scene?: unknown;
-  controlsWindow: Window;
+  /** Separate popup/child controls window, or `null` for native iOS in-page controls. */
+  controlsWindow: Window | null;
   resolveLogo(asset: LogoAsset): Promise<AssetRef>;
   uploadLogo(file: File): Promise<AssetRef>;
   saveScene(scene: PresentationScene): void;

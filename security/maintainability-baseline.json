@@ -66,7 +66,7 @@
       "lines": 1558,
       "largestFunctionLines": 1015,
       "importFanIn": 0,
-      "importFanOut": 148,
+      "importFanOut": 149,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
@@ -112,14 +112,14 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery-launcher.ts": {
-      "lines": 1729,
+      "lines": 1731,
       "largestFunctionLines": 1457,
       "importFanIn": 1,
       "importFanOut": 7,
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1995,
+      "lines": 2007,
       "largestFunctionLines": 1526,
       "importFanIn": 1,
       "importFanOut": 88,
@@ -140,8 +140,8 @@
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
-      "lines": 1533,
-      "largestFunctionLines": 1651,
+      "lines": 1531,
+      "largestFunctionLines": 1649,
       "importFanIn": 2,
       "importFanOut": 20,
       "typeEscapes": 0
@@ -150,7 +150,7 @@
       "lines": 1939,
       "largestFunctionLines": 2528,
       "importFanIn": 1,
-      "importFanOut": 67,
+      "importFanOut": 68,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
@@ -161,10 +161,10 @@
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1800,
-      "largestFunctionLines": 1483,
+      "lines": 1801,
+      "largestFunctionLines": 1479,
       "importFanIn": 1,
-      "importFanOut": 78,
+      "importFanOut": 79,
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {

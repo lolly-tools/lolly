@@ -1397,3 +1397,32 @@ test('touch swipe: the in-page speaker view swipes on its Current slide, not on 
   assert.equal(ctl.frameId, 'b', 'a swipe on the Current slide moves the deck');
   ctl.close(); cleanup();
 });
+
+test('always-reachable top-right Exit button closes regular and speaker-view present mode', () => {
+  let closed = false;
+  const ctl = openPresentMode({ source: makeRichSource([{ id: 'a', notes: 'Note' }]), onClose: () => { closed = true; } })!;
+  ctl.speaker();
+  const exit = stageEl()!.querySelector<HTMLButtonElement>(':scope > .pr-exit');
+  assert.ok(exit, 'top-right Exit button exists directly on stage above speaker view');
+  exit!.click();
+  assert.equal(closed, true);
+  assert.equal(stageEl(), null);
+  cleanup();
+});
+
+test('native iOS production mode with controlsWindow null opens controls in-page without popup error', () => {
+  const ctl = openPresentMode({
+    source: makeSource(['a']),
+    production: {
+      controlsWindow: null,
+      resolveLogo: async () => { throw new Error('unused'); },
+      uploadLogo: async () => { throw new Error('unused'); },
+      saveScene: () => {},
+      saveRecording: async () => {},
+    },
+  })!;
+  assert.equal(stageEl()!.classList.contains('pr-production-inpage'), true);
+  assert.ok(stageEl()!.querySelector('.pr-speaker.pr-speaker-production'));
+  assert.ok(stageEl()!.querySelector(':scope > .pr-exit'));
+  ctl.close(); cleanup();
+});
