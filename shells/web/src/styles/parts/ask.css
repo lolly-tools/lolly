@@ -80,6 +80,8 @@
   flex-direction: column;
   gap: 1.25rem;
 }
+.ask-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; }
+.ask-edit-text { margin: 0; margin-inline-end: 0.25rem; font-size: var(--fs-xl); line-height: 1.4; overflow-wrap: anywhere; }
 .ask-thinking { color: hsl(var(--muted-foreground)); font-size: var(--fs-lg); font-style: italic; }
 
 /* ─── the extracted documentation section ─────────────────────────────────────── */

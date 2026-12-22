@@ -1,0 +1,303 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * Chat edits through the search palette and Ask Lolly, on a tool and a Design document.
+ *
+ * Run directly:
+ *   node --import ./tests/css-stub.mjs --test shells/web/src/lib/chat-edits/chat-edits.test.ts
+ */
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { JSDOM } from 'jsdom';
+import type { ToolViewCtx } from '../../views/tool/context.ts';
+import type { DesignCanvasPorts } from '../../views/design-ports.ts';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.tools/#/tool/quote', pretendToBeVisual: true });
+globalThis.window = dom.window as unknown as typeof globalThis.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
+(globalThis as { location?: Location }).location = dom.window.location as unknown as Location;
+
+const { publishChatEdits, chatEditSource } = await import('./surface.ts');
+const { toolChatEdits } = await import('../../views/tool/chat-edits.ts');
+const { designChatEdits } = await import('../../views/tool/chat-edits-design.ts');
+const { createHistory } = await import('../../views/tool-history.ts');
+const { setToolInputPolicies, clearInputPolicies } = await import('../input-policy.ts');
+const { initSpotlight, spotlightSeams, openSpotlight, closeSpotlight } = await import('../../components/spotlight.ts');
+const { mountAskPanel, askPanelSeams } = await import('../../components/ask-panel.ts');
+const { askSession, resetAskSession } = await import('../ask/session.ts');
+const { SEARCH_DEBOUNCE_MS } = await import('../search/match.ts');
+
+const wait = (ms: number): Promise<void> => new Promise(r => setTimeout(r, ms));
+const settle = (): Promise<void> => wait(SEARCH_DEBOUNCE_MS + 60);
+const colours = [{ name: 'Bunyapine', value: '#008657', path: 'color.brand.bunyapine', group: 'Brand', ref: '{color.brand.bunyapine}' }, { name: 'Honey', value: '#ffc145', path: 'color.brand.honey', group: 'Brand' }];
+
+type Row = Record<string, unknown>;
+/** A mounted tool as the adapters use it: a model, one undo stack and the same step for a command. */
+function mounted(toolId: string, model: Row[]) {
+  const inputHistory = createHistory();
+  const find = (id: string): Row => model.find(i => i.id === id)!;
+  const tview = {
+    toolId, inputHistory, collabHandle: null as { role: string } | null,
+    host: { tokens: { colors: async () => colours }, assets: { query: async () => [], get: async (id: string) => ({ id }) } },
+    runtime: { getModel: () => model },
+    session: { markUserDirty: () => {} },
+    history: {
+      commitInputs: async (values: Row, label: string) => {
+        const fields = Object.keys(values);
+        const before = Object.fromEntries(fields.map(id => [id, find(id).value]));
+        for (const id of fields) find(id).value = values[id];
+        inputHistory.record({ id: `@command:${label}`, label, before, after: values, fields, inputType: 'command' } as never, Date.now());
+        inputHistory.endGesture();
+      },
+      undoHistory: () => {
+        const step = inputHistory.undo();
+        if (step?.fields) for (const id of step.fields) find(id).value = (step.before as Row)[id];
+      },
+    },
+  };
+  return { tview: tview as unknown as ToolViewCtx, value: (id: string) => find(id).value, set: (id: string, v: unknown) => { find(id).value = v; }, raw: tview };
+}
+
+const quote = () => mounted('quote', [
+  { id: 'quote', label: 'Quote', type: 'longtext', control: 'textarea', value: 'Words' },
+  { id: 'name', label: 'Name', type: 'text', control: 'text', value: 'Maya' },
+  { id: 'role', label: 'Role', type: 'text', control: 'text', value: 'Editor' },
+  { id: 'ink', label: 'Ink colour', type: 'color', control: 'color', value: '#111111' },
+  { id: 'layout', label: 'Layout', type: 'select', control: 'select', value: 'a', options: [{ value: 'a', label: 'Beside a picture' }, { value: 'b', label: 'Words only' }] },
+  { id: 'secret', label: 'Secret', type: 'text', control: 'text', value: '', showIf: { layout: 'b' } },
+]);
+
+let release: (() => void) | null = null;
+function publish(tview: ToolViewCtx, design?: DesignCanvasPorts): void {
+  release = publishChatEdits({ load: async () => (design ? designChatEdits(tview, design) : toolChatEdits(tview)) });
+}
+
+const navigations: string[] = [];
+spotlightSeams.loadProviders = () => Promise.resolve();
+spotlightSeams.toolGuides = async () => [];
+spotlightSeams.navigate = href => navigations.push(href);
+initSpotlight({});
+const input = (): HTMLInputElement => document.querySelector<HTMLInputElement>('.spotlight-input')!;
+const key = (k: string): void => { input().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); };
+const type = (v: string): void => { input().value = v; input().dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+const rows = (): string[] => [...document.querySelectorAll('.spotlight-list [data-chat-edit]')].map(e => e.textContent!.trim());
+const list = (): string => document.querySelector('.spotlight-list')!.textContent!.replace(/\s+/g, ' ').trim();
+const isOpen = (): boolean => !document.querySelector<HTMLElement>('.spotlight-panel')!.hidden;
+const toasts = (): string[] => [...document.querySelectorAll('.undo-toast-msg')].map(e => e.textContent!);
+
+beforeEach(() => {
+  release?.();
+  release = null;
+  closeSpotlight();
+  resetAskSession();
+  navigations.length = 0;
+});
+
+test('search bar: Enter applies the change on offer, and one Undo reverses all of it', async () => {
+  const m = quote();
+  publish(m.tview);
+  openSpotlight('');
+  type('set the name to Ada and the role to Engineer');
+  await settle();
+  assert.deepEqual(rows(), ['Name: “Ada” · Role: “Engineer”']);
+  assert.match(document.querySelector('.spotlight-status')!.textContent!, /^Name: “Ada” · Role: “Engineer”\./);
+  assert.equal(input().getAttribute('aria-activedescendant'), 'spotlight-opt-0');
+  assert.equal(m.value('name'), 'Maya', 'nothing happens before Enter');
+  key('Enter');
+  await wait(30);
+  assert.deepEqual([m.value('name'), m.value('role'), isOpen()], ['Ada', 'Engineer', false]);
+  assert.deepEqual(toasts(), ['Name and Role changed']);
+  assert.equal(document.querySelector('[data-a11y-live]')!.textContent, 'Name and Role changed');
+  document.querySelector<HTMLButtonElement>('.undo-toast-btn')!.click();
+  assert.deepEqual([m.value('name'), m.value('role')], ['Maya', 'Editor']);
+});
+
+test('search bar: Enter before the list has caught up still does what was typed', async () => {
+  const m = quote();
+  publish(m.tview);
+  openSpotlight('');
+  type('make the ink bunyapine');
+  key('Enter');
+  await wait(60);
+  assert.deepEqual(m.value('ink'), { ref: '{color.brand.bunyapine}', value: '#008657' });
+  assert.deepEqual(navigations, []);
+});
+
+test('search bar: a question waits for a choice; the first Enter only highlights', async () => {
+  const m = quote();
+  publish(m.tview);
+  openSpotlight('');
+  type('change the layout');
+  await settle();
+  assert.match(list(), /^Layout: which one\? Beside a picture Words only/);
+  key('Enter');
+  await wait(20);
+  assert.equal(m.value('layout'), 'a');
+  key('ArrowDown');
+  key('Enter');
+  await wait(30);
+  assert.equal(m.value('layout'), 'b');
+});
+
+test('search bar: a refusal and an unread instruction are one line, and an ordinary search is untouched', async () => {
+  const m = quote();
+  publish(m.tview);
+  openSpotlight('');
+  type('export this');
+  await settle();
+  assert.match(list(), /^Can’t do that here/);
+  type('make the name louder');
+  await settle();
+  assert.match(list(), /^Not understood/);
+  type('name');
+  await settle();
+  assert.match(list(), /^No matches for/);
+  assert.equal(m.value('name'), 'Maya');
+});
+
+test('Undo on a notice does not undo a later edit made by hand', async () => {
+  const m = quote();
+  publish(m.tview);
+  openSpotlight('');
+  type('set the name to Ada');
+  await settle();
+  key('Enter');
+  await wait(30);
+  await m.raw.history.commitInputs({ role: 'Poet' }, 'Role');
+  document.querySelector<HTMLButtonElement>('.undo-toast-btn')!.click();
+  assert.deepEqual([m.value('name'), m.value('role')], ['Ada', 'Poet']);
+  assert.deepEqual(toasts(), ['Changed since']);
+});
+
+test('a managed input, a hidden one and a read-only document are refused', async () => {
+  const m = quote();
+  setToolInputPolicies('quote', { name: { mode: 'locked', note: 'Managed by Acme' } } as never);
+  const { readEdit } = await import('./run.ts');
+  publish(m.tview);
+  assert.deepEqual((await readEdit('set the name to Ada'))!.plan, { kind: 'refusal', refusal: { code: 'locked', subject: 'Name', reason: 'Managed by Acme' } });
+  clearInputPolicies();
+  assert.notEqual((await readEdit('set the secret to Ada'))!.plan.kind, 'actions', 'the control is not on screen');
+  m.raw.collabHandle = { role: 'observer' };
+  assert.equal((await readEdit('set the name to Ada'))!.plan.kind, 'refusal');
+});
+
+const docs: string[] = [];
+askPanelSeams.answer = async q => { docs.push(q); return { primary: null, related: [], toolHits: [] } as unknown as Awaited<ReturnType<typeof askPanelSeams.answer>>; };
+const lastTurn = (): string => [...document.querySelectorAll('.ask-turn')].at(-1)!.textContent!.replace(/\s+/g, ' ').trim();
+const press = async (label: string): Promise<void> => {
+  [...document.querySelectorAll<HTMLButtonElement>('[data-edit-press]')].findLast(b => b.textContent === label)!.click();
+  await wait(30);
+};
+
+test('Ask Lolly: an instruction changes the piece, a question goes to the docs as before', async () => {
+  const m = quote();
+  publish(m.tview);
+  docs.length = 0;
+  const root = document.createElement('div');
+  document.body.append(root);
+  const panel = await mountAskPanel(root, {});
+  panel.ask('set the name to Ada');
+  await wait(40);
+  assert.equal(m.value('name'), 'Ada');
+  assert.equal(lastTurn(), 'Name changedUndo');
+  await press('Undo');
+  assert.equal(m.value('name'), 'Maya');
+  assert.equal(lastTurn(), 'Undone');
+  assert.equal(document.activeElement, root.querySelector('[data-input]'), 'typing goes on');
+
+  panel.ask('change the name');
+  await wait(40);
+  assert.equal(root.querySelector<HTMLTextAreaElement>('[data-input]')!.value, 'change the name to ');
+  assert.deepEqual(docs, []);
+
+  for (const q of ['how do I change the name?', 'pie chart', 'mach den Namen größer']) {
+    panel.ask(q);
+    await wait(40);
+    assert.equal(docs.at(-1), q);
+    assert.deepEqual(askSession().slice(-2).map(x => x.role), ['user', 'answer'], q);
+  }
+  panel.ask('make the name louder');
+  await wait(40);
+  assert.deepEqual(askSession().slice(-3).map(x => x.role), ['user', 'edit', 'answer'], 'it says nothing changed, then helps');
+
+  release!();
+  assert.equal(chatEditSource(), null);
+  panel.ask('set the name to Eve');
+  await wait(40);
+  assert.equal(m.value('name'), 'Maya', 'with no piece open it is only a question');
+  assert.equal(root.querySelectorAll('[data-edit-press]').length, 0, 'buttons for a closed piece are gone');
+  panel.destroy();
+  root.remove();
+});
+
+test('Ask Lolly: a model already on the device suggests, and only a checked suggestion can be applied', async () => {
+  const m = quote();
+  publish(m.tview);
+  const g = globalThis as { __LOLLY_OS_AI__?: unknown };
+  let reply: unknown = { actions: [{ type: 'set_input', input: 'quote', value: 'Short.' }] };
+  g.__LOLLY_OS_AI__ = { routeIntent: async () => reply };
+  const root = document.createElement('div');
+  document.body.append(root);
+  const panel = await mountAskPanel(root, {});
+  panel.ask('make the quote snappier');
+  await wait(40);
+  assert.equal(lastTurn(), 'AI suggestion. Quote: “Short.”Apply');
+  assert.equal(m.value('quote'), 'Words', 'a suggestion changes nothing');
+  await press('Apply');
+  assert.equal(m.value('quote'), 'Short.');
+  reply = { actions: [{ type: 'set_input', input: '../../secret', value: 'x' }] };
+  panel.ask('make the quote funnier');
+  await wait(40);
+  assert.deepEqual(askSession().at(-2)!.role, 'edit');
+  assert.equal(m.value('quote'), 'Short.');
+  delete g.__LOLLY_OS_AI__;
+  panel.destroy();
+  root.remove();
+});
+
+function document_(boxes: Row[]) {
+  const m = mounted('design', [{ id: 'boxes', type: 'blocks', value: boxes }, { id: 'background', type: 'color', value: '#ffffff' }]);
+  let selected: string[] = [];
+  const design = {
+    selection: { get: () => selected, set: (ids: string[]) => { selected = ids; } },
+    artboard: { active: () => 'f1' },
+    model: {
+      cfg: { idField: 'id', kindField: 'kind', textField: 'text', textColorField: 'fg', fillField: 'bg', wField: 'w', hField: 'h' },
+      frame: { frameField: 'frame', frameKind: 'frame', labelField: 'name' },
+      getBoxes: () => m.value('boxes'), getInput: (id: string) => (id === 'background' ? m.value(id) : undefined),
+      commit: (next: Row[], patch: Row = {}, label = '') => { void m.raw.history.commitInputs({ boxes: next, ...patch }, label); },
+    },
+  } as unknown as DesignCanvasPorts;
+  return { ...m, design, box: (id: string) => (m.value('boxes') as Row[]).find(b => b.id === id)!, order: () => (m.value('boxes') as Row[]).map(b => b.id), select: (ids: string[]) => { selected = ids; } };
+}
+
+test('Design: layers by name, role or size; a brand colour keeps its link; order and locks', async () => {
+  const { readEdit, applyEdit } = await import('./run.ts');
+  const d = document_([
+    { id: 'f1', kind: 'frame', bg: '#ffffff' },
+    { id: 'shape', kind: 'box', bg: 'var(--x, #ffffff)', grad: 'g', frame: 'f1', w: 10, h: 10 },
+    { id: 'big', kind: 'text', text: 'Spring launch', fontSize: 90, fg: '#111111', align: 'left', frame: 'f1' },
+    { id: 'small', kind: 'text', name: 'Caption', text: 'From Friday', fontSize: 20, fg: '#111111', align: 'left', frame: 'f1', locked: true },
+    { id: 'other', kind: 'text', name: 'Caption', text: 'Another artboard', fontSize: 20, frame: 'f2' },
+  ]);
+  publish(d.tview, d.design);
+  const say = async (command: string) => {
+    const edit = (await readEdit(command))!;
+    if (edit.plan.kind !== 'actions') return edit.plan;
+    return applyEdit(edit, edit.plan.actions);
+  };
+  await say('make the heading Bunyapine and bigger');
+  assert.match(String(d.box('big').fg), /^var\(--.+, #008657\)$/);
+  assert.equal(d.box('big').fontSize, 113);
+  await say('undo');
+  assert.deepEqual([d.box('big').fg, d.box('big').fontSize], ['#111111', 90]);
+  assert.deepEqual(await say('hide the caption'), { kind: 'refusal', refusal: { code: 'locked', subject: 'Caption' } });
+  d.select(['shape']);
+  await say('bring it to the front');
+  assert.deepEqual(d.order(), ['f1', 'big', 'small', 'shape', 'other']);
+  await say('make it honey');
+  assert.deepEqual([d.box('shape').bg, d.box('shape').grad], ['#ffc145', '']);
+  await say('make the background honey');
+  assert.equal(d.box('f1').bg, '#ffc145');
+});

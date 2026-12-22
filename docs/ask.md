@@ -2,7 +2,7 @@
 
 Ask Lolly answers a question with the matching section of these guides, quoted word for word, with its page cited and an **Open in docs** link to that section. Nothing is generated: the answer is found and quoted on your device.
 
-Under the quoted section are the places in the app that match the question: a tool, a utility, a saved project, a catalogue asset, a setting or a page of the app. Each row only navigates. Nothing in an answer changes a setting, opens a file or acts for you, the same rule as [Lolly Search](/info/search.html).
+Under the quoted section are the places in the app that match the question: a tool, a utility, a saved project, a catalogue asset, a setting or a page of the app. Each row only navigates. Nothing in an answer changes a setting, opens a file or acts for you. An [instruction](#changing-what-is-open) is different: with a tool or a Design document open, words such as `make the heading blue` change that piece and offer **Undo**.
 
 <!--i:eti-chat-->
 ## Asking a question
@@ -40,6 +40,26 @@ An answer card has a fixed order:
 4. **The in-app rows**, under the same group headings Search uses.
 
 The answer comes from the published documentation page in the language available for your app. Screenshots, diagrams and captions are the same ones that page shows. If the page is unavailable, Ask tries its English Markdown twin, then the short extract from the search index. The citation and **Open in docs** link still point at the source section.
+
+<!--i:eti-pen-->
+## Changing what is open
+
+With a tool or a Design document open, type what to change, in Ask or in [Lolly Search](/info/search.html):
+
+- `make the heading blue`
+- `bigger title and hide the photo`
+- `set the name to Ada Lovelace`
+- `undo`
+
+Lolly makes the change, says what changed and shows **Undo**. One Undo reverses the whole instruction. In Search you see the change first and press Enter to apply.
+
+- **Colours** come from your design system first, then the standard colour names. A small misspelling still matches.
+- **Which one?** When your words fit more than one thing, Lolly asks and waits for your choice. In Design, select a layer first, then use *it* in your words.
+- **No.** A locked or managed control stays as set. An instruction applies in full or not at all.
+
+No AI model is needed. The instructions are read as English; the names of controls and layers match in the language you use. Words Lolly cannot read change nothing. If your device has its own AI model and AI use is allowed, Ask may offer an **AI suggestion**, which changes nothing until you choose **Apply**.
+
+A question such as *how do I change the colour?* is still answered from these guides, and never changes your work.
 
 <!--i:eti-map-pin-->
 ## Where it lives

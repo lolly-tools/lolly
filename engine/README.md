@@ -189,6 +189,10 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `captions.ts` | Captions - spoken-word timings in, subtitle cues out. | yes | `tests/captions.test.ts` | – |
 | `catalog-integrity.ts` | Catalog signing + runtime integrity verification - the SOVEREIGNTY.md "catalog origin is a trust anchor" gap, closed. | yes | `tests/catalog-integrity.test.ts` | – |
 | `chart-spec.ts` | Pure ChartSpecV1 helpers. | yes | `tests/chart-spec.test.ts` | – |
+| `chat-edits-design.ts` | Chat edits for a layered document: finding layers by what a person calls them, and reading one clause at a time. | no | none | – |
+| `chat-edits-tool.ts` | Chat edits for a tool's inputs: finding an input by its label or an option by its name, and reading one clause at a time. | no | none | – |
+| `chat-edits-words.ts` | Words for chat edits: reading a typed instruction into tokens, comparing words with tolerance for spelling, and finding a colour by name in the active design system. | no | none | – |
+| `chat-edits.ts` | Chat edits: one plain instruction ("make the heading Bunyapine") read against a description of the open piece, giving typed actions, one short question or a refusal. | no | `tests/chat-edits.test.ts` | – |
 | `check-fidelity.ts` | Fidelity of a Design document to the deck it recreates (plan 291, W1). | yes | `tests/check-fidelity.test.ts` | – |
 | `chroma-key.test.ts` | engine/src/chroma-key.ts - the perceptual (OKLab) colour-range key behind the video-matte "Colour key" method (plans/124 WP-G). | no | none | – |
 | `chroma-key.ts` | Chroma / colour-range keying: remove a flat background colour by PERCEPTUAL distance, so clean footage shot against an evenly-lit wall or screen keys out without the neural matte model at all (plans/124 WP-G). | yes | none | – |

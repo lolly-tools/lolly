@@ -20,6 +20,7 @@ import { discardUnsavedWork } from './tool-leave.ts';
 // lazy view, instead of render-blocking the gallery/catalog landing (see app.css).
 import { parseEditorState } from '../lib/editor-state.ts';
 import { publishSiteTool } from '../lib/site-tools-context.ts';
+import { publishChatEdits } from '../lib/chat-edits/surface.ts';
 import { inputParamIds } from '../lib/tool-url-state.ts';
 import '../styles/parts/panel.css';
 import '../styles/parts/tool.css';
@@ -489,6 +490,7 @@ async function mountToolInto(
     communication: () => tview.runtime.communication, slot: () => tview.slot, folder: () => tview.fileIntoFolder,
     readOnly: () => tview.collabHandle?.role === 'observer', current: () => !tview.mountLifecycle.disposed && !tview.openDocument.stopped(),
   }));
+  if (toolId !== 'design' && !tview.isPresent && !isIframeMode()) tview.mountLifecycle.add('chat edits', publishChatEdits({ load: () => import('./tool/chat-edits.ts').then(m => m.toolChatEdits(tview)) }));
   tview.mountLifecycle.add('rules entry points', mountRulesEntrypoints(tview.runtime, tview.viewEl.querySelector('#tool-inputs'), () => tview.actionsApi?.sessionState?.() || {}, tview.host, tview.session.markUserDirty));
   const { mountToolInputComments } = await import('./tool-input-comments.ts');
   tview.mountLifecycle.add('input comments', mountToolInputComments({

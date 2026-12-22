@@ -1,0 +1,3764 @@
+{
+ "palette": {
+  "spearmint": "#033633",
+  "bunyapine": "#008657",
+  "green-apple": "#50c369",
+  "pandanus": "#ace1ad",
+  "avocado": "#edf6e0",
+  "khaki": "#444f05",
+  "olive": "#818e44",
+  "ochre": "#72251c",
+  "bauxite": "#a43427",
+  "outback": "#c55123",
+  "arvo": "#ef9275",
+  "banksia": "#ee9138",
+  "honey": "#fac044",
+  "wattle": "#fdec9e",
+  "bark": "#734f31",
+  "pancake": "#d8b890",
+  "beach": "#f2e1bf",
+  "meringue": "#f9f7ef",
+  "fuchsia": "#da1889",
+  "donut": "#f39dbd",
+  "jacaranda": "#7476e0",
+  "lagoon": "#1a85c4",
+  "sky": "#5fcaff",
+  "reef": "#25c2c2",
+  "swell": "#b6f1f1",
+  "void": "#000000",
+  "liquorice": "#09141a",
+  "liquorice-raised": "#121d24",
+  "liquorice-panel": "#1c282f",
+  "basalt": "#373e44",
+  "pebble": "#99a0a4",
+  "sugar": "#ffffff",
+  "daylight": "oklch(170.15% 0 0)"
+ },
+ "assets": [
+  "lolly/logo/primary",
+  "lolly/logo/reverse",
+  "lolly/logo/mono",
+  "lolly/logo/mono-reverse",
+  "lolly/logo/horizontal",
+  "lolly/logo/horizontal-reverse",
+  "lolly/demo/sample-photo"
+ ],
+ "documents": {
+  "poster": {
+   "kind": "design",
+   "title": "Spring launch poster",
+   "layers": [
+    {
+     "id": "logo",
+     "name": "Logo",
+     "kind": "image",
+     "asset": "lolly/logo/primary",
+     "visible": true
+    },
+    {
+     "id": "heading",
+     "name": "Heading",
+     "kind": "text",
+     "text": "Spring launch",
+     "fill": "#09141a",
+     "size": 96,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "subhead",
+     "name": "Subhead",
+     "kind": "text",
+     "text": "Doors open 14 March",
+     "fill": "#373e44",
+     "size": 40,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "cta",
+     "name": "Button text",
+     "kind": "text",
+     "text": "Book your seat",
+     "fill": "#ffffff",
+     "size": 32,
+     "align": "center",
+     "visible": true
+    },
+    {
+     "id": "button",
+     "name": "Button",
+     "kind": "shape",
+     "fill": "#008657",
+     "visible": true
+    },
+    {
+     "id": "photo",
+     "name": "Photo",
+     "kind": "image",
+     "asset": "lolly/demo/sample-photo",
+     "visible": true
+    },
+    {
+     "id": "background",
+     "name": "Background",
+     "kind": "shape",
+     "fill": "#edf6e0",
+     "visible": true
+    }
+   ],
+   "selected": null
+  },
+  "card": {
+   "kind": "design",
+   "title": "Social card",
+   "layers": [
+    {
+     "id": "logo",
+     "name": "Logo",
+     "kind": "image",
+     "asset": "lolly/logo/reverse",
+     "visible": true
+    },
+    {
+     "id": "title",
+     "name": "Title",
+     "kind": "text",
+     "text": "Make the next thing beautiful.",
+     "fill": "#ffffff",
+     "size": 72,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "body",
+     "name": "Body",
+     "kind": "text",
+     "text": "Tools for everyone on the team.",
+     "fill": "#ace1ad",
+     "size": 32,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "date",
+     "name": "Date",
+     "kind": "text",
+     "text": "Tuesday 3 June",
+     "fill": "#ffffff",
+     "size": 24,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "badge-text",
+     "name": "Badge text",
+     "kind": "text",
+     "text": "New",
+     "fill": "#09141a",
+     "size": 20,
+     "align": "center",
+     "visible": true
+    },
+    {
+     "id": "badge",
+     "name": "Badge",
+     "kind": "shape",
+     "fill": "#fac044",
+     "visible": true
+    },
+    {
+     "id": "background",
+     "name": "Background",
+     "kind": "shape",
+     "fill": "#033633",
+     "visible": true
+    }
+   ],
+   "selected": null
+  },
+  "slide": {
+   "kind": "design",
+   "title": "Results slide",
+   "layers": [
+    {
+     "id": "title",
+     "name": "Title",
+     "kind": "text",
+     "text": "Quarterly results",
+     "fill": "#09141a",
+     "size": 64,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "bullet-1",
+     "name": "Bullet 1",
+     "kind": "text",
+     "text": "Revenue up 12%",
+     "fill": "#09141a",
+     "size": 32,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "bullet-2",
+     "name": "Bullet 2",
+     "kind": "text",
+     "text": "Churn down to 3%",
+     "fill": "#09141a",
+     "size": 32,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "bullet-3",
+     "name": "Bullet 3",
+     "kind": "text",
+     "text": "Two new regions",
+     "fill": "#09141a",
+     "size": 32,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "footer",
+     "name": "Footer",
+     "kind": "text",
+     "text": "Northline Studio · Confidential",
+     "fill": "#99a0a4",
+     "size": 16,
+     "align": "left",
+     "visible": false
+    },
+    {
+     "id": "chart",
+     "name": "Chart",
+     "kind": "image",
+     "asset": "lolly/demo/sample-photo",
+     "visible": true
+    },
+    {
+     "id": "logo",
+     "name": "Logo",
+     "kind": "image",
+     "asset": "lolly/logo/primary",
+     "visible": true
+    },
+    {
+     "id": "background",
+     "name": "Background",
+     "kind": "shape",
+     "fill": "#ffffff",
+     "visible": true
+    }
+   ],
+   "selected": "bullet-2"
+  },
+  "flyer": {
+   "kind": "design",
+   "title": "Market flyer",
+   "layers": [
+    {
+     "id": "headline",
+     "name": "Headline",
+     "kind": "text",
+     "text": "Street market",
+     "fill": "#ffffff",
+     "size": 88,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "price",
+     "name": "Price",
+     "kind": "text",
+     "text": "Entry 5 euros",
+     "fill": "#fdec9e",
+     "size": 40,
+     "align": "left",
+     "visible": true
+    },
+    {
+     "id": "venue",
+     "name": "Venue",
+     "kind": "text",
+     "text": "Old harbour",
+     "fill": "#09141a",
+     "size": 30,
+     "align": "center",
+     "visible": true
+    },
+    {
+     "id": "strip",
+     "name": "Strip",
+     "kind": "shape",
+     "fill": "#1a85c4",
+     "visible": true
+    },
+    {
+     "id": "photo",
+     "name": "Photo",
+     "kind": "image",
+     "asset": "lolly/demo/sample-photo",
+     "visible": true
+    },
+    {
+     "id": "sponsor",
+     "name": "Sponsor",
+     "kind": "image",
+     "asset": "lolly/logo/primary",
+     "visible": false
+    },
+    {
+     "id": "background",
+     "name": "Background",
+     "kind": "shape",
+     "fill": "#f2e1bf",
+     "visible": true
+    }
+   ],
+   "selected": "price"
+  },
+  "qr-code": {
+   "kind": "tool",
+   "title": "QR Code",
+   "inputs": [
+    {
+     "id": "url",
+     "label": "URL",
+     "type": "url",
+     "value": "https://lolly.tools"
+    },
+    {
+     "id": "text",
+     "label": "Text",
+     "type": "longtext",
+     "value": ""
+    },
+    {
+     "id": "ssid",
+     "label": "Network name",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "wifiKey",
+     "label": "Password",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "wifiSecurity",
+     "label": "Security",
+     "type": "select",
+     "value": "WPA",
+     "options": [
+      {
+       "value": "WPA",
+       "label": "WPA / WPA2 / WPA3"
+      },
+      {
+       "value": "WEP",
+       "label": "WEP"
+      },
+      {
+       "value": "nopass",
+       "label": "Open, no password"
+      }
+     ]
+    },
+    {
+     "id": "wifiHidden",
+     "label": "Hidden network",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "payload",
+     "label": "Encodes",
+     "type": "select",
+     "value": "url",
+     "options": [
+      {
+       "value": "url",
+       "label": "Link"
+      },
+      {
+       "value": "text",
+       "label": "Plain text"
+      },
+      {
+       "value": "vcard",
+       "label": "Contact card"
+      },
+      {
+       "value": "wifi",
+       "label": "Wi-Fi network"
+      },
+      {
+       "value": "event",
+       "label": "Calendar event"
+      },
+      {
+       "value": "geo",
+       "label": "Location"
+      },
+      {
+       "value": "ean13",
+       "label": "Barcode · EAN-13"
+      },
+      {
+       "value": "ean8",
+       "label": "Barcode · EAN-8"
+      },
+      {
+       "value": "upca",
+       "label": "Barcode · UPC-A"
+      },
+      {
+       "value": "upce",
+       "label": "Barcode · UPC-E"
+      },
+      {
+       "value": "code128",
+       "label": "Barcode · Code 128"
+      },
+      {
+       "value": "code39",
+       "label": "Barcode · Code 39"
+      },
+      {
+       "value": "codabar",
+       "label": "Barcode · Codabar"
+      },
+      {
+       "value": "itf14",
+       "label": "Carton · ITF-14"
+      },
+      {
+       "value": "isbn",
+       "label": "Book · ISBN"
+      },
+      {
+       "value": "databar",
+       "label": "Retail · GS1 DataBar"
+      },
+      {
+       "value": "gs1",
+       "label": "GS1 · Element string"
+      },
+      {
+       "value": "maxicode",
+       "label": "Shipping · MaxiCode"
+      }
+     ]
+    },
+    {
+     "id": "symbology",
+     "label": "Code shape",
+     "type": "select",
+     "value": "qr",
+     "options": [
+      {
+       "value": "qr",
+       "label": "QR code"
+      },
+      {
+       "value": "microqr",
+       "label": "Micro QR"
+      },
+      {
+       "value": "datamatrix",
+       "label": "Data Matrix"
+      },
+      {
+       "value": "aztec",
+       "label": "Aztec"
+      },
+      {
+       "value": "pdf417",
+       "label": "PDF417"
+      }
+     ]
+    },
+    {
+     "id": "color",
+     "label": "Module colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "background",
+     "label": "Background",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "ecl",
+     "label": "Error correction",
+     "type": "select",
+     "value": "M",
+     "options": [
+      {
+       "value": "L",
+       "label": "Low (7%)"
+      },
+      {
+       "value": "M",
+       "label": "Medium (15%)"
+      },
+      {
+       "value": "Q",
+       "label": "Quartile (25%)"
+      },
+      {
+       "value": "H",
+       "label": "High (30%)"
+      }
+     ]
+    },
+    {
+     "id": "padding",
+     "label": "Quiet zone",
+     "type": "number",
+     "value": 4
+    },
+    {
+     "id": "moduleShape",
+     "label": "Module shape",
+     "type": "select",
+     "value": "square",
+     "options": [
+      {
+       "value": "square",
+       "label": "Square"
+      },
+      {
+       "value": "rounded",
+       "label": "Rounded"
+      },
+      {
+       "value": "dot",
+       "label": "Dot"
+      },
+      {
+       "value": "fluid",
+       "label": "Fluid"
+      }
+     ]
+    },
+    {
+     "id": "join",
+     "label": "Joined modules",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "eyeShape",
+     "label": "Finder eyes",
+     "type": "select",
+     "value": "square",
+     "options": [
+      {
+       "value": "square",
+       "label": "Square"
+      },
+      {
+       "value": "rounded",
+       "label": "Rounded"
+      },
+      {
+       "value": "leaf",
+       "label": "Leaf"
+      },
+      {
+       "value": "circle",
+       "label": "Circle"
+      }
+     ]
+    },
+    {
+     "id": "eyeColor",
+     "label": "Eye colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "fill",
+     "label": "Fill",
+     "type": "select",
+     "value": "solid",
+     "options": [
+      {
+       "value": "solid",
+       "label": "Solid"
+      },
+      {
+       "value": "gradient",
+       "label": "Gradient"
+      },
+      {
+       "value": "mix",
+       "label": "Mixed"
+      }
+     ]
+    },
+    {
+     "id": "color2",
+     "label": "Second colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "gradientType",
+     "label": "Gradient type",
+     "type": "select",
+     "value": "linear",
+     "options": [
+      {
+       "value": "linear",
+       "label": "Linear"
+      },
+      {
+       "value": "radial",
+       "label": "Radial"
+      }
+     ]
+    },
+    {
+     "id": "angle",
+     "label": "Gradient angle",
+     "type": "number",
+     "value": 45
+    },
+    {
+     "id": "logoScale",
+     "label": "Logo size",
+     "type": "number",
+     "value": 22
+    },
+    {
+     "id": "frame",
+     "label": "Frame",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "label",
+       "label": "Caption"
+      },
+      {
+       "value": "arrow",
+       "label": "Arrow + caption"
+      },
+      {
+       "value": "badge",
+       "label": "Badge card"
+      }
+     ]
+    },
+    {
+     "id": "frameText",
+     "label": "Frame text",
+     "type": "text",
+     "value": "Scan me"
+    },
+    {
+     "id": "transparentBg",
+     "label": "Transparent background",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "motion",
+     "label": "Motion",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "rings",
+       "label": "Fade in"
+      }
+     ]
+    }
+   ]
+  },
+  "chart": {
+   "kind": "tool",
+   "title": "Chart",
+   "inputs": [
+    {
+     "id": "renderMode",
+     "label": "Render",
+     "type": "select",
+     "value": "vector",
+     "options": [
+      {
+       "value": "vector",
+       "label": "Vector"
+      },
+      {
+       "value": "statistical",
+       "label": "Stats"
+      },
+      {
+       "value": "scene",
+       "label": "3-D"
+      },
+      {
+       "value": "cinematic",
+       "label": "Cinema"
+      }
+     ]
+    },
+    {
+     "id": "chartType",
+     "label": "Chart type",
+     "type": "select",
+     "value": "bar",
+     "options": [
+      {
+       "value": "bar",
+       "label": "Bar"
+      },
+      {
+       "value": "bar-horizontal",
+       "label": "Bar, horizontal"
+      },
+      {
+       "value": "lollipop",
+       "label": "Lollipop"
+      },
+      {
+       "value": "dumbbell",
+       "label": "Dumbbell"
+      },
+      {
+       "value": "bullet",
+       "label": "Bullet"
+      },
+      {
+       "value": "range-bar",
+       "label": "Range bars"
+      },
+      {
+       "value": "pareto",
+       "label": "Pareto"
+      },
+      {
+       "value": "radial-bar",
+       "label": "Radial bar"
+      },
+      {
+       "value": "radar",
+       "label": "Radar"
+      },
+      {
+       "value": "waffle",
+       "label": "Waffle"
+      },
+      {
+       "value": "line",
+       "label": "Line"
+      },
+      {
+       "value": "area",
+       "label": "Area"
+      },
+      {
+       "value": "slope",
+       "label": "Slope"
+      },
+      {
+       "value": "bump",
+       "label": "Bump"
+      },
+      {
+       "value": "stream",
+       "label": "Streamgraph"
+      },
+      {
+       "value": "waterfall",
+       "label": "Waterfall"
+      },
+      {
+       "value": "pie",
+       "label": "Pie"
+      },
+      {
+       "value": "donut",
+       "label": "Donut"
+      },
+      {
+       "value": "treemap",
+       "label": "Treemap"
+      },
+      {
+       "value": "pack",
+       "label": "Circle pack"
+      },
+      {
+       "value": "sunburst",
+       "label": "Sunburst"
+      },
+      {
+       "value": "icicle",
+       "label": "Icicle"
+      },
+      {
+       "value": "marimekko",
+       "label": "Marimekko"
+      },
+      {
+       "value": "funnel",
+       "label": "Funnel"
+      },
+      {
+       "value": "gauge",
+       "label": "Gauge"
+      },
+      {
+       "value": "histogram",
+       "label": "Histogram"
+      },
+      {
+       "value": "box",
+       "label": "Box plot"
+      },
+      {
+       "value": "violin",
+       "label": "Violin"
+      },
+      {
+       "value": "beeswarm",
+       "label": "Beeswarm"
+      },
+      {
+       "value": "heatmap",
+       "label": "Heatmap"
+      },
+      {
+       "value": "scatter",
+       "label": "Scatter"
+      },
+      {
+       "value": "parallel",
+       "label": "Parallel"
+      },
+      {
+       "value": "chord",
+       "label": "Chord"
+      },
+      {
+       "value": "polar",
+       "label": "Polar area"
+      },
+      {
+       "value": "wordcloud",
+       "label": "Word cloud"
+      }
+     ]
+    },
+    {
+     "id": "chartStyle",
+     "label": "Style",
+     "type": "select",
+     "value": "brand-default",
+     "options": [
+      {
+       "value": "brand-default",
+       "label": "Design system"
+      },
+      {
+       "value": "editorial",
+       "label": "Editorial"
+      },
+      {
+       "value": "technical",
+       "label": "Technical"
+      },
+      {
+       "value": "signal",
+       "label": "Signal"
+      },
+      {
+       "value": "orbit",
+       "label": "Orbit"
+      },
+      {
+       "value": "poster",
+       "label": "Poster"
+      },
+      {
+       "value": "iso-vector",
+       "label": "Isometric"
+      },
+      {
+       "value": "studio-3d",
+       "label": "Studio 3-D"
+      },
+      {
+       "value": "glass-3d",
+       "label": "Glass 3-D"
+      }
+     ]
+    },
+    {
+     "id": "heading",
+     "label": "Title",
+     "type": "text",
+     "value": "Drinks"
+    },
+    {
+     "id": "subheading",
+     "label": "Subtitle / source",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "titleSize",
+     "label": "Title text size",
+     "type": "number",
+     "value": 34
+    },
+    {
+     "id": "titleAlign",
+     "label": "Title alignment",
+     "type": "select",
+     "value": "left",
+     "options": [
+      {
+       "value": "left",
+       "label": "Left"
+      },
+      {
+       "value": "center",
+       "label": "Centre"
+      },
+      {
+       "value": "right",
+       "label": "Right"
+      }
+     ]
+    },
+    {
+     "id": "showValues",
+     "label": "Show data labels",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "showLegend",
+     "label": "Show legend",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "legendPosition",
+     "label": "Legend position",
+     "type": "select",
+     "value": "bc",
+     "options": [
+      {
+       "value": "tl",
+       "label": "Top · left"
+      },
+      {
+       "value": "tc",
+       "label": "Top · centre"
+      },
+      {
+       "value": "tr",
+       "label": "Top · right"
+      },
+      {
+       "value": "bl",
+       "label": "Bottom · left"
+      },
+      {
+       "value": "bc",
+       "label": "Bottom · centre"
+      },
+      {
+       "value": "br",
+       "label": "Bottom · right"
+      },
+      {
+       "value": "lt",
+       "label": "Left · top"
+      },
+      {
+       "value": "lc",
+       "label": "Left · centre"
+      },
+      {
+       "value": "lb",
+       "label": "Left · bottom"
+      },
+      {
+       "value": "rt",
+       "label": "Right · top"
+      },
+      {
+       "value": "rc",
+       "label": "Right · centre"
+      },
+      {
+       "value": "rb",
+       "label": "Right · bottom"
+      }
+     ]
+    },
+    {
+     "id": "palette",
+     "label": "Palette",
+     "type": "select",
+     "value": "ordered",
+     "options": [
+      {
+       "value": "ordered",
+       "label": "Design system - ordered"
+      },
+      {
+       "value": "roles",
+       "label": "Design system - colour roles first"
+      },
+      {
+       "value": "suse",
+       "label": "Design system - categorical"
+      },
+      {
+       "value": "seed",
+       "label": "From a base colour"
+      },
+      {
+       "value": "pine",
+       "label": "Design system - sequential"
+      },
+      {
+       "value": "waterhole",
+       "label": "Design system - sequential (2nd hue)"
+      },
+      {
+       "value": "warm",
+       "label": "Warm (design system tint)"
+      },
+      {
+       "value": "cool",
+       "label": "Cool (design system tint)"
+      },
+      {
+       "value": "diverging",
+       "label": "Diverging (design system)"
+      },
+      {
+       "value": "mono",
+       "label": "Monochrome (design system)"
+      }
+     ]
+    },
+    {
+     "id": "transparentBg",
+     "label": "Transparent background",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "background",
+     "label": "Background",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "textColor",
+     "label": "Text & axis colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "stackMode",
+     "label": "Series layout",
+     "type": "select",
+     "value": "grouped",
+     "options": [
+      {
+       "value": "grouped",
+       "label": "Grouped (side by side)"
+      },
+      {
+       "value": "stacked",
+       "label": "Stacked"
+      },
+      {
+       "value": "stacked100",
+       "label": "Stacked 100%"
+      }
+     ]
+    },
+    {
+     "id": "curve",
+     "label": "Line shape",
+     "type": "select",
+     "value": "monotone",
+     "options": [
+      {
+       "value": "linear",
+       "label": "Straight"
+      },
+      {
+       "value": "monotone",
+       "label": "Smooth (monotone)"
+      },
+      {
+       "value": "natural",
+       "label": "Smooth (natural)"
+      },
+      {
+       "value": "catmullRom",
+       "label": "Smooth (Catmull–Rom)"
+      },
+      {
+       "value": "cardinal",
+       "label": "Smooth (cardinal)"
+      },
+      {
+       "value": "basis",
+       "label": "Smooth (basis)"
+      },
+      {
+       "value": "step",
+       "label": "Step (mid)"
+      },
+      {
+       "value": "stepBefore",
+       "label": "Step (before)"
+      },
+      {
+       "value": "stepAfter",
+       "label": "Step (after)"
+      },
+      {
+       "value": "bumpX",
+       "label": "Bump"
+      }
+     ]
+    },
+    {
+     "id": "showPoints",
+     "label": "Show point markers",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "lineWidth",
+     "label": "Line width",
+     "type": "number",
+     "value": 3
+    },
+    {
+     "id": "cornerRadius",
+     "label": "Corner radius",
+     "type": "number",
+     "value": 6
+    },
+    {
+     "id": "sort",
+     "label": "Sort",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "As entered"
+      },
+      {
+       "value": "desc",
+       "label": "Largest first"
+      },
+      {
+       "value": "asc",
+       "label": "Smallest first"
+      },
+      {
+       "value": "alpha",
+       "label": "A to Z by label"
+      }
+     ]
+    },
+    {
+     "id": "yZero",
+     "label": "Start value axis at zero",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "showGrid",
+     "label": "Gridlines",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "showAxes",
+     "label": "Axis lines & ticks",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "numberFormat",
+     "label": "Number format",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto"
+      },
+      {
+       "value": "si",
+       "label": "SI (1.2k, 3.4M)"
+      },
+      {
+       "value": "comma",
+       "label": "Thousands (1,234)"
+      },
+      {
+       "value": "integer",
+       "label": "Integer"
+      },
+      {
+       "value": "decimal1",
+       "label": "1 decimal"
+      },
+      {
+       "value": "decimal2",
+       "label": "2 decimals"
+      },
+      {
+       "value": "percent",
+       "label": "Percent"
+      },
+      {
+       "value": "currency",
+       "label": "Currency (€)"
+      }
+     ]
+    },
+    {
+     "id": "xTitle",
+     "label": "X-axis title",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "yTitle",
+     "label": "Y-axis title",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "width",
+     "label": "Width",
+     "type": "number",
+     "value": 1280
+    },
+    {
+     "id": "height",
+     "label": "Height",
+     "type": "number",
+     "value": 800
+    }
+   ]
+  },
+  "chart-full": {
+   "kind": "tool",
+   "title": "Chart",
+   "inputs": [
+    {
+     "id": "data",
+     "label": "Data",
+     "type": "longtext",
+     "value": "Quarter,Coffee,Tea\nQ1,42,28"
+    },
+    {
+     "id": "renderMode",
+     "label": "Render",
+     "type": "select",
+     "value": "vector",
+     "options": [
+      {
+       "value": "vector",
+       "label": "Vector"
+      },
+      {
+       "value": "statistical",
+       "label": "Stats"
+      },
+      {
+       "value": "scene",
+       "label": "3-D"
+      },
+      {
+       "value": "cinematic",
+       "label": "Cinema"
+      }
+     ]
+    },
+    {
+     "id": "chartType",
+     "label": "Chart type",
+     "type": "select",
+     "value": "bar",
+     "options": [
+      {
+       "value": "bar",
+       "label": "Bar"
+      },
+      {
+       "value": "bar-horizontal",
+       "label": "Bar, horizontal"
+      },
+      {
+       "value": "lollipop",
+       "label": "Lollipop"
+      },
+      {
+       "value": "dumbbell",
+       "label": "Dumbbell"
+      },
+      {
+       "value": "bullet",
+       "label": "Bullet"
+      },
+      {
+       "value": "range-bar",
+       "label": "Range bars"
+      },
+      {
+       "value": "pareto",
+       "label": "Pareto"
+      },
+      {
+       "value": "radial-bar",
+       "label": "Radial bar"
+      },
+      {
+       "value": "radar",
+       "label": "Radar"
+      },
+      {
+       "value": "waffle",
+       "label": "Waffle"
+      },
+      {
+       "value": "line",
+       "label": "Line"
+      },
+      {
+       "value": "area",
+       "label": "Area"
+      },
+      {
+       "value": "slope",
+       "label": "Slope"
+      },
+      {
+       "value": "bump",
+       "label": "Bump"
+      },
+      {
+       "value": "stream",
+       "label": "Streamgraph"
+      },
+      {
+       "value": "waterfall",
+       "label": "Waterfall"
+      },
+      {
+       "value": "pie",
+       "label": "Pie"
+      },
+      {
+       "value": "donut",
+       "label": "Donut"
+      },
+      {
+       "value": "treemap",
+       "label": "Treemap"
+      },
+      {
+       "value": "pack",
+       "label": "Circle pack"
+      },
+      {
+       "value": "sunburst",
+       "label": "Sunburst"
+      },
+      {
+       "value": "icicle",
+       "label": "Icicle"
+      },
+      {
+       "value": "marimekko",
+       "label": "Marimekko"
+      },
+      {
+       "value": "funnel",
+       "label": "Funnel"
+      },
+      {
+       "value": "gauge",
+       "label": "Gauge"
+      },
+      {
+       "value": "histogram",
+       "label": "Histogram"
+      },
+      {
+       "value": "box",
+       "label": "Box plot"
+      },
+      {
+       "value": "violin",
+       "label": "Violin"
+      },
+      {
+       "value": "beeswarm",
+       "label": "Beeswarm"
+      },
+      {
+       "value": "heatmap",
+       "label": "Heatmap"
+      },
+      {
+       "value": "scatter",
+       "label": "Scatter"
+      },
+      {
+       "value": "parallel",
+       "label": "Parallel"
+      },
+      {
+       "value": "chord",
+       "label": "Chord"
+      },
+      {
+       "value": "polar",
+       "label": "Polar area"
+      },
+      {
+       "value": "wordcloud",
+       "label": "Word cloud"
+      }
+     ]
+    },
+    {
+     "id": "plotType",
+     "label": "Statistical form",
+     "type": "select",
+     "value": "dot-strip",
+     "options": [
+      {
+       "value": "dot-strip",
+       "label": "Editorial dot plot"
+      },
+      {
+       "value": "interval",
+       "label": "Interval / range"
+      },
+      {
+       "value": "candlestick",
+       "label": "Candlestick / OHLC"
+      },
+      {
+       "value": "range-band",
+       "label": "Range band"
+      },
+      {
+       "value": "difference-area",
+       "label": "Difference area"
+      },
+      {
+       "value": "indexed-change",
+       "label": "Indexed change"
+      },
+      {
+       "value": "small-multiples",
+       "label": "Small multiples"
+      },
+      {
+       "value": "control-band",
+       "label": "Control band"
+      },
+      {
+       "value": "box-observations",
+       "label": "Box + observations"
+      },
+      {
+       "value": "rug-histogram",
+       "label": "Histogram + rug"
+      },
+      {
+       "value": "distribution-facets",
+       "label": "Distribution facets"
+      },
+      {
+       "value": "density-ridges",
+       "label": "Density ridges"
+      },
+      {
+       "value": "ecdf",
+       "label": "Cumulative distribution"
+      },
+      {
+       "value": "hexbin",
+       "label": "Hexbin density"
+      },
+      {
+       "value": "density-contour",
+       "label": "Density contours"
+      },
+      {
+       "value": "regression",
+       "label": "Scatter + regression"
+      }
+     ]
+    },
+    {
+     "id": "sceneType",
+     "label": "3-D chart type",
+     "type": "select",
+     "value": "bar3d",
+     "options": [
+      {
+       "value": "bar3d",
+       "label": "Bars"
+      },
+      {
+       "value": "tiles3d",
+       "label": "Tiles"
+      },
+      {
+       "value": "blocks3d",
+       "label": "Unit blocks"
+      },
+      {
+       "value": "bubbles3d",
+       "label": "Bubbles"
+      },
+      {
+       "value": "area3d",
+       "label": "Walls"
+      },
+      {
+       "value": "waterfall3d",
+       "label": "Waterfall"
+      },
+      {
+       "value": "spiral3d",
+       "label": "Spiral"
+      },
+      {
+       "value": "donut3d",
+       "label": "Donut or pie"
+      },
+      {
+       "value": "rose3d",
+       "label": "Rose"
+      },
+      {
+       "value": "funnel3d",
+       "label": "Funnel or pyramid"
+      },
+      {
+       "value": "city3d",
+       "label": "City"
+      },
+      {
+       "value": "scatter3d",
+       "label": "Scatter"
+      },
+      {
+       "value": "surface3d",
+       "label": "Surface"
+      }
+     ]
+    },
+    {
+     "id": "cinematicType",
+     "label": "Cinematic form",
+     "type": "select",
+     "value": "flythrough3d",
+     "options": [
+      {
+       "value": "tour3d",
+       "label": "Spotlight tour"
+      },
+      {
+       "value": "countdown3d",
+       "label": "Countdown"
+      },
+      {
+       "value": "reveal3d",
+       "label": "Pull-back reveal"
+      },
+      {
+       "value": "tunnel3d",
+       "label": "Gate tunnel"
+      },
+      {
+       "value": "terrain3d",
+       "label": "Terrain flight"
+      },
+      {
+       "value": "flythrough3d",
+       "label": "Data flight"
+      },
+      {
+       "value": "ribbon3d",
+       "label": "Ribbon canyon"
+      },
+      {
+       "value": "constellation3d",
+       "label": "Constellation"
+      },
+      {
+       "value": "skyline3d",
+       "label": "Data skyline"
+      }
+     ]
+    },
+    {
+     "id": "chartStyle",
+     "label": "Style",
+     "type": "select",
+     "value": "brand-default",
+     "options": [
+      {
+       "value": "brand-default",
+       "label": "Design system"
+      },
+      {
+       "value": "editorial",
+       "label": "Editorial"
+      },
+      {
+       "value": "technical",
+       "label": "Technical"
+      },
+      {
+       "value": "signal",
+       "label": "Signal"
+      },
+      {
+       "value": "orbit",
+       "label": "Orbit"
+      },
+      {
+       "value": "poster",
+       "label": "Poster"
+      },
+      {
+       "value": "iso-vector",
+       "label": "Isometric"
+      },
+      {
+       "value": "studio-3d",
+       "label": "Studio 3-D"
+      },
+      {
+       "value": "glass-3d",
+       "label": "Glass 3-D"
+      }
+     ]
+    },
+    {
+     "id": "chartIntent",
+     "label": "What to show",
+     "type": "select",
+     "value": "manual",
+     "options": [
+      {
+       "value": "manual",
+       "label": "Choose the form myself"
+      },
+      {
+       "value": "auto",
+       "label": "Recommend from my data"
+      },
+      {
+       "value": "compare",
+       "label": "Compare values"
+      },
+      {
+       "value": "trend",
+       "label": "Show change over time"
+      },
+      {
+       "value": "composition",
+       "label": "Show parts of a whole"
+      },
+      {
+       "value": "distribution",
+       "label": "Understand a distribution"
+      },
+      {
+       "value": "relationship",
+       "label": "Explain a relationship"
+      },
+      {
+       "value": "uncertainty",
+       "label": "Show range or uncertainty"
+      },
+      {
+       "value": "story",
+       "label": "Tell a cinematic story"
+      }
+     ]
+    },
+    {
+     "id": "heading",
+     "label": "Title",
+     "type": "text",
+     "value": "Drinks"
+    },
+    {
+     "id": "subheading",
+     "label": "Subtitle / source",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "paretoCumulative",
+     "label": "Show cumulative percentage",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "paretoThreshold",
+     "label": "Cumulative reference (%)",
+     "type": "number",
+     "value": 80
+    },
+    {
+     "id": "bulletTarget",
+     "label": "Fallback target",
+     "type": "number",
+     "value": 100
+    },
+    {
+     "id": "bulletBands",
+     "label": "Show target bands",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "rangeMidpoint",
+     "label": "Show range midpoint",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "plotBins",
+     "label": "Bins / contour levels",
+     "type": "number",
+     "value": 20
+    },
+    {
+     "id": "plotBinWidth",
+     "label": "Hexagon size",
+     "type": "number",
+     "value": 24
+    },
+    {
+     "id": "plotBandwidth",
+     "label": "Density smoothing",
+     "type": "number",
+     "value": 20
+    },
+    {
+     "id": "plotShowRaw",
+     "label": "Show observations",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "plotConfidenceBand",
+     "label": "95% confidence band",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "plotFacetDirection",
+     "label": "Facet direction",
+     "type": "select",
+     "value": "rows",
+     "options": [
+      {
+       "value": "rows",
+       "label": "Rows - shared width"
+      },
+      {
+       "value": "columns",
+       "label": "Columns - side by side"
+      }
+     ]
+    },
+    {
+     "id": "flightSeries",
+     "label": "Camera follows",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "flightHeight",
+     "label": "Camera clearance",
+     "type": "number",
+     "value": 0.85
+    },
+    {
+     "id": "flightLookAhead",
+     "label": "Look ahead",
+     "type": "number",
+     "value": 1.5
+    },
+    {
+     "id": "flightBank",
+     "label": "Bank with change",
+     "type": "number",
+     "value": 10
+    },
+    {
+     "id": "flightFov",
+     "label": "Field of view",
+     "type": "number",
+     "value": 54
+    },
+    {
+     "id": "sceneLayout",
+     "label": "Arrangement",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Automatic"
+      },
+      {
+       "value": "grid",
+       "label": "Rows - one row per series"
+      },
+      {
+       "value": "grouped",
+       "label": "Side by side"
+      },
+      {
+       "value": "stacked",
+       "label": "Stacked towers"
+      },
+      {
+       "value": "ring",
+       "label": "Ring"
+      },
+      {
+       "value": "donut",
+       "label": "Donut"
+      },
+      {
+       "value": "pie",
+       "label": "Pie"
+      },
+      {
+       "value": "towers",
+       "label": "Towers - height shows the value too"
+      },
+      {
+       "value": "exploded",
+       "label": "Exploded pie"
+      },
+      {
+       "value": "funnel",
+       "label": "Funnel - widest at the top"
+      },
+      {
+       "value": "pyramid",
+       "label": "Pyramid - widest at the base"
+      }
+     ]
+    },
+    {
+     "id": "sceneHighlight",
+     "label": "Highlight",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "scenePose",
+     "label": "Camera",
+     "type": "select",
+     "value": "hero",
+     "options": [
+      {
+       "value": "hero",
+       "label": "Hero - three-quarter view"
+      },
+      {
+       "value": "low",
+       "label": "Low angle - tall and dramatic"
+      },
+      {
+       "value": "high",
+       "label": "High overview"
+      },
+      {
+       "value": "front",
+       "label": "Straight on"
+      },
+      {
+       "value": "side",
+       "label": "From the side"
+      },
+      {
+       "value": "top",
+       "label": "Top down"
+      },
+      {
+       "value": "iso",
+       "label": "Isometric"
+      },
+      {
+       "value": "custom",
+       "label": "Custom angle"
+      }
+     ]
+    },
+    {
+     "id": "cameraAzimuth",
+     "label": "Camera angle",
+     "type": "number",
+     "value": 38
+    },
+    {
+     "id": "cameraElevation",
+     "label": "Camera elevation",
+     "type": "number",
+     "value": 24
+    },
+    {
+     "id": "cameraProjection",
+     "label": "Lens",
+     "type": "select",
+     "value": "perspective",
+     "options": [
+      {
+       "value": "perspective",
+       "label": "Standard"
+      },
+      {
+       "value": "wide",
+       "label": "Wide - deep perspective"
+      },
+      {
+       "value": "long",
+       "label": "Long - flattened depth"
+      },
+      {
+       "value": "orthographic",
+       "label": "Flat - no perspective"
+      }
+     ]
+    },
+    {
+     "id": "sceneFraming",
+     "label": "Framing",
+     "type": "select",
+     "value": "fit",
+     "options": [
+      {
+       "value": "fit",
+       "label": "Fill the frame"
+      },
+      {
+       "value": "close",
+       "label": "Close-up - crop in on the focus"
+      },
+      {
+       "value": "room",
+       "label": "Room to breathe"
+      }
+     ]
+    },
+    {
+     "id": "sceneStage",
+     "label": "Stage",
+     "type": "select",
+     "value": "studio",
+     "options": [
+      {
+       "value": "studio",
+       "label": "Studio - floor and wall in one colour"
+      },
+      {
+       "value": "floor",
+       "label": "Floor with grid"
+      },
+      {
+       "value": "float",
+       "label": "Floating - no floor"
+      },
+      {
+       "value": "plinth",
+       "label": "Plinth"
+      },
+      {
+       "value": "night",
+       "label": "Night - deep backdrop"
+      }
+     ]
+    },
+    {
+     "id": "sceneMaterial",
+     "label": "Finish",
+     "type": "select",
+     "value": "matte",
+     "options": [
+      {
+       "value": "accurate",
+       "label": "Flat colour - exact swatches"
+      },
+      {
+       "value": "matte",
+       "label": "Matte"
+      },
+      {
+       "value": "satin",
+       "label": "Satin"
+      },
+      {
+       "value": "gloss",
+       "label": "Gloss"
+      },
+      {
+       "value": "metal",
+       "label": "Metal"
+      },
+      {
+       "value": "clay",
+       "label": "Clay"
+      },
+      {
+       "value": "glass",
+       "label": "Glass"
+      },
+      {
+       "value": "glow",
+       "label": "Glow"
+      },
+      {
+       "value": "custom",
+       "label": "Custom - set roughness and metal"
+      }
+     ]
+    },
+    {
+     "id": "sceneRoughness",
+     "label": "Roughness",
+     "type": "number",
+     "value": 0.58
+    },
+    {
+     "id": "sceneMetalness",
+     "label": "Metalness",
+     "type": "number",
+     "value": 0.04
+    },
+    {
+     "id": "sceneShadows",
+     "label": "Shadows",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "hasHeader",
+     "label": "First row is a header",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "delimiter",
+     "label": "Column separator",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto-detect"
+      },
+      {
+       "value": "comma",
+       "label": "Comma  ,"
+      },
+      {
+       "value": "tab",
+       "label": "Tab"
+      },
+      {
+       "value": "semicolon",
+       "label": "Semicolon  ;"
+      },
+      {
+       "value": "pipe",
+       "label": "Pipe  |"
+      }
+     ]
+    },
+    {
+     "id": "transpose",
+     "label": "Swap rows & columns",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "labelColumn",
+     "label": "Category column (X)",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "seriesColumns",
+     "label": "Value columns (Y)",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "pivotColumn",
+     "label": "Split into series (colour)",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "zColumn",
+     "label": "Z / depth",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "sizeColumn",
+     "label": "Size",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "annotations",
+     "label": "Annotations",
+     "type": "longtext",
+     "value": ""
+    },
+    {
+     "id": "titleSize",
+     "label": "Title text size",
+     "type": "number",
+     "value": 34
+    },
+    {
+     "id": "titleWeight",
+     "label": "Title weight",
+     "type": "number",
+     "value": 500
+    },
+    {
+     "id": "titlePosition",
+     "label": "Title position",
+     "type": "select",
+     "value": "top",
+     "options": [
+      {
+       "value": "top",
+       "label": "Top"
+      },
+      {
+       "value": "bottom",
+       "label": "Bottom"
+      }
+     ]
+    },
+    {
+     "id": "titleAlign",
+     "label": "Title alignment",
+     "type": "select",
+     "value": "left",
+     "options": [
+      {
+       "value": "left",
+       "label": "Left"
+      },
+      {
+       "value": "center",
+       "label": "Centre"
+      },
+      {
+       "value": "right",
+       "label": "Right"
+      }
+     ]
+    },
+    {
+     "id": "showValues",
+     "label": "Show data labels",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "valueSize",
+     "label": "Data label size",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "valueOffset",
+     "label": "Data label distance",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "valueWeight",
+     "label": "Data label weight",
+     "type": "select",
+     "value": "600",
+     "options": [
+      {
+       "value": "400",
+       "label": "Regular"
+      },
+      {
+       "value": "500",
+       "label": "Medium"
+      },
+      {
+       "value": "600",
+       "label": "Semibold"
+      },
+      {
+       "value": "700",
+       "label": "Bold"
+      },
+      {
+       "value": "800",
+       "label": "Heavy"
+      }
+     ]
+    },
+    {
+     "id": "valueColor",
+     "label": "Data label colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "labelSize",
+     "label": "Label text size",
+     "type": "number",
+     "value": 22
+    },
+    {
+     "id": "labelWeight",
+     "label": "Label weight",
+     "type": "number",
+     "value": 500
+    },
+    {
+     "id": "axisTitleSize",
+     "label": "Axis title size",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "axisTitleWeight",
+     "label": "Axis title weight",
+     "type": "select",
+     "value": "600",
+     "options": [
+      {
+       "value": "400",
+       "label": "Regular"
+      },
+      {
+       "value": "500",
+       "label": "Medium"
+      },
+      {
+       "value": "600",
+       "label": "Semibold"
+      },
+      {
+       "value": "700",
+       "label": "Bold"
+      },
+      {
+       "value": "800",
+       "label": "Heavy"
+      }
+     ]
+    },
+    {
+     "id": "axisTitleColor",
+     "label": "Axis title colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "showLegend",
+     "label": "Show legend",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "legendPosition",
+     "label": "Legend position",
+     "type": "select",
+     "value": "bc",
+     "options": [
+      {
+       "value": "tl",
+       "label": "Top · left"
+      },
+      {
+       "value": "tc",
+       "label": "Top · centre"
+      },
+      {
+       "value": "tr",
+       "label": "Top · right"
+      },
+      {
+       "value": "bl",
+       "label": "Bottom · left"
+      },
+      {
+       "value": "bc",
+       "label": "Bottom · centre"
+      },
+      {
+       "value": "br",
+       "label": "Bottom · right"
+      },
+      {
+       "value": "lt",
+       "label": "Left · top"
+      },
+      {
+       "value": "lc",
+       "label": "Left · centre"
+      },
+      {
+       "value": "lb",
+       "label": "Left · bottom"
+      },
+      {
+       "value": "rt",
+       "label": "Right · top"
+      },
+      {
+       "value": "rc",
+       "label": "Right · centre"
+      },
+      {
+       "value": "rb",
+       "label": "Right · bottom"
+      }
+     ]
+    },
+    {
+     "id": "legendTextSize",
+     "label": "Legend text size (0 = auto)",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "legendSwatchSize",
+     "label": "Indicator size (0 = auto)",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "legendGap",
+     "label": "Legend item gap",
+     "type": "number",
+     "value": 24
+    },
+    {
+     "id": "legendRadius",
+     "label": "Indicator radius",
+     "type": "number",
+     "value": 3
+    },
+    {
+     "id": "legendMono",
+     "label": "Monospace",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "legendBold",
+     "label": "Bold",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "legendItalic",
+     "label": "Italic",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "legendColor",
+     "label": "Legend text colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette",
+     "label": "Palette",
+     "type": "select",
+     "value": "ordered",
+     "options": [
+      {
+       "value": "ordered",
+       "label": "Design system - ordered"
+      },
+      {
+       "value": "roles",
+       "label": "Design system - colour roles first"
+      },
+      {
+       "value": "suse",
+       "label": "Design system - categorical"
+      },
+      {
+       "value": "seed",
+       "label": "From a base colour"
+      },
+      {
+       "value": "pine",
+       "label": "Design system - sequential"
+      },
+      {
+       "value": "waterhole",
+       "label": "Design system - sequential (2nd hue)"
+      },
+      {
+       "value": "warm",
+       "label": "Warm (design system tint)"
+      },
+      {
+       "value": "cool",
+       "label": "Cool (design system tint)"
+      },
+      {
+       "value": "diverging",
+       "label": "Diverging (design system)"
+      },
+      {
+       "value": "mono",
+       "label": "Monochrome (design system)"
+      }
+     ]
+    },
+    {
+     "id": "paletteSeed",
+     "label": "Base colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "paletteBlend",
+     "label": "Colour interpolation",
+     "type": "select",
+     "value": "smooth",
+     "options": [
+      {
+       "value": "smooth",
+       "label": "Smooth (perceptually even)"
+      },
+      {
+       "value": "vivid",
+       "label": "Vivid (keeps chroma)"
+      },
+      {
+       "value": "srgb",
+       "label": "sRGB (classic)"
+      }
+     ]
+    },
+    {
+     "id": "paletteBlendTo",
+     "label": "Second colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "hueRoute",
+     "label": "Hue direction",
+     "type": "select",
+     "value": "short",
+     "options": [
+      {
+       "value": "short",
+       "label": "Short way"
+      },
+      {
+       "value": "long",
+       "label": "Long way round"
+      }
+     ]
+    },
+    {
+     "id": "colorBy",
+     "label": "Colour by",
+     "type": "select",
+     "value": "series",
+     "options": [
+      {
+       "value": "series",
+       "label": "Series"
+      },
+      {
+       "value": "category",
+       "label": "Category"
+      },
+      {
+       "value": "value",
+       "label": "Value - colourway ramp"
+      }
+     ]
+    },
+    {
+     "id": "barStyle",
+     "label": "Bar look",
+     "type": "select",
+     "value": "flat",
+     "options": [
+      {
+       "value": "flat",
+       "label": "Flat"
+      },
+      {
+       "value": "iso3d",
+       "label": "3-D (extruded)"
+      }
+     ]
+    },
+    {
+     "id": "pieStyle",
+     "label": "Pie look",
+     "type": "select",
+     "value": "flat",
+     "options": [
+      {
+       "value": "flat",
+       "label": "Flat"
+      },
+      {
+       "value": "iso3d",
+       "label": "3-D (tilted)"
+      }
+     ]
+    },
+    {
+     "id": "depth3d",
+     "label": "3-D depth (px, 0 = auto)",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "shadow",
+     "label": "Shadow / depth",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "soft",
+       "label": "Soft"
+      },
+      {
+       "value": "medium",
+       "label": "Medium"
+      },
+      {
+       "value": "strong",
+       "label": "Strong"
+      },
+      {
+       "value": "glow",
+       "label": "Glow (colour halo)"
+      }
+     ]
+    },
+    {
+     "id": "differentiate",
+     "label": "Differentiate series by",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto (patterns for a monochrome palette)"
+      },
+      {
+       "value": "colour",
+       "label": "Colour only"
+      },
+      {
+       "value": "both",
+       "label": "Colour + pattern"
+      }
+     ]
+    },
+    {
+     "id": "colorOverrides",
+     "label": "Highlighted values",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "transparentBg",
+     "label": "Transparent background",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "background",
+     "label": "Background",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "textColor",
+     "label": "Text & axis colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "strokeWidth",
+     "label": "Mark outline width",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "strokeColor",
+     "label": "Mark outline colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette1",
+     "label": "Colour 1",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette2",
+     "label": "Colour 2",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette3",
+     "label": "Colour 3",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette4",
+     "label": "Colour 4",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette5",
+     "label": "Colour 5",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "palette6",
+     "label": "Colour 6",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "stackMode",
+     "label": "Series layout",
+     "type": "select",
+     "value": "grouped",
+     "options": [
+      {
+       "value": "grouped",
+       "label": "Grouped (side by side)"
+      },
+      {
+       "value": "stacked",
+       "label": "Stacked"
+      },
+      {
+       "value": "stacked100",
+       "label": "Stacked 100%"
+      }
+     ]
+    },
+    {
+     "id": "curve",
+     "label": "Line shape",
+     "type": "select",
+     "value": "monotone",
+     "options": [
+      {
+       "value": "linear",
+       "label": "Straight"
+      },
+      {
+       "value": "monotone",
+       "label": "Smooth (monotone)"
+      },
+      {
+       "value": "natural",
+       "label": "Smooth (natural)"
+      },
+      {
+       "value": "catmullRom",
+       "label": "Smooth (Catmull–Rom)"
+      },
+      {
+       "value": "cardinal",
+       "label": "Smooth (cardinal)"
+      },
+      {
+       "value": "basis",
+       "label": "Smooth (basis)"
+      },
+      {
+       "value": "step",
+       "label": "Step (mid)"
+      },
+      {
+       "value": "stepBefore",
+       "label": "Step (before)"
+      },
+      {
+       "value": "stepAfter",
+       "label": "Step (after)"
+      },
+      {
+       "value": "bumpX",
+       "label": "Bump"
+      }
+     ]
+    },
+    {
+     "id": "showPoints",
+     "label": "Show point markers",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "pointSize",
+     "label": "Point size",
+     "type": "number",
+     "value": 10
+    },
+    {
+     "id": "sizeBy",
+     "label": "Bubble size",
+     "type": "select",
+     "value": "uniform",
+     "options": [
+      {
+       "value": "uniform",
+       "label": "Uniform dots"
+      },
+      {
+       "value": "auto",
+       "label": "By 3rd number column (bubble)"
+      }
+     ]
+    },
+    {
+     "id": "lineWidth",
+     "label": "Line width",
+     "type": "number",
+     "value": 3
+    },
+    {
+     "id": "fillOpacity",
+     "label": "Fill opacity %",
+     "type": "number",
+     "value": 85
+    },
+    {
+     "id": "donutRadius",
+     "label": "Inner radius (hole)",
+     "type": "number",
+     "value": 0.55
+    },
+    {
+     "id": "sliceGap",
+     "label": "Gap between slices",
+     "type": "number",
+     "value": 1
+    },
+    {
+     "id": "cornerRadius",
+     "label": "Corner radius",
+     "type": "number",
+     "value": 6
+    },
+    {
+     "id": "barPadding",
+     "label": "Bar spacing",
+     "type": "number",
+     "value": 0.2
+    },
+    {
+     "id": "barGap",
+     "label": "Series gap",
+     "type": "number",
+     "value": 0.08
+    },
+    {
+     "id": "barThickness",
+     "label": "Bar thickness",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "binCount",
+     "label": "Bins (0 = auto)",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "sort",
+     "label": "Sort",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "As entered"
+      },
+      {
+       "value": "desc",
+       "label": "Largest first"
+      },
+      {
+       "value": "asc",
+       "label": "Smallest first"
+      },
+      {
+       "value": "alpha",
+       "label": "A to Z by label"
+      }
+     ]
+    },
+    {
+     "id": "labelLayout",
+     "label": "Category label layout",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto-fit"
+      },
+      {
+       "value": "horizontal",
+       "label": "Horizontal"
+      },
+      {
+       "value": "angled",
+       "label": "Angled (45°)"
+      },
+      {
+       "value": "wrap",
+       "label": "Wrap to lines"
+      }
+     ]
+    },
+    {
+     "id": "labelReserve",
+     "label": "Label area (%, 0 = auto)",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "labelLines",
+     "label": "Max label lines",
+     "type": "number",
+     "value": 2
+    },
+    {
+     "id": "yScaleType",
+     "label": "Value scale",
+     "type": "select",
+     "value": "linear",
+     "options": [
+      {
+       "value": "linear",
+       "label": "Linear"
+      },
+      {
+       "value": "log",
+       "label": "Logarithmic"
+      },
+      {
+       "value": "sqrt",
+       "label": "Square-root"
+      }
+     ]
+    },
+    {
+     "id": "yZero",
+     "label": "Start value axis at zero",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "yMax",
+     "label": "Value axis max (0 = auto)",
+     "type": "number",
+     "value": 0
+    },
+    {
+     "id": "showGrid",
+     "label": "Gridlines",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "showAxes",
+     "label": "Axis lines & ticks",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "tickCount",
+     "label": "Approx. tick count",
+     "type": "number",
+     "value": 5
+    },
+    {
+     "id": "numberFormat",
+     "label": "Number format",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto"
+      },
+      {
+       "value": "si",
+       "label": "SI (1.2k, 3.4M)"
+      },
+      {
+       "value": "comma",
+       "label": "Thousands (1,234)"
+      },
+      {
+       "value": "integer",
+       "label": "Integer"
+      },
+      {
+       "value": "decimal1",
+       "label": "1 decimal"
+      },
+      {
+       "value": "decimal2",
+       "label": "2 decimals"
+      },
+      {
+       "value": "percent",
+       "label": "Percent"
+      },
+      {
+       "value": "currency",
+       "label": "Currency (€)"
+      }
+     ]
+    },
+    {
+     "id": "xTitle",
+     "label": "X-axis title",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "yTitle",
+     "label": "Y-axis title",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "timeAxis",
+     "label": "Time axis",
+     "type": "select",
+     "value": "auto",
+     "options": [
+      {
+       "value": "auto",
+       "label": "Auto-detect dates"
+      },
+      {
+       "value": "on",
+       "label": "On (parse dates)"
+      },
+      {
+       "value": "off",
+       "label": "Off (categories)"
+      }
+     ]
+    },
+    {
+     "id": "reference",
+     "label": "Reference lines & bands",
+     "type": "longtext",
+     "value": ""
+    },
+    {
+     "id": "trend",
+     "label": "Trend / fit line",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "linear",
+       "label": "Linear (least squares)"
+      },
+      {
+       "value": "poly2",
+       "label": "Quadratic curve"
+      },
+      {
+       "value": "exp",
+       "label": "Exponential"
+      },
+      {
+       "value": "log",
+       "label": "Logarithmic"
+      },
+      {
+       "value": "power",
+       "label": "Power"
+      },
+      {
+       "value": "movavg",
+       "label": "Moving average"
+      }
+     ]
+    },
+    {
+     "id": "errorColumn",
+     "label": "Uncertainty / error",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "spotlight",
+     "label": "Spotlight each category",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "frameColumn",
+     "label": "Frame / time",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "motionPreset",
+     "label": "Scene motion",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "Still"
+      },
+      {
+       "value": "reveal",
+       "label": "Reveal data"
+      },
+      {
+       "value": "stagger",
+       "label": "Rise one by one"
+      },
+      {
+       "value": "orbit",
+       "label": "Orbit camera"
+      },
+      {
+       "value": "arc",
+       "label": "Sweep across and back"
+      },
+      {
+       "value": "reveal-orbit",
+       "label": "Reveal + orbit"
+      }
+     ]
+    },
+    {
+     "id": "plotMotionPreset",
+     "label": "Statistical motion",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "Still"
+      },
+      {
+       "value": "reveal",
+       "label": "Reveal across the plot"
+      },
+      {
+       "value": "stagger",
+       "label": "Build mark by mark"
+      }
+     ]
+    },
+    {
+     "id": "animSpeed",
+     "label": "Seconds per frame",
+     "type": "number",
+     "value": 1.5
+    },
+    {
+     "id": "frameLabelShow",
+     "label": "Show frame label",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "frameLabelSize",
+     "label": "Frame label size",
+     "type": "number",
+     "value": 36
+    },
+    {
+     "id": "frameLabelWeight",
+     "label": "Frame label weight",
+     "type": "select",
+     "value": "700",
+     "options": [
+      {
+       "value": "400",
+       "label": "Regular"
+      },
+      {
+       "value": "500",
+       "label": "Medium"
+      },
+      {
+       "value": "600",
+       "label": "Semibold"
+      },
+      {
+       "value": "700",
+       "label": "Bold"
+      },
+      {
+       "value": "800",
+       "label": "Heavy"
+      }
+     ]
+    },
+    {
+     "id": "frameLabelColor",
+     "label": "Frame label colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "frameLabelPos",
+     "label": "Frame label position",
+     "type": "select",
+     "value": "tr",
+     "options": [
+      {
+       "value": "tl",
+       "label": "Top left"
+      },
+      {
+       "value": "tr",
+       "label": "Top right"
+      },
+      {
+       "value": "bl",
+       "label": "Bottom left"
+      },
+      {
+       "value": "br",
+       "label": "Bottom right"
+      }
+     ]
+    },
+    {
+     "id": "animEase",
+     "label": "Motion",
+     "type": "select",
+     "value": "smooth",
+     "options": [
+      {
+       "value": "smooth",
+       "label": "Smooth (hold + ease)"
+      },
+      {
+       "value": "linear",
+       "label": "Linear (constant)"
+      },
+      {
+       "value": "steps",
+       "label": "Steps (snap between frames)"
+      }
+     ]
+    },
+    {
+     "id": "animDirection",
+     "label": "Loop style",
+     "type": "select",
+     "value": "loop",
+     "options": [
+      {
+       "value": "loop",
+       "label": "Loop (jump back to start)"
+      },
+      {
+       "value": "bounce",
+       "label": "Bounce (play back in reverse)"
+      }
+     ]
+    },
+    {
+     "id": "width",
+     "label": "Width",
+     "type": "number",
+     "value": 1280
+    },
+    {
+     "id": "height",
+     "label": "Height",
+     "type": "number",
+     "value": 800
+    }
+   ]
+  },
+  "quote-card": {
+   "kind": "tool",
+   "title": "Quote",
+   "inputs": [
+    {
+     "id": "quote",
+     "label": "Quote",
+     "type": "longtext",
+     "value": "The best tools disappear, so the work can speak."
+    },
+    {
+     "id": "phrase",
+     "label": "Phrase to emphasise",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "name",
+     "label": "Name",
+     "type": "text",
+     "value": "Maya Lindqvist"
+    },
+    {
+     "id": "role",
+     "label": "Role",
+     "type": "text",
+     "value": "Head of Product, Northline Studio"
+    },
+    {
+     "id": "ground",
+     "label": "Ground",
+     "type": "select",
+     "value": "lead",
+     "options": [
+      {
+       "value": "lead",
+       "label": "Lead colour"
+      },
+      {
+       "value": "ink",
+       "label": "Ink"
+      },
+      {
+       "value": "paper",
+       "label": "Paper"
+      }
+     ]
+    },
+    {
+     "id": "brandLogo",
+     "label": "Brand logo",
+     "type": "boolean",
+     "value": false
+    },
+    {
+     "id": "logoSize",
+     "label": "Logo size",
+     "type": "select",
+     "value": "standard",
+     "options": [
+      {
+       "value": "small",
+       "label": "Small"
+      },
+      {
+       "value": "standard",
+       "label": "Standard"
+      },
+      {
+       "value": "large",
+       "label": "Large"
+      }
+     ]
+    },
+    {
+     "id": "ornament",
+     "label": "Ornament",
+     "type": "select",
+     "value": "standard",
+     "options": [
+      {
+       "value": "standard",
+       "label": "Standard"
+      },
+      {
+       "value": "plain",
+       "label": "Plain"
+      }
+     ]
+    },
+    {
+     "id": "layout",
+     "label": "Layout",
+     "type": "select",
+     "value": "beside",
+     "options": [
+      {
+       "value": "beside",
+       "label": "Beside a picture"
+      },
+      {
+       "value": "centred",
+       "label": "Words only"
+      },
+      {
+       "value": "type",
+       "label": "Big type"
+      },
+      {
+       "value": "glyph",
+       "label": "Big quotation mark"
+      },
+      {
+       "value": "pull",
+       "label": "Pull quote"
+      },
+      {
+       "value": "citation",
+       "label": "Citation"
+      },
+      {
+       "value": "portrait",
+       "label": "Portrait"
+      },
+      {
+       "value": "marker",
+       "label": "Marker"
+      }
+     ]
+    },
+    {
+     "id": "source",
+     "label": "Source",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "publication",
+     "label": "Publication",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "date",
+     "label": "Date",
+     "type": "text",
+     "value": ""
+    },
+    {
+     "id": "url",
+     "label": "Link",
+     "type": "url",
+     "value": ""
+    },
+    {
+     "id": "motion",
+     "label": "Motion",
+     "type": "select",
+     "value": "none",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "word",
+       "label": "Word by word"
+      },
+      {
+       "value": "line",
+       "label": "Line by line"
+      },
+      {
+       "value": "sweep",
+       "label": "Marker sweep"
+      },
+      {
+       "value": "draw",
+       "label": "Graphic first"
+      }
+     ]
+    }
+   ]
+  },
+  "street-map": {
+   "kind": "tool",
+   "title": "Street Map",
+   "inputs": [
+    {
+     "id": "city",
+     "label": "City",
+     "type": "select",
+     "value": "nuremberg",
+     "options": [
+      {
+       "value": "amsterdam",
+       "label": "Amsterdam"
+      },
+      {
+       "value": "athens",
+       "label": "Athens"
+      },
+      {
+       "value": "bangkok",
+       "label": "Bangkok"
+      },
+      {
+       "value": "barcelona",
+       "label": "Barcelona"
+      },
+      {
+       "value": "beijing",
+       "label": "Beijing"
+      },
+      {
+       "value": "berlin",
+       "label": "Berlin"
+      },
+      {
+       "value": "brisbane",
+       "label": "Brisbane"
+      },
+      {
+       "value": "brussels",
+       "label": "Brussels"
+      },
+      {
+       "value": "budapest",
+       "label": "Budapest"
+      },
+      {
+       "value": "buenosaires",
+       "label": "Buenos Aires"
+      },
+      {
+       "value": "cairo",
+       "label": "Cairo"
+      },
+      {
+       "value": "capetown",
+       "label": "Cape Town"
+      },
+      {
+       "value": "chicago",
+       "label": "Chicago"
+      },
+      {
+       "value": "copenhagen",
+       "label": "Copenhagen"
+      },
+      {
+       "value": "delhi",
+       "label": "Delhi"
+      },
+      {
+       "value": "dubai",
+       "label": "Dubai"
+      },
+      {
+       "value": "dublin",
+       "label": "Dublin"
+      },
+      {
+       "value": "edinburgh",
+       "label": "Edinburgh"
+      },
+      {
+       "value": "helsinki",
+       "label": "Helsinki"
+      },
+      {
+       "value": "hongkong",
+       "label": "Hong Kong"
+      },
+      {
+       "value": "istanbul",
+       "label": "Istanbul"
+      },
+      {
+       "value": "kualalumpur",
+       "label": "Kuala Lumpur"
+      },
+      {
+       "value": "lisbon",
+       "label": "Lisbon"
+      },
+      {
+       "value": "london",
+       "label": "London"
+      },
+      {
+       "value": "losangeles",
+       "label": "Los Angeles"
+      },
+      {
+       "value": "madrid",
+       "label": "Madrid"
+      },
+      {
+       "value": "mexicocity",
+       "label": "Mexico City"
+      },
+      {
+       "value": "moscow",
+       "label": "Moscow"
+      },
+      {
+       "value": "mumbai",
+       "label": "Mumbai"
+      },
+      {
+       "value": "munich",
+       "label": "Munich"
+      },
+      {
+       "value": "newyork",
+       "label": "New York"
+      },
+      {
+       "value": "noosa",
+       "label": "Noosa"
+      },
+      {
+       "value": "nuremberg",
+       "label": "Nuremberg"
+      },
+      {
+       "value": "oslo",
+       "label": "Oslo"
+      },
+      {
+       "value": "paris",
+       "label": "Paris"
+      },
+      {
+       "value": "prague",
+       "label": "Prague"
+      },
+      {
+       "value": "provo",
+       "label": "Provo"
+      },
+      {
+       "value": "riodejaneiro",
+       "label": "Rio de Janeiro"
+      },
+      {
+       "value": "rome",
+       "label": "Rome"
+      },
+      {
+       "value": "sanfrancisco",
+       "label": "San Francisco"
+      },
+      {
+       "value": "saopaulo",
+       "label": "São Paulo"
+      },
+      {
+       "value": "seoul",
+       "label": "Seoul"
+      },
+      {
+       "value": "shanghai",
+       "label": "Shanghai"
+      },
+      {
+       "value": "singapore",
+       "label": "Singapore"
+      },
+      {
+       "value": "stockholm",
+       "label": "Stockholm"
+      },
+      {
+       "value": "sydney",
+       "label": "Sydney"
+      },
+      {
+       "value": "tokyo",
+       "label": "Tokyo"
+      },
+      {
+       "value": "toronto",
+       "label": "Toronto"
+      },
+      {
+       "value": "vancouver",
+       "label": "Vancouver"
+      },
+      {
+       "value": "vienna",
+       "label": "Vienna"
+      },
+      {
+       "value": "warsaw",
+       "label": "Warsaw"
+      },
+      {
+       "value": "washington",
+       "label": "Washington, DC"
+      },
+      {
+       "value": "zurich",
+       "label": "Zurich"
+      }
+     ]
+    },
+    {
+     "id": "theme",
+     "label": "Theme",
+     "type": "select",
+     "value": "light",
+     "options": [
+      {
+       "value": "light",
+       "label": "Light"
+      },
+      {
+       "value": "dark",
+       "label": "Dark"
+      }
+     ]
+    },
+    {
+     "id": "minorRoadWeight",
+     "label": "Minor road weight",
+     "type": "number",
+     "value": 6.02
+    },
+    {
+     "id": "majorRoadWeight",
+     "label": "Major road weight",
+     "type": "number",
+     "value": 5.46
+    },
+    {
+     "id": "showWater",
+     "label": "Show water",
+     "type": "boolean",
+     "value": true
+    },
+    {
+     "id": "waterWeight",
+     "label": "Waterway weight",
+     "type": "number",
+     "value": 6.72
+    },
+    {
+     "id": "roadColor",
+     "label": "Road colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "waterColor",
+     "label": "Water colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "background",
+     "label": "Background",
+     "type": "color",
+     "value": "transparent"
+    },
+    {
+     "id": "route",
+     "label": "Route (GPX)",
+     "type": "longtext",
+     "value": ""
+    },
+    {
+     "id": "routeColor",
+     "label": "Route colour",
+     "type": "color",
+     "value": ""
+    },
+    {
+     "id": "routeWidth",
+     "label": "Route weight",
+     "type": "number",
+     "value": 3
+    },
+    {
+     "id": "view",
+     "label": "Map viewport",
+     "type": "text",
+     "value": ""
+    }
+   ]
+  }
+ }
+}

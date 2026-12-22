@@ -314,7 +314,7 @@ function boxShapeOf(b: Box, wField: string, hField: string): BoxShapeKind {
 }
 
 /** Human-friendly fallback label for an unnamed layer, derived from its kind and shape. */
-function layerDefaultName(b: Box, kind: string, frameKind: string, wField: string, hField: string): string {
+export function layerDefaultName(b: Box, kind: string, frameKind: string, wField: string, hField: string): string {
   if (kind === frameKind) return t('Artboard');
   if (kind === 'box') {
     switch (boxShapeOf(b, wField, hField)) {
