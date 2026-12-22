@@ -7,7 +7,7 @@
  * a value (an event listener), goes through `ta.<module>.<fn>`. Extracted verbatim
  * from renderActions() by scripts/split-closure.ts.
  */
-import { composeSong, cuesToSrt, cuesToVtt, generatedSongSpec } from '@lolly/engine';
+import { assetVersionPin, composeSong, cuesToSrt, cuesToVtt, generatedSongSpec, type AssetVersionPin } from '@lolly/engine';
 import { formatCaptions } from '../../lib/caption-format.ts';
 import { pcmToWavBlob } from '../../lib/pcm-wav.ts';
 import { stashedTranscript } from '../../lib/stt-job.ts';
@@ -20,7 +20,7 @@ import { bindOp, type ActionsCtx } from './context.ts';
 // The tool's own audio slot (assetType 'audio'), read LIVE from the model so the
 // popup always reflects the current sidebar pick. Returns the narrow ref shape
 // the bed paths need; null when the slot is empty or the tool has none.
-export const toolAudioRef = (ta: ActionsCtx): { id?: string; url?: string; format?: string } | null => {
+export const toolAudioRef = (ta: ActionsCtx): { id?: string; url?: string; format?: string; pin?: AssetVersionPin } | null => {
   const { runtime } = ta;
   const v = runtime.getModel().find((i) => i.type === 'asset' && i.assetType === 'audio')?.value;
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
@@ -29,6 +29,7 @@ export const toolAudioRef = (ta: ActionsCtx): { id?: string; url?: string; forma
     id: typeof r.id === 'string' ? r.id : undefined,
     url: typeof r.url === 'string' ? r.url : undefined,
     format: typeof r.format === 'string' ? r.format : undefined,
+    pin: assetVersionPin(r),
   };
   return ref.id || ref.url ? ref : null;
 };
@@ -42,7 +43,7 @@ export async function resolveToolAudio(ta: ActionsCtx): Promise<{ url: string; f
   if (!ref) return null;
   if (ref.id) {
     try {
-      const r = await host.assets.get(ref.id);
+      const r = await host.assets.get(ref.id, ref.pin);
       if (r?.url) return { url: r.url, format: r.format, ...(r.meta ? { meta: r.meta } : {}) };
     } catch {
       /* not in the store (transient ref) - fall back to its own url */

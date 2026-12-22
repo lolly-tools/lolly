@@ -43,7 +43,7 @@ function bench() {
 
 test('quotes are the words alone, with the sample speaker cleared', async () => {
   const { deps, cuts } = bench();
-  const rows = await momentRows(rec, spans, { quotes: true, audiograms: false }, deps);
+  const rows = await momentRows(rec, spans, { quotes: true, audiograms: false, credentials: true }, deps);
   assert.deepEqual(rows.map((r) => r.values), spans.map((s) => ({ quote: s.quote, name: '', role: '' })));
   assert.deepEqual(rows.map((r) => r.filename), ['Team talk_2026-01-quote', 'Team talk_2026-02-quote']);
   assert.equal(cuts.length, 0, 'no sound is cut for a picture');
@@ -51,7 +51,7 @@ test('quotes are the words alone, with the sample speaker cleared', async () => 
 
 test('an audiogram gets its own clip and captions timed from the start of that clip', async () => {
   const { deps, cuts, stored } = bench();
-  const rows = await momentRows(rec, spans, { quotes: true, audiograms: true }, deps);
+  const rows = await momentRows(rec, spans, { quotes: true, audiograms: true, credentials: false }, deps);
   assert.deepEqual(rows.map((r) => r.toolId), ['quote-card', 'quote-card', 'audiogram', 'audiogram']);
   assert.equal(stored.size, 2);
   const second = rows[3]!;
@@ -112,13 +112,13 @@ test('a failed write leaves no clip behind', async () => {
   const upload = deps.host.assets._uploadUserAsset!;
   deps.host.assets._deleteUserAsset = async (id) => { stored.delete(id); };
   deps.host.assets._uploadUserAsset = async (r) => { if (stored.size) throw new Error('Storage is full.'); await upload(r); };
-  await assert.rejects(momentRows(rec, spans, { quotes: false, audiograms: true }, deps), /Storage is full/);
+  await assert.rejects(momentRows(rec, spans, { quotes: false, audiograms: true, credentials: false }, deps), /Storage is full/);
   assert.equal(stored.size, 0);
 });
 
 test('a recording closed while it is cut writes nothing', async () => {
   const { deps, stored, cuts } = bench();
-  await assert.rejects(momentRows(rec, spans, { quotes: false, audiograms: true }, { ...deps, live: () => cuts.length < 2 }), { name: 'AbortError' });
+  await assert.rejects(momentRows(rec, spans, { quotes: false, audiograms: true, credentials: false }, { ...deps, live: () => cuts.length < 2 }), { name: 'AbortError' });
   assert.equal(cuts.length, 2);
   assert.equal(stored.size, 0);
 });

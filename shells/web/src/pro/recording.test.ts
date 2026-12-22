@@ -172,3 +172,22 @@ test('rows for a recording that was replaced are not added', async () => {
   assert.equal(added.length, 0);
   assert.equal($('.rec-status')!.textContent, '');
 });
+
+test('Content Credentials is ticked, adds no row and shows only with Audiograms', async () => {
+  answer = async () => long();
+  (host as { media?: unknown }).media = { trim: async () => { throw new Error('not cut here'); } };
+  $('[data-close]')?.click();
+  await settle();
+  await choose();
+  tick(0);
+  const box = $<HTMLInputElement>('[data-want="credentials"]')!;
+  assert.equal(box.checked, true);
+  assert.equal(box.parentElement!.textContent!.trim(), 'Content Credentials');
+  assert.equal($('[data-add]')!.textContent, 'Add 2');
+  const audiograms = $<HTMLInputElement>('[data-want="audiograms"]')!;
+  audiograms.checked = false;
+  audiograms.dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.equal(box.parentElement!.hidden, true);
+  assert.equal($('[data-add]')!.textContent, 'Add 1');
+  delete (host as { media?: unknown }).media;
+});

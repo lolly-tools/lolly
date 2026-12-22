@@ -576,6 +576,9 @@ export interface AudioExportRequest {
    *  Download-as uses this when the user explicitly chose compression settings;
    *  absent/false keeps the normal byte-exact pass-through rule. */
   forceEncode?: boolean;
+  /** Never hand back a Content Credential the source holds. The pass-through then removes
+   *  the credential without a re-encode, or encodes where the file cannot be cleaned. */
+  dropCredential?: boolean;
   /** Container metadata tags (buildAudioTags output). Written by the mediabunny-Output
    *  encoders (aac/ogg/flac; m4a/opus pending - see AudioMuxerLike.setMetadataTags)
    *  and by the mp3 path (a hand-built ID3v2.3 block). wav is tagged separately by
@@ -645,7 +648,8 @@ export async function renderAudioExport(
     : wav?.formatTag === 1 && wav.bitsPerSample === 16 && wav.validBits === 16);
   if (untouched && !req.forceEncode && (format !== 'wav' || keepWavFormat) && sniffAudioFormat(bytes) === format) {
     // The user asked for the file they already have. Hand back the source bytes.
-    return new Blob([bytes as BlobPart], { type: AUDIO_MIME[format] });
+    const source = req.dropCredential ? await withoutCredential(new Uint8Array(bytes), format) : bytes;
+    if (source) return new Blob([source as BlobPart], { type: AUDIO_MIME[format] });
   }
 
   if (to <= from) throw new Error(NO_AUDIO_MSG);
@@ -656,6 +660,20 @@ export async function renderAudioExport(
   const pcm = sliceWithEnvelope(decoded ?? parseWav(bytes), from, to, { volume, fadeIn, fadeOut });
   if (!(pcm.channels[0]?.length ?? 0)) throw new Error(NO_AUDIO_MSG);
   return await encodeAudio(format, pcm, encodeOpts, deps);
+}
+
+/** The same sound with no Content Credential, or null where only a new file can drop one. */
+async function withoutCredential(bytes: Uint8Array, format: AudioFormat): Promise<Uint8Array | null> {
+  const { extractC2paStore } = await import('../../../../engine/src/c2pa-verify.ts');
+  try { if (!extractC2paStore(bytes)) return bytes; }
+  catch { /* A damaged credential is one to remove as well. */ }
+  // A WAV is rewritten from its samples, exactly, by the caller.
+  if (format === 'wav') return null;
+  const { stripAudioMetadata, sniffAudioFormat: container } = await import('../../../../engine/src/strip-audio.ts');
+  try {
+    const kind = container(bytes);
+    return kind ? stripAudioMetadata(bytes, kind) : null;
+  } catch { return null; }
 }
 
 /** Cut [from, to) out of `pcm` and apply the gain envelope, into fresh planes.
