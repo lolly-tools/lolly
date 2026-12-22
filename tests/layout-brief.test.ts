@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { SlideMasterV1 } from '../packages/core/src/index.ts';
 import { composeDesignSlides } from '../engine/src/design-compose.ts';
-import { layoutBriefSlide, layoutsForBrief, readBriefAnswer, readBriefWords, type LayoutBrief } from '../engine/src/layout-brief.ts';
+import { layoutBriefSlide, layoutsForBrief, readBriefAnswer, readBriefWords, type LayoutBrief, type LayoutSlide } from '../engine/src/layout-brief.ts';
 
 const masterOf = (path: string) => (JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as { masters: SlideMasterV1[] }).masters[0]!;
 const master = masterOf('../brands/lolly-demo/catalog/assets/lolly/slides/masters.json');
@@ -40,9 +40,9 @@ test('every reading composes on a real master with its words kept', () => {
     const layouts = layoutsForBrief(brief, master);
     assert.ok(layouts.length, words);
     for (const layout of layouts) {
-      const made = layoutBriefSlide(brief, master, 's1', layout, 1920)!;
+      const made: LayoutSlide = layoutBriefSlide(brief, master, 's1', layout, 1920)!;
       const { document } = composeDesignSlides({ size: { width: 1920, height: 1080 }, slides: [made.slide] }, { master, masterOrigin: 'neutral', resolveToken: () => '#123456' });
-      const said = [...document.boxes.map(b => String((b as Record<string, unknown>).text ?? '')), made.slide.notes ?? ''].join(' ');
+      const said: string = [...document.boxes.map(b => String((b as Record<string, unknown>).text ?? '')), made.slide.notes ?? ''].join(' ');
       for (const word of [brief.title, brief.text, ...brief.items.flatMap(i => [i.label, i.text])]) assert.ok(said.replace(/\\/g, '').includes(word), `${words} on ${layout} keeps "${word}"`);
     }
   }
@@ -51,7 +51,7 @@ test('every reading composes on a real master with its words kept', () => {
 test('words a chosen layout has no place for go to the notes', () => {
   const made = layoutBriefSlide(readBriefWords('Three reasons to join: fair prices, local growers, no waste')!, master, 's', 'section')!;
   assert.equal(made.moved, true);
-  assert.match(made.slide.notes ?? '', /Local growers/);
+  assert.match(String(made.slide.notes ?? ''), /Local growers/);
   assert.equal(layoutBriefSlide(readBriefWords('Lock the gate tonight')!, master, 's', 'no-such-layout'), null);
 });
 
@@ -69,5 +69,28 @@ test('a model answer states only what the brief holds', () => {
 test('hostile input is read in bounded time', () => {
   const start = performance.now();
   for (const s of ['a, '.repeat(200), 'a:'.repeat(300), '1 '.repeat(300), 'the '.repeat(150), 'photo '.repeat(100), 'A: b. '.repeat(100), 'x'.repeat(100_000)]) readBriefWords(s);
+  assert.ok(performance.now() - start < 1000);
+});
+
+test('no figure, address or qualifier is lost or changed', () => {
+  assert.equal(line(readBriefWords('Old: 4.8 hours. New: 2.5 hours.')), 'compare / Old and New /  / Old=4.8 hours|New=2.5 hours / 0');
+  assert.equal(line(readBriefWords('Team: 1 coach, 2 players')), 'numbers / Team /  / 1=coach|2=players / 0');
+  for (const words of ['Less than 5% of applications failed', 'Sales rose 30% last year', 'We grew thanks to 200 new members']) {
+    assert.equal(readBriefWords(words)?.title, words);
+  }
+  const answer = (title: string, brief: string) => readBriefAnswer({ kind: 'statement', title, text: '', items: [], pictures: 0 }, brief);
+  for (const [title, brief] of [['Up 15%', 'Up 1.5%'], ['5 million lost', '-5 lost'], ['Write b@example.org', 'Write a@example.com']] as const) assert.equal(answer(title, brief), null, title);
+  assert.ok(answer('1,200 seats', '1200 seats') && answer('Write a@example.com', 'Write a@example.com.'));
+});
+
+test('typed marks stay characters, and a run in Design\'s own format is left alone', () => {
+  const made: LayoutSlide = layoutBriefSlide(readBriefWords('Area equals 5 * 3 * 2')!, master, 's', undefined, 1920)!;
+  assert.match(JSON.stringify(made.slide.slots), /5 \\\\\* 3/);
+  assert.equal(layoutBriefSlide(readBriefWords('We do {s|not} sell this')!, master, 's'), null);
+});
+
+test('text made to slow the reader does not', () => {
+  const start = performance.now();
+  for (const part of ['@', 'a@', '\u00a0', '1 ', ', ', '"', 'photo ', '\n']) for (const lead of ['', 'Thank you ', 'List: 1 a', 'Quote by x: ']) readBriefWords(`${lead}${part.repeat(600)}`.slice(0, 599) + '!');
   assert.ok(performance.now() - start < 1000);
 });

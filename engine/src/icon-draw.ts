@@ -28,8 +28,10 @@ export type IconShape = { part: IconPart } & (
 
 export const ICON_GRID = 24;
 export const ICON_STROKE = 2;
-export const ICON_MAX_SHAPES = 12;
-const MAX_POINTS = 16;
+export const ICON_MAX_SHAPES = 9;
+const MAX_POINTS = 10;
+/** Points in one drawing. Outlining runs on the caller's thread, and an icon needs far fewer. */
+const MAX_ALL_POINTS = 40;
 /** Where a stroke's centre line may lie, so its outline keeps to the grid with a 1 unit margin. */
 const LOW = 2, HIGH = 22;
 
@@ -53,7 +55,7 @@ export interface IconDrawing {
 export type IconDrawResult = { ok: true; drawing: IconDrawing; shapes: IconShape[] } | { ok: false; fault: IconFault };
 
 const POINT = { description: 'x then y on the 24 grid.', type: 'array', items: { type: 'number', minimum: LOW, maximum: HIGH }, minItems: 2, maxItems: 2 };
-const POINTS = (min: number) => ({ description: 'The points in order.', type: 'array', items: POINT, minItems: min, maxItems: 10 });
+const POINTS = (min: number) => ({ description: 'The points in order.', type: 'array', items: POINT, minItems: min, maxItems: MAX_POINTS });
 const RADIUS = { description: 'Radius in grid units.', type: 'number', minimum: 1, maximum: 10 };
 const ANGLE = { description: 'Degrees: 0 to the right, 90 down.', type: 'integer', minimum: 0, maximum: 360 };
 const SIDE = { description: 'Length in grid units.', type: 'number', minimum: 1, maximum: 20 };
@@ -65,7 +67,7 @@ const shapeSchema = (shape: string, properties: Record<string, unknown>) => ({
 /** The JSON schema of a description, for a model that can be held to one. */
 export const ICON_DRAW_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['shapes'],
-  properties: { shapes: { description: 'The strokes, in the order they are drawn.', type: 'array', minItems: 2, maxItems: 9, items: { anyOf: [
+  properties: { shapes: { description: 'The strokes, in the order they are drawn.', type: 'array', minItems: 2, maxItems: ICON_MAX_SHAPES, items: { anyOf: [
     shapeSchema('line', { points: POINTS(2), closed: { type: 'boolean', description: 'Join the last point to the first.' } }),
     shapeSchema('curve', { points: POINTS(3), closed: { type: 'boolean', description: 'Join the last point to the first.' } }),
     shapeSchema('circle', { centre: POINT, radius: RADIUS }),
@@ -207,6 +209,7 @@ function outline(shapes: IconShape[]): string | null {
 export function drawIcon(raw: unknown): IconDrawResult {
   const read = readIconShapes(raw), shapes = read && fit(read);
   if (!shapes) return { ok: false, fault: 'unreadable' };
+  if (shapes.reduce((sum, s) => sum + ('points' in s ? s.points.length : 0), 0) > MAX_ALL_POINTS) return { ok: false, fault: 'crowded' };
   if (new Set(shapes.map(s => s.part)).size < 2) return { ok: false, fault: 'one-part' };
   const base = outline(shapes.filter(s => s.part === 'base')), accent = outline(shapes.filter(s => s.part === 'accent'));
   if (!base || !accent) return { ok: false, fault: 'unreadable' };

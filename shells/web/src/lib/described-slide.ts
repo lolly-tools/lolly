@@ -22,7 +22,6 @@ const MIN_WORDS = 3;
 /** A model is asked once the typing stops. */
 const ASK_AFTER_MS = 700;
 
-let latest = '';
 /** The model's answer to the last words asked about, so the slide made is the one offered. */
 let asked: { words: string; brief: Promise<LayoutBrief | null> } | null = null;
 
@@ -39,13 +38,12 @@ export async function readDescription(words: string): Promise<LayoutBrief | null
   return readBriefWords(words) ?? (asked?.words === words ? asked.brief : null);
 }
 
-export function describedLayouts(words: string, master: SlideMasterV1): DescribedLayouts | Promise<DescribedLayouts | null> | null {
-  latest = words;
+export function describedLayouts(words: string, master: SlideMasterV1, wanted: () => boolean = () => true): DescribedLayouts | Promise<DescribedLayouts | null> | null {
   if (words.length > LAYOUT_BRIEF_MAX || words.split(/\s+/).length < MIN_WORDS) return null;
   const read = readBriefWords(words);
   if (read) return { ids: layoutsForBrief(read, master) };
   return new Promise((done) => setTimeout(() => {
-    if (latest !== words) { done(null); return; }
+    if (!wanted()) { done(null); return; }
     void askModel(words).then((brief) => done(brief && { ids: layoutsForBrief(brief, master), caption: t('AI') }));
   }, ASK_AFTER_MS));
 }

@@ -14,7 +14,7 @@ const { describedLayouts, readDescription } = await import('./described-slide.ts
 
 function chooser() {
   const picked: [string, string | undefined][] = [];
-  const made = buildLayoutChooser({ master, draw: () => '<svg xmlns="http://www.w3.org/2000/svg"/>', onDescribed: (words) => describedLayouts(words, master), onPick: (id, words) => picked.push([id, words]) });
+  const made = buildLayoutChooser({ master, draw: () => '<svg xmlns="http://www.w3.org/2000/svg"/>', onDescribed: (words, wanted) => describedLayouts(words, master, wanted), onPick: (id, words) => picked.push([id, words]) });
   document.body.replaceChildren(made.root);
   const field = made.root.querySelector('input')!;
   const type = (words: string) => { field.value = words; field.dispatchEvent(new dom.window.Event('input')); };
@@ -51,5 +51,26 @@ test('what the rules leave goes to a model the system has, marked, and only for 
   assert.equal(c.ids()[0], 'content');
   assert.ok(c.captions().every((one) => one === 'AI') && c.captions().length > 0);
   assert.equal((await readDescription(words))?.title, 'Heat pumps');
+  Reflect.deleteProperty(globalThis, '__LOLLY_OS_AI__');
+});
+
+test('a picture layout is picked as itself, not as the tile it is folded into', () => {
+  const c = chooser();
+  c.type('Three photos of the garden in a row');
+  c.enter();
+  assert.equal(c.picked[0]![0], 'images-3');
+});
+
+test('clearing the field or closing the chooser asks no model', async () => {
+  let asked = 0;
+  Object.assign(globalThis, { __LOLLY_OS_AI__: { routeIntent: async () => { asked += 1; return null; } } });
+  const c = chooser();
+  c.type('Explain how a tide mill works to a child');
+  c.type('');
+  await new Promise((r) => setTimeout(r, 800));
+  c.type('Explain why the sea is salty to a child');
+  c.made.root.remove();
+  await new Promise((r) => setTimeout(r, 800));
+  assert.equal(asked, 0);
   Reflect.deleteProperty(globalThis, '__LOLLY_OS_AI__');
 });

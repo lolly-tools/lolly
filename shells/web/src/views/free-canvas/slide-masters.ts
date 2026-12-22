@@ -471,7 +471,7 @@ function placeSlides(fc: FcCtx, loaded: LoadedMaster, spec: DesignComposeSpecV1,
   const dx = nextSlideX(fc, boxes, spec.size?.width ?? slideSize(fc, boxes).w);
   let out = boxes;
   let first = '';
-  for (const raw of document.boxes) {
+  for (const raw of withOpenPlaces(fc, loaded, document.boxes as DesignBoxRowV1[])) {
     const row = { ...(raw as DesignBoxRowV1), [cfg.xField]: num((raw as DesignBoxRowV1)[cfg.xField]) + dx };
     const isFrame = String(row[cfg.kindField]) === frameCfg.frameKind;
     if (!isFrame) { out = [...out, toBox(fc, row, false)]; continue; }
@@ -480,10 +480,46 @@ function placeSlides(fc: FcCtx, loaded: LoadedMaster, spec: DesignComposeSpecV1,
     first ||= String(row[cfg.idField] ?? '');
   }
   if (first && afterId) out = orderAfter(fc, out, first, afterId);
+  out = numberSlides(fc, loaded, boxes, out);
   if (first) fc.selection = new Set([first]);
   fc.select.commit(out);
   fc.chromeSync.renderChrome();
   return first;
+}
+
+/**
+ * The composer leaves out a place nothing filled. A picture, chart or table place stays
+ * on the slide, as New slide from layout leaves one, for the person to fill.
+ */
+function withOpenPlaces(fc: FcCtx, loaded: LoadedMaster, rows: DesignBoxRowV1[]): DesignBoxRowV1[] {
+  const { idField, kindField } = fc.cfg;
+  return rows.flatMap((frame) => {
+    if (String(frame[kindField]) !== fc.frameCfg?.frameKind) return [frame];
+    const id = String(frame[idField]);
+    const own = new Set(rows.map((row) => String(row[idField])));
+    const seeded = seedFrame(sizedMaster(loaded.master, num(frame.w), num(frame.h)), String(frame[ARCHETYPE_FIELD]), {
+      frameId: id, idPrefix: id, x: num(frame.x), y: num(frame.y), resolveToken: resolverFor(loaded), logos: loaded.logos,
+    });
+    const open = (seeded?.layers ?? []).filter((row) => (row[ROLE_FIELD] === 'visual' || row[ROLE_FIELD] === 'data') && !own.has(String(row[idField])));
+    return [frame, ...open];
+  });
+}
+
+/** Set the page number on the new slides, and on the later ones that still show their old place. */
+function numberSlides(fc: FcCtx, loaded: LoadedMaster, before: Box[], after: Box[]): Box[] {
+  const { cfg, frameCfg } = fc;
+  const childField = frameCfg?.frameField;
+  if (!childField) return after;
+  const kinds = new Set((loaded.master.furniture ?? []).filter((one) => one.kind === 'page-number').map((one) => one.id));
+  const placesOf = (boxes: Box[]) => new Map(framesInPageOrder(boxes, fc.select.frameFields()).map((b, i) => [String(b[cfg.idField] ?? ''), String(i + 1)]));
+  const was = placesOf(before);
+  const now = placesOf(after);
+  return after.map((box) => {
+    const frame = String(box[childField] ?? '');
+    const place = now.get(frame);
+    if (!place || !kinds.has(String(box[FURNITURE_FIELD] ?? '')) || (was.has(frame) && box.text !== was.get(frame))) return box;
+    return box.text === place ? box : { ...box, text: place };
+  });
 }
 
 /** Move a new slide in the page order to follow the slide it was made from. */
@@ -887,7 +923,7 @@ export function openArchetypePanel(
       labelledBy: headEl.id,
       keyPrefix: 'fc-arch',
       width: ARCHETYPE_THUMB_WIDTH,
-      ...(mode === 'new' ? { onDescribed: (words: string) => describedLayouts(words, loaded.master) } : {}),
+      ...(mode === 'new' ? { onDescribed: (words: string, wanted: () => boolean) => describedLayouts(words, loaded.master, wanted) } : {}),
       onPick: (picked, words) => {
         // The layout this slide already follows is not a second Reset slide: pressing
         // it closes the chooser and leaves the slide where the person put it.

@@ -483,9 +483,10 @@ export interface LayoutChooserOpts {
   /**
    * Layouts for words that match no layout's name, best first: Design reads them as a
    * description of the slide. A promise is an answer still being worked out, shown when
-   * it arrives if the words are still the same. `caption` marks its tiles.
+   * it arrives if the words are still the same. `wanted` turns false when they change or
+   * the chooser closes. `caption` marks its tiles.
    */
-  onDescribed?(words: string): DescribedLayouts | Promise<DescribedLayouts | null> | null;
+  onDescribed?(words: string, wanted: () => boolean): DescribedLayouts | Promise<DescribedLayouts | null> | null;
   /** `described` is the words a layout was offered for, when it was offered for them. */
   onPick(id: ArchetypeRefV1, described?: string): void;
   onLeading?(key: string): void;
@@ -568,7 +569,7 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
   const layoutsFor = (words: string): DescribedLayouts | null => {
     if (!opts.onDescribed) return null;
     if (answered?.words === words) return answered.layouts;
-    const layouts = opts.onDescribed(words);
+    const layouts = opts.onDescribed(words, () => root.isConnected && query.trim() === words);
     const mine: { words: string; layouts: DescribedLayouts | null } = { words, layouts: layouts instanceof Promise ? null : layouts };
     answered = mine;
     if (layouts instanceof Promise) {
@@ -579,7 +580,8 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
     }
     return mine.layouts?.ids.length ? mine.layouts : null;
   };
-  const pick = (id: string): void => opts.onPick(id, offered && query.trim() ? query.trim() : undefined);
+  // A picture layout is offered on the tile it is folded into, and picked as itself.
+  const pick = (id: string): void => opts.onPick(offered?.ids.find((one) => tileIdOf(tiles, one) === id) ?? id, offered && query.trim() ? query.trim() : undefined);
 
   const root = el('div', 'arch-chooser');
   const groups = el('div', 'arch-groups');

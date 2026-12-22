@@ -15,6 +15,7 @@
  *
  * Pure: no DOM, no clock, no network, no filesystem, no randomness.
  */
+import { escapeMarkup } from './design-text.ts';
 import type { ComposeSlideV1, ComposeSlotValueV1, SlideMasterV1 } from '@lolly-tools/core';
 
 export const LAYOUT_KINDS = ['cover', 'section', 'statement', 'text', 'list', 'steps', 'timeline', 'agenda', 'number', 'numbers', 'quote', 'compare', 'pictures', 'chart', 'table', 'thanks'] as const;
@@ -75,7 +76,13 @@ export function layoutBriefPrompt(brief: string): string {
 }
 
 const clean = (v: unknown, max: number): string => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
-const figuresIn = (s: string): string[] => (s.match(/\d[\d,.]*\d|\d/g) ?? []).map(n => n.replace(/[,.]/g, ''));
+/** Each figure with its sign, currency, decimals and unit, so 1.5% is not 15% and 5 is not 5 million. */
+const figuresIn = (s: string): string[] => [...s.matchAll(/(?<![\p{L}\p{N}.,])([-−]?)([£$€]?)(\d+(?:[.,]\d+)*)(?:\s?(%|(?:million|billion|thousand|bn|[kmb])(?![\p{L}\p{N}])))?/giu)]
+  .map(m => `${m[1] ? '-' : ''}${m[2]}${m[3]!.replace(/,(?=\d{3}(?!\d))/g, '')}${(m[4] ?? '').toLowerCase()}`);
+const addressesIn = (s: string): string[] => s.toLowerCase().split(/[\s,;()<>"“”]+/).filter(w => /.@.|^https?:|^www\./.test(w)).map(w => w.replace(/[.:!?]+$/, ''));
+const wordsIn = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+/** "1. warm the milk 2. stir" counts its own list; "1 coach, 2 players" counts people. */
+const countsItsList = (brief: string): boolean => /(?:^|\s)1[.)]\s/.test(brief) || !/,\s*(?:and\s+)?2\s/.test(brief);
 const same = (a: string, b: string): boolean => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0;
 
 /**
@@ -95,12 +102,13 @@ export function readBriefAnswer(raw: unknown, brief: string): LayoutBrief | null
     if (!items.some(i => same(i.label, item.label) && same(i.text, item.text))) items.push(item);
   }
   const pictures = typeof o.pictures === 'number' && Number.isInteger(o.pictures) ? Math.max(0, Math.min(MAX_PICTURES, o.pictures)) : 0;
-  const read: LayoutBrief = { kind, title: clean(o.title, 120), text: clean(o.text, 400), items, pictures };
+  const read: LayoutBrief = { kind, title: clean(o.title, 120), text: clean(o.text, LAYOUT_BRIEF_MAX), items, pictures };
   if (same(read.title, read.text)) read.text = '';
   const known = new Set(figuresIn(brief));
   const words = [read.title, read.text, ...items.flatMap(i => [i.label, i.text])].join(' ');
   if (figuresIn(words).some(n => !known.has(n))) return null;
-  if (/\S@\S|https?:|www\./i.test(words) && !/\S@\S|https?:|www\./i.test(brief)) return null;
+  const addresses = new Set(addressesIn(brief));
+  if (addressesIn(words).some(a => !addresses.has(a))) return null;
   return settle(read, brief);
 }
 
@@ -122,7 +130,7 @@ function splitFigure(item: LayoutItem): LayoutItem | null {
 function settle(b: LayoutBrief, brief: string): LayoutBrief | null {
   let { kind, items } = b;
   // An agenda or a row of steps that kept the brief's own numbering: "1 roll call".
-  if (items.length > 1 && items.every((i, n) => new RegExp(`^${n + 1}[.):]?\\s+\\D`).test(i.label))) {
+  if (items.length > 1 && countsItsList(brief) && items.every((i, n) => new RegExp(`^${n + 1}[.):]?\\s+\\D`).test(i.label))) {
     items = items.map(i => ({ ...i, label: i.label.replace(/^\d+[.):]?\s+/, '') }));
   }
   const figures = items.map(splitFigure);
@@ -166,51 +174,70 @@ function splitList(s: string): string[] {
 
 /**
  * Read a brief with rules alone. Null when they do not cover it, so a model, or the
- * person's own choice of layout, answers instead. English only.
+ * person's own choice of layout, answers instead. A reading that would drop a word of
+ * the page's own does not count. English only.
  */
 export function readBriefWords(raw: string): LayoutBrief | null {
-  const brief = raw.replace(/[ \t]+/g, ' ').trim();
+  const brief = raw.replace(/[^\S\n]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
   if (!brief || brief.length > LAYOUT_BRIEF_MAX) return null;
-  const done = (kind: LayoutKind, title: string, body = '', items: LayoutItem[] = [], pictures = 0): LayoutBrief | null =>
-    settle({ kind, title: clean(title, 120).replace(/[.:,;]$/, ''), text: clean(body, 400), items, pictures }, brief);
+  const read = byRule(brief);
+  if (read) return read;
+  // One short sentence the rules would have cut goes on the page as it is.
+  const plain = !LEAD.test(brief) && !VERB.test(brief) && !/[?:;\n]|[.!]\s/.test(brief) && !/^\d[.)]?\s/.test(brief) && !/\b(?:photo|picture|image)s?\b/i.test(brief);
+  return plain && brief.length <= 90 && splitList(brief).length <= 3 && wordsIn(brief).length > 2
+    ? settle({ kind: 'statement', title: brief.replace(/\.$/, ''), text: '', items: [], pictures: 0 }, brief) : null;
+}
+
+function byRule(brief: string): LayoutBrief | null {
+  const lead = LEAD.exec(brief)?.[0] ?? '';
+  const rest = brief.slice(lead.length).replace(VERB, '').trim();
+  /** `drop` matches the words a rule may leave out besides the joining ones. */
+  const done = (kind: LayoutKind, title: string, body = '', items: LayoutItem[] = [], pictures = 0, drop?: RegExp, over = rest): LayoutBrief | null => {
+    const b = settle({ kind, title: clean(title, LAYOUT_BRIEF_MAX).replace(/[.:,;]$/, ''), text: clean(body, LAYOUT_BRIEF_MAX), items, pictures }, brief);
+    if (!b) return null;
+    const kept = new Set(wordsIn([b.title, b.text, ...b.items.flatMap(i => [i.label, i.text])].join(' ')));
+    return wordsIn(over).every(w => kept.has(w) || /^(?:and|or|a|an|the|our)$/.test(w) || drop?.test(w)) ? b : null;
+  };
 
   // Pictures and nothing else.
   const photos = /\b(one|two|three|four|a|full page|full screen)\s+(?:photo|picture|image)s?\b/i.exec(brief);
   const count = photos ? COUNTS[photos[1]!.toLowerCase()] ?? 1 : 0;
   if (photos && (count > 1 || /\b(?:no text|only|full (?:page|screen))\b/i.test(brief)) && !/:/.test(brief)) {
-    return done('pictures', count > 1 ? brief.slice(0, photos.index + photos[0].length) + brief.slice(photos.index + photos[0].length).replace(/\s*(?:side by side|in a grid|in a row),?/i, '') : '', '', [], count);
+    return done('pictures', count > 1 ? brief.slice(0, photos.index + photos[0].length) + brief.slice(photos.index + photos[0].length).replace(/\s*(?:side by side|in a grid|in a row),?/i, '') : '', '', [], count, /^(?:side|by|in|grid|row|photos?|pictures?|images?|full|page|screen|no|text|only)$/);
   }
 
   // Quote from Mina Okafor, head gardener: The soil tells you.
   const quote = /^(?:(?:a|the)\s+)?(?:quote|testimonial)\s+(?:from|by)\s+([^:]+):\s*["“]?([^]+?)["”]?$/i.exec(brief)
     ?? /^["“]([^]+?)["”]\s*(?:[-–,]|by|said)\s*(.+)$/i.exec(brief)?.map((v, i, m) => i === 1 ? m[2]! : i === 2 ? m[1]! : v);
-  if (quote) return done('quote', quote[1]!, quote[2]!);
+  if (quote) return done('quote', quote[1]!, quote[2]!, [], 0, /^(?:quote|testimonial|from|by|said)$/);
 
   // Title and text given by name.
   const named = /\btitle:\s*([^\n.]+)[.\n]\s*([^]*)$/i.exec(brief);
-  if (named) return done(/\b(?:opening|first|cover|title)\s+(?:slide|page)/i.test(brief) ? 'cover' : 'text', named[1]!, named[2]!);
-  if (/\b(?:say\s+)?thank(?:s| you)\b/i.test(brief)) {
-    const contact = /\S+@\S+\.\w+|(?:https?:\/\/|www\.)\S+/.exec(brief)?.[0] ?? '';
-    return done('thanks', 'Thank you', contact);
+  if (named) return done(/\b(?:opening|first|cover|title)\s+(?:slide|page)/i.test(brief) ? 'cover' : 'text', named[1]!, named[2]!, [], 0, /^title$/);
+  if (/^(?:.{0,40}\bsays?\s+)?thank(?:s| you)\b/i.test(rest)) {
+    const plain = done('thanks', 'Thank you', addressesIn(brief)[0] ?? '', [], 0, /^(?:thanks|says?|that|has|with|give|end|address|email|contact)$/);
+    if (plain) return plain;
+    if (!/^thank/i.test(rest)) return null;
+    const [first = '', ...more] = rest.split(/,\s+|(?<=[.!])\s+/);
+    return done('thanks', first, more.join(', '));
   }
-
-  const lead = LEAD.exec(brief)?.[0] ?? '';
-  const rest = brief.slice(lead.length).replace(VERB, '').trim();
   if (!rest) return null;
 
   // Photo of the team, and a few words: We are eight people.
   const captioned = /^(?:an?\s+|the\s+|our\s+|one\s+)?(?:photo|picture|image)\b[^:]*:\s*([^]+)$/i.exec(rest) ?? /^(?:an?\s+|the\s+|one\s+)?(?:photo|picture|image)\b.*?\bwith the (?:words|text|title|line)\s+([^]+)$/i.exec(rest);
-  if (captioned) return done('statement', captioned[1]!, '', [], 1);
+  if (captioned) return done('statement', captioned[1]!, '', [], 1, undefined, captioned[1]);
   if (count) return null;
   const chart = /^(?:an?\s+)?((?:bar|line|pie|area|column)\s+chart|chart|graph|table)\s+(?:of|for|showing)\s+([^:]+?)(?:,?\s+(?:with|and)\s+(?:a|one)\s+(?:line|sentence|note)\b.*)?$/i.exec(rest);
-  if (chart) return done(/table/i.test(chart[1]!) ? 'table' : 'chart', chart[2]!);
+  if (chart) return done(/table/i.test(chart[1]!) ? 'table' : 'chart', chart[2]!, '', [], 0, undefined, chart[2]);
 
   // Two named sides: "Old: 42 minutes. New: 25 minutes."
-  const sides = [...rest.matchAll(/(?:^|[.;\n]\s*)([\p{L}][\p{L} '’-]{0,30}):\s*([^.;\n]+)/gu)];
-  if (sides.length >= 2) {
-    const title = rest.slice(0, sides[0]!.index).trim() || sides.map(s => s[1]).join(' and ');
-    const items = sides.map(s => ({ label: s[1]!.trim(), text: s[2]!.trim() }));
-    return done(items.length === 2 ? 'compare' : 'list', title.replace(/^compare\s+/i, ''), '', items);
+  const parted = rest.split(/;\s*|\.\s+|\n/).filter(Boolean);
+  const sides = parted.map(p => /^([\p{L}][\p{L} '’-]{0,30}):\s*(.+)$/u.exec(p));
+  const start = sides.findIndex(Boolean);
+  if (start >= 0 && start <= 1 && sides.length - start >= 2 && sides.slice(start).every(Boolean)) {
+    const items = sides.slice(start).map(m => ({ label: m![1]!.trim(), text: m![2]!.trim().replace(/\.$/, '') }));
+    const title = start ? parted[0]! : items.map(i => i.label).join(' and ');
+    return done(items.length === 2 ? 'compare' : 'list', title.replace(/^compare\s+/i, ''), '', items, 0, /^compare$/);
   }
 
   // First warm the milk. Then add the culture.
@@ -218,35 +245,40 @@ export function readBriefWords(raw: string): LayoutBrief | null {
   const from = sentences.findIndex(x => /^first(?:ly)?\b/i.test(x));
   if (from >= 0 && from <= 1 && sentences.length - from >= 2 && sentences.slice(from + 1).every(x => /^(?:then|next|second|third|after that|last|lastly|finally)\b/i.test(x))) {
     const items = sentences.slice(from).map(x => ({ label: x.replace(/^[\p{L} ]*?(?:firstly|first|then|next|second|third|after that|lastly|last|finally),?\s+/iu, '').replace(/\.$/, ''), text: '' }));
-    return from ? done('steps', sentences[0]!, '', items) : null;
+    return from ? done('steps', sentences[0]!, '', items, 0, /^(?:first(?:ly)?|then|next|second|third|after|that|last(?:ly)?|finally)$/) : null;
   }
 
   // A heading, a colon, and a list.
   const colon = /^([^:]{2,120}):\s+([^]+)$/.exec(rest);
   if (colon) {
     const title = colon[1]!, tail = colon[2]!;
-    const numbered = [...tail.matchAll(/(?:^|\s)(\d)[.)]?\s+(\D+?)(?=\s+\d[.)]?\s|$)/g)];
-    const inOrder = numbered.length > 1 && numbered.every((m, i) => Number(m[1]) === i + 1);
-    const parts = inOrder ? numbered.map(m => m[2]!.trim()) : splitList(tail);
+    const numbered = tail.split(/\s+(?=\d[.)]?\s)/).map(p => /^(\d)[.)]?\s+(.+)$/.exec(p));
+    const inOrder = numbered.length > 1 && countsItsList(tail) && numbered.every((m, i) => Number(m?.[1]) === i + 1);
+    const parts = inOrder ? numbered.map(m => m![2]!.trim().replace(/[.,;]$/, '')) : splitList(tail);
+    const digits = inOrder ? /^[1-9]$/ : undefined;
     if (parts.length > MAX_ITEMS) return null;
-    if (parts.length < 2) return done('statement', /^(?:the\s+)?(?:one|only|main|key)\b/i.test(title) ? tail : title, /^(?:the\s+)?(?:one|only|main|key)\b/i.test(title) ? '' : tail);
+    if (parts.length < 2) {
+      if (/^(?:(?:one|a)\s+)?(?:(?:huge|big|single|large)\s+)?(?:number|figure)$/i.test(title)) return byRule(tail);
+      const point = /^(?:the\s+)?(?:one|only|main|key)\s+(?:thing|point|message|idea|takeaway|fact)\b/i.test(title);
+      return done('statement', point ? tail : title, point ? '' : tail, [], 0, undefined, point ? tail : rest);
+    }
     const dated = parts.map(p => /^(.*?)\s*\b((?:c\.?\s?)?[12]\d{3})\b\s*(.*)$/.exec(p));
-    if (dated.every(Boolean)) return done('timeline', title.replace(/^timeline (?:of|for)\s+/i, ''), '', dated.map(m => ({ label: m![2]!, text: [m![1], m![3]].filter(Boolean).join(' ') })));
+    if (dated.every(Boolean)) return done('timeline', title.replace(/^timeline (?:of|for)\s+/i, ''), '', dated.map(m => ({ label: m![2]!, text: [m![1], m![3]].filter(Boolean).join(' ') })), 0, /^(?:timeline|of|for)$/);
     const items = parts.map(label => ({ label, text: '' }));
-    if (/\bagenda\b/i.test(brief)) return done('agenda', title, '', items);
-    if (/\bsteps?\b|\bhow to\b/i.test(title)) return done('steps', title, '', items);
+    if (/\bagenda\b/i.test(brief)) return done('agenda', title, '', items, 0, digits);
+    if (/\bsteps?\b|\bhow to\b/i.test(title)) return done('steps', title, '', items, 0, digits);
     const headed = /^(?:one|two|three|four|five|six)\s+(\w+)\s+in a (?:grid|row)$/i.exec(title);
-    return done('list', headed ? headed[1]! : title, '', items);
+    return done('list', headed ? headed[1]! : title, '', items, 0, headed ? /^(?:one|two|three|four|five|six|in|grid|row)$/ : digits);
   }
 
   // One figure and what it counts.
   const asks = /,?\s+with (?:a|one) (?:line|sentence) about\b.*$/i;
   const said = rest.replace(asks, '');
-  const figure = /(?:^|\s)((?:[£$€]\d[\d,.]*(?:\s?(?:million|billion|[km]\b))?|\d[\d,.]*\s?%|\d+ (?:in|out of) (?:every )?\d+))\s+([^]+)$/i.exec(said);
-  if (figure && said.length - figure[0].length < 24) return done('number', figure[1]!, figure[2]!);
+  const figure = /^((?:[£$€]\d[\d,.]*(?:\s?(?:million|billion|[km]\b))?|\d[\d,.]*\s?%|\d+ (?:in|out of) (?:every )?\d+))\s+([^]+)$/i.exec(said);
+  if (figure) return done('number', figure[1]!, figure[2]!, [], 0, undefined, said);
   if (/\b(?:slide|page)\s+that starts|\b(?:new|next)\s+(?:part|section|chapter)\b/i.test(brief)) {
     const called = /\b(?:called|titled|named)\s+["“]?(.+?)["”]?$/i.exec(brief);
-    return called ? done('section', called[1]!) : null;
+    return called ? done('section', called[1]!, '', [], 0, undefined, called[1]) : null;
   }
 
   // We have 14 staff, 3 vans and 220 customers.
@@ -318,14 +350,15 @@ export interface LayoutSlide {
 export function layoutBriefSlide(b: LayoutBrief, master: SlideMasterV1, id: string, chosen?: string, width: number = master.size.width): LayoutSlide | null {
   const layout = chosen ?? layoutsForBrief(b, master)[0];
   const archetype = master.archetypes.find(a => a.id === layout);
-  if (!archetype) return null;
+  // Design's own run format has no escape, so words typed in that format are left to the person.
+  if (!archetype || /\{[^|{}]*\|/.test([b.title, b.text, ...b.items.flatMap(i => [i.label, i.text])].join(' '))) return null;
   const has = (role: string, n = 0): boolean => archetype.placeholders.filter(p => p.role === role).length > n;
   const slots: Record<string, ComposeSlotValueV1> = {}, orphans: string[] = [];
   const short = b.items.length > 0 && b.items.every(i => i.label.length <= SHORT && i.text.length <= SHORT);
   const put = (value: string, ...places: [role: string, n?: number][]): void => {
     if (!value) return;
     const at = places.find(([role, n = 0]) => has(role, n) && !(key(role, n) in slots));
-    if (at) slots[key(at[0], at[1] ?? 0)] = value; else orphans.push(value);
+    if (at) slots[key(at[0], at[1] ?? 0)] = escapeMarkup(value, 'design'); else orphans.push(value);
   };
   if (b.kind === 'quote') {
     put(b.text, ['quote'], ['body'], ['title']);
