@@ -35,6 +35,12 @@ function csvCell(value: unknown): string {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+// A spreadsheet runs a cell that opens like a formula. Text from a file someone else made
+// is written behind a single quote mark, which the two batch readers take off again.
+const FORMULA = /^[=+\-@\t\r]/;
+export const guardCell = (text: string): string => (FORMULA.test(text) ? `'${text}` : text);
+export const openCell = (text: string): string => (text.startsWith("'") && FORMULA.test(text.slice(1)) ? text.slice(1) : text);
+
 /**
  * Parse delimited text into a 2D array of string fields. Default delimiter is comma;
  * pass '\t' for spreadsheet paste. Trailing blank lines are dropped.
@@ -126,7 +132,7 @@ export function parseBatchCsv(text: string, source?: { toolId: string; fieldIds:
       const cell = cells[c] ?? '';
       if (source && (source.fieldIds.includes(h) || !Object.hasOwn(RESERVED_HEADERS, h.toLowerCase()))) { row.params[h] = cell; return; }
       if (source && ['tool', 'toolid'].includes(h.toLowerCase())) throw new Error(`row ${r}: ${h} is not a field.`);
-      const raw = cell.trim();
+      const raw = source ? cell.trim() : openCell(cell.trim());
       if (!h || raw === '') return;
       const reserved = RESERVED_HEADERS[h.toLowerCase()];
       if (reserved === 'toolId') {

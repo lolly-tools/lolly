@@ -60,6 +60,16 @@ test('--csv is rows the batch reader takes, and never invents a speaker', () => 
   }
 });
 
+test('--csv keeps a spreadsheet from running a quote or a file name', () => {
+  const said = '=HYPERLINK("https://example.org","Open the page and read it")';
+  const run = lolly(file('=talk.json', { ...transcript, words: [{ text: said, start: 0, end: 6 }] }), '--csv');
+  assert.equal(run.status, 0, run.stderr);
+  assert.doesNotMatch(run.stdout, /(^|,)"?=/m);
+  const [row] = parseBatchCsv(run.stdout);
+  assert.equal(row!.params.quote, said);
+  assert.equal(row!.filename, '=talk-01');
+});
+
 test('plain output lists the times and the words', () => {
   const run = lolly(file('plain.json', transcript), '--limit=1');
   assert.equal(run.status, 0, run.stderr);

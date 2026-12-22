@@ -223,3 +223,51 @@ test('caption words start with the passage', () => {
   assert.equal(cut[4]!.text, words[14]!.text);
   assert.ok(Math.abs(cut[4]!.end - (words[14]!.end - words[10]!.start)) < 1e-9);
 });
+
+test('a word without a usable time is never passed over', () => {
+  const words = speak('We talked for a whole hour about the plan. I do not agree with the plan that they wrote. Everyone went home after that and slept well.');
+  const at = words.findIndex((w) => w.text === 'not');
+  words[at] = { ...words[at]!, start: -1 };
+  assert.equal(findQuote(words, 'I do agree with the plan'), null);
+  assert.equal(findQuote(words, 'I do not agree'), null, 'its time is unknown');
+  assert.ok(findQuote(words, 'agree with the plan'));
+  assert.equal(momentSpan(words, at - 1, at + 1), null);
+  const moments = recordingMoments(words, { minS: 1 });
+  assert.ok(moments.length > 0);
+  for (const m of moments) assert.doesNotMatch(m.quote, /I do|agree/);
+  const last = [...speak('We cut the week to four days and nobody'), { text: 'complained.', start: Number.NaN, end: 1 }];
+  assert.deepEqual(recordingMoments(last, { minS: 1 }), []);
+});
+
+test('a sign, a unit or a decimal point belongs to its number', () => {
+  for (const [said, asked] of [['\u22125', '5'], ['-5', '5'], ['50%', '50'], ['$5', '5'], ['-$5', '$5'], ['.5', '5'], ['5', '-5']] as const) {
+    assert.equal(findQuote(speak(`It moved by ${said} today.`), asked), null, `${asked} is not ${said}`);
+    assert.equal(findQuote(speak(`It moved by ${said} today.`), said)?.from, 3, said);
+  }
+  assert.equal(findQuote(speak('First -5 then 5.'), '5')!.from, 3, 'the right one is found');
+  assert.equal(findQuote(speak(['about', '50', '%', 'more']), '50'), null, 'a unit timed alone');
+  assert.equal(findQuote(speak(['about', '50', '%', 'more']), '50%')!.to, 2);
+  assert.ok(findQuote(speak('He said "five (5), or so".'), '5'));
+});
+
+test('no moment is longer than the longest allowed, whatever its words overlap', () => {
+  assert.deepEqual(recordingMoments([{ text: 'One segment that runs for a minute and a half.', start: 0, end: 90 }]), []);
+  const words = speak(TALK);
+  words[20] = { ...words[20]!, end: words[20]!.end + 60 };
+  for (const m of recordingMoments(words)) assert.ok(m.duration <= 40, `${m.duration}`);
+});
+
+test('hostile word lists are ranked in reasonable time', () => {
+  const lists: Array<[string, SpeechWordTiming[]]> = [
+    ['one time for every sentence', Array.from({ length: 10_000 }, (_, i) => ({ text: `Word${i}.`, start: 0, end: 5 }))],
+    ['one time for every word', Array.from({ length: 10_000 }, (_, i) => ({ text: `word${i}`, start: 0, end: 60 }))],
+    ['a long run of marks', [{ text: `a${'.'.repeat(200_000)}b and some more words`, start: 0, end: 9 }]],
+  ];
+  for (const [name, words] of lists) {
+    const began = performance.now();
+    recordingMoments(words, { limit: 1 });
+    findQuote(words, `b${'.'.repeat(1000)}c`);
+    const took = performance.now() - began;
+    assert.ok(took < 5000, `${name} took ${Math.round(took)} ms`);
+  }
+});

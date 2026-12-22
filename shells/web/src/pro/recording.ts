@@ -11,6 +11,7 @@
 import './recording.css';
 import '../styles/parts/job-toast.css';
 import { momentSpan, recordingMoments, type MomentSpan } from '../../../../engine/src/recording-moments.ts';
+import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import type { SpeechAPI } from '@lolly-tools/core/host-v1';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { t } from '../i18n.ts';
@@ -23,7 +24,6 @@ import { cancelJob, quietJob, subscribe } from '../lib/jobs.ts';
 import { startTranscribeJob } from '../lib/stt-job.ts';
 import { escapeHtml as esc } from '../lib/util/escape.ts';
 import { momentCut, momentRows, recordingName, type MomentRow, type Recording, type RecordingHost } from './recording-rows.ts';
-import { getTool } from './render-export.ts';
 
 interface Pick { span: MomentSpan; kept: boolean }
 
@@ -32,6 +32,8 @@ interface Session extends Recording {
   picks: Pick[];
   state: 'consent' | 'listening' | 'heard' | 'failed';
   jobId?: string;
+  /** Rows are being made. Held here, so a reopened dialog cannot start the same work twice. */
+  adding?: boolean;
   message?: string;
 }
 
@@ -40,6 +42,8 @@ type Host = RecordingHost & { speech?: SpeechAPI; log?(level: string, msg: strin
 let session: Session | null = null;
 /** The open dialog's repaint, so a run that ends after a reopen reaches the dialog on screen. */
 let repaint: (() => void) | null = null;
+/** The same for the Add button alone, which leaves the list and its focus as they are. */
+let repaintAdd: ((s: Session) => void) | null = null;
 
 function drop(): void {
   if (!session) return;
@@ -96,7 +100,10 @@ function momentHtml(pick: Pick, i: number): string {
 
 export interface RecordingDeps<R extends MomentRow> {
   newRow(): R;
+  loadManifest(id: string): Promise<ToolManifest>;
   add(rows: R[]): void;
+  /** Is this Batch still on screen? */
+  open?(): boolean;
 }
 
 function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, chooseFile: () => void): void {
@@ -112,7 +119,7 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
     initialFocus: (el) => el.querySelector<HTMLElement>('#rec-title'),
     onClose: () => {
       player.pause(); unwatch(); release();
-      if (repaint === paint) repaint = null;
+      if (repaint === paint) { repaint = null; repaintAdd = null; }
       if (session?.state === 'listening') quietJob(session.jobId!, false);
     },
   });
@@ -121,7 +128,7 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
   const status = root.querySelector<HTMLElement>('.rec-status')!;
   const say = root.querySelector<HTMLElement>('.rec-say')!;
   const player = root.querySelector('audio')!;
-  let playing = -1, stopAt = 0, busy = false;
+  let playing = -1, stopAt = 0;
   const want = { quotes: true, audiograms: !!host.media?.trim };
 
   const row = (i: number): HTMLElement | null => body.querySelector(`[data-moment="${i}"]`);
@@ -173,8 +180,8 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
     const kept = s.picks.filter((p) => p.kept).length;
     const n = kept * (Number(want.quotes) + Number(want.audiograms));
     const button = body.querySelector<HTMLButtonElement>('[data-add]')!;
-    button.disabled = !n || busy;
-    button.textContent = busy ? t('Adding…') : n ? t('Add {n}', { n: String(n) }) : t('Add');
+    button.disabled = !n || !!s.adding;
+    button.textContent = s.adding ? t('Adding…') : n ? t('Add {n}', { n: String(n) }) : t('Add');
   };
 
   const paintHeard = (s: Session): void => {
@@ -226,23 +233,26 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
   const release = onAccountScopeChange(() => modal.close(undefined, { immediate: true }));
 
   const add = async (s: Session): Promise<void> => {
-    busy = true;
+    if (s.adding) return;
+    s.adding = true;
     stop();
     paintAdd(s);
+    const live = (): boolean => session === s && (deps.open?.() ?? true);
+    const picked = s.picks.filter((p) => p.kept).map((pick) => ({ pick, span: pick.span }));
     try {
-      const rows = await momentRows(s, s.picks.filter((p) => p.kept).map((p) => p.span), want, {
-        host, newRow: deps.newRow, loadManifest: async (id) => (await getTool(id)).manifest,
+      const rows = await momentRows(s, picked.map((p) => p.span), { ...want }, {
+        host, newRow: deps.newRow, loadManifest: deps.loadManifest, live,
       });
-      if (session !== s) return;
-      // Added once: opening the recording again starts with nothing ticked.
-      for (const pick of s.picks) pick.kept = false;
+      if (!live()) return;
+      // Added once, so those are unticked. One ticked or moved meanwhile is still to add.
+      for (const { pick, span } of picked) if (pick.span === span) pick.kept = false;
       modal.close();
       deps.add(rows);
     } catch (err) {
-      status.textContent = err instanceof Error ? err.message : String(err);
+      if (live()) status.textContent = err instanceof Error ? err.message : String(err);
     } finally {
-      busy = false;
-      if (root.isConnected && session === s) paintAdd(s);
+      s.adding = false;
+      if (session === s) repaintAdd?.(s);
     }
   };
 
@@ -276,6 +286,10 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
   });
 
   repaint = paint;
+  repaintAdd = (s) => {
+    for (const [i, pick] of s.picks.entries()) body.querySelector<HTMLInputElement>(`#rec-keep-${i}`)!.checked = pick.kept;
+    paintAdd(s);
+  };
   paint();
 }
 
@@ -295,8 +309,10 @@ export function mountRecording<R extends MomentRow>(viewEl: HTMLElement, host: H
     const message = extractAudioSizeRefusal(file.size) ?? undefined;
     const s: Session = { file, url: URL.createObjectURL(file), words: [], granularity: 'word', picks: [], state: message ? 'failed' : 'consent', ...(message ? { message } : {}) };
     session = s;
-    if (!message && await host.speech!.transcribeCached().catch(() => false)) listen(host, s);
+    const ready = !message && await host.speech!.transcribeCached().catch(() => false);
+    // Another file, or another account, took its place while the model was looked for.
     if (session !== s) return;
+    if (ready) listen(host, s);
     if (repaint) repaint(); else openDialog(host, deps, chooseFile);
   })());
   button.addEventListener('click', () => { if (session) openDialog(host, deps, chooseFile); else chooseFile(); });

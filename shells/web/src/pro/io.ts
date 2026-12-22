@@ -47,7 +47,7 @@ import {
   type FieldColumn,
 } from './model.ts';
 import { documentTemplate } from './design-fields.ts';
-import { toCSV, parseDelimited, detectDelimiter } from './csv.ts';
+import { toCSV, parseDelimited, detectDelimiter, openCell } from './csv.ts';
 import { savedTokenSelection } from '../lib/theme-choices.ts';
 import { tRaw } from '../i18n.ts';
 import { UNITS, isTokenValue, resolveTokenSelection } from '@lolly/engine';
@@ -416,7 +416,7 @@ export async function csvToBatch<R extends IoRow>(
   }
 
   for (let r = 1; r < grid.length; r++) {
-    const cells = grid[r]!;
+    const cells = grid[r]!.map(openCell);
     const toolId = (cells[toolIdx] ?? '').trim();
     const row = makeRow();
     if (!toolId) { rows.push(row); continue; } // blank line → empty row

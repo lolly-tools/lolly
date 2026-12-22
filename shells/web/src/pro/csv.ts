@@ -7,3 +7,4 @@
  * re-exports them to keep the existing pro imports (`./csv.ts`) working unchanged.
  */
 export { toCSV, parseDelimited, detectDelimiter } from '@lolly/engine';
+export { openCell } from '../../../../engine/src/batch.ts';

@@ -17,7 +17,9 @@
  *   4. The best are taken in order, and none share a word.
  *
  * Two promises, for every caller:
- *   - `quote` is the recording's own words, joined. Nothing is reworded or left out.
+ *   - `quote` is the recording's own words, joined. Nothing is reworded or left out: a
+ *     word without a usable time ends the passage, because dropping it could turn the
+ *     meaning round.
  *   - `start` and `end` come from the word times.
  *
  * `findQuote` lets a caller hold text from anywhere else, such as a language model, to
@@ -76,6 +78,10 @@ const LONG_PAUSE_S = 1.2;
 const PAUSE_S = 0.5;
 /** Fewer sentence ends than one in this many words counts as almost no punctuation. */
 const WORDS_PER_END = 60;
+/** Most sentences in one moment, so words that share one time cannot make endless candidates. */
+const MAX_SENTENCES = 40;
+/** A longer piece than this is cut near its middle word, which bounds the work of cutting. */
+const FREE_CUT_WORDS = 512;
 /** What a candidate scores when every part of the count is at its best. */
 const FULL_SCORE = 1.1;
 /** A moment scoring under this share of the best one is left out: fewer good ones beat a full list. */
@@ -86,16 +92,22 @@ const FULL_STOP_END = /\.[\p{Pe}\p{Pf}"']*$/u;
 const CLAUSE_END = /\p{Terminal_Punctuation}[\p{Pe}\p{Pf}"']*$/u;
 const QUESTION = /[?\u037E\u055E\u061F\u1367\u2047-\u2049\uFF1F]/u;
 const INITIALS = /^(?:\p{L}\.)+$/u;
-const EDGE_MARKS = /^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu;
-const LEADING_MARKS = /^[^\p{L}\p{N}]*/u;
-const TRAILING_MARKS = /[^\p{L}\p{M}\p{N}]*$/u;
+const WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
+/** Marks that carry meaning of their own: 50% is not 50 and $5 is not 5. */
+const SPOKEN_MARK = /[\p{S}%\u2030\u066A#@&]/u;
+/** A minus or a decimal point, when a digit follows. */
+const NUMBER_SIGN = /[\p{Pd}.,]/u;
 /** Scripts written without spaces between words, and the punctuation set with them. */
 const UNSPACED = String.raw`\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3001-\u303F\u30FC\uFF01-\uFF0F\uFF1A-\uFF20`;
 const UNSPACED_START = new RegExp(`^[${UNSPACED}]`, 'u');
 const UNSPACED_END = new RegExp(`[${UNSPACED}]\\p{M}*$`, 'u');
 
 /** One usable word, with its place in the caller's list. */
-interface Word { i: number; text: string; start: number; end: number; term: string }
+interface Word {
+  i: number; text: string; start: number; end: number; term: string;
+  /** A spoken entry with no usable time sits between this word and the one before. */
+  hole: boolean;
+}
 
 /** One sentence, or a piece of one: positions into the usable words, inclusive. */
 interface Unit { a: number; b: number; cleanStart: boolean; end: 'mark' | 'pause' | 'cut'; question: boolean }
@@ -103,12 +115,35 @@ interface Unit { a: number; b: number; cleanStart: boolean; end: 'mark' | 'pause
 function usable(w: SpeechWordTiming | undefined, i: number): Word | null {
   const text = typeof w?.text === 'string' ? w.text.trim() : '';
   if (!w || !text || !Number.isFinite(w.start) || !Number.isFinite(w.end) || w.start < 0) return null;
-  return { i, text, start: w.start, end: Math.max(w.start, w.end), term: termOf(text) };
+  return { i, text, start: w.start, end: Math.max(w.start, w.end), term: termOf(text), hole: false };
+}
+
+/** An entry that says something but has no usable time. */
+const isHole = (w: SpeechWordTiming | undefined): boolean => typeof w?.text === 'string' && w.text.trim() !== '';
+
+/** Where the text starts and ends once its outer marks are off. Read from each end, so the work is linear. */
+function inside(text: string, keep: (char: string) => boolean): [number, number] {
+  const chars = Array.from(text);
+  let a = 0;
+  let b = chars.length;
+  let from = 0;
+  let to = text.length;
+  while (a < b && !keep(chars[a]!)) from += chars[a++]!.length;
+  while (b > a && !keep(chars[b - 1]!)) to -= chars[--b]!.length;
+  return [from, to];
+}
+
+/** The part of a word a quote must hold: marks that only punctuate are off, a sign or a unit stays. */
+function spoken(text: string): [number, number] {
+  const [from, to] = inside(text, (c) => WORD_CHAR.test(c) || SPOKEN_MARK.test(c));
+  const signed = from > 0 && from < to && /[\p{N}\p{Sc}]/u.test(text[from]!) && NUMBER_SIGN.test(text[from - 1]!);
+  return [signed ? from - 1 : from, to];
 }
 
 /** A word as the lists and the counts compare it: no edge marks, lower case. */
 function termOf(text: string): string {
-  return text.normalize('NFKC').replace(/\u2019/g, "'").replace(EDGE_MARKS, '').toLowerCase();
+  const plain = text.normalize('NFKC').replace(/\u2019/g, "'");
+  return plain.slice(...inside(plain, (c) => WORD_CHAR.test(c))).toLowerCase();
 }
 
 /** Join words as they are written: spaces between them, except inside scripts that use none. */
@@ -136,13 +171,14 @@ function spanOf(words: readonly Word[]): MomentSpan | null {
 /**
  * The passage from one word to another, inclusive, with its quote and times read from the
  * words. Moving a moment's edge by a word goes through here. Null when the range holds no
- * usable word.
+ * usable word, or a word whose time is unusable.
  */
 export function momentSpan(words: readonly SpeechWordTiming[], from: number, to: number): MomentSpan | null {
   const picked: Word[] = [];
   for (let i = Math.max(0, from); i <= Math.min(words.length - 1, to); i++) {
     const w = usable(words[i], i);
     if (w) picked.push(w);
+    else if (isHole(words[i])) return null;
   }
   return spanOf(picked);
 }
@@ -161,28 +197,36 @@ export function momentWords(words: readonly SpeechWordTiming[], from: number, to
  * Find a quote in the recording, or refuse it with null.
  *
  * Only spacing, and punctuation at the two ends, may differ. Every letter must match,
- * including its case, and the quote must begin and end on whole words. The result is
+ * including its case, a sign or a unit such as the minus in -5 counts as part of its
+ * number, and the quote must begin and end on whole words. The result is
  * rebuilt from the recording, so a caller uses the returned quote and times and never
  * the text it asked about. `fromWord` skips earlier occurrences.
  */
 export function findQuote(words: readonly SpeechWordTiming[], quote: string, fromWord = 0): MomentSpan | null {
   const squash = (s: string): string => s.normalize('NFC').replace(/\s+/gu, '');
-  const needle = squash(quote).replace(LEADING_MARKS, '').replace(TRAILING_MARKS, '');
+  const asked = squash(quote);
+  const needle = asked.slice(...spoken(asked));
   if (!needle) return null;
   let text = '';
   const starts = new Map<number, number>();
   const ends = new Map<number, number>();
   let lastWordEnd = -1;
+  let sign = false;
   for (let i = Math.max(0, fromWord); i < words.length; i++) {
-    const w = usable(words[i], i);
-    if (!w) continue;
-    const piece = squash(w.text);
-    const lead = LEADING_MARKS.exec(piece)?.[0].length ?? 0;
-    const trail = TRAILING_MARKS.exec(piece)?.[0].length ?? 0;
-    if (lead < piece.length) {
-      starts.set(text.length + lead, i);
-      ends.set(text.length + piece.length - trail, i);
-      lastWordEnd = text.length + piece.length - trail;
+    const said = words[i]?.text;
+    if (typeof said !== 'string') continue;
+    // A word without a usable time still stands in the text, so the words around it never
+    // read as neighbours. momentSpan refuses a range holding such a word.
+    const piece = squash(said);
+    const [from, to] = spoken(piece);
+    if (from < to) {
+      // Some models time a sign or a unit as an entry of its own: it stays with its number.
+      const mark = !WORD_CHAR.test(piece);
+      if (mark && lastWordEnd === text.length) ends.delete(lastWordEnd);
+      if (!sign) starts.set(text.length + from, i);
+      ends.set(text.length + to, i);
+      lastWordEnd = text.length + to;
+      sign = mark;
     } else if (lastWordEnd >= 0) {
       // Some models time a closing mark as an entry of its own. It belongs to the word before.
       ends.set(lastWordEnd, i);
@@ -192,7 +236,8 @@ export function findQuote(words: readonly SpeechWordTiming[], quote: string, fro
   for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
     const from = starts.get(at);
     const to = ends.get(at + needle.length);
-    if (from !== undefined && to !== undefined) return momentSpan(words, from, to);
+    const span = from === undefined || to === undefined ? null : momentSpan(words, from, to);
+    if (span) return span;
   }
   return null;
 }
@@ -240,18 +285,28 @@ function sentences(words: readonly Word[], maxS: number, abbreviations: Readonly
   return units;
 }
 
+/** The time a piece covers. Overlapping words can start before its first or end after its last. */
+function timesOf(words: readonly Word[], { a, b }: { a: number; b: number }): { start: number; end: number } {
+  let { start, end } = words[a]!;
+  for (let k = a + 1; k <= b; k++) { start = Math.min(start, words[k]!.start); end = Math.max(end, words[k]!.end); }
+  return { start, end };
+}
+
 /** Cut a sentence longer than a moment may be, at its longest pauses and clause marks. */
 function splitLong(words: readonly Word[], unit: Unit, maxS: number): Unit[] {
   const out: Unit[] = [];
   const todo = [unit];
   while (todo.length) {
     const u = todo.pop()!;
-    const from = words[u.a]!.start;
-    const length = words[u.b]!.end - from;
+    const { start: from, end } = timesOf(words, u);
+    const length = end - from;
     if (length <= maxS || u.a === u.b) { out.push(u); continue; }
-    let cut = u.a;
     let best = -Infinity;
-    for (let k = u.a; k < u.b; k++) {
+    // A very long piece is cut in its middle half, so each cut takes a fair share off.
+    const count = u.b - u.a;
+    const edge = count > FREE_CUT_WORDS ? Math.floor(count / 4) : 0;
+    let cut = u.a + edge;
+    for (let k = u.a + edge; k < u.b - edge; k++) {
       const gap = Math.max(0, words[k + 1]!.start - words[k]!.end);
       const middle = 1 - Math.abs((words[k]!.end - from) / length - 0.5) * 2;
       const value = Math.min(gap, 2) + (CLAUSE_END.test(words[k]!.text) ? 0.4 : 0) + middle * 0.5;
@@ -310,7 +365,13 @@ const seconds = (value: number | undefined, fallback: number): number =>
 
 /** The moments of a recording, best first. Empty when it holds nothing long enough to share. */
 export function recordingMoments(input: readonly SpeechWordTiming[], opts: MomentOpts = {}): Moment[] {
-  const words = input.flatMap((w, i) => usable(w, i) ?? []);
+  const words: Word[] = [];
+  let hole = false;
+  for (const [i, w] of input.entries()) {
+    const word = usable(w, i);
+    if (word) { words.push({ ...word, hole }); hole = false; } else hole ||= isHole(w);
+  }
+  const holeAtEnd = hole;
   const minS = seconds(opts.minS, 3);
   const maxS = Math.max(minS, seconds(opts.maxS, 40));
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(seconds(opts.limit, DEFAULT_LIMIT))));
@@ -320,6 +381,12 @@ export function recordingMoments(input: readonly SpeechWordTiming[], opts: Momen
   const list = wordListFor(words, opts.lang);
   const openers = new Set(list?.openers);
   const units = sentences(words, maxS, new Set(list?.abbreviations));
+  // A sentence with a word missing is never offered, nor is any passage across that sentence.
+  const whole = units.map((u) => {
+    for (let k = u.a; k <= u.b; k++) if (words[k]!.hole) return false;
+    return u.end === 'mark' || !(words[u.b + 1]?.hole ?? holeAtEnd);
+  });
+  const times = units.map((u) => timesOf(words, u));
   const facts = units.map((u) => factsOf(words, u, list));
   const weights = termWeights(facts);
 
@@ -336,10 +403,14 @@ export function recordingMoments(input: readonly SpeechWordTiming[], opts: Momen
     let number = false;
     let contrast = false;
     let aside = false;
-    for (let j = i; j < units.length; j++) {
+    let { start, end } = times[i]!;
+    for (let j = i; j < Math.min(units.length, i + MAX_SENTENCES) && whole[j]; j++) {
       const last = units[j]!;
-      const length = words[last.b]!.end - opening.start;
-      if (length > maxS && j > i) break;
+      start = Math.min(start, times[j]!.start);
+      end = Math.max(end, times[j]!.end);
+      const length = end - start;
+      // One entry longer than a moment may be cannot be cut, so it is left out.
+      if (length > maxS) break;
       const f = facts[j]!;
       for (const term of f.terms) if (!terms.has(term)) { terms.add(term); weight += weights.get(term) ?? 0; }
       noise += f.noise;

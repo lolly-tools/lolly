@@ -87659,7 +87659,7 @@ function parseBatchCsv(text15, source) {
         return;
       }
       if (source && ["tool", "toolid"].includes(h.toLowerCase())) throw new Error(`row ${r5}: ${h} is not a field.`);
-      const raw = cell2.trim();
+      const raw = source ? cell2.trim() : openCell(cell2.trim());
       if (!h || raw === "") return;
       const reserved = RESERVED_HEADERS[h.toLowerCase()];
       if (reserved === "toolId") {
@@ -87699,10 +87699,12 @@ function batchCsvTemplateWithNotes(tools) {
   const rows3 = tools.map((t) => ({ toolId: t.id }));
   return { csv: toCSV(header, rows3), shadowedInputs: shadowed2 };
 }
-var RESERVED_HEADERS, TEMPLATE_OUTPUT_COLUMNS;
+var FORMULA, openCell, RESERVED_HEADERS, TEMPLATE_OUTPUT_COLUMNS;
 var init_batch = __esm({
   "engine/src/batch.ts"() {
     "use strict";
+    FORMULA = /^[=+\-@\t\r]/;
+    openCell = (text15) => text15.startsWith("'") && FORMULA.test(text15.slice(1)) ? text15.slice(1) : text15;
     RESERVED_HEADERS = {
       toolid: "toolId",
       tool: "toolId",
