@@ -26,6 +26,7 @@ import {
   openArchetypePanel,
   relayMessage,
   resetFrameToMaster,
+  slideFromDescription,
   slideMasterMenuCopy,
 } from './slide-masters.ts';
 import { THUMB_TONES, archetypeThumbSvg } from './archetype-thumb.ts';
@@ -205,6 +206,7 @@ function fixture(
       getBoxes: () => boxes,
       freshId: () => `row-${++minted}`,
       idOf: (b: Box | undefined, i: number) => String(b?.id ?? i),
+      frameFields: () => ({ idField: 'id', kindField: 'kind', xField: 'x', yField: 'y', wField: 'w', hField: 'h', frameField: 'frame', frameKind: 'frame', orderField: 'order' }),
       commit: (next: Box[]) => {
         commits.push(next);
         boxes = next;
@@ -1021,4 +1023,17 @@ test('under a design system with two themes, a new slide writes its logo as ?the
   const single = fixture([], { tokens: { themes: async () => [{ name: 'light', group: null }] } });
   await newSlideFromArchetype(single.fc, 'title');
   assert.equal(single.boxes().find((b) => b.furniture === 'logo')!.image, 'brand/logo/reverse');
+});
+
+test('a described slide keeps its picture places, shows its own page number and moves the later ones', async () => {
+  const demo: unknown = JSON.parse(readFileSync(new URL('brands/lolly-demo/catalog/assets/lolly/slides/masters.json', REPO), 'utf8'));
+  const f = fixture([], { masterFile: demo, canvas: { w: 1920, h: 1080 } });
+  const number = (frame: string) => f.boxes().find((b) => b.frame === frame && b.furniture === 'page-number')?.text;
+  assert.equal(await slideFromDescription(f.fc, 'Values: curious, careful, kind', 'columns-3'), true);
+  assert.equal(await slideFromDescription(f.fc, 'Figures: 310 orders, 12 returns, 4 vans', 'stats-3'), true);
+  assert.deepEqual([number('row-1'), number('row-2')], ['1', '2']);
+  assert.equal(await slideFromDescription(f.fc, 'Three photos of the garden in a row', 'images-3', 'row-1'), true);
+  assert.deepEqual([number('row-1'), number('row-3'), number('row-2')], ['1', '2', '3']);
+  assert.equal(f.boxes().filter((b) => b.frame === 'row-3' && b.role === 'visual').length, 3);
+  assert.equal(f.commits.length, 3, 'one undo step a slide');
 });

@@ -6,7 +6,7 @@
  * Reading and laying out are apart. A reader says what the content is (a list of three, a
  * quote, a comparison) and nothing about how it looks; `layoutBriefSlide` then picks the
  * master's layout for that content and number of items, and the composer
- * (`design-compose.ts`) places it. Small models read well and fill slots badly, which is
+ * (`design-compose.ts`) sets that out. Small models read well and fill slots badly, which is
  * why the split sits here.
  *
  * There are two readers behind one check. `readBriefWords` is a set of plain English
