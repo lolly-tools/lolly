@@ -25,8 +25,8 @@
     "wrap-ansi": "10.0.2"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "ink-testing-library": "^4.0.0",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   }
 }
