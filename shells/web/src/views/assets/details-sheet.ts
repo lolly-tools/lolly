@@ -501,7 +501,6 @@ export function buildSheet(dt: DetailsCtx): void {
           ${approvedRow(ref)}
           ${metaRow('id', t('ID'), `<code>${escapeText(ref.id)}</code>`)}
         </dl>
-        ${dt.rondo.rondoSectionHtml()}
         <div class="cat-details-tech" data-usage hidden></div>
         ${(isTextAsset && !dt.isSkillAsset) || canOcr || canReadDoc || canReadVector ? `<div class="cat-details-tsig" data-tsig hidden></div>` : ''}
         ${themable ? `<div class="cat-dl-section"><div class="cat-group-colours-row">${cat.thumbs.iconSwatchRow(dt.dTheme)}${groundSwitchHtml()}</div></div>` : ''}
@@ -1754,9 +1753,6 @@ export function wireSheetEvents(dt: DetailsCtx): void {
         cat.detailsTransport = wireAudioTransport(dlg, audioEl, transportLabels, tune.source);
       });
     }
-    // A rondocode song renders the same way, and its section also shows the source
-    // and names any part the render could not play (details-rondo.ts).
-    if (audioEl.dataset.rondoUrl) void dt.rondo.wireRondo(audioEl, note ?? null);
     if (render) {
       void render
         .then((wav) => {

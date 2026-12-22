@@ -114,7 +114,7 @@ Two things never download with a clone, whichever command you use:
 - **`brands/suse`**, the private SUSE brand pack. It is marked `update = none`, so a public clone falls back to `lolly-start` and everything still builds.
 - **`shells/web/public/models`**, the on-device AI models. The app fetches them when they are first used.
 
-To bundle the models into your own build instead, run `pnpm run models:vendor` first. Install and CI never run this opt-in command. It downloads about 1.2 GB from each model family's pinned upstream, checks every file's hash before writing and skips files already present. The singing models (about 2.8 GB more) come only with `--only=sing`. `--only=kokoro,matte` fetches a subset and `--list` shows the families. The files stay gitignored.
+To bundle the models into your own build instead, run `pnpm run models:vendor` first. Install and CI never run this opt-in command. It downloads about 1.2 GB from each model family's pinned upstream, checks every file's hash before writing and skips files already present. `--only=kokoro,matte` fetches a subset and `--list` shows the families. The files stay gitignored.
 
 ::: details Why the repository is large
 Most of the weight is history: catalog images such as tool previews and share cards re-rendered over time, the docs screenshots re-shot whenever the interface changes and the web app's fonts and binary assets. In October 2026, budget roughly 1.2 GB of download and 2.6 GB on disk once `node_modules` is installed. Both grow with the history, so the partial clone saves the most.

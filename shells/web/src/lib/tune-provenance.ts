@@ -273,7 +273,7 @@ export async function tuneSourceOfRef(ref: { format?: string; url?: string; meta
 /**
  * The tunes a timeline's audio boxes hold: the boxes the export mix will play (not
  * muted, not struck through, with a length), read in timeline order. Mirrors
- * lib/rondo-provenance.ts timelineSongs and the mix in bridge/sequence-render.ts,
+ * the mix in bridge/sequence-render.ts,
  * which records the same tunes as it renders them.
  */
 export async function timelineTunes(root: Element, lookup: TuneAssetLookup): Promise<TuneSource[]> {
@@ -341,25 +341,24 @@ export const tuneNotCheckedLine = (): string => t('The tune record was not check
 export const MAX_READBACK_BYTES = 512 * 1024 * 1024;
 
 /**
- * The rondocode songs and the saved tunes the delivered file's Content Credentials
+ * The saved tunes the delivered file's Content Credentials
  * record, read from its bytes in one pass. `null` when the file was too large to read
  * back here; empty lists when it holds no valid credential.
  */
-export async function recordedSourceNames(blob: Blob): Promise<{ songs: string[]; tunes: string[] } | null> {
+export async function recordedSourceNames(blob: Blob): Promise<{ tunes: string[] } | null> {
   if (blob.size > MAX_READBACK_BYTES) return null;
   try {
-    const [{ verifyC2pa }, { isRondoSongIngredient }, { isTuneIngredient }] = await Promise.all([
+    const [{ verifyC2pa }, { isTuneIngredient }] = await Promise.all([
       import('../../../../engine/src/c2pa-verify.ts'),
-      import('../../../../engine/src/rondo-provenance.ts'),
       import('../../../../engine/src/tune-provenance.ts'),
     ]);
     const report = await verifyC2pa(new Uint8Array(await blob.arrayBuffer()));
-    if (report.state !== 'valid') return { songs: [], tunes: [] };
+    if (report.state !== 'valid') return { tunes: [] };
     const records = report.ingredients ?? [];
     const titles = (keep: (r: (typeof records)[number]) => boolean): string[] => records.filter(keep).map((r) => r.title ?? '').filter(Boolean);
-    return { songs: titles(isRondoSongIngredient), tunes: titles(isTuneIngredient) };
+    return { tunes: titles(isTuneIngredient) };
   } catch {
-    return { songs: [], tunes: [] };
+    return { tunes: [] };
   }
 }
 

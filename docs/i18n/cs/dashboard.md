@@ -92,10 +92,10 @@ Pod ukazatelem:
 Lolly ukládá do mezipaměti jen obrazovky, které jsi navštívil. **Available offline** stáhne části, které budeš potřebovat, s jedním ukazatelem průběhu a ty dál fungují bez připojení.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (každé zobrazení, editor a písmo, včetně obrazovek, které jsi nikdy neotevřel), **Catalogue** (celý nebo **Choose by tag**) a **Guides & docs** (tato dokumentace ve tvém jazyce, včetně snímků obrazovky).
-- <!--i:cpu--> **AI models** - každý model běžící na zařízení na vlastním řádku s velikostí: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector a Singing voices. Model větší než 50 MB je označený **large download**.
+- <!--i:cpu--> **AI models** - každý model běžící na zařízení na vlastním řádku s velikostí: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Model větší než 50 MB je označený **large download**.
 - <!--i:wrench--> **Tools** - každý nástroj se stahuje zvlášť nebo **Download all** stáhne všechny nástroje. Zatržítko znamená, že je připravený offline.
 
-**Download everything** nahoře stáhne aplikaci, vybranou část katalogu, průvodce a všechny nástroje. Zaškrtni **Include all the AI models**, pokud chceš přidat modely, nebo stáhni model z jeho vlastního řádku. Hlasy pro zpěv se stahují jen z vlastního řádku. Politika organizace může stahování AI zakázat a řádky to pak uvádějí.
+**Download everything** nahoře stáhne aplikaci, vybranou část katalogu, průvodce a všechny nástroje. Zaškrtni **Include all the AI models**, pokud chceš přidat modely, nebo stáhni model z jeho vlastního řádku. Politika organizace může stahování AI zakázat a řádky to pak uvádějí.
 
 Pokud stahování zrušíš nebo ztratíš připojení, pokračuje tam, kde skončilo. Po návratu online se stažený obsah aktualizuje a stáhne se jen to, co nové vydání změnilo. Pokud prohlížeč nepovolil trvalé úložiště, **Protect downloads** o toto oprávnění požádá. Bez něj může prohlížeč stažený obsah smazat, když potřebuje uvolnit místo.
 

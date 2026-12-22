@@ -92,10 +92,10 @@ Sound সুইচের নিচের স্লাইডার ঠিক ক�
 Lolly শুধু আপনার দেখা স্ক্রিনগুলো ক্যাশ করে। **Available offline** একটি প্রগ্রেস বার দিয়ে আপনার প্রয়োজনীয় অংশগুলো ডাউনলোড করে, আর সেগুলো সংযোগ ছাড়াই কাজ করতে থাকে।
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (প্রতিটি ভিউ, এডিটর ও ফন্ট, এমনকি যে স্ক্রিন কখনও খোলেননি সেগুলোও), **Catalogue** (পুরোটা, বা **Choose by tag**) ও **Guides & docs** (আপনার ভাষায় এই ডকুমেন্টেশন, স্ক্রিনশটসহ)।
-- <!--i:cpu--> **AI models** - ডিভাইসে চলা প্রতিটি মডেল তার মাপসহ আলাদা সারিতে: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector ও Singing voices। 50 MB-এর বেশি মাপের মডেলে **large download** চিহ্ন থাকে।
+- <!--i:cpu--> **AI models** - ডিভাইসে চলা প্রতিটি মডেল তার মাপসহ আলাদা সারিতে: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector। 50 MB-এর বেশি মাপের মডেলে **large download** চিহ্ন থাকে।
 - <!--i:wrench--> **Tools** - প্রতিটি টুল আলাদাভাবে ডাউনলোড হয়, বা **Download all** সব টুল নেয়। টিক মানে অফলাইনে ব্যবহারের জন্য তৈরি।
 
-**Download everything** (ওপরে) অ্যাপ, আপনার বাছা ক্যাটালগের অংশ, গাইড ও সব টুল নেয়। মডেল যোগ করতে **Include all the AI models**-এ টিক দিন, বা কোনো মডেলের নিজস্ব সারি থেকে সেটি ডাউনলোড করুন। গানের ভয়েস শুধু নিজস্ব সারি থেকেই ডাউনলোড হয়। প্রতিষ্ঠানের নীতি AI ডাউনলোড বন্ধ রাখতে পারে, তখন সারিগুলোতে তা দেখায়।
+**Download everything** (ওপরে) অ্যাপ, আপনার বাছা ক্যাটালগের অংশ, গাইড ও সব টুল নেয়। মডেল যোগ করতে **Include all the AI models**-এ টিক দিন, বা কোনো মডেলের নিজস্ব সারি থেকে সেটি ডাউনলোড করুন। প্রতিষ্ঠানের নীতি AI ডাউনলোড বন্ধ রাখতে পারে, তখন সারিগুলোতে তা দেখায়।
 
 আপনি বাতিল করলে বা সংযোগ হারালে ডাউনলোড যেখানে থেমেছিল সেখান থেকেই আবার শুরু হয়। অনলাইনে ফিরলে সেগুলো হালনাগাদ হয় এবং একটি রিলিজে যা বদলেছে শুধু তা-ই আনে। ব্রাউজার স্থায়ী স্টোরেজের অনুমতি না দিলে **Protect downloads** সেই অনুমতি চায়। অনুমতি ছাড়া ব্রাউজার জায়গা খালি করতে চাইলে ডাউনলোড মুছে দিতে পারে।
 

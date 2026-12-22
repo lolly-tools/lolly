@@ -156,7 +156,7 @@ Each card has four lines: what crosses the boundary, what checks it, the test th
 :::
 
 ::: details 18. A tool hook and your signing identity
-- **What crosses:** a hook calling `host.c2pa?.sign(bytes, format, opts)`, the optional bridge API in `packages/core/src/host-v1/c2pa.ts`. Four shipping tools call it: `community/redact`, `community/claim`, `community/sign` and `community/rondocode`.
+- **What crosses:** a hook calling `host.c2pa?.sign(bytes, format, opts)`, the optional bridge API in `packages/core/src/host-v1/c2pa.ts`. Three shipping tools call it: `community/redact`, `community/claim` and `community/sign`.
 - **What checks it:** no `capabilities` permission gates this API. A tool that calls it unguarded lists `c2pa` in its generated `requires` (`community/claim` does), so a host without the API refuses to mount it, and the other three check for the method first. The web shell routes the call to `signFreshC2pa` in `shells/web/src/bridge/export.ts`, which asks `host.identity.signer()` first: an enrolled person's certificate chain goes into the manifest, and the engine's ephemeral key is the fallback. Signing happens on the device.
 - **Proof:** `tests/redact.test.ts` pins the call and checks that the tool ships what `sign` returned, including the path with no identity.
 - **What we accept:** a hook can put the person's verified identity on bytes it chose, and the ordinary export path's `c2pa` setting does not apply, because the caller is the file's author. Tool review is the control, as for `{{{x}}}`. The certificate's lifetime bounds the damage, and the hook can sign only in a session where the person has already enrolled.

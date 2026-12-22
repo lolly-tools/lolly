@@ -37,7 +37,7 @@ Every file is read on your device, and nothing is uploaded.
 | **MP4, MOV and WebM** | Kept byte for byte, never re-encoded, with the dimensions read from the file. |
 | **MXF, ProRes and DNx** | Lolly reads the file header, says which codec it holds and keeps the original. Your device's own decoder opens it where it can. See [Professional video](#professional-video). |
 | **MP3, WAV, OGG and Opus, M4A and AAC, FLAC** | Kept byte for byte and decoded, ready as a music bed under a video. |
-| **MIDI and tracker modules** | A `.mid` file becomes a small on-device synth track, with each note's velocity kept as its loudness; Lolly Rondocode also writes a song as a `.mid`. MOD, XM, IT, S3M, STM and MTM modules play through a bundled player. A [Lolly Rondocode song](/info/rondocode.html) plays at any length. |
+| **MIDI and tracker modules** | A `.mid` file becomes a small on-device synth track, with each note's velocity kept as its loudness. MOD, XM, IT, S3M, STM and MTM modules play through a bundled player. |
 
 Lolly also reads and checks the Content Credentials in PDF, PNG and APNG, JPG, GIF, SVG, TIFF, WebP, AVIF, MP4, WebM and MKV, MP3, WAV, M4A and OGG/Opus files; see [Lolly Verify](/#/verify). The **Strip Hidden Data** utility reads embedded metadata to remove the data.
 

@@ -683,10 +683,7 @@ export const GENERATED_SOURCE_TYPE = 'http://cv.iptc.org/newscodes/digitalsource
 export const COMPOSITE_SOURCE_TYPE = 'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia';
 
 // IPTC DigitalSourceType for media computed by an algorithm from no sampled or
-// trained data - the honest mark for a rondocode song's synths, which are DSP
-// running the song's own code. It is NOT an AI flag: the read side's aiKind maps
-// only the two trained-model slugs above, so this one surfaces as plain digital
-// media. A song with synthesised singing is the composite case instead.
+// trained data, such as a procedural synthesizer.
 export const ALGORITHMIC_SOURCE_TYPE = 'http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia';
 
 // Output formats that are a genuine re-encode/render of the authored design

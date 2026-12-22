@@ -50,8 +50,6 @@ export const matchesType = (cat: CatCtx, a: AssetRef): boolean => matchesTypeRul
 export const typeBucketEmpty = (cat: CatCtx): boolean => cat.typeFilter !== 'all' && !cat.allAssets.some(a => matchesTypeRule(a, cat.typeFilter));
 export const playableHere = (cat: CatCtx, a: AssetRef): boolean =>
   (cat.modulesPlayable !== false || !isModuleFormat(a.format))
-  // A rondocode song renders in QuickJS inside a Worker; without both there is nothing to play.
-  && (a.format !== 'rondo' || (typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined'))
   // A saved station tune is composed and rendered with Web Audio.
   && (a.format !== 'lofi' || typeof OfflineAudioContext !== 'undefined');
 // The search index, memoised across keystrokes and dropped whenever the asset

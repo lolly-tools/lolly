@@ -27,7 +27,6 @@ A model runs in a few places, each one an action you start and can cancel. Each 
 | Speak a script aloud | Makes a voice | AI-generated, with the GEN AI badge |
 | Enlarge a small image | Infers detail that was not there | AI-generated composite, with the badge |
 | Reword a sentence the text check flagged | Proposes words, which you accept or skip | AI-assisted, when you keep a proposed sentence |
-| Sing a song's lyrics | Makes a singing voice | AI-generated, with the models listed |
 | Remove a background | Finds the subject and keeps your own pixels | A plain edit |
 | Give a photo depth | Estimates distance and moves your own pixels | No badge |
 | Read the text in an image or a recording | Reads, and makes no media | Nothing |

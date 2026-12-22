@@ -92,10 +92,10 @@ Pod wskaźnikiem:
 Lolly zapisuje w pamięci podręcznej tylko odwiedzone ekrany. **Available offline** pobiera potrzebne Ci części, z jednym paskiem postępu, a one działają dalej bez połączenia.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (każdy widok, edytor i czcionka, w tym ekrany, których jeszcze nie otwierałeś), **Catalogue** (cały lub **Choose by tag**) i **Guides & docs** (ta dokumentacja w Twoim języku, wraz ze zrzutami ekranu).
-- <!--i:cpu--> **AI models** - każdy model działający na urządzeniu w osobnym wierszu z rozmiarem: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector i Singing voices. Model powyżej 50 MB ma oznaczenie **large download**.
+- <!--i:cpu--> **AI models** - każdy model działający na urządzeniu w osobnym wierszu z rozmiarem: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Model powyżej 50 MB ma oznaczenie **large download**.
 - <!--i:wrench--> **Tools** - każde narzędzie pobiera się osobno, a **Download all** pobiera wszystkie. Ptaszek oznacza gotowość do pracy offline.
 
-**Download everything** u góry pobiera aplikację, wybrany zakres katalogu, przewodniki i wszystkie narzędzia. Zaznacz **Include all the AI models**, aby dodać modele, lub pobierz model z jego wiersza. Głosy śpiewające można pobrać tylko z ich wiersza. Polityka organizacji może wyłączyć pobieranie modeli AI, a wiersze wtedy o tym informują.
+**Download everything** u góry pobiera aplikację, wybrany zakres katalogu, przewodniki i wszystkie narzędzia. Zaznacz **Include all the AI models**, aby dodać modele, lub pobierz model z jego wiersza. Polityka organizacji może wyłączyć pobieranie modeli AI, a wiersze wtedy o tym informują.
 
 Po anulowaniu lub utracie połączenia pobieranie wznawia się od miejsca, w którym się zatrzymało. Po powrocie do sieci pobrane zasoby są odświeżane i pobierane jest tylko to, co zmieniło się w danym wydaniu. Jeśli przeglądarka nie przyznała trwałej pamięci, **Protect downloads** prosi o to uprawnienie. Bez niego przeglądarka może usunąć pobrane zasoby, gdy zechce odzyskać miejsce.
 

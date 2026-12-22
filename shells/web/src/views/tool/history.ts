@@ -463,7 +463,7 @@ export function wireHistory(tview: ToolViewCtx): void {
   // the user's content is processed locally and never uploaded. It's the single
   // most reassuring thing on screen for someone used to handing files to strangers.
   const onDevice = tview.tool.manifest.privacy === 'on-device'; tview.onDevice = onDevice;
-  const privacyBadge = onDevice && tview.toolId !== 'rondocode'
+  const privacyBadge = onDevice
     ? `<div class="on-device-badge">
         ${icon('shield')}
         <span>${t('Runs entirely on your device')}</span>

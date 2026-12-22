@@ -208,18 +208,7 @@ export function disposeMadeWith(ta: ActionsCtx): void {
   ta.madeWithSeq = (ta.madeWithSeq ?? 0) + 1;
 }
 
-// ── Songs and tunes in Content Credentials (plan 301) ───────────────────────
-//
-// Andy approved on 2026-10-08 that an export holding a rondocode song records it
-// in its Content Credentials, on two conditions: the person sees it at the moment
-// of export, and the public docs list the record. This is the first half. Before the
-// export, one plain sentence beside the export button says which songs the
-// credential will record. After it, the same line says only what a reading of the
-// delivered bytes found (the docs/creative-rights.md wording rule). The record
-// follows the C2PA toggle: with credentials off, nothing is written and nothing
-// is said.
-//
-// Andy approved the same for a saved tune on 2026-11-10 (lib/tune-provenance.ts):
+// Content Credentials for a saved tune on 2026-11-10 (lib/tune-provenance.ts):
 // one line per tune, naming the licence the tune records, and its maker only while
 // "Use my details" is on, since only then does the name travel in the file.
 
@@ -231,32 +220,8 @@ function songCredentialOn(ta: ActionsCtx, fmt: string): boolean {
 }
 
 /**
- * The songs the next export holds as sound, by name: the timeline's audio boxes,
- * the tool's own audio slot, and the export bar's track. Only a format that carries
- * sound holds a song; a still drawn from a song's waveform holds none.
- */
-export async function exportSongNames(ta: ActionsCtx): Promise<string[]> {
-  const fmt = ta.formatEl?.value || ta.initialFmt || '';
-  const video = ta.formatRules.isVideoFmt(fmt);
-  if (!video && !isAudioFmt(fmt)) return [];
-  const { songAt, timelineSongs, distinctNames } = await import('../../lib/rondo-provenance.ts');
-  const songs = [];
-  if (ta.canvasEl?.querySelector?.('[data-sequence]')) songs.push(...(await timelineSongs(ta.canvasEl)));
-  if (ta.hasToolAudioInput && ta.audio.toolAudioRef()?.format === 'rondo') {
-    const ref = await ta.audio.resolveToolAudio().catch(() => null);
-    if (ref?.url) songs.push(await songAt(ref.url));
-  }
-  const track = video ? ta.el?.querySelector<HTMLSelectElement>('[data-action="video-audio"]')?.value : '';
-  if (track && track !== '__generate__') {
-    const ref = await ta.host.assets.get(track).catch(() => null);
-    if (ref?.format === 'rondo' && ref.url) songs.push(await songAt(ref.url));
-  }
-  return distinctNames(songs);
-}
-
-/**
  * The saved tunes the next export holds as sound: the timeline's audio boxes, the
- * tool's own audio slot, and the export bar's track. As for songs, only a format that
+ * tool's own audio slot, and the export bar's track. Only a format that
  * carries sound holds a tune.
  */
 export async function exportTunes(ta: ActionsCtx): Promise<TuneSource[]> {
@@ -280,10 +245,7 @@ export async function exportTunes(ta: ActionsCtx): Promise<TuneSource[]> {
   return prov.distinctTunes(tunes);
 }
 
-/** Quote a list of song names for a sentence. */
-const quoted = (names: readonly string[]): string => names.map((n) => `“${n}”`).join(', ');
-
-/** Paint the pre-export lines: which songs and tunes the credential will record. Hidden when none. */
+/** Paint the pre-export lines: which tunes the credential will record. Hidden when none. */
 export async function fillSongNote(ta: ActionsCtx): Promise<void> {
   const slot = ta.el?.querySelector<HTMLElement>('[data-song-note]');
   if (!slot) return;
@@ -291,12 +253,10 @@ export async function fillSongNote(ta: ActionsCtx): Promise<void> {
   ta.songNoteSeq = seq;
   const fmt = ta.formatEl?.value || ta.initialFmt || '';
   const on = songCredentialOn(ta, fmt);
-  let names: string[] = [];
   let tunes: TuneSource[] = [];
   try {
-    [names, tunes] = on ? await Promise.all([exportSongNames(ta), exportTunes(ta)]) : [[], []];
+    tunes = on ? await exportTunes(ta) : [];
   } catch {
-    names = [];
     tunes = [];
   }
   let tuneLines: string[] = [];
@@ -305,9 +265,8 @@ export async function fillSongNote(ta: ActionsCtx): Promise<void> {
     tuneLines = prov.tuneNoteLines(tunes, { withMaker: await prov.usesDetails(ta.host) });
   }
   if (seq !== ta.songNoteSeq) return;
-  ta.songNoteNames = names;
   ta.tuneNoteNames = tunes.map((tune) => tune.name);
-  if (!names.length && !tuneLines.length) {
+  if (!tuneLines.length) {
     slot.hidden = true;
     slot.replaceChildren();
     return;
@@ -320,17 +279,12 @@ export async function fillSongNote(ta: ActionsCtx): Promise<void> {
     line.textContent = text;
     lines.push(line);
   };
-  if (names.length) {
-    say(names.length === 1
-      ? tRaw('Content Credentials will record the song {name}, rendered in Lolly’s sandbox, as a source of this file.', { name: quoted(names) })
-      : tRaw('Content Credentials will record the songs {names}, rendered in Lolly’s sandbox, as sources of this file.', { names: quoted(names) }));
-  }
   for (const text of tuneLines) say(text);
   slot.replaceChildren(...lines);
   slot.hidden = false;
 }
 
-/** Re-check the songs after an edit. Debounced: an input change can arrive many times a second. */
+/** Re-check the saved tunes after an edit. Debounced: an input change can arrive many times a second. */
 export function scheduleSongNote(ta: ActionsCtx): void {
   if (ta.songNoteTimer) clearTimeout(ta.songNoteTimer);
   ta.songNoteTimer = setTimeout(() => {
@@ -341,20 +295,18 @@ export function scheduleSongNote(ta: ActionsCtx): void {
 
 /**
  * After an export: say what the delivered file's Content Credentials record about
- * its songs and tunes, read from its bytes in one pass. Silent when the sheet
+ * its tunes, read from its bytes in one pass. Silent when the sheet
  * promised neither.
  */
 export async function reportSongRecord(ta: ActionsCtx, blob: Blob | null): Promise<void> {
   const slot = ta.el?.querySelector<HTMLElement>('[data-song-note]');
-  const promised = ta.songNoteNames ?? [];
   const promisedTunes = ta.tuneNoteNames ?? [];
-  if (!slot || !blob || (!promised.length && !promisedTunes.length)) return;
+  if (!slot || !blob || !promisedTunes.length) return;
   const seq = (ta.songNoteSeq ?? 0) + 1;
   ta.songNoteSeq = seq;
   const prov = await import('../../lib/tune-provenance.ts');
-  const both = await prov.recordedSourceNames(blob);
+  const recorded = await prov.recordedSourceNames(blob);
   if (seq !== ta.songNoteSeq) return;
-  const recorded = both ? both.songs : null;
   const lines: HTMLElement[] = [];
   const say = (cls: string, text: string): void => {
     const p = document.createElement('p');
@@ -363,25 +315,9 @@ export async function reportSongRecord(ta: ActionsCtx, blob: Blob | null): Promi
     p.textContent = text;
     lines.push(p);
   };
-  if (promised.length && recorded === null) {
-    say('guide-absent', t('The song record was not checked: this file is too large to read back here.'));
-  } else if (promised.length && recorded) {
-    const found = promised.filter((n) => recorded.includes(n));
-    const missing = promised.filter((n) => !recorded.includes(n));
-    if (found.length) {
-      say('guide-fact', found.length === 1
-        ? tRaw('This file’s Content Credentials record the song {name}.', { name: quoted(found) })
-        : tRaw('This file’s Content Credentials record the songs {names}.', { names: quoted(found) }));
-    }
-    if (missing.length) {
-      say('guide-absent', missing.length === 1
-        ? tRaw('This file’s Content Credentials do not record the song {name}.', { name: quoted(missing) })
-        : tRaw('This file’s Content Credentials do not record the songs {names}.', { names: quoted(missing) }));
-    }
-  }
-  if (promisedTunes.length && !both) say('guide-absent', prov.tuneNotCheckedLine());
-  else if (promisedTunes.length && both) {
-    const { found, missing } = prov.tuneRecordLines(promisedTunes, both.tunes);
+  if (promisedTunes.length && !recorded) say('guide-absent', prov.tuneNotCheckedLine());
+  else if (promisedTunes.length && recorded) {
+    const { found, missing } = prov.tuneRecordLines(promisedTunes, recorded.tunes);
     if (found) say('guide-fact', found);
     if (missing) say('guide-absent', missing);
   }
@@ -444,7 +380,6 @@ export const refreshFilenamePlaceholder = (ta: ActionsCtx): void => {
 export function notesOps(ta: ActionsCtx) {
   return {
     fillIngredientNote: bindOp(ta, fillIngredientNote),
-    exportSongNames: bindOp(ta, exportSongNames),
     exportTunes: bindOp(ta, exportTunes),
     fillSongNote: bindOp(ta, fillSongNote),
     fillMadeWith: bindOp(ta, fillMadeWith),

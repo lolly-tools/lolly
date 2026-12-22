@@ -27,10 +27,6 @@ import { renderSong } from '../lib/zzfxm-render.ts';
 import { audioSourceBytes } from '../lib/util/bytes.ts';
 import { isZzfxmRef, parseZzfxmRef } from '../../../../engine/src/zzfxm-ref.ts';
 import { isModuleFormat, renderMod } from '../lib/mod-render.ts';
-import { isRondoUrl, sniffRondoSource } from '../lib/media-source.ts';
-// Types only: the rondocode client is imported at the point of use, so its worker
-// (QuickJS and the staging bundle) loads only when a song is first analysed.
-import type { RondoSong } from '../lib/rondo-render.ts';
 
 interface WorkerReply {
   id: number;
@@ -125,7 +121,7 @@ function isRef(src: AudioSource): src is AssetRef {
 /**
  * Source → decoded channel data.
  *
- * Three source kinds are SONG DATA rather than encoded audio, and each would fail at
+ * Several source kinds are SONG DATA rather than encoded audio, and each would fail at
  * `decodeAudioData` - no browser has a decoder for any of them. They are rendered instead,
  * which yields Float32 PCM directly, so encoding it to WAV just to hand it back to a
  * decoder would be pure waste:
@@ -142,9 +138,6 @@ function isRef(src: AudioSource): src is AssetRef {
  *   actual audio - not a lossy re-synthesis that would look like a measurement while
  *   being a guess. Without this branch a .mod reached decodeAudioData, threw, and the
  *   asset fell back to a music-note glyph forever.
- *
- *   RONDOCODE SONGS - code that computes audio, rendered in the `vm` class; see
- *   `rondoDecoded` below.
  */
 export async function toPcm(src: AudioSource): Promise<{ channels: Float32Array[]; sampleRate: number }> {
   return decodeSource(src);
@@ -155,50 +148,6 @@ interface Decoded {
   channels: Float32Array[];
   sampleRate: number;
   findings: AudioFinding[];
-  run?: AudioDecoded['run'];
-  /** The song's scheduled notes and tempo, kept for a MIDI export. */
-  music?: { cps: number; notes: { synth: string; time: number; duration: number; note: number; velocity: number }[] };
-}
-
-/**
- * A RONDOCODE SONG (plan 301) is a third kind of song data, and the only one whose
- * source is CODE. It never runs here: lib/rondo-render.ts runs it in the `vm`
- * execution class inside its own Worker. Three forms reach this file: an asset
- * whose `format` is `rondo` (canonical `.rondo.json` bytes), a song url (a share
- * link, decoded in place, or a `.rondo` / `.rondo.json` path) and raw bytes or a
- * `blob:` url whose bytes sniff as a stored song. `seconds` is the length asked
- * of `decode()`; omitted, the song plays its own arrangement.
- */
-async function rondoDecoded(song: RondoSong, seconds: number | undefined): Promise<Decoded> {
-  const [{ renderRondoSong }, { RONDO_EXTENSION }] = await Promise.all([
-    import('../lib/rondo-render.ts'),
-    import('@lolly-tools/rondo/extension'),
-  ]);
-  const r = await renderRondoSong(song, seconds === undefined ? {} : { seconds });
-  if (!r.left.length) throw new Error('rondocode song rendered empty');
-  // Copies: the render is shared with the client's cache, and analyse() TRANSFERS
-  // its channels to the analysis worker, which would detach the cached arrays.
-  return {
-    channels: [r.left.slice(), r.right.slice()],
-    sampleRate: r.sampleRate,
-    findings: r.findings.map((f) => ({ code: f.code, message: f.message, parts: [...f.parts] })),
-    run: { executionClass: r.run.executionClass, source: 'rondocode', version: RONDO_EXTENSION.version, seed: r.run.seed },
-    music: { cps: r.cps, notes: r.notes },
-  };
-}
-
-/** The song in a source that names itself one, or null when it does not. */
-async function namedRondoSong(src: AudioSource): Promise<RondoSong | null> {
-  const url = typeof src === 'string' ? src : isRef(src) ? src.url : '';
-  const declared = isRef(src) && src.format === 'rondo';
-  if (!declared && !(url && isRondoUrl(url))) return null;
-  const r = await import('../lib/rondo-render.ts');
-  if (declared) {
-    const song = r.songFromBytes(new Uint8Array(await audioSourceBytes(src)));
-    if (!song) throw new Error('this asset is not a readable rondocode song');
-    return song;
-  }
-  return r.songFromUrl(url);
 }
 
 async function decodeSource(src: AudioSource, seconds?: number): Promise<Decoded> {
@@ -213,8 +162,6 @@ async function decodeSource(src: AudioSource, seconds?: number): Promise<Decoded
     if (!left.length) throw new Error('zzfxm song rendered empty');
     return { channels: [left, right], sampleRate, findings: [] };
   }
-  const named = await namedRondoSong(src);
-  if (named) return rondoDecoded(named, seconds);
 
   // A saved station tune is a recipe (lib/lofi-tune.ts): compose and render it, once
   // at its own length, or repeating to fill `seconds`.
@@ -248,13 +195,6 @@ async function decodeSource(src: AudioSource, seconds?: number): Promise<Decoded
   }
 
   const bytes = await audioSourceBytes(src);
-  // A stored song behind a `blob:` url, or handed over as raw bytes: the bytes say
-  // so. Checked BEFORE decodeAudioData, which detaches the buffer it is given.
-  if (sniffRondoSource(bytes)) {
-    const { songFromBytes } = await import('../lib/rondo-render.ts');
-    const song = songFromBytes(new Uint8Array(bytes));
-    if (song) return rondoDecoded(song, seconds);
-  }
   // A 1-frame context: the rate and channel count here don't constrain the decode - 
   // decodeAudioData reports the file's own - this context exists only to own the call.
   const OAC = window.OfflineAudioContext ?? (window as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
@@ -352,29 +292,16 @@ export function createAudioAPI(): Required<AudioAPI> {
     /**
      * PCM for any source this shell can play (v1.246). Recorded audio decodes
      * through the platform; ZzFXM songs and tracker modules render through their
-     * workers; a rondocode song renders in the `vm` class, exactly `seconds` long
-     * when asked, and reports what it could not play in `findings` and how it ran
-     * in `run`. Not cached here: the song client caches its own renders, and a
-     * decoded file is the caller's to keep.
+     * workers.
      */
     async decode(src: AudioSource, opts: AudioDecodeOpts = {}): Promise<AudioDecoded> {
       const d = await decodeSource(src, opts.seconds);
       const frames = d.channels[0]?.length ?? 0;
-      let midi: Uint8Array | undefined;
-      if (opts.midi && d.music) {
-        // The render is quantised up to a half-second grid; the file stops where the call asked.
-        const end = opts.seconds ?? Number.POSITIVE_INFINITY;
-        const notes = d.music.notes.filter((n) => n.time < end).map((n) => ({ ...n, duration: Math.min(n.duration, end - n.time) }));
-        const { rondoMusicToMidi } = await import('../../../../engine/src/rondo-midi.ts');
-        midi = rondoMusicToMidi({ cps: d.music.cps, notes }, { ...(opts.midi.title !== undefined ? { title: opts.midi.title } : {}), ...(opts.midi.text !== undefined ? { text: opts.midi.text } : {}) });
-      }
       return {
-        ...(midi ? { midi } : {}),
         sampleRate: d.sampleRate,
         channels: d.channels,
         seconds: d.sampleRate > 0 ? frames / d.sampleRate : 0,
         findings: d.findings,
-        ...(d.run ? { run: d.run } : {}),
       };
     },
   };

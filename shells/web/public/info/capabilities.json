@@ -940,10 +940,10 @@
       "token": "MIDI",
       "name": "MIDI",
       "category": "Audio",
-      "dir": "both",
+      "dir": "in",
       "reads": true,
-      "writes": true,
-      "roundTrips": true,
+      "writes": false,
+      "roundTrips": false,
       "features": [
         "audio",
         "sequenced"
@@ -951,8 +951,8 @@
       "metadata": {
         "reads": [],
         "writes": [],
-        "preserves": "none",
-        "note": "A Standard MIDI File has no place for a Content Credential, so Lolly Rondocode writes a text event naming the song instead. Importing a .mid never rewrites it: the original bytes are kept."
+        "preserves": "n/a",
+        "note": "Importing a .mid keeps the original bytes."
       }
     },
     {

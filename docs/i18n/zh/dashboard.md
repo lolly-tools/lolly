@@ -92,10 +92,10 @@ Sound 開關下的滑桿設定聲音的質地。往圓潤的 **Bouba** 團塊移
 Lolly 只快取你造訪過的畫面。**Available offline** 以單一進度列下載你需要的部分，讓它們在沒有連線時也能繼續運作。
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app**（每個檢視、編輯器與字型，包括你從未開啟的畫面）、**Catalogue**（全部，或 **Choose by tag**）以及 **Guides & docs**（以你的語言顯示的這份文件，包含螢幕截圖）。
-- <!--i:cpu--> **AI models** - 每個裝置端模型各佔一列，並顯示大小：語音聲音、放大模型、背景移除、文字辨識、Lolly Verify 深度掃描、持久憑證、改寫模型、Ask 比對模型、AI 文字偵測器與歌唱聲音。超過 50 MB 的模型會標示 **large download**。
+- <!--i:cpu--> **AI models** - 每個裝置端模型各佔一列，並顯示大小：語音聲音、放大模型、背景移除、文字辨識、Lolly Verify 深度掃描、持久憑證、改寫模型、Ask 比對模型、AI 文字偵測器。超過 50 MB 的模型會標示 **large download**。
 - <!--i:wrench--> **Tools** - 每個工具可分別下載，或使用 **Download all** 下載所有工具。勾號代表已可離線使用。
 
-**Download everything** 位於頂端，會下載應用程式、你選擇的目錄範圍、指南與所有工具。勾選 **Include all the AI models** 可加入模型，或從模型各自的列下載。歌唱聲音只能從各自的列下載。組織的政策可以關閉 AI 下載，這些列也會顯示此狀態。
+**Download everything** 位於頂端，會下載應用程式、你選擇的目錄範圍、指南與所有工具。勾選 **Include all the AI models** 可加入模型，或從模型各自的列下載。組織的政策可以關閉 AI 下載，這些列也會顯示此狀態。
 
 如果你取消下載或連線中斷，下載會從停止的位置接續。重新連線後，它們會更新，並只擷取新版本變更的內容。如果瀏覽器尚未授予持續性儲存空間，**Protect downloads** 會要求該權限。沒有此權限時，瀏覽器可能會在需要騰出空間時刪除下載的內容。
 

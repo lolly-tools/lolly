@@ -36,19 +36,14 @@ import { modelLicenceLine } from './model-licences.ts';
 import modelsListing from '../../models-manifest.json' with { type: 'json' };
 import { t } from '../i18n.ts';
 import { aiOfflinePartAllowed } from './ai-policy.ts';
-import { isSingPartFile, SING_MODEL_STORE, SING_PART_FILES } from './sing-models.ts';
 import {
   downloadAiDetect, downloadAsk, downloadDurable, downloadMatte, downloadOcr, downloadReword,
-  downloadSing, downloadSpeech, downloadUpscale, downloadVerify, fetchPrecacheManifest, modelFetchUrl,
+  downloadSpeech, downloadUpscale, downloadVerify, fetchPrecacheManifest, modelFetchUrl,
   partRecords, speechFileLists, trustmarkGroupSplit, SPEECH_CACHE, TRANSFORMERS_CACHE,
   type ManifestFile, type OfflinePartId, type OnProgress, type PartRecord, type PartState, type PrecacheManifest,
 } from './offline-manager.ts';
 
-/** The offline parts that are on-device AI models. `sing` is one of them for
- *  every per-part surface (its Profile row, the in-place offer, host.models), but
- *  no bulk download takes it: Profile's sweep and the desktop first-run sheet keep
- *  their own lists without it (lib/sing-models.ts). */
-export const MODEL_PART_IDS = ['speech', 'upscale', 'matte', 'ocr', 'reword', 'ask', 'ai-detect', 'verify', 'durable', 'sing'] as const;
+export const MODEL_PART_IDS = ['speech', 'upscale', 'matte', 'ocr', 'reword', 'ask', 'ai-detect', 'verify', 'durable'] as const;
 export type ModelPartId = (typeof MODEL_PART_IDS)[number];
 
 export function isModelPart(id: OfflinePartId | string): id is ModelPartId {
@@ -56,7 +51,7 @@ export function isModelPart(id: OfflinePartId | string): id is ModelPartId {
 }
 
 /** The precache groups that hold model files. */
-export type ModelGroupKey = 'models' | 'speech' | 'upscale' | 'matte' | 'ocr' | 'reword' | 'embed' | 'aiDetect' | 'sing';
+export type ModelGroupKey = 'models' | 'speech' | 'upscale' | 'matte' | 'ocr' | 'reword' | 'embed' | 'aiDetect';
 
 const GROUP_PREFIXES: Record<ModelGroupKey, readonly string[]> = {
   models: ['/models/trustmark/'],
@@ -67,14 +62,12 @@ const GROUP_PREFIXES: Record<ModelGroupKey, readonly string[]> = {
   reword: ['/models/reword/'],
   embed: ['/models/embed/'],
   aiDetect: ['/models/ai-detect/'],
-  sing: ['/models/sing/'],
 };
 
 /** Which group holds a part's model files, which runtime group rides with it,
- *  (for the shared trustmark group) which half of it the part owns, and (for
- *  sing) which of the group's files the part downloads. */
+ *  (for the shared trustmark group) which half of it the part owns. */
 const PART_GROUPS: Record<ModelPartId, {
-  model: ModelGroupKey; runtime?: 'ort' | 'ortHf'; half?: 'verify' | 'durable'; select?: (f: ManifestFile) => boolean;
+  model: ModelGroupKey; runtime?: 'ort' | 'ortHf'; half?: 'verify' | 'durable';
 }> = {
   speech: { model: 'speech', runtime: 'ortHf' },
   upscale: { model: 'upscale' },
@@ -87,7 +80,6 @@ const PART_GROUPS: Record<ModelPartId, {
   durable: { model: 'models', half: 'durable' },
   // The fp32 fallbacks sit in the group but not in the part: they download on
   // demand only, so they are not in its size either.
-  sing: { model: 'sing', select: (f) => isSingPartFile(f.url.slice('/models/sing/'.length)) },
 };
 
 /** The model families (directories under /models/) each part downloads, for the
@@ -102,7 +94,6 @@ const PART_FAMILIES: Record<ModelPartId, readonly string[]> = {
   'ai-detect': ['ai-detect'],
   verify: ['trustmark'],
   durable: ['trustmark'],
-  sing: ['sing'],
 };
 
 /** Split a file listing into the model groups, by the build's prefix rules. Pure. */
@@ -145,7 +136,7 @@ export function partModelFiles(manifest: PrecacheManifest, id: ModelPartId): Man
   const def = PART_GROUPS[id];
   const files = manifest.groups[def.model] ?? [];
   if (def.half) return trustmarkGroupSplit(files)[def.half];
-  return def.select ? files.filter(def.select) : files;
+  return files;
 }
 
 /** Everything a part downloads: its model files plus the runtime that rides with it. */
@@ -169,14 +160,12 @@ export function modelPartLabel(id: ModelPartId): string {
     case 'ai-detect': return t('AI text detector');
     case 'verify': return t('Verify deep scan');
     case 'durable': return t('Durable credential');
-    case 'sing': return t('Singing voices');
   }
 }
 
 /** A fact the person should have before downloading a part, shown on its
  *  Profile row and in the in-place offer. It is the offerLine of the licence
- *  record for the part's model family (model-licences.json); only the singing
- *  models have one today. */
+ *  record for the part's model family (model-licences.json). */
 export function modelPartNote(id: ModelPartId): string | undefined {
   const lines = PART_FAMILIES[id].map(modelLicenceLine).filter((line): line is string => !!line);
   return lines.length ? lines.join(' ') : undefined;
@@ -269,7 +258,6 @@ async function defaultReady(id: ModelPartId, manifest: PrecacheManifest): Promis
       const { DURABLE_MODEL_STORE, DURABLE_ENCODER_FILE } = await import('./durable-model.ts');
       return storeHasAll(DURABLE_MODEL_STORE, [DURABLE_ENCODER_FILE]);
     }
-    case 'sing': return storeHasAll(SING_MODEL_STORE, SING_PART_FILES);
     case 'verify': {
       const { trustmarkModelsReady } = await import('./trustmark.ts');
       return trustmarkModelsReady();
@@ -385,6 +373,5 @@ export async function downloadModelPart(
     case 'matte': return downloadMatte(opts);
     case 'ocr': return downloadOcr(opts);
     case 'durable': return downloadDurable(opts);
-    case 'sing': return downloadSing(opts);
   }
 }

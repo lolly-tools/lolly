@@ -117,7 +117,6 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   const files = body.querySelector<HTMLElement>('[data-asset-files]'); const fileSection = wrap(files, t('Files'), 'files', true);
   const usage = body.querySelector<HTMLElement>('[data-usage]'), usageSection = wrap(usage, t('Used in'), 'usage');
   const text = body.querySelector<HTMLElement>('[data-tsig]'), textSection = wrap(text, t('Text analysis'), 'text');
-  const rondo = wrap(body.querySelector<HTMLElement>('.cat-details-rondo'), t('Audio settings'), 'audio');
   const appearance = [...body.querySelectorAll<HTMLElement>(':scope > .cat-dl-section')];
   const appearanceSection = appearance.length ? wrap(appearance[0]!, t('Appearance'), 'appearance', true) : null;
   for (const node of appearance.slice(1)) appearanceSection?.querySelector('.cat-inspector-section-body')?.append(node);
@@ -127,7 +126,7 @@ export function mountAssetInspectorDock(dialog: HTMLDialogElement): () => void {
   for (const section of body.querySelectorAll<HTMLDetailsElement>(':scope > details[data-inspector-id]')) enhance(section, section.dataset.inspectorId ?? 'section', section.open);
   const keptActions = actions?.childElementCount ? actions : null; if (!keptActions) actions?.remove();
   const shared = body.querySelector<HTMLElement>('[data-shared-metadata]');
-  for (const node of [fileSection, shared, fileDetails, appearanceSection, keptActions, credentials, usageSection, rondo, textSection, checks]) if (node) body.append(node);
+  for (const node of [fileSection, shared, fileDetails, appearanceSection, keptActions, credentials, usageSection, textSection, checks]) if (node) body.append(node);
   const watched = [[fileSection, files], [usageSection, usage], [textSection, text], [checks, passport]] as const;
   const refresh = () => {
     if (disposed) return;

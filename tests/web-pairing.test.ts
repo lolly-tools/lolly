@@ -43,10 +43,10 @@ test('only the kinds of file the catalog signature covers are compared', () => {
 });
 
 test('drift is reported tool by tool: missing from the shell, changed, and only in the shell', () => {
-  const mcp = { 'qr-code/tool.json': sha('2'), 'qr-code/hooks.js': sha('h'), 'chart/tool.json': sha('c'), 'rondocode/tool.json': sha('r') };
+  const mcp = { 'qr-code/tool.json': sha('2'), 'qr-code/hooks.js': sha('h'), 'chart/tool.json': sha('c'), 'other-tool/tool.json': sha('r') };
   const shell = { 'qr-code/tool.json': sha('1'), 'qr-code/hooks.js': sha('h'), 'qr-code/i18n/de.json': sha('d'), 'chart/tool.json': sha('c'), 'retired/tool.json': sha('o') };
   assert.deepEqual(compareToolFiles(mcp, shell), {
-    missingFromShell: ['rondocode'],
+    missingFromShell: ['other-tool'],
     changed: [{ id: 'qr-code', files: ['i18n/de.json', 'tool.json'] }],
     onlyInShell: ['retired'],
   });

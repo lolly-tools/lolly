@@ -7,7 +7,7 @@
  * that renders into a clip through `ClipAudioOpts.onTune`, finds its asset's record
  * by url and turns it into a source ingredient with lib/tune-provenance.ts. The mix
  * itself needs an OfflineAudioContext, so this suite pins the two halves Node can run,
- * as sequence-rondo-provenance.test.ts does for songs: the clip reports the tune once,
+ * the clip reports the tune once,
  * and the ingredient built from it survives the real C2PA writer and reader.
  *
  * NOT PROVEN HERE: the mix and the export bridge in a browser.

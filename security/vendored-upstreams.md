@@ -76,7 +76,6 @@ have no upstream.
 | React, ReactDOM, Babel standalone | `community/sandbox/lib/` | `security/vendor-artifacts.json` | copy the unchanged npm files and update their hashes |
 | bwip-js with BWIPP, qrcode-svg | inlined in `community/qr-code/hooks.js` | the comment above the bundle | the rebuild steps in that comment |
 | webgl-noise | inlined in `community/gradient/template.html` | its notice | by hand |
-| rondocode | `packages/rondo/upstream/`, patches in `packages/rondo/patches/` | `packages/rondo/UPSTREAM.md` | `node scripts/vendor-rondocode.ts --commit=<sha>`, then the steps in its header |
 | Compositor algorithms | ported into `community/filter/hooks.js`, `engine/src/heal.ts` and `engine/src/guided-matte.ts` | its notice | a port by hand |
 | Composa edge tracer | ported into `engine/src/edge-trace.ts` | its notice | a port by hand |
 | FilmSim LUTs | `community/darkroom/assets/luts/` | `NOTICE.md` and `_build-cube.mjs` there | `_build-cube.mjs` |

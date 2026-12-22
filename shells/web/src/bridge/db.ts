@@ -39,7 +39,7 @@ import { viewingAs, VIEW_AS_DB } from '../org/view-as.ts';
 
 const DB_NAME = viewingAs() ? VIEW_AS_DB : 'lolly';
 /** The schema version this build opens. Exported for the upgrade journeys' tests. */
-export const DB_VERSION = 27;
+export const DB_VERSION = 28;
 /** The last version without the preview store (plan 373). When the step to 27
  *  cannot run (it failed, or another tab blocks it past every retry), the app opens
  *  at this version and works on the data as it was, with pictures kept on the
@@ -318,14 +318,6 @@ function openOnce(timeoutMs = OPEN_TIMEOUT_MS, version = DB_VERSION): Promise<ID
           while (exported) { await exported.update(indexExport(exported.value)); migrationProgress = Date.now(); exported = await exported.continue(); }
         })().catch(() => { try { tx.abort(); } catch { /* already aborted */ } });
       }
-      if (oldVersion < 25) {
-        // The singing models behind rondocode's sing() (plan 301 phase F,
-        // lib/sing-models.ts), keyed by their path under /models/sing/ - the same
-        // fetch-once/IndexedDB-forever cache the shared ORT fetcher writes
-        // (createModelFetcher store:'sing-models'). Pure and re-downloadable like
-        // 'matte-models', so NOT in REQUIRED_STORES and out of the portable backup.
-        db.createObjectStore('sing-models');
-      }
       if (oldVersion < 26) {
         // Private observations of held catalog reads, outside portable packages.
         // Missing optional history must never invoke destructive database repair.
@@ -346,6 +338,10 @@ function openOnce(timeoutMs = OPEN_TIMEOUT_MS, version = DB_VERSION): Promise<ID
         // rebuilt from, and replaced by preview-index cache rows. Deleting a store is
         // one step however many rows it held.
         if (db.objectStoreNames.contains('generated-previews')) db.deleteObjectStore('generated-previews');
+      }
+      // Retire only the downloaded voice weights. Saved assets and audio are user data.
+      if (oldVersion < 28 && newVersion >= 28 && db.objectStoreNames.contains('sing-models')) {
+        db.deleteObjectStore('sing-models');
       }
     },
     blocking(_currentVersion, _blockedVersion, event) {
@@ -500,7 +496,7 @@ async function openResilient(): Promise<IDBPDatabase> {
         await new Promise((r) => setTimeout(r, 300));
         continue;
       }
-      const fallback = await openWithoutPreviewStore(e);
+      const fallback = await openPreviousSchema(e);
       if (fallback) return fallback;
       throw e;
     }
@@ -508,7 +504,7 @@ async function openResilient(): Promise<IDBPDatabase> {
 }
 
 /**
- * The step to version 27 failed (its transaction aborted or the disk was full).
+ * An upgrade from version 26 or 27 failed (its transaction aborted or the disk was full).
  * A library already at version 26
  * is opened as it is, so the person keeps working on their data; pictures stay on
  * the records the way they always were (bridge/state.ts reads that case), and the
@@ -521,7 +517,7 @@ async function openResilient(): Promise<IDBPDatabase> {
  * same request. That case keeps the retry and the "close other tabs" message every earlier
  * version step had; nothing is written while it waits.
  */
-async function openWithoutPreviewStore(error: unknown): Promise<IDBPDatabase | null> {
+async function openPreviousSchema(error: unknown): Promise<IDBPDatabase | null> {
   // Our own wait errors carry a string code; a DOMException's numeric legacy code
   // is not one of them.
   const code = (error as { code?: unknown }).code;
@@ -530,10 +526,11 @@ async function openWithoutPreviewStore(error: unknown): Promise<IDBPDatabase | n
   if (!upgradeFailed || databaseUpdateRequired || clearSignal.databaseSealed()) return null;
   try {
     const existing = await currentVersion();
-    if (existing !== PRE_PREVIEW_VERSION) return null;
-    const db = await openOnce(4000, PRE_PREVIEW_VERSION);
+    if (existing !== PRE_PREVIEW_VERSION && existing !== 27) return null;
+    const db = await openOnce(4000, existing);
     if (REQUIRED_STORES.some(store => !db.objectStoreNames.contains(store))) { db.close(); return null; }
-    console.warn('[db] The storage update to version 27 did not run; Lolly is using your data as it was. Pictures stay on each saved session until the next load completes the update.', { reason: name ?? code });
+    if (existing === 27) console.warn('[db] The cache cleanup will retry on the next load.', { reason: name ?? code });
+    else console.warn('[db] The storage update to version 27 did not run; Lolly is using your data as it was. Pictures stay on each saved session until the next load completes the update.', { reason: name ?? code });
     return db;
   } catch {
     return null;

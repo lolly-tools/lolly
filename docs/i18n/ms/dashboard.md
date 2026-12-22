@@ -92,10 +92,10 @@ Di bawah meter:
 Lolly hanya menyimpan skrin yang telah anda lawati dalam cache. **Available offline** memuat turun bahagian yang anda perlukan, dengan satu bar kemajuan, dan bahagian itu terus berfungsi tanpa sambungan.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (setiap paparan, penyunting dan fon, termasuk skrin yang belum pernah anda buka), **Catalogue** (semuanya, atau **Choose by tag**) dan **Guides & docs** (dokumentasi ini dalam bahasa anda, termasuk tangkapan skrin).
-- <!--i:cpu--> **AI models** - setiap model pada peranti disenaraikan pada baris sendiri bersama saiznya: suara pertuturan, model peningkatan resolusi, pembuangan latar belakang, pengecaman teks, imbasan mendalam Lolly Verify, kelayakan tahan lama, model Rewriter, model pemadanan Ask, pengesan teks AI dan suara nyanyian. Model melebihi 50 MB ditandai **large download**.
+- <!--i:cpu--> **AI models** - setiap model pada peranti disenaraikan pada baris sendiri bersama saiznya: suara pertuturan, model peningkatan resolusi, pembuangan latar belakang, pengecaman teks, imbasan mendalam Lolly Verify, kelayakan tahan lama, model Rewriter, model pemadanan Ask, pengesan teks AI. Model melebihi 50 MB ditandai **large download**.
 - <!--i:wrench--> **Tools** - setiap alat dimuat turun secara berasingan, atau **Download all** memuat turun semua alat. Tanda semak bermaksud sedia untuk digunakan luar talian.
 
-**Download everything** di bahagian atas memuat turun apl, skop katalog yang anda pilih, panduan dan semua alat. Tandakan **Include all the AI models** untuk menambah model, atau muat turun model daripada barisnya sendiri. Suara nyanyian hanya dimuat turun daripada barisnya sendiri. Dasar organisasi boleh mematikan muat turun AI, dan baris tersebut akan menunjukkan keadaan itu.
+**Download everything** di bahagian atas memuat turun apl, skop katalog yang anda pilih, panduan dan semua alat. Tandakan **Include all the AI models** untuk menambah model, atau muat turun model daripada barisnya sendiri. Dasar organisasi boleh mematikan muat turun AI, dan baris tersebut akan menunjukkan keadaan itu.
 
 Muat turun disambung dari tempat ia terhenti jika anda membatalkan atau kehilangan sambungan. Apabila kembali dalam talian, muat turun disegarkan dan hanya mengambil apa yang diubah dalam keluaran. Jika pelayar belum memberikan kebenaran storan kekal, **Protect downloads** meminta kebenaran itu. Tanpa kebenaran itu, pelayar mungkin memadam muat turun apabila ia memerlukan semula ruang tersebut.
 

@@ -106,7 +106,7 @@ const EXPECTED: readonly string[] = [
   'INTENT_RULES_VERSION', 'IntentInvalidError', 'IntentToolSource', 'ParseToolIntentsResult', 'ParseVisualIntentResult', 'ParsedVisualIntent', 'ToolIntentIssue',
   'checkToolIntents', 'loadIntentTools', 'parseToolIntents', 'parseVisualIntent', 'resolveIntent',
   // Additive lossless Standard MIDI File reader and writer, and the notes-to-.mid export builder.
-  'MidiExportOptions', 'RondoMusicInput', 'rondoMusicToMidi', 'MidiNote', 'MidiVoiceSpec', 'SMF_LIMITS', 'SMF_MAX_VLQ', 'SmfChannelEvent', 'SmfChannelType', 'SmfError', 'SmfErrorCode', 'SmfEvent', 'SmfFile', 'SmfHeader', 'SmfLimits', 'SmfMetaEvent', 'SmfSysexEvent', 'SmfTimeDivision', 'SmfTrackChunk', 'SmfUnknownChunk', 'SmfWriteOptions', 'gmProgramFor', 'looksPercussive', 'notesToMidiBytes', 'notesToSmfFile', 'readSmf', 'smfEndOfTrack', 'smfKeySignature', 'smfKeySignatureEvent', 'smfTempo', 'smfTempoEvent', 'smfText', 'smfTextEvent', 'smfTimeDivision', 'smfTimeSignature', 'smfTimeSignatureEvent', 'velocityToMidi', 'voiceChannel', 'writeSmf',
+  'MidiExportOptions', 'MidiNote', 'MidiVoiceSpec', 'SMF_LIMITS', 'SMF_MAX_VLQ', 'SmfChannelEvent', 'SmfChannelType', 'SmfError', 'SmfErrorCode', 'SmfEvent', 'SmfFile', 'SmfHeader', 'SmfLimits', 'SmfMetaEvent', 'SmfSysexEvent', 'SmfTimeDivision', 'SmfTrackChunk', 'SmfUnknownChunk', 'SmfWriteOptions', 'gmProgramFor', 'looksPercussive', 'notesToMidiBytes', 'notesToSmfFile', 'readSmf', 'smfEndOfTrack', 'smfKeySignature', 'smfKeySignatureEvent', 'smfTempo', 'smfTempoEvent', 'smfText', 'smfTextEvent', 'smfTimeDivision', 'smfTimeSignature', 'smfTimeSignatureEvent', 'velocityToMidi', 'voiceChannel', 'writeSmf',
   // Additive 1.299 broadcast captions: TTML/IMSC1.1 and SCC (CEA-608 pop-on) readers and writers, and their timecode and parity helpers.
   'CaptionFormatError', 'CaptionIssue', 'IMSC11_TEXT_PROFILE', 'SCC_LIMITS', 'SccReadOptions', 'SccReadResult', 'SccWriteOptions',
   'SccWriteResult', 'TTML_LIMITS', 'TtmlReadOptions', 'TtmlReadResult', 'TtmlTiming', 'TtmlWriteOptions',
@@ -195,8 +195,7 @@ const EXPECTED: readonly string[] = [
   'hasDesignLayout', 'importPenpotLayouts', 'parseLayoutTrack',
   'penpotChildrenPaintOrder', 'penpotHasLayout', 'remapDesignLayout',
   'resolveDesignLayoutFonts', 'validateDesignLayout',
-  // Additive 1.246 rondocode song types and the algorithmic source type (plan 301).
-  'ALGORITHMIC_SOURCE_TYPE', 'RondoLang', 'RondoRenderFacts', 'RondoSourceV1',
+  'ALGORITHMIC_SOURCE_TYPE',
   // Additive Adobe interchange readers and sequence conversion APIs.
   'CameraRawPreset', 'InterchangeClip', 'InterchangeRate', 'InterchangeSequence',
   'framesToSeconds', 'premiereSequenceValues', 'readCameraRawPreset', 'readIdmlSpreads',

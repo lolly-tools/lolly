@@ -15,8 +15,6 @@ old name). The publisher writes the content-addressed directory
 `models/<family>@<hash16>/` and the legacy alias `models/<family>/`, checks each
 public copy's full bytes against the manifest and refuses to replace a published
 key; a changed model gets a new hashed directory.
-The `sing` family (rondocode's singing models, plan 301) is opt-in: fetch its files
-with `node scripts/vendor-models.ts --only=sing` before staging a release.
 
 The offline "Available offline" manager reads model URLs + sizes from
 `precache.json`, which is scanned from the built dist. Because the app build no

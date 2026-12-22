@@ -46,6 +46,7 @@ const SEED_V26 = async (png: string) => {
       state.createIndex('toolId', 'toolId'); state.createIndex('updatedAt', 'updatedAt'); state.createIndex('history', 'historyKey');
       for (const name of ['profile', 'asset-blob', 'catalog-meta', 'revision-payloads', 'revision-previews', 'revision-usage', 'revision-recovery-payloads']) db.createObjectStore(name);
       db.createObjectStore('asset-meta', { keyPath: 'id' }); db.createObjectStore('user-assets', { keyPath: 'id' });
+      db.createObjectStore('sing-models');
       db.createObjectStore('generated-previews', { keyPath: 'toolId' });
       db.createObjectStore('exports', { keyPath: 'id' }).createIndex('history', 'historyKey');
       db.createObjectStore('revision-documents', { keyPath: 'slot' });
@@ -150,6 +151,7 @@ test('version 26 to 27: the step adds empty stores and drops the old render cach
     }, seed);
     assert.equal(result.afterUpgrade.version, result.afterUpgrade.shipped);
     assert.ok(result.afterUpgrade.stores.includes('preview-blobs') && result.afterUpgrade.stores.includes('state-list'));
+    assert.ok(!result.afterUpgrade.stores.includes('sing-models'), 'retired voice cache is removed');
     assert.ok(!result.afterUpgrade.stores.includes('generated-previews'), 'the old render cache is dropped, not migrated');
     assert.equal(result.afterUpgrade.thumbs, 2, 'the upgrade itself changes no record');
     assert.equal(result.afterUpgrade.lean, 0, 'and builds no lean row');
@@ -163,6 +165,44 @@ test('version 26 to 27: the step adds empty stores and drops the old render cach
     assert.equal(result.history, true);
     assert.equal(result.exportsRow.thumb, null); assert.ok(result.exportsRow.preview);
   } finally { await context.close(); await closeBrowser(); }
+});
+
+test('retiring a voice cache preserves user audio and previews at version 27, even if cleanup fails', { skip, timeout: 90_000 }, async () => {
+  for (const fail of [false, true]) {
+    const { context, page } = await blankPage();
+    try {
+      await page.evaluate(SEED_V26, PNG);
+      const result = await page.evaluate(async (failCleanup) => {
+        await new Promise<void>((resolve, reject) => {
+          const request = indexedDB.open('lolly', 27);
+          request.onerror = () => reject(request.error);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            db.deleteObjectStore('generated-previews');
+            db.createObjectStore('preview-blobs', { keyPath: 'key' }).put({ key: 'kept' });
+            db.createObjectStore('preview-index', { keyPath: 'id' }).createIndex('content', 'content');
+            db.createObjectStore('state-list', { keyPath: 'slot' });
+            request.transaction!.objectStore('sing-models').put('download', 'weights');
+            request.transaction!.objectStore('user-assets').put({ id: 'saved', format: 'lofi' });
+          };
+          request.onsuccess = () => { request.result.close(); resolve(); };
+        });
+        if (failCleanup) {
+          IDBDatabase.prototype.deleteObjectStore = () => { throw new DOMException('cleanup failed', 'AbortError'); };
+        }
+        const { openDB, DB_VERSION } = await import(String('/src/bridge/db.ts'));
+        const db = await openDB();
+        return {
+          version: db.version, current: DB_VERSION, cached: db.objectStoreNames.contains('sing-models'),
+          tune: (await db.get('user-assets', 'saved')).format, preview: await db.get('preview-blobs', 'kept'),
+        };
+      }, fail);
+      assert.equal(result.version, fail ? 27 : result.current);
+      assert.equal(result.cached, fail);
+      assert.equal(result.tune, 'lofi');
+      assert.deepEqual(result.preview, { key: 'kept' });
+    } finally { await context.close(); await closeBrowser(); }
+  }
 });
 
 test('a version 27 step that fails leaves the app working on the version 26 data, with pictures on the records, and says so', { skip, timeout: 90_000 }, async () => {

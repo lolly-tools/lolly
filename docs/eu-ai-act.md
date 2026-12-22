@@ -9,7 +9,7 @@ AI marks that arrive with a file stay. Its declared AI origin is copied onto Lol
 
 ## Declared
 
-What Lolly generates says so. Synthetic speech, upscaling, kept rewordings and synthesised singing are each declared, and exports that use them carry that declaration in their Content Credentials.
+What Lolly generates says so. Synthetic speech, upscaling and kept rewordings are each declared, and exports that use them carry that declaration in their Content Credentials.
 
 ## Verified
 

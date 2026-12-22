@@ -92,10 +92,10 @@ Di bawah meter:
 Lolly hanya menyimpan layar yang telah Anda kunjungi dalam cache. **Available offline** mengunduh bagian yang akan Anda perlukan, dengan satu bilah progres, dan bagian itu tetap berfungsi tanpa koneksi.
 
 - <!--i:monitor--> **App, catalogue and guides** - **Aplikasi** (setiap tampilan, editor dan font, termasuk layar yang belum pernah Anda buka), **Catalogue** (seluruhnya, atau **Choose by tag**) dan **Guides & docs** (dokumentasi ini dalam bahasa Anda, termasuk tangkapan layar).
-- <!--i:cpu--> **AI models** - setiap model di perangkat pada barisnya sendiri beserta ukurannya: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector dan Singing voices. Model di atas 50 MB ditandai **large download**.
+- <!--i:cpu--> **AI models** - setiap model di perangkat pada barisnya sendiri beserta ukurannya: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Model di atas 50 MB ditandai **large download**.
 - <!--i:wrench--> **Tools** - setiap alat diunduh sendiri-sendiri, atau **Download all** mengunduh semua alat. Tanda centang berarti siap digunakan offline.
 
-**Download everything** di bagian atas mengunduh aplikasi, cakupan katalog yang Anda pilih, panduan dan semua alat. Centang **Include all the AI models** untuk menambahkan model, atau unduh model dari barisnya sendiri. Suara nyanyian hanya diunduh dari barisnya sendiri. Kebijakan organisasi dapat menonaktifkan unduhan AI, dan baris-baris tersebut akan menunjukkannya.
+**Download everything** di bagian atas mengunduh aplikasi, cakupan katalog yang Anda pilih, panduan dan semua alat. Centang **Include all the AI models** untuk menambahkan model, atau unduh model dari barisnya sendiri. Kebijakan organisasi dapat menonaktifkan unduhan AI, dan baris-baris tersebut akan menunjukkannya.
 
 Unduhan dilanjutkan dari titik terakhir jika Anda membatalkannya atau koneksi terputus. Saat kembali online, unduhan diperbarui dan hanya mengambil yang berubah dalam sebuah rilis. Jika browser belum mengizinkan penyimpanan persisten, **Protect downloads** meminta izin tersebut. Tanpa izin itu, browser dapat menghapus unduhan saat membutuhkan ruangnya kembali.
 

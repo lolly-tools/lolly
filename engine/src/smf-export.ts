@@ -2,8 +2,8 @@
 /**
  * Notes to a format-1 Standard MIDI File, for the music tools' `.mid` export.
  *
- * Input is a plain list of notes in quarter-note beats, so any tool can use it:
- * Rondocode feeds it the notes its songs schedule. Output is an {@link SmfFile}
+ * The input lists notes in quarter-note beats.
+ * Output is an {@link SmfFile}
  * (and {@link notesToMidiBytes} for the bytes) built on engine/src/smf.ts:
  *
  *   - a conductor track first (track name, tempo, time signature, optional key

@@ -92,10 +92,10 @@ Under mätaren:
 Lolly cachelagrar bara de vyer du har besökt. **Available offline** laddar ner de delar du kommer att behöva, med en enda förloppsindikator, och de fortsätter fungera utan anslutning.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (varje vy, redigerare och typsnitt, även skärmar du aldrig har öppnat), **Catalogue** (hela katalogen eller **Choose by tag**) och **Guides & docs** (den här dokumentationen på ditt språk, inklusive skärmbilder).
-- <!--i:cpu--> **AI models** - varje modell som körs på enheten på en egen rad med sin storlek: talröster, uppskalningsmodeller, bakgrundsborttagning, textigenkänning, Lolly Verify-djupskanning, beständig autenticitetsinformation, omskrivningsmodell, matchningsmodell för Ask, AI-textdetektor och sångröster. En modell över 50 MB är märkt **large download**.
+- <!--i:cpu--> **AI models** - varje modell som körs på enheten på en egen rad med sin storlek: talröster, uppskalningsmodeller, bakgrundsborttagning, textigenkänning, Lolly Verify-djupskanning, beständig autenticitetsinformation, omskrivningsmodell, matchningsmodell för Ask, AI-textdetektor. En modell över 50 MB är märkt **large download**.
 - <!--i:wrench--> **Tools** - varje verktyg laddas ner för sig, eller så hämtar **Download all** alla verktyg. En bock betyder att det är redo att användas offline.
 
-**Download everything** högst upp hämtar appen, det urval av katalogen du valde, guiderna och alla verktyg. Markera **Include all the AI models** för att ta med modellerna, eller ladda ner en modell från dess egen rad. Sångrösterna laddas bara ner från sin egen rad. En organisations policy kan stänga av AI-nedladdningar, och då visas det på raderna.
+**Download everything** högst upp hämtar appen, det urval av katalogen du valde, guiderna och alla verktyg. Markera **Include all the AI models** för att ta med modellerna, eller ladda ner en modell från dess egen rad. En organisations policy kan stänga av AI-nedladdningar, och då visas det på raderna.
 
 Nedladdningar fortsätter där de avbröts om du avbryter eller tappar anslutningen. När du är online igen uppdateras de och hämtar bara det som ändrats i en ny version. Om webbläsaren inte har beviljat beständig lagring ber **Protect downloads** om det tillståndet. Utan tillståndet kan webbläsaren radera nedladdningar när den vill frigöra utrymme.
 

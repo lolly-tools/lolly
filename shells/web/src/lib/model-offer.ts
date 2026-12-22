@@ -39,8 +39,7 @@ export interface EnsureModelOpts {
    *  ("Reading text in slide pictures"). Without one the sheet states the size. */
   reason?: string;
   /** Also told the download's progress (the job toast always is), for a caller
-   *  with a progress display of its own, such as host.models feeding the Rondocode
-   *  editor frame. Only the call that opened the sheet is told. */
+   *  with a progress display of its own. Only the call that opened the sheet is told. */
   onProgress?: OnProgress;
 }
 

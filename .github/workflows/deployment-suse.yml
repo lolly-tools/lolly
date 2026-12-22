@@ -281,7 +281,6 @@ jobs:
             /packages/node-shell/package.json
             /packages/docs-render/package.json
             /packages/audio-dock/package.json
-            /packages/rondo/package.json
             /engine/package.json
             /shells/web/package.json
             /shells/cli/package.json

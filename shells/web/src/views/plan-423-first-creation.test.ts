@@ -203,7 +203,7 @@ test('Bring a file / drop routing opens unambiguous files directly with original
   assert.ok(photoChoices.some((c) => c.id === 'library'), 'Add to your library sits beside it');
   assert.equal(resolveDirectDropChoice(photoSniff, photoChoices, chooserCtx({ allIngestable: true })), null, 'ordinary photo asks because Design vs library changes the result');
 
-  // Library-only asset (font/mesh/rondo) routes directly to library with zero chooser.
+  // Library-only asset (font/mesh) routes directly to library with zero chooser.
   const fontFile = new File([new Uint8Array([0, 1, 0, 0])], 'brand.ttf');
   const fontSniff = await sniffFile(fontFile, true, pickerStub);
   assert.equal(fontSniff.media, true);

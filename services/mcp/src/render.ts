@@ -54,8 +54,6 @@ import { readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { loadToolCached } from './catalog.ts';
 import { followRuntimeSelection, withHost } from './host.ts';
-import { withAudioScope } from './audio-runs.ts';
-import { prerenderSongInputs, recordedSongs, songIngredientsIn, type ComputedAudioFailure, type ComputedAudioRun, type RondoCaps } from '@lolly-tools/node-shell/audio';
 import type { Jsdom } from './host.ts';
 import { fontsDir, BROWSERS_DIR } from './paths.ts';
 import { webShellBase, webShellReady, closeWebShell } from './webshell.ts';
@@ -139,9 +137,6 @@ export interface RenderOpts {
    *  cap alone still admits a 10000 x 10000 raster, a 400 MB allocation an
    *  unauthenticated request must not be able to ask for. Unset = edge cap only. */
   maxRasterPixels?: number;
-  /** The limits a rondocode song in this render runs under (audio-runs.ts
-   *  `rondoCapsFor`). Unset: the hosted caps, the safe default for a public route. */
-  rondo?: RondoCaps;
   /** The design-system record (the `_madewith` param, plans/319): false leaves it out. */
   madeWith?: boolean | null;
   /** Spot inks as process for the CMYK formats (the `_spots` param, engine 1.324). The
@@ -199,16 +194,6 @@ export interface RenderResult {
   warnings: string[];
   textReport?: ExportTextReport;
   rights?: RenderRightsResult;
-  /** Every rondocode song this render ran: its execution class and its silent parts. */
-  audio?: ComputedAudioRun[];
-  /** Every song this render asked for that did not render, by stable code. */
-  audioFailures?: ComputedAudioFailure[];
-  /**
-   * The rondocode songs the delivered file holds as sound (plan 301): `expected` is
-   * what the render put in the file, `recorded` what its Content Credentials name,
-   * read back from the final bytes. Absent when the file holds no song.
-   */
-  songs?: { expected: string[]; recorded: string[] };
   /**
    * The design-system record the delivered file carries (plans/319): the design
    * system, published version and colourway, read back from the final bytes, and
@@ -305,8 +290,6 @@ export function designRecordText(record: DesignRecord | null | undefined): strin
   return said.length ? `${said.join(' ')} Pass madeWith: false to leave the record out.` : '';
 }
 
-/** Formats whose bytes carry sound, and so can hold a song. */
-const AUDIO_BEARING = new Set(['mp4', 'webm', 'mov', 'wav', 'mp3', 'm4a', 'opus', 'aac', 'ogg', 'flac']);
 
 /** Raised for a caller-facing render problem (bad format, browser not configured). */
 export class RenderError extends Error {}
@@ -501,9 +484,6 @@ async function mountAndDraw(
   warnings: string[];
 }> {
   const tool = await loadToolCached(toolId);
-  // A rondocode song in an audio input renders first, under this request's caps,
-  // so a hook that analyses it is not racing its own time budget (plan 301).
-  await prerenderSongInputs(tool.manifest.inputs ?? [], values, host);
   // The `_themes` choice (plan 291 M4): the runtime resolves token references in that theme.
   // The request's width and height are the canvas size the hooks lay out for (engine
   // 1.293), the same CSS pixels the CLI and the web app hand a tool for that size.
@@ -1337,20 +1317,10 @@ export async function render(toolId: string, query: string, o: RenderOpts = {}):
   const last = run.attempts.at(-1)!;
   try { await requireProduction(last.report, last.bytes, contract); }
   catch (error) { if (error instanceof Error) Object.assign(error, { attempts: run.attempts.map(a => a.report) }); throw error; }
-  return { ...(last.textReport ? { textReport: last.textReport } : {}), bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...(last.rights ? { rights: last.rights } : {}), ...(last.audio ? { audio: last.audio } : {}), ...(last.audioFailures ? { audioFailures: last.audioFailures } : {}), ...(last.songs ? { songs: last.songs } : {}), ...(last.designRecord ? { designRecord: last.designRecord } : {}), ...(last.intentRecord ? { intentRecord: last.intentRecord } : {}), ...(last.credential ? { credential: last.credential } : {}), ...(last.lock ? { lock: last.lock } : {}), production: last.report, productionAttempts: run.attempts.map(a => a.report) };
+  return { ...(last.textReport ? { textReport: last.textReport } : {}), bytes: last.bytes, mime: last.mime, format: last.format, tier: last.tier, warnings: last.warnings, ...(last.rights ? { rights: last.rights } : {}), ...(last.designRecord ? { designRecord: last.designRecord } : {}), ...(last.intentRecord ? { intentRecord: last.intentRecord } : {}), ...(last.credential ? { credential: last.credential } : {}), ...(last.lock ? { lock: last.lock } : {}), production: last.report, productionAttempts: run.attempts.map(a => a.report) };
 }
 
-/** One candidate render as one request scope: its songs share the caps and one time budget. */
 async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}): Promise<RenderResult> {
-  const { value, runs, failures } = await withAudioScope(o.rondo, () => renderCandidateBytes(toolId, query, o));
-  return {
-    ...value,
-    ...(runs.length ? { audio: runs } : {}),
-    ...(failures.length ? { audioFailures: failures } : {}),
-  };
-}
-
-async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts = {}): Promise<RenderResult> {
   const tool = await loadToolCached(toolId);
   const formats = (tool.manifest.render.formats ?? []).map(f => f.toLowerCase());
   const supported = new Set<string>();
@@ -1583,17 +1553,10 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
         + 'Ask for a format the browser-free tier renders, or read the set\'s licence from the catalog entry.');
     }
   }
-  // A rondocode song on a Design timeline is mixed and recorded inside the web shell
-  // (plan 301), whose credential records the song. The stamp below replaces that
-  // credential, so the song ingredients it carried are read off the browser's
-  // bytes first and carried into the new one.
-  const songsIn = out.tier.startsWith('B') && AUDIO_BEARING.has(exportFmt) ? await songIngredientsIn(out.bytes) : [];
-  if (songsIn.length) placed = [...placed, ...songsIn];
   const finished = await credentialAndRecord(out, {
     fmt, exportFmt, deliveredFormat, manifest: tool.manifest, values, merged, placed, recorded, sampled, warnings, drawn,
   });
   bytes = finished.bytes;
-  const songs = songsIn.length ? { expected: songsIn.map((i) => i.title), recorded: await recordedSongs(bytes) } : null;
   const designRecord = finished.designRecord;
 
   let production: import('@lolly/engine').ProductionReport | undefined;
@@ -1605,7 +1568,6 @@ async function renderCandidateBytes(toolId: string, query: string, o: RenderOpts
     ...(production ? { production } : {}),
     bytes, mime: out.mime, format: deliveredFormat, tier: out.tier, warnings, ...(out.textReport ? { textReport: out.textReport } : {}),
     ...(evaluation ? { rights: await rightsResult(evaluation, bytes) } : {}),
-    ...(songs ? { songs } : {}),
     ...(designRecord ? { designRecord } : {}),
     ...(finished.intentRecord ? { intentRecord: finished.intentRecord } : {}),
     ...(credentialFromIntent ? { credentialFromIntent } : {}),
@@ -1784,26 +1746,7 @@ export async function transform(
   file: FileArg,
   inputs: Record<string, unknown> = {},
   profile: Profile = {},
-  o: { noBrowser?: boolean; rondo?: RondoCaps } = {},
-): Promise<{ bytes: Uint8Array; filename: string; mime: string; tier: string; audio?: ComputedAudioRun[]; audioFailures?: ComputedAudioFailure[]; songs?: { expected: string[]; recorded: string[] } }> {
-  const { value, runs, failures } = await withAudioScope(o.rondo, () => transformFile(toolId, file, inputs, profile, o));
-  // A transform adds no provenance of its own, so what the file says about a song it
-  // rendered is whatever its own bytes carry, read back rather than assumed.
-  const expected = [...new Set(runs.map((r) => r.name))];
-  return {
-    ...value,
-    ...(runs.length ? { audio: runs } : {}),
-    ...(failures.length ? { audioFailures: failures } : {}),
-    ...(expected.length ? { songs: { expected, recorded: await recordedSongs(value.bytes) } } : {}),
-  };
-}
-
-async function transformFile(
-  toolId: string,
-  file: FileArg,
-  inputs: Record<string, unknown>,
-  profile: Profile,
-  o: { noBrowser?: boolean },
+  o: { noBrowser?: boolean } = {},
 ): Promise<{ bytes: Uint8Array; filename: string; mime: string; tier: string }> {
   const tool = await loadToolCached(toolId);
   if (!tool.manifest.hooks?.exportFile) {
@@ -1843,7 +1786,6 @@ async function transformFile(
 
   try {
     return await withHost(profile, async (_dom, host) => {
-      await prerenderSongInputs(tool.manifest.inputs ?? [], values, host);
       const runtime = await createRuntime(tool, host, values as never);
       const res = await (runtime as unknown as { exportFile: () => Promise<{ bytes: Uint8Array; filename?: string }> }).exportFile();
       return done(res, 'A');
