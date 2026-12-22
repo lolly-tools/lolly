@@ -42,6 +42,8 @@ allowBuilds:
   # authorised here if a later release loses one of those guards.
   '@modelcontextprotocol/inspector': false
 overrides:
+  # jsdom 26 still requests parse5 7. Drop this floor when jsdom requires the fixed parser.
+  'jsdom@26.1.0>parse5': '^8.1.1'
   'source-map-js': '^1.2.2'
   'proxy-addr': '^2.0.8'
   '@modelcontextprotocol/client': '^2.3.0'
