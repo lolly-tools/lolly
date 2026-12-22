@@ -515,7 +515,7 @@ function openSlideMotion(
 }
 
 export function openPresentMode(opts: OpenPresentOptions): PresentController | null {
-  if (opts.production && (opts.production.controlsWindow === window || !liveDoc(opts.production.controlsWindow))) return null;
+  if (opts.production && opts.production.controlsWindow !== null && (opts.production.controlsWindow === window || !liveDoc(opts.production.controlsWindow))) return null;
   closeActivePresentation?.();
   const returnFocus = document.activeElement as HTMLElement | null;
   const { source, loop = false, onAddress, onClose, transition = 'slide' } = opts;
@@ -640,13 +640,10 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
   const btnExit = hudBtn('close', t('Exit presentation'));
   hud.append(btnPrev, counter, btnNext, ...(btnPause ? [btnPause] : []),
     ...(btnMute ? [btnMute] : []), btnSpeaker, btnOverview, btnExit);
-  stage.appendChild(hud);
+  const btnTopExit = hudBtn('close', t('Exit presentation')); btnTopExit.classList.add('pr-exit'); stage.append(hud, btnTopExit);
   // Shown only while a web page box has the keyboard (plan 288): keys, a clicker's
   // included, go to the page until focus comes back to the deck.
-  const btnReturn = el('button', 'pr-embed-return') as HTMLButtonElement;
-  btnReturn.type = 'button';
-  btnReturn.textContent = t('Back to slides');
-  stage.appendChild(btnReturn);
+  const btnReturn = el('button', 'pr-embed-return') as HTMLButtonElement; btnReturn.type = 'button'; btnReturn.textContent = t('Back to slides'); stage.appendChild(btnReturn);
 
   // Kiosk dwell progress - a thin bar that fills over the active frame's dur, then advances.
   const progress = el('div', 'pr-progress');
@@ -1711,6 +1708,7 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
 
   function toggleSpeaker(): void {
     if (speaker || speakerWin) { if (production) { speakerWin?.focus(); return; } closeSpeaker(); return; }
+    if (opts.production && opts.production.controlsWindow === null) { speakerWin = null; speakerDoc = document; stage.classList.add('pr-production-inpage', 'pr-speaker-on'); buildSpeaker(document, stage); startSpeakerSession(); return; }
     let win: Window | null = null;
     try { win = opts.production && liveDoc(opts.production.controlsWindow) ? opts.production.controlsWindow : window.open('about:blank', 'lolly-speaker', 'popup=yes,width=1100,height=760'); } catch { win = null; }
     // A blocker answers in three ways: null, a handle whose document is unreachable, or a
@@ -2072,7 +2070,7 @@ export function openPresentMode(opts: OpenPresentOptions): PresentController | n
   btnSpeaker.addEventListener('click', () => { wake(); toggleSpeaker(); });
   btnPause?.addEventListener('click', () => { wake(); togglePause(); });
   btnMute?.addEventListener('click', () => { wake(); setMuted(!muted); });
-  btnExit.addEventListener('click', () => close());
+  btnExit.addEventListener('click', () => close()); btnTopExit.addEventListener('click', () => close());
   framesEl.addEventListener('click', onFramesClick);
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('blur', onWindowBlur);

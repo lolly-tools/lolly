@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { t } from '../../i18n.ts';
+import { hasNativeOutputBridge } from '../../lib/output-session.ts';
 import type { ToolViewCtx } from './context.ts';
 import type { ProductionOptions } from '../present-production.ts';
 import type { PresentController } from '../present-mode.ts';
@@ -14,7 +15,7 @@ export function presenceClose(canvas: HTMLElement | null, close: () => void): ()
   return () => { canvas?.dispatchEvent(new CustomEvent('collab-present-view')); close(); };
 }
 
-function productionOptions(tview: ToolViewCtx, controlsWindow: Window): ProductionOptions {
+function productionOptions(tview: ToolViewCtx, controlsWindow: Window | null): ProductionOptions {
   return {
     scene: tview.presentationScene, controlsWindow,
     resolveLogo: asset => tview.host.assets.get(asset.id, { version: asset.version, format: asset.format }),
@@ -48,15 +49,16 @@ function mountCountdown(tview: ToolViewCtx): void {
     let controls: Window | null = null;
     try { controls = window.open('about:blank', 'lolly-speaker', 'popup=yes,width=1280,height=900'); } catch { /* unavailable in this host */ }
     const controlsWindow = controls;
+    const useInPageControls = !controlsWindow && hasNativeOutputBridge();
     opening = true;
     void (async () => {
       try {
-        if (!controlsWindow) throw new Error('Allow popups to open private presentation controls.');
+        if (!controlsWindow && !useInPageControls) throw new Error('Allow popups to open private presentation controls.');
         const [{ openPresentMode }, { countdownPresentation }, { presentationSourcePage }] = await Promise.all([
           import('../present-mode.ts'), import('../present-production/countdown.ts'), import('../present-production/source.ts'),
         ]);
         await tview.brandVarsReady;
-        if (tview.mountLifecycle.disposed || controlsWindow.closed) return;
+        if (tview.mountLifecycle.disposed || controlsWindow?.closed) return;
         const content = countdownPresentation(tview.contentEl);
         if (!content) throw new Error('Wait for Countdown to finish loading.');
         presenter = openPresentMode({ source: presentationSourcePage(document, content), varsFrom: tview.contentEl, transition: 'none',
@@ -73,9 +75,19 @@ function mountCountdown(tview: ToolViewCtx): void {
   tview.mountLifecycle.add('countdown presentation', () => { presenter?.close(); button.remove(); });
 }
 
+/** Reserve a private controls popup, or opt into in-page controls on native iOS hosts. */
+export async function reserveProductionControlsWindow(): Promise<{ controlsWindow: Window | null; allowed: boolean }> {
+  let controlsWindow: Window | null = null;
+  try { controlsWindow = window.open('about:blank', 'lolly-speaker', 'popup=yes,width=1280,height=900'); } catch { /* unavailable in this host */ }
+  if (controlsWindow) return { controlsWindow, allowed: true };
+  const { hasNativeOutputBridge } = await import('../../lib/output-session.ts');
+  return { controlsWindow: null, allowed: hasNativeOutputBridge() };
+}
+
 export const presentationOps = (tview: ToolViewCtx) => ({
   presenceAddress,
   presenceClose,
-  productionOptions: (win: Window) => productionOptions(tview, win),
+  productionOptions: (win: Window | null) => productionOptions(tview, win),
   mountCountdown: () => mountCountdown(tview),
+  reserveProductionControlsWindow,
 });
