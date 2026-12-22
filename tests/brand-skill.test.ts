@@ -272,6 +272,15 @@ test('a voice goes with a skill folder in a file of its own, and a system withou
   assert.equal(parseSkillFrontmatter(voiced.files['SKILL.md'] as string).body, parseSkillFrontmatter(plain.files['SKILL.md'] as string).body);
 });
 
+test('a brand file that is already called brand-voice.md stays, and the voice takes the next name', async () => {
+  const admitted = await admitBrandSkill({ 'SKILL.md': enc(PLAIN) });
+  assert.ok(admitted.ok);
+  const out = exportBrandSkillFolder({ markdown: admitted.skill.markdown, meta: META, sha256: admitted.skill.sha256, mode: 'linked', asset: { id: 'acme/skill/brand', version: '1.0.0', license: 'CC0-1.0', url: '/catalog/x.md' }, links: [], references: { 'references/Brand-Voice.md': 'Ours' }, voice: { names: ['openSUSE'] } });
+  assert.equal(out.files['references/Brand-Voice.md'], 'Ours');
+  assert.match(out.files['references/brand-voice-2.md'] as string, /openSUSE/);
+  assert.equal(JSON.parse(out.files['lolly.json'] as string).voice, 'references/brand-voice-2.md');
+});
+
 test('export: a source with frontmatter keeps its fields; bundled mode holds back what it cannot copy', () => {
   const source = '---\nname: acme-photo\ndescription: Photos.\nlicense: Proprietary\nmetadata:\n  owner: Brand team\n---\n\n# Photos\n\n![hero](acme/photo/hero)\n';
   const links = classifyBrandSkillLinks(parseBrandSkill(source).links, [

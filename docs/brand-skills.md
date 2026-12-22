@@ -272,7 +272,7 @@ The check compares the copy's SHA-256 with the design system's current skill. Wh
 <!--i:eti-pen-->
 ## Check text against the voice
 
-A design system can state [how the brand writes](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses). The baseline skill then has a **Writing** section. A folder made from any other skill has the same text in `references/brand-voice.md`.
+A design system can state [how the brand writes](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses). The baseline skill then has a **Writing** section. A folder made from any other skill has the same text in `references/brand-voice.md`, or `brand-voice-2.md` when the skill has a file of that name.
 
 ```bash
 lolly system voice                            # show the voice

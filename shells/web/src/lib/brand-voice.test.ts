@@ -24,3 +24,9 @@ test('a row lists each difference once, in a few words', async () => {
   const values = { title: 'your login', link: 'https://a.example/login', sample: 'my login', rows: [{ line: 'their login' }, { line: 'our login needs far more synergy' }] };
   assert.deepEqual(voiceFindingsIn(checker, inputs, values).map(voiceText), ['login → sign in', '6 words, limit 5', 'Avoid “synergy”']);
 });
+
+test('a block marked personal is not read, nor is a credential', async () => {
+  const checker = await loadVoiceChecker(hostOf(withBrandVoice({}, { avoid: [{ text: 'login' }] })));
+  const values = { rows: [{ line: 'my login' }], wifiKey: 'my login' };
+  assert.deepEqual(voiceFindingsIn(checker!, [{ id: 'rows', type: 'blocks', sharePrivacy: 'personal', fields: [{ id: 'line' }] }, { id: 'wifiKey', type: 'text' }], values), []);
+});
