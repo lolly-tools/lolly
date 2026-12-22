@@ -122,10 +122,10 @@ let queryId = 0;
 let lastRaw: string | null = null;
 let modalDebounce: ReturnType<typeof setTimeout> | undefined;
 let returnFocusEl: HTMLElement | null = null;
-/** The instruction above the results, the text the list was drawn for, and an Enter pressed before it was. */
+/** The instruction above the results, the text the list was drawn for, and the text an Enter waits on. */
 let edit: PaletteEdit | null = null;
 let drawnFor: string | null = null;
-let enterWaits = false;
+let enterWaits: string | null = null;
 
 const listEl = (): HTMLElement | null => panelEl?.querySelector<HTMLElement>('.spotlight-list') ?? null;
 const statusEl = (): HTMLElement | null => panelEl?.querySelector<HTMLElement>('.spotlight-status') ?? null;
@@ -427,7 +427,7 @@ function close(opts: { restoreFocus?: boolean } = {}): void {
   activeIndex = -1;
   edit = null;
   drawnFor = null;
-  enterWaits = false;
+  enterWaits = null;
   queryId++;
   if (scopeBarEl) scopeBarEl.hidden = true;
   if (panelEl) {
@@ -603,6 +603,7 @@ function renderZeroState(id: number): void {
   ensurePanel();
   edit = null;
   drawnFor = null;
+  enterWaits = null;
   if (scopeBarEl) scopeBarEl.hidden = true;
   const quickPlaces: SearchHit[] = [
     { icon: icon('tool'), title: t('Tools'), subtitle: t('Create with Lolly tools'), href: '#/', score: 10 },
@@ -821,7 +822,10 @@ function onQueryChanged(raw: string): void {
     edit = read;
     drawnFor = raw;
     renderResults(order, new Map(pairs), trimmed, own?.group);
-    if (enterWaits) { enterWaits = false; if (edit?.kind === 'change' && edit.first) pressEnter(false); }
+    // Other words typed since are a new instruction, and need an Enter of their own.
+    const entered = enterWaits === raw && modalInputEl?.value === raw;
+    enterWaits = null;
+    if (entered && edit?.kind === 'change' && edit.first) pressEnter(false);
   });
 }
 
@@ -830,7 +834,7 @@ function pressEnter(newTab: boolean): void {
   // never takes a row that was drawn for other words.
   const typed = modalInputEl?.value ?? '';
   if (modalMode && chatEditSource() && typed.trim() && typed !== drawnFor) {
-    enterWaits = true;
+    enterWaits = typed;
     if (modalDebounce !== undefined) {
       cancelModalDebounce();
       driveSearchBarFromModal(typed);

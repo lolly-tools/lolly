@@ -11,8 +11,11 @@ export type UndoEdit = () => boolean;
 
 export interface ChatEditSurface {
   describe(): Promise<ChatPiece>;
-  /** Apply checked actions as one undo step. Throws a readable, localised reason. */
-  apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit>;
+  /**
+   * Apply actions as one undo step, checked again against the piece as it is now. Null
+   * when nothing changed. Throws a readable, localised reason.
+   */
+  apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit | null>;
   canUndo(): boolean;
   /** Step back once, with the piece's own confirmation. */
   undo(): void;

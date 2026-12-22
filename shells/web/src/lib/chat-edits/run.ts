@@ -24,9 +24,26 @@ export async function readEdit(command: string, answers: Readonly<Record<string,
   return { command, answers, piece, plan: planChatEdit(command, piece, answers), surface, source };
 }
 
-/** The same instruction with one more answer. The piece is described again: it may have changed. */
-export const answerEdit = (edit: ReadEdit, slot: string, option: string): Promise<ReadEdit | null> =>
-  readEdit(edit.command, { ...edit.answers, [slot]: option });
+/** Whether two descriptions are of the same artboard or page: a layer of one is still in the other. */
+function samePlace(before: ChatPiece, now: ChatPiece): boolean {
+  if (before.kind !== 'design' || now.kind !== 'design') return before.kind === now.kind;
+  const here = new Set(now.layers.map(l => l.id));
+  return before.layers.some(l => (!l.ground || before.layers.length === 1) && here.has(l.id));
+}
+
+/**
+ * The same instruction with one more answer. The piece is described again, because it may
+ * have changed; "it" stays what was selected when the question was asked. Null when the
+ * question was about another piece.
+ */
+export async function answerEdit(edit: ReadEdit, slot: string, option: string): Promise<ReadEdit | null> {
+  if (chatEditSource() !== edit.source) return null;
+  let piece = await edit.surface.describe();
+  if (chatEditSource() !== edit.source || !samePlace(edit.piece, piece)) return null;
+  if (piece.kind === 'design' && edit.piece.kind === 'design') piece = { ...piece, selected: edit.piece.selected };
+  const answers = { ...edit.answers, [slot]: option };
+  return { ...edit, answers, piece, plan: planChatEdit(edit.command, piece, answers) };
+}
 
 export interface AppliedEdit {
   text: string;
@@ -46,6 +63,7 @@ export async function applyEdit(edit: ReadEdit, actions: readonly ChatAction[]):
   const text = doneText(edit.piece, actions);
   try {
     const undo = await edit.surface.apply(actions, stepName(edit.piece, actions));
+    if (!undo) return { text: t('Nothing changed'), undo: null };
     return { text, undo: actions.every(a => a.type === 'select') ? null : undo };
   } catch (error) {
     return { text: error instanceof Error && error.message ? error.message : t('Nothing changed'), undo: null };

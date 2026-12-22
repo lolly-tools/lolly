@@ -61,6 +61,7 @@ function present(edit: ReadEdit | null): PaletteEdit | null {
       html: n => `<div class="spotlight-group-label spotlight-group-label--own" role="presentation">${esc(text)}</div>${q.options.map((o, i) => row(n + i, o.id, '', optionText(q, o))).join('')}`,
       choose: async option => {
         const next = await answerEdit(edit, q.slot, option);
+        if (!next) report({ text: t('Nothing changed'), undo: null });
         if (next?.plan.kind === 'actions') { report(await applyEdit(next, next.plan.actions)); return null; }
         return present(next);
       },

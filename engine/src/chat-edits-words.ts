@@ -24,7 +24,7 @@ export function fold(s: string): string {
 
 const TOKEN = /"[^"]*"|“[^”]*”|«[^»]*»|(?<=^|\s)'[^']+'(?=$|[\s,.;!?])|https?:\/\/[^\s"“”]+|#[0-9a-f]{3,8}\b|[^\s,;:"“”]+|[,;:]/giu;
 
-/** Split text into tokens. A hyphen separates words, except in a web address or a number. */
+/** Split text into tokens. A hyphen separates words, except in a web address or a number, where it can be a minus sign. */
 export function tokenise(src: string): ChatToken[] {
   const out: ChatToken[] = [];
   for (const m of src.matchAll(TOKEN)) {
@@ -37,6 +37,11 @@ export function tokenise(src: string): ChatToken[] {
     if (/^https?:/i.test(raw)) {
       const url = raw.replace(/[.,!?;)]+$/, '');
       out.push({ t: url.toLowerCase(), start: at, end: at + url.length });
+      continue;
+    }
+    const minus = /^[-–−](\d+(?:\.\d+)?(?:%|°|px|deg)?)[.,!?)]*$/iu.exec(raw);
+    if (minus) {
+      out.push({ t: `-${fold(minus[1]!)}`, start: at, end: at + 1 + minus[1]!.length });
       continue;
     }
     for (const part of raw.matchAll(/^[^-–—]*\d[^\s]*$|[^-–—]+/gu)) {
@@ -214,6 +219,12 @@ const QUESTION = /^(?:how|what|what's|whats|why|where|where's|when|who|which|who
 export function isQuestion(src: string): boolean {
   const s = fold(src.trim());
   return QUESTION.test(s) || (/\?\s*$/.test(s) && !/^(?:please |hey |ok(?:ay)? )?(?:can|could|would|will) (?:you|we)\b/.test(s));
+}
+
+/** A real day as `2026-06-03`: 31 February is not one. */
+export function isDate(s: string): boolean {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T00:00:00Z`) : null;
+  return !!day && !Number.isNaN(day.getTime()) && day.toISOString().startsWith(s);
 }
 
 export const say = (tokens: readonly ChatToken[]): string => tokens.map(k => k.t).join(' ');

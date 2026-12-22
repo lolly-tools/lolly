@@ -110,3 +110,31 @@ test('a very long or odd instruction is cheap and changes nothing', () => {
   planChatEdit(`set the quote to ${'name is x and '.repeat(130)}`, quote);
   assert.ok(performance.now() - from < 4000, `${performance.now() - from} ms`);
 });
+
+test('numbers, counts, dates and replaced words mean what was typed', () => {
+  const tool: ChatTool = { kind: 'tool', palette: [], inputs: [
+    { id: 'title', label: 'Title', type: 'text', value: '' }, { id: 'subtitle', label: 'Subtitle', type: 'text', value: '' },
+    { id: 'titleSize', label: 'Title size', type: 'number', value: 40 },
+    { id: 'turn', label: 'Environment rotation', type: 'number', value: 0, min: -180, max: 180 }, { id: 'date', label: 'Date', type: 'date', value: '' },
+  ] };
+  const set = (input: string, value: unknown) => [{ type: 'set_input', input, value }];
+  for (const said of ['set environment rotation to -30', 'make environment rotation \u221230']) assert.deepEqual(actions(planChatEdit(said, tool)), set('turn', -30));
+  assert.deepEqual(actions(planChatEdit('enlarge title', tool)), set('titleSize', 50));
+  assert.equal(refusal(planChatEdit('set date to 31 February 2026', tool)).code, 'cannot');
+  assert.deepEqual(actions(planChatEdit('set date to 29 February 2028', tool)), set('date', '2028-02-29'));
+
+  const doc: ChatDesign = { kind: 'design', selected: [], palette: [], layers: [
+    ...[1, 2, 3].map(i => ({ id: `p${i}`, name: `Photo ${i}`, kind: 'image' as const, visible: true })),
+    { id: 'note', name: 'Note', kind: 'text', text: 'catalog cat', visible: true },
+  ] };
+  assert.equal(planChatEdit('hide two photos', doc).kind, 'none');
+  assert.equal(planChatEdit('hide both photos', doc).kind, 'none');
+  assert.equal(actions(planChatEdit('hide three photos', doc)).length, 3);
+  assert.deepEqual(actions(planChatEdit('replace cat with dog', doc)), [{ type: 'set_text', layer: 'note', text: 'catalog dog' }]);
+
+  // Every label could start a new input, and the work once doubled with each one.
+  let nested = 0;
+  const counted = { ...tool, get inputs() { nested++; return tool.inputs; } };
+  planChatEdit(Array.from({ length: 40 }, () => 'title to X subtitle to X').join(' '), counted);
+  assert.ok(nested < 50_000, `${nested} looks at the inputs`);
+});

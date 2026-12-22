@@ -313,7 +313,7 @@ class ToolClause {
     }
     // "make it 40", "make the title 40"
     const n = body.at(-1)!;
-    if (m.groups!.v && /^\d+(?:\.\d+)?$/.test(n.t) && body.length > 1) {
+    if (m.groups!.v && /^-?\d+(?:\.\d+)?$/.test(n.t) && body.length > 1) {
       const takes = this.named(body.slice(0, -1).map(k => k.t).join(' ')).inputs.filter(i => i.type === 'number');
       if (takes.length) return this.one(takes, i => this.set(i, Number(n.t)));
     }
@@ -407,6 +407,7 @@ class ToolClause {
         const next = value[i + n]!.t;
         const joined = /^(?:is|to|:|=)$/.test(next);
         if (label.length === 1 && !joined) continue;
+        if (!this.ctx.spend()) return null;
         const rest = new ToolClause(value.slice(i), this.tool, { ...this.ctx, last: [own.input], repeat: null }).read();
         if (!rest || !('actions' in rest)) continue;
         const both: ClauseResult = { actions: [{ ...own, value: wordsOf(this.ctx.src, value.slice(0, i)) }, ...rest.actions], free: true };

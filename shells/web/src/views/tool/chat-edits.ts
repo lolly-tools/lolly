@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Chat edits on a tool's inputs: the controls in the sidebar, described and written as one undo step. */
+import { checkChatActions } from '../../../../../engine/src/chat-edits.ts';
 import type { ChatAction, ChatColour, ChatInput, ChatInputType, ChatPiece } from '../../../../../engine/src/chat-edits.ts';
 import { matchesShowIf, type InputModelItem } from '../../../../../engine/src/inputs.ts';
 import { t } from '../../i18n.ts';
 import type { ChatEditSurface, UndoEdit } from '../../lib/chat-edits/surface.ts';
+import { refusalText } from '../../lib/chat-edits/wording.ts';
 import { documentReadOnlyNote, getInputPolicy, policyLocksControl } from '../../lib/input-policy.ts';
 import type { ToolViewCtx } from './context.ts';
 
@@ -54,11 +56,24 @@ function describeInput(tview: ToolViewCtx, item: InputModelItem, all: Record<str
   };
 }
 
-/** Undo of one command: only while that command is still the newest step. */
-export function undoOf(tview: ToolViewCtx): UndoEdit {
+/** Check actions against the piece as it is now: a lock or a change may have come since they were read. */
+export function stillAllowed(piece: ChatPiece, actions: readonly ChatAction[]): void {
+  const refusal = checkChatActions(piece, actions);
+  if (refusal) throw new Error(refusal.code === 'not-here' ? t('Changed since') : refusalText(refusal));
+}
+
+/**
+ * Make one command's write and give its Undo, which works only while that command is still
+ * the newest step. The step is read before anything is awaited, so an edit made meanwhile
+ * is never taken for this one. Null when the write recorded no step.
+ */
+export function undoOf(tview: ToolViewCtx, write: () => void): UndoEdit | null {
+  const before = tview.inputHistory.peekUndo();
+  write();
   const step = tview.inputHistory.peekUndo();
+  if (!step || step === before) return null;
   return () => {
-    if (!step || tview.inputHistory.peekUndo() !== step) return false;
+    if (tview.inputHistory.peekUndo() !== step) return false;
     tview.history.undoHistory();
     return true;
   };
@@ -66,15 +81,19 @@ export function undoOf(tview: ToolViewCtx): UndoEdit {
 
 export function toolChatEdits(tview: ToolViewCtx): ChatEditSurface {
   let colours: BrandColour[] = [];
+  const describeNow = (): ChatPiece => {
+    const model = tview.runtime.getModel();
+    const values = Object.fromEntries(model.map(i => [i.id, i.value]));
+    const whole = lockedPiece(tview);
+    return { kind: 'tool', palette: colours, inputs: model.flatMap(i => describeInput(tview, i, values, whole) ?? []) };
+  };
   return {
     async describe(): Promise<ChatPiece> {
       colours = await brandColours(tview.host);
-      const model = tview.runtime.getModel();
-      const values = Object.fromEntries(model.map(i => [i.id, i.value]));
-      const whole = lockedPiece(tview);
-      return { kind: 'tool', palette: colours, inputs: model.flatMap(i => describeInput(tview, i, values, whole) ?? []) };
+      return describeNow();
     },
-    async apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit> {
+    async apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit | null> {
+      stillAllowed(describeNow(), actions);
       const values: Record<string, unknown> = {};
       for (const a of actions) {
         if (a.type !== 'set_input') continue;
@@ -82,8 +101,10 @@ export function toolChatEdits(tview: ToolViewCtx): ChatEditSurface {
         values[a.input] = type === 'color' ? colourValue(String(a.value), colours) : a.value;
       }
       for (const id of Object.keys(values)) tview.session.markUserDirty(id);
-      await tview.history.commitInputs(values, label);
-      return undoOf(tview);
+      let pending: Promise<void> | undefined;
+      const undo = undoOf(tview, () => { pending = tview.history.commitInputs(values, label); });
+      await pending;
+      return undo;
     },
     canUndo: () => tview.inputHistory.canUndo(),
     undo: () => tview.history.undoHistory(),

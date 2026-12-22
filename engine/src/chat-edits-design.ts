@@ -6,7 +6,7 @@ import { say, wordsOf } from './chat-edits-words.ts';
 import type { ChatAction, ChatAlign, ChatAsset, ChatDesign, ChatLayer, ChatQuestion, ClauseContext, ClauseResult } from './chat-edits.ts';
 
 const ORDINALS: Record<string, number> = { first: 1, '1st': 1, second: 2, '2nd': 2, third: 3, '3rd': 3, fourth: 4, '4th': 4, fifth: 5, '5th': 5, last: -1 };
-const COUNTS = new Set(['two', 'three', 'four', 'five', 'six']);
+const COUNTS: Record<string, number> = { both: 2, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const ALL = new Set(['all', 'every', 'both', 'each']);
 const TEXT_NOUNS = new Set(['text', 'word', 'wording', 'copy', 'label', 'lettering']);
 const EVERYTHING = new Set(['everything', 'all', 'all of it', 'all layers', 'everything else', 'the lot', 'the whole thing']);
@@ -94,7 +94,9 @@ function findLayers(doc: ChatDesign, phrase: string, ctx: ClauseContext, fit: Fi
   }
   let words = spoken.filter(w => !FILLER.has(w)).map(w => w.replace(/'s$/, ''));
   let every = false;
-  while (words.length > 1 && (ALL.has(words[0]!) || COUNTS.has(words[0]!))) { every = true; words = words.slice(1); }
+  let count = 0;
+  const called = doc.layers.some(l => compact(l.name) === words.map(compact).join(''));
+  while (!called && words.length > 1 && (ALL.has(words[0]!) || Object.hasOwn(COUNTS, words[0]!))) { every = true; count = COUNTS[words[0]!] ?? count; words = words.slice(1); }
   let ordinal = 0;
   if (words.length > 1 && Object.hasOwn(ORDINALS, words[0]!)) { ordinal = ORDINALS[words[0]!]!; words = words.slice(1); }
   if (!words.length || words.length > 6) return null;
@@ -106,8 +108,10 @@ function findLayers(doc: ChatDesign, phrase: string, ctx: ClauseContext, fit: Fi
       const one = ordinal < 0 ? all.at(-1) : all.find(l => new RegExp(`(?:^|\\D)${ordinal}$`).test(l.name)) ?? all[ordinal - 1];
       return one ? settled([one]) : { missing: last };
     }
-    if (all.length === 1 || every || plural) return settled(all);
     const fits = all.filter(fit);
+    // "two photos" out of five does not say which two.
+    if (count && fits.length !== count) return null;
+    if (all.length === 1 || every || plural) return settled(all);
     return fits.length === 1 ? { layers: fits } : { many: fits };
   };
 
@@ -375,9 +379,8 @@ class DesignClause {
       if (!holders.length || !b.length) return null;
       const one = holders.length === 1 ? holders[0]! : holders.find(l => l.id === this.answer('which-one'));
       if (!one) return { question: this.ask('which-one', undefined, holders.map(l => ({ id: l.id, label: l.name }))) };
-      const at = one.text!.toLowerCase().indexOf(from.toLowerCase());
-      if (at < 0) return null;
-      const text = one.text!.slice(0, at) + wordsOf(this.ctx.src, b) + one.text!.slice(at + from.length);
+      const hit = inside.exec(one.text!)!;
+      const text = one.text!.slice(0, hit.index) + wordsOf(this.ctx.src, b) + one.text!.slice(hit.index + hit[0].length);
       return { actions: [{ type: 'set_text', layer: one.id, text }], free: b.at(-1)!.quote === undefined && b === afterA };
     });
   }

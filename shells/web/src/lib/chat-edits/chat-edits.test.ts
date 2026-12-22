@@ -124,6 +124,21 @@ test('search bar: Enter before the list has caught up still does what was typed'
   assert.deepEqual(navigations, []);
 });
 
+test('search bar: an Enter counts only for the words it was pressed on', async () => {
+  const m = quote();
+  publish(m.tview);
+  openSpotlight('');
+  type('set the name to Ada');
+  key('Enter');
+  type('set the role to Engineer');
+  await settle();
+  assert.deepEqual([m.value('name'), m.value('role')], ['Maya', 'Editor']);
+  assert.deepEqual(rows(), ['Role: “Engineer”']);
+  key('Enter');
+  await wait(30);
+  assert.equal(m.value('role'), 'Engineer');
+});
+
 test('search bar: a question waits for a choice; the first Enter only highlights', async () => {
   const m = quote();
   publish(m.tview);
@@ -168,6 +183,41 @@ test('Undo on a notice does not undo a later edit made by hand', async () => {
   document.querySelector<HTMLButtonElement>('.undo-toast-btn')!.click();
   assert.deepEqual([m.value('name'), m.value('role')], ['Ada', 'Poet']);
   assert.deepEqual(toasts(), ['Changed since']);
+});
+
+test('Undo belongs to the command, not to an edit made while its hooks ran', async () => {
+  const { readEdit, applyEdit } = await import('./run.ts');
+  const m = quote();
+  publish(m.tview);
+  const plain = m.raw.history.commitInputs;
+  let finish = (): void => {};
+  m.raw.history.commitInputs = async (values, label) => { void plain(values, label); await new Promise<void>(r => { finish = r; }); };
+  const edit = (await readEdit('set the name to Ada'))!;
+  assert.ok(edit.plan.kind === 'actions');
+  const running = applyEdit(edit, edit.plan.actions);
+  await wait(5);
+  await plain({ role: 'Poet' }, 'Role');
+  finish();
+  const { undo } = await running;
+  assert.equal(undo!(), false);
+  assert.deepEqual([m.value('name'), m.value('role')], ['Ada', 'Poet']);
+});
+
+test('a question or suggestion made for one piece never reaches another, nor a control locked since', async () => {
+  const { readEdit, answerEdit, applyEdit } = await import('./run.ts');
+  const first = quote(), other = quote();
+  publish(first.tview);
+  const question = (await readEdit('change the layout'))!;
+  const change = (await readEdit('set the name to Ada'))!;
+  assert.ok(question.plan.kind === 'question' && change.plan.kind === 'actions');
+  setToolInputPolicies('quote', { name: { mode: 'locked', note: 'Managed by Acme' } } as never);
+  assert.deepEqual(await applyEdit(change, change.plan.actions), { text: 'Name: Managed by Acme', undo: null });
+  clearInputPolicies();
+  release!();
+  publish(other.tview);
+  assert.equal(await answerEdit(question, question.plan.question.slot, 'b'), null);
+  assert.equal((await applyEdit(change, change.plan.actions)).undo, null);
+  assert.deepEqual([first.value('name'), other.value('name'), other.value('layout')], ['Maya', 'Maya', 'a']);
 });
 
 test('a managed input, a hidden one and a read-only document are refused', async () => {
@@ -256,12 +306,13 @@ test('Ask Lolly: a model already on the device suggests, and only a checked sugg
   root.remove();
 });
 
-function document_(boxes: Row[]) {
+function document_(boxes: Row[], pages?: { get(): Row[]; active(): string }) {
   const m = mounted('design', [{ id: 'boxes', type: 'blocks', value: boxes }, { id: 'background', type: 'color', value: '#ffffff' }]);
   let selected: string[] = [];
   const design = {
     selection: { get: () => selected, set: (ids: string[]) => { selected = ids; } },
-    artboard: { active: () => 'f1' },
+    artboard: { active: () => (pages ? '' : 'f1') },
+    ...(pages ? { pages } : {}),
     model: {
       cfg: { idField: 'id', kindField: 'kind', textField: 'text', textColorField: 'fg', fillField: 'bg', wField: 'w', hField: 'h' },
       frame: { frameField: 'frame', frameKind: 'frame', labelField: 'name' },
@@ -300,4 +351,57 @@ test('Design: layers by name, role or size; a brand colour keeps its link; order
   assert.deepEqual([d.box('shape').bg, d.box('shape').grad], ['#ffc145', '']);
   await say('make the background honey');
   assert.equal(d.box('f1').bg, '#ffc145');
+});
+
+test('Design: Undo and a picture change never touch what someone else did', async () => {
+  const { readEdit, answerEdit, applyEdit } = await import('./run.ts');
+  const d = document_([
+    { id: 'f1', kind: 'frame', bg: '#ffffff' },
+    { id: 'pic', kind: 'image', name: 'Logo', image: { id: 'acme/logo/one' }, frame: 'f1' },
+    { id: 'big', kind: 'text', text: 'Spring', fontSize: 20, fg: '#111111', align: 'left', frame: 'f1' },
+    { id: 'top', kind: 'box', name: 'Badge', bg: '#ffffff', frame: 'f1' },
+  ]);
+  publish(d.tview, d.design);
+  const run = async (command: string) => { const e = (await readEdit(command))!; assert.ok(e.plan.kind === 'actions', command); return applyEdit(e, e.plan.actions); };
+
+  await run('set the heading to Summer');
+  assert.deepEqual(await run('bring the badge to the front'), { text: 'Nothing changed', undo: null }, 'already in front: no step, so no Undo');
+  await run('set the heading size to 40px then make it bigger');
+  assert.equal(d.box('big').fontSize, 50);
+
+  // A collaborator's edit arrives while the picture loads.
+  const assets = d.raw.host.assets as { query: unknown; get: unknown };
+  assets.query = async () => [{ id: 'acme/logo/one' }, { id: 'acme/logo/white' }];
+  assets.get = async (id: string) => { d.set('boxes', (d.value('boxes') as Row[]).map(b => (b.id === 'top' ? { ...b, bg: '#123456' } : b))); return { id }; };
+  const fresh = designChatEdits(d.tview, d.design);
+  await fresh.describe();
+  await fresh.apply([{ type: 'set_asset', layer: 'pic', asset: 'acme/logo/white' }], 'Logo');
+  assert.deepEqual([d.box('pic').image, d.box('top').bg], [{ id: 'acme/logo/white' }, '#123456']);
+
+  // "it" stays the layer the question was about.
+  d.select(['top']);
+  const asked = (await readEdit('recolour it'))!;
+  assert.ok(asked.plan.kind === 'question');
+  d.select(['big']);
+  const answered = (await answerEdit(asked, asked.plan.question.slot, 'Honey'))!;
+  assert.ok(answered.plan.kind === 'actions');
+  assert.deepEqual(answered.plan.actions, [{ type: 'set_colour', layer: 'top', colour: 'Honey' }]);
+});
+
+test('Design: only the open page changes, and a question about one page is not answered on the next', async () => {
+  const { readEdit, answerEdit, applyEdit } = await import('./run.ts');
+  let active = 'p1';
+  const d = document_([
+    { id: 'a', kind: 'text', text: 'One', fontSize: 20, pageId: 'p1' },
+    { id: 'b', kind: 'text', text: 'Two', fontSize: 20, pageId: 'p2' },
+  ], { get: () => [{ id: 'p1', name: 'Page 1' }, { id: 'p2', name: 'Page 2' }], active: () => active });
+  publish(d.tview, d.design);
+  const edit = (await readEdit('hide all text'))!;
+  assert.ok(edit.plan.kind === 'actions');
+  await applyEdit(edit, edit.plan.actions);
+  assert.deepEqual([d.box('a').hidden, d.box('b').hidden], [true, undefined]);
+  const asked = (await readEdit('recolour the text'))!;
+  assert.ok(asked.plan.kind === 'question');
+  active = 'p2';
+  assert.equal(await answerEdit(asked, asked.plan.question.slot, 'Honey'), null);
 });

@@ -2,6 +2,7 @@
 /** Chat edits on a Design document: the layers of the open artboard, described and written as one commit. */
 import type { ChatAction, ChatAsset, ChatDesign, ChatLayer } from '../../../../../engine/src/chat-edits.ts';
 import { parseColor, colorToHexString } from '../../../../../engine/src/css-color.ts';
+import { designHierarchyIndex, designHierarchyPageBoxes } from '../../../../../engine/src/design-hierarchy.ts';
 import { collectDocumentConstraints, validateConstraints } from '../../../../../engine/src/what-stays.ts';
 import { t, tRaw } from '../../i18n.ts';
 import type { ChatEditSurface, UndoEdit } from '../../lib/chat-edits/surface.ts';
@@ -10,7 +11,7 @@ import { managedRulesFromRuntime, parseDesignBoxes } from '../../lib/what-stays-
 import { layerDefaultName, layerTextLabel } from '../design-navigator.ts';
 import type { DesignCanvasPorts } from '../design-ports.ts';
 import type { Box } from '../free-canvas-math.ts';
-import { brandColours, colourValue, lockedPiece, undoOf, type BrandColour } from './chat-edits.ts';
+import { brandColours, colourValue, lockedPiece, stillAllowed, undoOf, type BrandColour } from './chat-edits.ts';
 import type { ToolViewCtx } from './context.ts';
 import { effectiveLockedIds } from './contextual-actions-mount.ts';
 
@@ -91,7 +92,7 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
     const at = boxes.findIndex((b, i) => idOf(b, i) === id);
     const me = boxes[at]!;
     // Array order is paint order. Only the layer's own siblings trade places.
-    const slots = boxes.flatMap((b, i) => (!isFrame(b) && str(b[F.frame]) === str(me[F.frame]) && str(b[F.group]) === str(me[F.group]) ? [i] : []));
+    const slots = boxes.flatMap((b, i) => (!isFrame(b) && str(b[F.frame]) === str(me[F.frame]) && str(b[F.group]) === str(me[F.group]) && str(b.pageId) === str(me.pageId) ? [i] : []));
     const order = slots.filter(i => i !== at);
     const was = slots.indexOf(at);
     const place = to === 'front' ? order.length : to === 'back' ? 0 : Math.max(0, Math.min(order.length, was + (to === 'forward' ? 1 : -1)));
@@ -101,25 +102,35 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
     return next;
   }
 
+  function describeNow(assets: ChatAsset[]): ChatDesign {
+    const boxes = model.getBoxes();
+    const whole = lockedPiece(tview);
+    const locked = effectiveLockedIds(boxes, design.pages?.get() ?? [], model.frame ? cfg.lockedField ?? 'locked' : 'locked', F.id);
+    const board = design.artboard.active();
+    const page = design.pages?.active();
+    const onPage = page ? new Set(designHierarchyPageBoxes(designHierarchyIndex(boxes, design.pages?.get() ?? []), page)) : null;
+    const here = boxes.map((b, i) => ({ b, i })).filter(({ b }) => !isFrame(b) && (!onPage || onPage.has(b)) && (!board || str(b[F.frame]) === board));
+    const layers = here.map(({ b, i }) => describeLayer(b, i, locked));
+    nameHeadline(layers, boxes);
+    const frame = boxes.find((b, i) => isFrame(b) && idOf(b, i) === board);
+    const fill = hexOf(frame ? frame[F.fill] : model.getInput('background'));
+    layers.unshift({ id: frame ? board : GROUND, name: tRaw('Background'), aliases: ['background'], kind: 'shape', visible: true, ground: true, ...(fill ? { fill } : {}), ...(frame && locked.has(board) ? { locked: true as const } : {}) });
+    if (whole) for (const l of layers) l.locked = whole;
+    const selected = design.selection.get().map(String).filter(id => layers.some(l => l.id === id));
+    return { kind: 'design', layers, selected, palette: colours, assets };
+  }
+
   return {
     async describe(): Promise<ChatDesign> {
       colours = await brandColours(tview.host);
-      const boxes = model.getBoxes();
-      const whole = lockedPiece(tview);
-      const locked = effectiveLockedIds(boxes, design.pages?.get() ?? [], model.frame ? cfg.lockedField ?? 'locked' : 'locked', F.id);
-      const board = design.artboard.active();
-      const here = boxes.map((b, i) => ({ b, i })).filter(({ b }) => !isFrame(b) && (!board || str(b[F.frame]) === board));
-      const layers = here.map(({ b, i }) => describeLayer(b, i, locked));
-      nameHeadline(layers, boxes);
-      const frame = boxes.find((b, i) => isFrame(b) && idOf(b, i) === board);
-      const fill = hexOf(frame ? frame[F.fill] : model.getInput('background'));
-      layers.unshift({ id: frame ? board : GROUND, name: tRaw('Background'), aliases: ['background'], kind: 'shape', visible: true, ground: true, ...(fill ? { fill } : {}), ...(frame && locked.has(board) ? { locked: true as const } : {}) });
-      if (whole) for (const l of layers) l.locked = whole;
-      const selected = design.selection.get().map(String).filter(id => layers.some(l => l.id === id));
-      return { kind: 'design', layers, selected, palette: colours, assets: await brandMarks() };
+      return describeNow(await brandMarks());
     },
 
-    async apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit> {
+    async apply(actions: readonly ChatAction[], label: string): Promise<UndoEdit | null> {
+      // Everything awaited comes first, so the layers read next are the ones written.
+      const pictures = new Map<string, unknown>();
+      for (const a of actions) if (a.type === 'set_asset') pictures.set(a.asset, await tview.host.assets.get(a.asset));
+      stillAllowed(describeNow(logos ?? []), actions);
       const before = model.getBoxes();
       let next = before.slice();
       const patch: Record<string, unknown> = {};
@@ -129,7 +140,7 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
       };
       for (const a of actions) {
         if (!('layer' in a)) continue;
-        const box = before.find((b, i) => idOf(b, i) === a.layer);
+        const box = next.find((b, i) => idOf(b, i) === a.layer);
         switch (a.type) {
           case 'set_colour': {
             const value = colourValue(a.colour, colours);
@@ -145,7 +156,7 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
           case 'set_align': write(a.layer, { [F.align]: a.align }); break;
           case 'set_visible': write(a.layer, { hidden: !a.visible }); break;
           case 'reorder': next = reorder(next, a.layer, a.to); break;
-          case 'set_asset': write(a.layer, { [F.image]: await tview.host.assets.get(a.asset) }); break;
+          case 'set_asset': write(a.layer, { [F.image]: pictures.get(a.asset) }); break;
           case 'select': break;
         }
       }
@@ -158,12 +169,14 @@ export function designChatEdits(tview: ToolViewCtx, design: DesignCanvasPorts): 
         const check = validateConstraints(parseDesignBoxes(next) ?? [], rules, { stage: 'variation', beforeObjects: was, textDocument: model.getInput('textDocument') });
         if (!check.valid) throw new Error(t('Locked by What stays'));
       }
-      // Its own step, whatever was typed or dragged just before.
-      tview.inputHistory.endGesture();
-      model.commit(next, Object.keys(patch).length ? patch : undefined, label);
-      tview.inputHistory.endGesture();
+      const undo = undoOf(tview, () => {
+        // Its own step, whatever was typed or dragged just before.
+        tview.inputHistory.endGesture();
+        model.commit(next, Object.keys(patch).length ? patch : undefined, label);
+        tview.inputHistory.endGesture();
+      });
       if (chosen.length) design.selection.set(chosen);
-      return undoOf(tview);
+      return undo;
     },
     canUndo: () => tview.inputHistory.canUndo(),
     undo: () => tview.history.undoHistory(),

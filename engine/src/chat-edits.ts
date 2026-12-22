@@ -12,7 +12,7 @@
  */
 import { designClause } from './chat-edits-design.ts';
 import { toolClause } from './chat-edits-tool.ts';
-import { FILLER, PRONOUNS, canon, isPartNoun, isQuestion, nameWords, say, stem, stripCourtesy, tokenise, wordsOf } from './chat-edits-words.ts';
+import { FILLER, PRONOUNS, canon, isDate, isPartNoun, isQuestion, nameWords, say, stem, stripCourtesy, tokenise, wordsOf } from './chat-edits-words.ts';
 import type { ChatToken } from './chat-edits-words.ts';
 
 export interface ChatColour {
@@ -129,6 +129,8 @@ export interface ClauseContext {
   last: string[];
   /** The previous action, repeated by a bare name in a list. Null after open-ended words. */
   repeat: ChatAction | null;
+  /** Count one more reading of a part; false when the instruction has had enough. */
+  spend(): boolean;
 }
 
 export const CHAT_TEXT_MAX = 4000;
@@ -165,11 +167,12 @@ export function planChatEdit(command: string, piece: ChatPiece, answers: Readonl
 
   // Every "and" may end a clause, so an odd instruction has many readings. It stops rather than stall.
   let left = READINGS_MAX;
+  const spend = (): boolean => left-- > 0;
   const clause = (part: ChatToken[], ctx: ClauseContext): ClauseResult => {
-    if (left-- <= 0) return null;
+    if (!spend()) return null;
     return piece.kind === 'design' ? designClause(part, piece, ctx) : toolClause(part, piece, ctx);
   };
-  const read = sequence(tokens, 0, { src, answers, last: [], repeat: null }, clause);
+  const read = sequence(tokens, 0, { src, answers, last: [], repeat: null, spend }, clause);
   if (left <= 0) return { kind: 'none', about };
   if (read && 'actions' in read) {
     // "make the heading red and blue" gives one thing two values.
@@ -342,7 +345,7 @@ function checkValue(input: ChatInput, value: unknown, colourFits: boolean): Chat
     case 'boolean': return typeof value === 'boolean' ? null : bad;
     case 'select': return input.options?.some(o => o.value === value) ? null : bad;
     case 'color': return colourFits ? null : bad;
-    case 'date': return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? null : bad;
+    case 'date': return typeof value === 'string' && isDate(value) ? null : bad;
     case 'number':
       if (typeof value !== 'number' || !Number.isFinite(value)) return bad;
       return value < (input.min ?? -Infinity) || value > (input.max ?? Infinity)
