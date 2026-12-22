@@ -197,18 +197,19 @@ function openDialog<R extends MomentRow>(host: Host, deps: RecordingDeps<R>, cho
     if (s.jobId) quietJob(s.jobId, true);
     root.dataset.state = s.state;
     root.querySelector('#rec-title')!.textContent = recordingName(s.file);
-    body.innerHTML = '';
-    if (s.state === 'heard') paintHeard(s);
-    else if (s.state === 'failed') {
+    if (s.state === 'heard') { body.innerHTML = ''; paintHeard(s); return; }
+    let html = '';
+    if (s.state === 'failed') {
       status.textContent = s.message ?? '';
-      if (s.jobId) body.innerHTML = `<footer class="rec-foot"><button type="button" class="btn" data-listen>${t('Try again')}</button></footer>`;
+      if (s.jobId) html = `<footer class="rec-foot"><button type="button" class="btn" data-listen>${t('Try again')}</button></footer>`;
     } else if (s.state === 'consent') {
       status.textContent = t('Speech model, {size}', { size: fmtBytes(host.speech!.transcribeModelBytes()) });
-      body.innerHTML = `<footer class="rec-foot"><button type="button" class="btn btn--primary" data-listen>${t('Download')}</button></footer>`;
+      html = `<footer class="rec-foot"><button type="button" class="btn btn--primary" data-listen>${t('Download')}</button></footer>`;
     } else {
-      body.innerHTML = `<div class="job-bar job-bar--indef" role="progressbar" aria-labelledby="rec-title"><span class="job-bar-fill"></span></div>
+      html = `<div class="job-bar job-bar--indef" role="progressbar" aria-labelledby="rec-title"><span class="job-bar-fill"></span></div>
         <footer class="rec-foot"><button type="button" class="btn" data-cancel>${t('Cancel')}</button></footer>`;
     }
+    body.innerHTML = html;
   }
   const unwatch = subscribe((jobs) => {
     const job = jobs.find((j) => j.id === session?.jobId);

@@ -1944,6 +1944,10 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // Trusted sites inserts a helpTip button and popover for each of two controls.
   // helpTip escapes the translated descriptions and generates the icons and ids.
   'views/profile/prefs.ts': 4,
+  // 2026-12-22: Batch's recording dialog. The words heard in the file go through escape();
+  // the rest is translated copy, row indexes and the fixed icon registry. The file name,
+  // times and status lines are text nodes.
+  'pro/recording.ts': 3,
 };
 
 test('R10: raw-HTML sinks are a pinned inventory, not a growing one', () => {
