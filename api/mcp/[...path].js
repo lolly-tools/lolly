@@ -63067,6 +63067,32 @@ var init_artwork_finish = __esm({
   }
 });
 
+// engine/src/output-sync.ts
+function normalizeOutputBg(raw) {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.toLowerCase() === "transparent") return "transparent";
+  const candidate = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+  return HEX_BG_RE.test(candidate) ? candidate.toLowerCase() : null;
+}
+function parseOutputMode(raw) {
+  return typeof raw === "string" && raw.trim().toLowerCase() === "clean" ? "clean" : null;
+}
+function isValidOutputChannel(raw) {
+  return typeof raw === "string" && SAFE_CHANNEL_RE.test(raw);
+}
+var OUTPUT_MAX_TEXT_LEN, OUTPUT_MAX_SERIALIZED_BYTES, HEX_BG_RE, SAFE_CHANNEL_RE;
+var init_output_sync = __esm({
+  "engine/src/output-sync.ts"() {
+    "use strict";
+    OUTPUT_MAX_TEXT_LEN = 16 * 1024;
+    OUTPUT_MAX_SERIALIZED_BYTES = 256 * 1024;
+    HEX_BG_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+    SAFE_CHANNEL_RE = /^[a-zA-Z0-9._-]{1,64}$/;
+  }
+});
+
 // engine/src/url-mode.ts
 function numberIn(raw, min, max, integer2 = false) {
   if (raw == null || raw.trim() === "") return null;
@@ -63299,7 +63325,10 @@ function parseUrlState(searchParams, manifest) {
     communication: readCommunication(params2.get("_comm")),
     member: readMember(params2.get("member")),
     // How an EMF export writes text (see header). Opt-in: only `outline` counts.
-    text: parseTextSetting(params2.get("_text"))
+    text: parseTextSetting(params2.get("_text")),
+    outputMode: parseOutputMode(params2.get("_output")),
+    outputBg: normalizeOutputBg(params2.get("_bg")),
+    outputChannel: isValidOutputChannel(params2.get("_channel")) ? params2.get("_channel") : null
   };
 }
 function serializeUrlState(model2, opts = {}) {
@@ -63550,6 +63579,7 @@ var init_url_mode = __esm({
     init_inputs();
     init_partner_kit_attachment();
     init_artwork_finish();
+    init_output_sync();
     HDR_DEFAULTS = { peakNits: 1e3, reach: 45, lift: 0, richness: 40 };
     DEPTH_VALUES = /* @__PURE__ */ new Map([["8", 8], ["16", 16], ["float", "float"], ["auto", "auto"]]);
     VIDEO_CODEC_STRINGS = Object.freeze({
@@ -63572,7 +63602,7 @@ var init_url_mode = __esm({
       av1: "av1",
       av01: "av1"
     });
-    RESERVED = /* @__PURE__ */ new Set(["open", "format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_finish", "_text", "_kit", "_comm", "member"]);
+    RESERVED = /* @__PURE__ */ new Set(["open", "format", "export", "copy", "slot", "output", "filename", "_v", "width", "height", "w", "h", "unit", "dpi", "profile", "password", "bleed", "marks", "c2pa", "imprint", "durable", "meta", "hdr", "depth", "cuts", "sampletimes", "motionblur", "seqrange", "lang", "designv", "ds", "full", "iframe", "options", "nostage", "template", "preset", "present", "s", "kiosk", "z", "zx", "fps", "seconds", "wait", "codec", "vq", "emoji", "emojifx", "emojistyle", "licence", "_themes", "_madewith", "_spots", "_finish", "_text", "_kit", "_comm", "member", "_output", "_bg", "_channel"]);
     CUTS_MAX = 64;
     HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
   }
