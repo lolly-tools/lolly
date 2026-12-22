@@ -42,6 +42,8 @@ const ROOTS = [SRC, ...OVERRIDES];
 const ALLOWED: Record<string, string> = {
   'web/src/catalog/tool-bytes.ts':
     'copies the transport address onto the verified Response it returns to a template library loader, in memory only',
+  'web/src/lib/whip-sender.ts':
+    'reads the RFC 9725 WHIP session Location header solely to send DELETE on teardown, kept in memory only',
 };
 
 function sourceFiles(dir: string): string[] {

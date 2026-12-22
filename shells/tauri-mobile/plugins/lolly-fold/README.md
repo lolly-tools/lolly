@@ -84,13 +84,21 @@ native fold source" and fall back to the Viewport Segments API and window size.
 
 ## iOS
 
-iPhone Duo has no known fold API, and the iOS app uses window size and shape.
-If the iOS 27 SDK exposes fold state, add a Swift plugin (copy the shape of
-`../lolly-auth/ios`), register it from `src/lib.rs` as Android is, and send the
-same raw report (`feature` with `state`, `orientation`, `occlusion`,
-`isSeparating`, the rectangle in points, `viewX`, `viewY` and `density` of 1,
-since iOS points are already CSS pixels). `fold.rs` and the JS helper then work
-unchanged. Add `ios_path("ios")` in `build.rs` at the same time.
+iOS 27.1 exposes `UIHingeInteraction`, `UIHinge`, `UIArrangementViewController`,
+and `UIViewReservedRegion`. `Sources/lolly-mobile/OutputSceneBridge.swift`
+registers a `UIHingeInteraction` on the primary `WKWebView` (guarded with
+`@available(iOS 27.1, *)`) and emits the same `lolly:fold` payload (`state`,
+`orientation`, `bounds`, `isSeparating`, `occlusion`, plus `angle` in radians)
+directly to `window.__lollyFold`. Older iOS builds keep using window size and
+shape.
+
+The same bridge also registers `UISceneAccessory.externalNonInteractive` (iOS
+27.0+, with `UIWindowSceneSessionRoleExternalDisplayNonInteractive` fallback in
+`Info.ios.plist`) for clean external displays and exposes an opt-in
+`UISceneAccessory.cameraCapture` registration (iOS 27.1+) enabled only while
+camera presentation mode is active. Apple leaves final placement of scene
+accessories to the system, so outer-screen placement on iPhone Duo requires
+on-device verification on `FITZYDUO`.
 
 ## Needs a real device
 

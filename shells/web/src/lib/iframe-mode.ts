@@ -16,12 +16,14 @@
  * form, like `full`. */
 
 import { attachPresentReceiver } from '../../../../packages/core/src/present-receiver.ts';
+import { applyOutputModeAttr, outputParamsFromUrl } from './output-session.ts';
 import { isTrustedSender } from './message-sender.ts';
 
 let memo: boolean | undefined;
 
 /** Whether a URL carries the flag, in its query or in its hash route's query. */
 export function iframeModeFromUrl(href: string): boolean {
+  if (outputParamsFromUrl(href).mode === 'clean') return true;
   let url: URL;
   try { url = new URL(href, 'https://x.invalid/'); } catch { return false; }
   if (url.searchParams.has('iframe')) return true;
@@ -36,7 +38,9 @@ export function isIframeMode(): boolean {
 
 /** Stamp `data-lolly-iframe` on the document root when the flag is set. */
 export function applyIframeModeAttr(root: Element | null = typeof document !== 'undefined' ? document.documentElement : null): void {
-  if (root && isIframeMode()) root.setAttribute('data-lolly-iframe', '');
+  if (!root) return;
+  if (isIframeMode()) root.setAttribute('data-lolly-iframe', '');
+  applyOutputModeAttr(root as HTMLElement);
 }
 
 /**
