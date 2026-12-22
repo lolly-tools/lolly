@@ -14,7 +14,7 @@ import type { VoiceFinding, VoiceInputSpec } from '../../../../engine/src/brand-
 import { announce } from '../a11y.ts';
 import { tRaw } from '../i18n.ts';
 import { blockFieldSpec, loadVoiceChecker, voiceText, type VoiceChecker } from '../lib/brand-voice.ts';
-import { describeControl, noticeControl, rowOf } from './input-notices.ts';
+import { applyInputNotices, describeControl, noticeControl, rowOf } from './input-notices.ts';
 
 interface VoiceModelItem extends VoiceInputSpec { id: string; value?: unknown; fields?: unknown }
 interface PanelState {
@@ -40,6 +40,12 @@ const drawn = new WeakMap<HTMLElement, { control: HTMLElement; signature: string
 
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const notesIn = (panel: HTMLElement): HTMLElement[] => [...panel.querySelectorAll<HTMLElement>(`.${NOTE_CLASS}`)];
+
+/** Every line that stands under an input: the tool's own notices, then the design system's suggestions. */
+export function applyInputNotes(panel: HTMLElement, notices: Parameters<typeof applyInputNotices>[1], model: readonly VoiceModelItem[], host: Pick<HostV1, 'tokens'>): void {
+  applyInputNotices(panel, notices);
+  applyVoiceNotes(panel, model, host);
+}
 
 /** Show suggestions for `model` in `panel`. Safe to call on every sync. */
 export function applyVoiceNotes(panel: HTMLElement, model: readonly VoiceModelItem[], host: Pick<HostV1, 'tokens'>): void {

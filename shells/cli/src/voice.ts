@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * `lolly system voice` (plan 440): how the design system writes, and a check of some text
- * against it.
+ * against that voice.
  *
  *   lolly system voice                      the voice as Markdown (--json: the record)
  *   lolly system voice <file.txt|-> | --text="…"  [--file=<tokens.json>] [--json]

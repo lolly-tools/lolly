@@ -168,6 +168,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `brand-system.ts` | Reads portable brand vocabulary and rule records without claiming enforcement. | yes | `tests/brand-system.test.ts` | – |
 | `brand-tiers.ts` | Sponsor and partner tier definitions (plan 386 M8). | yes | indirect | – |
 | `brand-treatments.ts` | Brand-derived photo treatments + icon duo themes. | yes | `tests/brand-treatments.test.ts` | – |
+| `brand-voice.ts` | Brand voice (plan 440): how a design system writes, and a check of a piece of text against that record. | yes | `tests/brand-voice.test.ts` | – |
 | `bridge/host-v1.ts` | Capability Bridge - v1 (re-export). | no | indirect | – |
 | `bytes.ts` | Shared byte-level primitives for the engine's binary/crypto format modules (c2pa, c2pa-verify, seal, x509, zip-crypto, pdf-crypto-r6, …). | yes | indirect | – |
 | `c2pa-approval.ts` | Recording an approval in a file's Content Credentials. | yes | indirect | – |

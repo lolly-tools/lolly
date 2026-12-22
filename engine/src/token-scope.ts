@@ -71,7 +71,9 @@ function scopedVoice(voice: unknown, path: readonly string[], leftOut: TokenText
       if (code) leftOut.push({ path: path.join('.'), field: `${key}.${index}`, code });
       return !code;
     });
-    if (kept.length !== rows.length) putOwn(copy ??= copyOf(voice as Row), key, kept);
+    if (kept.length === rows.length) continue;
+    copy ??= copyOf(voice as Row);
+    putOwn(copy, key, kept);
   }
   return copy ?? voice;
 }

@@ -218,7 +218,7 @@ const before = (s: string, i: number): string => {
 };
 const after = (s: string, i: number): string => (i < s.length ? String.fromCodePoint(s.codePointAt(i)!) : '');
 
-/** One text, prepared once for every phrase that is looked for in it. */
+/** One text, prepared once and then searched for every phrase. */
 class Page {
   readonly folded: Folded;
   readonly skip: Array<[number, number]>;
@@ -281,7 +281,10 @@ class Page {
     return out;
   }
 
-  sentences(): Array<[number, number]> { return this.#sentences ??= sentenceRanges(this.source); }
+  sentences(): Array<[number, number]> {
+    this.#sentences ??= sentenceRanges(this.source);
+    return this.#sentences;
+  }
 
   /** A heading set in capitals says nothing about how a name is spelled. */
   inCapitals(index: number): boolean {
@@ -451,7 +454,7 @@ export function checkBrandVoice(text: string, voice: BrandVoiceV1 | null | undef
   return out.sort((a, b) => a.index - b.index || a.length - b.length).slice(0, MAX_FINDINGS);
 }
 
-/** The parts of an input or block field declaration that say whether a person writes prose in it. */
+/** The parts of an input or block field declaration that say whether a person writes prose there. */
 export interface VoiceInputSpec { type?: unknown; pattern?: unknown; display?: unknown; dataSource?: unknown; tableEditor?: unknown; sharePrivacy?: unknown; bindToProfile?: unknown; default?: unknown }
 
 /**
@@ -466,7 +469,7 @@ export function voiceReads(spec: VoiceInputSpec, value: unknown): value is strin
   return !/^\s*[{[<]|=>|<\/|[;{}][ \t]*(?:\n|$)/.test(value);
 }
 
-/** The finding as an English sentence, with the design system's reason after it. */
+/** The finding as an English sentence, followed by the design system's reason. */
 export function voiceMessage(finding: Pick<VoiceFinding, 'messageKey' | 'params' | 'reason'>): string {
   const line = VOICE_MESSAGES[finding.messageKey].replace(/\{(\w+)\}/g, (_, key: string) => String(finding.params[key] ?? ''));
   return finding.reason ? `${line} ${finding.reason}` : line;

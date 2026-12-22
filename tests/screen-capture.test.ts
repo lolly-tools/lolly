@@ -663,7 +663,7 @@ test('ENGINE_VERSION is 1.410.0', () => {
   // 1.406.0 adds draft rules, presence tiers, live communication switching and page-face reporting. Capture is unchanged.
   // 1.407.0 adds an opt-in finish plate from the artwork for the Print PDF. Capture is unchanged.
   // 1.408.0 adds display type checks: ink edges, pair gaps and small-size legibility. Capture is unchanged.
-  // 1.410.0 reads a brand voice from the token document and checks text against it.
+  // 1.410.0 reads a brand voice from the token document and checks text for differences.
   assert.equal(ENGINE_VERSION, '1.410.0');
 });
 

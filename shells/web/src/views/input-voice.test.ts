@@ -2,7 +2,7 @@
 /**
  * Writing suggestions in the sidebar (views/input-voice.ts): nothing without a voice, a few
  * words with their change under a field, both kinds of note under one field, and the change
- * written the way typing writes it.
+ * written as if typed.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
