@@ -63,7 +63,7 @@ test('every section title the inspector dock wraps is a literal t() the string s
     else if (title !== 'label') dynamic.push(title ?? '');
   }
   assert.deepEqual(dynamic, [], 'a dock section title is no longer a literal t() call, so the string scan cannot see it');
-  for (const expected of ['Origins & credentials', 'Details', 'Files', 'Used in', 'Text analysis', 'Audio settings', 'Appearance', 'Checks']) {
+  for (const expected of ['Origins & credentials', 'Details', 'Files', 'Used in', 'Text analysis', 'Appearance', 'Checks']) {
     assert.ok(titles.includes(expected), `the dock no longer wraps a section titled ${JSON.stringify(expected)} with a literal t() call`);
   }
   const missing = titles.filter(title => !corpus.has(title));
@@ -80,7 +80,7 @@ test('no inspector sheet passes text to t() through a variable', () => {
   ];
   const files = [
     'components/asset-inspector-dock.ts', 'components/asset-viewer-details.ts', 'views/assets/details-sheet.ts',
-    'views/assets/details-rondo.ts', 'views/assets/shared-metadata.ts', 'views/assets/source-history.ts', 'views/assets/swatch-details.ts',
+    'views/assets/shared-metadata.ts', 'views/assets/source-history.ts', 'views/assets/swatch-details.ts',
   ];
   const found: string[] = [];
   for (const rel of files) {

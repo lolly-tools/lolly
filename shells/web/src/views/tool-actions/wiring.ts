@@ -518,7 +518,7 @@ export function wireC2pa(ta: ActionsCtx): void {
   // promising an ingredient nothing is going to write.
   ta.rights.wireRights();
   c2paEl?.addEventListener('change', () => ta.rights.refreshRights());
-  // The song line under the buttons (plan 301) follows the same three choices that
+  // The tune credit under the buttons follows the same three choices that
   // decide whether a song is recorded: credentials on, a format with sound, the track.
   const songNote = (): void => { void ta.notes.fillSongNote(); };
   c2paEl?.addEventListener('change', songNote);
@@ -821,32 +821,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
         // agnostic, and a missing/undownloadable track fails here in the UI
         // instead of mid-record. On-demand tier fetches + caches the bytes.
         let audioOpt: { audio?: NonNullable<RunExportOpts['audio']> } = {};
-        // A rondocode song is code (plan 301): rendered in the `vm` class to a WAV
-        // blob, `seconds` long when the export has a length (a video bed plays the
-        // whole clip instead of looping a short render), else at its own length. What
-        // the render could not play reaches the export card, and a render that fails
-        // fails the export with the reason in plain words.
-        // Each song rendered here becomes one C2PA source ingredient of the file it
-        // sounds in (plan 301), handed to the export through the sink renderFormat
-        // merges. The sheet said so before the click (notes.ts fillSongNote).
-        const songIngredients: SourceIngredient[] = [];
-        const songToWav = async (url: string, seconds?: number): Promise<string> => {
-          const [r, words] = await Promise.all([import('../../lib/rondo-render.ts'), import('../../lib/rondo-words.ts')]);
-          try {
-            const song = await r.songFromUrl(url);
-            const out = await r.renderRondoToWavUrl(song, seconds === undefined ? undefined : r.rondoTargetSec(seconds));
-            for (const f of out.render.findings) _exportNotice(words.rondoFindingSentence(f));
-            try {
-              const prov = await import('../../lib/rondo-provenance.ts');
-              prov.addSongIngredients(songIngredients, [await prov.songIngredient(song, out.render)]);
-            } catch (err) {
-              host.log('warn', `export: the song record for Content Credentials could not be built (${(err as Error)?.message || err}).`);
-            }
-            return trackBlobUrl(out.url);
-          } catch (err) {
-            throw new Error(words.rondoFailureSentence(err));
-          }
-        };
+        const tuneIngredients: SourceIngredient[] = [];
         // A saved tune is a recipe Lolly composes (Andy's approval of 2026-11-10): rendered
         // to a WAV blob here, and recorded as one C2PA source ingredient of the file it
         // sounds in, with its name, the licence it records, the digest of its recipe and
@@ -860,24 +835,22 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
             const source = await prov.tuneSourceOfRef({ format: 'lofi', url: r.url, ...(r.meta ? { meta: r.meta } : {}) });
             const ing = source ? await prov.tuneSourceIngredient(source, { withMaker: await prov.usesDetails(host) }) : null;
             // One ingredient per tune: the same tune as the tool's audio and the bed is one source.
-            if (ing && !songIngredients.some((have) => have.instanceId === ing.instanceId)) songIngredients.push(ing);
+            if (ing && !tuneIngredients.some((have) => have.instanceId === ing.instanceId)) tuneIngredients.push(ing);
           } catch (err) {
             host.log('warn', `export: the tune record for Content Credentials could not be built (${(err as Error)?.message || err}).`);
           }
           return url;
         };
-        // ZzFXM songs, tracker modules, rondocode songs and saved station tunes have no
+        // ZzFXM songs, tracker modules, and saved station tunes have no
         // playable audio file - render them to a transient WAV blob URL so the URL-driven
         // muxer paths consume them exactly like an encoded loop. (mod → libopenmpt,
-        // zzfxm → the synth, rondo → the song renderer, lofi → the station, repeating
+        // zzfxm → the synth, lofi → the station, repeating
         // the tune to fill the video.)
         const toWavIfNeeded = async (r: { url: string; format?: string; meta?: Record<string, unknown> }, seconds?: number): Promise<string> =>
           r.format === 'zzfxm'
             ? trackBlobUrl(await songUrlToWavBlobUrl(r.url))
             : isModuleFormat(r.format)
               ? trackBlobUrl(await modUrlToWavBlobUrl(r.url))
-              : r.format === 'rondo'
-                ? await songToWav(r.url, seconds)
                 : r.format === 'lofi'
                   ? await tuneToWav(r, seconds)
                   : r.url;
@@ -1072,7 +1045,7 @@ export function wireApprovalAndActions(ta: ActionsCtx): void {
           ...audioOpt,
           // The songs rendered into the soundtrack above; the sequence mix adds the
           // timeline's own to the same list. Written only when credentials are on.
-          _sourceIngredientSink: songIngredients,
+          _sourceIngredientSink: tuneIngredients,
           ...(softCaptionsVtt ? { subtitlesVtt: softCaptionsVtt } : {}), // the embedded caption track (video only)
           ...(isGif
             ? {

@@ -906,21 +906,6 @@
       "group": "Motion and presenting"
     },
     {
-      "slug": "rondocode",
-      "title": "Lolly Rondocode songs",
-      "src": "rondocode.md",
-      "description": "Play music written as code under a video, write and export a song, and see what its Content Credentials record.",
-      "section": "create",
-      "path": "create/rondocode",
-      "icon": "clock",
-      "aliases": [],
-      "tools": [
-        "rondocode"
-      ],
-      "contentLicense": "CC-BY-SA-4.0",
-      "group": "Motion and presenting"
-    },
-    {
       "slug": "background-music",
       "title": "Free background music generator",
       "src": "background-music.md",

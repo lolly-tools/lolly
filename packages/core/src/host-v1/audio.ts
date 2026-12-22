@@ -52,30 +52,20 @@ export interface AudioAPI {
 
   /**
    * Decode `src` to PCM, or render it when the audio is computed rather than
-   * recorded: a rondocode song (an asset of format `rondo`, its `.rondo.json`
-   * bytes or a rondocode share link), a ZzFXM song or a tracker module. v1.246.
-   *
-   * A computed source's code never runs in the caller's realm. A rondocode song
-   * is evaluated in the `vm` execution class (packages/rondo), and `run` records
-   * that, so a tool can put it in a credit or a receipt. What the shell cannot
-   * play is listed in `findings` by name rather than returned as silence that
-   * looks like a render (a sung part without the voice models, a live
-   * microphone, a sample that was loaded into the editor and not saved with the
-   * song). Rejects with a named error when the source cannot be read at all.
+   * recorded: a ZzFXM song or a tracker module. v1.246.
+   * Rejects with a named error when the source cannot be read at all.
    */
   decode?(src: AudioSource, opts?: AudioDecodeOpts): Promise<AudioDecoded>;
 }
 
 export interface AudioDecodeOpts {
   /**
-   * Length in seconds for a computed source. A rondocode song renders exactly
-   * this long; omitted, it renders its own arrangement, or 8 cycles when it has
-   * none. Recorded audio ignores it and returns the whole file.
+   * Length in seconds for a computed source. Recorded audio returns the whole file.
    */
   seconds?: number;
   /**
    * Also write the song's notes as a Standard MIDI File, returned as
-   * `AudioDecoded.midi`. Only a rondocode song has notes to write; for any other
+   * `AudioDecoded.midi`. When notes are unavailable for a
    * source `midi` is absent from the result. The file is format 1: a conductor track (tempo, a 4/4
    * time signature, `text` as a text event) and one track per synth, with note
    * velocities and General MIDI programs where a synth's name maps to one. Synthesis
@@ -86,7 +76,7 @@ export interface AudioDecodeOpts {
 
 /** One part of a computed source the shell could not play, and why. */
 export interface AudioFinding {
-  /** Stable code, for example `rondo.part.sing` or `rondo.part.mic`. */
+  /** Stable finding code. */
   code: string;
   /** One plain sentence for a person. */
   message: string;
@@ -101,13 +91,13 @@ export interface AudioDecoded {
   seconds: number;
   /** Empty when everything played. */
   findings: AudioFinding[];
-  /** The song as a Standard MIDI File, when the call set `AudioDecodeOpts.midi`. */
+  /** A Standard MIDI File, if supported and requested through `AudioDecodeOpts.midi`. */
   midi?: Uint8Array;
   /** How a computed source ran. Absent for recorded audio. */
   run?: {
-    /** The document model's execution class: `vm` for a rondocode song. */
+    /** The document model's execution class. */
     executionClass: string;
-    /** What produced the audio, for example `rondocode`. */
+    /** What produced the audio. */
     source: string;
     /** The renderer's version, for example the pinned upstream commit and adapter revision. */
     version: string;

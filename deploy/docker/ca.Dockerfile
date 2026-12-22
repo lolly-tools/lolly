@@ -31,7 +31,6 @@ COPY packages/core/package.json ./packages/core/package.json
 COPY packages/node-shell/package.json ./packages/node-shell/package.json
 COPY packages/docs-render/package.json ./packages/docs-render/package.json
 COPY packages/audio-dock/package.json ./packages/audio-dock/package.json
-COPY packages/rondo/package.json ./packages/rondo/package.json
 COPY shells/web/package.json ./shells/web/package.json
 COPY shells/cli/package.json ./shells/cli/package.json
 COPY shells/tui/package.json ./shells/tui/package.json

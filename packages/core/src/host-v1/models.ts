@@ -12,7 +12,7 @@ export interface ModelFilesProgress {
 export interface ModelFilesOpts {
   /**
    * What needs the files, as a short noun phrase the shell may show in its
-   * download offer ("singing in this song"). Plain text, shortened by the shell
+   * download offer. Plain text, shortened by the shell
    * when long.
    */
   reason?: string;
@@ -23,9 +23,7 @@ export interface ModelFilesOpts {
 
 /**
  * The bytes of named files of an on-device model family, for a tool that runs a
- * model in a context of its own and so cannot reach the shell's model store: the
- * Rondocode utility's editor frame has an opaque origin, with no IndexedDB and no
- * network of its own (plan 301 phase F).
+ * model in a context of its own and so cannot reach the shell's model store.
  *
  * The shell decides everything about the download. When a named file is not on
  * the device, the shell offers the family's download in place first, with its
@@ -37,16 +35,12 @@ export interface ModelFilesOpts {
  * a caller can transfer `bytes.buffer` to a frame without copying.
  *
  * Optional/additive and NOT gated by a `capabilities` flag: feature-detect
- * `host.models`. The web and desktop shells provide it; the Node shells do not.
+ * `host.models`. Shells may omit this API.
  * Runs locally; nothing the tool sends leaves the device.
  */
 export interface ModelsAPI {
   /**
    * The bytes of `paths` in model family `family`, keyed by each path as given.
-   * Only `sing` is readable today: rondocode's singing models, by their path under
-   * the family (`rondocode/vec-768.onnx`, `supertonic/onnx/tts.json`), plus
-   * `runtime/<file>` for the onnxruntime-web WebAssembly binary the shell itself
-   * runs (`runtime/ort-wasm-simd-threaded.jsep.wasm`).
    */
   files(family: string, paths: string[], opts?: ModelFilesOpts): Promise<Record<string, Uint8Array> | null>;
 }

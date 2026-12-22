@@ -10,7 +10,6 @@ import assert from 'node:assert/strict';
 import { aiKind } from './ai-kind.ts';
 import { ALGORITHMIC_SOURCE_TYPE, embedC2pa } from './c2pa.ts';
 import { verifyC2pa } from './c2pa-verify.ts';
-import { isRondoSongIngredient } from './rondo-provenance.ts';
 import {
   TUNE_DECLARATION, TUNE_SOURCE_TYPE, isTuneDeclaration, isTuneIngredient, tuneCreatedAction, tuneDeclaration, tuneIngredient, tuneSourceId,
 } from './tune-provenance.ts';
@@ -48,7 +47,6 @@ test('a tune ingredient carries the name, the recipe digest, the engine version 
   assert.match(ing.digitalSourceType ?? '', /\/algorithmicMedia$/);
   assert.equal(aiKind(ing.digitalSourceType), undefined);
   assert.ok(isTuneIngredient(ing));
-  assert.equal(isRondoSongIngredient(ing), false, 'a tune is not mistaken for a rondocode song');
   assert.throws(() => tuneSourceId(new Uint8Array(4)));
 });
 

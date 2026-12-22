@@ -21,8 +21,8 @@ test('a pull request whose base is unknown stays strict', () => {
 });
 
 test('a pull request that changes what the bundles are built from must carry matching bundles', () => {
-  for (const path of ['api/mcp/[...path].js', 'engine/src/runtime.ts', 'packages/node-shell/src/rondo-worker.ts',
-    'packages/rondo/generated/stage.js', 'services/mcp/src/gateway.ts', 'services/ca/handler.mjs', 'services/penpot/vercel-entry.ts',
+  for (const path of ['api/mcp/[...path].js', 'engine/src/runtime.ts',
+    'services/mcp/src/gateway.ts', 'services/ca/handler.mjs', 'services/penpot/vercel-entry.ts',
     'schemas/tool.schema.json', 'shells/cli/src/bridge.ts', 'shells/web/src/capture/page-walk.ts', 'scripts/build-mcp-fn.ts',
     'scripts/mcp-fn-absent-runtime.ts', 'scripts/lib/workspace-aliases.ts', 'package.json', 'services/mcp/package.json',
     'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'engine/tsconfig.json']) {

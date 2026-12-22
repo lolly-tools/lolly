@@ -9,7 +9,7 @@ Most formats render on this machine with nothing else installed. The rest need a
 Each rung adds formats. The CLI takes the lowest rung that can write the format you asked for.
 :::
 
-1. **Nothing extra.** SVG, SVGZ, EMF, WMF, EPS, EPS-CMYK, DXF, HTML and the data formats (JSON, CSV, ICS, VCF, Markdown) are written in Node. So are the caption files (`srt`, `vtt`, `ttml`, `scc`) and the palette files (`css`, `scss`, `gpl`), filled from a tool's own text template. So are `penpot` from an `<svg>`-based tool and Lottie, IDML and Premiere XML from a Lolly Design document. So is `pptx` from a Lolly Design document whose frames are built on a slide master, unless it composes text stories. So are the audio and MIDI files a tool's own export hook writes, such as `lolly rondocode --export=mid`.
+1. **Nothing extra.** SVG, SVGZ, EMF, WMF, EPS, EPS-CMYK, DXF, HTML and the data formats (JSON, CSV, ICS, VCF, Markdown) are written in Node. So are the caption files (`srt`, `vtt`, `ttml`, `scc`) and the palette files (`css`, `scss`, `gpl`), filled from a tool's own text template. So are `penpot` from an `<svg>`-based tool and Lottie, IDML and Premiere XML from a Lolly Design document. So is `pptx` from a Lolly Design document whose frames are built on a slide master, unless it composes text stories.
 2. **Pixels from a vector tool.** resvg turns an `<svg>`-based tool's own SVG into pixels with no browser. PNG, BMP, JPEG XL, the HDR stills (`--hdr=1` with `png` or `jpg`) and the float formats EXR and HDR come from that frame. This rung draws only what was measured to come out as the browser draws it: a tool whose `browser-free.json`, written from measured evidence beside the manifest, says so and still matches the tool's version and files (today Asset Export, Gradient, Logo Wall, QR Code, Signature and Wordmark, and never a sideloaded or remote tool), and none of its drawings that holds an animated or WebP picture, a picture shrunk to less than half its size, a gradient that fades through transparency, a blend inside a filter, noise, pixel-snapped rectangles off the pixel grid, text in fallback faces or pixels a hook computed with a canvas. A Lolly Design page's PNG on this rung is refused and accepted the same way. The CLI says why when it passes a job up a rung. With no paint engine the export stops with that reason, says how to go on and writes nothing.
 3. **Everything else.** JPG, WebP, AVIF, TIFF, other PPTX, video, most PDFs, PNG from page-layout tools, `ico` and `txt` need a paint engine: a running Lolly desktop app, an installed one the CLI starts in the background or the CLI's own headless Chromium.
 
@@ -185,16 +185,6 @@ lolly mix ./plan.json --out=mix.wav --normalize=-16
 `--normalize=<LKFS>` sets a loudness target (`-14`, `-16`, `-23`); without it the mix is not normalised. The limiter runs either way. The result is bit-identical to the app's; a test runs both over one specification.
 
 Node reads WAV and Lolly's generated ZzFXM songs. An mp3, m4a, opus, flac or webm clip needs a codec this shell does not have. Such a clip is **named and left out** rather than mixed as silence. A timeline where nothing decodes is refused. The catalog's own music is `.opus`, so a state that uses a shipped loop is refused and told which route works: `lolly design --export=wav`, through the paint tier. The Node plan reader also leaves out volume keyframes and the crossfades a sequence lane derives from its neighbours, with a warning. A plan JSON can carry crossfade values itself. [CLI file and media utilities](/info/cli-files.html#text-to-speech-and-back) lists the decoder limits.
-
-A rondocode song can be the whole soundtrack: give `lolly mix` a `.rondo` file, a `.rondo.json` file or a `rondocode.com` share link, and `--seconds=<n>` for its length (without it, the song's own arrangement, or eight cycles):
-
-```bash
-lolly mix ./acid.rondo --seconds=20 --out=acid.wav --json
-```
-
-The song's code runs in the `vm` execution class (QuickJS in WebAssembly with no host), inside a worker the CLI stops when its time runs out. One line on stderr says so, with the renderer's version and seed. A part the render cannot play gives a warning with its own code (`RONDO_PART_MIC`, `RONDO_PART_SING`, `RONDO_PART_SAMPLE`), so `--strict` exits `2`. `--json` carries the class and findings under `result.song`. A plan clip can point at a song, and so can a tool's audio input (`lolly audiogram --audio=acid.rondo`).
-
-A mix that holds a song is signed with Content Credentials that record each song as a source: its name, the SHA-256 of its `.rondo.json` and how it was rendered. When the whole file is one song, the credential and the WAV's comment tag also say the music was computed from the song's code with no trained model. The CLI reads the file back and lists the songs its credential records; `--json` carries them under `result.credentials`. `--c2pa=off` or `--no-provenance` leaves this out. `--sign-key`/`--sign-cert` sign with your identity. A mix with no song carries no credential.
 
 <!--i:eti-images-->
 ## Pictures into a list

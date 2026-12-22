@@ -568,7 +568,7 @@ export interface HostV1 {
   /**
    * The bytes of named files of an on-device model family (v1.246), for a tool
    * that runs a model in a context of its own and cannot reach the shell's model
-   * store (the Rondocode editor frame, plan 301 phase F). The shell offers the
+   * store. The shell offers the
    * download in place before any bytes move; a decline or a forbidding AI policy
    * resolves null, and a family or path tools may not read is refused by name.
    * Optional/additive and NOT gated by a `capabilities` flag: feature-detect

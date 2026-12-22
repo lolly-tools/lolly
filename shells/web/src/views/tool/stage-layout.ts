@@ -488,7 +488,7 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
         ${runtime.manifest.render.urlSync !== false && !exportUiEmpty && !visitorPage && !isIframeMode() ? `<div class="share-meter-toast" id="share-meter-toast" role="status" aria-live="polite" hidden></div>` : ''}
         ${showAside && !isIframeMode() ? `<button type="button" class="fullscreen-toggle-float" id="fullscreen-toggle-float" aria-controls="tool-sidebar" aria-expanded="false" data-tip-below data-tip-align="start" data-tip="${escapeText(t('Expand sidebar'))}" aria-label="${escapeText(t('Expand sidebar'))}">${icon('arrowRight')}</button>` : ''}
         ${
-          hideSidebar && onDevice && toolId !== 'rondocode' && !isIframeMode()
+          hideSidebar && onDevice && !isIframeMode()
             ? `<div class="on-device-badge on-device-badge--float">
           ${icon('shield')}
           <span>${t('Runs entirely on your device')}</span>

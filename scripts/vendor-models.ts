@@ -22,12 +22,7 @@
  * Usage:
  *   node scripts/vendor-models.ts                  # every family but the opt-in ones, skip what's present
  *   node scripts/vendor-models.ts --only=kokoro,matte
- *   node scripts/vendor-models.ts --only=sing      # the singing models (about 2.8 GB), only when named
  *   node scripts/vendor-models.ts --list           # show families + scripts, fetch nothing
- *
- * OPT-IN FAMILIES are never part of a run with no --only: `sing`, rondocode's
- * singing models (plan 301 phase F), is fetched only by name, the same rule the app
- * keeps (no "download everything" takes them; Andy, 2026-10-07).
  *
  * Per-family flags (e.g. upscale --no-face-detect) aren't exposed here - run
  * that one fetch-*-models.ts directly when you need them.
@@ -52,7 +47,6 @@ const FAMILIES: Record<string, string> = {
   matte: 'fetch-matte-models.ts',
   ocr: 'fetch-ocr-models.ts',
   reword: 'fetch-reword-models.ts',
-  sing: 'fetch-sing-models.ts',
   trustmark: 'fetch-trustmark-models.ts',
   upscale: 'fetch-upscale-models.ts',
   whisper: 'fetch-whisper-models.ts',
@@ -60,7 +54,7 @@ const FAMILIES: Record<string, string> = {
 
 /** Families fetched only when named with --only, never by a run with no
  *  arguments, and left out of that run's completeness check. */
-export const OPT_IN_FAMILIES: readonly string[] = ['sing'];
+export const OPT_IN_FAMILIES: readonly string[] = [];
 
 export function resolveScripts(only?: string[]): { fam: string; script: string }[] {
   const fams = only && only.length ? only : Object.keys(FAMILIES).filter((f) => !OPT_IN_FAMILIES.includes(f));

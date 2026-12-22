@@ -92,10 +92,10 @@ Abaixo do medidor:
 O Lolly armazena em cache apenas as telas que você visitou. **Available offline** baixa as partes de que você vai precisar, com uma única barra de progresso, e elas continuam funcionando sem conexão.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (todas as telas, editores e fontes, incluindo telas que você nunca abriu), o **Catalogue** (inteiro ou **Choose by tag**) e **Guides & docs** (esta documentação no seu idioma, incluindo capturas de tela).
-- <!--i:cpu--> **AI models** - cada modelo executado no dispositivo em sua própria linha com seu tamanho: vozes de fala, modelos de ampliação, remoção de fundo, reconhecimento de texto, análise profunda do Lolly Verify, credencial durável, modelo de reescrita, modelo de correspondência do Ask, detector de texto de IA e vozes de canto. Um modelo com mais de 50 MB recebe a marca **large download**.
+- <!--i:cpu--> **AI models** - cada modelo executado no dispositivo em sua própria linha com seu tamanho: vozes de fala, modelos de ampliação, remoção de fundo, reconhecimento de texto, análise profunda do Lolly Verify, credencial durável, modelo de reescrita, modelo de correspondência do Ask, detector de texto de IA. Um modelo com mais de 50 MB recebe a marca **large download**.
 - <!--i:wrench--> **Tools** - cada ferramenta é baixada separadamente, ou **Download all** baixa todas as ferramentas. Um visto indica que está pronta para uso offline.
 
-**Download everything**, no topo, baixa o app, o escopo do catálogo que você escolheu, os guias e todas as ferramentas. Marque **Include all the AI models** para incluir os modelos ou baixe um modelo pela própria linha. As vozes de canto só podem ser baixadas pela própria linha. A política de uma organização pode desativar os downloads de IA, e as linhas passam a indicar isso.
+**Download everything**, no topo, baixa o app, o escopo do catálogo que você escolheu, os guias e todas as ferramentas. Marque **Include all the AI models** para incluir os modelos ou baixe um modelo pela própria linha. A política de uma organização pode desativar os downloads de IA, e as linhas passam a indicar isso.
 
 Os downloads continuam de onde pararam se você cancelar ou perder a conexão. Ao voltar à internet, eles se atualizam e baixam apenas o que mudou em uma versão. Se o navegador não concedeu armazenamento persistente, **Protect downloads** pede essa permissão. Sem a permissão, o navegador pode apagar downloads quando precisar recuperar espaço.
 

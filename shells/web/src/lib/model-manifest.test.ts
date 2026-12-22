@@ -35,8 +35,8 @@ test('cache writes use immutable keys while legacy aliases stay read-only candid
 });
 
 test('old immutable model versions are not included in current installed-file rosters', () => {
-  const file = manifest.find(file => file.url.startsWith('/models/sing/'))!;
-  const currentName = file.url.slice('/models/sing/'.length);
+  const file = manifest.find(file => file.url.startsWith('/models/matte/'))!;
+  const currentName = file.url.slice('/models/matte/'.length);
   assert.equal(currentModelStoredFileName(file.immutableUrl), currentName);
   assert.equal(currentModelStoredFileName(file.immutableUrl.replace(/@[a-f0-9]{16}\//, '@0000000000000000/')), undefined);
   assert.equal(currentModelStoredFileName(currentName), currentName);

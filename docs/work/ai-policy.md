@@ -13,7 +13,6 @@ preference, and it covers the features below.
 | `reword`, `ai-detect` | local rewriting, its tokenizer-based watermark check and text detection |
 | `embedding` | Ask search embeddings; ordinary keyword search stays available |
 | `watermark` | neural TrustMark and ContentSeal detection, and durable watermark encoding |
-| `sing` | Lolly Rondocode singing voices: their download and the model files handed to a song |
 | `agents` | the desktop app's agents on the same computer: **Ask an agent**, which finds and runs a member's own agent command-line tool, and **Allow AI control**, which listens for a local agent |
 
 Checks run before bridge execution, before worker creation and dispatch and before any model download, including
@@ -71,13 +70,6 @@ capability or shipping a reviewed replacement.
   deadline limit use after the device sleeps, and expiry is checked when a feature runs as well
   as by a timer, so a suspended background tab cannot use a stale lease when it wakes. Signing
   out, or losing the session, stops renewal.
-
-Lolly Rondocode runs its singing models inside its own editor frame. The shell checks `sing` when a song
-asks for the model files, and again before it downloads any that are missing. Withdrawing the
-capability refuses later requests; a request that already passed those checks can still finish,
-and files the frame already has are not recalled. Approve `sing` only for a Lolly 1.1.1 or later
-shell. An older shell refuses a lease that asks for a capability it does not know, so every AI
-capability stays off there until the shell is updated.
 
 The desktop app checks `agents` before it looks for agent tools, apps or local model servers,
 before it starts an agent and while one runs, and before Allow AI control listens. Withdrawing

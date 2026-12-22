@@ -164,8 +164,8 @@ export interface ExportOpts {
    *  for every format render; set by the route that drew the page. */
   _exportRoute?: import('../../../../engine/src/design-export-route.ts').DesignExportRouteRecord;
   /** Internal: source ingredients (no credential of their own) known only once the
-   *  render has run or the caller has rendered them: a rondocode song the sequence mix
-   *  played, or a song the export bar rendered into the soundtrack (plan 301). A caller
+   *  render has run or the caller has rendered them: a saved song the sequence mix
+   *  played, or a song the export bar rendered into the soundtrack. A caller
    *  may hand a filled list in; renderFormat creates one under c2pa otherwise, and
    *  merges it into opts.ingredients after dispatch, one entry per instanceId. */
   _sourceIngredientSink?: SourceIngredient[];
@@ -640,8 +640,8 @@ export function setExportHost(host: WebHost): void { _host = host; }
  * dispatch. Walker-collected bitmap ingredients are deduped by manifest label against
  * the ones the runtime already supplied for declared asset inputs, so a bitmap that
  * WAS a declared asset is not double-listed. Source ingredients (no credential of
- * their own) that the render or the caller met, such as a rondocode song in the
- * soundtrack (plan 301), are deduped by instanceId, so a zip member re-entering the
+ * their own) that the render or the caller met, such as a saved song in the
+ * soundtrack, are deduped by instanceId, so a zip member re-entering the
  * render, or a song placed twice, is listed once.
  */
 /** The print marks an export adds, by name, for the credential's "Added ..." step. */

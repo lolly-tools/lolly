@@ -19,9 +19,9 @@ What *is* on the bridge is `host.c2pa.sign` (v1.85, widened in v1.104). It is op
 
 It routes to the shell's `signFreshC2pa`, which asks `host.identity.signer()` first. So **it signs with the enrolled identity when a valid certificate is cached**, and falls back to the ephemeral key otherwise. Everything stays on the device.
 
-A hook that calls it can therefore put the person's CA-verified identity onto bytes of its own choosing. That is the point of the API, because the tool *is* the author here, so **tool review is the control**: the same control that covers a `{{{x}}}` in a template. Four shipping tools call `host.c2pa.sign`: `community/redact`, `community/claim`, `community/sign` and `community/rondocode`.
+A hook that calls it can therefore put the person's CA-verified identity onto bytes of its own choosing. That is the point of the API, because the tool *is* the author here, so **tool review is the control**: the same control that covers a `{{{x}}}` in a template. Three shipping tools call `host.c2pa.sign`: `community/redact`, `community/claim` and `community/sign`.
 
-Its companion `host.c2pa.readIngredients` (v1.104) reads every manifest a file already has and packages each one as an ingredient, so a tool that signs an existing file carries those credentials forward instead of orphaning them. `claim`, `sign` and `rondocode` use the companion too. The engine side stays ordinary options (`opts.signer`, `opts.trustAnchors`) on existing pure functions.
+Its companion `host.c2pa.readIngredients` (v1.104) reads every manifest a file already has and packages each one as an ingredient, so a tool that signs an existing file carries those credentials forward instead of orphaning them. `claim` and `sign` use the companion too. The engine side stays ordinary options (`opts.signer`, `opts.trustAnchors`) on existing pure functions.
 
 <!--i:eti-user-check-->
 ## Why the certificate identifies a person, not the app

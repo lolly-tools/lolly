@@ -620,9 +620,9 @@ Design around three behaviours:
 - `bass` / `mid` / `treb` share **one** scale, so they read as a balance. Normalised separately, a bass-only clip would report treble pinned at 1.0.
 - **`bpm` is `null` when there is no rhythm to find**, and that is the common answer for speech, ambience and pads. Never treat null as 120: a visual on a wrong beat grid looks worse than one on none.
 
-The shell owns the decoder; every shell attaches the engine's `analysePcm` for the maths. Only *coverage* differs: the web shell gets everything `decodeAudioData` supports, while the Node shells (CLI and TUI) decode **WAV**, Lolly's own **ZzFXM** songs and **rondocode** songs (rendered in a `worker_threads` Worker the shell can stop). They refuse by name anything that needs a platform codec, and never call an ffmpeg found on `PATH`.
+The shell owns the decoder; every shell attaches the engine's `analysePcm` for the maths. Only *coverage* differs: the web shell gets everything `decodeAudioData` supports, while the Node shells (CLI and TUI) decode **WAV** and Lolly's own **ZzFXM** songs. They refuse by name anything that needs a platform codec, and never call an ffmpeg found on `PATH`.
 
-**Computed audio.** `decode` returns `{ sampleRate, channels, seconds, findings, run }`, one `Float32Array` per channel. For a recorded clip that is the decoded file. For computed audio, the shell renders the source first: a rondocode song (an asset of format `rondo`, its `.rondo.json` bytes or a `https://rondocode.com/#s=` link), a ZzFXM song or a tracker module. `opts.seconds` sets the length of a computed source; a rondocode song renders exactly that long, or its own arrangement when no length is asked for. A song's code never runs in the tool's realm. The song runs in the `vm` execution class (QuickJS in WebAssembly, `packages/rondo`), and `run` records that class with the renderer's version and seed, so a tool can credit what made the sound. `findings` lists each part the shell could not play and why: a sung part without the voice models, a live microphone, a sample loaded into the editor and not saved with the song. Silence is never passed off as a complete render. Check for `host.audio.decode`; the method is optional.
+**Computed audio.** `decode` returns `{ sampleRate, channels, seconds, findings }` with one `Float32Array` per channel. For a generated music bed the shell renders the source first. The web shell can also render tracker modules and saved station tunes.
 :::
 
 ### `host.speech`
@@ -709,17 +709,13 @@ Windowing and vector capture (v1.45):
 
 ### `host.models`
 
-*Optional, v1.246.* Hand a tool the bytes of named files of an on-device model family. It serves a tool that runs a model in its own context, out of reach of the shell's model store. For example, the Rondocode utility's editor frame has an opaque origin with no IndexedDB and no network, so it asks here for the singing models its songs need. The web and desktop shells provide it; the Node shells do not.
+*Optional, v1.246.* The interface lets a shell offer named on-device model files to a tool. The shipping shells omit this optional API. Check for `host.models` before calling.
 
 | Method | Returns | Notes |
 |---|---|---|
 | `files(family, paths, opts?)` | `Promise<Record<string, Uint8Array> \| null>` | The bytes of each path, keyed as asked. `null` when the person declines the download or an AI policy forbids the family |
 
 The shell controls the download. When a named file is not on the device, the shell first offers the family's download in place, with the size and the licence facts, and nothing moves until the person says yes. That download is the one Settings offers under **Available offline**, so Settings then shows the family as downloaded. A family tools may not read, or a path outside the family's files, is refused by name: the promise rejects. Each value is the only view of its own `ArrayBuffer`, so the caller can transfer `bytes.buffer` to a frame without a copy.
-
-::: details Which families a tool can read
-Only `sing` is readable: rondocode's singing models, named by their path in the family (`rondocode/vec-768.onnx`, `supertonic/onnx/tts.json`, `supertonic/voice_styles/F1.json`). The download in Settings is the int8 path with all three voices, about 1.1 GB. The full-size aligner and the full-size Supertonic vector estimator and vocoder are fallbacks: asking for one that is not on the device brings up a consent line of its own, with its size. `runtime/<file>` asks for the onnxruntime-web WebAssembly binary the shell itself runs (`runtime/ort-wasm-simd-threaded.jsep.wasm`), for a frame that cannot load the shell's `/ort/` files. That binary matches the shell's own onnxruntime-web version, so the caller's bundled glue must be the same version. `ModelFilesOpts` takes `reason` (a short phrase the offer shows after "needed for:"), `onProgress` (`{ loaded, total }` for whatever is moving: the download first when one is needed, then the read) and `signal` (an `AbortSignal`; the call rejects with `AbortError` between steps).
-:::
 
 <!--i:eti-cpu-->
 ## On-device AI models

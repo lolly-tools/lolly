@@ -22,7 +22,6 @@ import { createCliBridge } from '../../../shells/cli/src/bridge.ts';
 /** Move a `withHost` bridge to the selection its runtime applied (a tool's `tokenAxes` pin). */
 export { followRuntimeSelection } from '../../../shells/cli/src/bridge.ts';
 import type { HostV1, Profile } from '@lolly-tools/core/host-v1';
-import { DEFAULT_SCOPE_CAPS, currentAudioScope } from './audio-runs.ts';
 import { isHostedServer } from './hosted.ts';
 
 /** The DOM one render runs in. Exported so a helper that takes both halves of a
@@ -81,18 +80,10 @@ export function withHost<T>(
       await installNodeCanvas(dom.window as unknown as { HTMLCanvasElement?: { prototype: Record<string, unknown> } }, undefined, decodeLimits ? { limits: decodeLimits } : {});
       // A hosted process: a hook's host.capture.page may only reach public http(s)
       // pages, never the worker's own network (cloud metadata, localhost, RFC 1918).
-      // A rondocode song renders under the request's caps and shared time budget,
-      // and what ran is collected for the tool result rather than written to
-      // stderr (audio-runs.ts). Outside a request scope: the hosted caps.
-      const audio = currentAudioScope();
       const host = await createCliBridge({
         dom: dom as never, profile, capturePublicOnly: true, publicOnlyAssets: true, aiEnabled: false,
         ...(decodeLimits ? { decodeLimits } : {}),
         ...(opts.tokenSelection ? { tokenSelection: opts.tokenSelection } : {}),
-        rondo: audio?.caps ?? DEFAULT_SCOPE_CAPS,
-        ...(audio ? { rondoBudget: audio.budget } : {}),
-        onAudioRun: (run) => { audio?.runs.push(run); },
-        onAudioRunFailed: (failure) => { audio?.failures.push(failure); },
       });
       // Redirect logging to stderr (never stdout - it is the stdio protocol channel).
       (host as { log: HostV1['log'] }).log = (level, msg, ctx) => {

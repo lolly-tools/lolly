@@ -213,10 +213,8 @@ export interface ActionsCtx {
   genSeed: number;
   genWavUrl: string | null;
   genWavKey: string;
-  /** The audition WAV of a rondocode song picked as the track (audio.ts trackPreviewUrl). */
+  /** The audition WAV of a saved tune picked as the track (audio.ts trackPreviewUrl). */
   songWavUrl: string | null;
-  /** The rondocode songs the export sheet last said the next export's credential records (notes.ts). */
-  songNoteNames: string[];
   /** The saved tunes the export sheet last said the next export's credential records (notes.ts). */
   tuneNoteNames: string[];
   /** Bumped per song-note paint, so a slower earlier check never paints over a newer one. */

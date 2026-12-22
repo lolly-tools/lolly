@@ -92,10 +92,10 @@ Onder de meter:
 Lolly cachet alleen de schermen die je hebt bezocht. **Available offline** downloadt de onderdelen die je nodig hebt, met één voortgangsbalk, en ze blijven zonder verbinding werken.
 
 - <!--i:monitor--> **App, catalogue and guides** - **De app** (elke weergave, editor en elk lettertype, ook schermen die je nog nooit hebt geopend), de **Catalogue** (helemaal, of **Choose by tag**) en **Guides & docs** (deze documentatie in je taal, inclusief schermafbeeldingen).
-- <!--i:cpu--> **AI models** - elk model dat op het apparaat draait op een eigen rij met zijn grootte: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector en Singing voices. Een model van meer dan 50 MB krijgt het label **large download**.
+- <!--i:cpu--> **AI models** - elk model dat op het apparaat draait op een eigen rij met zijn grootte: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Een model van meer dan 50 MB krijgt het label **large download**.
 - <!--i:wrench--> **Tools** - elke tool wordt apart gedownload, of **Download all** haalt alle tools op. Een vinkje betekent klaar voor offline gebruik.
 
-**Download everything** bovenaan haalt de app, het gekozen deel van de catalogus, de gidsen en alle tools op. Vink **Include all the AI models** aan om de modellen toe te voegen, of download een model vanaf zijn eigen rij. De zangstemmen kun je alleen vanaf hun eigen rij downloaden. Het beleid van een organisatie kan AI-downloads uitschakelen. De rijen geven dat dan aan.
+**Download everything** bovenaan haalt de app, het gekozen deel van de catalogus, de gidsen en alle tools op. Vink **Include all the AI models** aan om de modellen toe te voegen, of download een model vanaf zijn eigen rij. Het beleid van een organisatie kan AI-downloads uitschakelen. De rijen geven dat dan aan.
 
 Downloads gaan verder waar ze stopten als je annuleert of de verbinding verliest. Zodra je weer online bent, worden ze vernieuwd en wordt alleen opgehaald wat een release heeft gewijzigd. Als de browser geen permanente opslag heeft toegestaan, vraagt **Protect downloads** om die toestemming. Zonder die toestemming kan de browser downloads verwijderen wanneer hij de ruimte weer nodig heeft.
 

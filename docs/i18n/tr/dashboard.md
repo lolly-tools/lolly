@@ -92,10 +92,10 @@ Göstergenin altında:
 Lolly yalnızca ziyaret ettiğin ekranları önbelleğe alır. **Available offline**, ihtiyaç duyacağın bölümleri tek bir ilerleme çubuğuyla indirir ve bunlar bağlantı olmadan çalışmaya devam eder.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (hiç açmadığın ekranlar dahil her görünüm, düzenleyici ve yazı tipi), **Catalogue** (tamamı veya **Choose by tag**) ve **Guides & docs** (ekran görüntüleri dahil bu belgelerin kendi dilindeki sürümü).
-- <!--i:cpu--> **AI models** - cihazda çalışan her model, boyutuyla birlikte ayrı bir satırda: konuşma sesleri, büyütme modelleri, arka plan kaldırma, metin tanıma, Lolly Verify derin tarama, dayanıklı kimlik bilgisi, Rewriter modeli, Ask eşleştirme modeli, yapay zekâ metin algılayıcısı ve şarkı sesleri. 50 MB üzerindeki modeller **large download** olarak işaretlenir.
+- <!--i:cpu--> **AI models** - cihazda çalışan her model, boyutuyla birlikte ayrı bir satırda: konuşma sesleri, büyütme modelleri, arka plan kaldırma, metin tanıma, Lolly Verify derin tarama, dayanıklı kimlik bilgisi, Rewriter modeli, Ask eşleştirme modeli, yapay zekâ metin algılayıcısı. 50 MB üzerindeki modeller **large download** olarak işaretlenir.
 - <!--i:wrench--> **Tools** - her araç ayrı ayrı indirilir veya **Download all** tüm araçları indirir. Bir tik, çevrimdışı kullanıma hazır olduğunu gösterir.
 
-Üstteki **Download everything**, uygulamayı, seçtiğin katalog kapsamını, kılavuzları ve tüm araçları indirir. Modelleri de eklemek için **Include all the AI models** seçeneğini işaretle veya bir modeli kendi satırından indir. Şarkı sesleri yalnızca kendi satırlarından indirilir. Bir kuruluşun politikası yapay zekâ indirmelerini kapatabilir ve satırlar da bunu gösterir.
+Üstteki **Download everything**, uygulamayı, seçtiğin katalog kapsamını, kılavuzları ve tüm araçları indirir. Modelleri de eklemek için **Include all the AI models** seçeneğini işaretle veya bir modeli kendi satırından indir. Bir kuruluşun politikası yapay zekâ indirmelerini kapatabilir ve satırlar da bunu gösterir.
 
 İptal edersen veya bağlantı kesilirse indirmeler kaldığı yerden devam eder. Yeniden çevrimiçi olduğunda yenilenir ve yalnızca yeni sürümün değiştirdiklerini alırlar. Tarayıcı kalıcı depolama izni vermediyse **Protect downloads** bu izni ister. İzin olmadan tarayıcı, alanı geri almak istediğinde indirmeleri silebilir.
 

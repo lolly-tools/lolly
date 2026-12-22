@@ -527,7 +527,7 @@ test('ENGINE_VERSION is 1.409.0', () => {
   // lexicon 8; capture is unchanged.
   // 1.244.0 reads Photoshop documents as a Rebrand source; capture is unchanged.
   // 1.245.0 adds Adobe interchange, which is additive; capture is unchanged.
-  // 1.246.0 adds rondocode song assets and host.audio.decode; capture is unchanged.
+  // 1.246.0 adds host.audio.decode; capture is unchanged.
   // 1.247.0 adds portable geometry maths and Design drawing operations (plan 295);
   // capture is unchanged.
   // 1.248.0 adds pure presentation interaction settings; capture is unchanged.

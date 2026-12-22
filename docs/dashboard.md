@@ -92,10 +92,10 @@ Under the meter:
 Lolly caches only the screens you have visited. **Available offline** downloads the parts you will need, with one progress bar, and they keep working with no connection.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (every view, editor and font, including screens you have never opened), the **Catalogue** (all of it, or **Choose by tag**) and **Guides & docs** (this documentation in your language, screenshots included).
-- <!--i:cpu--> **AI models** - each on-device model on its own row with its size: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector and Singing voices. A model over 50 MB is marked **large download**.
+- <!--i:cpu--> **AI models** - each on-device model on its own row with its size: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model and AI text detector. A model over 50 MB is marked **large download**.
 - <!--i:wrench--> **Tools** - each tool downloads on its own, or **Download all** takes every tool. A tick means ready offline.
 
-**Download everything** at the top takes the app, the catalogue scope you chose, the guides and all the tools. Tick **Include all the AI models** to add the models, or download a model from its own row. The singing voices download only from their own row. An organisation's policy can turn AI downloads off, and the rows then show that.
+**Download everything** at the top takes the app, the catalogue scope you chose, the guides and all the tools. Tick **Include all the AI models** to add the models, or download a model from its own row. An organisation's policy can turn AI downloads off, and the rows then show that.
 
 Downloads resume where they stopped if you cancel or lose the connection. Back online, they refresh and fetch only what a release changed. If the browser has not granted persistent storage, **Protect downloads** asks for that permission. Without the permission, the browser may delete downloads when it wants the space back.
 

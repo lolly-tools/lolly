@@ -92,10 +92,10 @@ Under måleren:
 Lolly mellomlagrer bare skjermene du har besøkt. **Available offline** laster ned delene du trenger, med én fremdriftslinje, og de fortsetter å fungere uten forbindelse.
 
 - <!--i:monitor--> **App, catalogue and guides** - **The app** (alle visninger, redigeringsverktøy og skrifter, også skjermer du aldri har åpnet), **Catalogue** (hele, eller **Choose by tag**) og **Guides & docs** (denne dokumentasjonen på ditt språk, med skjermbilder).
-- <!--i:cpu--> **AI models** - hver modell som kjører på enheten, på sin egen rad med størrelsen: talestemmer, oppskaleringsmodeller, bakgrunnsfjerning, tekstgjenkjenning, Lolly Verify-dybdeskanning, varig legitimasjon, omskrivingsmodell, Ask-samsvarsmodell, KI-tekstdetektor og sangstemmer. En modell over 50 MB er merket **large download**.
+- <!--i:cpu--> **AI models** - hver modell som kjører på enheten, på sin egen rad med størrelsen: talestemmer, oppskaleringsmodeller, bakgrunnsfjerning, tekstgjenkjenning, Lolly Verify-dybdeskanning, varig legitimasjon, omskrivingsmodell, Ask-samsvarsmodell, KI-tekstdetektor. En modell over 50 MB er merket **large download**.
 - <!--i:wrench--> **Tools** - hvert verktøy lastes ned for seg, eller **Download all** henter alle verktøyene. En hake betyr klar til bruk uten nett.
 
-**Download everything** øverst henter appen, den delen av katalogen du valgte, veiledningene og alle verktøyene. Kryss av for **Include all the AI models** for å ta med modellene, eller last ned en modell fra dens egen rad. Sangstemmene lastes bare ned fra sin egen rad. Organisasjonens policy kan slå av KI-nedlastinger, og da viser radene det.
+**Download everything** øverst henter appen, den delen av katalogen du valgte, veiledningene og alle verktøyene. Kryss av for **Include all the AI models** for å ta med modellene, eller last ned en modell fra dens egen rad. Organisasjonens policy kan slå av KI-nedlastinger, og da viser radene det.
 
 Nedlastinger fortsetter der de stoppet hvis du avbryter eller mister forbindelsen. Når du er på nett igjen, oppdateres de og henter bare det en utgivelse har endret. Hvis nettleseren ikke har tillatt varig lagring, ber **Protect downloads** om den tillatelsen. Uten tillatelsen kan nettleseren slette nedlastinger når den vil frigjøre plassen.
 

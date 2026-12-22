@@ -60,17 +60,10 @@ export async function createTuiBridge(profile: Profile = {}, { catalogAvailable 
   const keep = (line: string): void => {
     appendLog(logs, line);
   };
-  // A rondocode song's report (plan 301) goes to the buffer too: the CLI's default
-  // writes it to stderr, which would land on Ink's screen.
   const host = await createCliBridge({
     dom,
     profile,
     ...(catalogAvailable ? {} : { catalogAssets: [] }),
-    onAudioRun: (run) => {
-      keep(`[info] Song "${run.name}": ${run.seconds.toFixed(2)} s rendered in the ${run.run.executionClass} execution class (${run.run.source} ${run.run.version}).`);
-      for (const f of run.findings) keep(`[warn] Song "${run.name}": ${f.message}`);
-    },
-    onAudioRunFailed: (failure) => keep(`[warn] Song "${failure.name}" was not rendered: ${failure.message} (${failure.code})`),
   });
   // Read the persisted profile LIVE so bindToProfile inputs pre-fill from it and edits
   // in the Profile view take effect on the next tool mount (the CLI bridge would otherwise

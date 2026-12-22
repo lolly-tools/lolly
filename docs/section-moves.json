@@ -1394,16 +1394,6 @@
       "anchor": "reading",
       "label": "Reading"
     },
-    "songs-in-the-credential": {
-      "slug": "rondocode",
-      "anchor": "songs-in-the-credential",
-      "label": "Songs in the credential"
-    },
-    "files-from-the-rondocode-utility": {
-      "slug": "rondocode",
-      "anchor": "files-from-the-rondocode-utility",
-      "label": "Files from the Rondocode utility"
-    },
     "format-reference": {
       "slug": "exporting",
       "anchor": "format-ids-for-links-and-the-cli",

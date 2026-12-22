@@ -37,15 +37,12 @@ test('"the converter states no licence" is recorded explicitly, never left blank
     // A converter that states a licence must be named by it, so a reader can see it differs or not.
     if (named) assert.match(r.converterLicence, /^[A-Za-z0-9.+-]+$/, `${family}.converterLicence should be an SPDX-style id`);
   }
-  // The two known cases where the converter's repository carries no licence.
+  // The case where the converter's repository carries no licence.
   assert.equal(modelLicence('whisper')!.converterLicence, 'none-stated');
-  assert.equal(modelLicence('sing')!.converterLicence, 'none-stated');
   assert.match(modelLicence('whisper')!.note, /no licence tag/);
-  assert.match(modelLicence('sing')!.note, /states no licence/);
 });
 
 test('a family whose terms carry use restrictions asks to show them before download', () => {
-  assert.equal(modelLicence('sing')!.acceptRequired, true);
   for (const family of FAMILIES) {
     const r = modelLicence(family)!;
     if (r.offerLine) assert.equal(r.acceptRequired, true, `${family} shows a line, so it is flagged`);
@@ -62,8 +59,6 @@ test('wording is the publisher stated record, never a clearance', () => {
 });
 
 test('the offer and Profile line comes from the record', () => {
-  assert.equal(modelLicenceLine('sing'), modelLicence('sing')!.offerLine);
-  assert.equal(modelPartNote('sing'), modelLicence('sing')!.offerLine);
   assert.equal(modelLicenceLine('whisper'), undefined, 'no offerLine, no sentence');
-  for (const id of MODEL_PART_IDS) if (id !== 'sing') assert.equal(modelPartNote(id), undefined, id);
+  for (const id of MODEL_PART_IDS) assert.equal(modelPartNote(id), undefined, id);
 });
