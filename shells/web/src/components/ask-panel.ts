@@ -9,6 +9,9 @@
  * citation and an open-in-docs link, followed by any in-app places the same
  * query matches. Nothing is generated: the words are the docs' own. The
  * transcript is session memory (lib/ask/session.ts), shared by every mount.
+ *
+ * With a piece open, a plain instruction ("make the heading green") changes that piece
+ * instead: one line and Undo, from lib/chat-edits. Questions never do.
  */
 import '../styles/parts/ask.css';
 import '../styles/parts/docs.css';
@@ -23,6 +26,8 @@ import { GROUP_LABELS, type SearchGroupId } from '../lib/search/registry.ts';
 import { docsIconName } from '../lib/search/providers/docs.ts';
 import { docsAppHrefFor } from '../lib/search/docs-index.ts';
 import { askSession, pushTurn, type AskTurn } from '../lib/ask/session.ts';
+import { chatEditSource } from '../lib/chat-edits/surface.ts';
+import type { EditTurn } from '../lib/chat-edits/turn.ts';
 import { answerQuestion, type AskAnswer } from '../lib/ask/answer.ts';
 import { enhanceDocsLightbox, lightboxIcons } from '../lib/docs-lightbox.ts';
 import { registerOverlay } from '../lib/overlay-back.ts';
@@ -102,6 +107,11 @@ function turnHtml(turn: AskTurn): string {
   if (turn.role === 'user') {
     return `<div class="ask-turn ask-turn-user"><p class="ask-q">${esc(turn.q)}</p></div>`;
   }
+  if (turn.role === 'edit') {
+    const buttons = turn.edit.live() ? turn.edit.buttons : [];
+    return `<div class="ask-turn ask-turn-answer"><div class="ask-edit" role="group"><p class="ask-edit-text">${esc(turn.edit.text)}</p>${
+      buttons.map((b, i) => `<button type="button" class="btn btn-link" data-edit-press="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  }
   return `<div class="ask-turn ask-turn-answer">${answerCardHtml(turn.answer)}</div>`;
 }
 
@@ -122,6 +132,8 @@ export interface AskPanelOptions {
 /** The seams a test replaces. */
 export const askPanelSeams = {
   answer: (q: string): Promise<AskAnswer> => answerQuestion(q),
+  /** A change to the open piece, when the words are an instruction for one. */
+  edit: async (q: string): Promise<EditTurn | null> => (await import('../lib/chat-edits/turn.ts')).editTurn(q),
   /** A connected instance that offers account invitations: the person's agent, with their permissions. */
   accountInvites: (): boolean => orgAccountAgentInvitesEnabled(),
   inviteAccountAgent: async (): Promise<void> => {
@@ -311,7 +323,7 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     });
     for (const content of transcriptEl.querySelectorAll('.ask-section-content')) resize?.observe(content);
     wireExpanders();
-    const latest = transcriptEl.querySelector('.ask-turn-user:nth-last-child(2)');
+    const latest = [...transcriptEl.querySelectorAll('.ask-turn-user')].at(-1);
     if (latest) {
       const inset = parseFloat(window.getComputedStyle(transcriptEl).paddingTop) || 0;
       transcriptEl.scrollTop += latest.getBoundingClientRect().top - transcriptEl.getBoundingClientRect().top - inset;
@@ -324,11 +336,20 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     const q = raw.trim();
     if (busy || q.length < MIN_LEN) return;
     busy = true;
-    render(q); // question + a "thinking" placeholder
     try {
+      const edit = chatEditSource() ? await askPanelSeams.edit(q).catch(() => null) : null;
+      if (edit && !edit.docs) {
+        pushTurn({ role: 'user', q });
+        pushTurn({ role: 'edit', edit });
+        if (edit.prefill && root.isConnected) inputEl.value = edit.prefill;
+        return;
+      }
+      if (!root.isConnected) return;
+      render(q); // question + a "thinking" placeholder
       const answer = await askPanelSeams.answer(q);
       if (!root.isConnected) return;
       pushTurn({ role: 'user', q });
+      if (edit) pushTurn({ role: 'edit', edit });
       pushTurn({ role: 'answer', answer });
     } finally {
       busy = false;
@@ -348,6 +369,22 @@ export async function mountAskPanel(root: HTMLElement, host: unknown, opts: AskP
     if (busy || q.trim().length < MIN_LEN) return;
     inputEl.value = '';
     void ask(q);
+  });
+
+  // Undo, Apply or an answer: the line it stands beside says what happened, and typing goes on.
+  transcriptEl.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-edit-press]');
+    const at = button ? [...transcriptEl.querySelectorAll('.ask-turn')].indexOf(button.closest('.ask-turn')!) : -1;
+    const turn = askSession()[at];
+    if (busy || turn?.role !== 'edit') return;
+    busy = true;
+    void turn.edit.buttons[Number(button!.dataset.editPress)]!.press().then((next) => {
+      turn.edit = next;
+      if (next.prefill) inputEl.value = next.prefill;
+    }).finally(() => {
+      busy = false;
+      if (root.isConnected) { render(); inputEl.focus({ preventScroll: true }); }
+    });
   });
 
   // "Show more" toggles a section open (event delegation - the transcript is

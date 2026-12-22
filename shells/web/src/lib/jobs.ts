@@ -94,7 +94,7 @@ export interface Job {
   /** Whether a cancel callback was supplied - the toast hides ✕ when it wasn't. */
   readonly cancellable: boolean;
   /** The caller shows this job's progress in its own view, so the toast leaves it out. */
-  readonly quiet?: boolean;
+  quiet?: boolean;
   readonly parentId?: string;
   readonly capture?: RenderCapture;
   readonly recovered?: boolean;
@@ -392,6 +392,14 @@ export function cancelJob(id: string): void {
     e.cancel = undefined;   // once only
     try { cb(); } catch { /* a cancel callback must not strand the registry */ }
   }
+}
+
+/** Hand a job's progress to the caller's own view, or back to the toast when that view goes. */
+export function quietJob(id: string, quiet: boolean): void {
+  const e = entries.find(x => x.job.id === id);
+  if (!e || !!e.job.quiet === quiet) return;
+  e.job.quiet = quiet;
+  emit();
 }
 
 /**

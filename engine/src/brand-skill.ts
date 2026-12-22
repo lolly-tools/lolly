@@ -22,6 +22,7 @@ import {
   isAgentSkillName, parseSkillFrontmatter, writeSkillFrontmatter, SKILL_DESCRIPTION_MAX,
   type SkillFrontmatterV1,
 } from '@lolly-tools/core/skill-frontmatter-v1';
+import { brandVoiceMarkdown, type BrandVoiceV1 } from './brand-voice.ts';
 import { sha256Hex } from './bytes.ts';
 
 /** One problem or note about a skill, for its owner. Advisory unless `severity` is `error`. */
@@ -484,6 +485,8 @@ export interface BrandSkillExportInputV1 {
   /** Extra files for the folder: exemplars under assets/ and a conformance profile under references/. */
   extras?: Record<string, string | Uint8Array>;
   coverage?: BrandSkillCoverageV1;
+  /** How the design system writes. The folder gets it as a reference file that the frontmatter points at. */
+  voice?: BrandVoiceV1;
 }
 
 export interface BrandSkillExportV1 {
@@ -495,6 +498,13 @@ export interface BrandSkillExportV1 {
 }
 
 const ENCODER = new TextEncoder();
+/** Where an exported folder holds the design system's voice: a name the brand's own files leave free. */
+function voiceReference(taken: readonly string[]): string {
+  const names = new Set(taken.map(path => path.toLowerCase()));
+  let path = 'references/brand-voice.md';
+  for (let n = 2; names.has(path); n++) path = `references/brand-voice-${n}.md`;
+  return path;
+}
 
 /**
  * A standards-conforming Agent Skills folder for one brand skill: `SKILL.md`, its
@@ -526,6 +536,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
       rewrites.push({ from: link.target, to });
     }
   }
+  const voicePath = input.voice ? voiceReference([...Object.keys(files), ...Object.keys(input.references ?? {}), ...Object.keys(input.extras ?? {})]) : null;
   const source = origin && input.asset.url ? `${origin}${input.asset.url}` : `asset:${input.asset.id}`;
   const metadata: Record<string, string> = {
     ...fm.metadata,
@@ -536,6 +547,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
     'lolly-sha256': input.sha256.replace(/^sha256:/, ''),
     'lolly-audience': input.meta.audience,
     ...(input.meta.generated ? { 'lolly-generated': 'true' } : {}),
+    ...(voicePath ? { 'lolly-voice': voicePath } : {}),
   };
   const fields: Record<string, string> = fm.present && !fm.errors.length
     ? { ...fm.fields, name }
@@ -544,6 +556,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
   files['SKILL.md'] = `${writeSkillFrontmatter(fields, metadata)}\n${body.replace(/^\r?\n/, '')}`;
   for (const [path, text] of Object.entries(input.references ?? {})) files[path] = text;
   for (const [path, bytes] of Object.entries(input.extras ?? {})) files[path] = bytes;
+  if (input.voice && voicePath) files[voicePath] = brandVoiceMarkdown(input.voice, 1);
   files['lolly.json'] = `${JSON.stringify({
     format: 'lolly-brand-skill', version: 1,
     asset: input.asset.id, assetVersion: input.asset.version, name, label: input.asset.name ?? name,
@@ -553,6 +566,7 @@ export function exportBrandSkillFolder(input: BrandSkillExportInputV1): BrandSki
     ...(input.meta.owner ? { owner: input.meta.owner } : {}),
     ...(input.meta.maintainer ? { maintainer: input.meta.maintainer } : {}),
     note: 'This folder is a snapshot. The body is the brand\'s text; only the link targets listed in rewrites were changed. Run `lolly system skill check <folder>` to compare it with the design system\'s current revision.',
+    ...(voicePath ? { voice: voicePath } : {}),
     rewrites, heldBack,
     ...(input.coverage ? { coverage: input.coverage } : {}),
   }, null, 2)}\n`;
@@ -692,6 +706,7 @@ export function baselineBrandSkill(source: object, opts: { revision?: string } =
     for (const r of rules) out.push(`- **${cell(r.label ?? r.id)}** (${cell(r.requirement ?? 'advisory')}): ${cell(r.description ?? r.kind)}`);
     out.push('');
   }
+  if (brief.voice) out.push(brandVoiceMarkdown(brief.voice as BrandVoiceV1));
   const markdown = writeSkillFrontmatter({ name, description }, { 'lolly-generated': 'true' }) + out.join('\n');
   const bytes = ENCODER.encode(markdown).length;
   const meta: BrandSkillMetaV1 = {

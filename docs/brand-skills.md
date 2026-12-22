@@ -269,6 +269,19 @@ lolly system skill check ./skills/lolly-demo-photography
 
 The check compares the copy's SHA-256 with the design system's current skill. When either side lacks a checksum, the check compares the catalog version. When the copy is behind, the check gives both revisions. For a copy with no `lolly-asset` key, the check reports that Lolly cannot tell where the copy came from.
 
+<!--i:eti-pen-->
+## Check text against the voice
+
+A design system can state [how the brand writes](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses). The baseline skill then has a **Writing** section. A folder made from any other skill has the same text in `references/brand-voice.md`, or `brand-voice-2.md` when the skill has a file of that name.
+
+```bash
+lolly system voice                            # show the voice
+lolly system voice ./copy.txt                 # check a file
+lolly system voice --text="Please login."     # check one line
+```
+
+The command lists each difference with its line and column. The exit code is `0` when there is nothing to suggest and `5` when there is. Add `--json` for a script.
+
 <!--i:eti-gauge-->
 ## Limits
 

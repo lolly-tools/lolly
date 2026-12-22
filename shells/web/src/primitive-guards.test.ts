@@ -1933,6 +1933,7 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // voice, file name and note goes through escape(); the rest is translated copy, the
   // pill-slider and segmented-control markup (both escape their own) and fixed icons.
   'lib/design-system/rooms/sound.ts': 1,
+  'lib/design-system/rooms/voice.ts': 1,           // 2026-12-22: the Writing room; every typed or stored value goes through escape()
   // 2026-11-15: the music generator's line about a design system's sound, through one
   // render(). The use, the design system's name, the sound's label and its notes go
   // through escape(); the rest is translated copy and fixed icons.
@@ -1944,6 +1945,10 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // Trusted sites inserts a helpTip button and popover for each of two controls.
   // helpTip escapes the translated descriptions and generates the icons and ids.
   'views/profile/prefs.ts': 4,
+  // 2026-12-22: Batch's recording dialog. The words heard in the file go through escape();
+  // the rest is translated copy, row indexes and the fixed icon registry. The file name,
+  // times and status lines are text nodes.
+  'pro/recording.ts': 3,
 };
 
 test('R10: raw-HTML sinks are a pinned inventory, not a growing one', () => {

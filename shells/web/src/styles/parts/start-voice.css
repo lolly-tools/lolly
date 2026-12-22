@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* The Writing room (lib/design-system/rooms/voice.ts): a label beside what the group holds.
+   Space and type weight do the grouping, so there are no rules, boxes or cards. */
+@layer views {
+  .voice-room { min-width: 0; padding-block: var(--sp-1) var(--sp-8); }
+  [data-voice-readonly] { max-width: 1200px; margin: var(--sp-7) auto 0; }
+  [data-voice-readonly]:empty { display: none; }
+  .voice-group { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--sp-2) var(--sp-5); align-items: start; max-width: 52rem; }
+  .voice-group + .voice-group { margin-top: var(--sp-6); }
+  .voice-label { margin: 0; min-height: 32px; display: flex; align-items: center; font-size: var(--fs-md); font-weight: 600; }
+  .voice-body { display: grid; gap: var(--sp-3); justify-items: start; min-width: 0; }
+  .voice-body p { margin: 0; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); overflow-wrap: anywhere; }
+  .voice-quiet, .voice-status, .voice-arrow { color: hsl(var(--muted-foreground)); }
+  .voice-status { font-size: var(--fs-sm); }
+  button.voice-quiet { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-md); cursor: pointer; }
+  button.voice-quiet:hover { color: hsl(var(--foreground)); }
+  .voice-why { width: 32px; }
+  .voice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 32px auto; align-items: center; gap: var(--sp-2); width: 100%; }
+  .voice-row > .voice-remove { grid-column: 5; grid-row: 1; }
+  .voice-reason { grid-column: 1 / 4; }
+  .voice-reason > input { width: 100%; }
+  .voice-body--names { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+  .voice-name, .voice-limit { display: flex; align-items: center; gap: var(--sp-2); }
+  .voice-name > input { width: 11rem; }
+  .voice-limit > input { width: 5rem; }
+  .voice-example { display: flex; align-items: flex-start; gap: var(--sp-2); width: 100%; }
+  .voice-example > textarea { flex: 1; min-width: 0; resize: vertical; }
+
+  @media (max-width: 640px) { .voice-group { grid-template-columns: minmax(0, 1fr); } }
+  @media (pointer: coarse) { button.voice-quiet { min-height: 44px; } }
+}

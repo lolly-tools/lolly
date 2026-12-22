@@ -57,6 +57,7 @@ import { scopeCss, scopeTemplateStyles } from '../lib/scope-css.ts';
 import { runTemplateScripts, waitForQuiescence } from '../lib/render-lifecycle.ts';
 import { c2paDefaultOn } from '../lib/c2pa-policy.ts';
 import { MOTION_EXPORT_FORMATS } from './folder-rows.ts';
+import { rowAudio, rowAudioSeconds, type RowAudio } from './row-audio.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { savedTokenSelection, withComposeSelection } from '../lib/theme-choices.ts';
 import { addressedFramePage, designFrameExportSize, exportTargetNode } from '../lib/export-target.ts';
@@ -136,6 +137,8 @@ interface BatchRow {
 interface RenderRowOpts {
   /** Read the mounted runtime's input values for a scoped source check. */
   observeInputs?: (values: Record<string, InputValue>) => void;
+  /** Read the laid-out canvas and stop there: nothing is exported (see inspectRow). */
+  inspect?: (canvas: HTMLElement) => void;
   signal?: AbortSignal;
   format?: string;
   width?: number;
@@ -439,7 +442,15 @@ export async function renderRowToBlob(row: BatchRow, host: HostV1, opts: RenderR
   }
 }
 
-async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, page: statedPage, size }: RenderRowOpts, fileUrls: string[]): Promise<RenderRowResult> {
+/** Lay a row out as an export does and read the canvas, without making a file. */
+export async function inspectRow<T>(row: BatchRow, host: HostV1, opts: Pick<RenderRowOpts, 'width' | 'height' | 'unit' | 'page' | 'signal'>, read: (canvas: HTMLElement) => T): Promise<T> {
+  let result: { value: T } | undefined;
+  await renderRowToBlob(row, host, { ...opts, thumbnail: true, inspect: canvas => { result = { value: read(canvas) }; } });
+  if (!result) throw new Error('The row was not laid out.');
+  return result.value;
+}
+
+async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, inspect, page: statedPage, size }: RenderRowOpts, fileUrls: string[]): Promise<RenderRowResult> {
   const tool = await getTool(row.toolId, row.artifactDigest);
   if (!isExportable(tool.manifest)) {
     throw new Error(`"${tool.manifest.name}" is render-only and cannot be exported.`);
@@ -506,6 +517,10 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     const mounted = await mountToolCanvas(tool.styles, runtime.getHydrated(), { layoutW, fixedHeight: layoutH, composeStack, host: hosts.canvas, settleMs, getModel: () => runtime.getModel(), mountEmoji: (el) => runtime.applyEmojiToDom(el), thumbnail });
     stage = mounted.stage;
     const canvas = mounted.canvas;
+    if (inspect) {
+      inspect((page ? addressedFramePage(canvas, 'png', page) as HTMLElement | null : null) ?? exportTargetNode(canvas) as HTMLElement | null ?? canvas);
+      return { blob: new Blob(), format: '', url: '' };
+    }
     posterClock = previewTimeMs !== undefined && Number.isFinite(previewTimeMs)
       ? (await import('../bridge/sequence-dom.ts')).createSequenceTime(canvas) : null;
     posterClock?.apply(Math.max(0, previewTimeMs ?? 0));
@@ -532,7 +547,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     // watermark:false + embedMeta:false so an embedded child isn't stamped); batch
     // rows leave them undefined so runtime.export keeps its normal defaults. The
     // design-system record is the exception: off unless asked (RenderRowOpts.madeWith).
-    const exportOpts: { signal?: AbortSignal; width?: string | number; height?: string | number; dpi?: number; watermark?: boolean; embedMeta?: boolean; thumbnail?: boolean; suppressForegroundBusy?: boolean; convertPaths?: boolean; strongPassword?: string; wait?: number; duration?: number; fps?: number; c2pa?: boolean; imprint?: boolean; madeWith?: boolean; colorProfile?: string; bleed?: string; cropMarks?: boolean; registrationMarks?: boolean; bleedMarks?: boolean; colorBars?: boolean; provenance?: boolean } = { width: outW, height: outH, dpi, signal, madeWith: madeWith === true };
+    const exportOpts: { signal?: AbortSignal; width?: string | number; height?: string | number; dpi?: number; watermark?: boolean; embedMeta?: boolean; thumbnail?: boolean; suppressForegroundBusy?: boolean; convertPaths?: boolean; strongPassword?: string; wait?: number; duration?: number; durationUserSet?: boolean; fps?: number; audio?: RowAudio; c2pa?: boolean; imprint?: boolean; madeWith?: boolean; colorProfile?: string; bleed?: string; cropMarks?: boolean; registrationMarks?: boolean; bleedMarks?: boolean; colorBars?: boolean; provenance?: boolean } = { width: outW, height: outH, dpi, signal, madeWith: madeWith === true };
     if (watermark !== undefined) exportOpts.watermark = watermark;
     if (embedMeta !== undefined) exportOpts.embedMeta = embedMeta;
     if (thumbnail !== undefined) exportOpts.thumbnail = thumbnail;
@@ -566,6 +581,10 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
       exportOpts.colorBars = rowMarks.colorBars;
       exportOpts.provenance = rowMarks.provenance;
     }
+    // The row's own sound (an Audiogram's clip). A composed child stays silent, and any
+    // output without the row's sound keeps the length it always had.
+    const audio = composeStack ? null : await rowAudio(runtime.getModel(), fmt, canvas, host.assets);
+    if (audio) exportOpts.audio = audio;
     // Motion format → capture a short clip. Its settle time + length come from the
     // authored sequence (or render.video for an untimed tool). Only composed child
     // renders are capped; a batch export must preserve the full document. The
@@ -574,7 +593,11 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
       const vid = (tool.manifest.render as { video?: { wait?: number; duration?: number; fps?: number } }).video ?? {};
       exportOpts.wait = vid.wait ?? 1;
       const { sequenceDurationMs } = await import('../bridge/sequence-dom.ts');
-      const seconds = sequenceDurationMs(canvas) / 1000 || vid.duration || 5;
+      const clip = audio ? rowAudioSeconds(runtime.getModel(), audio, canvas) : 0;
+      const seconds = sequenceDurationMs(canvas) / 1000 || clip || vid.duration || 5;
+      // The sound sets the length. An isolated tool's export hook runs in another realm than
+      // the hook that measured the sound, so left to itself it falls back to a placeholder.
+      if (clip) exportOpts.durationUserSet = true;
       exportOpts.duration = composeStack ? Math.min(seconds, EMBED_MAX_DURATION) : seconds;
       if (vid.fps) exportOpts.fps = vid.fps;
     }

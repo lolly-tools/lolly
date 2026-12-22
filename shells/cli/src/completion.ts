@@ -156,7 +156,7 @@ export function toolCompletionWords(toolIds: readonly string[]): Record<string, 
 
 const CONTEXT_COMMANDS: Record<string, string[]> = {
   projects: ['list', 'show', 'export', 'copy'], files: ['schema', 'convert'], models: ['ls', 'fetch'], learning: ['check', 'build'], tool: ['check', 'pack'],
-  system: ['status', 'init', 'import', 'add', 'export', 'publish', 'context', 'check', 'skills', 'skill', 'list', 'use', 'inspect', 'diff', 'generate', 'sync'],
+  system: ['status', 'init', 'import', 'add', 'export', 'publish', 'context', 'check', 'skills', 'skill', 'voice', 'list', 'use', 'inspect', 'diff', 'generate', 'sync'],
 };
 
 /** Build the bare word lists a completion script needs, shared by all three shells. */

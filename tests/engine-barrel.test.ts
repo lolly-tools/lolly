@@ -10,6 +10,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const EXPECTED: readonly string[] = [
+  // Additive 1.411 (plan 439): translation drafts.
+  'Translate', 'TranslationField', 'TranslationFieldState', 'TranslationIssue', 'TranslationIssueCode', 'TranslationRecordV1',
+  'acceptTranslation', 'checkTranslation', 'draftTranslation', 'readTranslationRecord', 'translationFieldState',
   'designSessionDraft', 'designSessionFields', 'checkDesignSessionFields', 'fillDesignSession', 'DesignSessionField',
   // Additive 1.408 (plan 399): display type checks.
   'DISPLAY_MIN_FONT_SIZE', 'SHARED_EDGE_TOLERANCE_PX', 'INK_MISALIGNED_MIN_RATIO', 'OVERSHOOT_RATIO', 'DEFAULT_CAP_HEIGHT_RATIO', 'INK_ALIGNMENT_MAX_FINDINGS',
@@ -36,6 +39,9 @@ const EXPECTED: readonly string[] = [
   'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',
+  'VOICE_CODES', 'VOICE_LIMITS', 'VOICE_MESSAGES', 'applyVoiceFinding', 'brandVoiceMarkdown', 'brandVoiceOf', 'brandVoiceReading',
+  'checkBrandVoice', 'compactVoice', 'voiceMessage', 'voiceReads', 'withBrandVoice', 'BrandVoiceProblem', 'BrandVoiceReading', 'BrandVoiceV1',
+  'VoiceAvoidV1', 'VoiceCode', 'VoiceFinding', 'VoiceInputSpec', 'VoiceMessageKey', 'VoiceTermV1',
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
   // Additive 1.391: what one size draws, shared by the terminal and the web app's Batch view.
   'sizeParams', 'sizeDescription', 'designFramePages', 'sizeFrame', 'SizeRefusal', 'SizeRefusalKind',

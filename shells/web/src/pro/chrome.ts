@@ -92,9 +92,10 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
               <option value="webp">WebP</option>
             </select>
             <select class="field-select field-select--auto field-select--sm" data-edit-selected aria-label="${t('Edit input in selected rows')}"></select>
-            <button type="button" class="btn btn--sm btn--labelled" data-duplicate-rows>${icon('duplicate')} ${t('Duplicate')}</button>
-            <button type="button" class="btn btn--sm btn--danger btn--labelled" data-remove-rows>${icon('trash')} ${t('Remove')}</button>
-            <button type="button" class="btn btn--sm btn--ghost" data-clear-selection>${t('Clear selection')}</button>
+            <button type="button" class="btn btn--sm btn--labelled" data-translate-rows>${icon('globe')} ${t('Translate')}</button>
+            <button type="button" class="btn btn--sm btn--labelled" data-duplicate-rows title="${t('Duplicate')}">${icon('duplicate')} <span class="pro-sel-label">${t('Duplicate')}</span></button>
+            <button type="button" class="btn btn--sm btn--danger btn--labelled" data-remove-rows title="${t('Remove')}">${icon('trash')} <span class="pro-sel-label">${t('Remove')}</span></button>
+            <button type="button" class="btn btn--sm btn--ghost btn--labelled" data-clear-selection title="${t('Clear selection')}">${icon('close')} <span class="pro-sel-label">${t('Clear selection')}</span></button>
             <button type="button" class="btn btn--sm btn--ghost" data-select-every-row hidden></button>
           </div>
           <button type="button" class="btn btn--sm" data-undo-remove hidden></button>
@@ -102,6 +103,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
       </div>
       <button type="button" class="btn btn--labelled" popovertarget="pro-more-actions">${t('More actions')}</button>
       <div popover="auto" id="pro-more-actions" class="pro-more-actions">
+        <button type="button" class="btn btn--sm btn--ghost" id="pro-recording">${t('Start from a recording')}</button>
         <button type="button" class="btn btn--sm btn--ghost" id="pro-import-bom" title="${t('Campaign plan (BOM) - expand channels, sizes, and locales')}">${t('Campaign plan (BOM)')}</button>
         <button type="button" class="btn btn--sm btn--ghost" id="pro-connect-source" aria-expanded="false" aria-controls="pro-source-host">${t('Connect sheet')}</button>
         <button type="button" class="btn btn--sm btn--ghost" id="pro-common-inputs">${t('Shared inputs')}</button>

@@ -87,7 +87,7 @@ Every result is a link you can bookmark or paste. A tool opens at `#/tool/<id>`,
 ## Limits
 
 - Search reads names, labels and tags, never contents.
-- Results only navigate. Nothing in the panel deletes, renames or changes a setting.
+- Results only navigate. Nothing in the panel deletes, renames or changes a setting. The one exception is an instruction typed with a tool or a Design document open, which [changes that piece](/info/ask.html#changing-what-is-open) when you press Enter.
 - The Spotlight window offers shortcuts before you type. On a phone, the results above the search bar appear after two characters.
 - Matching is by exact substring. Typos are not corrected.
 - Search runs on your device, from data already there, except for **Docs**. The first search fetches this site's search index, the same file the site's own search uses. What you type is never part of that request. Offline, the Docs group is missing.

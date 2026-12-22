@@ -120,6 +120,7 @@ fn is_sidecar_verb(value: &str) -> bool {
             | "reports"
             | "speak"
             | "transcribe"
+            | "moments"
             | "mix"
             | "upscale"
             | "matte"
@@ -627,7 +628,7 @@ mod tests {
         let reserved = [
             "start", "system", "unpack", "list", "describe", "run", "compile", "schema", "inspect", "diff",
             "measure", "optimize", "package", "assets", "batch", "smoke", "validate", "preflight",
-            "install-browser", "completion", "help", "version", "models", "speak", "transcribe",
+            "install-browser", "completion", "help", "version", "models", "speak", "transcribe", "moments",
             "mix", "upscale", "matte", "ocr", "detect-ai", "reword", "depth", "icons", "pack",
             "tui", "files", "prepare", "rebrand", "read", "check", "compose", "projects", "reports",
             "app", "bom", "tool",

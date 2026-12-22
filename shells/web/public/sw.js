@@ -240,13 +240,13 @@ const BYPASS_PATTERNS = [
   // branch below, which would cache a non-HTML body as the app shell.
   /^\/\.well-known\//,
   // A private instance (lolly-work) serves this app and its own pages from one
-  // origin: the admin console, activation, share links, connect, renders, SCIM and
+  // origin: the admin console, activation, share links, placements, connect, renders, SCIM and
   // the health probes. Their last segment has no dot, so the navigate branch would
   // store the console's HTML as the offline app shell, and answer a cold-start 5xx
   // there with the app instead of the server's own error. None of these is an app
   // route on any deployment. lolly-work keeps the same list as
   // SHELL_SW_BYPASS_PREFIXES (scripts/vercel-routes.ts) and tests it against this one.
-  /^\/(?:activate|admin|compat|connect|healthz|l|metrics|readyz|render|scim)(?:\/|$)/,
+  /^\/(?:activate|admin|compat|connect|healthz|l|metrics|p|readyz|render|scim)(?:\/|$)/,
   // /brand is the static brand standards page (public/brand/index.html), real HTML
   // with its own files beside it. Its last segment has no dot either, so without
   // this entry the navigate branch would store the page as the offline app shell.

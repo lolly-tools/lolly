@@ -631,12 +631,20 @@
       "note": "The CLI writes the mixed WAV without a credential or licence evaluation."
     },
     {
+      "id": "delivery.recording-clips",
+      "kind": "delivery",
+      "title": "Start from a recording: sound clips cut from the person's own file",
+      "status": "not-assessed",
+      "code": ["shells/web/src/pro/recording-rows.ts"],
+      "note": "Each kept moment's WAV is saved to the person's assets with no credential, so a credential on the recording does not travel to the clip, unlike the app's derived assets (delivery.derived-assets)."
+    },
+    {
       "id": "delivery.cli-speak",
       "kind": "delivery",
       "title": "lolly speak: synthesised speech as a WAV, and lolly transcribe",
       "status": "not-assessed",
-      "code": ["shells/cli/src/speak.ts"],
-      "note": "The WAV is written with no credential and no record of the voice model. lolly transcribe prints a transcript of the person's own file."
+      "code": ["shells/cli/src/speak.ts", "shells/cli/src/moments.ts"],
+      "note": "The WAV is written with no credential and no record of the voice model. lolly transcribe prints a transcript of the person's own file, and lolly moments prints passages from one."
     },
     {
       "id": "delivery.cli-derived-images",
@@ -763,6 +771,7 @@
         "shells/cli/src/output.ts",
         "shells/cli/src/envelope.ts",
         "shells/cli/src/check.ts",
+        "shells/cli/src/voice.ts",
         "shells/cli/src/measure-text.ts",
         "shells/cli/src/intent.ts",
         "shells/cli/src/preflight.ts",

@@ -57,6 +57,9 @@ export function duplicateRows<R extends IdentifiedRow & { values: Record<string,
     if (!ids.has(row.uid)) return [row];
     const copy = { ...row, uid: newUid(), values: structuredClone(row.values) };
     delete copy.kitOutputId;
+    // A translated copy has its own lines in a translator's file.
+    const translation = copy.values.__translation;
+    if (translation && typeof translation === 'object') copy.values.__translation = { ...translation, id: crypto.randomUUID().slice(0, 13) };
     copies.push(copy);
     return [row, copy];
   });

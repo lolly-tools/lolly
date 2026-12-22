@@ -16,6 +16,7 @@ import type { ColourRoleProposal, TokenRoleProposal } from '../../lib/brand-prop
 import type { ColourRoleReview } from '../../lib/design-system/colour-role-review.ts';
 import type { BoardState, OverviewRoom } from '../../lib/design-system/rooms/overview.ts';
 import type { SoundRoom } from '../../lib/design-system/rooms/sound.ts';
+import type { VoiceRoom } from '../../lib/design-system/rooms/voice.ts';
 import type { UsageRoom } from '../../lib/design-system/rooms/usage.ts';
 import type { SkillsRoom } from '../../lib/design-system/rooms/skills.ts';
 import type { VersionsRoom, mountVersionsRoom } from '../../lib/design-system/rooms/versions.ts';
@@ -96,6 +97,8 @@ export interface StartCtx {
   boardState: BoardState | null;
   soundPanel: HTMLElement;
   sound: SoundRoom | null;
+  voicePanel: HTMLElement;
+  voice: VoiceRoom | null;
   usagePanel: HTMLElement;
   usage: UsageRoom | null;
   /** The Skills room (plan 323): mounted the first time it is opened. */

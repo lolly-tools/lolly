@@ -52,6 +52,7 @@ import { mountToolSiteEditor } from '../tool-site-tools.ts';
 import { captureNeutralPinned } from '../../lib/capture-neutral.ts';
 import { STARTER_POSTER_TEMPLATE_ID, starterHeadlineIdOf, withStarterAccentColour } from '../../lib/starter-poster-fixture.ts';
 import type { DesignCanvasPorts } from '../design-ports.ts';
+import { publishChatEdits } from '../../lib/chat-edits/surface.ts';
 
 function isStarterPosterMount(tview: ToolViewCtx): boolean {
   return tview.toolId === 'design'
@@ -107,6 +108,7 @@ function maybeMountDesignContextualBar(
 ): void {
   if (tview.isPresent || isIframeMode() || captureNeutralPinned()) return;
   const { viewEl, mountLifecycle } = tview;
+  mountLifecycle.add('chat edits', publishChatEdits({ load: () => import('./chat-edits-design.ts').then(m => m.designChatEdits(tview, design)) }));
   void Promise.all([
     import('./contextual-actions-mount.ts'),
     import('../../lib/what-stays-gate.ts'),

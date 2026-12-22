@@ -208,7 +208,7 @@ The link behind the next picture holds no colour values. Its three colour parame
 <!--i:eti-repeat-->
 ### How tools start, and the sizes a brand uses
 
-Two records sit beside the tokens, under `$extensions["com.suse.lolly"]`. Both travel with the token file.
+Three records sit beside the tokens, under `$extensions["com.suse.lolly"]`. All of them travel with the token file.
 
 **`toolDefaults`** says how tools open on this design system. `all` sets an input every tool shares, such as `ground`. `tools.<id>` sets any input that one tool declares, and wins over `all`.
 
@@ -232,6 +232,26 @@ A value a tool's input does not take is refused with its path, and the rest appl
   ] }
 ]
 ```
+
+**`voice`** says how the brand writes. Every part is optional.
+
+```json
+"voice": {
+  "terms": [{ "use": "sign in", "instead": ["login", "log in"], "reason": "Matches the product" }],
+  "avoid": [{ "text": "utilise", "replace": "use" }, { "text": "synergy" }],
+  "names": ["openSUSE"],
+  "maxSentenceWords": 25,
+  "examples": ["Say what changed, then why."]
+}
+```
+
+- `terms` pairs a preferred term with the words it replaces.
+- `avoid` lists a word to leave out, with an optional replacement.
+- `names` fixes the capitals of a name. Leave out a name that is also an everyday word.
+- `maxSentenceWords` is a number from 5 to 100.
+- `examples` are for people and agents to read. Lolly checks nothing against them.
+
+Only whole words match, and links, email addresses, code and personal fields are skipped. The results are suggestions: they never stop an export or change one. A token file, a `.lolly` file and a published brand page all include the voice with its reasons, so write nothing in the voice that is not for the people who receive those files. If one row cannot be read, Lolly ignores the voice and says which row is wrong.
 
 From a terminal, `lolly run logo-wall --sizes=notice --output=wall.svg` writes one file a size, named `wall-door-card.svg` and `wall-social-square.svg`.
 

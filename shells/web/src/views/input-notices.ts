@@ -31,7 +31,7 @@ const lastApplied = new WeakMap<HTMLElement, { ref: Notices | undefined; sentine
 
 const noteId = (inputId: string): string => `inotice-hook-${inputId.replace(/[^\w-]/g, '_')}`;
 
-function rowOf(panel: HTMLElement, inputId: string): HTMLElement | null {
+export function rowOf(panel: HTMLElement, inputId: string): HTMLElement | null {
   for (const node of panel.querySelectorAll<HTMLElement>('[data-input-id]')) {
     if (node.dataset.inputId === inputId) return node.closest<HTMLElement>('.input-row');
   }
@@ -49,7 +49,11 @@ export function noticeControl(row: HTMLElement): HTMLElement | null {
 
 function describe(row: HTMLElement, id: string, on: boolean): void {
   const control = noticeControl(row);
-  if (!control) return;
+  if (control) describeControl(control, id, on);
+}
+
+/** Add `id` to what describes a control, or take it away, leaving a help tip's id in place. */
+export function describeControl(control: HTMLElement, id: string, on: boolean): void {
   const ids = (control.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean).filter((x) => x !== id);
   if (on) ids.push(id);
   if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));

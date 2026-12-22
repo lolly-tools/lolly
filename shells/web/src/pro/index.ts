@@ -21,6 +21,7 @@ import { mountCellSelection } from './cell-selection.ts';
 import { readCell, writeControlValue } from './cell-data.ts';
 import { mountRowActions } from './row-actions.ts';
 import { reorderRows } from './row-selection.ts';
+import { mountRecording } from './recording.ts';
 import { mountKitPanel, type KitPanel } from './kit-panel.ts';
 import { mountFactoryLenses, type FactoryLensesController } from './factory-lenses.ts';
 import { captureKitEdits, restoreKit, type KitState } from './kit-model.ts';
@@ -77,6 +78,9 @@ import { planBatch, notesFromFindings, rowsAtSizes } from './batch.ts';
 import { blockingProblems, createBatchRowCheck, skippedFindings } from './preflight-rows.ts';
 import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
+import { openTranslateDialog } from './translate-dialog.ts';
+import { loadVoiceChecker } from '../lib/brand-voice.ts';
+import { markSent, readTranslatorSheet, rowTranslation, translatorSheet } from './translate-rows.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
 import { hasBatchFile } from './file-source.ts';
@@ -465,6 +469,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         srAnnounce(tRaw('Updated format on {n} rows', { n: updated }));
       }
     },
+    onTranslate: rows => { void translateRows(rows).catch(reportFatal); },
     onOpenMulti: (rows) => { void openRowsInMultiEdit(rows, host.state, { originFolderId: opts.originFolderId }); },
   });
 
@@ -1534,6 +1539,75 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     void saveBlob(new Blob([batchToCsv(rowActions.scope(), { unit: state.unit, dpi: state.dpi })], { type: 'text/csv' }), `lolly-batch-${stamp}.csv`);
   }
 
+  /** Translate: copies of the chosen rows in other languages (plan 439). */
+  async function translateRows(rows: GridRow[]): Promise<void> {
+    const names = (await loadVoiceChecker(host))?.names ?? [];
+    const chosen = rows.filter(row => rowTranslation(row));
+    openTranslateDialog<GridRow>({
+      rows, names, newUid: () => newRow().uid,
+      add: (copies) => {
+        recordHistory();
+        state.rows = state.rows.flatMap(row => [row, ...copies.filter(copy => copy.after === row.uid).map(copy => copy.row)]);
+        rowActions.selection.clear();
+        for (const { row } of copies) rowActions.selection.ids.add(row.uid);
+        filterBar.clearFilters();
+        if (copies[0]) rowActions.reveal(copies[0].row.uid);
+        columns = renderGrid();
+        rowActions.sync();
+        srAnnounce(tRaw('Added {n} rows', { n: copies.length }));
+      },
+      ...(chosen.length ? { saveSheet: () => {
+        const sheet = translatorSheet(chosen);
+        markSent(chosen);
+        void saveBlob(new Blob(['\ufeff', sheet], { type: 'text/csv' }), 'lolly-translations.csv');
+      } } : {}),
+      ...(state.rows.some(row => rowTranslation(row)) ? {
+        loadSheet: () => {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = '.csv,.tsv,.txt,text/csv';
+          input.addEventListener('change', () => { void importTranslations(input.files?.[0]).catch(reportFatal); });
+          input.click();
+        },
+      } : {}),
+    });
+  }
+
+  async function importTranslations(file: File | undefined): Promise<void> {
+    if (!file) return;
+    const text = await file.text();
+    const result = readTranslatorSheet(text, state.rows, recordHistory);
+    columns = renderGrid();
+    const parts = result === null ? [t('This file has no translations for this batch.')] : [
+      tRaw('Translations added: {n}', { n: result.updated }),
+      ...(result.changedSource ? [tRaw('Left out because the source text changed: {n}', { n: result.changedSource })] : []),
+      ...(result.changedHere ? [tRaw('Left out because the text was edited here: {n}', { n: result.changedHere })] : []),
+      ...(result.unknown ? [tRaw('Left out because the line does not match a row: {n}', { n: result.unknown })] : []),
+    ];
+    showProgress(parts.map(part => `<p class="pro-progress-msg">${escape(part)}</p>`).join(''));
+  }
+
+  /** Is there anything here to keep? A row can hold a source file before it has a template. */
+  const hasRows = (): boolean => state.rows.some(row => row.toolId || row.sourceAssetId);
+
+  /** Rows made elsewhere (a file, a recording) join the batch or take its place, as one undoable step. */
+  function takeRows(rows: GridRow[], append: boolean) {
+    recordHistory();
+    rowErrors.clear();
+    filterBar.clearFilters();
+    rowActions.reset();
+    cellSelection.clear();
+    if (append) state.rows.push(...rows);
+    else { state.rows = rows; state.kit = undefined; viewEl.classList.remove('kit-hide-rows'); }
+    state.collapsed = new Set(['__width', '__height', '__unit', '__dpi']);
+    for (const [index, col] of deriveColumns(state.rows).entries()) {
+      if (index >= 3 && !state.rows.some(row => Object.hasOwn(row.values, col.key))) state.collapsed.add(col.key);
+    }
+    if (rows[0]) rowActions.reveal(rows[0].uid);
+    columns = renderGrid();
+    nav.focusActive();
+  }
+
   async function importCsvFile(file: File | undefined) {
     if (!file) return;
     let text;
@@ -1548,25 +1622,12 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       showProgress(`<p class="pro-progress-msg pro-log-err">${escape(errors[0] || 'No rows found in the file.')}</p>`);
       return;
     }
-    const mode = state.rows.some(row => row.toolId) ? await choiceDialog({
+    const mode = hasRows() ? await choiceDialog({
       title: t('Import CSV'), message: tRaw('This file contains {n} rows. Add them to this batch or replace the current rows?', { n: rows.length }),
       choices: [{ id: 'append', label: t('Add rows'), primary: true }, { id: 'replace', label: t('Replace batch') }],
     }) : 'replace';
     if (!mode) return;
-    recordHistory();
-    rowErrors.clear();
-    filterBar.clearFilters();
-    rowActions.reset();
-    cellSelection.clear();
-    if (mode === 'append') state.rows.push(...rows);
-    else { state.rows = rows; state.kit = undefined; viewEl.classList.remove('kit-hide-rows'); }
-    state.collapsed = new Set(['__width', '__height', '__unit', '__dpi']);
-    for (const [index, col] of deriveColumns(state.rows).entries()) {
-      if (index >= 3 && !state.rows.some(row => Object.hasOwn(row.values, col.key))) state.collapsed.add(col.key);
-    }
-    if (rows[0]) rowActions.reveal(rows[0].uid);
-    columns = renderGrid();
-    nav.focusActive();
+    takeRows(rows, mode === 'append');
     const ok = rows.filter((r: any) => r.toolId).length;
     showProgress(`<p class="pro-progress-msg">Loaded ${ok} row${ok === 1 ? '' : 's'} from CSV.${
       errors.length ? ` <span class="pro-log-err">${errors.length} issue${errors.length === 1 ? '' : 's'}.</span>` : ''
@@ -1714,6 +1775,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   // ── Cleanup (called by the router on navigation away) ───────────────────────
+  mountRecording(viewEl, host, { newRow, loadManifest: async (id) => (await getTool(id)).manifest, open: () => renderBtn.isConnected, add: (rows) => takeRows(rows, hasRows()) });
   kitPanel = mountKitPanel(viewEl, host, state, { availableTools: ctx.toolById, newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
   factoryLenses = mountFactoryLenses(viewEl, host, state, {
     selection: { ids: rowActions.selection.ids, sync: rowActions.sync },
@@ -1721,6 +1783,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     loadManifest: async (id) => (await getTool(id).catch(() => null))?.manifest ?? null,
     getSizeSets: () => sizeSets,
     onRowsReplaced: () => { zipNameInput.value = state.zipName; columns = renderGrid(); },
+    beforeMutate: recordHistory,
     onFocusRow: (uid) => { filterBar.clearFilters(); rowActions.reveal(uid); columns = renderGrid(); gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(uid)}"] td[tabindex]`)?.focus(); },
     onStatusMessage: (msg, isError) => showProgress(`<p class="pro-progress-msg${isError ? ' pro-log-err' : ''}">${escape(msg)}</p>`),
     renderRowForPublish: async (uid) => {
