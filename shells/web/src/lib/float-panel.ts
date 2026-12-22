@@ -27,6 +27,7 @@
 import './float-panel.css';
 import { panelGripsHtml, wirePanelGrips } from './panel-grips.ts';
 import { attachWobble } from './wobble.ts';
+import { holdAppFullScreen, requestSystemFullScreen } from './full-screen.ts';
 
 const MIN_W = 240;
 const MIN_H = 160;
@@ -131,6 +132,15 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
 
   const notify = (): void => opts.onResize?.();
   let closed = false;
+  let releaseApp: (() => void) | null = null;
+  const leaveFull = (): void => {
+    if (doc.fullscreenElement === root) void doc.exitFullscreen?.().catch(() => { /* already gone */ });
+    if (!root.classList.contains('is-full')) return;
+    root.classList.remove('is-full');
+    releaseApp?.();
+    releaseApp = null;
+    notify();
+  };
 
   const cleanups: Array<() => void> = [];
   const on = <K extends keyof HTMLElementEventMap>(
@@ -144,7 +154,7 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
     if (closed) return;
     closed = true;
     for (const c of cleanups) c();
-    if (doc.fullscreenElement === root) void doc.exitFullscreen?.().catch(() => { /* already gone */ });
+    leaveFull();
     delete el.dataset.floating;
     // Back before the placeholder, then remove it - again so the height is never
     // momentarily wrong.
@@ -159,8 +169,13 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
     const t = e.target as HTMLElement;
     if (t.closest('[data-floatp-close]')) { close(); return; }
     if (t.closest('[data-floatp-full]')) {
-      if (doc.fullscreenElement === root) void doc.exitFullscreen?.().catch(() => { /* denied */ });
-      else void root.requestFullscreen?.().catch(() => { /* denied - stays windowed */ });
+      if (isFull(root)) { leaveFull(); return; }
+      requestSystemFullScreen(root).catch(() => {
+        if (closed) return;
+        root.classList.add('is-full');
+        releaseApp ??= holdAppFullScreen();
+        notify();
+      });
     }
   });
   on(slot, 'click', (e: MouseEvent) => {
@@ -171,7 +186,11 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
   // a drag it can be on the body.
   on(doc, 'keydown', (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || closed) return;
-    if (doc.fullscreenElement === root) return;   // let fullscreen take it first
+    if (isFull(root)) {
+      // The system's own Escape leaves its full screen; a panel filling the window leaves here.
+      if (root.classList.contains('is-full')) { e.stopPropagation(); leaveFull(); }
+      return;
+    }
     e.stopPropagation();
     close();
   }, { capture: true });
@@ -183,7 +202,7 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
     apply: b => apply(root, b),
     clamp: b => fit(b, doc),
     min: { w: MIN_W, h: MIN_H },
-    locked: () => doc.fullscreenElement === root,
+    locked: () => isFull(root),
     onMove: notify,
     onEnd: notify,
   }));
@@ -191,7 +210,7 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
   // A window resize can leave the panel off screen (a rotated phone, a shrunk
   // window). Re-fit rather than leaving it unreachable.
   on(window, 'resize', () => {
-    if (doc.fullscreenElement === root) return;
+    if (isFull(root)) return;
     const box = fit(read(root), doc);
     // Rotation/window resizing should bring the whole editor back into view.
     // Dragging still permits a partially offscreen panel via fit().
@@ -204,6 +223,9 @@ export function popOut(el: HTMLElement, opts: FloatPanelOpts): FloatPanel | null
   notify();
   return { close, root };
 }
+
+/** The panel has the whole screen, or fills the window where the system cannot give it one. */
+const isFull = (root: HTMLElement): boolean => root.ownerDocument.fullscreenElement === root || root.classList.contains('is-full');
 
 interface Box { x: number; y: number; w: number; h: number }
 
@@ -251,7 +273,7 @@ function wireDrag(root: HTMLElement, doc: Document, notify: () => void, on: On):
   let from: { px: number; py: number; lx: number; ly: number; b: Box } | null = null;
   on(bar, 'pointerdown', (e: PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;   // the bar's own controls
-    if (doc.fullscreenElement === root) return;                // nowhere to move
+    if (isFull(root)) return;                // nowhere to move
     from = { px: e.clientX, py: e.clientY, lx: e.clientX, ly: e.clientY, b: read(root) };
     bar.setPointerCapture(e.pointerId);
     root.classList.add('is-dragging');
