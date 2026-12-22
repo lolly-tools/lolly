@@ -41,6 +41,8 @@ Pick who sets the visual rules and what changes from piece to piece:
 - **From any Lolly tool:** Open a tool such as Quote Card, Link Card, Announcement or Audiogram. Dial in your brand look (use **Compare** in the Design System panel to preview every colourway and light or dark mode side by side), open **Export**, and press **Make many versions**. Lolly opens `#/batch` with your exact settings in Row 1.
 - **From a custom Lolly Design master:** Lay out your master in **[Lolly Design](/info/design.html)** and give editable layers clear field names (`headline`, `shortHeadline`, `speaker`, `role`, `date`). Define named **size sets** (such as `social-square`, `social-portrait`, `story` and `social-landscape`) in **[Lolly Design System Setup](/info/brand-studio.html)** so one master stages every aspect ratio cleanly.
 
+- **From a talk, podcast or interview:** Choose **More actions** then **Start from a recording** in `#/batch`. Lolly finds the passages worth sharing on your device and adds the ones you keep as Quote and Audiogram rows. See [Start from a recording](/info/batch.html#start-from-a-recording).
+
 ### Step 2: Structure one clean story table
 
 Instead of duplicating a row for every size, keep **one row per story or scheduled drop** and let columns (or a Campaign Plan) carry the axes. Copy this starter table into Google Sheets, Airtable or Excel to try your own copy:

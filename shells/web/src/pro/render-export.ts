@@ -57,6 +57,7 @@ import { scopeCss, scopeTemplateStyles } from '../lib/scope-css.ts';
 import { runTemplateScripts, waitForQuiescence } from '../lib/render-lifecycle.ts';
 import { c2paDefaultOn } from '../lib/c2pa-policy.ts';
 import { MOTION_EXPORT_FORMATS } from './folder-rows.ts';
+import { rowAudio, stageClipSeconds } from './row-audio.ts';
 import { batchCanRender } from './batch-render-format.ts';
 import { savedTokenSelection, withComposeSelection } from '../lib/theme-choices.ts';
 import { addressedFramePage, designFrameExportSize, exportTargetNode } from '../lib/export-target.ts';
@@ -532,7 +533,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     // watermark:false + embedMeta:false so an embedded child isn't stamped); batch
     // rows leave them undefined so runtime.export keeps its normal defaults. The
     // design-system record is the exception: off unless asked (RenderRowOpts.madeWith).
-    const exportOpts: { signal?: AbortSignal; width?: string | number; height?: string | number; dpi?: number; watermark?: boolean; embedMeta?: boolean; thumbnail?: boolean; suppressForegroundBusy?: boolean; convertPaths?: boolean; strongPassword?: string; wait?: number; duration?: number; fps?: number; c2pa?: boolean; imprint?: boolean; madeWith?: boolean; colorProfile?: string; bleed?: string; cropMarks?: boolean; registrationMarks?: boolean; bleedMarks?: boolean; colorBars?: boolean; provenance?: boolean } = { width: outW, height: outH, dpi, signal, madeWith: madeWith === true };
+    const exportOpts: { signal?: AbortSignal; width?: string | number; height?: string | number; dpi?: number; watermark?: boolean; embedMeta?: boolean; thumbnail?: boolean; suppressForegroundBusy?: boolean; convertPaths?: boolean; strongPassword?: string; wait?: number; duration?: number; durationUserSet?: boolean; fps?: number; audio?: Awaited<ReturnType<typeof rowAudio>> & {}; c2pa?: boolean; imprint?: boolean; madeWith?: boolean; colorProfile?: string; bleed?: string; cropMarks?: boolean; registrationMarks?: boolean; bleedMarks?: boolean; colorBars?: boolean; provenance?: boolean } = { width: outW, height: outH, dpi, signal, madeWith: madeWith === true };
     if (watermark !== undefined) exportOpts.watermark = watermark;
     if (embedMeta !== undefined) exportOpts.embedMeta = embedMeta;
     if (thumbnail !== undefined) exportOpts.thumbnail = thumbnail;
@@ -574,9 +575,18 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
       const vid = (tool.manifest.render as { video?: { wait?: number; duration?: number; fps?: number } }).video ?? {};
       exportOpts.wait = vid.wait ?? 1;
       const { sequenceDurationMs } = await import('../bridge/sequence-dom.ts');
-      const seconds = sequenceDurationMs(canvas) / 1000 || vid.duration || 5;
+      const clip = composeStack ? 0 : stageClipSeconds(canvas);
+      const seconds = sequenceDurationMs(canvas) / 1000 || clip || vid.duration || 5;
+      // The sound sets the length. An isolated tool's export hook runs in another realm than
+      // the hook that measured the sound, so left to itself it falls back to a placeholder.
+      if (clip) exportOpts.durationUserSet = true;
       exportOpts.duration = composeStack ? Math.min(seconds, EMBED_MAX_DURATION) : seconds;
       if (vid.fps) exportOpts.fps = vid.fps;
+    }
+    // The row's own sound (an Audiogram's clip). A composed child stays silent, as before.
+    if (!composeStack) {
+      const audio = await rowAudio(runtime.getModel(), fmt, canvas, host.assets);
+      if (audio) exportOpts.audio = audio;
     }
     // Strong-lock PDF outputs only; the export bridge ignores it for non-pdf formats.
     if (strongPassword && (fmt === 'pdf' || fmt === 'pdf-cmyk')) exportOpts.strongPassword = strongPassword;

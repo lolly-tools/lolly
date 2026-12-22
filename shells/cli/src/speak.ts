@@ -23,7 +23,7 @@ import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { packWav } from '@lolly/engine';
 import { createNodeSpeechAPI } from '@lolly-tools/node-shell/speech';
-import type { SpeechProgress } from '@lolly-tools/core/host-v1';
+import type { SpeechProgress, SpeechTranscript } from '@lolly-tools/core/host-v1';
 import { EXIT, unavailableHere, usageError } from './exit-codes.ts';
 import { isOn } from './args.ts';
 import { note, writeOut } from './output.ts';
@@ -119,8 +119,8 @@ export async function speakCli(text: string, opts: SpeakOptions = {}): Promise<n
   return EXIT.OK;
 }
 
-export async function transcribeCli(file: string, opts: { json?: boolean; lang?: string } = {}): Promise<number> {
-  if (!file) throw usageError('usage: lolly transcribe <clip.wav> [--lang=en] [--json]', 'MISSING_ARGUMENT');
+/** The words of one clip, for `lolly transcribe` and `lolly moments`. */
+export async function hearClip(file: string, lang?: string): Promise<SpeechTranscript> {
   const speech = createNodeSpeechAPI({});
   if (!speech) throw unavailableHere(NO_RUNTIME, 'CAPABILITY_UNAVAILABLE');
 
@@ -128,10 +128,15 @@ export async function transcribeCli(file: string, opts: { json?: boolean; lang?:
   // reads an AudioSource, where a bare path is a catalog-relative asset (the
   // audio.ts rule a tool's hook needs), so the RUNNER resolves the file it was
   // handed before the API ever sees it.
-  const transcript = await speech.transcribe(resolve(file), {
-    ...(opts.lang ? { lang: opts.lang } : {}),
+  return speech.transcribe(resolve(file), {
+    ...(lang ? { lang } : {}),
     onProgress: progressToStderr('reading the clip'),
   });
+}
+
+export async function transcribeCli(file: string, opts: { json?: boolean; lang?: string } = {}): Promise<number> {
+  if (!file) throw usageError('usage: lolly transcribe <clip.wav> [--lang=en] [--json]', 'MISSING_ARGUMENT');
+  const transcript = await hearClip(file, opts.lang);
 
   if (opts.json) {
     const { emitResult } = await import('./envelope.ts');

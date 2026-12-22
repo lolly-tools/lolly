@@ -102,6 +102,8 @@ export const RESERVED_SUBCOMMANDS = [
   // The on-device model surface (plans/183): `models` owns the one command that
   // downloads a model, `speak` and `transcribe` are host.speech's two directions.
   'models', 'speak', 'transcribe',
+  // `moments` ranks the passages of a recording worth sharing (plan 437).
+  'moments',
   // `mix` writes a design timeline's soundtrack with no browser (plans/183 WS3).
   'mix',
   // `music` writes a music generator tune to a file through the web shell.

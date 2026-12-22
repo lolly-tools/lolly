@@ -116,6 +116,20 @@ it in a browser shell
 
 With `--json`, both commands answer in the [standard envelope](/info/cli-reference.html#the-json-envelope). `speak` reports `output`, `voice`, `speed`, `sampleRate`, `duration`, `granularity`, the sentence `script` and a `words` array of `{ text, start, end }` spans in seconds. The reverse direction reports `text`, `words`, `lang` and `granularity`. A caption or a karaoke highlight uses those spans, so read `granularity` instead of inferring alignment from span lengths.
 
+### Find the moments in a recording
+
+```bash
+lolly moments ./talk.wav --limit=5
+lolly moments ./talk.wav --csv > rows.csv
+lolly batch rows.csv --out-dir=./out
+```
+
+**`lolly moments <clip.wav>`** lists the passages of a recording that work alone, best first, with the exact words, start, end and length of each. It ranks with fixed rules and no language model, so the same words always give the same list. [Batch](/info/batch.html#start-from-a-recording) in the app uses the same rules. `--limit=<n>` takes 1 to 50 and defaults to 8. `--json` adds the score and the reasons for each passage.
+
+`--csv` writes one Quote row for each passage, for `lolly batch` or **Import CSV**. The `name` column is blank, because the recording does not state who is speaking.
+
+It reads WAV, or a `.json` file of words saved by the command above with `--json`, which skips the listening. The command exits `5` when nothing in the recording is long enough to share.
+
 <!--i:eti-cpu-->
 ## Run the on-device models
 
@@ -157,7 +171,7 @@ Nothing here fetches anything on its own. Every model is read from a models dire
 | Family | Used by | Size when complete |
 |---|---|---|
 | `kokoro` | `lolly speak` | 102.0 MB |
-| `whisper` | `lolly transcribe` | 76.0 MB |
+| `whisper` | `lolly transcribe`, `lolly moments` | 76.0 MB |
 | `upscale` | `lolly upscale` | 410.7 MB |
 | `matte` | `lolly matte` | 29.1 MB |
 | `ocr` | `lolly ocr` | 20.5 MB |

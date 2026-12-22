@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* "Start from a recording" (pro/recording.ts): one list on the dialog's own ground,
+   grouped by space and type weight. */
+.rec-dialog { width: min(600px, 94vw); }
+.rec-dialog[data-state="heard"][open] {
+  display: flex; flex-direction: column; box-sizing: border-box; max-height: min(44rem, 88dvh);
+}
+.rec-dialog[data-state="heard"] > [data-body] { display: contents; }
+.rec-head { display: flex; align-items: center; gap: var(--sp-2); }
+.rec-head .modal-title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-head .modal-title:focus { outline: none; }
+.rec-status { margin: var(--sp-4) 0; font-size: var(--fs-md); color: var(--ui-color-text-muted); }
+.rec-status:empty { margin: 0; }
+.rec-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.rec-moments { flex: 1; min-height: 0; overflow-y: auto; margin: var(--sp-4) -22px 0; padding: 0 22px; list-style: none; }
+.rec-moments li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--sp-4);
+  align-items: start; padding-block: var(--sp-4);
+}
+.rec-moments .field-check { margin-block-start: .2em; }
+.rec-quote { font-size: var(--fs-md); line-height: 1.5; cursor: pointer; }
+.rec-play { margin-block-start: -.2em; }
+.rec-times {
+  grid-column: 2 / -1; display: flex; align-items: center;
+  min-height: calc(28px * var(--a11y-fs));
+  font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--ui-color-text-muted);
+}
+.rec-dash { margin-inline: var(--sp-2); }
+.rec-times [data-length] { margin-inline-start: var(--sp-4); }
+/* The edges can be moved on the row in hand: a kept one, or the one last used. The
+   first arrow hangs into the margin, so the time under it stays on the quote's edge. */
+.rec-moments li:not(.is-active, :focus-within, :has(:checked)) .rec-nudge { display: none; }
+.rec-nudge { color: inherit; }
+.rec-nudge:first-child { margin-inline-start: -7px; }
+@media (pointer: coarse) {
+  .rec-moments .field-check { width: 24px; height: 24px; margin-block-start: 0; }
+  .rec-times { flex-wrap: wrap; }
+  .rec-nudge:first-child { margin-inline-start: -15px; }
+  .rec-moments li:is(.is-active, :focus-within, :has(:checked)) .rec-dash { margin-inline: 0; }
+  .rec-moments li:is(.is-active, :focus-within, :has(:checked)) [data-length] { margin-inline-start: var(--sp-2); }
+}
+.rec-foot { display: flex; align-items: center; gap: var(--sp-6); margin-top: var(--sp-6); font-size: var(--fs-md); }
+.rec-foot label { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.rec-foot .btn { margin-inline-start: auto; }
