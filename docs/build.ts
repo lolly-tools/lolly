@@ -784,7 +784,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'hdr-editing', label: 'Wide colour and HDR editing' },
       { slug: 'sequence-editor', label: 'The sequence editor' },
       { slug: 'presenting', label: 'Presenting with camera' },
-      { slug: 'casting', label: 'Casting and streaming' },
+      { slug: 'casting', label: 'Casting, streaming and dual-display output' },
       { slug: 'interactive-pages', label: 'Live pages that take the clicker' },
       { slug: 'agenda', label: 'Agenda screens and programmes' },
       { slug: 'animating', label: 'Animating: keyframes, depth and a camera' },
