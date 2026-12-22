@@ -34,6 +34,7 @@ import {
   evaluateSocialSlotPreflight,
   getPartnerAccessEndsAt,
   parseHashtagTokens,
+  type SlotResults,
 } from '../lib/campaign-calendar.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
@@ -92,6 +93,9 @@ export interface RowMetaSummary {
   utmUrl?: string;
   hashtags: string[];
   firstComment?: string;
+  aiGenerated?: boolean;
+  contentWarning?: string;
+  results?: SlotResults;
   destinationId?: string;
   status: ScheduleStatusV1;
   assignee?: string;
@@ -191,6 +195,8 @@ export function extractRowMeta(
   const utmUrl = utmCandidate && /^https?:\/\//i.test(utmCandidate) ? utmCandidate : undefined;
   const hashtags = parseHashtagTokens(vals.hashtags);
   const firstComment = firstNonEmptyString(vals, ['firstComment']);
+  const contentWarning = firstNonEmptyString(vals, ['contentWarning']);
+  const results = vals.results && typeof vals.results === 'object' ? vals.results as SlotResults : undefined;
   const destinationId = firstNonEmptyString(vals, ['destinationId']);
   const status = parseScheduleStatus(vals.status);
   const assignee = firstNonEmptyString(vals, ['assignee']);
@@ -221,6 +227,9 @@ export function extractRowMeta(
     ...(ctaLabel ? { ctaLabel } : {}),
     ...(utmUrl ? { utmUrl } : {}),
     ...(firstComment ? { firstComment } : {}),
+    ...(vals.aiGenerated === true || vals.aiGenerated === 'true' ? { aiGenerated: true } : {}),
+    ...(contentWarning ? { contentWarning } : {}),
+    ...(results ? { results } : {}),
     ...(destinationId ? { destinationId } : {}),
     ...(assignee ? { assignee } : {}),
     ...(publishedUrl ? { publishedUrl } : {}),

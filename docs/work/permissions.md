@@ -43,7 +43,7 @@ sessions](identity.md#groups-role).
 - **`approver`**: member, plus `approval.act`.
 - **`brand-manager`**: member, plus `brand.edit`, `brand.page.publish`, `brand.switch`.
 - **`admin`**: author and approver, plus `catalog.publish`, `catalog.expire`, `catalog.hold`,
-  `catalog.scan`, `catalog.edit`, `catalog.collection.manage`, `catalog.provider.read`,
+  `catalog.scan`, `catalog.edit`, `catalog.collection.manage`, `placement.manage`, `catalog.provider.read`,
   `catalog.provider.manage`, `brand.switch`, `brand.edit`, `brand.page.publish`, `catalog.injectable.manage`, `policy.edit`,
   `grant.edit`, `link.revoke`, `link.create-guest`, `message.send`, `telemetry.view`,
   `fleet.view`, `fleet.manage`, `audit.export`, `project.manage`, `project.archive`,

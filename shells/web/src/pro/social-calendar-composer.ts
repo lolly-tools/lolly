@@ -17,6 +17,7 @@ import {
   normalizeChannelId,
   parseHashtagTokens,
   type PatchWorkSlotInput,
+  type SlotResults,
 } from '../lib/campaign-calendar.ts';
 import {
   composeSocialPostText,
@@ -57,7 +58,20 @@ export function editorialFromMeta(meta: RowMetaSummary): SendEditorial {
     ...(meta.ctaLabel ? { ctaLabel: meta.ctaLabel } : {}),
     ...(meta.utmUrl ? { utmUrl: meta.utmUrl } : {}),
     ...(meta.hashtags.length ? { hashtags: meta.hashtags } : {}),
+    ...(meta.aiGenerated && getSocialChannelSpec(meta.channel).aiLabel ? { aiGenerated: true } : {}),
+    ...(meta.contentWarning ? { contentWarning: meta.contentWarning } : {}),
   };
+}
+
+const RESULT_LABELS = [['views', () => t('Views')], ['likes', () => t('Likes')], ['comments', () => t('Comments')], ['shares', () => t('Shares')], ['saves', () => t('Saves')], ['clicks', () => t('Clicks')]] as const;
+
+/** "Views 18K · Likes 911": only the totals the platform reported. */
+export function slotResultsText(results: SlotResults | undefined): string {
+  const format = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+  return RESULT_LABELS.flatMap(([key, label]) => {
+    const value = results?.[key];
+    return typeof value === 'number' ? [`${label()} ${format.format(value)}`] : [];
+  }).join(' · ');
 }
 
 export interface SocialComposerDeps<R extends LensRowShape> {
@@ -165,11 +179,19 @@ export function renderSocialComposerPanel<R extends LensRowShape>(deps: SocialCo
   const previewBody = doc.createElement('pre');
   previewBody.className = 'pro-cal-preview-body';
 
+  /** Send both optional fields even when cleared, so Lolly Work clears them too. */
+  const patchEditorial = (): void => {
+    const editorial = editorialFromMeta(deps.extractRowMeta(row, rowIndex, { format: deps.format, unit: deps.unit }));
+    deps.patchSlotInBackground(row, rowIndex, {
+      editorial: { ...editorial, ...(spec.aiLabel ? { aiGenerated: editorial.aiGenerated === true } : {}), ...(spec.warning || meta.contentWarning ? { contentWarning: editorial.contentWarning ?? '' } : {}) },
+    });
+  };
+
   const syncLiveCopy = (): void => {
     const curMeta = deps.extractRowMeta(row, rowIndex, { format: deps.format, unit: deps.unit });
     const curSpec = getSocialChannelSpec(curMeta.channel);
     const ed = editorialFromMeta(curMeta);
-    const text = composeSocialPostText(ed, curMeta.title);
+    const text = composeSocialPostText(curSpec.warning ? { ...ed, contentWarning: undefined } : ed, curMeta.title);
     const used = countGraphemes(text);
     counterBadge.textContent = `${used} / ${curSpec.maxCopy}`;
     counterBadge.classList.toggle('pro-cal-chip--error', used > curSpec.maxCopy);
@@ -265,6 +287,40 @@ export function renderSocialComposerPanel<R extends LensRowShape>(deps: SocialCo
   altTop.append(altLbl, autoAltBtn);
   altWrap.append(altTop, altInput);
   aside.append(altWrap);
+
+  // Shown only where the platform has the matching setting.
+  if (spec.warning || meta.contentWarning) {
+    const warnField = doc.createElement('label');
+    warnField.className = 'pro-source-field';
+    const warnInput = doc.createElement('input');
+    warnInput.type = 'text';
+    warnInput.maxLength = 200;
+    warnInput.className = 'field-input field-input--sm';
+    warnInput.dataset.calField = 'contentWarning';
+    warnInput.value = meta.contentWarning ?? '';
+    warnInput.addEventListener('change', () => {
+      row.values.contentWarning = warnInput.value.trim() || undefined;
+      syncLiveCopy();
+      patchEditorial();
+    });
+    warnField.append(t('Content warning'), warnInput);
+    aside.append(warnField);
+  }
+  if (spec.aiLabel) {
+    const aiField = doc.createElement('label');
+    aiField.className = 'pro-cal-check';
+    const aiInput = doc.createElement('input');
+    aiInput.type = 'checkbox';
+    aiInput.className = 'field-check';
+    aiInput.dataset.calField = 'aiGenerated';
+    aiInput.checked = meta.aiGenerated === true;
+    aiInput.addEventListener('change', () => {
+      row.values.aiGenerated = aiInput.checked || undefined;
+      patchEditorial();
+    });
+    aiField.append(aiInput, t('Made with AI'));
+    aside.append(aiField);
+  }
 
   const utmWrap = doc.createElement('div');
   utmWrap.className = 'pro-source-field';

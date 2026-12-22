@@ -82,6 +82,7 @@ describe('campaign-calendar & social SendTarget upgrades', () => {
 
   it('composeSocialPostText formats copy, normalizes #hashtags, appends UTM URL, and enforces maxChars', () => {
     assert.equal(composeSocialPostText(undefined, 'launch-card'), 'launch-card');
+    assert.equal(composeSocialPostText({ postCopy: 'Hello', contentWarning: 'Flashing lights' }, 'x', 40), 'Content warning: Flashing lights\n\nHello');
 
     const formatted = composeSocialPostText(
       {

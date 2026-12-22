@@ -44,6 +44,9 @@ export interface SendEditorial {
   ctaLabel?: string;
   utmUrl?: string;
   hashtags?: readonly string[];
+  /** The maker states that AI made or changed the piece; platforms with a label show theirs. */
+  aiGenerated?: boolean;
+  contentWarning?: string;
 }
 
 /** Optional publish window and channel hint for scheduled or governed delivery. */
@@ -132,6 +135,14 @@ export function composeSocialPostText(
   fallbackName: string,
   maxChars?: number,
 ): string {
+  // Readers must meet the warning first where the platform has no field for one.
+  const warning = editorial?.contentWarning?.trim();
+  if (warning) {
+    const lead = `Content warning: ${truncateGraphemes(warning, 100)}\n\n`;
+    const rest = composeSocialPostText({ ...editorial, contentWarning: undefined }, fallbackName,
+      maxChars === undefined ? undefined : Math.max(1, maxChars - countGraphemes(lead)));
+    return truncateGraphemes(lead + rest, maxChars);
+  }
   if (!editorial) return truncateGraphemes(fallbackName, maxChars);
   const copy = (editorial.postCopy ?? '').trim();
   const utmUrl = (editorial.utmUrl ?? '').trim();

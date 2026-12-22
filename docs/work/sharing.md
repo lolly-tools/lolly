@@ -163,6 +163,53 @@ credits](partner-programmes.md#links-zips-and-credits)).
 The console's **Links** view lists every link the deployment has made, with its full signed
 address, a one-click copy, its status and its expiry.
 
+<!--i:eti-link-->
+## Placements
+
+A placement is one public address for a picture in your library. Put its embed on a website once.
+The address then always shows the current approved version, and you can show a different piece
+there without editing the site.
+
+In the console, open **Placements** and choose **New placement**. Give a name and a piece, then
+**Copy embed**. The embed is an `<img>` tag with the alt text and the size.
+
+| Change | What the address shows |
+|---|---|
+| A new version of the piece is approved | the new version |
+| You choose another piece | the other piece |
+| The end date passes | the replacement, or a plain "No longer available" picture |
+| You withdraw the placement | the same |
+| The piece expires, is revoked or is held by its licence | the same |
+
+A change can take a minute to show, because a browser may reuse a picture for 60 seconds. A
+withdrawn placement can be restored, and an address is never reused.
+
+```
+GET   /api/v1/placements
+POST  /api/v1/placements       { name, assetId, alt, format?, endsAt?, replacementAssetId? }
+PATCH /api/v1/placements/:id   { revision, ...the fields to change, withdrawn? }
+GET   /p/:id
+GET   /api/oembed?url=<address>
+```
+
+- **Who can place.** `placement.manage`, held by admins and grantable to a group. Partner
+  programme members cannot hold the permission. A placement belongs to the organisation, so it
+  stays up when the person who made it leaves.
+- **What can be placed.** A picture of at most 32 MB that the person can see and that is approved
+  for a public audience. Pin a [federated](catalog.md) file first. Video and PDF files are not
+  supported.
+- **Alt text.** The API requires `alt`; an empty value marks the picture as decoration.
+- **Edits.** Send the `revision` you read. A change made since then answers
+  `409 PLACEMENT_CHANGED`.
+- **Loads.** The console shows how often each address was loaded and by which sites. Only the
+  site's host name and a total are kept, for up to 50 sites per
+  placement. A browser that reuses a picture is not counted, and a restart can lose the last ten seconds.
+- **oEmbed.** `/api/oembed` answers an oEmbed 1.0 `photo` for a live placement, and each
+  address gives the endpoint in its `Link` header.
+
+Each change is in the [audit log](audit.md) as `placement.create`, `placement.move`,
+`placement.edit`, `placement.withdraw` or `placement.restore`.
+
 <!--i:eti-cpu-->
 ## Server renders
 

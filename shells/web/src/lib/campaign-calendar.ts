@@ -27,27 +27,43 @@ export interface SocialChannelSpec {
   readonly maxCopy: number;
   readonly maxHashtags: number;
   readonly label: string;
+  /** The platform has its own label for AI-made media. */
+  readonly aiLabel?: boolean;
+  /** The platform hides a post behind a warning. */
+  readonly warning?: boolean;
 }
 
 export const SOCIAL_CHANNEL_SPECS: Readonly<Record<string, SocialChannelSpec>> = {
   linkedin: { id: 'linkedin', maxCopy: 3000, maxHashtags: 5, label: 'LinkedIn' },
   bluesky: { id: 'bluesky', maxCopy: 300, maxHashtags: 6, label: 'Bluesky' },
-  mastodon: { id: 'mastodon', maxCopy: 500, maxHashtags: 10, label: 'Mastodon' },
+  mastodon: { id: 'mastodon', maxCopy: 500, maxHashtags: 10, label: 'Mastodon', warning: true },
   x: { id: 'x', maxCopy: 280, maxHashtags: 4, label: 'X' },
   twitter: { id: 'x', maxCopy: 280, maxHashtags: 4, label: 'X' },
-  instagram: { id: 'instagram', maxCopy: 2200, maxHashtags: 15, label: 'Instagram' },
-  youtube: { id: 'youtube', maxCopy: 5000, maxHashtags: 15, label: 'YouTube' },
+  instagram: { id: 'instagram', maxCopy: 2200, maxHashtags: 15, label: 'Instagram', aiLabel: true },
+  facebook: { id: 'facebook', maxCopy: 5000, maxHashtags: 10, label: 'Facebook' },
+  threads: { id: 'threads', maxCopy: 500, maxHashtags: 1, label: 'Threads', aiLabel: true },
+  tiktok: { id: 'tiktok', maxCopy: 2200, maxHashtags: 10, label: 'TikTok', aiLabel: true },
+  youtube: { id: 'youtube', maxCopy: 5000, maxHashtags: 15, label: 'YouTube', aiLabel: true },
+  peertube: { id: 'peertube', maxCopy: 10_000, maxHashtags: 5, label: 'PeerTube', aiLabel: true, warning: true },
+  misskey: { id: 'misskey', maxCopy: 3000, maxHashtags: 10, label: 'Misskey', warning: true },
+  lemmy: { id: 'lemmy', maxCopy: 10_000, maxHashtags: 5, label: 'Lemmy', warning: true },
   discord: { id: 'discord', maxCopy: 2000, maxHashtags: 8, label: 'Discord' },
   general: { id: 'general', maxCopy: 2000, maxHashtags: 10, label: 'General' },
 };
 
 export const CANONICAL_SOCIAL_CHANNELS = [
   'linkedin',
+  'instagram',
+  'facebook',
+  'threads',
+  'tiktok',
+  'youtube',
+  'x',
   'bluesky',
   'mastodon',
-  'instagram',
-  'x',
-  'youtube',
+  'peertube',
+  'misskey',
+  'lemmy',
   'discord',
   'general',
 ] as const;
@@ -254,8 +270,20 @@ export interface WorkCalendarSlotItem {
   readonly assignee?: string | null;
   readonly publishedUrl?: string | null;
   readonly deliveryState?: string | null;
+  readonly results?: SlotResults | null;
   readonly editorial?: SendEditorial;
   readonly inputs?: Record<string, unknown>;
+}
+
+/** Public totals Lolly Work read back for a published post. */
+export interface SlotResults {
+  readonly views?: number;
+  readonly likes?: number;
+  readonly comments?: number;
+  readonly shares?: number;
+  readonly saves?: number;
+  readonly clicks?: number;
+  readonly checkedAt?: string | null;
 }
 
 export interface SyncCalendarResponse {

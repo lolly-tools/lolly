@@ -84,7 +84,7 @@ export function discordSendTarget(): SendTarget {
         || editorial?.utmUrl?.trim()
         || editorial?.hashtags?.some((h) => h.trim().length > 0),
       );
-      const content = hasRichCopy ? composeSocialPostText(editorial, '', 2000) : '';
+      const content = hasRichCopy || editorial?.contentWarning ? composeSocialPostText(editorial, '', 2000) : '';
       const attachment: { id: number; filename: string; description?: string } = { id: 0, filename };
       if (editorial?.altText?.trim()) {
         attachment.description = editorial.altText.trim().slice(0, 1024);
