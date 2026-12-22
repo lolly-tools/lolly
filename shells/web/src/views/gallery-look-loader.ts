@@ -149,7 +149,7 @@ export async function loadGalleryLook(
     }
     if (!current()) return;
     commitPoster(slide, candidate, href);
-    markLookReady(gcar, slide);
+    markLookReady(gcar, slide, reading ? undefined : candidate);
   };
   try {
     await previewDeadline(work(), timeoutMs);
@@ -244,7 +244,7 @@ export function placeBakedCover(
         if (!valid() || imageRequest.get(img) !== request) return;
         commitPoster(slide, candidate, target);
         if (cacheKey) rememberBaked(cacheKey, candidate);
-        markLookReady(gcar, slide);
+        markLookReady(gcar, slide, candidate);
       }).catch(failed);
     };
     const failed = (): void => {
