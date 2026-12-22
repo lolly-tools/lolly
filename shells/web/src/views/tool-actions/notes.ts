@@ -7,9 +7,9 @@
  * a value (an event listener), goes through `ta.<module>.<fn>`. Extracted verbatim
  * from renderActions() by scripts/split-closure.ts.
  */
-import { LEXICON_VERSION, designRecordCarrier } from '@lolly/engine';
+import { LEXICON_VERSION, assetDependency, designRecordCarrier } from '@lolly/engine';
 import { t, tRaw } from '../../i18n.ts';
-import { isAudioFormat as isAudioFmt } from '../../lib/audio-encode.js';
+import { isAudioFormat as isAudioFmt } from '../../lib/audio-encode.ts';
 import { isTauriShell } from '../../lib/instance-choice.ts';
 import { madeWithWords } from '../../lib/made-with.ts';
 import { isC2paFmt, isImprintFmt, type ProfileStore } from './shared.ts';
@@ -248,8 +248,11 @@ export async function exportTunes(ta: ActionsCtx): Promise<TuneSource[]> {
 /** The recordings the tool's own sound was cut from, read from the credential of that sound. */
 async function exportRecordings(ta: ActionsCtx): Promise<string[]> {
   const fmt = ta.formatEl?.value || ta.initialFmt || '';
-  const id = ta.hasToolAudioInput && (ta.formatRules.isVideoFmt(fmt) || isAudioFmt(fmt)) ? ta.audio.toolAudioRef()?.id : undefined;
-  return id ? (await import('../../lib/recording-provenance.ts')).recordingsOfAsset(ta.host, id) : [];
+  const ref = ta.hasToolAudioInput && (ta.formatRules.isVideoFmt(fmt) || isAudioFmt(fmt)) ? ta.audio.toolAudioRef() : null;
+  if (!ref?.id) return [];
+  // The runtime reads the credential of the version the document holds.
+  const { key } = assetDependency({ id: ref.id, pin: ref.pin });
+  return (await import('../../lib/recording-provenance.ts')).recordingsOfAsset(ta.host, key);
 }
 
 /** Paint the pre-export lines: which tunes and recordings the credential will record. Hidden when none. */

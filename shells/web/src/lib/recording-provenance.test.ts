@@ -11,14 +11,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { packWav, parseWav } from '@lolly/engine';
-import { embedC2pa, GENERATED_SOURCE_TYPE } from '../../../../engine/src/c2pa.ts';
+import { embedC2pa, generateSigner, GENERATED_SOURCE_TYPE } from '../../../../engine/src/c2pa.ts';
 import { extractC2paStore, prepareC2paIngredientFromStore, verifyC2pa } from '../../../../engine/src/c2pa-verify.ts';
-import { momentSpan } from '../../../../engine/src/recording-moments.ts';
+import { momentSpan, type MomentSpan } from '../../../../engine/src/recording-moments.ts';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
+import { encodeAssetVersion } from '../../../../engine/src/asset-version.ts';
 import { trimMedia } from '../bridge/media-trim.ts';
 import { momentRows, type MomentRow, type RecordingHost } from '../pro/recording-rows.ts';
+import type { ActionsCtx } from '../views/tool-actions/context.ts';
+import { toolAudioRef } from '../views/tool-actions/audio.ts';
+import { fillSongNote } from '../views/tool-actions/notes.ts';
+import { encodeMp3, renderAudioExport } from './audio-encode.ts';
 import { recordingNoteLine, recordingRecordLines, recordingsOfAsset } from './recording-provenance.ts';
 import { recordedSourceNames } from './tune-provenance.ts';
 
@@ -30,18 +37,20 @@ const sha = (b: Uint8Array): string => createHash('sha256').update(b).digest('he
 const generatorInfo = { name: 'Recorder', version: '1' };
 
 /** Cut one Audiogram's clip from a recording and return the bytes that were stored. */
-async function cut(bytes: Uint8Array, credentials = true): Promise<Uint8Array> {
+async function cut(bytes: Uint8Array, credentials = true, { name = 'Team talk.wav', span = momentSpan(words, 7, 13)!, identity }: { name?: string; span?: MomentSpan; identity?: unknown } = {}): Promise<Uint8Array> {
   const stored = new Map<string, Blob>();
   const host = {
     media: { trim: trimMedia },
+    ...(identity ? { identity } : {}),
     profile: { get: async () => ({ firstname: 'Ada', lastname: 'Private', useDetails: false }) },
     assets: {
       get: async (id: string) => ({ id, url: `blob:${id}` } as AssetRef),
       _uploadUserAsset: async (r: { id: string; blob: Blob }) => { stored.set(r.id, r.blob); },
     },
   } as unknown as RecordingHost;
-  const file = new File([bytes as BlobPart], 'Team talk.wav', { type: 'audio/wav' });
-  await momentRows({ file, words, granularity: 'word' }, [momentSpan(words, 7, 13)!], { quotes: false, audiograms: true, credentials }, {
+  const file = new File([bytes as BlobPart], 'placeholder.wav', { type: 'audio/wav' });
+  Object.defineProperty(file, 'name', { value: name });
+  await momentRows({ file, words, granularity: 'word' }, [span], { quotes: false, audiograms: true, credentials }, {
     host, newRow: (): MomentRow => ({ toolId: '', manifest: null, values: {} }), loadManifest: async (id) => ({ id } as ToolManifest),
   });
   assert.equal(stored.size, 1);
@@ -105,13 +114,80 @@ test('a credential that does not check out is reported, never passed on', async 
 test('no clip is stored when its credential cannot be written', async () => {
   let stored = 0;
   const host = {
-    media: { trim: async () => ({ bytes: new Uint8Array([1]), mime: 'audio/wav', durationAfter: 1 }) },
+    media: { trim: async () => ({ bytes: new Uint8Array([1]), mime: 'audio/wav', durationBefore: 10, durationAfter: 1 }) },
     assets: { get: async () => null, _uploadUserAsset: async () => { stored++; } },
   } as unknown as RecordingHost;
   await assert.rejects(momentRows({ file: new File([plain as BlobPart], 'a.wav'), words, granularity: 'word' }, [momentSpan(words, 0, 6)!],
     { quotes: false, audiograms: true, credentials: true },
     { host, newRow: (): MomentRow => ({ toolId: '', manifest: null, values: {} }), loadManifest: async (id) => ({ id } as ToolManifest) }), /could not be added/);
   assert.equal(stored, 0);
+});
+
+test('a certificate that has not started is a failed check, not an old record', async () => {
+  const early = await embedC2pa(plain, 'wav', { title: 'Early', claimGenerator: 'Recorder', generatorInfo,
+    dates: { notBefore: new Date('2125-01-01'), notAfter: new Date('2126-01-01') } });
+  const [source] = (await verifyC2pa(await cut(early))).ingredients!;
+  assert.equal(source!.credentialed, false);
+  assert.match(source!.description!, /did not pass the check/);
+});
+
+test('the cut ends where the recording ends', async () => {
+  const late = [{ text: 'Done.', start: 9, end: 9.95 }];
+  const clip = await cut(plain, true, { span: { ...momentSpan(late, 0, 0)!, from: 13, to: 13 } });
+  assert.match(String((await verifyC2pa(clip)).history!.at(-1)!.description), /to 10\.0 s$/);
+});
+
+test('a folder in the name of the file is left out of the clip', async () => {
+  const clip = await cut(plain, true, { name: 'Payroll/2026\\Team talk.wav' });
+  assert.equal((await verifyC2pa(clip)).ingredients![0]!.title, 'Team talk.wav');
+  const text = Buffer.from(clip).toString('latin1');
+  for (const folder of ['Payroll', '2026\\']) assert.equal(text.includes(folder), false, folder);
+});
+
+test('a signature that does not check out stores no clip', async () => {
+  const good = await generateSigner(), other = await generateSigner();
+  await assert.rejects(cut(plain, true, { identity: { signer: async () => ({ ...good, privateKey: other.privateKey }) } }), /could not be added/);
+});
+
+test('a signed clip exported unchanged with credentials off carries nothing of them', async () => {
+  const clip = await cut(plain);
+  const fetchBytes = async (): Promise<ArrayBuffer> => clip.slice().buffer;
+  const out = new Uint8Array(await (await renderAudioExport('wav', { audio: { url: 'x' }, dropCredential: true, fetchBytes })).arrayBuffer());
+  assert.equal((await verifyC2pa(out)).found, false);
+  assert.equal(Buffer.from(out).includes('Team talk'), false);
+  assert.deepEqual(parseWav(out).channels[0], parseWav(clip).channels[0]);
+  const kept = await renderAudioExport('wav', { audio: { url: 'x' }, fetchBytes });
+  assert.deepEqual(new Uint8Array(await kept.arrayBuffer()), clip, 'the plain pass-through is unchanged');
+  const bare = await renderAudioExport('wav', { audio: { url: 'x' }, dropCredential: true, fetchBytes: async () => plain.slice().buffer });
+  assert.deepEqual(new Uint8Array(await bare.arrayBuffer()), plain, 'a file with no credential is handed back as it is');
+  assert.match(readFileSync(new URL('../bridge/export.ts', import.meta.url), 'utf8'), /dropCredential: !opts\.c2pa \|\| format === 'wav'/);
+});
+
+test('a signed MP3 loses its credential and keeps its sound', async () => {
+  const mp3 = new Uint8Array(await (await encodeMp3(parseWav(plain))).arrayBuffer());
+  const signed = await embedC2pa(mp3, 'mp3', { title: 'Team talk', claimGenerator: 'Recorder', generatorInfo });
+  const out = new Uint8Array(await (await renderAudioExport('mp3', { audio: { url: 'x' }, dropCredential: true,
+    decode: async () => parseWav(plain), fetchBytes: async () => signed.slice().buffer })).arrayBuffer());
+  assert.equal((await verifyC2pa(out)).found, false);
+  assert.deepEqual(out, mp3, 'no second encode');
+});
+
+test('the sheet reads the version of the clip the document holds', async () => {
+  const held = extractC2paStore(await cut(plain))!;
+  const asked: string[] = [];
+  const pin = { version: '1.0.0' };
+  const ta = {
+    formatEl: { value: 'mp4' }, hasToolAudioInput: true, c2paInitOn: true, c2paFormats: ['mp4'],
+    formatRules: { isVideoFmt: () => true }, audio: { toolAudioRef: () => ({ id: 'user/audio/a.wav', format: 'wav', pin }) },
+    host: { assets: { get: async () => null, credential: async (id: string) => { asked.push(id); return held; } } },
+    el: new JSDOM('<div><div data-song-note></div></div>').window.document.body,
+  } as unknown as ActionsCtx;
+  Object.assign(globalThis, { document: ta.el!.ownerDocument });
+  await fillSongNote(ta);
+  assert.deepEqual(asked, [encodeAssetVersion('user/audio/a.wav', pin)]);
+  assert.deepEqual(ta.recordingNoteNames, ['Team talk.wav']);
+  const model = [{ type: 'asset', assetType: 'audio', value: { id: 'user/audio/a.wav', pin } }];
+  assert.deepEqual(toolAudioRef({ runtime: { getModel: () => model } } as unknown as ActionsCtx)?.pin, pin);
 });
 
 test('the export sheet names the recording from the clip, and the file is read for it after', async () => {

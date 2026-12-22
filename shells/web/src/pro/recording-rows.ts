@@ -11,7 +11,7 @@ import { momentWords, type MomentSpan } from '../../../../engine/src/recording-m
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { formatCaptions } from '../lib/caption-format.ts';
 import type { DerivedHost } from '../lib/derived-asset.ts';
-import { recordingCutStep, recordingSource, type RecordingSource } from '../lib/recording-provenance.ts';
+import { recordingCutStep, recordingFileName, recordingSource, type RecordingSource } from '../lib/recording-provenance.ts';
 import { t } from '../i18n.ts';
 
 /** Room around a cut, so the first and last sounds are whole. Never into a neighbouring word. */
@@ -51,19 +51,21 @@ export function momentCut(words: readonly SpeechWordTiming[], span: MomentSpan):
 
 /** The file's name without its extension. */
 export function recordingName(file: File): string {
-  return file.name.replace(/\.[a-z0-9]{1,5}$/i, '') || file.name;
+  const name = recordingFileName(file);
+  return name.replace(/\.[a-z0-9]{1,5}$/i, '') || name;
 }
 
 interface Clip { cut: { start: number; end: number }; id: string; name: string }
 
 /** Sign one clip. Throws when nothing was written, so a promised credential is never missing. */
-async function signClip(host: RecordingHost, clip: Blob, source: RecordingSource, { cut, name }: Clip): Promise<Blob> {
+async function signClip(host: RecordingHost, clip: Blob, source: RecordingSource, cut: Clip['cut'], name: string): Promise<Blob> {
   const { stampDerivedC2pa } = await import('../bridge/export.ts');
   const signed = await stampDerivedC2pa(host as HostV1, clip, 'wav', {
     title: name, tool: 'Batch', actions: [recordingCutStep(source, cut)], ingredients: [source.ingredient],
   });
-  // The same blob comes back when no credential was written.
-  if (signed === clip) throw new Error(t('Content Credentials could not be added'));
+  // The same blob comes back when no credential was written, and a signer can write a bad one.
+  const { verifyC2pa } = await import('../../../../engine/src/c2pa-verify.ts');
+  if (signed === clip || (await verifyC2pa(new Uint8Array(await signed.arrayBuffer()))).state !== 'valid') throw new Error(t('Content Credentials could not be added'));
   return signed;
 }
 
@@ -82,7 +84,10 @@ async function storeClips(host: RecordingHost, rec: Recording, clips: readonly C
     check();
     const clip = await trim.call(host.media, bytes, { ...item.cut, audioOnly: 'wav', sourceName: rec.file.name, sourceMime: rec.file.type });
     const blob = new Blob([clip.bytes as BlobPart], { type: clip.mime });
-    sounds.push({ blob: source ? await signClip(host, blob, source, item) : blob, durationMs: Math.round(clip.durationAfter * 1000) });
+    // The cut asks for a little room after the last word, which the recording may not have.
+    const end = Math.min(item.cut.end, clip.durationBefore);
+    const kept = { start: Math.max(0, end - clip.durationAfter), end };
+    sounds.push({ blob: source ? await signClip(host, blob, source, kept, item.name) : blob, durationMs: Math.round(clip.durationAfter * 1000) });
   }
   const refs: AssetRef[] = [], tried: string[] = [];
   try {

@@ -26,6 +26,11 @@ export interface RecordingSource {
   ingredient: IngredientCredential | SourceIngredient;
 }
 
+/** The file's own name: a folder a File carries in its name is private. */
+export function recordingFileName(file: { name: string }): string {
+  return (file.name.split(/[\\/]/).pop()?.trim() || 'Recording').slice(0, MAX_NAME);
+}
+
 /** Read a recording once, for all of the clips cut from that file. */
 export async function recordingSource(file: { name: string; type: string }, bytes: Uint8Array): Promise<RecordingSource> {
   const [{ verifyC2pa, prepareC2paIngredient }, { isExpiredOnly }] = await Promise.all([
@@ -33,10 +38,12 @@ export async function recordingSource(file: { name: string; type: string }, byte
   ]);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
   const sha256 = Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
-  const name = (file.name.split(/[\\/]/).pop()?.trim() || 'Recording').slice(0, MAX_NAME);
+  const name = recordingFileName(file);
   const report = await verifyC2pa(bytes);
   // Lolly's own on-device certificates last days, so an old one is still a good record.
-  const own = report.state === 'valid' || isExpiredOnly(report) ? prepareC2paIngredient(bytes) : null;
+  // The same check fails for a certificate that has not started, and that one is no record.
+  const lapsed = isExpiredOnly(report) && Date.parse(report.signer?.notAfter ?? '') < Date.now();
+  const own = report.state === 'valid' || lapsed ? prepareC2paIngredient(bytes) : null;
   if (own) return { name, sha256, ingredient: { ...own, title: own.title || name, relationship: 'parentOf' } };
   return { name, sha256, ingredient: {
     credential: 'none', title: name, relationship: 'parentOf', instanceId: `sha256:${sha256}`,
