@@ -133,6 +133,21 @@ function extent(s: IconShape): IconPoint[] {
   }
 }
 
+/** The ink a drawing would take if no stroke crossed another, as a share of the grid. */
+function roughInk(shapes: IconShape[]): number {
+  const length = (s: IconShape): number => {
+    switch (s.shape) {
+      case 'line': case 'curve': return s.points.reduce((sum, p, i) => {
+        const from = i ? s.points[i - 1]! : s.closed ? s.points.at(-1)! : p;
+        return sum + Math.hypot(p[0] - from[0], p[1] - from[1]);
+      }, 0);
+      case 'box': return 2 * (s.width + s.height);
+      default: return 2 * Math.PI * s.radius;
+    }
+  };
+  return shapes.reduce((sum, s) => sum + length(s), 0) * ICON_STROKE / ICON_GRID ** 2;
+}
+
 /** Fit the drawing to the grid: its longer side fills the live area, and it sits in the middle. */
 function fit(shapes: IconShape[]): IconShape[] | null {
   const all = shapes.flatMap(extent);
@@ -209,7 +224,7 @@ function outline(shapes: IconShape[]): string | null {
 export function drawIcon(raw: unknown): IconDrawResult {
   const read = readIconShapes(raw), shapes = read && fit(read);
   if (!shapes) return { ok: false, fault: 'unreadable' };
-  if (shapes.reduce((sum, s) => sum + ('points' in s ? s.points.length : 0), 0) > MAX_ALL_POINTS) return { ok: false, fault: 'crowded' };
+  if (shapes.reduce((sum, s) => sum + ('points' in s ? s.points.length : 0), 0) > MAX_ALL_POINTS || roughInk(shapes) > 1.2) return { ok: false, fault: 'crowded' };
   if (new Set(shapes.map(s => s.part)).size < 2) return { ok: false, fault: 'one-part' };
   const base = outline(shapes.filter(s => s.part === 'base')), accent = outline(shapes.filter(s => s.part === 'accent'));
   if (!base || !accent) return { ok: false, fault: 'unreadable' };

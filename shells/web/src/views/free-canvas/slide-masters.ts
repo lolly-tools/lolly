@@ -405,6 +405,7 @@ export async function newSlideFromArchetype(
   const made = fc.document.withNewFrameOrder(boxes, frame);
   let nextBoxes = [...made.boxes, made.box, ...layers];
   if (afterId) nextBoxes = orderAfter(fc, nextBoxes, frameId, afterId);
+  nextBoxes = numberSlides(fc, loaded, boxes, nextBoxes);
   fc.frameStepId = frameId;
   fc.selection = new Set(fc.stageEl?.dataset?.designViewMode === 'slide' ? [] : [frameId]);
   fc.select.commit(nextBoxes);

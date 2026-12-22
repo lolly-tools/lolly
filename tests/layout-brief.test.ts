@@ -80,6 +80,17 @@ test('no figure, address or qualifier is lost or changed', () => {
   }
   const answer = (title: string, brief: string) => readBriefAnswer({ kind: 'statement', title, text: '', items: [], pictures: 0 }, brief);
   for (const [title, brief] of [['Up 15%', 'Up 1.5%'], ['5 million lost', '-5 lost'], ['Write b@example.org', 'Write a@example.com']] as const) assert.equal(answer(title, brief), null, title);
+  for (const [title, brief] of [['Save .75%', 'Explain our discount'], ['The limit is 5 tonnes', 'Explain the 5 kg limit'], ['Book at fake.example.org', 'Explain how to book'], ['Book:https://fake.example', 'Explain how to book']] as const) assert.equal(answer(title, brief), null, title);
+  assert.match(line(readBriefWords('Thanks https://example.com/Invite'))!, /com\/Invite/);
+  assert.equal(line(readBriefWords('Title: $1.5 million raised. We did it.')), 'text / $1.5 million raised / We did it. /  / 0');
+  assert.match(line(readBriefWords('Our changes -5% sales, 10% costs and 20% fees'))!, /Our changes \/ {2}\/ -5%=sales/);
+  assert.equal(line(readBriefWords('Team: 1 coach; 2 players')), 'numbers / Team /  / 1=coach|2=players / 0');
+  assert.equal(line(readBriefWords('Steps: 1. 2 cups flour 2. 3 cups milk 3. Mix')), 'steps / Steps /  / 2 cups flour|3 cups milk|Mix / 0');
+  assert.equal(readBriefWords('Forecast: - 5 degrees overnight'), null);
+  for (const words of ['Poster only for members, 7 pm', 'Chart of sales with a note that 2024 is excluded', 'Main point for 2025 only: fewer delays']) {
+    const kept = line(readBriefWords(words))?.toLowerCase() ?? words.toLowerCase();
+    for (const word of ['only', 'excluded', '2025']) if (words.includes(word)) assert.ok(kept.includes(word), words);
+  }
   assert.ok(answer('1,200 seats', '1200 seats') && answer('Write a@example.com', 'Write a@example.com.'));
 });
 

@@ -76,13 +76,17 @@ export function layoutBriefPrompt(brief: string): string {
 }
 
 const clean = (v: unknown, max: number): string => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
-/** Each figure with its sign, currency, decimals and unit, so 1.5% is not 15% and 5 is not 5 million. */
-const figuresIn = (s: string): string[] => [...s.matchAll(/(?<![\p{L}\p{N}.,])([-−]?)([£$€]?)(\d+(?:[.,]\d+)*)(?:\s?(%|(?:million|billion|thousand|bn|[kmb])(?![\p{L}\p{N}])))?/giu)]
-  .map(m => `${m[1] ? '-' : ''}${m[2]}${m[3]!.replace(/,(?=\d{3}(?!\d))/g, '')}${(m[4] ?? '').toLowerCase()}`);
-const addressesIn = (s: string): string[] => s.toLowerCase().split(/[\s,;()<>"“”]+/).filter(w => /.@.|^https?:|^www\./.test(w)).map(w => w.replace(/[.:!?]+$/, ''));
+const UNIT = '%|million|billion|thousand|bn|kg|mg|lbs?|tons?|tonnes?|grams?|km|cm|mm|ml|metres?|meters?|miles?|litres?|liters?|seconds?|mins?|minutes?|hours?|days?|weeks?|months?|years?|degrees?|times|am|pm|[kmbglx]';
+const FIGURES = new RegExp(`(?<![\\p{L}\\p{N}.,])([-−]?)([£$€]?)(\\d+(?:[.,]\\d+)*|\\.\\d+)(?:[\\s-]?(${UNIT})(?![\\p{L}\\p{N}]))?`, 'giu');
+/** Each figure with its sign, currency, decimals and unit, so 1.5% is not 15% and 5 kg is not 5 tonnes. */
+const figuresIn = (s: string): string[] => [...s.matchAll(FIGURES)]
+  .map(m => `${m[1] ? '-' : ''}${m[2]}${m[3]!.replace(/,(?=\d{3}(?!\d))/g, '').replace(/^\./, '0.')}${(m[4] ?? '').toLowerCase().replace(/(?<=..)s$/, '')}`);
+const addressesIn = (s: string): string[] => s.split(/[\s,;()<>"“”]+|:(?!\/\/)/).filter(w => /.@.|^https?:|^www\./i.test(w)).map(w => w.replace(/[.!?]+$/, ''));
+/** Anything that reads as an address or a site's name, with or without a scheme. */
+const sitesIn = (s: string): string[] => [...addressesIn(s), ...(s.match(/[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu) ?? []).filter(w => /\.\p{L}{2,}$/u.test(w))];
 const wordsIn = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 /** "1. warm the milk 2. stir" counts its own list; "1 coach, 2 players" counts people. */
-const countsItsList = (brief: string): boolean => /(?:^|\s)1[.)]\s/.test(brief) || !/,\s*(?:and\s+)?2\s/.test(brief);
+const countsItsList = (brief: string): boolean => /(?:^|\s)1[.)]\s/.test(brief) || !/[,;]\s*(?:and\s+)?2\s/.test(brief);
 const same = (a: string, b: string): boolean => a.localeCompare(b, 'en', { sensitivity: 'base' }) === 0;
 
 /**
@@ -107,15 +111,14 @@ export function readBriefAnswer(raw: unknown, brief: string): LayoutBrief | null
   const known = new Set(figuresIn(brief));
   const words = [read.title, read.text, ...items.flatMap(i => [i.label, i.text])].join(' ');
   if (figuresIn(words).some(n => !known.has(n))) return null;
-  const addresses = new Set(addressesIn(brief));
-  if (addressesIn(words).some(a => !addresses.has(a))) return null;
+  if (sitesIn(words).some(a => !brief.includes(a))) return null;
   return settle(read, brief);
 }
 
 // ── what the content itself settles, whoever read it ─────────────────────────
 
 const SIDES = /^(?:old|new|before|after|pros?|cons?|for|against|then|now|with|without|do|don['’]t)\b/i;
-const FIGURE = /^[£$€]?\d[\d,.]*\s?(?:%|[kKmMbB]\b)?\+?/;
+const FIGURE = /^[-−]?[£$€]?\d[\d,.]*\s?(?:%|[kKmMbB]\b)?\+?/;
 const TIME = /^\d{1,2}(?:[:.]\d{2}\s?(?:am|pm)?|\s?(?:am|pm))\b/i;
 const YEAR = /^(?:c\.?\s?)?[12]\d{3}$/;
 
@@ -151,6 +154,8 @@ function settle(b: LayoutBrief, brief: string): LayoutBrief | null {
     b = { ...b, text: [b.text, ...(kind === 'pictures' ? [] : more)].filter(Boolean).join('\n') };
     items = [];
   }
+  // Design reads a leading dash or "1." as a list marker, which would take a minus sign away.
+  if ([b.title, b.text, ...items.flatMap(i => [i.label, i.text])].some(v => /^(?:[-•*]|\d+[.)])\s/.test(v))) return null;
   let { title, text: body } = b;
   if (!title && body) { title = body; body = ''; }
   if (kind === 'quote' && !body) return null;
@@ -163,7 +168,7 @@ function settle(b: LayoutBrief, brief: string): LayoutBrief | null {
 
 const COUNTS: Record<string, number> = { one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 /** Words that tell Lolly what to do and are not part of the page. */
-const LEAD = /^(?:please\s+)?(?:(?:make|create|add|show|write|do|give me|i need|i want|set out|lay out|draw)\s+)?(?:(?:me|us)\s+)?(?:(?:a|an|the|one)\s+)?(?:(?:opening|first|title|cover|last|closing|final|next|new|big|huge|single|full)\s+)*(?:slide|page|poster|flyer|card|layout|sheet|screen)s?\b\s*(?:(?:for|about|with|that says|saying|which says|to say|on|of|called|:|,)\s*)?/i;
+const LEAD = /^(?:please\s+)?(?:(?:make|create|add|show|write|do|give me|i need|i want|set out|lay out|draw)\s+)?(?:(?:me|us)\s+)?(?:(?:a|an|the|one)\s+)?(?:(?:opening|first|title|cover|last|closing|final|next|new|big|huge|single|full)\s+)*(?:slide|page|poster|flyer|card|layout|sheet|screen)s?\b\s*(?:(?:(?:for|about|with|that says|saying|which says|to say|on|of|called)\b|:|,)\s*)?/i;
 const VERB = /^(?:please\s+)?(?:show|say|announce|explain|tell people|list|compare)\s+(?:that\s+)?/i;
 
 function splitList(s: string): string[] {
@@ -212,7 +217,7 @@ function byRule(brief: string): LayoutBrief | null {
   if (quote) return done('quote', quote[1]!, quote[2]!, [], 0, /^(?:quote|testimonial|from|by|said)$/);
 
   // Title and text given by name.
-  const named = /\btitle:\s*([^\n.]+)[.\n]\s*([\s\S]*)$/i.exec(brief);
+  const named = /\btitle:\s*(.+?)(?:\.\s+|\n)([\s\S]*)$/i.exec(brief);
   if (named) return done(/\b(?:opening|first|cover|title)\s+(?:slide|page)/i.test(brief) ? 'cover' : 'text', named[1]!, named[2]!, [], 0, /^title$/);
   if (/^(?:.{0,40}\bsays?\s+)?thank(?:s| you)\b/i.test(rest)) {
     const plain = done('thanks', 'Thank you', addressesIn(brief)[0] ?? '', [], 0, /^(?:thanks|says?|that|has|with|give|end|address|email|contact)$/);
@@ -227,7 +232,7 @@ function byRule(brief: string): LayoutBrief | null {
   const captioned = /^(?:an?\s+|the\s+|our\s+|one\s+)?(?:photo|picture|image)\b[^:]*:\s*([\s\S]+)$/i.exec(rest) ?? /^(?:an?\s+|the\s+|one\s+)?(?:photo|picture|image)\b.*?\bwith the (?:words|text|title|line)\s+([\s\S]+)$/i.exec(rest);
   if (captioned) return done('statement', captioned[1]!, '', [], 1, undefined, captioned[1]);
   if (count) return null;
-  const chart = /^(?:an?\s+)?((?:bar|line|pie|area|column)\s+chart|chart|graph|table)\s+(?:of|for|showing)\s+([^:]+?)(?:,?\s+(?:with|and)\s+(?:a|one)\s+(?:line|sentence|note)\b.*)?$/i.exec(rest);
+  const chart = /^(?:an?\s+)?((?:bar|line|pie|area|column)\s+chart|chart|graph|table)\s+(?:of|for|showing)\s+([^:]+?)(?:,?\s+(?:with|and)\s+(?:a|one)\s+(?:line|sentence|note)\s+about\b.*)?$/i.exec(rest);
   if (chart) return done(/table/i.test(chart[1]!) ? 'table' : 'chart', chart[2]!, '', [], 0, undefined, chart[2]);
 
   // Two named sides: "Old: 42 minutes. New: 25 minutes."
@@ -252,7 +257,7 @@ function byRule(brief: string): LayoutBrief | null {
   const colon = /^([^:]{2,120}):\s+([\s\S]+)$/.exec(rest);
   if (colon) {
     const title = colon[1]!, tail = colon[2]!;
-    const numbered = tail.split(/\s+(?=\d[.)]?\s)/).map(p => /^(\d)[.)]?\s+(.+)$/.exec(p));
+    const numbered = tail.split(/^1[.)]\s/.test(tail) ? /\s+(?=\d[.)]\s)/ : /\s+(?=\d\s)/).map(p => /^(\d)[.)]?\s+(.+)$/.exec(p));
     const inOrder = numbered.length > 1 && countsItsList(tail) && numbered.every((m, i) => Number(m?.[1]) === i + 1);
     const parts = inOrder ? numbered.map(m => m![2]!.trim().replace(/[.,;]$/, '')) : splitList(tail);
     const digits = inOrder ? /^[1-9]$/ : undefined;
@@ -260,7 +265,7 @@ function byRule(brief: string): LayoutBrief | null {
     if (parts.length < 2) {
       if (/^(?:(?:one|a)\s+)?(?:(?:huge|big|single|large)\s+)?(?:number|figure)$/i.test(title)) return byRule(tail);
       const point = /^(?:the\s+)?(?:one|only|main|key)\s+(?:thing|point|message|idea|takeaway|fact)\b/i.test(title);
-      return done('statement', point ? tail : title, point ? '' : tail, [], 0, undefined, point ? tail : rest);
+      return done('statement', point ? tail : title, point ? '' : tail, [], 0, point ? /^(?:one|only|main|key|thing|point|message|idea|takeaway|fact|to|remember|know|is|for|you|everyone)$/ : undefined);
     }
     const dated = parts.map(p => /^(.*?)\s*\b((?:c\.?\s?)?[12]\d{3})\b\s*(.*)$/.exec(p));
     if (dated.every(Boolean)) return done('timeline', title.replace(/^timeline (?:of|for)\s+/i, ''), '', dated.map(m => ({ label: m![2]!, text: [m![1], m![3]].filter(Boolean).join(' ') })), 0, /^(?:timeline|of|for)$/);
@@ -282,9 +287,9 @@ function byRule(brief: string): LayoutBrief | null {
   }
 
   // We have 14 staff, 3 vans and 220 customers.
-  const counted = splitList(rest.replace(/^.{0,30}?(?=[£$€]?\d)/, ''));
-  if (counted.length > 1 && counted.length <= MAX_ITEMS && counted.every(p => /^[£$€]?\d[\d,.]*\s*[%\p{L}]/u.test(p) && !TIME.test(p))) {
-    const title = /^(.{2,30}?)\s+(?=[£$€]?\d)/.exec(rest)?.[1] ?? '';
+  const counted = splitList(rest.replace(/^(?:.{0,30}?\s)?(?=[-−]?[£$€]?\d)/, ''));
+  if (counted.length > 1 && counted.length <= MAX_ITEMS && counted.every(p => /^[-−]?[£$€]?\d[\d,.]*\s*[%\p{L}]/u.test(p) && !TIME.test(p))) {
+    const title = /^(\D{1,29}[^\d\s-])\s+(?=[-−]?[£$€]?\d)/.exec(rest)?.[1] ?? '';
     return title ? done('numbers', title, '', counted.map(label => ({ label, text: '' }))) : null;
   }
   // Poster for the Winter Concert, 12 December, St Mark's Hall.
@@ -308,11 +313,12 @@ function wanted(b: LayoutBrief): string[] {
   const n = b.items.length;
   const columns = n === 2 ? ['columns-2'] : n === 3 ? ['columns-3'] : n === 4 ? ['grid-2x2', 'columns-4'] : ['grid-3x2'];
   const photo = b.pictures > 0;
+  const several = b.pictures > 1 ? [b.pictures === 2 ? 'images-2' : b.pictures === 3 ? 'images-3' : 'image-grid-2x2'] : [];
   switch (b.kind) {
     case 'cover': return [...(photo ? ['cover-title-image'] : []), 'title'];
     case 'section': return ['section', 'title-only'];
-    case 'statement': return photo ? ['image-and-text', 'split'] : ['main-point', 'section', 'title-only'];
-    case 'text': return photo ? ['image-and-text', 'split'] : ['content'];
+    case 'statement': return photo ? [...several, 'image-and-text', 'split'] : ['main-point', 'section', 'title-only'];
+    case 'text': return photo ? [...several, 'image-and-text', 'split'] : ['content'];
     case 'list': return columns;
     case 'steps': return n <= 4 ? [`steps-${n}`, 'numbered-rows', ...columns] : columns;
     case 'timeline': return n === 5 ? ['timeline', ...columns] : n === 4 ? ['columns-4', 'timeline'] : n === 3 ? ['columns-3', 'timeline'] : columns;
@@ -321,7 +327,7 @@ function wanted(b: LayoutBrief): string[] {
     case 'numbers': return [`stats-${n}`, ...columns];
     case 'quote': return ['quote'];
     case 'compare': return ['comparison', 'columns-2'];
-    case 'pictures': return b.pictures === 1 ? (b.title ? ['visual', 'image-caption'] : ['full-image-plain', 'image-caption']) : b.pictures === 2 ? ['images-2'] : b.pictures === 3 ? ['images-3'] : ['image-grid-2x2'];
+    case 'pictures': return b.pictures === 1 ? (b.title ? ['visual', 'image-caption'] : ['full-image-plain', 'image-caption']) : several;
     case 'chart': return b.text ? ['chart-and-callout', 'chart'] : ['chart'];
     case 'table': return ['table'];
     case 'thanks': return ['closing-thanks', 'section'];

@@ -57,3 +57,10 @@ test('nothing but numbers reaches the file', () => {
   assert.equal(r.shapes.length, 4);
   assert.ok(!iconDrawingSvg(r.drawing, { c1: bad, c2: 'url(x)' }).includes('script'));
 });
+
+test('a drawing that would hold up a server is refused before it is outlined', () => {
+  const shapes = [0, 1, 2, 3].map(i => ({ shape: 'curve', part: i ? 'base' : 'accent', closed: true, points: Array.from({ length: 10 }, (_, k) => k % 2 ? [22, 22 - i - k / 5] : [2, 2 + i + k / 5]) }));
+  const start = performance.now();
+  assert.deepEqual(drawIcon({ shapes }), { ok: false, fault: 'crowded' });
+  assert.ok(performance.now() - start < 100);
+});

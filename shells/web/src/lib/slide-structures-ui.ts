@@ -575,6 +575,8 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
     if (layouts instanceof Promise) {
       void layouts.catch(() => null).then((late) => {
         mine.layouts = late;
+        // Given up on because the words changed: the same words typed again are a new question.
+        if (!late && answered === mine && query.trim() !== words) answered = null;
         if (late?.ids.length && answered === mine && query.trim() === words) draw();
       });
     }
