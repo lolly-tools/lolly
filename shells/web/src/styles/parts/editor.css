@@ -2123,6 +2123,8 @@ button.fc-readout:empty { display: none; }
   max-height: calc(100% - var(--fc-panel-stage-inset) - var(--fc-arch-dock) - var(--stage-reserve-top, 0px));
 }
 .fc-arch-body { display: flex; flex-direction: column; min-height: 0; }
+/* The scroll shadows need an opaque ground to slide off, and this panel is a gradient. */
+.fc-arch-panel .arch-groups { background: none; }
 /* The chooser's heading reads the way Rebrand's does ("Apply layout" over the same grid,
    parts/rebrand-chooser.css .rb-lc-pop-title): a section name in sentence case, not the
    uppercase eyebrow the smaller Design panels use. */

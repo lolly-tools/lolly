@@ -7087,6 +7087,8 @@ async function build() {
   // provenance travels. A missing source is a broken landing page, so warn loudly.
   try { copyFileSync(resolve(repoRoot, 'icon.svg'), resolve(outDir, 'icon.svg')); }
   catch { console.warn('⚠  docs/site: icon.svg missing at repo root - /info/icon.svg will 404'); }
+  // The README's own pictures: the About page is the README, whose image paths are relative to the repository.
+  cpSync(resolve(__dirname, 'readme'), resolve(outDir, 'docs', 'readme'), { recursive: true });
   try { copyFileSync(resolve(repoRoot, 'founded-by.svg'), resolve(outDir, 'founded-by.svg')); } catch {}
 
   // The agent skill (plans/220): skills/lolly/ published verbatim at

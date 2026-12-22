@@ -145504,6 +145504,23 @@ function extent2(s) {
     }
   }
 }
+function roughInk(shapes2) {
+  const length2 = (s) => {
+    switch (s.shape) {
+      case "line":
+      case "curve":
+        return s.points.reduce((sum, p, i) => {
+          const from = i ? s.points[i - 1] : s.closed ? s.points.at(-1) : p;
+          return sum + Math.hypot(p[0] - from[0], p[1] - from[1]);
+        }, 0);
+      case "box":
+        return 2 * (s.width + s.height);
+      default:
+        return 2 * Math.PI * s.radius;
+    }
+  };
+  return shapes2.reduce((sum, s) => sum + length2(s), 0) * ICON_STROKE / ICON_GRID ** 2;
+}
 function fit2(shapes2) {
   const all = shapes2.flatMap(extent2);
   const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
@@ -145571,7 +145588,7 @@ function outline(shapes2) {
 function drawIcon(raw) {
   const read = readIconShapes(raw), shapes2 = read && fit2(read);
   if (!shapes2) return { ok: false, fault: "unreadable" };
-  if (shapes2.reduce((sum, s) => sum + ("points" in s ? s.points.length : 0), 0) > MAX_ALL_POINTS) return { ok: false, fault: "crowded" };
+  if (shapes2.reduce((sum, s) => sum + ("points" in s ? s.points.length : 0), 0) > MAX_ALL_POINTS || roughInk(shapes2) > 1.2) return { ok: false, fault: "crowded" };
   if (new Set(shapes2.map((s) => s.part)).size < 2) return { ok: false, fault: "one-part" };
   const base = outline(shapes2.filter((s) => s.part === "base")), accent = outline(shapes2.filter((s) => s.part === "accent"));
   if (!base || !accent) return { ok: false, fault: "unreadable" };

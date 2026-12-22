@@ -62,7 +62,7 @@ Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp
 }
 ```
 
-In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-nine tools):
+In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the thirty tools):
 
 ```bash
 curl -s -X POST https://lolly.tools/api/mcp \
@@ -98,7 +98,7 @@ Then ask the agent to *"list the Lolly tools"* or *"render the wordmark tool as 
 }
 ```
 
-To check with `curl` (expect a JSON list of the twenty-nine tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
+To check with `curl` (expect a JSON list of the thirty tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
 
 ```bash
 curl -s -X POST https://mcp.lolly.tools/mcp \
@@ -151,7 +151,7 @@ Lolly's own `/openapi.json` describes the render routes of a Lolly instance, whi
 
 ### On your own machine
 
-From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-nine tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
+From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the thirty tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
 
 <!--i:eti-sparkles-->
 ## How an agent uses the server
@@ -179,7 +179,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 :::
 
 <!--i:eti-hammer-->
-## The twenty-nine tools
+## The thirty tools
 
 **Discover and describe:**
 
