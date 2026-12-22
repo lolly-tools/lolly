@@ -86,6 +86,9 @@ copy parameters. Navigating away cancels the fetch.
 | `dpi` | web + CLI | Raster resolution for physical units (default `300`). Ignored for `px` and for vector formats. |
 | `password` | web + CLI | An open password for `pdf` and `zip`, standard tier only, read when a link opens. It deters casual opening and does not protect confidential material. Lolly never writes it into a link. [Exporting](/info/exporting.html#password-protection) |
 | `_text` | web + CLI (`--text=outline`, `--text=live`) | How a vector export writes text across `svg`, `pdf`, `pdf-cmyk` and `emf`. Absent keeps each format's default: `svg` outlines, `pdf` and `pdf-cmyk` embed supported fonts (outlining with hidden searchable text where needed) and `emf` keeps live text records. `_text=outline` outlines text in every format; `_text=live` keeps `<text>` in `svg` and live records in `emf`. `eps`, `dxf` and `wmf` always outline. The CLI forwards the choice to the browser tier whenever a render uses the browser. |
+| `_output` | web only | Set `_output=clean` to open a chromeless audience surface for external displays, OBS browser sources and cast receivers. |
+| `_bg` | web only | Background colour for a clean output surface: `transparent` or a hex colour (`#00ff00`, `#111827`). Invalid values are ignored. |
+| `_channel` | web only | Safe channel identifier (`a-z`, `A-Z`, `0-9`, `.`, `_`, `-`, up to 64 characters) pairing an operator controller with a clean receiver. |
 
 ::: warning A password in a link can stay in your browser's history
 The web app removes `password` from the address when the link opens, but your browser may still remember the address you opened. Type the password in the export panel when you can.

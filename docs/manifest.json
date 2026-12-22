@@ -864,6 +864,21 @@
       "group": "Motion and presenting"
     },
     {
+      "slug": "casting",
+      "title": "Casting, streaming and dual-display output",
+      "src": "casting.md",
+      "description": "Keep audience output clean across external displays, iPhone Duo, OBS browser sources, speaker routing, WHIP live push and opt-in Cast.",
+      "section": "create",
+      "path": "create/casting",
+      "icon": "monitor",
+      "aliases": [],
+      "tools": [
+        "design"
+      ],
+      "contentLicense": "CC-BY-SA-4.0",
+      "group": "Motion and presenting"
+    },
+    {
       "slug": "interactive-pages",
       "title": "Live pages that take the clicker",
       "src": "interactive-pages.md",

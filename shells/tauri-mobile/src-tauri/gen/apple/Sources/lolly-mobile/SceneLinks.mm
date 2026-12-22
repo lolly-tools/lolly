@@ -11,6 +11,7 @@
 
 extern "C" void lolly_ios_attach_os_ai_config(void *configPtr);
 extern "C" void lolly_ios_attach_os_ai_webview(void *webViewPtr);
+extern "C" void lolly_ios_attach_output_webview(void *webViewPtr);
 
 using SceneConnect = void (*)(id, SEL, UIScene *, UISceneSession *, UISceneConnectionOptions *);
 using SceneOpen = void (*)(id, SEL, UIScene *, NSSet<UIOpenURLContext *> *);
@@ -28,6 +29,9 @@ static WKWebView *lollyInitWebView(id self, SEL selector, CGRect frame,
   WKWebView *wv = originalWebViewInit(self, selector, frame, configuration);
   if (wv) {
     lolly_ios_attach_os_ai_webview((__bridge void *)wv);
+    if (configuration.websiteDataStore.isPersistent) {
+      lolly_ios_attach_output_webview((__bridge void *)wv);
+    }
   }
   return wv;
 }

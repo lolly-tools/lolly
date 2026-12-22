@@ -21,6 +21,7 @@ mod native_view_tabs;
 mod nearby;
 mod oauth;
 mod os_ai;
+mod output_server;
 mod presentation_windows;
 #[cfg(feature = "presentation-probe")]
 mod presentation_probe;
@@ -235,6 +236,10 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             live_server::live_set,
             live_server::live_next,
             live_server::live_reply,
+            // Loopback SSE output server for OBS Browser Sources and overlays.
+            output_server::output_server_start,
+            output_server::output_server_stop,
+            output_server::output_server_publish,
             // Ask an agent (device agents without local MCP): find the agent CLIs,
             // apps and local model servers on this device, and run a CLI headless
             // from a fixed template with no tools (agents.rs). GUI only, like the
