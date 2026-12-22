@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:40585842-90bc-4708-8607-0637b1a728c5",
+  "serialNumber": "urn:uuid:c83477fc-fb07-4bf4-8ac3-466d1ff835da",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-21T09:30:15.564Z",
+    "timestamp": "2026-12-22T06:54:00.905Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -31273,22 +31273,15 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/entities@6.0.1",
+      "bom-ref": "pkg:npm/entities@9.0.0",
       "name": "entities",
-      "version": "6.0.1",
-      "purl": "pkg:npm/entities@6.0.1",
+      "version": "9.0.0",
+      "purl": "pkg:npm/entities@9.0.0",
       "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
-        }
-      ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "68df7b357585e805814da85f54e22b07f352864ce2e47ec5f6bd6cf660f77038f82a8e5fdaa86156860c89b5c5ec694bbde6ff0f68a859acbc97123ded57a7de"
+          "content": "a0914d0c98379133f0003d5c367dbe5a652ae30168a34f67a5cdd875fd43ec40f8b264625abb0a9da2f1ca4ad35a0c8611cbac73cecfe5dc650257a897d92992"
         }
       ]
     },
@@ -33693,10 +33686,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/parse5@7.3.0",
+      "bom-ref": "pkg:npm/parse5@8.1.1",
       "name": "parse5",
-      "version": "7.3.0",
-      "purl": "pkg:npm/parse5@7.3.0",
+      "version": "8.1.1",
+      "purl": "pkg:npm/parse5@8.1.1",
       "scope": "required",
       "licenses": [
         {
@@ -33708,7 +33701,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2089ef53b7da6e5df8aa68bd818f17395c61632332b87db150da5bdaaf3f63eef9e762a57a3911beabc3d7d9cca145bfb901866ea36903a4ee7eee452f905983"
+          "content": "11c47fe960dc53b6f6377bd04b12802c293d9571ad50c4315e2a34d3c38430113491abeeffb24b7c111e14fce2e379cca950d26c49f74022be04c09cf733bfff"
         }
       ]
     },

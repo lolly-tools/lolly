@@ -42,6 +42,9 @@ allowBuilds:
   # authorised here if a later release loses one of those guards.
   '@modelcontextprotocol/inspector': false
 overrides:
+  # jsdom 26 requests parse5 7 and requires CommonJS on Vercel. Upgrade the
+  # pin and its generated require entry together (vercel-runtime-require.test.ts).
+  'jsdom@26.1.0>parse5': '8.1.1'
   'source-map-js': '^1.2.2'
   'proxy-addr': '^2.0.8'
   '@modelcontextprotocol/client': '^2.3.0'
@@ -81,3 +84,5 @@ overrides:
   # lookup on the same revision, including for the workspace packages that ask for a
   # much older floor (shells/cli, shells/tui, packages/node-shell, services/mcp).
   'playwright-core': '$playwright'
+patchedDependencies:
+  parse5@8.1.1: patches/parse5@8.1.1.patch
