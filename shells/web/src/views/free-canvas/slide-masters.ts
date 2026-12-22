@@ -382,7 +382,7 @@ export async function newSlideFromArchetype(
   archetypeId: ArchetypeRefV1,
   afterId?: string
 ): Promise<string | null> {
-  const { cfg, frameCfg } = fc;
+  const { frameCfg } = fc;
   if (!frameCfg) return null;
   const loaded = await loadMaster(fc);
   if (!loaded || fc.disposed) return null;
