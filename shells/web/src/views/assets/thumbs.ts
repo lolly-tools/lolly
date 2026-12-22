@@ -46,13 +46,13 @@ import { fontThumbHtml } from '../../lib/font-thumb.ts';
 
 // `asSpan` renders the thumbnail with span-only markup (for nesting inside a <button>);
 // otherwise a plain <img>/<div>. Both are used: tiles nest it in the open-details button.
-export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = false): string {
+export function thumbHtml(cat: CatCtx, ref: AssetRef, asSpan = false, full = false, deferShared = false): string {
   const tag = asSpan ? 'span' : 'div';
   // A connected library's tile draws its small thumb, or the SVG itself for a
   // vector (lib/asset-thumb-src.ts), so a DAM logo stays crisp at any tile size.
   if (ref.meta?.provider && typeof ref.meta.thumbUrl === 'string' && ref.meta.thumbUrl
     && (!full || ref.type === 'font' || ref.type === 'data')) {
-    return full ? `<img class="cat-thumb" src="${escapeText(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">` : thumbImgHtml(ref, 'cat-thumb');
+    return full ? `<img class="cat-thumb" src="${escapeText(ref.meta.thumbUrl)}" alt="" loading="lazy" decoding="async">` : thumbImgHtml(ref, 'cat-thumb', { deferShared });
   }
   if (ref.type === 'font') return fontThumbHtml(ref, 'cat-thumb cat-thumb-stub', tag);
   if ((ref.original?.format ?? ref.format) === 'mogrt' && typeof ref.meta?.posterUrl === 'string')
@@ -539,7 +539,7 @@ export async function persistAiSignals(cat: CatCtx, ref: AssetRef, panel: TextSi
     reflectAiChipInPlace(cat, ref);
   } catch { /* best-effort persistence - the on-screen analysis already told the user */ }
 }
-export function assetTile(cat: CatCtx, ref: AssetRef): string {
+export function assetTile(cat: CatCtx, ref: AssetRef, shared = false): string {
   const { selected } = cat;
   const base = assetBaseId(ref.id);
   const fav = cat.favSet.has(base);
@@ -565,7 +565,7 @@ export function assetTile(cat: CatCtx, ref: AssetRef): string {
         <button type="button" class="tile-menu-btn cat-tile-menu" data-tile-menu="${escapeText(ref.id)}" aria-haspopup="menu" aria-label="${escapeText(tRaw('Actions for {name}', { name }))}" title="${escapeText(t('More actions'))}">${icon('menu')}</button>${ref.type === 'audio' ? `
         <button type="button" class="cat-tile-play" data-audio-play="${escapeText(ref.id)}" aria-pressed="false" aria-label="${escapeText(tRaw('Play {name}', { name }))}" title="${escapeText(t('Play'))}">${PLAY_ICON}</button>` : ''}
         <button type="button" class="cat-tile-open" data-open="${escapeText(ref.id)}" data-describedby="${escapeText(assetDetailsId(ref))}"${cat.catLayout === 'grid' ? '' : ` aria-describedby="${escapeText(assetDetailsId(ref))}"`} aria-label="${escapeText(tRaw('View {name} details', { name }))}">
-          <span class="cat-tile-fig">${thumbHtml(cat, ref, true)}</span>
+          <span class="cat-tile-fig">${thumbHtml(cat, ref, true, false, shared)}</span>
           <span class="cat-tile-cap">
             <span class="cat-tile-name" title="${escapeText((() => {
               const added = assetAddedAt(ref);
@@ -599,6 +599,7 @@ export function thumbsOps(cat: CatCtx) {
     reflectGenAiInPlace: bindOp(cat, reflectGenAiInPlace),
     reflectAiChipInPlace: bindOp(cat, reflectAiChipInPlace),
     persistAiSignals: bindOp(cat, persistAiSignals),
-    assetTile: bindOp(cat, assetTile),
+    assetTile: (ref: AssetRef) => assetTile(cat, ref),
+    sharedTile: (ref: AssetRef) => assetTile(cat, ref, true),
   };
 }

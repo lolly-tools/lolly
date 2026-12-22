@@ -271,6 +271,7 @@ export function render(cat: CatCtx): void {
   mountLottieThumbs(cat);
   mountAudioThumbGrid(cat);
   mountTextThumbGrid(cat);
+  cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
@@ -404,6 +405,7 @@ export function renderBody(cat: CatCtx): void {
   mountLottieThumbs(cat);
   mountAudioThumbGrid(cat);
   mountTextThumbGrid(cat);
+  cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
@@ -619,6 +621,7 @@ export function afterTilesAdded(cat: CatCtx): void {
   mountLottieThumbs(cat);
   mountAudioThumbGrid(cat);
   mountTextThumbGrid(cat);
+  cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
   mountEmojiSpecimenGrid(cat);
