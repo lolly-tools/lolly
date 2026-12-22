@@ -6,6 +6,7 @@ import { mountCameraChoice } from './camera-choice.ts';
 import { mountCameraFraming } from './framing.ts';
 import { mountPreparedScenes } from './prepared-scenes.ts';
 import { cameraCrop, layoutBoxes, readScene, type PresentationScene, type Layout, type LogoAsset, type PreparedScene } from './scene.ts';
+import type { NativeOutputStatus } from '../../lib/output-session.ts';
 
 export interface ProductionControls {
   content?: PresentationContent;
@@ -14,6 +15,11 @@ export interface ProductionControls {
   camera(on: boolean): void;
   cameraDevice?: string;
   chooseCamera?(deviceId: string): void;
+  cameraAccessoryAvailable?: boolean;
+  cameraAccessoryEnabled?: boolean;
+  setCameraAccessory?(on: boolean): void;
+  audioRouteSupported?: boolean;
+  pickAudioRoute?(): void;
   savePrepared?(scenes: PreparedScene[]): void;
   cue(on: boolean): void;
   upload(file: File): Promise<LogoAsset>;
@@ -163,6 +169,21 @@ export function mountProductionControls(doc: Document, host: HTMLElement, api: P
   apply.setAttribute('aria-label', t('Apply prepared scene'));
   apply.classList.remove('btn--ghost');
   apply.classList.add('btn--primary');
+  target = section(t('Display and audio'));
+  const outputDisplayStatus = doc.createElement('p');
+  outputDisplayStatus.setAttribute('role', 'status');
+  outputDisplayStatus.textContent = t('No external display connected.');
+  target.append(outputDisplayStatus);
+  let accessoryOn = api.cameraAccessoryEnabled === true;
+  if (api.setCameraAccessory && api.cameraAccessoryAvailable) {
+    check(t('Offer secondary screen during camera use'), () => accessoryOn, value => {
+      accessoryOn = value;
+      api.setCameraAccessory?.(value);
+    });
+  }
+  if (api.audioRouteSupported && api.pickAudioRoute) {
+    button(t('Audio output'), () => api.pickAudioRoute?.());
+  }
   target = section(t('Recording'));
   target.append(recordStatus);
   const recordLimit = doc.createElement('p'); recordLimit.textContent = t('Recording stops after 30 minutes.'); target.append(recordLimit);
@@ -195,6 +216,12 @@ export function mountProductionControls(doc: Document, host: HTMLElement, api: P
       if (state === 'ready') void cameraChoice.refresh();
     },
     cue: setCue,
+    outputStatus(s: NativeOutputStatus): void {
+      if (s.outputConnected) outputDisplayStatus.textContent = t('External display connected.');
+      else if (s.externalAvailable) outputDisplayStatus.textContent = t('External display available.');
+      else if (s.cameraAccessoryAvailable) outputDisplayStatus.textContent = t('Secondary camera screen available.');
+      else outputDisplayStatus.textContent = t('No external display connected.');
+    },
     recordStatus(message: string): void { recordStatus.textContent = message; },
     recording(on: boolean, retry = false): void { record.textContent = on ? t('Stop recording') : retry ? t('Save recording') : t('Record output'); },
     dispose(): void { ++uploadEpoch; releaseContentControls?.(); releaseScenes?.(); cameraChoice.dispose(); position?.dispose(); self.srcObject = null; root.remove(); },

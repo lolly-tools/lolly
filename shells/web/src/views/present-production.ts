@@ -8,7 +8,15 @@ import { mountProductionControls } from './present-production/controls.ts';
 import { mountProductionOutput } from './present-production/output.ts';
 import { productionRecordingSupported, recordProduction } from './present-production/recording.ts';
 import { layoutBoxes, readScene, type PresentationScene, type LogoAsset } from './present-production/scene.ts';
+import { createOutputOperator } from '../lib/output-broadcast.ts';
 import type { PresentationContent } from './present-production/source.ts';
+import { detectAudioRouteCaps, pickAudioOutputRoute } from '../lib/audio-output-route.ts';
+import {
+  createLocalOutputTransport,
+  nativeAudioRoutePicker,
+  setNativeCameraAccessory,
+  subscribeNativeOutputStatus,
+} from '../lib/output-session.ts';
 
 export interface ProductionOptions {
   content?: PresentationContent;
@@ -30,11 +38,23 @@ export function mountPresentationProduction(stage: HTMLElement, frames: HTMLElem
   let controls: ReturnType<typeof mountProductionControls> | null = null;
   let cameraState: CameraState = 'off';
   let cameraDevice = '';
+  let cameraAccessoryOn = false;
+  let lowerCueOn = false;
+  const localTx = createLocalOutputTransport('local');
+  const outputOp = localTx ? createOutputOperator({ channel: 'local', toolId: opts.content?.id ?? 'design', bg: '#000000', transport: localTx }) : null;
+  const syncOutput = (held: boolean) => {
+    if (!outputOp) return;
+    outputOp.setHold(held);
+    outputOp.setScene(scene.layout, { visible: lowerCueOn && !held, title: scene.lower.title, subtitle: scene.lower.subtitle });
+    outputOp.applyValues({ title: scene.lower.title, subtitle: scene.lower.subtitle });
+  };
   let status = t('Not recording.'), sourceStatus = t('Camera off.');
   const say = (message: string) => { status = message; controls?.recordStatus(message); };
   const camera = createPresentationCamera(output.video, (state, message) => {
     cameraState = state;
     output.cameraReady(state === 'ready');
+    if (state === 'ready' && cameraAccessoryOn) setNativeCameraAccessory(true);
+    if (state === 'off' || state === 'error') setNativeCameraAccessory(false);
     controls?.preview(state === 'ready' ? output.video.srcObject as MediaStream : null);
     const states = { off: t('Camera off.'), starting: t('Starting camera…'), ready: t('Camera ready.'),
       interrupted: t('Camera interrupted. Start camera to reconnect.'), error: t('Could not start camera.') };
@@ -84,22 +104,40 @@ export function mountPresentationProduction(stage: HTMLElement, frames: HTMLElem
     }
     if (disposed || epoch !== applying) return false;
     scene = readScene({ ...prepared, prepared: scene.prepared }); output.logo(logo?.url ?? null); output.update(scene); output.hold(false); layout();
-    if (scene.layout === 'holding') { camera.stop(); opts.content?.pause(); }
+    syncOutput(scene.layout === 'holding');
+    if (scene.layout === 'holding') { camera.stop(); setNativeCameraAccessory(false); opts.content?.pause(); }
     if (persist) opts.saveScene(readScene(scene));
     return true;
   }
   function hold(): void {
-    ++applying; output.hold(true); output.cue(false); camera.stop(); opts.content?.pause(); controls?.cue(false);
+    ++applying; lowerCueOn = false; output.hold(true); output.cue(false); outputOp?.setHold(true); camera.stop(); setNativeCameraAccessory(false); opts.content?.pause(); controls?.cue(false);
   }
+  let releaseOutputStatus: (() => void) | null = null;
   // Reopen resolves assets but never opens a device or replays a lower-third cue.
   if (scene.logo.asset) void apply(scene, false).catch(() => say(t('Saved logo is unavailable. Choose a logo and Apply.')));
   return {
     viewport: () => { const box = layoutBoxes(scene).content; return { w: box.w, h: box.h }; },
     controls(doc: Document, host: HTMLElement): void {
+      releaseOutputStatus?.();
       controls?.dispose();
+      const routeEnv = { nativePicker: nativeAudioRoutePicker() };
+      const audioRouteSupported = detectAudioRouteCaps(routeEnv).canPickRoute;
       controls = mountProductionControls(doc, host, { scene,
         content: opts.content,
-        apply, camera: on => { if (on) void camera.start(cameraDevice); else camera.stop(); }, cue: on => output.cue(on),
+        apply, camera: on => { if (on) void camera.start(cameraDevice); else camera.stop(); },
+        cue: on => {
+          lowerCueOn = on;
+          output.cue(on);
+          outputOp?.setScene(scene.layout, { visible: on, title: scene.lower.title, subtitle: scene.lower.subtitle });
+        },
+        cameraAccessoryAvailable: Boolean(nativeAudioRoutePicker()),
+        cameraAccessoryEnabled: cameraAccessoryOn,
+        setCameraAccessory: on => {
+          cameraAccessoryOn = on;
+          setNativeCameraAccessory(on && (cameraState === 'ready' || cameraState === 'starting'));
+        },
+        audioRouteSupported,
+        pickAudioRoute: () => { void pickAudioOutputRoute(routeEnv); },
         cameraDevice, chooseCamera: id => {
           cameraDevice = id;
           if (cameraState === 'ready' || cameraState === 'starting' || cameraState === 'interrupted') void camera.start(id);
@@ -116,10 +154,11 @@ export function mountPresentationProduction(stage: HTMLElement, frames: HTMLElem
           requested = audio; window.focus(); say(t('In the audience window, press R and choose that tab to start recording.'));
         }, close,
       });
+      releaseOutputStatus = subscribeNativeOutputStatus(s => controls?.outputStatus(s));
       controls.recordStatus(status); controls.source(sourceStatus, cameraState); controls.recording(!!recording, !!pendingSave);
       controls.preview(output.video.srcObject as MediaStream | null);
     },
-    lostControls(): void { hold(); void stopRecording(); controls?.dispose(); controls = null; },
+    lostControls(): void { hold(); void stopRecording(); releaseOutputStatus?.(); releaseOutputStatus = null; controls?.dispose(); controls = null; },
     hold,
     key(key: string): boolean {
       if (key.toLowerCase() !== 'r') return false;
@@ -128,7 +167,7 @@ export function mountPresentationProduction(stage: HTMLElement, frames: HTMLElem
       return true;
     },
     dispose(): void {
-      disposed = true; ++applying; camera.dispose(); opts.content?.pause(); void stopRecording(); controls?.dispose(); releaseSource?.(); output.dispose();
+      disposed = true; ++applying; setNativeCameraAccessory(false); outputOp?.dispose(); releaseOutputStatus?.(); releaseOutputStatus = null; camera.dispose(); opts.content?.pause(); void stopRecording(); controls?.dispose(); releaseSource?.(); output.dispose();
     },
   };
 }

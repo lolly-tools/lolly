@@ -1215,6 +1215,8 @@ checked against.
 | `PUT /api/v1/catalog/tags/rules` | `policy.edit` (scope `*`), `catalog.provider.manage` (scope `provider:<id>`) | `{ scope, hidden }` replaces a hidden-tag list, `{ scope, hide, show }` edits the list; applied when the index is served |
 | `GET /api/v1/catalog/collections` | `catalog.collection.manage` | the curator's view: every set as curated |
 | `GET/PUT/DELETE /api/v1/catalog/collections/<id>` | `catalog.collection.manage` | create, edit or remove one set; a `PUT` refuses any member the curator cannot see |
+| `GET/POST /api/v1/placements`, `PATCH /api/v1/placements/:id` | `placement.manage` | public addresses that follow their piece ([placements](sharing.md#placements)) |
+| `GET /p/:id`, `GET /api/oembed` | none | the picture a placement shows now, and its oEmbed description |
 | `GET /api/v1/catalog/lifecycle` | `catalog.expire` | all lifecycle rows |
 | `PUT /api/v1/catalog/lifecycle/*` | `catalog.expire` | set/merge a row; `revoke: true` revokes |
 | `POST /api/v1/catalog/scan/*` | `catalog.scan` | record a C2PA scan result for one asset ([c2pa](c2pa.md)) |

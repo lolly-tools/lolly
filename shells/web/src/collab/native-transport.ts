@@ -36,8 +36,8 @@
 import { tauriInvoke, type TauriInvoke } from '../lib/nearby-boot.ts';
 import { base64ToBytes, bytesToBase64 } from '../lib/util/bytes.ts';
 
-export type NativeLane = 'ops' | 'presence' | 'beam';
-const LANES: readonly NativeLane[] = ['ops', 'presence', 'beam'];
+export type NativeLane = 'ops' | 'presence' | 'beam' | 'output';
+const LANES: readonly NativeLane[] = ['ops', 'presence', 'beam', 'output'];
 
 /** An inbound session awaiting adoption: its id and the SAS plate input (hex of `h`). */
 export interface NativeInbound {
