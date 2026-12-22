@@ -30,6 +30,7 @@
 import type { ToolIntegrityOpts } from '../../../../engine/src/loader.ts';
 import { getInstanceBase, instanceCatalogKeyId, instanceFetch, instancePath } from '../lib/instance.ts';
 import type { CatalogSnapshot } from './snapshot.ts';
+import { t } from '../i18n.ts';
 import { CatalogRefusedError, isAccessRefused, noteCatalogRefused } from '../lib/catalog-access.ts';
 
 declare global {
@@ -182,13 +183,37 @@ function markUncheckedCatalog(): void {
   trustBadge('lolly-unchecked-catalog', 'Catalog integrity unchecked on this connection');
 }
 
-/** Make an unsigned production preview impossible to mistake for a release.
- * The dev server is already visibly a developer surface, so the persistent
- * badge is reserved for built/previewed artifacts. */
+const UNSIGNED_DISMISSED = 'lolly-unsigned-catalog-dismissed';
+
+/**
+ * Tell a tester the catalog of this build is unsigned. The badge closes, and stays closed
+ * through reloads until the app is next opened: it covers controls that need testing.
+ * A catalog that was refused or could not be checked keeps its badge.
+ */
+export function showUnsignedBadge(): void {
+  try { if (sessionStorage.getItem(UNSIGNED_DISMISSED)) return; } catch { /* storage refused: show the badge */ }
+  trustBadge('lolly-unsigned-catalog', 'Unsigned development catalog');
+  const badge = document.getElementById('lolly-unsigned-catalog');
+  if (!badge) return;
+  void import('../lib/close-button.ts').then(({ closeButton }) => {
+    if (badge.querySelector('button')) return;
+    const close = closeButton({ size: 'sm', inherit: true, label: t('Dismiss') });
+    close.style.pointerEvents = 'auto';
+    close.addEventListener('click', () => {
+      badge.remove();
+      try { sessionStorage.setItem(UNSIGNED_DISMISSED, '1'); } catch { /* closed for this page only */ }
+    });
+    Object.assign(badge.style, { display: 'flex', alignItems: 'center', gap: '4px', paddingRight: '4px' });
+    badge.append(close);
+  });
+}
+
+/** Mark an unsigned production preview, so it is not mistaken for a release. The dev
+ * server is already visibly a developer surface, so only built artifacts carry the badge. */
 function markUnsignedDevelopmentBuild(): void {
   if (!import.meta.env?.PROD || typeof document === 'undefined' || !document.body) return;
   document.documentElement.dataset.catalogTrust = 'unsigned-dev';
-  trustBadge('lolly-unsigned-catalog', 'Unsigned development catalog');
+  showUnsignedBadge();
 }
 
 /**

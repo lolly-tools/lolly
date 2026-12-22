@@ -2,7 +2,7 @@
 import './css-stub.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, test } from 'node:test';
@@ -421,4 +421,13 @@ test('Apple project.yml and Info.plist NSLocalNetworkUsageDescription describe n
   assert.ok(match, 'Info.plist declares NSLocalNetworkUsageDescription');
   assert.equal(match[1], expected);
   assert.doesNotMatch(infoPlist, /development server|development builds/i);
+});
+
+test('the Xcode project compiles every source file in the app folder', () => {
+  // The release builds the committed project, so a file it does not list fails at the link.
+  const apple = new URL('../shells/tauri-mobile/src-tauri/gen/apple/', import.meta.url);
+  const project = readFileSync(new URL('lolly-mobile.xcodeproj/project.pbxproj', apple), 'utf8');
+  const sources = readdirSync(new URL('Sources/lolly-mobile/', apple)).filter((name) => /\.(swift|mm?|c)$/.test(name));
+  assert.ok(sources.length > 3);
+  assert.deepEqual(sources.filter((name) => !project.includes(`/* ${name} in Sources */,`)), []);
 });

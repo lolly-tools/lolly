@@ -13,6 +13,7 @@
 		1A3621E1E3DBF834D3F55731 /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428C42CFA33DBF20862C4D3F /* MessagesViewController.swift */; };
 		1DF662B9C1973B90AB94E015 /* LiquidGlassTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 467668E52924C2EB821D0A3E /* LiquidGlassTabs.swift */; };
 		20A1B2C3D4E5F60718293A4B /* OsAiBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1B2C3D4E5F60718293A4B /* OsAiBridge.swift */; };
+		30A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift */; };
 		22A1B2C3D4E5F60718293A4B /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A1B2C3D4E5F60718293A4B /* AppShortcuts.swift */; };
 		24A1B2C3D4E5F60718293A4B /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25A1B2C3D4E5F60718293A4B /* CoreImage.framework */; };
 		26A1B2C3D4E5F60718293A4B /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 27A1B2C3D4E5F60718293A4B /* CoreVideo.framework */; };
@@ -102,6 +103,7 @@
 		428C42CFA33DBF20862C4D3F /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
 		467668E52924C2EB821D0A3E /* LiquidGlassTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTabs.swift; sourceTree = "<group>"; };
 		21A1B2C3D4E5F60718293A4B /* OsAiBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OsAiBridge.swift; sourceTree = "<group>"; };
+		31A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputSceneBridge.swift; sourceTree = "<group>"; };
 		23A1B2C3D4E5F60718293A4B /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		25A1B2C3D4E5F60718293A4B /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
 		27A1B2C3D4E5F60718293A4B /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
@@ -220,6 +222,7 @@
 				108DC69D6F77FC78B32AFCBC /* main.mm */,
 				F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */,
 				21A1B2C3D4E5F60718293A4B /* OsAiBridge.swift */,
+				31A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift */,
 				E0CEE223FA3FD7AF53E04750 /* SceneLinks.mm */,
 				89F5947544B3946EDDC3AFFC /* SurfacesBridge.swift */,
 				936FDFF16EDA2A891EB62858 /* bindings */,
@@ -552,6 +555,7 @@
 				1DF662B9C1973B90AB94E015 /* LiquidGlassTabs.swift in Sources */,
 				55612FABC8B96C89F27FE3B0 /* MenuBar.mm in Sources */,
 				20A1B2C3D4E5F60718293A4B /* OsAiBridge.swift in Sources */,
+				30A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift in Sources */,
 				2E55F6E210D9AAA68576F8F8 /* SceneLinks.mm in Sources */,
 				3463B0409157C240CC3592A4 /* SurfacesBridge.swift in Sources */,
 				5E8957380617369A97A64AEC /* main.mm in Sources */,
