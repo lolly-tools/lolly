@@ -1000,7 +1000,10 @@ describe('ORT wasm URL rewrite (vite.config.js)', () => {
     // chunks (four transformers.web-*, plus the workers' own copy of ort.bundle.min), so
     // dropping this registration puts nearly all of the duplication straight back with
     // every other test here still green.
-    const { default: config } = await import('../vite.config.js');
+    // Vite's own plugin type nests without end, and TypeScript 5.9 stops with an internal
+    // error when this test reads the lists through that type.
+    const loaded: { default: unknown } = await import('../vite.config.js');
+    const config = loaded.default as { plugins?: unknown; worker?: { plugins?: unknown } };
     const registered = (list: unknown) => (Array.isArray(list) ? list.flat(Infinity) : [])
       .some(p => (p as { name?: string } | null)?.name === 'lolly-ort-wasm-from-public');
     assert.ok(registered(config.plugins), 'the main `plugins` array must carry the rewrite');
