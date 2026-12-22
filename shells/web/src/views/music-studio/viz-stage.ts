@@ -29,6 +29,8 @@ import { iconNode } from '../../lib/icon-node.ts';
 import { segHtml } from '../../lib/seg.ts';
 import { mountBodyPopover, type BodyPopoverHandle } from '../../components/body-popover.ts';
 import { prefersReducedMotion } from '../../lib/a11y-prefs.ts';
+import { detectAudioRouteCaps, pickAudioOutputRoute } from '../../lib/audio-output-route.ts';
+import { nativeAudioRoutePicker } from '../../lib/output-session.ts';
 import { shuffleIconSvg } from '../../lib/genre-icons.ts';
 import type { PageViz } from '../../lib/neurospicy-dock-host.ts';
 
@@ -251,6 +253,9 @@ export function wireVizStage(d: VizStageDeps): VizStage {
           <label class="ms-opt-label" for="ms-viz-cycle">${escapeHtml(t('Change the preset by itself'))}</label>
           <select class="field-select field-select--sm" id="ms-viz-cycle" data-viz-cycle></select>
         </div>
+        ${detectAudioRouteCaps({ nativePicker: nativeAudioRoutePicker() }).canPickRoute
+          ? `<button type="button" class="btn btn--ghost btn--sm" data-viz-audio-route>${escapeHtml(t('Audio output'))}</button>`
+          : ''}
       </div>`;
     void fillMilk(el);
     return el.querySelector<HTMLElement>('[data-viz-pick][aria-pressed="true"]');
@@ -290,6 +295,10 @@ export function wireVizStage(d: VizStageDeps): VizStage {
       if (milk) milk.hidden = next !== 'milkdrop';
       paint();
       void fillMilk(box);
+      return;
+    }
+    if (target?.closest('[data-viz-audio-route]') && e.type === 'click') {
+      void pickAudioOutputRoute({ nativePicker: nativeAudioRoutePicker() });
       return;
     }
     if (target?.closest('[data-viz-shuffle]') && e.type === 'click' && viz) {
