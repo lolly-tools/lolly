@@ -1587,6 +1587,9 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     showProgress(parts.map(part => `<p class="pro-progress-msg">${escape(part)}</p>`).join(''));
   }
 
+  /** Is there anything here to keep? A row can hold a source file before it has a template. */
+  const hasRows = (): boolean => state.rows.some(row => row.toolId || row.sourceAssetId);
+
   /** Rows made elsewhere (a file, a recording) join the batch or take its place, as one undoable step. */
   function takeRows(rows: GridRow[], append: boolean) {
     recordHistory();
@@ -1619,7 +1622,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       showProgress(`<p class="pro-progress-msg pro-log-err">${escape(errors[0] || 'No rows found in the file.')}</p>`);
       return;
     }
-    const mode = state.rows.some(row => row.toolId) ? await choiceDialog({
+    const mode = hasRows() ? await choiceDialog({
       title: t('Import CSV'), message: tRaw('This file contains {n} rows. Add them to this batch or replace the current rows?', { n: rows.length }),
       choices: [{ id: 'append', label: t('Add rows'), primary: true }, { id: 'replace', label: t('Replace batch') }],
     }) : 'replace';
@@ -1772,7 +1775,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   // ── Cleanup (called by the router on navigation away) ───────────────────────
-  mountRecording(viewEl, host, { newRow, add: (rows) => takeRows(rows, state.rows.some(row => row.toolId)) });
+  mountRecording(viewEl, host, { newRow, loadManifest: async (id) => (await getTool(id)).manifest, open: () => renderBtn.isConnected, add: (rows) => takeRows(rows, hasRows()) });
   kitPanel = mountKitPanel(viewEl, host, state, { availableTools: ctx.toolById, newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
   factoryLenses = mountFactoryLenses(viewEl, host, state, {
     selection: { ids: rowActions.selection.ids, sync: rowActions.sync },

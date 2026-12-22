@@ -22,6 +22,7 @@ window.HTMLDialogElement.prototype.showModal = function () { this.open = true; }
 window.HTMLDialogElement.prototype.close = function () { this.open = false; };
 window.HTMLMediaElement.prototype.pause = () => {};
 window.HTMLInputElement.prototype.click = function () { picker = this; };
+let ready: () => Promise<boolean>;
 let picker: HTMLInputElement | null = null;
 
 const { mountRecording } = await import('./recording.ts');
@@ -30,12 +31,16 @@ const words = 'We cut the week to four days. Nobody in the company asked for the
   .split(' ').map((text, i) => ({ text, start: i * 0.5, end: i * 0.5 + 0.4 }));
 let answer: () => Promise<SpeechTranscript>;
 let cached = true;
+let manifest: () => Promise<never>;
+const added: Array<{ values: Record<string, unknown> }> = [];
 const host = {
   assets: { get: async () => null },
-  speech: { transcribeAvailable: () => true, transcribeCached: async () => cached, transcribeModelBytes: () => 80_000_000, transcribe: () => answer() },
+  speech: { transcribeAvailable: () => true, transcribeCached: () => ready(), transcribeModelBytes: () => 80_000_000, transcribe: () => answer() },
 } as never as Parameters<typeof mountRecording>[1];
 const button = document.querySelector<HTMLButtonElement>('#pro-recording')!;
-mountRecording(document.querySelector('main')!, host, { newRow: () => ({ toolId: '', manifest: null, values: {} }), add: () => {} });
+mountRecording(document.querySelector('main')!, host, {
+  newRow: () => ({ toolId: '', manifest: null, values: {} }), loadManifest: () => manifest(), add: (rows) => { added.push(...rows); },
+});
 
 const settle = async (): Promise<void> => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 1)); };
 const $ = <T extends HTMLElement>(sel: string): T | null => document.querySelector<T>(`dialog ${sel}`);
@@ -47,7 +52,7 @@ const choose = async (file = new File(['x'], 'All hands.mp3')): Promise<void> =>
   picker = null;
   await settle();
 };
-beforeEach(() => { cached = true; answer = async () => ({ text: '', words, lang: 'en', granularity: 'word' }) as SpeechTranscript; });
+beforeEach(() => { cached = true; ready = async () => cached; manifest = async () => ({}) as never; added.length = 0; answer = async () => ({ text: '', words, lang: 'en', granularity: 'word' }) as SpeechTranscript; });
 
 test('the model is asked for once, by its size, and nothing runs before the press', async () => {
   cached = false;
@@ -105,4 +110,65 @@ test('silence and failure each have one short line', async () => {
   await choose();
   assert.equal($('.rec-status')!.textContent, 'Could not find moments');
   assert.ok($('[data-listen]'));
+});
+
+const tick = (i: number, on = true): void => {
+  const box = $<HTMLInputElement>(`#rec-keep-${i}`)!;
+  box.checked = on;
+  box.dispatchEvent(new window.Event('change', { bubbles: true }));
+};
+const long = (): SpeechTranscript => ({ text: '', lang: 'en', granularity: 'word', words: Array.from({ length: 6 }, (_, s) =>
+  `Team ${s} cut plan ${s * 7} down to four short pages this spring.`.split(' ').map((text, i) => ({ text, start: s * 9 + i * 0.6, end: s * 9 + i * 0.6 + 0.5 }))).flat() }) as SpeechTranscript;
+
+test('a second file chosen while the model is looked for is the only one heard', async () => {
+  let release = (_: boolean): void => {};
+  ready = () => new Promise((r) => { release = r; });
+  let ran = 0;
+  answer = async () => { ran++; return long(); };
+  await choose(new File(['x'], 'first.mp3'));
+  const first = release;
+  if ($('[data-choose]')) $('[data-choose]')!.click(); else button.click();
+  ready = async () => true;
+  Object.defineProperty(picker!, 'files', { value: [new File(['y'], 'second.mp3')], configurable: true });
+  picker!.dispatchEvent(new window.Event('change'));
+  picker = null;
+  await settle();
+  first(true);
+  await settle();
+  assert.equal(ran, 1);
+  assert.equal($('#rec-title')!.textContent, 'second');
+});
+
+test('adding runs once, and what is ticked meanwhile stays ticked', async () => {
+  answer = async () => long();
+  let release = (): void => {};
+  manifest = () => new Promise((r) => { release = () => r({} as never); });
+  await choose();
+  tick(0);
+  $('[data-add]')!.click();
+  tick(1);
+  $('[data-close]')!.click();
+  await settle();
+  button.click();
+  assert.equal($<HTMLButtonElement>('[data-add]')!.disabled, true, 'a reopened dialog waits for the same work');
+  release();
+  await settle();
+  assert.equal(added.length, 1);
+  assert.equal($<HTMLInputElement>('#rec-keep-0')!.checked, false);
+  assert.equal($<HTMLInputElement>('#rec-keep-1')!.checked, true);
+  assert.equal($('[data-add]')!.textContent, 'Add 1');
+});
+
+test('rows for a recording that was replaced are not added', async () => {
+  answer = async () => long();
+  let release = (): void => {};
+  manifest = () => new Promise((r) => { release = () => r({} as never); });
+  await choose();
+  tick(0);
+  $('[data-add]')!.click();
+  await choose(new File(['z'], 'other.mp3'));
+  release();
+  await settle();
+  assert.equal(added.length, 0);
+  assert.equal($('.rec-status')!.textContent, '');
 });

@@ -6,6 +6,7 @@
  * values (`__translation`, engine/src/translation-draft.ts), so a saved batch keeps which
  * texts nobody has read yet.
  */
+import { guardCell, openCell } from '../../../../engine/src/batch.ts';
 import {
   checkTranslation, detectDelimiter, draftTranslation, isTokenValue, normalizeLang, parseDelimited, readTranslationRecord, toCSV,
   translationFieldState,
@@ -161,12 +162,6 @@ export function textsToReview(row: TranslatableRow, names: readonly string[] = [
 }
 
 const SHEET = ['id', 'field', 'language', 'source', 'translation'] as const;
-
-// A spreadsheet runs a cell that starts like a formula. The added quote mark is taken off
-// again when the file comes back.
-const FORMULA = /^[=+\-@\t\r]/;
-const guardCell = (text: string): string => (FORMULA.test(text) ? `'${text}` : text);
-const openCell = (text: string): string => (text.startsWith("'") && FORMULA.test(text.slice(1)) ? text.slice(1) : text);
 
 /** One line for each text, for a translator to fill in and send back. */
 export function translatorSheet(rows: readonly TranslatableRow[]): string {

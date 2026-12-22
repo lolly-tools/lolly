@@ -17,7 +17,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import type { SpeechWordTiming } from '@lolly-tools/core/host-v1';
-import { toCSV } from '../../../engine/src/batch.ts';
+import { guardCell, toCSV } from '../../../engine/src/batch.ts';
 import { recordingMoments, type Moment } from '../../../engine/src/recording-moments.ts';
 import { refuseUnknownFlags } from './args.ts';
 import { EXIT, usageError } from './exit-codes.ts';
@@ -61,8 +61,8 @@ function csvRows(moments: readonly Moment[], file: string): string {
   const width = String(moments.length).length;
   return toCSV(['toolId', 'filename', 'quote', 'name', 'start', 'end', 'length'], moments.map((m, i) => ({
     toolId: 'quote-card',
-    filename: `${base}-${String(i + 1).padStart(Math.max(2, width), '0')}`,
-    quote: m.quote,
+    filename: guardCell(`${base}-${String(i + 1).padStart(Math.max(2, width), '0')}`),
+    quote: guardCell(m.quote),
     start: ms(m.start),
     end: ms(m.end),
     length: ms(m.duration),

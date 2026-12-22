@@ -12,7 +12,7 @@ const manifest = { inputs: [
   { id: 'language', type: 'select', label: 'Language', options: ['en', 'de'] },
   { id: 'size', type: 'number', label: 'Size' },
 ] } as never;
-const row = (values: Record<string, unknown> = {}) => ({ uid: 'r1', toolId: 'poster', manifest, filename: 'card.png', kitOutputId: 'k', values: { headline: 'Hello all', postCopy: 'Come along', status: 'published', publishedUrl: 'https://example.com', ...values } });
+const row = (values: Record<string, unknown> = {}) => ({ uid: 'r1', toolId: 'poster', manifest, filename: 'card.png', kitOutputId: 'k', values: { headline: 'Hello all', postCopy: 'Come along', status: 'published', publishedUrl: 'https://example.com', ...values } as Record<string, unknown> });
 
 test('the texts of a row are its own words, phrases of the template and the post wording', () => {
   assert.deepEqual(rowTexts(row()).map(text => text.key), ['headline', 'body', 'postCopy']);
