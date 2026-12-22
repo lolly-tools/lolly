@@ -1551,6 +1551,35 @@
   "$extensions": {
     "com.suse.lolly": {
       "shareCards": "opal",
+      "voice": {
+        "terms": [
+          { "use": "using", "instead": ["utilising", "utilizing"], "reason": "Short words over long ones." },
+          { "use": "used", "instead": ["utilised", "utilized"], "reason": "Short words over long ones." },
+          { "use": "sign in to", "instead": ["log in to", "log into"], "reason": "The button says “Sign in”." },
+          { "use": "before", "instead": ["prior to"], "reason": "One word does the job of two." },
+          { "use": "because", "instead": ["due to the fact that"], "reason": "One word does the job of five." },
+          { "use": "if", "instead": ["in the event that"], "reason": "One word does the job of four." },
+          { "use": "about", "instead": ["with regard to", "with regards to", "in regards to"], "reason": "One word does the job of three." },
+          { "use": "now", "instead": ["at this point in time"], "reason": "One word does the job of five." }
+        ],
+        "avoid": [
+          { "text": "seamless", "reason": "No hype. Say what it does." },
+          { "text": "seamlessly", "reason": "No hype. Say what it does." },
+          { "text": "effortless", "reason": "No hype. Say what the person does." },
+          { "text": "cutting-edge", "reason": "No hype. Say what is new." },
+          { "text": "game-changing", "reason": "No hype. Say what changes." },
+          { "text": "best-in-class", "reason": "No hype. Say what was compared." },
+          { "text": "deep dive", "reason": "Say what the reader will learn." },
+          { "text": "click here", "reason": "Say where the link goes." }
+        ],
+        "names": ["Lolly Work", "Lolly Demo", "Lolly Starter", "Lolly Verify", "Content Credentials"],
+        "maxSentenceWords": 40,
+        "examples": [
+          "Saved to Projects.",
+          "This file has no credential, so its history is unknown.",
+          "Your brand is the show. Lolly is the Studio."
+        ]
+      },
       "brandSystem": {
         "schemaVersion": 1,
         "id": "lolly-demo",
