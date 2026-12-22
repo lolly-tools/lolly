@@ -207,12 +207,12 @@ function byRule(brief: string): LayoutBrief | null {
   }
 
   // Quote from Mina Okafor, head gardener: The soil tells you.
-  const quote = /^(?:(?:a|the)\s+)?(?:quote|testimonial)\s+(?:from|by)\s+([^:]+):\s*["“]?([^]+?)["”]?$/i.exec(brief)
-    ?? /^["“]([^]+?)["”]\s*(?:[-–,]|by|said)\s*(.+)$/i.exec(brief)?.map((v, i, m) => i === 1 ? m[2]! : i === 2 ? m[1]! : v);
+  const quote = /^(?:(?:a|the)\s+)?(?:quote|testimonial)\s+(?:from|by)\s+([^:]+):\s*["“]?([\s\S]+?)["”]?$/i.exec(brief)
+    ?? /^["“]([\s\S]+?)["”]\s*(?:[-–,]|by|said)\s*(.+)$/i.exec(brief)?.map((v, i, m) => i === 1 ? m[2]! : i === 2 ? m[1]! : v);
   if (quote) return done('quote', quote[1]!, quote[2]!, [], 0, /^(?:quote|testimonial|from|by|said)$/);
 
   // Title and text given by name.
-  const named = /\btitle:\s*([^\n.]+)[.\n]\s*([^]*)$/i.exec(brief);
+  const named = /\btitle:\s*([^\n.]+)[.\n]\s*([\s\S]*)$/i.exec(brief);
   if (named) return done(/\b(?:opening|first|cover|title)\s+(?:slide|page)/i.test(brief) ? 'cover' : 'text', named[1]!, named[2]!, [], 0, /^title$/);
   if (/^(?:.{0,40}\bsays?\s+)?thank(?:s| you)\b/i.test(rest)) {
     const plain = done('thanks', 'Thank you', addressesIn(brief)[0] ?? '', [], 0, /^(?:thanks|says?|that|has|with|give|end|address|email|contact)$/);
@@ -224,7 +224,7 @@ function byRule(brief: string): LayoutBrief | null {
   if (!rest) return null;
 
   // Photo of the team, and a few words: We are eight people.
-  const captioned = /^(?:an?\s+|the\s+|our\s+|one\s+)?(?:photo|picture|image)\b[^:]*:\s*([^]+)$/i.exec(rest) ?? /^(?:an?\s+|the\s+|one\s+)?(?:photo|picture|image)\b.*?\bwith the (?:words|text|title|line)\s+([^]+)$/i.exec(rest);
+  const captioned = /^(?:an?\s+|the\s+|our\s+|one\s+)?(?:photo|picture|image)\b[^:]*:\s*([\s\S]+)$/i.exec(rest) ?? /^(?:an?\s+|the\s+|one\s+)?(?:photo|picture|image)\b.*?\bwith the (?:words|text|title|line)\s+([\s\S]+)$/i.exec(rest);
   if (captioned) return done('statement', captioned[1]!, '', [], 1, undefined, captioned[1]);
   if (count) return null;
   const chart = /^(?:an?\s+)?((?:bar|line|pie|area|column)\s+chart|chart|graph|table)\s+(?:of|for|showing)\s+([^:]+?)(?:,?\s+(?:with|and)\s+(?:a|one)\s+(?:line|sentence|note)\b.*)?$/i.exec(rest);
@@ -249,7 +249,7 @@ function byRule(brief: string): LayoutBrief | null {
   }
 
   // A heading, a colon, and a list.
-  const colon = /^([^:]{2,120}):\s+([^]+)$/.exec(rest);
+  const colon = /^([^:]{2,120}):\s+([\s\S]+)$/.exec(rest);
   if (colon) {
     const title = colon[1]!, tail = colon[2]!;
     const numbered = tail.split(/\s+(?=\d[.)]?\s)/).map(p => /^(\d)[.)]?\s+(.+)$/.exec(p));
@@ -274,7 +274,7 @@ function byRule(brief: string): LayoutBrief | null {
   // One figure and what it counts.
   const asks = /,?\s+with (?:a|one) (?:line|sentence) about\b.*$/i;
   const said = rest.replace(asks, '');
-  const figure = /^((?:[£$€]\d[\d,.]*(?:\s?(?:million|billion|[km]\b))?|\d[\d,.]*\s?%|\d+ (?:in|out of) (?:every )?\d+))\s+([^]+)$/i.exec(said);
+  const figure = /^((?:[£$€]\d[\d,.]*(?:\s?(?:million|billion|[km]\b))?|\d[\d,.]*\s?%|\d+ (?:in|out of) (?:every )?\d+))\s+([\s\S]+)$/i.exec(said);
   if (figure) return done('number', figure[1]!, figure[2]!, [], 0, undefined, said);
   if (/\b(?:slide|page)\s+that starts|\b(?:new|next)\s+(?:part|section|chapter)\b/i.test(brief)) {
     const called = /\b(?:called|titled|named)\s+["“]?(.+?)["”]?$/i.exec(brief);
