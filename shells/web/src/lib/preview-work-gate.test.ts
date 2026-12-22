@@ -33,6 +33,19 @@ const gate = await import('./preview-work-gate.ts');
 const busy = await import('./render-busy.ts');
 gate.watchPreviewInput();
 
+test('the Tools gallery can restore and draw previews while the editor stays quiet', () => {
+  gate.resetPreviewInput();
+  const previous = location.hash;
+  try {
+    for (const route of ['#/tools', '#/tools?sort=az', '#/tool', '#/tool/qr-code?slot=a']) {
+      location.hash = route;
+      const gallery = route.startsWith('#/tools');
+      assert.equal(gate.previewWorkAllowed(), gallery, route);
+      assert.equal(gate.lookDrawAllowed(), gallery, route);
+    }
+  } finally { location.hash = previous; }
+});
+
 test('a missing look is drawn only while the page is at rest', () => {
   gate.resetPreviewInput();
   assert.equal(gate.lookDrawAllowed(), true, 'the gallery, visible, nothing running, no input');

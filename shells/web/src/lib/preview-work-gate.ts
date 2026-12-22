@@ -35,6 +35,12 @@ export function currentRoute(): string {
   return typeof location === 'undefined' ? '' : location.hash.split('?')[0] ?? '';
 }
 
+// The gallery lives at #/tools. Match the editor's whole route segment.
+function toolOpen(): boolean {
+  const route = currentRoute();
+  return route === '#/tool' || route.startsWith('#/tool/');
+}
+
 /** The page is busy for now: a hidden tab, a tool opening, an export or a batch render. */
 export function previewPageBusy(): boolean {
   if (typeof document === 'undefined') return true;
@@ -58,7 +64,7 @@ export function previewDeviceConstrained(): boolean {
 export function previewWorkAllowed(): boolean {
   if (typeof document === 'undefined') return false;
   if (document.visibilityState !== 'visible') return false;
-  if (currentRoute().startsWith('#/tool')) return false;
+  if (toolOpen()) return false;
   if (document.querySelector('.view-fade--hold')) return false;
   if (renderBusy()) return false;
   if (previewDeviceConstrained()) return false;
@@ -165,7 +171,7 @@ export function drawsEverywhere(capture: boolean): boolean {
 /** Whether a missing look may be drawn now: the page is at rest (see the header). */
 export function lookDrawAllowed(): boolean {
   if (previewPageBusy()) return false;
-  if (currentRoute().startsWith('#/tool')) return false;
+  if (toolOpen()) return false;
   if (!inputRested()) return false;
   if (mediaPlaying()) return false;
   return lookDrawReach() !== 'none';

@@ -330,3 +330,39 @@ test('transparent covers switch ink and open targets with the live gallery theme
     assert.equal(sources.get('dark'), sources.get('brand'));
   } finally { await browser.close(); }
 });
+
+test('the Tools gallery draws a missing cover and restores the saved picture after reload', {
+  skip: origin ? false : 'set LOLLY_GALLERY_TEST_URL to a local Vite shell', timeout: 120_000,
+}, async () => {
+  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin!).hostname));
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ serviceWorkers: 'block', viewport: { width: 1360, height: 900 } });
+  try {
+    await page.route('**/catalog/previews/covers.json', route => route.fulfill({ status: 404, body: '' }));
+    await page.route('**/catalog/tools/index*.json', async route => {
+      const response = await route.fetch();
+      const data = await response.json();
+      data.tools = data.tools.filter((tool: { id: string }) => tool.id === 'design');
+      await route.fulfill({ response, json: data });
+    });
+    await page.addInitScript(() => {
+      for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
+    });
+    const picture = async () => {
+      const img = page.locator('.gtile[data-tool-id="design"] .gcar-slide--ex.is-loaded .gcar-img').first();
+      await img.waitFor({ timeout: 50_000 });
+      return img.evaluate(async el => {
+        const path = '/src/lib/preview-cache.ts';
+        const { previewCacheCounts } = await import(path);
+        return { ...previewCacheCounts(), width: (el as HTMLImageElement).naturalWidth };
+      });
+    };
+    await page.goto(`${origin}/#/tools`, { waitUntil: 'domcontentloaded' });
+    const cold = await picture();
+    assert.ok(cold.writes > 0 && cold.width > 0);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const warm = await picture();
+    assert.ok(warm.hits > 0 && warm.width === cold.width);
+    assert.equal(warm.writes, 0);
+  } finally { await browser.close(); }
+});

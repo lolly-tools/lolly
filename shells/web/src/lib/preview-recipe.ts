@@ -74,7 +74,11 @@ function filterCoverColors(colors: unknown): unknown {
   });
 }
 
-function signatureOf(set: TokenSet | undefined, active: { id?: string } | null | undefined, profile: Profile | null | undefined, colors: unknown): string {
+function currentTheme(): string {
+  return typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+}
+
+function signatureOf(set: TokenSet | undefined, active: { id?: string } | null | undefined, profile: Profile | null | undefined, colors: unknown, theme = currentTheme()): string {
   const tokens = set?.query()
     .filter(({ path }) => !isInterfaceRoomTokenPath(path))
     .map(({ path, type, value }) => [path, type, value])
@@ -84,7 +88,7 @@ function signatureOf(set: TokenSet | undefined, active: { id?: string } | null |
     brand: active?.id ?? null,
     tokens,
     colors: filterCoverColors(colors),
-    theme: typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '',
+    theme,
     details: profileSignature(profile),
   });
 }
@@ -106,11 +110,11 @@ export function contextDigestComputations(): number { return digestComputations;
  * `coverContextHash(previewContextSignature(host))` gives, computed once per token
  * set and theme rather than once per tile.
  */
-export async function previewContextDigest(host: Pick<HostV1, 'tokens' | 'profile'>): Promise<string> {
+export async function previewContextDigest(host: Pick<HostV1, 'tokens' | 'profile'>, compareTheme?: string): Promise<string> {
   const [set, active, profile, colors] = await Promise.all([
     host.tokens?.get(), host.tokens?.active?.(), host.profile?.get(), host.tokens?.colors?.(),
   ]);
-  const theme = typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+  const theme = compareTheme ?? currentTheme();
   const filteredColors = filterCoverColors(colors);
   const around = JSON.stringify([active?.id ?? null, filteredColors, theme, profileSignature(profile)]);
   const holder = (set && typeof set === 'object' ? set : digests) as object;
@@ -119,7 +123,7 @@ export async function previewContextDigest(host: Pick<HostV1, 'tokens' | 'profil
   let digest = byAround.get(around);
   if (!digest) {
     digestComputations++;
-    digest = shortHash(signatureOf(set, active, profile, filteredColors));
+    digest = shortHash(signatureOf(set, active, profile, filteredColors, theme));
     byAround.set(around, digest);
     digest.catch(() => byAround!.delete(around));
   }

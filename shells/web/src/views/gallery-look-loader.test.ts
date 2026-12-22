@@ -299,3 +299,34 @@ test('scrolling past waiting covers frees the next slot and lets those cards rej
   assert.equal(cards[4]!.slide.classList.contains('is-loaded'), true);
   s.dom.window.close();
 });
+
+test('a verified eager cover can return from a retired grid without waiting for a second load', async () => {
+  const s = bakedStrip();
+  const file = '/catalog/previews/covers/demo.light.webp';
+  const doc = s.dom.window.document;
+  const scheduled = new WeakSet<HTMLElement>();
+  s.img.setAttribute('fetchpriority', 'high');
+  const next = s.gcar.cloneNode(true) as HTMLElement;
+  const place = (car: HTMLElement, restore: boolean, version = '1', url = file) =>
+    placeBakedCovers({ fileFor: () => url }, [car],
+      () => ({ tool: { id: 'demo', version }, index: 0, look: {} }),
+      async () => restore ? '#return' : '#first', () => assert.fail('unexpected fallback'), scheduled, restore);
+  assert.equal(place(s.gcar, false), 1);
+  Object.defineProperties(s.img, { complete: { value: true }, naturalWidth: { value: 240 } });
+  s.fire('load');
+  await new Promise(resolve => setImmediate(resolve));
+  doc.body.append(next);
+  assert.equal(place(next, true), 0, 'a connected card keeps its picture');
+  s.gcar.remove();
+  assert.equal(place(next, true), 0, 'temporarily detached folders keep their pictures');
+  s.gcar.setAttribute('data-retired', '');
+  assert.equal(place(next, true, '2'), 0);
+  assert.equal(place(next, true, '1', '/new.webp'), 0);
+  assert.equal(next.querySelector('img')?.hasAttribute('src'), false);
+  assert.equal(place(next, true), 1);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(next.querySelector('img'), s.img);
+  assert.equal(next.querySelector('a')?.getAttribute('href'), '#return');
+  assert.ok(next.querySelector('.is-loaded'));
+  s.dom.window.close();
+});

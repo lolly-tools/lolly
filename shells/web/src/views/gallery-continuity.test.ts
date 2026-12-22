@@ -181,3 +181,45 @@ test('corrupt stored pages are forgotten and a fresh draw skips the stored set',
   assert.equal(reads.mock.callCount(), 1);
   assert.equal(car.querySelector('img')?.getAttribute('src'), 'fresh.svg');
 });
+
+test('only a grid stand-in can bridge a theme change, with the same brand and profile', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const dom = new JSDOM();
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: dom.window.document });
+  t.after(() => {
+    resetPreviews();
+    if (previous) Object.defineProperty(globalThis, 'document', previous);
+    else Reflect.deleteProperty(globalThis, 'document');
+    dom.window.close();
+  });
+  let brand = 'one', name = 'Alex', reads = 0;
+  const host = {
+    profile: { get: async () => { reads++; return { useDetails: true, firstname: name }; } },
+    tokens: { active: async () => ({ id: brand }), get: async () => undefined },
+  } as unknown as Parameters<typeof storedGalleryLook>[0];
+  const plain = { values: {} };
+  const ink = { values: {}, theme: 'light' as const };
+  const theme = document.documentElement.dataset;
+  theme.theme = 'light';
+  t.mock.method(previewSeams, 'cached', async () => 'poster.svg');
+  await storedGalleryLook(host, entry, 0, plain, true);
+  await storedGalleryLook(host, entry, 1, ink, true);
+  theme.theme = 'dark';
+  assert.equal(await heldGalleryLook(host, entry, 0, plain), null);
+  assert.equal(await heldGalleryLook(host, entry, 1, ink, true), null);
+  const borrow = () => heldGalleryLook(host, entry, 0, plain, true);
+  reads = 0;
+  assert.equal(await borrow(), 'poster.svg');
+  const single = reads;
+  reads = 0;
+  assert.deepEqual(await Promise.all([borrow(), borrow()]), ['poster.svg', 'poster.svg']);
+  assert.equal(reads, single, 'one context read for a synchronous mount');
+  brand = 'two';
+  assert.equal(await borrow(), null);
+  brand = 'one';
+  name = 'Sam';
+  assert.equal(await borrow(), null);
+  name = 'Alex';
+  resetPreviews();
+  assert.equal(await borrow(), null);
+});

@@ -128,45 +128,89 @@ export async function galleryLookHref(toolId: string, look?: FeaturedVariant): P
       : `#/tool/${encodeURIComponent(toolId)}`;
 }
 
-// The presentation can change without changing a look. A new mount must
-// nevertheless verify the complete recipe context before borrowing any pixels.
-const heldLooks = new Map<string, string>();
-async function heldKey(host: HostV1, tool: GalleryPreviewSource, index: number, look: FeaturedVariant): Promise<string> {
-  const epoch = previewGeneration();
-  const [context, colourway] = await Promise.all([previewContextDigest(host), newWorkTokenSelection(host)]);
-  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
-  return JSON.stringify([epoch, context, colourway, tool.id, tool.version, index, look.templateId, look.values, look.motion]);
+// Keep only the last successful picture per look. Check the cheap part first:
+// a gallery mount asks for every alternate even if only a few were ever drawn.
+interface HeldLook { context: string; theme: string; src: string }
+const heldLooks = new Map<string, HeldLook>();
+function lookId(tool: GalleryPreviewSource, index: number, look: FeaturedVariant): string {
+  return JSON.stringify([tool.id, tool.version, index, look.templateId, look.values, look.motion, look.theme]);
 }
 
-function remember(key: string, thumb: string): void {
-  heldLooks.delete(key);
-  heldLooks.set(key, thumb);
+function uiTheme(): string {
+  return typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+}
+
+async function heldContext(host: HostV1, theme: string): Promise<string> {
+  const epoch = previewGeneration();
+  const [context, colourway] = await Promise.all([previewContextDigest(host, theme), newWorkTokenSelection(host)]);
+  if (epoch !== previewGeneration()) throw new Error('Preview cleared');
+  return JSON.stringify([epoch, context, colourway]);
+}
+
+function remember(id: string, picture: HeldLook): void {
+  heldLooks.delete(id);
+  heldLooks.set(id, picture);
   if (heldLooks.size > 300) heldLooks.delete(heldLooks.keys().next().value!);
 }
 
-export async function heldGalleryLook(host: HostV1, tool: GalleryPreviewSource, index: number, look: FeaturedVariant): Promise<string | null> {
+// Share the token and profile read only across the synchronous mount pass.
+// Later requests must check again even when the host object is unchanged.
+const mountReads = new WeakMap<HostV1, Map<string, Promise<string>>>();
+function mountContext(host: HostV1, theme: string): Promise<string> {
+  let reads = mountReads.get(host);
+  if (!reads) {
+    reads = new Map();
+    mountReads.set(host, reads);
+    queueMicrotask(() => mountReads.delete(host));
+  }
+  let read = reads.get(theme);
+  if (!read) {
+    read = heldContext(host, theme);
+    reads.set(theme, read);
+  }
+  return read;
+}
+
+export async function heldGalleryLook(
+  host: HostV1, tool: GalleryPreviewSource, index: number, look: FeaturedVariant, standIn = false,
+): Promise<string | null> {
   if (!heldLooks.size) return null;
-  const key = await heldKey(host, tool, index, look);
-  const held = heldLooks.get(key);
-  if (!held || (held.startsWith('blob:') && !srcStillLive(held))) return null;
-  return held;
+  const id = lookId(tool, index, look);
+  const held = heldLooks.get(id);
+  // Only a grid stand-in can bridge a UI theme change. Theme-specific ink
+  // and final pictures always require an exact match. Recompute the previous
+  // theme's digest with today's brand, tokens, details and colourway.
+  if (!held) return null;
+  if (held.context !== await mountContext(host, held.theme) || heldLooks.get(id) !== held) return null;
+  if (held.theme !== uiTheme() && (!standIn || look.theme)) return null;
+  if (held.src.startsWith('blob:') && !srcStillLive(held.src)) return null;
+  return held.src;
 }
 
 export function rejectGalleryLook(src: string): void {
-  for (const [key, value] of heldLooks) if (value === src) heldLooks.delete(key);
+  for (const [key, value] of heldLooks) if (value.src === src) heldLooks.delete(key);
   forgetPreviewUrl(src);
+}
+
+async function rememberResult<T extends string | null>(
+  host: HostV1, tool: GalleryPreviewSource, index: number, look: FeaturedVariant, load: () => Promise<T>,
+): Promise<T> {
+  const epoch = previewGeneration();
+  const theme = uiTheme();
+  const id = lookId(tool, index, look);
+  const context = await heldContext(host, theme);
+  const thumb = await load();
+  if (epoch !== previewGeneration() || id !== lookId(tool, index, look)
+    || context !== await heldContext(host, theme) || theme !== uiTheme()) throw new Error('Preview context changed');
+  if (thumb) remember(id, { context, theme, src: thumb });
+  return thumb;
 }
 
 export async function renderGalleryLook(
   host: HostV1, tool: GalleryPreviewSource,
   index: number, look: FeaturedVariant, fresh = false,
 ): Promise<string> {
-  const epoch = previewGeneration();
-  const key = await heldKey(host, tool, index, look);
-  const thumb = await drawGalleryLook(host, tool, index, look, fresh);
-  if (epoch !== previewGeneration() || key !== await heldKey(host, tool, index, look)) throw new Error('Preview context changed');
-  if (thumb) remember(key, thumb);
-  return thumb;
+  return rememberResult(host, tool, index, look, () => drawGalleryLook(host, tool, index, look, fresh));
 }
 
 /**
@@ -179,18 +223,14 @@ export async function storedGalleryLook(
   host: HostV1, tool: GalleryPreviewSource,
   index: number, look: FeaturedVariant, skipBaked = false,
 ): Promise<string | null> {
-  const epoch = previewGeneration();
-  const key = await heldKey(host, tool, index, look);
-  const baked = skipBaked ? null : await bakedCover(host, tool, index, look.templateId);
-  const thumb = baked ?? await (async () => {
+  return rememberResult(host, tool, index, look, async () => {
+    const baked = skipBaked ? null : await bakedCover(host, tool, index, look.templateId);
+    if (baked) return baked;
     // An empty store holds no look to find: skip the template file the recipe needs.
     if (await lookStoreEmpty()) return null;
     const { values, motion } = await lookInputs(tool, look);
     return storedFeaturedVariant(host, tool.id, coverFormats(tool), values, galleryScope(tool), motion?.posterMs);
-  })();
-  if (epoch !== previewGeneration() || key !== await heldKey(host, tool, index, look)) throw new Error('Preview context changed');
-  if (thumb) remember(key, thumb);
-  return thumb;
+  });
 }
 
 const galleryScope = (tool: GalleryPreviewSource): string => `gallery@${tool.version ?? 'current'}`;
