@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.409.0', () => {
+test('ENGINE_VERSION is 1.410.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -663,8 +663,8 @@ test('ENGINE_VERSION is 1.409.0', () => {
   // 1.406.0 adds draft rules, presence tiers, live communication switching and page-face reporting. Capture is unchanged.
   // 1.407.0 adds an opt-in finish plate from the artwork for the Print PDF. Capture is unchanged.
   // 1.408.0 adds display type checks: ink edges, pair gaps and small-size legibility. Capture is unchanged.
-  // 1.409.0 exposes the fields of a saved Design session.
-  assert.equal(ENGINE_VERSION, '1.409.0');
+  // 1.410.0 reads a brand voice from the token document and checks text against it.
+  assert.equal(ENGINE_VERSION, '1.410.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

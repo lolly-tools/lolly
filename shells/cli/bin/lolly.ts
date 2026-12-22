@@ -65,6 +65,8 @@ Usage:
                                            --origin=<url>, --include-licensed)
   lolly system skill coverage <name>        what the skill says against what Lolly checks
   lolly system skill check <folder>         is an exported skill the current revision?
+  lolly system voice [<file.txt>|-]        how the brand writes, or what a text could change to
+                                           match (--text="…"): exit 5 when it has suggestions
   lolly system list | use <id>              list or switch on-device systems
   lolly system inspect                     inspect token sources, references and choices
   lolly system diff <tokens.json>           compare authored and resolved token changes
@@ -770,6 +772,12 @@ async function main(): Promise<void> {
   if (cmd === 'start') {
     const { startCli } = await import('../src/system.ts');
     await startCli(g.json);
+    return;
+  }
+
+  if (cmd === 'system' && positionals[1] === 'voice') {
+    const { voiceCli } = await import('../src/voice.ts');
+    process.exitCode = await voiceCli(positionals.slice(2), flags, g.json);
     return;
   }
 

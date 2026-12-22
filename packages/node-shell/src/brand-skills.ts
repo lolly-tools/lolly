@@ -266,6 +266,8 @@ export async function exportProfileBrandSkill(name: string, opts: BrandSkillExpo
       }, null, 2)}\n`;
     }
   }
+  // The generated baseline holds the voice in its own body.
+  const voice = skill.meta.generated ? undefined : brief(opts).voice;
   return exportBrandSkillFolder({
     markdown: skill.skill.markdown, references: skill.skill.references, meta: skill.meta,
     asset: {
@@ -276,7 +278,7 @@ export async function exportProfileBrandSkill(name: string, opts: BrandSkillExpo
     },
     system: { ...(roots.label ? { label: roots.label } : {}), id: roots.profile },
     sha256: skill.skill.sha256, mode, ...(opts.origin ? { origin: opts.origin } : {}),
-    links, bundle, heldBack, extras, coverage: profileBrandSkillCoverage(skill, opts),
+    links, bundle, heldBack, extras, coverage: profileBrandSkillCoverage(skill, opts), ...(voice ? { voice } : {}),
   });
 }
 

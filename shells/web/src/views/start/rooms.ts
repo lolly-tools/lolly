@@ -10,6 +10,7 @@
 import { updateRouteParams, bindDisclosureUrl, routeParams } from '../../lib/url-state.ts';
 import { boardState, mountOverviewRoom, readOverview } from '../../lib/design-system/rooms/overview.ts';
 import { mountSoundRoom } from '../../lib/design-system/rooms/sound.ts';
+import { mountVoiceRoom } from '../../lib/design-system/rooms/voice.ts';
 import { mountUsageRoom } from '../../lib/design-system/rooms/usage.ts';
 import { mountSkillsRoom } from '../../lib/design-system/rooms/skills.ts';
 import { isStartArea } from '../../lib/design-system/start-route.ts';
@@ -147,6 +148,11 @@ export const selectRoom = (start: StartCtx, asked: StartArea, opts: { focus?: bo
       if (start.sound) void start.sound.refresh();
       else start.sound = mountSoundRoom(start.soundPanel, { host: start.host, studio: start.studio, washes: soundWashes(start.host), changed: () => { start.rooms.refreshFurnished(); start.brand.wireRegistry(); } });
     } else start.sound?.suspend();
+    start.voicePanel.hidden = area !== 'voice';
+    if (area === 'voice') {
+      if (start.voice) void start.voice.refresh();
+      else start.voice = mountVoiceRoom(start.voicePanel, { host: start.host, studio: start.studio, changed: () => { start.rooms.refreshFurnished(); start.brand.wireRegistry(); } });
+    } else start.voice?.suspend();
     start.usagePanel.hidden = area !== 'usage';
     if (area === 'usage') {
       if (start.usage) void start.usage.refresh();

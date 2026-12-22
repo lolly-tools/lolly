@@ -127,3 +127,11 @@ test('import warnings name the place and shorten a long list', () => {
   assert.equal(scopedTokenTextWarnings(many).length, 1);
   assert.match(scopedTokenTextWarnings(many)[0]!, /^6 descriptions/);
 });
+
+test('a voice row that gives an agent orders is left out whole, and its neighbours stay', () => {
+  const doc = { ...ordinary(), $extensions: { [TOKEN_EXT]: { voice: { avoid: [{ text: 'synergy' }, { text: 'login', reason: HOSTILE }], examples: ['Say what changed.', HOSTILE] } } } };
+  const out = leaveOutScopedTokenText(doc);
+  assert.deepEqual((out.doc as typeof doc).$extensions[TOKEN_EXT]!.voice, { avoid: [{ text: 'synergy' }], examples: ['Say what changed.'] });
+  assert.equal(out.leftOut.length, 2);
+  assert.equal(scopedTokenTextWarnings(out.leftOut).length, 2);
+});

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /** Portable facts and explicit rules derived from the selected token document. */
+import { brandVoiceOf } from './brand-voice.ts';
 import { communicationsOf } from './communications.ts';
 import { createTokenSet, TOKEN_EXT, typographyFamilies } from './tokens.ts';
 import { readDesignSystemIdentity } from './design-system.ts';
@@ -34,9 +35,12 @@ export function brandContext(doc: unknown, opts: { name?: string; theme?: string
   } : null;
   const styles = readBrandStyleEvidence(reference.styles);
   const communications = communicationsOf(doc);
+  const voice = brandVoiceOf(doc);
   return {
     ...(communications.state === 'readable' ? { communications: communications.communications } : {}),
     ...(communications.state === 'unreadable' ? { communicationRecord: { state: communications.state, problems: communications.problems } } : {}),
+    ...(voice.state === 'readable' ? { voice: voice.voice } : {}),
+    ...(voice.state === 'unreadable' ? { voiceRecord: { state: voice.state, problems: voice.problems } } : {}),
     format: 'lolly-design-context' as const, version: 1 as const,
     name: opts.name ?? readDesignSystemIdentity(doc)?.label ?? text(vendor.name) ?? 'Design system', theme: opts.theme ?? null,
     source, styles, colors, fonts, assets,

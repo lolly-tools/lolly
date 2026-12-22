@@ -51,6 +51,7 @@ import { helpTip, wireHelpTips, linkHelpDescriptions } from '../components/help-
 import { customSliderHtml, mountCustomSlider, rulerDialFor, SLIDER_DRAG_EVENT } from '../components/custom-slider.ts';
 import { canSkipInputsRebuild, staticInputControl } from './inputs-sync.ts';
 import { applyInputNotices } from './input-notices.ts';
+import { applyVoiceNotes } from './input-voice.ts';
 import { dragTravel } from '../lib/pointer-wrap.ts';
 import { jellyActive, jellyEnabled } from '../lib/jelly.ts';
 import { BANDS, bandMeta, labelledBands, resolveBands, sectionGlyph, type Band } from '../lib/section-bands.ts';
@@ -284,6 +285,7 @@ function syncInputs(
   // What the tool's hooks say about its inputs (engine 1.358), under each control.
   // After either path: a notice changes on the keystrokes that skip the rebuild.
   applyInputNotices(el, runtime.getNotices?.());
+  applyVoiceNotes(el, model, host);
   return model;
 }
 

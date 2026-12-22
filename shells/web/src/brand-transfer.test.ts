@@ -17,6 +17,7 @@ import { createTokensAPI, USER_TOKENS_ID } from './bridge/tokens.ts';
 import { createDesignSystemRegistry, type RegistryDb } from './lib/design-system/registry.ts';
 import { createDesignSystem } from './lib/design-system/manage.ts';
 import { readVersionIndex, withVersionIndex } from './lib/design-system/versions.ts';
+import { brandVoiceOf, withBrandVoice } from '../../../engine/src/brand-voice.ts';
 import { readDesignSystemIdentity } from '../../../engine/src/design-system.ts';
 
 function memoryHost(): BrandTransferHost & { store: Map<string, any> } {
@@ -110,6 +111,16 @@ test('round-trip: tokens + fonts + theme land intact on a fresh install', async 
   assert.equal(face.meta.unicodeRange, 'U+0000-00FF');
   assert.deepEqual(new Uint8Array(await face.blob.arrayBuffer()), new Uint8Array([1, 2, 3, 4]));
   assert.equal(dst.store.has('user/upload/1'), false); // images stay personal
+});
+
+test('a voice in the design system is the same record after export and import', async () => {
+  const voice = { terms: [{ use: 'sign in', instead: ['login'], reason: 'Two words' }], avoid: [{ text: 'synergy' }], names: ['openSUSE', '東京タワー'], maxSentenceWords: 24, examples: ['Say what changed.'] };
+  const src = await seededHost(), stated = withBrandVoice(TOKENS, voice);
+  await src.assets._uploadUserAsset({ id: 'user/tokens/brand', type: 'tokens', format: 'json', blob: new Blob([JSON.stringify(stated)], { type: 'application/json' }) });
+  const { blob } = await exportBrandPack({ host: src, storage: memoryStorage() });
+  const dst = memoryHost();
+  await importBrandPack({ host: dst, storage: memoryStorage() }, new Uint8Array(await blob.arrayBuffer()));
+  assert.deepEqual(brandVoiceOf(JSON.parse(await dst.store.get('user/tokens/brand').blob.text())), { state: 'readable', voice, problems: [] });
 });
 
 test('logos round-trip: default keeps flat names, identities get <identity>__<variant>', async () => {

@@ -25,6 +25,7 @@ import {
   type BrandSkillFindingV1, type BrandSkillLinkClassV1,
 } from '../../../../../../engine/src/brand-skill.ts';
 import { designBrief } from '../../../../../../engine/src/design-brief.ts';
+import type { BrandVoiceV1 } from '../../../../../../engine/src/brand-voice.ts';
 import { t } from '../../../i18n.ts';
 import { helpTip, wireHelpTips } from '../../../components/help-tip.ts';
 import { escape as e } from '../../../utils.ts';
@@ -97,6 +98,7 @@ export function mountSkillsRoom(el: HTMLElement, opts: SkillsRoomOpts) {
   let record: ActiveRecord | null = null;
   let snapshotVersion: string | null = null;
   let facts = brandSkillCoverageFacts(null);
+  let voice: BrandVoiceV1 | undefined;
   let selected = routeParams().get('skill') ?? '';
   const readings = new Map<string, Reading>();
   el.classList.add('usage-room', 'skills-room');
@@ -296,6 +298,7 @@ export function mountSkillsRoom(el: HTMLElement, opts: SkillsRoomOpts) {
       // The baseline is what agents read, so words nobody has kept stay out of its brief.
       const brief = designBrief(doc, { assets: briefSkillAssets(skills.filter(skill => !isUnkeptDraft(skill))) }, { name: label, ...(theme ? { theme } : {}) });
       facts = brandSkillCoverageFacts(brief);
+      voice = brief.voice;
       const baseline = baselineBrandSkill(brief);
       const baselineEntry: BrandSkillIndexEntryV1 = {
         id: BASELINE_KEY, name: baseline.meta.name, label: t('{name} baseline', { name: label }),
@@ -348,6 +351,8 @@ export function mountSkillsRoom(el: HTMLElement, opts: SkillsRoomOpts) {
       origin,
       ...(links ? { links } : {}),
       coverage: reading.coverage,
+      // The generated baseline holds the voice in its own body.
+      ...(voice && !row.meta.generated ? { voice } : {}),
     });
   };
 

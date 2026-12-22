@@ -27,7 +27,7 @@ The bar at the top of the studio shows the design system's name as an editable f
 
 The studio is a set of rooms in no fixed order. No room waits on another. On a desk the rooms sit in one strip under the bar. On a phone they move to a bar along the bottom edge, with the open room scrolled into view. The palette sheet and the tray rise above that bar, and the bar moves aside while you type. With a keyboard, Tab reaches the strip once, and the arrow keys, Home and End move between rooms.
 
-![The studio's bar and its rooms: Board, Colours, Type, Logos, Tokens, Files, Sound, Rules and Skills](/t/url-shot?url=%2F%23%2Fstart&width=1440&height=900&dpi=192&waitMs=1600&cropSelector=.ds-top&waitSelector=.ds-room-nav&format=svg&walker=1&localize=1&dark=1&filename=brand-studio&try=1)
+![The studio's bar and its rooms: Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules and Skills](/t/url-shot?url=%2F%23%2Fstart&width=1440&height=900&dpi=192&waitMs=1600&cropSelector=.ds-top&waitSelector=.ds-room-nav&format=svg&walker=1&localize=1&dark=1&filename=brand-studio&try=1)
 
 | Room | What you do there | Link key |
 |---|---|---|
@@ -38,6 +38,7 @@ The studio is a set of rooms in no fixed order. No room waits on another. On a d
 | **Tokens** | Corners, spacing, shadows and every other named value | `tokens` |
 | **Files** | The images, audio and motion files your brand keeps | `catalogue` |
 | **Sound** | Shape sonic identity, music for different uses and the voice relationship | `sound` |
+| **Writing** | The words, names and sentence length your brand prefers | `voice` |
 | **Rules** | The rules your brand applies, checked on real examples | `usage` |
 | **Skills** | The brand's written standards for people and agents, to read and download | `skills` |
 
@@ -334,6 +335,20 @@ A use is a moment the sound plays in: **Explain**, **Demonstrate** and **Play** 
 **Details** holds the brand's character (how the sound should feel, what stays the same and what to avoid) and the listening review. **Record a listening review** keeps the reviewer's name, the date and their notes against the saved version of the sound. Any change makes the sound a draft again. A review covers that version, not every tune made from the sound later: listen to each new piece before it goes out.
 
 **Make a music project** opens the use in the music generator as a project that keeps the use, the version of the sound and the exact settings. **New tune** there draws a new composition and keeps the sound. If you change the settings, **Put the sound back** returns to the sound, and **Keep as my own** carries on with an independent tune. Until you choose, the project cannot be saved or downloaded as made from the sound. Share links carry the music settings only. The project and a saved tune also keep the sound's notes, which stay out of share links and out of the audio file's public credentials. Keep a rendered recording when the exact audio has to survive future versions of the generator.
+
+<!--i:eti-pen-->
+## Writing
+
+**Writing** has four parts, and each starts empty:
+
+- **Words** pairs a word to avoid with the word to use. Leave **Use** empty when there is no replacement. Separate several words to avoid with commas. **Reason** adds a short note.
+- **Names** fixes the capitals of a name, such as openSUSE.
+- **Sentence limit** is the longest sentence, in words.
+- **Examples** are short pieces in the brand's voice, for people and agents to read.
+
+Changes save as you leave a field. While someone fills in a tool, a difference shows under the input, such as "login → sign in". Press the suggestion to change the text. In Batch, the same differences are warnings in **Exceptions**. They are suggestions, so an export never waits for them. A design system with no writing choices shows nothing.
+
+[Design tokens](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses) describes the record behind this room. `lolly system voice` [checks text in a terminal](/info/brand-skills.html#check-text-against-the-voice).
 
 <!--i:eti-checklist-->
 ## Rules

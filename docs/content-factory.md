@@ -23,7 +23,7 @@ Choose **Rows** and **Columns** to group versions by tool, channel, locale, size
 
 ### 3. Exceptions
 
-Exceptions lists rows with export or schedule findings. Each row shows what needs attention and whether the finding is a warning or an error. Choose **Open in sheet** to edit the row, then return to Exceptions to check again. When the list is clear, the view shows how many rows passed.
+Exceptions lists rows with export or schedule findings, and [writing suggestions](/info/brand-studio.html#writing) when the design system has a voice. Each row shows what needs attention and whether the finding is a warning or an error. Choose **Open in sheet** to edit the row, then return to Exceptions to check again. When the list is clear, the view shows how many rows passed.
 
 ### 4. Calendar
 

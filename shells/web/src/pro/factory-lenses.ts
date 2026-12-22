@@ -35,6 +35,7 @@ import {
   getPartnerAccessEndsAt,
   parseHashtagTokens,
 } from '../lib/campaign-calendar.ts';
+import { loadVoiceChecker, voiceFindingsIn, voiceText } from '../lib/brand-voice.ts';
 import { iconNode } from '../lib/icon-node.ts';
 import { isTauriMobileShell } from '../lib/native-shell.ts';
 import { composeSocialPostText } from '../lib/send-target.ts';
@@ -329,6 +330,7 @@ export async function collectRowExceptions(
     }
   }
 
+  const voice = await loadVoiceChecker(host);
   const entries: RowExceptionEntry[] = [];
   let cleanCount = 0;
 
@@ -346,6 +348,7 @@ export async function collectRowExceptions(
       }
     }
     issues.push(...scheduleIssuesForMeta(meta, row.values ?? {}));
+    if (voice) for (const f of voiceFindingsIn(voice, row.manifest?.inputs ?? [], row.values ?? {})) issues.push({ code: f.code, tone: 'warn', message: voiceText(f) });
     if (issues.length > 0) entries.push({ meta, issues });
     else cleanCount++;
   }

@@ -1122,6 +1122,17 @@
 /* A row that lays its control and label side by side gives the line a row of its own. */
 .input-row--checkbox > .input-notice--hook { flex-basis: 100%; }
 
+/* What the design system's voice suggests (plan 440, views/input-voice.ts): a few words
+   after the row, each its own change. The negative margin takes back part of the column's
+   gap, so the line belongs to the field above. */
+.input-notice--voice { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); margin: calc(-1 * var(--sp-2)) 0 0; padding-inline: var(--sp-5); grid-column: 1 / -1; min-width: 0; }
+.input-notice--voice > * { min-width: 0; overflow-wrap: anywhere; }
+.block-item > .input-notice--voice { margin: var(--sp-2) 0 0; padding-inline: 0; }
+.block-item.is-collapsed > .input-notice--voice { display: none; }
+.input-voice-fix { padding: 0; border: 0; background: none; font: inherit; text-align: start; color: var(--ui-color-text-default); cursor: pointer; }
+.input-voice-fix:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media (pointer: coarse) { .input-voice-fix { min-height: 44px; } }
+
 /* A folded section that holds a notice: one dot on its head, before the arrow. */
 .input-section-mark {
   flex: none;

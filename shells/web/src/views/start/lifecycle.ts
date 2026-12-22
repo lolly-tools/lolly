@@ -84,6 +84,8 @@ export function wireCleanup(start: StartCtx): void {
     start.overview = null;
     start.sound?.teardown();
     start.sound = null;
+    start.voice?.teardown();
+    start.voice = null;
     start.usage?.teardown();
     start.usage = null;
     start.skills?.teardown();

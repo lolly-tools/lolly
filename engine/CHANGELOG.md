@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.410.0
+
+- Brand voice (plan 440). A token document may state how the brand writes at `$extensions["com.suse.lolly"].voice`: `terms` (`use`, `instead`, `reason`), `avoid` (`text`, `replace`, `reason`), `names`, `maxSentenceWords` and `examples`. New pure `engine/src/brand-voice.ts` reads and writes that record (`brandVoiceReading`, `brandVoiceOf`, `withBrandVoice`, `compactVoice`), checks text against it (`checkBrandVoice` returns ranges, a code from `VOICE_CODES`, a message key with its parameters and a replacement; `applyVoiceFinding` puts the replacement in) and writes the record as Markdown (`brandVoiceMarkdown`). Matching is by whole word in every script and skips addresses, handles, file names, code and placeholders. A design brief carries `voice` when there is one, `baselineBrandSkill` adds a Writing section, and `leaveOutScopedTokenText` takes out any voice row the scope hints flag. A document without the record gives the same results as before. HostV1 is unchanged.
+
 ## 1.409.0
 
 - A shell or service can read the named fields of a saved Design master, check proposed values against its authored rules, and apply those values to its layers. The engine exports `designSessionDraft`, `designSessionFields`, `checkDesignSessionFields`, `fillDesignSession` and the `DesignSessionField` type.

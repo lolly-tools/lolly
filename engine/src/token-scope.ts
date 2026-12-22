@@ -4,7 +4,7 @@
  *
  * A description in a token document becomes the design system's own words, and the design
  * brief hands those words to agents. `leaveOutScopedTokenText` takes out each description
- * the scope hints flag, along with a flagged name or rule label from the vendor extension.
+ * the scope hints flag, along with a flagged name, rule label or voice row from the vendor extension.
  *
  * It runs twice, for different documents. The import functions in `brand-import.ts` call it
  * so a file's flagged text never joins the stored document. `designBrief`, `writeDesignMd`
@@ -56,6 +56,26 @@ function inVendorExtension(path: readonly string[]): boolean {
   return path[0] === '$extensions' && path[1] === TOKEN_EXT;
 }
 
+/**
+ * A voice is handed to agents as writing guidance, so every string in it is read. A flagged
+ * row goes whole: a preferred term without its replacement would make the record unreadable.
+ */
+function scopedVoice(voice: unknown, path: readonly string[], leftOut: TokenTextLeftOutV1[]): unknown {
+  if (!voice || typeof voice !== 'object' || Array.isArray(voice)) return voice;
+  let copy: Row | null = null;
+  for (const [key, rows] of Object.entries(voice as Row)) {
+    if (!Array.isArray(rows)) continue;
+    const kept = rows.filter((row, index) => {
+      const texts = typeof row === 'string' ? [row] : row && typeof row === 'object' ? Object.values(row).flat() : [];
+      const code = texts.map(text => typeof text === 'string' ? hintOf(text) : null).find(Boolean);
+      if (code) leftOut.push({ path: path.join('.'), field: `${key}.${index}`, code });
+      return !code;
+    });
+    if (kept.length !== rows.length) putOwn(copy ??= copyOf(voice as Row), key, kept);
+  }
+  return copy ?? voice;
+}
+
 function walk(node: unknown, path: readonly string[], leftOut: TokenTextLeftOutV1[], seen: WeakSet<object>): unknown {
   if (!node || typeof node !== 'object') return node;
   if (seen.has(node)) return node;
@@ -95,7 +115,9 @@ function walk(node: unknown, path: readonly string[], leftOut: TokenTextLeftOutV
       continue;
     }
     if (path.length >= MAX_DEPTH) { if (value && typeof value === 'object') drop(key, 'scope.depth'); continue; }
-    const next = walk(value, [...path, key], leftOut, seen);
+    const next = inVendorExtension(path) && path.length === 2 && key === 'voice'
+      ? scopedVoice(value, [...path, key], leftOut)
+      : walk(value, [...path, key], leftOut, seen);
     if (next !== value) {
       copy ??= copyOf(row);
       putOwn(copy, key, next);
@@ -110,9 +132,11 @@ export function leaveOutScopedTokenText(doc: unknown): ScopedTokenTextV1 {
   return { doc: walk(doc, [], leftOut, new WeakSet()), leftOut };
 }
 
+const VOICE_PATH = `$extensions.${TOKEN_EXT}.voice`;
+
 /** One readable line per import, for the warnings an import already reports. */
 export function scopedTokenTextWarnings(leftOut: readonly TokenTextLeftOutV1[]): string[] {
-  const where = (row: TokenTextLeftOutV1): string => row.path ? `The ${row.field === 'label' || row.field === 'name' ? row.field : 'description'} on ${row.path}` : 'The description';
+  const where = (row: TokenTextLeftOutV1): string => row.path === VOICE_PATH ? `The voice entry ${row.field}` : row.path ? `The ${row.field === 'label' || row.field === 'name' ? row.field : 'description'} on ${row.path}` : 'The description';
   if (leftOut.length > 5) return [`${leftOut.length} descriptions and labels speak about permissions or running code, so they were left out. The first is on ${leftOut[0]!.path || 'the document'}.`];
   return leftOut.map(row => `${where(row)} speaks about permissions or running code, so it was left out.`);
 }

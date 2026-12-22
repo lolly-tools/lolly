@@ -36,6 +36,9 @@ const EXPECTED: readonly string[] = [
   'createTextReport', 'textReportLines', 'textReportMissingFiles', 'TextReportBuilder', 'ExportTextFace',
   'tokenColourImportProblem',
   'readToolDefaults', 'ToolDefaultsReading',
+  'VOICE_CODES', 'VOICE_LIMITS', 'VOICE_MESSAGES', 'applyVoiceFinding', 'brandVoiceMarkdown', 'brandVoiceOf', 'brandVoiceReading',
+  'checkBrandVoice', 'compactVoice', 'voiceMessage', 'voiceReads', 'withBrandVoice', 'BrandVoiceProblem', 'BrandVoiceReading', 'BrandVoiceV1',
+  'VoiceAvoidV1', 'VoiceCode', 'VoiceFinding', 'VoiceInputSpec', 'VoiceMessageKey', 'VoiceTermV1',
   'sizeSetsReading', 'sizeSetsReadingOf', 'SizeSetsReading', 'SizeSetProblem',
   // Additive 1.391: what one size draws, shared by the terminal and the web app's Batch view.
   'sizeParams', 'sizeDescription', 'designFramePages', 'sizeFrame', 'SizeRefusal', 'SizeRefusalKind',
