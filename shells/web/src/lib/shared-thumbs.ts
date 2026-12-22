@@ -25,6 +25,16 @@ export function watchSharedThumbs(grid: Element): (() => void) | undefined {
   const visible = new Set<Element>();
   let first = -1;
   let down = true, frame = 0, active = true;
+  const ahead = (reach: number) => {
+    if (!active || !grid.isConnected || !previewWorkAllowed()) return;
+    const next: Element[] = [];
+    for (const tile of pending.keys()) {
+      const { top, bottom, height } = tile.getBoundingClientRect();
+      const gap = down ? top - innerHeight : -bottom;
+      if (height && gap >= 0 && gap < Math.max(reach, height)) next.push(tile);
+    }
+    for (const tile of next) show(tile, 'low');
+  };
   const observer = new IntersectionObserver(entries => {
     if (!active || !grid.isConnected) return;
     cancelAnimationFrame(frame);
@@ -37,23 +47,13 @@ export function watchSharedThumbs(grid: Element): (() => void) | undefined {
     if (!pending.size) { observer.disconnect(); return; }
     if (!visible.size) return;
     const index = order.findIndex(tile => visible.has(tile));
+    const opening = first < 0;
     if (index !== first) down = index > first;
     first = index;
-    // Observe even the rows already fetched. Crossing one advances the window.
-    frame = requestAnimationFrame(() => {
-      if (!active || !grid.isConnected || !previewWorkAllowed()) return;
-      let nearest = Infinity;
-      const next: Element[] = [];
-      for (const tile of pending.keys()) {
-        const { top, bottom, height } = tile.getBoundingClientRect();
-        const gap = down ? top - innerHeight : -bottom;
-        if (!height || gap < 0 || gap > height + 32 || gap > nearest) continue;
-        if (gap < nearest) next.length = 0;
-        nearest = gap;
-        next.push(tile);
-      }
-      for (const tile of next) show(tile, 'low');
-    });
+    // The first frame after mount can be delayed by shell startup. Allow a
+    // screen plus a quarter for partial rows. Later work can be cancelled.
+    if (opening) ahead(innerHeight * 1.25);
+    else frame = requestAnimationFrame(() => ahead(innerHeight / 2));
   });
   for (const tile of order) observer.observe(tile);
   return () => {
