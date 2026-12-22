@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   applyOutputModeAttr,
+  hasNativeOutputBridge,
   nativeAudioRoutePicker,
   outputParamsFromUrl,
   parseNativeOutputStatus,
@@ -48,6 +49,8 @@ test('native output controls and status parser handle absent and valid hooks cle
   } as unknown as Window;
 
   assert.equal(setNativeCameraAccessory(true, fakeWin), true);
+  assert.equal(hasNativeOutputBridge({ __lollyOutputSend: () => {} } as unknown as Window), true);
+  assert.equal(hasNativeOutputBridge({} as Window), false);
   assert.deepEqual(sent, [{ action: 'setCameraAccessory', enabled: true }]);
   assert.equal(nativeAudioRoutePicker(fakeWin)?.(), true);
   assert.equal(setNativeCameraAccessory(false, {} as Window), false);

@@ -82,24 +82,28 @@ export interface GeometryInput {
   rtl: boolean;
   /** The remembered ratio for this view, if any. */
   ratio?: number | null;
+  /** Px the system holds on the control pane's outer edge (a status column). */
+  controlInset?: number;
 }
 
-/** The snap points that leave both panes room to work at this width. */
-export function validSnaps(width: number, gutter = GUTTER_PX): number[] {
-  const avail = width - gutter;
+/** The snap points that leave both panes room to work at this width. A side the
+ *  system holds is no part of the width the panes divide. */
+export function validSnaps(width: number, gutter = GUTTER_PX, inset = 0): number[] {
+  const avail = width - gutter - inset;
   return SPLIT_SNAPS.filter((r) => r * avail >= MIN_CONTROL_PX && (1 - r) * avail >= MIN_CANVAS_PX);
 }
 
 /** The snap point nearest a ratio, among the valid ones (the centre when none is). */
-export function nearestSnap(ratio: number, width: number): number {
-  const snaps = validSnaps(width);
+export function nearestSnap(ratio: number, width: number, inset = 0): number {
+  const snaps = validSnaps(width, GUTTER_PX, inset);
   if (!snaps.length) return 1 / 2;
   return snaps.reduce((best, r) => (Math.abs(r - ratio) < Math.abs(best - ratio) ? r : best), snaps[0]!);
 }
 
-function clampControl(px: number, width: number, gutter: number): number {
-  const max = Math.max(MIN_CONTROL_PX, width - gutter - MIN_CANVAS_PX);
-  return Math.round(Math.min(max, Math.max(MIN_CONTROL_PX, px)));
+function clampControl(px: number, width: number, gutter: number, inset = 0): number {
+  const min = MIN_CONTROL_PX + inset;
+  const max = Math.max(min, width - gutter - MIN_CANVAS_PX);
+  return Math.round(Math.min(max, Math.max(min, px)));
 }
 
 /**
@@ -126,8 +130,10 @@ export function splitGeometry(i: GeometryInput): SplitGeometry {
     return { mode: 'columns', locked: true, control, gutter: Math.round(gutter), canvas: controlLeft ? right : left, controlLeft, ratio: control / Math.max(1, width - gutter) };
   }
   const gutter = GUTTER_PX;
-  const ratio = i.ratio && Number.isFinite(i.ratio) ? nearestSnap(i.ratio, width) : 1 / 2;
-  const control = clampControl(ratio * (width - gutter), width, gutter);
+  const inset = Math.max(0, i.controlInset ?? 0);
+  const ratio = i.ratio && Number.isFinite(i.ratio) ? nearestSnap(i.ratio, width, inset) : 1 / 2;
+  // The pane covers the held side as well, so its controls keep their whole share.
+  const control = clampControl(ratio * (width - gutter - inset) + inset, width, gutter, inset);
   return { mode: 'columns', locked: false, control, gutter, canvas: width - gutter - control, controlLeft, ratio };
 }
 
@@ -196,6 +202,17 @@ function isRtl(): boolean {
   return document.documentElement.dir === 'rtl';
 }
 
+/** Px the system holds on the control pane's outer edge, from tokens.css's --safe-*.
+ *  Those resolve env(), which only a used length can answer. */
+function controlInset(controlLeft: boolean): number {
+  const probe = document.createElement('div');
+  probe.style.cssText = `position:fixed;visibility:hidden;pointer-events:none;height:0;width:var(${controlLeft ? '--safe-left' : '--safe-right'},0px)`;
+  document.body.append(probe);
+  const px = probe.getBoundingClientRect().width;
+  probe.remove();
+  return Number.isFinite(px) ? px : 0;
+}
+
 function clearProps(): void {
   const root = document.documentElement;
   for (const p of PROPS) root.style.removeProperty(p);
@@ -213,6 +230,7 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
   let destroyed = false;
   let geom: SplitGeometry | null = null;
   let dragRatio: number | null = null;
+  let inset = 0;
   const swaps = new Set<HTMLButtonElement>();
 
   const divider = document.createElement('div');
@@ -274,9 +292,11 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
       }
       return;
     }
+    const hand = currentHand(), rtl = isRtl();
+    inset = controlInset((hand === 'right') !== rtl);
     const next = splitGeometry({
       width: window.innerWidth, height: window.innerHeight, state,
-      hand: currentHand(), rtl: isRtl(),
+      hand, rtl, controlInset: inset,
       ratio: dragRatio ?? rememberedRatio(id),
     });
     geom = next;
@@ -296,8 +316,8 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
     if (!geom || geom.locked) return;
     const width = window.innerWidth;
     const control = geom.controlLeft ? pendingX - geom.gutter / 2 : width - pendingX - geom.gutter / 2;
-    const px = clampControl(control, width, geom.gutter);
-    const ratio = px / (width - geom.gutter);
+    const px = clampControl(control, width, geom.gutter, inset);
+    const ratio = (px - inset) / (width - geom.gutter - inset);
     // While the finger is down the pane follows it exactly; the snap waits for the release.
     const live: SplitGeometry = { ...geom, control: px, canvas: width - geom.gutter - px, ratio };
     geom = live;
@@ -319,7 +339,7 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
     if (!frame) frame = requestAnimationFrame(applyDrag);
   });
   const settle = (ratio: number): void => {
-    const snap = nearestSnap(ratio, window.innerWidth);
+    const snap = nearestSnap(ratio, window.innerWidth, inset);
     dragRatio = null;
     rememberRatio(id, snap);
     refresh();
@@ -340,9 +360,9 @@ export function mountSplitView(opts: SplitViewOptions): SplitViewHandle {
   // ── Keys: step between the snap points ──────────────────────────────────
   divider.addEventListener('keydown', (e) => {
     if (!geom || geom.locked || e.metaKey || e.ctrlKey || e.altKey) return;
-    const snaps = validSnaps(window.innerWidth);
+    const snaps = validSnaps(window.innerWidth, GUTTER_PX, inset);
     if (!snaps.length) return;
-    const here = nearestSnap(geom.ratio, window.innerWidth);
+    const here = nearestSnap(geom.ratio, window.innerWidth, inset);
     const i = snaps.indexOf(here);
     // The arrow is the way the divider moves on screen. Moving the divider towards the
     // control pane narrows the controls.

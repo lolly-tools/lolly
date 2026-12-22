@@ -315,6 +315,10 @@ function ensurePanel(): HTMLElement {
     close({ restoreFocus: true });
   });
 
+  // With the keyboard up, iOS answers a drag that no list takes by sliding the whole
+  // page, and the panel goes under the clock with the page. Only the list may move.
+  backdrop.addEventListener('touchmove', holdPage, { passive: false });
+  panel.addEventListener('touchmove', holdPage, { passive: false });
   document.body.append(backdrop, panel);
   backdropEl = backdrop;
   panelEl = panel;
@@ -326,6 +330,17 @@ function ensurePanel(): HTMLElement {
   modalClearBtn = clear;
   footEl = foot;
   return panel;
+}
+
+/** Refuse a one-finger drag unless the results list is long enough to scroll. */
+function holdPage(e: TouchEvent): void {
+  if (!modalMode || e.touches.length !== 1 || !e.cancelable) return;
+  const target = e.target as HTMLElement | null;
+  // The field keeps its own drag, which moves the caret.
+  if (target?.closest?.('input')) return;
+  const list = target?.closest?.<HTMLElement>('.spotlight-list');
+  if (list && list.scrollHeight > list.clientHeight) return;
+  e.preventDefault();
 }
 
 /** Position the panel: centered upper-third modal on desktop/tools, or above footer on phones. */

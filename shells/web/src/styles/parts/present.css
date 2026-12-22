@@ -29,11 +29,16 @@
 }
 
 /* Clean output shares the deck player; all authoring lives in the private window. */
-.pr-stage.pr-production { cursor: none; }
-.pr-production > .pr-hud,
-.pr-production > .pr-tap,
-.pr-production > .pr-note,
-.pr-production > .pr-progress { display: none; }
+.pr-stage.pr-production:not(.pr-production-inpage) { cursor: none; }
+.pr-production:not(.pr-production-inpage) > .pr-hud,
+.pr-production:not(.pr-production-inpage) > .pr-tap,
+.pr-production:not(.pr-production-inpage) > .pr-note,
+.pr-production:not(.pr-production-inpage) > .pr-progress { display: none; }
+.pr-stage.pr-production-inpage > .pr-speaker { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.pr-stage.pr-production-inpage > .pr-speaker.pr-speaker-production {
+  padding-top: calc(max(14px, var(--safe-top, 0px)) + 48px);
+  padding-bottom: calc(max(18px, var(--safe-bottom, 0px)) + 16px);
+}
 .pr-program {
   position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
   transform-origin: center; overflow: hidden; background: #05070c; pointer-events: none;
@@ -57,7 +62,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
   grid-template-rows: minmax(180px, 1fr) minmax(180px, 30%);
   grid-template-areas: "current production" "notes production";
-  gap: 24px; padding: 24px;
+  gap: 24px; --pr-sp-pad: 24px;
 }
 .pr-speaker-production > .pr-sp-now { grid-area: current; }
 .pr-speaker-production > .pr-sp-aside {
@@ -134,7 +139,7 @@
 @media (prefers-reduced-motion: reduce) { .pr-countdown-ring { transition: none; } }
 @media (max-width: 800px) {
   .pr-speaker.pr-speaker-production {
-    display: flex; flex-direction: column; overflow-y: auto; padding: 16px; gap: 20px;
+    display: flex; flex-direction: column; overflow-y: auto; --pr-sp-pad: 16px; gap: 20px;
   }
   .pr-speaker-production > .pr-sp-now { flex: none; height: 35vh; min-height: 180px; }
   .pr-speaker-production > .pr-sp-aside { flex: none; min-height: 160px; }
@@ -325,7 +330,7 @@
   left: 50%;
   /* Lifts clear of the soft keyboard (e.g. a notes/search field elsewhere in
      the deck leaves it focused); a no-op while --vv-bottom is 0px. */
-  bottom: calc(max(18px, var(--safe-bottom)) + var(--vv-bottom, 0px));
+  bottom: calc(max(18px, var(--safe-bottom, 0px)) + var(--vv-bottom, 0px));
   transform: translateX(-50%);
   z-index: 3;
   display: flex;
@@ -363,6 +368,31 @@
 .pr-hud-btn:hover { background: rgba(255, 255, 255, 0.14); }
 .pr-hud-btn:focus-visible { outline: 2px solid var(--pr-accent); outline-offset: 2px; }
 .pr-hud-btn svg { width: 22px; height: 22px; }
+
+/* The controls in this window leave no room for the bar that holds Exit, so Exit stands at
+   the top. Everywhere else the bar's own button is the only one. */
+.pr-exit { display: none; }
+.pr-production-inpage > .pr-hud > .pr-hud-exit { display: none; }
+.pr-production-inpage > .pr-exit {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(max(12px, var(--safe-top, 0px)));
+  right: calc(max(12px, var(--safe-right, 0px)));
+  z-index: 7;
+  width: 44px;
+  height: 44px;
+  background: rgba(12, 16, 24, 0.72);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  opacity: 1;
+  transition: opacity var(--dur-base, 200ms) ease, background var(--dur-fast, 150ms) ease;
+}
+.pr-stage.pr-idle .pr-exit { opacity: 0; }
+@media (pointer: coarse) {
+  .pr-stage.pr-idle .pr-exit { opacity: 0.72; }
+}
+.pr-stage.pr-speaker-on .pr-hud { z-index: 6; }
 
 /* Idle: fade the chrome out after inactivity; any pointer/key/focus wakes it. The HUD
    keeps `pointer-events` while faded so a click (mouse teleport or a touch tap that never
@@ -454,7 +484,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
   gap: clamp(12px, 2.4vw, 32px);
-  padding: clamp(14px, 2.6vw, 40px);
+  --pr-sp-pad: clamp(14px, 2.6vw, 40px);
+  /* Clear of the clock and the home indicator, whichever sides hold them. */
+  padding: max(var(--pr-sp-pad), calc(var(--safe-top, 0px) + 8px)) max(var(--pr-sp-pad), calc(var(--safe-right, 0px) + 8px))
+    max(var(--pr-sp-pad), calc(var(--safe-bottom, 0px) + 8px)) max(var(--pr-sp-pad), calc(var(--safe-left, 0px) + 8px));
   background: #0b0f18;
   color: rgba(255, 255, 255, 0.92);
 }

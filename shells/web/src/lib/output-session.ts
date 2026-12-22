@@ -34,9 +34,17 @@ export interface NativeOutputStatus {
 }
 
 export type OutputControlWindow = Window & {
+  __lollyOutputSend?: (json: string) => void;
   __lollyOutputControl?: (cmd: Record<string, unknown>) => void;
   __lollyPickAudioRoute?: () => boolean;
 };
+
+/** True when the native iOS external-display/scene bridge is injected (no popups needed). */
+export function hasNativeOutputBridge(
+  win: Window = typeof window !== 'undefined' ? window : ({} as Window),
+): boolean {
+  return typeof (win as OutputControlWindow).__lollyOutputSend === 'function';
+}
 
 const EMPTY_STATUS: NativeOutputStatus = {
   outputConnected: false,

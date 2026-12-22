@@ -722,6 +722,7 @@ function sampleNestedPointerNoneMedia(
   y: number,
   win: Window,
   seenMedia: Set<Element>,
+  excludeRoot: Element | null,
 ): Rgba | null {
   if (container.tagName === 'BODY' || container.tagName === 'HTML') return null;
   const box = container.getBoundingClientRect();
@@ -733,6 +734,9 @@ function sampleNestedPointerNoneMedia(
   if (mediaList.length === 0 || mediaList.length > 12) return null;
   for (let i = mediaList.length - 1; i >= 0; i--) {
     const media = mediaList[i]!;
+    // The page holds the excluded chrome too. A logo that samples its own artwork
+    // reads its dark letters as a dark ground, swaps, reads light, and swaps back.
+    if (excludeRoot?.contains(media)) continue;
     if (seenMedia.has(media)) continue;
     seenMedia.add(media);
     if (isImageEl(media) && !media.complete) continue;
@@ -822,7 +826,7 @@ export function sampleBackdropProfile(
           rem *= 1 - eff.a;
         }
       } else {
-        const nestedMedia = sampleNestedPointerNoneMedia(el, x, y, win, seenMedia);
+        const nestedMedia = sampleNestedPointerNoneMedia(el, x, y, win, seenMedia, excludeRoot);
         if (nestedMedia) {
           const eff = { r: nestedMedia.r, g: nestedMedia.g, b: nestedMedia.b, a: nestedMedia.a * opacity };
           layers.push(eff);
