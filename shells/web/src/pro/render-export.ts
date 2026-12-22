@@ -517,7 +517,7 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     stage = mounted.stage;
     const canvas = mounted.canvas;
     if (inspect) {
-      inspect(canvas);
+      inspect((page ? addressedFramePage(canvas, 'png', page) as HTMLElement | null : null) ?? exportTargetNode(canvas) as HTMLElement | null ?? canvas);
       return { blob: new Blob(), format: '', url: '' };
     }
     posterClock = previewTimeMs !== undefined && Number.isFinite(previewTimeMs)

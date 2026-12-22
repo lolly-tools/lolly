@@ -78,7 +78,7 @@ import { blockingProblems, createBatchRowCheck, skippedFindings } from './prefli
 import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
 import { openTranslateDialog } from './translate-dialog.ts';
-import { readTranslatorSheet, rowTranslation, translatorSheet } from './translate-rows.ts';
+import { markSent, readTranslatorSheet, rowTranslation, translatorSheet } from './translate-rows.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
 import { hasBatchFile } from './file-source.ts';
@@ -1539,7 +1539,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
 
   /** Translate: copies of the chosen rows in other languages (plan 439). */
   function translateRows(rows: GridRow[]): void {
-    const translated = state.rows.filter(row => rowTranslation(row));
+    const chosen = rows.filter(row => rowTranslation(row));
     openTranslateDialog<GridRow>({
       rows, names: [], newUid: () => newRow().uid,
       add: (copies) => {
@@ -1553,32 +1553,33 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         rowActions.sync();
         srAnnounce(tRaw('Added {n} rows', { n: copies.length }));
       },
-      ...(translated.length ? { sheet: {
-        save: () => {
-          const chosen = translated.filter(row => rowActions.selection.ids.has(row.uid));
-          void saveBlob(new Blob(['\ufeff', translatorSheet(chosen.length ? chosen : translated)], { type: 'text/csv' }), 'lolly-translations.csv');
-        },
-        load: () => {
+      ...(chosen.length ? { saveSheet: () => {
+        const sheet = translatorSheet(chosen);
+        markSent(chosen);
+        void saveBlob(new Blob(['\ufeff', sheet], { type: 'text/csv' }), 'lolly-translations.csv');
+      } } : {}),
+      ...(state.rows.some(row => rowTranslation(row)) ? {
+        loadSheet: () => {
           const input = document.createElement('input');
           input.type = 'file';
           input.accept = '.csv,.tsv,.txt,text/csv';
           input.addEventListener('change', () => { void importTranslations(input.files?.[0]).catch(reportFatal); });
           input.click();
         },
-      } } : {}),
+      } : {}),
     });
   }
 
   async function importTranslations(file: File | undefined): Promise<void> {
     if (!file) return;
     const text = await file.text();
-    recordHistory();
-    const result = readTranslatorSheet(text, state.rows);
+    const result = readTranslatorSheet(text, state.rows, recordHistory);
     columns = renderGrid();
     const parts = result === null ? [t('This file has no translations for this batch.')] : [
       tRaw('Translations added: {n}', { n: result.updated }),
       ...(result.changedSource ? [tRaw('Left out because the source text changed: {n}', { n: result.changedSource })] : []),
-      ...(result.unknown ? [tRaw('Left out because the row is not in this batch: {n}', { n: result.unknown })] : []),
+      ...(result.changedHere ? [tRaw('Left out because the text was edited here: {n}', { n: result.changedHere })] : []),
+      ...(result.unknown ? [tRaw('Left out because the line does not match a row: {n}', { n: result.unknown })] : []),
     ];
     showProgress(parts.map(part => `<p class="pro-progress-msg">${escape(part)}</p>`).join(''));
   }

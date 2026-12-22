@@ -687,7 +687,9 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 
 /* Translate dialog (plan 439) */
 .pro-tr { width: min(520px, 92vw); }
-.pro-tr-from { display: flex; align-items: center; gap: .6rem; margin-bottom: .9rem; font-size: calc(.85rem * var(--a11y-fs)); }
+.pro-tr-head { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.pro-tr-head .modal-title { flex: 1; margin: 0; }
+.pro-tr-from { display: flex; align-items: center; gap: .6rem; font-size: calc(.85rem * var(--a11y-fs)); }
 .pro-tr-langs {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .1rem .75rem;
   max-height: min(46vh, 22rem); overflow-y: auto;

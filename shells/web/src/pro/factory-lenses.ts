@@ -30,7 +30,7 @@ import type { ToolManifest } from '../../../../engine/src/loader.ts';
 import { acceptTranslation } from '@lolly/engine';
 import { t, tRaw } from '../i18n.ts';
 import { measureRowFits, rowFit } from './row-fit.ts';
-import { rowTranslation, textsToReview, TRANSLATION_KEY } from './translate-rows.ts';
+import { rowText, rowTranslation, textsToReview, TRANSLATION_KEY } from './translate-rows.ts';
 import type { CommentThread } from '@lolly-tools/core/canvas-review-v1';
 import {
   detectChannelCollisions,
@@ -332,7 +332,7 @@ export function translationIssues(row: LensRowShape, run: { unit: string }): Row
         : tRaw('{field}: “{text}” is missing', { field: label, text: found.text ?? '' })));
     }
   }
-  for (const { kind, text } of rowFit(row, run) ?? []) out.push(issue(kind, kind === 'cut' ? tRaw('Cut off: “{text}”', { text }) : tRaw('Very small: “{text}”', { text })));
+  for (const { kind, text } of rowFit(row, run) ?? []) out.push(issue(kind, kind === 'unknown' ? t('The fit could not be checked') : kind === 'cut' ? tRaw('Cut off: “{text}”', { text }) : tRaw('Very small: “{text}”', { text })));
   return out;
 }
 
@@ -1152,8 +1152,8 @@ export function mountFactoryLenses<R extends LensRowShape>(
           const record = rowTranslation(row);
           if (!record || state.running) return;
           deps.beforeMutate?.();
-          const drafts = textsToReview(row).filter(text => text.state === 'draft').map(text => text.key);
-          row.values = { ...row.values, [TRANSLATION_KEY]: acceptTranslation(record, drafts) };
+          const drafts = textsToReview(row).filter(text => text.state === 'draft').map(({ key }) => [key, rowText(row, key)] as const);
+          row.values = { ...row.values, [TRANSLATION_KEY]: acceptTranslation(record, new Map(drafts)) };
           const at = [...grid.children].indexOf(card);
           void renderLens().then(() => {
             const cards = lensHost?.querySelectorAll<HTMLElement>('.pro-lens-card .btn');

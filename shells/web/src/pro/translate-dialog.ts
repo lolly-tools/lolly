@@ -4,6 +4,7 @@ import { sortedLangs, LANG_META, type Lang } from '@lolly/engine';
 import { mountModal } from '../components/modal.ts';
 import { openTranslator, translatorState, type OnDeviceTranslator, type TranslatorState } from '../lib/on-device-translator.ts';
 import { currentLang, t, tRaw } from '../i18n.ts';
+import { closeButtonHtml } from '../lib/close-button.ts';
 import { escape as escapeHtml } from '../utils.ts';
 import { draftRow, rowLang, rowTexts, translatedCopy, type TranslatableRow } from './translate-rows.ts';
 
@@ -16,7 +17,8 @@ export interface TranslateDialogDeps<R extends TranslatableRow> {
   /** Adds each copy after the row it came from. */
   add(copies: ReadonlyArray<{ after: string; row: R }>): void;
   /** Present when the batch has translated rows. */
-  sheet?: { save(): void; load(): void };
+  saveSheet?(): void;
+  loadSheet?(): void;
 }
 
 export function openTranslateDialog<R extends TranslatableRow>(deps: TranslateDialogDeps<R>): void {
@@ -29,18 +31,20 @@ export function openTranslateDialog<R extends TranslatableRow>(deps: TranslateDi
   let working = false;
 
   const modal = mountModal(`
-    <h2 class="modal-title">${escapeHtml(t('Translate'))}</h2>
+    <header class="pro-tr-head"><h2 class="modal-title">${escapeHtml(t('Translate'))}</h2>
     <label class="pro-tr-from"><span>${escapeHtml(t('From'))}</span><select class="field-select field-select--auto" data-from>${
       langs.map(lang => `<option value="${lang}"${lang === from ? ' selected' : ''}>${escapeHtml(LANG_META[lang].nativeName)}</option>`).join('')}</select></label>
+    ${closeButtonHtml({ attrs: { 'data-close': true } })}</header>
     <div class="pro-tr-langs" role="group" aria-label="${escapeHtml(t('To'))}">${
       langs.map(lang => `<label data-lang="${lang}"><input type="checkbox" class="field-check" value="${lang}"><span lang="${LANG_META[lang].htmlLang}">${escapeHtml(LANG_META[lang].nativeName)}</span></label>`).join('')}</div>
     <p class="pro-tr-status" role="status" aria-live="polite"></p>
     <div class="modal-actions">
-      ${deps.sheet ? `<button type="button" class="btn btn--ghost" data-save title="${escapeHtml(t('Export a file for a translator'))}">${escapeHtml(t('Export'))}</button>
-      <button type="button" class="btn btn--ghost" data-load title="${escapeHtml(t('Import a translated file'))}">${escapeHtml(t('Import'))}</button>` : ''}
+      ${deps.saveSheet ? `<button type="button" class="btn btn--ghost" data-save title="${escapeHtml(t('Export a file for a translator'))}">${escapeHtml(t('Export'))}</button>` : ''}
+      ${deps.loadSheet ? `<button type="button" class="btn btn--ghost" data-load title="${escapeHtml(t('Import a translated file'))}">${escapeHtml(t('Import'))}</button>` : ''}
       <button type="button" class="btn btn--primary" data-go disabled></button>
     </div>`, { className: 'modal pro-tr', ariaLabel: t('Translate'), onClose: () => controller.abort() });
   const q = <E extends HTMLElement>(selector: string): E => modal.el.querySelector<E>(selector)!;
+  q('[data-close]').addEventListener('click', () => modal.close());
   const go = q<HTMLButtonElement>('[data-go]');
   const status = q<HTMLElement>('.pro-tr-status');
   const fromSelect = q<HTMLSelectElement>('[data-from]');
@@ -50,7 +54,7 @@ export function openTranslateDialog<R extends TranslatableRow>(deps: TranslateDi
   function sync(): void {
     const picked = chosen();
     const can = picked.filter(lang => (states.get(lang) ?? 'none') !== 'none');
-    go.disabled = working || !picked.length || !rows.length;
+    go.disabled = working || !picked.length || !rows.length || !states.size;
     go.textContent = picked.length && !can.length ? t('Add untranslated copies')
       : can.some(lang => states.get(lang) === 'download') ? t('Download and translate') : t('Translate');
     if (!working && !rows.length) status.textContent = t('The selected rows have no text to translate.');
@@ -132,7 +136,7 @@ export function openTranslateDialog<R extends TranslatableRow>(deps: TranslateDi
   fromSelect.addEventListener('change', () => { from = fromSelect.value; void readStates(); });
   q('.pro-tr-langs').addEventListener('change', sync);
   go.addEventListener('click', () => void run());
-  modal.el.querySelector('[data-save]')?.addEventListener('click', () => { modal.close(); deps.sheet?.save(); });
-  modal.el.querySelector('[data-load]')?.addEventListener('click', () => { modal.close(); deps.sheet?.load(); });
+  modal.el.querySelector('[data-save]')?.addEventListener('click', () => { modal.close(); deps.saveSheet?.(); });
+  modal.el.querySelector('[data-load]')?.addEventListener('click', () => { modal.close(); deps.loadSheet?.(); });
   void readStates();
 }

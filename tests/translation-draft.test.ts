@@ -58,7 +58,7 @@ test('a draft stays a draft until somebody edits or accepts the text', () => {
   assert.equal(translationFieldState(record.fields.title!, 'Hallo'), 'draft');
   assert.equal(translationFieldState(record.fields.title!, 'Guten Tag'), 'reviewed');
   assert.equal(translationFieldState(record.fields.note!, 'Hi'), 'untranslated');
-  const accepted = acceptTranslation(record, ['title']);
+  const accepted = acceptTranslation(record, new Map([['title', 'Hallo']]));
   assert.equal(translationFieldState(accepted.fields.title!, 'Hallo'), 'reviewed');
   assert.equal(translationFieldState(accepted.fields.note!, 'Hi'), 'untranslated');
   assert.equal(record.fields.title!.accepted, undefined);

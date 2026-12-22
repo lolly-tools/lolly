@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { draftRow, readTranslatorSheet, rowLang, rowTexts, rowTranslation, sourceVersion, textsToReview, translatedCopy, translatorSheet } from './translate-rows.ts';
+import { acceptTranslation } from '@lolly/engine';
+import { draftRow, markSent, readTranslatorSheet, rowLang, rowTexts, rowTranslation, sourceVersion, TRANSLATION_KEY, textsToReview, translatedCopy, translatorSheet } from './translate-rows.ts';
 
 const manifest = { inputs: [
   { id: 'headline', type: 'text', label: 'Headline', maxLength: 12 },
@@ -55,6 +56,40 @@ test('drafts are written once for each sentence, then wait for a person', async 
   assert.equal(sourceVersion(copies[0]!).values.headline, 'Hello all');
 });
 
+test('an accepted text that is edited later is checked again', async () => {
+  const copy = translatedCopy(row({ body: 'See https://example.com/a now' }), 'en', 'de', 'r2', 'x1');
+  await draftRow(copy, async text => `${text} jetzt`);
+  copy.values[TRANSLATION_KEY] = acceptTranslation(rowTranslation(copy)!, new Map([['body', String(copy.values.body)]]));
+  assert.ok(!textsToReview(copy).some(text => text.key === 'body'));
+  copy.values.body = 'Jetzt ansehen';
+  assert.equal(textsToReview(copy).find(text => text.key === 'body')!.issues[0]!.code, 'missing-link');
+});
+
+test('a draft written before a failure still waits for a person', async () => {
+  const copy = translatedCopy(row(), 'en', 'de', 'r2', 'x1');
+  let calls = 0;
+  await assert.rejects(draftRow(copy, async text => { if (calls++) throw new Error('stopped'); return `${text} neu`; }));
+  assert.equal(textsToReview(copy)[0]!.state, 'draft');
+});
+
+test('a translator file cannot run a formula, undo a later edit or bring in a broken line', () => {
+  const copy = translatedCopy(row({ headline: '=1+1 for you' }), 'en', 'de', 'r2', 'x1');
+  copy.values.body = 'Erste Fassung';
+  const sheet = translatorSheet([copy]);
+  assert.match(sheet, /'=1\+1 for you/);
+  markSent([copy]);
+  let writes = 0;
+  const back = (text: string) => readTranslatorSheet(`id,field,language,source,translation\r\n${text}`, [copy], () => { writes++; });
+  copy.values.body = 'Bessere Fassung';
+  assert.deepEqual(back('x1,body,de,Our sample words,Erste Fassung neu\r\n'), { updated: 0, changedSource: 0, changedHere: 1, unknown: 0 });
+  assert.deepEqual(back('x1,headline,de,\'=1+1 for you,Eins, zwei\r\n'), { updated: 0, changedSource: 0, changedHere: 0, unknown: 1 });
+  assert.equal(back('x1,headline,de,"\'=1+1 for you,Eins\r\n'), null);
+  assert.equal(writes, 0);
+  assert.equal(back('x1,headline,de,\'=1+1 for you,\'=1+1 für dich\r\n')!.updated, 1);
+  assert.equal(writes, 1);
+  assert.equal(copy.values.headline, '=1+1 für dich');
+});
+
 test('a translator file goes out and comes back to the same rows', () => {
   const copy = translatedCopy(row({ headline: 'Hello, "all"\nof you' }), 'en', 'de', 'r2', 'x1');
   const sheet = translatorSheet([row(), copy]);
@@ -62,9 +97,9 @@ test('a translator file goes out and comes back to the same rows', () => {
   const filled = 'id;field;language;source;translation\r\n'
     + 'x1;headline;de;"Hello, ""all""\r\nof you";"Hallo; ""alle"""\r\n'
     + 'x1;body;de;Older words;Alt\r\nx1;postCopy;de;Come along;\r\nx9;body;de;Our sample words;Fremd\r\nx1;__proto__;de;a;b\r\n';
-  assert.deepEqual(readTranslatorSheet(filled, [copy]), { updated: 1, changedSource: 1, unknown: 2 });
+  assert.deepEqual(readTranslatorSheet(filled, [copy]), { updated: 1, changedSource: 1, changedHere: 0, unknown: 2 });
   assert.equal(copy.values.headline, 'Hallo; "alle"');
-  assert.equal(rowTranslation(copy)!.fields.headline!.accepted, true);
+  assert.equal(rowTranslation(copy)!.fields.headline!.accepted, 'Hallo; "alle"');
   assert.deepEqual(textsToReview(copy).map(text => text.state), ['untranslated', 'untranslated']);
   assert.equal(readTranslatorSheet('tool,format\nposter,png\n', [copy]), null);
 });

@@ -29,7 +29,14 @@ export interface TranslationIssue {
 }
 
 /** One field of a translated row. `draft` is absent until a machine wrote one. */
-export interface TranslationField { source: string; draft?: string; accepted?: true }
+export interface TranslationField {
+  source: string;
+  draft?: string;
+  /** The text a person accepted. A later edit is checked again. */
+  accepted?: string;
+  /** The text a translator's file was written with, or last brought back. */
+  sent?: string;
+}
 export interface TranslationRecordV1 {
   v: 1;
   /** Pairs a row with its lines in a translator's file. Unique within a batch. */
@@ -177,7 +184,8 @@ export function readTranslationRecord(value: unknown): TranslationRecordV1 | nul
     fields.push([key, {
       source: field.source,
       ...(typeof field.draft === 'string' ? { draft: field.draft } : {}),
-      ...(field.accepted === true ? { accepted: true as const } : {}),
+      ...(typeof field.accepted === 'string' ? { accepted: field.accepted } : {}),
+      ...(typeof field.sent === 'string' ? { sent: field.sent } : {}),
     }]);
   }
   return { v: 1, id, from, to, fields: Object.fromEntries(fields) };
@@ -187,16 +195,15 @@ export type TranslationFieldState = 'untranslated' | 'draft' | 'reviewed';
 
 /** The state of one field, from its record and the text the row holds now. */
 export function translationFieldState(field: TranslationField, current: string): TranslationFieldState {
-  if (field.accepted) return 'reviewed';
+  if (field.accepted !== undefined) return 'reviewed';
   if (field.draft !== undefined && current === field.draft) return 'draft';
   return current === field.source ? 'untranslated' : 'reviewed';
 }
 
-/** The record with every field, or the given ones, accepted as they stand. */
-export function acceptTranslation(record: TranslationRecordV1, keys: readonly string[] = Object.keys(record.fields)): TranslationRecordV1 {
-  const wanted = new Set(keys);
+/** The record with the given texts accepted as they stand. */
+export function acceptTranslation(record: TranslationRecordV1, texts: ReadonlyMap<string, string>): TranslationRecordV1 {
   return {
     ...record,
-    fields: Object.fromEntries(Object.entries(record.fields).map(([key, field]) => [key, wanted.has(key) ? { ...field, accepted: true as const } : field])),
+    fields: Object.fromEntries(Object.entries(record.fields).map(([key, field]) => [key, texts.has(key) ? { ...field, accepted: texts.get(key)! } : field])),
   };
 }

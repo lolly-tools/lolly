@@ -95,7 +95,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
             <button type="button" class="btn btn--sm btn--labelled" data-translate-rows>${icon('globe')} ${t('Translate')}</button>
             <button type="button" class="btn btn--sm btn--labelled" data-duplicate-rows title="${t('Duplicate')}">${icon('duplicate')} <span class="pro-sel-label">${t('Duplicate')}</span></button>
             <button type="button" class="btn btn--sm btn--danger btn--labelled" data-remove-rows title="${t('Remove')}">${icon('trash')} <span class="pro-sel-label">${t('Remove')}</span></button>
-            <button type="button" class="btn btn--sm btn--ghost" data-clear-selection title="${t('Clear selection')}">${icon('close')} <span class="pro-sel-label">${t('Clear selection')}</span></button>
+            <button type="button" class="btn btn--sm btn--ghost btn--labelled" data-clear-selection title="${t('Clear selection')}">${icon('close')} <span class="pro-sel-label">${t('Clear selection')}</span></button>
             <button type="button" class="btn btn--sm btn--ghost" data-select-every-row hidden></button>
           </div>
           <button type="button" class="btn btn--sm" data-undo-remove hidden></button>

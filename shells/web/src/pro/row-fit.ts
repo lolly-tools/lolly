@@ -13,9 +13,9 @@ import { inspectRow } from './render-export.ts';
 import { rowPage } from './design-fields.ts';
 import { rowTranslation, sourceVersion, TRANSLATION_KEY, type TranslatableRow } from './translate-rows.ts';
 
-type FitRow = TranslatableRow & { outWidth?: number; outHeight?: number; unit?: string };
+type FitRow = TranslatableRow & { outWidth?: number; outHeight?: number; unit?: string; artifactDigest?: string };
 export interface LaidOutText { path: string; text: string; cut: boolean; height: number }
-export interface FitProblem { kind: 'cut' | 'small'; text: string }
+export interface FitProblem { kind: 'cut' | 'small' | 'unknown'; text: string }
 
 /** A text drawn at less than this share of its source size is reported. */
 const SMALL = 0.6;
@@ -87,7 +87,7 @@ const measured = new WeakMap<object, { key: string; problems: FitProblem[] }>();
 
 function layoutKey(row: FitRow, run: RunSize): string {
   const { [TRANSLATION_KEY]: _record, ...values } = row.values;
-  return JSON.stringify([row.toolId, row.outWidth, row.outHeight, row.unit ?? run.unit, values]);
+  return JSON.stringify([row.toolId, row.artifactDigest, row.outWidth, row.outHeight, row.unit ?? run.unit, values]);
 }
 
 /** The fit problems of a translated row, or undefined while the row has not been measured. */
@@ -122,6 +122,8 @@ export async function measureRowFits(
       measured.set(row, { key, problems: fitProblems(texts, await pending) });
     } catch (error) {
       opts.signal.throwIfAborted();
+      // Kept as an answer, so the panel does not try the same row again and again.
+      measured.set(row, { key, problems: [{ kind: 'unknown', text: '' }] });
       host.log?.('warn', `batch: the fit of a translated row could not be measured: ${error instanceof Error ? error.message : String(error)}`);
     }
   }

@@ -36,6 +36,9 @@ const DELIVERY_KEYS = ['status', 'publishedUrl', 'deliveryState', 'results', 'wo
 const LANGUAGE_INPUTS = ['language', 'lang'];
 /** Fields that hold a name: kept as they are, and kept inside the other texts of the row. */
 const NAME_FIELD = /^(?:(?:first|last|full|display|company|brand|site|person|speaker|author|guest|customer|recipient|presenter)[_-]?names?|names?|author|speaker|presenter|company|customer|recipient|organi[sz]ation|publication)$/i;
+/** Fields that hold a code, an address or a secret, not wording. */
+const NOT_WORDING = /(?:password|passcode|passphrase|secret|token|key|ssid|email|phone|serial|handle|username)$/i;
+const isPersonal = (input: { bindToProfile?: string; sharePrivacy?: string }): boolean => !!input.bindToProfile || input.sharePrivacy === 'personal';
 const HAS_LETTER = /\p{L}/u;
 
 const inputsOf = (row: TranslatableRow): InputSpec[] => rowInputs(row as Parameters<typeof rowInputs>[0]) as InputSpec[];
@@ -54,7 +57,7 @@ export function rowText(row: TranslatableRow, key: string): string {
 export function rowTexts(row: TranslatableRow): RowText[] {
   const inputs = inputsOf(row);
   const own = inputs.filter(input => input.type === 'text' || input.type === 'longtext').flatMap(input => {
-    if (LANGUAGE_INPUTS.includes(input.id) || NAME_FIELD.test(input.id) || (input as { bindToProfile?: string }).bindToProfile) return [];
+    if (LANGUAGE_INPUTS.includes(input.id) || NAME_FIELD.test(input.id) || NOT_WORDING.test(input.id) || isPersonal(input)) return [];
     const text = rowText(row, input.id);
     if (!HAS_LETTER.test(text)) return [];
     if (row.values[input.id] === undefined && !/\S\s+\S/.test(text)) return [];
@@ -126,10 +129,11 @@ export async function draftRow(
     }
     const draft = await pending;
     if (!draft.trim()) continue;
+    // Kept with its text, so a stop at a later field cannot leave a draft that looks read.
     field.draft = draft;
     row.values[key] = draft;
+    row.values[TRANSLATION_KEY] = record;
   }
-  row.values[TRANSLATION_KEY] = record;
 }
 
 export interface TextToReview {
@@ -149,7 +153,7 @@ export function textsToReview(row: TranslatableRow, names: readonly string[] = [
   return Object.entries(record.fields).flatMap(([key, field]) => {
     const text = rowText(row, key);
     const state = translationFieldState(field, text);
-    const issues = state === 'untranslated' || field.accepted
+    const issues = state === 'untranslated' || field.accepted === text
       ? [] : checkTranslation(field.source, text, { names: allNames, maxLength: inputs.get(key)?.maxLength });
     if (state === 'reviewed' && !issues.length) return [];
     return [{ key, label: inputs.get(key)?.label ?? labels.get(key) ?? key, state, issues }];
@@ -158,27 +162,46 @@ export function textsToReview(row: TranslatableRow, names: readonly string[] = [
 
 const SHEET = ['id', 'field', 'language', 'source', 'translation'] as const;
 
+// A spreadsheet runs a cell that starts like a formula. The added quote mark is taken off
+// again when the file comes back.
+const FORMULA = /^[=+\-@\t\r]/;
+const guardCell = (text: string): string => (FORMULA.test(text) ? `'${text}` : text);
+const openCell = (text: string): string => (text.startsWith("'") && FORMULA.test(text.slice(1)) ? text.slice(1) : text);
+
 /** One line for each text, for a translator to fill in and send back. */
 export function translatorSheet(rows: readonly TranslatableRow[]): string {
   const records = rows.flatMap(row => {
     const record = rowTranslation(row);
     if (!record) return [];
     return Object.entries(record.fields).map(([key, field]) => ({
-      id: record.id, field: key, language: record.to, source: field.source,
-      translation: translationFieldState(field, rowText(row, key)) === 'untranslated' ? '' : rowText(row, key),
+      id: record.id, field: key, language: record.to, source: guardCell(field.source),
+      translation: translationFieldState(field, rowText(row, key)) === 'untranslated' ? '' : guardCell(rowText(row, key)),
     }));
   });
   return toCSV([...SHEET], records);
 }
 
-export interface SheetResult { updated: number; changedSource: number; unknown: number }
+/** Records what a file was written with, so an older file cannot undo a later edit. */
+export function markSent(rows: readonly TranslatableRow[]): void {
+  for (const row of rows) {
+    const record = rowTranslation(row);
+    if (!record) continue;
+    for (const [key, field] of Object.entries(record.fields)) field.sent = rowText(row, key);
+    row.values[TRANSLATION_KEY] = record;
+  }
+}
+
+export interface SheetResult { updated: number; changedSource: number; changedHere: number; unknown: number }
 
 /**
  * Puts a translator's file back into its rows. A line is used only when its row, field,
  * language and source text all still match, and a returned text counts as read by a
- * person. Returns null when the file is not one of these sheets.
+ * person. A text edited here after the file was written keeps the edit. Returns null when
+ * the file is not one of these sheets. `beforeWrite` runs once, before the first change.
  */
-export function readTranslatorSheet(text: string, rows: readonly TranslatableRow[]): SheetResult | null {
+export function readTranslatorSheet(text: string, rows: readonly TranslatableRow[], beforeWrite?: () => void): SheetResult | null {
+  // An odd number of quote marks means one cell has swallowed the next lines.
+  if (((text.match(/"/g) ?? []).length) % 2) return null;
   const table = parseDelimited(text, detectDelimiter(text));
   const header = (table[0] ?? []).map(cell => cell.trim().toLowerCase().replace(/^\ufeff/, ''));
   const at = SHEET.map(name => header.indexOf(name));
@@ -187,8 +210,11 @@ export function readTranslatorSheet(text: string, rows: readonly TranslatableRow
     const record = rowTranslation(row);
     return record ? [[record.id, { row, record }] as const] : [];
   }));
-  const result: SheetResult = { updated: 0, changedSource: 0, unknown: 0 };
+  const result: SheetResult = { updated: 0, changedSource: 0, changedHere: 0, unknown: 0 };
+  const width = table[0]!.length;
   for (const line of table.slice(1)) {
+    // More cells than the header: a comma without quote marks has split a text.
+    if (line.slice(width).some(cell => cell.trim())) { result.unknown++; continue; }
     const [id, key, language, source, translation] = at.map(index => line[index] ?? '') as [string, string, string, string, string];
     if (!translation.trim()) continue;
     const hit = byId.get(id.trim());
@@ -196,9 +222,14 @@ export function readTranslatorSheet(text: string, rows: readonly TranslatableRow
     if (!hit || !field || hit.record.to !== language.trim()) { result.unknown++; continue; }
     // A spreadsheet may change line endings and outer spaces.
     const plain = (value: string): string => value.replace(/\r\n?/g, '\n').trim();
-    if (plain(source) !== plain(field.source)) { result.changedSource++; continue; }
-    field.accepted = true;
-    hit.row.values[key] = translation.replace(/\r\n?/g, '\n');
+    if (plain(openCell(source)) !== plain(field.source)) { result.changedSource++; continue; }
+    const next = openCell(translation).replace(/\r\n?/g, '\n');
+    const current = rowText(hit.row, key);
+    if (field.sent !== undefined && plain(current) !== plain(field.sent) && plain(current) !== plain(next)) { result.changedHere++; continue; }
+    if (!result.updated) beforeWrite?.();
+    field.accepted = next;
+    field.sent = next;
+    hit.row.values[key] = next;
     hit.row.values[TRANSLATION_KEY] = hit.record;
     result.updated++;
   }
