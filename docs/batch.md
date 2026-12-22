@@ -72,6 +72,20 @@ The grid has no control for changing a row's choices yet, so set them in the CSV
 
 A tool that prints its own wording, such as Certificate, can take a `language` column with a short language code such as `de`, `ja` or `ar`. Each row then prints its wording and date in that language. Arabic and Urdu rows are laid out right to left. A blank cell follows the app's language. A language Lolly has no translation for yet prints in English, date included, so a certificate is never half translated.
 
+### Translate rows
+
+1. Tick the rows and press **Translate**.
+2. Pick the languages. Each row gets a copy per language, under the original.
+3. Open **Exceptions**. Correct a draft in the sheet, or press **Accept** when the wording is right.
+
+In a browser with a built-in translator, currently Chrome and Edge on a computer, the drafts are written on your device and your text is not sent anywhere. The browser downloads a language the first time you use one. In other browsers, and for a language the browser does not have, the copies keep the original text for a person to translate.
+
+Links, `{{placeholders}}` and the names in a row's own name fields stay as they are. Exceptions lists each draft nobody has accepted, a number that changed, and text that is now cut off or very small in the design. It does not find text that covers something else, so look at the preview too.
+
+To work with a translator, press **Translate** again and choose **Export**. They fill in the translation column of the CSV, and **Import** puts the text back in the matching rows.
+
+Translation covers text fields and post wording. Tables inside a row, and Design layers without a named field, keep the original text.
+
 ### Batch, or Render folder
 
 To re-render sessions you have already saved, select them in Projects and use **Render selection**, or **Render folder** for a whole folder. [Find and recover your work](/info/find-your-work.html#find-something-you-saved) covers both.

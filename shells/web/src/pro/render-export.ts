@@ -136,6 +136,8 @@ interface BatchRow {
 interface RenderRowOpts {
   /** Read the mounted runtime's input values for a scoped source check. */
   observeInputs?: (values: Record<string, InputValue>) => void;
+  /** Read the laid-out canvas and stop there: nothing is exported (see inspectRow). */
+  inspect?: (canvas: HTMLElement) => void;
   signal?: AbortSignal;
   format?: string;
   width?: number;
@@ -439,7 +441,15 @@ export async function renderRowToBlob(row: BatchRow, host: HostV1, opts: RenderR
   }
 }
 
-async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, page: statedPage, size }: RenderRowOpts, fileUrls: string[]): Promise<RenderRowResult> {
+/** Lay a row out as an export does and read the canvas, without making a file. */
+export async function inspectRow<T>(row: BatchRow, host: HostV1, opts: Pick<RenderRowOpts, 'width' | 'height' | 'unit' | 'page' | 'signal'>, read: (canvas: HTMLElement) => T): Promise<T> {
+  let result: { value: T } | undefined;
+  await renderRowToBlob(row, host, { ...opts, thumbnail: true, inspect: canvas => { result = { value: read(canvas) }; } });
+  if (!result) throw new Error('The row was not laid out.');
+  return result.value;
+}
+
+async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width, height, unit = 'px', dpi, composeStack, watermark, embedMeta, thumbnail, previewPage, previewTimeMs, thumbAssets, strongPassword, c2pa, imprint, madeWith, settleMs, signal, observeInputs, inspect, page: statedPage, size }: RenderRowOpts, fileUrls: string[]): Promise<RenderRowResult> {
   const tool = await getTool(row.toolId, row.artifactDigest);
   if (!isExportable(tool.manifest)) {
     throw new Error(`"${tool.manifest.name}" is render-only and cannot be exported.`);
@@ -506,6 +516,10 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
     const mounted = await mountToolCanvas(tool.styles, runtime.getHydrated(), { layoutW, fixedHeight: layoutH, composeStack, host: hosts.canvas, settleMs, getModel: () => runtime.getModel(), mountEmoji: (el) => runtime.applyEmojiToDom(el), thumbnail });
     stage = mounted.stage;
     const canvas = mounted.canvas;
+    if (inspect) {
+      inspect(canvas);
+      return { blob: new Blob(), format: '', url: '' };
+    }
     posterClock = previewTimeMs !== undefined && Number.isFinite(previewTimeMs)
       ? (await import('../bridge/sequence-dom.ts')).createSequenceTime(canvas) : null;
     posterClock?.apply(Math.max(0, previewTimeMs ?? 0));

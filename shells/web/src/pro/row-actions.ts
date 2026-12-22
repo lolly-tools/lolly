@@ -24,6 +24,7 @@ interface Actions<R extends Row = Row> {
   onBulkTemplate?(anchor: HTMLElement): void;
   onBulkFormat?(nextFormat: string): void;
   onOpenMulti?(rows: R[]): void;
+  onTranslate?(rows: R[]): void;
 }
 
 /** The row command bar owns transient selection, page position and delete recovery. */
@@ -138,6 +139,8 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     edit.disabled = !cols.length || state.running;
     q<HTMLButtonElement>('[data-duplicate-rows]').disabled = !!state.kit || state.running;
     q<HTMLButtonElement>('[data-remove-rows]').disabled = !!state.kit || state.running;
+    const translate = root.querySelector<HTMLButtonElement>('[data-translate-rows]');
+    if (translate) translate.disabled = !!state.kit || state.running || !scope().some(row => row.toolId && row.manifest);
     const bulkTplBtn = root.querySelector<HTMLButtonElement>('[data-bulk-template]');
     if (bulkTplBtn) bulkTplBtn.disabled = !!state.kit || state.running;
     const bulkFmtSel = root.querySelector<HTMLSelectElement>('[data-bulk-format]');
@@ -220,6 +223,8 @@ export function mountRowActions<R extends Row>(root: HTMLElement, state: State<R
     } else if (target.closest('[data-bulk-template]') && !state.running && !state.kit) {
       const btn = target.closest<HTMLElement>('[data-bulk-template]')!;
       actions.onBulkTemplate?.(btn);
+    } else if (target.closest('[data-translate-rows]') && !state.running && !state.kit) {
+      actions.onTranslate?.(scope().filter(row => row.toolId && row.manifest));
     } else if (target.closest('[data-duplicate-rows]') && !state.running && !state.kit) {
       actions.beforeMutate?.();
       const result = duplicateRows(state.rows, selection.ids, actions.newUid);

@@ -27,7 +27,10 @@ import {
 import type { ResolvedSizeSetV1 } from '@lolly-tools/core/size-sets-v1';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import type { ToolManifest } from '../../../../engine/src/loader.ts';
-import { t } from '../i18n.ts';
+import { acceptTranslation } from '@lolly/engine';
+import { t, tRaw } from '../i18n.ts';
+import { measureRowFits, rowFit } from './row-fit.ts';
+import { rowTranslation, textsToReview, TRANSLATION_KEY } from './translate-rows.ts';
 import type { CommentThread } from '@lolly-tools/core/canvas-review-v1';
 import {
   detectChannelCollisions,
@@ -313,6 +316,26 @@ function scheduleIssuesForMeta(meta: RowMetaSummary, values: Record<string, unkn
   return issues;
 }
 
+/** What a translated row still needs: drafts nobody has read, failed checks and text that no longer fits. */
+export function translationIssues(row: LensRowShape, run: { unit: string }): RowExceptionIssue[] {
+  const texts = textsToReview(row);
+  const labels = (state: string): string => texts.filter(text => text.state === state).map(text => text.label).join(', ');
+  const issue = (code: string, message: string): RowExceptionIssue => ({ code: `translation.${code}`, tone: 'warn', message });
+  const out: RowExceptionIssue[] = [];
+  if (labels('untranslated')) out.push(issue('untranslated', tRaw('Not translated: {fields}', { fields: labels('untranslated') })));
+  if (labels('draft')) out.push(issue('draft', tRaw('Machine draft: {fields}', { fields: labels('draft') })));
+  for (const { label, issues } of texts) {
+    for (const found of issues) {
+      if (found.code === 'too-long') continue; // the export checks report every text over its limit
+      out.push(issue(found.code, found.code === 'numbers' ? tRaw('{field}: check the numbers', { field: label })
+        : found.code === 'empty' ? tRaw('{field}: empty', { field: label })
+        : tRaw('{field}: “{text}” is missing', { field: label, text: found.text ?? '' })));
+    }
+  }
+  for (const { kind, text } of rowFit(row, run) ?? []) out.push(issue(kind, kind === 'cut' ? tRaw('Cut off: “{text}”', { text }) : tRaw('Very small: “{text}”', { text })));
+  return out;
+}
+
 export async function collectRowExceptions(
   rows: readonly LensRowShape[],
   host: HostV1,
@@ -354,7 +377,7 @@ export async function collectRowExceptions(
         });
       }
     }
-    issues.push(...scheduleIssuesForMeta(meta, row.values ?? {}));
+    issues.push(...scheduleIssuesForMeta(meta, row.values ?? {}), ...translationIssues(row, runSettings));
     if (issues.length > 0) entries.push({ meta, issues });
     else cleanCount++;
   }
@@ -619,6 +642,8 @@ export function mountFactoryLenses<R extends LensRowShape>(
     onFocusRow(uid: string): void;
     selection?: MatrixSelection;
     onStatusMessage(msg: string, isError?: boolean): void;
+    /** Records one undo step before a lens changes rows in place. */
+    beforeMutate?(): void;
     renderRowForPublish?: (uid: string) => Promise<RenderedDeliverablePayload | null>;
     connectorFetch?: typeof fetch;
   },
@@ -639,6 +664,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
   let colAxis: MatrixAxisField = 'locale';
   let disposed = false;
   let paintGeneration = 0;
+  let fitCheck: AbortController | undefined;
 
   function applyExceptionsBadgeCount(n: number): void {
     if (!exceptionsBadge) return;
@@ -655,7 +681,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       const meta = extractRowMeta(row, idx, { format: state.format, unit: state.unit });
       const sched = scheduleIssuesForMeta(meta, row.values ?? {});
       const missingReq = rowInputs(row).some(input => missingRowField(row, input));
-      if (sched.length > 0 || missingReq) flagged++;
+      if (sched.length > 0 || missingReq || translationIssues(row, state).length > 0) flagged++;
     });
     applyExceptionsBadgeCount(flagged);
   }
@@ -1003,6 +1029,29 @@ export function mountFactoryLenses<R extends LensRowShape>(
     panel.append(scroll);
   }
 
+  /** Lays out the translated rows nobody has measured yet, then paints the panel again. */
+  async function checkFits(panel: HTMLElement, gen: number): Promise<void> {
+    fitCheck?.abort();
+    const controller = new AbortController();
+    fitCheck = controller;
+    let status: HTMLElement | undefined;
+    const measured = await measureRowFits(state.rows, host, { unit: state.unit }, {
+      signal: controller.signal,
+      onProgress: (done, total) => {
+        if (gen !== paintGeneration) { controller.abort(); return; }
+        if (!status) {
+          status = doc.createElement('p');
+          status.className = 'pro-lens-sub';
+          status.setAttribute('role', 'status');
+          panel.prepend(status);
+        }
+        status.textContent = tRaw('Checking fit: {n} of {total}', { n: done, total });
+      },
+    }).catch(() => false);
+    if (measured && !disposed && gen === paintGeneration) void renderLens();
+    else status?.remove();
+  }
+
   async function renderExceptionsPanel(panel: HTMLElement, gen: number): Promise<void> {
     const { entries, cleanCount, totalActive } = await collectRowExceptions(state.rows, host, {
       format: state.format,
@@ -1092,6 +1141,27 @@ export function mountFactoryLenses<R extends LensRowShape>(
       const cardActs = doc.createElement('div');
       cardActs.className = 'pro-lens-controls';
       cardActs.append(btn, askBtn);
+      const row = state.rows[entry.meta.rowIndex];
+      if (row && textsToReview(row).some(text => text.state === 'draft')) {
+        const accept = doc.createElement('button');
+        accept.type = 'button';
+        accept.className = 'btn btn--sm';
+        accept.textContent = t('Accept');
+        accept.setAttribute('aria-label', tRaw('Accept the translation of row {n}', { n: entry.meta.rowIndex + 1 }));
+        accept.addEventListener('click', () => {
+          const record = rowTranslation(row);
+          if (!record || state.running) return;
+          deps.beforeMutate?.();
+          const drafts = textsToReview(row).filter(text => text.state === 'draft').map(text => text.key);
+          row.values = { ...row.values, [TRANSLATION_KEY]: acceptTranslation(record, drafts) };
+          const at = [...grid.children].indexOf(card);
+          void renderLens().then(() => {
+            const cards = lensHost?.querySelectorAll<HTMLElement>('.pro-lens-card .btn');
+            (lensHost?.querySelectorAll<HTMLElement>('.pro-lens-card')[at]?.querySelector<HTMLElement>('.btn') ?? cards?.[0] ?? viewSelect)?.focus();
+          });
+        });
+        cardActs.prepend(accept);
+      }
 
       card.append(top, list, cardActs);
       grid.append(card);
@@ -1138,6 +1208,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
       renderMatrixPanel(panel);
     } else if (currentLens === 'exceptions') {
       await renderExceptionsPanel(panel, gen);
+      if (!disposed && gen === paintGeneration) void checkFits(panel, gen);
     } else if (currentLens === 'calendar') {
       renderCalendarPanel(panel);
     }
@@ -1274,6 +1345,7 @@ export function mountFactoryLenses<R extends LensRowShape>(
     connector,
     dispose() {
       disposed = true;
+      fitCheck?.abort();
       socialCalendar.dispose();
       doc.defaultView?.removeEventListener('lolly:jump-anchor', onJumpAnchor);
       connector.dispose();

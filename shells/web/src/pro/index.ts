@@ -77,6 +77,8 @@ import { planBatch, notesFromFindings, rowsAtSizes } from './batch.ts';
 import { blockingProblems, createBatchRowCheck, skippedFindings } from './preflight-rows.ts';
 import type { Finding } from '@lolly/engine';
 import { saveBlob } from './zip.ts';
+import { openTranslateDialog } from './translate-dialog.ts';
+import { readTranslatorSheet, rowTranslation, translatorSheet } from './translate-rows.ts';
 import { batchToCsv, csvToBatch, themeChoiceOf } from './io.ts';
 import { createSessionStore, rowsFromSnapshot, snapshotFromState } from './sessions.ts';
 import { hasBatchFile } from './file-source.ts';
@@ -465,6 +467,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
         srAnnounce(tRaw('Updated format on {n} rows', { n: updated }));
       }
     },
+    onTranslate: translateRows,
     onOpenMulti: (rows) => { void openRowsInMultiEdit(rows, host.state, { originFolderId: opts.originFolderId }); },
   });
 
@@ -1534,6 +1537,52 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     void saveBlob(new Blob([batchToCsv(rowActions.scope(), { unit: state.unit, dpi: state.dpi })], { type: 'text/csv' }), `lolly-batch-${stamp}.csv`);
   }
 
+  /** Translate: copies of the chosen rows in other languages (plan 439). */
+  function translateRows(rows: GridRow[]): void {
+    const translated = state.rows.filter(row => rowTranslation(row));
+    openTranslateDialog<GridRow>({
+      rows, names: [], newUid: () => newRow().uid,
+      add: (copies) => {
+        recordHistory();
+        state.rows = state.rows.flatMap(row => [row, ...copies.filter(copy => copy.after === row.uid).map(copy => copy.row)]);
+        rowActions.selection.clear();
+        for (const { row } of copies) rowActions.selection.ids.add(row.uid);
+        filterBar.clearFilters();
+        if (copies[0]) rowActions.reveal(copies[0].row.uid);
+        columns = renderGrid();
+        rowActions.sync();
+        srAnnounce(tRaw('Added {n} rows', { n: copies.length }));
+      },
+      ...(translated.length ? { sheet: {
+        save: () => {
+          const chosen = translated.filter(row => rowActions.selection.ids.has(row.uid));
+          void saveBlob(new Blob(['\ufeff', translatorSheet(chosen.length ? chosen : translated)], { type: 'text/csv' }), 'lolly-translations.csv');
+        },
+        load: () => {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = '.csv,.tsv,.txt,text/csv';
+          input.addEventListener('change', () => { void importTranslations(input.files?.[0]).catch(reportFatal); });
+          input.click();
+        },
+      } } : {}),
+    });
+  }
+
+  async function importTranslations(file: File | undefined): Promise<void> {
+    if (!file) return;
+    const text = await file.text();
+    recordHistory();
+    const result = readTranslatorSheet(text, state.rows);
+    columns = renderGrid();
+    const parts = result === null ? [t('This file has no translations for this batch.')] : [
+      tRaw('Translations added: {n}', { n: result.updated }),
+      ...(result.changedSource ? [tRaw('Left out because the source text changed: {n}', { n: result.changedSource })] : []),
+      ...(result.unknown ? [tRaw('Left out because the row is not in this batch: {n}', { n: result.unknown })] : []),
+    ];
+    showProgress(parts.map(part => `<p class="pro-progress-msg">${escape(part)}</p>`).join(''));
+  }
+
   async function importCsvFile(file: File | undefined) {
     if (!file) return;
     let text;
@@ -1721,6 +1770,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     loadManifest: async (id) => (await getTool(id).catch(() => null))?.manifest ?? null,
     getSizeSets: () => sizeSets,
     onRowsReplaced: () => { zipNameInput.value = state.zipName; columns = renderGrid(); },
+    beforeMutate: recordHistory,
     onFocusRow: (uid) => { filterBar.clearFilters(); rowActions.reveal(uid); columns = renderGrid(); gridHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(uid)}"] td[tabindex]`)?.focus(); },
     onStatusMessage: (msg, isError) => showProgress(`<p class="pro-progress-msg${isError ? ' pro-log-err' : ''}">${escape(msg)}</p>`),
     renderRowForPublish: async (uid) => {
