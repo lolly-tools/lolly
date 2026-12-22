@@ -8,12 +8,15 @@
  * That is the v1 contract: no history, no storage, nothing to clear.
  */
 import type { AskAnswer } from './answer.ts';
+import type { EditTurn } from '../chat-edits/turn.ts';
 
 /** A question the user asked (raw text, as typed). */
 export interface AskUserTurn { role: 'user'; q: string }
 /** The answer assembled for the preceding question. */
 export interface AskAnswerTurn { role: 'answer'; answer: AskAnswer }
-export type AskTurn = AskUserTurn | AskAnswerTurn;
+/** A change made to the open piece, or one short question about it (lib/chat-edits/turn.ts). */
+export interface AskEditTurn { role: 'edit'; edit: EditTurn }
+export type AskTurn = AskUserTurn | AskAnswerTurn | AskEditTurn;
 
 let turns: AskTurn[] = [];
 

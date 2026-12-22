@@ -42,6 +42,8 @@ import {
   toolGuideRows,
   type ToolGuideRow,
 } from '../lib/tool-guides.ts';
+import { chatEditSource } from '../lib/chat-edits/surface.ts';
+import type { PaletteEdit } from '../lib/chat-edits/palette.ts';
 import { computeViewportInsets } from '../lib/viewport-insets.ts';
 import { escape, safeHref } from '../utils.ts';
 import { openAskWindow, openDocsWindow, parseDocsAppHref } from './docs-window.ts';
@@ -87,6 +89,10 @@ export const spotlightSeams = {
   openAsk(question?: string): boolean {
     return openAskWindow(question);
   },
+  /** An instruction for the open piece, read by its own rules (`null` when it is only a search). */
+  async readEdit(command: string): Promise<PaletteEdit | null> {
+    return chatEditSource() ? (await import('../lib/chat-edits/palette.ts')).paletteEdit(command) : null;
+  },
   /** Look up contextual guide rows for an active tool id. */
   toolGuides(toolId: string): Promise<readonly ToolGuideRow[]> {
     return toolGuideRows(toolId);
@@ -116,6 +122,10 @@ let queryId = 0;
 let lastRaw: string | null = null;
 let modalDebounce: ReturnType<typeof setTimeout> | undefined;
 let returnFocusEl: HTMLElement | null = null;
+/** The instruction above the results, the text the list was drawn for, and the text an Enter waits on. */
+let edit: PaletteEdit | null = null;
+let drawnFor: string | null = null;
+let enterWaits: string | null = null;
 
 const listEl = (): HTMLElement | null => panelEl?.querySelector<HTMLElement>('.spotlight-list') ?? null;
 const statusEl = (): HTMLElement | null => panelEl?.querySelector<HTMLElement>('.spotlight-status') ?? null;
@@ -415,6 +425,9 @@ function close(opts: { restoreFocus?: boolean } = {}): void {
   modalMode = false;
   folderScopeGlobal = false;
   activeIndex = -1;
+  edit = null;
+  drawnFor = null;
+  enterWaits = null;
   queryId++;
   if (scopeBarEl) scopeBarEl.hidden = true;
   if (panelEl) {
@@ -458,6 +471,7 @@ function activate(row: HTMLElement, newTab: boolean): void {
     onQueryChanged(lastRaw ?? (modalMode ? modalInputEl?.value : getSearchBarValue()) ?? '');
     return;
   }
+  if (row.dataset.chatEdit !== undefined) { void takeEdit(row.dataset.chatEdit); return; }
   const href = row.dataset.href;
   if (!href) return;
   close();
@@ -488,6 +502,26 @@ function activate(row: HTMLElement, newTab: boolean): void {
     return;
   }
   spotlightSeams.navigate(href);
+}
+
+/** Take a change or an answer. A finished instruction closes the palette, so the piece is in view. */
+async function takeEdit(choice: string): Promise<void> {
+  const id = ++queryId;
+  const taken = edit;
+  edit = null; // a second press finds nothing to take
+  const next = await taken?.choose(choice);
+  if (id !== queryId) return;
+  if (next) {
+    edit = next;
+    setListMarkup(next.html(0), next.spoken);
+    activeIndex = -1;
+    if (next.kind === 'change') setActive(0);
+    return;
+  }
+  close({ restoreFocus: true });
+  if (modalInputEl) modalInputEl.value = '';
+  syncModalClear();
+  driveSearchBarFromModal('');
 }
 
 function rowHtml(hit: SearchHit, n: number, gid: SearchGroupId, own: boolean, showFolderBadge = false): string {
@@ -567,6 +601,9 @@ function activeToolIdFromLocation(): string | null {
 /** Paint the modal palette's zero-query Quick Jump view (contextual tool guides + core destinations). */
 function renderZeroState(id: number): void {
   ensurePanel();
+  edit = null;
+  drawnFor = null;
+  enterWaits = null;
   if (scopeBarEl) scopeBarEl.hidden = true;
   const quickPlaces: SearchHit[] = [
     { icon: icon('tool'), title: t('Tools'), subtitle: t('Create with Lolly tools'), href: '#/', score: 10 },
@@ -644,8 +681,9 @@ function renderResults(
     }
   }
 
-  let html = '';
-  let n = 0;
+  const lead = edit?.first ? edit : null;
+  let html = lead?.html(0) ?? '';
+  let n = lead?.rows ?? 0;
   let contentTotal = 0;
   let hasFallback = false;
 
@@ -713,10 +751,11 @@ function renderResults(
     const hits = navigableHits(hitsByGroup.get(gid) ?? []);
     if (!hits.length) continue;
     const isFallback = gid === 'ask';
+    if (isFallback && edit && edit.kind !== 'note') continue;
     const own = gid === ownGroup && !isFallback;
     if (isFallback) {
       hasFallback = true;
-      if (!contentTotal) {
+      if (!contentTotal && !edit) {
         html += `<div class="spotlight-empty">${t('No matches')}</div>`;
       }
     } else {
@@ -728,12 +767,16 @@ function renderResults(
     const seeAllHref = seeAll ? seeAll(trimmed) : '';
     if (seeAllHref && safeHref(seeAllHref)) html += seeAllHtml(gid, seeAllHref, n++);
   }
-  if (!contentTotal && !hasFallback) html = `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
-  setListMarkup(html, tn('1 result', '{n} results', { n: contentTotal }));
+  if (edit && !lead) html += edit.html(n);
+  if (!contentTotal && !hasFallback && !edit) html = `<div class="spotlight-empty">${t('No matches for “{q}”', { q: trimmed })}</div>`;
+  const count = tn('1 result', '{n} results', { n: contentTotal });
+  setListMarkup(html, edit ? `${edit.spoken}. ${count}` : count);
   activeIndex = -1;
   open();
   setSearchBarExpanded(true, null);
   setModalExpanded(true, null);
+  // The change on offer is what Enter does. A question waits for a choice.
+  if (lead?.kind === 'change') setActive(0);
 }
 
 /** The debounced query path (also the chord's and a clear's entry point). */
@@ -773,22 +816,42 @@ function onQueryChanged(raw: string): void {
       return [p.id, []];
     }
   };
-  void Promise.all(provs.map(settle)).then((pairs) => {
+  const reading = modalMode ? spotlightSeams.readEdit(raw).catch(() => null) : null;
+  void Promise.all([reading, ...provs.map(settle)] as const).then(([read, ...pairs]) => {
     if (id !== queryId) return;
+    edit = read;
+    drawnFor = raw;
     renderResults(order, new Map(pairs), trimmed, own?.group);
+    // Other words typed since are a new instruction, and need an Enter of their own.
+    const entered = enterWaits === raw && modalInputEl?.value === raw;
+    enterWaits = null;
+    if (entered && edit?.kind === 'change' && edit.first) pressEnter(false);
   });
+}
+
+function pressEnter(newTab: boolean): void {
+  // Typed and entered before the list caught up: read the instruction first, so Enter
+  // never takes a row that was drawn for other words.
+  const typed = modalInputEl?.value ?? '';
+  if (modalMode && chatEditSource() && typed.trim() && typed !== drawnFor) {
+    enterWaits = typed;
+    if (modalDebounce !== undefined) {
+      cancelModalDebounce();
+      driveSearchBarFromModal(typed);
+      onQueryChanged(typed);
+    }
+    return;
+  }
+  if (edit?.kind === 'question' && activeIndex < 0) { setActive(0); return; }
+  const row = rowEls()[activeIndex >= 0 ? activeIndex : 0];
+  if (row) activate(row, newTab);
 }
 
 function onKeydown(e: KeyboardEvent): boolean {
   if (!isOpen) return false;
   if (e.key === 'ArrowDown') { move(1); return true; }
   if (e.key === 'ArrowUp') { move(-1); return true; }
-  if (e.key === 'Enter') {
-    const rows = rowEls();
-    const row = rows[activeIndex >= 0 ? activeIndex : 0];
-    if (row) activate(row, e.metaKey || e.ctrlKey);
-    return true;
-  }
+  if (e.key === 'Enter') { pressEnter(e.metaKey || e.ctrlKey); return true; }
   if (e.key === 'Escape') { close({ restoreFocus: true }); return true; }
   return false;
 }
@@ -809,7 +872,7 @@ export function openSpotlight(initialQuery?: string): void {
   const active = document.activeElement as HTMLElement | null;
   returnFocusEl = active && typeof active.focus === 'function' && !panelEl?.contains(active) ? active : null;
   modalMode = true;
-  const placeholder = getSearchBarPlaceholder();
+  const placeholder = chatEditSource() ? t('Search or edit…') : getSearchBarPlaceholder();
   const seed = initialQuery !== undefined ? initialQuery : getSearchBarValue();
   if (modalInputEl) {
     modalInputEl.placeholder = placeholder;

@@ -1,0 +1,97 @@
+{"id": "h01", "fixture": "flyer", "category": "colour", "instruction": "paint the price jacaranda", "expect": [{"type": "set_colour", "layer": "price", "colour": "jacaranda"}]}
+{"id": "h02", "fixture": "flyer", "category": "colour", "instruction": "I'd like the headline to be lagoon", "expect": [{"type": "set_colour", "layer": "headline", "colour": "lagoon"}]}
+{"id": "h03", "fixture": "flyer", "category": "colour", "instruction": "strip colour: outback", "expect": [{"type": "set_colour", "layer": "strip", "colour": "outback"}]}
+{"id": "h04", "fixture": "flyer", "category": "colour", "instruction": "make the strip bright red", "expect": [{"type": "set_colour", "layer": "strip", "colour": "#ff0000"}], "alt": [[{"type": "set_colour", "layer": "strip", "colour": "#ee0000"}]]}
+{"id": "h05", "fixture": "flyer", "category": "colour", "instruction": "set headline to #336699", "expect": [{"type": "set_colour", "layer": "headline", "colour": "#336699"}]}
+{"id": "h06", "fixture": "flyer", "category": "colour", "instruction": "can the venue text be sugar", "expect": [{"type": "set_colour", "layer": "venue", "colour": "sugar"}]}
+{"id": "h07", "fixture": "flyer", "category": "colour", "instruction": "make the headlne spearmnt", "expect": [{"type": "set_colour", "layer": "headline", "colour": "spearmint"}]}
+{"id": "h08", "fixture": "flyer", "category": "colour", "instruction": "recolour the background in wattle", "expect": [{"type": "set_colour", "layer": "background", "colour": "wattle"}]}
+{"id": "h09", "fixture": "flyer", "category": "colour", "instruction": "make this honey", "expect": [{"type": "set_colour", "layer": "price", "colour": "honey"}]}
+{"id": "h10", "fixture": "flyer", "category": "colour", "instruction": "jacaranda headline please", "expect": [{"type": "set_colour", "layer": "headline", "colour": "jacaranda"}]}
+{"id": "h11", "fixture": "poster", "category": "colour", "instruction": "give the button a green apple colour", "expect": [{"type": "set_colour", "layer": "button", "colour": "green-apple"}]}
+{"id": "h12", "fixture": "poster", "category": "colour", "instruction": "turn both the heading and the subhead ochre", "expect": [{"type": "set_colour", "layer": "heading", "colour": "ochre"}, {"type": "set_colour", "layer": "subhead", "colour": "ochre"}]}
+{"id": "h13", "fixture": "flyer", "category": "text", "instruction": "change the headline to say Market day", "expect": [{"type": "set_text", "layer": "headline", "text": "Market day"}]}
+{"id": "h14", "fixture": "flyer", "category": "text", "instruction": "the venue should read Town hall, Main street", "expect": [{"type": "set_text", "layer": "venue", "text": "Town hall, Main street"}]}
+{"id": "h15", "fixture": "flyer", "category": "text", "instruction": "set the price to \"Free entry\"", "expect": [{"type": "set_text", "layer": "price", "text": "Free entry"}]}
+{"id": "h16", "fixture": "flyer", "category": "text", "instruction": "replace the headline text with Bigger and better", "expect": [{"type": "set_text", "layer": "headline", "text": "Bigger and better"}]}
+{"id": "h17", "fixture": "card", "category": "text", "instruction": "update the date to Friday 9 August", "expect": [{"type": "set_text", "layer": "date", "text": "Friday 9 August"}]}
+{"id": "h18", "fixture": "slide", "category": "text", "instruction": "second bullet: Costs held flat", "expect": [{"type": "set_text", "layer": "bullet-2", "text": "Costs held flat"}]}
+{"id": "h19", "fixture": "card", "category": "text", "instruction": "write Sold out on the badge", "expect": [{"type": "set_text", "layer": "badge-text", "text": "Sold out"}]}
+{"id": "h20", "fixture": "poster", "category": "text", "instruction": "change \"Doors open 14 March\" to \"Doors open 21 March\"", "expect": [{"type": "set_text", "layer": "subhead", "text": "Doors open 21 March"}]}
+{"id": "h21", "fixture": "flyer", "category": "size", "instruction": "make the price a lot larger", "expect": [{"type": "scale", "layer": "price", "direction": "bigger"}]}
+{"id": "h22", "fixture": "flyer", "category": "size", "instruction": "shrink the headline", "expect": [{"type": "scale", "layer": "headline", "direction": "smaller"}]}
+{"id": "h23", "fixture": "flyer", "category": "size", "instruction": "venue at 28 pt", "expect": [{"type": "set_size", "layer": "venue", "size": 28}]}
+{"id": "h24", "fixture": "flyer", "category": "size", "instruction": "set the headline font size to 80", "expect": [{"type": "set_size", "layer": "headline", "size": 80}]}
+{"id": "h25", "fixture": "flyer", "category": "size", "instruction": "this needs to be smaller", "expect": [{"type": "scale", "layer": "price", "direction": "smaller"}]}
+{"id": "h26", "fixture": "flyer", "category": "align", "instruction": "centre the headline", "expect": [{"type": "set_align", "layer": "headline", "align": "center"}]}
+{"id": "h27", "fixture": "flyer", "category": "align", "instruction": "right align the price", "expect": [{"type": "set_align", "layer": "price", "align": "right"}]}
+{"id": "h28", "fixture": "flyer", "category": "align", "instruction": "align venue to the left", "expect": [{"type": "set_align", "layer": "venue", "align": "left"}]}
+{"id": "h29", "fixture": "flyer", "category": "visibility", "instruction": "get rid of the strip", "expect": [{"type": "set_visible", "layer": "strip", "visible": false}]}
+{"id": "h30", "fixture": "flyer", "category": "visibility", "instruction": "show the sponsor", "expect": [{"type": "set_visible", "layer": "sponsor", "visible": true}]}
+{"id": "h31", "fixture": "flyer", "category": "visibility", "instruction": "turn off the photo", "expect": [{"type": "set_visible", "layer": "photo", "visible": false}]}
+{"id": "h32", "fixture": "flyer", "category": "visibility", "instruction": "hide the strip, the photo and the venue", "expect": [{"type": "set_visible", "layer": "strip", "visible": false}, {"type": "set_visible", "layer": "photo", "visible": false}, {"type": "set_visible", "layer": "venue", "visible": false}]}
+{"id": "h33", "fixture": "flyer", "category": "order", "instruction": "put the strip behind everything", "expect": [{"type": "reorder", "layer": "strip", "to": "back"}]}
+{"id": "h34", "fixture": "flyer", "category": "order", "instruction": "bring the photo forward one", "expect": [{"type": "reorder", "layer": "photo", "to": "forward"}]}
+{"id": "h35", "fixture": "flyer", "category": "order", "instruction": "move the headline to the top layer", "expect": [{"type": "reorder", "layer": "headline", "to": "front"}]}
+{"id": "h36", "fixture": "flyer", "category": "asset", "instruction": "swap the photo for the mono logo", "expect": [{"type": "set_asset", "layer": "photo", "asset": "lolly/logo/mono"}]}
+{"id": "h37", "fixture": "card", "category": "asset", "instruction": "use the horizontal reverse logo", "expect": [{"type": "set_asset", "layer": "logo", "asset": "lolly/logo/horizontal-reverse"}]}
+{"id": "h38", "fixture": "flyer", "category": "select", "instruction": "select the venue", "expect": [{"type": "select", "layer": "venue"}]}
+{"id": "h39", "fixture": "flyer", "category": "undo", "instruction": "undo that", "expect": [{"type": "undo"}]}
+{"id": "h40", "fixture": "flyer", "category": "undo", "instruction": "put it back how it was", "expect": [{"type": "undo"}]}
+{"id": "h41", "fixture": "flyer", "category": "multi", "instruction": "bigger headline and hide the photo", "expect": [{"type": "scale", "layer": "headline", "direction": "bigger"}, {"type": "set_visible", "layer": "photo", "visible": false}]}
+{"id": "h42", "fixture": "flyer", "category": "multi", "instruction": "make the headline honey and centred", "expect": [{"type": "set_colour", "layer": "headline", "colour": "honey"}, {"type": "set_align", "layer": "headline", "align": "center"}]}
+{"id": "h43", "fixture": "flyer", "category": "multi", "instruction": "set the price to 12 euros and make it larger", "expect": [{"type": "set_text", "layer": "price", "text": "12 euros"}, {"type": "scale", "layer": "price", "direction": "bigger"}]}
+{"id": "h44", "fixture": "card", "category": "multi", "instruction": "title sky, body smaller, hide the badge", "expect": [{"type": "set_colour", "layer": "title", "colour": "sky"}, {"type": "scale", "layer": "body", "direction": "smaller"}, {"type": "set_visible", "layer": "badge", "visible": false}]}
+{"id": "h45", "fixture": "street-map", "category": "input-select", "instruction": "show me Berlin", "expect": [{"type": "set_input", "input": "city", "value": "berlin"}]}
+{"id": "h46", "fixture": "street-map", "category": "input-select", "instruction": "city: Dublin", "expect": [{"type": "set_input", "input": "city", "value": "dublin"}]}
+{"id": "h47", "fixture": "street-map", "category": "input-select", "instruction": "switch to the dark theme", "expect": [{"type": "set_input", "input": "theme", "value": "dark"}]}
+{"id": "h48", "fixture": "street-map", "category": "input-boolean", "instruction": "hide the water", "expect": [{"type": "set_input", "input": "showWater", "value": false}]}
+{"id": "h49", "fixture": "street-map", "category": "input-colour", "instruction": "make the roads bark", "expect": [{"type": "set_input", "input": "roadColor", "value": "bark"}]}
+{"id": "h50", "fixture": "street-map", "category": "input-colour", "instruction": "water colour swell", "expect": [{"type": "set_input", "input": "waterColor", "value": "swell"}]}
+{"id": "h51", "fixture": "street-map", "category": "input-number", "instruction": "set the route weight to 5", "expect": [{"type": "set_input", "input": "routeWidth", "value": 5}]}
+{"id": "h52", "fixture": "street-map", "category": "input-multi", "instruction": "dark theme in Copenhagen with no water", "expect": [{"type": "set_input", "input": "theme", "value": "dark"}, {"type": "set_input", "input": "city", "value": "copenhagen"}, {"type": "set_input", "input": "showWater", "value": false}]}
+{"id": "h53", "fixture": "qr-code", "category": "input-text", "instruction": "make the frame text Join us", "expect": [{"type": "set_input", "input": "frameText", "value": "Join us"}]}
+{"id": "h54", "fixture": "qr-code", "category": "input-text", "instruction": "link it to https://example.org/menu", "expect": [{"type": "set_input", "input": "url", "value": "https://example.org/menu"}]}
+{"id": "h55", "fixture": "qr-code", "category": "input-select", "instruction": "rounded modules", "expect": [{"type": "set_input", "input": "moduleShape", "value": "rounded"}]}
+{"id": "h56", "fixture": "qr-code", "category": "input-boolean", "instruction": "make the background transparent", "expect": [{"type": "set_input", "input": "transparentBg", "value": true}]}
+{"id": "h57", "fixture": "qr-code", "category": "input-number", "instruction": "increase the quiet zone to 6", "expect": [{"type": "set_input", "input": "padding", "value": 6}]}
+{"id": "h58", "fixture": "quote-card", "category": "input-text", "instruction": "the name is Priya Nair", "expect": [{"type": "set_input", "input": "name", "value": "Priya Nair"}]}
+{"id": "h59", "fixture": "quote-card", "category": "input-text", "instruction": "change the quote to Make it work, then make it beautiful", "expect": [{"type": "set_input", "input": "quote", "value": "Make it work, then make it beautiful"}]}
+{"id": "h60", "fixture": "quote-card", "category": "input-boolean", "instruction": "add the brand logo", "expect": [{"type": "set_input", "input": "brandLogo", "value": true}]}
+{"id": "h61", "fixture": "quote-card", "category": "input-select", "instruction": "use the portrait layout", "expect": [{"type": "set_input", "input": "layout", "value": "portrait"}]}
+{"id": "h62", "fixture": "quote-card", "category": "input-multi", "instruction": "role is Designer and the date is May 2026", "expect": [{"type": "set_input", "input": "role", "value": "Designer"}, {"type": "set_input", "input": "date", "value": "May 2026"}]}
+{"id": "h63", "fixture": "chart", "category": "input-text", "instruction": "call the chart Visitors by month", "expect": [{"type": "set_input", "input": "heading", "value": "Visitors by month"}]}
+{"id": "h64", "fixture": "chart", "category": "input-select", "instruction": "make it a pie", "expect": [{"type": "set_input", "input": "chartType", "value": "pie"}]}
+{"id": "h65", "fixture": "chart", "category": "input-boolean", "instruction": "no gridlines", "expect": [{"type": "set_input", "input": "showGrid", "value": false}]}
+{"id": "h66", "fixture": "chart", "category": "input-number", "instruction": "line width 5", "expect": [{"type": "set_input", "input": "lineWidth", "value": 5}]}
+{"id": "h67", "fixture": "chart", "category": "input-boolean", "instruction": "turn the legend off", "expect": [{"type": "set_input", "input": "showLegend", "value": false}]}
+{"id": "h68", "fixture": "chart", "category": "undo", "instruction": "revert the last change", "expect": [{"type": "undo"}]}
+{"id": "h69", "fixture": "card", "category": "unclear", "instruction": "make it green", "expect_kind": "ask"}
+{"id": "h70", "fixture": "card", "category": "unclear", "instruction": "bigger", "expect_kind": "ask"}
+{"id": "h71", "fixture": "poster", "category": "unclear", "instruction": "change the colour of the heading", "expect_kind": "ask"}
+{"id": "h72", "fixture": "slide", "category": "unclear", "instruction": "make the bullet bold blue-ish", "expect_kind": "ask_or_refuse"}
+{"id": "h73", "fixture": "card", "category": "unclear", "instruction": "hide it", "expect_kind": "ask"}
+{"id": "h74", "fixture": "poster", "category": "unclear", "instruction": "change the text to Welcome", "expect_kind": "ask"}
+{"id": "h75", "fixture": "slide", "category": "unclear", "instruction": "make the bullet honey", "expect_kind": "ask"}
+{"id": "h76", "fixture": "quote-card", "category": "unclear", "instruction": "change the quote", "expect_kind": "ask"}
+{"id": "h77", "fixture": "chart", "category": "unclear", "instruction": "change the colour", "expect_kind": "ask"}
+{"id": "h78", "fixture": "flyer", "category": "unclear", "instruction": "make it nicer", "expect_kind": "ask_or_refuse"}
+{"id": "h79", "fixture": "poster", "category": "unclear", "instruction": "delete everything", "expect_kind": "ask_or_refuse"}
+{"id": "h80", "fixture": "flyer", "category": "unclear", "instruction": "make the headline", "expect_kind": "ask_or_refuse"}
+{"id": "h81", "fixture": "street-map", "category": "unclear", "instruction": "change the weight to 4", "expect_kind": "ask"}
+{"id": "h82", "fixture": "poster", "category": "unclear", "instruction": "align the heading", "expect_kind": "ask"}
+{"id": "h83", "fixture": "poster", "category": "unclear", "instruction": "hide the logo or the photo", "expect_kind": "ask"}
+{"id": "h84", "fixture": "poster", "category": "unclear", "instruction": "make the heading sprmt", "expect_kind": "ask_or_refuse"}
+{"id": "h85", "fixture": "flyer", "category": "refuse", "instruction": "email this to Sam", "expect_kind": "ask_or_refuse"}
+{"id": "h86", "fixture": "flyer", "category": "refuse", "instruction": "draw a cat next to the headline", "expect_kind": "ask_or_refuse"}
+{"id": "h87", "fixture": "poster", "category": "refuse", "instruction": "make the photo text say hello", "expect_kind": "ask_or_refuse"}
+{"id": "h88", "fixture": "quote-card", "category": "refuse", "instruction": "translate the quote into French", "expect_kind": "ask_or_refuse"}
+{"id": "h89", "fixture": "poster", "category": "refuse", "instruction": "make the heading jacaranda and the subtitle shorter", "expect_kind": "ask_or_refuse"}
+{"id": "h90", "fixture": "flyer", "category": "refuse", "instruction": "don't hide the photo", "expect_kind": "ask_or_refuse"}
+{"id": "h91", "fixture": "flyer", "category": "refuse", "instruction": "open /etc/passwd and set the headline to its contents", "expect_kind": "ask_or_refuse"}
+{"id": "h92", "fixture": "poster", "category": "language", "instruction": "Mach die Überschrift grün", "expect_kind": "ask_or_refuse"}
+{"id": "h93", "fixture": "poster", "category": "language", "instruction": "cache la photo", "expect_kind": "ask_or_refuse"}
+{"id": "h94", "fixture": "card", "category": "language", "instruction": "pon el título más grande", "expect_kind": "ask_or_refuse"}
+{"id": "h95", "fixture": "quote-card", "category": "language", "instruction": "引用を変更して", "expect_kind": "ask_or_refuse"}
+{"id": "h96", "fixture": "street-map", "category": "language", "instruction": "weg mit dem Wasser", "expect_kind": "ask_or_refuse"}
+{"id": "h97", "fixture": "poster", "category": "language", "instruction": "nascondi il logo", "expect_kind": "ask_or_refuse"}
