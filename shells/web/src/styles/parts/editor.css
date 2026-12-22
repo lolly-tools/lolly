@@ -2228,6 +2228,13 @@ button.fc-readout:empty { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor > :not(.stage-nav-level) { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor .stage-nav-level { min-height: 44px; }
 
+/* A touch screen has no dock grip, so the pill cannot move to the panel. The Design top
+   bar has the same zoom controls, and a pill under the bar also takes the selection
+   bar's room. */
+@media (pointer: coarse) {
+  .tool-layout.is-editor .tool-stage[data-design-layout="wide"]:has(.design-topbar) > .stage-nav--editor { display: none; }
+}
+
 /* Phones use the stage's two-finger zoom. Keep the account button available. */
 @media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
   .stage-nav .stage-nav-level,

@@ -147,6 +147,14 @@
    track's floor is a plain 40px: it is a rail, not a glyph, so it does not ride the
    type multiplier. */
 .fc-insp .fc-row .field-range { flex: 1 1 auto; min-width: 40px; }
+/* A narrow pane beside the canvas: the label gives its column's slack to the control,
+   and a row that has a number leaves out the slider. */
+html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
+@container insp (max-width: 330px) {
+  .fc-insp :is(.fc-row, .lp-row):has(.num-field) :is(.field-range, .custom-slider) { display: none; }
+  .fc-insp .fc-row > span:first-child,
+  .fc-insp .fc-row-lbl { flex-basis: calc(80px * var(--a11y-fs)); }
+}
 /* The A- / A+ stepper is the size row's whole control, so its number fills it. */
 .fc-insp .fc-stepper .num-field { flex: 1 1 auto; }
 

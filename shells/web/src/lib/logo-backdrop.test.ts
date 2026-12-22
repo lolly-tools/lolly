@@ -231,6 +231,42 @@ test('sampleImageElementAtPoint caches 16x16 pixels, handles pointer-events:none
   assert.equal(sampleImageElementAtPoint(taintedImg, 50, 50), null);
 });
 
+test('the wordmark in the top bar is never read as the picture behind the bar', () => {
+  const dom = new JSDOM(
+    `<!doctype html><html><body style="background-color: rgb(255, 255, 255);">
+      <main id="page"><div class="gallery-topbar"><img id="mark" style="pointer-events: none;" src="/dark-mark.svg"></div></main>
+    </body></html>`,
+  );
+  const doc = dom.window.document;
+  const topbar = doc.querySelector<HTMLElement>('.gallery-topbar')!;
+  const page = doc.querySelector<HTMLElement>('#page')!;
+  const mark = doc.querySelector<HTMLImageElement>('#mark')!;
+  page.getBoundingClientRect = () => rectOf(0, 0, 390, 700);
+  mark.getBoundingClientRect = () => rectOf(16, 12, 120, 30);
+  Object.defineProperty(mark, 'complete', { configurable: true, value: true });
+  Object.defineProperty(mark, 'naturalWidth', { configurable: true, value: 120 });
+  Object.defineProperty(mark, 'naturalHeight', { configurable: true, value: 30 });
+  const origCreate = doc.createElement.bind(doc);
+  doc.createElement = ((tagName: string, options?: ElementCreationOptions): HTMLElement => {
+    const el = origCreate(tagName, options);
+    if (tagName.toLowerCase() === 'canvas') {
+      const ctx = {
+        clearRect() {}, drawImage() {},
+        getImageData: (_x: number, _y: number, w: number, h: number) => {
+          const data = new Uint8ClampedArray(w * h * 4);
+          for (let i = 3; i < data.length; i += 4) data[i] = 255;
+          return { data };
+        },
+      };
+      Object.defineProperty(el, 'getContext', { configurable: true, value: () => ctx });
+    }
+    return el;
+  }) as typeof doc.createElement;
+  Object.defineProperty(doc, 'elementsFromPoint', { configurable: true, value: () => [topbar, page, doc.body, doc.documentElement] });
+  const lum = sampleBackdropLuminance(doc, rectOf(16, 12, 120, 30), topbar, 'light');
+  assert.ok(lum !== null && lum > 0.95, `the white page is behind the bar, got ${lum}`);
+});
+
 test('colorsClashInHueAndLightness and nextMonoLogoChoice pick the legible mono mark on green-on-green', () => {
   const suseJungle = { r: 48, g: 186, b: 120 }; // #30ba78
   const similarEmerald = { r: 38, g: 168, b: 108 }; // #26a86c

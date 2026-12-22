@@ -165,7 +165,7 @@ function maybeMountDesignContextualBar(
         if (typeof pos.scrollTop === 'number') stageEl.scrollTop = pos.scrollTop;
       },
       resolveFont: (style, text) => resolveDesignFont(tview, {
-        fontFamily: style.font,
+        fontFamily: drawnFamily(canvasEl, style.font),
         fontWeight: style.weight == null ? undefined : String(style.weight),
         fontStyle: style.italic ? 'italic' : 'normal',
       }, text),
@@ -183,6 +183,15 @@ async function createPageController(tview: ToolViewCtx) {
     flush: () => tview.render.flushRender(),
     onError: error => tview.host.log('warn', `Page change failed: ${String(error)}`),
   });
+}
+
+/** The family a box draws in. 'display', 'sans' and 'mono' name a role of the design
+ *  system, not a typeface, so the role's own family is the one to look for. */
+function drawnFamily(canvasEl: HTMLElement, font: string | undefined): string | undefined {
+  const roles: Record<string, string[]> = { sans: ['--font-brand'], display: ['--font-display', '--font-brand'], mono: ['--font-mono'] };
+  if (!font || !Object.hasOwn(roles, font)) return font;
+  const style = getComputedStyle(canvasEl);
+  return roles[font]!.map((name) => style.getPropertyValue(name).trim()).find(Boolean) || font;
 }
 
 async function resolveDesignFont(tview: ToolViewCtx, style: FontStyleSlice, text: string, place?: MountedFontPlace): Promise<boolean> {

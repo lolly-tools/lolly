@@ -45,7 +45,8 @@ html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view
 .design-topbar .dtb-intent,
 .design-topbar .dtb-btn { padding: var(--sp-4); }
 
-/* Floating draggable left tool rail: fixed-popover-safe ::before refraction. */
+/* Floating draggable left tool rail: fixed-popover-safe ::before refraction. The armed
+   tool keeps its solid fill: its glyph is drawn in the colour that sits on that fill. */
 html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .tool-stage:not(.has-tl-reserve) .fc-toolbar {
   position: relative;
   isolation: isolate;
@@ -62,7 +63,7 @@ html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view
   -webkit-backdrop-filter: var(--ui-liquid-glass-blur);
   backdrop-filter: var(--ui-liquid-glass-blur);
 }
-html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .fc-toolbar .fc-btn:is(:hover:not(:disabled), [aria-pressed="true"], [aria-expanded="true"], .is-active) {
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .fc-toolbar .fc-btn:not(.is-armed):is(:hover:not(:disabled), [aria-pressed="true"], [aria-expanded="true"], .is-active) {
   background: var(--ui-liquid-glass-lens);
   box-shadow: var(--ui-effect-liquid-glass-lens);
 }

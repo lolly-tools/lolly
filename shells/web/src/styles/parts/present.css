@@ -57,7 +57,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
   grid-template-rows: minmax(180px, 1fr) minmax(180px, 30%);
   grid-template-areas: "current production" "notes production";
-  gap: 24px; padding: 24px;
+  gap: 24px; --pr-sp-pad: 24px;
 }
 .pr-speaker-production > .pr-sp-now { grid-area: current; }
 .pr-speaker-production > .pr-sp-aside {
@@ -134,7 +134,7 @@
 @media (prefers-reduced-motion: reduce) { .pr-countdown-ring { transition: none; } }
 @media (max-width: 800px) {
   .pr-speaker.pr-speaker-production {
-    display: flex; flex-direction: column; overflow-y: auto; padding: 16px; gap: 20px;
+    display: flex; flex-direction: column; overflow-y: auto; --pr-sp-pad: 16px; gap: 20px;
   }
   .pr-speaker-production > .pr-sp-now { flex: none; height: 35vh; min-height: 180px; }
   .pr-speaker-production > .pr-sp-aside { flex: none; min-height: 160px; }
@@ -454,7 +454,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
   gap: clamp(12px, 2.4vw, 32px);
-  padding: clamp(14px, 2.6vw, 40px);
+  --pr-sp-pad: clamp(14px, 2.6vw, 40px);
+  /* Clear of the clock and the home indicator, whichever sides hold them. */
+  padding: max(var(--pr-sp-pad), calc(var(--safe-top, 0px) + 8px)) max(var(--pr-sp-pad), calc(var(--safe-right, 0px) + 8px))
+    max(var(--pr-sp-pad), calc(var(--safe-bottom, 0px) + 8px)) max(var(--pr-sp-pad), calc(var(--safe-left, 0px) + 8px));
   background: #0b0f18;
   color: rgba(255, 255, 255, 0.92);
 }

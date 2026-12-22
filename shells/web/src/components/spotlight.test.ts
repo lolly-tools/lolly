@@ -448,6 +448,25 @@ test('openSpotlight modal works inside tool routes, shows tool guides in zero-qu
   modalInput.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   assert.deepEqual(navigations, ['#/ask?q=bleed%20marks']);
 
+  // A drag moves only a results list that is long enough to scroll. Anywhere else the
+  // drag is refused, so iOS cannot slide the page and the panel under the clock.
+  windowed = true;
+  openSpotlight('bleed');
+  await settle();
+  const drag = (on: Element): boolean => {
+    const e = new dom.window.Event('touchmove', { bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'touches', { value: [{}] });
+    on.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  const list = panel()!.querySelector<HTMLElement>('.spotlight-list')!;
+  assert.equal(drag(panel()!), true);
+  assert.equal(drag(list), true, 'a short list has nothing to scroll');
+  Object.defineProperty(list, 'scrollHeight', { value: 500, configurable: true });
+  Object.defineProperty(list, 'clientHeight', { value: 200, configurable: true });
+  assert.equal(drag(list), false, 'a long list keeps its scroll');
+  assert.equal(drag(modalInput), false, 'the field keeps its caret drag');
+
   closeSpotlight();
   location.hash = '';
   applySearchBarRoute('search', 'gallery');
