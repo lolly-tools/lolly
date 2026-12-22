@@ -51,8 +51,8 @@ export function watchSharedThumbs(grid: Element): (() => void) | undefined {
     if (index !== first) down = index > first;
     first = index;
     // The first frame after mount can be delayed by shell startup. Allow a
-    // screen plus a quarter for partial rows. Later work can be cancelled.
-    if (opening) ahead(innerHeight * 1.25);
+    // screen and a half for partial rows. Later work can be cancelled.
+    if (opening) ahead(innerHeight * 1.5);
     else frame = requestAnimationFrame(() => ahead(innerHeight / 2));
   });
   for (const tile of order) observer.observe(tile);
