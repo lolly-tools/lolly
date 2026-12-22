@@ -103,6 +103,7 @@ export function batchChrome(state: { format: string; unit: string; dpi: number }
       </div>
       <button type="button" class="btn btn--labelled" popovertarget="pro-more-actions">${t('More actions')}</button>
       <div popover="auto" id="pro-more-actions" class="pro-more-actions">
+        <button type="button" class="btn btn--sm btn--ghost" id="pro-recording">${t('Start from a recording')}</button>
         <button type="button" class="btn btn--sm btn--ghost" id="pro-import-bom" title="${t('Campaign plan (BOM) - expand channels, sizes, and locales')}">${t('Campaign plan (BOM)')}</button>
         <button type="button" class="btn btn--sm btn--ghost" id="pro-connect-source" aria-expanded="false" aria-controls="pro-source-host">${t('Connect sheet')}</button>
         <button type="button" class="btn btn--sm btn--ghost" id="pro-common-inputs">${t('Shared inputs')}</button>

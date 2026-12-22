@@ -21,6 +21,7 @@ import { mountCellSelection } from './cell-selection.ts';
 import { readCell, writeControlValue } from './cell-data.ts';
 import { mountRowActions } from './row-actions.ts';
 import { reorderRows } from './row-selection.ts';
+import { mountRecording } from './recording.ts';
 import { mountKitPanel, type KitPanel } from './kit-panel.ts';
 import { mountFactoryLenses, type FactoryLensesController } from './factory-lenses.ts';
 import { captureKitEdits, restoreKit, type KitState } from './kit-model.ts';
@@ -1586,6 +1587,24 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     showProgress(parts.map(part => `<p class="pro-progress-msg">${escape(part)}</p>`).join(''));
   }
 
+  /** Rows made elsewhere (a file, a recording) join the batch or take its place, as one undoable step. */
+  function takeRows(rows: GridRow[], append: boolean) {
+    recordHistory();
+    rowErrors.clear();
+    filterBar.clearFilters();
+    rowActions.reset();
+    cellSelection.clear();
+    if (append) state.rows.push(...rows);
+    else { state.rows = rows; state.kit = undefined; viewEl.classList.remove('kit-hide-rows'); }
+    state.collapsed = new Set(['__width', '__height', '__unit', '__dpi']);
+    for (const [index, col] of deriveColumns(state.rows).entries()) {
+      if (index >= 3 && !state.rows.some(row => Object.hasOwn(row.values, col.key))) state.collapsed.add(col.key);
+    }
+    if (rows[0]) rowActions.reveal(rows[0].uid);
+    columns = renderGrid();
+    nav.focusActive();
+  }
+
   async function importCsvFile(file: File | undefined) {
     if (!file) return;
     let text;
@@ -1605,20 +1624,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       choices: [{ id: 'append', label: t('Add rows'), primary: true }, { id: 'replace', label: t('Replace batch') }],
     }) : 'replace';
     if (!mode) return;
-    recordHistory();
-    rowErrors.clear();
-    filterBar.clearFilters();
-    rowActions.reset();
-    cellSelection.clear();
-    if (mode === 'append') state.rows.push(...rows);
-    else { state.rows = rows; state.kit = undefined; viewEl.classList.remove('kit-hide-rows'); }
-    state.collapsed = new Set(['__width', '__height', '__unit', '__dpi']);
-    for (const [index, col] of deriveColumns(state.rows).entries()) {
-      if (index >= 3 && !state.rows.some(row => Object.hasOwn(row.values, col.key))) state.collapsed.add(col.key);
-    }
-    if (rows[0]) rowActions.reveal(rows[0].uid);
-    columns = renderGrid();
-    nav.focusActive();
+    takeRows(rows, mode === 'append');
     const ok = rows.filter((r: any) => r.toolId).length;
     showProgress(`<p class="pro-progress-msg">Loaded ${ok} row${ok === 1 ? '' : 's'} from CSV.${
       errors.length ? ` <span class="pro-log-err">${errors.length} issue${errors.length === 1 ? '' : 's'}.</span>` : ''
@@ -1766,6 +1772,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   }
 
   // ── Cleanup (called by the router on navigation away) ───────────────────────
+  mountRecording(viewEl, host, { newRow, add: (rows) => takeRows(rows, state.rows.some(row => row.toolId)) });
   kitPanel = mountKitPanel(viewEl, host, state, { availableTools: ctx.toolById, newRow, changed: () => { zipNameInput.value = state.zipName; columns = renderGrid(); }, save: () => sessionsBtn.click() });
   factoryLenses = mountFactoryLenses(viewEl, host, state, {
     selection: { ids: rowActions.selection.ids, sync: rowActions.sync },

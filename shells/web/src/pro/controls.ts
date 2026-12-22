@@ -58,6 +58,7 @@ export interface ControlOpts {
 interface AssetRefLike {
   url?: string;
   id?: string;
+  type?: string;
   meta?: Record<string, unknown>;
 }
 
@@ -128,7 +129,8 @@ export function controlHtml(input: ControlSpec, value: InputValue | undefined, a
         return `<button type="button" ${attrList('pro-control', label ? `${label} - Choose…` : '')} data-asset-pick>Choose…</button>`;
       }
       const name = ref.meta?.name || ref.id || 'Selected';
-      const thumb = ref.url ? `<img class="pro-asset-thumb" src="${esc(ref.url)}" alt="">` : '';
+      // A sound has no picture to show, so its cell is the name alone.
+      const thumb = ref.url && ref.type !== 'audio' ? `<img class="pro-asset-thumb" src="${esc(ref.url)}" alt="">` : '';
       // Trailing badge: a ✓ that turns into a clickable ✕ on hover, so the image
       // can be cleared without opening the picker (handled by the grid click
       // delegate, which checks [data-asset-clear] before [data-asset-pick]).

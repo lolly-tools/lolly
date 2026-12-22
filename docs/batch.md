@@ -56,6 +56,18 @@ Select rows with their checkboxes, or Shift-click a checkbox for a range. The he
 Drag across cells, Shift-click a cell or use Shift+Arrow keys to select a rectangle. **Copy cells**, or Ctrl+C / Command+C, copies the values for a spreadsheet. Ctrl+A / Command+A from a focused cell selects every visible column on every page; from a row checkbox, the same shortcut selects every row. Selecting cells leaves checked rows checked. Double-click a cell or press Enter to edit its text. Paste a rectangle from the clipboard, or paste one value to fill every selected cell; blank cells and multiline text keep their positions.
 :::
 
+### Start from a recording
+
+Choose **More actions**, then **Start from a recording**, and pick an audio or video file. Lolly listens on your device and lists the passages that work alone, best first. The first run downloads the speech model.
+
+1. **Play** a passage to hear the cut.
+2. Tick the ones to keep. A kept passage gets arrows that move its start and end one word at a time.
+3. Choose **Quotes**, **Audiograms** or both, then **Add**.
+
+Each kept passage becomes a row. A Quote row holds the exact words and leaves the name blank for you to fill in. An Audiogram row holds a sound clip of the passage, saved to your assets, with captions, and renders as an MP4. The words always come from the recording: check names and numbers, because speech recognition can mishear them.
+
+The list stays while the tab is open, so you can close the dialog and open the list again. Files up to 250 MB work. To do the same in a terminal, see [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
+
 ### Colourways and themes per row
 
 Each row keeps its own theme choices: light or dark, and a colourway when the design system has them. A row opened from Projects, a folder or a saved batch renders and previews in the choices its session was saved with. The print sheet, a duplicated row and a filled row keep them.

@@ -323,6 +323,10 @@ Subcommands:
                         [--voice=bf_lily] [--speed=1] [--json for word timings]
   lolly transcribe <clip.wav> [--json]     on-device speech to text, with word timings
                         [--lang=en]        (WAV only here: Node has no mp3/aac codec)
+  lolly moments <clip.wav|words.json>      the passages of a recording to share, best
+                        [--limit=8]        first, each with its exact words and times.
+                        [--csv] [--json]   --csv writes Quote rows for lolly batch; a
+                                           .json file is lolly transcribe --json output
   lolly mix <state|plan.json>              a design timeline's soundtrack, mixed with no
                         [--out=mix.wav]    browser (WAV/ZzFXM sources; --normalize=-16)
   lolly music list                         the music generator's genres
@@ -357,9 +361,10 @@ Subcommands:
 Global flags (valid on every command):
   --json                   one JSON envelope on stdout instead of human text, on list,
                            describe, assets, validate, smoke, batch, preflight, models,
-                           speak, transcribe, ocr, detect-ai, reword, rebrand, read,
-                           check, compose, look (with --output), sample and trace. NOT
-                           on a render: there, stdout carries the exported bytes.
+                           speak, transcribe, moments, ocr, detect-ai, reword,
+                           rebrand, read, check, compose, look (with --output),
+                           sample and trace. NOT on a render: there, stdout carries
+                           the exported bytes.
   --quiet                  suppress non-error stderr (progress, notes, warnings)
   --verbose                diagnostics + stack traces (DEBUG=1 is an alias)
   --strict                 promote warnings to failures (exit 2 usage, 4 gate)
@@ -516,7 +521,7 @@ process.stdout.on('error', (err: NodeJS.ErrnoException) => {
 // A raw argv scan is enough: `--json` has one spelling and no bare-value trap. The
 // command name is re-set accurately by main() once the parse succeeds; this pre-set is
 // only the fallback for a failure that happens before that.
-const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
+const RAW_VERBS = new Set(['intent', 'bom', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'moments', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
 const rawFirst = args.find(a => !a.startsWith('-'));
 beginCommand(
   RAW_VERBS.has(rawFirst ?? '') ? rawFirst! : 'lolly',
@@ -607,7 +612,7 @@ async function main(): Promise<void> {
   // before any work, so the top-level catch can name the command in a failure envelope
   // even when the throw happened before the command function was reached. A bare tool
   // id reports as `describe`/`run` - the verb it is sugar for - not as its own name.
-  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
+  const VERBS = new Set(['import', 'intent', 'bom', 'learning', 'prepare', 'files', 'start', 'system', 'kit', 'unpack', 'list', 'describe', 'run', 'compile', 'schema', 'inspect', 'diff', 'measure', 'optimize', 'package', 'validate', 'preflight', 'install-browser', 'assets', 'batch', 'smoke', 'models', 'speak', 'transcribe', 'moments', 'mix', 'music', 'upscale', 'matte', 'ocr', 'detect-ai', 'reword', 'depth', 'icons', 'pack', 'completion', 'reports', 'projects', 'tui', 'rebrand', 'look', 'sample', 'trace', 'read', 'check', 'compose', 'tool', 'app']);
   beginCommand(cmd === 'adobe' || cmd === 'affinity' || cmd === 'dxf' || VERBS.has(cmd ?? '') ? cmd! : 'run', g.json);
 
   // Content-free binary (plans/131): the published CLI ships no tools and no catalog.
@@ -957,6 +962,12 @@ async function main(): Promise<void> {
   if (cmd === 'transcribe') {
     const { transcribeCli } = await import('../src/speak.ts');
     process.exitCode = await transcribeCli(positionals[1] ?? '', { json: g.json, ...(flags.lang ? { lang: flags.lang } : {}) });
+    return;
+  }
+
+  if (cmd === 'moments') {
+    const { momentsCli } = await import('../src/moments.ts');
+    process.exitCode = await momentsCli(positionals[1] ?? '', flags, { json: g.json, csv: isOn(flags.csv) });
     return;
   }
 
