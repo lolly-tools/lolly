@@ -18,7 +18,7 @@ import {
   createBroadcastOutputTransport,
   createNativeOutputBridgeTransport,
   type OutputTransport,
-} from '../views/present-production/output-broadcast.ts';
+} from './output-broadcast.ts';
 
 export interface OutputModeParams {
   readonly mode: OutputMode | null;

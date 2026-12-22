@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createOutputOperator, createOutputReceiver, type OutputTransport } from './output-broadcast.ts';
-import type { OutputReceiverState } from '../../../../../engine/src/output-sync.ts';
+import type { OutputReceiverState } from '../../../../engine/src/output-sync.ts';
 
 function createMemoryBus(): [OutputTransport, OutputTransport] {
   const subsA = new Set<(raw: string) => void>();

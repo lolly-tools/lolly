@@ -8,7 +8,7 @@ import { mountProductionControls } from './present-production/controls.ts';
 import { mountProductionOutput } from './present-production/output.ts';
 import { productionRecordingSupported, recordProduction } from './present-production/recording.ts';
 import { layoutBoxes, readScene, type PresentationScene, type LogoAsset } from './present-production/scene.ts';
-import { createOutputOperator } from './present-production/output-broadcast.ts';
+import { createOutputOperator } from '../lib/output-broadcast.ts';
 import type { PresentationContent } from './present-production/source.ts';
 import { detectAudioRouteCaps, pickAudioOutputRoute } from '../lib/audio-output-route.ts';
 import {

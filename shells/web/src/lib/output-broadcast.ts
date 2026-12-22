@@ -19,7 +19,7 @@ import {
   type OutputMessage,
   type OutputReceiverState,
   type OutputValue,
-} from '../../../../../engine/src/output-sync.ts';
+} from '../../../../engine/src/output-sync.ts';
 
 export interface OutputTransport {
   send(serialized: string): void;
