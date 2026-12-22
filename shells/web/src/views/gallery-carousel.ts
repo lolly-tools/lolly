@@ -120,7 +120,8 @@ export function syncCarState(gcar: HTMLElement): void {
 }
 
 /** A look arrived: show it, stop the tile's waiting tracer, clear its dot. */
-export function markLookReady(gcar: HTMLElement, slide: HTMLElement): void {
+export function markLookReady(gcar: HTMLElement, slide: HTMLElement, fresh?: HTMLImageElement): void {
+  const firstCover = !gcar.classList.contains('has-art');
   slide.removeAttribute(CAR_PENDING_ATTR);
   slide.removeAttribute('data-preview-label');
   slide.removeAttribute('aria-label');
@@ -128,6 +129,17 @@ export function markLookReady(gcar: HTMLElement, slide: HTMLElement): void {
   slide.classList.add('is-loaded');
   gcar.classList.add('has-art');
   syncCarState(gcar);
+  // The original gcar-fade. A one-shot animation on the decoded image leaves
+  // no CSS state to replay on a theme swap, filter, or return to a saved cover.
+  if (firstCover && fresh && slide.matches('.gcar-slide--ex:first-child')
+    && gcar.closest('.tool-masonry[data-cover-intro]') && !fresh.ownerDocument.documentElement.hasAttribute('data-perf-ui')
+    && !prefersReducedMotion() && !captureNeutralPinned()) {
+    fresh.animate?.([
+      { opacity: 0, transform: 'scale(1.05)', easing: 'ease' },
+      { opacity: 1, offset: 0.5 },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { id: 'gcar-fade', duration: 1000 });
+  }
 }
 
 /** Attribute a strip carries once the person has shown interest in its other looks. */

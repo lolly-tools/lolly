@@ -404,7 +404,9 @@ function revealCards(masonry: HTMLElement, animate: boolean): IntersectionObserv
 // those cases, mirroring revealCards). Images already complete (warm cache / a
 // re-arm) are revealed at once; the delegated load listener catches the rest and a
 // cached 404 is left to the error handler, which morphs the hero to a text tile.
-function armPreviewReveal(masonry: HTMLElement, animate: boolean): void {
+function armPreviewReveal(masonry: HTMLElement, animate: boolean, coverIntro: boolean): void {
+  // The slim grid may already be visible when its first real covers arrive.
+  masonry.toggleAttribute('data-cover-intro', coverIntro);
   if (!animate) { masonry.classList.remove('previews-armed'); return; }
   masonry.classList.add('previews-armed');
   masonry.querySelectorAll<HTMLElement>('.gtile-hero--preview').forEach(hero => {
@@ -1742,7 +1744,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     // immediately and the art appears over it as it arrives (the delegated load handler
     // still stamps .is-ready, which is what stops the shimmer - it is not gated on the
     // armed class).
-    armPreviewReveal(masonry, animateReveal && !paintedFromSlim);
+    armPreviewReveal(masonry, animateReveal && !paintedFromSlim, firstPaint && !opts.only && !isReturning && !prefersReduced);
     armCarousels();   // covers first across the entire grid; extra templates remain lazy
     armMotion();      // motion previews: hover/focus on a mouse, the centered tile on touch
     galleryPlay?.sync();

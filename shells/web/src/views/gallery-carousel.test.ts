@@ -347,3 +347,34 @@ test('the strip and the capture pin share ONE name for pending, and it is look-s
   // the race the attribute exists to close, so the two must never drift.
   assert.match(carouselDotsMarkup(2), new RegExp(`<button class="gcar-dot is-active" type="button" data-i="0" ${LOOK_PENDING_ATTR} `));
 });
+
+test('only the first fresh Tools cover gets the original one-second zoom and fade', t => {
+  const s = strip(t, 2);
+  const [cover, other] = s.slides() as [HTMLElement, HTMLElement];
+  const fresh = cover.querySelector('img')!;
+  const calls: unknown[][] = [];
+  Object.defineProperty(fresh, 'animate', { value: (...args: unknown[]) => calls.push(args) });
+  s.gcar.closest('.tool-masonry')!.setAttribute('data-cover-intro', '');
+  markLookReady(s.gcar, cover, fresh);
+  markLookReady(s.gcar, cover, fresh);
+  markLookReady(s.gcar, other, fresh);
+  assert.deepEqual(calls, [[[
+    { opacity: 0, transform: 'scale(1.05)', easing: 'ease' },
+    { opacity: 1, offset: 0.5 },
+    { opacity: 1, transform: 'scale(1)' },
+  ], { id: 'gcar-fade', duration: 1000 }]]);
+});
+
+test('warm covers, unarmed grids, performance mode and reduced motion skip the gallery intro', t => {
+  for (const mode of ['warm', 'unarmed', 'performance', 'reduce']) {
+    const s = strip(t, 1);
+    const cover = s.slides()[0]!;
+    const img = cover.querySelector('img')!;
+    Object.defineProperty(img, 'animate', { value: () => assert.fail(mode) });
+    if (mode !== 'unarmed') s.gcar.closest('.tool-masonry')!.setAttribute('data-cover-intro', '');
+    if (mode === 'performance') s.win.document.documentElement.setAttribute('data-perf-ui', '');
+    if (mode === 'reduce') s.win.document.documentElement.dataset.a11yMotion = 'reduce';
+    markLookReady(s.gcar, cover, mode === 'warm' ? undefined : img);
+    assert.ok(cover.classList.contains('is-loaded'));
+  }
+});
