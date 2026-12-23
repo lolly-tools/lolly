@@ -117,7 +117,7 @@ test('every article page opens with the masthead band, and the landing does not'
   assert.ok(!landing.includes('id="heroCanvas"'), 'the English hero uses the campaign artwork');
 });
 
-test('every docs page carries the sections once, in the bar; the landing carries them in Guides', { skip: built }, () => {
+test('every docs page carries the sections once, in the bar; the landing carries them in its page', { skip: built }, () => {
   // Plan 354 D7: the six sections sit in the site bar's middle, where the app keeps its
   // view tabs, on every docs page: an article, a format page, a specification chapter
   // and the immersive Tenets page. The landing's bar has no tabs; its strip stays in

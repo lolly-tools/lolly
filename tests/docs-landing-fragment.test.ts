@@ -120,7 +120,7 @@ test('the persona device is CSS-only: radio pairing in the stylesheet, radios in
   // (CI; the built .html is gitignored). The stylesheet asserts above already ran,
   // so a CSS regression still fails there before this skip is reached.
   if (!existsSync(join(INFO, 'de/index.html'))) {
-    t.skip('no translated landing built');
+    t.skip('no built /info on disk (run pnpm run build:info) - markup half enforced where the site is built');
     return;
   }
   const landing = readFileSync(join(INFO, 'de/index.html'), 'utf8');
