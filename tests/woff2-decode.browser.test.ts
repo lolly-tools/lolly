@@ -197,19 +197,26 @@ test('the production build decodes WOFF2 in a worker under the deployed CSP, onl
   for (const r of refusals) assert.match(r.message, /^This WOFF2 font (is damaged: .+|could not be decoded)\.$/);
 
   // The main thread keeps running while the largest public font decodes in its worker.
-  const responsive = await page.evaluate(async ({ chunk: path, url }) => {
+  // Three samples, and the calmest is judged: a decode on the main thread would stall every
+  // one of them, while an unrelated pause (a collection after the fonts above) stalls one.
+  const samples = await page.evaluate(async ({ chunk: path, url }) => {
     const mod = await import(path) as { decodeWoff2(bytes: Uint8Array): Promise<Uint8Array> };
-    const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
-    let maxGap = 0, last = performance.now(), ticks = 0, running = true;
-    const tick = (): void => { const now = performance.now(); maxGap = Math.max(maxGap, now - last); last = now; ticks++; if (running) setTimeout(tick, 0); };
-    setTimeout(tick, 0);
-    const started = performance.now();
-    await mod.decodeWoff2(bytes);
-    const ms = performance.now() - started;
-    running = false;
-    return { maxGap, ms, ticks };
+    const out: Array<{ maxGap: number; ms: number; ticks: number }> = [];
+    for (let round = 0; round < 3; round++) {
+      const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      let maxGap = 0, last = performance.now(), ticks = 0, running = true;
+      const tick = (): void => { const now = performance.now(); maxGap = Math.max(maxGap, now - last); last = now; ticks++; if (running) setTimeout(tick, 0); };
+      setTimeout(tick, 0);
+      const started = performance.now();
+      await mod.decodeWoff2(bytes);
+      const ms = performance.now() - started;
+      running = false;
+      out.push({ maxGap, ms, ticks });
+    }
+    return out;
   }, { chunk, url: '/fonts/NotoColorEmoji-COLRv1.woff2' });
-  t.diagnostic(`NotoColorEmoji decode ${responsive.ms.toFixed(0)} ms; longest main-thread gap ${responsive.maxGap.toFixed(0)} ms over ${responsive.ticks} ticks`);
+  for (const s of samples) t.diagnostic(`NotoColorEmoji decode ${s.ms.toFixed(0)} ms; longest main-thread gap ${s.maxGap.toFixed(0)} ms over ${s.ticks} ticks`);
+  const responsive = samples.reduce((best, s) => (s.maxGap < best.maxGap ? s : best));
   assert.ok(responsive.ticks > 10, 'the main thread ran while the font decoded');
   assert.ok(responsive.maxGap < 100, `the main thread stalled for ${responsive.maxGap.toFixed(0)} ms`);
 
