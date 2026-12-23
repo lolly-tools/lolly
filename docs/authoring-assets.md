@@ -2,9 +2,9 @@
 
 An asset is a file plus one entry in an index: a logo, a mascot pose, a palette, a design-token document, an event tile, a font, a music bed or a video clip. Every tool's picker offers the assets in a library.
 
-Assets are global, versioned and controlled by the design system's owner. The `type` enum in `schemas/asset.schema.json` lists every kind: `vector`, `raster`, `video`, `audio`, `lottie`, `model`, `lut`, `palette`, `tokens`, `font`, `profile`, `ratecard`, `text` and `data`. The filter row in Assets offers only the types the library holds.
+Assets are global, versioned and controlled by the design system's owner. The `type` enum in `schemas/asset.schema.json` lists every kind: `vector`, `raster`, `video`, `audio`, `lottie`, `model`, `lut`, `palette`, `tokens`, `font`, `profile`, `ratecard`, `text` and `data`. The filter menu in Assets offers only the types the library holds.
 
-![The Assets toolbar - type filter pills on the left and a live asset count beside them, the file-type enum surfaced as a control](/t/url-shot?url=%2F%23%2Fa&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&cropSelector=.cat-toolbar&dark=1&filename=at2-assets-typefilters)
+![The view options menu in Assets, with the layout, the order and a filter for each file type the library holds](/t/url-shot?url=%2F%23%2Fa&width=1440&height=1000&dpi=192&waitMs=2000&drive=click%3A.cat-viewopts-btn&format=svg&walker=1&cropSelector=.cat-viewopts&dark=1&filename=at2-assets-typefilters)
 
 <!--i:eti-upload-->
 ## Two ways to add assets

@@ -195,7 +195,7 @@ macOS、Windows、Linux、iOS 與 Android 都會註冊這種格式。桌面檔�
 
 **Lolly Assets**（`#/a`）提供工具可使用的內容：依種類分組的品牌標誌、圖片、音訊與動態素材，以及你自己的檔案。上傳的內容會儲存在你的裝置。使用 Lolly Work 的組織也能提供遵循其存取規則的共用目錄（[在你的組織使用 Lolly](/info/organisation.html)）。
 
-![Assets 中的品牌色票、字型及你上傳的檔案](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Assets 中的品牌色票、字型及你上傳的檔案](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
 - <!--i:upload--> **匯入你的檔案。** 將圖片、SVG、音訊片段、影片、Lottie、PDF 或 PowerPoint 簡報拖放到上傳區，或點擊選取。檔案會立即出現在 Assets 和每個工具的素材選擇器。多頁 PDF 或 `.pptx` 會詢問要保留哪些頁面或投影片，並將每一頁轉成 SVG 素材。在工具內加入的圖片會原封不動地存入 **My images**，因此其 Content Credential 仍可通過驗證。只有非常大的檔案才會詢問是否調整大小。**Settings → Storage** 顯示 **My images** 佔用的空間。除了裝置的儲存容量外，沒有其他上限。要在上傳時移除 EXIF 與 GPS 資料，請在 **Settings → Feature flags** 開啟 **Strip metadata from uploads**。無論開關與否，都會保留 Content Credentials。
 - <!--i:star--> **將常用素材加入最愛。** 為素材或品牌色票加上星號，就能將它固定在每個選擇器頂端。

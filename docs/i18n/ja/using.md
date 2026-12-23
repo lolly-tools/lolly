@@ -195,7 +195,7 @@ iOSやAndroidで別のアプリから受け取るドキュメントには48 MB�
 
 **Lolly Assets**(`#/a`)には、ツールで使えるブランドロゴ、画像、音声、モーションが種類別に並び、自分のファイルもあります。アップロードしたものはお使いのデバイスに保存されます。Lolly Workを使う組織は、独自のアクセスルールに従う共有カタログも提供できます([組織でLollyを使う](/info/organisation.html))。
 
-![Assetsに並ぶブランドのスウォッチとフォント、自分のアップロード](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Assetsに並ぶブランドのスウォッチとフォント、自分のアップロード](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
 - <!--i:upload--> **自分のファイルを取り込む。** アップロード領域に画像、SVG、音声クリップ、動画、Lottie、PDF、PowerPointデッキをドロップするか、クリックして選びます。ファイルはすぐにAssetsとすべてのツールのアセットピッカーに表示されます。複数ページのPDFや`.pptx`では、残すページやスライドを選ぶよう求められ、それぞれがSVGアセットになります。ツール内で追加した画像は、変更されずに**My images**に保持されるため、付いているContent Credentialを引き続き検証できます。リサイズするか尋ねられるのは、非常に大きなファイルだけです。**Settings → Storage**には**My images**の使用量が表示されます。デバイスのストレージ容量以外に上限はありません。アップロード時にEXIFとGPSデータを削除するには、**Settings → Feature flags**の**Strip metadata from uploads**をオンにします。どちらの場合もContent Credentialsは保持されます。
 - <!--i:star--> **よく使うものをお気に入りにする。** アセットやブランドのスウォッチに星を付けると、すべてのピッカーの先頭に固定されます。
