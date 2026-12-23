@@ -728,7 +728,9 @@ function sampleNestedPointerNoneMedia(
   const box = container.getBoundingClientRect();
   if (box.width <= 0 || box.height <= 0 || box.width > 960 || box.height > 960) return null;
   if (x < box.left || x > box.right || y < box.top || y > box.bottom) return null;
-  const mediaList = container.querySelectorAll('img, canvas');
+  // The cards of a long carousel take no pointer events, so the strip marks the front one as the card to sample.
+  const front = container.getAttribute('data-backdrop-front');
+  const mediaList = container.querySelectorAll(front === null ? 'img, canvas' : '.is-cur img');
   // Multi-card grids and carousels hold dozens of sibling images; the card actually
   // under (x, y) was already visited deeper in elementsFromPoint.
   if (mediaList.length === 0 || mediaList.length > 12) return null;

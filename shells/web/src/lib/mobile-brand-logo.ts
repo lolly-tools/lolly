@@ -231,7 +231,9 @@ function baseSurfacePolarity(look: string): SurfaceLook {
 const VIEW_TAB_SAMPLE_OFFSETS = [0.25, 0.5, 0.75] as const;
 const VIEWPORT_SETTLE_DELAYS_MS = [140, 340] as const;
 
-export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLogoHost): () => void {
+/** `logo: false` keeps the view tabs readable over the page without drawing a wordmark
+ *  (the docs reader, whose own page carries the brand). */
+export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLogoHost, { logo = true }: { logo?: boolean } = {}): () => void {
   const doc = topbarEl.ownerDocument;
   const win = doc.defaultView;
   let disposed = false;
@@ -582,6 +584,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
 
   const paint = async (): Promise<void> => {
     if (disposed || !topbarEl.isConnected) { teardown(); return; }
+    if (!logo) { scheduleSample(); return; }
     const mine = ++generation;
     if (!facts) {
       facts = await readMobileLogoFacts(host).catch(() => null);
@@ -674,7 +677,7 @@ export function mountMobileBrandLogo(topbarEl: HTMLElement, host: MobileBrandLog
   win?.addEventListener(DESIGN_SYSTEM_CHANGED_EVENT, onSystemChange);
   for (const ev of NAV_EVENTS) win?.addEventListener(ev, onNavigate);
 
-  if (lastShown?.baseLook === lookNow(doc)) placeSlot(lastShown);
+  if (logo && lastShown?.baseLook === lookNow(doc)) placeSlot(lastShown);
   else scheduleSample();
   void paint();
 

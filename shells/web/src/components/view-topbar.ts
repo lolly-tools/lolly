@@ -91,6 +91,7 @@ export function viewTopbarHtml(opts: ViewTopbarHtmlOpts): string {
 }
 
 export interface MountViewTopbarOpts {
+  /** False leaves the wordmark out; the tabs still follow the page beneath them. */
   showBrandLogo?: boolean;
   /** Passed straight through to attachProfileMenu (saved-session count + history opener). */
   profileMenu?: { savedCount?: number; onHistory?: () => void };
@@ -105,7 +106,7 @@ export interface MountViewTopbarOpts {
 export function mountViewTopbar(viewEl: HTMLElement, host: HostV1, opts: MountViewTopbarOpts = {}): void {
   syncViewToggleIndicator(viewEl.querySelector<HTMLElement>('.gallery-topbar .view-toggle'), { scope: 'topbar' });
   const topbar = viewEl.querySelector<HTMLElement>('.gallery-topbar');
-  if (topbar && opts.showBrandLogo !== false) void import('../lib/mobile-brand-logo.ts').then((m) => { if (topbar.isConnected) m.mountMobileBrandLogo(topbar, host); }).catch(() => {});
+  if (topbar) void import('../lib/mobile-brand-logo.ts').then((m) => { if (topbar.isConnected) m.mountMobileBrandLogo(topbar, host, { logo: opts.showBrandLogo !== false }); }).catch(() => {});
   // The profile pill's popover, lazy-loaded for the same reason as the language menu
   // below and on the same terms: the pill's markup (including its menu semantics) is
   // rendered above, and opening it is a gesture. attachProfileMenu's whole synchronous

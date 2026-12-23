@@ -267,6 +267,42 @@ test('the wordmark in the top bar is never read as the picture behind the bar', 
   assert.ok(lum !== null && lum > 0.95, `the white page is behind the bar, got ${lum}`);
 });
 
+test('a long carousel that names its front card is read from that card', () => {
+  const card = (cls: string): string => `<a class="card ${cls}" style="pointer-events: none;"><img src="/${cls || 'side'}.png"></a>`;
+  const dom = new JSDOM(`<!doctype html><html><body style="background-color: rgb(0, 0, 0);">
+    <div id="strip" data-backdrop-front>${card('').repeat(20)}${card('is-cur')}${card('').repeat(14)}</div></body></html>`);
+  const doc = dom.window.document;
+  const strip = doc.querySelector<HTMLElement>('#strip')!;
+  strip.getBoundingClientRect = () => rectOf(0, 0, 390, 300);
+  for (const img of doc.querySelectorAll('img')) {
+    img.getBoundingClientRect = () => rectOf(0, 0, 390, 300);
+    for (const [key, value] of Object.entries({ complete: true, naturalWidth: 390, naturalHeight: 300 })) {
+      Object.defineProperty(img, key, { configurable: true, value });
+    }
+  }
+  let drawn = '';
+  const origCreate = doc.createElement.bind(doc);
+  doc.createElement = ((tagName: string, options?: ElementCreationOptions): HTMLElement => {
+    const el = origCreate(tagName, options);
+    if (tagName.toLowerCase() === 'canvas') {
+      const ctx = {
+        clearRect() {}, drawImage(img: HTMLImageElement) { drawn = img.src; },
+        getImageData: (_x: number, _y: number, w: number, h: number) =>
+          ({ data: new Uint8ClampedArray(w * h * 4).fill(drawn.includes('is-cur') ? 255 : 60) }),
+      };
+      Object.defineProperty(el, 'getContext', { configurable: true, value: () => ctx });
+    }
+    return el;
+  }) as typeof doc.createElement;
+  Object.defineProperty(doc, 'elementsFromPoint', { configurable: true, value: () => [strip, doc.body, doc.documentElement] });
+  const read = (): number | null => sampleBackdropLuminance(doc, rectOf(20, 200, 60, 40), null, 'dark');
+  const front = read();
+  assert.ok(front !== null && front > 0.95, `the white front card is behind the tab, got ${front}`);
+  strip.removeAttribute('data-backdrop-front');
+  const unnamed = read();
+  assert.ok(unnamed !== null && unnamed < 0.05, 'without the name a long strip is skipped, as before');
+});
+
 test('colorsClashInHueAndLightness and nextMonoLogoChoice pick the legible mono mark on green-on-green', () => {
   const suseJungle = { r: 48, g: 186, b: 120 }; // #30ba78
   const similarEmerald = { r: 38, g: 168, b: 108 }; // #26a86c
