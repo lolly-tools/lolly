@@ -241,7 +241,6 @@ export function _clearTeamProjectsForTests(): void {
 
 /** A field's label: 13px at the default type size, growing with Large text as the fields do. */
 const LABEL_STYLE = 'font-size:var(--fs-md);font-weight:600';
-const HEADING_STYLE = 'margin:0 0 .5rem;font-size:.82rem;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:hsl(var(--muted-foreground))';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: { className?: string; text?: string; style?: string } = {}): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -321,7 +320,7 @@ export function buildTeamShareSection(ctx: ShareSectionContext, readConfig: () =
       ? 'padding-bottom:.9rem;border-bottom:1px solid hsl(var(--border))'
       : 'margin-top:.9rem;padding-top:.8rem;border-top:1px solid hsl(var(--border))',
   });
-  if (purpose === 'team') section.append(el('h3', { text: tRaw('Team'), style: HEADING_STYLE }));
+  if (purpose === 'team') section.append(el('h3', { className: 'dialog-subhead', text: tRaw('Team') }));
   const body = el('div');
   section.append(body);
 

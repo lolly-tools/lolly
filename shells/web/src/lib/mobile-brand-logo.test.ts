@@ -534,3 +534,10 @@ test('Mobile Safari unfolded Duo topbar tabs sample across card gutters and re-s
 
   stop();
 });
+
+test('the phone wordmark has one place for every tab', () => {
+  // Assets had an offset of its own, so the wordmark moved sideways between tabs.
+  const css = readFileSync(new URL('../styles/parts/topbar.css', import.meta.url), 'utf8');
+  assert.match(css, /\n {2}\.gallery-topbar > \.mobile-brand-logo \{\s*margin-inline-start: calc\(12px \+ var\(--tile-cap-pad-inline\) \+ 1px - \.75em\);/);
+  assert.doesNotMatch(css, /\.catalog \.gallery-topbar/);
+});
