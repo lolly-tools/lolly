@@ -5,10 +5,11 @@
 pub fn selected() -> tauri_runtime_cef::Cef {
     // Chromium holds WebGPU back on some Linux drivers. Lolly cannot start without WebGPU
     // and only ever loads its own page here, so ask for every adapter the driver offers.
+    // A switch with no value is ignored without its leading dashes.
     let engine = tauri_runtime_cef::Cef::default()
         .enable_features(["Vulkan"])
-        .command_line_arg("enable-unsafe-webgpu", None::<String>)
-        .child_process_command_line_arg("enable-unsafe-webgpu", None::<String>);
+        .command_line_arg("--enable-unsafe-webgpu", None::<String>)
+        .child_process_command_line_arg("--enable-unsafe-webgpu", None::<String>);
     #[cfg(feature = "linux-engine-probe")]
     let engine = probe(engine);
     engine
