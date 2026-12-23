@@ -2968,7 +2968,7 @@ function buildLandingContent(md: string, lang: Lang = 'en') {
   const coversHtml = `<section class="covers-section" id="covers">
   <div class="covers-inner">
     <div class="covers" id="coversRoot" role="region" aria-roledescription="carousel" aria-label="${esc(cv.label)}" tabindex="0">
-      <div class="covers-strip" id="coversStrip">
+      <div class="covers-strip" id="coversStrip" data-backdrop-front>
         ${cv.covers.map((c, i) => `<a class="cover-card${i === 0 ? ' is-cur' : ''}" data-i="${i}"${typeof c.hue === 'number' ? ` data-hue="${c.hue}"` : ''} href="${esc(appHref(lang, c.href))}">
           ${coverMedia(c)}
           <span class="cover-cap"><b>${esc(c.name)}</b><i>${esc(c.promise)}</i></span>

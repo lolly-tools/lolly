@@ -221,7 +221,7 @@ function installScrollBackdropHarness(dom: JSDOM, initialColor: string) {
   };
 }
 
-test('tabs over a light panel change ink even without a brand logo', async () => {
+for (const logo of [true, false]) test(`tabs over a light panel change ink ${logo ? 'even without a brand logo' : 'where the view leaves the wordmark out'}`, async () => {
   const { dom, topbar } = topbarDom('brand');
   const doc = dom.window.document;
   const harness = installScrollBackdropHarness(dom, '#fff');
@@ -247,14 +247,22 @@ test('tabs over a light panel change ink even without a brand logo', async () =>
   Object.defineProperty(doc, 'elementsFromPoint', {
     value: (x: number) => [nav, x >= 100 ? panel : doc.body],
   });
-  const stop = mountMobileBrandLogo(topbar, fakeHost(DEMO_DOC, { urls: {} }));
+  const stop = mountMobileBrandLogo(topbar, logo ? fakeHost(DEMO_DOC, { urls: {} }) : fakeHost(DEMO_DOC), { logo });
   await settle();
   harness.flushFrame();
+  if (!logo) assert.equal(topbar.querySelector('.mobile-brand-logo'), null);
   const lightTabs = () => tabs.map(tab => tab.getAttribute('data-contrast-ink') === 'dark');
   assert.deepEqual(lightTabs(), [false, true]);
   panel.style.backgroundColor = '#777';
   harness.setBackdrop('white');
   assert.deepEqual(lightTabs(), [false, true]);
+  panel.style.backgroundColor = 'white';
+  harness.setBackdrop('white');
+  assert.deepEqual(lightTabs(), [false, true]);
+  topbar.style.setProperty('--view-tab-adaptive', '0');
+  harness.setBackdrop('white');
+  assert.deepEqual(lightTabs(), [false, false], 'a bar with its own ground keeps the theme ink');
+  topbar.style.setProperty('--view-tab-adaptive', '1');
   panel.style.backgroundColor = 'black';
   harness.setBackdrop('white');
   assert.deepEqual(lightTabs(), [false, false]);

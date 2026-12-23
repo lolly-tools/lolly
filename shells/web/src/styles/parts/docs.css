@@ -695,6 +695,8 @@ html[data-a11y-motion="reduce"] .docs-sidebar-slot .sidebar-chev { transition: n
   transition: opacity var(--ui-motion-feedback);
 }
 .docs-view[data-scrolled] > .docs-top-ground { opacity: 1; }
+/* That ground is a canvas surface, so the tabs on it keep the theme's ink. */
+.docs-view[data-scrolled] > .gallery-topbar { --view-tab-adaptive: 0; }
 
 /* On a phone the app's bottom bar steps away while the reader reads down
    (html[data-docs-bar="tucked"], views/docs.ts) and returns on a scroll up, at the end
