@@ -732,7 +732,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
     {
       className: 'folder-menu tl-menu',
       ariaLabel: t('Add to the timeline'),
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
     }
   ); tp.addMenu = addMenu;
   tp.menus.syncOnionBtn();
@@ -826,7 +826,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
       className: 'folder-menu tl-menu tl-onion-pop',
       role: 'dialog',
       ariaLabel: t('Onion skin options'),
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
     }
   ); tp.onionMenu = onionMenu;
 
@@ -873,7 +873,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
       onClose: tp.stagger.close,
       className: 'folder-menu tl-menu tl-stagger-pop',
       ariaLabel: t('Offset starts by'),
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
     }
   ); tp.staggerPop = staggerPop;
 
@@ -1072,7 +1072,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
     {
       className: 'folder-menu tl-menu tl-ctx-menu',
       ariaLabel: t('Clip actions'),
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
     }
   ); tp.ctxMenu = ctxMenu;
 
@@ -1137,7 +1137,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
     {
       className: 'folder-menu tl-menu tl-ctx-menu',
       ariaLabel: t('Keyframe actions'),
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
     }
   ); tp.kfCtxMenu = kfCtxMenu;
 
@@ -1205,7 +1205,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
       className: 'folder-menu tl-menu tl-ease-pop',
       role: 'dialog',
       ariaLabel: t('Custom easing curve'),
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
     }
   ); tp.easeMenu = easeMenu;
 

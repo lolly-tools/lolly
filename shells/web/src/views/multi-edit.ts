@@ -1170,6 +1170,9 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
   // run is deliberately NOT registered in `cleanups`: leaving this view must not kill an
   // export that is already rendering. `exporting` guards only the click, not the run.
   let exporting = false;
+  // On #view, which the next page keeps, so it goes with this one.
+  const clicks = new AbortController();
+  cleanups.push(() => clicks.abort());
   viewEl.addEventListener('click', async (e) => {
     const target = e.target as HTMLElement; // not `t` - that's the i18n lookup
     // Send to Print Sheet navigates away with an in-memory seed - no render, no async
@@ -1221,7 +1224,7 @@ export async function mountMultiEdit(viewEl: ViewElement, host: WebToolHost, par
       busy.removeAttribute('aria-busy');
       exporting = false;
     }
-  });
+  }, { signal: clicks.signal });
 
   viewEl._cleanup = () => { cleanups.forEach(fn => { try { fn(); } catch { /* teardown */ } }); };
 }

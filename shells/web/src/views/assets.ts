@@ -523,7 +523,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
     groundObserver.disconnect(); cat.uploadToolbarDispose?.();
     cat.mounted = false; cat.sourceDispose?.();
     cat.actionsPopover?.close();
-    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort(); unwireDamDrop();
+    viewEl.removeEventListener('dragstart', cat.wiring.onTileDragStart); tabDrop.abort(); cat.viewDrops?.abort(); unwireDamDrop();
     mobileOrderMq?.removeEventListener?.('change', onMobileOrderChange);
     window.removeEventListener('scroll', onBackgroundScroll, true);
     // Deferred deletions must not outlive the view that owns their Undo.

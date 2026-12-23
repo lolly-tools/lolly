@@ -24,6 +24,7 @@ import { hasSiteModelContext } from './lib/site-model-context.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
 import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';
+import { releaseGone } from './lib/when-gone.ts';
 import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
 import { setSceneManifestLoader, SCENE_TOOL_ID } from './bridge/scene-manifest.ts';
@@ -522,6 +523,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
     // then nothing more; anywhere else is an ordinary navigation away from that view.
     const under = historyWindow.underSig;
     historyWindow.close(); historyWindow = null;
+    setTimeout(releaseGone, 1500); // back to the view underneath mounts nothing, so ask here
     mountedRouteSig = under;
     if (!opts.force && routeSig === under) { underViewHref = location.href; return; }
   }
@@ -547,6 +549,7 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
       historyWindow = null;
       mountedRouteSig = underSig;
       if (pushed && history.length > 1) history.back(); else history.replaceState(history.state, '', underHref);
+      setTimeout(releaseGone, 1500);
     });
     if (parseRoute().name !== 'history') { opened.close(); return; }
     historyWindow = { underSig, underHref, close: opened.close };
@@ -1114,6 +1117,10 @@ async function navigate(host: WebHost, opts: { force?: boolean } = {}): Promise<
   // "previous view" for the next navigation's back pill.
   noteMountedView(route.name);
   viewReady(dropView);
+  // The view that was left lets go of its page-wide listeners: now, and once more after
+  // its fade has taken it off the page.
+  releaseGone();
+  setTimeout(releaseGone, 1500);
 
   // Reconcile the persistent jelly tab pill (view-toggle.ts): listing views
   // show it (the pill slides to the active tab), everything else hides it.
@@ -2183,10 +2190,38 @@ async function boot(): Promise<void> {
   // which is long enough for the locale chunk to land before the paint, and
   // re-rendering then would be pure churn.
   let paintedLang = loadedLang();
+  // Re-render on any route change. Listening starts with the first navigation, not after
+  // that navigation has mounted: Back, or Cancel on a document that is still opening,
+  // would otherwise move the address with nobody to act on the change, and the page
+  // stayed empty. A newer navigation overtakes a mount that is still running.
+  // hashchange covers legacy #/… links and external deep links; popstate covers
+  // History-API back/forward across /t/<id> tool entries;
+  // 'lolly:navigate' is fired by navigateTo() for in-app links that leave a tool.
+  // A microtask debounce collapses a synchronous same-tick burst; the real guard against
+  // the hashchange+popstate DOUBLE-mount (whose events land in separate macrotasks, which
+  // a microtask can't span) is the same-route dedup inside navigate() itself.
+  const listenForRoutes = (): void => {
+    let navQueued = false;
+    const onRouteChange = () => {
+      if (navQueued) return;
+      navQueued = true;
+      Promise.resolve().then(() => { navQueued = false; navigateBrowseTabs(_lastRouteName, parseRoute().name, () => navigate(host)).catch(console.error); });
+    };
+    // Capture the URL a hash navigation leaves BEFORE the debounced navigate
+    // consumes it - it becomes the back-pill target on the next view
+    // (lib/back-nav.ts; navigateTo() captures its own, popstate has none).
+    window.addEventListener('hashchange', (e) => noteLeavingHref(e.oldURL));
+    window.addEventListener('hashchange', onRouteChange);
+    // A popstate the overlay Back stack absorbs (a dialog's own entry, popped) is not a
+    // route change: the view stays, and its address comes back from the overlay stack.
+    window.addEventListener('popstate', () => { if (!overlayAbsorbsPopstate()) onRouteChange(); });
+    window.addEventListener('lolly:navigate', onRouteChange);
+  };
   // By the time the first mount resolves, a gallery view has started its own welcome
   // decision (views/gallery.ts), so the boot hold on the welcome gate can go.
   const firstNavigate = async (): Promise<void> => {
     paintedLang = loadedLang();
+    listenForRoutes();
     try { await navigate(host, { force: true }); } finally { settleWelcomeDecision(); }
   };
 
@@ -2364,27 +2399,6 @@ async function boot(): Promise<void> {
   };
   wireViewPrewarmIntent(document, warmOnIntent, () => toolWarmed && warmedViews.size >= views);
 
-  // Re-render on any route change. hashchange covers legacy #/… links and external
-  // deep links; popstate covers History-API back/forward across /t/<id> tool entries;
-  // 'lolly:navigate' is fired by navigateTo() for in-app links that leave a tool.
-  // A microtask debounce collapses a synchronous same-tick burst; the real guard against
-  // the hashchange+popstate DOUBLE-mount (whose events land in separate macrotasks, which
-  // a microtask can't span) is the same-route dedup inside navigate() itself.
-  let navQueued = false;
-  const onRouteChange = () => {
-    if (navQueued) return;
-    navQueued = true;
-    Promise.resolve().then(() => { navQueued = false; navigateBrowseTabs(_lastRouteName, parseRoute().name, () => navigate(host)).catch(console.error); });
-  };
-  // Capture the URL a hash navigation leaves BEFORE the debounced navigate
-  // consumes it - it becomes the back-pill target on the next view
-  // (lib/back-nav.ts; navigateTo() captures its own, popstate has none).
-  window.addEventListener('hashchange', (e) => noteLeavingHref(e.oldURL));
-  window.addEventListener('hashchange', onRouteChange);
-  // A popstate the overlay Back stack absorbs (a dialog's own entry, popped) is not a
-  // route change: the view stays, and its address comes back from the overlay stack.
-  window.addEventListener('popstate', () => { if (!overlayAbsorbsPopstate()) onRouteChange(); });
-  window.addEventListener('lolly:navigate', onRouteChange);
   // Forced same-route remount - lib/drop-router.ts routes a shared file INTO the
   // route the user is already on (its one-shot stashes are consumed at mount),
   // which the same-route dedup inside navigate() would otherwise swallow.

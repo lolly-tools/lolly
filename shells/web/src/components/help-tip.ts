@@ -12,6 +12,7 @@ import './help-tip.css';
 import { closeButtonHtml } from '../lib/close-button.ts';
 import { escape, safeHref } from '../utils.ts';
 import { linkInputLabels } from './input-labels.ts';
+import { whenGone } from '../lib/when-gone.ts';
 
 const INFO_ICON =
   '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" ' +
@@ -139,7 +140,9 @@ export function wireHelpTips(scope: HelpScope): void {
   scope._helpTipDismiss = (e: MouseEvent) => {
     if (!(e.target as Element).closest('.help-tip-btn, .help-tip-pop')) closeAll(null);
   };
-  document.addEventListener('click', scope._helpTipDismiss, true);
+  const dismiss = scope._helpTipDismiss;
+  document.addEventListener('click', dismiss, true);
+  whenGone(scope, () => document.removeEventListener('click', dismiss, true));
 }
 
 /** Release delegated help when a persistent view container changes routes. */

@@ -1451,7 +1451,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const fileInput = viewEl.querySelector<HTMLInputElement>('#pro-csv-file')!;
   viewEl.querySelector('[data-add-blank]')!.addEventListener('click', () => addRows(10));
   const moreActions = viewEl.querySelector<HTMLElement>('#pro-more-actions')!;
-  wireSetups(
+  const unwireSetups = wireSetups(
     viewEl,
     moreActions,
     host,
@@ -1800,7 +1800,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       return row?.toolId ? renderRowBytesForPublish(row, host, state) : null;
     },
   });
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { closePreview?.(); unwireHelpTips(viewEl); detachShortcuts(); detachHamburger(); filterBar.dispose(); factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomCtl.destroy(); };
+  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { closePreview?.(); unwireSetups(); unwireHelpTips(viewEl); detachShortcuts(); detachHamburger(); filterBar.dispose(); factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomCtl.destroy(); };
 
   // Deep link, in precedence order:
   //  · a Projects "Edit as sheet" selection (#/pro?s=slot,slot…) → one row per

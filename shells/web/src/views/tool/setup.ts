@@ -1489,6 +1489,11 @@ export function wireBulkRows(tview: ToolViewCtx): void {
     }
   };
 
+  // The hooks above hold the mounted tool, so they go when the tool does.
+  tview.mountLifecycle.add('capture hooks', () => {
+    for (const name of ['__lollyCaptureMotion', '__lollyCaptureThumb', '__lollySetInput']) Reflect.deleteProperty(globalThis, name);
+  });
+
   // Deep-link an overlay open on load, so a share link OR a screenshot recipe can
   // reproduce a state that otherwise lives only in a click. `?share` opens the Share
   // dialog. This is the pattern for making the app's click-only surfaces addressable

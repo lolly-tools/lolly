@@ -605,8 +605,10 @@ export async function mountComponents(viewEl: HTMLElement, host: HostV1, _params
     clearDownloadRecovery();
     clearDownloadRecovery = () => {};
   };
+  const left = new AbortController();
   (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => {
     active = false;
+    left.abort();
     resetDownloadRecovery();
     previews.dispose();
   };
@@ -760,7 +762,7 @@ export async function mountComponents(viewEl: HTMLElement, host: HostV1, _params
       viewEl.querySelector<HTMLElement>('#cl-tokens')?.scrollIntoView({ block: 'start' });
       tokenSearch.focus({ preventScroll: true });
     }
-  });
+  }, { signal: left.signal });
 
   const search = viewEl.querySelector<HTMLInputElement>('.cl-search-input')!;
   const mode = viewEl.querySelector<HTMLSelectElement>('.cl-mode-filter')!;

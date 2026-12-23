@@ -1047,7 +1047,7 @@ export function renderInspector(tp: TpCtx, boxes: Box[]): void {
         className: 'folder-menu tl-menu tl-fader-popover',
         role: 'dialog',
         ariaLabel: label,
-        position: tp.menus.menuPosition,
+        capture: true, position: tp.menus.menuPosition,
       }
     );
     b.addEventListener('click', (e) => {
@@ -1401,7 +1401,7 @@ export function renderInspector(tp: TpCtx, boxes: Box[]): void {
         className: 'folder-menu tl-menu tl-eq-popover',
         role: 'dialog',
         ariaLabel: t('EQ'),
-        position: tp.menus.menuPosition,
+        capture: true, position: tp.menus.menuPosition,
       }
     );
     eqBtn.addEventListener('click', () => {

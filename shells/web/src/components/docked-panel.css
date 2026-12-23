@@ -3,6 +3,10 @@
 .docked-panel > .export-popup-head { flex:none; cursor:auto; touch-action:auto; gap:var(--ui-space-control-block); padding:var(--ui-space-control-block) var(--ui-space-panel); }
 .docked-panel > .export-popup-head h2 { margin:0; font-size:var(--ui-type-label); }
 .docked-panel-body { min-height:0; overflow:auto; overscroll-behavior:contain;     padding: var(--sp-4) var(--sp-1); }
+}
+/* The phone form is a .modal, whose own padding and ground sit in the later chrome layer. */
+@layer views {
 .docked-panel-dialog { padding:0; width:min(100% - 2 * var(--ui-space-control-block), 560px); max-height:calc(100dvh - 2 * var(--ui-space-control-block)); }
 .docked-panel-dialog .docked-panel { max-height:calc(100dvh - 2 * var(--ui-space-control-block)); }
+.docked-panel-dialog .docked-panel { background:none; }
 }

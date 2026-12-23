@@ -16,6 +16,7 @@
  *
  * Every fitted element is re-fitted on window resize until it leaves the DOM.
  */
+import { whenGone } from './when-gone.ts';
 
 /** True when `el` (or `row`) is wider than its box, or `row`'s children wrap onto a second row. */
 export function rowOverflows(el: HTMLElement, row: HTMLElement = el): boolean {
@@ -56,6 +57,7 @@ export function fitLabels(
       }
     });
   }
+  if (!fitted.has(el)) whenGone(el, () => { fitted.delete(el); });
   fitted.set(el, () => fitLabels(el, steps, overflows, after));
   el.classList.remove(...steps);
   let applied = 0;

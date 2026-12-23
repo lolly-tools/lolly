@@ -58,7 +58,7 @@ export function wire(tp: TpCtx): void {
       ?? tp.scenery.querySelector<HTMLElement>('.tl-chip') ?? done;
   }, {
     className: 'folder-menu tl-menu tl-always-pop', role: 'dialog',
-    ariaLabel: t('Always-on objects'), position: tp.menus.menuPosition,
+    ariaLabel: t('Always-on objects'), capture: true, position: tp.menus.menuPosition,
     onClose() {
       tp.scenery.classList.remove('is-popover-list');
       tp.root.append(tp.scenery);
@@ -127,7 +127,7 @@ export function wire(tp: TpCtx): void {
     return shorter;
   }, {
     className: 'folder-menu tl-menu tl-track-size-pop', role: 'dialog',
-    ariaLabel: t('Track height'), position: tp.menus.menuPosition,
+    ariaLabel: t('Track height'), capture: true, position: tp.menus.menuPosition,
   });
   size.addEventListener('click', () => {
     if (tp.trackSizeMenu.isOpen()) tp.trackSizeMenu.close(true);

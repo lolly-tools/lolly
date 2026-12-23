@@ -4,6 +4,11 @@
 .export-share-surface .share-dialog-body { padding:0; }
 .export-share-surface .share-dialog-body > h2 { display: none; }
 .export-share-surface .share-dialog-actions { display:none; }
+/* One left edge: loose rows line up with the panel title and the fold labels, which carry
+   their own 12px inset. */
+.export-share-surface :is(.share-link-row, .share-outcome-bar, .tool-share) { margin-inline: 12px; }
+.export-share-surface .share-own-heading { padding-inline: 12px; }
+.export-share-surface .share-landing-preview { box-shadow: none; background: none; padding-block: 0; }
 .export-share-surface .share-link-row { flex-wrap: wrap; }
 .export-share-surface .share-link-field { min-width: 0; flex: 1 1 170px; }
 .export-share-surface .share-file-btns { flex-wrap: wrap; }

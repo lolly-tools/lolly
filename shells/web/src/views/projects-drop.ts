@@ -174,11 +174,11 @@ export function projectsDropHooks(o: ProjectsDropContext): DropChooserHooks {
  * the router files what it stores into the folder on screen. Attaching again replaces
  * the live attachment.
  */
-export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): () => void {
+export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): (() => void) & { stop(): void } {
   holdEarlyDrops(viewEl);
   let router: Promise<typeof import('../lib/drop-router.ts')> | undefined;
   let folderDropsAbort: AbortController | undefined;
-  return () => {
+  const attach = (): void => {
     folderDropsAbort?.abort();
     folderDropsAbort = wireFolderTileFileDrops(viewEl, o);
     // Cards carried over from Tools and Assets land here too (lib/projects-tab-drop.ts).
@@ -193,6 +193,8 @@ export function projectsDropDoor(viewEl: HTMLElement, o: ProjectsDropContext): (
       } });
     });
   };
+  // The root is #view, which the next route keeps, so leaving the view takes these off.
+  return Object.assign(attach, { stop: () => { folderDropsAbort?.abort(); setProjectsRefresh(null); } });
 }
 
 /**
