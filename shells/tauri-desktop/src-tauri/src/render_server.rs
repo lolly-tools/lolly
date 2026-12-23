@@ -539,6 +539,7 @@ pub fn run(mut context: tauri::Context) {
     let advert_version = version.clone();
 
     tauri::Builder::default()
+        .runtime(crate::engine::selected())
         .plugin(tauri_plugin_fs::init())
         .manage(RenderSlot::default())
         // The url-shot tool calls host.capture mid-render, so the capture commands

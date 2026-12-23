@@ -3,6 +3,7 @@ mod updates;
 mod updater_probe;
 mod agents;
 mod creative_apps;
+mod engine;
 mod file_custody;
 #[path = "../../../tauri-shared/native/atomic_write.rs"]
 mod atomic_write;
@@ -92,6 +93,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
     updater_probe::validate(&context);
     let windows = presentation_windows::prepare(&mut context);
     tauri::Builder::default()
+        .runtime(crate::engine::selected())
         .manage(updates::UpdateExit::default())
         // Remember only spatial state. VISIBLE is deliberately excluded: a saved
         // visible window must never make a D-Bus --search-provider launch flash.

@@ -315,6 +315,7 @@ pub async fn desktop_sync_view_tabs(
     }
     #[cfg(target_os = "macos")]
     {
+        use tauri::Manager;
         if !liquid_glass_supported() {
             return Ok(());
         }

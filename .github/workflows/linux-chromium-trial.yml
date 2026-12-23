@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: MPL-2.0
+# Trial: the Linux desktop app on Chromium, which has the WebGPU the app needs.
+# Unsigned and marked not for release (scripts/webgpu-qualification.ts).
+name: Linux Chromium trial
+
+on:
+  push:
+    branches: [spike/linux-chromium]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-chromium-trial
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LOLLY_PROFILE: lolly-demo
+      LOLLY_EMBED_CATALOG: profile
+      LOLLY_WEBGPU_QUALIFICATION_BUILD: '1'
+      LOLLY_KEEP_NATIVE_CACHE: '1'
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.26.0
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^24.24.0'
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, pinned 2026-08-04
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cache/tauri-cef
+          key: linux-chromium-${{ hashFiles('shells/tauri-desktop/src-tauri/Cargo.lock') }}
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev librsvg2-dev libssl-dev libnss3-dev libasound2-dev \
+            libcups2-dev build-essential patchelf file xvfb dbus-x11 mesa-vulkan-drivers
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -C shells/tauri-desktop install --frozen-lockfile
+      - name: Check the Rust code before the long build
+        run: |
+          mkdir -p shells/tauri-desktop/dist && echo '<!doctype html>' > shells/tauri-desktop/dist/index.html
+          cargo check --release --locked --manifest-path shells/tauri-desktop/src-tauri/Cargo.toml
+      - name: Build the package
+        run: pnpm -C shells/tauri-desktop run tauri build --bundles deb
+      - name: Collect the package
+        run: |
+          mkdir -p out
+          find shells/tauri-desktop/src-tauri/target/release/bundle/deb -name '*.deb' -exec cp {} out/ \;
+          node scripts/webgpu-qualification.ts mark out
+          ls -la out && dpkg-deb -I out/*.deb && dpkg-deb -c out/*.deb | sort -k3 -n -r | head -20
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lolly-linux-chromium-trial
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Install the package and start the app
+        run: |
+          sudo apt-get install -y ./out/*.deb
+          cargo build --release --locked --features tauri/custom-protocol,linux-engine-probe \
+            --manifest-path shells/tauri-desktop/src-tauri/Cargo.toml
+          installed=$(dirname "$(find /usr -name libcef.so | head -1)")
+          test -n "$installed"
+          sudo cp shells/tauri-desktop/src-tauri/target/release/lolly-desktop "$installed/lolly-engine-probe"
+          xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- \
+            node shells/tauri-desktop/linux/engine-probe.mjs "$installed/lolly-engine-probe" probe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: linux-chromium-probe
+          path: probe
+          if-no-files-found: warn
+          retention-days: 14

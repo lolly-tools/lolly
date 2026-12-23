@@ -82,13 +82,13 @@ fn route_item(
     text: &str,
     hash: &str,
     accelerator: Option<&str>,
-) -> tauri::Result<MenuItem<tauri::Wry>> {
+) -> tauri::Result<MenuItem<tauri::DynRuntime>> {
     MenuItem::with_id(handle, format!("{ROUTE_PREFIX}{hash}"), text, true, accelerator)
 }
 
 /// Build the full app menu. Called at startup (default/empty data) and again
 /// on every `set_menu_data` push from the frontend.
-pub fn build_menu(handle: &AppHandle, data: &MenuData) -> tauri::Result<Menu<tauri::Wry>> {
+pub fn build_menu(handle: &AppHandle, data: &MenuData) -> tauri::Result<Menu<tauri::DynRuntime>> {
     let menu = Menu::default(handle)?;
 
     // Go - the navigation hub, mirroring the iPad menu bar.
@@ -281,7 +281,7 @@ pub fn build_menu(handle: &AppHandle, data: &MenuData) -> tauri::Result<Menu<tau
 
 /// File > Open Recent, built from AppKit's list on every rebuild. None where
 /// there is no such list (every platform but macOS).
-fn recent_submenu(handle: &AppHandle) -> tauri::Result<Option<Submenu<tauri::Wry>>> {
+fn recent_submenu(handle: &AppHandle) -> tauri::Result<Option<Submenu<tauri::DynRuntime>>> {
     if !cfg!(target_os = "macos") {
         return Ok(None);
     }

@@ -444,6 +444,7 @@ pub fn run_cli(mut context: tauri::Context, job: CliJob) {
     });
 
     tauri::Builder::default()
+        .runtime(crate::engine::selected())
         .plugin(tauri_plugin_fs::init())
         .manage(job)
         // The capture commands read a shared CaptureSession from state; a headless CLI
@@ -481,7 +482,7 @@ pub fn run_cli(mut context: tauri::Context, job: CliJob) {
 /// The render server (render_server.rs) calls this too, so `Lolly run <tool>` and a
 /// job that arrives on the loopback endpoint open the identical window with the
 /// identical init script. One definition, so the two doors cannot drift.
-pub(crate) fn build_offscreen_window<M: tauri::Manager<tauri::Wry>>(
+pub(crate) fn build_offscreen_window<M: tauri::Manager<tauri::DynRuntime>>(
     manager: &M,
     job: &CliJob,
 ) -> tauri::Result<tauri::WebviewWindow> {

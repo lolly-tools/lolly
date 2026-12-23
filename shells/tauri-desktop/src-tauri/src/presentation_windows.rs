@@ -54,8 +54,12 @@ pub fn build(app: &App, windows: &[tauri::utils::config::WindowConfig]) -> tauri
                     // the parent's IPC handler or initialization scripts in the child.
                     unsafe {
                         let scripts = objc2_web_kit::WKUserContentController::new(thread);
-                        let configuration = &features.opener().target_configuration;
-                        configuration.setUserContentController(&scripts);
+                        let Some(opener) =
+                            features.opener().downcast_ref::<tauri_runtime_wry::NewWindowOpener>()
+                        else {
+                            return NewWindowResponse::Deny;
+                        };
+                        opener.target_configuration.setUserContentController(&scripts);
                     }
                 }
                 let closer = handle.clone();

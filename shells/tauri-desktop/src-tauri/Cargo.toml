@@ -15,23 +15,26 @@ crate-type = ["rlib"]
 presentation-probe = []
 webgpu-probe = []
 updater-probe = []
+# Software graphics and an open debugging port, for the launch test on a machine with no
+# display. Never in a package a person receives.
+linux-engine-probe = []
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "=3.0.0-alpha.5", features = [] }
 
 [dependencies]
 libc = "0.2"
 # tray-icon: the clipboard-lens tray (src/desktop_integration/tray.rs, plans/174 #5).
-tauri = { version = "2", features = ["tray-icon"] }
-tauri-plugin-fs = "2"
-tauri-plugin-dialog = "2"
+tauri = { version = "=3.0.0-alpha.7", features = ["tray-icon"] }
+tauri-plugin-fs = "=3.0.0-alpha.3"
+tauri-plugin-dialog = { version = "=3.0.0-alpha.4", default-features = false, features = ["xdg-portal"] }
 # Native HTTPS is exposed only through the bounded `remote_fetch` and
 # `site_fetch` commands; there is deliberately no raw HTTP plugin/ACL surface.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "charset"] }
-tauri-plugin-window-state = "2"
+tauri-plugin-window-state = "=3.0.0-alpha.2"
 # One running app per user (plans/174): a second launch forwards its argv (file
 # paths from the file manager, lolly:// links) to the live window and exits.
-tauri-plugin-single-instance = "2"
+tauri-plugin-single-instance = "=3.0.0-alpha.3"
 # lolly:// registration (plans/174). The bundler reads tauri.conf.json's
 # plugins.deep-link block and writes the scheme into the macOS Info.plist
 # (CFBundleURLTypes), the Windows installer's registry keys and the generated
@@ -39,20 +42,20 @@ tauri-plugin-single-instance = "2"
 # a dev build it registers the scheme at runtime on Windows/Linux (register_all).
 # Delivery does NOT go through the plugin's events: argv stays with classify_argv
 # and macOS's RunEvent::Opened goes into the same DesktopEvents queue (lib.rs).
-tauri-plugin-deep-link = "2"
+tauri-plugin-deep-link = "=3.0.0-alpha.3"
 # Self-update (plans/202 WP4.1). Reads plugins.updater in tauri.conf.json, checks
 # the endpoint for this target/arch, and verifies the artifact's minisign
 # signature against the configured public key before it writes anything. No byte
 # moves without a yes: bridge-overrides/updater.ts asks once to download and
 # again to install.
-tauri-plugin-updater = "2"
+tauri-plugin-updater = "=3.0.0-alpha.3"
 # Relaunch after an update installs - that is the only call site. The plugin also
 # exposes exit(), which nothing here uses, and the capability grants only restart.
-tauri-plugin-process = "2"
+tauri-plugin-process = "=3.0.0-alpha.3"
 # OS notification for a finished background job (shells/web/src/lib/job-toast.ts).
 # Fires only while the window is hidden, and only after the user answered the
 # permission prompt their first long job raised.
-tauri-plugin-notification = "2"
+tauri-plugin-notification = "=3.0.0-alpha.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Page capture (url-shot tool): drives a headless Chrome over the DevTools
@@ -109,7 +112,13 @@ url = "2"
 # behind its `service` feature. ashpd 0.14 uses zbus 6 as well; notify-rust
 # (through tauri-plugin-notification) still uses zbus 5, so both majors are in
 # the graph, and no zbus type crosses between the two.
+# The engine behind the window, chosen per platform. WebKitGTK has no WebGPU, so Linux
+# ships Chromium; the other platforms keep the system web view.
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+tauri-runtime-wry = "=3.0.0-alpha.7"
+
 [target.'cfg(target_os = "linux")'.dependencies]
+tauri-runtime-cef = "=3.0.0-alpha.8"
 ashpd = { version = "0.14", features = ["screenshot", "wallpaper", "settings"] }
 zbus = { version = "6", default-features = false, features = ["tokio", "service"] }
 
