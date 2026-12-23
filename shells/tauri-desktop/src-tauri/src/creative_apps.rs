@@ -158,10 +158,10 @@ fn check_slug(slug: &str) -> Result<(), String> {
     if plain { Ok(()) } else { Err("This name cannot be used for a file.".into()) }
 }
 
-/// Shapes and paint. No script, style, picture, link or text.
-const SYMBOL_TAGS: [&str; 20] = [
+/// Shapes, paint and a blur. No script, stylesheet, picture, link or text.
+const SYMBOL_TAGS: [&str; 22] = [
     "svg", "title", "defs", "symbol", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
-    "linearGradient", "radialGradient", "stop", "clipPath", "mask", "pattern", "use", "desc",
+    "linearGradient", "radialGradient", "stop", "clipPath", "mask", "pattern", "filter", "feGaussianBlur", "use", "desc",
 ];
 
 /// A drawing of plain symbols and nothing else. The page builds these files, and this is
@@ -204,7 +204,8 @@ fn check_attribute(key: &str, value: &str) -> Option<()> {
     let known = match key {
         "xmlns" => value == "http://www.w3.org/2000/svg",
         "href" => value.starts_with('#'),
-        "style" => false,
+        // One blend mode, which SVG has no attribute for.
+        "style" => value.strip_prefix("mix-blend-mode:").is_some_and(|v| v.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')),
         _ => !key.contains(':') && !key.to_ascii_lowercase().starts_with("on"),
     };
     // Paint may point inside the file only. An escape could hide another address.
@@ -871,7 +872,7 @@ mod tests {
         for bad in [
             "<script>x()</script>", "<style>*{}</style>", "<image href=\"x.png\"/>", "<foreignObject/>", "<a/>", "<text>x</text>",
             "<path onclick=\"x\"/>", "<path fill=\"url(https://x.y)\"/>", "<path fill=\"url(#a) url(x)\"/>", "<use href=\"x.svg#a\"/>",
-            "<use xlink:href=\"#a\"/>", "<path style=\"fill:red\"/>", "<!-- x -->", "<?x y?>", "<![CDATA[x]]>", "<svg/>",
+            "<use xlink:href=\"#a\"/>", "<path style=\"fill:red\"/>", "<path style=\"mix-blend-mode:url(x)\"/>", "<!-- x -->", "<?x y?>", "<![CDATA[x]]>", "<svg/>",
             "<path fill=\"&#117;rl(x)\"/>", "<path fill=\"u\\72l(x)\"/>", "<g>",
         ] {
             assert!(check_symbols(&SYMBOLS.replace(shape, bad)).is_err(), "{bad}");

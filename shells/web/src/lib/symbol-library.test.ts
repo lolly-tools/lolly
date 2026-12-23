@@ -33,10 +33,18 @@ test('the drawing keeps its own paint order: rule over attribute, style over rul
   assert.equal(doc.querySelector('symbol > g')!.getAttribute('stroke'), '#000');
 });
 
+test('a slight blur, a blend and an animated mark at rest all travel', () => {
+  const doc = read(symbolLibrary('x', [{ name: 'a', svg: svg('<style>.s{animation:go 3s;transform-origin:50% 50%}@keyframes go{0%{opacity:0}100%{opacity:1}}</style><filter id="f"><feGaussianBlur stdDeviation=".1"/></filter><path class="s" filter="url(#f)" style="mix-blend-mode:multiply" d="M0 0h1v1z"/>') }])!);
+  const shape = doc.querySelector('path')!;
+  assert.equal(shape.getAttribute('filter'), 'url(#lolly-a-f)');
+  assert.equal(shape.getAttribute('style'), 'mix-blend-mode:multiply');
+  assert.equal(shape.hasAttribute('opacity'), false);
+});
+
 test('a drawing a symbol cannot hold is left out, and a file of none is no file', () => {
   const path = '<path d="M0 0h1v1z"/>';
-  for (const inner of [`<image href="x.png"/>${path}`, `<text>x</text>${path}`, `<g filter="url(#f)">${path}</g>`, '<path fill="var(--x)" d="M0 0h1v1z"/>',
-    '<path fill="url(https://a.b/c#d)" d="M0 0h1v1z"/>', `<style>@media print{path{fill:red}}</style>${path}`, `<style>path{mix-blend-mode:multiply}</style>${path}`, '']) {
+  for (const inner of [`<image href="x.png"/>${path}`, `<text>x</text>${path}`, `<filter id="f"><feGaussianBlur stdDeviation="3"/></filter><g filter="url(#f)">${path}</g>`, `<filter id="f"><feFlood/></filter>${path}`, `<g style="filter:drop-shadow(0 0 2px red)">${path}</g>`, '<path fill="var(--x)" d="M0 0h1v1z"/>',
+    '<path fill="url(https://a.b/c#d)" d="M0 0h1v1z"/>', `<style>@media print{path{fill:red}}</style>${path}`, '']) {
     assert.equal(symbolLibrary('x', [{ name: 'a', svg: svg(inner) }]), null, inner);
   }
   assert.equal(symbolLibrary('x', [{ name: 'a', svg: svg(path, '') }]), null, 'no size');

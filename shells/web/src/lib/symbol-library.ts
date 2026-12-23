@@ -5,8 +5,9 @@
  *
  * Neither app reads a stylesheet per symbol, and two drawings may use the same class or
  * id, so each drawing is made to stand alone first: its rules become attributes and its
- * ids get a prefix. A drawing that needs more than shapes and paint (a picture, live
- * text, a filter) is left out, because a symbol that draws wrongly is worse than none.
+ * ids get a prefix. A symbol is still, so an animation is dropped and the drawing keeps
+ * its resting shape. A drawing that needs more than shapes, paint and a slight blur (a
+ * picture, live text) is left out, because a symbol that draws wrongly is worse than none.
  * The desktop app checks the result again before writing it anywhere (creative_apps.rs).
  */
 import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
@@ -14,18 +15,20 @@ import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
 export interface SymbolSource { name: string; svg: string }
 
 const NS = 'http://www.w3.org/2000/svg';
-const TAGS = new Set(['g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'pattern']);
+const TAGS = new Set(['g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'pattern', 'filter', 'feGaussianBlur']);
 /** Carried by an SVG file without changing how it draws. */
 const SILENT = new Set(['title', 'desc', 'metadata', 'style']);
-const PAINT = new Set(['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'clip-path', 'clip-rule', 'mask', 'stop-color', 'stop-opacity', 'color', 'display', 'visibility']);
-const GEOMETRY = new Set(['d', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'fx', 'fy', 'width', 'height', 'points', 'transform', 'offset', 'id', 'viewBox', 'preserveAspectRatio', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'clipPathUnits', 'maskUnits', 'maskContentUnits', 'patternUnits', 'patternContentUnits', 'patternTransform']);
+const PAINT = new Set(['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'clip-path', 'clip-rule', 'mask', 'stop-color', 'stop-opacity', 'color', 'display', 'visibility', 'filter', 'mix-blend-mode']);
+const GEOMETRY = new Set(['d', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'fx', 'fy', 'width', 'height', 'points', 'transform', 'offset', 'id', 'viewBox', 'preserveAspectRatio', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'clipPathUnits', 'maskUnits', 'maskContentUnits', 'patternUnits', 'patternContentUnits', 'patternTransform', 'filterUnits', 'primitiveUnits', 'stdDeviation', 'color-interpolation-filters']);
+/** A blur past this share of the drawing is the drawing, and Krita shows it sharp. */
+const MAX_BLUR = 0.01;
 /** Declarations that a still drawing can lose. */
-const HARMLESS = /^(-|font|text|letter|word|white|line-height|shape-|image-|color-|paint-order|isolation|enable-|overflow|cursor|pointer|transition|will-change)/;
+const HARMLESS = /^(-|font|text|letter|word|white|line-height|shape-|image-|color-|paint-order|isolation|enable-|overflow|cursor|pointer|transition|will-change|animation|transform-origin|transform-box)/;
 
 type Rule = { selector: string; weight: number; body: string };
 
 function rulesOf(css: string): Rule[] | null {
-  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(-\w+-)?keyframes[^{]*\{([^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   if (plain.includes('@')) return null;
   return [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, body]) =>
     selectors!.split(',').map(one => {
@@ -65,6 +68,7 @@ function standalone(doc: Document, source: SymbolSource, id: string): Element | 
   const box = root.getAttribute('viewBox') ?? `0 0 ${parseFloat(root.getAttribute('width') ?? '')} ${parseFloat(root.getAttribute('height') ?? '')}`;
   if (!/^\s*(-?[\d.]+(e-?\d+)?[\s,]*){4}$/i.test(box)) return null;
 
+  const side = Math.max(...box.trim().split(/[\s,]+/).slice(2).map(Number));
   const value = (raw: string): string | null => {
     const text = raw.trim();
     if (/var\(|\/\/|\\|javascript:/i.test(text)) return null;
@@ -80,11 +84,14 @@ function standalone(doc: Document, source: SymbolSource, id: string): Element | 
     for (const [name, text] of set.get(from) ?? []) attributes.set(name, text);
     for (const [name, raw] of attributes) {
       const text = name === 'id' ? `${id}-${raw}` : value(raw);
-      if (text === null) fits = false; else to.setAttribute(name, text);
+      if (text === null) fits = false;
+      // Read from a style only: it is a CSS property, never an SVG attribute.
+      else if (name === 'mix-blend-mode') { if (/^[a-z-]+$/.test(text)) to.setAttribute('style', `mix-blend-mode:${text}`); else fits = false; }
+      else to.setAttribute(name, text);
     }
     const link = from.getAttribute('href') ?? from.getAttribute('xlink:href');
     if (link && from !== root) { if (link.startsWith('#')) to.setAttribute('href', `#${id}-${link.slice(1)}`); else fits = false; }
-    if (from.hasAttribute('filter')) fits = false;
+    if (from.localName === 'feGaussianBlur' && !(parseFloat(from.getAttribute('stdDeviation') ?? '0') <= side * MAX_BLUR)) fits = false;
     for (const child of from.children) {
       if (SILENT.has(child.localName) || child.namespaceURI !== NS) continue;
       if (!TAGS.has(child.localName)) { fits = false; return; }

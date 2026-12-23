@@ -78,19 +78,22 @@ type SymbolHost = HostV1 & LogoHost;
 
 /** The brand's own marks first, then its library's logos and icons. Vectors only. */
 async function brandSymbols(host: HostV1, name: string): Promise<string | null> {
-  const seen = new Set<string>();
   const wanted: Array<{ name: string; url: string; own?: boolean }> = [];
   for (const slot of await listLogos(host as SymbolHost).catch(() => [])) {
-    seen.add(slot.assetId);
-    wanted.push({ name: slot.identity === 'default' ? slot.label : `${slot.identity} ${slot.label}`, url: slot.format === 'svg' ? slot.url : '', own: true });
-    if (slot.format !== 'svg') URL.revokeObjectURL(slot.url);
+    // A shipped mark is in the library below, under its own name.
+    if (slot.shipped || slot.format !== 'svg') { URL.revokeObjectURL(slot.url); continue; }
+    wanted.push({ name: slot.identity === 'default' ? slot.label : `${slot.identity} ${slot.label}`, url: slot.url, own: true });
   }
-  for (const ref of await host.assets.query({ type: 'vector' }).catch(() => [])) {
-    if (seen.has(ref.id) || ref.format !== 'svg' || !ref.url || !['logos', 'icons'].includes(libCategory(ref))) continue;
-    wanted.push({ name: String(ref.meta?.name ?? ref.id.split('/').pop()), url: ref.url });
+  const library = await host.assets.query({ type: 'vector' }).catch(() => []);
+  for (const kind of ['logos', 'icons']) {
+    for (const ref of library) {
+      const tags = (ref.meta?.tags as string[] | undefined) ?? [];
+      const is = libCategory(ref) === kind || (kind === 'icons' && (tags.includes('icon') || tags.includes('icons')) && libCategory(ref) !== 'logos');
+      if (is && ref.format === 'svg' && ref.url) wanted.push({ name: String(ref.meta?.name ?? ref.id.split('/').pop()), url: ref.url });
+    }
   }
   const sources: SymbolSource[] = [];
-  const queue = wanted.filter(one => one.url).slice(0, MAX_SYMBOLS);
+  const queue = wanted.slice(0, MAX_SYMBOLS);
   // A few at a time: a library can hold hundreds of icons.
   for (let at = 0; at < queue.length; at += 12) {
     const batch = await Promise.all(queue.slice(at, at + 12).map(async ({ name: title, url, own }) => {

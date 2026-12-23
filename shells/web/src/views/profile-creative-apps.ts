@@ -37,7 +37,7 @@ function fileRow(file: PaletteFile, found: ReadonlySet<string>, share: boolean):
   if (!apps.length) return '';
   const names = apps.join(', ');
   const label = tRaw(share ? 'Share {file} with {apps}' : 'Download {file} for {apps}', { file: file.ext, apps: names });
-  return `<li class="profile-row profile-app-row">${mark(file.kind === 'symbols' ? 'shapes' : 'palette')}<span class="profile-row-name">${escapeText(names)}</span>
+  return `<li class="profile-row profile-app-row">${mark(file.kind === 'symbols' ? 'shapes' : 'palette')}<span class="profile-row-name">${escapeText(names)}</span>${file.kind === 'symbols' ? `<span class="profile-row-value">${t('Logos and icons')}</span>` : ''}
     <button type="button" class="btn btn--sm" data-creative-file="${file.kind}" aria-label="${escapeText(label)}">${icon(share ? 'share' : 'download')}<span>${share ? t('Share') : file.ext}</span></button></li>`;
 }
 
