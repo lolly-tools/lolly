@@ -2,6 +2,7 @@ mod updates;
 #[cfg(feature = "updater-probe")]
 mod updater_probe;
 mod agents;
+mod creative_apps;
 mod file_custody;
 #[path = "../../../tauri-shared/native/atomic_write.rs"]
 mod atomic_write;
@@ -246,7 +247,12 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             // listener above: a headless render has no person to ask or watch.
             agents::agents_detect,
             agents::agents_run,
-            agents::agents_cancel
+            agents::agents_cancel,
+            // Creative apps on this computer: find them and add the brand's palette
+            // (creative_apps.rs). The page names an app, never a path.
+            creative_apps::creative_apps_detect,
+            creative_apps::creative_app_add,
+            creative_apps::creative_app_remove
         ]))
         // Desktop integration boot (plans/174): first-launch argv (a .lolly
         // double-clicked before the app ran, a lolly:// link that launched us),

@@ -47,6 +47,8 @@ Usage:
                                            DESIGN.md (--dry-run reads and changes nothing)
   lolly system add <file…>                  retain logos, fonts and other source material
   lolly system export [--output=brand.lolly] export a portable system pack
+  lolly system palette [--output=brand.gpl] the colours for GIMP, Inkscape, Krita and LibreOffice
+                                           (.gpl), Adobe apps and Affinity (.ase) or Blender (.zip)
   lolly system publish --out=<dir>          write a brand page folder: the page, DESIGN.md,
                                            AGENTS.md, llms.txt, tokens and checks. Lists what
                                            it held back. --origin, --usage-file, --include,

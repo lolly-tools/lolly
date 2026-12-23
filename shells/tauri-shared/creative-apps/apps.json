@@ -1,0 +1,39 @@
+{
+  "apps": [
+    {
+      "id": "gimp", "name": "GIMP", "file": "gpl",
+      "source": "gimpenv.c gimp_directory(); docs.gimp.org Palettes",
+      "mac": { "bundles": ["org.gimp.gimp", "org.gimp.gimp-2.10"], "base": "Library/Application Support/GIMP/{version}", "sub": "palettes" },
+      "windows": { "menu": "GIMP", "root": "APPDATA", "base": "GIMP/{version}", "sub": "palettes" },
+      "linux": { "desktop": ["gimp.desktop"], "base": ".config/GIMP/{version}", "sub": "palettes", "flatpak": "org.gimp.GIMP", "flatpakBase": "config/GIMP/{version}" }
+    },
+    {
+      "id": "inkscape", "name": "Inkscape", "file": "gpl",
+      "source": "src/io/resource.cpp profile_path()",
+      "mac": { "bundles": ["org.inkscape.Inkscape"], "base": "Library/Application Support/org.inkscape.Inkscape/config/inkscape", "sub": "palettes" },
+      "windows": { "menu": "Inkscape", "root": "APPDATA", "base": "inkscape", "sub": "palettes" },
+      "linux": { "desktop": ["org.inkscape.Inkscape.desktop"], "base": ".config/inkscape", "sub": "palettes", "flatpak": "org.inkscape.Inkscape", "flatpakBase": "config/inkscape" }
+    },
+    {
+      "id": "krita", "name": "Krita", "file": "gpl",
+      "source": "KisResourceLocator.cpp, KoColorSet.cpp",
+      "mac": { "bundles": ["org.kde.krita", "org.krita"], "base": "Library/Application Support/krita", "sub": "palettes" },
+      "windows": { "menu": "Krita", "root": "APPDATA", "base": "krita", "sub": "palettes" },
+      "linux": { "desktop": ["org.kde.krita.desktop"], "base": ".local/share/krita", "sub": "palettes", "flatpak": "org.kde.krita", "flatpakBase": "data/krita" }
+    },
+    {
+      "id": "libreoffice", "name": "LibreOffice", "file": "gpl",
+      "source": "PaletteManager.cxx LoadPalettes(), Paths.xcu Palette",
+      "mac": { "bundles": ["org.libreoffice.script"], "base": "Library/Application Support/LibreOffice/{version}/user", "sub": "config" },
+      "windows": { "menu": "LibreOffice", "root": "APPDATA", "base": "LibreOffice/{version}/user", "sub": "config" },
+      "linux": { "desktop": ["libreoffice-startcenter.desktop"], "base": ".config/libreoffice/{version}/user", "sub": "config", "flatpak": "org.libreoffice.LibreOffice", "flatpakBase": "config/libreoffice/{version}/user" }
+    },
+    {
+      "id": "blender", "name": "Blender", "file": "blender",
+      "source": "Blender manual, Directory Layout: scripts/startup",
+      "mac": { "bundles": ["org.blenderfoundation.blender"], "base": "Library/Application Support/Blender/{version}", "sub": "scripts/startup" },
+      "windows": { "menu": "Blender", "root": "APPDATA", "base": "Blender Foundation/Blender/{version}", "sub": "scripts/startup" },
+      "linux": { "desktop": ["blender.desktop"], "base": ".config/blender/{version}", "sub": "scripts/startup", "flatpak": "org.blender.Blender", "flatpakBase": "config/blender/{version}" }
+    }
+  ]
+}

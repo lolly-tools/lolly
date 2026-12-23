@@ -313,12 +313,12 @@ const GROUPS: Array<{ id: string; title: () => string; kinds: string[] }> = [
 function groupsHtml(rows: Map<string, string>, live: string[]): string {
   return GROUPS.map((g) => {
     const items = g.kinds.filter((k) => rows.has(k));
-    if (!items.length) return '';
+    if (!items.length && g.id !== 'design') return '';
     const n = items.filter((k) => live.includes(k)).length;
     return `
     <details class="profile-group" data-pconn-group="${g.id}">
       ${groupSummaryRow(g.title(), n ? t('{n} connected', { n }) : '', items.map(serviceMark).join(''))}
-      <div class="profile-group-body"><div class="profile-rows">${items.map((k) => rows.get(k)).join('')}</div></div>
+      <div class="profile-group-body"><div class="profile-rows">${items.map((k) => rows.get(k)).join('')}</div>${g.id === 'design' ? '<div data-creative-apps></div>' : ''}</div>
     </details>`;
   }).join('');
 }
@@ -363,6 +363,12 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, on
     ${offNote}
     ${mobileNote}
     ${groupsHtml(serviceRows(conns, home), live)}`;
+  // The apps on this computer are looked for only when their group opens.
+  const design = body.querySelector<HTMLDetailsElement>('[data-pconn-group="design"]');
+  design?.addEventListener('toggle', () => {
+    const apps = design.querySelector<HTMLElement>('[data-creative-apps]:empty');
+    if (design.open && apps) void import('./profile-creative-apps.ts').then(m => m.mountCreativeApps(apps, host));
+  });
   body.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => { if (wasOpen.has(openKey(d))) d.open = true; });
 
   onSummary?.(live.length === 0 ? t('None connected')

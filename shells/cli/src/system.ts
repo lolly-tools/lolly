@@ -508,6 +508,11 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
       `Exported ${packed.system.label} to ${output} (${packed.bytes.byteLength} bytes).\n`, json);
     return;
   }
+  if (action === 'palette') {
+    const { systemPaletteCli } = await import('./system-palette.ts');
+    await systemPaletteCli(flags, json);
+    return;
+  }
   if (action === 'publish') {
     const { publishBrandPage } = await import('./brand-page.ts');
     await publishBrandPage(flags, json);
@@ -521,7 +526,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await emit(result, `Now using ${record.label}.\n${humanStatus(result)}`, json);
     return;
   }
-  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, publish, context, check, inspect, diff, generate, sync, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
+  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, palette, publish, context, check, inspect, diff, generate, sync, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
 }
 
 /**
