@@ -183,8 +183,9 @@ a.tile-primary[data-open-team-session] > .tile-cover { pointer-events: none; }
   border: 1px solid var(--ui-color-border-default); border-radius: var(--ui-radius-panel);
   background: var(--ui-color-surface-overlay); box-shadow: var(--ui-elevation-floating);
   display: flex; flex-direction: column; gap: 1px;
+  max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain;
 }
-.folder-menu-item {
+.folder-menu-item { flex: none;
   display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 7px 10px;
   border: 0; background: none; color: var(--ui-color-text-default); cursor: pointer;
   font-size: calc(12.5px * var(--a11y-fs)); border-radius: var(--ui-radius-control);

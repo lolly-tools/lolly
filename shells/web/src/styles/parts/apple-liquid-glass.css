@@ -220,6 +220,15 @@ html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view
   box-shadow: var(--ui-effect-liquid-glass-panel);
 }
 
+/* A backdrop filter makes the dialog the containing block for fixed children, so a notice
+   the dialog adopts (lib/float-cluster.ts) would sit over its text instead of at the foot
+   of the screen. While one shows, the dialog is solid. */
+html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) dialog.modal[open]:has(> .float-cluster :is(.undo-toast, .job-toast:not([hidden]))) {
+  background: var(--ui-color-surface-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* Segmented controls: glass track + refractive active lens. */
 html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) :is(
   .view-seg,

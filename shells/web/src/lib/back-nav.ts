@@ -50,6 +50,8 @@ let prev: PrevView | null = null;      // in-memory copy of what KEY holds
 // a back pill that trusted `prev` alone would send a reloaded deep link
 // somewhere it never came from. Deliberately NOT persisted.
 let navigatedInDoc = false;
+// The mounted view is a dead end (a missing or unavailable tool): never offered as the way back.
+let deadEnd = false;
 
 const toRelative = (url: string): string => {
   try {
@@ -77,6 +79,7 @@ export function takeLeavingHref(): string | null {
  *  navigation source knew it) beats the mount-time snapshot - it carries any
  *  params the view wrote into its URL since mounting. */
 export function recordLeave(leftHref?: string | null): void {
+  if (deadEnd) { navigatedInDoc = false; return; } // the way back is still the view before the dead end
   if (!current) return; // first boot - keep whatever survived the reload
   prev = { href: leftHref || current.href, label: current.label };
   navigatedInDoc = true;
@@ -95,6 +98,8 @@ export function canGoBack(): boolean {
 /** Snapshot the just-mounted view. Call after the mount settles - the view has
  *  set its document.title and any URL canonicalisation (e.g. /t/<id>) is done. */
 export function noteMountedView(routeName: string): void {
+  deadEnd = !!document.querySelector('.not-found-code');
+  if (deadEnd) return;
   current = { href: toRelative(window.location.href), label: labelFor(routeName) };
 }
 

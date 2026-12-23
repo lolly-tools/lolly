@@ -10,9 +10,10 @@ import { packPng } from '../../../../engine/src/png.ts';
 import { AiPolicyError, aiPolicy } from './ai-policy.ts';
 import { resetOsAiFastpathCacheForTest } from './os-ai-fastpath.ts';
 import {
-  hasSiteModelContext, registerSiteTools, resolveModelContext,
+  hasSiteModelContext, resolveModelContext,
   type SiteModelContext, type SiteToolDefinition, type SiteToolsDocument,
-} from './site-tools.ts';
+} from './site-model-context.ts';
+import { registerSiteTools } from './site-tools.ts';
 import { clearSiteToolSources, publishSiteEditor, publishSiteInspection, publishSiteTool, siteToolSources } from './site-tools-context.ts';
 import { siteAsset, siteData, sitePage } from './site-tools-data.ts';
 

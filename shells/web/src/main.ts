@@ -20,7 +20,7 @@ import { installStaleShellRecovery, looksLikeChunkError } from './lib/stale-shel
 import { recordFeaturedRoute } from './lib/featured-activity.ts';
 import { retiredViewRoute } from './lib/tool-retired-views.ts';
 import { clearSiteToolSources } from './lib/site-tools-context.ts';
-import { hasSiteModelContext } from './lib/site-tools.ts';
+import { hasSiteModelContext } from './lib/site-model-context.ts';
 import { mountIOSTextScale } from './lib/ios-text-scale.ts';
 import { installPreventUiZoom } from './lib/prevent-ui-zoom.ts';
 import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';

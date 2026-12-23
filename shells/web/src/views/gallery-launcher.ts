@@ -366,6 +366,7 @@ function createFolderDialog(doc: Document, group: LauncherGroupV1, gridEl: HTMLE
   const popoverEl = doc.createElement('div');
   popoverEl.className = 'launcher-folder-popover';
   popoverEl.setAttribute('role', 'dialog');
+  popoverEl.setAttribute('aria-modal', 'true');
   popoverEl.setAttribute('aria-label', group.name);
   popoverEl.dataset.launcherPopoverGroup = group.id;
 

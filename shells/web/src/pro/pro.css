@@ -1144,8 +1144,11 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 }
 
 .pro-view-select, .pro-selection-bar .pro-row-menu { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .pro-header .pro-lens-cluster { display: none; }
+  .pro-view-select { display: block; flex: none; }
+}
+@media (max-width: 720px) {
   .pro-view-select { display: block; grid-area: modes; justify-self: start; max-width: 100%; font-weight: 600; }
   .pro-selection-bar.has-selection .pro-row-menu { display: inline-flex; align-items: center; gap: .25rem; font-weight: 650; }
   .pro-row-menu svg { width: 1em; height: 1em; }

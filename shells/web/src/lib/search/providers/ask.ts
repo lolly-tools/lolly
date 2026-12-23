@@ -10,7 +10,7 @@
  * Spotlight supplies the original wording for the question shown and sent.
  */
 import { icon } from '../../icons.ts';
-import { t } from '../../../i18n.ts';
+import { tRaw } from '../../../i18n.ts';
 import type { SearchHit, SearchProvider } from '../registry.ts';
 
 export function createAskProvider(): SearchProvider {
@@ -21,7 +21,7 @@ export function createAskProvider(): SearchProvider {
       const q = rawQuery?.trim() || tokens.join(' ');
       return [{
         icon: icon('aiSpark'),
-        title: t('Ask Lolly: {q}', { q }),
+        title: tRaw('Ask Lolly: {q}', { q }),
         href: `#/ask?q=${encodeURIComponent(q)}`,
         score: 1,
       }];

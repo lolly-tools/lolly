@@ -274,8 +274,8 @@ export function buildFormatOptions(ta: ActionsCtx): void {
         <p class="c2pa-hint" data-c2pa-webm style="display:${initialFmt === 'webm' ? 'block' : 'none'}">WebM credentials are Lolly's own mapping for now - external C2PA viewers can't read WebM.</p>
         <div class="c2pa-life" data-c2pa-life>
           <label class="c2pa-life-pick"><span class="c2pa-life-label">${escapeText(t('for'))}</span>
-            <select class="field-select field-select--sm field-select--auto" data-action="c2pa-days" aria-label="Credential lifetime">
-              ${[7, 30, 90, 365].map((d) => `<option value="${d}"${d === c2paInitDays ? ' selected' : ''}>${d} days</option>`).join('')}
+            <select class="field-select field-select--sm field-select--auto" data-action="c2pa-days" dir="auto" aria-label="${escapeText(t('Credential lifetime'))}">
+              ${[7, 30, 90, 365].map((d) => `<option value="${d}"${d === c2paInitDays ? ' selected' : ''}>${escapeText(t('{count} days', { count: d }))}</option>`).join('')}
             </select>
           </label>
         </div>
