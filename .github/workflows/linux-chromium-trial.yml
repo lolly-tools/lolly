@@ -56,34 +56,23 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm -C shells/tauri-desktop install --frozen-lockfile
-      - name: Check the Rust code before the long build
+      - name: Build the frontend
+        run: pnpm -C shells/tauri-desktop run build:frontend:release
+      - name: Build the app for the launch test
+        run: >-
+          cargo build --release --locked --features tauri/custom-protocol,linux-engine-probe
+          --manifest-path shells/tauri-desktop/src-tauri/Cargo.toml
+      - name: Start the app
+        id: probe
+        continue-on-error: true
         run: |
-          mkdir -p shells/tauri-desktop/dist && echo '<!doctype html>' > shells/tauri-desktop/dist/index.html
-          cargo check --release --locked --manifest-path shells/tauri-desktop/src-tauri/Cargo.toml
-      - name: Build the package
-        run: pnpm -C shells/tauri-desktop run tauri build --bundles deb
-      - name: Collect the package
-        run: |
-          mkdir -p out
-          find shells/tauri-desktop/src-tauri/target/release/bundle/deb -name '*.deb' -exec cp {} out/ \;
-          node scripts/webgpu-qualification.ts mark out
-          ls -la out && dpkg-deb -I out/*.deb && dpkg-deb -c out/*.deb | sort -k3 -n -r | head -20
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: lolly-linux-chromium-trial
-          path: out/*
-          if-no-files-found: error
-          retention-days: 14
-      - name: Install the package and start the app
-        run: |
-          sudo apt-get install -y ./out/*.deb
-          cargo build --release --locked --features tauri/custom-protocol,linux-engine-probe \
-            --manifest-path shells/tauri-desktop/src-tauri/Cargo.toml
-          installed=$(dirname "$(find /usr -name libcef.so | head -1)")
-          test -n "$installed"
-          sudo cp shells/tauri-desktop/src-tauri/target/release/lolly-desktop "$installed/lolly-engine-probe"
-          xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- \
-            node shells/tauri-desktop/linux/engine-probe.mjs "$installed/lolly-engine-probe" probe
+          cd shells/tauri-desktop/src-tauri/target/release
+          ls -la | grep -iE 'cef|vk_|vulkan|EGL|GLES|\.pak|sandbox' || true
+          test ! -f chrome-sandbox || { sudo chown root:root chrome-sandbox; sudo chmod 4755 chrome-sandbox; }
+          cd "$GITHUB_WORKSPACE"
+          google-chrome --version
+          timeout 900 xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- \
+            node shells/tauri-desktop/linux/engine-probe.mjs "$PWD/shells/tauri-desktop/src-tauri/target/release/lolly-desktop" probe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

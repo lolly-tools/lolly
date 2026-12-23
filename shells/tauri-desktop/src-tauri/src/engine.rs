@@ -8,7 +8,7 @@ pub fn selected() -> tauri_runtime_cef::Cef {
     let engine = tauri_runtime_cef::Cef::default().command_line_arg("enable-unsafe-webgpu", None::<String>);
     #[cfg(feature = "linux-engine-probe")]
     let engine = engine
-        .command_line_arg("use-webgpu-adapter", Some("swiftshader"))
+        .allow_chromium_command_line_args(true)
         .secret_storage(tauri_runtime_cef::SecretStorage::Mock)
         .remote_debugging(tauri_runtime_cef::RemoteDebugging::Port { port: 9333, allowed_origins: Vec::new() });
     engine
