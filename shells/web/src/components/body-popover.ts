@@ -40,7 +40,7 @@
  */
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { trapFocus, type FocusTrap } from '../lib/focus-trap.ts';
-import { registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
+import { isOwnPop, registerOverlay, type OverlayEntry } from '../lib/overlay-back.ts';
 import { NAV_EVENTS } from '../utils.ts';
 import { wireMenuNavigation, type MenuNavigationOptions } from './menu-navigation.ts';
 
@@ -357,9 +357,10 @@ export function mountBodyPopover(
   const flushExiting = (): void => { exiting?.finish(); };
   const onNavAway = (): void => { back?.disown(); flushExiting(); close(false, true); };
   const onNavEvent = (event: Event): void => {
-    // A nested dialog releases its own same-URL history entry when dismissed.
-    // The Back stack owns those transitions; route changes still close the menu.
-    if (event.type === 'popstate' && opts.isInside && window.location.href === openedHref) return;
+    // A nested dialog releases its own history entry when dismissed. The Back stack
+    // owns those transitions; route changes still close the menu. The address alone
+    // cannot tell them apart: a tool saves its state there while the menu is open.
+    if (event.type === 'popstate' && opts.isInside && (isOwnPop(event) || window.location.href === openedHref)) return;
     onNavAway();
   };
 

@@ -69,6 +69,8 @@ let depth = 0;
  *  count, not a flag: two stacked overlays closed in one tick pop two entries, and
  *  the second popstate can arrive after a NEW overlay has opened. */
 let selfPops = 0;
+/** The last popstate that was one of those. */
+let ownPop: Event | null = null;
 let listening = false;
 /** Entries a closed overlay will pop on its deferred task and has not popped yet. */
 let pendingConsumes = 0;
@@ -182,7 +184,7 @@ const onNavEvent = (e: Event): void => {
       return;
     }
     restoreWorkspaceHref();
-    if (selfPops) { selfPops -= 1; syncListeners(); notifySettled(); return; }
+    if (selfPops) { selfPops -= 1; ownPop = e; syncListeners(); notifySettled(); return; }
     // One Back, the innermost overlay - the rule everywhere else in the shell. The
     // entry it popped was that overlay's own, so the URL is unchanged and main.ts's
     // navigate() resolves the same route signature and returns without re-mounting.
@@ -214,6 +216,10 @@ export function overlayAbsorbsPopstate(): boolean {
   if (!selfPops && (!entry || window.location.href !== entry.initialHref)) return false;
   return !workspaceHref || workspaceRoutes.has(routeBase(window.location.href));
 }
+
+/** True for the popstate of an entry a closed overlay owed, whether this module's own
+ *  listener has already run for the event or not. */
+export const isOwnPop = (event: Event): boolean => selfPops > 0 || ownPop === event;
 
 /** Pop the entry this overlay pushed, so the next Back leaves the view rather than
  *  doing nothing. Deferred one task so promise continuations from onClose can navigate
