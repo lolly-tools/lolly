@@ -1,8 +1,8 @@
 {
   "what": {
-    "heading": "Tools that remember the rules.",
-    "body": "A tool remembers layout, type and colours. Add your words, media or data. You get a finished file in the format you need.",
-    "library": "Your files, fonts and colours stay together in the Assets view, ready to open and change later.",
+    "heading": "Set rules once. Export anything.",
+    "body": "Pick a tool. Add words, media or data. Get a ready file.",
+    "library": "Fonts, logos and colours stay in Assets.",
     "more": { "label": "How Lolly works", "slug": "how-lolly-works" }
   },
   "stats": [
