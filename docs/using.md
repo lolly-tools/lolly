@@ -216,6 +216,8 @@ Each colour is a card like any other asset. Click one to open its details, selec
 
 For apps on your computer there is a shorter way. **Settings → Connected services → Design apps** lists your palette as a file for GIMP, Inkscape, Krita, LibreOffice, Scribus, the Adobe apps, Affinity and Blender. The desktop app also finds which of GIMP, Inkscape, Krita, LibreOffice and Blender you have and puts the colours in the app's own palette list with **Add colours**. In Blender they appear in the **Lolly** tab of the 3D view's sidebar, as a palette and as materials. After your brand's colours change, the same row offers **Update**. A palette you edited in the app is left alone.
 
+Palettes come back the same way: drop a `.gpl` or `.ase` file on the colour field in your design system's **Colours** room, and each colour arrives with its name, its CMYK build and its spot ink.
+
 ![The Swatches panel - the five palette download buttons across the top, then every brand colour as a chip that opens its details](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches&width=1440&height=900&dpi=96&waitMs=1800&css=.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%29%7Bdisplay%3Anone%7D&cropSelector=%5Bdata-group%3Dswatches%5D&walker=1&format=svg&dark=1&filename=use-swatch-downloads)
 
 ::: details Select several colours, or open one colour's details

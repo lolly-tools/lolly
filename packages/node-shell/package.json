@@ -31,6 +31,8 @@
     "./content-roots": "./src/content-roots.ts",
     "./tool-asset-id": "./src/tool-asset-id.ts",
     "./emoji": "./src/emoji.ts",
+    "./palette-file": "./src/palette-file.ts",
+    "./brand-colours": "./src/brand-colours.ts",
     "./blender-extension": "./src/blender-extension.ts",
     "./library-folder": "./src/library-folder.ts",
     "./state-dir": "./src/state-dir.ts",

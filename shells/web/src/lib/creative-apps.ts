@@ -9,6 +9,7 @@
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { livePalette } from './live-palette.ts';
+import { splitPalette } from './swatches.ts';
 import { exportSwatches, paletteEntriesToSwatches } from './swatch-export.ts';
 import type { TauriInvoke } from './nearby-boot.ts';
 
@@ -47,7 +48,7 @@ export async function brandPalette(host: HostV1): Promise<BrandPalette | null> {
   const [entries, snapshot] = await Promise.all([livePalette(host), host.tokens?.snapshot?.().catch(() => null)]);
   // One line: the name sits on a line of its own in the file.
   const name = (snapshot?.system?.label ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Lolly';
-  const swatches = paletteEntriesToSwatches(entries);
+  const swatches = paletteEntriesToSwatches(splitPalette(entries).core);
   const gpl = await exportSwatches(swatches, 'gpl', name).blob.text();
   const slug = brandSlug(name);
   return {

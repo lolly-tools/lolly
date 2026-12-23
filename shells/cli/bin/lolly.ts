@@ -43,7 +43,7 @@ Usage:
   lolly start                              show colour, .lolly/import and explore paths
   lolly system status                      show the active terminal design system
   lolly system init --color=#7c3aed        build and activate a system from one colour
-  lolly system import <file>                import .lolly, tokens, Penpot, token zip, SVG or
+  lolly system import <file>                import .lolly, tokens, Penpot, a .gpl or .ase palette, SVG or
                                            DESIGN.md (--dry-run reads and changes nothing)
   lolly system add <file…>                  retain logos, fonts and other source material
   lolly system export [--output=brand.lolly] export a portable system pack

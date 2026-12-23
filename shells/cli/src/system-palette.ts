@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { paletteAse, paletteGpl } from '@lolly/engine';
+import { roleColourTest } from '@lolly-tools/node-shell/brand-colours';
 import { createCliBridge } from './bridge.ts';
 import { usageError } from './exit-codes.ts';
 import { readProfile } from './run.ts';
@@ -17,7 +18,8 @@ export async function systemPaletteCli(flags: Record<string, string | undefined>
     const host = await createCliBridge({ dom: dom as never, profile: await readProfile(flags['user-profile']) });
     const colours = (await host.tokens?.colors?.()) ?? [];
     const name = ((await host.tokens?.snapshot?.().catch(() => null))?.system?.label ?? '').replace(/\s+/g, ' ').trim() || 'Lolly';
-    const rows = colours.map(c => ({ key: c.path, name: c.name, group: c.group ?? 'Brand', hex: c.value, css: c.css ?? null, cmyk: c.cmyk, spot: c.spot }));
+    const isRole = roleColourTest();
+    const rows = colours.filter(c => !isRole({ path: c.path, name: c.name, hex: c.value })).map(c => ({ key: c.path, name: c.name, group: c.group ?? 'Brand', hex: c.value, css: c.css ?? null, cmyk: c.cmyk, spot: c.spot }));
     const gpl = paletteGpl(rows, name);
     const count = gpl.trimEnd().split('\n').length - 4;
     if (count < 1) throw usageError('This design system has no colours yet.', 'NO_COLOUR');
