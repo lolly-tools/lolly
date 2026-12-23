@@ -336,6 +336,12 @@ wrap_with_args! {
 
       let url = CefString::from(&request.url()).to_string();
       let url = Url::parse(&url).ok();
+      // Lolly patch: a file the page fetches as data must arrive as it was stored, so
+      // initialization scripts only go into a document a frame is opening.
+      let is_document = matches!(
+        request.resource_type(),
+        ResourceType::MAIN_FRAME | ResourceType::SUB_FRAME
+      );
 
       if let Some(url) = url {
         let callback = ThreadSafe(callback.clone());
@@ -352,7 +358,7 @@ wrap_with_args! {
 
           let (parts, body) = response.into_parts();
           let body_bytes = body.into_owned();
-          let body_bytes = if is_html {
+          let body_bytes = if is_html && is_document {
             inject_scripts_into_html_body(&body_bytes, &initialization_scripts, is_main_frame)
               .unwrap_or(body_bytes)
           } else {

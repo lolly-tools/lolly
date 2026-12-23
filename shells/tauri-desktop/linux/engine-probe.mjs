@@ -17,10 +17,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const soft = ['--use-webgpu-adapter=swiftshader'];
 const SETTINGS = {
   plain: [],
-  swiftshader: soft,
   blocklist: [...soft, '--ignore-gpu-blocklist'],
-  angle: [...soft, '--ignore-gpu-blocklist', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-  'vulkan-angle': [...soft, '--ignore-gpu-blocklist', '--use-angle=vulkan'],
 };
 
 async function look(browser, page) {
@@ -67,9 +64,12 @@ async function start(name, args) {
     if (report.adapter) {
       for (const tool of ['qr-code', 'design']) {
         await page.evaluate((id) => { location.hash = `#/tool/${id}`; }, tool);
-        await wait(12000);
+        await page.getByText('Blank canvas', { exact: true }).first().click({ timeout: 15000 });
+        await wait(6000);
         await page.screenshot({ path: `${out}/${name}-${tool}.png` });
-        report[tool] = await page.evaluate(() => document.body.innerText.slice(0, 200));
+        const text = await page.evaluate(() => document.body.innerText);
+        if (/didn.t finish loading/.test(text)) throw new Error(`${tool} did not load`);
+        if (!await page.locator('#tool-canvas, .tool-canvas').first().isVisible()) throw new Error(`${tool} has no canvas`);
       }
       report.drew = true;
     }
