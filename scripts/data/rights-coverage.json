@@ -345,6 +345,14 @@
       "note": "Hands out one brand skill of the active design system as a zip or as text on the clipboard. The body is the brand's text with catalog links rewritten to this instance; lolly.json and the frontmatter metadata record the source asset, revision and sha256, and generated frontmatter carries the asset's licence. Linked catalog assets travel as links, never as bytes, so no source terms are evaluated and no receipt is measured."
     },
     {
+      "id": "delivery.creative-app-palette",
+      "kind": "delivery",
+      "title": "Brand colours for creative apps (Settings, Design apps and lolly system palette)",
+      "status": "not-assessed",
+      "code": ["shells/web/src/lib/creative-apps.ts", "shells/web/src/views/profile-creative-apps.ts", "shells/cli/src/system-palette.ts", "packages/node-shell/src/blender-extension.ts"],
+      "note": "Writes colour names and values as a .gpl or .ase palette, or as a Blender extension holding the palette with Lolly's own MPL-2.0 script. No picture, font or other catalog bytes travel, so no source terms are evaluated and no receipt is measured."
+    },
+    {
       "id": "delivery.brand-page-publish",
       "kind": "delivery",
       "title": "Brand page folder (lolly system publish)",

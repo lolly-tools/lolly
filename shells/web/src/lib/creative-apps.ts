@@ -42,13 +42,13 @@ export function brandSlug(name: string): string {
 
 /** Null when the design system has no colours to give. */
 export async function brandPalette(host: HostV1): Promise<BrandPalette | null> {
+  // Asked first, because livePalette answers a system with no colours with a stand-in set.
+  if (!(await host.tokens?.colors?.())?.length) return null;
   const [entries, snapshot] = await Promise.all([livePalette(host), host.tokens?.snapshot?.().catch(() => null)]);
   // One line: the name sits on a line of its own in the file.
   const name = (snapshot?.system?.label ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Lolly';
   const swatches = paletteEntriesToSwatches(entries);
   const gpl = await exportSwatches(swatches, 'gpl', name).blob.text();
-  // The colours start after the four header lines paletteGpl writes.
-  if (!gpl.split('\n').slice(4).some(Boolean)) return null;
   const slug = brandSlug(name);
   return {
     name, slug, gpl,

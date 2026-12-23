@@ -158,3 +158,16 @@ test('device agents start through three scoped commands, never a shell or proces
   const web = readFileSync(new URL('shells/web/src/lib/device-agents.ts', ROOT), 'utf8');
   assert.match(web, /invoke\('agents_run', \{ agentId: agent\.id, prompt, schema: AGENT_EDIT_SCHEMA \}\)/, 'the page passes an agent id, a prompt and the schema, nothing else');
 });
+
+test('the page cannot name a path or supply code for a creative app', () => {
+  const source = readFileSync(new URL('../shells/tauri-desktop/src-tauri/src/creative_apps.rs', import.meta.url), 'utf8');
+  const lib = readFileSync(new URL('../shells/tauri-desktop/src-tauri/src/lib.rs', import.meta.url), 'utf8');
+  const commands = [...source.matchAll(/#\[tauri::command\]\s*pub async fn (\w+)[^(]*\(([^)]*)\)/g)];
+  assert.deepEqual(commands.map(m => m[1]), ['creative_apps_detect', 'creative_app_add', 'creative_app_remove']);
+  for (const [, name, params] of commands) {
+    assert.match(lib, new RegExp(`creative_apps::${name}\\b`), `${name} is registered`);
+    const names = [...params!.matchAll(/(\w+):\s/g)].map(m => m[1]);
+    assert.ok(names.every(n => ['app', 'app_id', 'slug', 'palette'].includes(n!)), `${name} takes ${names.join(', ')}`);
+  }
+  assert.doesNotMatch(source, /process::Command|Command::new/, 'finding and filling an app starts no program');
+});
