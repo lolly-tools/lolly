@@ -1,22 +1,22 @@
 {
   "eyebrow": "Lolly Work",
   "heading": "Lolly for the whole organisation",
-  "line": "The same tools, with what an organisation needs around them. Open source (MPL-2.0), hosted by you.",
+  "line": "Open-source tools with org controls (MPL-2.0). Self-hosted.",
   "points": [
     {
       "icon": "eti-user-check",
       "title": "Sign-in and roles",
-      "text": "Your own identity provider, and a role for each person."
+      "text": "Your identity provider and team roles."
     },
     {
       "icon": "eti-lock",
       "title": "A locked brand",
-      "text": "Shared libraries, with inputs locked where the brand must not move."
+      "text": "Shared kits with locked brand fields."
     },
     {
       "icon": "eti-shield-check",
       "title": "Audit and approvals",
-      "text": "An audit trail, and approvals wherever you switch them on."
+      "text": "Approvals and full change history."
     }
   ],
   "links": [
