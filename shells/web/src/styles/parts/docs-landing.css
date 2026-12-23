@@ -1431,8 +1431,8 @@ html[data-a11y-motion="reduce"] .ww-wire{animation:none}
    scrolling row of pills on a phone. Each door is a small card with its mascot on top,
    so a long name like "Classes, events and the public" takes the card's full width
    and wraps to two lines rather than four. */
-.persona-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:8px;border-radius:20px;background:color-mix(in oklab,var(--page) 74%,hsl(var(--primary)) 8%);border:1px solid color-mix(in oklab,var(--border) 62%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255 / .65),inset 0 -1px 0 rgb(0 0 0 / .04),0 10px 30px -18px rgb(0 0 0 / .24);-webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45)}
-html[data-theme="dark"] .persona-tabs{background:color-mix(in oklab,var(--page) 62%,rgb(255 255 255 / .05));box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),inset 0 -1px 0 rgb(0 0 0 / .35),0 12px 32px -18px rgb(0 0 0 / .6)}
+.persona-tabs{--persona-tab-active-shadow:inset 0 1px 0 rgb(255 255 255 / .72),inset 0 -1px 0 rgb(0 0 0 / .06),0 8px 22px -10px color-mix(in oklab,var(--green) 55%,transparent);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:8px;border-radius:20px;background:color-mix(in oklab,var(--page) 74%,hsl(var(--primary)) 8%);border:1px solid color-mix(in oklab,var(--border) 62%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255 / .65),inset 0 -1px 0 rgb(0 0 0 / .04),0 10px 30px -18px rgb(0 0 0 / .24);-webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45)}
+html[data-theme="dark"] .persona-tabs{--persona-tab-active-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 10px 26px -12px rgb(0 0 0 / .6);background:color-mix(in oklab,var(--page) 62%,rgb(255 255 255 / .05));box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),inset 0 -1px 0 rgb(0 0 0 / .35),0 12px 32px -18px rgb(0 0 0 / .6)}
 @media (max-width:1099px){.persona-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .persona-tab{display:flex;flex-direction:column;gap:3px;padding:.8rem .9rem .95rem;border:1px solid color-mix(in oklab,var(--border) 45%,transparent);border-radius:14px;background:color-mix(in oklab,var(--page) 56%,transparent);cursor:pointer;position:relative;transition:border-color var(--dur-base,200ms) ease,background var(--dur-base,200ms) ease,box-shadow var(--dur-base,200ms) ease,transform var(--dur-base,200ms) ease}
 .persona-mascot{order:-1;align-self:flex-start;width:3.6em;height:3.6em;margin:0 0 .35rem -.2rem;object-fit:contain;object-position:left bottom;pointer-events:none}
@@ -1451,13 +1451,7 @@ html[data-theme="dark"] .persona-tabs{background:color-mix(in oklab,var(--page) 
 #door-clients:checked ~ .persona-tabs label[for="door-clients"],
 #door-public:checked ~ .persona-tabs label[for="door-public"],
 #door-developers:checked ~ .persona-tabs label[for="door-developers"],
-#door-organisation:checked ~ .persona-tabs label[for="door-organisation"]{border-color:color-mix(in oklab,var(--green) 58%,rgb(255 255 255 / .45));background:color-mix(in oklab,var(--green) 22%,var(--page));box-shadow:inset 0 1px 0 rgb(255 255 255 / .72),inset 0 -1px 0 rgb(0 0 0 / .06),0 8px 22px -10px color-mix(in oklab,var(--green) 55%,transparent)}
-html[data-theme="dark"] #door-you:checked ~ .persona-tabs label[for="door-you"],
-html[data-theme="dark"] #door-team:checked ~ .persona-tabs label[for="door-team"],
-html[data-theme="dark"] #door-clients:checked ~ .persona-tabs label[for="door-clients"],
-html[data-theme="dark"] #door-public:checked ~ .persona-tabs label[for="door-public"],
-html[data-theme="dark"] #door-developers:checked ~ .persona-tabs label[for="door-developers"],
-html[data-theme="dark"] #door-organisation:checked ~ .persona-tabs label[for="door-organisation"]{box-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 10px 26px -12px rgb(0 0 0 / .6)}
+#door-organisation:checked ~ .persona-tabs label[for="door-organisation"]{border-color:color-mix(in oklab,var(--green) 58%,rgb(255 255 255 / .45));background:color-mix(in oklab,var(--green) 22%,var(--page));box-shadow:var(--persona-tab-active-shadow)}
 .persona-tabs img{transition: all .5s ease; filter:drop-shadow( 0 1px 14px color-mix(in oklab,var(--green) 86%,var(--page)))}
 /* An unselected door keeps its mascot in colour, a step quieter than the lit one: the
    old near-invisible grey read as switched off, not as "pick me" (plan 341). */
@@ -1610,18 +1604,14 @@ html[data-a11y-motion="reduce"] .persona-tabs img{transition:none}
 .int-heading{font-size:1.55rem;font-weight:800;text-transform:none;letter-spacing:0;margin:0 0 .35rem;color:var(--text)}
 .int-sub{margin:0;font-size:.95rem;color:var(--muted)}
 .int-filter-radio,.int-pick-radio{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-.int-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:100%;margin:0 auto 1.4rem;padding:5px;border-radius:999px;background:color-mix(in oklab,var(--page) 74%,hsl(var(--primary)) 8%);border:1px solid color-mix(in oklab,var(--border) 68%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255 / .68),0 8px 24px -14px rgb(0 0 0 / .24);-webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45)}
-html[data-theme="dark"] .int-filters{background:color-mix(in oklab,var(--page) 60%,rgb(255 255 255 / .05));box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 10px 26px -14px rgb(0 0 0 / .58)}
+.int-filters{--int-filter-active-shadow:inset 0 1px 0 rgb(255 255 255 / .72),0 4px 12px -6px color-mix(in oklab,var(--green) 60%,transparent);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:100%;margin:0 auto 1.4rem;padding:5px;border-radius:999px;background:color-mix(in oklab,var(--page) 74%,hsl(var(--primary)) 8%);border:1px solid color-mix(in oklab,var(--border) 68%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255 / .68),0 8px 24px -14px rgb(0 0 0 / .24);-webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45)}
+html[data-theme="dark"] .int-filters{--int-filter-active-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 6px 14px -6px rgb(0 0 0 / .55);background:color-mix(in oklab,var(--page) 60%,rgb(255 255 255 / .05));box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 10px 26px -14px rgb(0 0 0 / .58)}
 .int-filter-pill{padding:.44rem .95rem;border-radius:999px;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background var(--dur-fast,150ms) ease,color var(--dur-fast,150ms) ease,box-shadow var(--dur-fast,150ms) ease}
 .int-filter-pill:hover{color:var(--text)}
 #int-cat-all:checked ~ .int-filters label[for="int-cat-all"],
 #int-cat-design:checked ~ .int-filters label[for="int-cat-design"],
 #int-cat-storage:checked ~ .int-filters label[for="int-cat-storage"],
-#int-cat-automate:checked ~ .int-filters label[for="int-cat-automate"]{color:var(--text);background:color-mix(in oklab,var(--green) 24%,var(--page));box-shadow:inset 0 1px 0 rgb(255 255 255 / .72),0 4px 12px -6px color-mix(in oklab,var(--green) 60%,transparent)}
-html[data-theme="dark"] #int-cat-all:checked ~ .int-filters label[for="int-cat-all"],
-html[data-theme="dark"] #int-cat-design:checked ~ .int-filters label[for="int-cat-design"],
-html[data-theme="dark"] #int-cat-storage:checked ~ .int-filters label[for="int-cat-storage"],
-html[data-theme="dark"] #int-cat-automate:checked ~ .int-filters label[for="int-cat-automate"]{box-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 6px 14px -6px rgb(0 0 0 / .55)}
+#int-cat-automate:checked ~ .int-filters label[for="int-cat-automate"]{color:var(--text);background:color-mix(in oklab,var(--green) 24%,var(--page));box-shadow:var(--int-filter-active-shadow)}
 #int-cat-all:focus-visible ~ .int-filters label[for="int-cat-all"],
 #int-cat-design:focus-visible ~ .int-filters label[for="int-cat-design"],
 #int-cat-storage:focus-visible ~ .int-filters label[for="int-cat-storage"],
