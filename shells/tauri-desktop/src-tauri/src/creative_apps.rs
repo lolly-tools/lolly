@@ -13,6 +13,7 @@
 //! so a file the person has since changed is neither replaced nor deleted.
 
 use std::ffi::OsString;
+use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
@@ -181,17 +182,36 @@ fn resolve_base(root: &Path, base: &str) -> Option<PathBuf> {
     Some(at)
 }
 
+/// The folder a Linux path starts from, and the rest of the path. A person can move
+/// `.config` and `.local/share` with the XDG variables.
+fn xdg_root<'a>(home: &Path, base: &'a str, env: &dyn Fn(&str) -> Option<OsString>) -> (PathBuf, &'a str) {
+    for (prefix, key) in [(".config/", "XDG_CONFIG_HOME"), (".local/share/", "XDG_DATA_HOME")] {
+        if let Some(rest) = base.strip_prefix(prefix) {
+            if let Some(root) = env(key).map(PathBuf::from).filter(|p| p.is_absolute()) {
+                return (root, rest);
+            }
+        }
+    }
+    (home.to_path_buf(), base)
+}
+
 /// Where an app keeps its palettes, or `None` when it has not run yet.
-fn folder_for(app: &App, system: System, home: &Path, env: &dyn Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+fn folder_for(app: &App, system: System, home: &Path, env: &dyn Fn(&str) -> Option<OsString>, flatpak_only: bool) -> Option<PathBuf> {
     match system {
         System::Mac => Some(resolve_base(home, &app.mac.base)?.join(&app.mac.sub)),
         System::Windows => {
-            let root = PathBuf::from(env(&app.windows.root)?);
+            let root = env(&app.windows.root).map(PathBuf::from).filter(|p| p.is_absolute())?;
             Some(resolve_base(&root, &app.windows.base)?.join(&app.windows.sub))
         }
         System::Linux => {
-            let flatpak = home.join(".var/app").join(&app.linux.flatpak);
-            let base = resolve_base(home, &app.linux.base).or_else(|| resolve_base(&flatpak, &app.linux.flatpak_base))?;
+            let native = || {
+                let (root, base) = xdg_root(home, &app.linux.base, env);
+                resolve_base(&root, base)
+            };
+            let flatpak = || resolve_base(&home.join(".var/app").join(&app.linux.flatpak), &app.linux.flatpak_base);
+            // A package that was removed leaves its settings behind, so the one that is
+            // installed now is asked first.
+            let base = if flatpak_only { flatpak().or_else(native) } else { native().or_else(flatpak) }?;
             Some(base.join(&app.linux.sub))
         }
     }
@@ -277,46 +297,79 @@ fn state_of(app: &App, folder: Option<&Path>, receipt: &Receipt, slug: &str, pal
 fn add_files(app: &App, folder: &Path, base: &Path, receipt: &Receipt, slug: &str, palette: &str) -> Result<(), String> {
     let files = files_for(app, slug, palette);
     let written = receipt.files();
-    for (name, _) in &files {
+    let mut fresh = Vec::new();
+    for (name, bytes) in &files {
         let path = folder.join(name);
-        if std::fs::symlink_metadata(&path).is_err() {
-            continue;
+        match std::fs::symlink_metadata(&path) {
+            Ok(_) => {}
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                fresh.push(path);
+                continue;
+            }
+            Err(e) => return Err(e.to_string()),
         }
-        let ours = written.iter().find(|(n, _)| n == name).is_some_and(|(_, bytes)| untouched(&path, bytes));
+        // The same bytes are Lolly's too: an earlier try can have stopped half way.
+        let ours = untouched(&path, bytes) || written.iter().any(|(n, old)| n == name && untouched(&path, old));
         if !ours {
             return Err(format!("{} has its own changes to {name}, so Lolly left it alone.", app.name));
         }
     }
     make_folder(folder, base)?;
-    for (name, bytes) in &files {
-        write_atomic(&folder.join(name), bytes).map_err(|e| e.to_string())?;
+    let old = receipt.folder().filter(|old| old != folder);
+    let done = files
+        .iter()
+        .try_for_each(|(name, bytes)| write_atomic(&folder.join(name), bytes).map_err(|e| e.to_string()))
+        .and_then(|()| receipt.save(folder, &files));
+    if done.is_err() {
+        // All or nothing: no script stays behind without a record of where it is.
+        for (name, bytes) in files.iter().filter(|(name, _)| fresh.contains(&folder.join(name))) {
+            remove_untouched(folder, std::slice::from_ref(&(name.clone(), bytes.clone())));
+        }
+        return done;
     }
     // A new version of the app has its own folder; leave nothing behind in the old one.
-    if let Some(old) = receipt.folder().filter(|old| old != folder) {
+    if let Some(old) = old {
         remove_untouched(&old, &written);
     }
-    receipt.save(folder, &files)
+    Ok(())
 }
 
-fn remove_untouched(folder: &Path, written: &[(String, Vec<u8>)]) -> bool {
-    let mut clean = true;
+/// What became of the files Lolly was asked to take away.
+#[derive(PartialEq, Debug, Clone, Copy, PartialOrd, Eq, Ord)]
+enum Removed {
+    All,
+    /// A file holds the person's own changes, so it stays.
+    KeptEdits,
+    /// A file is still Lolly's and could not be deleted.
+    Failed,
+}
+
+fn remove_untouched(folder: &Path, written: &[(String, Vec<u8>)]) -> Removed {
+    let mut worst = Removed::All;
     for (name, bytes) in written {
         let path = folder.join(name);
-        if untouched(&path, bytes) {
-            clean &= std::fs::remove_file(&path).is_ok();
-        } else {
-            clean &= std::fs::symlink_metadata(&path).is_err();
-        }
+        let one = match std::fs::symlink_metadata(&path) {
+            Err(e) if e.kind() == ErrorKind::NotFound => Removed::All,
+            Err(_) => Removed::Failed,
+            Ok(_) if !untouched(&path, bytes) => Removed::KeptEdits,
+            Ok(_) if std::fs::remove_file(&path).is_ok() => Removed::All,
+            Ok(_) => Removed::Failed,
+        };
+        worst = worst.max(one);
     }
-    clean
+    worst
 }
 
 fn remove_files(app: &App, receipt: &Receipt) -> Result<(), String> {
     let written = receipt.files();
-    let clean = receipt.folder().is_none_or(|folder| remove_untouched(&folder, &written));
-    // Forget the file either way: once it holds the person's own changes it is theirs.
+    let result = receipt.folder().map_or(Removed::All, |folder| remove_untouched(&folder, &written));
+    if result == Removed::Failed {
+        // Keep the record, so Remove can be tried again.
+        return Err(format!("Lolly could not delete the palette in {}. Close the app and try again.", app.name));
+    }
+    // Forget an edited file too: once it holds the person's own changes it is theirs.
     let _ = std::fs::remove_dir_all(&receipt.dir);
-    if clean { Ok(()) } else { Err(format!("The palette in {} has your own changes, so Lolly left it there.", app.name)) }
+    if result == Removed::All { Ok(()) } else { Err(format!("The palette in {} has your own changes, so Lolly left it there.", app.name)) }
 }
 
 // ── finding the apps ──────────────────────────────────────────────────────────
@@ -331,7 +384,7 @@ fn installed(home: &Path) -> Vec<&'static App> {
                 continue;
             }
             let info = entry.path().join("Contents/Info.plist");
-            if std::fs::metadata(&info).map(|m| m.len() > 1024 * 1024).unwrap_or(true) {
+            if std::fs::metadata(&info).map(|m| !m.is_file() || m.len() > 1024 * 1024).unwrap_or(true) {
                 continue;
             }
             let Ok(value) = plist::Value::from_file(&info) else { continue };
@@ -368,9 +421,30 @@ fn installed(_home: &Path) -> Vec<&'static App> {
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
-fn installed(home: &Path) -> Vec<&'static App> {
+fn desktop_dirs(home: &Path) -> Vec<PathBuf> {
     let xdg = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute());
-    let dirs = crate::agents::linux_desktop_dirs(Some(home), xdg.as_deref());
+    crate::agents::linux_desktop_dirs(Some(home), xdg.as_deref())
+}
+
+/// Whether the app is here as a Flatpak and in no other form. Some apps use one name
+/// for both, and only the folder it was found in tells them apart.
+#[cfg(not(any(windows, target_os = "macos")))]
+fn flatpak_only(app: &App, home: &Path) -> bool {
+    let id = format!("{}.desktop", app.linux.flatpak);
+    let (flatpak, native): (Vec<PathBuf>, Vec<PathBuf>) =
+        desktop_dirs(home).into_iter().partition(|dir| dir.components().any(|c| c.as_os_str() == "flatpak"));
+    flatpak.iter().any(|dir| dir.join(&id).is_file())
+        && !native.iter().any(|dir| app.linux.desktop.iter().any(|name| dir.join(name).is_file()))
+}
+
+#[cfg(any(windows, target_os = "macos"))]
+fn flatpak_only(_app: &App, _home: &Path) -> bool {
+    false
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn installed(home: &Path) -> Vec<&'static App> {
+    let dirs = desktop_dirs(home);
     registry()
         .iter()
         .filter(|app| {
@@ -416,7 +490,7 @@ pub async fn creative_apps_detect<R: tauri::Runtime>(app: tauri::AppHandle<R>, s
         installed(&home)
             .into_iter()
             .map(|app| {
-                let folder = folder_for(app, HERE, &home, &env);
+                let folder = folder_for(app, HERE, &home, &env, flatpak_only(app, &home));
                 let receipt = Receipt::new(&data, app, &slug);
                 Found { id: &app.id, name: &app.name, state: state_of(app, folder.as_deref(), &receipt, &slug, &palette) }
             })
@@ -434,7 +508,7 @@ pub async fn creative_app_add<R: tauri::Runtime>(app: tauri::AppHandle<R>, app_i
     let (home, data) = (home()?, data_dir(&app)?);
     tauri::async_runtime::spawn_blocking(move || {
         let _one = BUSY.lock();
-        let folder = folder_for(target, HERE, &home, &env).ok_or_else(|| format!("Open {} once, then try again.", target.name))?;
+        let folder = folder_for(target, HERE, &home, &env, flatpak_only(target, &home)).ok_or_else(|| format!("Open {} once, then try again.", target.name))?;
         let sub = match HERE {
             System::Mac => &target.mac.sub,
             System::Windows => &target.windows.sub,
@@ -483,7 +557,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let home = tmp.path().join("home");
         fs::create_dir_all(home.join(app.mac.base.replace("{version}", "3.2"))).unwrap();
-        let folder = folder_for(app, System::Mac, &home, &no_env).unwrap();
+        let folder = folder_for(app, System::Mac, &home, &no_env, false).unwrap();
         Rig { base: home.join(app.mac.base.replace("{version}", "3.2")), folder, data: tmp.path().join("data"), _tmp: tmp }
     }
 
@@ -515,12 +589,12 @@ mod tests {
     fn the_newest_version_folder_is_used_and_an_unopened_app_has_none() {
         let tmp = tempfile::tempdir().unwrap();
         let gimp = app_named("gimp").unwrap();
-        assert_eq!(folder_for(gimp, System::Mac, tmp.path(), &no_env), None);
+        assert_eq!(folder_for(gimp, System::Mac, tmp.path(), &no_env, false), None);
         let root = tmp.path().join("Library/Application Support/GIMP");
         for name in ["2.10", "3.0", "3.2", "3.2-backup", "old"] {
             fs::create_dir_all(root.join(name)).unwrap();
         }
-        assert_eq!(folder_for(gimp, System::Mac, tmp.path(), &no_env), Some(root.join("3.2/palettes")));
+        assert_eq!(folder_for(gimp, System::Mac, tmp.path(), &no_env, false), Some(root.join("3.2/palettes")));
         // 2.10 is newer than 2.8, though it sorts before it as text.
         assert!(version_of("2.10") > version_of("2.8"));
     }
@@ -531,10 +605,10 @@ mod tests {
         let blender = app_named("blender").unwrap();
         fs::create_dir_all(tmp.path().join("Blender Foundation/Blender/5.3")).unwrap();
         let root = tmp.path().as_os_str().to_os_string();
-        let found = folder_for(blender, System::Windows, Path::new("/none"), &|key| (key == "APPDATA").then(|| root.clone()));
+        let found = folder_for(blender, System::Windows, Path::new("/none"), &|key| (key == "APPDATA").then(|| root.clone()), false);
         assert_eq!(found, Some(tmp.path().join("Blender Foundation/Blender/5.3/scripts/startup")));
         fs::create_dir_all(tmp.path().join(".var/app/org.gimp.GIMP/config/GIMP/3.2")).unwrap();
-        let gimp = folder_for(app_named("gimp").unwrap(), System::Linux, tmp.path(), &no_env);
+        let gimp = folder_for(app_named("gimp").unwrap(), System::Linux, tmp.path(), &no_env, false);
         assert_eq!(gimp, Some(tmp.path().join(".var/app/org.gimp.GIMP/config/GIMP/3.2/palettes")));
     }
 
@@ -575,6 +649,59 @@ mod tests {
         assert!(add_files(app, &r.folder, &r.base, &receipt, "demo", NEWER).is_err());
         assert!(remove_files(app, &receipt).is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), "edited");
+    }
+
+    #[test]
+    fn linux_follows_the_xdg_folders_and_the_kind_that_is_installed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let gimp = app_named("gimp").unwrap();
+        for at in [".config/GIMP/3.0", ".var/app/org.gimp.GIMP/config/GIMP/3.2", "moved/GIMP/3.2"] {
+            fs::create_dir_all(tmp.path().join(at)).unwrap();
+        }
+        let native = tmp.path().join(".config/GIMP/3.0/palettes");
+        let flatpak = tmp.path().join(".var/app/org.gimp.GIMP/config/GIMP/3.2/palettes");
+        assert_eq!(folder_for(gimp, System::Linux, tmp.path(), &no_env, false), Some(native));
+        assert_eq!(folder_for(gimp, System::Linux, tmp.path(), &no_env, true), Some(flatpak));
+        let moved = tmp.path().join("moved").into_os_string();
+        let env = |key: &str| (key == "XDG_CONFIG_HOME").then(|| moved.clone());
+        assert_eq!(folder_for(gimp, System::Linux, tmp.path(), &env, false), Some(tmp.path().join("moved/GIMP/3.2/palettes")));
+    }
+
+    #[test]
+    fn an_add_that_fails_leaves_nothing_and_can_be_tried_again() {
+        let app = app_named("blender").unwrap();
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        // A file where the record's folder belongs makes the last step fail.
+        fs::create_dir_all(r.data.join("creative-apps")).unwrap();
+        fs::write(r.data.join("creative-apps/blender"), "in the way").unwrap();
+        assert!(add_files(app, &r.folder, &r.base, &receipt, "demo", PALETTE).is_err());
+        assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 0);
+        fs::remove_file(r.data.join("creative-apps/blender")).unwrap();
+        // The same bytes with no record are taken as Lolly's own.
+        fs::write(r.folder.join("lolly_brand.gpl"), PALETTE).unwrap();
+        add_files(app, &r.folder, &r.base, &receipt, "demo", PALETTE).unwrap();
+        assert_eq!(state_of(app, Some(&r.folder), &receipt, "demo", PALETTE), "current");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_cannot_be_deleted_keeps_its_record() {
+        use std::os::unix::fs::PermissionsExt;
+        let app = app_named("gimp").unwrap();
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        add_files(app, &r.folder, &r.base, &receipt, "demo", PALETTE).unwrap();
+        fs::set_permissions(&r.folder, fs::Permissions::from_mode(0o555)).unwrap();
+        let probe = fs::write(r.folder.join("probe"), "").is_ok(); // root ignores the mode
+        let first = remove_files(app, &receipt);
+        fs::set_permissions(&r.folder, fs::Permissions::from_mode(0o755)).unwrap();
+        if !probe {
+            assert!(first.is_err());
+            assert!(receipt.dir.exists());
+            remove_files(app, &receipt).unwrap();
+        }
+        assert!(!r.folder.join("lolly-demo.gpl").exists());
     }
 
     #[test]
