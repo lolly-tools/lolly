@@ -7,7 +7,6 @@ import { paletteAse, paletteGpl } from '@lolly/engine';
 import { roleColourTest } from '@lolly-tools/node-shell/brand-colours';
 import { createCliBridge } from './bridge.ts';
 import { usageError } from './exit-codes.ts';
-import { readProfile } from './run.ts';
 
 export async function systemPaletteCli(flags: Record<string, string | undefined>, json: boolean): Promise<void> {
   if (flags.output === '1') throw usageError('--output needs a path.', 'MISSING_FLAG_VALUE');
@@ -15,7 +14,7 @@ export async function systemPaletteCli(flags: Record<string, string | undefined>
   if (!['.gpl', '.ase', '.zip'].includes(ext)) throw usageError('Write a .gpl (GIMP, Inkscape, Krita, LibreOffice, Scribus), .ase (Adobe apps, Affinity) or .zip (Blender) file.', 'UNSUPPORTED_FORMAT');
   const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
   try {
-    const host = await createCliBridge({ dom: dom as never, profile: await readProfile(flags['user-profile']) });
+    const host = await createCliBridge({ dom: dom as never, profile: {} });
     const colours = (await host.tokens?.colors?.()) ?? [];
     const name = ((await host.tokens?.snapshot?.().catch(() => null))?.system?.label ?? '').replace(/\s+/g, ' ').trim() || 'Lolly';
     const isRole = roleColourTest();
