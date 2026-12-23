@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Custom workspace welcome card rendered at the top of the gallery when an
+ * Custom workspace welcome card floating over the gallery when an
  * administrator configures `firstExperience.welcome.mode === 'custom'`.
  * Plain text only (written via textContent) and safeHref-validated CTA link.
  */
@@ -33,16 +33,13 @@ function leaveCard(el: HTMLElement, animate: boolean): void {
     el.remove();
     return;
   }
-  el.style.setProperty('--wh-h', `${el.offsetHeight}px`);
   el.className = 'welcome-hero-leaving';
   const done = (): void => {
     clearTimeout(timer);
     el.remove();
   };
   const timer = setTimeout(done, LEAVE_MAX_MS);
-  el.addEventListener('animationend', (ev) => {
-    if (ev.target === el) done();
-  });
+  el.addEventListener('animationend', done);
 }
 
 function wireSwipe(card: HTMLElement, dismiss: () => void): void {
@@ -147,7 +144,6 @@ export function showOrgWelcomeCard(root: HTMLElement | null, notice: OrgWelcomeP
 
   const inner = doc.createElement('div');
   inner.className = 'welcome-hero-card';
-  inner.style.cssText = 'position:relative;display:flex;flex-direction:column;gap:10px;padding:20px 24px';
 
   let resolveClosed!: () => void;
   const closed = new Promise<void>((res) => { resolveClosed = res; });

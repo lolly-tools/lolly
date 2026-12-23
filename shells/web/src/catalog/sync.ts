@@ -159,6 +159,8 @@ interface SyncHost {
   assets: {
     _syncFromIndex(assets: AssetMetaRecord[], source?: { origin: string; tokensHead?: string | null; companions?: unknown }): Promise<unknown>;
     _pruneStale(assets: AssetMetaRecord[], sessionRefs: Set<string>, keepIds?: Set<string>, deferredProviders?: readonly string[]): Promise<{ blobs: number; meta: number }>;
+    /** Whether any catalog asset's metadata is on this device. */
+    _hasCatalogMeta?(): Promise<boolean>;
     _hasBlob(key: string): Promise<boolean>;
     _cacheBlob(key: string, blob: Blob): Promise<unknown>;
     /** Fetch-and-cache one format's bytes, sharing whatever download already in
@@ -296,7 +298,7 @@ export async function prepareAssetCatalogFetch(signInRequired?: () => Promise<bo
  * all. main.ts passes the control-plane probe's sign-in gate. Without it, or with
  * no remembered refusal, the sync starts at once as it always has.
  * A prepared conditional asset response can overlap bridge startup; only the same
- * instance may adopt it, and its validator is stored when the sync consumes the response.
+ * instance may adopt it, and its validator is stored once the assets themselves are.
  */
 export async function syncCatalog(
   host: SyncHost,
@@ -681,9 +683,14 @@ async function syncAssets(host: SyncHost, onAssetsReady?: () => unknown, mainten
   if (prepared?.origin === origin) {
     if ('error' in prepared) throw prepared.error;
     resp = prepared.response;
-    if (resp) storeCatalogValidator(resp, 'assets-index');
   } else {
-    resp = await conditionalFetch(instancePath(`${CATALOG_BASE}/assets/index.json?paged=1`), 'assets-index');
+    resp = await conditionalFetch(instancePath(`${CATALOG_BASE}/assets/index.json?paged=1`), 'assets-index', false);
+  }
+  // "Unchanged" only helps a device that holds the assets. One whose first visit was cut
+  // short, or whose database was cleared, has the validator without them: ask again in full.
+  if (!resp && await host.assets._hasCatalogMeta?.() === false) {
+    try { localStorage.removeItem(`${LS_PREFIX}assets-index`); } catch { /* storage off: no validator was sent */ }
+    resp = await conditionalFetch(instancePath(`${CATALOG_BASE}/assets/index.json?paged=1`), 'assets-index', false);
   }
   if (!resp) {
     host.log('info', 'Asset catalog unchanged (304)');
@@ -713,6 +720,8 @@ async function syncAssets(host: SyncHost, onAssetsReady?: () => unknown, mainten
   // Write metadata into IndexedDB so host.assets.get(id) can resolve whatever asset.
   const companionAssets = readCompanionAssets(index.companionDesignSystems);
   await host.assets._syncFromIndex(index.assets, { origin, ...('brandTokens' in index ? { tokensHead: index.brandTokens } : {}), ...(companionAssets.length ? { companions: companionAssets } : {}) });
+  // Only now: stored any earlier, a reload in between would leave a validator with no assets.
+  storeCatalogValidator(resp, 'assets-index');
   await onAssetsReady?.();
   // The companions come from this app's own catalog only: an instance a person
   // connected to gives its own design systems through its pack. They are seeded

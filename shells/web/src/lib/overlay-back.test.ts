@@ -148,6 +148,23 @@ test('a replacement dialog survives the previous dialog’s pending self-pop', a
   assert.equal(dialogs(), 0);
 });
 
+test('a menu outlives a dialog it opened when the tool saved its state in the address meanwhile', async () => {
+  coarse = false;
+  const start = window.location.href;
+  const menu = openMenu(undefined, true);
+  const dialog = mountModal('<button>Close</button>', { className: 'modal' });
+  replaceRouteUrl('#/p?count=6');
+  dialog.close();
+  await settle();
+  fire('popstate');
+  assert.equal(menu.isOpen(), true, 'the dialog took back its own entry, which is not a navigation');
+  window.history.replaceState(window.history.state, '', '#/p?count=7');
+  fire('popstate');
+  assert.equal(menu.isOpen(), false, 'the same pop with no dialog behind it is a navigation');
+  window.history.replaceState(window.history.state, '', start);
+  coarse = true;
+});
+
 test('closing a nested source dialog preserves its parent menu through the history pop', async () => {
   for (const touch of [false, true]) {
     coarse = touch;

@@ -412,7 +412,7 @@ const initScript = (neutral: boolean, theme: Look): string =>
 
 const HIDE_CSS = `
   * { cursor: none !important; }
-  .tool-guide-steps, .privacy-notice, .welcome-dialog, .welcome-hero, .brand-tips, .job-toast, .toast, .helptip, .personalize-nudge { display: none !important; }
+  .tool-guide-steps, .privacy-notice, .welcome-dialog, .welcome-hero, .brand-tips, .job-toast, .toast, .helptip { display: none !important; }
 `;
 
 async function main(): Promise<void> {

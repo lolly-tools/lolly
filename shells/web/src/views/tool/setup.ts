@@ -42,7 +42,7 @@ import { inferDesignIntent } from '../design-workspace.ts';
 import { createHistory, historyTokenLinks } from '../tool-history.ts';
 import { mountBackPill } from '../../components/back-pill.ts';
 import { unwireHelpTips, wireHelpTips } from '../../components/help-tip.ts';
-import { autoOpenToolGuide, showToolGuide } from '../../components/tool-guide.ts';
+import { showToolGuide } from '../../components/tool-guide.ts';
 import { toolGuideRows } from '../../lib/tool-guides.ts';
 import { zipBulkFiles } from '../../lib/bulk-files.ts';
 import { t, tRaw } from '../../i18n.ts';
@@ -1149,7 +1149,7 @@ export function stableRowIds(tview: ToolViewCtx): void {
 }
 
 export function wireActionsPanel(tview: ToolViewCtx): void {
-  const { autoCopy, autoExport, isFull, showAside, viewEl } = tview;
+  const { viewEl } = tview;
   const actionsEl = viewEl.querySelector<PanelEl>('#tool-actions'); tview.actionsEl = actionsEl;
   const sidebarEl = viewEl.querySelector<HTMLElement>('#tool-sidebar'); tview.sidebarEl = sidebarEl;
   // Drives the sidebar header's shadow: 0 at the top of the inputs, 1 once they have scrolled 24px.
@@ -1168,8 +1168,7 @@ export function wireActionsPanel(tview: ToolViewCtx): void {
   }
 
   // The tool's own walkthrough (manifest `guide`, components/tool-guide.ts): the
-  // help button beside the title, plus one automatic open per device on a tool
-  // the user hasn't opened before. mountModal bodies its dialog, so the handle is
+  // help button beside the title. The guide never opens by itself. mountModal bodies its dialog, so the handle is
   // kept to close it on teardown - a guide must not outlive the tool it explains.
   // The same button also opens the docs pages mapped to this tool (plan 354 D6,
   // lib/tool-guides.ts): it is rendered hidden for a tool with no steps, and shown once
@@ -1186,18 +1185,6 @@ export function wireActionsPanel(tview: ToolViewCtx): void {
       void guideRows.then((rows) => { tview.openGuide = showToolGuide(tview.tool.manifest, rows); });
     });
   }
-  // The automatic first-visit open is for someone who came to MAKE the thing.
-  // Anyone arriving on a finished render - a fullscreen/auto-export share link,
-  // or a chromeless editor embed - gets the button and nothing in their way.
-  // Deferred a frame so the dialog opens over a painted canvas, not a blank one.
-  if (showAside && !isFull && !autoExport && !autoCopy) {
-    // A native guide and the template chooser's focus trap cannot overlap:
-    // each makes the other's controls inert. Finish the chooser first.
-    void Promise.resolve(tview.templatePick).then(() => requestAnimationFrame(() => {
-      if (viewEl.isConnected) tview.openGuide = autoOpenToolGuide(tview.tool.manifest) ?? tview.openGuide;
-    }));
-  }
-
   // ── Sidebar ──────────────────────────────────────────────────────────────
 
   const fullscreenToggle = viewEl.querySelector<HTMLButtonElement>('#fullscreen-toggle'); tview.fullscreenToggle = fullscreenToggle;

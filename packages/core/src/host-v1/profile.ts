@@ -79,16 +79,12 @@ export interface Profile {
   /** "Use my details" opt-in - gates embedding author/contact into export
    *  provenance (see engine/src/metadata.ts). */
   useDetails?: boolean;
-  /** True once the user has dismissed (or acted on) the gallery's first-visit
-   * personalisation nudge - the one-time prompt to opt into `useDetails`. Rides
+  /** True once the user has been asked to opt into `useDetails`: the one line the
+   * export sheet shows after a first download. Rides
    *  the profile (not device storage) so the prompt is per-user, not per-device. */
   personalizeNudgeDismissed?: boolean;
-  /** True once the user has dismissed (or acted on) the gallery's one-time
-   * offline-downloads nudge - the prompt pointing at Profile → Available
-   *  offline. Deliberately RE-CLEARED by the web shell when the PWA is
-   *  installed (`appinstalled`): installing reads as "I have the app now", and
-   *  the app must say "not all of it, yet" once more before the user finds out
-   *  the hard way on a plane. */
+  /** Written by earlier releases when the gallery's offline card was closed. The card
+   *  is gone and nothing reads this now; it stays so an older profile still loads. */
   offlineNudgeDismissed?: boolean;
   city?: string;
   country?: string;

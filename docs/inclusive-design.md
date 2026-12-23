@@ -57,7 +57,7 @@ Around the preferences, the app is built to work with a keyboard and a screen re
 - **Names and states.** Controls have accessible names and pressed states, and changes are announced to screen readers.
 - **Keyboard paths.** A **Skip to content** link moves focus to the page's content. Overlays close on Escape, the drawing tools answer single keypresses, the arrow keys nudge whatever you have selected, and keyboard focus is visible, strengthened further under high contrast.
 - **Cover Flow.** When you move the gallery's Cover Flow, your screen reader announces the centred tool and its position, such as "Chart, 2 of 6", once the covers come to rest.
-- **The first-visit greeting.** It is a band at the top of the gallery, not a dialog, so it takes no focus: the keyboard reaches its action in reading order, and Escape puts the greeting away.
+- **The first-visit greeting.** It is a small card in a corner of the gallery, not a dialog, so it takes no focus: the keyboard reaches its action in reading order, and Escape puts the greeting away.
 - **Opening a saved document.** The tool is announced only once the editor takes input, so nothing typed straight afterwards is lost. The Opening card puts focus on its title, so a stray Space or Enter cannot cancel the open.
 - **Phone dials.** The ruler dials Lolly Darkroom shows on a phone are standard sliders to assistive technology, and answer the arrow keys, Page Up, Page Down, Home and End.
 - **Readable accents.** Words and icons the app draws in your design system's main colour use a shade that reads at 4.5:1 or more on the app's surfaces.

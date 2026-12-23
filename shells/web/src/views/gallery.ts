@@ -51,8 +51,6 @@ import { getInjectedTools } from '../lib/injected-tools.ts';
 import { LEAD_TOOL_ORDER } from '../lib/lead-tools.ts';
 import { instanceFetch, instancePath } from '../lib/instance.ts';
 import { mountPrivacyNotice } from './privacy-notice.ts';
-import { mountPersonalizeNudge } from './personalize-nudge.ts';
-import { mountOfflineNudge } from './offline-nudge.ts';
 import { holdFirstRunBanner, settleFirstRunBanner } from '../lib/first-run-prompts.ts';
 import { firstRunBannerMarkup } from './first-run-banner.ts';
 import { viewTopbarHtml, mountViewTopbar, historyFabHtml, syncHistoryFab } from '../components/view-topbar.ts';
@@ -1108,15 +1106,11 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     .filter(cat => !hidden.has(cat))
     .sort((a, b) => categoryRank(a) - categoryRank(b));
 
-  // At most ONE non-modal first-run surface per visit (plans/137 A1). The
-  // candidates keep their own flags and copy; the ladder only decides which one
-  // gets the slot: privacy notice, else the personalise nudge, else the offline
-  // nudge. It renders HIDDEN and is revealed by revealFirstRunBanner() below,
+  // At most ONE non-modal first-run surface per visit (plans/137 A1): the greeting,
+  // or this banner, which is the privacy notice alone. It renders HIDDEN and is revealed by revealFirstRunBanner() below,
   // once the welcome modal has been ruled out - on a visit where the welcome
   // shows, nothing else does, and the answer to that is async (token discovery).
-  // Placed ahead of the content so the phone-width nudge reads as an in-flow
-  // card at the top of the gallery (A4); the privacy strip is fixed either way.
-  const firstRunBanner = taskVisit() ? '' : firstRunBannerMarkup(profile, isProgrammeMember());
+  const firstRunBanner = taskVisit() ? '' : firstRunBannerMarkup();
 
   const cardSizeView = opts.only ? 'utilities' : 'tools', cardSize = readCardSize(cardSizeView);
   let browseLayout = readLayout(cardSizeView, opts.params, GALLERY_LAYOUTS);
@@ -1165,18 +1159,16 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // from the accessibility tree with it, so a screen reader isn't told about a
   // banner this visit may never show. Pending until the ladder decides, so a waiting
   // notice (lib/first-run-prompts.ts) cannot appear over the banner.
-  const firstRunEl = holdFirstRunBanner(viewEl.querySelector<HTMLElement>('.privacy-notice, .personalize-nudge'));
+  const firstRunEl = holdFirstRunBanner(viewEl.querySelector<HTMLElement>('.privacy-notice'));
 
   /** Show the one banner this visit is allowed, if there is one. Each mount is a
    *  no-op when its own markup isn't the one that won the slot.
    *
    *  "Visit" means the FIRST gallery mount of this browser session (plans/142
    *  W3): an operator bouncing home between tools all afternoon used to be
-   *  dealt the next ladder rung on every return - covering the top-right
-   *  controls they were reaching for, mid-flow. A sessionStorage flag keeps the
-   *  later mounts of the same session quiet; a new browser session (tomorrow)
-   *  deals the next rung as before, so the ladder still empties - just one rung
-   *  per sitting, not one per bounce. */
+   *  shown a banner on every return, mid-flow. A sessionStorage flag keeps the
+   *  later mounts of the same session quiet; a new browser session shows the
+   *  notice again until it is answered. */
   const BANNER_DEALT_KEY = 'lolly-banner-dealt';
   // Grace window: the boot fast-path can re-mount this gallery seconds later
   // when the post-sync tool index arrives (main.ts), and that re-mount must
@@ -1191,8 +1183,6 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
     } catch { /* storage off - fall through and show, matching the old cadence */ }
     firstRunEl.hidden = false;
     mountPrivacyNotice(viewEl);
-    mountPersonalizeNudge(viewEl, host);
-    mountOfflineNudge(viewEl, host);
     return true;
   };
 
@@ -2315,7 +2305,7 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
       revealFirstRunBanner();
       return;
     }
-    // The step opened the welcome when due (the greeting in place, or the classic dialog
+    // The step opened the welcome when due (the greeting in its corner, or the classic dialog
     // at #/?welcome=classic). A welcome visit is the whole ask: the banner waits for a
     // later visit, and previews wait for the dialog but never for the greeting.
     // `#/?welcome` forces it open past the dismissed flag, so docs and screenshot

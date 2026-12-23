@@ -44,11 +44,11 @@ const { scaledTimings } = await import('./perf-ui-auto-temporary.ts');
 const html = (): HTMLElement => document.documentElement;
 /** Let the page's MutationObserver callbacks run. */
 const tick = (): Promise<void> => new Promise(resolve => { setTimeout(resolve, 0); });
-/** A first-run prompt as the gallery renders it: the personalise nudge. */
+/** A first-run prompt as the gallery renders it: the privacy notice. */
 const nudge = (): HTMLElement => {
   const el = document.createElement('aside');
-  el.className = 'personalize-nudge';
-  el.textContent = 'Add your details to what you make?';
+  el.className = 'privacy-notice';
+  el.textContent = 'What we store';
   document.body.append(el);
   return el;
 };
@@ -214,20 +214,18 @@ test('the notice waits while a first-run prompt is showing, and appears once it 
   auto.switchPerfUiOn('software');
   assert.ok(html().hasAttribute('data-perf-ui'), 'the look switches at once');
   assert.equal(readPerfUiAuto().on?.kind, 'lasting');
-  assert.equal(toast(), null, 'but the notice waits behind "Add your details to what you make?"');
+  assert.equal(toast(), null, 'but the notice waits behind the privacy notice');
   await tick();
   assert.equal(toast(), null);
-  prompt.remove(); // "Not now" or the close button
+  prompt.remove(); // "Got it"
   await tick();
   assert.ok(toast(), 'shown once the prompt is answered');
 });
 
-test('every kind of first-run prompt holds it: the banner slot, the welcome, the models sheet, a tool guide', async () => {
+test('every kind of first-run prompt holds it: the banner slot, the welcome, a tool guide', async () => {
   const kinds: Array<() => HTMLElement> = [
     () => Object.assign(document.createElement('aside'), { className: 'privacy-notice' }),
-    () => Object.assign(document.createElement('aside'), { className: 'personalize-nudge offline-nudge' }),
     () => { const d = document.createElement('dialog'); d.className = 'welcome-dialog'; d.setAttribute('open', ''); return d; },
-    () => { const d = document.createElement('dialog'); d.className = 'models-welcome'; d.setAttribute('open', ''); return d; },
     () => { const d = document.createElement('dialog'); d.className = 'tool-guide-dialog'; d.setAttribute('open', ''); return d; },
   ];
   for (const make of kinds) {

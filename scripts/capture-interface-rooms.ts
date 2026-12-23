@@ -33,7 +33,7 @@ const REPO = fileURLToPath(new URL('..', import.meta.url));
 const FIXTURES = join(REPO, 'tests', 'fixtures', 'interface-rooms');
 
 const VIEWPORT = { width: 1440, height: 900 } as const;
-const HIDE_CHROME = '.welcome-dialog,.personalize-nudge,.brand-tips,.privacy-notice{display:none!important}';
+const HIDE_CHROME = '.welcome-dialog,.brand-tips,.privacy-notice{display:none!important}';
 const COMPUTED_VARS = [
   '--background',
   '--foreground',

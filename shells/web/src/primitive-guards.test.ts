@@ -187,7 +187,6 @@ const PRIMARY_FG = /(?:^|[;\s])color:\s*hsl\(var\(--primary-foreground\)\)/;
 // stays until its view is rewritten. Keyed "file → selector", each permitted once.
 const PRIMARY_FILL_ALLOWED: Record<string, number> = {
   'pro/pro.css → .pro-fill-btn:hover': 1,                              // pro fill-tool hover state
-  'styles/parts/gallery.css → .personalize-nudge-cta': 1,              // personalize nudge CTA
   'styles/parts/gallery.css → .gtile-continue': 1,                     // gallery tile continue pill
   'styles/parts/profile.css → .profile-view .profile-theme-pill': 1,   // Appearance theme pill active
   'styles/parts/storage.css → .clear-dialog-actions .btn.btn-go': 1,   // clear-gate go button
@@ -287,7 +286,6 @@ const INLINE_GLYPH_ALLOWED: Record<string, number> = {
   'lib/utility-icons.ts': 1,
   'views/free-canvas-fields.ts': 1,
   'views/multi-edit.ts': 1,
-  'views/personalize-nudge.ts': 1,
   'views/picker.ts': 1,
   'views/record-control.ts': 1,
   'views/tool-actions/sequence.ts': 2,   // 2026-09-09: moved verbatim out of the parent view by scripts/split-closure.ts
@@ -2197,7 +2195,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
     // 284 to 280: top-bar FABs, profile pill and tools-home pill use --ui-effect-liquid-glass.
     // 280 to 279: emoji-set-browser selected cell uses semantic border/wash without raw shadow literal.
-    pin: 276,
+    pin: 274,
     count: (t) => [...t.matchAll(/box-shadow:\s*([^;}]+)/g)]
       .map(m => m[1]!.trim())
       .filter(v => v !== 'none' && !/var\(--(?:ui-(?:edge|elevation|effect)|shadow|edge|ring-focus|bevel)/.test(v)).length,
@@ -2217,7 +2215,7 @@ const R12_RATCHETS: Array<{ what: string; pin: number; count: (text: string) => 
     // 90 to 89 (plan 346): the Board's colour chips take --radius-xs.
     // Expanded scope (plan 393 Wave 1.3): includes components/, lib/, pro/, views/ CSS.
     // 104 to 103: preflight findings take var(--radius) instead of 8px.
-    pin: 103,
+    pin: 102,
     count: (t) => (t.match(/border-radius:\s*\d+(?:\.\d+)?px\s*[;}!]/g) ?? []).length,
     fix: 'use var(--radius-xs|sm|md|lg) (derived from --radius) or var(--radius) for the base panel size',
   },

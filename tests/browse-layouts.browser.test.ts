@@ -304,7 +304,7 @@ test('Tools Card: the retired Yours shelf stays absent even with saved sessions,
       assert.equal(await page.locator('.yours-shelf').count(), 0, 'retired Yours shelf never renders');
       const at = await page.evaluate(() => {
         const view = document.querySelector('#view')!.getBoundingClientRect();
-        const banners = [...document.querySelectorAll<HTMLElement>('.personalize-nudge:not([hidden]), .first-minute-card:not([hidden])')]
+        const banners = [...document.querySelectorAll<HTMLElement>('.first-minute-card:not([hidden])')]
           .filter(el => getComputedStyle(el).position !== 'fixed' && el.getClientRects().length > 0)
           .map(el => el.getBoundingClientRect());
         const first = [...document.querySelectorAll('.tool-masonry .gtile:not(.is-filtered)')].find(el => el.getClientRects().length)!;

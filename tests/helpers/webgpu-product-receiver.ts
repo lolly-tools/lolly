@@ -349,7 +349,7 @@ export function productReceiverBrowser(env: NodeJS.ProcessEnv = process.env, tra
           while (true) {
             const state = await page.evaluate(() => {
               if (document.documentElement.dataset.webgpu === 'unsupported') return 'unsupported';
-              const button = document.querySelector<HTMLButtonElement>('.instance-sheet [data-act="choose-bundled"], .instance-sheet [data-act="import-done"], .models-welcome [data-act="later"], .welcome-dialog [data-choice="explore"]');
+              const button = document.querySelector<HTMLButtonElement>('.instance-sheet [data-act="choose-bundled"], .instance-sheet [data-act="import-done"], .welcome-dialog [data-choice="explore"]');
               if (button) { button.click(); return 'choice'; }
               return document.documentElement.dataset.webgpu === 'ready' && document.querySelector('.gtile[data-tool-id]') ? 'ready' : 'waiting';
             });

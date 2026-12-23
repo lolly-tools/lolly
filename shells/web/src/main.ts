@@ -27,7 +27,6 @@ import { overlayAbsorbsPopstate } from './lib/overlay-back.ts';
 import { createBridge } from './bridge/index.ts';
 import { noteCatalogSync } from './bridge/fallback-font-source.ts';
 import { setSceneManifestLoader, SCENE_TOOL_ID } from './bridge/scene-manifest.ts';
-import type { Profile } from '@lolly-tools/core/host-v1';
 import { prepareAssetCatalogFetch, syncCatalog, syncCorePrefetch, defaultFavouriteAssetIds, toolIndexChanged, localizeToolIndex, loadSlimToolIndex, primeFullToolIndexFromCache } from './catalog/sync.ts';
 import { primeToolIndexSync } from './catalog/tool-index-cache.ts';
 import { mergeInstalledToolsIntoIndex } from './lib/installed-tools.ts';
@@ -74,12 +73,7 @@ import { settlePageScroll } from './lib/page-scroll-settle.ts';
 // syncing entry point awaits the same promise itself) - it needs the handle only to
 // hold the control-plane probe back until the base it fetches through is known.
 import { initInstanceBase, instanceFetch } from './lib/instance.ts';
-import { mountViewAsBanner, stopViewAs, viewingAs } from './org/view-as.ts';
-// components/models-welcome.ts is NOT imported here: it is Tauri-only, yet its static
-// graph (lib/offline-manager.ts + the four model-catalog modules) rode the WEB boot
-// bundle - the exact regression scripts/check-bundle-budget.ts:74-76 records as fixed
-// on 2026-08-10. It is one dynamic import() inside the isTauriShell() gate below now
-// (plans/155 Task 3.3).
+import { mountViewAsBanner, stopViewAs } from './org/view-as.ts';
 // The PROBE leaf, not org/index.ts: a deployment with no control plane - which is
 // every public one - answers dormant from a negative cache or one 404 and never loads
 // the 47 KB of gate/policy/injectable code behind it (plans/155 WP-3). Governance
@@ -1636,24 +1630,6 @@ async function boot(): Promise<void> {
     onWindowLoad(() => { checkConnectedGamepad(); checkWebHid(); });
   }
 
-  // Installing the PWA re-arms the one-time offline nudge (views/offline-nudge.ts):
-  // an install puts an icon on the device while precaching only the shell, so a
-  // user who installs reasonably believes "I have the app now" - and must hear
-  // "not all of it, yet" once more, in the installed app's sharper copy, even if
-  // they dismissed the browser-tab nudge earlier. One profile write, best-effort.
-  window.addEventListener('appinstalled', () => {
-    void (async () => {
-      try {
-        // The web bridge's profile setter - not on the tool-facing ProfileAPI,
-        // same structural slice the a11y prefs and the nudges themselves use.
-        const profileApi = host.profile as { get(): Promise<Profile>; set?(p: Profile): Promise<void> };
-        const current = await profileApi.get();
-        if (!current.offlineNudgeDismissed) return;   // nudge is still armed anyway
-        await profileApi.set?.({ ...current, offlineNudgeDismissed: false });
-      } catch { /* best-effort - worst case the nudge simply doesn't reappear */ }
-    })();
-  });
-
   // Loopback-only tooling hook: the docs-screenshot pipeline (scripts/
   // build-docs-shots.ts) prints an app page to PDF in its Chromium, then asks the
   // app itself to convert that print into a self-contained true-vector SVG
@@ -1966,18 +1942,6 @@ async function boot(): Promise<void> {
   // ...and this is where a Tauri shell's cold-visit slim index starts. Web already
   // started it above and this is a no-op there.
   if (coldGallery && isTauriShell()) slimIndexReady = loadSlimToolIndex();
-
-  // First-run desktop models sheet (Tauri shells only, once): offer to pre-download
-  // the heavy on-device AI image models from the model host (VITE_MODELS_BASE) so
-  // background removal / upscaling work instantly and offline. Non-blocking - it
-  // floats over the gallery as it paints, and is a fast no-op on web, CLI, and
-  // every later boot. See components/models-welcome.ts. The gate is HERE (not only
-  // inside the sheet, which re-checks it) so the module - and lib/offline-manager.ts
-  // + the model-catalog chain behind it - is imported on Tauri alone and never joins
-  // the web shell's boot graph (plans/155 Task 3.3).
-  if (isTauriShell() && !viewingAs()) {
-    void import('./components/models-welcome.ts').then(m => m.maybeShowModelsWelcome());
-  }
 
   // Sideloaded tools (installed from a .lolly) are spliced into the tool index the moment
   // the catalog lands, so they appear in the galleries/pickers and pass the tool view's

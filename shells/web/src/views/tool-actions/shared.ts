@@ -218,7 +218,7 @@ export function extFor(fmt: string, blob: Blob | null | undefined): string {
 
 /** The profile slice offerDetailsAsk reads and writes. `set` is the web shell's
  *  own setter, not part of the tool-facing ProfileAPI - same shape and the same
- *  read-then-merge write views/personalize-nudge.ts uses for the flag. Optional
+ *  read-then-merge write every profile flag uses. Optional
  *  because a host assembled without a profile store must simply not ask. */
 export type ProfileStore = { get(): Promise<Profile>; set?(profile: Profile): Promise<void> };
 export interface ArtInfo {

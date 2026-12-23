@@ -1,4 +1,4 @@
-/* Cascade layer: the `views` layer, like models-welcome.css. It is imported by
+/* Cascade layer: the `views` layer. It is imported by
    lib/model-offer.ts rather than app.css's static list, so the wrap pins its
    priority whenever Vite injects the chunk. */
 @layer views {

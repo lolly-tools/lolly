@@ -45,7 +45,7 @@ async function context(browser: Browser, probe = true): Promise<BrowserContext> 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });
   await ctx.addInitScript(({ probeKey, on }) => {
     if (!location.protocol.startsWith('http')) return;
-    for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
+    for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed']) localStorage.setItem(key, '1');
     if (on) localStorage.setItem(probeKey, '1');
   }, { probeKey: PROBE, on: probe });
   return ctx;
@@ -69,15 +69,15 @@ async function softwareAdapter(page: Page): Promise<boolean | null> {
 }
 const NO_ADAPTER = 'no WebGPU adapter: run with LOLLY_WEBGPU_TEST_ADAPTER=swiftshader and --import ./tests/browser-gpu.ts';
 
-/** The gallery's first-visit banner ("Add your details to what you make?") holds the
- *  notice back. Answer it with "Not now" when it shows; the notice may only follow. */
+/** The gallery's first-visit banner (the privacy notice) holds the
+ *  notice back. Answer it with "Got it" when it shows; the notice may only follow. */
 async function answerFirstVisitPrompt(page: Page): Promise<boolean> {
-  const prompt = page.locator('.personalize-nudge:not([hidden])');
+  const prompt = page.locator('.privacy-notice:not([hidden])');
   try { await prompt.waitFor({ timeout: 15_000 }); } catch { return false; }
   assert.equal(await page.locator('.undo-toast--wrap').count(), 0, 'never stacked on the first-visit prompt');
   await page.waitForTimeout(1500);
   assert.equal(await page.locator('.undo-toast--wrap').count(), 0, 'still waiting while the prompt is up');
-  await prompt.locator('.personalize-nudge-dismiss').click();
+  await prompt.locator('.privacy-notice-dismiss').click();
   return true;
 }
 
@@ -103,7 +103,7 @@ test('a software renderer switches the Performance UI on at start-up, with Undo 
       return;
     }
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-perf-ui'), undefined, { timeout: 60_000 });
-    assert.equal(await answerFirstVisitPrompt(page), true, 'a first visit shows the personalise prompt');
+    assert.equal(await answerFirstVisitPrompt(page), true, 'a first visit shows the storage notice');
     const toast = page.locator('.undo-toast--wrap');
     await toast.waitFor({ timeout: 10_000 });
     assert.match(await toast.locator('.undo-toast-msg').innerText(), /simpler, faster look because this device draws without graphics acceleration/);

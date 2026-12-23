@@ -314,17 +314,6 @@ test('every capture waits for the route to mount, on the attribute main.ts keeps
   assert.match(captureUrlCall, /readyFunction:\s*ROUTE_READY_PROBE/, 'the raster path must wait for the mount too');
 });
 
-test('the first-run tool guide is suppressed by the pin, not by a list of tool ids', () => {
-  const guide = readFileSync(join(SRC, 'components', 'tool-guide.ts'), 'utf-8');
-  const auto = /export function autoOpenToolGuide[\s\S]*?\n}/.exec(guide)?.[0] ?? '';
-  assert.ok(auto, 'autoOpenToolGuide must exist');
-  assert.ok(auto.includes('captureNeutralPinned()'),
-    'a capture must never get the first-run guide modal - it would bake a dialog over every tool shot');
-  // Order matters only in that the pin has to be consulted before the modal opens.
-  assert.ok(auto.indexOf('captureNeutralPinned()') < auto.indexOf('showToolGuide'),
-    'the pin must be checked before the guide is shown');
-});
-
 test('the run verifies neutrality in-page, so the pin cannot become a silent no-op', () => {
   // The unit tests above prove the MECHANISM. This asserts the pipeline also checks
   // the OUTCOME: a jelly gate that stops reading the flag mirror, or a new first-run

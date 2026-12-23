@@ -2,8 +2,7 @@
 /**
  * One answer to "can this device get model part X, how big is it, and is it here
  * already?" for every surface that offers a model download: Profile's Available
- * offline rows, the in-context offer (lib/model-offer.ts) and the desktop first-run
- * sheet (components/models-welcome.ts).
+ * offline rows and the in-context offer (lib/model-offer.ts).
  *
  * WHERE THE FILE LIST COMES FROM
  * A production build writes dist/precache.json with a group per model part (the

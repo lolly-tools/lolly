@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The first-visit greeting in place (components/welcome-hero.ts): it sits at the top
- * of the gallery, offers one action by audience, settles the welcome on any explicit
+ * The first-visit greeting (components/welcome-hero.ts): it floats over a corner
+ * of the gallery and holds no space, offers one action by audience, settles the welcome on any explicit
  * choice, leaves it alone on a
  * route change, moves rather than repeats when the gallery re-mounts, arrives in the
  * gallery's first paint rather than before or after it, and keeps maintenance waiting
@@ -12,6 +12,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.tools/#/' });
@@ -48,14 +49,14 @@ async function maintenanceMayStart(): Promise<boolean> {
   return open;
 }
 
-test('the greeting opens at the top of the gallery, one sentence and one action', async () => {
+test('the greeting opens in the gallery, one title and one action', async () => {
   await fresh();
   const root = gallery();
   const done = showWelcomeHero(root, { audience: 'demo' });
   assert.equal(root.firstElementChild, hero(), 'the opening frame, above the featured row');
   assert.equal(hero()!.querySelector('h2')!.textContent, 'Make it yours');
-  assert.equal(hero()!.querySelector('.welcome-hero-quiet'), null, 'no privacy line on the card; the gallery\'s own notice says what is stored');
-  assert.doesNotMatch(hero()!.textContent ?? '', /stays on this device|What we store|One colour is enough/);
+  assert.doesNotMatch(hero()!.textContent ?? '', /stays on this device|One colour is enough/, 'no sentences');
+  assert.equal(hero()!.querySelector('.welcome-hero-link--quiet')!.getAttribute('href'), '#/docs/trust/privacy', 'What we store is one press away');
   assert.equal(hero()!.querySelectorAll('.welcome-hero-go').length, 1, 'one primary action');
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.getAttribute('data-choice'), 'make');
   assert.equal(hero()!.querySelector('.welcome-hero-go')!.textContent, 'Edit this design');
@@ -152,7 +153,6 @@ test('dismissing animates the card away, then takes it out of the page', async (
   assert.equal(hero(), null, 'the greeting counts as gone at once');
   const leaving = document.querySelector<HTMLElement>('.welcome-hero-leaving');
   assert.ok(leaving, 'the card is still leaving');
-  assert.match(leaving.style.getPropertyValue('--wh-h'), /px$/, 'the space it held is measured, so it can close');
   await new Promise(r => setTimeout(r, 1000));
   assert.equal(document.querySelector('.welcome-hero-leaving'), null, 'gone once the animation has had its time');
 });
@@ -203,6 +203,12 @@ test('a later visit puts the greeting in the gallery\'s first paint, and the dec
   placeGalleryWelcome(gallery(), host);
   assert.equal(hero(), null, 'a dismissed welcome stays dismissed');
   localStorage.removeItem(WELCOME_DISMISSED_KEY);
+  placeGalleryWelcome(gallery(), host);
+  click('[data-choice="dismiss"]');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(localStorage.getItem('lolly-privacy-ack'), '1', 'the privacy strip does not follow a card the person closed');
+  localStorage.clear();
+  localStorage.setItem(WELCOME_AUDIENCE_KEY, 'demo');
   const root = gallery();
   placeGalleryWelcome(root, host);
   assert.equal(root.firstElementChild, hero(), 'opened in the same task as the gallery markup');
@@ -212,6 +218,7 @@ test('a later visit puts the greeting in the gallery\'s first paint, and the dec
   assert.equal(hero(), null, 'taken away without settling anything');
   assert.equal(isWelcomeDismissed(), false);
   assert.equal(localStorage.getItem(WELCOME_AUDIENCE_KEY), null, 'and not remembered for the next visit');
+  assert.equal(localStorage.getItem('lolly-privacy-ack'), null, 'nor counted as an answer about privacy');
 });
 
 /** A stand-in IntersectionObserver whose band comes into view when `show()` is called. */
@@ -268,4 +275,10 @@ test('touch coarse pointer swaps Double-click sample canvas instruction to Doubl
   } finally {
     globalThis.matchMedia = prevMatch;
   }
+});
+
+test('the greeting is fixed over the gallery, so it can never push the page down', () => {
+  const css = readFileSync(new URL('../styles/parts/welcome-hero.css', import.meta.url), 'utf8');
+  const rule = /\.welcome-hero,\s*\.welcome-hero-leaving \{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(rule, /position: fixed;/);
 });

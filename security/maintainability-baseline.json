@@ -63,10 +63,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1557,
-      "largestFunctionLines": 1015,
+      "lines": 1543,
+      "largestFunctionLines": 985,
       "importFanIn": 0,
-      "importFanOut": 149,
+      "importFanOut": 148,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
@@ -119,10 +119,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 2007,
-      "largestFunctionLines": 1526,
+      "lines": 2003,
+      "largestFunctionLines": 1518,
       "importFanIn": 1,
-      "importFanOut": 88,
+      "importFanOut": 86,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
@@ -133,10 +133,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2285,
+      "lines": 2283,
       "largestFunctionLines": 1968,
       "importFanIn": 35,
-      "importFanOut": 77,
+      "importFanOut": 76,
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {

@@ -15,7 +15,6 @@ test('programme editor preserves a 500-row import, cell edits, identities and at
       viewport: { width: 1440, height: 1000 },
     });
     const page = await context.newPage();
-    await page.addInitScript(() => localStorage.setItem('lolly-guide-seen', 'agenda'));
     await page.goto(`${origin}/t/agenda?template=conference-day`);
     await page.getByRole('button', { name: 'Edit programme', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Edit programme', exact: true });
@@ -77,7 +76,6 @@ test('phone programme form keeps date controls and Done reachable', {
       hasTouch: true,
     });
     const page = await context.newPage();
-    await page.addInitScript(() => localStorage.setItem('lolly-guide-seen', 'agenda'));
     await page.goto(`${origin}/t/agenda?template=conference-day`);
     await page.getByRole('button', { name: 'Edit programme', exact: true }).click();
     const root = page.locator('.table-workbench');
