@@ -2135,9 +2135,8 @@
         "text/txt": 750
       },
       "said": [
-        "150 files imported from the zip.",
-        "Upload failed: That archive exceeds the 200-file or 256 MB import limit - unpack it on your device first.",
-        "Added 5 files to your library."
+        "Added 750 files to your library.",
+        "1 file could not be read."
       ]
     },
     "picker": {
@@ -2185,7 +2184,7 @@
       ],
       "chose": "unpack",
       "said": [
-        "Upload failed: Nothing usable found in that zip.",
+        "This text file is 67.1 MB - over the 17 MB limit. Trim or compress it and try again.",
         "Upload failed: That archive exceeds the 200-file or 256 MB import limit - unpack it on your device first."
       ]
     },
