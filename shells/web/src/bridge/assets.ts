@@ -200,7 +200,7 @@ export interface AssetsDb {
   get(store: 'user-assets', id: string): Promise<UserAssetRecord | undefined>;
   get(store: 'asset-meta', id: string): Promise<AssetMetaRecord | undefined>;
   get(store: 'asset-blob', key: string): Promise<Blob | StoredBlobFallback | undefined>;
-  getAll(store: 'user-assets'): Promise<UserAssetRecord[]>;
+  getAll(store: 'user-assets', range?: IDBKeyRange): Promise<UserAssetRecord[]>;
   getAll(store: 'asset-meta'): Promise<AssetMetaRecord[]>;
   getAll(store: 'asset-blob'): Promise<Array<Blob | StoredBlobFallback>>;
   getAllKeys(store: 'user-assets' | 'asset-meta' | 'asset-blob'): Promise<string[]>;
@@ -984,7 +984,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
         .sort((a, b) => (userIdTime(String(b.id)) - userIdTime(String(a.id)))
           || String(b.id).localeCompare(String(a.id)))
         .map(async rec => {
-          const ref = await toAssetRef(rec, 'user');
+          const ref = await toAssetRef(rec, 'user', true);
           // Surface the AI flag on the ref (persisted on the record for new uploads;
           // recomputed from `credential` for older ones that predate this).
           const ai = detectAiGenerated(rec, c2pa);
@@ -997,9 +997,11 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * Internal: full user-asset records *including the raw Blob*, for the data
      * backup/export. Unlike _listUserAssets (which returns AssetRefs without the
      * bytes), this hands back exactly what's stored so a bundle can round-trip it.
+     * `ids` reads only the ids between its two ends, so a font read costs the same
+     * in a library of ten thousand photos.
      */
-    async _exportUserAssets(): Promise<UserAssetRecord[]> {
-      return (await db.getAll('user-assets')).map(restoreAssetRecord);
+    async _exportUserAssets(ids?: readonly [from: string, to: string]): Promise<UserAssetRecord[]> {
+      return (await db.getAll('user-assets', ids && IDBKeyRange.bound(...ids))).map(restoreAssetRecord);
     },
 
     /**
@@ -1557,28 +1559,34 @@ function withUploadBytes(record: AssetRefSource, source: 'user' | 'library'): Re
   return { ...record.meta, bytes: record.blob.size };
 }
 
-async function toAssetRef(record: AssetRefSource, source: 'user' | 'library'): Promise<AssetRef> {
+async function toAssetRef(record: AssetRefSource, source: 'user' | 'library', lazy = false): Promise<AssetRef> {
   // record.cacheKey overrides the default key - themed icon refs key on the
   // base blob + pairing colours (see get()) so identical bakes share one URL.
   const cacheKey = record.cacheKey ?? `${source}:${record.id}:${record.format}:${record.version ?? 'x'}`;
-  let url = OBJECT_URL_CACHE.get(cacheKey);
-  if (!url && record.blob) {
-    url = URL.createObjectURL(record.blob);
-    OBJECT_URL_CACHE.set(cacheKey, url);
-  }
+  const urlOf = (): string => {
+    let url = OBJECT_URL_CACHE.get(cacheKey);
+    if (!url && record.blob) {
+      url = URL.createObjectURL(record.blob);
+      OBJECT_URL_CACHE.set(cacheKey, url);
+    }
+    return url ?? '';
+  };
   const type = healLegacyType(record);
   const ref: AssetRef = {
     source,
     id: record.id,
     type,
     format: record.format,
-    url: url ?? '',
+    url: lazy ? '' : urlOf(),
     version: record.version,
     checksum: record.checksum,
     width: record.width,
     height: record.height,
     meta: withUploadBytes(record, source),
   };
+  // A listing of thousands of uploads makes an object URL only for the ones drawn.
+  if (lazy) Object.defineProperty(ref, 'url', { enumerable: true, configurable: true, get: urlOf,
+    set: value => { Object.defineProperty(ref, 'url', { value, enumerable: true, configurable: true, writable: true }); } });
   if (record.type === 'raster' && ['tiff','hdr','exr'].includes(record.format ?? '') && record.blob) return (await import('./deep-asset.ts')).deepAssetRef(ref,record.blob,OBJECT_URL_CACHE,`${cacheKey}:deep-sdr-v1`);
   if (record.format === 'jxl' && record.blob) {
     return (await import('./jxl.ts')).jxlAssetRef(ref, record.blob, OBJECT_URL_CACHE, `${cacheKey}:jxl-srgb-v1`);

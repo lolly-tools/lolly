@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MPL-2.0
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { wantsUploadThumb } from './upload-thumbs.ts';
+import { assetPicture } from '../folder-tiles.ts';
+
+const ref = (over: Partial<AssetRef> = {}): AssetRef => ({
+  id: 'user/upload/1', source: 'user', type: 'raster', format: 'jpg', url: 'blob:full', width: 4000, height: 3000, meta: {}, ...over,
+} as AssetRef);
+
+test('only a heavy still photo of the person\'s own gets a small copy', () => {
+  assert.equal(wantsUploadThumb(ref()), true);
+  assert.equal(wantsUploadThumb(ref({ width: 300, height: 200 })), false);
+  assert.equal(wantsUploadThumb(ref({ width: 300, height: 200, meta: { bytes: 900_000 } })), true);
+  assert.equal(wantsUploadThumb(ref({ source: 'library' })), false);
+  assert.equal(wantsUploadThumb(ref({ type: 'vector' })), false);
+  assert.equal(wantsUploadThumb(ref({ meta: { animated: true } })), false);
+});
+
+test('a tile never asks the browser to draw a sound, a clip, a mesh or a font as a picture', () => {
+  for (const type of ['audio', 'video', 'model', 'font', 'data'] as const) {
+    assert.equal(assetPicture(ref({ type: type as AssetRef['type'] })), null, type);
+  }
+  assert.equal(assetPicture(ref({ type: 'video', meta: { posterUrl: 'blob:poster' } })), 'blob:poster');
+  assert.equal(assetPicture(ref({ meta: { thumbUrl: 'blob:small' } })), 'blob:small');
+  assert.equal(assetPicture(ref()), 'blob:full');
+  // A vector is its own best picture at any size.
+  assert.equal(assetPicture(ref({ type: 'vector', meta: { thumbUrl: 'blob:small' } })), 'blob:full');
+});

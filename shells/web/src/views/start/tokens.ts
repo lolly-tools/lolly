@@ -7,6 +7,7 @@
  * function as a value (an event listener), goes through `start.<module>.<fn>`. Extracted verbatim
  * from mountStart() by scripts/split-closure.ts.
  */
+import { walkFolder } from '../../lib/dropped-files.ts';
 import '../../styles/parts/color-field.css';
 import { tokenCompatibilityHtml } from '../../lib/design-system/token-compatibility-view.ts';
 import { adoptionOf, prepareTokenAdoption } from '../../lib/design-system/adoption-material.ts';
@@ -714,21 +715,7 @@ async function readPickedFiles(files: readonly File[]): Promise<Record<string, U
 
 /** Walk a dropped folder's entries. Links and anything else that is not a plain file are skipped. */
 async function readFolderEntry(root: FileSystemDirectoryEntry): Promise<Record<string, Uint8Array>> {
-  const files: Array<{ path: string; file: File }> = [];
-  const walk = async (dir: FileSystemDirectoryEntry, prefix: string): Promise<void> => {
-    const reader = dir.createReader();
-    for (;;) {
-      const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
-      if (!batch.length) return;
-      for (const entry of batch) {
-        if (files.length > PAGE_FOLDER_MAX_FILES) throw new Error('too large');
-        const path = `${prefix}${entry.name}`;
-        if (entry.isDirectory) await walk(entry as FileSystemDirectoryEntry, `${path}/`);
-        else if (entry.isFile) files.push({ path, file: await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject)) });
-      }
-    }
-  };
-  await walk(root, '');
+  const files = await walkFolder(root, PAGE_FOLDER_MAX_FILES);
   if (files.reduce((sum, row) => sum + row.file.size, 0) > PAGE_FOLDER_MAX_BYTES) throw new Error('too large');
   const out: Record<string, Uint8Array> = {};
   for (const { path, file } of files) out[path] = new Uint8Array(await file.arrayBuffer());

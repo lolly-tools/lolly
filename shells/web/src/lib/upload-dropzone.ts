@@ -11,10 +11,8 @@
  * sanitise/credential-preserve/animated-sniff); a PDF/.ai converts page(s) to SVG
  * assets via the lazily-loaded pdf-import chunk, and a PowerPoint .pptx converts
  * chosen slide(s) the same way via pptx-import. An image is offered the shared
- * trim-to-content card first (plan 97 section 7.3 - see offerTrim below), which is why the
- * loop stores `await offerTrim(file)` rather than `file`. Ingest is sequential on purpose - 
- * parallel ingest of a big multi-drop would spike memory (each raster decode holds a
- * full bitmap) - and the single-flight guard is module-level so a mid-ingest re-mount
+ * trim-to-content card first (plan 97 section 7.3 - see offerTrim below) when only a few
+ * files arrive. The loop itself is lib/library-import.ts, and the single-flight guard is module-level so a mid-ingest re-mount
  * (the catalogue rebuilds its body per render) can't open a second lane. The other
  * half of that rule: a mid-ingest re-mount also STOPS the old loop from asking
  * anything (see `disposed`), because a question mounted into a container that is no
@@ -29,6 +27,7 @@ import { escape } from '../utils.ts';
 import { icon } from './icons.ts';
 import { fetchImageUrlAsFile, AddViaUrlError } from './add-via-url.ts';
 import { t } from '../i18n.ts';
+import { droppedFiles } from './dropped-files.ts';
 import '../styles/parts/dropzone.css';
 
 export interface DropzoneOpts {
@@ -48,6 +47,10 @@ const UPLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // One ingest at a time ACROSS every mounted dropzone (see the module doc above).
 let ingesting = false;
 
+/** Choosing a whole folder is a desktop file dialog; phones offer no such thing. */
+const canChooseFolder = (): boolean => typeof HTMLInputElement === 'function' && 'webkitdirectory' in HTMLInputElement.prototype
+  && globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true;
+
 /**
  * Render the dropzone into `container` and wire its ingest loop. Returns a teardown
  * that drops the listeners - call it before re-painting the surface that holds the
@@ -64,7 +67,8 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
       </span>
     </label>${opts.allowUrl ? `
     <div class="updz-url">
-      <button type="button" class="updz-url-toggle btn btn--ghost btn--sm" aria-expanded="false" aria-label="${escape(t('Add from URL…'))}" title="${escape(t('Add from URL…'))}">${icon('link', { size: 16 })}<span class="btn-label">${t('Add from URL…')}</span></button>
+      ${canChooseFolder() ? `<button type="button" class="updz-url-toggle btn btn--ghost btn--sm" data-updz-folder>${icon('folder', { size: 16 })}<span class="btn-label">${t('Add folder…')}</span></button>` : ''}
+      <button type="button" class="updz-url-toggle btn btn--ghost btn--sm" data-updz-url aria-expanded="false" aria-label="${escape(t('Add from URL…'))}" title="${escape(t('Add from URL…'))}">${icon('link', { size: 16 })}<span class="btn-label">${t('Add from URL…')}</span></button>
       <form class="updz-url-form" hidden>
         <input type="url" class="updz-url-input field-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${escape(t('Paste an image URL or a Lolly link'))}" aria-label="${escape(t('Image or Lolly link'))}">
         <button type="submit" class="updz-url-go btn btn--primary btn--sm">${t('Add')}</button>
@@ -169,7 +173,8 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
   }
 
   async function ingestFiles(files: File[]): Promise<void> {
-    if (!files.length || ingesting) return;
+    if (!files.length) return;
+    if (ingesting) { announce(t('Lolly is still adding the last files. Try again when they are in.'), { assertive: true }); return; }
     ingesting = true;
     try {
       await runIngest(files);
@@ -186,9 +191,9 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
     const textEl = zone.querySelector<HTMLElement>('.updz-text');
     const idleText = textEl?.innerHTML ?? '';
     zone.classList.add('is-busy');
-    if (textEl) textEl.textContent = 'Adding…';
+    if (textEl) textEl.textContent = t('Adding…');
     try {
-      await ingestLoop(files, textEl);
+      await ingestLoop(files);
     } finally {
       // Always, on every exit: `.is-busy` turns pointer events off, so a zone left
       // wearing it after a throw refuses every later drop even though the lane is
@@ -199,60 +204,18 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
     }
   }
 
-  async function ingestLoop(files: File[], textEl: HTMLElement | null): Promise<void> {
-    // Explode a dropped plain archive (.zip/.tar/.tar.gz) into its member files first,
-    // so its contents land in the library. Non-archives pass through untouched; an
-    // office/OCF package that shares the PK magic is NOT expanded (kept as-is and
-    // handled/errored by the normal path). Lazy chunk - the engine zip/tar readers
-    // load only when an archive actually arrives.
-    const { expandArchiveFiles, isIgnoredUploadName } = await import('./archive-ingest.ts');
-    // Drop a folder extracted from a macOS zip and its `._` AppleDouble stubs / .DS_Store
-    // ride along as real File drops (they never reach the archive exploder). Skip them here
-    // too, so the junk filter covers both the zip-explode and the dragged-folder paths.
-    const expanded = (await expandArchiveFiles(files)).filter((f) => !isIgnoredUploadName(f.name));
-    if (textEl) textEl.textContent = expanded.length === 1 ? 'Adding…' : `Adding ${expanded.length} files…`;
-    let stored = 0;
-    for (const file of expanded) {
-      try {
-        // A PDF/.ai converts page(s) to SVG assets - multi-page docs ask which pages
-        // (or all) via the shared picker dialog. Lazy chunk: pdf-lib loads only when
-        // a PDF actually arrives. Cancelling the dialog stores nothing for that file.
-        if (isPdfUpload(file)) {
-          const { ingestPdfAsSvgAssets } = await import('../views/pdf-import.ts');
-          const refs = await ingestPdfAsSvgAssets(host, file, {
-            mode: 'multi',
-            warn: (m) => announce(m, { assertive: true }),
-          });
-          stored += refs.length;
-          continue;
-        }
-        // A .pptx deck converts chosen slide(s) to SVG assets the same way, via the
-        // lazily-loaded pptx-import chunk (fflate + the engine reader, not pdf-lib).
-        if (isPptxUpload(file)) {
-          const { ingestPptxAsSvgAssets } = await import('../views/pptx-import.ts');
-          const refs = await ingestPptxAsSvgAssets(host, file, {
-            mode: 'multi',
-            warn: (m) => announce(m, { assertive: true }),
-          });
-          stored += refs.length;
-          continue;
-        }
-        // The trim question, then the ingest - in that order, and with the answer's
-        // file, never the one the loop started with (offerTrim's doc comment says why).
-        const answered = await offerTrim(file);
-        if (!answered) continue;   // backed out of the card: this file is skipped
-        await storeUserUpload(host, answered, { sourceHint: 'drop' });
-        stored++;
-      } catch (err) {
-        host.log('error', 'Upload failed', { file: file.name, error: String(err) });
-        // Cap/quota errors carry a user-ready message; prefix only the rest.
-        announce((err as { code?: unknown }).code ? (err as Error).message : `Upload failed: ${(err as Error).message}`, { assertive: true });
-      }
-    }
-    if (!stored) return;   // nothing landed; runIngest's finally restores the zone
-    playSfx('drop');
-    announce(`Added ${stored} file${stored === 1 ? '' : 's'} to your uploads.`);
-    await opts.onAdded?.(stored);
+  async function ingestLoop(files: File[]): Promise<void> {
+    const { importToLibrary } = await import('./library-import.ts');
+    const warn = (m: string): void => announce(m, { assertive: true });
+    const { ids } = await importToLibrary(host, { storeUserUpload, isPdfUpload, isPptxUpload }, files, {
+      prepare: offerTrim,
+      // A PDF, .ai or deck converts chosen pages to SVG assets, in lazy chunks.
+      // Cancelling the page dialog stores nothing for that file.
+      pages: async (file, kind) => (kind === 'pdf'
+        ? await (await import('../views/pdf-import.ts')).ingestPdfAsSvgAssets(host, file, { mode: 'multi', warn })
+        : await (await import('../views/pptx-import.ts')).ingestPptxAsSvgAssets(host, file, { mode: 'multi', warn })).map(ref => ref.id),
+    });
+    if (ids.length) await opts.onAdded?.(ids.length);
   }
 
   const ac = new AbortController();
@@ -261,6 +224,13 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
     const files = [...(input.files ?? [])];
     input.value = ''; // allow re-selecting the same file after an error
     void ingestFiles(files);
+  }, { signal });
+  container.querySelector('[data-updz-folder]')?.addEventListener('click', () => {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.webkitdirectory = true;
+    picker.addEventListener('change', () => void ingestFiles([...(picker.files ?? [])]), { once: true });
+    picker.click();
   }, { signal });
   // Drag-and-drop onto the zone. dragover MUST preventDefault or the drop never fires;
   // only file drags count (dragging some page image around shouldn't light it up).
@@ -278,12 +248,13 @@ export function mountUploadDropzone(container: HTMLElement, host: PickerHost, op
     if (!e.dataTransfer?.files.length) return;
     e.preventDefault();
     zone.classList.remove('is-dragover');
-    void ingestFiles([...e.dataTransfer.files]);
+    droppedFiles(e.dataTransfer).then(({ files }) => ingestFiles(files),
+      () => announce(t('That folder could not be read.'), { assertive: true }));
   }, { signal });
 
   // Reveal-on-click URL entry (opts.allowUrl). Shares the module-level single-
   // flight guard with drops, so a URL add and a drop never run at once.
-  const urlToggle = container.querySelector<HTMLButtonElement>('.updz-url-toggle');
+  const urlToggle = container.querySelector<HTMLButtonElement>('[data-updz-url]');
   const urlForm = container.querySelector<HTMLFormElement>('.updz-url-form');
   const urlInput = container.querySelector<HTMLInputElement>('.updz-url-input');
   const urlError = container.querySelector<HTMLElement>('.updz-url-error');

@@ -34,7 +34,7 @@ const done = new Set<string>();
 let running = false;
 
 /** Run `step` on idle slices until it reports done or work stops being allowed. */
-function onIdle(step: (deadline: () => boolean) => Promise<boolean>): void {
+export function onIdle(step: (deadline: () => boolean) => Promise<boolean>): void {
   if (typeof window === 'undefined' || typeof document === 'undefined' || typeof window.addEventListener !== 'function') return;
   const idle = (window as Window & { requestIdleCallback?: (cb: (d: { timeRemaining(): number }) => void, o?: { timeout: number }) => number }).requestIdleCallback;
   const schedule = (fn: () => void): void => { if (idle) idle(() => fn(), { timeout: 5000 }); else later(fn, 400); };

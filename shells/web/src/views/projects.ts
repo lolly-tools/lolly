@@ -49,7 +49,7 @@ import { showUndoToast, flushUndoToasts } from '../lib/undo-toast.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import {
-  actionTile, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
+  actionTile, assetPicture, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
   isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes,
   type MemberPreview, type FolderTileOpts,
 } from '../folder-tiles.ts';
@@ -113,9 +113,7 @@ import type { BatchFile } from '../pro/batch.ts';
 interface ProjectsHost extends HostV1 {
   state: WebStateAPI;
   assets: HostV1['assets'] & {
-    // `type` is read here to keep the non-visual user assets (fonts, tokens, ICC
-    // profiles) out of surfaces that tile the list as images.
-    _listUserAssets(): Promise<ReadonlyArray<{ id: string; type: string }>>;
+    _listUserAssets(): Promise<readonly AssetRef[]>;
     _deleteUserAsset(id: string): Promise<void>;
   };
   profile: HostV1['profile'] & { set(profile: object): Promise<unknown> };
@@ -391,9 +389,15 @@ export async function mountProjects(
   // reconciles the membership on the next pass.
   async function resolveImages(): Promise<void> {
     const refs = [...new Set(folders.flatMap(f => f.items.filter(i => i.type === 'image').map(i => i.ref)))];
-    const resolved = await Promise.all(refs.map(ref =>
-      host.assets.get(ref).then(r => [ref, r] as const).catch(() => null)));
+    // One read for all uploads: a folder can hold thousands of photos.
+    const uploads = refs.some(ref => ref.startsWith('user/'))
+      ? new Map((await (host as ProjectsHost).assets._listUserAssets().catch(() => [])).map(r => [r.id, r])) : null;
+    const resolved = await Promise.all(refs.map(async ref => {
+      const known = uploads?.get(ref) ?? await host.assets.get(ref).catch(() => null);
+      return known && [ref, known] as const;
+    }));
     imageRefs = new Map(resolved.filter(Boolean) as [string, AssetRef][]);
+    await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(imageRefs.values());
   }
 
   // Rebuild the derived indices from the freshly-loaded folders/entries. One linear pass
@@ -2229,7 +2233,7 @@ export async function mountProjects(
       const imgOwner = img?.url ? ownerByRef.get(ref) : null;
       // Only show it with a valid href (its folder); without one the featured strip would fall
       // back to a dead #/tool/<ref> route, so an owner-less image is simply left off the strip.
-      if (img?.url && imgOwner) out.push({ id: ref, name: String(img.meta?.name ?? ''), preview: img.url, href: '#/p/' + imgOwner.id, featured: { blurb: t('Image') } });
+      if (img && imgOwner && assetPicture(img)) out.push({ id: ref, name: String(img.meta?.name ?? ''), preview: assetPicture(img)!, href: '#/p/' + imgOwner.id, featured: { blurb: t('Image') } });
     }
     return out;
   }

@@ -14,6 +14,7 @@ import { showDropRejectedToast } from './projects-move-toast.ts';
 import type { PickerHost } from './picker.ts';
 import type { DropChooserHooks } from '../lib/drop-router.ts';
 import { holdEarlyDrops } from '../lib/drop-early.ts';
+import { droppedFiles } from '../lib/dropped-files.ts';
 import { announce } from '../a11y.ts';
 import { t, tRaw } from '../i18n.ts';
 
@@ -118,8 +119,18 @@ export function sharedDropTarget(hash: string): { projectId: string; folderId: s
 
 const isLolly = (file: File): boolean => /\.lolly$/i.test(file.name);
 
+/** Add files to the library and file each one in `folderId`, when there is one. */
+async function importIntoFolder(o: ProjectsDropContext, folderId: string | null, files: readonly File[]): Promise<void> {
+  const [picker, { importToLibrary }] = await Promise.all([import('./picker.ts'), import('../lib/library-import.ts')]);
+  await importToLibrary(o.host, picker, files, {
+    ...(folderId ? { onStored: (id: string) => o.addToFolder(folderId, id) } : {}),
+    announceAdded: sayAdded,
+  });
+}
+
+const sayAdded = (n: number): void => announce(n === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n }));
+
 export function projectsDropHooks(o: ProjectsDropContext): DropChooserHooks {
-  const sayAdded = (n: number): void => announce(n === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n }));
   return {
     hint: () => (sharedDropTarget(window.location.hash) || o.folderTarget() ? t('Drop to add to this folder') : ''),
     async direct(files) {
@@ -146,19 +157,7 @@ export function projectsDropHooks(o: ProjectsDropContext): DropChooserHooks {
       }
       const folderId = o.folderTarget();
       if (!folderId) return false;
-      const { storeUserUpload } = await import('./picker.ts');
-      let added = 0;
-      for (const file of files) {
-        try {
-          const stored = await storeUserUpload(o.host, file, { sourceHint: 'drop' });
-          await o.addToFolder(folderId, stored.id);
-          added++;
-        } catch (error) {
-          const message = (error as { code?: unknown }).code ? (error as Error).message : tRaw('Upload failed: {message}', { message: (error as Error).message });
-          announce(message, { assertive: true });
-        }
-      }
-      if (added) sayAdded(added);
+      await importIntoFolder(o, folderId, files);
       if (o.mounted()) await o.refresh();
       return true;
     },
@@ -208,23 +207,7 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
     Boolean(dt?.types?.includes('Files') && !dt.types.some(type => type === 'application/x-lolly-local-items' || type.startsWith('text/lolly-')));
 
   const ingestLocalFolderDrop = async (folderId: string | null, rawFiles: readonly File[]): Promise<void> => {
-    const [{ storeUserUpload }, { expandArchiveFiles, isIgnoredUploadName }] = await Promise.all([
-      import('./picker.ts'),
-      import('../lib/archive-ingest.ts'),
-    ]);
-    const files = (await expandArchiveFiles([...rawFiles])).filter(f => !isIgnoredUploadName(f.name));
-    let added = 0;
-    for (const file of files) {
-      try {
-        const stored = await storeUserUpload(o.host, file, { sourceHint: 'drop' });
-        if (folderId) await o.addToFolder(folderId, stored.id);
-        added++;
-      } catch (error) {
-        const message = (error as { code?: unknown }).code ? (error as Error).message : tRaw('Upload failed: {message}', { message: (error as Error).message });
-        announce(message, { assertive: true });
-      }
-    }
-    if (added) announce(added === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n: added }));
+    await importIntoFolder(o, folderId, rawFiles);
     if (o.mounted()) await o.refresh();
   };
 
@@ -246,7 +229,7 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
         announce(teamFileMessage(error, 'upload'), { assertive: true });
       }
     }
-    if (added) announce(added === 1 ? t('Added 1 file to this folder.') : tRaw('Added {n} files to this folder.', { n: added }));
+    if (added) sayAdded(added);
     if (o.mounted()) await o.refresh();
     return true;
   };
@@ -272,7 +255,7 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
       if (!isExternalFileDrag(e.dataTransfer) || !files.length || files.some(isLolly)) return;
       e.preventDefault();
       e.stopPropagation();
-      void ingestLocalFolderDrop(destId, files);
+      void droppedFiles(e.dataTransfer).then(read => ingestLocalFolderDrop(destId, read.files), () => announce(t('That folder could not be read.'), { assertive: true }));
     }, { signal });
   }
 
@@ -296,7 +279,7 @@ export function wireFolderTileFileDrops(root: HTMLElement, o: ProjectsDropContex
       if (!isExternalFileDrag(e.dataTransfer) || !files.length || files.some(isLolly)) return;
       e.preventDefault();
       e.stopPropagation();
-      void ingestSharedProjectDrop(projectId, subFolder, files);
+      void droppedFiles(e.dataTransfer).then(read => ingestSharedProjectDrop(projectId, subFolder, read.files), () => announce(t('That folder could not be read.'), { assertive: true }));
     }, { signal });
   }
   return ac;

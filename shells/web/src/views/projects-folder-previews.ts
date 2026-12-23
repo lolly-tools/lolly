@@ -8,7 +8,7 @@
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { hasPicture } from '../components/preview-image.ts';
 import { descendantFolderIds, type Folder } from '../folders.ts';
-import { isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
+import { assetPicture, isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
 import { svgDataUrl } from '../lib/format.ts';
 import { embeddablePictureSrc } from '../lib/session-picture.ts';
 
@@ -25,7 +25,8 @@ export function resolveVisualMemberPreview(
     return null;
   }
   const img = imageRefs.get(ref);
-  return img?.url ? { url: img.url } : null;
+  const url = img && assetPicture(img);
+  return url ? { url } : null;
 }
 
 /**
