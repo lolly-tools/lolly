@@ -382,41 +382,68 @@ impl Receipt {
     fn copy_of(&self, name: &str) -> PathBuf {
         self.dir.join(name.rsplit('/').next().unwrap_or(name))
     }
-    /// Made beside the old record and swapped in whole, so a full disk leaves the old one.
-    fn save(&self, base: &Path, files: &[(String, Vec<u8>)]) -> Result<(), String> {
+    fn beside(&self, end: &str) -> Receipt {
+        Receipt { dir: self.dir.with_extension(end) }
+    }
+    /// The next record, made beside the old one before any file is written. While it is
+    /// there, `recover` can undo what an interrupted run left behind.
+    fn stage(&self, base: &Path, files: &[(String, Vec<u8>)]) -> Result<(), String> {
         let text = |e: std::io::Error| e.to_string();
-        let next = Receipt { dir: self.dir.with_extension("new") };
-        let old = self.dir.with_extension("old");
-        let _ = std::fs::remove_dir_all(&next.dir);
-        let _ = std::fs::remove_dir_all(&old);
+        let next = self.beside("new");
         std::fs::create_dir_all(&next.dir).map_err(text)?;
         for (name, bytes) in files {
             write_atomic(&next.copy_of(name), bytes).map_err(text)?;
         }
-        write_atomic(&next.dir.join("index"), index_text(base, files.iter().map(|(name, _)| name.as_str())).as_bytes()).map_err(text)?;
+        write_atomic(&next.dir.join("index"), index_text(base, files.iter().map(|(name, _)| name.as_str())).as_bytes()).map_err(text)
+    }
+    fn commit(&self) -> Result<(), String> {
+        let (next, old) = (self.beside("new"), self.beside("old"));
         let had = self.dir.exists();
         if had {
-            std::fs::rename(&self.dir, &old).map_err(text)?;
+            std::fs::rename(&self.dir, &old.dir).map_err(|e| e.to_string())?;
         }
         if let Err(e) = std::fs::rename(&next.dir, &self.dir) {
             if had {
-                let _ = std::fs::rename(&old, &self.dir);
+                let _ = std::fs::rename(&old.dir, &self.dir);
             }
             return Err(e.to_string());
         }
-        let _ = std::fs::remove_dir_all(&old);
+        let _ = std::fs::remove_dir_all(&old.dir);
         Ok(())
     }
-    /// The new files Lolly is about to write. After a crash this is what tells a file it
-    /// left behind from one the person put there.
-    fn plan(&self) -> PathBuf {
-        self.dir.with_extension("plan")
+    /// Undo a run that stopped half way, so the files match the record again.
+    fn recover(&self) {
+        let (next, old) = (self.beside("new"), self.beside("old"));
+        if old.dir.exists() {
+            if self.dir.exists() {
+                let _ = std::fs::remove_dir_all(&old.dir);
+            } else {
+                let _ = std::fs::rename(&old.dir, &self.dir);
+            }
+        }
+        if let Some((base, _)) = next.index() {
+            let written = self.files();
+            let made: Vec<_> = next.files().into_iter().filter(|file| self.base().as_deref() != Some(&base) || !written.contains(file)).collect();
+            if remove_untouched(&base, &made) == Removed::Failed {
+                return; // Something holds the file open; the next run tries again.
+            }
+            for (name, bytes) in &written {
+                let from = base.join(name);
+                let left = aside_names(&from).find(|at| missing(&from) && untouched(at, bytes));
+                if let Some(at) = left {
+                    Aside { from, at }.put_back();
+                }
+            }
+        }
+        let _ = std::fs::remove_dir_all(&next.dir);
     }
-    fn planned(&self, base: &Path, name: &str) -> bool {
-        std::fs::read_to_string(self.plan()).is_ok_and(|text| {
-            let mut lines = text.lines();
-            lines.next() == Some(&*base.to_string_lossy()) && lines.any(|line| line == name)
-        })
+    /// The records of one app, with any half-done run undone first.
+    fn recover_all(data: &Path, app: &App) {
+        let Ok(entries) = std::fs::read_dir(data.join("creative-apps").join(&app.id)) else { return };
+        let mut names: Vec<PathBuf> = entries.flatten().map(|entry| entry.path().with_extension("")).collect();
+        names.sort();
+        names.dedup();
+        names.into_iter().for_each(|dir| Receipt { dir }.recover());
     }
 }
 
@@ -429,10 +456,14 @@ fn index_text<'a>(base: &Path, names: impl Iterator<Item = &'a str>) -> String {
     text
 }
 
-/// Whether the file on disk is still the one Lolly wrote.
+/// Whether the file on disk is still the one Lolly wrote, or an error when it cannot be read.
+fn compare(path: &Path, written: &[u8]) -> std::io::Result<bool> {
+    let meta = std::fs::symlink_metadata(path)?;
+    Ok(meta.is_file() && meta.len() == written.len() as u64 && std::fs::read(path)? == written)
+}
+
 fn untouched(path: &Path, written: &[u8]) -> bool {
-    std::fs::symlink_metadata(path).map(|m| m.is_file() && m.len() == written.len() as u64).unwrap_or(false)
-        && std::fs::read(path).map(|bytes| bytes == written).unwrap_or(false)
+    compare(path, written).unwrap_or(false)
 }
 
 fn state_of(base: Option<&Path>, receipt: &Receipt, wanted: &[(String, Vec<u8>)]) -> &'static str {
@@ -488,30 +519,36 @@ struct Aside {
     at: PathBuf,
 }
 
+fn aside_names(from: &Path) -> impl Iterator<Item = PathBuf> + use<> {
+    let from = from.to_path_buf();
+    let name = from.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    (0..100).map(move |n| from.with_file_name(format!("{name}.lolly-{n}")))
+}
+
 impl Aside {
     fn take(from: PathBuf) -> std::io::Result<Self> {
-        let name = from.file_name().unwrap_or_default().to_string_lossy().into_owned();
-        let at = (0..100).map(|n| from.with_file_name(format!("{name}.lolly-{n}"))).find(|at| missing(at));
-        let at = at.ok_or(ErrorKind::AlreadyExists)?;
+        let at = aside_names(&from).find(|at| missing(at)).ok_or(ErrorKind::AlreadyExists)?;
         std::fs::rename(&from, &at)?;
         Ok(Aside { from, at })
     }
+    /// A file saved under the first name meanwhile wins, and this one stays beside it.
     fn put_back(self) {
-        if missing(&self.from) {
+        // A second name for the same file never replaces one. Some disks have no such thing.
+        let linked = std::fs::hard_link(&self.at, &self.from);
+        if linked.is_ok() {
+            let _ = std::fs::remove_file(&self.at);
+        } else if missing(&self.from) {
             let _ = std::fs::rename(&self.at, &self.from);
         }
     }
     /// Delete it, unless it changed after all.
     fn discard(self, written: &[u8]) -> Removed {
-        if !untouched(&self.at, written) {
-            self.put_back();
-            return Removed::KeptEdits;
-        }
-        if std::fs::remove_file(&self.at).is_ok() {
+        let same = compare(&self.at, written);
+        if same.as_ref().is_ok_and(|same| *same) && std::fs::remove_file(&self.at).is_ok() {
             return Removed::All;
         }
         self.put_back();
-        Removed::Failed
+        if matches!(same, Ok(false)) { Removed::KeptEdits } else { Removed::Failed }
     }
 }
 
@@ -530,7 +567,7 @@ fn add_files(app: &App, base: &Path, receipt: &Receipt, files: &[(String, Vec<u8
     };
     // The bytes each file holds now, or none for a new one.
     let mut before: Vec<Option<&[u8]>> = Vec::new();
-    for (name, bytes) in files {
+    for (name, _) in files {
         let path = base.join(name);
         if missing(&path) {
             before.push(None);
@@ -538,8 +575,7 @@ fn add_files(app: &App, base: &Path, receipt: &Receipt, files: &[(String, Vec<u8
         }
         // A new version of an app can bring its own copy of the old version's folder.
         let recorded = written.iter().find(|(n, old)| n == name && untouched(&path, old)).map(|(_, old)| old.as_slice());
-        let left = || (receipt.planned(base, name) && untouched(&path, bytes)).then_some(bytes.as_slice());
-        before.push(Some(recorded.or_else(left).ok_or_else(|| mine(name))?));
+        before.push(Some(recorded.ok_or_else(|| mine(name))?));
     }
     for (name, _) in files {
         make_folder(base.join(name).parent().ok_or("The app's folder was not found.")?, base)?;
@@ -547,11 +583,10 @@ fn add_files(app: &App, base: &Path, receipt: &Receipt, files: &[(String, Vec<u8
             return Err("The app's folder is a link, so Lolly left it alone.".into());
         }
     }
-    std::fs::create_dir_all(receipt.dir.parent().ok_or("Lolly's folder was not found.")?).map_err(|e| e.to_string())?;
-    let fresh = files.iter().zip(&before).filter(|(_, was)| was.is_none()).map(|((name, _), _)| name.as_str());
-    let left = files.iter().map(|(name, _)| name.as_str()).filter(|name| receipt.planned(base, name));
-    let plan = index_text(base, fresh.chain(left.collect::<Vec<_>>()));
-    write_atomic(&receipt.plan(), plan.as_bytes()).map_err(|e| e.to_string())?;
+    if let Err(e) = receipt.stage(base, files) {
+        let _ = std::fs::remove_dir_all(receipt.beside("new").dir);
+        return Err(e);
+    }
 
     let mut asides: Vec<(Aside, &[u8])> = Vec::new();
     let mut made: Vec<(String, Vec<u8>)> = Vec::new();
@@ -572,15 +607,14 @@ fn add_files(app: &App, base: &Path, receipt: &Receipt, files: &[(String, Vec<u8
             create(&path, bytes)?;
             made.push((name.clone(), bytes.clone()));
         }
-        receipt.save(base, files)
+        receipt.commit()
     };
     if let Err(e) = write() {
         remove_untouched(base, &made);
         asides.into_iter().for_each(|(aside, _)| aside.put_back());
-        let _ = std::fs::remove_file(receipt.plan());
+        let _ = std::fs::remove_dir_all(receipt.beside("new").dir);
         return Err(e);
     }
-    let _ = std::fs::remove_file(receipt.plan());
     for (aside, was) in asides {
         // Changed at the very last moment: the new file has the name, and theirs stays beside it.
         aside.discard(was);
@@ -589,7 +623,12 @@ fn add_files(app: &App, base: &Path, receipt: &Receipt, files: &[(String, Vec<u8
     // system can lose its last logo.
     if let Some(old) = old {
         let gone: Vec<_> = written.into_iter().filter(|(name, _)| old != base || !files.iter().any(|(kept, _)| kept == name)).collect();
-        remove_untouched(&old, &gone);
+        // One that could not be deleted stays on the record, so the next run tries again.
+        let held: Vec<_> = gone.into_iter().filter(|file| remove_untouched(&old, std::slice::from_ref(file)) == Removed::Failed).collect();
+        if !held.is_empty() && old == base {
+            receipt.stage(base, &[files, &held].concat())?;
+            receipt.commit()?;
+        }
     }
     Ok(())
 }
@@ -610,10 +649,14 @@ fn remove_untouched(folder: &Path, written: &[(String, Vec<u8>)]) -> Removed {
         let path = folder.join(name);
         let one = if missing(&path) {
             Removed::All
-        } else if !plain_path(folder, name) || !untouched(&path, bytes) {
+        } else if !plain_path(folder, name) {
             Removed::KeptEdits
         } else {
-            Aside::take(path).map_or(Removed::Failed, |aside| aside.discard(bytes))
+            match compare(&path, bytes) {
+                Ok(true) => Aside::take(path).map_or(Removed::Failed, |aside| aside.discard(bytes)),
+                Ok(false) => Removed::KeptEdits,
+                Err(_) => Removed::Failed,
+            }
         };
         worst = worst.max(one);
     }
@@ -761,6 +804,7 @@ pub async fn creative_apps_detect<R: tauri::Runtime>(app: tauri::AppHandle<R>, b
         installed(&home)
             .into_iter()
             .map(|app| {
+                Receipt::recover_all(&data, app);
                 let receipt = Receipt::new(&data, app, &brand.slug);
                 let wanted = wanted_files(app, sub_for(app, HERE), &brand, &receipt);
                 let state = state_of(base_here(app, &home).as_deref(), &receipt, &wanted);
@@ -781,6 +825,7 @@ pub async fn creative_app_add<R: tauri::Runtime>(app: tauri::AppHandle<R>, app_i
     tauri::async_runtime::spawn_blocking(move || {
         check_brand(target, &brand)?;
         let _one = BUSY.lock();
+        Receipt::recover_all(&data, target);
         if update && Receipt::all(&data, target).is_empty() {
             return Ok(());
         }
@@ -798,6 +843,7 @@ pub async fn creative_app_remove<R: tauri::Runtime>(app: tauri::AppHandle<R>, ap
     let data = data_dir(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _one = BUSY.lock();
+        Receipt::recover_all(&data, target);
         remove_files(target, &Receipt::all(&data, target))
     })
     .await
@@ -961,13 +1007,85 @@ mod tests {
         assert!(add_files(app, &r.base, &receipt, &files(app, PALETTE)).is_err());
         assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 0);
         fs::remove_file(r.data.join("creative-apps/blender")).unwrap();
-        // The same bytes are the person's own unless Lolly had planned to write them.
+        // The same bytes with no record are the person's own.
         fs::write(r.folder.join("lolly_brand.gpl"), PALETTE).unwrap();
         assert!(add_files(app, &r.base, &receipt, &files(app, PALETTE)).is_err());
-        fs::create_dir_all(receipt.dir.parent().unwrap()).unwrap();
-        fs::write(receipt.plan(), index_text(&r.base, [format!("{}/lolly_brand.gpl", app.mac.sub).as_str()].into_iter())).unwrap();
-        add_files(app, &r.base, &receipt, &files(app, PALETTE)).unwrap();
-        assert_eq!(state_of(Some(&r.base), &receipt, &files(app, PALETTE)), "current");
+        assert!(r.folder.join("lolly_brand.gpl").exists());
+    }
+
+    /// Everything below `dir`, as text.
+    fn tree(dir: &Path) -> Vec<String> {
+        let mut all: Vec<String> = Vec::new();
+        for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() { all.extend(tree(&path)) } else { all.push(format!("{} {}", path.display(), fs::read_to_string(&path).unwrap())) }
+        }
+        all.sort();
+        all
+    }
+
+    #[test]
+    fn a_run_that_stopped_at_any_step_is_undone_by_the_next() {
+        let app = app_named("blender").unwrap();
+        // First time: the script and the palette are there, and the record is not.
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        let first = files(app, PALETTE);
+        receipt.stage(&r.base, &first).unwrap();
+        fs::create_dir_all(&r.folder).unwrap();
+        for (name, bytes) in &first {
+            fs::write(r.base.join(name), bytes).unwrap();
+        }
+        Receipt::recover_all(&r.data, app);
+        assert!(tree(&r.base).is_empty(), "{:?}", tree(&r.base));
+        assert!(tree(&r.data).is_empty());
+
+        add_files(app, &r.base, &receipt, &first).unwrap();
+        let (app_before, data_before) = (tree(&r.base), tree(&r.data));
+        let newer = files(app, NEWER);
+        let palette = r.folder.join("lolly_brand.gpl");
+        for step in 0..4 {
+            receipt.stage(&r.base, &newer).unwrap();
+            if step > 0 {
+                Aside::take(palette.clone()).unwrap();
+            }
+            if step > 1 {
+                fs::write(&palette, NEWER).unwrap();
+            }
+            if step > 2 {
+                fs::rename(&receipt.dir, receipt.beside("old").dir).unwrap();
+            }
+            Receipt::recover_all(&r.data, app);
+            assert_eq!(tree(&r.base), app_before, "step {step}");
+            assert_eq!(tree(&r.data), data_before, "step {step}");
+        }
+        add_files(app, &r.base, &receipt, &newer).unwrap();
+        assert_eq!(state_of(Some(&r.base), &receipt, &newer), "current");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_cannot_be_read_or_deleted_yet_is_not_forgotten() {
+        use std::os::unix::fs::PermissionsExt;
+        let app = app_named("inkscape").unwrap();
+        let r = rig(app);
+        let receipt = Receipt::new(&r.data, app, "demo");
+        let mode = |path: &Path, mode: u32| fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+        add_files(app, &r.base, &receipt, &files_for(app, &app.mac.sub, &Brand { symbols: Some(SYMBOLS.into()), ..brand(PALETTE) })).unwrap();
+        let library = r.base.join("symbols/lolly-demo.svg");
+        mode(&library, 0o000);
+        if fs::read(&library).is_ok() {
+            return; // root reads everything
+        }
+        // The brand lost its logos, and the library could not be deleted.
+        let one = files(app, NEWER);
+        add_files(app, &r.base, &receipt, &one).unwrap();
+        assert!(library.exists());
+        assert!(remove_files(app, &Receipt::all(&r.data, app)).is_err());
+        assert!(receipt.index().is_some());
+        mode(&library, 0o644);
+        remove_files(app, &Receipt::all(&r.data, app)).unwrap();
+        assert!(!library.exists());
     }
 
     #[cfg(unix)]
@@ -1103,14 +1221,14 @@ mod tests {
         assert!(add_files(app, &r.base, &receipt, &newer).is_err());
         assert_eq!(fs::read_to_string(&library).unwrap(), "mine");
         assert_eq!(fs::read_to_string(r.folder.join("lolly-demo.gpl")).unwrap(), PALETTE);
-        // The same when the last step fails: a file stands where the new record is made.
+        // The same when the last step fails: a folder stands where the old record goes.
         fs::write(&library, SYMBOLS).unwrap();
-        fs::write(receipt.dir.with_extension("new"), "in the way").unwrap();
+        fs::create_dir_all(receipt.beside("old").dir.join("x")).unwrap();
         assert!(add_files(app, &r.base, &receipt, &newer).is_err());
         assert_eq!(fs::read_to_string(r.folder.join("lolly-demo.gpl")).unwrap(), PALETTE);
         assert_eq!(state_of(Some(&r.base), &receipt, &with(PALETTE, SYMBOLS)), "current");
         assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 1);
-        fs::remove_file(receipt.dir.with_extension("new")).unwrap();
+        fs::remove_dir_all(receipt.beside("old").dir).unwrap();
         add_files(app, &r.base, &receipt, &newer).unwrap();
         assert_eq!(state_of(Some(&r.base), &receipt, &newer), "current");
         assert_eq!(fs::read_dir(&r.folder).unwrap().count(), 1);

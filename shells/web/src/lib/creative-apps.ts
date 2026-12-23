@@ -13,7 +13,7 @@ import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { designMaterialOf } from '../../../../engine/src/design-system.ts';
 import { libCategory } from './asset-category.ts';
 import { listLogos, type LogoHost } from './brand-logos.ts';
-import { livePalette } from './live-palette.ts';
+import { bustLivePalette, livePalette } from './live-palette.ts';
 import { sanitizeSvgToString } from '../bridge/svg-sanitize.ts';
 import { splitPalette } from './swatches.ts';
 import { exportSwatches, paletteEntriesToSwatches } from './swatch-export.ts';
@@ -104,10 +104,10 @@ async function brandSymbols(host: HostV1, name: string): Promise<string | null> 
     const batch = await Promise.all(queue.slice(at, at + 12).map(async ({ name: title, url, own }) => {
       try {
         const answer = await fetch(url);
-        // A file that is not there costs only itself. A server or a connection that fails
-        // costs the whole reading, or a bad moment would look like a brand with no logos.
-        if (!answer.ok && answer.status >= 500) throw new Error(`logo ${answer.status}`);
-        if (!answer.ok) return null;
+        // A file that is gone costs only itself. Any other failure costs the whole reading,
+        // or a bad moment would look like a brand with no logos.
+        if (answer.status === 404 || answer.status === 410) return null;
+        if (!answer.ok) throw new Error(`logo ${answer.status}`);
         const text = await answer.text();
         return await sanitizeSvgToString(text).then(svg => ({ name: title, svg }), () => null);
       } finally { if (own) URL.revokeObjectURL(url); }
@@ -126,6 +126,8 @@ export function brandSlug(name: string): string {
 export async function brandPalette(host: HostV1): Promise<BrandPalette | null> {
   // Asked first, because livePalette answers a system with no colours with a stand-in set.
   if (!(await host.tokens?.colors?.())?.length) return null;
+  // Read again each time: the colours can change under the same design system.
+  bustLivePalette(host);
   const [entries, snapshot] = await Promise.all([livePalette(host), host.tokens?.snapshot?.().catch(() => null)]);
   // One line: the name sits on a line of its own in the file.
   const name = (snapshot?.system?.label ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Lolly';
@@ -174,8 +176,8 @@ const inTurn = <T>(work: () => Promise<T>): Promise<T> => {
   return next;
 };
 
-export const detectCreativeApps = async (invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> =>
-  parseCreativeApps(await invoke('creative_apps_detect', { brand: await kit(palette) }));
+const found = async (invoke: TauriInvoke, brand: Awaited<ReturnType<typeof kit>>): Promise<CreativeApp[]> =>
+  parseCreativeApps(await invoke('creative_apps_detect', { brand }));
 
 /** Set while an app is switched on, so a start without one never loads this module. */
 const FOLLOW_KEY = 'lolly-creative-apps';
@@ -194,21 +196,23 @@ export const removeFromCreativeApp = (invoke: TauriInvoke, appId: string): Promi
 
 const isDue = (app: CreativeApp): boolean => app.follows && (app.state === 'none' || app.state === 'older');
 
+/** `done` is false when an app could not be written, or the logos could not be read. */
+const bringUpToDate = (invoke: TauriInvoke, palette: BrandPalette): Promise<{ apps: CreativeApp[]; done: boolean }> => inTurn(async () => {
+  // One reading for the whole run, so what is reported is what was written.
+  const brand = await kit(palette);
+  const apps = await found(invoke, brand);
+  for (const app of apps.filter(isDue)) {
+    await invoke('creative_app_add', { appId: app.id, brand, update: true }).then(() => { app.state = 'current'; }, () => { /* shown as it is, and tried again next time */ });
+  }
+  remember(apps.some(app => app.follows));
+  return { apps, done: !brand.keepSymbols && !apps.some(isDue) };
+});
+
 /**
  * Bring each switched-on app up to date and answer the list as it is now. A file the
  * person changed or deleted stays that way.
  */
-export function updateCreativeApps(invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> {
-  return inTurn(async () => {
-    const apps = await detectCreativeApps(invoke, palette);
-    const brand = apps.some(isDue) ? await kit(palette) : null;
-    for (const app of apps.filter(isDue)) {
-      await invoke('creative_app_add', { appId: app.id, brand, update: true }).then(() => { app.state = 'current'; }, () => { /* shown as it is, and tried again next time */ });
-    }
-    remember(apps.some(app => app.follows));
-    return apps;
-  });
-}
+export const updateCreativeApps = async (invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> => (await bringUpToDate(invoke, palette)).apps;
 
 /** What the files are made from, read cheaply: a change here is the reason to write again. */
 async function brandMark(host: HostV1, palette: BrandPalette): Promise<string> {
@@ -242,9 +246,9 @@ export function keepCreativeApps(host: HostV1, invoke: TauriInvoke): void {
       if (!palette) return;
       const now = await brandMark(host, palette);
       if (now === last) return;
-      const apps = await updateCreativeApps(invoke, palette);
-      // A file another app had open, or logos that could not be read, are tried again.
-      if (!apps.some(isDue) && await palette.symbols().then(() => true, () => false)) last = now;
+      // Forgotten first: a run that half worked is tried again, whatever the brand is by then.
+      last = '';
+      if ((await bringUpToDate(invoke, palette)).done) last = now;
     } catch { /* the next change of window tries again */ } finally { busy = false; }
   };
   window.addEventListener('blur', () => void run());
