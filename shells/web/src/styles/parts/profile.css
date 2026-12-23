@@ -955,7 +955,7 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view .profile-app-row .btn { display: inline-flex; align-items: center; gap: var(--sp-3); }
 .profile-view .profile-app-note { grid-column: 2 / -1; padding-bottom: var(--sp-3); font-size: var(--fs-sm); color: var(--ui-color-text-muted); }
 .profile-view .profile-app-list label + .profile-app-note { display: block; padding: 0 var(--sp-7) var(--sp-4) calc(var(--sp-7) + var(--profile-mark-size) + var(--sp-6)); }
-.profile-view .profile-rows + [data-creative-apps] .profile-app-row:first-child { border-top: 1px solid var(--ui-color-border-default); }
+.profile-view .profile-rows + [data-creative-apps] .profile-app-list > :first-child { border-top: 1px solid var(--ui-color-border-default); }
 /* A colour key as a row's mark (Storage): the bar's swatch, centred in the mark box. */
 .profile-view .profile-mark > .store-chip-sw { margin: auto; width: calc(12px * var(--a11y-fs)); height: calc(12px * var(--a11y-fs)); }
 /* Connected services (plans/129): the service rows' own parts. */

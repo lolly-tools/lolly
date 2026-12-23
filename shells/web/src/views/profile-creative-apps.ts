@@ -12,7 +12,7 @@ import { icon } from '../lib/icons.ts';
 import { isTauriMobileShell, isTauriShell } from '../lib/instance-choice.ts';
 import { tauriInvoke, type TauriInvoke } from '../lib/nearby-boot.ts';
 import {
-  addToCreativeApp, brandPalette, keepCreativeApps, mobilePaletteFiles, PALETTE_FILES, removeFromCreativeApp,
+  addToCreativeApp, brandPalette, keepCreativeApps, mobilePaletteFiles, PALETTE_FILES, PLACED_APPS, removeFromCreativeApp,
   updateCreativeApps, type BrandPalette, type CreativeApp, type PaletteFile, type PaletteFileKind,
 } from '../lib/creative-apps.ts';
 
@@ -32,8 +32,9 @@ function appRow(app: CreativeApp, symbols: boolean): string {
 }
 
 function fileRow(file: PaletteFile, found: ReadonlySet<string>, share: boolean): string {
-  // An app with its own row above needs no file.
-  const apps = file.apps.filter(name => !found.has(name));
+  // An app with its own row above needs no file, and once Lolly has found some apps, one
+  // the computer does not have needs no offer.
+  const apps = file.apps.filter(name => !found.size || !PLACED_APPS.has(name));
   if (!apps.length) return '';
   const names = apps.join(', ');
   const label = tRaw(share ? 'Share {file} with {apps}' : 'Download {file} for {apps}', { file: file.ext, apps: names });

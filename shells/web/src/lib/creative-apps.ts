@@ -48,6 +48,9 @@ export const PALETTE_FILES: readonly PaletteFile[] = [
   { kind: 'blender', apps: ['Blender'], ext: '.zip' },
 ];
 
+/** The apps the desktop app can find and fill (shells/tauri-shared/creative-apps/apps.json). */
+export const PLACED_APPS: ReadonlySet<string> = new Set(['GIMP', 'Inkscape', 'Krita', 'LibreOffice', 'Blender']);
+
 /** The same for the apps that exist on a phone or tablet. */
 export function mobilePaletteFiles(ua: string): PaletteFile[] {
   const adobe: PaletteFile = { kind: 'ase', apps: ['Affinity', 'Photoshop', 'Illustrator'], ext: '.ase' };

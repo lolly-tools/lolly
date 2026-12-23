@@ -51,8 +51,9 @@ test('one switch adds the files and a refusal shows under its own row', async ()
     if (command === 'creative_app_add') { app = { ...app, state: 'current', follows: true }; return null; }
     app = { ...app, state: 'none', follows: false }; throw 'Some files in GIMP have your own changes, so Lolly left them there.';
   }) as never);
-  // GIMP has its own row, so the file row leaves it out.
-  assert.doesNotMatch(body.querySelector('[data-creative-file="gpl"]')!.closest('li')!.textContent!, /GIMP/);
+  // Lolly found an app, so only the apps it cannot find are offered a file.
+  assert.match(body.querySelector('[data-creative-file="gpl"]')!.closest('li')!.textContent!, /^\s*Scribus\s*\.gpl\s*$/);
+  assert.equal(body.querySelector('[data-creative-file="symbols"]'), null);
   assert.equal(calls.some(([name]) => name === 'creative_app_add'), false, 'nothing is written before the switch');
   await flip(body, 'gimp');
   assert.match(body.querySelector('[data-creative-app="gimp"] .profile-app-note')!.textContent!, /^Added, and kept up to date/);
@@ -73,6 +74,22 @@ test('a switched-on app is brought up to date; an edited, deleted or unasked one
     return [row('gimp', 'older', true), row('krita', 'none', true), row('inkscape', 'none', false), row('libreoffice', 'edited', true), row('blender', 'gone', true)];
   }) as never);
   assert.deepEqual(added, ['gimp', 'krita']);
+});
+
+test('a phone shares the file with the app, and saves it where nothing can be shared', async () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'iPhone', maxTouchPoints: 5 }, configurable: true });
+  const shared: string[] = [];
+  const phone = { ...host, export: { ...host.export, canShare: () => true, share: async (_b: Blob, o: { filename: string }) => { shared.push(o.filename); return true; } } } as unknown as HostV1;
+  try {
+    const body = document.createElement('div'); document.body.replaceChildren(body);
+    await mountCreativeApps(body, phone, null);
+    assert.deepEqual([...body.querySelectorAll<HTMLElement>('[data-creative-file]')].map(b => [b.dataset.creativeFile, b.textContent]), [['procreate', 'Share'], ['ase', 'Share']]);
+    const before = downloads.length;
+    body.querySelector<HTMLButtonElement>('[data-creative-file="procreate"]')!.click(); await settle();
+    assert.deepEqual(shared, ['demo.swatches']);
+    assert.equal(downloads.length, before);
+  } finally { Object.defineProperty(globalThis, 'navigator', real); }
 });
 
 test('a failed search still leaves the files', async () => {
