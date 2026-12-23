@@ -2091,6 +2091,9 @@ html[data-theme='dark'] .form-page .campaign:before {
   opacity: 0.18;
 }
 .form-tools {
+  max-width: 76.75rem;
+  box-sizing: border-box;
+  margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2113,6 +2116,10 @@ html[data-theme='dark'] .form-page .campaign:before {
 .docs-reader--landing:has(.form-page) .docs-sitemap-slot {
   box-sizing: border-box;
   padding: 1.5rem 1.5rem calc(6rem + var(--safe-bottom, 0px));
+}
+.form-tools .footer-sitemap a.sitemap-title,
+.docs-reader--landing:has(.form-page) .sitemap-title {
+  border: none;
 }
 .form-tools .sitemap-disclosure,
 .docs-reader--landing:has(.form-page) .sitemap-disclosure {

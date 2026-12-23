@@ -539,7 +539,8 @@ export async function mountDocs(
   // and every card is open on both surfaces.
   if (isLanding && node.querySelector('.form-page')) {
     adaptLandingLinks(node);
-    scope.add(mountForm(node, (source, container) => {
+    // The reader places the sitemap beside the article, in its own slot.
+    scope.add(mountForm(viewEl, (source, container) => {
       const content = document.createDocumentFragment();
       for (const child of source.childNodes) content.append(child.cloneNode(true));
       return mountModal(content, {
