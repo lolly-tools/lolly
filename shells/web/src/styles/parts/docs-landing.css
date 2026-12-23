@@ -1597,133 +1597,35 @@ html[data-a11y-motion="reduce"] .persona-tabs img{transition:none}
   .lane-mascot[data-shot]{margin:0;margin-inline-start:1rem;margin-block-end:.5rem}
 }
 
-/* ── beat 4a: integrations logo grid (CSS-only filter + hover + tap) ───── */
-.integrations-section{padding:.5rem 1.5rem 3.5rem}
-.integrations-inner{max-width:1120px;margin:0 auto;position:relative}
-.int-head{text-align:center;margin-bottom:1.25rem}
-.int-heading{font-size:1.55rem;font-weight:800;text-transform:none;letter-spacing:0;margin:0 0 .35rem;color:var(--text)}
-.int-sub{margin:0;font-size:.95rem;color:var(--muted)}
-.int-filter-radio,.int-pick-radio{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-.int-filters{--int-filter-active-shadow:inset 0 1px 0 rgb(255 255 255 / .72),0 4px 12px -6px color-mix(in oklab,var(--green) 60%,transparent);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:100%;margin:0 auto 1.4rem;padding:5px;border-radius:999px;background:color-mix(in oklab,var(--page) 74%,hsl(var(--primary)) 8%);border:1px solid color-mix(in oklab,var(--border) 68%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255 / .68),0 8px 24px -14px rgb(0 0 0 / .24);-webkit-backdrop-filter:blur(16px) saturate(1.45);backdrop-filter:blur(16px) saturate(1.45)}
-html[data-theme="dark"] .int-filters{--int-filter-active-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 6px 14px -6px rgb(0 0 0 / .55);background:color-mix(in oklab,var(--page) 60%,rgb(255 255 255 / .05));box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 10px 26px -14px rgb(0 0 0 / .58)}
-.int-filter-pill{padding:.44rem .95rem;border-radius:999px;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background var(--dur-fast,150ms) ease,color var(--dur-fast,150ms) ease,box-shadow var(--dur-fast,150ms) ease}
-.int-filter-pill:hover{color:var(--text)}
-#int-cat-all:checked ~ .int-filters label[for="int-cat-all"],
-#int-cat-design:checked ~ .int-filters label[for="int-cat-design"],
-#int-cat-storage:checked ~ .int-filters label[for="int-cat-storage"],
-#int-cat-automate:checked ~ .int-filters label[for="int-cat-automate"]{color:var(--text);background:color-mix(in oklab,var(--green) 24%,var(--page));box-shadow:var(--int-filter-active-shadow)}
-#int-cat-all:focus-visible ~ .int-filters label[for="int-cat-all"],
-#int-cat-design:focus-visible ~ .int-filters label[for="int-cat-design"],
-#int-cat-storage:focus-visible ~ .int-filters label[for="int-cat-storage"],
-#int-cat-automate:focus-visible ~ .int-filters label[for="int-cat-automate"]{outline:2px solid var(--green);outline-offset:2px}
-#int-cat-design:checked ~ .int-grid .int-tile:not([data-cat="design"]),
-#int-cat-storage:checked ~ .int-grid .int-tile:not([data-cat="storage"]),
-#int-cat-automate:checked ~ .int-grid .int-tile:not([data-cat="automate"]){display:none}
-.int-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-@media (max-width:1040px){.int-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:680px){.int-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
-@media (max-width:440px){.int-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.int-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;padding:.95rem .55rem .8rem;border-radius:14px;border:1px solid color-mix(in oklab,var(--border) 72%,transparent);background:color-mix(in oklab,var(--page) 86%,hsl(var(--int-hue,150) 50% 50%) 5%);cursor:pointer;text-align:center;transition:transform var(--dur-base,200ms) ease,border-color var(--dur-fast,150ms) ease,box-shadow var(--dur-base,200ms) ease,background var(--dur-fast,150ms) ease}
-.int-tile:hover{z-index:5;transform:translateY(-2px);border-color:hsl(var(--int-hue,150) 58% 46% / .65);box-shadow:0 12px 26px -14px hsl(var(--int-hue,150) 55% 40% / .45)}
-.int-mark{display:inline-flex;align-items:center;justify-content:center;width:2.55rem;height:2.55rem;border-radius:11px;color:hsl(var(--int-hue,150) 58% 36%);background:hsl(var(--int-hue,150) 68% 50% / .13)}
-html[data-theme="dark"] .int-mark{color:hsl(var(--int-hue,150) 76% 72%);background:hsl(var(--int-hue,150) 68% 55% / .16)}
-.int-mark svg{width:1.45rem;height:1.45rem}
-.int-name{font-size:.82rem;font-weight:700;line-height:1.2;color:var(--text);overflow-wrap:anywhere}
-.int-tag{font-family:'SUSE Mono','SF Mono',monospace;font-size:.63rem;font-weight:600;line-height:1;letter-spacing:.04em;color:var(--muted)}
-.int-pop{position:absolute;left:50%;bottom:calc(100% + 8px);width:12.5rem;padding:.55rem .7rem;border-radius:11px;background:color-mix(in oklab,var(--page) 92%,transparent);border:1px solid color-mix(in oklab,var(--border) 80%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255 / .65),0 14px 32px -12px rgb(0 0 0 / .32);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);font-size:.74rem;line-height:1.35;color:var(--muted);text-align:start;opacity:0;transform:translate(-50%,6px);pointer-events:none;transition:opacity var(--dur-fast,150ms) ease,transform var(--dur-fast,150ms) ease}
-html[data-theme="dark"] .int-pop{background:color-mix(in oklab,var(--page) 88%,rgb(255 255 255 / .05));box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 16px 36px -12px rgb(0 0 0 / .65)}
-.int-pop b{display:block;color:var(--text);font-size:.78rem;margin-bottom:.15rem}
-@media (hover:hover) and (pointer:fine){.int-tile:hover .int-pop{opacity:1;transform:translate(-50%,0)}}
-.int-details{margin-top:1rem}
-.int-detail{display:none;align-items:center;gap:1rem 1.25rem;padding:1rem 1.25rem;border-radius:16px;border:1px solid color-mix(in oklab,hsl(var(--int-hue,150) 50% 45%) 38%,var(--border));background:color-mix(in oklab,var(--page) 84%,hsl(var(--int-hue,150) 55% 50%) 8%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .66),0 12px 30px -18px rgb(0 0 0 / .24);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-html[data-theme="dark"] .int-detail{box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),0 14px 32px -18px rgb(0 0 0 / .6)}
-.int-detail-mark{flex:none;display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:13px;color:hsl(var(--int-hue,150) 58% 36%);background:hsl(var(--int-hue,150) 68% 50% / .16)}
-html[data-theme="dark"] .int-detail-mark{color:hsl(var(--int-hue,150) 76% 74%)}
-.int-detail-mark svg{width:1.7rem;height:1.7rem}
-.int-detail-copy{flex:1 1 auto;min-width:0}
-.int-detail-head{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.15rem}
-.int-detail-head b{font-size:1.05rem;font-weight:800;color:var(--text)}
-.int-detail-badge{font-family:'SUSE Mono','SF Mono',monospace;font-size:.66rem;font-weight:700;padding:.2rem .48rem;border-radius:999px;background:hsl(var(--int-hue,150) 62% 50% / .14);color:hsl(var(--int-hue,150) 56% 32%)}
-html[data-theme="dark"] .int-detail-badge{color:hsl(var(--int-hue,150) 78% 76%)}
-.int-detail-copy p{margin:0;font-size:.9rem;color:var(--muted)}
-.int-detail-link{flex:none;display:inline-flex;align-items:center;gap:.4em;background:hsl(var(--primary));color:hsl(var(--primary-foreground,0 0% 100%));border:1px solid transparent;border-radius:999px;padding:.55rem 1.1rem;font-size:.875rem;font-weight:700;text-decoration:none;white-space:nowrap;backdrop-filter:none;-webkit-backdrop-filter:none;mix-blend-mode:normal;box-shadow:none}
-.int-detail-link:hover{filter:brightness(1.07);text-decoration:none;transform:none;box-shadow:none}
-@media (max-width:640px){.int-detail{flex-wrap:wrap}.int-detail-link{width:100%;justify-content:center}}
-#int-pick-0:checked ~ .int-grid .int-tile:nth-child(1),
-#int-pick-1:checked ~ .int-grid .int-tile:nth-child(2),
-#int-pick-2:checked ~ .int-grid .int-tile:nth-child(3),
-#int-pick-3:checked ~ .int-grid .int-tile:nth-child(4),
-#int-pick-4:checked ~ .int-grid .int-tile:nth-child(5),
-#int-pick-5:checked ~ .int-grid .int-tile:nth-child(6),
-#int-pick-6:checked ~ .int-grid .int-tile:nth-child(7),
-#int-pick-7:checked ~ .int-grid .int-tile:nth-child(8),
-#int-pick-8:checked ~ .int-grid .int-tile:nth-child(9),
-#int-pick-9:checked ~ .int-grid .int-tile:nth-child(10),
-#int-pick-10:checked ~ .int-grid .int-tile:nth-child(11),
-#int-pick-11:checked ~ .int-grid .int-tile:nth-child(12),
-#int-pick-12:checked ~ .int-grid .int-tile:nth-child(13),
-#int-pick-13:checked ~ .int-grid .int-tile:nth-child(14),
-#int-pick-14:checked ~ .int-grid .int-tile:nth-child(15),
-#int-pick-15:checked ~ .int-grid .int-tile:nth-child(16),
-#int-pick-16:checked ~ .int-grid .int-tile:nth-child(17),
-#int-pick-17:checked ~ .int-grid .int-tile:nth-child(18),
-#int-pick-18:checked ~ .int-grid .int-tile:nth-child(19),
-#int-pick-19:checked ~ .int-grid .int-tile:nth-child(20),
-#int-pick-20:checked ~ .int-grid .int-tile:nth-child(21),
-#int-pick-21:checked ~ .int-grid .int-tile:nth-child(22),
-#int-pick-22:checked ~ .int-grid .int-tile:nth-child(23),
-#int-pick-23:checked ~ .int-grid .int-tile:nth-child(24){border-color:hsl(var(--int-hue,150) 60% 45%);background:color-mix(in oklab,var(--page) 78%,hsl(var(--int-hue,150) 62% 50%) 14%);box-shadow:inset 0 1px 0 rgb(255 255 255 / .75),0 10px 24px -14px hsl(var(--int-hue,150) 60% 42% / .55)}
-#int-pick-0:focus-visible ~ .int-grid .int-tile:nth-child(1),
-#int-pick-1:focus-visible ~ .int-grid .int-tile:nth-child(2),
-#int-pick-2:focus-visible ~ .int-grid .int-tile:nth-child(3),
-#int-pick-3:focus-visible ~ .int-grid .int-tile:nth-child(4),
-#int-pick-4:focus-visible ~ .int-grid .int-tile:nth-child(5),
-#int-pick-5:focus-visible ~ .int-grid .int-tile:nth-child(6),
-#int-pick-6:focus-visible ~ .int-grid .int-tile:nth-child(7),
-#int-pick-7:focus-visible ~ .int-grid .int-tile:nth-child(8),
-#int-pick-8:focus-visible ~ .int-grid .int-tile:nth-child(9),
-#int-pick-9:focus-visible ~ .int-grid .int-tile:nth-child(10),
-#int-pick-10:focus-visible ~ .int-grid .int-tile:nth-child(11),
-#int-pick-11:focus-visible ~ .int-grid .int-tile:nth-child(12),
-#int-pick-12:focus-visible ~ .int-grid .int-tile:nth-child(13),
-#int-pick-13:focus-visible ~ .int-grid .int-tile:nth-child(14),
-#int-pick-14:focus-visible ~ .int-grid .int-tile:nth-child(15),
-#int-pick-15:focus-visible ~ .int-grid .int-tile:nth-child(16),
-#int-pick-16:focus-visible ~ .int-grid .int-tile:nth-child(17),
-#int-pick-17:focus-visible ~ .int-grid .int-tile:nth-child(18),
-#int-pick-18:focus-visible ~ .int-grid .int-tile:nth-child(19),
-#int-pick-19:focus-visible ~ .int-grid .int-tile:nth-child(20),
-#int-pick-20:focus-visible ~ .int-grid .int-tile:nth-child(21),
-#int-pick-21:focus-visible ~ .int-grid .int-tile:nth-child(22),
-#int-pick-22:focus-visible ~ .int-grid .int-tile:nth-child(23),
-#int-pick-23:focus-visible ~ .int-grid .int-tile:nth-child(24){outline:2px solid var(--green);outline-offset:2px}
-#int-pick-0:checked ~ .int-details .int-detail:nth-child(1),
-#int-pick-1:checked ~ .int-details .int-detail:nth-child(2),
-#int-pick-2:checked ~ .int-details .int-detail:nth-child(3),
-#int-pick-3:checked ~ .int-details .int-detail:nth-child(4),
-#int-pick-4:checked ~ .int-details .int-detail:nth-child(5),
-#int-pick-5:checked ~ .int-details .int-detail:nth-child(6),
-#int-pick-6:checked ~ .int-details .int-detail:nth-child(7),
-#int-pick-7:checked ~ .int-details .int-detail:nth-child(8),
-#int-pick-8:checked ~ .int-details .int-detail:nth-child(9),
-#int-pick-9:checked ~ .int-details .int-detail:nth-child(10),
-#int-pick-10:checked ~ .int-details .int-detail:nth-child(11),
-#int-pick-11:checked ~ .int-details .int-detail:nth-child(12),
-#int-pick-12:checked ~ .int-details .int-detail:nth-child(13),
-#int-pick-13:checked ~ .int-details .int-detail:nth-child(14),
-#int-pick-14:checked ~ .int-details .int-detail:nth-child(15),
-#int-pick-15:checked ~ .int-details .int-detail:nth-child(16),
-#int-pick-16:checked ~ .int-details .int-detail:nth-child(17),
-#int-pick-17:checked ~ .int-details .int-detail:nth-child(18),
-#int-pick-18:checked ~ .int-details .int-detail:nth-child(19),
-#int-pick-19:checked ~ .int-details .int-detail:nth-child(20),
-#int-pick-20:checked ~ .int-details .int-detail:nth-child(21),
-#int-pick-21:checked ~ .int-details .int-detail:nth-child(22),
-#int-pick-22:checked ~ .int-details .int-detail:nth-child(23),
-#int-pick-23:checked ~ .int-details .int-detail:nth-child(24){display:flex}
-@media (prefers-reduced-motion: reduce){.int-filter-pill,.int-tile,.int-pop{transition:none}.int-tile:hover{transform:none}}
-html[data-a11y-motion="reduce"] .int-filter-pill,html[data-a11y-motion="reduce"] .int-tile,html[data-a11y-motion="reduce"] .int-pop{transition:none}
-html[data-a11y-motion="reduce"] .int-tile:hover{transform:none}
+/* ── beat 4a: the integrations wall ───────────────────────────────────────
+   One colour for every mark: they belong to other people, and one ink is what makes
+   forty of them read as one picture. Open source comes first, at twice the size. */
+.integrations-section{padding:1.5rem 1.5rem 4rem}
+.integrations-inner{max-width:1120px;margin:0 auto}
+.int-heading{font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:800;line-height:1.12;text-transform:none;letter-spacing:0;text-align:center;text-wrap:balance;margin:0 0 2rem;color:var(--text)}
+.int-wall{--int-size:1.6rem;--int-per-row:12;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;margin:0;padding:0}
+.int-wall li{flex:0 0 calc(100% / var(--int-per-row));min-width:0}
+.int-wall--open{--int-size:2.75rem;--int-per-row:9;margin-bottom:1.75rem}
+.int-wall a{display:flex;flex-direction:column;align-items:center;gap:.6rem;height:100%;padding:1rem .35rem .85rem;border-radius:14px;color:var(--text);text-decoration:none;transition:color var(--dur-fast,150ms) ease,background-color var(--dur-fast,150ms) ease}
+.int-wall:not(.int-wall--open) a{color:var(--muted)}
+.int-wall a:hover,.int-wall a:focus-visible{color:var(--green);background:color-mix(in oklab,var(--green) 9%,transparent)}
+.int-mark,.int-mark svg{display:block;width:var(--int-size);height:var(--int-size)}
+.int-name{font-size:.78rem;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.int-more{text-align:center;margin:1.75rem 0 0;font-weight:700}
+.int-more a{color:var(--green)}
+@media (max-width:960px){
+  .int-wall{--int-per-row:8}
+  .int-wall--open{--int-per-row:6}
+}
+@media (max-width:640px){
+  .integrations-section{padding-inline:.75rem}
+  .int-wall{--int-size:1.4rem;--int-per-row:5}
+  .int-wall--open{--int-size:2.1rem;--int-per-row:4;margin-bottom:.75rem}
+  .int-wall a{gap:.45rem;padding:.7rem .2rem .6rem}
+  .int-name{font-size:.68rem}
+}
+@media (prefers-reduced-motion: reduce){.int-wall a{transition:none}}
+html[data-a11y-motion="reduce"] .int-wall a{transition:none}
 
 /* ── beat 4b: the lolly.work band ───────────────────────────────────────── */
 .work-section{padding:0 1.5rem 3.5rem}
