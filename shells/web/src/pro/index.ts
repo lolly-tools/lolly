@@ -1451,7 +1451,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
   const fileInput = viewEl.querySelector<HTMLInputElement>('#pro-csv-file')!;
   viewEl.querySelector('[data-add-blank]')!.addEventListener('click', () => addRows(10));
   const moreActions = viewEl.querySelector<HTMLElement>('#pro-more-actions')!;
-  wireSetups(
+  const unwireSetups = wireSetups(
     viewEl,
     moreActions,
     host,
@@ -1477,11 +1477,20 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
     },
   );
   for (const panel of [moreActions, viewEl.querySelector<HTMLElement>('[data-selected-actions]')!]) {
-    panel.addEventListener('beforetoggle', event => {
-      if ((event as ToggleEvent).newState !== 'open') return;
-      const anchor = viewEl.querySelector(`[popovertarget="${panel.id}"]`)!.getBoundingClientRect();
+    const place = (): void => {
+      const trigger = panel.isConnected ? viewEl.querySelector(`[popovertarget="${panel.id}"]`) : null;
+      if (!trigger) { window.removeEventListener('resize', place); return; }
+      const anchor = trigger.getBoundingClientRect();
+      const top = Math.min(anchor.bottom + 4, Math.max(8, innerHeight - 200));
       panel.style.left = `${Math.max(8, Math.min(anchor.left, innerWidth - 210))}px`;
-      panel.style.top = `${anchor.bottom + 4}px`;
+      panel.style.top = `${top}px`;
+      panel.style.maxHeight = `${innerHeight - top - 8}px`;
+    };
+    panel.addEventListener('beforetoggle', event => {
+      window.removeEventListener('resize', place);
+      if ((event as ToggleEvent).newState !== 'open') return;
+      place();
+      window.addEventListener('resize', place);
     });
   }
   moreActions.addEventListener('click', event => {
@@ -1791,7 +1800,7 @@ export async function mountPro(viewEl: HTMLElement, host: ProHost, opts: ProMoun
       return row?.toolId ? renderRowBytesForPublish(row, host, state) : null;
     },
   });
-  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { closePreview?.(); unwireHelpTips(viewEl); detachShortcuts(); detachHamburger(); filterBar.dispose(); factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomCtl.destroy(); };
+  (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { closePreview?.(); unwireSetups(); unwireHelpTips(viewEl); detachShortcuts(); detachHamburger(); filterBar.dispose(); factoryLenses?.dispose(); kitPanel?.dispose(); detachHeaderExtras(); detachLangMenu(); closeBulkPopover(); closeSessions(); closePrintPopover(); closeTemplatePicker(); closeBlocksPanel(); rowActions.destroy(); cellSelection.destroy(); batchFormatPicker.destroy(); nav.destroy(); detachResize(); detachReorder(); detachScrub(); zoomCtl.destroy(); };
 
   // Deep link, in precedence order:
   //  · a Projects "Edit as sheet" selection (#/pro?s=slot,slot…) → one row per

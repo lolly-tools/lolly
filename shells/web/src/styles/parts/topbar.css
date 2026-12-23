@@ -29,17 +29,10 @@
     z-index: 99999;
     pointer-events: none; /* empty middle lets taps fall through to the masonry */
   }
-  /* Keep the wordmark on the first card caption's optical edge as the grid narrows. */
-  .catalog .gallery-topbar.has-brand-logo {
-    left: calc(var(--safe-left) + var(--vv-left, 0px));
-    padding-inline-start: inherit;
-  }
-  .catalog .gallery-topbar > .mobile-brand-logo {
-    padding-inline-start: calc(var(--tile-cap-pad-inline) + 1px);
-  }
-  html[data-ios-large-type] .catalog .gallery-topbar.has-brand-logo {
-    left: auto;
-    padding-inline-start: 0;
+  /* The wordmark stands on the line the Assets card titles start on, and stays there from
+     tab to tab: a phone page is padded 12px, the bar .75em. */
+  .gallery-topbar > .mobile-brand-logo {
+    margin-inline-start: calc(12px + var(--tile-cap-pad-inline) + 1px - .75em);
   }
   .gallery-topbar > * { pointer-events: auto; }
 

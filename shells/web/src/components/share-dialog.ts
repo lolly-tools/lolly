@@ -747,10 +747,10 @@ function mountRegisteredSections(dialog: HTMLElement, ctx: ShareSectionContext, 
       leadHost.className = 'share-lead-sections';
       leadHost.dataset.leadSections = '';
       const ownHeading = document.createElement('h3');
-      ownHeading.className = 'share-own-heading';
+      ownHeading.className = 'dialog-subhead share-own-heading';
       // The body's flex gap spaces the rows; the negative margin keeps the heading with its row.
-      ownHeading.style.cssText = 'margin:0 0 -.5rem;font-size:.82rem;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:hsl(var(--muted-foreground))';
-      ownHeading.textContent = 'Link to this version';
+      ownHeading.style.marginBlockEnd = '-.5rem';
+      ownHeading.textContent = t('Link to this version');
       ownRow.before(leadHost, ownHeading);
     }
     return leadHost;

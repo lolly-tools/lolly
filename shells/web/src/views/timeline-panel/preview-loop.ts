@@ -55,7 +55,7 @@ export function previewLoopOps(tp: TpCtx) {
           el.append(item);
         }
         return el.querySelector<HTMLButtonElement>('[aria-checked="true"]');
-      }, { className: 'folder-menu tl-menu', ariaLabel: t('Preview loop'), menuNavigation: true, position: tp.menus.menuPosition });
+      }, { className: 'folder-menu tl-menu', ariaLabel: t('Preview loop'), menuNavigation: true, capture: true, position: tp.menus.menuPosition });
       button.addEventListener('click', () => { if (menu?.isOpen()) menu.close(true); else menu?.open(); });
       tp.playBtn.after(button);
     },

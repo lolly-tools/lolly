@@ -9,6 +9,7 @@ import { isThemeLockedByOrg, onOrgFirstExperienceChange } from '../lib/org-first
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { t, tRaw } from '../i18n.ts';
 import { segHtml, wireSeg } from '../lib/seg.ts';
+import { whenGone } from '../lib/when-gone.ts';
 
 export function createThemeToggle(
   host: ThemeToggleHost,
@@ -30,14 +31,7 @@ export function createThemeToggle(
   };
   paint(currentTheme());
   btn.hidden = isThemeLockedByOrg();
-  if (typeof WeakRef === 'function') {
-    const ref = new WeakRef(btn);
-    const off = onOrgFirstExperienceChange(() => {
-      const target = ref.deref();
-      if (!target) { off(); return; }
-      target.hidden = isThemeLockedByOrg();
-    });
-  }
+  whenGone(btn, onOrgFirstExperienceChange(() => { btn.hidden = isThemeLockedByOrg(); }));
 
   btn.addEventListener('click', async () => {
     if (isThemeLockedByOrg()) return;

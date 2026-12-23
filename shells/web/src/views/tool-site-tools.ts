@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { publishSiteEditor } from '../lib/site-tools-context.ts';
-import { siteModelContext } from '../lib/site-tools.ts';
+import { siteModelContext } from '../lib/site-model-context.ts';
 import type { LiveEditor } from '../lib/live-agent.ts';
 import type { ToolViewCtx } from './tool/context.ts';
 

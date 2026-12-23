@@ -219,7 +219,7 @@ export function buildInstanceShareSection(ctx: ShareSectionContext, config: OrgC
   const heading = instanceName
     ? tRaw('On {name}', { name: instanceName })
     : t('On this instance');
-  section.innerHTML = `<h3 style="margin:0 0 .5rem;font-size:.82rem;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:hsl(var(--muted-foreground))">${escape(heading)}</h3>`;
+  section.innerHTML = `<h3 class="dialog-subhead">${escape(heading)}</h3>`;
 
   // ── Rendered link ───────────────────────────────────────────────────────────
   if (rows.rendered) {

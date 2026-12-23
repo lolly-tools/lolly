@@ -82,7 +82,7 @@ test("a 'lead' registrant mounts before the own link row, labelled, in the same 
   assert.ok(lead, 'the lead host is there without waiting a tick');
   assert.equal(lead.firstElementChild?.getAttribute('data-name'), 'lead');
   const heading = lead.nextElementSibling as HTMLElement;
-  assert.equal(heading.className, 'share-own-heading');
+  assert.ok(heading.classList.contains('share-own-heading'));
   assert.equal(heading.textContent, 'Link to this version');
   assert.equal(heading.nextElementSibling?.className, 'share-link-row');
   assert.equal(lead.previousElementSibling?.tagName, 'H2');

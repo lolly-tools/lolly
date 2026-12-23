@@ -32,7 +32,7 @@ import { iconNode } from '../lib/icon-node.ts';
 import { announce } from '../a11y.ts';
 import { tRaw } from '../i18n.ts';
 import { instanceFetch } from '../lib/instance.ts';
-import { openViewAsSheet, stopViewAs, viewingAs, type ViewAsEntity } from './view-as.ts';
+import { stopViewAs, viewingAs, type ViewAsEntity } from './view-as.ts';
 
 let managedProgrammes: Promise<ViewAsEntity[]> | null = null;
 
@@ -326,7 +326,7 @@ export function mountAccountChip(into: HTMLElement, deps: AccountChipDeps, menu?
       if (act === 'view-as-stop') { pop.close(); void stopViewAs(instanceFetch); return; }
       if (act === 'view-as') {
         pop.close();
-        void programmesForViewing().then((programmes) => openViewAsSheet({ fetchImpl: instanceFetch, programmes }));
+        void Promise.all([programmesForViewing(), import('./view-as-sheet.ts')]).then(([programmes, { openViewAsSheet }]) => openViewAsSheet({ fetchImpl: instanceFetch, programmes }));
         return;
       }
       if (act === 'signout') void leave(target);

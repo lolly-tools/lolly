@@ -363,18 +363,23 @@ export function wire(cat: CatCtx): void {
   });
 
   // ── Whole-view file drop (anywhere on Assets delegates file drops to .updz) ──
+  // #view outlives both this render and this view, so each wiring replaces the last and
+  // leaving takes them off: left on, they took every file dropped on a later page.
+  cat.viewDrops?.abort();
+  cat.viewDrops = new AbortController();
+  const { signal } = cat.viewDrops;
   const catalogEl = () => viewEl.querySelector<HTMLElement>('.catalog') ?? body;
   viewEl.addEventListener('dragover', (e) => {
     if (!e.dataTransfer?.types.includes('Files')) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     catalogEl().classList.add('is-dragover');
-  });
+  }, { signal });
   viewEl.addEventListener('dragleave', (e) => {
     if (!(e.relatedTarget && viewEl.contains(e.relatedTarget as Node))) {
       catalogEl().classList.remove('is-dragover');
     }
-  });
+  }, { signal });
   viewEl.addEventListener('drop', (e) => {
     catalogEl().classList.remove('is-dragover');
     if (!e.dataTransfer?.files.length) return;
@@ -388,7 +393,7 @@ export function wire(cat: CatCtx): void {
     const forwarded = new Event('drop', { bubbles: false, cancelable: true });
     Object.defineProperty(forwarded, 'dataTransfer', { value: e.dataTransfer });
     zone.dispatchEvent(forwarded);
-  });
+  }, { signal });
 
   // ── Uploads drop area ────────────────────────────────────────────────────────
   // The dropzone + its ingest loop live in the shared lib/upload-dropzone.ts component,

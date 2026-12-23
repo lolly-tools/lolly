@@ -1,19 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import { siteModelContext, type SiteToolsDocument, type SiteToolsNavigator } from './site-model-context.ts';
+
 type Schema = Record<string, unknown>;
-export interface SiteToolDefinition {
-  name: string;
-  description: string;
-  inputSchema: Schema;
-  annotations: { readOnlyHint: boolean; destructiveHint: boolean };
-  execute(input: unknown): Promise<unknown>;
-}
-export interface SiteModelContext {
-  registerTool(tool: SiteToolDefinition): void | Promise<void>;
-  unregisterTool?(name: string): void | Promise<void>;
-}
-export interface SiteToolsDocument { defaultView: { readonly top: unknown } | null; modelContext?: SiteModelContext }
-export interface SiteToolsNavigator { modelContext?: SiteModelContext }
 export type SiteToolCall = (name: string, args: Record<string, unknown>) => Promise<unknown>;
 
 function siteToolSpecs(): Array<{ name: string; description: string; properties: Record<string, Schema>; required?: string[]; write?: boolean }> {
@@ -112,24 +101,6 @@ function validate(value: unknown, schema: Schema, path = 'input'): void {
   } else if (schema.type === 'number') {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < Number(schema.minimum ?? 0) || value > Number(schema.maximum ?? 1_000_000)) throw new Error(`${path} must be a bounded number.`);
   } else if (schema.type === 'boolean' && typeof value !== 'boolean') throw new Error(`${path} must be a boolean.`);
-}
-
-export function resolveModelContext(doc?: SiteToolsDocument, nav?: SiteToolsNavigator): SiteModelContext | null {
-  const winNav = (doc?.defaultView as { navigator?: SiteToolsNavigator } | null | undefined)?.navigator;
-  const globalNav = typeof navigator !== 'undefined' ? (navigator as SiteToolsNavigator) : undefined;
-  for (const candidate of [nav?.modelContext, winNav?.modelContext, globalNav?.modelContext, doc?.modelContext]) {
-    if (typeof candidate?.registerTool === 'function') return candidate;
-  }
-  return null;
-}
-
-export function siteModelContext(doc: SiteToolsDocument, nav?: SiteToolsNavigator): SiteModelContext | null {
-  if (!doc.defaultView || doc.defaultView.top !== doc.defaultView) return null;
-  return resolveModelContext(doc, nav);
-}
-
-export function hasSiteModelContext(doc: SiteToolsDocument, nav?: SiteToolsNavigator): boolean {
-  return siteModelContext(doc, nav) !== null;
 }
 
 /** Unsupported browsers keep the ordinary UI and load no discovery implementation. */

@@ -231,6 +231,8 @@
     transition: none !important; user-select: none;
   }
   .export-popup.is-floating .panel-grip { display: block; }
+  /* The foot's last row stays clear of the bottom grip. */
+  .export-popup.is-floating { padding-bottom: 10px; }
 }
 
 .sidebar {

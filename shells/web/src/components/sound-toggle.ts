@@ -31,6 +31,7 @@ import { applySoundMaster } from '../lib/sound-master.ts';
 const neuroDock = () => import('./neuro-dock.ts');
 import { flagEnabledSync } from '../feature-flags.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import { whenGone } from '../lib/when-gone.ts';
 
 /** The slice of the host this control needs - the profile record it spreads + persists. */
 interface SoundToggleHost {
@@ -257,11 +258,9 @@ function wireSoundShape(root: ParentNode, host: SoundToggleHost): void {
   }
   // Another open copy (the profile menu over the Profile page) committed a new shape.
   // Popovers are rebuilt on each open, so unhook once this one has left the document.
-  const follow = (): void => {
-    if (!wrap.isConnected) { document.removeEventListener(SHAPE_EVENT, follow); return; }
-    paintSoundShape(root);
-  };
+  const follow = (): void => paintSoundShape(root);
   document.addEventListener(SHAPE_EVENT, follow);
+  whenGone(wrap, () => document.removeEventListener(SHAPE_EVENT, follow));
   // The range upgrader mounts the real slider just after this markup is added; give that slider the words too.
   requestAnimationFrame(() => paintSoundShape(root));
 }
@@ -341,11 +340,9 @@ function wireNeurospicy(root: ParentNode, host: NeuroHost): void {
   // Repaint whenever the shared enabled state changes elsewhere (e.g. the dock's close
   // button). Popovers get rebuilt/rewired each time they open, so self-unhook once this
   // instance's root is no longer in the document instead of leaking one listener per open.
-  const onEnabledChange = (): void => {
-    if (!wrap.isConnected) { document.removeEventListener('lolly:neuro-enabled', onEnabledChange); return; }
-    paintNeurospicy(root);
-  };
+  const onEnabledChange = (): void => paintNeurospicy(root);
   document.addEventListener('lolly:neuro-enabled', onEnabledChange);
+  whenGone(wrap, () => document.removeEventListener('lolly:neuro-enabled', onEnabledChange));
   sw?.addEventListener('click', async (e) => {
     e.stopPropagation();
     if (isSfxMuted()) return;   // sound is the master switch - turn it on first (also .is-muted blocks this)

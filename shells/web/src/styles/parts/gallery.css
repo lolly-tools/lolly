@@ -2358,7 +2358,6 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
     order: 0;
     flex: 0 1 auto;
     min-width: 0;
-    padding-left: 4px;
     pointer-events: none;
   }
   .mobile-brand-logo-img {

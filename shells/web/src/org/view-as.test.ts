@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import {
-  clearCatalogCaches, markViewEnded, mountViewAsBanner, openViewAsSheet,
-  startViewAs, stopViewAs, viewingAs, viewAsHeader, VIEW_AS_DB, type ViewAsState,
+  clearCatalogCaches, markViewEnded, mountViewAsBanner,
+  stopViewAs, viewingAs, viewAsHeader, VIEW_AS_DB, type ViewAsState,
 } from './view-as.ts';
+import { openViewAsSheet, startViewAs } from './view-as-sheet.ts';
 
 class MemoryStorage implements Storage {
   private values = new Map<string, string>();

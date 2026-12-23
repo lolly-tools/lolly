@@ -132,7 +132,7 @@ export function motionActionsOps(tp: TpCtx) {
         if (!fit(ids, ms)) return false;
         pop.close(true); return true;
       }).input;
-    }, { className: 'folder-menu tl-menu tl-motion-fit', role: 'dialog', ariaLabel: t('Fit keyframes to duration'), position: tp.menus.menuPosition });
+    }, { className: 'folder-menu tl-menu tl-motion-fit', role: 'dialog', ariaLabel: t('Fit keyframes to duration'), capture: true, position: tp.menus.menuPosition });
     fitPop.open();
   };
   const pasteTransition = (ids: readonly string[], field: string): void => {

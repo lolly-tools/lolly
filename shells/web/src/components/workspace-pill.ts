@@ -26,6 +26,7 @@ import {
 } from '../lib/workspace-social.ts';
 import { mountBodyPopover, type BodyPopoverHandle } from './body-popover.ts';
 import { mountModal } from './modal.ts';
+import { whenGone } from '../lib/when-gone.ts';
 
 const STYLE_ID = 'workspace-pill-styles';
 const MAX_STACK = 3;
@@ -643,7 +644,7 @@ export function mountWorkspacePill(
   }
 
   sync(getWorkspaceSocialSnapshot());
-  const unsub = subscribeWorkspaceSocial(sync);
+  const unsub = whenGone(root, subscribeWorkspaceSocial(sync));
 
   return {
     el: root,

@@ -260,9 +260,12 @@ export function wireSetups(
   trigger.setAttribute('aria-keyshortcuts', 'Alt+Shift+R');
   trigger.title = t('Saved setups') + ' (Alt+Shift+R)';
   menu.append(trigger);
-  root.addEventListener('keydown', event => {
+  const onKey = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || root.ownerDocument.querySelector('dialog[open], [aria-modal="true"]') ||
       (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))) return;
     if (event.altKey && event.shiftKey && event.code === 'KeyR' && !event.repeat) { event.preventDefault(); open(true); }
-  });
+  };
+  // The root is #view, which the next page keeps, so Batch takes the shortcut off as it goes.
+  root.addEventListener('keydown', onKey);
+  return () => root.removeEventListener('keydown', onKey);
 }

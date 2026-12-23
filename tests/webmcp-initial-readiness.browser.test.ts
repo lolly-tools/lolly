@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import type { ViteDevServer } from 'vite';
-import type { SiteToolDefinition } from '../shells/web/src/lib/site-tools.ts';
+import type { SiteToolDefinition } from '../shells/web/src/lib/site-model-context.ts';
 
 type ToolWindow = Window & { readinessTools: Map<string, SiteToolDefinition>; cleanPaints: number; documentReady: boolean };
 

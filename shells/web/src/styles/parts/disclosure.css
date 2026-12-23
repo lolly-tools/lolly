@@ -41,8 +41,9 @@
 
    The arrow follows the label. A head laid out as a full row sends the arrow to
    the far end with `margin-inline-start: auto` on its own ::after. A head that
-   carries its own chevron element, and a summary that is a menu button, turn
-   this arrow off with `::after { content: none; }`.
+   carries a chevron of its own (an element with `chevron` in its class) gets no
+   second arrow. A summary that is a menu button turns this arrow off with
+   `::after { content: none; }`.
 
    A tool's own markup, the export stages and the docs pages are outside the
    rule: a render is the person's output, and the docs draw their own. The
@@ -73,8 +74,9 @@
 }
 :where(summary):not(:where(.tool-canvas, #tool-content, .pro-export-canvas, .me-canvas, .me-scale, .docs-content, .docs-compact-nav) *):dir(rtl)::after { transform: translateY(-1px) rotate(135deg); }
 :where(details[open]) > :where(summary):not(:where(.tool-canvas, #tool-content, .pro-export-canvas, .me-canvas, .me-scale, .docs-content, .docs-compact-nav) *):dir(rtl)::after { transform: translateY(-2px) rotate(45deg); }
-/* The page-level fold and the older card head rotate a chevron element, and a
+/* A head that carries a chevron element never gets a second arrow, and a
    summary drawn as a button is a menu that carries its own icon. */
+summary:has([class*='chevron'])::after,
 .section-card-summary::after,
 .plat-section-summary::after,
 summary.btn::after { content: none; }

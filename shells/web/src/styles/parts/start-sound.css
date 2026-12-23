@@ -207,11 +207,11 @@
      state, what just happened and, while there are changes, the two buttons (where the
      Rules room keeps its action); at the room's end the same again, so the person never
      has to scroll back to save. ── */
-  .sound-bar { flex: 0 1 auto; display: grid; justify-items: end; gap: var(--sp-2); min-width: 0; max-width: min(34rem, 50%); padding-top: var(--sp-1); }
+  .sound-bar { flex: 0 1 auto; display: grid; justify-items: end; gap: var(--sp-2); min-width: 0; max-width: 34rem; padding-top: var(--sp-1); }
   .sound-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2) var(--sp-3); }
   .sound-state { font-size: var(--fs-md); }
   .sound-status { margin: 0; color: var(--ui-color-text-muted); font-size: var(--fs-md); line-height: 1.45; text-align: end; }
-  .sound-savebar { display: inline-flex; align-items: center; gap: var(--sp-2); flex: none; }
+  .sound-savebar { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--sp-2); flex: none; }
   .sound-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-6); }
   .sound-end-text { color: var(--ui-color-text-muted); font-size: var(--fs-md); line-height: 1.45; }
 

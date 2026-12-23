@@ -114,6 +114,10 @@ const ARIA_MODAL_TRUE_ALLOWED: Record<string, number> = {
   'views/deck-editor.ts': 1,
   // Tool export popup whose modality switches between modal popover and docked rail by breakpoint.
   'views/tool/stage-layout.ts': 1,
+  // A gallery group opened in place: cards are dragged in and out of the open group, across
+  // its edge to the grid behind, which a top-layer <dialog> would cover. trapFocus holds the
+  // keyboard inside while the group is open.
+  'views/gallery-launcher.ts': 1,
 };
 
 // Allowlist reasons (counts are exact - a second hit in an allowed file still fails):

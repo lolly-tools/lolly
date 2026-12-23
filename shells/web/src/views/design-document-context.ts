@@ -15,6 +15,7 @@ import { helpTip } from '../components/help-tip.ts';
 import { segHtml } from './free-canvas-fields.ts';
 import { escape as esc } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
+import { whenGone } from '../lib/when-gone.ts';
 import { currentPiece, onPieceKitChange, partnerKitStatus, runPieceKitAction } from '../lib/partner-kit-state.ts';
 
 /**
@@ -103,11 +104,9 @@ const kitWatch = new WeakMap<HTMLElement, () => void>();
 export function wireDocumentContext(root: HTMLElement, port: DocumentThemePort | undefined, refused: () => void): void {
   if (!port) return;
   if (!kitWatch.has(root)) {
-    const off = onPieceKitChange(() => {
-      if (!root.isConnected) { off(); kitWatch.delete(root); return; }
-      refused();
-    });
+    const off = onPieceKitChange(() => { if (root.isConnected) refused(); });
     kitWatch.set(root, off);
+    whenGone(root, () => { off(); kitWatch.delete(root); });
   }
   // The partner kit's Attach or Detach, then a repaint with the line it leaves.
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-partner-kit-row] [data-partner-kit]')) {

@@ -26,7 +26,7 @@ function filterControl(tp: TpCtx): HTMLButtonElement {
       el.appendChild(item);
     }
     return el.querySelector<HTMLElement>('[aria-checked="true"]');
-  }, { className: 'folder-menu tl-menu tl-kf-filter-menu', ariaLabel: t('Show keyframes for'), position: tp.menus.menuPosition });
+  }, { className: 'folder-menu tl-menu tl-kf-filter-menu', ariaLabel: t('Show keyframes for'), capture: true, position: tp.menus.menuPosition });
   b.addEventListener('click', () => { if (menu.isOpen()) menu.close(true); else menu.open(); });
   syncKfFilter(tp, b);
   return b;
@@ -119,7 +119,7 @@ export function wire(tp: TpCtx): void {
   }, {
     className: 'folder-menu tl-menu',
     ariaLabel: t('Record'),
-    position: tp.menus.menuPosition,
+    capture: true, position: tp.menus.menuPosition,
   });
   record.addEventListener('click', () => {
     if (tp.recordMenu.isOpen()) tp.recordMenu.close(true);
@@ -129,7 +129,7 @@ export function wire(tp: TpCtx): void {
   tp.editBtn = tp.helpers.actionBtn('tl-edit', t('Edit'), 'scissors');
   tp.editMenu = mountBodyPopover(tp.editBtn, (el, pop) => tp.selectionActions.render(el, pop, tp.editBtn), {
     className: 'folder-menu tl-menu tl-edit-menu',
-    ariaLabel: t('Edit selected clips'), position: tp.menus.menuPosition,
+    ariaLabel: t('Edit selected clips'), capture: true, position: tp.menus.menuPosition,
   });
   tp.editBtn.addEventListener('click', () => {
     if (tp.editMenu.isOpen()) tp.editMenu.close(true);
@@ -164,7 +164,7 @@ export function wire(tp: TpCtx): void {
     return done;
   }, {
     className: 'folder-menu tl-menu tl-guide-pop', role: 'dialog',
-    ariaLabel: t('Quick video guide'), position: tp.menus.menuPosition,
+    ariaLabel: t('Quick video guide'), capture: true, position: tp.menus.menuPosition,
   });
   guide.addEventListener('click', () => {
     if (tp.guideMenu.isOpen()) tp.guideMenu.close(true);
@@ -253,7 +253,7 @@ export function arrange(tp: TpCtx): void {
       return el.querySelector<HTMLElement>('button:not(:disabled)');
     }, {
       className: 'folder-menu tl-menu tl-tool-menu', ariaLabel: trigger.getAttribute('aria-label') || '',
-      position: tp.menus.menuPosition,
+      capture: true, position: tp.menus.menuPosition,
       onResize: pop => pop.close(),
       isInside: node => { const child = (node as Element | null)?.closest?.('.tl-menu,.tl-ctx-menu,[role="dialog"]'); return !!child && child !== surface; },
       onClose() { for (const { button, marker } of homes) marker.replaceWith(button); homes = []; surface = undefined; },

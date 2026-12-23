@@ -7,7 +7,7 @@ import type { Page } from 'playwright';
 import { getBrowser, closeBrowser } from '../packages/node-shell/src/browsers.ts';
 import { shellSettled } from './helpers/shell-settled.ts';
 import { journeyDiagnostics } from './helpers/journey-diagnostics.ts';
-import type { SiteToolDefinition } from '../shells/web/src/lib/site-tools.ts';
+import type { SiteToolDefinition } from '../shells/web/src/lib/site-model-context.ts';
 import type { LiveDocumentV1 } from '../packages/core/src/live-v1.ts';
 
 type ToolWindow = Window & { siteTestTools?: Map<string, SiteToolDefinition> };

@@ -112,7 +112,7 @@ export function buildWorkCollabShareSection(ctx: ShareSectionContext): HTMLEleme
   section.style.cssText = 'margin-top:.9rem;padding-top:.8rem;border-top:1px solid hsl(var(--border))';
 
   const heading = document.createElement('h3');
-  heading.style.cssText = 'margin:0 0 .5rem;font-size:.82rem;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:hsl(var(--muted-foreground))';
+  heading.className = 'dialog-subhead';
   heading.textContent = t('Work collab');
 
   const row = document.createElement('div');

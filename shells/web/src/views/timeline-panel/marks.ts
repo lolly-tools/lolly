@@ -122,7 +122,7 @@ export function wire(tp: TpCtx): void {
       el.append(button);
     }
     return el.querySelector('button');
-  }, { className: 'folder-menu tl-menu', ariaLabel: t('Markers'), position: tp.menus.menuPosition });
+  }, { className: 'folder-menu tl-menu', ariaLabel: t('Markers'), capture: true, position: tp.menus.menuPosition });
   trigger.addEventListener('click', () => { if (tp.markerMenu?.isOpen()) tp.markerMenu.close(true); else tp.markerMenu?.open(); });
   tp.tools.append(trigger);
 }

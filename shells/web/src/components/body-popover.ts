@@ -331,7 +331,12 @@ export function mountBodyPopover(
   let back: OverlayEntry | null = null;
 
   const reposition = (): void => { if (menu) position(menu, anchor); };
-  const onResizeEvt = (): void => { opts.onResize ? opts.onResize(handle) : reposition(); };
+  const onResizeEvt = (): void => {
+    if (opts.onResize) { opts.onResize(handle); return; }
+    reposition();
+    // The page lays itself out again after a resize, which can move the anchor.
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(reposition));
+  };
   const onScroll = (event: Event): void => {
     if (menu && !(event.target instanceof Node && menu.contains(event.target))) reposition();
   };

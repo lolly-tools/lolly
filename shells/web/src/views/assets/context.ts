@@ -95,6 +95,8 @@ export interface CatCtx {
   /** Folded groups' bodies, built only when the group is opened (groupSection). */
   deferredBodies: Map<string, () => string>;
   uploadToolbarDispose?: () => void;
+  /** The whole-view file drop listeners, replaced on each render. */
+  viewDrops?: AbortController;
   mounted: boolean;
   firstPaint: boolean;
   dlDialog: HTMLDialogElement | null;
