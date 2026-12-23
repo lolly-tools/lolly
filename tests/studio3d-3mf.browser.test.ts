@@ -20,8 +20,8 @@ window.uploadMf = async () => {
  const bytes = await (await fetch('/tetra.3mf')).arrayBuffer();
  let stored;
  const host = { assets: { async _uploadUserAsset(record) { stored = record; }, async get(id) { return { ...stored, source: 'user', url: '/tetra.3mf' }; } } };
- const ref = await tryStoreModelUpload(host, new File([bytes], 'tetra.3mf', { type: 'model/3mf' }));
- return { type: ref.type, format: ref.format, poster: ref.meta.posterUrl, original: Array.from(new Uint8Array(await stored.blob.arrayBuffer())) };
+ const ref = await tryStoreModelUpload(host, new File([bytes], 'tetra.3mf', { type: 'model/3mf' }), async (_ref, picture) => { window.still = picture; });
+ return { type: ref.type, format: ref.format, still: { type: window.still?.type, size: window.still?.size }, saved: JSON.stringify(stored.meta), size: ref.meta.millimetres, original: Array.from(new Uint8Array(await stored.blob.arrayBuffer())) };
 };
 window.previewMf = () => {
  const preview = document.createElement('div'); preview.id = 'detail'; document.body.append(preview);
@@ -34,7 +34,10 @@ window.previewMf = () => {
     const uploaded = await page.evaluate(() => (window as any).uploadMf());
     assert.equal(uploaded.type, 'model');
     assert.equal(uploaded.format, '3mf');
-    assert.match(uploaded.poster, /^data:image\/png;base64,/);
+    assert.match(uploaded.still.type, /^image\/(png|webp|jpeg)$/);
+    assert.ok(uploaded.still.size > 100);
+    assert.doesNotMatch(uploaded.saved, /blob:|data:/, 'the picture is stored apart from the record');
+    assert.deepEqual(uploaded.size, [2, 3, 4], 'width, depth and height as the file states them');
     assert.deepEqual(uploaded.original, Array.from(bytes));
     const frame = await harness.render(page, {
       source: 'model',

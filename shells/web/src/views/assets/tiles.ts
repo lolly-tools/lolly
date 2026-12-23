@@ -39,7 +39,7 @@ import { CAT_ICONS, CHEVRON, HEADSHOT_ID, downloadName, gridAdmits, iconThemeFor
 import type { CatFont } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import { providerGroups } from '../assets-provider.ts';
-import { matchesType as matchesTypeRule, type TypeFilter } from '../assets-filter.ts';
+import { matchesType as matchesTypeRule, takenAt, type TypeFilter } from '../assets-filter.ts';
 import { getSessionSource } from '../../lib/session-source.ts';
 import { damSendMenuHtml, parseDamSendAction } from './send-to-dam.ts';
 
@@ -352,6 +352,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
             { id: 'default', label: t('Default') },
             { id: 'name', label: t('Name') },
             { id: 'added', label: t('Date added') },
+            ...(cat.allAssets.some(takenAt) ? [{ id: 'taken', label: t('Date taken') }] : []),
             { id: 'modified', label: t('Last modified') },
             { id: 'size', label: t('Size') },
             { id: 'type', label: t('Type') },

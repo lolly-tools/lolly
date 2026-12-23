@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { inspectedGlb, MODEL_MAX_BYTES } from './gltf-container.ts';
-import { THREE_MF_UPLOAD_LIMIT, threeMfThumbnail } from './three-mf.ts';
+import { inspectedGlb, isObjMesh, MODEL_MAX_BYTES } from './gltf-container.ts';
+import { THREE_MF_UPLOAD_LIMIT } from './three-mf.ts';
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 
 interface ModelUploadHost {
@@ -20,10 +20,12 @@ interface ModelUploadHost {
 /** Store mesh bytes for reusable sessions; other files continue through their importer. */
 export async function tryStoreModelUpload(
   host: ModelUploadHost,
-  file: File
+  file: File,
+  /** Keeps the drawn picture beside the record; see lib/upload-thumbs.ts. */
+  keepStill?: (ref: AssetRef, picture: Blob | null) => Promise<void>
 ): Promise<AssetRef | null> {
   if (
-    !/\.(glb|gltf|stl|3mf)$/i.test(file.name) &&
+    !/\.(glb|gltf|stl|obj|3mf)$/i.test(file.name) &&
     ![
       'model/gltf-binary',
       'model/gltf+json',
@@ -35,8 +37,8 @@ export async function tryStoreModelUpload(
   const format =
     /\.3mf$/i.test(file.name) || /3mf|3dmanufacturing/.test(file.type)
       ? '3mf'
-      : /\.stl$/i.test(file.name)
-        ? 'stl'
+      : /\.(stl|obj)$/i.test(file.name)
+        ? file.name.slice(-3).toLowerCase()
         : /\.gltf$/i.test(file.name) || file.type === 'model/gltf+json'
           ? 'gltf'
           : 'glb';
@@ -59,6 +61,8 @@ export async function tryStoreModelUpload(
     // is refused here, by name, before anything is stored. A .glb under a .gltf name
     // is a model the studio reads, so it is kept.
     inspectedGlb(bytes);
+  } else if (format === 'obj') {
+    if (!isObjMesh(bytes)) throw new Error('Use a Wavefront OBJ mesh.');
   } else if (format === 'stl') {
     const binary = bytes.length >= 84 && 84 + view.getUint32(80, true) * 50 === bytes.length;
     const ascii =
@@ -66,38 +70,8 @@ export async function tryStoreModelUpload(
       /\bfacet\s+normal\b/i.test(new TextDecoder().decode(bytes.subarray(0, 4096)));
     if (!binary && !ascii) throw new Error('Use a binary or ASCII STL mesh.');
   }
-  let posterUrl = '';
-  if (format === '3mf') {
-    let poster = threeMfThumbnail(bytes);
-    try {
-      const { renderStudioPoster } = await import('./studio3d/poster.ts');
-      poster = await renderStudioPoster(
-        {
-          source: 'model',
-          modelFormat: '3mf',
-          modelAsset: { url: 'upload.3mf', name: file.name },
-          materialMode: 'source',
-          motion: 'still',
-        },
-        384,
-        384,
-        0,
-        'preview',
-        async () => bytes,
-        undefined,
-        new AbortController().signal
-      );
-    } catch {
-      /* Oversized meshes and unavailable WebGL keep the package's plate image. */
-    }
-    if (poster)
-      posterUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(poster!);
-      });
-  }
+  const { drawModelStill } = await import('./model-still.ts');
+  const still = await drawModelStill(bytes, format, file.name);
   const id = `user/upload/${crypto.randomUUID()}-${file.name.replace(/[^a-z0-9.-]/gi, '_')}`;
   await host.assets._uploadUserAsset({
     id,
@@ -109,10 +83,12 @@ export async function tryStoreModelUpload(
       name: file.name,
       tags: ['3d', format],
       size: file.size,
-      ...(posterUrl ? { posterUrl } : {}),
+      ...(still.millimetres ? { millimetres: still.millimetres } : {}),
     },
   });
-  return host.assets.get(id);
+  const ref = await host.assets.get(id);
+  await keepStill?.(ref, still.picture);
+  return ref;
 }
 
 export const RADIANCE_UPLOAD_LIMIT = 64 * 1024 * 1024;

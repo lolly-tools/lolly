@@ -66,6 +66,7 @@ import { invalidateNeurospicyTracks } from '../lib/neurospicy.ts';
 import { audioThumbSvg } from '../lib/audio-thumb.ts';
 import { audioThumbPool, audioThumbLeads, type ThumbTheme } from '../lib/audio-thumb-colour.ts';
 import { mountTextThumbs } from '../lib/text-thumbs.ts';
+import { observeFontTiles } from '../lib/font-tiles.ts';
 import { loadAudioCovers, resolveAudioLook, type AudioCover } from '../lib/audio-covers.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { cachedPeaks, derivePeaks, memoPeaks, MAX_CONCURRENT_DERIVES } from '../lib/audio-peaks.ts';
@@ -712,6 +713,7 @@ async function render(
   // The text sibling: upgrade ¶ stubs to fitted, brand-inked excerpts
   // (lib/text-thumbs.ts) on the same grids, same lifecycle.
   const refreshTextThumbs = (): void => {
+    observeFontTiles(body, id => candidateById.get(id) ?? userAssets.find(a => a.id === id));
     textThumbs?.destroy();
     textThumbs = mountTextThumbs(
       body,
@@ -2823,7 +2825,7 @@ export async function storeUserUpload(
   const precision = await (await import('../lib/deep-upload.ts')).preparePrecisionUpload(host,file,o.image);
   if (precision.ref) return recordUploadedAsset(precision.ref, o.sourceHint);
   file = precision.file;
-  const model = (await tryStoreModelUpload(host, file)) ?? (await tryStoreRadianceUpload(host, file));
+  const model = (await tryStoreModelUpload(host, file, async (ref, picture) => (await import('../lib/upload-thumbs.ts')).storeUploadThumb(ref, file, { picture }))) ?? (await tryStoreRadianceUpload(host, file));
   if (model) return recordUploadedAsset(model, o.sourceHint);
   // Read the file as a blob, stash it in the user-assets IDB store, return
   // a `user/...` AssetRef. The bridge's assets.get() resolves these via the

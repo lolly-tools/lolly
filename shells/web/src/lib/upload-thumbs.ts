@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Small stored pictures for the photos a person uploads, so a grid of them draws
- * from a few kilobytes each and not from the camera originals.
+ * Small stored pictures for the photos and 3D files a person uploads, so a grid of
+ * them draws from a few kilobytes each and not from the originals.
  *
  * They live in the 'derived-media' store: made on the device, never backed up,
  * cleared with the other caches and made again when missing. A row names the
@@ -15,10 +15,9 @@
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { openDB } from '../bridge/db.ts';
 import { restoreAssetRecord, restoreCachedBlob, storeCachedBlob } from '../bridge/user-asset-storage.ts';
+import { drawModelStill, drawUploadThumb } from './model-still.ts';
 import { onIdle } from './preview-idle.ts';
 
-/** Longest edge of a stored thumbnail. The largest card draws at about 320 CSS px. */
-export const UPLOAD_THUMB_EDGE = 640;
 /** Pictures at or under both of these are already cheap to draw. */
 const SMALL_PIXELS = 1_200_000;
 const SMALL_BYTES = 400 * 1024;
@@ -34,32 +33,13 @@ interface ThumbDb {
 
 const versionOf = (ref: Pick<AssetRef, 'version' | 'checksum'>): string => ref.checksum || String(ref.version ?? '');
 
-/** A still photo of the person's own, heavy enough that a small copy pays for itself. */
+/** A 3D file, or a still photo heavy enough that a small copy pays for itself. */
 export function wantsUploadThumb(ref: AssetRef): boolean {
+  if (ref.source === 'user' && ref.type === 'model') return !ref.meta?.posterUrl;
   if (ref.source !== 'user' || ref.type !== 'raster' || ref.original || ref.meta?.animated) return false;
   if (ref.meta?.thumbUrl || String(ref.format).toLowerCase() === 'svg') return false;
   const pixels = (Number(ref.width) || 0) * (Number(ref.height) || 0);
   return pixels > SMALL_PIXELS || Number(ref.meta?.bytes ?? 0) > SMALL_BYTES;
-}
-
-/** Decode and shrink off the main thread. Null when this browser cannot read the picture. */
-export async function drawUploadThumb(blob: Blob, width?: number, height?: number): Promise<Blob | null> {
-  if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') return null;
-  const tall = (height ?? 0) > (width ?? 0);
-  let bitmap: ImageBitmap | undefined;
-  try {
-    bitmap = await createImageBitmap(blob, { ...(tall ? { resizeHeight: UPLOAD_THUMB_EDGE } : { resizeWidth: UPLOAD_THUMB_EDGE }), resizeQuality: 'high' });
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    ctx.drawImage(bitmap, 0, 0);
-    const webp = await canvas.convertToBlob({ type: 'image/webp', quality: 0.82 });
-    // Safari has no WebP encoder and answers with PNG. A camera format has no transparency to lose.
-    const out = webp.type !== 'image/webp' && /jpe?g|hei[cf]|avif/i.test(blob.type)
-      ? await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.82 }) : webp;
-    return out.size < blob.size ? out : null;
-  } catch { return null; }
-  finally { bitmap?.close(); }
 }
 
 /** id -> the stored picture, for this page. `null` marks one that cannot be made. */
@@ -79,22 +59,26 @@ function attach(ref: AssetRef): boolean {
   if (row?.version !== versionOf(ref)) return false;
   if (row.blob) {
     ref.meta ??= {};
-    Object.defineProperty(ref.meta, 'thumbUrl', { configurable: true, enumerable: false, get: () => (row.url ??= URL.createObjectURL(row.blob!)) });
+    // A model's tile reads its still from posterUrl, as a catalog model's does.
+    Object.defineProperty(ref.meta, ref.type === 'model' ? 'posterUrl' : 'thumbUrl', { configurable: true, enumerable: false, get: () => (row.url ??= URL.createObjectURL(row.blob!)) });
   }
   return true;
 }
 
 /** Make and keep one thumbnail from bytes in hand. Never throws: a missing one is only slower. */
-export async function storeUploadThumb(ref: AssetRef, blob: Blob, given?: ThumbDb): Promise<void> {
+export async function storeUploadThumb(ref: AssetRef, blob: Blob, made?: { picture: Blob | null }): Promise<void> {
   if (!wantsUploadThumb(ref)) return;
   try {
-    const db = given ?? await openDB() as unknown as ThumbDb;
-    const picture = await drawUploadThumb(blob, ref.width, ref.height);
+    const db = await openDB() as unknown as ThumbDb;
+    const picture = made ? made.picture
+      : ref.type === 'model' ? (await drawModelStill(new Uint8Array(await blob.arrayBuffer()), ref.format, String(ref.meta?.name ?? ''))).picture
+      : await drawUploadThumb(blob, ref.width, ref.height);
     const version = versionOf(ref);
     await db.put('derived-media', { key: PREFIX + ref.id, version, picture: picture ? await storeCachedBlob(db, picture) : null, at: Date.now() } satisfies ThumbRow);
     const old = held.get(ref.id)?.url;
     if (old) URL.revokeObjectURL(old);
     held.set(ref.id, { version, blob: picture });
+    attach(ref);
   } catch { /* the tile draws the original */ }
 }
 

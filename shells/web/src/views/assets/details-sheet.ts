@@ -475,6 +475,8 @@ export function buildSheet(dt: DetailsCtx): void {
           ${metaRow('category', t('Category'), escapeText(t(categoryLabel(libCategory(ref, cat.overrides)))))}
           ${metaRow('format', t('Format'), escapeText(String(ref.format ?? ref.type).toUpperCase()))}
           ${emojiPackRows(ref)}
+          ${Array.isArray(ref.meta?.millimetres) ? metaRow('dimensions', t('Model size'), escapeText(`${ref.meta.millimetres.join(' × ')} mm`)) : ''}
+          ${ref.type === 'font' && ref.meta?.family ? metaRow('family', t('Typeface'), escapeText([ref.meta.family, ref.meta.weight, ref.meta.style === 'normal' ? '' : ref.meta.style].filter(Boolean).join(' · '))) : ''}
           ${skillDetailRows(ref)}
           ${(() => {
             // Added/Modified (plans/132 WP-A): uploads always have a date (the id

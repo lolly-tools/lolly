@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { THREE_MF_UPLOAD_LIMIT } from '../three-mf.ts';
 import { loadThreeMf } from './three-mf.ts';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { clone as cloneWithSkeletons } from 'three/addons/utils/SkeletonUtils.js';
 import { studioClipSampleTimes } from '../../../../../engine/src/studio3d.ts';
 import { measureStudioClip, type StudioClipBounds, studioDeforms } from './clip.ts';
 import { extrudeStudioShape, studioChordTolerance } from './geometry.ts';
-import { inspectedGlb, MODEL_MAX_BYTES } from '../gltf-container.ts';
+import { inspectedGlb, isObjMesh, MODEL_MAX_BYTES } from '../gltf-container.ts';
 import { makeGeomApi } from '../../../../../engine/src/geom-api.ts';
 import type { GeomAPI } from '@lolly-tools/core/host-v1';
 import type {
@@ -484,6 +485,17 @@ export async function loadStudioSource(
           info.warnings.push(
             'This STL carried no facet normals; the studio computed them from the triangles.'
           );
+      } else if (isObjMesh(bytes)) {
+        const model = new OBJLoader().parse(new TextDecoder().decode(bytes));
+        const material = new THREE.MeshPhysicalMaterial({ color: scene.materials.colorA, roughness: 0.45 });
+        material.name = 'surface';
+        model.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          node.material = material;
+          if (!node.geometry.getAttribute('normal')) node.geometry.computeVertexNormals();
+        });
+        raw.add(model);
+        info.warnings.push('OBJ materials are kept in a separate file, so the studio draws one surface.');
       } else {
         // A .glb as uploaded, or a self-contained .gltf rewritten as one; both inspected.
         const glb = inspectedGlb(bytes);

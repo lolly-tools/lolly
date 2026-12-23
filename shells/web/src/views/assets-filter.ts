@@ -105,7 +105,7 @@ export function buildSearchHaystack(
     const keywords = prov?.metaDigest?.keywords ?? '';
     index.set(
       a.id,
-      fold(`${String(a.meta?.name ?? '')} ${a.id} ${tags} ${keywords} ${categoryOf(a)} ${a.meta?.providerLabel ?? ''} ${metadataNames(a, 'providerSections').join(' ')} ${metadataNames(a, 'providerCollections').join(' ')} ${a.format ?? a.type}`),
+      fold(`${String(a.meta?.name ?? '')} ${a.id} ${tags} ${keywords} ${a.type === 'font' ? a.meta?.family ?? '' : ''} ${categoryOf(a)} ${a.meta?.providerLabel ?? ''} ${metadataNames(a, 'providerSections').join(' ')} ${metadataNames(a, 'providerCollections').join(' ')} ${a.format ?? a.type}`),
     );
   }
   return index;
@@ -353,7 +353,7 @@ export function pruneSelection(selected: Set<string>, selectable: ReadonlySet<st
 
 // ── Sort + dates (plans/132 WP-A) ────────────────────────────────────────────
 
-export type CatSort = 'default' | 'name' | 'added' | 'modified' | 'size' | 'type';
+export type CatSort = 'default' | 'name' | 'added' | 'taken' | 'modified' | 'size' | 'type';
 
 /**
  * When an upload was added. Uploads embed their mint time in the id
@@ -413,6 +413,12 @@ export function assetByteSize(ref: Pick<AssetRef, 'meta'>): number | null {
   return null;
 }
 
+/** When a photo was taken, as its camera wrote the date, or an empty string. */
+export function takenAt(a: AssetRef): string {
+  const digest = (a.meta?.provenance as { metaDigest?: { captureDate?: unknown } } | undefined)?.metaDigest;
+  return typeof digest?.captureDate === 'string' ? digest.captureDate.replace(/^(\d{4})[:/](\d\d)[:/]/, '$1-$2-') : '';
+}
+
 /**
  * Sort a section's assets. 'default' preserves the curated manifest order
  * (uploads: newest-first from the bridge). Date sorts are newest-first with
@@ -434,6 +440,7 @@ export function sortAssets(list: readonly AssetRef[], sortBy: CatSort, reversed 
   switch (sortBy) {
     case 'name': arr.sort((a, b) => name(a).localeCompare(name(b))); break;
     case 'added': arr.sort((a, b) => (assetAddedSortKey(b) ?? -1) - (assetAddedSortKey(a) ?? -1)); break;
+    case 'taken': arr.sort((a, b) => takenAt(b).localeCompare(takenAt(a))); break;
     case 'modified': arr.sort((a, b) => (assetModifiedAt(b) ?? -1) - (assetModifiedAt(a) ?? -1)); break;
     case 'size': arr.sort((a, b) => (assetByteSize(b) ?? 0) - (assetByteSize(a) ?? 0)); break;
     case 'type': arr.sort((a, b) => (bucketRank(a) - bucketRank(b))

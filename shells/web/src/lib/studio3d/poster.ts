@@ -34,7 +34,9 @@ export async function renderStudioPoster(
   quality: StudioSceneQuality,
   read: StudioRead,
   shaper: StudioShaper | null | undefined,
-  signal: AbortSignal
+  signal: AbortSignal,
+  /** Told what the active model measures in its own file, once the model has loaded. */
+  onBounds?: (bounds: { x: number; y: number; z: number }) => void
 ): Promise<Blob> {
   signal.throwIfAborted();
   // Built before a context is asked for: values that do not make a scene fail here, with
@@ -54,12 +56,13 @@ export async function renderStudioPoster(
     // The keys are asked for at the same pixel target the update builds against: a source
     // whose curve detail follows the output is one asset per target, and the pair has to
     // name the same one or the retain list misses it.
-    await lease.renderer.update(
+    const { bounds } = await lease.renderer.update(
       recipe,
       (url, inner) => read(url, AbortSignal.any([signal, inner])),
       shaper ?? undefined,
       { retain: studioAssetKeys(recipe, pixels), pixels }
     );
+    if (bounds) onBounds?.(bounds);
     signal.throwIfAborted();
     lease.renderer.render(w, h, quality, time, recipe.motion.seconds);
     signal.throwIfAborted();

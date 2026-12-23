@@ -34,6 +34,12 @@ const GLB_MAGIC = 0x46546c67;
 const JSON_CHUNK = 0x4e4f534a;
 const BIN_CHUNK = 0x004e4942;
 
+/** A Wavefront OBJ is plain text whose first statements are vertices, names and comments. */
+export function isObjMesh(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes.subarray(0, 64 * 1024));
+  return !head.includes('\0') && /^\s*v\s+[-+.\d]/m.test(head) && !/^\s*[{[]/.test(head);
+}
+
 const NOT_A_MODEL = 'Use a self-contained glTF 2.0 binary (.glb) model.';
 const BAD_MANIFEST = 'The GLB manifest is invalid or too large.';
 const REFUSED_COMPRESSION = [

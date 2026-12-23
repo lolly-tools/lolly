@@ -169,6 +169,11 @@ export async function renameUserAsset(cat: CatCtx, ref: AssetRef): Promise<void>
   if (rec) rec.meta = { ...rec.meta, name: trimmed };
   cat.sections.rerender();
 }
+/** Add each typed tag to `has`, or take out the ones typed with a leading minus sign. */
+export function mergeTags(has: readonly string[], typed: readonly string[]): string[] {
+  const out = typed.filter(tag => /^[-\u2212]./.test(tag)).map(tag => tag.slice(1).trim().toLowerCase());
+  return [...new Set([...has, ...typed.filter(tag => !/^[-\u2212]/.test(tag))])].filter(tag => !out.includes(tag.toLowerCase()));
+}
 /** Edit the free-form tags on one or many uploads (plans/132 WP-C item 2).
  *  One comma-separated field - the same read-then-merge meta write the
  *  declare-AI-origins action uses; an empty field clears the tags. Tags feed
@@ -183,16 +188,17 @@ export async function editTags(cat: CatCtx, refs: AssetRef[]): Promise<void> {
     title: uploads.length === 1 ? t('Edit tags') : tRaw('Edit tags on {n} uploads', { n: uploads.length }),
     message: uploads.length === 1
       ? t('Comma-separated tags. They show in the details, feed search, and click-to-filter.')
-      : t('Comma-separated tags to set on every selected upload, replacing what each has now.'),
+      : t('These tags join the ones each upload has. Start a tag with a minus sign to remove it.'),
     value: current,
-    placeholder: t('e.g. logo, dark, print'),
+    placeholder: uploads.length === 1 ? t('e.g. logo, dark, print') : t('e.g. logo, dark, -draft'),
     confirmLabel: t('Save'),
   });
   if (raw == null || !cat.mounted) return;
-  const tags = [...new Set(raw.split(',').map(x => x.trim()).filter(Boolean))];
+  const typed = [...new Set(raw.split(',').map(x => x.trim()).filter(Boolean))];
   for (const ref of uploads) {
     const rec = cat.assetById.get(ref.id);
     if (!rec) continue;
+    const tags = uploads.length === 1 ? typed : mergeTags((rec.meta?.tags as string[] | undefined) ?? [], typed);
     const meta: Record<string, unknown> = { ...rec.meta };
     if (tags.length) meta.tags = tags; else delete meta.tags;
     await host.assets._updateUserAssetMeta(ref.id, meta).catch(() => {});
