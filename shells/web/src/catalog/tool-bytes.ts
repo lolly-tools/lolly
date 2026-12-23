@@ -216,9 +216,22 @@ async function resourceURL(raw: string, ancestors: Set<string>): Promise<string>
   try { return await pending; } catch (error) { objectURLs.delete(key); throw error; }
   finally { resourceDependencies.delete(key); }
 }
+export function previewReferences(text: string, svg: boolean): string[] {
+  const references: string[] = [];
+  for (const match of text.matchAll(/(?:\b(?:src|href|poster)\s*=\s*["']|url\(\s*["']?|@import\s*["'])([^"'\s)<>]+)/gi)) {
+    const raw = match[1]!;
+    if (/^(?:data:|blob:|#)/i.test(raw)) continue;
+    // XML escapes the quotes around a local paint server in SVG style attributes.
+    // Recognise only a complete url() with a bare fragment and matching quotes.
+    if (svg && /^url\(\s*&(quot|apos);#[a-zA-Z_][\w.:-]*&\1;$/.test(match[0])
+      && text[match.index + match[0].length] === ')') continue;
+    references.push(raw);
+  }
+  return references;
+}
+
 async function inlineVerifiedReferences(text: string, base: string, ancestors: Set<string>): Promise<string> {
-  const references = [...text.matchAll(/(?:\b(?:src|href|poster)\s*=\s*["']|url\(\s*["']?|@import\s*["'])([^"'\s)<>]+)/gi)]
-    .map(match => match[1]!).filter(raw => !/^(?:data:|blob:|#)/i.test(raw));
+  const references = previewReferences(text, new URL(base).pathname.toLowerCase().endsWith('.svg'));
   if (references.length > 64) throw new Error('The preview contains too many linked resources.');
   for (const raw of new Set(references)) {
     const url = await resourceURL(new URL(raw, base).href, ancestors);
