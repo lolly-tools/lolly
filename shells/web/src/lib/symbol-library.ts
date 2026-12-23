@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: MPL-2.0
+/**
+ * A brand's logos and icons as one file of `<symbol>` elements, the kind Inkscape and
+ * Krita list in their symbol panels.
+ *
+ * Neither app reads a stylesheet per symbol, and two drawings may use the same class or
+ * id, so each drawing is made to stand alone first: its rules become attributes and its
+ * ids get a prefix. A drawing that needs more than shapes and paint (a picture, live
+ * text, a filter) is left out, because a symbol that draws wrongly is worse than none.
+ * The desktop app checks the result again before writing it anywhere (creative_apps.rs).
+ */
+import { inlineLocalUse } from '../bridge/svg-use-inline.ts';
+
+export interface SymbolSource { name: string; svg: string }
+
+const NS = 'http://www.w3.org/2000/svg';
+const TAGS = new Set(['g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'pattern']);
+/** Carried by an SVG file without changing how it draws. */
+const SILENT = new Set(['title', 'desc', 'metadata', 'style']);
+const PAINT = new Set(['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'clip-path', 'clip-rule', 'mask', 'stop-color', 'stop-opacity', 'color', 'display', 'visibility']);
+const GEOMETRY = new Set(['d', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'fx', 'fy', 'width', 'height', 'points', 'transform', 'offset', 'id', 'viewBox', 'preserveAspectRatio', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'clipPathUnits', 'maskUnits', 'maskContentUnits', 'patternUnits', 'patternContentUnits', 'patternTransform']);
+/** Declarations that a still drawing can lose. */
+const HARMLESS = /^(-|font|text|letter|word|white|line-height|shape-|image-|color-|paint-order|isolation|enable-|overflow|cursor|pointer|transition|will-change)/;
+
+type Rule = { selector: string; weight: number; body: string };
+
+function rulesOf(css: string): Rule[] | null {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (plain.includes('@')) return null;
+  return [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, body]) =>
+    selectors!.split(',').map(one => {
+      const selector = one.trim();
+      const count = (re: RegExp): number => selector.match(re)?.length ?? 0;
+      return { selector, weight: count(/#/g) * 100 + count(/[.[:]/g) * 10 + count(/(^|[\s>+~])[a-z]/gi), body: body! };
+    }));
+}
+
+/** One drawing as the inside of a `<symbol>`, or null when a symbol cannot hold it. */
+function standalone(doc: Document, source: SymbolSource, id: string): Element | null {
+  const parsed = new DOMParser().parseFromString(inlineLocalUse(source.svg).markup, 'image/svg+xml');
+  const root = parsed.documentElement;
+  if (root.localName !== 'svg' || parsed.querySelector('parsererror')) return null;
+
+  const rules = rulesOf([...root.querySelectorAll('style')].map(el => el.textContent ?? '').join('\n'));
+  if (!rules) return null;
+  const set = new Map<Element, Map<string, string>>();
+  const declare = (el: Element, body: string): boolean => body.split(';').every(part => {
+    const at = part.indexOf(':');
+    if (at < 0) return true;
+    const name = part.slice(0, at).trim().toLowerCase();
+    if (!PAINT.has(name)) return HARMLESS.test(name);
+    const known = set.get(el) ?? new Map<string, string>();
+    known.set(name, part.slice(at + 1).replace(/!important/i, '').trim());
+    set.set(el, known);
+    return true;
+  });
+  try {
+    for (const rule of rules.map((r, i) => ({ ...r, i })).sort((a, b) => a.weight - b.weight || a.i - b.i)) {
+      for (const el of [root, ...root.querySelectorAll('*')]) {
+        if (el.matches(rule.selector) && !declare(el, rule.body)) return null;
+      }
+    }
+  } catch { return null; }
+
+  const box = root.getAttribute('viewBox') ?? `0 0 ${parseFloat(root.getAttribute('width') ?? '')} ${parseFloat(root.getAttribute('height') ?? '')}`;
+  if (!/^\s*(-?[\d.]+(e-?\d+)?[\s,]*){4}$/i.test(box)) return null;
+
+  const value = (raw: string): string | null => {
+    const text = raw.trim();
+    if (/var\(|\/\/|\\|javascript:/i.test(text)) return null;
+    if (!/url\(/i.test(text)) return text;
+    const ref = /^url\(\s*['"]?#([^'")\s]+)['"]?\s*\)/.exec(text);
+    return ref ? `url(#${id}-${ref[1]!})` : null;
+  };
+  let fits = true;
+  const copy = (from: Element, to: Element): void => {
+    if (from !== root && !declare(from, from.getAttribute('style') ?? '')) fits = false;
+    if (from === root) declare(from, from.getAttribute('style') ?? '');
+    const attributes = new Map([...from.attributes].filter(a => PAINT.has(a.name) || (from !== root && GEOMETRY.has(a.name))).map(a => [a.name, a.value]));
+    for (const [name, text] of set.get(from) ?? []) attributes.set(name, text);
+    for (const [name, raw] of attributes) {
+      const text = name === 'id' ? `${id}-${raw}` : value(raw);
+      if (text === null) fits = false; else to.setAttribute(name, text);
+    }
+    const link = from.getAttribute('href') ?? from.getAttribute('xlink:href');
+    if (link && from !== root) { if (link.startsWith('#')) to.setAttribute('href', `#${id}-${link.slice(1)}`); else fits = false; }
+    if (from.hasAttribute('filter')) fits = false;
+    for (const child of from.children) {
+      if (SILENT.has(child.localName) || child.namespaceURI !== NS) continue;
+      if (!TAGS.has(child.localName)) { fits = false; return; }
+      copy(child, to.appendChild(doc.createElementNS(NS, child.localName)));
+    }
+  };
+  const symbol = doc.createElementNS(NS, 'symbol');
+  symbol.setAttribute('id', id);
+  symbol.setAttribute('viewBox', box.trim());
+  const title = symbol.appendChild(doc.createElementNS(NS, 'title'));
+  title.textContent = source.name;
+  // The root's own paint is inherited, and a symbol does not pass its own on.
+  copy(root, symbol.appendChild(doc.createElementNS(NS, 'g')));
+  return fits && symbol.querySelector('path, rect, circle, ellipse, line, polyline, polygon') ? symbol : null;
+}
+
+/** The library, or null when nothing in it can be a symbol. */
+export function symbolLibrary(name: string, sources: readonly SymbolSource[]): string | null {
+  const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}"><title/><defs/></svg>`, 'image/svg+xml');
+  const [title, defs] = [...doc.documentElement.children];
+  title!.textContent = name;
+  const used = new Set<string>();
+  for (const source of sources) {
+    const base = `lolly-${source.name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'symbol'}`;
+    let id = base;
+    for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    const symbol = standalone(doc, source, id);
+    if (!symbol) continue;
+    used.add(id);
+    defs!.append(symbol);
+  }
+  return used.size ? new XMLSerializer().serializeToString(doc.documentElement) : null;
+}

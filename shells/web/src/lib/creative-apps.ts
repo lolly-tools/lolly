@@ -1,21 +1,28 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The brand's colours for the creative apps a person already has (plan 443).
+ * The brand's colours, logos and icons for the creative apps a person already has
+ * (plan 443).
  *
- * The desktop app finds those apps and adds a palette to each one's own folder
- * (shells/tauri-desktop/src-tauri/src/creative_apps.rs). Everywhere else, and for apps
- * with no folder of their own to write to, the same colours download as a file the app
- * opens. This module is loaded when the list in Settings opens, never at start-up.
+ * The desktop app finds those apps and puts the files in each one's own folders
+ * (shells/tauri-desktop/src-tauri/src/creative_apps.rs). Switching an app on in Settings
+ * is the permission, and from then on `keepCreativeApps` keeps its files current.
+ * Everywhere else the same files download, or go to an app through the share sheet on a
+ * phone or tablet. This module is loaded when the list opens or an app is switched on.
  */
 import type { HostV1 } from '@lolly-tools/core/host-v1';
+import { libCategory } from './asset-category.ts';
+import { listLogos, type LogoHost } from './brand-logos.ts';
 import { livePalette } from './live-palette.ts';
+import { sanitizeSvgToString } from '../bridge/svg-sanitize.ts';
 import { splitPalette } from './swatches.ts';
 import { exportSwatches, paletteEntriesToSwatches } from './swatch-export.ts';
+import { symbolLibrary, type SymbolSource } from './symbol-library.ts';
 import type { TauriInvoke } from './nearby-boot.ts';
 
-const STATES = ['new-app', 'none', 'current', 'older', 'edited'] as const;
+const STATES = ['new-app', 'none', 'current', 'older', 'gone', 'edited'] as const;
 export type CreativeAppState = (typeof STATES)[number];
-export interface CreativeApp { id: string; name: string; state: CreativeAppState }
+/** `follows`: the person switched this app on, for this design system or another. */
+export interface CreativeApp { id: string; name: string; state: CreativeAppState; follows: boolean }
 
 /** The brand's palette, ready to hand to an app. */
 export interface BrandPalette {
@@ -24,17 +31,77 @@ export interface BrandPalette {
   /** The same name as a file name part. */
   slug: string;
   gpl: string;
+  /** Logos and icons as one symbol library. Read once, when an app or a download needs it. */
+  symbols(): Promise<string | null>;
   file(kind: PaletteFileKind): Promise<{ blob: Blob; filename: string }>;
 }
 
-export type PaletteFileKind = 'gpl' | 'ase' | 'blender';
+export type PaletteFileKind = 'gpl' | 'ase' | 'blender' | 'symbols' | 'procreate';
+
+export interface PaletteFile { kind: PaletteFileKind; apps: readonly string[]; ext: string }
 
 /** Which apps open which file. App names are not translated. */
-export const PALETTE_FILES: ReadonlyArray<{ kind: PaletteFileKind; apps: readonly string[]; ext: string }> = [
+export const PALETTE_FILES: readonly PaletteFile[] = [
   { kind: 'gpl', apps: ['GIMP', 'Inkscape', 'Krita', 'LibreOffice', 'Scribus'], ext: '.gpl' },
+  { kind: 'symbols', apps: ['Inkscape', 'Krita'], ext: '.svg' },
   { kind: 'ase', apps: ['Photoshop', 'Illustrator', 'InDesign', 'Affinity'], ext: '.ase' },
   { kind: 'blender', apps: ['Blender'], ext: '.zip' },
 ];
+
+/** The same for the apps that exist on a phone or tablet. */
+export function mobilePaletteFiles(ua: string): PaletteFile[] {
+  const adobe: PaletteFile = { kind: 'ase', apps: ['Affinity', 'Photoshop', 'Illustrator'], ext: '.ase' };
+  return /Android/.test(ua)
+    ? [{ kind: 'gpl', apps: ['Krita'], ext: '.gpl' }, adobe]
+    : [{ kind: 'procreate', apps: ['Procreate'], ext: '.swatches' }, adobe];
+}
+
+/** Procreate holds 30 colours in one palette. */
+const PROCREATE_MAX = 30;
+
+/** Procreate's own palette file: one JSON entry in a zip, each colour as HSB from 0 to 1. */
+export async function procreateSwatches(name: string, hexes: readonly string[]): Promise<Uint8Array> {
+  const { strToU8, zipSync } = await import('fflate');
+  const swatches = hexes.slice(0, PROCREATE_MAX).map((hex) => {
+    const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
+    const max = Math.max(r, g, b), span = max - Math.min(r, g, b);
+    const turn = span === 0 ? 0 : max === r ? ((g - b) / span + 6) % 6 : max === g ? (b - r) / span + 2 : (r - g) / span + 4;
+    return { hue: turn / 6, saturation: max === 0 ? 0 : span / max, brightness: max, alpha: 1, colorSpace: 0 };
+  });
+  return zipSync({ 'Swatches.json': strToU8(JSON.stringify([{ name, swatches }])) });
+}
+
+/** No symbol panel is pleasant past this many. */
+const MAX_SYMBOLS = 600;
+
+type SymbolHost = HostV1 & LogoHost;
+
+/** The brand's own marks first, then its library's logos and icons. Vectors only. */
+async function brandSymbols(host: HostV1, name: string): Promise<string | null> {
+  const seen = new Set<string>();
+  const wanted: Array<{ name: string; url: string; own?: boolean }> = [];
+  for (const slot of await listLogos(host as SymbolHost).catch(() => [])) {
+    seen.add(slot.assetId);
+    wanted.push({ name: slot.identity === 'default' ? slot.label : `${slot.identity} ${slot.label}`, url: slot.format === 'svg' ? slot.url : '', own: true });
+    if (slot.format !== 'svg') URL.revokeObjectURL(slot.url);
+  }
+  for (const ref of await host.assets.query({ type: 'vector' }).catch(() => [])) {
+    if (seen.has(ref.id) || ref.format !== 'svg' || !ref.url || !['logos', 'icons'].includes(libCategory(ref))) continue;
+    wanted.push({ name: String(ref.meta?.name ?? ref.id.split('/').pop()), url: ref.url });
+  }
+  const sources: SymbolSource[] = [];
+  const queue = wanted.filter(one => one.url).slice(0, MAX_SYMBOLS);
+  // A few at a time: a library can hold hundreds of icons.
+  for (let at = 0; at < queue.length; at += 12) {
+    const batch = await Promise.all(queue.slice(at, at + 12).map(async ({ name: title, url, own }) => {
+      try { return { name: title, svg: await sanitizeSvgToString(await (await fetch(url)).text()) }; }
+      catch { return null; } // One unreadable drawing does not cost the rest.
+      finally { if (own) URL.revokeObjectURL(url); }
+    }));
+    sources.push(...batch.filter(one => one !== null));
+  }
+  return symbolLibrary(name, sources);
+}
 
 /** The part of a name a file name can hold; the desktop app accepts nothing else. */
 export function brandSlug(name: string): string {
@@ -51,9 +118,17 @@ export async function brandPalette(host: HostV1): Promise<BrandPalette | null> {
   const swatches = paletteEntriesToSwatches(splitPalette(entries).core);
   const gpl = await exportSwatches(swatches, 'gpl', name).blob.text();
   const slug = brandSlug(name);
+  let read: Promise<string | null> | null = null;
+  const symbols = (): Promise<string | null> => (read ??= brandSymbols(host, name).catch(() => null));
   return {
-    name, slug, gpl,
+    name, slug, gpl, symbols,
     file: async (kind) => {
+      if (kind === 'procreate') return { blob: new Blob([await procreateSwatches(name, swatches.map(one => one.hex)) as BlobPart], { type: 'application/octet-stream' }), filename: `${slug}.swatches` };
+      if (kind === 'symbols') {
+        const svg = await symbols();
+        if (!svg) throw new Error('no symbols');
+        return { blob: new Blob([svg], { type: 'image/svg+xml' }), filename: `${slug}-symbols.svg` };
+      }
       if (kind !== 'blender') return exportSwatches(swatches, kind, name);
       const { blenderExtension } = await import('@lolly-tools/node-shell/blender-extension');
       return { blob: new Blob([blenderExtension(gpl) as BlobPart], { type: 'application/zip' }), filename: `${slug}-blender.zip` };
@@ -66,19 +141,67 @@ export function parseCreativeApps(value: unknown): CreativeApp[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 64).flatMap((raw): CreativeApp[] => {
     if (!raw || typeof raw !== 'object') return [];
-    const { id, name, state } = raw as Record<string, unknown>;
+    const { id, name, state, follows } = raw as Record<string, unknown>;
     if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id) || typeof name !== 'string' || !STATES.includes(state as CreativeAppState)) return [];
-    return [{ id, name: name.slice(0, 80), state: state as CreativeAppState }];
+    return [{ id, name: name.slice(0, 80), state: state as CreativeAppState, follows: follows === true }];
   });
 }
 
+const kit = async (palette: BrandPalette) => ({ slug: palette.slug, palette: palette.gpl, symbols: await palette.symbols() });
+
 export const detectCreativeApps = async (invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> =>
-  parseCreativeApps(await invoke('creative_apps_detect', { slug: palette.slug, palette: palette.gpl }));
+  parseCreativeApps(await invoke('creative_apps_detect', { brand: await kit(palette) }));
+
+/** Set while an app is switched on, so a start without one never loads this module. */
+const FOLLOW_KEY = 'lolly-creative-apps';
+const remember = (on: boolean): void => {
+  try { if (on) localStorage.setItem(FOLLOW_KEY, '1'); else localStorage.removeItem(FOLLOW_KEY); } catch { /* storage unavailable: Settings still works */ }
+};
 
 export const addToCreativeApp = async (invoke: TauriInvoke, appId: string, palette: BrandPalette): Promise<void> => {
-  await invoke('creative_app_add', { appId, slug: palette.slug, palette: palette.gpl });
+  await invoke('creative_app_add', { appId, brand: await kit(palette) });
+  remember(true);
 };
 
-export const removeFromCreativeApp = async (invoke: TauriInvoke, appId: string, palette: BrandPalette): Promise<void> => {
-  await invoke('creative_app_remove', { appId, slug: palette.slug });
+export const removeFromCreativeApp = async (invoke: TauriInvoke, appId: string): Promise<void> => {
+  await invoke('creative_app_remove', { appId });
 };
+
+/**
+ * Bring each switched-on app up to date and answer the list as it is now. A file the
+ * person changed or deleted stays as they left it.
+ */
+export async function updateCreativeApps(invoke: TauriInvoke, palette: BrandPalette): Promise<CreativeApp[]> {
+  const apps = await detectCreativeApps(invoke, palette);
+  const due = apps.filter(app => app.follows && (app.state === 'none' || app.state === 'older'));
+  for (const app of due) await addToCreativeApp(invoke, app.id, palette).then(() => { app.state = 'current'; }, () => { /* shown as it is, and tried again next time */ });
+  remember(apps.some(app => app.follows));
+  return apps;
+}
+
+let keeping = false;
+/**
+ * Keep switched-on apps current. The files are written when Lolly loses focus, which is
+ * the moment before the person looks at the other app, and only when the brand changed.
+ */
+export function keepCreativeApps(host: HostV1, invoke: TauriInvoke): void {
+  if (keeping || typeof window === 'undefined') return;
+  keeping = true;
+  let busy = false;
+  let last = '';
+  const run = async (): Promise<void> => {
+    if (busy || !localStorage.getItem(FOLLOW_KEY)) return;
+    busy = true;
+    try {
+      const palette = await brandPalette(host);
+      if (!palette) return;
+      const list = await host.assets.query({ type: 'vector' }).catch(() => []);
+      const now = [palette.slug, palette.gpl, ...list.map(ref => `${ref.id}@${ref.version ?? ''}`)].join('\n');
+      if (now === last) return;
+      await updateCreativeApps(invoke, palette);
+      last = now;
+    } catch { /* the next change of window tries again */ } finally { busy = false; }
+  };
+  window.addEventListener('blur', () => void run());
+  void run();
+}

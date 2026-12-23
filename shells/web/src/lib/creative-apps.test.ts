@@ -26,6 +26,6 @@ test('only rows the page understands come through from the desktop app', () => {
   assert.deepEqual(parseCreativeApps([
     { id: 'gimp', name: 'GIMP', state: 'none' }, { id: 'gimp', name: 'GIMP', state: 'root' },
     { id: '<img>', name: 'x', state: 'none' }, { id: 'krita', state: 'none' }, null, 'gimp',
-  ]), [{ id: 'gimp', name: 'GIMP', state: 'none' }]);
+  ]), [{ id: 'gimp', name: 'GIMP', state: 'none', follows: false }]);
   assert.deepEqual(parseCreativeApps({ length: 1 }), []);
 });

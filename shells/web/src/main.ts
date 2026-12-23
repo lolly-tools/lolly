@@ -1393,6 +1393,15 @@ function afterWelcomeIdle(fn: () => void): void {
   void welcomeSettled().then(() => afterLoadIdle(() => { void welcomeSettled().then(fn); }));
 }
 
+/** Desktop: creative apps switched on in Settings get the brand's changes (lib/creative-apps.ts). */
+function keepAppsCurrent(host: Awaited<ReturnType<typeof createBridge>>): void {
+  if (!isTauriShell() || isTauriMobileShell() || !localStorage.getItem('lolly-creative-apps')) return;
+  afterWelcomeIdle(() => void Promise.all([import('./lib/creative-apps.ts'), import('./lib/nearby-boot.ts')]).then(([apps, native]) => {
+    const invoke = native.tauriInvoke();
+    if (invoke) apps.keepCreativeApps(host, invoke);
+  }));
+}
+
 function catalogHostOf(host: Awaited<ReturnType<typeof createBridge>>) {
   return host as unknown as Parameters<typeof syncCatalog>[0] & Parameters<typeof showGalleryWelcome>[0];
 }
@@ -2019,7 +2028,7 @@ async function boot(): Promise<void> {
       }
     }).catch(() => { /* no registry on this host */ });
   };
-  catalogReady.then(() => afterWelcomeIdle(checkHosted));
+  catalogReady.then(() => { afterWelcomeIdle(checkHosted); keepAppsCurrent(host); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkHosted(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') settlePageScroll('foreground'); });
   // The Neurospicy dock mounts ABOVE, before this sync starts - on a cold install its
