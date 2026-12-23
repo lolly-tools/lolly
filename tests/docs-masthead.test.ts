@@ -111,6 +111,9 @@ test('every article page opens with the masthead band, and the landing does not'
   const landing = bodyOf(page('index.html'));
   assert.ok(!/docs-masthead/.test(landing), 'the landing page grew an article masthead (it has its own hero)');
   assert.ok(landing.includes('class="form-page"') && landing.includes('class="campaign"'));
+  assert.match(landing, /class="form-tools"[\s\S]*?<div role="navigation" class="footer-sitemap"/);
+  assert.equal(landing.match(/class="sitemap-disclosure"/g)?.length, 1);
+  assert.doesNotMatch(landing, /<details>\s*<summary>[^<]+<\/summary>\s*<div role="navigation" class="footer-sitemap"/);
   assert.ok(!landing.includes('id="heroCanvas"'), 'the English hero uses the campaign artwork');
 });
 

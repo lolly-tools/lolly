@@ -334,6 +334,12 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   campaign(root);
   coverFlow(root);
   screenshots(root, openLens);
+  // The last control on the page opens downwards, beyond the visible area.
+  const map = host.querySelector<HTMLDetailsElement>('.footer-sitemap .sitemap-disclosure');
+  const revealMap = () => {
+    if (map?.open) map.scrollIntoView({ block: 'start' });
+  };
+  map?.addEventListener('toggle', revealMap);
   const clear = integrations(root);
   root.classList.add('ready');
   const click = (e: MouseEvent) => {
@@ -367,6 +373,7 @@ export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   root.querySelectorAll('.pair,.team,.constellation,.tiles').forEach((el) => { observer?.observe(el); });
   return () => {
     observer?.disconnect();
+    map?.removeEventListener('toggle', revealMap);
     document.removeEventListener('click', click);
     document.removeEventListener('keydown', key);
   };

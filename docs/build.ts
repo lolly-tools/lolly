@@ -7046,7 +7046,7 @@ ${NOSCRIPT_NAV}
 <a class="skip-link" href="#docs-main">${esc(t('Skip to content'))}</a>
 ${isForm ? '' : buildNav(lang, page.slug, isLanding, sheet, strip)}
 ${body}
-${isForm ? `<div class="form-tools">${langPickerHtml(lang, page.slug)}${THEME_TOGGLE}<details><summary>All guides</summary>${footerSitemap(lang)}</details></div>` : FOOTER(lang, page)}
+${isForm ? `<div class="form-tools">${langPickerHtml(lang, page.slug)}${THEME_TOGGLE}${footerSitemap(lang)}</div>` : FOOTER(lang, page)}
 ${DOCS_JS_TAG}
 </body>
 </html>`);

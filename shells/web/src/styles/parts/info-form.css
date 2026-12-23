@@ -2099,8 +2099,24 @@ html[data-theme='dark'] .form-page .campaign:before {
   padding: 1.5rem;
   flex-wrap: wrap;
 }
-.form-tools > summary {
-  cursor: pointer;
+/* The map measures its own width for the column layout. Give the container
+   a complete row even while all its sections are closed. */
+.form-tools .footer-sitemap,
+.docs-reader--landing:has(.form-page) .docs-sitemap-slot {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 73.75rem;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+}
+.docs-reader--landing:has(.form-page) .docs-sitemap-slot {
+  box-sizing: border-box;
+  padding: 1.5rem 1.5rem calc(6rem + var(--safe-bottom, 0px));
+}
+.form-tools .sitemap-disclosure,
+.docs-reader--landing:has(.form-page) .sitemap-disclosure {
+  scroll-margin-top: 7rem;
 }
 body.page-index:has(.form-page) .form-tools .lang-fab-wrap,
 body.page-index:has(.form-page) .form-tools .site-fab {
