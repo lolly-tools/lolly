@@ -61,6 +61,7 @@ import { enhanceDocsReading } from '../lib/docs-enhance.ts';
 import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import { enhanceDocsLightbox, lightboxIcons, type DocsLightboxLabels } from '../lib/docs-lightbox.ts';
 import { registerOverlay } from '../lib/overlay-back.ts';
+import { mountModal } from '../components/modal.ts';
 import { mountForm } from '../lib/form-landing.ts';
 import { enhancePathwaysStrip, revealCurrentPage } from '../lib/docs-strip.ts';
 import { docsClipboardWriter, docsCopyLabels } from '../lib/docs-clipboard.ts';
@@ -538,7 +539,15 @@ export async function mountDocs(
   // and every card is open on both surfaces.
   if (isLanding && node.querySelector('.form-page')) {
     adaptLandingLinks(node);
-    scope.add(mountForm(node));
+    scope.add(mountForm(node, (source, container) => {
+      const content = document.createDocumentFragment();
+      for (const child of source.childNodes) content.append(child.cloneNode(true));
+      return mountModal(content, {
+        container,
+        className: source.className,
+        ariaLabel: source.getAttribute('aria-label') ?? undefined,
+      });
+    }));
   } else if (isLanding) { adaptLandingLinks(node); hydrateLandingCycle(node); hydrateLandingCovers(node); hydrateLandingAgentCopy(node); fitHeroCtaInk(node); }
 
   // Scroll to a deep-linked section once the page is in place.

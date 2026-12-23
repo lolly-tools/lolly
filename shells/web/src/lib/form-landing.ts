@@ -267,13 +267,16 @@ function integrations(root: HTMLElement) {
   return clear;
 }
 
-function screenshots(root: HTMLElement) {
+type OpenLens = (source: HTMLDialogElement, container: HTMLElement) => {
+  el: HTMLDialogElement;
+  close: () => void;
+};
+
+function screenshots(root: HTMLElement, openLens: OpenLens) {
   const pair = root.querySelector<HTMLElement>('.pair')!;
   const devices = pair.querySelectorAll('a');
   const modes = root.querySelectorAll<HTMLButtonElement>('.modes button');
-  const dialog = root.querySelector<HTMLDialogElement>('.lens')!;
-  const preview = dialog.querySelector('img')!;
-  const switches = dialog.querySelectorAll<HTMLButtonElement>('.big-screen,.little-screen');
+  const source = root.querySelector<HTMLDialogElement>('.lens')!;
   for (const [i, button] of modes.entries())
     button.onclick = () => {
       modes.forEach((el, j) => { el.setAttribute('aria-pressed', String(i === j)); });
@@ -291,24 +294,31 @@ function screenshots(root: HTMLElement) {
         img.alt = (j ? 'Phone' : 'Desktop') + ' view of ' + button.textContent;
       });
     };
-  if (typeof dialog.showModal !== 'function') return;
+  if (typeof source.showModal !== 'function') return;
   function inspect(link: HTMLAnchorElement) {
-    const img = link.querySelector('img')!;
-    preview.src = img.src;
-    preview.alt = img.alt;
-    dialog.classList.toggle('portrait', link === devices[1]);
-    dialog.classList.toggle('console-only', link.classList.contains('approvals'));
-    switches.forEach((button, j) => { button.setAttribute('aria-pressed', String(link === devices[j])); });
-    dialog.querySelector('.zoom')!.scrollLeft = 0;
-    if (!dialog.open) dialog.showModal();
+    const { el: dialog, close } = openLens(source, root);
+    const preview = dialog.querySelector('img')!;
+    const switches = dialog.querySelectorAll<HTMLButtonElement>('.big-screen,.little-screen');
+    function show(device: HTMLAnchorElement) {
+      const img = device.querySelector('img')!;
+      preview.src = img.src;
+      preview.alt = img.alt;
+      dialog.classList.toggle('portrait', device === devices[1]);
+      dialog.classList.toggle('console-only', device.classList.contains('approvals'));
+      switches.forEach((button, j) => { button.setAttribute('aria-pressed', String(device === devices[j])); });
+      dialog.querySelector('.zoom')!.scrollLeft = 0;
+    }
+    switches.forEach((button, i) => {
+      button.onclick = () => show(devices[i]!);
+    });
+    const dismiss = dialog.querySelector<HTMLButtonElement>('.close')!;
+    dismiss.onclick = () => close();
+    dialog.onclick = (e) => {
+      if (e.target === dialog) close();
+    };
+    show(link);
+    dismiss.focus();
   }
-  switches.forEach((button, i) => {
-    button.onclick = () => inspect(devices[i]!);
-  });
-  dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();
-  dialog.onclick = (e) => {
-    if (e.target === dialog) dialog.close();
-  };
   for (const link of root.querySelectorAll<HTMLAnchorElement>('.pair a,a.approvals'))
     link.onclick = (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -317,13 +327,13 @@ function screenshots(root: HTMLElement) {
     };
 }
 
-export function mountForm(host: ParentNode): () => void {
+export function mountForm(host: ParentNode, openLens: OpenLens): () => void {
   const root = host.querySelector<HTMLElement>('.form-page');
   if (!root) return () => {};
   const guides = root.querySelector<HTMLDetailsElement>('.guides')!;
   campaign(root);
   coverFlow(root);
-  screenshots(root);
+  screenshots(root, openLens);
   const clear = integrations(root);
   root.classList.add('ready');
   const click = (e: MouseEvent) => {

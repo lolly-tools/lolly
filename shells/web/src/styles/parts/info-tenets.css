@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 /* The samples, signed files and value text stay in the document. */
 .page-tenets .tn-band {
   --paper: #f9f7ef;
@@ -91,7 +92,7 @@ html[data-theme='dark'] .page-tenets .tn-hero {
   height: clamp(16rem, 24vw, 23rem);
 }
 .page-tenets .tn-sample-stage :is(img, video) {
-  box-shadow: 0 24px 44px -20px #09292160;
+  box-shadow: var(--ui-elevation-floating, 0 24px 44px -20px #09292160);
   border-radius: 0.5rem;
 }
 .page-tenets .tn-sample--print img {
@@ -216,15 +217,22 @@ html[data-theme='dark'] .page-tenets .tn-hero {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-a11y-motion='reduce']) .page-tenets .tn-sample-panel {
+  .page-tenets .tn-sample-panel {
     animation: tenet-show calc(var(--dur-4) * 1.24) ease-out;
   }
-  html:not([data-a11y-motion='reduce']) .page-tenets .tn-col-icon img {
+  .page-tenets .tn-col-icon img {
     transition: transform calc(var(--dur-4) * 1.67) cubic-bezier(0.2, 0.85, 0.22, 1);
   }
-  html:not([data-a11y-motion='reduce']) .page-tenets .tn-values .md-col:hover img {
+  .page-tenets .tn-values .md-col:hover img {
     transform: rotate(16deg) scale(1.045);
   }
+}
+html[data-a11y-motion="reduce"] .page-tenets .tn-sample-panel,
+html[data-a11y-motion="reduce"] .page-tenets .tn-values .md-col:hover img,
+html[data-a11y-motion="reduce"] .page-tenets .tn-col-icon img {
+  animation: none;
+  transition: none;
+  transform: none;
 }
 @keyframes tenet-show {
   from {
@@ -235,4 +243,5 @@ html[data-theme='dark'] .page-tenets .tn-hero {
     opacity: 1;
     translate: 0 0;
   }
+}
 }

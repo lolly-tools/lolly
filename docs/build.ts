@@ -2901,7 +2901,7 @@ function buildLandingContent(md: string, lang: Lang = 'en') {
   if (hero.cycle.length < 2) throw new Error('docs/site/hero-chrome.json: the hero cycle needs at least two words');
   const cycleData = hero.cycle.map(c => ({ w: c.word, h: localeHref(lang, c.slug) }));
   const headlineKey = (JSON.parse(readFileSync(resolve(__dirname, 'site', 'hero-chrome.json'), 'utf8')) as HeroChrome).headline;
-  const headline = headlineKey && (lang === 'en' || t(headlineKey) !== headlineKey) ? t(headlineKey) : '';
+  const headline = headlineKey && t(headlineKey) !== headlineKey ? t(headlineKey) : '';
   const headlineHtml = esc(headline).replace(/\*([^*]+)\*/g, '<span class="hero-key">$1</span>');
   const cycleHtml = `<a id="heroCycle" class="cycle-word" data-cycle="${esc(JSON.stringify(cycleData)).replace(/"/g, '&quot;')}" href="${esc(localeHref(lang, hero.cycle[0]!.slug))}"><span>${esc(hero.cycle[0]!.word)}</span></a>
       <span class="sr-only">${esc(hero.cycle.slice(1).map(c => c.word).join(', '))}</span>`;
@@ -6870,7 +6870,7 @@ const FORM_CSS_FILE = `form.${fingerprint(FORM_CSS)}.css`;
 const FORM_CLIENT = buildSync({
   entryPoints: [resolve(repoRoot, 'shells/web/src/lib/form-landing.ts')], bundle: true, write: false,
   format: 'iife', globalName: 'LollyForm', minify: true, platform: 'browser', target: 'es2019',
-  footer: { js: 'LollyForm.mountForm(document);' },
+  footer: { js: 'LollyForm.mountForm(document, el => { el.showModal(); return { el, close: () => el.close() }; });' },
 }).outputFiles[0]!.text;
 const FORM_JS_FILE = `form.${fingerprint(FORM_CLIENT)}.js`;
 const DOCS_LANDING_CSS_FILE = `docs-landing.${fingerprint(DOCS_LANDING_CSS)}.css`;

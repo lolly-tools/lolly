@@ -116,7 +116,8 @@ function directory(source: string, canonical: (slug: string) => string) {
     if (line.startsWith('### ')) heading = line.slice(4);
     const row = /^\| <!--l:([a-z0-9-]+)-->\[([^\]]+)\]\(([^)]+)\)/.exec(line);
     if (!row) continue;
-    const [, key, name, href] = row as [string, string, string, string];
+    const [, key, name, href] = row;
+    if (!key || !name || !href) throw Error('Invalid integration row');
     const group =
       heading === 'Screens and sign-in'
         ? key === 'airplay' || key === 'googlecast'

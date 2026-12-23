@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+@layer views {
 .form-page * {
   box-sizing: border-box;
 }
@@ -7,7 +8,7 @@
   background: #f9f7ef;
   color: #091b1a;
   --bg: #f9f7ef;
-  --accent: #008657;
+  --form-accent: #008657;
   --green: #033633;
   --air: clamp(36px, 6vw, 112px);
   font-family: SUSE, sans-serif;
@@ -58,7 +59,7 @@
   line-height: 0.98;
 }
 .form-page h1 span {
-  color: var(--accent);
+  color: var(--form-accent);
 }
 .form-page .split .copy h1 {
   white-space: nowrap;
@@ -112,12 +113,11 @@
   color: white;
   height: 52px;
   padding: 0 23px;
-  border-radius: 100px;
+  border-radius: var(--radius-pill, 100px);
   font-weight: 620;
   font-size: 17px;
-  box-shadow:
-    0 1px 0 #fff4 inset,
-    0 4px 8px #0031260d;
+  box-shadow: var(--ui-elevation-control, 0 1px 0 #fff4 inset,
+    0 4px 8px #0031260d);
   transition:
     transform var(--dur-3),
     background var(--dur-3);
@@ -194,13 +194,13 @@
   background: #fff;
   color: #092825;
   font-size: 16px;
-  border-radius: 18px;
-  box-shadow: 0 8px 40px #00191829;
+  border-radius: var(--radius-lg, 18px);
+  box-shadow: var(--ui-elevation-floating, 0 8px 40px #00191829);
   z-index: 10;
 }
 .form-page details div a {
   padding: 9px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-md, 10px);
 }
 .form-page details div a:hover {
   background: #edf6e0;
@@ -244,7 +244,7 @@
   font-weight: 550;
   --paper: #003d32;
   --bright: #cbff8f;
-  --accent: #fd9b79;
+  --form-accent: #fd9b79;
   --radio: #bbef85;
   --core: #032e2b;
   --art: #06af72;
@@ -253,7 +253,7 @@
 .form-page .campaign[data-city='1'] {
   --paper: #4f1232;
   --bright: #ffd3d7;
-  --accent: #f9d86a;
+  --form-accent: #f9d86a;
   --radio: #ff996e;
   --core: #4b072e;
   --art: #ff719a;
@@ -262,7 +262,7 @@
 .form-page .campaign[data-city='2'] {
   --paper: #272168;
   --bright: #b7f6fd;
-  --accent: #aceda5;
+  --form-accent: #aceda5;
   --radio: #adadff;
   --core: #152157;
   --art: #938aff;
@@ -281,11 +281,10 @@
 .form-page .pass,
 .form-page .sound {
   position: absolute;
-  box-shadow:
-    0 1px 1px #0002,
+  box-shadow: var(--ui-elevation-sheet, 0 1px 1px #0002,
     0 3px 6px #011f1524,
     0 17px 26px -12px #162a2538,
-    0 36px 70px -30px #09191255;
+    0 36px 70px -30px #09191255);
   transition:
     rotate calc(var(--dur-4) * 1.67) cubic-bezier(0.16, 0.8, 0.27, 1),
     background-color var(--dur-4),
@@ -353,10 +352,9 @@
   border-radius: 2cqw;
   background: var(--radio);
   color: var(--core);
-  box-shadow:
-    0 3px 6px #00181612,
+  box-shadow: var(--ui-elevation-sheet, 0 3px 6px #00181612,
     0 20px 24px -11px #05232649,
-    0 42px 65px -12px #07191842;
+    0 42px 65px -12px #07191842);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -388,7 +386,7 @@
   width: 0.25cqw;
   background: currentColor;
   height: calc(var(--b) * 1.74);
-  border-radius: 99px;
+  border-radius: var(--radius-pill, 99px);
   animation: form-wave calc(var(--dur-4) * 4.52) var(--d) ease-in-out 2;
 }
 .form-page .playline {
@@ -413,7 +411,7 @@
   display: flex;
   rotate: 6deg;
   color: #151714;
-  background: var(--accent);
+  background: var(--form-accent);
   border-radius: 0.85cqw;
   mask:
     radial-gradient(circle 0.96cqw at 80% 0, #0000 98%, #000) top/100% 51% no-repeat,
@@ -475,8 +473,8 @@
   padding: 4px;
   border: 0;
   background: #14362a0c;
-  border-radius: 99px;
-  box-shadow: 0 1px 1px #fff4;
+  border-radius: var(--radius-pill, 99px);
+  box-shadow: var(--bevel, 0 1px 1px #fff4);
   position: relative;
   z-index: 2;
   margin: clamp(24px, 2.5vw, 48px) auto 0;
@@ -486,7 +484,7 @@
   font-size: 14px;
   font-weight: 550;
   min-height: 36px;
-  border-radius: 40px;
+  border-radius: var(--radius-pill, 40px);
   color: #44544d;
   transition: background var(--dur-2);
 }
@@ -496,9 +494,8 @@
 .form-page .segments button[aria-pressed='true'] {
   background: white;
   color: #0d2f27;
-  box-shadow:
-    0 3px 9px -4px #0003,
-    0 0.5px 1px #0002;
+  box-shadow: var(--ui-elevation-control, 0 3px 9px -4px #0003,
+    0 0.5px 1px #0002);
 }
 @keyframes form-turn {
   from {
@@ -578,11 +575,10 @@
   height: calc(var(--tile) * 1.2);
   background: var(--bg);
   color: var(--fg);
-  box-shadow:
-    inset 0 0 0 1px #ffffff28,
+  box-shadow: var(--ui-elevation-floating, inset 0 0 0 1px #ffffff28,
     -14px 5px 35px -9px #02141644,
     14px 5px 35px -9px #00171644,
-    0 8px 14px -7px #0005;
+    0 8px 14px -7px #0005);
   transition:
     transform calc(var(--dur-4) * 1.36) cubic-bezier(0.21, 0.77, 0.19, 1),
     opacity var(--dur-4);
@@ -698,10 +694,9 @@
 .form-page .phone {
   position: absolute;
   overflow: hidden;
-  box-shadow:
-    0 32px 68px -28px #06181370,
+  box-shadow: var(--ui-elevation-sheet, 0 32px 68px -28px #06181370,
     0 14px 24px -13px #001d1959,
-    0 0 0 1px #03180c1c;
+    0 0 0 1px #03180c1c);
   background: #0e181c;
 }
 .form-page .desktop {
@@ -725,10 +720,9 @@
   aspect-ratio: 430/900;
   border-radius: 11% / 5%;
   overflow: hidden;
-  box-shadow:
-    0 0 0 3px #090f10,
+  box-shadow: var(--ui-elevation-floating, 0 0 0 3px #090f10,
     0 0 0 4px #ffffff5e,
-    0 20px 44px -6px #05192965;
+    0 20px 44px -6px #05192965);
 }
 .form-page .pair.music .phone {
   aspect-ratio: 390/844;
@@ -797,8 +791,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: 19px;
-  box-shadow: 0 28px 60px #031c2250;
+  border-radius: var(--radius-lg, 19px);
+  box-shadow: var(--ui-elevation-overlay, 0 28px 60px #031c2250);
 }
 .form-page .form-footer {
   gap: 32px;
@@ -1024,7 +1018,7 @@
   }
   .form-page .approvals img {
     width: 144%;
-    border-radius: 14px;
+    border-radius: var(--radius-lg, 14px);
   }
   .form-page .form-footer {
     flex-direction: column;
@@ -1078,7 +1072,7 @@
 .form-page .campaign[data-city='3'] {
   --paper: #72241a;
   --bright: #ffea8d;
-  --accent: #f9a3b6;
+  --form-accent: #f9a3b6;
   --radio: #ffcc78;
   --core: #390906;
   --art: #ff711e;
@@ -1138,9 +1132,8 @@
 .form-page .approvals img {
   width: 104%;
   inset: 0 auto auto 0;
-  box-shadow:
-    0 0 0 1px #fff2,
-    0 30px 58px #031a2266;
+  box-shadow: var(--ui-elevation-overlay, 0 0 0 1px #fff2,
+    0 30px 58px #031a2266);
 }
 .form-page .team {
   min-height: clamp(365px, 32vw, 525px);
@@ -1277,7 +1270,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 20px;
-  padding: 20px 0 max(26px, env(safe-area-inset-bottom));
+  padding: 20px 0 max(26px, var(--safe-bottom, 0px));
 }
 .form-page .lensmenu {
   display: flex;
@@ -1291,7 +1284,7 @@
   background: #fff2;
   color: #fff;
   padding: 6px 18px;
-  border-radius: 26px;
+  border-radius: var(--radius-pill, 26px);
 }
 .form-page .lensmenu button[aria-pressed='true'] {
   color: #0b211d;
@@ -1306,7 +1299,7 @@
   max-height: calc(100dvh - 130px);
   max-width: 94vw;
   overflow: auto;
-  border-radius: 17px;
+  border-radius: var(--radius-lg, 17px);
 }
 .form-page .lens img {
   display: block;
@@ -1397,14 +1390,12 @@
 .form-page .tile,
 .form-page .phone,
 .form-page .desktop {
-  box-shadow:
-    0 6px 13px -5px #07191d30,
-    0 28px 53px -23px #09211b55;
+  box-shadow: var(--ui-elevation-floating, 0 6px 13px -5px #07191d30,
+    0 28px 53px -23px #09211b55);
 }
 .form-page .tile {
-  box-shadow:
-    -10px 4px 27px -4px #02141644,
-    11px 6px 32px -7px #0017163a;
+  box-shadow: var(--ui-elevation-floating, -10px 4px 27px -4px #02141644,
+    11px 6px 32px -7px #0017163a);
 }
 .form-page .segments {
   box-shadow: none;
@@ -1439,9 +1430,8 @@
   aspect-ratio: 410/878;
   width: 23%;
   left: -3.8%;
-  box-shadow:
-    0 4px 13px #06191d21,
-    0 12px 34px -5px #102b2350;
+  box-shadow: var(--ui-elevation-panel, 0 4px 13px #06191d21,
+    0 12px 34px -5px #102b2350);
 }
 .form-page .studio .desktop img {
   object-position: left top;
@@ -1526,7 +1516,7 @@
   left: calc(50% - 2.5px);
   width: 5px;
   height: 5px;
-  border-radius: 50%;
+  border-radius: var(--radius-round, 50%);
 }
 .form-page .filters button:hover {
   color: #008257;
@@ -1632,7 +1622,7 @@
   width: 105%;
   cursor: zoom-in;
   border-radius: 18px 18px 0 0;
-  box-shadow: 0 27px 64px #02252232;
+  box-shadow: var(--ui-elevation-overlay, 0 27px 64px #02252232);
 }
 .form-page .form-footer.wrap {
   height: auto;
@@ -2048,9 +2038,9 @@ html:has(.form-page .lens[open]) {
     transition: none !important;
   }
 }
-html[data-a11y-motion='reduce'] .form-page *,
-html[data-a11y-motion='reduce'] .form-page *:before,
-html[data-a11y-motion='reduce'] .form-page *:after {
+html[data-a11y-motion="reduce"] .form-page *,
+html[data-a11y-motion="reduce"] .form-page *:before,
+html[data-a11y-motion="reduce"] .form-page *:after {
   animation: none !important;
   transition: none !important;
 }
@@ -2068,7 +2058,7 @@ html[data-a11y-motion='reduce'] .form-page *:after {
 html[data-theme='dark'] .form-page {
   background: #061b19;
   color: #f6faf6;
-  --accent: #86f1ab;
+  --form-accent: #86f1ab;
   --green: #e3faf2;
 }
 html[data-theme='dark'] .form-page .studio {
@@ -2165,15 +2155,16 @@ body.page-index:has(.form-page) .form-tools .lang-menu {
     transition: none;
   }
 }
-html[data-a11y-motion='reduce'] .form-page .primary,
-html[data-a11y-motion='reduce'] .form-page .primary svg,
-html[data-a11y-motion='reduce'] .form-page .links svg,
-html[data-a11y-motion='reduce'] .form-page .print,
-html[data-a11y-motion='reduce'] .form-page .pass,
-html[data-a11y-motion='reduce'] .form-page .sound,
-html[data-a11y-motion='reduce'] .form-page .tile,
-html[data-a11y-motion='reduce'] .form-page .figure,
-html[data-a11y-motion='reduce'] .form-page .connections h2 svg,
-html[data-a11y-motion='reduce'] .form-page .constellation svg {
+html[data-a11y-motion="reduce"] .form-page .primary,
+html[data-a11y-motion="reduce"] .form-page .primary svg,
+html[data-a11y-motion="reduce"] .form-page .links svg,
+html[data-a11y-motion="reduce"] .form-page .print,
+html[data-a11y-motion="reduce"] .form-page .pass,
+html[data-a11y-motion="reduce"] .form-page .sound,
+html[data-a11y-motion="reduce"] .form-page .tile,
+html[data-a11y-motion="reduce"] .form-page .figure,
+html[data-a11y-motion="reduce"] .form-page .connections h2 svg,
+html[data-a11y-motion="reduce"] .form-page .constellation svg {
   transition: none;
+}
 }
