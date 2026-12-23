@@ -2,7 +2,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { ASK_LIMIT, importToLibrary, type LibraryIngest } from './library-import.ts';
+import { ASK_LIMIT, importToLibrary, type LibraryHost, type LibraryIngest } from './library-import.ts';
 import { cancelJob, jobsSnapshot } from './jobs.ts';
 import { droppedFiles, folderOf } from './dropped-files.ts';
 import type { PickerHost } from '../views/picker.ts';
@@ -29,7 +29,7 @@ const ingest = {
   },
   isPdfUpload: () => false,
   isPptxUpload: () => false,
-} as unknown as LibraryIngest;
+} as unknown as LibraryIngest<LibraryHost>;
 
 beforeEach(() => { stored = []; metas = new Map(); onStore = () => {}; });
 
