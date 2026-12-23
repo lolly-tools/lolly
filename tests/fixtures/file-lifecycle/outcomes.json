@@ -2128,10 +2128,7 @@
   "bomb-nested-count": {
     "gallery-drop": {
       "asked": [
-        "drop-chooser | What should Lolly do with this file? | unpack,design,design-rules,sequence,exports",
-        "- | 20+ images saved to this device | ",
-        "- | 100+ images saved to this device | ",
-        "- | 500+ images saved to this device | "
+        "drop-chooser | What should Lolly do with this file? | unpack,design,design-rules,sequence,exports"
       ],
       "chose": "unpack",
       "stored": {

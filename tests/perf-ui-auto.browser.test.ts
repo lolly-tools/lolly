@@ -45,7 +45,7 @@ async function context(browser: Browser, probe = true): Promise<BrowserContext> 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });
   await ctx.addInitScript(({ probeKey, on }) => {
     if (!location.protocol.startsWith('http')) return;
-    for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
+    for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed']) localStorage.setItem(key, '1');
     if (on) localStorage.setItem(probeKey, '1');
   }, { probeKey: PROBE, on: probe });
   return ctx;
@@ -103,7 +103,7 @@ test('a software renderer switches the Performance UI on at start-up, with Undo 
       return;
     }
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-perf-ui'), undefined, { timeout: 60_000 });
-    assert.equal(await answerFirstVisitPrompt(page), true, 'a first visit shows the personalise prompt');
+    assert.equal(await answerFirstVisitPrompt(page), true, 'a first visit shows the storage notice');
     const toast = page.locator('.undo-toast--wrap');
     await toast.waitFor({ timeout: 10_000 });
     assert.match(await toast.locator('.undo-toast-msg').innerText(), /simpler, faster look because this device draws without graphics acceleration/);
