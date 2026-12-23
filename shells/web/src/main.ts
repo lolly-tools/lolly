@@ -48,7 +48,6 @@ import { applyIframeModeAttr, forwardDeckKeys, isIframeMode } from './lib/iframe
 import { hydrateChromeFollow } from './lib/chrome-follow.ts';
 import { computeViewportInsets } from './lib/viewport-insets.ts';
 import { guardRenderTab } from './lib/render-tab.ts';
-import { recordInterruption } from './lib/jobs.ts';
 import { initI18n, loadedLang, tRaw } from './i18n.ts';
 import { hydrateSfxMuted, hydrateSfxShape, hydrateSfxVolume, installGlobalSfx, playSfx } from './lib/sfx.ts';
 import { hydrateFeatureFlags, flagEnabledSync, isFlagOnSync, applyPerfUi, perfUiOn, PERFORMANCE_UI_FLAG } from './feature-flags.ts';
@@ -101,7 +100,6 @@ import { startWebGpuCheck, webGpuChecked } from './lib/webgpu/device.ts';
 import { STARTUP_PENDING_ATTRIBUTE } from './lib/startup-motion.ts';
 import { takeViewInput } from './lib/view-input.ts';
 import { createLateGate } from './lib/late-gate.ts';
-import { handOverBootSet } from './lib/sw-boot-set.ts';
 
 // The collab + nearby wiring, installed once the critical load is done rather than at
 // module scope. All five are REGISTRATIONS - a Share-dialog row, the opener that row
@@ -1804,9 +1802,9 @@ async function boot(): Promise<void> {
     // in English. Attached HERE, not at the continuation below, so the rejection is
     // never momentarily unhandled.
     .catch((err: unknown) => { console.error('Language init failed - staying in English:', err); });
-  if (renderInterrupted()) void i18nReady.then(() => {
+  if (renderInterrupted()) void i18nReady.then(() => import('./lib/jobs.ts')).then(({ recordInterruption }) => {
     recordInterruption(tRaw('Interrupted render'), tRaw('Work in this tab stopped. Start a new run.'));
-  });
+  }).catch(() => {});
   // An unsupported-environment card painted before the interface language arrived is
   // in English; paint it again in the person's language once that has loaded.
   void i18nReady.then(() => { if (webGpuStop && loadedLang() !== 'en') showWebGpuCard(); });
@@ -2770,7 +2768,8 @@ if ('serviceWorker' in navigator) {
     // loaded, so the next visit finds them in its cache (lib/sw-boot-set.ts, plan 371).
     onWindowLoad(() => {
       navigator.serviceWorker.register('/sw.js')
-        .then(() => handOverBootSet(navigator.serviceWorker, document, () => performance.getEntriesByType('resource'), location.origin))
+        .then(() => import('./lib/sw-boot-set.ts'))
+        .then(({ handOverBootSet }) => handOverBootSet(navigator.serviceWorker, document, () => performance.getEntriesByType('resource'), location.origin))
         .catch(() => {});
     });
   }
