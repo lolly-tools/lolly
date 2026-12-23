@@ -30,7 +30,7 @@
     "shells/web/src/bridge/export.ts": {
       "lines": 3564,
       "largestFunctionLines": 619,
-      "importFanIn": 27,
+      "importFanIn": 28,
       "importFanOut": 86,
       "typeEscapes": 37
     },
@@ -63,7 +63,7 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1558,
+      "lines": 1557,
       "largestFunctionLines": 1015,
       "importFanIn": 0,
       "importFanOut": 149,
@@ -100,7 +100,7 @@
     "shells/web/src/views/design-navigator.ts": {
       "lines": 1520,
       "largestFunctionLines": 1675,
-      "importFanIn": 1,
+      "importFanIn": 2,
       "importFanOut": 14,
       "typeEscapes": 0
     },
@@ -140,10 +140,10 @@
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
-      "lines": 1531,
+      "lines": 1532,
       "largestFunctionLines": 1649,
       "importFanIn": 2,
-      "importFanOut": 20,
+      "importFanOut": 21,
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
@@ -161,10 +161,10 @@
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1801,
+      "lines": 1809,
       "largestFunctionLines": 1479,
       "importFanIn": 1,
-      "importFanOut": 79,
+      "importFanOut": 81,
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {

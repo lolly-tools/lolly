@@ -113,5 +113,5 @@ test('the message type matches the worker, and main.ts hands over after register
   const sw = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
   assert.match(sw, new RegExp(`const BOOT_SET_MESSAGE = '${BOOT_SET_MESSAGE}';`));
   const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(main, /navigator\.serviceWorker\.register\('\/sw\.js'\)\s*\.then\(\(\) => handOverBootSet\(navigator\.serviceWorker, document, \(\) => performance\.getEntriesByType\('resource'\), location\.origin\)\)/);
+  assert.match(main, /navigator\.serviceWorker\.register\('\/sw\.js'\)\s*\.then\(\(\) => import\('\.\/lib\/sw-boot-set\.ts'\)\)\s*\.then\(\(\{ handOverBootSet \}\) => handOverBootSet\(navigator\.serviceWorker, document, \(\) => performance\.getEntriesByType\('resource'\), location\.origin\)\)/);
 });

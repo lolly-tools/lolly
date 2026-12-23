@@ -249,7 +249,7 @@ test('disposing a pending save disarms the tab immediately and restarts pruning'
 
 test('boot translates the interruption only after language initialization settles', () => {
   const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(main, /const i18nReady = initI18n\([\s\S]*?i18nReady\.then\(\(\) => \{\s*recordInterruption\(tRaw\('Interrupted render'\), tRaw\('Work in this tab stopped\. Start a new run\.'\)\)/);
+  assert.match(main, /const i18nReady = initI18n\([\s\S]*?i18nReady\.then\(\(\) => import\('\.\/lib\/jobs\.ts'\)\)\.then\(\(\{ recordInterruption \}\) => \{\s*recordInterruption\(tRaw\('Interrupted render'\), tRaw\('Work in this tab stopped\. Start a new run\.'\)\)/);
 });
 
 test('an interruption survives slow toast mounting and shows distinct title and instructions', async t => {
