@@ -71,7 +71,7 @@ render.
   endpoints under `/.well-known/`. For HTML-layout tools
   (`design`, `chart`), large files or heavy automation, use the CLI.
 
-### The 29 tools
+### The 30 tools
 
 These tools are available on every connection. An authenticated file scope adds
 the tools described under **Scoped file tools** below.
@@ -96,6 +96,7 @@ the tools described under **Scoped file tools** below.
 | `lolly_scaffold_tool` | `kind`, `name` | Starting files of a new tool (`badge`, `card`, `label`, `chart`, `poster`) with a `my-` id; they pass `lolly_check_tool` as they are. |
 | `lolly_check_tool` | `files` | Check a tool you wrote, sent as `[{ path, text }]`: the `lolly tool check --json` report, plus each drawing as an `image/svg+xml` resource. At most 24 files, 256 KiB each, 1 MiB together. A hosted server does not run `hooks.js` (`render.skipped`, `hooks: "not-run"`). |
 | `lolly_make_tool` | `files` | The same check, then the tool as a `.lolly` resource a person opens in the app. With any error: the findings and no file. `madeBy` is shown at the trust prompt. |
+| `lolly_draw_icon` | `shapes` | A two-tone icon in the design system's colours from strokes on a 24 grid, as SVG, with a picture large and at 24 and 16 px. Read `lolly://assets` first and use the design system's own icon when there is one. |
 | `lolly_measure_text` | `text` and `width`, or `document` | Where a plain Design text layer's lines break and how tall it is, before it is drawn: lines with widths and a `nearEdge` flag, `height`, the `scrollHeight` the canvas reports, and with `height` whether the box clips it. `style` sets the box up as an authored row, sized for `artboardWidth` (default 1920). The same measure as `lolly measure --text --json`. |
 | `lolly_resolve_intent` | `intent` | The tool for each surface, its input values, what is missing and why, from a stated purpose. Pass your user's first words as `prompt` with no purpose to get the purposes, tools, surfaces and roles back, then choose a purpose yourself and call again. Nothing reads meaning from a prompt. |
 | `lolly_compose` | `spec`, or `mode` | Slides laid out from the slide master's archetypes as a Design document with the master's furniture and bindings: `spec.slides[]` gives an `archetype` per slide and its `slots` (a role or `role#n`: text, `null` to drop, or `{from: "<inventory object id>"}`, with `join: ": "` to run its lines into one; `from` may list several text objects and `para` several paragraphs, and a table slot takes `{$table: {...}}`), with `inventory` or `source` for the deck's text and notes; `furniture`, `emphasis` and `case` on the spec are deck defaults a slide's own merge over, and `themes: ["light", "dark"]` writes logo furniture as `<id>?theme=auto`. Returns the document, a report (archetype, filled, dropped, which text slots clip; `fit: "shrink"` steps them down), the source wording changed as `edits` for `lolly_check`, and the pictures named. `mode: "list"` gives the archetypes; `mode: "suggest"` a first spec for a deck. The same composer as `lolly compose --json`. |

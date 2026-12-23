@@ -70,6 +70,18 @@ test('a remembered ratio lands on the nearest valid snap', () => {
   assert.equal(g.control, Math.round((2 / 3) * (890 - GUTTER_PX)));
 });
 
+test('a side the system holds is added to the control pane, never taken from its controls', () => {
+  const at = (ratio: number, controlInset: number) =>
+    splitGeometry({ width: 951, height: 669, state: free(951, 669), hand: 'left', rtl: false, ratio, controlInset });
+  const plain = at(1 / 3, 0);
+  assert.equal(plain.control, Math.round((951 - GUTTER_PX) / 3));
+  const held = at(1 / 3, 84);
+  assert.ok(held.control - 84 >= MIN_CONTROL_PX, `${held.control - 84}px is left for the controls`);
+  assert.equal(held.ratio, 1 / 3);
+  assert.equal(held.control + held.gutter + held.canvas, 951);
+  assert.ok(held.canvas >= MIN_CANVAS_PX);
+});
+
 test('the hand and the direction decide the control side', () => {
   const side = (hand: 'left' | 'right', rtl: boolean) => splitGeometry({ width: 890, height: 626, state: free(890, 626), hand, rtl }).controlLeft;
   assert.equal(side('right', false), true);

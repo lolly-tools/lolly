@@ -66,6 +66,8 @@ Choose **More actions**, then **Start from a recording**, and pick an audio or v
 
 Each kept passage becomes a row. A Quote row holds the exact words and leaves the name blank for you to fill in. An Audiogram row holds a sound clip of the passage, saved to your assets, with captions, and renders as an MP4. The words always come from the recording: check names and numbers, because speech recognition can mishear them.
 
+**Content Credentials** is ticked to begin with. Each sound clip then [records the recording it was cut from](/info/exporting.html#content-credentials-c2pa), and so does an Audiogram made from the clip. Untick the box to leave the record out.
+
 The list stays while the tab is open, so you can close the dialog and open the list again. Files up to 250 MB work. To do the same in a terminal, see [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
 
 ### Colourways and themes per row

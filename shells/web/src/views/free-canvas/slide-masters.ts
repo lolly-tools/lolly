@@ -43,13 +43,16 @@ import {
 import type {
   ArchetypeRefV1,
   DesignBoxRowV1,
+  DesignComposeSpecV1,
   SlideMasterV1,
 } from '@lolly-tools/core';
 import { findArchetype } from '@lolly-tools/core';
 import type { Box } from '../free-canvas-math.ts';
 import { framesInPageOrder, num, renumberFrameOrder } from '../free-canvas-math.ts';
 import { t } from '../../i18n.ts';
+import { describedLayouts, readDescription } from '../../lib/described-slide.ts';
 import { markdownComposeSpec } from '../../lib/markdown-slides.ts';
+import { layoutBriefSlide } from '../../../../../engine/src/layout-brief.ts';
 import {
   MASTER_ASSET_TAGS,
   isMasterAssets,
@@ -379,7 +382,7 @@ export async function newSlideFromArchetype(
   archetypeId: ArchetypeRefV1,
   afterId?: string
 ): Promise<string | null> {
-  const { cfg, frameCfg } = fc;
+  const { frameCfg } = fc;
   if (!frameCfg) return null;
   const loaded = await loadMaster(fc);
   if (!loaded || fc.disposed) return null;
@@ -401,15 +404,8 @@ export async function newSlideFromArchetype(
   const layers = seeded.layers.map((row) => toBox(fc, row, false));
   const made = fc.document.withNewFrameOrder(boxes, frame);
   let nextBoxes = [...made.boxes, made.box, ...layers];
-  if (afterId && frameCfg.orderField) {
-    const ff = fc.select.frameFields();
-    const seq = framesInPageOrder(made.boxes, ff).map((b) => String(b[cfg.idField] ?? ''));
-    const where = seq.indexOf(String(afterId));
-    if (where >= 0) {
-      seq.splice(where + 1, 0, frameId);
-      nextBoxes = renumberFrameOrder(nextBoxes, seq, ff);
-    }
-  }
+  if (afterId) nextBoxes = orderAfter(fc, nextBoxes, frameId, afterId);
+  nextBoxes = numberSlides(fc, loaded, boxes, nextBoxes);
   fc.frameStepId = frameId;
   fc.selection = new Set(fc.stageEl?.dataset?.designViewMode === 'slide' ? [] : [frameId]);
   fc.select.commit(nextBoxes);
@@ -433,21 +429,50 @@ export async function slidesFromMarkdown(fc: FcCtx, markdown: string): Promise<{
   const loaded = await loadMaster(fc);
   if (!loaded || fc.disposed) return null;
   const boxes = fc.select.getBoxes();
-  const size = slideSize(fc, boxes);
   // Artboard ids of this import, clear of every id on the canvas.
   const taken = boxes.map((b) => String(b?.[cfg.idField] ?? ''));
   let run = 1;
   while (taken.some((id) => id.startsWith(`md${run}-`))) run += 1;
+  const size = slideSize(fc, boxes);
   const { spec, notes } = markdownComposeSpec(markdown, loaded.master, { width: size.w, height: size.h }, (i) => `md${run}-${i + 1}`);
-  if (!spec.slides.length) return { slides: 0, notes };
+  if (spec.slides.length) placeSlides(fc, loaded, spec);
+  return { slides: spec.slides.length, notes };
+}
+
+/**
+ * A slide from the words typed into the New slide chooser, in the layout that was picked
+ * for them (engine layout-brief.ts reads them, the composer lays them out). One commit,
+ * so one undo step. False when the words can no longer be read.
+ */
+export async function slideFromDescription(fc: FcCtx, words: string, layout: string, afterId?: string): Promise<boolean> {
+  const loaded = fc.frameCfg ? await loadMaster(fc) : null;
+  const brief = loaded && await readDescription(words);
+  if (!loaded || !brief || fc.disposed) return false;
+  const boxes = fc.select.getBoxes();
+  const size = slideSize(fc, boxes);
+  const made = layoutBriefSlide(brief, loaded.master, fc.select.freshId(boxes), layout, size.w);
+  if (!made) return false;
+  const frameId = placeSlides(fc, loaded, { size: { width: size.w, height: size.h }, slides: [made.slide] }, afterId);
+  if (made.moved) fc.stage.flash(t('Words this layout has no place for are in the speaker notes.'));
+  fc.frameStepId = frameId;
+  if (fc.stageEl?.dataset?.designViewMode === 'slide') fc.selection = new Set();
+  fc.editorState?.focusArtboardWhenPainted?.(frameId);
+  return true;
+}
+
+/** Compose slides and put them after what is on the canvas, as one commit. Returns the first one's id. */
+function placeSlides(fc: FcCtx, loaded: LoadedMaster, spec: DesignComposeSpecV1, afterId?: string): string {
+  const { cfg, frameCfg } = fc;
+  if (!frameCfg) return '';
+  const boxes = fc.select.getBoxes();
   const { document } = composeDesignSlides(spec, {
     master: loaded.master, masterOrigin: 'catalog', resolveToken: resolverFor(loaded), logos: loaded.logos,
   });
   // The composer sets the deck out from the origin; the deck goes after what is here.
-  const dx = nextSlideX(fc, boxes, size.w);
+  const dx = nextSlideX(fc, boxes, spec.size?.width ?? slideSize(fc, boxes).w);
   let out = boxes;
   let first = '';
-  for (const raw of document.boxes) {
+  for (const raw of withOpenPlaces(fc, loaded, document.boxes as DesignBoxRowV1[])) {
     const row = { ...(raw as DesignBoxRowV1), [cfg.xField]: num((raw as DesignBoxRowV1)[cfg.xField]) + dx };
     const isFrame = String(row[cfg.kindField]) === frameCfg.frameKind;
     if (!isFrame) { out = [...out, toBox(fc, row, false)]; continue; }
@@ -455,10 +480,58 @@ export async function slidesFromMarkdown(fc: FcCtx, markdown: string): Promise<{
     out = [...made.boxes, made.box];
     first ||= String(row[cfg.idField] ?? '');
   }
+  if (first && afterId) out = orderAfter(fc, out, first, afterId);
+  out = numberSlides(fc, loaded, boxes, out);
   if (first) fc.selection = new Set([first]);
   fc.select.commit(out);
   fc.chromeSync.renderChrome();
-  return { slides: spec.slides.length, notes };
+  return first;
+}
+
+/**
+ * The composer leaves out a place nothing filled. A picture, chart or table place stays
+ * on the slide, as New slide from layout leaves one, for the person to fill.
+ */
+function withOpenPlaces(fc: FcCtx, loaded: LoadedMaster, rows: DesignBoxRowV1[]): DesignBoxRowV1[] {
+  const { idField, kindField } = fc.cfg;
+  return rows.flatMap((frame) => {
+    if (String(frame[kindField]) !== fc.frameCfg?.frameKind) return [frame];
+    const id = String(frame[idField]);
+    const own = new Set(rows.map((row) => String(row[idField])));
+    const seeded = seedFrame(sizedMaster(loaded.master, num(frame.w), num(frame.h)), String(frame[ARCHETYPE_FIELD]), {
+      frameId: id, idPrefix: id, x: num(frame.x), y: num(frame.y), resolveToken: resolverFor(loaded), logos: loaded.logos,
+    });
+    const open = (seeded?.layers ?? []).filter((row) => (row[ROLE_FIELD] === 'visual' || row[ROLE_FIELD] === 'data') && !own.has(String(row[idField])));
+    return [frame, ...open];
+  });
+}
+
+/** Set the page number on the new slides, and on the later ones that still show their old place. */
+function numberSlides(fc: FcCtx, loaded: LoadedMaster, before: Box[], after: Box[]): Box[] {
+  const { cfg, frameCfg } = fc;
+  const childField = frameCfg?.frameField;
+  if (!childField) return after;
+  const kinds = new Set((loaded.master.furniture ?? []).filter((one) => one.kind === 'page-number').map((one) => one.id));
+  const placesOf = (boxes: Box[]) => new Map(framesInPageOrder(boxes, fc.select.frameFields()).map((b, i) => [String(b[cfg.idField] ?? ''), String(i + 1)]));
+  const was = placesOf(before);
+  const now = placesOf(after);
+  return after.map((box) => {
+    const frame = String(box[childField] ?? '');
+    const place = now.get(frame);
+    if (!place || !kinds.has(String(box[FURNITURE_FIELD] ?? '')) || (was.has(frame) && box.text !== was.get(frame))) return box;
+    return box.text === place ? box : { ...box, text: place };
+  });
+}
+
+/** Move a new slide in the page order to follow the slide it was made from. */
+function orderAfter(fc: FcCtx, boxes: Box[], frameId: string, afterId: string): Box[] {
+  if (!fc.frameCfg?.orderField) return boxes;
+  const ff = fc.select.frameFields();
+  const seq = framesInPageOrder(boxes, ff).map((b) => String(b[fc.cfg.idField] ?? '')).filter((id) => id !== frameId);
+  const where = seq.indexOf(String(afterId));
+  if (where < 0) return boxes;
+  seq.splice(where + 1, 0, frameId);
+  return renumberFrameOrder(boxes, seq, ff);
 }
 
 /** An archetype id read off a box, when the master carries it: one of the twelve or a library layout. */
@@ -768,11 +841,18 @@ function chooseArchetype(
   fc: FcCtx,
   mode: 'new' | 'apply',
   frameId: string | undefined,
-  id: ArchetypeRefV1
+  id: ArchetypeRefV1,
+  words?: string
 ): void {
   fc.document.closeMorePanel();
   if (mode === 'apply') {
     if (frameId) runAndReport(fc, applyArchetypeToFrame(fc, frameId, id));
+    return;
+  }
+  if (words) {
+    void slideFromDescription(fc, words, id, frameId)
+      .then((made) => { if (!made) fc.stage.flash(failedMessage()); })
+      .catch(() => fc.stage.flash(failedMessage()));
     return;
   }
   void newSlideFromArchetype(fc, id, frameId)
@@ -844,14 +924,15 @@ export function openArchetypePanel(
       labelledBy: headEl.id,
       keyPrefix: 'fc-arch',
       width: ARCHETYPE_THUMB_WIDTH,
-      onPick: (picked) => {
+      ...(mode === 'new' ? { onDescribed: (words: string, wanted: () => boolean) => describedLayouts(words, loaded.master, wanted) } : {}),
+      onPick: (picked, words) => {
         // The layout this slide already follows is not a second Reset slide: pressing
         // it closes the chooser and leaves the slide where the person put it.
         if (mode === 'apply' && picked === current) {
           fc.document.closeMorePanel();
           return;
         }
-        chooseArchetype(fc, mode, frameId, picked);
+        chooseArchetype(fc, mode, frameId, picked, words);
       },
     });
     body.append(chooser.root);
@@ -895,6 +976,7 @@ export function slideMastersOps(fc: FcCtx) {
     archetypeChoices: bindOp(fc, archetypeChoices),
     newSlideFromArchetype: bindOp(fc, newSlideFromArchetype),
     slidesFromMarkdown: bindOp(fc, slidesFromMarkdown),
+    slideFromDescription: bindOp(fc, slideFromDescription),
     applyArchetypeToFrame: bindOp(fc, applyArchetypeToFrame),
     resetFrameToMaster: bindOp(fc, resetFrameToMaster),
     frameIsSeeded: bindOp(fc, frameIsSeeded),

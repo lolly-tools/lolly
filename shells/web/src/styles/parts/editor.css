@@ -2123,6 +2123,8 @@ button.fc-readout:empty { display: none; }
   max-height: calc(100% - var(--fc-panel-stage-inset) - var(--fc-arch-dock) - var(--stage-reserve-top, 0px));
 }
 .fc-arch-body { display: flex; flex-direction: column; min-height: 0; }
+/* The scroll shadows need an opaque ground to slide off, and this panel is a gradient. */
+.fc-arch-panel .arch-groups { background: none; }
 /* The chooser's heading reads the way Rebrand's does ("Apply layout" over the same grid,
    parts/rebrand-chooser.css .rb-lc-pop-title): a section name in sentence case, not the
    uppercase eyebrow the smaller Design panels use. */
@@ -2227,6 +2229,13 @@ button.fc-readout:empty { display: none; }
 }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor > :not(.stage-nav-level) { display: none; }
 .tool-layout.is-editor .tool-stage[data-design-layout="compact"] > .stage-nav--editor .stage-nav-level { min-height: 44px; }
+
+/* A touch screen has no dock grip, so the pill cannot move to the panel. The Design top
+   bar has the same zoom controls, and a pill under the bar also takes the selection
+   bar's room. */
+@media (pointer: coarse) {
+  .tool-layout.is-editor .tool-stage[data-design-layout="wide"]:has(.design-topbar) > .stage-nav--editor { display: none; }
+}
 
 /* Phones use the stage's two-finger zoom. Keep the account button available. */
 @media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {

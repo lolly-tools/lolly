@@ -30,7 +30,7 @@
     "shells/web/src/bridge/export.ts": {
       "lines": 3564,
       "largestFunctionLines": 619,
-      "importFanIn": 27,
+      "importFanIn": 28,
       "importFanOut": 86,
       "typeEscapes": 37
     },
@@ -63,10 +63,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1558,
+      "lines": 1557,
       "largestFunctionLines": 1015,
       "importFanIn": 0,
-      "importFanOut": 148,
+      "importFanOut": 149,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
@@ -100,7 +100,7 @@
     "shells/web/src/views/design-navigator.ts": {
       "lines": 1520,
       "largestFunctionLines": 1675,
-      "importFanIn": 1,
+      "importFanIn": 2,
       "importFanOut": 14,
       "typeEscapes": 0
     },
@@ -112,14 +112,14 @@
       "typeEscapes": 1
     },
     "shells/web/src/views/gallery-launcher.ts": {
-      "lines": 1729,
+      "lines": 1731,
       "largestFunctionLines": 1457,
       "importFanIn": 1,
       "importFanOut": 7,
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1995,
+      "lines": 2007,
       "largestFunctionLines": 1526,
       "importFanIn": 1,
       "importFanOut": 88,
@@ -140,17 +140,17 @@
       "typeEscapes": 3
     },
     "shells/web/src/views/present-mode.ts": {
-      "lines": 1533,
-      "largestFunctionLines": 1651,
+      "lines": 1532,
+      "largestFunctionLines": 1649,
       "importFanIn": 2,
-      "importFanOut": 20,
+      "importFanOut": 21,
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
       "lines": 1939,
       "largestFunctionLines": 2528,
       "importFanIn": 1,
-      "importFanOut": 67,
+      "importFanOut": 68,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
@@ -161,10 +161,10 @@
       "typeEscapes": 5
     },
     "shells/web/src/views/tool/session.ts": {
-      "lines": 1800,
-      "largestFunctionLines": 1483,
+      "lines": 1809,
+      "largestFunctionLines": 1479,
       "importFanIn": 1,
-      "importFanOut": 78,
+      "importFanOut": 81,
       "typeEscapes": 10
     },
     "shells/web/src/views/valid.ts": {

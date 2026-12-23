@@ -165,7 +165,7 @@ function maybeMountDesignContextualBar(
         if (typeof pos.scrollTop === 'number') stageEl.scrollTop = pos.scrollTop;
       },
       resolveFont: (style, text) => resolveDesignFont(tview, {
-        fontFamily: style.font,
+        fontFamily: drawnFamily(canvasEl, style.font),
         fontWeight: style.weight == null ? undefined : String(style.weight),
         fontStyle: style.italic ? 'italic' : 'normal',
       }, text),
@@ -183,6 +183,15 @@ async function createPageController(tview: ToolViewCtx) {
     flush: () => tview.render.flushRender(),
     onError: error => tview.host.log('warn', `Page change failed: ${String(error)}`),
   });
+}
+
+/** The family a box draws in. 'display', 'sans' and 'mono' name a role of the design
+ *  system, not a typeface, so the role's own family is the one to look for. */
+function drawnFamily(canvasEl: HTMLElement, font: string | undefined): string | undefined {
+  const roles: Record<string, string[]> = { sans: ['--font-brand'], display: ['--font-display', '--font-brand'], mono: ['--font-mono'] };
+  if (!font || !Object.hasOwn(roles, font)) return font;
+  const style = getComputedStyle(canvasEl);
+  return roles[font]!.map((name) => style.getPropertyValue(name).trim()).find(Boolean) || font;
 }
 
 async function resolveDesignFont(tview: ToolViewCtx, style: FontStyleSlice, text: string, place?: MountedFontPlace): Promise<boolean> {
@@ -1422,15 +1431,11 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
      */
     const openPresenter = async (o?: { at?: string; speaker?: boolean; production?: boolean }): Promise<void> => {
       if (presenter) return;
-      // Reserve the private window in the menu gesture, before imports or hydration await.
-      let controlsWindow: Window | null = null;
-      if (o?.production) {
-        try { controlsWindow = window.open('about:blank', 'lolly-speaker', 'popup=yes,width=1280,height=900'); } catch { /* unavailable in this host */ }
-      }
-      if (o?.production && !controlsWindow) {
+      const reserved = o?.production ? await tview.presentation.reserveProductionControlsWindow() : null;
+      const controlsWindow = reserved?.controlsWindow ?? null;
+      if (o?.production && !reserved?.allowed) {
         const { showUndoToast } = await import('../../lib/undo-toast.ts');
-        showUndoToast({ message: t('Allow popups to open private presentation controls.'), actionLabel: t('Dismiss'), undo: () => {} });
-        return;
+        showUndoToast({ message: t('Allow popups to open private presentation controls.'), actionLabel: t('Dismiss'), undo: () => {} }); return;
       }
       try {
       const { openPresentMode } = await import('../present-mode.ts');
@@ -1464,7 +1469,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
             .filter(Boolean)
         );
       presenter = openPresentMode({
-        ...(controlsWindow ? { production: tview.presentation.productionOptions(controlsWindow) } : {}),
+        ...(reserved?.allowed ? { production: tview.presentation.productionOptions(controlsWindow) } : {}),
         source: presentSource,
         // A frame id IS an `s=` address (present-mode resolves position / id / `h.f`), so
         // "from this slide" needs no second entry point - it just addresses the open.

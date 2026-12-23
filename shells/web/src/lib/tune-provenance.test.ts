@@ -171,8 +171,8 @@ test('the readback finds tunes only when the file has a credential', async () =>
   const out = await embedC2pa(wav(), 'wav', {
     title: 'Film', claimGenerator: 'Lolly lolly.tools', generatorInfo: { name: 'Lolly', version: '0.0.0-test' }, ingredients: [tune],
   });
-  assert.deepEqual(await recordedSourceNames(new Blob([out as BlobPart])), { tunes: ['Lolly Sings Sugar · C major · 96 bpm · 2024'] });
-  assert.deepEqual(await recordedSourceNames(new Blob([wav() as BlobPart])), { tunes: [] });
+  assert.deepEqual(await recordedSourceNames(new Blob([out as BlobPart])), { tunes: ['Lolly Sings Sugar · C major · 96 bpm · 2024'], recordings: [] });
+  assert.deepEqual(await recordedSourceNames(new Blob([wav() as BlobPart])), { tunes: [], recordings: [] });
 });
 
 test('a download is signed by the music generator and the hint repeats what the reading found', async () => {

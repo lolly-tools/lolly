@@ -102,6 +102,7 @@ try {
     'scaffold_tool',
     'check_tool',
     'make_tool',
+    'draw_icon',
     'redact',
     'verify',
     'chat_edit',

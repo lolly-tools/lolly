@@ -62,7 +62,7 @@ Point any MCP client that speaks Streamable HTTP at `https://lolly.tools/api/mcp
 }
 ```
 
-In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the twenty-nine tools):
+In a hosted assistant, add a custom connector with that URL and leave the OAuth fields blank. To check with `curl` (expect a JSON list of the thirty tools):
 
 ```bash
 curl -s -X POST https://lolly.tools/api/mcp \
@@ -98,7 +98,7 @@ Then ask the agent to *"list the Lolly tools"* or *"render the wordmark tool as 
 }
 ```
 
-To check with `curl` (expect a JSON list of the twenty-nine tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
+To check with `curl` (expect a JSON list of the thirty tools, plus the `files_*` tools when the connection is scoped; no token returns `401`):
 
 ```bash
 curl -s -X POST https://mcp.lolly.tools/mcp \
@@ -151,7 +151,7 @@ Lolly's own `/openapi.json` describes the render routes of a Lolly instance, whi
 
 ### On your own machine
 
-From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the twenty-nine tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
+From a checkout, `pnpm run mcp` starts the server over stdio, with no token. The local server lists the thirty tools, the six `files_*` tools and the nine live tools that join an open document ([Agents in an open document](/info/open-document-agents.html)). `pnpm run mcp:http` runs the long-lived HTTP service instead. [Run the server yourself](#run-the-server-yourself) covers hosting one for other people.
 
 <!--i:eti-sparkles-->
 ## How an agent uses the server
@@ -179,7 +179,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 :::
 
 <!--i:eti-hammer-->
-## The twenty-nine tools
+## The thirty tools
 
 **Discover and describe:**
 
@@ -199,6 +199,7 @@ The CLI, the TUI and this server share one predicate that decides when a call ne
 | `lolly_diff` | A semantic diff of two compiled documents or recipe query strings. |
 | `lolly_package` | A Lolly Design document as a `.lolly` the app reopens as the same document, with its pictures and name. |
 | `lolly_measure_text` | Where a plain Lolly Design text layer's lines break and how tall it is, before it is drawn. Works on the open endpoint. |
+| `lolly_draw_icon` | A two-tone icon in the design system's colours, from strokes the agent places on a 24 grid, with a picture to check. Draws nothing it was not given. |
 | `lolly_compose` | Slides laid out from the slide master's archetypes, as a Lolly Design document. |
 
 **Explain the design system:**
@@ -251,6 +252,7 @@ On an authenticated connection with a file scope, six more tools appear for impo
 - **`lolly_scaffold_tool`**, **`lolly_check_tool`** and **`lolly_make_tool`** are for [a tool an agent writes](/info/build/agents-make-tools.html#with-the-mcp-server). The last two take `files`, a list of `{ path, text }`: `tool.json`, `template.html` and optional `styles.css`, `hooks.js` and files under `assets/` (those may be `base64`). No argument is a path on the server. One call takes 24 files, 256 KiB a file and 1 MiB together. The report is the one `lolly tool check --json` writes. A hosted server reads `hooks.js` and does not run that file: the report then carries `render.skipped` and `hooks` is `not-run`.
 - **`lolly_unpack`** takes `file` (`{ base64, name, mime }`), plus optional `pages` (1-based ranges such as `"4-6,9"`) and `maxMarks`. It returns an `unpack-report-v1` report with named colour-table swatches, font family facts (never font program bytes), picture facts, plain notices, and embedded `image/svg+xml` resources for the extracted vector marks. Encrypted PDFs are refused with `source.encrypted`. The same reader as `lolly unpack`.
 - **`lolly_measure_text`** returns each line with its width and a `nearEdge` flag, the height, the `scrollHeight` the canvas reports and, with `height`, whether the box clips the text. Pass `text` and `width` (plus any of the layer's fields, or a `style` id to measure it as an authored layer), or a `document` to measure every plain text layer. The same measure as `lolly measure --text --json`. It reads no file.
+- **`lolly_draw_icon`** takes `shapes`: lines, curves, circles, arcs and boxes on a 24 by 24 grid, each in the `base` or the `accent`. Lolly fits the drawing to the grid, gives every stroke the same width and returns a two-tone SVG in the design system's icon colours, with a picture at a large size and at 24 and 16 px. `theme` picks another of its colour pairings. A drawing with one part, too little ink or too much is refused with what to change. Lolly cannot tell whether the drawing looks like the thing, so the agent has to look at the picture. In our tests on 40 icons, models small enough to run in the app drew few that a person would recognise, so the app does not offer this.
 - **`lolly_package`** takes `document` (a boxes array, `{boxes}` or `{values: {boxes}}`) or `toolId: "design"` with `inputs`. `assets` carries the bytes of each placeholder picture, base64, by the `image` value that draws the picture. `source` is a deck whose pictures resolve `user/media/<sha256>` references and the `photo:<12 hex>` keys `lolly_compose` suggests; `label` is the name. Every other picture must be a catalog id of the server's profile, and anything unresolved is refused unless `allowMissingMedia`. It returns the file and a report of what was carried and read back, the same report as `lolly package --json`. A compiled document of another tool is still packaged and answers `{legacy: true, manifest}`.
 - **`lolly_resolve_intent`** takes `intent`: `version`, `purpose`, `surfaces` and `content` by role. To start from your user's first words, pass them as `prompt` with no purpose. Nothing reads meaning from a prompt. The answer is `intent.purpose-needed` with the purposes, tools, surfaces and roles; choose one and call again. See [Start from what the piece has to do](/info/visual-intent.html#if-you-are-writing-an-agent).
 - **`lolly_render`** takes `intent`, `surface`, `recordIntent` and `recordPrompt` to record what a file was asked to do. Passing `intent` adds a self-signed Content Credential, valid for 30 days, because the credential has the record; `c2pa: "off"` means no credential and no record, and the result says which happened. Renders without an intent are unchanged. The server resolves the intent again and works out the record itself, so a digest you send is not read. A tool that does not answer the intent on that surface is refused with `intent.tool-not-candidate`, and the other refusals are `intent.surface-needed`, `intent.surface-unknown`, `intent.purpose-needed`, `intent.invalid` and `request.invalid`, each as `{ "code", "message" }`. [Content Credentials and the c2pa argument](#content-credentials-and-the-c2pa-argument) says what each setting does. `recordPrompt: true` puts your user's words in the file, and the result says so. Leave it off when a prompt holds personal or confidential detail. [What goes in the file](/info/visual-intent.html#what-goes-in-the-file) lists what is recorded.

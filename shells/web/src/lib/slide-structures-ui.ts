@@ -449,6 +449,8 @@ export interface LayoutTileExtra {
   describe?: string;
 }
 
+export interface DescribedLayouts { ids: string[]; caption?: string }
+
 export interface LayoutChooserOpts {
   master: SlideMasterV1;
   /** Draws a wireframe: `archetypeThumbSvg`. */
@@ -478,7 +480,15 @@ export interface LayoutChooserOpts {
   /** A prefix for `data-key`, so a redraw can put the focus back where it was. */
   keyPrefix?: string;
   previewDelay?: number;
-  onPick(id: ArchetypeRefV1): void;
+  /**
+   * Layouts for words that match no layout's name, best first: Design reads them as a
+   * description of the slide. A promise is an answer still being worked out, shown when
+   * it arrives if the words are still the same. `wanted` turns false when they change or
+   * the chooser closes. `caption` marks its tiles.
+   */
+  onDescribed?(words: string, wanted: () => boolean): DescribedLayouts | Promise<DescribedLayouts | null> | null;
+  /** `described` is the words a layout was offered for, when it was offered for them. */
+  onPick(id: ArchetypeRefV1, described?: string): void;
   onLeading?(key: string): void;
   /** A tile under the pointer or the focus, after the wait; null when neither rests on one. Leading tiles report `leading:<key>`. */
   onPreview?(id: string | null): void;
@@ -551,6 +561,29 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
   let query = opts.query ?? '';
   let timer: ReturnType<typeof setTimeout> | null = null;
   let previewing: string | null = null;
+
+  /** The last description answered, and what it was answered with. */
+  let answered: { words: string; layouts: DescribedLayouts | null } | null = null;
+  /** Set while the tiles on show were offered for a description. */
+  let offered: DescribedLayouts | null = null;
+  const layoutsFor = (words: string): DescribedLayouts | null => {
+    if (!opts.onDescribed) return null;
+    if (answered?.words === words) return answered.layouts;
+    const layouts = opts.onDescribed(words, () => root.isConnected && query.trim() === words);
+    const mine: { words: string; layouts: DescribedLayouts | null } = { words, layouts: layouts instanceof Promise ? null : layouts };
+    answered = mine;
+    if (layouts instanceof Promise) {
+      void layouts.catch(() => null).then((late) => {
+        mine.layouts = late;
+        // Given up on because the words changed: the same words typed again are a new question.
+        if (!late && answered === mine && query.trim() !== words) answered = null;
+        if (late?.ids.length && answered === mine && query.trim() === words) draw();
+      });
+    }
+    return mine.layouts?.ids.length ? mine.layouts : null;
+  };
+  // A picture layout is offered on the tile it is folded into, and picked as itself.
+  const pick = (id: string): void => opts.onPick(offered?.ids.find((one) => tileIdOf(tiles, one) === id) ?? id, offered && query.trim() ? query.trim() : undefined);
 
   const root = el('div', 'arch-chooser');
   const groups = el('div', 'arch-groups');
@@ -645,8 +678,8 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
     const isCurrent = Boolean(opts.current && ids.includes(opts.current));
     // One pressed idiom for every tile: the current one is ringed and tinted, with a
     // check in its caption line. A tile the matcher named carries a sparkle there.
-    const caption = extra.caption ?? (isCurrent ? t('Current') : '');
-    if (caption) button.append(captionLine(caption, isCurrent ? 'check' : extra.suggested ? 'sparkle' : null));
+    const caption = offered?.caption ?? extra.caption ?? (isCurrent ? t('Current') : '');
+    if (caption) button.append(captionLine(caption, isCurrent ? 'check' : extra.suggested || offered?.caption ? 'sparkle' : null));
     if (extra.suggested) button.dataset.suggested = 'true';
     if (isCurrent) button.setAttribute('aria-current', 'true');
     const described: string[] = [];
@@ -727,10 +760,13 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
 
   const draw = (): void => {
     groups.replaceChildren();
+    offered = null;
     const found = searchLayoutTiles(master, tiles, query);
     const byId = new Map(tiles.map((tile) => [tile.id, tile]));
     if (query.trim()) {
-      const hits = found.ids.map((id) => byId.get(id)).filter((tile): tile is LayoutTile => Boolean(tile));
+      offered = found.ids.length === 0 ? layoutsFor(query.trim()) : null;
+      const hits = (offered?.ids ?? found.ids).map((id) => byId.get(id) ?? byId.get(tileIdOf(tiles, id)))
+        .filter((tile, i, all): tile is LayoutTile => Boolean(tile) && all.indexOf(tile) === i);
       none.hidden = hits.length > 0;
       none.replaceChildren();
       if (hits.length === 0) {
@@ -791,8 +827,9 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
     input.type = 'search';
     input.value = query;
     input.dataset.key = `${prefix}-search`;
-    input.placeholder = t('Search layouts');
-    input.setAttribute('aria-label', t('Search layouts'));
+    const hint = opts.onDescribed ? t('Search layouts or describe the slide') : t('Search layouts');
+    input.placeholder = hint;
+    input.setAttribute('aria-label', hint);
     input.autocomplete = 'off';
     input.addEventListener('input', () => {
       query = input.value;
@@ -800,7 +837,7 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
       draw();
     });
     // The keyboard's way from the field to the results: Down goes to the first tile on
-    // show, and Enter picks the one layout a search leaves.
+    // show, and Enter picks the one layout a search leaves or the best for a description.
     input.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const all = tileList();
@@ -814,12 +851,12 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
       }
       if (e.key !== 'Enter' || !query.trim()) return;
       const layouts = all.filter((tile) => tile.dataset.layout);
-      const only = layouts.length === 1 && all.length === 1 ? layouts[0] : undefined;
+      const only = offered || (layouts.length === 1 && all.length === 1) ? layouts[0] : undefined;
       if (!only) return;
       e.preventDefault();
       if (timer !== null) clearTimeout(timer);
       timer = null;
-      opts.onPick(only.dataset.layout ?? '');
+      pick(only.dataset.layout ?? '');
     });
     row.append(input);
     root.append(row);
@@ -884,7 +921,7 @@ export function buildLayoutChooser(opts: LayoutChooserOpts): LayoutChooserHandle
     e.stopPropagation();
     if (timer !== null) clearTimeout(timer);
     timer = null;
-    opts.onPick(tile.dataset.layout ?? '');
+    pick(tile.dataset.layout ?? '');
   });
 
   groups.addEventListener('keydown', (e) => {

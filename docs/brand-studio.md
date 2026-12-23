@@ -348,6 +348,8 @@ A use is a moment the sound plays in: **Explain**, **Demonstrate** and **Play** 
 
 Changes save as you leave a field. While someone fills in a tool, a difference shows under the input, such as "login → sign in". Press the suggestion to change the text. In Batch, the same differences are warnings in **Exceptions**. They are suggestions, so an export never waits for them. A design system with no writing choices shows nothing.
 
+Lolly Demo has a voice you can look at: a few shorter words, some hype to avoid, five names and a 40-word limit. Open **Writing** with Lolly Demo in use.
+
 [Design tokens](/info/design-tokens.html#how-tools-start-and-the-sizes-a-brand-uses) describes the record behind this room. `lolly system voice` [checks text in a terminal](/info/brand-skills.html#check-text-against-the-voice).
 
 <!--i:eti-checklist-->

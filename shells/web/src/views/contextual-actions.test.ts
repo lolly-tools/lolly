@@ -798,8 +798,9 @@ test('regressions #1-#11: inherited group locks, photo imgpos/imageFraming parit
   // ── #11: contextual-actions.css clears --stage-reserve-bottom so timeline, top .fc-ctxbar, and composed bar stay unobstructed ──
   const cssPath = join(dirname(fileURLToPath(import.meta.url)), '../styles/parts/contextual-actions.css');
   const cssText = readFileSync(cssPath, 'utf8');
-  assert.match(cssText, /\.ctx-bar\s*\{[^}]*--stage-reserve-bottom/s, '.ctx-bar offsets above --stage-reserve-bottom');
-  assert.match(cssText, /\.ctx-try,\s*\.ctx-hdi\s*\{[^}]*--stage-reserve-bottom/s, 'Try/How-do-I panels offset above --stage-reserve-bottom');
+  assert.match(cssText, /--ctx-clear-bottom:[^;]*--stage-reserve-bottom/, 'the bottom clearance includes --stage-reserve-bottom');
+  assert.match(cssText, /\.ctx-bar\s*\{[^}]*bottom:[^;]*--ctx-clear-bottom/s, '.ctx-bar stands above the bottom clearance');
+  assert.match(cssText, /\.ctx-try,\s*\.ctx-hdi\s*\{[^}]*bottom:[^;]*--ctx-clear-bottom/s, 'Try and How do I stand above the bottom clearance');
 
   // ── #4: ULID minting never collides after deletions ──
   const existing = new Set(['b1', 'b2']);

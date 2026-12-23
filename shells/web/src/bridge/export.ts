@@ -532,7 +532,9 @@ async function renderAudioOnly(node: Element, format: AudioFormat, opts: ExportO
   const tags = opts.meta ? buildAudioTags(opts.meta) : undefined;
   const blob = await renderAudioExport(format, {
     pcm,
-    audio: opts.audio ?? null,
+    // A signed source must not travel through with credentials off. A WAV loses its own
+    // credential either way: the tags below would break the signature.
+    audio: opts.audio ?? null, dropCredential: !opts.c2pa || format === 'wav',
     ...(opts.duration != null ? { duration: opts.duration } : {}),
     ...(tags && Object.keys(tags).length ? { tags } : {}),
     log: (l, m) => { _host?.log?.(l, m); },

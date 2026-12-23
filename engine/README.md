@@ -410,6 +410,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `icc-pixels.ts` | ICC profiles applied to deep pixel buffers: the digiKam act (deeprichpixels section 3, section 5.1): input profile → PCS → working/output space, per pixel, over a {@link DeepFrame}. | yes | `tests/icc-pixels.test.ts` | – |
 | `icc.ts` | ICC profile reader: the authority for "what can this device actually print?". | yes | `tests/icc.test.ts` | yes |
 | `ico-decode.ts` | Windows ICO / CUR reader: picks the LARGEST image in the directory and decodes it to RGBA. | yes | `tests/ico-decode.test.ts` | – |
+| `icon-draw.ts` | Draw an icon from a short list of strokes (plan 442). | yes | `tests/icon-draw.test.ts` | – |
 | `icon-set.ts` | icon-set.ts - plan a freedesktop hicolor icon theme layout from source icons. | yes | indirect | – |
 | `icon-theme.ts` |  | yes | `tests/icon-theme.test.ts` | – |
 | `idml-master.ts` | IDML master spreads: the items of an applied master are placed on each page, below the page's own items, unless the page overrides them or hides master items. | no | none | – |
@@ -436,6 +437,7 @@ One row per module under `engine/src/` (the `index.ts` barrel excluded), in path
 | `kf-spring.ts` | Spring easing for the `kf` wire (plans/329): the physics, the landing rule and the wire spelling of one spring. | yes | `tests/kf-spring.test.ts` | – |
 | `label-artwork.ts` | Validate a small already-rendered stamp before a host paints it. | no | none | – |
 | `lang.ts` | Supported UI/content languages, shared by the `lang` reserved URL param (url-mode.ts), `Profile.lang`, tool-manifest i18n sidecars, and every shell's language picker. | yes | indirect | – |
+| `layout-brief.ts` | A page from a sentence (plan 442): "Three reasons to join: fair prices, local growers, no waste" becomes a page laid out by the design system's own slide master. | no | `tests/layout-brief.test.ts` | – |
 | `learning/authoring.ts` |  | no | `tests/learning-authoring.test.ts` | – |
 | `learning/compile.ts` |  | yes | indirect | – |
 | `learning/delivery.ts` | Portable course targets and source renditions, independent of a shell or provider. | yes | indirect | – |

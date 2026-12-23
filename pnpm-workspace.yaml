@@ -52,6 +52,8 @@ overrides:
   '@hono/node-server': '^2.1.6'
   'protobufjs': '^7.6.6'
   'css-what': '^8.1.0'
+  'domutils': '^4.1.0'
+  'es-toolkit': '^1.53.1'
   'semver': '^7.8.6'
   'adm-zip': '^0.6.1'
   'shell-quote': '^1.9.0'

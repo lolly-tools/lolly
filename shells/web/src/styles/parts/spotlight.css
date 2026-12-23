@@ -39,7 +39,8 @@
   overflow: hidden; /* the radius clips the scrolling list */
 }
 .spotlight-panel--modal {
-  top: clamp(3.5rem, 13vh, 7.25rem);
+  /* A side or top the system holds stays clear, and --vv-top follows the keyboard. */
+  top: calc(max(clamp(3.5rem, 13vh, 7.25rem), calc(var(--safe-top, 0px) + var(--sp-4))) + var(--vv-top, 0px));
   bottom: auto;
   width: min(48rem, calc(100% - 1.5rem));
   z-index: 9600;

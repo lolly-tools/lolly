@@ -41,6 +41,19 @@ The **Inspector** puts the selected object's text or image controls first. Optio
 ![The Inspector's Document section: the Selection and Canvas tabs, then Dimensions and Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
 
 <!--i:eti-crop-->
+## Describe a slide
+
+Right-click the canvas and choose **New slide from layout**. The field at the top finds a layout by name, and it also takes the slide itself in a sentence:
+
+- Three reasons to join: fair prices, local growers, no waste
+- Compare the bus routes. Old: 42 minutes, 2 changes. New: 25 minutes, no changes
+- Our history: opened 1968, moved to Leith 1990, went online 2012
+- 40% of our energy now comes from the roof
+
+The layouts that suit those words are listed, best first. Choose one, or press `Enter` for the first, and the slide arrives with the words in place, in the design system's own layout and type. One **Undo** takes the slide out again.
+
+This reads English and needs no AI model. Lolly only sorts the words you typed. A request to write something, such as "explain what a heat pump does", needs a model that your computer or browser already has: its layouts are marked **AI**, and an answer with a figure or an address you did not type is refused. Lolly downloads nothing for this.
+
 ## Resize, scale and rotate
 
 Select an object, then drag a handle to change its size, or drag the round handle below the selection to turn the object. A size drag works in one of two modes:

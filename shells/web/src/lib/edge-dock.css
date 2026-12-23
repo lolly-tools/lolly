@@ -176,6 +176,15 @@ html[data-layout="split"] .edge-dock-collapse { display: none; }
 .edge-dock-head { flex: 0 0 auto; display: flex; align-items: center; gap: var(--sp-1); }
 .edge-dock-head > .edge-dock-tabs { flex: 1 1 auto; min-width: 0; margin-block-end: 0; }
 .edge-dock-head { margin-block-end: var(--ui-space-control-inline); }
+/* A narrow pane has no room for three names. The panel on screen keeps its name and the
+   others keep their icon, with the name for assistive technology and in the tooltip. */
+html[data-layout="split"] .edge-dock-head { container: dock-head / inline-size; }
+@container dock-head (max-width: 380px) {
+  .edge-dock-tabs:has(> :nth-child(3)) > .edge-dock-tab:not([aria-selected="true"]) { flex: 0 0 var(--ui-size-target); }
+  .edge-dock-tabs:has(> :nth-child(3)) > .edge-dock-tab:not([aria-selected="true"]) .edge-dock-tab-lb {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}
 /* Tabs are touch targets in two panes. */
 html[data-layout="split"] .edge-dock-tab { min-height: var(--ui-size-target); }
 /* The layers list as a tab: the same live column, without the column's own edge,

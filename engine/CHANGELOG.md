@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.412.0
+
+- Pages and icons from a description (plan 442). New pure `engine/src/layout-brief.ts` reads a sentence about one page into its kind, title, items and pictures: `readBriefWords` with plain English rules, `readBriefAnswer` from a model's answer, which is refused when it states a figure or an address the sentence does not. `layoutsForBrief` and `layoutBriefSlide` put that on the design system's slide master through the composer. New pure `engine/src/icon-draw.ts` (exported) turns strokes on a 24 grid into the outlined two-tone SVG a themable icon is: `drawIcon`, `iconDrawingSvg` and `ICON_DRAW_SCHEMA`.
+
 ## 1.411.0
 
 - Translation drafts (plan 439). New pure `engine/src/translation-draft.ts`: `draftTranslation` passes each line of a text to a translator the shell supplies and keeps its links, placeholders and names, `checkTranslation` lists what a translation lost or changed, and `readTranslationRecord`, `translationFieldState` and `acceptTranslation` keep the record of which drafts a person has read. The engine holds no model and makes no request. HostV1 is unchanged.
