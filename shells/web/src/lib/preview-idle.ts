@@ -19,10 +19,10 @@ import type { IDBPDatabase } from 'idb';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { prefersReducedMotion } from './a11y-prefs.ts';
 import { onStaleTile, type StaleTile } from './preview-events.ts';
-import { currentRoute, later, previewWorkAllowed, watchPreviewBattery, whenPreviewWorkMayResume } from './preview-work-gate.ts';
+import { currentRoute, onIdle, previewWorkAllowed, watchPreviewBattery } from './preview-work-gate.ts';
 
 /** Whether idle preview work may run now (lib/preview-work-gate.ts). Exported for tests. */
-export { previewWorkAllowed };
+export { onIdle, previewWorkAllowed };
 
 /** Most tiles one visit to a view redraws. */
 const REDRAWS_PER_VISIT = 20;
@@ -32,21 +32,6 @@ let redrawsThisVisit = 0;
 const queued = new Map<string, { slot: string; toolId?: string; key?: string }>();
 const done = new Set<string>();
 let running = false;
-
-/** Run `step` on idle slices until it reports done or work stops being allowed. */
-function onIdle(step: (deadline: () => boolean) => Promise<boolean>): void {
-  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof window.addEventListener !== 'function') return;
-  const idle = (window as Window & { requestIdleCallback?: (cb: (d: { timeRemaining(): number }) => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  const schedule = (fn: () => void): void => { if (idle) idle(() => fn(), { timeout: 5000 }); else later(fn, 400); };
-  const run = (): void => {
-    if (!previewWorkAllowed()) { whenPreviewWorkMayResume(() => schedule(run), 15_000); return; }
-    const started = performance.now();
-    void step(() => performance.now() - started > 40 || !previewWorkAllowed()).then(finished => {
-      if (!finished) schedule(run);
-    }).catch(() => { /* the next load tries again */ });
-  };
-  schedule(run);
-}
 
 let migrationStarted = false;
 /**

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { AssetRef } from '@lolly-tools/core/host-v1';
-import { detectFontFormat } from './font-utils.ts';
+import { detectFontFormat, parseFontMetadata } from './font-utils.ts';
 import { fetchAssetBytes, MOGRT_LIMIT, readMogrt, type MogrtPreview } from './mogrt.ts';
 import { readVideoDimensions } from '../bridge/image-resize.ts';
 
@@ -42,12 +42,26 @@ export async function tryStoreSpecialUpload(host: SpecialUploadHost, file: File)
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (font && detectFontFormat(bytes.slice().buffer) !== format) throw new Error('The font contents do not match its file extension.');
   const template = font ? null : readMogrt(bytes);
+  const face = font ? await readFace(bytes, format) : null;
   const id = `user/upload/${crypto.randomUUID()}`;
   const posterUrl = template?.poster ? `data:image/png;base64,${btoa(Array.from(new Uint8Array(await template.poster.arrayBuffer()), b => String.fromCharCode(b)).join(''))}` : undefined;
   await host.assets._uploadUserAsset({ id, type: font ? 'font' : 'data', format, blob: file, meta: {
-    name: file.name, uploadedFont: font, ...(posterUrl ? { posterUrl } : {}),
+    name: file.name, uploadedFont: font, ...face, ...(posterUrl ? { posterUrl } : {}),
   } });
   return host.assets.get(id);
+}
+
+/** What a font file says about itself: family, weight (or a variable range) and style. */
+async function readFace(bytes: Uint8Array<ArrayBuffer>, format: string): Promise<{ family?: string; weight?: string; style?: string }> {
+  try {
+    let sfnt = bytes.slice().buffer;
+    if (format === 'woff2') sfnt = (await (await import('@lolly-tools/node-shell/woff2')).decodeWoff2(bytes)).slice().buffer as ArrayBuffer;
+    else if (format === 'woff') sfnt = (await import('@lolly/engine')).woffToSfnt(bytes).slice().buffer as ArrayBuffer;
+    const { variableWeightRange } = await import('./design-system/font-resolve.ts');
+    const face = parseFontMetadata(sfnt);
+    if (!face?.family || face.family === 'Unknown') return {};
+    return { family: face.family.trim(), weight: variableWeightRange(sfnt) ?? String(face.weight), style: face.style };
+  } catch { return {}; }
 }
 
 interface PreviewUploadHost {

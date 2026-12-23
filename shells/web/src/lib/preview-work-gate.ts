@@ -248,3 +248,18 @@ export function whenPreviewWorkMayResume(fn: () => void, ms: number): void {
   document.addEventListener('visibilitychange', go);
   const timer = later(go, ms);
 }
+
+/** Run `step` on idle slices until it reports done or work stops being allowed. */
+export function onIdle(step: (deadline: () => boolean) => Promise<boolean>): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof window.addEventListener !== 'function') return;
+  const idle = (window as Window & { requestIdleCallback?: (cb: (d: { timeRemaining(): number }) => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  const schedule = (fn: () => void): void => { if (idle) idle(() => fn(), { timeout: 5000 }); else later(fn, 400); };
+  const run = (): void => {
+    if (!previewWorkAllowed()) { whenPreviewWorkMayResume(() => schedule(run), 15_000); return; }
+    const started = performance.now();
+    void step(() => performance.now() - started > 40 || !previewWorkAllowed()).then(finished => {
+      if (!finished) schedule(run);
+    }).catch(() => { /* the next load tries again */ });
+  };
+  schedule(run);
+}

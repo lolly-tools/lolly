@@ -24,7 +24,9 @@ export function fontThumbStyle(ref: Pick<AssetRef, 'meta'>): string {
   return `font-family:${quoted};font-weight:${fontThumbWeight(ref.meta?.weight)};font-style:${style}`;
 }
 
-export function fontThumbHtml(ref: Pick<AssetRef, 'meta'>, className: string, tag: 'span' | 'div' = 'span'): string {
+export function fontThumbHtml(ref: Pick<AssetRef, 'meta'> & { id?: string }, className: string, tag: 'span' | 'div' = 'span'): string {
+  // An uploaded file is not an installed face: lib/font-tiles.ts loads it for its own tile.
+  if (ref.id && ref.meta?.uploadedFont) return `<${tag} class="${escapeText(className)} font-thumb" data-font-tile="${escapeText(ref.id)}" aria-hidden="true">Aa</${tag}>`;
   const style = fontThumbStyle(ref);
   return `<${tag} class="${escapeText(className)} font-thumb"${style ? ` style="${escapeText(style)}"` : ''} aria-hidden="true">Aa</${tag}>`;
 }

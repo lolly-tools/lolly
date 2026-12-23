@@ -48,7 +48,7 @@ Switch views with the number keys: **1** Tools, **2** Projects, **3** Profile, *
 
 **Profile** (`3`) edits the details tools fill in for you (`bindToProfile`): name, email, phone and company. It also holds **Embed my details in exports**, the opt-in that puts your name and contact details into an export's provenance, and **Trust anchors**, the PEM certificate files the Content Credentials report trusts. Its two actions back up and render everything, and check a file's Content Credentials on the device.
 
-**Assets** (`4`) browses every asset. Favourite or hide one, or export it to any format through the `asset-export` tool.
+**Assets** (`4`) browses every asset. Favourite or hide one, or export it to any format through the `asset-export` tool. Press `o` to open a folder on this computer in the same list: photos show their size and date taken, 3D files their millimetres and fonts their typeface. Lolly reads the folder where it is and changes nothing.
 
 **System** (`5`) is the terminal's design system: start from one colour, bring a token file or `.lolly`, add resources, export a `.lolly` and switch systems. Its token inspector shows one choice per theme group, the issues, a searchable token list and, for one token, its trace through the tokens it reads and the tokens that read it back. See [Inspecting and reviewing design tokens](/info/token-workflows.html).
 
@@ -70,6 +70,7 @@ Switch views with the number keys: **1** Tools, **2** Projects, **3** Profile, *
 | Profile | `b` | Back up and render everything |
 | Profile | `v` | Check a file's Content Credentials |
 | Assets | `f` / `d` / `e` | Favourite / hide / export an asset |
+| Assets | `o` / `s` | Open a folder / change its order |
 | System | `c` / `i` / `a` | Start from one colour / bring a token file or `.lolly` / add resources |
 | System | `e` / `u` | Export a `.lolly` / switch systems |
 | System | `t` | Inspect tokens: `g` picks a group, `o` steps its choice as a preview, `Enter` traces a token |

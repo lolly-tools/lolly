@@ -39,11 +39,14 @@ export const USER_FONT_PREFIX = 'user/fonts/';
  *  others unloaded); without it every stored face loads, as before. */
 export interface RegisterFontsHost {
   assets: {
-    _exportUserAssets: () => Promise<Array<{ id: string; type: string; blob?: Blob; meta?: Record<string, unknown>; trashedAt?: string }>>;
+    _exportUserAssets: (ids?: readonly [string, string]) => Promise<Array<{ id: string; type: string; blob?: Blob; meta?: Record<string, unknown>; trashedAt?: string }>>;
   };
   designSystems?: { active(): Promise<{ id: string; importedFonts?: string[]; source?: { kind: string; fontAssets?: unknown[] } }> };
   tokens?: { isLocked?(): Promise<boolean> };
 }
+
+/** Every id a design system's font can have, without a person's uploads. */
+export const FONT_IDS = ['user/ds/', 'user/fonts/\uffff'] as const;
 
 /** True when `id` is a font row of the design system `systemId` - or, with no
  *  system given, any user font row at all (the pre-registry behaviour). */
@@ -141,7 +144,7 @@ export async function registerUserFonts(host: RegisterFontsHost): Promise<void> 
   // put the whole export-side font resolver back on first paint.
   void import('../bridge/font-registry.ts').then(m => m.bustFontRegistry()).catch(() => { /* best-effort */ });
   let records: Array<{ id: string; type: string; blob?: Blob; meta?: Record<string, unknown>; trashedAt?: string }>;
-  try { records = await host.assets._exportUserAssets(); }
+  try { records = await host.assets._exportUserAssets(FONT_IDS); }
   catch { return; }
   // Refresh the family cache FIRST, off the records' meta - it needs only the
   // family names, not loaded FontFaces, so populating it before the (awaited)

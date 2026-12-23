@@ -50,6 +50,7 @@ import { NAV_EVENTS } from '../utils.ts';
 import { navigateTo } from '../nav.ts';
 import { afterOwnBack } from './overlay-back.ts';
 import { isFileDrag, releaseEarlyDrops } from './drop-early.ts';
+import { droppedFiles } from './dropped-files.ts';
 import { announce } from '../a11y.ts';
 import { playSfx } from './sfx.ts';
 import { choiceDialog, confirmDialog, closeConfirmDialogs, noticeDialog } from '../components/confirm-dialog.ts';
@@ -1988,56 +1989,21 @@ function routeToConsumer(hash: string, alreadyThere: boolean): void {
 }
 
 /**
- * The library route - the same sequential ingest loop as lib/upload-dropzone.ts:
- * PDFs/decks convert page(s)/slide(s) to SVG assets via their lazy chunks,
- * everything else stores through storeUserUpload (downscale/sanitise/credential-
- * preserve). Sequential on purpose: parallel decodes of a big drop spike memory.
+ * The library route, through the shared importer (lib/library-import.ts). A few
+ * PDFs or decks convert page(s)/slide(s) to SVG assets via their lazy chunks.
  */
 async function ingestToLibrary(files: File[], host: PickerHost, picker: PickerModule, onStored?: (ids: string[]) => void, source?: string): Promise<void> {
-  // Drop a folder extracted from a macOS zip and its `._` AppleDouble stubs / .DS_Store
-  // arrive as ordinary File drops; skip them so they never become blank "BIN" assets.
-  // (The 'unpack' path's members are already filtered in readArchiveMembers; this also
-  // covers the direct 'library' multi-file drop.)
-  const { isIgnoredUploadName } = await import('./archive-ingest.ts');
-  files = files.filter((f) => !isIgnoredUploadName(f.name));
-  const ids: string[] = [];
-  for (const file of files) {
-    try {
-      if (picker.isPdfUpload(file)) {
-        const { ingestPdfAsSvgAssets } = await import('../views/pdf-import.ts');
-        ids.push(...(await ingestPdfAsSvgAssets(host, file, {
-          mode: 'multi',
-          warn: (m: string) => announce(m, { assertive: true }),
-        })).map(r => r.id));
-      } else if (picker.isPptxUpload(file)) {
-        const { ingestPptxAsSvgAssets } = await import('../views/pptx-import.ts');
-        ids.push(...(await ingestPptxAsSvgAssets(host, file, {
-          mode: 'multi',
-          // The chooser above already asked slides-vs-content, so the deck ingest
-          // must not ask again (one dialog per drop).
-          chooser: false,
-          warn: (m: string) => announce(m, { assertive: true }),
-        })).map(r => r.id));
-      } else {
-        ids.push((await picker.storeUserUpload(host, file, { sourceHint: source ?? 'drop' })).id);
-      }
-    } catch (err) {
-      // Cap/quota errors carry a user-ready message; prefix only the rest.
-      announce(
-        (err as { code?: unknown }).code
-          ? (err as Error).message
-          : tRaw('Upload failed: {message}', { message: (err as Error).message }),
-        { assertive: true },
-      );
-    }
-  }
-  const stored = ids.length;
-  if (!stored) return;
-  playSfx('drop');
-  announce(stored === 1
-    ? t('Added 1 file to your library.')
-    : t('Added {n} files to your library.', { n: stored }));
-  onStored?.(ids);
+  const { importToLibrary } = await import('./library-import.ts');
+  const warn = (m: string): void => announce(m, { assertive: true });
+  const { ids } = await importToLibrary(host, picker, files, {
+    source,
+    // The chooser above already asked slides-vs-content, so the deck ingest
+    // must not ask again (one dialog per drop).
+    pages: async (file, kind) => (kind === 'pdf'
+      ? await (await import('../views/pdf-import.ts')).ingestPdfAsSvgAssets(host, file, { mode: 'multi', warn })
+      : await (await import('../views/pptx-import.ts')).ingestPptxAsSvgAssets(host, file, { mode: 'multi', chooser: false, warn })).map(ref => ref.id),
+  });
+  if (ids.length) onStored?.(ids);
 }
 
 /**
@@ -2107,8 +2073,15 @@ const ATTACHED = new WeakMap<HTMLElement, () => void>();
  */
 export function attachDropRouter(rootEl: HTMLElement, host: PickerHost, hooks: DropChooserHooks = {}): () => void {
   ATTACHED.get(rootEl)?.();
-  const route = (files: File[]): void => {
-    if (files.length) void (async () => { if (!(await hooks.direct?.(files))) await openDropChooser(files, host, hooks); })();
+  const route = async (dropped: ReturnType<typeof droppedFiles>): Promise<void> => {
+    const { files, folder } = await dropped.catch(() => {
+      announce(t('That folder could not be read.'), { assertive: true });
+      return { files: [], folder: false };
+    });
+    if (!files.length || await hooks.direct?.(files)) return;
+    // A folder has one meaning here: its files go in the library.
+    if (folder) await ingestToLibrary(files, host, await import('../views/picker.ts'), hooks.onStored);
+    else await openDropChooser(files, host, hooks);
   };
   const ac = new AbortController();
   const { signal } = ac;
@@ -2154,7 +2127,7 @@ export function attachDropRouter(rootEl: HTMLElement, host: PickerHost, hooks: D
     if (!isFileDrag(e)) return;
     e.preventDefault();
     showHint(false);
-    route([...(e.dataTransfer?.files ?? [])]);
+    void route(droppedFiles(e.dataTransfer));
   }, { signal });
 
   const teardown = (): void => {

@@ -69,10 +69,22 @@ export interface MemberPreview {
 /** A user image AssetRef as the image tile reads it. */
 export interface ImageTileRef {
   id: string;
+  type?: string;
   url?: string | null;
   format?: string;
-  meta?: { name?: string | null };
+  meta?: { name?: string | null; thumbUrl?: unknown; posterUrl?: unknown };
 }
+
+/** The picture a tile can draw for an asset: its small copy, a still, or the file when
+ *  the file is itself a picture. Null for a sound, a clip or a mesh with no still. */
+export function assetPicture(ref: ImageTileRef): string | null {
+  const still = ref.meta?.thumbUrl || ref.meta?.posterUrl;
+  if (typeof still === 'string' && ref.type !== 'vector') return still;
+  return !ref.type || ref.type === 'raster' || ref.type === 'vector' ? ref.url || null : null;
+}
+
+/** The glyph for an asset with no picture. */
+const TYPE_GLYPH: Record<string, Parameters<typeof icon>[0]> = { audio: 'music', video: 'filmStrip', model: 'box', font: 'font' };
 
 // Export-format display labels (mirrors the subset used by the gallery/tool views).
 const FMT_LABEL: Record<string, string> = {
@@ -238,8 +250,10 @@ export interface ImageTileOpts {
  */
 export function imageTile(ref: ImageTileRef, { selectable = false, selected = false, sub = 'Image', shared, href }: ImageTileOpts = {}): string {
   const name = ref.meta?.name || 'Image';
-  const cover = ref.url
-    ? `<img class="tile-cover" src="${escape(ref.url)}" alt="" loading="lazy" decoding="async">`
+  const picture = assetPicture(ref);
+  const cover = picture
+    ? `<img class="tile-cover" src="${escape(picture)}" alt="" loading="lazy" decoding="async">`
+    : ref.type ? `<span class="tile-cover tile-cover--batch" aria-hidden="true">${icon(TYPE_GLYPH[ref.type] ?? 'document', { size: 34 })}</span>`
     : `<span class="tile-cover tile-cover--empty" aria-hidden="true"></span>`;
   return tileShell({
     ref: ref.id, kind: shared ? 'team-file' : 'image', batch: false,

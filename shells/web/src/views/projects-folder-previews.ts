@@ -8,7 +8,7 @@
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { hasPicture } from '../components/preview-image.ts';
 import { descendantFolderIds, type Folder } from '../folders.ts';
-import { isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
+import { assetPicture, isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
 import { svgDataUrl } from '../lib/format.ts';
 import { embeddablePictureSrc } from '../lib/session-picture.ts';
 
@@ -25,7 +25,8 @@ export function resolveVisualMemberPreview(
     return null;
   }
   const img = imageRefs.get(ref);
-  return img?.url ? { url: img.url } : null;
+  const url = img && assetPicture(img);
+  return url ? { url } : null;
 }
 
 /**
@@ -94,4 +95,18 @@ export function buildFolderCoverDataUrl(
     ${cells}
     ${emoji}
   </svg>`);
+}
+
+/** The files in the folders, each with its stored thumbnail. Uploads come from one read of
+ *  the library, because a folder can hold thousands of photos. */
+export async function resolveFolderImages(
+  assets: { get(id: string): Promise<AssetRef>; _listUserAssets(): Promise<readonly AssetRef[]> }, refs: readonly string[],
+): Promise<Map<string, AssetRef>> {
+  const uploads = refs.some(ref => ref.startsWith('user/'))
+    ? new Map((await assets._listUserAssets().catch(() => [])).map(ref => [ref.id, ref])) : null;
+  const out = new Map<string, AssetRef>();
+  const found = await Promise.all(refs.map(ref => uploads?.get(ref) ?? assets.get(ref).catch(() => null)));
+  for (const [i, ref] of refs.entries()) { const asset = found[i]; if (asset) out.set(ref, asset); }
+  await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(out.values());
+  return out;
 }

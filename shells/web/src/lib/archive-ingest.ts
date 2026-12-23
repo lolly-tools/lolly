@@ -14,6 +14,8 @@
 
 import { readZip, readTar, readTarGz, sniffContainer } from '@lolly/engine';
 import { classifyZipEntries } from './zip-classify.ts';
+import { isIgnoredUploadName } from './upload-names.ts';
+export { isIgnoredUploadName };
 
 /** Most members a single archive may explode into. */
 export const MAX_ARCHIVE_MEMBERS = 200;
@@ -66,23 +68,6 @@ export async function readUploadArchiveBytes(file: File): Promise<Uint8Array> {
 }
 
 const isTarGzName = (name: string): boolean => /\.(tar\.gz|tgz)$/i.test(name);
-
-/**
- * OS bookkeeping junk that rides along in an archive (or a dragged folder) but is not a
- * user asset. A macOS-made zip carries a `__MACOSX/` tree of `._name` AppleDouble
- * resource-fork stubs beside every real file, plus `.DS_Store`; Windows adds `Thumbs.db`
- * / `desktop.ini`. Left unfiltered, each became its own unreadable "VECTOR .bin" upload
- * (an `._foo.svg` matches the .svg extension test yet holds AppleDouble binary, so it
- * sanitises to nothing and renders blank). Skip them everywhere files are ingested.
- */
-export function isIgnoredUploadName(name: string): boolean {
-  const base = name.split('/').pop() || name;
-  return /(^|\/)__MACOSX(\/|$)/.test(name)
-    || base.startsWith('._')
-    || base === '.DS_Store'
-    || base === 'Thumbs.db'
-    || base === 'desktop.ini';
-}
 
 /**
  * Read the member files of a plain archive. `filename` disambiguates a `.tar.gz`

@@ -28,6 +28,7 @@ import { createFolderStore } from './folders.ts';
 import type { Folder, FolderItem } from './folders.ts';
 import {
   sessionTile, imageTile, folderTile, isBatchSlot, BATCH_SLOT_PREFIX, FOLDER_ICON,
+  assetPicture,
 } from './folder-tiles.ts';
 import type { SessionEntry, TileToolInfo, ImageTileRef, MemberPreview } from './folder-tiles.ts';
 
@@ -164,7 +165,8 @@ export function openFolderOverlay(host: OverlayHost, opts: FolderOverlayOpts = {
       return isBatchSlot(entry.slot) ? { batch: true } : { thumb: entry.thumb, preview: entry.preview, slot: entry.slot };
     }
     const ref = imageByRef.get(item.ref);
-    return ref ? { url: ref.url } : null;
+    const url = ref && assetPicture(ref);
+    return url ? { url } : null;
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────

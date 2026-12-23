@@ -66,6 +66,7 @@ import { invalidateNeurospicyTracks } from '../lib/neurospicy.ts';
 import { audioThumbSvg } from '../lib/audio-thumb.ts';
 import { audioThumbPool, audioThumbLeads, type ThumbTheme } from '../lib/audio-thumb-colour.ts';
 import { mountTextThumbs } from '../lib/text-thumbs.ts';
+import { observeFontTiles } from '../lib/font-tiles.ts';
 import { loadAudioCovers, resolveAudioLook, type AudioCover } from '../lib/audio-covers.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { cachedPeaks, derivePeaks, memoPeaks, MAX_CONCURRENT_DERIVES } from '../lib/audio-peaks.ts';
@@ -709,9 +710,9 @@ async function render(
       () => body.isConnected,
     );
   };
-  // The text sibling: upgrade ¶ stubs to fitted, brand-inked excerpts
-  // (lib/text-thumbs.ts) on the same grids, same lifecycle.
+  // The same for fonts and text excerpts (lib/font-tiles.ts, lib/text-thumbs.ts).
   const refreshTextThumbs = (): void => {
+    observeFontTiles(body, id => candidateById.get(id) ?? userAssets.find(a => a.id === id));
     textThumbs?.destroy();
     textThumbs = mountTextThumbs(
       body,
@@ -2114,7 +2115,7 @@ async function render(
   // the library - they don't depend on each other.
   if (showUserAssets) {
     Promise.all([
-      host.assets._listUserAssets(),
+      listUploadsWithThumbs(host),
       foldersReady, // shared with the Projects tab; sets `folders`
       profileReady,
     ])
@@ -2789,25 +2790,16 @@ async function probeMediaDurationMs(file: Blob, kind: 'video' | 'audio'): Promis
   }
 }
 
-/** The first existing upload whose bytes are identical to `file`, or null.
- *  Size-gates before hashing: the new file is hashed once, and only same-size
- *  candidates are read back and hashed. Object URLs resolve from memory (the
- *  bridge holds the blobs), so the walk costs no network. */
+async function listUploadsWithThumbs(host: PickerHost): ReturnType<PickerHost['assets']['_listUserAssets']> {
+  const list = await host.assets._listUserAssets();
+  await (await import('../lib/upload-thumbs.ts')).attachUploadThumbs(list);
+  return list;
+}
+
+/** The first existing upload whose bytes are identical to `file`, or null. */
 async function findIdenticalUpload(host: PickerHost, file: File): Promise<AssetRef | null> {
-  if (!crypto?.subtle || file.size === 0 || file.size > 256 * 1024 * 1024) return null;
-  const uploads = await host.assets._listUserAssets();
-  let want: string | null = null;
-  const hex = (buf: ArrayBuffer): string => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-  for (const a of uploads) {
-    if (a.meta?._placeholder || !a.url) continue;
-    try {
-      const b = await (await fetch(a.url)).blob();
-      if (b.size !== file.size) continue;
-      want ??= hex(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
-      if (hex(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())) === want) return a;
-    } catch { /* unreadable candidate - not a duplicate we can prove */ }
-  }
-  return null;
+  const id = await (await import('../lib/upload-index.ts')).findUploadWithBytes(file);
+  return id ? host.assets.get(id) : null;
 }
 
 export async function storeUserUpload(
@@ -2819,15 +2811,11 @@ export async function storeUserUpload(
     sourceHint?: string;
     /**
      * One store among many in a PROGRAMMATIC import (a deck's pictures, a PDF's
-     * paths and rasters). Two things change, both because a modal opened over a
-     * running import is fatal to it - the Back-button history entry it pushes fires
-     * a popstate on close, the router re-mounts the tool, and the view that was
-     * mid-import is gone (a whole 28-page import dropped on the floor, 2026-09-02):
-     *   • bytes already in the library are REUSED silently instead of raising the
-     *     "Use existing / Keep both" prompt - a deck puts the same logo on every
-     *     slide, so asking would mean one modal per repeat anyway;
-     *   • the library's milestone nudge (20 / 100 / 500 images) is left for the next
-     *     interactive upload to raise.
+     * paths and rasters, a folder of photos). A modal opened over a running import
+     * ends that import: the Back-button history entry it pushes fires a popstate on
+     * close, the router re-mounts the tool and the view that was mid-import is gone.
+     * So nothing is asked: bytes already in the library are reused, and a very
+     * large picture keeps its original bytes.
      */
     batch?: boolean;
   } = {},
@@ -2839,7 +2827,7 @@ export async function storeUserUpload(
   const precision = await (await import('../lib/deep-upload.ts')).preparePrecisionUpload(host,file,o.image);
   if (precision.ref) return recordUploadedAsset(precision.ref, o.sourceHint);
   file = precision.file;
-  const model = (await tryStoreModelUpload(host, file)) ?? (await tryStoreRadianceUpload(host, file));
+  const model = (await tryStoreModelUpload(host, file, async (ref, picture) => (await import('../lib/upload-thumbs.ts')).storeUploadThumb(ref, file, { picture }))) ?? (await tryStoreRadianceUpload(host, file));
   if (model) return recordUploadedAsset(model, o.sourceHint);
   // Read the file as a blob, stash it in the user-assets IDB store, return
   // a `user/...` AssetRef. The bridge's assets.get() resolves these via the
@@ -2931,7 +2919,7 @@ export async function storeUserUpload(
   // flow opts out: replacing an asset with its own bytes is the user's call.
   if (!o.skipDupCheck) {
     const dup = await findIdenticalUpload(host, file).catch(() => null);
-    if (dup && o.batch) return host.assets.get(dup.id);
+    if (dup && o.batch) return dup;
     if (dup) {
       const picked = await choiceDialog({
         title: t('Already in your library'),
@@ -2940,7 +2928,7 @@ export async function storeUserUpload(
         }),
         choices: [{ id: 'use', label: t('Use existing'), primary: true }, { id: 'both', label: t('Keep both') }],
       });
-      if (picked === 'use') return recordUploadedAsset(await host.assets.get(dup.id), o.sourceHint);
+      if (picked === 'use') return recordUploadedAsset(dup, o.sourceHint);
       // 'both' or Escape -> the non-destructive path: a normal ingest.
     }
   }
@@ -3270,7 +3258,7 @@ export async function storeUserUpload(
       // only way to drop its metadata). Checked BEFORE the size prompt: "Keep original"
       // there must never silently override an explicit strip-metadata opt-in.
       await reencode();
-    } else if (isHuge) {
+    } else if (isHuge && !o.batch) {
       // Genuinely huge → let the USER decide (the size warning + a bypass) rather than silently
       // shrinking. Escape/Cancel keeps the original (non-destructive). "Keep original" stores it
       // verbatim (device quota still applies); "Resize" re-encodes (re-signing a credentialed
@@ -3456,11 +3444,10 @@ export async function storeUserUpload(
   // cached track list; a mounted player rebuilds via the 'lolly:neuro-tracks' event.
   if (record.type === 'audio') invalidateNeurospicyTracks();
 
-  // Friendly, one-shot nudge as the library crosses a milestone (20/100/500).
-  // Fire-and-forget: it must never delay or fail the upload it follows.
-
   // Re-resolve via the public API so we get a proper AssetRef with object URL.
-  return recordUploadedAsset(await host.assets.get(id), o.sourceHint);
+  const stored = await host.assets.get(id);
+  if (record.type === 'raster') await (await import('../lib/upload-thumbs.ts')).storeUploadThumb(stored, blob);
+  return recordUploadedAsset(stored, o.sourceHint);
 }
 
 /**

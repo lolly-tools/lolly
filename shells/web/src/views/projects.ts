@@ -49,7 +49,7 @@ import { showUndoToast, flushUndoToasts } from '../lib/undo-toast.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import {
-  actionTile, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
+  actionTile, assetPicture, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
   isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes,
   type MemberPreview, type FolderTileOpts,
 } from '../folder-tiles.ts';
@@ -96,7 +96,7 @@ import { getSessionSource } from '../lib/session-source.ts';
 import { openRequestedTeamProject, openTeamProjects, createSharedProjectsView, wrapProjectsSplitHtml, type TeamProjectsDoor } from './projects-team.ts';
 import type { ProjectAssetHost } from './projects-drop-assets.ts';
 import { projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
-import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveVisualMemberPreview } from './projects-folder-previews.ts';
+import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
 import { showDuplicatedSessionToast, showProjectMoveToast, showProjectOutputsToast, snapshotMoveOrigins } from './projects-move-toast.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
@@ -113,9 +113,7 @@ import type { BatchFile } from '../pro/batch.ts';
 interface ProjectsHost extends HostV1 {
   state: WebStateAPI;
   assets: HostV1['assets'] & {
-    // `type` is read here to keep the non-visual user assets (fonts, tokens, ICC
-    // profiles) out of surfaces that tile the list as images.
-    _listUserAssets(): Promise<ReadonlyArray<{ id: string; type: string }>>;
+    _listUserAssets(): Promise<readonly AssetRef[]>;
     _deleteUserAsset(id: string): Promise<void>;
   };
   profile: HostV1['profile'] & { set(profile: object): Promise<unknown> };
@@ -391,9 +389,7 @@ export async function mountProjects(
   // reconciles the membership on the next pass.
   async function resolveImages(): Promise<void> {
     const refs = [...new Set(folders.flatMap(f => f.items.filter(i => i.type === 'image').map(i => i.ref)))];
-    const resolved = await Promise.all(refs.map(ref =>
-      host.assets.get(ref).then(r => [ref, r] as const).catch(() => null)));
-    imageRefs = new Map(resolved.filter(Boolean) as [string, AssetRef][]);
+    imageRefs = await resolveFolderImages((host as ProjectsHost).assets, refs);
   }
 
   // Rebuild the derived indices from the freshly-loaded folders/entries. One linear pass
@@ -2229,7 +2225,7 @@ export async function mountProjects(
       const imgOwner = img?.url ? ownerByRef.get(ref) : null;
       // Only show it with a valid href (its folder); without one the featured strip would fall
       // back to a dead #/tool/<ref> route, so an owner-less image is simply left off the strip.
-      if (img?.url && imgOwner) out.push({ id: ref, name: String(img.meta?.name ?? ''), preview: img.url, href: '#/p/' + imgOwner.id, featured: { blurb: t('Image') } });
+      if (img && imgOwner && assetPicture(img)) out.push({ id: ref, name: String(img.meta?.name ?? ''), preview: assetPicture(img)!, href: '#/p/' + imgOwner.id, featured: { blurb: t('Image') } });
     }
     return out;
   }

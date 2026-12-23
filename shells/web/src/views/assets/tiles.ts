@@ -9,6 +9,7 @@ import { assetListHead } from './layout.ts';
  * a value (an event listener), goes through `cat.<module>.<fn>`. Extracted verbatim
  * from mountCatalog() by scripts/split-closure.ts.
  */
+import { attachUploadThumbs } from '../../lib/upload-thumbs.ts';
 import { updateRouteParams } from '../../lib/url-state.ts';
 import { createTrash } from '../../lib/trash.ts';
 import { escape as escapeText } from '../../utils.ts';
@@ -38,7 +39,7 @@ import { CAT_ICONS, CHEVRON, HEADSHOT_ID, downloadName, gridAdmits, iconThemeFor
 import type { CatFont } from './shared.ts';
 import { bindOp, type CatCtx } from './context.ts';
 import { providerGroups } from '../assets-provider.ts';
-import { matchesType as matchesTypeRule, type TypeFilter } from '../assets-filter.ts';
+import { matchesType as matchesTypeRule, takenAt, type TypeFilter } from '../assets-filter.ts';
 import { getSessionSource } from '../../lib/session-source.ts';
 import { damSendMenuHtml, parseDamSendAction } from './send-to-dam.ts';
 
@@ -241,6 +242,8 @@ export async function reload(cat: CatCtx): Promise<void> {
   cat.favSet = loadFavouriteAssets(prof);
   cat.hiddenSet = loadHiddenAssets(prof);
   setOverrides(cat, loadAssetCategories(prof));
+  await attachUploadThumbs(user, { complete: true });
+  if (!cat.mounted) return;
   const userVisual = user.filter(a => a.id !== HEADSHOT_ID);
   // Catalog first, then user uploads; the rule itself is gridAdmits in shared.ts,
   // so a test can ask what the grid shows without mounting the view.
@@ -349,6 +352,7 @@ export function catalogTopbarHtml(cat: CatCtx): string {
             { id: 'default', label: t('Default') },
             { id: 'name', label: t('Name') },
             { id: 'added', label: t('Date added') },
+            ...(cat.allAssets.some(takenAt) ? [{ id: 'taken', label: t('Date taken') }] : []),
             { id: 'modified', label: t('Last modified') },
             { id: 'size', label: t('Size') },
             { id: 'type', label: t('Type') },

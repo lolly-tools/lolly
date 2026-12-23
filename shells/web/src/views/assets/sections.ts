@@ -7,6 +7,7 @@
  * a value (an event listener), goes through `cat.<module>.<fn>`. Extracted verbatim
  * from mountCatalog() by scripts/split-closure.ts.
  */
+import { observeFontTiles } from '../../lib/font-tiles.ts';
 import { replaceRouteUrl, updateRouteParams } from '../../lib/url-state.ts';
 import { escape as escapeText } from '../../utils.ts';
 import { t, tRaw } from '../../i18n.ts';
@@ -274,6 +275,8 @@ export function render(cat: CatCtx): void {
   cat.remote?.mountThumbs?.();
   mountMotionThumbs(cat);
   mountPdfThumbGrid(cat);
+  observeFontTiles(cat.viewEl, id => cat.assetById.get(id));
+  autoShowMore(cat);
   mountEmojiSpecimenGrid(cat);
   mountDropzone(cat);
   fillStorageChip(cat);
@@ -642,6 +645,23 @@ export function appendPage(cat: CatCtx, button: HTMLElement): HTMLElement | null
   button.remove();
   afterTilesAdded(cat);
   return grid.querySelectorAll<HTMLElement>('.cat-tile-open')[shown] ?? null;
+}
+let moreObserver: IntersectionObserver | null = null;
+/**
+ * The last section loads its next page as it scrolls near, so a photo library reads as
+ * one grid. A section with others below keeps its button, or they could not be reached.
+ */
+function autoShowMore(cat: CatCtx): void {
+  moreObserver?.disconnect();
+  const body = cat.viewEl.querySelector('.catalog-body');
+  const button = [...body?.querySelectorAll<HTMLElement>('.cat-group:last-of-type [data-cat-more]') ?? []].at(-1);
+  if (!button || typeof IntersectionObserver !== 'function') return;
+  moreObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    moreObserver?.disconnect();
+    if (cat.mounted && button.isConnected) appendPage(cat, button);
+  }, { rootMargin: '900px' });
+  moreObserver.observe(button);
 }
 export function sectionsOps(cat: CatCtx) {
   return {

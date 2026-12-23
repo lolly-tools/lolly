@@ -317,7 +317,7 @@ export async function mountCatalog(viewEl: HTMLElement, hostIn: HostV1, params =
   cat.catLayout = readLayout('catalog', cat.params);
   cat.catDensity = readDensity('catalog');
   cat.cardSize = readCardSize('catalog');
-  const CAT_SORTS: readonly CatSort[] = ['default', 'name', 'added', 'modified', 'size', 'type']; cat.CAT_SORTS = CAT_SORTS;
+  const CAT_SORTS: readonly CatSort[] = ['default', 'name', 'added', 'taken', 'modified', 'size', 'type']; cat.CAT_SORTS = CAT_SORTS;
   cat.catSort = 'modified';
   try {
     const stored = localStorage.getItem(SORT_PREF_KEY) as CatSort | null;

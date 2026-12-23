@@ -36,7 +36,7 @@ import { fetchGoogleFont, GOOGLE_FAMILY_RE } from './lib/google-fonts.ts';
 import type { DownloadedFontFace } from './lib/google-fonts.ts';
 import { detectFontFormat, parseFontMetadata, readFontEmbedding, validateFontFile } from './lib/font-utils.ts';
 import { variableWeightRange } from './lib/design-system/font-resolve.ts';
-import { isFontOf } from './lib/register-user-fonts.ts';
+import { FONT_IDS, isFontOf } from './lib/register-user-fonts.ts';
 import { selectAdoptionFonts } from './lib/design-system/adoption-fonts.ts';
 import { SHIPPED_DESIGN_SYSTEM_ID, designSystemNamespace } from '../../../engine/src/design-system.ts';
 
@@ -53,7 +53,7 @@ export interface UserFontsHost {
       version?: string; meta?: Record<string, unknown>;
     }): Promise<void>;
     _deleteUserAsset(id: string): Promise<unknown>;
-    _exportUserAssets(): Promise<Array<{
+    _exportUserAssets(ids?: readonly [string, string]): Promise<Array<{
       id: string; type: string; blob?: Blob; meta?: Record<string, unknown>;
       /** Set while the face sits in the Trash (plan 277 P3); such a face is not installed. */
       trashedAt?: string;
@@ -597,7 +597,7 @@ export async function installFontFromBytes(
   // Where this face goes: over the family's existing same-weight/same-style face
   // if this path wrote it, else the next free index in the family.
   let records: Array<{ id: string; type: string; meta?: Record<string, unknown>; trashedAt?: string }> = [];
-  try { records = await host.assets._exportUserAssets(); }
+  try { records = await host.assets._exportUserAssets(FONT_IDS); }
   catch { /* an unreadable store just means we start this family at 0 */ }
   const prefix = `${await fontInstallPrefix(host)}${slug}/`;
   const siblings = records.filter(r => r.type === 'font' && r.id.startsWith(prefix));
@@ -670,7 +670,7 @@ function weightsBlurb(weights: Set<string>): string {
 /** Installed families, grouped, with the primary marked. */
 export async function listUserFonts(host: UserFontsHost): Promise<UserFontFamily[]> {
   let records: Array<{ id: string; type: string; blob?: Blob; meta?: Record<string, unknown>; trashedAt?: string }>;
-  try { records = await host.assets._exportUserAssets(); }
+  try { records = await host.assets._exportUserAssets(FONT_IDS); }
   catch { return []; }
   const primary = await primaryFontFamily(host);
   const byFamily = new Map<string, UserFontFamily & { _weights: Set<string> }>();
