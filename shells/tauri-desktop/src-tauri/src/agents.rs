@@ -24,6 +24,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 pub use detect::Detected;
+#[cfg(not(any(windows, target_os = "macos")))]
+pub(crate) use detect::linux_desktop_dirs;
 use detect::Runnable;
 pub use run::Outcome;
 

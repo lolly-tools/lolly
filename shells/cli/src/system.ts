@@ -230,6 +230,12 @@ export async function importSystemTokens(path: string): Promise<{ doc: Record<st
     const notes = parsed.proposal.findings.filter(f => f.severity !== 'info').map(f => `${f.message}${f.line ? ` (line ${f.line})` : ''}`);
     return { doc: out.doc, warnings: [...out.warnings, ...notes], kind: 'design-md', bytes, resources: [], ...(parsed.proposal.name ? { label: parsed.proposal.name } : {}) };
   }
+  if (['.gpl', '.ase'].includes(extname(path).toLowerCase())) {
+    const { paletteTokens, readPaletteFile } = await import('@lolly-tools/node-shell/palette-file');
+    const palette = readPaletteFile(bytes);
+    if (!palette?.colours.length) throw usageError(`${basename(path)} holds no colours Lolly can read.`, 'NO_COLOUR');
+    return { doc: paletteTokens(palette), warnings: [], kind: 'palette', bytes, resources: [], ...(palette.name ? { label: palette.name } : {}) };
+  }
   if (extname(path).toLowerCase() === '.svg') {
     const colours = extractSvgColors(Buffer.from(bytes).toString('utf8'));
     if (!colours.length) throw usageError('This SVG contains no readable colour. Add it after starting a system with `lolly system add`.', 'NO_COLOUR');
@@ -452,7 +458,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
   }
   if (action === 'import') {
     const path = positionals[1];
-    if (!path) throw usageError('usage: lolly system import <brand.lolly|tokens.json|project.penpot|mark.svg|DESIGN.md> [--name=…] [--dry-run]', 'MISSING_ARGUMENT');
+    if (!path) throw usageError('usage: lolly system import <brand.lolly|tokens.json|project.penpot|palette.gpl|palette.ase|mark.svg|DESIGN.md> [--name=…] [--dry-run]', 'MISSING_ARGUMENT');
     const imported = await importSystemTokens(path);
     const mapped = await prepareSystemMapping(imported.doc, flags.map);
     // Validate resolution now; accepting an object that cannot become a token set
@@ -508,6 +514,11 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
       `Exported ${packed.system.label} to ${output} (${packed.bytes.byteLength} bytes).\n`, json);
     return;
   }
+  if (action === 'palette') {
+    const { systemPaletteCli } = await import('./system-palette.ts');
+    await systemPaletteCli(flags, json);
+    return;
+  }
   if (action === 'publish') {
     const { publishBrandPage } = await import('./brand-page.ts');
     await publishBrandPage(flags, json);
@@ -521,7 +532,7 @@ export async function systemCli(positionals: string[], flags: Flags, json = fals
     await emit(result, `Now using ${record.label}.\n${humanStatus(result)}`, json);
     return;
   }
-  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, publish, context, check, inspect, diff, generate, sync, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
+  throw usageError(`Unknown system command “${action}”. Use status, list, init, import, add, export, palette, publish, context, check, inspect, diff, generate, sync, members, rules, skills, skill or use.`, 'UNKNOWN_COMMAND');
 }
 
 /**

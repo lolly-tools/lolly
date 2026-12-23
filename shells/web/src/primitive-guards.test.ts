@@ -1442,6 +1442,8 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // dynamic value (labels, provider kind, account names, scopes notes, field values)
   // goes through escape() in oauthRowHtml/credentialRowsHtml, the rest is t() output.
   'views/profile-connections.ts': 1,
+  // App names from the desktop app and the outcome line, each through escape.
+  'views/profile-creative-apps.ts': 3,
   // Device sync (plans/138 B1, Tier D): four sinks - the no-provider state, the form,
   // and the restore list with its empty state (2026-09-16). Reviewed - every dynamic
   // value is escape()d (provider kind + label, the stored passphrase, dates, sizes,

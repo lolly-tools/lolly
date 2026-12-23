@@ -167,7 +167,7 @@ export function renderShell(start: StartCtx): void {
              label) or drop a file on it. The format tiles lead so people
              recognise THEIR export at a glance, in preference order. -->
         <label class="start-import-drop" data-start-import-drop>
-          <input type="file" class="start-import-file visually-hidden" accept=".json,application/json,.penpot,.svg,image/svg+xml,.zip,application/zip,.lolly,.md,.markdown,text/markdown" aria-label="${escapeText(t('Choose a design or brand file'))}">
+          <input type="file" class="start-import-file visually-hidden" accept=".json,application/json,.penpot,.svg,image/svg+xml,.zip,application/zip,.lolly,.gpl,.ase,.md,.markdown,text/markdown" aria-label="${escapeText(t('Choose a design or brand file'))}">
           <span class="start-import-formats" role="list" aria-label="${escapeText(t('Accepted formats, in preference order'))}">
             ${IMPORT_FORMATS.map(
               (f) => `

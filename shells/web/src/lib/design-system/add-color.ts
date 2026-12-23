@@ -56,6 +56,9 @@ export interface ColorEntry {
  *  more than this is a scan, not an add - the tray is where that belongs. */
 export const MAX_ENTRIES = 64;
 
+/** A palette file is a deliberate list, so it may hold more than a paste. */
+const MAX_FILE_ENTRIES = 256;
+
 /** Upper bound on regex matches examined per call, so a pathological paste can't
  *  spin (the guard-counter convention from `engine/svg-colors.ts`). */
 const SCAN_CAP = 20_000;
@@ -151,6 +154,10 @@ export function parseColorEntries(text: string): ColorEntry[] {
 
   return out;
 }
+
+/** Fired on the row's element with colours read from a palette file, names and inks included. */
+export const COLOUR_ENTRIES_EVENT = 'lolly-colour-entries';
+export interface PaletteFileEntries { found: ColorEntry[]; filename: string }
 
 // ── Mount ────────────────────────────────────────────────────────────────────
 
@@ -314,7 +321,7 @@ export function mountAddColor(el: HTMLElement, opts: AddColorOpts): () => void {
       <button type="button" class="ds-addc-chip" data-ds-addc-chip="${i}"
         aria-pressed="${picked[i] ? 'true' : 'false'}">
         <span class="ds-addc-chip-dot" aria-hidden="true" style="background:${escape(e.hex)}"></span>
-        <span class="ds-addc-chip-v">${escape(e.value)}</span>
+        <span class="ds-addc-chip-v">${escape(e.name ?? e.value)}</span>
       </button>`).join('');
     selBtn.disabled = !picked.some(Boolean);
   };
@@ -355,6 +362,17 @@ export function mountAddColor(el: HTMLElement, opts: AddColorOpts): () => void {
   };
 
   const onInput = (): void => { sync(); };
+
+  /** A palette file: the same review as a pasted list, under the names from the file. */
+  const onEntries = (e: Event): void => {
+    input.value = '';
+    const { found: read, filename } = (e as CustomEvent<PaletteFileEntries>).detail;
+    entries = read.slice(0, MAX_FILE_ENTRIES);
+    picked = entries.map(() => true);
+    setHint(entries.length ? '' : t('No colours found in {filename}.', { filename }));
+    paint();
+    (entries.length > 1 ? allBtn : addBtn).focus();
+  };
 
   /** The single entry an Enter/Add press commits, or null when the field holds
    *  nothing or holds a group (a group needs one of the explicit group buttons). */
@@ -442,6 +460,7 @@ export function mountAddColor(el: HTMLElement, opts: AddColorOpts): () => void {
   };
 
   input.addEventListener('input', onInput);
+  el.addEventListener(COLOUR_ENTRIES_EVENT, onEntries);
   input.addEventListener('keydown', onKeydown);
   el.addEventListener('click', onClick);
   fileInput?.addEventListener('change', onFile);
@@ -449,6 +468,7 @@ export function mountAddColor(el: HTMLElement, opts: AddColorOpts): () => void {
 
   return (): void => {
     input.removeEventListener('input', onInput);
+    el.removeEventListener(COLOUR_ENTRIES_EVENT, onEntries);
     input.removeEventListener('keydown', onKeydown);
     el.removeEventListener('click', onClick);
     fileInput?.removeEventListener('change', onFile);

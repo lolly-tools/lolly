@@ -14,7 +14,8 @@ import { t, tRaw } from '../../i18n.ts';
 import { announce } from '../../a11y.ts';
 import { playSfx } from '../sfx.ts';
 import { COLOR_NOTATION_EXAMPLES, mountAddColor } from '../design-system/add-color.ts';
-import type { ColorEntry } from '../design-system/add-color.ts';
+import { COLOUR_ENTRIES_EVENT } from '../design-system/add-color.ts';
+import type { ColorEntry, PaletteFileEntries } from '../design-system/add-color.ts';
 import { assignRole, roleLabel, roleWords } from '../design-system/roles.ts';
 import { bindOp, type BrandEditorCtx } from './context.ts';
 
@@ -204,9 +205,10 @@ export function wireAddColorMount(bedit: BrandEditorCtx): void {
 }
 
 /** Text files whose colours are worth reading straight into the add row: a
- *  stylesheet, a token file, a GIMP palette, a plain list. Binary swatch
- *  formats (.ase) go through Add from... instead. */
-const COLOUR_TEXT = /\.(?:css|scss|less|json|txt|gpl|svg)$/i;
+ *  stylesheet, a token file, a plain list. */
+const COLOUR_TEXT = /\.(?:css|scss|less|json|txt|svg)$/i;
+/** Palettes other apps save. Read as files, so names, CMYK and spot inks stay. */
+const PALETTE_FILE = /\.(?:gpl|ase)$/i;
 /** More than enough for any palette; the parser stops at its own cap anyway. */
 const DROP_TEXT_LIMIT = 1_000_000;
 
@@ -232,6 +234,12 @@ export function wireAddColorDrop(bedit: BrandEditorCtx): void {
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.focus();
   };
+  const readPalette = async (file: File): Promise<void> => {
+    const { readPaletteFile } = await import('@lolly-tools/node-shell/palette-file');
+    const read = file.size > DROP_TEXT_LIMIT ? null : readPaletteFile(new Uint8Array(await file.arrayBuffer()));
+    const detail: PaletteFileEntries = { found: (read?.colours ?? []).map(c => ({ ...c, value: c.hex })), filename: file.name };
+    zone.querySelector('[data-be-addcolor]')?.dispatchEvent(new CustomEvent(COLOUR_ENTRIES_EVENT, { detail }));
+  };
   const onOver = (e: DragEvent): void => {
     if (!carries(e)) return;
     e.preventDefault(); e.stopPropagation();
@@ -248,6 +256,8 @@ export function wireAddColorDrop(bedit: BrandEditorCtx): void {
     const files = [...(e.dataTransfer?.files ?? [])];
     const image = files.find(f => f.type.startsWith('image/') && f.type !== 'image/svg+xml');
     if (image) { opts.scanImage?.(image); return; }
+    const palette = files.find(f => PALETTE_FILE.test(f.name));
+    if (palette) { void readPalette(palette); return; }
     const text = files.find(f => f.type.startsWith('text/') || COLOUR_TEXT.test(f.name));
     if (text) { void text.slice(0, DROP_TEXT_LIMIT).text().then(fill, () => {}); return; }
     fill(e.dataTransfer?.getData('text/plain') ?? '');

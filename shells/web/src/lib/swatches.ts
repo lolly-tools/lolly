@@ -16,6 +16,7 @@
  * (dashboard.ts, assets.ts) are outside this refactor. The palette-wheel dot stays its
  * own thing too - it's geometry (positioned on a hue/lightness disc), not a tile.
  */
+import { roleColourTest } from '@lolly-tools/node-shell/brand-colours';
 import { escape } from '../utils.ts';
 import { t, tRaw } from '../i18n.ts';
 import { icon } from './icons.ts';
@@ -81,12 +82,6 @@ export function groupPalette(palette: readonly PaletteEntry[]): GroupedPalette {
   return { brand, spectrum, ramps: [...ramps] };
 }
 
-// The token layers a brand keeps for the interface rather than as colours of its
-// own: the semantic slots, the document roles, the app chrome and the colourway
-// leads. Lolly derives them from the brand's colours (brand-derive.ts) or the brand
-// points them back at those colours, so in a colour library they read as clutter.
-const ROLE_LAYERS = new Set(['semantic', 'role', 'chrome', 'colourway']);
-
 /** The colours a person put in the brand, and the role colours kept beside them. */
 export interface SplitPalette {
   /** Brand, custom (what the brand editor adds), ramp and spectrum colours. */
@@ -106,16 +101,14 @@ export interface SplitPalette {
 export function splitPalette(palette: readonly PaletteEntry[]): SplitPalette {
   const core: PaletteEntry[] = [];
   const roles = new Map<string, PaletteEntry[]>();
-  const seen = new Set<string>();
+  const isRole = roleColourTest();
   for (const c of palette) {
-    const layer = c.token?.path.split('.')[1] ?? '';
-    const key = `${c.label.toLowerCase()}\n${c.hex.toLowerCase()}`;
-    if (ROLE_LAYERS.has(layer) || seen.has(key)) {
+    if (isRole({ path: c.token?.path, name: c.label, hex: c.hex })) {
+      const layer = c.token?.path.split('.')[1] ?? '';
       if (!roles.has(layer)) roles.set(layer, []);
       roles.get(layer)!.push(c);
     } else {
       core.push(c);
-      seen.add(key);
     }
   }
   return { core, roles: [...roles] };

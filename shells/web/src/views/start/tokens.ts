@@ -225,6 +225,18 @@ export async function handleImportFile(start: StartCtx, file: File): Promise<voi
     return;
   }
 
+  // A palette from another app becomes a tokens file here, so one review serves both.
+  if (/\.(?:gpl|ase)$/i.test(file.name) && file.size <= 1024 * 1024) {
+    const { paletteTokens, readPaletteFile } = await import('@lolly-tools/node-shell/palette-file');
+    const palette = readPaletteFile(new Uint8Array(await file.arrayBuffer()));
+    if (!palette?.colours.length) {
+      start.feedback.showImportError(tRaw('No colours found in {filename}.', { filename: file.name }));
+      return;
+    }
+    const label = palette.name || file.name.replace(/\.[^.]+$/, '');
+    file = new File([JSON.stringify(paletteTokens(palette))], `${label}.json`, { type: 'application/json' });
+  }
+
   const limit = designFileLimit(file.name, file.type);
   if (file.size > limit) {
     start.feedback.showImportError(
