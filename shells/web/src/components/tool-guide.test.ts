@@ -15,6 +15,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://lolly.tools/' });
@@ -26,7 +27,7 @@ const dialogProto = dom.window.HTMLDialogElement.prototype as unknown as Record<
 dialogProto.showModal = function showModal(this: { open: boolean }): void { this.open = true; };
 dialogProto.close = function close(this: { open: boolean }): void { this.open = false; };
 
-const { hasGuide, guideButtonHtml, showToolGuide, autoOpenToolGuide } = await import('./tool-guide.ts');
+const { hasGuide, guideButtonHtml, showToolGuide } = await import('./tool-guide.ts');
 
 const GUIDE = {
   title: 'Put it in Gmail',
@@ -112,32 +113,16 @@ test('a single-track guide renders no tablist', () => {
   handle!.close();
 });
 
-test('the guide auto-opens once per tool per device, and never again on its own', () => {
+test('a tool with no guide mounts nothing', () => {
   reset();
-  const first = autoOpenToolGuide(manifest);
-  assert.ok(first, 'should open on a first visit');
-  first!.close();
-  document.querySelectorAll('dialog').forEach(d => d.remove());
-
-  assert.equal(autoOpenToolGuide(manifest), null, 'should not open again');
-  assert.equal(dialogEl(), null);
-
-  // Another tool's guide is still owed its one opening.
-  const other = autoOpenToolGuide({ id: 'other-tool', guide: GUIDE });
-  assert.ok(other);
-  other!.close();
-
-  // …and the button path always works, seen or not.
-  const manual = showToolGuide(manifest);
-  assert.ok(manual);
-  manual!.close();
-});
-
-test('a tool with no guide neither auto-opens nor mounts anything', () => {
-  reset();
-  assert.equal(autoOpenToolGuide({ id: 'plain' }), null);
   assert.equal(showToolGuide({ id: 'plain' }), null);
   assert.equal(dialogEl(), null);
+});
+
+test('the tool view opens the guide from its help button only', () => {
+  const setup = readFileSync(new URL('../views/tool/setup.ts', import.meta.url), 'utf8');
+  assert.equal(setup.match(/showToolGuide\(/g)?.length, 1);
+  assert.match(setup, /b\.addEventListener\('click', \(\) => \{\s*void guideRows\.then\(\(rows\) => \{ tview\.openGuide = showToolGuide\(/);
 });
 
 // ─── "Read the guide" (plan 354 D6) ──────────────────────────────────────────

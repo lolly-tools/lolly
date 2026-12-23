@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The first-visit greeting, in place: the gallery's opening frame rather than a
+ * The first-visit greeting: a small card in a corner of the gallery rather than a
  * dialog over it (Andy approved the design on 2026-11-09). Lolly hands you a
  * lollipop: one short branded gesture, one sentence, one obvious next step, and the
  * gallery itself under it, loading as it would on any visit.
@@ -20,39 +20,33 @@
  *                  One press makes a design system from that colour and the gallery
  *                  under the card repaints in place (lib/design-system/one-colour.ts).
  *                  The card then stays, with Undo and the door to Design System Setup.
- *   Quiet lines    bring a file, the other audience's path, and a language chip only
- *                  when the detected language may be wrong. The card carries no
- *                  privacy line: the gallery's own notice says what is stored.
+ *   Quiet lines    bring a file, the other audience's path, "What we store", and a
+ *                  language chip only when the detected language may be wrong.
  *
  * What it keeps from the dialog (components/welcome-dialog.ts, still reachable at
  * #/?welcome=classic): the gate rules (views/gallery-welcome.ts decides who sees
  * it), any explicit choice settles the welcome for good, a route change is not a
  * dismissal, Escape and the close button dismiss, the language choice persists, the
- * file path is the drop router's. A choice here does not answer the privacy notice,
- * because the card no longer carries the promise.
+ * file path is the drop router's. The card links to "What we store", so an explicit
+ * choice here also answers the gallery's privacy strip (views/gallery-welcome.ts) and
+ * the two never show in turn.
+ * With a workspace connected the strip still shows: its sentence says more.
  *
  * Maintenance waits (lib/welcome-gate.ts) only while the mark draws, and never more
  * than MAX_HOLD_MS: a greeting in place can stay on the page for a whole visit, and
  * background work must not wait that long. The gallery's previews do not wait at all.
  *
- * The greeting is a card that floats over the top of the gallery (Andy, 2026-11-13:
- * floating, easy to dismiss, lit like an object). Three ways put it away: the close
- * button, Escape, and on a touch screen a sideways swipe. When it goes, it fades and
- * the space it held closes, so the gallery slides up rather than jumping.
- *
- * It arrives with the gallery, never before it (Andy, 2026-11-14: "it loads funny on
- * first load"). A decision made while the page is still loading keeps the card out of
- * the page until the gallery mounts and adopts it in the same task as its own markup,
- * so the card is in the gallery's first paint: nothing below it moves, and it never
- * shows half-styled in the empty view. It does not rise in, and its words do not wait
- * for the mark; the mark's drawing is the one movement.
+ * The greeting is a card fixed over the bottom corner of the gallery (Andy, 2026-12-23:
+ * it pushed the screen down). It holds no space, so the gallery is where it would be
+ * without the card, whenever the card arrives or goes. Three ways put it away: the
+ * close button, Escape, and on a touch screen a sideways swipe.
  *
  * Singleton, like the dialog: the gallery re-mounts after a catalog sync, and a
  * second call while the greeting is up moves the same element into the new gallery
  * and hands back the same promise, so the mark does not draw twice.
  */
 import '../styles/parts/welcome-hero.css';
-import { currentLang, langOptions, setActiveLang, t, LANG_ICON_SVG, flagEmoji } from '../i18n.ts';
+import { currentLang, docsAppHref, langOptions, setActiveLang, t, LANG_ICON_SVG, flagEmoji } from '../i18n.ts';
 import type { Lang } from '../i18n.ts';
 import { escape as escapeHtml, NAV_EVENTS } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
@@ -197,7 +191,8 @@ function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: b
   const bringFile = withImport
     ? `<button type="button" class="welcome-hero-link" data-choice="import">${t('Bring a file')}</button>`
     : '';
-  const links = chosen ? [other, undo, bringFile] : [bringFile, other];
+  const stored = `<a class="welcome-hero-link welcome-hero-link--quiet" href="${docsAppHref('trust/privacy')}">${t('What we store')}</a>`;
+  const links = chosen ? [other, undo, bringFile] : [bringFile, other, stored];
   return `
     ${markSvg()}
     <h2 class="welcome-hero-title" id="welcome-hero-title">${t('Make it yours')}</h2>
@@ -210,17 +205,16 @@ function heroMarkup(audience: WelcomeAudience, withImport: boolean, langsOpen: b
 }
 
 /**
- * Take the card out of the page. With motion on, the card fades first and then the
- * space it held closes; the class changes at once, so the greeting counts as gone
+ * Take the card out of the page. With motion on, the card fades first; the class
+ * changes at once, so the greeting counts as gone
  * (a query for `.welcome-hero` finds nothing) while the card animates away.
  */
 function leave(el: HTMLElement, animate: boolean): void {
   if (!animate || !el.isConnected || prefersReducedMotion()) { el.remove(); return; }
-  el.style.setProperty('--wh-h', `${el.offsetHeight}px`);
   el.className = 'welcome-hero-leaving';
   const done = (): void => { clearTimeout(timer); el.remove(); };
   const timer = setTimeout(done, LEAVE_MAX_MS);
-  el.addEventListener('animationend', (e) => { if (e.target === el) done(); });
+  el.addEventListener('animationend', done);
 }
 
 /**

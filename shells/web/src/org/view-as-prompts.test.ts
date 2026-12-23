@@ -27,8 +27,6 @@ install('Event', dom.window.Event);
 
 const { firstRunBannerMarkup } = await import('../views/first-run-banner.ts');
 const { galleryWelcomeStep } = await import('../views/gallery-welcome.ts');
-const { autoOpenToolGuide } = await import('../components/tool-guide.ts');
-const { maybeNudgeAssetMilestone } = await import('../lib/asset-milestone.ts');
 const { perfUiAutoAllowedHere } = await import('../lib/perf-ui-auto.ts');
 const { mountOrgChrome, _resetChromeForTests } = await import('./chrome.ts');
 const notifications = await import('../lib/notifications.ts');
@@ -38,7 +36,6 @@ const VIEW = JSON.stringify({
   programme: { id: 'resellers-emea', name: 'Resellers, EMEA' }, company: { id: 'northwind', name: 'Northwind IT' },
 });
 const view = (): void => { sessionStorage.setItem('lolly-view-as', VIEW); };
-const guide = { id: 'partner-data-sheet', guide: { tracks: [{ steps: ['Add your price.'] }] } } as never;
 
 beforeEach(() => {
   localStorage.clear();
@@ -49,21 +46,13 @@ beforeEach(() => {
 });
 afterEach(() => { document.body.innerHTML = ''; });
 
-test('the gallery banner slot is empty in a view: no privacy notice, details nudge or offline nudge', () => {
-  // Outside a view each banner takes the slot in turn.
-  assert.match(firstRunBannerMarkup({}, false), /privacy-notice/);
+test('the gallery banner slot holds the privacy notice alone, and is empty in a view', () => {
+  assert.match(firstRunBannerMarkup(), /privacy-notice/);
   localStorage.setItem('lolly-privacy-ack', '1');
-  const next = firstRunBannerMarkup({}, false);
-  const offline = firstRunBannerMarkup({}, true);
-  assert.notEqual(next, '', 'with the privacy notice answered, a nudge takes the slot');
-  assert.match(offline, /offline-nudge/);
+  assert.equal(firstRunBannerMarkup(), '', 'nothing follows the privacy notice');
   localStorage.clear();
   view();
-  assert.equal(firstRunBannerMarkup({}, false), '');
-  assert.equal(firstRunBannerMarkup({}, true), '');
-  localStorage.setItem('lolly-privacy-ack', '1');
-  assert.equal(firstRunBannerMarkup({}, false), '');
-  assert.equal(firstRunBannerMarkup({}, true), '', 'not "Lolly works offline" either');
+  assert.equal(firstRunBannerMarkup(), '');
 });
 
 test('the welcome dialog does not open in a view, even when a link forces it', async () => {
@@ -79,20 +68,6 @@ test('the welcome dialog does not open in a view, even when a link forces it', a
   assert.deepEqual(asked, [], 'a view never asks whether the welcome is due');
   assert.equal(document.querySelector('dialog'), null);
   assert.equal(localStorage.getItem('lolly-welcome-dismissed'), null, 'no settled welcome is recorded');
-});
-
-test('a tool\'s first-visit guide does not open in a view and is not marked seen', () => {
-  view();
-  assert.equal(autoOpenToolGuide(guide), null);
-  assert.equal(document.querySelector('dialog'), null);
-  assert.equal(localStorage.getItem('lolly-guide-seen'), null);
-});
-
-test('the device image milestone notice does not open in a view and is not marked seen', async () => {
-  view();
-  await maybeNudgeAssetMilestone({ assets: { _userAssetsCount: async () => 100_000 } });
-  assert.equal(document.querySelector('dialog'), null);
-  assert.equal(localStorage.getItem('lolly-asset-milestones-seen'), null);
 });
 
 test('the automatic Performance UI notice is not allowed in a view', () => {

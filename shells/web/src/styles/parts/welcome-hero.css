@@ -3,31 +3,16 @@
    styles/app.css), so its rules keep a fixed priority whenever Vite injects it. */
 @layer views {
 /*
- * The first-visit greeting (components/welcome-hero.ts): a card floating over the
- * top of the gallery, lit like an object. The light comes from the lollipop: a glow
- * of the action colour behind the mark, a second colour pooling in the far corner and
- * a soft coloured shadow under the card. Nothing outlines it in colour; a faint
- * neutral edge and the bevel define the card.
+ * The first-visit greeting (components/welcome-hero.ts) and a workspace's own welcome
+ * (components/org-welcome-card.ts): one card fixed over the gallery's bottom corner,
+ * above the bar. It holds no space in the page, so nothing moves when it arrives or
+ * goes (Andy, 2026-12-23). A phone gives it the width of the screen above the tabs.
+ * A sideways swipe follows the finger (welcome-hero.ts).
  *
- * The layout is one grid on one rhythm (Andy, 2026-11-14: fix the spacing or lose
- * the card). The same padding on every side. The mark is exactly as tall as the
- * sentence and the action row together, so its top meets the sentence's line and its
- * foot meets the button's. The sentence, the action row and the quiet line share one
- * left edge. The close button sits on the sentence's line with its visible disc on
- * the padding edge. The button and the two links share one baseline, so their words
- * sit on one line. The card is as wide as its words, centred over the gallery.
- *
- * On a phone (a container query on the section's width) the mark shrinks to the
- * height of the two-line sentence beside it, the button spans the card, and the
- * links and the quiet line centre under the button.
- *
- * The sentence is set in the chrome face, which the shell loads before the first
- * paint, so a first visit does not see it change face when the brand's display face
- * arrives a second later. Every size is a token, so large text scales the card.
- *
- * The card is in the gallery's first paint and does not move in. When it goes it
- * fades and the space it held closes, so the gallery slides up. A sideways swipe
- * follows the finger (welcome-hero.ts).
+ * One rhythm: the same padding on every side, the mark, title and close button on one
+ * line, then the action rows on one left edge. The action colour glows behind the mark
+ * and the brand's second colour pools in the far corner. Every size is a token, so
+ * large text scales the card.
  *
  * The mark draws in three strokes and then fills (the timings below add up to
  * 1.2 s), once, when components/welcome-hero.ts marks the band .is-drawing on first
@@ -36,22 +21,19 @@
  */
 .welcome-hero,
 .welcome-hero-leaving {
-  container: welcome / inline-size;
-  display: grid;
+  position: fixed;
+  z-index: 48; /* under the bar (50) and the privacy strip (49) */
   box-sizing: border-box;
-  /* Padding, not margin: a top margin here collapses through the view into the body
-     and moves the whole page down, floating navigation and all. The top clears the
-     floating navigation by the same tokens the navigation is placed with. */
-  --wh-gutter: var(--sp-7);
-  /* The side terms end the card where the navigation above ends, inside a side the
-     system holds (its clock and status column on a folding phone). */
-  padding: calc(var(--chrome-top) + var(--chrome-h) + var(--wh-gutter)) calc(var(--wh-gutter) + var(--safe-right)) var(--wh-gutter) calc(var(--wh-gutter) + var(--safe-left));
+  inset-inline-end: calc(var(--sp-7) + var(--safe-right));
+  bottom: calc(var(--vv-bottom, 0px) + var(--safe-bottom) + var(--sp-7));
+  margin-inline-end: var(--dock-w, 0px);
+  inline-size: min(27rem, calc(100vw - 2 * var(--sp-7) - var(--safe-left) - var(--safe-right)));
 }
 .welcome-hero-card {
   /* The rhythm: one padding, one line for the sentence, and the mark sized from them. */
-  --wh-pad: var(--sp-8);
+  --wh-pad: var(--sp-7);
   --wh-line: calc(var(--ui-type-lead) * 1.25);
-  --wh-mark: calc(var(--wh-line) + var(--sp-6) + var(--ui-size-target));
+  --wh-mark: calc(var(--wh-line) * 1.5);
   /* The close button's visible disc, and how far it sits inside its touch target. */
   --wh-disc: var(--ui-size-control);
   --wh-disc-inset: calc((var(--ui-size-target) - var(--wh-disc)) / 2);
@@ -62,16 +44,15 @@
   --wh-fill-mix: 30%;
   position: relative;
   isolation: isolate;
-  justify-self: center;
   box-sizing: border-box;
-  max-inline-size: 100%;
   display: grid;
   grid-template-columns: var(--wh-mark) minmax(0, 1fr) auto;
   grid-template-areas:
-    "mark title close"
-    "mark act   act"
-    ".    quiet quiet";
-  column-gap: var(--sp-7);
+    "mark  title close"
+    "act   act   act"
+    "quiet quiet quiet";
+  align-items: center;
+  column-gap: var(--sp-5);
   padding: var(--wh-pad);
   border-radius: calc(var(--radius-lg) * 1.5);
   color: var(--ui-color-text-default);
@@ -95,22 +76,22 @@
   --wh-key-mix: 90%;
   --wh-fill-mix: 10%;
 }
+/* A workspace's words: a title, an optional line and a link, stacked. */
+.org-welcome-card .welcome-hero-card { grid-template: "title close" auto / minmax(0, 1fr) auto; row-gap: var(--sp-4); }
+.org-welcome-card :is(.welcome-hero-sub, .welcome-hero-actions) { grid-column: 1 / -1; margin: 0; }
 html[data-ui-depth="flat"] .welcome-hero-card {
   background: var(--ui-color-surface-raised);
   box-shadow: var(--edge);
 }
 
-/* The mark: top on the sentence's line, foot on the button's. */
 .welcome-hero-mark {
   grid-area: mark;
-  align-self: start;
   inline-size: var(--wh-mark);
   block-size: var(--wh-mark);
   overflow: visible;
 }
 .welcome-hero-title {
   grid-area: title;
-  align-self: start;
   margin: 0;
   font: 600 var(--ui-type-lead) / 1.25 var(--ui-type-ui-family);
   letter-spacing: var(--ui-type-tracking-tight);
@@ -286,6 +267,7 @@ html[data-ui-depth="flat"] .welcome-hero-card {
   transition: text-decoration-color var(--dur-1);
   cursor: pointer;
 }
+.welcome-hero-link--quiet { color: var(--ui-color-text-muted); }
 .welcome-hero-link:hover { text-decoration-color: currentColor; }
 
 /* The quiet line: the privacy promise, set apart from the actions. It flows as one
@@ -319,17 +301,15 @@ html[data-ui-depth="flat"] .welcome-hero-card {
 .welcome-hero-langs { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1); }
 
 /* The close button: a full touch target centred on the sentence's first line, with
-   its visible disc's edge on the padding line. The equal negative block margins
-   keep the target from making that line any taller. */
+   its visible disc's edge on the padding line. */
 .welcome-hero-close {
   grid-area: close;
-  align-self: start;
   position: relative;
   display: grid;
   place-items: center;
   inline-size: var(--ui-size-target);
   block-size: var(--ui-size-target);
-  margin-block: calc((var(--wh-line) - var(--ui-size-target)) / 2);
+  margin-block: calc(var(--wh-disc-inset) * -1);
   margin-inline-end: calc(var(--wh-disc-inset) * -1);
   padding: 0;
   border: 0;
@@ -353,10 +333,9 @@ html[data-ui-depth="flat"] .welcome-hero-card {
 /* A swipe let go: the card settles back, or carries on out. */
 .welcome-hero-card.is-settling { transition: translate var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out); }
 
-/* Leaving: the card fades, then the space it held closes and the gallery slides up. */
-@keyframes wh-fade { to { opacity: 0; translate: 0 -8px; scale: .97; } }
-@keyframes wh-close { to { block-size: 0; padding-block: 0; } }
-.welcome-hero-leaving { block-size: var(--wh-h); pointer-events: none; animation: wh-close var(--dur-3) var(--ease-out) var(--dur-2) both; }
+/* Leaving: the card fades where it stands. */
+@keyframes wh-fade { to { opacity: 0; translate: 0 8px; scale: .97; } }
+.welcome-hero-leaving { pointer-events: none; }
 .welcome-hero-leaving > .welcome-hero-card:not(.is-flung) { animation: wh-fade var(--dur-2) var(--ease-out) both; }
 
 /* The mark, finished: the candy filled with the brand's action colour, the swirl
@@ -407,34 +386,16 @@ html[data-a11y-motion="reduce"] .welcome-hero-close::before,
 html[data-a11y-motion="reduce"] .welcome-specimen,
 html[data-a11y-motion="reduce"] .welcome-specimen-canvas { transition: none; }
 
-/* A phone: the mark beside the sentence at the sentence's two-line height, the
-   close on the same row, the button across the card in reach of a thumb, and the
-   links and the quiet line centred under the button. */
-@container welcome (max-width: 32rem) {
-  .welcome-hero-card {
-    --wh-pad: var(--sp-7);
-    --wh-mark: calc(var(--wh-line) * 2);
-    justify-self: stretch;
-    grid-template-areas:
-      "mark  title close"
-      "act   act   act"
-      "quiet quiet quiet";
-    column-gap: var(--sp-6);
-  }
-  .welcome-hero-mark,
-  .welcome-hero-title,
-  .welcome-hero-close { align-self: center; }
-  .welcome-hero-close { margin-block: 0; }
-  .welcome-hero-act { justify-content: center; margin-block-start: var(--sp-7); }
-  .welcome-hero-act--well { align-items: center; }
-  .welcome-hero-row { justify-content: center; inline-size: 100%; }
-  .welcome-hero-well { justify-content: center; }
-  .welcome-hero-swatches { margin-inline-start: 0; justify-content: center; }
-  .welcome-hero-go { flex: 1 1 100%; }
-  .welcome-hero-quiet { text-align: center; }
-}
-@media (max-width: 760px) {
+/* A phone: the width of the screen, above the tabs. The colours fill the row, so the
+   small poster beside them goes. */
+@media (max-width: 640px) {
   .welcome-hero,
-  .welcome-hero-leaving { --wh-gutter: var(--sp-4); }
+  .welcome-hero-leaving {
+    inset-inline: calc(var(--sp-4) + var(--safe-left)) calc(var(--sp-4) + var(--safe-right));
+    bottom: calc(var(--vv-bottom, 0px) + var(--safe-bottom) + 4.75rem);
+    inline-size: auto;
+  }
+  .welcome-hero-card { --wh-pad: var(--sp-6); }
+  .welcome-hero-well .welcome-specimen { display: none; }
 }
 }

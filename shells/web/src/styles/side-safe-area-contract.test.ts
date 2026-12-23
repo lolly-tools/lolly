@@ -237,9 +237,9 @@ const SIDE_SURFACES: Array<{ cls: string; file: string; prop: string; need: RegE
   { cls: 'design-topbar',    file: 'styles/parts/design-topbar.css', prop: 'padding-right', need: [SAFE_RIGHT], why: "Design's top bar" },
   { cls: 'design-phone-panel', file: 'styles/parts/design-inspector.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: "Design's phone panel" },
   { cls: 'design-phone-panel', file: 'styles/parts/design-inspector.css', prop: 'padding-right', need: [SAFE_RIGHT], why: "Design's phone panel" },
-  { cls: 'welcome-hero',     file: 'styles/parts/welcome-hero.css', prop: 'padding', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the welcome card band' },
   // Cards and toasts that stand in a right corner.
-  { cls: 'personalize-nudge', file: 'styles/parts/gallery.css',   prop: 'right', need: [SAFE_RIGHT], why: 'the first-visit details card' },
+  { cls: 'welcome-hero',     file: 'styles/parts/welcome-hero.css', prop: 'inset-inline-end', need: [SAFE_RIGHT], why: 'the welcome card' },
+  { cls: 'welcome-hero',     file: 'styles/parts/welcome-hero.css', prop: 'inset-inline', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the welcome card on a phone' },
   { cls: 'job-toast',        file: 'styles/parts/job-toast.css',  prop: 'right', need: [SAFE_RIGHT], why: 'the job toast' },
   { cls: 'beam-toast',       file: 'components/beam-toast.css',   prop: 'right', need: [SAFE_RIGHT], why: 'the beam toast' },
   { cls: 'userimg-lightbox-close', file: 'styles/parts/storage.css', prop: 'right', need: [SAFE_RIGHT], why: "the lightbox's close button" },

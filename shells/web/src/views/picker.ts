@@ -62,7 +62,6 @@ import { choiceDialog } from '../components/confirm-dialog.ts';
 import { openWebcamCapture } from './picker-webcam.ts';
 import type { ModalHandle } from '../components/modal.ts';
 import { embeddedPickerRoot, framePicker } from './picker-frame.ts';
-import { maybeNudgeAssetMilestone } from '../lib/asset-milestone.ts';
 import { invalidateNeurospicyTracks } from '../lib/neurospicy.ts';
 import { audioThumbSvg } from '../lib/audio-thumb.ts';
 import { audioThumbPool, audioThumbLeads, type ThumbTheme } from '../lib/audio-thumb-colour.ts';
@@ -3459,7 +3458,6 @@ export async function storeUserUpload(
 
   // Friendly, one-shot nudge as the library crosses a milestone (20/100/500).
   // Fire-and-forget: it must never delay or fail the upload it follows.
-  if (!o.batch) void maybeNudgeAssetMilestone(host);
 
   // Re-resolve via the public API so we get a proper AssetRef with object URL.
   return recordUploadedAsset(await host.assets.get(id), o.sourceHint);

@@ -130,6 +130,11 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
 @media (max-width: 640px) {
   .featured { --featured-top-space: calc(var(--chrome-top) + var(--chrome-h) + 2.25rem); }
 }
+/* Wider, the strip opens the gallery under the floating navigation, so its covers
+   start below the bar while the band itself runs behind the bar. */
+@media (min-width: 641px) and (min-height: 501px) {
+  .gallery.has-featured > .featured { --featured-top-space: calc(var(--chrome-top) + var(--chrome-h)); }
+}
 
 .ftile {
   position: relative;               /* anchor for the optional corner ⋯ menu button */

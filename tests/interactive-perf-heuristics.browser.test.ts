@@ -27,7 +27,6 @@ async function prepareShellPage(page: Page): Promise<void> {
       'lolly-tips-dismissed',
       'lolly-privacy-ack',
       'lolly-personalize-dismissed',
-      'lolly-guide-seen:qr-code',
     ]) {
       localStorage.setItem(key, '1');
     }

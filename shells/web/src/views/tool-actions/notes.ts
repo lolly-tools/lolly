@@ -348,13 +348,11 @@ export async function reportSongRecord(ta: ActionsCtx, blob: Blob | null): Promi
 
 // The provenance ask, at the moment it means something (plans/137 WP-E). A file
 // has just been downloaded, so "should your details go into it?" is now a real
-// question about a real file rather than a cold prompt at boot - which is why
-// the gallery's personalize toast hands the ask over to here. One quiet line
+// question about a real file rather than a cold prompt at boot, so this is the only
+// place that asks. One quiet line
 // under the buttons of the sheet the user is already looking at: never a dialog,
 // never over the shutter (that has reopened by now), never before the export.
-// It shows at most once per profile because it writes the SAME
-// personalizeNudgeDismissed flag the gallery toast reads, so whichever surface
-// asks first retires the other. Best-effort throughout - a profile store that
+// It shows at most once per profile, recorded as personalizeNudgeDismissed. Best-effort throughout - a profile store that
 // cannot be read or written costs nothing, the file has already reached the user.
 export async function offerDetailsAsk(ta: ActionsCtx): Promise<boolean> {
   const { el, host } = ta;

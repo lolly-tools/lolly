@@ -69,15 +69,15 @@ async function softwareAdapter(page: Page): Promise<boolean | null> {
 }
 const NO_ADAPTER = 'no WebGPU adapter: run with LOLLY_WEBGPU_TEST_ADAPTER=swiftshader and --import ./tests/browser-gpu.ts';
 
-/** The gallery's first-visit banner ("Add your details to what you make?") holds the
- *  notice back. Answer it with "Not now" when it shows; the notice may only follow. */
+/** The gallery's first-visit banner (the privacy notice) holds the
+ *  notice back. Answer it with "Got it" when it shows; the notice may only follow. */
 async function answerFirstVisitPrompt(page: Page): Promise<boolean> {
-  const prompt = page.locator('.personalize-nudge:not([hidden])');
+  const prompt = page.locator('.privacy-notice:not([hidden])');
   try { await prompt.waitFor({ timeout: 15_000 }); } catch { return false; }
   assert.equal(await page.locator('.undo-toast--wrap').count(), 0, 'never stacked on the first-visit prompt');
   await page.waitForTimeout(1500);
   assert.equal(await page.locator('.undo-toast--wrap').count(), 0, 'still waiting while the prompt is up');
-  await prompt.locator('.personalize-nudge-dismiss').click();
+  await prompt.locator('.privacy-notice-dismiss').click();
   return true;
 }
 

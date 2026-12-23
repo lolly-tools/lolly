@@ -12,6 +12,7 @@ import * as welcome from '../components/welcome-dialog.ts';
 import { adoptWelcomeHero, closeWelcomeHero, showWelcomeHero, welcomeHeroClosed, welcomeHeroHolding, welcomeHeroOpen, type WelcomeAudience } from '../components/welcome-hero.ts';
 import { adoptOrgWelcomeCard, closeOrgWelcomeCard, orgWelcomeCardOpen, showOrgWelcomeCard } from '../components/org-welcome-card.ts';
 import { isOrgWelcomeDismissed, orgWelcomeNotice } from '../lib/org-first-experience.ts';
+import { ackPrivacyNotice, connectedWorkspace } from './privacy-notice.ts';
 import { currentAccountScope } from '../lib/account-scope.ts';
 import type { GalleryHost } from './gallery.ts';
 import type { PickerHost } from './picker.ts';
@@ -107,6 +108,17 @@ async function welcomeDue(host: GalleryHost, isCurrent: () => boolean): Promise<
   } catch { return false; }
 }
 
+/**
+ * Open the greeting. The card links to "What we store", so settling the welcome answers
+ * the gallery's privacy strip too. A route change settles neither, and a connected
+ * workspace keeps the strip, whose sentence says what that workspace holds.
+ */
+function openGreeting(root: HTMLElement | null, audience: WelcomeAudience, host: GalleryHost & PickerHost): Promise<unknown> {
+  const closed = showWelcomeHero(root, { audience, profileApi: host.profile, uploadHost: host, brandHost: brandHostOf(host) });
+  void closed.then(() => { if (isWelcomeDismissed() && !connectedWorkspace()) ackPrivacyNotice(); });
+  return closed;
+}
+
 /** The host a colour chosen on the greeting installs through, when this shell has a design system registry. */
 function brandHostOf(host: object): OneColourHost | undefined {
   return isBrandHost(host) ? host : undefined;
@@ -171,7 +183,7 @@ export function placeGalleryWelcome(root: HTMLElement | null, host: GalleryHost 
     if (!root || opts.classic || viewingAs() || isWelcomeDismissed()) return;
     const audience = rememberedAudience();
     if (!audience) return;
-    void showWelcomeHero(root, { audience, profileApi: host.profile, uploadHost: host, brandHost: brandHostOf(host) });
+    void openGreeting(root, audience, host);
   } catch { /* keep the rest of the gallery usable if greeting creation fails */ }
 }
 
@@ -244,7 +256,7 @@ export function galleryWelcomeStep(
     if (!classic) {
       rememberAudience(audience);
       const root = opts.root?.() ?? document.querySelector<HTMLElement>('.gallery');
-      const closed = showWelcomeHero(root, { audience, profileApi: host.profile, uploadHost: host, brandHost: brandHostOf(host) });
+      const closed = openGreeting(root, audience, host);
       return { unbranded: true, welcome, closed, inPlace: true };
     }
     return { unbranded: true, welcome, closed: welcome.showWelcomeDialog(host.profile, host), inPlace: false };

@@ -235,20 +235,7 @@ const ICON_THEMES_CACHE = new Map<string, Promise<IconTheme[]>>();
 // palette-type asset tagged "photo-treatments"). Cached like ICON_THEMES_CACHE.
 const PHOTO_TREATMENTS_CACHE = new Map<string, Promise<PhotoTreatment[]>>();
 
-/**
- * There is no hard cap on how many device images a user may keep. The
- * library is theirs to fill, and assertQuotaRoom() (below) is the real
- * backstop, refusing a write only when device storage is genuinely tight.
- *
- * Instead, as the library grows past these friendly milestones the UI
- * nudges once (see lib/asset-milestone.ts) to explain that device images
- * stay on this device: they don't travel inside share links, so an image
- * only reaches someone else when it's rendered into a file, and images
- * everyone should always have belong in the catalog. The nudge is
- * informational, never blocking.
- */
-export const USER_ASSET_MILESTONES = [20, 100, 500] as const;
-
+// There is no cap on how many files a person keeps: the library is theirs to fill.
 // Refuse a write that would push storage past this fraction of the quota,
 // rather than letting IndexedDB throw a QuotaExceededError mid-write.
 const QUOTA_SAFETY_FRACTION = 0.9;
@@ -886,7 +873,7 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      * Tools cannot call this directly: it's prefixed with _ to mark it as
      * non-public, and not declared in the v1 bridge contract.
      *
-     * No count cap (see USER_ASSET_MILESTONES). assertQuotaRoom() is the
+     * No count cap. assertQuotaRoom() is the
      * only guard, at the bridge boundary so it can't be bypassed by a
      * different caller, and it refuses a write only when device storage is
      * genuinely tight.
@@ -1225,6 +1212,10 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      */
     async _cacheBlob(key: string, blob: Blob): Promise<void> {
       await db.put('asset-blob', await storeCachedBlob(db, blob), key);
+    },
+
+    async _hasCatalogMeta(): Promise<boolean> {
+      return (await db.getAllKeys('asset-meta')).length > 0;
     },
 
     async _hasBlob(key: string): Promise<boolean> {

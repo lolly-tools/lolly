@@ -49,9 +49,8 @@ export function privacyNoticeAcknowledged(): boolean {
 }
 
 /** Record that the notice has been seen. Also called by the first-run welcome,
- *  which carries the same promise (the greeting's quiet line, or the classic
- *  dialog's privacy page; plans/137 A2): someone who settled the welcome has read
- *  the line, so the strip has nothing to add. */
+ *  which points at the same page (the greeting's "What we store" link, or the
+ *  classic dialog's privacy page; plans/137 A2), so the strip has nothing to add. */
 export function ackPrivacyNotice(): void {
   try { localStorage.setItem(ACK_KEY, '1'); } catch { /* storage blocked - just won't persist */ }
 }

@@ -24,7 +24,7 @@ Four tabs run along the top of the home screen: **Tools**, **Utilities**, **Asse
 
 The bar at the foot holds **Open**, **Settings**, a search field, a **Verify** shortcut to Lolly Verify and **Docs**, which opens these guides. The bar shows on Tools, Utilities, Assets, Projects, Settings and the in-app guides, and hides once a tool is open. [Lolly Search](/info/search.html) finds your tools, saved work, assets and settings from that field. [Ask Lolly](/info/ask.html) answers a typed question with the matching section of these guides.
 
-Click a card to start new work in that tool. Saved work reopens from **Projects**. On a first visit, a greeting at the top of the gallery, titled **Make it yours**, pairs a row of colour swatches with a live mini poster specimen that recolours as you pick a swatch, alongside **Edit this design** and **Bring a file**.
+Click a card to start new work in that tool. Saved work reopens from **Projects**. On a first visit, a small greeting in the corner of the gallery, titled **Make it yours**, offers a row of colour swatches alongside **Edit this design** and **Bring a file**.
 
 **Lolly Design** starts with a sample canvas where you double-click any text with a mouse or trackpad, or double-tap any text on a phone or tablet, to edit the copy in place.
 

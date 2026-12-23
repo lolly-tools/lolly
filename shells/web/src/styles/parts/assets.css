@@ -308,8 +308,8 @@
   white-space: normal;
   text-align: start;
   /* The candy hues the shared .job-bar fill reads (job-toast.css), aliased from
-     the shared tokens (tokens.css) so this card, the toast and the
-     models-welcome hero bar never disagree about the stripe. */
+     the shared tokens (tokens.css) so this card and the
+     toast never disagree about the stripe. */
   --candy-a: var(--job-candy-a);
   --candy-b: var(--job-candy-b);
 }

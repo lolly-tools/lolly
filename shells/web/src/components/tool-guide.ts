@@ -11,12 +11,8 @@
  * come from the manifest (translated via the tool's own i18n sidecar under
  * `guide.*`), not from the shell's chrome catalog.
  *
- * Two entry points, both driven by views/tool.ts:
- *   • the help button beside the sidebar title (always available), and
- *   • one automatic open on a device's first visit to that tool, remembered in
- *     localStorage - the same tier as the welcome dialog's dismissal, and for
- *     the same reason: it's chrome state, never tool state (which belongs to
- *     host.state).
+ * It opens from the help button beside the sidebar title, and never by itself: a person
+ * who opened a tool came to make something (Andy, 2026-12-23).
  *
  * The dialog also carries "Read the guide" (plan 354 D6): the docs pages and sections
  * mapped to this tool in docs/manifest.json (lib/tool-guides.ts), below the steps when
@@ -29,16 +25,10 @@ import { escape } from '../utils.ts';
 import { t } from '../i18n.ts';
 import { icon } from '../lib/icons.ts';
 import { jellyActive } from '../lib/jelly.ts';
-import { taskVisit } from '../lib/arrival-intent.ts';
-import { captureNeutralPinned } from '../lib/capture-neutral.ts';
-import { viewingAs } from '../org/view-as.ts';
 import { toolGuideHref, toolGuideLabel, type ToolGuideRow } from '../lib/tool-guides.ts';
 import { openDocsWindow } from './docs-window.ts';
 import { mountModal } from './modal.ts';
 import { listDismissedCues, resetDismissedCues } from '../lib/contextual-cues.ts';
-
-/** Tools whose guide has been auto-opened on this device, joined by `,`. */
-const SEEN_KEY = 'lolly-guide-seen';
 
 /** The manifest slice this component needs - kept structural so callers can pass
  *  an engine `ToolManifest` or a bare parsed manifest without a cast. */
@@ -174,39 +164,6 @@ export function showToolGuide(manifest: GuideManifest, docs: readonly ToolGuideR
   });
   dialog.querySelector('.tool-guide-done')?.addEventListener('click', () => modal.close());
   return { close: () => modal.close() };
-}
-
-/**
- * Open the guide the first time this device lands on the tool, then never again
- * on its own - the help button stays for anyone who wants it back. Returns the
- * handle when it opened, null otherwise (no guide, already seen, storage off).
- */
-export function autoOpenToolGuide(manifest: GuideManifest): { close(): void } | null {
-  const id = manifest.id;
-  if (!id || !hasGuide(manifest)) return null;
-  // An automated screenshot run never gets the first-run modal: it would bake a
-  // dialog over the very tool a docs baseline is framing, and it would do it to
-  // every tool shot at once, since a capture context is always a fresh device.
-  // Asking the pin beats seeding one id per tool - a new tool cannot drift out of
-  // it. See lib/capture-neutral.ts.
-  if (taskVisit() || captureNeutralPinned()) return null;
-  // Not while viewing as a partner: opening it would mark the guide seen for this browser.
-  if (viewingAs()) return null;
-  if (guideSeen(id)) return null;
-  markGuideSeen(id);
-  return showToolGuide(manifest);
-}
-
-function guideSeen(id: string): boolean {
-  try { return (localStorage.getItem(SEEN_KEY) ?? '').split(',').includes(id); }
-  catch { return true; }   // storage off - never auto-open rather than open every visit
-}
-
-function markGuideSeen(id: string): void {
-  try {
-    const seen = (localStorage.getItem(SEEN_KEY) ?? '').split(',').filter(Boolean);
-    if (!seen.includes(id)) localStorage.setItem(SEEN_KEY, [...seen, id].join(','));
-  } catch { /* storage off - it just opens again next visit */ }
 }
 
 function trackHtml(track: ToolGuideTrack): string {

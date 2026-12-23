@@ -14,7 +14,6 @@ test('the chart type picker chooses Line from the keyboard', { skip: !origin, ti
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => {
       for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack']) localStorage.setItem(key, '1');
-      localStorage.setItem('lolly-guide-seen', 'chart');
     });
     const page = await context.newPage();
     await page.goto(`${origin}/#/tool/chart?rm=vector&ct=bar`);

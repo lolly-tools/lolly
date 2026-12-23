@@ -265,3 +265,25 @@ test('a cached asset index keeps its conditional request', async () => {
     assert.equal(lastAssetHeaders.get('If-None-Match'), '"cached-assets"');
   } finally { assetStatus = 200; }
 });
+
+test('a sync cut short before the assets are stored leaves no validator behind', async () => {
+  localStorage.clear();
+  const host = mockHost([]);
+  host.assets._syncFromIndex = async () => { throw new Error('the page went away'); };
+  await syncCatalog(host).catch(() => {});
+  assert.equal(localStorage.getItem('sbt-catalog:assets-index'), null, 'the next visit asks for the whole index again');
+});
+
+test('a validator with no assets behind it is dropped and the index read in full', async () => {
+  localStorage.clear();
+  localStorage.setItem('sbt-catalog:assets-index', JSON.stringify({ etag: '"cached-assets"' }));
+  const calls: Call[] = [], before = assetRequests, host = mockHost(calls);
+  assetStatus = 304;
+  Object.assign(host.assets, { _hasCatalogMeta: async () => { assetStatus = 200; return false; } });
+  try {
+    await syncCatalog(host);
+    assert.equal(assetRequests, before + 2);
+    assert.equal(lastAssetHeaders.get('If-None-Match'), null);
+    assert.equal(calls[0]?.name, 'meta-stored');
+  } finally { assetStatus = 200; }
+});

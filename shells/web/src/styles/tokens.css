@@ -679,8 +679,7 @@
 
 /* ─── Job progress "candy stripe" ────────────────────────────────────────────
  * The two hues job-toast.css's diagonal stripe reads, one declaration shared
- * by the job toast's bar, the catalog edit card's inline bar and the
- * models-welcome hero bar, so all three read as one component instead of each
+ * by the job toast's bar and the catalog edit card's inline bar, so both read as one component instead of each
  * repeating the same fallback expression and drifting apart. Falls back to
  * the theme's own primary/accent when the active brand pack declares no
  * --brand-primary/--brand-secondary (brand-vars.ts sets those only when the

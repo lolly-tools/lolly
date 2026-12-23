@@ -227,8 +227,6 @@ test('a programme member home has no featured hero, no details nudge and no stat
           await page.waitForTimeout(600);
           home[who] = await page.evaluate(() => ({
             hero: !!document.querySelector('.gallery.has-featured'),
-            // The "Add your details" nudge; the offline nudge shares its look and stays.
-            nudge: !!document.querySelector('.personalize-nudge:not(.offline-nudge)'),
             chips: [...new Set([...document.querySelectorAll('.tool-masonry .badge')].map((b) => b.className))],
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
           }));
@@ -237,7 +235,6 @@ test('a programme member home has no featured hero, no details nudge and no stat
       }
       const { staff, member } = home;
       assert.equal(member!.hero, false, `${width}: no first-run featured hero (staff: ${staff!.hero})`);
-      assert.equal(member!.nudge, false, `${width}: no details nudge (staff: ${staff!.nudge})`);
       assert.ok(member!.chips.every((c) => !/badge-(community|official)\b/.test(c)), `${width}: ${member!.chips.join(' ')}`);
       assert.equal(member!.overflow, false);
       // The staff home on the same workspace is unchanged.
