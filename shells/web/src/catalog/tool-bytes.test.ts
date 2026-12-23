@@ -2,13 +2,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { assetFormatLookup, createVerifiedToolFetch, signedToolLeaf, resolveVerifiedStaticResources } from './tool-bytes.ts';
+import { readFileSync } from 'node:fs';
+import { assetFormatLookup, createVerifiedToolFetch, previewReferences, signedToolLeaf, resolveVerifiedStaticResources } from './tool-bytes.ts';
 import { CATALOG_SIG_ALG, catalogEnvelopeShape, type CatalogSignatureEnvelope } from '../../../../engine/src/catalog-integrity.ts';
 const sha = (bytes: string) => createHash('sha256').update(bytes).digest('hex');
 const envelope: CatalogSignatureEnvelope = { alg: CATALOG_SIG_ALG, keyId: 'fixture', signedAt: '2026-10-13T00:00:00Z', indexHash: sha('index'), signature: 'fixture',
   files: { 'demo/assets/model.glb': sha('model fixture'), 'demo/lib/loader.js': sha('library fixture'), 'demo/card.html': sha('card fixture') },
   toolDirs: { demo: 'a'.repeat(64) }, resources: { '/catalog/previews/demo.svg': sha('preview fixture') } };
 const base = 'https://catalog.example.test/';
+test('Music screenshots reference local gradients inside XML-quoted CSS', () => {
+  for (const device of ['phone', 'studio']) {
+    const svg = readFileSync(new URL(`../../../../docs/shots/music-${device}.svg`, import.meta.url), 'utf8');
+    assert.deepEqual(previewReferences(svg, true), []);
+  }
+  const local = '<path style="fill:url(&quot;#logo-1&quot;);stroke:url(&apos;#edge&apos;)"/>';
+  assert.deepEqual(previewReferences(local, true), []);
+  assert.equal(previewReferences(local, false).length, 2);
+  const linked = '<path style="fill:url(&quot;other.svg#logo&quot;)"/><image href="other.svg#logo"/>';
+  assert.deepEqual(previewReferences(linked, true), ['&quot;other.svg#logo&quot;', 'other.svg#logo']);
+  assert.equal(previewReferences('url(&quot;#x&apos;) url(&quot;#x&quot; extra)', true).length, 2);
+});
 function reader(body: string, calls: string[] = []) {
   return createVerifiedToolFetch({ fetch: async (source, init) => { calls.push(String(source)); assert.equal(init?.redirect, 'error'); return new Response(body); },
     envelope: async () => envelope, root: () => base + 'tools/', base: () => base });

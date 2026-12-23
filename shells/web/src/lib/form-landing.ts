@@ -283,14 +283,17 @@ function screenshots(root: HTMLElement, openLens: OpenLens) {
       pair.classList.toggle('music', !!i);
       devices.forEach((el, j) => {
         const img = el.querySelector('img')!;
-        img.src = i
+        const path = i
           ? j
             ? '/info/shots/music-phone.svg'
             : '/info/shots/music-studio.svg'
           : j
             ? '/info/form-media/lab410.svg'
             : '/info/form-media/lab1376.svg';
-        el.href = img.src;
+        // The shell verifies a signed shot asynchronously. Keep the intended
+        // destination available even when the previous frame is still visible.
+        el.href = path;
+        img.src = path;
         img.alt = (j ? 'Phone' : 'Desktop') + ' view of ' + button.textContent;
       });
     };
@@ -301,7 +304,7 @@ function screenshots(root: HTMLElement, openLens: OpenLens) {
     const switches = dialog.querySelectorAll<HTMLButtonElement>('.big-screen,.little-screen');
     function show(device: HTMLAnchorElement) {
       const img = device.querySelector('img')!;
-      preview.src = img.src;
+      preview.src = device.href;
       preview.alt = img.alt;
       dialog.classList.toggle('portrait', device === devices[1]);
       dialog.classList.toggle('console-only', device.classList.contains('approvals'));
